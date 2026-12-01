@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Mp3Encoder } from '@breezystack/lamejs';
 import {
   ehDialogo,
@@ -12,13 +12,53 @@ import {
   aparar,
   nivelar,
   paraInt16,
+  prepararTrecho,
   reamostrar,
   suavizarBordas,
 } from '../js/audio/export/mp3.js';
 import { escolherDispositivo, KokoroMotor } from '../js/audio/export/engines.js';
+import { adicionarMetadadosId3 } from '../js/audio/export/id3.js';
+import { iniciarWorkerMp3 } from '../js/audio/export/mp3-worker-runtime.js';
 import { _limparCacheAudio, gerarMp3, nomeArquivoMp3 } from '../js/audio/export/index.js';
 
-beforeEach(() => _limparCacheAudio());
+let workerAnterior;
+const workersDeTeste = [];
+beforeEach(() => {
+  _limparCacheAudio();
+  workersDeTeste.length = 0;
+  workerAnterior = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+  globalThis.Worker = class WorkerDeTeste {
+    constructor() {
+      const cliente = this;
+      this.terminado = false;
+      workersDeTeste.push(this);
+      this.scope = {
+        onmessage: null,
+        postMessage: (data) => {
+          queueMicrotask(() => cliente.onmessage?.({ data }));
+        },
+      };
+      iniciarWorkerMp3(this.scope, {
+        obterEncoderMp3: async () => Mp3Encoder,
+        Mp3Builder,
+        prepararTrecho,
+      });
+    }
+
+    postMessage(data) {
+      queueMicrotask(() => this.scope.onmessage?.({ data }));
+    }
+
+    terminate() {
+      this.terminado = true;
+    }
+  };
+});
+
+afterEach(() => {
+  if (workerAnterior) Object.defineProperty(globalThis, 'Worker', workerAnterior);
+  else delete globalThis.Worker;
+});
 
 describe('planejamento do áudio', () => {
   test('separa falante e fala', () => {
@@ -53,6 +93,22 @@ describe('planejamento do áudio', () => {
     );
     // O número vai no mesmo trecho da 1ª leitura (uma chamada à voz a menos por item).
     expect(plano.map((s) => s.texto)).toEqual(['Number 1. cat', 'Number 2. dog']);
+  });
+
+  test('ordem aleatória agrupa repetições e mantém os números originais do PDF', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const plano = planejarAudio(
+      { tipo: 'frases', itens: ['One.', 'Two.', 'Three.'] },
+      { aleatorio: true, repeticoes: 2, numerar: true }
+    );
+    expect(plano.map((s) => s.texto)).toEqual([
+      'Number 2. Two.',
+      'Two.',
+      'Number 3. Three.',
+      'Three.',
+      'Number 1. One.',
+      'One.',
+    ]);
   });
 
   test('diálogo: uma voz por pessoa e sem ler o nome', () => {
@@ -107,6 +163,87 @@ describe('MP3', () => {
     expect(bytes[1] & 0xe0).toBe(0xe0);
   });
 
+  test('gera e encerra o Worker e informa tempos locais por etapa', async () => {
+    const motor = {
+      carregar: vi.fn(async () => {}),
+      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+    };
+    const resultado = await gerarMp3(
+      { tipo: 'palavras', titulo: 'Local', itens: ['word'] },
+      { motor, vozes: ['af_heart'], pausaMs: 0 }
+    );
+
+    expect(resultado.tempos).toEqual(
+      expect.objectContaining({
+        estadoModelo: 'frio',
+        carregamentoModeloMs: expect.any(Number),
+        sinteseMs: expect.any(Number),
+        posProcessamentoMs: expect.any(Number),
+        codificacaoMs: expect.any(Number),
+        totalMs: expect.any(Number),
+      })
+    );
+    expect(workersDeTeste).toHaveLength(1);
+    expect(workersDeTeste[0].terminado).toBe(true);
+  });
+
+  test('cancelar durante a síntese rejeita a exportação e encerra o Worker de codificação', async () => {
+    const controle = new AbortController();
+    const motor = {
+      carregar: vi.fn(async () => {}),
+      sintetizar: vi.fn(
+        (_texto, { signal }) =>
+          new Promise((_, reject) => {
+            signal.addEventListener(
+              'abort',
+              () => reject(new DOMException('Exportação cancelada.', 'AbortError')),
+              { once: true }
+            );
+          })
+      ),
+    };
+    const resultado = gerarMp3(
+      { tipo: 'palavras', itens: ['word'] },
+      { motor, vozes: ['af_heart'], signal: controle.signal }
+    );
+    await vi.waitFor(() => expect(motor.sintetizar).toHaveBeenCalledOnce());
+    controle.abort();
+
+    await expect(resultado).rejects.toMatchObject({ name: 'AbortError' });
+    expect(workersDeTeste[0].terminado).toBe(true);
+  });
+
+  test('adiciona tags ID3 com título, idioma e data de revisão ao MP3', async () => {
+    const blob = adicionarMetadadosId3(
+      new Blob(['audio']),
+      {
+        tipo: 'frases',
+        titulo: 'Revisão — viagem',
+        idioma: 'en-US',
+        revisao: { revisarEm: '2026-12-04' },
+      },
+      new Date(2026, 11, 1)
+    );
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const contemUtf16 = (texto) => {
+      const esperado = new Uint8Array(2 + texto.length * 2);
+      esperado.set([0xff, 0xfe]);
+      for (let i = 0; i < texto.length; i++) {
+        esperado[2 + i * 2] = texto.charCodeAt(i) & 0xff;
+        esperado[3 + i * 2] = texto.charCodeAt(i) >> 8;
+      }
+      return Array.from({ length: bytes.length - esperado.length + 1 }, (_, inicio) =>
+        esperado.every((byte, indice) => bytes[inicio + indice] === byte)
+      ).some(Boolean);
+    };
+
+    expect(String.fromCharCode(...bytes.slice(0, 3))).toBe('ID3');
+    expect(bytes[3]).toBe(3);
+    expect(blob.type).toBe('audio/mpeg');
+    expect(contemUtf16('Revisão — viagem')).toBe(true);
+    expect(contemUtf16('Idioma: en-US · Revisar em: 2026-12-04')).toBe(true);
+  });
+
   test('gerarMp3 sintetiza cada trecho, reaproveita repetições e informa o progresso', async () => {
     const motor = {
       carregar: vi.fn(async (aoProgresso) => aoProgresso?.(1)),
@@ -120,7 +257,6 @@ describe('MP3', () => {
         vozes: ['af_heart'],
         repeticoes: 3,
         pausaMs: 900,
-        Mp3Encoder,
         aoProgresso: (p) => progresso.push(p.fase),
       }
     );
@@ -130,6 +266,32 @@ describe('MP3', () => {
     expect(r.duracao).toBeGreaterThan(5);
     expect(progresso).toContain('gerando');
     expect(progresso.at(-1)).toBe('finalizando');
+  });
+
+  test('gerarMp3 aplica a ordem aleatória sem perder os números de referência', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const motor = {
+      carregar: async () => {},
+      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+    };
+    const resultado = await gerarMp3(
+      {
+        tipo: 'palavras',
+        titulo: 'Vocabulário',
+        idioma: 'en-US',
+        itens: ['cat', 'dog'],
+        revisao: { revisarEm: '2026-12-04' },
+      },
+      { motor, vozes: ['af_heart'], numerar: true, aleatorio: true }
+    );
+    const bytes = new Uint8Array(await resultado.blob.arrayBuffer());
+
+    expect(motor.sintetizar.mock.calls.map(([texto]) => texto)).toEqual([
+      'Number 2. dog',
+      'Number 1. cat',
+    ]);
+    expect(String.fromCharCode(...bytes.slice(0, 3))).toBe('ID3');
+    expect(resultado.blob.type).toBe('audio/mpeg');
   });
 
   test('nivelar aproxima o volume das partes fortes e fracas, sem amplificar silêncio', () => {
@@ -163,10 +325,10 @@ describe('MP3', () => {
       sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
     };
     const conteudo = { tipo: 'palavras', itens: ['cat', 'dog'] };
-    await gerarMp3(conteudo, { motor, vozes: ['af_heart'], Mp3Encoder, pausaMs: 900 });
-    await gerarMp3(conteudo, { motor, vozes: ['af_heart'], Mp3Encoder, pausaMs: 2500 });
+    await gerarMp3(conteudo, { motor, vozes: ['af_heart'], pausaMs: 900 });
+    await gerarMp3(conteudo, { motor, vozes: ['af_heart'], pausaMs: 2500 });
     expect(motor.sintetizar).toHaveBeenCalledTimes(2);
-    await gerarMp3(conteudo, { motor, vozes: ['af_heart'], Mp3Encoder, velocidade: 0.8 });
+    await gerarMp3(conteudo, { motor, vozes: ['af_heart'], velocidade: 0.8 });
     expect(motor.sintetizar).toHaveBeenCalledTimes(4); // outra velocidade, outro áudio
   });
 
@@ -177,7 +339,7 @@ describe('MP3', () => {
     };
     await gerarMp3(
       { tipo: 'texto', texto: 'Anna: Hi.\nBen: Hello.' },
-      { motor, vozes: ['af_heart', 'am_michael'], Mp3Encoder }
+      { motor, vozes: ['af_heart', 'am_michael'] }
     );
     expect(motor.sintetizar.mock.calls.map((c) => c[1].voz)).toEqual(['af_heart', 'am_michael']);
   });
@@ -190,13 +352,10 @@ describe('MP3', () => {
     const controle = new AbortController();
     controle.abort();
     await expect(
-      gerarMp3(
-        { tipo: 'palavras', itens: ['a'] },
-        { motor, vozes: ['v'], Mp3Encoder, signal: controle.signal }
-      )
+      gerarMp3({ tipo: 'palavras', itens: ['a'] }, { motor, vozes: ['v'], signal: controle.signal })
     ).rejects.toThrow('cancelada');
     await expect(
-      gerarMp3({ tipo: 'palavras', itens: [] }, { motor, vozes: ['v'], Mp3Encoder })
+      gerarMp3({ tipo: 'palavras', itens: [] }, { motor, vozes: ['v'] })
     ).rejects.toThrow('conteúdo');
   });
 
@@ -279,6 +438,32 @@ describe('motores de voz', () => {
     expect(criarWorker).toHaveBeenCalledOnce();
     expect(worker.terminate).toHaveBeenCalledOnce();
     expect(motor.pendentes.size).toBe(0);
+  });
+
+  test('abortar síntese termina o Worker de voz sem esperar a geração', async () => {
+    class WorkerComSintesePendente {
+      postMessage(mensagem) {
+        this.mensagem = mensagem;
+        if (mensagem.tipo === 'carregar') {
+          queueMicrotask(() => this.onmessage({ data: { tipo: 'pronto', id: mensagem.id } }));
+        }
+      }
+
+      terminate = vi.fn();
+    }
+    const worker = new WorkerComSintesePendente();
+    const motor = new KokoroMotor({ criarWorker: () => worker });
+    await motor.carregar();
+    const controle = new AbortController();
+    const sintese = motor.sintetizar('texto demorado', {
+      voz: 'af_heart',
+      signal: controle.signal,
+    });
+    controle.abort();
+
+    await expect(sintese).rejects.toMatchObject({ name: 'AbortError' });
+    expect(worker.terminate).toHaveBeenCalledOnce();
+    expect(motor.destruido).toBe(true);
   });
 
   test('cria o worker padrão e rejeita com uma mensagem genérica quando ele falha', async () => {

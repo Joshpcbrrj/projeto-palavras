@@ -239,6 +239,55 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(mocks.exportarPdfComBotao.mock.calls[0][1].itens).toEqual(['A primeira frase.']);
   });
 
+  test('escuta ativa pode revelar a frase e avançar sem classificação', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(speaker, 'falar').mockResolvedValue(true);
+    tela = new StudyScreen('frases', { itens: ['A sentence.'], escutaAtiva: true });
+    tela.config.embaralhar = false;
+    tela.montar(raiz);
+    clicar('#btnIniciar');
+    await vi.advanceTimersByTimeAsync(0);
+    await tela.ouvirFraseAtiva();
+    clicar('#btnRevelar');
+
+    expect(raiz.querySelector('[data-escuta="pular"]')).not.toBeNull();
+    clicar('[data-escuta="pular"]');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(tela.marcacoesEscuta.has(0)).toBe(true);
+    expect(tela.marcacoesEscuta.get(0)).toBeNull();
+    expect(raiz.querySelector('.resultado__titulo').textContent).toBe('Estudo concluído!');
+    expect(tela.itensMarcadosEscuta('entendi')).toEqual([]);
+    expect(tela.itensMarcadosEscuta('revisar')).toEqual([]);
+  });
+
+  test('shadowing na escuta ativa aguarda antes de liberar a revelação', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(speaker, 'falar').mockResolvedValue(true);
+    tela = new StudyScreen('frases', {
+      itens: ['A sentence for shadowing.'],
+      escutaAtiva: true,
+    });
+    tela.config.embaralhar = false;
+    tela.montar(raiz);
+    const shadowing = raiz.querySelector('#cfgShadowing');
+    expect(shadowing).not.toBeNull();
+    shadowing.click();
+    clicar('#btnIniciar');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(tela.shadowingEscuta).toBe(true);
+    expect(raiz.querySelector('#btnRevelar').disabled).toBe(true);
+    const reproducao = tela.ouvirFraseAtiva();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await reproducao;
+
+    expect(raiz.querySelector('#btnRevelar').disabled).toBe(false);
+    expect(raiz.querySelector('#escutaAtivaStatus').textContent).toContain(
+      'Áudio concluído. Revele a frase'
+    );
+  });
+
   test('escuta ativa informa falha de áudio e erro do navegador sem travar o botão', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new StudyScreen('frases', { itens: ['Hello.'], escutaAtiva: true });

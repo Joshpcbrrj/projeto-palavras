@@ -6,6 +6,7 @@ import { settings } from '../js/services/settings.js';
 import { criarPacote } from '../js/pdf/format.js';
 import { toast } from '../js/ui/toast.js';
 import { ESTADOS_LEITOR } from '../js/audio/reader.js';
+import { speaker } from '../js/audio/index.js';
 
 let raiz;
 beforeEach(() => {
@@ -113,6 +114,26 @@ describe('Ler e ouvir um texto', () => {
     tela.desmontar();
   });
 
+  test('importa WebVTT local e extrai apenas as falas', async () => {
+    const tela = new TextScreen();
+    tela.montar(raiz);
+    const arquivo = new File(
+      ['WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nA useful sentence.\n'],
+      'lesson.vtt',
+      { type: 'text/vtt' }
+    );
+    const entrada = raiz.querySelector('#textoArquivo');
+    Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivo] });
+    entrada.dispatchEvent(new Event('change'));
+
+    await vi.waitFor(() =>
+      expect(raiz.querySelector('#textoConteudo').value).toBe('A useful sentence.')
+    );
+    expect(raiz.querySelector('#textoTitulo').value).toBe('lesson');
+    expect(raiz.querySelector('#textoEstatisticas').textContent).toContain('3 palavras');
+    tela.desmontar();
+  });
+
   test('conecta controles do leitor e ignora atalhos quando o foco está em um campo', () => {
     const material = criarPacote({
       tipo: 'texto',
@@ -146,6 +167,34 @@ describe('Ler e ouvir um texto', () => {
     tecla('ArrowRight', document, { altKey: true });
 
     expect(acoes.map((acao) => acao.mock.calls.length)).toEqual([2, 1, 2, 2, 2, 1]);
+    tela.desmontar();
+  });
+
+  test('modo shadowing oculta e revela o texto e volta a ocultar na frase seguinte', () => {
+    const tela = new TextScreen();
+    tela.texto = 'First sentence. Second sentence.';
+    tela.modo = 'ouvir';
+    tela.montar(raiz);
+
+    const alternadorShadowing = raiz.querySelector('#leitorShadowing');
+    const botaoRevelar = raiz.querySelector('#btnRevelarTexto');
+    const texto = raiz.querySelector('#leitorTexto');
+    expect(botaoRevelar.hidden).toBe(true);
+
+    alternadorShadowing.checked = true;
+    alternadorShadowing.dispatchEvent(new Event('change'));
+    expect(tela.leitor.pausaShadowing).toBe(true);
+    expect(texto.classList.contains('leitor__texto--oculto')).toBe(true);
+    expect(botaoRevelar.hidden).toBe(false);
+
+    botaoRevelar.click();
+    expect(texto.classList.contains('leitor__texto--oculto')).toBe(false);
+    expect(botaoRevelar.textContent).toBe('Ocultar texto');
+
+    raiz.querySelector('#leitorTexto').scrollTo = vi.fn();
+    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 1, total: 2 });
+    expect(texto.classList.contains('leitor__texto--oculto')).toBe(true);
+    expect(botaoRevelar.textContent).toBe('Mostrar texto');
     tela.desmontar();
   });
 
@@ -188,7 +237,7 @@ describe('Ler e ouvir um texto', () => {
     tela.desmontar();
   });
 
-  test('captura apenas texto dentro de uma frase e não duplica expressões', () => {
+  test('captura apenas texto dentro de uma frase e não duplica expressões', async () => {
     const material = criarPacote({
       tipo: 'texto',
       idioma: 'en-US',
@@ -245,11 +294,34 @@ describe('Ler e ouvir um texto', () => {
     expect(tela.palavrasCapturadas).toEqual(['Hello!']);
 
     selecao.removeAllRanges();
-    selecao.addRange(rangeElemento);
+    const termoDestacado = spans[0].querySelector('mark').firstChild;
+    const rangeRepetido = document.createRange();
+    rangeRepetido.setStart(termoDestacado, 0);
+    rangeRepetido.setEnd(termoDestacado, termoDestacado.textContent.length);
+    selecao.addRange(rangeRepetido);
     document.dispatchEvent(new Event('selectionchange'));
     raiz.querySelector('#btnCapturarPalavra').click();
     expect(tela.palavrasCapturadas).toEqual(['Hello!']);
     expect(raiz.querySelector('#vocabCapturaStatus').textContent).toContain('já foi capturada');
+
+    const links = [...raiz.querySelectorAll('.captura-vocabulario__item a')];
+    expect(links.map((link) => link.textContent.trim())).toEqual(['Dicionário', 'YouGlish']);
+    expect(
+      links.every((link) => link.target === '_blank' && link.rel === 'noopener noreferrer')
+    ).toBe(true);
+
+    const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
+    raiz.querySelector('[data-cloze="0"]').click();
+    expect(raiz.querySelector('#clozePratica').hidden).toBe(false);
+    expect(raiz.querySelector('#clozeFrase').textContent).toBe('＿＿＿');
+    expect(document.activeElement).toBe(raiz.querySelector('#clozeResposta'));
+    raiz.querySelector('#clozeOuvir').click();
+    await vi.waitFor(() => expect(falar).toHaveBeenCalledWith('Hello!', { idioma: 'en-US' }));
+    raiz.querySelector('#clozeResposta').value = 'hello!';
+    raiz.querySelector('#clozeVerificar').click();
+    expect(raiz.querySelector('#clozeFeedback').textContent).toBe('Correto!');
+    raiz.querySelector('#clozeRevelar').click();
+    expect(raiz.querySelector('#clozeFeedback').textContent).toBe('Resposta: Hello!');
 
     tela.trocarModo('editar');
     tela.trocarModo('ouvir');

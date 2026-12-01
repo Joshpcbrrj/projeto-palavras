@@ -4,9 +4,9 @@
  */
 
 import { IDIOMAS, TIPOS, nomeTipo } from '../config.js';
-import { $, html, render } from '../core/dom.js';
+import { $, baixarArquivo, html, render } from '../core/dom.js';
 import { ROTAS, navegar } from '../core/nav.js';
-import { formatarDataBR, unicos } from '../core/utils.js';
+import { formatarDataBR, slug, unicos } from '../core/utils.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
 import { settings } from '../services/settings.js';
@@ -16,6 +16,7 @@ import { confirmar } from '../ui/dialog.js';
 import { traducoesConhecidas } from '../services/export.js';
 import { exportarPdfComBotao } from '../ui/exportActions.js';
 import { toast } from '../ui/toast.js';
+import { gerarTsvAnki } from '../services/tsv.js';
 
 const ICONES = { [TIPOS.PALAVRAS]: '📖', [TIPOS.FRASES]: '💬', [TIPOS.TEXTO]: '🎧' };
 
@@ -44,7 +45,7 @@ export class ReviewScreen {
               <input
                 type="file"
                 id="entradaArquivos"
-                accept=".pdf,.txt,.md,.json,application/pdf,text/plain,application/json"
+                accept=".pdf,.txt,.md,.srt,.vtt,.json,application/pdf,text/plain,text/vtt,application/json"
                 multiple
                 hidden
               />
@@ -135,6 +136,43 @@ export class ReviewScreen {
           </div>
         `
       )}
+      ${this.htmlFilaHoje()}
+    `;
+  }
+
+  htmlFilaHoje() {
+    const fila = materiaisAbertos
+      .map((material, indice) => {
+        const datasItens = (material.progresso || [])
+          .filter(Boolean)
+          .map((item) => item.revisarEm)
+          .filter(Boolean);
+        const datas = [material.revisao?.revisarEm, ...datasItens].filter(Boolean);
+        const data = datas.sort()[0];
+        const status = data ? statusRevisao({ revisarEm: data }) : null;
+        return { material, indice, data, status };
+      })
+      .filter((item) => item.status && ['hoje', 'atrasada'].includes(item.status.situacao))
+      .sort((a, b) => a.data.localeCompare(b.data));
+    if (!fila.length) return '';
+    return html`
+      <div class="cartao cartao--info" aria-labelledby="filaHojeTitulo">
+        <h3 class="secao__titulo" id="filaHojeTitulo">📅 Para hoje nesta visita</h3>
+        <p>Fila temporária calculada somente a partir dos arquivos abertos agora.</p>
+        <ul class="lista-itens">
+          ${fila.map(
+            ({ material, indice, status }) => html`<li class="lista-itens__item">
+              <span class="lista-itens__texto">${material.titulo} · ${status.texto}</span>
+              <button
+                type="button"
+                class="btn btn--primario btn--pequeno"
+                data-fila-i="${indice}"
+                data-acao="${material.tipo === TIPOS.TEXTO ? 'ouvir' : 'estudar'}"
+              >${material.tipo === TIPOS.TEXTO ? 'Ouvir' : 'Estudar'}</button>
+            </li>`
+          )}
+        </ul>
+      </div>
     `;
   }
 
@@ -153,6 +191,13 @@ export class ReviewScreen {
       >`,
       [ORIGENS.TEXTO_LIVRE]: html`<span class="selo selo--neutro">texto simples</span>`,
     }[m.origem];
+    const itensFracos =
+      m.itens?.filter((_, indice) => m.progresso?.[indice]?.nivel === 'fraca') || [];
+    const itensVencidos =
+      m.itens?.filter((_, indice) => {
+        const data = m.progresso?.[indice]?.revisarEm;
+        return data && ['hoje', 'atrasada'].includes(statusRevisao({ revisarEm: data }).situacao);
+      }) || [];
 
     return html`
       <li class="material">
@@ -204,6 +249,36 @@ export class ReviewScreen {
                 ▶ Estudar
               </button>`
           }
+          ${
+            m.tipo !== TIPOS.TEXTO && itensFracos.length
+              ? html`<button
+                type="button"
+                class="btn btn--secundario btn--pequeno"
+                data-acao="fracas"
+                data-i="${i}"
+              >Revisar fracas (${itensFracos.length})</button>`
+              : ''
+          }
+          ${
+            m.tipo !== TIPOS.TEXTO && itensVencidos.length
+              ? html`<button
+                type="button"
+                class="btn btn--secundario btn--pequeno"
+                data-acao="vencidas"
+                data-i="${i}"
+              >Revisar vencidas (${itensVencidos.length})</button>`
+              : ''
+          }
+          ${
+            m.tipo !== TIPOS.TEXTO
+              ? html`<button
+                type="button"
+                class="btn btn--fantasma btn--pequeno"
+                data-acao="tsv"
+                data-i="${i}"
+              >Exportar TSV</button>`
+              : ''
+          }
           <button
             type="button"
             class="btn btn--fantasma btn--pequeno"
@@ -235,6 +310,17 @@ export class ReviewScreen {
                       m.contextos?.[indice]
                         ? html`<p class="texto-suave texto-pequeno">
                           Contexto: ${m.contextos[indice]}
+                        </p>`
+                        : ''
+                    }
+                    ${m.significados?.[indice] ? html`<p>Significado: ${m.significados[indice]}</p>` : ''}
+                    ${m.notas?.[indice] ? html`<p>Nota: ${m.notas[indice]}</p>` : ''}
+                    ${
+                      m.progresso?.[indice]
+                        ? html`<p class="texto-suave texto-pequeno">
+                          Revisado: ${m.progresso[indice].revisadoEm || '—'} · Revisar:
+                          ${m.progresso[indice].revisarEm || '—'} · Nível:
+                          ${m.progresso[indice].nivel || '—'}
                         </p>`
                         : ''
                     }
@@ -296,18 +382,35 @@ export class ReviewScreen {
       if (combinar) return this.estudarCombinado(combinar, idioma);
       if (combinarPdf) return this.exportarCombinado(botao, combinarPdf, idioma);
 
-      const material = materiaisAbertos[Number(botao.dataset.i)];
+      const indiceMaterial = Number(botao.dataset.i ?? botao.dataset.filaI);
+      const material = materiaisAbertos[indiceMaterial];
       if (!material) return;
       const comRevisao = material;
       const opcoes = { idioma: material.idioma };
 
       switch (botao.dataset.acao) {
         case 'estudar':
-          navegar(material.tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS, {
-            itens: material.itens,
-            contextos: material.contextos,
-            material: comRevisao,
-          });
+          this.navegarEstudo(material, material.itens);
+          break;
+        case 'fracas':
+          this.navegarEstudo(
+            material,
+            material.itens.filter((_, indice) => material.progresso?.[indice]?.nivel === 'fraca')
+          );
+          break;
+        case 'vencidas':
+          this.navegarEstudo(
+            material,
+            material.itens.filter((_, indice) => {
+              const data = material.progresso?.[indice]?.revisarEm;
+              return (
+                data && ['hoje', 'atrasada'].includes(statusRevisao({ revisarEm: data }).situacao)
+              );
+            })
+          );
+          break;
+        case 'tsv':
+          this.exportarTsv(material);
           break;
         case 'ouvir':
           navegar(ROTAS.TEXTO, { material: comRevisao });
@@ -340,6 +443,30 @@ export class ReviewScreen {
           break;
       }
     };
+  }
+
+  navegarEstudo(material, itens) {
+    const indices = itens.map((item) => material.itens.indexOf(item));
+    navegar(material.tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS, {
+      itens,
+      contextos: indices.map((indice) => material.contextos?.[indice] || ''),
+      significados: indices.map((indice) => material.significados?.[indice] || ''),
+      notas: indices.map((indice) => material.notas?.[indice] || ''),
+      progresso: indices.map((indice) => material.progresso?.[indice] || null),
+      material,
+    });
+  }
+
+  exportarTsv(material) {
+    const arquivo = gerarTsvAnki({
+      itens: material.itens,
+      traducao: material.traducao || [],
+      contextos: material.contextos || [],
+    });
+    baixarArquivo(
+      new Blob([arquivo], { type: 'text/tab-separated-values;charset=utf-8' }),
+      `anki_${slug(material.titulo, 30)}.tsv`
+    );
   }
 
   atualizarLista() {
@@ -406,11 +533,37 @@ export class ReviewScreen {
     return itens.map((item) => porItem.get(item) || '');
   }
 
+  metadadosCombinados(tipo, idioma, itens = this.itensCombinados(tipo, idioma)) {
+    const campos = ['significados', 'notas', 'progresso'];
+    const mapas = Object.fromEntries(campos.map((campo) => [campo, new Map()]));
+    for (const material of this.arquivosDoGrupo(tipo, idioma)) {
+      material.itens.forEach((item, indice) => {
+        for (const campo of campos) {
+          const valor = material[campo]?.[indice];
+          if (!valor) continue;
+          const atual = mapas[campo].get(item);
+          const prioridade = (registro) =>
+            `${registro?.nivel === 'fraca' ? '0' : '1'}|${registro?.revisarEm || '9999-99-99'}`;
+          if (!atual || (campo === 'progresso' && prioridade(valor) < prioridade(atual))) {
+            mapas[campo].set(item, valor);
+          }
+        }
+      });
+    }
+    return Object.fromEntries(
+      campos.map((campo) => [
+        campo,
+        itens.map((item) => mapas[campo].get(item) || (campo === 'progresso' ? null : '')),
+      ])
+    );
+  }
+
   estudarCombinado(tipo, idioma) {
     const itens = this.itensCombinados(tipo, idioma);
     navegar(tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS, {
       itens,
       contextos: this.contextosCombinados(tipo, idioma, itens),
+      ...this.metadadosCombinados(tipo, idioma, itens),
       idioma,
       // As traduções dos PDFs originais são reaproveitadas no PDF combinado.
       conhecidas: traducoesConhecidas(...this.arquivosDoGrupo(tipo, idioma)),
@@ -434,6 +587,7 @@ export class ReviewScreen {
         idioma,
         itens,
         contextos: this.contextosCombinados(tipo, idioma, itens),
+        ...this.metadadosCombinados(tipo, idioma, itens),
       },
       { conhecidas: traducoesConhecidas(...lista) }
     );

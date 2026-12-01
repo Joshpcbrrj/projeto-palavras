@@ -12,6 +12,7 @@ import { ehDialogo, separarFalante } from '../audio/export/plan.js';
 import { ESTADOS_LEITOR, TextReader } from '../audio/reader.js';
 import { criarRevisao, proximaRevisao, statusRevisao, tituloPadrao } from '../pdf/format.js';
 import { settings } from '../services/settings.js';
+import { extrairTextoLegendas } from '../text/subtitles.js';
 import { contarPalavras, extrairFrases, extrairPalavras } from '../text/extract.js';
 import {
   alternador,
@@ -63,6 +64,11 @@ export class TextScreen {
     this.leitor = new TextReader(speaker, { aoMudar: (info) => this.aoMudarLeitor(info) });
     this.leitor.velocidade = this.velocidade;
     this.leitor.preparar = (trecho) => this.prepararTrecho(trecho);
+    this.modoShadowing = false;
+    this.textoRevelado = false;
+    this.indiceShadowing = 0;
+    this.indiceLoopA = null;
+    this.clozeIndex = null;
   }
 
   /** Em diálogos ("Anna: ..."), não lê o nome e usa uma voz diferente para cada pessoa. */
@@ -193,8 +199,13 @@ ${this.texto}</textarea
         <div class="acoes acoes--entre">
           <div class="acoes">
             <label class="btn btn--fantasma">
-              📎 Abrir arquivo .txt
-              <input type="file" id="textoArquivo" accept=".txt,.md,text/plain" hidden />
+              📎 Abrir texto ou legenda
+              <input
+                type="file"
+                id="textoArquivo"
+                accept=".txt,.md,.srt,.vtt,text/plain,text/vtt"
+                hidden
+              />
             </label>
             <button type="button" class="btn btn--fantasma" id="btnLimpar">🧹 Limpar</button>
           </div>
@@ -232,7 +243,15 @@ ${this.texto}</textarea
     $('#textoArquivo', r).addEventListener('change', async (e) => {
       const arquivo = e.target.files?.[0];
       if (!arquivo) return;
-      this.texto = await lerTextoDoArquivo(arquivo);
+      const conteudo = await lerTextoDoArquivo(arquivo);
+      try {
+        this.texto = /\.(?:srt|vtt)$/i.test(arquivo.name)
+          ? extrairTextoLegendas(conteudo)
+          : conteudo;
+      } catch (erro) {
+        toast.erro(erro.message);
+        return;
+      }
       area.value = this.texto;
       if (!this.titulo) {
         this.titulo = arquivo.name.replace(/\.[^.]+$/, '');
@@ -269,7 +288,16 @@ ${this.texto}</textarea
     trechos.forEach((t, i) => {
       if (t.inicio > cursor) partes.push(this.texto.slice(cursor, t.inicio));
       const trecho = this.texto.slice(t.inicio, t.fim);
-      partes.push(html`<span class="leitor__trecho" data-trecho="${i}">${trecho}</span>`);
+      partes.push(
+        html`<span
+          class="leitor__trecho"
+          data-trecho="${i}"
+          role="button"
+          tabindex="0"
+          aria-label="Ouvir frase ${i + 1}: ${trecho}"
+          >${trecho}</span
+        >`
+      );
       cursor = t.fim;
     });
     partes.push(this.texto.slice(cursor));
@@ -288,7 +316,8 @@ ${this.texto}</textarea
         <div class="barra"><div class="barra__preenchimento" id="leitorBarra"></div></div>
 
         <!-- Sem espaços em volta do conteúdo: o texto usa white-space: pre-wrap. -->
-        <div class="leitor__texto" id="leitorTexto" tabindex="0"
+        <div class="leitor__texto" id="leitorTexto" tabindex="0" role="region"
+          aria-controls="leitorPosicao leitorEstado leitorBarra"
           aria-label="Texto. Clique em uma frase para ouvir a partir dela.">${partes}</div>
 
         <div class="captura-vocabulario">
@@ -315,12 +344,43 @@ ${this.texto}</textarea
           </p>
           <ol class="lista-itens" id="vocabCapturas">
             ${this.palavrasCapturadas.map(
-              (palavra, i) => html`<li>
+              (palavra, i) => html`<li class="captura-vocabulario__item">
                 <strong>${palavra}</strong>
                 <p class="texto-suave texto-pequeno">${this.contextosCapturados[i]}</p>
+                <div class="acoes">
+                  <a
+                    class="btn btn--fantasma btn--pequeno"
+                    href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(palavra)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >Dicionário</a>
+                  <a
+                    class="btn btn--fantasma btn--pequeno"
+                    href="https://youglish.com/pronounce/${encodeURIComponent(palavra)}/english"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >YouGlish</a>
+                  <button type="button" class="btn btn--secundario btn--pequeno" data-cloze="${i}">
+                    Treinar cloze
+                  </button>
+                </div>
               </li>`
             )}
           </ol>
+          <div class="cloze-pratica" id="clozePratica" hidden>
+            <h4 class="secao__titulo">Complete a lacuna</h4>
+            <p id="clozeFrase" class="cloze-pratica__frase"></p>
+            <div class="campo">
+              <label class="campo__rotulo" for="clozeResposta">Sua resposta</label>
+              <input id="clozeResposta" class="input" autocomplete="off" />
+            </div>
+            <div class="acoes">
+              <button type="button" class="btn btn--fantasma" id="clozeOuvir">🔊 Ouvir frase</button>
+              <button type="button" class="btn btn--secundario" id="clozeVerificar">Verificar</button>
+              <button type="button" class="btn btn--fantasma" id="clozeRevelar">Revelar resposta</button>
+            </div>
+            <p id="clozeFeedback" aria-live="polite"></p>
+          </div>
         </div>
 
         <div class="controles" role="group" aria-label="Controles de leitura">
@@ -371,6 +431,20 @@ ${this.texto}</textarea
           </button>
         </div>
 
+        <div class="acoes acoes--centro leitor__loop">
+          <button type="button" class="btn btn--fantasma" id="btnLoopA">Marcar início A</button>
+          <button type="button" class="btn btn--fantasma" id="btnLoopB">Marcar fim B</button>
+          <button type="button" class="btn btn--fantasma" id="btnLimparLoop" disabled>
+            Desativar repetição A–B
+          </button>
+          <button type="button" class="btn btn--fantasma" id="btnEscadaVelocidade">
+            Escada de velocidade · frase atual
+          </button>
+        </div>
+        <p class="campo__ajuda" id="leitorLoopStatus" aria-live="polite">
+          Selecione A e B para repetir um trecho.
+        </p>
+
         <div class="estudo__ajustes">
           ${controleVelocidade({ id: 'leitorVelocidade', valor: this.velocidade })}
           ${segmentado({
@@ -390,6 +464,20 @@ ${this.texto}</textarea
             ajuda: 'Ótimo para treinar a pronúncia.',
             marcado: this.leitor.repetirTrecho,
           })}
+          ${alternador({
+            id: 'leitorShadowing',
+            rotulo: 'Modo shadowing (ocultar texto)',
+            ajuda: 'Ouça sem ler; após cada frase há uma pausa para repetir em voz alta.',
+            marcado: this.modoShadowing,
+          })}
+          <button
+            type="button"
+            class="btn btn--secundario"
+            id="btnRevelarTexto"
+            ${this.modoShadowing ? '' : html`hidden`}
+          >
+            Mostrar texto
+          </button>
         </div>
         <p class="atalhos" aria-hidden="true">
           <kbd>Espaço</kbd> ouvir/pausar · <kbd>←</kbd> <kbd>→</kbd> frase anterior/próxima ·
@@ -425,17 +513,62 @@ ${this.texto}</textarea
     $('#btnFraseAnterior', r).addEventListener('click', () => leitor.anterior());
     $('#btnFraseProxima', r).addEventListener('click', () => leitor.proximo());
     $('#btnParar', r).addEventListener('click', () => leitor.parar());
-    $('#leitorTexto', r).addEventListener('click', (e) => {
-      const trecho = e.target.closest('[data-trecho]');
+    $('#btnLoopA', r).addEventListener('click', () => {
+      this.indiceLoopA = leitor.indice;
+      $('#leitorLoopStatus', r).textContent = `Início A marcado na frase ${leitor.indice + 1}.`;
+      $('#btnLoopB', r).focus();
+    });
+    $('#btnLoopB', r).addEventListener('click', () => {
+      if (this.indiceLoopA === null || !leitor.definirLoopAB(this.indiceLoopA, leitor.indice)) {
+        $('#leitorLoopStatus', r).textContent =
+          'Marque A antes de B; o fim precisa ser igual ou posterior ao início.';
+        return;
+      }
+      $('#leitorLoopStatus', r).textContent =
+        `Repetindo frases ${this.indiceLoopA + 1}–${leitor.indice + 1}. Use Escape ou desative para sair.`;
+      $('#btnLimparLoop', r).disabled = false;
+      leitor.tocar(this.indiceLoopA);
+    });
+    $('#btnLimparLoop', r).addEventListener('click', () => {
+      leitor.limparLoopAB();
+      this.indiceLoopA = null;
+      $('#btnLimparLoop', r).disabled = true;
+      $('#leitorLoopStatus', r).textContent = 'Repetição A–B desativada.';
+      leitor.pausar();
+    });
+    $('#btnEscadaVelocidade', r).addEventListener('click', () => {
+      speaker.desbloquear();
+      leitor.tocarEscada();
+    });
+    const tocarTrecho = (alvo) => {
+      const trecho = alvo.closest('[data-trecho]');
       if (!trecho) return;
       speaker.desbloquear();
       leitor.tocar(Number(trecho.dataset.trecho));
+    };
+    $('#leitorTexto', r).addEventListener('click', (e) => {
+      const trecho = e.target.closest('[data-trecho]');
+      if (!trecho) return;
+      tocarTrecho(trecho);
+    });
+    $('#leitorTexto', r).addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-trecho]')) {
+        e.preventDefault();
+        tocarTrecho(e.target);
+      }
     });
     const atualizarSelecao = () => this.atualizarSelecaoVocabulario();
     $('#leitorTexto', r).addEventListener('mouseup', atualizarSelecao);
     $('#leitorTexto', r).addEventListener('keyup', atualizarSelecao);
     this.eventos.on(document, 'selectionchange', atualizarSelecao);
     $('#btnCapturarPalavra', r).addEventListener('click', () => this.capturarPalavraSelecionada());
+    $('#vocabCapturas', r).addEventListener('click', (e) => {
+      const botao = e.target.closest('[data-cloze]');
+      if (botao) this.abrirCloze(Number(botao.dataset.cloze));
+    });
+    $('#clozeOuvir', r).addEventListener('click', () => this.ouvirCloze());
+    $('#clozeVerificar', r).addEventListener('click', () => this.verificarCloze());
+    $('#clozeRevelar', r).addEventListener('click', () => this.revelarCloze());
     $('#btnEstudarCapturadas', r).addEventListener('click', () => {
       navegar(ROTAS.PALAVRAS, {
         itens: [...this.palavrasCapturadas],
@@ -458,6 +591,17 @@ ${this.texto}</textarea
     $('#leitorRepetir', r).addEventListener('change', (e) => {
       leitor.repetirTrecho = e.target.checked;
     });
+    $('#leitorShadowing', r).addEventListener('change', (e) => {
+      this.modoShadowing = e.target.checked;
+      this.textoRevelado = false;
+      this.indiceShadowing = leitor.indice;
+      leitor.pausaShadowing = this.modoShadowing;
+      this.atualizarVisibilidadeTexto();
+    });
+    $('#btnRevelarTexto', r).addEventListener('click', () => {
+      this.textoRevelado = !this.textoRevelado;
+      this.atualizarVisibilidadeTexto();
+    });
 
     this.eventos.on(document, 'keydown', (e) => {
       if (
@@ -471,7 +615,17 @@ ${this.texto}</textarea
         ' ': () => leitor.alternar(),
         ArrowRight: () => leitor.proximo(),
         ArrowLeft: () => leitor.anterior(),
-        Escape: () => leitor.parar(),
+        Escape: () => {
+          if (leitor.loopAB) {
+            leitor.limparLoopAB();
+            this.indiceLoopA = null;
+            $('#btnLimparLoop', r).disabled = true;
+            $('#leitorLoopStatus', r).textContent = 'Repetição A–B desativada.';
+            leitor.pausar();
+          } else {
+            leitor.parar();
+          }
+        },
       };
       if (acoes[e.key]) {
         e.preventDefault();
@@ -479,6 +633,7 @@ ${this.texto}</textarea
       }
     });
     this.aoMudarLeitor({ estado: leitor.estado, indice: leitor.indice, total: leitor.total });
+    this.destacarVocabulário();
   }
 
   atualizarSelecaoVocabulario() {
@@ -540,22 +695,123 @@ ${this.texto}</textarea
     this.statusCaptura = `${selecao.palavra} adicionada com a frase de origem.`;
     $('#vocabCapturaStatus', this.raiz).textContent = this.statusCaptura;
     this.selecaoVocabulario = null;
-    const lista = $('#vocabCapturas', this.raiz);
-    const item = document.createElement('li');
-    const termo = document.createElement('strong');
-    termo.textContent = selecao.palavra;
-    const contexto = document.createElement('p');
-    contexto.className = 'texto-suave texto-pequeno';
-    contexto.textContent = selecao.contexto;
-    item.append(termo, contexto);
-    lista.append(item);
+    this.atualizarCapturas();
+    this.destacarVocabulário();
     const estudar = $('#btnEstudarCapturadas', this.raiz);
     estudar.hidden = false;
     estudar.textContent = `Estudar palavras capturadas (${this.palavrasCapturadas.length})`;
     $('#btnCapturarPalavra', this.raiz).disabled = true;
   }
 
-  aoMudarLeitor({ estado, indice, total }) {
+  atualizarCapturas() {
+    const lista = $('#vocabCapturas', this.raiz);
+    render(
+      lista,
+      html`${this.palavrasCapturadas.map(
+        (palavra, i) => html`<li class="captura-vocabulario__item">
+          <strong>${palavra}</strong>
+          <p class="texto-suave texto-pequeno">${this.contextosCapturados[i]}</p>
+          <div class="acoes">
+            <a
+              class="btn btn--fantasma btn--pequeno"
+              href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(palavra)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Dicionário</a>
+            <a
+              class="btn btn--fantasma btn--pequeno"
+              href="https://youglish.com/pronounce/${encodeURIComponent(palavra)}/english"
+              target="_blank"
+              rel="noopener noreferrer"
+            >YouGlish</a>
+            <button type="button" class="btn btn--secundario btn--pequeno" data-cloze="${i}">
+              Treinar cloze
+            </button>
+          </div>
+        </li>`
+      )}`
+    );
+  }
+
+  destacarVocabulário() {
+    const area = $('#leitorTexto', this.raiz);
+    if (!area || !this.palavrasCapturadas.length) return;
+    const termos = this.palavrasCapturadas
+      .slice()
+      .sort((a, b) => b.length - a.length)
+      .map((termo) => termo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const padrao = new RegExp(`(${termos.join('|')})`, 'giu');
+    const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+    const nos = [];
+    while (walker.nextNode()) {
+      if (!walker.currentNode.parentElement.closest('mark')) nos.push(walker.currentNode);
+    }
+    for (const no of nos) {
+      const texto = no.nodeValue;
+      const fragmento = document.createDocumentFragment();
+      let cursor = 0;
+      for (const correspondencia of texto.matchAll(padrao)) {
+        const indice = correspondencia.index;
+        if (indice > cursor) fragmento.append(texto.slice(cursor, indice));
+        const marca = document.createElement('mark');
+        marca.className = 'leitor__vocabulario';
+        marca.textContent = correspondencia[0];
+        fragmento.append(marca);
+        cursor = indice + correspondencia[0].length;
+      }
+      if (cursor) {
+        if (cursor < texto.length) fragmento.append(texto.slice(cursor));
+        no.replaceWith(fragmento);
+      }
+    }
+  }
+
+  abrirCloze(indice) {
+    if (indice < 0 || indice >= this.palavrasCapturadas.length) return;
+    this.clozeIndex = indice;
+    const palavra = this.palavrasCapturadas[indice];
+    const contexto = this.contextosCapturados[indice];
+    const padrao = new RegExp(palavra.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu');
+    $('#clozeFrase', this.raiz).textContent = contexto.replace(padrao, '＿＿＿');
+    $('#clozeResposta', this.raiz).value = '';
+    $('#clozeFeedback', this.raiz).textContent = '';
+    $('#clozePratica', this.raiz).hidden = false;
+    $('#clozeResposta', this.raiz).focus();
+  }
+
+  async ouvirCloze() {
+    if (this.clozeIndex === null) return;
+    const sucesso = await speaker.falar(this.contextosCapturados[this.clozeIndex], {
+      idioma: this.idioma,
+    });
+    if (!sucesso) toast.aviso('Não foi possível reproduzir a frase neste dispositivo.');
+  }
+
+  verificarCloze() {
+    if (this.clozeIndex === null) return;
+    const limpar = (valor) =>
+      valor
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLocaleLowerCase(this.idioma)
+        .trim();
+    const resposta = limpar($('#clozeResposta', this.raiz).value);
+    const esperada = limpar(this.palavrasCapturadas[this.clozeIndex]);
+    $('#clozeFeedback', this.raiz).textContent =
+      resposta === esperada
+        ? 'Correto!'
+        : resposta
+          ? 'Ainda não. Tente de novo ou revele a resposta.'
+          : 'Digite uma resposta antes de verificar.';
+  }
+
+  revelarCloze() {
+    if (this.clozeIndex === null) return;
+    $('#clozeFeedback', this.raiz).textContent =
+      `Resposta: ${this.palavrasCapturadas[this.clozeIndex]}`;
+  }
+
+  aoMudarLeitor({ estado, indice, total, velocidadeTemporaria }) {
     const r = this.raiz;
     if (!r || this.modo !== 'ouvir') return;
     const botao = $('#btnTocar', r);
@@ -575,6 +831,18 @@ ${this.texto}</textarea
     }
 
     const tocando = estado === ESTADOS_LEITOR.TOCANDO;
+    if (indice >= 0) {
+      const trechoAtivo = r.querySelector(`[data-trecho="${indice}"]`);
+      trechoAtivo?.setAttribute('aria-current', 'true');
+      r.querySelectorAll('[data-trecho]').forEach((trecho) => {
+        if (trecho !== trechoAtivo) trecho.removeAttribute('aria-current');
+      });
+    }
+    if (this.modoShadowing && this.indiceShadowing !== indice) {
+      this.indiceShadowing = indice;
+      this.textoRevelado = false;
+    }
+    this.atualizarVisibilidadeTexto();
     botao.textContent = tocando ? '⏸' : '▶';
     botao.setAttribute('aria-label', tocando ? 'Pausar' : 'Ouvir');
     $('#leitorPosicao', r).textContent = `Frase ${Math.min(indice + 1, total || 1)} de ${total}`;
@@ -583,6 +851,10 @@ ${this.texto}</textarea
       : '0';
 
     const selo = $('#leitorEstado', r);
+    if ($('#leitorLoopStatus', r) && this.leitor.loopAB) {
+      $('#leitorLoopStatus', r).textContent =
+        `Repetindo frases ${this.leitor.loopAB.inicio + 1}–${this.leitor.loopAB.fim + 1}. Use Escape ou desative para sair.`;
+    }
     const rotulos = {
       [ESTADOS_LEITOR.PARADO]: ['Pronto para ouvir', 'selo--neutro'],
       [ESTADOS_LEITOR.TOCANDO]: ['Lendo…', 'selo--sucesso'],
@@ -591,7 +863,7 @@ ${this.texto}</textarea
       [ESTADOS_LEITOR.ERRO]: ['Não foi possível reproduzir o áudio', 'selo--perigo'],
     };
     const [texto, classe] = rotulos[estado];
-    selo.textContent = texto;
+    selo.textContent = velocidadeTemporaria ? `Escada · ${velocidadeTemporaria}×` : texto;
     selo.className = `selo ${classe}`;
 
     if (estado === ESTADOS_LEITOR.CONCLUIDO) this.aoConcluirLeitura();
@@ -600,6 +872,16 @@ ${this.texto}</textarea
         'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.'
       );
     }
+  }
+
+  atualizarVisibilidadeTexto() {
+    const texto = $('#leitorTexto', this.raiz);
+    const botao = $('#btnRevelarTexto', this.raiz);
+    if (!texto || !botao) return;
+    const oculto = this.modoShadowing && !this.textoRevelado;
+    texto.classList.toggle('leitor__texto--oculto', oculto);
+    botao.hidden = !this.modoShadowing;
+    botao.textContent = this.textoRevelado ? 'Ocultar texto' : 'Mostrar texto';
   }
 
   aoConcluirLeitura() {

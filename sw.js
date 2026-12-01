@@ -6,7 +6,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.11.0';
+const VERSAO = 'v3.11.1';
 const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
 const CACHE_CDN = 'aprendendo-palavras-cdn';
 
@@ -30,10 +30,14 @@ const ARQUIVOS_APP = [
   './js/audio/speaker.js',
   './js/audio/voices.js',
   './js/audio/export/engines.js',
+  './js/audio/export/id3.js',
   './js/audio/export/index.js',
   './js/audio/export/kokoro-worker.js',
   './js/audio/export/kokoro-worker-runtime.js',
   './js/audio/export/mp3.js',
+  './js/audio/export/mp3-worker.js',
+  './js/audio/export/mp3-worker-client.js',
+  './js/audio/export/mp3-worker-runtime.js',
   './js/audio/export/plan.js',
   './js/audio/export/preview.js',
   './js/core/dom.js',
@@ -54,9 +58,11 @@ const ARQUIVOS_APP = [
   './js/services/export.js',
   './js/services/settings.js',
   './js/services/storage.js',
+  './js/services/tsv.js',
   './js/study/session.js',
   './js/text/comuns.js',
   './js/text/extract.js',
+  './js/text/subtitles.js',
   './js/ui/components.js',
   './js/ui/dialog.js',
   './js/ui/exportActions.js',

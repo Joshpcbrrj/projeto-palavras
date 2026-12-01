@@ -563,6 +563,16 @@
   overflow-wrap: anywhere;
 }
 
+.leitor__texto--oculto {
+  filter: blur(0.55rem);
+  user-select: none;
+}
+
+.leitor__texto--oculto .leitor__trecho--atual {
+  background: transparent;
+  color: transparent;
+}
+
 .captura-vocabulario {
   padding-top: 1rem;
   border-top: 1px solid var(--borda);
@@ -599,10 +609,40 @@
   background: var(--primaria-suave);
 }
 
+.leitor__trecho:focus-visible {
+  outline: 3px solid var(--primaria);
+  outline-offset: 3px;
+}
+
+.leitor__loop {
+  margin: 0.75rem 0 0.25rem;
+}
+
 .leitor__trecho--atual,
 .leitor__trecho--atual:hover {
   background: var(--destaque-leitura);
   color: var(--destaque-leitura-texto);
+}
+
+.leitor__vocabulario {
+  border-radius: 0.2em;
+  padding: 0 0.08em;
+  background: var(--primaria-suave);
+  color: var(--primaria-texto);
+}
+
+.cloze-pratica {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.cloze-pratica__frase {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.6;
 }
 
 /* ---------------------------------------------------------------- Revisar arquivo */

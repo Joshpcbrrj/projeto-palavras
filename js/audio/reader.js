@@ -18,6 +18,12 @@ export const ESTADOS_LEITOR = Object.freeze({
   ERRO: 'erro',
 });
 
+/** Tempo para repetir em voz alta: cerca de 1,2× a duração estimada da fala. */
+export function calcularPausaShadowingMs(texto, velocidade = 1) {
+  const taxa = Math.max(0.1, Number(velocidade) || 1);
+  return Math.max(800, Math.round((String(texto || '').length / (14 * taxa)) * 1200));
+}
+
 export class TextReader {
   /**
    * @param {import('./speaker.js').Speaker} speaker
@@ -33,6 +39,8 @@ export class TextReader {
     this.velocidade = 1;
     this.repetirTrecho = false;
     this.pausaEntreTrechosMs = 0;
+    this.pausaShadowing = false;
+    this.loopAB = null;
     this.estado = ESTADOS_LEITOR.PARADO;
     this.segundosOuvidos = 0;
     /**
@@ -100,18 +108,76 @@ export class TextReader {
         return;
       }
 
-      if (this.pausaEntreTrechosMs) {
-        const continuar = await esperar(this.pausaEntreTrechosMs, controle.signal);
+      const pausaMs = this.pausaShadowing
+        ? calcularPausaShadowingMs(texto, this.velocidade)
+        : this.pausaEntreTrechosMs;
+      if (pausaMs) {
+        const continuar = await esperar(pausaMs, controle.signal);
         if (!continuar) return;
       }
-      if (!this.repetirTrecho) this.indice++;
+      if (!this.repetirTrecho) {
+        this.indice =
+          this.loopAB && this.indice >= this.loopAB.fim ? this.loopAB.inicio : this.indice + 1;
+      }
     }
-
     if (!controle.signal.aborted) {
-      this.indice = this.trechos.length - 1;
+      if (!this.loopAB) this.indice = this.trechos.length - 1;
       this._controle = null;
       this._definirEstado(ESTADOS_LEITOR.CONCLUIDO);
     }
+  }
+
+  async tocarEscada(indice = this.indice, velocidades = [0.7, 1, 1.3]) {
+    if (!this.trechos.length || !velocidades.length) return;
+    this._cancelarExecucao();
+    const controle = new AbortController();
+    this._controle = controle;
+    this.indice = Math.min(Math.max(0, indice), this.trechos.length - 1);
+    this._definirEstado(ESTADOS_LEITOR.TOCANDO);
+    const { texto, voz } = this.preparar(this.trechos[this.indice]);
+
+    for (const velocidade of velocidades) {
+      if (controle.signal.aborted) return;
+      this.aoMudar({
+        estado: this.estado,
+        indice: this.indice,
+        total: this.trechos.length,
+        trecho: this.trechos[this.indice],
+        velocidadeTemporaria: velocidade,
+      });
+      const ok = await this.speaker.falar(texto, {
+        idioma: this.idioma,
+        velocidade,
+        voz,
+        signal: controle.signal,
+      });
+      if (controle.signal.aborted) return;
+      if (!ok) {
+        this._definirEstado(ESTADOS_LEITOR.ERRO);
+        return;
+      }
+    }
+
+    this._controle = null;
+    this._definirEstado(ESTADOS_LEITOR.PAUSADO);
+  }
+
+  definirLoopAB(inicio, fim) {
+    if (
+      !Number.isInteger(inicio) ||
+      !Number.isInteger(fim) ||
+      inicio < 0 ||
+      fim < inicio ||
+      fim >= this.trechos.length
+    ) {
+      return false;
+    }
+    this.loopAB = { inicio, fim };
+    return true;
+  }
+
+  limparLoopAB() {
+    this.loopAB = null;
   }
 
   pausar() {

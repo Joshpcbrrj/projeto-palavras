@@ -29,7 +29,12 @@ function opcoesVoz(selecionada) {
 export function abrirExportacaoMp3(conteudo, { kit } = {}) {
   let pdfPronto = false;
   const prefs = settings.carregar();
-  const estado = { ...prefs.mp3, velocidade: 1, repeticoes: prefs.repeticoes };
+  const estado = {
+    ...prefs.mp3,
+    velocidade: prefs.mp3.velocidade || 1,
+    repeticoes: prefs.mp3.repeticoes || prefs.repeticoes,
+    preset: 'personalizado',
+  };
   const temItens = conteudo.tipo !== TIPOS.TEXTO;
   const dialogo = ehDialogo(conteudo.texto);
   const ingles = String(conteudo.idioma || '').startsWith('en');
@@ -49,13 +54,17 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       repeticoes: estado.repeticoes,
       pausaMs: estado.pausaMs,
       numerar: estado.numerar,
+      aleatorio: estado.aleatorio,
+      pausaShadowing: estado.pausaShadowing,
     });
+    const duracaoEstimada = estimarDuracao(segmentos, estado.velocidade);
+    const tamanhoEstimadoMb = (duracaoEstimada * 64_000) / 8 / 1024 / 1024;
     render(
       el,
       html`
         <div class="dialogo__conteudo">
           <h2 id="mp3Titulo" class="dialogo__titulo">${kit ? '📦 Kit de estudo (PDF + MP3)' : '🎵 Exportar áudio (MP3)'}</h2>
-          <p class="dialogo__mensagem">${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatarDuracao(estimarDuracao(segmentos, estado.velocidade))}</p>
+          <p class="dialogo__mensagem">${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatarDuracao(duracaoEstimada)} · MP3 ≈ ${tamanhoEstimadoMb.toFixed(1)} MB</p>
           ${
             kit
               ? html`<p class="campo__ajuda">Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome <strong>${kit.nomeBase}</strong>, para ficarem juntos na pasta.</p>`
@@ -63,14 +72,29 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
           }
 
           <p class="campo__ajuda">
-            Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez a voz é baixada
-            (90 a 330 MB, conforme o aparelho) e fica guardada. Textos longos podem levar alguns minutos.
+            Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa
+            cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe
+            a geração e fecha os Workers. Textos longos podem levar alguns minutos.
           </p>
+          <p class="campo__ajuda" id="mp3Motor">O app escolherá WebGPU quando disponível; caso contrário, usará WASM.</p>
           ${
             !ingles
               ? html`<p class="campo__ajuda campo__ajuda--aviso">A voz do MP3 fala apenas inglês; em ${IDIOMAS[conteudo.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
               : ''
           }
+
+          <div class="campo">
+            <label class="campo__rotulo" for="mp3Preset">Preset de prática</label>
+            <select id="mp3Preset" class="input">
+              <option value="personalizado" ${estado.preset === 'personalizado' ? html`selected` : ''}>Configuração atual</option>
+              <option value="corrida" ${estado.preset === 'corrida' ? html`selected` : ''}>Leitura corrida</option>
+              <option value="shadowing" ${estado.preset === 'shadowing' ? html`selected` : ''}>Shadowing com pausa</option>
+              <option value="repeticao" ${estado.preset === 'repeticao' ? html`selected` : ''}>Repetição reforçada</option>
+            </select>
+            <p class="campo__ajuda">
+              Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.
+            </p>
+          </div>
 
           <div class="grade-2 grade-2--compacta">
             <div class="campo">
@@ -83,11 +107,12 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
                   <label class="campo__rotulo" for="mp3Voz2">Voz da 2ª pessoa</label>
                   <select id="mp3Voz2" class="input">${opcoesVoz(estado.vozKokoro2)}</select>
                 </div>`
-                : html`<div class="campo">
-                  <label class="campo__rotulo" for="mp3Velocidade">Velocidade: <strong id="mp3VelocidadeValor">${estado.velocidade}×</strong></label>
-                  <input type="range" id="mp3Velocidade" class="faixa" min="0.7" max="1.3" step="0.05" value="${estado.velocidade}" />
-                </div>`
+                : ''
             }
+            <div class="campo">
+              <label class="campo__rotulo" for="mp3Velocidade">Velocidade: <strong id="mp3VelocidadeValor">${estado.velocidade}×</strong></label>
+              <input type="range" id="mp3Velocidade" class="faixa" min="0.7" max="1.3" step="0.05" value="${estado.velocidade}" />
+            </div>
           </div>
 
           ${
@@ -111,6 +136,18 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
                 rotulo: 'Falar o número de cada item',
                 ajuda: '“Number 3… window” — para acompanhar o áudio na lista do PDF.',
                 marcado: estado.numerar,
+              })}
+              ${alternador({
+                id: 'mp3Aleatorio',
+                rotulo: 'Reproduzir em ordem aleatória',
+                ajuda: 'A numeração falada continua correspondendo à posição no PDF.',
+                marcado: estado.aleatorio,
+              })}
+              ${alternador({
+                id: 'mp3PausaShadowing',
+                rotulo: 'Pausa de shadowing para texto corrido',
+                ajuda: 'Amplia a pausa entre frases para repetir em voz alta.',
+                marcado: estado.pausaShadowing,
               })}`
               : ''
           }
@@ -138,6 +175,40 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
   };
 
   const ligar = () => {
+    const marcarPersonalizado = () => {
+      estado.preset = 'personalizado';
+      $('#mp3Preset', el).value = estado.preset;
+    };
+    $('#mp3Preset', el)?.addEventListener('change', (e) => {
+      const presets = {
+        corrida: {
+          velocidade: 1,
+          repeticoes: 1,
+          pausaMs: 600,
+          aleatorio: true,
+          pausaShadowing: false,
+        },
+        shadowing: {
+          velocidade: 0.85,
+          repeticoes: 1,
+          pausaMs: 2500,
+          aleatorio: true,
+          pausaShadowing: true,
+        },
+        repeticao: {
+          velocidade: 0.9,
+          repeticoes: 3,
+          pausaMs: 1500,
+          aleatorio: true,
+          pausaShadowing: false,
+        },
+      };
+      if (!presets[e.target.value]) return;
+      estado.preset = e.target.value;
+      Object.assign(estado, presets[estado.preset]);
+      settings.setMp3(presets[estado.preset]);
+      desenhar();
+    });
     $('#mp3Voz', el)?.addEventListener('change', (e) => {
       estado.vozKokoro = e.target.value;
       settings.setMp3({ vozKokoro: e.target.value });
@@ -148,20 +219,37 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     });
     $('#mp3Velocidade', el)?.addEventListener('input', (e) => {
       estado.velocidade = Number(e.target.value);
+      estado.preset = 'personalizado';
+      $('#mp3Preset', el).value = estado.preset;
+      settings.setMp3({ velocidade: estado.velocidade });
       $('#mp3VelocidadeValor', el).textContent = `${estado.velocidade}×`;
     });
     $('#mp3Repeticoes', el)?.addEventListener('change', (e) => {
       estado.repeticoes = Number(e.target.value);
+      marcarPersonalizado();
+      settings.setMp3({ repeticoes: estado.repeticoes });
       desenhar();
     });
     $('#mp3Pausa', el)?.addEventListener('change', (e) => {
       estado.pausaMs = Number(e.target.value);
+      marcarPersonalizado();
       settings.setMp3({ pausaMs: estado.pausaMs });
       desenhar();
     });
     $('#mp3Numerar', el)?.addEventListener('change', (e) => {
       estado.numerar = e.target.checked;
       settings.setMp3({ numerar: estado.numerar });
+      desenhar();
+    });
+    $('#mp3Aleatorio', el)?.addEventListener('change', (e) => {
+      estado.aleatorio = e.target.checked;
+      marcarPersonalizado();
+      settings.setMp3({ aleatorio: estado.aleatorio });
+      desenhar();
+    });
+    $('#mp3PausaShadowing', el)?.addEventListener('change', (e) => {
+      estado.pausaShadowing = e.target.checked;
+      settings.setMp3({ pausaShadowing: estado.pausaShadowing });
       desenhar();
     });
     $('#mp3Previa', el)?.addEventListener('change', (e) => {
@@ -173,7 +261,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     $('#mp3Gerar', el).addEventListener('click', gerar);
   };
 
-  const mostrarProgresso = ({ fase, atual, total, progresso }) => {
+  const mostrarProgresso = ({ fase, atual, total, progresso, dispositivo }) => {
     const barra = $('#mp3Barra', el);
     const status = $('#mp3Status', el);
     if (!barra) return;
@@ -185,6 +273,10 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     } else if (fase === 'gerando') {
       barra.style.width = `${Math.round((atual / total) * 100)}%`;
       status.textContent = `Gerando trecho ${atual} de ${total}…`;
+    } else if (fase === 'motor') {
+      $('#mp3Motor', el).textContent =
+        `Motor selecionado: ${dispositivo === 'webgpu' ? 'WebGPU' : 'WASM'}. A síntese, preparação e codificação ocorrem em Workers.`;
+      status.textContent = 'Modelo pronto; gerando o áudio…';
     } else {
       status.textContent = 'Montando o arquivo MP3…';
     }
@@ -232,6 +324,8 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
         repeticoes: estado.repeticoes,
         pausaMs: estado.pausaMs,
         numerar: estado.numerar,
+        aleatorio: estado.aleatorio,
+        pausaShadowing: estado.pausaShadowing,
         aoProgresso: mostrarProgresso,
         aoTrecho: (pcm, taxa, pausaMs) => previa?.adicionar(pcm, taxa, pausaMs),
         signal: controle.signal,
@@ -241,10 +335,23 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       if (urlAudio) URL.revokeObjectURL(urlAudio);
       urlAudio = URL.createObjectURL(resultado.blob);
       const area = $('#mp3Resultado', el);
+      const tempos = resultado.tempos;
       render(
         area,
         html`<p class="campo__ajuda">✅ ${resultado.nome} · ${formatarDuracao(resultado.duracao)} · ${(resultado.blob.size / 1024 / 1024).toFixed(1)} MB</p>
-          <audio controls src="${urlAudio}" class="mp3-player"></audio>`
+          <audio controls src="${urlAudio}" class="mp3-player"></audio>
+          ${
+            tempos
+              ? html`<details class="campo__ajuda">
+                <summary>Desempenho desta geração (medido apenas nesta página)</summary>
+                <p>Modelo ${tempos.estadoModelo}: ${(tempos.carregamentoModeloMs / 1000).toFixed(1)} s ·
+                  síntese ${(tempos.sinteseMs / 1000).toFixed(1)} s ·
+                  preparação ${(tempos.posProcessamentoMs / 1000).toFixed(1)} s ·
+                  codificação ${(tempos.codificacaoMs / 1000).toFixed(1)} s ·
+                  total ${(tempos.totalMs / 1000).toFixed(1)} s.</p>
+              </details>`
+              : ''
+          }`
       );
       area.hidden = false;
       // Ao tocar o arquivo pronto, a prévia (se ainda estiver tocando) para.

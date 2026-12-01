@@ -97,6 +97,28 @@ describe('pacote de dados', () => {
     ).not.toHaveProperty('fonte');
   });
 
+  test('preserva significado, nota e progresso por item com alinhamento e datas válidas', () => {
+    const pacote = criarPacote({
+      tipo: 'frases',
+      itens: [' first ', '', 'third'],
+      significados: ['primeira', 'ignorado', 'terceira'],
+      notas: ['nota 1', '', 'nota 3'],
+      progresso: [
+        { revisadoEm: '2026-11-30', revisarEm: '2026-12-01', nivel: 'fraca' },
+        { revisadoEm: '2026-11-30', revisarEm: '2026-12-01', nivel: 'forte' },
+        { revisadoEm: '2026-02-31', revisarEm: 'inválida', nivel: 'desconhecido' },
+      ],
+    });
+
+    expect(pacote.itens).toEqual(['first', 'third']);
+    expect(pacote.significados).toEqual(['primeira', 'terceira']);
+    expect(pacote.notas).toEqual(['nota 1', 'nota 3']);
+    expect(pacote.progresso).toEqual([
+      { revisadoEm: '2026-11-30', revisarEm: '2026-12-01', nivel: 'fraca' },
+      null,
+    ]);
+  });
+
   test('valida campos ausentes de texto e listas sem assumir tipos inválidos', () => {
     expect(validarPacote({ app: 'aprendendo-palavras', tipo: 'texto' })).toBeNull();
     expect(validarPacote({ app: 'aprendendo-palavras', tipo: 'palavras' })).toBeNull();
