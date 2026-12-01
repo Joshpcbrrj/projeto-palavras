@@ -214,6 +214,19 @@ describe('Speaker', () => {
     expect(synth.falas).toHaveLength(0);
   });
 
+  test('cancela antes de falar se o sinal for abortado durante a espera do navegador', async () => {
+    const synth = criarSynthFalso();
+    synth.speaking = true;
+    const speaker = new Speaker({ synth, Utterance: FakeUtterance });
+    const controle = new AbortController();
+    const fala = speaker.falar('hello', { signal: controle.signal });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    controle.abort();
+
+    await expect(fala).resolves.toBe(false);
+    expect(synth.falas).toHaveLength(0);
+  });
+
   test('retoma a síntese quando o navegador está pausado', async () => {
     const synth = criarSynthFalso();
     synth.paused = true;
@@ -242,6 +255,11 @@ describe('TextReader', () => {
   test('calcula uma pausa de shadowing proporcional à duração estimada da frase', () => {
     expect(calcularPausaShadowingMs('Hi.')).toBe(800);
     expect(calcularPausaShadowingMs('A long sentence '.repeat(5), 0.7)).toBeGreaterThan(8000);
+    expect(calcularPausaShadowingMs(null, 0)).toBe(800);
+    const textoLongo = 'A long sentence '.repeat(5);
+    expect(calcularPausaShadowingMs(textoLongo, 'inválido')).toBe(
+      calcularPausaShadowingMs(textoLongo)
+    );
   });
 
   test('lê todas as frases em ordem e conclui', async () => {
@@ -299,6 +317,109 @@ describe('TextReader', () => {
     expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
   });
 
+  test('aguarda a pausa configurada e aceita lista de velocidades vazia', async () => {
+    vi.useFakeTimers();
+    const manual = { falar: vi.fn().mockResolvedValue(true) };
+    const leitor = new TextReader(manual);
+    leitor.pausaEntreTrechosMs = 10;
+    leitor.carregar('One. Two.');
+    const leitura = leitor.tocar();
+    await vi.advanceTimersByTimeAsync(30);
+    await leitura;
+
+    expect(manual.falar).toHaveBeenCalledTimes(2);
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+    await leitor.tocarEscada(0, []);
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+  });
+
+  test('aplica a pausa de shadowing entre frases', async () => {
+    vi.useFakeTimers();
+    const manual = { falar: vi.fn().mockResolvedValue(true) };
+    const leitor = new TextReader(manual);
+    leitor.pausaShadowing = true;
+    leitor.carregar('One sentence.');
+
+    const leitura = leitor.tocar();
+    await vi.advanceTimersByTimeAsync(2000);
+    await leitura;
+
+    expect(manual.falar).toHaveBeenCalledOnce();
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+  });
+
+  test('cancelar durante a pausa evita avançar para a próxima frase', async () => {
+    vi.useFakeTimers();
+    const manual = { falar: vi.fn().mockResolvedValue(true) };
+    const leitor = new TextReader(manual);
+    leitor.pausaEntreTrechosMs = 1000;
+    leitor.carregar('One. Two.');
+
+    const leitura = leitor.tocar();
+    await vi.advanceTimersByTimeAsync(0);
+    leitor.parar();
+    await leitura;
+
+    expect(manual.falar).toHaveBeenCalledOnce();
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+  });
+
+  test('para a escada antes de iniciar se não houver trechos', async () => {
+    const manual = { falar: vi.fn() };
+    const leitor = new TextReader(manual);
+    await leitor.tocarEscada();
+    expect(manual.falar).not.toHaveBeenCalled();
+  });
+
+  test('interrompe a escada ao cancelar e reporta falha de fala', async () => {
+    const leitor = new TextReader({
+      falar: vi.fn(
+        (_texto, { signal }) =>
+          new Promise((resolve) =>
+            signal.addEventListener('abort', () => resolve(false), { once: true })
+          )
+      ),
+    });
+    leitor.carregar('One sentence.');
+    const escada = leitor.tocarEscada();
+    leitor.parar();
+    await escada;
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+
+    leitor.speaker.falar = vi.fn().mockResolvedValue(false);
+    await leitor.tocarEscada();
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.ERRO);
+  });
+
+  test('mantém a frase atual ao repetir e aceita navegação depois da conclusão', async () => {
+    let chamadas = 0;
+    const leitor = new TextReader({
+      falar: vi.fn(async (_texto, { signal }) => {
+        chamadas++;
+        if (chamadas === 2) leitor.parar();
+        return !signal.aborted;
+      }),
+    });
+    leitor.repetirTrecho = true;
+    leitor.carregar('One. Two.');
+    await leitor.tocar();
+    expect(chamadas).toBe(2);
+
+    leitor.speaker.falar = vi.fn().mockResolvedValue(true);
+    leitor.repetirTrecho = false;
+    leitor.carregar('Only one.');
+    await leitor.tocar();
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+    leitor.irPara(0);
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
+  });
+
+  test('pausar fora de reprodução não altera o estado', () => {
+    const leitor = new TextReader(speaker);
+    leitor.pausar();
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+  });
+
   test('pausar e retomar continua da mesma frase', async () => {
     // Speaker controlado manualmente: cada fala só termina quando o teste manda.
     const pendentes = [];
@@ -345,6 +466,23 @@ describe('TextReader', () => {
     leitor.anterior();
     expect(leitor.indice).toBe(1);
     expect(synth.falas).toHaveLength(0);
+  });
+
+  test('navegar durante a reprodução reinicia no trecho escolhido', async () => {
+    const falados = [];
+    const leitor = new TextReader({
+      falar: vi.fn(async (texto) => {
+        falados.push(texto);
+        return true;
+      }),
+    });
+    leitor.carregar('One. Two. Three.');
+    leitor.tocar();
+    leitor.irPara(2);
+
+    await aguardarEstado(leitor, ESTADOS_LEITOR.CONCLUIDO);
+    expect(falados).toContain('Three.');
+    expect(leitor.indice).toBe(2);
   });
 
   test('repetir a frase atual não avança', async () => {

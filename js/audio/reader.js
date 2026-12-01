@@ -137,7 +137,6 @@ export class TextReader {
     const { texto, voz } = this.preparar(this.trechos[this.indice]);
 
     for (const velocidade of velocidades) {
-      if (controle.signal.aborted) return;
       this.aoMudar({
         estado: this.estado,
         indice: this.indice,

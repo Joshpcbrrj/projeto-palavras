@@ -32,4 +32,36 @@ How are you?`;
       'não contém legendas SRT/VTT'
     );
   });
+
+  test('decodifica entidades HTML e unicode numérico em cues com cabeçalho BOM', () => {
+    const vtt = `\uFEFFWEBVTT
+
+00:00:01.000 --> 00:00:02.000
+&lt;Hello&gt; &quot;world&quot; &apos; &nbsp; &#65; &#x42;`;
+
+    expect(extrairTextoLegendas(vtt)).toBe('<Hello> "world" \' A B');
+  });
+
+  test('ignora cues vazios e rejeita timestamps sem texto', () => {
+    expect(() => extrairTextoLegendas('00:00:01,000 --> 00:00:02,000\n<i></i>')).toThrow(
+      'não contém legendas SRT/VTT'
+    );
+  });
+
+  test('fecha cues consecutivos e descarta metadados VTT dentro do bloco', () => {
+    const vtt = `00:00:01.000 --> 00:00:02.000
+First cue.
+00:00:02.000 --> 00:00:03.000
+Second cue.
+STYLE
+::cue { color: lime }
+00:00:03.000 --> 00:00:04.000
+Third cue.`;
+
+    expect(extrairTextoLegendas(vtt)).toBe('First cue.\nSecond cue.\nThird cue.');
+  });
+
+  test('trata conteúdo nulo como entrada sem legendas', () => {
+    expect(() => extrairTextoLegendas(null)).toThrow('não contém legendas SRT/VTT');
+  });
 });

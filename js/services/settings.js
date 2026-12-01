@@ -1,13 +1,6 @@
 /** Preferências voláteis, disponíveis somente enquanto a página está aberta. */
 
-import {
-  IDIOMAS,
-  IDIOMA_PADRAO,
-  TEMPO_PADRAO,
-  TIPOS,
-  VELOCIDADE_FALA,
-  VOZES_KOKORO,
-} from '../config.js';
+import { IDIOMA_PADRAO, TEMPO_PADRAO, TIPOS, VELOCIDADE_FALA, VOZES_KOKORO } from '../config.js';
 
 const MP3_PADRAO = Object.freeze({
   vozKokoro: VOZES_KOKORO[0].id,
@@ -33,14 +26,13 @@ const PADRAO = Object.freeze({
   mp3: { ...MP3_PADRAO },
 });
 
-function normalizar(dados) {
-  const prefs = { ...PADRAO, ...dados };
-  prefs.vozes = { ...(dados?.vozes || {}) };
-  prefs.tempo = { ...TEMPO_PADRAO, ...(dados?.tempo || {}) };
-  prefs.mp3 = { ...MP3_PADRAO, ...(dados?.mp3 || {}) };
-  if (!IDIOMAS[prefs.idioma]) prefs.idioma = IDIOMA_PADRAO;
-  if (prefs.tema !== 'dark' && prefs.tema !== 'light') prefs.tema = null;
-  return prefs;
+function criarPreferencias() {
+  return {
+    ...PADRAO,
+    vozes: {},
+    tempo: { ...TEMPO_PADRAO },
+    mp3: { ...MP3_PADRAO },
+  };
 }
 
 let cache = null;
@@ -48,7 +40,7 @@ const ouvintes = new Set();
 
 export const settings = {
   carregar() {
-    cache ||= normalizar(PADRAO);
+    cache ||= criarPreferencias();
     return cache;
   },
 
