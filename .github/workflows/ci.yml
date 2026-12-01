@@ -61,7 +61,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Baixar relatório de cobertura
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: cobertura
           path: coverage
