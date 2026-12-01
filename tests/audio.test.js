@@ -7,7 +7,7 @@ import {
   vozDeAltaQualidade,
 } from '../js/audio/voices.js';
 import { Speaker, estimarDuracaoMs } from '../js/audio/speaker.js';
-import { ESTADOS_LEITOR, TextReader } from '../js/audio/reader.js';
+import { calcularPausaShadowingMs, ESTADOS_LEITOR, TextReader } from '../js/audio/reader.js';
 import { FakeUtterance, criarSynthFalso, voz } from './helpers/fakeSpeech.js';
 
 describe('VoiceManager', () => {
@@ -239,6 +239,11 @@ describe('TextReader', () => {
   const aguardarEstado = (leitor, estado) =>
     vi.waitFor(() => expect(leitor.estado).toBe(estado), { timeout: 2000, interval: 5 });
 
+  test('calcula uma pausa de shadowing proporcional à duração estimada da frase', () => {
+    expect(calcularPausaShadowingMs('Hi.')).toBe(800);
+    expect(calcularPausaShadowingMs('A long sentence '.repeat(5), 0.7)).toBeGreaterThan(8000);
+  });
+
   test('lê todas as frases em ordem e conclui', async () => {
     const mudancas = [];
     const leitor = new TextReader(speaker, { aoMudar: (i) => mudancas.push(i) });
@@ -247,6 +252,51 @@ describe('TextReader', () => {
     await aguardarEstado(leitor, ESTADOS_LEITOR.CONCLUIDO);
     expect(synth.falas.map((u) => u.text)).toEqual(['Um.', 'Dois!', 'Três?']);
     expect(mudancas.at(-1)).toMatchObject({ estado: 'concluido', total: 3 });
+  });
+
+  test('repete o intervalo A–B sem sair do intervalo até cancelar', async () => {
+    const chamadas = [];
+    const manual = {
+      falar(texto, { signal }) {
+        return new Promise((resolve) => {
+          chamadas.push({ texto, resolve });
+          signal.addEventListener('abort', () => resolve(false), { once: true });
+        });
+      },
+    };
+    const leitor = new TextReader(manual);
+    leitor.pausaEntreTrechosMs = 0;
+    leitor.carregar('Um. Dois. Três. Quatro.');
+    expect(leitor.definirLoopAB(1, 2)).toBe(true);
+    expect(leitor.definirLoopAB(2, 1)).toBe(false);
+
+    const tocando = leitor.tocar(1);
+    for (const esperado of ['Dois.', 'Três.', 'Dois.']) {
+      await vi.waitFor(() => expect(chamadas.at(-1)?.texto).toBe(esperado));
+      chamadas.at(-1).resolve(true);
+    }
+    leitor.parar();
+    await tocando;
+    expect(chamadas.map(({ texto }) => texto)).toEqual(['Dois.', 'Três.', 'Dois.']);
+  });
+
+  test('escada toca uma frase em velocidades temporárias sem alterar a preferência', async () => {
+    const velocidades = [];
+    const manual = {
+      falar: vi.fn(async (_texto, { velocidade }) => {
+        velocidades.push(velocidade);
+        return true;
+      }),
+    };
+    const leitor = new TextReader(manual);
+    leitor.velocidade = 0.9;
+    leitor.carregar('Practice this sentence.');
+
+    await leitor.tocarEscada(0, [0.7, 1, 1.3]);
+
+    expect(velocidades).toEqual([0.7, 1, 1.3]);
+    expect(leitor.velocidade).toBe(0.9);
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
   });
 
   test('pausar e retomar continua da mesma frase', async () => {

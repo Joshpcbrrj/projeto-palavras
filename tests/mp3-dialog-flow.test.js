@@ -109,6 +109,38 @@ describe('fluxo de exportação MP3', () => {
     repeticoes.dispatchEvent(new Event('change'));
     expect(dialogoAtual().querySelector('#mp3Repeticoes').value).toBe('2');
     expect(dialogoAtual().querySelector('#mp3Numerar')).not.toBeNull();
+
+    const aleatorio = dialogoAtual().querySelector('#mp3Aleatorio');
+    aleatorio.checked = false;
+    aleatorio.dispatchEvent(new Event('change'));
+    expect(settings.get('mp3').aleatorio).toBe(false);
+    expect(dialogoAtual().querySelector('#mp3Aleatorio').checked).toBe(false);
+  });
+
+  test('aplica preset de shadowing e mostra a estimativa de tamanho do MP3', () => {
+    abrirExportacaoMp3({
+      tipo: 'frases',
+      titulo: 'Prática',
+      idioma: 'en-US',
+      itens: ['A sentence.', 'Another sentence.'],
+    });
+
+    const dialogo = dialogoAtual();
+    expect(dialogo.querySelector('.dialogo__mensagem').textContent).toContain('MP3 ≈');
+    const preset = dialogo.querySelector('#mp3Preset');
+    preset.value = 'shadowing';
+    preset.dispatchEvent(new Event('change'));
+
+    expect(dialogo.querySelector('#mp3Velocidade').value).toBe('0.85');
+    expect(dialogo.querySelector('#mp3Repeticoes').value).toBe('1');
+    expect(dialogo.querySelector('#mp3Pausa').value).toBe('2500');
+    expect(dialogo.querySelector('#mp3PausaShadowing').checked).toBe(true);
+    expect(settings.get('mp3')).toMatchObject({
+      velocidade: 0.85,
+      repeticoes: 1,
+      pausaMs: 2500,
+      pausaShadowing: true,
+    });
   });
 
   test('gera MP3 com progresso, prévia, download e limpeza ao fechar', async () => {
@@ -116,12 +148,26 @@ describe('fluxo de exportação MP3', () => {
     mocks.gerarMp3.mockImplementation(async (_conteudo, opcoes) => {
       opcoes.aoProgresso({ fase: 'carregando', progresso: 0 });
       opcoes.aoProgresso({ fase: 'carregando', progresso: 0.5 });
+      opcoes.aoProgresso({ fase: 'motor', dispositivo: 'webgpu' });
       opcoes.aoProgresso({ fase: 'gerando', atual: 1, total: 2 });
       opcoes.aoProgresso({ fase: 'finalizando' });
       dialogoAtual().querySelector('#mp3Barra').remove();
       opcoes.aoProgresso({ fase: 'carregando', progresso: 0.25 });
       opcoes.aoTrecho(new Float32Array([0.1]), 24000, 300);
-      return { blob, nome: 'palavras_vocabulario_2026-11-22_00h00.mp3', duracao: 1, trechos: 2 };
+      return {
+        blob,
+        nome: 'palavras_vocabulario_2026-11-22_00h00.mp3',
+        duracao: 1,
+        trechos: 2,
+        tempos: {
+          estadoModelo: 'quente',
+          carregamentoModeloMs: 1000,
+          sinteseMs: 2000,
+          posProcessamentoMs: 3000,
+          codificacaoMs: 4000,
+          totalMs: 10000,
+        },
+      };
     });
     abrirExportacaoMp3({
       tipo: 'palavras',
@@ -137,11 +183,14 @@ describe('fluxo de exportação MP3', () => {
     expect(mocks.gerarMp3.mock.calls[0][1]).toMatchObject({
       vozes: [settings.get('mp3').vozKokoro, settings.get('mp3').vozKokoro2],
       repeticoes: 1,
+      aleatorio: true,
       signal: expect.any(AbortSignal),
     });
     expect(mocks.previa.adicionar).toHaveBeenCalledWith(expect.any(Float32Array), 24000, 300);
     expect(mocks.baixarArquivo).toHaveBeenCalledWith(blob, expect.stringMatching(/\.mp3$/));
     expect(dialogo.querySelector('#mp3Resultado audio')).not.toBeNull();
+    expect(dialogo.querySelector('#mp3Motor').textContent).toContain('WebGPU');
+    expect(dialogo.querySelector('#mp3Resultado details').textContent).toContain('síntese 2.0 s');
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('Áudio MP3 gerado.');
 
     dialogo.querySelector('#mp3Resultado audio').dispatchEvent(new Event('play'));

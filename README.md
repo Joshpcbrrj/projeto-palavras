@@ -39,11 +39,12 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 ## O que o aplicativo faz
 
 - **Oferece três modos diretos.** Em **Textos**, cole, digite ou abra um `.txt`/`.md` para ouvir a leitura. Em **Frases**, cole um texto com frases completas. Em **Palavras**, informe palavras soltas, de preferência uma por linha.
-- **Ajuda a praticar listening.** Ouça o texto frase a frase, com destaque da frase atual, velocidade ajustável e controles de pausa, repetição e navegação. Em **Frases**, a escuta ativa permite ouvir antes de revelar e marcar cada frase para revisão.
+- **Ajuda a praticar listening.** Ouça o texto frase a frase, com destaque da frase atual, velocidade ajustável e controles de pausa, repetição e navegação. O modo shadowing oculta o texto e permite revelá-lo quando quiser, com pausa para repetir. Em **Frases**, a escuta ativa permite ouvir antes de revelar e marcar cada frase para revisão; listas de frases e palavras são embaralhadas por padrão.
 - **Guarda vocabulário em contexto.** No leitor de texto, selecione uma palavra ou expressão para estudá-la junto com a frase de origem; o contexto aparece no flashcard e no PDF de palavras.
-- **Oferece três opções de exportação.** Gere um kit com PDF e MP3, somente o PDF ou somente o MP3. Os nomes incluem tipo, título e data; no kit, PDF e MP3 compartilham o mesmo nome-base.
-- **Gera PDFs revisáveis.** O PDF inclui o idioma, o conteúdo e, se desejado, uma data de revisão. Ele pode ser reaberto no aplicativo para continuar o estudo.
-- **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD ou JSON e escolha ouvir textos, praticar frases ou extrair palavras. PDFs digitalizados sem texto selecionável não são suportados.
+- **Oferece opções de exportação leves.** Gere um kit com PDF e MP3, somente o PDF ou somente o MP3. O MP3 oferece presets, estimativa de duração/tamanho, prévia, progresso e cancelamento; a preparação e codificação ocorrem em Worker. Os arquivos incluem metadados para identificar o material e sua revisão.
+- **Gera PDFs revisáveis.** O PDF pode levar data geral e progresso, significado e nota por item; esses dados só persistem quando o novo arquivo é baixado. Abra-o depois para retomar o estudo, sem conta ou histórico no site.
+- **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD, SRT, VTT ou JSON e escolha ouvir textos, praticar frases ou extrair palavras. Legendas são processadas localmente; PDFs digitalizados sem texto selecionável não são suportados.
+- **Inclui ferramentas opcionais de prática.** No leitor, capture vocabulário com contexto, destaque temporário, links para dicionário/YouGlish e treino cloze com áudio. Exporte listas de frases/palavras em TSV para Anki; o PDF permanece o arquivo principal de revisão.
 - **Mantém a sessão temporária.** Textos, arquivos abertos, preferências e andamento não são guardados entre visitas. Baixe o PDF para manter um material e selecione-o novamente na próxima sessão.
 - **Funciona como PWA.** Instale no celular ou computador; a interface e os recursos principais ficam disponíveis offline depois do carregamento inicial.
 
@@ -67,7 +68,7 @@ As vozes marcadas pelo navegador como online podem ser processadas pelo provedor
 
 ### Exportação opcional de MP3
 
-O MP3 usa a voz neural Kokoro no navegador e está disponível **somente em inglês**; para outros idiomas, o app avisa que a pronúncia terá sotaque inglês. O arquivo é mono, otimizado para voz, e pode ser gerado sozinho ou junto com o PDF no kit. Na primeira utilização, o modelo pode exigir um download de **90 a 330 MB**.
+O MP3 usa a voz neural Kokoro no navegador e está disponível **somente em inglês**; para outros idiomas, o app avisa que a pronúncia terá sotaque inglês. O arquivo é mono, otimizado para voz, recebe metadados ID3 e pode ser gerado sozinho ou junto com o PDF no kit. Na primeira utilização, o modelo pode exigir um download de **90 a 330 MB**; WebGPU é usado quando disponível, com fallback para WASM. A síntese, preparação e codificação ficam em Workers para manter a interface responsiva; o cancelamento interrompe os Workers ativos.
 
 ### Tradução opcional no PDF
 

@@ -163,7 +163,7 @@
 }
 
 .btn--pequeno {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0.4rem 0.8rem;
   font-size: 0.9rem;
   border-radius: 10px;
@@ -181,7 +181,7 @@
 }
 
 .btn--icone.btn--pequeno {
-  width: 36px;
+  width: 44px;
 }
 
 .btn--redondo {

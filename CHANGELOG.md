@@ -5,6 +5,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Modo shadowing opcional no leitor de textos: ocultar/revelar o texto e pausa automática para repetir cada frase.
+- Exportação de MP3 com tags ID3v2.3 para título, tipo, idioma e data de revisão; listas podem ser embaralhadas mantendo a numeração do PDF.
+- Importação local de SRT/VTT, treino cloze com áudio, links de consulta, destaque temporário de vocabulário e exportação TSV para Anki.
+- Metadados de significado, nota e progresso por item no PDF; filtros e fila de revisão usam os dados do arquivo sem persistência no site.
+- Presets de MP3, estimativa de tamanho, métricas locais por etapa e preparação/codificação em Workers com cancelamento.
+- Plano de melhorias reformulado em torno de listening e arquivos portáteis, sem geração de conteúdo, conta ou persistência no site.
+
 ### Alterado
 
 - A tela inicial agora apresenta **Textos**, **Frases** e **Palavras** como opções independentes, além do acesso separado para abrir arquivos de estudo ou revisão.
@@ -13,6 +22,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O README inclui formas de apoiar o projeto e atualiza os fluxos de estudo com escuta ativa e vocabulário contextual.
 - A abertura de arquivos agora destaca PDFs externos com texto selecionável e explica que PDFs digitalizados sem texto selecionável não são suportados.
 - README, roadmap e capturas de tela acompanham o fluxo atualizado de abertura e estudo de arquivos.
+- A exportação MP3 move o pós-processamento e a codificação para Worker para reduzir bloqueios da interface.
 - O modo Palavras recebe termos soltos e não remove palavras comuns informadas explicitamente.
 - Os PDFs de cada modo têm nomes com o tipo, o título e a data; README, roadmap e documentação do formato foram atualizados.
 - Kit, PDF e MP3 voltaram a estar disponíveis como três ações explícitas nas telas de exportação; os MP3s agora também incluem tipo, título e data no nome.

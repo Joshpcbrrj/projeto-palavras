@@ -14,7 +14,9 @@ const MP3_PADRAO = Object.freeze({
   vozKokoro2: 'am_michael', // segunda voz, usada nos diálogos
   pausaMs: 900,
   numerar: true, // falar "Number 3" antes de cada item, para acompanhar no PDF
+  aleatorio: true,
   ouvirAoGerar: true, // tocar os trechos enquanto o MP3 é gerado
+  pausaShadowing: false,
 });
 
 const PADRAO = Object.freeze({

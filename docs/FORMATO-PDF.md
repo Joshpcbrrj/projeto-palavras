@@ -24,6 +24,12 @@ O Base64 mantém o campo em ASCII puro, então acentos e escritas não latinas s
     "I ate an apple after lunch.",
     "The banana is ripe."
   ],
+  "significados": ["maçã", "banana"], // opcional, na ordem dos itens
+  "notas": ["fruta", ""],             // opcional, na ordem dos itens
+  "progresso": [                      // opcional, na ordem dos itens
+    { "revisadoEm": "2026-10-18", "revisarEm": "2026-10-21", "nivel": "fraca" },
+    null
+  ],
   "texto": "…",                   // para textos
   "traducao": "…",                // opcional: tradução para o português — texto (textos)
                                   //   ou lista com uma tradução por item, na mesma ordem
@@ -49,6 +55,8 @@ Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda
 
 - Ao exportar, o usuário escolhe a próxima revisão (a etapa recomendada vem pré-selecionada).
 - Ao concluir o estudo de um material aberto a partir de um PDF, a revisão avança uma etapa em memória. Baixar um novo PDF grava a nova data no documento.
+- Listas podem guardar significado, nota e progresso por item (`revisadoEm`, `revisarEm`, `nivel`: `fraca` ou `forte`). Esses campos viajam no pacote e aparecem no PDF; sem exportar um novo arquivo, não são mantidos.
+- A tela de revisão filtra itens fracos/vencidos e monta a fila “Para hoje” usando apenas os PDFs abertos nesta visita.
 - Não há agenda local entre visitas; ao reabrir um documento, a data salva nele é a referência.
 
 ## Leitura (ordem de tentativas)
@@ -64,6 +72,7 @@ Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda
 - Cabeçalho com título, tipo e idioma; faixa com data de geração, quantidade e data de revisão.
 - Palavras sem contexto em três colunas; palavras com contexto em cartões legíveis; frases numeradas; ou texto em parágrafos.
 - Quando presente, `contextos` acompanha as palavras por posição e é preservado ao reabrir ou combinar PDFs.
+- `significados`, `notas` e `progresso` são campos opcionais alinhados item a item, preservados na importação e mesclagem; significados, notas e níveis são impressos junto ao item.
 - Nos textos, linhas curtas sem pontuação final (títulos de seção) aparecem em destaque.
 - Quando o conteúdo tem `fonte`, uma linha de atribuição (com link) aparece após o texto.
 - Logo depois do conteúdo, o quadro “Como revisar este arquivo”.
@@ -75,6 +84,8 @@ Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda
 ## Nome dos arquivos
 
 O PDF segue o formato `<tipo>_<titulo>_<data>_<hora>.pdf`. O prefixo identifica o modo (`texto`, `frases` ou `palavras`), e a data/hora usa o relógio local do dispositivo. Por exemplo: `frases_viagem_2026-10-18_09h05.pdf`. O MP3 exportado sozinho usa o mesmo padrão e extensão `.mp3`; no kit, ambos compartilham exatamente o mesmo nome-base.
+
+O MP3 usa tags ID3v2.3 (UTF-16) com título, artista/app, tipo e ano; o comentário inclui idioma e, quando escolhida, a data `Revisar em`. A ordem aleatória do áudio de palavras/frases não muda a lista no PDF; quando a opção de numeração está ligada, ela se refere à posição original na lista.
 
 ## Compatibilidade futura
 

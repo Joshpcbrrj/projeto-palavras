@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   lerArquivo: vi.fn(),
   confirmar: vi.fn(),
   exportarPdfComBotao: vi.fn(),
+  baixarArquivo: vi.fn(),
 }));
 
 vi.mock('../js/pdf/importer.js', async (importOriginal) => ({
@@ -15,10 +16,15 @@ vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   ...(await importOriginal()),
   exportarPdfComBotao: mocks.exportarPdfComBotao,
 }));
+vi.mock('../js/core/dom.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  baixarArquivo: mocks.baixarArquivo,
+}));
 
 const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
 const { definirNavegador } = await import('../js/core/nav.js');
 const { criarPacote, criarRevisao } = await import('../js/pdf/format.js');
+const { somarDias, dataISO } = await import('../js/core/utils.js');
 const { toast } = await import('../js/ui/toast.js');
 
 let raiz;
@@ -31,6 +37,7 @@ beforeEach(() => {
   mocks.lerArquivo.mockReset();
   mocks.confirmar.mockReset().mockResolvedValue(true);
   mocks.exportarPdfComBotao.mockReset().mockResolvedValue(undefined);
+  mocks.baixarArquivo.mockReset();
   vi.spyOn(toast, 'info').mockImplementation(() => {});
   vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
   vi.spyOn(toast, 'erro').mockImplementation(() => {});
@@ -117,8 +124,85 @@ describe('Reabrir material para revisão', () => {
     );
   });
 
+  test('filtra itens fracos/vencidos e monta fila temporária sem salvar estado', async () => {
+    const material = {
+      ...criarPacote({
+        tipo: 'frases',
+        titulo: 'Revisão por item',
+        idioma: 'en-US',
+        itens: ['Weak sentence.', 'Strong sentence.'],
+        significados: ['fraca', 'forte'],
+        notas: ['nota fraca', 'nota forte'],
+        progresso: [
+          {
+            revisadoEm: dataISO(somarDias(new Date(), -2)),
+            revisarEm: dataISO(somarDias(new Date(), -1)),
+            nivel: 'fraca',
+          },
+          {
+            revisadoEm: dataISO(new Date()),
+            revisarEm: dataISO(somarDias(new Date(), 7)),
+            nivel: 'forte',
+          },
+        ],
+        revisao: criarRevisao({ revisarEm: dataISO(somarDias(new Date(), 10)) }),
+      }),
+      nomeArquivo: 'revisao.pdf',
+    };
+    mocks.lerArquivo.mockResolvedValue([material]);
+    tela = new ReviewScreen();
+    tela.montar(raiz);
+    await tela.abrir([{ name: 'revisao.pdf' }]);
+
+    expect(raiz.querySelector('#filaHojeTitulo').textContent).toContain('Para hoje');
+    expect(raiz.querySelector('[data-acao="fracas"]').textContent).toContain('(1)');
+    expect(raiz.querySelector('[data-acao="vencidas"]').textContent).toContain('(1)');
+    raiz.querySelector('[data-acao="fracas"]').click();
+    expect(navegar).toHaveBeenLastCalledWith(
+      'frases',
+      expect.objectContaining({
+        itens: ['Weak sentence.'],
+        significados: ['fraca'],
+        notas: ['nota fraca'],
+        progresso: [expect.objectContaining({ nivel: 'fraca' })],
+      })
+    );
+
+    raiz.querySelector('[data-fila-i="0"]').click();
+    expect(navegar).toHaveBeenLastCalledWith(
+      'frases',
+      expect.objectContaining({ itens: material.itens, material })
+    );
+    expect(localStorage.length).toBe(0);
+  });
+
+  test('exporta um material de frases como TSV para download local', async () => {
+    const material = {
+      ...criarPacote({
+        tipo: 'frases',
+        titulo: 'Anki local',
+        idioma: 'en-US',
+        itens: ['A useful phrase.'],
+        traducao: ['Uma frase útil.'],
+      }),
+      nomeArquivo: 'anki-local.pdf',
+    };
+    mocks.lerArquivo.mockResolvedValue([material]);
+    tela = new ReviewScreen();
+    tela.montar(raiz);
+    await tela.abrir([{ name: 'anki-local.pdf' }]);
+
+    raiz.querySelector('[data-acao="tsv"]').click();
+
+    expect(mocks.baixarArquivo).toHaveBeenCalledOnce();
+    const [arquivo, nome] = mocks.baixarArquivo.mock.calls[0];
+    expect(arquivo.type).toBe('text/tab-separated-values;charset=utf-8');
+    expect(arquivo.size).toBeGreaterThan(0);
+    expect(nome).toMatch(/^anki_.*\.tsv$/);
+  });
+
   test('combina listas do mesmo tipo e idioma, remove duplicatas e exporta sob confirmação', async () => {
-    const pacote = (id, itens, traducao, contextos) => ({
+    const pacote = (id, itens, traducao, contextos, metadados = {}) => ({
       ...criarPacote({
         tipo: 'palavras',
         titulo: id,
@@ -127,6 +211,7 @@ describe('Reabrir material para revisão', () => {
         itens,
         traducao,
         contextos,
+        ...metadados,
       }),
       nomeArquivo: `${id}.pdf`,
     });
@@ -134,13 +219,45 @@ describe('Reabrir material para revisão', () => {
       'one',
       ['apple', 'banana'],
       ['maçã', 'banana'],
-      ['An apple fell.', 'A yellow banana.']
+      ['An apple fell.', 'A yellow banana.'],
+      {
+        significados: ['fruta', 'banana amarela'],
+        notas: ['boa', 'primeira nota'],
+        progresso: [
+          {
+            revisadoEm: dataISO(new Date()),
+            revisarEm: dataISO(somarDias(new Date(), 7)),
+            nivel: 'forte',
+          },
+          {
+            revisadoEm: dataISO(new Date()),
+            revisarEm: dataISO(somarDias(new Date(), 3)),
+            nivel: 'forte',
+          },
+        ],
+      }
     );
     const segunda = pacote(
       'two',
       ['banana', 'orange'],
       ['banana', 'laranja'],
-      ['Bananas are tasty.', 'An orange is sweet.']
+      ['Bananas are tasty.', 'An orange is sweet.'],
+      {
+        significados: ['banana', 'cítrico'],
+        notas: ['segunda nota', 'doce'],
+        progresso: [
+          {
+            revisadoEm: dataISO(somarDias(new Date(), -1)),
+            revisarEm: dataISO(new Date()),
+            nivel: 'fraca',
+          },
+          {
+            revisadoEm: dataISO(new Date()),
+            revisarEm: dataISO(somarDias(new Date(), 5)),
+            nivel: 'forte',
+          },
+        ],
+      }
     );
     const outroIdioma = {
       ...criarPacote({
@@ -169,6 +286,13 @@ describe('Reabrir material para revisão', () => {
       expect.objectContaining({
         itens: ['apple', 'banana', 'orange'],
         contextos: ['An apple fell.', 'A yellow banana.', 'An orange is sweet.'],
+        significados: ['fruta', 'banana amarela', 'cítrico'],
+        notas: ['boa', 'primeira nota', 'doce'],
+        progresso: [
+          expect.objectContaining({ nivel: 'forte' }),
+          expect.objectContaining({ nivel: 'fraca' }),
+          expect.objectContaining({ nivel: 'forte' }),
+        ],
         idioma: 'en-US',
         conhecidas: expect.any(Map),
       })
@@ -185,6 +309,8 @@ describe('Reabrir material para revisão', () => {
       idioma: 'en-US',
       itens: ['apple', 'banana', 'orange'],
       contextos: ['An apple fell.', 'A yellow banana.', 'An orange is sweet.'],
+      significados: ['fruta', 'banana amarela', 'cítrico'],
+      notas: ['boa', 'primeira nota', 'doce'],
     });
   });
 

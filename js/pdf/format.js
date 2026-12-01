@@ -12,6 +12,9 @@
  *   titulo, idioma, criadoEm, itens?: string[], texto?: string,
  *   traducao?: string (textos) | string[] (palavras/frases, na ordem dos itens),
  *   contextos?: string[] (palavras, na ordem dos itens),
+ *   significados?: string[] (opcional, na ordem dos itens),
+ *   notas?: string[] (opcional, na ordem dos itens),
+ *   progresso?: { revisadoEm, revisarEm, nivel }[] (opcional, na ordem dos itens),
  *   revisao: { etapa, intervaloDias, revisarEm: 'AAAA-MM-DD', historico: string[] }
  * }
  */
@@ -141,6 +144,42 @@ export function validarPacote(dados) {
         if (contextos.some(Boolean)) pacote.contextos = contextos;
       }
     }
+    for (const campo of ['significados', 'notas']) {
+      if (Array.isArray(dados[campo]) && dados[campo].length === brutos.length) {
+        const valores = brutos.flatMap((item, k) =>
+          item
+            ? [
+                String(dados[campo][k] ?? '')
+                  .trim()
+                  .slice(0, 1000),
+              ]
+            : []
+        );
+        if (valores.some(Boolean)) pacote[campo] = valores;
+      }
+    }
+    if (Array.isArray(dados.progresso) && dados.progresso.length === brutos.length) {
+      const progresso = brutos.flatMap((item, k) => {
+        if (!item || !dados.progresso[k] || typeof dados.progresso[k] !== 'object')
+          return item ? [null] : [];
+        const registro = dados.progresso[k];
+        const revisadoEm =
+          typeof registro.revisadoEm === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(registro.revisadoEm) &&
+          lerData(registro.revisadoEm)
+            ? registro.revisadoEm
+            : '';
+        const revisarEm =
+          typeof registro.revisarEm === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(registro.revisarEm) &&
+          lerData(registro.revisarEm)
+            ? registro.revisarEm
+            : '';
+        const nivel = ['fraca', 'forte'].includes(registro.nivel) ? registro.nivel : '';
+        return revisadoEm || revisarEm || nivel ? [{ revisadoEm, revisarEm, nivel }] : [null];
+      });
+      if (progresso.some(Boolean)) pacote.progresso = progresso;
+    }
   }
   return pacote;
 }
@@ -179,6 +218,9 @@ export function criarPacote({
   nivel,
   traducao,
   contextos,
+  significados,
+  notas,
+  progresso,
 }) {
   return validarPacote({
     app: APP.id,
@@ -194,6 +236,9 @@ export function criarPacote({
     nivel,
     traducao,
     contextos,
+    significados,
+    notas,
+    progresso,
     // `null` significa "não agendar"; sem o campo, agenda a primeira revisão.
     revisao: revisao === undefined ? criarRevisao() : revisao,
   });

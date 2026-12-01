@@ -4,6 +4,7 @@
  */
 
 import { TIPOS } from '../../config.js';
+import { embaralhar as embaralharLista } from '../../core/utils.js';
 import { dividirParaLeitura, pareceTitulo } from '../../text/extract.js';
 
 const FALANTE = /^([\p{L}][\p{L} .'-]{0,23})\s*:\s+(.+)$/u;
@@ -43,11 +44,12 @@ export function ehDialogo(texto) {
  * @param {number} [opcoes.repeticoes=1] quantas vezes falar cada palavra/frase
  * @param {number} [opcoes.pausaMs=900] pausa entre palavras/frases
  * @param {boolean} [opcoes.numerar=false] falar o número do item ("Number 3") para acompanhar no PDF
+ * @param {boolean} [opcoes.aleatorio=false] embaralhar palavras/frases sem alterar a numeração do PDF
  * @returns {Segmento[]}
  */
 export function planejarAudio(
   { tipo, itens = [], texto = '' },
-  { repeticoes = 1, pausaMs = 900, numerar = false } = {}
+  { repeticoes = 1, pausaMs = 900, numerar = false, aleatorio = false, pausaShadowing = false } = {}
 ) {
   const segmentos = [];
 
@@ -55,12 +57,14 @@ export function planejarAudio(
     const vezes = Math.max(1, Math.min(5, Math.round(repeticoes)));
     // A numeração segue a do PDF, que conta os itens não vazios.
     const validos = itens.map((item) => String(item).trim()).filter(Boolean);
-    for (const [indice, conteudo] of validos.entries()) {
+    const ordenados = validos.map((item, indice) => ({ item, numero: indice + 1 }));
+    const sequencia = aleatorio ? embaralharLista(ordenados) : ordenados;
+    for (const { item, numero } of sequencia) {
       for (let i = 0; i < vezes; i++) {
         segmentos.push({
           // O número vai junto com a 1ª leitura: cada chamada à voz tem um custo fixo
           // (≈ 1,5 s), então um trecho só sai quase duas vezes mais rápido que dois.
-          texto: numerar && i === 0 ? `Number ${indice + 1}. ${conteudo}` : conteudo,
+          texto: numerar && i === 0 ? `Number ${numero}. ${item}` : item,
           voz: 0,
           pausaDepoisMs: i < vezes - 1 ? 500 : pausaMs,
         });
@@ -92,6 +96,7 @@ export function planejarAudio(
     let pausa = PAUSA_FRASE;
     if (titulo) pausa = 900;
     else if (/\n/.test(entre)) pausa = 750;
+    else if (pausaShadowing) pausa = Math.max(pausa, pausaMs);
     const anterior = segmentos.at(-1);
     if (
       anterior?.pausaDepoisMs === PAUSA_FRASE &&

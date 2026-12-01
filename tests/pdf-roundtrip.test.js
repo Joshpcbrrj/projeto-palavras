@@ -97,17 +97,30 @@ describe('PDF: geração e revisão (ida e volta)', () => {
       idioma: 'en-US',
       itens: ['apple', '', 'bridge'],
       contextos: ['An apple fell from the tree.', 'ignorado', 'The bridge is old.'],
+      significados: ['maçã', 'ignorado', 'ponte'],
+      notas: ['fruit', '', 'structure'],
+      progresso: [
+        { revisadoEm: '2026-11-30', revisarEm: '2026-12-01', nivel: 'fraca' },
+        null,
+        { revisadoEm: '2026-11-30', revisarEm: '2026-12-07', nivel: 'forte' },
+      ],
     });
     expect(pacote.contextos).toEqual(['An apple fell from the tree.', 'The bridge is old.']);
 
     const bytes = gerarBytes(pacote);
     const material = await interpretarPdf(bytes, 'palavras.pdf', pdfjsLib);
     expect(material.contextos).toEqual(pacote.contextos);
+    expect(material.significados).toEqual(['maçã', 'ponte']);
+    expect(material.notas).toEqual(['fruit', 'structure']);
+    expect(material.progresso).toEqual(pacote.progresso);
 
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
     const texto = await extrairTextoPdf(pdf);
     expect(texto).toContain('Contexto: An apple fell from the tree.');
     expect(texto).toContain('Contexto: The bridge is old.');
+    expect(texto).toContain('Significado: maçã');
+    expect(texto).toContain('Nota: structure');
+    expect(texto).toContain('Nível: fraca');
   });
 
   test('frases e data de revisão são preservadas', async () => {

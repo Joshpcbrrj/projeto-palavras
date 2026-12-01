@@ -23,19 +23,71 @@ export class KokoroMotor {
     this.pendentes = new Map();
     this.proximoId = 1;
     this.carregado = null;
+    this.destruido = false;
+    this.estaCarregando = false;
   }
 
-  _enviar(mensagem) {
+  _enviar(mensagem, signal) {
+    if (signal?.aborted) {
+      return Promise.reject(new DOMException('Exportação cancelada.', 'AbortError'));
+    }
     const id = this.proximoId++;
     return new Promise((resolve, reject) => {
-      this.pendentes.set(id, { resolve, reject });
-      this.worker.postMessage({ ...mensagem, id });
+      const limpar = () => signal?.removeEventListener('abort', abortar);
+      const abortar = () => {
+        this.destruir(new DOMException('Exportação cancelada.', 'AbortError'));
+      };
+      this.pendentes.set(id, {
+        resolve: (resposta) => {
+          limpar();
+          resolve(resposta);
+        },
+        reject: (erro) => {
+          limpar();
+          reject(erro);
+        },
+      });
+      signal?.addEventListener('abort', abortar, { once: true });
+      try {
+        this.worker.postMessage({ ...mensagem, id });
+      } catch (erro) {
+        this.pendentes.delete(id);
+        limpar();
+        reject(erro);
+      }
     });
   }
 
   /** Baixa (se necessário) e carrega o modelo. `aoProgresso(0..1)` informa o download. */
-  carregar(aoProgresso) {
-    if (this.carregado) return this.carregado;
+  carregar(aoProgresso, signal) {
+    if (this.carregado) {
+      if (this.estaCarregando && signal) {
+        return new Promise((resolve, reject) => {
+          const limpar = () => signal.removeEventListener('abort', abortar);
+          const abortar = () => {
+            const erro = new DOMException('Exportação cancelada.', 'AbortError');
+            this.destruir(erro);
+            reject(erro);
+          };
+          if (signal.aborted) {
+            abortar();
+            return;
+          }
+          signal.addEventListener('abort', abortar, { once: true });
+          this.carregado.then(
+            (valor) => {
+              limpar();
+              resolve(valor);
+            },
+            (erro) => {
+              limpar();
+              reject(erro);
+            }
+          );
+        });
+      }
+      return this.carregado;
+    }
     this.worker = this.criarWorker();
     const arquivos = new Map();
     this.worker.onmessage = ({ data }) => {
@@ -62,28 +114,42 @@ export class KokoroMotor {
       this.pendentes.forEach((p) => p.reject(erro));
       this.pendentes.clear();
     };
+    this.estaCarregando = true;
     this.carregado = escolherDispositivo()
       .then((dispositivo) => {
         this.dispositivo = dispositivo;
-        return this._enviar({ tipo: 'carregar', dispositivo });
+        return this._enviar({ tipo: 'carregar', dispositivo }, signal);
       })
       .catch((erro) => {
-        this.destruir();
+        this.destruir(erro);
+        if (erro?.name === 'AbortError') throw erro;
         throw new Error(`Não foi possível carregar a voz Kokoro. ${erro.message}`, { cause: erro });
       });
+    const carregamento = this.carregado;
+    carregamento.then(
+      () => {
+        if (this.carregado === carregamento) this.estaCarregando = false;
+      },
+      () => {
+        if (this.carregado === carregamento) this.estaCarregando = false;
+      }
+    );
     return this.carregado;
   }
 
   /** @returns {Promise<{pcm: Float32Array, taxa: number}>} */
-  async sintetizar(texto, { voz, velocidade = 1 } = {}) {
-    const resposta = await this._enviar({ tipo: 'gerar', texto, voz, velocidade });
+  async sintetizar(texto, { voz, velocidade = 1, signal } = {}) {
+    const resposta = await this._enviar({ tipo: 'gerar', texto, voz, velocidade }, signal);
     return { pcm: resposta.pcm, taxa: resposta.taxa };
   }
 
-  destruir() {
+  destruir(erro = new Error('O Worker de voz foi encerrado.')) {
     this.worker?.terminate();
     this.worker = null;
     this.carregado = null;
+    this.destruido = true;
+    this.estaCarregando = false;
+    this.pendentes.forEach((pendente) => pendente.reject(erro));
     this.pendentes.clear();
   }
 }

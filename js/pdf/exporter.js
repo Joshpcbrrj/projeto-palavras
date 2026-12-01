@@ -186,11 +186,37 @@ function desenharCabecalho(esc, pacote, hoje) {
   esc.y += 23;
 }
 
-function desenharPalavras(esc, itens, contextos = []) {
-  if (contextos.some(Boolean)) {
+function detalhesDoItem(esc, indice, metadados, largura) {
+  const { contextos = [], significados = [], notas = [], progresso = [] } = metadados;
+  const linhas = [
+    contextos[indice] ? `Contexto: ${contextos[indice]}` : '',
+    significados[indice] ? `Significado: ${significados[indice]}` : '',
+    notas[indice] ? `Nota: ${notas[indice]}` : '',
+  ];
+  const revisao = progresso[indice];
+  if (revisao) {
+    linhas.push(
+      [
+        revisao.revisadoEm ? `Última revisão: ${revisao.revisadoEm}` : '',
+        revisao.revisarEm ? `Revisar em: ${revisao.revisarEm}` : '',
+        revisao.nivel ? `Nível: ${revisao.nivel}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    );
+  }
+  return linhas
+    .filter(Boolean)
+    .map((linha) => esc.bloco(linha, { tamanho: 9, cor: COR.suave, largura, alturaLinha: 1.3 }));
+}
+
+function desenharPalavras(esc, itens, metadados = {}) {
+  const temDetalhes = ['contextos', 'significados', 'notas', 'progresso'].some((campo) =>
+    metadados[campo]?.some(Boolean)
+  );
+  if (temDetalhes) {
     const { doc } = esc;
     itens.forEach((item, i) => {
-      const contexto = contextos[i];
       const larguraTexto = LARGURA_UTIL - 18;
       const palavra = esc.bloco(item, {
         tamanho: 11.5,
@@ -198,22 +224,20 @@ function desenharPalavras(esc, itens, contextos = []) {
         largura: larguraTexto,
         alturaLinha: 1.25,
       });
-      const blocoContexto = contexto
-        ? esc.bloco(`Contexto: ${contexto}`, {
-            tamanho: 9,
-            cor: COR.suave,
-            largura: larguraTexto,
-            alturaLinha: 1.3,
-          })
-        : null;
-      const altura = palavra.altura + (blocoContexto ? blocoContexto.altura + 2 : 0) + 5;
+      const detalhes = detalhesDoItem(esc, i, metadados, larguraTexto);
+      const alturaDetalhes = detalhes.reduce((altura, bloco) => altura + bloco.altura + 1, 0);
+      const altura = palavra.altura + alturaDetalhes + 5;
       esc.garantirEspaco(altura);
       doc.setFillColor(...COR.fundo);
       doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, altura, 2, 2, 'F');
       esc.fonte({ tamanho: 9, negrito: true, cor: COR.primaria });
       doc.text(`${i + 1}.`, MARGEM + 7, esc.y + 0.4, { baseline: 'top' });
       palavra.desenhar(MARGEM + 12, esc.y);
-      if (blocoContexto) blocoContexto.desenhar(MARGEM + 12, esc.y + palavra.altura + 1.5);
+      let yDetalhe = esc.y + palavra.altura + 1.5;
+      detalhes.forEach((bloco) => {
+        bloco.desenhar(MARGEM + 12, yDetalhe);
+        yDetalhe += bloco.altura + 1;
+      });
       esc.y += altura + 1.5;
     });
     return;
@@ -246,17 +270,24 @@ function desenharPalavras(esc, itens, contextos = []) {
   }
 }
 
-function desenharFrases(esc, itens) {
+function desenharFrases(esc, itens, metadados = {}) {
   const { doc } = esc;
   itens.forEach((item, i) => {
     const bloco = esc.bloco(item, { tamanho: 12, largura: LARGURA_UTIL - 12, alturaLinha: 1.4 });
-    const altura = bloco.altura + 5;
+    const detalhes = detalhesDoItem(esc, i, metadados, LARGURA_UTIL - 12);
+    const alturaDetalhes = detalhes.reduce((altura, detalhe) => altura + detalhe.altura + 1, 0);
+    const altura = bloco.altura + alturaDetalhes + 5;
     esc.garantirEspaco(altura);
     doc.setFillColor(...COR.primariaClara);
     doc.circle(MARGEM + 3.6, esc.y + 2.4, 3.6, 'F');
     esc.fonte({ tamanho: 8.5, negrito: true, cor: COR.primaria });
     doc.text(String(i + 1), MARGEM + 3.6, esc.y + 2.4, { baseline: 'middle', align: 'center' });
     bloco.desenhar(MARGEM + 11, esc.y);
+    let yDetalhe = esc.y + bloco.altura + 1.5;
+    detalhes.forEach((detalhe) => {
+      detalhe.desenhar(MARGEM + 11, yDetalhe);
+      yDetalhe += detalhe.altura + 1;
+    });
     esc.y += altura;
     if (i < itens.length - 1) {
       doc.setDrawColor(...COR.linha);
@@ -402,8 +433,14 @@ export function gerarDocumentoPdf(
   const esc = new Escritor(doc, rasterizar);
 
   desenharCabecalho(esc, pacote, hoje);
-  if (pacote.tipo === TIPOS.PALAVRAS) desenharPalavras(esc, pacote.itens, pacote.contextos || []);
-  else if (pacote.tipo === TIPOS.FRASES) desenharFrases(esc, pacote.itens);
+  const metadados = {
+    contextos: pacote.contextos || [],
+    significados: pacote.significados || [],
+    notas: pacote.notas || [],
+    progresso: pacote.progresso || [],
+  };
+  if (pacote.tipo === TIPOS.PALAVRAS) desenharPalavras(esc, pacote.itens, metadados);
+  else if (pacote.tipo === TIPOS.FRASES) desenharFrases(esc, pacote.itens, metadados);
   else desenharTexto(esc, pacote.texto);
   if (pacote.fonte) desenharFonte(esc, pacote.fonte);
   desenharDicaRevisao(esc);

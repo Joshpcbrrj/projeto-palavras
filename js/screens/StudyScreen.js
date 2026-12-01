@@ -6,7 +6,14 @@
  */
 
 import { IDIOMAS, LIMITES, TEMPO_MAXIMO, TEMPO_MINIMO, TIPOS, nomeTipo } from '../config.js';
-import { $, criarEscopoEventos, html, lerTextoDoArquivo, render } from '../core/dom.js';
+import {
+  $,
+  baixarArquivo,
+  criarEscopoEventos,
+  html,
+  lerTextoDoArquivo,
+  render,
+} from '../core/dom.js';
 import { ROTAS, navegar } from '../core/nav.js';
 import {
   amostra,
@@ -15,12 +22,16 @@ import {
   formatarDataBR,
   formatarDuracao,
   limitar,
+  slug,
+  dataISO,
 } from '../core/utils.js';
 import { speaker } from '../audio/index.js';
+import { calcularPausaShadowingMs } from '../audio/reader.js';
 import { criarRevisao, proximaRevisao, statusRevisao, tituloPadrao } from '../pdf/format.js';
 import { settings } from '../services/settings.js';
 import { ESTADOS_SESSAO, StudySession } from '../study/session.js';
 import { extrairFrases, extrairPalavras } from '../text/extract.js';
+import { extrairTextoLegendas } from '../text/subtitles.js';
 import {
   alternador,
   cabecalhoTela,
@@ -36,6 +47,7 @@ import {
   valorSegmentado,
 } from '../ui/components.js';
 import { traducoesConhecidas } from '../services/export.js';
+import { gerarTsvAnki } from '../services/tsv.js';
 import {
   abrirKit,
   alternadorTraducao,
@@ -69,6 +81,7 @@ export class StudyScreen {
     this.conhecidas = parametros.conhecidas || new Map();
     this.texto = parametros.texto || '';
     this.escutaAtiva = tipo === TIPOS.FRASES && Boolean(parametros.escutaAtiva);
+    this.shadowingEscuta = false;
     this.marcacoesEscuta = new Map();
     this.escutaProntaParaRevelar = false;
     this.escutaRevelada = false;
@@ -101,6 +114,20 @@ export class StudyScreen {
       itensComContextos.flatMap((item, indice) =>
         contextos[indice] ? [[item, contextos[indice]]] : []
       )
+    );
+    const itensMetadados = itensComContextos.length
+      ? itensComContextos
+      : this.material?.itens || [];
+    const associarMetadados = (valores) =>
+      new Map(
+        itensMetadados.flatMap((item, indice) => (valores[indice] ? [[item, valores[indice]]] : []))
+      );
+    this.significadosPorItem = associarMetadados(
+      parametros.significados || this.material?.significados || []
+    );
+    this.notasPorItem = associarMetadados(parametros.notas || this.material?.notas || []);
+    this.progressoPorItem = associarMetadados(
+      parametros.progresso || this.material?.progresso || []
     );
   }
 
@@ -197,7 +224,12 @@ ${this.texto}</textarea
           <div class="acoes">
             <label class="btn btn--fantasma">
               📎 Abrir arquivo .txt
-              <input type="file" id="arquivoTexto" accept=".txt,.md,text/plain" hidden />
+              <input
+                type="file"
+                id="arquivoTexto"
+                accept=".txt,.md,.srt,.vtt,text/plain,text/vtt"
+                hidden
+              />
             </label>
             <button type="button" class="btn btn--fantasma" id="btnExemplo">✨ Usar exemplo</button>
           </div>
@@ -245,7 +277,15 @@ ${this.texto}</textarea
     $('#arquivoTexto', this.raiz).addEventListener('change', async (e) => {
       const arquivo = e.target.files?.[0];
       if (!arquivo) return;
-      area.value = await lerTextoDoArquivo(arquivo);
+      const conteudo = await lerTextoDoArquivo(arquivo);
+      try {
+        area.value = /\.(?:srt|vtt)$/i.test(arquivo.name)
+          ? extrairTextoLegendas(conteudo)
+          : conteudo;
+      } catch (erro) {
+        toast.erro(erro.message);
+        return;
+      }
       atualizar();
     });
 
@@ -297,6 +337,17 @@ ${this.texto}</textarea
                 ajuda: 'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.',
                 marcado: this.escutaAtiva,
               })}
+              ${
+                this.escutaAtiva
+                  ? alternador({
+                      id: 'cfgShadowing',
+                      rotulo: 'Pausa para shadowing',
+                      ajuda:
+                        'Depois de ouvir, aguarde uma pausa para repetir em voz alta antes de revelar.',
+                      marcado: this.shadowingEscuta,
+                    })
+                  : ''
+              }
             </div>`
             : ''
         }
@@ -422,6 +473,13 @@ ${this.texto}</textarea
     if (this.tipo === TIPOS.FRASES) {
       $('#cfgEscutaAtiva', r).addEventListener('change', (e) => {
         this.escutaAtiva = e.target.checked;
+        if (!this.escutaAtiva) this.shadowingEscuta = false;
+        this.desenhar();
+      });
+    }
+    if (this.tipo === TIPOS.FRASES) {
+      $('#cfgShadowing', r)?.addEventListener('change', (e) => {
+        this.shadowingEscuta = e.target.checked;
       });
     }
     r.querySelectorAll('input[name="cfgRepeticoes"]').forEach((input) =>
@@ -536,6 +594,13 @@ ${this.texto}</textarea
       speaker.desbloquear();
       const ouvida = await this.pronunciar(this.sessao.itemAtual, controle.signal);
       if (!botao.isConnected || controle.signal.aborted) return;
+      if (this.shadowingEscuta) {
+        const pausaMs = calcularPausaShadowingMs(this.sessao.itemAtual, this.config.velocidade);
+        $('#escutaAtivaStatus', this.raiz).textContent =
+          `Repita em voz alta; revelação disponível em ${Math.ceil(pausaMs / 1000)} s.`;
+        if (!(await esperar(pausaMs, controle.signal))) return;
+        if (!botao.isConnected || controle.signal.aborted) return;
+      }
       this.escutaProntaParaRevelar = true;
       $('#btnRevelar', this.raiz).disabled = false;
       $('#escutaAtivaStatus', this.raiz).textContent = ouvida
@@ -553,7 +618,7 @@ ${this.texto}</textarea
 
   marcarEscuta(marcacao) {
     if (!this.escutaAtiva || !this.escutaRevelada || !this.sessao) return;
-    this.marcacoesEscuta.set(this.sessao.indice, marcacao);
+    this.marcacoesEscuta.set(this.sessao.indice, marcacao === 'pular' ? null : marcacao);
     this.sessao.proximo();
   }
 
@@ -607,6 +672,9 @@ ${this.texto}</textarea
                     </button>
                     <button type="button" class="btn btn--secundario" data-escuta="revisar">
                       Preciso revisar
+                    </button>
+                    <button type="button" class="btn btn--fantasma" data-escuta="pular">
+                      Continuar sem classificar
                     </button>
                   </div>
                 </div>
@@ -697,6 +765,8 @@ ${this.texto}</textarea
         this.escutaRevelada = true;
         $('#flashcardTexto', r).textContent = s.itemAtual;
         $('#escutaAtivaMarcacoes', r).hidden = false;
+        $('#escutaAtivaMarcacoes [data-escuta="entendi"]', r).focus();
+        $('#btnRevelar', r).setAttribute('aria-expanded', 'true');
         $('#escutaAtivaStatus', r).textContent = 'Marque sua compreensão para continuar.';
         $('#btnRevelar', r).disabled = true;
       });
@@ -766,6 +836,7 @@ ${this.texto}</textarea
       this.escutaRevelada = false;
       texto.textContent = 'Ouça a frase e tente compreendê-la.';
       $('#btnRevelar', this.raiz).disabled = true;
+      $('#btnRevelar', this.raiz).setAttribute('aria-expanded', 'false');
       $('#escutaAtivaMarcacoes', this.raiz).hidden = true;
       $('#escutaAtivaStatus', this.raiz).textContent = '';
       $('#btnProximo', this.raiz).disabled = !this.marcacoesEscuta.has(indice);
@@ -921,6 +992,9 @@ ${this.texto}</textarea
         </div>
         ${alternadorTraducao(this.config.idioma)}
         ${botoesExportacao('btnExportar')}
+        <button type="button" class="btn btn--fantasma" id="btnExportarTsv">
+          📋 Exportar TSV para Anki
+        </button>
         <p class="campo__ajuda">
           O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.
         </p>
@@ -955,6 +1029,25 @@ ${this.texto}</textarea
                 >
                   🔊
                 </button>
+                <details class="lista-itens__detalhes">
+                  <summary>Significado e nota</summary>
+                  <label>
+                    <span class="campo__rotulo">Significado</span>
+                    <input
+                      class="input"
+                      data-significado="${i}"
+                      value="${this.significadosPorItem.get(item) || ''}"
+                    />
+                  </label>
+                  <label>
+                    <span class="campo__rotulo">Nota</span>
+                    <input
+                      class="input"
+                      data-nota="${i}"
+                      value="${this.notasPorItem.get(item) || ''}"
+                    />
+                  </label>
+                </details>
               </li>
             `
           )}
@@ -993,6 +1086,17 @@ ${this.texto}</textarea
       const botao = e.target.closest('[data-ouvir]');
       if (botao) this.pronunciar(vistos[Number(botao.dataset.ouvir)]);
     });
+    lista.addEventListener('input', (e) => {
+      const entrada = e.target;
+      if (!entrada.matches('[data-significado], [data-nota]')) return;
+      const indice = Number(entrada.dataset.significado ?? entrada.dataset.nota);
+      const item = vistos[indice];
+      if (!item) return;
+      const destino = entrada.hasAttribute('data-significado')
+        ? this.significadosPorItem
+        : this.notasPorItem;
+      destino.set(item, entrada.value);
+    });
 
     ligarAlternadorTraducao(r);
     // Traduções que já existem (do PDF reaberto ou de um PDF gerado agora): não traduz de novo.
@@ -1012,12 +1116,28 @@ ${this.texto}</textarea
               ? vistos
               : this.itensDisponiveis;
       const contextos = itens.map((item) => this.contextosPorItem.get(item) || '');
+      const progressoAtual = new Map(this.progressoPorItem);
+      this.marcacoesEscuta.forEach((nivel, indice) => {
+        const item = this.sessao.itens[indice];
+        if (!nivel || !item) return;
+        const intervaloDias = nivel === 'revisar' ? 1 : Math.max(dias || 1, 1);
+        const revisao = criarRevisao({ intervaloDias });
+        progressoAtual.set(item, {
+          revisadoEm: dataISO(new Date()),
+          revisarEm: revisao.revisarEm,
+          nivel: nivel === 'revisar' ? 'fraca' : 'forte',
+        });
+      });
+      const progresso = itens.map((item) => progressoAtual.get(item) || null);
       return {
         tipo: this.tipo,
         titulo: $('#pdfTitulo', r).value.trim() || tituloPadrao(this.tipo),
         idioma: this.config.idioma,
         itens,
         ...(contextos.some(Boolean) ? { contextos } : {}),
+        significados: itens.map((item) => this.significadosPorItem.get(item) || ''),
+        notas: itens.map((item) => this.notasPorItem.get(item) || ''),
+        ...(progresso.some(Boolean) ? { progresso } : {}),
         revisao: dias
           ? criarRevisao({
               etapa,
@@ -1035,6 +1155,16 @@ ${this.texto}</textarea
     };
 
     $('#btnExportarMp3', r).addEventListener('click', () => abrirExportacaoMp3(dadosExportacao()));
+    $('#btnExportarTsv', r).addEventListener('click', () => {
+      const dados = dadosExportacao();
+      const arquivo = gerarTsvAnki({
+        itens: dados.itens,
+        traducao: dados.itens.map((item) => conhecidas().get(item) || ''),
+        contextos: dados.contextos || [],
+      });
+      const nome = `anki_${slug(dados.titulo, 30)}.tsv`;
+      baixarArquivo(new Blob([arquivo], { type: 'text/tab-separated-values;charset=utf-8' }), nome);
+    });
     $('#btnKit', r).addEventListener('click', () =>
       abrirKit(dadosExportacao(), { aoGerarPdf, conhecidas: conhecidas() })
     );

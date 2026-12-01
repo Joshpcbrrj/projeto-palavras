@@ -27,6 +27,7 @@ describe('diálogo de exportação MP3', () => {
     expect(dialogo.querySelector('#mp3Repeticoes')).not.toBeNull();
     expect(dialogo.querySelector('#mp3Pausa')).not.toBeNull();
     expect(dialogo.querySelector('#mp3Numerar')).not.toBeNull();
+    expect(dialogo.querySelector('#mp3Aleatorio').checked).toBe(true);
   });
 
   test('apresenta o kit e os controles de velocidade para texto em inglês', () => {
@@ -54,7 +55,7 @@ describe('diálogo de exportação MP3', () => {
     expect(dialogo.querySelector('#mp3Repeticoes')).toBeNull();
   });
 
-  test('oferece uma voz para cada pessoa em diálogos', () => {
+  test('oferece uma voz para cada pessoa e velocidade ajustável em diálogos', () => {
     abrirExportacaoMp3({
       tipo: 'texto',
       titulo: 'Encontro',
@@ -65,7 +66,7 @@ describe('diálogo de exportação MP3', () => {
     const dialogo = document.querySelector('dialog');
     expect(dialogo.querySelector('#mp3Voz')).not.toBeNull();
     expect(dialogo.querySelector('#mp3Voz2')).not.toBeNull();
-    expect(dialogo.querySelector('#mp3Velocidade')).toBeNull();
+    expect(dialogo.querySelector('#mp3Velocidade')).not.toBeNull();
   });
 
   test('usa aviso genérico para idiomas desconhecidos e chama showModal quando disponível', () => {

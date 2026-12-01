@@ -6,8 +6,10 @@
 import { carimboArquivo, slug } from '../../core/utils.js';
 import { TIPOS } from '../../config.js';
 import { KokoroMotor } from './engines.js';
-import { Mp3Builder, TAXA_PADRAO, obterEncoderMp3, prepararTrecho } from './mp3.js';
+import { TAXA_PADRAO } from './mp3.js';
 import { planejarAudio } from './plan.js';
+import { adicionarMetadadosId3 } from './id3.js';
+import { Mp3WorkerClient } from './mp3-worker-client.js';
 
 let kokoroCompartilhado = null;
 
@@ -38,6 +40,7 @@ export function _limparCacheAudio() {
 
 /** Motor de voz compartilhado (o modelo é carregado uma vez por sessão). */
 export function criarMotor() {
+  if (kokoroCompartilhado?.destruido) kokoroCompartilhado = null;
   kokoroCompartilhado ??= new KokoroMotor();
   return kokoroCompartilhado;
 }
@@ -63,7 +66,8 @@ export function nomeArquivoMp3(conteudo, data = new Date()) {
  * @param {number} [opcoes.repeticoes]
  * @param {number} [opcoes.pausaMs]
  * @param {boolean} [opcoes.numerar] falar o número de cada item
- * @param {Function} [opcoes.Mp3Encoder] (injetável para testes)
+ * @param {boolean} [opcoes.aleatorio] embaralhar a ordem das palavras/frases
+ * @param {boolean} [opcoes.pausaShadowing] usar pausa para repetir texto frase a frase
  * @param {(info: {fase: string, atual?: number, total?: number, progresso?: number}) => void} [opcoes.aoProgresso]
  * @param {(pcm: Float32Array, taxa: number, pausaMs: number) => void} [opcoes.aoTrecho] recebe cada
  *   trecho assim que fica pronto (para ouvir enquanto o MP3 é gerado)
@@ -79,44 +83,88 @@ export async function gerarMp3(
     repeticoes = 1,
     pausaMs = 900,
     numerar = false,
-    Mp3Encoder,
+    aleatorio = false,
+    pausaShadowing = false,
     aoProgresso,
     aoTrecho,
     signal,
   }
 ) {
-  const segmentos = planejarAudio(conteudo, { repeticoes, pausaMs, numerar });
+  const segmentos = planejarAudio(conteudo, {
+    repeticoes,
+    pausaMs,
+    numerar,
+    aleatorio,
+    pausaShadowing,
+  });
   if (!segmentos.length) throw new Error('Não há conteúdo para gerar o áudio.');
 
-  aoProgresso?.({ fase: 'carregando', progresso: 0 });
-  await motor.carregar((progresso) => aoProgresso?.({ fase: 'carregando', progresso }));
-  const Encoder = Mp3Encoder || (await obterEncoderMp3());
-  const mp3 = new Mp3Builder(Encoder, { taxa: TAXA_PADRAO });
-
-  // Repetições (e gerações anteriores nesta sessão) reaproveitam o áudio já sintetizado.
-  mp3.silencio(300);
-  for (const [i, segmento] of segmentos.entries()) {
-    if (signal?.aborted) throw new DOMException('Exportação cancelada.', 'AbortError');
-    aoProgresso?.({ fase: 'gerando', atual: i + 1, total: segmentos.length });
-    const voz = vozes[segmento.voz] || vozes[0];
-    const chave = `${voz}|${velocidade}|${segmento.texto}`;
-    let amostras = cacheSessao.get(chave);
-    if (!amostras) {
-      const { pcm, taxa } = await motor.sintetizar(segmento.texto, { voz, velocidade, signal });
-      amostras = prepararTrecho(pcm, taxa, TAXA_PADRAO);
-      guardarNoCache(chave, amostras);
-    }
-    mp3.adicionar(amostras);
-    mp3.silencio(segmento.pausaDepoisMs);
-    aoTrecho?.(amostras, TAXA_PADRAO, segmento.pausaDepoisMs);
-  }
-
-  aoProgresso?.({ fase: 'finalizando' });
-  const blob = mp3.finalizar();
-  return {
-    blob,
-    nome: nomeArquivoMp3(conteudo),
-    duracao: mp3.duracaoSegundos,
-    trechos: segmentos.length,
+  const agora = () => globalThis.performance?.now?.() ?? Date.now();
+  const inicioTotal = agora();
+  const modeloQuente = Boolean(motor.carregado);
+  const tempos = {
+    carregamentoModeloMs: 0,
+    sinteseMs: 0,
+    posProcessamentoMs: 0,
+    codificacaoMs: 0,
   };
+  aoProgresso?.({ fase: 'carregando', progresso: 0 });
+  const inicioModelo = agora();
+  await motor.carregar((progresso) => aoProgresso?.({ fase: 'carregando', progresso }), signal);
+  tempos.carregamentoModeloMs = agora() - inicioModelo;
+  aoProgresso?.({ fase: 'motor', dispositivo: motor.dispositivo });
+  if (signal?.aborted) throw new DOMException('Exportação cancelada.', 'AbortError');
+
+  const mp3 = new Mp3WorkerClient({ signal });
+  try {
+    const inicioEncoder = agora();
+    await mp3.carregar(TAXA_PADRAO);
+    tempos.codificacaoMs += agora() - inicioEncoder;
+    tempos.codificacaoMs += await mp3.silencio(300);
+
+    for (const [i, segmento] of segmentos.entries()) {
+      if (signal?.aborted) throw new DOMException('Exportação cancelada.', 'AbortError');
+      aoProgresso?.({ fase: 'gerando', atual: i + 1, total: segmentos.length });
+      const voz = vozes[segmento.voz] || vozes[0];
+      const chave = `${voz}|${velocidade}|${segmento.texto}`;
+      let amostras = cacheSessao.get(chave);
+      if (!amostras) {
+        const inicioSintese = agora();
+        const { pcm, taxa } = await motor.sintetizar(segmento.texto, {
+          voz,
+          velocidade,
+          signal,
+        });
+        tempos.sinteseMs += agora() - inicioSintese;
+        const resultado = await mp3.preparar(pcm, taxa, TAXA_PADRAO);
+        amostras = resultado.amostras;
+        tempos.posProcessamentoMs += resultado.duracaoMs;
+        guardarNoCache(chave, amostras);
+      }
+      tempos.codificacaoMs += await mp3.adicionar(amostras);
+      tempos.codificacaoMs += await mp3.silencio(segmento.pausaDepoisMs);
+      aoTrecho?.(amostras, TAXA_PADRAO, segmento.pausaDepoisMs);
+    }
+
+    aoProgresso?.({ fase: 'finalizando' });
+    const inicioFinal = agora();
+    const arquivoMp3 = await mp3.finalizar();
+    const blob = adicionarMetadadosId3(arquivoMp3.blob, conteudo);
+    tempos.codificacaoMs += agora() - inicioFinal;
+    return {
+      blob,
+      nome: nomeArquivoMp3(conteudo),
+      duracao: arquivoMp3.duracao,
+      trechos: segmentos.length,
+      tempos: {
+        estadoModelo: modeloQuente ? 'quente' : 'frio',
+        ...Object.fromEntries(
+          Object.entries(tempos).map(([nome, valor]) => [nome, Math.round(valor)])
+        ),
+        totalMs: Math.round(agora() - inicioTotal),
+      },
+    };
+  } finally {
+    mp3.destruir();
+  }
 }

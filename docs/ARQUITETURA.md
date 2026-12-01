@@ -36,11 +36,13 @@ index.html
 
 ### Texto e leitura
 
-1. `TextScreen` mantém o texto em memória e recebe texto colado, digitado ou de `.txt`/`.md`.
+1. `TextScreen` mantém o texto em memória e recebe texto colado, digitado ou de `.txt`/`.md`; legendas `.srt`/`.vtt` são limpas localmente por `text/subtitles.js`.
 2. `text/extract.js` separa frases e palavras para o estudo.
 3. `TextReader` divide textos longos em trechos e chama `Speaker.falar()`.
 4. `VoiceManager` escolhe uma voz compatível com o idioma. Se nenhuma estiver disponível, `Speaker` não chama a síntese e a tela informa a limitação.
 5. A seleção de uma palavra no leitor guarda, em memória, a frase de origem e encaminha ambos ao modo Palavras.
+6. O shadowing é opcional: mantém o texto desfocado até a pessoa revelar, volta a ocultá-lo ao avançar frase e insere uma pausa proporcional para repetição em voz alta.
+7. Vocabulário capturado e cloze com áudio permanecem em memória; links externos de dicionário e YouGlish não exigem API.
 
 ### Escuta ativa
 
@@ -48,15 +50,17 @@ No modo Frases, `StudySession` pode aguardar um avanço manual. A tela toca a fr
 
 ### PDF e revisão
 
-`services/export.js` monta um pacote validado por `pdf/format.js` e o envia ao `pdf/exporter.js`. O documento visível contém o material e a agenda; os metadados embutidos preservam os dados estruturados — incluindo o contexto opcional das palavras — para uma reabertura fiel. A tradução é opcional e usa a API nativa do navegador quando suportada. O app não mantém uma biblioteca, histórico ou agenda local.
+`services/export.js` monta um pacote validado por `pdf/format.js` e o envia ao `pdf/exporter.js`. O documento visível contém o material e a agenda; os metadados embutidos preservam os dados estruturados — incluindo contexto, significado, nota e progresso opcional por item — para uma reabertura fiel. A tradução é opcional e usa a API nativa do navegador quando suportada. O app não mantém uma biblioteca, histórico ou agenda local.
 
-`ReviewScreen` lê PDFs com PDF.js e também aceita TXT, MD e JSON de materiais legados. Os arquivos abertos ficam em memória durante a visita. Ao concluir uma revisão e baixar um novo PDF, a próxima data é gravada nesse novo documento.
+`ReviewScreen` lê PDFs com PDF.js e também aceita TXT, MD, SRT, VTT e JSON de materiais legados. Filtros de itens fracos/vencidos, fila “Para hoje” e mesclagem consultam somente arquivos abertos nesta visita. A exportação TSV para Anki gera um download local. Ao concluir uma revisão e baixar um novo PDF, a próxima data é gravada nesse novo documento.
 
 ### Áudio
 
 O player principal usa a Web Speech API e as vozes disponíveis no navegador/sistema. A disponibilidade e a qualidade variam conforme dispositivo e idioma; vozes online do navegador podem processar a fala pelo provedor correspondente.
 
-A exportação oferece três opções em todas as telas: kit PDF + MP3, somente PDF ou somente MP3. O kit usa o mesmo nome-base nos dois arquivos. O áudio usa Kokoro em um Web Worker, é normalizado e codificado como MP3 mono a 24 kHz/64 kbps; o nome identifica tipo, título e data. O Kokoro está disponível em inglês e pode baixar um modelo de 90 a 330 MB na primeira utilização; para outros idiomas, a tela avisa sobre o sotaque inglês.
+A exportação oferece três opções em todas as telas: kit PDF + MP3, somente PDF ou somente MP3. O kit usa o mesmo nome-base nos dois arquivos. O áudio usa Kokoro em Worker e transfere o pós-processamento/MP3 para Workers canceláveis; é normalizado e codificado como MP3 mono a 24 kHz/64 kbps. Recebe tags ID3v2.3 para título, app, tipo, ano, idioma e data de revisão. Palavras e frases podem ser embaralhadas sem alterar sua numeração de referência no PDF. Presets, estimativa, prévia e tempos por etapa são locais à página. O Kokoro está disponível em inglês e pode baixar um modelo de 90 a 330 MB na primeira utilização; para outros idiomas, a tela avisa sobre o sotaque inglês.
+
+A síntese roda no Worker e seleciona WebGPU quando há adaptador disponível, usando WASM quantizado como fallback. A síntese dos segmentos é sequencial para limitar o uso de memória; pré-processamento de PCM e codificação lamejs rodam fora da thread da interface. As métricas separam carga do modelo, síntese, pós-processamento e codificação, sem telemetria.
 
 ## PWA, cache e segurança
 

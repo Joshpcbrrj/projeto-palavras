@@ -13,6 +13,7 @@ import { interpretarLegado } from './legacy.js';
 import { obterPdfJs } from './libs.js';
 import { normalizarTexto } from '../text/extract.js';
 import { lerBytesDoArquivo, lerTextoDoArquivo } from '../core/dom.js';
+import { extrairTextoLegendas } from '../text/subtitles.js';
 
 export const ORIGENS = Object.freeze({
   PACOTE: 'pacote',
@@ -186,8 +187,17 @@ export async function lerArquivo(arquivo) {
   if (ext === 'json') {
     return interpretarJSON(await lerTextoDoArquivo(arquivo), nome);
   }
+  if (['srt', 'vtt'].includes(ext)) {
+    const texto = extrairTextoLegendas(await lerTextoDoArquivo(arquivo));
+    return [
+      criarMaterial(
+        { tipo: TIPOS.TEXTO, titulo: tituloDoArquivo(nome), texto },
+        { nomeArquivo: nome, origem: ORIGENS.TEXTO_LIVRE }
+      ),
+    ];
+  }
   if (['txt', 'md', 'text', 'markdown'].includes(ext) || arquivo.type.startsWith('text/')) {
     return [interpretarTexto(await lerTextoDoArquivo(arquivo), nome)];
   }
-  throw new ErroImportacao(`Formato não suportado: "${nome}". Use PDF, TXT, MD ou JSON.`);
+  throw new ErroImportacao(`Formato não suportado: "${nome}". Use PDF, TXT, MD, SRT, VTT ou JSON.`);
 }
