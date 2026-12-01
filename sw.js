@@ -6,7 +6,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.11.1';
+const VERSAO = 'v3.11.2';
 const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
 const CACHE_CDN = 'aprendendo-palavras-cdn';
 
@@ -56,6 +56,7 @@ const ARQUIVOS_APP = [
   './js/screens/StudyScreen.js',
   './js/screens/TextScreen.js',
   './js/services/export.js',
+  './js/services/i18n.js',
   './js/services/settings.js',
   './js/services/storage.js',
   './js/services/tsv.js',

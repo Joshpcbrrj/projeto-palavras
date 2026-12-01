@@ -9,7 +9,14 @@ beforeEach(() => {
 describe('preferências temporárias da sessão', () => {
   test('usa valores padrão', () => {
     const prefs = settings.carregar();
-    expect(prefs).toMatchObject({ tema: null, audioAutomatico: true, repeticoes: 1 });
+    expect(prefs).toMatchObject({
+      tema: null,
+      audioAutomatico: true,
+      repeticoes: 1,
+      idiomaInterface: 'pt-BR',
+      idiomaOrigem: 'en-US',
+      idiomaDestino: 'pt-BR',
+    });
     expect(settings.getTempo('palavras')).toBe(2);
     expect(settings.getTempo('frases')).toBe(3);
     expect(settings.getTempo('desconhecido')).toBe(settings.getTempo('palavras'));

@@ -9,23 +9,107 @@
  * Pacote (versão 3):
  * {
  *   app: 'aprendendo-palavras', versao: 3, id, tipo: 'palavras'|'frases'|'texto',
- *   titulo, idioma, criadoEm, itens?: string[], texto?: string,
+ *   titulo, idioma (compatibilidade), idiomaOrigem, idiomaDestino, idiomaInterface, criadoEm,
+ *   itens?: string[], texto?: string[],
  *   traducao?: string (textos) | string[] (palavras/frases, na ordem dos itens),
+ *   traducaoAlinhada?: string[] (texto, uma tradução por trecho de leitura),
  *   contextos?: string[] (palavras, na ordem dos itens),
+ *   favoritos?: boolean[] (opcional, na ordem dos itens),
+ *   incluirFavoritos?: boolean (opcional, controla a seção visual de favoritos no PDF),
+ *   marcacoesTexto?: number[] (índices de trechos do texto marcados para revisar),
  *   significados?: string[] (opcional, na ordem dos itens),
  *   notas?: string[] (opcional, na ordem dos itens),
  *   progresso?: { revisadoEm, revisarEm, nivel }[] (opcional, na ordem dos itens),
+ *   preferenciasEstudo?: object (opcional; controles validados para retomar o material),
  *   revisao: { etapa, intervaloDias, revisarEm: 'AAAA-MM-DD', historico: string[] }
  * }
  */
 
-import { APP, ETAPAS_REVISAO, IDIOMAS, IDIOMA_PADRAO, NIVEIS, TIPOS } from '../config.js';
+import {
+  APP,
+  ETAPAS_REVISAO,
+  IDIOMAS,
+  IDIOMA_DESTINO_PADRAO,
+  IDIOMA_INTERFACE_PADRAO,
+  IDIOMA_PADRAO,
+  IDIOMAS_INTERFACE,
+  NIVEIS,
+  TEMPO_MAXIMO,
+  TEMPO_MINIMO,
+  TIPOS,
+  VELOCIDADE_FALA,
+} from '../config.js';
 import { dataISO, diferencaDias, gerarId, lerData, somarDias } from '../core/utils.js';
+import { dividirParaLeitura } from '../text/extract.js';
 
 export const VERSAO_PACOTE = 3;
 export const MARCADOR = `${APP.id}:v${VERSAO_PACOTE}:`;
 
 const TIPOS_VALIDOS = new Set(Object.values(TIPOS));
+const MODOS_ESTUDO_VALIDOS = new Set([
+  'leitura',
+  'shadowing',
+  'flashcards',
+  'escuta-ativa',
+  'ditado',
+  'quiz',
+]);
+const PAUSAS_REPETICAO_VALIDAS = new Set([0, 450, 1000, 2000]);
+
+function validarPreferenciasEstudo(preferencias) {
+  if (!preferencias || typeof preferencias !== 'object' || Array.isArray(preferencias)) return null;
+  const validas = {};
+  if (MODOS_ESTUDO_VALIDOS.has(preferencias.modo)) validas.modo = preferencias.modo;
+  if (
+    Number.isInteger(preferencias.repeticoes) &&
+    preferencias.repeticoes >= 1 &&
+    preferencias.repeticoes <= 3
+  ) {
+    validas.repeticoes = preferencias.repeticoes;
+  }
+  if (PAUSAS_REPETICAO_VALIDAS.has(preferencias.pausaRepeticaoMs)) {
+    validas.pausaRepeticaoMs = preferencias.pausaRepeticaoMs;
+  }
+  if (
+    Number.isFinite(preferencias.pausaEntreItensSegundos) &&
+    preferencias.pausaEntreItensSegundos >= TEMPO_MINIMO &&
+    preferencias.pausaEntreItensSegundos <= TEMPO_MAXIMO
+  ) {
+    validas.pausaEntreItensSegundos = preferencias.pausaEntreItensSegundos;
+  }
+  if (
+    Number.isFinite(preferencias.velocidade) &&
+    preferencias.velocidade >= VELOCIDADE_FALA.min &&
+    preferencias.velocidade <= VELOCIDADE_FALA.max
+  ) {
+    validas.velocidade = preferencias.velocidade;
+  }
+  if (
+    Array.isArray(preferencias.velocidadesEscada) &&
+    preferencias.velocidadesEscada.length === 3 &&
+    preferencias.velocidadesEscada.every(
+      (velocidade) =>
+        Number.isFinite(velocidade) &&
+        velocidade >= VELOCIDADE_FALA.min &&
+        velocidade <= VELOCIDADE_FALA.max
+    )
+  ) {
+    validas.velocidadesEscada = [...preferencias.velocidadesEscada];
+  }
+  for (const campo of ['audioAutomatico', 'repetirFrase']) {
+    if (typeof preferencias[campo] === 'boolean') validas[campo] = preferencias[campo];
+  }
+  if (
+    Number.isInteger(preferencias.pausaEntreFrasesMs) &&
+    [0, 1000, 2500, 5000].includes(preferencias.pausaEntreFrasesMs)
+  ) {
+    validas.pausaEntreFrasesMs = preferencias.pausaEntreFrasesMs;
+  }
+  if (['palavra-significado', 'significado-palavra'].includes(preferencias.direcaoQuiz)) {
+    validas.direcaoQuiz = preferencias.direcaoQuiz;
+  }
+  return Object.keys(validas).length ? validas : null;
+}
 
 /** Cria a informação de revisão para uma etapa (0 = primeiro estudo). */
 export function criarRevisao({
@@ -92,16 +176,31 @@ export function validarPacote(dados) {
   if (dados.app !== APP.id) return null;
   if (!TIPOS_VALIDOS.has(dados.tipo)) return null;
 
+  const idiomaOrigem = IDIOMAS[dados.idiomaOrigem]
+    ? dados.idiomaOrigem
+    : IDIOMAS[dados.idioma]
+      ? dados.idioma
+      : IDIOMA_PADRAO;
   const pacote = {
     app: APP.id,
     versao: Number(dados.versao) || VERSAO_PACOTE,
     id: typeof dados.id === 'string' && dados.id ? dados.id : gerarId(),
     tipo: dados.tipo,
     titulo: String(dados.titulo || tituloPadrao(dados.tipo)).slice(0, 200),
-    idioma: IDIOMAS[dados.idioma] ? dados.idioma : IDIOMA_PADRAO,
+    idioma: idiomaOrigem,
+    idiomaOrigem,
+    idiomaDestino: IDIOMAS[dados.idiomaDestino] ? dados.idiomaDestino : IDIOMA_DESTINO_PADRAO,
+    idiomaInterface: IDIOMAS_INTERFACE[dados.idiomaInterface]
+      ? dados.idiomaInterface
+      : IDIOMA_INTERFACE_PADRAO,
     criadoEm: typeof dados.criadoEm === 'string' ? dados.criadoEm : new Date().toISOString(),
     revisao: dados.revisao ? criarRevisao(dados.revisao) : null,
   };
+  if (typeof dados.incluirFavoritos === 'boolean') {
+    pacote.incluirFavoritos = dados.incluirFavoritos;
+  }
+  const preferenciasEstudo = validarPreferenciasEstudo(dados.preferenciasEstudo);
+  if (preferenciasEstudo) pacote.preferenciasEstudo = preferenciasEstudo;
 
   const fonte = validarFonte(dados.fonte);
   if (fonte) pacote.fonte = fonte;
@@ -110,8 +209,30 @@ export function validarPacote(dados) {
   if (pacote.tipo === TIPOS.TEXTO) {
     pacote.texto = String(dados.texto || '');
     if (!pacote.texto.trim()) return null;
+    if (Array.isArray(dados.marcacoesTexto)) {
+      const totalTrechos = dividirParaLeitura(pacote.texto, { idioma: pacote.idioma }).length;
+      const marcacoes = [
+        ...new Set(
+          dados.marcacoesTexto.filter(
+            (indice) => Number.isInteger(indice) && indice >= 0 && indice < totalTrechos
+          )
+        ),
+      ];
+      if (marcacoes.length) pacote.marcacoesTexto = marcacoes;
+    }
     if (typeof dados.traducao === 'string' && dados.traducao.trim()) {
       pacote.traducao = dados.traducao.slice(0, 100000);
+    }
+    if (Array.isArray(dados.traducaoAlinhada)) {
+      const totalTrechos = dividirParaLeitura(pacote.texto, { idioma: pacote.idioma }).length;
+      const traducoes = dados.traducaoAlinhada.map((linha) =>
+        String(linha ?? '')
+          .trim()
+          .slice(0, 1000)
+      );
+      if (traducoes.length === totalTrechos && traducoes.every(Boolean)) {
+        pacote.traducaoAlinhada = traducoes;
+      }
     }
   } else {
     const brutos = Array.isArray(dados.itens) ? dados.itens.map((i) => String(i).trim()) : [];
@@ -180,6 +301,10 @@ export function validarPacote(dados) {
       });
       if (progresso.some(Boolean)) pacote.progresso = progresso;
     }
+    if (Array.isArray(dados.favoritos) && dados.favoritos.length === brutos.length) {
+      const favoritos = brutos.flatMap((item, k) => (item ? [Boolean(dados.favoritos[k])] : []));
+      if (favoritos.some(Boolean)) pacote.favoritos = favoritos;
+    }
   }
   return pacote;
 }
@@ -209,6 +334,9 @@ export function criarPacote({
   tipo,
   titulo,
   idioma,
+  idiomaOrigem = idioma,
+  idiomaDestino,
+  idiomaInterface = IDIOMA_INTERFACE_PADRAO,
   itens,
   texto,
   revisao,
@@ -217,10 +345,15 @@ export function criarPacote({
   fonte,
   nivel,
   traducao,
+  traducaoAlinhada,
   contextos,
   significados,
   notas,
   progresso,
+  favoritos,
+  incluirFavoritos,
+  marcacoesTexto,
+  preferenciasEstudo,
 }) {
   return validarPacote({
     app: APP.id,
@@ -229,16 +362,24 @@ export function criarPacote({
     tipo,
     titulo: titulo || tituloPadrao(tipo),
     idioma,
+    idiomaOrigem,
+    idiomaDestino,
+    idiomaInterface,
     criadoEm: criadoEm || new Date().toISOString(),
     itens,
     texto,
     fonte,
     nivel,
     traducao,
+    traducaoAlinhada,
     contextos,
     significados,
     notas,
     progresso,
+    favoritos,
+    incluirFavoritos,
+    marcacoesTexto,
+    preferenciasEstudo,
     // `null` significa "não agendar"; sem o campo, agenda a primeira revisão.
     revisao: revisao === undefined ? criarRevisao() : revisao,
   });

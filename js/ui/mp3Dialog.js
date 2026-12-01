@@ -76,7 +76,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
             cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe
             a geração e fecha os Workers. Textos longos podem levar alguns minutos.
           </p>
-          <p class="campo__ajuda" id="mp3Motor">O app escolherá WebGPU quando disponível; caso contrário, usará WASM.</p>
+          <p class="campo__ajuda" id="mp3Motor">O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.</p>
           ${
             !ingles
               ? html`<p class="campo__ajuda campo__ajuda--aviso">A voz do MP3 fala apenas inglês; em ${IDIOMAS[conteudo.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
@@ -162,6 +162,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
             <div class="barra"><div class="barra__preenchimento" id="mp3Barra"></div></div>
             <p class="campo__ajuda" id="mp3Status" aria-live="polite"></p>
           </div>
+          <div id="mp3Recuperacao" hidden></div>
           <div id="mp3Resultado" hidden></div>
 
           <div class="dialogo__acoes">
@@ -287,12 +288,15 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     previa = null;
   };
 
-  const gerar = async () => {
+  const gerar = async (dispositivo) => {
     const botao = $('#mp3Gerar', el);
     if (controle) {
       controle.abort();
       return;
     }
+    const recuperacao = $('#mp3Recuperacao', el);
+    recuperacao.hidden = true;
+    render(recuperacao, html``);
     controle = new AbortController();
     botao.textContent = '✕ Cancelar';
     el.querySelectorAll('select, input:not(#mp3Previa)').forEach((c) => (c.disabled = true));
@@ -301,6 +305,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     // O áudio só pode começar a partir de um clique, então a prévia é criada aqui.
     pararPrevia();
     if (estado.ouvirAoGerar) previa = new OuvirEnquantoGera();
+    let motor;
     try {
       if (kit && !pdfPronto) {
         $('#mp3Status', el).textContent = 'Gerando o PDF e preparando a voz…';
@@ -316,7 +321,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
         });
         pdfPronto = true; // se o MP3 for cancelado, tentar de novo não repete o PDF
       }
-      const motor = criarMotor();
+      motor = dispositivo ? criarMotor({ dispositivo }) : criarMotor();
       const resultado = await gerarMp3(conteudo, {
         motor,
         vozes: [estado.vozKokoro, estado.vozKokoro2],
@@ -360,10 +365,30 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       toast.sucesso(kit ? 'Kit de estudo pronto: PDF e MP3 baixados.' : 'Áudio MP3 gerado.');
     } catch (erro) {
       pararPrevia();
-      $('#mp3Progresso', el).hidden = true;
-      if (erro?.name !== 'AbortError') {
+      const progresso = $('#mp3Progresso', el);
+      if (erro?.name === 'AbortError') {
+        progresso.hidden = true;
+      } else {
+        progresso.hidden = false;
+        $('#mp3Status', el).textContent = erro.message || 'Não foi possível gerar o áudio.';
         console.error(erro);
         toast.erro(erro.message || 'Não foi possível gerar o áudio.');
+        if (motor?.falhaCarregamentoWebgpu) {
+          render(
+            recuperacao,
+            html`<p class="campo__ajuda" role="alert">
+              O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar
+              o motor ou as vozes escolhidas.
+            </p>
+            <button type="button" class="btn btn--secundario" id="mp3TentarWasm">
+              Tentar novamente com WASM
+            </button>`
+          );
+          recuperacao.hidden = false;
+          $('#mp3TentarWasm', recuperacao).addEventListener('click', () => gerar('wasm'), {
+            once: true,
+          });
+        }
       }
     } finally {
       controle = null;

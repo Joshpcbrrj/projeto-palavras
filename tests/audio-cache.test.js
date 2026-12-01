@@ -45,14 +45,14 @@ describe('limite do cache de áudio', () => {
     expect(voz.sintetizar).toHaveBeenCalledTimes(3);
   });
 
-  test('mantém em cache um trecho individual maior que o limite', async () => {
-    amostrasPreparadas.tamanhos = [10_000_001];
+  test('não armazena em cache um trecho individual maior que o limite', async () => {
+    amostrasPreparadas.tamanhos = [10_000_001, 10_000_001];
     const voz = motor();
     const conteudo = { tipo: 'palavras', itens: ['long'] };
 
     await gerarMp3(conteudo, { motor: voz, vozes: ['v'] });
     await gerarMp3(conteudo, { motor: voz, vozes: ['v'] });
 
-    expect(voz.sintetizar).toHaveBeenCalledOnce();
+    expect(voz.sintetizar).toHaveBeenCalledTimes(2);
   });
 });

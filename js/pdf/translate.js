@@ -3,7 +3,9 @@
  * O recurso não exige conta, API key ou envio do texto a um serviço remoto.
  */
 
-export const IDIOMA_TRADUCAO = 'pt';
+import { IDIOMA_DESTINO_PADRAO } from '../config.js';
+
+export const IDIOMA_TRADUCAO = IDIOMA_DESTINO_PADRAO;
 export const LIMITE_PREPARO_MS = 45000;
 
 function base(idioma) {
@@ -18,10 +20,14 @@ function base(idioma) {
  */
 export async function tradutorNavegador(
   idiomaOrigem,
-  { api = globalThis.Translator, limiteMs = LIMITE_PREPARO_MS } = {}
+  {
+    idiomaDestino = IDIOMA_TRADUCAO,
+    api = globalThis.Translator,
+    limiteMs = LIMITE_PREPARO_MS,
+  } = {}
 ) {
   if (!api?.create) return null;
-  const par = { sourceLanguage: base(idiomaOrigem), targetLanguage: IDIOMA_TRADUCAO };
+  const par = { sourceLanguage: base(idiomaOrigem), targetLanguage: base(idiomaDestino) };
   let disponibilidade;
   try {
     disponibilidade = await api.availability?.(par);
@@ -59,9 +65,9 @@ export async function tradutorNavegador(
 }
 
 /** Obtém o tradutor do navegador, se disponível para o idioma de origem. */
-export async function obterTradutor({ idioma, api } = {}) {
-  if (base(idioma) === IDIOMA_TRADUCAO) return null;
-  return tradutorNavegador(idioma, { api });
+export async function obterTradutor({ idioma, idiomaDestino = IDIOMA_TRADUCAO, api } = {}) {
+  if (base(idioma) === base(idiomaDestino)) return null;
+  return tradutorNavegador(idioma, { idiomaDestino, api });
 }
 
 /** Traduz parágrafos individualmente e preserva linhas em branco. */

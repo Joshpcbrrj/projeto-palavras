@@ -41,6 +41,7 @@ export class TextReader {
     this.pausaEntreTrechosMs = 0;
     this.pausaShadowing = false;
     this.loopAB = null;
+    this.loopTexto = null;
     this.estado = ESTADOS_LEITOR.PARADO;
     this.segundosOuvidos = 0;
     /**
@@ -92,7 +93,10 @@ export class TextReader {
     while (!controle.signal.aborted && this.indice < this.trechos.length) {
       this._notificar();
       const inicio = Date.now();
-      const { texto, voz } = this.preparar(this.trechos[this.indice]);
+      const trechoAtual = this.loopTexto
+        ? this.loopTexto.trechos[this.loopTexto.indice]
+        : this.trechos[this.indice];
+      const { texto, voz } = this.preparar(trechoAtual);
       const ok = await this.speaker.falar(texto, {
         idioma: this.idioma,
         velocidade: this.velocidade,
@@ -115,13 +119,15 @@ export class TextReader {
         const continuar = await esperar(pausaMs, controle.signal);
         if (!continuar) return;
       }
-      if (!this.repetirTrecho) {
+      if (this.loopTexto) {
+        this.loopTexto.indice = (this.loopTexto.indice + 1) % this.loopTexto.trechos.length;
+      } else if (!this.repetirTrecho) {
         this.indice =
           this.loopAB && this.indice >= this.loopAB.fim ? this.loopAB.inicio : this.indice + 1;
       }
     }
     if (!controle.signal.aborted) {
-      if (!this.loopAB) this.indice = this.trechos.length - 1;
+      if (!this.loopAB && !this.loopTexto) this.indice = this.trechos.length - 1;
       this._controle = null;
       this._definirEstado(ESTADOS_LEITOR.CONCLUIDO);
     }
@@ -171,12 +177,25 @@ export class TextReader {
     ) {
       return false;
     }
+    this.loopTexto = null;
     this.loopAB = { inicio, fim };
+    return true;
+  }
+
+  definirLoopTexto(texto, indice = this.indice) {
+    const trechos = dividirParaLeitura(texto, { idioma: this.idioma });
+    if (!trechos.length) return false;
+    this.loopAB = null;
+    this.loopTexto = { trechos, indice: 0 };
+    if (Number.isInteger(indice)) {
+      this.indice = Math.min(Math.max(0, indice), this.trechos.length - 1);
+    }
     return true;
   }
 
   limparLoopAB() {
     this.loopAB = null;
+    this.loopTexto = null;
   }
 
   pausar() {

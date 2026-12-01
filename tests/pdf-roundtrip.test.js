@@ -3,19 +3,20 @@
  * Teste de ida e volta: gera PDFs reais com jsPDF e os lê de volta com pdf.js,
  * exatamente como o app faz no navegador.
  */
-import { createRequire } from 'node:module';
 import { describe, expect, test } from 'vitest';
 import { jsPDF } from 'jspdf';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { criarPacote, criarRevisao } from '../js/pdf/format.js';
 import { cabeEmLatin1, gerarDocumentoPdf, paraLatin1 } from '../js/pdf/exporter.js';
 import { ORIGENS, extrairTextoPdf, interpretarPdf } from '../js/pdf/importer.js';
 
-const require = createRequire(import.meta.url);
-const pdfjsLib = require('pdfjs-dist/legacy/build/pdf.js');
+const nativeStructuredClone = globalThis.structuredClone;
+// Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
+globalThis.structuredClone = (value) => nativeStructuredClone(value);
 
 function gerarBytes(pacote) {
   const doc = gerarDocumentoPdf(pacote, { jsPDF, rasterizar: null, hoje: new Date(2026, 9, 18) });
-  return new Uint8Array(doc.output('arraybuffer'));
+  return Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
 }
 
 describe('PDF: geração e revisão (ida e volta)', () => {
@@ -126,12 +127,27 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   test('frases e data de revisão são preservadas', async () => {
     const revisao = criarRevisao({ etapa: 2, revisarEm: '2026-10-25', historico: ['2026-10-18'] });
     const itens = ['Where is the train station?', 'I would like a cup of coffee, please.'];
-    const pacote = criarPacote({ tipo: 'frases', idioma: 'en-US', itens, revisao });
+    const preferenciasEstudo = {
+      modo: 'shadowing',
+      repeticoes: 3,
+      pausaRepeticaoMs: 1000,
+      pausaEntreItensSegundos: 2,
+      velocidade: 1.15,
+      audioAutomatico: false,
+    };
+    const pacote = criarPacote({
+      tipo: 'frases',
+      idioma: 'en-US',
+      itens,
+      revisao,
+      preferenciasEstudo,
+    });
     const material = await interpretarPdf(gerarBytes(pacote), 'frases.pdf', pdfjsLib);
 
     expect(material.itens).toEqual(itens);
     expect(material.idioma).toBe('en-US');
     expect(material.revisao).toMatchObject({ etapa: 2, revisarEm: '2026-10-25' });
+    expect(material.preferenciasEstudo).toEqual(preferenciasEstudo);
   });
 
   test('texto longo (várias páginas) e escrita não latina voltam intactos', async () => {
@@ -147,6 +163,30 @@ describe('PDF: geração e revisão (ida e volta)', () => {
 
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
     expect(pdf.numPages).toBeGreaterThan(1);
+  });
+
+  test('texto bilíngue alinhado mantém os pares e os mostra lado a lado no PDF', async () => {
+    const pacote = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      idiomaDestino: 'es-ES',
+      idiomaInterface: 'en-US',
+      texto: 'The first sentence. The second sentence.',
+      traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
+    });
+    const bytes = gerarBytes(pacote);
+    const material = await interpretarPdf(bytes, 'bilingue.pdf', pdfjsLib);
+    const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
+    const textoVisivel = await extrairTextoPdf(pdf);
+
+    expect(material.traducaoAlinhada).toEqual(pacote.traducaoAlinhada);
+    expect(material.idiomaDestino).toBe('es-ES');
+    expect(material.idiomaInterface).toBe('en-US');
+    expect(textoVisivel).toContain('The first sentence.');
+    expect(textoVisivel).toContain('La primera frase.');
+    expect(textoVisivel).toContain('Translation');
+    expect(textoVisivel).toContain('The second sentence.');
+    expect(textoVisivel).toContain('La segunda frase.');
   });
 
   test('o texto visível do PDF também é legível (acentos corretos)', async () => {
@@ -205,6 +245,66 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     const texto = await extrairTextoPdf(pdf);
     expect(texto.indexOf('Farmers were happy.')).toBeLessThan(texto.indexOf('A colheita foi boa.'));
     expect(texto).toContain('Os agricultores ficaram felizes.');
+  });
+
+  test('oferece uma checklist imprimível sem prometer importar marcações manuais', async () => {
+    const pacote = criarPacote({ tipo: 'palavras', itens: ['apple'], revisao: null });
+    const pdf = await pdfjsLib.getDocument({
+      data: gerarBytes(pacote),
+      verbosity: 0,
+    }).promise;
+    const texto = await extrairTextoPdf(pdf);
+
+    expect(texto).toContain('Checklist da revisão');
+    expect(texto).toContain('Estudei');
+    expect(texto).toContain('Compreendi sem consultar');
+    expect(texto).toContain('Lembrei sem consultar');
+    expect(texto).toContain('Preciso revisar novamente');
+    expect(texto).toContain('As marcações manuais não atualizam os metadados');
+  });
+
+  test('marca trechos para revisão no PDF sem alterar o texto portátil', async () => {
+    const pacote = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      texto: 'The first sentence. The second sentence.',
+      marcacoesTexto: [1],
+    });
+    const bytes = gerarBytes(pacote);
+    const material = await interpretarPdf(bytes, 'texto.pdf', pdfjsLib);
+    const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
+    const visivel = await extrairTextoPdf(pdf);
+
+    expect(material.texto).toBe(pacote.texto);
+    expect(material.marcacoesTexto).toEqual([1]);
+    expect(visivel).toContain('The first sentence.');
+    expect(visivel).toContain('The second sentence.');
+    expect(visivel).toContain('REVISAR');
+  });
+
+  test('inclui favoritos numa seção própria somente quando selecionada', async () => {
+    const pacote = criarPacote({
+      tipo: 'frases',
+      idioma: 'en-US',
+      itens: ['A favorite phrase.', 'Another phrase.'],
+      favoritos: [true, false],
+      incluirFavoritos: true,
+    });
+    const bytes = gerarBytes(pacote);
+    const material = await interpretarPdf(bytes, 'frases.pdf', pdfjsLib);
+    const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
+    const visivel = await extrairTextoPdf(pdf);
+
+    expect(material.favoritos).toEqual([true, false]);
+    expect(material.incluirFavoritos).toBe(true);
+    expect(visivel).toContain('Minhas palavras importantes');
+
+    const semSecao = criarPacote({ ...pacote, incluirFavoritos: false });
+    const pdfSemSecao = await pdfjsLib.getDocument({
+      data: gerarBytes(semSecao),
+      verbosity: 0,
+    }).promise;
+    expect(await extrairTextoPdf(pdfSemSecao)).not.toContain('Minhas palavras importantes');
   });
 
   test('PDFs da v3.3–3.5 com tradução continuam abrindo (a tradução é ignorada)', async () => {

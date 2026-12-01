@@ -7,6 +7,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Adicionado
 
+- Seletor de idioma da interface para oito idiomas e suporte inicial à localização, ainda parcial, dos textos e controles da aplicação.
+- Estudo bilíngue alinhado no modo Textos: traduções fornecidas pela pessoa podem ser ouvidas separadamente e exportadas em pares no PDF.
+- Repetição A–B de trechos arbitrários selecionados no texto, com cancelamento e sem incluir traduções alinhadas no trecho original.
+- Preferências compactas de estudo e idiomas de interface/origem/destino no pacote PDF v3, preservando compatibilidade com materiais antigos e sem persistência no site.
 - Modo shadowing opcional no leitor de textos: ocultar/revelar o texto e pausa automática para repetir cada frase.
 - Exportação de MP3 com tags ID3v2.3 para título, tipo, idioma e data de revisão; listas podem ser embaralhadas mantendo a numeração do PDF.
 - Importação local de SRT/VTT, treino cloze com áudio, links de consulta, destaque temporário de vocabulário e exportação TSV para Anki.
@@ -16,6 +20,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Alterado
 
+- Idioma da interface, idioma de origem e idioma de destino agora são configurações separadas; a escolha do idioma da interface vale somente durante a visita.
+- A exportação PDF preserva traduções alinhadas, preferências compactas e metadados opcionais no pacote, mantendo explícita a escolha do conteúdo a incluir.
+- A versão do app e o cache do service worker foram atualizados para incluir o novo módulo de localização.
 - A tela inicial agora apresenta **Textos**, **Frases** e **Palavras** como opções independentes, além do acesso separado para abrir arquivos de estudo ou revisão.
 - O modo Frases inclui escuta ativa: ouvir antes de revelar, classificar a compreensão e exportar as frases para revisão.
 - O leitor de textos permite capturar palavras com a frase de origem; o contexto acompanha o flashcard e o PDF de palavras.

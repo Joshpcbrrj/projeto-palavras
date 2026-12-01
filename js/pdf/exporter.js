@@ -7,7 +7,8 @@
 
 import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
 import { carimboArquivo, formatarDataBR, slug } from '../core/utils.js';
-import { contarPalavras, pareceTitulo } from '../text/extract.js';
+import { contarPalavras, dividirParaLeitura, pareceTitulo } from '../text/extract.js';
+import { traduzir } from '../services/i18n.js';
 import { codificarPacote } from './format.js';
 import { obterJsPDF } from './libs.js';
 import { criarRasterizador } from './raster.js';
@@ -25,6 +26,8 @@ const COR = {
   suave: [100, 116, 139],
   linha: [226, 232, 240],
   fundo: [248, 250, 252],
+  revisar: [194, 65, 12],
+  revisarFundo: [255, 237, 213],
   branco: [255, 255, 255],
 };
 
@@ -195,6 +198,7 @@ function detalhesDoItem(esc, indice, metadados, largura) {
   ];
   const revisao = progresso[indice];
   if (revisao) {
+    if (revisao.nivel === 'fraca') linhas.push('REVISAR: este item precisa de mais prática.');
     linhas.push(
       [
         revisao.revisadoEm ? `Última revisão: ${revisao.revisadoEm}` : '',
@@ -205,9 +209,15 @@ function detalhesDoItem(esc, indice, metadados, largura) {
         .join(' · ')
     );
   }
-  return linhas
-    .filter(Boolean)
-    .map((linha) => esc.bloco(linha, { tamanho: 9, cor: COR.suave, largura, alturaLinha: 1.3 }));
+  return linhas.filter(Boolean).map((linha) =>
+    esc.bloco(linha, {
+      tamanho: 9,
+      negrito: linha.startsWith('REVISAR:'),
+      cor: linha.startsWith('REVISAR:') ? COR.revisar : COR.suave,
+      largura,
+      alturaLinha: 1.3,
+    })
+  );
 }
 
 function desenharPalavras(esc, itens, metadados = {}) {
@@ -227,8 +237,9 @@ function desenharPalavras(esc, itens, metadados = {}) {
       const detalhes = detalhesDoItem(esc, i, metadados, larguraTexto);
       const alturaDetalhes = detalhes.reduce((altura, bloco) => altura + bloco.altura + 1, 0);
       const altura = palavra.altura + alturaDetalhes + 5;
+      const revisar = metadados.progresso?.[i]?.nivel === 'fraca';
       esc.garantirEspaco(altura);
-      doc.setFillColor(...COR.fundo);
+      doc.setFillColor(...(revisar ? COR.revisarFundo : COR.fundo));
       doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, altura, 2, 2, 'F');
       esc.fonte({ tamanho: 9, negrito: true, cor: COR.primaria });
       doc.text(`${i + 1}.`, MARGEM + 7, esc.y + 0.4, { baseline: 'top' });
@@ -277,11 +288,15 @@ function desenharFrases(esc, itens, metadados = {}) {
     const detalhes = detalhesDoItem(esc, i, metadados, LARGURA_UTIL - 12);
     const alturaDetalhes = detalhes.reduce((altura, detalhe) => altura + detalhe.altura + 1, 0);
     const altura = bloco.altura + alturaDetalhes + 5;
+    const revisar = metadados.progresso?.[i]?.nivel === 'fraca';
     esc.garantirEspaco(altura);
-    doc.setFillColor(...COR.primariaClara);
+    doc.setFillColor(...(revisar ? COR.revisarFundo : COR.primariaClara));
     doc.circle(MARGEM + 3.6, esc.y + 2.4, 3.6, 'F');
-    esc.fonte({ tamanho: 8.5, negrito: true, cor: COR.primaria });
-    doc.text(String(i + 1), MARGEM + 3.6, esc.y + 2.4, { baseline: 'middle', align: 'center' });
+    esc.fonte({ tamanho: 8.5, negrito: true, cor: revisar ? COR.revisar : COR.primaria });
+    doc.text(revisar ? '!' : String(i + 1), MARGEM + 3.6, esc.y + 2.4, {
+      baseline: 'middle',
+      align: 'center',
+    });
     bloco.desenhar(MARGEM + 11, esc.y);
     let yDetalhe = esc.y + bloco.altura + 1.5;
     detalhes.forEach((detalhe) => {
@@ -296,7 +311,91 @@ function desenharFrases(esc, itens, metadados = {}) {
   });
 }
 
-function desenharTexto(esc, texto) {
+function desenharTextoMarcado(esc, texto, idioma, marcacoesTexto) {
+  const original = String(texto).replace(/\r\n?/g, '\n');
+  const trechos = dividirParaLeitura(original, { idioma });
+  const marcacoes = new Set(marcacoesTexto);
+  let indiceTrecho = 0;
+  let inicioParagrafo = 0;
+
+  for (const [i, paragrafo] of original.split('\n').entries()) {
+    const fimParagrafo = inicioParagrafo + paragrafo.length;
+    if (!paragrafo.trim()) {
+      esc.y += 3;
+      inicioParagrafo = fimParagrafo + 1;
+      continue;
+    }
+
+    while (indiceTrecho < trechos.length && trechos[indiceTrecho].inicio < inicioParagrafo) {
+      indiceTrecho++;
+    }
+    const partes = [];
+    while (indiceTrecho < trechos.length && trechos[indiceTrecho].inicio < fimParagrafo) {
+      partes.push({ ...trechos[indiceTrecho], indice: indiceTrecho });
+      indiceTrecho++;
+    }
+    const temRevisao = partes.some((parte) => marcacoes.has(parte.indice));
+
+    if (i > 0 && pareceTitulo(paragrafo) && !temRevisao) {
+      const titulo = esc.bloco(paragrafo, { tamanho: 13, negrito: true, cor: COR.primaria });
+      esc.y += 2;
+      esc.garantirEspaco(titulo.altura + 12);
+      titulo.desenhar(MARGEM, esc.y);
+      esc.y += titulo.altura + 2;
+      inicioParagrafo = fimParagrafo + 1;
+      continue;
+    }
+
+    if (!temRevisao) {
+      const bloco = esc.bloco(paragrafo, { tamanho: 11.5, alturaLinha: 1.55 });
+      if (bloco.altura <= esc.limite - MARGEM) {
+        esc.garantirEspaco(bloco.altura);
+        bloco.desenhar(MARGEM, esc.y);
+        esc.y += bloco.altura + 2.5;
+      } else {
+        for (const frase of partes) {
+          const parte = esc.bloco(original.slice(frase.inicio, frase.fim), {
+            tamanho: 11.5,
+            alturaLinha: 1.55,
+          });
+          esc.garantirEspaco(parte.altura);
+          parte.desenhar(MARGEM, esc.y);
+          esc.y += parte.altura;
+        }
+        esc.y += 2.5;
+      }
+      inicioParagrafo = fimParagrafo + 1;
+      continue;
+    }
+
+    for (const parte of partes) {
+      const textoTrecho = original.slice(parte.inicio, parte.fim);
+      const bloco = esc.bloco(textoTrecho, { tamanho: 11.5, alturaLinha: 1.55 });
+      if (marcacoes.has(parte.indice)) {
+        const altura = bloco.altura + 9;
+        esc.garantirEspaco(altura);
+        esc.doc.setFillColor(...COR.revisarFundo);
+        esc.doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, altura, 2, 2, 'F');
+        esc.fonte({ tamanho: 8, negrito: true, cor: COR.revisar });
+        esc.doc.text('REVISAR', MARGEM + 4, esc.y + 1, { baseline: 'top' });
+        bloco.desenhar(MARGEM + 4, esc.y + 4);
+        esc.y += altura + 2.5;
+      } else {
+        esc.garantirEspaco(bloco.altura);
+        bloco.desenhar(MARGEM, esc.y);
+        esc.y += bloco.altura + 1;
+      }
+    }
+    esc.y += 1.5;
+    inicioParagrafo = fimParagrafo + 1;
+  }
+}
+
+function desenharTexto(esc, texto, { idioma, marcacoesTexto = [] } = {}) {
+  if (marcacoesTexto.length) {
+    desenharTextoMarcado(esc, texto, idioma, marcacoesTexto);
+    return;
+  }
   const paragrafos = String(texto).replace(/\r/g, '').split(/\n/);
   for (const [i, paragrafo] of paragrafos.entries()) {
     if (!paragrafo.trim()) {
@@ -331,6 +430,52 @@ function desenharTexto(esc, texto) {
   }
 }
 
+function desenharTextoAlinhado(esc, pacote) {
+  const trechos = dividirParaLeitura(pacote.texto, {
+    idioma: pacote.idiomaOrigem || pacote.idioma,
+  });
+  const larguraColuna = (LARGURA_UTIL - 8) / 2;
+  const marcacoes = new Set(pacote.marcacoesTexto || []);
+
+  trechos.forEach((trecho, indice) => {
+    const original = pacote.texto.slice(trecho.inicio, trecho.fim);
+    const traducao = pacote.traducaoAlinhada[indice];
+    const blocoOriginal = esc.bloco(original, {
+      tamanho: 10.5,
+      largura: larguraColuna,
+      alturaLinha: 1.4,
+    });
+    const blocoTraducao = esc.bloco(traducao, {
+      tamanho: 10.5,
+      largura: larguraColuna,
+      alturaLinha: 1.4,
+    });
+    const altura = Math.max(blocoOriginal.altura, blocoTraducao.altura) + 10;
+    esc.garantirEspaco(altura + 2);
+
+    if (marcacoes.has(indice)) {
+      esc.doc.setFillColor(...COR.revisarFundo);
+      esc.doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, altura + 1, 2, 2, 'F');
+      esc.fonte({ tamanho: 7.5, negrito: true, cor: COR.revisar });
+      esc.doc.text('REVISAR', MARGEM + 3, esc.y, { baseline: 'top' });
+    }
+
+    esc.fonte({ tamanho: 8, negrito: true, cor: COR.suave });
+    esc.doc.text(traduzir('Original', pacote.idiomaInterface), MARGEM + 3, esc.y + 3, {
+      baseline: 'top',
+    });
+    esc.doc.text(
+      traduzir('Tradução', pacote.idiomaInterface),
+      MARGEM + larguraColuna + 8,
+      esc.y + 3,
+      { baseline: 'top' }
+    );
+    blocoOriginal.desenhar(MARGEM + 3, esc.y + 7);
+    blocoTraducao.desenhar(MARGEM + larguraColuna + 8, esc.y + 7);
+    esc.y += altura + 2;
+  });
+}
+
 /**
  * Tradução para o português no fim do arquivo, numa página própria, para revisar
  * rápido. Listas usam a mesma numeração do original; textos, os mesmos parágrafos.
@@ -358,7 +503,46 @@ function desenharTraducao(esc, pacote) {
   esc.y += 6;
   if (pacote.tipo === TIPOS.PALAVRAS) desenharPalavras(esc, pacote.traducao);
   else if (pacote.tipo === TIPOS.FRASES) desenharFrases(esc, pacote.traducao);
-  else desenharTexto(esc, pacote.traducao);
+  else desenharTexto(esc, pacote.traducao, { idioma: pacote.idiomaDestino });
+}
+
+function desenharLegendaRevisao(esc) {
+  const altura = 8;
+  esc.garantirEspaco(altura);
+  esc.doc.setFillColor(...COR.revisarFundo);
+  esc.doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, altura, 2, 2, 'F');
+  esc.fonte({ tamanho: 8.5, negrito: true, cor: COR.revisar });
+  esc.doc.text(
+    'REVISAR: itens destacados precisam de atenção na próxima sessão.',
+    MARGEM + 4,
+    esc.y + 2,
+    {
+      baseline: 'top',
+    }
+  );
+  esc.y += altura + 3;
+}
+
+function desenharFavoritos(esc, pacote) {
+  const favoritos = pacote.itens.flatMap((item, indice) =>
+    pacote.favoritos?.[indice] ? [item] : []
+  );
+  if (!favoritos.length) return;
+
+  esc.novaPagina();
+  esc.fonte({ tamanho: 16, negrito: true, cor: COR.primaria });
+  esc.doc.text('Minhas palavras importantes', MARGEM, esc.y, { baseline: 'top' });
+  esc.y += 10;
+  favoritos.forEach((item, indice) => {
+    const bloco = esc.bloco(item, { tamanho: 11.5, negrito: true, largura: LARGURA_UTIL - 12 });
+    esc.garantirEspaco(bloco.altura + 5);
+    esc.doc.setFillColor(...COR.primariaClara);
+    esc.doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, bloco.altura + 4, 2, 2, 'F');
+    esc.fonte({ tamanho: 9, negrito: true, cor: COR.primaria });
+    esc.doc.text(`${indice + 1}.`, MARGEM + 4, esc.y, { baseline: 'top' });
+    bloco.desenhar(MARGEM + 12, esc.y);
+    esc.y += bloco.altura + 5;
+  });
 }
 
 /** Atribuição da fonte (exigida, por exemplo, pela licença CC BY-SA da Wikipédia). */
@@ -397,6 +581,40 @@ function desenharDicaRevisao(esc) {
     { baseline: 'top' }
   );
   esc.y += altura;
+}
+
+function desenharChecklistEstudo(esc) {
+  const { doc } = esc;
+  const altura = 19;
+  const itens = [
+    'Estudei',
+    'Compreendi sem consultar',
+    'Lembrei sem consultar',
+    'Preciso revisar novamente',
+  ];
+  const larguraColuna = LARGURA_UTIL / 2;
+  esc.garantirEspaco(altura);
+  doc.setFillColor(...COR.fundo);
+  doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, altura, 2.5, 2.5, 'F');
+  esc.fonte({ tamanho: 9, negrito: true, cor: COR.primaria });
+  doc.text('Checklist da revisão — marque durante o estudo', MARGEM + 4, esc.y + 2, {
+    baseline: 'top',
+  });
+  esc.fonte({ tamanho: 8.5, cor: COR.texto });
+  itens.forEach((item, indice) => {
+    const coluna = indice % 2;
+    const linha = Math.floor(indice / 2);
+    const x = MARGEM + 4 + coluna * larguraColuna;
+    const y = esc.y + 7 + linha * 5;
+    doc.setDrawColor(...COR.suave);
+    doc.rect(x, y, 3, 3);
+    doc.text(paraLatin1(item), x + 5, y - 0.2, { baseline: 'top' });
+  });
+  esc.fonte({ tamanho: 7.5, cor: COR.suave });
+  doc.text('As marcações manuais não atualizam os metadados do arquivo.', MARGEM + 4, esc.y + 17, {
+    baseline: 'top',
+  });
+  esc.y += altura + 3;
 }
 
 function desenharRodapes(doc, hoje) {
@@ -439,10 +657,22 @@ export function gerarDocumentoPdf(
     notas: pacote.notas || [],
     progresso: pacote.progresso || [],
   };
+  const temRevisao =
+    metadados.progresso.some((item) => item?.nivel === 'fraca') ||
+    (pacote.marcacoesTexto?.length || 0) > 0;
+  if (temRevisao) desenharLegendaRevisao(esc);
   if (pacote.tipo === TIPOS.PALAVRAS) desenharPalavras(esc, pacote.itens, metadados);
   else if (pacote.tipo === TIPOS.FRASES) desenharFrases(esc, pacote.itens, metadados);
-  else desenharTexto(esc, pacote.texto);
+  else if (pacote.traducaoAlinhada?.length) desenharTextoAlinhado(esc, pacote);
+  else {
+    desenharTexto(esc, pacote.texto, {
+      idioma: pacote.idiomaOrigem || pacote.idioma,
+      marcacoesTexto: pacote.marcacoesTexto || [],
+    });
+  }
+  if (pacote.tipo !== TIPOS.TEXTO && pacote.incluirFavoritos) desenharFavoritos(esc, pacote);
   if (pacote.fonte) desenharFonte(esc, pacote.fonte);
+  desenharChecklistEstudo(esc);
   desenharDicaRevisao(esc);
   if (pacote.traducao?.length) desenharTraducao(esc, pacote);
   desenharRodapes(doc, hoje);

@@ -23,10 +23,13 @@ const cacheSessao = new Map();
 let amostrasEmCache = 0;
 
 function guardarNoCache(chave, amostras) {
+  if (amostras.length > LIMITE_CACHE_AMOSTRAS) return;
+  const anterior = cacheSessao.get(chave);
+  if (anterior) amostrasEmCache -= anterior.length;
   cacheSessao.set(chave, amostras);
   amostrasEmCache += amostras.length;
   for (const [antiga, valor] of cacheSessao) {
-    if (amostrasEmCache <= LIMITE_CACHE_AMOSTRAS || antiga === chave) break;
+    if (amostrasEmCache <= LIMITE_CACHE_AMOSTRAS) break;
     cacheSessao.delete(antiga);
     amostrasEmCache -= valor.length;
   }
@@ -39,8 +42,13 @@ export function _limparCacheAudio() {
 }
 
 /** Motor de voz compartilhado (o modelo é carregado uma vez por sessão). */
-export function criarMotor() {
+export function criarMotor({ dispositivo } = {}) {
   if (kokoroCompartilhado?.destruido) kokoroCompartilhado = null;
+  if (dispositivo) {
+    kokoroCompartilhado?.destruir();
+    kokoroCompartilhado = new KokoroMotor({ dispositivo });
+    return kokoroCompartilhado;
+  }
   kokoroCompartilhado ??= new KokoroMotor();
   return kokoroCompartilhado;
 }

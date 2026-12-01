@@ -15,16 +15,18 @@ export async function escolherDispositivo(gpu = globalThis.navigator?.gpu) {
 
 /** Motor Kokoro executado em um Web Worker. */
 export class KokoroMotor {
-  constructor({ criarWorker } = {}) {
+  constructor({ criarWorker, dispositivo } = {}) {
     this.criarWorker =
       criarWorker ||
       (() => new Worker(new URL('./kokoro-worker.js', import.meta.url), { type: 'module' }));
+    this.dispositivoSolicitado = dispositivo;
     this.worker = null;
     this.pendentes = new Map();
     this.proximoId = 1;
     this.carregado = null;
     this.destruido = false;
     this.estaCarregando = false;
+    this.falhaCarregamentoWebgpu = false;
   }
 
   _enviar(mensagem, signal) {
@@ -115,12 +117,13 @@ export class KokoroMotor {
       this.pendentes.clear();
     };
     this.estaCarregando = true;
-    this.carregado = escolherDispositivo()
+    this.carregado = Promise.resolve(this.dispositivoSolicitado || escolherDispositivo())
       .then((dispositivo) => {
         this.dispositivo = dispositivo;
         return this._enviar({ tipo: 'carregar', dispositivo }, signal);
       })
       .catch((erro) => {
+        this.falhaCarregamentoWebgpu = this.dispositivo === 'webgpu' && erro?.name !== 'AbortError';
         this.destruir(erro);
         if (erro?.name === 'AbortError') throw erro;
         throw new Error(`Não foi possível carregar a voz Kokoro. ${erro.message}`, { cause: erro });

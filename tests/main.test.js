@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => {
     definirNavegador: vi.fn(),
     limparPersistenciaLegada: vi.fn(),
     iniciarTema: vi.fn(),
+    iniciarIdiomaInterface: vi.fn(),
+    traduzir: vi.fn((texto) => texto),
     MenuScreen: vi.fn(function () {}),
     StudyScreen: vi.fn(function () {}),
     TextScreen: vi.fn(function () {}),
@@ -24,7 +26,7 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('../js/config.js', () => ({
-  APP: { versao: 'test-version' },
+  APP: { nome: 'Aprendendo Palavras', versao: 'test-version' },
   TIPOS: { PALAVRAS: 'palavras', FRASES: 'frases' },
 }));
 vi.mock('../js/core/nav.js', () => ({
@@ -45,6 +47,10 @@ vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 vi.mock('../js/services/storage.js', () => ({
   limparPersistenciaLegada: mocks.limparPersistenciaLegada,
 }));
+vi.mock('../js/services/i18n.js', () => ({
+  iniciarIdiomaInterface: mocks.iniciarIdiomaInterface,
+  traduzir: mocks.traduzir,
+}));
 
 async function iniciarApp() {
   vi.resetModules();
@@ -64,6 +70,8 @@ beforeEach(() => {
     mocks.definirNavegador,
     mocks.limparPersistenciaLegada,
     mocks.iniciarTema,
+    mocks.iniciarIdiomaInterface,
+    mocks.traduzir,
     mocks.MenuScreen,
     mocks.StudyScreen,
     mocks.TextScreen,
@@ -105,6 +113,7 @@ describe('inicialização do aplicativo', () => {
 
     expect(mocks.limparPersistenciaLegada).toHaveBeenCalledOnce();
     expect(mocks.iniciarTema).toHaveBeenCalledOnce();
+    expect(mocks.iniciarIdiomaInterface).toHaveBeenCalledOnce();
     expect(document.getElementById('versaoApp').textContent).toBe('vtest-version');
     expect(document.documentElement.dataset.appPronto).toBe('1');
     expect(mocks.vozes.carregar).toHaveBeenCalledOnce();

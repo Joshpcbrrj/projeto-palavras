@@ -565,6 +565,27 @@ describe('motores de voz', () => {
     expect(motor.pendentes.size).toBe(0);
   });
 
+  test('mantém o backend solicitado e identifica falha de carregamento WebGPU', async () => {
+    const worker = {
+      postMessage: vi.fn((mensagem) => {
+        queueMicrotask(() =>
+          worker.onmessage({
+            data: { tipo: 'erro', id: mensagem.id, mensagem: 'inicialização falhou' },
+          })
+        );
+      }),
+      terminate: vi.fn(),
+    };
+    const motor = new KokoroMotor({ criarWorker: () => worker, dispositivo: 'webgpu' });
+
+    await expect(motor.carregar()).rejects.toThrow('inicialização falhou');
+    expect(worker.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ tipo: 'carregar', dispositivo: 'webgpu' })
+    );
+    expect(motor.falhaCarregamentoWebgpu).toBe(true);
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
   test('abortar síntese termina o Worker de voz sem esperar a geração', async () => {
     class WorkerComSintesePendente {
       postMessage(mensagem) {

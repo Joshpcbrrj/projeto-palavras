@@ -1,0 +1,392 @@
+# Plano de melhorias — Aprendendo Palavras
+
+> Plano reformulado em 01/12/2026. A aplicação é gratuita, estática e online-first, voltada a listening e à geração de arquivos portáteis para revisão.
+
+## 1. Direção do produto
+
+**A pessoa traz um texto, frases ou palavras; o site ajuda a ouvir e praticar; os arquivos baixados levam o estudo e a data de revisão para qualquer dispositivo.**
+
+### Princípios que não devem ser quebrados
+
+1. Sem conta, login, banco de dados, backend, sincronização ou status de estudo salvo no site.
+2. O conteúdo é criado/encontrado externamente. O site não gera textos nem exige IA, chaves ou serviço pago de geração; arquivos de runtime/modelo TTS podem ser carregados pela internet.
+3. Listening vem primeiro: ouvir, repetir, revelar o texto e rever.
+4. Textos conservam ordem e contexto; listas de palavras/frases tocam em ordem aleatória por padrão.
+5. O PDF é o caderno portátil: conteúdo, metadados e próxima data de revisão ficam no arquivo. O progresso em memória só é preservado quando um novo PDF é baixado.
+6. O site é online-first: não exigir nem prometer funcionamento offline da aplicação ou dos motores; tratar falhas de rede com mensagens e opção de tentar novamente. A inferência de áudio pode continuar local no navegador.
+7. Kokoro permanece o motor TTS principal e padrão. Outros motores são opções explícitas escolhidas pelo usuário antes da geração; nunca há troca silenciosa.
+8. PDFs e MP3s exportados continuam sendo arquivos portáteis que podem ser usados offline; isso não implica que o site gere áudio sem conexão.
+
+## 2. O que já existe e diagnóstico técnico
+
+| Área | Estado real |
+| --- | --- |
+| Entrega | PWA estático em ES modules, sem backend; hospedagem planejada no GitHub Pages. |
+| Texto | `TextReader` divide o texto em frases, permite iniciar numa frase clicada, navegar, pausar, repetir e ajustar velocidade. |
+| Voz no site | `speechSynthesis`/`SpeechSynthesisUtterance`; a qualidade e disponibilidade dependem do navegador e das vozes instaladas. Há proteções para quirks do Chrome e iOS. |
+| Palavras e frases | Flashcards e escuta ativa; as sessões já usam embaralhamento aleatório por padrão. O texto fonte não é embaralhado. |
+| PDF e revisão | Pacote v3 embutido em `Keywords`; contém data de criação, título, idioma de origem e destino, tipo, conteúdo, tradução/contextos opcionais, progresso por item, favoritos e marcações de trechos difíceis. A próxima data de revisão também aparece no PDF. |
+| MP3 | Kokoro no navegador, em Worker; escolhe WebGPU se houver adapter e WASM quantizado quando não houver. Se a carga WebGPU falhar, o erro fica visível e a pessoa pode solicitar explicitamente uma nova tentativa em WASM; motor/backend não mudam silenciosamente. Síntese sequencial, cache em memória da sessão limitado por tamanho, progresso/cancelamento entre trechos e codificação MP3 com lamejs. O modelo ONNX q8 é listado com cerca de 92,4 MB e a variante fp32 com cerca de 326 MB. |
+| Metadados MP3 | Agora inclui tags ID3v2.3 com título, app, tipo, ano, idioma e data de revisão, quando escolhida. |
+| Limitação de desempenho | Primeiro uso baixa o modelo (cerca de 90–330 MB). A síntese é sequencial para limitar memória; preparação de PCM e codificação MP3 rodam em Workers. Ainda faltam medições comparáveis em desktop e celular reais. |
+| Dados locais | Preferências e estudo são temporários na página. O service worker pode guardar o shell e bibliotecas; cache de modelos é oportunista e não é requisito do produto. O site não salva material ou estado de revisão. |
+
+### APIs de áudio: escolha adequada ao objetivo
+
+- **Web Speech API:** adequada a ouvir diretamente no site sem baixar o modelo Kokoro; não entrega PCM confiável para salvar em MP3. Instalar uma voz local melhora privacidade e disponibilidade.
+- **Web Audio (`AudioContext`):** já é usado para prévia dos trechos gerados; é apropriado para reprodução de PCM, não é por si só um codificador MP3.
+- **Web Workers:** mantêm o modelo Kokoro fora da UI e executam preparação de PCM/codificação MP3 para preservar a responsividade; medir dispositivos reais antes de novas otimizações.
+- **WebGPU:** acelera dispositivos compatíveis, mas não é universal; usar o caminho WASM quando não houver adapter e, se WebGPU falhar após a seleção, informar o erro e só tentar WASM após ação explícita do usuário.
+- **MediaRecorder:** grava uma reprodução em tempo real e não garante MP3 uniforme; não substituir o encoder por ele.
+- **File System Access / IndexedDB:** não usar para salvar estado de estudo ou criar armazenamento próprio de modelos; os arquivos gerados já são baixados pelo navegador.
+
+## 3. Entregas desta rodada
+
+- [x] Shadowing no leitor de Textos: ocultar/revelar o texto e reiniciar a revelação ao avançar frase. Isso não inclui o fluxo separado de shadowing no modo Frases (A2).
+- [x] Ordem aleatória do MP3 de listas, mantendo repetições agrupadas e numeração original do PDF.
+- [x] Tags ID3 no MP3 com título, app, tipo, ano, idioma e data de revisão, quando informada.
+- [x] Aleatoriedade na sessão de estudo já existia; a preferência padrão é aleatória e a sequência continua disponível.
+- [x] Data global de revisão já existia no PDF e no pacote embutido.
+- [x] Idioma da interface separado dos idiomas de origem/destino, com seletor para oito opções; localização completa da interface continua pendente.
+- [x] H6/H7 e I2: pares de texto bilíngue alinhados, repetição de seleção A–B e preferências compactas portáteis no pacote PDF.
+
+## 4. Próximas fases
+
+**Leitura dos checkboxes:** `[x]` significa concluído no escopo descrito; `[ ]` significa pendente. Quando algo já existe mas falta validar, o item deve dizer isso explicitamente — não marcar como concluído. Os testes funcionais gerais reportados pelo usuário não comprovam geração TTS, qualidade de pronúncia, acessibilidade ou desempenho.
+
+### Fase A — Qualidade de listening e mobile
+
+- [x] **A1a — Testes manuais funcionais reportados pelo usuário.** Desktop: Google Chrome e Microsoft Edge. Android: Google Chrome. O usuário confirmou que as funcionalidades atuais funcionaram nos três ambientes; isso não valida separadamente TTS, acessibilidade ou desempenho.
+- [ ] **A1b — Completar a validação mobile/acessível.** Safari iOS ainda não testado; verificar separadamente gesto inicial, foco, teclado móvel, alvos ≥44 px, `prefers-reduced-motion` e instruções quando faltar voz.
+- [x] **A2 — Shadowing no modo Frases.** Ouvir sem texto, repetir no ritmo da pessoa, revelar e avançar sem classificar se preferir. Os controles são liberados assim que a fala termina, sem pausa artificial; a pessoa controla quanto tempo leva para repetir. Coberto por `tests/screens.test.js`.
+- [x] **A3 — Repetição A–B.** Marcar início/fim, manter loop previsível, destacar a frase atual e sair pelo botão ou Esc.
+- [x] **A4 — Escada de velocidade.** Reproduzir a mesma frase em velocidades graduais sem alterar a preferência global.
+- [x] **A5 — Atalhos e foco acessíveis.** Não interceptar digitação; suportar teclado/leitor de tela e foco nos controles após revelar.
+
+### Fase B — MP3 eficiente, mensurável e confortável
+
+- [ ] **B1 — Medir cada etapa em dispositivos reais.** O app já separa carga fria/quente do modelo, síntese, pós-processamento e codificação; falta comparar amostras curtas/longas em desktop e celular, sem telemetria nem conteúdo salvo.
+- [ ] **B2 — Validar o processamento em Worker.** Pós-processamento e encoder já foram movidos para Worker; falta comparar tempo/responsividade com a execução anterior em aparelhos reais e verificar limites de memória.
+- [x] **B3 — Cancelar durante síntese.** Interromper também o trabalho do Worker, liberar recursos e nunca oferecer download parcial.
+- [x] **B4 — Presets de exportação.** Oferecer leitura corrida e shadowing com pausa, repetição, velocidade e ordem aleatória; manter numeração alinhada ao PDF.
+- [x] **B5 — Prévia e estimativa.** Informar motor WebGPU/WASM, tamanho inicial do modelo, duração/tamanho aproximados e permitir cancelar antes do download.
+
+**Observação de desempenho, ainda não benchmark:** uma única geração fria no site publicado produziu um MP3 em inglês de aproximadamente 4 segundos. A sessão registrou 33,0 s de carga do modelo, 13,2 s de síntese e 0,5 s de codificação (46,6 s no total). Não houve comparação quente/fria controlada nem repetição em aparelhos diferentes; manter B1/B2 pendentes.
+
+### Fase C — PDF e progresso que viajam com a pessoa
+
+- [x] **C1 — Progresso por item no PDF.** Campos v3 opcionais; gravar somente ao exportar; manter compatibilidade com PDFs existentes.
+- [x] **C2 — Filtrar revisão.** Oferecer todos, itens fracos ou vencidos quando o PDF contém essas informações.
+- [x] **C3 — Significado e nota por item.** Imprimir e embutir dados opcionais sem persistência no site.
+- [x] **C4 — Fila “Para hoje”.** Ordenar apenas arquivos abertos nesta visita pela data do próprio arquivo e indicar atrasado/hoje/futuro.
+- [x] **C5 — Mesclar sem duplicatas.** Preservar contexto, tradução, nota e o progresso mais útil.
+
+### Fase D — Entrada e saída complementar (sem deixar o app pesado)
+
+- [x] **D1 — Importar `.srt` / `.vtt`.** Remover timestamps/tags localmente, recompor frases e permitir ouvir texto ou estudar frases.
+- [x] **D2 — Cloze com áudio.** Ocultar uma palavra da frase, tocar o contexto e revelar a solução sem reconhecimento de fala.
+- [x] **D3 — Links de dicionário e YouGlish.** Abrir links com `target="_blank"` e `rel="noopener"`, sem API ou CSP adicional.
+- [x] **D4 — Exportar TSV para Anki.** Frente/verso/contexto, mantendo PDF como exportação principal.
+- [x] **D5 — Destacar vocabulário capturado.** Manter o destaque somente na sessão atual, sem histórico no site.
+
+### Fase E — Idiomas da interface, do material e da tradução
+
+**Ordem:** E1 é modelagem de domínio e precede os seletores. E2/E3 (interface) são independentes da PoC de TTS e usarão os oito idiomas escolhidos pelo usuário. E4/E6 (origem e localização do PDF) também não comprovam suporte de áudio. E5 depende das combinações que a API de tradução do navegador realmente oferece; a PoC de TTS só bloqueia a divulgação de combinações motor/idioma/voz.
+
+- [x] **E1 — Separar os três idiomas.** `idiomaInterface`, `idiomaOrigem` e `idiomaDestino` são preferências distintas em memória; origem e destino são registrados no pacote, preservando `idioma` para compatibilidade. Não inferir que mudar a interface também deve mudar o idioma falado. A implementação está em `js/config.js`, `js/services/settings.js`, `js/pdf/format.js` e nos serviços/telas de exportação; coberta por `tests/settings.test.js`, `tests/translate.test.js` e `tests/format.test.js`.
+- [x] **E2 — Seletor de idioma da interface.** O seletor oferece português (Brasil), inglês, espanhol, francês, japonês, chinês, russo e italiano ao lado do tema. Usa um controle nativo rotulado, muda o idioma da página e mantém a escolha somente em memória nesta visita. Coberto por `tests/i18n.test.js` e verificado no navegador em larguras móveis; isso não comprova acessibilidade completa com leitor de tela.
+- [ ] **E3 — Traduzir toda a interface.** A infraestrutura de catálogos já localiza a navegação, a tela inicial e partes das telas de texto, além de atributos acessíveis e controles dinâmicos. Ainda há textos sem tradução nas telas internas, mensagens, estados e fluxos de exportação; concluir a auditoria de todas as telas/diálogos e testar os oito idiomas antes de marcar como feito.
+- [x] **E4 — Idioma de origem do material.** A língua de leitura permanece visível, define a reprodução/filtros e é preservada nos metadados, sem alterar o texto original. Coberto por `tests/settings.test.js`, `tests/format.test.js` e `tests/screens.test.js`.
+- [x] **E5 — Idioma de destino da tradução.** O destino é escolhido separadamente; traduções nativas do navegador respeitam o par disponível, informam indisponibilidade e mantêm a exportação do original. Também é possível informar pares alinhados manualmente. Coberto por `tests/translate.test.js`, `tests/screens.test.js` e `tests/pdf-roundtrip.test.js`.
+- [ ] **E6 — PDF localizado e compatível.** O pacote preserva idiomas de origem/destino e algumas etiquetas novas são localizadas, mas ainda existem títulos, instruções e rótulos em português. Concluir a localização integral e validar exportação com tradução disponível e indisponível; PDFs antigos devem continuar legíveis.
+
+### Fase F — Revisão imediata por item e no texto
+
+- [x] **F1 — Shadowing sem espera artificial.** Assim que a fala da frase terminar, habilitar imediatamente repetir, revelar/classificar e seguir; não exigir uma pausa adicional antes de liberar os controles. Coberto por `tests/screens.test.js`.
+- [x] **F2 — Marcação visual de revisão em listas.** Frases e palavras marcadas como “revisar” aparecem com fundo/cor distinta, legenda e o rótulo “REVISAR”, para que o indicador não dependa apenas da cor; coberto pelo fluxo de exportação e `tests/pdf-roundtrip.test.js`.
+- [x] **F3 — Marcar frases difíceis no modo Textos.** Durante a reprodução frase a frase, é possível marcar/desmarcar a frase atual como “revisar”; a seleção fica na sessão, é embutida no PDF e reaparece ao reabri-lo, sem alterar o texto original. Coberto por `tests/screens.test.js`, `tests/format.test.js` e `tests/pdf-roundtrip.test.js`.
+- [x] **F4 — Escolha explícita do conteúdo do PDF.** Mantida a escolha existente entre itens para revisar, entendidos, estudados ou todos; não é gerado um PDF parcial automaticamente. As opções continuam acessíveis antes da exportação e são verificadas em `tests/screens.test.js`.
+- [x] **F5 — Favoritos separados da revisão.** Palavras/frases podem ser marcadas como importantes independentemente da classificação de revisão. O PDF embute os favoritos e só imprime a seção “Minhas palavras importantes” quando a pessoa a seleciona; a escolha é mantida no pacote. Coberto por `tests/screens.test.js`, `tests/format.test.js` e `tests/pdf-roundtrip.test.js`.
+
+### Fase G — Revisão visual e experiência de uso
+
+- [ ] **G1 — Auditoria UX/UI responsiva.** Rever hierarquia visual, densidade, alinhamento, tipografia, contraste, estados de reprodução, erros e vazios em telas pequenas e grandes; priorizar ações de ouvir, revelar, repetir e revisar.
+- [ ] **G2 — Controles consistentes e acessíveis.** Agrupar idioma e tema no cabeçalho; revisar rótulos/ícones, foco, navegação por teclado, alvos de toque, leitores de tela e `prefers-reduced-motion`.
+- [ ] **G3 — Validar antes/depois.** Registrar capturas em larguras de celular e desktop, executar testes automatizados e verificar os fluxos principais manualmente; manter CSS simples e não adicionar bibliotecas de UI sem benefício demonstrado.
+
+### Avaliação das propostas de aprendizagem recebidas
+
+| Proposta | Viabilidade e situação atual |
+| --- | --- |
+| Repetir uma frase N vezes e pausar | **Implementada (H1):** repetição de 1–3 vezes e pausa configurável entre repetições, separada da pausa entre itens. |
+| Repetição A–B | **Implementada (H7):** repetir intervalos de frases ou uma seleção arbitrária do texto até cancelar; pares alinhados não contaminam a seleção do original. A acessibilidade da seleção ainda precisa de validação. |
+| Shadowing lento/normal e pausa | **Implementado:** shadowing, controle de velocidade e pausa entre frases; as ações ficam disponíveis assim que a fala termina (F1). |
+| Velocidades diferentes por etapa | **Implementada (H2):** velocidades independentes para a primeira, segunda e terceira escuta, com valores iniciais lento/normal/rápido. |
+| Ditado | **Implementado (H3):** compara localmente o texto digitado com a frase, destaca palavras corretas/ausentes/incorretas e não usa reconhecimento de voz. |
+| Quiz de reconhecimento de palavras | **Implementado (H4):** permite palavra→significado ou significado→palavra, usa apenas significados do arquivo e reduz o número de alternativas conforme os dados disponíveis; sem traduções ou APIs inventadas. |
+| Cloze para frases | **Implementado (H5):** o leitor oferece exercício na frase atual, escolhe uma palavra do trecho e permite responder, ouvir ou revelar. |
+| Favoritos | **Viável:** estado temporário por item, separado de “revisar”, com inclusão opcional no PDF (F5). |
+| Cronograma de revisão | **Já amplamente implementado:** o PDF guarda data, etapa e histórico limitado; o app oferece intervalos 1, 3, 7, 14, 30 e 60 dias, além de progresso por item. Estados mais detalhados como “estudei”, “entendi” e “lembrei sem consultar” são uma extensão opcional, não exigem uma agenda no site. |
+| Leitura assistida de textos | **Já implementada:** frase atual destacada, avanço, repetição, pausas, controles e clique para ouvir uma frase novamente. |
+| Comparação lado a lado | **Implementada (H6):** inserir traduções alinhadas manualmente, ouvir original ou tradução e exportar pares lado a lado no PDF. |
+| Continuidade pelo PDF | **Implementada:** o pacote inclui idiomas de origem/destino, data, conteúdo, traduções, progresso, próxima revisão e preferências compactas validadas; não salva estado no site. |
+| Sessão em memória | **Implementada (I3):** alterações em estudo/texto mostram aviso e ativam `beforeunload`; a confirmação nativa continua dependente do navegador. |
+| Nova mensagem de apresentação | **Implementada na tela inicial (I4):** “Seu conteúdo. Seu ritmo. Seu material de estudo.” e descrição focada em escuta e arquivos de revisão. A revisão de todos os README permanece reservada para o final. |
+
+#### Fase H — Novos exercícios opcionais
+
+- [x] **H1 — Pausa entre repetições configurável.** Repetições e pausa (0, 450, 1.000 ou 2.000 ms) são configuráveis separadamente da pausa entre itens; padrão de 450 ms. Coberto por `tests/screens.test.js`.
+- [x] **H2 — Perfis de velocidade por etapa.** A escada do leitor aceita velocidades independentes para a primeira/segunda/terceira escuta, inicialmente 0,7×/1×/1,3×, dentro dos limites suportados. Coberto por `tests/screens.test.js`.
+- [x] **H3 — Ditado local.** Reproduz a frase, recebe a resposta digitada e compara localmente, com destaque de palavras corretas, ausentes e incorretas; não envia áudio ou texto a serviços externos. Coberto por `tests/screens.test.js`.
+- [x] **H4 — Quiz de palavras.** Oferece palavra→significado ou significado→palavra usando somente dados do material; exige pelo menos dois significados e mostra até quatro alternativas. Coberto por `tests/screens.test.js`.
+- [x] **H5 — Cloze em frases.** O leitor oferece exercício na frase atual, oculta uma palavra do próprio trecho e permite ouvir, responder, verificar e revelar; o texto original fica visualmente oculto enquanto o exercício está aberto. Coberto por `tests/screens.test.js`.
+- [x] **H6 — Texto bilíngue alinhado.** A tela de texto aceita uma tradução por trecho/frase, apresenta pares alinhados, permite ouvir a tradução e exporta a comparação sem depender de tradução automática. Os idiomas e pares são preservados no pacote; coberto por `tests/screens.test.js`, `tests/format.test.js` e `tests/pdf-roundtrip.test.js`.
+- [x] **H7 — Repetição A–B de trecho arbitrário.** Além dos intervalos de frases, a seleção do texto original pode ser repetida em loop; selecionar sobre conteúdo bilíngue mapeia somente ao original e o loop pode ser cancelado. Coberto por `tests/audio.test.js` e `tests/screens.test.js`; a validação formal com teclado/leitor de tela permanece pendente em G2.
+
+#### Fase I — Continuidade portátil, aviso e apresentação
+
+- [x] **I1 — Checklist manual de estudo no PDF.** PDFs incluem caixas imprimíveis para “Estudei”, “Compreendi sem consultar”, “Lembrei sem consultar” e “Preciso revisar novamente”. A pessoa marca no papel/leitor; essas marcas não atualizam nem são importadas como metadados. O progresso estruturado continua limitado ao que o pacote já suporta. Extração de texto e ida e volta do PDF cobertas por `tests/pdf-roundtrip.test.js`.
+- [x] **I2 — Preferências no pacote, se úteis.** Preferências compactas e validadas de estudo são opcionais no pacote PDF v3, restauradas ao reabrir e incluídas na próxima exportação. Não há persistência de progresso ou material no site. Coberto por `tests/format.test.js`, `tests/screens.test.js` e `tests/pdf-roundtrip.test.js`.
+- [x] **I3 — Aviso de progresso não exportado.** As telas de estudo e texto avisam que alterações estão apenas na página e recomendam exportar um PDF; `beforeunload` solicita confirmação como proteção adicional. A cobertura automatizada confirma o aviso e a prevenção do evento, não garante que todo navegador exibirá diálogo nativo.
+- [x] **I4 — Atualizar apresentação do app.** Tela inicial atualizada com a mensagem “Seu conteúdo. Seu ritmo. Seu material de estudo.” e descrição da prática de escuta e dos arquivos de revisão; revisão final de todos os README continua no encerramento do plano.
+
+**Recomendação atual:** H1–H7, I1–I4, E1/E2 e E4/E5 estão implementados e cobertos pelos testes indicados; H7 ainda requer validação de acessibilidade específica. E3 e E6 seguem parciais até localizar todos os textos e fluxos. Não adicionar geração automática de traduções/distratores, OCR de marcações em papel, login, sincronização ou serviços remotos. A escolha do conteúdo do PDF continua explícita.
+
+### Revisão da qualidade dos testes
+
+- [x] Revisar os testes existentes relacionados às áreas alteradas e remover verificações frágeis ou que apenas repetem detalhes de implementação.
+- [x] Cobrir resultados observáveis, entradas inválidas, cancelamento e compatibilidade de arquivos com casos focados.
+- [x] Executar `npm.cmd run check` e registrar comandos/resultados; manter testes de navegador real separados dos testes automatizados.
+- [x] **Prova real limitada do TTS.** No site publicado, inglês com `af_heart` gerou e reproduziu um MP3 de 3,984 s usando WebGPU. A pronúncia não recebeu avaliação humana documentada; os outros seis idiomas foram rejeitados pela API antes da geração. Isso não substitui M1 nem os benchmarks.
+
+### Enxugamento e legibilidade do código
+
+- [x] Auditar imports/variáveis sem uso com ESLint e módulos JavaScript desconectados do ponto de entrada; todos os 46 módulos são alcançáveis, incluindo os Workers. Não foram encontrados módulos órfãos para remover.
+- [x] Manter as mudanças enxutas e relacionadas às entregas, preservando comportamento e padrões; não adicionar abstrações, dependências ou refatorações sem necessidade.
+- [x] Validar a limpeza com lint, testes e busca de referências para não deixar código morto nem remover funcionalidades usadas indiretamente.
+- [ ] Revisar e remover, em uma alteração de limpeza separada, a exportação `raw()` de `js/core/dom.js`: a busca no projeto não encontrou chamadas; preservar `html()` e `SafeHtml`, usados pelo mecanismo de templates.
+
+## 5. Fora de escopo
+
+- Login, contas, banco de dados, sincronização, streak e persistência de status no navegador.
+- Geração de texto dentro do app, integração de IA, chaves de API ou backend.
+- Reconhecimento/nota automática de pronúncia: suporte irregular e possível envio de voz a terceiros.
+- Gravação de voz como requisito do shadowing; primeiro validar o fluxo simples de ouvir/repetir.
+- Substituir MP3 por `MediaRecorder`/WebCodecs sem suporte comprovado e consistente nos navegadores alvo.
+- OCR de PDFs digitalizados e modelos de IA adicionais pesados.
+
+## 6. Ordem de execução
+
+- [x] **Concluído — entregas já existentes; não repetir:** shadowing no leitor de Textos, MP3 aleatório com numeração estável, tags ID3, progresso no PDF (C1–C5), importação e recursos complementares (D1–D5), cancelamento/presets/estimativa (B3–B5).
+- [x] **Concluído — testes funcionais manuais gerais reportados:** Google Chrome e Microsoft Edge no computador; Google Chrome no Android. Manter esse resultado separado dos itens seguintes.
+- [x] **1. Corrigir riscos técnicos confirmados:** `cross-spawn` foi atualizado no lockfile, o cache de PCM não retém entradas acima do teto e falha de carga WebGPU é informada com tentativa WASM explícita, iniciada pelo usuário. Testes focados cobrem cache, exportação e diálogo MP3; `npm audit` reportou zero vulnerabilidades após a atualização. A limpeza de `raw()` continua independente e pendente.
+- [x] **2. Concluir E1 — modelar os idiomas:** idioma da interface, idioma de origem e idioma de destino estão separados antes da PoC e dos seletores; E2 e os controles de origem/destino já estão implementados.
+- [ ] **3. Executar e aprovar a PoC TTS:** completar J4/J6 e M1/M3/M4 pelos critérios objetivos abaixo, comparando Supertonic Web direto e Supertonic via sherpa-onnx WASM como rotas separadas, e Piper onde fizer sentido. Não integrar nem alterar a arquitetura do app antes dos resultados e da aprovação.
+- [ ] **4. Fechar lacunas de listening:** A2 e F1 estão concluídos e cobertos por teste; concluir A1b e validar controles/acessibilidade separadamente. Essas tarefas não dependem da escolha de motor alternativo.
+- [ ] **5. Completar os idiomas independentes do TTS:** E1/E2/E4/E5 estão implementados; E3 ainda tem traduções faltantes e E6 localiza apenas parte do PDF. Concluir o inventário e validar oito idiomas. A seleção de motores/vozes continua condicionada à PoC.
+- [x] **6. Completar revisão e continuidade no PDF:** F2–F5 e I1–I4 estão implementados e cobertos por testes de tela/pacote/PDF; manter a escolha da pessoa sobre incluir tudo ou somente itens marcados.
+- [ ] **7. Melhorar UX/UI:** revisão inicial do cabeçalho, controles e leitura bilíngue feita; validação exploratória não encontrou overflow em 320 px na tela inicial chinesa nem em 390 px no leitor. G1–G3 continuam pendentes de revisão completa, incluindo acessibilidade, capturas e validação em aparelhos reais.
+- [ ] **8. Medir a exportação MP3 existente:** executar B1/B2 em dispositivos reais como benchmark separado da PoC de idiomas e dos testes funcionais gerais; pode ocorrer em paralelo com tarefas independentes quando a versão a medir estiver definida.
+- [ ] **9. Avaliar extensões opcionais:** H1–H7 e I1–I4 foram implementados; concluir validação de acessibilidade do H7 sem duplicar recursos existentes.
+- [ ] **10. Validar a entrega:** `npm.cmd run check` passou nesta execução (ESLint, Prettier e 361 testes em 38 arquivos). Ainda faltam validações adicionais em navegadores/aparelhos reais, benchmarks e testes específicos de geração TTS; não converter testes não executados em `[x]`.
+- [ ] **Última etapa — revisão final de toda a documentação README.** Só depois de concluir implementações e validações, inventariar todos os `README` do projeto e atualizar instruções, funcionalidades, idiomas/motores suportados, requisitos online, limitações, exemplos e comandos. Conferir links e remover informações obsoletas; marcar somente ao final.
+
+**Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
+
+**Evidência dos estados concluídos B3–B5, C1–C5 e D1–D5:** a revisão do código encontrou cancelamento dos Workers e exportação apenas após conclusão em `js/audio/export/` (`tests/audio-export.test.js`, `tests/mp3-dialog-flow.test.js`); presets, estimativas e prévia em `js/ui/mp3Dialog.js` (teste `tests/mp3-dialog-flow.test.js`); progresso/significado/nota no formato e PDF em `js/pdf/format.js`, `js/pdf/exporter.js` e `js/screens/StudyScreen.js` (`tests/format.test.js`, `tests/pdf-roundtrip.test.js`); filtros, fila temporária e combinação de listas em `js/screens/ReviewScreen.js` (`tests/review-screen.test.js`); importação de legendas em `js/pdf/importer.js`/`js/text/extract.js` (`tests/subtitles.test.js`); cloze, links e destaque temporário em `js/screens/TextScreen.js` (`tests/text-router.test.js`, `tests/screens.test.js`); TSV em `js/services/tsv.js` (`tests/tsv.test.js`). Os testes foram inspecionados, não reexecutados nesta revisão.
+
+### Validação desta execução
+
+- `npm.cmd run check` — aprovado nesta execução: ESLint, Prettier e 361 testes passaram em 38 arquivos.
+- `npm.cmd run test:coverage` — ainda não executado após as mudanças desta rodada.
+- `npm.cmd audit` — após a atualização de `cross-spawn`, reportou zero vulnerabilidades.
+- `npm.cmd ci` — executado antes desta rodada e sincronizou `node_modules` com o lockfile; os resultados locais ainda não substituem a CI.
+- Testes manuais funcionais concluídos e reportados pelo usuário em Chrome/Edge no computador e Chrome no Android. Isso não substitui testes específicos de geração TTS.
+- Verificação adicional no navegador integrado local: leitor de texto e marcação de revisão exercitados em viewport de 390 px, sem overflow horizontal. É apenas um smoke test de layout no browser de desenvolvimento, não substitui aparelhos reais nem conclui G1/G3.
+- A1b permanece pendente para Safari iOS e verificações de acessibilidade ainda não confirmadas. B1/B2 continuam pendentes: benchmarks de desempenho em dispositivos reais. Testes TTS específicos por motor/idioma também permanecem separados.
+- Mudanças desta etapa: H6, H7 e I2 foram implementados; E2 foi concluído e a localização E3/E6 segue parcial. Testes cobrem tradução alinhada e ida e volta no PDF, repetição de seleção e cancelamento, restauração de preferências, troca de idioma, rótulos acessíveis do leitor e estados dinâmicos. A revisão UX/UI permanece parcial, sem validação integral de acessibilidade ou aparelhos reais.
+
+## 7. Critérios para cada entrega
+
+- Testes focados para novo comportamento; executar `npm run check` quando viável.
+- Testes devem validar comportamento e invariantes observáveis, não detalhes internos frágeis.
+- Código novo deve ser enxuto; remover implementações sem uso comprovado e manter a leitura simples, sem abstrações ou dependências desnecessárias.
+- PDF v3 continua compatível com arquivos antigos; novos campos são opcionais.
+- Não registrar conteúdo, voz ou progresso em telemetria, storage do site ou servidor.
+- Não aumentar dependências ou tamanho do app sem benefício medido; recursos opcionais continuam sob demanda.
+- Se alterar assets/cache, manter versões de `package.json`, `js/config.js` e `sw.js` sincronizadas.
+- Atualizar README e documentação do formato quando uma mudança alterar o comportamento ou os dados exportados.
+
+## 8. TTS multilíngue e múltiplos motores — avaliação e plano
+
+**Objetivo:** oferecer como meta inglês, espanhol, português, francês, japonês, chinês e russo na geração de MP3, mantendo Kokoro como motor principal e padrão. O site e a carga inicial dos modelos são online-first; a síntese pode ser local no navegador. Outros motores serão alternativas selecionáveis pelo usuário antes da geração, sem substituição silenciosa, backend obrigatório ou complexidade desnecessária.
+
+### Evidências e distinção dos caminhos verificados em 01/12/2026
+
+- O app carrega `kokoro-js@1.2.1` e o modelo `onnx-community/Kokoro-82M-v1.0-ONNX` dentro de um Web Worker. Hoje escolhe fp32/WebGPU quando existe adapter ou q8/WebAssembly quando não existe; se a inicialização/carga WebGPU falhar, informa o erro e permite ao usuário solicitar explicitamente uma nova tentativa em WASM. Só configura as vozes inglesas documentadas por esse modelo.
+- O README upstream do Kokoro demonstra outros idiomas, mas essa documentação não prova suporte no wrapper JS usado pelo app. A inspeção e os testes abaixo são da versão exata `kokoro-js@1.2.1` e do modelo ONNX carregado pela aplicação.
+- O modelo ONNX consultado está identificado como inglês e lista vozes americanas/britânicas. A referência informa aproximadamente 92,4 MB para q8 e 326 MB para fp32.
+- A exportação atual já separa o motor (Worker que devolve PCM e taxa de amostragem) da preparação/codificação MP3 em Worker com lamejs. Reutilizar esse fluxo e o contrato existente antes de criar um `TTSManager` novo.
+- O repositório original `rhasspy/piper` foi arquivado em 06/10/2025 e está sob MIT. A continuação `OHF-Voice/piper1-gpl` usa GPL-3.0-or-later e pede novos mantenedores. O motor Piper não é, por si só, uma integração pronta para navegador: depende de ONNX e eSpeak NG para fonemização.
+- A lista oficial atual de vozes Piper inclui inglês, espanhol, português brasileiro, francês, russo e chinês, mas não japonês. Cada voz exige modelo `.onnx` e configuração `.onnx.json`; a licença e a proveniência precisam ser avaliadas por voz, incluindo a cadeia de treinamento. O motor é GPL-3.0-or-later.
+- O ONNX Runtime Web permite inferência local com WASM e, em condições compatíveis, WebGPU. Isso torna uma integração possível em princípio, mas não prova que o motor Piper, seu pré-processamento, modelos e consumo sejam adequados em celulares.
+- Coqui XTTS-v2 declara 17 idiomas, mas usa CPML e a implementação de referência é Python; tamanho, desempenho, licenciamento e viabilidade no navegador tornam essa opção menos alinhada ao PWA leve.
+- Há **duas implementações de navegador distintas** do Supertonic 3. O exemplo `web/` do repositório Supertonic usa ONNX Runtime Web; o exemplo `wasm/tts/` de `k2-fsa/sherpa-onnx` usa o runtime sherpa-onnx compilado para WebAssembly. Não são intercambiáveis, e a existência de qualquer demo não comprova integração, desempenho ou qualidade no Aprendendo Palavras.
+- **Supertonic Web direto:** a implementação arquivada inicializa quatro modelos ONNX, configuração, indexador Unicode e estilos de voz; tenta WebGPU e pode recorrer a WASM. Esse é um fallback de backend de execução no mesmo motor, não uma troca de motor; o app deve mostrar claramente o backend e qualquer tentativa alternativa. O código de demonstração executa a inferência no contexto principal da página, não em Worker, e exporta WAV, não MP3. No snapshot fixado `aafc6e32416a594460b32413efc49d7fe4ce6d46`, os modelos/configuração/indexador somam 398.361.202 bytes (aprox. 379,9 MiB) e os dez arquivos de estilo de voz somam 2.915.542 bytes (aprox. 2,78 MiB); isso não inclui ONNX Runtime, código da aplicação ou overhead de rede/memória. O exemplo usa `onnxruntime-web ^1.17.0` e `fft.js ^4.0.3` (faixas semver, não versões exatas), e o repositório está arquivado, sem manutenção/suporte. Seu servidor Vite de desenvolvimento fornece assets de uma pasta externa; para Pages será necessário garantir que o build publique os assets nos caminhos corretos e verificar CORS/CSP.
+- **Supertonic via sherpa-onnx WASM:** a demo separada seleciona Supertonic com `modelType 7`, apresenta os 31 idiomas e dez IDs de speaker, e executa inferência CPU de thread único por Worker. A documentação do modelo indica saída a 24 kHz; a demo também exporta WAV, não MP3. O pacote int8 documentado tem 128.774.318 bytes (aprox. 122,8 MiB compactado), sem incluir o runtime WebAssembly/JS/data da demo. A configuração de build consultada define memória inicial de 512 MiB com crescimento habilitado; isso é um sinal de risco para mobile, não uma medição de uso real. O modelo já tem front-end de texto próprio, portanto não precisa do pacote de fonemização Piper. A versão da integração sherpa e do toolchain Emscripten ainda deve ser fixada e validada.
+- **Os tamanhos acima não são comparáveis diretamente:** o número do Supertonic Web direto é a soma dos arquivos de modelo/configuração sem compressão; o do sherpa é o tamanho do arquivo compactado. O tamanho real transferido, expandido, em memória e do runtime completo precisa ser medido em uma PoC antes de selecionar qualquer rota.
+- Os exemplos de Supertonic documentam 31 idiomas, incluindo os sete pretendidos, e dez estilos/IDs de voz. Isso confirma cobertura declarada no modelo, mas não comprova que cada voz soe adequada em cada idioma. Não foi feita geração de áudio Supertonic/Piper nem avaliação auditiva nesta revisão.
+- O código do Supertonic é MIT; os pesos usam OpenRAIL-M, uma licença com condições de uso e redistribuição, restrições de uso e exigências de preservação/entrega de avisos e licença. A licença MIT do código não se estende automaticamente aos pesos nem às dependências npm. Se pesos forem espelhados, hospedados ou distribuídos pelo app, revisar essas condições e preparar avisos/termos aplicáveis antes de publicar; inventariar também as licenças das dependências e bundles. Sherpa-ONNX é Apache-2.0; runtime compilado e dependências incluídas ainda exigem inventário de licenças. Piper exige distinguir o repositório original MIT da continuação GPL-3.0-or-later e revisar separadamente cada voz/modelo. Este registro é técnico, não aconselhamento jurídico.
+- O modelo Kokoro multi-language documentado pelo sherpa-onnx cobre chinês e inglês, mas é outro modelo/runtime; isso não amplia o suporte do `kokoro-js@1.2.1` já instalado no app.
+- O teste manual informado pelo usuário (Chrome/Edge desktop e Chrome Android) valida o funcionamento geral atual do aplicativo, não a geração TTS em cada combinação, a qualidade da pronúncia, os motores alternativos nem benchmarks.
+
+Fontes: [Kokoro upstream](https://github.com/hexgrad/kokoro), [modelo Kokoro ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), [Piper original arquivado](https://github.com/rhasspy/piper), [Piper OHF](https://github.com/OHF-Voice/piper1-gpl), [lista de vozes Piper](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/VOICES.md), [licenciamento das vozes Piper](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md), [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/), [Coqui XTTS-v2](https://huggingface.co/coqui/XTTS-v2), [Supertonic Web README](https://github.com/supertone-oss-archive/supertonic/tree/main/web), [Supertonic Web main.js](https://github.com/supertone-oss-archive/supertonic/blob/main/web/main.js), [Supertonic Web helper.js](https://github.com/supertone-oss-archive/supertonic/blob/main/web/helper.js), [Supertonic Web package.json](https://github.com/supertone-oss-archive/supertonic/blob/main/web/package.json), [Supertonic Web Vite config](https://github.com/supertone-oss-archive/supertonic/blob/main/web/vite.config.js), [Supertonic code license](https://github.com/supertone-oss-archive/supertonic/blob/main/LICENSE), [Supertonic ONNX assets no snapshot fixado](https://huggingface.co/supertone-oss-archive/supertonic-3/tree/aafc6e32416a594460b32413efc49d7fe4ce6d46/onnx), [Supertonic model license no snapshot fixado](https://huggingface.co/supertone-oss-archive/supertonic-3/blob/aafc6e32416a594460b32413efc49d7fe4ce6d46/LICENSE), [Supertonic via sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/supertonic.html), [sherpa-onnx browser TTS source](https://github.com/k2-fsa/sherpa-onnx/tree/master/wasm/tts), [sherpa-onnx model assets instructions](https://github.com/k2-fsa/sherpa-onnx/blob/master/wasm/tts/assets/README.md), [sherpa-onnx build configuration](https://github.com/k2-fsa/sherpa-onnx/blob/master/wasm/tts/CMakeLists.txt), [sherpa-onnx license](https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE).
+
+### Etapas com caixas de acompanhamento
+
+#### J — Auditoria e decisão técnica
+
+- [x] **J1 — Auditar a integração atual.** Confirmar modelo/versão, carregamento sob demanda no Worker, seleção WebGPU/WASM, retorno PCM, encoder MP3 e cache atual do service worker.
+- [x] **J2 — Pesquisa técnica documental concluída.** Comparar o wrapper/ONNX atual com fontes oficiais e separar Supertonic Web direto de Supertonic via sherpa-onnx WASM; confirmar cobertura declarada, runtimes, saída, arquivos, tamanhos publicados e licenças gerais. Isso não conclui a avaliação de qualidade, compatibilidade ou licenciamento de cada artefato.
+- [x] **J3 — Testar os sete idiomas no Kokoro atual.** Inspecionar `kokoro-js@1.2.1`, IDs de voz, arquivos e G2P; executar as tentativas pela API e registrar a geração real possível. Resultado na matriz abaixo. Avaliação humana da pronúncia continua pendente.
+- [ ] **J4 — Comparação completa das alternativas.** Criar resultados por combinação motor/idioma/voz; medir transferência, memória, geração, qualidade, compatibilidade mobile, reprodução, MP3 e falhas online. A pesquisa documental está registrada; áudio alternativo, medição real e revisão completa de licença/proveniência continuam pendentes.
+- [x] **J5 — Manter Kokoro principal e padrão.** Diretriz confirmada pelo usuário. Kokoro permanece padrão; não se deve rotular idioma/voz como compatível ou de alta qualidade sem teste. Alternativas devem ser escolhidas explicitamente pelo usuário, sem troca silenciosa.
+- [ ] **J6 — Aprovar escopo antes da implementação.** Publicar no plano os modelos/vozes aprovados, idiomas cobertos, limitações, licenças e resultados dos testes em dispositivos-alvo; não distribuir modelos sem revisão de licença/proveniência.
+
+#### Matriz atual — `kokoro-js@1.2.1` no app
+
+Cada linha descreve uma combinação testada ou uma tentativa de API; ausência de geração não deve ser interpretada como áudio de qualidade baixa ou alta.
+
+| Idioma / voz | Catálogo/API | Inicialização da combinação | Síntese, reprodução e MP3 | Pronúncia | Desempenho e compatibilidade |
+| --- | --- | --- | --- | --- | --- |
+| Inglês / `af_heart` | Voz aceita. | Inicialização real realizada. | **Gerado e reproduzido:** MP3 de 3,984 s usando WebGPU. | Não avaliada por ouvinte competente; preferência positiva do usuário é uma opinião, não avaliação formal. | Uma observação fria: 33,0 s de carga, 13,2 s de síntese e 0,5 s de codificação. Não é benchmark; navegador/dispositivo desta execução não foi registrado. |
+| Espanhol / voz espanhola do pacote | Arquivos existem, mas o identificador é rejeitado pela API pública. | Não aplicável: combinação não aceita. | Sem síntese, reprodução ou MP3. | Não avaliada. | Não medido. |
+| Português / voz portuguesa do pacote | Arquivos existem, mas não são expostos/aceitos pela API pública. | Não aplicável: combinação não aceita. | Sem síntese, reprodução ou MP3. | Não avaliada. | Não medido. |
+| Francês / voz francesa do pacote | Arquivo(s) existem, mas não são expostos/aceitos pela API pública. | Não aplicável: combinação não aceita. | Sem síntese, reprodução ou MP3. | Não avaliada. | Não medido. |
+| Japonês / voz japonesa do pacote | Arquivos existem, mas não são expostos/aceitos pela API pública. | Não aplicável: combinação não aceita. | Sem síntese, reprodução ou MP3. | Não avaliada. | Não medido. |
+| Chinês / voz chinesa do pacote | Arquivos existem, mas não são expostos/aceitos pela API pública. | Não aplicável: combinação não aceita. | Sem síntese, reprodução ou MP3. | Não avaliada. | Não medido. |
+| Russo / voz | Não há voz russa no pacote/registro examinado. | Não disponível. | Sem síntese, reprodução ou MP3. | Não avaliada. | Não medido. |
+
+**Conclusão do teste:** os binários de vozes não inglesas incluídos no pacote não equivalem a suporte utilizável: o catálogo/validador do wrapper aceita vozes inglesas, e o G2P observado só prepara inglês. Texto não inglês enviado com uma voz inglesa pode ser tratado com pronúncia inglesa; o aviso atual do app não deve ser confundido com síntese nativa. Não foi possível avaliar pronúncia não inglesa porque a API não chegou a gerar esses áudios. Uma adaptação do Kokoro exigiria G2P e caminho de geração apropriados para cada idioma, seguida de teste de áudio; não basta liberar os IDs de voz.
+
+#### Estado documental dos motores candidatos (não é teste de áudio)
+
+| Motor e caminho | Catálogo e vozes documentados | Inicialização/síntese/reprodução/MP3 | Tamanho, licença e compatibilidade | Resultado atual |
+| --- | --- | --- | --- | --- |
+| Kokoro JS atual | Inglês aceito pela API; `af_heart` é a única combinação com geração real registrada aqui. | MP3 real confirmado; demais idiomas rejeitados ou ausentes. | q8 aprox. 92,4 MB; fp32 aprox. 326 MB. | Manter como principal/padrão para combinações comprovadas. |
+| Piper no navegador | Catálogo oficial inclui inglês, espanhol, português brasileiro, francês, russo e chinês; não japonês. Catálogo não prova que uma voz específica foi testada. | Nenhum motor/voz Piper foi integrado ou gerado neste app; requer PoC de ONNX, fonemização, Worker, reprodução e MP3. | GPL-3.0-or-later para a continuação do motor; tamanho/licença/proveniência por voz ainda pendentes. | Candidato para parte dos idiomas, não resolve sozinho os sete. |
+| Supertonic 3 Web direto | Modelo declara os sete idiomas e dez estilos de voz; disponibilidade/qualidade de cada par idioma-voz não foi testada. | Exemplo oficial tenta WebGPU/WASM, roda no contexto principal e exporta WAV; nenhuma geração ou reprodução foi testada nesta investigação. | ~379,9 MiB de modelos/configuração/indexador + ~2,78 MiB de estilos, sem runtime; pesos OpenRAIL-M; código arquivado. | Candidato técnico; carga, Worker, MP3, Pages/CSP/CORS, memória e mobile precisam de PoC. |
+| Supertonic 3 via sherpa-onnx WASM | Modelo/demo declara os sete idiomas e dez IDs de speaker; pares idioma-voz não testados. | Exemplo oficial usa Worker e CPU WASM de thread único, exporta WAV; nenhuma geração ou reprodução foi testada nesta investigação. | Modelo int8: 128.774.318 bytes (~122,8 MiB compactado); runtime e memória inicial declarada de 512 MiB ainda precisam de medição; pesos OpenRAIL-M. | Candidato técnico distinto do Web direto; validar runtime, worker, MP3 e impacto mobile. |
+| Kokoro multilíngue via sherpa-onnx | Modelo separado documenta inglês e chinês. | Runtime/modelo distinto; não foi integrado nem testado no app. | Modelo, dependências e licenças requerem revisão própria. | Não amplia os idiomas suportados pelo `kokoro-js@1.2.1`. |
+| Coqui XTTS-v2 | Declara 17 idiomas, incluindo os sete. | Implementação de referência Python; não é integração pronta para browser. | CPML, tamanho, desempenho e distribuição dos modelos ainda requerem validação. | Menos alinhado ao app leve; não priorizar sem justificativa técnica. |
+
+**Qualidade de todas as alternativas: não avaliada.** Alegações dos mantenedores e disponibilidade de amostras não substituem comparação auditiva controlada com frases equivalentes e falantes competentes. A Web Speech API permanece útil para reprodução no dispositivo, mas não entrega PCM confiável para exportar MP3 e as vozes variam por sistema.
+
+#### Matriz obrigatória para validar uma alternativa
+
+Antes de marcar suporte, registrar uma linha por **motor + caminho/runtime + idioma + voz**; não agrupar idiomas só porque constam na documentação do modelo. Cada linha deve conter: fonte e versão fixada; voz/ID disponível; download e inicialização; geração com frase representativa; reprodução; exportação MP3; avaliação auditiva por idioma/voz; tempo frio/quente; tamanho transferido/extraído; memória; navegador/dispositivo; comportamento da UI; falhas/retry/cancelamento; licença e proveniência. Estado de qualidade permanece **“Não avaliada”** até haver avaliação documentada. Nos caminhos Supertonic, criar linhas distintas para Web direto e sherpa-onnx WASM.
+
+#### K — Arquitetura e experiência de uso
+
+- [ ] **K1 — Reutilizar a fronteira de motor existente.** Manter motores em Workers e normalizar a saída para PCM + taxa de amostragem; adicionar abstração/registro apenas se reduzir dependências entre UI e motores sem duplicar o fluxo atual. Kokoro fica como padrão inicial. A rota Supertonic Web direto precisa mover inferência para Worker; sherpa-onnx já apresenta Worker, mas sua memória e responsividade devem ser medidas.
+- [ ] **K2 — Selecionar idioma, motor, voz e backend com clareza.** A escolha do motor/idioma/voz é explícita; mostrar somente combinações aprovadas individualmente. Informar se o backend escolhido é WebGPU ou WASM. Se WebGPU falhar, mostrar o erro e oferecer uma ação para tentar WASM com o mesmo motor, idioma e voz; só mudar de backend após confirmação. Nunca trocar motor, idioma, voz ou backend silenciosamente.
+- [ ] **K3 — Explicar capacidades por idioma e voz.** Informar qualidade como “não avaliada” até haver teste documentado; exibir tamanho aproximado, necessidade de conexão/download, compatibilidade por dispositivo e limitações conhecidas.
+- [ ] **K3a — Ouvir amostra da voz.** Permitir prévia da combinação de idioma/motor/voz antes de selecioná-la, sem gerar ou baixar modelos sem informar o usuário.
+- [ ] **K4 — Carregar modelos sob demanda.** Baixar apenas o modelo da combinação selecionada; nunca baixar todos automaticamente. Apresentar progresso, tamanho e falhas recuperáveis; usar cache normal do navegador quando disponível, sem interface de gerenciamento offline.
+- [ ] **K5 — Preservar a saída MP3.** Os exemplos alternativos exportam WAV; adaptar PCM e taxa de amostragem (incluindo os 24 kHz documentados pelo sherpa) para o encoder atual. Só adicionar dependência ou outro codec se medições comprovarem benefício. Manter áudio de textos, frases e palavras, exportações existentes, cancelamento e metadados.
+
+#### L — Conectividade e compatibilidade online
+
+- [x] **L1 — Não implementar armazenamento offline próprio para modelos.** O usuário confirmou que o site e os motores não precisam funcionar sem conexão; cache do navegador/service worker pode continuar como otimização oportunista, sem promessa de persistência.
+- [x] **L2 — Excluir o ciclo offline dos critérios de aceite.** Não testar download offline, recarga sem rede, remoção de modelos ou recuperação de armazenamento como requisito do produto.
+- [x] **L3 — Manter apenas o cache PWA existente como otimização.** Não criar infraestrutura de armazenamento de modelos; manter as regras atuais de segurança/atualização para shell e bibliotecas e não sinalizar TTS como “pronto offline”.
+- [ ] **L4 — Tratar falhas online com clareza.** Diferenciar falta de rede, falha/timeout no download, modelo incompatível, pouca memória e erro de geração; permitir tentar novamente e não substituir silenciosamente uma voz ou idioma.
+
+**Limite conhecido:** não há requisito de geração offline. A prioridade é comunicar progresso/falhas de rede e permitir nova tentativa. Após falha de inicialização/carga WebGPU, a UI informa o erro e só tenta WASM após ação explícita; esse fluxo não comprova desempenho ou compatibilidade de motores alternativos.
+
+#### M — Testes, desempenho e documentação
+
+- [ ] **M1 — Validar geração TTS separadamente dos testes funcionais gerais.** Usar a matriz acima para cada idioma/voz; conferir geração, pronúncia, reprodução, MP3, acentos/pontuação, textos longos, cancelamento e retomada. A PoC deve comparar os dois caminhos Supertonic separadamente; não marcar um idioma suportado apenas por constar na documentação.
+- [x] **M2 — Escopo online-first confirmado.** Não exigir geração após recarga sem rede nem gerenciar cache persistente de modelos; não anunciar o app ou TTS como offline.
+- [ ] **M3 — Medir dispositivos reais.** Comparar download frio/quente, início, síntese, memória, responsividade e codificação nos navegadores/dispositivos-alvo. Para esta etapa, separar desktop Chrome/Edge e Chrome Android; iOS/Safari continua validação à parte. Os testes funcionais gerais já reportados não contam como benchmark nem como geração TTS.
+- [ ] **M4 — Cobrir limites e erros online.** Testar voz/idioma indisponível, falha/timeout de download, WebGPU indisponível e falha de inicialização/carga WebGPU. Exibir erro e oferecer tentativa WASM explícita para o mesmo motor/idioma/voz; verificar que não ocorre troca automática de backend, motor, idioma ou voz. Testar perda de conexão, nova tentativa, cancelamento e ausência de arquivo parcial.
+- [ ] **M5 — Incluir informações de TTS na revisão final dos README.** Depois das implementações, documentar motores/idiomas realmente suportados, requisitos de conexão, tamanho e licença por modelo/voz, limitações e instruções de uso; não prometer funcionamento offline. Esta documentação integra a última etapa da ordem de execução da seção 6.
+- [ ] **M6 — Preservar os princípios do app.** Nenhuma conta, backend ou banco remoto; não exigir serviço pago de geração. Manter modelos opcionais, escolha explícita e inferência local quando tecnicamente viável.
+
+**Provas feitas que não concluem M1/M3/M4:** Kokoro inglês gerou MP3 real; os outros idiomas foram rejeitados pelo wrapper atual. A fonte oficial demonstra código de exemplo para duas rotas Supertonic, mas nenhum áudio foi gerado nesta revisão. O tempo existente é uma única observação fria. Não foram testados motores alternativos, pronúncia com falante competente, geração longa, memória, desempenho de TTS nos dispositivos-alvo nem recuperação de falhas de rede.
+
+### Critérios objetivos de aprovação da PoC
+
+Uma linha da matriz só pode ser aprovada para **um motor + runtime + idioma + voz** quando todos os critérios aplicáveis abaixo forem registrados como aprovados:
+
+1. **Geração real:** carregar os assets online no navegador-alvo e sintetizar uma frase representativa naquele idioma/voz. Uma lista de idiomas, estilos ou amostras na documentação não conta como teste.
+2. **Saída utilizável:** reproduzir o áudio gerado no navegador e exportar MP3 pelo encoder já existente. WAV de uma demo ou resultado simulado em teste unitário não satisfaz este critério.
+3. **Dispositivos e responsividade:** executar em desktop real (Chrome e Edge) e, antes de anunciar compatibilidade mobile, em Android real com Chrome. Registrar dispositivo, browser, download frio/quente, síntese, memória e resposta da interface durante geração; não declarar mobile suportado a partir de desktop ou de uma demo de terceiro.
+4. **Cancelamento e recuperação:** interromper carregamento/síntese sem deixar Worker ativo nem oferecer arquivo parcial; simular falha/timeout de rede e permitir nova tentativa explícita, verificando que uma falha não altera seleção nem produz saída incompleta.
+5. **WebGPU/WASM explícitos:** registrar o backend usado. Se WebGPU não estiver disponível ou falhar ao inicializar/carregar, informar o erro e oferecer ao usuário tentar WASM para o mesmo motor/idioma/voz. Usar WASM somente após ação explícita; não trocar backend, motor, idioma ou voz silenciosamente.
+6. **Avaliação auditiva:** um avaliador competente no idioma deve ouvir frases representativas por voz e registrar inteligibilidade, pronúncia, omissões/repetições e problemas relevantes para estudo. Não atribuir rótulos como “excelente” nem nota global sem evidência; se a adequação não for aprovada ou não tiver sido avaliada, manter a qualidade como “Não avaliada” e não anunciar a combinação como aprovada.
+7. **Licenças e proveniência:** identificar versão, origem e termos de código, runtime, dependências, pesos e cada voz/modelo; conferir avisos e condições de redistribuição. Qualquer artefato sem licença/proveniência confirmada bloqueia sua publicação.
+8. **Catálogo e decisão:** somente combinações aprovadas individualmente podem entrar no catálogo de novas opções. Reprovar ou deixar pendente uma voz não invalida automaticamente outra voz do mesmo motor; também não autoriza extrapolar a avaliação para os demais idiomas.
+
+Até a PoC ser aprovada, não integrar outro motor nem anunciar os idiomas candidatos como suportados. Kokoro permanece a opção padrão existente para inglês, sem estender a classificação de qualidade além da evidência registrada. A pesquisa Supertonic/Piper compara candidatos, mas não conclui suporte.
+
+## 9. Auditoria geral de qualidade do código
+
+Realizar uma auditoria baseada em evidências, sem refatoração indiscriminada. Preservar padrões e módulos que já funcionam; registrar problemas concretos, impacto, prioridade e uma proposta mínima antes de alterar código.
+
+- [x] **N1 — Organização e modularização.** Rever módulos, fronteiras e dependências; todos os 46 módulos JS são alcançáveis. `TextScreen.js`, `StudyScreen.js` e `ReviewScreen.js` concentram bastante orquestração; não dividir sem uma mudança que justifique a extração.
+- [x] **N2 — Reutilização e legibilidade.** Padrões e nomes são consistentes no geral; nenhum módulo órfão. A exportação `raw()` não tem chamadas no projeto e é um candidato concreto a remoção, separado de refatoração ampla.
+- [x] **N3 — Erros e confiabilidade.** Worker, cancelamento e erros de exportação são tratados. A falha de carga WebGPU agora informa o erro e oferece tentativa explícita em WASM; testes cobrem esse fluxo. O cache PCM não guarda uma entrada individual maior que o teto nominal.
+- [x] **N4 — Segurança e privacidade.** `html` escapa interpolações; a busca não encontrou uso de `raw()` nem outros pontos de `innerHTML` com dados externos. CSP é restritiva e o produto não persiste conteúdo/progresso. Revisar pinagem/versionamento de dependências carregadas por CDN antes de ampliar motores.
+- [x] **N5 — Desempenho e memória.** Workers mantêm o processamento fora da UI; a observação fria mostra espera relevante, mas não é benchmark. `LIMITE_CACHE_AMOSTRAS` continua nominalmente em 10 milhões (~40 MB), e entradas maiores que o teto não são mantidas no cache.
+- [x] **N6 — Navegador, PWA e compatibilidade.** O app usa APIs atuais e fallbacks; o shell pode abrir pelo cache existente, mas não há promessa de TTS offline. A escolha WASM após falha WebGPU exige ação explícita. Os testes manuais gerais reportados cobrem Chrome/Edge desktop e Chrome Android, não uma matriz de geração TTS.
+- [x] **N7 — Acessibilidade e responsividade.** CSS oferece `:focus-visible`, `prefers-reduced-motion`, breakpoints móveis e controles/alvos de pelo menos 44 px em vários componentes. A revisão estática não substitui verificação com leitor de tela, Safari/iOS ou dispositivo real.
+- [x] **N8 — Testes automatizados.** `npm.cmd run check` passou com 361 testes em 38 arquivos. Workers e exportação MP3 têm testes, mas o runtime Kokoro é simulado nos testes automatizados; não há geração automatizada real por idioma/modelo nem avaliação de pronúncia. O relatório de cobertura anterior não foi recalculado nesta execução.
+- [x] **N9 — Dependências.** `cross-spawn` foi atualizado no lockfile e `npm audit` reportou zero vulnerabilidades após a correção. A árvore de dependências foi restaurada/validada com o lockfile; CI usa `npm ci` em Node 22 e 24.
+- [x] **N10 — Relatório e priorização.** Registrar achados confirmados abaixo; separar falhas demonstradas, riscos a validar e oportunidades de manutenção.
+
+### Achados e prioridades da auditoria
+
+| Prioridade | Achado/evidência | Recomendação |
+| --- | --- | --- |
+| Alta | A geração TTS em inglês levou 46,6 s na única medição fria observada; carregamento do modelo exige rede quando não houver cache disponível. | Melhorar a percepção de espera com progresso, mensagens de rede e nova tentativa; fazer benchmark online frio/quente antes de prometer rapidez. Não criar cache offline dedicado. |
+| Resolvida | `cross-spawn` tinha advisory em versão transitiva de desenvolvimento. | Lockfile atualizado; `npm audit` reportou zero vulnerabilidades após a correção. |
+| Resolvida | Selecionar WebGPU por adapter não garante que o modelo carregue; antes não havia tentativa explícita em WASM após falha. | Erro agora é visível e a pessoa pode solicitar a tentativa WASM para o mesmo motor/idioma/voz; sem troca silenciosa. |
+| Resolvida | Cache de PCM podia manter uma entrada maior que o limite de 40 MB. | Entradas individuais acima do teto não são armazenadas; há teste de limite. |
+| Resolvida | A cópia local de dependências estava divergente do lockfile na auditoria anterior. | Dependências restauradas/validadas com o lockfile; CI continua usando `npm ci`. |
+| Baixa | `raw()` está exportada sem consumidores internos; duas telas têm muitos fluxos no mesmo módulo. | Remover o helper não usado em alteração cirúrgica; manter telas como estão até uma mudança exigir extração de responsabilidades. |
+| Em aberto | A auditoria estática não mede leitores de tela, iOS/Safari, modelos reais nem desempenho de aparelho. | Conservar A1b, M1–M4 e B1/B2 pendentes. |
+
+Não foi encontrado nesta leitura um defeito confirmado de injeção de HTML ou persistência indevida de conteúdo. Isso não equivale a uma auditoria dinâmica completa nem dispensa as verificações de dependências/CDN.
+
+### Organização documental recomendada (não executada)
+
+O plano já reúne decisões de produto, tarefas e bastante evidência técnica. Para facilitar manutenção após a aprovação da PoC, recomendo futuramente separar os detalhes em dois documentos: uma avaliação TTS com matriz por motor/runtime/idioma/voz, versões, medições, fontes e licenças; e um relatório de qualidade do código com metodologia, achados, prioridades e evidências. O plano principal manteria o resumo executivo, decisões, riscos prioritários, checkboxes e links para esses relatórios. Não criar nem mover documentos nesta revisão; preservar aqui o material técnico até que os relatórios existam e possam ser ligados sem duplicação.
+
+## 10. Proposta de arquitetura mínima — apresentada, aguardando aprovação
+
+- [x] Documentar o fluxo atual: `mp3Dialog` prepara a exportação; `gerarMp3()` recebe um motor com `carregar()`/`sintetizar()`; o Worker de TTS devolve PCM e taxa; o encoder MP3 roda em Worker.
+- [x] Apresentar a arquitetura mínima abaixo; o plano foi aprovado, mas integração estrutural continua condicionada à PoC, à seleção dos modelos e à revisão de licenças.
+- [x] Preservar como fronteira de integração o PCM + taxa de amostragem e o encoder MP3 existente; não criar um gerenciador genérico antes de haver pelo menos um segundo motor comprovado.
+- [x] Identificar dependências principais: catálogo de capacidades, seleção na UI, adaptador/Worker por motor e passagem explícita de idioma/voz. Modelos continuam opcionais e baixados só após escolha.
+- [ ] Confirmar modelos/licenças por combinação antes de iniciar mudanças estruturais.
+
+### Fluxo proposto
+
+1. **Catálogo estático de capacidades:** cada combinação declara motor, idioma, voz/speaker, status de compatibilidade, qualidade (“não avaliada” até haver teste), tamanho aproximado, licença e requisitos de conexão/download. A UI só oferece combinações verificadas.
+2. **Seleção explícita antes da exportação:** idioma do material → motor (Kokoro pré-selecionado onde suportado) → voz. Para idioma não suportado, mostrar claramente que Kokoro não gera nativamente e permitir escolher uma alternativa compatível; sem troca automática.
+3. **Adaptador por motor em Worker:** manter o contrato atual de carregar com progresso/cancelamento e sintetizar para `{ pcm, taxa }`. Acrescentar idioma/speaker apenas onde necessário. O código de concatenação, pós-processamento e MP3 permanece compartilhado.
+4. **Modelos sob demanda:** após a escolha, explicar tamanho/licença e solicitar confirmação antes do download. Usar a rede para carregar os arquivos; o cache normal do navegador pode evitar downloads repetidos, mas não há armazenamento offline dedicado nem garantia de disponibilidade após recarga. Exibir progresso e falhas recuperáveis. Não salvar material de estudo, preferências de progresso, login ou histórico.
+5. **Falha recuperável e visível:** distinguir rede/quota/modelo incompatível/erro do motor; informar falhas e oferecer uma ação explícita para tentar WASM com o mesmo motor/idioma/voz quando WebGPU falhar. A troca de backend só ocorre após confirmação do usuário; nunca alterar backend, motor, idioma ou voz silenciosamente.
+6. **PoC isolada antes de integrar:** comparar Supertonic Web direto e Supertonic via sherpa-onnx WASM como caminhos distintos; avaliar Piper para os idiomas que cobre. Testar frases nos sete idiomas, inicialização, áudio reproduzível, MP3, avaliação auditiva, tamanho transferido/extraído, memória e responsividade em desktop e Android, além de licenças. Não alterar o app de produção até apresentar resultados e obter aprovação; Kokoro segue padrão para inglês.
+
+### Escopo provável, se aprovado
+
+- `js/config.js` ou módulo novo de catálogo: metadados verificados de idiomas/vozes/motores.
+- `js/ui/mp3Dialog.js`: seleção e descrição, somente antes da geração.
+- `js/audio/export/index.js`: passar idioma explícito ao adaptador sem alterar o encoder.
+- `js/audio/export/engines.js` e Workers novos: adaptação do runtime comprovado, preservando `KokoroMotor`.
+- `sw.js`/armazenamento: não adicionar cache persistente de modelos; manter somente as regras atuais do shell/bibliotecas, salvo necessidade comprovada de carregamento online.
+- Testes: catálogo/capacidades, erros e cancelamento com mocks; prova de áudio, download e recuperação de rede em navegador real ficam em validação separada. Sem teste de aceite offline.
+
+Esta proposta não determina uma decisão final por Supertonic/Piper. As mudanças independentes já implementadas não integram motores novos; qualquer integração estrutural continua bloqueada pela PoC e pela revisão de modelos/licenças.

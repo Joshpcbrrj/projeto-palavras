@@ -33,7 +33,11 @@ function criarContexto() {
 describe('prévia de áudio durante exportação', () => {
   test('agenda os trechos em sequência e remove fontes concluídas', () => {
     const { contexto, fontes, buffers } = criarContexto();
-    const previa = new OuvirEnquantoGera({ ContextoAudio: vi.fn(() => contexto) });
+    const previa = new OuvirEnquantoGera({
+      ContextoAudio: vi.fn(function () {
+        return contexto;
+      }),
+    });
 
     previa.adicionar(new Float32Array([0.1, 0.2]), 24000, 500);
     previa.adicionar([0.3, 0.4, 0.5], 24000, 0);
@@ -50,7 +54,11 @@ describe('prévia de áudio durante exportação', () => {
 
   test('ignora amostras vazias e para fontes e contexto ativos', async () => {
     const { contexto, fontes } = criarContexto();
-    const previa = new OuvirEnquantoGera({ ContextoAudio: vi.fn(() => contexto) });
+    const previa = new OuvirEnquantoGera({
+      ContextoAudio: vi.fn(function () {
+        return contexto;
+      }),
+    });
 
     previa.adicionar([], 24000);
     expect(contexto.createBuffer).not.toHaveBeenCalled();
@@ -70,7 +78,11 @@ describe('prévia de áudio durante exportação', () => {
 
     const { contexto, fontes } = criarContexto();
     contexto.state = 'closed';
-    const previa = new OuvirEnquantoGera({ ContextoAudio: vi.fn(() => contexto) });
+    const previa = new OuvirEnquantoGera({
+      ContextoAudio: vi.fn(function () {
+        return contexto;
+      }),
+    });
     previa.adicionar(new Float32Array([1]), 24000);
     fontes[0].stop.mockImplementation(() => {
       throw new Error('já finalizada');

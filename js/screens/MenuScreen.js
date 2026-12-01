@@ -10,10 +10,11 @@ export class MenuScreen {
       html`
         <section class="tela tela--menu">
           <div class="menu__cabecalho">
-            <p class="menu__saudacao">Estudo simples, com o seu material</p>
+            <p class="menu__saudacao">Seu conteúdo. Seu ritmo. Seu material de estudo.</p>
             <h1 class="menu__titulo">O que você quer estudar?</h1>
             <p class="texto-suave">
-              Escolha um tipo de material. Você poderá ouvir, praticar e baixar um PDF para revisar.
+              Transforme textos, frases e palavras em prática de escuta e arquivos para revisar
+              quando quiser.
             </p>
           </div>
           <div class="grade-modos">

@@ -135,6 +135,11 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tempo.dispatchEvent(new Event('change'));
     expect(tela.config.tempo).toBe(Number(tempo.min));
     expect(tempo.value).toBe(tempo.min);
+
+    const pausaRepeticao = raiz.querySelector('input[name="cfgPausaRepeticao"][value="1000"]');
+    pausaRepeticao.click();
+    expect(tela.config.pausaRepeticaoMs).toBe(1000);
+    expect(Number(tempo.value)).toBe(tela.config.tempo);
   });
 
   test('pronunciar respeita cancelamento, avisa uma vez e repete áudio com sucesso', async () => {
@@ -153,8 +158,11 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
     falar.mockResolvedValue(true);
     tela.config.repeticoes = 2;
+    tela.config.pausaRepeticaoMs = 1000;
     const repeticao = tela.pronunciar('hello');
-    await vi.advanceTimersByTimeAsync(450);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(falar).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(1);
     await expect(repeticao).resolves.toBe(true);
     expect(falar).toHaveBeenCalledTimes(4);
   });
@@ -261,8 +269,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(tela.itensMarcadosEscuta('revisar')).toEqual([]);
   });
 
-  test('shadowing na escuta ativa aguarda antes de liberar a revelação', async () => {
-    vi.useFakeTimers();
+  test('shadowing libera repetição e revelação assim que a fala termina', async () => {
     vi.spyOn(speaker, 'falar').mockResolvedValue(true);
     tela = new StudyScreen('frases', {
       itens: ['A sentence for shadowing.'],
@@ -274,18 +281,20 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(shadowing).not.toBeNull();
     shadowing.click();
     clicar('#btnIniciar');
-    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
 
     expect(tela.shadowingEscuta).toBe(true);
     expect(raiz.querySelector('#btnRevelar').disabled).toBe(true);
     const reproducao = tela.ouvirFraseAtiva();
-    await vi.advanceTimersByTimeAsync(10_000);
+    await vi.waitFor(() => expect(raiz.querySelector('#btnRevelar').disabled).toBe(false));
     await reproducao;
 
     expect(raiz.querySelector('#btnRevelar').disabled).toBe(false);
     expect(raiz.querySelector('#escutaAtivaStatus').textContent).toContain(
-      'Áudio concluído. Revele a frase'
+      'Repita em voz alta ou revele a frase'
     );
+    expect(raiz.querySelector('#btnOuvir').disabled).toBe(false);
+    expect(raiz.querySelector('#btnOuvir').textContent).toContain('Ouvir novamente');
   });
 
   test('escuta ativa informa falha de áudio e erro do navegador sem travar o botão', async () => {
@@ -367,6 +376,92 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(localStorage.getItem('progresso_estudo')).toBeNull();
   });
 
+  test('avisa que o progresso em memória pode ser perdido ao sair da página', () => {
+    settings.set('audioAutomatico', false);
+    tela = new StudyScreen('palavras', { itens: ['apple'] });
+    tela.config.quantidade = 1;
+    tela.montar(raiz);
+    clicar('#btnIniciar');
+
+    expect(raiz.querySelector('#avisoAlteracoesEstudo').hidden).toBe(false);
+    const evento = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
+  });
+
+  test('ditado esconde a frase até comparar a resposta digitada', async () => {
+    vi.useFakeTimers();
+    settings.set('audioAutomatico', false);
+    tela = new StudyScreen('frases', { itens: ['I like tea.'] });
+    tela.modoDitado = true;
+    tela.config.quantidade = 1;
+    tela.montar(raiz);
+    clicar('#btnIniciar');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(raiz.querySelector('#flashcardTexto').textContent).toContain('Ouça a frase e digite');
+    expect(raiz.textContent).not.toContain('I like tea.');
+    raiz.querySelector('#ditadoResposta').value = 'I like coffee.';
+    clicar('#btnVerificarDitado');
+
+    expect(raiz.querySelector('#ditadoFeedback').textContent).toContain('Incorretas: 1');
+    const linhaOriginal = raiz.querySelector('#ditadoFeedback .ditado-pratica__linha:first-child');
+    expect(linhaOriginal.querySelectorAll('.ditado-pratica__palavra--correta')).toHaveLength(2);
+    expect(linhaOriginal.querySelector('.ditado-pratica__palavra--incorreta').textContent).toBe(
+      'tea.'
+    );
+    expect(raiz.querySelector('#btnProximo').disabled).toBe(false);
+  });
+
+  test('quiz usa significados do arquivo e só avança após a resposta', async () => {
+    vi.useFakeTimers();
+    settings.set('audioAutomatico', false);
+    const material = criarPacote({
+      tipo: 'palavras',
+      itens: ['apple', 'bridge', 'car'],
+      significados: ['maçã', 'ponte', 'carro'],
+      revisao: null,
+    });
+    tela = new StudyScreen('palavras', { itens: material.itens, material });
+    tela.modoQuiz = true;
+    tela.config.quantidade = 1;
+    tela.montar(raiz);
+    clicar('#btnIniciar');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(raiz.querySelectorAll('[data-quiz-opcao]')).toHaveLength(3);
+    expect(raiz.querySelector('#btnProximo').disabled).toBe(true);
+    const correta = tela.quizOpcoes.findIndex((opcao) => opcao.correta);
+    raiz.querySelector(`[data-quiz-opcao="${correta}"]`).click();
+
+    expect(raiz.querySelector('#quizFeedback').textContent).toBe('Correto!');
+    expect(raiz.querySelector('#btnProximo').disabled).toBe(false);
+  });
+
+  test('quiz também permite partir do significado e escolher a palavra', async () => {
+    vi.useFakeTimers();
+    settings.set('audioAutomatico', false);
+    const material = criarPacote({
+      tipo: 'palavras',
+      itens: ['apple', 'bridge', 'car'],
+      significados: ['maçã', 'ponte', 'carro'],
+      revisao: null,
+    });
+    tela = new StudyScreen('palavras', { itens: material.itens, material });
+    tela.modoQuiz = true;
+    tela.config.quantidade = 1;
+    tela.montar(raiz);
+    raiz.querySelector('input[name="cfgDirecaoQuiz"][value="significado-palavra"]').click();
+    clicar('#btnIniciar');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(raiz.querySelector('#quizPergunta').textContent).toContain('corresponde');
+    const correta = tela.quizOpcoes.findIndex((opcao) => opcao.correta);
+    expect(tela.quizOpcoes[correta].rotulo).toBe(tela.sessao.itemAtual);
+    raiz.querySelector(`[data-quiz-opcao="${correta}"]`).click();
+    expect(raiz.querySelector('#quizFeedback').textContent).toBe('Correto!');
+  });
+
   test('itens vindos de um PDF pulam direto para a configuração', () => {
     const material = criarPacote({
       tipo: 'frases',
@@ -377,6 +472,33 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela.montar(raiz);
     expect(raiz.querySelector('#btnIniciar')).not.toBeNull();
     expect(raiz.textContent).toContain('Do PDF');
+  });
+
+  test('restaura preferências do material ao configurar um estudo de frases', () => {
+    const material = criarPacote({
+      tipo: 'frases',
+      itens: ['Good morning.'],
+      preferenciasEstudo: {
+        modo: 'shadowing',
+        repeticoes: 3,
+        pausaRepeticaoMs: 1000,
+        velocidade: 1.15,
+        audioAutomatico: false,
+      },
+    });
+    tela = new StudyScreen('frases', { itens: material.itens, material });
+    tela.montar(raiz);
+
+    expect(tela.escutaAtiva).toBe(true);
+    expect(tela.shadowingEscuta).toBe(true);
+    expect(tela.config).toMatchObject({
+      repeticoes: 3,
+      pausaRepeticaoMs: 1000,
+      velocidade: 1.15,
+      audioAutomatico: false,
+    });
+    expect(raiz.querySelector('#cfgShadowing').checked).toBe(true);
+    expect(raiz.querySelector('#cfgAudio').checked).toBe(false);
   });
 
   test('material sem revisão não mostra o selo de agenda', () => {
@@ -426,6 +548,191 @@ describe('Estudo de palavras (fluxo completo)', () => {
       revisao: { etapa: 1, intervaloDias: 3, historico: [expect.any(String)] },
     });
     await vi.waitFor(() => expect(tela.material.titulo).toBe('PDF atualizado'));
+  });
+
+  test('favoritos são separados da revisão e podem entrar em uma seção opcional do PDF', async () => {
+    vi.useFakeTimers();
+    settings.set('audioAutomatico', false);
+    tela = new StudyScreen('palavras', { itens: ['apple'] });
+    tela.config.embaralhar = false;
+    tela.montar(raiz);
+    clicar('#btnIniciar');
+    await vi.advanceTimersByTimeAsync(0);
+    clicar('#btnEncerrar');
+    clicar('#btnLista');
+
+    const favorito = raiz.querySelector('[data-favorito="0"]');
+    favorito.click();
+    expect(favorito.getAttribute('aria-pressed')).toBe('true');
+    expect(raiz.querySelector('#pdfIncluirFavoritos').checked).toBe(false);
+
+    raiz.querySelector('#pdfIncluirFavoritos').click();
+    clicar('#btnExportar');
+    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
+    expect(mocks.exportarPdfComBotao.mock.calls[0][1]).toMatchObject({
+      favoritos: [true],
+      incluirFavoritos: true,
+    });
+  });
+
+  test('marcação de frase difícil no leitor é incluída no pacote PDF', async () => {
+    const material = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      texto: 'The first sentence. The second sentence.',
+    });
+    tela = new TextScreen({ material });
+    tela.montar(raiz);
+
+    clicar('#btnMarcarTrecho');
+    expect(tela.marcacoesTexto).toEqual(new Set([0]));
+    expect(raiz.querySelector('[data-trecho="0"]').classList).toContain('leitor__trecho--revisar');
+    expect(raiz.querySelector('#btnMarcarTrecho').getAttribute('aria-pressed')).toBe('true');
+
+    clicar('#btnExportarTexto');
+    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
+    expect(mocks.exportarPdfComBotao.mock.calls[0][1].marcacoesTexto).toEqual([0]);
+  });
+
+  test('restaura preferências de leitura do texto e inclui as alterações no PDF', async () => {
+    const preferenciasEstudo = {
+      modo: 'shadowing',
+      velocidade: 1.2,
+      velocidadesEscada: [0.8, 1, 1.3],
+      pausaEntreFrasesMs: 2500,
+      repetirFrase: true,
+    };
+    const material = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      texto: 'The first sentence.',
+      preferenciasEstudo,
+    });
+    tela = new TextScreen({ material });
+    tela.montar(raiz);
+
+    expect(tela.modoShadowing).toBe(true);
+    expect(tela.velocidade).toBe(1.2);
+    expect(tela.velocidadesEscada).toEqual([0.8, 1, 1.3]);
+    expect(tela.leitor.pausaEntreTrechosMs).toBe(2500);
+    expect(tela.leitor.repetirTrecho).toBe(true);
+    expect(raiz.querySelector('#leitorShadowing').checked).toBe(true);
+
+    clicar('#btnExportarTexto');
+    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
+    expect(mocks.exportarPdfComBotao.mock.calls[0][1].preferenciasEstudo).toEqual(
+      preferenciasEstudo
+    );
+  });
+
+  test('exibe traduções alinhadas e reproduz cada par no idioma de destino', () => {
+    const material = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      idiomaDestino: 'es-ES',
+      texto: 'The first sentence. The second sentence.',
+      traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
+    });
+    const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
+    tela = new TextScreen({ material });
+    tela.montar(raiz);
+
+    expect(raiz.querySelectorAll('[data-traducao-trecho]')).toHaveLength(2);
+    expect(raiz.querySelectorAll('[data-traducao-trecho]')[0].textContent).toContain(
+      'La primera frase.'
+    );
+    raiz.querySelector('[data-ouvir-traducao="1"]').click();
+
+    expect(falar).toHaveBeenCalledWith(
+      'La segunda frase.',
+      expect.objectContaining({ idioma: 'es-ES' })
+    );
+  });
+
+  test('repete a seleção original mesmo quando ela atravessa traduções alinhadas', () => {
+    const material = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      texto: 'The first sentence. The second sentence.',
+      traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
+    });
+    tela = new TextScreen({ material });
+    tela.montar(raiz);
+    const trechos = raiz.querySelectorAll('[data-trecho]');
+    const range = document.createRange();
+    range.setStart(trechos[0].firstChild, 4);
+    range.setEnd(trechos[1].firstChild, 10);
+    const selecao = window.getSelection();
+    selecao.removeAllRanges();
+    selecao.addRange(range);
+    document.dispatchEvent(new Event('selectionchange'));
+    vi.spyOn(tela.leitor, 'tocar').mockResolvedValue();
+
+    expect(raiz.querySelector('#btnLoopSelecao').disabled).toBe(false);
+    clicar('#btnLoopSelecao');
+
+    expect(tela.leitor.loopTexto.trechos.map((trecho) => trecho.texto)).toEqual([
+      'first sentence.',
+      'The second',
+    ]);
+  });
+
+  test('avisa que alterações no texto precisam ser exportadas antes de sair', () => {
+    tela = new TextScreen();
+    tela.montar(raiz);
+
+    const area = raiz.querySelector('#textoConteudo');
+    area.value = 'A sentence to study.';
+    area.dispatchEvent(new Event('input'));
+
+    expect(raiz.querySelector('#avisoAlteracoesTexto').hidden).toBe(false);
+    const evento = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
+  });
+
+  test('escada de velocidade aceita uma velocidade independente por etapa', () => {
+    const material = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      texto: 'The first sentence.',
+    });
+    tela = new TextScreen({ material });
+    tela.montar(raiz);
+    vi.spyOn(speaker, 'desbloquear').mockImplementation(() => {});
+    const tocarEscada = vi.spyOn(tela.leitor, 'tocarEscada').mockResolvedValue();
+
+    const primeira = raiz.querySelector('[data-escada="0"]');
+    primeira.value = '0.8';
+    primeira.dispatchEvent(new Event('change'));
+    clicar('#btnEscadaVelocidade');
+
+    expect(tocarEscada).toHaveBeenCalledWith(0, [0.8, 1, 1.3]);
+    expect(tela.velocidade).not.toBe(0.8);
+  });
+
+  test('cloze escolhe uma palavra da frase atual, oculta o original e valida a resposta', () => {
+    const material = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      texto: 'The apple fell from the tree.',
+    });
+    tela = new TextScreen({ material });
+    tela.montar(raiz);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    clicar('#btnClozeFrase');
+    expect(tela.clozeSessao.frase).toBe('The apple fell from the tree.');
+    expect(tela.clozeSessao.resposta).toBeTruthy();
+    expect(raiz.querySelector('#clozePratica').hidden).toBe(false);
+    expect(raiz.querySelector('[data-trecho="0"]').getAttribute('aria-hidden')).toBe('true');
+    expect(raiz.querySelector('#clozeFrase').textContent).toContain('＿＿＿');
+
+    raiz.querySelector('#clozeResposta').value = tela.clozeSessao.resposta;
+    clicar('#clozeVerificar');
+    expect(raiz.querySelector('#clozeFeedback').textContent).toBe('Correto!');
+    clicar('#clozeFechar');
+    expect(raiz.querySelector('[data-trecho="0"]').hasAttribute('aria-hidden')).toBe(false);
   });
 
   test('palavras capturadas no leitor levam a frase de origem para o estudo', () => {

@@ -298,6 +298,33 @@ describe('TextReader', () => {
     expect(chamadas.map(({ texto }) => texto)).toEqual(['Dois.', 'Três.', 'Dois.']);
   });
 
+  test('repete continuamente um trecho arbitrário dividido em frases até cancelar', async () => {
+    const chamadas = [];
+    const manual = {
+      falar(texto, { signal }) {
+        return new Promise((resolve) => {
+          chamadas.push({ texto, resolve });
+          signal.addEventListener('abort', () => resolve(false), { once: true });
+        });
+      },
+    };
+    const leitor = new TextReader(manual);
+    leitor.pausaEntreTrechosMs = 0;
+    leitor.carregar('Um. Dois. Três. Quatro.');
+    expect(leitor.definirLoopTexto('Dois. Três.', 1)).toBe(true);
+
+    const tocando = leitor.tocar(1);
+    for (const esperado of ['Dois.', 'Três.', 'Dois.']) {
+      await vi.waitFor(() => expect(chamadas.at(-1)?.texto).toBe(esperado));
+      chamadas.at(-1).resolve(true);
+    }
+    leitor.limparLoopAB();
+    leitor.pausar();
+    await tocando;
+
+    expect(chamadas.map(({ texto }) => texto)).toEqual(['Dois.', 'Três.', 'Dois.']);
+  });
+
   test('escada toca uma frase em velocidades temporárias sem alterar a preferência', async () => {
     const velocidades = [];
     const manual = {

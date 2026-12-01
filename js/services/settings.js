@@ -1,6 +1,14 @@
 /** Preferências voláteis, disponíveis somente enquanto a página está aberta. */
 
-import { IDIOMA_PADRAO, TEMPO_PADRAO, TIPOS, VELOCIDADE_FALA, VOZES_KOKORO } from '../config.js';
+import {
+  IDIOMA_DESTINO_PADRAO,
+  IDIOMA_INTERFACE_PADRAO,
+  IDIOMA_PADRAO,
+  TEMPO_PADRAO,
+  TIPOS,
+  VELOCIDADE_FALA,
+  VOZES_KOKORO,
+} from '../config.js';
 
 const MP3_PADRAO = Object.freeze({
   vozKokoro: VOZES_KOKORO[0].id,
@@ -14,7 +22,9 @@ const MP3_PADRAO = Object.freeze({
 
 const PADRAO = Object.freeze({
   tema: null, // null = segue o sistema operacional
-  idioma: IDIOMA_PADRAO,
+  idiomaInterface: IDIOMA_INTERFACE_PADRAO,
+  idiomaOrigem: IDIOMA_PADRAO,
+  idiomaDestino: IDIOMA_DESTINO_PADRAO,
   vozes: {}, // { 'en-US': 'voiceURI' }
   audioAutomatico: true,
   velocidadeFala: VELOCIDADE_FALA.padrao,

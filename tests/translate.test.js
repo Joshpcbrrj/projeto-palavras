@@ -48,6 +48,19 @@ describe('tradutores', () => {
     );
   });
 
+  test('mantém idioma de origem e destino separados ao criar o tradutor', async () => {
+    const api = apiTranslator();
+    await obterTradutor({ idioma: 'en-US', idiomaDestino: 'es-ES', api });
+    expect(api.availability).toHaveBeenCalledWith({
+      sourceLanguage: 'en',
+      targetLanguage: 'es',
+    });
+    expect(api.create).toHaveBeenCalledWith({
+      sourceLanguage: 'en',
+      targetLanguage: 'es',
+    });
+  });
+
   test('texto: cada parágrafo e título vira uma linha traduzida, no mesmo lugar', async () => {
     const tradutor = await tradutorNavegador('en-US', { api: apiTranslator() });
     const texto = 'First paragraph.\n\nA title\n\nSecond paragraph.';
@@ -96,6 +109,45 @@ describe('exportação com tradução', () => {
     expect(r.pacote.traducao).toEqual(['[cat]', '[dog]']);
     expect(r.aviso).toBe('');
     expect(etapas).toEqual(['Traduzindo…', 'Gerando PDF…']);
+  });
+
+  test('usa o idioma de destino fornecido para traduzir o material', async () => {
+    const api = apiTranslator();
+    const resultado = await exportarMaterialPdf(palavras, { api, idiomaDestino: 'es-ES' });
+    expect(api.create).toHaveBeenCalledWith({
+      sourceLanguage: 'en',
+      targetLanguage: 'es',
+    });
+    expect(resultado.pacote).toMatchObject({
+      idiomaOrigem: 'en-US',
+      idiomaDestino: 'es-ES',
+    });
+  });
+
+  test('não reutiliza tradução de um idioma de destino diferente', async () => {
+    const pacote = criarPacote({
+      ...palavras,
+      traducao: ['gato', 'cão'],
+      idiomaDestino: 'pt-BR',
+    });
+    const api = apiTranslator();
+    const resultado = await adicionarTraducao(pacote, { api, idiomaDestino: 'es-ES' });
+    expect(resultado.pacote.traducao).toEqual(['[cat]', '[dog]']);
+    expect(resultado.pacote.idiomaDestino).toBe('es-ES');
+  });
+
+  test('não reutiliza tradução conhecida de outro destino', () => {
+    settings.set('idiomaDestino', 'es-ES');
+    const materiais = [
+      criarPacote({
+        tipo: 'palavras',
+        idioma: 'en-US',
+        idiomaDestino: 'pt-BR',
+        itens: ['cat'],
+        traducao: ['gato'],
+      }),
+    ];
+    expect(traducoesConhecidas(...materiais)).toEqual(new Map());
   });
 
   test('texto: a tradução completa vai para o pacote', async () => {

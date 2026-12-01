@@ -1,0 +1,77 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { settings } from '../js/services/settings.js';
+import { aplicarIdiomaInterface, iniciarIdiomaInterface, traduzir } from '../js/services/i18n.js';
+
+beforeEach(() => {
+  settings._resetar();
+  document.body.innerHTML = `
+    <select id="idiomaInterface">
+      <option value="pt-BR">PT</option>
+      <option value="en-US">EN</option>
+      <option value="es-ES">ES</option>
+    </select>
+    <main>
+      <p id="menu">Início</p>
+      <p id="conteudo" data-i18n-ignore>Início</p>
+      <button id="acao" aria-label="Alternar tema"></button>
+    </main>
+  `;
+});
+
+describe('idioma da interface', () => {
+  test('traduz a interface sem alterar conteúdo marcado como material do usuário', () => {
+    aplicarIdiomaInterface('en-US');
+
+    expect(document.documentElement.lang).toBe('en-US');
+    expect(document.querySelector('#idiomaInterface').value).toBe('en-US');
+    expect(document.querySelector('#menu').textContent).toBe('Home');
+    expect(document.querySelector('#conteudo').textContent).toBe('Início');
+    expect(document.querySelector('#acao').getAttribute('aria-label')).toBe('Toggle theme');
+  });
+
+  test('troca entre idiomas usando o texto de origem, sem acumular traduções', () => {
+    aplicarIdiomaInterface('en-US');
+    aplicarIdiomaInterface('es-ES');
+
+    expect(document.querySelector('#menu').textContent).toBe('Inicio');
+    expect(document.querySelector('#acao').getAttribute('aria-label')).toBe('Cambiar tema');
+  });
+
+  test('localiza nomes dos idiomas mesmo quando vêm acompanhados por bandeiras', () => {
+    expect(traduzir('🇧🇷 Português (Brasil)', 'en-US')).toBe('🇧🇷 Portuguese (Brazil)');
+  });
+
+  test('localiza rótulos acessíveis do leitor sem traduzir o material do usuário', () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<section id="leitorTexto" aria-label="Texto. Clique em uma frase para ouvir a partir dela."><span>Learning by listening</span><button aria-label="Ouvir tradução da frase 2"></button></section>'
+    );
+
+    aplicarIdiomaInterface('zh-CN');
+
+    const leitor = document.querySelector('#leitorTexto');
+    expect(leitor.getAttribute('aria-label')).toBe('文本。选择一个句子即可从此处开始聆听。');
+    expect(leitor.querySelector('button').getAttribute('aria-label')).toBe('聆听第 2 句的翻译');
+    expect(leitor.querySelector('span').textContent).toBe('Learning by listening');
+  });
+
+  test('localiza estados dinâmicos e instruções do leitor', () => {
+    expect(traduzir('Frase 2 de 5', 'en-US')).toBe('Sentence 2 of 5');
+    expect(traduzir('Testar voz', 'en-US')).toBe('Test voice');
+    expect(traduzir('📖 Estudar as palavras', 'en-US')).toBe('📖 Study words');
+    expect(traduzir('⚙️ Velocidade por etapa', 'en-US')).toBe('⚙️ Speed by stage');
+  });
+
+  test('aplica a escolha do seletor a telas renderizadas depois da troca', async () => {
+    iniciarIdiomaInterface();
+    const seletor = document.querySelector('#idiomaInterface');
+    seletor.value = 'en-US';
+    seletor.dispatchEvent(new Event('change'));
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<p>Seu material</p>');
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('main p:last-child').textContent).toBe('Your material');
+    });
+    expect(settings.get('idiomaInterface')).toBe('en-US');
+  });
+});
