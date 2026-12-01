@@ -26,7 +26,6 @@ import {
   dataISO,
 } from '../core/utils.js';
 import { speaker } from '../audio/index.js';
-import { calcularPausaShadowingMs } from '../audio/reader.js';
 import { criarRevisao, proximaRevisao, statusRevisao, tituloPadrao } from '../pdf/format.js';
 import { settings } from '../services/settings.js';
 import { ESTADOS_SESSAO, StudySession } from '../study/session.js';
@@ -78,24 +77,41 @@ export class StudyScreen {
   constructor(tipo, parametros = {}) {
     this.tipo = tipo;
     this.material = parametros.material || null;
+    const preferenciasEstudo = this.material?.preferenciasEstudo || {};
     this.conhecidas = parametros.conhecidas || new Map();
     this.texto = parametros.texto || '';
-    this.escutaAtiva = tipo === TIPOS.FRASES && Boolean(parametros.escutaAtiva);
-    this.shadowingEscuta = false;
+    this.escutaAtiva =
+      tipo === TIPOS.FRASES &&
+      (Boolean(parametros.escutaAtiva) ||
+        ['escuta-ativa', 'shadowing'].includes(preferenciasEstudo.modo));
+    this.shadowingEscuta = this.escutaAtiva && preferenciasEstudo.modo === 'shadowing';
+    this.modoDitado = tipo === TIPOS.FRASES && preferenciasEstudo.modo === 'ditado';
+    this.modoQuiz = tipo === TIPOS.PALAVRAS && preferenciasEstudo.modo === 'quiz';
+    this.direcaoQuiz = preferenciasEstudo.direcaoQuiz || 'palavra-significado';
+    this.ditadoResolvido = false;
+    this.quizResolvido = false;
+    this.quizOpcoes = [];
     this.marcacoesEscuta = new Map();
     this.escutaProntaParaRevelar = false;
     this.escutaRevelada = false;
+    this.alteracoesPendentes = false;
+    this.antesDeSair = (evento) => {
+      if (!this.alteracoesPendentes) return;
+      evento.preventDefault();
+      evento.returnValue = '';
+    };
     this.controleEscuta = null;
     this.itensDisponiveis = parametros.itens?.length ? [...parametros.itens] : [];
     this.etapa = this.itensDisponiveis.length ? 1 : 0;
 
     const prefs = settings.carregar();
     this.config = {
-      idioma: this.material?.idioma || parametros.idioma || prefs.idioma,
-      audioAutomatico: prefs.audioAutomatico,
-      repeticoes: prefs.repeticoes,
-      velocidade: prefs.velocidadeFala,
-      tempo: settings.getTempo(tipo),
+      idioma: this.material?.idioma || parametros.idioma || prefs.idiomaOrigem,
+      audioAutomatico: preferenciasEstudo.audioAutomatico ?? prefs.audioAutomatico,
+      repeticoes: preferenciasEstudo.repeticoes ?? prefs.repeticoes,
+      pausaRepeticaoMs: preferenciasEstudo.pausaRepeticaoMs ?? 450,
+      velocidade: preferenciasEstudo.velocidade ?? prefs.velocidadeFala,
+      tempo: preferenciasEstudo.pausaEntreItensSegundos ?? settings.getTempo(tipo),
       quantidade: 0,
       embaralhar: prefs.embaralhar,
     };
@@ -129,6 +145,9 @@ export class StudyScreen {
     this.progressoPorItem = associarMetadados(
       parametros.progresso || this.material?.progresso || []
     );
+    this.favoritosPorItem = new Set(
+      (this.material?.itens || []).filter((item, indice) => this.material.favoritos?.[indice])
+    );
   }
 
   get nome() {
@@ -137,6 +156,48 @@ export class StudyScreen {
 
   get nomeSingular() {
     return nomeTipo(this.tipo, { plural: false });
+  }
+
+  quizDisponivel() {
+    return (
+      this.tipo === TIPOS.PALAVRAS &&
+      new Set(
+        this.itensDisponiveis
+          .map((item) => this.significadosPorItem.get(item)?.trim())
+          .filter(Boolean)
+      ).size >= 2
+    );
+  }
+
+  criarOpcoesQuiz(item) {
+    const registros = this.itensDisponiveis
+      .map((palavra) => ({ palavra, significado: this.significadosPorItem.get(palavra)?.trim() }))
+      .filter((registro) => registro.significado);
+    const significadoCorreto = this.significadosPorItem.get(item)?.trim();
+    if (!significadoCorreto) return [];
+
+    const corretas =
+      this.direcaoQuiz === 'palavra-significado'
+        ? [{ valor: significadoCorreto, rotulo: significadoCorreto, correta: true }]
+        : [{ valor: item, rotulo: item, correta: true }];
+    const distratores =
+      this.direcaoQuiz === 'palavra-significado'
+        ? [
+            ...new Set(
+              registros
+                .map((registro) => registro.significado)
+                .filter((significado) => significado !== significadoCorreto)
+            ),
+          ].map((significado) => ({ valor: significado, rotulo: significado, correta: false }))
+        : registros
+            .filter((registro) => registro.significado !== significadoCorreto)
+            .map((registro) => ({
+              valor: registro.palavra,
+              rotulo: registro.palavra,
+              correta: false,
+            }));
+
+    return embaralhar([...corretas, ...distratores]).slice(0, 4);
   }
 
   extrair(texto) {
@@ -148,15 +209,24 @@ export class StudyScreen {
 
   montar(raiz) {
     this.raiz = raiz;
+    window.addEventListener('beforeunload', this.antesDeSair);
     this.desenhar();
   }
 
   desmontar() {
+    window.removeEventListener('beforeunload', this.antesDeSair);
     this.controleEscuta?.abort();
     this.sessao?.encerrar();
     speaker.cancelar();
     this.eventos.limpar();
     this.seletorVoz?.destruir();
+  }
+
+  definirAlteracoesPendentes(pendentes) {
+    this.alteracoesPendentes = Boolean(pendentes);
+    this.raiz?.querySelectorAll('#avisoAlteracoesEstudo').forEach((aviso) => {
+      aviso.hidden = !this.alteracoesPendentes;
+    });
   }
 
   desenhar() {
@@ -341,10 +411,43 @@ ${this.texto}</textarea
                 this.escutaAtiva
                   ? alternador({
                       id: 'cfgShadowing',
-                      rotulo: 'Pausa para shadowing',
+                      rotulo: 'Modo shadowing',
                       ajuda:
-                        'Depois de ouvir, aguarde uma pausa para repetir em voz alta antes de revelar.',
+                        'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.',
                       marcado: this.shadowingEscuta,
+                    })
+                  : ''
+              }
+              ${alternador({
+                id: 'cfgDitado',
+                rotulo: 'Modo ditado',
+                ajuda: 'Ouça a frase, digite o que entendeu e compare com o original.',
+                marcado: this.modoDitado,
+              })}
+            </div>`
+            : ''
+        }
+        ${
+          this.tipo === TIPOS.PALAVRAS
+            ? html`<div class="campo">
+              ${alternador({
+                id: 'cfgQuiz',
+                rotulo: 'Quiz de reconhecimento',
+                ajuda: this.quizDisponivel()
+                  ? 'Use os significados do arquivo; serão exibidas até quatro opções.'
+                  : 'Para usar o quiz, adicione significados a pelo menos duas palavras.',
+                marcado: this.modoQuiz,
+              })}
+              ${
+                this.modoQuiz
+                  ? segmentado({
+                      nome: 'cfgDirecaoQuiz',
+                      rotulo: 'Direção do quiz',
+                      valor: this.direcaoQuiz,
+                      opcoes: [
+                        { valor: 'palavra-significado', rotulo: 'Palavra → significado' },
+                        { valor: 'significado-palavra', rotulo: 'Significado → palavra' },
+                      ],
                     })
                   : ''
               }
@@ -374,6 +477,17 @@ ${this.texto}</textarea
               { valor: 1, rotulo: '1×' },
               { valor: 2, rotulo: '2×' },
               { valor: 3, rotulo: '3×' },
+            ],
+          })}
+          ${segmentado({
+            nome: 'cfgPausaRepeticao',
+            rotulo: 'Pausa entre repetições',
+            valor: c.pausaRepeticaoMs,
+            opcoes: [
+              { valor: 0, rotulo: '0 s' },
+              { valor: 450, rotulo: '0,45 s' },
+              { valor: 1000, rotulo: '1 s' },
+              { valor: 2000, rotulo: '2 s' },
             ],
           })}
           ${controleVelocidade({ id: 'cfgVelocidade', valor: c.velocidade })}
@@ -447,7 +561,8 @@ ${this.texto}</textarea
       const segundosPorItem =
         c.tempo +
         (c.audioAutomatico
-          ? ((this.tipo === TIPOS.FRASES ? 2.5 : 1) * c.repeticoes) / c.velocidade
+          ? ((this.tipo === TIPOS.FRASES ? 2.5 : 1) * c.repeticoes) / c.velocidade +
+            (c.pausaRepeticaoMs * Math.max(0, c.repeticoes - 1)) / 1000
           : 0);
       $('#resumoSessao', r).textContent =
         `≈ ${formatarDuracao(c.quantidade * segundosPorItem)} para ${c.quantidade} ${this.nome}`;
@@ -455,7 +570,7 @@ ${this.texto}</textarea
 
     $('#cfgIdioma', r).addEventListener('change', (e) => {
       c.idioma = e.target.value;
-      settings.set('idioma', c.idioma);
+      settings.set('idiomaOrigem', c.idioma);
       this.seletorVoz.atualizar();
     });
     this.seletorVoz = conectarSeletorVoz(
@@ -473,9 +588,30 @@ ${this.texto}</textarea
     if (this.tipo === TIPOS.FRASES) {
       $('#cfgEscutaAtiva', r).addEventListener('change', (e) => {
         this.escutaAtiva = e.target.checked;
-        if (!this.escutaAtiva) this.shadowingEscuta = false;
+        if (this.escutaAtiva) this.modoDitado = false;
+        else this.shadowingEscuta = false;
         this.desenhar();
       });
+      $('#cfgDitado', r).addEventListener('change', (e) => {
+        this.modoDitado = e.target.checked;
+        if (this.modoDitado) {
+          this.escutaAtiva = false;
+          this.shadowingEscuta = false;
+        }
+        this.desenhar();
+      });
+    }
+    if (this.tipo === TIPOS.PALAVRAS) {
+      $('#cfgQuiz', r).disabled = !this.quizDisponivel();
+      $('#cfgQuiz', r).addEventListener('change', (e) => {
+        this.modoQuiz = e.target.checked;
+        this.desenhar();
+      });
+      r.querySelectorAll('input[name="cfgDirecaoQuiz"]').forEach((input) =>
+        input.addEventListener('change', () => {
+          this.direcaoQuiz = valorSegmentado(r, 'cfgDirecaoQuiz');
+        })
+      );
     }
     if (this.tipo === TIPOS.FRASES) {
       $('#cfgShadowing', r)?.addEventListener('change', (e) => {
@@ -486,6 +622,12 @@ ${this.texto}</textarea
       input.addEventListener('change', () => {
         c.repeticoes = Number(valorSegmentado(r, 'cfgRepeticoes')) || 1;
         settings.set('repeticoes', c.repeticoes);
+        resumo();
+      })
+    );
+    r.querySelectorAll('input[name="cfgPausaRepeticao"]').forEach((input) =>
+      input.addEventListener('change', () => {
+        c.pausaRepeticaoMs = Number(valorSegmentado(r, 'cfgPausaRepeticao')) || 0;
         resumo();
       })
     );
@@ -536,6 +678,7 @@ ${this.texto}</textarea
 
   iniciarSessao(itens) {
     const c = this.config;
+    this.definirAlteracoesPendentes(true);
     this.marcacoesEscuta.clear();
     let lista = itens;
     if (!lista) {
@@ -544,6 +687,15 @@ ${this.texto}</textarea
         : this.itensDisponiveis.slice(0, c.quantidade);
       if (c.embaralhar) lista = embaralhar(lista);
     }
+    if (this.modoQuiz) {
+      lista = lista.filter((item) => this.significadosPorItem.get(item)?.trim());
+      if (!lista.length) {
+        toast.aviso('Nenhuma palavra selecionada tem significado para o quiz.');
+        return;
+      }
+    }
+    this.ditadoResolvido = false;
+    this.quizResolvido = false;
 
     this.sessao = new StudySession({
       itens: lista,
@@ -552,7 +704,7 @@ ${this.texto}</textarea
         !this.escutaAtiva && c.audioAutomatico ? this.pronunciar(item, signal) : Promise.resolve(),
       aoMostrar: (item, indice, total) => this.mostrarItem(item, indice, total),
       aoMudarEstado: (estado) => this.atualizarEstado(estado),
-      aguardarAvancoManual: this.escutaAtiva,
+      aguardarAvancoManual: this.escutaAtiva || this.modoDitado || this.modoQuiz,
       aoConcluir: () => {
         this.atualizarRevisao();
         this.irPara(3);
@@ -578,7 +730,7 @@ ${this.texto}</textarea
         }
         return false;
       }
-      if (i < c.repeticoes - 1 && !(await esperar(450, signal))) return false;
+      if (i < c.repeticoes - 1 && !(await esperar(c.pausaRepeticaoMs, signal))) return false;
     }
     return true;
   }
@@ -594,24 +746,24 @@ ${this.texto}</textarea
       speaker.desbloquear();
       const ouvida = await this.pronunciar(this.sessao.itemAtual, controle.signal);
       if (!botao.isConnected || controle.signal.aborted) return;
-      if (this.shadowingEscuta) {
-        const pausaMs = calcularPausaShadowingMs(this.sessao.itemAtual, this.config.velocidade);
-        $('#escutaAtivaStatus', this.raiz).textContent =
-          `Repita em voz alta; revelação disponível em ${Math.ceil(pausaMs / 1000)} s.`;
-        if (!(await esperar(pausaMs, controle.signal))) return;
-        if (!botao.isConnected || controle.signal.aborted) return;
-      }
       this.escutaProntaParaRevelar = true;
       $('#btnRevelar', this.raiz).disabled = false;
       $('#escutaAtivaStatus', this.raiz).textContent = ouvida
-        ? 'Áudio concluído. Revele a frase quando quiser.'
+        ? this.shadowingEscuta
+          ? 'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.'
+          : 'Áudio concluído. Revele a frase quando quiser.'
         : 'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.';
     } catch (erro) {
       if (!controle.signal.aborted) {
         toast.erro(`Não foi possível reproduzir a frase: ${erro.message}`);
       }
     } finally {
-      if (botao.isConnected) botao.disabled = false;
+      if (botao.isConnected) {
+        botao.disabled = false;
+        if (this.escutaProntaParaRevelar) {
+          botao.textContent = `🔁 Ouvir novamente ${IDIOMAS[this.config.idioma]?.bandeira || ''}`;
+        }
+      }
       if (this.controleEscuta === controle) this.controleEscuta = null;
     }
   }
@@ -619,6 +771,7 @@ ${this.texto}</textarea
   marcarEscuta(marcacao) {
     if (!this.escutaAtiva || !this.escutaRevelada || !this.sessao) return;
     this.marcacoesEscuta.set(this.sessao.indice, marcacao === 'pular' ? null : marcacao);
+    this.definirAlteracoesPendentes(true);
     this.sessao.proximo();
   }
 
@@ -631,6 +784,15 @@ ${this.texto}</textarea
     const s = this.sessao;
     return html`
       <div class="cartao estudo">
+        <p
+          class="campo__ajuda campo__ajuda--aviso"
+          id="avisoAlteracoesEstudo"
+          role="status"
+          ${this.alteracoesPendentes ? '' : html`hidden`}
+        >
+          O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
+          para guardá-lo no arquivo.
+        </p>
         <div class="estudo__topo">
           <span id="estudoContador" class="estudo__contador"
             >${this.nomeSingular} 1 de ${s.total}</span
@@ -677,6 +839,42 @@ ${this.texto}</textarea
                       Continuar sem classificar
                     </button>
                   </div>
+                </div>
+              `
+              : ''
+          }
+          ${
+            this.modoDitado
+              ? html`
+                <div class="ditado-pratica" id="ditadoPratica">
+                  <p>Ouça a frase e digite o que entendeu.</p>
+                  <label class="campo__rotulo" for="ditadoResposta">Sua resposta</label>
+                  <textarea id="ditadoResposta" class="input input--area" rows="3"></textarea>
+                  <div class="acoes acoes--centro">
+                    <button type="button" class="btn btn--secundario" id="btnVerificarDitado">
+                      Comparar
+                    </button>
+                    <button type="button" class="btn btn--fantasma" id="btnRevelarDitado">
+                      Revelar resposta
+                    </button>
+                  </div>
+                  <div id="ditadoFeedback" aria-live="polite"></div>
+                </div>
+              `
+              : ''
+          }
+          ${
+            this.modoQuiz
+              ? html`
+                <div class="quiz-pratica" id="quizPratica">
+                  <p id="quizPergunta"></p>
+                  <div
+                    class="quiz-pratica__opcoes"
+                    id="quizOpcoes"
+                    role="group"
+                    aria-label="Opções de resposta"
+                  ></div>
+                  <p id="quizFeedback" aria-live="polite"></p>
                 </div>
               `
               : ''
@@ -775,6 +973,16 @@ ${this.texto}</textarea
         if (botao) this.marcarEscuta(botao.dataset.escuta);
       });
     }
+    if (this.modoDitado) {
+      $('#btnVerificarDitado', r).addEventListener('click', () => this.verificarDitado());
+      $('#btnRevelarDitado', r).addEventListener('click', () => this.revelarDitado());
+    }
+    if (this.modoQuiz) {
+      $('#quizOpcoes', r).addEventListener('click', (e) => {
+        const botao = e.target.closest('[data-quiz-opcao]');
+        if (botao) this.responderQuiz(Number(botao.dataset.quizOpcao));
+      });
+    }
     conectarVelocidade(r, 'estVelocidade', (v) => {
       this.config.velocidade = v;
       settings.set('velocidadeFala', v);
@@ -812,8 +1020,12 @@ ${this.texto}</textarea
     this.controleEscuta?.abort();
     const texto = $('#flashcardTexto', this.raiz);
     if (!texto) return;
-    texto.textContent =
-      this.tipo === TIPOS.PALAVRAS ? item.toLocaleUpperCase(this.config.idioma) : item;
+    texto.hidden = this.modoQuiz;
+    texto.textContent = this.modoDitado
+      ? 'Ouça a frase e digite o que entendeu.'
+      : this.tipo === TIPOS.PALAVRAS
+        ? item.toLocaleUpperCase(this.config.idioma)
+        : item;
     texto.dataset.tamanho =
       item.length > 120 ? 'pp' : item.length > 60 ? 'p' : item.length > 14 ? 'm' : 'g';
     texto.classList.remove('flashcard__texto--entrada');
@@ -834,6 +1046,8 @@ ${this.texto}</textarea
     if (this.escutaAtiva) {
       this.escutaProntaParaRevelar = false;
       this.escutaRevelada = false;
+      $('#btnOuvir', this.raiz).textContent =
+        `🔊 Ouvir ${IDIOMAS[this.config.idioma]?.bandeira || ''}`;
       texto.textContent = 'Ouça a frase e tente compreendê-la.';
       $('#btnRevelar', this.raiz).disabled = true;
       $('#btnRevelar', this.raiz).setAttribute('aria-expanded', 'false');
@@ -841,10 +1055,141 @@ ${this.texto}</textarea
       $('#escutaAtivaStatus', this.raiz).textContent = '';
       $('#btnProximo', this.raiz).disabled = !this.marcacoesEscuta.has(indice);
     }
+    if (this.modoDitado) {
+      this.ditadoResolvido = false;
+      $('#ditadoResposta', this.raiz).value = '';
+      $('#ditadoFeedback', this.raiz).replaceChildren();
+      $('#btnProximo', this.raiz).disabled = true;
+    }
+    if (this.modoQuiz) {
+      this.quizResolvido = false;
+      this.quizOpcoes = this.criarOpcoesQuiz(item);
+      $('#quizPergunta', this.raiz).textContent = this.perguntaQuiz(item);
+      this.renderizarOpcoesQuiz();
+      $('#quizFeedback', this.raiz).textContent = '';
+      $('#btnProximo', this.raiz).disabled = true;
+    }
+  }
+
+  perguntaQuiz(item) {
+    if (this.direcaoQuiz === 'palavra-significado') {
+      return `Qual é o significado de ${item.toLocaleUpperCase(this.config.idioma)}?`;
+    }
+    return `Qual palavra corresponde a “${this.significadosPorItem.get(item)}”?`;
+  }
+
+  renderizarOpcoesQuiz() {
+    const opcoes = $('#quizOpcoes', this.raiz);
+    if (!opcoes) return;
+    render(
+      opcoes,
+      html`${this.quizOpcoes.map(
+        (opcao, indice) => html`
+          <button type="button" class="btn btn--secundario" data-quiz-opcao="${indice}">
+            ${opcao.rotulo}
+          </button>
+        `
+      )}`
+    );
+  }
+
+  responderQuiz(indice) {
+    if (this.quizResolvido) return;
+    const selecionada = this.quizOpcoes[indice];
+    if (!selecionada) return;
+    this.quizResolvido = true;
+    this.definirAlteracoesPendentes(true);
+    const botoes = $('#quizOpcoes', this.raiz).querySelectorAll('[data-quiz-opcao]');
+    botoes.forEach((botao, i) => {
+      botao.disabled = true;
+      if (this.quizOpcoes[i].correta) botao.classList.add('quiz-pratica__correta');
+      else if (i === indice) botao.classList.add('quiz-pratica__incorreta');
+    });
+    $('#quizFeedback', this.raiz).textContent = selecionada.correta
+      ? 'Correto!'
+      : `Resposta correta: ${this.quizOpcoes.find((opcao) => opcao.correta)?.rotulo || ''}`;
+    $('#btnProximo', this.raiz).disabled = false;
+  }
+
+  verificarDitado() {
+    if (this.ditadoResolvido) return;
+    const resposta = $('#ditadoResposta', this.raiz).value.trim();
+    if (!resposta) {
+      toast.aviso('Digite o que você ouviu antes de comparar.');
+      return;
+    }
+    this.ditadoResolvido = true;
+    this.definirAlteracoesPendentes(true);
+    this.mostrarComparacaoDitado(resposta);
+    $('#btnProximo', this.raiz).disabled = false;
+  }
+
+  revelarDitado() {
+    if (this.ditadoResolvido) return;
+    this.ditadoResolvido = true;
+    this.definirAlteracoesPendentes(true);
+    this.mostrarComparacaoDitado($('#ditadoResposta', this.raiz).value.trim(), true);
+    $('#btnProximo', this.raiz).disabled = false;
+  }
+
+  mostrarComparacaoDitado(resposta, revelada = false) {
+    const esperado = this.sessao.itemAtual;
+    const normalizar = (palavra) =>
+      palavra
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLocaleLowerCase(this.config.idioma)
+        .replace(/[^\p{L}\p{N}'’-]/gu, '');
+    const palavrasEsperadas = esperado.split(/\s+/u);
+    const palavrasDigitadas = resposta ? resposta.split(/\s+/u) : [];
+    const estadosEsperados = palavrasEsperadas.map((palavra, indice) => {
+      if (!palavrasDigitadas[indice]) return 'ausente';
+      return normalizar(palavra) === normalizar(palavrasDigitadas[indice])
+        ? 'correta'
+        : 'incorreta';
+    });
+    const estadosDigitados = palavrasDigitadas.map((palavra, indice) =>
+      estadosEsperados[indice] === 'correta' ? 'correta' : 'incorreta'
+    );
+    const corretas = estadosEsperados.filter((estado) => estado === 'correta').length;
+    const ausentes = estadosEsperados.filter((estado) => estado === 'ausente').length;
+    const incorretas = estadosDigitados.filter((estado) => estado === 'incorreta').length;
+    const resultado = $('#ditadoFeedback', this.raiz);
+    resultado.replaceChildren();
+
+    const adicionarLinha = (rotulo, palavras, estados) => {
+      const linha = document.createElement('p');
+      linha.className = 'ditado-pratica__linha';
+      const titulo = document.createElement('strong');
+      titulo.textContent = `${rotulo}: `;
+      linha.append(titulo);
+      if (!palavras.length) {
+        linha.append(document.createTextNode('—'));
+      } else {
+        palavras.forEach((palavra, indice) => {
+          if (indice) linha.append(document.createTextNode(' '));
+          const trecho = document.createElement('span');
+          trecho.className = `ditado-pratica__palavra ditado-pratica__palavra--${estados[indice]}`;
+          trecho.textContent = palavra;
+          linha.append(trecho);
+        });
+      }
+      resultado.append(linha);
+    };
+
+    adicionarLinha('Original', palavrasEsperadas, estadosEsperados);
+    adicionarLinha('Sua resposta', palavrasDigitadas, estadosDigitados);
+    const resumo = document.createElement('p');
+    resumo.textContent = revelada
+      ? 'Resposta revelada.'
+      : `Corretas: ${corretas} · Ausentes: ${ausentes} · Incorretas: ${incorretas}`;
+    resultado.append(resumo);
   }
 
   avancarEstudo() {
     if (this.escutaAtiva && !this.marcacoesEscuta.has(this.sessao.indice)) return;
+    if (this.modoDitado && !this.ditadoResolvido) return;
+    if (this.modoQuiz && !this.quizResolvido) return;
     this.sessao.proximo();
   }
 
@@ -898,6 +1243,15 @@ ${this.texto}</textarea
 
     return html`
       <div class="cartao resultado">
+        <p
+          class="campo__ajuda campo__ajuda--aviso"
+          id="avisoAlteracoesEstudo"
+          role="status"
+          ${this.alteracoesPendentes ? '' : html`hidden`}
+        >
+          O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
+          para guardá-lo no arquivo.
+        </p>
         <div class="resultado__emoji" aria-hidden="true">${completo ? '🎉' : '👏'}</div>
         <h3 class="resultado__titulo">${completo ? 'Estudo concluído!' : 'Sessão encerrada'}</h3>
         <div class="estatisticas">
@@ -990,6 +1344,12 @@ ${this.texto}</textarea
             >
           </div>
         </div>
+        ${alternador({
+          id: 'pdfIncluirFavoritos',
+          rotulo: 'Incluir seção “Minhas palavras importantes” no PDF',
+          ajuda: 'Marque palavras ou frases importantes na lista de estudo.',
+          marcado: Boolean(this.material?.incluirFavoritos),
+        })}
         ${alternadorTraducao(this.config.idioma)}
         ${botoesExportacao('btnExportar')}
         <button type="button" class="btn btn--fantasma" id="btnExportarTsv">
@@ -1021,6 +1381,16 @@ ${this.texto}</textarea
               <li class="lista-itens__item">
                 <span class="lista-itens__numero">${i + 1}</span>
                 <span class="lista-itens__texto">${item}</span>
+                <button
+                  type="button"
+                  class="btn btn--fantasma btn--icone btn--pequeno"
+                  data-favorito="${i}"
+                  aria-pressed="${this.favoritosPorItem.has(item)}"
+                  aria-label="${this.favoritosPorItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}"
+                  title="${this.favoritosPorItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}"
+                >
+                  ${this.favoritosPorItem.has(item) ? '★' : '☆'}
+                </button>
                 <button
                   type="button"
                   class="btn btn--fantasma btn--icone btn--pequeno"
@@ -1071,6 +1441,7 @@ ${this.texto}</textarea
       this.conhecidas = new Map();
       this.titulo = '';
       this.contextosPorItem.clear();
+      this.favoritosPorItem.clear();
       this.itensDisponiveis = [];
       this.irPara(0);
     });
@@ -1083,6 +1454,23 @@ ${this.texto}</textarea
       botaoLista.textContent = `${lista.hidden ? '📋 Ver' : '📋 Ocultar'} ${this.nome}`;
     });
     lista.addEventListener('click', (e) => {
+      const favorito = e.target.closest('[data-favorito]');
+      if (favorito) {
+        const item = vistos[Number(favorito.dataset.favorito)];
+        if (!item) return;
+        if (this.favoritosPorItem.has(item)) this.favoritosPorItem.delete(item);
+        else this.favoritosPorItem.add(item);
+        this.definirAlteracoesPendentes(true);
+        const marcado = this.favoritosPorItem.has(item);
+        favorito.setAttribute('aria-pressed', String(marcado));
+        favorito.setAttribute(
+          'aria-label',
+          `${marcado ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}`
+        );
+        favorito.title = marcado ? 'Remover dos favoritos' : 'Marcar como favorito';
+        favorito.textContent = marcado ? '★' : '☆';
+        return;
+      }
       const botao = e.target.closest('[data-ouvir]');
       if (botao) this.pronunciar(vistos[Number(botao.dataset.ouvir)]);
     });
@@ -1096,6 +1484,7 @@ ${this.texto}</textarea
         ? this.significadosPorItem
         : this.notasPorItem;
       destino.set(item, entrada.value);
+      this.definirAlteracoesPendentes(true);
     });
 
     ligarAlternadorTraducao(r);
@@ -1133,10 +1522,32 @@ ${this.texto}</textarea
         tipo: this.tipo,
         titulo: $('#pdfTitulo', r).value.trim() || tituloPadrao(this.tipo),
         idioma: this.config.idioma,
+        idiomaInterface: settings.get('idiomaInterface'),
         itens,
         ...(contextos.some(Boolean) ? { contextos } : {}),
         significados: itens.map((item) => this.significadosPorItem.get(item) || ''),
         notas: itens.map((item) => this.notasPorItem.get(item) || ''),
+        favoritos: itens.map((item) => this.favoritosPorItem.has(item)),
+        preferenciasEstudo: {
+          modo: this.modoQuiz
+            ? 'quiz'
+            : this.modoDitado
+              ? 'ditado'
+              : this.escutaAtiva
+                ? this.shadowingEscuta
+                  ? 'shadowing'
+                  : 'escuta-ativa'
+                : 'flashcards',
+          repeticoes: this.config.repeticoes,
+          pausaRepeticaoMs: this.config.pausaRepeticaoMs,
+          pausaEntreItensSegundos: this.config.tempo,
+          velocidade: this.config.velocidade,
+          audioAutomatico: this.config.audioAutomatico,
+          ...(this.modoQuiz ? { direcaoQuiz: this.direcaoQuiz } : {}),
+        },
+        incluirFavoritos:
+          Boolean($('#pdfIncluirFavoritos', r)?.checked) &&
+          itens.some((item) => this.favoritosPorItem.has(item)),
         ...(progresso.some(Boolean) ? { progresso } : {}),
         revisao: dias
           ? criarRevisao({
@@ -1152,6 +1563,7 @@ ${this.texto}</textarea
       if (!resultado) return;
       this.material = resultado.pacote;
       this.titulo = resultado.pacote.titulo;
+      this.definirAlteracoesPendentes(resultado.pacote.itens.length < this.itensDisponiveis.length);
     };
 
     $('#btnExportarMp3', r).addEventListener('click', () => abrirExportacaoMp3(dadosExportacao()));

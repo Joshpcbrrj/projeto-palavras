@@ -8,6 +8,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['js/**/*.js'],
+      // This browser-only entry point imports Kokoro directly from a CDN; its runtime has unit tests.
+      exclude: ['js/audio/export/kokoro-worker.js'],
       reporter: ['text', 'lcovonly', 'json-summary'],
       // Avoid deleting stale HTML reports with inaccessible ACLs on Windows.
       clean: false,

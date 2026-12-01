@@ -438,6 +438,46 @@
   border-top: 1px solid var(--borda);
 }
 
+.ditado-pratica,
+.quiz-pratica {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 38rem);
+}
+
+.ditado-pratica__linha {
+  margin: 0.4rem 0;
+  line-height: 1.7;
+}
+
+.ditado-pratica__palavra {
+  border-radius: 0.25rem;
+  padding: 0.05rem 0.15rem;
+}
+
+.ditado-pratica__palavra--correta,
+.quiz-pratica__correta {
+  background: var(--sucesso-suave);
+  color: var(--sucesso-texto);
+}
+
+.ditado-pratica__palavra--ausente {
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+}
+
+.ditado-pratica__palavra--incorreta,
+.quiz-pratica__incorreta {
+  background: var(--perigo-suave);
+  color: var(--perigo-texto);
+}
+
+.quiz-pratica__opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+}
+
 /* ---------------------------------------------------------------- Resultado */
 
 .resultado {
@@ -614,6 +654,29 @@
   outline-offset: 3px;
 }
 
+.leitor__traducao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.9rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid var(--borda);
+  color: var(--texto-2);
+  font-size: 0.92em;
+  line-height: 1.55;
+  white-space: normal;
+}
+
+.leitor__traducao > span {
+  flex: 1;
+}
+
+.leitor__traducao--atual {
+  border-left-color: var(--primaria);
+  background: var(--primaria-suave);
+  color: var(--primaria-texto);
+}
+
 .leitor__loop {
   margin: 0.75rem 0 0.25rem;
 }
@@ -622,6 +685,42 @@
 .leitor__trecho--atual:hover {
   background: var(--destaque-leitura);
   color: var(--destaque-leitura-texto);
+}
+
+.leitor__trecho--revisar,
+.leitor__trecho--revisar:hover {
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+}
+
+.leitor__trecho--revisar.leitor__trecho--atual,
+.leitor__trecho--revisar.leitor__trecho--atual:hover {
+  outline: 2px solid var(--aviso-texto);
+  outline-offset: 2px;
+}
+
+.leitor__trecho--cloze-oculto {
+  color: transparent;
+  background: var(--primaria-suave);
+  user-select: none;
+}
+
+.leitor__revisao {
+  margin-top: 0.75rem;
+}
+
+.leitor__velocidades {
+  margin: 0.75rem 0;
+}
+
+.leitor__escada {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .leitor__vocabulario {

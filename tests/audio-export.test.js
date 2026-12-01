@@ -19,7 +19,12 @@ import {
 import { escolherDispositivo, KokoroMotor } from '../js/audio/export/engines.js';
 import { adicionarMetadadosId3 } from '../js/audio/export/id3.js';
 import { iniciarWorkerMp3 } from '../js/audio/export/mp3-worker-runtime.js';
-import { _limparCacheAudio, gerarMp3, nomeArquivoMp3 } from '../js/audio/export/index.js';
+import {
+  _limparCacheAudio,
+  criarMotor,
+  gerarMp3,
+  nomeArquivoMp3,
+} from '../js/audio/export/index.js';
 
 let workerAnterior;
 const workersDeTeste = [];
@@ -64,6 +69,7 @@ describe('planejamento do áudio', () => {
   test('separa falante e fala', () => {
     expect(separarFalante('Anna: Hi, Ben!')).toEqual({ falante: 'Anna', fala: 'Hi, Ben!' });
     expect(separarFalante('Just a sentence.')).toBeNull();
+    expect(separarFalante(null)).toBeNull();
     expect(separarFalante('Note: this is not')).toEqual({ falante: 'Note', fala: 'this is not' });
   });
 
@@ -135,6 +141,20 @@ describe('planejamento do áudio', () => {
     ]);
     expect(estimarDuracao(plano)).toBeGreaterThan(2);
   });
+
+  test('diálogos ignoram linhas sem falante e shadowing alonga pausa entre frases', () => {
+    const dialogo = planejarAudio({
+      tipo: 'texto',
+      texto: 'Anna: Hi.\n(door closes)\nBen: Hello.',
+    });
+    expect(dialogo.map((trecho) => trecho.texto)).toEqual(['Hi.', 'Hello.']);
+
+    const shadowing = planejarAudio(
+      { tipo: 'texto', texto: 'Listen carefully. Repeat this.' },
+      { pausaShadowing: true, pausaMs: 1200 }
+    );
+    expect(shadowing[0].pausaDepoisMs).toBe(1200);
+  });
 });
 
 describe('MP3', () => {
@@ -144,6 +164,18 @@ describe('MP3', () => {
     ]);
     expect(reamostrar(new Float32Array(48000), 48000, 24000)).toHaveLength(24000);
     expect(aparar(new Float32Array([0, 0, 0.5, 0.5, 0, 0]), 0.1).length).toBeLessThanOrEqual(6);
+  });
+
+  test('normalizar deixa PCM vazio intacto e limita picos altos', () => {
+    const vazio = new Float32Array();
+    expect(nivelar(vazio)).toBe(vazio);
+
+    const limitado = nivelar(new Float32Array(24000).fill(0.9), {
+      alvoDb: 0,
+      maxGanhoDb: 20,
+      teto: 0.89,
+    });
+    expect(Math.max(...limitado)).toBeLessThan(0.89);
   });
 
   test('gera um arquivo MP3 válido com áudio e silêncio', async () => {
@@ -184,6 +216,65 @@ describe('MP3', () => {
       })
     );
     expect(workersDeTeste).toHaveLength(1);
+    expect(workersDeTeste[0].terminado).toBe(true);
+  });
+
+  test('usa Date.now quando performance.now não está disponível', async () => {
+    vi.stubGlobal('performance', undefined);
+    try {
+      const resultado = await gerarMp3(
+        { tipo: 'palavras', itens: ['clock'] },
+        {
+          motor: {
+            carregar: async () => {},
+            sintetizar: async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 }),
+          },
+          vozes: ['af_heart'],
+          pausaMs: 0,
+        }
+      );
+
+      expect(resultado.tempos.totalMs).toEqual(expect.any(Number));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  test('marca modelo carregado e reutiliza a voz principal se faltar a voz secundária', async () => {
+    const motor = {
+      carregado: Promise.resolve(),
+      carregar: async () => {},
+      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+    };
+    const resultado = await gerarMp3(
+      { tipo: 'texto', texto: 'Anna: Hi.\nBen: Hello.' },
+      { motor, vozes: ['af_heart', ''], pausaMs: 0 }
+    );
+
+    expect(motor.sintetizar.mock.calls.map(([, opcoes]) => opcoes.voz)).toEqual([
+      'af_heart',
+      'af_heart',
+    ]);
+    expect(resultado.tempos.estadoModelo).toBe('quente');
+  });
+
+  test('avisa quando cada trecho fica pronto e respeita cancelamento entre trechos', async () => {
+    const controle = new AbortController();
+    const motor = {
+      carregar: vi.fn(async () => {}),
+      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+    };
+    const aoTrecho = vi.fn(() => controle.abort());
+
+    await expect(
+      gerarMp3(
+        { tipo: 'palavras', itens: ['one', 'two'] },
+        { motor, vozes: ['af_heart'], pausaMs: 0, signal: controle.signal, aoTrecho }
+      )
+    ).rejects.toMatchObject({ name: 'AbortError' });
+
+    expect(aoTrecho).toHaveBeenCalledOnce();
+    expect(motor.sintetizar).toHaveBeenCalledOnce();
     expect(workersDeTeste[0].terminado).toBe(true);
   });
 
@@ -370,6 +461,7 @@ describe('MP3', () => {
     expect(nomeArquivoMp3({ tipo: 'palavras', titulo: 'Lição 1' }, data)).toBe(
       'palavras_licao-1_2026-10-18_09h05.mp3'
     );
+    expect(nomeArquivoMp3({}, data)).toBe('audio_audio_2026-10-18_09h05.mp3');
   });
 });
 
@@ -385,6 +477,39 @@ describe('motores de voz', () => {
         },
       })
     ).resolves.toBe('wasm');
+  });
+
+  test('recusa síntese já cancelada sem enviar mensagem ao Worker', async () => {
+    const worker = { postMessage: vi.fn(), terminate: vi.fn() };
+    const motor = new KokoroMotor({ criarWorker: () => worker });
+    const controle = new AbortController();
+    controle.abort();
+
+    await expect(motor.sintetizar('Hello', { signal: controle.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(worker.postMessage).not.toHaveBeenCalled();
+  });
+
+  test('cancelar uma espera compartilhada rejeita o carregamento e encerra o Worker', async () => {
+    const worker = { postMessage: vi.fn(), terminate: vi.fn() };
+    const motor = new KokoroMotor({ criarWorker: () => worker });
+    const carregamento = motor.carregar();
+    await vi.waitFor(() => expect(worker.postMessage).toHaveBeenCalledOnce());
+    const controle = new AbortController();
+    const esperaCompartilhada = motor.carregar(undefined, controle.signal);
+    controle.abort();
+
+    await expect(esperaCompartilhada).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(carregamento).rejects.toMatchObject({ name: 'AbortError' });
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  test('descarta o motor compartilhado depois de destruído', () => {
+    const primeiro = criarMotor();
+    expect(criarMotor()).toBe(primeiro);
+    primeiro.destruir();
+    expect(criarMotor()).not.toBe(primeiro);
   });
 
   test('Kokoro: conversa com o worker, informa o download e repassa erros', async () => {
@@ -440,6 +565,27 @@ describe('motores de voz', () => {
     expect(motor.pendentes.size).toBe(0);
   });
 
+  test('mantém o backend solicitado e identifica falha de carregamento WebGPU', async () => {
+    const worker = {
+      postMessage: vi.fn((mensagem) => {
+        queueMicrotask(() =>
+          worker.onmessage({
+            data: { tipo: 'erro', id: mensagem.id, mensagem: 'inicialização falhou' },
+          })
+        );
+      }),
+      terminate: vi.fn(),
+    };
+    const motor = new KokoroMotor({ criarWorker: () => worker, dispositivo: 'webgpu' });
+
+    await expect(motor.carregar()).rejects.toThrow('inicialização falhou');
+    expect(worker.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ tipo: 'carregar', dispositivo: 'webgpu' })
+    );
+    expect(motor.falhaCarregamentoWebgpu).toBe(true);
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
   test('abortar síntese termina o Worker de voz sem esperar a geração', async () => {
     class WorkerComSintesePendente {
       postMessage(mensagem) {
@@ -490,5 +636,53 @@ describe('motores de voz', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  test('aborta imediatamente o carregamento compartilhado com sinal já cancelado', async () => {
+    const worker = { postMessage: vi.fn(), terminate: vi.fn() };
+    const motor = new KokoroMotor({ criarWorker: () => worker });
+    const carregamento = motor.carregar();
+    await vi.waitFor(() => expect(worker.postMessage).toHaveBeenCalledOnce());
+    const controle = new AbortController();
+    controle.abort();
+
+    await expect(motor.carregar(undefined, controle.signal)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    await expect(carregamento).rejects.toMatchObject({ name: 'AbortError' });
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  test('aceita progresso sem callback e reutiliza um modelo já carregado', async () => {
+    const worker = {
+      postMessage(mensagem) {
+        queueMicrotask(() => {
+          this.onmessage({
+            data: { tipo: 'progresso', id: mensagem.id, arquivo: 'model', carregado: 1, total: 1 },
+          });
+          this.onmessage({ data: { tipo: 'pronto', id: mensagem.id } });
+        });
+      },
+      terminate: vi.fn(),
+    };
+    const motor = new KokoroMotor({ criarWorker: () => worker });
+    const carregamento = motor.carregar();
+    await carregamento;
+    expect(motor.carregar()).toBe(carregamento);
+    const controle = new AbortController();
+    expect(motor.carregar(undefined, controle.signal)).toBe(carregamento);
+  });
+
+  test('rejeita quando o Worker não aceita a mensagem de carregamento', async () => {
+    const worker = {
+      postMessage: () => {
+        throw new Error('Worker indisponível');
+      },
+      terminate: vi.fn(),
+    };
+    const motor = new KokoroMotor({ criarWorker: () => worker });
+
+    await expect(motor.carregar()).rejects.toThrow('Worker indisponível');
+    expect(worker.terminate).toHaveBeenCalledOnce();
   });
 });

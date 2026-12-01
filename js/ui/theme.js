@@ -4,6 +4,7 @@
  */
 
 import { settings } from '../services/settings.js';
+import { traduzir } from '../services/i18n.js';
 
 const CORES_BARRA = { light: '#6d28d9', dark: '#0f172a' };
 
@@ -22,7 +23,7 @@ function aplicar(tema) {
   if (botao) {
     const escuro = tema === 'dark';
     botao.setAttribute('aria-pressed', String(escuro));
-    botao.setAttribute('aria-label', escuro ? 'Ativar modo claro' : 'Ativar modo escuro');
+    botao.setAttribute('aria-label', traduzir(escuro ? 'Ativar modo claro' : 'Ativar modo escuro'));
     botao.title = escuro ? 'Modo claro' : 'Modo escuro';
   }
 }

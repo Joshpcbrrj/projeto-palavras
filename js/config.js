@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.11.1',
+  versao: '3.11.2',
 });
 
 export const TIPOS = Object.freeze({
@@ -54,6 +54,18 @@ export const IDIOMAS = Object.freeze({
 
 /** O app é voltado ao estudo de inglês: este é o idioma de estudo padrão. */
 export const IDIOMA_PADRAO = 'en-US';
+export const IDIOMA_INTERFACE_PADRAO = 'pt-BR';
+export const IDIOMA_DESTINO_PADRAO = 'pt-BR';
+export const IDIOMAS_INTERFACE = Object.freeze({
+  'pt-BR': { nome: 'Português', codigo: 'PT' },
+  'en-US': { nome: 'English', codigo: 'EN' },
+  'es-ES': { nome: 'Español', codigo: 'ES' },
+  'fr-FR': { nome: 'Français', codigo: 'FR' },
+  'ja-JP': { nome: '日本語', codigo: 'JA' },
+  'zh-CN': { nome: '简体中文', codigo: 'ZH' },
+  'ru-RU': { nome: 'Русский', codigo: 'RU' },
+  'it-IT': { nome: 'Italiano', codigo: 'IT' },
+});
 
 /** Bibliotecas carregadas sob demanda (somente quando o recurso é usado). */
 export const CDN = Object.freeze({

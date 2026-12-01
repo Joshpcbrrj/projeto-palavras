@@ -277,6 +277,8 @@ a {
   height: 44px;
   display: flex;
   align-items: center;
+  gap: 0.2rem;
+  padding-left: 0.55rem;
   border: 1px solid var(--borda);
   border-radius: 12px;
   background: var(--superficie);
@@ -286,8 +288,9 @@ a {
 
 .idioma-topo select {
   height: 100%;
+  width: 3.5rem;
   border: 0;
-  padding: 0 0.8rem;
+  padding: 0 0.35rem;
   background: transparent;
   color: var(--texto);
   font-weight: 800;
@@ -395,6 +398,43 @@ a {
 
   .conteudo {
     padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 380px) {
+  .topo {
+    gap: 0.5rem;
+    padding-right: 0.65rem;
+    padding-left: 0.65rem;
+  }
+
+  .marca {
+    gap: 0.45rem;
+  }
+
+  .marca__logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .marca__nome {
+    font-size: 1.05rem;
+  }
+
+  .marca__slogan {
+    font-size: 0.72rem;
+  }
+
+  .topo__acoes {
+    gap: 0.35rem;
+  }
+
+  .idioma-topo {
+    padding-left: 0.35rem;
+  }
+
+  .idioma-topo select {
+    width: 3rem;
   }
 }
 

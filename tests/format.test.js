@@ -58,6 +58,32 @@ describe('pacote de dados', () => {
     expect(p.id).toBeTruthy();
   });
 
+  test('mantém idioma de origem e destino separados e lê pacotes antigos', () => {
+    const pacote = criarPacote({
+      tipo: 'frases',
+      idioma: 'en-US',
+      idiomaDestino: 'es-ES',
+      itens: ['Hello.'],
+    });
+    expect(pacote).toMatchObject({
+      idioma: 'en-US',
+      idiomaOrigem: 'en-US',
+      idiomaDestino: 'es-ES',
+    });
+    expect(
+      validarPacote({
+        app: 'aprendendo-palavras',
+        tipo: 'texto',
+        idioma: 'fr-FR',
+        texto: 'Bonjour.',
+      })
+    ).toMatchObject({
+      idioma: 'fr-FR',
+      idiomaOrigem: 'fr-FR',
+      idiomaDestino: 'pt-BR',
+    });
+  });
+
   test('preserva metadados opcionais válidos e ignora os inválidos', () => {
     const pacote = validarPacote({
       app: 'aprendendo-palavras',
@@ -117,6 +143,85 @@ describe('pacote de dados', () => {
       { revisadoEm: '2026-11-30', revisarEm: '2026-12-01', nivel: 'fraca' },
       null,
     ]);
+  });
+
+  test('preserva favoritos e marcações de texto válidas sem perder alinhamento', () => {
+    const frases = criarPacote({
+      tipo: 'frases',
+      itens: ['first', '', 'third'],
+      favoritos: [true, false, true],
+      incluirFavoritos: true,
+    });
+    expect(frases.favoritos).toEqual([true, true]);
+    expect(frases.incluirFavoritos).toBe(true);
+
+    const texto = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      texto: 'First sentence. Second sentence.',
+      marcacoesTexto: [1, 1, -1, 2, '0'],
+    });
+    expect(texto.marcacoesTexto).toEqual([1]);
+  });
+
+  test('preserva preferências de estudo válidas e descarta opções fora dos limites', () => {
+    const pacote = criarPacote({
+      tipo: 'frases',
+      itens: ['Hello.'],
+      preferenciasEstudo: {
+        modo: 'ditado',
+        repeticoes: 3,
+        pausaRepeticaoMs: 1000,
+        pausaEntreItensSegundos: 2.5,
+        velocidade: 1.2,
+        audioAutomatico: false,
+        velocidadesEscada: [0.7, 1, 1.3],
+        repetirFrase: true,
+        pausaEntreFrasesMs: 2500,
+        direcaoQuiz: 'modo-inválido',
+        extra: 'ignorar',
+      },
+    });
+
+    expect(pacote.preferenciasEstudo).toEqual({
+      modo: 'ditado',
+      repeticoes: 3,
+      pausaRepeticaoMs: 1000,
+      pausaEntreItensSegundos: 2.5,
+      velocidade: 1.2,
+      audioAutomatico: false,
+      velocidadesEscada: [0.7, 1, 1.3],
+      repetirFrase: true,
+      pausaEntreFrasesMs: 2500,
+    });
+    expect(
+      validarPacote({
+        app: 'aprendendo-palavras',
+        tipo: 'palavras',
+        itens: ['casa'],
+        preferenciasEstudo: { modo: 'invasivo', repeticoes: 0, velocidade: 9 },
+      })
+    ).not.toHaveProperty('preferenciasEstudo');
+  });
+
+  test('preserva apenas traduções alinhadas ao número de trechos do texto', () => {
+    const pacote = criarPacote({
+      tipo: 'texto',
+      idioma: 'en-US',
+      idiomaDestino: 'es-ES',
+      texto: 'The first sentence. The second sentence.',
+      traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
+    });
+
+    expect(pacote.traducaoAlinhada).toEqual(['La primera frase.', 'La segunda frase.']);
+    expect(
+      criarPacote({
+        tipo: 'texto',
+        idioma: 'en-US',
+        texto: 'The first sentence. The second sentence.',
+        traducaoAlinhada: ['Só uma frase.'],
+      })
+    ).not.toHaveProperty('traducaoAlinhada');
   });
 
   test('valida campos ausentes de texto e listas sem assumir tipos inválidos', () => {

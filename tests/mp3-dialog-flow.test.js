@@ -55,7 +55,9 @@ beforeEach(() => {
   ]) {
     mock.mockReset();
   }
-  mocks.OuvirEnquantoGera.mockImplementation(() => mocks.previa);
+  mocks.OuvirEnquantoGera.mockImplementation(function () {
+    return mocks.previa;
+  });
   mocks.criarMotor.mockReturnValue({ carregar: vi.fn().mockResolvedValue(undefined) });
   descritorClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
   HTMLDialogElement.prototype.close = function () {
@@ -170,10 +172,10 @@ describe('fluxo de exportação MP3', () => {
       };
     });
     abrirExportacaoMp3({
-      tipo: 'palavras',
+      tipo: 'texto',
       titulo: 'Vocabulário',
       idioma: 'en-US',
-      itens: ['apple'],
+      texto: 'Anna: Hello.\nBen: Hi.\nAnna: Goodbye.',
     });
 
     const dialogo = dialogoAtual();
@@ -264,5 +266,47 @@ describe('fluxo de exportação MP3', () => {
     await vi.waitFor(() =>
       expect(mocks.toast.erro).toHaveBeenCalledWith('Não foi possível gerar o áudio.')
     );
+  });
+
+  test('só tenta WASM após ação explícita e preserva as vozes escolhidas', async () => {
+    const motorWebgpu = { falhaCarregamentoWebgpu: true };
+    const motorWasm = { falhaCarregamentoWebgpu: false };
+    mocks.criarMotor.mockReturnValueOnce(motorWebgpu).mockReturnValueOnce(motorWasm);
+    mocks.gerarMp3
+      .mockRejectedValueOnce(new Error('WebGPU falhou ao carregar'))
+      .mockResolvedValueOnce({
+        blob: new Blob(['audio']),
+        nome: 'voz.mp3',
+        duracao: 1,
+        trechos: 1,
+      });
+    const logErro = vi.spyOn(console, 'error').mockImplementation(() => {});
+    abrirExportacaoMp3({
+      tipo: 'texto',
+      titulo: 'Vocabulário',
+      idioma: 'en-US',
+      texto: 'Anna: Hello.\nBen: Hi.\nAnna: Goodbye.',
+    });
+
+    const dialogo = dialogoAtual();
+    const primeiraVoz = dialogo.querySelector('#mp3Voz');
+    primeiraVoz.value = 'af_bella';
+    primeiraVoz.dispatchEvent(new Event('change'));
+    const segundaVoz = dialogo.querySelector('#mp3Voz2');
+    segundaVoz.value = 'am_puck';
+    segundaVoz.dispatchEvent(new Event('change'));
+    dialogo.querySelector('#mp3Gerar').click();
+    await vi.waitFor(() => expect(dialogo.querySelector('#mp3TentarWasm')).not.toBeNull());
+
+    expect(mocks.gerarMp3).toHaveBeenCalledOnce();
+    expect(mocks.criarMotor).toHaveBeenCalledTimes(1);
+
+    dialogo.querySelector('#mp3TentarWasm').click();
+    await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
+
+    expect(mocks.criarMotor).toHaveBeenLastCalledWith({ dispositivo: 'wasm' });
+    expect(mocks.gerarMp3.mock.calls[1][1].vozes).toEqual(['af_bella', 'am_puck']);
+    expect(mocks.toast.sucesso).toHaveBeenCalledOnce();
+    expect(logErro).toHaveBeenCalledOnce();
   });
 });

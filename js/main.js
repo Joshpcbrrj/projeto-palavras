@@ -13,14 +13,22 @@ import { ReviewScreen } from './screens/ReviewScreen.js';
 import { iniciarTema } from './ui/theme.js';
 import { toast } from './ui/toast.js';
 import { limparPersistenciaLegada } from './services/storage.js';
+import { iniciarIdiomaInterface, traduzir } from './services/i18n.js';
 
 function iniciar() {
   limparPersistenciaLegada();
   iniciarTema();
+  iniciarIdiomaInterface();
   const versao = document.getElementById('versaoApp');
   if (versao) versao.textContent = `v${APP.versao}`;
 
   const raiz = document.getElementById('app');
+  let rotaAtual = '';
+  const atualizarTitulo = (rota) => {
+    const nome = rota ? tituloDaRota(rota) : APP.nome;
+    document.title = rota ? `${traduzir(nome)} · ${APP.nome}` : APP.nome;
+  };
+  document.addEventListener('idioma-interface-alterado', () => atualizarTitulo(rotaAtual));
   const router = criarRouter({
     raiz,
     rotas: {
@@ -31,7 +39,8 @@ function iniciar() {
       [ROTAS.REVISAR]: () => new ReviewScreen(),
     },
     aoNavegar: (rota) => {
-      document.title = rota ? `${tituloDaRota(rota)} · Aprendendo Palavras` : 'Aprendendo Palavras';
+      rotaAtual = rota;
+      atualizarTitulo(rota);
       document.querySelectorAll('.nav-mobile [data-rota]').forEach((link) => {
         const ativa = link.dataset.rota === rota;
         if (ativa) link.setAttribute('aria-current', 'page');
