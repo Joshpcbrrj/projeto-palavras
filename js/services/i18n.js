@@ -1809,6 +1809,132 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_PDF)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Bloco "Apoie o projeto", no fim de todas as telas. */
+const ROTULOS_APOIO = {
+  'en-US': {
+    'Apoie o projeto': 'Support the project',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras is free and open source. If it helps you study, you can support its development.',
+    'Outras criptomoedas (HiddenSwap)': 'Other cryptocurrencies (HiddenSwap)',
+    'Pagar com Pix': 'Pay with Pix',
+    'Copiar endereço': 'Copy address',
+    'Pagar pelo HiddenSwap': 'Pay with HiddenSwap',
+    'QR code para apoiar com Pix': 'QR code to support with Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'QR code to support with Bitcoin via BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'QR code to support with other cryptocurrencies via HiddenSwap',
+    'Endereço copiado.': 'Address copied.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Could not copy. Select the address and copy it manually.',
+  },
+  'es-ES': {
+    'Apoie o projeto': 'Apoya el proyecto',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras es gratuito y abierto. Si te ayuda a estudiar, puedes apoyar su desarrollo.',
+    'Outras criptomoedas (HiddenSwap)': 'Otras criptomonedas (HiddenSwap)',
+    'Pagar com Pix': 'Pagar con Pix',
+    'Copiar endereço': 'Copiar dirección',
+    'Pagar pelo HiddenSwap': 'Pagar con HiddenSwap',
+    'QR code para apoiar com Pix': 'Código QR para apoyar con Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'Código QR para apoyar con Bitcoin mediante BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'Código QR para apoyar con otras criptomonedas mediante HiddenSwap',
+    'Endereço copiado.': 'Dirección copiada.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'No se pudo copiar. Selecciona la dirección y cópiala manualmente.',
+  },
+  'fr-FR': {
+    'Apoie o projeto': 'Soutenir le projet',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras est gratuit et open source. S’il vous aide à étudier, vous pouvez soutenir son développement.',
+    'Outras criptomoedas (HiddenSwap)': 'Autres cryptomonnaies (HiddenSwap)',
+    'Pagar com Pix': 'Payer avec Pix',
+    'Copiar endereço': 'Copier l’adresse',
+    'Pagar pelo HiddenSwap': 'Payer avec HiddenSwap',
+    'QR code para apoiar com Pix': 'QR code pour soutenir avec Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'QR code pour soutenir en Bitcoin via BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'QR code pour soutenir avec d’autres cryptomonnaies via HiddenSwap',
+    'Endereço copiado.': 'Adresse copiée.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Impossible de copier. Sélectionnez l’adresse et copiez-la manuellement.',
+  },
+  'ja-JP': {
+    'Apoie o projeto': 'プロジェクトを支援する',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras は無料のオープンソースです。学習に役立っているなら、開発を支援できます。',
+    'Outras criptomoedas (HiddenSwap)': 'その他の暗号資産 (HiddenSwap)',
+    'Pagar com Pix': 'Pix で支払う',
+    'Copiar endereço': 'アドレスをコピー',
+    'Pagar pelo HiddenSwap': 'HiddenSwap で支払う',
+    'QR code para apoiar com Pix': 'Pix で支援するための QR コード',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'BlueWallet で Bitcoin を使って支援するための QR コード',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'HiddenSwap でその他の暗号資産を使って支援するための QR コード',
+    'Endereço copiado.': 'アドレスをコピーしました。',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'コピーできませんでした。アドレスを選択して手動でコピーしてください。',
+  },
+  'zh-CN': {
+    'Apoie o projeto': '支持本项目',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras 免费且开源。如果它对你的学习有帮助，你可以支持它的开发。',
+    'Outras criptomoedas (HiddenSwap)': '其他加密货币 (HiddenSwap)',
+    'Pagar com Pix': '使用 Pix 支付',
+    'Copiar endereço': '复制地址',
+    'Pagar pelo HiddenSwap': '通过 HiddenSwap 支付',
+    'QR code para apoiar com Pix': '使用 Pix 支持的二维码',
+    'QR code para apoiar com Bitcoin pela BlueWallet': '通过 BlueWallet 使用比特币支持的二维码',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      '通过 HiddenSwap 使用其他加密货币支持的二维码',
+    'Endereço copiado.': '地址已复制。',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      '无法复制。请选中地址并手动复制。',
+  },
+  'ru-RU': {
+    'Apoie o projeto': 'Поддержать проект',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras — бесплатный проект с открытым кодом. Если он помогает вам учиться, вы можете поддержать его развитие.',
+    'Outras criptomoedas (HiddenSwap)': 'Другие криптовалюты (HiddenSwap)',
+    'Pagar com Pix': 'Оплатить через Pix',
+    'Copiar endereço': 'Скопировать адрес',
+    'Pagar pelo HiddenSwap': 'Оплатить через HiddenSwap',
+    'QR code para apoiar com Pix': 'QR-код для поддержки через Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'QR-код для поддержки в биткоинах через BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'QR-код для поддержки другими криптовалютами через HiddenSwap',
+    'Endereço copiado.': 'Адрес скопирован.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Не удалось скопировать. Выделите адрес и скопируйте его вручную.',
+  },
+  'it-IT': {
+    'Apoie o projeto': 'Sostieni il progetto',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras è gratuito e open source. Se ti aiuta a studiare, puoi sostenerne lo sviluppo.',
+    'Outras criptomoedas (HiddenSwap)': 'Altre criptovalute (HiddenSwap)',
+    'Pagar com Pix': 'Paga con Pix',
+    'Copiar endereço': 'Copia indirizzo',
+    'Pagar pelo HiddenSwap': 'Paga con HiddenSwap',
+    'QR code para apoiar com Pix': 'Codice QR per sostenere con Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'Codice QR per sostenere con Bitcoin tramite BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'Codice QR per sostenere con altre criptovalute tramite HiddenSwap',
+    'Endereço copiado.': 'Indirizzo copiato.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Impossibile copiare. Seleziona l’indirizzo e copialo manualmente.',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_APOIO)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

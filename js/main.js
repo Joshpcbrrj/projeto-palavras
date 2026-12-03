@@ -56,10 +56,24 @@ function iniciar() {
   document.addEventListener('keydown', desbloquear, { once: true });
   vozes.carregar();
 
+  ligarApoio();
   router.iniciar();
   // Avisa o script do index.html que o app abriu (senão ele oferece "Atualizar o app").
   document.documentElement.dataset.appPronto = '1';
   registrarServiceWorker();
+}
+
+/** Bloco "Apoie o projeto": copia o endereço de Bitcoin para a área de transferência. */
+function ligarApoio() {
+  const botao = document.getElementById('btnCopiarBitcoin');
+  botao?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(botao.dataset.endereco);
+      toast.sucesso(traduzir('Endereço copiado.'));
+    } catch {
+      toast.erro(traduzir('Não foi possível copiar. Selecione o endereço e copie manualmente.'));
+    }
+  });
 }
 
 function tituloDaRota(rota) {

@@ -82,3 +82,20 @@ describe('idioma da interface', () => {
     expect(settings.get('idiomaInterface')).toBe('en-US');
   });
 });
+
+describe('bloco de apoio ao projeto', () => {
+  test('traduz títulos, botões e textos alternativos em todos os idiomas da interface', () => {
+    const textos = [
+      'Apoie o projeto',
+      'Pagar com Pix',
+      'Copiar endereço',
+      'Outras criptomoedas (HiddenSwap)',
+      'QR code para apoiar com Pix',
+      'Endereço copiado.',
+    ];
+    for (const idioma of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
+      for (const texto of textos) expect(traduzir(texto, idioma)).not.toBe(texto);
+    }
+    expect(traduzir('💜 Apoie o projeto', 'en-US')).toBe('💜 Support the project');
+  });
+});
