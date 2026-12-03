@@ -202,9 +202,11 @@ flowchart LR
 | P5 | Criar, converter e incrementar o Caderno (nova sessão ou edição) | Planejada |
 | P6 | Consultar e revisar o Caderno | Planejada |
 | P7 | Regeneração segura | Planejada |
-| Q1 | Rebrand para LLBY | Suspensa (decisão pendente) |
+| Q3 | Revisão de arquitetura e qualidade do código | Planejada (antes de Q1 e Q2) |
+| Q1 | Rebrand para LLBY | Planejada (aprovada em 03/12/2026) |
+| Q2 | Identificadores em inglês | Planejada (aprovada em 03/12/2026) |
 | R1 | Manuais em PDF nos 8 idiomas | Planejada |
-| R2 | Dois vídeos: desktop e celular, com o Caderno no final | Planejada |
+| R2 | Dois vídeos: desktop e celular, com EPUB e o Caderno no final | Planejada |
 | S0 | jsPDF alinhado, pdf.js protegido e regex compatível | Concluída |
 | S1 | Atualizar o pdf.js sem perder navegadores | Planejada (depende de S2) |
 | S2 | Definir e proteger o piso de navegadores | Planejada |
@@ -218,7 +220,7 @@ flowchart LR
 
 **Decisões já tomadas (03/12/2026):**
 
-- O incremento segue o Caderno em JSON (opção "b"), e não a edição direta de cada PDF/EPUB de material avulso. Os PDFs/EPUBs de material que a pessoa já tem não ficam perdidos: eles podem ser convertidos em Caderno (P5b).
+- O incremento segue o Caderno em JSON (opção "b"), e não a edição direta de cada PDF/EPUB de material avulso. Os PDFs/EPUBs de material no formato atual podem ser convertidos em Caderno (P5b). Arquivos de formatos anteriores não são convertidos (ver "Remover a leitura de formatos antigos").
 - PDF e EPUB são equivalentes: o que um faz no Caderno, o outro também faz.
 - **Tamanho do JSON embutido (P4c): o maior possível.** O app não impõe limite: o PDF e o EPUB levam o JSON inteiro. Na P4, medir o teto real de cada formato com um Caderno grande (por exemplo, 50 sessões de texto longo), guardar o JSON no lugar do arquivo que comporta mais dados e registrar o teto medido em `docs/FORMATO-CADERNO.md`. Se um Caderno passar do que o formato aguenta, o JSON continua disponível para download e a pessoa é avisada (P7).
 - **Itens removidos (P5d): apagados de vez.** A nova versão não guarda registro dos itens removidos. O arquivo da versão anterior, que a pessoa já tem, continua com eles.
@@ -227,7 +229,7 @@ flowchart LR
   - Progresso de uma sessão avulsa (P1), prefixo `progresso_`. Exemplo: `progresso_palavras-de-03-12-2026_2026-12-03_18h56.json`.
   - O número da versão (`versaoConteudo`) fica dentro do arquivo, e não no nome: a data e a hora já distinguem as versões.
 
-- [ ] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao` para migrações futuras. Documentar em `docs/FORMATO-PROGRESSO.md`.
+- [ ] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao`: um arquivo de outra versão é recusado com mensagem clara, sem migração. Documentar em `docs/FORMATO-PROGRESSO.md`.
 - [x] **P2 — Exportação EPUB.** Modos Texto, Frases e Palavras, com o mesmo título, idioma e metadados do PDF. Biblioteca escolhida após comparação documentada. Processamento no navegador. Só começa depois de confirmar que EPUB entra no plano. Entregue na versão 3.13.0 com fflate; comparação em `docs/FORMATO-EPUB.md`; estrutura conferida em `tests/epub-exporter.test.js` e com o EPUBCheck 5.4.0. O EPUB também é reaberto pelo app (pacote no OPF, área própria na tela Revisar), com ida e volta conferida em `tests/epub-importer.test.js`.
   - [ ] Conferir a leitura em e-readers e aplicativos reais (Kindle, Kobo, Apple Books, Google Play Livros).
   - [ ] Conferir visualmente a área de EPUB da tela Revisar e os botões novos (EPUB, kit EPUB + MP3, EPUB combinado) nos temas claro e escuro e em tela de celular.
@@ -236,7 +238,7 @@ flowchart LR
 - [ ] **P3 — Modelo do Caderno em JSON.** Metadados (`versao`, `id`, `titulo`, `idioma`, `criador`, `imagemCapa`, `dataCriacao`, `dataAtualizacao`) e sessões (`id`, `modo`, `titulo`, `dataCriacao`, `dataRevisao`, `etapaRevisao`, `conteudo`). Funções puras em `js/study/caderno.js`. Reutiliza `ETAPAS_REVISAO = [1, 3, 7, 14, 30, 60]` de `js/config.js`. Documentar em `docs/FORMATO-CADERNO.md`.
   - [ ] **P3a — Conteúdo da sessão no formato do pacote atual.** O `conteudo` de cada sessão usa o mesmo pacote de `js/pdf/format.js` (itens, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Assim não surge um segundo modelo de material, e o progresso de cada item continua existindo dentro do Caderno.
   - [ ] **P3b — Versão do conteúdo.** Campo `versaoConteudo` (começa em 1 e soma 1 a cada incremento), separado de `versao`, que é a versão do formato. A `dataAtualizacao` muda junto.
-  - [ ] **P3c — Validação e versões do formato.** Recusar com mensagem clara um JSON inválido ou de um formato mais novo que o app; ler o formato anterior quando o formato mudar, como no PDF (`docs/FORMATO-PDF.md`).
+  - [ ] **P3c — Validação e versões do formato.** Recusar com mensagem clara um JSON inválido ou de outra versão do formato. Sem leitura do formato anterior nem migração, como no PDF (`docs/FORMATO-PDF.md`).
 - [ ] **P4 — PDF e EPUB do Caderno gerados a partir do JSON.** Nova dependência só com medição que justifique.
   - [ ] **P4a — PDF.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`).
   - [ ] **P4b — EPUB.** Um capítulo por sessão e o sumário do livro (`nav`), reutilizando `js/epub/`. Mesmo conteúdo e mesmas informações de revisão do PDF.
@@ -244,7 +246,7 @@ flowchart LR
   - [ ] **P4d — Reabrir.** A tela Revisar reconhece o JSON, o PDF e o EPUB do Caderno (o EPUB na área própria de EPUB) e os distingue de um material avulso.
 - [ ] **P5 — Criar e incrementar.**
   - [ ] **P5a — Criar Caderno.** Usa a sessão atual como primeira sessão.
-  - [ ] **P5b — Converter em Caderno.** Um PDF ou EPUB de material avulso, inclusive os gerados antes do Caderno existir, vira a primeira sessão de um Caderno novo, com o progresso preservado.
+  - [ ] **P5b — Converter em Caderno.** Um PDF ou EPUB de material avulso no formato atual vira a primeira sessão de um Caderno novo, com o progresso preservado.
   - [ ] **P5c — Incrementar com uma sessão nova.** Enviar o JSON, o PDF ou o EPUB do Caderno e acrescentar a sessão atual (ou um material aberto) como sessão nova.
   - [ ] **P5d — Editar uma sessão existente (Palavras e Frases).** Acrescentar itens (entram sem progresso), editar significado, nota e contexto, e remover itens com confirmação. Os itens antigos mantêm o progresso.
   - [ ] **P5e — Editar uma sessão existente (Texto).** Acrescentar parágrafos no final. As marcações "Revisar" e a tradução alinhada dos trechos antigos continuam valendo, porque apontam para a posição dos trechos.
@@ -254,10 +256,13 @@ flowchart LR
 - [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica sessões em atrasadas, para hoje e futuras. A unidade de revisão é a sessão inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g).
 - [ ] **P7 — Regeneração segura.** Se o PDF ou o EPUB falhar, o JSON atualizado continua disponível para download e o erro é informado. Uma falha num dos dois formatos não impede o download do outro.
 
-## Fase Q — Identidade e padronização (suspensa)
+## Fase Q — Identidade e padronização
 
-- [ ] **Q1 — Rebrand para LLBY (suspenso).** Depende de decisão do dono do projeto. Até lá, o app mantém o nome "Aprendendo Palavras".
-- [ ] **Q2 — Identificadores em inglês (suspenso).** O `CONTRIBUTING.md` define nomes em português. Qualquer mudança exige atualizar essa convenção antes. Até lá, `README.md` e `CONTRIBUTING.md` permanecem como estão.
+**Decisão (03/12/2026):** o dono do projeto aprovou o rebrand para LLBY — Learning Language By Yourself, com os identificadores do código em inglês. A ordem é Q3, depois Q1 e Q2 juntos. Até lá, o app mantém o nome "Aprendendo Palavras" e os nomes novos continuam em português.
+
+- [ ] **Q3 — Revisão de arquitetura e qualidade do código.** Antes do rebrand: mapear o projeto (`/cartographer:map`), avaliar a divisão em módulos e a qualidade do código segundo padrões atuais, e reorganizar sem mudar o comportamento. A auditoria completa (`/cartographer:audit`) só com aprovação, porque consome muitos recursos.
+- [ ] **Q1 — Rebrand para LLBY.** Trocar o nome do app na interface, no manifesto, no README e na documentação. O `APP.id` muda o marcador do pacote; arquivos com o marcador antigo não são lidos (sem compatibilidade com formatos antigos).
+- [ ] **Q2 — Identificadores em inglês.** Atualizar a convenção do `CONTRIBUTING.md` e do `CLAUDE.md` e traduzir funções, variáveis e arquivos, sem camada de compatibilidade com os nomes antigos.
 
 ## Fase R — Manuais e demonstração
 
@@ -265,7 +270,8 @@ flowchart LR
 - [ ] **R2 — Dois vídeos demonstrativos, com o título "Aprenda idiomas do seu jeito".**
   - **Vídeo 1 (desktop):** parecido com a demo atual. Roteiro em `demo/storyboard-desktop.toml`, gravado com Reshoot (Linux ou WSL). Arquivo em `docs/demo/demo-desktop.mp4`.
   - **Vídeo 2 (celular):** mostra o uso no celular. Roteiro em `demo/storyboard-mobile.toml`. Se o Reshoot não suportar captura de celular, gravar no aparelho real ou emulador e registrar a ferramenta usada. Arquivo em `docs/demo/demo-mobile.mp4`.
-  - **Ambos** terminam com o **Caderno de Estudos**: criar, incrementar e consultar/revisar.
+  - **Ambos** mostram o **EPUB**: exportar um material em EPUB e reabri-lo para revisar.
+  - **Ambos** terminam com o **Caderno de Estudos**, em PDF e em EPUB: criar, incrementar e consultar/revisar.
   - Legendas `.srt` para cada vídeo e um GIF leve para o README.
   - Só depois do redesign (fase G) e das fases P1 a P7, para não gravar uma interface que vai mudar.
   - **Decisão pendente:** idioma das legendas e da narração. O título está em português.
@@ -293,7 +299,6 @@ flowchart LR
 - Substituir MP3 por `MediaRecorder`/WebCodecs sem suporte comprovado e consistente nos navegadores alvo.
 - OCR de PDFs digitalizados e modelos de IA adicionais pesados.
 - Promessa de funcionamento offline da aplicação ou do TTS (princípio 6).
-- Renomear identificadores para inglês ou fazer o rebrand para LLBY antes da decisão registrada na Fase Q.
 
 ## 6. Ordem de execução
 
@@ -336,8 +341,8 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 **Rodada do EPUB e das bibliotecas de PDF (versão 3.13.0, 03/12/2026):**
 
-- [ ] **Publicar as mudanças de `fix/bibliotecas-pdf`:** estão em "[Não lançado]" no `CHANGELOG.md`. Ao publicar, subir a versão (por exemplo, 3.13.1) nos três arquivos, para que os aparelhos com o app instalado recebam o jsPDF 4.2.1 e a proteção do pdf.js.
-- [ ] **Tirar do README a promessa de uso offline:** o item "Funciona como PWA" diz que a interface e os recursos ficam disponíveis offline, e a seção de privacidade cita "uso offline". Isso contradiz o princípio 6. Reescrever como cache de otimização, sem promessa, e conferir o mesmo termo em `docs/ARQUITETURA.md`.
+- [x] **Publicar as mudanças de `fix/bibliotecas-pdf`:** publicadas na versão 3.13.1, para que os aparelhos com o app instalado recebam o jsPDF 4.2.1 e a proteção do pdf.js.
+- [x] **Tirar do README a promessa de uso offline:** feito na versão 3.13.1. O selo, o item "Funciona como PWA", a seção de privacidade e o link de `docs/ARQUITETURA.md` descrevem o cache como otimização, sem promessa. Os arquivos baixados continuam utilizáveis sem internet.
 - [x] **Merge na ordem certa:** os PRs empilhados #23, #24 e #25 foram mesclados com segundos de diferença, e o #24 e o #25 entraram nas branches de base, e não na `main`. O PR #26 levou o conteúdo que faltava para a `main`; nada se perdeu.
 
 **Fluxo do repositório (03/12/2026):**
@@ -348,6 +353,10 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 - [x] **Verificação em todo PR:** `.github/workflows/ci.yml` roda em qualquer pull request, inclusive nos empilhados, que antes eram mesclados sem verificação.
 - [x] **Limpeza automática no computador:** `fetch.prune` ligado no git local deste repositório, para que branches apagadas no GitHub sumam também do computador. Vale só para esta cópia; em outro computador, rode `git config fetch.prune true`.
 - [x] **Fluxo documentado:** o `CONTRIBUTING.md` explica a proteção da `main`, a verificação em todo PR, a exclusão automática da branch e como mesclar PRs empilhados.
+
+**Formatos antigos (decisão de 03/12/2026):**
+
+- [ ] **Remover a leitura de formatos antigos.** Decisão: o app não mantém compatibilidade com arquivos gerados por versões anteriores (opção B). Depois que o formato final estiver definido (Fases P e Q), o app passa a aceitar só esse formato: os PDFs, EPUBs e JSONs gerados antes deixam de abrir e recebem uma mensagem clara. Sai a leitura de PDFs v1 e v2 (`js/pdf/legacy.js`), do campo `glossario`, e do JSON de materiais legados, com os testes e a documentação marcados como temporários. Avaliar também se a limpeza das chaves antigas (`CHAVES_ANTIGAS` em `js/services/storage.js`) ainda é necessária. **Decisão pendente:** manter ou remover a abertura de TXT, MD, SRT, VTT e PDF/EPUB de outras fontes como material de texto; isso não é compatibilidade com versões antigas.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
 
@@ -370,7 +379,8 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 - Testes focados para novo comportamento; executar `npm run check` quando viável.
 - Testes devem validar comportamento e invariantes observáveis, não detalhes internos frágeis.
 - Código novo deve ser enxuto; remover implementações sem uso comprovado e manter a leitura simples, sem abstrações ou dependências desnecessárias.
-- PDF v3 continua compatível com arquivos antigos; novos campos são opcionais.
+- Sem compatibilidade com formatos antigos: uma mudança de formato (PDF, EPUB ou JSON) vale só para os arquivos novos, sem leitura da versão anterior nem migração. Arquivo de outra versão é recusado com mensagem clara.
+- PDF e EPUB têm o mesmo suporte: o que o app faz com um faz com o outro, e cada entrega testa os dois.
 - Não registrar conteúdo, voz ou progresso em telemetria, storage do site ou servidor.
 - Não aumentar dependências ou tamanho do app sem benefício medido; recursos opcionais continuam sob demanda.
 - Se alterar assets/cache, manter versões de `package.json`, `js/config.js` e `sw.js` sincronizadas.
