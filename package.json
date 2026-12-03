@@ -1,6 +1,6 @@
 {
   "name": "aprendendo-palavras",
-  "version": "3.13.0",
+  "version": "3.13.1",
   "private": true,
   "type": "module",
   "description": "PWA para ouvir textos próprios, estudar palavras e frases e exportar PDFs revisáveis.",

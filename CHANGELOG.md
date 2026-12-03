@@ -3,10 +3,14 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [3.13.1] - 2026-12-03
 
 ### Alterado
 
+- O README deixa de prometer uso offline. O cache do PWA acelera o carregamento, mas o site é online-first; os arquivos baixados (PDF, EPUB, MP3) continuam utilizáveis sem internet.
+- A documentação deixa de prometer a leitura de arquivos de versões anteriores. Uma mudança de formato passa a valer só para os arquivos novos, sem migração; a leitura antiga que ainda existe no código é temporária e será removida (ver `PLANO-DE-MELHORIAS.md`). O comportamento do app não muda nesta versão.
+- O plano registra a aprovação do rebrand para LLBY, com identificadores em inglês (Fase Q). O código continua em português até a etapa do rebrand.
+- Fluxo do repositório: o Prettier exige fim de linha LF, a CI roda em todo pull request e a `main` só recebe mudanças por PR com a verificação aprovada.
 - O jsPDF do site passa da 3.0.1 para a 4.2.1, a mesma versão usada nos testes (um teste confere se as duas coincidem). A 4.2.1 só usa recursos de JavaScript que o app já exige, então os navegadores atendidos continuam os mesmos.
 
 ### Segurança
