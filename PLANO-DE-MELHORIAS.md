@@ -172,7 +172,7 @@
 
 ## 4A. Caderno de Estudos e continuidade pelo JSON (visão geral)
 
-Esta seção reúne as funcionalidades novas em um só lugar. Os detalhes de cada fase estão abaixo, em "Fase P", "Fase Q" e "Fase R".
+Esta seção reúne as funcionalidades novas em um só lugar. Os detalhes de cada fase estão abaixo, em "Fase P", "Fase Q", "Fase R" e "Fase S".
 
 ### Fluxo de dados
 
@@ -202,6 +202,10 @@ flowchart LR
 | Q1 | Rebrand para LLBY | Suspensa (decisão pendente) |
 | R1 | Manuais em PDF nos 8 idiomas | Planejada |
 | R2 | Dois vídeos: desktop e celular, com o Caderno no final | Planejada |
+| S0 | jsPDF alinhado, pdf.js protegido e regex compatível | Concluída |
+| S1 | Atualizar o pdf.js sem perder navegadores | Planejada (depende de S2) |
+| S2 | Definir e proteger o piso de navegadores | Planejada |
+| S3 | PDF e EPUB em navegadores reais | Planejada |
 
 ## Fase P — Caderno de Estudos e progresso em JSON
 
@@ -231,6 +235,20 @@ flowchart LR
   - Legendas `.srt` para cada vídeo e um GIF leve para o README.
   - Só depois do redesign (fase G) e das fases P1 a P7, para não gravar uma interface que vai mudar.
   - **Decisão pendente:** idioma das legendas e da narração. O título está em português.
+
+## Fase S — Bibliotecas de PDF e compatibilidade com navegadores
+
+**Princípio:** o app deve funcionar no maior número possível de navegadores (Chrome, Edge, Firefox e Safari, no computador e no celular). Nenhuma biblioteca é atualizada se o novo piso de navegadores excluir aparelhos que o app atende hoje, a menos que exista uma alternativa para esses aparelhos.
+
+- [x] **S0 — Ajustes feitos sem perder navegadores.** jsPDF do site alinhado à versão dos testes (3.0.1 → 4.2.1; a 4.2.1 só usa recursos que o app já exige), com teste que confere as duas versões. Leitura de PDF com `isEvalSupported: false`, a proteção indicada para a CVE-2024-4367 da 2.16; o risco já era baixo, porque o app não desenha páginas e a CSP bloqueia `eval`. Remoção de uma expressão regular com *lookbehind* do exportador EPUB (exigia Safari 16.4+), com teste que impede o uso de *lookbehind* em `js/`.
+- [ ] **S1 — Atualizar o pdf.js (2.16, de 2022).** A versão atual (6.x) exige, mesmo no *build legacy*, Chrome 125+, Edge Chromium, Firefox ESR e Safari 18+ (FAQ do pdf.js, consultada em 03/12/2026), o que deixaria de fora iPhones presos no iOS 16 e navegadores desatualizados. Só avançar com uma destas saídas aprovada:
+  - [ ] **a.** Encontrar a versão mais nova cujo *build legacy* mantenha o piso definido em S2 (precisa ser 4.2.67 ou superior, que corrige a CVE) e conferir o piso no próprio arquivo e na documentação daquela versão.
+  - [ ] **b.** Ou carregar a versão atual só nos navegadores que a suportam, mantendo a 2.16 (com `isEvalSupported: false`) como alternativa nos demais. São dois caminhos de leitura, e os dois precisam de testes.
+  - [ ] **c.** Mudanças técnicas em qualquer saída: carregar o pdf.js como módulo (`pdf.mjs` com `import()`), em vez de `<script>`; worker em módulo; revisar a CSP (`script-src` e `worker-src`); atualizar `ARQUIVOS_CDN` do `sw.js`; e usar nos testes a mesma versão do site.
+  - [ ] **d.** Refazer a correção de PDFs com espaçamento entre letras ("O h o m e m"): as versões 4+ ignoram `disableCombineTextItems`. O caminho testado é ler as letras pelas instruções de desenho da página (`getOperatorList`), que no pdf.js 6.5 recuperou o texto correto do PDF de teste (82 páginas em cerca de 2 s). Manter a garantia atual: só os espaços mudam, nunca as letras, e só nas linhas espaçadas.
+  - [ ] **e.** Aceite: `npm run check`; os arquivos reais de teste (EPUB convertido pelo Calibre e PDF com espaçamento entre letras) com o mesmo resultado de hoje; e verificação manual em Chrome, Edge, Firefox e Safari/iOS.
+- [ ] **S2 — Definir e proteger o piso de navegadores.** Medir o piso real de cada fluxo (o núcleo do app usa módulos ES nativos; a exportação MP3, carregada sob demanda, usa `??=` e `.at()`, que pedem Chrome 92+, Firefox 90+ e Safari 15.4+). Registrar o piso no README. Avaliar uma verificação automática (por exemplo, `browserslist` com `eslint-plugin-compat`, que é uma dependência nova e precisa de aprovação) para acusar recursos acima do piso, como o teste de *lookbehind* já faz.
+- [ ] **S3 — Verificar a importação e a exportação de PDF e EPUB em navegadores reais.** Chrome, Edge, Firefox, Safari no macOS e no iOS, incluindo um aparelho com iOS antigo, se houver. Registrar navegador, versão e resultado; não marcar sem teste real.
 
 ## 5. Fora de escopo
 
