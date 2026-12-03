@@ -420,6 +420,25 @@ describe('caracteres especiais e textos longos', () => {
 
   test('limparXml preserva tabulação, quebras de linha e pares substitutos', () => {
     expect(limparXml('a\tb\nc\rd 😀\u0002\uDC00')).toBe('a\tb\nc\rd 😀');
+    // Substitutos isolados em qualquer posição saem; pares seguidos ficam.
+    expect(limparXml('\uD800x􏰀\uDC00y\uD83D')).toBe('x􏰀y');
+    expect(limparXml('😀😀')).toBe('😀😀');
+  });
+
+  test('o código do app não usa recursos de regex exclusivos de navegadores recentes', () => {
+    // "Lookbehind" ((?<= e (?<!) quebra o carregamento no Safari anterior ao 16.4.
+    const arquivos = import.meta.glob('../js/**/*.js', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    // Garante que a busca leu os módulos de verdade (inclusive o exportador EPUB).
+    expect(Object.keys(arquivos).length).toBeGreaterThan(40);
+    expect(arquivos['../js/epub/exporter.js']).toContain('limparXml');
+    const comLookbehind = Object.entries(arquivos)
+      .filter(([, codigo]) => /\(\?<[=!]/.test(codigo))
+      .map(([caminho]) => caminho);
+    expect(comLookbehind).toEqual([]);
   });
 
   test('texto longo: milhares de parágrafos, todos presentes e na ordem', () => {

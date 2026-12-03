@@ -56,11 +56,15 @@ ol.itens li { margin-bottom: 0.9em; }
 // Caracteres que o XML não aceita (controles e substitutos soltos) quebrariam o leitor.
 // eslint-disable-next-line no-control-regex
 const FORA_DO_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
-const SUBSTITUTO_SOLTO = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+// Pares substitutos válidos (emoji etc.) ou substitutos isolados. Sem "lookbehind",
+// que só existe a partir do Safari 16.4: este módulo é carregado com as telas.
+const SUBSTITUTOS = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g;
 
 /** Remove caracteres inválidos em XML 1.0, preservando todo o resto. */
 export function limparXml(texto) {
-  return String(texto).replace(FORA_DO_XML, '').replace(SUBSTITUTO_SOLTO, '');
+  return String(texto)
+    .replace(FORA_DO_XML, '')
+    .replace(SUBSTITUTOS, (trecho) => (trecho.length === 2 ? trecho : ''));
 }
 
 /** Data no formato exigido por `dcterms:modified` (UTC, sem milissegundos). */
