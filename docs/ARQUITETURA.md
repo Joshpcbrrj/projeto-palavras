@@ -30,7 +30,7 @@ index.html
 | `text/`     | Extração de palavras e frases, filtragem de palavras comuns, segmentação de texto para leitura e detecção do idioma de arquivos externos (`idioma.js`).                                                          |
 | `study/`    | `StudySession`, sessão cancelável que controla os itens, áudio, intervalo e progresso temporário.                                                                                                                |
 | `audio/`    | Seleção de voz, fala, leitura frase a frase e exportação MP3 opcional.                                                                                                                                           |
-| `pdf/`      | Estrutura dos materiais, layouts PDF, tradução nativa opcional, importação e suporte a formatos antigos.                                                                                                         |
+| `pdf/`      | Estrutura dos materiais, layouts PDF, tradução nativa opcional, importação e leitura temporária de formatos antigos.                                                                                             |
 | `services/` | `settings.js` mantém preferências apenas em memória; `export.js` coordena a geração do PDF; `export-epub.js` gera o EPUB a partir do mesmo pacote; `storage.js` remove chaves específicas de versões anteriores. |
 | `epub/`     | Exportação EPUB 3 com o mesmo conteúdo do PDF e o pacote embutido no OPF, importação de EPUBs (do app e de outras fontes) e carregamento sob demanda do fflate.                                                  |
 | `ui/`       | Componentes reutilizáveis, diálogos, notificações, tema e controles de exportação.                                                                                                                               |
@@ -65,7 +65,7 @@ Na reabertura de arquivos de outras fontes (PDF, EPUB, TXT), `text/idioma.js` de
 
 `services/export-epub.js` usa `prepararPacoteExportacao`, a mesma preparação do PDF (pacote validado e tradução opcional), e chama `epub/exporter.js`, que monta um EPUB 3 com os mesmos metadados e o mesmo conteúdo do PDF (cabeçalho, destaques de revisão, favoritos, fonte, checklist e tradução opcional). Como no PDF, o pacote de dados vai embutido (no OPF, na propriedade `ap:pacote`), com o mesmo marcador e a mesma versão. `epub/importer.js`, separado do importador de PDF, reabre o EPUB com fidelidade total ou, para EPUBs de outras fontes, extrai o texto dos capítulos na ordem de leitura. Na tela Revisar, a área de EPUB fica logo abaixo da área de PDF, e há também o kit EPUB + MP3 e o EPUB combinado. O ZIP é gerado e lido pelo fflate, carregado sob demanda do jsDelivr. Estrutura em [`FORMATO-EPUB.md`](FORMATO-EPUB.md).
 
-`ReviewScreen` lê PDFs com PDF.js e também aceita TXT, MD, SRT, VTT e JSON de materiais legados. Filtros de itens fracos/vencidos, fila “Para hoje” e mesclagem consultam somente arquivos abertos nesta visita. A exportação TSV para Anki gera um download local. Ao concluir uma revisão e baixar um novo PDF, a próxima data é gravada nesse novo documento.
+`ReviewScreen` lê PDFs com PDF.js e também aceita TXT, MD, SRT, VTT e, temporariamente, JSON de materiais legados. Filtros de itens fracos/vencidos, fila “Para hoje” e mesclagem consultam somente arquivos abertos nesta visita. A exportação TSV para Anki gera um download local. Ao concluir uma revisão e baixar um novo PDF, a próxima data é gravada nesse novo documento.
 
 ### Áudio
 

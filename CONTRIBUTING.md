@@ -31,7 +31,7 @@ A `main` é protegida: só recebe mudanças por pull request, e só depois de a 
 ## Convenções do código
 
 - **ES modules nativos**, sem etapa de build. Use caminhos relativos com a extensão `.js` nos imports.
-- **Nomes em português**, seguindo o restante do código (`extrairPalavras`, `StudySession`...).
+- **Nomes em português**, seguindo o restante do código (`extrairPalavras`, `StudySession`...). A troca para inglês foi aprovada no plano (Fase Q), mas só acontece na etapa do rebrand; até lá, nomes novos continuam em português.
 - **HTML seguro:** monte interfaces com a template tag `html` de `js/core/dom.js`, que escapa os valores automaticamente. Para compor trechos, aninhe outros templates `html`.
 - **Lógica separada da interface:** regras (sessão, extração, formato do PDF e áudio) ficam fora de `screens/` para serem testáveis sem DOM.
 - **Estilo visual:** use os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`...) para que o tema escuro funcione sem regras extras.
@@ -40,7 +40,7 @@ A `main` é protegida: só recebe mudanças por pull request, e só depois de a 
 - **Nova CDN, API ou mudança no script de tema do `index.html`** exige atualizar a Content-Security-Policy do `index.html` (um teste confere o hash do script e as origens do `config.js`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md#segurança-content-security-policy).
 - **Recursos que dependem de APIs do navegador ou rede** (Translator, Kokoro e bibliotecas externas) devem receber suas dependências por parâmetro quando necessário e ser testados com versões simuladas.
 - **Nova versão:** atualize o número em `package.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSAO`) — um teste confere se os três estão iguais.
-- **Formato do PDF:** mudanças incompatíveis no pacote exigem nova versão do marcador e leitura da versão anterior. Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).
+- **Formato do PDF e do EPUB:** mudanças incompatíveis no pacote exigem nova versão do marcador, sem leitura da versão anterior nem migração. Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).
 
 ## Testes
 

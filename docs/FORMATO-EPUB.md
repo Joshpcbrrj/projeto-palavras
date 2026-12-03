@@ -46,7 +46,7 @@ O pacote completo (o mesmo objeto que o PDF grava nas propriedades do documento)
   </metadata>
 ```
 
-- O valor é gerado por `codificarPacote` e lido por `decodificarPacote` (em `js/pdf/format.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador e leitura da versão anterior, que passa a valer para PDF e EPUB ao mesmo tempo.
+- O valor é gerado por `codificarPacote` e lido por `decodificarPacote` (em `js/pdf/format.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador, sem leitura da versão anterior nem migração, valendo para PDF e EPUB ao mesmo tempo.
 - O pacote inclui título, idiomas, itens, contexto, significados, notas, favoritos, marcações, fonte, tradução e a agenda de revisão (`progresso`/`revisao`). Ao reabrir, o material volta igual ao exportado (o teste de ida e volta compara o pacote inteiro).
 - Leitores de EPUB ignoram propriedades com prefixo desconhecido; o EPUBCheck aceita a declaração.
 

@@ -14,7 +14,7 @@ PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, se
 ## Convenções de código
 
 - ES modules nativos, com caminhos relativos e extensão `.js` nos imports.
-- Nomes de funções, variáveis e arquivos em português, seguindo o código atual (`extrairPalavras`, `StudySession`). Não renomear para inglês sem decisão explícita (Fase Q do plano).
+- Nomes de funções, variáveis e arquivos em português, seguindo o código atual (`extrairPalavras`, `StudySession`). A troca para inglês foi aprovada (Fase Q do plano), mas só acontece na etapa do rebrand (Q2). Até lá, nomes novos continuam em português.
 - Montar HTML com a template tag `html` de `js/core/dom.js`. Nunca montar HTML concatenando conteúdo do usuário.
 - Lógica fora de `js/screens/`, para ser testável sem DOM.
 - Estilos usando os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`), para o tema escuro funcionar.
@@ -26,7 +26,7 @@ PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, se
 - **Nova versão:** mudar o número em `package.json`, `js/config.js` (`APP.versao`) e `sw.js` (`VERSAO`). Um teste confere se os três são iguais.
 - **Nova CDN, API ou mudança no script de tema do `index.html`:** atualizar a Content-Security-Policy do `index.html`. Um teste confere o hash e as origens.
 - **Intervalos de revisão:** usar `ETAPAS_REVISAO` de `js/config.js` (`[1, 3, 7, 14, 30, 60]`). Não criar outra escada.
-- **Formato do PDF:** mudança incompatível exige nova versão do marcador e leitura da versão anterior. Ver `docs/FORMATO-PDF.md`.
+- **Formato do PDF e do EPUB:** mudança incompatível exige nova versão do marcador, sem leitura da versão anterior nem migração. Não criar camada de compatibilidade nem estender `js/pdf/legacy.js`. Ver `docs/FORMATO-PDF.md`.
 - **Dados do usuário:** nada de telemetria, nem salvar conteúdo ou progresso no site. Progresso só existe em arquivos que a pessoa baixa.
 - **Offline:** não prometer funcionamento offline da aplicação nem do TTS. O site é online-first.
 - **Documentação:** atualizar `docs/ARQUITETURA.md` e o formato correspondente quando mudar dados, arquivos exportados ou arquitetura.
