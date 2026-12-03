@@ -7,6 +7,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Adicionado
 
+- Bloco "Apoie o projeto" no fim de todas as telas, com Pix, Bitcoin (BlueWallet) e HiddenSwap: QR codes no computador, botões no celular, endereço de Bitcoin copiável e imagens disponíveis offline.
+- Rótulos do PDF exportado (títulos, legenda, checklist, dicas e rodapés) no idioma da interface, com rótulos em escritas não latinas rasterizados.
+- Demonstração em vídeo e GIF no README, gravada com o reshoot a partir do roteiro versionado em `demo/`.
 - Seletor de idioma da interface para oito idiomas e suporte inicial à localização, ainda parcial, dos textos e controles da aplicação.
 - Estudo bilíngue alinhado no modo Textos: traduções fornecidas pela pessoa podem ser ouvidas separadamente e exportadas em pares no PDF.
 - Repetição A–B de trechos arbitrários selecionados no texto, com cancelamento e sem incluir traduções alinhadas no trecho original.
