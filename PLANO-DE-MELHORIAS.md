@@ -12,7 +12,7 @@
 2. O conteúdo é criado/encontrado externamente. O site não gera textos nem exige IA, chaves ou serviço pago de geração; arquivos de runtime/modelo TTS podem ser carregados pela internet.
 3. Listening vem primeiro: ouvir, repetir, revelar o texto e rever.
 4. Textos conservam ordem e contexto; listas de palavras/frases tocam em ordem aleatória por padrão.
-5. O PDF é o caderno portátil: conteúdo, metadados e próxima data de revisão ficam no arquivo. O progresso em memória só é preservado quando um novo PDF é baixado.
+5. Os arquivos baixados são o estudo portátil. Cada PDF de sessão carrega conteúdo, metadados e próxima data de revisão. O **Caderno** usa o **JSON como fonte dos dados** e o **PDF como visualização gerada a partir dele**; a pessoa baixa ambos para controle pessoal. O site não guarda nenhum dos dois: o progresso em memória só é preservado quando um arquivo é baixado.
 6. O site é online-first: não exigir nem prometer funcionamento offline da aplicação ou dos motores; tratar falhas de rede com mensagens e opção de tentar novamente. A inferência de áudio pode continuar local no navegador.
 7. Kokoro permanece o motor TTS principal e padrão. Outros motores são opções explícitas escolhidas pelo usuário antes da geração; nunca há troca silenciosa.
 8. PDFs e MP3s exportados continuam sendo arquivos portáteis que podem ser usados offline; isso não implica que o site gere áudio sem conexão.
@@ -170,6 +170,61 @@
 - [x] Validar a limpeza com lint, testes e busca de referências para não deixar código morto nem remover funcionalidades usadas indiretamente.
 - [ ] Revisar e remover, em uma alteração de limpeza separada, a exportação `raw()` de `js/core/dom.js`: a busca no projeto não encontrou chamadas; preservar `html()` e `SafeHtml`, usados pelo mecanismo de templates.
 
+## 4A. Caderno de Estudos e continuidade pelo JSON (visão geral)
+
+Esta seção reúne as funcionalidades novas em um só lugar. Os detalhes de cada fase estão abaixo, em "Fase P", "Fase Q" e "Fase R".
+
+### Fluxo de dados
+
+```mermaid
+flowchart LR
+    M[Material colado ou PDF aberto] --> S[Sessão de estudo]
+    S -->|baixar| PR[Progresso em JSON]
+    S -->|baixar| PDF1[PDF da sessão]
+    S -->|Criar Caderno| CAD[(Caderno em JSON<br/>fonte dos dados)]
+    CAD -->|gera| PDF2[PDF do Caderno<br/>visualização]
+    CAD -->|Consultar e revisar| REV[Sessões atrasadas, para hoje e futuras]
+    REV -->|baixar novo JSON e novo PDF| CAD
+    S -->|exportar| EPUB[EPUB por modo]
+```
+
+### Mapa de situação
+
+| Fase | Entrega | Situação |
+| --- | --- | --- |
+| P1 | Progresso da sessão em JSON | Planejada |
+| P2 | Exportação EPUB | Planejada |
+| P3 | Modelo do Caderno em JSON | Planejada |
+| P4 | PDF do Caderno gerado a partir do JSON | Planejada |
+| P5 | Criar e incrementar o Caderno | Planejada |
+| P6 | Consultar e revisar o Caderno | Planejada |
+| P7 | Regeneração segura | Planejada |
+| Q1 | Rebrand para LLBY | Suspensa (decisão pendente) |
+| R1 | Manuais em PDF nos 8 idiomas | Planejada |
+| R2 | Atualizar a demo em vídeo | Planejada |
+
+## Fase P — Caderno de Estudos e progresso em JSON
+
+**Princípio:** o JSON é a fonte dos dados do Caderno; o PDF é gerado a partir dele. Os dois arquivos são baixados pela pessoa. Nada é salvo no site.
+
+- [ ] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao` para migrações futuras. Documentar em `docs/FORMATO-PROGRESSO.md`.
+- [ ] **P2 — Exportação EPUB.** Modos Texto, Frases e Palavras, com o mesmo título, idioma e metadados do PDF. Biblioteca escolhida após comparação documentada. Processamento no navegador. Só começa depois de confirmar que EPUB entra no plano.
+- [ ] **P3 — Modelo do Caderno em JSON.** Metadados (`versao`, `id`, `titulo`, `idioma`, `criador`, `imagemCapa`, `dataCriacao`, `dataAtualizacao`) e sessões (`id`, `modo`, `titulo`, `dataCriacao`, `dataRevisao`, `etapaRevisao`, `conteudo`). Funções puras em `js/study/caderno.js`. Reutiliza `ETAPAS_REVISAO = [1, 3, 7, 14, 30, 60]` de `js/config.js`. Documentar em `docs/FORMATO-CADERNO.md`.
+- [ ] **P4 — PDF do Caderno gerado a partir do JSON.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`); nova dependência só com medição que justifique.
+- [ ] **P5 — Criar e incrementar.** "Criar Caderno" usa a sessão atual como primeira sessão. "Incrementar ao Caderno" valida o JSON enviado e devolve um novo JSON e um novo PDF. O arquivo original nunca é alterado.
+- [ ] **P6 — Consultar e revisar.** Classifica sessões em atrasadas, para hoje e futuras. A unidade de revisão é a sessão inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON e novo PDF para download.
+- [ ] **P7 — Regeneração segura.** Se o PDF falhar, o JSON atualizado continua disponível para download e o erro é informado.
+
+## Fase Q — Identidade e padronização (suspensa)
+
+- [ ] **Q1 — Rebrand para LLBY (suspenso).** Depende de decisão do dono do projeto. Até lá, o app mantém o nome "Aprendendo Palavras".
+- [ ] **Q2 — Identificadores em inglês (suspenso).** O `CONTRIBUTING.md` define nomes em português. Qualquer mudança exige atualizar essa convenção antes. Até lá, `README.md` e `CONTRIBUTING.md` permanecem como estão.
+
+## Fase R — Manuais e demonstração
+
+- [ ] **R1 — Manuais em PDF nos 8 idiomas de `IDIOMAS_INTERFACE`.** Arquivos em `docs/manuais/` e botão "Manual" no topo do app. Não prometer funcionamento offline. Depende da Fase P e da localização da Fase E3.
+- [ ] **R2 — Atualizar a demo em vídeo.** Roteiro em `demo/storyboard.toml`, gravação com Reshoot (Linux ou WSL) e GIF para o README. Só depois do redesign (fase G) e das fases P1 a P7, para não gravar uma interface que vai mudar.
+
 ## 5. Fora de escopo
 
 - Login, contas, banco de dados, sincronização, streak e persistência de status no navegador.
@@ -178,6 +233,8 @@
 - Gravação de voz como requisito do shadowing; primeiro validar o fluxo simples de ouvir/repetir.
 - Substituir MP3 por `MediaRecorder`/WebCodecs sem suporte comprovado e consistente nos navegadores alvo.
 - OCR de PDFs digitalizados e modelos de IA adicionais pesados.
+- Promessa de funcionamento offline da aplicação ou do TTS (princípio 6).
+- Renomear identificadores para inglês ou fazer o rebrand para LLBY antes da decisão registrada na Fase Q.
 
 ## 6. Ordem de execução
 
