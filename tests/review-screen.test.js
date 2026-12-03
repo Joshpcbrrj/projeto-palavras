@@ -26,6 +26,7 @@ const { definirNavegador } = await import('../js/core/nav.js');
 const { criarPacote, criarRevisao } = await import('../js/pdf/format.js');
 const { somarDias, dataISO } = await import('../js/core/utils.js');
 const { toast } = await import('../js/ui/toast.js');
+const { settings } = await import('../js/services/settings.js');
 
 let raiz;
 let navegar;
@@ -298,6 +299,7 @@ describe('Reabrir material para revisão', () => {
       })
     );
 
+    settings.set('idiomaInterface', 'it-IT');
     const exportar = raiz.querySelector('[data-combinar-pdf="palavras"][data-idioma="en-US"]');
     exportar.click();
     await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
@@ -311,6 +313,7 @@ describe('Reabrir material para revisão', () => {
       contextos: ['An apple fell.', 'A yellow banana.', 'An orange is sweet.'],
       significados: ['fruta', 'banana amarela', 'cítrico'],
       notas: ['boa', 'primeira nota', 'doce'],
+      idiomaInterface: 'it-IT',
     });
   });
 

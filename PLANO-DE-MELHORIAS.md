@@ -47,9 +47,9 @@
 - [x] Tags ID3 no MP3 com título, app, tipo, ano, idioma e data de revisão, quando informada.
 - [x] Aleatoriedade na sessão de estudo já existia; a preferência padrão é aleatória e a sequência continua disponível.
 - [x] Data global de revisão já existia no PDF e no pacote embutido.
-- [x] Idioma da interface separado dos idiomas de origem/destino, com seletor para oito opções; localização completa da interface continua pendente.
+- [x] Idioma da interface separado dos idiomas de origem/destino, com seletor para oito opções; a localização das telas foi concluída na versão 3.12.1 (E3).
 - [x] H6/H7 e I2: pares de texto bilíngue alinhados, repetição de seleção A–B e preferências compactas portáteis no pacote PDF.
-- [x] Rótulos do PDF exportado (títulos, legenda, checklist, dicas e rodapés) no idioma da interface, com rasterização dos rótulos não latinos. Avança E6, que só fica concluído depois de validar o PDF nos oito idiomas.
+- [x] Rótulos do PDF exportado (títulos, legenda, checklist, dicas e rodapés) no idioma da interface, com rasterização dos rótulos não latinos. A validação nos oito idiomas está registrada em E6.
 - [x] Bloco "Apoie o projeto" no fim de todas as telas, com Pix, Bitcoin (BlueWallet) e HiddenSwap: QR codes no computador, botões no celular, endereço de Bitcoin copiável, textos nos oito idiomas e imagens no cache offline.
 - [x] Demonstração em vídeo e GIF no README, gravada com o reshoot a partir do roteiro versionado em `demo/`, com dados fictícios. Para regravar depois de mudar a interface: `reshoot run demo/reshoot.toml` em Linux ou WSL; se um botão ou campo mostrado na demo mudar, ajustar `demo/storyboard.toml`.
 - [x] Versão 3.12.0 sincronizada em `package.json`, `js/config.js` e `sw.js`, para que quem já tem o app instalado receba a atualização.
@@ -99,10 +99,10 @@
 
 - [x] **E1 — Separar os três idiomas.** `idiomaInterface`, `idiomaOrigem` e `idiomaDestino` são preferências distintas em memória; origem e destino são registrados no pacote, preservando `idioma` para compatibilidade. Não inferir que mudar a interface também deve mudar o idioma falado. A implementação está em `js/config.js`, `js/services/settings.js`, `js/pdf/format.js` e nos serviços/telas de exportação; coberta por `tests/settings.test.js`, `tests/translate.test.js` e `tests/format.test.js`.
 - [x] **E2 — Seletor de idioma da interface.** O seletor oferece português (Brasil), inglês, espanhol, francês, japonês, chinês, russo e italiano ao lado do tema. Usa um controle nativo rotulado, muda o idioma da página e mantém a escolha somente em memória nesta visita. Coberto por `tests/i18n.test.js` e verificado no navegador em larguras móveis; isso não comprova acessibilidade completa com leitor de tela.
-- [ ] **E3 — Traduzir toda a interface.** A infraestrutura de catálogos já localiza a navegação, a tela inicial e partes das telas de texto, além de atributos acessíveis e controles dinâmicos. Ainda há textos sem tradução nas telas internas, mensagens, estados e fluxos de exportação; concluir a auditoria de todas as telas/diálogos e testar os oito idiomas antes de marcar como feito.
+- [x] **E3 — Traduzir toda a interface.** Concluído na versão 3.12.1: telas internas, diálogos, mensagens, estados e fluxos de exportação, inclusive frases montadas com números e nomes. `tests/i18n-telas.test.js` monta as telas reais e acusa texto que sobre em alfabeto latino (usando o russo como detector), confere as mensagens de tempo de execução, a paridade de chaves e marcadores entre os catálogos e a preservação do conteúdo da pessoa. Ficam como estão, de propósito: nomes nativos no seletor de idioma, material da pessoa, títulos padrão gravados como conteúdo e o cabeçalho do TSV. As traduções novas não passaram por revisão de falantes nativos nem por conferência visual em aparelhos reais.
 - [x] **E4 — Idioma de origem do material.** A língua de leitura permanece visível, define a reprodução/filtros e é preservada nos metadados, sem alterar o texto original. Coberto por `tests/settings.test.js`, `tests/format.test.js` e `tests/screens.test.js`.
 - [x] **E5 — Idioma de destino da tradução.** O destino é escolhido separadamente; traduções nativas do navegador respeitam o par disponível, informam indisponibilidade e mantêm a exportação do original. Também é possível informar pares alinhados manualmente. Coberto por `tests/translate.test.js`, `tests/screens.test.js` e `tests/pdf-roundtrip.test.js`.
-- [ ] **E6 — PDF localizado e compatível.** O pacote preserva idiomas de origem/destino e algumas etiquetas novas são localizadas, mas ainda existem títulos, instruções e rótulos em português. Concluir a localização integral e validar exportação com tradução disponível e indisponível; PDFs antigos devem continuar legíveis.
+- [x] **E6 — PDF localizado e compatível.** Concluído na versão 3.12.1: `tests/pdf-idiomas.test.js` gera palavras, frases, texto e texto alinhado nos oito idiomas, com e sem tradução, acusa rótulos que continuem em português e reabre o PDF em cada idioma; `tests/pdf-roundtrip.test.js` cobre a leitura de PDFs antigos. O PDF combinado também passou a usar o idioma da interface. O desenho dos rótulos não latinos foi testado com rasterizador simulado, sem conferência visual em navegadores.
 
 ### Fase F — Revisão imediata por item e no texto
 
@@ -154,7 +154,7 @@
 - [x] **I3 — Aviso de progresso não exportado.** As telas de estudo e texto avisam que alterações estão apenas na página e recomendam exportar um PDF; `beforeunload` solicita confirmação como proteção adicional. A cobertura automatizada confirma o aviso e a prevenção do evento, não garante que todo navegador exibirá diálogo nativo.
 - [x] **I4 — Atualizar apresentação do app.** Tela inicial atualizada com a mensagem “Seu conteúdo. Seu ritmo. Seu material de estudo.” e descrição da prática de escuta e dos arquivos de revisão; revisão final de todos os README continua no encerramento do plano.
 
-**Recomendação atual:** H1–H7, I1–I4, E1/E2 e E4/E5 estão implementados e cobertos pelos testes indicados; H7 ainda requer validação de acessibilidade específica. E3 e E6 seguem parciais até localizar todos os textos e fluxos. Não adicionar geração automática de traduções/distratores, OCR de marcações em papel, login, sincronização ou serviços remotos. A escolha do conteúdo do PDF continua explícita.
+**Recomendação atual:** H1–H7, I1–I4, E1–E6 estão implementados e cobertos pelos testes indicados; H7 ainda requer validação de acessibilidade específica. Não adicionar geração automática de traduções/distratores, OCR de marcações em papel, login, sincronização ou serviços remotos. A escolha do conteúdo do PDF continua explícita.
 
 ### Revisão da qualidade dos testes
 
@@ -168,7 +168,7 @@
 - [x] Auditar imports/variáveis sem uso com ESLint e módulos JavaScript desconectados do ponto de entrada; todos os 46 módulos são alcançáveis, incluindo os Workers. Não foram encontrados módulos órfãos para remover.
 - [x] Manter as mudanças enxutas e relacionadas às entregas, preservando comportamento e padrões; não adicionar abstrações, dependências ou refatorações sem necessidade.
 - [x] Validar a limpeza com lint, testes e busca de referências para não deixar código morto nem remover funcionalidades usadas indiretamente.
-- [ ] Revisar e remover, em uma alteração de limpeza separada, a exportação `raw()` de `js/core/dom.js`: a busca no projeto não encontrou chamadas; preservar `html()` e `SafeHtml`, usados pelo mecanismo de templates.
+- [x] Revisar e remover, em uma alteração de limpeza separada, a exportação `raw()` de `js/core/dom.js`: removida na versão 3.12.1, com os testes e o `CONTRIBUTING.md` ajustados; `html()` e `SafeHtml` preservados.
 
 ## 4A. Caderno de Estudos e continuidade pelo JSON (visão geral)
 
@@ -246,11 +246,11 @@ flowchart LR
 
 - [x] **Concluído — entregas já existentes; não repetir:** shadowing no leitor de Textos, MP3 aleatório com numeração estável, tags ID3, progresso no PDF (C1–C5), importação e recursos complementares (D1–D5), cancelamento/presets/estimativa (B3–B5).
 - [x] **Concluído — testes funcionais manuais gerais reportados:** Google Chrome e Microsoft Edge no computador; Google Chrome no Android. Manter esse resultado separado dos itens seguintes.
-- [x] **1. Corrigir riscos técnicos confirmados:** `cross-spawn` foi atualizado no lockfile, o cache de PCM não retém entradas acima do teto e falha de carga WebGPU é informada com tentativa WASM explícita, iniciada pelo usuário. Testes focados cobrem cache, exportação e diálogo MP3; `npm audit` reportou zero vulnerabilidades após a atualização. A limpeza de `raw()` continua independente e pendente.
+- [x] **1. Corrigir riscos técnicos confirmados:** `cross-spawn` foi atualizado no lockfile, o cache de PCM não retém entradas acima do teto e falha de carga WebGPU é informada com tentativa WASM explícita, iniciada pelo usuário. Testes focados cobrem cache, exportação e diálogo MP3; `npm audit` reportou zero vulnerabilidades após a atualização. A limpeza de `raw()` foi feita depois, na versão 3.12.1.
 - [x] **2. Concluir E1 — modelar os idiomas:** idioma da interface, idioma de origem e idioma de destino estão separados antes da PoC e dos seletores; E2 e os controles de origem/destino já estão implementados.
 - [ ] **3. Executar e aprovar a PoC TTS:** completar J4/J6 e M1/M3/M4 pelos critérios objetivos abaixo, comparando Supertonic Web direto e Supertonic via sherpa-onnx WASM como rotas separadas, e Piper onde fizer sentido. Não integrar nem alterar a arquitetura do app antes dos resultados e da aprovação.
 - [ ] **4. Fechar lacunas de listening:** A2 e F1 estão concluídos e cobertos por teste; concluir A1b e validar controles/acessibilidade separadamente. Essas tarefas não dependem da escolha de motor alternativo.
-- [ ] **5. Completar os idiomas independentes do TTS:** E1/E2/E4/E5 estão implementados; E3 ainda tem traduções faltantes e E6 localiza apenas parte do PDF. Concluir o inventário e validar oito idiomas. A seleção de motores/vozes continua condicionada à PoC.
+- [x] **5. Completar os idiomas independentes do TTS:** E1–E6 estão implementados, com E3 e E6 cobertos por testes nos oito idiomas (versão 3.12.1). A seleção de motores/vozes continua condicionada à PoC.
 - [x] **6. Completar revisão e continuidade no PDF:** F2–F5 e I1–I4 estão implementados e cobertos por testes de tela/pacote/PDF; manter a escolha da pessoa sobre incluir tudo ou somente itens marcados.
 - [ ] **7. Melhorar UX/UI:** revisão inicial do cabeçalho, controles e leitura bilíngue feita; validação exploratória não encontrou overflow em 320 px na tela inicial chinesa nem em 390 px no leitor. G1–G3 continuam pendentes de revisão completa, incluindo acessibilidade, capturas e validação em aparelhos reais.
 - [ ] **8. Medir a exportação MP3 existente:** executar B1/B2 em dispositivos reais como benchmark separado da PoC de idiomas e dos testes funcionais gerais; pode ocorrer em paralelo com tarefas independentes quando a versão a medir estiver definida.
@@ -266,7 +266,7 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 - [ ] **Etapa 3 — PoC TTS:** comparar Supertonic Web, Supertonic via sherpa-onnx WASM e Piper (J4/J6, M1/M3/M4) e confirmar modelos e licenças (seção 10) antes de integrar qualquer motor.
 - [ ] **Etapa 4 — listening:** concluir A1b (Safari/iOS) e validar controles e acessibilidade.
-- [ ] **Etapa 5 — idiomas:** completar as traduções que faltam na interface (E3) e validar o PDF nos oito idiomas (E6). Os rótulos do PDF já seguem o idioma da interface, mas não foram conferidos idioma por idioma.
+- [x] **Etapa 5 — idiomas:** E3 e E6 concluídos na versão 3.12.1; falta, como melhoria, revisão das traduções por falantes nativos.
 - [ ] **Etapa 7 — UX/UI:** revisão completa de G1–G3 com leitor de tela e aparelhos reais. Inclui o novo bloco "Apoie o projeto", até agora conferido só por capturas no Chrome headless.
 - [ ] **Etapa 8 — desempenho do MP3:** medir B1/B2 em dispositivos reais.
 - [ ] **Etapa 9 — extensões:** validar a acessibilidade do H7.
@@ -275,10 +275,10 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 **Manutenção do projeto (novos nesta rodada):**
 
-- [ ] **Manter a cobertura acima de 95%:** a CI exige 95% em linhas, funções, instruções e ramificações. Em 03/12/2026: instruções 98,59%, ramificações 95,22%, funções 97,27% e linhas 99,08%. A folga em ramificações é de cerca de 6 casos; toda mudança de código deve vir com testes.
+- [ ] **Manter a cobertura acima de 95%:** a CI exige 95% em linhas, funções, instruções e ramificações. Em 03/12/2026 (versão 3.12.1): instruções 98,63%, ramificações 95,25%, funções 97,53% e linhas 99,09%. A folga em ramificações é de cerca de 6 casos; toda mudança de código deve vir com testes.
 - [ ] **Regravar a demo quando a interface mudar:** `reshoot run demo/reshoot.toml` em Linux ou WSL e `reshoot accept demo/latest --export docs/demo`. Se um botão ou campo mostrado na demo mudar, ajustar `demo/storyboard.toml`. O `reshoot.exe` é bloqueado pela política de controle de aplicativos do Windows.
 - [ ] **Apagar branches já mescladas:** nove branches estão inteiras na `main`, no computador e no GitHub: `feat/demo-pdf-doacao`, `test/raise-coverage`, `fix/ci-branch-coverage`, `fix/codecov-upload-token`, `feat/criar-textos-mp3`, `feat/escuta-ativa-vocabulario`, `feat/material-de-estudo`, `refactor/v3` e `simplificacao`. Há ainda duas branches antigas do Dependabot no GitHub, a conferir antes de apagar.
-- [ ] **Remover `raw()`:** helper exportado sem uso (achado N2 da auditoria), em alteração cirúrgica.
+- [x] **Remover `raw()`:** removido na versão 3.12.1.
 - [ ] **Subir a versão a cada publicação:** manter `package.json`, `js/config.js` e `sw.js` sincronizados para que quem tem o app instalado receba a atualização.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
@@ -426,7 +426,7 @@ Até a PoC ser aprovada, não integrar outro motor nem anunciar os idiomas candi
 Realizar uma auditoria baseada em evidências, sem refatoração indiscriminada. Preservar padrões e módulos que já funcionam; registrar problemas concretos, impacto, prioridade e uma proposta mínima antes de alterar código.
 
 - [x] **N1 — Organização e modularização.** Rever módulos, fronteiras e dependências; todos os 46 módulos JS são alcançáveis. `TextScreen.js`, `StudyScreen.js` e `ReviewScreen.js` concentram bastante orquestração; não dividir sem uma mudança que justifique a extração.
-- [x] **N2 — Reutilização e legibilidade.** Padrões e nomes são consistentes no geral; nenhum módulo órfão. A exportação `raw()` não tem chamadas no projeto e é um candidato concreto a remoção, separado de refatoração ampla.
+- [x] **N2 — Reutilização e legibilidade.** Padrões e nomes são consistentes no geral; nenhum módulo órfão. A exportação `raw()` não tem chamadas no projeto e é um candidato concreto a remoção, separado de refatoração ampla (removida na versão 3.12.1).
 - [x] **N3 — Erros e confiabilidade.** Worker, cancelamento e erros de exportação são tratados. A falha de carga WebGPU agora informa o erro e oferece tentativa explícita em WASM; testes cobrem esse fluxo. O cache PCM não guarda uma entrada individual maior que o teto nominal.
 - [x] **N4 — Segurança e privacidade.** `html` escapa interpolações; a busca não encontrou uso de `raw()` nem outros pontos de `innerHTML` com dados externos. CSP é restritiva e o produto não persiste conteúdo/progresso. Revisar pinagem/versionamento de dependências carregadas por CDN antes de ampliar motores.
 - [x] **N5 — Desempenho e memória.** Workers mantêm o processamento fora da UI; a observação fria mostra espera relevante, mas não é benchmark. `LIMITE_CACHE_AMOSTRAS` continua nominalmente em 10 milhões (~40 MB), e entradas maiores que o teto não são mantidas no cache.
@@ -445,7 +445,7 @@ Realizar uma auditoria baseada em evidências, sem refatoração indiscriminada.
 | Resolvida | Selecionar WebGPU por adapter não garante que o modelo carregue; antes não havia tentativa explícita em WASM após falha. | Erro agora é visível e a pessoa pode solicitar a tentativa WASM para o mesmo motor/idioma/voz; sem troca silenciosa. |
 | Resolvida | Cache de PCM podia manter uma entrada maior que o limite de 40 MB. | Entradas individuais acima do teto não são armazenadas; há teste de limite. |
 | Resolvida | A cópia local de dependências estava divergente do lockfile na auditoria anterior. | Dependências restauradas/validadas com o lockfile; CI continua usando `npm ci`. |
-| Baixa | `raw()` está exportada sem consumidores internos; duas telas têm muitos fluxos no mesmo módulo. | Remover o helper não usado em alteração cirúrgica; manter telas como estão até uma mudança exigir extração de responsabilidades. |
+| Resolvida em parte | `raw()` está exportada sem consumidores internos; duas telas têm muitos fluxos no mesmo módulo. | `raw()` foi removida na versão 3.12.1; manter telas como estão até uma mudança exigir extração de responsabilidades. |
 | Em aberto | A auditoria estática não mede leitores de tela, iOS/Safari, modelos reais nem desempenho de aparelho. | Conservar A1b, M1–M4 e B1/B2 pendentes. |
 
 Não foi encontrado nesta leitura um defeito confirmado de injeção de HTML ou persistência indevida de conteúdo. Isso não equivale a uma auditoria dinâmica completa nem dispensa as verificações de dependências/CDN.

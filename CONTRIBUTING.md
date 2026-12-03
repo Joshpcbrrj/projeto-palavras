@@ -30,7 +30,7 @@ Requisitos: Node.js 22 ou superior.
 
 - **ES modules nativos**, sem etapa de build. Use caminhos relativos com a extensão `.js` nos imports.
 - **Nomes em português**, seguindo o restante do código (`extrairPalavras`, `StudySession`...).
-- **HTML seguro:** monte interfaces com a template tag `html` de `js/core/dom.js`, que escapa os valores automaticamente. Use `raw()` apenas para HTML gerado pelo próprio app.
+- **HTML seguro:** monte interfaces com a template tag `html` de `js/core/dom.js`, que escapa os valores automaticamente. Para compor trechos, aninhe outros templates `html`.
 - **Lógica separada da interface:** regras (sessão, extração, formato do PDF e áudio) ficam fora de `screens/` para serem testáveis sem DOM.
 - **Estilo visual:** use os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`...) para que o tema escuro funcione sem regras extras.
 - **Arquivos novos em `js/` ou `css/`** precisam entrar na lista `ARQUIVOS_APP` do `sw.js` (um teste verifica isso).

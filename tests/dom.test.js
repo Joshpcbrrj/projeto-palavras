@@ -9,7 +9,6 @@ import {
   html,
   lerBytesDoArquivo,
   lerTextoDoArquivo,
-  raw,
   render,
 } from '../js/core/dom.js';
 
@@ -27,8 +26,8 @@ afterEach(() => {
 });
 
 describe('utilitários do DOM', () => {
-  test('escapa valores por padrão e permite HTML confiável explicitamente', () => {
-    const template = html`<p>${`<script>&"'`}</p><div>${[null, false, '<b>']}</div>${raw('<i>ok</i>')}`;
+  test('escapa valores por padrão e preserva templates html aninhados', () => {
+    const template = html`<p>${`<script>&"'`}</p><div>${[null, false, '<b>']}</div>${html`<i>ok</i>`}`;
     const raiz = document.createElement('main');
     render(raiz, template);
 

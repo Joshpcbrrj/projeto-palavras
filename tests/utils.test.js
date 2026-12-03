@@ -13,7 +13,7 @@ import {
   slug,
   unicos,
 } from '../js/core/utils.js';
-import { escapeHtml, html, raw } from '../js/core/dom.js';
+import { escapeHtml, html } from '../js/core/dom.js';
 
 describe('utilitários', () => {
   test('embaralhar mantém os mesmos itens e não altera o original', () => {
@@ -91,9 +91,9 @@ describe('html seguro', () => {
     );
   });
 
-  test('permite HTML confiável via raw() e templates aninhados', () => {
+  test('preserva templates html aninhados sem escapar de novo', () => {
     const itens = ['a', '<b>'];
-    const resultado = html`<ul>${itens.map((i) => html`<li>${i}</li>`)}</ul>${raw('<hr>')}`;
+    const resultado = html`<ul>${itens.map((i) => html`<li>${i}</li>`)}</ul>${html`<hr>`}`;
     expect(String(resultado)).toBe('<ul><li>a</li><li>&lt;b&gt;</li></ul><hr>');
   });
 

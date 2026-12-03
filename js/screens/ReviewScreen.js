@@ -162,7 +162,8 @@ export class ReviewScreen {
         <ul class="lista-itens">
           ${fila.map(
             ({ material, indice, status }) => html`<li class="lista-itens__item">
-              <span class="lista-itens__texto">${material.titulo} · ${status.texto}</span>
+              <span class="lista-itens__texto">${material.titulo}</span>
+              <span class="selo selo--aviso">${status.texto}</span>
               <button
                 type="button"
                 class="btn btn--primario btn--pequeno"
@@ -305,7 +306,7 @@ export class ReviewScreen {
               : html`<ol class="material__itens">
                 ${m.itens.map(
                   (item, indice) => html`<li>
-                    ${item}
+                    <span data-i18n-ignore>${item}</span>
                     ${
                       m.contextos?.[indice]
                         ? html`<p class="texto-suave texto-pequeno">
@@ -588,6 +589,7 @@ export class ReviewScreen {
         itens,
         contextos: this.contextosCombinados(tipo, idioma, itens),
         ...this.metadadosCombinados(tipo, idioma, itens),
+        idiomaInterface: settings.get('idiomaInterface'),
       },
       { conhecidas: traducoesConhecidas(...lista) }
     );
