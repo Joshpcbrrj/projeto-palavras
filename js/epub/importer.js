@@ -131,16 +131,22 @@ export function extrairTextoCapitulo(conteudo) {
 const LIMITE_SUMARIO = 200;
 
 /**
- * O capítulo inteiro é um sumário: tem links e, fora deles, só um título curto.
- * Assim, um sumário no meio de um capítulo com texto nunca faz o texto sumir.
+ * Título de um capítulo que é inteiro um sumário (tem links e, fora deles, só um
+ * título curto), ou `null` quando o capítulo tem texto próprio. Assim, um sumário no
+ * meio de um capítulo com texto nunca faz o texto sumir.
  */
-export function ehSoSumario(conteudo) {
+function tituloDeSumario(conteudo) {
   const corpo = corpoDoCapitulo(conteudo);
   const links = [...corpo.getElementsByTagName('a')];
-  if (!links.length) return false;
-  const total = corpo.textContent.replace(/\s+/g, '').length;
-  const emLinks = links.reduce((soma, a) => soma + a.textContent.replace(/\s+/g, '').length, 0);
-  return total - emLinks <= LIMITE_SUMARIO;
+  if (!links.length) return null;
+  for (const link of links) link.remove();
+  const fora = corpo.textContent.replace(/\s+/g, ' ').trim();
+  return fora.replace(/\s/g, '').length <= LIMITE_SUMARIO ? fora : null;
+}
+
+/** O capítulo inteiro é um sumário. */
+export function ehSoSumario(conteudo) {
+  return tituloDeSumario(conteudo) !== null;
 }
 
 /**
@@ -231,13 +237,26 @@ export function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
     [...docOpf.getElementsByTagName('item')].map((item) => [item.getAttribute('id'), item])
   );
   const sumarios = alvosDeSumario(docOpf, caminhoOpf, [...manifesto.values()], arquivos);
-  const capitulos = [...docOpf.getElementsByTagName('itemref')]
+  const caminhos = [...docOpf.getElementsByTagName('itemref')]
     .map((ref) => manifesto.get(ref.getAttribute('idref')))
     .filter((item) => item && !ehNavegacao(item))
     .map((item) => resolverCaminho(caminhoOpf, item.getAttribute('href')))
-    .filter((caminho) => arquivos[caminho])
-    // Sumário que é um capítulo comum da leitura: só repete títulos, fica de fora.
-    .filter((caminho) => !(sumarios.has(caminho) && ehSoSumario(arquivos[caminho])))
+    .filter((caminho) => arquivos[caminho]);
+  // Sumário que é um capítulo comum da leitura só repete títulos e fica de fora: o
+  // apontado pelo próprio EPUB e cópias dele (só links, com o mesmo título), que a
+  // conversão de MOBI às vezes deixa.
+  const titulos = new Set(
+    caminhos
+      .filter((caminho) => sumarios.has(caminho))
+      .map((caminho) => tituloDeSumario(arquivos[caminho]))
+      .filter((titulo) => titulo !== null)
+  );
+  const capitulos = caminhos
+    .filter((caminho) => {
+      if (!sumarios.has(caminho) && !titulos.size) return true;
+      const titulo = tituloDeSumario(arquivos[caminho]);
+      return titulo === null || !(sumarios.has(caminho) || titulos.has(titulo));
+    })
     .map((caminho) => arquivos[caminho]);
   const texto = capitulos.map(extrairTextoCapitulo).filter(Boolean).join('\n\n');
   if (!texto.trim()) {

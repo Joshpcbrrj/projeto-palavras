@@ -228,6 +228,29 @@ describe('EPUBs de outras fontes: texto dos capítulos', () => {
     expect(material).toMatchObject({ idioma: 'pt-BR', idiomaOrigem: 'pt-BR' });
   });
 
+  test('cópias do sumário (só links, mesmo título) também saem; outras páginas de links ficam', () => {
+    const sumario = (destino) =>
+      xhtml(`<p><b>Table of Contents</b></p><p><a href="${destino}">Start</a></p>`);
+    const bytes = epubExterno({
+      'META-INF/container.xml': CONTAINER('content.opf'),
+      'content.opf': opf({
+        itens: [
+          ['c1', 'texto.html'],
+          ['copia', 'copia.html'],
+          ['links', 'links.html'],
+          ['toc', 'toc.html'],
+        ],
+        spine: ['c1', 'copia', 'links', 'toc'],
+        guia: '<guide><reference href="toc.html" type="toc"/></guide>',
+      }),
+      'texto.html': xhtml(`<p>${PORTUGUES}</p>`),
+      'copia.html': sumario('OEBPS/Text/titlepage.xhtml'),
+      'links.html': xhtml('<p>Leia também</p><p><a href="https://exemplo.org">Outro livro</a></p>'),
+      'toc.html': sumario('texto.html'),
+    });
+    expect(abrir(bytes).texto).toBe(`${PORTUGUES}\n\nLeia também\n\nOutro livro`);
+  });
+
   test('capítulo apontado como sumário, mas com texto próprio, é mantido', () => {
     const extra = 'Epílogo com bastante texto. '.repeat(10);
     const material = abrir(
