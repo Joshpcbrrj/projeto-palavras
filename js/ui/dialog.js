@@ -77,3 +77,15 @@ export async function confirmar({
   });
   return escolha === 'sim';
 }
+
+/** Pergunta antes de sair de uma tela com progresso que ainda não foi salvo em arquivo. */
+export function confirmarSaidaSemSalvar() {
+  return confirmar({
+    titulo: 'Sair sem salvar o progresso?',
+    mensagem:
+      'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.',
+    confirmar: 'Sair sem salvar',
+    cancelar: 'Continuar aqui',
+    perigo: true,
+  });
+}

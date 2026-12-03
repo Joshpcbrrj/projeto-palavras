@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- Progresso da sessão em JSON. "💾 Salvar progresso (JSON)", ao lado das exportações PDF e EPUB nas telas de estudo e de texto, baixa o material (o mesmo pacote do PDF e do EPUB) e o estado da sessão: itens na ordem estudada, item atual, itens vistos, tempo, marcações da escuta ativa, trecho atual do leitor e palavras capturadas com contexto. O nome segue o padrão `progresso_<título>_<data>_<hora>.json`.
+- "💾 Abrir progresso salvo (JSON)" na tela inicial. O arquivo é validado por inteiro (tamanho até 5 MB, JSON, identificação, versão, campos e tipos) antes de abrir a tela do material; nas telas de estudo aparece "Continuar de onde parou". Arquivos de outra versão são recusados, sem migração. Formato em `docs/FORMATO-PROGRESSO.md`.
+- Aviso "Sair sem salvar o progresso?" ao sair de uma tela de estudo ou de texto por um link ou pelo botão "voltar" com progresso não salvo.
+- Textos novos nos oito idiomas da interface. As traduções ainda não passaram por revisão de falantes nativos.
+
 ## [3.13.1] - 2026-12-03
 
 ### Alterado

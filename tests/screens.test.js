@@ -61,7 +61,11 @@ describe('Menu', () => {
     expect(raiz.querySelector('a[href="#/frases"]')).not.toBeNull();
     expect(raiz.querySelector('a[href="#/palavras"]')).not.toBeNull();
     expect(raiz.textContent).toContain('Abrir PDF ou arquivo para estudar/revisar');
-    expect(raiz.textContent).not.toMatch(/sessões|progresso|Gemini|criar textos/i);
+    // O único "progresso" do menu é abrir um arquivo salvo pela pessoa; não há painel.
+    expect(raiz.querySelector('#btnAbrirProgresso').textContent).toContain(
+      'Abrir progresso salvo (JSON)'
+    );
+    expect(raiz.textContent).not.toMatch(/sessões|painel|Gemini|criar textos/i);
   });
 });
 
@@ -377,6 +381,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       'btnKitEpub',
       'btnExportarEpub',
       'btnExportarMp3',
+      'btnSalvarProgresso',
     ]);
     expect(botoesExportacao.map((botao) => botao.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
@@ -384,6 +389,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       '📦 Exportar kit (EPUB + MP3)',
       '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
+      '💾 Salvar progresso (JSON)',
     ]);
     expect(localStorage.getItem('progresso_estudo')).toBeNull();
   });

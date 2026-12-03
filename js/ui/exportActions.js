@@ -1,12 +1,13 @@
 /**
- * Ações de exportação usadas pelas telas: PDF, EPUB, MP3 e kits de estudo
- * (PDF + MP3 e EPUB + MP3).
+ * Ações de exportação usadas pelas telas: PDF, EPUB, MP3, kits de estudo
+ * (PDF + MP3 e EPUB + MP3) e o progresso da sessão em JSON.
  */
 
-import { html, render } from '../core/dom.js';
+import { baixarArquivo, html, render } from '../core/dom.js';
 import { exportarMaterialPdf, nomeBaseKit } from '../services/export.js';
 import { exportarMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
+import { criarProgresso, nomeArquivoProgresso, serializarProgresso } from '../study/progresso.js';
 import { alternador } from './components.js';
 import { abrirExportacaoMp3 } from './mp3Dialog.js';
 import { toast } from './toast.js';
@@ -31,6 +32,9 @@ export function botoesExportacao(idPdf) {
       </button>
       <button type="button" class="btn btn--secundario" id="btnExportarMp3">
         🎵 Exportar apenas áudio MP3
+      </button>
+      <button type="button" class="btn btn--secundario" id="btnSalvarProgresso">
+        💾 Salvar progresso (JSON)
       </button>
     </div>
   `;
@@ -172,4 +176,27 @@ export function abrirKitEpub(dados, { aoGerarEpub, conhecidas } = {}) {
     aoGerar: aoGerarEpub,
     conhecidas,
   });
+}
+
+/**
+ * Baixa o progresso da sessão em JSON (`docs/FORMATO-PROGRESSO.md`).
+ * @param {object} dados campos de criarPacote (os mesmos do PDF e do EPUB)
+ * @param {object} [sessao] estado da sessão
+ * @returns {object|null} o progresso salvo, ou null se falhar
+ */
+export function salvarProgresso(dados, sessao) {
+  try {
+    const progresso = criarProgresso({ dados, sessao });
+    const nome = nomeArquivoProgresso(progresso.material);
+    baixarArquivo(
+      new Blob([serializarProgresso(progresso)], { type: 'application/json;charset=utf-8' }),
+      nome
+    );
+    toast.sucesso(`Progresso salvo: ${nome}`);
+    return progresso;
+  } catch (erro) {
+    console.error(erro);
+    toast.erro(`Não foi possível salvar o progresso. ${erro.message || ''}`);
+    return null;
+  }
 }

@@ -195,7 +195,7 @@ flowchart LR
 
 | Fase | Entrega | Situação |
 | --- | --- | --- |
-| P1 | Progresso da sessão em JSON | Planejada |
+| P1 | Progresso da sessão em JSON | Concluída (não lançada) |
 | P2 | Exportação EPUB | Concluída (3.13.0) |
 | P3 | Modelo do Caderno em JSON | Planejada |
 | P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Planejada |
@@ -229,7 +229,7 @@ flowchart LR
   - Progresso de uma sessão avulsa (P1), prefixo `progresso_`. Exemplo: `progresso_palavras-de-03-12-2026_2026-12-03_18h56.json`.
   - O número da versão (`versaoConteudo`) fica dentro do arquivo, e não no nome: a data e a hora já distinguem as versões.
 
-- [ ] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao`: um arquivo de outra versão é recusado com mensagem clara, sem migração. Documentar em `docs/FORMATO-PROGRESSO.md`.
+- [x] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao`: um arquivo de outra versão é recusado com mensagem clara, sem migração. Documentar em `docs/FORMATO-PROGRESSO.md`. Feito em `js/study/progresso.js`, com testes de ida e volta, recusas e telas. O material reaproveita o pacote do PDF e do EPUB. A abertura fica na tela inicial; como sair de uma tela de estudo já encerra a sessão, a confirmação acontece na saída ("Sair sem salvar o progresso?"). Falta conferir em navegadores reais.
 - [x] **P2 — Exportação EPUB.** Modos Texto, Frases e Palavras, com o mesmo título, idioma e metadados do PDF. Biblioteca escolhida após comparação documentada. Processamento no navegador. Só começa depois de confirmar que EPUB entra no plano. Entregue na versão 3.13.0 com fflate; comparação em `docs/FORMATO-EPUB.md`; estrutura conferida em `tests/epub-exporter.test.js` e com o EPUBCheck 5.4.0. O EPUB também é reaberto pelo app (pacote no OPF, área própria na tela Revisar), com ida e volta conferida em `tests/epub-importer.test.js`.
   - [ ] Conferir a leitura em e-readers e aplicativos reais (Kindle, Kobo, Apple Books, Google Play Livros).
   - [ ] Conferir visualmente a área de EPUB da tela Revisar e os botões novos (EPUB, kit EPUB + MP3, EPUB combinado) nos temas claro e escuro e em tela de celular.

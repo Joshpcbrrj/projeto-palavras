@@ -3,6 +3,10 @@
  *
  * Cada tela é um objeto com `montar(raiz)` e, opcionalmente, `desmontar()`
  * (para parar áudio e timers). O botão "voltar" do navegador funciona normalmente.
+ *
+ * Uma tela também pode ter `podeSair()`, que devolve (ou resolve) `false` para
+ * impedir a saída por um link ou pelo botão "voltar" — por exemplo, quando há
+ * progresso não salvo. A navegação feita pelo próprio app (`navegar`) não pergunta.
  */
 
 export function criarRouter({ raiz, rotas, aoNavegar = () => {} }) {
@@ -11,6 +15,8 @@ export function criarRouter({ raiz, rotas, aoNavegar = () => {} }) {
   let rotaEmTroca = null;
   let parametrosPendentes = null;
   let ignorarProximo = false;
+  let navegacaoInterna = false;
+  let confirmandoSaida = false;
 
   function lerRota() {
     const rota = location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -32,7 +38,7 @@ export function criarRouter({ raiz, rotas, aoNavegar = () => {} }) {
     rotaEmTroca = null;
   }
 
-  window.addEventListener('hashchange', () => {
+  window.addEventListener('hashchange', async () => {
     if (ignorarProximo) {
       ignorarProximo = false;
       return;
@@ -40,7 +46,26 @@ export function criarRouter({ raiz, rotas, aoNavegar = () => {} }) {
     // Ignora eventos repetidos para a rota já exibida ou que já está sendo aberta.
     const rota = lerRota();
     if (rota === rotaAtual || rota === rotaEmTroca) return;
-    trocar(rota);
+    const interna = navegacaoInterna;
+    navegacaoInterna = false;
+    if (!interna && telaAtual?.podeSair) {
+      if (confirmandoSaida) return;
+      confirmandoSaida = true;
+      let pode;
+      try {
+        pode = await telaAtual.podeSair();
+      } finally {
+        confirmandoSaida = false;
+      }
+      if (!pode) {
+        // Volta o endereço para a tela atual, sem trocar de tela.
+        ignorarProximo = true;
+        location.hash = `#/${rotaAtual}`;
+        return;
+      }
+    }
+    const destino = lerRota();
+    if (destino !== rotaAtual) trocar(destino);
   });
 
   return {
@@ -54,6 +79,7 @@ export function criarRouter({ raiz, rotas, aoNavegar = () => {} }) {
       if (location.hash === destino || (rota === '' && !location.hash)) {
         trocar(rota);
       } else {
+        navegacaoInterna = true;
         location.hash = destino;
       }
     },

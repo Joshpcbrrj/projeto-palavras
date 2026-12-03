@@ -168,6 +168,14 @@
   text-decoration: underline;
 }
 
+.menu__progresso {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .modo {
   --modo-cor: #7c3aed;
   --modo-cor-2: #a855f7;

@@ -56,8 +56,10 @@ import {
   exportarEpubComBotao,
   exportarPdfComBotao,
   ligarAlternadorTraducao,
+  salvarProgresso,
 } from '../ui/exportActions.js';
 import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
+import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 
 const ETAPAS = ['Material', 'Configurar', 'Estudar', 'Resultado'];
@@ -76,6 +78,7 @@ export class StudyScreen {
    * @param {object} [parametros.material] pacote de origem (para manter id e revisão)
    * @param {string} [parametros.texto] texto para preencher a primeira etapa
    * @param {Map<string, string>} [parametros.conhecidas] traduções já existentes (PDFs combinados)
+   * @param {object} [parametros.retomada] sessão de um progresso salvo (`js/study/progresso.js`)
    */
   constructor(tipo, parametros = {}) {
     this.tipo = tipo;
@@ -119,6 +122,11 @@ export class StudyScreen {
       embaralhar: prefs.embaralhar,
     };
     this.titulo = this.material?.titulo || '';
+    // Sessão interrompida de um progresso salvo: pode continuar do item em que parou.
+    this.retomada =
+      parametros.retomada?.itens?.length && !parametros.retomada.concluida
+        ? parametros.retomada
+        : null;
     this.sessao = null;
     this.avisoVozExibido = false;
     this.eventos = criarEscopoEventos();
@@ -223,6 +231,11 @@ export class StudyScreen {
     speaker.cancelar();
     this.eventos.limpar();
     this.seletorVoz?.destruir();
+  }
+
+  /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
+  podeSair() {
+    return this.alteracoesPendentes ? confirmarSaidaSemSalvar() : true;
   }
 
   definirAlteracoesPendentes(pendentes) {
@@ -536,6 +549,14 @@ ${this.texto}</textarea
         <button type="button" class="btn btn--fantasma" id="btnVoltarTexto">
           ← ${this.material ? 'Voltar' : 'Editar texto'}
         </button>
+        ${
+          this.retomada
+            ? html`<button type="button" class="btn btn--primario btn--grande" id="btnRetomar">
+                ▶ Continuar de onde parou (${this.retomada.indiceAtual + 1} de
+                ${this.retomada.itens.length})
+              </button>`
+            : ''
+        }
         <button type="button" class="btn btn--sucesso btn--grande" id="btnIniciar">
           ▶ Iniciar estudo
         </button>
@@ -674,15 +695,28 @@ ${this.texto}</textarea
       speaker.desbloquear();
       this.iniciarSessao();
     });
+    $('#btnRetomar', r)?.addEventListener('click', () => {
+      speaker.desbloquear();
+      const retomada = this.retomada;
+      this.retomada = null;
+      this.iniciarSessao(retomada.itens, retomada);
+    });
     resumo();
   }
 
   // ------------------------------------------------------------- Etapa 3: estudo
 
-  iniciarSessao(itens) {
+  /**
+   * @param {string[]} [itens] lista pronta (estudar de novo ou continuar)
+   * @param {object} [retomada] estado salvo: continua do item em que parou
+   */
+  iniciarSessao(itens, retomada) {
     const c = this.config;
     this.definirAlteracoesPendentes(true);
     this.marcacoesEscuta.clear();
+    retomada?.marcacoesEscuta?.forEach(({ indice, marcacao }) =>
+      this.marcacoesEscuta.set(indice, marcacao)
+    );
     let lista = itens;
     if (!lista) {
       lista = c.embaralhar
@@ -713,8 +747,12 @@ ${this.texto}</textarea
         this.irPara(3);
       },
     });
+    if (retomada) {
+      retomada.vistos?.forEach((indice) => this.sessao.vistos.add(indice));
+      this.sessao.segundosAtivos = retomada.segundosAtivos || 0;
+    }
     this.irPara(2);
-    this.sessao.iniciar();
+    this.sessao.iniciar(retomada?.indiceAtual ?? 0);
   }
 
   async pronunciar(item, signal) {
@@ -1508,10 +1546,10 @@ ${this.texto}</textarea
     const conhecidas = () => new Map([...this.conhecidas, ...traducoesConhecidas(this.material)]);
 
     // Dados do material conforme as opções do cartão de exportação.
-    const dadosExportacao = () => {
+    const dadosExportacao = (selecaoForcada) => {
       const dias = Number($('#pdfRevisao', r).value);
       const etapa = this.material?.revisao?.etapa ?? 0;
-      const selecao = valorSegmentado(r, 'pdfItens');
+      const selecao = selecaoForcada || valorSegmentado(r, 'pdfItens');
       const itens =
         selecao === 'revisar'
           ? revisar
@@ -1583,6 +1621,25 @@ ${this.texto}</textarea
     };
 
     $('#btnExportarMp3', r).addEventListener('click', () => abrirExportacaoMp3(dadosExportacao()));
+    $('#btnSalvarProgresso', r).addEventListener('click', () => {
+      // O progresso leva todos os itens do material e o estado da sessão.
+      const s = this.sessao;
+      const marcacoesEscuta = [...this.marcacoesEscuta]
+        .filter(([, marcacao]) => marcacao)
+        .map(([indice, marcacao]) => ({ indice, marcacao }));
+      const salvo = salvarProgresso(dadosExportacao('todos'), {
+        itens: s.itens,
+        indiceAtual: s.indice,
+        vistos: [...s.vistos],
+        segundosAtivos: Math.round(s.segundosAtivos),
+        concluida: s.estado === ESTADOS_SESSAO.CONCLUIDA,
+        ...(this.escutaAtiva && marcacoesEscuta.length ? { marcacoesEscuta } : {}),
+      });
+      if (!salvo) return;
+      this.material = salvo.material;
+      this.titulo = salvo.material.titulo;
+      this.definirAlteracoesPendentes(false);
+    });
     $('#btnExportarTsv', r).addEventListener('click', () => {
       const dados = dadosExportacao();
       const arquivo = gerarTsvAnki({

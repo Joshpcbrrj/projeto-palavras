@@ -5072,6 +5072,186 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_TELAS)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair. */
+const ROTULOS_PROGRESSO = {
+  'en-US': {
+    '💾 Salvar progresso (JSON)': '💾 Save progress (JSON)',
+    '💾 Abrir progresso salvo (JSON)': '💾 Open saved progress (JSON)',
+    'Arquivo de progresso salvo': 'Saved progress file',
+    '▶ Continuar de onde parou ({atual} de {total})':
+      '▶ Continue where you left off ({atual} of {total})',
+    'Progresso salvo: {x}': 'Progress saved: {x}',
+    'Não foi possível salvar o progresso. {t}': 'Could not save the progress. {t}',
+    'Não foi possível abrir o progresso.': 'Could not open the progress.',
+    'Não há material para salvar.': 'There is no material to save.',
+    'O arquivo de progresso é grande demais (limite de 5 MB).':
+      'The progress file is too large (5 MB limit).',
+    'O arquivo não é um JSON válido.': 'The file is not valid JSON.',
+    'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+      'This file is not progress saved by Aprendendo Palavras.',
+    'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+      'This progress was saved by another version of the app and cannot be opened.',
+    'O arquivo de progresso está incompleto ou corrompido.':
+      'The progress file is incomplete or corrupted.',
+    'Sair sem salvar o progresso?': 'Leave without saving your progress?',
+    'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+      'This session’s progress exists only on this page. Save the progress (JSON) or export a PDF or EPUB before leaving, or it will be lost.',
+    'Sair sem salvar': 'Leave without saving',
+    'Continuar aqui': 'Stay here',
+  },
+  'es-ES': {
+    '💾 Salvar progresso (JSON)': '💾 Guardar progreso (JSON)',
+    '💾 Abrir progresso salvo (JSON)': '💾 Abrir progreso guardado (JSON)',
+    'Arquivo de progresso salvo': 'Archivo de progreso guardado',
+    '▶ Continuar de onde parou ({atual} de {total})':
+      '▶ Continuar donde lo dejaste ({atual} de {total})',
+    'Progresso salvo: {x}': 'Progreso guardado: {x}',
+    'Não foi possível salvar o progresso. {t}': 'No se pudo guardar el progreso. {t}',
+    'Não foi possível abrir o progresso.': 'No se pudo abrir el progreso.',
+    'Não há material para salvar.': 'No hay material para guardar.',
+    'O arquivo de progresso é grande demais (limite de 5 MB).':
+      'El archivo de progreso es demasiado grande (límite de 5 MB).',
+    'O arquivo não é um JSON válido.': 'El archivo no es un JSON válido.',
+    'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+      'Este archivo no es un progreso guardado por Aprendendo Palavras.',
+    'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+      'Este progreso se guardó con otra versión de la app y no se puede abrir.',
+    'O arquivo de progresso está incompleto ou corrompido.':
+      'El archivo de progreso está incompleto o dañado.',
+    'Sair sem salvar o progresso?': '¿Salir sin guardar el progreso?',
+    'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+      'El progreso de esta sesión solo existe en esta página. Guarda el progreso (JSON) o exporta un PDF o EPUB antes de salir, o se perderá.',
+    'Sair sem salvar': 'Salir sin guardar',
+    'Continuar aqui': 'Seguir aquí',
+  },
+  'fr-FR': {
+    '💾 Salvar progresso (JSON)': '💾 Enregistrer la progression (JSON)',
+    '💾 Abrir progresso salvo (JSON)': '💾 Ouvrir une progression enregistrée (JSON)',
+    'Arquivo de progresso salvo': 'Fichier de progression enregistré',
+    '▶ Continuar de onde parou ({atual} de {total})':
+      '▶ Reprendre là où vous vous êtes arrêté ({atual} sur {total})',
+    'Progresso salvo: {x}': 'Progression enregistrée : {x}',
+    'Não foi possível salvar o progresso. {t}': 'Impossible d’enregistrer la progression. {t}',
+    'Não foi possível abrir o progresso.': 'Impossible d’ouvrir la progression.',
+    'Não há material para salvar.': 'Il n’y a aucun contenu à enregistrer.',
+    'O arquivo de progresso é grande demais (limite de 5 MB).':
+      'Le fichier de progression est trop volumineux (limite de 5 Mo).',
+    'O arquivo não é um JSON válido.': 'Le fichier n’est pas un JSON valide.',
+    'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+      'Ce fichier n’est pas une progression enregistrée par Aprendendo Palavras.',
+    'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+      'Cette progression a été enregistrée par une autre version de l’app et ne peut pas être ouverte.',
+    'O arquivo de progresso está incompleto ou corrompido.':
+      'Le fichier de progression est incomplet ou endommagé.',
+    'Sair sem salvar o progresso?': 'Quitter sans enregistrer la progression ?',
+    'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+      'La progression de cette session n’existe que sur cette page. Enregistrez la progression (JSON) ou exportez un PDF ou un EPUB avant de quitter, sinon elle sera perdue.',
+    'Sair sem salvar': 'Quitter sans enregistrer',
+    'Continuar aqui': 'Rester ici',
+  },
+  'ja-JP': {
+    '💾 Salvar progresso (JSON)': '💾 進捗を保存（JSON）',
+    '💾 Abrir progresso salvo (JSON)': '💾 保存した進捗を開く（JSON）',
+    'Arquivo de progresso salvo': '保存した進捗ファイル',
+    '▶ Continuar de onde parou ({atual} de {total})':
+      '▶ 中断したところから続ける（{atual}／{total}）',
+    'Progresso salvo: {x}': '進捗を保存しました：{x}',
+    'Não foi possível salvar o progresso. {t}': '進捗を保存できませんでした。{t}',
+    'Não foi possível abrir o progresso.': '進捗を開けませんでした。',
+    'Não há material para salvar.': '保存する教材がありません。',
+    'O arquivo de progresso é grande demais (limite de 5 MB).':
+      '進捗ファイルが大きすぎます（上限 5 MB）。',
+    'O arquivo não é um JSON válido.': 'ファイルが正しい JSON ではありません。',
+    'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+      'このファイルは Aprendendo Palavras で保存した進捗ではありません。',
+    'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+      'この進捗は別のバージョンのアプリで保存されたため、開けません。',
+    'O arquivo de progresso está incompleto ou corrompido.':
+      '進捗ファイルが不完全か、破損しています。',
+    'Sair sem salvar o progresso?': '進捗を保存せずに移動しますか？',
+    'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+      'このセッションの進捗はこのページにしかありません。移動する前に進捗（JSON）を保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
+    'Sair sem salvar': '保存せずに移動',
+    'Continuar aqui': 'このページに残る',
+  },
+  'zh-CN': {
+    '💾 Salvar progresso (JSON)': '💾 保存进度（JSON）',
+    '💾 Abrir progresso salvo (JSON)': '💾 打开已保存的进度（JSON）',
+    'Arquivo de progresso salvo': '已保存的进度文件',
+    '▶ Continuar de onde parou ({atual} de {total})': '▶ 从上次停下的地方继续（{atual}／{total}）',
+    'Progresso salvo: {x}': '进度已保存：{x}',
+    'Não foi possível salvar o progresso. {t}': '无法保存进度。{t}',
+    'Não foi possível abrir o progresso.': '无法打开进度。',
+    'Não há material para salvar.': '没有可保存的学习材料。',
+    'O arquivo de progresso é grande demais (limite de 5 MB).': '进度文件太大（上限 5 MB）。',
+    'O arquivo não é um JSON válido.': '该文件不是有效的 JSON。',
+    'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+      '该文件不是由 Aprendendo Palavras 保存的进度。',
+    'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+      '该进度由其他版本的应用保存，无法打开。',
+    'O arquivo de progresso está incompleto ou corrompido.': '进度文件不完整或已损坏。',
+    'Sair sem salvar o progresso?': '不保存进度就离开吗？',
+    'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+      '本次学习的进度只存在于此页面。离开前请保存进度（JSON）或导出 PDF 或 EPUB，否则进度会丢失。',
+    'Sair sem salvar': '不保存，直接离开',
+    'Continuar aqui': '留在此页',
+  },
+  'ru-RU': {
+    '💾 Salvar progresso (JSON)': '💾 Сохранить прогресс (JSON)',
+    '💾 Abrir progresso salvo (JSON)': '💾 Открыть сохранённый прогресс (JSON)',
+    'Arquivo de progresso salvo': 'Файл сохранённого прогресса',
+    '▶ Continuar de onde parou ({atual} de {total})':
+      '▶ Продолжить с места остановки ({atual} из {total})',
+    'Progresso salvo: {x}': 'Прогресс сохранён: {x}',
+    'Não foi possível salvar o progresso. {t}': 'Не удалось сохранить прогресс. {t}',
+    'Não foi possível abrir o progresso.': 'Не удалось открыть прогресс.',
+    'Não há material para salvar.': 'Нет материала для сохранения.',
+    'O arquivo de progresso é grande demais (limite de 5 MB).':
+      'Файл прогресса слишком большой (предел — 5 МБ).',
+    'O arquivo não é um JSON válido.': 'Файл не является корректным JSON.',
+    'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+      'Этот файл не является прогрессом, сохранённым в Aprendendo Palavras.',
+    'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+      'Этот прогресс сохранён другой версией приложения и не может быть открыт.',
+    'O arquivo de progresso está incompleto ou corrompido.':
+      'Файл прогресса неполный или повреждён.',
+    'Sair sem salvar o progresso?': 'Уйти, не сохранив прогресс?',
+    'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+      'Прогресс этого занятия есть только на этой странице. Перед уходом сохраните прогресс (JSON) или экспортируйте PDF или EPUB, иначе он будет потерян.',
+    'Sair sem salvar': 'Уйти без сохранения',
+    'Continuar aqui': 'Остаться здесь',
+  },
+  'it-IT': {
+    '💾 Salvar progresso (JSON)': '💾 Salva i progressi (JSON)',
+    '💾 Abrir progresso salvo (JSON)': '💾 Apri progressi salvati (JSON)',
+    'Arquivo de progresso salvo': 'File dei progressi salvati',
+    '▶ Continuar de onde parou ({atual} de {total})':
+      '▶ Riprendi da dove avevi lasciato ({atual} di {total})',
+    'Progresso salvo: {x}': 'Progressi salvati: {x}',
+    'Não foi possível salvar o progresso. {t}': 'Impossibile salvare i progressi. {t}',
+    'Não foi possível abrir o progresso.': 'Impossibile aprire i progressi.',
+    'Não há material para salvar.': 'Non c’è materiale da salvare.',
+    'O arquivo de progresso é grande demais (limite de 5 MB).':
+      'Il file dei progressi è troppo grande (limite di 5 MB).',
+    'O arquivo não é um JSON válido.': 'Il file non è un JSON valido.',
+    'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+      'Questo file non contiene progressi salvati da Aprendendo Palavras.',
+    'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+      'Questi progressi sono stati salvati da un’altra versione dell’app e non possono essere aperti.',
+    'O arquivo de progresso está incompleto ou corrompido.':
+      'Il file dei progressi è incompleto o danneggiato.',
+    'Sair sem salvar o progresso?': 'Uscire senza salvare i progressi?',
+    'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+      'I progressi di questa sessione esistono solo in questa pagina. Salva i progressi (JSON) o esporta un PDF o un EPUB prima di uscire, altrimenti andranno persi.',
+    'Sair sem salvar': 'Esci senza salvare',
+    'Continuar aqui': 'Resta qui',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_PROGRESSO)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();
