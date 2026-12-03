@@ -330,7 +330,7 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 - [ ] **Manter a cobertura acima de 95%:** a CI exige 95% em linhas, funções, instruções e ramificações. Em 03/12/2026 (versão 3.12.1): instruções 98,63%, ramificações 95,25%, funções 97,53% e linhas 99,09%. A folga em ramificações é de cerca de 6 casos; toda mudança de código deve vir com testes.
 - [ ] **Regravar a demo quando a interface mudar:** `reshoot run demo/reshoot.toml` em Linux ou WSL e `reshoot accept demo/latest --export docs/demo`. Se um botão ou campo mostrado na demo mudar, ajustar `demo/storyboard.toml`. O `reshoot.exe` é bloqueado pela política de controle de aplicativos do Windows.
-- [ ] **Apagar branches já mescladas:** nove branches estão inteiras na `main`, no computador e no GitHub: `feat/demo-pdf-doacao`, `test/raise-coverage`, `fix/ci-branch-coverage`, `fix/codecov-upload-token`, `feat/criar-textos-mp3`, `feat/escuta-ativa-vocabulario`, `feat/material-de-estudo`, `refactor/v3` e `simplificacao`. Há ainda duas branches antigas do Dependabot no GitHub, a conferir antes de apagar.
+- [x] **Apagar branches já mescladas:** feito em 03/12/2026. Todas as branches antigas (as nove listadas antes, as desta rodada e as duas do Dependabot) foram conferidas, uma a uma, como inteiras na `main` e apagadas no computador e no GitHub. Restou só a `main`.
 - [x] **Remover `raw()`:** removido na versão 3.12.1.
 - [ ] **Subir a versão a cada publicação:** manter `package.json`, `js/config.js` e `sw.js` sincronizados para que quem tem o app instalado receba a atualização.
 
@@ -338,7 +338,13 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 - [ ] **Publicar as mudanças de `fix/bibliotecas-pdf`:** estão em "[Não lançado]" no `CHANGELOG.md`. Ao publicar, subir a versão (por exemplo, 3.13.1) nos três arquivos, para que os aparelhos com o app instalado recebam o jsPDF 4.2.1 e a proteção do pdf.js.
 - [ ] **Tirar do README a promessa de uso offline:** o item "Funciona como PWA" diz que a interface e os recursos ficam disponíveis offline, e a seção de privacidade cita "uso offline". Isso contradiz o princípio 6. Reescrever como cache de otimização, sem promessa, e conferir o mesmo termo em `docs/ARQUITETURA.md`.
-- [ ] **Merge na ordem certa:** os PRs desta rodada são empilhados: `feat/export-epub` → `fix/bibliotecas-pdf` → `docs/plano-caderno-incremento`. Mesclar nessa ordem e apagar as branches depois.
+- [x] **Merge na ordem certa:** os PRs empilhados #23, #24 e #25 foram mesclados com segundos de diferença, e o #24 e o #25 entraram nas branches de base, e não na `main`. O PR #26 levou o conteúdo que faltava para a `main`; nada se perdeu.
+
+**Fluxo do repositório (03/12/2026):**
+
+- [x] **Apagar a branch depois do merge:** ligado no GitHub (`delete_branch_on_merge`). Além de evitar branches acumuladas, faz o GitHub trocar o destino de um PR empilhado para a `main` quando a branch de base é apagada. Mesmo assim, mesclar PRs empilhados um de cada vez, esperando a troca de destino.
+- [x] **Fim de linha:** o repositório já guardava tudo em LF (`.gitattributes` e `.editorconfig`), mas o Prettier aceitava CRLF (`"endOfLine": "auto"`), e arquivos editados no Windows ficavam com CRLF no disco, o que gerava avisos a cada commit. O Prettier passa a exigir LF, e os arquivos do disco foram regravados em LF.
+- [ ] **Ainda não aplicado (decisão do dono do projeto):** proteger a `main` (só por PR e com a verificação aprovada no Node 22 e no Node 24); rodar a verificação automática em todo PR, e não só nos PRs para a `main` (`.github/workflows/ci.yml`); e ligar `fetch.prune` no git local, para que branches apagadas no GitHub sumam também do computador.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
 
