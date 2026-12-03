@@ -52,6 +52,7 @@ import {
   abrirKit,
   alternadorTraducao,
   botoesExportacao,
+  exportarEpubComBotao,
   exportarPdfComBotao,
   ligarAlternadorTraducao,
 } from '../ui/exportActions.js';
@@ -1593,6 +1594,9 @@ ${this.texto}</textarea
     });
     $('#btnKit', r).addEventListener('click', () =>
       abrirKit(dadosExportacao(), { aoGerarPdf, conhecidas: conhecidas() })
+    );
+    $('#btnExportarEpub', r).addEventListener('click', (e) =>
+      exportarEpubComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
     );
     $('#btnExportar', r).addEventListener('click', async (e) => {
       aoGerarPdf(

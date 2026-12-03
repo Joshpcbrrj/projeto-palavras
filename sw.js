@@ -6,7 +6,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.12.1';
+const VERSAO = 'v3.13.0';
 const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
 const CACHE_CDN = 'aprendendo-palavras-cdn';
 
@@ -58,6 +58,7 @@ const ARQUIVOS_APP = [
   './js/screens/ReviewScreen.js',
   './js/screens/StudyScreen.js',
   './js/screens/TextScreen.js',
+  './js/services/export-epub.js',
   './js/services/export.js',
   './js/services/i18n.js',
   './js/services/settings.js',
@@ -80,6 +81,7 @@ const ARQUIVOS_CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
+  'https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js',
 ];
 
 self.addEventListener('install', (event) => {

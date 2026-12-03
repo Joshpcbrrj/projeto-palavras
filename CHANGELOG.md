@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.13.0] - 2026-12-03
+
+### Adicionado
+
+- Exportação EPUB 3 nos modos Texto, Frases e Palavras, com o botão "📚 Exportar EPUB" ao lado do PDF. O arquivo usa o mesmo título, idioma e metadados do PDF, inclui o contexto, o significado e a nota das palavras quando existem, e acrescenta a tradução no fim quando essa opção está ligada. É gerado no navegador com o fflate, carregado sob demanda; nenhum texto é enviado a serviços externos. Estrutura e escolha da biblioteca em `docs/FORMATO-EPUB.md`.
+- Botão, mensagens e erros do EPUB nos oito idiomas da interface. As traduções novas ainda não passaram por revisão de falantes nativos.
+
+### Alterado
+
+- A preparação do pacote de exportação (validação e tradução opcional) passa a ficar em `prepararPacoteExportacao`, compartilhada entre PDF e EPUB. O PDF continua igual.
+
 ## [3.12.1] - 2026-12-03
 
 ### Corrigido

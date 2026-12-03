@@ -1935,6 +1935,119 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_APOIO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Exportação EPUB: botão, progresso, mensagens e sumário do livro. */
+const ROTULOS_EPUB = {
+  'en-US': {
+    '📚 Exportar EPUB': '📚 Export EPUB',
+    'Gerando EPUB…': 'Creating EPUB…',
+    'EPUB gerado: {x}': 'EPUB created: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Could not generate the EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Could not generate the EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Could not load the EPUB library. Check your connection.',
+    'Não foi possível baixar o EPUB.': 'Could not download the EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'Automatic translation is not available in this browser. The EPUB was created without it.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Could not translate ({t}). The EPUB was created without a translation.',
+    Sumário: 'Contents',
+  },
+  'es-ES': {
+    '📚 Exportar EPUB': '📚 Exportar EPUB',
+    'Gerando EPUB…': 'Generando EPUB…',
+    'EPUB gerado: {x}': 'EPUB generado: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'No se pudo generar el EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'No se pudo generar el EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'No se pudo cargar la biblioteca de EPUB. Revisa tu conexión.',
+    'Não foi possível baixar o EPUB.': 'No se pudo descargar el EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'La traducción automática no está disponible en este navegador. El EPUB se generó sin ella.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'No se pudo traducir ({t}). El EPUB salió sin traducción.',
+    Sumário: 'Índice',
+  },
+  'fr-FR': {
+    '📚 Exportar EPUB': '📚 Exporter en EPUB',
+    'Gerando EPUB…': 'Génération de l’EPUB…',
+    'EPUB gerado: {x}': 'EPUB généré : {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Impossible de générer l’EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Impossible de générer l’EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Impossible de charger la bibliothèque EPUB. Vérifiez votre connexion.',
+    'Não foi possível baixar o EPUB.': 'Impossible de télécharger l’EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'La traduction automatique n’est pas disponible dans ce navigateur. L’EPUB a été généré sans elle.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Traduction impossible ({t}). L’EPUB a été créé sans traduction.',
+    Sumário: 'Sommaire',
+  },
+  'ja-JP': {
+    '📚 Exportar EPUB': '📚 EPUB をエクスポート',
+    'Gerando EPUB…': 'EPUB を作成中…',
+    'EPUB gerado: {x}': 'EPUB を作成しました：{x}',
+    'Não foi possível gerar o EPUB. {t}': 'EPUB を作成できませんでした。{t}',
+    'Não foi possível gerar o EPUB.': 'EPUB を作成できませんでした。',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'EPUB ライブラリを読み込めませんでした。接続を確認してください。',
+    'Não foi possível baixar o EPUB.': 'EPUB をダウンロードできませんでした。',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'このブラウザーでは自動翻訳を利用できません。EPUB は翻訳なしで作成されました。',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      '翻訳できませんでした（{t}）。EPUB は翻訳なしです。',
+    Sumário: '目次',
+  },
+  'zh-CN': {
+    '📚 Exportar EPUB': '📚 导出 EPUB',
+    'Gerando EPUB…': '正在生成 EPUB…',
+    'EPUB gerado: {x}': '已生成 EPUB：{x}',
+    'Não foi possível gerar o EPUB. {t}': '无法生成 EPUB。{t}',
+    'Não foi possível gerar o EPUB.': '无法生成 EPUB。',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      '无法加载 EPUB 库。请检查网络连接。',
+    'Não foi possível baixar o EPUB.': '无法下载 EPUB。',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      '此浏览器不支持自动翻译。EPUB 已在无翻译的情况下生成。',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      '无法翻译（{t}）。EPUB 未包含翻译。',
+    Sumário: '目录',
+  },
+  'ru-RU': {
+    '📚 Exportar EPUB': '📚 Экспортировать EPUB',
+    'Gerando EPUB…': 'Создание EPUB…',
+    'EPUB gerado: {x}': 'EPUB создан: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Не удалось создать EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Не удалось создать EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Не удалось загрузить библиотеку EPUB. Проверьте подключение.',
+    'Não foi possível baixar o EPUB.': 'Не удалось скачать EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'Автоперевод недоступен в этом браузере. EPUB создан без перевода.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Не удалось перевести ({t}). EPUB создан без перевода.',
+    Sumário: 'Содержание',
+  },
+  'it-IT': {
+    '📚 Exportar EPUB': '📚 Esporta EPUB',
+    'Gerando EPUB…': 'Generazione EPUB…',
+    'EPUB gerado: {x}': 'EPUB generato: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Impossibile generare l’EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Impossibile generare l’EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Impossibile caricare la libreria EPUB. Controlla la connessione.',
+    'Não foi possível baixar o EPUB.': 'Impossibile scaricare l’EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'La traduzione automatica non è disponibile in questo browser. L’EPUB è stato generato senza.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Impossibile tradurre ({t}). L’EPUB è senza traduzione.',
+    Sumário: 'Indice',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_EPUB)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 /** Telas internas, mensagens, estados e fluxos de exportação. */
 const ROTULOS_TELAS = {
   'en-US': {

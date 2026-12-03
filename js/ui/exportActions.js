@@ -1,9 +1,10 @@
 /**
- * Ações de exportação usadas pelas telas: PDF, MP3 e kit de estudo.
+ * Ações de exportação usadas pelas telas: PDF, EPUB, MP3 e kit de estudo.
  */
 
 import { html, render } from '../core/dom.js';
 import { exportarMaterialPdf, nomeBaseKit } from '../services/export.js';
+import { exportarMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
 import { alternador } from './components.js';
 import { abrirExportacaoMp3 } from './mp3Dialog.js';
@@ -11,7 +12,7 @@ import { toast } from './toast.js';
 
 const emPortugues = (idioma) => String(idioma || '').startsWith('pt');
 
-/** As três opções de exportação, na mesma ordem em todas as telas. */
+/** As opções de exportação, na mesma ordem em todas as telas. */
 export function botoesExportacao(idPdf) {
   return html`
     <div class="acoes acoes--exportacao" role="group" aria-label="Opções de exportação">
@@ -20,6 +21,9 @@ export function botoesExportacao(idPdf) {
       </button>
       <button type="button" class="btn btn--secundario" id="${idPdf}">
         📄 Exportar apenas PDF
+      </button>
+      <button type="button" class="btn btn--secundario" id="btnExportarEpub">
+        📚 Exportar EPUB
       </button>
       <button type="button" class="btn btn--secundario" id="btnExportarMp3">
         🎵 Exportar apenas áudio MP3
@@ -79,6 +83,34 @@ export async function exportarPdfComBotao(botao, dados, opcoes = {}) {
   } catch (erro) {
     console.error(erro);
     toast.erro(`Não foi possível gerar o PDF. ${erro.message || ''}`);
+    return null;
+  } finally {
+    botao.disabled = false;
+    botao.innerHTML = rotulo;
+  }
+}
+
+/**
+ * Gera o EPUB mostrando o progresso no botão, no mesmo padrão do PDF.
+ * @param {HTMLButtonElement} botao
+ * @param {object} dados campos de criarPacote
+ * @param {object} [opcoes] repassadas a exportarMaterialEpub (ex.: `conhecidas`)
+ * @returns {Promise<object|null>} resultado de exportarMaterialEpub, ou null se falhar
+ */
+export async function exportarEpubComBotao(botao, dados, opcoes = {}) {
+  const rotulo = botao.innerHTML;
+  botao.disabled = true;
+  const mostrar = (etapa) =>
+    render(botao, html`<span class="carregando" aria-hidden="true"></span> ${etapa}`);
+  mostrar('Gerando EPUB…');
+  try {
+    const resultado = await exportarMaterialEpub(dados, { ...opcoes, aoEtapa: mostrar });
+    if (resultado.aviso) toast.aviso(resultado.aviso);
+    toast.sucesso(`EPUB gerado: ${resultado.nome}`);
+    return resultado;
+  } catch (erro) {
+    console.error(erro);
+    toast.erro(`Não foi possível gerar o EPUB. ${erro.message || ''}`);
     return null;
   } finally {
     botao.disabled = false;

@@ -47,7 +47,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 - **Oferece três modos diretos.** Em **Textos**, cole, digite ou abra um `.txt`/`.md` para ouvir a leitura. Em **Frases**, cole um texto com frases completas. Em **Palavras**, informe palavras soltas, de preferência uma por linha.
 - **Ajuda a praticar listening.** Ouça o texto frase a frase, com destaque da frase atual, velocidade ajustável e controles de pausa, repetição e navegação. O modo shadowing oculta o texto e permite revelá-lo quando quiser, com pausa para repetir. Em **Frases**, a escuta ativa permite ouvir antes de revelar e marcar cada frase para revisão; listas de frases e palavras são embaralhadas por padrão.
 - **Guarda vocabulário em contexto.** No leitor de texto, selecione uma palavra ou expressão para estudá-la junto com a frase de origem; o contexto aparece no flashcard e no PDF de palavras.
-- **Oferece opções de exportação leves.** Gere um kit com PDF e MP3, somente o PDF ou somente o MP3. O MP3 oferece presets, estimativa de duração/tamanho, prévia, progresso e cancelamento; a preparação e codificação ocorrem em Worker. Os arquivos incluem metadados para identificar o material e sua revisão.
+- **Oferece opções de exportação leves.** Gere um kit com PDF e MP3, somente o PDF, um EPUB para ler em e-readers ou somente o MP3. O EPUB é gerado no navegador, com o mesmo título, idioma e metadados do PDF, mas não é reaberto pelo app. O MP3 oferece presets, estimativa de duração/tamanho, prévia, progresso e cancelamento; a preparação e codificação ocorrem em Worker. Os arquivos incluem metadados para identificar o material e sua revisão.
 - **Gera PDFs revisáveis.** O PDF pode levar data geral e progresso, significado e nota por item; esses dados só persistem quando o novo arquivo é baixado. Abra-o depois para retomar o estudo, sem conta ou histórico no site.
 - **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD, SRT, VTT ou JSON e escolha ouvir textos, praticar frases ou extrair palavras. Legendas são processadas localmente; PDFs digitalizados sem texto selecionável não são suportados.
 - **Inclui ferramentas opcionais de prática.** No leitor, capture vocabulário com contexto, destaque temporário, links para dicionário/YouGlish e treino cloze com áudio. Exporte listas de frases/palavras em TSV para Anki; o PDF permanece o arquivo principal de revisão.
@@ -120,6 +120,7 @@ O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáti
 
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache offline.
 - [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados e compatibilidade.
+- [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB e escolha da biblioteca.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — análise do produto e próximos passos.
 
 Os testes usam Vitest e jsdom para validar extração, sessões, leitura em voz alta simulada, revisão de arquivos, integridade de PDFs e atualização do PWA. `npm run test:coverage` aplica os limites globais configurados em `vitest.config.js`.

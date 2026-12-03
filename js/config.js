@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.12.1',
+  versao: '3.13.0',
 });
 
 export const TIPOS = Object.freeze({
@@ -74,6 +74,7 @@ export const CDN = Object.freeze({
   pdfjsWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
   kokoro: 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm',
   lame: 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm',
+  fflate: 'https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js',
 });
 
 /** Níveis de compreensão usados na criação de textos (com o equivalente no QECR/CEFR). */

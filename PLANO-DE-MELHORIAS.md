@@ -193,7 +193,7 @@ flowchart LR
 | Fase | Entrega | Situação |
 | --- | --- | --- |
 | P1 | Progresso da sessão em JSON | Planejada |
-| P2 | Exportação EPUB | Planejada |
+| P2 | Exportação EPUB | Concluída (3.13.0) |
 | P3 | Modelo do Caderno em JSON | Planejada |
 | P4 | PDF do Caderno gerado a partir do JSON | Planejada |
 | P5 | Criar e incrementar o Caderno | Planejada |
@@ -208,7 +208,8 @@ flowchart LR
 **Princípio:** o JSON é a fonte dos dados do Caderno; o PDF é gerado a partir dele. Os dois arquivos são baixados pela pessoa. Nada é salvo no site.
 
 - [ ] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao` para migrações futuras. Documentar em `docs/FORMATO-PROGRESSO.md`.
-- [ ] **P2 — Exportação EPUB.** Modos Texto, Frases e Palavras, com o mesmo título, idioma e metadados do PDF. Biblioteca escolhida após comparação documentada. Processamento no navegador. Só começa depois de confirmar que EPUB entra no plano.
+- [x] **P2 — Exportação EPUB.** Modos Texto, Frases e Palavras, com o mesmo título, idioma e metadados do PDF. Biblioteca escolhida após comparação documentada. Processamento no navegador. Só começa depois de confirmar que EPUB entra no plano. Entregue na versão 3.13.0 com fflate; comparação em `docs/FORMATO-EPUB.md`; estrutura conferida em `tests/export-epub.test.js` e com o EPUBCheck 5.4.0.
+  - [ ] Conferir a leitura em e-readers e aplicativos reais (Kindle, Kobo, Apple Books, Google Play Livros).
 - [ ] **P3 — Modelo do Caderno em JSON.** Metadados (`versao`, `id`, `titulo`, `idioma`, `criador`, `imagemCapa`, `dataCriacao`, `dataAtualizacao`) e sessões (`id`, `modo`, `titulo`, `dataCriacao`, `dataRevisao`, `etapaRevisao`, `conteudo`). Funções puras em `js/study/caderno.js`. Reutiliza `ETAPAS_REVISAO = [1, 3, 7, 14, 30, 60]` de `js/config.js`. Documentar em `docs/FORMATO-CADERNO.md`.
 - [ ] **P4 — PDF do Caderno gerado a partir do JSON.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`); nova dependência só com medição que justifique.
 - [ ] **P5 — Criar e incrementar.** "Criar Caderno" usa a sessão atual como primeira sessão. "Incrementar ao Caderno" valida o JSON enviado e devolve um novo JSON e um novo PDF. O arquivo original nunca é alterado.

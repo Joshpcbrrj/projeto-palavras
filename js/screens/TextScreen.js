@@ -36,6 +36,7 @@ import {
   alternadorTraducao,
   atualizarAlternadorTraducao,
   botoesExportacao,
+  exportarEpubComBotao,
   exportarPdfComBotao,
   ligarAlternadorTraducao,
 } from '../ui/exportActions.js';
@@ -1359,6 +1360,9 @@ ${this.texto}</textarea
     });
     $('#btnKit', r).addEventListener('click', () => {
       if (exigirTexto()) abrirKit(dadosExportacao(), { aoGerarPdf: lembrarTraducao });
+    });
+    $('#btnExportarEpub', r).addEventListener('click', (e) => {
+      if (exigirTexto()) exportarEpubComBotao(e.currentTarget, dadosExportacao());
     });
     $('#btnExportarTexto', r).addEventListener('click', async (e) => {
       if (exigirTexto())

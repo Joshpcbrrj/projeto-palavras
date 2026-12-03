@@ -5,7 +5,12 @@ vi.mock('../js/pdf/exporter.js', async (importOriginal) => ({
   exportarPdf: vi.fn(async (_pacote, { nomeArquivo } = {}) => nomeArquivo || 'texto-gerado.pdf'),
 }));
 
+vi.mock('../js/services/export-epub.js', () => ({
+  exportarMaterialEpub: vi.fn(async (dados) => ({ pacote: dados, nome: 'texto.epub', aviso: '' })),
+}));
+
 const { TextScreen } = await import('../js/screens/TextScreen.js');
+const { exportarMaterialEpub } = await import('../js/services/export-epub.js');
 const { settings } = await import('../js/services/settings.js');
 const { exportarPdf } = await import('../js/pdf/exporter.js');
 const { criarPacote } = await import('../js/pdf/format.js');
@@ -17,6 +22,7 @@ beforeEach(() => {
   localStorage.clear();
   settings._resetar();
   exportarPdf.mockClear();
+  exportarMaterialEpub.mockClear();
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
 });
@@ -35,11 +41,13 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     expect(botoesExportacao.map((botao) => botao.id)).toEqual([
       'btnKit',
       'btnExportarTexto',
+      'btnExportarEpub',
       'btnExportarMp3',
     ]);
     expect(botoesExportacao.map((botao) => botao.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
       '📄 Exportar apenas PDF',
+      '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
     ]);
 
@@ -102,5 +110,23 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       revisao: null,
     });
     expect(exportarPdf.mock.calls[1][0]).not.toHaveProperty('traducao');
+  });
+
+  test('exporta EPUB com os mesmos dados do PDF e exige texto antes', async () => {
+    tela = new TextScreen();
+    tela.montar(raiz);
+    raiz.querySelector('#btnExportarEpub').click();
+    expect(exportarMaterialEpub).not.toHaveBeenCalled();
+
+    const conteudo = raiz.querySelector('#textoConteudo');
+    conteudo.value = 'Ação e coração.\n\nSegundo parágrafo.';
+    conteudo.dispatchEvent(new Event('input'));
+    raiz.querySelector('#btnExportarEpub').click();
+    await vi.waitFor(() => expect(exportarMaterialEpub).toHaveBeenCalledOnce());
+    expect(exportarMaterialEpub.mock.calls[0][0]).toMatchObject({
+      tipo: 'texto',
+      texto: 'Ação e coração.\n\nSegundo parágrafo.',
+    });
+    expect(exportarPdf).not.toHaveBeenCalled();
   });
 });
