@@ -546,3 +546,78 @@ describe('Reabrir material para revisão', () => {
     );
   });
 });
+
+describe('Revisar arquivo: formas de abrir', () => {
+  function materialDeFrases(id, progresso) {
+    return {
+      ...criarPacote({
+        id,
+        tipo: 'frases',
+        titulo: `Lista ${id}`,
+        idioma: 'en-US',
+        itens: ['Late sentence.', 'Future sentence.'],
+        progresso,
+        revisao: null,
+      }),
+      nomeArquivo: `${id}.pdf`,
+    };
+  }
+
+  test('abre pelo seletor, pelo teclado e arrastando arquivos para a área', async () => {
+    mocks.lerArquivo.mockImplementation(async (arquivo) => [materialDeFrases(arquivo.name)]);
+    tela = new ReviewScreen();
+    tela.montar(raiz);
+    const area = raiz.querySelector('#areaArquivos');
+    const entrada = raiz.querySelector('#entradaArquivos');
+    const escolher = vi.spyOn(entrada, 'click').mockImplementation(() => {});
+
+    area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    area.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', cancelable: true }));
+    area.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+    expect(escolher).toHaveBeenCalledTimes(2);
+
+    Object.defineProperty(entrada, 'files', {
+      configurable: true,
+      value: [{ name: 'a' }, { name: 'b' }],
+    });
+    entrada.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('2 arquivos abertos.'));
+
+    area.dispatchEvent(new Event('dragover', { cancelable: true }));
+    expect(area.classList).toContain('area-arquivos--ativa');
+    area.dispatchEvent(new Event('dragleave'));
+    expect(area.classList).not.toContain('area-arquivos--ativa');
+
+    const soltar = new Event('drop', { cancelable: true });
+    soltar.dataTransfer = { files: [{ name: 'c' }] };
+    area.dispatchEvent(soltar);
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenLastCalledWith('Arquivo aberto.'));
+    expect(raiz.querySelectorAll('.material__titulo')).toHaveLength(3);
+
+    // Sem arquivos no evento (ou no seletor), nada é lido.
+    area.dispatchEvent(new Event('drop', { cancelable: true }));
+    Object.defineProperty(entrada, 'files', { configurable: true, value: null });
+    entrada.dispatchEvent(new Event('change'));
+    await Promise.resolve();
+    expect(mocks.lerArquivo).toHaveBeenCalledTimes(3);
+  });
+
+  test('o atalho de itens vencidos estuda só o que já devia ter sido revisado', async () => {
+    const material = materialDeFrases('vencidas', [
+      { revisadoEm: '', revisarEm: dataISO(somarDias(new Date(), -3)), nivel: '' },
+      { revisadoEm: '', revisarEm: dataISO(somarDias(new Date(), 5)), nivel: '' },
+    ]);
+    mocks.lerArquivo.mockResolvedValue([material]);
+    tela = new ReviewScreen();
+    tela.montar(raiz);
+    await tela.abrir([{ name: 'vencidas.pdf' }]);
+
+    expect(raiz.textContent).toMatch(/Nível:\s*—/);
+    raiz.querySelector('[data-acao="vencidas"]').click();
+
+    expect(navegar).toHaveBeenLastCalledWith(
+      'frases',
+      expect.objectContaining({ itens: ['Late sentence.'] })
+    );
+  });
+});

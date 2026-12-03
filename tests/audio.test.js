@@ -581,3 +581,64 @@ describe('TextReader', () => {
     await aguardarEstado(rapido, ESTADOS_LEITOR.CONCLUIDO);
   });
 });
+
+describe('leitor de texto: comandos avulsos', () => {
+  test('alterna, reinicia, recusa trechos vazios e para de avisar depois de destruído', async () => {
+    const chamadas = [];
+    const manual = {
+      falar(texto, { signal }) {
+        return new Promise((resolve) => {
+          chamadas.push(texto);
+          signal.addEventListener('abort', () => resolve(false), { once: true });
+        });
+      },
+    };
+    const mudancas = [];
+    const leitor = new TextReader(manual, { aoMudar: (info) => mudancas.push(info.estado) });
+    leitor.pausaEntreTrechosMs = 0;
+    leitor.carregar('Um. Dois. Três.');
+
+    expect(leitor.definirLoopTexto('   ')).toBe(false);
+    expect(leitor.definirLoopTexto('Dois.', 'atual')).toBe(true);
+    leitor.limparLoopAB();
+
+    leitor.irPara(2);
+    leitor.alternar();
+    await vi.waitFor(() => expect(chamadas.at(-1)).toBe('Três.'));
+    leitor.reiniciar();
+    await vi.waitFor(() => expect(chamadas.at(-1)).toBe('Um.'));
+    leitor.alternar();
+    expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
+    leitor.reiniciar();
+    expect(leitor.indice).toBe(0);
+
+    leitor.destruir();
+    const total = mudancas.length;
+    leitor.irPara(1);
+    expect(mudancas).toHaveLength(total);
+  });
+});
+
+describe('vozes: desempates e preferências', () => {
+  test('prefere a voz padrão do sistema, aceita vozes sem nome e ignora preferências apagadas', () => {
+    const semNome = { lang: 'en-US', voiceURI: 'sem-nome' };
+    const padrao = { lang: 'en-US', name: 'Sistema', voiceURI: 'padrao', default: true };
+    expect(pontuarVoz(padrao, 'en-US')).toBeGreaterThan(pontuarVoz(semNome, 'en-US'));
+
+    const guardadas = {};
+    const vm = new VoiceManager({
+      synth: criarSynthFalso({ vozes: [semNome, padrao] }),
+      preferencias: {
+        getVoz: (idioma) => guardadas[idioma],
+        setVoz: (idioma, uri) => (guardadas[idioma] = uri),
+      },
+    });
+    vm.vozes = [semNome, padrao];
+
+    vm.definirPreferida('en-US', 'removida');
+    expect(vm.escolher('en-US')).toBe(padrao);
+    vm.definirPreferida('en-US', '');
+    expect(guardadas['en-US']).toBeNull();
+    expect(new VoiceManager({ synth: null }).escolher('en-US')).toBeNull();
+  });
+});

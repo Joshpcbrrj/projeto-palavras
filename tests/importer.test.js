@@ -202,3 +202,15 @@ describe('importação de arquivos de texto e JSON', () => {
     ]);
   });
 });
+
+describe('lerArquivo: legendas e arquivos sem nome', () => {
+  test('converte legendas VTT em texto e usa um título genérico quando falta o nome', async () => {
+    const vtt = ['WEBVTT', '', '00:00:01.000 --> 00:00:02.000', 'Hi there.', ''].join('\n');
+    const [legenda] = await lerArquivo(new File([vtt], 'aula 3.vtt', { type: 'text/vtt' }));
+    expect(legenda).toMatchObject({ tipo: 'texto', texto: 'Hi there.', nomeArquivo: 'aula 3.vtt' });
+
+    const [semNome] = await lerArquivo({ type: 'text/plain', text: async () => 'Hello there.' });
+    expect(semNome.nomeArquivo).toBe('arquivo');
+    expect(semNome.texto).toBe('Hello there.');
+  });
+});
