@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => {
     router: { navegar: vi.fn(), iniciar: vi.fn() },
     speaker: { desbloquear: vi.fn() },
     vozes: { carregar: vi.fn() },
-    toast: { info: vi.fn() },
+    toast: { info: vi.fn(), sucesso: vi.fn(), erro: vi.fn() },
     criarRouter: vi.fn(),
     definirNavegador: vi.fn(),
     limparPersistenciaLegada: vi.fn(),
@@ -66,6 +66,8 @@ beforeEach(() => {
     mocks.speaker.desbloquear,
     mocks.vozes.carregar,
     mocks.toast.info,
+    mocks.toast.sucesso,
+    mocks.toast.erro,
     mocks.criarRouter,
     mocks.definirNavegador,
     mocks.limparPersistenciaLegada,
@@ -204,5 +206,45 @@ describe('inicialização do aplicativo', () => {
     await vi.waitFor(() =>
       expect(aviso).toHaveBeenCalledWith('Service worker não registrado:', erro)
     );
+  });
+});
+
+describe('apoio ao projeto', () => {
+  function prepararBotao() {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<button id="btnCopiarBitcoin" data-endereco="bc1qendereco-de-teste">Copiar endereço</button>'
+    );
+  }
+
+  function definirClipboard(valor) {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: valor });
+  }
+
+  afterEach(() => {
+    delete navigator.clipboard;
+  });
+
+  test('copia o endereço de Bitcoin e confirma para quem doa', async () => {
+    prepararBotao();
+    const writeText = vi.fn().mockResolvedValue();
+    definirClipboard({ writeText });
+
+    await iniciarApp();
+    document.getElementById('btnCopiarBitcoin').click();
+
+    await vi.waitFor(() => expect(mocks.toast.sucesso).toHaveBeenCalledWith('Endereço copiado.'));
+    expect(writeText).toHaveBeenCalledWith('bc1qendereco-de-teste');
+  });
+
+  test('explica como copiar à mão quando o navegador bloqueia a área de transferência', async () => {
+    prepararBotao();
+    definirClipboard({ writeText: vi.fn().mockRejectedValue(new Error('negado')) });
+
+    await iniciarApp();
+    document.getElementById('btnCopiarBitcoin').click();
+
+    await vi.waitFor(() => expect(mocks.toast.erro).toHaveBeenCalledOnce());
+    expect(mocks.toast.erro.mock.calls[0][0]).toContain('copie manualmente');
   });
 });

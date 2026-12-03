@@ -13,6 +13,8 @@ beforeEach(() => {
     <main>
       <p id="menu">Início</p>
       <p id="conteudo" data-i18n-ignore>Início</p>
+      <p class="material__texto">Início</p>
+      <p class="lista-itens__texto">Review</p>
       <button id="acao" aria-label="Alternar tema"></button>
     </main>
   `;
@@ -26,6 +28,8 @@ describe('idioma da interface', () => {
     expect(document.querySelector('#idiomaInterface').value).toBe('en-US');
     expect(document.querySelector('#menu').textContent).toBe('Home');
     expect(document.querySelector('#conteudo').textContent).toBe('Início');
+    expect(document.querySelector('.material__texto').textContent).toBe('Início');
+    expect(document.querySelector('.lista-itens__texto').textContent).toBe('Review');
     expect(document.querySelector('#acao').getAttribute('aria-label')).toBe('Toggle theme');
   });
 
@@ -60,6 +64,9 @@ describe('idioma da interface', () => {
     expect(traduzir('Testar voz', 'en-US')).toBe('Test voice');
     expect(traduzir('📖 Estudar as palavras', 'en-US')).toBe('📖 Study words');
     expect(traduzir('⚙️ Velocidade por etapa', 'en-US')).toBe('⚙️ Speed by stage');
+    expect(traduzir('Palavra 3 de 12', 'ja-JP')).toBe('単語 3/12');
+    expect(traduzir('Página 2 de 4', 'zh-CN')).toBe('第 2/4 页');
+    expect(traduzir('Idioma da pronúncia', 'fr-FR')).toBe('Langue de prononciation');
   });
 
   test('aplica a escolha do seletor a telas renderizadas depois da troca', async () => {
@@ -73,5 +80,22 @@ describe('idioma da interface', () => {
       expect(document.querySelector('main p:last-child').textContent).toBe('Your material');
     });
     expect(settings.get('idiomaInterface')).toBe('en-US');
+  });
+});
+
+describe('bloco de apoio ao projeto', () => {
+  test('traduz títulos, botões e textos alternativos em todos os idiomas da interface', () => {
+    const textos = [
+      'Apoie o projeto',
+      'Pagar com Pix',
+      'Copiar endereço',
+      'Outras criptomoedas (HiddenSwap)',
+      'QR code para apoiar com Pix',
+      'Endereço copiado.',
+    ];
+    for (const idioma of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
+      for (const texto of textos) expect(traduzir(texto, idioma)).not.toBe(texto);
+    }
+    expect(traduzir('💜 Apoie o projeto', 'en-US')).toBe('💜 Support the project');
   });
 });

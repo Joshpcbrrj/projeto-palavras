@@ -1,0 +1,113 @@
+schema_version = 1
+id = "texto-vira-flashcards"
+url = "http://127.0.0.1:8765/"
+size = "960x540@2"
+theme = "light"
+
+[cursor]
+typing = 30
+
+# Preparação fora da gravação: as preferências do app ficam só na memória da
+# página, então ajustamos aqui (sem recarregar) e voltamos ao início.
+# Áudio desligado: o Chrome sem interface não tem vozes e mostraria um aviso.
+# Ordem aleatória desligada: toda gravação mostra os cartões na mesma ordem.
+[[setup]]
+type = "click"
+target = {css = ".grade-modos a[href='#/frases']"}
+[[setup]]
+type = "type"
+target = {css = "#textoEntrada"}
+text = "Setup sentence."
+[[setup]]
+type = "click"
+target = {css = "#btnContinuar"}
+[[setup]]
+type = "click"
+target = {css = ".mais-opcoes__titulo"}
+[[setup]]
+type = "click"
+target = {css = "label[for='cfgAudio']"}
+[[setup]]
+type = "click"
+target = {css = "label[for='cfgEmbaralhar']"}
+[[setup]]
+type = "click"
+target = {css = "a.marca"}
+
+[[beat]]
+id = "inicio"
+purpose = "Mostra o ponto de partida"
+caption = "Estude inglês com seu próprio texto"
+hold = 2
+[[beat.expect]]
+type = "visible"
+target = {css = ".grade-modos a[href='#/frases']"}
+
+[[beat]]
+id = "colar"
+purpose = "Cola um texto fictício em inglês"
+caption = "Cole um texto em inglês"
+hold = 0.5
+[[beat.action]]
+type = "click"
+target = {css = ".grade-modos a[href='#/frases']"}
+[[beat.action]]
+type = "type"
+target = {css = "#textoEntrada"}
+text = "Good morning! Where is the train station? I would like a cup of coffee."
+[[beat.expect]]
+type = "text"
+target = {css = "#contagemItens"}
+contains = "3 frases"
+
+[[beat]]
+id = "contagem"
+purpose = "Mostra que o app separou o texto em frases"
+caption = "O app encontra 3 frases"
+hold = 2
+[[beat.action]]
+type = "scroll"
+dy = 200
+[[beat.expect]]
+type = "text"
+target = {css = "#contagemItens"}
+contains = "3 frases"
+[[beat.expect]]
+type = "visible"
+target = {css = "#btnContinuar"}
+
+[[beat]]
+id = "flashcard"
+purpose = "A primeira frase aparece como flashcard"
+caption = "Cada frase vira um flashcard"
+hold = 2.5
+[[beat.action]]
+type = "click"
+target = {css = "#btnContinuar"}
+[[beat.action]]
+type = "click"
+target = {css = "#btnIniciar"}
+[[beat.action]]
+type = "click"
+target = {css = "#btnPausar"}
+[[beat.expect]]
+type = "text"
+target = {css = "#flashcardTexto"}
+contains = "Good morning"
+
+[[beat]]
+id = "proxima"
+purpose = "Avança para a próxima frase"
+caption = "Avance no seu ritmo"
+hold = 2.5
+[[beat.action]]
+type = "click"
+target = {css = "#btnProximo"}
+[[beat.expect]]
+type = "text"
+target = {css = "#flashcardTexto"}
+contains = "Where is the train station"
+
+[[beat]]
+id = "end"
+hold = 0.5

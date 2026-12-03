@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "run_id": "364830169f50451faa9d4c50968556ae",
+  "binding": "9517217434773308b7dda0b0887e97301bd16f19ce6f52cfa1419ba05042dcfc",
+  "decisions": {
+    "texto-vira-flashcards/colar": "accepted",
+    "texto-vira-flashcards/contagem": "accepted",
+    "texto-vira-flashcards/end": "accepted",
+    "texto-vira-flashcards/flashcard": "accepted",
+    "texto-vira-flashcards/inicio": "accepted",
+    "texto-vira-flashcards/proxima": "accepted",
+    "video": "accepted"
+  },
+  "recorded_by": "reshoot accept",
+  "recorded_at": "2026-12-03T14:13:14+00:00"
+}

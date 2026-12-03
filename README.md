@@ -12,6 +12,12 @@
 
 </div>
 
+## Demonstração
+
+[![Demonstração: colar um texto em inglês, ver as 3 frases encontradas e estudar cada uma como flashcard](docs/demo/demo-final-readme.gif)](docs/demo/demo-final.mp4)
+
+Clique no GIF para ver o vídeo com legendas. A demonstração é gravada com o [reshoot](https://github.com/mumit/reshoot) a partir do roteiro em [`demo/`](demo/BRIEF.md); para regravá-la depois de mudar o app, rode `reshoot run demo/reshoot.toml` (Linux ou WSL).
+
 ## Capturas de tela
 
 As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de material e a revisão do PDF.

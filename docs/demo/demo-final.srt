@@ -1,0 +1,20 @@
+1
+00:00:00,075 --> 00:00:02,775
+Estude inglês com seu próprio texto
+
+2
+00:00:02,775 --> 00:00:10,268
+Cole um texto em inglês
+
+3
+00:00:10,268 --> 00:00:13,002
+O app encontra 3 frases
+
+4
+00:00:13,002 --> 00:00:19,217
+Cada frase vira um flashcard
+
+5
+00:00:19,217 --> 00:00:22,867
+Avance no seu ritmo
+

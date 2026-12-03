@@ -49,6 +49,10 @@
 - [x] Data global de revisão já existia no PDF e no pacote embutido.
 - [x] Idioma da interface separado dos idiomas de origem/destino, com seletor para oito opções; localização completa da interface continua pendente.
 - [x] H6/H7 e I2: pares de texto bilíngue alinhados, repetição de seleção A–B e preferências compactas portáteis no pacote PDF.
+- [x] Rótulos do PDF exportado (títulos, legenda, checklist, dicas e rodapés) no idioma da interface, com rasterização dos rótulos não latinos. Avança E6, que só fica concluído depois de validar o PDF nos oito idiomas.
+- [x] Bloco "Apoie o projeto" no fim de todas as telas, com Pix, Bitcoin (BlueWallet) e HiddenSwap: QR codes no computador, botões no celular, endereço de Bitcoin copiável, textos nos oito idiomas e imagens no cache offline.
+- [x] Demonstração em vídeo e GIF no README, gravada com o reshoot a partir do roteiro versionado em `demo/`, com dados fictícios. Para regravar depois de mudar a interface: `reshoot run demo/reshoot.toml` em Linux ou WSL; se um botão ou campo mostrado na demo mudar, ajustar `demo/storyboard.toml`.
+- [x] Versão 3.12.0 sincronizada em `package.json`, `js/config.js` e `sw.js`, para que quem já tem o app instalado receba a atualização.
 
 ## 4. Próximas fases
 
@@ -198,6 +202,7 @@
 ### Validação desta execução
 
 - `npm.cmd run check` — aprovado nesta execução: ESLint, Prettier e 361 testes passaram em 38 arquivos.
+- Rodada de 03/12/2026 (PR #16): `npm run check` aprovado com 366 testes em 38 arquivos. O bloco de apoio foi conferido por capturas no Chrome headless (1280 px no tema claro e 390 px no tema escuro), não em aparelhos reais. A demo passou nas 6 checagens de resultado do reshoot; a detecção de rostos não existe fora do macOS e foi feita a olho.
 - `npm.cmd run test:coverage` — ainda não executado após as mudanças desta rodada.
 - `npm.cmd audit` — após a atualização de `cross-spawn`, reportou zero vulnerabilidades.
 - `npm.cmd ci` — executado antes desta rodada e sincronizou `node_modules` com o lockfile; os resultados locais ainda não substituem a CI.

@@ -1163,6 +1163,778 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_COMUNS)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+const ROTULOS_FLUXOS = {
+  'en-US': {
+    'Idioma da pronúncia': 'Pronunciation language',
+    Etapas: 'Steps',
+    'Progresso do estudo': 'Study progress',
+    'Controles do estudo': 'Study controls',
+    'Controles de leitura': 'Reading controls',
+    'Opções de resposta': 'Response options',
+    'Escuta ativa': 'Active listening',
+    Shadowing: 'Shadowing',
+    Ditado: 'Dictation',
+    'Complete a lacuna': 'Fill in the blank',
+    'Quiz de vocabulário': 'Vocabulary quiz',
+    'Palavra → significado': 'Word → meaning',
+    'Significado → palavra': 'Meaning → word',
+    'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+      'This session’s progress will be lost if you leave without exporting the updated PDF.',
+    'Palavra {atual} de {total}': 'Word {atual} of {total}',
+    'Frase {atual} de {total}': 'Sentence {atual} of {total}',
+    'Página {atual} de {total}': 'Page {atual} of {total}',
+    'Mais opções': 'More options',
+    'Ouvir novamente': 'Listen again',
+    'Marcar como entendi': 'Mark as understood',
+    'Marcar para revisar': 'Mark for review',
+    'Minhas palavras importantes': 'My important words',
+    'Revisar em': 'Review on',
+    'Gerado em': 'Generated on',
+    Conteúdo: 'Content',
+    Contexto: 'Context',
+    Significado: 'Meaning',
+    Nota: 'Note',
+    Fonte: 'Source',
+    'Última revisão': 'Last reviewed',
+    'Nível de dificuldade': 'Difficulty level',
+    Fraca: 'Weak',
+    Forte: 'Strong',
+    'este item precisa de mais prática.': 'this item needs more practice.',
+    'Como revisar este arquivo': 'How to review this file',
+    'Marque cada etapa durante o estudo.': 'Check off each step as you study.',
+    'Estudei.': 'Studied.',
+    'Consegui compreender.': 'I understood it.',
+    'Consegui lembrar sem consultar.': 'I recalled it without looking.',
+    'Preciso revisar novamente.': 'I need to review it again.',
+    'A lista abaixo contém apenas os itens marcados para revisão.':
+      'The list below contains only items marked for review.',
+    'Inclua todos os itens': 'Include all items',
+    'Inclua apenas os itens para revisar': 'Include review items only',
+    'Minhas marcações': 'My marks',
+    'Não foi possível abrir o arquivo.': 'Could not open the file.',
+    'Nenhum arquivo selecionado.': 'No file selected.',
+    'A tradução não está disponível neste navegador.':
+      'Translation is unavailable in this browser.',
+    'A tradução não está disponível para este par de idiomas.':
+      'Translation is unavailable for this language pair.',
+    'Não foi possível traduzir este conteúdo.': 'Could not translate this content.',
+    'O navegador não oferece suporte à síntese de voz.':
+      'This browser does not support speech synthesis.',
+    'Não foi possível iniciar a reprodução.': 'Could not start playback.',
+    'A reprodução foi interrompida.': 'Playback was interrupted.',
+    'Não há áudio para reproduzir.': 'There is no audio to play.',
+    'Gerando áudio…': 'Generating audio…',
+    'Preparando o modelo…': 'Preparing the model…',
+    'Cancelando…': 'Cancelling…',
+    Cancelar: 'Cancel',
+    'Tentar novamente': 'Try again',
+    'Baixar novamente': 'Download again',
+    'Abrir outro arquivo': 'Open another file',
+  },
+  'es-ES': {
+    'Idioma da pronúncia': 'Idioma de pronunciación',
+    Etapas: 'Etapas',
+    'Progresso do estudo': 'Progreso del estudio',
+    'Controles do estudo': 'Controles del estudio',
+    'Controles de leitura': 'Controles de lectura',
+    'Opções de resposta': 'Opciones de respuesta',
+    'Escuta ativa': 'Escucha activa',
+    Shadowing: 'Imitación oral',
+    Ditado: 'Dictado',
+    'Complete a lacuna': 'Completa el espacio',
+    'Quiz de vocabulário': 'Cuestionario de vocabulario',
+    'Palavra → significado': 'Palabra → significado',
+    'Significado → palavra': 'Significado → palabra',
+    'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+      'El progreso de esta sesión se perderá si sales sin exportar el PDF actualizado.',
+    'Palavra {atual} de {total}': 'Palabra {atual} de {total}',
+    'Frase {atual} de {total}': 'Frase {atual} de {total}',
+    'Página {atual} de {total}': 'Página {atual} de {total}',
+    'Mais opções': 'Más opciones',
+    'Ouvir novamente': 'Escuchar de nuevo',
+    'Marcar como entendi': 'Marcar como entendido',
+    'Marcar para revisar': 'Marcar para repasar',
+    'Minhas palavras importantes': 'Mis palabras importantes',
+    'Revisar em': 'Repasar el',
+    'Gerado em': 'Generado el',
+    Conteúdo: 'Contenido',
+    Contexto: 'Contexto',
+    Significado: 'Significado',
+    Nota: 'Nota',
+    Fonte: 'Fuente',
+    'Última revisão': 'Última revisión',
+    'Nível de dificuldade': 'Nivel de dificultad',
+    Fraca: 'Débil',
+    Forte: 'Fuerte',
+    'este item precisa de mais prática.': 'este elemento necesita más práctica.',
+    'Como revisar este arquivo': 'Cómo repasar este archivo',
+    'Marque cada etapa durante o estudo.': 'Marca cada etapa durante el estudio.',
+    'Estudei.': 'Lo he estudiado.',
+    'Consegui compreender.': 'Lo he comprendido.',
+    'Consegui lembrar sem consultar.': 'Lo he recordado sin consultar.',
+    'Preciso revisar novamente.': 'Necesito repasarlo de nuevo.',
+    'A lista abaixo contém apenas os itens marcados para revisão.':
+      'La lista siguiente solo contiene los elementos marcados para repasar.',
+    'Inclua todos os itens': 'Incluir todos los elementos',
+    'Inclua apenas os itens para revisar': 'Incluir solo los elementos para repasar',
+    'Minhas marcações': 'Mis marcas',
+    'Não foi possível abrir o arquivo.': 'No se pudo abrir el archivo.',
+    'Nenhum arquivo selecionado.': 'No se ha seleccionado ningún archivo.',
+    'A tradução não está disponível neste navegador.':
+      'La traducción no está disponible en este navegador.',
+    'A tradução não está disponível para este par de idiomas.':
+      'La traducción no está disponible para este par de idiomas.',
+    'Não foi possível traduzir este conteúdo.': 'No se pudo traducir este contenido.',
+    'O navegador não oferece suporte à síntese de voz.':
+      'Este navegador no admite la síntesis de voz.',
+    'Não foi possível iniciar a reprodução.': 'No se pudo iniciar la reproducción.',
+    'A reprodução foi interrompida.': 'La reproducción se interrumpió.',
+    'Não há áudio para reproduzir.': 'No hay audio para reproducir.',
+    'Gerando áudio…': 'Generando audio…',
+    'Preparando o modelo…': 'Preparando el modelo…',
+    'Cancelando…': 'Cancelando…',
+    Cancelar: 'Cancelar',
+    'Tentar novamente': 'Intentar de nuevo',
+    'Baixar novamente': 'Descargar de nuevo',
+    'Abrir outro arquivo': 'Abrir otro archivo',
+  },
+  'fr-FR': {
+    'Idioma da pronúncia': 'Langue de prononciation',
+    Etapas: 'Étapes',
+    'Progresso do estudo': 'Progression de l’étude',
+    'Controles do estudo': 'Commandes de l’étude',
+    'Controles de leitura': 'Commandes de lecture',
+    'Opções de resposta': 'Options de réponse',
+    'Escuta ativa': 'Écoute active',
+    Shadowing: 'Répétition en simultané',
+    Ditado: 'Dictée',
+    'Complete a lacuna': 'Compléter le blanc',
+    'Quiz de vocabulário': 'Quiz de vocabulaire',
+    'Palavra → significado': 'Mot → signification',
+    'Significado → palavra': 'Signification → mot',
+    'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+      'La progression de cette session sera perdue si vous quittez sans exporter le PDF mis à jour.',
+    'Palavra {atual} de {total}': 'Mot {atual} sur {total}',
+    'Frase {atual} de {total}': 'Phrase {atual} sur {total}',
+    'Página {atual} de {total}': 'Page {atual} sur {total}',
+    'Mais opções': 'Plus d’options',
+    'Ouvir novamente': 'Écouter à nouveau',
+    'Marcar como entendi': 'Marquer comme compris',
+    'Marcar para revisar': 'Marquer pour réviser',
+    'Minhas palavras importantes': 'Mes mots importants',
+    'Revisar em': 'À réviser le',
+    'Gerado em': 'Généré le',
+    Conteúdo: 'Contenu',
+    Contexto: 'Contexte',
+    Significado: 'Signification',
+    Nota: 'Note',
+    Fonte: 'Source',
+    'Última revisão': 'Dernière révision',
+    'Nível de dificuldade': 'Niveau de difficulté',
+    Fraca: 'Faible',
+    Forte: 'Fort',
+    'este item precisa de mais prática.': 'cet élément nécessite plus de pratique.',
+    'Como revisar este arquivo': 'Comment réviser ce fichier',
+    'Marque cada etapa durante o estudo.': 'Cochez chaque étape pendant l’étude.',
+    'Estudei.': 'Étudié.',
+    'Consegui compreender.': 'J’ai compris.',
+    'Consegui lembrar sem consultar.': 'Je m’en suis souvenu sans consulter.',
+    'Preciso revisar novamente.': 'Je dois réviser à nouveau.',
+    'A lista abaixo contém apenas os itens marcados para revisão.':
+      'La liste ci-dessous contient uniquement les éléments marqués pour révision.',
+    'Inclua todos os itens': 'Inclure tous les éléments',
+    'Inclua apenas os itens para revisar': 'Inclure uniquement les éléments à réviser',
+    'Minhas marcações': 'Mes marques',
+    'Não foi possível abrir o arquivo.': 'Impossible d’ouvrir le fichier.',
+    'Nenhum arquivo selecionado.': 'Aucun fichier sélectionné.',
+    'A tradução não está disponível neste navegador.':
+      'La traduction n’est pas disponible dans ce navigateur.',
+    'A tradução não está disponível para este par de idiomas.':
+      'La traduction n’est pas disponible pour cette paire de langues.',
+    'Não foi possível traduzir este conteúdo.': 'Impossible de traduire ce contenu.',
+    'O navegador não oferece suporte à síntese de voz.':
+      'Ce navigateur ne prend pas en charge la synthèse vocale.',
+    'Não foi possível iniciar a reprodução.': 'Impossible de démarrer la lecture.',
+    'A reprodução foi interrompida.': 'La lecture a été interrompue.',
+    'Não há áudio para reproduzir.': 'Aucun audio à lire.',
+    'Gerando áudio…': 'Génération de l’audio…',
+    'Preparando o modelo…': 'Préparation du modèle…',
+    'Cancelando…': 'Annulation…',
+    Cancelar: 'Annuler',
+    'Tentar novamente': 'Réessayer',
+    'Baixar novamente': 'Télécharger à nouveau',
+    'Abrir outro arquivo': 'Ouvrir un autre fichier',
+  },
+  'ja-JP': {
+    'Idioma da pronúncia': '発音の言語',
+    Etapas: 'ステップ',
+    'Progresso do estudo': '学習の進捗',
+    'Controles do estudo': '学習コントロール',
+    'Controles de leitura': '読書コントロール',
+    'Opções de resposta': '回答オプション',
+    'Escuta ativa': 'アクティブリスニング',
+    Shadowing: 'シャドーイング',
+    Ditado: 'ディクテーション',
+    'Complete a lacuna': '空欄を埋める',
+    'Quiz de vocabulário': '語彙クイズ',
+    'Palavra → significado': '単語 → 意味',
+    'Significado → palavra': '意味 → 単語',
+    'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+      '更新したPDFをエクスポートせずに終了すると、このセッションの進捗は失われます。',
+    'Palavra {atual} de {total}': '単語 {atual}/{total}',
+    'Frase {atual} de {total}': '文 {atual}/{total}',
+    'Página {atual} de {total}': 'ページ {atual}/{total}',
+    'Mais opções': 'その他のオプション',
+    'Ouvir novamente': 'もう一度聞く',
+    'Marcar como entendi': '理解済みにする',
+    'Marcar para revisar': '復習用にマーク',
+    'Minhas palavras importantes': '重要な単語',
+    'Revisar em': '復習日',
+    'Gerado em': '作成日',
+    Conteúdo: '内容',
+    Contexto: '文脈',
+    Significado: '意味',
+    Nota: 'メモ',
+    Fonte: '出典',
+    'Última revisão': '最終復習日',
+    'Nível de dificuldade': '難易度',
+    Fraca: '弱い',
+    Forte: '強い',
+    'este item precisa de mais prática.': 'この項目はさらに練習が必要です。',
+    'Como revisar este arquivo': 'このファイルの復習方法',
+    'Marque cada etapa durante o estudo.': '学習中に各ステップをチェックしてください。',
+    'Estudei.': '学習した。',
+    'Consegui compreender.': '理解できた。',
+    'Consegui lembrar sem consultar.': '見ずに思い出せた。',
+    'Preciso revisar novamente.': 'もう一度復習する必要がある。',
+    'A lista abaixo contém apenas os itens marcados para revisão.':
+      '以下のリストには復習対象としてマークした項目のみ表示されます。',
+    'Inclua todos os itens': 'すべての項目を含める',
+    'Inclua apenas os itens para revisar': '復習対象のみを含める',
+    'Minhas marcações': 'マークした項目',
+    'Não foi possível abrir o arquivo.': 'ファイルを開けませんでした。',
+    'Nenhum arquivo selecionado.': 'ファイルが選択されていません。',
+    'A tradução não está disponível neste navegador.': 'このブラウザーでは翻訳を利用できません。',
+    'A tradução não está disponível para este par de idiomas.':
+      'この言語の組み合わせでは翻訳を利用できません。',
+    'Não foi possível traduzir este conteúdo.': 'この内容を翻訳できませんでした。',
+    'O navegador não oferece suporte à síntese de voz.':
+      'このブラウザーは音声合成に対応していません。',
+    'Não foi possível iniciar a reprodução.': '再生を開始できませんでした。',
+    'A reprodução foi interrompida.': '再生が中断されました。',
+    'Não há áudio para reproduzir.': '再生する音声がありません。',
+    'Gerando áudio…': '音声を生成しています…',
+    'Preparando o modelo…': 'モデルを準備しています…',
+    'Cancelando…': 'キャンセルしています…',
+    Cancelar: 'キャンセル',
+    'Tentar novamente': '再試行',
+    'Baixar novamente': '再ダウンロード',
+    'Abrir outro arquivo': '別のファイルを開く',
+  },
+  'zh-CN': {
+    'Idioma da pronúncia': '发音语言',
+    Etapas: '步骤',
+    'Progresso do estudo': '学习进度',
+    'Controles do estudo': '学习控制',
+    'Controles de leitura': '阅读控制',
+    'Opções de resposta': '回答选项',
+    'Escuta ativa': '主动听力',
+    Shadowing: '跟读',
+    Ditado: '听写',
+    'Complete a lacuna': '填空',
+    'Quiz de vocabulário': '词汇测验',
+    'Palavra → significado': '单词 → 含义',
+    'Significado → palavra': '含义 → 单词',
+    'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+      '如果退出前未导出更新后的 PDF，本次学习进度将会丢失。',
+    'Palavra {atual} de {total}': '单词 {atual}/{total}',
+    'Frase {atual} de {total}': '句子 {atual}/{total}',
+    'Página {atual} de {total}': '第 {atual}/{total} 页',
+    'Mais opções': '更多选项',
+    'Ouvir novamente': '再听一次',
+    'Marcar como entendi': '标记为已理解',
+    'Marcar para revisar': '标记以供复习',
+    'Minhas palavras importantes': '我的重点单词',
+    'Revisar em': '复习日期',
+    'Gerado em': '生成日期',
+    Conteúdo: '内容',
+    Contexto: '上下文',
+    Significado: '含义',
+    Nota: '备注',
+    Fonte: '来源',
+    'Última revisão': '上次复习',
+    'Nível de dificuldade': '难度',
+    Fraca: '较弱',
+    Forte: '较强',
+    'este item precisa de mais prática.': '此项目需要更多练习。',
+    'Como revisar este arquivo': '如何复习此文件',
+    'Marque cada etapa durante o estudo.': '学习时勾选每个步骤。',
+    'Estudei.': '已学习。',
+    'Consegui compreender.': '已理解。',
+    'Consegui lembrar sem consultar.': '未查看提示也能记起。',
+    'Preciso revisar novamente.': '需要再次复习。',
+    'A lista abaixo contém apenas os itens marcados para revisão.':
+      '以下列表仅包含标记为需要复习的项目。',
+    'Inclua todos os itens': '包含所有项目',
+    'Inclua apenas os itens para revisar': '仅包含需要复习的项目',
+    'Minhas marcações': '我的标记',
+    'Não foi possível abrir o arquivo.': '无法打开文件。',
+    'Nenhum arquivo selecionado.': '未选择文件。',
+    'A tradução não está disponível neste navegador.': '此浏览器不支持翻译。',
+    'A tradução não está disponível para este par de idiomas.': '此语言组合不支持翻译。',
+    'Não foi possível traduzir este conteúdo.': '无法翻译此内容。',
+    'O navegador não oferece suporte à síntese de voz.': '此浏览器不支持语音合成。',
+    'Não foi possível iniciar a reprodução.': '无法开始播放。',
+    'A reprodução foi interrompida.': '播放已中断。',
+    'Não há áudio para reproduzir.': '没有可播放的音频。',
+    'Gerando áudio…': '正在生成音频…',
+    'Preparando o modelo…': '正在准备模型…',
+    'Cancelando…': '正在取消…',
+    Cancelar: '取消',
+    'Tentar novamente': '重试',
+    'Baixar novamente': '重新下载',
+    'Abrir outro arquivo': '打开其他文件',
+  },
+  'ru-RU': {
+    'Idioma da pronúncia': 'Язык произношения',
+    Etapas: 'Этапы',
+    'Progresso do estudo': 'Прогресс обучения',
+    'Controles do estudo': 'Управление обучением',
+    'Controles de leitura': 'Управление чтением',
+    'Opções de resposta': 'Варианты ответа',
+    'Escuta ativa': 'Активное слушание',
+    Shadowing: 'Повторение за диктором',
+    Ditado: 'Диктант',
+    'Complete a lacuna': 'Заполните пропуск',
+    'Quiz de vocabulário': 'Тест словарного запаса',
+    'Palavra → significado': 'Слово → значение',
+    'Significado → palavra': 'Значение → слово',
+    'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+      'Прогресс этой сессии будет потерян, если вы выйдете, не экспортировав обновлённый PDF.',
+    'Palavra {atual} de {total}': 'Слово {atual} из {total}',
+    'Frase {atual} de {total}': 'Предложение {atual} из {total}',
+    'Página {atual} de {total}': 'Страница {atual} из {total}',
+    'Mais opções': 'Другие параметры',
+    'Ouvir novamente': 'Прослушать ещё раз',
+    'Marcar como entendi': 'Отметить как понятное',
+    'Marcar para revisar': 'Отметить для повторения',
+    'Minhas palavras importantes': 'Мои важные слова',
+    'Revisar em': 'Повторить',
+    'Gerado em': 'Создано',
+    Conteúdo: 'Содержание',
+    Contexto: 'Контекст',
+    Significado: 'Значение',
+    Nota: 'Заметка',
+    Fonte: 'Источник',
+    'Última revisão': 'Последнее повторение',
+    'Nível de dificuldade': 'Уровень сложности',
+    Fraca: 'Низкий',
+    Forte: 'Высокий',
+    'este item precisa de mais prática.': 'этот материал требует дополнительной практики.',
+    'Como revisar este arquivo': 'Как повторять материал из файла',
+    'Marque cada etapa durante o estudo.': 'Отмечайте каждый этап во время занятий.',
+    'Estudei.': 'Изучено.',
+    'Consegui compreender.': 'Понял(а).',
+    'Consegui lembrar sem consultar.': 'Вспомнил(а) без подсказки.',
+    'Preciso revisar novamente.': 'Нужно повторить ещё раз.',
+    'A lista abaixo contém apenas os itens marcados para revisão.':
+      'В списке ниже только материалы, отмеченные для повторения.',
+    'Inclua todos os itens': 'Включить все материалы',
+    'Inclua apenas os itens para revisar': 'Включить только материалы для повторения',
+    'Minhas marcações': 'Мои отметки',
+    'Não foi possível abrir o arquivo.': 'Не удалось открыть файл.',
+    'Nenhum arquivo selecionado.': 'Файл не выбран.',
+    'A tradução não está disponível neste navegador.': 'Перевод недоступен в этом браузере.',
+    'A tradução não está disponível para este par de idiomas.':
+      'Перевод для этой языковой пары недоступен.',
+    'Não foi possível traduzir este conteúdo.': 'Не удалось перевести этот материал.',
+    'O navegador não oferece suporte à síntese de voz.':
+      'Этот браузер не поддерживает синтез речи.',
+    'Não foi possível iniciar a reprodução.': 'Не удалось начать воспроизведение.',
+    'A reprodução foi interrompida.': 'Воспроизведение прервано.',
+    'Não há áudio para reproduzir.': 'Нет аудио для воспроизведения.',
+    'Gerando áudio…': 'Создание аудио…',
+    'Preparando o modelo…': 'Подготовка модели…',
+    'Cancelando…': 'Отмена…',
+    Cancelar: 'Отмена',
+    'Tentar novamente': 'Повторить попытку',
+    'Baixar novamente': 'Скачать ещё раз',
+    'Abrir outro arquivo': 'Открыть другой файл',
+  },
+  'it-IT': {
+    'Idioma da pronúncia': 'Lingua di pronuncia',
+    Etapas: 'Fasi',
+    'Progresso do estudo': 'Progresso dello studio',
+    'Controles do estudo': 'Controlli dello studio',
+    'Controles de leitura': 'Controlli di lettura',
+    'Opções de resposta': 'Opzioni di risposta',
+    'Escuta ativa': 'Ascolto attivo',
+    Shadowing: 'Shadowing',
+    Ditado: 'Dettato',
+    'Complete a lacuna': 'Completa lo spazio',
+    'Quiz de vocabulário': 'Quiz di vocabolario',
+    'Palavra → significado': 'Parola → significato',
+    'Significado → palavra': 'Significato → parola',
+    'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+      'I progressi di questa sessione andranno persi se esci senza esportare il PDF aggiornato.',
+    'Palavra {atual} de {total}': 'Parola {atual} di {total}',
+    'Frase {atual} de {total}': 'Frase {atual} di {total}',
+    'Página {atual} de {total}': 'Pagina {atual} di {total}',
+    'Mais opções': 'Altre opzioni',
+    'Ouvir novamente': 'Ascolta di nuovo',
+    'Marcar como entendi': 'Segna come compreso',
+    'Marcar para revisar': 'Segna per il ripasso',
+    'Minhas palavras importantes': 'Le mie parole importanti',
+    'Revisar em': 'Ripassa il',
+    'Gerado em': 'Generato il',
+    Conteúdo: 'Contenuto',
+    Contexto: 'Contesto',
+    Significado: 'Significato',
+    Nota: 'Nota',
+    Fonte: 'Fonte',
+    'Última revisão': 'Ultimo ripasso',
+    'Nível de dificuldade': 'Livello di difficoltà',
+    Fraca: 'Debole',
+    Forte: 'Forte',
+    'este item precisa de mais prática.': 'questo elemento richiede ulteriore pratica.',
+    'Como revisar este arquivo': 'Come ripassare questo file',
+    'Marque cada etapa durante o estudo.': 'Spunta ogni fase durante lo studio.',
+    'Estudei.': 'Studiato.',
+    'Consegui compreender.': 'Ho capito.',
+    'Consegui lembrar sem consultar.': 'Ho ricordato senza consultare.',
+    'Preciso revisar novamente.': 'Devo ripassare di nuovo.',
+    'A lista abaixo contém apenas os itens marcados para revisão.':
+      'L’elenco seguente contiene solo gli elementi contrassegnati per il ripasso.',
+    'Inclua todos os itens': 'Includi tutti gli elementi',
+    'Inclua apenas os itens para revisar': 'Includi solo gli elementi da ripassare',
+    'Minhas marcações': 'Le mie selezioni',
+    'Não foi possível abrir o arquivo.': 'Impossibile aprire il file.',
+    'Nenhum arquivo selecionado.': 'Nessun file selezionato.',
+    'A tradução não está disponível neste navegador.':
+      'La traduzione non è disponibile in questo browser.',
+    'A tradução não está disponível para este par de idiomas.':
+      'La traduzione non è disponibile per questa coppia di lingue.',
+    'Não foi possível traduzir este conteúdo.': 'Impossibile tradurre questo contenuto.',
+    'O navegador não oferece suporte à síntese de voz.':
+      'Questo browser non supporta la sintesi vocale.',
+    'Não foi possível iniciar a reprodução.': 'Impossibile avviare la riproduzione.',
+    'A reprodução foi interrompida.': 'La riproduzione è stata interrotta.',
+    'Não há áudio para reproduzir.': 'Non ci sono audio da riprodurre.',
+    'Gerando áudio…': 'Generazione audio…',
+    'Preparando o modelo…': 'Preparazione del modello…',
+    'Cancelando…': 'Annullamento…',
+    Cancelar: 'Annulla',
+    'Tentar novamente': 'Riprova',
+    'Baixar novamente': 'Scarica di nuovo',
+    'Abrir outro arquivo': 'Apri un altro file',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_FLUXOS)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
+const ROTULOS_PDF = {
+  'en-US': {
+    palavra: 'word',
+    palavras: 'words',
+    frase: 'sentence',
+    frases: 'sentences',
+    texto: 'text',
+    textos: 'texts',
+    Estudei: 'Studied',
+    'Compreendi sem consultar': 'Understood without looking',
+    'Lembrei sem consultar': 'Recalled without looking',
+    'Preciso revisar novamente': 'Need to review again',
+    Licença: 'License',
+    'itens destacados precisam de atenção na próxima sessão.':
+      'highlighted items need attention in the next session.',
+    'Os parágrafos e títulos estão na mesma ordem do texto original.':
+      'Paragraphs and headings follow the same order as the original text.',
+    'Os números seguem a mesma ordem da lista original.':
+      'Numbering follows the same order as the original list.',
+    'Checklist da revisão — marque durante o estudo': 'Review checklist — check off while studying',
+    'As marcações manuais não atualizam os metadados do arquivo.':
+      'Manual checkmarks do not update the file metadata.',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+      'Open Aprendendo Palavras, choose "Review file", and select this PDF.',
+  },
+  'es-ES': {
+    palavra: 'palabra',
+    palavras: 'palabras',
+    frase: 'frase',
+    frases: 'frases',
+    texto: 'texto',
+    textos: 'textos',
+    Estudei: 'Estudié',
+    'Compreendi sem consultar': 'Lo comprendí sin consultar',
+    'Lembrei sem consultar': 'Lo recordé sin consultar',
+    'Preciso revisar novamente': 'Necesito repasarlo de nuevo',
+    Licença: 'Licencia',
+    'itens destacados precisam de atenção na próxima sessão.':
+      'los elementos resaltados necesitan atención en la próxima sesión.',
+    'Os parágrafos e títulos estão na mesma ordem do texto original.':
+      'Los párrafos y títulos siguen el mismo orden que el texto original.',
+    'Os números seguem a mesma ordem da lista original.':
+      'La numeración sigue el mismo orden que la lista original.',
+    'Checklist da revisão — marque durante o estudo':
+      'Lista de repaso — marca cada paso al estudiar',
+    'As marcações manuais não atualizam os metadados do arquivo.':
+      'Las marcas manuales no actualizan los metadatos del archivo.',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+      'Abre Aprendendo Palavras, elige «Repasar archivo» y selecciona este PDF.',
+  },
+  'fr-FR': {
+    palavra: 'mot',
+    palavras: 'mots',
+    frase: 'phrase',
+    frases: 'phrases',
+    texto: 'texte',
+    textos: 'textes',
+    Estudei: 'Étudié',
+    'Compreendi sem consultar': 'Compris sans consulter',
+    'Lembrei sem consultar': 'Retenu sans consulter',
+    'Preciso revisar novamente': 'Je dois réviser à nouveau',
+    Licença: 'Licence',
+    'itens destacados precisam de atenção na próxima sessão.':
+      'les éléments mis en évidence nécessitent votre attention lors de la prochaine session.',
+    'Os parágrafos e títulos estão na mesma ordem do texto original.':
+      'Les paragraphes et les titres suivent le même ordre que le texte original.',
+    'Os números seguem a mesma ordem da lista original.':
+      'La numérotation suit le même ordre que la liste originale.',
+    'Checklist da revisão — marque durante o estudo':
+      'Liste de révision — cochez les étapes pendant l’étude',
+    'As marcações manuais não atualizam os metadados do arquivo.':
+      'Les coches manuelles ne mettent pas à jour les métadonnées du fichier.',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+      'Ouvrez Aprendendo Palavras, choisissez « Réviser le fichier » et sélectionnez ce PDF.',
+  },
+  'ja-JP': {
+    palavra: '単語',
+    palavras: '単語',
+    frase: '文',
+    frases: '文',
+    texto: 'テキスト',
+    textos: 'テキスト',
+    Estudei: '学習した',
+    'Compreendi sem consultar': '見ずに理解できた',
+    'Lembrei sem consultar': '見ずに思い出せた',
+    'Preciso revisar novamente': 'もう一度復習する必要がある',
+    Licença: 'ライセンス',
+    'itens destacados precisam de atenção na próxima sessão.':
+      'ハイライトされた項目は次回の学習で確認してください。',
+    'Os parágrafos e títulos estão na mesma ordem do texto original.':
+      '段落と見出しは元の文章と同じ順序です。',
+    'Os números seguem a mesma ordem da lista original.': '番号は元のリストと同じ順序です。',
+    'Checklist da revisão — marque durante o estudo':
+      '復習チェックリスト — 学習中にチェックしてください',
+    'As marcações manuais não atualizam os metadados do arquivo.':
+      '手動のチェックはファイルのメタデータを更新しません。',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+      'Aprendendo Palavrasを開き、「ファイルを復習」を選択してこのPDFを選んでください。',
+  },
+  'zh-CN': {
+    palavra: '单词',
+    palavras: '单词',
+    frase: '句子',
+    frases: '句子',
+    texto: '文本',
+    textos: '文本',
+    Estudei: '已学习',
+    'Compreendi sem consultar': '未查看提示也能理解',
+    'Lembrei sem consultar': '未查看提示也能记起',
+    'Preciso revisar novamente': '需要再次复习',
+    Licença: '许可',
+    'itens destacados precisam de atenção na próxima sessão.': '高亮项目需要在下次学习时重点复习。',
+    'Os parágrafos e títulos estão na mesma ordem do texto original.': '段落和标题顺序与原文相同。',
+    'Os números seguem a mesma ordem da lista original.': '编号顺序与原列表相同。',
+    'Checklist da revisão — marque durante o estudo': '复习清单 — 学习时勾选',
+    'As marcações manuais não atualizam os metadados do arquivo.': '手动勾选不会更新文件元数据。',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+      '打开 Aprendendo Palavras，选择“复习文件”，然后选择此 PDF。',
+  },
+  'ru-RU': {
+    palavra: 'слово',
+    palavras: 'слова',
+    frase: 'предложение',
+    frases: 'предложения',
+    texto: 'текст',
+    textos: 'тексты',
+    Estudei: 'Изучено',
+    'Compreendi sem consultar': 'Понял(а) без подсказки',
+    'Lembrei sem consultar': 'Вспомнил(а) без подсказки',
+    'Preciso revisar novamente': 'Нужно повторить ещё раз',
+    Licença: 'Лицензия',
+    'itens destacados precisam de atenção na próxima sessão.':
+      'выделенные материалы требуют внимания на следующем занятии.',
+    'Os parágrafos e títulos estão na mesma ordem do texto original.':
+      'Абзацы и заголовки расположены в том же порядке, что и в исходном тексте.',
+    'Os números seguem a mesma ordem da lista original.':
+      'Нумерация соответствует исходному списку.',
+    'Checklist da revisão — marque durante o estudo':
+      'Список повторения — отмечайте по ходу занятий',
+    'As marcações manuais não atualizam os metadados do arquivo.':
+      'Ручные отметки не обновляют метаданные файла.',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+      'Откройте Aprendendo Palavras, выберите «Повторить файл» и укажите этот PDF.',
+  },
+  'it-IT': {
+    palavra: 'parola',
+    palavras: 'parole',
+    frase: 'frase',
+    frases: 'frasi',
+    texto: 'testo',
+    textos: 'testi',
+    Estudei: 'Studiato',
+    'Compreendi sem consultar': 'Ho capito senza consultare',
+    'Lembrei sem consultar': 'Ho ricordato senza consultare',
+    'Preciso revisar novamente': 'Devo ripassare di nuovo',
+    Licença: 'Licenza',
+    'itens destacados precisam de atenção na próxima sessão.':
+      'gli elementi evidenziati richiedono attenzione nella prossima sessione.',
+    'Os parágrafos e títulos estão na mesma ordem do texto original.':
+      'I paragrafi e i titoli seguono lo stesso ordine del testo originale.',
+    'Os números seguem a mesma ordem da lista original.':
+      'La numerazione segue lo stesso ordine dell’elenco originale.',
+    'Checklist da revisão — marque durante o estudo':
+      'Lista di ripasso — spunta le fasi durante lo studio',
+    'As marcações manuais não atualizam os metadados do arquivo.':
+      'Le spunte manuali non aggiornano i metadati del file.',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+      'Apri Aprendendo Palavras, scegli «Ripassa file» e seleziona questo PDF.',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_PDF)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
+/** Bloco "Apoie o projeto", no fim de todas as telas. */
+const ROTULOS_APOIO = {
+  'en-US': {
+    'Apoie o projeto': 'Support the project',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras is free and open source. If it helps you study, you can support its development.',
+    'Outras criptomoedas (HiddenSwap)': 'Other cryptocurrencies (HiddenSwap)',
+    'Pagar com Pix': 'Pay with Pix',
+    'Copiar endereço': 'Copy address',
+    'Pagar pelo HiddenSwap': 'Pay with HiddenSwap',
+    'QR code para apoiar com Pix': 'QR code to support with Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'QR code to support with Bitcoin via BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'QR code to support with other cryptocurrencies via HiddenSwap',
+    'Endereço copiado.': 'Address copied.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Could not copy. Select the address and copy it manually.',
+  },
+  'es-ES': {
+    'Apoie o projeto': 'Apoya el proyecto',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras es gratuito y abierto. Si te ayuda a estudiar, puedes apoyar su desarrollo.',
+    'Outras criptomoedas (HiddenSwap)': 'Otras criptomonedas (HiddenSwap)',
+    'Pagar com Pix': 'Pagar con Pix',
+    'Copiar endereço': 'Copiar dirección',
+    'Pagar pelo HiddenSwap': 'Pagar con HiddenSwap',
+    'QR code para apoiar com Pix': 'Código QR para apoyar con Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'Código QR para apoyar con Bitcoin mediante BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'Código QR para apoyar con otras criptomonedas mediante HiddenSwap',
+    'Endereço copiado.': 'Dirección copiada.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'No se pudo copiar. Selecciona la dirección y cópiala manualmente.',
+  },
+  'fr-FR': {
+    'Apoie o projeto': 'Soutenir le projet',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras est gratuit et open source. S’il vous aide à étudier, vous pouvez soutenir son développement.',
+    'Outras criptomoedas (HiddenSwap)': 'Autres cryptomonnaies (HiddenSwap)',
+    'Pagar com Pix': 'Payer avec Pix',
+    'Copiar endereço': 'Copier l’adresse',
+    'Pagar pelo HiddenSwap': 'Payer avec HiddenSwap',
+    'QR code para apoiar com Pix': 'QR code pour soutenir avec Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'QR code pour soutenir en Bitcoin via BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'QR code pour soutenir avec d’autres cryptomonnaies via HiddenSwap',
+    'Endereço copiado.': 'Adresse copiée.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Impossible de copier. Sélectionnez l’adresse et copiez-la manuellement.',
+  },
+  'ja-JP': {
+    'Apoie o projeto': 'プロジェクトを支援する',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras は無料のオープンソースです。学習に役立っているなら、開発を支援できます。',
+    'Outras criptomoedas (HiddenSwap)': 'その他の暗号資産 (HiddenSwap)',
+    'Pagar com Pix': 'Pix で支払う',
+    'Copiar endereço': 'アドレスをコピー',
+    'Pagar pelo HiddenSwap': 'HiddenSwap で支払う',
+    'QR code para apoiar com Pix': 'Pix で支援するための QR コード',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'BlueWallet で Bitcoin を使って支援するための QR コード',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'HiddenSwap でその他の暗号資産を使って支援するための QR コード',
+    'Endereço copiado.': 'アドレスをコピーしました。',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'コピーできませんでした。アドレスを選択して手動でコピーしてください。',
+  },
+  'zh-CN': {
+    'Apoie o projeto': '支持本项目',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras 免费且开源。如果它对你的学习有帮助，你可以支持它的开发。',
+    'Outras criptomoedas (HiddenSwap)': '其他加密货币 (HiddenSwap)',
+    'Pagar com Pix': '使用 Pix 支付',
+    'Copiar endereço': '复制地址',
+    'Pagar pelo HiddenSwap': '通过 HiddenSwap 支付',
+    'QR code para apoiar com Pix': '使用 Pix 支持的二维码',
+    'QR code para apoiar com Bitcoin pela BlueWallet': '通过 BlueWallet 使用比特币支持的二维码',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      '通过 HiddenSwap 使用其他加密货币支持的二维码',
+    'Endereço copiado.': '地址已复制。',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      '无法复制。请选中地址并手动复制。',
+  },
+  'ru-RU': {
+    'Apoie o projeto': 'Поддержать проект',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras — бесплатный проект с открытым кодом. Если он помогает вам учиться, вы можете поддержать его развитие.',
+    'Outras criptomoedas (HiddenSwap)': 'Другие криптовалюты (HiddenSwap)',
+    'Pagar com Pix': 'Оплатить через Pix',
+    'Copiar endereço': 'Скопировать адрес',
+    'Pagar pelo HiddenSwap': 'Оплатить через HiddenSwap',
+    'QR code para apoiar com Pix': 'QR-код для поддержки через Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'QR-код для поддержки в биткоинах через BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'QR-код для поддержки другими криптовалютами через HiddenSwap',
+    'Endereço copiado.': 'Адрес скопирован.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Не удалось скопировать. Выделите адрес и скопируйте его вручную.',
+  },
+  'it-IT': {
+    'Apoie o projeto': 'Sostieni il progetto',
+    'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+      'Aprendendo Palavras è gratuito e open source. Se ti aiuta a studiare, puoi sostenerne lo sviluppo.',
+    'Outras criptomoedas (HiddenSwap)': 'Altre criptovalute (HiddenSwap)',
+    'Pagar com Pix': 'Paga con Pix',
+    'Copiar endereço': 'Copia indirizzo',
+    'Pagar pelo HiddenSwap': 'Paga con HiddenSwap',
+    'QR code para apoiar com Pix': 'Codice QR per sostenere con Pix',
+    'QR code para apoiar com Bitcoin pela BlueWallet':
+      'Codice QR per sostenere con Bitcoin tramite BlueWallet',
+    'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+      'Codice QR per sostenere con altre criptovalute tramite HiddenSwap',
+    'Endereço copiado.': 'Indirizzo copiato.',
+    'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+      'Impossibile copiare. Seleziona l’indirizzo e copialo manualmente.',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_APOIO)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();
@@ -1179,6 +1951,19 @@ function buscarTraducao(texto, idioma) {
   if (!catalogo) return undefined;
   const original = normalizar(texto);
   if (catalogo[original]) return catalogo[original];
+  const estadoItem = original.match(/^(Palavra|Frase) (\d+) de (\d+)$/);
+  if (estadoItem) {
+    const chave = `${estadoItem[1]} {atual} de {total}`;
+    if (catalogo[chave]) {
+      return catalogo[chave].replace('{atual}', estadoItem[2]).replace('{total}', estadoItem[3]);
+    }
+  }
+  const progressoPagina = original.match(/^Página (\d+) de (\d+)$/);
+  if (progressoPagina && catalogo['Página {atual} de {total}']) {
+    return catalogo['Página {atual} de {total}']
+      .replace('{atual}', progressoPagina[1])
+      .replace('{total}', progressoPagina[2]);
+  }
   const progresso = original.match(/^Frase (\d+) de (\d+)$/);
   if (progresso && catalogo['Frase {atual} de {total}']) {
     return catalogo['Frase {atual} de {total}']
@@ -1219,7 +2004,7 @@ function ignorarTexto(no) {
   const elemento = no.nodeType === Node.ELEMENT_NODE ? no : no.parentElement;
   return Boolean(
     elemento?.closest(
-      '[contenteditable="true"], [data-i18n-ignore], #leitorTexto, #flashcardTexto, textarea'
+      '[contenteditable="true"], [data-i18n-ignore], #leitorTexto, #flashcardTexto, textarea, .material__titulo, .material__texto, .lista-itens__texto, .flashcard__contexto'
     )
   );
 }

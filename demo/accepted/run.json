@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "config": "local source 01b7410a4f82",
+  "steps": [
+    {
+      "step": "web /mnt/d/01 - DEV/Github/projeto-palavras/demo/storyboard.toml",
+      "ok": true,
+      "seconds": 78.1
+    },
+    {
+      "step": "edit /mnt/d/01 - DEV/Github/projeto-palavras/demo/edit.toml",
+      "ok": true,
+      "seconds": 40.9
+    }
+  ],
+  "ok": true,
+  "unchecked": 16,
+  "flagged": 0,
+  "kept": [],
+  "scan_status": "completed",
+  "review_status": "completed",
+  "errors": [],
+  "inputs": {
+    "config_sha256": "2c277853ad831a33cb2c12c712a263b1bf2555b0b865ada1bd08b9388b97df19",
+    "reshoot": "0.3.16",
+    "stories": [
+      {
+        "sha256": "94de18785630aab144af6b4b760e832707c00e2fa11beec778991abe59b1d995",
+        "kind": "web"
+      }
+    ],
+    "render_state": {
+      "schema_version": 1,
+      "sha256": "a844b5f931fda1b7aaac38290f1cc1e1c04e4983b3ac67edafa76f2983006c3a",
+      "files": [
+        {
+          "key": "project",
+          "kind": "project",
+          "path": "reshoot.toml",
+          "sha256": "2c277853ad831a33cb2c12c712a263b1bf2555b0b865ada1bd08b9388b97df19"
+        },
+        {
+          "key": "take:0",
+          "kind": "story",
+          "path": "storyboard.toml",
+          "sha256": "94de18785630aab144af6b4b760e832707c00e2fa11beec778991abe59b1d995"
+        },
+        {
+          "key": "edit",
+          "kind": "edit",
+          "path": "edit.toml",
+          "sha256": "b8a95b4b23ea09de47de50bba74b8248c013daec92ab2dccf393ca8ca06c2529"
+        }
+      ]
+    },
+    "capture_state": {
+      "schema_version": 1,
+      "sha256": "a844b5f931fda1b7aaac38290f1cc1e1c04e4983b3ac67edafa76f2983006c3a",
+      "files": [
+        {
+          "key": "project",
+          "kind": "project",
+          "path": "reshoot.toml",
+          "sha256": "2c277853ad831a33cb2c12c712a263b1bf2555b0b865ada1bd08b9388b97df19"
+        },
+        {
+          "key": "take:0",
+          "kind": "story",
+          "path": "storyboard.toml",
+          "sha256": "94de18785630aab144af6b4b760e832707c00e2fa11beec778991abe59b1d995"
+        },
+        {
+          "key": "edit",
+          "kind": "edit",
+          "path": "edit.toml",
+          "sha256": "b8a95b4b23ea09de47de50bba74b8248c013daec92ab2dccf393ca8ca06c2529"
+        }
+      ]
+    },
+    "fixtures": [],
+    "recording_config_sha256": "a6ec1d4b956f03e50df4e5f621ace18a2086042acb1faf714983073812b8c986",
+    "edit_sha256": "b8a95b4b23ea09de47de50bba74b8248c013daec92ab2dccf393ca8ca06c2529",
+    "repository_metadata": "collected",
+    "commit": "936b0b95fa805dd127538b5bb9267281fd3caca9",
+    "dirty": true,
+    "dirty_index_sha256": "686a82da546a350edc40cbc1283e25a75de7f0f8276c925841888df4598089df",
+    "tracked_diff_sha256": "985ad65c212b0c59ff1ab9a98a833b5cbdf89bad40977d57c2c03848ee5b622f"
+  },
+  "id": "364830169f50451faa9d4c50968556ae",
+  "exports": {},
+  "mode": "final",
+  "review": "/mnt/d/01 - DEV/Github/projeto-palavras/demo/takes/runs/364830169f50451faa9d4c50968556ae/review",
+  "seconds": 154.6,
+  "finished_at": "2026-12-03T14:08:22.961200+00:00",
+  "files": [
+    {
+      "path": "takes/demo.take.json",
+      "sha256": "ad65d9f333266dc7af3da8d253dfa37aa4089d89336ce3a82ee79a21e2d00c05"
+    },
+    {
+      "path": "takes/demo.evidence/inicio.png",
+      "sha256": "c6b8690d18c8cc82c57294ad93c65a0416ee0db65840f3525848cd64b896621d"
+    },
+    {
+      "path": "takes/demo.evidence/colar.png",
+      "sha256": "52c64e52abb721d918165d3ed3b0f0ad4ab0b19c47776a8b9602f75d02663135"
+    },
+    {
+      "path": "takes/demo.evidence/contagem.png",
+      "sha256": "8d482330a7beefafc5c2f21a1c41ae82ba4c6d5c60df5a32fd2b50f2eaf6ff17"
+    },
+    {
+      "path": "takes/demo.evidence/flashcard.png",
+      "sha256": "8154b4381763b4a883dc1b893b38d15ad873c1fa1d3cf250200ed689fd46558e"
+    },
+    {
+      "path": "takes/demo.evidence/proxima.png",
+      "sha256": "78b44cafd7e87714d28b8d827b9c14752e4f01c54b90d7d5c02885dbde92f1b3"
+    },
+    {
+      "path": "takes/demo.evidence/end.png",
+      "sha256": "78b44cafd7e87714d28b8d827b9c14752e4f01c54b90d7d5c02885dbde92f1b3"
+    }
+  ],
+  "expectations_status": "passed",
+  "expectations_count": 6,
+  "record": true
+}

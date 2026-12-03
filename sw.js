@@ -6,7 +6,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.11.2';
+const VERSAO = 'v3.12.0';
 const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
 const CACHE_CDN = 'aprendendo-palavras-cdn';
 
@@ -20,6 +20,9 @@ const ARQUIVOS_APP = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './fonts/TwemojiCountryFlags.woff2',
+  './docs/img/donate-pix.png',
+  './docs/img/donate-bitcoin.png',
+  './docs/img/donate-hiddenswap.png',
   './css/base.css',
   './css/components.css',
   './css/screens.css',
