@@ -49,7 +49,7 @@ O Base64 mantém o campo em ASCII puro, então acentos e escritas não latinas s
 }
 ```
 
-Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda importa arquivos JSON de materiais legados no formato `{ "app": "aprendendo-palavras", "materiais": [ … ] }`; a versão atual não exporta JSON.
+Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda importa arquivos JSON de materiais legados no formato `{ "app": "aprendendo-palavras", "materiais": [ … ] }`; a versão atual não exporta JSON. Essa leitura é temporária e será removida (ver "Mudanças de formato").
 
 ## Revisão espaçada
 
@@ -77,7 +77,7 @@ Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda
 - Quando o conteúdo tem `fonte`, uma linha de atribuição (com link) aparece após o texto.
 - Logo depois do conteúdo, o quadro “Como revisar este arquivo”.
 - Com `traducao`: uma página extra no fim, “Tradução (português)”, com a mesma numeração da lista (palavras/frases) ou os mesmos parágrafos e títulos (textos). Uma tradução de lista só é aceita se tiver um item para cada item da lista.
-- PDFs das versões 3.3 a 3.5 podem ter um campo `glossario` (tradução antiga); ele é ignorado na leitura.
+- PDFs das versões 3.3 a 3.5 podem ter um campo `glossario` (tradução antiga); ele é ignorado na leitura enquanto a leitura de formatos antigos existir.
 - Rodapé de cada página com o nome do app, a data de geração e “Página X de Y”.
 - As fontes padrão do PDF cobrem apenas o Latin-1. Textos com outros caracteres (cirílico, CJK…) são desenhados como imagem via canvas com as fontes do sistema; os dados exatos continuam no pacote.
 
@@ -87,6 +87,8 @@ O PDF segue o formato `<tipo>_<titulo>_<data>_<hora>.pdf`. O prefixo identifica 
 
 O MP3 usa tags ID3v2.3 (UTF-16) com título, artista/app, tipo e ano; o comentário inclui idioma e, quando escolhida, a data `Revisar em`. A ordem aleatória do áudio de palavras/frases não muda a lista no PDF; quando a opção de numeração está ligada, ela se refere à posição original na lista.
 
-## Compatibilidade futura
+## Mudanças de formato
 
-Mudanças incompatíveis no pacote devem usar um novo marcador (`…:v4:`) e manter a leitura das versões anteriores. Campos novos e opcionais podem ser adicionados à versão 3.
+O app não mantém compatibilidade com arquivos gerados por versões anteriores. Uma mudança incompatível no pacote usa um novo marcador (`…:v4:`) e vale só para os arquivos novos: a versão anterior não é lida nem migrada, e o arquivo antigo é recusado com uma mensagem clara.
+
+A leitura antiga que ainda existe no código é temporária e será removida, como registrado em `PLANO-DE-MELHORIAS.md` ("Remover a leitura de formatos antigos"): os PDFs das versões 1 e 2 (`js/pdf/legacy.js`), o campo `glossario` e o JSON de materiais legados.

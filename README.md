@@ -49,7 +49,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 - **Guarda vocabulário em contexto.** No leitor de texto, selecione uma palavra ou expressão para estudá-la junto com a frase de origem; o contexto aparece no flashcard e no PDF de palavras.
 - **Oferece opções de exportação leves.** Gere um kit com PDF ou EPUB e MP3, somente o PDF, somente o EPUB (para ler em e-readers) ou somente o MP3. O EPUB é gerado no navegador, tem o mesmo conteúdo e os mesmos metadados do PDF e pode ser reaberto pelo app como o PDF. O MP3 oferece presets, estimativa de duração/tamanho, prévia, progresso e cancelamento; a preparação e codificação ocorrem em Worker. Os arquivos incluem metadados para identificar o material e sua revisão.
 - **Gera PDFs revisáveis.** O PDF pode levar data geral e progresso, significado e nota por item; esses dados só persistem quando o novo arquivo é baixado. Abra-o depois para retomar o estudo, sem conta ou histórico no site.
-- **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD, SRT, VTT ou JSON e escolha ouvir textos, praticar frases ou extrair palavras. Legendas são processadas localmente; PDFs digitalizados sem texto selecionável não são suportados.
+- **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD, SRT ou VTT e escolha ouvir textos, praticar frases ou extrair palavras. Legendas são processadas localmente; PDFs digitalizados sem texto selecionável não são suportados.
 - **Inclui ferramentas opcionais de prática.** No leitor, capture vocabulário com contexto, destaque temporário, links para dicionário/YouGlish e treino cloze com áudio. Exporte listas de frases/palavras em TSV para Anki; o PDF permanece o arquivo principal de revisão.
 - **Mantém a sessão temporária.** Textos, arquivos abertos, preferências e andamento não são guardados entre visitas. Baixe o PDF para manter um material e selecione-o novamente na próxima sessão.
 - **Funciona como PWA.** Instale no celular ou computador; a interface e os recursos principais ficam disponíveis offline depois do carregamento inicial.
@@ -62,7 +62,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 4. Baixe o PDF do modo escolhido. O nome inclui o tipo, o título e a data; a tradução para português é opcional e depende do tradutor nativo do navegador.
 5. Em outra visita, abra **PDF ou arquivo para estudar/revisar**. PDFs exportados retomam a revisão; PDFs externos com texto selecionável podem ser ouvidos como texto ou encaminhados para frases e palavras. EPUBs têm uma área própria, logo abaixo: os exportados pelo app retomam a revisão, e os de outras fontes (sem DRM) são abertos como texto.
 
-Também é possível abrir PDFs antigos, TXT, MD e arquivos JSON de materiais de versões anteriores. A agenda de revisão é atualizada no próximo PDF baixado; ela não fica armazenada no aplicativo.
+Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão é atualizada no próximo PDF baixado; ela não fica armazenada no aplicativo.
 
 ## Áudio e compatibilidade
 
@@ -119,7 +119,7 @@ O Vite informa o endereço local, normalmente `http://localhost:5173`.
 O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáticos e as bibliotecas necessárias; preferências e materiais de estudo não são persistidos.
 
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache offline.
-- [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados e compatibilidade.
+- [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados.
 - [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB, reabertura e escolha da biblioteca.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — análise do produto e próximos passos.
 
