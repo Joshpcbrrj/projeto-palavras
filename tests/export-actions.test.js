@@ -26,6 +26,7 @@ vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 
 const {
   abrirKit,
+  abrirKitEpub,
   alternadorTraducao,
   atualizarAlternadorTraducao,
   botoesExportacao,
@@ -57,12 +58,13 @@ afterEach(() => {
 });
 
 describe('ações compartilhadas de exportação', () => {
-  test('apresenta as quatro opções e oculta tradução para português', () => {
+  test('apresenta as cinco opções e oculta tradução para português', () => {
     const raiz = document.createElement('main');
     raiz.innerHTML = String(botoesExportacao('pdfPersonalizado'));
     expect([...raiz.querySelectorAll('button')].map((botao) => botao.id)).toEqual([
       'btnKit',
       'pdfPersonalizado',
+      'btnKitEpub',
       'btnExportarEpub',
       'btnExportarMp3',
     ]);
@@ -180,6 +182,34 @@ describe('ações compartilhadas de exportação', () => {
     expect(mocks.toast.erro).toHaveBeenLastCalledWith('Não foi possível gerar o EPUB. ');
   });
 
+  test('abre o kit EPUB + MP3 com o mesmo nome-base e devolve o resultado', async () => {
+    const dados = { tipo: 'frases', titulo: 'Aula', itens: ['Hello.'] };
+    const resultado = { pacote: dados, nome: 'frases_aula.epub', aviso: '' };
+    const aoGerarEpub = vi.fn();
+    const conhecidas = new Map([['Hello.', 'Olá.']]);
+    mocks.nomeBaseKit.mockReturnValue('frases_aula_2026-12-03_10h00');
+    mocks.exportarMaterialEpub.mockResolvedValue(resultado);
+
+    abrirKitEpub(dados, { aoGerarEpub, conhecidas });
+    const kit = mocks.abrirExportacaoMp3.mock.calls[0][1].kit;
+    expect(kit).toMatchObject({ nomeBase: 'frases_aula_2026-12-03_10h00', formato: 'EPUB' });
+
+    const aoEtapa = vi.fn();
+    await expect(kit.gerarArquivo(aoEtapa)).resolves.toBe(resultado);
+    expect(mocks.exportarMaterialEpub).toHaveBeenCalledWith(dados, {
+      nomeArquivo: 'frases_aula_2026-12-03_10h00.epub',
+      conhecidas,
+      aoEtapa,
+    });
+    expect(mocks.exportarMaterialPdf).not.toHaveBeenCalled();
+    expect(aoGerarEpub).toHaveBeenCalledWith(resultado);
+    expect(mocks.toast.sucesso).toHaveBeenCalledWith('EPUB gerado: frases_aula.epub');
+
+    abrirKitEpub(dados);
+    await mocks.abrirExportacaoMp3.mock.calls[1][1].kit.gerarArquivo(vi.fn());
+    expect(mocks.exportarMaterialEpub).toHaveBeenCalledTimes(2);
+  });
+
   test('abre o kit com nome comum e devolve o pacote gerado à tela chamadora', async () => {
     const dados = { tipo: 'texto', titulo: 'Lesson', texto: 'Hello.' };
     const resultado = { pacote: { ...dados, traducao: 'Olá.' }, nome: 'texto_lesson.pdf' };
@@ -192,7 +222,7 @@ describe('ações compartilhadas de exportação', () => {
     const opcoes = mocks.abrirExportacaoMp3.mock.calls[0][1].kit;
     expect(opcoes.nomeBase).toBe('texto_lesson_2026-11-22_00h00');
 
-    await expect(opcoes.gerarPdf(vi.fn())).resolves.toBe(resultado);
+    await expect(opcoes.gerarArquivo(vi.fn())).resolves.toBe(resultado);
     expect(mocks.exportarMaterialPdf).toHaveBeenCalledWith(
       dados,
       expect.objectContaining({

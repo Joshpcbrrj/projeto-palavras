@@ -1,0 +1,326 @@
+/**
+ * Abertura de EPUBs: ida e volta dos EPUBs do app (pacote embutido), EPUBs de
+ * outras fontes (texto dos capítulos na ordem de leitura) e erros de leitura.
+ */
+import { strToU8, unzipSync, zipSync } from 'fflate';
+import { describe, expect, test, vi } from 'vitest';
+
+const { criarPacote, criarRevisao } = await import('../js/pdf/format.js');
+const { ErroImportacao, ORIGENS } = await import('../js/pdf/importer.js');
+const { gerarEpub } = await import('../js/epub/exporter.js');
+const {
+  ehArquivoEpub,
+  extrairTextoCapitulo,
+  idiomaDoEpub,
+  interpretarEpub,
+  lerArquivoEpub,
+  resolverCaminho,
+} = await import('../js/epub/importer.js');
+const { ERRO_BIBLIOTECA_EPUB, obterFflate } = await import('../js/epub/libs.js');
+const { CDN } = await import('../js/config.js');
+
+const abrir = (bytes, nome = 'material.epub') => interpretarEpub(bytes, nome, { unzipSync });
+const idaEVolta = (pacote) => abrir(gerarEpub(pacote, { zipSync }));
+
+/** Monta um EPUB "de fora do app" a partir de arquivos { caminho: texto }. */
+function epubExterno(arquivos, { comMimetype = true } = {}) {
+  const entradas = comMimetype ? { mimetype: [strToU8('application/epub+zip'), { level: 0 }] } : {};
+  for (const [caminho, conteudo] of Object.entries(arquivos)) entradas[caminho] = strToU8(conteudo);
+  return zipSync(entradas);
+}
+
+const CONTAINER = (caminho) => `<?xml version="1.0"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+<rootfiles><rootfile full-path="${caminho}" media-type="application/oebps-package+xml"/></rootfiles>
+</container>`;
+
+function opf({ titulo = 'Livro', idioma = 'en', itens, spine }) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="uid">isbn-123</dc:identifier>
+<dc:title>${titulo}</dc:title>
+<dc:language>${idioma}</dc:language>
+</metadata>
+<manifest>${itens.map(([id, href, extra = '']) => `<item id="${id}" href="${href}" media-type="application/xhtml+xml"${extra}/>`).join('')}
+<item id="img" href="img/capa.jpg" media-type="image/jpeg"/></manifest>
+<spine>${spine.map((id) => `<itemref idref="${id}"/>`).join('')}</spine>
+</package>`;
+}
+
+const xhtml = (corpo) => `<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<head><title>Capítulo</title><style>p { color: red; }</style></head>
+<body>${corpo}</body></html>`;
+
+describe('EPUBs gerados pelo app: ida e volta com fidelidade total', () => {
+  test('palavras com contexto, significado, nota, progresso, favoritos e tradução', () => {
+    const pacote = criarPacote({
+      tipo: 'palavras',
+      titulo: 'Vocabulário — ação & coração',
+      idioma: 'en-US',
+      idiomaDestino: 'pt-BR',
+      idiomaInterface: 'fr-FR',
+      itens: ['apple', 'naïve', 'café'],
+      contextos: ['I ate an apple.', '', 'Un café, por favor.'],
+      significados: ['maçã', 'ingênuo', ''],
+      notas: ['', 'com trema', ''],
+      progresso: [
+        { revisadoEm: '2026-12-01', revisarEm: '2026-12-04', nivel: 'fraca' },
+        null,
+        null,
+      ],
+      favoritos: [true, false, true],
+      incluirFavoritos: true,
+      traducao: ['maçã', 'ingênuo', 'café'],
+      revisao: criarRevisao({ etapa: 2, revisarEm: '2026-12-10', historico: ['2026-12-03'] }),
+      preferenciasEstudo: { modo: 'flashcards', velocidade: 0.9 },
+    });
+    expect(idaEVolta(pacote)).toEqual({
+      ...pacote,
+      nomeArquivo: 'material.epub',
+      origem: ORIGENS.PACOTE,
+    });
+  });
+
+  test('frases na ordem original e com a data de revisão', () => {
+    const pacote = criarPacote({
+      tipo: 'frases',
+      titulo: 'Frases',
+      idioma: 'es-ES',
+      itens: ['¿Dónde está la estación?', 'Muchas gracias.', 'Buenos días.'],
+      revisao: criarRevisao({ etapa: 1, revisarEm: '2027-01-15' }),
+    });
+    const material = idaEVolta(pacote);
+    expect(material.itens).toEqual(pacote.itens);
+    expect(material.revisao).toEqual(pacote.revisao);
+  });
+
+  test('texto longo, com escrita não latina, trechos marcados e tradução alinhada', () => {
+    const texto = Array.from({ length: 800 }, (_, i) => `第${i + 1}段。日本語の文章です。`).join(
+      '\n\n'
+    );
+    const pacote = criarPacote({
+      tipo: 'texto',
+      titulo: '長い文章',
+      idioma: 'ja-JP',
+      texto,
+      marcacoesTexto: [0, 3],
+      fonte: { nome: 'Blog', url: 'https://exemplo.com/a' },
+    });
+    expect(idaEVolta(pacote)).toMatchObject({
+      texto,
+      marcacoesTexto: [0, 3],
+      fonte: pacote.fonte,
+      origem: ORIGENS.PACOTE,
+    });
+  });
+
+  test('caracteres especiais voltam idênticos', () => {
+    const itens = ['<script>alert(1)</script>', 'A & B "C" \'D\'', '🎉 emoji', 'Привет'];
+    const pacote = criarPacote({ tipo: 'frases', titulo: '<T&>', idioma: 'ru-RU', itens });
+    expect(idaEVolta(pacote).itens).toEqual(itens);
+    expect(idaEVolta(pacote).titulo).toBe('<T&>');
+  });
+});
+
+describe('EPUBs de outras fontes: texto dos capítulos', () => {
+  const livro = () =>
+    epubExterno({
+      'META-INF/container.xml': CONTAINER('conteudo/livro.opf'),
+      'conteudo/livro.opf': opf({
+        titulo: 'Livro &amp; Cia',
+        idioma: 'en',
+        itens: [
+          ['nav', 'nav.xhtml', ' properties="nav"'],
+          ['c1', 'Texto/cap%201.xhtml'],
+          ['c2', 'Texto/cap2.xhtml'],
+          ['ausente', 'Texto/nao-existe.xhtml'],
+        ],
+        spine: ['nav', 'c2', 'c1', 'ausente', 'inexistente'],
+      }),
+      'conteudo/nav.xhtml': xhtml('<nav epub:type="toc"><ol><li>Capítulo 1</li></ol></nav>'),
+      'conteudo/Texto/cap 1.xhtml': xhtml(
+        '<h1>Capítulo 1</h1><p>Primeiro   parágrafo&#160;com espaços.</p><p>Linha um<br/>linha dois</p><script>ignorar()</script><p><ruby>漢<rt>kan</rt></ruby>字</p>'
+      ),
+      'conteudo/Texto/cap2.xhtml': xhtml(
+        '<nav epub:type="toc"><p>Sumário interno</p></nav><section><h2>Prólogo</h2><div><p>Antes de tudo.</p></div><pre>  código\n  preservado</pre></section>'
+      ),
+      'conteudo/img/capa.jpg': 'binário',
+    });
+
+  test('segue a ordem de leitura, ignora sumário, scripts e imagens', () => {
+    const material = abrir(livro(), 'livro.epub');
+    expect(material).toMatchObject({
+      tipo: 'texto',
+      titulo: 'Livro & Cia',
+      idioma: 'en-US',
+      idiomaOrigem: 'en-US',
+      origem: ORIGENS.TEXTO_LIVRE,
+      nomeArquivo: 'livro.epub',
+    });
+    expect(material.texto).toContain('Prólogo');
+    expect(material.texto.indexOf('Prólogo')).toBeLessThan(material.texto.indexOf('Capítulo 1'));
+    expect(material.texto).toContain('Primeiro parágrafo com espaços.');
+    expect(material.texto).toContain('Linha um\nlinha dois');
+    expect(material.texto).toContain('漢字');
+    expect(material.texto).not.toContain('ignorar()');
+    expect(material.texto).not.toContain('Sumário interno');
+    expect(material.texto).not.toContain('color: red');
+  });
+
+  test('sem título nem idioma conhecido, usa o nome do arquivo e o idioma padrão', () => {
+    const bytes = epubExterno({
+      'META-INF/container.xml': CONTAINER('book.opf'),
+      'book.opf': opf({ titulo: '', idioma: 'xx', itens: [['c', 'c.html']], spine: ['c'] }),
+      // HTML não estrito (tag sem fechar) também é lido.
+      'c.html': '<html><body><p>Texto solto<br>com quebra</p></body></html>',
+    });
+    const material = abrir(bytes, 'meu_livro.epub');
+    expect(material.titulo).toBe('meu livro');
+    expect(material.idioma).toBe('en-US');
+    expect(material.texto).toBe('Texto solto\ncom quebra');
+  });
+
+  test('extrairTextoCapitulo junta blocos com uma linha em branco no máximo', () => {
+    expect(
+      extrairTextoCapitulo(xhtml('<p>Um</p><p></p><p></p><div><p>Dois</p></div><hr/><p>Três</p>'))
+    ).toBe('Um\n\nDois\n\nTrês');
+  });
+
+  test('capítulo sem body usa o documento inteiro', () => {
+    expect(extrairTextoCapitulo('<?xml version="1.0"?><doc xmlns="urn:x"><p>Solto</p></doc>')).toBe(
+      'Solto'
+    );
+  });
+});
+
+describe('erros de leitura', () => {
+  const esperarErro = (bytes, mensagem) => {
+    let erro;
+    try {
+      abrir(bytes, 'livro.epub');
+    } catch (e) {
+      erro = e;
+    }
+    expect(erro).toBeInstanceOf(ErroImportacao);
+    expect(erro.message).toBe(mensagem);
+  };
+
+  test('arquivo corrompido', () => {
+    esperarErro(
+      new Uint8Array([1, 2, 3, 4]),
+      'Não foi possível abrir "livro.epub". O EPUB pode estar corrompido.'
+    );
+  });
+
+  test('sem container, OPF ausente ou OPF inválido', () => {
+    const invalido = '"livro.epub" não é um EPUB válido (estrutura não reconhecida).';
+    esperarErro(epubExterno({ 'a.xhtml': xhtml('<p>A</p>') }), invalido);
+    esperarErro(epubExterno({ 'META-INF/container.xml': '<container' }), invalido);
+    esperarErro(epubExterno({ 'META-INF/container.xml': CONTAINER('falta.opf') }), invalido);
+    esperarErro(
+      epubExterno({ 'META-INF/container.xml': CONTAINER('x.opf'), 'x.opf': '<package><oops' }),
+      invalido
+    );
+  });
+
+  test('EPUB protegido por DRM', () => {
+    esperarErro(
+      epubExterno({
+        'META-INF/container.xml': CONTAINER('x.opf'),
+        'META-INF/encryption.xml':
+          '<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><EncryptedData/></encryption>',
+        'x.opf': opf({ itens: [['c', 'c.xhtml']], spine: ['c'] }),
+        'c.xhtml': 'cifrado',
+      }),
+      '"livro.epub" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.'
+    );
+  });
+
+  test('EPUB só com imagens', () => {
+    esperarErro(
+      epubExterno({
+        'META-INF/container.xml': CONTAINER('x.opf'),
+        'x.opf': opf({ itens: [['c', 'c.xhtml']], spine: ['c'] }),
+        'c.xhtml': xhtml('<img src="img/capa.jpg" alt=""/>'),
+      }),
+      '"livro.epub" não tem texto legível (pode conter só imagens).'
+    );
+  });
+});
+
+describe('lerArquivoEpub', () => {
+  test('lê um File .epub com a biblioteca carregada sob demanda', async () => {
+    const pacote = criarPacote({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
+    const arquivo = new File([gerarEpub(pacote, { zipSync })], 'aula.epub', {
+      type: 'application/epub+zip',
+    });
+    const carregarZip = vi.fn(async () => ({ unzipSync }));
+    const [material] = await lerArquivoEpub(arquivo, { carregarZip });
+    expect(material).toMatchObject({ id: pacote.id, nomeArquivo: 'aula.epub' });
+    expect(carregarZip).toHaveBeenCalledOnce();
+  });
+
+  test('recusa arquivos que não são EPUB, sem carregar a biblioteca', async () => {
+    const carregarZip = vi.fn();
+    await expect(
+      lerArquivoEpub(new File(['%PDF'], 'aula.pdf', { type: 'application/pdf' }), { carregarZip })
+    ).rejects.toThrow(
+      '"aula.pdf" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.'
+    );
+    await expect(lerArquivoEpub(new File([''], ''), { carregarZip })).rejects.toThrow(
+      '"arquivo" não é um arquivo EPUB.'
+    );
+    expect(carregarZip).not.toHaveBeenCalled();
+  });
+
+  test('reconhece EPUB pela extensão ou pelo tipo', () => {
+    expect(ehArquivoEpub({ name: 'LIVRO.EPUB' })).toBe(true);
+    expect(ehArquivoEpub({ name: 'sem-extensao', type: 'application/epub+zip' })).toBe(true);
+    expect(ehArquivoEpub({ name: 'a.pdf', type: 'application/pdf' })).toBe(false);
+    expect(ehArquivoEpub(undefined)).toBe(false);
+  });
+});
+
+describe('auxiliares', () => {
+  test('idiomaDoEpub mapeia dc:language para os idiomas do app', () => {
+    expect(idiomaDoEpub('en-US')).toBe('en-US');
+    expect(idiomaDoEpub('EN-gb')).toBe('en-GB');
+    expect(idiomaDoEpub('fr')).toBe('fr-FR');
+    expect(idiomaDoEpub('pt_PT')).toBe('pt-PT');
+    expect(idiomaDoEpub('xx')).toBe('');
+    expect(idiomaDoEpub('')).toBe('');
+    expect(idiomaDoEpub(undefined)).toBe('');
+  });
+
+  test('resolverCaminho resolve relativos, escapes e fragmentos', () => {
+    expect(resolverCaminho('OEBPS/content.opf', 'Text/a.xhtml')).toBe('OEBPS/Text/a.xhtml');
+    expect(resolverCaminho('OEBPS/content.opf', '../x.xhtml')).toBe('x.xhtml');
+    expect(resolverCaminho('OEBPS/content.opf', './a%20b.xhtml#cap')).toBe('OEBPS/a b.xhtml');
+    expect(resolverCaminho('content.opf', 'a%E0%A4%A.xhtml')).toBe('a%E0%A4%A.xhtml');
+  });
+});
+
+describe('carregamento sob demanda do fflate', () => {
+  test('rejeita módulo incompleto e falha de rede, e tenta de novo depois', async () => {
+    const semUnzip = vi.fn(async () => ({ zipSync }));
+    await expect(obterFflate(semUnzip)).rejects.toThrow(ERRO_BIBLIOTECA_EPUB);
+    expect(semUnzip).toHaveBeenCalledWith(CDN.fflate);
+
+    const offline = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    const erro = await obterFflate(offline).catch((e) => e);
+    expect(erro.message).toBe(ERRO_BIBLIOTECA_EPUB);
+    expect(erro.cause.message).toBe('offline');
+  });
+
+  test('carrega uma vez e reaproveita o módulo', async () => {
+    const modulo = { zipSync, unzipSync };
+    const importar = vi.fn(async () => modulo);
+    await expect(obterFflate(importar)).resolves.toBe(modulo);
+    await expect(obterFflate(importar)).resolves.toBe(modulo);
+    expect(importar).toHaveBeenCalledOnce();
+  });
+});

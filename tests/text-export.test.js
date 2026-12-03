@@ -9,7 +9,10 @@ vi.mock('../js/services/export-epub.js', () => ({
   exportarMaterialEpub: vi.fn(async (dados) => ({ pacote: dados, nome: 'texto.epub', aviso: '' })),
 }));
 
+vi.mock('../js/ui/mp3Dialog.js', () => ({ abrirExportacaoMp3: vi.fn() }));
+
 const { TextScreen } = await import('../js/screens/TextScreen.js');
+const { abrirExportacaoMp3 } = await import('../js/ui/mp3Dialog.js');
 const { exportarMaterialEpub } = await import('../js/services/export-epub.js');
 const { settings } = await import('../js/services/settings.js');
 const { exportarPdf } = await import('../js/pdf/exporter.js');
@@ -41,12 +44,14 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     expect(botoesExportacao.map((botao) => botao.id)).toEqual([
       'btnKit',
       'btnExportarTexto',
+      'btnKitEpub',
       'btnExportarEpub',
       'btnExportarMp3',
     ]);
     expect(botoesExportacao.map((botao) => botao.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
       '📄 Exportar apenas PDF',
+      '📦 Exportar kit (EPUB + MP3)',
       '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
     ]);
@@ -128,5 +133,26 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       texto: 'Ação e coração.\n\nSegundo parágrafo.',
     });
     expect(exportarPdf).not.toHaveBeenCalled();
+    // Como no PDF, o pacote exportado passa a ser o material da tela.
+    await vi.waitFor(() => expect(tela.material).toBe(exportarMaterialEpub.mock.calls[0][0]));
+  });
+
+  test('abre o kit EPUB + MP3 só com texto e guarda o pacote gerado', async () => {
+    tela = new TextScreen();
+    tela.montar(raiz);
+    abrirExportacaoMp3.mockClear();
+    raiz.querySelector('#btnKitEpub').click();
+    expect(abrirExportacaoMp3).not.toHaveBeenCalled();
+
+    const conteudo = raiz.querySelector('#textoConteudo');
+    conteudo.value = 'Um texto curto.';
+    conteudo.dispatchEvent(new Event('input'));
+    raiz.querySelector('#btnKitEpub').click();
+    expect(abrirExportacaoMp3).toHaveBeenCalledOnce();
+    const { kit } = abrirExportacaoMp3.mock.calls[0][1];
+    expect(kit.formato).toBe('EPUB');
+    await kit.gerarArquivo(vi.fn());
+    expect(exportarMaterialEpub.mock.calls[0][1].nomeArquivo).toBe(`${kit.nomeBase}.epub`);
+    expect(tela.material).toMatchObject({ texto: 'Um texto curto.' });
   });
 });

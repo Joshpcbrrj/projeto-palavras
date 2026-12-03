@@ -33,6 +33,7 @@ import {
 } from '../ui/components.js';
 import {
   abrirKit,
+  abrirKitEpub,
   alternadorTraducao,
   atualizarAlternadorTraducao,
   botoesExportacao,
@@ -1361,8 +1362,12 @@ ${this.texto}</textarea
     $('#btnKit', r).addEventListener('click', () => {
       if (exigirTexto()) abrirKit(dadosExportacao(), { aoGerarPdf: lembrarTraducao });
     });
-    $('#btnExportarEpub', r).addEventListener('click', (e) => {
-      if (exigirTexto()) exportarEpubComBotao(e.currentTarget, dadosExportacao());
+    $('#btnKitEpub', r).addEventListener('click', () => {
+      if (exigirTexto()) abrirKitEpub(dadosExportacao(), { aoGerarEpub: lembrarTraducao });
+    });
+    $('#btnExportarEpub', r).addEventListener('click', async (e) => {
+      if (exigirTexto())
+        lembrarTraducao(await exportarEpubComBotao(e.currentTarget, dadosExportacao()));
     });
     $('#btnExportarTexto', r).addEventListener('click', async (e) => {
       if (exigirTexto())

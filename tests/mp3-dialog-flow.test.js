@@ -246,7 +246,7 @@ describe('fluxo de exportação MP3', () => {
 
   test('gera o PDF uma vez no kit e usa o mesmo nome-base no MP3', async () => {
     const nomeBase = 'texto_reading_2026-11-22_00h00';
-    const gerarPdf = vi.fn().mockResolvedValue({});
+    const gerarArquivo = vi.fn().mockResolvedValue({});
     mocks.gerarMp3.mockResolvedValue({
       blob: new Blob(['audio']),
       nome: 'nome-original.mp3',
@@ -255,19 +255,53 @@ describe('fluxo de exportação MP3', () => {
     });
     abrirExportacaoMp3(
       { tipo: 'texto', titulo: 'Reading', idioma: 'en-US', texto: 'Read this sentence.' },
-      { kit: { nomeBase, gerarPdf } }
+      { kit: { nomeBase, gerarArquivo } }
     );
 
     const dialogo = dialogoAtual();
     dialogo.querySelector('#mp3Gerar').click();
     await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
-    expect(gerarPdf).toHaveBeenCalledOnce();
+    expect(gerarArquivo).toHaveBeenCalledOnce();
     expect(mocks.baixarArquivo.mock.calls[0][1]).toBe(`${nomeBase}.mp3`);
     expect(dialogo.querySelector('#mp3Gerar').textContent).toBe('🎵 Gerar MP3');
 
     dialogo.querySelector('#mp3Gerar').click();
     await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledTimes(2));
-    expect(gerarPdf).toHaveBeenCalledOnce();
+    expect(gerarArquivo).toHaveBeenCalledOnce();
+  });
+
+  test('no kit EPUB, mostra as etapas do EPUB e o aviso de pronto', async () => {
+    let liberar;
+    const gerarArquivo = vi.fn(
+      (aoEtapa) =>
+        new Promise((resolver) => {
+          aoEtapa('Traduzindo…');
+          liberar = () => {
+            aoEtapa('Gerando EPUB…');
+            resolver({});
+          };
+        })
+    );
+    mocks.gerarMp3.mockResolvedValue({
+      blob: new Blob(['audio']),
+      nome: 'x.mp3',
+      duracao: 1,
+      trechos: 1,
+    });
+    abrirExportacaoMp3(
+      { tipo: 'texto', titulo: 'Reading', idioma: 'en-US', texto: 'Read this.' },
+      { kit: { nomeBase: 'texto_reading', formato: 'EPUB', gerarArquivo } }
+    );
+    const dialogo = dialogoAtual();
+    dialogo.querySelector('#mp3Gerar').click();
+    await vi.waitFor(() => expect(gerarArquivo).toHaveBeenCalledOnce());
+    expect(dialogo.querySelector('#mp3Status').textContent).toBe(
+      'Traduzindo para o EPUB e preparando a voz…'
+    );
+    liberar();
+    await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
+    expect(mocks.baixarArquivo.mock.calls[0][1]).toBe('texto_reading.mp3');
+    expect(mocks.toast.sucesso).toHaveBeenCalledWith('Kit de estudo pronto: EPUB e MP3 baixados.');
   });
 
   test('reporta falha e permite cancelar sem mostrar erro de cancelamento', async () => {

@@ -6,7 +6,7 @@
  */
 
 import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
-import { carimboArquivo, slug } from '../core/utils.js';
+import { carimboArquivo, formatarDataCurta, slug } from '../core/utils.js';
 import { contarPalavras, dividirParaLeitura, pareceTitulo } from '../text/extract.js';
 import { traduzir } from '../services/i18n.js';
 import { codificarPacote } from './format.js';
@@ -74,27 +74,7 @@ function nomeTipoPdf(pacote, plural = true) {
 }
 
 function dataPdf(data, pacote) {
-  if (!data || data === '—') return '—';
-  let valor;
-  if (data instanceof Date) {
-    valor = data;
-  } else {
-    const texto = String(data);
-    const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    const br = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    const partes = iso
-      ? [Number(iso[1]), Number(iso[2]), Number(iso[3])]
-      : br
-        ? [Number(br[3]), Number(br[2]), Number(br[1])]
-        : [];
-    valor = partes.length ? new Date(partes[0], partes[1] - 1, partes[2]) : new Date(texto);
-  }
-  if (!Number.isFinite(valor.getTime())) return String(data);
-  return new Intl.DateTimeFormat(pacote.idiomaInterface || 'pt-BR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(valor);
+  return formatarDataCurta(data, pacote.idiomaInterface || 'pt-BR');
 }
 
 class Escritor {

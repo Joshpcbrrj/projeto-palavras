@@ -1,8 +1,28 @@
 # Formato do EPUB exportado
 
-O app exporta materiais dos modos Texto, Frases e Palavras em **EPUB 3**, para leitura em e-readers e aplicativos de leitura. O arquivo é gerado inteiramente no navegador: nenhum texto é enviado a serviços externos.
+O app exporta materiais dos modos Texto, Frases e Palavras em **EPUB 3**. O EPUB tem a mesma finalidade do PDF: serve para ler e estudar fora do app e pode ser **reaberto** depois para retomar o estudo e a revisão. O arquivo é gerado e lido inteiramente no navegador: nenhum texto é enviado a serviços externos.
 
-Diferente do PDF, o EPUB é um arquivo **somente de leitura**. Ele não carrega o pacote de dados do app e não pode ser reaberto em "Revisar arquivo". Para retomar uma revisão, use o PDF.
+## Onde aparece
+
+| Ação                    | PDF                                          | EPUB                                          |
+| ----------------------- | -------------------------------------------- | --------------------------------------------- |
+| Exportar (estudo/texto) | "Exportar PDF"                               | "📚 Exportar EPUB"                            |
+| Kit com áudio           | Kit de estudo (PDF + MP3)                    | Kit de estudo (EPUB + MP3)                    |
+| Reabrir                 | Área "PDF e outros arquivos" na tela Revisar | Área própria de EPUB, logo abaixo da área PDF |
+| Combinar vários         | "Exportar PDF combinado"                     | "📚 Exportar EPUB combinado"                  |
+
+As duas áreas de importação são separadas: um EPUB solto na área de PDF recebe uma mensagem indicando a área de EPUB, e a área de EPUB só aceita `.epub`. Como no PDF, o MP3 do kit que vier junto é ignorado, porque o EPUB já guarda o conteúdo e a revisão.
+
+## Módulos
+
+```text
+js/epub/libs.js        carrega o fflate sob demanda (CDN.fflate) e guarda em cache
+js/epub/exporter.js    pacote → arquivos XHTML/OPF → ZIP EPUB 3 → download
+js/epub/importer.js    EPUB → pacote do app (ou texto, para EPUBs de outras fontes)
+js/services/export-epub.js  orquestração: prepara o pacote (como o PDF) e chama o exportador
+```
+
+O importador de EPUB é separado do importador de PDF. Ele reaproveita apenas as regras comuns de `js/pdf/` (`decodificarPacote`, `validarPacote`, `interpretarTexto` e `ErroImportacao`), para que o material reaberto seja idêntico ao de um PDF.
 
 ## Origem dos dados
 
@@ -14,14 +34,40 @@ Diferente do PDF, o EPUB é um arquivo **somente de leitura**. Ele não carrega 
 
 Os avisos de tradução indisponível ou com falha citam "EPUB" em vez de "PDF".
 
+## Pacote de dados embutido
+
+O pacote completo (o mesmo objeto que o PDF grava nas propriedades do documento) vai no OPF, numa propriedade própria:
+
+```xml
+<package ... prefix="ap: https://joshpcbrrj.github.io/projeto-palavras/epub#">
+  <metadata>
+    ...
+    <meta property="ap:pacote">aprendendo-palavras:v<versão>:…base64…</meta>
+  </metadata>
+```
+
+- O valor é gerado por `codificarPacote` e lido por `decodificarPacote` (em `js/pdf/format.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador e leitura da versão anterior, que passa a valer para PDF e EPUB ao mesmo tempo.
+- O pacote inclui título, idiomas, itens, contexto, significados, notas, favoritos, marcações, fonte, tradução e a agenda de revisão (`progresso`/`revisao`). Ao reabrir, o material volta igual ao exportado (o teste de ida e volta compara o pacote inteiro).
+- Leitores de EPUB ignoram propriedades com prefixo desconhecido; o EPUBCheck aceita a declaração.
+
+## Leitura de EPUBs
+
+`interpretarEpub` segue a mesma ordem do PDF:
+
+1. **EPUB do app:** com `ap:pacote` no OPF, devolve o pacote com fidelidade total (`origem: pacote`).
+2. **EPUB de outras fontes:** lê o `container.xml`, o OPF e os capítulos na ordem do `spine` (sem o sumário `nav`), extrai o texto visível com quebras entre blocos e o trata como texto livre, como um PDF externo: pode ser ouvido, estudado como frases ou ter as palavras extraídas. Título e idioma vêm de `dc:title` e `dc:language` (por exemplo, `en` vira `en-US`).
+3. Só os arquivos de texto do ZIP são descompactados (imagens e fontes ficam de fora).
+
+Erros tratados, com mensagem no idioma da interface: arquivo que não é EPUB, ZIP corrompido, estrutura não reconhecida, EPUB com DRM (`META-INF/encryption.xml` com `EncryptedData`) e EPUB sem texto legível (só imagens).
+
 ## Estrutura do arquivo
 
 ```text
 mimetype                    application/epub+zip (primeira entrada, sem compressão)
 META-INF/container.xml      aponta para OEBPS/content.opf
-OEBPS/content.opf           metadados, manifesto e ordem de leitura (spine)
+OEBPS/content.opf           metadados, pacote do app, manifesto e ordem de leitura (spine)
 OEBPS/nav.xhtml             sumário (EPUB 3 nav)
-OEBPS/estilo.css            estilo mínimo
+OEBPS/estilo.css            estilo simples, adaptável à tela do leitor
 OEBPS/conteudo.xhtml        capítulo do material
 OEBPS/traducao.xhtml        capítulo da tradução (somente se houver tradução)
 ```
@@ -30,58 +76,66 @@ OEBPS/traducao.xhtml        capítulo da tradução (somente se houver traduçã
 
 São os mesmos do PDF (`gerarDocumentoPdf`, em `js/pdf/exporter.js`):
 
-| EPUB                           | Valor                                                   | Equivalente no PDF  |
-| ------------------------------ | ------------------------------------------------------- | ------------------- |
-| `dc:identifier`                | `urn:aprendendo-palavras:<id do pacote>`                | id dentro do pacote |
-| `dc:title`                     | título do material                                      | `title`             |
-| `dc:language`                  | idioma de origem do material                            | —                   |
-| `dc:creator`                   | `Aprendendo Palavras`                                   | `author`            |
-| `dc:contributor`               | `Aprendendo Palavras <versão>`                          | `creator`           |
-| `dc:subject`                   | `Aprendendo Palavras - <tipo>` no idioma da interface   | `subject`           |
-| `dc:date` e `dcterms:modified` | data e hora da geração, em UTC (`AAAA-MM-DDThh:mm:ssZ`) | data de criação     |
+| EPUB                           | Valor                                                   | Equivalente no PDF    |
+| ------------------------------ | ------------------------------------------------------- | --------------------- |
+| `dc:identifier`                | `urn:aprendendo-palavras:<id do pacote>`                | id dentro do pacote   |
+| `dc:title`                     | título do material                                      | `title`               |
+| `dc:language`                  | idioma de origem do material                            | —                     |
+| `dc:creator`                   | `Aprendendo Palavras`                                   | `author`              |
+| `dc:contributor`               | `Aprendendo Palavras <versão>`                          | `creator`             |
+| `dc:subject`                   | `Aprendendo Palavras - <tipo>` no idioma da interface   | `subject`             |
+| `dc:date` e `dcterms:modified` | data e hora da geração, em UTC (`AAAA-MM-DDThh:mm:ssZ`) | data de criação       |
+| `ap:pacote`                    | pacote de dados codificado                              | propriedade do pacote |
 
 Cada capítulo declara o próprio idioma (`xml:lang`): o material usa o idioma de origem e a tradução usa o idioma de destino. O sumário usa o idioma da interface.
 
-## Conteúdo por modo
+## Conteúdo
 
-- **Texto:** um capítulo com o texto completo. Cada linha não vazia vira um parágrafo `<p>`. Linhas que parecem títulos de seção (`pareceTitulo`, a mesma regra do PDF) viram `<h2>`. A pontuação é preservada.
-- **Frases:** um capítulo com uma lista numerada (`<ol>`) de todas as frases, na ordem original.
-- **Palavras:** um capítulo com uma lista numerada das palavras. Abaixo de cada palavra aparecem, quando existem, o significado, o contexto (frase de origem) e a nota.
-- **Tradução (opcional):** para textos, os parágrafos traduzidos. Para frases e palavras, cada item com a tradução logo abaixo, ou "—" quando um item ficou sem tradução.
+O capítulo do material tem as mesmas partes do PDF, na mesma ordem:
 
-Os rótulos ("Contexto", "Significado", "Nota", "Tradução", "Sumário", nomes dos modos) seguem o idioma da interface gravado no pacote (`idiomaInterface`).
+- **Cabeçalho:** título, linha "TIPO · Idioma" e a faixa "Gerado em · Conteúdo · Revisar em".
+- **Legenda** dos destaques "Revisar", quando houver.
+- **Texto:** parágrafos, com títulos de seção (`pareceTitulo`, a mesma regra do PDF) em `<h2>` e trechos marcados destacados com a etiqueta "REVISAR". Com tradução alinhada, cada trecho aparece seguido da tradução, como no PDF bilíngue.
+- **Frases e palavras:** lista numerada na ordem original, com contexto, significado, nota, última revisão e nível. Itens fracos ou vencidos ficam destacados e os favoritos aparecem numa seção própria.
+- **Fonte** com link, **checklist** de estudo, **dica** de reabertura ("…selecione este EPUB.") e **rodapé** com o app e a versão.
+- **Tradução (opcional):** capítulo à parte, com título "Tradução (Idioma)", uma descrição e a lista ou os parágrafos traduzidos ("—" para item sem tradução).
+
+Os rótulos seguem o idioma da interface gravado no pacote (`idiomaInterface`), como no PDF.
 
 ## Segurança e caracteres
 
 - Todo o conteúdo do usuário passa pela template tag `html` de `js/core/dom.js`, que escapa `&`, `<`, `>`, `"` e `'`. Marcação colada pela pessoa aparece como texto e nunca é interpretada.
 - Caracteres proibidos no XML 1.0 (controles como `U+0000`–`U+0008`, `U+000B`, `U+000C`, `U+000E`–`U+001F`, `U+FFFE`, `U+FFFF` e substitutos UTF-16 soltos) são removidos com `limparXml`. Acentos, emoji, CJK, cirílico, grego, árabe e hebraico são mantidos.
 - O texto é gravado em UTF-8.
+- Na leitura, scripts, estilos, SVG e MathML dos capítulos são ignorados; só o texto é aproveitado.
 
 ## Biblioteca: comparação e escolha
 
-Um EPUB é um ZIP com regras fixas. A biblioteca escolhida só precisa gerar o ZIP; o XHTML é montado pelo próprio app.
+Um EPUB é um ZIP com regras fixas. A biblioteca escolhida só precisa compactar e descompactar o ZIP; o XHTML é montado e lido pelo próprio app.
 
-| Critério    | **fflate 0.8.3** (escolhida)    | jszip 3.10               | epub-gen-memory 1.1                           |
-| ----------- | ------------------------------- | ------------------------ | --------------------------------------------- |
-| ES modules  | Nativo (`esm/browser.js`)       | UMD/CommonJS             | CommonJS com 13 dependências                  |
-| Tamanho     | ~8 KB minificado para `zipSync` | ~95 KB minificado        | Centenas de KB (ejs, htmlparser2, jszip etc.) |
-| Licença     | MIT                             | MIT ou GPL-3.0           | MIT                                           |
-| Manutenção  | Ativa (publicação em 2026)      | Ativa                    | Sem atualização desde 2024                    |
-| Privacidade | Só compacta dados locais        | Só compacta dados locais | Baixa imagens remotas com `node-fetch`        |
-| Acentos     | UTF-8 (o app usa `TextEncoder`) | UTF-8                    | UTF-8                                         |
+| Critério    | **fflate 0.8.3** (escolhida)                | jszip 3.10               | epub-gen-memory 1.1                           |
+| ----------- | ------------------------------------------- | ------------------------ | --------------------------------------------- |
+| ES modules  | Nativo (`esm/browser.js`)                   | UMD/CommonJS             | CommonJS com 13 dependências                  |
+| Tamanho     | ~8 KB minificado para `zipSync`/`unzipSync` | ~95 KB minificado        | Centenas de KB (ejs, htmlparser2, jszip etc.) |
+| Leitura     | Sim (`unzipSync` com filtro)                | Sim                      | Não (só gera)                                 |
+| Licença     | MIT                                         | MIT ou GPL-3.0           | MIT                                           |
+| Manutenção  | Ativa (publicação em 2026)                  | Ativa                    | Sem atualização desde 2024                    |
+| Privacidade | Só processa dados locais                    | Só processa dados locais | Baixa imagens remotas com `node-fetch`        |
 
-**Por que o fflate:** é pequeno, nativo em ES modules, tem licença MIT simples e é mantido. Ele permite gravar o `mimetype` sem compressão (`level: 0`) como primeira entrada, que é o principal requisito do OCF. Com isso, o controle do XHTML fica no app, o que garante o escape do conteúdo e a validade da estrutura.
+**Por que o fflate:** é pequeno, nativo em ES modules, tem licença MIT simples, é mantido e faz as duas pontas (gerar e reabrir). Ele permite gravar o `mimetype` sem compressão (`level: 0`) como primeira entrada, que é o principal requisito do OCF, e descompactar só os arquivos de texto. Com isso, o controle do XHTML fica no app, o que garante o escape do conteúdo e a validade da estrutura.
 
-**Carregamento:** a URL fica fixada em `CDN.fflate` (`js/config.js`), no jsDelivr, que já está liberado na Content-Security-Policy. O módulo só é importado quando a pessoa clica em "Exportar EPUB". O service worker guarda o arquivo no cache de bibliotecas (`ARQUIVOS_CDN`). A mesma versão está fixada em `devDependencies`, e um teste confere se as duas versões coincidem.
+**Carregamento:** a URL fica fixada em `CDN.fflate` (`js/config.js`), no jsDelivr, que já está liberado na Content-Security-Policy. O módulo só é importado quando a pessoa exporta ou abre um EPUB. O service worker guarda o arquivo no cache de bibliotecas (`ARQUIVOS_CDN`). A mesma versão está fixada em `devDependencies`, e um teste confere se as duas versões coincidem.
 
 ## Validação
 
-- `tests/export-epub.test.js` abre o ZIP gerado e confere: `mimetype` como primeira entrada, sem compressão e sem campo extra; `container.xml`; OPF com os metadados obrigatórios; manifesto e spine consistentes; sumário (`nav`); e todos os XHTML bem formados.
-- Arquivos de exemplo dos três modos (com acentos, emoji, CJK, cirílico e caracteres de controle) passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos.
+- `tests/epub-exporter.test.js` abre o ZIP gerado e confere: `mimetype` como primeira entrada, sem compressão e sem campo extra; `container.xml`; OPF com os metadados obrigatórios e o pacote; manifesto e spine consistentes; sumário (`nav`); XHTML bem formado; e o conteúdo equivalente ao PDF em cada modo.
+- `tests/epub-importer.test.js` confere a ida e volta do pacote, EPUBs de outras fontes (caminhos relativos, HTML não estrito, idioma, sumário fora do texto) e os erros (não EPUB, corrompido, sem OPF, DRM, sem texto).
+- `tests/review-screen-epub.test.js` confere a área de EPUB, o aviso para EPUB na área de PDF, o MP3 ignorado e o EPUB combinado.
+- Arquivos de exemplo (texto com marcações e fonte, texto bilíngue alinhado, frases com progresso, palavras com favoritos e um texto com 3.000 parágrafos) passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos, e todos voltaram ao app com o pacote idêntico.
 
 ## Limitações
 
-- O EPUB não é reaberto pelo app (não há marcador de dados embutido).
 - Não há `toc.ncx` (EPUB 2). Leitores muito antigos, que só entendem EPUB 2, podem não mostrar o sumário.
-- O agendamento de revisão, o checklist e as marcações visuais do PDF (itens fracos, favoritos) não entram no EPUB.
-- A aparência final depende do leitor; o CSS é mínimo de propósito.
+- A aparência final depende do leitor; o layout se adapta à tela, enquanto o PDF tem página fixa.
+- EPUBs com DRM não podem ser abertos. EPUBs só com imagens não têm texto para estudar.
+- A edição do EPUB em outro programa pode remover o `ap:pacote`; nesse caso ele é lido como texto de outra fonte.

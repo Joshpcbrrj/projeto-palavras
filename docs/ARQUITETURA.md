@@ -19,7 +19,8 @@ index.html
                                  ├── audio/* → Web Speech API
                                  ├── pdf/* → exportar, importar e validar materiais
                                  ├── services/export.js → PDF + tradução opcional
-                                 └── services/export-epub.js → EPUB 3 (mesmo pacote do PDF)
+                                 ├── services/export-epub.js → epub/* → EPUB 3 (mesmo pacote do PDF)
+                                 └── epub/importer.js → reabrir EPUBs (área própria em Revisar)
 ```
 
 | Pasta       | Responsabilidade                                                                                                                                                                                                 |
@@ -31,6 +32,7 @@ index.html
 | `audio/`    | Seleção de voz, fala, leitura frase a frase e exportação MP3 opcional.                                                                                                                                           |
 | `pdf/`      | Estrutura dos materiais, layouts PDF, tradução nativa opcional, importação e suporte a formatos antigos.                                                                                                         |
 | `services/` | `settings.js` mantém preferências apenas em memória; `export.js` coordena a geração do PDF; `export-epub.js` gera o EPUB a partir do mesmo pacote; `storage.js` remove chaves específicas de versões anteriores. |
+| `epub/`     | Exportação EPUB 3 com o mesmo conteúdo do PDF e o pacote embutido no OPF, importação de EPUBs (do app e de outras fontes) e carregamento sob demanda do fflate.                                                  |
 | `ui/`       | Componentes reutilizáveis, diálogos, notificações, tema e controles de exportação.                                                                                                                               |
 
 ## Fluxos principais
@@ -59,7 +61,7 @@ O português é o texto de origem. `services/i18n.js` mantém um catálogo por i
 
 ### EPUB
 
-`services/export-epub.js` usa `prepararPacoteExportacao`, a mesma preparação do PDF (pacote validado e tradução opcional), e monta um EPUB 3 com metadados equivalentes, um capítulo por material e um capítulo opcional de tradução. O ZIP é gerado pelo fflate, carregado sob demanda do jsDelivr. O EPUB é só de leitura: não carrega o pacote de dados e não é reaberto pelo app. Estrutura em [`FORMATO-EPUB.md`](FORMATO-EPUB.md).
+`services/export-epub.js` usa `prepararPacoteExportacao`, a mesma preparação do PDF (pacote validado e tradução opcional), e chama `epub/exporter.js`, que monta um EPUB 3 com os mesmos metadados e o mesmo conteúdo do PDF (cabeçalho, destaques de revisão, favoritos, fonte, checklist e tradução opcional). Como no PDF, o pacote de dados vai embutido (no OPF, na propriedade `ap:pacote`), com o mesmo marcador e a mesma versão. `epub/importer.js`, separado do importador de PDF, reabre o EPUB com fidelidade total ou, para EPUBs de outras fontes, extrai o texto dos capítulos na ordem de leitura. Na tela Revisar, a área de EPUB fica logo abaixo da área de PDF, e há também o kit EPUB + MP3 e o EPUB combinado. O ZIP é gerado e lido pelo fflate, carregado sob demanda do jsDelivr. Estrutura em [`FORMATO-EPUB.md`](FORMATO-EPUB.md).
 
 `ReviewScreen` lê PDFs com PDF.js e também aceita TXT, MD, SRT, VTT e JSON de materiais legados. Filtros de itens fracos/vencidos, fila “Para hoje” e mesclagem consultam somente arquivos abertos nesta visita. A exportação TSV para Anki gera um download local. Ao concluir uma revisão e baixar um novo PDF, a próxima data é gravada nesse novo documento.
 
@@ -67,7 +69,7 @@ O português é o texto de origem. `services/i18n.js` mantém um catálogo por i
 
 O player principal usa a Web Speech API e as vozes disponíveis no navegador/sistema. A disponibilidade e a qualidade variam conforme dispositivo e idioma; vozes online do navegador podem processar a fala pelo provedor correspondente.
 
-A exportação oferece quatro opções nas telas de estudo e de texto: kit PDF + MP3, somente PDF, EPUB ou somente MP3. O kit usa o mesmo nome-base nos dois arquivos. O áudio usa Kokoro em Worker e transfere o pós-processamento/MP3 para Workers canceláveis; é normalizado e codificado como MP3 mono a 24 kHz/64 kbps. Recebe tags ID3v2.3 para título, app, tipo, ano, idioma e data de revisão. Palavras e frases podem ser embaralhadas sem alterar sua numeração de referência no PDF. Presets, estimativa, prévia e tempos por etapa são locais à página. O Kokoro está disponível em inglês e pode baixar um modelo de 90 a 330 MB na primeira utilização; para outros idiomas, a tela avisa sobre o sotaque inglês.
+A exportação oferece quatro opções nas telas de estudo e de texto: kit PDF + MP3, somente PDF, kit EPUB + MP3, somente EPUB ou somente MP3. O kit usa o mesmo nome-base nos dois arquivos. O áudio usa Kokoro em Worker e transfere o pós-processamento/MP3 para Workers canceláveis; é normalizado e codificado como MP3 mono a 24 kHz/64 kbps. Recebe tags ID3v2.3 para título, app, tipo, ano, idioma e data de revisão. Palavras e frases podem ser embaralhadas sem alterar sua numeração de referência no PDF. Presets, estimativa, prévia e tempos por etapa são locais à página. O Kokoro está disponível em inglês e pode baixar um modelo de 90 a 330 MB na primeira utilização; para outros idiomas, a tela avisa sobre o sotaque inglês.
 
 A síntese roda no Worker e seleciona WebGPU quando há adaptador disponível, usando WASM quantizado como fallback. A síntese dos segmentos é sequencial para limitar o uso de memória; pré-processamento de PCM e codificação lamejs rodam fora da thread da interface. As métricas separam carga do modelo, síntese, pós-processamento e codificação, sem telemetria.
 

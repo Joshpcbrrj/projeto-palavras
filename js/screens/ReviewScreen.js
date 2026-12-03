@@ -1,6 +1,7 @@
 /**
- * Revisão de arquivos: abre PDFs (novos e antigos), TXT e JSON, detecta o tipo
- * de cada um e permite retomar o estudo, ouvir o texto ou combinar listas.
+ * Revisão de arquivos: abre PDFs (novos e antigos), TXT e JSON e, numa área própria,
+ * arquivos EPUB; detecta o tipo de cada um e permite retomar o estudo, ouvir o texto
+ * ou combinar listas.
  */
 
 import { IDIOMAS, TIPOS, nomeTipo } from '../config.js';
@@ -9,14 +10,31 @@ import { ROTAS, navegar } from '../core/nav.js';
 import { formatarDataBR, slug, unicos } from '../core/utils.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
+import { ehArquivoEpub, lerArquivoEpub } from '../epub/importer.js';
 import { settings } from '../services/settings.js';
 import { contarPalavras, extrairFrases, extrairPalavras } from '../text/extract.js';
 import { cabecalhoTela, estadoVazio, seloRevisao } from '../ui/components.js';
 import { confirmar } from '../ui/dialog.js';
 import { traducoesConhecidas } from '../services/export.js';
-import { exportarPdfComBotao } from '../ui/exportActions.js';
+import { exportarEpubComBotao, exportarPdfComBotao } from '../ui/exportActions.js';
 import { toast } from '../ui/toast.js';
 import { gerarTsvAnki } from '../services/tsv.js';
+
+/** Textos e leitores de cada área de arquivos: PDF e outros formatos, e EPUB. */
+const FORMATOS = {
+  PDF: {
+    ler: lerArquivo,
+    audio: 'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.',
+    audios: (n) =>
+      `${n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.`,
+  },
+  EPUB: {
+    ler: lerArquivoEpub,
+    audio: 'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.',
+    audios: (n) =>
+      `${n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.`,
+  },
+};
 
 const ICONES = { [TIPOS.PALAVRAS]: '📖', [TIPOS.FRASES]: '💬', [TIPOS.TEXTO]: '🎧' };
 
@@ -55,6 +73,22 @@ export class ReviewScreen {
               >
               <span class="area-arquivos__ajuda"
                 >PDF, TXT, MD ou JSON · vários arquivos de uma vez</span
+              >
+            </label>
+            <label class="area-arquivos" id="areaEpub" tabindex="0">
+              <input
+                type="file"
+                id="entradaEpub"
+                accept=".epub,application/epub+zip"
+                multiple
+                hidden
+              />
+              <span class="area-arquivos__icone" aria-hidden="true">📚</span>
+              <span class="area-arquivos__titulo"
+                >Arraste arquivos EPUB aqui ou clique para escolher</span
+              >
+              <span class="area-arquivos__ajuda"
+                >EPUB do app ou de outras fontes · vários arquivos de uma vez</span
               >
             </label>
             <p class="campo__ajuda" id="statusArquivos" aria-live="polite"></p>
@@ -131,6 +165,14 @@ export class ReviewScreen {
                 data-idioma="${c.idioma}"
               >
                 📄 Exportar PDF combinado
+              </button>
+              <button
+                type="button"
+                class="btn btn--secundario"
+                data-combinar-epub="${c.tipo}"
+                data-idioma="${c.idioma}"
+              >
+                📚 Exportar EPUB combinado
               </button>
             </div>
           </div>
@@ -336,11 +378,15 @@ export class ReviewScreen {
 
   ligar() {
     const r = this.raiz;
-    const area = $('#areaArquivos', r);
-    const entrada = $('#entradaArquivos', r);
+    this.ligarArea($('#areaArquivos', r), $('#entradaArquivos', r), 'PDF');
+    this.ligarArea($('#areaEpub', r), $('#entradaEpub', r), 'EPUB');
+    this.ligarMateriais();
+  }
 
+  /** Seleção por clique, teclado ou arrastar e soltar numa área de arquivos. */
+  ligarArea(area, entrada, formato) {
     entrada.addEventListener('change', () => {
-      this.abrir(Array.from(entrada.files || []));
+      this.abrir(Array.from(entrada.files || []), formato);
       entrada.value = '';
     });
     area.addEventListener('keydown', (e) => {
@@ -360,10 +406,8 @@ export class ReviewScreen {
     );
     area.addEventListener('drop', (e) => {
       e.preventDefault();
-      this.abrir(Array.from(e.dataTransfer?.files || []));
+      this.abrir(Array.from(e.dataTransfer?.files || []), formato);
     });
-
-    this.ligarMateriais();
   }
 
   ligarMateriais() {
@@ -379,9 +423,10 @@ export class ReviewScreen {
         this.atualizarLista();
         return;
       }
-      const { combinar, combinarPdf, idioma } = botao.dataset;
+      const { combinar, combinarPdf, combinarEpub, idioma } = botao.dataset;
       if (combinar) return this.estudarCombinado(combinar, idioma);
-      if (combinarPdf) return this.exportarCombinado(botao, combinarPdf, idioma);
+      if (combinarPdf) return this.exportarCombinado(botao, combinarPdf, idioma, 'PDF');
+      if (combinarEpub) return this.exportarCombinado(botao, combinarEpub, idioma, 'EPUB');
 
       const indiceMaterial = Number(botao.dataset.i ?? botao.dataset.filaI);
       const material = materiaisAbertos[indiceMaterial];
@@ -474,18 +519,18 @@ export class ReviewScreen {
     render($('#areaMateriais', this.raiz), this.htmlMateriais());
   }
 
-  async abrir(selecionados) {
-    // O MP3 do kit costuma estar na mesma pasta do PDF: é ignorado, pois o PDF já
-    // guarda todo o conteúdo e a data de revisão.
+  /**
+   * Abre os arquivos escolhidos numa das áreas.
+   * @param {File[]} selecionados
+   * @param {'PDF'|'EPUB'} [formato] área de origem: define o leitor usado
+   */
+  async abrir(selecionados, formato = 'PDF') {
+    const { ler, audio, audios: textoAudios } = FORMATOS[formato];
+    // O MP3 do kit costuma estar na mesma pasta do PDF/EPUB: é ignorado, pois o arquivo
+    // já guarda todo o conteúdo e a data de revisão.
     const arquivos = selecionados.filter((a) => !ehArquivoDeAudio(a));
     const audios = selecionados.length - arquivos.length;
-    if (audios) {
-      toast.info(
-        audios === 1
-          ? 'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.'
-          : `${audios} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.`
-      );
-    }
+    if (audios) toast.info(audios === 1 ? audio : textoAudios(audios));
     if (!arquivos.length) return;
     const status = $('#statusArquivos', this.raiz);
     const erros = [];
@@ -494,7 +539,12 @@ export class ReviewScreen {
     for (const [n, arquivo] of arquivos.entries()) {
       status.textContent = `Lendo ${arquivo.name} (${n + 1} de ${arquivos.length})…`;
       try {
-        const materiais = await lerArquivo(arquivo);
+        if (formato === 'PDF' && ehArquivoEpub(arquivo)) {
+          throw new Error(
+            `"${arquivo.name}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.`
+          );
+        }
+        const materiais = await ler(arquivo);
         for (const material of materiais) {
           const existente = materiaisAbertos.findIndex((m) => m.id === material.id);
           if (existente !== -1) materiaisAbertos.splice(existente, 1, material);
@@ -571,16 +621,17 @@ export class ReviewScreen {
     });
   }
 
-  async exportarCombinado(botao, tipo, idioma) {
+  async exportarCombinado(botao, tipo, idioma, formato = 'PDF') {
     const lista = this.arquivosDoGrupo(tipo, idioma);
     const itens = this.itensCombinados(tipo, idioma);
     const ok = await confirmar({
-      titulo: 'Exportar PDF combinado',
-      mensagem: `Gerar um único PDF com ${itens.length} ${nomeTipo(tipo)} de ${lista.length} arquivos?`,
-      confirmar: 'Gerar PDF',
+      titulo: `Exportar ${formato} combinado`,
+      mensagem: `Gerar um único ${formato} com ${itens.length} ${nomeTipo(tipo)} de ${lista.length} arquivos?`,
+      confirmar: `Gerar ${formato}`,
     });
     if (!ok) return;
-    await exportarPdfComBotao(
+    const exportar = formato === 'EPUB' ? exportarEpubComBotao : exportarPdfComBotao;
+    await exportar(
       botao,
       {
         tipo,

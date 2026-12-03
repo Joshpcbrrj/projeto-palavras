@@ -10,11 +10,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Adicionado
 
 - Exportação EPUB 3 nos modos Texto, Frases e Palavras, com o botão "📚 Exportar EPUB" ao lado do PDF. O arquivo usa o mesmo título, idioma e metadados do PDF, inclui o contexto, o significado e a nota das palavras quando existem, e acrescenta a tradução no fim quando essa opção está ligada. É gerado no navegador com o fflate, carregado sob demanda; nenhum texto é enviado a serviços externos. Estrutura e escolha da biblioteca em `docs/FORMATO-EPUB.md`.
+- O EPUB faz o mesmo que o PDF: traz o mesmo conteúdo (cabeçalho, destaques de revisão, favoritos, fonte, checklist e dica), guarda o pacote de dados no OPF e pode ser reaberto para retomar a revisão. Novos módulos em `js/epub/` (exportação, importação e carregamento do fflate), separados do PDF.
+- Área de importação de EPUB na tela Revisar, logo abaixo da área de PDF. EPUBs de outras fontes, sem DRM, são abertos como texto para ouvir, estudar frases ou extrair palavras.
+- Kit de estudo EPUB + MP3 e "📚 Exportar EPUB combinado" na tela Revisar.
 - Botão, mensagens e erros do EPUB nos oito idiomas da interface. As traduções novas ainda não passaram por revisão de falantes nativos.
 
 ### Alterado
 
-- A preparação do pacote de exportação (validação e tradução opcional) passa a ficar em `prepararPacoteExportacao`, compartilhada entre PDF e EPUB. O PDF continua igual.
+- A preparação do pacote de exportação (validação e tradução opcional) passa a ficar em `prepararPacoteExportacao`, compartilhada entre PDF e EPUB. `formatarDataCurta` passa para `js/core/utils.js`, e o diálogo do kit recebe o formato do arquivo. O PDF continua igual.
 
 ## [3.12.1] - 2026-12-03
 

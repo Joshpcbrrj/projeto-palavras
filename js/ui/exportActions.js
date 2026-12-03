@@ -1,5 +1,6 @@
 /**
- * Ações de exportação usadas pelas telas: PDF, EPUB, MP3 e kit de estudo.
+ * Ações de exportação usadas pelas telas: PDF, EPUB, MP3 e kits de estudo
+ * (PDF + MP3 e EPUB + MP3).
  */
 
 import { html, render } from '../core/dom.js';
@@ -21,6 +22,9 @@ export function botoesExportacao(idPdf) {
       </button>
       <button type="button" class="btn btn--secundario" id="${idPdf}">
         📄 Exportar apenas PDF
+      </button>
+      <button type="button" class="btn btn--secundario" id="btnKitEpub">
+        📦 Exportar kit (EPUB + MP3)
       </button>
       <button type="button" class="btn btn--secundario" id="btnExportarEpub">
         📚 Exportar EPUB
@@ -58,9 +62,9 @@ export function atualizarAlternadorTraducao(raiz, idioma) {
   if (area) area.hidden = emPortugues(idioma);
 }
 
-function avisar(resultado) {
+function avisar(resultado, formato = 'PDF') {
   if (resultado.aviso) toast.aviso(resultado.aviso);
-  toast.sucesso(`PDF gerado: ${resultado.nome}`);
+  toast.sucesso(`${formato} gerado: ${resultado.nome}`);
 }
 
 /**
@@ -105,8 +109,7 @@ export async function exportarEpubComBotao(botao, dados, opcoes = {}) {
   mostrar('Gerando EPUB…');
   try {
     const resultado = await exportarMaterialEpub(dados, { ...opcoes, aoEtapa: mostrar });
-    if (resultado.aviso) toast.aviso(resultado.aviso);
-    toast.sucesso(`EPUB gerado: ${resultado.nome}`);
+    avisar(resultado, 'EPUB');
     return resultado;
   } catch (erro) {
     console.error(erro);
@@ -118,6 +121,27 @@ export async function exportarEpubComBotao(botao, dados, opcoes = {}) {
   }
 }
 
+function abrirKitFormato(dados, { formato, exportar, aoGerar, conhecidas }) {
+  const nomeBase = nomeBaseKit(dados);
+  const extensao = formato.toLowerCase();
+  abrirExportacaoMp3(dados, {
+    kit: {
+      nomeBase,
+      formato,
+      async gerarArquivo(aoEtapa) {
+        const resultado = await exportar(dados, {
+          nomeArquivo: `${nomeBase}.${extensao}`,
+          conhecidas,
+          aoEtapa,
+        });
+        avisar(resultado, formato);
+        aoGerar?.(resultado);
+        return resultado;
+      },
+    },
+  });
+}
+
 /**
  * Abre o diálogo do kit de estudo: baixa o PDF e depois gera o MP3, com o mesmo nome.
  * @param {object} dados campos de criarPacote
@@ -126,20 +150,26 @@ export async function exportarEpubComBotao(botao, dados, opcoes = {}) {
  * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
  */
 export function abrirKit(dados, { aoGerarPdf, conhecidas } = {}) {
-  const nomeBase = nomeBaseKit(dados);
-  abrirExportacaoMp3(dados, {
-    kit: {
-      nomeBase,
-      async gerarPdf(aoEtapa) {
-        const resultado = await exportarMaterialPdf(dados, {
-          nomeArquivo: `${nomeBase}.pdf`,
-          conhecidas,
-          aoEtapa,
-        });
-        avisar(resultado);
-        aoGerarPdf?.(resultado);
-        return resultado;
-      },
-    },
+  abrirKitFormato(dados, {
+    formato: 'PDF',
+    exportar: exportarMaterialPdf,
+    aoGerar: aoGerarPdf,
+    conhecidas,
+  });
+}
+
+/**
+ * Abre o diálogo do kit de estudo em EPUB: baixa o EPUB e depois gera o MP3, com o mesmo nome.
+ * @param {object} dados campos de criarPacote
+ * @param {object} [opcoes]
+ * @param {(resultado: object) => void} [opcoes.aoGerarEpub]
+ * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
+ */
+export function abrirKitEpub(dados, { aoGerarEpub, conhecidas } = {}) {
+  abrirKitFormato(dados, {
+    formato: 'EPUB',
+    exportar: exportarMaterialEpub,
+    aoGerar: aoGerarEpub,
+    conhecidas,
   });
 }

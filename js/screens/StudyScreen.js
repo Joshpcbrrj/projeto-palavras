@@ -50,6 +50,7 @@ import { traducoesConhecidas } from '../services/export.js';
 import { gerarTsvAnki } from '../services/tsv.js';
 import {
   abrirKit,
+  abrirKitEpub,
   alternadorTraducao,
   botoesExportacao,
   exportarEpubComBotao,
@@ -1595,9 +1596,14 @@ ${this.texto}</textarea
     $('#btnKit', r).addEventListener('click', () =>
       abrirKit(dadosExportacao(), { aoGerarPdf, conhecidas: conhecidas() })
     );
-    $('#btnExportarEpub', r).addEventListener('click', (e) =>
-      exportarEpubComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
+    $('#btnKitEpub', r).addEventListener('click', () =>
+      abrirKitEpub(dadosExportacao(), { aoGerarEpub: aoGerarPdf, conhecidas: conhecidas() })
     );
+    $('#btnExportarEpub', r).addEventListener('click', async (e) => {
+      aoGerarPdf(
+        await exportarEpubComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
+      );
+    });
     $('#btnExportar', r).addEventListener('click', async (e) => {
       aoGerarPdf(
         await exportarPdfComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
