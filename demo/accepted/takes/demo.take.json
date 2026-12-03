@@ -1,0 +1,1355 @@
+{
+  "schema_version": 1,
+  "video": "demo.mp4",
+  "status": "completed",
+  "story_id": "texto-vira-flashcards",
+  "story_sha256": "94de18785630aab144af6b4b760e832707c00e2fa11beec778991abe59b1d995",
+  "beats": [
+    {
+      "id": "inicio",
+      "purpose": "Mostra o ponto de partida",
+      "caption": "Estude ingl\u00eas com seu pr\u00f3prio texto",
+      "actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "presentation_sha256": "4a03c344b4abe32f0ab92028c8032b8689d79fd0a7b7e351130c44d4d718f86f",
+      "purpose_sha256": "5c69a788fc94cf06f0d8f389037911e043c523adf89b2843c199553247862453",
+      "definition_sha256": "c62811e44fbac8c8c56de556c835e52bafeca7cfb1c119b3cee6c07c48310499",
+      "checks": [
+        {
+          "type": "visible",
+          "target": {
+            "css": ".grade-modos a[href='#/frases']"
+          }
+        }
+      ],
+      "status": "passed",
+      "expectations": [
+        {
+          "type": "visible",
+          "status": "passed",
+          "actual": "True",
+          "at": 0.09664566625474436
+        }
+      ],
+      "verified_at": 0.09664906625471303,
+      "trim_wait": false,
+      "min_reading": 0,
+      "screenshot": "demo.evidence/inicio.png",
+      "start": 0.0667215662547278,
+      "layout": {
+        "schema_version": 1,
+        "viewport": [
+          960,
+          540
+        ],
+        "text": [
+          {
+            "box": [
+              72,
+              16.5,
+              237.0703125,
+              23
+            ],
+            "font_px": 20
+          },
+          {
+            "box": [
+              72,
+              42.5,
+              129.2578125,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              822.203125,
+              28.640625,
+              9.6015625,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              915.015625,
+              28.9375,
+              13.9609375,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              16,
+              92.578125,
+              484.578125,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              16,
+              118.1484375,
+              491.21875,
+              42
+            ],
+            "font_px": 36
+          },
+          {
+            "box": [
+              16,
+              167.5546875,
+              655.8359375,
+              43.796875
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              47.21875,
+              276.6875,
+              29.9453125,
+              28
+            ],
+            "font_px": 24
+          },
+          {
+            "box": [
+              102.59375,
+              260.2421875,
+              62.7578125,
+              20
+            ],
+            "font_px": 17.28
+          },
+          {
+            "box": [
+              102.59375,
+              285.5234375,
+              179.4921875,
+              37.15625
+            ],
+            "font_px": 14.4
+          },
+          {
+            "box": [
+              361.078125,
+              276.6875,
+              29.9453125,
+              28
+            ],
+            "font_px": 24
+          },
+          {
+            "box": [
+              416.453125,
+              260.2421875,
+              63.1484375,
+              20
+            ],
+            "font_px": 17.28
+          },
+          {
+            "box": [
+              416.453125,
+              285.5234375,
+              184.8359375,
+              37.15625
+            ],
+            "font_px": 14.4
+          },
+          {
+            "box": [
+              674.9453125,
+              276.6875,
+              29.9453125,
+              28
+            ],
+            "font_px": 24
+          },
+          {
+            "box": [
+              730.3203125,
+              260.2421875,
+              83.1484375,
+              20
+            ],
+            "font_px": 17.28
+          },
+          {
+            "box": [
+              730.3203125,
+              285.5234375,
+              185.84375,
+              37.15625
+            ],
+            "font_px": 14.4
+          },
+          {
+            "box": [
+              16,
+              371.0234375,
+              404.453125,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              428.453125,
+              371.0234375,
+              13.40625,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              305.390625,
+              497.421875,
+              290.1015625,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              607.4921875,
+              497.421875,
+              47.109375,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              901.765625,
+              498.78125,
+              42.234375,
+              13
+            ],
+            "font_px": 11.2
+          }
+        ],
+        "skipped_transforms": 0,
+        "scope": "sampled main-page text at the result hold",
+        "checked": [
+          [
+            329.859375,
+            238.6484375,
+            300.2734375,
+            104.28125
+          ]
+        ]
+      },
+      "end": 2.5631417282547773
+    },
+    {
+      "id": "colar",
+      "purpose": "Cola um texto fict\u00edcio em ingl\u00eas",
+      "caption": "Cole um texto em ingl\u00eas",
+      "actions_sha256": "20240da2750de8f6ae71bd0aeb9ad3ffd049c3fed741eb69fb1b513958fe2be8",
+      "presentation_sha256": "3a82cfd4544d5d9848f3561470ee500723536a73fccafe7ed11b290044a3fd17",
+      "purpose_sha256": "ebfb9a339df5f603adacaa3a1ac5f1c4a9097204e4c816cf87685a66f154afab",
+      "definition_sha256": "e51343216196dbb52b65b9d7b58ed9a8eb2ca8b05384677f10a637e43b605c65",
+      "checks": [
+        {
+          "type": "text",
+          "target": {
+            "css": "#contagemItens"
+          },
+          "contains": "3 frases"
+        }
+      ],
+      "status": "passed",
+      "expectations": [
+        {
+          "type": "text",
+          "status": "passed",
+          "actual": "3 frases encontrada(s), sem repeti\u00e7\u00f5es.",
+          "at": 9.543120013254793
+        }
+      ],
+      "verified_at": 9.543122713254775,
+      "trim_wait": false,
+      "min_reading": 0,
+      "screenshot": "demo.evidence/colar.png",
+      "start": 2.768297625254718,
+      "layout": {
+        "schema_version": 1,
+        "viewport": [
+          960,
+          540
+        ],
+        "text": [
+          {
+            "box": [
+              72,
+              0.5,
+              129.2578125,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              822.203125,
+              -13.359375,
+              9.6015625,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              915.015625,
+              -13.0625,
+              13.9609375,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              51.0234375,
+              77.25,
+              31.9453125,
+              30
+            ],
+            "font_px": 25.6
+          },
+          {
+            "box": [
+              107.3984375,
+              65.078125,
+              186.3046875,
+              27
+            ],
+            "font_px": 23.2
+          },
+          {
+            "box": [
+              107.3984375,
+              97.8203125,
+              491.4140625,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              50.265625,
+              146.078125,
+              9.4609375,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              77,
+              145.4609375,
+              67.3828125,
+              17
+            ],
+            "font_px": 14.4
+          },
+          {
+            "box": [
+              271.765625,
+              146.078125,
+              9.4609375,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              298.5,
+              145.4609375,
+              85.859375,
+              17
+            ],
+            "font_px": 14.4
+          },
+          {
+            "box": [
+              493.265625,
+              146.078125,
+              9.4609375,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              520,
+              145.4609375,
+              62.6640625,
+              17
+            ],
+            "font_px": 14.4
+          },
+          {
+            "box": [
+              714.765625,
+              146.078125,
+              9.4609375,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              741.5,
+              145.4609375,
+              81.40625,
+              17
+            ],
+            "font_px": 14.4
+          },
+          {
+            "box": [
+              41,
+              237.1171875,
+              218.03125,
+              17.5
+            ],
+            "font_px": 15.2
+          }
+        ],
+        "skipped_transforms": 0,
+        "scope": "sampled main-page text at the result hold",
+        "checked": [
+          [
+            41,
+            547.6015625,
+            878,
+            21.078125
+          ]
+        ]
+      },
+      "end": 10.11125680225473
+    },
+    {
+      "id": "contagem",
+      "purpose": "Mostra que o app separou o texto em frases",
+      "caption": "O app encontra 3 frases",
+      "actions_sha256": "b25c170fc5e32b4f9b40ccdf67c62a0c6f08540c20f4709c52fbe1dc310a8604",
+      "presentation_sha256": "6079f8885c5372544c1a3c219e6bed13c82c415aeadfe43a72005e1ee634363f",
+      "purpose_sha256": "fc2004f82b4c5230267f3211f2c7d2d69b5e885f3d5c148b19ecafafdaa58876",
+      "definition_sha256": "cfcf2597713959feba5b7fc439e9eb490766326b8fb214a3662d6f442de98400",
+      "checks": [
+        {
+          "type": "text",
+          "target": {
+            "css": "#contagemItens"
+          },
+          "contains": "3 frases"
+        },
+        {
+          "type": "visible",
+          "target": {
+            "css": "#btnContinuar"
+          }
+        }
+      ],
+      "status": "passed",
+      "expectations": [
+        {
+          "type": "text",
+          "status": "passed",
+          "actual": "3 frases encontrada(s), sem repeti\u00e7\u00f5es.",
+          "at": 10.716462391254709
+        },
+        {
+          "type": "visible",
+          "status": "passed",
+          "actual": "True",
+          "at": 10.723019991254773
+        }
+      ],
+      "verified_at": 10.723021891254803,
+      "trim_wait": false,
+      "min_reading": 0,
+      "screenshot": "demo.evidence/contagem.png",
+      "start": 10.261526800254728,
+      "layout": {
+        "schema_version": 1,
+        "viewport": [
+          960,
+          540
+        ],
+        "text": [
+          {
+            "box": [
+              41,
+              37.1171875,
+              218.03125,
+              17.5
+            ],
+            "font_px": 15.2
+          },
+          {
+            "box": [
+              41,
+              350.1015625,
+              270.7734375,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              59.59375,
+              402.671875,
+              181.9140625,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              288.2890625,
+              402.671875,
+              148.9375,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              780.984375,
+              402.1953125,
+              113.015625,
+              19.5
+            ],
+            "font_px": 16.8
+          },
+          {
+            "box": [
+              41,
+              440.7734375,
+              270.640625,
+              16.5
+            ],
+            "font_px": 14
+          },
+          {
+            "box": [
+              311.640625,
+              440.7734375,
+              108.5546875,
+              16.5
+            ],
+            "font_px": 14
+          },
+          {
+            "box": [
+              305.390625,
+              535.46875,
+              290.1015625,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              607.4921875,
+              535.46875,
+              47.109375,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              901.765625,
+              536.828125,
+              42.234375,
+              13
+            ],
+            "font_px": 11.2
+          }
+        ],
+        "skipped_transforms": 0,
+        "scope": "sampled main-page text at the result hold",
+        "checked": [
+          [
+            41,
+            350.1015625,
+            54.203125,
+            15.5
+          ],
+          [
+            755.984375,
+            386.2734375,
+            163.015625,
+            52
+          ]
+        ]
+      },
+      "end": 12.845606453254732
+    },
+    {
+      "id": "flashcard",
+      "purpose": "A primeira frase aparece como flashcard",
+      "caption": "Cada frase vira um flashcard",
+      "actions_sha256": "1a4ba3d97656040cefa8f56d898f42a8e8dc187146f7f4908c111249b9babb44",
+      "presentation_sha256": "dd40d8ef3206a31fd962fd149a411f90fdb756535ab782579b642f2118469c16",
+      "purpose_sha256": "654198eed8af034c5d6e8306a02a3e655a89e383e4e30d4ee4a2cc59e69329eb",
+      "definition_sha256": "960f71bc0a6d2076180885a1ac9a19424a71c18bd2e37ca77ff8c0190d0b4949",
+      "checks": [
+        {
+          "type": "text",
+          "target": {
+            "css": "#flashcardTexto"
+          },
+          "contains": "Good morning"
+        }
+      ],
+      "status": "passed",
+      "expectations": [
+        {
+          "type": "text",
+          "status": "passed",
+          "actual": "Good morning",
+          "at": 16.435124886254812
+        }
+      ],
+      "verified_at": 16.435127186254817,
+      "trim_wait": false,
+      "min_reading": 0,
+      "screenshot": "demo.evidence/flashcard.png",
+      "start": 12.991852950254724,
+      "layout": {
+        "schema_version": 1,
+        "viewport": [
+          960,
+          540
+        ],
+        "text": [
+          {
+            "box": [
+              52.1953125,
+              44.6171875,
+              799.7265625,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              41,
+              74.40625,
+              110.25,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              847.609375,
+              76.390625,
+              60.9921875,
+              15
+            ],
+            "font_px": 12.8
+          },
+          {
+            "box": [
+              208.4453125,
+              208.9609375,
+              543.109375,
+              78.5
+            ],
+            "font_px": 67.2
+          },
+          {
+            "box": [
+              430.0625,
+              323.640625,
+              99.8671875,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              364.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          },
+          {
+            "box": [
+              438.15625,
+              468.8359375,
+              19.6875,
+              30
+            ],
+            "font_px": 25.6
+          },
+          {
+            "box": [
+              508.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          },
+          {
+            "box": [
+              572.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          }
+        ],
+        "skipped_transforms": 0,
+        "scope": "sampled main-page text at the result hold",
+        "checked": [
+          [
+            208.4453125,
+            208.9609375,
+            543.109375,
+            78.5
+          ]
+        ]
+      },
+      "end": 19.01703743725477
+    },
+    {
+      "id": "proxima",
+      "purpose": "Avan\u00e7a para a pr\u00f3xima frase",
+      "caption": "Avance no seu ritmo",
+      "actions_sha256": "05832d5829e39bad3c820f98a8d300e32932741c52302b06165be28cef65ddde",
+      "presentation_sha256": "b1d8b525d4521e46812a008b14b14bd2e83bb1756aa414b7876643e763156c5a",
+      "purpose_sha256": "67f9117608f0eaccfa5c3dba59679dda9d875c5045145f198309e6140fa30eca",
+      "definition_sha256": "0abbe7406b73f2e915ff1836afeb4ac5c1225bbc3d003c6818b958b5596a2147",
+      "checks": [
+        {
+          "type": "text",
+          "target": {
+            "css": "#flashcardTexto"
+          },
+          "contains": "Where is the train station"
+        }
+      ],
+      "status": "passed",
+      "expectations": [
+        {
+          "type": "text",
+          "status": "passed",
+          "actual": "Where is the train station",
+          "at": 20.078318017254787
+        }
+      ],
+      "verified_at": 20.078320117254748,
+      "trim_wait": false,
+      "min_reading": 0,
+      "screenshot": "demo.evidence/proxima.png",
+      "start": 19.21009613325475,
+      "layout": {
+        "schema_version": 1,
+        "viewport": [
+          960,
+          540
+        ],
+        "text": [
+          {
+            "box": [
+              52.1953125,
+              44.6171875,
+              799.7265625,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              41,
+              74.40625,
+              110.25,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              847.609375,
+              76.390625,
+              60.9921875,
+              15
+            ],
+            "font_px": 12.8
+          },
+          {
+            "box": [
+              124.9921875,
+              220.5,
+              710.0078125,
+              56
+            ],
+            "font_px": 48
+          },
+          {
+            "box": [
+              430.0625,
+              312.59375,
+              99.8671875,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              364.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          },
+          {
+            "box": [
+              438.15625,
+              468.8359375,
+              19.6875,
+              30
+            ],
+            "font_px": 25.6
+          },
+          {
+            "box": [
+              508.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          },
+          {
+            "box": [
+              572.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          }
+        ],
+        "skipped_transforms": 0,
+        "scope": "sampled main-page text at the result hold",
+        "checked": [
+          [
+            124.9921875,
+            220.5,
+            710.0078125,
+            56
+          ]
+        ]
+      },
+      "end": 22.665407468254784
+    },
+    {
+      "id": "end",
+      "purpose": null,
+      "caption": null,
+      "actions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "presentation_sha256": "3875cce672d6ebc40758df9e662fe8cb5bbbe5308bcc8af006314ab7d9e36c09",
+      "purpose_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "definition_sha256": "4a9f4469f919faeb85d41e36bbaca5d6adf5255566afafe6c7f70b19a06a55c8",
+      "checks": [],
+      "status": "unverified",
+      "expectations": [],
+      "verified_at": 22.875775364254764,
+      "trim_wait": false,
+      "min_reading": 0,
+      "screenshot": "demo.evidence/end.png",
+      "start": 22.86667546425474,
+      "layout": {
+        "schema_version": 1,
+        "viewport": [
+          960,
+          540
+        ],
+        "text": [
+          {
+            "box": [
+              52.1953125,
+              44.6171875,
+              799.7265625,
+              15.5
+            ],
+            "font_px": 13.6
+          },
+          {
+            "box": [
+              41,
+              74.40625,
+              110.25,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              847.609375,
+              76.390625,
+              60.9921875,
+              15
+            ],
+            "font_px": 12.8
+          },
+          {
+            "box": [
+              124.9921875,
+              220.5,
+              710.0078125,
+              56
+            ],
+            "font_px": 48
+          },
+          {
+            "box": [
+              430.0625,
+              312.59375,
+              99.8671875,
+              19
+            ],
+            "font_px": 16
+          },
+          {
+            "box": [
+              364.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          },
+          {
+            "box": [
+              438.15625,
+              468.8359375,
+              19.6875,
+              30
+            ],
+            "font_px": 25.6
+          },
+          {
+            "box": [
+              508.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          },
+          {
+            "box": [
+              572.515625,
+              473.15625,
+              22.9609375,
+              21.5
+            ],
+            "font_px": 18.4
+          }
+        ],
+        "skipped_transforms": 0,
+        "scope": "sampled main-page text at the result hold",
+        "checked": []
+      },
+      "end": 23.38858915425476
+    }
+  ],
+  "initial_checks": [],
+  "recording_settings_sha256": "bf07cde0edafeb30c64816e74323bd2904104db21c3dcbe30666da2c624e5b3e",
+  "mode": "final",
+  "browser": "158.0.8127.107",
+  "stage": "stopping the recording",
+  "targets": [
+    {
+      "target": {
+        "css": ".grade-modos a[href='#/frases']"
+      },
+      "seen": {
+        "tag": "a",
+        "href": "#/frases",
+        "id": null,
+        "name": null,
+        "test_id": null,
+        "rect": [
+          329.859375,
+          241.5726776123047,
+          300.2734375,
+          104.28126525878906
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "#textoEntrada"
+      },
+      "seen": {
+        "tag": "textarea",
+        "href": null,
+        "id": "textoEntrada",
+        "name": null,
+        "test_id": null,
+        "rect": [
+          41,
+          312.16998291015625,
+          878,
+          277.125
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "#btnContinuar"
+      },
+      "seen": {
+        "tag": "button",
+        "href": null,
+        "id": "btnContinuar",
+        "name": null,
+        "test_id": null,
+        "rect": [
+          755.984375,
+          623.5078125,
+          163.015625,
+          52
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": ".mais-opcoes__titulo"
+      },
+      "seen": {
+        "tag": "summary",
+        "href": null,
+        "id": null,
+        "name": null,
+        "test_id": null,
+        "rect": [
+          41,
+          589.3985595703125,
+          878,
+          35.984375
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "label[for='cfgAudio']"
+      },
+      "seen": {
+        "tag": "label",
+        "href": null,
+        "id": null,
+        "name": null,
+        "test_id": null,
+        "rect": [
+          41,
+          794.6640625,
+          431,
+          66.953125
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "label[for='cfgEmbaralhar']"
+      },
+      "seen": {
+        "tag": "label",
+        "href": null,
+        "id": null,
+        "name": null,
+        "test_id": null,
+        "rect": [
+          488,
+          815.7421875,
+          431,
+          66.953125
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "a.marca"
+      },
+      "seen": {
+        "tag": "a",
+        "href": "#/",
+        "id": null,
+        "name": null,
+        "test_id": null,
+        "rect": [
+          16,
+          16,
+          293.0703125,
+          45.078125
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "#btnIniciar"
+      },
+      "seen": {
+        "tag": "button",
+        "href": null,
+        "id": "btnIniciar",
+        "name": null,
+        "test_id": null,
+        "rect": [
+          720.2109375,
+          682.4588012695312,
+          198.7890625,
+          52
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "#btnPausar"
+      },
+      "seen": {
+        "tag": "button",
+        "href": null,
+        "id": "btnPausar",
+        "name": null,
+        "test_id": null,
+        "rect": [
+          414,
+          698.2882080078125,
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "target": {
+        "css": "#btnProximo"
+      },
+      "seen": {
+        "tag": "button",
+        "href": null,
+        "id": "btnProximo",
+        "name": null,
+        "test_id": null,
+        "rect": [
+          494,
+          700.1953125,
+          52,
+          52
+        ]
+      }
+    }
+  ],
+  "initial": [],
+  "replayed_before": [],
+  "resources": [
+    {
+      "source": "remote source e9fa8540be5f",
+      "status": "unsupported",
+      "file": "demo.resources/ded6f4e550b146fbc404e69262b35673d9a5eb6a5accc2daf0ed2663f717af05",
+      "sha256": "ded6f4e550b146fbc404e69262b35673d9a5eb6a5accc2daf0ed2663f717af05",
+      "content_type": "image/svg+xml"
+    }
+  ],
+  "capture": {
+    "css_width": 960,
+    "css_height": 540,
+    "pixel_ratio": 2.0,
+    "zoom": false,
+    "frames": 358,
+    "max_gap_seconds": 3.16270624432525,
+    "seed": 1,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "theme": "light",
+    "mobile": false
+  },
+  "events": [
+    {
+      "t": 0.07505486625473168,
+      "kind": "caption",
+      "text": "Estude ingl\u00eas com seu pr\u00f3prio texto",
+      "sub": null
+    },
+    {
+      "t": 2.7751765252547784,
+      "kind": "caption",
+      "text": "Cole um texto em ingl\u00eas",
+      "sub": null
+    },
+    {
+      "t": 2.882597423254765,
+      "kind": "act",
+      "phase": "start",
+      "rect": [
+        329.859375,
+        238.6484375,
+        300.2734375,
+        104.28125
+      ]
+    },
+    {
+      "t": 3.817454409254765,
+      "kind": "act",
+      "phase": "end",
+      "rect": [
+        329.859375,
+        238.6484375,
+        300.2734375,
+        104.28125
+      ]
+    },
+    {
+      "t": 4.244868202254793,
+      "kind": "act",
+      "phase": "start",
+      "rect": [
+        41,
+        264.078125,
+        878,
+        277.125
+      ]
+    },
+    {
+      "t": 9.408514815254762,
+      "kind": "act",
+      "phase": "end",
+      "rect": [
+        41,
+        264.078125,
+        878,
+        277.125
+      ]
+    },
+    {
+      "t": 10.268341699254734,
+      "kind": "caption",
+      "text": "O app encontra 3 frases",
+      "sub": null
+    },
+    {
+      "t": 13.001611050254724,
+      "kind": "caption",
+      "text": "Cada frase vira um flashcard",
+      "sub": null
+    },
+    {
+      "t": 13.095710648254794,
+      "kind": "act",
+      "phase": "start",
+      "rect": [
+        755.984375,
+        386.2734375,
+        163.015625,
+        52
+      ]
+    },
+    {
+      "t": 14.07609243025479,
+      "kind": "act",
+      "phase": "end",
+      "rect": [
+        755.984375,
+        386.2734375,
+        163.015625,
+        52
+      ]
+    },
+    {
+      "t": 14.406058224254707,
+      "kind": "act",
+      "phase": "start",
+      "rect": [
+        720.2109375,
+        434.3671875,
+        198.7890625,
+        52
+      ]
+    },
+    {
+      "t": 15.147657710254748,
+      "kind": "act",
+      "phase": "end",
+      "rect": [
+        720.2109375,
+        434.3671875,
+        198.7890625,
+        52
+      ]
+    },
+    {
+      "t": 15.507858504254727,
+      "kind": "act",
+      "phase": "start",
+      "rect": [
+        414,
+        450.1953125,
+        68,
+        68
+      ]
+    },
+    {
+      "t": 16.40195238725471,
+      "kind": "act",
+      "phase": "end",
+      "rect": [
+        414,
+        450.1953125,
+        68,
+        68
+      ]
+    },
+    {
+      "t": 19.216671933254815,
+      "kind": "caption",
+      "text": "Avance no seu ritmo",
+      "sub": null
+    },
+    {
+      "t": 19.313645131254816,
+      "kind": "act",
+      "phase": "start",
+      "rect": [
+        494,
+        458.1953125,
+        52,
+        52
+      ]
+    },
+    {
+      "t": 20.040572318254817,
+      "kind": "act",
+      "phase": "end",
+      "rect": [
+        494,
+        458.1953125,
+        52,
+        52
+      ]
+    },
+    {
+      "t": 22.87250916425478,
+      "kind": "caption",
+      "text": null,
+      "sub": null
+    }
+  ],
+  "sha256": "e2554109d71c6abf04a43156ca66adba90a2de773b74df1942a70518a02fed72"
+}

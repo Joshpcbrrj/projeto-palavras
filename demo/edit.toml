@@ -1,0 +1,13 @@
+schema_version = 1
+output = "demo-final.mp4"
+
+[[part]]
+take = 0
+start = 0
+end = "end"
+
+[[export]]
+preset = "readme-video"   # MP4 1280x720 com legendas
+
+[[export]]
+preset = "readme"         # GIF 800x450 para o README
