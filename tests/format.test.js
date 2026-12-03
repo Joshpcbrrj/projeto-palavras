@@ -296,3 +296,27 @@ describe('revisão espaçada', () => {
     expect(statusRevisao(null, hoje).situacao).toBe('sem-data');
   });
 });
+
+describe('validação de campos opcionais', () => {
+  test('guarda só direções de quiz conhecidas e fontes com nome ou endereço seguro', () => {
+    const base = { tipo: 'palavras', idioma: 'en-US', itens: ['apple'], revisao: null };
+
+    expect(
+      criarPacote({ ...base, preferenciasEstudo: { direcaoQuiz: 'significado-palavra' } })
+        .preferenciasEstudo
+    ).toEqual({ direcaoQuiz: 'significado-palavra' });
+    expect(
+      criarPacote({ ...base, preferenciasEstudo: { direcaoQuiz: 'ao-contrario' } })
+        .preferenciasEstudo
+    ).toBeUndefined();
+
+    expect(criarPacote({ ...base, fonte: { url: 'https://example.com/a' } }).fonte).toMatchObject({
+      nome: '',
+      url: 'https://example.com/a',
+    });
+    expect(criarPacote({ ...base, fonte: { licenca: 'CC0' } }).fonte).toBeUndefined();
+    expect(criarPacote({ ...base, fonte: { nome: 'X', url: 'http://inseguro' } }).fonte).toBe(
+      undefined
+    );
+  });
+});

@@ -99,3 +99,46 @@ describe('bloco de apoio ao projeto', () => {
     expect(traduzir('💜 Apoie o projeto', 'en-US')).toBe('💜 Support the project');
   });
 });
+
+describe('textos dinâmicos e casos-limite', () => {
+  test('traduz contadores de itens, frases, páginas e vozes com números', () => {
+    expect(traduzir('Palavra 3 de 5', 'en-US')).toBe('Word 3 of 5');
+    expect(traduzir('Frase 2 de 4', 'es-ES')).toMatch(/2.*4/);
+    expect(traduzir('Página 1 de 2', 'fr-FR')).toMatch(/1.*2/);
+    expect(
+      traduzir(
+        '3 voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.',
+        'en-US'
+      )
+    ).toMatch(/^3 /);
+    expect(traduzir('Texto sem tradução', 'xx-XX')).toBe('Texto sem tradução');
+  });
+
+  test('usa o português para idiomas desconhecidos e funciona sem o seletor na página', () => {
+    expect(aplicarIdiomaInterface('xx-XX')).toBe('pt-BR');
+    document.querySelector('#idiomaInterface').remove();
+    expect(aplicarIdiomaInterface('en-US')).toBe('en-US');
+    expect(() => iniciarIdiomaInterface()).not.toThrow();
+  });
+
+  test('traduz textos inseridos depois, inclusive nós de texto soltos e conteúdo alterado', async () => {
+    iniciarIdiomaInterface();
+    document.querySelector('#idiomaInterface').value = 'en-US';
+    document.querySelector('#idiomaInterface').dispatchEvent(new Event('change'));
+
+    const novo = document.createElement('p');
+    novo.textContent = 'Início';
+    document.body.append(novo);
+    const solto = document.createElement('p');
+    document.body.append(solto);
+    await Promise.resolve();
+    solto.append(document.createTextNode('Revisar'));
+    await vi.waitFor(() => expect(novo.textContent).toBe('Home'));
+    await vi.waitFor(() => expect(solto.textContent).toBe('Review'));
+
+    novo.firstChild.nodeValue = 'Texto';
+    await vi.waitFor(() => expect(novo.textContent).toBe('Text'));
+    novo.setAttribute('title', 'Alternar tema');
+    await vi.waitFor(() => expect(novo.getAttribute('title')).toBe('Toggle theme'));
+  });
+});

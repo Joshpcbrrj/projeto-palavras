@@ -119,6 +119,48 @@ describe('fluxo de exportação MP3', () => {
     expect(dialogoAtual().querySelector('#mp3Aleatorio').checked).toBe(false);
   });
 
+  test('guarda pausa, numeração, pausa de shadowing, prévia e presets, e fecha pelo botão', () => {
+    abrirExportacaoMp3({
+      tipo: 'frases',
+      titulo: 'Viagem',
+      idioma: 'en-US',
+      itens: ['Good morning.', 'See you.'],
+    });
+    const alterar = (seletor, aplicar) => {
+      const campo = dialogoAtual().querySelector(seletor);
+      aplicar(campo);
+      campo.dispatchEvent(new Event('change'));
+    };
+
+    alterar('#mp3Pausa', (campo) => (campo.value = campo.options[campo.options.length - 1].value));
+    expect(settings.get('mp3').pausaMs).toBe(
+      Number(dialogoAtual().querySelector('#mp3Pausa').value)
+    );
+    expect(dialogoAtual().querySelector('#mp3Preset').value).toBe('personalizado');
+
+    alterar('#mp3Numerar', (campo) => (campo.checked = false));
+    expect(settings.get('mp3').numerar).toBe(false);
+    alterar('#mp3PausaShadowing', (campo) => (campo.checked = true));
+    expect(settings.get('mp3').pausaShadowing).toBe(true);
+    alterar('#mp3Previa', (campo) => (campo.checked = false));
+    expect(settings.get('mp3').ouvirAoGerar).toBe(false);
+    alterar('#mp3Previa', (campo) => (campo.checked = true));
+    expect(settings.get('mp3').ouvirAoGerar).toBe(true);
+
+    alterar('#mp3Preset', (campo) => (campo.value = 'repeticao'));
+    expect(settings.get('mp3').repeticoes).toBe(3);
+    expect(dialogoAtual().querySelector('#mp3Preset').value).toBe('repeticao');
+    alterar('#mp3Preset', (campo) => (campo.value = 'corrida'));
+    expect(dialogoAtual().querySelector('#mp3Preset').value).toBe('corrida');
+    alterar('#mp3Preset', (campo) => (campo.value = 'personalizado'));
+    expect(dialogoAtual().querySelector('#mp3Preset').value).toBe('personalizado');
+
+    const dialogo = dialogoAtual();
+    const fechar = vi.spyOn(dialogo, 'close').mockImplementation(() => {});
+    dialogo.querySelector('#mp3Fechar').click();
+    expect(fechar).toHaveBeenCalledOnce();
+  });
+
   test('aplica preset de shadowing e mostra a estimativa de tamanho do MP3', () => {
     abrirExportacaoMp3({
       tipo: 'frases',
