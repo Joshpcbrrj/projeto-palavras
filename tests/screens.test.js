@@ -4,10 +4,16 @@
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ exportarPdfComBotao: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  exportarPdfComBotao: vi.fn(),
+  exportarEpubComBotao: vi.fn(),
+  abrirKitEpub: vi.fn(),
+}));
 vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   ...(await importOriginal()),
   exportarPdfComBotao: mocks.exportarPdfComBotao,
+  exportarEpubComBotao: mocks.exportarEpubComBotao,
+  abrirKitEpub: mocks.abrirKitEpub,
 }));
 
 import { MenuScreen } from '../js/screens/MenuScreen.js';
@@ -29,6 +35,8 @@ beforeEach(() => {
   settings._resetar();
   _limparMateriaisAbertos();
   mocks.exportarPdfComBotao.mockReset();
+  mocks.exportarEpubComBotao.mockReset();
+  mocks.abrirKitEpub.mockReset();
   navegar = vi.fn();
   definirNavegador(navegar);
   document.body.innerHTML = '<main id="app"></main>';
@@ -366,11 +374,15 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(botoesExportacao.map((botao) => botao.id)).toEqual([
       'btnKit',
       'btnExportar',
+      'btnKitEpub',
+      'btnExportarEpub',
       'btnExportarMp3',
     ]);
     expect(botoesExportacao.map((botao) => botao.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
       '📄 Exportar apenas PDF',
+      '📦 Exportar kit (EPUB + MP3)',
+      '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
     ]);
     expect(localStorage.getItem('progresso_estudo')).toBeNull();
@@ -921,6 +933,24 @@ describe('Estudo de palavras (fluxo completo)', () => {
       'A primeira frase.',
       'A segunda frase.',
     ]);
+
+    // O EPUB usa os mesmos dados de exportação do PDF.
+    clicar('#btnExportarEpub');
+    await vi.waitFor(() => expect(mocks.exportarEpubComBotao).toHaveBeenCalledOnce());
+    const [botaoEpub, dadosEpub, opcoesEpub] = mocks.exportarEpubComBotao.mock.calls[0];
+    expect(botaoEpub.id).toBe('btnExportarEpub');
+    expect(dadosEpub).toEqual(mocks.exportarPdfComBotao.mock.calls[2][1]);
+    expect(opcoesEpub.conhecidas).toBeInstanceOf(Map);
+
+    // O kit EPUB + MP3 também recebe os mesmos dados.
+    clicar('#btnKitEpub');
+    expect(mocks.abrirKitEpub).toHaveBeenCalledOnce();
+    const [dadosKit, opcoesKit] = mocks.abrirKitEpub.mock.calls[0];
+    expect(dadosKit).toEqual(dadosEpub);
+    expect(opcoesKit.conhecidas).toBeInstanceOf(Map);
+    opcoesKit.aoGerarEpub(null);
+    opcoesKit.aoGerarEpub({ pacote: { ...dadosKit, titulo: 'Novo título' } });
+    expect(tela.titulo).toBe('Novo título');
   });
 });
 

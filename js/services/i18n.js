@@ -1935,6 +1935,395 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_APOIO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Exportação EPUB: botão, progresso, mensagens e sumário do livro. */
+const ROTULOS_EPUB = {
+  'en-US': {
+    '📚 Exportar EPUB': '📚 Export EPUB',
+    '📦 Exportar kit (EPUB + MP3)': '📦 Export study kit (EPUB + MP3)',
+    'Gerando EPUB…': 'Creating EPUB…',
+    'EPUB gerado: {x}': 'EPUB created: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Could not generate the EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Could not generate the EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Could not load the EPUB library. Check your connection.',
+    'Não foi possível baixar o EPUB.': 'Could not download the EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'Automatic translation is not available in this browser. The EPUB was created without it.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Could not translate ({t}). The EPUB was created without a translation.',
+    Sumário: 'Contents',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+      'Open Aprendendo Palavras, choose "Review file", and select this EPUB.',
+    'Kit de estudo (EPUB + MP3)': 'Study kit (EPUB + MP3)',
+    'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+      'Downloads the EPUB right away, then the MP3 — both named',
+    'Gerando o EPUB e preparando a voz…': 'Creating the EPUB and preparing the voice…',
+    'Traduzindo para o EPUB e preparando a voz…':
+      'Translating for the EPUB and preparing the voice…',
+    'Kit de estudo pronto: EPUB e MP3 baixados.': 'Study kit ready: EPUB and MP3 downloaded.',
+    'Arraste arquivos EPUB aqui ou clique para escolher': 'Drop EPUB files here or click to choose',
+    'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+      'EPUBs from the app or other sources · several files at once',
+    'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+      'The MP3 was skipped: the kit EPUB already stores the content and the review.',
+    '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+      '{n} audio files skipped: the kit EPUBs already store the content and the review.',
+    '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+      '"{x}" is an EPUB. Use the EPUB area just below to open it.',
+    'Exportar EPUB combinado': 'Export combined EPUB',
+    'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+      'Create a single EPUB with {n} words from {m} files?',
+    'Gerar um único EPUB com {n} frases de {m} arquivos?':
+      'Create a single EPUB with {n} sentences from {m} files?',
+    'Gerar EPUB': 'Create EPUB',
+    'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+      'Could not open "{x}". The EPUB may be damaged.',
+    '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+      '"{x}" is not a valid EPUB (structure not recognized).',
+    '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+      '"{x}" is DRM-protected and cannot be opened. Use an EPUB without protection.',
+    '"{x}" não tem texto legível (pode conter só imagens).':
+      '"{x}" has no readable text (it may contain only images).',
+    '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+      '"{x}" is not an EPUB file. Use the PDF and other files area for this format.',
+    '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+      '“Number 3… window” — to follow the audio in the EPUB list.',
+    'A numeração falada continua correspondendo à posição no EPUB.':
+      'Spoken numbers still match the position in the EPUB.',
+  },
+  'es-ES': {
+    '📚 Exportar EPUB': '📚 Exportar EPUB',
+    '📦 Exportar kit (EPUB + MP3)': '📦 Exportar paquete de estudio (EPUB + MP3)',
+    'Gerando EPUB…': 'Generando EPUB…',
+    'EPUB gerado: {x}': 'EPUB generado: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'No se pudo generar el EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'No se pudo generar el EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'No se pudo cargar la biblioteca de EPUB. Revisa tu conexión.',
+    'Não foi possível baixar o EPUB.': 'No se pudo descargar el EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'La traducción automática no está disponible en este navegador. El EPUB se generó sin ella.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'No se pudo traducir ({t}). El EPUB salió sin traducción.',
+    Sumário: 'Índice',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+      'Abre Aprendendo Palavras, elige «Repasar archivo» y selecciona este EPUB.',
+    'Kit de estudo (EPUB + MP3)': 'Paquete de estudio (EPUB + MP3)',
+    'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+      'Descarga el EPUB al instante y después el MP3, ambos con el nombre',
+    'Gerando o EPUB e preparando a voz…': 'Generando el EPUB y preparando la voz…',
+    'Traduzindo para o EPUB e preparando a voz…': 'Traduciendo para el EPUB y preparando la voz…',
+    'Kit de estudo pronto: EPUB e MP3 baixados.':
+      'Paquete de estudio listo: EPUB y MP3 descargados.',
+    'Arraste arquivos EPUB aqui ou clique para escolher':
+      'Arrastra archivos EPUB aquí o haz clic para elegir',
+    'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+      'EPUB de la app o de otras fuentes · varios archivos a la vez',
+    'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+      'Se ignoró el MP3: el EPUB del paquete ya guarda el contenido y el repaso.',
+    '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+      'Archivos de audio ignorados: {n}. Los EPUB del paquete ya guardan el contenido y el repaso.',
+    '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+      '"{x}" es un EPUB. Usa el área de EPUB justo debajo para abrirlo.',
+    'Exportar EPUB combinado': 'Exportar EPUB combinado',
+    'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+      '¿Generar un único EPUB con {n} palabras de {m} archivos?',
+    'Gerar um único EPUB com {n} frases de {m} arquivos?':
+      '¿Generar un único EPUB con {n} frases de {m} archivos?',
+    'Gerar EPUB': 'Generar EPUB',
+    'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+      'No se pudo abrir "{x}". El EPUB puede estar dañado.',
+    '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+      '"{x}" no es un EPUB válido (estructura no reconocida).',
+    '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+      '"{x}" está protegido con DRM y no se puede abrir. Usa un EPUB sin protección.',
+    '"{x}" não tem texto legível (pode conter só imagens).':
+      '"{x}" no tiene texto legible (puede contener solo imágenes).',
+    '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+      '"{x}" no es un archivo EPUB. Usa el área de PDF y otros archivos para este formato.',
+    '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+      '“Number 3… window”: para seguir el audio en la lista del EPUB.',
+    'A numeração falada continua correspondendo à posição no EPUB.':
+      'La numeración hablada sigue correspondiendo a la posición en el EPUB.',
+  },
+  'fr-FR': {
+    '📚 Exportar EPUB': '📚 Exporter en EPUB',
+    '📦 Exportar kit (EPUB + MP3)': '📦 Exporter le kit d’étude (EPUB + MP3)',
+    'Gerando EPUB…': 'Génération de l’EPUB…',
+    'EPUB gerado: {x}': 'EPUB généré : {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Impossible de générer l’EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Impossible de générer l’EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Impossible de charger la bibliothèque EPUB. Vérifiez votre connexion.',
+    'Não foi possível baixar o EPUB.': 'Impossible de télécharger l’EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'La traduction automatique n’est pas disponible dans ce navigateur. L’EPUB a été généré sans elle.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Traduction impossible ({t}). L’EPUB a été créé sans traduction.',
+    Sumário: 'Sommaire',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+      'Ouvrez Aprendendo Palavras, choisissez « Réviser un fichier » et sélectionnez cet EPUB.',
+    'Kit de estudo (EPUB + MP3)': 'Kit d’étude (EPUB + MP3)',
+    'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+      'Télécharge l’EPUB tout de suite, puis le MP3 — tous deux nommés',
+    'Gerando o EPUB e preparando a voz…': 'Génération de l’EPUB et préparation de la voix…',
+    'Traduzindo para o EPUB e preparando a voz…':
+      'Traduction pour l’EPUB et préparation de la voix…',
+    'Kit de estudo pronto: EPUB e MP3 baixados.': 'Kit d’étude prêt : EPUB et MP3 téléchargés.',
+    'Arraste arquivos EPUB aqui ou clique para escolher':
+      'Déposez des fichiers EPUB ici ou cliquez pour choisir',
+    'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+      'EPUB de l’application ou d’autres sources · plusieurs fichiers à la fois',
+    'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+      'Le MP3 a été ignoré : l’EPUB du kit contient déjà le contenu et la révision.',
+    '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+      '{n} fichiers audio ignorés : les EPUB du kit contiennent déjà le contenu et la révision.',
+    '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+      '« {x} » est un EPUB. Utilisez la zone EPUB juste en dessous pour l’ouvrir.',
+    'Exportar EPUB combinado': 'Exporter l’EPUB combiné',
+    'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+      'Créer un seul EPUB avec {n} mots de {m} fichiers ?',
+    'Gerar um único EPUB com {n} frases de {m} arquivos?':
+      'Créer un seul EPUB avec {n} phrases de {m} fichiers ?',
+    'Gerar EPUB': 'Créer l’EPUB',
+    'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+      'Impossible d’ouvrir « {x} ». L’EPUB est peut-être endommagé.',
+    '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+      '« {x} » n’est pas un EPUB valide (structure non reconnue).',
+    '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+      '« {x} » est protégé par DRM et ne peut pas être ouvert. Utilisez un EPUB sans protection.',
+    '"{x}" não tem texto legível (pode conter só imagens).':
+      '« {x} » ne contient pas de texte lisible (il ne contient peut-être que des images).',
+    '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+      '« {x} » n’est pas un fichier EPUB. Utilisez la zone PDF et autres fichiers pour ce format.',
+    '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+      '“Number 3… window” — pour suivre l’audio dans la liste de l’EPUB.',
+    'A numeração falada continua correspondendo à posição no EPUB.':
+      'La numérotation annoncée correspond toujours à la position dans l’EPUB.',
+  },
+  'ja-JP': {
+    '📚 Exportar EPUB': '📚 EPUB をエクスポート',
+    '📦 Exportar kit (EPUB + MP3)': '📦 学習キットをエクスポート（EPUB + MP3）',
+    'Gerando EPUB…': 'EPUB を作成中…',
+    'EPUB gerado: {x}': 'EPUB を作成しました：{x}',
+    'Não foi possível gerar o EPUB. {t}': 'EPUB を作成できませんでした。{t}',
+    'Não foi possível gerar o EPUB.': 'EPUB を作成できませんでした。',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'EPUB ライブラリを読み込めませんでした。接続を確認してください。',
+    'Não foi possível baixar o EPUB.': 'EPUB をダウンロードできませんでした。',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'このブラウザーでは自動翻訳を利用できません。EPUB は翻訳なしで作成されました。',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      '翻訳できませんでした（{t}）。EPUB は翻訳なしです。',
+    Sumário: '目次',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+      'Aprendendo Palavras を開き、「ファイルを復習」を選んでこの EPUB を選択してください。',
+    'Kit de estudo (EPUB + MP3)': '学習キット（EPUB + MP3）',
+    'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+      'EPUB をすぐにダウンロードし、続けて MP3 をダウンロードします。ファイル名はどちらも',
+    'Gerando o EPUB e preparando a voz…': 'EPUB を作成し、音声を準備中…',
+    'Traduzindo para o EPUB e preparando a voz…': 'EPUB 用に翻訳し、音声を準備中…',
+    'Kit de estudo pronto: EPUB e MP3 baixados.':
+      '学習キットの準備ができました。EPUB と MP3 をダウンロードしました。',
+    'Arraste arquivos EPUB aqui ou clique para escolher':
+      'EPUB ファイルをここにドロップするか、クリックして選択',
+    'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+      'アプリやほかのソースの EPUB · 複数ファイルを一度に',
+    'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+      'MP3 はスキップしました。キットの EPUB に内容と復習情報が含まれています。',
+    '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+      '音声ファイル {n} 件をスキップしました。キットの EPUB に内容と復習情報が含まれています。',
+    '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+      '「{x}」は EPUB です。すぐ下の EPUB エリアから開いてください。',
+    'Exportar EPUB combinado': '結合した EPUB をエクスポート',
+    'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+      '{m} 件のファイルから {n} 語をまとめた EPUB を作成しますか？',
+    'Gerar um único EPUB com {n} frases de {m} arquivos?':
+      '{m} 件のファイルから {n} 文をまとめた EPUB を作成しますか？',
+    'Gerar EPUB': 'EPUB を作成',
+    'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+      '「{x}」を開けませんでした。EPUB が破損している可能性があります。',
+    '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+      '「{x}」は有効な EPUB ではありません（構造を認識できません）。',
+    '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+      '「{x}」は DRM で保護されているため開けません。保護されていない EPUB を使ってください。',
+    '"{x}" não tem texto legível (pode conter só imagens).':
+      '「{x}」には読み取れるテキストがありません（画像のみの可能性があります）。',
+    '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+      '「{x}」は EPUB ファイルではありません。この形式は PDF とその他のファイルのエリアを使ってください。',
+    '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+      '“Number 3… window” — EPUB の一覧と音声を対応させます。',
+    'A numeração falada continua correspondendo à posição no EPUB.':
+      '読み上げる番号は EPUB 内の位置と一致します。',
+  },
+  'zh-CN': {
+    '📚 Exportar EPUB': '📚 导出 EPUB',
+    '📦 Exportar kit (EPUB + MP3)': '📦 导出学习包（EPUB + MP3）',
+    'Gerando EPUB…': '正在生成 EPUB…',
+    'EPUB gerado: {x}': '已生成 EPUB：{x}',
+    'Não foi possível gerar o EPUB. {t}': '无法生成 EPUB。{t}',
+    'Não foi possível gerar o EPUB.': '无法生成 EPUB。',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      '无法加载 EPUB 库。请检查网络连接。',
+    'Não foi possível baixar o EPUB.': '无法下载 EPUB。',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      '此浏览器不支持自动翻译。EPUB 已在无翻译的情况下生成。',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      '无法翻译（{t}）。EPUB 未包含翻译。',
+    Sumário: '目录',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+      '打开 Aprendendo Palavras，选择“复习文件”，然后选择此 EPUB。',
+    'Kit de estudo (EPUB + MP3)': '学习包（EPUB + MP3）',
+    'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+      '立即下载 EPUB，然后下载 MP3，两个文件的名称都是',
+    'Gerando o EPUB e preparando a voz…': '正在生成 EPUB 并准备语音…',
+    'Traduzindo para o EPUB e preparando a voz…': '正在为 EPUB 翻译并准备语音…',
+    'Kit de estudo pronto: EPUB e MP3 baixados.': '学习包已就绪：EPUB 和 MP3 已下载。',
+    'Arraste arquivos EPUB aqui ou clique para escolher': '将 EPUB 文件拖到此处或点击选择',
+    'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+      '本应用或其他来源的 EPUB · 可一次选择多个文件',
+    'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+      '已跳过 MP3：学习包中的 EPUB 已保存内容和复习信息。',
+    '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+      '已跳过 {n} 个音频文件：学习包中的 EPUB 已保存内容和复习信息。',
+    '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+      '“{x}”是 EPUB 文件。请使用下方的 EPUB 区域打开。',
+    'Exportar EPUB combinado': '导出合并的 EPUB',
+    'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+      '要用 {m} 个文件中的 {n} 个单词生成一个 EPUB 吗？',
+    'Gerar um único EPUB com {n} frases de {m} arquivos?':
+      '要用 {m} 个文件中的 {n} 个句子生成一个 EPUB 吗？',
+    'Gerar EPUB': '生成 EPUB',
+    'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+      '无法打开“{x}”。该 EPUB 可能已损坏。',
+    '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+      '“{x}”不是有效的 EPUB（无法识别结构）。',
+    '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+      '“{x}”受 DRM 保护，无法打开。请使用未加保护的 EPUB。',
+    '"{x}" não tem texto legível (pode conter só imagens).':
+      '“{x}”没有可读取的文本（可能只包含图片）。',
+    '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+      '“{x}”不是 EPUB 文件。此格式请使用 PDF 和其他文件区域。',
+    '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+      '“Number 3… window”——便于对照 EPUB 列表收听。',
+    'A numeração falada continua correspondendo à posição no EPUB.':
+      '朗读的编号仍对应 EPUB 中的位置。',
+  },
+  'ru-RU': {
+    '📚 Exportar EPUB': '📚 Экспортировать EPUB',
+    '📦 Exportar kit (EPUB + MP3)': '📦 Экспортировать учебный набор (EPUB + MP3)',
+    'Gerando EPUB…': 'Создание EPUB…',
+    'EPUB gerado: {x}': 'EPUB создан: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Не удалось создать EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Не удалось создать EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Не удалось загрузить библиотеку EPUB. Проверьте подключение.',
+    'Não foi possível baixar o EPUB.': 'Не удалось скачать EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'Автоперевод недоступен в этом браузере. EPUB создан без перевода.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Не удалось перевести ({t}). EPUB создан без перевода.',
+    Sumário: 'Содержание',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+      'Откройте Aprendendo Palavras, выберите «Повторить файл» и укажите этот EPUB.',
+    'Kit de estudo (EPUB + MP3)': 'Учебный набор (EPUB + MP3)',
+    'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+      'Сразу скачивает EPUB, а затем MP3 — оба файла с именем',
+    'Gerando o EPUB e preparando a voz…': 'Создание EPUB и подготовка голоса…',
+    'Traduzindo para o EPUB e preparando a voz…': 'Перевод для EPUB и подготовка голоса…',
+    'Kit de estudo pronto: EPUB e MP3 baixados.': 'Учебный набор готов: EPUB и MP3 скачаны.',
+    'Arraste arquivos EPUB aqui ou clique para escolher':
+      'Перетащите сюда файлы EPUB или нажмите, чтобы выбрать',
+    'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+      'EPUB из приложения или других источников · несколько файлов сразу',
+    'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+      'MP3 пропущен: EPUB из набора уже содержит материал и данные повторения.',
+    '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+      'Пропущено аудиофайлов: {n}. EPUB из наборов уже содержат материал и данные повторения.',
+    '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+      '«{x}» — это EPUB. Откройте его в области EPUB ниже.',
+    'Exportar EPUB combinado': 'Экспортировать объединённый EPUB',
+    'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+      'Создать один EPUB из {n} слов из {m} файлов?',
+    'Gerar um único EPUB com {n} frases de {m} arquivos?':
+      'Создать один EPUB из {n} фраз из {m} файлов?',
+    'Gerar EPUB': 'Создать EPUB',
+    'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+      'Не удалось открыть «{x}». Возможно, EPUB повреждён.',
+    '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+      '«{x}» не является корректным EPUB (структура не распознана).',
+    '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+      '«{x}» защищён DRM и не может быть открыт. Используйте EPUB без защиты.',
+    '"{x}" não tem texto legível (pode conter só imagens).':
+      'В «{x}» нет читаемого текста (возможно, только изображения).',
+    '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+      '«{x}» — не файл EPUB. Для этого формата используйте область PDF и других файлов.',
+    '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+      '“Number 3… window” — чтобы следить за аудио по списку в EPUB.',
+    'A numeração falada continua correspondendo à posição no EPUB.':
+      'Озвученные номера соответствуют позиции в EPUB.',
+  },
+  'it-IT': {
+    '📚 Exportar EPUB': '📚 Esporta EPUB',
+    '📦 Exportar kit (EPUB + MP3)': '📦 Esporta kit di studio (EPUB + MP3)',
+    'Gerando EPUB…': 'Generazione EPUB…',
+    'EPUB gerado: {x}': 'EPUB generato: {x}',
+    'Não foi possível gerar o EPUB. {t}': 'Impossibile generare l’EPUB. {t}',
+    'Não foi possível gerar o EPUB.': 'Impossibile generare l’EPUB.',
+    'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+      'Impossibile caricare la libreria EPUB. Controlla la connessione.',
+    'Não foi possível baixar o EPUB.': 'Impossibile scaricare l’EPUB.',
+    'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+      'La traduzione automatica non è disponibile in questo browser. L’EPUB è stato generato senza.',
+    'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+      'Impossibile tradurre ({t}). L’EPUB è senza traduzione.',
+    Sumário: 'Indice',
+    'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+      'Apri Aprendendo Palavras, scegli «Ripassa file» e seleziona questo EPUB.',
+    'Kit de estudo (EPUB + MP3)': 'Kit di studio (EPUB + MP3)',
+    'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+      'Scarica subito l’EPUB e poi l’MP3, entrambi con il nome',
+    'Gerando o EPUB e preparando a voz…': 'Generazione dell’EPUB e preparazione della voce…',
+    'Traduzindo para o EPUB e preparando a voz…':
+      'Traduzione per l’EPUB e preparazione della voce…',
+    'Kit de estudo pronto: EPUB e MP3 baixados.': 'Kit di studio pronto: EPUB e MP3 scaricati.',
+    'Arraste arquivos EPUB aqui ou clique para escolher':
+      'Trascina qui i file EPUB o fai clic per sceglierli',
+    'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+      'EPUB dell’app o di altre fonti · più file alla volta',
+    'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+      'L’MP3 è stato ignorato: l’EPUB del kit contiene già il contenuto e il ripasso.',
+    '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+      '{n} file audio ignorati: gli EPUB del kit contengono già il contenuto e il ripasso.',
+    '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+      '«{x}» è un EPUB. Usa l’area EPUB qui sotto per aprirlo.',
+    'Exportar EPUB combinado': 'Esporta EPUB combinato',
+    'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+      'Generare un unico EPUB con {n} parole da {m} file?',
+    'Gerar um único EPUB com {n} frases de {m} arquivos?':
+      'Generare un unico EPUB con {n} frasi da {m} file?',
+    'Gerar EPUB': 'Genera EPUB',
+    'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+      'Impossibile aprire «{x}». L’EPUB potrebbe essere danneggiato.',
+    '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+      '«{x}» non è un EPUB valido (struttura non riconosciuta).',
+    '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+      '«{x}» è protetto da DRM e non può essere aperto. Usa un EPUB senza protezione.',
+    '"{x}" não tem texto legível (pode conter só imagens).':
+      '«{x}» non contiene testo leggibile (potrebbe contenere solo immagini).',
+    '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+      '«{x}» non è un file EPUB. Usa l’area PDF e altri file per questo formato.',
+    '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+      '“Number 3… window” — per seguire l’audio nell’elenco dell’EPUB.',
+    'A numeração falada continua correspondendo à posição no EPUB.':
+      'La numerazione pronunciata corrisponde sempre alla posizione nell’EPUB.',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_EPUB)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 /** Telas internas, mensagens, estados e fluxos de exportação. */
 const ROTULOS_TELAS = {
   'en-US': {

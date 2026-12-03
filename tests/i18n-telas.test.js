@@ -32,7 +32,7 @@ const { definirNavegador } = await import('../js/core/nav.js');
 
 // Nomes próprios, siglas, formatos e unidades que ficam iguais em qualquer idioma.
 const UNIVERSAIS =
-  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
+  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|EPUB|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
 
 let raiz;
 let tela;

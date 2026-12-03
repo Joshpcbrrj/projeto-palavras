@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import {
   ErroImportacao,
   ORIGENS,
+  ehLinhaEspacada,
   extrairTextoPdf,
   interpretarJSON,
   interpretarPdf,
@@ -19,6 +20,16 @@ describe('importação de arquivos de texto e JSON', () => {
       titulo: 'minha aula de ingles',
     });
     expect(interpretarTexto('A short text.', '').titulo).toBe('Texto de estudo');
+  });
+
+  test('texto livre usa o idioma detectado no texto; sem certeza, o padrão', () => {
+    const portugues =
+      'O jovem saiu da casa paterna aos vinte anos, quando se sentiu capaz de enfrentar o mundo. Ele não tinha dinheiro, mas tinha coragem e um cavalo velho. Na estrada, encontrou muitos perigos e também alguns amigos.';
+    expect(interpretarTexto(portugues, 'livro.txt')).toMatchObject({
+      idioma: 'pt-BR',
+      idiomaOrigem: 'pt-BR',
+    });
+    expect(interpretarTexto('Olá.', 'curto.txt').idioma).toBe('en-US');
   });
 
   describe('importação de PDFs', () => {
@@ -49,6 +60,67 @@ describe('importação de arquivos de texto e JSON', () => {
       );
       expect(pdf.getPage).toHaveBeenNthCalledWith(1, 1);
       expect(pdf.getPage).toHaveBeenNthCalledWith(2, 2);
+    });
+
+    describe('PDFs com espaçamento entre letras', () => {
+      const item = (str, y, extra = {}) => ({ str, transform: [12, 0, 0, 12, 10, y], ...extra });
+      /** Página que responde como o pdf.js 2.x: itens combinados ou não, conforme a opção. */
+      const paginaEspacada = (combinados, separados) => ({
+        getTextContent: vi.fn((opcoes) =>
+          Promise.resolve({ items: opcoes?.disableCombineTextItems ? separados : combinados })
+        ),
+      });
+      const abrirPagina = (pagina) => extrairTextoPdf({ numPages: 1, getPage: async () => pagina });
+
+      test('ehLinhaEspacada reconhece letras separadas por espaços', () => {
+        expect(ehLinhaEspacada('O h o m e m e m o c i o n a l')).toBe(true);
+        expect(ehLinhaEspacada('C A P Í T U L O 9 — I N T E L I G Ê N C I A')).toBe(true);
+        expect(ehLinhaEspacada('5 6')).toBe(false);
+        expect(ehLinhaEspacada('O homem emocionalmente burro destrói tudo o que')).toBe(false);
+        expect(ehLinhaEspacada('a b c d e palavras longas aqui e ali')).toBe(false);
+      });
+
+      test('recupera as palavras, mesmo quando um fragmento cobre duas linhas', async () => {
+        const pagina = paginaEspacada(
+          [
+            item('5 6', 900),
+            item('O h o m e m b u r r o d e s t r ó i', 100, { hasEOL: true }),
+            item('t u d o o q u e c o n s t r ó i .', 80, { hasEOL: true }),
+            item('Linha normal, sem espaçamento.', 60, { hasEOL: true }),
+            item('u m a l i n h a q u e n ã o b a t e', 40),
+          ],
+          [
+            item('56', 900),
+            item('', 100, { hasEOL: true }),
+            item('O homem burro destrói', 100),
+            item('tudo o que constrói.', 100),
+            item('Linha normal, sem espaçamento.', 60),
+            item('outro texto', 40),
+          ]
+        );
+        await expect(abrirPagina(pagina)).resolves.toBe(
+          '5 6\nO homem burro destrói\ntudo o que constrói.\nLinha normal, sem espaçamento.\nu m a l i n h a q u e n ã o b a t e\n\n'
+        );
+        expect(pagina.getTextContent).toHaveBeenCalledTimes(2);
+      });
+
+      test('repetições seguem a ordem da página', async () => {
+        const pagina = paginaEspacada(
+          [item('a b c d e f', 100, { hasEOL: true }), item('a b c d e f', 80)],
+          [item('ab cd ef', 100), item('abc def', 80)]
+        );
+        await expect(abrirPagina(pagina)).resolves.toBe('ab cd ef\nabc def\n\n');
+      });
+
+      test('sem linhas espaçadas, ou com pdf.js que ignora a opção, nada muda', async () => {
+        const normal = paginaEspacada([item('Texto comum.', 100)], []);
+        await expect(abrirPagina(normal)).resolves.toBe('Texto comum.\n\n');
+        expect(normal.getTextContent).toHaveBeenCalledOnce();
+
+        const linhas = [item('O h o m e m b u r r o', 100)];
+        const novo = paginaEspacada(linhas, linhas);
+        await expect(abrirPagina(novo)).resolves.toBe('O h o m e m b u r r o\n\n');
+      });
     });
 
     test('abre PDFs com texto selecionável e libera o documento mesmo se a metadata falhar', async () => {

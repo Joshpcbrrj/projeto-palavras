@@ -12,6 +12,10 @@ import { settings } from './settings.js';
 
 export const AVISO_SEM_TRADUTOR =
   'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.';
+export const AVISO_SEM_TRADUTOR_EPUB =
+  'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.';
+
+const AVISOS_SEM_TRADUTOR = { PDF: AVISO_SEM_TRADUTOR, EPUB: AVISO_SEM_TRADUTOR_EPUB };
 
 const emPortugues = (idioma) => String(idioma || '').startsWith('pt');
 const mesmoIdioma = (a, b) => String(a || '').split('-')[0] === String(b || '').split('-')[0];
@@ -27,7 +31,13 @@ const mesmoIdioma = (a, b) => String(a || '').split('-')[0] === String(b || '').
  */
 export async function adicionarTraducao(
   pacote,
-  { conhecidas = new Map(), idiomaDestino = settings.get('idiomaDestino'), api, signal } = {}
+  {
+    conhecidas = new Map(),
+    idiomaDestino = settings.get('idiomaDestino'),
+    api,
+    signal,
+    formato = 'PDF',
+  } = {}
 ) {
   const idiomaOrigem = pacote.idiomaOrigem || pacote.idioma;
   const mesmoDestino = mesmoIdioma(pacote.idiomaDestino || IDIOMA_DESTINO_PADRAO, idiomaDestino);
@@ -59,7 +69,7 @@ export async function adicionarTraducao(
       traducao = pacoteAtual.itens.map((item) => conhecidas.get(item));
     } else {
       const tradutor = await obterTradutor({ idioma: idiomaOrigem, idiomaDestino, api });
-      if (!tradutor) return { pacote: pacoteAtual, aviso: AVISO_SEM_TRADUTOR };
+      if (!tradutor) return { pacote: pacoteAtual, aviso: AVISOS_SEM_TRADUTOR[formato] };
       if (pacoteAtual.tipo === TIPOS.TEXTO) {
         traducao = await traduzirTexto(pacoteAtual.texto, tradutor, { signal });
       } else {
@@ -75,7 +85,7 @@ export async function adicionarTraducao(
     console.error(erro);
     return {
       pacote: pacoteAtual,
-      aviso: `Não foi possível traduzir (${erro?.message || 'erro desconhecido'}). O PDF saiu sem a tradução.`,
+      aviso: `Não foi possível traduzir (${erro?.message || 'erro desconhecido'}). O ${formato} saiu sem a tradução.`,
     };
   }
 }
@@ -98,25 +108,23 @@ export function nomeBaseKit(dados, data = new Date()) {
 }
 
 /**
- * Gera e baixa o PDF de um material.
- * @param {object} dados campos de criarPacote ({ tipo, titulo, idioma, itens|texto, revisao, ... })
- * @param {object} [opcoes]
- * @param {boolean} [opcoes.traduzir] incluir a tradução no fim (padrão: preferência salva)
- * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
- * @param {string} [opcoes.nomeArquivo]
- * @param {(etapa: string) => void} [opcoes.aoEtapa]
- * @returns {Promise<{pacote: object, nome: string, aviso: string}>}
+ * Monta o pacote de um material para exportação (PDF ou EPUB): normaliza os dados,
+ * define os idiomas e acrescenta ou remove a tradução conforme a preferência.
+ * É a origem de dados comum a todos os formatos exportados.
+ * @param {object} dados campos de criarPacote
+ * @param {object} [opcoes] ver exportarMaterialPdf; `formato` ajusta o texto dos avisos
+ * @returns {Promise<{pacote: object, aviso: string}>}
  */
-export async function exportarMaterialPdf(
+export async function prepararPacoteExportacao(
   dados,
   {
     traduzir = settings.get('incluirTraducao'),
     idiomaDestino = settings.get('idiomaDestino'),
     conhecidas,
-    nomeArquivo,
     api,
     aoEtapa,
     signal,
+    formato = 'PDF',
   } = {}
 ) {
   let pacote = criarPacote(dados);
@@ -135,10 +143,26 @@ export async function exportarMaterialPdf(
       idiomaDestino,
       api,
       signal,
+      formato,
     }));
   } else if (pacote.traducao) {
     pacote = criarPacote({ ...pacote, traducao: undefined });
   }
+  return { pacote, aviso };
+}
+
+/**
+ * Gera e baixa o PDF de um material.
+ * @param {object} dados campos de criarPacote ({ tipo, titulo, idioma, itens|texto, revisao, ... })
+ * @param {object} [opcoes]
+ * @param {boolean} [opcoes.traduzir] incluir a tradução no fim (padrão: preferência salva)
+ * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
+ * @param {string} [opcoes.nomeArquivo]
+ * @param {(etapa: string) => void} [opcoes.aoEtapa]
+ * @returns {Promise<{pacote: object, nome: string, aviso: string}>}
+ */
+export async function exportarMaterialPdf(dados, { nomeArquivo, aoEtapa, ...opcoes } = {}) {
+  const { pacote, aviso } = await prepararPacoteExportacao(dados, { ...opcoes, aoEtapa });
   aoEtapa?.('Gerando PDF…');
   const nome = await exportarPdf(pacote, { nomeArquivo });
   return { pacote, nome, aviso };

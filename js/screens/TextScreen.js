@@ -33,9 +33,11 @@ import {
 } from '../ui/components.js';
 import {
   abrirKit,
+  abrirKitEpub,
   alternadorTraducao,
   atualizarAlternadorTraducao,
   botoesExportacao,
+  exportarEpubComBotao,
   exportarPdfComBotao,
   ligarAlternadorTraducao,
 } from '../ui/exportActions.js';
@@ -1359,6 +1361,13 @@ ${this.texto}</textarea
     });
     $('#btnKit', r).addEventListener('click', () => {
       if (exigirTexto()) abrirKit(dadosExportacao(), { aoGerarPdf: lembrarTraducao });
+    });
+    $('#btnKitEpub', r).addEventListener('click', () => {
+      if (exigirTexto()) abrirKitEpub(dadosExportacao(), { aoGerarEpub: lembrarTraducao });
+    });
+    $('#btnExportarEpub', r).addEventListener('click', async (e) => {
+      if (exigirTexto())
+        lembrarTraducao(await exportarEpubComBotao(e.currentTarget, dadosExportacao()));
     });
     $('#btnExportarTexto', r).addEventListener('click', async (e) => {
       if (exigirTexto())

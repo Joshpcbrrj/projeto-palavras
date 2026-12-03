@@ -41,7 +41,7 @@ describe('diálogo de exportação MP3', () => {
       {
         kit: {
           nomeBase: 'texto_reading_2026-10-18_09h05',
-          gerarPdf: async () => ({}),
+          gerarArquivo: async () => ({}),
         },
       }
     );
@@ -53,6 +53,26 @@ describe('diálogo de exportação MP3', () => {
     expect(dialogo.textContent).not.toContain('A voz do MP3 fala apenas inglês');
     expect(dialogo.querySelector('#mp3Velocidade')).not.toBeNull();
     expect(dialogo.querySelector('#mp3Repeticoes')).toBeNull();
+  });
+
+  test('apresenta o kit EPUB + MP3 com os textos do EPUB', () => {
+    abrirExportacaoMp3(
+      { tipo: 'frases', titulo: 'Trip', idioma: 'en-US', itens: ['Hello.'] },
+      {
+        kit: {
+          nomeBase: 'frases_trip_2026-12-03_10h00',
+          formato: 'EPUB',
+          gerarArquivo: async () => ({}),
+        },
+      }
+    );
+
+    const dialogo = document.querySelector('dialog');
+    expect(dialogo.querySelector('#mp3Titulo').textContent).toBe('📦 Kit de estudo (EPUB + MP3)');
+    expect(dialogo.textContent).toContain(
+      'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome frases_trip_2026-12-03_10h00'
+    );
+    expect(dialogo.textContent).not.toContain('PDF');
   });
 
   test('oferece uma voz para cada pessoa e velocidade ajustável em diálogos', () => {

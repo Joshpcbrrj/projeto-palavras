@@ -20,14 +20,40 @@ function opcoesVoz(selecionada) {
 }
 
 /**
+ * Textos do kit de estudo para cada formato do arquivo que acompanha o MP3.
+ * Sem kit, a numeração se refere ao PDF, como antes.
+ */
+const TEXTOS_KIT = {
+  PDF: {
+    titulo: '📦 Kit de estudo (PDF + MP3)',
+    ajuda: 'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome',
+    gerando: 'Gerando o PDF e preparando a voz…',
+    traduzindo: 'Traduzindo para o PDF e preparando a voz…',
+    pronto: 'Kit de estudo pronto: PDF e MP3 baixados.',
+    numerar: '“Number 3… window” — para acompanhar o áudio na lista do PDF.',
+    aleatorio: 'A numeração falada continua correspondendo à posição no PDF.',
+  },
+  EPUB: {
+    titulo: '📦 Kit de estudo (EPUB + MP3)',
+    ajuda: 'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome',
+    gerando: 'Gerando o EPUB e preparando a voz…',
+    traduzindo: 'Traduzindo para o EPUB e preparando a voz…',
+    pronto: 'Kit de estudo pronto: EPUB e MP3 baixados.',
+    numerar: '“Number 3… window” — para acompanhar o áudio na lista do EPUB.',
+    aleatorio: 'A numeração falada continua correspondendo à posição no EPUB.',
+  },
+};
+
+/**
  * Abre o diálogo de exportação.
  * @param {{tipo: string, titulo: string, idioma: string, itens?: string[], texto?: string}} conteudo
  * @param {object} [opcoes]
- * @param {{nomeBase: string, gerarPdf: (aoEtapa: (etapa: string) => void) => Promise<object>}} [opcoes.kit] modo "kit de estudo":
- *   baixa o PDF primeiro e depois o MP3, os dois com o mesmo nome
+ * @param {{nomeBase: string, formato?: 'PDF'|'EPUB', gerarArquivo: (aoEtapa: (etapa: string) => void) => Promise<object>}} [opcoes.kit] modo "kit de estudo":
+ *   baixa o PDF (ou EPUB) primeiro e depois o MP3, os dois com o mesmo nome
  */
 export function abrirExportacaoMp3(conteudo, { kit } = {}) {
-  let pdfPronto = false;
+  let arquivoPronto = false;
+  const textosKit = TEXTOS_KIT[kit?.formato] || TEXTOS_KIT.PDF;
   const prefs = settings.carregar();
   const estado = {
     ...prefs.mp3,
@@ -47,7 +73,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
   el.setAttribute('aria-labelledby', 'mp3Titulo');
   document.body.appendChild(el);
 
-  const rotuloGerar = () => (kit && !pdfPronto ? '📦 Gerar kit' : '🎵 Gerar MP3');
+  const rotuloGerar = () => (kit && !arquivoPronto ? '📦 Gerar kit' : '🎵 Gerar MP3');
 
   const desenhar = () => {
     const segmentos = planejarAudio(conteudo, {
@@ -63,11 +89,11 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       el,
       html`
         <div class="dialogo__conteudo">
-          <h2 id="mp3Titulo" class="dialogo__titulo">${kit ? '📦 Kit de estudo (PDF + MP3)' : '🎵 Exportar áudio (MP3)'}</h2>
+          <h2 id="mp3Titulo" class="dialogo__titulo">${kit ? textosKit.titulo : '🎵 Exportar áudio (MP3)'}</h2>
           <p class="dialogo__mensagem">${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatarDuracao(duracaoEstimada)} · MP3 ≈ ${tamanhoEstimadoMb.toFixed(1)} MB</p>
           ${
             kit
-              ? html`<p class="campo__ajuda">Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome <strong>${kit.nomeBase}</strong>, para ficarem juntos na pasta.</p>`
+              ? html`<p class="campo__ajuda">${textosKit.ajuda} <strong>${kit.nomeBase}</strong>, para ficarem juntos na pasta.</p>`
               : ''
           }
 
@@ -134,13 +160,13 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
               ${alternador({
                 id: 'mp3Numerar',
                 rotulo: 'Falar o número de cada item',
-                ajuda: '“Number 3… window” — para acompanhar o áudio na lista do PDF.',
+                ajuda: textosKit.numerar,
                 marcado: estado.numerar,
               })}
               ${alternador({
                 id: 'mp3Aleatorio',
                 rotulo: 'Reproduzir em ordem aleatória',
-                ajuda: 'A numeração falada continua correspondendo à posição no PDF.',
+                ajuda: textosKit.aleatorio,
                 marcado: estado.aleatorio,
               })}
               ${alternador({
@@ -307,19 +333,17 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     if (estado.ouvirAoGerar) previa = new OuvirEnquantoGera();
     let motor;
     try {
-      if (kit && !pdfPronto) {
-        $('#mp3Status', el).textContent = 'Gerando o PDF e preparando a voz…';
-        // A voz (10–30 s para carregar) é preparada enquanto o PDF é gerado.
+      if (kit && !arquivoPronto) {
+        $('#mp3Status', el).textContent = textosKit.gerando;
+        // A voz (10–30 s para carregar) é preparada enquanto o PDF/EPUB é gerado.
         criarMotor()
           .carregar()
           .catch(() => {}); // o erro, se houver, aparece de novo em gerarMp3
-        await kit.gerarPdf((etapa) => {
+        await kit.gerarArquivo((etapa) => {
           $('#mp3Status', el).textContent =
-            etapa === 'Traduzindo…'
-              ? 'Traduzindo para o PDF e preparando a voz…'
-              : 'Gerando o PDF e preparando a voz…';
+            etapa === 'Traduzindo…' ? textosKit.traduzindo : textosKit.gerando;
         });
-        pdfPronto = true; // se o MP3 for cancelado, tentar de novo não repete o PDF
+        arquivoPronto = true; // se o MP3 for cancelado, tentar de novo não repete o arquivo
       }
       motor = dispositivo ? criarMotor({ dispositivo }) : criarMotor();
       const resultado = await gerarMp3(conteudo, {
@@ -362,7 +386,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       // Ao tocar o arquivo pronto, a prévia (se ainda estiver tocando) para.
       $('audio', area).addEventListener('play', pararPrevia);
       $('#mp3Progresso', el).hidden = true;
-      toast.sucesso(kit ? 'Kit de estudo pronto: PDF e MP3 baixados.' : 'Áudio MP3 gerado.');
+      toast.sucesso(kit ? textosKit.pronto : 'Áudio MP3 gerado.');
     } catch (erro) {
       pararPrevia();
       const progresso = $('#mp3Progresso', el);
