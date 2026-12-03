@@ -220,16 +220,19 @@ flowchart LR
 
 - O incremento segue o Caderno em JSON (opção "b"), e não a edição direta de cada PDF/EPUB de material avulso. Os PDFs/EPUBs de material que a pessoa já tem não ficam perdidos: eles podem ser convertidos em Caderno (P5b).
 - PDF e EPUB são equivalentes: o que um faz no Caderno, o outro também faz.
-
-**Decisões pendentes (resolver antes da etapa indicada):**
-
-- **Antes de P4:** o tamanho máximo do JSON embutido. Medir com um Caderno grande (por exemplo, 50 sessões de texto longo) e definir o que acontece acima do limite: avisar e oferecer só o JSON, ou outra forma de embutir.
-- **Antes de P5:** se a remoção de itens guarda um registro (por exemplo, "removidos nesta versão") ou apaga de vez.
-- **Antes de P5:** o padrão de nome dos arquivos de cada versão (sugestão: `caderno_<titulo>_v<numero>_<data>.json`, `.pdf` e `.epub`).
+- **Tamanho do JSON embutido (P4c): o maior possível.** O app não impõe limite: o PDF e o EPUB levam o JSON inteiro. Na P4, medir o teto real de cada formato com um Caderno grande (por exemplo, 50 sessões de texto longo), guardar o JSON no lugar do arquivo que comporta mais dados e registrar o teto medido em `docs/FORMATO-CADERNO.md`. Se um Caderno passar do que o formato aguenta, o JSON continua disponível para download e a pessoa é avisada (P7).
+- **Itens removidos (P5d): apagados de vez.** A nova versão não guarda registro dos itens removidos. O arquivo da versão anterior, que a pessoa já tem, continua com eles.
+- **Nome dos arquivos: o mesmo padrão da exportação de PDF** (`nomeArquivoPdf`): `<prefixo>_<título>_<AAAA-MM-DD>_<HHhMM>.<extensão>`, com o título reduzido por `slug` (até 30 caracteres) e a data e hora de `carimboArquivo`.
+  - Caderno (JSON, PDF e EPUB), prefixo `caderno_`. Exemplo: `caderno_ingles-basico_2026-12-03_18h56.json`, `.pdf` e `.epub`. Os arquivos da mesma versão têm o mesmo nome-base, como no kit PDF + MP3.
+  - Progresso de uma sessão avulsa (P1), prefixo `progresso_`. Exemplo: `progresso_palavras-de-03-12-2026_2026-12-03_18h56.json`.
+  - O número da versão (`versaoConteudo`) fica dentro do arquivo, e não no nome: a data e a hora já distinguem as versões.
 
 - [ ] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao` para migrações futuras. Documentar em `docs/FORMATO-PROGRESSO.md`.
 - [x] **P2 — Exportação EPUB.** Modos Texto, Frases e Palavras, com o mesmo título, idioma e metadados do PDF. Biblioteca escolhida após comparação documentada. Processamento no navegador. Só começa depois de confirmar que EPUB entra no plano. Entregue na versão 3.13.0 com fflate; comparação em `docs/FORMATO-EPUB.md`; estrutura conferida em `tests/epub-exporter.test.js` e com o EPUBCheck 5.4.0. O EPUB também é reaberto pelo app (pacote no OPF, área própria na tela Revisar), com ida e volta conferida em `tests/epub-importer.test.js`.
   - [ ] Conferir a leitura em e-readers e aplicativos reais (Kindle, Kobo, Apple Books, Google Play Livros).
+  - [ ] Conferir visualmente a área de EPUB da tela Revisar e os botões novos (EPUB, kit EPUB + MP3, EPUB combinado) nos temas claro e escuro e em tela de celular.
+  - [ ] Revisar com falantes nativos os textos novos do EPUB nos oito idiomas da interface (junto com a revisão pendente da Etapa 5).
+  - [ ] Avaliar o `toc.ncx` (sumário do EPUB 2) só se algum leitor real não mostrar o sumário do EPUB 3.
 - [ ] **P3 — Modelo do Caderno em JSON.** Metadados (`versao`, `id`, `titulo`, `idioma`, `criador`, `imagemCapa`, `dataCriacao`, `dataAtualizacao`) e sessões (`id`, `modo`, `titulo`, `dataCriacao`, `dataRevisao`, `etapaRevisao`, `conteudo`). Funções puras em `js/study/caderno.js`. Reutiliza `ETAPAS_REVISAO = [1, 3, 7, 14, 30, 60]` de `js/config.js`. Documentar em `docs/FORMATO-CADERNO.md`.
   - [ ] **P3a — Conteúdo da sessão no formato do pacote atual.** O `conteudo` de cada sessão usa o mesmo pacote de `js/pdf/format.js` (itens, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Assim não surge um segundo modelo de material, e o progresso de cada item continua existindo dentro do Caderno.
   - [ ] **P3b — Versão do conteúdo.** Campo `versaoConteudo` (começa em 1 e soma 1 a cada incremento), separado de `versao`, que é a versão do formato. A `dataAtualizacao` muda junto.
@@ -330,6 +333,12 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 - [ ] **Apagar branches já mescladas:** nove branches estão inteiras na `main`, no computador e no GitHub: `feat/demo-pdf-doacao`, `test/raise-coverage`, `fix/ci-branch-coverage`, `fix/codecov-upload-token`, `feat/criar-textos-mp3`, `feat/escuta-ativa-vocabulario`, `feat/material-de-estudo`, `refactor/v3` e `simplificacao`. Há ainda duas branches antigas do Dependabot no GitHub, a conferir antes de apagar.
 - [x] **Remover `raw()`:** removido na versão 3.12.1.
 - [ ] **Subir a versão a cada publicação:** manter `package.json`, `js/config.js` e `sw.js` sincronizados para que quem tem o app instalado receba a atualização.
+
+**Rodada do EPUB e das bibliotecas de PDF (versão 3.13.0, 03/12/2026):**
+
+- [ ] **Publicar as mudanças de `fix/bibliotecas-pdf`:** estão em "[Não lançado]" no `CHANGELOG.md`. Ao publicar, subir a versão (por exemplo, 3.13.1) nos três arquivos, para que os aparelhos com o app instalado recebam o jsPDF 4.2.1 e a proteção do pdf.js.
+- [ ] **Tirar do README a promessa de uso offline:** o item "Funciona como PWA" diz que a interface e os recursos ficam disponíveis offline, e a seção de privacidade cita "uso offline". Isso contradiz o princípio 6. Reescrever como cache de otimização, sem promessa, e conferir o mesmo termo em `docs/ARQUITETURA.md`.
+- [ ] **Merge na ordem certa:** os PRs desta rodada são empilhados: `feat/export-epub` → `fix/bibliotecas-pdf` → `docs/plano-caderno-incremento`. Mesclar nessa ordem e apagar as branches depois.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
 
