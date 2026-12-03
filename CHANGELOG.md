@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.12.1] - 2026-12-03
+
+### Corrigido
+
+- Textos das telas internas, estados, mensagens e fluxos de exportação que continuavam em português passam a seguir o idioma da interface nos oito idiomas, inclusive os montados com números e nomes. As traduções novas ainda não passaram por revisão de falantes nativos.
+- O PDF combinado da tela de revisão usa os rótulos no idioma da interface.
+- O material do usuário em opções do quiz, ditado, lacuna, vocabulário capturado e listas não é mais alcançado pela tradução da interface.
+
+### Removido
+
+- Helper `raw()` de `js/core/dom.js`, sem uso no código da aplicação.
+
 ## [3.12.0] - 2026-12-03
 
 ### Adicionado

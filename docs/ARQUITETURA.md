@@ -48,6 +48,10 @@ index.html
 
 No modo Frases, `StudySession` pode aguardar um avanço manual. A tela toca a frase sob demanda, revela o texto depois da tentativa e guarda a classificação “entendi” ou “revisar” apenas na sessão. A exportação pode incluir as frases marcadas para revisão.
 
+### Idioma da interface
+
+O português é o texto de origem. `services/i18n.js` mantém um catálogo por idioma e traduz o DOM conforme ele muda. Frases montadas com valores usam chaves com marcadores, como `Frase {atual} de {total}`: o valor `{t}` também é traduzido, e os demais são mantidos como vieram. Conteúdo do usuário fica fora da tradução com o atributo `data-i18n-ignore`; instruções do app escritas dentro de uma área ignorada precisam chamar `traduzir()` diretamente. Os rótulos do PDF seguem `idiomaInterface` do pacote. `tests/i18n-telas.test.js` e `tests/pdf-idiomas.test.js` acusam textos sem tradução.
+
 ### PDF e revisão
 
 `services/export.js` monta um pacote validado por `pdf/format.js` e o envia ao `pdf/exporter.js`. O documento visível contém o material e a agenda; os metadados embutidos preservam os dados estruturados — incluindo contexto, significado, nota e progresso opcional por item — para uma reabertura fiel. A tradução é opcional e usa a API nativa do navegador quando suportada. O app não mantém uma biblioteca, histórico ou agenda local.

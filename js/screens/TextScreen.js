@@ -498,8 +498,8 @@ ${this.texto}</textarea
           <ol class="lista-itens" id="vocabCapturas">
             ${this.palavrasCapturadas.map(
               (palavra, i) => html`<li class="captura-vocabulario__item">
-                <strong>${palavra}</strong>
-                <p class="texto-suave texto-pequeno">${this.contextosCapturados[i]}</p>
+                <strong data-i18n-ignore>${palavra}</strong>
+                <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.contextosCapturados[i]}</p>
                 <div class="acoes">
                   <a
                     class="btn btn--fantasma btn--pequeno"
@@ -522,7 +522,7 @@ ${this.texto}</textarea
           </ol>
           <div class="cloze-pratica" id="clozePratica" hidden>
             <h4 class="secao__titulo">Complete a lacuna</h4>
-            <p id="clozeFrase" class="cloze-pratica__frase"></p>
+            <p id="clozeFrase" class="cloze-pratica__frase" data-i18n-ignore></p>
             <div class="campo">
               <label class="campo__rotulo" for="clozeResposta">Sua resposta</label>
               <input id="clozeResposta" class="input" autocomplete="off" />
@@ -996,8 +996,8 @@ ${this.texto}</textarea
       lista,
       html`${this.palavrasCapturadas.map(
         (palavra, i) => html`<li class="captura-vocabulario__item">
-          <strong>${palavra}</strong>
-          <p class="texto-suave texto-pequeno">${this.contextosCapturados[i]}</p>
+          <strong data-i18n-ignore>${palavra}</strong>
+          <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.contextosCapturados[i]}</p>
           <div class="acoes">
             <a
               class="btn btn--fantasma btn--pequeno"

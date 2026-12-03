@@ -3,7 +3,6 @@
  *
  * `html` é uma template tag que escapa automaticamente todos os valores interpolados,
  * evitando injeção de HTML com textos vindos do usuário ou de arquivos importados.
- * Use `raw()` apenas para trechos de HTML que o próprio app gerou.
  */
 
 class SafeHtml {
@@ -20,10 +19,6 @@ const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&
 
 export function escapeHtml(valor) {
   return String(valor ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
-}
-
-export function raw(valor) {
-  return valor instanceof SafeHtml ? valor : new SafeHtml(String(valor ?? ''));
 }
 
 function serializar(valor) {

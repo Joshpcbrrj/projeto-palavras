@@ -27,6 +27,7 @@ import {
 } from '../core/utils.js';
 import { speaker } from '../audio/index.js';
 import { criarRevisao, proximaRevisao, statusRevisao, tituloPadrao } from '../pdf/format.js';
+import { traduzir } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
 import { ESTADOS_SESSAO, StudySession } from '../study/session.js';
 import { extrairFrases, extrairPalavras } from '../text/extract.js';
@@ -961,6 +962,7 @@ ${this.texto}</textarea
       $('#btnRevelar', r).addEventListener('click', () => {
         if (!this.escutaProntaParaRevelar) return;
         this.escutaRevelada = true;
+        this.instrucaoCartao = null;
         $('#flashcardTexto', r).textContent = s.itemAtual;
         $('#escutaAtivaMarcacoes', r).hidden = false;
         $('#escutaAtivaMarcacoes [data-escuta="entendi"]', r).focus();
@@ -1012,6 +1014,10 @@ ${this.texto}</textarea
       }
     });
 
+    this.eventos.on(document, 'idioma-interface-alterado', (e) =>
+      this.mostrarInstrucaoCartao(this.instrucaoCartao, e.detail.idioma)
+    );
+
     if (s.vistos.size) this.mostrarItem(s.itemAtual, s.indice, s.total);
     this.atualizarEstado(s.estado);
   }
@@ -1021,11 +1027,11 @@ ${this.texto}</textarea
     const texto = $('#flashcardTexto', this.raiz);
     if (!texto) return;
     texto.hidden = this.modoQuiz;
-    texto.textContent = this.modoDitado
-      ? 'Ouça a frase e digite o que entendeu.'
-      : this.tipo === TIPOS.PALAVRAS
-        ? item.toLocaleUpperCase(this.config.idioma)
-        : item;
+    this.mostrarInstrucaoCartao(this.modoDitado ? 'Ouça a frase e digite o que entendeu.' : null);
+    if (!this.instrucaoCartao) {
+      texto.textContent =
+        this.tipo === TIPOS.PALAVRAS ? item.toLocaleUpperCase(this.config.idioma) : item;
+    }
     texto.dataset.tamanho =
       item.length > 120 ? 'pp' : item.length > 60 ? 'p' : item.length > 14 ? 'm' : 'g';
     texto.classList.remove('flashcard__texto--entrada');
@@ -1048,7 +1054,7 @@ ${this.texto}</textarea
       this.escutaRevelada = false;
       $('#btnOuvir', this.raiz).textContent =
         `🔊 Ouvir ${IDIOMAS[this.config.idioma]?.bandeira || ''}`;
-      texto.textContent = 'Ouça a frase e tente compreendê-la.';
+      this.mostrarInstrucaoCartao('Ouça a frase e tente compreendê-la.');
       $('#btnRevelar', this.raiz).disabled = true;
       $('#btnRevelar', this.raiz).setAttribute('aria-expanded', 'false');
       $('#escutaAtivaMarcacoes', this.raiz).hidden = true;
@@ -1071,6 +1077,13 @@ ${this.texto}</textarea
     }
   }
 
+  /** Instrução do app dentro do cartão, que o tradutor automático não alcança. */
+  mostrarInstrucaoCartao(instrucao, idioma) {
+    this.instrucaoCartao = instrucao;
+    const cartao = $('#flashcardTexto', this.raiz);
+    if (cartao && instrucao) cartao.textContent = traduzir(instrucao, idioma);
+  }
+
   perguntaQuiz(item) {
     if (this.direcaoQuiz === 'palavra-significado') {
       return `Qual é o significado de ${item.toLocaleUpperCase(this.config.idioma)}?`;
@@ -1085,7 +1098,7 @@ ${this.texto}</textarea
       opcoes,
       html`${this.quizOpcoes.map(
         (opcao, indice) => html`
-          <button type="button" class="btn btn--secundario" data-quiz-opcao="${indice}">
+          <button type="button" class="btn btn--secundario" data-quiz-opcao="${indice}" data-i18n-ignore>
             ${opcao.rotulo}
           </button>
         `
@@ -1170,6 +1183,7 @@ ${this.texto}</textarea
           if (indice) linha.append(document.createTextNode(' '));
           const trecho = document.createElement('span');
           trecho.className = `ditado-pratica__palavra ditado-pratica__palavra--${estados[indice]}`;
+          trecho.dataset.i18nIgnore = '';
           trecho.textContent = palavra;
           linha.append(trecho);
         });

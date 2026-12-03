@@ -1935,6 +1935,2754 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_APOIO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Telas internas, mensagens, estados e fluxos de exportação. */
+const ROTULOS_TELAS = {
+  'en-US': {
+    Material: 'Material',
+    Configurar: 'Set up',
+    Estudar: 'Study',
+    Resultado: 'Result',
+    'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+      'Paste a text full of sentences. Each one is split by punctuation or line breaks.',
+    'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+      'Paste one word per line or separate them with spaces. Repeated words are added once.',
+    '{n} palavra encontrada(s), sem repetições.': 'Words found: {n}, no duplicates.',
+    '{n} palavras encontrada(s), sem repetições.': 'Words found: {n}, no duplicates.',
+    '{n} frase encontrada(s), sem repetições.': 'Sentences found: {n}, no duplicates.',
+    '{n} frases encontrada(s), sem repetições.': 'Sentences found: {n}, no duplicates.',
+    'Nenhuma palavra encontrada.': 'No words found.',
+    'Nenhuma frase encontrada.': 'No sentences found.',
+    'Tem um PDF exportado pelo app? Use': 'Have a PDF exported by the app? Use',
+    'Revisar arquivo': 'Review file',
+    'para retomar o estudo.': 'to resume studying.',
+    'Quantidade:': 'Quantity:',
+    'de {n}': 'of {n}',
+    'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+      'Listen to each sentence, try to understand it, and mark whether you got it or want to review.',
+    'Modo shadowing': 'Shadowing mode',
+    'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+      'Listen without seeing the sentence; when it ends you can repeat, reveal, or continue without rating.',
+    'Modo ditado': 'Dictation mode',
+    'Ouça a frase, digite o que entendeu e compare com o original.':
+      'Listen to the sentence, type what you heard, and compare it with the original.',
+    'Quiz de reconhecimento': 'Recognition quiz',
+    'Use os significados do arquivo; serão exibidas até quatro opções.':
+      'Uses the meanings in the file; up to four options are shown.',
+    'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+      'To use the quiz, add meanings to at least two words.',
+    'Direção do quiz': 'Quiz direction',
+    'voz, repetição, velocidade, pausa e ordem': 'voice, repetition, speed, pause, and order',
+    Áudio: 'Audio',
+    Sessão: 'Session',
+    'Falar cada palavra automaticamente': 'Speak each word automatically',
+    'Falar cada frase automaticamente': 'Speak each sentence automatically',
+    'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+      'You can also listen at any time with the 🔊 button.',
+    'Repetir a pronúncia': 'Repeat pronunciation',
+    'Pausa entre repetições': 'Pause between repetitions',
+    'Pausa entre palavras (segundos)': 'Pause between words (seconds)',
+    'Pausa entre frases (segundos)': 'Pause between sentences (seconds)',
+    'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+      'With audio on, the pause starts after pronunciation ends.',
+    'Ordem aleatória': 'Random order',
+    'Embaralhar ajuda a memorizar sem depender da sequência.':
+      'Shuffling helps you memorise without relying on the sequence.',
+    Voltar: 'Back',
+    'Editar texto': 'Edit text',
+    'Iniciar estudo': 'Start studying',
+    '— {n} palavras': '— words: {n}',
+    '— {n} frases': '— sentences: {n}',
+    '≈ {d} para {n} palavras': '≈ {d} for {n} word(s)',
+    '≈ {d} para {n} frases': '≈ {d} for {n} sentence(s)',
+    'Nenhuma palavra selecionada tem significado para o quiz.':
+      'None of the selected words has a meaning for the quiz.',
+    'Não há uma voz compatível com este idioma neste dispositivo.':
+      'There is no voice for this language on this device.',
+    'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+      'Audio finished. Repeat aloud or reveal the sentence whenever you like.',
+    'Áudio concluído. Revele a frase quando quiser.':
+      'Audio finished. Reveal the sentence whenever you like.',
+    'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+      'Could not play the audio. You can reveal the sentence or check the selected voice.',
+    'Não foi possível reproduzir a frase: {t}': 'Could not play the sentence: {t}',
+    'Ouvir novamente {x}': 'Listen again {x}',
+    'Ouvir {x}': 'Listen {x}',
+    'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+      'This session’s progress exists only on this page. Export a new PDF before leaving to save it in the file.',
+    'Preparando…': 'Preparing…',
+    'Ouvir (Enter)': 'Listen (Enter)',
+    'Revelar frase': 'Reveal sentence',
+    Entendi: 'I got it',
+    'Preciso revisar': 'Need to review',
+    'Continuar sem classificar': 'Continue without rating',
+    'Ouça a frase e digite o que entendeu.': 'Listen to the sentence and type what you understood.',
+    'Ouça a frase e tente compreendê-la.': 'Listen to the sentence and try to understand it.',
+    'Sua resposta': 'Your answer',
+    'Sua resposta:': 'Your answer:',
+    'Original:': 'Original:',
+    Comparar: 'Compare',
+    'Revelar resposta': 'Reveal answer',
+    Anterior: 'Previous',
+    'Anterior (←)': 'Previous (←)',
+    Pausar: 'Pause',
+    'Pausar (Espaço)': 'Pause (Space)',
+    Continuar: 'Continue',
+    'Continuar (Espaço)': 'Continue (Space)',
+    Próximo: 'Next',
+    'Próximo (→)': 'Next (→)',
+    Encerrar: 'End',
+    'Encerrar (Esc)': 'End (Esc)',
+    'Áudio automático': 'Automatic audio',
+    'pausar ·': 'pause ·',
+    'navegar ·': 'navigate ·',
+    'ouvir ·': 'listen ·',
+    encerrar: 'end',
+    'Marque sua compreensão para continuar.': 'Rate your understanding to continue.',
+    Estudando: 'Studying',
+    Pausado: 'Paused',
+    Pronto: 'Ready',
+    'Qual é o significado de {x}?': 'What does {x} mean?',
+    'Qual palavra corresponde a “{x}”?': 'Which word matches “{x}”?',
+    'Correto!': 'Correct!',
+    'Resposta correta: {x}': 'Correct answer: {x}',
+    'Digite o que você ouviu antes de comparar.': 'Type what you heard before comparing.',
+    'Resposta revelada.': 'Answer revealed.',
+    'Corretas: {a} · Ausentes: {b} · Incorretas: {m}':
+      'Correct: {a} · Missing: {b} · Incorrect: {m}',
+    'Estudo concluído!': 'Study complete!',
+    'Sessão encerrada': 'Session ended',
+    'palavras estudadas': 'words studied',
+    'frases estudadas': 'sentences studied',
+    'Entendi:': 'Understood:',
+    '· Para revisar:': '· To review:',
+    'de estudo': 'of study',
+    'Baixe um novo PDF para guardar a próxima revisão:':
+      'Download a new PDF to save the next review:',
+    'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+      'Choose a PDF + MP3 kit, PDF only, or audio only. The app does not keep your materials between visits.',
+    'Incluir no PDF': 'Include in PDF',
+    'Para revisar ({n})': 'To review ({n})',
+    'Entendi ({n})': 'Understood ({n})',
+    'Estudadas ({n})': 'Studied ({n})',
+    'Todas ({n})': 'All ({n})',
+    'Incluir seção “Minhas palavras importantes” no PDF':
+      'Include a “My important words” section in the PDF',
+    'Marque palavras ou frases importantes na lista de estudo.':
+      'Mark important words or sentences in the study list.',
+    'Exportar TSV para Anki': 'Export TSV for Anki',
+    'Estudar de novo': 'Study again',
+    'Ver palavras': 'View words',
+    'Ver frases': 'View sentences',
+    'Ocultar palavras': 'Hide words',
+    'Ocultar frases': 'Hide sentences',
+    'Novo estudo': 'New study',
+    'Marcar como favorito': 'Add to favourites',
+    'Remover dos favoritos': 'Remove from favourites',
+    'Marcar como favorito: {x}': 'Add to favourites: {x}',
+    'Remover dos favoritos: {x}': 'Remove from favourites: {x}',
+    'Significado e nota': 'Meaning and note',
+    'Ex.: Viagem a Lisboa': 'E.g.: Trip to Lisbon',
+    '{n} palavras · {m} frases · ≈ {d} de leitura':
+      'Words: {n} · Sentences: {m} · ≈ {d} reading time',
+    '{n} traduções alinhadas ao texto.': 'Translations aligned with the text: {n}.',
+    'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+      'Enter exactly {n} non-empty line(s), one per sentence.',
+    'Digite ou cole um texto antes de ouvir.': 'Type or paste a text before listening.',
+    'Digite ou cole um texto primeiro.': 'Type or paste a text first.',
+    'Fonte:': 'Source:',
+    'Ouvir frase {n}: {x}': 'Listen to sentence {n}: {x}',
+    'Ouvir frase {n}, marcada para revisar: {x}': 'Listen to sentence {n}, marked for review: {x}',
+    'Ouvir tradução': 'Listen to translation',
+    '{n} frase(s) marcada(s) para destacar no PDF.':
+      'Sentences marked to highlight in the PDF: {n}.',
+    'Estudar palavras capturadas ({n})': 'Study captured words ({n})',
+    'Selecione uma palavra ou expressão dentro de uma frase.':
+      'Select a word or expression within a sentence.',
+    'Pronta para guardar: {x}': 'Ready to save: {x}',
+    '{x} já foi capturada.': '{x} is already saved.',
+    '{x} adicionada com a frase de origem.': '{x} added with its source sentence.',
+    Dicionário: 'Dictionary',
+    'Treinar cloze': 'Practise cloze',
+    'Ouvir frase': 'Listen to sentence',
+    Verificar: 'Check',
+    'Fechar exercício': 'Close exercise',
+    'Ainda não. Tente de novo ou revele a resposta.': 'Not yet. Try again or reveal the answer.',
+    'Digite uma resposta antes de verificar.': 'Type an answer before checking.',
+    'Resposta: {x}': 'Answer: {x}',
+    'Frase anterior (←)': 'Previous sentence (←)',
+    'Ouvir (Espaço)': 'Listen (Space)',
+    'Próxima frase (→)': 'Next sentence (→)',
+    'Parar (Esc)': 'Stop (Esc)',
+    'A escada usa estas velocidades sem alterar a velocidade geral.':
+      'The ladder uses these speeds without changing the general speed.',
+    'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+      'Mark A before B; the end must be at or after the start.',
+    'Início A marcado na frase {n}.': 'Start A marked at sentence {n}.',
+    'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+      'Repeating sentences {a}–{b}. Press Escape or turn it off to exit.',
+    'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+      'Select a passage in the text before starting A–B repeat.',
+    'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+      'Repeating the selected passage. Press Escape or turn off repeat to exit.',
+    'Repetição A–B desativada.': 'A–B repeat turned off.',
+    'Selecione uma frase válida para treinar.': 'Select a valid sentence to practise.',
+    'Não há uma palavra adequada nesta frase para criar a lacuna.':
+      'This sentence has no suitable word for a blank.',
+    'Não foi possível ocultar a palavra selecionada nesta frase.':
+      'Could not hide the selected word in this sentence.',
+    'Não foi possível reproduzir a frase neste dispositivo.':
+      'Could not play the sentence on this device.',
+    'Ocultar texto': 'Hide text',
+    'Lendo…': 'Reading…',
+    'Leitura concluída': 'Reading finished',
+    'Não foi possível reproduzir o áudio': 'Could not play the audio',
+    'Escada · {x}': 'Ladder · {x}',
+    'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+      'The browser could not play the voice. Check that voices for this language are installed.',
+    'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+      'Reading finished. When you download a new PDF, the next review will be {d}.',
+    'Nenhuma palavra encontrada no texto.': 'No words found in the text.',
+    'Nenhuma frase encontrada no texto.': 'No sentences found in the text.',
+    'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+      'Open PDFs from the app or other PDFs with selectable text, TXT/MD files, or JSON backups. Scanned PDFs without selectable text are not supported.',
+    'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+      'PDF, TXT, MD, or JSON · several files at once',
+    'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+      'Open an exported PDF to resume a review, or a PDF with selectable text to study its content.',
+    'Arquivos abertos ({n})': 'Open files ({n})',
+    'Limpar lista': 'Clear list',
+    'Combinar palavras · {t}': 'Combine words · {t}',
+    'Combinar frases · {t}': 'Combine sentences · {t}',
+    'palavras únicas em {n} arquivos.': 'unique words across {n} files.',
+    'frases únicas em {n} arquivos.': 'unique sentences across {n} files.',
+    'Estudar todas': 'Study all',
+    'Exportar PDF combinado': 'Export combined PDF',
+    'Gerar um único PDF com {n} palavras de {m} arquivos?':
+      'Create a single PDF with {n} words from {m} files?',
+    'Gerar um único PDF com {n} frases de {m} arquivos?':
+      'Create a single PDF with {n} sentences from {m} files?',
+    'Gerar PDF': 'Create PDF',
+    Confirmar: 'Confirm',
+    'Para hoje nesta visita': 'Due today in this visit',
+    'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+      'Temporary queue built only from the files currently open.',
+    '{n} palavras · {t} · {x}': 'Words: {n} · {t} · {x}',
+    '{n} frases · {t} · {x}': 'Sentences: {n} · {t} · {x}',
+    'formato antigo': 'old format',
+    'Gerado por uma versão anterior do app': 'Created by an earlier version of the app',
+    'texto simples': 'plain text',
+    'Revisar fracas ({n})': 'Review weak ones ({n})',
+    'Revisar vencidas ({n})': 'Review overdue ({n})',
+    'Exportar TSV': 'Export TSV',
+    Ver: 'View',
+    'Remover {x} da lista': 'Remove {x} from the list',
+    'Contexto: {x}': 'Context: {x}',
+    'Significado: {x}': 'Meaning: {x}',
+    'Nota: {x}': 'Note: {x}',
+    'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Reviewed: {a} · Review: {b} · Level: {t}',
+    fraca: 'weak',
+    forte: 'strong',
+    'Nada encontrado neste texto.': 'Nothing found in this text.',
+    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+      'The MP3 was skipped: the kit PDF already holds the content and review data.',
+    '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+      'Audio files skipped: {n}. The kit PDFs already hold the content and review data.',
+    'Lendo {x} ({a} de {b})…': 'Reading {x} ({a} of {b})…',
+    'Falha ao ler {x}.': 'Failed to read {x}.',
+    'Arquivo aberto.': 'File opened.',
+    '{n} arquivos abertos.': 'Files opened: {n}.',
+    Automática: 'Automatic',
+    'Automática ({x})': 'Automatic ({x})',
+    'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+      'This browser has no speech synthesis. Use Chrome, Edge, or Safari.',
+    'Carregando vozes do dispositivo…': 'Loading device voices…',
+    'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+      'No {t} voice is installed on this device. Pronunciation may carry another accent. Install the voice in your system speech settings.',
+    '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+      'Voices available: {n}. ★ marks more natural voices.',
+    'outro idioma': 'another language',
+    Amanhã: 'Tomorrow',
+    'Em {n} dias': 'In {n} days',
+    'Em {n} dias (recomendado)': 'In {n} days (recommended)',
+    'Sem data de revisão': 'No review date',
+    'Revisar amanhã': 'Review tomorrow',
+    'Revisar hoje': 'Review today',
+    'Revisar em {n} dias': 'Review in {n} days',
+    'Revisão atrasada há 1 dia': 'Review overdue by 1 day',
+    'Revisão atrasada há {n} dias': 'Review overdue by {n} days',
+    'Modo claro': 'Light mode',
+    'Modo escuro': 'Dark mode',
+    'Versão do app': 'App version',
+    'Nova versão disponível. Recarregue a página para atualizar.':
+      'New version available. Reload the page to update.',
+    'Abrir PDF ou arquivo para estudar/revisar': 'Open a PDF or file to study/review',
+    '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 Open a PDF or file to study/review →',
+    'PDF gerado: {x}': 'PDF created: {x}',
+    'Gerando PDF…': 'Creating PDF…',
+    'Traduzindo…': 'Translating…',
+    'Não foi possível gerar o PDF. {t}': 'Could not generate the PDF. {t}',
+    'Não foi possível gerar o PDF.': 'Could not generate the PDF.',
+    'Não há conteúdo para exportar.': 'There is no content to export.',
+    'Não há itens para exportar.': 'There are no items to export.',
+    'A sessão precisa de pelo menos um item.': 'The session needs at least one item.',
+    'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+      'Automatic translation is not available in this browser. The PDF was created without it.',
+    'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+      'Could not translate ({t}). The PDF was created without a translation.',
+    'erro desconhecido': 'unknown error',
+    'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+      'the browser translator is still downloading the language pack; try again in a few minutes',
+    'Tradução cancelada.': 'Translation cancelled.',
+    'A biblioteca de geração de PDF não está disponível.':
+      'The PDF creation library is not available.',
+    'A biblioteca de leitura de PDF não está disponível.':
+      'The PDF reading library is not available.',
+    'Não foi possível ler {x}.': 'Could not read {x}.',
+    'Não foi possível carregar {x}. Verifique sua conexão.':
+      'Could not load {x}. Check your connection.',
+    'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+      'The file has no SRT/VTT subtitles with text and timestamps.',
+    '"{x}" não contém texto legível.': '"{x}" has no readable text.',
+    '"{x}" não é um JSON válido.': '"{x}" is not valid JSON.',
+    '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+      '"{x}" is a progress backup from an earlier version and is not compatible with this one.',
+    '"{x}" não tem um formato reconhecido.': '"{x}" is not in a recognised format.',
+    'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+      'Could not open "{x}". The PDF may be damaged.',
+    '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+      '"{x}" has no selectable text (it may be a scanned/image PDF).',
+    'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+      'Unsupported format: "{x}". Use PDF, TXT, MD, SRT, VTT, or JSON.',
+    'Kit de estudo (PDF + MP3)': 'Study kit (PDF + MP3)',
+    'Exportar áudio (MP3)': 'Export audio (MP3)',
+    '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · segments: {n} · ≈ {d} · MP3 ≈ {v} MB',
+    'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+      'Downloads the PDF right away, then the MP3 — both named',
+    ', para ficarem juntos na pasta.': ', so they stay together in the folder.',
+    'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+      'Kokoro neural voice, generated in your browser at no cost. The first time, the model downloads about 90–330 MB. Clicking Generate confirms the download; cancelling stops generation and closes the Workers. Long texts may take a few minutes.',
+    'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+      'The app uses WebGPU when available, otherwise WASM. If loading via WebGPU fails, you can retry with WASM.',
+    'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+      'The MP3 voice only speaks English; in {t} the pronunciation will have an English accent.',
+    'Preset de prática': 'Practice preset',
+    'Configuração atual': 'Current settings',
+    'Leitura corrida': 'Continuous reading',
+    'Shadowing com pausa': 'Shadowing with pause',
+    'Repetição reforçada': 'Reinforced repetition',
+    'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+      'Adjusts speed, repetitions, pauses, and order. The controls below remain editable.',
+    'Voz da 1ª pessoa': 'Voice of 1st speaker',
+    'Voz da 2ª pessoa': 'Voice of 2nd speaker',
+    'Velocidade:': 'Speed:',
+    'Repetir cada frase': 'Repeat each sentence',
+    'Repetir cada palavra': 'Repeat each word',
+    'Pausa entre itens': 'Pause between items',
+    '{v} s (tempo para repetir)': '{v} s (time to repeat)',
+    'Falar o número de cada item': 'Say each item’s number',
+    '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+      '“Number 3… window” — to follow the audio in the PDF list.',
+    'Reproduzir em ordem aleatória': 'Play in random order',
+    'A numeração falada continua correspondendo à posição no PDF.':
+      'Spoken numbers still match the position in the PDF.',
+    'Pausa de shadowing para texto corrido': 'Shadowing pause for continuous text',
+    'Amplia a pausa entre frases para repetir em voz alta.':
+      'Lengthens the pause between sentences so you can repeat aloud.',
+    'Ouvir enquanto gera': 'Listen while generating',
+    'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+      'Starts playing as soon as the first segments are ready.',
+    Fechar: 'Close',
+    'Gerar kit': 'Generate kit',
+    'Gerar MP3': 'Generate MP3',
+    'Preparando a voz…': 'Preparing the voice…',
+    'Preparando a voz… {n}%': 'Preparing the voice… {n}%',
+    'Gerando trecho {a} de {b}…': 'Generating segment {a} of {b}…',
+    'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+      'Selected engine: {x}. Synthesis, preparation, and encoding run in Workers.',
+    'Modelo pronto; gerando o áudio…': 'Model ready; generating audio…',
+    'Montando o arquivo MP3…': 'Assembling the MP3 file…',
+    'Gerando o PDF e preparando a voz…': 'Creating the PDF and preparing the voice…',
+    'Traduzindo para o PDF e preparando a voz…': 'Translating for the PDF and preparing the voice…',
+    'Desempenho desta geração (medido apenas nesta página)':
+      'Performance of this run (measured only on this page)',
+    'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+      'Model {t}: {a} s · synthesis {b} s · preparation {m} s · encoding {v} s · total {d} s.',
+    'Kit de estudo pronto: PDF e MP3 baixados.': 'Study kit ready: PDF and MP3 downloaded.',
+    'Áudio MP3 gerado.': 'MP3 audio generated.',
+    'Não foi possível gerar o áudio.': 'Could not generate the audio.',
+    'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+      'Loading with WebGPU failed. You can retry with WASM without changing the engine or the chosen voices.',
+    'Tentar novamente com WASM': 'Retry with WASM',
+    'Heart — feminina (EUA)': 'Heart — female (US)',
+    'Bella — feminina (EUA)': 'Bella — female (US)',
+    'Michael — masculina (EUA)': 'Michael — male (US)',
+    'Puck — masculina (EUA)': 'Puck — male (US)',
+    'Emma — feminina (Reino Unido)': 'Emma — female (UK)',
+    'George — masculina (Reino Unido)': 'George — male (UK)',
+    frio: 'cold',
+    quente: 'warm',
+    'Falha no motor de voz Kokoro.': 'The Kokoro voice engine failed.',
+    'Não foi possível carregar a voz Kokoro. {t}': 'Could not load the Kokoro voice. {t}',
+    'O Worker de voz foi encerrado.': 'The voice Worker was closed.',
+    'Falha ao preparar o MP3.': 'Failed to prepare the MP3.',
+    'Não há conteúdo para gerar o áudio.': 'There is no content to generate audio from.',
+  },
+  'es-ES': {
+    Material: 'Material',
+    Configurar: 'Configurar',
+    Estudar: 'Estudiar',
+    Resultado: 'Resultado',
+    'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+      'Pega un texto lleno de frases. Cada frase se separa por la puntuación o los saltos de línea.',
+    'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+      'Pega una palabra por línea o sepáralas con espacios. Las repetidas se añaden una sola vez.',
+    '{n} palavra encontrada(s), sem repetições.': 'Palabras encontradas: {n}, sin repeticiones.',
+    '{n} palavras encontrada(s), sem repetições.': 'Palabras encontradas: {n}, sin repeticiones.',
+    '{n} frase encontrada(s), sem repetições.': 'Frases encontradas: {n}, sin repeticiones.',
+    '{n} frases encontrada(s), sem repetições.': 'Frases encontradas: {n}, sin repeticiones.',
+    'Nenhuma palavra encontrada.': 'No se encontraron palabras.',
+    'Nenhuma frase encontrada.': 'No se encontraron frases.',
+    'Tem um PDF exportado pelo app? Use': '¿Tienes un PDF exportado por la app? Usa',
+    'Revisar arquivo': 'Repasar archivo',
+    'para retomar o estudo.': 'para retomar el estudio.',
+    'Quantidade:': 'Cantidad:',
+    'de {n}': 'de {n}',
+    'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+      'Escucha cada frase, intenta comprenderla y marca si la entendiste o quieres repasarla.',
+    'Modo shadowing': 'Modo shadowing',
+    'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+      'Escucha sin ver la frase; al terminar puedes repetir, revelarla o continuar sin clasificar.',
+    'Modo ditado': 'Modo dictado',
+    'Ouça a frase, digite o que entendeu e compare com o original.':
+      'Escucha la frase, escribe lo que entendiste y compáralo con el original.',
+    'Quiz de reconhecimento': 'Cuestionario de reconocimiento',
+    'Use os significados do arquivo; serão exibidas até quatro opções.':
+      'Usa los significados del archivo; se muestran hasta cuatro opciones.',
+    'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+      'Para usar el cuestionario, añade significados a al menos dos palabras.',
+    'Direção do quiz': 'Dirección del cuestionario',
+    'voz, repetição, velocidade, pausa e ordem': 'voz, repetición, velocidad, pausa y orden',
+    Áudio: 'Audio',
+    Sessão: 'Sesión',
+    'Falar cada palavra automaticamente': 'Pronunciar cada palabra automáticamente',
+    'Falar cada frase automaticamente': 'Pronunciar cada frase automáticamente',
+    'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+      'También puedes escuchar en cualquier momento con el botón 🔊.',
+    'Repetir a pronúncia': 'Repetir la pronunciación',
+    'Pausa entre repetições': 'Pausa entre repeticiones',
+    'Pausa entre palavras (segundos)': 'Pausa entre palabras (segundos)',
+    'Pausa entre frases (segundos)': 'Pausa entre frases (segundos)',
+    'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+      'Con el audio activado, la pausa empieza cuando termina la pronunciación.',
+    'Ordem aleatória': 'Orden aleatorio',
+    'Embaralhar ajuda a memorizar sem depender da sequência.':
+      'Mezclar ayuda a memorizar sin depender de la secuencia.',
+    Voltar: 'Volver',
+    'Editar texto': 'Editar texto',
+    'Iniciar estudo': 'Empezar a estudiar',
+    '— {n} palavras': '— palabras: {n}',
+    '— {n} frases': '— frases: {n}',
+    '≈ {d} para {n} palavras': '≈ {d} para {n} palabra(s)',
+    '≈ {d} para {n} frases': '≈ {d} para {n} frase(s)',
+    'Nenhuma palavra selecionada tem significado para o quiz.':
+      'Ninguna palabra seleccionada tiene significado para el cuestionario.',
+    'Não há uma voz compatível com este idioma neste dispositivo.':
+      'No hay una voz compatible con este idioma en este dispositivo.',
+    'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+      'Audio terminado. Repite en voz alta o revela la frase cuando quieras.',
+    'Áudio concluído. Revele a frase quando quiser.':
+      'Audio terminado. Revela la frase cuando quieras.',
+    'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+      'No se pudo reproducir el audio. Puedes revelar la frase o revisar la voz seleccionada.',
+    'Não foi possível reproduzir a frase: {t}': 'No se pudo reproducir la frase: {t}',
+    'Ouvir novamente {x}': 'Escuchar de nuevo {x}',
+    'Ouvir {x}': 'Escuchar {x}',
+    'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+      'El progreso de esta sesión solo existe en esta página. Exporta un PDF nuevo antes de salir para guardarlo en el archivo.',
+    'Preparando…': 'Preparando…',
+    'Ouvir (Enter)': 'Escuchar (Enter)',
+    'Revelar frase': 'Revelar frase',
+    Entendi: 'Entendí',
+    'Preciso revisar': 'Necesito repasar',
+    'Continuar sem classificar': 'Continuar sin clasificar',
+    'Ouça a frase e digite o que entendeu.': 'Escucha la frase y escribe lo que entendiste.',
+    'Ouça a frase e tente compreendê-la.': 'Escucha la frase e intenta comprenderla.',
+    'Sua resposta': 'Tu respuesta',
+    'Sua resposta:': 'Tu respuesta:',
+    'Original:': 'Original:',
+    Comparar: 'Comparar',
+    'Revelar resposta': 'Revelar respuesta',
+    Anterior: 'Anterior',
+    'Anterior (←)': 'Anterior (←)',
+    Pausar: 'Pausar',
+    'Pausar (Espaço)': 'Pausar (Espacio)',
+    Continuar: 'Continuar',
+    'Continuar (Espaço)': 'Continuar (Espacio)',
+    Próximo: 'Siguiente',
+    'Próximo (→)': 'Siguiente (→)',
+    Encerrar: 'Terminar',
+    'Encerrar (Esc)': 'Terminar (Esc)',
+    'Áudio automático': 'Audio automático',
+    'pausar ·': 'pausar ·',
+    'navegar ·': 'navegar ·',
+    'ouvir ·': 'escuchar ·',
+    encerrar: 'terminar',
+    'Marque sua compreensão para continuar.': 'Marca tu comprensión para continuar.',
+    Estudando: 'Estudiando',
+    Pausado: 'En pausa',
+    Pronto: 'Listo',
+    'Qual é o significado de {x}?': '¿Qué significa {x}?',
+    'Qual palavra corresponde a “{x}”?': '¿Qué palabra corresponde a “{x}”?',
+    'Correto!': '¡Correcto!',
+    'Resposta correta: {x}': 'Respuesta correcta: {x}',
+    'Digite o que você ouviu antes de comparar.': 'Escribe lo que oíste antes de comparar.',
+    'Resposta revelada.': 'Respuesta revelada.',
+    'Corretas: {a} · Ausentes: {b} · Incorretas: {m}':
+      'Correctas: {a} · Ausentes: {b} · Incorrectas: {m}',
+    'Estudo concluído!': '¡Estudio completado!',
+    'Sessão encerrada': 'Sesión terminada',
+    'palavras estudadas': 'palabras estudiadas',
+    'frases estudadas': 'frases estudiadas',
+    'Entendi:': 'Entendidas:',
+    '· Para revisar:': '· Para repasar:',
+    'de estudo': 'de estudio',
+    'Baixe um novo PDF para guardar a próxima revisão:':
+      'Descarga un PDF nuevo para guardar el próximo repaso:',
+    'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+      'Elige el paquete PDF + MP3, solo PDF o solo audio. La app no guarda tus materiales entre visitas.',
+    'Incluir no PDF': 'Incluir en el PDF',
+    'Para revisar ({n})': 'Para repasar ({n})',
+    'Entendi ({n})': 'Entendidas ({n})',
+    'Estudadas ({n})': 'Estudiadas ({n})',
+    'Todas ({n})': 'Todas ({n})',
+    'Incluir seção “Minhas palavras importantes” no PDF':
+      'Incluir la sección «Mis palabras importantes» en el PDF',
+    'Marque palavras ou frases importantes na lista de estudo.':
+      'Marca palabras o frases importantes en la lista de estudio.',
+    'Exportar TSV para Anki': 'Exportar TSV para Anki',
+    'Estudar de novo': 'Estudiar de nuevo',
+    'Ver palavras': 'Ver palabras',
+    'Ver frases': 'Ver frases',
+    'Ocultar palavras': 'Ocultar palabras',
+    'Ocultar frases': 'Ocultar frases',
+    'Novo estudo': 'Nuevo estudio',
+    'Marcar como favorito': 'Marcar como favorito',
+    'Remover dos favoritos': 'Quitar de favoritos',
+    'Marcar como favorito: {x}': 'Marcar como favorito: {x}',
+    'Remover dos favoritos: {x}': 'Quitar de favoritos: {x}',
+    'Significado e nota': 'Significado y nota',
+    'Ex.: Viagem a Lisboa': 'Ej.: Viaje a Lisboa',
+    '{n} palavras · {m} frases · ≈ {d} de leitura':
+      'Palabras: {n} · Frases: {m} · ≈ {d} de lectura',
+    '{n} traduções alinhadas ao texto.': 'Traducciones alineadas con el texto: {n}.',
+    'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+      'Escribe exactamente {n} línea(s) no vacía(s), una por frase del texto.',
+    'Digite ou cole um texto antes de ouvir.': 'Escribe o pega un texto antes de escuchar.',
+    'Digite ou cole um texto primeiro.': 'Primero escribe o pega un texto.',
+    'Fonte:': 'Fuente:',
+    'Ouvir frase {n}: {x}': 'Escuchar la frase {n}: {x}',
+    'Ouvir frase {n}, marcada para revisar: {x}':
+      'Escuchar la frase {n}, marcada para repasar: {x}',
+    'Ouvir tradução': 'Escuchar la traducción',
+    '{n} frase(s) marcada(s) para destacar no PDF.':
+      'Frases marcadas para resaltar en el PDF: {n}.',
+    'Estudar palavras capturadas ({n})': 'Estudiar palabras guardadas ({n})',
+    'Selecione uma palavra ou expressão dentro de uma frase.':
+      'Selecciona una palabra o expresión dentro de una frase.',
+    'Pronta para guardar: {x}': 'Lista para guardar: {x}',
+    '{x} já foi capturada.': '{x} ya está guardada.',
+    '{x} adicionada com a frase de origem.': '{x} añadida con su frase de origen.',
+    Dicionário: 'Diccionario',
+    'Treinar cloze': 'Practicar huecos',
+    'Ouvir frase': 'Escuchar frase',
+    Verificar: 'Comprobar',
+    'Fechar exercício': 'Cerrar ejercicio',
+    'Ainda não. Tente de novo ou revele a resposta.':
+      'Todavía no. Inténtalo de nuevo o revela la respuesta.',
+    'Digite uma resposta antes de verificar.': 'Escribe una respuesta antes de comprobar.',
+    'Resposta: {x}': 'Respuesta: {x}',
+    'Frase anterior (←)': 'Frase anterior (←)',
+    'Ouvir (Espaço)': 'Escuchar (Espacio)',
+    'Próxima frase (→)': 'Frase siguiente (→)',
+    'Parar (Esc)': 'Detener (Esc)',
+    'A escada usa estas velocidades sem alterar a velocidade geral.':
+      'La escala usa estas velocidades sin cambiar la velocidad general.',
+    'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+      'Marca A antes que B; el final debe ser igual o posterior al inicio.',
+    'Início A marcado na frase {n}.': 'Inicio A marcado en la frase {n}.',
+    'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+      'Repitiendo las frases {a}–{b}. Pulsa Escape o desactívalo para salir.',
+    'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+      'Selecciona un fragmento del texto antes de activar la repetición A–B.',
+    'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+      'Repitiendo el fragmento seleccionado. Pulsa Escape o desactiva la repetición para salir.',
+    'Repetição A–B desativada.': 'Repetición A–B desactivada.',
+    'Selecione uma frase válida para treinar.': 'Selecciona una frase válida para practicar.',
+    'Não há uma palavra adequada nesta frase para criar a lacuna.':
+      'Esta frase no tiene una palabra adecuada para crear el hueco.',
+    'Não foi possível ocultar a palavra selecionada nesta frase.':
+      'No se pudo ocultar la palabra seleccionada en esta frase.',
+    'Não foi possível reproduzir a frase neste dispositivo.':
+      'No se pudo reproducir la frase en este dispositivo.',
+    'Ocultar texto': 'Ocultar texto',
+    'Lendo…': 'Leyendo…',
+    'Leitura concluída': 'Lectura terminada',
+    'Não foi possível reproduzir o áudio': 'No se pudo reproducir el audio',
+    'Escada · {x}': 'Escala · {x}',
+    'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+      'El navegador no pudo reproducir la voz. Comprueba que haya voces instaladas para este idioma.',
+    'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+      'Lectura terminada. Al descargar un PDF nuevo, el próximo repaso será {d}.',
+    'Nenhuma palavra encontrada no texto.': 'No se encontraron palabras en el texto.',
+    'Nenhuma frase encontrada no texto.': 'No se encontraron frases en el texto.',
+    'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+      'Abre PDF de la app u otros PDF con texto seleccionable, archivos TXT/MD o copias JSON. No se admiten PDF escaneados sin texto seleccionable.',
+    'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+      'PDF, TXT, MD o JSON · varios archivos a la vez',
+    'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+      'Abre un PDF exportado para retomar un repaso o un PDF con texto seleccionable para estudiar su contenido.',
+    'Arquivos abertos ({n})': 'Archivos abiertos ({n})',
+    'Limpar lista': 'Vaciar lista',
+    'Combinar palavras · {t}': 'Combinar palabras · {t}',
+    'Combinar frases · {t}': 'Combinar frases · {t}',
+    'palavras únicas em {n} arquivos.': 'palabras únicas en {n} archivos.',
+    'frases únicas em {n} arquivos.': 'frases únicas en {n} archivos.',
+    'Estudar todas': 'Estudiar todo',
+    'Exportar PDF combinado': 'Exportar PDF combinado',
+    'Gerar um único PDF com {n} palavras de {m} arquivos?':
+      '¿Crear un solo PDF con {n} palabras de {m} archivos?',
+    'Gerar um único PDF com {n} frases de {m} arquivos?':
+      '¿Crear un solo PDF con {n} frases de {m} archivos?',
+    'Gerar PDF': 'Generar PDF',
+    Confirmar: 'Confirmar',
+    'Para hoje nesta visita': 'Para hoy en esta visita',
+    'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+      'Cola temporal calculada solo con los archivos abiertos ahora.',
+    '{n} palavras · {t} · {x}': 'Palabras: {n} · {t} · {x}',
+    '{n} frases · {t} · {x}': 'Frases: {n} · {t} · {x}',
+    'formato antigo': 'formato antiguo',
+    'Gerado por uma versão anterior do app': 'Generado por una versión anterior de la app',
+    'texto simples': 'texto simple',
+    'Revisar fracas ({n})': 'Repasar débiles ({n})',
+    'Revisar vencidas ({n})': 'Repasar vencidas ({n})',
+    'Exportar TSV': 'Exportar TSV',
+    Ver: 'Ver',
+    'Remover {x} da lista': 'Quitar {x} de la lista',
+    'Contexto: {x}': 'Contexto: {x}',
+    'Significado: {x}': 'Significado: {x}',
+    'Nota: {x}': 'Nota: {x}',
+    'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Repasado: {a} · Repasar: {b} · Nivel: {t}',
+    fraca: 'débil',
+    forte: 'fuerte',
+    'Nada encontrado neste texto.': 'No se encontró nada en este texto.',
+    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+      'Se ignoró el MP3: el PDF del paquete ya guarda el contenido y el repaso.',
+    '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+      'Archivos de audio ignorados: {n}. Los PDF del paquete ya guardan el contenido y el repaso.',
+    'Lendo {x} ({a} de {b})…': 'Leyendo {x} ({a} de {b})…',
+    'Falha ao ler {x}.': 'Error al leer {x}.',
+    'Arquivo aberto.': 'Archivo abierto.',
+    '{n} arquivos abertos.': 'Archivos abiertos: {n}.',
+    Automática: 'Automática',
+    'Automática ({x})': 'Automática ({x})',
+    'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+      'Este navegador no ofrece síntesis de voz. Usa Chrome, Edge o Safari.',
+    'Carregando vozes do dispositivo…': 'Cargando voces del dispositivo…',
+    'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+      'No hay voz de {t} instalada en este dispositivo. La pronunciación puede tener otro acento. Instala la voz en los ajustes de voz del sistema.',
+    '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+      'Voces disponibles: {n}. ★ indica voces más naturales.',
+    'outro idioma': 'otro idioma',
+    Amanhã: 'Mañana',
+    'Em {n} dias': 'En {n} días',
+    'Em {n} dias (recomendado)': 'En {n} días (recomendado)',
+    'Sem data de revisão': 'Sin fecha de repaso',
+    'Revisar amanhã': 'Repasar mañana',
+    'Revisar hoje': 'Repasar hoy',
+    'Revisar em {n} dias': 'Repasar en {n} días',
+    'Revisão atrasada há 1 dia': 'Repaso atrasado 1 día',
+    'Revisão atrasada há {n} dias': 'Repaso atrasado {n} días',
+    'Modo claro': 'Modo claro',
+    'Modo escuro': 'Modo oscuro',
+    'Versão do app': 'Versión de la app',
+    'Nova versão disponível. Recarregue a página para atualizar.':
+      'Nueva versión disponible. Recarga la página para actualizar.',
+    'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+      'Esto puede ocurrir justo después de una actualización. Pulsa abajo para cargar la versión más reciente. Los PDF descargados no se ven afectados.',
+    'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+      '¿Tienes un PDF exportado por la app? Usa Revisar archivo para retomar el estudio.',
+    'Abrir PDF ou arquivo para estudar/revisar': 'Abrir PDF o archivo para estudiar/repasar',
+    '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Abrir PDF o archivo para estudiar/repasar',
+    'PDF gerado: {x}': 'PDF generado: {x}',
+    'Gerando PDF…': 'Generando PDF…',
+    'Traduzindo…': 'Traduciendo…',
+    'Não foi possível gerar o PDF. {t}': 'No se pudo generar el PDF. {t}',
+    'Não foi possível gerar o PDF.': 'No se pudo generar el PDF.',
+    'Não há conteúdo para exportar.': 'No hay contenido para exportar.',
+    'Não há itens para exportar.': 'No hay elementos para exportar.',
+    'A sessão precisa de pelo menos um item.': 'La sesión necesita al menos un elemento.',
+    'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+      'La traducción automática no está disponible en este navegador. El PDF se generó sin ella.',
+    'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+      'No se pudo traducir ({t}). El PDF salió sin traducción.',
+    'erro desconhecido': 'error desconocido',
+    'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+      'el traductor del navegador aún está descargando el paquete de idioma; inténtalo en unos minutos',
+    'Tradução cancelada.': 'Traducción cancelada.',
+    'A biblioteca de geração de PDF não está disponível.':
+      'La biblioteca para generar PDF no está disponible.',
+    'A biblioteca de leitura de PDF não está disponível.':
+      'La biblioteca para leer PDF no está disponible.',
+    'Não foi possível ler {x}.': 'No se pudo leer {x}.',
+    'Não foi possível carregar {x}. Verifique sua conexão.':
+      'No se pudo cargar {x}. Revisa tu conexión.',
+    'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+      'El archivo no contiene subtítulos SRT/VTT con texto y marcas de tiempo.',
+    '"{x}" não contém texto legível.': '"{x}" no contiene texto legible.',
+    '"{x}" não é um JSON válido.': '"{x}" no es un JSON válido.',
+    '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+      '"{x}" es una copia de progreso de una versión anterior y no es compatible con esta.',
+    '"{x}" não tem um formato reconhecido.': '"{x}" no tiene un formato reconocido.',
+    'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+      'No se pudo abrir "{x}". El PDF puede estar dañado.',
+    '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+      '"{x}" no tiene texto seleccionable (puede ser un PDF escaneado o de imagen).',
+    'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+      'Formato no admitido: "{x}". Usa PDF, TXT, MD, SRT, VTT o JSON.',
+    'Kit de estudo (PDF + MP3)': 'Paquete de estudio (PDF + MP3)',
+    'Exportar áudio (MP3)': 'Exportar audio (MP3)',
+    '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · fragmentos: {n} · ≈ {d} · MP3 ≈ {v} MB',
+    'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+      'Descarga el PDF al momento y luego el MP3, ambos con el nombre',
+    ', para ficarem juntos na pasta.': ', para que queden juntos en la carpeta.',
+    'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+      'Voz neuronal Kokoro, generada en tu navegador sin coste. La primera vez, el modelo descarga unos 90–330 MB. Al pulsar Generar confirmas la descarga; cancelar detiene la generación y cierra los Workers. Los textos largos pueden tardar unos minutos.',
+    'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+      'La app usa WebGPU cuando está disponible; si no, WASM. Si falla la carga con WebGPU, podrás reintentar con WASM.',
+    'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+      'La voz del MP3 solo habla inglés; en {t} la pronunciación tendrá acento inglés.',
+    'Preset de prática': 'Ajuste de práctica',
+    'Configuração atual': 'Configuración actual',
+    'Leitura corrida': 'Lectura seguida',
+    'Shadowing com pausa': 'Shadowing con pausa',
+    'Repetição reforçada': 'Repetición reforzada',
+    'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+      'Ajusta velocidad, repeticiones, pausas y orden. Los controles de abajo siguen editables.',
+    'Voz da 1ª pessoa': 'Voz de la 1.ª persona',
+    'Voz da 2ª pessoa': 'Voz de la 2.ª persona',
+    'Velocidade:': 'Velocidad:',
+    'Repetir cada frase': 'Repetir cada frase',
+    'Repetir cada palavra': 'Repetir cada palabra',
+    'Pausa entre itens': 'Pausa entre elementos',
+    '{v} s (tempo para repetir)': '{v} s (tiempo para repetir)',
+    'Falar o número de cada item': 'Decir el número de cada elemento',
+    '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+      '“Number 3… window”: para seguir el audio en la lista del PDF.',
+    'Reproduzir em ordem aleatória': 'Reproducir en orden aleatorio',
+    'A numeração falada continua correspondendo à posição no PDF.':
+      'La numeración hablada sigue correspondiendo a la posición en el PDF.',
+    'Pausa de shadowing para texto corrido': 'Pausa de shadowing para texto seguido',
+    'Amplia a pausa entre frases para repetir em voz alta.':
+      'Amplía la pausa entre frases para repetir en voz alta.',
+    'Ouvir enquanto gera': 'Escuchar mientras se genera',
+    'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+      'Empieza a sonar en cuanto estén listos los primeros fragmentos.',
+    Fechar: 'Cerrar',
+    'Gerar kit': 'Generar paquete',
+    'Gerar MP3': 'Generar MP3',
+    'Preparando a voz…': 'Preparando la voz…',
+    'Preparando a voz… {n}%': 'Preparando la voz… {n}%',
+    'Gerando trecho {a} de {b}…': 'Generando fragmento {a} de {b}…',
+    'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+      'Motor seleccionado: {x}. La síntesis, preparación y codificación se hacen en Workers.',
+    'Modelo pronto; gerando o áudio…': 'Modelo listo; generando el audio…',
+    'Montando o arquivo MP3…': 'Montando el archivo MP3…',
+    'Gerando o PDF e preparando a voz…': 'Generando el PDF y preparando la voz…',
+    'Traduzindo para o PDF e preparando a voz…': 'Traduciendo para el PDF y preparando la voz…',
+    'Desempenho desta geração (medido apenas nesta página)':
+      'Rendimiento de esta generación (medido solo en esta página)',
+    'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+      'Modelo {t}: {a} s · síntesis {b} s · preparación {m} s · codificación {v} s · total {d} s.',
+    'Kit de estudo pronto: PDF e MP3 baixados.': 'Paquete listo: PDF y MP3 descargados.',
+    'Áudio MP3 gerado.': 'Audio MP3 generado.',
+    'Não foi possível gerar o áudio.': 'No se pudo generar el audio.',
+    'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+      'Falló la carga con WebGPU. Puedes reintentar con WASM sin cambiar el motor ni las voces elegidas.',
+    'Tentar novamente com WASM': 'Reintentar con WASM',
+    'Heart — feminina (EUA)': 'Heart — femenina (EE. UU.)',
+    'Bella — feminina (EUA)': 'Bella — femenina (EE. UU.)',
+    'Michael — masculina (EUA)': 'Michael — masculina (EE. UU.)',
+    'Puck — masculina (EUA)': 'Puck — masculina (EE. UU.)',
+    'Emma — feminina (Reino Unido)': 'Emma — femenina (Reino Unido)',
+    'George — masculina (Reino Unido)': 'George — masculina (Reino Unido)',
+    frio: 'en frío',
+    quente: 'en caliente',
+    'Falha no motor de voz Kokoro.': 'Error en el motor de voz Kokoro.',
+    'Não foi possível carregar a voz Kokoro. {t}': 'No se pudo cargar la voz Kokoro. {t}',
+    'O Worker de voz foi encerrado.': 'El Worker de voz se cerró.',
+    'Falha ao preparar o MP3.': 'Error al preparar el MP3.',
+    'Não há conteúdo para gerar o áudio.': 'No hay contenido para generar el audio.',
+  },
+  'fr-FR': {
+    Material: 'Contenu',
+    Configurar: 'Configurer',
+    Estudar: 'Étudier',
+    Resultado: 'Résultat',
+    'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+      'Collez un texte riche en phrases. Chaque phrase est séparée par la ponctuation ou les retours à la ligne.',
+    'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+      'Collez un mot par ligne ou séparez-les par des espaces. Les mots répétés ne comptent qu’une fois.',
+    '{n} palavra encontrada(s), sem repetições.': 'Mots trouvés : {n}, sans doublons.',
+    '{n} palavras encontrada(s), sem repetições.': 'Mots trouvés : {n}, sans doublons.',
+    '{n} frase encontrada(s), sem repetições.': 'Phrases trouvées : {n}, sans doublons.',
+    '{n} frases encontrada(s), sem repetições.': 'Phrases trouvées : {n}, sans doublons.',
+    'Nenhuma palavra encontrada.': 'Aucun mot trouvé.',
+    'Nenhuma frase encontrada.': 'Aucune phrase trouvée.',
+    'Tem um PDF exportado pelo app? Use': 'Vous avez un PDF exporté par l’application ? Utilisez',
+    'Revisar arquivo': 'Réviser le fichier',
+    'para retomar o estudo.': 'pour reprendre l’étude.',
+    'Quantidade:': 'Quantité :',
+    'de {n}': 'sur {n}',
+    'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+      'Écoutez chaque phrase, essayez de la comprendre et indiquez si vous avez compris ou voulez la réviser.',
+    'Modo shadowing': 'Mode shadowing',
+    'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+      'Écoutez sans voir la phrase ; ensuite vous pouvez répéter, la révéler ou continuer sans la classer.',
+    'Modo ditado': 'Mode dictée',
+    'Ouça a frase, digite o que entendeu e compare com o original.':
+      'Écoutez la phrase, saisissez ce que vous avez compris et comparez avec l’original.',
+    'Quiz de reconhecimento': 'Quiz de reconnaissance',
+    'Use os significados do arquivo; serão exibidas até quatro opções.':
+      'Utilise les définitions du fichier ; jusqu’à quatre options sont affichées.',
+    'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+      'Pour utiliser le quiz, ajoutez des définitions à au moins deux mots.',
+    'Direção do quiz': 'Sens du quiz',
+    'voz, repetição, velocidade, pausa e ordem': 'voix, répétition, vitesse, pause et ordre',
+    Áudio: 'Audio',
+    Sessão: 'Séance',
+    'Falar cada palavra automaticamente': 'Prononcer chaque mot automatiquement',
+    'Falar cada frase automaticamente': 'Prononcer chaque phrase automatiquement',
+    'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+      'Vous pouvez aussi écouter à tout moment avec le bouton 🔊.',
+    'Repetir a pronúncia': 'Répéter la prononciation',
+    'Pausa entre repetições': 'Pause entre les répétitions',
+    'Pausa entre palavras (segundos)': 'Pause entre les mots (secondes)',
+    'Pausa entre frases (segundos)': 'Pause entre les phrases (secondes)',
+    'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+      'Avec l’audio activé, la pause commence après la prononciation.',
+    'Ordem aleatória': 'Ordre aléatoire',
+    'Embaralhar ajuda a memorizar sem depender da sequência.':
+      'Mélanger aide à mémoriser sans dépendre de l’ordre.',
+    Voltar: 'Retour',
+    'Editar texto': 'Modifier le texte',
+    'Iniciar estudo': 'Commencer l’étude',
+    '— {n} palavras': '— mots : {n}',
+    '— {n} frases': '— phrases : {n}',
+    '≈ {d} para {n} palavras': '≈ {d} pour {n} mot(s)',
+    '≈ {d} para {n} frases': '≈ {d} pour {n} phrase(s)',
+    'Nenhuma palavra selecionada tem significado para o quiz.':
+      'Aucun mot sélectionné n’a de définition pour le quiz.',
+    'Não há uma voz compatível com este idioma neste dispositivo.':
+      'Aucune voix compatible avec cette langue sur cet appareil.',
+    'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+      'Audio terminé. Répétez à voix haute ou révélez la phrase quand vous voulez.',
+    'Áudio concluído. Revele a frase quando quiser.':
+      'Audio terminé. Révélez la phrase quand vous voulez.',
+    'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+      'Impossible de lire l’audio. Vous pouvez révéler la phrase ou vérifier la voix choisie.',
+    'Não foi possível reproduzir a frase: {t}': 'Impossible de lire la phrase : {t}',
+    'Ouvir novamente {x}': 'Réécouter {x}',
+    'Ouvir {x}': 'Écouter {x}',
+    'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+      'La progression de cette séance n’existe que sur cette page. Exportez un nouveau PDF avant de quitter pour la conserver.',
+    'Preparando…': 'Préparation…',
+    'Ouvir (Enter)': 'Écouter (Enter)',
+    'Revelar frase': 'Révéler la phrase',
+    Entendi: 'J’ai compris',
+    'Preciso revisar': 'À réviser',
+    'Continuar sem classificar': 'Continuer sans classer',
+    'Ouça a frase e digite o que entendeu.':
+      'Écoutez la phrase et saisissez ce que vous avez compris.',
+    'Ouça a frase e tente compreendê-la.': 'Écoutez la phrase et essayez de la comprendre.',
+    'Sua resposta': 'Votre réponse',
+    'Sua resposta:': 'Votre réponse :',
+    'Original:': 'Original :',
+    Comparar: 'Comparer',
+    'Revelar resposta': 'Révéler la réponse',
+    Anterior: 'Précédent',
+    'Anterior (←)': 'Précédent (←)',
+    Pausar: 'Mettre en pause',
+    'Pausar (Espaço)': 'Pause (Espace)',
+    Continuar: 'Continuer',
+    'Continuar (Espaço)': 'Continuer (Espace)',
+    Próximo: 'Suivant',
+    'Próximo (→)': 'Suivant (→)',
+    Encerrar: 'Terminer',
+    'Encerrar (Esc)': 'Terminer (Esc)',
+    'Áudio automático': 'Audio automatique',
+    'pausar ·': 'pause ·',
+    'navegar ·': 'naviguer ·',
+    'ouvir ·': 'écouter ·',
+    encerrar: 'terminer',
+    'Marque sua compreensão para continuar.': 'Indiquez votre compréhension pour continuer.',
+    Estudando: 'En cours',
+    Pausado: 'En pause',
+    Pronto: 'Prêt',
+    'Qual é o significado de {x}?': 'Que signifie {x} ?',
+    'Qual palavra corresponde a “{x}”?': 'Quel mot correspond à « {x} » ?',
+    'Correto!': 'Correct !',
+    'Resposta correta: {x}': 'Bonne réponse : {x}',
+    'Digite o que você ouviu antes de comparar.':
+      'Saisissez ce que vous avez entendu avant de comparer.',
+    'Resposta revelada.': 'Réponse révélée.',
+    'Corretas: {a} · Ausentes: {b} · Incorretas: {m}':
+      'Justes : {a} · Manquants : {b} · Erronés : {m}',
+    'Estudo concluído!': 'Étude terminée !',
+    'Sessão encerrada': 'Séance terminée',
+    'palavras estudadas': 'mots étudiés',
+    'frases estudadas': 'phrases étudiées',
+    'Entendi:': 'Comprises :',
+    '· Para revisar:': '· À réviser :',
+    'de estudo': 'd’étude',
+    'Baixe um novo PDF para guardar a próxima revisão:':
+      'Téléchargez un nouveau PDF pour enregistrer la prochaine révision :',
+    'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+      'Choisissez le kit PDF + MP3, le PDF seul ou l’audio seul. L’application ne conserve pas vos contenus entre les visites.',
+    'Incluir no PDF': 'Inclure dans le PDF',
+    'Para revisar ({n})': 'À réviser ({n})',
+    'Entendi ({n})': 'Comprises ({n})',
+    'Estudadas ({n})': 'Étudiés ({n})',
+    'Todas ({n})': 'Tout ({n})',
+    'Incluir seção “Minhas palavras importantes” no PDF':
+      'Inclure la section « Mes mots importants » dans le PDF',
+    'Marque palavras ou frases importantes na lista de estudo.':
+      'Marquez les mots ou phrases importants dans la liste d’étude.',
+    'Exportar TSV para Anki': 'Exporter en TSV pour Anki',
+    'Estudar de novo': 'Étudier à nouveau',
+    'Ver palavras': 'Voir les mots',
+    'Ver frases': 'Voir les phrases',
+    'Ocultar palavras': 'Masquer les mots',
+    'Ocultar frases': 'Masquer les phrases',
+    'Novo estudo': 'Nouvelle étude',
+    'Marcar como favorito': 'Ajouter aux favoris',
+    'Remover dos favoritos': 'Retirer des favoris',
+    'Marcar como favorito: {x}': 'Ajouter aux favoris : {x}',
+    'Remover dos favoritos: {x}': 'Retirer des favoris : {x}',
+    'Significado e nota': 'Définition et note',
+    'Ex.: Viagem a Lisboa': 'Ex. : Voyage à Lisbonne',
+    '{n} palavras · {m} frases · ≈ {d} de leitura': 'Mots : {n} · Phrases : {m} · ≈ {d} de lecture',
+    '{n} traduções alinhadas ao texto.': 'Traductions alignées avec le texte : {n}.',
+    'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+      'Saisissez exactement {n} ligne(s) non vide(s), une par phrase.',
+    'Digite ou cole um texto antes de ouvir.': 'Saisissez ou collez un texte avant d’écouter.',
+    'Digite ou cole um texto primeiro.': 'Saisissez ou collez d’abord un texte.',
+    'Fonte:': 'Source :',
+    'Ouvir frase {n}: {x}': 'Écouter la phrase {n} : {x}',
+    'Ouvir frase {n}, marcada para revisar: {x}': 'Écouter la phrase {n}, marquée à réviser : {x}',
+    'Ouvir tradução': 'Écouter la traduction',
+    '{n} frase(s) marcada(s) para destacar no PDF.':
+      'Phrases marquées à mettre en évidence dans le PDF : {n}.',
+    'Estudar palavras capturadas ({n})': 'Étudier les mots enregistrés ({n})',
+    'Selecione uma palavra ou expressão dentro de uma frase.':
+      'Sélectionnez un mot ou une expression dans une phrase.',
+    'Pronta para guardar: {x}': 'Prêt à enregistrer : {x}',
+    '{x} já foi capturada.': '{x} est déjà enregistré.',
+    '{x} adicionada com a frase de origem.': '{x} ajouté avec sa phrase d’origine.',
+    Dicionário: 'Dictionnaire',
+    'Treinar cloze': 'S’exercer à trous',
+    'Ouvir frase': 'Écouter la phrase',
+    Verificar: 'Vérifier',
+    'Fechar exercício': 'Fermer l’exercice',
+    'Ainda não. Tente de novo ou revele a resposta.':
+      'Pas encore. Réessayez ou révélez la réponse.',
+    'Digite uma resposta antes de verificar.': 'Saisissez une réponse avant de vérifier.',
+    'Resposta: {x}': 'Réponse : {x}',
+    'Frase anterior (←)': 'Phrase précédente (←)',
+    'Ouvir (Espaço)': 'Écouter (Espace)',
+    'Próxima frase (→)': 'Phrase suivante (→)',
+    'Parar (Esc)': 'Arrêter (Esc)',
+    'A escada usa estas velocidades sem alterar a velocidade geral.':
+      'Les paliers utilisent ces vitesses sans modifier la vitesse générale.',
+    'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+      'Marquez A avant B ; la fin doit être égale ou postérieure au début.',
+    'Início A marcado na frase {n}.': 'Début A marqué à la phrase {n}.',
+    'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+      'Répétition des phrases {a}–{b}. Appuyez sur Échap ou désactivez pour quitter.',
+    'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+      'Sélectionnez un passage avant d’activer la répétition A–B.',
+    'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+      'Répétition du passage sélectionné. Appuyez sur Échap ou désactivez pour quitter.',
+    'Repetição A–B desativada.': 'Répétition A–B désactivée.',
+    'Selecione uma frase válida para treinar.': 'Sélectionnez une phrase valide pour vous exercer.',
+    'Não há uma palavra adequada nesta frase para criar a lacuna.':
+      'Aucun mot de cette phrase ne convient pour créer un blanc.',
+    'Não foi possível ocultar a palavra selecionada nesta frase.':
+      'Impossible de masquer le mot sélectionné dans cette phrase.',
+    'Não foi possível reproduzir a frase neste dispositivo.':
+      'Impossible de lire la phrase sur cet appareil.',
+    'Ocultar texto': 'Masquer le texte',
+    'Lendo…': 'Lecture…',
+    'Leitura concluída': 'Lecture terminée',
+    'Não foi possível reproduzir o áudio': 'Impossible de lire l’audio',
+    'Escada · {x}': 'Palier · {x}',
+    'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+      'Le navigateur n’a pas pu lire la voix. Vérifiez que des voix sont installées pour cette langue.',
+    'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+      'Lecture terminée. Avec un nouveau PDF, la prochaine révision sera le {d}.',
+    'Nenhuma palavra encontrada no texto.': 'Aucun mot trouvé dans le texte.',
+    'Nenhuma frase encontrada no texto.': 'Aucune phrase trouvée dans le texte.',
+    'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+      'Ouvrez des PDF de l’application ou d’autres PDF avec texte sélectionnable, des fichiers TXT/MD ou des sauvegardes JSON. Les PDF numérisés sans texte sélectionnable ne sont pas pris en charge.',
+    'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+      'PDF, TXT, MD ou JSON · plusieurs fichiers à la fois',
+    'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+      'Ouvrez un PDF exporté pour reprendre une révision, ou un PDF avec texte sélectionnable pour l’étudier.',
+    'Arquivos abertos ({n})': 'Fichiers ouverts ({n})',
+    'Limpar lista': 'Vider la liste',
+    'Combinar palavras · {t}': 'Combiner les mots · {t}',
+    'Combinar frases · {t}': 'Combiner les phrases · {t}',
+    'palavras únicas em {n} arquivos.': 'mots uniques dans {n} fichiers.',
+    'frases únicas em {n} arquivos.': 'phrases uniques dans {n} fichiers.',
+    'Estudar todas': 'Tout étudier',
+    'Exportar PDF combinado': 'Exporter le PDF combiné',
+    'Gerar um único PDF com {n} palavras de {m} arquivos?':
+      'Créer un seul PDF avec {n} mots issus de {m} fichiers ?',
+    'Gerar um único PDF com {n} frases de {m} arquivos?':
+      'Créer un seul PDF avec {n} phrases issues de {m} fichiers ?',
+    'Gerar PDF': 'Générer le PDF',
+    Confirmar: 'Confirmer',
+    'Para hoje nesta visita': 'Pour aujourd’hui (cette visite)',
+    'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+      'File temporaire calculée uniquement à partir des fichiers ouverts.',
+    '{n} palavras · {t} · {x}': 'Mots : {n} · {t} · {x}',
+    '{n} frases · {t} · {x}': 'Phrases : {n} · {t} · {x}',
+    'formato antigo': 'ancien format',
+    'Gerado por uma versão anterior do app': 'Généré par une version antérieure de l’application',
+    'texto simples': 'texte brut',
+    'Revisar fracas ({n})': 'Réviser les points faibles ({n})',
+    'Revisar vencidas ({n})': 'Réviser les échéances ({n})',
+    'Exportar TSV': 'Exporter en TSV',
+    Ver: 'Voir',
+    'Remover {x} da lista': 'Retirer {x} de la liste',
+    'Contexto: {x}': 'Contexte : {x}',
+    'Significado: {x}': 'Définition : {x}',
+    'Nota: {x}': 'Note : {x}',
+    'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Révisé : {a} · À réviser : {b} · Niveau : {t}',
+    fraca: 'faible',
+    forte: 'fort',
+    'Nada encontrado neste texto.': 'Rien trouvé dans ce texte.',
+    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+      'Le MP3 a été ignoré : le PDF du kit contient déjà le contenu et la révision.',
+    '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+      'Fichiers audio ignorés : {n}. Les PDF des kits contiennent déjà le contenu et la révision.',
+    'Lendo {x} ({a} de {b})…': 'Lecture de {x} ({a} sur {b})…',
+    'Falha ao ler {x}.': 'Échec de lecture de {x}.',
+    'Arquivo aberto.': 'Fichier ouvert.',
+    '{n} arquivos abertos.': 'Fichiers ouverts : {n}.',
+    Automática: 'Automatique',
+    'Automática ({x})': 'Automatique ({x})',
+    'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+      'Ce navigateur ne propose pas de synthèse vocale. Utilisez Chrome, Edge ou Safari.',
+    'Carregando vozes do dispositivo…': 'Chargement des voix de l’appareil…',
+    'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+      'Aucune voix {t} installée sur cet appareil. La prononciation peut avoir un autre accent. Installez la voix dans les réglages vocaux du système.',
+    '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+      'Voix disponibles : {n}. ★ indique les voix les plus naturelles.',
+    'outro idioma': 'une autre langue',
+    Amanhã: 'Demain',
+    'Em {n} dias': 'Dans {n} jours',
+    'Em {n} dias (recomendado)': 'Dans {n} jours (recommandé)',
+    'Sem data de revisão': 'Sans date de révision',
+    'Revisar amanhã': 'À réviser demain',
+    'Revisar hoje': 'À réviser aujourd’hui',
+    'Revisar em {n} dias': 'À réviser dans {n} jours',
+    'Revisão atrasada há 1 dia': 'Révision en retard d’1 jour',
+    'Revisão atrasada há {n} dias': 'Révision en retard de {n} jours',
+    'Modo claro': 'Thème clair',
+    'Modo escuro': 'Thème sombre',
+    'Versão do app': 'Version de l’application',
+    'Nova versão disponível. Recarregue a página para atualizar.':
+      'Nouvelle version disponible. Rechargez la page pour mettre à jour.',
+    'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+      'Cela peut arriver juste après une mise à jour. Cliquez ci-dessous pour charger la dernière version. Les PDF téléchargés ne sont pas touchés.',
+    'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+      'Vous avez un PDF exporté par l’application ? Utilisez Réviser le fichier pour reprendre.',
+    'Abrir PDF ou arquivo para estudar/revisar': 'Ouvrir un PDF ou un fichier à étudier/réviser',
+    '📂 Abrir PDF ou arquivo para estudar/revisar':
+      '📂 Ouvrir un PDF ou un fichier à étudier/réviser',
+    '📂 Abrir PDF ou arquivo para estudar/revisar →':
+      '📂 Ouvrir un PDF ou un fichier à étudier/réviser →',
+    'PDF gerado: {x}': 'PDF généré : {x}',
+    'Gerando PDF…': 'Génération du PDF…',
+    'Traduzindo…': 'Traduction…',
+    'Não foi possível gerar o PDF. {t}': 'Impossible de générer le PDF. {t}',
+    'Não foi possível gerar o PDF.': 'Impossible de générer le PDF.',
+    'Não há conteúdo para exportar.': 'Aucun contenu à exporter.',
+    'Não há itens para exportar.': 'Aucun élément à exporter.',
+    'A sessão precisa de pelo menos um item.': 'La séance nécessite au moins un élément.',
+    'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+      'La traduction automatique n’est pas disponible dans ce navigateur. Le PDF a été généré sans elle.',
+    'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+      'Traduction impossible ({t}). Le PDF a été créé sans traduction.',
+    'erro desconhecido': 'erreur inconnue',
+    'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+      'le traducteur du navigateur télécharge encore le module de langue ; réessayez dans quelques minutes',
+    'Tradução cancelada.': 'Traduction annulée.',
+    'A biblioteca de geração de PDF não está disponível.':
+      'La bibliothèque de génération PDF n’est pas disponible.',
+    'A biblioteca de leitura de PDF não está disponível.':
+      'La bibliothèque de lecture PDF n’est pas disponible.',
+    'Não foi possível ler {x}.': 'Impossible de lire {x}.',
+    'Não foi possível carregar {x}. Verifique sua conexão.':
+      'Impossible de charger {x}. Vérifiez votre connexion.',
+    'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+      'Le fichier ne contient pas de sous-titres SRT/VTT avec texte et horodatage.',
+    '"{x}" não contém texto legível.': '« {x} » ne contient pas de texte lisible.',
+    '"{x}" não é um JSON válido.': '« {x} » n’est pas un JSON valide.',
+    '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+      '« {x} » est une sauvegarde de progression d’une ancienne version, incompatible avec celle-ci.',
+    '"{x}" não tem um formato reconhecido.': '« {x} » n’a pas un format reconnu.',
+    'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+      'Impossible d’ouvrir « {x} ». Le PDF est peut-être endommagé.',
+    '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+      '« {x} » n’a pas de texte sélectionnable (PDF numérisé ou image ?).',
+    'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+      'Format non pris en charge : « {x} ». Utilisez PDF, TXT, MD, SRT, VTT ou JSON.',
+    'Kit de estudo (PDF + MP3)': 'Kit d’étude (PDF + MP3)',
+    'Exportar áudio (MP3)': 'Exporter l’audio (MP3)',
+    '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · segments : {n} · ≈ {d} · MP3 ≈ {v} MB',
+    'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+      'Télécharge le PDF immédiatement, puis le MP3, tous deux nommés',
+    ', para ficarem juntos na pasta.': ', pour qu’ils restent ensemble dans le dossier.',
+    'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+      'Voix neuronale Kokoro, générée gratuitement dans votre navigateur. La première fois, le modèle télécharge environ 90 à 330 MB. Cliquer sur Générer confirme le téléchargement ; annuler arrête la génération et ferme les Workers. Les longs textes peuvent prendre quelques minutes.',
+    'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+      'L’application utilise WebGPU si disponible, sinon WASM. Si le chargement via WebGPU échoue, vous pourrez réessayer avec WASM.',
+    'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+      'La voix du MP3 ne parle qu’anglais ; en {t}, la prononciation aura un accent anglais.',
+    'Preset de prática': 'Préréglage d’entraînement',
+    'Configuração atual': 'Réglages actuels',
+    'Leitura corrida': 'Lecture continue',
+    'Shadowing com pausa': 'Shadowing avec pause',
+    'Repetição reforçada': 'Répétition renforcée',
+    'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+      'Règle vitesse, répétitions, pauses et ordre. Les commandes ci-dessous restent modifiables.',
+    'Voz da 1ª pessoa': 'Voix de la 1re personne',
+    'Voz da 2ª pessoa': 'Voix de la 2e personne',
+    'Velocidade:': 'Vitesse :',
+    'Repetir cada frase': 'Répéter chaque phrase',
+    'Repetir cada palavra': 'Répéter chaque mot',
+    'Pausa entre itens': 'Pause entre les éléments',
+    '{v} s (tempo para repetir)': '{v} s (temps pour répéter)',
+    'Falar o número de cada item': 'Annoncer le numéro de chaque élément',
+    '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+      '“Number 3… window” — pour suivre l’audio dans la liste du PDF.',
+    'Reproduzir em ordem aleatória': 'Lire en ordre aléatoire',
+    'A numeração falada continua correspondendo à posição no PDF.':
+      'La numérotation annoncée correspond toujours à la position dans le PDF.',
+    'Pausa de shadowing para texto corrido': 'Pause de shadowing pour texte continu',
+    'Amplia a pausa entre frases para repetir em voz alta.':
+      'Allonge la pause entre les phrases pour répéter à voix haute.',
+    'Ouvir enquanto gera': 'Écouter pendant la génération',
+    'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+      'La lecture commence dès que les premiers segments sont prêts.',
+    Fechar: 'Fermer',
+    'Gerar kit': 'Générer le kit',
+    'Gerar MP3': 'Générer le MP3',
+    'Preparando a voz…': 'Préparation de la voix…',
+    'Preparando a voz… {n}%': 'Préparation de la voix… {n} %',
+    'Gerando trecho {a} de {b}…': 'Génération du segment {a} sur {b}…',
+    'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+      'Moteur sélectionné : {x}. Synthèse, préparation et encodage s’exécutent dans des Workers.',
+    'Modelo pronto; gerando o áudio…': 'Modèle prêt ; génération de l’audio…',
+    'Montando o arquivo MP3…': 'Assemblage du fichier MP3…',
+    'Gerando o PDF e preparando a voz…': 'Génération du PDF et préparation de la voix…',
+    'Traduzindo para o PDF e preparando a voz…':
+      'Traduction pour le PDF et préparation de la voix…',
+    'Desempenho desta geração (medido apenas nesta página)':
+      'Performances de cette génération (mesurées sur cette page uniquement)',
+    'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+      'Modèle {t} : {a} s · synthèse {b} s · préparation {m} s · encodage {v} s · total {d} s.',
+    'Kit de estudo pronto: PDF e MP3 baixados.': 'Kit prêt : PDF et MP3 téléchargés.',
+    'Áudio MP3 gerado.': 'Audio MP3 généré.',
+    'Não foi possível gerar o áudio.': 'Impossible de générer l’audio.',
+    'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+      'Le chargement avec WebGPU a échoué. Vous pouvez réessayer avec WASM sans changer de moteur ni de voix.',
+    'Tentar novamente com WASM': 'Réessayer avec WASM',
+    'Heart — feminina (EUA)': 'Heart — féminine (États-Unis)',
+    'Bella — feminina (EUA)': 'Bella — féminine (États-Unis)',
+    'Michael — masculina (EUA)': 'Michael — masculine (États-Unis)',
+    'Puck — masculina (EUA)': 'Puck — masculine (États-Unis)',
+    'Emma — feminina (Reino Unido)': 'Emma — féminine (Royaume-Uni)',
+    'George — masculina (Reino Unido)': 'George — masculine (Royaume-Uni)',
+    frio: 'à froid',
+    quente: 'à chaud',
+    'Falha no motor de voz Kokoro.': 'Échec du moteur vocal Kokoro.',
+    'Não foi possível carregar a voz Kokoro. {t}': 'Impossible de charger la voix Kokoro. {t}',
+    'O Worker de voz foi encerrado.': 'Le Worker vocal a été fermé.',
+    'Falha ao preparar o MP3.': 'Échec de la préparation du MP3.',
+    'Não há conteúdo para gerar o áudio.': 'Aucun contenu pour générer l’audio.',
+  },
+  'ja-JP': {
+    Material: '教材',
+    Configurar: '設定',
+    Estudar: '学習',
+    Resultado: '結果',
+    'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+      '文がたくさん入ったテキストを貼り付けてください。文は句読点または改行で区切られます。',
+    'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+      '1行に1単語、または空白で区切って貼り付けてください。重複する単語は1回だけ追加されます。',
+    '{n} palavra encontrada(s), sem repetições.': '見つかった単語：{n}（重複なし）',
+    '{n} palavras encontrada(s), sem repetições.': '見つかった単語：{n}（重複なし）',
+    '{n} frase encontrada(s), sem repetições.': '見つかった文：{n}（重複なし）',
+    '{n} frases encontrada(s), sem repetições.': '見つかった文：{n}（重複なし）',
+    'Nenhuma palavra encontrada.': '単語が見つかりません。',
+    'Nenhuma frase encontrada.': '文が見つかりません。',
+    'Tem um PDF exportado pelo app? Use':
+      'このアプリで書き出した PDF がありますか？次を使ってください：',
+    'Revisar arquivo': 'ファイルを復習',
+    'para retomar o estudo.': '学習を再開できます。',
+    'Quantidade:': '数：',
+    'de {n}': '／全{n}',
+    'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+      '各文を聞いて理解を試み、理解できたか復習したいかを記録します。',
+    'Modo shadowing': 'シャドーイングモード',
+    'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+      '文を見ずに聞きます。再生後は繰り返す、表示する、評価せずに進むことができます。',
+    'Modo ditado': 'ディクテーションモード',
+    'Ouça a frase, digite o que entendeu e compare com o original.':
+      '文を聞いて聞き取った内容を入力し、原文と比べます。',
+    'Quiz de reconhecimento': '認識クイズ',
+    'Use os significados do arquivo; serão exibidas até quatro opções.':
+      'ファイル内の意味を使います。選択肢は最大4つです。',
+    'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+      'クイズを使うには、少なくとも2つの単語に意味を追加してください。',
+    'Direção do quiz': 'クイズの向き',
+    'voz, repetição, velocidade, pausa e ordem': '音声、繰り返し、速度、休止、順序',
+    Áudio: '音声',
+    Sessão: 'セッション',
+    'Falar cada palavra automaticamente': '各単語を自動で読み上げる',
+    'Falar cada frase automaticamente': '各文を自動で読み上げる',
+    'Você também pode ouvir a qualquer momento pelo botão 🔊.': '🔊 ボタンでいつでも聞けます。',
+    'Repetir a pronúncia': '発音を繰り返す',
+    'Pausa entre repetições': '繰り返しの間の休止',
+    'Pausa entre palavras (segundos)': '単語間の休止（秒）',
+    'Pausa entre frases (segundos)': '文の間の休止（秒）',
+    'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+      '音声がオンの場合、休止は読み上げ終了後に始まります。',
+    'Ordem aleatória': 'ランダム順',
+    'Embaralhar ajuda a memorizar sem depender da sequência.':
+      'シャッフルすると順番に頼らず覚えられます。',
+    Voltar: '戻る',
+    'Editar texto': 'テキストを編集',
+    'Iniciar estudo': '学習を開始',
+    '— {n} palavras': '— 単語：{n}',
+    '— {n} frases': '— 文：{n}',
+    '≈ {d} para {n} palavras': '約{d}（単語：{n}）',
+    '≈ {d} para {n} frases': '約{d}（文：{n}）',
+    'Nenhuma palavra selecionada tem significado para o quiz.':
+      '選択した単語にはクイズ用の意味がありません。',
+    'Não há uma voz compatível com este idioma neste dispositivo.':
+      'この端末にはこの言語に対応する音声がありません。',
+    'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+      '再生が終わりました。声に出して繰り返すか、好きなときに文を表示してください。',
+    'Áudio concluído. Revele a frase quando quiser.':
+      '再生が終わりました。好きなときに文を表示してください。',
+    'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+      '音声を再生できませんでした。文を表示するか、選択中の音声を確認してください。',
+    'Não foi possível reproduzir a frase: {t}': '文を再生できませんでした：{t}',
+    'Ouvir novamente {x}': 'もう一度聞く {x}',
+    'Ouvir {x}': '聞く {x}',
+    'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+      'このセッションの進捗はこのページ内にしかありません。保存するには、離れる前に新しい PDF を書き出してください。',
+    'Preparando…': '準備中…',
+    'Ouvir (Enter)': '聞く (Enter)',
+    'Revelar frase': '文を表示',
+    Entendi: '理解できた',
+    'Preciso revisar': '復習が必要',
+    'Continuar sem classificar': '評価せずに続行',
+    'Ouça a frase e digite o que entendeu.': '文を聞いて、聞き取った内容を入力してください。',
+    'Ouça a frase e tente compreendê-la.': '文を聞いて理解してみましょう。',
+    'Sua resposta': 'あなたの回答',
+    'Sua resposta:': 'あなたの回答：',
+    'Original:': '原文：',
+    Comparar: '比較',
+    'Revelar resposta': '答えを表示',
+    Anterior: '前へ',
+    'Anterior (←)': '前へ (←)',
+    Pausar: '一時停止',
+    'Pausar (Espaço)': '一時停止 (Space)',
+    Continuar: '再開',
+    'Continuar (Espaço)': '再開 (Space)',
+    Próximo: '次へ',
+    'Próximo (→)': '次へ (→)',
+    Encerrar: '終了',
+    'Encerrar (Esc)': '終了 (Esc)',
+    'Áudio automático': '自動音声',
+    'pausar ·': '一時停止 ·',
+    'navegar ·': '移動 ·',
+    'ouvir ·': '聞く ·',
+    encerrar: '終了',
+    'Marque sua compreensão para continuar.': '続けるには理解度を選んでください。',
+    Estudando: '学習中',
+    Pausado: '一時停止中',
+    Pronto: '準備完了',
+    'Qual é o significado de {x}?': '{x} の意味は？',
+    'Qual palavra corresponde a “{x}”?': '「{x}」に合う単語は？',
+    'Correto!': '正解！',
+    'Resposta correta: {x}': '正しい答え：{x}',
+    'Digite o que você ouviu antes de comparar.': '比較する前に聞き取った内容を入力してください。',
+    'Resposta revelada.': '答えを表示しました。',
+    'Corretas: {a} · Ausentes: {b} · Incorretas: {m}': '正解：{a} · 不足：{b} · 誤り：{m}',
+    'Estudo concluído!': '学習完了！',
+    'Sessão encerrada': 'セッション終了',
+    'palavras estudadas': '学習した単語',
+    'frases estudadas': '学習した文',
+    'Entendi:': '理解できた：',
+    '· Para revisar:': '· 要復習：',
+    'de estudo': '学習時間',
+    'Baixe um novo PDF para guardar a próxima revisão:':
+      '次回の復習日を保存するには新しい PDF をダウンロードしてください：',
+    'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+      'PDF と MP3 のセット、PDF のみ、音声のみから選べます。アプリは教材を次回の訪問まで保存しません。',
+    'Incluir no PDF': 'PDF に含める',
+    'Para revisar ({n})': '要復習 ({n})',
+    'Entendi ({n})': '理解できた ({n})',
+    'Estudadas ({n})': '学習済み ({n})',
+    'Todas ({n})': 'すべて ({n})',
+    'Incluir seção “Minhas palavras importantes” no PDF': 'PDF に「大切な単語」欄を含める',
+    'Marque palavras ou frases importantes na lista de estudo.':
+      '学習リストで大切な単語や文に印を付けます。',
+    'Exportar TSV para Anki': 'Anki 用 TSV を書き出す',
+    'Estudar de novo': 'もう一度学習',
+    'Ver palavras': '単語を表示',
+    'Ver frases': '文を表示',
+    'Ocultar palavras': '単語を隠す',
+    'Ocultar frases': '文を隠す',
+    'Novo estudo': '新しい学習',
+    'Marcar como favorito': 'お気に入りに追加',
+    'Remover dos favoritos': 'お気に入りから削除',
+    'Marcar como favorito: {x}': 'お気に入りに追加：{x}',
+    'Remover dos favoritos: {x}': 'お気に入りから削除：{x}',
+    'Significado e nota': '意味とメモ',
+    'Ex.: Viagem a Lisboa': '例：リスボン旅行',
+    '{n} palavras · {m} frases · ≈ {d} de leitura': '単語：{n} · 文：{m} · 読了目安 {d}',
+    '{n} traduções alinhadas ao texto.': 'テキストに対応した翻訳：{n}',
+    'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+      '空でない行をちょうど{n}行、文ごとに1行入力してください。',
+    'Digite ou cole um texto antes de ouvir.': '聞く前にテキストを入力または貼り付けてください。',
+    'Digite ou cole um texto primeiro.': '先にテキストを入力または貼り付けてください。',
+    'Fonte:': '出典：',
+    'Ouvir frase {n}: {x}': '文{n}を聞く：{x}',
+    'Ouvir frase {n}, marcada para revisar: {x}': '文{n}を聞く（要復習）：{x}',
+    'Ouvir tradução': '翻訳を聞く',
+    '{n} frase(s) marcada(s) para destacar no PDF.': 'PDF で強調する文：{n}',
+    'Estudar palavras capturadas ({n})': '保存した単語を学習 ({n})',
+    'Selecione uma palavra ou expressão dentro de uma frase.':
+      '1つの文の中で単語や表現を選択してください。',
+    'Pronta para guardar: {x}': '保存できます：{x}',
+    '{x} já foi capturada.': '{x} は保存済みです。',
+    '{x} adicionada com a frase de origem.': '{x} を元の文と一緒に追加しました。',
+    Dicionário: '辞書',
+    'Treinar cloze': '穴埋め練習',
+    'Ouvir frase': '文を聞く',
+    Verificar: '確認',
+    'Fechar exercício': '練習を閉じる',
+    'Ainda não. Tente de novo ou revele a resposta.':
+      'まだ違います。もう一度試すか、答えを表示してください。',
+    'Digite uma resposta antes de verificar.': '確認する前に回答を入力してください。',
+    'Resposta: {x}': '答え：{x}',
+    'Frase anterior (←)': '前の文 (←)',
+    'Ouvir (Espaço)': '聞く (Space)',
+    'Próxima frase (→)': '次の文 (→)',
+    'Parar (Esc)': '停止 (Esc)',
+    'A escada usa estas velocidades sem alterar a velocidade geral.':
+      '速度ステップはこれらの速度を使い、全体の速度は変えません。',
+    'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+      'B より先に A を指定してください。終点は始点以降である必要があります。',
+    'Início A marcado na frase {n}.': '始点 A を文{n}に設定しました。',
+    'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+      '文{a}～{b}を繰り返し中。終了するには Escape を押すか無効にしてください。',
+    'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+      'A–B リピートを始める前にテキスト内の範囲を選択してください。',
+    'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+      '選択範囲を繰り返し中。終了するには Escape を押すかリピートを無効にしてください。',
+    'Repetição A–B desativada.': 'A–B リピートを停止しました。',
+    'Selecione uma frase válida para treinar.': '練習する有効な文を選んでください。',
+    'Não há uma palavra adequada nesta frase para criar a lacuna.':
+      'この文には空欄にできる単語がありません。',
+    'Não foi possível ocultar a palavra selecionada nesta frase.':
+      'この文で選択した単語を隠せませんでした。',
+    'Não foi possível reproduzir a frase neste dispositivo.':
+      'この端末では文を再生できませんでした。',
+    'Ocultar texto': 'テキストを隠す',
+    'Lendo…': '読み上げ中…',
+    'Leitura concluída': '読み上げ完了',
+    'Não foi possível reproduzir o áudio': '音声を再生できませんでした',
+    'Escada · {x}': '速度ステップ · {x}',
+    'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+      'ブラウザーで音声を再生できませんでした。この言語の音声がインストールされているか確認してください。',
+    'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+      '読み上げ完了。新しい PDF をダウンロードすると、次回の復習は {d} になります。',
+    'Nenhuma palavra encontrada no texto.': 'テキストに単語が見つかりません。',
+    'Nenhuma frase encontrada no texto.': 'テキストに文が見つかりません。',
+    'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+      'アプリの PDF、テキスト選択可能な PDF、TXT/MD ファイル、JSON バックアップを開けます。テキストを選択できないスキャン PDF には対応していません。',
+    'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+      'PDF、TXT、MD、JSON · 複数ファイルを同時に',
+    'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+      '書き出した PDF を開いて復習を再開するか、テキスト選択可能な PDF を開いて学習します。',
+    'Arquivos abertos ({n})': '開いているファイル ({n})',
+    'Limpar lista': 'リストを消去',
+    'Combinar palavras · {t}': '単語をまとめる · {t}',
+    'Combinar frases · {t}': '文をまとめる · {t}',
+    'palavras únicas em {n} arquivos.': '重複のない単語（ファイル数：{n}）',
+    'frases únicas em {n} arquivos.': '重複のない文（ファイル数：{n}）',
+    'Estudar todas': 'すべて学習',
+    'Exportar PDF combinado': '結合 PDF を書き出す',
+    'Gerar um único PDF com {n} palavras de {m} arquivos?':
+      '{m}件のファイルの単語{n}語を1つの PDF にまとめますか？',
+    'Gerar um único PDF com {n} frases de {m} arquivos?':
+      '{m}件のファイルの文{n}件を1つの PDF にまとめますか？',
+    'Gerar PDF': 'PDF を作成',
+    Confirmar: '確認',
+    'Para hoje nesta visita': '今回の訪問で今日の分',
+    'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+      '現在開いているファイルだけから作る一時的なリストです。',
+    '{n} palavras · {t} · {x}': '単語：{n} · {t} · {x}',
+    '{n} frases · {t} · {x}': '文：{n} · {t} · {x}',
+    'formato antigo': '旧形式',
+    'Gerado por uma versão anterior do app': '以前のバージョンのアプリで作成',
+    'texto simples': 'プレーンテキスト',
+    'Revisar fracas ({n})': '苦手を復習 ({n})',
+    'Revisar vencidas ({n})': '期限分を復習 ({n})',
+    'Exportar TSV': 'TSV を書き出す',
+    Ver: '表示',
+    'Remover {x} da lista': '{x} をリストから削除',
+    'Contexto: {x}': '文脈：{x}',
+    'Significado: {x}': '意味：{x}',
+    'Nota: {x}': 'メモ：{x}',
+    'Revisado: {a} · Revisar: {b} · Nível: {t}': '復習日：{a} · 次回：{b} · レベル：{t}',
+    fraca: '苦手',
+    forte: '得意',
+    'Nada encontrado neste texto.': 'このテキストには何も見つかりません。',
+    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+      'MP3 は無視しました。内容と復習情報はセットの PDF に入っています。',
+    '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+      '音声ファイル{n}件を無視しました。内容と復習情報はセットの PDF に入っています。',
+    'Lendo {x} ({a} de {b})…': '{x} を読み込み中 ({a}/{b})…',
+    'Falha ao ler {x}.': '{x} の読み込みに失敗しました。',
+    'Arquivo aberto.': 'ファイルを開きました。',
+    '{n} arquivos abertos.': '開いたファイル：{n}',
+    Automática: '自動',
+    'Automática ({x})': '自動 ({x})',
+    'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+      'このブラウザーは音声合成に対応していません。Chrome、Edge、Safari を使ってください。',
+    'Carregando vozes do dispositivo…': '端末の音声を読み込み中…',
+    'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+      'この端末には{t}の音声がありません。別の言語のなまりになる場合があります。システムの音声設定でインストールしてください。',
+    '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+      '利用可能な音声：{n}。★ はより自然な音声です。',
+    'outro idioma': '別の言語',
+    Amanhã: '明日',
+    'Em {n} dias': '{n}日後',
+    'Em {n} dias (recomendado)': '{n}日後（おすすめ）',
+    'Sem data de revisão': '復習日なし',
+    'Revisar amanhã': '明日復習',
+    'Revisar hoje': '今日復習',
+    'Revisar em {n} dias': '{n}日後に復習',
+    'Revisão atrasada há 1 dia': '復習が1日遅れ',
+    'Revisão atrasada há {n} dias': '復習が{n}日遅れ',
+    'Modo claro': 'ライトモード',
+    'Modo escuro': 'ダークモード',
+    'Versão do app': 'アプリのバージョン',
+    'Nova versão disponível. Recarregue a página para atualizar.':
+      '新しいバージョンがあります。更新するにはページを再読み込みしてください。',
+    'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+      '更新直後に起こることがあります。下をクリックして最新版を読み込んでください。ダウンロードした PDF には影響しません。',
+    'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+      'このアプリで書き出した PDF は「ファイルを復習」から学習を再開できます。',
+    'Abrir PDF ou arquivo para estudar/revisar': 'PDF やファイルを開いて学習・復習',
+    '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 PDF やファイルを開いて学習・復習',
+    '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 PDF やファイルを開いて学習・復習 →',
+    'PDF gerado: {x}': 'PDF を作成しました：{x}',
+    'Gerando PDF…': 'PDF を作成中…',
+    'Traduzindo…': '翻訳中…',
+    'Não foi possível gerar o PDF. {t}': 'PDF を作成できませんでした。{t}',
+    'Não foi possível gerar o PDF.': 'PDF を作成できませんでした。',
+    'Não há conteúdo para exportar.': '書き出す内容がありません。',
+    'Não há itens para exportar.': '書き出す項目がありません。',
+    'A sessão precisa de pelo menos um item.': 'セッションには少なくとも1項目が必要です。',
+    'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+      'このブラウザーでは自動翻訳を利用できません。PDF は翻訳なしで作成されました。',
+    'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+      '翻訳できませんでした（{t}）。PDF は翻訳なしです。',
+    'erro desconhecido': '不明なエラー',
+    'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+      'ブラウザーの翻訳機能が言語パックをダウンロード中です。数分後にもう一度お試しください',
+    'Tradução cancelada.': '翻訳をキャンセルしました。',
+    'A biblioteca de geração de PDF não está disponível.': 'PDF 作成ライブラリを利用できません。',
+    'A biblioteca de leitura de PDF não está disponível.':
+      'PDF 読み込みライブラリを利用できません。',
+    'Não foi possível ler {x}.': '{x} を読み込めませんでした。',
+    'Não foi possível carregar {x}. Verifique sua conexão.':
+      '{x} を読み込めませんでした。接続を確認してください。',
+    'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+      'ファイルに本文とタイムスタンプを持つ SRT/VTT 字幕がありません。',
+    '"{x}" não contém texto legível.': '「{x}」に読み取れるテキストがありません。',
+    '"{x}" não é um JSON válido.': '「{x}」は有効な JSON ではありません。',
+    '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+      '「{x}」は旧バージョンの進捗バックアップで、このバージョンには対応していません。',
+    '"{x}" não tem um formato reconhecido.': '「{x}」の形式を認識できません。',
+    'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+      '「{x}」を開けませんでした。PDF が破損している可能性があります。',
+    '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+      '「{x}」には選択できるテキストがありません（スキャン画像の PDF かもしれません）。',
+    'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+      '未対応の形式です：「{x}」。PDF、TXT、MD、SRT、VTT、JSON を使ってください。',
+    'Kit de estudo (PDF + MP3)': '学習セット (PDF + MP3)',
+    'Exportar áudio (MP3)': '音声を書き出す (MP3)',
+    '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · 区間：{n} · 約{d} · MP3 約{v} MB',
+    'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+      'PDF をすぐにダウンロードし、続いて MP3 を保存します。ファイル名はどちらも',
+    ', para ficarem juntos na pasta.': 'です。フォルダー内で並びます。',
+    'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+      'Kokoro のニューラル音声をブラウザー内で無料生成します。初回はモデル（約90～330 MB）をダウンロードします。「生成」を押すとダウンロードに同意したことになり、キャンセルすると生成を中止して Workers を終了します。長いテキストは数分かかることがあります。',
+    'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+      '利用可能なら WebGPU、それ以外は WASM を使います。WebGPU での読み込みに失敗した場合は WASM で再試行できます。',
+    'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+      'MP3 の音声は英語専用です。{t}では英語なまりの発音になります。',
+    'Preset de prática': '練習プリセット',
+    'Configuração atual': '現在の設定',
+    'Leitura corrida': '通し読み',
+    'Shadowing com pausa': '休止付きシャドーイング',
+    'Repetição reforçada': '反復強化',
+    'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+      '速度、繰り返し、休止、順序を調整します。下の項目は引き続き変更できます。',
+    'Voz da 1ª pessoa': '話者1の音声',
+    'Voz da 2ª pessoa': '話者2の音声',
+    'Velocidade:': '速度：',
+    'Repetir cada frase': '各文を繰り返す',
+    'Repetir cada palavra': '各単語を繰り返す',
+    'Pausa entre itens': '項目間の休止',
+    '{v} s (tempo para repetir)': '{v} 秒（繰り返す時間）',
+    'Falar o número de cada item': '各項目の番号を読み上げる',
+    '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+      '“Number 3… window” — PDF の一覧と音声を対応させます。',
+    'Reproduzir em ordem aleatória': 'ランダム順で再生',
+    'A numeração falada continua correspondendo à posição no PDF.':
+      '読み上げる番号は PDF 内の位置と一致します。',
+    'Pausa de shadowing para texto corrido': '本文向けシャドーイング休止',
+    'Amplia a pausa entre frases para repetir em voz alta.':
+      '声に出して繰り返せるよう文の間の休止を長くします。',
+    'Ouvir enquanto gera': '生成しながら聞く',
+    'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+      '最初の区間ができ次第、再生を始めます。',
+    Fechar: '閉じる',
+    'Gerar kit': 'セットを生成',
+    'Gerar MP3': 'MP3 を生成',
+    'Preparando a voz…': '音声を準備中…',
+    'Preparando a voz… {n}%': '音声を準備中… {n}%',
+    'Gerando trecho {a} de {b}…': '区間を生成中 {a}/{b}…',
+    'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+      '使用エンジン：{x}。合成、前処理、エンコードは Workers で実行します。',
+    'Modelo pronto; gerando o áudio…': 'モデル準備完了。音声を生成中…',
+    'Montando o arquivo MP3…': 'MP3 ファイルを作成中…',
+    'Gerando o PDF e preparando a voz…': 'PDF を作成し、音声を準備中…',
+    'Traduzindo para o PDF e preparando a voz…': 'PDF 用に翻訳し、音声を準備中…',
+    'Desempenho desta geração (medido apenas nesta página)':
+      '今回の生成性能（このページ内でのみ計測）',
+    'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+      'モデル（{t}）：{a} 秒 · 合成 {b} 秒 · 前処理 {m} 秒 · エンコード {v} 秒 · 合計 {d} 秒',
+    'Kit de estudo pronto: PDF e MP3 baixados.':
+      '学習セット完成：PDF と MP3 をダウンロードしました。',
+    'Áudio MP3 gerado.': 'MP3 音声を生成しました。',
+    'Não foi possível gerar o áudio.': '音声を生成できませんでした。',
+    'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+      'WebGPU での読み込みに失敗しました。エンジンや音声を変えずに WASM で再試行できます。',
+    'Tentar novamente com WASM': 'WASM で再試行',
+    'Heart — feminina (EUA)': 'Heart — 女性（米国）',
+    'Bella — feminina (EUA)': 'Bella — 女性（米国）',
+    'Michael — masculina (EUA)': 'Michael — 男性（米国）',
+    'Puck — masculina (EUA)': 'Puck — 男性（米国）',
+    'Emma — feminina (Reino Unido)': 'Emma — 女性（英国）',
+    'George — masculina (Reino Unido)': 'George — 男性（英国）',
+    frio: '初回読み込み',
+    quente: '読み込み済み',
+    'Falha no motor de voz Kokoro.': 'Kokoro 音声エンジンでエラーが発生しました。',
+    'Não foi possível carregar a voz Kokoro. {t}': 'Kokoro 音声を読み込めませんでした。{t}',
+    'O Worker de voz foi encerrado.': '音声 Worker が終了しました。',
+    'Falha ao preparar o MP3.': 'MP3 の準備に失敗しました。',
+    'Não há conteúdo para gerar o áudio.': '音声を生成する内容がありません。',
+  },
+  'zh-CN': {
+    Material: '材料',
+    Configurar: '设置',
+    Estudar: '学习',
+    Resultado: '结果',
+    'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+      '粘贴包含多个句子的文本。句子按标点或换行分隔。',
+    'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+      '每行粘贴一个单词，或用空格分隔。重复的单词只添加一次。',
+    '{n} palavra encontrada(s), sem repetições.': '找到单词：{n}（无重复）',
+    '{n} palavras encontrada(s), sem repetições.': '找到单词：{n}（无重复）',
+    '{n} frase encontrada(s), sem repetições.': '找到句子：{n}（无重复）',
+    '{n} frases encontrada(s), sem repetições.': '找到句子：{n}（无重复）',
+    'Nenhuma palavra encontrada.': '未找到单词。',
+    'Nenhuma frase encontrada.': '未找到句子。',
+    'Tem um PDF exportado pelo app? Use': '有本应用导出的 PDF 吗？请使用',
+    'Revisar arquivo': '复习文件',
+    'para retomar o estudo.': '继续学习。',
+    'Quantidade:': '数量：',
+    'de {n}': '／共 {n}',
+    'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+      '聆听每个句子，尝试理解，并标记已听懂或需要复习。',
+    'Modo shadowing': '跟读模式',
+    'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+      '不看句子聆听；结束后可以重复、显示或不评分继续。',
+    'Modo ditado': '听写模式',
+    'Ouça a frase, digite o que entendeu e compare com o original.':
+      '聆听句子，输入听到的内容并与原文对比。',
+    'Quiz de reconhecimento': '识别测验',
+    'Use os significados do arquivo; serão exibidas até quatro opções.':
+      '使用文件中的释义，最多显示四个选项。',
+    'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+      '要使用测验，请至少为两个单词添加释义。',
+    'Direção do quiz': '测验方向',
+    'voz, repetição, velocidade, pausa e ordem': '语音、重复、速度、停顿和顺序',
+    Áudio: '音频',
+    Sessão: '学习时段',
+    'Falar cada palavra automaticamente': '自动朗读每个单词',
+    'Falar cada frase automaticamente': '自动朗读每个句子',
+    'Você também pode ouvir a qualquer momento pelo botão 🔊.': '也可以随时点击 🔊 按钮聆听。',
+    'Repetir a pronúncia': '重复发音',
+    'Pausa entre repetições': '重复间隔',
+    'Pausa entre palavras (segundos)': '单词间隔（秒）',
+    'Pausa entre frases (segundos)': '句子间隔（秒）',
+    'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+      '开启音频时，停顿在朗读结束后开始。',
+    'Ordem aleatória': '随机顺序',
+    'Embaralhar ajuda a memorizar sem depender da sequência.': '打乱顺序有助于不依赖次序记忆。',
+    Voltar: '返回',
+    'Editar texto': '编辑文本',
+    'Iniciar estudo': '开始学习',
+    '— {n} palavras': '— 单词：{n}',
+    '— {n} frases': '— 句子：{n}',
+    '≈ {d} para {n} palavras': '约 {d}（单词：{n}）',
+    '≈ {d} para {n} frases': '约 {d}（句子：{n}）',
+    'Nenhuma palavra selecionada tem significado para o quiz.': '所选单词均没有可用于测验的释义。',
+    'Não há uma voz compatível com este idioma neste dispositivo.': '此设备没有支持该语言的语音。',
+    'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+      '音频已播放完毕。可大声跟读，或随时显示句子。',
+    'Áudio concluído. Revele a frase quando quiser.': '音频已播放完毕。可随时显示句子。',
+    'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+      '无法播放音频。可以显示句子或检查所选语音。',
+    'Não foi possível reproduzir a frase: {t}': '无法播放句子：{t}',
+    'Ouvir novamente {x}': '再听一次 {x}',
+    'Ouvir {x}': '聆听 {x}',
+    'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+      '本次学习进度仅存在于此页面。离开前请导出新的 PDF 以保存到文件中。',
+    'Preparando…': '准备中…',
+    'Ouvir (Enter)': '聆听 (Enter)',
+    'Revelar frase': '显示句子',
+    Entendi: '听懂了',
+    'Preciso revisar': '需要复习',
+    'Continuar sem classificar': '不评分继续',
+    'Ouça a frase e digite o que entendeu.': '聆听句子并输入听到的内容。',
+    'Ouça a frase e tente compreendê-la.': '聆听句子并尝试理解。',
+    'Sua resposta': '你的答案',
+    'Sua resposta:': '你的答案：',
+    'Original:': '原文：',
+    Comparar: '对比',
+    'Revelar resposta': '显示答案',
+    Anterior: '上一个',
+    'Anterior (←)': '上一个 (←)',
+    Pausar: '暂停',
+    'Pausar (Espaço)': '暂停（空格）',
+    Continuar: '继续',
+    'Continuar (Espaço)': '继续（空格）',
+    Próximo: '下一个',
+    'Próximo (→)': '下一个 (→)',
+    Encerrar: '结束',
+    'Encerrar (Esc)': '结束 (Esc)',
+    'Áudio automático': '自动播放',
+    'pausar ·': '暂停 ·',
+    'navegar ·': '切换 ·',
+    'ouvir ·': '聆听 ·',
+    encerrar: '结束',
+    'Marque sua compreensão para continuar.': '请标记理解程度后继续。',
+    Estudando: '学习中',
+    Pausado: '已暂停',
+    Pronto: '就绪',
+    'Qual é o significado de {x}?': '{x} 是什么意思？',
+    'Qual palavra corresponde a “{x}”?': '哪个单词对应“{x}”？',
+    'Correto!': '正确！',
+    'Resposta correta: {x}': '正确答案：{x}',
+    'Digite o que você ouviu antes de comparar.': '对比前请先输入听到的内容。',
+    'Resposta revelada.': '已显示答案。',
+    'Corretas: {a} · Ausentes: {b} · Incorretas: {m}': '正确：{a} · 缺失：{b} · 错误：{m}',
+    'Estudo concluído!': '学习完成！',
+    'Sessão encerrada': '学习已结束',
+    'palavras estudadas': '已学单词',
+    'frases estudadas': '已学句子',
+    'Entendi:': '已听懂：',
+    '· Para revisar:': '· 待复习：',
+    'de estudo': '学习时长',
+    'Baixe um novo PDF para guardar a próxima revisão:': '下载新的 PDF 以保存下次复习日期：',
+    'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+      '可选择 PDF + MP3 套件、仅 PDF 或仅音频。应用不会在两次访问之间保存材料。',
+    'Incluir no PDF': '包含在 PDF 中',
+    'Para revisar ({n})': '待复习 ({n})',
+    'Entendi ({n})': '已听懂 ({n})',
+    'Estudadas ({n})': '已学 ({n})',
+    'Todas ({n})': '全部 ({n})',
+    'Incluir seção “Minhas palavras importantes” no PDF': '在 PDF 中加入“我的重点词”部分',
+    'Marque palavras ou frases importantes na lista de estudo.':
+      '在学习列表中标记重要的单词或句子。',
+    'Exportar TSV para Anki': '导出 Anki 用 TSV',
+    'Estudar de novo': '再学一次',
+    'Ver palavras': '查看单词',
+    'Ver frases': '查看句子',
+    'Ocultar palavras': '隐藏单词',
+    'Ocultar frases': '隐藏句子',
+    'Novo estudo': '新的学习',
+    'Marcar como favorito': '标记为收藏',
+    'Remover dos favoritos': '取消收藏',
+    'Marcar como favorito: {x}': '标记为收藏：{x}',
+    'Remover dos favoritos: {x}': '取消收藏：{x}',
+    'Significado e nota': '释义和备注',
+    'Ex.: Viagem a Lisboa': '例如：里斯本之旅',
+    '{n} palavras · {m} frases · ≈ {d} de leitura': '单词：{n} · 句子：{m} · 阅读约 {d}',
+    '{n} traduções alinhadas ao texto.': '与原文对齐的翻译：{n}',
+    'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+      '请输入正好 {n} 行非空内容，每句一行。',
+    'Digite ou cole um texto antes de ouvir.': '聆听前请先输入或粘贴文本。',
+    'Digite ou cole um texto primeiro.': '请先输入或粘贴文本。',
+    'Fonte:': '来源：',
+    'Ouvir frase {n}: {x}': '聆听第 {n} 句：{x}',
+    'Ouvir frase {n}, marcada para revisar: {x}': '聆听第 {n} 句（已标记复习）：{x}',
+    'Ouvir tradução': '聆听翻译',
+    '{n} frase(s) marcada(s) para destacar no PDF.': 'PDF 中要高亮的句子：{n}',
+    'Estudar palavras capturadas ({n})': '学习已保存的单词 ({n})',
+    'Selecione uma palavra ou expressão dentro de uma frase.': '请在一个句子内选择单词或短语。',
+    'Pronta para guardar: {x}': '可以保存：{x}',
+    '{x} já foi capturada.': '{x} 已保存过。',
+    '{x} adicionada com a frase de origem.': '已添加 {x} 及其原句。',
+    Dicionário: '词典',
+    'Treinar cloze': '填空练习',
+    'Ouvir frase': '聆听句子',
+    Verificar: '检查',
+    'Fechar exercício': '关闭练习',
+    'Ainda não. Tente de novo ou revele a resposta.': '还不对。请重试或显示答案。',
+    'Digite uma resposta antes de verificar.': '检查前请先输入答案。',
+    'Resposta: {x}': '答案：{x}',
+    'Frase anterior (←)': '上一句 (←)',
+    'Ouvir (Espaço)': '聆听（空格）',
+    'Próxima frase (→)': '下一句 (→)',
+    'Parar (Esc)': '停止 (Esc)',
+    'A escada usa estas velocidades sem alterar a velocidade geral.':
+      '速度阶梯使用这些速度，不改变整体语速。',
+    'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+      '请先标记 A 再标记 B；终点不能早于起点。',
+    'Início A marcado na frase {n}.': 'A 起点已标记在第 {n} 句。',
+    'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+      '正在重复第 {a}–{b} 句。按 Escape 或关闭即可退出。',
+    'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+      '启用 A–B 重复前请先在文本中选择片段。',
+    'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+      '正在重复所选片段。按 Escape 或关闭重复即可退出。',
+    'Repetição A–B desativada.': 'A–B 重复已关闭。',
+    'Selecione uma frase válida para treinar.': '请选择一个有效的句子进行练习。',
+    'Não há uma palavra adequada nesta frase para criar a lacuna.': '该句中没有适合挖空的单词。',
+    'Não foi possível ocultar a palavra selecionada nesta frase.': '无法在该句中隐藏所选单词。',
+    'Não foi possível reproduzir a frase neste dispositivo.': '无法在此设备上播放句子。',
+    'Ocultar texto': '隐藏文本',
+    'Lendo…': '朗读中…',
+    'Leitura concluída': '朗读完成',
+    'Não foi possível reproduzir o áudio': '无法播放音频',
+    'Escada · {x}': '速度阶梯 · {x}',
+    'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+      '浏览器无法播放语音。请检查是否已安装该语言的语音。',
+    'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+      '朗读完成。下载新的 PDF 后，下次复习日期为 {d}。',
+    'Nenhuma palavra encontrada no texto.': '文本中未找到单词。',
+    'Nenhuma frase encontrada no texto.': '文本中未找到句子。',
+    'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+      '可打开本应用的 PDF、其他可选取文字的 PDF、TXT/MD 文件或 JSON 备份。不支持无法选取文字的扫描版 PDF。',
+    'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+      'PDF、TXT、MD 或 JSON · 可一次选择多个文件',
+    'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+      '打开导出的 PDF 以继续复习，或打开可选取文字的 PDF 学习其内容。',
+    'Arquivos abertos ({n})': '已打开的文件 ({n})',
+    'Limpar lista': '清空列表',
+    'Combinar palavras · {t}': '合并单词 · {t}',
+    'Combinar frases · {t}': '合并句子 · {t}',
+    'palavras únicas em {n} arquivos.': '个不重复单词（文件数：{n}）',
+    'frases únicas em {n} arquivos.': '个不重复句子（文件数：{n}）',
+    'Estudar todas': '全部学习',
+    'Exportar PDF combinado': '导出合并 PDF',
+    'Gerar um único PDF com {n} palavras de {m} arquivos?':
+      '将 {m} 个文件中的 {n} 个单词生成一个 PDF？',
+    'Gerar um único PDF com {n} frases de {m} arquivos?':
+      '将 {m} 个文件中的 {n} 个句子生成一个 PDF？',
+    'Gerar PDF': '生成 PDF',
+    Confirmar: '确认',
+    'Para hoje nesta visita': '本次访问的今日任务',
+    'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+      '仅根据当前打开的文件生成的临时队列。',
+    '{n} palavras · {t} · {x}': '单词：{n} · {t} · {x}',
+    '{n} frases · {t} · {x}': '句子：{n} · {t} · {x}',
+    'formato antigo': '旧格式',
+    'Gerado por uma versão anterior do app': '由应用的旧版本生成',
+    'texto simples': '纯文本',
+    'Revisar fracas ({n})': '复习薄弱项 ({n})',
+    'Revisar vencidas ({n})': '复习到期项 ({n})',
+    'Exportar TSV': '导出 TSV',
+    Ver: '查看',
+    'Remover {x} da lista': '从列表中移除 {x}',
+    'Contexto: {x}': '语境：{x}',
+    'Significado: {x}': '释义：{x}',
+    'Nota: {x}': '备注：{x}',
+    'Revisado: {a} · Revisar: {b} · Nível: {t}': '已复习：{a} · 待复习：{b} · 水平：{t}',
+    fraca: '薄弱',
+    forte: '熟练',
+    'Nada encontrado neste texto.': '此文本中未找到内容。',
+    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+      '已忽略 MP3：套件中的 PDF 已包含内容和复习信息。',
+    '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+      '已忽略 {n} 个音频文件：套件中的 PDF 已包含内容和复习信息。',
+    'Lendo {x} ({a} de {b})…': '正在读取 {x}（{a}/{b}）…',
+    'Falha ao ler {x}.': '读取 {x} 失败。',
+    'Arquivo aberto.': '文件已打开。',
+    '{n} arquivos abertos.': '已打开文件：{n}',
+    Automática: '自动',
+    'Automática ({x})': '自动 ({x})',
+    'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+      '此浏览器不支持语音合成。请使用 Chrome、Edge 或 Safari。',
+    'Carregando vozes do dispositivo…': '正在加载设备语音…',
+    'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+      '此设备未安装{t}语音。发音可能带有其他语言口音。请在系统语音设置中安装。',
+    '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+      '可用语音：{n}。★ 表示更自然的语音。',
+    'outro idioma': '其他语言',
+    Amanhã: '明天',
+    'Em {n} dias': '{n} 天后',
+    'Em {n} dias (recomendado)': '{n} 天后（推荐）',
+    'Sem data de revisão': '无复习日期',
+    'Revisar amanhã': '明天复习',
+    'Revisar hoje': '今天复习',
+    'Revisar em {n} dias': '{n} 天后复习',
+    'Revisão atrasada há 1 dia': '复习已逾期 1 天',
+    'Revisão atrasada há {n} dias': '复习已逾期 {n} 天',
+    'Modo claro': '浅色模式',
+    'Modo escuro': '深色模式',
+    'Versão do app': '应用版本',
+    'Nova versão disponível. Recarregue a página para atualizar.': '有新版本。请刷新页面以更新。',
+    'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+      '更新后可能会出现此情况。点击下方加载最新版本。已下载的 PDF 不受影响。',
+    'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+      '有本应用导出的 PDF？使用“复习文件”继续学习。',
+    'Abrir PDF ou arquivo para estudar/revisar': '打开 PDF 或文件进行学习/复习',
+    '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 打开 PDF 或文件进行学习/复习',
+    '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 打开 PDF 或文件进行学习/复习 →',
+    'PDF gerado: {x}': '已生成 PDF：{x}',
+    'Gerando PDF…': '正在生成 PDF…',
+    'Traduzindo…': '翻译中…',
+    'Não foi possível gerar o PDF. {t}': '无法生成 PDF。{t}',
+    'Não foi possível gerar o PDF.': '无法生成 PDF。',
+    'Não há conteúdo para exportar.': '没有可导出的内容。',
+    'Não há itens para exportar.': '没有可导出的项目。',
+    'A sessão precisa de pelo menos um item.': '学习时段至少需要一个项目。',
+    'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+      '此浏览器不支持自动翻译。PDF 已在无翻译的情况下生成。',
+    'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+      '无法翻译（{t}）。PDF 未包含翻译。',
+    'erro desconhecido': '未知错误',
+    'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+      '浏览器翻译器仍在下载语言包，请几分钟后重试',
+    'Tradução cancelada.': '翻译已取消。',
+    'A biblioteca de geração de PDF não está disponível.': 'PDF 生成库不可用。',
+    'A biblioteca de leitura de PDF não está disponível.': 'PDF 读取库不可用。',
+    'Não foi possível ler {x}.': '无法读取 {x}。',
+    'Não foi possível carregar {x}. Verifique sua conexão.': '无法加载 {x}。请检查网络连接。',
+    'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+      '文件不包含带文字和时间戳的 SRT/VTT 字幕。',
+    '"{x}" não contém texto legível.': '“{x}”不包含可读文本。',
+    '"{x}" não é um JSON válido.': '“{x}”不是有效的 JSON。',
+    '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+      '“{x}”是旧版本的进度备份，与当前版本不兼容。',
+    '"{x}" não tem um formato reconhecido.': '无法识别“{x}”的格式。',
+    'Não foi possível abrir "{x}". O PDF pode estar corrompido.': '无法打开“{x}”。PDF 可能已损坏。',
+    '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+      '“{x}”没有可选取的文字（可能是扫描或图片版 PDF）。',
+    'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+      '不支持的格式：“{x}”。请使用 PDF、TXT、MD、SRT、VTT 或 JSON。',
+    'Kit de estudo (PDF + MP3)': '学习套件 (PDF + MP3)',
+    'Exportar áudio (MP3)': '导出音频 (MP3)',
+    '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · 片段：{n} · 约 {d} · MP3 约 {v} MB',
+    'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+      '立即下载 PDF，随后下载 MP3，两者名称均为',
+    ', para ficarem juntos na pasta.': '，便于在文件夹中放在一起。',
+    'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+      'Kokoro 神经语音，在浏览器中免费生成。首次使用需下载约 90–330 MB 的模型。点击生成即确认下载；取消将停止生成并关闭 Workers。长文本可能需要几分钟。',
+    'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+      '应用优先使用 WebGPU，否则使用 WASM。若 WebGPU 加载失败，可改用 WASM 重试。',
+    'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+      'MP3 语音仅支持英语；{t}内容会带英语口音。',
+    'Preset de prática': '练习预设',
+    'Configuração atual': '当前设置',
+    'Leitura corrida': '连续朗读',
+    'Shadowing com pausa': '带停顿的跟读',
+    'Repetição reforçada': '强化重复',
+    'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+      '调整速度、重复、停顿和顺序。下方控件仍可修改。',
+    'Voz da 1ª pessoa': '第一位说话人语音',
+    'Voz da 2ª pessoa': '第二位说话人语音',
+    'Velocidade:': '速度：',
+    'Repetir cada frase': '重复每个句子',
+    'Repetir cada palavra': '重复每个单词',
+    'Pausa entre itens': '项目间隔',
+    '{v} s (tempo para repetir)': '{v} 秒（跟读时间）',
+    'Falar o número de cada item': '朗读每项编号',
+    '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+      '“Number 3… window”——便于对照 PDF 列表收听。',
+    'Reproduzir em ordem aleatória': '随机顺序播放',
+    'A numeração falada continua correspondendo à posição no PDF.':
+      '朗读的编号仍对应 PDF 中的位置。',
+    'Pausa de shadowing para texto corrido': '连续文本的跟读停顿',
+    'Amplia a pausa entre frases para repetir em voz alta.': '延长句间停顿，便于大声跟读。',
+    'Ouvir enquanto gera': '生成时试听',
+    'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+      '首批片段就绪后立即开始播放。',
+    Fechar: '关闭',
+    'Gerar kit': '生成套件',
+    'Gerar MP3': '生成 MP3',
+    'Preparando a voz…': '正在准备语音…',
+    'Preparando a voz… {n}%': '正在准备语音… {n}%',
+    'Gerando trecho {a} de {b}…': '正在生成片段 {a}/{b}…',
+    'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+      '所选引擎：{x}。合成、处理和编码在 Workers 中进行。',
+    'Modelo pronto; gerando o áudio…': '模型就绪，正在生成音频…',
+    'Montando o arquivo MP3…': '正在合成 MP3 文件…',
+    'Gerando o PDF e preparando a voz…': '正在生成 PDF 并准备语音…',
+    'Traduzindo para o PDF e preparando a voz…': '正在为 PDF 翻译并准备语音…',
+    'Desempenho desta geração (medido apenas nesta página)': '本次生成性能（仅在此页面测量）',
+    'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+      '模型（{t}）：{a} 秒 · 合成 {b} 秒 · 处理 {m} 秒 · 编码 {v} 秒 · 总计 {d} 秒',
+    'Kit de estudo pronto: PDF e MP3 baixados.': '学习套件已就绪：PDF 和 MP3 已下载。',
+    'Áudio MP3 gerado.': 'MP3 音频已生成。',
+    'Não foi possível gerar o áudio.': '无法生成音频。',
+    'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+      'WebGPU 加载失败。可改用 WASM 重试，引擎和所选语音不变。',
+    'Tentar novamente com WASM': '使用 WASM 重试',
+    'Heart — feminina (EUA)': 'Heart — 女声（美国）',
+    'Bella — feminina (EUA)': 'Bella — 女声（美国）',
+    'Michael — masculina (EUA)': 'Michael — 男声（美国）',
+    'Puck — masculina (EUA)': 'Puck — 男声（美国）',
+    'Emma — feminina (Reino Unido)': 'Emma — 女声（英国）',
+    'George — masculina (Reino Unido)': 'George — 男声（英国）',
+    frio: '冷启动',
+    quente: '热启动',
+    'Falha no motor de voz Kokoro.': 'Kokoro 语音引擎出错。',
+    'Não foi possível carregar a voz Kokoro. {t}': '无法加载 Kokoro 语音。{t}',
+    'O Worker de voz foi encerrado.': '语音 Worker 已关闭。',
+    'Falha ao preparar o MP3.': '准备 MP3 失败。',
+    'Não há conteúdo para gerar o áudio.': '没有可生成音频的内容。',
+  },
+  'ru-RU': {
+    Material: 'Материал',
+    Configurar: 'Настройка',
+    Estudar: 'Учить',
+    Resultado: 'Результат',
+    'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+      'Вставьте текст с предложениями. Они разделяются по знакам препинания или переносам строк.',
+    'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+      'Вставляйте по слову в строке или разделяйте пробелами. Повторы добавляются один раз.',
+    '{n} palavra encontrada(s), sem repetições.': 'Найдено слов: {n}, без повторов.',
+    '{n} palavras encontrada(s), sem repetições.': 'Найдено слов: {n}, без повторов.',
+    '{n} frase encontrada(s), sem repetições.': 'Найдено предложений: {n}, без повторов.',
+    '{n} frases encontrada(s), sem repetições.': 'Найдено предложений: {n}, без повторов.',
+    'Nenhuma palavra encontrada.': 'Слова не найдены.',
+    'Nenhuma frase encontrada.': 'Предложения не найдены.',
+    'Tem um PDF exportado pelo app? Use': 'Есть PDF, экспортированный приложением? Откройте раздел',
+    'Revisar arquivo': 'Повторить файл',
+    'para retomar o estudo.': 'чтобы продолжить занятия.',
+    'Quantidade:': 'Количество:',
+    'de {n}': 'из {n}',
+    'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+      'Слушайте каждое предложение, постарайтесь понять и отметьте, поняли ли вы или хотите повторить.',
+    'Modo shadowing': 'Режим shadowing',
+    'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+      'Слушайте, не видя предложения; затем можно повторить, показать его или продолжить без оценки.',
+    'Modo ditado': 'Режим диктанта',
+    'Ouça a frase, digite o que entendeu e compare com o original.':
+      'Прослушайте предложение, напишите услышанное и сравните с оригиналом.',
+    'Quiz de reconhecimento': 'Тест на узнавание',
+    'Use os significados do arquivo; serão exibidas até quatro opções.':
+      'Используются значения из файла; показывается до четырёх вариантов.',
+    'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+      'Для теста добавьте значения минимум к двум словам.',
+    'Direção do quiz': 'Направление теста',
+    'voz, repetição, velocidade, pausa e ordem': 'голос, повторы, скорость, пауза и порядок',
+    Áudio: 'Аудио',
+    Sessão: 'Занятие',
+    'Falar cada palavra automaticamente': 'Озвучивать каждое слово автоматически',
+    'Falar cada frase automaticamente': 'Озвучивать каждое предложение автоматически',
+    'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+      'Можно также слушать в любой момент кнопкой 🔊.',
+    'Repetir a pronúncia': 'Повторять произношение',
+    'Pausa entre repetições': 'Пауза между повторами',
+    'Pausa entre palavras (segundos)': 'Пауза между словами (секунды)',
+    'Pausa entre frases (segundos)': 'Пауза между предложениями (секунды)',
+    'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+      'При включённом звуке пауза начинается после окончания произношения.',
+    'Ordem aleatória': 'Случайный порядок',
+    'Embaralhar ajuda a memorizar sem depender da sequência.':
+      'Перемешивание помогает запоминать без опоры на порядок.',
+    Voltar: 'Назад',
+    'Editar texto': 'Изменить текст',
+    'Iniciar estudo': 'Начать занятие',
+    '— {n} palavras': '— слов: {n}',
+    '— {n} frases': '— предложений: {n}',
+    '≈ {d} para {n} palavras': '≈ {d}, слов: {n}',
+    '≈ {d} para {n} frases': '≈ {d}, предложений: {n}',
+    'Nenhuma palavra selecionada tem significado para o quiz.':
+      'Ни у одного выбранного слова нет значения для теста.',
+    'Não há uma voz compatível com este idioma neste dispositivo.':
+      'На этом устройстве нет голоса для этого языка.',
+    'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+      'Аудио закончено. Повторите вслух или откройте предложение, когда захотите.',
+    'Áudio concluído. Revele a frase quando quiser.':
+      'Аудио закончено. Откройте предложение, когда захотите.',
+    'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+      'Не удалось воспроизвести аудио. Можно открыть предложение или проверить выбранный голос.',
+    'Não foi possível reproduzir a frase: {t}': 'Не удалось воспроизвести предложение: {t}',
+    'Ouvir novamente {x}': 'Прослушать ещё раз {x}',
+    'Ouvir {x}': 'Слушать {x}',
+    'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+      'Прогресс занятия существует только на этой странице. Экспортируйте новый PDF перед уходом, чтобы сохранить его.',
+    'Preparando…': 'Подготовка…',
+    'Ouvir (Enter)': 'Слушать (Enter)',
+    'Revelar frase': 'Показать предложение',
+    Entendi: 'Понятно',
+    'Preciso revisar': 'Нужно повторить',
+    'Continuar sem classificar': 'Продолжить без оценки',
+    'Ouça a frase e digite o que entendeu.': 'Прослушайте предложение и напишите, что поняли.',
+    'Ouça a frase e tente compreendê-la.': 'Прослушайте предложение и постарайтесь понять его.',
+    'Sua resposta': 'Ваш ответ',
+    'Sua resposta:': 'Ваш ответ:',
+    'Original:': 'Оригинал:',
+    Comparar: 'Сравнить',
+    'Revelar resposta': 'Показать ответ',
+    Anterior: 'Назад',
+    'Anterior (←)': 'Назад (←)',
+    Pausar: 'Пауза',
+    'Pausar (Espaço)': 'Пауза (пробел)',
+    Continuar: 'Продолжить',
+    'Continuar (Espaço)': 'Продолжить (пробел)',
+    Próximo: 'Далее',
+    'Próximo (→)': 'Далее (→)',
+    Encerrar: 'Завершить',
+    'Encerrar (Esc)': 'Завершить (Esc)',
+    'Áudio automático': 'Автоозвучивание',
+    'pausar ·': 'пауза ·',
+    'navegar ·': 'переход ·',
+    'ouvir ·': 'слушать ·',
+    encerrar: 'завершить',
+    'Marque sua compreensão para continuar.': 'Отметьте, насколько поняли, чтобы продолжить.',
+    Estudando: 'Идёт занятие',
+    Pausado: 'На паузе',
+    Pronto: 'Готово',
+    'Qual é o significado de {x}?': 'Что означает {x}?',
+    'Qual palavra corresponde a “{x}”?': 'Какое слово соответствует «{x}»?',
+    'Correto!': 'Верно!',
+    'Resposta correta: {x}': 'Правильный ответ: {x}',
+    'Digite o que você ouviu antes de comparar.': 'Напишите услышанное перед сравнением.',
+    'Resposta revelada.': 'Ответ показан.',
+    'Corretas: {a} · Ausentes: {b} · Incorretas: {m}': 'Верно: {a} · Пропущено: {b} · Ошибок: {m}',
+    'Estudo concluído!': 'Занятие завершено!',
+    'Sessão encerrada': 'Занятие остановлено',
+    'palavras estudadas': 'изучено слов',
+    'frases estudadas': 'изучено предложений',
+    'Entendi:': 'Понятно:',
+    '· Para revisar:': '· Повторить:',
+    'de estudo': 'занятий',
+    'Baixe um novo PDF para guardar a próxima revisão:':
+      'Скачайте новый PDF, чтобы сохранить дату повторения:',
+    'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+      'Выберите комплект PDF + MP3, только PDF или только аудио. Приложение не хранит материалы между посещениями.',
+    'Incluir no PDF': 'Включить в PDF',
+    'Para revisar ({n})': 'Повторить ({n})',
+    'Entendi ({n})': 'Понятно ({n})',
+    'Estudadas ({n})': 'Изученные ({n})',
+    'Todas ({n})': 'Все ({n})',
+    'Incluir seção “Minhas palavras importantes” no PDF':
+      'Добавить в PDF раздел «Мои важные слова»',
+    'Marque palavras ou frases importantes na lista de estudo.':
+      'Отметьте важные слова или предложения в списке.',
+    'Exportar TSV para Anki': 'Экспорт TSV для Anki',
+    'Estudar de novo': 'Повторить занятие',
+    'Ver palavras': 'Показать слова',
+    'Ver frases': 'Показать предложения',
+    'Ocultar palavras': 'Скрыть слова',
+    'Ocultar frases': 'Скрыть предложения',
+    'Novo estudo': 'Новое занятие',
+    'Marcar como favorito': 'Добавить в избранное',
+    'Remover dos favoritos': 'Убрать из избранного',
+    'Marcar como favorito: {x}': 'Добавить в избранное: {x}',
+    'Remover dos favoritos: {x}': 'Убрать из избранного: {x}',
+    'Significado e nota': 'Значение и заметка',
+    'Ex.: Viagem a Lisboa': 'Напр.: Поездка в Лиссабон',
+    '{n} palavras · {m} frases · ≈ {d} de leitura': 'Слов: {n} · Предложений: {m} · чтение ≈ {d}',
+    '{n} traduções alinhadas ao texto.': 'Переводов, выровненных с текстом: {n}.',
+    'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+      'Нужно ровно {n} непустых строк, по одной на предложение.',
+    'Digite ou cole um texto antes de ouvir.': 'Введите или вставьте текст перед прослушиванием.',
+    'Digite ou cole um texto primeiro.': 'Сначала введите или вставьте текст.',
+    'Fonte:': 'Источник:',
+    'Ouvir frase {n}: {x}': 'Слушать предложение {n}: {x}',
+    'Ouvir frase {n}, marcada para revisar: {x}':
+      'Слушать предложение {n}, отмечено для повторения: {x}',
+    'Ouvir tradução': 'Прослушать перевод',
+    '{n} frase(s) marcada(s) para destacar no PDF.':
+      'Отмечено предложений для выделения в PDF: {n}.',
+    'Estudar palavras capturadas ({n})': 'Учить сохранённые слова ({n})',
+    'Selecione uma palavra ou expressão dentro de uma frase.':
+      'Выделите слово или выражение внутри одного предложения.',
+    'Pronta para guardar: {x}': 'Готово к сохранению: {x}',
+    '{x} já foi capturada.': '{x}: уже сохранено.',
+    '{x} adicionada com a frase de origem.': '{x}: добавлено вместе с исходным предложением.',
+    Dicionário: 'Словарь',
+    'Treinar cloze': 'Упражнение с пропуском',
+    'Ouvir frase': 'Прослушать предложение',
+    Verificar: 'Проверить',
+    'Fechar exercício': 'Закрыть упражнение',
+    'Ainda não. Tente de novo ou revele a resposta.':
+      'Пока нет. Попробуйте ещё раз или откройте ответ.',
+    'Digite uma resposta antes de verificar.': 'Введите ответ перед проверкой.',
+    'Resposta: {x}': 'Ответ: {x}',
+    'Frase anterior (←)': 'Предыдущее предложение (←)',
+    'Ouvir (Espaço)': 'Слушать (пробел)',
+    'Próxima frase (→)': 'Следующее предложение (→)',
+    'Parar (Esc)': 'Стоп (Esc)',
+    'A escada usa estas velocidades sem alterar a velocidade geral.':
+      'Лестница использует эти скорости, не меняя общую.',
+    'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+      'Сначала отметьте A, затем B; конец не должен быть раньше начала.',
+    'Início A marcado na frase {n}.': 'Начало A отмечено на предложении {n}.',
+    'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+      'Повторяются предложения {a}–{b}. Нажмите Escape или отключите, чтобы выйти.',
+    'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+      'Выделите фрагмент текста перед включением повтора A–B.',
+    'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+      'Повторяется выделенный фрагмент. Нажмите Escape или отключите повтор.',
+    'Repetição A–B desativada.': 'Повтор A–B отключён.',
+    'Selecione uma frase válida para treinar.': 'Выберите подходящее предложение для упражнения.',
+    'Não há uma palavra adequada nesta frase para criar a lacuna.':
+      'В этом предложении нет подходящего слова для пропуска.',
+    'Não foi possível ocultar a palavra selecionada nesta frase.':
+      'Не удалось скрыть выбранное слово в предложении.',
+    'Não foi possível reproduzir a frase neste dispositivo.':
+      'Не удалось воспроизвести предложение на этом устройстве.',
+    'Ocultar texto': 'Скрыть текст',
+    'Lendo…': 'Чтение…',
+    'Leitura concluída': 'Чтение завершено',
+    'Não foi possível reproduzir o áudio': 'Не удалось воспроизвести аудио',
+    'Escada · {x}': 'Лестница · {x}',
+    'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+      'Браузер не смог воспроизвести голос. Проверьте, установлены ли голоса для этого языка.',
+    'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+      'Чтение завершено. В новом PDF следующее повторение будет {d}.',
+    'Nenhuma palavra encontrada no texto.': 'В тексте не найдено слов.',
+    'Nenhuma frase encontrada no texto.': 'В тексте не найдено предложений.',
+    'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+      'Открывайте PDF приложения или другие PDF с выделяемым текстом, файлы TXT/MD и копии JSON. Сканы без выделяемого текста не поддерживаются.',
+    'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+      'PDF, TXT, MD или JSON · можно несколько файлов',
+    'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+      'Откройте экспортированный PDF, чтобы продолжить повторение, или PDF с выделяемым текстом для изучения.',
+    'Arquivos abertos ({n})': 'Открытые файлы ({n})',
+    'Limpar lista': 'Очистить список',
+    'Combinar palavras · {t}': 'Объединить слова · {t}',
+    'Combinar frases · {t}': 'Объединить предложения · {t}',
+    'palavras únicas em {n} arquivos.': 'уникальных слов (файлов: {n}).',
+    'frases únicas em {n} arquivos.': 'уникальных предложений (файлов: {n}).',
+    'Estudar todas': 'Учить всё',
+    'Exportar PDF combinado': 'Экспорт объединённого PDF',
+    'Gerar um único PDF com {n} palavras de {m} arquivos?':
+      'Создать один PDF: слов — {n}, файлов — {m}?',
+    'Gerar um único PDF com {n} frases de {m} arquivos?':
+      'Создать один PDF: предложений — {n}, файлов — {m}?',
+    'Gerar PDF': 'Создать PDF',
+    Confirmar: 'Подтвердить',
+    'Para hoje nesta visita': 'На сегодня в этом посещении',
+    'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+      'Временная очередь только из открытых сейчас файлов.',
+    '{n} palavras · {t} · {x}': 'Слов: {n} · {t} · {x}',
+    '{n} frases · {t} · {x}': 'Предложений: {n} · {t} · {x}',
+    'formato antigo': 'старый формат',
+    'Gerado por uma versão anterior do app': 'Создано предыдущей версией приложения',
+    'texto simples': 'простой текст',
+    'Revisar fracas ({n})': 'Повторить слабые ({n})',
+    'Revisar vencidas ({n})': 'Повторить просроченные ({n})',
+    'Exportar TSV': 'Экспорт TSV',
+    Ver: 'Показать',
+    'Remover {x} da lista': 'Убрать {x} из списка',
+    'Contexto: {x}': 'Контекст: {x}',
+    'Significado: {x}': 'Значение: {x}',
+    'Nota: {x}': 'Заметка: {x}',
+    'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Повторено: {a} · Повторить: {b} · Уровень: {t}',
+    fraca: 'слабый',
+    forte: 'сильный',
+    'Nada encontrado neste texto.': 'В этом тексте ничего не найдено.',
+    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+      'MP3 пропущен: содержимое и повторение уже есть в PDF комплекта.',
+    '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+      'Пропущено аудиофайлов: {n}. Содержимое и повторение уже есть в PDF комплектов.',
+    'Lendo {x} ({a} de {b})…': 'Чтение {x} ({a} из {b})…',
+    'Falha ao ler {x}.': 'Не удалось прочитать {x}.',
+    'Arquivo aberto.': 'Файл открыт.',
+    '{n} arquivos abertos.': 'Открыто файлов: {n}.',
+    Automática: 'Автоматически',
+    'Automática ({x})': 'Автоматически ({x})',
+    'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+      'В этом браузере нет синтеза речи. Используйте Chrome, Edge или Safari.',
+    'Carregando vozes do dispositivo…': 'Загрузка голосов устройства…',
+    'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+      'На устройстве нет голоса: {t}. Возможен акцент другого языка. Установите голос в настройках речи системы.',
+    '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+      'Доступно голосов: {n}. ★ — более естественные.',
+    'outro idioma': 'другом языке',
+    Amanhã: 'Завтра',
+    'Em {n} dias': 'Через {n} дн.',
+    'Em {n} dias (recomendado)': 'Через {n} дн. (рекомендуется)',
+    'Sem data de revisão': 'Без даты повторения',
+    'Revisar amanhã': 'Повторить завтра',
+    'Revisar hoje': 'Повторить сегодня',
+    'Revisar em {n} dias': 'Повторить через {n} дн.',
+    'Revisão atrasada há 1 dia': 'Повторение просрочено на 1 день',
+    'Revisão atrasada há {n} dias': 'Повторение просрочено на {n} дн.',
+    'Modo claro': 'Светлая тема',
+    'Modo escuro': 'Тёмная тема',
+    'Versão do app': 'Версия приложения',
+    'Nova versão disponível. Recarregue a página para atualizar.':
+      'Доступна новая версия. Перезагрузите страницу.',
+    'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+      'Так бывает сразу после обновления. Нажмите ниже, чтобы загрузить новую версию. Скачанные PDF не пострадают.',
+    'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+      'Есть PDF из приложения? Используйте «Повторить файл», чтобы продолжить.',
+    'Abrir PDF ou arquivo para estudar/revisar': 'Открыть PDF или файл для занятий',
+    '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Открыть PDF или файл для занятий',
+    '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 Открыть PDF или файл для занятий →',
+    'PDF gerado: {x}': 'PDF создан: {x}',
+    'Gerando PDF…': 'Создание PDF…',
+    'Traduzindo…': 'Перевод…',
+    'Não foi possível gerar o PDF. {t}': 'Не удалось создать PDF. {t}',
+    'Não foi possível gerar o PDF.': 'Не удалось создать PDF.',
+    'Não há conteúdo para exportar.': 'Нет содержимого для экспорта.',
+    'Não há itens para exportar.': 'Нет элементов для экспорта.',
+    'A sessão precisa de pelo menos um item.': 'Для занятия нужен хотя бы один элемент.',
+    'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+      'Автоперевод недоступен в этом браузере. PDF создан без перевода.',
+    'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+      'Не удалось перевести ({t}). PDF создан без перевода.',
+    'erro desconhecido': 'неизвестная ошибка',
+    'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+      'переводчик браузера ещё загружает языковой пакет; повторите через несколько минут',
+    'Tradução cancelada.': 'Перевод отменён.',
+    'A biblioteca de geração de PDF não está disponível.': 'Библиотека создания PDF недоступна.',
+    'A biblioteca de leitura de PDF não está disponível.': 'Библиотека чтения PDF недоступна.',
+    'Não foi possível ler {x}.': 'Не удалось прочитать {x}.',
+    'Não foi possível carregar {x}. Verifique sua conexão.':
+      'Не удалось загрузить {x}. Проверьте подключение.',
+    'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+      'В файле нет субтитров SRT/VTT с текстом и метками времени.',
+    '"{x}" não contém texto legível.': '«{x}» не содержит читаемого текста.',
+    '"{x}" não é um JSON válido.': '«{x}» — недопустимый JSON.',
+    '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+      '«{x}» — копия прогресса старой версии, несовместимая с этой.',
+    '"{x}" não tem um formato reconhecido.': 'Формат «{x}» не распознан.',
+    'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+      'Не удалось открыть «{x}». Возможно, PDF повреждён.',
+    '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+      'В «{x}» нет выделяемого текста (возможно, это скан).',
+    'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+      'Формат не поддерживается: «{x}». Используйте PDF, TXT, MD, SRT, VTT или JSON.',
+    'Kit de estudo (PDF + MP3)': 'Учебный комплект (PDF + MP3)',
+    'Exportar áudio (MP3)': 'Экспорт аудио (MP3)',
+    '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · фрагментов: {n} · ≈ {d} · MP3 ≈ {v} MB',
+    'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+      'Сразу скачивается PDF, затем MP3 — оба с именем',
+    ', para ficarem juntos na pasta.': ', чтобы они лежали в папке рядом.',
+    'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+      'Нейроголос Kokoro генерируется в браузере бесплатно. В первый раз загружается модель около 90–330 MB. Нажимая «Создать», вы подтверждаете загрузку; отмена останавливает генерацию и закрывает Workers. Длинные тексты могут занять несколько минут.',
+    'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+      'Приложение использует WebGPU, если доступен, иначе WASM. Если загрузка через WebGPU не удастся, можно повторить с WASM.',
+    'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+      'Голос MP3 говорит только по-английски; на языке «{t}» будет английский акцент.',
+    'Preset de prática': 'Режим тренировки',
+    'Configuração atual': 'Текущие настройки',
+    'Leitura corrida': 'Сплошное чтение',
+    'Shadowing com pausa': 'Shadowing с паузой',
+    'Repetição reforçada': 'Усиленное повторение',
+    'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+      'Настраивает скорость, повторы, паузы и порядок. Параметры ниже можно менять.',
+    'Voz da 1ª pessoa': 'Голос 1-го собеседника',
+    'Voz da 2ª pessoa': 'Голос 2-го собеседника',
+    'Velocidade:': 'Скорость:',
+    'Repetir cada frase': 'Повторять каждое предложение',
+    'Repetir cada palavra': 'Повторять каждое слово',
+    'Pausa entre itens': 'Пауза между элементами',
+    '{v} s (tempo para repetir)': '{v} с (время повторить)',
+    'Falar o número de cada item': 'Называть номер каждого элемента',
+    '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+      '“Number 3… window” — чтобы следить за аудио по списку в PDF.',
+    'Reproduzir em ordem aleatória': 'Воспроизводить в случайном порядке',
+    'A numeração falada continua correspondendo à posição no PDF.':
+      'Озвученные номера соответствуют позиции в PDF.',
+    'Pausa de shadowing para texto corrido': 'Пауза shadowing для сплошного текста',
+    'Amplia a pausa entre frases para repetir em voz alta.':
+      'Увеличивает паузу между предложениями для повторения вслух.',
+    'Ouvir enquanto gera': 'Слушать во время создания',
+    'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+      'Воспроизведение начнётся, как только готовы первые фрагменты.',
+    Fechar: 'Закрыть',
+    'Gerar kit': 'Создать комплект',
+    'Gerar MP3': 'Создать MP3',
+    'Preparando a voz…': 'Подготовка голоса…',
+    'Preparando a voz… {n}%': 'Подготовка голоса… {n}%',
+    'Gerando trecho {a} de {b}…': 'Создание фрагмента {a} из {b}…',
+    'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+      'Выбран движок: {x}. Синтез, подготовка и кодирование идут в Workers.',
+    'Modelo pronto; gerando o áudio…': 'Модель готова; создаётся аудио…',
+    'Montando o arquivo MP3…': 'Сборка файла MP3…',
+    'Gerando o PDF e preparando a voz…': 'Создание PDF и подготовка голоса…',
+    'Traduzindo para o PDF e preparando a voz…': 'Перевод для PDF и подготовка голоса…',
+    'Desempenho desta geração (medido apenas nesta página)':
+      'Производительность этой генерации (только на этой странице)',
+    'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+      'Модель ({t}): {a} с · синтез {b} с · подготовка {m} с · кодирование {v} с · всего {d} с.',
+    'Kit de estudo pronto: PDF e MP3 baixados.': 'Комплект готов: PDF и MP3 скачаны.',
+    'Áudio MP3 gerado.': 'Аудио MP3 создано.',
+    'Não foi possível gerar o áudio.': 'Не удалось создать аудио.',
+    'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+      'Загрузка через WebGPU не удалась. Можно повторить с WASM, не меняя движок и голоса.',
+    'Tentar novamente com WASM': 'Повторить с WASM',
+    'Heart — feminina (EUA)': 'Heart — женский (США)',
+    'Bella — feminina (EUA)': 'Bella — женский (США)',
+    'Michael — masculina (EUA)': 'Michael — мужской (США)',
+    'Puck — masculina (EUA)': 'Puck — мужской (США)',
+    'Emma — feminina (Reino Unido)': 'Emma — женский (Великобритания)',
+    'George — masculina (Reino Unido)': 'George — мужской (Великобритания)',
+    frio: 'холодный запуск',
+    quente: 'повторный запуск',
+    'Falha no motor de voz Kokoro.': 'Сбой голосового движка Kokoro.',
+    'Não foi possível carregar a voz Kokoro. {t}': 'Не удалось загрузить голос Kokoro. {t}',
+    'O Worker de voz foi encerrado.': 'Голосовой Worker завершён.',
+    'Falha ao preparar o MP3.': 'Не удалось подготовить MP3.',
+    'Não há conteúdo para gerar o áudio.': 'Нет содержимого для аудио.',
+  },
+  'it-IT': {
+    Material: 'Materiale',
+    Configurar: 'Configura',
+    Estudar: 'Studia',
+    Resultado: 'Risultato',
+    'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+      'Incolla un testo ricco di frasi. Ogni frase viene separata dalla punteggiatura o dagli a capo.',
+    'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+      'Incolla una parola per riga o separale con spazi. Le parole ripetute entrano una sola volta.',
+    '{n} palavra encontrada(s), sem repetições.': 'Parole trovate: {n}, senza ripetizioni.',
+    '{n} palavras encontrada(s), sem repetições.': 'Parole trovate: {n}, senza ripetizioni.',
+    '{n} frase encontrada(s), sem repetições.': 'Frasi trovate: {n}, senza ripetizioni.',
+    '{n} frases encontrada(s), sem repetições.': 'Frasi trovate: {n}, senza ripetizioni.',
+    'Nenhuma palavra encontrada.': 'Nessuna parola trovata.',
+    'Nenhuma frase encontrada.': 'Nessuna frase trovata.',
+    'Tem um PDF exportado pelo app? Use': 'Hai un PDF esportato dall’app? Usa',
+    'Revisar arquivo': 'Ripassa file',
+    'para retomar o estudo.': 'per riprendere lo studio.',
+    'Quantidade:': 'Quantità:',
+    'de {n}': 'di {n}',
+    'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+      'Ascolta ogni frase, prova a capirla e indica se l’hai capita o vuoi ripassarla.',
+    'Modo shadowing': 'Modalità shadowing',
+    'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+      'Ascolta senza vedere la frase; alla fine puoi ripetere, mostrarla o continuare senza valutare.',
+    'Modo ditado': 'Modalità dettato',
+    'Ouça a frase, digite o que entendeu e compare com o original.':
+      'Ascolta la frase, scrivi ciò che hai capito e confrontalo con l’originale.',
+    'Quiz de reconhecimento': 'Quiz di riconoscimento',
+    'Use os significados do arquivo; serão exibidas até quatro opções.':
+      'Usa i significati del file; vengono mostrate fino a quattro opzioni.',
+    'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+      'Per usare il quiz, aggiungi i significati ad almeno due parole.',
+    'Direção do quiz': 'Direzione del quiz',
+    'voz, repetição, velocidade, pausa e ordem': 'voce, ripetizione, velocità, pausa e ordine',
+    Áudio: 'Audio',
+    Sessão: 'Sessione',
+    'Falar cada palavra automaticamente': 'Pronuncia ogni parola automaticamente',
+    'Falar cada frase automaticamente': 'Pronuncia ogni frase automaticamente',
+    'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+      'Puoi anche ascoltare in qualsiasi momento con il pulsante 🔊.',
+    'Repetir a pronúncia': 'Ripeti la pronuncia',
+    'Pausa entre repetições': 'Pausa tra le ripetizioni',
+    'Pausa entre palavras (segundos)': 'Pausa tra le parole (secondi)',
+    'Pausa entre frases (segundos)': 'Pausa tra le frasi (secondi)',
+    'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+      'Con l’audio attivo, la pausa inizia al termine della pronuncia.',
+    'Ordem aleatória': 'Ordine casuale',
+    'Embaralhar ajuda a memorizar sem depender da sequência.':
+      'Mescolare aiuta a memorizzare senza dipendere dalla sequenza.',
+    Voltar: 'Indietro',
+    'Editar texto': 'Modifica testo',
+    'Iniciar estudo': 'Inizia a studiare',
+    '— {n} palavras': '— parole: {n}',
+    '— {n} frases': '— frasi: {n}',
+    '≈ {d} para {n} palavras': '≈ {d} per {n} parola/e',
+    '≈ {d} para {n} frases': '≈ {d} per {n} frase/i',
+    'Nenhuma palavra selecionada tem significado para o quiz.':
+      'Nessuna parola selezionata ha un significato per il quiz.',
+    'Não há uma voz compatível com este idioma neste dispositivo.':
+      'Su questo dispositivo non c’è una voce per questa lingua.',
+    'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+      'Audio terminato. Ripeti ad alta voce o mostra la frase quando vuoi.',
+    'Áudio concluído. Revele a frase quando quiser.':
+      'Audio terminato. Mostra la frase quando vuoi.',
+    'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+      'Impossibile riprodurre l’audio. Puoi mostrare la frase o controllare la voce scelta.',
+    'Não foi possível reproduzir a frase: {t}': 'Impossibile riprodurre la frase: {t}',
+    'Ouvir novamente {x}': 'Ascolta di nuovo {x}',
+    'Ouvir {x}': 'Ascolta {x}',
+    'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+      'I progressi di questa sessione esistono solo in questa pagina. Esporta un nuovo PDF prima di uscire per salvarli nel file.',
+    'Preparando…': 'Preparazione…',
+    'Ouvir (Enter)': 'Ascolta (Enter)',
+    'Revelar frase': 'Mostra frase',
+    Entendi: 'Ho capito',
+    'Preciso revisar': 'Da ripassare',
+    'Continuar sem classificar': 'Continua senza valutare',
+    'Ouça a frase e digite o que entendeu.': 'Ascolta la frase e scrivi ciò che hai capito.',
+    'Ouça a frase e tente compreendê-la.': 'Ascolta la frase e prova a capirla.',
+    'Sua resposta': 'La tua risposta',
+    'Sua resposta:': 'La tua risposta:',
+    'Original:': 'Originale:',
+    Comparar: 'Confronta',
+    'Revelar resposta': 'Mostra risposta',
+    Anterior: 'Precedente',
+    'Anterior (←)': 'Precedente (←)',
+    Pausar: 'Pausa',
+    'Pausar (Espaço)': 'Pausa (Spazio)',
+    Continuar: 'Continua',
+    'Continuar (Espaço)': 'Continua (Spazio)',
+    Próximo: 'Successivo',
+    'Próximo (→)': 'Successivo (→)',
+    Encerrar: 'Termina',
+    'Encerrar (Esc)': 'Termina (Esc)',
+    'Áudio automático': 'Audio automatico',
+    'pausar ·': 'pausa ·',
+    'navegar ·': 'naviga ·',
+    'ouvir ·': 'ascolta ·',
+    encerrar: 'termina',
+    'Marque sua compreensão para continuar.': 'Indica quanto hai capito per continuare.',
+    Estudando: 'In corso',
+    Pausado: 'In pausa',
+    Pronto: 'Pronto',
+    'Qual é o significado de {x}?': 'Che cosa significa {x}?',
+    'Qual palavra corresponde a “{x}”?': 'Quale parola corrisponde a “{x}”?',
+    'Correto!': 'Corretto!',
+    'Resposta correta: {x}': 'Risposta corretta: {x}',
+    'Digite o que você ouviu antes de comparar.':
+      'Scrivi ciò che hai sentito prima di confrontare.',
+    'Resposta revelada.': 'Risposta mostrata.',
+    'Corretas: {a} · Ausentes: {b} · Incorretas: {m}':
+      'Corrette: {a} · Mancanti: {b} · Errate: {m}',
+    'Estudo concluído!': 'Studio completato!',
+    'Sessão encerrada': 'Sessione terminata',
+    'palavras estudadas': 'parole studiate',
+    'frases estudadas': 'frasi studiate',
+    'Entendi:': 'Capite:',
+    '· Para revisar:': '· Da ripassare:',
+    'de estudo': 'di studio',
+    'Baixe um novo PDF para guardar a próxima revisão:':
+      'Scarica un nuovo PDF per salvare il prossimo ripasso:',
+    'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+      'Scegli il kit PDF + MP3, solo PDF o solo audio. L’app non conserva i tuoi materiali tra le visite.',
+    'Incluir no PDF': 'Includi nel PDF',
+    'Para revisar ({n})': 'Da ripassare ({n})',
+    'Entendi ({n})': 'Capite ({n})',
+    'Estudadas ({n})': 'Studiate ({n})',
+    'Todas ({n})': 'Tutte ({n})',
+    'Incluir seção “Minhas palavras importantes” no PDF':
+      'Includi nel PDF la sezione «Le mie parole importanti»',
+    'Marque palavras ou frases importantes na lista de estudo.':
+      'Segna parole o frasi importanti nell’elenco di studio.',
+    'Exportar TSV para Anki': 'Esporta TSV per Anki',
+    'Estudar de novo': 'Studia di nuovo',
+    'Ver palavras': 'Vedi parole',
+    'Ver frases': 'Vedi frasi',
+    'Ocultar palavras': 'Nascondi parole',
+    'Ocultar frases': 'Nascondi frasi',
+    'Novo estudo': 'Nuovo studio',
+    'Marcar como favorito': 'Aggiungi ai preferiti',
+    'Remover dos favoritos': 'Rimuovi dai preferiti',
+    'Marcar como favorito: {x}': 'Aggiungi ai preferiti: {x}',
+    'Remover dos favoritos: {x}': 'Rimuovi dai preferiti: {x}',
+    'Significado e nota': 'Significato e nota',
+    'Ex.: Viagem a Lisboa': 'Es.: Viaggio a Lisbona',
+    '{n} palavras · {m} frases · ≈ {d} de leitura': 'Parole: {n} · Frasi: {m} · ≈ {d} di lettura',
+    '{n} traduções alinhadas ao texto.': 'Traduzioni allineate al testo: {n}.',
+    'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+      'Inserisci esattamente {n} riga/righe non vuote, una per frase.',
+    'Digite ou cole um texto antes de ouvir.': 'Scrivi o incolla un testo prima di ascoltare.',
+    'Digite ou cole um texto primeiro.': 'Prima scrivi o incolla un testo.',
+    'Fonte:': 'Fonte:',
+    'Ouvir frase {n}: {x}': 'Ascolta la frase {n}: {x}',
+    'Ouvir frase {n}, marcada para revisar: {x}': 'Ascolta la frase {n}, segnata da ripassare: {x}',
+    'Ouvir tradução': 'Ascolta la traduzione',
+    '{n} frase(s) marcada(s) para destacar no PDF.': 'Frasi segnate da evidenziare nel PDF: {n}.',
+    'Estudar palavras capturadas ({n})': 'Studia le parole salvate ({n})',
+    'Selecione uma palavra ou expressão dentro de uma frase.':
+      'Seleziona una parola o espressione all’interno di una frase.',
+    'Pronta para guardar: {x}': 'Pronta da salvare: {x}',
+    '{x} já foi capturada.': '{x} è già salvata.',
+    '{x} adicionada com a frase de origem.': '{x} aggiunta con la frase di origine.',
+    Dicionário: 'Dizionario',
+    'Treinar cloze': 'Esercizio a buchi',
+    'Ouvir frase': 'Ascolta frase',
+    Verificar: 'Verifica',
+    'Fechar exercício': 'Chiudi esercizio',
+    'Ainda não. Tente de novo ou revele a resposta.': 'Non ancora. Riprova o mostra la risposta.',
+    'Digite uma resposta antes de verificar.': 'Scrivi una risposta prima di verificare.',
+    'Resposta: {x}': 'Risposta: {x}',
+    'Frase anterior (←)': 'Frase precedente (←)',
+    'Ouvir (Espaço)': 'Ascolta (Spazio)',
+    'Próxima frase (→)': 'Frase successiva (→)',
+    'Parar (Esc)': 'Ferma (Esc)',
+    'A escada usa estas velocidades sem alterar a velocidade geral.':
+      'La progressione usa queste velocità senza cambiare quella generale.',
+    'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+      'Segna A prima di B; la fine deve coincidere o seguire l’inizio.',
+    'Início A marcado na frase {n}.': 'Inizio A segnato alla frase {n}.',
+    'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+      'Ripetizione delle frasi {a}–{b}. Premi Escape o disattiva per uscire.',
+    'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+      'Seleziona un brano nel testo prima di attivare la ripetizione A–B.',
+    'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+      'Ripetizione del brano selezionato. Premi Escape o disattiva per uscire.',
+    'Repetição A–B desativada.': 'Ripetizione A–B disattivata.',
+    'Selecione uma frase válida para treinar.': 'Seleziona una frase valida per esercitarti.',
+    'Não há uma palavra adequada nesta frase para criar a lacuna.':
+      'In questa frase non c’è una parola adatta per lo spazio.',
+    'Não foi possível ocultar a palavra selecionada nesta frase.':
+      'Impossibile nascondere la parola selezionata in questa frase.',
+    'Não foi possível reproduzir a frase neste dispositivo.':
+      'Impossibile riprodurre la frase su questo dispositivo.',
+    'Ocultar texto': 'Nascondi il testo',
+    'Lendo…': 'Lettura…',
+    'Leitura concluída': 'Lettura completata',
+    'Não foi possível reproduzir o áudio': 'Impossibile riprodurre l’audio',
+    'Escada · {x}': 'Progressione · {x}',
+    'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+      'Il browser non è riuscito a riprodurre la voce. Verifica che ci siano voci installate per questa lingua.',
+    'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+      'Lettura completata. Scaricando un nuovo PDF, il prossimo ripasso sarà il {d}.',
+    'Nenhuma palavra encontrada no texto.': 'Nessuna parola trovata nel testo.',
+    'Nenhuma frase encontrada no texto.': 'Nessuna frase trovata nel testo.',
+    'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+      'Apri PDF dell’app o altri PDF con testo selezionabile, file TXT/MD o backup JSON. I PDF scansionati senza testo selezionabile non sono supportati.',
+    'PDF, TXT, MD ou JSON · vários arquivos de uma vez': 'PDF, TXT, MD o JSON · più file insieme',
+    'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+      'Apri un PDF esportato per riprendere un ripasso o un PDF con testo selezionabile per studiarlo.',
+    'Arquivos abertos ({n})': 'File aperti ({n})',
+    'Limpar lista': 'Svuota elenco',
+    'Combinar palavras · {t}': 'Unisci parole · {t}',
+    'Combinar frases · {t}': 'Unisci frasi · {t}',
+    'palavras únicas em {n} arquivos.': 'parole uniche in {n} file.',
+    'frases únicas em {n} arquivos.': 'frasi uniche in {n} file.',
+    'Estudar todas': 'Studia tutto',
+    'Exportar PDF combinado': 'Esporta PDF unito',
+    'Gerar um único PDF com {n} palavras de {m} arquivos?':
+      'Creare un unico PDF con {n} parole da {m} file?',
+    'Gerar um único PDF com {n} frases de {m} arquivos?':
+      'Creare un unico PDF con {n} frasi da {m} file?',
+    'Gerar PDF': 'Genera PDF',
+    Confirmar: 'Conferma',
+    'Para hoje nesta visita': 'Per oggi in questa visita',
+    'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+      'Coda temporanea calcolata solo dai file aperti ora.',
+    '{n} palavras · {t} · {x}': 'Parole: {n} · {t} · {x}',
+    '{n} frases · {t} · {x}': 'Frasi: {n} · {t} · {x}',
+    'formato antigo': 'vecchio formato',
+    'Gerado por uma versão anterior do app': 'Generato da una versione precedente dell’app',
+    'texto simples': 'testo semplice',
+    'Revisar fracas ({n})': 'Ripassa le deboli ({n})',
+    'Revisar vencidas ({n})': 'Ripassa le scadute ({n})',
+    'Exportar TSV': 'Esporta TSV',
+    Ver: 'Vedi',
+    'Remover {x} da lista': 'Rimuovi {x} dall’elenco',
+    'Contexto: {x}': 'Contesto: {x}',
+    'Significado: {x}': 'Significato: {x}',
+    'Nota: {x}': 'Nota: {x}',
+    'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Ripassato: {a} · Ripassare: {b} · Livello: {t}',
+    fraca: 'debole',
+    forte: 'forte',
+    'Nada encontrado neste texto.': 'Nulla trovato in questo testo.',
+    'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+      'MP3 ignorato: il PDF del kit contiene già contenuto e ripasso.',
+    '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+      'File audio ignorati: {n}. I PDF dei kit contengono già contenuto e ripasso.',
+    'Lendo {x} ({a} de {b})…': 'Lettura di {x} ({a} di {b})…',
+    'Falha ao ler {x}.': 'Impossibile leggere {x}.',
+    'Arquivo aberto.': 'File aperto.',
+    '{n} arquivos abertos.': 'File aperti: {n}.',
+    Automática: 'Automatica',
+    'Automática ({x})': 'Automatica ({x})',
+    'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+      'Questo browser non offre la sintesi vocale. Usa Chrome, Edge o Safari.',
+    'Carregando vozes do dispositivo…': 'Caricamento delle voci del dispositivo…',
+    'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+      'Nessuna voce {t} installata su questo dispositivo. La pronuncia potrebbe avere un altro accento. Installa la voce nelle impostazioni vocali del sistema.',
+    '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+      'Voci disponibili: {n}. ★ indica le voci più naturali.',
+    'outro idioma': 'un’altra lingua',
+    Amanhã: 'Domani',
+    'Em {n} dias': 'Tra {n} giorni',
+    'Em {n} dias (recomendado)': 'Tra {n} giorni (consigliato)',
+    'Sem data de revisão': 'Nessuna data di ripasso',
+    'Revisar amanhã': 'Ripassare domani',
+    'Revisar hoje': 'Ripassare oggi',
+    'Revisar em {n} dias': 'Ripassare tra {n} giorni',
+    'Revisão atrasada há 1 dia': 'Ripasso in ritardo di 1 giorno',
+    'Revisão atrasada há {n} dias': 'Ripasso in ritardo di {n} giorni',
+    'Modo claro': 'Modalità chiara',
+    'Modo escuro': 'Modalità scura',
+    'Versão do app': 'Versione dell’app',
+    'Nova versão disponível. Recarregue a página para atualizar.':
+      'Nuova versione disponibile. Ricarica la pagina per aggiornare.',
+    'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+      'Può succedere subito dopo un aggiornamento. Clicca sotto per caricare l’ultima versione. I PDF scaricati non sono interessati.',
+    'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+      'Hai un PDF esportato dall’app? Usa Ripassa file per riprendere lo studio.',
+    'Abrir PDF ou arquivo para estudar/revisar': 'Apri un PDF o un file da studiare/ripassare',
+    '📂 Abrir PDF ou arquivo para estudar/revisar':
+      '📂 Apri un PDF o un file da studiare/ripassare',
+    '📂 Abrir PDF ou arquivo para estudar/revisar →':
+      '📂 Apri un PDF o un file da studiare/ripassare →',
+    'PDF gerado: {x}': 'PDF generato: {x}',
+    'Gerando PDF…': 'Generazione del PDF…',
+    'Traduzindo…': 'Traduzione…',
+    'Não foi possível gerar o PDF. {t}': 'Impossibile generare il PDF. {t}',
+    'Não foi possível gerar o PDF.': 'Impossibile generare il PDF.',
+    'Não há conteúdo para exportar.': 'Non c’è contenuto da esportare.',
+    'Não há itens para exportar.': 'Non ci sono elementi da esportare.',
+    'A sessão precisa de pelo menos um item.': 'La sessione richiede almeno un elemento.',
+    'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+      'La traduzione automatica non è disponibile in questo browser. Il PDF è stato generato senza.',
+    'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+      'Impossibile tradurre ({t}). Il PDF è senza traduzione.',
+    'erro desconhecido': 'errore sconosciuto',
+    'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+      'il traduttore del browser sta ancora scaricando il pacchetto lingua; riprova tra qualche minuto',
+    'Tradução cancelada.': 'Traduzione annullata.',
+    'A biblioteca de geração de PDF não está disponível.':
+      'La libreria per generare PDF non è disponibile.',
+    'A biblioteca de leitura de PDF não está disponível.':
+      'La libreria per leggere PDF non è disponibile.',
+    'Não foi possível ler {x}.': 'Impossibile leggere {x}.',
+    'Não foi possível carregar {x}. Verifique sua conexão.':
+      'Impossibile caricare {x}. Controlla la connessione.',
+    'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+      'Il file non contiene sottotitoli SRT/VTT con testo e timestamp.',
+    '"{x}" não contém texto legível.': '"{x}" non contiene testo leggibile.',
+    '"{x}" não é um JSON válido.': '"{x}" non è un JSON valido.',
+    '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+      '"{x}" è un backup dei progressi di una versione precedente, non compatibile.',
+    '"{x}" não tem um formato reconhecido.': '"{x}" non ha un formato riconosciuto.',
+    'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+      'Impossibile aprire "{x}". Il PDF potrebbe essere danneggiato.',
+    '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+      '"{x}" non ha testo selezionabile (forse è un PDF scansionato).',
+    'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+      'Formato non supportato: "{x}". Usa PDF, TXT, MD, SRT, VTT o JSON.',
+    'Kit de estudo (PDF + MP3)': 'Kit di studio (PDF + MP3)',
+    'Exportar áudio (MP3)': 'Esporta audio (MP3)',
+    '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · segmenti: {n} · ≈ {d} · MP3 ≈ {v} MB',
+    'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+      'Scarica subito il PDF e poi l’MP3, entrambi con il nome',
+    ', para ficarem juntos na pasta.': ', così restano insieme nella cartella.',
+    'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+      'Voce neurale Kokoro, generata gratis nel browser. La prima volta il modello scarica circa 90–330 MB. Cliccando Genera confermi il download; annullando la generazione si ferma e i Workers vengono chiusi. I testi lunghi possono richiedere alcuni minuti.',
+    'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+      'L’app usa WebGPU se disponibile, altrimenti WASM. Se il caricamento con WebGPU fallisce, potrai riprovare con WASM.',
+    'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+      'La voce MP3 parla solo inglese; in {t} la pronuncia avrà accento inglese.',
+    'Preset de prática': 'Preimpostazione di pratica',
+    'Configuração atual': 'Impostazioni attuali',
+    'Leitura corrida': 'Lettura continua',
+    'Shadowing com pausa': 'Shadowing con pausa',
+    'Repetição reforçada': 'Ripetizione rinforzata',
+    'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+      'Regola velocità, ripetizioni, pause e ordine. I controlli sotto restano modificabili.',
+    'Voz da 1ª pessoa': 'Voce della 1ª persona',
+    'Voz da 2ª pessoa': 'Voce della 2ª persona',
+    'Velocidade:': 'Velocità:',
+    'Repetir cada frase': 'Ripeti ogni frase',
+    'Repetir cada palavra': 'Ripeti ogni parola',
+    'Pausa entre itens': 'Pausa tra gli elementi',
+    '{v} s (tempo para repetir)': '{v} s (tempo per ripetere)',
+    'Falar o número de cada item': 'Pronuncia il numero di ogni elemento',
+    '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+      '“Number 3… window” — per seguire l’audio nell’elenco del PDF.',
+    'Reproduzir em ordem aleatória': 'Riproduci in ordine casuale',
+    'A numeração falada continua correspondendo à posição no PDF.':
+      'La numerazione pronunciata corrisponde sempre alla posizione nel PDF.',
+    'Pausa de shadowing para texto corrido': 'Pausa shadowing per testo continuo',
+    'Amplia a pausa entre frases para repetir em voz alta.':
+      'Allunga la pausa tra le frasi per ripetere ad alta voce.',
+    'Ouvir enquanto gera': 'Ascolta durante la generazione',
+    'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+      'La riproduzione inizia appena sono pronti i primi segmenti.',
+    Fechar: 'Chiudi',
+    'Gerar kit': 'Genera kit',
+    'Gerar MP3': 'Genera MP3',
+    'Preparando a voz…': 'Preparazione della voce…',
+    'Preparando a voz… {n}%': 'Preparazione della voce… {n}%',
+    'Gerando trecho {a} de {b}…': 'Generazione del segmento {a} di {b}…',
+    'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+      'Motore selezionato: {x}. Sintesi, preparazione e codifica avvengono nei Workers.',
+    'Modelo pronto; gerando o áudio…': 'Modello pronto; generazione dell’audio…',
+    'Montando o arquivo MP3…': 'Composizione del file MP3…',
+    'Gerando o PDF e preparando a voz…': 'Generazione del PDF e preparazione della voce…',
+    'Traduzindo para o PDF e preparando a voz…': 'Traduzione per il PDF e preparazione della voce…',
+    'Desempenho desta geração (medido apenas nesta página)':
+      'Prestazioni di questa generazione (misurate solo in questa pagina)',
+    'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+      'Modello {t}: {a} s · sintesi {b} s · preparazione {m} s · codifica {v} s · totale {d} s.',
+    'Kit de estudo pronto: PDF e MP3 baixados.': 'Kit pronto: PDF e MP3 scaricati.',
+    'Áudio MP3 gerado.': 'Audio MP3 generato.',
+    'Não foi possível gerar o áudio.': 'Impossibile generare l’audio.',
+    'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+      'Caricamento con WebGPU fallito. Puoi riprovare con WASM senza cambiare motore o voci.',
+    'Tentar novamente com WASM': 'Riprova con WASM',
+    'Heart — feminina (EUA)': 'Heart — femminile (USA)',
+    'Bella — feminina (EUA)': 'Bella — femminile (USA)',
+    'Michael — masculina (EUA)': 'Michael — maschile (USA)',
+    'Puck — masculina (EUA)': 'Puck — maschile (USA)',
+    'Emma — feminina (Reino Unido)': 'Emma — femminile (Regno Unito)',
+    'George — masculina (Reino Unido)': 'George — maschile (Regno Unito)',
+    frio: 'a freddo',
+    quente: 'a caldo',
+    'Falha no motor de voz Kokoro.': 'Errore del motore vocale Kokoro.',
+    'Não foi possível carregar a voz Kokoro. {t}': 'Impossibile caricare la voce Kokoro. {t}',
+    'O Worker de voz foi encerrado.': 'Il Worker vocale è stato chiuso.',
+    'Falha ao preparar o MP3.': 'Impossibile preparare l’MP3.',
+    'Não há conteúdo para gerar o áudio.': 'Non c’è contenuto per generare l’audio.',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_TELAS)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();
@@ -1944,6 +4692,43 @@ let observador;
 
 function normalizar(texto) {
   return String(texto).replace(/\s+/g, ' ').trim();
+}
+
+// Chaves com marcadores, como "Estudar palavras capturadas ({n})", reconhecem textos com
+// números ou nomes. O formato do valor depende do nome do marcador; o valor capturado é
+// mantido como está, exceto em {t}, que também é traduzido (idiomas, estados, erros).
+const MARCADOR = /\{(\w+)\}/g;
+const FORMATOS = { n: '\\d+', atual: '\\d+', total: '\\d+', v: '[\\d.,]+' };
+const textoFixo = (chave) => chave.replace(MARCADOR, '').length;
+
+function compilarModelo(chave) {
+  const partes = chave.split(MARCADOR);
+  const padrao = partes.map((parte, i) =>
+    i % 2
+      ? `(?<${parte}>${FORMATOS[parte] || '.+?'})`
+      : parte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  );
+  return { chave, regex: new RegExp(`^${padrao.join('')}$`, 'u') };
+}
+
+// Os mais específicos (com mais texto fixo) são testados primeiro.
+const MODELOS = [...new Set(Object.values(CATALOGO).flatMap(Object.keys))]
+  .filter((chave) => chave.search(MARCADOR) !== -1)
+  .sort((a, b) => textoFixo(b) - textoFixo(a))
+  .map(compilarModelo);
+
+function traduzirModelo(original, idioma) {
+  const catalogo = CATALOGO[idioma];
+  for (const { chave, regex } of MODELOS) {
+    const achado = catalogo[chave] && regex.exec(original);
+    if (!achado) continue;
+    return catalogo[chave].replace(MARCADOR, (marcador, nome) => {
+      const valor = achado.groups[nome];
+      if (valor === undefined) return marcador;
+      return nome === 't' ? buscarTraducao(valor, idioma) || valor : valor;
+    });
+  }
+  return undefined;
 }
 
 function buscarTraducao(texto, idioma) {
@@ -1981,12 +4766,11 @@ function buscarTraducao(texto, idioma) {
       '{n} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.'
     ].replace('{n}', quantidadeVozes[1]);
   }
-  const comIcone = original.match(
-    /^((?:\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?\s+)(.+)$/u
-  );
-  if (comIcone && catalogo[comIcone[2]]) {
-    return `${comIcone[1]}${catalogo[comIcone[2]]}`;
-  }
+  const modelo = traduzirModelo(original, idioma);
+  if (modelo) return modelo;
+  const comIcone = original.match(/^((?:\p{Extended_Pictographic}|[←✕★])\uFE0F?\s+)(.+)$/u);
+  const semIcone = comIcone && buscarTraducao(comIcone[2], idioma);
+  if (semIcone) return `${comIcone[1]}${semIcone}`;
   const numeroFrase = original.match(/^Ouvir tradução da frase (\d+)$/);
   if (numeroFrase && catalogo['Ouvir tradução da frase {n}']) {
     return catalogo['Ouvir tradução da frase {n}'].replace('{n}', numeroFrase[1]);
@@ -2100,4 +4884,9 @@ export function iniciarIdiomaInterface() {
     subtree: true,
     characterData: true,
   });
+}
+
+/** Chaves (textos de origem em português) presentes no catálogo de um idioma. */
+export function chavesDoCatalogo(idioma) {
+  return Object.keys(CATALOGO[idioma] || {});
 }

@@ -15,7 +15,7 @@ PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, se
 
 - ES modules nativos, com caminhos relativos e extensão `.js` nos imports.
 - Nomes de funções, variáveis e arquivos em português, seguindo o código atual (`extrairPalavras`, `StudySession`). Não renomear para inglês sem decisão explícita (Fase Q do plano).
-- Montar HTML com a template tag `html` de `js/core/dom.js`. Nunca usar `raw()` para conteúdo do usuário.
+- Montar HTML com a template tag `html` de `js/core/dom.js`. Nunca montar HTML concatenando conteúdo do usuário.
 - Lógica fora de `js/screens/`, para ser testável sem DOM.
 - Estilos usando os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`), para o tema escuro funcionar.
 - Bibliotecas externas: versão fixa na URL em `js/config.js` (objeto `CDN`).
