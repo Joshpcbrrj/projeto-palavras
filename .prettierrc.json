@@ -6,6 +6,6 @@
   "printWidth": 100,
   "bracketSpacing": true,
   "arrowParens": "always",
-  "endOfLine": "auto",
+  "endOfLine": "lf",
   "embeddedLanguageFormatting": "off"
 }
