@@ -172,20 +172,23 @@
 
 ## 4A. Caderno de Estudos e continuidade pelo JSON (visão geral)
 
-Esta seção reúne as funcionalidades novas em um só lugar. Os detalhes de cada fase estão abaixo, em "Fase P", "Fase Q" e "Fase R".
+Esta seção reúne as funcionalidades novas em um só lugar. Os detalhes de cada fase estão abaixo, em "Fase P", "Fase Q", "Fase R" e "Fase S".
 
 ### Fluxo de dados
 
 ```mermaid
 flowchart LR
-    M[Material colado ou PDF aberto] --> S[Sessão de estudo]
+    M[Material colado ou PDF/EPUB aberto] --> S[Sessão de estudo]
     S -->|baixar| PR[Progresso em JSON]
-    S -->|baixar| PDF1[PDF da sessão]
+    S -->|baixar| PDF1[PDF ou EPUB da sessão]
     S -->|Criar Caderno| CAD[(Caderno em JSON<br/>fonte dos dados)]
-    CAD -->|gera| PDF2[PDF do Caderno<br/>visualização]
+    PDF1 -->|Converter em Caderno| CAD
+    CAD -->|gera, com o JSON embutido| VIS[PDF e EPUB do Caderno]
+    VIS -->|reenviar para incrementar ou revisar| CAD
+    CAD -->|Incrementar: nova sessão ou edição| INC[Nova versão do Caderno]
     CAD -->|Consultar e revisar| REV[Sessões atrasadas, para hoje e futuras]
-    REV -->|baixar novo JSON e novo PDF| CAD
-    S -->|exportar| EPUB[EPUB por modo]
+    INC -->|baixar novo JSON, PDF e EPUB| CAD
+    REV -->|baixar novo JSON, PDF e EPUB| CAD
 ```
 
 ### Mapa de situação
@@ -195,26 +198,61 @@ flowchart LR
 | P1 | Progresso da sessão em JSON | Planejada |
 | P2 | Exportação EPUB | Concluída (3.13.0) |
 | P3 | Modelo do Caderno em JSON | Planejada |
-| P4 | PDF do Caderno gerado a partir do JSON | Planejada |
-| P5 | Criar e incrementar o Caderno | Planejada |
+| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Planejada |
+| P5 | Criar, converter e incrementar o Caderno (nova sessão ou edição) | Planejada |
 | P6 | Consultar e revisar o Caderno | Planejada |
 | P7 | Regeneração segura | Planejada |
 | Q1 | Rebrand para LLBY | Suspensa (decisão pendente) |
 | R1 | Manuais em PDF nos 8 idiomas | Planejada |
 | R2 | Dois vídeos: desktop e celular, com o Caderno no final | Planejada |
+| S0 | jsPDF alinhado, pdf.js protegido e regex compatível | Concluída |
+| S1 | Atualizar o pdf.js sem perder navegadores | Planejada (depende de S2) |
+| S2 | Definir e proteger o piso de navegadores | Planejada |
+| S3 | PDF e EPUB em navegadores reais | Planejada |
 
 ## Fase P — Caderno de Estudos e progresso em JSON
 
-**Princípio:** o JSON é a fonte dos dados do Caderno; o PDF é gerado a partir dele. Os dois arquivos são baixados pela pessoa. Nada é salvo no site.
+**Princípio:** o JSON é a fonte dos dados do Caderno; o PDF e o EPUB são gerados a partir dele. Como já acontece com o pacote dos materiais, o PDF e o EPUB do Caderno levam uma cópia do JSON embutida, então a pessoa pode reenviar qualquer um dos três arquivos para revisar ou incrementar. Todos os arquivos são baixados pela pessoa. Nada é salvo no site, e o arquivo enviado nunca é alterado: cada incremento gera uma nova versão para download.
+
+**Ordem e dependências:** P1 é independente. P3 → P4 → P5 → P6 → P7, nessa ordem. O EPUB do Caderno (P4b) depende de P2 estar na `main`. Não começar uma etapa antes de a anterior estar concluída e testada.
+
+**Decisões já tomadas (03/12/2026):**
+
+- O incremento segue o Caderno em JSON (opção "b"), e não a edição direta de cada PDF/EPUB de material avulso. Os PDFs/EPUBs de material que a pessoa já tem não ficam perdidos: eles podem ser convertidos em Caderno (P5b).
+- PDF e EPUB são equivalentes: o que um faz no Caderno, o outro também faz.
+- **Tamanho do JSON embutido (P4c): o maior possível.** O app não impõe limite: o PDF e o EPUB levam o JSON inteiro. Na P4, medir o teto real de cada formato com um Caderno grande (por exemplo, 50 sessões de texto longo), guardar o JSON no lugar do arquivo que comporta mais dados e registrar o teto medido em `docs/FORMATO-CADERNO.md`. Se um Caderno passar do que o formato aguenta, o JSON continua disponível para download e a pessoa é avisada (P7).
+- **Itens removidos (P5d): apagados de vez.** A nova versão não guarda registro dos itens removidos. O arquivo da versão anterior, que a pessoa já tem, continua com eles.
+- **Nome dos arquivos: o mesmo padrão da exportação de PDF** (`nomeArquivoPdf`): `<prefixo>_<título>_<AAAA-MM-DD>_<HHhMM>.<extensão>`, com o título reduzido por `slug` (até 30 caracteres) e a data e hora de `carimboArquivo`.
+  - Caderno (JSON, PDF e EPUB), prefixo `caderno_`. Exemplo: `caderno_ingles-basico_2026-12-03_18h56.json`, `.pdf` e `.epub`. Os arquivos da mesma versão têm o mesmo nome-base, como no kit PDF + MP3.
+  - Progresso de uma sessão avulsa (P1), prefixo `progresso_`. Exemplo: `progresso_palavras-de-03-12-2026_2026-12-03_18h56.json`.
+  - O número da versão (`versaoConteudo`) fica dentro do arquivo, e não no nome: a data e a hora já distinguem as versões.
 
 - [ ] **P1 — Progresso da sessão em JSON.** Exportar e importar o estado da sessão: itens marcados, item atual, velocidade, shadowing, palavras capturadas e texto original. Validar antes de substituir a sessão atual e pedir confirmação se houver sessão em andamento. Campo `versao` para migrações futuras. Documentar em `docs/FORMATO-PROGRESSO.md`.
 - [x] **P2 — Exportação EPUB.** Modos Texto, Frases e Palavras, com o mesmo título, idioma e metadados do PDF. Biblioteca escolhida após comparação documentada. Processamento no navegador. Só começa depois de confirmar que EPUB entra no plano. Entregue na versão 3.13.0 com fflate; comparação em `docs/FORMATO-EPUB.md`; estrutura conferida em `tests/epub-exporter.test.js` e com o EPUBCheck 5.4.0. O EPUB também é reaberto pelo app (pacote no OPF, área própria na tela Revisar), com ida e volta conferida em `tests/epub-importer.test.js`.
   - [ ] Conferir a leitura em e-readers e aplicativos reais (Kindle, Kobo, Apple Books, Google Play Livros).
+  - [ ] Conferir visualmente a área de EPUB da tela Revisar e os botões novos (EPUB, kit EPUB + MP3, EPUB combinado) nos temas claro e escuro e em tela de celular.
+  - [ ] Revisar com falantes nativos os textos novos do EPUB nos oito idiomas da interface (junto com a revisão pendente da Etapa 5).
+  - [ ] Avaliar o `toc.ncx` (sumário do EPUB 2) só se algum leitor real não mostrar o sumário do EPUB 3.
 - [ ] **P3 — Modelo do Caderno em JSON.** Metadados (`versao`, `id`, `titulo`, `idioma`, `criador`, `imagemCapa`, `dataCriacao`, `dataAtualizacao`) e sessões (`id`, `modo`, `titulo`, `dataCriacao`, `dataRevisao`, `etapaRevisao`, `conteudo`). Funções puras em `js/study/caderno.js`. Reutiliza `ETAPAS_REVISAO = [1, 3, 7, 14, 30, 60]` de `js/config.js`. Documentar em `docs/FORMATO-CADERNO.md`.
-- [ ] **P4 — PDF do Caderno gerado a partir do JSON.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`); nova dependência só com medição que justifique.
-- [ ] **P5 — Criar e incrementar.** "Criar Caderno" usa a sessão atual como primeira sessão. "Incrementar ao Caderno" valida o JSON enviado e devolve um novo JSON e um novo PDF. O arquivo original nunca é alterado.
-- [ ] **P6 — Consultar e revisar.** Classifica sessões em atrasadas, para hoje e futuras. A unidade de revisão é a sessão inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON e novo PDF para download.
-- [ ] **P7 — Regeneração segura.** Se o PDF falhar, o JSON atualizado continua disponível para download e o erro é informado.
+  - [ ] **P3a — Conteúdo da sessão no formato do pacote atual.** O `conteudo` de cada sessão usa o mesmo pacote de `js/pdf/format.js` (itens, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Assim não surge um segundo modelo de material, e o progresso de cada item continua existindo dentro do Caderno.
+  - [ ] **P3b — Versão do conteúdo.** Campo `versaoConteudo` (começa em 1 e soma 1 a cada incremento), separado de `versao`, que é a versão do formato. A `dataAtualizacao` muda junto.
+  - [ ] **P3c — Validação e versões do formato.** Recusar com mensagem clara um JSON inválido ou de um formato mais novo que o app; ler o formato anterior quando o formato mudar, como no PDF (`docs/FORMATO-PDF.md`).
+- [ ] **P4 — PDF e EPUB do Caderno gerados a partir do JSON.** Nova dependência só com medição que justifique.
+  - [ ] **P4a — PDF.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`).
+  - [ ] **P4b — EPUB.** Um capítulo por sessão e o sumário do livro (`nav`), reutilizando `js/epub/`. Mesmo conteúdo e mesmas informações de revisão do PDF.
+  - [ ] **P4c — JSON embutido nos dois.** O PDF e o EPUB levam o JSON completo do Caderno, como o pacote dos materiais hoje (com marcador e versão próprios do Caderno). Respeitar o limite decidido antes desta etapa.
+  - [ ] **P4d — Reabrir.** A tela Revisar reconhece o JSON, o PDF e o EPUB do Caderno (o EPUB na área própria de EPUB) e os distingue de um material avulso.
+- [ ] **P5 — Criar e incrementar.**
+  - [ ] **P5a — Criar Caderno.** Usa a sessão atual como primeira sessão.
+  - [ ] **P5b — Converter em Caderno.** Um PDF ou EPUB de material avulso, inclusive os gerados antes do Caderno existir, vira a primeira sessão de um Caderno novo, com o progresso preservado.
+  - [ ] **P5c — Incrementar com uma sessão nova.** Enviar o JSON, o PDF ou o EPUB do Caderno e acrescentar a sessão atual (ou um material aberto) como sessão nova.
+  - [ ] **P5d — Editar uma sessão existente (Palavras e Frases).** Acrescentar itens (entram sem progresso), editar significado, nota e contexto, e remover itens com confirmação. Os itens antigos mantêm o progresso.
+  - [ ] **P5e — Editar uma sessão existente (Texto).** Acrescentar parágrafos no final. As marcações "Revisar" e a tradução alinhada dos trechos antigos continuam valendo, porque apontam para a posição dos trechos.
+  - [ ] **P5f — Regras de mesclagem.** Item repetido aparece uma vez só; vale o progresso mais cauteloso (item "fraca" primeiro, depois a revisão mais próxima), como no "Exportar PDF/EPUB combinado" de hoje. Essa regra está hoje dentro de `ReviewScreen.js` (`metadadosCombinados`): extraí-la para uma função pura e usar a mesma função no combinado e no incremento.
+  - [ ] **P5g — Nova versão para download.** Soma 1 em `versaoConteudo`, atualiza `dataAtualizacao` e oferece o novo JSON, PDF e EPUB; a pessoa escolhe quais baixar, e o JSON é sempre oferecido. O arquivo enviado nunca é alterado.
+  - [ ] **P5h — Testes.** Ida e volta JSON → PDF → reabrir e JSON → EPUB → reabrir com o Caderno idêntico; incremento que preserva o progresso dos itens antigos; mesclagem sem duplicatas; conversão de material avulso; arquivo inválido ou de formato mais novo recusado; textos novos nos oito idiomas da interface.
+- [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica sessões em atrasadas, para hoje e futuras. A unidade de revisão é a sessão inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g).
+- [ ] **P7 — Regeneração segura.** Se o PDF ou o EPUB falhar, o JSON atualizado continua disponível para download e o erro é informado. Uma falha num dos dois formatos não impede o download do outro.
 
 ## Fase Q — Identidade e padronização (suspensa)
 
@@ -231,6 +269,20 @@ flowchart LR
   - Legendas `.srt` para cada vídeo e um GIF leve para o README.
   - Só depois do redesign (fase G) e das fases P1 a P7, para não gravar uma interface que vai mudar.
   - **Decisão pendente:** idioma das legendas e da narração. O título está em português.
+
+## Fase S — Bibliotecas de PDF e compatibilidade com navegadores
+
+**Princípio:** o app deve funcionar no maior número possível de navegadores (Chrome, Edge, Firefox e Safari, no computador e no celular). Nenhuma biblioteca é atualizada se o novo piso de navegadores excluir aparelhos que o app atende hoje, a menos que exista uma alternativa para esses aparelhos.
+
+- [x] **S0 — Ajustes feitos sem perder navegadores.** jsPDF do site alinhado à versão dos testes (3.0.1 → 4.2.1; a 4.2.1 só usa recursos que o app já exige), com teste que confere as duas versões. Leitura de PDF com `isEvalSupported: false`, a proteção indicada para a CVE-2024-4367 da 2.16; o risco já era baixo, porque o app não desenha páginas e a CSP bloqueia `eval`. Remoção de uma expressão regular com *lookbehind* do exportador EPUB (exigia Safari 16.4+), com teste que impede o uso de *lookbehind* em `js/`.
+- [ ] **S1 — Atualizar o pdf.js (2.16, de 2022).** A versão atual (6.x) exige, mesmo no *build legacy*, Chrome 125+, Edge Chromium, Firefox ESR e Safari 18+ (FAQ do pdf.js, consultada em 03/12/2026), o que deixaria de fora iPhones presos no iOS 16 e navegadores desatualizados. Só avançar com uma destas saídas aprovada:
+  - [ ] **a.** Encontrar a versão mais nova cujo *build legacy* mantenha o piso definido em S2 (precisa ser 4.2.67 ou superior, que corrige a CVE) e conferir o piso no próprio arquivo e na documentação daquela versão.
+  - [ ] **b.** Ou carregar a versão atual só nos navegadores que a suportam, mantendo a 2.16 (com `isEvalSupported: false`) como alternativa nos demais. São dois caminhos de leitura, e os dois precisam de testes.
+  - [ ] **c.** Mudanças técnicas em qualquer saída: carregar o pdf.js como módulo (`pdf.mjs` com `import()`), em vez de `<script>`; worker em módulo; revisar a CSP (`script-src` e `worker-src`); atualizar `ARQUIVOS_CDN` do `sw.js`; e usar nos testes a mesma versão do site.
+  - [ ] **d.** Refazer a correção de PDFs com espaçamento entre letras ("O h o m e m"): as versões 4+ ignoram `disableCombineTextItems`. O caminho testado é ler as letras pelas instruções de desenho da página (`getOperatorList`), que no pdf.js 6.5 recuperou o texto correto do PDF de teste (82 páginas em cerca de 2 s). Manter a garantia atual: só os espaços mudam, nunca as letras, e só nas linhas espaçadas.
+  - [ ] **e.** Aceite: `npm run check`; os arquivos reais de teste (EPUB convertido pelo Calibre e PDF com espaçamento entre letras) com o mesmo resultado de hoje; e verificação manual em Chrome, Edge, Firefox e Safari/iOS.
+- [ ] **S2 — Definir e proteger o piso de navegadores.** Medir o piso real de cada fluxo (o núcleo do app usa módulos ES nativos; a exportação MP3, carregada sob demanda, usa `??=` e `.at()`, que pedem Chrome 92+, Firefox 90+ e Safari 15.4+). Registrar o piso no README. Avaliar uma verificação automática (por exemplo, `browserslist` com `eslint-plugin-compat`, que é uma dependência nova e precisa de aprovação) para acusar recursos acima do piso, como o teste de *lookbehind* já faz.
+- [ ] **S3 — Verificar a importação e a exportação de PDF e EPUB em navegadores reais.** Chrome, Edge, Firefox, Safari no macOS e no iOS, incluindo um aparelho com iOS antigo, se houver. Registrar navegador, versão e resultado; não marcar sem teste real.
 
 ## 5. Fora de escopo
 
@@ -281,6 +333,12 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 - [ ] **Apagar branches já mescladas:** nove branches estão inteiras na `main`, no computador e no GitHub: `feat/demo-pdf-doacao`, `test/raise-coverage`, `fix/ci-branch-coverage`, `fix/codecov-upload-token`, `feat/criar-textos-mp3`, `feat/escuta-ativa-vocabulario`, `feat/material-de-estudo`, `refactor/v3` e `simplificacao`. Há ainda duas branches antigas do Dependabot no GitHub, a conferir antes de apagar.
 - [x] **Remover `raw()`:** removido na versão 3.12.1.
 - [ ] **Subir a versão a cada publicação:** manter `package.json`, `js/config.js` e `sw.js` sincronizados para que quem tem o app instalado receba a atualização.
+
+**Rodada do EPUB e das bibliotecas de PDF (versão 3.13.0, 03/12/2026):**
+
+- [ ] **Publicar as mudanças de `fix/bibliotecas-pdf`:** estão em "[Não lançado]" no `CHANGELOG.md`. Ao publicar, subir a versão (por exemplo, 3.13.1) nos três arquivos, para que os aparelhos com o app instalado recebam o jsPDF 4.2.1 e a proteção do pdf.js.
+- [ ] **Tirar do README a promessa de uso offline:** o item "Funciona como PWA" diz que a interface e os recursos ficam disponíveis offline, e a seção de privacidade cita "uso offline". Isso contradiz o princípio 6. Reescrever como cache de otimização, sem promessa, e conferir o mesmo termo em `docs/ARQUITETURA.md`.
+- [ ] **Merge na ordem certa:** os PRs desta rodada são empilhados: `feat/export-epub` → `fix/bibliotecas-pdf` → `docs/plano-caderno-incremento`. Mesclar nessa ordem e apagar as branches depois.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
 

@@ -80,9 +80,10 @@ const ARQUIVOS_APP = [
   './js/ui/toast.js',
 ];
 
-// Bibliotecas de PDF (carregadas sob demanda). Guardadas para uso offline.
+// Bibliotecas de PDF e EPUB (carregadas sob demanda), guardadas no cache como
+// otimização. O site continua online-first.
 const ARQUIVOS_CDN = [
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.1/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
   'https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js',

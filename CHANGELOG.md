@@ -5,6 +5,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- O jsPDF do site passa da 3.0.1 para a 4.2.1, a mesma versão usada nos testes (um teste confere se as duas coincidem). A 4.2.1 só usa recursos de JavaScript que o app já exige, então os navegadores atendidos continuam os mesmos.
+
+### Segurança
+
+- A leitura de PDFs passa a usar `isEvalSupported: false` no pdf.js 2.16, a proteção indicada para a CVE-2024-4367. O risco já era baixo, porque o app não desenha páginas de PDF e a Content-Security-Policy bloqueia `eval`. O pdf.js continua na 2.16 porque as versões 4+ exigem Chrome 125+ e Safari 18+; a atualização foi registrada no plano de melhorias.
+
 ## [3.13.0] - 2026-12-03
 
 ### Adicionado

@@ -147,6 +147,7 @@ describe('importação de arquivos de texto e JSON', () => {
       expect(pdfjs.getDocument).toHaveBeenCalledWith({
         data: new Uint8Array([1, 2]),
         verbosity: 0,
+        isEvalSupported: false,
       });
       expect(pdf.destroy).toHaveBeenCalledOnce();
     });
