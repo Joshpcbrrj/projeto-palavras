@@ -69,7 +69,10 @@ export const IDIOMAS_INTERFACE = Object.freeze({
 
 /** Bibliotecas carregadas sob demanda (somente quando o recurso é usado). */
 export const CDN = Object.freeze({
-  jsPDF: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.1/jspdf.umd.min.js',
+  // Mesma versão de `devDependencies` (conferida em tests/project.test.js).
+  jsPDF: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
+  // O pdf.js fica na 2.16: as versões 4+ exigem Chrome 125+ e Safari 18+ (ver o plano,
+  // item S1). Os testes usam o pdfjs-dist 6.x só como leitor de referência.
   pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
   pdfjsWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
   kokoro: 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm',

@@ -204,7 +204,11 @@ export async function interpretarPdf(dadosBinarios, nomeArquivo, pdfjsLib) {
   let pdf;
   try {
     // Só precisamos do texto e das propriedades; os avisos sobre fontes não importam aqui.
-    pdf = await lib.getDocument({ data: dadosBinarios, verbosity: 0 }).promise;
+    // `isEvalSupported: false` impede o pdf.js de gerar código a partir das fontes do
+    // arquivo (CVE-2024-4367, que afeta a 2.16). O app não desenha páginas e a CSP já
+    // bloqueia `eval`: é uma terceira barreira, para PDFs de qualquer origem.
+    pdf = await lib.getDocument({ data: dadosBinarios, verbosity: 0, isEvalSupported: false })
+      .promise;
   } catch {
     throw new ErroImportacao(
       `Não foi possível abrir "${nomeArquivo}". O PDF pode estar corrompido.`

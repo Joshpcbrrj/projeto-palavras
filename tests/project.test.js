@@ -96,6 +96,11 @@ describe('PWA', () => {
     expect(ler('js/audio/export/kokoro-worker.js')).toContain(`'${url('kokoro')}'`);
   });
 
+  test('o jsPDF do site é a mesma versão usada nos testes', () => {
+    const versao = JSON.parse(ler('package.json')).devDependencies.jspdf;
+    expect(ler('js/config.js')).toContain(`/ajax/libs/jspdf/${versao}/jspdf.umd.min.js'`);
+  });
+
   test('as URLs de bibliotecas do service worker são as mesmas do config', () => {
     const config = ler('js/config.js');
     for (const url of [...config.matchAll(/'(https:\/\/cdnjs[^']+)'/g)].map((m) => m[1])) {
