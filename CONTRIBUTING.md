@@ -26,6 +26,8 @@ Requisitos: Node.js 22 ou superior.
 3. Rode `npm run check` (lint + formatação + testes).
 4. Abra um pull request preenchendo o modelo.
 
+A `main` é protegida: só recebe mudanças por pull request, e só depois de a verificação automática passar no Node 22 e no Node 24. A verificação roda em todo pull request, inclusive nos que apontam para outra branch. Depois do merge, o GitHub apaga a branch sozinho. PRs empilhados (um em cima do outro) devem ser mesclados um de cada vez: espere o GitHub trocar o destino do próximo para a `main` antes de mesclá-lo.
+
 ## Convenções do código
 
 - **ES modules nativos**, sem etapa de build. Use caminhos relativos com a extensão `.js` nos imports.
