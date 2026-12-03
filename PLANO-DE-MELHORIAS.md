@@ -201,7 +201,7 @@ flowchart LR
 | P7 | Regeneração segura | Planejada |
 | Q1 | Rebrand para LLBY | Suspensa (decisão pendente) |
 | R1 | Manuais em PDF nos 8 idiomas | Planejada |
-| R2 | Atualizar a demo em vídeo | Planejada |
+| R2 | Dois vídeos: desktop e celular, com o Caderno no final | Planejada |
 
 ## Fase P — Caderno de Estudos e progresso em JSON
 
@@ -223,7 +223,13 @@ flowchart LR
 ## Fase R — Manuais e demonstração
 
 - [ ] **R1 — Manuais em PDF nos 8 idiomas de `IDIOMAS_INTERFACE`.** Arquivos em `docs/manuais/` e botão "Manual" no topo do app. Não prometer funcionamento offline. Depende da Fase P e da localização da Fase E3.
-- [ ] **R2 — Atualizar a demo em vídeo.** Roteiro em `demo/storyboard.toml`, gravação com Reshoot (Linux ou WSL) e GIF para o README. Só depois do redesign (fase G) e das fases P1 a P7, para não gravar uma interface que vai mudar.
+- [ ] **R2 — Dois vídeos demonstrativos, com o título "Aprenda idiomas do seu jeito".**
+  - **Vídeo 1 (desktop):** parecido com a demo atual. Roteiro em `demo/storyboard-desktop.toml`, gravado com Reshoot (Linux ou WSL). Arquivo em `docs/demo/demo-desktop.mp4`.
+  - **Vídeo 2 (celular):** mostra o uso no celular. Roteiro em `demo/storyboard-mobile.toml`. Se o Reshoot não suportar captura de celular, gravar no aparelho real ou emulador e registrar a ferramenta usada. Arquivo em `docs/demo/demo-mobile.mp4`.
+  - **Ambos** terminam com o **Caderno de Estudos**: criar, incrementar e consultar/revisar.
+  - Legendas `.srt` para cada vídeo e um GIF leve para o README.
+  - Só depois do redesign (fase G) e das fases P1 a P7, para não gravar uma interface que vai mudar.
+  - **Decisão pendente:** idioma das legendas e da narração. O título está em português.
 
 ## 5. Fora de escopo
 
