@@ -6,7 +6,7 @@
 
 **Estude textos, frases ou palavras com áudio e baixe um PDF para revisar depois.**
 
-[![CI](https://github.com/Joshpcbrrj/projeto-palavras/actions/workflows/ci.yml/badge.svg)](https://github.com/Joshpcbrrj/projeto-palavras/actions/workflows/ci.yml) [![Cobertura de testes](https://codecov.io/gh/Joshpcbrrj/projeto-palavras/branch/main/graph/badge.svg)](https://codecov.io/gh/Joshpcbrrj/projeto-palavras) [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE) [![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel%20e%20offline-5A0FC8)](https://web.dev/progressive-web-apps/)
+[![CI](https://github.com/Joshpcbrrj/projeto-palavras/actions/workflows/ci.yml/badge.svg)](https://github.com/Joshpcbrrj/projeto-palavras/actions/workflows/ci.yml) [![Cobertura de testes](https://codecov.io/gh/Joshpcbrrj/projeto-palavras/branch/main/graph/badge.svg)](https://codecov.io/gh/Joshpcbrrj/projeto-palavras) [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE) [![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-5A0FC8)](https://web.dev/progressive-web-apps/)
 
 [**Abrir o aplicativo →**](https://joshpcbrrj.github.io/projeto-palavras/)
 
@@ -52,7 +52,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 - **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD, SRT ou VTT e escolha ouvir textos, praticar frases ou extrair palavras. Legendas são processadas localmente; PDFs digitalizados sem texto selecionável não são suportados.
 - **Inclui ferramentas opcionais de prática.** No leitor, capture vocabulário com contexto, destaque temporário, links para dicionário/YouGlish e treino cloze com áudio. Exporte listas de frases/palavras em TSV para Anki; o PDF permanece o arquivo principal de revisão.
 - **Mantém a sessão temporária.** Textos, arquivos abertos, preferências e andamento não são guardados entre visitas. Baixe o PDF para manter um material e selecione-o novamente na próxima sessão.
-- **Funciona como PWA.** Instale no celular ou computador; a interface e os recursos principais ficam disponíveis offline depois do carregamento inicial.
+- **Funciona como PWA.** Instale no celular ou computador. O app usa a internet: o cache do PWA só acelera o carregamento e não garante uso offline. Os arquivos que você baixa (PDF, EPUB e MP3) continuam utilizáveis sem internet.
 
 ### Fluxo recomendado
 
@@ -85,7 +85,7 @@ A tradução para português usa a API de tradução nativa do navegador, quando
 - O aplicativo é estático e não tem backend, conta ou banco de dados de usuário.
 - O texto e o progresso da sessão ficam apenas na memória da página e são descartados ao recarregar ou fechar.
 - A leitura por voz usa os recursos do navegador; a síntese das vozes online pode envolver o provedor do navegador.
-- Bibliotecas de PDF, modelo de MP3 e arquivos do PWA podem ser baixados de CDNs para habilitar os recursos e o uso offline. O texto não é enviado pelo aplicativo a um serviço de geração de texto.
+- Bibliotecas de PDF, modelo de MP3 e arquivos do PWA podem ser baixados de CDNs para habilitar os recursos; o cache só acelera o carregamento. O texto não é enviado pelo aplicativo a um serviço de geração de texto.
 - Dados legados gravados por versões anteriores nas chaves próprias do Aprendendo Palavras são removidos ao iniciar. Chaves genéricas de outros sites não são alteradas.
 
 Consulte [SECURITY.md](SECURITY.md) para relatar vulnerabilidades.
@@ -118,7 +118,7 @@ O Vite informa o endereço local, normalmente `http://localhost:5173`.
 
 O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáticos e as bibliotecas necessárias; preferências e materiais de estudo não são persistidos.
 
-- [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache offline.
+- [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache do PWA.
 - [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados.
 - [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB, reabertura e escolha da biblioteca.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — análise do produto e próximos passos.
