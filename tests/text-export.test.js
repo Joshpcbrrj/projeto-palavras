@@ -47,6 +47,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       'btnKitEpub',
       'btnExportarEpub',
       'btnExportarMp3',
+      'btnSalvarProgresso',
     ]);
     expect(botoesExportacao.map((botao) => botao.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
@@ -54,6 +55,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       '📦 Exportar kit (EPUB + MP3)',
       '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
+      '💾 Salvar progresso (JSON)',
     ]);
 
     const titulo = raiz.querySelector('#textoTitulo');

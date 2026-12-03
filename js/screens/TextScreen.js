@@ -40,12 +40,17 @@ import {
   exportarEpubComBotao,
   exportarPdfComBotao,
   ligarAlternadorTraducao,
+  salvarProgresso,
 } from '../ui/exportActions.js';
 import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
+import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 
 export class TextScreen {
-  /** @param {{material?: object}} [parametros] material do tipo texto vindo da revisão */
+  /**
+   * @param {{material?: object, retomada?: object}} [parametros] material do tipo texto vindo
+   *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progresso.js`)
+   */
   constructor(parametros = {}) {
     const material = parametros.material || null;
     const preferenciasEstudo = material?.preferenciasEstudo || {};
@@ -72,8 +77,11 @@ export class TextScreen {
       : null;
     this.dialogo = false;
     this.vozesDialogo = new Map();
-    this.palavrasCapturadas = [];
-    this.contextosCapturados = [];
+    const capturas = parametros.retomada?.palavrasCapturadas || [];
+    this.palavrasCapturadas = capturas.map((captura) => captura.palavra);
+    this.contextosCapturados = capturas.map((captura) => captura.contexto);
+    // Trecho em que a leitura parou, aplicado quando o leitor é montado.
+    this.trechoInicial = parametros.retomada?.trechoAtual ?? null;
     this.selecaoVocabulario = null;
     this.statusCaptura = 'Selecione uma palavra ou expressão para guardar seu contexto.';
     this.velocidade = preferenciasEstudo.velocidade ?? settings.get('velocidadeFala');
@@ -119,6 +127,11 @@ export class TextScreen {
     speaker.cancelar();
     this.eventos.limpar();
     this.seletorVoz?.destruir();
+  }
+
+  /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
+  podeSair() {
+    return this.alteracoesPendentes ? confirmarSaidaSemSalvar() : true;
   }
 
   definirAlteracoesPendentes(pendentes) {
@@ -879,6 +892,10 @@ ${this.texto}</textarea
         acoes[e.key]();
       }
     });
+    if (this.trechoInicial !== null) {
+      leitor.irPara(this.trechoInicial);
+      this.trechoInicial = null;
+    }
     this.aoMudarLeitor({ estado: leitor.estado, indice: leitor.indice, total: leitor.total });
     this.destacarVocabulário();
   }
@@ -1356,6 +1373,24 @@ ${this.texto}</textarea
       };
     };
 
+    $('#btnSalvarProgresso', r).addEventListener('click', () => {
+      if (!exigirTexto()) return;
+      const salvo = salvarProgresso(dadosExportacao(), {
+        // O leitor só corresponde ao texto atual no modo de leitura.
+        ...(this.modo === 'ouvir' && this.leitor.total ? { trechoAtual: this.leitor.indice } : {}),
+        ...(this.palavrasCapturadas.length
+          ? {
+              palavrasCapturadas: this.palavrasCapturadas.map((palavra, i) => ({
+                palavra,
+                contexto: (this.contextosCapturados[i] || '').slice(0, 500),
+              })),
+            }
+          : {}),
+      });
+      if (!salvo) return;
+      this.material = salvo.material;
+      this.definirAlteracoesPendentes(false);
+    });
     $('#btnExportarMp3', r).addEventListener('click', () => {
       if (exigirTexto()) abrirExportacaoMp3(dadosExportacao());
     });

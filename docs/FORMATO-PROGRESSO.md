@@ -1,0 +1,144 @@
+# Formato do progresso da sessão (JSON)
+
+O botão **💾 Salvar progresso (JSON)**, nas telas de estudo (Palavras e Frases) e de Texto, baixa um arquivo `.json` com o material e o estado da sessão. Na tela inicial, **💾 Abrir progresso salvo (JSON)** lê o arquivo e abre a tela do material no ponto em que a pessoa parou. O site não guarda o arquivo: ele só existe no aparelho da pessoa.
+
+Implementação: [`js/study/progresso.js`](../js/study/progresso.js).
+
+## Nome do arquivo
+
+`progresso_<título>_<AAAA-MM-DD>_<HHhMM>.json`, com o mesmo título curto e o mesmo carimbo de data e hora local do PDF. Exemplo: `progresso_viagem_2026-12-03_09h05.json`.
+
+## Estrutura (versão 1)
+
+```jsonc
+{
+  "app": "aprendendo-palavras", // obrigatório, igual a APP.id
+  "formato": "progresso", // obrigatório
+  "versao": 1, // obrigatório; só a versão atual é aceita
+  "geradoEm": "2026-12-03T12:05:00.000Z", // obrigatório, data ISO
+  "material": {
+    // obrigatório: o mesmo pacote embutido no PDF e no EPUB (docs/FORMATO-PDF.md),
+    // com título, idiomas, itens ou texto, metadados por item, favoritos,
+    // marcações do texto, preferências de estudo e revisão.
+  },
+  "sessao": {
+    // obrigatório (pode ser vazio); campos conforme o tipo do material
+  },
+}
+```
+
+O material reutiliza o pacote do PDF e do EPUB e passa pelo mesmo validador (`validarPacote`). Por isso o título, o idioma, o modo de estudo, a velocidade, o shadowing e o texto original ficam no `material`, e não se repetem no topo do arquivo:
+
+| Dado                                      | Onde fica                                                  |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| Tipo (palavras, frases, texto)            | `material.tipo`                                            |
+| Título e idioma                           | `material.titulo`, `material.idiomaOrigem`                 |
+| Itens ou texto original                   | `material.itens` ou `material.texto`                       |
+| Modo, velocidade, repetições, pausas      | `material.preferenciasEstudo` (`modo` inclui `shadowing`)  |
+| Favoritos, significados, notas, progresso | `material.favoritos`, `significados`, `notas`, `progresso` |
+| Trechos marcados para revisar (texto)     | `material.marcacoesTexto`                                  |
+
+### `sessao` em Palavras e Frases
+
+Todos os campos são opcionais. Se `itens` existir, `indiceAtual` é obrigatório.
+
+| Campo             | Tipo                                                      | Regra                                                                                   |
+| ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `itens`           | `string[]`                                                | Itens da sessão, na ordem estudada (pode estar embaralhada). Todos em `material.itens`. |
+| `indiceAtual`     | inteiro                                                   | Posição em `itens` em que a sessão parou.                                               |
+| `vistos`          | inteiro[]                                                 | Posições em `itens` já exibidas.                                                        |
+| `segundosAtivos`  | número ≥ 0                                                | Tempo de estudo com a sessão rodando.                                                   |
+| `concluida`       | booleano                                                  | `true` se a sessão chegou ao fim. Sessão concluída não oferece "Continuar".             |
+| `marcacoesEscuta` | `{ indice: inteiro, marcacao: 'entendi' \| 'revisar' }[]` | Só em Frases (escuta ativa). `indice` é a posição em `itens`.                           |
+
+### `sessao` em Texto
+
+| Campo                | Tipo                                      | Regra                                                                         |
+| -------------------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| `trechoAtual`        | inteiro                                   | Trecho do leitor em que a leitura parou, dentro do total de trechos do texto. |
+| `palavrasCapturadas` | `{ palavra: string, contexto: string }[]` | Até 1000; `palavra` não vazia, cada texto com até 500 caracteres.             |
+
+## Validação ao abrir
+
+O arquivo é validado por inteiro antes de qualquer mudança na tela. A ordem é:
+
+1. Tamanho: até 5 MB (o arquivo é recusado antes de ser lido).
+2. JSON válido.
+3. Identificação: `app` e `formato`.
+4. Versão: `versao` igual a 1 e `material.versao` igual à versão atual do pacote (3).
+5. Campos obrigatórios e tipos: `geradoEm`, `material` e `sessao`.
+6. Material: tipo suportado e pacote válido.
+7. Sessão: tipos e limites de cada campo.
+
+Qualquer falha recusa o arquivo com uma mensagem clara, sem corrigir dados em silêncio. O conteúdo é tratado como dado: é exibido com a template tag `html` de `js/core/dom.js` e nunca é executado.
+
+## Versão
+
+Não há compatibilidade com outras versões. Uma mudança no formato aumenta `versao`, e os arquivos de outras versões são recusados com a mensagem "Este progresso foi salvo por outra versão do app e não pode ser aberto.", sem migração.
+
+## Sair sem salvar
+
+Ao sair de uma tela de estudo ou de texto por um link ou pelo botão "voltar" com progresso que ainda não foi salvo, o app pergunta "Sair sem salvar o progresso?". Salvar o progresso (JSON) ou exportar um PDF ou EPUB do material completo encerra o aviso. A navegação feita pelo próprio app (por exemplo, "Estudar as palavras" no leitor) não pergunta.
+
+## Exemplo (Frases)
+
+```json
+{
+  "app": "aprendendo-palavras",
+  "formato": "progresso",
+  "versao": 1,
+  "geradoEm": "2026-12-03T12:05:00.000Z",
+  "material": {
+    "app": "aprendendo-palavras",
+    "versao": 3,
+    "id": "m1",
+    "tipo": "frases",
+    "titulo": "Viagem",
+    "idioma": "en-US",
+    "idiomaOrigem": "en-US",
+    "idiomaDestino": "pt-BR",
+    "idiomaInterface": "pt-BR",
+    "criadoEm": "2026-12-03T12:00:00.000Z",
+    "revisao": null,
+    "preferenciasEstudo": { "modo": "escuta-ativa", "velocidade": 0.9 },
+    "itens": ["Good morning.", "Where is the station?", "Thank you."]
+  },
+  "sessao": {
+    "itens": ["Where is the station?", "Good morning.", "Thank you."],
+    "indiceAtual": 1,
+    "vistos": [0, 1],
+    "segundosAtivos": 42,
+    "concluida": false,
+    "marcacoesEscuta": [{ "indice": 0, "marcacao": "revisar" }]
+  }
+}
+```
+
+## Exemplo (Texto)
+
+```json
+{
+  "app": "aprendendo-palavras",
+  "formato": "progresso",
+  "versao": 1,
+  "geradoEm": "2026-12-03T12:05:00.000Z",
+  "material": {
+    "app": "aprendendo-palavras",
+    "versao": 3,
+    "id": "t1",
+    "tipo": "texto",
+    "titulo": "Notícia",
+    "idioma": "en-US",
+    "idiomaOrigem": "en-US",
+    "idiomaDestino": "pt-BR",
+    "idiomaInterface": "pt-BR",
+    "criadoEm": "2026-12-03T12:00:00.000Z",
+    "revisao": null,
+    "texto": "The train left early. Everyone was surprised. Nobody complained."
+  },
+  "sessao": {
+    "trechoAtual": 2,
+    "palavrasCapturadas": [{ "palavra": "surprised", "contexto": "Everyone was surprised." }]
+  }
+}
+```

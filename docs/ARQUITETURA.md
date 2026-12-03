@@ -5,7 +5,7 @@ O Aprendendo Palavras é um PWA estático, sem backend, conta ou etapa de build.
 ## Princípios
 
 - **Material fornecido pela pessoa:** a jornada começa ao colar, digitar ou abrir um texto. Não há geração automática por tema ou integração com IA de texto.
-- **Sem persistência de estudo:** textos, preferências e estado das telas ficam na memória da página e somem ao recarregar ou fechar. PDFs baixados são a forma de guardar e continuar um material. O service worker armazena somente os arquivos do aplicativo e bibliotecas.
+- **Sem persistência de estudo:** textos, preferências e estado das telas ficam na memória da página e somem ao recarregar ou fechar. PDFs e EPUBs baixados são a forma de guardar e continuar um material, e o progresso de uma sessão pode ser baixado em JSON (`study/progresso.js`). O service worker armazena somente os arquivos do aplicativo e bibliotecas.
 - **Lógica separada da interface:** extração de texto, sessões, formato de PDF, leitor e síntese de voz são módulos independentes das telas.
 - **HTML seguro por padrão:** a tag `html` de `js/core/dom.js` escapa os valores interpolados. Conteúdo de texto e arquivos é tratado como dado.
 - **Dependências sob demanda:** bibliotecas de PDF, EPUB (fflate) e voz neural só são usadas quando o recurso correspondente é solicitado.
@@ -16,6 +16,7 @@ O Aprendendo Palavras é um PWA estático, sem backend, conta ou etapa de build.
 index.html
   └── js/main.js → core/router.js → screens/*
                                  ├── text/* → study/session.js
+                                 ├── study/progresso.js → progresso da sessão em JSON
                                  ├── audio/* → Web Speech API
                                  ├── pdf/* → exportar, importar e validar materiais
                                  ├── services/export.js → PDF + tradução opcional
@@ -28,7 +29,7 @@ index.html
 | `core/`     | DOM seguro, navegação por hash, leitura de arquivos, carregamento de scripts e utilitários.                                                                                                                      |
 | `screens/`  | Menu, entrada/leitura de texto, estudo em flashcards e revisão de arquivos.                                                                                                                                      |
 | `text/`     | Extração de palavras e frases, filtragem de palavras comuns, segmentação de texto para leitura e detecção do idioma de arquivos externos (`idioma.js`).                                                          |
-| `study/`    | `StudySession`, sessão cancelável que controla os itens, áudio, intervalo e progresso temporário.                                                                                                                |
+| `study/`    | `StudySession`, sessão cancelável que controla os itens, áudio, intervalo e progresso temporário; `progresso.js` cria e valida o progresso da sessão em JSON.                                                    |
 | `audio/`    | Seleção de voz, fala, leitura frase a frase e exportação MP3 opcional.                                                                                                                                           |
 | `pdf/`      | Estrutura dos materiais, layouts PDF, tradução nativa opcional, importação e leitura temporária de formatos antigos.                                                                                             |
 | `services/` | `settings.js` mantém preferências apenas em memória; `export.js` coordena a geração do PDF; `export-epub.js` gera o EPUB a partir do mesmo pacote; `storage.js` remove chaves específicas de versões anteriores. |
@@ -67,11 +68,15 @@ Na reabertura de arquivos de outras fontes (PDF, EPUB, TXT), `text/idioma.js` de
 
 `ReviewScreen` lê PDFs com PDF.js e também aceita TXT, MD, SRT, VTT e, temporariamente, JSON de materiais legados. Filtros de itens fracos/vencidos, fila “Para hoje” e mesclagem consultam somente arquivos abertos nesta visita. A exportação TSV para Anki gera um download local. Ao concluir uma revisão e baixar um novo PDF, a próxima data é gravada nesse novo documento.
 
+### Progresso em JSON
+
+O botão "Salvar progresso (JSON)" das telas de estudo e de texto baixa o material (o mesmo pacote do PDF e do EPUB, validado por `pdf/format.js`) e o estado da sessão: itens na ordem estudada, item atual, itens vistos, tempo, marcações da escuta ativa, trecho atual do leitor e palavras capturadas. Na tela inicial, "Abrir progresso salvo (JSON)" valida o arquivo inteiro em `study/progresso.js` antes de abrir a tela do material; a tela de estudo oferece "Continuar de onde parou". Arquivos de outra versão são recusados, sem migração. O roteador pergunta antes de sair de uma tela com progresso não salvo (`podeSair`). Estrutura em [`FORMATO-PROGRESSO.md`](FORMATO-PROGRESSO.md).
+
 ### Áudio
 
 O player principal usa a Web Speech API e as vozes disponíveis no navegador/sistema. A disponibilidade e a qualidade variam conforme dispositivo e idioma; vozes online do navegador podem processar a fala pelo provedor correspondente.
 
-A exportação oferece quatro opções nas telas de estudo e de texto: kit PDF + MP3, somente PDF, kit EPUB + MP3, somente EPUB ou somente MP3. O kit usa o mesmo nome-base nos dois arquivos. O áudio usa Kokoro em Worker e transfere o pós-processamento/MP3 para Workers canceláveis; é normalizado e codificado como MP3 mono a 24 kHz/64 kbps. Recebe tags ID3v2.3 para título, app, tipo, ano, idioma e data de revisão. Palavras e frases podem ser embaralhadas sem alterar sua numeração de referência no PDF. Presets, estimativa, prévia e tempos por etapa são locais à página. O Kokoro está disponível em inglês e pode baixar um modelo de 90 a 330 MB na primeira utilização; para outros idiomas, a tela avisa sobre o sotaque inglês.
+A exportação oferece cinco opções nas telas de estudo e de texto: kit PDF + MP3, somente PDF, kit EPUB + MP3, somente EPUB ou somente MP3. Ao lado delas fica "Salvar progresso (JSON)". O kit usa o mesmo nome-base nos dois arquivos. O áudio usa Kokoro em Worker e transfere o pós-processamento/MP3 para Workers canceláveis; é normalizado e codificado como MP3 mono a 24 kHz/64 kbps. Recebe tags ID3v2.3 para título, app, tipo, ano, idioma e data de revisão. Palavras e frases podem ser embaralhadas sem alterar sua numeração de referência no PDF. Presets, estimativa, prévia e tempos por etapa são locais à página. O Kokoro está disponível em inglês e pode baixar um modelo de 90 a 330 MB na primeira utilização; para outros idiomas, a tela avisa sobre o sotaque inglês.
 
 A síntese roda no Worker e seleciona WebGPU quando há adaptador disponível, usando WASM quantizado como fallback. A síntese dos segmentos é sequencial para limitar o uso de memória; pré-processamento de PCM e codificação lamejs rodam fora da thread da interface. As métricas separam carga do modelo, síntese, pós-processamento e codificação, sem telemetria.
 

@@ -1,7 +1,27 @@
-/** Tela inicial: escolha entre estudar textos, frases, palavras ou revisar um PDF. */
+/**
+ * Tela inicial: escolha entre estudar textos, frases, palavras, revisar um PDF
+ * ou continuar um progresso salvo em JSON.
+ */
 
+import { TIPOS } from '../config.js';
 import { html, render } from '../core/dom.js';
-import { ROTAS } from '../core/nav.js';
+import { ROTAS, navegar } from '../core/nav.js';
+import { lerArquivoProgresso } from '../study/progresso.js';
+import { toast } from '../ui/toast.js';
+
+/** Abre a tela do material com o estado salvo. Só é chamada depois da validação. */
+export function abrirProgresso({ material, sessao }) {
+  if (material.tipo === TIPOS.TEXTO) {
+    navegar(ROTAS.TEXTO, { material, retomada: sessao });
+    return;
+  }
+  navegar(material.tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS, {
+    itens: material.itens,
+    contextos: material.contextos || [],
+    material,
+    retomada: sessao,
+  });
+}
 
 export class MenuScreen {
   montar(raiz) {
@@ -37,8 +57,30 @@ export class MenuScreen {
           <a class="menu__revisar" href="#/${ROTAS.REVISAR}">
             📂 Abrir PDF ou arquivo para estudar/revisar <span aria-hidden="true">→</span>
           </a>
+          <button type="button" class="menu__revisar menu__progresso" id="btnAbrirProgresso">
+            💾 Abrir progresso salvo (JSON) <span aria-hidden="true">→</span>
+          </button>
+          <input
+            type="file"
+            id="arquivoProgresso"
+            accept=".json,application/json"
+            hidden
+            aria-label="Arquivo de progresso salvo"
+          />
         </section>
       `
     );
+    const entrada = raiz.querySelector('#arquivoProgresso');
+    raiz.querySelector('#btnAbrirProgresso').addEventListener('click', () => entrada.click());
+    entrada.addEventListener('change', async () => {
+      const [arquivo] = entrada.files || [];
+      entrada.value = '';
+      if (!arquivo) return;
+      try {
+        abrirProgresso(await lerArquivoProgresso(arquivo));
+      } catch (erro) {
+        toast.erro(erro.message || 'Não foi possível abrir o progresso.');
+      }
+    });
   }
 }

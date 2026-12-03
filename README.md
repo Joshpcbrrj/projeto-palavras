@@ -52,6 +52,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 - **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD, SRT ou VTT e escolha ouvir textos, praticar frases ou extrair palavras. Legendas são processadas localmente; PDFs digitalizados sem texto selecionável não são suportados.
 - **Inclui ferramentas opcionais de prática.** No leitor, capture vocabulário com contexto, destaque temporário, links para dicionário/YouGlish e treino cloze com áudio. Exporte listas de frases/palavras em TSV para Anki; o PDF permanece o arquivo principal de revisão.
 - **Mantém a sessão temporária.** Textos, arquivos abertos, preferências e andamento não são guardados entre visitas. Baixe o PDF para manter um material e selecione-o novamente na próxima sessão.
+- **Salva o progresso em JSON.** "💾 Salvar progresso (JSON)" baixa o material e o ponto em que você parou (item atual, itens vistos, marcações e palavras capturadas). Na tela inicial, "Abrir progresso salvo (JSON)" continua de onde parou. O app avisa antes de sair de uma sessão sem salvar. Formato em [`docs/FORMATO-PROGRESSO.md`](docs/FORMATO-PROGRESSO.md).
 - **Funciona como PWA.** Instale no celular ou computador. O app usa a internet: o cache do PWA só acelera o carregamento e não garante uso offline. Os arquivos que você baixa (PDF, EPUB e MP3) continuam utilizáveis sem internet.
 
 ### Fluxo recomendado
@@ -121,6 +122,7 @@ O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáti
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache do PWA.
 - [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados.
 - [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB, reabertura e escolha da biblioteca.
+- [`docs/FORMATO-PROGRESSO.md`](docs/FORMATO-PROGRESSO.md) — progresso da sessão em JSON: campos, validação e versão.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — análise do produto e próximos passos.
 
 Os testes usam Vitest e jsdom para validar extração, sessões, leitura em voz alta simulada, revisão de arquivos, integridade de PDFs e atualização do PWA. `npm run test:coverage` aplica os limites globais configurados em `vitest.config.js`.

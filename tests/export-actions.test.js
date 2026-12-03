@@ -58,7 +58,7 @@ afterEach(() => {
 });
 
 describe('ações compartilhadas de exportação', () => {
-  test('apresenta as cinco opções e oculta tradução para português', () => {
+  test('apresenta as seis opções e oculta tradução para português', () => {
     const raiz = document.createElement('main');
     raiz.innerHTML = String(botoesExportacao('pdfPersonalizado'));
     expect([...raiz.querySelectorAll('button')].map((botao) => botao.id)).toEqual([
@@ -67,6 +67,7 @@ describe('ações compartilhadas de exportação', () => {
       'btnKitEpub',
       'btnExportarEpub',
       'btnExportarMp3',
+      'btnSalvarProgresso',
     ]);
 
     const pt = document.createElement('div');

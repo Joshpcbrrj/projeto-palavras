@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { confirmar, escolher } from '../js/ui/dialog.js';
+import { confirmar, confirmarSaidaSemSalvar, escolher } from '../js/ui/dialog.js';
 
 let originalShowModal;
 let originalClose;
@@ -84,5 +84,14 @@ describe('diálogos acessíveis', () => {
     const negado = confirmar({ titulo: 'Continuar?' });
     document.querySelector('dialog').close('nao');
     await expect(negado).resolves.toBe(false);
+  });
+
+  test('aviso de saída sem salvar explica como guardar o progresso', async () => {
+    const resposta = confirmarSaidaSemSalvar();
+    const dialogo = document.querySelector('dialog');
+    expect(dialogo.textContent).toContain('Sair sem salvar o progresso?');
+    expect(dialogo.textContent).toContain('Salve o progresso (JSON)');
+    dialogo.close('nao');
+    await expect(resposta).resolves.toBe(false);
   });
 });

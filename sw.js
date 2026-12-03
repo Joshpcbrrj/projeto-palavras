@@ -68,6 +68,7 @@ const ARQUIVOS_APP = [
   './js/services/storage.js',
   './js/services/tsv.js',
   './js/study/session.js',
+  './js/study/progresso.js',
   './js/text/comuns.js',
   './js/text/extract.js',
   './js/text/idioma.js',
