@@ -47,7 +47,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
 
     expect(texto).toContain('Contexto: An apple fell.');
     expect(texto).toContain('Fonte: Artigo');
-    expect(texto).toContain('Tradução (português)');
+    expect(texto).toContain('Tradução (Português (Brasil))');
     expect(pacote.revisao).toBeNull();
   });
 
@@ -121,7 +121,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     expect(texto).toContain('Contexto: The bridge is old.');
     expect(texto).toContain('Significado: maçã');
     expect(texto).toContain('Nota: structure');
-    expect(texto).toContain('Nível: fraca');
+    expect(texto).toContain('Nível de dificuldade: Fraca');
   });
 
   test('frases e data de revisão são preservadas', async () => {
@@ -229,7 +229,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     expect(pdf.numPages).toBe(2); // a tradução começa numa página nova
     const ultima = await pdf.getPage(2);
     const texto = (await ultima.getTextContent()).items.map((i) => i.str).join(' ');
-    expect(texto).toContain('Tradução (português)');
+    expect(texto).toContain('Tradução (Português (Brasil))');
     expect(texto).toMatch(/1\s+Onde fica a estação\?/);
     expect(texto).toMatch(/2\s+Estou com fome\./);
   });
@@ -261,6 +261,60 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     expect(texto).toContain('Lembrei sem consultar');
     expect(texto).toContain('Preciso revisar novamente');
     expect(texto).toContain('As marcações manuais não atualizam os metadados');
+  });
+
+  test('localiza os rótulos do PDF pela interface e identifica o idioma da tradução', async () => {
+    const pacote = criarPacote({
+      tipo: 'palavras',
+      idioma: 'en-US',
+      idiomaDestino: 'es-ES',
+      idiomaInterface: 'en-US',
+      itens: ['apple'],
+      contextos: ['An apple fell.'],
+      significados: ['maçã'],
+      progresso: [{ revisadoEm: '2026-10-17', revisarEm: '2026-10-18', nivel: 'fraca' }],
+      traducao: ['manzana'],
+    });
+    const bytes = gerarBytes(pacote);
+    const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
+    const texto = await extrairTextoPdf(pdf);
+
+    expect(texto).toContain('WORDS');
+    expect(texto).toContain('GENERATED ON');
+    expect(texto).toContain('CONTENT');
+    expect(texto).toContain('REVIEW ON');
+    expect(texto).toContain('Context: An apple fell.');
+    expect(texto).toContain('Meaning: maçã');
+    expect(texto).toContain('Last reviewed');
+    expect(texto).toContain('Difficulty level: Weak');
+    expect(texto).toContain('Translation (Spanish)');
+    expect(texto).toContain('Review checklist');
+  });
+
+  test('rasteriza os rótulos não latinos localizados no PDF', () => {
+    const pacote = criarPacote({
+      tipo: 'palavras',
+      titulo: 'Study',
+      idioma: 'en-US',
+      idiomaInterface: 'ja-JP',
+      itens: ['apple'],
+    });
+    const rotulosRasterizados = [];
+    const rasterizar = (texto) => {
+      rotulosRasterizados.push(texto);
+      return {
+        imagem:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        larguraMm: 10,
+        alturaMm: 5,
+      };
+    };
+
+    gerarDocumentoPdf(pacote, { jsPDF, rasterizar, hoje: new Date(2026, 9, 18) });
+
+    expect(rotulosRasterizados).toContain('内容');
+    expect(rotulosRasterizados).toContain('復習日');
+    expect(rotulosRasterizados).toContain('学習した');
   });
 
   test('marca trechos para revisão no PDF sem alterar o texto portátil', async () => {
