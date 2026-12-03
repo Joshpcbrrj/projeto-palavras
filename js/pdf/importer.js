@@ -12,6 +12,7 @@ import { decodificarPacote, tituloPadrao, validarPacote } from './format.js';
 import { interpretarLegado } from './legacy.js';
 import { obterPdfJs } from './libs.js';
 import { normalizarTexto } from '../text/extract.js';
+import { detectarIdioma } from '../text/idioma.js';
 import { lerBytesDoArquivo, lerTextoDoArquivo } from '../core/dom.js';
 import { extrairTextoLegendas } from '../text/subtitles.js';
 
@@ -45,6 +46,83 @@ function criarMaterial(dados, { nomeArquivo, origem }) {
   return { ...pacote, nomeArquivo, origem };
 }
 
+/** Agrupa os fragmentos de uma página em linhas, pela posição vertical. */
+function linhasDaPagina(itens) {
+  const linhas = [];
+  let ultimoY = null;
+  let linha = '';
+  let yLinha = null;
+  const fechar = () => {
+    if (linha.trim()) linhas.push({ texto: linha.trim(), y: yLinha });
+    linha = '';
+  };
+  for (const item of itens) {
+    if (typeof item.str !== 'string') continue;
+    const y = Math.round(item.transform[5]);
+    if (ultimoY !== null && Math.abs(y - ultimoY) > 3) {
+      fechar();
+      linha = item.str;
+      yLinha = y;
+    } else {
+      if (!linha) yLinha = y;
+      linha += (linha && item.str && !linha.endsWith(' ') ? ' ' : '') + item.str;
+    }
+    if (item.hasEOL) fechar();
+    ultimoY = y;
+  }
+  fechar();
+  return linhas;
+}
+
+/** Linha com espaço entre todas as letras ("O h o m e m e m o c i o n a l"). */
+export function ehLinhaEspacada(texto) {
+  const partes = texto.trim().split(/\s+/);
+  return (
+    partes.length >= 6 && partes.filter((p) => [...p].length === 1).length >= partes.length * 0.8
+  );
+}
+
+const semEspacos = (texto) => texto.replace(/\s+/g, '');
+
+/** Texto sem espaços, com a posição de cada caractere no texto original. */
+function indiceSemEspacos(texto) {
+  let compacto = '';
+  const posicoes = [];
+  for (let i = 0; i < texto.length; i++) {
+    if (/\s/.test(texto[i])) continue;
+    compacto += texto[i];
+    posicoes.push(i);
+  }
+  return { compacto, posicoes };
+}
+
+/**
+ * Corrige linhas espaçadas letra a letra. Em PDFs que posicionam cada letra
+ * separadamente, a combinação de fragmentos do pdf.js 2.x põe um espaço entre todas
+ * as letras e apaga a diferença entre letras e palavras. Para essas linhas, pede os
+ * fragmentos sem combinação (que podem juntar várias linhas num só fragmento),
+ * procura nele a mesma sequência de letras, na ordem da página, e aproveita só os
+ * espaços. As letras nunca mudam, e as demais linhas ficam como estão. (Versões
+ * novas do pdf.js ignoram a opção; aí a linha também fica como está.)
+ */
+async function corrigirLinhasEspacadas(pagina, linhas) {
+  if (!linhas.some((linha) => ehLinhaEspacada(linha.texto))) return linhas;
+  const { items } = await pagina.getTextContent({ disableCombineTextItems: true });
+  const corrido = items.map((item) => (typeof item.str === 'string' ? item.str : '')).join(' ');
+  const { compacto, posicoes } = indiceSemEspacos(corrido);
+  let cursor = 0;
+  return linhas.map((linha) => {
+    if (!ehLinhaEspacada(linha.texto)) return linha;
+    const letras = semEspacos(linha.texto);
+    let inicio = compacto.indexOf(letras, cursor);
+    if (inicio < 0) inicio = compacto.indexOf(letras);
+    if (inicio < 0) return linha;
+    cursor = inicio + letras.length;
+    const trecho = corrido.slice(posicoes[inicio], posicoes[cursor - 1] + 1);
+    return { ...linha, texto: trecho.replace(/\s+/g, ' ').trim() };
+  });
+}
+
 /**
  * Reconstrói o texto de um PDF agrupando os fragmentos por linha (posição vertical).
  * @param {object} pdf documento do pdf.js
@@ -54,24 +132,8 @@ export async function extrairTextoPdf(pdf) {
   for (let numero = 1; numero <= pdf.numPages; numero++) {
     const pagina = await pdf.getPage(numero);
     const conteudo = await pagina.getTextContent();
-    let ultimoY = null;
-    let linha = '';
-    for (const item of conteudo.items) {
-      if (typeof item.str !== 'string') continue;
-      const y = Math.round(item.transform[5]);
-      if (ultimoY !== null && Math.abs(y - ultimoY) > 3) {
-        if (linha.trim()) texto += linha.trim() + '\n';
-        linha = item.str;
-      } else {
-        linha += (linha && item.str && !linha.endsWith(' ') ? ' ' : '') + item.str;
-      }
-      if (item.hasEOL) {
-        if (linha.trim()) texto += linha.trim() + '\n';
-        linha = '';
-      }
-      ultimoY = y;
-    }
-    if (linha.trim()) texto += linha.trim() + '\n';
+    const linhas = await corrigirLinhasEspacadas(pagina, linhasDaPagina(conteudo.items));
+    for (const linha of linhas) texto += linha.texto + '\n';
     texto += '\n';
   }
   return texto;
@@ -95,6 +157,8 @@ export function interpretarTexto(texto, nomeArquivo) {
       tipo: TIPOS.TEXTO,
       titulo: tituloDoArquivo(nomeArquivo) || tituloPadrao(TIPOS.TEXTO),
       texto: limpo,
+      // Texto de outra fonte: o idioma vem do próprio texto (sem certeza, o padrão).
+      idioma: detectarIdioma(limpo) || undefined,
     },
     { nomeArquivo, origem: ORIGENS.TEXTO_LIVRE }
   );

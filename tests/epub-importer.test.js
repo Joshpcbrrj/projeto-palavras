@@ -10,6 +10,7 @@ const { ErroImportacao, ORIGENS } = await import('../js/pdf/importer.js');
 const { gerarEpub } = await import('../js/epub/exporter.js');
 const {
   ehArquivoEpub,
+  ehSoSumario,
   extrairTextoCapitulo,
   idiomaDoEpub,
   interpretarEpub,
@@ -34,7 +35,7 @@ const CONTAINER = (caminho) => `<?xml version="1.0"?>
 <rootfiles><rootfile full-path="${caminho}" media-type="application/oebps-package+xml"/></rootfiles>
 </container>`;
 
-function opf({ titulo = 'Livro', idioma = 'en', itens, spine }) {
+function opf({ titulo = 'Livro', idioma = 'en', itens, spine, guia = '' }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -45,6 +46,7 @@ function opf({ titulo = 'Livro', idioma = 'en', itens, spine }) {
 <manifest>${itens.map(([id, href, extra = '']) => `<item id="${id}" href="${href}" media-type="application/xhtml+xml"${extra}/>`).join('')}
 <item id="img" href="img/capa.jpg" media-type="image/jpeg"/></manifest>
 <spine>${spine.map((id) => `<itemref idref="${id}"/>`).join('')}</spine>
+${guia}
 </package>`;
 }
 
@@ -191,6 +193,83 @@ describe('EPUBs de outras fontes: texto dos capítulos', () => {
   test('capítulo sem body usa o documento inteiro', () => {
     expect(extrairTextoCapitulo('<?xml version="1.0"?><doc xmlns="urn:x"><p>Solto</p></doc>')).toBe(
       'Solto'
+    );
+  });
+
+  const PORTUGUES =
+    'O jovem saiu da casa paterna aos vinte anos, quando se sentiu capaz de enfrentar o mundo. Ele não tinha dinheiro, mas tinha coragem e um cavalo velho. Na estrada, encontrou muitos perigos e também alguns amigos.';
+
+  /** Livro convertido de MOBI: sumário como capítulo comum, apontado no `guide`. */
+  const convertido = ({ idioma = 'en', sumario }) =>
+    epubExterno({
+      'META-INF/container.xml': CONTAINER('content.opf'),
+      'content.opf': opf({
+        idioma,
+        itens: [
+          ['c1', 'index_split_000.html'],
+          ['c2', 'index_split_001.html'],
+        ],
+        spine: ['c1', 'c2'],
+        guia: '<guide><reference href="index_split_001.html#filepos9" title="Table of Contents" type="toc"/></guide>',
+      }),
+      'index_split_000.html': xhtml(`<p>${PORTUGUES}</p>`),
+      'index_split_001.html': xhtml(sumario),
+    });
+
+  test('livro convertido: ignora o sumário do guide e corrige o idioma declarado', () => {
+    const material = abrir(
+      convertido({
+        sumario:
+          '<p id="filepos9"><b>Table of Contents</b></p><p><a href="index_split_000.html">Start</a></p>',
+      })
+    );
+    expect(material.texto).toBe(PORTUGUES);
+    // O OPF diz "en", mas o texto é claramente português.
+    expect(material).toMatchObject({ idioma: 'pt-BR', idiomaOrigem: 'pt-BR' });
+  });
+
+  test('capítulo apontado como sumário, mas com texto próprio, é mantido', () => {
+    const extra = 'Epílogo com bastante texto. '.repeat(10);
+    const material = abrir(
+      convertido({ sumario: `<p><a href="index_split_000.html">Início</a></p><p>${extra}</p>` })
+    );
+    expect(material.texto).toContain('Epílogo com bastante texto.');
+    expect(material.texto).toContain('Início');
+  });
+
+  test('idioma declarado coerente com o texto mantém a variante (pt-PT)', () => {
+    const material = abrir(convertido({ idioma: 'pt-PT', sumario: '<p>Fim.</p>' }));
+    expect(material.idioma).toBe('pt-PT');
+    expect(material.texto).toContain('Fim.');
+  });
+
+  test('EPUB 3: ignora o sumário apontado nos landmarks', () => {
+    const bytes = epubExterno({
+      'META-INF/container.xml': CONTAINER('OEBPS/pacote.opf'),
+      'OEBPS/pacote.opf': opf({
+        itens: [
+          ['nav', 'nav.xhtml', ' properties="nav"'],
+          ['sumario', 'texto/sumario.xhtml'],
+          ['c1', 'texto/c1.xhtml'],
+        ],
+        spine: ['sumario', 'c1'],
+      }),
+      'OEBPS/nav.xhtml': xhtml(
+        '<nav epub:type="toc"><ol><li><a href="texto/c1.xhtml">Um</a></li></ol></nav><nav epub:type="landmarks"><ol><li><a epub:type="toc" href="texto/sumario.xhtml#inicio">Sumário</a></li><li><a href="texto/c1.xhtml">Começo</a></li></ol></nav>'
+      ),
+      'OEBPS/texto/sumario.xhtml': xhtml(
+        '<h1 id="inicio">Sumário</h1><ol><li><a href="c1.xhtml">Capítulo um</a></li></ol>'
+      ),
+      'OEBPS/texto/c1.xhtml': xhtml('<h1>Capítulo um</h1><p>Era uma vez.</p>'),
+    });
+    expect(abrir(bytes).texto).toBe('Capítulo um\n\nEra uma vez.');
+  });
+
+  test('ehSoSumario exige links e pouco texto fora deles', () => {
+    expect(ehSoSumario(xhtml('<p>Sumário</p><p><a href="a.html">A</a></p>'))).toBe(true);
+    expect(ehSoSumario(xhtml('<p>Só texto, sem links.</p>'))).toBe(false);
+    expect(ehSoSumario(xhtml(`<p><a href="a.html">A</a></p><p>${'x'.repeat(201)}</p>`))).toBe(
+      false
     );
   });
 });

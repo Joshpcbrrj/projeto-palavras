@@ -13,10 +13,12 @@ import { IDIOMAS } from '../config.js';
 import { lerBytesDoArquivo } from '../core/dom.js';
 import { decodificarPacote, validarPacote } from '../pdf/format.js';
 import { ErroImportacao, ORIGENS, interpretarTexto } from '../pdf/importer.js';
+import { combinarIdiomas, detectarIdioma } from '../text/idioma.js';
 import { obterFflate } from './libs.js';
 import { TIPO_MIME_EPUB } from './exporter.js';
 
 const NS_DC = 'http://purl.org/dc/elements/1.1/';
+const NS_OPS = 'http://www.idpf.org/2007/ops';
 const TEXTUAIS = /\.(xml|opf|ncx|x?html?)$/i;
 const IGNORADOS = new Set(['head', 'script', 'style', 'template', 'svg', 'math', 'rt', 'rp']);
 const BLOCOS = new Set([
@@ -109,16 +111,62 @@ function limparLinhas(texto) {
     .trim();
 }
 
-/** Texto de um capítulo XHTML (com alternativa para HTML não estrito). */
-export function extrairTextoCapitulo(conteudo) {
+/** Corpo de um capítulo XHTML (com alternativa para HTML não estrito). */
+function corpoDoCapitulo(conteudo) {
   const doc =
     lerXml(conteudo, 'application/xhtml+xml') ||
     new DOMParser().parseFromString(conteudo, 'text/html');
-  const corpo = doc.getElementsByTagName('body')[0] || doc.documentElement;
+  return doc.getElementsByTagName('body')[0] || doc.documentElement;
+}
+
+/** Texto de um capítulo XHTML. */
+export function extrairTextoCapitulo(conteudo) {
+  const corpo = corpoDoCapitulo(conteudo);
   // O sumário interno (nav epub:type="toc") repete os títulos: fica de fora.
   for (const nav of [...corpo.getElementsByTagName('nav')]) nav.remove();
   return limparLinhas(textoDoNo(corpo));
 }
+
+/** Texto fora de links que um capítulo pode ter e ainda ser considerado só sumário. */
+const LIMITE_SUMARIO = 200;
+
+/**
+ * O capítulo inteiro é um sumário: tem links e, fora deles, só um título curto.
+ * Assim, um sumário no meio de um capítulo com texto nunca faz o texto sumir.
+ */
+export function ehSoSumario(conteudo) {
+  const corpo = corpoDoCapitulo(conteudo);
+  const links = [...corpo.getElementsByTagName('a')];
+  if (!links.length) return false;
+  const total = corpo.textContent.replace(/\s+/g, '').length;
+  const emLinks = links.reduce((soma, a) => soma + a.textContent.replace(/\s+/g, '').length, 0);
+  return total - emLinks <= LIMITE_SUMARIO;
+}
+
+/**
+ * Arquivos que o próprio EPUB aponta como sumário: `guide` (EPUB 2, comum em livros
+ * convertidos de MOBI) e `landmarks` do documento de navegação (EPUB 3).
+ */
+function alvosDeSumario(docOpf, caminhoOpf, itens, arquivos) {
+  const alvos = new Set();
+  for (const ref of docOpf.getElementsByTagName('reference')) {
+    if ((ref.getAttribute('type') || '').toLowerCase() === 'toc') {
+      alvos.add(resolverCaminho(caminhoOpf, ref.getAttribute('href') || ''));
+    }
+  }
+  for (const item of itens.filter(ehNavegacao)) {
+    const caminhoNav = resolverCaminho(caminhoOpf, item.getAttribute('href'));
+    const doc = arquivos[caminhoNav] && lerXml(arquivos[caminhoNav], 'application/xhtml+xml');
+    for (const a of doc ? doc.getElementsByTagName('a') : []) {
+      const tipo = a.getAttributeNS(NS_OPS, 'type') || '';
+      if (/\btoc\b/.test(tipo))
+        alvos.add(resolverCaminho(caminhoNav, a.getAttribute('href') || ''));
+    }
+  }
+  return alvos;
+}
+
+const ehNavegacao = (item) => /\bnav\b/.test(item.getAttribute('properties') || '');
 
 /** Código de idioma do app correspondente ao `dc:language` (ex.: "en" → "en-US"). */
 export function idiomaDoEpub(codigo) {
@@ -182,11 +230,15 @@ export function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   const manifesto = new Map(
     [...docOpf.getElementsByTagName('item')].map((item) => [item.getAttribute('id'), item])
   );
+  const sumarios = alvosDeSumario(docOpf, caminhoOpf, [...manifesto.values()], arquivos);
   const capitulos = [...docOpf.getElementsByTagName('itemref')]
     .map((ref) => manifesto.get(ref.getAttribute('idref')))
-    .filter((item) => item && !/\bnav\b/.test(item.getAttribute('properties') || ''))
-    .map((item) => arquivos[resolverCaminho(caminhoOpf, item.getAttribute('href'))])
-    .filter(Boolean);
+    .filter((item) => item && !ehNavegacao(item))
+    .map((item) => resolverCaminho(caminhoOpf, item.getAttribute('href')))
+    .filter((caminho) => arquivos[caminho])
+    // Sumário que é um capítulo comum da leitura: só repete títulos, fica de fora.
+    .filter((caminho) => !(sumarios.has(caminho) && ehSoSumario(arquivos[caminho])))
+    .map((caminho) => arquivos[caminho]);
   const texto = capitulos.map(extrairTextoCapitulo).filter(Boolean).join('\n\n');
   if (!texto.trim()) {
     throw new ErroImportacao(`"${nomeArquivo}" não tem texto legível (pode conter só imagens).`);
@@ -195,7 +247,12 @@ export function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   const material = interpretarTexto(texto, nomeArquivo);
   if (material.origem !== ORIGENS.TEXTO_LIVRE) return material;
   const titulo = docOpf.getElementsByTagNameNS(NS_DC, 'title')[0]?.textContent.trim();
-  const idioma = idiomaDoEpub(docOpf.getElementsByTagNameNS(NS_DC, 'language')[0]?.textContent);
+  // O idioma declarado pode estar errado (ex.: "en" em livro em português convertido
+  // pelo Calibre): quando o texto mostra claramente outro idioma, vale o do texto.
+  const idioma = combinarIdiomas(
+    idiomaDoEpub(docOpf.getElementsByTagNameNS(NS_DC, 'language')[0]?.textContent),
+    detectarIdioma(texto)
+  );
   const ajustado = validarPacote({
     ...material,
     ...(titulo ? { titulo } : {}),

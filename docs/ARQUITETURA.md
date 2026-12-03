@@ -27,7 +27,7 @@ index.html
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core/`     | DOM seguro, navegação por hash, leitura de arquivos, carregamento de scripts e utilitários.                                                                                                                      |
 | `screens/`  | Menu, entrada/leitura de texto, estudo em flashcards e revisão de arquivos.                                                                                                                                      |
-| `text/`     | Extração de palavras e frases, filtragem de palavras comuns e segmentação de texto para leitura.                                                                                                                 |
+| `text/`     | Extração de palavras e frases, filtragem de palavras comuns, segmentação de texto para leitura e detecção do idioma de arquivos externos (`idioma.js`).                                                          |
 | `study/`    | `StudySession`, sessão cancelável que controla os itens, áudio, intervalo e progresso temporário.                                                                                                                |
 | `audio/`    | Seleção de voz, fala, leitura frase a frase e exportação MP3 opcional.                                                                                                                                           |
 | `pdf/`      | Estrutura dos materiais, layouts PDF, tradução nativa opcional, importação e suporte a formatos antigos.                                                                                                         |
@@ -58,6 +58,8 @@ O português é o texto de origem. `services/i18n.js` mantém um catálogo por i
 ### PDF e revisão
 
 `services/export.js` monta um pacote validado por `pdf/format.js` e o envia ao `pdf/exporter.js`. O documento visível contém o material e a agenda; os metadados embutidos preservam os dados estruturados — incluindo contexto, significado, nota e progresso opcional por item — para uma reabertura fiel. A tradução é opcional e usa a API nativa do navegador quando suportada. O app não mantém uma biblioteca, histórico ou agenda local.
+
+Na reabertura de arquivos de outras fontes (PDF, EPUB, TXT), `text/idioma.js` detecta o idioma pelo próprio texto (sistema de escrita e palavras funcionais), sem serviços externos; sem certeza, vale o idioma padrão. Em PDFs que posicionam cada letra separadamente, `pdf/importer.js` reconstrói as linhas espaçadas letra a letra ("O h o m e m") a partir dos fragmentos não combinados do pdf.js, aproveitando só os espaços: as letras nunca mudam.
 
 ### EPUB
 

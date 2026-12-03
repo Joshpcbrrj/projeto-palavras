@@ -15,6 +15,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Kit de estudo EPUB + MP3 e "📚 Exportar EPUB combinado" na tela Revisar.
 - Botão, mensagens e erros do EPUB nos oito idiomas da interface. As traduções novas ainda não passaram por revisão de falantes nativos.
 
+### Corrigido
+
+- PDFs de outras fontes que posicionam cada letra separadamente (espaçamento entre letras) eram lidos com espaço entre todas as letras ("O h o m e m"), o que impedia o estudo de palavras. As linhas afetadas agora são reconstruídas com as palavras corretas; as demais linhas e os PDFs comuns não mudam.
+- Arquivos de outras fontes (PDF, EPUB, TXT) abriam sempre em inglês. Agora o idioma é detectado no próprio texto, no navegador, entre os idiomas do app; sem certeza, continua o padrão. No EPUB, um idioma declarado errado (comum em livros convertidos pelo Calibre) é corrigido pelo idioma do texto.
+- Em EPUBs convertidos de MOBI, o sumário que aparece como capítulo comum ("Table of Contents") não entra mais no texto.
+
 ### Alterado
 
 - A preparação do pacote de exportação (validação e tradução opcional) passa a ficar em `prepararPacoteExportacao`, compartilhada entre PDF e EPUB. `formatarDataCurta` passa para `js/core/utils.js`, e o diálogo do kit recebe o formato do arquivo. O PDF continua igual.

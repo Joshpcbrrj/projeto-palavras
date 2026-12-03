@@ -70,6 +70,7 @@ const ARQUIVOS_APP = [
   './js/study/session.js',
   './js/text/comuns.js',
   './js/text/extract.js',
+  './js/text/idioma.js',
   './js/text/subtitles.js',
   './js/ui/components.js',
   './js/ui/dialog.js',
