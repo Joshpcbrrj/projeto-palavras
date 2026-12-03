@@ -192,8 +192,31 @@
 - [ ] **7. Melhorar UX/UI:** revisão inicial do cabeçalho, controles e leitura bilíngue feita; validação exploratória não encontrou overflow em 320 px na tela inicial chinesa nem em 390 px no leitor. G1–G3 continuam pendentes de revisão completa, incluindo acessibilidade, capturas e validação em aparelhos reais.
 - [ ] **8. Medir a exportação MP3 existente:** executar B1/B2 em dispositivos reais como benchmark separado da PoC de idiomas e dos testes funcionais gerais; pode ocorrer em paralelo com tarefas independentes quando a versão a medir estiver definida.
 - [ ] **9. Avaliar extensões opcionais:** H1–H7 e I1–I4 foram implementados; concluir validação de acessibilidade do H7 sem duplicar recursos existentes.
-- [ ] **10. Validar a entrega:** `npm.cmd run check` passou nesta execução (ESLint, Prettier e 361 testes em 38 arquivos). Ainda faltam validações adicionais em navegadores/aparelhos reais, benchmarks e testes específicos de geração TTS; não converter testes não executados em `[x]`.
+- [ ] **10. Validar a entrega:** `npm run check` passou em 03/12/2026 (ESLint, Prettier e 418 testes em 41 arquivos) e a CI da `main` voltou a passar com a meta de 95% de cobertura. Ainda faltam validações adicionais em navegadores/aparelhos reais, benchmarks e testes específicos de geração TTS; não converter testes não executados em `[x]`.
 - [ ] **Última etapa — revisão final de toda a documentação README.** Só depois de concluir implementações e validações, inventariar todos os `README` do projeto e atualizar instruções, funcionalidades, idiomas/motores suportados, requisitos online, limitações, exemplos e comandos. Conferir links e remover informações obsoletas; marcar somente ao final.
+
+### Pendências em 03/12/2026 (versão 3.12.0)
+
+Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as etapas acima para facilitar a leitura; os demais surgiram nesta rodada.
+
+**Produto e validação (etapas acima):**
+
+- [ ] **Etapa 3 — PoC TTS:** comparar Supertonic Web, Supertonic via sherpa-onnx WASM e Piper (J4/J6, M1/M3/M4) e confirmar modelos e licenças (seção 10) antes de integrar qualquer motor.
+- [ ] **Etapa 4 — listening:** concluir A1b (Safari/iOS) e validar controles e acessibilidade.
+- [ ] **Etapa 5 — idiomas:** completar as traduções que faltam na interface (E3) e validar o PDF nos oito idiomas (E6). Os rótulos do PDF já seguem o idioma da interface, mas não foram conferidos idioma por idioma.
+- [ ] **Etapa 7 — UX/UI:** revisão completa de G1–G3 com leitor de tela e aparelhos reais. Inclui o novo bloco "Apoie o projeto", até agora conferido só por capturas no Chrome headless.
+- [ ] **Etapa 8 — desempenho do MP3:** medir B1/B2 em dispositivos reais.
+- [ ] **Etapa 9 — extensões:** validar a acessibilidade do H7.
+- [ ] **Etapa 10 — validação final:** navegadores e aparelhos reais, benchmarks e testes de geração TTS.
+- [ ] **Última etapa — README:** revisão final de toda a documentação, depois das etapas anteriores.
+
+**Manutenção do projeto (novos nesta rodada):**
+
+- [ ] **Manter a cobertura acima de 95%:** a CI exige 95% em linhas, funções, instruções e ramificações. Em 03/12/2026: instruções 98,59%, ramificações 95,22%, funções 97,27% e linhas 99,08%. A folga em ramificações é de cerca de 6 casos; toda mudança de código deve vir com testes.
+- [ ] **Regravar a demo quando a interface mudar:** `reshoot run demo/reshoot.toml` em Linux ou WSL e `reshoot accept demo/latest --export docs/demo`. Se um botão ou campo mostrado na demo mudar, ajustar `demo/storyboard.toml`. O `reshoot.exe` é bloqueado pela política de controle de aplicativos do Windows.
+- [ ] **Apagar branches já mescladas:** nove branches estão inteiras na `main`, no computador e no GitHub: `feat/demo-pdf-doacao`, `test/raise-coverage`, `fix/ci-branch-coverage`, `fix/codecov-upload-token`, `feat/criar-textos-mp3`, `feat/escuta-ativa-vocabulario`, `feat/material-de-estudo`, `refactor/v3` e `simplificacao`. Há ainda duas branches antigas do Dependabot no GitHub, a conferir antes de apagar.
+- [ ] **Remover `raw()`:** helper exportado sem uso (achado N2 da auditoria), em alteração cirúrgica.
+- [ ] **Subir a versão a cada publicação:** manter `package.json`, `js/config.js` e `sw.js` sincronizados para que quem tem o app instalado receba a atualização.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
 
@@ -203,7 +226,7 @@
 
 - `npm.cmd run check` — aprovado nesta execução: ESLint, Prettier e 361 testes passaram em 38 arquivos.
 - Rodada de 03/12/2026 (PR #16): `npm run check` aprovado com 366 testes em 38 arquivos. O bloco de apoio foi conferido por capturas no Chrome headless (1280 px no tema claro e 390 px no tema escuro), não em aparelhos reais. A demo passou nas 6 checagens de resultado do reshoot; a detecção de rostos não existe fora do macOS e foi feita a olho.
-- `npm.cmd run test:coverage` — ainda não executado após as mudanças desta rodada.
+- `npm run test:coverage` — em 03/12/2026 (PR #17): 418 testes em 41 arquivos; instruções 98,59%, ramificações 95,22%, funções 97,27% e linhas 99,08%, acima da meta de 95%. A CI da `main` passou após o merge, com envio ao Codecov.
 - `npm.cmd audit` — após a atualização de `cross-spawn`, reportou zero vulnerabilidades.
 - `npm.cmd ci` — executado antes desta rodada e sincronizou `node_modules` com o lockfile; os resultados locais ainda não substituem a CI.
 - Testes manuais funcionais concluídos e reportados pelo usuário em Chrome/Edge no computador e Chrome no Android. Isso não substitui testes específicos de geração TTS.
@@ -346,7 +369,7 @@ Realizar uma auditoria baseada em evidências, sem refatoração indiscriminada.
 - [x] **N5 — Desempenho e memória.** Workers mantêm o processamento fora da UI; a observação fria mostra espera relevante, mas não é benchmark. `LIMITE_CACHE_AMOSTRAS` continua nominalmente em 10 milhões (~40 MB), e entradas maiores que o teto não são mantidas no cache.
 - [x] **N6 — Navegador, PWA e compatibilidade.** O app usa APIs atuais e fallbacks; o shell pode abrir pelo cache existente, mas não há promessa de TTS offline. A escolha WASM após falha WebGPU exige ação explícita. Os testes manuais gerais reportados cobrem Chrome/Edge desktop e Chrome Android, não uma matriz de geração TTS.
 - [x] **N7 — Acessibilidade e responsividade.** CSS oferece `:focus-visible`, `prefers-reduced-motion`, breakpoints móveis e controles/alvos de pelo menos 44 px em vários componentes. A revisão estática não substitui verificação com leitor de tela, Safari/iOS ou dispositivo real.
-- [x] **N8 — Testes automatizados.** `npm.cmd run check` passou com 361 testes em 38 arquivos. Workers e exportação MP3 têm testes, mas o runtime Kokoro é simulado nos testes automatizados; não há geração automatizada real por idioma/modelo nem avaliação de pronúncia. O relatório de cobertura anterior não foi recalculado nesta execução.
+- [x] **N8 — Testes automatizados.** `npm.cmd run check` passou com 361 testes em 38 arquivos. Workers e exportação MP3 têm testes, mas o runtime Kokoro é simulado nos testes automatizados; não há geração automatizada real por idioma/modelo nem avaliação de pronúncia. A cobertura foi recalculada em 03/12/2026 e está acima de 95% nas quatro medidas (ver "Validação desta execução").
 - [x] **N9 — Dependências.** `cross-spawn` foi atualizado no lockfile e `npm audit` reportou zero vulnerabilidades após a correção. A árvore de dependências foi restaurada/validada com o lockfile; CI usa `npm ci` em Node 22 e 24.
 - [x] **N10 — Relatório e priorização.** Registrar achados confirmados abaixo; separar falhas demonstradas, riscos a validar e oportunidades de manutenção.
 
