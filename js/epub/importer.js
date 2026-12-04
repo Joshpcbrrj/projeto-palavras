@@ -12,7 +12,8 @@
 import { IDIOMAS } from '../config.js';
 import { lerBytesDoArquivo } from '../core/dom.js';
 import { decodificarPacote, validarPacote } from '../pdf/format.js';
-import { ErroImportacao, ORIGENS, interpretarTexto } from '../pdf/importer.js';
+import { ErroImportacao, ORIGENS, entradaCaderno, interpretarTexto } from '../pdf/importer.js';
+import { decodificarCaderno } from '../study/caderno.js';
 import { combinarIdiomas, detectarIdioma } from '../text/idioma.js';
 import { obterFflate } from './libs.js';
 import { TIPO_MIME_EPUB } from './exporter.js';
@@ -219,6 +220,10 @@ export function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   const caminhoOpf = docContainer?.getElementsByTagName('rootfile')[0]?.getAttribute('full-path');
   const opf = caminhoOpf && arquivos[caminhoOpf];
   if (!opf) throw invalido();
+
+  // Caderno de Estudos: marcador próprio, verificado antes do pacote de material.
+  const caderno = decodificarCaderno(opf);
+  if (caderno) return entradaCaderno(caderno, nomeArquivo);
 
   // 1. Pacote embutido pelo app: o mesmo dado que o PDF guarda nas propriedades.
   const pacote = decodificarPacote(opf);

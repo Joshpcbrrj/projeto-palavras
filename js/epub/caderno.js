@@ -1,0 +1,259 @@
+/**
+ * EPUB do Caderno de Estudos (fase P4b), gerado a partir do JSON.
+ *
+ * Mesmas informações e mesma ordem do PDF do Caderno: capa, sumário do livro (`nav`) e um
+ * capítulo por sessão, com o cabeçalho de revisão e o mesmo conteúdo dos EPUBs avulsos.
+ * A montagem dos dados é a de `js/study/caderno-conteudo.js`. O JSON inteiro do Caderno
+ * vai no OPF (propriedade `ap:caderno`), com o marcador próprio do Caderno (P4c).
+ */
+
+import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
+import { baixarArquivo, html } from '../core/dom.js';
+import { formatarDataCurta } from '../core/utils.js';
+import { traduzir } from '../services/i18n.js';
+import { codificarCaderno } from '../study/caderno.js';
+import { bytesDaCapa, montarConteudoCaderno, nomeBaseCaderno } from '../study/caderno-conteudo.js';
+import {
+  CONTAINER,
+  ERRO_DOWNLOAD_EPUB,
+  ESTILO,
+  PREFIXO_EPUB,
+  TIPO_MIME_EPUB,
+  corpoMaterial,
+  corpoTraducao,
+  dataEpub,
+  documentoXhtml,
+  legendaRevisao,
+  limparXml,
+  secaoFavoritos,
+  secaoFonte,
+  temTraducao,
+} from './exporter.js';
+import { obterFflate } from './libs.js';
+
+/** Propriedade do OPF que guarda o Caderno. */
+export const PROPRIEDADE_CADERNO = 'ap:caderno';
+
+/** Avisos devolvidos pela geração; nenhum deles impede o EPUB. */
+export const AVISOS_CADERNO_EPUB = Object.freeze({
+  capa: 'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.',
+});
+
+const ESTILO_CADERNO = `.etiqueta-caderno { color: #6d28d9; font-size: 0.75em; font-weight: bold; letter-spacing: 0.05em; margin: 0 0 0.3em; }
+.capa-padrao { background: #ede9fe; color: #6d28d9; padding: 3em 1em; text-align: center; }
+.capa-padrao h1 { margin: 0; }
+.capa-imagem { text-align: center; margin: 0 0 1em; }
+.capa-imagem img { max-width: 100%; max-height: 60vh; }
+ol.sumario { list-style: none; padding-left: 0; }
+ol.sumario li { margin-bottom: 0.6em; }
+.sumario .detalhe { display: block; }
+`;
+
+const EXTENSOES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+
+const rotulo = (texto, ref) => traduzir(texto, ref.idiomaInterface);
+const data = (valor, ref) => formatarDataCurta(valor, ref.idiomaInterface);
+const maiusculas = (texto, ref) => texto.toLocaleUpperCase(ref.idiomaInterface);
+const nomeModo = (modo, ref) =>
+  rotulo(nomeTipo(modo, { plural: modo !== TIPOS.TEXTO, maiuscula: true }), ref);
+const nomeIdioma = (codigo, ref) => rotulo(IDIOMAS[codigo]?.nome || codigo, ref);
+const arquivoSessao = (sessao) => `sessao-${sessao.numero}.xhtml`;
+
+function tabelaInfo(linhas, ref) {
+  return html`<table class="info">
+<tr>${linhas.map(([nome]) => html`<th>${maiusculas(nome, ref)}</th>`)}</tr>
+<tr>${linhas.map(([, valor]) => html`<td>${valor}</td>`)}</tr>
+</table>
+`;
+}
+
+function corpoCapa(conteudo, imagem, ref) {
+  const linhas = [
+    conteudo.criador ? [rotulo('Criado por', ref), conteudo.criador] : null,
+    [rotulo('Idioma', ref), nomeIdioma(conteudo.idioma, ref)],
+    [rotulo('Criado em', ref), data(conteudo.dataCriacao, ref)],
+    [rotulo('Atualizado em', ref), data(conteudo.dataAtualizacao, ref)],
+    [rotulo('Versão do conteúdo', ref), String(conteudo.versaoConteudo)],
+    [rotulo('Sessões', ref), String(conteudo.sessoes.length)],
+  ].filter(Boolean);
+  const topo = imagem
+    ? html`<div class="capa-imagem"><img src="${imagem.arquivo}" alt="${conteudo.titulo}"/></div>
+<h1>${conteudo.titulo}</h1>
+`
+    : html`<div class="capa-padrao"><h1>${conteudo.titulo}</h1></div>
+`;
+  return html`<section epub:type="cover titlepage">
+<p class="etiqueta-caderno">${maiusculas(rotulo('Caderno de Estudos', ref), ref)}</p>
+${topo}<ul>
+${linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
+<p><a href="${conteudo.site}">${conteudo.site}</a></p>
+</section>`;
+}
+
+function corpoSessao(sessao, ref) {
+  const info = [
+    [rotulo('Criado em', ref), data(sessao.dataCriacao, ref)],
+    [rotulo('Revisar em', ref), data(sessao.dataRevisao, ref)],
+    [rotulo('Etapa', ref), `${sessao.etapaRevisao + 1}/${sessao.totalEtapas}`],
+    [
+      rotulo('Intervalo', ref),
+      `${sessao.intervaloDias} ${rotulo(sessao.intervaloDias === 1 ? 'dia' : 'dias', ref)}`,
+    ],
+  ];
+  const { pacote } = sessao;
+  return html`<section epub:type="chapter">
+<p class="etiqueta-caderno">${maiusculas(`${rotulo('Sessão', ref)} ${sessao.numero} · ${nomeModo(sessao.modo, ref)}`, ref)}</p>
+<h1>${sessao.titulo}</h1>
+${tabelaInfo(info, ref)}${legendaRevisao(pacote)}<div class="material">
+${corpoMaterial(pacote)}</div>
+${secaoFavoritos(pacote)}${secaoFonte(pacote)}${temTraducao(pacote) ? corpoTraducao(pacote) : ''}
+</section>`;
+}
+
+function documentoNav(conteudo, ref) {
+  const sumario = rotulo('Sumário', ref);
+  return documentoXhtml({
+    titulo: sumario,
+    idioma: ref.idiomaInterface,
+    corpo: html`<nav epub:type="toc" id="toc">
+<h1>${sumario}</h1>
+<ol class="sumario">
+<li><a href="capa.xhtml">${rotulo('Capa', ref)}</a></li>
+${conteudo.sessoes.map(
+  (sessao) =>
+    html`<li><a href="${arquivoSessao(sessao)}">${sessao.numero}. ${sessao.titulo}</a><span class="detalhe">${nomeModo(sessao.modo, ref)} · ${rotulo('Criado em', ref)} ${data(sessao.dataCriacao, ref)} · ${rotulo('Revisar em', ref)} ${data(sessao.dataRevisao, ref)}</span></li>\n`
+)}</ol>
+</nav>`,
+  });
+}
+
+function documentoOpf(conteudo, capitulos, imagem, ref, hoje) {
+  const agora = dataEpub(hoje);
+  return html`<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${conteudo.idioma}" prefix="${PREFIXO_EPUB}">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="id-livro">urn:${APP.id}:caderno:${conteudo.caderno.id}</dc:identifier>
+<dc:title>${conteudo.titulo}</dc:title>
+<dc:language>${conteudo.idioma}</dc:language>
+<dc:creator>${conteudo.criador || APP.nome}</dc:creator>
+<dc:contributor>${APP.nome} ${APP.versao}</dc:contributor>
+<dc:subject>${APP.nome} - ${rotulo('Caderno de Estudos', ref)}</dc:subject>
+<dc:date>${agora}</dc:date>
+<meta property="dcterms:modified">${agora}</meta>
+<meta property="${PROPRIEDADE_CADERNO}">${codificarCaderno(conteudo.caderno)}</meta>
+</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="estilo" href="estilo.css" media-type="text/css"/>
+${imagem ? html`<item id="capa-imagem" href="${imagem.arquivo}" media-type="${imagem.mime}" properties="cover-image"/>\n` : ''}${capitulos.map(
+    (capitulo) =>
+      html`<item id="${capitulo.id}" href="${capitulo.arquivo}" media-type="application/xhtml+xml"/>\n`
+  )}</manifest>
+<spine>
+<itemref idref="${capitulos[0].id}"/>
+<itemref idref="nav"/>
+${capitulos.slice(1).map((capitulo) => html`<itemref idref="${capitulo.id}"/>\n`)}</spine>
+</package>
+`;
+}
+
+/**
+ * Monta os arquivos do EPUB do Caderno. Função pura: não depende do DOM nem do ZIP.
+ * @param {object} caderno
+ * @param {object} [opcoes]
+ * @param {Date} [opcoes.hoje]
+ * @param {string} [opcoes.idiomaInterface]
+ * @returns {{arquivos: Record<string, string|Uint8Array>, avisos: string[]}}
+ *   caminho → conteúdo, com o `mimetype` primeiro
+ */
+export function montarArquivosEpubCaderno(caderno, { hoje = new Date(), idiomaInterface } = {}) {
+  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface });
+  const ref = { idiomaInterface: conteudo.idiomaInterface };
+  const avisos = [];
+
+  let imagem = null;
+  if (conteudo.capa) {
+    const bytes = bytesDaCapa(conteudo.capa);
+    if (bytes) {
+      imagem = {
+        arquivo: `capa.${EXTENSOES[conteudo.capa.mime]}`,
+        mime: conteudo.capa.mime,
+        bytes,
+      };
+    } else {
+      avisos.push(AVISOS_CADERNO_EPUB.capa);
+    }
+  }
+
+  const capitulos = [
+    {
+      id: 'capa',
+      arquivo: 'capa.xhtml',
+      titulo: conteudo.titulo,
+      idioma: ref.idiomaInterface,
+      corpo: corpoCapa(conteudo, imagem, ref),
+    },
+    ...conteudo.sessoes.map((sessao) => ({
+      id: `sessao${sessao.numero}`,
+      arquivo: arquivoSessao(sessao),
+      titulo: sessao.titulo,
+      idioma: sessao.pacote.idiomaOrigem || sessao.pacote.idioma,
+      corpo: corpoSessao(sessao, ref),
+    })),
+  ];
+
+  const textos = {
+    mimetype: TIPO_MIME_EPUB,
+    'META-INF/container.xml': CONTAINER,
+    'OEBPS/content.opf': String(documentoOpf(conteudo, capitulos, imagem, ref, hoje)),
+    'OEBPS/nav.xhtml': String(documentoNav(conteudo, ref)),
+    'OEBPS/estilo.css': ESTILO + ESTILO_CADERNO,
+  };
+  for (const capitulo of capitulos) {
+    textos[`OEBPS/${capitulo.arquivo}`] = String(documentoXhtml(capitulo));
+  }
+  const arquivos = {};
+  for (const [caminho, texto] of Object.entries(textos)) arquivos[caminho] = limparXml(texto);
+  if (imagem) arquivos[`OEBPS/${imagem.arquivo}`] = imagem.bytes;
+  return { arquivos, avisos };
+}
+
+/**
+ * Compacta o EPUB do Caderno. O `mimetype` vai sem compressão, como exige o OCF.
+ * @returns {{bytes: Uint8Array, avisos: string[]}}
+ */
+export function gerarEpubCaderno(caderno, { zipSync, hoje = new Date(), idiomaInterface } = {}) {
+  const { arquivos, avisos } = montarArquivosEpubCaderno(caderno, { hoje, idiomaInterface });
+  const codificador = new TextEncoder();
+  const entradas = {};
+  for (const [caminho, conteudo] of Object.entries(arquivos)) {
+    const dados = typeof conteudo === 'string' ? codificador.encode(conteudo) : conteudo;
+    entradas[caminho] = [dados, { level: caminho === 'mimetype' ? 0 : 6, mtime: hoje }];
+  }
+  return { bytes: zipSync(entradas), avisos };
+}
+
+/**
+ * Gera e baixa o EPUB do Caderno.
+ * @returns {Promise<{nome: string, avisos: string[]}>}
+ */
+export async function exportarEpubCaderno(
+  caderno,
+  {
+    nomeArquivo,
+    hoje = new Date(),
+    idiomaInterface,
+    carregarZip = obterFflate,
+    baixar = baixarArquivo,
+  } = {}
+) {
+  const { zipSync } = await carregarZip();
+  const { bytes, avisos } = gerarEpubCaderno(caderno, { zipSync, hoje, idiomaInterface });
+  const nome = nomeArquivo || `${nomeBaseCaderno(caderno, hoje)}.epub`;
+  try {
+    baixar(new Blob([bytes], { type: TIPO_MIME_EPUB }), nome);
+  } catch (erro) {
+    throw new Error(ERRO_DOWNLOAD_EPUB, { cause: erro });
+  }
+  return { nome, avisos };
+}

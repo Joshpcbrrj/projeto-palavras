@@ -385,7 +385,8 @@ export function criarPacote({
   });
 }
 
-function utf8ParaBase64(texto) {
+/** Texto UTF-8 em base64 (ASCII seguro para as propriedades do PDF e o OPF do EPUB). */
+export function utf8ParaBase64(texto) {
   const bytes = new TextEncoder().encode(texto);
   let binario = '';
   const bloco = 0x8000;
@@ -395,7 +396,8 @@ function utf8ParaBase64(texto) {
   return btoa(binario);
 }
 
-function base64ParaUtf8(base64) {
+/** Inverso de `utf8ParaBase64`. Lança erro se o base64 for inválido. */
+export function base64ParaUtf8(base64) {
   const binario = atob(base64);
   const bytes = new Uint8Array(binario.length);
   for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);

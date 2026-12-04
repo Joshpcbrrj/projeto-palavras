@@ -5252,6 +5252,334 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_PROGRESSO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Caderno de Estudos: PDF, EPUB, tela Revisar e mensagens de validação. */
+const ROTULOS_CADERNO = {
+  'en-US': {
+    'Caderno de Estudos': 'Study Notebook',
+    'Criado por': 'Created by',
+    Idioma: 'Language',
+    'Criado em': 'Created on',
+    'Atualizado em': 'Updated on',
+    'Versão do conteúdo': 'Content version',
+    Sessões: 'Sessions',
+    Sessão: 'Session',
+    Etapa: 'Stage',
+    Intervalo: 'Interval',
+    dia: 'day',
+    dias: 'days',
+    Capa: 'Cover',
+    'Cadernos abertos ({n})': 'Open notebooks ({n})',
+    'Limpar cadernos': 'Clear notebooks',
+    '{n} sessões': '{n} sessions',
+    '1 sessão': '1 session',
+    'Versão {n}': 'Version {n}',
+    'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+      'The cover image could not be used. The PDF was created with the default cover.',
+    'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+      'The cover image could not be used. The EPUB was created with the default cover.',
+    'O arquivo do Caderno é grande demais (limite de 20 MB).':
+      'The notebook file is too large (20 MB limit).',
+    'O arquivo não é um JSON válido.': 'The file is not valid JSON.',
+    'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+      'This file is not an Aprendendo Palavras study notebook.',
+    'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+      'This notebook was saved by another version of the app and cannot be opened.',
+    'O Caderno está incompleto ou corrompido.': 'The notebook is incomplete or corrupted.',
+    'O Caderno precisa de um título.': 'The notebook needs a title.',
+    'O idioma do Caderno não é suportado.': 'The notebook language is not supported.',
+    'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+      'The cover image must be PNG, JPEG or WebP, up to 2 MB.',
+    'O Caderno precisa ter pelo menos uma sessão.': 'The notebook must have at least one session.',
+    'O Caderno chegou ao limite de 500 sessões.':
+      'The notebook has reached the limit of 500 sessions.',
+    'A sessão do Caderno está incompleta ou corrompida.':
+      'The notebook session is incomplete or corrupted.',
+    'O conteúdo da sessão está vazio ou corrompido.': 'The session content is empty or corrupted.',
+    'Data inválida. Use o formato AAAA-MM-DD.': 'Invalid date. Use the YYYY-MM-DD format.',
+    'Etapa de revisão inválida.': 'Invalid review stage.',
+    'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+      'Say whether the review was correct (true or false).',
+  },
+  'es-ES': {
+    'Caderno de Estudos': 'Cuaderno de estudio',
+    'Criado por': 'Creado por',
+    Idioma: 'Idioma',
+    'Criado em': 'Creado el',
+    'Atualizado em': 'Actualizado el',
+    'Versão do conteúdo': 'Versión del contenido',
+    Sessões: 'Sesiones',
+    Sessão: 'Sesión',
+    Etapa: 'Etapa',
+    Intervalo: 'Intervalo',
+    dia: 'día',
+    dias: 'días',
+    Capa: 'Portada',
+    'Cadernos abertos ({n})': 'Cuadernos abiertos ({n})',
+    'Limpar cadernos': 'Limpiar cuadernos',
+    '{n} sessões': '{n} sesiones',
+    '1 sessão': '1 sesión',
+    'Versão {n}': 'Versión {n}',
+    'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+      'No se pudo usar la imagen de portada. El PDF se generó con la portada predeterminada.',
+    'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+      'No se pudo usar la imagen de portada. El EPUB se generó con la portada predeterminada.',
+    'O arquivo do Caderno é grande demais (limite de 20 MB).':
+      'El archivo del cuaderno es demasiado grande (límite de 20 MB).',
+    'O arquivo não é um JSON válido.': 'El archivo no es un JSON válido.',
+    'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+      'Este archivo no es un cuaderno de estudio de Aprendendo Palavras.',
+    'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+      'Este cuaderno se guardó con otra versión de la app y no se puede abrir.',
+    'O Caderno está incompleto ou corrompido.': 'El cuaderno está incompleto o dañado.',
+    'O Caderno precisa de um título.': 'El cuaderno necesita un título.',
+    'O idioma do Caderno não é suportado.': 'El idioma del cuaderno no es compatible.',
+    'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+      'La imagen de portada debe ser PNG, JPEG o WebP de hasta 2 MB.',
+    'O Caderno precisa ter pelo menos uma sessão.': 'El cuaderno debe tener al menos una sesión.',
+    'O Caderno chegou ao limite de 500 sessões.': 'El cuaderno llegó al límite de 500 sesiones.',
+    'A sessão do Caderno está incompleta ou corrompida.':
+      'La sesión del cuaderno está incompleta o dañada.',
+    'O conteúdo da sessão está vazio ou corrompido.':
+      'El contenido de la sesión está vacío o dañado.',
+    'Data inválida. Use o formato AAAA-MM-DD.': 'Fecha no válida. Usa el formato AAAA-MM-DD.',
+    'Etapa de revisão inválida.': 'Etapa de repaso no válida.',
+    'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+      'Indica si el repaso fue correcto (verdadero o falso).',
+  },
+  'fr-FR': {
+    'Caderno de Estudos': "Cahier d'étude",
+    'Criado por': 'Créé par',
+    Idioma: 'Langue',
+    'Criado em': 'Créé le',
+    'Atualizado em': 'Mis à jour le',
+    'Versão do conteúdo': 'Version du contenu',
+    Sessões: 'Séances',
+    Sessão: 'Séance',
+    Etapa: 'Étape',
+    Intervalo: 'Intervalle',
+    dia: 'jour',
+    dias: 'jours',
+    Capa: 'Couverture',
+    'Cadernos abertos ({n})': 'Cahiers ouverts ({n})',
+    'Limpar cadernos': 'Vider les cahiers',
+    '{n} sessões': '{n} séances',
+    '1 sessão': '1 séance',
+    'Versão {n}': 'Version {n}',
+    'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+      "L'image de couverture n'a pas pu être utilisée. Le PDF a été créé avec la couverture par défaut.",
+    'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+      "L'image de couverture n'a pas pu être utilisée. L'EPUB a été créé avec la couverture par défaut.",
+    'O arquivo do Caderno é grande demais (limite de 20 MB).':
+      'Le fichier du cahier est trop volumineux (limite de 20 Mo).',
+    'O arquivo não é um JSON válido.': "Le fichier n'est pas un JSON valide.",
+    'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+      "Ce fichier n'est pas un cahier d'étude d'Aprendendo Palavras.",
+    'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+      "Ce cahier a été enregistré par une autre version de l'app et ne peut pas être ouvert.",
+    'O Caderno está incompleto ou corrompido.': 'Le cahier est incomplet ou endommagé.',
+    'O Caderno precisa de um título.': 'Le cahier doit avoir un titre.',
+    'O idioma do Caderno não é suportado.': "La langue du cahier n'est pas prise en charge.",
+    'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+      "L'image de couverture doit être en PNG, JPEG ou WebP, jusqu'à 2 Mo.",
+    'O Caderno precisa ter pelo menos uma sessão.': 'Le cahier doit contenir au moins une séance.',
+    'O Caderno chegou ao limite de 500 sessões.': 'Le cahier a atteint la limite de 500 séances.',
+    'A sessão do Caderno está incompleta ou corrompida.':
+      'La séance du cahier est incomplète ou endommagée.',
+    'O conteúdo da sessão está vazio ou corrompido.':
+      'Le contenu de la séance est vide ou endommagé.',
+    'Data inválida. Use o formato AAAA-MM-DD.': 'Date invalide. Utilisez le format AAAA-MM-JJ.',
+    'Etapa de revisão inválida.': 'Étape de révision invalide.',
+    'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+      'Indiquez si la révision a été réussie (vrai ou faux).',
+  },
+  'ja-JP': {
+    'Caderno de Estudos': '学習ノート',
+    'Criado por': '作成者',
+    Idioma: '言語',
+    'Criado em': '作成日',
+    'Atualizado em': '更新日',
+    'Versão do conteúdo': '内容のバージョン',
+    Sessões: 'セッション数',
+    Sessão: 'セッション',
+    Etapa: '段階',
+    Intervalo: '間隔',
+    dia: '日',
+    dias: '日',
+    Capa: '表紙',
+    'Cadernos abertos ({n})': '開いているノート（{n}）',
+    'Limpar cadernos': 'ノートをクリア',
+    '{n} sessões': '{n} セッション',
+    '1 sessão': '1 セッション',
+    'Versão {n}': 'バージョン {n}',
+    'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+      '表紙の画像を使用できませんでした。PDF は標準の表紙で作成されました。',
+    'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+      '表紙の画像を使用できませんでした。EPUB は標準の表紙で作成されました。',
+    'O arquivo do Caderno é grande demais (limite de 20 MB).':
+      'ノートのファイルが大きすぎます（上限 20 MB）。',
+    'O arquivo não é um JSON válido.': 'ファイルが有効な JSON ではありません。',
+    'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+      'このファイルは Aprendendo Palavras の学習ノートではありません。',
+    'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+      'このノートは別のバージョンのアプリで保存されたため、開けません。',
+    'O Caderno está incompleto ou corrompido.': 'ノートが不完全か、破損しています。',
+    'O Caderno precisa de um título.': 'ノートにはタイトルが必要です。',
+    'O idioma do Caderno não é suportado.': 'ノートの言語はサポートされていません。',
+    'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+      '表紙の画像は 2 MB までの PNG、JPEG、WebP にしてください。',
+    'O Caderno precisa ter pelo menos uma sessão.':
+      'ノートには少なくとも 1 つのセッションが必要です。',
+    'O Caderno chegou ao limite de 500 sessões.': 'ノートのセッション数が上限の 500 に達しました。',
+    'A sessão do Caderno está incompleta ou corrompida.':
+      'ノートのセッションが不完全か、破損しています。',
+    'O conteúdo da sessão está vazio ou corrompido.': 'セッションの内容が空か、破損しています。',
+    'Data inválida. Use o formato AAAA-MM-DD.':
+      '日付が無効です。YYYY-MM-DD の形式を使ってください。',
+    'Etapa de revisão inválida.': '復習の段階が無効です。',
+    'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+      '復習が正解だったかどうか（true または false）を指定してください。',
+  },
+  'zh-CN': {
+    'Caderno de Estudos': '学习笔记本',
+    'Criado por': '创建者',
+    Idioma: '语言',
+    'Criado em': '创建于',
+    'Atualizado em': '更新于',
+    'Versão do conteúdo': '内容版本',
+    Sessões: '学习次数',
+    Sessão: '学习',
+    Etapa: '阶段',
+    Intervalo: '间隔',
+    dia: '天',
+    dias: '天',
+    Capa: '封面',
+    'Cadernos abertos ({n})': '已打开的笔记本（{n}）',
+    'Limpar cadernos': '清空笔记本',
+    '{n} sessões': '{n} 次学习',
+    '1 sessão': '1 次学习',
+    'Versão {n}': '版本 {n}',
+    'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+      '无法使用封面图片。PDF 已使用默认封面生成。',
+    'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+      '无法使用封面图片。EPUB 已使用默认封面生成。',
+    'O arquivo do Caderno é grande demais (limite de 20 MB).': '笔记本文件太大（上限 20 MB）。',
+    'O arquivo não é um JSON válido.': '该文件不是有效的 JSON。',
+    'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+      '该文件不是 Aprendendo Palavras 的学习笔记本。',
+    'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+      '该笔记本由其他版本的应用保存，无法打开。',
+    'O Caderno está incompleto ou corrompido.': '笔记本不完整或已损坏。',
+    'O Caderno precisa de um título.': '笔记本需要标题。',
+    'O idioma do Caderno não é suportado.': '不支持该笔记本的语言。',
+    'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+      '封面图片必须是 PNG、JPEG 或 WebP，且不超过 2 MB。',
+    'O Caderno precisa ter pelo menos uma sessão.': '笔记本至少需要一次学习。',
+    'O Caderno chegou ao limite de 500 sessões.': '笔记本已达到 500 次学习的上限。',
+    'A sessão do Caderno está incompleta ou corrompida.': '笔记本中的学习记录不完整或已损坏。',
+    'O conteúdo da sessão está vazio ou corrompido.': '学习内容为空或已损坏。',
+    'Data inválida. Use o formato AAAA-MM-DD.': '日期无效。请使用 YYYY-MM-DD 格式。',
+    'Etapa de revisão inválida.': '复习阶段无效。',
+    'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+      '请说明复习是否答对（true 或 false）。',
+  },
+  'ru-RU': {
+    'Caderno de Estudos': 'Учебная тетрадь',
+    'Criado por': 'Автор',
+    Idioma: 'Язык',
+    'Criado em': 'Создано',
+    'Atualizado em': 'Обновлено',
+    'Versão do conteúdo': 'Версия содержания',
+    Sessões: 'Занятия',
+    Sessão: 'Занятие',
+    Etapa: 'Этап',
+    Intervalo: 'Интервал',
+    dia: 'день',
+    dias: 'дн.',
+    Capa: 'Обложка',
+    'Cadernos abertos ({n})': 'Открытые тетради ({n})',
+    'Limpar cadernos': 'Очистить тетради',
+    '{n} sessões': 'Занятий: {n}',
+    '1 sessão': '1 занятие',
+    'Versão {n}': 'Версия {n}',
+    'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+      'Не удалось использовать изображение обложки. PDF создан со стандартной обложкой.',
+    'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+      'Не удалось использовать изображение обложки. EPUB создан со стандартной обложкой.',
+    'O arquivo do Caderno é grande demais (limite de 20 MB).':
+      'Файл тетради слишком большой (не более 20 МБ).',
+    'O arquivo não é um JSON válido.': 'Файл не является корректным JSON.',
+    'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+      'Этот файл не является учебной тетрадью Aprendendo Palavras.',
+    'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+      'Эта тетрадь сохранена другой версией приложения и не может быть открыта.',
+    'O Caderno está incompleto ou corrompido.': 'Тетрадь неполная или повреждена.',
+    'O Caderno precisa de um título.': 'У тетради должно быть название.',
+    'O idioma do Caderno não é suportado.': 'Язык тетради не поддерживается.',
+    'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+      'Обложка должна быть в формате PNG, JPEG или WebP, не более 2 МБ.',
+    'O Caderno precisa ter pelo menos uma sessão.': 'В тетради должно быть хотя бы одно занятие.',
+    'O Caderno chegou ao limite de 500 sessões.': 'В тетради достигнут предел в 500 занятий.',
+    'A sessão do Caderno está incompleta ou corrompida.':
+      'Занятие тетради неполное или повреждено.',
+    'O conteúdo da sessão está vazio ou corrompido.': 'Содержимое занятия пустое или повреждено.',
+    'Data inválida. Use o formato AAAA-MM-DD.': 'Неверная дата. Используйте формат ГГГГ-ММ-ДД.',
+    'Etapa de revisão inválida.': 'Неверный этап повторения.',
+    'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+      'Укажите, было ли повторение успешным (true или false).',
+  },
+  'it-IT': {
+    'Caderno de Estudos': 'Quaderno di studio',
+    'Criado por': 'Creato da',
+    Idioma: 'Lingua',
+    'Criado em': 'Creato il',
+    'Atualizado em': 'Aggiornato il',
+    'Versão do conteúdo': 'Versione del contenuto',
+    Sessões: 'Sessioni',
+    Sessão: 'Sessione',
+    Etapa: 'Fase',
+    Intervalo: 'Intervallo',
+    dia: 'giorno',
+    dias: 'giorni',
+    Capa: 'Copertina',
+    'Cadernos abertos ({n})': 'Quaderni aperti ({n})',
+    'Limpar cadernos': 'Svuota quaderni',
+    '{n} sessões': '{n} sessioni',
+    '1 sessão': '1 sessione',
+    'Versão {n}': 'Versione {n}',
+    'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+      "Non è stato possibile usare l'immagine di copertina. Il PDF è stato creato con la copertina predefinita.",
+    'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+      "Non è stato possibile usare l'immagine di copertina. L'EPUB è stato creato con la copertina predefinita.",
+    'O arquivo do Caderno é grande demais (limite de 20 MB).':
+      'Il file del quaderno è troppo grande (limite di 20 MB).',
+    'O arquivo não é um JSON válido.': 'Il file non è un JSON valido.',
+    'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+      'Questo file non è un quaderno di studio di Aprendendo Palavras.',
+    'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+      "Questo quaderno è stato salvato da un'altra versione dell'app e non può essere aperto.",
+    'O Caderno está incompleto ou corrompido.': 'Il quaderno è incompleto o danneggiato.',
+    'O Caderno precisa de um título.': 'Il quaderno deve avere un titolo.',
+    'O idioma do Caderno não é suportado.': 'La lingua del quaderno non è supportata.',
+    'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+      "L'immagine di copertina deve essere PNG, JPEG o WebP fino a 2 MB.",
+    'O Caderno precisa ter pelo menos uma sessão.': 'Il quaderno deve avere almeno una sessione.',
+    'O Caderno chegou ao limite de 500 sessões.':
+      'Il quaderno ha raggiunto il limite di 500 sessioni.',
+    'A sessão do Caderno está incompleta ou corrompida.':
+      'La sessione del quaderno è incompleta o danneggiata.',
+    'O conteúdo da sessão está vazio ou corrompido.':
+      'Il contenuto della sessione è vuoto o danneggiato.',
+    'Data inválida. Use o formato AAAA-MM-DD.': 'Data non valida. Usa il formato AAAA-MM-GG.',
+    'Etapa de revisão inválida.': 'Fase di ripasso non valida.',
+    'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+      'Indica se il ripasso è stato corretto (vero o falso).',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_CADERNO)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

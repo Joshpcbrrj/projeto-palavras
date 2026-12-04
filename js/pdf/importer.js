@@ -2,6 +2,7 @@
  * Leitura de arquivos para revisão: PDF, TXT, MD e JSON.
  *
  * Ordem de interpretação:
+ * 0. Caderno de Estudos (marcador próprio no PDF, `formato: 'caderno'` no JSON);
  * 1. pacote de dados embutido (PDFs/JSON gerados pela versão 3) — fidelidade total;
  * 2. formatos das versões anteriores (lista numerada, texto personalizado);
  * 3. texto livre (tratado como um texto para leitura/estudo).
@@ -15,6 +16,7 @@ import { normalizarTexto } from '../text/extract.js';
 import { detectarIdioma } from '../text/idioma.js';
 import { lerBytesDoArquivo, lerTextoDoArquivo } from '../core/dom.js';
 import { extrairTextoLegendas } from '../text/subtitles.js';
+import { FORMATO_CADERNO, decodificarCaderno, validarCaderno } from '../study/caderno.js';
 
 export const ORIGENS = Object.freeze({
   PACOTE: 'pacote',
@@ -23,6 +25,11 @@ export const ORIGENS = Object.freeze({
 });
 
 export class ErroImportacao extends Error {}
+
+/** Entrada da lista de arquivos abertos que representa um Caderno de Estudos. */
+export function entradaCaderno(caderno, nomeArquivo) {
+  return { formato: FORMATO_CADERNO, id: caderno.id, caderno, nomeArquivo };
+}
 
 function extensao(nome) {
   return String(nome || '')
@@ -173,6 +180,9 @@ export function interpretarJSON(conteudo, nomeArquivo) {
     throw new ErroImportacao(`"${nomeArquivo}" não é um JSON válido.`);
   }
 
+  if (dados?.formato === FORMATO_CADERNO)
+    return [entradaCaderno(validarCaderno(dados), nomeArquivo)];
+
   const lista = Array.isArray(dados?.materiais) ? dados.materiais : [dados];
   const materiais = lista
     .map((item) => validarPacote(item))
@@ -216,6 +226,9 @@ export async function interpretarPdf(dadosBinarios, nomeArquivo, pdfjsLib) {
   }
   try {
     const { info } = await pdf.getMetadata().catch(() => ({ info: {} }));
+    // Caderno de Estudos: marcador próprio, verificado antes do pacote de material.
+    const caderno = decodificarCaderno(info?.Keywords);
+    if (caderno) return entradaCaderno(caderno, nomeArquivo);
     const pacote = decodificarPacote(info?.Keywords) || decodificarPacote(info?.Subject);
     if (pacote) return { ...pacote, nomeArquivo, origem: ORIGENS.PACOTE };
 

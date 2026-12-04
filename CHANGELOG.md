@@ -11,6 +11,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - "💾 Abrir progresso salvo (JSON)" na tela inicial. O arquivo é validado por inteiro (tamanho até 5 MB, JSON, identificação, versão, campos e tipos) antes de abrir a tela do material; nas telas de estudo aparece "Continuar de onde parou". Arquivos de outra versão são recusados, sem migração. Formato em `docs/FORMATO-PROGRESSO.md`.
 - Aviso "Sair sem salvar o progresso?" ao sair de uma tela de estudo ou de texto por um link ou pelo botão "voltar" com progresso não salvo.
 - Modelo do Caderno de Estudos em JSON (`js/study/caderno.js`), ainda sem interface: criar o Caderno com a primeira sessão, acrescentar sessões sem alterar as anteriores (`versaoConteudo`), calcular a próxima revisão com a escada de 1, 3, 7, 14, 30 e 60 dias e validar o arquivo, recusando outras versões sem migração. Formato em `docs/FORMATO-CADERNO.md`.
+- PDF e EPUB do Caderno de Estudos, gerados a partir do JSON e ainda sem botões na interface: capa (com imagem opcional ou capa padrão), sumário (com links internos no PDF), uma sessão por página nova ou capítulo, com "Criado em", "Revisar em", "Etapa" e "Intervalo", e o mesmo conteúdo dos materiais avulsos. Os dois levam o JSON inteiro do Caderno, com marcador próprio, e o PDF devolve o mapa de páginas de cada sessão. Teto medido em `docs/FORMATO-CADERNO.md`.
+- A tela Revisar reconhece o Caderno em JSON, PDF ou EPUB e o mostra numa lista própria, "Cadernos abertos", separada dos materiais. Cadernos de outra versão do formato são recusados, sem migração.
 - Textos novos nos oito idiomas da interface. As traduções ainda não passaram por revisão de falantes nativos.
 
 ## [3.13.1] - 2026-12-03
