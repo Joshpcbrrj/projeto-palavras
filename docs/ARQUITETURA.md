@@ -17,6 +17,7 @@ index.html
   └── js/main.js → core/router.js → screens/*
                                  ├── text/* → study/session.js
                                  ├── study/progresso.js → progresso da sessão em JSON
+                                 ├── study/caderno.js → modelo do Caderno e revisão espaçada
                                  ├── audio/* → Web Speech API
                                  ├── pdf/* → exportar, importar e validar materiais
                                  ├── services/export.js → PDF + tradução opcional
@@ -24,17 +25,17 @@ index.html
                                  └── epub/importer.js → reabrir EPUBs (área própria em Revisar)
 ```
 
-| Pasta       | Responsabilidade                                                                                                                                                                                                 |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core/`     | DOM seguro, navegação por hash, leitura de arquivos, carregamento de scripts e utilitários.                                                                                                                      |
-| `screens/`  | Menu, entrada/leitura de texto, estudo em flashcards e revisão de arquivos.                                                                                                                                      |
-| `text/`     | Extração de palavras e frases, filtragem de palavras comuns, segmentação de texto para leitura e detecção do idioma de arquivos externos (`idioma.js`).                                                          |
-| `study/`    | `StudySession`, sessão cancelável que controla os itens, áudio, intervalo e progresso temporário; `progresso.js` cria e valida o progresso da sessão em JSON.                                                    |
-| `audio/`    | Seleção de voz, fala, leitura frase a frase e exportação MP3 opcional.                                                                                                                                           |
-| `pdf/`      | Estrutura dos materiais, layouts PDF, tradução nativa opcional, importação e leitura temporária de formatos antigos.                                                                                             |
-| `services/` | `settings.js` mantém preferências apenas em memória; `export.js` coordena a geração do PDF; `export-epub.js` gera o EPUB a partir do mesmo pacote; `storage.js` remove chaves específicas de versões anteriores. |
-| `epub/`     | Exportação EPUB 3 com o mesmo conteúdo do PDF e o pacote embutido no OPF, importação de EPUBs (do app e de outras fontes) e carregamento sob demanda do fflate.                                                  |
-| `ui/`       | Componentes reutilizáveis, diálogos, notificações, tema e controles de exportação.                                                                                                                               |
+| Pasta       | Responsabilidade                                                                                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core/`     | DOM seguro, navegação por hash, leitura de arquivos, carregamento de scripts e utilitários.                                                                                                                                                                        |
+| `screens/`  | Menu, entrada/leitura de texto, estudo em flashcards e revisão de arquivos.                                                                                                                                                                                        |
+| `text/`     | Extração de palavras e frases, filtragem de palavras comuns, segmentação de texto para leitura e detecção do idioma de arquivos externos (`idioma.js`).                                                                                                            |
+| `study/`    | `StudySession`, sessão cancelável que controla os itens, áudio, intervalo e progresso temporário; `progresso.js` cria e valida o progresso da sessão em JSON; `caderno.js` cria, incrementa e valida o Caderno de Estudos e calcula a revisão espaçada por sessão. |
+| `audio/`    | Seleção de voz, fala, leitura frase a frase e exportação MP3 opcional.                                                                                                                                                                                             |
+| `pdf/`      | Estrutura dos materiais, layouts PDF, tradução nativa opcional, importação e leitura temporária de formatos antigos.                                                                                                                                               |
+| `services/` | `settings.js` mantém preferências apenas em memória; `export.js` coordena a geração do PDF; `export-epub.js` gera o EPUB a partir do mesmo pacote; `storage.js` remove chaves específicas de versões anteriores.                                                   |
+| `epub/`     | Exportação EPUB 3 com o mesmo conteúdo do PDF e o pacote embutido no OPF, importação de EPUBs (do app e de outras fontes) e carregamento sob demanda do fflate.                                                                                                    |
+| `ui/`       | Componentes reutilizáveis, diálogos, notificações, tema e controles de exportação.                                                                                                                                                                                 |
 
 ## Fluxos principais
 
@@ -71,6 +72,10 @@ Na reabertura de arquivos de outras fontes (PDF, EPUB, TXT), `text/idioma.js` de
 ### Progresso em JSON
 
 O botão "Salvar progresso (JSON)" das telas de estudo e de texto baixa o material (o mesmo pacote do PDF e do EPUB, validado por `pdf/format.js`) e o estado da sessão: itens na ordem estudada, item atual, itens vistos, tempo, marcações da escuta ativa, trecho atual do leitor e palavras capturadas. Na tela inicial, "Abrir progresso salvo (JSON)" valida o arquivo inteiro em `study/progresso.js` antes de abrir a tela do material; a tela de estudo oferece "Continuar de onde parou". Arquivos de outra versão são recusados, sem migração. O roteador pergunta antes de sair de uma tela com progresso não salvo (`podeSair`). Estrutura em [`FORMATO-PROGRESSO.md`](FORMATO-PROGRESSO.md).
+
+### Caderno de Estudos
+
+`study/caderno.js` define o Caderno em JSON: metadados, `versaoConteudo` e uma lista ordenada de sessões, cada uma com data e etapa de revisão e com o `conteudo` no mesmo pacote de `pdf/format.js`. As funções são puras e não alteram os objetos recebidos: `criarNovoCaderno`, `incrementarSessao`, `calcularProximaRevisao` (escada `ETAPAS_REVISAO`; acerto avança, erro volta para 1 dia) e `validarCaderno`, que recusa arquivos de outro tipo ou de outra versão, sem migração. Ainda não há interface: a geração de PDF e EPUB, a criação, a revisão e o Gerenciar Caderno vêm nas fases P4 a P8. Estrutura em [`FORMATO-CADERNO.md`](FORMATO-CADERNO.md).
 
 ### Áudio
 

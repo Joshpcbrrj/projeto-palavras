@@ -10,6 +10,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Progresso da sessão em JSON. "💾 Salvar progresso (JSON)", ao lado das exportações PDF e EPUB nas telas de estudo e de texto, baixa o material (o mesmo pacote do PDF e do EPUB) e o estado da sessão: itens na ordem estudada, item atual, itens vistos, tempo, marcações da escuta ativa, trecho atual do leitor e palavras capturadas com contexto. O nome segue o padrão `progresso_<título>_<data>_<hora>.json`.
 - "💾 Abrir progresso salvo (JSON)" na tela inicial. O arquivo é validado por inteiro (tamanho até 5 MB, JSON, identificação, versão, campos e tipos) antes de abrir a tela do material; nas telas de estudo aparece "Continuar de onde parou". Arquivos de outra versão são recusados, sem migração. Formato em `docs/FORMATO-PROGRESSO.md`.
 - Aviso "Sair sem salvar o progresso?" ao sair de uma tela de estudo ou de texto por um link ou pelo botão "voltar" com progresso não salvo.
+- Modelo do Caderno de Estudos em JSON (`js/study/caderno.js`), ainda sem interface: criar o Caderno com a primeira sessão, acrescentar sessões sem alterar as anteriores (`versaoConteudo`), calcular a próxima revisão com a escada de 1, 3, 7, 14, 30 e 60 dias e validar o arquivo, recusando outras versões sem migração. Formato em `docs/FORMATO-CADERNO.md`.
 - Textos novos nos oito idiomas da interface. As traduções ainda não passaram por revisão de falantes nativos.
 
 ## [3.13.1] - 2026-12-03
