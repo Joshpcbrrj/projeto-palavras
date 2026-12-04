@@ -10,6 +10,7 @@ import { ROTAS, navegar } from '../core/nav.js';
 import { formatarDataBR, slug, unicos } from '../core/utils.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
+import { FORMATO_CADERNO } from '../study/caderno.js';
 import { ehArquivoEpub, lerArquivoEpub } from '../epub/importer.js';
 import { settings } from '../services/settings.js';
 import { contarPalavras, extrairFrases, extrairPalavras } from '../text/extract.js';
@@ -40,6 +41,8 @@ const ICONES = { [TIPOS.PALAVRAS]: '📖', [TIPOS.FRASES]: '💬', [TIPOS.TEXTO]
 
 // Os arquivos abertos continuam disponíveis ao voltar para esta tela durante a visita.
 let materiaisAbertos = [];
+// Cadernos de Estudos abertos (JSON, PDF ou EPUB), separados dos materiais avulsos.
+let cadernosAbertos = [];
 
 export class ReviewScreen {
   montar(raiz) {
@@ -101,7 +104,7 @@ export class ReviewScreen {
   }
 
   htmlMateriais() {
-    if (!materiaisAbertos.length) {
+    if (!materiaisAbertos.length && !cadernosAbertos.length) {
       return html`<div class="cartao">
         ${estadoVazio({
           icone: '🗂️',
@@ -112,6 +115,50 @@ export class ReviewScreen {
       </div>`;
     }
 
+    return html`${this.htmlCadernos()}${materiaisAbertos.length ? this.htmlListaMateriais() : ''}`;
+  }
+
+  /** Cadernos abertos: por enquanto só as informações (consultar e revisar vêm na fase P6). */
+  htmlCadernos() {
+    if (!cadernosAbertos.length) return '';
+    return html`
+      <div class="cartao">
+        <div class="secao__cabecalho">
+          <h3 class="secao__titulo">📓 Cadernos abertos (${cadernosAbertos.length})</h3>
+          <div class="acoes">
+            <button type="button" class="btn btn--fantasma btn--pequeno" id="btnLimparCadernos">
+              ✕ Limpar cadernos
+            </button>
+          </div>
+        </div>
+        <ul class="materiais">
+          ${cadernosAbertos.map(({ caderno, nomeArquivo }) => {
+            const idioma = IDIOMAS[caderno.idioma];
+            const proxima = caderno.sessoes.map((s) => s.dataRevisao).sort()[0];
+            const sessoes = caderno.sessoes.length;
+            return html`<li class="material material--caderno">
+              <div class="material__icone" aria-hidden="true">📓</div>
+              <div class="material__info">
+                <p class="material__titulo">${caderno.titulo}</p>
+                <p class="material__meta">
+                  <span>${sessoes === 1 ? '1 sessão' : `${sessoes} sessões`}</span> ·
+                  <span>Versão ${caderno.versaoConteudo}</span> ·
+                  <span>${idioma?.bandeira || ''} ${idioma?.nome || caderno.idioma}</span> ·
+                  <span data-i18n-ignore>${nomeArquivo}</span>
+                </p>
+                <p class="material__selos">
+                  <span class="selo selo--neutro">Caderno de Estudos</span>
+                  ${seloRevisao(statusRevisao({ revisarEm: proxima }))}
+                </p>
+              </div>
+            </li>`;
+          })}
+        </ul>
+      </div>
+    `;
+  }
+
+  htmlListaMateriais() {
     // Só combina arquivos do mesmo tipo e do mesmo idioma (a pronúncia depende do idioma).
     const grupos = new Map();
     for (const m of materiaisAbertos) {
@@ -423,6 +470,11 @@ export class ReviewScreen {
         this.atualizarLista();
         return;
       }
+      if (botao.id === 'btnLimparCadernos') {
+        cadernosAbertos = [];
+        this.atualizarLista();
+        return;
+      }
       const { combinar, combinarPdf, combinarEpub, idioma } = botao.dataset;
       if (combinar) return this.estudarCombinado(combinar, idioma);
       if (combinarPdf) return this.exportarCombinado(botao, combinarPdf, idioma, 'PDF');
@@ -546,6 +598,11 @@ export class ReviewScreen {
         }
         const materiais = await ler(arquivo);
         for (const material of materiais) {
+          if (material.formato === FORMATO_CADERNO) {
+            cadernosAbertos = [...cadernosAbertos.filter((c) => c.id !== material.id), material];
+            abertos++;
+            continue;
+          }
           const existente = materiaisAbertos.findIndex((m) => m.id === material.id);
           if (existente !== -1) materiaisAbertos.splice(existente, 1, material);
           else materiaisAbertos.push(material);
@@ -650,4 +707,5 @@ export class ReviewScreen {
 /** Somente para testes. */
 export function _limparMateriaisAbertos() {
   materiaisAbertos = [];
+  cadernosAbertos = [];
 }

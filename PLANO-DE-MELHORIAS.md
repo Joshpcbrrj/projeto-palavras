@@ -200,7 +200,7 @@ flowchart LR
 | P1 | Progresso da sessão em JSON | Concluída (não lançada) |
 | P2 | Exportação EPUB | Concluída (3.13.0) |
 | P3 | Modelo do Caderno em JSON | Concluída (não lançada) |
-| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Planejada |
+| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (não lançada); falta conferir em leitores reais |
 | P5 | Criar, converter e incrementar o Caderno (nova sessão ou edição) | Planejada |
 | P6 | Consultar e revisar o Caderno | Planejada |
 | P7 | Regeneração segura | Planejada |
@@ -242,11 +242,13 @@ flowchart LR
   - [x] **P3a — Conteúdo da sessão no formato do pacote atual.** O `conteudo` de cada sessão usa o mesmo pacote de `js/pdf/format.js` (itens, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Assim não surge um segundo modelo de material, e o progresso de cada item continua existindo dentro do Caderno.
   - [x] **P3b — Versão do conteúdo.** Campo `versaoConteudo` (começa em 1 e soma 1 a cada incremento), separado de `versao`, que é a versão do formato. A `dataAtualizacao` muda junto.
   - [x] **P3c — Validação e versões do formato.** Recusar com mensagem clara um JSON inválido ou de outra versão do formato. Sem leitura do formato anterior nem migração, como no PDF (`docs/FORMATO-PDF.md`).
-- [ ] **P4 — PDF e EPUB do Caderno gerados a partir do JSON.** Nova dependência só com medição que justifique.
-  - [ ] **P4a — PDF.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`).
-  - [ ] **P4b — EPUB.** Um capítulo por sessão e o sumário do livro (`nav`), reutilizando `js/epub/`. Mesmo conteúdo e mesmas informações de revisão do PDF.
-  - [ ] **P4c — JSON embutido nos dois.** O PDF e o EPUB levam o JSON completo do Caderno, como o pacote dos materiais hoje (com marcador e versão próprios do Caderno). Respeitar o limite decidido antes desta etapa.
-  - [ ] **P4d — Reabrir.** A tela Revisar reconhece o JSON, o PDF e o EPUB do Caderno (o EPUB na área própria de EPUB) e os distingue de um material avulso.
+- [x] **P4 — PDF e EPUB do Caderno gerados a partir do JSON.** Nova dependência só com medição que justifique. Feito sem dependência nova (jsPDF e fflate), com a montagem compartilhada em `js/study/caderno-conteudo.js`, `js/pdf/caderno.js` e `js/epub/caderno.js`. Testes em `tests/caderno-pdf.test.js`, `tests/caderno-epub.test.js` e `tests/caderno-revisar.test.js`; exemplos conferidos visualmente no navegador.
+  - [x] **P4a — PDF.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`).
+  - [x] **P4b — EPUB.** Um capítulo por sessão e o sumário do livro (`nav`), reutilizando `js/epub/`. Mesmo conteúdo e mesmas informações de revisão do PDF.
+  - [x] **P4c — JSON embutido nos dois.** O PDF e o EPUB levam o JSON completo do Caderno, como o pacote dos materiais hoje (com marcador e versão próprios do Caderno). Respeitar o limite decidido antes desta etapa. Teto medido e registrado em `docs/FORMATO-CADERNO.md`: os dois formatos guardam o JSON inteiro até o limite do formato do Caderno (20 MB); o EPUB comporta mais, por ser compactado.
+  - [x] **P4d — Reabrir.** A tela Revisar reconhece o JSON, o PDF e o EPUB do Caderno (o EPUB na área própria de EPUB) e os distingue de um material avulso. Lista própria "Cadernos abertos"; outra versão é recusada com mensagem.
+  - [x] Validar o EPUB do Caderno com o EPUBCheck. Seis exemplos (com e sem capa, japonês, 61 sessões, rótulos em português e japonês) passaram no EPUBCheck 5.4.0 sem erros nem avisos.
+  - [ ] Conferir o PDF e o EPUB do Caderno em leitores reais e medir a geração de um Caderno grande em celulares.
 - [ ] **P5 — Criar e incrementar.**
   - [ ] **P5a — Criar Caderno.** Usa a sessão atual como primeira sessão.
   - [ ] **P5b — Converter em Caderno.** Um PDF ou EPUB de material avulso no formato atual vira a primeira sessão de um Caderno novo, com o progresso preservado.
@@ -256,7 +258,7 @@ flowchart LR
   - [ ] **P5f — Regras de mesclagem.** Item repetido aparece uma vez só; vale o progresso mais cauteloso (item "fraca" primeiro, depois a revisão mais próxima), como no "Exportar PDF/EPUB combinado" de hoje. Essa regra está hoje dentro de `ReviewScreen.js` (`metadadosCombinados`): extraí-la para uma função pura e usar a mesma função no combinado e no incremento.
   - [ ] **P5g — Nova versão para download.** Soma 1 em `versaoConteudo`, atualiza `dataAtualizacao` e oferece o novo JSON, PDF e EPUB; a pessoa escolhe quais baixar, e o JSON é sempre oferecido. O arquivo enviado nunca é alterado.
   - [ ] **P5h — Testes.** Ida e volta JSON → PDF → reabrir e JSON → EPUB → reabrir com o Caderno idêntico; incremento que preserva o progresso dos itens antigos; mesclagem sem duplicatas; conversão de material avulso; arquivo inválido ou de formato mais novo recusado; textos novos nos oito idiomas da interface.
-- [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica sessões em atrasadas, para hoje e futuras. A unidade de revisão é a sessão inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g).
+- [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica sessões em atrasadas, para hoje e futuras. A unidade de revisão é a sessão inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g). O JSON é sempre atualizado primeiro: revisando pelo PDF ou pelo EPUB, o app atualiza o JSON e avisa "JSON de jornada atualizado"; o PDF e o EPUB novos são gerados a partir desse JSON, e nunca do arquivo enviado.
 - [ ] **P7 — Regeneração segura.** Se o PDF ou o EPUB falhar, o JSON atualizado continua disponível para download e o erro é informado. Uma falha num dos dois formatos não impede o download do outro.
 - [ ] **P8 — Gerenciar Caderno (Decisão 8).** Uma área dedicada à edição do Caderno como um todo, separada por formato como na exportação: um Gerenciar Caderno para PDF e outro para EPUB. Os dois aceitam também o JSON e geram uma versão nova para download (o arquivo enviado não muda).
   - [ ] **P8a — Operações puras.** Em `js/study/caderno.js`: apagar lições (sessões) e itens, mudar a ordem das lições e dos itens (sem reordenar parágrafos de Texto), mudar a data de revisão de uma lição e marcar itens como fáceis ou difíceis pelo `nivel` do progresso por item. O Caderno sempre mantém pelo menos uma lição.

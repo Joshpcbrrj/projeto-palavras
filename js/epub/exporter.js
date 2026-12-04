@@ -21,7 +21,7 @@ export const ERRO_DOWNLOAD_EPUB = 'Não foi possível baixar o EPUB.';
 export const PREFIXO_EPUB = 'ap: https://joshpcbrrj.github.io/projeto-palavras/epub#';
 export const PROPRIEDADE_PACOTE = 'ap:pacote';
 
-const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
+export const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
   <rootfiles>
     <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
@@ -29,7 +29,7 @@ const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
 </container>
 `;
 
-const ESTILO = `body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+export const ESTILO = `body { font-family: serif; line-height: 1.5; margin: 0 5%; }
 h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
 h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
 p { margin: 0 0 0.8em; }
@@ -83,7 +83,7 @@ const nomeIdioma = (codigo, pacote) => rotulo(IDIOMAS[codigo]?.nome || codigo, p
 const etiquetaRevisar = (pacote) =>
   html`<span class="etiqueta">${maiusculas(rotulo('Revisar', pacote), pacote)}</span>`;
 
-function documentoXhtml({ titulo, idioma, corpo }) {
+export function documentoXhtml({ titulo, idioma, corpo }) {
   return html`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${idioma}" lang="${idioma}">
@@ -120,7 +120,7 @@ function cabecalho(pacote, hoje) {
 `;
 }
 
-function legendaRevisao(pacote) {
+export function legendaRevisao(pacote) {
   const temRevisao =
     (pacote.progresso || []).some((item) => item?.nivel === 'fraca') ||
     (pacote.marcacoesTexto?.length || 0) > 0;
@@ -247,14 +247,14 @@ function textoAlinhado(pacote) {
   });
 }
 
-function corpoMaterial(pacote) {
+export function corpoMaterial(pacote) {
   if (pacote.tipo !== TIPOS.TEXTO) return listaItens(pacote, pacote.itens);
   if (pacote.traducaoAlinhada?.length) return textoAlinhado(pacote);
   if (pacote.marcacoesTexto?.length) return textoMarcado(pacote);
   return textoSimples(pacote.texto);
 }
 
-function secaoFavoritos(pacote) {
+export function secaoFavoritos(pacote) {
   if (pacote.tipo === TIPOS.TEXTO || !pacote.incluirFavoritos) return '';
   const favoritos = pacote.itens.filter((_, indice) => pacote.favoritos?.[indice]);
   if (!favoritos.length) return '';
@@ -265,7 +265,7 @@ function secaoFavoritos(pacote) {
 `;
 }
 
-function secaoFonte(pacote) {
+export function secaoFonte(pacote) {
   const { fonte } = pacote;
   if (!fonte) return '';
   const partes = [`${rotulo('Fonte', pacote)}: ${fonte.nome || ''}`.trim()];
@@ -298,13 +298,13 @@ function secaoDica(pacote) {
 `;
 }
 
-function temTraducao(pacote) {
+export function temTraducao(pacote) {
   return pacote.tipo === TIPOS.TEXTO
     ? Boolean(String(pacote.traducao ?? '').trim())
     : Array.isArray(pacote.traducao) && pacote.traducao.length > 0;
 }
 
-function corpoTraducao(pacote) {
+export function corpoTraducao(pacote) {
   const destino = idiomaTraducao(pacote);
   const descricao =
     pacote.tipo === TIPOS.TEXTO

@@ -1,0 +1,105 @@
+/**
+ * Tela "Revisar arquivo": o Caderno aberto pelo JSON, pelo PDF ou pelo EPUB aparece numa
+ * lista própria, separada dos materiais avulsos.
+ */
+import * as fflate from 'fflate';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+
+vi.mock('../js/epub/libs.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  obterFflate: async () => fflate,
+}));
+
+const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
+const { TIPOS } = await import('../js/config.js');
+const { MENSAGENS_CADERNO, criarNovoCaderno, incrementarSessao } =
+  await import('../js/study/caderno.js');
+const { gerarEpubCaderno } = await import('../js/epub/caderno.js');
+const { criarPacote } = await import('../js/pdf/format.js');
+const { toast } = await import('../js/ui/toast.js');
+
+let raiz;
+
+const caderno = incrementarSessao(
+  criarNovoCaderno(
+    { titulo: 'Inglês básico', idioma: 'en-US' },
+    { conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', itens: ['ticket', 'train'] } },
+    { hoje: new Date(2026, 11, 3) }
+  ),
+  { conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Good morning.'] } },
+  { hoje: new Date(2026, 11, 4) }
+);
+const arquivoJson = (dados, nome = 'caderno.json') =>
+  new File([JSON.stringify(dados)], nome, { type: 'application/json' });
+
+function escolher(seletor, arquivos) {
+  const entrada = raiz.querySelector(seletor);
+  Object.defineProperty(entrada, 'files', { configurable: true, value: arquivos });
+  entrada.dispatchEvent(new Event('change'));
+}
+
+const esperarLista = () =>
+  vi.waitFor(() => {
+    if (raiz.querySelector('#statusArquivos').textContent) throw new Error('lendo');
+  });
+
+beforeEach(() => {
+  _limparMateriaisAbertos();
+  vi.spyOn(toast, 'info').mockImplementation(() => {});
+  vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
+  vi.spyOn(toast, 'erro').mockImplementation(() => {});
+  raiz = document.createElement('div');
+  document.body.append(raiz);
+  new ReviewScreen().montar(raiz);
+});
+
+afterEach(() => {
+  raiz.remove();
+  vi.restoreAllMocks();
+});
+
+describe('Cadernos abertos', () => {
+  test('o JSON do Caderno aparece na lista de cadernos, não na de materiais', async () => {
+    const material = criarPacote({ tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] });
+    escolher('#entradaArquivos', [arquivoJson(caderno), arquivoJson(material, 'm.json')]);
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
+    const texto = raiz.querySelector('#areaMateriais').textContent;
+    expect(texto).toContain('Cadernos abertos (1)');
+    expect(texto).toContain('Inglês básico');
+    expect(texto).toContain('2 sessões');
+    expect(texto).toContain('Versão 2');
+    expect(texto).toContain('Arquivos abertos (1)');
+    expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(1);
+  });
+
+  test('abrir o mesmo Caderno de novo substitui o anterior', async () => {
+    escolher('#entradaArquivos', [arquivoJson(caderno)]);
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(1));
+    escolher('#entradaArquivos', [arquivoJson(caderno, 'outro.json')]);
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(2));
+    expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(1);
+    expect(raiz.querySelector('#areaMateriais').textContent).toContain('outro.json');
+  });
+
+  test('a área de EPUB reconhece o EPUB do Caderno', async () => {
+    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync });
+    escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
+    expect(raiz.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
+  });
+
+  test('Caderno de outra versão é recusado com mensagem', async () => {
+    escolher('#entradaArquivos', [arquivoJson({ ...caderno, versao: 2 })]);
+    await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith(MENSAGENS_CADERNO.versao));
+    await esperarLista();
+    expect(raiz.querySelector('.material--caderno')).toBeNull();
+  });
+
+  test('limpar cadernos esvazia só a lista de cadernos', async () => {
+    escolher('#entradaArquivos', [arquivoJson(caderno)]);
+    await vi.waitFor(() => expect(raiz.querySelector('#btnLimparCadernos')).not.toBeNull());
+    raiz.querySelector('#btnLimparCadernos').click();
+    expect(raiz.querySelector('.material--caderno')).toBeNull();
+    expect(raiz.querySelector('#areaMateriais').textContent).toContain('Nenhum arquivo aberto');
+  });
+});

@@ -2,7 +2,7 @@
 
 O Caderno de Estudos reúne várias sessões de estudo de um mesmo assunto, com revisão espaçada por sessão. O JSON é a fonte dos dados. O PDF e o EPUB do Caderno (fase P4) vão ser gerados a partir dele, cada um com uma cópia do JSON embutida, então qualquer um dos três arquivos pode ser reenviado ao app para revisar, incrementar ou gerenciar o Caderno. O site não guarda o Caderno: os arquivos só existem no aparelho da pessoa.
 
-Implementação: [`js/study/caderno.js`](../js/study/caderno.js). Nesta etapa (P3) existem só o modelo e as funções puras. A interface, a geração de PDF e EPUB e o gerenciamento vêm nas fases P4 a P8.
+Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), montagem do conteúdo em [`js/study/caderno-conteudo.js`](../js/study/caderno-conteudo.js), PDF em [`js/pdf/caderno.js`](../js/pdf/caderno.js) e EPUB em [`js/epub/caderno.js`](../js/epub/caderno.js). Os botões de criar, incrementar e revisar vêm nas fases P5 a P8; a geração e a reabertura já existem (P4).
 
 ## Estrutura (versão 1)
 
@@ -51,7 +51,58 @@ Implementação: [`js/study/caderno.js`](../js/study/caderno.js). Nesta etapa (P
 | PDF     | Gerado a partir do JSON, com o JSON inteiro embutido e marcador próprio. | P4a  |
 | EPUB    | Gerado a partir do JSON, com o mesmo conteúdo e o JSON embutido.         | P4b  |
 
-O teto real do JSON embutido em cada formato será medido e registrado aqui na fase P4. O arquivo enviado nunca é alterado: cada incremento, revisão ou edição gera uma versão nova para download, com `versaoConteudo` somado e `dataAtualizacao` atualizada.
+O arquivo enviado nunca é alterado: cada incremento, revisão ou edição gera uma versão nova para download, com `versaoConteudo` somado e `dataAtualizacao` atualizada.
+
+O JSON é sempre a fonte: ao revisar ou editar o Caderno, pelo PDF ou pelo EPUB, o app atualiza primeiro o JSON e avisa "JSON de jornada atualizado". O PDF e o EPUB novos são gerados a partir desse JSON, e nunca do arquivo enviado (fase P6).
+
+## Arquivos visíveis (PDF e EPUB)
+
+A montagem dos dados (`montarConteudoCaderno`) é a mesma nos dois formatos, então as informações e a ordem são iguais:
+
+1. **Capa:** "Caderno de Estudos", imagem (ou capa padrão com o título), título, criador, idioma, datas de criação e de atualização, `versaoConteudo`, número de sessões e o link do app (`homepage` do package.json).
+2. **Sumário:** número, título, modo, data de criação e data de revisão de cada sessão. No PDF, cada linha é um link interno para a página inicial da sessão e mostra o número da página; no EPUB, é o `nav` do livro.
+3. **Sessões:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Sessão N · Modo", título e o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo". O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução).
+
+No PDF, a numeração "Página X de N" é aplicada depois da geração completa, e o texto em latim continua selecionável. Russo, japonês, chinês e coreano são desenhados como imagem pelas fontes do sistema (`js/pdf/raster.js`), como nos PDFs avulsos; os dados exatos ficam no JSON embutido. O EPUB guarda todo o texto em XHTML, com `xml:lang` de cada sessão.
+
+`gerarDocumentoCaderno` também devolve o mapa de páginas de cada sessão (`{ id, numero, inicio, fim }`), que o Gerenciar Caderno (fase P8) vai usar.
+
+O nome dos arquivos é `caderno_<título>_<AAAA-MM-DD>_<HHhMM>.pdf` ou `.epub` (`nomeBaseCaderno`).
+
+### Imagem da capa
+
+A capa só aceita imagem embutida (data URL PNG, JPEG ou WebP, até 2 MB). Por isso a geração nunca faz requisição a outro site, e nenhum conteúdo do Caderno sai do navegador. Se a imagem estiver corrompida (base64 inválido ou bytes que não correspondem ao formato declarado), o arquivo é gerado com a capa padrão e a geração devolve um aviso; a falha da imagem nunca impede o PDF ou o EPUB.
+
+## JSON embutido
+
+- **PDF:** nas propriedades do documento (Keywords), como o pacote dos materiais.
+- **EPUB:** no OPF, na propriedade `ap:caderno` (ao lado de onde os materiais usam `ap:pacote`).
+
+Nos dois, o valor é `aprendendo-palavras:caderno:v1:` seguido do JSON em base64 (`codificarCaderno`). O marcador é diferente do dos materiais (`aprendendo-palavras:v3:`), então um Caderno nunca é confundido com um material avulso. Ao reabrir (`decodificarCaderno`), um marcador de outra versão é recusado com a mensagem de versão, sem migração, e o conteúdo passa por `validarCaderno`.
+
+### Teto medido
+
+Medição em Node (jsPDF 4.2.1, pdf.js e fflate dos testes), com sessões de texto longo em inglês:
+
+| Caderno                   | JSON    | PDF     | Páginas | Gerar PDF | Reabrir PDF | EPUB   | Reabriu igual |
+| ------------------------- | ------- | ------- | ------- | --------- | ----------- | ------ | ------------- |
+| 50 sessões × 20 mil car.  | 1,0 MB  | 1,7 MB  | 405     | 1,3 s     | 0,3 s       | 0,1 MB | PDF e EPUB    |
+| 50 sessões × 80 mil car.  | 3,9 MB  | 6,6 MB  | 1.455   | 4,5 s     | 0,8 s       | 0,1 MB | PDF e EPUB    |
+| 200 sessões × 80 mil car. | 15,5 MB | 26,4 MB | 5.814   | 20,7 s    | 3,7 s       | 0,4 MB | PDF e EPUB    |
+| 500 sessões × 38 mil car. | 18,5 MB | 31,7 MB | 7.033   | 25,7 s    | 4,7 s       | 0,8 MB | PDF e EPUB    |
+
+- Os dois formatos guardaram e devolveram o JSON inteiro em todos os casos, até perto do limite do próprio formato do Caderno (20 MB de JSON). O teto efetivo é esse limite, e não o PDF ou o EPUB.
+- O EPUB comporta mais com folga: é compactado (o texto repetido do teste comprime muito; texto real comprime menos), enquanto no PDF o JSON vai em base64 sem compressão e o arquivo cresce cerca de 1,7 vez o JSON.
+- `codificarCaderno` e `serializarCaderno` recusam um Caderno acima de 20 MB, para que todo arquivo gerado possa ser reaberto. A mensagem na tela e o download do JSON nesse caso entram com os botões da fase P5 (aviso de P7).
+- Em celulares, a geração de um Caderno de milhares de páginas pode ser lenta ou esgotar a memória; isso ainda não foi medido em aparelhos reais.
+
+### Validação do EPUB
+
+Seis EPUBs de exemplo passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos: Caderno completo com imagem de capa (palavras com favoritos, fonte e tradução, frases e texto com marcações), Caderno em japonês sem capa e Caderno com 61 sessões, cada um com rótulos em português e em japonês. No sumário (`nav`), o modo e as datas de cada sessão ficam dentro do link, como o padrão EPUB exige.
+
+## Reabrir
+
+A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria, "Cadernos abertos", separada dos materiais avulsos: título, número de sessões, versão do conteúdo, idioma, arquivo e a próxima revisão. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
 
 ## Funções
 

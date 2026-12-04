@@ -1,0 +1,298 @@
+/**
+ * PDF do Caderno de Estudos (fase P4a), gerado a partir do JSON.
+ *
+ * Estrutura: capa, sumário com links internos e uma sessão por página nova, com o
+ * cabeçalho de revisão e o mesmo desenho de material dos PDFs avulsos. A numeração das
+ * páginas é aplicada depois da geração completa. O JSON inteiro do Caderno vai nas
+ * propriedades do documento (Keywords), com o marcador próprio do Caderno (P4c).
+ * A montagem dos dados fica em `js/study/caderno-conteudo.js`, compartilhada com o EPUB.
+ */
+
+import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
+import { codificarCaderno } from '../study/caderno.js';
+import { bytesDaCapa, montarConteudoCaderno, nomeBaseCaderno } from '../study/caderno-conteudo.js';
+import {
+  A4,
+  COR,
+  Escritor,
+  LARGURA_UTIL,
+  MARGEM,
+  dataPdf,
+  desenharMaterial,
+  desenharRodapes,
+  desenharTraducaoSeHouver,
+  paraLatin1,
+  rotulo,
+} from './exporter.js';
+import { obterJsPDF } from './libs.js';
+import { criarRasterizador } from './raster.js';
+
+const ALTURA_IMAGEM_CAPA = 110;
+const LARGURA_NUMERO = 16;
+
+/** Avisos devolvidos pela geração; nenhum deles impede o PDF. */
+export const AVISOS_CADERNO_PDF = Object.freeze({
+  capa: 'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.',
+});
+
+const nomeModo = (modo, ref) =>
+  rotulo(nomeTipo(modo, { plural: modo !== TIPOS.TEXTO, maiuscula: true }), ref);
+const nomeIdioma = (codigo, ref) => rotulo(IDIOMAS[codigo]?.nome || codigo, ref);
+
+function desenharImagemCapa(esc, capa) {
+  const { doc } = esc;
+  if (!bytesDaCapa(capa)) throw new Error('Imagem com conteúdo inválido.');
+  const { width, height } = doc.getImageProperties(capa.dataUrl);
+  if (!(width > 0 && height > 0)) throw new Error('Imagem sem dimensões.');
+  const escala = Math.min(LARGURA_UTIL / width, ALTURA_IMAGEM_CAPA / height);
+  const largura = width * escala;
+  const altura = height * escala;
+  doc.addImage(
+    capa.dataUrl,
+    capa.formato,
+    MARGEM + (LARGURA_UTIL - largura) / 2,
+    esc.y,
+    largura,
+    altura
+  );
+  esc.y += altura + 8;
+}
+
+/** Capa sem imagem: faixa colorida com o título. */
+function desenharCapaPadrao(esc, conteudo) {
+  const { doc } = esc;
+  doc.setFillColor(...COR.primariaClara);
+  doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, ALTURA_IMAGEM_CAPA, 4, 4, 'F');
+  const titulo = esc.bloco(conteudo.titulo, {
+    tamanho: 26,
+    negrito: true,
+    cor: COR.primaria,
+    largura: LARGURA_UTIL - 24,
+  });
+  const alturaTitulo = Math.min(titulo.altura, ALTURA_IMAGEM_CAPA - 16);
+  titulo.desenhar(MARGEM + 12, esc.y + (ALTURA_IMAGEM_CAPA - alturaTitulo) / 2);
+  esc.y += ALTURA_IMAGEM_CAPA + 8;
+}
+
+function desenharCapa(esc, conteudo, ref, avisos) {
+  const { doc } = esc;
+  doc.setFillColor(...COR.primaria);
+  doc.rect(0, 0, A4.largura, 8, 'F');
+  esc.y = MARGEM + 4;
+  const etiqueta = esc.bloco(rotulo('Caderno de Estudos', ref).toLocaleUpperCase(), {
+    tamanho: 10,
+    negrito: true,
+    cor: COR.primaria,
+  });
+  etiqueta.desenhar(MARGEM, esc.y);
+  esc.y += etiqueta.altura + 4;
+
+  let usouImagem = false;
+  if (conteudo.capa) {
+    try {
+      desenharImagemCapa(esc, conteudo.capa);
+      usouImagem = true;
+    } catch {
+      avisos.push(AVISOS_CADERNO_PDF.capa);
+    }
+  }
+  if (!usouImagem) desenharCapaPadrao(esc, conteudo);
+
+  if (usouImagem) {
+    const titulo = esc.bloco(conteudo.titulo, { tamanho: 24, negrito: true });
+    titulo.desenhar(MARGEM, esc.y);
+    esc.y += titulo.altura + 6;
+  }
+
+  const linhas = [
+    conteudo.criador ? [rotulo('Criado por', ref), conteudo.criador] : null,
+    [rotulo('Idioma', ref), nomeIdioma(conteudo.idioma, ref)],
+    [rotulo('Criado em', ref), dataPdf(conteudo.dataCriacao, ref)],
+    [rotulo('Atualizado em', ref), dataPdf(conteudo.dataAtualizacao, ref)],
+    [rotulo('Versão do conteúdo', ref), String(conteudo.versaoConteudo)],
+    [rotulo('Sessões', ref), String(conteudo.sessoes.length)],
+  ].filter(Boolean);
+  for (const [nome, valor] of linhas) {
+    const bloco = esc.bloco(`${nome}: ${valor}`, { tamanho: 11, cor: COR.texto });
+    bloco.desenhar(MARGEM, esc.y);
+    esc.y += bloco.altura + 1.5;
+  }
+
+  esc.y += 4;
+  const link = esc.bloco(conteudo.site, { tamanho: 10, cor: COR.primaria });
+  link.desenhar(MARGEM, esc.y);
+  doc.link(MARGEM, esc.y, LARGURA_UTIL, link.altura, { url: conteudo.site });
+  esc.y += link.altura;
+}
+
+/** Prepara as entradas do sumário (medidas antes de desenhar). */
+function prepararSumario(esc, sessoes, ref) {
+  return sessoes.map((sessao) => {
+    const titulo = esc.bloco(`${sessao.numero}. ${sessao.titulo}`, {
+      tamanho: 11,
+      negrito: true,
+      largura: LARGURA_UTIL - LARGURA_NUMERO - 4,
+    });
+    const detalhe = esc.bloco(
+      `${nomeModo(sessao.modo, ref)} · ${rotulo('Criado em', ref)} ${dataPdf(sessao.dataCriacao, ref)} · ${rotulo('Revisar em', ref)} ${dataPdf(sessao.dataRevisao, ref)}`,
+      { tamanho: 9, cor: COR.suave, largura: LARGURA_UTIL - LARGURA_NUMERO - 4 }
+    );
+    return { sessao, titulo, detalhe, altura: titulo.altura + detalhe.altura + 4 };
+  });
+}
+
+/** Distribui as entradas do sumário em páginas. */
+function paginarSumario(esc, entradas, alturaTitulo) {
+  const disponivel = esc.limite - MARGEM - alturaTitulo;
+  const paginas = [[]];
+  let usado = 0;
+  for (const entrada of entradas) {
+    if (usado + entrada.altura > disponivel && paginas.at(-1).length) {
+      paginas.push([]);
+      usado = 0;
+    }
+    paginas.at(-1).push(entrada);
+    usado += entrada.altura;
+  }
+  return paginas;
+}
+
+function desenharSumario(esc, paginasSumario, primeiraPagina, inicioDe, ref) {
+  const { doc } = esc;
+  paginasSumario.forEach((entradas, i) => {
+    doc.setPage(primeiraPagina + i);
+    esc.y = MARGEM;
+    const titulo = esc.bloco(rotulo('Sumário', ref), {
+      tamanho: 16,
+      negrito: true,
+      cor: COR.primaria,
+    });
+    titulo.desenhar(MARGEM, esc.y);
+    esc.y += titulo.altura + 4;
+    for (const entrada of entradas) {
+      const pagina = inicioDe.get(entrada.sessao.id);
+      entrada.titulo.desenhar(MARGEM, esc.y);
+      entrada.detalhe.desenhar(MARGEM, esc.y + entrada.titulo.altura + 0.5);
+      esc
+        .bloco(String(pagina), { tamanho: 11, negrito: true, largura: LARGURA_NUMERO })
+        .desenhar(A4.largura - MARGEM - LARGURA_NUMERO + 8, esc.y);
+      doc.link(MARGEM, esc.y, LARGURA_UTIL, entrada.altura - 2, { pageNumber: pagina });
+      doc.setDrawColor(...COR.linha);
+      doc.line(
+        MARGEM,
+        esc.y + entrada.altura - 1.5,
+        A4.largura - MARGEM,
+        esc.y + entrada.altura - 1.5
+      );
+      esc.y += entrada.altura;
+    }
+  });
+}
+
+function desenharCabecalhoSessao(esc, sessao, ref) {
+  const { doc } = esc;
+  const etiqueta = esc.bloco(
+    `${rotulo('Sessão', ref)} ${sessao.numero} · ${nomeModo(sessao.modo, ref)}`.toLocaleUpperCase(),
+    { tamanho: 9, negrito: true, cor: COR.primaria }
+  );
+  etiqueta.desenhar(MARGEM, esc.y);
+  esc.y += etiqueta.altura + 1;
+  const titulo = esc.bloco(sessao.titulo, { tamanho: 18, negrito: true });
+  titulo.desenhar(MARGEM, esc.y);
+  esc.y += titulo.altura + 3;
+
+  const colunas = [
+    [rotulo('Criado em', ref), dataPdf(sessao.dataCriacao, ref)],
+    [rotulo('Revisar em', ref), dataPdf(sessao.dataRevisao, ref)],
+    [rotulo('Etapa', ref), `${sessao.etapaRevisao + 1}/${sessao.totalEtapas}`],
+    [
+      rotulo('Intervalo', ref),
+      `${sessao.intervaloDias} ${rotulo(sessao.intervaloDias === 1 ? 'dia' : 'dias', ref)}`,
+    ],
+  ];
+  const largura = LARGURA_UTIL / colunas.length;
+  const altura = 15;
+  doc.setFillColor(...COR.fundo);
+  doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, altura, 2, 2, 'F');
+  colunas.forEach(([nome, valor], i) => {
+    const x = MARGEM + 4 + i * largura;
+    esc
+      .bloco(nome.toLocaleUpperCase(), { tamanho: 7, cor: COR.suave, largura: largura - 6 })
+      .desenhar(x, esc.y + 2.5);
+    esc.bloco(valor, { tamanho: 10, negrito: true, largura: largura - 6 }).desenhar(x, esc.y + 7);
+  });
+  esc.y += altura + 6;
+}
+
+/**
+ * Gera o documento PDF do Caderno.
+ * @param {object} caderno Caderno (validado na montagem)
+ * @param {object} [opcoes]
+ * @param {Function} opcoes.jsPDF construtor do jsPDF (injetável para testes)
+ * @param {Function|null} [opcoes.rasterizar] renderizador de texto não latino em imagem
+ * @param {Date} [opcoes.hoje] data do rodapé
+ * @param {string} [opcoes.idiomaInterface] idioma dos rótulos
+ * @returns {{doc: object, paginas: {id: string, numero: number, inicio: number, fim: number}[], avisos: string[]}}
+ *   `paginas` é o mapa de páginas de cada sessão (usado pelo Gerenciar Caderno).
+ */
+export function gerarDocumentoCaderno(
+  caderno,
+  { jsPDF, rasterizar = criarRasterizador(), hoje = new Date(), idiomaInterface } = {}
+) {
+  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface });
+  const ref = { idiomaInterface: conteudo.idiomaInterface };
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const esc = new Escritor(doc, rasterizar);
+  const avisos = [];
+
+  desenharCapa(esc, conteudo, ref, avisos);
+
+  // O sumário precisa das páginas iniciais: as páginas dele são reservadas agora e
+  // preenchidas depois que todas as sessões forem desenhadas.
+  const alturaTituloSumario = esc.bloco(rotulo('Sumário', ref), { tamanho: 16 }).altura + 4;
+  const paginasSumario = paginarSumario(
+    esc,
+    prepararSumario(esc, conteudo.sessoes, ref),
+    alturaTituloSumario
+  );
+  const primeiraPaginaSumario = doc.getNumberOfPages() + 1;
+  paginasSumario.forEach(() => esc.novaPagina());
+
+  const paginas = [];
+  for (const sessao of conteudo.sessoes) {
+    esc.novaPagina();
+    const inicio = doc.getNumberOfPages();
+    desenharCabecalhoSessao(esc, sessao, ref);
+    desenharMaterial(esc, sessao.pacote);
+    desenharTraducaoSeHouver(esc, sessao.pacote);
+    paginas.push({ id: sessao.id, numero: sessao.numero, inicio, fim: doc.getNumberOfPages() });
+  }
+
+  const inicioDe = new Map(paginas.map((p) => [p.id, p.inicio]));
+  desenharSumario(esc, paginasSumario, primeiraPaginaSumario, inicioDe, ref);
+  desenharRodapes(esc, hoje, ref);
+
+  doc.setProperties({
+    title: paraLatin1(conteudo.titulo),
+    subject: `${APP.nome} - ${rotulo('Caderno de Estudos', ref)}`,
+    author: paraLatin1(conteudo.criador || APP.nome),
+    creator: `${APP.nome} ${APP.versao}`,
+    keywords: codificarCaderno(conteudo.caderno),
+  });
+  return { doc, paginas, avisos };
+}
+
+/**
+ * Gera e baixa o PDF do Caderno.
+ * @returns {Promise<{nome: string, avisos: string[], paginas: object[]}>}
+ */
+export async function exportarCadernoPdf(
+  caderno,
+  { nomeArquivo, hoje = new Date(), idiomaInterface, carregarJsPDF = obterJsPDF } = {}
+) {
+  const jsPDF = await carregarJsPDF();
+  const { doc, avisos, paginas } = gerarDocumentoCaderno(caderno, { jsPDF, hoje, idiomaInterface });
+  const nome = nomeArquivo || `${nomeBaseCaderno(caderno, hoje)}.pdf`;
+  doc.save(nome);
+  return { nome, avisos, paginas };
+}

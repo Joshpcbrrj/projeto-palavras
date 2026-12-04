@@ -13,13 +13,13 @@ import { codificarPacote } from './format.js';
 import { obterJsPDF } from './libs.js';
 import { criarRasterizador } from './raster.js';
 
-const A4 = { largura: 210, altura: 297 };
-const MARGEM = 18;
-const LARGURA_UTIL = A4.largura - MARGEM * 2;
+export const A4 = { largura: 210, altura: 297 };
+export const MARGEM = 18;
+export const LARGURA_UTIL = A4.largura - MARGEM * 2;
 const RODAPE = 14;
 const MM_POR_PT = 25.4 / 72;
 
-const COR = {
+export const COR = {
   primaria: [109, 40, 217],
   primariaClara: [237, 233, 254],
   texto: [17, 24, 39],
@@ -65,7 +65,7 @@ export function nomeArquivoPdf(pacote, data = new Date()) {
   return `${prefixo}_${slug(pacote.titulo, 30)}_${carimboArquivo(data)}.pdf`;
 }
 
-function rotulo(texto, pacote) {
+export function rotulo(texto, pacote) {
   return traduzir(texto, pacote.idiomaInterface || 'pt-BR');
 }
 
@@ -73,11 +73,11 @@ function nomeTipoPdf(pacote, plural = true) {
   return rotulo(nomeTipo(pacote.tipo, { plural }), pacote);
 }
 
-function dataPdf(data, pacote) {
+export function dataPdf(data, pacote) {
   return formatarDataCurta(data, pacote.idiomaInterface || 'pt-BR');
 }
 
-class Escritor {
+export class Escritor {
   constructor(doc, rasterizar) {
     this.doc = doc;
     this.rasterizar = rasterizar;
@@ -671,7 +671,7 @@ function desenharChecklistEstudo(esc, pacote) {
   esc.y += altura + 3;
 }
 
-function desenharRodapes(esc, hoje, pacote) {
+export function desenharRodapes(esc, hoje, pacote) {
   const { doc } = esc;
   const total = doc.getNumberOfPages();
   for (let pagina = 1; pagina <= total; pagina++) {
@@ -697,21 +697,10 @@ function desenharRodapes(esc, hoje, pacote) {
 }
 
 /**
- * Gera o documento PDF de um pacote.
- * @param {object} pacote pacote validado (ver format.js)
- * @param {object} [opcoes]
- * @param {Function} [opcoes.jsPDF] construtor do jsPDF (injetável para testes)
- * @param {Function|null} [opcoes.rasterizar] renderizador de texto em imagem
- * @param {Date} [opcoes.hoje]
+ * Desenha o conteúdo de um pacote (legenda de revisão, itens ou texto, favoritos e fonte),
+ * sem cabeçalho, checklist nem tradução. Reaproveitado pelo PDF do Caderno.
  */
-export function gerarDocumentoPdf(
-  pacote,
-  { jsPDF, rasterizar = criarRasterizador(), hoje = new Date() } = {}
-) {
-  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-  const esc = new Escritor(doc, rasterizar);
-
-  desenharCabecalho(esc, pacote, hoje);
+export function desenharMaterial(esc, pacote) {
   const metadados = {
     contextos: pacote.contextos || [],
     significados: pacote.significados || [],
@@ -734,9 +723,33 @@ export function gerarDocumentoPdf(
   }
   if (pacote.tipo !== TIPOS.TEXTO && pacote.incluirFavoritos) desenharFavoritos(esc, pacote);
   if (pacote.fonte) desenharFonte(esc, pacote.fonte, pacote);
+}
+
+/** Desenha a tradução, quando o pacote tem uma. */
+export function desenharTraducaoSeHouver(esc, pacote) {
+  if (pacote.traducao?.length) desenharTraducao(esc, pacote);
+}
+
+/**
+ * Gera o documento PDF de um pacote.
+ * @param {object} pacote pacote validado (ver format.js)
+ * @param {object} [opcoes]
+ * @param {Function} [opcoes.jsPDF] construtor do jsPDF (injetável para testes)
+ * @param {Function|null} [opcoes.rasterizar] renderizador de texto em imagem
+ * @param {Date} [opcoes.hoje]
+ */
+export function gerarDocumentoPdf(
+  pacote,
+  { jsPDF, rasterizar = criarRasterizador(), hoje = new Date() } = {}
+) {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const esc = new Escritor(doc, rasterizar);
+
+  desenharCabecalho(esc, pacote, hoje);
+  desenharMaterial(esc, pacote);
   desenharChecklistEstudo(esc, pacote);
   desenharDicaRevisao(esc, pacote);
-  if (pacote.traducao?.length) desenharTraducao(esc, pacote);
+  desenharTraducaoSeHouver(esc, pacote);
   desenharRodapes(esc, hoje, pacote);
 
   doc.setProperties({
