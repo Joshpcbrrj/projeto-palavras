@@ -46,7 +46,8 @@ const ESTILO_CADERNO = `.etiqueta-caderno { color: #6d28d9; font-size: 0.75em; f
 .capa-imagem img { max-width: 100%; max-height: 60vh; }
 ol.sumario { list-style: none; padding-left: 0; }
 ol.sumario li { margin-bottom: 0.6em; }
-.sumario .detalhe { display: block; }
+.sumario .titulo-sessao, .sumario .detalhe { display: block; }
+.sumario a { text-decoration: none; }
 `;
 
 const EXTENSOES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
@@ -121,7 +122,7 @@ function documentoNav(conteudo, ref) {
 <li><a href="capa.xhtml">${rotulo('Capa', ref)}</a></li>
 ${conteudo.sessoes.map(
   (sessao) =>
-    html`<li><a href="${arquivoSessao(sessao)}">${sessao.numero}. ${sessao.titulo}</a><span class="detalhe">${nomeModo(sessao.modo, ref)} · ${rotulo('Criado em', ref)} ${data(sessao.dataCriacao, ref)} · ${rotulo('Revisar em', ref)} ${data(sessao.dataRevisao, ref)}</span></li>\n`
+    html`<li><a href="${arquivoSessao(sessao)}"><span class="titulo-sessao">${sessao.numero}. ${sessao.titulo}</span> <span class="detalhe">${nomeModo(sessao.modo, ref)} · ${rotulo('Criado em', ref)} ${data(sessao.dataCriacao, ref)} · ${rotulo('Revisar em', ref)} ${data(sessao.dataRevisao, ref)}</span></a></li>\n`
 )}</ol>
 </nav>`,
   });

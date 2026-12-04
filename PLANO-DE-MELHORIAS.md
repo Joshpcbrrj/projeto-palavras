@@ -200,7 +200,7 @@ flowchart LR
 | P1 | Progresso da sessão em JSON | Concluída (não lançada) |
 | P2 | Exportação EPUB | Concluída (3.13.0) |
 | P3 | Modelo do Caderno em JSON | Concluída (não lançada) |
-| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (não lançada); falta EPUBCheck e leitores reais |
+| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (não lançada); falta conferir em leitores reais |
 | P5 | Criar, converter e incrementar o Caderno (nova sessão ou edição) | Planejada |
 | P6 | Consultar e revisar o Caderno | Planejada |
 | P7 | Regeneração segura | Planejada |
@@ -247,7 +247,7 @@ flowchart LR
   - [x] **P4b — EPUB.** Um capítulo por sessão e o sumário do livro (`nav`), reutilizando `js/epub/`. Mesmo conteúdo e mesmas informações de revisão do PDF.
   - [x] **P4c — JSON embutido nos dois.** O PDF e o EPUB levam o JSON completo do Caderno, como o pacote dos materiais hoje (com marcador e versão próprios do Caderno). Respeitar o limite decidido antes desta etapa. Teto medido e registrado em `docs/FORMATO-CADERNO.md`: os dois formatos guardam o JSON inteiro até o limite do formato do Caderno (20 MB); o EPUB comporta mais, por ser compactado.
   - [x] **P4d — Reabrir.** A tela Revisar reconhece o JSON, o PDF e o EPUB do Caderno (o EPUB na área própria de EPUB) e os distingue de um material avulso. Lista própria "Cadernos abertos"; outra versão é recusada com mensagem.
-  - [ ] Validar o EPUB do Caderno com o EPUBCheck.
+  - [x] Validar o EPUB do Caderno com o EPUBCheck. Seis exemplos (com e sem capa, japonês, 61 sessões, rótulos em português e japonês) passaram no EPUBCheck 5.4.0 sem erros nem avisos.
   - [ ] Conferir o PDF e o EPUB do Caderno em leitores reais e medir a geração de um Caderno grande em celulares.
 - [ ] **P5 — Criar e incrementar.**
   - [ ] **P5a — Criar Caderno.** Usa a sessão atual como primeira sessão.

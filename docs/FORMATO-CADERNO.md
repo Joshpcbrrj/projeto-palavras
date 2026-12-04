@@ -96,6 +96,10 @@ Medição em Node (jsPDF 4.2.1, pdf.js e fflate dos testes), com sessões de tex
 - `codificarCaderno` e `serializarCaderno` recusam um Caderno acima de 20 MB, para que todo arquivo gerado possa ser reaberto. A mensagem na tela e o download do JSON nesse caso entram com os botões da fase P5 (aviso de P7).
 - Em celulares, a geração de um Caderno de milhares de páginas pode ser lenta ou esgotar a memória; isso ainda não foi medido em aparelhos reais.
 
+### Validação do EPUB
+
+Seis EPUBs de exemplo passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos: Caderno completo com imagem de capa (palavras com favoritos, fonte e tradução, frases e texto com marcações), Caderno em japonês sem capa e Caderno com 61 sessões, cada um com rótulos em português e em japonês. No sumário (`nav`), o modo e as datas de cada sessão ficam dentro do link, como o padrão EPUB exige.
+
 ## Reabrir
 
 A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria, "Cadernos abertos", separada dos materiais avulsos: título, número de sessões, versão do conteúdo, idioma, arquivo e a próxima revisão. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
