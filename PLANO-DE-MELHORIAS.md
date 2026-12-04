@@ -12,10 +12,10 @@
 2. O conteúdo é criado/encontrado externamente. O site não gera textos nem exige IA, chaves ou serviço pago de geração; arquivos de runtime/modelo TTS podem ser carregados pela internet.
 3. Listening vem primeiro: ouvir, repetir, revelar o texto e rever.
 4. Textos conservam ordem e contexto; listas de palavras/frases tocam em ordem aleatória por padrão.
-5. Os arquivos baixados são o estudo portátil. Cada PDF de sessão carrega conteúdo, metadados e próxima data de revisão. O **Caderno** usa o **JSON como fonte dos dados** e o **PDF como visualização gerada a partir dele**; a pessoa baixa ambos para controle pessoal. O site não guarda nenhum dos dois: o progresso em memória só é preservado quando um arquivo é baixado.
+5. Os arquivos baixados são o estudo portátil. Cada PDF de sessão carrega conteúdo, metadados e próxima data de revisão. O **Caderno** usa o **JSON como fonte dos dados e arquivo principal** e o **PDF e o EPUB como visualizações geradas a partir dele**; a pessoa baixa os arquivos para controle pessoal. O JSON é sempre oferecido e é o arquivo recomendado para guardar (Decisão 11). O site não guarda nenhum dos dois: o progresso em memória só é preservado quando um arquivo é baixado.
 6. O site é online-first: não exigir nem prometer funcionamento offline da aplicação ou dos motores; tratar falhas de rede com mensagens e opção de tentar novamente. A inferência de áudio pode continuar local no navegador.
 7. Kokoro permanece o motor TTS principal e padrão. Outros motores são opções explícitas escolhidas pelo usuário antes da geração; nunca há troca silenciosa.
-8. PDFs e MP3s exportados continuam sendo arquivos portáteis que podem ser usados offline; isso não implica que o site gere áudio sem conexão.
+8. PDFs, EPUBs, JSONs e MP3s exportados continuam sendo arquivos portáteis que podem ser usados offline; isso não implica que o site gere áudio sem conexão.
 
 ## 2. O que já existe e diagnóstico técnico
 
@@ -197,35 +197,42 @@ flowchart LR
 
 | Fase | Entrega | Situação |
 | --- | --- | --- |
-| P1 | Progresso da sessão em JSON | Concluída (não lançada) |
+| P1 | Progresso da sessão em JSON | Concluída (3.14.0) |
 | P2 | Exportação EPUB | Concluída (3.13.0) |
-| P3 | Modelo do Caderno em JSON | Concluída (não lançada) |
-| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (não lançada); falta conferir em leitores reais |
+| P3 | Modelo do Caderno em JSON | Concluída (3.14.0) |
+| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (3.14.0); falta conferir em leitores reais (Prompt 28) |
 | P5 | Criar, converter e incrementar o Caderno (nova sessão ou edição) | Planejada |
 | P6 | Consultar e revisar o Caderno | Planejada |
 | P7 | Regeneração segura | Planejada |
-| P8 | Gerenciar Caderno em PDF e em EPUB, com o menu da tela inicial dividido por formato | Planejada |
+| P8 | Gerenciar Caderno em PDF e em EPUB, com o menu da tela inicial dividido por formato | Planejada (Prompts 16 a 18) |
+| P9 | "Lição" no lugar de "Sessão", painel de estudo e calendário | Planejada (Prompts 7 a 9) |
+| P10 | Arquivos do Caderno (JSON principal, leve ou completo, avisos, download) e recuperação do JSON | Planejada (Prompts 10 e 11) |
+| P11 | Fonética (IPA) no modo Palavras | Planejada (Prompts 19 e 20) |
+| P12 | Escolher o trecho de arquivos externos | Planejada (Prompt 21) |
+| TTS | Prova de conceito das vozes em outros idiomas e decisão (seção 8) | Planejada (Prompts 22 e 23) |
 | Q3 | Revisão de arquitetura e qualidade do código | Planejada (antes de Q1 e Q2) |
 | Q1 | Rebrand para LLBY | Planejada (aprovada em 03/12/2026) |
 | Q2 | Identificadores em inglês | Planejada (aprovada em 03/12/2026) |
-| R1 | Manuais em PDF nos 8 idiomas | Planejada |
-| R2 | Dois vídeos: desktop e celular, com EPUB e o Caderno no final | Planejada |
+| R1 | Manuais em PDF e em EPUB nos 8 idiomas | Planejada (Prompt 29) |
+| R2 | Dois vídeos: desktop e celular, com EPUB e o Caderno no final | Planejada (Prompt 30) |
 | S0 | jsPDF alinhado, pdf.js protegido e regex compatível | Concluída |
-| S1 | Atualizar o pdf.js sem perder navegadores | Planejada (depende de S2) |
+| S1 | Atualizar o pdf.js sem perder navegadores | Planejada (Prompt 15, depende de S2) |
 | S2 | Definir e proteger o piso de navegadores | Planejada |
-| S3 | PDF e EPUB em navegadores reais | Planejada |
+| S3 | PDF e EPUB em navegadores reais | Planejada (Prompt 28) |
+
+A ordem de execução e o texto de cada prompt (0 a 31, sem letras, cada um com a caixa "Feito") ficam na página de prompts do Notion. Decisões 15 a 17 (04/12/2026): todo PR sobe a versão; os prompts foram divididos e renumerados na ordem que evita conflitos; o TTS fica dentro do fluxo (Prompts 22 e 23), antes do redesign.
 
 ## Fase P — Caderno de Estudos e progresso em JSON
 
 **Princípio:** o JSON é a fonte dos dados do Caderno; o PDF e o EPUB são gerados a partir dele. Como já acontece com o pacote dos materiais, o PDF e o EPUB do Caderno levam uma cópia do JSON embutida, então a pessoa pode reenviar qualquer um dos três arquivos para revisar ou incrementar. Todos os arquivos são baixados pela pessoa. Nada é salvo no site, e o arquivo enviado nunca é alterado: cada incremento gera uma nova versão para download.
 
-**Ordem e dependências:** P1 é independente. P3 → P4 → P5 → P6 → P7 → P8, nessa ordem. O EPUB do Caderno (P4b) depende de P2 estar na `main`. Não começar uma etapa antes de a anterior estar concluída e testada.
+**Ordem e dependências:** P1 é independente. P3 → P4 → P9 → P10 → P5 → P6 → P7 → P8, nessa ordem (Prompts 7 a 18). P11 e P12 vêm depois da P8. O EPUB do Caderno (P4b) depende de P2 estar na `main`. Não começar uma etapa antes de a anterior estar concluída e testada.
 
 **Decisões já tomadas (03/12/2026):**
 
 - O incremento segue o Caderno em JSON (opção "b"), e não a edição direta de cada PDF/EPUB de material avulso. Os PDFs/EPUBs de material no formato atual podem ser convertidos em Caderno (P5b). Arquivos de formatos anteriores não são convertidos (ver "Remover a leitura de formatos antigos").
 - PDF e EPUB são equivalentes: o que um faz no Caderno, o outro também faz.
-- **Tamanho do JSON embutido (P4c): o maior possível.** O app não impõe limite: o PDF e o EPUB levam o JSON inteiro. Na P4, medir o teto real de cada formato com um Caderno grande (por exemplo, 50 sessões de texto longo), guardar o JSON no lugar do arquivo que comporta mais dados e registrar o teto medido em `docs/FORMATO-CADERNO.md`. Se um Caderno passar do que o formato aguenta, o JSON continua disponível para download e a pessoa é avisada (P7).
+- **Tamanho do JSON embutido (P4c): o maior possível.** O app não impõe limite: o PDF e o EPUB levam o JSON inteiro. Na P4, medir o teto real de cada formato com um Caderno grande (por exemplo, 50 sessões de texto longo), guardar o JSON no lugar do arquivo que comporta mais dados e registrar o teto medido em `docs/FORMATO-CADERNO.md`. Se um Caderno passar do que o formato aguenta, o JSON continua disponível para download e a pessoa é avisada (P7). *Superado em parte pela Decisão 11 (P10): o JSON é o arquivo principal, e o Caderno pode sair leve (sem a cópia) ou completo (com a cópia compactada e soma de verificação).*
 - **Itens removidos (P5d): apagados de vez.** A nova versão não guarda registro dos itens removidos. O arquivo da versão anterior, que a pessoa já tem, continua com eles.
 - **Nome dos arquivos: o mesmo padrão da exportação de PDF** (`nomeArquivoPdf`): `<prefixo>_<título>_<AAAA-MM-DD>_<HHhMM>.<extensão>`, com o título reduzido por `slug` (até 30 caracteres) e a data e hora de `carimboArquivo`.
   - Caderno (JSON, PDF e EPUB), prefixo `caderno_`. Exemplo: `caderno_ingles-basico_2026-12-03_18h56.json`, `.pdf` e `.epub`. Os arquivos da mesma versão têm o mesmo nome-base, como no kit PDF + MP3.
@@ -242,6 +249,7 @@ flowchart LR
   - [x] **P3a — Conteúdo da sessão no formato do pacote atual.** O `conteudo` de cada sessão usa o mesmo pacote de `js/pdf/format.js` (itens, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Assim não surge um segundo modelo de material, e o progresso de cada item continua existindo dentro do Caderno.
   - [x] **P3b — Versão do conteúdo.** Campo `versaoConteudo` (começa em 1 e soma 1 a cada incremento), separado de `versao`, que é a versão do formato. A `dataAtualizacao` muda junto.
   - [x] **P3c — Validação e versões do formato.** Recusar com mensagem clara um JSON inválido ou de outra versão do formato. Sem leitura do formato anterior nem migração, como no PDF (`docs/FORMATO-PDF.md`).
+  - **Janela da v1 (Decisão 13, revista em 04/12/2026):** o formato do Caderno pode mudar na v1 até o Prompt 12 (criar Caderno) ser mesclado, porque antes disso ninguém cria um Caderno no app. Depois, só campos opcionais; mudança incompatível exige v2.
 - [x] **P4 — PDF e EPUB do Caderno gerados a partir do JSON.** Nova dependência só com medição que justifique. Feito sem dependência nova (jsPDF e fflate), com a montagem compartilhada em `js/study/caderno-conteudo.js`, `js/pdf/caderno.js` e `js/epub/caderno.js`. Testes em `tests/caderno-pdf.test.js`, `tests/caderno-epub.test.js` e `tests/caderno-revisar.test.js`; exemplos conferidos visualmente no navegador.
   - [x] **P4a — PDF.** Capa, sumário com links internos, sessões com paginação automática e numeração final. Reutiliza o renderizador atual (`jspdf`).
   - [x] **P4b — EPUB.** Um capítulo por sessão e o sumário do livro (`nav`), reutilizando `js/epub/`. Mesmo conteúdo e mesmas informações de revisão do PDF.
@@ -266,6 +274,15 @@ flowchart LR
   - [ ] **P8c — Gerenciar Caderno (EPUB).** Visualizador dos capítulos em `iframe` isolado, sem scripts. As páginas usam o mesmo mapa, exibidas como seções numeradas. Baixa o novo JSON e o EPUB.
   - [ ] **P8d — Menu da tela inicial dividido em PDF e EPUB.** Cada área reúne abrir, revisar e gerenciar do seu formato. Os modos de estudo e o progresso em JSON ficam fora das áreas.
   - [ ] **P8e — Testes.** Operações puras, telas, ida e volta com o Caderno idêntico depois de cada edição e textos novos nos oito idiomas da interface.
+- [ ] **P9 — "Lição", painel de estudo e calendário (Prompts 7 a 9).**
+  - [ ] **P9a — "Lição" no lugar de "Sessão"** nos textos do Caderno, no PDF, no EPUB e na documentação, nos 8 idiomas. Os nomes internos só mudam no rebrand.
+  - [ ] **P9b — Painel de estudo** antes do sumário, no PDF e no EPUB: dias de estudo, sequência, recorde, "Estudo interrompido em", Status do caderno, "Situação em" e sumário com datas. O Caderno nasce com o dia da criação. A sequência existe só dentro do arquivo baixado, nunca no site.
+  - [ ] **P9c — Calendário de estudo** das últimas semanas no PDF, no EPUB e sempre visível no app quando há um Caderno aberto.
+- [ ] **P10 — Arquivos do Caderno e recuperação (Prompts 10 e 11, Decisão 11).**
+  - [ ] **P10a — Dois modos de guardar:** JSON separado com o Caderno leve (recomendado) ou só o Caderno, com a cópia do JSON compactada e com soma de verificação. Avisos só quando há Caderno em uso; lições avulsas continuam sem eles. Download em ZIP ou arquivo por arquivo.
+  - [ ] **P10b — Cópia quebrada e recuperação:** o app avisa quando a cópia embutida foi alterada fora dele, reforça o aviso no download seguinte e pode refazer o JSON a partir das lições (recuperação parcial, mostrando o que se perdeu e pedindo confirmação).
+- [ ] **P11 — Fonética no modo Palavras (Prompts 19 e 20, Decisão 12).** IPA na tela, no PDF, no EPUB e no Caderno, com uma opção que liga e desliga no app todo. Dicionários abertos numa pasta do repositório, consultados no navegador; nenhuma palavra sai do aparelho.
+- [ ] **P12 — Escolher o trecho de arquivos externos (Prompt 21, Decisão 14).** Ao abrir EPUB, PDF, TXT, MD, SRT ou VTT de fora, a pessoa vê o arquivo e escolhe capítulos, páginas, seções, falas ou um trecho.
 
 ## Fase Q — Identidade e padronização
 
@@ -277,15 +294,15 @@ flowchart LR
 
 ## Fase R — Manuais e demonstração
 
-- [ ] **R1 — Manuais em PDF nos 8 idiomas de `IDIOMAS_INTERFACE`.** Arquivos em `docs/manuais/` e botão "Manual" no topo do app. Não prometer funcionamento offline. Depende da Fase P e da localização da Fase E3.
+- [ ] **R1 — Manuais em PDF e em EPUB nos 8 idiomas de `IDIOMAS_INTERFACE` (Prompt 29).** Arquivos em `docs/manuais/` e botão "Manual" no topo do app, com as opções PDF e EPUB separadas. Não prometer funcionamento offline. Depende da Fase P e da localização da Fase E3.
 - [ ] **R2 — Dois vídeos demonstrativos, com o título "Aprenda idiomas do seu jeito".**
   - **Vídeo 1 (desktop):** parecido com a demo atual. Roteiro em `demo/storyboard-desktop.toml`, gravado com Reshoot (Linux ou WSL). Arquivo em `docs/demo/demo-desktop.mp4`.
   - **Vídeo 2 (celular):** mostra o uso no celular. Roteiro em `demo/storyboard-mobile.toml`. Se o Reshoot não suportar captura de celular, gravar no aparelho real ou emulador e registrar a ferramenta usada. Arquivo em `docs/demo/demo-mobile.mp4`.
   - **Ambos** mostram o **EPUB**: exportar um material em EPUB e reabri-lo para revisar.
   - **Ambos** terminam com o **Caderno de Estudos**, em PDF e em EPUB: criar, incrementar e consultar/revisar.
   - Legendas `.srt` para cada vídeo e um GIF leve para o README.
-  - Só depois do redesign (fase G) e das fases P1 a P7, para não gravar uma interface que vai mudar.
-  - **Decisão pendente:** idioma das legendas e da narração. O título está em português.
+  - Só depois do redesign (fase G), das fases P1 a P12, do rebrand e da validação manual (Prompt 28), para não gravar uma interface que vai mudar (Prompt 30).
+  - **Decisão 7:** legendas em inglês, português e espanhol, uma para cada README. **Decisão pendente:** narração (sem narração ou em qual idioma), decidida no Prompt 30. O título está em português.
 
 ## Fase S — Bibliotecas de PDF e compatibilidade com navegadores
 
@@ -303,7 +320,7 @@ flowchart LR
 
 ## 5. Fora de escopo
 
-- Login, contas, banco de dados, sincronização, streak e persistência de status no navegador.
+- Login, contas, banco de dados, sincronização e persistência de status ou de sequência (streak) no navegador. A sequência do Caderno (P9) existe só dentro do arquivo que a pessoa baixa, nunca no site.
 - Geração de texto dentro do app, integração de IA, chaves de API ou backend.
 - Reconhecimento/nota automática de pronúncia: suporte irregular e possível envio de voz a terceiros.
 - Gravação de voz como requisito do shadowing; primeiro validar o fluxo simples de ouvir/repetir.
@@ -317,7 +334,7 @@ flowchart LR
 - [x] **Concluído — testes funcionais manuais gerais reportados:** Google Chrome e Microsoft Edge no computador; Google Chrome no Android. Manter esse resultado separado dos itens seguintes.
 - [x] **1. Corrigir riscos técnicos confirmados:** `cross-spawn` foi atualizado no lockfile, o cache de PCM não retém entradas acima do teto e falha de carga WebGPU é informada com tentativa WASM explícita, iniciada pelo usuário. Testes focados cobrem cache, exportação e diálogo MP3; `npm audit` reportou zero vulnerabilidades após a atualização. A limpeza de `raw()` foi feita depois, na versão 3.12.1.
 - [x] **2. Concluir E1 — modelar os idiomas:** idioma da interface, idioma de origem e idioma de destino estão separados antes da PoC e dos seletores; E2 e os controles de origem/destino já estão implementados.
-- [ ] **3. Executar e aprovar a PoC TTS:** completar J4/J6 e M1/M3/M4 pelos critérios objetivos abaixo, comparando Supertonic Web direto e Supertonic via sherpa-onnx WASM como rotas separadas, e Piper onde fizer sentido. Não integrar nem alterar a arquitetura do app antes dos resultados e da aprovação.
+- [ ] **3. Executar e aprovar a PoC TTS (Prompt 22; integração ou encerramento no Prompt 23):** completar J4/J6 e M1/M3/M4 pelos critérios objetivos abaixo, comparando Supertonic Web direto e Supertonic via sherpa-onnx WASM como rotas separadas, e Piper onde fizer sentido. Não integrar nem alterar a arquitetura do app antes dos resultados e da aprovação.
 - [ ] **4. Fechar lacunas de listening:** A2 e F1 estão concluídos e cobertos por teste; concluir A1b e validar controles/acessibilidade separadamente. Essas tarefas não dependem da escolha de motor alternativo.
 - [x] **5. Completar os idiomas independentes do TTS:** E1–E6 estão implementados, com E3 e E6 cobertos por testes nos oito idiomas (versão 3.12.1). A seleção de motores/vozes continua condicionada à PoC.
 - [x] **6. Completar revisão e continuidade no PDF:** F2–F5 e I1–I4 estão implementados e cobertos por testes de tela/pacote/PDF; manter a escolha da pessoa sobre incluir tudo ou somente itens marcados.
@@ -333,22 +350,22 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 **Produto e validação (etapas acima):**
 
-- [ ] **Etapa 3 — PoC TTS:** comparar Supertonic Web, Supertonic via sherpa-onnx WASM e Piper (J4/J6, M1/M3/M4) e confirmar modelos e licenças (seção 10) antes de integrar qualquer motor.
+- [ ] **Etapa 3 — PoC TTS (Prompts 22 e 23):** comparar Supertonic Web, Supertonic via sherpa-onnx WASM e Piper (J4/J6, M1/M3/M4) e confirmar modelos e licenças (seção 10) antes de integrar qualquer motor.
 - [ ] **Etapa 4 — listening:** concluir A1b (Safari/iOS) e validar controles e acessibilidade.
 - [x] **Etapa 5 — idiomas:** E3 e E6 concluídos na versão 3.12.1; falta, como melhoria, revisão das traduções por falantes nativos.
 - [ ] **Etapa 7 — UX/UI:** revisão completa de G1–G3 com leitor de tela e aparelhos reais. Inclui o novo bloco "Apoie o projeto", até agora conferido só por capturas no Chrome headless.
 - [ ] **Etapa 8 — desempenho do MP3:** medir B1/B2 em dispositivos reais.
 - [ ] **Etapa 9 — extensões:** validar a acessibilidade do H7.
-- [ ] **Etapa 10 — validação final:** navegadores e aparelhos reais, benchmarks e testes de geração TTS.
-- [ ] **Última etapa — README:** revisão final de toda a documentação, depois das etapas anteriores.
+- [ ] **Etapa 10 — validação final:** navegadores e aparelhos reais, benchmarks e testes de geração TTS. Lista de verificação em `docs/VALIDACAO-MANUAL.md`, criada no Prompt 28.
+- [ ] **Última etapa — README:** revisão final de toda a documentação, depois das etapas anteriores (Prompt 31). Inclui decidir o destino de `docs/ROADMAP.md`, que descreve o app de antes do Caderno.
 
 **Manutenção do projeto (novos nesta rodada):**
 
-- [ ] **Manter a cobertura acima de 95%:** a CI exige 95% em linhas, funções, instruções e ramificações. Em 03/12/2026 (versão 3.12.1): instruções 98,63%, ramificações 95,25%, funções 97,53% e linhas 99,09%. A folga em ramificações é de cerca de 6 casos; toda mudança de código deve vir com testes.
+- [ ] **Manter a cobertura acima de 95%:** a CI exige 95% em linhas, funções, instruções e ramificações. Em 04/12/2026 (versão 3.14.0, 785 testes em 54 arquivos): instruções 98,74%, ramificações 95,21%, funções 97,87% e linhas 99,28%. A folga em ramificações é pequena; toda mudança de código deve vir com testes.
 - [ ] **Regravar a demo quando a interface mudar:** `reshoot run demo/reshoot.toml` em Linux ou WSL e `reshoot accept demo/latest --export docs/demo`. Se um botão ou campo mostrado na demo mudar, ajustar `demo/storyboard.toml`. O `reshoot.exe` é bloqueado pela política de controle de aplicativos do Windows.
 - [x] **Apagar branches já mescladas:** feito em 03/12/2026. Todas as branches antigas (as nove listadas antes, as desta rodada e as duas do Dependabot) foram conferidas, uma a uma, como inteiras na `main` e apagadas no computador e no GitHub. Restou só a `main`.
 - [x] **Remover `raw()`:** removido na versão 3.12.1.
-- [ ] **Subir a versão a cada publicação:** manter `package.json`, `js/config.js` e `sw.js` sincronizados para que quem tem o app instalado receba a atualização.
+- [x] **Subir a versão a cada PR (Decisão 15, 04/12/2026):** o GitHub Pages publica a raiz da `main` direto, sem etapa de deploy, e o `sw.js` guarda os arquivos pelo número da versão. Por isso todo PR sobe a versão em `package.json`, `js/config.js` e `sw.js`: funcionalidade sobe o segundo número, correção ou documentação o terceiro, mudança incompatível o primeiro (rebrand = 4.0.0). O CHANGELOG ganha a entrada da versão no mesmo PR.
 
 **Rodada do EPUB e das bibliotecas de PDF (versão 3.13.0, 03/12/2026):**
 
@@ -367,7 +384,7 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 **Formatos antigos (decisão de 03/12/2026):**
 
-- [ ] **Remover a leitura de formatos antigos.** Decisão: o app não mantém compatibilidade com arquivos gerados por versões anteriores (opção B). Depois que o formato final estiver definido (Fases P e Q), o app passa a aceitar só esse formato: os PDFs, EPUBs e JSONs gerados antes deixam de abrir e recebem uma mensagem clara. Sai a leitura de PDFs v1 e v2 (`js/pdf/legacy.js`), do campo `glossario`, e do JSON de materiais legados, com os testes e a documentação marcados como temporários. Avaliar também se a limpeza das chaves antigas (`CHAVES_ANTIGAS` em `js/services/storage.js`) ainda é necessária. **Decisão pendente:** manter ou remover a abertura de TXT, MD, SRT, VTT e PDF/EPUB de outras fontes como material de texto; isso não é compatibilidade com versões antigas.
+- [ ] **Remover a leitura de formatos antigos.** Decisão: o app não mantém compatibilidade com arquivos gerados por versões anteriores (opção B). Depois que o formato final estiver definido (Fases P e Q), o app passa a aceitar só esse formato: os PDFs, EPUBs e JSONs gerados antes deixam de abrir e recebem uma mensagem clara. Sai a leitura de PDFs v1 e v2 (`js/pdf/legacy.js`), do campo `glossario`, e do JSON de materiais legados, com os testes e a documentação marcados como temporários. Avaliar também se a limpeza das chaves antigas (`CHAVES_ANTIGAS` em `js/services/storage.js`) ainda é necessária. **Decisão 6 (04/12/2026):** a abertura de TXT, MD, SRT, VTT e PDF/EPUB de outras fontes como texto continua; arquivo antigo do app recebe aviso de versão anterior em vez de cair calado no texto livre. Executado no Prompt 27, depois do rebrand.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
 
@@ -375,6 +392,7 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 ### Validação desta execução
 
+- Revisão do plano em 04/12/2026 (versão 3.14.0): `npm run check` com 785 testes em 54 arquivos; cobertura em instruções 98,74%, ramificações 95,21%, funções 97,87% e linhas 99,28%.
 - `npm.cmd run check` — aprovado nesta execução: ESLint, Prettier e 361 testes passaram em 38 arquivos.
 - Rodada de 03/12/2026 (PR #16): `npm run check` aprovado com 366 testes em 38 arquivos. O bloco de apoio foi conferido por capturas no Chrome headless (1280 px no tema claro e 390 px no tema escuro), não em aparelhos reais. A demo passou nas 6 checagens de resultado do reshoot; a detecção de rostos não existe fora do macOS e foi feita a olho.
 - `npm run test:coverage` — em 03/12/2026 (PR #17): 418 testes em 41 arquivos; instruções 98,59%, ramificações 95,22%, funções 97,27% e linhas 99,08%, acima da meta de 95%. A CI da `main` passou após o merge, com envio ao Codecov.
