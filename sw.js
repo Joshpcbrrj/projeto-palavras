@@ -69,6 +69,7 @@ const ARQUIVOS_APP = [
   './js/services/tsv.js',
   './js/study/session.js',
   './js/study/progresso.js',
+  './js/study/caderno.js',
   './js/text/comuns.js',
   './js/text/extract.js',
   './js/text/idioma.js',
