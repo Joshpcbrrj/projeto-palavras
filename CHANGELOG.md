@@ -3,7 +3,9 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [3.14.0] - 2026-12-04
+
+Publica para quem tem o app instalado o que entrou na `main` desde a 3.13.1 (PRs #30 a #32).
 
 ### Adicionado
 
@@ -14,6 +16,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - PDF e EPUB do Caderno de Estudos, gerados a partir do JSON e ainda sem botões na interface: capa (com imagem opcional ou capa padrão), sumário (com links internos no PDF), uma sessão por página nova ou capítulo, com "Criado em", "Revisar em", "Etapa" e "Intervalo", e o mesmo conteúdo dos materiais avulsos. Os dois levam o JSON inteiro do Caderno, com marcador próprio, e o PDF devolve o mapa de páginas de cada sessão. Teto medido em `docs/FORMATO-CADERNO.md`.
 - A tela Revisar reconhece o Caderno em JSON, PDF ou EPUB e o mostra numa lista própria, "Cadernos abertos", separada dos materiais. Cadernos de outra versão do formato são recusados, sem migração.
 - Textos novos nos oito idiomas da interface. As traduções ainda não passaram por revisão de falantes nativos.
+
+### Alterado
+
+- Revisão do plano de melhorias: novas fases P9 ("Lição", painel e calendário), P10 (arquivos do Caderno e recuperação do JSON), P11 (fonética) e P12 (escolher o trecho), etapas do TTS ligadas ao fluxo e política de versão: todo PR sobe a versão, porque a `main` é publicada direto no site.
+- O `CLAUDE.md` passa a citar os formatos do Caderno e do progresso, a regra de PDF e EPUB andarem juntos, os textos nos 8 idiomas e a versão em todo PR.
 
 ## [3.13.1] - 2026-12-03
 

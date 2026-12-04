@@ -1,6 +1,8 @@
 # CLAUDE.md — Aprendendo Palavras
 
-PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, sem conta e sem etapa de build. O conteúdo do usuário nunca sai do navegador. Documentação completa: `README.md`, `CONTRIBUTING.md`, `PLANO-DE-MELHORIAS.md` e `docs/ARQUITETURA.md`.
+PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, sem conta e sem etapa de build. O conteúdo do usuário nunca sai do navegador. Documentação completa: `README.md`, `CONTRIBUTING.md`, `PLANO-DE-MELHORIAS.md`, `docs/ARQUITETURA.md` e os formatos em `docs/` (`FORMATO-PDF.md`, `FORMATO-EPUB.md`, `FORMATO-CADERNO.md` e `FORMATO-PROGRESSO.md`).
+
+O GitHub Pages publica a raiz da `main` direto, sem etapa de deploy: tudo o que entra na `main` vai para o site.
 
 ## Comandos
 
@@ -23,10 +25,12 @@ PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, se
 ## Regras que todo PR precisa respeitar
 
 - **Arquivos novos em `js/` ou `css/`:** adicionar à lista `ARQUIVOS_APP` do `sw.js`. Um teste verifica isso.
-- **Nova versão:** mudar o número em `package.json`, `js/config.js` (`APP.versao`) e `sw.js` (`VERSAO`). Um teste confere se os três são iguais.
+- **Versão em todo PR:** mudar o número em `package.json`, `js/config.js` (`APP.versao`) e `sw.js` (`VERSAO`), com a entrada no `CHANGELOG.md`. Funcionalidade sobe o segundo número, correção ou documentação o terceiro, mudança incompatível o primeiro. Sem isso, quem tem o app instalado não recebe a mudança. Um teste confere se os três são iguais.
 - **Nova CDN, API ou mudança no script de tema do `index.html`:** atualizar a Content-Security-Policy do `index.html`. Um teste confere o hash e as origens.
 - **Intervalos de revisão:** usar `ETAPAS_REVISAO` de `js/config.js` (`[1, 3, 7, 14, 30, 60]`). Não criar outra escada.
-- **Formato do PDF e do EPUB:** mudança incompatível exige nova versão do marcador, sem leitura da versão anterior nem migração. Não criar camada de compatibilidade nem estender `js/pdf/legacy.js`. Ver `docs/FORMATO-PDF.md`.
+- **Formatos (PDF, EPUB, Caderno e progresso em JSON):** mudança incompatível exige nova versão do marcador, sem leitura da versão anterior nem migração. Não criar camada de compatibilidade nem estender `js/pdf/legacy.js`. Exceção: o formato do Caderno pode mudar na v1 até o Prompt 12 (criar Caderno) ser mesclado; depois, só campos opcionais. Ver os `docs/FORMATO-*.md`.
+- **PDF e EPUB andam juntos:** o que um faz (exportar, reabrir, Caderno, gerenciar), o outro também faz, no mesmo PR.
+- **Textos novos da interface:** nos 8 idiomas de `IDIOMAS_INTERFACE`, com teste.
 - **Dados do usuário:** nada de telemetria, nem salvar conteúdo ou progresso no site. Progresso só existe em arquivos que a pessoa baixa.
 - **Offline:** não prometer funcionamento offline da aplicação nem do TTS. O site é online-first.
 - **Documentação:** atualizar `docs/ARQUITETURA.md` e o formato correspondente quando mudar dados, arquivos exportados ou arquitetura.
