@@ -1,7 +1,8 @@
 /**
  * PDF do Caderno de Estudos (fase P4a), gerado a partir do JSON.
  *
- * Estrutura: capa, painel de estudo (P9b), sumário com links internos e uma sessão por página nova, com o
+ * Estrutura: capa, painel de estudo (P9b), calendário de estudo (P9c, página própria),
+ * sumário com datas, marcas e links internos e uma sessão por página nova, com o
  * cabeçalho de revisão e o mesmo desenho de material dos PDFs avulsos. A numeração das
  * páginas é aplicada depois da geração completa. O JSON inteiro do Caderno vai nas
  * propriedades do documento (Keywords), com o marcador próprio do Caderno (P4c).
@@ -133,6 +134,75 @@ function escrever(esc, texto, estilo, depois = 1.5) {
   esc.y += bloco.altura + depois;
 }
 
+/** Medidas da grade do calendário de estudo (mm). */
+const CALENDARIO = { rotulo: 28, largura: 14, altura: 9, cabecalho: 5.5 };
+
+/** Cores das marcas do sumário: texto e fundo. A marca sempre leva texto além da cor. */
+const CORES_MARCAS = {
+  atrasada: { texto: [185, 28, 28], fundo: [254, 226, 226] },
+  hoje: { texto: [146, 64, 14], fundo: [254, 243, 199] },
+  pendente: { texto: COR.primaria, fundo: COR.primariaClara },
+};
+
+/**
+ * Calendário de estudo (P9c): uma linha por semana, com o mês à esquerda, o número do dia
+ * em cada quadrado e um "x" nos dias de estudo, para ser legível impresso sem cor. Hoje
+ * tem borda grossa e número em negrito; os dias que ainda não chegaram, borda tracejada.
+ * O calendário ocupa uma página própria, logo antes do sumário, então a grade nunca se
+ * divide e as páginas do painel não mudam com o tamanho das outras seções.
+ */
+function desenharCalendario(esc, calendario) {
+  const { doc } = esc;
+  const periodo = esc.bloco(calendario.periodo, { tamanho: 9, cor: COR.suave });
+  const legenda = esc.bloco(calendario.legenda, { tamanho: 9, cor: COR.suave });
+  periodo.desenhar(MARGEM, esc.y);
+  esc.y += periodo.altura + 1.5;
+
+  const x0 = MARGEM + CALENDARIO.rotulo;
+  calendario.cabecalho.forEach((nome, i) => {
+    esc
+      .bloco(nome, { tamanho: 8, negrito: true, cor: COR.suave, largura: CALENDARIO.largura - 1 })
+      .desenhar(x0 + i * CALENDARIO.largura + 1, esc.y);
+  });
+  esc.y += CALENDARIO.cabecalho;
+
+  for (const semana of calendario.semanas) {
+    if (semana.mes) {
+      esc
+        .bloco(semana.mes, { tamanho: 8.5, negrito: true, largura: CALENDARIO.rotulo - 3 })
+        .desenhar(MARGEM, esc.y + 2.2);
+    }
+    semana.dias.forEach((dia, i) => {
+      const x = x0 + i * CALENDARIO.largura;
+      const largura = CALENDARIO.largura - 1;
+      const altura = CALENDARIO.altura - 1;
+      doc.setFillColor(...(dia.estudou ? COR.primariaClara : COR.branco));
+      doc.setDrawColor(...(dia.hoje ? COR.texto : dia.estudou ? COR.primaria : COR.linha));
+      doc.setLineWidth(dia.hoje ? 0.7 : 0.25);
+      if (dia.futuro) doc.setLineDashPattern([0.8, 0.8], 0);
+      doc.rect(x, esc.y, largura, altura, 'FD');
+      if (dia.futuro) doc.setLineDashPattern([], 0);
+      esc
+        .bloco(dia.numero, {
+          tamanho: 8,
+          negrito: dia.hoje,
+          cor: dia.futuro ? COR.suave : COR.texto,
+        })
+        .desenhar(x + 1, esc.y + 0.8);
+      if (dia.marca) {
+        esc
+          .bloco(dia.marca, { tamanho: 12, negrito: true, cor: COR.primaria })
+          .desenhar(x + largura - 4.2, esc.y + altura - 5.6);
+      }
+    });
+    esc.y += CALENDARIO.altura;
+  }
+  doc.setLineWidth(0.2);
+  esc.y += 2;
+  legenda.desenhar(MARGEM, esc.y);
+  esc.y += legenda.altura + 1.5;
+}
+
 /** Painel de estudo antes do sumário: as seções montadas em `montarPainel`. */
 function desenharPainel(esc, painel) {
   esc.novaPagina();
@@ -140,12 +210,14 @@ function desenharPainel(esc, painel) {
   escrever(esc, painel.situacaoEm, { tamanho: 12, negrito: true }, 1);
   escrever(esc, painel.nota, { tamanho: 9, cor: COR.suave }, 5);
   for (const secao of painel.secoes) {
+    if (secao.calendario) esc.novaPagina();
     escrever(
       esc,
       secao.titulo.toLocaleUpperCase(),
       { tamanho: 10, negrito: true, cor: COR.primaria },
       2
     );
+    if (secao.calendario) desenharCalendario(esc, secao.calendario);
     for (const [nome, valor] of secao.linhas) {
       escrever(esc, `${nome}: ${valor}`, { tamanho: 11, cor: COR.texto });
     }
@@ -157,19 +229,49 @@ function desenharPainel(esc, painel) {
   }
 }
 
-/** Prepara as entradas do sumário (medidas antes de desenhar). */
-function prepararSumario(esc, sessoes, ref) {
-  return sessoes.map((sessao) => {
-    const titulo = esc.bloco(`${sessao.numero}. ${sessao.titulo}`, {
-      tamanho: 11,
+const ALTURA_MARCA = 4.6;
+
+/** Etiquetas das marcas (atrasada, para hoje, pendente), lado a lado, com texto e cor. */
+function prepararMarcas(esc, marcas) {
+  const etiquetas = marcas.map((marca) => ({
+    marca,
+    bloco: esc.bloco(marca.texto.toLocaleUpperCase(), {
+      tamanho: 7,
       negrito: true,
-      largura: LARGURA_UTIL - LARGURA_NUMERO - 4,
-    });
-    const detalhe = esc.bloco(
-      `${nomeModo(sessao.modo, ref)} · ${rotulo('Criado em', ref)} ${dataPdf(sessao.dataCriacao, ref)} · ${rotulo('Revisar em', ref)} ${dataPdf(sessao.dataRevisao, ref)}`,
-      { tamanho: 9, cor: COR.suave, largura: LARGURA_UTIL - LARGURA_NUMERO - 4 }
+      cor: CORES_MARCAS[marca.id].texto,
+      largura: 60,
+    }),
+  }));
+  return {
+    altura: etiquetas.length ? ALTURA_MARCA + 1 : 0,
+    desenhar: (x, y) => {
+      let posicao = x;
+      for (const { marca, bloco } of etiquetas) {
+        const largura = bloco.largura + 3;
+        esc.doc.setFillColor(...CORES_MARCAS[marca.id].fundo);
+        esc.doc.roundedRect(posicao, y, largura, ALTURA_MARCA, 1.2, 1.2, 'F');
+        bloco.desenhar(posicao + 1.5, y + (ALTURA_MARCA - bloco.altura) / 2);
+        posicao += largura + 2;
+      }
+    },
+  };
+}
+
+/**
+ * Prepara as entradas do sumário (medidas antes de desenhar): "Lição {n} · Modo · nome",
+ * a data de revisão por extenso e as marcas (P9c).
+ */
+function prepararSumario(esc, sessoes, ref) {
+  const largura = LARGURA_UTIL - LARGURA_NUMERO - 4;
+  return sessoes.map((sessao) => {
+    const titulo = esc.bloco(
+      `${sessao.rotulo} · ${nomeModo(sessao.modo, ref)} · ${sessao.titulo}`,
+      { tamanho: 11, negrito: true, largura }
     );
-    return { sessao, titulo, detalhe, altura: titulo.altura + detalhe.altura + 4 };
+    const detalhe = esc.bloco(sessao.revisarEm, { tamanho: 9, cor: COR.suave, largura });
+    const marcas = prepararMarcas(esc, sessao.marcas);
+    const altura = titulo.altura + detalhe.altura + marcas.altura + 4;
+    return { sessao, titulo, detalhe, marcas, altura };
   });
 }
 
@@ -205,6 +307,7 @@ function desenharSumario(esc, paginasSumario, primeiraPagina, inicioDe, ref) {
       const pagina = inicioDe.get(entrada.sessao.id);
       entrada.titulo.desenhar(MARGEM, esc.y);
       entrada.detalhe.desenhar(MARGEM, esc.y + entrada.titulo.altura + 0.5);
+      entrada.marcas.desenhar(MARGEM, esc.y + entrada.titulo.altura + entrada.detalhe.altura + 1);
       esc
         .bloco(String(pagina), { tamanho: 11, negrito: true, largura: LARGURA_NUMERO })
         .desenhar(A4.largura - MARGEM - LARGURA_NUMERO + 8, esc.y);

@@ -8,12 +8,21 @@
  */
 
 import { ETAPAS_REVISAO, IDIOMAS, IDIOMA_INTERFACE_PADRAO } from '../config.js';
-import { carimboArquivo, formatarDataExtenso, slug } from '../core/utils.js';
+import {
+  carimboArquivo,
+  formatarDataCurta,
+  formatarDataExtenso,
+  lerData,
+  slug,
+} from '../core/utils.js';
 import { traduzir } from '../services/i18n.js';
 import { validarCaderno } from './caderno.js';
 import {
+  MARCAS_REVISAO,
   avisoRevisoesPendentes,
+  calendarioEstudo,
   estudoInterrompidoEm,
+  marcasRevisao,
   recordeSequencia,
   sequenciaAtual,
   situacaoRevisoes,
@@ -69,20 +78,84 @@ export function bytesDaCapa(capa) {
 const quantidadeDias = (n, t) => `${n} ${t(n === 1 ? 'dia' : 'dias')}`;
 const quantidadeLicoes = (n, t) => (n === 1 ? t('1 lição') : t(`${n} lições`));
 
+/** Marca do dia de estudo no calendário: texto Latin-1, legível impresso e sem cor. */
+export const MARCA_ESTUDO = 'x';
+
+/** Texto de cada marca do sumário (traduzido na montagem). */
+const TEXTOS_MARCAS = {
+  [MARCAS_REVISAO.atrasada]: 'Atrasada',
+  [MARCAS_REVISAO.hoje]: 'Para hoje',
+  [MARCAS_REVISAO.pendente]: 'Pendente',
+};
+
+/**
+ * Calendário de estudo pronto para desenhar (P9c), com os textos no idioma da interface:
+ * o PDF, o EPUB e o app usam esta mesma montagem, então mostram o mesmo período. Cada
+ * linha é uma semana; `mes` nomeia o mês na primeira linha e na linha em que um mês
+ * começa, com o ano na primeira linha e em janeiro.
+ * @param {object} caderno Caderno validado
+ * @param {{hoje: Date, idiomaInterface: string}} opcoes
+ * @returns {{titulo: string, periodo: string, legenda: string, cabecalho: string[],
+ *   semanas: {mes: string, dias: {data: string, numero: string, marca: string,
+ *   estudou: boolean, hoje: boolean, futuro: boolean, rotulo: string}[]}[]}}
+ */
+export function montarCalendario(caderno, { hoje, idiomaInterface }) {
+  const t = (texto) => traduzir(texto, idiomaInterface);
+  const calendario = calendarioEstudo(caderno, { hoje, idiomaInterface });
+  const formato = (opcoes) => new Intl.DateTimeFormat(idiomaInterface, opcoes);
+  const diaSemana = formato({ weekday: 'short' });
+  const mes = formato({ month: 'short' });
+  const mesAno = formato({ month: 'short', year: 'numeric' });
+
+  const nomeMes = (dias, i) => {
+    const referencia = i === 0 ? dias[0] : dias.find((d) => d.data.endsWith('-01'));
+    if (!referencia) return '';
+    const comAno = i === 0 || referencia.data.slice(5, 7) === '01';
+    return (comAno ? mesAno : mes).format(lerData(referencia.data));
+  };
+  const rotuloDia = (dia) => {
+    const estado = t(
+      dia.futuro ? 'dia que ainda não chegou' : dia.estudou ? 'estudou' : 'não estudou'
+    );
+    const data = formatarDataExtenso(dia.data, idiomaInterface);
+    return dia.hoje ? `${t('Hoje')}, ${data}: ${estado}` : `${data}: ${estado}`;
+  };
+
+  return {
+    titulo: t('Calendário de estudo'),
+    periodo: t('Período: de {inicio} a {fim}')
+      .replace('{inicio}', formatarDataCurta(calendario.inicio, idiomaInterface))
+      .replace('{fim}', formatarDataCurta(calendario.fim, idiomaInterface)),
+    legenda: t('x = dia de estudo · em destaque = hoje'),
+    cabecalho: calendario.semanas[0].map((dia) => diaSemana.format(lerData(dia.data))),
+    semanas: calendario.semanas.map((dias, i) => ({
+      mes: nomeMes(dias, i),
+      dias: dias.map((dia) => ({
+        ...dia,
+        numero: String(Number(dia.data.slice(8))),
+        marca: dia.estudou ? MARCA_ESTUDO : '',
+        rotulo: rotuloDia(dia),
+      })),
+    })),
+  };
+}
+
 /**
  * Painel de estudo, a área de metadados antes do sumário (P9b). Tudo vale para `hoje`, a
  * data de geração do arquivo, porque o PDF e o EPUB são estáticos. Os textos já saem no
  * idioma da interface, então o PDF e o EPUB mostram as mesmas linhas na mesma ordem.
  *
  * As seções ficam numa lista para as próximas etapas acrescentarem as suas sem mudar o
- * desenho: o calendário de estudo (Prompt 9) entra depois de "Estudo", e a identificação e
- * os avisos dos arquivos (Prompt 10), no fim.
+ * desenho: o calendário de estudo (P9c) vem por último, logo antes do sumário, com a grade
+ * em `calendario` (de `montarCalendario`); no PDF ele ocupa uma página própria. A
+ * identificação e os avisos dos arquivos (Prompt 10) entram antes dele.
  * @param {object} caderno Caderno validado
  * @param {{hoje: Date, idiomaInterface: string, evento?: string}} opcoes `evento` (lição
  *   nova ou editada, de `EVENTOS_ESTUDO`) é passado pelo fluxo que acabou de registrar o
  *   dia; sem ele, o aviso de revisões pendentes não aparece.
  * @returns {{titulo: string, situacaoEm: string, nota: string,
- *   secoes: {id: string, titulo: string, linhas: [string, string][], notas: string[], avisos: string[]}[]}}
+ *   secoes: {id: string, titulo: string, linhas: [string, string][], notas: string[],
+ *     avisos: string[], calendario?: object}[]}}
  */
 export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
   const t = (texto) => traduzir(texto, idiomaInterface);
@@ -90,6 +163,7 @@ export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
   const situacao = situacaoRevisoes(caderno, { hoje });
   const interrompido = estudoInterrompidoEm(caderno, { hoje });
   const aviso = evento ? avisoRevisoesPendentes(caderno, evento, { hoje }) : null;
+  const calendario = montarCalendario(caderno, { hoje, idiomaInterface });
 
   const secoes = [
     {
@@ -139,6 +213,14 @@ export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
       notas: [],
       avisos: aviso ? [t(aviso)] : [],
     },
+    {
+      id: 'calendario',
+      titulo: calendario.titulo,
+      linhas: [],
+      notas: [],
+      avisos: [],
+      calendario,
+    },
   ];
 
   return {
@@ -161,7 +243,8 @@ export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
  *   criador?: string, dataCriacao: string, dataAtualizacao: string, versaoConteudo: number,
  *   capa: null | {formato: string, mime: string, base64: string, dataUrl: string},
  *   painel: object,
- *   sessoes: {numero: number, id: string, titulo: string, modo: string, dataCriacao: string,
+ *   sessoes: {numero: number, rotulo: string, revisarEm: string,
+ *     marcas: {id: string, texto: string}[], id: string, titulo: string, modo: string, dataCriacao: string,
  *     dataRevisao: string, etapaRevisao: number, totalEtapas: number, intervaloDias: number,
  *     pacote: object}[]
  * }}
@@ -171,6 +254,8 @@ export function montarConteudoCaderno(
   { idiomaInterface = IDIOMA_INTERFACE_PADRAO, hoje = new Date(), evento } = {}
 ) {
   const valido = validarCaderno(caderno);
+  const t = (texto) => traduzir(texto, idiomaInterface);
+  const marcas = marcasRevisao(valido, { hoje });
   return {
     caderno: valido,
     titulo: valido.titulo,
@@ -185,6 +270,13 @@ export function montarConteudoCaderno(
     painel: montarPainel(valido, { hoje, idiomaInterface, evento }),
     sessoes: valido.sessoes.map((sessao, indice) => ({
       numero: indice + 1,
+      // Sumário (P9c): "Lição {n}" na ordem de cada idioma, a data por extenso e as marcas.
+      rotulo: t(`Lição ${indice + 1}`),
+      revisarEm: t('Revisar em {data}').replace(
+        '{data}',
+        formatarDataExtenso(sessao.dataRevisao, idiomaInterface)
+      ),
+      marcas: marcas.get(sessao.id).map((id) => ({ id, texto: t(TEXTOS_MARCAS[id]) })),
       id: sessao.id,
       titulo: sessao.titulo,
       modo: sessao.modo,

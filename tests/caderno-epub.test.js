@@ -108,14 +108,13 @@ describe('EPUB do Caderno', () => {
     }
   });
 
-  test('sumário com data, título e modo, e sessão com cabeçalho de revisão', () => {
+  test('sumário com rótulo, modo, título e data, e sessão com cabeçalho de revisão', () => {
     const { arquivos } = montar(cadernoCom(palavras, texto));
     const nav = arquivos['OEBPS/nav.xhtml'];
     expect(nav).toContain(
-      '<a href="sessao-1.xhtml"><span class="titulo-sessao">1. Viagem</span> <span class="detalhe">Palavras · Criado em'
+      '<a href="sessao-1.xhtml"><span class="titulo-sessao">Lição 1 · Palavras · Viagem</span> <span class="detalhe">Revisar em sexta-feira, 4 de dezembro de 2026</span>'
     );
-    expect(nav).toContain('Palavras · Criado em');
-    expect(nav).toContain('Texto · Criado em');
+    expect(nav).toContain('Lição 2 · Texto · Notícia');
     const sessao = arquivos['OEBPS/sessao-1.xhtml'];
     for (const trecho of [
       'LIÇÃO 1 · PALAVRAS',

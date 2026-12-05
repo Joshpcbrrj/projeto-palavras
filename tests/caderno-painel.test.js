@@ -51,12 +51,17 @@ const painel = (caderno, opcoes = {}) =>
   montarPainel(caderno, { hoje: dia(3), idiomaInterface: 'pt-BR', ...opcoes });
 const linhas = (secao) => secao.linhas.map(([nome, valor]) => `${nome}: ${valor}`);
 
-/** Todos os textos do painel, na ordem em que aparecem nos arquivos. */
+/**
+ * Todos os textos do painel, na ordem em que aparecem nos arquivos, sem o calendário (que
+ * no PDF fica numa página própria e tem testes em `caderno-calendario.test.js`).
+ */
 const textosDoPainel = (p) => [
   p.titulo,
   p.situacaoEm,
   p.nota,
-  ...p.secoes.flatMap((s) => [s.titulo.toLocaleUpperCase(), ...linhas(s), ...s.avisos, ...s.notas]),
+  ...p.secoes
+    .filter((s) => !s.calendario)
+    .flatMap((s) => [s.titulo.toLocaleUpperCase(), ...linhas(s), ...s.avisos, ...s.notas]),
 ];
 
 function esperarEmOrdem(texto, trechos) {
@@ -88,12 +93,13 @@ function gerarPdf(caderno, opcoes = {}) {
 const xhtmlParaTexto = (xhtml) => xhtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 describe('montarPainel', () => {
-  test('três seções na ordem: Caderno, estudo e revisões', () => {
+  test('quatro seções na ordem: Caderno, estudo, revisões e calendário', () => {
     const p = painel(cadernoBase({ ultimaRevisao: '2026-12-03' }));
     expect(p.titulo).toBe('Painel de estudo');
     expect(p.situacaoEm).toBe('Situação em quinta-feira, 3 de dezembro de 2026');
     expect(p.nota).toBe('O arquivo não se atualiza sozinho: as informações valem para essa data.');
-    expect(p.secoes.map((s) => s.id)).toEqual(['caderno', 'estudo', 'revisoes']);
+    expect(p.secoes.map((s) => s.id)).toEqual(['caderno', 'estudo', 'revisoes', 'calendario']);
+    expect(p.secoes[3].titulo).toBe('Calendário de estudo');
     const [caderno, estudo, revisoes] = p.secoes;
     expect(linhas(caderno)).toEqual([
       'Criado em: terça-feira, 1 de dezembro de 2026',
@@ -203,7 +209,8 @@ describe('painel no PDF e no EPUB', () => {
     const pagina = await textoDaPaginaPdf(bytes, 2);
     esperarEmOrdem(pagina, esperado);
     expect(pagina).not.toContain('Sumário');
-    expect(await textoDaPaginaPdf(bytes, 3)).toContain('Sumário');
+    expect(await textoDaPaginaPdf(bytes, 3)).toContain('CALENDÁRIO DE ESTUDO');
+    expect(await textoDaPaginaPdf(bytes, 4)).toContain('Sumário');
   });
 
   test('EPUB: capítulo do painel com as mesmas informações na mesma ordem', () => {

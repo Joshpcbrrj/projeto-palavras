@@ -128,6 +128,7 @@ export class Escritor {
       });
       return {
         altura: img.alturaMm,
+        largura: img.larguraTextoMm ?? img.larguraMm,
         desenhar: (x, y) => doc.addImage(img.imagem, 'PNG', x, y, img.larguraMm, img.alturaMm),
       };
     }
@@ -139,6 +140,7 @@ export class Escritor {
     const passo = tamanho * MM_POR_PT * alturaLinha;
     return {
       altura: linhas.length * passo,
+      largura: Math.max(0, ...linhas.map((linha) => doc.getTextWidth(linha))),
       desenhar: (x, y) => {
         this.fonte({ tamanho, negrito, cor });
         linhas.forEach((linha, i) => doc.text(linha, x, y + i * passo, { baseline: 'top' }));
