@@ -167,8 +167,11 @@ export class ReviewScreen {
                     <strong>${mensagemRevisoesHoje(caderno, { hoje })}</strong>
                   </p>
                   <p class="material__meta">
-                    <span>${dias('Sequência atual', sequenciaAtual(caderno, { hoje }))}</span> ·
-                    <span>${dias('Recorde', recordeSequencia(caderno))}</span>
+                    <span class="material__item"
+                      >${dias('Sequência atual', sequenciaAtual(caderno, { hoje }))}</span
+                    >
+                    ·
+                    <span class="material__item">${dias('Recorde', recordeSequencia(caderno))}</span>
                   </p>
                   <p class="material__meta">${statusCaderno(caderno, { hoje })}</p>
                 </div>

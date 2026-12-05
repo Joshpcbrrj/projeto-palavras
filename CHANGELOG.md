@@ -3,6 +3,17 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.17.1] - 2026-12-05
+
+### Corrigido
+
+- Lista "Cadernos abertos": no celular, "Sequência atual" e "Recorde" não quebram mais a linha no meio do valor.
+- Traduções do painel de estudo: "Situação em" em espanhol, francês e italiano e o aviso de revisões pendentes em japonês e chinês ficaram mais naturais.
+
+### Alterado
+
+- Plano de melhorias: conferência visual do painel registrada (Edge nos temas claro e escuro, em computador e celular; pdf.js; Calibre); o que falta (aparelhos reais e falantes nativos) ficou em itens próprios. Os itens de lição nova (P5c), edição (P5d) e revisão (P6) dizem como registrar o dia, preencher `ultimaRevisao` e passar o `evento` ao gerar o PDF e o EPUB.
+
 ## [3.17.0] - 2026-12-05
 
 ### Adicionado
