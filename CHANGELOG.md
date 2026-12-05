@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.22.1] - 2026-12-05
+
+### Documentação
+
+- Plano de melhorias, Decisão 22: um idioma por Caderno, com a variante em cada lição. O campo `idioma` do Caderno passa a guardar só o idioma-base (`"en"`), escolhido ao criar e que não muda; cada lição guarda a variante (`"en-US"`, `"en-GB"`) e a mostra no cabeçalho do PDF e do EPUB e na lista do app. A variante pode ser trocada ao acrescentar a lição e no "Editar", nunca no Gerenciar; material em outro idioma é recusado; palavras repetidas contam entre variantes; voz e fonética seguem a variante da lição. Atualizados P5a a P5d e P5f. A mudança no formato do Caderno e no código fica para o Prompt 12, dentro da janela da v1 (Decisão 13).
+
 ## [3.22.0] - 2026-12-05
 
 ### Adicionado
