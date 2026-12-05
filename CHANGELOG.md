@@ -8,6 +8,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Alterado
 
 - Plano de melhorias: hiragana e katakana no japonês (Decisão 18). A leitura em kana entra na fonética do modo Palavras (fase P11, Prompts 19 e 20), e a escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) ganha a fase P13 (Prompt 21). Os prompts seguintes passam a 22 a 32.
+- Plano de melhorias, revisão de coerência:
+  - o sumário com datas passa do painel de estudo para a etapa do calendário (P9c);
+  - a classificação das revisões fica só no painel (P9b) e é reutilizada pela revisão e pelo Gerenciar;
+  - a edição de uma lição conta como dia de estudo (P5d), com aviso se houver revisões pendentes;
+  - a fase P5 passa a dizer "lição";
+  - a recuperação do JSON pelo PDF fica registrada como indisponível com a interface em japonês, chinês ou russo, e o conteúdo de material nesses idiomas e em coreano não é recuperável pelo PDF (P10b).
 
 ## [3.15.0] - 2026-12-04
 

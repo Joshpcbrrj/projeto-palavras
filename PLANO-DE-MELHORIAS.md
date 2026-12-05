@@ -201,11 +201,11 @@ flowchart LR
 | P2 | Exportação EPUB | Concluída (3.13.0) |
 | P3 | Modelo do Caderno em JSON | Concluída (3.14.0) |
 | P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (3.14.0); falta conferir em leitores reais (Prompt 29) |
-| P5 | Criar, converter e incrementar o Caderno (nova sessão ou edição) | Planejada |
+| P5 | Criar, converter e incrementar o Caderno (nova lição ou edição) | Planejada |
 | P6 | Consultar e revisar o Caderno | Planejada |
 | P7 | Regeneração segura | Planejada |
 | P8 | Gerenciar Caderno em PDF e em EPUB, com o menu da tela inicial dividido por formato | Planejada (Prompts 16 a 18) |
-| P9 | "Lição" no lugar de "Sessão", painel de estudo e calendário | Em andamento: P9a concluída (3.15.0); painel e calendário planejados (Prompts 8 e 9) |
+| P9 | "Lição" no lugar de "Sessão", painel de estudo, sumário com datas e calendário | Em andamento: P9a concluída (3.15.0); painel planejado (Prompt 8), sumário com datas e calendário (Prompt 9) |
 | P10 | Arquivos do Caderno (JSON principal, leve ou completo, avisos, download) e recuperação do JSON | Planejada (Prompts 10 e 11) |
 | P11 | Fonética (IPA) no modo Palavras, com hiragana e katakana no japonês | Planejada (Prompts 19 e 20) |
 | P13 | Escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) | Planejada (Prompt 21) |
@@ -221,7 +221,7 @@ flowchart LR
 | S2 | Definir e proteger o piso de navegadores | Planejada |
 | S3 | PDF e EPUB em navegadores reais | Planejada (Prompt 29) |
 
-A ordem de execução e o texto de cada prompt (0 a 32, sem letras, cada um com a caixa "Feito") ficam na página de prompts do Notion. Decisões 15 a 17 (04/12/2026): todo PR sobe a versão; os prompts foram divididos e renumerados na ordem que evita conflitos; o TTS fica dentro do fluxo (Prompts 23 e 24), antes do redesign. Decisão 18 (04/12/2026): hiragana e katakana no japonês, na leitura do modo Palavras (Prompts 19 e 20) e na escrita da interface (Prompt 21, que entrou antes do trecho e renumerou os seguintes).
+A ordem de execução e o texto de cada prompt (0 a 32, sem letras, cada um com a caixa "Feito") ficam na página de prompts do Notion. Decisões 15 a 17 (04/12/2026): todo PR sobe a versão; os prompts foram divididos e renumerados na ordem que evita conflitos; o TTS fica dentro do fluxo (Prompts 23 e 24), antes do redesign. Decisão 18 (04/12/2026): hiragana e katakana no japonês, na leitura do modo Palavras (Prompts 19 e 20) e na escrita da interface (Prompt 21, que entrou antes do trecho e renumerou os seguintes). Revisão de coerência do mesmo dia: o sumário com datas passou do painel (Prompt 8) para o Prompt 9, junto do calendário; a edição de uma lição passou a contar como dia de estudo, com aviso se houver revisões pendentes; e a recuperação do JSON pelo PDF ficou registrada como indisponível com a interface em japonês, chinês ou russo.
 
 ## Fase P — Caderno de Estudos e progresso em JSON
 
@@ -259,15 +259,15 @@ A ordem de execução e o texto de cada prompt (0 a 32, sem letras, cada um com 
   - [x] Validar o EPUB do Caderno com o EPUBCheck. Seis exemplos (com e sem capa, japonês, 61 sessões, rótulos em português e japonês) passaram no EPUBCheck 5.4.0 sem erros nem avisos.
   - [ ] Conferir o PDF e o EPUB do Caderno em leitores reais e medir a geração de um Caderno grande em celulares.
 - [ ] **P5 — Criar e incrementar.**
-  - [ ] **P5a — Criar Caderno.** Usa a sessão atual como primeira sessão.
-  - [ ] **P5b — Converter em Caderno.** Um PDF ou EPUB de material avulso no formato atual vira a primeira sessão de um Caderno novo, com o progresso preservado.
-  - [ ] **P5c — Incrementar com uma sessão nova.** Enviar o JSON, o PDF ou o EPUB do Caderno e acrescentar a sessão atual (ou um material aberto) como sessão nova.
-  - [ ] **P5d — Editar uma sessão existente (Palavras e Frases).** Acrescentar itens (entram sem progresso), editar significado, nota e contexto, e remover itens com confirmação. Os itens antigos mantêm o progresso.
-  - [ ] **P5e — Editar uma sessão existente (Texto).** Acrescentar parágrafos no final. As marcações "Revisar" e a tradução alinhada dos trechos antigos continuam valendo, porque apontam para a posição dos trechos.
+  - [ ] **P5a — Criar Caderno.** Usa o material atual (o que está aberto para estudo) como primeira lição.
+  - [ ] **P5b — Converter em Caderno.** Um PDF ou EPUB de material avulso no formato atual vira a primeira lição de um Caderno novo, com o progresso preservado.
+  - [ ] **P5c — Incrementar com uma lição nova.** Enviar o JSON, o PDF ou o EPUB do Caderno e acrescentar o material atual como lição nova.
+  - [ ] **P5d — Editar uma lição existente (Palavras e Frases).** Acrescentar itens (entram sem progresso), editar significado, nota e contexto, e remover itens com confirmação. Os itens antigos mantêm o progresso. Salvar a edição conta como dia de estudo, com aviso se ainda houver lições atrasadas ou para hoje; editar não é revisar, então a etapa e a data de revisão não mudam (vale também para P5e).
+  - [ ] **P5e — Editar uma lição existente (Texto).** Acrescentar parágrafos no final. As marcações "Revisar" e a tradução alinhada dos trechos antigos continuam valendo, porque apontam para a posição dos trechos.
   - [ ] **P5f — Regras de mesclagem.** Item repetido aparece uma vez só; vale o progresso mais cauteloso (item "fraca" primeiro, depois a revisão mais próxima), como no "Exportar PDF/EPUB combinado" de hoje. Essa regra está hoje dentro de `ReviewScreen.js` (`metadadosCombinados`): extraí-la para uma função pura e usar a mesma função no combinado e no incremento.
   - [ ] **P5g — Nova versão para download.** Soma 1 em `versaoConteudo`, atualiza `dataAtualizacao` e oferece o novo JSON, PDF e EPUB; a pessoa escolhe quais baixar, e o JSON é sempre oferecido. O arquivo enviado nunca é alterado.
   - [ ] **P5h — Testes.** Ida e volta JSON → PDF → reabrir e JSON → EPUB → reabrir com o Caderno idêntico; incremento que preserva o progresso dos itens antigos; mesclagem sem duplicatas; conversão de material avulso; arquivo inválido ou de formato mais novo recusado; textos novos nos oito idiomas da interface.
-- [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica sessões em atrasadas, para hoje e futuras. A unidade de revisão é a sessão inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g). O JSON é sempre atualizado primeiro: revisando pelo PDF ou pelo EPUB, o app atualiza o JSON e avisa "JSON de jornada atualizado"; o PDF e o EPUB novos são gerados a partir desse JSON, e nunca do arquivo enviado.
+- [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica as lições em atrasadas, para hoje e futuras com a mesma função do painel (P9b), sem uma segunda classificação. A unidade de revisão é a lição inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g). O JSON é sempre atualizado primeiro: revisando pelo PDF ou pelo EPUB, o app atualiza o JSON e avisa "JSON de jornada atualizado"; o PDF e o EPUB novos são gerados a partir desse JSON, e nunca do arquivo enviado.
 - [ ] **P7 — Regeneração segura.** Se o PDF ou o EPUB falhar, o JSON atualizado continua disponível para download e o erro é informado. Uma falha num dos dois formatos não impede o download do outro.
 - [ ] **P8 — Gerenciar Caderno (Decisão 8).** Uma área dedicada à edição do Caderno como um todo, separada por formato como na exportação: um Gerenciar Caderno para PDF e outro para EPUB. Os dois aceitam também o JSON e geram uma versão nova para download (o arquivo enviado não muda).
   - [ ] **P8a — Operações puras.** Em `js/study/caderno.js`: apagar lições (sessões) e itens, mudar a ordem das lições e dos itens (sem reordenar parágrafos de Texto), mudar a data de revisão de uma lição e marcar itens como fáceis ou difíceis pelo `nivel` do progresso por item. O Caderno sempre mantém pelo menos uma lição.
@@ -277,11 +277,11 @@ A ordem de execução e o texto de cada prompt (0 a 32, sem letras, cada um com 
   - [ ] **P8e — Testes.** Operações puras, telas, ida e volta com o Caderno idêntico depois de cada edição e textos novos nos oito idiomas da interface.
 - [ ] **P9 — "Lição", painel de estudo e calendário (Prompts 7 a 9).**
   - [x] **P9a — "Lição" no lugar de "Sessão"** nos textos do Caderno, no PDF, no EPUB e na documentação, nos 8 idiomas. Os nomes internos só mudam no rebrand. Feito na 3.15.0: o campo `sessoes`, as funções e os arquivos `sessao-N.xhtml` do EPUB continuam; nos materiais avulsos "sessão" continua no sentido do tempo de estudo, e a legenda de revisão passou a "na próxima revisão" para todos.
-  - [ ] **P9b — Painel de estudo** antes do sumário, no PDF e no EPUB: dias de estudo, sequência, recorde, "Estudo interrompido em", Status do caderno, "Situação em" e sumário com datas. O Caderno nasce com o dia da criação. A sequência existe só dentro do arquivo baixado, nunca no site.
-  - [ ] **P9c — Calendário de estudo** das últimas semanas no PDF, no EPUB e sempre visível no app quando há um Caderno aberto.
+  - [ ] **P9b — Painel de estudo** antes do sumário, no PDF e no EPUB: dias de estudo, sequência, recorde, "Estudo interrompido em", Status do caderno e "Situação em". O Caderno nasce com o dia da criação. A sequência existe só dentro do arquivo baixado, nunca no site. A classificação das revisões (atrasadas, para hoje e futuras) nasce aqui e é reutilizada pelo sumário, pela revisão (P6) e pelo Gerenciar (P8).
+  - [ ] **P9c — Sumário com datas e calendário de estudo:** cada lição do sumário com a data de revisão e as marcas de atrasada, de hoje e de pendente; calendário das últimas semanas no PDF, no EPUB e sempre visível no app quando há um Caderno aberto.
 - [ ] **P10 — Arquivos do Caderno e recuperação (Prompts 10 e 11, Decisão 11).**
   - [ ] **P10a — Dois modos de guardar:** JSON separado com o Caderno leve (recomendado) ou só o Caderno, com a cópia do JSON compactada e com soma de verificação. Avisos só quando há Caderno em uso; lições avulsas continuam sem eles. Download em ZIP ou arquivo por arquivo.
-  - [ ] **P10b — Cópia quebrada e recuperação:** o app avisa quando a cópia embutida foi alterada fora dele, reforça o aviso no download seguinte e pode refazer o JSON a partir das lições (recuperação parcial, mostrando o que se perdeu e pedindo confirmação).
+  - [ ] **P10b — Cópia quebrada e recuperação:** o app avisa quando a cópia embutida foi alterada fora dele, reforça o aviso no download seguinte e pode refazer o JSON a partir das lições (recuperação parcial, mostrando o que se perdeu e pedindo confirmação). No PDF, só o que foi escrito como texto é recuperável: com a interface em japonês (em qualquer escrita), chinês ou russo, a recuperação pelo PDF não é oferecida, e as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo, porque saem como imagem. O EPUB recupera em todos os idiomas.
 - [ ] **P11 — Fonética no modo Palavras (Prompts 19 e 20, Decisão 12).** IPA na tela, no PDF, no EPUB e no Caderno, com uma opção que liga e desliga no app todo. Dicionários abertos numa pasta do repositório, consultados no navegador; nenhuma palavra sai do aparelho. Em japonês (Decisão 18), a leitura também pode sair em hiragana ou katakana, do JMdict, ao lado da palavra.
 - [ ] **P13 — Escrita da interface em japonês (Prompt 21, Decisão 18).** Com 日本語 na interface, escolher 漢字かな (padrão), ひらがな ou カタカナ; os rótulos do PDF e do EPUB seguem a escolha. Continuam os 8 idiomas de interface: a escrita é uma variante do japonês.
 - [ ] **P12 — Escolher o trecho de arquivos externos (Prompt 22, Decisão 14).** Ao abrir EPUB, PDF, TXT, MD, SRT ou VTT de fora, a pessoa vê o arquivo e escolhe capítulos, páginas, seções, falas ou um trecho.
