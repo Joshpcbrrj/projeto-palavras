@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.16.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, histórico de estudo (fase P9b, primeira parte): campos `diasEstudo` (dias de estudo, em ordem e sem repetição, até 3650), `ultimaRevisao` (última revisão concluída no app) e `horaCriacao` de cada lição, obrigatórios na versão 1 do formato (janela da Decisão 13). O Caderno nasce com o dia da criação, a lição nova registra o dia, e `registrarDiaEstudo` acrescenta o dia da revisão e da edição de uma lição.
+- Cálculos puros do painel de estudo em `js/study/caderno-estudo.js`: sequência atual, recorde, total de dias, "Estudo interrompido em", situação das revisões (atrasadas, para hoje e futuras, com a próxima revisão), status do Caderno em seis textos, revisões pendentes e o aviso depois de lição nova ou editada.
+- `formatarDataExtenso`: data por extenso com o dia da semana, no idioma da interface.
+- Textos do status, dos avisos e das mensagens de validação nos 8 idiomas da interface.
+
 ## [3.15.2] - 2026-12-04
 
 ### Alterado

@@ -5580,6 +5580,163 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_CADERNO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Painel de estudo do Caderno (P9b): validação do histórico, status e avisos de pendentes. */
+const ROTULOS_PAINEL = {
+  'en-US': {
+    'Hora inválida. Use o formato HH:MM.': 'Invalid time. Use the HH:MM format.',
+    'O histórico de dias de estudo está incompleto ou corrompido.':
+      'The study day history is incomplete or corrupted.',
+    'Dia de estudo adicionado, mas revisões em atraso': 'Study day added, but reviews are overdue',
+    'Dia de estudo adicionado, mas revisões para hoje':
+      'Study day added, but reviews are due today',
+    'Dia de estudo adicionado e zero lições para revisar':
+      'Study day added and zero lessons to review',
+    'Sem estudo hoje e com revisões em atraso': 'No study today and reviews are overdue',
+    'Sem estudo hoje e com revisões para hoje': 'No study today and reviews are due today',
+    'Sem estudo hoje e zero lições para revisar': 'No study today and zero lessons to review',
+    'Lição nova adicionada, mas falta revisar 1 lição':
+      'New lesson added, but 1 lesson still needs review',
+    'Lição nova adicionada, mas falta revisar {n} lições':
+      'New lesson added, but {n} lessons still need review',
+    'Lição editada, mas falta revisar 1 lição': 'Lesson edited, but 1 lesson still needs review',
+    'Lição editada, mas falta revisar {n} lições':
+      'Lesson edited, but {n} lessons still need review',
+  },
+  'es-ES': {
+    'Hora inválida. Use o formato HH:MM.': 'Hora no válida. Usa el formato HH:MM.',
+    'O histórico de dias de estudo está incompleto ou corrompido.':
+      'El historial de días de estudio está incompleto o dañado.',
+    'Dia de estudo adicionado, mas revisões em atraso':
+      'Día de estudio añadido, pero hay repasos atrasados',
+    'Dia de estudo adicionado, mas revisões para hoje':
+      'Día de estudio añadido, pero hay repasos para hoy',
+    'Dia de estudo adicionado e zero lições para revisar':
+      'Día de estudio añadido y cero lecciones para repasar',
+    'Sem estudo hoje e com revisões em atraso': 'Sin estudio hoy y con repasos atrasados',
+    'Sem estudo hoje e com revisões para hoje': 'Sin estudio hoy y con repasos para hoy',
+    'Sem estudo hoje e zero lições para revisar': 'Sin estudio hoy y cero lecciones para repasar',
+    'Lição nova adicionada, mas falta revisar 1 lição':
+      'Lección nueva añadida, pero falta repasar 1 lección',
+    'Lição nova adicionada, mas falta revisar {n} lições':
+      'Lección nueva añadida, pero faltan por repasar {n} lecciones',
+    'Lição editada, mas falta revisar 1 lição': 'Lección editada, pero falta repasar 1 lección',
+    'Lição editada, mas falta revisar {n} lições':
+      'Lección editada, pero faltan por repasar {n} lecciones',
+  },
+  'fr-FR': {
+    'Hora inválida. Use o formato HH:MM.': 'Heure invalide. Utilisez le format HH:MM.',
+    'O histórico de dias de estudo está incompleto ou corrompido.':
+      "L'historique des jours d'étude est incomplet ou endommagé.",
+    'Dia de estudo adicionado, mas revisões em atraso':
+      "Jour d'étude ajouté, mais des révisions sont en retard",
+    'Dia de estudo adicionado, mas revisões para hoje':
+      "Jour d'étude ajouté, mais des révisions sont prévues aujourd'hui",
+    'Dia de estudo adicionado e zero lições para revisar':
+      "Jour d'étude ajouté et aucune leçon à réviser",
+    'Sem estudo hoje e com revisões em atraso':
+      "Pas d'étude aujourd'hui et des révisions en retard",
+    'Sem estudo hoje e com revisões para hoje':
+      "Pas d'étude aujourd'hui et des révisions prévues aujourd'hui",
+    'Sem estudo hoje e zero lições para revisar':
+      "Pas d'étude aujourd'hui et aucune leçon à réviser",
+    'Lição nova adicionada, mas falta revisar 1 lição':
+      'Nouvelle leçon ajoutée, mais il reste 1 leçon à réviser',
+    'Lição nova adicionada, mas falta revisar {n} lições':
+      'Nouvelle leçon ajoutée, mais il reste {n} leçons à réviser',
+    'Lição editada, mas falta revisar 1 lição': 'Leçon modifiée, mais il reste 1 leçon à réviser',
+    'Lição editada, mas falta revisar {n} lições':
+      'Leçon modifiée, mais il reste {n} leçons à réviser',
+  },
+  'ja-JP': {
+    'Hora inválida. Use o formato HH:MM.': '時刻が無効です。HH:MM 形式で入力してください。',
+    'O histórico de dias de estudo está incompleto ou corrompido.':
+      '学習日の履歴が不完全か、破損しています。',
+    'Dia de estudo adicionado, mas revisões em atraso':
+      '学習日を追加しました。ただし、遅れている復習があります',
+    'Dia de estudo adicionado, mas revisões para hoje':
+      '学習日を追加しました。ただし、今日の復習があります',
+    'Dia de estudo adicionado e zero lições para revisar':
+      '学習日を追加しました。復習するレッスンはありません',
+    'Sem estudo hoje e com revisões em atraso':
+      '今日はまだ学習していません。遅れている復習があります',
+    'Sem estudo hoje e com revisões para hoje': '今日はまだ学習していません。今日の復習があります',
+    'Sem estudo hoje e zero lições para revisar':
+      '今日はまだ学習していません。復習するレッスンはありません',
+    'Lição nova adicionada, mas falta revisar 1 lição':
+      '新しいレッスンを追加しました。まだ復習していないレッスンが 1 レッスンあります',
+    'Lição nova adicionada, mas falta revisar {n} lições':
+      '新しいレッスンを追加しました。まだ復習していないレッスンが {n} レッスンあります',
+    'Lição editada, mas falta revisar 1 lição':
+      'レッスンを編集しました。まだ復習していないレッスンが 1 レッスンあります',
+    'Lição editada, mas falta revisar {n} lições':
+      'レッスンを編集しました。まだ復習していないレッスンが {n} レッスンあります',
+  },
+  'zh-CN': {
+    'Hora inválida. Use o formato HH:MM.': '时间无效。请使用 HH:MM 格式。',
+    'O histórico de dias de estudo está incompleto ou corrompido.': '学习日记录不完整或已损坏。',
+    'Dia de estudo adicionado, mas revisões em atraso': '已添加学习日，但有逾期的复习',
+    'Dia de estudo adicionado, mas revisões para hoje': '已添加学习日，但今天有待复习的课',
+    'Dia de estudo adicionado e zero lições para revisar': '已添加学习日，没有需要复习的课',
+    'Sem estudo hoje e com revisões em atraso': '今天尚未学习，且有逾期的复习',
+    'Sem estudo hoje e com revisões para hoje': '今天尚未学习，且今天有待复习的课',
+    'Sem estudo hoje e zero lições para revisar': '今天尚未学习，没有需要复习的课',
+    'Lição nova adicionada, mas falta revisar 1 lição': '已添加新课，但还有 1 课需要复习',
+    'Lição nova adicionada, mas falta revisar {n} lições': '已添加新课，但还有 {n} 课需要复习',
+    'Lição editada, mas falta revisar 1 lição': '课已编辑，但还有 1 课需要复习',
+    'Lição editada, mas falta revisar {n} lições': '课已编辑，但还有 {n} 课需要复习',
+  },
+  'ru-RU': {
+    'Hora inválida. Use o formato HH:MM.': 'Неверное время. Используйте формат ЧЧ:ММ.',
+    'O histórico de dias de estudo está incompleto ou corrompido.':
+      'История учебных дней неполная или повреждена.',
+    'Dia de estudo adicionado, mas revisões em atraso':
+      'Учебный день добавлен, но есть просроченные повторения',
+    'Dia de estudo adicionado, mas revisões para hoje':
+      'Учебный день добавлен, но есть повторения на сегодня',
+    'Dia de estudo adicionado e zero lições para revisar':
+      'Учебный день добавлен, уроков для повторения нет',
+    'Sem estudo hoje e com revisões em atraso':
+      'Сегодня учёбы не было, есть просроченные повторения',
+    'Sem estudo hoje e com revisões para hoje': 'Сегодня учёбы не было, есть повторения на сегодня',
+    'Sem estudo hoje e zero lições para revisar':
+      'Сегодня учёбы не было, уроков для повторения нет',
+    'Lição nova adicionada, mas falta revisar 1 lição':
+      'Новый урок добавлен, но остался 1 урок для повторения',
+    'Lição nova adicionada, mas falta revisar {n} lições':
+      'Новый урок добавлен, но остались уроки для повторения: {n}',
+    'Lição editada, mas falta revisar 1 lição': 'Урок изменён, но остался 1 урок для повторения',
+    'Lição editada, mas falta revisar {n} lições':
+      'Урок изменён, но остались уроки для повторения: {n}',
+  },
+  'it-IT': {
+    'Hora inválida. Use o formato HH:MM.': 'Ora non valida. Usa il formato HH:MM.',
+    'O histórico de dias de estudo está incompleto ou corrompido.':
+      'Lo storico dei giorni di studio è incompleto o danneggiato.',
+    'Dia de estudo adicionado, mas revisões em atraso':
+      'Giorno di studio aggiunto, ma ci sono ripassi in ritardo',
+    'Dia de estudo adicionado, mas revisões para hoje':
+      'Giorno di studio aggiunto, ma ci sono ripassi per oggi',
+    'Dia de estudo adicionado e zero lições para revisar':
+      'Giorno di studio aggiunto e nessuna lezione da ripassare',
+    'Sem estudo hoje e com revisões em atraso': 'Nessuno studio oggi e ripassi in ritardo',
+    'Sem estudo hoje e com revisões para hoje': 'Nessuno studio oggi e ripassi per oggi',
+    'Sem estudo hoje e zero lições para revisar':
+      'Nessuno studio oggi e nessuna lezione da ripassare',
+    'Lição nova adicionada, mas falta revisar 1 lição':
+      'Nuova lezione aggiunta, ma manca da ripassare 1 lezione',
+    'Lição nova adicionada, mas falta revisar {n} lições':
+      'Nuova lezione aggiunta, ma mancano da ripassare {n} lezioni',
+    'Lição editada, mas falta revisar 1 lição':
+      'Lezione modificata, ma manca da ripassare 1 lezione',
+    'Lição editada, mas falta revisar {n} lições':
+      'Lezione modificata, ma mancano da ripassare {n} lezioni',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_PAINEL)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

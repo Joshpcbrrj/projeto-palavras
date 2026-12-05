@@ -21,12 +21,15 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
   "imagemCapa": "data:image/png;base64,…", // opcional: PNG, JPEG ou WebP em data URL, até 2 MB
   "dataCriacao": "2026-12-03", // AAAA-MM-DD
   "dataAtualizacao": "2026-12-05", // AAAA-MM-DD, muda a cada incremento
+  "ultimaRevisao": null, // AAAA-MM-DD da última revisão concluída no app, ou null
+  "diasEstudo": ["2026-12-03", "2026-12-05"], // dias de estudo, em ordem e sem repetição
   "sessoes": [
     {
       "id": "…", // único dentro do Caderno
       "modo": "palavras", // palavras, frases ou texto; igual a conteudo.tipo
       "titulo": "Viagem",
       "dataCriacao": "2026-12-03",
+      "horaCriacao": "18:56", // HH:MM, hora local da criação da lição
       "dataRevisao": "2026-12-04", // próxima revisão
       "etapaRevisao": 0, // índice em ETAPAS_REVISAO
       "conteudo": {
@@ -38,12 +41,13 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
 }
 ```
 
-- **Datas:** sempre `AAAA-MM-DD`, na data local, sem horário e sem fuso.
+- **Datas:** sempre `AAAA-MM-DD`, na data local, sem horário e sem fuso. A única hora do formato é a `horaCriacao` de cada lição (`HH:MM`, hora local, de 00:00 a 23:59).
 - **Conteúdo:** o `conteudo` é o pacote de `js/pdf/format.js` (itens ou texto, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Não existe um segundo modelo de material.
 - **Ordem das lições:** é a ordem do array `sessoes`.
 - **Fácil e difícil:** o nível de cada item fica em `conteudo.progresso[k].nivel`: `forte` = fácil, `fraca` = difícil.
 - **Imagem de capa:** só data URL de imagem, para não carregar nada de outro site.
-- **Limites:** arquivo JSON até 20 MB e até 500 lições.
+- **Limites:** arquivo JSON até 20 MB, até 500 lições e até 3650 dias em `diasEstudo`.
+- **Campos do histórico (P9b):** `ultimaRevisao`, `diasEstudo` e `horaCriacao` são obrigatórios na versão 1. Entraram antes da criação de Cadernos no app (Prompt 12), dentro da janela da Decisão 13; ver "Histórico de estudo" abaixo.
 
 ## Relação entre JSON, PDF e EPUB
 
@@ -106,15 +110,49 @@ Seis EPUBs de exemplo passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 
 
 A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria, "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
 
+## Histórico de estudo (P9b)
+
+O histórico fica só dentro do Caderno, nos arquivos que a pessoa baixa. O site não guarda dias de estudo nem sequência.
+
+- **`diasEstudo`:** lista de datas `AAAA-MM-DD`, em ordem crescente e sem repetição, com pelo menos um dia (o da criação) e no máximo 3650. Contam como dia de estudo (Decisão 9): revisão concluída de ao menos uma lição, lição nova acrescentada e conteúdo de uma lição editado. As operações do Gerenciar não contam. Ao passar de 3650 dias, o mais antigo sai, e o total e o recorde passam a contar só os dias guardados.
+- **`ultimaRevisao`:** data da última revisão concluída no app, ou `null` enquanto não houver revisão. Não dá para derivar de `diasEstudo`, que mistura dias de revisão, de lição nova e de edição, nem das lições, que só guardam a próxima data (Decisão 21). Aberturas do arquivo fora do app não são registradas.
+- **`horaCriacao`:** com a `dataCriacao`, decide qual lição é a mais antiga (Decisão 19); no empate, vale a que vem antes no Caderno.
+
+### Cálculos
+
+As funções puras de [`js/study/caderno-estudo.js`](../js/study/caderno-estudo.js) recebem o Caderno validado e a data `hoje`. No PDF e no EPUB, `hoje` é a data de geração do arquivo; no app, a data do aparelho.
+
+| Função                   | Resultado                                                                                                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sequenciaAtual`         | Dias consecutivos de estudo terminando hoje ou ontem. Um dia inteiro sem estudo zera. Dias depois de `hoje` (relógio adiantado) não contam.                                                        |
+| `recordeSequencia`       | Maior sequência do histórico.                                                                                                                                                                      |
+| `totalDiasEstudo`        | Número de dias em `diasEstudo`.                                                                                                                                                                    |
+| `estudoInterrompidoEm`   | Com a sequência zerada, o último dia de estudo (aviso "Estudo interrompido em <data>"); senão, `null`.                                                                                             |
+| `classificarRevisao`     | `atrasada` (data de revisão antes de `hoje`), `hoje` (igual) ou `futura` (depois).                                                                                                                 |
+| `situacaoRevisoes`       | Lições atrasadas, para hoje e futuras, na ordem do Caderno, e a próxima revisão futura. É a única classificação do app: o sumário com datas, a revisão e o Gerenciar a reutilizam.                 |
+| `revisoesPendentes`      | Número de lições atrasadas ou para hoje.                                                                                                                                                           |
+| `statusCaderno`          | Um dos seis textos abaixo.                                                                                                                                                                         |
+| `avisoRevisoesPendentes` | Depois de lição nova ou editada, com pendentes: "Lição nova adicionada, mas falta revisar X lições" ou "Lição editada, mas falta revisar X lições" ("1 lição" no singular); sem pendentes, `null`. |
+
+Status do Caderno (as atrasadas têm prioridade sobre as de hoje):
+
+| Estudou no dia | Atrasadas                                        | Só para hoje                                     | Nada pendente                                       |
+| -------------- | ------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------- |
+| Sim            | Dia de estudo adicionado, mas revisões em atraso | Dia de estudo adicionado, mas revisões para hoje | Dia de estudo adicionado e zero lições para revisar |
+| Não            | Sem estudo hoje e com revisões em atraso         | Sem estudo hoje e com revisões para hoje         | Sem estudo hoje e zero lições para revisar          |
+
+As datas por extenso, com o dia da semana, usam `formatarDataExtenso` de `js/core/utils.js` (`Intl.DateTimeFormat` no idioma da interface). A área de metadados no topo do PDF e do EPUB e as mensagens ao abrir o Caderno no app usam estes cálculos (próxima etapa da P9b).
+
 ## Funções
 
-| Função                                                     | O que faz                                                                                                         |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `criarNovoCaderno(metadados, sessaoAtual, { hoje })`       | Cria o Caderno com a primeira lição na etapa 0 e a primeira revisão em 1 dia. `versaoConteudo` começa em 1.       |
-| `incrementarSessao(caderno, sessaoAtual, { hoje })`        | Devolve um Caderno novo com a lição acrescentada no fim. Soma 1 em `versaoConteudo` e atualiza `dataAtualizacao`. |
-| `calcularProximaRevisao(etapaAtual, acertou, dataRevisao)` | Devolve `{ etapaRevisao, dataRevisao }` a partir da data da revisão feita.                                        |
-| `validarCaderno(objetoOuTexto)`                            | Valida e devolve uma cópia normalizada, ou recusa com `ErroCaderno` e uma mensagem clara.                         |
-| `serializarCaderno(caderno)`                               | Valida e gera o texto JSON para download.                                                                         |
+| Função                                                     | O que faz                                                                                                                                                                  |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `criarNovoCaderno(metadados, sessaoAtual, { hoje })`       | Cria o Caderno com a primeira lição na etapa 0 e a primeira revisão em 1 dia. `versaoConteudo` começa em 1, `diasEstudo` com o dia da criação e `ultimaRevisao` em `null`. |
+| `incrementarSessao(caderno, sessaoAtual, { hoje })`        | Devolve um Caderno novo com a lição acrescentada no fim. Soma 1 em `versaoConteudo`, atualiza `dataAtualizacao` e registra o dia de estudo.                                |
+| `registrarDiaEstudo(caderno, { hoje })`                    | Devolve um Caderno novo com o dia em `diasEstudo`, sem repetir. Não muda `versaoConteudo` nem `dataAtualizacao`.                                                           |
+| `calcularProximaRevisao(etapaAtual, acertou, dataRevisao)` | Devolve `{ etapaRevisao, dataRevisao }` a partir da data da revisão feita.                                                                                                 |
+| `validarCaderno(objetoOuTexto)`                            | Valida e devolve uma cópia normalizada, ou recusa com `ErroCaderno` e uma mensagem clara.                                                                                  |
+| `serializarCaderno(caderno)`                               | Valida e gera o texto JSON para download.                                                                                                                                  |
 
 `sessaoAtual` tem a forma `{ titulo?, conteudo }`, em que `conteudo` recebe os mesmos campos de `criarPacote`. Nenhuma função altera os objetos recebidos.
 
@@ -138,8 +176,9 @@ A ordem é:
 3. Identificação: `app` e `formato`.
 4. Versão: `versao` igual a 1.
 5. Metadados: `versaoConteudo`, `id`, `titulo`, `idioma`, `criador` e `imagemCapa`.
-6. Datas do Caderno.
-7. Lições (`sessoes`): pelo menos uma e no máximo 500; para cada uma, `id` único, `modo`, `titulo`, datas, `etapaRevisao` e `conteudo` (mesmo `app`, `tipo` igual ao `modo`, pacote na versão 3 e válido).
+6. Datas do Caderno, inclusive `ultimaRevisao` (data ou `null`).
+7. Histórico `diasEstudo`: de 1 a 3650 datas válidas, em ordem crescente e sem repetição.
+8. Lições (`sessoes`): pelo menos uma e no máximo 500; para cada uma, `id` único, `modo`, `titulo`, datas, `horaCriacao`, `etapaRevisao` e `conteudo` (mesmo `app`, `tipo` igual ao `modo`, pacote na versão 3 e válido).
 
 Qualquer falha recusa o Caderno inteiro, sem corrigir dados em silêncio. O conteúdo é tratado como dado: quando aparecer na tela, será exibido com a template tag `html` de `js/core/dom.js` e nunca executado.
 
