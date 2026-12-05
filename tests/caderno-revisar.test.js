@@ -26,8 +26,9 @@ vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
 
 const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
 const { TIPOS } = await import('../js/config.js');
-const { MENSAGENS_CADERNO, codificarCaderno, criarNovoCaderno, incrementarSessao } =
+const { MENSAGENS_CADERNO, criarNovoCaderno, incrementarSessao } =
   await import('../js/study/caderno.js');
+const { copiaCompletaEpub, copiaCompletaPdf } = await import('./helpers/caderno-copia.js');
 const { settings } = await import('../js/services/settings.js');
 const { gerarEpubCaderno } = await import('../js/epub/caderno.js');
 const { criarPacote } = await import('../js/pdf/format.js');
@@ -67,6 +68,7 @@ beforeEach(() => {
   vi.spyOn(toast, 'info').mockImplementation(() => {});
   vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
   vi.spyOn(toast, 'erro').mockImplementation(() => {});
+  vi.spyOn(toast, 'aviso').mockImplementation(() => {});
   raiz = document.createElement('div');
   document.body.append(raiz);
   new ReviewScreen().montar(raiz);
@@ -105,6 +107,37 @@ describe('Cadernos abertos', () => {
     escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
     expect(raiz.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
+  });
+
+  test('Caderno leve sozinho pede o JSON; com o JSON, deixa de aguardar', async () => {
+    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync });
+    escolher('#entradaEpub', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
+    await vi.waitFor(() =>
+      expect(toast.aviso).toHaveBeenCalledWith(MENSAGENS_CADERNO.dependeDoJson)
+    );
+    const leve = raiz.querySelector('[data-caderno-leve]');
+    expect(leve.textContent).toContain('Aguardando o JSON');
+    expect(leve.textContent).toContain(MENSAGENS_CADERNO.dependeDoJson);
+    expect(leve.textContent).toContain('leve.epub');
+    expect(leve.textContent).toContain(caderno.id);
+
+    escolher('#entradaArquivos', [arquivoJson(caderno)]);
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(2));
+    expect(raiz.querySelector('[data-caderno-leve]')).toBeNull();
+    expect(raiz.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
+    expect(toast.aviso).toHaveBeenCalledTimes(1);
+  });
+
+  test('PDF com a cópia alterada é recusado com mensagem', async () => {
+    const copia = await copiaCompletaPdf(caderno);
+    pdfFalso.keywords = copia.marcador.replace(/:([0-9a-f]{64}):/, `:${'0'.repeat(64)}:`);
+    escolher('#entradaArquivos', [
+      new File([new Uint8Array(8)], 'x.pdf', { type: 'application/pdf' }),
+    ]);
+    await vi.waitFor(() =>
+      expect(toast.erro).toHaveBeenCalledWith(MENSAGENS_CADERNO.copiaAlterada)
+    );
+    expect(raiz.querySelector('.material--caderno')).toBeNull();
   });
 
   test('Caderno de outra versão é recusado com mensagem', async () => {
@@ -250,7 +283,7 @@ describe('Cadernos abertos', () => {
     });
 
     test('depois de abrir o PDF', async () => {
-      pdfFalso.keywords = codificarCaderno(caderno);
+      pdfFalso.keywords = (await copiaCompletaPdf(caderno)).marcador;
       escolher('#entradaArquivos', [
         new File([new Uint8Array(8)], 'c.pdf', { type: 'application/pdf' }),
       ]);
@@ -259,7 +292,8 @@ describe('Cadernos abertos', () => {
     });
 
     test('depois de abrir o EPUB', async () => {
-      const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync });
+      const copia = await copiaCompletaEpub(caderno);
+      const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync, copia });
       escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
       await esperarCalendario();
       conferir();

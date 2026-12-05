@@ -4,13 +4,15 @@
  * Estrutura: capa, painel de estudo (P9b), calendário de estudo (P9c, página própria),
  * sumário com datas, marcas e links internos e uma sessão por página nova, com o
  * cabeçalho de revisão e o mesmo desenho de material dos PDFs avulsos. A numeração das
- * páginas é aplicada depois da geração completa. O JSON inteiro do Caderno vai nas
- * propriedades do documento (Keywords), com o marcador próprio do Caderno (P4c).
+ * páginas é aplicada depois da geração completa. O marcador do Caderno vai nas
+ * propriedades do documento (Keywords): no Caderno leve, só a identificação; no completo,
+ * a cópia do JSON compactada e com soma de verificação (P10, `js/study/caderno-copia.js`).
  * A montagem dos dados fica em `js/study/caderno-conteudo.js`, compartilhada com o EPUB.
  */
 
 import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
-import { codificarCaderno } from '../study/caderno.js';
+import { MODOS_CADERNO, copiaLeve, prepararCopiaCaderno } from '../study/caderno-copia.js';
+import { obterFflate } from '../epub/libs.js';
 import { bytesDaCapa, montarConteudoCaderno, nomeBaseCaderno } from '../study/caderno-conteudo.js';
 import {
   A4,
@@ -25,6 +27,7 @@ import {
   paraLatin1,
   rotulo,
 } from './exporter.js';
+import { baixarArquivo } from '../core/dom.js';
 import { obterJsPDF } from './libs.js';
 import { criarRasterizador } from './raster.js';
 
@@ -225,6 +228,10 @@ function desenharPainel(esc, painel) {
       escrever(esc, aviso, { tamanho: 11, negrito: true, cor: COR.primaria });
     }
     for (const nota of secao.notas) escrever(esc, nota, { tamanho: 9, cor: COR.suave });
+    // Identificação (P10): só caracteres latinos, então continua texto em qualquer idioma.
+    if (secao.identificacao) {
+      escrever(esc, secao.identificacao, { tamanho: 8, cor: COR.suave });
+    }
     esc.y += 4;
   }
 }
@@ -369,14 +376,24 @@ function desenharCabecalhoSessao(esc, sessao, ref) {
  * @param {string} [opcoes.idiomaInterface] idioma dos rótulos
  * @param {string} [opcoes.evento] lição nova ou editada (`EVENTOS_ESTUDO`), para o aviso
  *   de revisões pendentes no painel
+ * @param {object} [opcoes.copia] cópia preparada por `prepararCopiaCaderno` (formato
+ *   `pdf`); sem ela, o PDF sai leve, com a identificação gerada em `hoje`
  * @returns {{doc: object, paginas: {id: string, numero: number, inicio: number, fim: number}[], avisos: string[]}}
  *   `paginas` é o mapa de páginas de cada sessão (usado pelo Gerenciar Caderno).
  */
 export function gerarDocumentoCaderno(
   caderno,
-  { jsPDF, rasterizar = criarRasterizador(), hoje = new Date(), idiomaInterface, evento } = {}
+  {
+    jsPDF,
+    rasterizar = criarRasterizador(),
+    hoje = new Date(),
+    idiomaInterface,
+    evento,
+    copia = copiaLeve(caderno, { hoje }),
+  } = {}
 ) {
-  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface, hoje, evento });
+  if (copia.json) throw new Error('A cópia do PDF vai no marcador, não em arquivo separado.');
+  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface, hoje, evento, copia });
   const ref = { idiomaInterface: conteudo.idiomaInterface };
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const esc = new Escritor(doc, rasterizar);
@@ -415,27 +432,78 @@ export function gerarDocumentoCaderno(
     subject: `${APP.nome} - ${rotulo('Caderno de Estudos', ref)}`,
     author: paraLatin1(conteudo.criador || APP.nome),
     creator: `${APP.nome} ${APP.versao}`,
-    keywords: codificarCaderno(conteudo.caderno),
+    keywords: copia.marcador,
   });
   return { doc, paginas, avisos };
 }
 
 /**
- * Gera e baixa o PDF do Caderno.
- * @returns {Promise<{nome: string, avisos: string[], paginas: object[]}>}
+ * Gera os bytes do PDF do Caderno no modo escolhido (leve ou completo). O Caderno completo
+ * carrega o fflate para compactar a cópia do JSON.
+ * @param {object} caderno
+ * @param {object} [opcoes]
+ * @param {string} [opcoes.modo] `MODOS_CADERNO.LEVE` (padrão) ou `MODOS_CADERNO.COMPLETO`
+ * @returns {Promise<{bytes: Uint8Array, avisos: string[], paginas: object[], copia: object}>}
  */
-export async function exportarCadernoPdf(
+export async function gerarPdfCaderno(
   caderno,
-  { nomeArquivo, hoje = new Date(), idiomaInterface, evento, carregarJsPDF = obterJsPDF } = {}
+  {
+    modo = MODOS_CADERNO.LEVE,
+    hoje = new Date(),
+    idiomaInterface,
+    evento,
+    rasterizar,
+    carregarJsPDF = obterJsPDF,
+    carregarZip = obterFflate,
+  } = {}
 ) {
-  const jsPDF = await carregarJsPDF();
+  const [jsPDF, fflate] = await Promise.all([
+    carregarJsPDF(),
+    modo === MODOS_CADERNO.COMPLETO ? carregarZip() : null,
+  ]);
+  const copia = await prepararCopiaCaderno(caderno, {
+    modo,
+    formato: 'pdf',
+    hoje,
+    deflateSync: fflate?.deflateSync,
+  });
   const { doc, avisos, paginas } = gerarDocumentoCaderno(caderno, {
     jsPDF,
     hoje,
     idiomaInterface,
     evento,
+    copia,
+    ...(rasterizar === undefined ? {} : { rasterizar }),
+  });
+  return { bytes: new Uint8Array(doc.output('arraybuffer')), avisos, paginas, copia };
+}
+
+/**
+ * Gera e baixa o PDF do Caderno no modo escolhido.
+ * @returns {Promise<{nome: string, avisos: string[], paginas: object[]}>}
+ */
+export async function exportarCadernoPdf(
+  caderno,
+  {
+    nomeArquivo,
+    modo = MODOS_CADERNO.LEVE,
+    hoje = new Date(),
+    idiomaInterface,
+    evento,
+    carregarJsPDF = obterJsPDF,
+    carregarZip = obterFflate,
+    baixar = baixarArquivo,
+  } = {}
+) {
+  const { bytes, avisos, paginas } = await gerarPdfCaderno(caderno, {
+    modo,
+    hoje,
+    idiomaInterface,
+    evento,
+    carregarJsPDF,
+    carregarZip,
   });
   const nome = nomeArquivo || `${nomeBaseCaderno(caderno, hoje)}.pdf`;
-  doc.save(nome);
+  baixar(new Blob([bytes], { type: 'application/pdf' }), nome);
   return { nome, avisos, paginas };
 }

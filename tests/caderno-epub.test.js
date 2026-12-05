@@ -9,11 +9,13 @@ import {
   FORMATO_CADERNO,
   MENSAGENS_CADERNO,
   criarNovoCaderno,
-  decodificarCaderno,
   incrementarSessao,
 } from '../js/study/caderno.js';
+import { MODOS_CADERNO, decodificarCaderno } from '../js/study/caderno-copia.js';
+import { copiaCompletaEpub } from './helpers/caderno-copia.js';
 import { SITE_APP } from '../js/study/caderno-conteudo.js';
 import {
+  ARQUIVO_COPIA_CADERNO,
   AVISOS_CADERNO_EPUB,
   PROPRIEDADE_CADERNO,
   exportarEpubCaderno,
@@ -61,8 +63,12 @@ function cadernoCom(...sessoes) {
 }
 
 const montar = (caderno, opcoes) => montarArquivosEpubCaderno(caderno, { hoje: HOJE, ...opcoes });
-const reabrir = (caderno, nome = 'caderno.epub') =>
-  interpretarEpub(gerarEpubCaderno(caderno, { zipSync, hoje: HOJE }).bytes, nome, { unzipSync });
+/** Gera o EPUB do Caderno completo e o reabre como o app. */
+async function reabrir(caderno, nome = 'caderno.epub') {
+  const copia = await copiaCompletaEpub(caderno, HOJE);
+  const { bytes } = gerarEpubCaderno(caderno, { zipSync, hoje: HOJE, copia });
+  return interpretarEpub(bytes, nome, { unzipSync });
+}
 
 describe('EPUB do Caderno', () => {
   test('capa, painel, sumário e um capítulo por sessão, na ordem de leitura', () => {
@@ -132,7 +138,7 @@ describe('EPUB do Caderno', () => {
     expect(longo).toContain('O trem partiu cedo.');
   });
 
-  test('caracteres especiais e não latinos são preservados', () => {
+  test('caracteres especiais e não latinos são preservados', async () => {
     const caderno = criarNovoCaderno(
       { titulo: '日本語のノート', idioma: 'ja-JP' },
       {
@@ -143,7 +149,7 @@ describe('EPUB do Caderno', () => {
     expect(arquivos['OEBPS/sessao-1.xhtml']).toContain('こんにちは。');
     expect(arquivos['OEBPS/sessao-1.xhtml']).toContain('Привет &amp; &lt;ok&gt;');
     expect(arquivos['OEBPS/sessao-1.xhtml']).toContain('xml:lang="ja-JP"');
-    expect(reabrir(caderno).caderno).toEqual(caderno);
+    expect((await reabrir(caderno)).caderno).toEqual(caderno);
   });
 
   test('imagem de capa válida vira cover-image; corrompida gera aviso e capa padrão', () => {
@@ -161,40 +167,51 @@ describe('EPUB do Caderno', () => {
     expect(corrompida.arquivos['OEBPS/capa.xhtml']).toContain('class="capa-padrao"');
   });
 
-  test('o JSON inteiro vai no OPF com o marcador do Caderno', () => {
+  test('o EPUB leve leva só a identificação no OPF, sem a cópia', async () => {
     const caderno = cadernoCom(palavras, frases);
-    const opf = montar(caderno).arquivos['OEBPS/content.opf'];
-    expect(opf).toContain(`<meta property="${PROPRIEDADE_CADERNO}">${APP.id}:caderno:v1:`);
-    expect(decodificarCaderno(opf)).toEqual(caderno);
+    const { arquivos } = montar(caderno);
+    const opf = arquivos['OEBPS/content.opf'];
+    expect(opf).toContain(
+      `<meta property="${PROPRIEDADE_CADERNO}">${APP.id}:caderno:v1:leve:${caderno.id}:2:2026-12-05</meta>`
+    );
+    expect(arquivos[ARQUIVO_COPIA_CADERNO]).toBeUndefined();
+    expect(await decodificarCaderno(opf)).toEqual({
+      modo: MODOS_CADERNO.LEVE,
+      identificacao: { id: caderno.id, versaoConteudo: 2, data: '2026-12-05' },
+      caderno: null,
+    });
   });
 
-  test('ida e volta: JSON → EPUB → reabrir com o Caderno idêntico', () => {
+  test('ida e volta: JSON → EPUB completo → reabrir com o Caderno idêntico', async () => {
     const caderno = cadernoCom(palavras, frases, texto);
-    expect(reabrir(caderno)).toEqual({
+    expect(await reabrir(caderno)).toEqual({
       formato: FORMATO_CADERNO,
       id: caderno.id,
       caderno,
       nomeArquivo: 'caderno.epub',
+      arquivo: MODOS_CADERNO.COMPLETO,
+      identificacao: { id: caderno.id, versaoConteudo: 3, data: '2026-12-05' },
     });
   });
 
-  test('EPUB com Caderno de outra versão é recusado', () => {
+  test('EPUB com Caderno de outra versão é recusado', async () => {
     const { arquivos } = montar(cadernoCom(palavras));
     arquivos['OEBPS/content.opf'] = arquivos['OEBPS/content.opf'].replace(
-      /caderno:v1:[A-Za-z0-9+/=]+/,
+      /caderno:v1:[A-Za-z0-9+/=:._-]+/,
       'caderno:v2:e30='
     );
     const entradas = Object.fromEntries(
       Object.entries(arquivos).map(([c, v]) => [c, typeof v === 'string' ? fflate.strToU8(v) : v])
     );
-    expect(() => interpretarEpub(zipSync(entradas), 'velho.epub', { unzipSync })).toThrow(
+    await expect(interpretarEpub(zipSync(entradas), 'velho.epub', { unzipSync })).rejects.toThrow(
       MENSAGENS_CADERNO.versao
     );
   });
 
   test('a área de EPUB reabre o arquivo escolhido', async () => {
     const caderno = cadernoCom(palavras);
-    const { bytes } = gerarEpubCaderno(caderno, { zipSync });
+    const copia = await copiaCompletaEpub(caderno);
+    const { bytes } = gerarEpubCaderno(caderno, { zipSync, copia });
     const arquivo = new File([bytes], 'c.epub', { type: 'application/epub+zip' });
     const [aberto] = await lerArquivoEpub(arquivo, { carregarZip: async () => fflate });
     expect(aberto.caderno).toEqual(caderno);

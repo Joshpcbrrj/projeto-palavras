@@ -1,10 +1,10 @@
 # Formato do Caderno de Estudos (JSON)
 
-O Caderno de Estudos reúne várias lições de um mesmo assunto, com revisão espaçada por lição. O JSON é a fonte dos dados. O PDF e o EPUB do Caderno (fase P4) vão ser gerados a partir dele, cada um com uma cópia do JSON embutida, então qualquer um dos três arquivos pode ser reenviado ao app para revisar, incrementar ou gerenciar o Caderno. O site não guarda o Caderno: os arquivos só existem no aparelho da pessoa.
+O Caderno de Estudos reúne várias lições de um mesmo assunto, com revisão espaçada por lição. O JSON é a fonte dos dados e o **arquivo principal** do Caderno (Decisão 11). O PDF e o EPUB são gerados a partir dele, para ler e estudar, de um de dois jeitos (fase P10): **leve**, sem a cópia dos dados, baixado junto com o JSON (recomendado), ou **completo**, com a cópia do JSON compactada e protegida por soma de verificação, para quem guarda só o Caderno. O site não guarda o Caderno: os arquivos só existem no aparelho da pessoa.
 
 **Termo:** a interface, o PDF e o EPUB chamam cada parte do Caderno de **lição** (Decisão 10). Os nomes internos continuam com "sessão" até o rebrand (fase Q2): o campo do JSON é `sessoes`, as funções são `incrementarSessao` e semelhantes, e os capítulos do EPUB são `sessao-N.xhtml`. O formato não mudou com a troca do nome.
 
-Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), montagem do conteúdo em [`js/study/caderno-conteudo.js`](../js/study/caderno-conteudo.js), PDF em [`js/pdf/caderno.js`](../js/pdf/caderno.js) e EPUB em [`js/epub/caderno.js`](../js/epub/caderno.js). Os botões de criar, incrementar e revisar vêm nas fases P5 a P8; a geração e a reabertura já existem (P4).
+Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), montagem do conteúdo em [`js/study/caderno-conteudo.js`](../js/study/caderno-conteudo.js), cópia embutida (leve ou completa) em [`js/study/caderno-copia.js`](../js/study/caderno-copia.js), PDF em [`js/pdf/caderno.js`](../js/pdf/caderno.js) e EPUB em [`js/epub/caderno.js`](../js/epub/caderno.js). Os botões de criar, incrementar e revisar vêm nas fases P5 a P8; a geração e a reabertura já existem (P4).
 
 ## Estrutura (versão 1)
 
@@ -14,7 +14,7 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
   "formato": "caderno", // obrigatório
   "versao": 1, // versão do formato; só a atual é aceita
   "versaoConteudo": 3, // começa em 1 e soma 1 a cada incremento
-  "id": "…", // identificador do Caderno (crypto.randomUUID quando disponível)
+  "id": "…", // identificador do Caderno (crypto.randomUUID quando disponível); A-Z, a-z, 0-9, ".", "-" e "_", até 100 caracteres
   "titulo": "Inglês básico", // obrigatório, até 200 caracteres
   "idioma": "en-US", // obrigatório, um dos idiomas de IDIOMAS
   "criador": "Ana", // opcional, até 200 caracteres
@@ -47,15 +47,18 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
 - **Fácil e difícil:** o nível de cada item fica em `conteudo.progresso[k].nivel`: `forte` = fácil, `fraca` = difícil.
 - **Imagem de capa:** só data URL de imagem, para não carregar nada de outro site.
 - **Limites:** arquivo JSON até 20 MB, até 500 lições e até 3650 dias em `diasEstudo`.
+- **Identificador:** o `id` só aceita letras latinas sem acento, números, ponto, hífen e sublinhado, até 100 caracteres (P10). Ele sai como texto visível no PDF e no EPUB, que precisa continuar texto em qualquer idioma. A regra entrou dentro da janela da Decisão 13, antes da criação de Cadernos no app.
 - **Campos do histórico (P9b):** `ultimaRevisao`, `diasEstudo` e `horaCriacao` são obrigatórios na versão 1. Entraram antes da criação de Cadernos no app (Prompt 12), dentro da janela da Decisão 13; ver "Histórico de estudo" abaixo.
 
 ## Relação entre JSON, PDF e EPUB
 
-| Arquivo | Papel                                                                    | Fase |
-| ------- | ------------------------------------------------------------------------ | ---- |
-| JSON    | Fonte dos dados. Sempre oferecido para download.                         | P3   |
-| PDF     | Gerado a partir do JSON, com o JSON inteiro embutido e marcador próprio. | P4a  |
-| EPUB    | Gerado a partir do JSON, com o mesmo conteúdo e o JSON embutido.         | P4b  |
+| Arquivo              | Papel                                                                                               | Fase    |
+| -------------------- | --------------------------------------------------------------------------------------------------- | ------- |
+| JSON                 | Fonte dos dados e arquivo principal. Sempre oferecido para download.                                | P3, P10 |
+| PDF ou EPUB leve     | Para ler e estudar. Só a identificação do Caderno; para revisar no app, abre-se o JSON junto.       | P10     |
+| PDF ou EPUB completo | Para ler e estudar, com a cópia do JSON compactada e a soma SHA-256, para quem guarda só o Caderno. | P4, P10 |
+
+**Dois jeitos de guardar (Decisão 11):** o recomendado é baixar o JSON e o Caderno leve (arquivos menores e um só lugar com os dados). Quem prefere guardar só o Caderno baixa o completo, que reabre no app sozinho enquanto não for convertido nem editado em outros programas.
 
 O arquivo enviado nunca é alterado: cada incremento, revisão ou edição gera uma versão nova para download, com `versaoConteudo` somado e `dataAtualizacao` atualizada.
 
@@ -72,12 +75,13 @@ A montagem dos dados (`montarConteudoCaderno`) é a mesma nos dois formatos, ent
    - **Estudo:** última revisão no app (ou "Nenhuma revisão concluída no app"), sequência atual, recorde, total de dias de estudo e "Estudo interrompido em", quando a sequência está zerada, com a nota "Aberturas do arquivo fora do app não são registradas.".
    - **Revisões:** status do caderno, lições atrasadas, para hoje, próxima revisão futura e, quando o fluxo que gerou o arquivo informa o evento (lição nova ou editada, Prompts 12 e 13), o aviso de revisões pendentes. Sem o evento, o aviso não aparece: o JSON não diz se uma lição acabou de ser editada.
    - **Calendário de estudo** (P9c), a última seção, logo antes do sumário: as últimas 12 semanas completas (a última com a data de geração), um quadrado por dia, montadas uma vez em `montarCalendario`. Cada linha é uma semana, com o mês na primeira linha e na linha em que um mês começa (com o ano na primeira linha e em janeiro), e o cabeçalho com os dias da semana, começando no primeiro dia do idioma da interface. Os dias de estudo levam um "x" (texto Latin-1, legível impresso e sem cor, e lido pela recuperação do Prompt 11); hoje fica em destaque (borda grossa e número em negrito); os dias que ainda não chegaram ficam sem marca. Acima, "Período: de <início> a <fim>"; abaixo, a legenda "x = dia de estudo · em destaque = hoje". As revisões agendadas não entram na grade: as datas ficam no sumário.
-   - As datas saem por extenso, com o dia da semana, no idioma da interface. As seções ficam numa lista: a identificação e os avisos dos arquivos (Prompt 10) entram antes do calendário.
+   - **Arquivos do Caderno** (P10), no rodapé da área de metadados, logo antes do calendário: no Caderno completo, o aviso "Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.", a nota de que o JSON é o arquivo principal e "Para reabrir no app, não converta nem edite este arquivo em outros programas."; no leve, a nota de que ele não tem a cópia dos dados e de que o JSON é o arquivo principal, e "Para revisar no app, abra o JSON deste Caderno.". A seção termina com a **identificação visível**, sem rótulo traduzido e só com caracteres latinos: `aprendendo-palavras · <id> · v<versaoConteudo> · <AAAA-MM-DD>` (data de geração). No PDF ela continua texto em qualquer idioma da interface (o texto fora do Latin-1 é desenhado como imagem), e o texto de página sobrevive a "imprimir como PDF" e a conversões: o Prompt 11 usa essa linha para reconhecer o Caderno quando a cópia embutida se perdeu.
+   - As datas saem por extenso, com o dia da semana, no idioma da interface. As seções ficam numa lista, na ordem: Sobre o Caderno, Estudo, Revisões, Arquivos do Caderno e Calendário de estudo.
    - No PDF, o painel é uma página própria depois da capa, e o calendário ocupa a página seguinte, sozinho, então a grade nunca se divide; no EPUB, o painel e o calendário (uma tabela simples, com o rótulo completo de cada dia em `title`) ficam no capítulo `painel.xhtml`, entre a capa e o sumário na ordem de leitura e com uma entrada no `nav`.
 3. **Sumário** (P9c): cada lição com "Lição {n} · Modo · nome" (a chave `Lição {n}` respeita a ordem de cada idioma, como "第 1 课") e, abaixo, "Revisar em <dia da semana, data completa>". As lições atrasadas e as de hoje, na data de geração, levam uma marca colorida com texto ("Atrasada" ou "Para hoje"), e as duas levam também "Pendente" quando há dia de estudo registrado hoje (`diasEstudo`) e `ultimaRevisao` não é hoje: o dia veio de uma lição nova ou editada, sem revisão. A classificação vem de `marcasRevisao`, que usa `situacaoRevisoes`. A data de criação fica só no cabeçalho de cada lição. No PDF, cada linha é um link interno para a página inicial da lição e mostra o número da página, e as marcas são etiquetas com fundo colorido e o texto em maiúsculas; no EPUB, é o `nav` do livro, com as marcas em `<span class="marca marca-…">` dentro do link, com borda e texto, legíveis sem cor.
 4. **Lições:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Lição N · Modo", título e o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo". O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução). Quando há itens destacados, a legenda é "Revisar: itens destacados precisam de atenção na próxima revisão.", a mesma dos materiais avulsos.
 
-No PDF, a numeração "Página X de N" é aplicada depois da geração completa, e o texto em latim continua selecionável. Russo, japonês, chinês e coreano são desenhados como imagem pelas fontes do sistema (`js/pdf/raster.js`), como nos PDFs avulsos; os dados exatos ficam no JSON embutido. O EPUB guarda todo o texto em XHTML, com `xml:lang` de cada lição.
+No PDF, a numeração "Página X de N" é aplicada depois da geração completa, e o texto em latim continua selecionável. Russo, japonês, chinês e coreano são desenhados como imagem pelas fontes do sistema (`js/pdf/raster.js`), como nos PDFs avulsos; os dados exatos ficam no JSON (e na cópia do Caderno completo). A identificação visível do painel é só latina e continua texto em qualquer idioma. O EPUB guarda todo o texto em XHTML, com `xml:lang` de cada lição.
 
 `gerarDocumentoCaderno` também devolve o mapa de páginas de cada lição (`{ id, numero, inicio, fim }`), que o Gerenciar Caderno (fase P8) vai usar.
 
@@ -87,16 +91,59 @@ O nome dos arquivos é `caderno_<título>_<AAAA-MM-DD>_<HHhMM>.pdf` ou `.epub` (
 
 A capa só aceita imagem embutida (data URL PNG, JPEG ou WebP, até 2 MB). Por isso a geração nunca faz requisição a outro site, e nenhum conteúdo do Caderno sai do navegador. Se a imagem estiver corrompida (base64 inválido ou bytes que não correspondem ao formato declarado), o arquivo é gerado com a capa padrão e a geração devolve um aviso; a falha da imagem nunca impede o PDF ou o EPUB.
 
-## JSON embutido
+## Cópia embutida (P10)
+
+Implementação em [`js/study/caderno-copia.js`](../js/study/caderno-copia.js). O marcador fica:
 
 - **PDF:** nas propriedades do documento (Keywords), como o pacote dos materiais.
 - **EPUB:** no OPF, na propriedade `ap:caderno` (ao lado de onde os materiais usam `ap:pacote`).
 
-Nos dois, o valor é `aprendendo-palavras:caderno:v1:` seguido do JSON em base64 (`codificarCaderno`). O marcador é diferente do dos materiais (`aprendendo-palavras:v3:`), então um Caderno nunca é confundido com um material avulso. Ao reabrir (`decodificarCaderno`), um marcador de outra versão é recusado com a mensagem de versão, sem migração, e o conteúdo passa por `validarCaderno`.
+```text
+aprendendo-palavras:caderno:v1:leve:<id>:<versaoConteudo>:<AAAA-MM-DD>
+aprendendo-palavras:caderno:v1:completo:<id>:<versaoConteudo>:<AAAA-MM-DD>:<sha256>[:<base64>]
+```
+
+- **Leve:** só a identificação (id, `versaoConteudo` e data de geração). Ao reabrir, o app reconhece o Caderno e pede o JSON correspondente.
+- **Completo no PDF:** o JSON compacto do Caderno, compactado com o deflate do fflate (nível 9) e em base64, depois da soma SHA-256 (hexadecimal, pelo `crypto.subtle`) do JSON sem compactação.
+- **Completo no EPUB:** o marcador leva a identificação e a soma, e o JSON vai como arquivo `OEBPS/caderno.json` (declarado no manifesto como `application/json`, fora da ordem de leitura), que o ZIP do EPUB já compacta. Os EPUBs de exemplo passaram no EPUBCheck 5.4.0 sem erros nem avisos (ver "Validação do EPUB").
+
+O marcador é diferente do dos materiais (`aprendendo-palavras:v3:`), então um Caderno nunca é confundido com um material avulso.
+
+| Função                                                                | O que faz                                                                                                              |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `prepararCopiaCaderno(caderno, { modo, formato, hoje, deflateSync })` | Monta a cópia de um formato (`pdf` ou `epub`) no modo `leve` ou `completo`: `{ modo, identificacao, marcador, json }`. |
+| `copiaLeve(caderno, { hoje })`                                        | Cópia do Caderno leve, síncrona (sem soma).                                                                            |
+| `lerMarcadorCaderno(texto)`                                           | Lê o marcador, sem abrir a cópia. `null` sem marcador.                                                                 |
+| `abrirCopiaCaderno(marcador, { json, inflateSync })`                  | Leve: devolve só a identificação. Completo: descompacta, confere a soma e a identificação e valida o Caderno.          |
+| `decodificarCaderno(texto, opcoes)`                                   | `lerMarcadorCaderno` e `abrirCopiaCaderno` de uma vez.                                                                 |
+| `textoIdentificacao` e `lerIdentificacaoVisivel`                      | Escrevem e leem a identificação visível do painel.                                                                     |
+
+**Reabertura:**
+
+- Marcador de outra versão: recusado com a mensagem de versão, sem migração.
+- Soma diferente (cópia editada ou corrompida) ou identificação que não bate com o JSON da cópia: recusado com "A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.".
+- Cópia ausente (marcador completo sem os dados, EPUB sem `caderno.json`, ou arquivo sem marcador mas com a identificação visível no texto, como um PDF impresso de novo ou um EPUB convertido): recusado com "Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.". A recuperação a partir das lições é o Prompt 11.
+- Uma cópia que descompacta para mais de 20 MB é recusada sem esgotar a memória (o deflate escreve num espaço fixo de 20 MB).
+- Caderno leve sozinho: entra na lista "Cadernos abertos" como "Aguardando o JSON", com o aviso "Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.". Quando o JSON do mesmo `id` é aberto, antes ou depois, o leve deixa de aguardar e fica registrado como um dos arquivos daquele Caderno (`js/study/cadernos-abertos.js`).
 
 ### Teto medido
 
-Medição em Node (jsPDF 4.2.1, pdf.js e fflate dos testes), com lições de texto longo em inglês:
+**P10 (3.19.0), leve e completo.** Medição em Node (jsPDF 4.2.1, pdf.js e fflate 0.8.3 dos testes), com os mesmos tamanhos de Caderno do Prompt 5 e lições de texto em inglês com vocabulário variado (gerado com semente fixa, menos repetitivo que o texto da medição anterior, por isso o número de páginas é maior). A coluna "PDF antes" é o mesmo Caderno com a cópia do formato anterior (JSON inteiro em base64, sem compactação):
+
+| Caderno                  | JSON    | PDF antes | PDF leve | PDF completo | EPUB leve | EPUB completo | Páginas | Gerar PDF (leve / completo) | Reabrir PDF completo |
+| ------------------------ | ------- | --------- | -------- | ------------ | --------- | ------------- | ------- | --------------------------- | -------------------- |
+| 50 lições × 20 mil car.  | 1,0 MB  | 2,2 MB    | 0,9 MB   | 1,3 MB       | 0,3 MB    | 0,6 MB        | 558     | 2,1 s / 2,2 s               | 0,1 s                |
+| 50 lições × 80 mil car.  | 3,9 MB  | 8,7 MB    | 3,5 MB   | 4,9 MB       | 1,1 MB    | 2,2 MB        | 2.058   | 8,0 s / 8,4 s               | 0,4 s                |
+| 200 lições × 80 mil car. | 15,6 MB | 34,6 MB   | 13,9 MB  | 19,5 MB      | 4,6 MB    | 8,8 MB        | 8.222   | 51,7 s / 72,1 s             | 4,3 s                |
+| 500 lições × 38 mil car. | 18,7 MB | 41,7 MB   | 16,9 MB  | 23,7 MB      | 5,8 MB    | 10,9 MB       | 10.045  | 38,2 s / 62,3 s             | 3,3 s                |
+
+- Nos quatro casos, o PDF e o EPUB completos reabriram com o JSON idêntico, e os leves reabriram pedindo o JSON.
+- No teto (500 lições), o PDF completo ficou 43% menor que antes (23,7 MB contra 41,7 MB), e o leve, 59% menor (16,9 MB). A cópia compactada ocupa cerca de 35% do JSON; antes, em base64, ocupava 133%.
+- O EPUB completo é cerca do dobro do leve, porque a cópia do JSON repete o texto das lições; o leve só tem o XHTML.
+- O teto efetivo continua sendo o limite do formato do Caderno (20 MB de JSON). `prepararCopiaCaderno` e `serializarCaderno` recusam um Caderno acima disso, para que todo arquivo gerado possa ser reaberto. A mensagem na tela e o download do JSON nesse caso entram com os botões da fase P5 (aviso de P7).
+- Em celulares, a geração de um Caderno de milhares de páginas pode ser lenta ou esgotar a memória; isso ainda não foi medido em aparelhos reais.
+
+**P4 (antes da P10), para comparação:** JSON inteiro em base64 no PDF e no OPF do EPUB, com lições de texto longo e repetitivo em inglês.
 
 | Caderno                  | JSON    | PDF     | Páginas | Gerar PDF | Reabrir PDF | EPUB   | Reabriu igual |
 | ------------------------ | ------- | ------- | ------- | --------- | ----------- | ------ | ------------- |
@@ -105,18 +152,13 @@ Medição em Node (jsPDF 4.2.1, pdf.js e fflate dos testes), com lições de tex
 | 200 lições × 80 mil car. | 15,5 MB | 26,4 MB | 5.814   | 20,7 s    | 3,7 s       | 0,4 MB | PDF e EPUB    |
 | 500 lições × 38 mil car. | 18,5 MB | 31,7 MB | 7.033   | 25,7 s    | 4,7 s       | 0,8 MB | PDF e EPUB    |
 
-- Os dois formatos guardaram e devolveram o JSON inteiro em todos os casos, até perto do limite do próprio formato do Caderno (20 MB de JSON). O teto efetivo é esse limite, e não o PDF ou o EPUB.
-- O EPUB comporta mais com folga: é compactado (o texto repetido do teste comprime muito; texto real comprime menos), enquanto no PDF o JSON vai em base64 sem compressão e o arquivo cresce cerca de 1,7 vez o JSON.
-- `codificarCaderno` e `serializarCaderno` recusam um Caderno acima de 20 MB, para que todo arquivo gerado possa ser reaberto. A mensagem na tela e o download do JSON nesse caso entram com os botões da fase P5 (aviso de P7).
-- Em celulares, a geração de um Caderno de milhares de páginas pode ser lenta ou esgotar a memória; isso ainda não foi medido em aparelhos reais.
-
 ### Validação do EPUB
 
-Seis EPUBs de exemplo passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos: Caderno completo com imagem de capa (palavras com favoritos, fonte e tradução, frases e texto com marcações), Caderno em japonês sem capa e Caderno com 61 lições, cada um com rótulos em português e em japonês. No sumário (`nav`), o modo, a data de revisão e as marcas de cada lição ficam dentro do link, como o padrão EPUB exige.
+Na P10, oito EPUBs de exemplo (leve e completo, com a interface em português, japonês, russo e chinês; o completo com `OEBPS/caderno.json`) passaram no EPUBCheck 5.4.0 sem erros nem avisos. Antes, na P4, seis EPUBs de exemplo passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos: Caderno completo com imagem de capa (palavras com favoritos, fonte e tradução, frases e texto com marcações), Caderno em japonês sem capa e Caderno com 61 lições, cada um com rótulos em português e em japonês. No sumário (`nav`), o modo, a data de revisão e as marcas de cada lição ficam dentro do link, como o padrão EPUB exige.
 
 ## Reabrir
 
-A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria, "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Cada Caderno mostra também, calculados com a data de hoje (e não com a data em que o arquivo foi gerado): "Hoje você precisa revisar X lições", com as atrasadas incluídas ("3 lições, 1 delas atrasada"), ou "Hoje não tem nada para revisar"; a sequência atual, o recorde e o status do caderno. Logo abaixo, sempre visível enquanto o Caderno está aberto, fica o calendário de estudo (P9c), com as mesmas 12 semanas do PDF e do EPUB calculadas com a data de hoje, e "Próxima revisão: <data>". Cada dia tem um rótulo para leitores de tela ("quinta-feira, 3 de dezembro de 2026: estudou" ou "não estudou"; hoje com `aria-current="date"`), o calendário usa os tokens de `css/base.css` (tema escuro) e cabe na largura do celular. Os textos do calendário já saem no idioma da interface e o bloco é redesenhado quando o idioma muda. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
+A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria (o Caderno leve sozinho aparece "Aguardando o JSON"; ver "Cópia embutida"), "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Cada Caderno mostra também, calculados com a data de hoje (e não com a data em que o arquivo foi gerado): "Hoje você precisa revisar X lições", com as atrasadas incluídas ("3 lições, 1 delas atrasada"), ou "Hoje não tem nada para revisar"; a sequência atual, o recorde e o status do caderno. Logo abaixo, sempre visível enquanto o Caderno está aberto, fica o calendário de estudo (P9c), com as mesmas 12 semanas do PDF e do EPUB calculadas com a data de hoje, e "Próxima revisão: <data>". Cada dia tem um rótulo para leitores de tela ("quinta-feira, 3 de dezembro de 2026: estudou" ou "não estudou"; hoje com `aria-current="date"`), o calendário usa os tokens de `css/base.css` (tema escuro) e cabe na largura do celular. Os textos do calendário já saem no idioma da interface e o bloco é redesenhado quando o idioma muda. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
 
 ## Histórico de estudo (P9b)
 

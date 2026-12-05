@@ -4,15 +4,17 @@
  * Mesmas informações e mesma ordem do PDF do Caderno: capa, painel de estudo (P9b) com o
  * calendário de estudo (P9c), sumário do livro (`nav`, com datas e marcas) e um
  * capítulo por sessão, com o cabeçalho de revisão e o mesmo conteúdo dos EPUBs avulsos.
- * A montagem dos dados é a de `js/study/caderno-conteudo.js`. O JSON inteiro do Caderno
- * vai no OPF (propriedade `ap:caderno`), com o marcador próprio do Caderno (P4c).
+ * A montagem dos dados é a de `js/study/caderno-conteudo.js`. O marcador do Caderno vai
+ * no OPF (propriedade `ap:caderno`): no Caderno leve, só a identificação; no completo, a
+ * identificação e a soma de verificação, com a cópia do JSON no arquivo
+ * `OEBPS/caderno.json`, que o ZIP do EPUB compacta (P10, `js/study/caderno-copia.js`).
  */
 
 import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
 import { baixarArquivo, html } from '../core/dom.js';
 import { formatarDataCurta } from '../core/utils.js';
 import { traduzir } from '../services/i18n.js';
-import { codificarCaderno } from '../study/caderno.js';
+import { MODOS_CADERNO, copiaLeve, prepararCopiaCaderno } from '../study/caderno-copia.js';
 import { bytesDaCapa, montarConteudoCaderno, nomeBaseCaderno } from '../study/caderno-conteudo.js';
 import {
   CONTAINER,
@@ -32,8 +34,10 @@ import {
 } from './exporter.js';
 import { obterFflate } from './libs.js';
 
-/** Propriedade do OPF que guarda o Caderno. */
+/** Propriedade do OPF que guarda o marcador do Caderno. */
 export const PROPRIEDADE_CADERNO = 'ap:caderno';
+/** Arquivo do pacote com a cópia do JSON no Caderno completo (P10). */
+export const ARQUIVO_COPIA_CADERNO = 'OEBPS/caderno.json';
 
 /** Avisos devolvidos pela geração; nenhum deles impede o EPUB. */
 export const AVISOS_CADERNO_EPUB = Object.freeze({
@@ -66,6 +70,7 @@ table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
 .painel-aviso { color: #6d28d9; font-weight: bold; }
 .painel h2 { color: #6d28d9; font-size: 0.9em; letter-spacing: 0.05em; margin: 1.2em 0 0.4em; }
 .painel ul { list-style: none; padding-left: 0; margin: 0; }
+.painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; word-break: break-all; }
 `;
 
 const EXTENSOES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
@@ -149,7 +154,7 @@ function corpoPainel(painel, ref) {
 <p class="painel-nota">${painel.nota}</p>
 ${painel.secoes.map(
   (secao) => html`<h2>${maiusculas(secao.titulo, ref)}</h2>
-${corpoSecaoPainel(secao)}${secao.avisos.map((aviso) => html`<p class="painel-aviso">${aviso}</p>\n`)}${secao.notas.map((nota) => html`<p class="painel-nota">${nota}</p>\n`)}`
+${corpoSecaoPainel(secao)}${secao.avisos.map((aviso) => html`<p class="painel-aviso">${aviso}</p>\n`)}${secao.notas.map((nota) => html`<p class="painel-nota">${nota}</p>\n`)}${secao.identificacao ? html`<p class="painel-id">${secao.identificacao}</p>\n` : ''}`
 )}</section>`;
 }
 
@@ -198,7 +203,7 @@ ${conteudo.sessoes.map(
   });
 }
 
-function documentoOpf(conteudo, capitulos, imagem, ref, hoje) {
+function documentoOpf(conteudo, capitulos, imagem, ref, hoje, copia) {
   const agora = dataEpub(hoje);
   return html`<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${conteudo.idioma}" prefix="${PREFIXO_EPUB}">
@@ -211,12 +216,12 @@ function documentoOpf(conteudo, capitulos, imagem, ref, hoje) {
 <dc:subject>${APP.nome} - ${rotulo('Caderno de Estudos', ref)}</dc:subject>
 <dc:date>${agora}</dc:date>
 <meta property="dcterms:modified">${agora}</meta>
-<meta property="${PROPRIEDADE_CADERNO}">${codificarCaderno(conteudo.caderno)}</meta>
+<meta property="${PROPRIEDADE_CADERNO}">${copia.marcador}</meta>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 <item id="estilo" href="estilo.css" media-type="text/css"/>
-${imagem ? html`<item id="capa-imagem" href="${imagem.arquivo}" media-type="${imagem.mime}" properties="cover-image"/>\n` : ''}${capitulos.map(
+${imagem ? html`<item id="capa-imagem" href="${imagem.arquivo}" media-type="${imagem.mime}" properties="cover-image"/>\n` : ''}${copia.json ? html`<item id="caderno-dados" href="caderno.json" media-type="application/json"/>\n` : ''}${capitulos.map(
     (capitulo) =>
       html`<item id="${capitulo.id}" href="${capitulo.arquivo}" media-type="application/xhtml+xml"/>\n`
   )}</manifest>
@@ -236,14 +241,16 @@ ${capitulos.slice(2).map((capitulo) => html`<itemref idref="${capitulo.id}"/>\n`
  * @param {Date} [opcoes.hoje]
  * @param {string} [opcoes.idiomaInterface]
  * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
+ * @param {object} [opcoes.copia] cópia preparada por `prepararCopiaCaderno` (formato
+ *   `epub`); sem ela, o EPUB sai leve, com a identificação gerada em `hoje`
  * @returns {{arquivos: Record<string, string|Uint8Array>, avisos: string[]}}
  *   caminho → conteúdo, com o `mimetype` primeiro
  */
 export function montarArquivosEpubCaderno(
   caderno,
-  { hoje = new Date(), idiomaInterface, evento } = {}
+  { hoje = new Date(), idiomaInterface, evento, copia = copiaLeve(caderno, { hoje }) } = {}
 ) {
-  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface, hoje, evento });
+  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface, hoje, evento, copia });
   const ref = { idiomaInterface: conteudo.idiomaInterface };
   const avisos = [];
 
@@ -288,7 +295,7 @@ export function montarArquivosEpubCaderno(
   const textos = {
     mimetype: TIPO_MIME_EPUB,
     'META-INF/container.xml': CONTAINER,
-    'OEBPS/content.opf': String(documentoOpf(conteudo, capitulos, imagem, ref, hoje)),
+    'OEBPS/content.opf': String(documentoOpf(conteudo, capitulos, imagem, ref, hoje, copia)),
     'OEBPS/nav.xhtml': String(documentoNav(conteudo, ref)),
     'OEBPS/estilo.css': ESTILO + ESTILO_CADERNO,
   };
@@ -298,6 +305,8 @@ export function montarArquivosEpubCaderno(
   const arquivos = {};
   for (const [caminho, texto] of Object.entries(textos)) arquivos[caminho] = limparXml(texto);
   if (imagem) arquivos[`OEBPS/${imagem.arquivo}`] = imagem.bytes;
+  // O JSON vai como está: a soma do marcador confere estes mesmos bytes.
+  if (copia.json) arquivos[ARQUIVO_COPIA_CADERNO] = copia.json;
   return { arquivos, avisos };
 }
 
@@ -307,12 +316,13 @@ export function montarArquivosEpubCaderno(
  */
 export function gerarEpubCaderno(
   caderno,
-  { zipSync, hoje = new Date(), idiomaInterface, evento } = {}
+  { zipSync, hoje = new Date(), idiomaInterface, evento, copia } = {}
 ) {
   const { arquivos, avisos } = montarArquivosEpubCaderno(caderno, {
     hoje,
     idiomaInterface,
     evento,
+    ...(copia ? { copia } : {}),
   });
   const codificador = new TextEncoder();
   const entradas = {};
@@ -324,13 +334,45 @@ export function gerarEpubCaderno(
 }
 
 /**
- * Gera e baixa o EPUB do Caderno.
+ * Gera os bytes do EPUB do Caderno no modo escolhido (leve ou completo).
+ * @param {object} caderno
+ * @param {object} [opcoes]
+ * @param {string} [opcoes.modo] `MODOS_CADERNO.LEVE` (padrão) ou `MODOS_CADERNO.COMPLETO`
+ * @returns {Promise<{bytes: Uint8Array, avisos: string[], copia: object}>}
+ */
+export async function gerarArquivoEpubCaderno(
+  caderno,
+  {
+    modo = MODOS_CADERNO.LEVE,
+    hoje = new Date(),
+    idiomaInterface,
+    evento,
+    carregarZip = obterFflate,
+  } = {}
+) {
+  const [{ zipSync }, copia] = await Promise.all([
+    carregarZip(),
+    prepararCopiaCaderno(caderno, { modo, formato: 'epub', hoje }),
+  ]);
+  const { bytes, avisos } = gerarEpubCaderno(caderno, {
+    zipSync,
+    hoje,
+    idiomaInterface,
+    evento,
+    copia,
+  });
+  return { bytes, avisos, copia };
+}
+
+/**
+ * Gera e baixa o EPUB do Caderno no modo escolhido.
  * @returns {Promise<{nome: string, avisos: string[]}>}
  */
 export async function exportarEpubCaderno(
   caderno,
   {
     nomeArquivo,
+    modo = MODOS_CADERNO.LEVE,
     hoje = new Date(),
     idiomaInterface,
     evento,
@@ -338,8 +380,13 @@ export async function exportarEpubCaderno(
     baixar = baixarArquivo,
   } = {}
 ) {
-  const { zipSync } = await carregarZip();
-  const { bytes, avisos } = gerarEpubCaderno(caderno, { zipSync, hoje, idiomaInterface, evento });
+  const { bytes, avisos } = await gerarArquivoEpubCaderno(caderno, {
+    modo,
+    hoje,
+    idiomaInterface,
+    evento,
+    carregarZip,
+  });
   const nome = nomeArquivo || `${nomeBaseCaderno(caderno, hoje)}.epub`;
   try {
     baixar(new Blob([bytes], { type: TIPO_MIME_EPUB }), nome);

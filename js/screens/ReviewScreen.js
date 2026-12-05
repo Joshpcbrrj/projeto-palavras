@@ -12,7 +12,8 @@ import { montarCalendario } from '../study/caderno-conteudo.js';
 import { traduzir } from '../services/i18n.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
-import { FORMATO_CADERNO } from '../study/caderno.js';
+import { FORMATO_CADERNO, MENSAGENS_CADERNO } from '../study/caderno.js';
+import { registrarCadernoAberto } from '../study/cadernos-abertos.js';
 import {
   mensagemRevisoesHoje,
   recordeSequencia,
@@ -52,6 +53,8 @@ const ICONES = { [TIPOS.PALAVRAS]: '📖', [TIPOS.FRASES]: '💬', [TIPOS.TEXTO]
 let materiaisAbertos = [];
 // Cadernos de Estudos abertos (JSON, PDF ou EPUB), separados dos materiais avulsos.
 let cadernosAbertos = [];
+// Cadernos leves (PDF ou EPUB sem a cópia dos dados) aguardando o JSON do mesmo Caderno.
+let cadernosLeves = [];
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
 const idiomaAtual = () => settings.get('idiomaInterface') || IDIOMA_INTERFACE_PADRAO;
@@ -188,7 +191,7 @@ export class ReviewScreen {
   }
 
   htmlMateriais() {
-    if (!materiaisAbertos.length && !cadernosAbertos.length) {
+    if (!materiaisAbertos.length && !cadernosAbertos.length && !cadernosLeves.length) {
       return html`<div class="cartao">
         ${estadoVazio({
           icone: '🗂️',
@@ -208,13 +211,14 @@ export class ReviewScreen {
    * (consultar e revisar vêm na fase P6).
    */
   htmlCadernos() {
-    if (!cadernosAbertos.length) return '';
+    const total = cadernosAbertos.length + cadernosLeves.length;
+    if (!total) return '';
     const hoje = new Date();
     const dias = (rotulo, n) => (n === 1 ? `${rotulo}: 1 dia` : `${rotulo}: ${n} dias`);
     return html`
       <div class="cartao">
         <div class="secao__cabecalho">
-          <h3 class="secao__titulo">📓 Cadernos abertos (${cadernosAbertos.length})</h3>
+          <h3 class="secao__titulo">📓 Cadernos abertos (${total})</h3>
           <div class="acoes">
             <button type="button" class="btn btn--fantasma btn--pequeno" id="btnLimparCadernos">
               ✕ Limpar cadernos
@@ -263,9 +267,28 @@ export class ReviewScreen {
               </div>
             </li>`;
           })}
+          ${cadernosLeves.map((leve) => this.htmlCadernoLeve(leve))}
         </ul>
       </div>
     `;
+  }
+
+  /** Caderno leve aberto sem o JSON: depende do JSON, então a tela pede o arquivo. */
+  htmlCadernoLeve({ nomeArquivo, identificacao }) {
+    return html`<li class="material material--caderno" data-caderno-leve>
+      <div class="material__icone" aria-hidden="true">📓</div>
+      <div class="material__info">
+        <p class="material__titulo" data-i18n-ignore>${nomeArquivo}</p>
+        <p class="material__meta">
+          <span>Versão ${identificacao.versaoConteudo}</span> ·
+          <span data-i18n-ignore>${identificacao.id}</span>
+        </p>
+        <p class="material__selos">
+          <span class="selo selo--aviso">Aguardando o JSON</span>
+        </p>
+        <p class="material__revisoes"><strong>${MENSAGENS_CADERNO.dependeDoJson}</strong></p>
+      </div>
+    </li>`;
   }
 
   htmlListaMateriais() {
@@ -582,6 +605,7 @@ export class ReviewScreen {
       }
       if (botao.id === 'btnLimparCadernos') {
         cadernosAbertos = [];
+        cadernosLeves = [];
         this.atualizarLista();
         return;
       }
@@ -709,7 +733,10 @@ export class ReviewScreen {
         const materiais = await ler(arquivo);
         for (const material of materiais) {
           if (material.formato === FORMATO_CADERNO) {
-            cadernosAbertos = [...cadernosAbertos.filter((c) => c.id !== material.id), material];
+            ({ cadernos: cadernosAbertos, leves: cadernosLeves } = registrarCadernoAberto(
+              { cadernos: cadernosAbertos, leves: cadernosLeves },
+              material
+            ));
             abertos++;
             continue;
           }
@@ -727,6 +754,8 @@ export class ReviewScreen {
     status.textContent = '';
     this.atualizarLista();
     if (abertos) toast.sucesso(abertos === 1 ? 'Arquivo aberto.' : `${abertos} arquivos abertos.`);
+    // Caderno leve sem o JSON correspondente, depois de abrir todos os arquivos escolhidos.
+    if (cadernosLeves.length) toast.aviso(MENSAGENS_CADERNO.dependeDoJson);
     erros.forEach((mensagem) => toast.erro(mensagem));
   }
 
@@ -818,4 +847,5 @@ export class ReviewScreen {
 export function _limparMateriaisAbertos() {
   materiaisAbertos = [];
   cadernosAbertos = [];
+  cadernosLeves = [];
 }

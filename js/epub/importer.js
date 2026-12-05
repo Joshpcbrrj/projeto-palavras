@@ -12,8 +12,14 @@
 import { IDIOMAS } from '../config.js';
 import { lerBytesDoArquivo } from '../core/dom.js';
 import { decodificarPacote, validarPacote } from '../pdf/format.js';
-import { ErroImportacao, ORIGENS, entradaCaderno, interpretarTexto } from '../pdf/importer.js';
-import { decodificarCaderno } from '../study/caderno.js';
+import {
+  ErroImportacao,
+  ORIGENS,
+  abrirEntradaCaderno,
+  interpretarTexto,
+  recusarCadernoSemCopia,
+} from '../pdf/importer.js';
+import { lerMarcadorCaderno } from '../study/caderno-copia.js';
 import { combinarIdiomas, detectarIdioma } from '../text/idioma.js';
 import { obterFflate } from './libs.js';
 import { TIPO_MIME_EPUB } from './exporter.js';
@@ -21,6 +27,8 @@ import { TIPO_MIME_EPUB } from './exporter.js';
 const NS_DC = 'http://purl.org/dc/elements/1.1/';
 const NS_OPS = 'http://www.idpf.org/2007/ops';
 const TEXTUAIS = /\.(xml|opf|ncx|x?html?)$/i;
+/** Cópia do JSON no EPUB do Caderno completo (P10), ao lado do OPF. */
+const COPIA_CADERNO = 'caderno.json';
 const IGNORADOS = new Set(['head', 'script', 'style', 'template', 'svg', 'math', 'rt', 'rp']);
 const BLOCOS = new Set([
   'address',
@@ -190,7 +198,10 @@ export function idiomaDoEpub(codigo) {
 function descompactar(bytes, nomeArquivo, unzipSync) {
   try {
     return unzipSync(bytes, {
-      filter: (arquivo) => TEXTUAIS.test(arquivo.name) || arquivo.name === 'mimetype',
+      filter: (arquivo) =>
+        TEXTUAIS.test(arquivo.name) ||
+        arquivo.name === 'mimetype' ||
+        arquivo.name.split('/').pop() === COPIA_CADERNO,
     });
   } catch {
     throw new ErroImportacao(
@@ -200,17 +211,21 @@ function descompactar(bytes, nomeArquivo, unzipSync) {
 }
 
 /**
- * Abre um EPUB e devolve o material.
+ * Abre um EPUB e devolve o material (ou a entrada do Caderno). Assíncrona por causa da
+ * soma de verificação do Caderno completo (`crypto.subtle`).
  * @param {Uint8Array} bytes
  * @param {string} nomeArquivo
  * @param {object} opcoes
  * @param {Function} opcoes.unzipSync função `unzipSync` do fflate
+ * @returns {Promise<object>}
  */
-export function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
+export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   const binarios = descompactar(bytes, nomeArquivo, unzipSync);
   const decodificador = new TextDecoder();
   const arquivos = Object.fromEntries(
-    Object.entries(binarios).map(([caminho, dados]) => [caminho, decodificador.decode(dados)])
+    Object.entries(binarios)
+      .filter(([caminho]) => !caminho.endsWith(`/${COPIA_CADERNO}`))
+      .map(([caminho, dados]) => [caminho, decodificador.decode(dados)])
   );
   const invalido = () =>
     new ErroImportacao(`"${nomeArquivo}" não é um EPUB válido (estrutura não reconhecida).`);
@@ -221,9 +236,13 @@ export function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   const opf = caminhoOpf && arquivos[caminhoOpf];
   if (!opf) throw invalido();
 
-  // Caderno de Estudos: marcador próprio, verificado antes do pacote de material.
-  const caderno = decodificarCaderno(opf);
-  if (caderno) return entradaCaderno(caderno, nomeArquivo);
+  // Caderno de Estudos: marcador próprio, verificado antes do pacote de material. No
+  // completo, a cópia é o arquivo caderno.json, conferido byte a byte pela soma.
+  const marcador = lerMarcadorCaderno(opf);
+  if (marcador) {
+    const json = binarios[resolverCaminho(caminhoOpf, COPIA_CADERNO)] || null;
+    return abrirEntradaCaderno(marcador, nomeArquivo, { json });
+  }
 
   // 1. Pacote embutido pelo app: o mesmo dado que o PDF guarda nas propriedades.
   const pacote = decodificarPacote(opf);
@@ -267,6 +286,7 @@ export function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   if (!texto.trim()) {
     throw new ErroImportacao(`"${nomeArquivo}" não tem texto legível (pode conter só imagens).`);
   }
+  recusarCadernoSemCopia(texto);
 
   const material = interpretarTexto(texto, nomeArquivo);
   if (material.origem !== ORIGENS.TEXTO_LIVRE) return material;
@@ -300,5 +320,5 @@ export async function lerArquivoEpub(arquivo, { carregarZip = obterFflate } = {}
     );
   }
   const [buffer, { unzipSync }] = await Promise.all([lerBytesDoArquivo(arquivo), carregarZip()]);
-  return [interpretarEpub(new Uint8Array(buffer), nome, { unzipSync })];
+  return [await interpretarEpub(new Uint8Array(buffer), nome, { unzipSync })];
 }

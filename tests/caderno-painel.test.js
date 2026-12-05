@@ -23,6 +23,7 @@ import {
 import { montarConteudoCaderno, montarPainel } from '../js/study/caderno-conteudo.js';
 import { EVENTOS_ESTUDO, STATUS_CADERNO } from '../js/study/caderno-estudo.js';
 import { PALAVRA_ANTIGA } from './helpers/licao.js';
+import { copiaCompletaEpub, copiaCompletaPdf } from './helpers/caderno-copia.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
@@ -61,7 +62,13 @@ const textosDoPainel = (p) => [
   p.nota,
   ...p.secoes
     .filter((s) => !s.calendario)
-    .flatMap((s) => [s.titulo.toLocaleUpperCase(), ...linhas(s), ...s.avisos, ...s.notas]),
+    .flatMap((s) => [
+      s.titulo.toLocaleUpperCase(),
+      ...linhas(s),
+      ...s.avisos,
+      ...s.notas,
+      ...(s.identificacao ? [s.identificacao] : []),
+    ]),
 ];
 
 function esperarEmOrdem(texto, trechos) {
@@ -93,13 +100,20 @@ function gerarPdf(caderno, opcoes = {}) {
 const xhtmlParaTexto = (xhtml) => xhtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 describe('montarPainel', () => {
-  test('quatro seções na ordem: Caderno, estudo, revisões e calendário', () => {
+  test('cinco seções na ordem: Caderno, estudo, revisões, arquivos e calendário', () => {
     const p = painel(cadernoBase({ ultimaRevisao: '2026-12-03' }));
     expect(p.titulo).toBe('Painel de estudo');
     expect(p.situacaoEm).toBe('Situação em quinta-feira, 3 de dezembro de 2026');
     expect(p.nota).toBe('O arquivo não se atualiza sozinho: as informações valem para essa data.');
-    expect(p.secoes.map((s) => s.id)).toEqual(['caderno', 'estudo', 'revisoes', 'calendario']);
-    expect(p.secoes[3].titulo).toBe('Calendário de estudo');
+    expect(p.secoes.map((s) => s.id)).toEqual([
+      'caderno',
+      'estudo',
+      'revisoes',
+      'arquivos',
+      'calendario',
+    ]);
+    expect(p.secoes[3].titulo).toBe('Arquivos do Caderno');
+    expect(p.secoes[4].titulo).toBe('Calendário de estudo');
     const [caderno, estudo, revisoes] = p.secoes;
     expect(linhas(caderno)).toEqual([
       'Criado em: terça-feira, 1 de dezembro de 2026',
@@ -247,16 +261,23 @@ describe('painel no PDF e no EPUB', () => {
   });
 
   test('ida e volta: JSON → PDF e EPUB → reabrir com o Caderno idêntico', async () => {
-    const pdf = await interpretarPdf(gerarPdf(caderno, opcoes), 'c.pdf', pdfjsLib);
+    const copiaPdf = await copiaCompletaPdf(caderno, dia(3));
+    const pdf = await interpretarPdf(
+      gerarPdf(caderno, { ...opcoes, copia: copiaPdf }),
+      'c.pdf',
+      pdfjsLib,
+      { carregarZip: async () => fflate }
+    );
     expect(pdf.caderno).toEqual(caderno);
     const { bytes } = gerarEpubCaderno(caderno, {
       zipSync: fflate.zipSync,
       hoje: dia(3),
+      copia: await copiaCompletaEpub(caderno, dia(3)),
       ...opcoes,
     });
     // O importador de EPUB lê o OPF com o DOMParser, que o ambiente node não tem.
     globalThis.DOMParser ??= new JSDOM().window.DOMParser;
-    const epub = interpretarEpub(bytes, 'c.epub', { unzipSync: fflate.unzipSync });
+    const epub = await interpretarEpub(bytes, 'c.epub', { unzipSync: fflate.unzipSync });
     expect(epub.caderno).toEqual(caderno);
     expect(epub.caderno.diasEstudo).toEqual(['2026-12-01', '2026-12-02', '2026-12-03']);
     expect(epub.caderno.ultimaRevisao).toBe('2026-12-03');
