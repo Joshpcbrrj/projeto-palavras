@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Aprendendo Palavras",
   "short_name": "Palavras",
-  "description": "Aprenda inglês de forma simples: crie textos no seu nível e baixe o kit de estudo (PDF com tradução + MP3).",
+  "description": "Estude palavras, frases e textos próprios com áudio e exporte PDFs e EPUBs para revisar.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
