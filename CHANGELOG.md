@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.15.1] - 2026-12-04
+
+### Alterado
+
+- Plano de melhorias: hiragana e katakana no japonês (Decisão 18). A leitura em kana entra na fonética do modo Palavras (fase P11, Prompts 19 e 20), e a escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) ganha a fase P13 (Prompt 21). Os prompts seguintes passam a 22 a 32.
+
 ## [3.15.0] - 2026-12-04
 
 ### Alterado
