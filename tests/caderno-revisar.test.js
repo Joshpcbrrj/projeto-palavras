@@ -10,10 +10,25 @@ vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   obterFflate: async () => fflate,
 }));
 
+// pdf.js de mentira: devolve só as propriedades do PDF, onde fica o JSON do Caderno (a
+// leitura do PDF de verdade tem testes em caderno-pdf.test.js).
+const pdfFalso = vi.hoisted(() => ({ keywords: '' }));
+vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  obterPdfJs: async () => ({
+    getDocument: () => ({
+      promise: Promise.resolve({
+        getMetadata: async () => ({ info: { Keywords: pdfFalso.keywords } }),
+      }),
+    }),
+  }),
+}));
+
 const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
 const { TIPOS } = await import('../js/config.js');
-const { MENSAGENS_CADERNO, criarNovoCaderno, incrementarSessao } =
+const { MENSAGENS_CADERNO, codificarCaderno, criarNovoCaderno, incrementarSessao } =
   await import('../js/study/caderno.js');
+const { settings } = await import('../js/services/settings.js');
 const { gerarEpubCaderno } = await import('../js/epub/caderno.js');
 const { criarPacote } = await import('../js/pdf/format.js');
 const { toast } = await import('../js/ui/toast.js');
@@ -172,6 +187,112 @@ describe('Cadernos abertos', () => {
       } finally {
         aplicarIdiomaInterface('pt-BR');
       }
+    });
+  });
+
+  describe('calendário de estudo, sempre visível com o Caderno aberto', () => {
+    // Estudo em 3 e 4 de dezembro; aberto no sábado, 5 de dezembro de 2026.
+    const HOJE = new Date(2026, 11, 5, 10);
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(HOJE);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    const calendario = () => raiz.querySelector('[data-calendario-caderno]');
+    const esperarCalendario = () => vi.waitFor(() => expect(calendario()).not.toBeNull());
+
+    const conferir = () => {
+      const bloco = calendario();
+      expect(bloco.textContent).toContain('Calendário de estudo');
+      expect(bloco.hasAttribute('data-i18n-ignore')).toBe(true);
+      const dias = bloco.querySelectorAll('td.calendario-estudo__dia');
+      expect(dias).toHaveLength(84);
+      expect(bloco.querySelectorAll('th[scope="col"]')).toHaveLength(7);
+      const estudados = bloco.querySelectorAll('.calendario-estudo__dia--estudou');
+      expect([...estudados].map((td) => td.querySelector('.sr-only').textContent)).toEqual([
+        'quinta-feira, 3 de dezembro de 2026: estudou',
+        'sexta-feira, 4 de dezembro de 2026: estudou',
+      ]);
+      const hoje = bloco.querySelectorAll('[aria-current="date"]');
+      expect(hoje).toHaveLength(1);
+      expect(hoje[0].querySelector('.sr-only').textContent).toBe(
+        'Hoje, sábado, 5 de dezembro de 2026: não estudou'
+      );
+      // Cada dia tem um rótulo completo para leitores de tela; o número e o "x" ficam ocultos.
+      for (const td of dias) {
+        expect(td.querySelector('.sr-only').textContent).toMatch(
+          /: (estudou|não estudou|dia que ainda não chegou)$/
+        );
+        for (const visivel of td.querySelectorAll(':scope > span:not(.sr-only)')) {
+          expect(visivel.getAttribute('aria-hidden')).toBe('true');
+        }
+      }
+      // As revisões de 4/12 (atrasada) e 5/12 (hoje) já venceram: nenhuma é futura.
+      expect(bloco.textContent.replace(/\s+/g, ' ')).toContain(
+        'Próxima revisão: Nenhuma revisão futura'
+      );
+    };
+
+    test('mostra a próxima revisão futura por extenso', async () => {
+      vi.setSystemTime(new Date(2026, 11, 4, 10));
+      escolher('#entradaArquivos', [arquivoJson(caderno)]);
+      await esperarCalendario();
+      expect(calendario().textContent.replace(/\s+/g, ' ')).toContain(
+        'Próxima revisão: sábado, 5 de dezembro de 2026'
+      );
+    });
+
+    test('depois de abrir o JSON', async () => {
+      escolher('#entradaArquivos', [arquivoJson(caderno)]);
+      await esperarCalendario();
+      conferir();
+    });
+
+    test('depois de abrir o PDF', async () => {
+      pdfFalso.keywords = codificarCaderno(caderno);
+      escolher('#entradaArquivos', [
+        new File([new Uint8Array(8)], 'c.pdf', { type: 'application/pdf' }),
+      ]);
+      await esperarCalendario();
+      conferir();
+    });
+
+    test('depois de abrir o EPUB', async () => {
+      const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync });
+      escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
+      await esperarCalendario();
+      conferir();
+    });
+
+    test('continua visível ao sair e voltar para a tela', async () => {
+      escolher('#entradaArquivos', [arquivoJson(caderno)]);
+      await esperarCalendario();
+      raiz.remove();
+      raiz = document.createElement('div');
+      document.body.append(raiz);
+      new ReviewScreen().montar(raiz);
+      conferir();
+    });
+
+    test('é redesenhado no idioma da interface, com o primeiro dia da semana do idioma', async () => {
+      escolher('#entradaArquivos', [arquivoJson(caderno)]);
+      await esperarCalendario();
+      try {
+        settings.set('idiomaInterface', 'fr-FR');
+        aplicarIdiomaInterface('fr-FR');
+        expect(calendario().textContent).toContain("Calendrier d'étude");
+        expect(calendario().querySelector('th').textContent).toMatch(/^lun/);
+        expect(calendario().textContent).toContain('Prochaine révision');
+        settings.set('idiomaInterface', 'ja-JP');
+        aplicarIdiomaInterface('ja-JP');
+        expect(calendario().textContent).toContain('学習カレンダー');
+        expect(calendario().querySelector('th').textContent).toBe('日');
+      } finally {
+        settings.set('idiomaInterface', 'pt-BR');
+        aplicarIdiomaInterface('pt-BR');
+      }
+      expect(calendario().textContent).toContain('Calendário de estudo');
     });
   });
 

@@ -3,6 +3,20 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.18.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, sumário com datas (fase P9c): cada lição do sumário do PDF e do EPUB mostra "Lição {n} · Modo · nome" (na ordem de cada idioma, como "第 1 课") e, abaixo, "Revisar em <dia da semana, data completa>". As lições atrasadas e as de hoje (na data de geração) ganham uma marca colorida com texto, "Atrasada" ou "Para hoje", e a marca "Pendente" quando há dia de estudo hoje sem revisão concluída hoje. A classificação vem de `situacaoRevisoes` (`marcasRevisao`). Os links do sumário do PDF e a navegação do EPUB continuam iguais.
+- Calendário de estudo das últimas 12 semanas completas (`calendarioEstudo` e `montarCalendario`), um quadrado por dia, com hoje em destaque e o primeiro dia da semana conforme o idioma da interface (domingo em português, inglês e japonês; segunda-feira nos demais). No PDF fica numa página própria, logo antes do sumário, com um "x" nos dias de estudo (legível impresso e sem cor); no EPUB, uma tabela simples com o mesmo período, o "x" e o rótulo de cada dia.
+- Tela Revisar: o cartão de cada Caderno aberto (JSON, PDF ou EPUB) mostra o calendário calculado com a data de hoje e a próxima revisão. Cada dia tem um rótulo para leitores de tela (data e "estudou" ou "não estudou"), e o calendário segue o tema escuro e cabe na largura do celular.
+- Textos novos nos 8 idiomas da interface.
+
+### Alterado
+
+- PDF do Caderno: o sumário começa uma página depois, por causa da página do calendário, e a linha de cada lição não mostra mais "Criado em" (a data continua no cabeçalho da lição).
+- PDF: o texto desenhado como imagem (russo, japonês, chinês) informa a largura real ocupada, usada nas etiquetas das marcas.
+
 ## [3.17.1] - 2026-12-05
 
 ### Corrigido

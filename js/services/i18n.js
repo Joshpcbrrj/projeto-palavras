@@ -5981,6 +5981,98 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_PAINEL_ARQUIVOS)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Sumário com datas e calendário de estudo no PDF, no EPUB e no app (P9c). */
+const ROTULOS_SUMARIO_CALENDARIO = {
+  'en-US': {
+    Atrasada: 'Overdue',
+    Pendente: 'Pending',
+    Hoje: 'Today',
+    'Revisar em {data}': 'Review on {data}',
+    'Calendário de estudo': 'Study calendar',
+    'Período: de {inicio} a {fim}': 'Period: {inicio} to {fim}',
+    'x = dia de estudo · em destaque = hoje': 'x = study day · highlighted = today',
+    estudou: 'studied',
+    'não estudou': 'did not study',
+    'dia que ainda não chegou': 'day not reached yet',
+  },
+  'es-ES': {
+    Atrasada: 'Atrasada',
+    Pendente: 'Pendiente',
+    Hoje: 'Hoy',
+    'Revisar em {data}': 'Repasar el {data}',
+    'Calendário de estudo': 'Calendario de estudio',
+    'Período: de {inicio} a {fim}': 'Período: del {inicio} al {fim}',
+    'x = dia de estudo · em destaque = hoje': 'x = día de estudio · resaltado = hoy',
+    estudou: 'estudió',
+    'não estudou': 'no estudió',
+    'dia que ainda não chegou': 'día que aún no ha llegado',
+  },
+  'fr-FR': {
+    Atrasada: 'En retard',
+    Pendente: 'En attente',
+    Hoje: "Aujourd'hui",
+    'Revisar em {data}': 'À réviser le {data}',
+    'Calendário de estudo': "Calendrier d'étude",
+    'Período: de {inicio} a {fim}': 'Période : du {inicio} au {fim}',
+    'x = dia de estudo · em destaque = hoje': "x = jour d'étude · en évidence = aujourd'hui",
+    estudou: 'étudié',
+    'não estudou': 'pas étudié',
+    'dia que ainda não chegou': 'jour pas encore arrivé',
+  },
+  'ja-JP': {
+    Atrasada: '遅れ',
+    Pendente: '未復習',
+    Hoje: '今日',
+    'Revisar em {data}': '復習日：{data}',
+    'Calendário de estudo': '学習カレンダー',
+    'Período: de {inicio} a {fim}': '期間：{inicio}～{fim}',
+    'x = dia de estudo · em destaque = hoje': 'x = 学習した日 · 強調 = 今日',
+    estudou: '学習した',
+    'não estudou': '学習しなかった',
+    'dia que ainda não chegou': 'まだ来ていない日',
+  },
+  'zh-CN': {
+    Atrasada: '逾期',
+    Pendente: '待复习',
+    Hoje: '今天',
+    'Revisar em {data}': '复习日期：{data}',
+    'Calendário de estudo': '学习日历',
+    'Período: de {inicio} a {fim}': '期间：{inicio} 至 {fim}',
+    'x = dia de estudo · em destaque = hoje': 'x = 学习日 · 突出显示 = 今天',
+    estudou: '已学习',
+    'não estudou': '未学习',
+    'dia que ainda não chegou': '尚未到来的日子',
+  },
+  'ru-RU': {
+    Atrasada: 'Просрочено',
+    Pendente: 'Ожидает',
+    Hoje: 'Сегодня',
+    'Revisar em {data}': 'Повторить: {data}',
+    'Calendário de estudo': 'Календарь учёбы',
+    'Período: de {inicio} a {fim}': 'Период: с {inicio} по {fim}',
+    'x = dia de estudo · em destaque = hoje': 'x = день учёбы · выделено = сегодня',
+    estudou: 'занимались',
+    'não estudou': 'не занимались',
+    'dia que ainda não chegou': 'день ещё не наступил',
+  },
+  'it-IT': {
+    Atrasada: 'In ritardo',
+    Pendente: 'In sospeso',
+    Hoje: 'Oggi',
+    'Revisar em {data}': 'Ripassa il {data}',
+    'Calendário de estudo': 'Calendario di studio',
+    'Período: de {inicio} a {fim}': 'Periodo: dal {inicio} al {fim}',
+    'x = dia de estudo · em destaque = hoje': 'x = giorno di studio · evidenziato = oggi',
+    estudou: 'studiato',
+    'não estudou': 'non studiato',
+    'dia que ainda não chegou': 'giorno non ancora arrivato',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_SUMARIO_CALENDARIO)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

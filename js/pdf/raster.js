@@ -32,7 +32,8 @@ function quebrarLinhas(ctx, texto, larguraMax) {
 }
 
 /**
- * @returns {null | ((texto: string, opcoes: object) => {imagem: string, larguraMm: number, alturaMm: number})}
+ * @returns {null | ((texto: string, opcoes: object) => {imagem: string, larguraMm: number,
+ *   larguraTextoMm: number, alturaMm: number})}
  */
 export function criarRasterizador() {
   if (typeof document === 'undefined') return null;
@@ -63,10 +64,13 @@ export function criarRasterizador() {
     ctx.fillStyle = `rgb(${cor.join(',')})`;
     ctx.textBaseline = 'middle';
     linhas.forEach((linha, i) => ctx.fillText(linha, 0, alturaLinhaPx * (i + 0.5)));
+    // Largura ocupada pelo texto (a imagem tem a largura máxima, com o resto transparente).
+    const larguraTextoPx = Math.max(0, ...linhas.map((linha) => ctx.measureText(linha).width));
 
     return {
       imagem: canvas.toDataURL('image/png'),
       larguraMm,
+      larguraTextoMm: Math.min(larguraMm, larguraTextoPx / ESCALA / PT_POR_MM),
       alturaMm: canvas.height / ESCALA / PT_POR_MM,
     };
   };

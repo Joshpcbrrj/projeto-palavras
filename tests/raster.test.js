@@ -49,6 +49,9 @@ describe('rasterização de texto para PDF', () => {
       larguraMm: 15,
     });
     expect(resultado.alturaMm).toBeGreaterThan(0);
+    // Largura real do texto: a linha mais longa (13 caracteres × 10 px), em mm.
+    expect(resultado.larguraTextoMm).toBeCloseTo(130 / 4 / (72 / 25.4));
+    expect(resultado.larguraTextoMm).toBeLessThanOrEqual(15);
     expect(chamadas.map(({ texto }) => texto)).toEqual(['palavra longa', 'outra linha']);
     expect(ctx.font).toContain('700');
     expect(ctx.fillStyle).toBe('rgb(1,2,3)');

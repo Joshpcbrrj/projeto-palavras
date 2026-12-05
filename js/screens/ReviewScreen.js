@@ -4,10 +4,12 @@
  * ou combinar listas.
  */
 
-import { IDIOMAS, TIPOS, nomeTipo } from '../config.js';
+import { IDIOMAS, IDIOMA_INTERFACE_PADRAO, TIPOS, nomeTipo } from '../config.js';
 import { $, baixarArquivo, html, render } from '../core/dom.js';
 import { ROTAS, navegar } from '../core/nav.js';
-import { formatarDataBR, slug, unicos } from '../core/utils.js';
+import { formatarDataBR, formatarDataExtenso, slug, unicos } from '../core/utils.js';
+import { montarCalendario } from '../study/caderno-conteudo.js';
+import { traduzir } from '../services/i18n.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
 import { FORMATO_CADERNO } from '../study/caderno.js';
@@ -15,6 +17,7 @@ import {
   mensagemRevisoesHoje,
   recordeSequencia,
   sequenciaAtual,
+  situacaoRevisoes,
   statusCaderno,
 } from '../study/caderno-estudo.js';
 import { ehArquivoEpub, lerArquivoEpub } from '../epub/importer.js';
@@ -50,10 +53,85 @@ let materiaisAbertos = [];
 // Cadernos de Estudos abertos (JSON, PDF ou EPUB), separados dos materiais avulsos.
 let cadernosAbertos = [];
 
+/** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
+const idiomaAtual = () => settings.get('idiomaInterface') || IDIOMA_INTERFACE_PADRAO;
+
+/**
+ * Calendário de estudo de um Caderno aberto (P9c), calculado com a data de hoje: as
+ * mesmas semanas do PDF e do EPUB, com o rótulo completo de cada dia para leitores de
+ * tela. Os textos já saem no idioma da interface (`data-i18n-ignore`) e o bloco é
+ * redesenhado quando o idioma muda.
+ */
+export function htmlCalendarioCaderno(caderno, { hoje = new Date(), idioma = idiomaAtual() } = {}) {
+  const calendario = montarCalendario(caderno, { hoje, idiomaInterface: idioma });
+  const { proximaRevisao } = situacaoRevisoes(caderno, { hoje });
+  const proxima = proximaRevisao
+    ? formatarDataExtenso(proximaRevisao, idioma)
+    : traduzir('Nenhuma revisão futura', idioma);
+  const classes = (dia) =>
+    [
+      'calendario-estudo__dia',
+      dia.estudou && 'calendario-estudo__dia--estudou',
+      dia.hoje && 'calendario-estudo__dia--hoje',
+      dia.futuro && 'calendario-estudo__dia--futuro',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  return html`<p class="calendario-estudo__titulo">${calendario.titulo}</p>
+    <p class="calendario-estudo__nota">${calendario.periodo}</p>
+    <table class="calendario-estudo__grade">
+      <thead>
+        <tr>
+          <td class="calendario-estudo__mes"></td>
+          ${calendario.cabecalho.map((nome) => html`<th scope="col">${nome}</th>`)}
+        </tr>
+      </thead>
+      <tbody>
+        ${calendario.semanas.map(
+          (semana) =>
+            html`<tr>
+              <td class="calendario-estudo__mes">${semana.mes}</td>
+              ${semana.dias.map(
+                (dia) =>
+                  html`<td class="${classes(dia)}" aria-current="${dia.hoje ? 'date' : 'false'}">
+                    <span aria-hidden="true">${dia.numero}</span
+                    >${
+                      dia.marca
+                        ? html`<span class="calendario-estudo__marca" aria-hidden="true"
+                          >${dia.marca}</span
+                        >`
+                        : ''
+                    }<span class="sr-only">${dia.rotulo}</span>
+                  </td>`
+              )}
+            </tr>`
+        )}
+      </tbody>
+    </table>
+    <p class="calendario-estudo__nota">${calendario.legenda}</p>
+    <p class="calendario-estudo__nota">
+      <strong>${traduzir('Próxima revisão', idioma)}:</strong> ${proxima}
+    </p>`;
+}
+
 export class ReviewScreen {
   montar(raiz) {
     this.raiz = raiz;
+    this.aoMudarIdioma = () => this.atualizarCalendarios();
+    document.addEventListener('idioma-interface-alterado', this.aoMudarIdioma);
     this.desenhar();
+  }
+
+  desmontar() {
+    document.removeEventListener('idioma-interface-alterado', this.aoMudarIdioma);
+  }
+
+  /** Redesenha só os calendários, que já trazem os textos no idioma da interface. */
+  atualizarCalendarios() {
+    for (const bloco of this.raiz?.querySelectorAll('[data-calendario-caderno]') || []) {
+      const aberto = cadernosAbertos[Number(bloco.dataset.calendarioCaderno)];
+      if (aberto) render(bloco, htmlCalendarioCaderno(aberto.caderno));
+    }
   }
 
   desenhar() {
@@ -125,9 +203,9 @@ export class ReviewScreen {
   }
 
   /**
-   * Cadernos abertos: informações, revisões de hoje e sequência ao vivo, calculadas com a
-   * data de hoje e não com a data em que o arquivo foi gerado (consultar e revisar vêm na
-   * fase P6).
+   * Cadernos abertos: informações, revisões de hoje, sequência e calendário de estudo ao
+   * vivo, calculados com a data de hoje e não com a data em que o arquivo foi gerado
+   * (consultar e revisar vêm na fase P6).
    */
   htmlCadernos() {
     if (!cadernosAbertos.length) return '';
@@ -144,7 +222,7 @@ export class ReviewScreen {
           </div>
         </div>
         <ul class="materiais">
-          ${cadernosAbertos.map(({ caderno, nomeArquivo }) => {
+          ${cadernosAbertos.map(({ caderno, nomeArquivo }, indice) => {
             const idioma = IDIOMAS[caderno.idioma];
             const proxima = caderno.sessoes.map((s) => s.dataRevisao).sort()[0];
             const sessoes = caderno.sessoes.length;
@@ -174,6 +252,13 @@ export class ReviewScreen {
                     <span class="material__item">${dias('Recorde', recordeSequencia(caderno))}</span>
                   </p>
                   <p class="material__meta">${statusCaderno(caderno, { hoje })}</p>
+                  <div
+                    class="calendario-estudo"
+                    data-calendario-caderno="${indice}"
+                    data-i18n-ignore
+                  >
+                    ${htmlCalendarioCaderno(caderno, { hoje })}
+                  </div>
                 </div>
               </div>
             </li>`;

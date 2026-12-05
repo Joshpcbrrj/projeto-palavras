@@ -1,8 +1,8 @@
 /**
  * EPUB do Caderno de Estudos (fase P4b), gerado a partir do JSON.
  *
- * Mesmas informações e mesma ordem do PDF do Caderno: capa, painel de estudo (P9b),
- * sumário do livro (`nav`) e um
+ * Mesmas informações e mesma ordem do PDF do Caderno: capa, painel de estudo (P9b) com o
+ * calendário de estudo (P9c), sumário do livro (`nav`, com datas e marcas) e um
  * capítulo por sessão, com o cabeçalho de revisão e o mesmo conteúdo dos EPUBs avulsos.
  * A montagem dos dados é a de `js/study/caderno-conteudo.js`. O JSON inteiro do Caderno
  * vai no OPF (propriedade `ap:caderno`), com o marcador próprio do Caderno (P4c).
@@ -47,8 +47,20 @@ const ESTILO_CADERNO = `.etiqueta-caderno { color: #6d28d9; font-size: 0.75em; f
 .capa-imagem img { max-width: 100%; max-height: 60vh; }
 ol.sumario { list-style: none; padding-left: 0; }
 ol.sumario li { margin-bottom: 0.6em; }
-.sumario .titulo-sessao, .sumario .detalhe { display: block; }
+.sumario .titulo-sessao, .sumario .detalhe, .sumario .marcas { display: block; }
 .sumario a { text-decoration: none; }
+.marca { border: 1px solid; border-radius: 0.3em; font-size: 0.75em; font-weight: bold; margin-right: 0.4em; padding: 0 0.3em; }
+.marca-atrasada { background: #fee2e2; color: #b91c1c; }
+.marca-hoje { background: #fef3c7; color: #92400e; }
+.marca-pendente { background: #ede9fe; color: #6d28d9; }
+table.calendario { border-collapse: separate; border-spacing: 2px; font-size: 0.8em; margin: 0.4em 0; page-break-inside: avoid; break-inside: avoid; }
+table.calendario th { color: #6b7280; font-weight: bold; padding: 0 0.2em; text-align: left; }
+table.calendario td { border: 1px solid #cbd5e1; height: 1.8em; padding: 0.1em 0.25em; vertical-align: top; width: 2.2em; }
+table.calendario td.mes { border: none; font-weight: bold; white-space: nowrap; width: auto; }
+table.calendario td.estudou { background: #ede9fe; border-color: #6d28d9; }
+table.calendario td.hoje { border: 2px solid #111827; }
+table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
+.marca-estudo { color: #6d28d9; font-weight: bold; }
 .painel-situacao { font-weight: bold; margin-bottom: 0.2em; }
 .painel-nota { color: #6b7280; font-size: 0.85em; }
 .painel-aviso { color: #6d28d9; font-weight: bold; }
@@ -97,6 +109,39 @@ ${linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
 </section>`;
 }
 
+/**
+ * Calendário de estudo (P9c): tabela com uma linha por semana. Os dias de estudo levam o
+ * "x", hoje fica em negrito e cada dia tem o rótulo completo em `title`, então a grade é
+ * legível sem cor e sem CSS. Mesmo período do PDF (`montarCalendario`).
+ */
+function tabelaCalendario(calendario) {
+  const classes = (dia) =>
+    ['dia', dia.estudou && 'estudou', dia.hoje && 'hoje', dia.futuro && 'futuro']
+      .filter(Boolean)
+      .join(' ');
+  const numero = (dia) => (dia.hoje ? html`<strong>${dia.numero}</strong>` : dia.numero);
+  const marca = (dia) => (dia.marca ? html` <span class="marca-estudo">${dia.marca}</span>` : '');
+  return html`<p class="painel-nota">${calendario.periodo}</p>
+<table class="calendario">
+<tr><td class="mes"></td>${calendario.cabecalho.map((nome) => html`<th scope="col">${nome}</th>`)}</tr>
+${calendario.semanas.map(
+  (semana) =>
+    html`<tr><td class="mes">${semana.mes}</td>${semana.dias.map(
+      (dia) =>
+        html`<td class="${classes(dia)}" title="${dia.rotulo}">${numero(dia)}${marca(dia)}</td>`
+    )}</tr>\n`
+)}</table>
+<p class="painel-nota">${calendario.legenda}</p>
+`;
+}
+
+function corpoSecaoPainel(secao) {
+  if (secao.calendario) return tabelaCalendario(secao.calendario);
+  return html`<ul>
+${secao.linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
+`;
+}
+
 function corpoPainel(painel, ref) {
   return html`<section class="painel" epub:type="preface">
 <h1>${painel.titulo}</h1>
@@ -104,11 +149,16 @@ function corpoPainel(painel, ref) {
 <p class="painel-nota">${painel.nota}</p>
 ${painel.secoes.map(
   (secao) => html`<h2>${maiusculas(secao.titulo, ref)}</h2>
-<ul>
-${secao.linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
-${secao.avisos.map((aviso) => html`<p class="painel-aviso">${aviso}</p>\n`)}${secao.notas.map((nota) => html`<p class="painel-nota">${nota}</p>\n`)}`
+${corpoSecaoPainel(secao)}${secao.avisos.map((aviso) => html`<p class="painel-aviso">${aviso}</p>\n`)}${secao.notas.map((nota) => html`<p class="painel-nota">${nota}</p>\n`)}`
 )}</section>`;
 }
+
+const marcasSumario = (marcas) =>
+  marcas.length
+    ? html` <span class="marcas">${marcas.map(
+        (marca) => html`<span class="marca marca-${marca.id}">${marca.texto}</span>`
+      )}</span>`
+    : '';
 
 function corpoSessao(sessao, ref) {
   const info = [
@@ -142,7 +192,7 @@ function documentoNav(conteudo, ref) {
 <li><a href="painel.xhtml">${conteudo.painel.titulo}</a></li>
 ${conteudo.sessoes.map(
   (sessao) =>
-    html`<li><a href="${arquivoSessao(sessao)}"><span class="titulo-sessao">${sessao.numero}. ${sessao.titulo}</span> <span class="detalhe">${nomeModo(sessao.modo, ref)} · ${rotulo('Criado em', ref)} ${data(sessao.dataCriacao, ref)} · ${rotulo('Revisar em', ref)} ${data(sessao.dataRevisao, ref)}</span></a></li>\n`
+    html`<li><a href="${arquivoSessao(sessao)}"><span class="titulo-sessao">${sessao.rotulo} · ${nomeModo(sessao.modo, ref)} · ${sessao.titulo}</span> <span class="detalhe">${sessao.revisarEm}</span>${marcasSumario(sessao.marcas)}</a></li>\n`
 )}</ol>
 </nav>`,
   });

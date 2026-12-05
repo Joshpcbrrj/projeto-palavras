@@ -8,7 +8,8 @@
  * existe só dentro do arquivo que a pessoa baixa.
  *
  * `situacaoRevisoes` é a única classificação das revisões do app (atrasadas, para hoje e
- * futuras): o sumário com datas, a revisão e o Gerenciar a reutilizam.
+ * futuras): o sumário com datas (`marcasRevisao`, P9c), a revisão e o Gerenciar a
+ * reutilizam. `calendarioEstudo` (P9c) monta as últimas semanas a partir de `diasEstudo`.
  */
 
 import { dataISO, lerData, somarDias } from '../core/utils.js';
@@ -134,6 +135,83 @@ export function revisoesPendentes(caderno, { hoje = new Date() } = {}) {
 /** Se `hoje` está registrado como dia de estudo. */
 export function estudouHoje(caderno, { hoje = new Date() } = {}) {
   return caderno.diasEstudo.includes(dataISO(hoje));
+}
+
+/** Marcas de uma lição no sumário (P9c). */
+export const MARCAS_REVISAO = Object.freeze({
+  atrasada: 'atrasada',
+  hoje: 'hoje',
+  pendente: 'pendente',
+});
+
+/**
+ * Marcas de cada lição no sumário, na data `hoje`: `atrasada` ou `hoje`, pela
+ * classificação de `situacaoRevisoes`, e `pendente` nas atrasadas ou de hoje quando há
+ * dia de estudo registrado hoje sem revisão concluída hoje (o dia veio de uma lição nova
+ * ou editada). Lições futuras ficam sem marca.
+ * @returns {Map<string, string[]>} id da lição → marcas, na ordem de exibição
+ */
+export function marcasRevisao(caderno, { hoje = new Date() } = {}) {
+  const { atrasadas, paraHoje } = situacaoRevisoes(caderno, { hoje });
+  const pendente = estudouHoje(caderno, { hoje }) && caderno.ultimaRevisao !== dataISO(hoje);
+  const comPendente = (marca) => (pendente ? [marca, MARCAS_REVISAO.pendente] : [marca]);
+  const marcas = new Map(caderno.sessoes.map((sessao) => [sessao.id, []]));
+  for (const sessao of atrasadas) marcas.set(sessao.id, comPendente(MARCAS_REVISAO.atrasada));
+  for (const sessao of paraHoje) marcas.set(sessao.id, comPendente(MARCAS_REVISAO.hoje));
+  return marcas;
+}
+
+/** Semanas do calendário de estudo no PDF, no EPUB e no app. */
+export const SEMANAS_CALENDARIO = 12;
+
+/**
+ * Primeiro dia da semana de cada idioma da interface (0 = domingo, 1 = segunda-feira).
+ * Tabela fixa porque `Intl.Locale#weekInfo` não existe em todos os navegadores.
+ */
+export const PRIMEIRO_DIA_SEMANA = Object.freeze({
+  'pt-BR': 0,
+  'en-US': 0,
+  'ja-JP': 0,
+  'es-ES': 1,
+  'fr-FR': 1,
+  'zh-CN': 1,
+  'ru-RU': 1,
+  'it-IT': 1,
+});
+
+/**
+ * Calendário das últimas semanas completas, a última com `hoje`. Cada dia diz se houve
+ * estudo; os dias depois de `hoje` saem como futuros e nunca como estudados.
+ * @param {object} caderno Caderno validado
+ * @param {{hoje?: Date, semanas?: number, idiomaInterface?: string}} [opcoes]
+ * @returns {{inicio: string, fim: string, hoje: string, primeiroDiaSemana: number,
+ *   semanas: {data: string, estudou: boolean, hoje: boolean, futuro: boolean}[][]}}
+ */
+export function calendarioEstudo(
+  caderno,
+  { hoje = new Date(), semanas = SEMANAS_CALENDARIO, idiomaInterface } = {}
+) {
+  const primeiroDiaSemana = PRIMEIRO_DIA_SEMANA[idiomaInterface] ?? 0;
+  const diaHoje = lerData(dataISO(hoje));
+  const recuo = (diaHoje.getDay() - primeiroDiaSemana + 7) % 7;
+  const inicio = somarDias(diaHoje, -recuo - 7 * (semanas - 1));
+  const estudados = new Set(caderno.diasEstudo);
+  const textoHoje = dataISO(diaHoje);
+
+  const grade = Array.from({ length: semanas }, (_, s) =>
+    Array.from({ length: 7 }, (__, d) => {
+      const data = dataISO(somarDias(inicio, s * 7 + d));
+      const futuro = data > textoHoje;
+      return { data, estudou: !futuro && estudados.has(data), hoje: data === textoHoje, futuro };
+    })
+  );
+  return {
+    inicio: grade[0][0].data,
+    fim: grade.at(-1)[6].data,
+    hoje: textoHoje,
+    primeiroDiaSemana,
+    semanas: grade,
+  };
 }
 
 /**
