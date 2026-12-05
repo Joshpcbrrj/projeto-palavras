@@ -3,6 +3,19 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.1] - 2026-12-05
+
+### Documentação
+
+- Revisão dos próximos passos do plano. O PLANO-DE-MELHORIAS.md ganhou a situação atual e as decisões novas: revisão do Caderno pelos modos de estudo, com "Entendi" e "Revisar" nos itens e "Lembrei" e "Preciso rever" na lição; documentação técnica em inglês, português e espanhol; guia de uso no lugar dos manuais; e versão instalável (app pelo navegador e instalador para Windows e Linux).
+- Aviso antecipado: quando o app mudar de nome para LLBY (versão 4.0.0), os Cadernos criados na versão 3 deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. O app vai repetir o aviso antes disso.
+- CLAUDE.md atualizado: a janela de mudanças da v1 do Caderno fechou na 3.23.0, a versão nova do Caderno sai uma vez por download e os termos da revisão foram definidos.
+
+### Corrigido
+
+- A descrição do app no manifest.json falava só de inglês e de textos criados pelo app. Agora descreve o que o app faz.
+- O `package-lock.json` estava na versão 3.22.1 e voltou a acompanhar o `package.json`.
+
 ## [3.24.0] - 2026-12-05
 
 ### Adicionado

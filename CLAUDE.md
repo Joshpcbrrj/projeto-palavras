@@ -29,12 +29,14 @@ O GitHub Pages publica a raiz da `main` direto, sem etapa de deploy: tudo o que 
 - **Nova CDN, API ou mudança no script de tema do `index.html`:** atualizar a Content-Security-Policy do `index.html`. Um teste confere o hash e as origens.
 - **Termo "Lição":** no Caderno, a interface, o PDF e o EPUB dizem "Lição" (Decisão 10). Os nomes internos continuam com "sessão" até o rebrand (Q2): o campo `sessoes` do JSON, `incrementarSessao` e os arquivos `sessao-N.xhtml` do EPUB. Nos materiais avulsos, "sessão" continua no sentido do tempo de estudo ("Sessão encerrada").
 - **Intervalos de revisão:** usar `ETAPAS_REVISAO` de `js/config.js` (`[1, 3, 7, 14, 30, 60]`). Não criar outra escada.
-- **Formatos (PDF, EPUB, Caderno e progresso em JSON):** mudança incompatível exige nova versão do marcador, sem leitura da versão anterior nem migração. Não criar camada de compatibilidade nem estender `js/pdf/legacy.js`. Exceção: o formato do Caderno pode mudar na v1 até o Prompt 12 (criar Caderno) ser mesclado; depois, só campos opcionais. Ver os `docs/FORMATO-*.md`.
+- **Formatos (PDF, EPUB, Caderno e progresso em JSON):** mudança incompatível exige nova versão do marcador, sem leitura da versão anterior nem migração. Não criar camada de compatibilidade nem estender `js/pdf/legacy.js`. O Caderno está na v1, e a janela de mudanças fechou na 3.23.0 (Prompt 12): daqui em diante, só campos opcionais. O rebrand (Q2) leva o Caderno para a v2, e os Cadernos da versão 3 deixam de abrir (o app e o CHANGELOG avisam antes). Ver os `docs/FORMATO-*.md`.
+- **Versão nova do Caderno:** a revisão e o Gerenciar geram a versão nova uma vez por download, a partir da versão do arquivo enviado, com uma função única (`novaVersaoCaderno`, quando existir). As operações em memória não mexem em `versaoConteudo`.
+- **Termos da revisão:** "Entendi" e "Revisar" para os itens; "Lembrei" e "Preciso rever" para a lição inteira. Não usar "fácil" e "difícil".
 - **PDF e EPUB andam juntos:** o que um faz (exportar, reabrir, Caderno, gerenciar), o outro também faz, no mesmo PR.
 - **Textos novos da interface:** nos 8 idiomas de `IDIOMAS_INTERFACE`, com teste.
 - **Dados do usuário:** nada de telemetria, nem salvar conteúdo ou progresso no site. Progresso só existe em arquivos que a pessoa baixa.
 - **Offline:** não prometer funcionamento offline da aplicação nem do TTS. O site é online-first.
-- **Documentação:** atualizar `docs/ARQUITETURA.md` e o formato correspondente quando mudar dados, arquivos exportados ou arquitetura.
+- **Documentação:** atualizar `docs/ARQUITETURA.md` e o formato correspondente quando mudar dados, arquivos exportados ou arquitetura. Na etapa de documentação técnica, esses arquivos passam para `docs/en/` (fonte), `docs/pt-BR/` e `docs/es/`, e cada mudança atualiza os três idiomas no mesmo PR.
 
 ## Fluxo de trabalho
 
