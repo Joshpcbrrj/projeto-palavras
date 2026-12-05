@@ -165,7 +165,7 @@ O painel "Baixar arquivos do Caderno", em cada Caderno aberto da tela Revisar, t
 | JSON e Caderno leve, separados (recomendado, padrão) | o JSON e os formatos escolhidos | leve                  |
 | Só o Caderno completo                                | só os formatos escolhidos       | completo              |
 
-Há sempre "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido, e um botão por arquivo. Todos usam o mesmo nome-base (`nomeBaseCaderno`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. No ZIP, o JSON vai compactado e o PDF e o EPUB entram sem nova compressão. As funções ficam em `js/services/caderno-arquivos.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
+Há sempre "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido, e um botão por arquivo. O JSON puro tem sempre o seu botão, também no "só o Caderno" (Decisão 21h), em que ele fica fora do ZIP. Todos usam o mesmo nome-base (`nomeBaseCaderno`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. No ZIP, o JSON vai compactado e o PDF e o EPUB entram sem nova compressão. As funções ficam em `js/services/caderno-arquivos.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
 
 Avisos, só quando há Caderno em uso (materiais avulsos não mostram nenhum):
 

@@ -15,6 +15,7 @@ import {
   arquivosDoJeito,
   baixarArquivoCaderno,
   baixarZipCaderno,
+  botoesDoJeito,
   pedeAvisoSeparados,
 } from '../services/caderno-arquivos.js';
 import { TEXTOS_ARQUIVOS_CADERNO } from '../study/caderno-conteudo.js';
@@ -31,16 +32,18 @@ const ROTULOS_BOTOES = {
   [FORMATOS_CADERNO.EPUB]: '⬇ Baixar EPUB',
 };
 
-/** Botões de download da escolha atual: "Baixar tudo (ZIP)" e um por arquivo. */
+/**
+ * Botões de download da escolha atual: "Baixar tudo (ZIP)" e um por arquivo. O JSON puro
+ * sempre tem botão próprio, também no "só o Caderno" (Decisão 21h).
+ */
 export function htmlBotoesDownload(escolha) {
-  const arquivos = arquivosDoJeito(escolha);
-  if (!arquivos.length) {
-    return html`<p class="campo__ajuda">Escolha pelo menos um formato do Caderno.</p>`;
-  }
-  return html`<button type="button" class="btn btn--primario btn--pequeno" data-baixar="zip">
-      📦 Baixar tudo (ZIP)
-    </button>
-    ${arquivos.map(
+  const zip = arquivosDoJeito(escolha).length
+    ? html`<button type="button" class="btn btn--primario btn--pequeno" data-baixar="zip">
+        📦 Baixar tudo (ZIP)
+      </button>`
+    : html`<p class="campo__ajuda">Escolha pelo menos um formato do Caderno.</p>`;
+  return html`${zip}
+    ${botoesDoJeito(escolha).map(
       (arquivo) =>
         html`<button
           type="button"

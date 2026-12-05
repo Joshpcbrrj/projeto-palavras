@@ -130,10 +130,11 @@ describe('com Caderno', () => {
     marcar('input[value="so-caderno"]');
     expect(aviso.hidden).toBe(false);
     expect(aviso.textContent).toContain(TEXTOS_ARQUIVOS_CADERNO.separados);
-    expect(botoesPainel()).toEqual(['zip', 'pdf']);
+    // O JSON puro continua com botão próprio no "só o Caderno" (Decisão 21h).
+    expect(botoesPainel()).toEqual(['zip', 'json', 'pdf']);
 
     marcar('input[value="pdf"]', false);
-    expect(botoesPainel()).toEqual([]);
+    expect(botoesPainel()).toEqual(['json']);
     expect(painel().textContent).toContain('Escolha pelo menos um formato do Caderno.');
 
     marcar('input[value="separados"]');
@@ -152,6 +153,16 @@ describe('com Caderno', () => {
     await vi.waitFor(() => expect(baixados).toHaveLength(2));
 
     const [zip, json] = baixados;
+    // No "só o Caderno", o ZIP leva só o Caderno completo, e o JSON tem botão próprio.
+    marcar('input[value="so-caderno"]');
+    painel().querySelector('[data-baixar="zip"]').click();
+    await vi.waitFor(() => expect(baixados).toHaveLength(3));
+    painel().querySelector('[data-baixar="json"]').click();
+    await vi.waitFor(() => expect(baixados).toHaveLength(4));
+    const soCaderno = fflate.unzipSync(new Uint8Array(await baixados[2].blob.arrayBuffer()));
+    expect(Object.keys(soCaderno).map((n) => n.split('.').pop())).toEqual(['epub']);
+    expect(baixados[3].nome.endsWith('.json')).toBe(true);
+
     const base = zip.nome.replace(/\.zip$/, '');
     expect(json.nome).toBe(`${base}.json`);
     const conteudo = fflate.unzipSync(new Uint8Array(await zip.blob.arrayBuffer()));

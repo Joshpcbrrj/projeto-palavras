@@ -53,6 +53,16 @@ export function arquivosDoJeito({ jeito, formatos }) {
   return jeito === JEITOS_GUARDAR.SO_CADERNO ? escolhidos : [ARQUIVO_JSON, ...escolhidos];
 }
 
+/**
+ * Botões de arquivo de uma escolha: o JSON puro sempre tem botão próprio (Decisão 21h),
+ * nos dois jeitos; depois vêm os formatos escolhidos. No "só o Caderno", o ZIP
+ * (`arquivosDoJeito`) continua sem o JSON.
+ * @param {{jeito: string, formatos: string[]}} escolha
+ * @returns {string[]} `json` e, se escolhidos, `pdf` e `epub`
+ */
+export const botoesDoJeito = ({ formatos }) =>
+  arquivosDoJeito({ jeito: JEITOS_GUARDAR.SEPARADOS, formatos });
+
 /** O aviso de baixar separados aparece sempre que a escolha é só o Caderno. */
 export const pedeAvisoSeparados = (jeito) => jeito === JEITOS_GUARDAR.SO_CADERNO;
 

@@ -13,6 +13,7 @@ import {
   FORMATOS_CADERNO,
   JEITOS_GUARDAR,
   arquivosDoJeito,
+  botoesDoJeito,
   baixarArquivoCaderno,
   baixarZipCaderno,
   gerarArquivoCaderno,
@@ -50,6 +51,15 @@ describe('escolha dos arquivos', () => {
   test('só o Caderno: sem o JSON; sem formato, nenhum arquivo', () => {
     expect(arquivosDoJeito({ jeito: SO_CADERNO, formatos: ambos })).toEqual(['pdf', 'epub']);
     expect(arquivosDoJeito({ jeito: SO_CADERNO, formatos: [] })).toEqual([]);
+  });
+
+  test('o JSON puro tem botão próprio nos dois jeitos (Decisão 21h)', () => {
+    expect(botoesDoJeito({ jeito: SO_CADERNO, formatos: ambos })).toEqual(['json', 'pdf', 'epub']);
+    expect(botoesDoJeito({ jeito: SO_CADERNO, formatos: [] })).toEqual(['json']);
+    expect(botoesDoJeito({ jeito: SEPARADOS, formatos: [FORMATOS_CADERNO.EPUB] })).toEqual([
+      'json',
+      'epub',
+    ]);
   });
 
   test('o aviso de baixar separados aparece só quando a escolha é só o Caderno', () => {
