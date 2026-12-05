@@ -6406,6 +6406,69 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_DOWNLOAD_CADERNO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+// Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
+const COPIA_QUEBRADA =
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.';
+const AVISO_COPIA_QUEBRADA =
+  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.';
+const SELO_COPIA_QUEBRADA = 'Cópia do JSON quebrada';
+
+const ROTULOS_COPIA_QUEBRADA = {
+  'en-US': {
+    [COPIA_QUEBRADA]:
+      "This notebook's JSON copy is broken: the file was probably converted or edited outside the app. Open the separate JSON or another intact notebook with the same id.",
+    [AVISO_COPIA_QUEBRADA]:
+      'Last time, the copy of your progress JSON was broken. Avoid opening or converting the file outside the app to prevent the problem.',
+    [SELO_COPIA_QUEBRADA]: 'Broken JSON copy',
+  },
+  'es-ES': {
+    [COPIA_QUEBRADA]:
+      'La copia del JSON de este cuaderno está rota: probablemente el archivo se convirtió o editó fuera de la app. Abre el JSON por separado u otro cuaderno íntegro con el mismo id.',
+    [AVISO_COPIA_QUEBRADA]:
+      'La última vez, la copia de tu JSON de progreso se rompió. Evita abrir o convertir el archivo fuera de la app para impedir el problema.',
+    [SELO_COPIA_QUEBRADA]: 'Copia del JSON rota',
+  },
+  'fr-FR': {
+    [COPIA_QUEBRADA]:
+      'La copie du JSON de ce cahier est endommagée : le fichier a probablement été converti ou modifié hors de l’app. Ouvrez le JSON séparé ou un autre cahier intact avec le même id.',
+    [AVISO_COPIA_QUEBRADA]:
+      'La dernière fois, la copie de votre JSON de progression a été endommagée. Évitez d’ouvrir ou de convertir le fichier hors de l’app pour empêcher le problème.',
+    [SELO_COPIA_QUEBRADA]: 'Copie du JSON endommagée',
+  },
+  'ja-JP': {
+    [COPIA_QUEBRADA]:
+      'このノートの JSON のコピーが壊れています。ファイルがアプリの外で変換または編集された可能性があります。別の JSON か、同じ id の壊れていないノートを開いてください。',
+    [AVISO_COPIA_QUEBRADA]:
+      '前回、進捗 JSON のコピーが壊れました。問題を防ぐため、ファイルをアプリの外で開いたり変換したりしないでください。',
+    [SELO_COPIA_QUEBRADA]: 'JSON のコピーが破損',
+  },
+  'zh-CN': {
+    [COPIA_QUEBRADA]:
+      '此笔记本的 JSON 副本已损坏：文件可能在应用之外被转换或编辑过。请打开单独的 JSON，或另一个相同 id 的完好笔记本。',
+    [AVISO_COPIA_QUEBRADA]:
+      '上一次，你的进度 JSON 副本已损坏。为避免这个问题，请不要在应用之外打开或转换该文件。',
+    [SELO_COPIA_QUEBRADA]: 'JSON 副本已损坏',
+  },
+  'ru-RU': {
+    [COPIA_QUEBRADA]:
+      'Копия JSON в этой тетради повреждена: вероятно, файл был преобразован или изменён вне приложения. Откройте отдельный JSON или другую неповреждённую тетрадь с тем же id.',
+    [AVISO_COPIA_QUEBRADA]:
+      'В прошлый раз копия вашего JSON с прогрессом была повреждена. Не открывайте и не преобразуйте файл вне приложения, чтобы избежать этой проблемы.',
+    [SELO_COPIA_QUEBRADA]: 'Копия JSON повреждена',
+  },
+  'it-IT': {
+    [COPIA_QUEBRADA]:
+      'La copia del JSON di questo quaderno è danneggiata: probabilmente il file è stato convertito o modificato fuori dall’app. Apri il JSON separato o un altro quaderno integro con lo stesso id.',
+    [AVISO_COPIA_QUEBRADA]:
+      'L’ultima volta, la copia del tuo JSON di avanzamento si è danneggiata. Evita di aprire o convertire il file fuori dall’app per impedire il problema.',
+    [SELO_COPIA_QUEBRADA]: 'Copia del JSON danneggiata',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_COPIA_QUEBRADA)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

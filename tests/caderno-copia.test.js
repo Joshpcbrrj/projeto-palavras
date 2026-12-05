@@ -19,12 +19,14 @@ import {
 } from '../js/epub/caderno.js';
 import { interpretarEpub } from '../js/epub/importer.js';
 import { gerarDocumentoCaderno, gerarPdfCaderno } from '../js/pdf/caderno.js';
-import { ARQUIVOS_CADERNO, interpretarPdf } from '../js/pdf/importer.js';
+import { ARQUIVOS_CADERNO, entradaCadernoSemMarcador, interpretarPdf } from '../js/pdf/importer.js';
 import {
   ErroCaderno,
   MENSAGENS_CADERNO,
+  consumirAvisoCopiaQuebrada,
   criarNovoCaderno,
   incrementarSessao,
+  registrarCopiaQuebrada,
   validarCaderno,
 } from '../js/study/caderno.js';
 import {
@@ -241,18 +243,113 @@ describe('Caderno completo', () => {
   });
 });
 
-describe('recusas na reabertura', () => {
-  test('PDF com a cópia alterada (soma diferente) é recusado', async () => {
+const quebrada = (nomeArquivo, motivo, ident = identificacao) => ({
+  formato: 'caderno',
+  id: caderno.id,
+  caderno: null,
+  nomeArquivo,
+  arquivo: ARQUIVOS_CADERNO.QUEBRADO,
+  identificacao: ident,
+  motivo,
+});
+
+describe('cópia quebrada na reabertura (Prompt 11)', () => {
+  test('PDF com a cópia alterada (soma diferente) vira a cópia quebrada', async () => {
     const copia = await copiaCompletaPdf(caderno, HOJE);
     const outra = await copiaCompletaPdf(cadernoCom(palavras), HOJE);
     // Soma do Caderno original com a cópia de outro Caderno.
     const marcador = `${copia.marcador.split(':').slice(0, 8).join(':')}:${outra.marcador.split(':').pop()}`;
     const bytes = pdfBytes(caderno, { copia: { ...copia, marcador } });
-    await expect(interpretarPdf(bytes, 'x.pdf', pdfjsLib, comFflate)).rejects.toThrow(
-      MENSAGENS_CADERNO.copiaAlterada
+    expect(await interpretarPdf(bytes, 'x.pdf', pdfjsLib, comFflate)).toEqual(
+      quebrada('x.pdf', 'copiaAlterada')
     );
   });
 
+  test('EPUB com caderno.json editado vira a cópia quebrada', async () => {
+    const copia = await copiaCompletaEpub(caderno, HOJE);
+    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, copia });
+    arquivos[ARQUIVO_COPIA_CADERNO] = arquivos[ARQUIVO_COPIA_CADERNO].replace('Inglês', 'Ingles');
+    expect(
+      await interpretarEpub(zipar(arquivos), 'x.epub', { unzipSync: fflate.unzipSync })
+    ).toEqual(quebrada('x.epub', 'copiaAlterada'));
+  });
+
+  test('cópia ausente: EPUB completo sem caderno.json e PDF completo sem os dados', async () => {
+    const copia = await copiaCompletaEpub(caderno, HOJE);
+    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, copia });
+    delete arquivos[ARQUIVO_COPIA_CADERNO];
+    expect(
+      await interpretarEpub(zipar(arquivos), 'x.epub', { unzipSync: fflate.unzipSync })
+    ).toEqual(quebrada('x.epub', 'copiaAusente'));
+
+    // No PDF, o marcador do EPUB (soma sem os dados) também é uma cópia ausente.
+    const bytes = pdfBytes(caderno, { copia: { ...copia, json: null } });
+    expect(await interpretarPdf(bytes, 'x.pdf', pdfjsLib, comFflate)).toEqual(
+      quebrada('x.pdf', 'copiaAusente')
+    );
+    // Marcador completo sem a soma: lido, e a abertura diz que a cópia está ausente.
+    const semSoma = lerMarcadorCaderno(`${MARCADOR_CADERNO}completo:${caderno.id}:2:2026-12-05`);
+    expect(semSoma).toMatchObject({ modo: 'completo', soma: null, identificacao });
+    await expect(abrirCopiaCaderno(semSoma)).rejects.toMatchObject({ motivo: 'copiaAusente' });
+  });
+
+  test('cópia ausente: PDF completo sem marcador, com a identificação visível (impresso de novo)', async () => {
+    const copia = await copiaCompletaPdf(caderno, HOJE);
+    const { doc } = gerarDocumentoCaderno(caderno, { jsPDF, rasterizar: null, hoje: HOJE, copia });
+    doc.setProperties({ keywords: 'impresso como PDF' });
+    const bytes = Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
+    expect(await interpretarPdf(bytes, 'impresso.pdf', pdfjsLib)).toEqual(
+      quebrada('impresso.pdf', 'copiaAusente')
+    );
+  });
+
+  test('Caderno leve impresso de novo continua leve (não havia cópia a perder)', async () => {
+    const { doc } = gerarDocumentoCaderno(caderno, { jsPDF, rasterizar: null, hoje: HOJE });
+    doc.setProperties({ keywords: 'impresso como PDF' });
+    const bytes = Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
+    expect(await interpretarPdf(bytes, 'impresso.pdf', pdfjsLib)).toMatchObject({
+      caderno: null,
+      arquivo: ARQUIVOS_CADERNO.LEVE,
+      identificacao,
+    });
+  });
+
+  test('cópia ausente: EPUB completo convertido, sem o marcador no OPF', async () => {
+    const copia = await copiaCompletaEpub(caderno, HOJE);
+    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, copia });
+    arquivos['OEBPS/content.opf'] = arquivos['OEBPS/content.opf'].replace(
+      /<meta property="ap:caderno">[^<]*<\/meta>\n/,
+      ''
+    );
+    delete arquivos[ARQUIVO_COPIA_CADERNO];
+    expect(
+      await interpretarEpub(zipar(arquivos), 'convertido.epub', { unzipSync: fflate.unzipSync })
+    ).toEqual(quebrada('convertido.epub', 'copiaAusente'));
+  });
+
+  test('identificação lida depois de conversão: espaços a mais e palavra partida na linha', () => {
+    // Como o Calibre escreve a linha ao passar o EPUB para PDF.
+    const convertido = `aprendendo-palavras  ·  ${caderno.id}  ·  v2  ·  2026-12-05  ·  compl\neto\nCALENDÁRIO`;
+    expect(lerIdentificacaoVisivel(convertido)).toEqual({ identificacao, modo: 'completo' });
+    const leve = `Nota.\naprendendo-palavras · ${caderno.id.slice(0, 10)}\n${caderno.id.slice(10)} · v2 · 2026-12-05 · le\nve`;
+    expect(lerIdentificacaoVisivel(leve)).toEqual({ identificacao, modo: 'leve' });
+  });
+
+  test('o EPUB não parte a identificação em qualquer letra (sem break-all)', () => {
+    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE });
+    expect(arquivos['OEBPS/estilo.css']).not.toContain('break-all');
+  });
+
+  test('identificação visível sem o modo (arquivo anterior ao Prompt 11) conta como completo', () => {
+    const linhaAntiga = `${APP.id} · ${caderno.id} · v2 · 2026-12-05`;
+    expect(entradaCadernoSemMarcador(linhaAntiga, 'a.pdf')).toEqual(
+      quebrada('a.pdf', 'copiaAusente')
+    );
+    expect(entradaCadernoSemMarcador('sem identificação', 'a.pdf')).toBeNull();
+  });
+});
+
+describe('recusas na reabertura', () => {
   test('cópia compactada corrompida também é recusada como alterada', async () => {
     const copia = lerMarcadorCaderno((await copiaCompletaPdf(caderno, HOJE)).marcador);
     await expect(
@@ -268,54 +365,6 @@ describe('recusas na reabertura', () => {
         { inflateSync: fflate.inflateSync }
       )
     ).rejects.toThrow(MENSAGENS_CADERNO.copiaAlterada);
-  });
-
-  test('EPUB com caderno.json editado é recusado', async () => {
-    const copia = await copiaCompletaEpub(caderno, HOJE);
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, copia });
-    arquivos[ARQUIVO_COPIA_CADERNO] = arquivos[ARQUIVO_COPIA_CADERNO].replace('Inglês', 'Ingles');
-    await expect(
-      interpretarEpub(zipar(arquivos), 'x.epub', { unzipSync: fflate.unzipSync })
-    ).rejects.toThrow(MENSAGENS_CADERNO.copiaAlterada);
-  });
-
-  test('cópia ausente: EPUB completo sem caderno.json e PDF completo sem os dados', async () => {
-    const copia = await copiaCompletaEpub(caderno, HOJE);
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, copia });
-    delete arquivos[ARQUIVO_COPIA_CADERNO];
-    await expect(
-      interpretarEpub(zipar(arquivos), 'x.epub', { unzipSync: fflate.unzipSync })
-    ).rejects.toThrow(MENSAGENS_CADERNO.copiaAusente);
-
-    // No PDF, o marcador do EPUB (soma sem os dados) também é uma cópia ausente.
-    const bytes = pdfBytes(caderno, { copia: { ...copia, json: null } });
-    await expect(interpretarPdf(bytes, 'x.pdf', pdfjsLib, comFflate)).rejects.toThrow(
-      MENSAGENS_CADERNO.copiaAusente
-    );
-    // Marcador completo sem a soma.
-    expect(() =>
-      lerMarcadorCaderno(`${MARCADOR_CADERNO}completo:${caderno.id}:2:2026-12-05`)
-    ).toThrow(MENSAGENS_CADERNO.copiaAusente);
-  });
-
-  test('cópia ausente: PDF sem marcador, mas com a identificação visível (impresso de novo)', async () => {
-    const { doc } = gerarDocumentoCaderno(caderno, { jsPDF, rasterizar: null, hoje: HOJE });
-    doc.setProperties({ keywords: 'impresso como PDF' });
-    const bytes = Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
-    await expect(interpretarPdf(bytes, 'impresso.pdf', pdfjsLib)).rejects.toThrow(
-      MENSAGENS_CADERNO.copiaAusente
-    );
-  });
-
-  test('cópia ausente: EPUB convertido, sem o marcador no OPF', async () => {
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE });
-    arquivos['OEBPS/content.opf'] = arquivos['OEBPS/content.opf'].replace(
-      /<meta property="ap:caderno">[^<]*<\/meta>\n/,
-      ''
-    );
-    await expect(
-      interpretarEpub(zipar(arquivos), 'convertido.epub', { unzipSync: fflate.unzipSync })
-    ).rejects.toThrow(MENSAGENS_CADERNO.copiaAusente);
   });
 
   test('marcadores inválidos, de outra versão ou acima de 20 MB são recusados', async () => {
@@ -373,9 +422,15 @@ describe('recusas na reabertura', () => {
 describe('identificação visível e textos dos arquivos', () => {
   const linha = textoIdentificacao(identificacao);
 
-  test('formato da identificação, sem rótulo traduzido', () => {
-    expect(linha).toBe(`aprendendo-palavras · ${caderno.id} · v2 · 2026-12-05`);
-    expect(lerIdentificacaoVisivel(`antes ${linha} depois`)).toEqual(identificacao);
+  test('formato da identificação, sem rótulo traduzido e com o modo', () => {
+    expect(linha).toBe(`aprendendo-palavras · ${caderno.id} · v2 · 2026-12-05 · leve`);
+    expect(lerIdentificacaoVisivel(`antes ${linha} depois`)).toEqual({
+      identificacao,
+      modo: MODOS_CADERNO.LEVE,
+    });
+    expect(lerIdentificacaoVisivel(textoIdentificacao(identificacao, 'completo')).modo).toBe(
+      MODOS_CADERNO.COMPLETO
+    );
     expect(lerIdentificacaoVisivel('nada aqui')).toBeNull();
     expect(IDENTIFICACAO_VISIVEL.test(linha)).toBe(true);
   });
@@ -391,7 +446,7 @@ describe('identificação visível e textos dos arquivos', () => {
       TEXTOS_ARQUIVOS_CADERNO.principalCompleto,
       TEXTOS_ARQUIVOS_CADERNO.naoConverter,
     ]);
-    expect(completo.identificacao).toBe(linha);
+    expect(completo.identificacao).toBe(textoIdentificacao(identificacao, 'completo'));
     const leve = montarPainel(validarCaderno(caderno), {
       hoje: HOJE,
       idiomaInterface: 'pt-BR',
@@ -421,6 +476,14 @@ describe('identificação visível e textos dos arquivos', () => {
       expect(arquivos['OEBPS/painel.xhtml']).toContain(`<p class="painel-id">${linha}</p>`);
     }
   );
+
+  test('PDF depois de uma cópia quebrada: o aviso reforçado é texto no painel', async () => {
+    const quebrado = consumirAvisoCopiaQuebrada(registrarCopiaQuebrada(caderno, { hoje: HOJE }));
+    const pagina = (await textoDaPagina(pdfBytes(quebrado), 2)).replace(/\s+/g, ' ');
+    expect(pagina).toContain(MENSAGENS_CADERNO.avisoCopiaQuebrada);
+    const semAviso = (await textoDaPagina(pdfBytes(caderno), 2)).replace(/\s+/g, ' ');
+    expect(semAviso).not.toContain(MENSAGENS_CADERNO.avisoCopiaQuebrada);
+  });
 
   test('os textos dos arquivos estão nos oito idiomas', () => {
     const textos = [

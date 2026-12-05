@@ -16,7 +16,7 @@ import {
   slug,
 } from '../core/utils.js';
 import { traduzir } from '../services/i18n.js';
-import { validarCaderno } from './caderno.js';
+import { MENSAGENS_CADERNO, validarCaderno } from './caderno.js';
 import { MODOS_CADERNO, identificacaoCaderno, textoIdentificacao } from './caderno-copia.js';
 import {
   MARCAS_REVISAO,
@@ -151,25 +151,36 @@ export const TEXTOS_ARQUIVOS_CADERNO = Object.freeze({
   principalLeve:
     'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.',
   reabrirLeve: 'Para revisar no app, abra o JSON deste Caderno.',
+  copiaQuebrada: MENSAGENS_CADERNO.avisoCopiaQuebrada,
 });
 
 /**
  * Seção "Arquivos do Caderno" (Prompt 10): no Caderno completo, o aviso de baixar os
  * arquivos separados e a nota de não converter nem editar; no leve, a dependência do JSON.
- * A identificação visível vem no fim, sem rótulo traduzido.
+ * Depois de uma cópia quebrada (Prompt 11), o aviso reforçado vem primeiro, enquanto o
+ * Caderno tiver o campo `avisosCopiaQuebrada` (ver `consumirAvisoCopiaQuebrada`).
+ * A identificação visível vem no fim, sem rótulo traduzido, com o modo do arquivo.
  */
 function secaoArquivos(caderno, { hoje, t, copia }) {
-  const completo = copia?.modo === MODOS_CADERNO.COMPLETO;
+  const modo = copia?.modo || MODOS_CADERNO.LEVE;
+  const completo = modo === MODOS_CADERNO.COMPLETO;
   const textos = TEXTOS_ARQUIVOS_CADERNO;
+  const quebrada = caderno.avisosCopiaQuebrada !== undefined;
   return {
     id: 'arquivos',
     titulo: t(textos.titulo),
     linhas: [],
-    avisos: completo ? [t(textos.separados)] : [],
+    avisos: [
+      ...(quebrada ? [t(textos.copiaQuebrada)] : []),
+      ...(completo ? [t(textos.separados)] : []),
+    ],
     notas: completo
       ? [t(textos.principalCompleto), t(textos.naoConverter)]
       : [t(textos.principalLeve), t(textos.reabrirLeve)],
-    identificacao: textoIdentificacao(copia?.identificacao || identificacaoCaderno(caderno, hoje)),
+    identificacao: textoIdentificacao(
+      copia?.identificacao || identificacaoCaderno(caderno, hoje),
+      modo
+    ),
   };
 }
 

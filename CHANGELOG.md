@@ -3,6 +3,21 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.21.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, cópia quebrada (Prompt 11, P10b, Decisão 11): um Caderno completo com a cópia do JSON alterada ou ausente (convertido, editado ou impresso como PDF fora do app) não é mais recusado. O app avisa na hora que a cópia do JSON foi quebrada e pede o JSON separado ou outro Caderno íntegro do mesmo id; sem os dados, o arquivo aparece em "Cadernos abertos" com o selo "Cópia do JSON quebrada".
+- Com o JSON (em qualquer ordem), o Caderno ganha o registro da quebra: `copiaQuebradaEm` (data) e `avisosCopiaQuebrada` (campos opcionais da v1, dentro da janela da Decisão 13). O cartão do Caderno e o painel de download mostram, antes do download, "Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.", e o mesmo aviso vai na área de metadados do PDF e do EPUB baixados.
+- Regra do aviso: aparece nos três downloads seguintes (cada versão baixada conta uma vez; o JSON, o PDF e o EPUB da mesma versão levam o mesmo contador) e some antes se a pessoa abrir um Caderno completo íntegro do mesmo id. `copiaQuebradaEm` fica como registro.
+- Textos novos nos 8 idiomas da interface.
+
+### Alterado
+
+- Identificação visível do painel com o modo do arquivo: `aprendendo-palavras · <id> · v<versão> · <AAAA-MM-DD> · <leve|completo>`. Um Caderno leve impresso de novo continua leve ("Aguardando o JSON"), sem registro de quebra; uma identificação sem o modo conta como completo.
+- Marcador completo sem a soma passa a ser lido e tratado como cópia ausente.
+- A leitura da identificação visível tolera espaços a mais em volta do "·" e quebras de linha no meio, e o EPUB deixou de partir a linha em qualquer letra (`overflow-wrap: break-word` no lugar de `word-break: break-all`). Conferido com o Calibre 8: o EPUB completo convertido (EPUB para EPUB e EPUB para PDF) é reconhecido como cópia quebrada, e o leve continua leve.
+
 ## [3.20.0] - 2026-12-05
 
 ### Adicionado

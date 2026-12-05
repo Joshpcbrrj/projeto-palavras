@@ -19,6 +19,7 @@ import {
   pedeAvisoSeparados,
 } from '../services/caderno-arquivos.js';
 import { TEXTOS_ARQUIVOS_CADERNO } from '../study/caderno-conteudo.js';
+import { MENSAGENS_CADERNO } from '../study/caderno.js';
 import { toast } from './toast.js';
 
 export const ESCOLHA_PADRAO = Object.freeze({
@@ -59,8 +60,14 @@ export function htmlBotoesDownload(escolha) {
  * Painel de download de um Caderno aberto.
  * @param {string|number} chave identifica o painel (nomes dos campos e `data-download-caderno`)
  * @param {{jeito: string, formatos: string[]}} [escolha]
+ * @param {{avisoCopiaQuebrada?: boolean}} [opcoes] repete, antes dos botões, o aviso de
+ *   que a cópia do JSON foi quebrada na última vez (Prompt 11)
  */
-export function htmlDownloadCaderno(chave, escolha = ESCOLHA_PADRAO) {
+export function htmlDownloadCaderno(
+  chave,
+  escolha = ESCOLHA_PADRAO,
+  { avisoCopiaQuebrada = false } = {}
+) {
   const jeito = `jeito-${chave}`;
   const marcado = (valor) => (escolha.jeito === valor ? html`checked` : '');
   const formato = (valor) => (escolha.formatos.includes(valor) ? html`checked` : '');
@@ -88,6 +95,13 @@ export function htmlDownloadCaderno(chave, escolha = ESCOLHA_PADRAO) {
         EPUB</label
       >
     </fieldset>
+    ${
+      avisoCopiaQuebrada
+        ? html`<p class="caderno-aviso" data-aviso-copia-quebrada role="note">
+            ${MENSAGENS_CADERNO.avisoCopiaQuebrada}
+          </p>`
+        : ''
+    }
     <p class="caderno-aviso" data-aviso-separados ${pedeAvisoSeparados(escolha.jeito) ? '' : html`hidden`}>
       ${TEXTOS_ARQUIVOS_CADERNO.separados}
     </p>

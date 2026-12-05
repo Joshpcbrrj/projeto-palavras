@@ -19,7 +19,7 @@ import { TIPO_MIME_EPUB } from '../epub/exporter.js';
 import { gerarArquivoEpubCaderno } from '../epub/caderno.js';
 import { gerarPdfCaderno } from '../pdf/caderno.js';
 import { obterJsPDF } from '../pdf/libs.js';
-import { serializarCaderno } from '../study/caderno.js';
+import { consumirAvisoCopiaQuebrada, serializarCaderno } from '../study/caderno.js';
 import { nomeBaseCaderno } from '../study/caderno-conteudo.js';
 import { MODOS_CADERNO } from '../study/caderno-copia.js';
 
@@ -62,6 +62,13 @@ export function arquivosDoJeito({ jeito, formatos }) {
  */
 export const botoesDoJeito = ({ formatos }) =>
   arquivosDoJeito({ jeito: JEITOS_GUARDAR.SEPARADOS, formatos });
+
+/**
+ * Caderno de uma versão para download (Prompt 11): desconta um aviso de cópia quebrada. Os
+ * fluxos chamam uma vez por versão baixada e usam o resultado em todos os arquivos dela
+ * (mesmo nome-base), para o JSON, o PDF e o EPUB levarem o mesmo contador.
+ */
+export const cadernoParaDownload = (caderno) => consumirAvisoCopiaQuebrada(caderno);
 
 /** O aviso de baixar separados aparece sempre que a escolha é só o Caderno. */
 export const pedeAvisoSeparados = (jeito) => jeito === JEITOS_GUARDAR.SO_CADERNO;

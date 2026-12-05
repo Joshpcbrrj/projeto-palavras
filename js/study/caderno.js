@@ -37,6 +37,11 @@ export const MAXIMO_SESSOES = 500;
  * o dia mais antigo sai: o total e o recorde passam a contar só os dias guardados.
  */
 export const MAXIMO_DIAS_ESTUDO = 3650;
+/**
+ * Downloads que repetem o aviso de cópia quebrada (Prompt 11, P10b). O aviso some antes se
+ * a pessoa reabrir um Caderno completo íntegro do mesmo id.
+ */
+export const AVISOS_COPIA_QUEBRADA = 3;
 const MAXIMO_TEXTO_CURTO = 200;
 const TIPOS_VALIDOS = new Set(Object.values(TIPOS));
 const CAPA_VALIDA = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -73,18 +78,26 @@ export const MENSAGENS_CADERNO = Object.freeze({
     'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.',
   dependeDoJson:
     'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.',
+  copiaQuebrada:
+    'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.',
+  avisoCopiaQuebrada:
+    'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.',
 });
 
-/** Erro com uma mensagem pronta para a pessoa. */
+/**
+ * Erro com uma mensagem pronta para a pessoa. `motivo` é a chave de `MENSAGENS_CADERNO`,
+ * para quem chama distinguir os casos (por exemplo, a cópia quebrada) sem comparar textos.
+ */
 export class ErroCaderno extends Error {
-  constructor(mensagem) {
+  constructor(mensagem, motivo = null) {
     super(mensagem);
     this.name = 'ErroCaderno';
+    this.motivo = motivo;
   }
 }
 
 const falhar = (chave) => {
-  throw new ErroCaderno(MENSAGENS_CADERNO[chave]);
+  throw new ErroCaderno(MENSAGENS_CADERNO[chave], chave);
 };
 
 const ehObjeto = (valor) => Boolean(valor) && typeof valor === 'object' && !Array.isArray(valor);
@@ -267,6 +280,68 @@ export function registrarDiaEstudo(caderno, { hoje = new Date() } = {}) {
   return { ...atual, diasEstudo: acrescentarDia(atual.diasEstudo, diaDeHoje(hoje)) };
 }
 
+/**
+ * Registra que a cópia do JSON embutida num arquivo deste Caderno foi quebrada (convertida
+ * ou editada fora do app) e devolve um Caderno novo (Prompt 11). Grava `copiaQuebradaEm` com
+ * a data e liga o aviso pelos próximos `AVISOS_COPIA_QUEBRADA` downloads. Não muda
+ * `versaoConteudo` nem `dataAtualizacao`: é um registro, não uma edição.
+ * @param {object} caderno Caderno validado
+ * @param {{hoje?: Date}} [opcoes]
+ */
+export function registrarCopiaQuebrada(caderno, { hoje = new Date() } = {}) {
+  return {
+    ...caderno,
+    copiaQuebradaEm: diaDeHoje(hoje),
+    avisosCopiaQuebrada: AVISOS_COPIA_QUEBRADA,
+  };
+}
+
+/** O aviso de cópia quebrada ainda deve aparecer antes do próximo download. */
+export const avisoCopiaQuebradaPendente = (caderno) => (caderno?.avisosCopiaQuebrada ?? 0) > 0;
+
+/**
+ * Prepara o Caderno de um download (cada versão baixada conta uma vez): com o aviso
+ * pendente, desconta um, e o arquivo baixado traz o aviso; com o contador em zero, o campo
+ * sai, e o arquivo baixado já não traz o aviso. `copiaQuebradaEm` fica como registro.
+ */
+export function consumirAvisoCopiaQuebrada(caderno) {
+  if (caderno.avisosCopiaQuebrada === undefined) return caderno;
+  if (caderno.avisosCopiaQuebrada > 0) {
+    return { ...caderno, avisosCopiaQuebrada: caderno.avisosCopiaQuebrada - 1 };
+  }
+  const { avisosCopiaQuebrada: _removido, ...resto } = caderno;
+  return resto;
+}
+
+/** Reabrir um Caderno completo íntegro encerra o aviso; `copiaQuebradaEm` fica como registro. */
+export function encerrarAvisoCopiaQuebrada(caderno) {
+  if (caderno.avisosCopiaQuebrada === undefined) return caderno;
+  const { avisosCopiaQuebrada: _removido, ...resto } = caderno;
+  return resto;
+}
+
+/** Campos opcionais da cópia quebrada (Prompt 11), validados e só presentes quando existem. */
+function validarCopiaQuebrada(dados) {
+  const resultado = {};
+  if (dados.copiaQuebradaEm !== undefined) {
+    if (!lerDataTexto(dados.copiaQuebradaEm)) falhar('data');
+    resultado.copiaQuebradaEm = dados.copiaQuebradaEm;
+  }
+  if (dados.avisosCopiaQuebrada !== undefined) {
+    const avisos = dados.avisosCopiaQuebrada;
+    if (
+      !resultado.copiaQuebradaEm ||
+      !Number.isInteger(avisos) ||
+      avisos < 0 ||
+      avisos > AVISOS_COPIA_QUEBRADA
+    ) {
+      falhar('corrompido');
+    }
+    resultado.avisosCopiaQuebrada = avisos;
+  }
+  return resultado;
+}
+
 function validarSessao(sessao, ids) {
   if (!ehObjeto(sessao)) falhar('sessao');
   if (typeof sessao.id !== 'string' || !sessao.id || ids.has(sessao.id)) falhar('sessao');
@@ -326,6 +401,7 @@ export function validarCaderno(entrada) {
   }
   if (dados.ultimaRevisao !== null && !lerDataTexto(dados.ultimaRevisao)) falhar('data');
   const diasEstudo = validarDiasEstudo(dados.diasEstudo);
+  const copiaQuebrada = validarCopiaQuebrada(dados);
   if (!Array.isArray(dados.sessoes)) falhar('corrompido');
   if (!dados.sessoes.length) falhar('semSessoes');
   if (dados.sessoes.length > MAXIMO_SESSOES) falhar('muitasSessoes');
@@ -342,6 +418,7 @@ export function validarCaderno(entrada) {
     dataAtualizacao: dados.dataAtualizacao,
     ultimaRevisao: dados.ultimaRevisao,
     diasEstudo,
+    ...copiaQuebrada,
     sessoes: dados.sessoes.map((sessao) => validarSessao(sessao, ids)),
   };
 }

@@ -79,7 +79,7 @@ O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **
 
 Dá para baixar tudo num ZIP ou um arquivo de cada vez, sempre com o mesmo nome-base. O botão "Baixar JSON" aparece nos dois jeitos. Guarde o JSON junto com o Caderno, de preferência em mais de um lugar.
 
-**Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados, e o app recusa a reabertura com uma mensagem; nesse caso, abra o JSON.
+**Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados: o app avisa que a cópia do JSON foi quebrada e pede o JSON (ou outro Caderno íntegro). Com o JSON, você continua estudando normalmente, e o app repete o aviso nos três downloads seguintes, também dentro do novo Caderno.
 
 ## Áudio e compatibilidade
 

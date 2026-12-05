@@ -16,14 +16,10 @@ import { normalizarTexto } from '../text/extract.js';
 import { detectarIdioma } from '../text/idioma.js';
 import { lerBytesDoArquivo, lerTextoDoArquivo } from '../core/dom.js';
 import { extrairTextoLegendas } from '../text/subtitles.js';
-import {
-  ErroCaderno,
-  FORMATO_CADERNO,
-  MENSAGENS_CADERNO,
-  validarCaderno,
-} from '../study/caderno.js';
+import { ErroCaderno, FORMATO_CADERNO, validarCaderno } from '../study/caderno.js';
 import {
   MODOS_CADERNO,
+  MOTIVOS_COPIA_QUEBRADA,
   abrirCopiaCaderno,
   lerIdentificacaoVisivel,
   lerMarcadorCaderno,
@@ -38,25 +34,30 @@ export const ORIGENS = Object.freeze({
 
 export class ErroImportacao extends Error {}
 
-/** De onde veio um Caderno aberto: o JSON, um Caderno leve ou um Caderno completo (P10). */
+/**
+ * De onde veio um Caderno aberto: o JSON, um Caderno leve, um Caderno completo (P10) ou um
+ * Caderno com a cópia do JSON quebrada (Prompt 11: convertido ou editado fora do app).
+ */
 export const ARQUIVOS_CADERNO = Object.freeze({
   JSON: 'json',
   LEVE: MODOS_CADERNO.LEVE,
   COMPLETO: MODOS_CADERNO.COMPLETO,
+  QUEBRADO: 'quebrado',
 });
 
 /**
  * Entrada da lista de arquivos abertos que representa um Caderno de Estudos.
- * O Caderno leve chega sem os dados (`caderno: null`), só com a identificação, e espera
- * o JSON correspondente.
+ * O Caderno leve e o Caderno com a cópia quebrada chegam sem os dados (`caderno: null`), só
+ * com a identificação, e esperam o JSON correspondente (ou outro Caderno íntegro).
  * @param {object|null} caderno
  * @param {string} nomeArquivo
- * @param {{arquivo?: string, identificacao?: object}} [opcoes]
+ * @param {{arquivo?: string, identificacao?: object, motivo?: string}} [opcoes] `motivo`
+ *   (só na cópia quebrada): `copiaAlterada` ou `copiaAusente`
  */
 export function entradaCaderno(
   caderno,
   nomeArquivo,
-  { arquivo = ARQUIVOS_CADERNO.JSON, identificacao = null } = {}
+  { arquivo = ARQUIVOS_CADERNO.JSON, identificacao = null, motivo } = {}
 ) {
   return {
     formato: FORMATO_CADERNO,
@@ -65,31 +66,55 @@ export function entradaCaderno(
     nomeArquivo,
     arquivo,
     identificacao,
+    ...(motivo ? { motivo } : {}),
   };
 }
 
+/** Entrada de um Caderno com a cópia do JSON quebrada (Prompt 11). */
+const entradaQuebrada = (nomeArquivo, identificacao, motivo) =>
+  entradaCaderno(null, nomeArquivo, { arquivo: ARQUIVOS_CADERNO.QUEBRADO, identificacao, motivo });
+
 /**
  * Abre o Caderno a partir do marcador lido (PDF ou EPUB). O fflate só é carregado quando a
- * cópia está compactada no marcador (PDF completo).
+ * cópia está compactada no marcador (PDF completo). Soma diferente ou cópia ausente não
+ * recusam o arquivo: viram a entrada da cópia quebrada, que pede o JSON (Prompt 11).
  */
 export async function abrirEntradaCaderno(
   marcador,
   nomeArquivo,
   { json, carregarZip = obterFflate } = {}
 ) {
-  const inflateSync = marcador.dados ? (await carregarZip()).inflateSync : undefined;
-  const { modo, identificacao, caderno } = await abrirCopiaCaderno(marcador, { json, inflateSync });
-  return entradaCaderno(caderno, nomeArquivo, { arquivo: modo, identificacao });
+  try {
+    const inflateSync = marcador.dados ? (await carregarZip()).inflateSync : undefined;
+    const { modo, identificacao, caderno } = await abrirCopiaCaderno(marcador, {
+      json,
+      inflateSync,
+    });
+    return entradaCaderno(caderno, nomeArquivo, { arquivo: modo, identificacao });
+  } catch (erro) {
+    if (erro instanceof ErroCaderno && MOTIVOS_COPIA_QUEBRADA.includes(erro.motivo)) {
+      return entradaQuebrada(nomeArquivo, marcador.identificacao, erro.motivo);
+    }
+    throw erro;
+  }
 }
 
 /**
- * Um arquivo sem marcador, mas com a identificação visível do Caderno no texto, perdeu a
- * cópia (foi impresso como PDF, convertido ou editado fora do app). Por enquanto é recusado;
- * a recuperação a partir das lições é o Prompt 11.
- * @throws {ErroCaderno}
+ * Um arquivo sem marcador, mas com a identificação visível do Caderno no texto, perdeu o
+ * marcador (foi impresso como PDF, convertido ou editado fora do app). Pelo modo visível:
+ * o leve continua leve (não havia cópia a perder) e o completo é a cópia quebrada.
+ * @returns {object|null} a entrada do Caderno, ou null se o texto não tiver a identificação
  */
-export function recusarCadernoSemCopia(texto) {
-  if (lerIdentificacaoVisivel(texto)) throw new ErroCaderno(MENSAGENS_CADERNO.copiaAusente);
+export function entradaCadernoSemMarcador(texto, nomeArquivo) {
+  const visivel = lerIdentificacaoVisivel(texto);
+  if (!visivel) return null;
+  if (visivel.modo === MODOS_CADERNO.LEVE) {
+    return entradaCaderno(null, nomeArquivo, {
+      arquivo: ARQUIVOS_CADERNO.LEVE,
+      identificacao: visivel.identificacao,
+    });
+  }
+  return entradaQuebrada(nomeArquivo, visivel.identificacao, 'copiaAusente');
 }
 
 function extensao(nome) {
@@ -305,7 +330,8 @@ export async function interpretarPdf(dadosBinarios, nomeArquivo, pdfjsLib, { car
         `"${nomeArquivo}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).`
       );
     }
-    recusarCadernoSemCopia(texto);
+    const semMarcador = entradaCadernoSemMarcador(texto, nomeArquivo);
+    if (semMarcador) return semMarcador;
     return interpretarTexto(texto, nomeArquivo);
   } finally {
     pdf.destroy?.();
