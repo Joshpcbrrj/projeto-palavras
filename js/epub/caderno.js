@@ -103,7 +103,7 @@ function corpoSessao(sessao, ref) {
   ];
   const { pacote } = sessao;
   return html`<section epub:type="chapter">
-<p class="etiqueta-caderno">${maiusculas(`${rotulo('Lição', ref)} ${sessao.numero} · ${nomeModo(sessao.modo, ref)}`, ref)}</p>
+<p class="etiqueta-caderno">${maiusculas(`${rotulo(`Lição ${sessao.numero}`, ref)} · ${nomeModo(sessao.modo, ref)}`, ref)}</p>
 <h1>${sessao.titulo}</h1>
 ${tabelaInfo(info, ref)}${legendaRevisao(pacote)}<div class="material">
 ${corpoMaterial(pacote)}</div>

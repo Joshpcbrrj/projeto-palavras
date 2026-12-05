@@ -192,7 +192,7 @@ function desenharSumario(esc, paginasSumario, primeiraPagina, inicioDe, ref) {
 function desenharCabecalhoSessao(esc, sessao, ref) {
   const { doc } = esc;
   const etiqueta = esc.bloco(
-    `${rotulo('Lição', ref)} ${sessao.numero} · ${nomeModo(sessao.modo, ref)}`.toLocaleUpperCase(),
+    `${rotulo(`Lição ${sessao.numero}`, ref)} · ${nomeModo(sessao.modo, ref)}`.toLocaleUpperCase(),
     { tamanho: 9, negrito: true, cor: COR.primaria }
   );
   etiqueta.desenhar(MARGEM, esc.y);

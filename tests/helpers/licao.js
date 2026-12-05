@@ -19,7 +19,7 @@ export const CABECALHO_LICAO_1 = {
   'es-ES': 'LECCIÓN 1',
   'fr-FR': 'LEÇON 1',
   'ja-JP': 'レッスン 1',
-  'zh-CN': '课 1',
+  'zh-CN': '第 1 课',
   'ru-RU': 'УРОК 1',
   'it-IT': 'LEZIONE 1',
 };
