@@ -345,6 +345,21 @@ describe('PDF do Caderno', () => {
     expect(await textoDaPagina(pdf, 1)).toContain('Inglês básico - viagem');
   });
 
+  test('imagem sem dimensões gera aviso; intervalo de mais de um dia no plural', async () => {
+    // O jsPDF copia os métodos para cada documento: a troca é feita na instância.
+    function SemDimensoes(...args) {
+      const doc = new jsPDF(...args);
+      doc.getImageProperties = () => ({ width: 0, height: 0 });
+      return doc;
+    }
+    const caderno = criarNovoCaderno({ ...meta, imagemCapa: PIXEL }, palavras);
+    caderno.sessoes[0].etapaRevisao = 1;
+    const { avisos, bytes, paginas } = gerar(caderno, { jsPDF: SemDimensoes });
+    expect(avisos).toEqual([AVISOS_CADERNO_PDF.capa]);
+    const pdf = await abrirPdf(bytes);
+    expect(await textoDaPagina(pdf, paginas[0].inicio)).toMatch(/3\s*dias/);
+  });
+
   test('ida e volta: JSON → PDF completo → reabrir com o Caderno idêntico', async () => {
     const caderno = cadernoCom(palavras, texto(30), frases);
     const { bytes } = gerar(caderno, { copia: await copiaCompletaPdf(caderno, HOJE) });

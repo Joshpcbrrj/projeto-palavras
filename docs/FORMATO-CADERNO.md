@@ -4,7 +4,7 @@ O Caderno de Estudos reúne várias lições de um mesmo assunto, com revisão e
 
 **Termo:** a interface, o PDF e o EPUB chamam cada parte do Caderno de **lição** (Decisão 10). Os nomes internos continuam com "sessão" até o rebrand (fase Q2): o campo do JSON é `sessoes`, as funções são `incrementarSessao` e semelhantes, e os capítulos do EPUB são `sessao-N.xhtml`. O formato não mudou com a troca do nome.
 
-Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), montagem do conteúdo em [`js/study/caderno-conteudo.js`](../js/study/caderno-conteudo.js), cópia embutida (leve ou completa) em [`js/study/caderno-copia.js`](../js/study/caderno-copia.js), PDF em [`js/pdf/caderno.js`](../js/pdf/caderno.js) e EPUB em [`js/epub/caderno.js`](../js/epub/caderno.js). Os botões de criar, incrementar e revisar vêm nas fases P5 a P8; a geração e a reabertura já existem (P4).
+Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), montagem do conteúdo em [`js/study/caderno-conteudo.js`](../js/study/caderno-conteudo.js), cópia embutida (leve ou completa) em [`js/study/caderno-copia.js`](../js/study/caderno-copia.js), PDF em [`js/pdf/caderno.js`](../js/pdf/caderno.js) e EPUB em [`js/epub/caderno.js`](../js/epub/caderno.js). Criar, converter e incrementar (P5, Prompt 12) ficam em [`js/study/caderno-material.js`](../js/study/caderno-material.js), com a leitura do Caderno enviado em [`js/services/caderno-enviado.js`](../js/services/caderno-enviado.js) e a tela em [`js/ui/cadernoAcoes.js`](../js/ui/cadernoAcoes.js). Revisar e gerenciar vêm nas fases P6 a P8.
 
 ## Estrutura (versão 1)
 
@@ -16,7 +16,7 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
   "versaoConteudo": 3, // começa em 1 e soma 1 a cada incremento
   "id": "…", // identificador do Caderno (crypto.randomUUID quando disponível); A-Z, a-z, 0-9, ".", "-" e "_", até 100 caracteres
   "titulo": "Inglês básico", // obrigatório, até 200 caracteres
-  "idioma": "en-US", // obrigatório, um dos idiomas de IDIOMAS
+  "idioma": "en", // obrigatório: só o idioma-base (IDIOMAS_BASE), escolhido ao criar e fixo depois (Decisão 22)
   "criador": "Ana", // opcional, até 200 caracteres
   "imagemCapa": "data:image/png;base64,…", // opcional: PNG, JPEG ou WebP em data URL, até 2 MB
   "dataCriacao": "2026-12-03", // AAAA-MM-DD
@@ -37,7 +37,8 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
       "etapaRevisao": 0, // índice em ETAPAS_REVISAO
       "conteudo": {
         // o mesmo pacote do PDF e do EPUB (docs/FORMATO-PDF.md, versão 3),
-        // com "revisao": null, porque a revisão fica na lição
+        // com "revisao": null, porque a revisão fica na lição;
+        // "idioma": "en-GB" é a variante da lição (IDIOMAS), com a base do Caderno
       },
     },
   ],
@@ -47,6 +48,7 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
 - **Datas:** sempre `AAAA-MM-DD`, na data local, sem horário e sem fuso. A única hora do formato é a `horaCriacao` de cada lição (`HH:MM`, hora local, de 00:00 a 23:59).
 - **Conteúdo:** o `conteudo` é o pacote de `js/pdf/format.js` (itens ou texto, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Não existe um segundo modelo de material.
 - **Ordem das lições:** é a ordem do array `sessoes`.
+- **Idioma (Decisão 22):** o `idioma` do Caderno guarda só o idioma-base (`"en"`, `"pt"`, `"es"`… de `IDIOMAS_BASE`, em `js/config.js`), escolhido ao criar e que não muda depois. Cada lição guarda a variante em `conteudo.idioma` (`"en-US"`, `"en-GB"`, `"pt-BR"`, `"pt-PT"`), e a base dela precisa ser o `idioma` do Caderno: `validarCaderno` recusa uma lição de outra base ("O idioma de uma lição não é o idioma do Caderno.") e `incrementarSessao` recusa o material ("Este material está em espanhol; este Caderno é de inglês. Crie outro Caderno para ele."). A mudança entrou na v1 dentro da janela da Decisão 13, com o Prompt 12; um Caderno com `idioma` de variante (`"en-US"`) é recusado como idioma não suportado.
 - **Fácil e difícil:** o nível de cada item fica em `conteudo.progresso[k].nivel`: `forte` = fácil, `fraca` = difícil.
 - **Imagem de capa:** só data URL de imagem, para não carregar nada de outro site.
 - **Limites:** arquivo JSON até 20 MB, até 500 lições e até 3650 dias em `diasEstudo`.
@@ -73,10 +75,10 @@ O JSON é sempre a fonte: ao revisar ou editar o Caderno, pelo PDF ou pelo EPUB,
 
 A montagem dos dados (`montarConteudoCaderno`) é a mesma nos dois formatos, então as informações e a ordem são iguais:
 
-1. **Capa:** "Caderno de Estudos", imagem (ou capa padrão com o título), título, criador, idioma, datas de criação e de atualização, `versaoConteudo`, número de lições ("Lições: N") e o link do app (`homepage` do package.json).
+1. **Capa:** "Caderno de Estudos", imagem (ou capa padrão com o título), título, criador, idioma (o nome do idioma-base, como "Inglês"), datas de criação e de atualização, `versaoConteudo`, número de lições ("Lições: N") e o link do app (`homepage` do package.json).
 2. **Painel de estudo** (P9b), antes do sumário, montado uma vez em `montarPainel`:
    - "Situação em <data de geração por extenso>", com a nota de que o arquivo não se atualiza sozinho: tudo vale para essa data.
-   - **Sobre o Caderno:** criado em, atualizado em, versão do conteúdo, criador (se houver), idioma e número de lições (também na capa).
+   - **Sobre o Caderno:** criado em, atualizado em, versão do conteúdo, criador (se houver), idioma (o nome do idioma-base) e número de lições (também na capa).
    - **Estudo:** última revisão no app (ou "Nenhuma revisão concluída no app"), sequência atual, recorde, total de dias de estudo e "Estudo interrompido em", quando a sequência está zerada, com a nota "Aberturas do arquivo fora do app não são registradas.".
    - **Revisões:** status do caderno, lições atrasadas, para hoje, próxima revisão futura e, quando o fluxo que gerou o arquivo informa o evento (lição nova ou editada, Prompts 12 e 13), o aviso de revisões pendentes. Sem o evento, o aviso não aparece: o JSON não diz se uma lição acabou de ser editada.
    - **Calendário de estudo** (P9c), a última seção, logo antes do sumário: as últimas 12 semanas completas (a última com a data de geração), um quadrado por dia, montadas uma vez em `montarCalendario`. Cada linha é uma semana, com o mês na primeira linha e na linha em que um mês começa (com o ano na primeira linha e em janeiro), e o cabeçalho com os dias da semana, começando no primeiro dia do idioma da interface. Os dias de estudo levam um "x" (texto Latin-1, legível impresso e sem cor, e lido pela recuperação do Prompt 11); hoje fica em destaque (borda grossa e número em negrito); os dias que ainda não chegaram ficam sem marca. Acima, "Período: de <início> a <fim>"; abaixo, a legenda "x = dia de estudo · em destaque = hoje". As revisões agendadas não entram na grade: as datas ficam no sumário.
@@ -84,7 +86,7 @@ A montagem dos dados (`montarConteudoCaderno`) é a mesma nos dois formatos, ent
    - As datas saem por extenso, com o dia da semana, no idioma da interface. As seções ficam numa lista, na ordem: Sobre o Caderno, Estudo, Revisões, Arquivos do Caderno e Calendário de estudo.
    - No PDF, o painel é uma página própria depois da capa, e o calendário ocupa a página seguinte, sozinho, então a grade nunca se divide; no EPUB, o painel e o calendário (uma tabela simples, com o rótulo completo de cada dia em `title`) ficam no capítulo `painel.xhtml`, entre a capa e o sumário na ordem de leitura e com uma entrada no `nav`.
 3. **Sumário** (P9c): cada lição com "Lição {n} · Modo · nome" (a chave `Lição {n}` respeita a ordem de cada idioma, como "第 1 课") e, abaixo, "Revisar em <dia da semana, data completa>". As lições atrasadas e as de hoje, na data de geração, levam uma marca colorida com texto ("Atrasada" ou "Para hoje"), e as duas levam também "Pendente" quando há dia de estudo registrado hoje (`diasEstudo`) e `ultimaRevisao` não é hoje: o dia veio de uma lição nova ou editada, sem revisão. A classificação vem de `marcasRevisao`, que usa `situacaoRevisoes`. A data de criação fica só no cabeçalho de cada lição. No PDF, cada linha é um link interno para a página inicial da lição e mostra o número da página, e as marcas são etiquetas com fundo colorido e o texto em maiúsculas; no EPUB, é o `nav` do livro, com as marcas em `<span class="marca marca-…">` dentro do link, com borda e texto, legíveis sem cor.
-4. **Lições:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Lição N · Modo", título e o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo". O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução). Quando há itens destacados, a legenda é "Revisar: itens destacados precisam de atenção na próxima revisão.", a mesma dos materiais avulsos.
+4. **Lições:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Lição N · Modo", título, o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo" e, logo abaixo, a variante da lição ("Idioma: Inglês (Reino Unido)", Decisão 22). O sumário não mostra a variante. O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução). Quando há itens destacados, a legenda é "Revisar: itens destacados precisam de atenção na próxima revisão.", a mesma dos materiais avulsos.
 
 No PDF, a numeração "Página X de N" é aplicada depois da geração completa, e o texto em latim continua selecionável. Russo, japonês, chinês e coreano são desenhados como imagem pelas fontes do sistema (`js/pdf/raster.js`), como nos PDFs avulsos; os dados exatos ficam no JSON (e na cópia do Caderno completo). A identificação visível do painel é só latina e continua texto em qualquer idioma. O EPUB guarda todo o texto em XHTML, com `xml:lang` de cada lição.
 
@@ -151,7 +153,7 @@ Para quem não tem mais o JSON nem outro Caderno íntegro: no Caderno com a cóp
 - **Montagem** (`study/caderno-recuperar.js`, `montarCadernoRecuperado`): mesmo `id`, `versaoConteudo` somado (o JSON refeito é uma nova versão), `dataAtualizacao` e `recuperadoEm` com a data do dia, ids novos para as lições e `horaCriacao` 00:00. Os dias de estudo são os do calendário mais os que o Caderno garante: o dia da criação, o de cada lição e o da última revisão no app. A etapa de revisão vem de "Etapa N/6". Uma lição sem a data de criação legível não entra (o cabeçalho não foi reconhecido). Com a cópia quebrada, o Caderno também ganha `copiaQuebradaEm` (`registrarCopiaQuebrada`); no leve sozinho, não.
 - **Confirmação:** antes de abrir o Caderno refeito, o app mostra quantas lições, itens e dias de estudo voltaram e a lista exata das perdas, no idioma da interface atual.
 
-**O que sempre se perde** (`PERDAS_SEMPRE`), porque não aparece na página: a hora de criação de cada lição; as preferências de estudo e de áudio; o nível do material; as marcas de favorito das lições sem a seção "Minhas palavras importantes"; o idioma da tradução das lições sem tradução; as linhas em branco e os espaços extras dos textos; e os ids das lições. **Conforme o arquivo** (`PERDAS`): a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo); os dias de estudo anteriores às 12 semanas do calendário; e lições, itens, títulos ou traduções desenhados como imagem. **Só no PDF:** a imagem de capa, o idioma de cada lição (vale o idioma do Caderno ou o detectado no texto) e as aspas curvas, travessões e reticências, que o gerador troca por sinais simples.
+**O que sempre se perde** (`PERDAS_SEMPRE`), porque não aparece na página: a hora de criação de cada lição; as preferências de estudo e de áudio; o nível do material; as marcas de favorito das lições sem a seção "Minhas palavras importantes"; o idioma da tradução das lições sem tradução; as linhas em branco e os espaços extras dos textos; e os ids das lições. **Conforme o arquivo** (`PERDAS`): a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo); os dias de estudo anteriores às 12 semanas do calendário; e lições, itens, títulos ou traduções desenhados como imagem. **Só no PDF:** a imagem de capa e as aspas curvas, travessões e reticências, que o gerador troca por sinais simples. O idioma volta: o idioma-base pelo nome da capa (um nome de variante, como em arquivos anteriores ao Prompt 12, dá a base dele) e a variante de cada lição pela linha "Idioma: …" do cabeçalho (no EPUB, a linha vale mais que o `xml:lang`). Sem a linha, vale a detecção no texto, desde que tenha a base do Caderno; senão, a primeira variante da base.
 
 **Recusas** (`ErroRecuperacao`): PDF gerado com a interface em japonês, chinês ou russo (os rótulos saem como imagem; `interfaceSemTexto`); PDF sem texto, digitalizado ou só imagem (`semTexto`); PDF em que todas as lições foram desenhadas como imagem (`semLicoes`); e arquivo cujas lições não se reconhecem (`naoReconhecido`). Com a interface em alfabeto latino, as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo no PDF e entram na lista de perdas; o EPUB recupera essas lições.
 
@@ -184,7 +186,7 @@ O campo diferente é sempre a divisão em parágrafos em volta do trecho marcado
 - Nos quatro casos, o PDF e o EPUB completos reabriram com o JSON idêntico, e os leves reabriram pedindo o JSON.
 - No teto (500 lições), o PDF completo ficou 43% menor que antes (23,7 MB contra 41,7 MB), e o leve, 59% menor (16,9 MB). A cópia compactada ocupa cerca de 35% do JSON; antes, em base64, ocupava 133%.
 - O EPUB completo é cerca do dobro do leve, porque a cópia do JSON repete o texto das lições; o leve só tem o XHTML.
-- O teto efetivo continua sendo o limite do formato do Caderno (20 MB de JSON). `prepararCopiaCaderno` e `serializarCaderno` recusam um Caderno acima disso, para que todo arquivo gerado possa ser reaberto. A mensagem na tela e o download do JSON nesse caso entram com os botões da fase P5 (aviso de P7).
+- O teto efetivo continua sendo o limite do formato do Caderno (20 MB de JSON). `prepararCopiaCaderno` e `serializarCaderno` recusam um Caderno acima disso, para que todo arquivo gerado possa ser reaberto. Nesse caso, a tela de download mostra a mensagem "O arquivo do Caderno é grande demais (limite de 20 MB)." (P7).
 - Em celulares, a geração de um Caderno de milhares de páginas pode ser lenta ou esgotar a memória; isso ainda não foi medido em aparelhos reais.
 
 **P4 (antes da P10), para comparação:** JSON inteiro em base64 no PDF e no OPF do EPUB, com lições de texto longo e repetitivo em inglês.
@@ -209,7 +211,7 @@ O painel "Baixar arquivos do Caderno", em cada Caderno aberto da tela Revisar, t
 | JSON e Caderno leve, separados (recomendado, padrão) | o JSON e os formatos escolhidos | leve                  |
 | Só o Caderno completo                                | só os formatos escolhidos       | completo              |
 
-Há sempre "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido, e um botão por arquivo. O JSON puro tem sempre o seu botão, também no "só o Caderno" (Decisão 21h), em que ele fica fora do ZIP. Todos usam o mesmo nome-base (`nomeBaseCaderno`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. No ZIP, o JSON vai compactado e o PDF e o EPUB entram sem nova compressão. As funções ficam em `js/services/caderno-arquivos.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
+Há sempre "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido, e um botão por arquivo. **Falhas (P7):** se o PDF ou o EPUB falhar, o JSON e o outro formato continuam com os seus botões, e o erro é informado; o ZIP sai com os arquivos que deram certo (no jeito separado, o JSON sempre vai) e o app diz qual faltou ("O PDF não pôde ser gerado e ficou fora do ZIP."). Uma falha no próprio JSON (Caderno acima do limite) recusa o ZIP, como recusaria o JSON sozinho. O JSON puro tem sempre o seu botão, também no "só o Caderno" (Decisão 21h), em que ele fica fora do ZIP. Todos usam o mesmo nome-base (`nomeBaseCaderno`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. No ZIP, o JSON vai compactado e o PDF e o EPUB entram sem nova compressão. As funções ficam em `js/services/caderno-arquivos.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
 
 Avisos, só quando há Caderno em uso (materiais avulsos não mostram nenhum):
 
@@ -218,6 +220,14 @@ Avisos, só quando há Caderno em uso (materiais avulsos não mostram nenhum):
 - dentro do arquivo completo, na seção "Arquivos do Caderno" do painel de estudo (ver "Arquivos visíveis");
 - ao abrir um Caderno completo: o mesmo aviso e a oferta de baixar o JSON e o Caderno leve (ZIP, no formato do arquivo aberto);
 - arquivos do mesmo `id` com `versaoConteudo` diferentes: qual é o mais recente e, se ele for leve, que o JSON dessa versão não está aberto. O cartão mostra a versão mais recente que tem os dados.
+
+## Criar, converter e incrementar (P5)
+
+Os botões ficam na área de exportação das telas Estudo e Texto, junto das opções PDF e EPUB: "Criar Caderno" e "Incrementar ao Caderno". Na tela Revisar, cada PDF ou EPUB de material avulso no formato atual tem "Converter em Caderno".
+
+- **Criar (P5a) e converter (P5b):** o material atual (com as mesmas opções do PDF e do EPUB, inclusive o progresso de cada item) ou o arquivo aberto vira a primeira lição. A pessoa informa o título (o do material, por padrão) e, se quiser, o criador; o idioma do Caderno é o idioma-base do material, mostrado com o aviso de que não muda depois, e a variante da lição pode ser trocada (seletor só em inglês e português). O dia da criação já conta como dia de estudo.
+- **Incrementar (P5c):** a pessoa envia o JSON, o PDF ou o EPUB do Caderno (um ou mais arquivos do mesmo Caderno). Cada arquivo é validado antes de qualquer alteração: arquivo de outra versão ou que não é um Caderno é recusado com a mensagem. O Caderno completo enviado sem o JSON mostra o aviso da Decisão 11, e o download já vem no jeito separado. O Caderno leve sozinho pede o JSON correspondente e oferece "Refazer o JSON a partir das lições"; a cópia quebrada mostra o aviso do Prompt 11 com as mesmas ofertas. A lição nova entra inteira no fim (`incrementarSessao`, que registra o dia de hoje uma vez); material em outro idioma é recusado. As palavras repetidas entre lições são marcadas no Prompt 14.
+- **Versão nova para download (P5g):** um diálogo mostra o status do caderno (`statusCaderno`), o aviso "Lição nova adicionada, mas falta revisar X lições" quando há lições atrasadas ou para hoje, as lições com a variante de cada uma e o painel "Baixar arquivos do Caderno", aberto. O JSON é sempre oferecido; a pessoa escolhe o PDF, o EPUB ou os dois. Todos os arquivos dessa versão usam o mesmo nome-base e o mesmo Caderno de `cadernoParaDownload` (que consome o aviso da cópia quebrada uma vez), e o PDF e o EPUB saem com `evento: EVENTOS_ESTUDO.licaoNova`, para o painel de estudo mostrar o mesmo aviso. O arquivo enviado nunca é alterado.
 
 ## Reabrir
 
@@ -271,6 +281,17 @@ As datas por extenso, com o dia da semana, usam `formatarDataExtenso` de `js/cor
 | `validarCaderno(objetoOuTexto)`                            | Valida e devolve uma cópia normalizada, ou recusa com `ErroCaderno` e uma mensagem clara.                                                                                  |
 | `serializarCaderno(caderno)`                               | Valida e gera o texto JSON para download.                                                                                                                                  |
 
+Criar, converter e incrementar a partir de um material (P5, Prompt 12), em `js/study/caderno-material.js`:
+
+| Função                                                                    | O que faz                                                                                                                                            |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `criarCadernoDoMaterial(material, { titulo, criador, variante, hoje })`   | O material (campos de `criarPacote`, com o progresso) vira a primeira lição; o idioma-base do Caderno vem da variante da lição.                      |
+| `converterEmCaderno(material, opcoes)`                                    | O mesmo, para um PDF ou EPUB de material avulso no formato atual (`origem: "pacote"`); formato antigo, texto simples e Caderno são recusados.        |
+| `incrementarComMaterial(caderno, material, { variante, hoje })`           | Acrescenta o material como lição nova (`incrementarSessao`): `versaoConteudo` + 1, `dataAtualizacao` e o dia de estudo.                              |
+| `varianteDaLicao(material, escolhida)` e `variantesEscolhiveis(variante)` | A escolha da pessoa vale mais que a variante do material, só dentro do mesmo idioma-base; o seletor só aparece nos idiomas com mais de uma variante. |
+| `situacaoNovaVersao(caderno, { hoje })`                                   | Status do caderno, revisões pendentes e o aviso "Lição nova adicionada, mas falta revisar X lições", com o `evento` que vai para o PDF e o EPUB.     |
+| `mensagemErroCaderno(erro, idiomaInterface)`                              | A mensagem do erro no idioma da interface, com os nomes dos idiomas na recusa de outro idioma.                                                       |
+
 `sessaoAtual` tem a forma `{ titulo?, conteudo }`, em que `conteudo` recebe os mesmos campos de `criarPacote`. Nenhuma função altera os objetos recebidos.
 
 ## Revisão espaçada
@@ -292,10 +313,10 @@ A ordem é:
 2. JSON válido.
 3. Identificação: `app` e `formato`.
 4. Versão: `versao` igual a 1.
-5. Metadados: `versaoConteudo`, `id`, `titulo`, `idioma`, `criador` e `imagemCapa`.
+5. Metadados: `versaoConteudo`, `id`, `titulo`, `idioma` (idioma-base de `IDIOMAS_BASE`), `criador` e `imagemCapa`.
 6. Datas do Caderno, inclusive `ultimaRevisao` (data ou `null`).
 7. Histórico `diasEstudo`: de 1 a 3650 datas válidas, em ordem crescente e sem repetição.
-8. Lições (`sessoes`): pelo menos uma e no máximo 500; para cada uma, `id` único, `modo`, `titulo`, datas, `horaCriacao`, `etapaRevisao` e `conteudo` (mesmo `app`, `tipo` igual ao `modo`, pacote na versão 3 e válido).
+8. Lições (`sessoes`): pelo menos uma e no máximo 500; para cada uma, `id` único, `modo`, `titulo`, datas, `horaCriacao`, `etapaRevisao` e `conteudo` (mesmo `app`, `tipo` igual ao `modo`, pacote na versão 3 e válido, com a variante `conteudo.idioma` na base do Caderno).
 
 Qualquer falha recusa o Caderno inteiro, sem corrigir dados em silêncio. O conteúdo é tratado como dado: quando aparecer na tela, será exibido com a template tag `html` de `js/core/dom.js` e nunca executado.
 

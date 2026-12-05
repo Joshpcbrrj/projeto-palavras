@@ -24,6 +24,7 @@ import {
   INTERFACES_SEM_RECUPERACAO_PDF,
   PERDAS,
   detectarIdiomaInterface,
+  idiomaBasePeloNome,
   idiomaPeloNome,
   lerDataLocal,
   lerDetalhesItem,
@@ -360,6 +361,13 @@ function lerCabecalho(linhas, r, licao) {
       else if (nome === r.campos.etapa.toUpperCase()) licao.etapa = conteudo[col];
     });
   }
+  // Variante da lição, logo abaixo da faixa: "Idioma: Inglês (Reino Unido)" (Decisão 22).
+  // Os PDFs da versão 3.22 não têm essa linha: a variante vem da detecção do texto.
+  const idioma = valorRotulado(linhas[i]?.texto, r.campos.idioma);
+  if (idioma !== null) {
+    licao.idiomaOrigem = idiomaPeloNome(idioma, r);
+    i++;
+  }
   return i;
 }
 
@@ -559,11 +567,7 @@ export async function extrairCadernoPdf(pdf) {
     diasCalendario: [],
     imagemCapa: null,
     licoes: [],
-    perdas: [
-      { texto: PERDAS.capaPdf },
-      { texto: PERDAS.idiomaLicaoPdf },
-      { texto: PERDAS.sinaisPdf },
-    ],
+    perdas: [{ texto: PERDAS.capaPdf }, { texto: PERDAS.sinaisPdf }],
   };
 
   let atual = null;
@@ -598,7 +602,8 @@ export async function extrairCadernoPdf(pdf) {
       for (const linha of linhas) {
         const campo = (nome) => valorRotulado(linha.texto, r.campos[nome]);
         if (campo('criadoPor') !== null) extraido.criador = campo('criadoPor');
-        else if (campo('idioma') !== null) extraido.idioma ||= idiomaPeloNome(campo('idioma'), r);
+        else if (campo('idioma') !== null)
+          extraido.idioma ||= idiomaBasePeloNome(campo('idioma'), r);
         else if (campo('criadoEm') !== null) {
           extraido.dataCriacao ||=
             lerDataLocal(campo('criadoEm'), idiomaInterface) ||

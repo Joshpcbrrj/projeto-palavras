@@ -3,6 +3,22 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.23.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, criar, converter e incrementar (Prompt 12, P5a, P5b, P5c, P5g e P7): "Criar Caderno" e "Incrementar ao Caderno" na área de exportação das telas Estudo e Texto, junto das opções PDF e EPUB, e "Converter em Caderno" em cada PDF ou EPUB de material avulso aberto na tela Revisar. O material entra como lição com o progresso de cada item; a lição registra `dataCriacao` e `horaCriacao`.
+- Incrementar aceita o JSON, o PDF ou o EPUB do Caderno, validados antes de qualquer alteração (arquivo de outra versão ou que não é um Caderno é recusado). O Caderno completo enviado sem o JSON mostra o aviso da Decisão 11; o leve sozinho pede o JSON e oferece "Refazer o JSON a partir das lições"; a cópia quebrada segue o tratamento do Prompt 11. O arquivo enviado nunca é alterado.
+- Versão nova para download: status do caderno, o aviso "Lição nova adicionada, mas falta revisar X lições" quando há revisões pendentes, a lista de lições e o painel do Prompt 10 (JSON sempre oferecido, PDF e EPUB à escolha, ZIP ou um botão por arquivo, mesmo nome-base). O PDF e o EPUB saem com o evento da lição nova, e o aviso da cópia quebrada é consumido uma vez por versão.
+- Textos novos nos 8 idiomas da interface.
+
+### Mudado
+
+- Idioma do Caderno (Decisão 22): o campo `idioma` guarda só o idioma-base (`"en"`, `"pt"`), escolhido ao criar e fixo depois; cada lição guarda a variante em `conteudo.idioma`, que pode ser trocada ao criar, converter e incrementar (seletor só em inglês e português). `validarCaderno` e `incrementarSessao` exigem a mesma base em todas as lições, e material em outro idioma é recusado: "Este material está em espanhol; este Caderno é de inglês. Crie outro Caderno para ele.". Mudança dentro da janela da v1 (Decisão 13): um Caderno com o idioma de variante é recusado.
+- PDF e EPUB do Caderno: a capa e o painel mostram o nome do idioma-base ("Inglês"); o cabeçalho de cada lição mostra a variante ("Idioma: Inglês (Reino Unido)"); a lista de lições do app também. O sumário não mostra a variante.
+- "Refazer o JSON a partir das lições" lê o idioma-base na capa e a variante no cabeçalho de cada lição; o PDF deixa de perder o idioma de cada lição.
+- "Baixar tudo (ZIP)": se o PDF ou o EPUB falhar, o ZIP sai com os arquivos que deram certo (no jeito separado, o JSON sempre vai) e o app informa qual faltou.
+
 ## [3.22.1] - 2026-12-05
 
 ### Documentação

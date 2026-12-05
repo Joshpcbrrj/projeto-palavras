@@ -59,6 +59,7 @@ import {
   salvarProgresso,
 } from '../ui/exportActions.js';
 import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
+import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/cadernoAcoes.js';
 import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 
@@ -1406,6 +1407,7 @@ ${this.texto}</textarea
         })}
         ${alternadorTraducao(this.config.idioma)}
         ${botoesExportacao('btnExportar')}
+        ${htmlBotoesCaderno()}
         <button type="button" class="btn btn--fantasma" id="btnExportarTsv">
           📋 Exportar TSV para Anki
         </button>
@@ -1621,6 +1623,8 @@ ${this.texto}</textarea
     };
 
     $('#btnExportarMp3', r).addEventListener('click', () => abrirExportacaoMp3(dadosExportacao()));
+    // Caderno (P5a e P5c): o material atual, com as mesmas opções do PDF e do EPUB.
+    ligarBotoesCaderno(r, () => dadosExportacao());
     $('#btnSalvarProgresso', r).addEventListener('click', () => {
       // O progresso leva todos os itens do material e o estado da sessão.
       const s = this.sessao;

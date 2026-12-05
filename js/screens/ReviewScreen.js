@@ -4,7 +4,7 @@
  * ou combinar listas.
  */
 
-import { IDIOMAS, IDIOMA_INTERFACE_PADRAO, TIPOS, nomeTipo } from '../config.js';
+import { IDIOMAS, IDIOMAS_BASE, IDIOMA_INTERFACE_PADRAO, TIPOS, nomeTipo } from '../config.js';
 import { $, baixarArquivo, html, render } from '../core/dom.js';
 import { ROTAS, navegar } from '../core/nav.js';
 import { formatarDataBR, formatarDataExtenso, slug, unicos } from '../core/utils.js';
@@ -28,6 +28,7 @@ import {
 import {
   FORMATOS_CADERNO,
   JEITOS_GUARDAR,
+  avisoFaltouNoZip,
   baixarZipCaderno,
   cadernoParaDownload,
 } from '../services/caderno-arquivos.js';
@@ -51,6 +52,8 @@ import { confirmar } from '../ui/dialog.js';
 import { traducoesConhecidas } from '../services/export.js';
 import { exportarEpubComBotao, exportarPdfComBotao } from '../ui/exportActions.js';
 import { toast } from '../ui/toast.js';
+import { TEXTOS_CRIAR_CADERNO, abrirCriarCaderno, htmlListaLicoes } from '../ui/cadernoAcoes.js';
+import { materialConvertivel } from '../study/caderno-material.js';
 import { gerarTsvAnki } from '../services/tsv.js';
 
 /** Textos e leitores de cada área de arquivos: PDF e outros formatos, e EPUB. */
@@ -318,7 +321,6 @@ export class ReviewScreen {
         <ul class="materiais">
           ${cadernosAbertos.map((aberto, indice) => {
             const { caderno, nomeArquivo } = aberto;
-            const idioma = IDIOMAS[caderno.idioma];
             const proxima = caderno.sessoes.map((s) => s.dataRevisao).sort()[0];
             const sessoes = caderno.sessoes.length;
             return html`<li class="material material--caderno">
@@ -328,7 +330,7 @@ export class ReviewScreen {
                 <p class="material__meta">
                   <span>${sessoes === 1 ? '1 lição' : `${sessoes} lições`}</span> ·
                   <span>Versão ${caderno.versaoConteudo}</span> ·
-                  <span>${idioma?.bandeira || ''} ${idioma?.nome || caderno.idioma}</span> ·
+                  <span>${IDIOMAS_BASE[caderno.idioma].nome}</span> ·
                   <span data-i18n-ignore>${nomeArquivo}</span>
                 </p>
                 <p class="material__selos">
@@ -362,6 +364,10 @@ export class ReviewScreen {
                     ${htmlCalendarioCaderno(caderno, { hoje })}
                   </div>
                 </div>
+                <details class="caderno-licoes__painel">
+                  <summary>${TEXTOS_CRIAR_CADERNO.licoes} (${sessoes})</summary>
+                  ${htmlListaLicoes(caderno)}
+                </details>
                 ${this.htmlAvisosCaderno(aberto, indice)}
                 ${htmlDownloadCaderno(indice, undefined, {
                   avisoCopiaQuebrada: avisoCopiaQuebradaPendente(aberto.caderno),
@@ -634,6 +640,16 @@ export class ReviewScreen {
               : ''
           }
           ${
+            materialConvertivel(m)
+              ? html`<button
+                type="button"
+                class="btn btn--secundario btn--pequeno"
+                data-acao="converter"
+                data-i="${i}"
+              >${TEXTOS_CRIAR_CADERNO.converter}</button>`
+              : ''
+          }
+          ${
             m.tipo !== TIPOS.TEXTO
               ? html`<button
                 type="button"
@@ -807,6 +823,10 @@ export class ReviewScreen {
         case 'tsv':
           this.exportarTsv(material);
           break;
+        case 'converter':
+          // P5b: o material avulso vira a primeira lição de um Caderno novo, com o progresso.
+          abrirCriarCaderno(material, { converter: true });
+          break;
         case 'ouvir':
           navegar(ROTAS.TEXTO, { material: comRevisao });
           break;
@@ -874,6 +894,7 @@ export class ReviewScreen {
       const resultado = await baixarZipCaderno(caderno, escolha, opcoes);
       resultado.avisos.forEach((aviso) => toast.aviso(aviso));
       toast.sucesso(`Arquivo baixado: ${resultado.nome}`);
+      resultado.faltaram.forEach(({ arquivo }) => toast.erro(avisoFaltouNoZip(arquivo)));
     } catch (erro) {
       console.error(erro);
       toast.erro(erro.message || 'Não foi possível baixar os arquivos do Caderno.');

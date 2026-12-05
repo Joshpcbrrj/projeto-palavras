@@ -115,13 +115,26 @@ export async function gerarArquivoCaderno(
   throw new Error(`Arquivo do Caderno desconhecido: ${arquivo}`);
 }
 
+/** Aviso de um formato que falhou e ficou fora do ZIP (P7). */
+export const AVISO_FALTOU_NO_ZIP = 'O {formato} não pôde ser gerado e ficou fora do ZIP.';
+
+/** Texto do aviso de um formato que ficou fora do ZIP (`pdf` → "O PDF …"). */
+export const avisoFaltouNoZip = (arquivo) =>
+  AVISO_FALTOU_NO_ZIP.replace('{formato}', arquivo.toUpperCase());
+
 /**
  * Gera o ZIP com todos os arquivos do jeito escolhido, com o mesmo nome-base. O PDF e o EPUB
  * já são compactados e entram sem nova compressão; o JSON é compactado.
+ *
+ * Falhas (P7): se o PDF ou o EPUB falhar, o ZIP sai com os arquivos que deram certo e
+ * `faltaram` diz quais ficaram de fora. No jeito separado, o JSON sempre vai: uma falha
+ * nele (Caderno acima do limite) recusa o ZIP inteiro, como recusaria o JSON sozinho. Se
+ * nenhum arquivo der certo, o erro do primeiro é repassado.
  * @param {object} caderno
  * @param {{jeito: string, formatos: string[]}} escolha
  * @param {object} [opcoes] as mesmas de `gerarArquivoCaderno`
- * @returns {Promise<{nome: string, bytes: Uint8Array, tipo: string, avisos: string[], arquivos: string[]}>}
+ * @returns {Promise<{nome: string, bytes: Uint8Array, tipo: string, avisos: string[],
+ *   arquivos: string[], faltaram: {arquivo: string, erro: Error}[]}>}
  */
 export async function gerarZipCaderno(caderno, escolha, opcoes = {}) {
   const hoje = opcoes.hoje || new Date();
@@ -130,16 +143,23 @@ export async function gerarZipCaderno(caderno, escolha, opcoes = {}) {
   const carregarZip = opcoes.carregarZip || obterFflate;
   const { zipSync } = await carregarZip();
   const gerados = [];
+  const faltaram = [];
   for (const arquivo of lista) {
-    gerados.push(
-      await gerarArquivoCaderno(caderno, arquivo, {
-        ...opcoes,
-        carregarZip,
-        jeito: escolha.jeito,
-        hoje,
-      })
-    );
+    try {
+      gerados.push(
+        await gerarArquivoCaderno(caderno, arquivo, {
+          ...opcoes,
+          carregarZip,
+          jeito: escolha.jeito,
+          hoje,
+        })
+      );
+    } catch (erro) {
+      if (arquivo === ARQUIVO_JSON) throw erro;
+      faltaram.push({ arquivo, erro });
+    }
   }
+  if (!gerados.length) throw faltaram[0].erro;
   const entradas = Object.fromEntries(
     gerados.map((g) => [
       g.nome,
@@ -152,6 +172,7 @@ export async function gerarZipCaderno(caderno, escolha, opcoes = {}) {
     bytes: zipSync(entradas),
     avisos: [...new Set(gerados.flatMap((g) => g.avisos))],
     arquivos: gerados.map((g) => g.nome),
+    faltaram,
   };
 }
 
@@ -179,16 +200,17 @@ export async function baixarArquivoCaderno(
 
 /**
  * Gera e baixa o ZIP com todos os arquivos do jeito escolhido ("Baixar tudo").
- * @returns {Promise<{nome: string, avisos: string[], arquivos: string[]}>}
+ * @returns {Promise<{nome: string, avisos: string[], arquivos: string[],
+ *   faltaram: {arquivo: string, erro: Error}[]}>}
  */
 export async function baixarZipCaderno(
   caderno,
   escolha,
   { baixar = baixarArquivo, ...opcoes } = {}
 ) {
-  const { nome, avisos, arquivos } = entregar(
+  const { nome, avisos, arquivos, faltaram } = entregar(
     await gerarZipCaderno(caderno, escolha, opcoes),
     baixar
   );
-  return { nome, avisos, arquivos };
+  return { nome, avisos, arquivos, faltaram };
 }

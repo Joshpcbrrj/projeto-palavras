@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.22.1',
+  versao: '3.23.0',
 });
 
 export const TIPOS = Object.freeze({
@@ -51,6 +51,31 @@ export const IDIOMAS = Object.freeze({
   'zh-CN': { nome: 'Chinês (Mandarim)', bandeira: '🇨🇳', amostra: '你好！这是我的声音。' },
   'ru-RU': { nome: 'Russo', bandeira: '🇷🇺', amostra: 'Привет! Это мой голос.' },
 });
+
+/**
+ * Idiomas-base (Decisão 22): o Caderno guarda só o idioma-base, e cada lição guarda a
+ * variante de `IDIOMAS` em `conteudo.idioma`. A base de uma variante é o código antes do
+ * hífen (`en-GB` → `en`).
+ */
+export const IDIOMAS_BASE = Object.freeze({
+  pt: { nome: 'Português' },
+  en: { nome: 'Inglês' },
+  es: { nome: 'Espanhol' },
+  fr: { nome: 'Francês' },
+  de: { nome: 'Alemão' },
+  it: { nome: 'Italiano' },
+  ja: { nome: 'Japonês' },
+  ko: { nome: 'Coreano' },
+  zh: { nome: 'Chinês' },
+  ru: { nome: 'Russo' },
+});
+
+/** Idioma-base de uma variante (`en-GB` → `en`); de uma base, ela mesma. */
+export const idiomaBase = (codigo) => String(codigo || '').split('-')[0];
+
+/** Variantes de `IDIOMAS` de um idioma-base, na ordem de `IDIOMAS`. */
+export const variantesDoIdioma = (base) =>
+  Object.keys(IDIOMAS).filter((codigo) => idiomaBase(codigo) === base);
 
 /** O app é voltado ao estudo de inglês: este é o idioma de estudo padrão. */
 export const IDIOMA_PADRAO = 'en-US';

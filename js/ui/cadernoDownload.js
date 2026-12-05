@@ -13,6 +13,7 @@ import {
   FORMATOS_CADERNO,
   JEITOS_GUARDAR,
   arquivosDoJeito,
+  avisoFaltouNoZip,
   baixarArquivoCaderno,
   baixarZipCaderno,
   botoesDoJeito,
@@ -61,17 +62,22 @@ export function htmlBotoesDownload(escolha) {
  * @param {string|number} chave identifica o painel (nomes dos campos e `data-download-caderno`)
  * @param {{jeito: string, formatos: string[]}} [escolha]
  * @param {{avisoCopiaQuebrada?: boolean}} [opcoes] repete, antes dos botões, o aviso de
- *   que a cópia do JSON foi quebrada na última vez (Prompt 11)
+ *   que a cópia do JSON foi quebrada na última vez (Prompt 11); `aberto` já mostra o painel
+ *   aberto (versão nova para download, Prompt 12)
  */
 export function htmlDownloadCaderno(
   chave,
   escolha = ESCOLHA_PADRAO,
-  { avisoCopiaQuebrada = false } = {}
+  { avisoCopiaQuebrada = false, aberto = false } = {}
 ) {
   const jeito = `jeito-${chave}`;
   const marcado = (valor) => (escolha.jeito === valor ? html`checked` : '');
   const formato = (valor) => (escolha.formatos.includes(valor) ? html`checked` : '');
-  return html`<details class="caderno-download" data-download-caderno="${chave}">
+  return html`<details
+    class="caderno-download"
+    data-download-caderno="${chave}"
+    ${aberto ? html`open` : ''}
+  >
     <summary>⬇ Baixar arquivos do Caderno</summary>
     <fieldset class="caderno-download__grupo">
       <legend>Como guardar</legend>
@@ -150,6 +156,11 @@ export async function baixarDoPainel(painel, botao, caderno, opcoes = {}) {
           });
     resultado.avisos.forEach((aviso) => toast.aviso(aviso));
     toast.sucesso(`Arquivo baixado: ${resultado.nome}`);
+    // ZIP parcial (P7): os formatos que falharam ficaram de fora, e o app diz quais.
+    for (const { arquivo, erro } of resultado.faltaram || []) {
+      console.error(erro);
+      toast.erro(avisoFaltouNoZip(arquivo));
+    }
     return resultado;
   } catch (erro) {
     console.error(erro);

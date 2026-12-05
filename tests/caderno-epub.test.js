@@ -95,7 +95,7 @@ describe('EPUB do Caderno', () => {
       '<itemref idref="sessao3"',
     ]);
     expect(opf).toContain(`<dc:identifier id="id-livro">urn:${APP.id}:caderno:`);
-    expect(opf).toContain('<dc:language>en-US</dc:language>');
+    expect(opf).toContain('<dc:language>en</dc:language>');
     expect(opf).toContain('<dc:creator>Ana</dc:creator>');
     expect(opf).toContain('<dc:title>Inglês &amp; viagem &lt;básico&gt;</dc:title>');
   });
@@ -136,6 +136,14 @@ describe('EPUB do Caderno', () => {
     const longo = arquivos['OEBPS/sessao-2.xhtml'];
     expect(longo).toContain('Paragraph 200.');
     expect(longo).toContain('O trem partiu cedo.');
+  });
+
+  test('intervalo de um dia no singular e de mais dias no plural', () => {
+    const caderno = cadernoCom(palavras, texto);
+    caderno.sessoes[1].etapaRevisao = 1;
+    const { arquivos } = montar(caderno);
+    expect(arquivos['OEBPS/sessao-1.xhtml']).toContain('1 dia<');
+    expect(arquivos['OEBPS/sessao-2.xhtml']).toContain('3 dias<');
   });
 
   test('caracteres especiais e não latinos são preservados', async () => {

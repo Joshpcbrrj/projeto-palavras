@@ -10,7 +10,7 @@
  * `OEBPS/caderno.json`, que o ZIP do EPUB compacta (P10, `js/study/caderno-copia.js`).
  */
 
-import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
+import { APP, IDIOMAS_BASE, TIPOS, nomeTipo } from '../config.js';
 import { baixarArquivo, html } from '../core/dom.js';
 import { formatarDataCurta } from '../core/utils.js';
 import { traduzir } from '../services/i18n.js';
@@ -80,7 +80,8 @@ const data = (valor, ref) => formatarDataCurta(valor, ref.idiomaInterface);
 const maiusculas = (texto, ref) => texto.toLocaleUpperCase(ref.idiomaInterface);
 const nomeModo = (modo, ref) =>
   rotulo(nomeTipo(modo, { plural: modo !== TIPOS.TEXTO, maiuscula: true }), ref);
-const nomeIdioma = (codigo, ref) => rotulo(IDIOMAS[codigo]?.nome || codigo, ref);
+// O Caderno validado guarda só o idioma-base (Decisão 22).
+const nomeIdioma = (base, ref) => rotulo(IDIOMAS_BASE[base].nome, ref);
 const arquivoSessao = (sessao) => `sessao-${sessao.numero}.xhtml`;
 
 function tabelaInfo(linhas, ref) {
@@ -179,7 +180,8 @@ function corpoSessao(sessao, ref) {
   return html`<section epub:type="chapter">
 <p class="etiqueta-caderno">${maiusculas(`${rotulo(`Lição ${sessao.numero}`, ref)} · ${nomeModo(sessao.modo, ref)}`, ref)}</p>
 <h1>${sessao.titulo}</h1>
-${tabelaInfo(info, ref)}${legendaRevisao(pacote)}<div class="material">
+${tabelaInfo(info, ref)}<p class="idioma-licao">${sessao.linhaIdioma}</p>
+${legendaRevisao(pacote)}<div class="material">
 ${corpoMaterial(pacote)}</div>
 ${secaoFavoritos(pacote)}${secaoFonte(pacote)}${temTraducao(pacote) ? corpoTraducao(pacote) : ''}
 </section>`;
@@ -287,7 +289,7 @@ export function montarArquivosEpubCaderno(
       id: `sessao${sessao.numero}`,
       arquivo: arquivoSessao(sessao),
       titulo: sessao.titulo,
-      idioma: sessao.pacote.idiomaOrigem || sessao.pacote.idioma,
+      idioma: sessao.pacote.idiomaOrigem,
       corpo: corpoSessao(sessao, ref),
     })),
   ];

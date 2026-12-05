@@ -382,6 +382,9 @@ describe('Estudo de palavras (fluxo completo)', () => {
       'btnExportarEpub',
       'btnExportarMp3',
       'btnSalvarProgresso',
+      // Caderno (Prompt 12), junto das opções PDF e EPUB.
+      'btnCriarCaderno',
+      'btnIncrementarCaderno',
     ]);
     expect(botoesExportacao.map((botao) => botao.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
@@ -390,6 +393,8 @@ describe('Estudo de palavras (fluxo completo)', () => {
       '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
       '💾 Salvar progresso (JSON)',
+      '📓 Criar Caderno',
+      '➕ Incrementar ao Caderno',
     ]);
     expect(localStorage.getItem('progresso_estudo')).toBeNull();
   });

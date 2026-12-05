@@ -68,7 +68,7 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 ### Dois jeitos de estudar
 
 - **Por lições avulsas, sem Caderno.** Cada material vira um PDF ou EPUB próprio, com a revisão do próprio arquivo. É o jeito mais simples: nenhum dos avisos de arquivos do Caderno aparece.
-- **Por um Caderno de Estudos.** Várias lições do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por lição (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. O app já abre um Caderno (JSON, PDF ou EPUB) na tela de revisão e baixa os arquivos dele; criar, acrescentar lições, revisar e gerenciar chegam nas próximas versões. Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
+- **Por um Caderno de Estudos.** Várias lições do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por lição (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. Crie o Caderno a partir do material que você está estudando ("Criar Caderno", na área de exportação), converta um PDF ou EPUB avulso ("Converter em Caderno", na tela Revisar) e acrescente lições novas enviando o JSON, o PDF ou o EPUB do Caderno ("Incrementar ao Caderno"). Cada Caderno é de um idioma só (por exemplo, inglês), e cada lição guarda a variante (inglês dos EUA ou do Reino Unido). O app abre o Caderno na tela de revisão e baixa os arquivos dele; revisar e gerenciar chegam nas próximas versões. Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
 
 ### Quais arquivos guardar (Caderno)
 
@@ -95,7 +95,7 @@ Dá para baixar tudo num ZIP ou um arquivo de cada vez, sempre com o mesmo nome-
 > - os identificadores internos das lições (o app cria outros);
 > - em textos com trechos marcados "Revisar", a divisão em parágrafos em volta desses trechos;
 > - os dias de estudo anteriores ao calendário do Caderno (as 12 semanas que ele mostra);
-> - **só no PDF:** a imagem de capa, o idioma de cada lição e as aspas curvas, travessões e reticências (o PDF os troca por sinais simples).
+> - **só no PDF:** a imagem de capa e as aspas curvas, travessões e reticências (o PDF os troca por sinais simples).
 >
 > **EPUB ou PDF?** Prefira o EPUB: ele recupera o conteúdo de todas as lições, em qualquer idioma. Nos testes, os dois devolveram 98% dos campos que aparecem na página (48 de 49); a única diferença foi a divisão em parágrafos em volta de um trecho marcado.
 >

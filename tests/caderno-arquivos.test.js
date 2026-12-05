@@ -154,7 +154,12 @@ describe('baixar', () => {
         ...libs,
       }
     );
-    expect(zip).toEqual({ nome: `${BASE}.zip`, avisos: [], arquivos: [`${BASE}.json`] });
+    expect(zip).toEqual({
+      nome: `${BASE}.zip`,
+      avisos: [],
+      arquivos: [`${BASE}.json`],
+      faltaram: [],
+    });
     expect(baixar.mock.calls[1][0].type).toBe('application/zip');
   });
 
