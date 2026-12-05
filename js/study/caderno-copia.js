@@ -43,32 +43,50 @@ const CONTEUDO_MARCADOR =
 
 /**
  * Identificação visível no painel do PDF e do EPUB (Prompt 10). Sem rótulo traduzido e só
- * com caracteres latinos: `aprendendo-palavras · <id> · v<versão> · <AAAA-MM-DD>`.
- * O Prompt 11 usa este texto para reconhecer um Caderno cuja cópia embutida se perdeu.
+ * com caracteres latinos:
+ * `aprendendo-palavras · <id> · v<versão> · <AAAA-MM-DD> · <leve|completo>`.
+ * O Prompt 11 usa este texto para reconhecer um Caderno cuja cópia embutida se perdeu: o
+ * modo diz se havia cópia (completo) ou não (leve). Sem o modo, conta como completo.
  */
 export const IDENTIFICACAO_VISIVEL = new RegExp(
-  String.raw`${APP.id} · ([A-Za-z0-9._-]{1,100}) · v([1-9]\d{0,8}) · (\d{4}-\d{2}-\d{2})`
+  String.raw`${APP.id} · ([A-Za-z0-9._-]{1,100}) · v([1-9]\d{0,8}) · (\d{4}-\d{2}-\d{2})(?: · (leve|completo))?`
 );
 
 const falhar = (chave) => {
-  throw new ErroCaderno(MENSAGENS_CADERNO[chave]);
+  throw new ErroCaderno(MENSAGENS_CADERNO[chave], chave);
 };
+
+/** Motivos de abertura que indicam a cópia do JSON quebrada (Prompt 11). */
+export const MOTIVOS_COPIA_QUEBRADA = Object.freeze(['copiaAlterada', 'copiaAusente']);
 
 /** Identificação do Caderno num arquivo gerado em `hoje`. */
 export function identificacaoCaderno(caderno, hoje = new Date()) {
   return { id: caderno.id, versaoConteudo: caderno.versaoConteudo, data: dataISO(hoje) };
 }
 
-/** Texto visível da identificação (ver `IDENTIFICACAO_VISIVEL`). */
-export function textoIdentificacao({ id, versaoConteudo, data }) {
-  return `${APP.id} · ${id} · v${versaoConteudo} · ${data}`;
+/** Texto visível da identificação, com o modo do arquivo (ver `IDENTIFICACAO_VISIVEL`). */
+export function textoIdentificacao({ id, versaoConteudo, data }, modo = MODOS_CADERNO.LEVE) {
+  return `${APP.id} · ${id} · v${versaoConteudo} · ${data} · ${modo}`;
 }
 
-/** Procura a identificação visível num texto (páginas do PDF ou capítulos do EPUB). */
+/**
+ * Procura a identificação visível num texto (páginas do PDF ou capítulos do EPUB).
+ * Tolera o que conversores fazem com a linha: espaços a mais em volta do "·" e quebras de
+ * linha no meio (o Calibre, ao passar o EPUB para PDF, chega a partir uma palavra). As
+ * partes da identificação são separadas só pelo "·", então juntar as linhas não as mistura.
+ * @returns {null | {identificacao: {id: string, versaoConteudo: number, data: string},
+ *   modo: string}} sem o modo no texto, `completo` (havia cópia a perder)
+ */
 export function lerIdentificacaoVisivel(texto) {
-  const achado = String(texto || '').match(IDENTIFICACAO_VISIVEL);
+  const normalizado = String(texto || '')
+    .replace(/\s*·\s*/g, ' · ')
+    .replace(/[ \t]*\r?\n[ \t]*/g, '');
+  const achado = normalizado.match(IDENTIFICACAO_VISIVEL);
   if (!achado) return null;
-  return { id: achado[1], versaoConteudo: Number(achado[2]), data: achado[3] };
+  return {
+    identificacao: { id: achado[1], versaoConteudo: Number(achado[2]), data: achado[3] },
+    modo: achado[4] || MODOS_CADERNO.COMPLETO,
+  };
 }
 
 /** Soma SHA-256 (hexadecimal) dos bytes, pelo `crypto.subtle` do navegador. */
@@ -154,7 +172,6 @@ export function lerMarcadorCaderno(texto) {
   if (!partes) falhar('corrompido');
   const [, modo, id, versaoConteudo, data, soma, dados] = partes;
   if (modo === MODOS_CADERNO.LEVE && soma) falhar('corrompido');
-  if (modo === MODOS_CADERNO.COMPLETO && !soma) falhar('copiaAusente');
   return {
     modo,
     identificacao: { id, versaoConteudo: Number(versaoConteudo), data },
@@ -183,8 +200,9 @@ function descompactar(base64, inflateSync) {
  * Abre a cópia indicada por um marcador já lido.
  * - Leve: devolve só a identificação (`caderno: null`); quem chama pede o JSON.
  * - Completo: confere a soma e a identificação e devolve o Caderno validado.
- * Soma diferente: `copiaAlterada`. Cópia ausente: `copiaAusente` (o tratamento completo,
- * com recuperação, é o Prompt 11).
+ * Soma diferente: `copiaAlterada`. Cópia ausente (inclusive sem a soma): `copiaAusente`.
+ * Os dois são a cópia quebrada (`MOTIVOS_COPIA_QUEBRADA`), que o importador transforma
+ * numa entrada própria em vez de recusar o arquivo (Prompt 11).
  * @param {object} marcador resultado de `lerMarcadorCaderno`
  * @param {{json?: Uint8Array|string|null, inflateSync?: Function}} [opcoes] `json`: o
  *   conteúdo de `OEBPS/caderno.json` (EPUB); `inflateSync`: do fflate (PDF)
@@ -194,6 +212,7 @@ function descompactar(base64, inflateSync) {
 export async function abrirCopiaCaderno(marcador, { json = null, inflateSync } = {}) {
   const { modo, identificacao, soma, dados } = marcador;
   if (modo === MODOS_CADERNO.LEVE) return { modo, identificacao, caderno: null };
+  if (!soma) falhar('copiaAusente');
 
   let bytes;
   if (dados) bytes = descompactar(dados, inflateSync);

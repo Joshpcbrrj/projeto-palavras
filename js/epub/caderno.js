@@ -70,7 +70,7 @@ table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
 .painel-aviso { color: #6d28d9; font-weight: bold; }
 .painel h2 { color: #6d28d9; font-size: 0.9em; letter-spacing: 0.05em; margin: 1.2em 0 0.4em; }
 .painel ul { list-style: none; padding-left: 0; margin: 0; }
-.painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; word-break: break-all; }
+.painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; overflow-wrap: break-word; }
 `;
 
 const EXTENSOES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };

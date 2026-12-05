@@ -12,7 +12,11 @@ import { montarCalendario } from '../study/caderno-conteudo.js';
 import { traduzir } from '../services/i18n.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
-import { FORMATO_CADERNO, MENSAGENS_CADERNO } from '../study/caderno.js';
+import {
+  FORMATO_CADERNO,
+  MENSAGENS_CADERNO,
+  avisoCopiaQuebradaPendente,
+} from '../study/caderno.js';
 import { compararVersoes, registrarCadernoAberto } from '../study/cadernos-abertos.js';
 import { TEXTOS_ARQUIVOS_CADERNO } from '../study/caderno-conteudo.js';
 import { ARQUIVOS_CADERNO } from '../pdf/importer.js';
@@ -20,6 +24,7 @@ import {
   FORMATOS_CADERNO,
   JEITOS_GUARDAR,
   baixarZipCaderno,
+  cadernoParaDownload,
 } from '../services/caderno-arquivos.js';
 import {
   atualizarPainelDownload,
@@ -67,14 +72,17 @@ let materiaisAbertos = [];
 let cadernosAbertos = [];
 // Cadernos leves (PDF ou EPUB sem a cópia dos dados) aguardando o JSON do mesmo Caderno.
 let cadernosLeves = [];
-// Momento do primeiro download de cada Caderno nesta visita: todos os arquivos baixados
-// depois usam o mesmo nome-base.
+// Primeiro download de cada Caderno nesta visita: o momento (todos os arquivos baixados
+// depois usam o mesmo nome-base) e o Caderno dessa versão, com um aviso de cópia quebrada
+// descontado (Prompt 11). `origem` é o Caderno aberto de onde ele saiu.
 let momentosDownload = new Map();
 
 /** Lembrete fixo (P10): o JSON é o arquivo principal do Caderno. */
 export const LEMBRETE_CADERNO =
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.';
 const AVISO_COMPLETO_ABERTO = 'Você abriu um Caderno completo.';
+/** Selo do Caderno com a cópia do JSON quebrada, aguardando o JSON (Prompt 11). */
+export const SELO_COPIA_QUEBRADA = 'Cópia do JSON quebrada';
 
 /** Há um Caderno em uso nesta tela (JSON ou arquivo do Caderno aberto). */
 const temCadernoEmUso = () => cadernosAbertos.length > 0 || cadernosLeves.length > 0;
@@ -233,6 +241,12 @@ export class ReviewScreen {
     const versoes = compararVersoes(aberto);
     const completo = aberto.arquivo === ARQUIVOS_CADERNO.COMPLETO;
     return html`${
+      avisoCopiaQuebradaPendente(aberto.caderno)
+        ? html`<p class="caderno-aviso" data-aviso-copia-quebrada role="note">
+          ⚠️ ${MENSAGENS_CADERNO.avisoCopiaQuebrada}
+        </p>`
+        : ''
+    }${
       versoes
         ? html`<p class="caderno-aviso" data-aviso-versoes>
           ${`Há arquivos deste Caderno com versões diferentes. O mais recente é "${versoes.maisRecente.nomeArquivo}", versão ${versoes.maisRecente.versaoConteudo}.`}
@@ -336,11 +350,18 @@ export class ReviewScreen {
                     ${htmlCalendarioCaderno(caderno, { hoje })}
                   </div>
                 </div>
-                ${this.htmlAvisosCaderno(aberto, indice)} ${htmlDownloadCaderno(indice)}
+                ${this.htmlAvisosCaderno(aberto, indice)}
+                ${htmlDownloadCaderno(indice, undefined, {
+                  avisoCopiaQuebrada: avisoCopiaQuebradaPendente(aberto.caderno),
+                })}
               </div>
             </li>`;
           })}
-          ${cadernosLeves.map((leve) => this.htmlCadernoLeve(leve))}
+          ${cadernosLeves.map((leve) =>
+            leve.arquivo === ARQUIVOS_CADERNO.QUEBRADO
+              ? this.htmlCadernoQuebrado(leve)
+              : this.htmlCadernoLeve(leve)
+          )}
         </ul>
       </div>
     `;
@@ -360,6 +381,27 @@ export class ReviewScreen {
           <span class="selo selo--aviso">Aguardando o JSON</span>
         </p>
         <p class="material__revisoes"><strong>${MENSAGENS_CADERNO.dependeDoJson}</strong></p>
+      </div>
+    </li>`;
+  }
+
+  /**
+   * Caderno com a cópia do JSON quebrada, sem o JSON (Prompt 11): pede o JSON separado ou
+   * outro Caderno íntegro do mesmo id.
+   */
+  htmlCadernoQuebrado({ nomeArquivo, identificacao }) {
+    return html`<li class="material material--caderno" data-caderno-quebrado>
+      <div class="material__icone" aria-hidden="true">📓</div>
+      <div class="material__info">
+        <p class="material__titulo" data-i18n-ignore>${nomeArquivo}</p>
+        <p class="material__meta">
+          <span>Versão ${identificacao.versaoConteudo}</span> ·
+          <span data-i18n-ignore>${identificacao.id}</span>
+        </p>
+        <p class="material__selos">
+          <span class="selo selo--aviso">${SELO_COPIA_QUEBRADA}</span>
+        </p>
+        <p class="material__revisoes"><strong>${MENSAGENS_CADERNO.copiaQuebrada}</strong></p>
       </div>
     </li>`;
   }
@@ -692,8 +734,10 @@ export class ReviewScreen {
       const painelDownload = botao.closest('[data-download-caderno]');
       if (painelDownload && botao.dataset.baixar) {
         const aberto = cadernosAbertos[Number(painelDownload.dataset.downloadCaderno)];
-        if (aberto)
-          baixarDoPainel(painelDownload, botao, aberto.caderno, this.opcoesDownload(aberto));
+        if (aberto) {
+          const { caderno, opcoes } = this.versaoDownload(aberto);
+          baixarDoPainel(painelDownload, botao, caderno, opcoes);
+        }
         return;
       }
       if (botao.dataset.baixarSeparados !== undefined) {
@@ -767,12 +811,24 @@ export class ReviewScreen {
     };
   }
 
-  /** Opções de download de um Caderno aberto: mesmo momento (nome-base) a cada arquivo. */
-  opcoesDownload(aberto) {
-    if (!momentosDownload.has(aberto.id)) momentosDownload.set(aberto.id, new Date());
+  /**
+   * Versão para download de um Caderno aberto: o mesmo momento (nome-base) a cada arquivo e o
+   * mesmo Caderno, com um aviso de cópia quebrada descontado uma vez por versão. Se o Caderno
+   * aberto mudar (outro arquivo do mesmo id), a versão é preparada de novo.
+   */
+  versaoDownload(aberto) {
+    let versao = momentosDownload.get(aberto.id);
+    if (!versao || versao.origem !== aberto.caderno) {
+      versao = {
+        hoje: versao?.hoje || new Date(),
+        origem: aberto.caderno,
+        caderno: cadernoParaDownload(aberto.caderno),
+      };
+      momentosDownload.set(aberto.id, versao);
+    }
     return {
-      hoje: momentosDownload.get(aberto.id),
-      idiomaInterface: settings.get('idiomaInterface'),
+      caderno: versao.caderno,
+      opcoes: { hoje: versao.hoje, idiomaInterface: settings.get('idiomaInterface') },
     };
   }
 
@@ -785,11 +841,8 @@ export class ReviewScreen {
         jeito: JEITOS_GUARDAR.SEPARADOS,
         formatos: [formatoDoArquivo(aberto.nomeArquivo)],
       };
-      const resultado = await baixarZipCaderno(
-        aberto.caderno,
-        escolha,
-        this.opcoesDownload(aberto)
-      );
+      const { caderno, opcoes } = this.versaoDownload(aberto);
+      const resultado = await baixarZipCaderno(caderno, escolha, opcoes);
       resultado.avisos.forEach((aviso) => toast.aviso(aviso));
       toast.sucesso(`Arquivo baixado: ${resultado.nome}`);
     } catch (erro) {
@@ -846,6 +899,7 @@ export class ReviewScreen {
     const erros = [];
     let abertos = 0;
     let abriuCompleto = false;
+    let abriuQuebrado = false;
 
     for (const [n, arquivo] of arquivos.entries()) {
       status.textContent = `Lendo ${arquivo.name} (${n + 1} de ${arquivos.length})…`;
@@ -859,6 +913,7 @@ export class ReviewScreen {
         for (const material of materiais) {
           if (material.formato === FORMATO_CADERNO) {
             if (material.arquivo === ARQUIVOS_CADERNO.COMPLETO) abriuCompleto = true;
+            if (material.arquivo === ARQUIVOS_CADERNO.QUEBRADO) abriuQuebrado = true;
             ({ cadernos: cadernosAbertos, leves: cadernosLeves } = registrarCadernoAberto(
               { cadernos: cadernosAbertos, leves: cadernosLeves },
               material
@@ -880,8 +935,12 @@ export class ReviewScreen {
     status.textContent = '';
     this.atualizarLista();
     if (abertos) toast.sucesso(abertos === 1 ? 'Arquivo aberto.' : `${abertos} arquivos abertos.`);
+    // Cópia do JSON quebrada: avisa na hora, mesmo que o JSON tenha vindo junto (Prompt 11).
+    if (abriuQuebrado) toast.aviso(MENSAGENS_CADERNO.copiaQuebrada);
     // Caderno leve sem o JSON correspondente, depois de abrir todos os arquivos escolhidos.
-    if (cadernosLeves.length) toast.aviso(MENSAGENS_CADERNO.dependeDoJson);
+    if (cadernosLeves.some((l) => l.arquivo === ARQUIVOS_CADERNO.LEVE)) {
+      toast.aviso(MENSAGENS_CADERNO.dependeDoJson);
+    }
     // Caderno completo aberto: repete o aviso de baixar o Caderno e o JSON separados.
     if (abriuCompleto) toast.aviso(`${AVISO_COMPLETO_ABERTO} ${TEXTOS_ARQUIVOS_CADERNO.separados}`);
     erros.forEach((mensagem) => toast.erro(mensagem));

@@ -16,8 +16,8 @@ import {
   ErroImportacao,
   ORIGENS,
   abrirEntradaCaderno,
+  entradaCadernoSemMarcador,
   interpretarTexto,
-  recusarCadernoSemCopia,
 } from '../pdf/importer.js';
 import { lerMarcadorCaderno } from '../study/caderno-copia.js';
 import { combinarIdiomas, detectarIdioma } from '../text/idioma.js';
@@ -286,7 +286,8 @@ export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   if (!texto.trim()) {
     throw new ErroImportacao(`"${nomeArquivo}" não tem texto legível (pode conter só imagens).`);
   }
-  recusarCadernoSemCopia(texto);
+  const semMarcador = entradaCadernoSemMarcador(texto, nomeArquivo);
+  if (semMarcador) return semMarcador;
 
   const material = interpretarTexto(texto, nomeArquivo);
   if (material.origem !== ORIGENS.TEXTO_LIVRE) return material;

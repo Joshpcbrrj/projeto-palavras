@@ -128,16 +128,20 @@ describe('Cadernos abertos', () => {
     expect(toast.aviso).toHaveBeenCalledTimes(1);
   });
 
-  test('PDF com a cópia alterada é recusado com mensagem', async () => {
+  test('PDF com a cópia alterada aparece como cópia quebrada e pede o JSON', async () => {
     const copia = await copiaCompletaPdf(caderno);
     pdfFalso.keywords = copia.marcador.replace(/:([0-9a-f]{64}):/, `:${'0'.repeat(64)}:`);
     escolher('#entradaArquivos', [
       new File([new Uint8Array(8)], 'x.pdf', { type: 'application/pdf' }),
     ]);
     await vi.waitFor(() =>
-      expect(toast.erro).toHaveBeenCalledWith(MENSAGENS_CADERNO.copiaAlterada)
+      expect(toast.aviso).toHaveBeenCalledWith(MENSAGENS_CADERNO.copiaQuebrada)
     );
-    expect(raiz.querySelector('.material--caderno')).toBeNull();
+    expect(toast.erro).not.toHaveBeenCalled();
+    const quebrado = raiz.querySelector('[data-caderno-quebrado]');
+    expect(quebrado.textContent).toContain('Cópia do JSON quebrada');
+    expect(quebrado.textContent).toContain(MENSAGENS_CADERNO.copiaQuebrada);
+    expect(quebrado.textContent).toContain(caderno.id);
   });
 
   test('Caderno de outra versão é recusado com mensagem', async () => {
