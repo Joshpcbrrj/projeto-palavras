@@ -3,6 +3,7 @@ import { APP, ETAPAS_REVISAO, TIPOS } from '../js/config.js';
 import {
   ErroCaderno,
   FORMATO_CADERNO,
+  MAXIMO_DIAS_ESTUDO,
   MAXIMO_SESSOES,
   MENSAGENS_CADERNO,
   TAMANHO_MAXIMO_CADERNO,
@@ -10,6 +11,7 @@ import {
   calcularProximaRevisao,
   criarNovoCaderno,
   incrementarSessao,
+  registrarDiaEstudo,
   serializarCaderno,
   validarCaderno,
 } from '../js/study/caderno.js';
@@ -74,6 +76,8 @@ describe('criarNovoCaderno', () => {
       idioma: 'en-US',
       dataCriacao: '2026-12-03',
       dataAtualizacao: '2026-12-03',
+      ultimaRevisao: null,
+      diasEstudo: ['2026-12-03'],
     });
     expect(caderno.id).toEqual(expect.any(String));
     expect(caderno.sessoes).toHaveLength(1);
@@ -81,9 +85,23 @@ describe('criarNovoCaderno', () => {
       modo: TIPOS.PALAVRAS,
       titulo: 'Viagem',
       dataCriacao: '2026-12-03',
+      horaCriacao: '15:30',
       dataRevisao: '2026-12-04',
       etapaRevisao: 0,
     });
+  });
+
+  test('a hora de criação da lição é a hora local, com dois dígitos', () => {
+    const cedo = criarNovoCaderno(metadados, sessaoPalavras, { hoje: new Date(2026, 0, 5, 7, 4) });
+    expect(cedo.sessoes[0].horaCriacao).toBe('07:04');
+    const meiaNoite = criarNovoCaderno(metadados, sessaoPalavras, {
+      hoje: new Date(2026, 0, 5, 0, 0),
+    });
+    expect(meiaNoite.sessoes[0].horaCriacao).toBe('00:00');
+  });
+
+  test('recusa uma data de hoje inválida', () => {
+    esperarErro(() => criarNovoCaderno(metadados, sessaoPalavras, { hoje: new Date('x') }), 'data');
   });
 
   test('o conteúdo usa o pacote do PDF, com progresso por item e sem revisão própria', () => {
@@ -152,6 +170,7 @@ describe('incrementarSessao', () => {
     expect(novoCaderno.sessoes[1]).toMatchObject({
       modo: TIPOS.FRASES,
       dataCriacao: '2026-12-04',
+      horaCriacao: '09:00',
       dataRevisao: '2026-12-05',
       etapaRevisao: 0,
     });
@@ -165,6 +184,15 @@ describe('incrementarSessao', () => {
     caderno = incrementarSessao(caderno, sessaoTexto, { hoje: new Date(2027, 0, 2) });
     expect(caderno.versaoConteudo).toBe(3);
     expect(caderno.dataAtualizacao).toBe('2027-01-02');
+  });
+
+  test('registra o dia como dia de estudo, sem repetir', () => {
+    let caderno = incrementarSessao(novo(), sessaoFrases, { hoje: AMANHA });
+    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-04']);
+    caderno = incrementarSessao(caderno, sessaoTexto, { hoje: new Date(2026, 11, 4, 22, 0) });
+    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-04']);
+    expect(caderno.sessoes[2].horaCriacao).toBe('22:00');
+    expect(caderno.ultimaRevisao).toBeNull();
   });
 
   test('identificadores únicos em todas as sessões', () => {
@@ -191,6 +219,57 @@ describe('incrementarSessao', () => {
       id: `s${i}`,
     }));
     esperarErro(() => incrementarSessao(cheio, sessaoFrases), 'muitasSessoes');
+  });
+});
+
+describe('registrarDiaEstudo', () => {
+  test('acrescenta o dia sem mudar versão, atualização nem lições', () => {
+    const original = novo();
+    const caderno = registrarDiaEstudo(original, { hoje: new Date(2026, 11, 6) });
+    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-06']);
+    expect(caderno.versaoConteudo).toBe(1);
+    expect(caderno.dataAtualizacao).toBe('2026-12-03');
+    expect(caderno.sessoes).toEqual(original.sessoes);
+  });
+
+  test('o mesmo dia não se repete', () => {
+    const caderno = registrarDiaEstudo(novo(), { hoje: new Date(2026, 11, 3, 23, 59) });
+    expect(caderno.diasEstudo).toEqual(['2026-12-03']);
+  });
+
+  test('um dia anterior ao último entra na ordem', () => {
+    let caderno = registrarDiaEstudo(novo(), { hoje: new Date(2026, 11, 10) });
+    caderno = registrarDiaEstudo(caderno, { hoje: new Date(2026, 11, 5) });
+    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-05', '2026-12-10']);
+  });
+
+  test('virada de mês e de ano', () => {
+    let caderno = registrarDiaEstudo(novo(), { hoje: new Date(2026, 11, 31) });
+    caderno = registrarDiaEstudo(caderno, { hoje: new Date(2027, 0, 1) });
+    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-31', '2027-01-01']);
+  });
+
+  test('no limite, o dia mais antigo sai', () => {
+    const cheio = novo();
+    const inicio = new Date(2010, 0, 1);
+    cheio.diasEstudo = Array.from({ length: MAXIMO_DIAS_ESTUDO }, (_, i) => {
+      const dia = new Date(inicio);
+      dia.setDate(dia.getDate() + i);
+      return `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
+    });
+    const caderno = registrarDiaEstudo(cheio, { hoje: new Date(2030, 0, 1) });
+    expect(caderno.diasEstudo).toHaveLength(MAXIMO_DIAS_ESTUDO);
+    expect(caderno.diasEstudo[0]).toBe(cheio.diasEstudo[1]);
+    expect(caderno.diasEstudo.at(-1)).toBe('2030-01-01');
+  });
+
+  test('não modifica o Caderno recebido e recusa entradas inválidas', () => {
+    const original = novo();
+    const copia = structuredClone(original);
+    registrarDiaEstudo(original, { hoje: AMANHA });
+    expect(original).toEqual(copia);
+    esperarErro(() => registrarDiaEstudo({}, { hoje: AMANHA }), 'outroArquivo');
+    esperarErro(() => registrarDiaEstudo(original, { hoje: new Date('x') }), 'data');
   });
 });
 
@@ -261,6 +340,15 @@ describe('validarCaderno', () => {
     expect(validarCaderno(serializarCaderno(caderno))).toEqual(caderno);
   });
 
+  test('aceita a última revisão como data e o histórico de estudo válido', () => {
+    const caderno = alterado((c) => {
+      c.ultimaRevisao = '2026-12-05';
+      c.diasEstudo = ['2026-12-03', '2026-12-05'];
+      c.sessoes[0].horaCriacao = '23:59';
+    });
+    expect(validarCaderno(serializarCaderno(caderno))).toEqual(caderno);
+  });
+
   test('devolve uma cópia e não modifica a entrada', () => {
     const caderno = novo();
     const copia = structuredClone(caderno);
@@ -301,6 +389,17 @@ describe('validarCaderno', () => {
       [(c) => (c.imagemCapa = 'javascript:alert(1)'), 'capa'],
       [(c) => (c.dataCriacao = '2026-12-32'), 'data'],
       [(c) => (c.dataAtualizacao = '03/12/2026'), 'data'],
+      [(c) => delete c.ultimaRevisao, 'data'],
+      [(c) => (c.ultimaRevisao = '2026-12-32'), 'data'],
+      [(c) => (c.ultimaRevisao = 20261203), 'data'],
+      [(c) => delete c.diasEstudo, 'diasEstudo'],
+      [(c) => (c.diasEstudo = '2026-12-03'), 'diasEstudo'],
+      [(c) => (c.diasEstudo = []), 'diasEstudo'],
+      [(c) => (c.diasEstudo = ['2026-12-3']), 'diasEstudo'],
+      [(c) => (c.diasEstudo = ['2026-02-30']), 'diasEstudo'],
+      [(c) => (c.diasEstudo = ['2026-12-03', '2026-12-03']), 'diasEstudo'],
+      [(c) => (c.diasEstudo = ['2026-12-04', '2026-12-03']), 'diasEstudo'],
+      [(c) => (c.diasEstudo = Array(MAXIMO_DIAS_ESTUDO + 1).fill('2026-12-03')), 'diasEstudo'],
       [(c) => (c.sessoes = {}), 'corrompido'],
       [(c) => (c.sessoes = []), 'semSessoes'],
     ];
@@ -316,6 +415,11 @@ describe('validarCaderno', () => {
       [(c) => (c.sessoes[0].titulo = ' '), 'sessao'],
       [(c) => (c.sessoes[0].dataRevisao = '2026-02-29'), 'data'],
       [(c) => (c.sessoes[0].dataCriacao = null), 'data'],
+      [(c) => delete c.sessoes[0].horaCriacao, 'hora'],
+      [(c) => (c.sessoes[0].horaCriacao = '24:00'), 'hora'],
+      [(c) => (c.sessoes[0].horaCriacao = '9:30'), 'hora'],
+      [(c) => (c.sessoes[0].horaCriacao = '09:60'), 'hora'],
+      [(c) => (c.sessoes[0].horaCriacao = 930), 'hora'],
       [(c) => (c.sessoes[0].etapaRevisao = ETAPAS_REVISAO.length), 'etapa'],
       [(c) => (c.sessoes[0].etapaRevisao = -1), 'etapa'],
       [(c) => (c.sessoes[0].modo = TIPOS.FRASES), 'conteudo'],

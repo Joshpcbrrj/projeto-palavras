@@ -143,6 +143,23 @@ export function slug(texto, max = 40) {
  * ou "DD/MM/AAAA"; usada nos rótulos do PDF e do EPUB. "—" e vazio viram "—".
  */
 export function formatarDataCurta(data, locale = 'pt-BR') {
+  return formatarData(data, locale, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/**
+ * Data por extenso, com o dia da semana, no idioma indicado (ex.: "quinta-feira, 3 de
+ * dezembro de 2026"). Aceita as mesmas entradas de `formatarDataCurta`.
+ */
+export function formatarDataExtenso(data, locale = 'pt-BR') {
+  return formatarData(data, locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+function formatarData(data, locale, opcoes) {
   if (!data || data === '—') return '—';
   let valor;
   if (data instanceof Date) {
@@ -159,9 +176,5 @@ export function formatarDataCurta(data, locale = 'pt-BR') {
     valor = partes.length ? new Date(partes[0], partes[1] - 1, partes[2]) : new Date(texto);
   }
   if (!Number.isFinite(valor.getTime())) return String(data);
-  return new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(valor);
+  return new Intl.DateTimeFormat(locale, opcoes).format(valor);
 }
