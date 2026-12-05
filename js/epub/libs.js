@@ -1,6 +1,7 @@
 /**
- * Carrega a biblioteca de ZIP do EPUB (fflate) somente quando necessário,
- * tanto para gerar quanto para abrir arquivos EPUB.
+ * Carrega a biblioteca de ZIP do EPUB (fflate) somente quando necessário: para gerar e
+ * abrir arquivos EPUB, compactar a cópia do Caderno completo no PDF e montar o ZIP de
+ * download do Caderno.
  */
 
 import { CDN } from '../config.js';
@@ -12,11 +13,12 @@ let fflatePromessa;
 
 /**
  * @param {(url: string) => Promise<object>} [importar] injetável para testes
- * @returns {Promise<{zipSync: Function, unzipSync: Function}>}
+ * @returns {Promise<{zipSync: Function, unzipSync: Function, deflateSync: Function, inflateSync: Function}>}
  */
 export async function obterFflate(importar = (url) => import(/* @vite-ignore */ url)) {
   fflatePromessa ??= importar(CDN.fflate).then((modulo) => {
-    if (typeof modulo?.zipSync !== 'function' || typeof modulo?.unzipSync !== 'function') {
+    const funcoes = ['zipSync', 'unzipSync', 'deflateSync', 'inflateSync'];
+    if (funcoes.some((nome) => typeof modulo?.[nome] !== 'function')) {
       throw new Error(ERRO_BIBLIOTECA_EPUB);
     }
     return modulo;

@@ -3,6 +3,21 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.19.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, arquivos (fase P10, Decisão 11): o JSON passa a ser o arquivo principal, e o PDF e o EPUB saem de um de dois jeitos. **Leve** (recomendado, para baixar junto com o JSON): sem a cópia dos dados, só com a identificação do Caderno (id, versão do conteúdo e data de geração). **Completo** (para guardar só o Caderno): com a cópia do JSON compactada e a soma de verificação SHA-256. No PDF, a cópia vai compactada (deflate) nas propriedades; no EPUB, vai no arquivo `OEBPS/caderno.json`, que o ZIP do EPUB já compacta (passou no EPUBCheck sem erros nem avisos).
+- Painel de estudo do PDF e do EPUB: seção "Arquivos do Caderno", antes do calendário, com os avisos do modo (no completo, "Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados." e "Para reabrir no app, não converta nem edite este arquivo em outros programas.") e a identificação visível `aprendendo-palavras · <id> · v<versão> · <AAAA-MM-DD>`, só com caracteres latinos, que continua texto no PDF em qualquer idioma da interface.
+- Reabertura: o Caderno completo é aberto só se a soma conferir. Cópia alterada ou ausente (inclusive um PDF impresso de novo ou um EPUB convertido, reconhecidos pela identificação visível) é recusada com mensagem clara; a recuperação vem no Prompt 11. O Caderno leve aberto sozinho aparece na lista "Cadernos abertos" como "Aguardando o JSON", com o aviso de que depende do JSON, e se junta ao Caderno quando o JSON do mesmo id é aberto, em qualquer ordem.
+- Textos novos nos 8 idiomas da interface.
+
+### Alterado
+
+- Formato do Caderno (v1, dentro da janela da Decisão 13): novo marcador `aprendendo-palavras:caderno:v1:leve:…` ou `…:completo:…`, no lugar do JSON inteiro em base64; o `id` do Caderno só aceita letras latinas sem acento, números, ponto, hífen e sublinhado (até 100 caracteres).
+- O PDF e o EPUB do Caderno saem leves quando nenhum modo é escolhido. O PDF do Caderno é baixado pelo mesmo caminho do EPUB (`gerarPdfCaderno` e `gerarArquivoEpubCaderno` devolvem os bytes para o download).
+- Teto medido de novo nos dois modos, em `docs/FORMATO-CADERNO.md`.
+
 ## [3.18.0] - 2026-12-05
 
 ### Adicionado

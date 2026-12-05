@@ -47,7 +47,7 @@ describe('exportarMaterialEpub', () => {
     expect(blob.type).toBe(TIPO_MIME_EPUB);
     const bytes = new Uint8Array(await blob.arrayBuffer());
     validarEpub(bytes);
-    expect(interpretarEpub(bytes, nome, { unzipSync })).toMatchObject(resultado.pacote);
+    expect(await interpretarEpub(bytes, nome, { unzipSync })).toMatchObject(resultado.pacote);
   });
 
   test('respeita o nome de arquivo pedido e inclui a tradução existente', async () => {

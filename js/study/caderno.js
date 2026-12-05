@@ -17,18 +17,13 @@
  *
  * Funções puras: nenhuma altera os objetos recebidos. Sem compatibilidade com outras
  * versões do formato: um Caderno com `versao` diferente da atual é recusado, sem migração.
- * Formato descrito em `docs/FORMATO-CADERNO.md`.
+ * A cópia do JSON dentro do PDF e do EPUB (Caderno leve ou completo, fase P10) fica em
+ * `caderno-copia.js`. Formato descrito em `docs/FORMATO-CADERNO.md`.
  */
 
 import { APP, ETAPAS_REVISAO, IDIOMAS, TIPOS } from '../config.js';
 import { dataISO, gerarId, lerData, somarDias } from '../core/utils.js';
-import {
-  VERSAO_PACOTE,
-  base64ParaUtf8,
-  criarPacote,
-  utf8ParaBase64,
-  validarPacote,
-} from '../pdf/format.js';
+import { VERSAO_PACOTE, criarPacote, validarPacote } from '../pdf/format.js';
 
 export const FORMATO_CADERNO = 'caderno';
 export const VERSAO_CADERNO = 1;
@@ -47,9 +42,12 @@ const TIPOS_VALIDOS = new Set(Object.values(TIPOS));
 const CAPA_VALIDA = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA_VALIDA = /^([01]\d|2[0-3]):[0-5]\d$/;
-/** Marcador do Caderno embutido no PDF e no EPUB. Diferente do marcador dos materiais. */
-export const MARCADOR_CADERNO = `${APP.id}:caderno:v${VERSAO_CADERNO}:`;
-const MARCADOR_QUALQUER_VERSAO = new RegExp(String.raw`${APP.id}:caderno:v(\d+):([A-Za-z0-9+/=]*)`);
+/**
+ * Identificador do Caderno: só letras latinas sem acento, números, ponto, hífen e
+ * sublinhado, até 100 caracteres (o `crypto.randomUUID` e o `gerarId` cabem). Ele aparece
+ * como texto visível no PDF e no EPUB, que precisa continuar texto em qualquer idioma.
+ */
+export const ID_CADERNO_VALIDO = /^[A-Za-z0-9._-]{1,100}$/;
 
 export const MENSAGENS_CADERNO = Object.freeze({
   grande: 'O arquivo do Caderno é grande demais (limite de 20 MB).',
@@ -69,6 +67,12 @@ export const MENSAGENS_CADERNO = Object.freeze({
   diasEstudo: 'O histórico de dias de estudo está incompleto ou corrompido.',
   etapa: 'Etapa de revisão inválida.',
   acertou: 'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).',
+  copiaAlterada:
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.',
+  copiaAusente:
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.',
+  dependeDoJson:
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.',
 });
 
 /** Erro com uma mensagem pronta para a pessoa. */
@@ -315,7 +319,7 @@ export function validarCaderno(entrada) {
   }
   if (dados.versao !== VERSAO_CADERNO) falhar('versao');
   if (!Number.isInteger(dados.versaoConteudo) || dados.versaoConteudo < 1) falhar('corrompido');
-  if (typeof dados.id !== 'string' || !dados.id) falhar('corrompido');
+  if (typeof dados.id !== 'string' || !ID_CADERNO_VALIDO.test(dados.id)) falhar('corrompido');
   const metadados = validarMetadados(dados);
   if (!lerDataTexto(dados.dataCriacao) || !lerDataTexto(dados.dataAtualizacao)) {
     falhar('data');
@@ -342,7 +346,7 @@ export function validarCaderno(entrada) {
   };
 }
 
-/** JSON compacto do Caderno validado, recusado se passar do limite do arquivo. */
+/** JSON do Caderno validado, recusado se passar do limite do arquivo. */
 function jsonDentroDoLimite(caderno, espacos) {
   const json = JSON.stringify(validarCaderno(caderno), null, espacos);
   if (new TextEncoder().encode(json).length > TAMANHO_MAXIMO_CADERNO) falhar('grande');
@@ -357,29 +361,7 @@ export function serializarCaderno(caderno) {
   return jsonDentroDoLimite(caderno, 2);
 }
 
-/** Codifica o Caderno validado em texto ASCII, com o marcador, para o PDF e o EPUB (até 20 MB de JSON). */
-export function codificarCaderno(caderno) {
-  return MARCADOR_CADERNO + utf8ParaBase64(jsonDentroDoLimite(caderno));
-}
-
-/**
- * Procura um Caderno embutido num texto (propriedades do PDF ou OPF do EPUB).
- * Retorna null se não houver marcador de Caderno. Um marcador de outra versão do
- * formato ou um conteúdo inválido recusam o arquivo com `ErroCaderno`, sem migração.
- * @param {string} texto
- * @returns {object|null}
- * @throws {ErroCaderno}
- */
-export function decodificarCaderno(texto) {
-  if (!texto) return null;
-  const encontrado = String(texto).match(MARCADOR_QUALQUER_VERSAO);
-  if (!encontrado) return null;
-  if (Number(encontrado[1]) !== VERSAO_CADERNO) falhar('versao');
-  let json;
-  try {
-    json = base64ParaUtf8(encontrado[2]);
-  } catch {
-    falhar('corrompido');
-  }
-  return validarCaderno(json);
+/** JSON compacto do Caderno validado (até 20 MB), para a cópia embutida no PDF e no EPUB. */
+export function jsonCompactoCaderno(caderno) {
+  return jsonDentroDoLimite(caderno);
 }

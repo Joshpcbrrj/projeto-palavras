@@ -6073,6 +6073,153 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_SUMARIO_CALENDARIO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10). */
+const ROTULOS_ARQUIVOS_CADERNO = {
+  'en-US': {
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+      'The data copy in this notebook was changed outside the app and cannot be used. Open the notebook JSON.',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+      'This notebook has no data copy: the file may have been converted or edited in another program. Open the notebook JSON.',
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+      "This is a light notebook: it depends on the JSON. Also open this notebook's JSON to review.",
+    'Arquivos do Caderno': 'Notebook files',
+    'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'For more safety and smaller files, download the notebook and the JSON separately.',
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+      "The JSON is the notebook's main file. This file carries a copy of it to reopen in the app, but it is made for reading and studying.",
+    'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+      'To reopen it in the app, do not convert or edit this file in other programs.',
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+      'This is a light notebook, without the data copy. The JSON is the main file: keep it with this file, which is for reading and studying.',
+    'Para revisar no app, abra o JSON deste Caderno.':
+      "To review in the app, open this notebook's JSON.",
+    'Aguardando o JSON': 'Waiting for the JSON',
+  },
+  'es-ES': {
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+      'La copia de los datos de este cuaderno se modificó fuera de la app y no se puede usar. Abre el JSON del cuaderno.',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+      'Este cuaderno no tiene la copia de los datos: el archivo puede haberse convertido o editado en otro programa. Abre el JSON del cuaderno.',
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+      'Este es un cuaderno ligero: depende del JSON. Abre también el JSON de este cuaderno para repasar.',
+    'Arquivos do Caderno': 'Archivos del cuaderno',
+    'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+      'El JSON es el archivo principal del cuaderno. Este archivo lleva una copia para volver a abrirlo en la app, pero está hecho para leer y estudiar.',
+    'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+      'Para volver a abrirlo en la app, no conviertas ni edites este archivo en otros programas.',
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+      'Este es un cuaderno ligero, sin la copia de los datos. El JSON es el archivo principal: guárdalo junto con este archivo, que es para leer y estudiar.',
+    'Para revisar no app, abra o JSON deste Caderno.':
+      'Para repasar en la app, abre el JSON de este cuaderno.',
+    'Aguardando o JSON': 'Esperando el JSON',
+  },
+  'fr-FR': {
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+      'La copie des données de ce cahier a été modifiée hors de l’app et ne peut pas être utilisée. Ouvrez le JSON du cahier.',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+      'Ce cahier n’a pas de copie des données : le fichier a peut-être été converti ou modifié dans un autre programme. Ouvrez le JSON du cahier.',
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+      'Ceci est un cahier léger : il dépend du JSON. Ouvrez aussi le JSON de ce cahier pour réviser.',
+    'Arquivos do Caderno': 'Fichiers du cahier',
+    'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Pour plus de sécurité et des fichiers plus légers, téléchargez le cahier et le JSON séparément.',
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+      'Le JSON est le fichier principal du cahier. Ce fichier en contient une copie pour le rouvrir dans l’app, mais il est fait pour lire et étudier.',
+    'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+      'Pour le rouvrir dans l’app, ne convertissez pas et ne modifiez pas ce fichier dans d’autres programmes.',
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+      'Ceci est un cahier léger, sans copie des données. Le JSON est le fichier principal : gardez-le avec ce fichier, qui sert à lire et à étudier.',
+    'Para revisar no app, abra o JSON deste Caderno.':
+      'Pour réviser dans l’app, ouvrez le JSON de ce cahier.',
+    'Aguardando o JSON': 'En attente du JSON',
+  },
+  'ja-JP': {
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+      'このノートのデータのコピーはアプリの外で変更されたため使えません。ノートの JSON を開いてください。',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+      'このノートにはデータのコピーがありません。ほかのプログラムで変換または編集された可能性があります。ノートの JSON を開いてください。',
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+      'これは軽量版のノートで、JSON が必要です。復習するには、このノートの JSON も開いてください。',
+    'Arquivos do Caderno': 'ノートのファイル',
+    'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+      'JSON がノートのメインファイルです。このファイルにはアプリで開き直すためのコピーが入っていますが、読んで学習するためのものです。',
+    'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+      'アプリで開き直すには、このファイルをほかのプログラムで変換・編集しないでください。',
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+      'これはデータのコピーを含まない軽量版のノートです。JSON がメインファイルなので、読んで学習するためのこのファイルと一緒に保存してください。',
+    'Para revisar no app, abra o JSON deste Caderno.':
+      'アプリで復習するには、このノートの JSON を開いてください。',
+    'Aguardando o JSON': 'JSON 待ち',
+  },
+  'zh-CN': {
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+      '此笔记本的数据副本在应用外被修改，无法使用。请打开笔记本的 JSON。',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+      '此笔记本没有数据副本：文件可能已在其他程序中转换或编辑。请打开笔记本的 JSON。',
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+      '这是轻量版笔记本，需要 JSON。要复习，请同时打开此笔记本的 JSON。',
+    'Arquivos do Caderno': '笔记本文件',
+    'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      '为了更安全、文件更小，请分别下载笔记本和 JSON。',
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+      'JSON 是笔记本的主文件。此文件带有一份副本，可在应用中重新打开，但它是用来阅读和学习的。',
+    'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+      '如需在应用中重新打开，请不要在其他程序中转换或编辑此文件。',
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+      '这是不含数据副本的轻量版笔记本。JSON 是主文件：请将它与此文件一起保存，此文件用于阅读和学习。',
+    'Para revisar no app, abra o JSON deste Caderno.': '要在应用中复习，请打开此笔记本的 JSON。',
+    'Aguardando o JSON': '等待 JSON',
+  },
+  'ru-RU': {
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+      'Копия данных этой тетради была изменена вне приложения и не может быть использована. Откройте JSON тетради.',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+      'В этой тетради нет копии данных: файл мог быть преобразован или изменён в другой программе. Откройте JSON тетради.',
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+      'Это облегчённая тетрадь: ей нужен JSON. Чтобы повторять, откройте также JSON этой тетради.',
+    'Arquivos do Caderno': 'Файлы тетради',
+    'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+      'JSON — основной файл тетради. В этом файле есть его копия, чтобы снова открыть его в приложении, но он предназначен для чтения и учёбы.',
+    'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+      'Чтобы снова открыть его в приложении, не преобразуйте и не редактируйте этот файл в других программах.',
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+      'Это облегчённая тетрадь без копии данных. JSON — основной файл: храните его вместе с этим файлом, который предназначен для чтения и учёбы.',
+    'Para revisar no app, abra o JSON deste Caderno.':
+      'Чтобы повторять в приложении, откройте JSON этой тетради.',
+    'Aguardando o JSON': 'Ожидается JSON',
+  },
+  'it-IT': {
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+      'La copia dei dati di questo quaderno è stata modificata fuori dall’app e non può essere usata. Apri il JSON del quaderno.',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+      'Questo quaderno non ha la copia dei dati: il file potrebbe essere stato convertito o modificato in un altro programma. Apri il JSON del quaderno.',
+    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+      'Questo è un quaderno leggero: dipende dal JSON. Apri anche il JSON di questo quaderno per ripassare.',
+    'Arquivos do Caderno': 'File del quaderno',
+    'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Per maggiore sicurezza e file più piccoli, scarica il quaderno e il JSON separatamente.',
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+      'Il JSON è il file principale del quaderno. Questo file ne contiene una copia per riaprirlo nell’app, ma è fatto per leggere e studiare.',
+    'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+      'Per riaprirlo nell’app, non convertire né modificare questo file in altri programmi.',
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+      'Questo è un quaderno leggero, senza la copia dei dati. Il JSON è il file principale: conservalo insieme a questo file, che serve per leggere e studiare.',
+    'Para revisar no app, abra o JSON deste Caderno.':
+      'Per ripassare nell’app, apri il JSON di questo quaderno.',
+    'Aguardando o JSON': 'In attesa del JSON',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_ARQUIVOS_CADERNO)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

@@ -7,19 +7,18 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test, vi } from 'vitest';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import * as fflate from 'fflate';
 import { APP, IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
 import { traduzir } from '../js/services/i18n.js';
 import {
-  ErroCaderno,
   FORMATO_CADERNO,
-  MARCADOR_CADERNO,
   MENSAGENS_CADERNO,
-  codificarCaderno,
   criarNovoCaderno,
-  decodificarCaderno,
   incrementarSessao,
   serializarCaderno,
 } from '../js/study/caderno.js';
+import { MODOS_CADERNO, decodificarCaderno } from '../js/study/caderno-copia.js';
+import { copiaCompletaEpub, copiaCompletaPdf } from './helpers/caderno-copia.js';
 import {
   SITE_APP,
   bytesDaCapa,
@@ -33,7 +32,7 @@ import {
   gerarDocumentoCaderno,
 } from '../js/pdf/caderno.js';
 import { extrairTextoPdf, interpretarJSON, interpretarPdf } from '../js/pdf/importer.js';
-import { montarArquivosEpubCaderno } from '../js/epub/caderno.js';
+import { ARQUIVO_COPIA_CADERNO, montarArquivosEpubCaderno } from '../js/epub/caderno.js';
 import { CABECALHO_LICAO_1, PALAVRA_ANTIGA } from './helpers/licao.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
@@ -88,6 +87,8 @@ function gerar(caderno, opcoes = {}) {
   const bytes = Uint8Array.from(new Uint8Array(resultado.doc.output('arraybuffer')));
   return { ...resultado, bytes };
 }
+
+const comFflate = { carregarZip: async () => fflate };
 
 async function abrirPdf(bytes) {
   return pdfjsLib.getDocument({ data: bytes, verbosity: 0, isEvalSupported: false }).promise;
@@ -145,32 +146,13 @@ describe('montagem do conteúdo', () => {
   });
 });
 
-describe('codificação do Caderno', () => {
-  test('ida e volta pelo marcador', () => {
-    const caderno = cadernoCom(palavras);
-    const codificado = codificarCaderno(caderno);
-    expect(codificado.startsWith(MARCADOR_CADERNO)).toBe(true);
-    expect(decodificarCaderno(`texto antes ${codificado}`)).toEqual(caderno);
-  });
-
-  test('sem marcador devolve null; outra versão ou conteúdo inválido são recusados', () => {
-    expect(decodificarCaderno('')).toBeNull();
-    expect(decodificarCaderno('aprendendo-palavras:v3:abc')).toBeNull();
-    expect(() => decodificarCaderno(`${APP.id}:caderno:v2:e30=`)).toThrow(MENSAGENS_CADERNO.versao);
-    expect(() => decodificarCaderno(`${MARCADOR_CADERNO}A`)).toThrow(ErroCaderno);
-    expect(() => decodificarCaderno(`${MARCADOR_CADERNO}${btoa('{}')}`)).toThrow(
-      MENSAGENS_CADERNO.outroArquivo
-    );
-  });
-});
-
 describe('limite do arquivo', () => {
-  test('Caderno acima de 20 MB não é codificado nem serializado', () => {
+  test('Caderno acima de 20 MB não é copiado nem serializado', async () => {
     const caderno = cadernoCom(texto(1));
     const sessao = caderno.sessoes[0];
     sessao.conteudo.texto = 'x'.repeat(80000);
     caderno.sessoes = Array.from({ length: 300 }, (_, k) => ({ ...sessao, id: `s${k}` }));
-    expect(() => codificarCaderno(caderno)).toThrow(MENSAGENS_CADERNO.grande);
+    await expect(copiaCompletaPdf(caderno)).rejects.toThrow(MENSAGENS_CADERNO.grande);
     expect(() => serializarCaderno(caderno)).toThrow(MENSAGENS_CADERNO.grande);
   });
 });
@@ -340,10 +322,10 @@ describe('PDF do Caderno', () => {
     gerar(caderno, { rasterizar });
     const textos = rasterizar.mock.calls.map(([t]) => t);
     expect(textos).toEqual(expect.arrayContaining(['Русский', 'привет']));
-    const { bytes } = gerar(caderno);
-    expect(decodificarCaderno((await (await abrirPdf(bytes)).getMetadata()).info.Keywords)).toEqual(
-      caderno
-    );
+    const { bytes } = gerar(caderno, { copia: await copiaCompletaPdf(caderno, HOJE) });
+    const { info } = await (await abrirPdf(bytes)).getMetadata();
+    const aberto = await decodificarCaderno(info.Keywords, { inflateSync: fflate.inflateSync });
+    expect(aberto.caderno).toEqual(caderno);
   });
 
   test('rótulos no idioma escolhido', async () => {
@@ -363,23 +345,35 @@ describe('PDF do Caderno', () => {
     expect(await textoDaPagina(pdf, 1)).toContain('Inglês básico - viagem');
   });
 
-  test('ida e volta: JSON → PDF → reabrir com o Caderno idêntico', async () => {
+  test('ida e volta: JSON → PDF completo → reabrir com o Caderno idêntico', async () => {
     const caderno = cadernoCom(palavras, texto(30), frases);
-    const { bytes } = gerar(caderno);
-    const aberto = await interpretarPdf(bytes, 'caderno.pdf', pdfjsLib);
+    const { bytes } = gerar(caderno, { copia: await copiaCompletaPdf(caderno, HOJE) });
+    const aberto = await interpretarPdf(bytes, 'caderno.pdf', pdfjsLib, comFflate);
     expect(aberto).toEqual({
       formato: FORMATO_CADERNO,
       id: caderno.id,
       caderno,
       nomeArquivo: 'caderno.pdf',
+      arquivo: MODOS_CADERNO.COMPLETO,
+      identificacao: { id: caderno.id, versaoConteudo: 3, data: '2026-12-05' },
     });
   });
 
   test('equivalência: o mesmo Caderno em PDF e em EPUB reabre com o mesmo JSON', async () => {
     const caderno = cadernoCom(palavras, texto(30), frases);
-    const doPdf = await interpretarPdf(gerar(caderno).bytes, 'c.pdf', pdfjsLib);
-    const opf = montarArquivosEpubCaderno(caderno).arquivos['OEBPS/content.opf'];
-    expect(doPdf.caderno).toEqual(decodificarCaderno(opf));
+    const copia = await copiaCompletaPdf(caderno, HOJE);
+    const doPdf = await interpretarPdf(
+      gerar(caderno, { copia }).bytes,
+      'c.pdf',
+      pdfjsLib,
+      comFflate
+    );
+    const copiaEpub = await copiaCompletaEpub(caderno, HOJE);
+    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, copia: copiaEpub });
+    const doEpub = await decodificarCaderno(arquivos['OEBPS/content.opf'], {
+      json: arquivos[ARQUIVO_COPIA_CADERNO],
+    });
+    expect(doPdf.caderno).toEqual(doEpub.caderno);
     expect(doPdf.caderno).toEqual(caderno);
   });
 
@@ -398,18 +392,15 @@ describe('PDF do Caderno', () => {
   });
 
   test('exportar baixa o PDF com o nome-base do Caderno', async () => {
-    const salvar = vi.fn();
-    function JsPDFComSave(opcoes) {
-      const doc = new jsPDF(opcoes);
-      doc.save = salvar;
-      return doc;
-    }
+    const baixar = vi.fn();
     const resultado = await exportarCadernoPdf(cadernoCom(palavras), {
       hoje: new Date(2026, 11, 3, 18, 56),
-      carregarJsPDF: async () => JsPDFComSave,
+      carregarJsPDF: async () => jsPDF,
+      baixar,
     });
     expect(resultado.nome).toBe('caderno_ingles-basico-viagem_2026-12-03_18h56.pdf');
-    expect(salvar).toHaveBeenCalledWith(resultado.nome);
+    expect(baixar).toHaveBeenCalledWith(expect.any(Blob), resultado.nome);
+    expect(baixar.mock.calls[0][0].type).toBe('application/pdf');
   });
 });
 
@@ -417,7 +408,14 @@ describe('JSON do Caderno na tela Revisar', () => {
   test('é reconhecido e separado dos materiais', () => {
     const caderno = cadernoCom(palavras);
     expect(interpretarJSON(JSON.stringify(caderno), 'c.json')).toEqual([
-      { formato: FORMATO_CADERNO, id: caderno.id, caderno, nomeArquivo: 'c.json' },
+      {
+        formato: FORMATO_CADERNO,
+        id: caderno.id,
+        caderno,
+        nomeArquivo: 'c.json',
+        arquivo: 'json',
+        identificacao: null,
+      },
     ]);
   });
 

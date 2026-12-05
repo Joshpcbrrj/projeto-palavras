@@ -17,6 +17,7 @@ import {
 } from '../core/utils.js';
 import { traduzir } from '../services/i18n.js';
 import { validarCaderno } from './caderno.js';
+import { MODOS_CADERNO, identificacaoCaderno, textoIdentificacao } from './caderno-copia.js';
 import {
   MARCAS_REVISAO,
   avisoRevisoesPendentes,
@@ -140,6 +141,38 @@ export function montarCalendario(caderno, { hoje, idiomaInterface }) {
   };
 }
 
+/** Textos da seção "Arquivos do Caderno" em cada modo (traduzidos na montagem). */
+export const TEXTOS_ARQUIVOS_CADERNO = Object.freeze({
+  titulo: 'Arquivos do Caderno',
+  separados: 'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.',
+  principalCompleto:
+    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.',
+  naoConverter: 'Para reabrir no app, não converta nem edite este arquivo em outros programas.',
+  principalLeve:
+    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.',
+  reabrirLeve: 'Para revisar no app, abra o JSON deste Caderno.',
+});
+
+/**
+ * Seção "Arquivos do Caderno" (Prompt 10): no Caderno completo, o aviso de baixar os
+ * arquivos separados e a nota de não converter nem editar; no leve, a dependência do JSON.
+ * A identificação visível vem no fim, sem rótulo traduzido.
+ */
+function secaoArquivos(caderno, { hoje, t, copia }) {
+  const completo = copia?.modo === MODOS_CADERNO.COMPLETO;
+  const textos = TEXTOS_ARQUIVOS_CADERNO;
+  return {
+    id: 'arquivos',
+    titulo: t(textos.titulo),
+    linhas: [],
+    avisos: completo ? [t(textos.separados)] : [],
+    notas: completo
+      ? [t(textos.principalCompleto), t(textos.naoConverter)]
+      : [t(textos.principalLeve), t(textos.reabrirLeve)],
+    identificacao: textoIdentificacao(copia?.identificacao || identificacaoCaderno(caderno, hoje)),
+  };
+}
+
 /**
  * Painel de estudo, a área de metadados antes do sumário (P9b). Tudo vale para `hoje`, a
  * data de geração do arquivo, porque o PDF e o EPUB são estáticos. Os textos já saem no
@@ -147,17 +180,20 @@ export function montarCalendario(caderno, { hoje, idiomaInterface }) {
  *
  * As seções ficam numa lista para as próximas etapas acrescentarem as suas sem mudar o
  * desenho: o calendário de estudo (P9c) vem por último, logo antes do sumário, com a grade
- * em `calendario` (de `montarCalendario`); no PDF ele ocupa uma página própria. A
- * identificação e os avisos dos arquivos (Prompt 10) entram antes dele.
+ * em `calendario` (de `montarCalendario`); no PDF ele ocupa uma página própria. Antes
+ * dele, no rodapé da área de metadados, a seção "Arquivos do Caderno" (Prompt 10) traz os
+ * avisos do modo (leve ou completo) e a identificação visível, só com caracteres latinos.
  * @param {object} caderno Caderno validado
- * @param {{hoje: Date, idiomaInterface: string, evento?: string}} opcoes `evento` (lição
- *   nova ou editada, de `EVENTOS_ESTUDO`) é passado pelo fluxo que acabou de registrar o
- *   dia; sem ele, o aviso de revisões pendentes não aparece.
+ * @param {{hoje: Date, idiomaInterface: string, evento?: string,
+ *   copia?: {modo: string, identificacao: object}}} opcoes `evento` (lição nova ou
+ *   editada, de `EVENTOS_ESTUDO`) é passado pelo fluxo que acabou de registrar o dia; sem
+ *   ele, o aviso de revisões pendentes não aparece. `copia` diz o modo do arquivo e a
+ *   identificação gravada no marcador; sem ela, o arquivo é leve, gerado em `hoje`.
  * @returns {{titulo: string, situacaoEm: string, nota: string,
  *   secoes: {id: string, titulo: string, linhas: [string, string][], notas: string[],
- *     avisos: string[], calendario?: object}[]}}
+ *     avisos: string[], identificacao?: string, calendario?: object}[]}}
  */
-export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
+export function montarPainel(caderno, { hoje, idiomaInterface, evento, copia }) {
   const t = (texto) => traduzir(texto, idiomaInterface);
   const data = (valor) => formatarDataExtenso(valor, idiomaInterface);
   const situacao = situacaoRevisoes(caderno, { hoje });
@@ -213,6 +249,7 @@ export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
       notas: [],
       avisos: aviso ? [t(aviso)] : [],
     },
+    secaoArquivos(caderno, { hoje, t, copia }),
     {
       id: 'calendario',
       titulo: calendario.titulo,
@@ -238,6 +275,8 @@ export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
  * @param {string} [opcoes.idiomaInterface] idioma dos rótulos
  * @param {Date} [opcoes.hoje] data de geração, base do painel de estudo
  * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
+ * @param {{modo: string, identificacao: object}} [opcoes.copia] modo e identificação do
+ *   arquivo (`prepararCopiaCaderno`); sem ela, Caderno leve gerado em `hoje`
  * @returns {{
  *   caderno: object, titulo: string, idioma: string, idiomaInterface: string, site: string,
  *   criador?: string, dataCriacao: string, dataAtualizacao: string, versaoConteudo: number,
@@ -251,7 +290,7 @@ export function montarPainel(caderno, { hoje, idiomaInterface, evento }) {
  */
 export function montarConteudoCaderno(
   caderno,
-  { idiomaInterface = IDIOMA_INTERFACE_PADRAO, hoje = new Date(), evento } = {}
+  { idiomaInterface = IDIOMA_INTERFACE_PADRAO, hoje = new Date(), evento, copia } = {}
 ) {
   const valido = validarCaderno(caderno);
   const t = (texto) => traduzir(texto, idiomaInterface);
@@ -267,7 +306,7 @@ export function montarConteudoCaderno(
     dataAtualizacao: valido.dataAtualizacao,
     versaoConteudo: valido.versaoConteudo,
     capa: lerImagemCapa(valido.imagemCapa),
-    painel: montarPainel(valido, { hoje, idiomaInterface, evento }),
+    painel: montarPainel(valido, { hoje, idiomaInterface, evento, copia }),
     sessoes: valido.sessoes.map((sessao, indice) => ({
       numero: indice + 1,
       // Sumário (P9c): "Lição {n}" na ordem de cada idioma, a data por extenso e as marcas.

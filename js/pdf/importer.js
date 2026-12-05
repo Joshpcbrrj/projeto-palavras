@@ -16,7 +16,19 @@ import { normalizarTexto } from '../text/extract.js';
 import { detectarIdioma } from '../text/idioma.js';
 import { lerBytesDoArquivo, lerTextoDoArquivo } from '../core/dom.js';
 import { extrairTextoLegendas } from '../text/subtitles.js';
-import { FORMATO_CADERNO, decodificarCaderno, validarCaderno } from '../study/caderno.js';
+import {
+  ErroCaderno,
+  FORMATO_CADERNO,
+  MENSAGENS_CADERNO,
+  validarCaderno,
+} from '../study/caderno.js';
+import {
+  MODOS_CADERNO,
+  abrirCopiaCaderno,
+  lerIdentificacaoVisivel,
+  lerMarcadorCaderno,
+} from '../study/caderno-copia.js';
+import { obterFflate } from '../epub/libs.js';
 
 export const ORIGENS = Object.freeze({
   PACOTE: 'pacote',
@@ -26,9 +38,58 @@ export const ORIGENS = Object.freeze({
 
 export class ErroImportacao extends Error {}
 
-/** Entrada da lista de arquivos abertos que representa um Caderno de Estudos. */
-export function entradaCaderno(caderno, nomeArquivo) {
-  return { formato: FORMATO_CADERNO, id: caderno.id, caderno, nomeArquivo };
+/** De onde veio um Caderno aberto: o JSON, um Caderno leve ou um Caderno completo (P10). */
+export const ARQUIVOS_CADERNO = Object.freeze({
+  JSON: 'json',
+  LEVE: MODOS_CADERNO.LEVE,
+  COMPLETO: MODOS_CADERNO.COMPLETO,
+});
+
+/**
+ * Entrada da lista de arquivos abertos que representa um Caderno de Estudos.
+ * O Caderno leve chega sem os dados (`caderno: null`), só com a identificação, e espera
+ * o JSON correspondente.
+ * @param {object|null} caderno
+ * @param {string} nomeArquivo
+ * @param {{arquivo?: string, identificacao?: object}} [opcoes]
+ */
+export function entradaCaderno(
+  caderno,
+  nomeArquivo,
+  { arquivo = ARQUIVOS_CADERNO.JSON, identificacao = null } = {}
+) {
+  return {
+    formato: FORMATO_CADERNO,
+    id: caderno ? caderno.id : identificacao.id,
+    caderno,
+    nomeArquivo,
+    arquivo,
+    identificacao,
+  };
+}
+
+/**
+ * Abre o Caderno a partir do marcador lido (PDF ou EPUB). O fflate só é carregado quando a
+ * cópia está compactada no marcador (PDF completo).
+ */
+export async function abrirEntradaCaderno(
+  marcador,
+  nomeArquivo,
+  { json, carregarZip = obterFflate } = {}
+) {
+  const inflateSync = marcador.dados ? (await carregarZip()).inflateSync : undefined;
+  const { modo, identificacao, caderno } = await abrirCopiaCaderno(marcador, { json, inflateSync });
+  return entradaCaderno(caderno, nomeArquivo, { arquivo: modo, identificacao });
+}
+
+/**
+ * Um arquivo sem marcador, mas com a identificação visível do Caderno no texto, perdeu a
+ * cópia (foi impresso como PDF, convertido ou editado fora do app). Por enquanto é recusado;
+ * a recuperação a partir das lições é o Prompt 11.
+ * @throws {ErroCaderno}
+ */
+export function recusarCadernoSemCopia(texto) {
+  if (lerIdentificacaoVisivel(texto)) throw new ErroCaderno(MENSAGENS_CADERNO.copiaAusente);
 }
 
 function extensao(nome) {
@@ -208,8 +269,14 @@ export function interpretarJSON(conteudo, nomeArquivo) {
   throw new ErroImportacao(`"${nomeArquivo}" não tem um formato reconhecido.`);
 }
 
-/** Abre um PDF e devolve o material. */
-export async function interpretarPdf(dadosBinarios, nomeArquivo, pdfjsLib) {
+/**
+ * Abre um PDF e devolve o material (ou a entrada do Caderno).
+ * @param {Uint8Array} dadosBinarios
+ * @param {string} nomeArquivo
+ * @param {object} [pdfjsLib] injetável para testes
+ * @param {{carregarZip?: Function}} [opcoes] fflate, para a cópia do Caderno completo
+ */
+export async function interpretarPdf(dadosBinarios, nomeArquivo, pdfjsLib, { carregarZip } = {}) {
   const lib = pdfjsLib || (await obterPdfJs());
   let pdf;
   try {
@@ -227,8 +294,8 @@ export async function interpretarPdf(dadosBinarios, nomeArquivo, pdfjsLib) {
   try {
     const { info } = await pdf.getMetadata().catch(() => ({ info: {} }));
     // Caderno de Estudos: marcador próprio, verificado antes do pacote de material.
-    const caderno = decodificarCaderno(info?.Keywords);
-    if (caderno) return entradaCaderno(caderno, nomeArquivo);
+    const marcador = lerMarcadorCaderno(info?.Keywords);
+    if (marcador) return await abrirEntradaCaderno(marcador, nomeArquivo, { carregarZip });
     const pacote = decodificarPacote(info?.Keywords) || decodificarPacote(info?.Subject);
     if (pacote) return { ...pacote, nomeArquivo, origem: ORIGENS.PACOTE };
 
@@ -238,6 +305,7 @@ export async function interpretarPdf(dadosBinarios, nomeArquivo, pdfjsLib) {
         `"${nomeArquivo}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).`
       );
     }
+    recusarCadernoSemCopia(texto);
     return interpretarTexto(texto, nomeArquivo);
   } finally {
     pdf.destroy?.();
