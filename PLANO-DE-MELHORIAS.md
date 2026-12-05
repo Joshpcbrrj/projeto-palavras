@@ -200,34 +200,34 @@ flowchart LR
 | P1 | Progresso da sessão em JSON | Concluída (3.14.0) |
 | P2 | Exportação EPUB | Concluída (3.13.0) |
 | P3 | Modelo do Caderno em JSON | Concluída (3.14.0) |
-| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (3.14.0); falta conferir em leitores reais (Prompt 29) |
-| P5 | Criar, converter e incrementar o Caderno (nova lição ou edição) | Planejada |
-| P6 | Consultar e revisar o Caderno | Planejada |
+| P4 | PDF e EPUB do Caderno gerados a partir do JSON, com o JSON embutido | Concluída (3.14.0); falta conferir em leitores reais (Prompt 32) |
+| P5 | Criar, converter e incrementar o Caderno (nova lição ou edição) e palavras repetidas entre lições | Planejada (Prompts 12 a 14) |
+| P6 | Consultar e revisar o Caderno | Planejada (Prompt 15) |
 | P7 | Regeneração segura | Planejada |
-| P8 | Gerenciar Caderno em PDF e em EPUB, com o menu da tela inicial dividido por formato | Planejada (Prompts 16 a 18) |
+| P8 | Gerenciar Caderno em PDF e em EPUB, com o menu da tela inicial dividido por formato | Planejada (Prompts 17 a 19) |
 | P9 | "Lição" no lugar de "Sessão", painel de estudo, sumário com datas e calendário | Em andamento: P9a concluída (3.15.0); painel planejado (Prompt 8), sumário com datas e calendário (Prompt 9) |
 | P10 | Arquivos do Caderno (JSON principal, leve ou completo, avisos, download) e recuperação do JSON | Planejada (Prompts 10 e 11) |
-| P11 | Fonética (IPA) no modo Palavras, com hiragana e katakana no japonês | Planejada (Prompts 19 e 20) |
-| P13 | Escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) | Planejada (Prompt 21) |
-| P12 | Escolher o trecho de arquivos externos | Planejada (Prompt 22) |
-| TTS | Prova de conceito das vozes em outros idiomas e decisão (seção 8) | Planejada (Prompts 23 e 24) |
-| Q3 | Revisão de arquitetura e qualidade do código | Planejada (antes de Q1 e Q2) |
-| Q1 | Rebrand para LLBY | Planejada (aprovada em 03/12/2026) |
-| Q2 | Identificadores em inglês | Planejada (aprovada em 03/12/2026) |
-| R1 | Manuais em PDF e em EPUB nos 8 idiomas | Planejada (Prompt 30) |
-| R2 | Dois vídeos: desktop e celular, com EPUB e o Caderno no final | Planejada (Prompt 31) |
+| P11 | Fonética (IPA) no modo Palavras, com hiragana e katakana no japonês | Planejada (Prompts 20 e 21) |
+| P13 | Escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) | Planejada (Prompt 22) |
+| P12 | Escolher o trecho de arquivos externos | Planejada (Prompts 23 e 24) |
+| TTS | Prova de conceito das vozes em outros idiomas e decisão (seção 8) | Planejada (Prompts 25 e 26) |
+| Q3 | Revisão de arquitetura e qualidade do código | Planejada (Prompt 28, antes de Q1 e Q2) |
+| Q1 | Rebrand para LLBY | Planejada (Prompt 29, versão 4.0.0; READMEs no Prompt 31) |
+| Q2 | Identificadores em inglês | Planejada (Prompt 29, junto do Q1) |
+| R1 | Manuais em PDF e em EPUB nos 8 idiomas | Planejada (Prompt 33) |
+| R2 | Dois vídeos: desktop e celular, com EPUB e o Caderno no final | Planejada (Prompt 34) |
 | S0 | jsPDF alinhado, pdf.js protegido e regex compatível | Concluída |
-| S1 | Atualizar o pdf.js sem perder navegadores | Planejada (Prompt 15, depende de S2) |
+| S1 | Atualizar o pdf.js sem perder navegadores | Planejada (Prompt 16, depende de S2) |
 | S2 | Definir e proteger o piso de navegadores | Planejada |
-| S3 | PDF e EPUB em navegadores reais | Planejada (Prompt 29) |
+| S3 | PDF e EPUB em navegadores reais | Planejada (Prompt 32) |
 
-A ordem de execução e o texto de cada prompt (0 a 32, sem letras, cada um com a caixa "Feito") ficam na página de prompts do Notion. Decisões 15 a 17 (04/12/2026): todo PR sobe a versão; os prompts foram divididos e renumerados na ordem que evita conflitos; o TTS fica dentro do fluxo (Prompts 23 e 24), antes do redesign. Decisão 18 (04/12/2026): hiragana e katakana no japonês, na leitura do modo Palavras (Prompts 19 e 20) e na escrita da interface (Prompt 21, que entrou antes do trecho e renumerou os seguintes). Revisão de coerência do mesmo dia: o sumário com datas passou do painel (Prompt 8) para o Prompt 9, junto do calendário; a edição de uma lição passou a contar como dia de estudo, com aviso se houver revisões pendentes; e a recuperação do JSON pelo PDF ficou registrada como indisponível com a interface em japonês, chinês ou russo.
+A ordem de execução e o texto de cada prompt (0 a 35, sem letras, cada um com a caixa "Feito") ficam na página de prompts do Notion. Decisões 15 a 17 (04/12/2026): todo PR sobe a versão; os prompts foram divididos e renumerados na ordem que evita conflitos; o TTS fica dentro do fluxo (Prompts 25 e 26), antes do redesign. Decisão 18 (04/12/2026): hiragana e katakana no japonês, na leitura do modo Palavras (Prompts 20 e 21) e na escrita da interface (Prompt 22). Decisões 19 a 21 (checkup dos prompts, 04/12/2026): palavras repetidas entre lições (P5f, Prompts 13 e 14), onde a opção de fonética fica guardada (P11) e as correções de coerência descritas nas fases abaixo. Os prompts passaram a ir de 0 a 35: entrou o Prompt 14 (palavras repetidas), a escolha do trecho foi dividida nos Prompts 23 e 24, e os READMEs ganharam o Prompt 31. Revisão de coerência do mesmo dia: o sumário com datas passou do painel (Prompt 8) para o Prompt 9, junto do calendário; a edição de uma lição passou a contar como dia de estudo, com aviso se houver revisões pendentes; e a recuperação do JSON pelo PDF ficou registrada como indisponível com a interface em japonês, chinês ou russo.
 
 ## Fase P — Caderno de Estudos e progresso em JSON
 
 **Princípio:** o JSON é a fonte dos dados do Caderno; o PDF e o EPUB são gerados a partir dele. Como já acontece com o pacote dos materiais, o PDF e o EPUB do Caderno levam uma cópia do JSON embutida, então a pessoa pode reenviar qualquer um dos três arquivos para revisar ou incrementar. Todos os arquivos são baixados pela pessoa. Nada é salvo no site, e o arquivo enviado nunca é alterado: cada incremento gera uma nova versão para download.
 
-**Ordem e dependências:** P1 é independente. P3 → P4 → P9 → P10 → P5 → P6 → P7 → P8, nessa ordem (Prompts 7 a 18). P11, P13 e P12 vêm depois da P8, nessa ordem (Prompts 19 a 22). O EPUB do Caderno (P4b) depende de P2 estar na `main`. Não começar uma etapa antes de a anterior estar concluída e testada.
+**Ordem e dependências:** P1 é independente. P3 → P4 → P9 → P10 → P5 → P6 → P7 → P8, nessa ordem (Prompts 7 a 19; o Prompt 16 é a Fase S, antes do Gerenciar em PDF). P11, P13 e P12 vêm depois da P8, nessa ordem (Prompts 20 a 24). O EPUB do Caderno (P4b) depende de P2 estar na `main`. Não começar uma etapa antes de a anterior estar concluída e testada.
 
 **Decisões já tomadas (03/12/2026):**
 
@@ -262,49 +262,49 @@ A ordem de execução e o texto de cada prompt (0 a 32, sem letras, cada um com 
   - [ ] **P5a — Criar Caderno.** Usa o material atual (o que está aberto para estudo) como primeira lição.
   - [ ] **P5b — Converter em Caderno.** Um PDF ou EPUB de material avulso no formato atual vira a primeira lição de um Caderno novo, com o progresso preservado.
   - [ ] **P5c — Incrementar com uma lição nova.** Enviar o JSON, o PDF ou o EPUB do Caderno e acrescentar o material atual como lição nova.
-  - [ ] **P5d — Editar uma lição existente (Palavras e Frases).** Acrescentar itens (entram sem progresso), editar significado, nota e contexto, e remover itens com confirmação. Os itens antigos mantêm o progresso. Salvar a edição conta como dia de estudo, com aviso se ainda houver lições atrasadas ou para hoje; editar não é revisar, então a etapa e a data de revisão não mudam (vale também para P5e).
+  - [ ] **P5d — Editar uma lição existente (Palavras e Frases).** Só no app, ao abrir o Caderno: cada lição aparece separada, com o seu botão "Editar". Acrescentar itens (entram sem progresso; item que já está na mesma lição não entra de novo, com aviso), editar significado, nota e contexto, e remover itens com confirmação. Os itens antigos mantêm o progresso. Salvar a edição conta como dia de estudo, com aviso se ainda houver lições atrasadas ou para hoje; editar não é revisar, então a etapa e a data de revisão não mudam (vale também para P5e).
   - [ ] **P5e — Editar uma lição existente (Texto).** Acrescentar parágrafos no final. As marcações "Revisar" e a tradução alinhada dos trechos antigos continuam valendo, porque apontam para a posição dos trechos.
-  - [ ] **P5f — Regras de mesclagem.** Item repetido aparece uma vez só; vale o progresso mais cauteloso (item "fraca" primeiro, depois a revisão mais próxima), como no "Exportar PDF/EPUB combinado" de hoje. Essa regra está hoje dentro de `ReviewScreen.js` (`metadadosCombinados`): extraí-la para uma função pura e usar a mesma função no combinado e no incremento.
+  - [ ] **P5f — Palavras repetidas entre lições (Decisão 19).** Cada lição é independente e nenhuma palavra é retirada. Uma palavra ou frase que já está numa lição anterior do mesmo modo (Palavras com Palavras, Frases com Frases; Texto fica de fora) aparece com outra cor, o aviso em texto "Palavra já estudada na Lição X" e um link para a lição mais antiga que a tem, no app, no PDF e no EPUB. Mesma palavra: o mesmo texto, sem diferenciar maiúsculas e minúsculas e sem os espaços das pontas; acentos diferenciam. A mais antiga é a de menor `dataCriacao` e `horaCriacao`; no empate, a que vem antes no Caderno. A marca é calculada na hora, sem campo novo no JSON. O "Exportar PDF/EPUB combinado" continua juntando os repetidos como hoje (`metadadosCombinados`); o Caderno não junta.
   - [ ] **P5g — Nova versão para download.** Soma 1 em `versaoConteudo`, atualiza `dataAtualizacao` e oferece o novo JSON, PDF e EPUB; a pessoa escolhe quais baixar, e o JSON é sempre oferecido. O arquivo enviado nunca é alterado.
-  - [ ] **P5h — Testes.** Ida e volta JSON → PDF → reabrir e JSON → EPUB → reabrir com o Caderno idêntico; incremento que preserva o progresso dos itens antigos; mesclagem sem duplicatas; conversão de material avulso; arquivo inválido ou de formato mais novo recusado; textos novos nos oito idiomas da interface.
-- [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica as lições em atrasadas, para hoje e futuras com a mesma função do painel (P9b), sem uma segunda classificação. A unidade de revisão é a lição inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g). O JSON é sempre atualizado primeiro: revisando pelo PDF ou pelo EPUB, o app atualiza o JSON e avisa "JSON de jornada atualizado"; o PDF e o EPUB novos são gerados a partir desse JSON, e nunca do arquivo enviado.
+  - [ ] **P5h — Testes.** Ida e volta JSON → PDF → reabrir e JSON → EPUB → reabrir com o Caderno idêntico; incremento que preserva o progresso dos itens antigos; palavras repetidas marcadas com o link para a lição mais antiga e sem repetição dentro da mesma lição; conversão de material avulso; arquivo inválido ou de formato mais novo recusado; textos novos nos oito idiomas da interface.
+- [ ] **P6 — Consultar e revisar.** Aceita o JSON, o PDF ou o EPUB do Caderno. Classifica as lições em atrasadas, para hoje e futuras com a mesma função do painel (P9b), sem uma segunda classificação. A unidade de revisão é a lição inteira. Atualiza etapa e data com a função da P3 e oferece novo JSON, PDF e EPUB para download (mesma regra de versão de P5g). O JSON é sempre atualizado primeiro: revisando pelo PDF ou pelo EPUB, o app atualiza o JSON e avisa "JSON de jornada atualizado"; o PDF e o EPUB novos são gerados a partir desse JSON, e nunca do arquivo enviado. Durante a revisão, a pessoa pode marcar palavras ou frases como fáceis ou difíceis (Decisão 21); sem marcação, o nível dos itens não muda.
 - [ ] **P7 — Regeneração segura.** Se o PDF ou o EPUB falhar, o JSON atualizado continua disponível para download e o erro é informado. Uma falha num dos dois formatos não impede o download do outro.
 - [ ] **P8 — Gerenciar Caderno (Decisão 8).** Uma área dedicada à edição do Caderno como um todo, separada por formato como na exportação: um Gerenciar Caderno para PDF e outro para EPUB. Os dois aceitam também o JSON e geram uma versão nova para download (o arquivo enviado não muda).
-  - [ ] **P8a — Operações puras.** Em `js/study/caderno.js`: apagar lições (sessões) e itens, mudar a ordem das lições e dos itens (sem reordenar parágrafos de Texto), mudar a data de revisão de uma lição e marcar itens como fáceis ou difíceis pelo `nivel` do progresso por item. O Caderno sempre mantém pelo menos uma lição.
+  - [ ] **P8a — Operações puras.** Em `js/study/caderno.js`: apagar lições (sessões) e itens, mudar a ordem das lições e dos itens (sem reordenar parágrafos de Texto), mudar a data de revisão de uma lição e marcar itens como fáceis ou difíceis pelo `nivel` do progresso por item. O Caderno sempre mantém pelo menos uma lição. As operações não mudam `versaoConteudo`: ela sobe uma vez, ao baixar a versão nova (Decisão 21).
   - [ ] **P8b — Gerenciar Caderno (PDF).** Visualizador das páginas do PDF no app, com um mapa de páginas gerado pelo PDF do Caderno para ligar cada página às lições e aos itens. Apagar páginas, confirmações, desfazer e aviso ao sair sem salvar. Baixa o novo JSON e o PDF; o EPUB fica em botão separado. Exige revisão de segurança do pdf.js antes de exibir páginas.
-  - [ ] **P8c — Gerenciar Caderno (EPUB).** Visualizador dos capítulos em `iframe` isolado, sem scripts. As páginas usam o mesmo mapa, exibidas como seções numeradas. Baixa o novo JSON e o EPUB.
+  - [ ] **P8c — Gerenciar Caderno (EPUB).** Visualizador dos capítulos em `iframe` isolado, sem scripts. As páginas usam o mesmo mapa (calculado com os mesmos parâmetros do PDF: idioma da interface e opções), exibidas como seções numeradas. A técnica do `iframe` e a mudança na CSP do `index.html` são definidas no Prompt 19. Baixa o novo JSON e o EPUB.
   - [ ] **P8d — Menu da tela inicial dividido em PDF e EPUB.** Cada área reúne abrir, revisar e gerenciar do seu formato. Os modos de estudo e o progresso em JSON ficam fora das áreas.
   - [ ] **P8e — Testes.** Operações puras, telas, ida e volta com o Caderno idêntico depois de cada edição e textos novos nos oito idiomas da interface.
 - [ ] **P9 — "Lição", painel de estudo e calendário (Prompts 7 a 9).**
   - [x] **P9a — "Lição" no lugar de "Sessão"** nos textos do Caderno, no PDF, no EPUB e na documentação, nos 8 idiomas. Os nomes internos só mudam no rebrand. Feito na 3.15.0: o campo `sessoes`, as funções e os arquivos `sessao-N.xhtml` do EPUB continuam; nos materiais avulsos "sessão" continua no sentido do tempo de estudo, e a legenda de revisão passou a "na próxima revisão" para todos.
-  - [ ] **P9b — Painel de estudo** antes do sumário, no PDF e no EPUB: dias de estudo, sequência, recorde, "Estudo interrompido em", Status do caderno e "Situação em". O Caderno nasce com o dia da criação. A sequência existe só dentro do arquivo baixado, nunca no site. A classificação das revisões (atrasadas, para hoje e futuras) nasce aqui e é reutilizada pelo sumário, pela revisão (P6) e pelo Gerenciar (P8).
+  - [ ] **P9b — Painel de estudo** antes do sumário, no PDF e no EPUB: dias de estudo, sequência, recorde, "Estudo interrompido em", Status do caderno e "Situação em". O Caderno nasce com o dia da criação. Campos novos na v1: `diasEstudo`, `ultimaRevisao` (data da última revisão concluída no app) e `horaCriacao` de cada lição (desempate da Decisão 19). A sequência existe só dentro do arquivo baixado, nunca no site. A classificação das revisões (atrasadas, para hoje e futuras) nasce aqui e é reutilizada pelo sumário, pela revisão (P6) e pelo Gerenciar (P8).
   - [ ] **P9c — Sumário com datas e calendário de estudo:** cada lição do sumário com a data de revisão e as marcas de atrasada, de hoje e de pendente; calendário das últimas semanas no PDF, no EPUB e sempre visível no app quando há um Caderno aberto.
 - [ ] **P10 — Arquivos do Caderno e recuperação (Prompts 10 e 11, Decisão 11).**
   - [ ] **P10a — Dois modos de guardar:** JSON separado com o Caderno leve (recomendado) ou só o Caderno, com a cópia do JSON compactada e com soma de verificação. Avisos só quando há Caderno em uso; lições avulsas continuam sem eles. Download em ZIP ou arquivo por arquivo.
   - [ ] **P10b — Cópia quebrada e recuperação:** o app avisa quando a cópia embutida foi alterada fora dele, reforça o aviso no download seguinte e pode refazer o JSON a partir das lições (recuperação parcial, mostrando o que se perdeu e pedindo confirmação). No PDF, só o que foi escrito como texto é recuperável: com a interface em japonês (em qualquer escrita), chinês ou russo, a recuperação pelo PDF não é oferecida, e as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo, porque saem como imagem. O EPUB recupera em todos os idiomas.
-- [ ] **P11 — Fonética no modo Palavras (Prompts 19 e 20, Decisão 12).** IPA na tela, no PDF, no EPUB e no Caderno, com uma opção que liga e desliga no app todo. Dicionários abertos numa pasta do repositório, consultados no navegador; nenhuma palavra sai do aparelho. Em japonês (Decisão 18), a leitura também pode sair em hiragana ou katakana, do JMdict, ao lado da palavra.
-- [ ] **P13 — Escrita da interface em japonês (Prompt 21, Decisão 18).** Com 日本語 na interface, escolher 漢字かな (padrão), ひらがな ou カタカナ; os rótulos do PDF e do EPUB seguem a escolha. Continuam os 8 idiomas de interface: a escrita é uma variante do japonês.
-- [ ] **P12 — Escolher o trecho de arquivos externos (Prompt 22, Decisão 14).** Ao abrir EPUB, PDF, TXT, MD, SRT ou VTT de fora, a pessoa vê o arquivo e escolhe capítulos, páginas, seções, falas ou um trecho.
+- [ ] **P11 — Fonética no modo Palavras (Prompts 20 e 21, Decisão 12).** IPA na tela, no PDF, no EPUB e no Caderno, com uma opção que liga e desliga no app todo. Dicionários abertos numa pasta do repositório, consultados no navegador; nenhuma palavra sai do aparelho. Em japonês (Decisão 18), a leitura também pode sair em hiragana ou katakana, do JMdict, ao lado da palavra (campo `leituraKana`). A opção fica na memória do app e nas preferências de estudo do arquivo gerado, sem nada gravado no navegador; o app começa com ela desligada, e abrir um arquivo aplica a escolha guardada nele (Decisão 20).
+- [ ] **P13 — Escrita da interface em japonês (Prompt 22, Decisão 18).** Com 日本語 na interface, escolher 漢字かな (padrão), ひらがな ou カタカナ; os rótulos do PDF e do EPUB seguem a escolha. Continuam os 8 idiomas de interface: a escrita é uma variante do japonês.
+- [ ] **P12 — Escolher o trecho de arquivos externos (Prompts 23 e 24, Decisão 14).** TXT, MD, SRT e VTT no Prompt 23; EPUB e PDF, com os visualizadores, no Prompt 24. Ao abrir EPUB, PDF, TXT, MD, SRT ou VTT de fora, a pessoa vê o arquivo e escolhe capítulos, páginas, seções, falas ou um trecho.
 
 ## Fase Q — Identidade e padronização
 
 **Decisão (03/12/2026):** o dono do projeto aprovou o rebrand para LLBY — Learning Language By Yourself, com os identificadores do código em inglês. A ordem é Q3, depois Q1 e Q2 juntos. Até lá, o app mantém o nome "Aprendendo Palavras" e os nomes novos continuam em português.
 
 - [ ] **Q3 — Revisão de arquitetura e qualidade do código.** Antes do rebrand: mapear o projeto (`/cartographer:map`), avaliar a divisão em módulos e a qualidade do código segundo padrões atuais, e reorganizar sem mudar o comportamento. A auditoria completa (`/cartographer:audit`) só com aprovação, porque consome muitos recursos.
-- [ ] **Q1 — Rebrand para LLBY.** Trocar o nome do app na interface, no manifesto, no README e na documentação. O `APP.id` muda o marcador do pacote; arquivos com o marcador antigo não são lidos (sem compatibilidade com formatos antigos).
+- [ ] **Q1 — Rebrand para LLBY.** Trocar o nome do app na interface, no manifesto, no README e na documentação. O `APP.id` muda o marcador do pacote; arquivos com o marcador antigo não são lidos (sem compatibilidade com formatos antigos). Prompt 29, versão 4.0.0. Os três READMEs (inglês, português e espanhol) e o histórico do projeto ficam no Prompt 31.
 - [ ] **Q2 — Identificadores em inglês.** Atualizar a convenção do `CONTRIBUTING.md` e do `CLAUDE.md` e traduzir funções, variáveis e arquivos, sem camada de compatibilidade com os nomes antigos.
 
 ## Fase R — Manuais e demonstração
 
-- [ ] **R1 — Manuais em PDF e em EPUB nos 8 idiomas de `IDIOMAS_INTERFACE` (Prompt 30).** Arquivos em `docs/manuais/` e botão "Manual" no topo do app, com as opções PDF e EPUB separadas. Não prometer funcionamento offline. Depende da Fase P e da localização da Fase E3.
-- [ ] **R2 — Dois vídeos demonstrativos, com o título "Aprenda idiomas do seu jeito".**
+- [ ] **R1 — Manuais em PDF e em EPUB nos 8 idiomas de `IDIOMAS_INTERFACE` (Prompt 33).** Arquivos em `docs/manuais/` e botão "Manual" no topo do app, com as opções PDF e EPUB separadas. Não prometer funcionamento offline. Depende da Fase P e da localização da Fase E3.
+- [ ] **R2 — Dois vídeos demonstrativos, com o título "Learn languages your way" na imagem.**
   - **Vídeo 1 (desktop):** parecido com a demo atual. Roteiro em `demo/storyboard-desktop.toml`, gravado com Reshoot (Linux ou WSL). Arquivo em `docs/demo/demo-desktop.mp4`.
   - **Vídeo 2 (celular):** mostra o uso no celular. Roteiro em `demo/storyboard-mobile.toml`. Se o Reshoot não suportar captura de celular, gravar no aparelho real ou emulador e registrar a ferramenta usada. Arquivo em `docs/demo/demo-mobile.mp4`.
   - **Ambos** mostram o **EPUB**: exportar um material em EPUB e reabri-lo para revisar.
   - **Ambos** terminam com o **Caderno de Estudos**, em PDF e em EPUB: criar, incrementar e consultar/revisar.
   - Legendas `.srt` para cada vídeo e um GIF leve para o README.
-  - Só depois do redesign (fase G), das fases P1 a P13, do rebrand e da validação manual (Prompt 29), para não gravar uma interface que vai mudar (Prompt 31).
-  - **Decisão 7:** legendas em inglês, português e espanhol, uma para cada README. **Decisão pendente:** narração (sem narração ou em qual idioma), decidida no Prompt 31. O título está em português.
+  - Só depois do redesign (fase G), das fases P1 a P13, do rebrand e da validação manual (Prompt 32), para não gravar uma interface que vai mudar (Prompt 34).
+  - **Decisão 7:** legendas em inglês, português e espanhol, uma para cada README. **Decisão pendente:** narração (sem narração ou em qual idioma), decidida no Prompt 34. O título na imagem fica em inglês ("Learn languages your way"); "Aprenda idiomas do seu jeito" e a versão em espanhol entram nas legendas (Decisão 21).
 
 ## Fase S — Bibliotecas de PDF e compatibilidade com navegadores
 
@@ -336,7 +336,7 @@ A ordem de execução e o texto de cada prompt (0 a 32, sem letras, cada um com 
 - [x] **Concluído — testes funcionais manuais gerais reportados:** Google Chrome e Microsoft Edge no computador; Google Chrome no Android. Manter esse resultado separado dos itens seguintes.
 - [x] **1. Corrigir riscos técnicos confirmados:** `cross-spawn` foi atualizado no lockfile, o cache de PCM não retém entradas acima do teto e falha de carga WebGPU é informada com tentativa WASM explícita, iniciada pelo usuário. Testes focados cobrem cache, exportação e diálogo MP3; `npm audit` reportou zero vulnerabilidades após a atualização. A limpeza de `raw()` foi feita depois, na versão 3.12.1.
 - [x] **2. Concluir E1 — modelar os idiomas:** idioma da interface, idioma de origem e idioma de destino estão separados antes da PoC e dos seletores; E2 e os controles de origem/destino já estão implementados.
-- [ ] **3. Executar e aprovar a PoC TTS (Prompt 23; integração ou encerramento no Prompt 24):** completar J4/J6 e M1/M3/M4 pelos critérios objetivos abaixo, comparando Supertonic Web direto e Supertonic via sherpa-onnx WASM como rotas separadas, e Piper onde fizer sentido. Não integrar nem alterar a arquitetura do app antes dos resultados e da aprovação.
+- [ ] **3. Executar e aprovar a PoC TTS (Prompt 25; integração ou encerramento no Prompt 26):** completar J4/J6 e M1/M3/M4 pelos critérios objetivos abaixo, comparando Supertonic Web direto e Supertonic via sherpa-onnx WASM como rotas separadas, e Piper onde fizer sentido. Não integrar nem alterar a arquitetura do app antes dos resultados e da aprovação.
 - [ ] **4. Fechar lacunas de listening:** A2 e F1 estão concluídos e cobertos por teste; concluir A1b e validar controles/acessibilidade separadamente. Essas tarefas não dependem da escolha de motor alternativo.
 - [x] **5. Completar os idiomas independentes do TTS:** E1–E6 estão implementados, com E3 e E6 cobertos por testes nos oito idiomas (versão 3.12.1). A seleção de motores/vozes continua condicionada à PoC.
 - [x] **6. Completar revisão e continuidade no PDF:** F2–F5 e I1–I4 estão implementados e cobertos por testes de tela/pacote/PDF; manter a escolha da pessoa sobre incluir tudo ou somente itens marcados.
@@ -352,14 +352,14 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 **Produto e validação (etapas acima):**
 
-- [ ] **Etapa 3 — PoC TTS (Prompts 23 e 24):** comparar Supertonic Web, Supertonic via sherpa-onnx WASM e Piper (J4/J6, M1/M3/M4) e confirmar modelos e licenças (seção 10) antes de integrar qualquer motor.
+- [ ] **Etapa 3 — PoC TTS (Prompts 25 e 26):** comparar Supertonic Web, Supertonic via sherpa-onnx WASM e Piper (J4/J6, M1/M3/M4) e confirmar modelos e licenças (seção 10) antes de integrar qualquer motor.
 - [ ] **Etapa 4 — listening:** concluir A1b (Safari/iOS) e validar controles e acessibilidade.
 - [x] **Etapa 5 — idiomas:** E3 e E6 concluídos na versão 3.12.1; falta, como melhoria, revisão das traduções por falantes nativos.
 - [ ] **Etapa 7 — UX/UI:** revisão completa de G1–G3 com leitor de tela e aparelhos reais. Inclui o novo bloco "Apoie o projeto", até agora conferido só por capturas no Chrome headless.
 - [ ] **Etapa 8 — desempenho do MP3:** medir B1/B2 em dispositivos reais.
 - [ ] **Etapa 9 — extensões:** validar a acessibilidade do H7.
-- [ ] **Etapa 10 — validação final:** navegadores e aparelhos reais, benchmarks e testes de geração TTS. Lista de verificação em `docs/VALIDACAO-MANUAL.md`, criada no Prompt 29.
-- [ ] **Última etapa — README:** revisão final de toda a documentação, depois das etapas anteriores (Prompt 32). Inclui decidir o destino de `docs/ROADMAP.md`, que descreve o app de antes do Caderno.
+- [ ] **Etapa 10 — validação final:** navegadores e aparelhos reais, benchmarks e testes de geração TTS. Lista de verificação em `docs/VALIDACAO-MANUAL.md`, criada no Prompt 32.
+- [ ] **Última etapa — README:** revisão final de toda a documentação, depois das etapas anteriores (Prompt 35). Inclui decidir o destino de `docs/ROADMAP.md`, que descreve o app de antes do Caderno.
 
 **Manutenção do projeto (novos nesta rodada):**
 
@@ -386,7 +386,7 @@ Resumo do que falta depois dos PRs #16 e #17. Os itens com número repetem as et
 
 **Formatos antigos (decisão de 03/12/2026):**
 
-- [ ] **Remover a leitura de formatos antigos.** Decisão: o app não mantém compatibilidade com arquivos gerados por versões anteriores (opção B). Depois que o formato final estiver definido (Fases P e Q), o app passa a aceitar só esse formato: os PDFs, EPUBs e JSONs gerados antes deixam de abrir e recebem uma mensagem clara. Sai a leitura de PDFs v1 e v2 (`js/pdf/legacy.js`), do campo `glossario`, e do JSON de materiais legados, com os testes e a documentação marcados como temporários. Avaliar também se a limpeza das chaves antigas (`CHAVES_ANTIGAS` em `js/services/storage.js`) ainda é necessária. **Decisão 6 (04/12/2026):** a abertura de TXT, MD, SRT, VTT e PDF/EPUB de outras fontes como texto continua; arquivo antigo do app recebe aviso de versão anterior em vez de cair calado no texto livre. Executado no Prompt 28, depois do rebrand.
+- [ ] **Remover a leitura de formatos antigos.** Decisão: o app não mantém compatibilidade com arquivos gerados por versões anteriores (opção B). Depois que o formato final estiver definido (Fases P e Q), o app passa a aceitar só esse formato: os PDFs, EPUBs e JSONs gerados antes deixam de abrir e recebem uma mensagem clara. Sai a leitura de PDFs v1 e v2 (`js/pdf/legacy.js`), do campo `glossario`, e do JSON de materiais legados, com os testes e a documentação marcados como temporários. Avaliar também se a limpeza das chaves antigas (`CHAVES_ANTIGAS` em `js/services/storage.js`) ainda é necessária. **Decisão 6 (04/12/2026):** a abertura de TXT, MD, SRT, VTT e PDF/EPUB de outras fontes como texto continua; arquivo antigo do app recebe aviso de versão anterior em vez de cair calado no texto livre. Executado no Prompt 30, depois do rebrand, com a versão 5.0.0.
 
 **Dependências reais, não uma sequência obrigatória:** E1 precede os seletores e a PoC; E2/E3 são independentes dos motores TTS; E5 depende da disponibilidade do par na API de tradução do navegador; apenas catálogo/seleção de motores e vozes dependem da PoC e da revisão de licenças. A revisão final dos README depende da entrega concluída. As correções de risco, benchmarks B1/B2, listening, PDF e UX não devem ser serializados entre si sem uma dependência técnica identificada.
 
