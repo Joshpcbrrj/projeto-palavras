@@ -9,10 +9,11 @@ import { html, render } from '../core/dom.js';
  * @param {object} opcoes
  * @param {string} opcoes.titulo
  * @param {string} [opcoes.mensagem]
+ * @param {object|string} [opcoes.detalhes] conteúdo extra abaixo da mensagem (template `html`)
  * @param {{valor: string, rotulo: string, estilo?: string}[]} opcoes.botoes
  * @returns {Promise<string|null>} valor do botão escolhido, ou null se fechado
  */
-export function escolher({ titulo, mensagem = '', botoes }) {
+export function escolher({ titulo, mensagem = '', detalhes = '', botoes }) {
   return new Promise((resolve) => {
     const dialogo = document.createElement('dialog');
     dialogo.className = 'dialogo';
@@ -23,6 +24,7 @@ export function escolher({ titulo, mensagem = '', botoes }) {
         <form method="dialog" class="dialogo__conteudo">
           <h2 id="dialogoTitulo" class="dialogo__titulo">${titulo}</h2>
           ${mensagem ? html`<p class="dialogo__mensagem">${mensagem}</p>` : ''}
+          ${detalhes ? html`<div class="dialogo__detalhes">${detalhes}</div>` : ''}
           <div class="dialogo__acoes">
             ${botoes.map(
               (b) =>
@@ -63,6 +65,7 @@ export function escolher({ titulo, mensagem = '', botoes }) {
 export async function confirmar({
   titulo,
   mensagem,
+  detalhes,
   confirmar = 'Confirmar',
   cancelar = 'Cancelar',
   perigo = false,
@@ -70,6 +73,7 @@ export async function confirmar({
   const escolha = await escolher({
     titulo,
     mensagem,
+    detalhes,
     botoes: [
       { valor: 'nao', rotulo: cancelar, estilo: 'fantasma' },
       { valor: 'sim', rotulo: confirmar, estilo: perigo ? 'perigo' : 'primario' },

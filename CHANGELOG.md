@@ -3,6 +3,18 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.22.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, "Refazer o JSON a partir das lições" (Prompt 11, P10b, Decisão 11): no Caderno com a cópia do JSON quebrada e no Caderno leve aberto sozinho, a tela Revisar oferece refazer o JSON lendo as lições do próprio PDF ou EPUB, sem OCR. Antes de confirmar, o app mostra quantas lições, itens e dias de estudo voltaram e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, com o campo opcional `recuperadoEm` (v1, dentro da janela da Decisão 13) e o selo "JSON refeito a partir das lições"; só a cópia quebrada também grava `copiaQuebradaEm`.
+- Leitores em `js/epub/caderno-recuperar.js` (estrutura do XHTML, sem depender das classes de CSS) e `js/pdf/caderno-recuperar.js` (texto posicionado do pdf.js, calibrado pela etiqueta da lição, então um PDF passado por "imprimir como PDF" continua legível), com a montagem em `js/study/caderno-recuperar.js`.
+- Recusas com a explicação: PDF gerado com a interface em japonês, chinês ou russo (os rótulos saem como imagem), PDF sem texto (digitalizado ou só imagem), PDF só com lições em imagem e arquivos que não se reconhecem (como as conversões PDF ↔ EPUB do Calibre). Com a interface em alfabeto latino, as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo no PDF e entram na lista de perdas; o EPUB recupera essas lições.
+- Fidelidade medida nos testes: 98% dos campos visíveis (48 de 49) no EPUB, com a interface nos 8 idiomas, e no PDF, com a interface em português, inglês, espanhol, francês ou italiano; o mesmo número depois de "imprimir como PDF" (simulado) e de converter o EPUB para EPUB no Calibre 8. Os testes ficam em `tests/caderno-recuperar.test.js`, com os arquivos do Calibre em `tests/fixtures/recuperar/`, para o Prompt 16 rodar de novo.
+- README: quadro "É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:", com a lista exata, a fidelidade do EPUB e do PDF e os idiomas em que o PDF não recupera ou perde o conteúdo das lições.
+- O diálogo de confirmação aceita um conteúdo extra abaixo da mensagem (a lista das perdas), com rolagem.
+- Textos novos nos 8 idiomas da interface.
+
 ## [3.21.0] - 2026-12-05
 
 ### Adicionado

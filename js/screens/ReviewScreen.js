@@ -19,7 +19,12 @@ import {
 } from '../study/caderno.js';
 import { compararVersoes, registrarCadernoAberto } from '../study/cadernos-abertos.js';
 import { TEXTOS_ARQUIVOS_CADERNO } from '../study/caderno-conteudo.js';
-import { ARQUIVOS_CADERNO } from '../pdf/importer.js';
+import { ARQUIVOS_CADERNO, entradaCaderno } from '../pdf/importer.js';
+import {
+  TEXTOS_RECUPERACAO,
+  formatarTexto,
+  refazerJsonDoCaderno,
+} from '../services/caderno-recuperar.js';
 import {
   FORMATOS_CADERNO,
   JEITOS_GUARDAR,
@@ -329,6 +334,13 @@ export class ReviewScreen {
                 <p class="material__selos">
                   <span class="selo selo--neutro">Caderno de Estudos</span>
                   ${seloRevisao(statusRevisao({ revisarEm: proxima }))}
+                  ${
+                    caderno.recuperadoEm
+                      ? html`<span class="selo selo--aviso" data-selo-recuperado
+                        >${TEXTOS_RECUPERACAO.selo}</span
+                      >`
+                      : ''
+                  }
                 </p>
                 <div class="material__painel" data-painel-caderno>
                   <p class="material__revisoes">
@@ -357,18 +369,30 @@ export class ReviewScreen {
               </div>
             </li>`;
           })}
-          ${cadernosLeves.map((leve) =>
+          ${cadernosLeves.map((leve, indice) =>
             leve.arquivo === ARQUIVOS_CADERNO.QUEBRADO
-              ? this.htmlCadernoQuebrado(leve)
-              : this.htmlCadernoLeve(leve)
+              ? this.htmlCadernoQuebrado(leve, indice)
+              : this.htmlCadernoLeve(leve, indice)
           )}
         </ul>
       </div>
     `;
   }
 
+  /**
+   * Botão "Refazer o JSON a partir das lições" (Prompt 11): no Caderno quebrado e no leve
+   * sozinho, quando a pessoa não tem o JSON.
+   */
+  htmlBotaoRecuperar(indice) {
+    return html`<div class="material__acoes">
+      <button type="button" class="btn btn--secundario btn--pequeno" data-recuperar-caderno="${indice}">
+        ${TEXTOS_RECUPERACAO.botao}
+      </button>
+    </div>`;
+  }
+
   /** Caderno leve aberto sem o JSON: depende do JSON, então a tela pede o arquivo. */
-  htmlCadernoLeve({ nomeArquivo, identificacao }) {
+  htmlCadernoLeve({ nomeArquivo, identificacao }, indice) {
     return html`<li class="material material--caderno" data-caderno-leve>
       <div class="material__icone" aria-hidden="true">📓</div>
       <div class="material__info">
@@ -381,6 +405,7 @@ export class ReviewScreen {
           <span class="selo selo--aviso">Aguardando o JSON</span>
         </p>
         <p class="material__revisoes"><strong>${MENSAGENS_CADERNO.dependeDoJson}</strong></p>
+        ${this.htmlBotaoRecuperar(indice)}
       </div>
     </li>`;
   }
@@ -389,7 +414,7 @@ export class ReviewScreen {
    * Caderno com a cópia do JSON quebrada, sem o JSON (Prompt 11): pede o JSON separado ou
    * outro Caderno íntegro do mesmo id.
    */
-  htmlCadernoQuebrado({ nomeArquivo, identificacao }) {
+  htmlCadernoQuebrado({ nomeArquivo, identificacao }, indice) {
     return html`<li class="material material--caderno" data-caderno-quebrado>
       <div class="material__icone" aria-hidden="true">📓</div>
       <div class="material__info">
@@ -402,6 +427,7 @@ export class ReviewScreen {
           <span class="selo selo--aviso">${SELO_COPIA_QUEBRADA}</span>
         </p>
         <p class="material__revisoes"><strong>${MENSAGENS_CADERNO.copiaQuebrada}</strong></p>
+        ${this.htmlBotaoRecuperar(indice)}
       </div>
     </li>`;
   }
@@ -740,6 +766,9 @@ export class ReviewScreen {
         }
         return;
       }
+      if (botao.dataset.recuperarCaderno !== undefined) {
+        return this.refazerJson(botao, cadernosLeves[Number(botao.dataset.recuperarCaderno)]);
+      }
       if (botao.dataset.baixarSeparados !== undefined) {
         return this.baixarSeparados(botao, cadernosAbertos[Number(botao.dataset.baixarSeparados)]);
       }
@@ -914,9 +943,11 @@ export class ReviewScreen {
           if (material.formato === FORMATO_CADERNO) {
             if (material.arquivo === ARQUIVOS_CADERNO.COMPLETO) abriuCompleto = true;
             if (material.arquivo === ARQUIVOS_CADERNO.QUEBRADO) abriuQuebrado = true;
+            // Sem os dados, o arquivo fica guardado nesta visita para refazer o JSON a
+            // partir das lições, se a pessoa pedir (Prompt 11).
             ({ cadernos: cadernosAbertos, leves: cadernosLeves } = registrarCadernoAberto(
               { cadernos: cadernosAbertos, leves: cadernosLeves },
-              material
+              material.caderno ? material : { ...material, arquivoOriginal: arquivo }
             ));
             abertos++;
             continue;
@@ -944,6 +975,50 @@ export class ReviewScreen {
     // Caderno completo aberto: repete o aviso de baixar o Caderno e o JSON separados.
     if (abriuCompleto) toast.aviso(`${AVISO_COMPLETO_ABERTO} ${TEXTOS_ARQUIVOS_CADERNO.separados}`);
     erros.forEach((mensagem) => toast.erro(mensagem));
+  }
+
+  /**
+   * Refaz o JSON a partir das lições do Caderno leve ou quebrado (Prompt 11): mostra o que
+   * foi recuperado e a lista exata das perdas e, com a confirmação, abre o Caderno refeito.
+   * Só o arquivo com a cópia quebrada ganha o registro da quebra (`copiaQuebradaEm`).
+   */
+  async refazerJson(botao, leve) {
+    if (!leve?.arquivoOriginal) return;
+    const idioma = idiomaAtual();
+    botao.disabled = true;
+    let resultado;
+    try {
+      resultado = await refazerJsonDoCaderno(leve.arquivoOriginal, {
+        copiaQuebrada: leve.arquivo === ARQUIVOS_CADERNO.QUEBRADO,
+        idioma,
+      });
+    } catch (erro) {
+      console.error(erro);
+      toast.erro(erro.message);
+      return;
+    } finally {
+      botao.disabled = false;
+    }
+    const { caderno, perdas, resumo } = resultado;
+    const ok = await confirmar({
+      titulo: TEXTOS_RECUPERACAO.titulo,
+      mensagem: formatarTexto(TEXTOS_RECUPERACAO.resumo, resumo, idioma),
+      detalhes: html`<div data-i18n-ignore data-perdas-recuperacao>
+        <p>${traduzir(TEXTOS_RECUPERACAO.perdas, idioma)}</p>
+        <ul>
+          ${perdas.map((perda) => html`<li>${perda}</li>`)}
+        </ul>
+      </div>`,
+      confirmar: TEXTOS_RECUPERACAO.confirmar,
+    });
+    if (!ok) return;
+    const nome = `${leve.nomeArquivo.replace(/\.[^.]+$/, '')}.json`;
+    ({ cadernos: cadernosAbertos, leves: cadernosLeves } = registrarCadernoAberto(
+      { cadernos: cadernosAbertos, leves: cadernosLeves },
+      entradaCaderno(caderno, nome)
+    ));
+    this.atualizarLista();
+    toast.sucesso(TEXTOS_RECUPERACAO.sucesso);
   }
 
   arquivosDoGrupo(tipo, idioma) {
