@@ -1269,3 +1269,70 @@
 .painel-ia__status--ok {
   color: var(--sucesso-texto);
 }
+
+/* Arquivos do Caderno (P10): lembrete, avisos e painel de download. */
+.lembrete-caderno {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background: var(--info-suave);
+  color: var(--info-texto);
+  font-weight: 600;
+}
+
+.caderno-aviso {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--raio);
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+}
+
+.caderno-aviso p {
+  margin: 0;
+}
+
+.caderno-aviso .acoes {
+  margin-top: 0.5rem;
+}
+
+.caderno-download {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.caderno-download summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primaria-texto);
+}
+
+.caderno-download__grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.caderno-download__grupo legend {
+  width: 100%;
+  margin-bottom: 0.2rem;
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+.caderno-download__grupo label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--texto);
+}
+
+.caderno-download .acoes {
+  margin-top: 0.6rem;
+}

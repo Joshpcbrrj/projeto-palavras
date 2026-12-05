@@ -156,6 +156,25 @@ O marcador é diferente do dos materiais (`aprendendo-palavras:v3:`), então um 
 
 Na P10, oito EPUBs de exemplo (leve e completo, com a interface em português, japonês, russo e chinês; o completo com `OEBPS/caderno.json`) passaram no EPUBCheck 5.4.0 sem erros nem avisos. Antes, na P4, seis EPUBs de exemplo passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 5.4.0 sem erros nem avisos: Caderno completo com imagem de capa (palavras com favoritos, fonte e tradução, frases e texto com marcações), Caderno em japonês sem capa e Caderno com 61 lições, cada um com rótulos em português e em japonês. No sumário (`nav`), o modo, a data de revisão e as marcas de cada lição ficam dentro do link, como o padrão EPUB exige.
 
+## Download e avisos (P10)
+
+O painel "Baixar arquivos do Caderno", em cada Caderno aberto da tela Revisar, tem dois jeitos de guardar:
+
+| Jeito                                                | Arquivos                        | Modo do PDF e do EPUB |
+| ---------------------------------------------------- | ------------------------------- | --------------------- |
+| JSON e Caderno leve, separados (recomendado, padrão) | o JSON e os formatos escolhidos | leve                  |
+| Só o Caderno completo                                | só os formatos escolhidos       | completo              |
+
+Há sempre "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido, e um botão por arquivo. O JSON puro tem sempre o seu botão, também no "só o Caderno" (Decisão 21h), em que ele fica fora do ZIP. Todos usam o mesmo nome-base (`nomeBaseCaderno`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. No ZIP, o JSON vai compactado e o PDF e o EPUB entram sem nova compressão. As funções ficam em `js/services/caderno-arquivos.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
+
+Avisos, só quando há Caderno em uso (materiais avulsos não mostram nenhum):
+
+- lembrete fixo no topo da tela Revisar: o JSON é o arquivo principal;
+- no painel, sempre que a escolha é "Só o Caderno completo": "Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.";
+- dentro do arquivo completo, na seção "Arquivos do Caderno" do painel de estudo (ver "Arquivos visíveis");
+- ao abrir um Caderno completo: o mesmo aviso e a oferta de baixar o JSON e o Caderno leve (ZIP, no formato do arquivo aberto);
+- arquivos do mesmo `id` com `versaoConteudo` diferentes: qual é o mais recente e, se ele for leve, que o JSON dessa versão não está aberto. O cartão mostra a versão mais recente que tem os dados.
+
 ## Reabrir
 
 A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria (o Caderno leve sozinho aparece "Aguardando o JSON"; ver "Cópia embutida"), "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Cada Caderno mostra também, calculados com a data de hoje (e não com a data em que o arquivo foi gerado): "Hoje você precisa revisar X lições", com as atrasadas incluídas ("3 lições, 1 delas atrasada"), ou "Hoje não tem nada para revisar"; a sequência atual, o recorde e o status do caderno. Logo abaixo, sempre visível enquanto o Caderno está aberto, fica o calendário de estudo (P9c), com as mesmas 12 semanas do PDF e do EPUB calculadas com a data de hoje, e "Próxima revisão: <data>". Cada dia tem um rótulo para leitores de tela ("quinta-feira, 3 de dezembro de 2026: estudou" ou "não estudou"; hoje com `aria-current="date"`), o calendário usa os tokens de `css/base.css` (tema escuro) e cabe na largura do celular. Os textos do calendário já saem no idioma da interface e o bloco é redesenhado quando o idioma muda. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
