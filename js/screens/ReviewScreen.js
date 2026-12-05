@@ -53,6 +53,7 @@ import { traducoesConhecidas } from '../services/export.js';
 import { exportarEpubComBotao, exportarPdfComBotao } from '../ui/exportActions.js';
 import { toast } from '../ui/toast.js';
 import { TEXTOS_CRIAR_CADERNO, abrirCriarCaderno, htmlListaLicoes } from '../ui/cadernoAcoes.js';
+import { TEXTOS_EDITAR_LICAO, abrirEditarLicao } from '../ui/cadernoEditar.js';
 import { materialConvertivel } from '../study/caderno-material.js';
 import { gerarTsvAnki } from '../services/tsv.js';
 
@@ -172,11 +173,21 @@ export class ReviewScreen {
     document.removeEventListener('idioma-interface-alterado', this.aoMudarIdioma);
   }
 
-  /** Redesenha só os calendários, que já trazem os textos no idioma da interface. */
+  /**
+   * Redesenha só os calendários e as listas de lições, que já trazem os textos no idioma da
+   * interface (datas e rótulos formatados ao desenhar).
+   */
   atualizarCalendarios() {
     for (const bloco of this.raiz?.querySelectorAll('[data-calendario-caderno]') || []) {
       const aberto = cadernosAbertos[Number(bloco.dataset.calendarioCaderno)];
       if (aberto) render(bloco, htmlCalendarioCaderno(aberto.caderno));
+    }
+    for (const bloco of this.raiz?.querySelectorAll('[data-lista-caderno]') || []) {
+      const indice = Number(bloco.dataset.listaCaderno);
+      const aberto = cadernosAbertos[indice];
+      if (aberto) {
+        render(bloco, htmlListaLicoes(aberto.caderno, undefined, { editar: { caderno: indice } }));
+      }
     }
   }
 
@@ -343,6 +354,13 @@ export class ReviewScreen {
                       >`
                       : ''
                   }
+                  ${
+                    aberto.editado
+                      ? html`<span class="selo selo--aviso" data-selo-editado
+                        >${TEXTOS_EDITAR_LICAO.seloEditado}</span
+                      >`
+                      : ''
+                  }
                 </p>
                 <div class="material__painel" data-painel-caderno>
                   <p class="material__revisoes">
@@ -364,9 +382,15 @@ export class ReviewScreen {
                     ${htmlCalendarioCaderno(caderno, { hoje })}
                   </div>
                 </div>
-                <details class="caderno-licoes__painel">
+                <details
+                  class="caderno-licoes__painel"
+                  data-licoes-caderno
+                  ${aberto.editado ? html`open` : ''}
+                >
                   <summary>${TEXTOS_CRIAR_CADERNO.licoes} (${sessoes})</summary>
-                  ${htmlListaLicoes(caderno)}
+                  <div data-lista-caderno="${indice}">
+                    ${htmlListaLicoes(caderno, undefined, { editar: { caderno: indice } })}
+                  </div>
                 </details>
                 ${this.htmlAvisosCaderno(aberto, indice)}
                 ${htmlDownloadCaderno(indice, undefined, {
@@ -780,6 +804,19 @@ export class ReviewScreen {
           const { caderno, opcoes } = this.versaoDownload(aberto);
           baixarDoPainel(painelDownload, botao, caderno, opcoes);
         }
+        return;
+      }
+      if (botao.dataset.editarLicao !== undefined) {
+        // P5d e P5e: a lição editada vira uma versão nova; o Caderno da lista passa a ser ela,
+        // para as próximas edições partirem dela. O arquivo enviado não muda.
+        const indice = Number(botao.dataset.caderno);
+        const aberto = cadernosAbertos[indice];
+        abrirEditarLicao(aberto.caderno, botao.dataset.editarLicao, {
+          aoSalvar: (caderno) => {
+            cadernosAbertos[indice] = { ...aberto, caderno, editado: true };
+            this.atualizarLista();
+          },
+        });
         return;
       }
       if (botao.dataset.recuperarCaderno !== undefined) {

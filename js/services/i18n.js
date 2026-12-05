@@ -7064,6 +7064,265 @@ for (const [idioma, textos] of Object.entries(ROTULOS_CRIAR_CADERNO)) {
   );
 }
 
+// Editar lições do Caderno (Prompt 13). As chaves repetem os textos de
+// `js/ui/cadernoEditar.js` e `js/study/caderno-editar.js` (um teste confere). Cada idioma é
+// um objeto com a chave em português, sem depender da ordem dos textos.
+const EDITAR_LICAO = {
+  'en-US': {
+    'Editar lição': 'Edit lesson',
+    'Itens da lição': 'Lesson items',
+    Remover: 'Remove',
+    'Acrescentar itens (um por linha)': 'Add items (one per line)',
+    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+      'New items start without progress. An item that is already in the lesson is not added again.',
+    'Acrescentar parágrafos no fim': 'Add paragraphs at the end',
+    'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+      'The "Review" marks and the translation of the existing passages stay valid.',
+    'Tradução dos trechos novos (uma por linha)': 'Translation of the new passages (one per line)',
+    'Trechos novos: {n}': 'New passages: {n}',
+    'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+      'Changing the variant keeps the progress. The notebook language does not change.',
+    'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+      "Editing is not reviewing: the lesson's review stage and review date do not change.",
+    'Salvar edição': 'Save changes',
+    'Remover itens?': 'Remove items?',
+    'Remover itens': 'Remove items',
+    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+      'The selected item will be deleted from this lesson in the new version. The file you already have keeps it.',
+    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+      'The {n} selected items will be deleted from this lesson in the new version. The file you already have keeps them.',
+    'Lição editada.': 'Lesson edited.',
+    'Editado no app, ainda não baixado': 'Edited in the app, not downloaded yet',
+    'Essa palavra já está nesta lição.': 'That word is already in this lesson.',
+    'Essa frase já está nesta lição.': 'That sentence is already in this lesson.',
+    'A lição precisa de pelo menos um item.': 'The lesson needs at least one item.',
+    'Esta lição não está no Caderno.': 'This lesson is not in the notebook.',
+    'Nada foi alterado nesta lição.': 'Nothing was changed in this lesson.',
+    'Este item não está na lição.': 'This item is not in the lesson.',
+    'Esta edição não vale para o modo da lição.':
+      "This change does not apply to the lesson's mode.",
+    'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+      'Write a translation for each new passage: {n} in total, one per line.',
+  },
+  'es-ES': {
+    'Editar lição': 'Editar lección',
+    'Itens da lição': 'Elementos de la lección',
+    Remover: 'Quitar',
+    'Acrescentar itens (um por linha)': 'Añadir elementos (uno por línea)',
+    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+      'Los elementos nuevos entran sin progreso. Un elemento que ya está en la lección no se añade de nuevo.',
+    'Acrescentar parágrafos no fim': 'Añadir párrafos al final',
+    'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+      'Las marcas «Repasar» y la traducción de los fragmentos anteriores siguen valiendo.',
+    'Tradução dos trechos novos (uma por linha)':
+      'Traducción de los fragmentos nuevos (una por línea)',
+    'Trechos novos: {n}': 'Fragmentos nuevos: {n}',
+    'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+      'Cambiar la variante mantiene el progreso. El idioma del cuaderno no cambia.',
+    'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+      'Editar no es repasar: la etapa y la fecha de repaso de la lección no cambian.',
+    'Salvar edição': 'Guardar cambios',
+    'Remover itens?': '¿Quitar elementos?',
+    'Remover itens': 'Quitar elementos',
+    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+      'El elemento marcado se borrará de esta lección en la versión nueva. El archivo que ya tienes lo conserva.',
+    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+      'Los {n} elementos marcados se borrarán de esta lección en la versión nueva. El archivo que ya tienes los conserva.',
+    'Lição editada.': 'Lección editada.',
+    'Editado no app, ainda não baixado': 'Editado en la app, aún sin descargar',
+    'Essa palavra já está nesta lição.': 'Esa palabra ya está en esta lección.',
+    'Essa frase já está nesta lição.': 'Esa frase ya está en esta lección.',
+    'A lição precisa de pelo menos um item.': 'La lección necesita al menos un elemento.',
+    'Esta lição não está no Caderno.': 'Esta lección no está en el cuaderno.',
+    'Nada foi alterado nesta lição.': 'No se cambió nada en esta lección.',
+    'Este item não está na lição.': 'Este elemento no está en la lección.',
+    'Esta edição não vale para o modo da lição.': 'Este cambio no vale para el modo de la lección.',
+    'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+      'Escribe una traducción para cada fragmento nuevo: {n} en total, una por línea.',
+  },
+  'fr-FR': {
+    'Editar lição': 'Modifier la leçon',
+    'Itens da lição': 'Éléments de la leçon',
+    Remover: 'Retirer',
+    'Acrescentar itens (um por linha)': 'Ajouter des éléments (un par ligne)',
+    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+      'Les nouveaux éléments commencent sans progression. Un élément déjà présent dans la leçon n’est pas ajouté à nouveau.',
+    'Acrescentar parágrafos no fim': 'Ajouter des paragraphes à la fin',
+    'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+      'Les marques « Réviser » et la traduction des passages existants restent valables.',
+    'Tradução dos trechos novos (uma por linha)':
+      'Traduction des nouveaux passages (une par ligne)',
+    'Trechos novos: {n}': 'Nouveaux passages : {n}',
+    'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+      'Changer de variante conserve la progression. La langue du cahier ne change pas.',
+    'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+      'Modifier n’est pas réviser : l’étape et la date de révision de la leçon ne changent pas.',
+    'Salvar edição': 'Enregistrer les modifications',
+    'Remover itens?': 'Retirer des éléments ?',
+    'Remover itens': 'Retirer les éléments',
+    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+      'L’élément coché sera supprimé de cette leçon dans la nouvelle version. Le fichier que vous avez déjà le conserve.',
+    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+      'Les {n} éléments cochés seront supprimés de cette leçon dans la nouvelle version. Le fichier que vous avez déjà les conserve.',
+    'Lição editada.': 'Leçon modifiée.',
+    'Editado no app, ainda não baixado': 'Modifié dans l’app, pas encore téléchargé',
+    'Essa palavra já está nesta lição.': 'Ce mot est déjà dans cette leçon.',
+    'Essa frase já está nesta lição.': 'Cette phrase est déjà dans cette leçon.',
+    'A lição precisa de pelo menos um item.': 'La leçon doit contenir au moins un élément.',
+    'Esta lição não está no Caderno.': 'Cette leçon n’est pas dans le cahier.',
+    'Nada foi alterado nesta lição.': 'Rien n’a été modifié dans cette leçon.',
+    'Este item não está na lição.': 'Cet élément n’est pas dans la leçon.',
+    'Esta edição não vale para o modo da lição.':
+      'Cette modification ne s’applique pas au mode de la leçon.',
+    'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+      'Écrivez une traduction pour chaque nouveau passage : {n} au total, une par ligne.',
+  },
+  'ja-JP': {
+    'Editar lição': 'レッスンを編集',
+    'Itens da lição': 'レッスンの項目',
+    Remover: '削除',
+    'Acrescentar itens (um por linha)': '項目を追加（1 行に 1 つ）',
+    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+      '新しい項目は進捗なしで追加されます。レッスンにすでにある項目は追加されません。',
+    'Acrescentar parágrafos no fim': '最後に段落を追加',
+    'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+      '「復習」の印と、既存の部分の翻訳はそのまま有効です。',
+    'Tradução dos trechos novos (uma por linha)': '新しい部分の翻訳（1 行に 1 つ）',
+    'Trechos novos: {n}': '新しい部分：{n}',
+    'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+      'バリエーションを変えても進捗はそのままです。ノートの言語は変わりません。',
+    'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+      '編集は復習ではありません。レッスンの復習段階と復習日は変わりません。',
+    'Salvar edição': '変更を保存',
+    'Remover itens?': '項目を削除しますか？',
+    'Remover itens': '項目を削除',
+    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+      'チェックした項目は新しい版でこのレッスンから削除されます。お手元のファイルには残ります。',
+    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+      'チェックした {n} 個の項目は新しい版でこのレッスンから削除されます。お手元のファイルには残ります。',
+    'Lição editada.': 'レッスンを編集しました。',
+    'Editado no app, ainda não baixado': 'アプリで編集済み、まだダウンロードしていません',
+    'Essa palavra já está nesta lição.': 'その単語はすでにこのレッスンにあります。',
+    'Essa frase já está nesta lição.': 'その文はすでにこのレッスンにあります。',
+    'A lição precisa de pelo menos um item.': 'レッスンには少なくとも 1 つの項目が必要です。',
+    'Esta lição não está no Caderno.': 'このレッスンはノートにありません。',
+    'Nada foi alterado nesta lição.': 'このレッスンは何も変更されていません。',
+    'Este item não está na lição.': 'この項目はレッスンにありません。',
+    'Esta edição não vale para o modo da lição.': 'この変更はレッスンのモードには使えません。',
+    'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+      '新しい部分ごとに翻訳を書いてください。全部で {n} つ、1 行に 1 つです。',
+  },
+  'zh-CN': {
+    'Editar lição': '编辑课程',
+    'Itens da lição': '本课条目',
+    Remover: '删除',
+    'Acrescentar itens (um por linha)': '添加条目（每行一个）',
+    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+      '新条目没有学习进度。本课中已有的条目不会重复添加。',
+    'Acrescentar parágrafos no fim': '在末尾添加段落',
+    'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+      '“复习”标记和原有片段的翻译继续有效。',
+    'Tradução dos trechos novos (uma por linha)': '新片段的翻译（每行一条）',
+    'Trechos novos: {n}': '新片段：{n}',
+    'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+      '更换语言变体会保留学习进度。笔记本的语言不变。',
+    'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+      '编辑不等于复习：本课的复习阶段和复习日期不变。',
+    'Salvar edição': '保存修改',
+    'Remover itens?': '删除条目？',
+    'Remover itens': '删除条目',
+    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+      '勾选的条目将在新版本中从本课删除。你已有的文件仍保留它。',
+    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+      '勾选的 {n} 个条目将在新版本中从本课删除。你已有的文件仍保留它们。',
+    'Lição editada.': '课程已编辑。',
+    'Editado no app, ainda não baixado': '已在应用中编辑，尚未下载',
+    'Essa palavra já está nesta lição.': '这个词已经在本课中。',
+    'Essa frase já está nesta lição.': '这个句子已经在本课中。',
+    'A lição precisa de pelo menos um item.': '本课至少需要一个条目。',
+    'Esta lição não está no Caderno.': '这一课不在笔记本中。',
+    'Nada foi alterado nesta lição.': '本课没有任何修改。',
+    'Este item não está na lição.': '这个条目不在本课中。',
+    'Esta edição não vale para o modo da lição.': '这项修改不适用于本课的模式。',
+    'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+      '请为每个新片段写一条翻译：共 {n} 条，每行一条。',
+  },
+  'ru-RU': {
+    'Editar lição': 'Изменить урок',
+    'Itens da lição': 'Элементы урока',
+    Remover: 'Удалить',
+    'Acrescentar itens (um por linha)': 'Добавить элементы (по одному в строке)',
+    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+      'Новые элементы добавляются без прогресса. Элемент, который уже есть в уроке, повторно не добавляется.',
+    'Acrescentar parágrafos no fim': 'Добавить абзацы в конец',
+    'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+      'Отметки «Повторить» и перевод прежних фрагментов остаются в силе.',
+    'Tradução dos trechos novos (uma por linha)': 'Перевод новых фрагментов (по одному в строке)',
+    'Trechos novos: {n}': 'Новых фрагментов: {n}',
+    'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+      'Смена варианта языка сохраняет прогресс. Язык тетради не меняется.',
+    'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+      'Изменение — не повторение: этап и дата повторения урока не меняются.',
+    'Salvar edição': 'Сохранить изменения',
+    'Remover itens?': 'Удалить элементы?',
+    'Remover itens': 'Удалить элементы',
+    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+      'Отмеченный элемент будет удалён из этого урока в новой версии. В вашем текущем файле он останется.',
+    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+      'Отмеченные элементы ({n}) будут удалены из этого урока в новой версии. В вашем текущем файле они останутся.',
+    'Lição editada.': 'Урок изменён.',
+    'Editado no app, ainda não baixado': 'Изменено в приложении, ещё не скачано',
+    'Essa palavra já está nesta lição.': 'Это слово уже есть в этом уроке.',
+    'Essa frase já está nesta lição.': 'Эта фраза уже есть в этом уроке.',
+    'A lição precisa de pelo menos um item.': 'В уроке должен быть хотя бы один элемент.',
+    'Esta lição não está no Caderno.': 'Этого урока нет в тетради.',
+    'Nada foi alterado nesta lição.': 'В этом уроке ничего не изменено.',
+    'Este item não está na lição.': 'Этого элемента нет в уроке.',
+    'Esta edição não vale para o modo da lição.': 'Это изменение не подходит для режима урока.',
+    'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+      'Напишите перевод для каждого нового фрагмента: всего {n}, по одному в строке.',
+  },
+  'it-IT': {
+    'Editar lição': 'Modifica lezione',
+    'Itens da lição': 'Elementi della lezione',
+    Remover: 'Rimuovi',
+    'Acrescentar itens (um por linha)': 'Aggiungi elementi (uno per riga)',
+    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+      'I nuovi elementi partono senza progressi. Un elemento già presente nella lezione non viene aggiunto di nuovo.',
+    'Acrescentar parágrafos no fim': 'Aggiungi paragrafi alla fine',
+    'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+      'I segni «Ripassa» e la traduzione dei passaggi esistenti restano validi.',
+    'Tradução dos trechos novos (uma por linha)': 'Traduzione dei nuovi passaggi (una per riga)',
+    'Trechos novos: {n}': 'Nuovi passaggi: {n}',
+    'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+      'Cambiare variante mantiene i progressi. La lingua del quaderno non cambia.',
+    'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+      'Modificare non è ripassare: la fase e la data di ripasso della lezione non cambiano.',
+    'Salvar edição': 'Salva modifiche',
+    'Remover itens?': 'Rimuovere gli elementi?',
+    'Remover itens': 'Rimuovi elementi',
+    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+      'L’elemento selezionato sarà eliminato da questa lezione nella nuova versione. Il file che hai già lo conserva.',
+    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+      'I {n} elementi selezionati saranno eliminati da questa lezione nella nuova versione. Il file che hai già li conserva.',
+    'Lição editada.': 'Lezione modificata.',
+    'Editado no app, ainda não baixado': 'Modificato nell’app, non ancora scaricato',
+    'Essa palavra já está nesta lição.': 'Questa parola è già in questa lezione.',
+    'Essa frase já está nesta lição.': 'Questa frase è già in questa lezione.',
+    'A lição precisa de pelo menos um item.': 'La lezione deve avere almeno un elemento.',
+    'Esta lição não está no Caderno.': 'Questa lezione non è nel quaderno.',
+    'Nada foi alterado nesta lição.': 'Non è stato modificato nulla in questa lezione.',
+    'Este item não está na lição.': 'Questo elemento non è nella lezione.',
+    'Esta edição não vale para o modo da lição.':
+      'Questa modifica non vale per la modalità della lezione.',
+    'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+      'Scrivi una traduzione per ogni nuovo passaggio: {n} in tutto, una per riga.',
+  },
+};
+
+for (const [idioma, textos] of Object.entries(EDITAR_LICAO))
+  Object.assign(CATALOGO[idioma], textos);
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

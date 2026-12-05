@@ -1623,8 +1623,9 @@ ${this.texto}</textarea
     };
 
     $('#btnExportarMp3', r).addEventListener('click', () => abrirExportacaoMp3(dadosExportacao()));
-    // Caderno (P5a e P5c): o material atual, com as mesmas opções do PDF e do EPUB.
-    ligarBotoesCaderno(r, () => dadosExportacao());
+    // Caderno (P5a e P5c): o material atual inteiro, com o progresso de cada item, como o
+    // "Salvar progresso"; a seleção de itens do cartão vale só para o PDF e o EPUB.
+    ligarBotoesCaderno(r, () => dadosExportacao('todos'));
     $('#btnSalvarProgresso', r).addEventListener('click', () => {
       // O progresso leva todos os itens do material e o estado da sessão.
       const s = this.sessao;

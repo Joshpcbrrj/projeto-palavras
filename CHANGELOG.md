@@ -3,6 +3,28 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, editar lições (Prompt 13, P5d e P5e). Na tela Revisar, cada lição de um Caderno aberto mostra a data de criação, a data de revisão e o botão "Editar".
+- Palavras e Frases:
+  - editar o significado, a nota e o contexto (só Palavras);
+  - remover itens, com confirmação;
+  - acrescentar itens, um por linha, sem progresso.
+
+  Os itens que ficam mantêm o progresso, os favoritos e a tradução. Um item que já está na lição não entra de novo ("Essa palavra já está nesta lição."). Na comparação (Decisão 19), maiúsculas, minúsculas e espaços nas pontas não contam, e acentos contam.
+
+- Texto: acrescentar parágrafos no fim. As marcações "Revisar" e a tradução alinhada dos trechos antigos continuam valendo. Se a lição tem tradução alinhada, o diálogo conta os trechos novos e pede uma tradução para cada um.
+- Variante da lição (Decisão 22): pode ser trocada no "Editar", mantendo o progresso. O idioma do Caderno não muda.
+- Salvar gera uma versão nova (`versaoConteudo` + 1) e conta como dia de estudo (Decisão 9). A etapa e a data de revisão da lição não mudam.
+- A versão nova abre no diálogo de download, com o aviso "Lição editada, mas falta revisar X lições" na tela, no PDF e no EPUB. Na lista, o Caderno passa a ser a versão editada, com o selo "Editado no app, ainda não baixado". O arquivo enviado nunca é alterado e o formato não muda.
+- Textos novos nos 8 idiomas da interface.
+
+### Mudado
+
+- "Criar Caderno" e "Incrementar ao Caderno" na tela Estudo passam a usar sempre todos os itens do material, sem depender da seleção da exportação em PDF e EPUB.
+
 ## [3.23.0] - 2026-12-05
 
 ### Adicionado

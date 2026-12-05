@@ -229,6 +229,31 @@ Os botões ficam na área de exportação das telas Estudo e Texto, junto das op
 - **Incrementar (P5c):** a pessoa envia o JSON, o PDF ou o EPUB do Caderno (um ou mais arquivos do mesmo Caderno). Cada arquivo é validado antes de qualquer alteração: arquivo de outra versão ou que não é um Caderno é recusado com a mensagem. O Caderno completo enviado sem o JSON mostra o aviso da Decisão 11, e o download já vem no jeito separado. O Caderno leve sozinho pede o JSON correspondente e oferece "Refazer o JSON a partir das lições"; a cópia quebrada mostra o aviso do Prompt 11 com as mesmas ofertas. A lição nova entra inteira no fim (`incrementarSessao`, que registra o dia de hoje uma vez); material em outro idioma é recusado. As palavras repetidas entre lições são marcadas no Prompt 14.
 - **Versão nova para download (P5g):** um diálogo mostra o status do caderno (`statusCaderno`), o aviso "Lição nova adicionada, mas falta revisar X lições" quando há lições atrasadas ou para hoje, as lições com a variante de cada uma e o painel "Baixar arquivos do Caderno", aberto. O JSON é sempre oferecido; a pessoa escolhe o PDF, o EPUB ou os dois. Todos os arquivos dessa versão usam o mesmo nome-base e o mesmo Caderno de `cadernoParaDownload` (que consome o aviso da cópia quebrada uma vez), e o PDF e o EPUB saem com `evento: EVENTOS_ESTUDO.licaoNova`, para o painel de estudo mostrar o mesmo aviso. O arquivo enviado nunca é alterado.
 
+## Editar uma lição (P5d e P5e)
+
+A edição só existe no app. Na tela Revisar, cada lição de um Caderno aberto aparece com a data de criação, a data de revisão e o botão "Editar". O Caderno leve aberto sozinho ("Aguardando o JSON") não mostra a lista nem o botão.
+
+- **Palavras e Frases (P5d):**
+  - editar o significado e a nota de cada item, e o contexto (só Palavras);
+  - remover itens, com confirmação ("O arquivo que você já tem continua com eles");
+  - acrescentar itens, um por linha. Eles entram no fim, sem progresso, sem tradução e fora dos favoritos.
+
+  Os itens que ficam mantêm o progresso, os favoritos e a tradução. Um item que já está na lição não entra de novo, com o aviso "Essa palavra já está nesta lição." ("Essa frase…" em Frases). A comparação segue a Decisão 19 (`mesmoItem` e `chaveItem`, em `js/study/caderno-editar.js`): maiúsculas, minúsculas e espaços nas pontas não contam, e acentos contam. A forma Unicode é normalizada (NFC). A lição não pode ficar vazia.
+
+- **Texto (P5e):** acrescentar parágrafos no fim, separados do texto por uma linha em branco. Os trechos antigos continuam na mesma posição, então as marcações "Revisar" (`marcacoesTexto`) e a tradução alinhada continuam valendo. Se a lição tem tradução alinhada, o diálogo mostra quantos trechos novos os parágrafos criam e pede uma tradução para cada um, uma por linha. Se faltar alguma, a edição é recusada ("Escreva uma tradução para cada trecho novo: N no total, uma por linha.").
+- **Variante (Decisão 22):** nos idiomas com mais de uma variante, dá para trocar a variante da lição sem perder o progresso. O idioma-base do Caderno não muda, e uma variante de outro idioma é recusada.
+
+Salvar gera uma versão nova do Caderno:
+
+- `versaoConteudo` sobe 1 e `dataAtualizacao` passa a ser hoje;
+- o dia de hoje entra em `diasEstudo` uma vez só (Decisão 9).
+
+Editar não é revisar: o `id`, o título, a `dataCriacao`, a `horaCriacao`, a `etapaRevisao` e a `dataRevisao` da lição continuam iguais. Salvar sem nenhuma mudança é recusado ("Nada foi alterado nesta lição.").
+
+A versão nova abre no mesmo diálogo de download de P5g. Se houver lições atrasadas ou para hoje, aparece o aviso "Lição editada, mas falta revisar X lições", e o PDF e o EPUB saem com `evento: EVENTOS_ESTUDO.licaoEditada`. Na lista "Cadernos abertos", o Caderno passa a ser a versão editada, com o selo "Editado no app, ainda não baixado". As próximas edições partem dela.
+
+O arquivo enviado nunca é alterado. O formato também não muda: a edição só usa campos que já existem.
+
 ## Reabrir
 
 A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria (o Caderno leve sozinho aparece "Aguardando o JSON"; ver "Cópia embutida"), "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Cada Caderno mostra também, calculados com a data de hoje (e não com a data em que o arquivo foi gerado): "Hoje você precisa revisar X lições", com as atrasadas incluídas ("3 lições, 1 delas atrasada"), ou "Hoje não tem nada para revisar"; a sequência atual, o recorde e o status do caderno. Logo abaixo, sempre visível enquanto o Caderno está aberto, fica o calendário de estudo (P9c), com as mesmas 12 semanas do PDF e do EPUB calculadas com a data de hoje, e "Próxima revisão: <data>". Cada dia tem um rótulo para leitores de tela ("quinta-feira, 3 de dezembro de 2026: estudou" ou "não estudou"; hoje com `aria-current="date"`), o calendário usa os tokens de `css/base.css` (tema escuro) e cabe na largura do celular. Os textos do calendário já saem no idioma da interface e o bloco é redesenhado quando o idioma muda. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
@@ -289,8 +314,17 @@ Criar, converter e incrementar a partir de um material (P5, Prompt 12), em `js/s
 | `converterEmCaderno(material, opcoes)`                                    | O mesmo, para um PDF ou EPUB de material avulso no formato atual (`origem: "pacote"`); formato antigo, texto simples e Caderno são recusados.        |
 | `incrementarComMaterial(caderno, material, { variante, hoje })`           | Acrescenta o material como lição nova (`incrementarSessao`): `versaoConteudo` + 1, `dataAtualizacao` e o dia de estudo.                              |
 | `varianteDaLicao(material, escolhida)` e `variantesEscolhiveis(variante)` | A escolha da pessoa vale mais que a variante do material, só dentro do mesmo idioma-base; o seletor só aparece nos idiomas com mais de uma variante. |
-| `situacaoNovaVersao(caderno, { hoje })`                                   | Status do caderno, revisões pendentes e o aviso "Lição nova adicionada, mas falta revisar X lições", com o `evento` que vai para o PDF e o EPUB.     |
+| `situacaoNovaVersao(caderno, { hoje, evento })`                           | Status do caderno, revisões pendentes e o aviso do `evento` (lição nova, o padrão, ou lição editada), com o `evento` que vai para o PDF e o EPUB.    |
 | `mensagemErroCaderno(erro, idiomaInterface)`                              | A mensagem do erro no idioma da interface, com os nomes dos idiomas na recusa de outro idioma.                                                       |
+
+Editar uma lição (P5d e P5e, Prompt 13), em `js/study/caderno-editar.js`:
+
+| Função                                            | O que faz                                                                                                                                                                                                             |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editarLicao(caderno, idLicao, edicao, { hoje })` | Devolve um Caderno novo e validado, com a lição editada. A `edicao` traz `campos`, `remover` e `acrescentar` (Palavras e Frases), `paragrafos` e `traducaoParagrafos` (Texto) e `variante`. Recusa com `ErroCaderno`. |
+| `mesmoItem(a, b)` e `chaveItem(texto)`            | Comparação de itens da Decisão 19, reutilizada pelo Prompt 14.                                                                                                                                                        |
+| `itensRepetidos(existentes, novos)`               | Itens novos que já estão na lição ou que se repetem entre si.                                                                                                                                                         |
+| `trechosNovos(conteudo, paragrafos)`              | Quantos trechos de leitura os parágrafos novos acrescentam a uma lição de Texto.                                                                                                                                      |
 
 `sessaoAtual` tem a forma `{ titulo?, conteudo }`, em que `conteudo` recebe os mesmos campos de `criarPacote`. Nenhuma função altera os objetos recebidos.
 

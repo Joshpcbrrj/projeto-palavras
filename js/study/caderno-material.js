@@ -138,11 +138,14 @@ export function mensagemErroCaderno(erro, idiomaInterface) {
 
 /**
  * Situação da versão nova, para a tela (P5g): o status do caderno e, com lições atrasadas
- * ou para hoje, o aviso "Lição nova adicionada, mas falta revisar X lições". O mesmo
- * `evento` vai para o PDF e o EPUB, que mostram o aviso no painel de estudo.
+ * ou para hoje, o aviso "Lição nova adicionada, mas falta revisar X lições" (ou "Lição
+ * editada…", com `evento: EVENTOS_ESTUDO.licaoEditada`, Prompt 13). O mesmo `evento` vai
+ * para o PDF e o EPUB, que mostram o aviso no painel de estudo.
  */
-export function situacaoNovaVersao(caderno, { hoje = new Date() } = {}) {
-  const evento = EVENTOS_ESTUDO.licaoNova;
+export function situacaoNovaVersao(
+  caderno,
+  { hoje = new Date(), evento = EVENTOS_ESTUDO.licaoNova } = {}
+) {
   return {
     evento,
     pendentes: revisoesPendentes(caderno, { hoje }),
@@ -153,11 +156,15 @@ export function situacaoNovaVersao(caderno, { hoje = new Date() } = {}) {
 
 /**
  * Lições do Caderno para a lista do app, com a variante de cada uma (Decisão 22).
- * @returns {{numero: number, titulo: string, modo: string, idioma: string, nomeIdioma: string}[]}
+ * @returns {{id: string, numero: number, titulo: string, modo: string, dataCriacao: string,
+ *   dataRevisao: string, idioma: string, nomeIdioma: string}[]}
  */
 export function licoesDoCaderno(caderno, idiomaInterface) {
   return caderno.sessoes.map((sessao, i) => ({
+    id: sessao.id,
     numero: i + 1,
+    dataCriacao: sessao.dataCriacao,
+    dataRevisao: sessao.dataRevisao,
     titulo: sessao.titulo,
     modo: sessao.modo,
     idioma: sessao.conteudo.idioma,

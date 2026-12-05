@@ -9,6 +9,7 @@
 
 import { IDIOMAS, IDIOMAS_BASE, IDIOMA_INTERFACE_PADRAO, idiomaBase, nomeTipo } from '../config.js';
 import { html, render } from '../core/dom.js';
+import { formatarDataCurta } from '../core/utils.js';
 import { cadernoParaDownload } from '../services/caderno-arquivos.js';
 import {
   SITUACOES_ENVIO,
@@ -151,7 +152,7 @@ export function mostrarDialogo({ titulo, corpo, ligar }) {
 }
 
 /** Seletor da variante da lição, só nos idiomas com mais de uma variante. */
-function htmlSeletorVariante(material) {
+export function htmlSeletorVariante(material) {
   const opcoes = variantesEscolhiveis(material.idioma);
   if (!opcoes.length) return '';
   const t = TEXTOS_CRIAR_CADERNO;
@@ -174,7 +175,7 @@ const varianteEscolhida = (dialogo, material) =>
   varianteDaLicao(material, dialogo.querySelector('#cadernoVariante')?.value);
 
 /** Mostra um erro do Caderno no diálogo e num aviso, já no idioma da interface. */
-function mostrarErro(dialogo, erro) {
+export function mostrarErroCaderno(dialogo, erro) {
   // Recusas previstas (outro idioma, material que não converte) não são falhas do app.
   if (!(erro instanceof ErroCaderno)) console.error(erro);
   const mensagem = mensagemErroCaderno(erro, idiomaAtual());
@@ -229,7 +230,7 @@ export function abrirCriarCaderno(material, { converter = false, hoje = () => ne
             ? converterEmCaderno(material, opcoes)
             : criarCadernoDoMaterial(material, opcoes);
         } catch (erro) {
-          mostrarErro(dialogo, erro);
+          mostrarErroCaderno(dialogo, erro);
           return;
         }
         fechar();
@@ -409,7 +410,7 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
             hoje: momento,
           });
         } catch (erro) {
-          mostrarErro(dialogo, erro);
+          mostrarErroCaderno(dialogo, erro);
           return;
         }
         fechar();
@@ -421,19 +422,45 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
   return fechado.then(() => resultado);
 }
 
-/** Lista das lições do Caderno, com a variante de cada uma (Decisão 22). */
-export function htmlListaLicoes(caderno, idioma = idiomaAtual()) {
+/**
+ * Lista das lições do Caderno, com a variante (Decisão 22) e as datas de cada uma. Com
+ * `editar`, cada lição ganha o seu botão "Editar" (Prompt 13), que leva o `id` da lição e o
+ * índice do Caderno na lista da tela Revisar.
+ * @param {object} caderno
+ * @param {string} [idioma] idioma da interface
+ * @param {{editar?: {caderno: number}}} [opcoes]
+ */
+export function htmlListaLicoes(caderno, idioma = idiomaAtual(), { editar } = {}) {
+  const data = (rotulo, valor) =>
+    `${traduzir(rotulo, idioma)}: ${formatarDataCurta(valor, idioma)}`;
   return html`<ol class="caderno-licoes" data-lista-licoes data-i18n-ignore>
-    ${licoesDoCaderno(caderno, idioma).map(
-      (licao) => html`<li>
-        <strong>${traduzir(`Lição ${licao.numero}`, idioma)}</strong> ·
+    ${licoesDoCaderno(caderno, idioma).map((licao) => {
+      const rotulo = traduzir(`Lição ${licao.numero}`, idioma);
+      return html`<li>
+        <strong>${rotulo}</strong> ·
         ${traduzir(nomeTipo(licao.modo, { plural: licao.modo !== 'texto', maiuscula: true }), idioma)}
         · ${licao.titulo}
         <span class="texto-suave texto-pequeno"
           >${traduzir('Idioma', idioma)}: ${licao.nomeIdioma}</span
         >
-      </li>`
-    )}
+        <span class="texto-suave texto-pequeno" data-datas-licao
+          >${data('Criado em', licao.dataCriacao)} · ${data('Revisar em', licao.dataRevisao)}</span
+        >
+        ${
+          editar
+            ? html`<button
+                type="button"
+                class="btn btn--secundario btn--pequeno"
+                data-editar-licao="${licao.id}"
+                data-caderno="${editar.caderno}"
+                aria-label="${traduzir('✏️ Editar', idioma).replace(/^\S+\s+/, '')} · ${rotulo}"
+              >
+                ${traduzir('✏️ Editar', idioma)}
+              </button>`
+            : ''
+        }
+      </li>`;
+    })}
   </ol>`;
 }
 
@@ -442,14 +469,19 @@ export function htmlListaLicoes(caderno, idioma = idiomaAtual()) {
  * pendentes (quando há lições atrasadas ou para hoje), as lições e o painel de download do
  * Prompt 10, aberto, com o JSON sempre oferecido. Todos os arquivos usam o mesmo momento
  * (nome-base) e a mesma versão (`cadernoParaDownload`, que consome o aviso da cópia
- * quebrada uma vez). O PDF e o EPUB levam o `evento` da lição nova.
- * @param {object} caderno Caderno novo (criado ou com a lição nova)
- * @param {{hoje?: Date, opcoesDownload?: object}} [opcoes] `opcoesDownload` vai para
- *   `baixarDoPainel` (carregadores e `baixar`, injetáveis para testes)
+ * quebrada uma vez). O PDF e o EPUB levam o `evento`: a lição nova (padrão) ou a lição
+ * editada (Prompt 13).
+ * @param {object} caderno Caderno novo (criado, com a lição nova ou com a lição editada)
+ * @param {{hoje?: Date, evento?: string, opcoesDownload?: object}} [opcoes]
+ *   `opcoesDownload` vai para `baixarDoPainel` (carregadores e `baixar`, injetáveis para
+ *   testes)
  */
-export function mostrarNovaVersao(caderno, { hoje = new Date(), opcoesDownload = {} } = {}) {
+export function mostrarNovaVersao(
+  caderno,
+  { hoje = new Date(), evento, opcoesDownload = {} } = {}
+) {
   const t = TEXTOS_CRIAR_CADERNO;
-  const situacao = situacaoNovaVersao(caderno, { hoje });
+  const situacao = situacaoNovaVersao(caderno, { hoje, ...(evento ? { evento } : {}) });
   const versao = cadernoParaDownload(caderno);
   return mostrarDialogo({
     titulo: t.pronto,
