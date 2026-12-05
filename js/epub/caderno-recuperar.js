@@ -18,6 +18,7 @@ import { lerIdentificacaoVisivel } from '../study/caderno-copia.js';
 import {
   ErroRecuperacao,
   detectarIdiomaInterface,
+  idiomaBasePeloNome,
   idiomaPeloNome,
   lerDataLocal,
   lerDetalhesItem,
@@ -231,6 +232,14 @@ function lerLicao(etiqueta, blocos, r) {
     }
     if (bloco.tipo !== 'p') continue;
     const texto = normalizar(bloco.texto);
+    // Variante da lição, logo depois da faixa do cabeçalho (Decisão 22). O texto visível vale
+    // mais que o xml:lang, que outros programas podem trocar.
+    const idiomaVisivel = secao === 'conteudo' ? valorRotulado(texto, r.campos.idioma) : null;
+    if (idiomaVisivel !== null && !licao.idiomaVisivelLido) {
+      licao.idiomaVisivelLido = true;
+      licao.idiomaOrigem = idiomaPeloNome(idiomaVisivel, r) || licao.idiomaOrigem;
+      continue;
+    }
     if (!texto || texto === r.legenda || r.descricoesTraducao.includes(texto)) continue;
     const fonte = lerFonte(bloco.linhas, r);
     if (fonte) {
@@ -344,7 +353,7 @@ export function extrairCadernoEpub(arquivos) {
   for (const linha of todos.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
     const campo = (nome) => valorRotulado(linha, r.campos[nome]);
     if (campo('criadoPor') !== null) extraido.criador = campo('criadoPor');
-    else if (campo('idioma') !== null) extraido.idioma ||= idiomaPeloNome(campo('idioma'), r);
+    else if (campo('idioma') !== null) extraido.idioma ||= idiomaBasePeloNome(campo('idioma'), r);
     else if (campo('criadoEm') !== null) {
       extraido.dataCriacao ||=
         lerDataLocal(campo('criadoEm'), idiomaInterface) ||

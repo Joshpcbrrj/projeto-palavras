@@ -73,7 +73,7 @@ describe('criarNovoCaderno', () => {
       versao: VERSAO_CADERNO,
       versaoConteudo: 1,
       titulo: 'Inglês básico',
-      idioma: 'en-US',
+      idioma: 'en',
       dataCriacao: '2026-12-03',
       dataAtualizacao: '2026-12-03',
       ultimaRevisao: null,

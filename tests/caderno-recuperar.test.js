@@ -152,6 +152,87 @@ describe('fidelidade medida (Caderno gerado pelo app)', () => {
   });
 });
 
+describe('idioma-base e variante por lição (Decisão 22)', () => {
+  // Lição 2 em inglês britânico: o texto em inglês seria detectado como en-US, então só o
+  // cabeçalho "Idioma: Inglês (Reino Unido)" devolve a variante certa.
+  const misto = () => {
+    let c = criarNovoCaderno(
+      { titulo: 'Variantes', idioma: 'en' },
+      {
+        conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', titulo: 'Caminhões', itens: ['truck'] },
+      },
+      { hoje: new Date(2026, 11, 3) }
+    );
+    c = incrementarSessao(
+      c,
+      {
+        conteudo: {
+          tipo: TIPOS.TEXTO,
+          idioma: 'en-GB',
+          titulo: 'No apartamento',
+          texto:
+            'The lorry was parked by the flat. It was the colour of the sky and they would not move it.',
+        },
+      },
+      { hoje: HOJE_RECUPERAR }
+    );
+    return c;
+  };
+
+  test.each(LATINAS)('PDF (interface %s): a variante vem do cabeçalho da lição', async (idioma) => {
+    const { caderno: refeito } = await doPdf(pdfDoCaderno(misto(), { idiomaInterface: idioma }));
+    expect(refeito.idioma).toBe('en');
+    expect(refeito.sessoes.map((s) => s.conteudo.idioma)).toEqual(['en-US', 'en-GB']);
+  });
+
+  test('EPUB: a variante vem do cabeçalho visível', () => {
+    const { caderno: refeito } = doEpub(epubDoCaderno(misto(), { idiomaInterface: 'ja-JP' }));
+    expect(refeito.idioma).toBe('en');
+    expect(refeito.sessoes.map((s) => s.conteudo.idioma)).toEqual(['en-US', 'en-GB']);
+  });
+
+  test('a capa e o painel mostram o idioma-base; o cabeçalho, a variante', async () => {
+    const pdf = await pdfjsLib.getDocument({ data: pdfDoCaderno(misto()) }).promise;
+    const paginas = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const pagina = await (await pdf.getPage(n)).getTextContent();
+      paginas.push(pagina.items.map((i) => i.str).join(' '));
+    }
+    expect(paginas[0]).toContain('Idioma: Inglês');
+    expect(paginas[0]).not.toContain('Inglês (EUA)');
+    expect(paginas.join(' ')).toContain('Idioma: Inglês (Reino Unido)');
+    // O sumário não mostra a variante.
+    const sumario = paginas.find((p) => p.includes('Sumário'));
+    expect(sumario).not.toContain('Reino Unido');
+  });
+
+  test('PDF sem a linha do idioma (versão 3.22): a variante vem da detecção', async () => {
+    // O jsPDF copia os métodos para cada documento: a troca é feita na instância.
+    function SemLinhaIdioma(...args) {
+      const doc = new jsPDF(...args);
+      const texto = doc.text.bind(doc);
+      doc.text = (conteudo, ...resto) =>
+        /^Idioma: .+\(/.test([].concat(conteudo).join(' ')) ? doc : texto(conteudo, ...resto);
+      return doc;
+    }
+    const bytes = pdfDoCaderno(misto(), { jsPDF: SemLinhaIdioma });
+    const { caderno: refeito } = await doPdf(bytes);
+    expect(refeito.idioma).toBe('en');
+    expect(refeito.sessoes.map((s) => s.conteudo.idioma)).toEqual(['en-US', 'en-US']);
+  });
+
+  test('EPUB com nome de idioma desconhecido no cabeçalho: vale o xml:lang', () => {
+    const arquivos = fflate.unzipSync(epubDoCaderno(misto()));
+    const nome = 'OEBPS/sessao-2.xhtml';
+    arquivos[nome] = fflate.strToU8(
+      fflate.strFromU8(arquivos[nome]).replace('Idioma: Inglês (Reino Unido)', 'Idioma: Klingon')
+    );
+    expect(fflate.strFromU8(arquivos[nome])).toContain('Idioma: Klingon');
+    const { caderno: refeito } = doEpub(fflate.zipSync(arquivos));
+    expect(refeito.sessoes.map((s) => s.conteudo.idioma)).toEqual(['en-US', 'en-GB']);
+  });
+});
+
 describe('lista exata das perdas', () => {
   const marcados = PERDAS.paragrafosMarcados.replace('{n}', '3');
 
@@ -159,11 +240,10 @@ describe('lista exata das perdas', () => {
     expect(doEpub(epubDoCaderno()).perdas).toEqual([...PERDAS_SEMPRE, marcados]);
   });
 
-  test('PDF: também a capa, o idioma de cada lição e os sinais tipográficos', async () => {
+  test('PDF: também a capa e os sinais tipográficos (o idioma da lição volta)', async () => {
     expect((await doPdf(pdfDoCaderno())).perdas).toEqual([
       ...PERDAS_SEMPRE,
       PERDAS.capaPdf,
-      PERDAS.idiomaLicaoPdf,
       PERDAS.sinaisPdf,
       marcados,
     ]);
@@ -201,19 +281,29 @@ describe('materiais desenhados como imagem no PDF (interface em alfabeto latino)
   test.each(MATERIAIS_EM_IMAGEM_PDF)(
     '%s: a lição se perde no PDF e volta pelo EPUB',
     async (idioma) => {
-      const c = cadernoCompleto({
-        material: { tipo: TIPOS.FRASES, idioma, titulo: 'Frases', itens: materiais[idioma] },
-      });
+      // Um Caderno tem um idioma só (Decisão 22): a lição 1 vem romanizada (texto latino) e
+      // a lição 2 na escrita própria, desenhada como imagem no PDF.
+      let c = criarNovoCaderno(
+        { titulo: 'Caderno', idioma },
+        { conteudo: { tipo: TIPOS.PALAVRAS, idioma, titulo: 'Romanizado', itens: ['ok', 'da'] } },
+        { hoje: new Date(2026, 11, 3) }
+      );
+      c = incrementarSessao(
+        c,
+        { conteudo: { tipo: TIPOS.FRASES, idioma, titulo: 'Frases', itens: materiais[idioma] } },
+        { hoje: HOJE_RECUPERAR }
+      );
       const pdf = await doPdf(pdfDoCaderno(c, { rasterizar, idiomaInterface: 'pt-BR' }));
       expect(pdf.perdas).toContain(PERDAS.licaoImagem.replace('{n}', '2'));
-      expect(pdf.resumo).toMatchObject({ licoes: 4, total: 5 });
-      expect(pdf.caderno.sessoes.map((s) => s.titulo)).not.toContain('Frases');
-      const medidaPdf = medirFidelidade(c, pdf.caderno);
-      expect(medidaPdf.diferentes.filter((d) => d.startsWith('licao2.'))).toHaveLength(6);
+      expect(pdf.resumo).toMatchObject({ licoes: 1, total: 2 });
+      expect(pdf.caderno.idioma).toBe(idioma.slice(0, 2));
+      expect(pdf.caderno.sessoes.map((s) => s.titulo)).toEqual(['Romanizado']);
+      // A variante vem do cabeçalho "Idioma: …" da lição.
+      expect(pdf.caderno.sessoes[0].conteudo.idioma).toBe(idioma);
 
       const epub = doEpub(epubDoCaderno(c));
-      expect(medirFidelidade(c, epub.caderno).diferentes).toEqual(DIFERENCA_ESPERADA);
       expect(epub.caderno.sessoes[1].conteudo.itens).toEqual(materiais[idioma]);
+      expect(epub.caderno.sessoes[1].conteudo.idioma).toBe(idioma);
     }
   );
 

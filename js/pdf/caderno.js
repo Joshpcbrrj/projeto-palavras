@@ -10,7 +10,7 @@
  * A montagem dos dados fica em `js/study/caderno-conteudo.js`, compartilhada com o EPUB.
  */
 
-import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
+import { APP, IDIOMAS_BASE, TIPOS, nomeTipo } from '../config.js';
 import { MODOS_CADERNO, copiaLeve, prepararCopiaCaderno } from '../study/caderno-copia.js';
 import { obterFflate } from '../epub/libs.js';
 import { bytesDaCapa, montarConteudoCaderno, nomeBaseCaderno } from '../study/caderno-conteudo.js';
@@ -41,7 +41,8 @@ export const AVISOS_CADERNO_PDF = Object.freeze({
 
 const nomeModo = (modo, ref) =>
   rotulo(nomeTipo(modo, { plural: modo !== TIPOS.TEXTO, maiuscula: true }), ref);
-const nomeIdioma = (codigo, ref) => rotulo(IDIOMAS[codigo]?.nome || codigo, ref);
+// O Caderno validado guarda só o idioma-base (Decisão 22).
+const nomeIdioma = (base, ref) => rotulo(IDIOMAS_BASE[base].nome, ref);
 
 function desenharImagemCapa(esc, capa) {
   const { doc } = esc;
@@ -363,7 +364,11 @@ function desenharCabecalhoSessao(esc, sessao, ref) {
       .desenhar(x, esc.y + 2.5);
     esc.bloco(valor, { tamanho: 10, negrito: true, largura: largura - 6 }).desenhar(x, esc.y + 7);
   });
-  esc.y += altura + 6;
+  esc.y += altura + 3;
+  // Variante da lição (Decisão 22): "Idioma: Inglês (Reino Unido)", lida pela recuperação.
+  const idioma = esc.bloco(sessao.linhaIdioma, { tamanho: 9, cor: COR.suave });
+  idioma.desenhar(MARGEM, esc.y);
+  esc.y += idioma.altura + 4;
 }
 
 /**

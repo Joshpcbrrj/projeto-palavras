@@ -48,6 +48,9 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       'btnExportarEpub',
       'btnExportarMp3',
       'btnSalvarProgresso',
+      // Caderno (Prompt 12), junto das opções PDF e EPUB.
+      'btnCriarCaderno',
+      'btnIncrementarCaderno',
     ]);
     expect(botoesExportacao.map((botao) => botao.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
@@ -56,6 +59,8 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
       '💾 Salvar progresso (JSON)',
+      '📓 Criar Caderno',
+      '➕ Incrementar ao Caderno',
     ]);
 
     const titulo = raiz.querySelector('#textoTitulo');
@@ -156,5 +161,21 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     await kit.gerarArquivo(vi.fn());
     expect(exportarMaterialEpub.mock.calls[0][1].nomeArquivo).toBe(`${kit.nomeBase}.epub`);
     expect(tela.material).toMatchObject({ texto: 'Um texto curto.' });
+  });
+
+  test('Criar Caderno exige texto e abre o diálogo com o texto atual', () => {
+    tela = new TextScreen();
+    tela.montar(raiz);
+    raiz.querySelector('#btnCriarCaderno').click();
+    expect(document.querySelector('dialog')).toBeNull();
+
+    const conteudo = raiz.querySelector('#textoConteudo');
+    conteudo.value = 'Um texto curto.';
+    conteudo.dispatchEvent(new Event('input'));
+    raiz.querySelector('#btnCriarCaderno').click();
+    const dialogo = document.querySelector('dialog');
+    expect(dialogo.querySelector('.dialogo__titulo').textContent).toBe('Criar Caderno');
+    expect(dialogo.querySelector('[data-idioma-caderno]').textContent).toBe('Inglês');
+    dialogo.remove();
   });
 });

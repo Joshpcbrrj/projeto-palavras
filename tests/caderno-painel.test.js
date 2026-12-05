@@ -120,7 +120,7 @@ describe('montarPainel', () => {
       'Atualizado em: quarta-feira, 2 de dezembro de 2026',
       'Versão do conteúdo: 2',
       'Criado por: Ana',
-      'Idioma: Inglês (EUA)',
+      'Idioma: Inglês',
       'Lições: 2',
     ]);
     expect(linhas(estudo)).toEqual([

@@ -18,7 +18,17 @@
  * e `js/pdf/caderno-recuperar.js` (texto das páginas, pelo pdf.js). Sem OCR.
  */
 
-import { APP, ETAPAS_REVISAO, IDIOMAS, IDIOMAS_INTERFACE, TIPOS, nomeTipo } from '../config.js';
+import {
+  APP,
+  ETAPAS_REVISAO,
+  IDIOMAS,
+  IDIOMAS_BASE,
+  IDIOMAS_INTERFACE,
+  TIPOS,
+  idiomaBase,
+  nomeTipo,
+  variantesDoIdioma,
+} from '../config.js';
 import { dataISO, gerarId } from '../core/utils.js';
 import { traduzir } from '../services/i18n.js';
 import { criarPacote } from '../pdf/format.js';
@@ -75,8 +85,6 @@ export const PERDAS_SEMPRE = Object.freeze([
 /** Perdas que dependem do arquivo, com os valores entre chaves. */
 export const PERDAS = Object.freeze({
   capaPdf: 'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).',
-  idiomaLicaoPdf:
-    'O idioma de cada lição: o PDF não o mostra, então vale o idioma do Caderno ou o detectado no texto.',
   sinaisPdf: 'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.',
   dias: 'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.',
   licaoImagem: 'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.',
@@ -169,6 +177,10 @@ export function rotulosRecuperacao(idioma) {
       normalizar(t(IDIOMAS[codigo].nome, idioma)),
       codigo,
     ]),
+    idiomasBase: Object.keys(IDIOMAS_BASE).map((codigo) => [
+      normalizar(t(IDIOMAS_BASE[codigo].nome, idioma)),
+      codigo,
+    ]),
   };
   cacheRotulos.set(idioma, rotulos);
   return rotulos;
@@ -215,6 +227,18 @@ export function valorRotulado(linha, rotulo) {
 export function idiomaPeloNome(nome, rotulos) {
   const alvo = normalizar(nome);
   return rotulos.idiomas.find(([texto]) => texto === alvo)?.[1] || null;
+}
+
+/**
+ * Idioma-base do Caderno pelo nome da capa ("Inglês" → en, Decisão 22). Um nome de variante
+ * ("Inglês (EUA)") também vale e dá a base dela.
+ */
+export function idiomaBasePeloNome(nome, rotulos) {
+  const alvo = normalizar(nome);
+  const base = rotulos.idiomasBase.find(([texto]) => texto === alvo)?.[1];
+  if (base) return base;
+  const variante = idiomaPeloNome(nome, rotulos);
+  return variante ? idiomaBase(variante) : null;
 }
 
 // --- Datas ---------------------------------------------------------------------------
@@ -358,7 +382,7 @@ export function lerFonte(linhas, rotulos) {
   if (valor === null) return null;
   // O PDF troca o travessão por hífen (`paraLatin1`).
   const partes = valor.split(valor.includes(' — ') ? ' — ' : ' - ');
-  const fonte = { nome: partes[0] || '', titulo: '', licenca: '', url: '' };
+  const fonte = { nome: partes[0], titulo: '', licenca: '', url: '' };
   for (const parte of partes.slice(1)) {
     const licenca = parte.startsWith(`${rotulos.campos.licenca} `)
       ? parte.slice(rotulos.campos.licenca.length + 1)
@@ -413,13 +437,16 @@ function paragrafosDoTexto(blocos) {
 
 /** Conteúdo (pacote) de uma lição extraída. */
 function pacoteDaLicao(licao, { idiomaCaderno, idiomaInterface }) {
-  const idiomaOrigem =
+  // A variante vem do cabeçalho "Idioma: …" (ou do xml:lang do EPUB); sem ela, a detecção no
+  // texto. Precisa ter a base do Caderno (Decisão 22): senão, vale a primeira variante dela.
+  const lida =
     licao.idiomaOrigem ||
     detectarIdioma(
       (licao.itens || []).map((i) => i.texto).join(' ') ||
         (licao.blocos || licao.alinhado || []).map((b) => b.texto || b.original).join(' ')
-    ) ||
-    idiomaCaderno;
+    );
+  const idiomaOrigem =
+    lida && idiomaBase(lida) === idiomaCaderno ? lida : variantesDoIdioma(idiomaCaderno)[0];
   const base = {
     tipo: licao.modo,
     titulo: licao.titulo,
@@ -505,7 +532,11 @@ export function montarCadernoRecuperado(
   const idiomaPerdas = idioma || idiomaInterface;
   const em = (texto, valores = {}) => formatar(texto, valores, idiomaPerdas);
   const perdas = [...extraido.perdas.map((p) => em(p.texto, p.valores))];
-  const idiomaCaderno = IDIOMAS[extraido.idioma] ? extraido.idioma : 'en-US';
+  // Idioma-base da capa; sem ele, o da primeira lição com a variante lida; senão, inglês.
+  const primeiraVariante = extraido.licoes.find((l) => IDIOMAS[l.idiomaOrigem])?.idiomaOrigem;
+  const idiomaCaderno = IDIOMAS_BASE[extraido.idioma]
+    ? extraido.idioma
+    : idiomaBase(primeiraVariante) || 'en';
   const dataHoje = dataISO(hoje);
 
   const sessoes = [];

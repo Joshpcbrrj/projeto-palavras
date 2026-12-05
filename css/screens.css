@@ -1296,6 +1296,30 @@
   margin-top: 0.5rem;
 }
 
+/* Lista de lições do Caderno, com a variante de cada uma (Prompt 12). */
+.caderno-licoes {
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.4rem;
+  color: var(--texto);
+}
+
+.caderno-licoes li {
+  margin-bottom: 0.3rem;
+}
+
+.caderno-licoes li span {
+  display: block;
+}
+
+.caderno-licoes__painel {
+  margin-top: 0.6rem;
+}
+
+.caderno-licoes__painel summary {
+  cursor: pointer;
+  color: var(--primaria);
+}
+
 .caderno-download {
   margin-top: 0.75rem;
   padding: 0.6rem 0.8rem;

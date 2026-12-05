@@ -7,7 +7,7 @@
  * os dois mostram as mesmas informações na mesma ordem.
  */
 
-import { ETAPAS_REVISAO, IDIOMAS, IDIOMA_INTERFACE_PADRAO } from '../config.js';
+import { ETAPAS_REVISAO, IDIOMAS, IDIOMAS_BASE, IDIOMA_INTERFACE_PADRAO } from '../config.js';
 import {
   carimboArquivo,
   formatarDataCurta,
@@ -38,6 +38,15 @@ import {
 export const SITE_APP = 'https://joshpcbrrj.github.io/projeto-palavras/';
 
 const CAPA = /^data:image\/(png|jpeg|webp);base64,(.+)$/;
+
+/**
+ * Nome de um idioma no idioma da interface (Decisão 22): o idioma-base do Caderno ("Inglês")
+ * ou a variante de uma lição ("Inglês (Reino Unido)").
+ */
+export function nomeIdiomaCaderno(codigo, idiomaInterface) {
+  const nome = IDIOMAS_BASE[codigo]?.nome || IDIOMAS[codigo]?.nome || codigo;
+  return traduzir(nome, idiomaInterface);
+}
 
 /** Nome-base dos arquivos do Caderno: `caderno_<título>_<AAAA-MM-DD>_<HHhMM>`. */
 export function nomeBaseCaderno(caderno, data = new Date()) {
@@ -221,7 +230,7 @@ export function montarPainel(caderno, { hoje, idiomaInterface, evento, copia }) 
         [t('Atualizado em'), data(caderno.dataAtualizacao)],
         [t('Versão do conteúdo'), String(caderno.versaoConteudo)],
         caderno.criador ? [t('Criado por'), caderno.criador] : null,
-        [t('Idioma'), t(IDIOMAS[caderno.idioma]?.nome || caderno.idioma)],
+        [t('Idioma'), nomeIdiomaCaderno(caderno.idioma, idiomaInterface)],
         [t('Lições'), String(caderno.sessoes.length)],
       ].filter(Boolean),
       notas: [],
@@ -330,6 +339,9 @@ export function montarConteudoCaderno(
       id: sessao.id,
       titulo: sessao.titulo,
       modo: sessao.modo,
+      // Variante da lição (Decisão 22), no cabeçalho: "Idioma: Inglês (Reino Unido)".
+      idioma: sessao.conteudo.idioma,
+      linhaIdioma: `${t('Idioma')}: ${nomeIdiomaCaderno(sessao.conteudo.idioma, idiomaInterface)}`,
       dataCriacao: sessao.dataCriacao,
       dataRevisao: sessao.dataRevisao,
       etapaRevisao: sessao.etapaRevisao,

@@ -43,6 +43,7 @@ import {
   salvarProgresso,
 } from '../ui/exportActions.js';
 import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
+import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/cadernoAcoes.js';
 import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 
@@ -1301,6 +1302,7 @@ ${this.texto}</textarea
         </div>
         ${alternadorTraducao(this.idioma)}
         ${botoesExportacao('btnExportarTexto')}
+        ${htmlBotoesCaderno()}
         <p class="campo__ajuda">
           O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.
         </p>
@@ -1394,6 +1396,8 @@ ${this.texto}</textarea
     $('#btnExportarMp3', r).addEventListener('click', () => {
       if (exigirTexto()) abrirExportacaoMp3(dadosExportacao());
     });
+    // Caderno (P5a e P5c): o texto atual vira uma lição.
+    ligarBotoesCaderno(r, () => (exigirTexto() ? dadosExportacao() : null));
     $('#btnKit', r).addEventListener('click', () => {
       if (exigirTexto()) abrirKit(dadosExportacao(), { aoGerarPdf: lembrarTraducao });
     });

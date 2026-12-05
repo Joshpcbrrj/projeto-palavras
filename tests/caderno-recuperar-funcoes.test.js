@@ -169,7 +169,7 @@ describe('montagem com casos raros', () => {
       { hoje: HOJE }
     );
     expect(caderno.titulo).toBe('Caderno de Estudos');
-    expect(caderno.idioma).toBe('en-US');
+    expect(caderno.idioma).toBe('en');
     expect(caderno.versaoConteudo).toBe(3);
     expect(caderno.sessoes.map((s) => s.titulo)).toEqual(['Lição 1', 'Lado a lado']);
     expect(caderno.sessoes[0].etapaRevisao).toBe(0);

@@ -21,7 +21,7 @@
  * `caderno-copia.js`. Formato descrito em `docs/FORMATO-CADERNO.md`.
  */
 
-import { APP, ETAPAS_REVISAO, IDIOMAS, TIPOS } from '../config.js';
+import { APP, ETAPAS_REVISAO, IDIOMAS_BASE, TIPOS, idiomaBase } from '../config.js';
 import { dataISO, gerarId, lerData, somarDias } from '../core/utils.js';
 import { VERSAO_PACOTE, criarPacote, validarPacote } from '../pdf/format.js';
 
@@ -62,6 +62,9 @@ export const MENSAGENS_CADERNO = Object.freeze({
   corrompido: 'O Caderno está incompleto ou corrompido.',
   titulo: 'O Caderno precisa de um título.',
   idioma: 'O idioma do Caderno não é suportado.',
+  idiomaLicao: 'O idioma de uma lição não é o idioma do Caderno.',
+  outroIdioma:
+    'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.',
   capa: 'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.',
   semSessoes: 'O Caderno precisa ter pelo menos uma lição.',
   muitasSessoes: 'O Caderno chegou ao limite de 500 lições.',
@@ -89,11 +92,33 @@ export const MENSAGENS_CADERNO = Object.freeze({
  * para quem chama distinguir os casos (por exemplo, a cópia quebrada) sem comparar textos.
  */
 export class ErroCaderno extends Error {
-  constructor(mensagem, motivo = null) {
+  constructor(mensagem, motivo = null, valores = null) {
     super(mensagem);
     this.name = 'ErroCaderno';
     this.motivo = motivo;
+    /** Valores da mensagem (os idiomas-base de `outroIdioma`), para traduzi-la. */
+    this.valores = valores;
   }
+}
+
+/** Nome do idioma-base em minúsculas, como entra na frase em português. */
+// As duas bases já foram validadas: a do Caderno e a do pacote (`criarPacote`).
+const nomeBaseMinusculo = (base) => IDIOMAS_BASE[base].nome.toLocaleLowerCase('pt-BR');
+
+/**
+ * Recusa um material cujo idioma-base não é o do Caderno (Decisão 22). `valores` leva as
+ * bases, para a tela montar a mensagem no idioma da interface.
+ */
+function exigirMesmoIdioma(conteudo, base) {
+  const material = idiomaBase(conteudo.idioma);
+  if (material === base) return;
+  throw new ErroCaderno(
+    MENSAGENS_CADERNO.outroIdioma
+      .replace('{material}', nomeBaseMinusculo(material))
+      .replace('{caderno}', nomeBaseMinusculo(base)),
+    'outroIdioma',
+    { material, caderno: base }
+  );
 }
 
 const falhar = (chave) => {
@@ -181,10 +206,11 @@ export function calcularProximaRevisao(etapaAtual, acertou, dataRevisao) {
  * Monta uma sessão nova na etapa 0, com a primeira revisão em 1 dia.
  * O conteúdo passa por `criarPacote`; a revisão fica na sessão, não no pacote.
  */
-function novaSessao(sessaoAtual, hoje) {
+function novaSessao(sessaoAtual, hoje, base) {
   if (!ehObjeto(sessaoAtual) || !ehObjeto(sessaoAtual.conteudo)) falhar('conteudo');
   const conteudo = criarPacote({ ...structuredClone(sessaoAtual.conteudo), revisao: null });
   if (!conteudo) falhar('conteudo');
+  exigirMesmoIdioma(conteudo, base);
   const titulo =
     typeof sessaoAtual.titulo === 'string' && sessaoAtual.titulo.trim()
       ? sessaoAtual.titulo.trim().slice(0, MAXIMO_TEXTO_CURTO)
@@ -205,7 +231,7 @@ function validarMetadados(metadados) {
   if (!ehObjeto(metadados)) falhar('titulo');
   const resultado = {
     titulo: textoCurto(metadados.titulo, 'titulo'),
-    idioma: IDIOMAS[metadados.idioma] ? metadados.idioma : falhar('idioma'),
+    idioma: IDIOMAS_BASE[metadados.idioma] ? metadados.idioma : falhar('idioma'),
   };
   if (metadados.criador !== undefined && metadados.criador !== null) {
     if (typeof metadados.criador !== 'string') falhar('corrompido');
@@ -224,13 +250,18 @@ function validarMetadados(metadados) {
 
 /**
  * Cria um Caderno com a primeira sessão. O dia da criação já conta como dia de estudo.
+ * O `idioma` do Caderno é o idioma-base (`en`, `pt`), que não muda depois (Decisão 22); uma
+ * variante (`en-GB`) também é aceita aqui e vira a base. A variante fica em cada lição
+ * (`conteudo.idioma`), que precisa ter a mesma base.
  * @param {{titulo: string, idioma: string, criador?: string, imagemCapa?: string}} metadados
  * @param {{titulo?: string, conteudo: object}} sessaoAtual `conteudo` com os campos de `criarPacote`
  * @param {{hoje?: Date}} [opcoes]
  * @throws {ErroCaderno}
  */
 export function criarNovoCaderno(metadados, sessaoAtual, { hoje = new Date() } = {}) {
-  const dados = validarMetadados(metadados);
+  const dados = validarMetadados(
+    ehObjeto(metadados) ? { ...metadados, idioma: idiomaBase(metadados.idioma) } : metadados
+  );
   const data = diaDeHoje(hoje);
   return {
     app: APP.id,
@@ -243,14 +274,14 @@ export function criarNovoCaderno(metadados, sessaoAtual, { hoje = new Date() } =
     dataAtualizacao: data,
     ultimaRevisao: null,
     diasEstudo: [data],
-    sessoes: [novaSessao(sessaoAtual, hoje)],
+    sessoes: [novaSessao(sessaoAtual, hoje, dados.idioma)],
   };
 }
 
 /**
  * Acrescenta uma sessão nova no fim do Caderno e devolve um Caderno novo.
  * Não altera o original nem sobrescreve sessões. Soma 1 em `versaoConteudo` e registra
- * o dia como dia de estudo.
+ * o dia como dia de estudo. Material de outro idioma-base é recusado (`outroIdioma`).
  * @throws {ErroCaderno}
  */
 export function incrementarSessao(caderno, sessaoAtual, { hoje = new Date() } = {}) {
@@ -262,7 +293,7 @@ export function incrementarSessao(caderno, sessaoAtual, { hoje = new Date() } = 
     versaoConteudo: atual.versaoConteudo + 1,
     dataAtualizacao: dia,
     diasEstudo: acrescentarDia(atual.diasEstudo, dia),
-    sessoes: [...atual.sessoes, novaSessao(sessaoAtual, hoje)],
+    sessoes: [...atual.sessoes, novaSessao(sessaoAtual, hoje, atual.idioma)],
   };
 }
 
@@ -349,7 +380,7 @@ function validarCopiaQuebrada(dados) {
   return resultado;
 }
 
-function validarSessao(sessao, ids) {
+function validarSessao(sessao, ids, base) {
   if (!ehObjeto(sessao)) falhar('sessao');
   if (typeof sessao.id !== 'string' || !sessao.id || ids.has(sessao.id)) falhar('sessao');
   ids.add(sessao.id);
@@ -366,6 +397,7 @@ function validarSessao(sessao, ids) {
   if (bruto.versao !== VERSAO_PACOTE) falhar('versao');
   const conteudo = validarPacote(structuredClone(bruto));
   if (!conteudo) falhar('conteudo');
+  if (idiomaBase(conteudo.idioma) !== base) falhar('idiomaLicao');
 
   return {
     id: sessao.id,
@@ -426,7 +458,7 @@ export function validarCaderno(entrada) {
     ultimaRevisao: dados.ultimaRevisao,
     diasEstudo,
     ...copiaQuebrada,
-    sessoes: dados.sessoes.map((sessao) => validarSessao(sessao, ids)),
+    sessoes: dados.sessoes.map((sessao) => validarSessao(sessao, ids, metadados.idioma)),
   };
 }
 
