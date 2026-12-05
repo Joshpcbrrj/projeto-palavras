@@ -361,6 +361,7 @@ A ordem de execução e o texto de cada prompt (0 a 46, sem letras, cada um com 
 - Substituir MP3 por `MediaRecorder`/WebCodecs sem suporte comprovado e consistente nos navegadores alvo.
 - OCR de PDFs digitalizados e modelos de IA adicionais pesados.
 - Promessa de funcionamento offline da aplicação ou do TTS (princípio 6).
+- Extensões de navegador e app para Android nesta rodada. Ficam para a próxima, no `PLANO-EXTENSOES-ANDROID.md`, que começa no Prompt 47, depois do Prompt 46.
 
 ## 6. Ordem de execução
 

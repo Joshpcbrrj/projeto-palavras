@@ -48,6 +48,7 @@ O GitHub Pages publica a raiz da `main` direto, sem etapa de deploy: tudo o que 
 
 ## Plano de trabalho
 
+- `PLANO-EXTENSOES-ANDROID.md` é o plano da próxima rodada (extensões e Android). Não implementar nada dele antes de o Prompt 46 estar mesclado; a rodada começa no Prompt 47.
 - Seguir `PLANO-DE-MELHORIAS.md`. Marcar `[x]` só o que foi comprovado por teste ou verificação; itens que dependem de aparelhos reais ou de decisão continuam `[ ]`.
 - Não avançar para uma fase sem confirmar as pré-condições descritas no próprio plano.
 - Antes de editar arquivos, apresentar um plano curto e aguardar aprovação, salvo instrução contrária explícita.

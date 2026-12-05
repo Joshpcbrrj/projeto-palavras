@@ -3,6 +3,13 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.2] - 2026-12-05
+
+### Documentação
+
+- Novo `PLANO-EXTENSOES-ANDROID.md`: o plano da próxima rodada, com as extensões para Chrome e Firefox e o app para Android. É um plano para o futuro: nada dele é implementado antes de terminar a rodada atual (Prompt 46). O plano avalia a proposta que um colega deixou: mantém o app gratuito, sem conta e com os arquivos como fonte dos dados; usa os mesmos arquivos do site em todas as plataformas; propõe lembretes de revisão pelo calendário e uma agenda local opcional, sem conteúdo; e lista as decisões que o dono do projeto ainda precisa tomar.
+- O `CLAUDE.md` e o `PLANO-DE-MELHORIAS.md` apontam para o plano novo e avisam que ele só começa depois do Prompt 46.
+
 ## [3.24.1] - 2026-12-05
 
 ### Documentação
