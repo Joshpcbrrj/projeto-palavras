@@ -3,6 +3,22 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.15.2] - 2026-12-04
+
+### Alterado
+
+- Plano de melhorias, checkup dos prompts (Decisões 19 a 21):
+  - palavras repetidas entre lições do Caderno (P5f): cada lição é independente, e a palavra que já está numa lição anterior do mesmo modo aparece com outra cor, um aviso e um link para a lição mais antiga, no app, no PDF e no EPUB, sem campo novo no JSON; o "combinado" continua juntando os repetidos como hoje;
+  - a edição de uma lição fica no app, ao abrir o Caderno, com um botão por lição, e a palavra que já está na mesma lição não entra de novo (P5d);
+  - novos campos do Caderno na v1, antes do Prompt 12: `ultimaRevisao` e `horaCriacao` de cada lição (P9b);
+  - as operações do Gerenciar não mudam `versaoConteudo`; ela sobe uma vez, ao baixar a versão nova (P8a);
+  - o mapa de páginas do EPUB usa os mesmos parâmetros do PDF, e a técnica do visualizador e a mudança na CSP ficam definidas no Gerenciar em EPUB (P8c);
+  - a revisão do Caderno permite marcar palavras ou frases como fáceis ou difíceis (P6);
+  - a opção de fonética fica na memória e no arquivo gerado, sem nada gravado no navegador, e a leitura em kana usa o campo `leituraKana` (P11);
+  - o rebrand sobe a versão para 4.0.0 e a remoção dos formatos antigos, para 5.0.0;
+  - o título dos vídeos fica em inglês na imagem, com o português e o espanhol nas legendas (R2).
+- Prompts renumerados de 0 a 35: entra o Prompt 14 (palavras repetidas), a escolha do trecho de arquivos externos é dividida nos Prompts 23 e 24 (P12), e os READMEs e o histórico do projeto ganham o Prompt 31.
+
 ## [3.15.1] - 2026-12-04
 
 ### Alterado
