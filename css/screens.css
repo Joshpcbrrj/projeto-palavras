@@ -1320,6 +1320,43 @@
   color: var(--primaria);
 }
 
+.caderno-licoes li .btn {
+  margin-top: 0.25rem;
+}
+
+/* Diálogo "Editar lição" (Prompt 13): itens com os campos editáveis. */
+.licao-itens {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0 0.25rem 0 1.4rem;
+}
+
+.licao-item {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.licao-item__texto {
+  display: block;
+  font-weight: 600;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+.licao-item .campo {
+  margin: 0.3rem 0;
+}
+
+.licao-item__remover {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
 .caderno-download {
   margin-top: 0.75rem;
   padding: 0.6rem 0.8rem;

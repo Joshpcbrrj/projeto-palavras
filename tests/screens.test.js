@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   exportarPdfComBotao: vi.fn(),
   exportarEpubComBotao: vi.fn(),
   abrirKitEpub: vi.fn(),
+  materialCaderno: null,
 }));
 vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -15,6 +16,17 @@ vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   exportarEpubComBotao: mocks.exportarEpubComBotao,
   abrirKitEpub: mocks.abrirKitEpub,
 }));
+// Guarda o material que os botões do Caderno recebem (Prompt 13: sempre todos os itens).
+vi.mock('../js/ui/cadernoAcoes.js', async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    ligarBotoesCaderno: (raiz, obter) => {
+      mocks.materialCaderno = obter;
+      return original.ligarBotoesCaderno(raiz, obter);
+    },
+  };
+});
 
 import { MenuScreen } from '../js/screens/MenuScreen.js';
 import { StudyScreen } from '../js/screens/StudyScreen.js';
@@ -257,6 +269,8 @@ describe('Estudo de palavras (fluxo completo)', () => {
     clicar('#btnExportar');
     await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
     expect(mocks.exportarPdfComBotao.mock.calls[0][1].itens).toEqual(['A primeira frase.']);
+    // Criar e Incrementar Caderno usam todos os itens, mesmo com outra seleção na exportação.
+    expect(mocks.materialCaderno().itens).toEqual(['A primeira frase.', 'A segunda frase.']);
   });
 
   test('escuta ativa pode revelar a frase e avançar sem classificação', async () => {

@@ -184,20 +184,27 @@ describe('criar (P5a) e idioma (Decisão 22)', () => {
       variante: 'en-GB',
       hoje: HOJE,
     });
+    const [primeira, segunda] = caderno.sessoes;
     expect(licoesDoCaderno(caderno, 'pt-BR')).toEqual([
       {
+        id: primeira.id,
         numero: 1,
         titulo: 'Viagem',
         modo: 'palavras',
         idioma: 'en-US',
         nomeIdioma: 'Inglês (EUA)',
+        dataCriacao: primeira.dataCriacao,
+        dataRevisao: primeira.dataRevisao,
       },
       {
+        id: segunda.id,
         numero: 2,
         titulo: 'Hotel',
         modo: 'palavras',
         idioma: 'en-GB',
         nomeIdioma: 'Inglês (Reino Unido)',
+        dataCriacao: segunda.dataCriacao,
+        dataRevisao: segunda.dataRevisao,
       },
     ]);
     expect(licoesDoCaderno(caderno, 'en-US')[1].nomeIdioma).toBe('English (UK)');
