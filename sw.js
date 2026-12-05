@@ -6,7 +6,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.19.0';
+const VERSAO = 'v3.20.0';
 const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
 const CACHE_CDN = 'aprendendo-palavras-cdn';
 
@@ -61,6 +61,7 @@ const ARQUIVOS_APP = [
   './js/screens/ReviewScreen.js',
   './js/screens/StudyScreen.js',
   './js/screens/TextScreen.js',
+  './js/services/caderno-arquivos.js',
   './js/services/export-epub.js',
   './js/services/export.js',
   './js/services/i18n.js',
@@ -80,6 +81,7 @@ const ARQUIVOS_APP = [
   './js/text/extract.js',
   './js/text/idioma.js',
   './js/text/subtitles.js',
+  './js/ui/cadernoDownload.js',
   './js/ui/components.js',
   './js/ui/dialog.js',
   './js/ui/exportActions.js',

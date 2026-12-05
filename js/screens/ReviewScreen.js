@@ -13,7 +13,19 @@ import { traduzir } from '../services/i18n.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
 import { FORMATO_CADERNO, MENSAGENS_CADERNO } from '../study/caderno.js';
-import { registrarCadernoAberto } from '../study/cadernos-abertos.js';
+import { compararVersoes, registrarCadernoAberto } from '../study/cadernos-abertos.js';
+import { TEXTOS_ARQUIVOS_CADERNO } from '../study/caderno-conteudo.js';
+import { ARQUIVOS_CADERNO } from '../pdf/importer.js';
+import {
+  FORMATOS_CADERNO,
+  JEITOS_GUARDAR,
+  baixarZipCaderno,
+} from '../services/caderno-arquivos.js';
+import {
+  atualizarPainelDownload,
+  baixarDoPainel,
+  htmlDownloadCaderno,
+} from '../ui/cadernoDownload.js';
 import {
   mensagemRevisoesHoje,
   recordeSequencia,
@@ -55,6 +67,21 @@ let materiaisAbertos = [];
 let cadernosAbertos = [];
 // Cadernos leves (PDF ou EPUB sem a cópia dos dados) aguardando o JSON do mesmo Caderno.
 let cadernosLeves = [];
+// Momento do primeiro download de cada Caderno nesta visita: todos os arquivos baixados
+// depois usam o mesmo nome-base.
+let momentosDownload = new Map();
+
+/** Lembrete fixo (P10): o JSON é o arquivo principal do Caderno. */
+export const LEMBRETE_CADERNO =
+  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.';
+const AVISO_COMPLETO_ABERTO = 'Você abriu um Caderno completo.';
+
+/** Há um Caderno em uso nesta tela (JSON ou arquivo do Caderno aberto). */
+const temCadernoEmUso = () => cadernosAbertos.length > 0 || cadernosLeves.length > 0;
+
+/** Formato do arquivo do Caderno pelo nome (para oferecer o leve no mesmo formato). */
+const formatoDoArquivo = (nome) =>
+  /\.epub$/i.test(nome) ? FORMATOS_CADERNO.EPUB : FORMATOS_CADERNO.PDF;
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
 const idiomaAtual = () => settings.get('idiomaInterface') || IDIOMA_INTERFACE_PADRAO;
@@ -142,6 +169,7 @@ export class ReviewScreen {
       this.raiz,
       html`
         <section class="tela">
+          <div id="lembreteCaderno">${this.htmlLembrete()}</div>
           <div class="cartao">
             ${cabecalhoTela({
               icone: '📂',
@@ -190,6 +218,49 @@ export class ReviewScreen {
     this.ligar();
   }
 
+  /** Lembrete no topo da tela, só quando um Caderno está em uso. */
+  htmlLembrete() {
+    if (!temCadernoEmUso()) return '';
+    return html`<p class="lembrete-caderno" role="note">📓 ${LEMBRETE_CADERNO}</p>`;
+  }
+
+  /**
+   * Avisos de um Caderno aberto (P10): o Caderno completo repete o aviso de baixar separados
+   * e oferece o JSON e o Caderno leve; arquivos do mesmo id com versões diferentes dizem
+   * qual é o mais recente.
+   */
+  htmlAvisosCaderno(aberto, indice) {
+    const versoes = compararVersoes(aberto);
+    const completo = aberto.arquivo === ARQUIVOS_CADERNO.COMPLETO;
+    return html`${
+      versoes
+        ? html`<p class="caderno-aviso" data-aviso-versoes>
+          ${`Há arquivos deste Caderno com versões diferentes. O mais recente é "${versoes.maisRecente.nomeArquivo}", versão ${versoes.maisRecente.versaoConteudo}.`}
+          ${
+            versoes.semDados
+              ? html`<br />${`O JSON da versão ${versoes.maisRecente.versaoConteudo} não está aberto: abra-o para revisar a versão mais recente.`}`
+              : ''
+          }
+        </p>`
+        : ''
+    }${
+      completo
+        ? html`<div class="caderno-aviso" data-oferta-separados>
+          <p>${AVISO_COMPLETO_ABERTO} ${TEXTOS_ARQUIVOS_CADERNO.separados}</p>
+          <div class="acoes">
+            <button
+              type="button"
+              class="btn btn--secundario btn--pequeno"
+              data-baixar-separados="${indice}"
+            >
+              📦 Baixar agora o JSON e o Caderno leve (ZIP)
+            </button>
+          </div>
+        </div>`
+        : ''
+    }`;
+  }
+
   htmlMateriais() {
     if (!materiaisAbertos.length && !cadernosAbertos.length && !cadernosLeves.length) {
       return html`<div class="cartao">
@@ -226,7 +297,8 @@ export class ReviewScreen {
           </div>
         </div>
         <ul class="materiais">
-          ${cadernosAbertos.map(({ caderno, nomeArquivo }, indice) => {
+          ${cadernosAbertos.map((aberto, indice) => {
+            const { caderno, nomeArquivo } = aberto;
             const idioma = IDIOMAS[caderno.idioma];
             const proxima = caderno.sessoes.map((s) => s.dataRevisao).sort()[0];
             const sessoes = caderno.sessoes.length;
@@ -264,6 +336,7 @@ export class ReviewScreen {
                     ${htmlCalendarioCaderno(caderno, { hoje })}
                   </div>
                 </div>
+                ${this.htmlAvisosCaderno(aberto, indice)} ${htmlDownloadCaderno(indice)}
               </div>
             </li>`;
           })}
@@ -594,6 +667,12 @@ export class ReviewScreen {
     const r = this.raiz;
     const areaMateriais = $('#areaMateriais', r);
 
+    // Painel de download do Caderno: o aviso e os botões seguem a escolha.
+    areaMateriais.onchange = (e) => {
+      const painel = e.target.closest('[data-download-caderno]');
+      if (painel) atualizarPainelDownload(painel);
+    };
+
     areaMateriais.onclick = (e) => {
       const botao = e.target.closest('button');
       if (!botao) return;
@@ -606,8 +685,19 @@ export class ReviewScreen {
       if (botao.id === 'btnLimparCadernos') {
         cadernosAbertos = [];
         cadernosLeves = [];
+        momentosDownload = new Map();
         this.atualizarLista();
         return;
+      }
+      const painelDownload = botao.closest('[data-download-caderno]');
+      if (painelDownload && botao.dataset.baixar) {
+        const aberto = cadernosAbertos[Number(painelDownload.dataset.downloadCaderno)];
+        if (aberto)
+          baixarDoPainel(painelDownload, botao, aberto.caderno, this.opcoesDownload(aberto));
+        return;
+      }
+      if (botao.dataset.baixarSeparados !== undefined) {
+        return this.baixarSeparados(botao, cadernosAbertos[Number(botao.dataset.baixarSeparados)]);
       }
       const { combinar, combinarPdf, combinarEpub, idioma } = botao.dataset;
       if (combinar) return this.estudarCombinado(combinar, idioma);
@@ -677,6 +767,39 @@ export class ReviewScreen {
     };
   }
 
+  /** Opções de download de um Caderno aberto: mesmo momento (nome-base) a cada arquivo. */
+  opcoesDownload(aberto) {
+    if (!momentosDownload.has(aberto.id)) momentosDownload.set(aberto.id, new Date());
+    return {
+      hoje: momentosDownload.get(aberto.id),
+      idiomaInterface: settings.get('idiomaInterface'),
+    };
+  }
+
+  /** Passa para o jeito separado: o JSON e o Caderno leve no formato do arquivo aberto. */
+  async baixarSeparados(botao, aberto) {
+    if (!aberto) return;
+    botao.disabled = true;
+    try {
+      const escolha = {
+        jeito: JEITOS_GUARDAR.SEPARADOS,
+        formatos: [formatoDoArquivo(aberto.nomeArquivo)],
+      };
+      const resultado = await baixarZipCaderno(
+        aberto.caderno,
+        escolha,
+        this.opcoesDownload(aberto)
+      );
+      resultado.avisos.forEach((aviso) => toast.aviso(aviso));
+      toast.sucesso(`Arquivo baixado: ${resultado.nome}`);
+    } catch (erro) {
+      console.error(erro);
+      toast.erro(erro.message || 'Não foi possível baixar os arquivos do Caderno.');
+    } finally {
+      botao.disabled = false;
+    }
+  }
+
   navegarEstudo(material, itens) {
     const indices = itens.map((item) => material.itens.indexOf(item));
     navegar(material.tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS, {
@@ -702,6 +825,7 @@ export class ReviewScreen {
   }
 
   atualizarLista() {
+    render($('#lembreteCaderno', this.raiz), this.htmlLembrete());
     render($('#areaMateriais', this.raiz), this.htmlMateriais());
   }
 
@@ -721,6 +845,7 @@ export class ReviewScreen {
     const status = $('#statusArquivos', this.raiz);
     const erros = [];
     let abertos = 0;
+    let abriuCompleto = false;
 
     for (const [n, arquivo] of arquivos.entries()) {
       status.textContent = `Lendo ${arquivo.name} (${n + 1} de ${arquivos.length})…`;
@@ -733,6 +858,7 @@ export class ReviewScreen {
         const materiais = await ler(arquivo);
         for (const material of materiais) {
           if (material.formato === FORMATO_CADERNO) {
+            if (material.arquivo === ARQUIVOS_CADERNO.COMPLETO) abriuCompleto = true;
             ({ cadernos: cadernosAbertos, leves: cadernosLeves } = registrarCadernoAberto(
               { cadernos: cadernosAbertos, leves: cadernosLeves },
               material
@@ -756,6 +882,8 @@ export class ReviewScreen {
     if (abertos) toast.sucesso(abertos === 1 ? 'Arquivo aberto.' : `${abertos} arquivos abertos.`);
     // Caderno leve sem o JSON correspondente, depois de abrir todos os arquivos escolhidos.
     if (cadernosLeves.length) toast.aviso(MENSAGENS_CADERNO.dependeDoJson);
+    // Caderno completo aberto: repete o aviso de baixar o Caderno e o JSON separados.
+    if (abriuCompleto) toast.aviso(`${AVISO_COMPLETO_ABERTO} ${TEXTOS_ARQUIVOS_CADERNO.separados}`);
     erros.forEach((mensagem) => toast.erro(mensagem));
   }
 
@@ -848,4 +976,5 @@ export function _limparMateriaisAbertos() {
   materiaisAbertos = [];
   cadernosAbertos = [];
   cadernosLeves = [];
+  momentosDownload = new Map();
 }

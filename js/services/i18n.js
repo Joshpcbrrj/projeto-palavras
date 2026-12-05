@@ -6220,6 +6220,192 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_ARQUIVOS_CADERNO)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10). */
+const ROTULOS_DOWNLOAD_CADERNO = {
+  'en-US': {
+    'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+      "Reminder: the JSON is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
+    'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'You opened a full notebook. For more safety and smaller files, download the notebook and the JSON separately.',
+    'Baixar agora o JSON e o Caderno leve (ZIP)':
+      'Download the JSON and the light notebook now (ZIP)',
+    'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+      'Some files of this notebook have different versions. The most recent is "{nome}", version {n}.',
+    'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+      'The JSON for version {n} is not open: open it to review the most recent version.',
+    'Baixar arquivos do Caderno': 'Download notebook files',
+    'Como guardar': 'How to keep it',
+    'JSON e Caderno leve, separados (recomendado)':
+      'JSON and light notebook, separately (recommended)',
+    'Só o Caderno completo': 'Full notebook only',
+    'Formatos do Caderno': 'Notebook formats',
+    'Baixar tudo (ZIP)': 'Download all (ZIP)',
+    'Baixar JSON': 'Download JSON',
+    'Baixar PDF': 'Download PDF',
+    'Baixar EPUB': 'Download EPUB',
+    'Escolha pelo menos um formato do Caderno.': 'Choose at least one notebook format.',
+    'Gerando arquivos…': 'Generating files…',
+    'Arquivo baixado: {nome}': 'File downloaded: {nome}',
+    'Não foi possível baixar os arquivos do Caderno.': 'Could not download the notebook files.',
+  },
+  'es-ES': {
+    'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+      'Recordatorio: el JSON es el archivo principal del cuaderno, y el sitio no guarda nada. El PDF y el EPUB son para leer y estudiar.',
+    'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Abriste un cuaderno completo. Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
+    'Baixar agora o JSON e o Caderno leve (ZIP)':
+      'Descargar ahora el JSON y el cuaderno ligero (ZIP)',
+    'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+      'Hay archivos de este cuaderno con versiones distintas. El más reciente es "{nome}", versión {n}.',
+    'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+      'El JSON de la versión {n} no está abierto: ábrelo para repasar la versión más reciente.',
+    'Baixar arquivos do Caderno': 'Descargar archivos del cuaderno',
+    'Como guardar': 'Cómo guardarlo',
+    'JSON e Caderno leve, separados (recomendado)':
+      'JSON y cuaderno ligero, por separado (recomendado)',
+    'Só o Caderno completo': 'Solo el cuaderno completo',
+    'Formatos do Caderno': 'Formatos del cuaderno',
+    'Baixar tudo (ZIP)': 'Descargar todo (ZIP)',
+    'Baixar JSON': 'Descargar JSON',
+    'Baixar PDF': 'Descargar PDF',
+    'Baixar EPUB': 'Descargar EPUB',
+    'Escolha pelo menos um formato do Caderno.': 'Elige al menos un formato del cuaderno.',
+    'Gerando arquivos…': 'Generando archivos…',
+    'Arquivo baixado: {nome}': 'Archivo descargado: {nome}',
+    'Não foi possível baixar os arquivos do Caderno.':
+      'No se pudieron descargar los archivos del cuaderno.',
+  },
+  'fr-FR': {
+    'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+      'Rappel : le JSON est le fichier principal du cahier, et le site n’enregistre rien. Le PDF et l’EPUB servent à lire et à étudier.',
+    'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Vous avez ouvert un cahier complet. Pour plus de sécurité et des fichiers plus légers, téléchargez le cahier et le JSON séparément.',
+    'Baixar agora o JSON e o Caderno leve (ZIP)':
+      'Télécharger maintenant le JSON et le cahier léger (ZIP)',
+    'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+      'Certains fichiers de ce cahier ont des versions différentes. Le plus récent est « {nome} », version {n}.',
+    'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+      'Le JSON de la version {n} n’est pas ouvert : ouvrez-le pour réviser la version la plus récente.',
+    'Baixar arquivos do Caderno': 'Télécharger les fichiers du cahier',
+    'Como guardar': 'Comment le garder',
+    'JSON e Caderno leve, separados (recomendado)': 'JSON et cahier léger, séparément (recommandé)',
+    'Só o Caderno completo': 'Seulement le cahier complet',
+    'Formatos do Caderno': 'Formats du cahier',
+    'Baixar tudo (ZIP)': 'Tout télécharger (ZIP)',
+    'Baixar JSON': 'Télécharger le JSON',
+    'Baixar PDF': 'Télécharger le PDF',
+    'Baixar EPUB': 'Télécharger l’EPUB',
+    'Escolha pelo menos um formato do Caderno.': 'Choisissez au moins un format du cahier.',
+    'Gerando arquivos…': 'Création des fichiers…',
+    'Arquivo baixado: {nome}': 'Fichier téléchargé : {nome}',
+    'Não foi possível baixar os arquivos do Caderno.':
+      'Impossible de télécharger les fichiers du cahier.',
+  },
+  'ja-JP': {
+    'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+      'ご注意：JSON がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
+    'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      '完全版のノートを開きました。より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
+    'Baixar agora o JSON e o Caderno leve (ZIP)': 'JSON と軽量版ノートを今すぐダウンロード（ZIP）',
+    'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+      'このノートのファイルにバージョンの違うものがあります。最新は「{nome}」、バージョン {n} です。',
+    'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+      'バージョン {n} の JSON が開かれていません。最新のバージョンを復習するには開いてください。',
+    'Baixar arquivos do Caderno': 'ノートのファイルをダウンロード',
+    'Como guardar': '保存のしかた',
+    'JSON e Caderno leve, separados (recomendado)': 'JSON と軽量版ノートを別々に（おすすめ）',
+    'Só o Caderno completo': '完全版のノートのみ',
+    'Formatos do Caderno': 'ノートの形式',
+    'Baixar tudo (ZIP)': 'すべてダウンロード（ZIP）',
+    'Baixar JSON': 'JSON をダウンロード',
+    'Baixar PDF': 'PDF をダウンロード',
+    'Baixar EPUB': 'EPUB をダウンロード',
+    'Escolha pelo menos um formato do Caderno.': 'ノートの形式を少なくとも 1 つ選んでください。',
+    'Gerando arquivos…': 'ファイルを作成中…',
+    'Arquivo baixado: {nome}': 'ダウンロードしました：{nome}',
+    'Não foi possível baixar os arquivos do Caderno.':
+      'ノートのファイルをダウンロードできませんでした。',
+  },
+  'zh-CN': {
+    'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+      '提醒：JSON 是笔记本的主文件，网站不保存任何内容。PDF 和 EPUB 用于阅读和学习。',
+    'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      '你打开的是完整版笔记本。为了更安全、文件更小，请分别下载笔记本和 JSON。',
+    'Baixar agora o JSON e o Caderno leve (ZIP)': '立即下载 JSON 和轻量版笔记本（ZIP）',
+    'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+      '此笔记本的文件版本不同。最新的是“{nome}”，版本 {n}。',
+    'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+      '版本 {n} 的 JSON 未打开：请打开它以复习最新版本。',
+    'Baixar arquivos do Caderno': '下载笔记本文件',
+    'Como guardar': '保存方式',
+    'JSON e Caderno leve, separados (recomendado)': 'JSON 和轻量版笔记本，分开保存（推荐）',
+    'Só o Caderno completo': '仅完整版笔记本',
+    'Formatos do Caderno': '笔记本格式',
+    'Baixar tudo (ZIP)': '全部下载（ZIP）',
+    'Baixar JSON': '下载 JSON',
+    'Baixar PDF': '下载 PDF',
+    'Baixar EPUB': '下载 EPUB',
+    'Escolha pelo menos um formato do Caderno.': '请至少选择一种笔记本格式。',
+    'Gerando arquivos…': '正在生成文件…',
+    'Arquivo baixado: {nome}': '已下载文件：{nome}',
+    'Não foi possível baixar os arquivos do Caderno.': '无法下载笔记本文件。',
+  },
+  'ru-RU': {
+    'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+      'Напоминание: JSON — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
+    'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Вы открыли полную тетрадь. Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
+    'Baixar agora o JSON e o Caderno leve (ZIP)': 'Скачать сейчас JSON и облегчённую тетрадь (ZIP)',
+    'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+      'Некоторые файлы этой тетради разных версий. Самый новый — «{nome}», версия {n}.',
+    'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+      'JSON версии {n} не открыт: откройте его, чтобы повторять самую новую версию.',
+    'Baixar arquivos do Caderno': 'Скачать файлы тетради',
+    'Como guardar': 'Как хранить',
+    'JSON e Caderno leve, separados (recomendado)':
+      'JSON и облегчённая тетрадь отдельно (рекомендуется)',
+    'Só o Caderno completo': 'Только полная тетрадь',
+    'Formatos do Caderno': 'Форматы тетради',
+    'Baixar tudo (ZIP)': 'Скачать всё (ZIP)',
+    'Baixar JSON': 'Скачать JSON',
+    'Baixar PDF': 'Скачать PDF',
+    'Baixar EPUB': 'Скачать EPUB',
+    'Escolha pelo menos um formato do Caderno.': 'Выберите хотя бы один формат тетради.',
+    'Gerando arquivos…': 'Создание файлов…',
+    'Arquivo baixado: {nome}': 'Файл скачан: {nome}',
+    'Não foi possível baixar os arquivos do Caderno.': 'Не удалось скачать файлы тетради.',
+  },
+  'it-IT': {
+    'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+      'Promemoria: il JSON è il file principale del quaderno, e il sito non salva nulla. Il PDF e l’EPUB servono per leggere e studiare.',
+    'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+      'Hai aperto un quaderno completo. Per maggiore sicurezza e file più piccoli, scarica il quaderno e il JSON separatamente.',
+    'Baixar agora o JSON e o Caderno leve (ZIP)': 'Scarica ora il JSON e il quaderno leggero (ZIP)',
+    'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+      'Alcuni file di questo quaderno hanno versioni diverse. Il più recente è "{nome}", versione {n}.',
+    'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+      'Il JSON della versione {n} non è aperto: aprilo per ripassare la versione più recente.',
+    'Baixar arquivos do Caderno': 'Scarica i file del quaderno',
+    'Como guardar': 'Come conservarlo',
+    'JSON e Caderno leve, separados (recomendado)':
+      'JSON e quaderno leggero, separati (consigliato)',
+    'Só o Caderno completo': 'Solo il quaderno completo',
+    'Formatos do Caderno': 'Formati del quaderno',
+    'Baixar tudo (ZIP)': 'Scarica tutto (ZIP)',
+    'Baixar JSON': 'Scarica il JSON',
+    'Baixar PDF': 'Scarica il PDF',
+    'Baixar EPUB': 'Scarica l’EPUB',
+    'Escolha pelo menos um formato do Caderno.': 'Scegli almeno un formato del quaderno.',
+    'Gerando arquivos…': 'Creazione dei file…',
+    'Arquivo baixado: {nome}': 'File scaricato: {nome}',
+    'Não foi possível baixar os arquivos do Caderno.': 'Impossibile scaricare i file del quaderno.',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_DOWNLOAD_CADERNO)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

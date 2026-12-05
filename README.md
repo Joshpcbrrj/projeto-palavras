@@ -65,6 +65,22 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 
 Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão é atualizada no próximo PDF baixado; ela não fica armazenada no aplicativo.
 
+### Dois jeitos de estudar
+
+- **Por lições avulsas, sem Caderno.** Cada material vira um PDF ou EPUB próprio, com a revisão do próprio arquivo. É o jeito mais simples: nenhum dos avisos de arquivos do Caderno aparece.
+- **Por um Caderno de Estudos.** Várias lições do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por lição (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. O app já abre um Caderno (JSON, PDF ou EPUB) na tela de revisão e baixa os arquivos dele; criar, acrescentar lições, revisar e gerenciar chegam nas próximas versões. Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
+
+### Quais arquivos guardar (Caderno)
+
+O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **JSON é o arquivo principal**, com todos os dados; o PDF e o EPUB são para ler e estudar. Ao baixar, escolha um de dois jeitos:
+
+- **JSON e Caderno leve, separados (recomendado).** O PDF ou EPUB leve não leva a cópia dos dados, então fica menor. Para revisar no app, abra o JSON (o app reconhece o Caderno leve e pede o JSON se ele estiver faltando).
+- **Só o Caderno completo.** O PDF ou EPUB leva uma cópia do JSON, compactada e protegida por soma de verificação, e reabre no app sozinho. Os arquivos ficam maiores, e a cópia deixa de valer se o arquivo for alterado.
+
+Dá para baixar tudo num ZIP ou um arquivo de cada vez, sempre com o mesmo nome-base. Guarde o JSON junto com o Caderno, de preferência em mais de um lugar.
+
+**Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados, e o app recusa a reabertura com uma mensagem; nesse caso, abra o JSON.
+
 ## Áudio e compatibilidade
 
 ### Leitura no aplicativo
