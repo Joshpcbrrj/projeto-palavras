@@ -3,6 +3,18 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.3] - 2026-12-05
+
+### Documentação
+
+- Novo `PLANO-APRENDIZAGEM.md`: o plano da rodada seguinte às extensões (Prompts 55 a 67), a partir de uma análise externa do projeto conferida contra o código e as decisões. Entram o contrato dos formatos (JSON Schema e arquivos de referência), tipos conferidos pelo TypeScript sem etapa de build, histórico de revisões, estatísticas de estudo, uma prova de conceito da revisão adaptativa (FSRS), o glossário do Caderno, a gravação da própria voz no shadowing e a captura de expressões no leitor. Ficam de fora a persistência no navegador e o app para celular. É um plano para o futuro: nada dele é implementado antes do Prompt 54.
+- Decisão 33 registrada: a partir do formato final (5.0.0), o Caderno e o progresso vão abrir também a versão imediatamente anterior, para que uma atualização não deixe um Caderno de meses sem abrir. Até lá, continua a regra de não migrar.
+- O `CLAUDE.md`, o `PLANO-DE-MELHORIAS.md` e o `PLANO-EXTENSOES.md` apontam para o plano novo.
+
+### Corrigido
+
+- A "Etapa 9" do `PLANO-DE-MELHORIAS.md` se chamava "extensões", mas trata dos exercícios extras; o nome mudou para não confundir com a rodada das extensões de navegador.
+
 ## [3.24.2] - 2026-12-05
 
 ### Documentação

@@ -282,7 +282,11 @@ Levantados na revisão de 05/12/2026 e já aplicados aos prompts da rodada atual
 - **Prompt 44 (Electron):** o app carrega por um protocolo próprio (`protocol.handle`), e não por `file://`. A extensão não tem esse problema (as páginas já têm origem própria).
 - **Prompt 43 (aviso de versão):** o `skipWaiting()` sai do evento install e passa a ser chamado pela mensagem `SKIP_WAITING`, com recarga no `controllerchange`. A extensão não registra o service worker.
 
-## 17. Fontes consultadas (05/12/2026)
+## 17. Rodada seguinte
+
+Depois do Prompt 54, vem a rodada de melhorias de aprendizagem, no `PLANO-APRENDIZAGEM.md` (Prompts 55 a 67, Decisão 33). Ela reutiliza os mesmos arquivos do site, e o que mudar no app precisa funcionar também na extensão (aba e painel lateral).
+
+## 18. Fontes consultadas (05/12/2026)
 
 - Código remoto e CSP no MV3: [Chrome, remotely hosted code](https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code) e [improve security](https://developer.chrome.com/docs/extensions/develop/migrate/improve-security).
 - Declaração de dados no Firefox: [Mozilla Add-ons Blog](https://blog.mozilla.org/addons/2025/10/23/data-collection-consent-changes-for-new-firefox-extensions/) e [Extension Workshop](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/).
