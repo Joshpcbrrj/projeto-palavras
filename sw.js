@@ -1,5 +1,6 @@
 /**
- * Service worker: permite usar o app offline e instalá-lo como PWA.
+ * Service worker: guarda os arquivos do app em cache por versão e permite
+ * instalá-lo como PWA. O site é online-first: não há promessa de uso offline.
  *
  * Ao publicar uma nova versão, altere VERSAO para que os clientes baixem os
  * arquivos atualizados. Os caminhos são relativos para funcionar em

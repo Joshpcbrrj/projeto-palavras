@@ -77,15 +77,15 @@ flowchart LR
   AND -.site publicado.-> SITE[(GitHub Pages)]
 ```
 
-- **Porta de plataforma** (`js/platform/`). Um módulo com uma interface pequena, que o app consulta para o que muda entre plataformas: endereço das bibliotecas (CDN no site, arquivos locais nos pacotes), como apoiar o projeto (bloco completo no site, link nas lojas), agenda (ausente no site), compartilhar arquivo (Web Share quando houver) e textos de aviso da plataforma. O site usa `web.js`. Os empacotadores trocam o módulo pelo da plataforma na cópia dos arquivos, sem substituição de texto espalhada pelo código. Fica testável com o Vitest como qualquer módulo puro.
-- **Empacotamento compartilhado** (`scripts/package/`). O instalador Electron (Prompt 45) precisa copiar os arquivos do site e baixar as bibliotecas da CDN com conferência de hash. As extensões precisam exatamente do mesmo. Em vez de duas cópias, um script único com: (a) a lista de arquivos do app empacotado, derivada de `ARQUIVOS_APP` do `sw.js` mais as pastas declaradas (`dicionarios/`, `docs/guide/`); (b) o download das bibliotecas do objeto `CDN`, com versão fixa e hash conferido; (c) a troca da porta. O Prompt 48 extrai isso do `desktop/` se o Prompt 45 não tiver feito assim (seção 17).
+- **Porta de plataforma** (`js/platform/`). Um módulo com uma interface pequena, que o app consulta para o que muda entre plataformas: endereço das bibliotecas (CDN no site, arquivos locais nos pacotes), como apoiar o projeto (bloco completo no site, link nas lojas), agenda (ausente no site), compartilhar arquivo (Web Share quando houver) e textos de aviso da plataforma. A porta mínima nasce no Prompt 44, com `web.js` (o site) e `desktop.js`, só com o endereço das bibliotecas; o Prompt 48 acrescenta o resto. Os empacotadores trocam o módulo pelo da plataforma na cópia dos arquivos, sem substituição de texto espalhada pelo código. Fica testável com o Vitest como qualquer módulo puro.
+- **Empacotamento compartilhado** (`scripts/package/`). O instalador Electron (Prompt 44) copia os arquivos do site e baixa as bibliotecas da CDN com conferência de hash. As extensões precisam exatamente do mesmo. Por isso o Prompt 44 já cria um script único com: (a) a lista de arquivos do app empacotado, derivada de `ARQUIVOS_APP` do `sw.js` mais `dicionarios/` e o que o app abre de `docs/guide/` e `docs/img/`; (b) o download das bibliotecas do objeto `CDN`, com versão fixa e hash conferido; (c) a troca da porta. O Prompt 48 só prepara o script para mais de um destino (seção 17).
 - **Script de tema.** O `index.html` tem um script inline liberado por hash na CSP. Páginas de extensão MV3 não aceitam script inline, nem com hash. O Prompt 48 leva esse script para um arquivo próprio, carregado de forma síncrona no `<head>` (o mesmo efeito, sem piscar o tema), e atualiza a CSP e o teste dela.
 
 ### 4.2 Pastas novas
 
 ```text
-scripts/package/        ← lista de arquivos, bibliotecas com hash, troca da porta (Prompt 48)
-js/platform/            ← porta: web.js no site; extension.js e desktop.js entram nos pacotes
+scripts/package/        ← lista de arquivos, bibliotecas com hash, troca da porta (Prompt 44; mais destinos no 48)
+js/platform/            ← porta: web.js no site e desktop.js (Prompt 44); extension.js entra nos pacotes (Prompt 50)
 extension/
 ├── manifest.template.json   ← modelo único; o script gera o manifesto do Chrome e o do Firefox
 ├── _locales/<idioma>/messages.json   ← nome e descrição nos 8 idiomas (lojas e navegador)
@@ -183,13 +183,13 @@ O site continua sem etapa de build: quem só mexe no site não instala nada de `
 | Firefox Add-ons (AMO)  | Grátis                                           | `data_collection_permissions`, bibliotecas sem modificação, revisão manual possível.                                                                  |
 | Microsoft Edge Add-ons | Grátis                                           | Aceita o mesmo pacote do Chrome. Opcional.                                                                                                            |
 
-A publicação é feita pelo dono do projeto (contas e chaves pessoais). O workflow de lançamento por tag (Prompt 46) passa a gerar também os dois ZIPs da extensão como arquivos da Release.
+A publicação é feita pelo dono do projeto (contas e chaves pessoais). O workflow de lançamento por tag (Prompt 45) passa a gerar também os dois ZIPs da extensão como arquivos da Release.
 
 ## 7. Android
 
 ### 7.1 Opções
 
-| Critério                                | PWA instalada (já existe, Prompt 44)  | **TWA (recomendada)**                                                                                                            | Híbrido (Capacitor, WebView)                                                                                              |
+| Critério                                | PWA instalada (já existe, Prompt 43)  | **TWA (recomendada)**                                                                                                            | Híbrido (Capacitor, WebView)                                                                                              |
 | --------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Como roda                               | Chrome, pelo "Instalar o app"         | Chrome em tela cheia dentro de um app da Play                                                                                    | WebView do sistema dentro de um app                                                                                       |
 | Voz do navegador (Web Speech)           | Funciona                              | Funciona (é o Chrome)                                                                                                            | **Não funciona**: a WebView do Android não tem `speechSynthesis`. Exige plugin nativo de voz e um adaptador no `Speaker`. |
@@ -251,7 +251,7 @@ O bloco "Apoie o projeto" do site (Pix, Bitcoin e HiddenSwap) continua no site. 
 
 ## 11. Versões, lançamento e CI
 
-- **Versão única.** A extensão e o Android usam `APP.version`. Uma tag `vX.Y.Z` (Prompt 46) passa a gerar também os ZIPs da extensão (Chrome e Firefox) e o AAB do Android como arquivos da Release. O envio às lojas é manual, pelo dono do projeto.
+- **Versão única.** A extensão e o Android usam `APP.version`. Uma tag `vX.Y.Z` (Prompt 45) passa a gerar também os ZIPs da extensão (Chrome e Firefox) e o AAB do Android como arquivos da Release. O envio às lojas é manual, pelo dono do projeto.
 - **CI em PRs que mexem em `extension/` ou `android/`:** `web-ext lint` (Firefox), validação do manifesto do Chrome, montagem dos pacotes e testes do fundo e da janela rápida com o Vitest; testes de ponta a ponta com o Playwright carregando a extensão no Chromium (o Firefox carrega extensões temporárias pelo `web-ext run`, sem Playwright).
 - **Chaves.** A chave de envio do Android e as credenciais das lojas ficam fora do repositório, em segredos do GitHub controlados pelo dono do projeto. Nenhum prompt cria ou lê essas chaves.
 - **Regra de formato:** mudança incompatível em qualquer formato sobe o primeiro número e lança site, instalador, extensões e Android juntos.
@@ -301,20 +301,20 @@ Além dos testes de cada prompt, o Prompt 58 executa e registra em `docs/<idioma
 
 Numeração contínua, só com números, na ordem de execução (Decisão 16). Cada prompt tem a caixa "Feito" e o bloco `txt` no Notion.
 
-| Prompt | Entrega                                                                                          | Onde está no Notion                     |
-| ------ | ------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| 47     | Abertura da rodada: conferir o plano, as políticas das lojas e decidir D1 a D9 (só documentação) | Prompts não realizados                  |
-| 48     | Base comum (1/2): porta de plataforma, empacotamento compartilhado e script de tema fora do HTML | Prompts para implementação de extensões |
-| 49     | Base comum (2/2): lembretes por calendário (.ics) e página de privacidade                        | Prompts para implementação de extensões |
-| 50     | Extensão (1/4): pacote MV3 para Chrome e Firefox com o app completo numa aba                     | Prompts para implementação de extensões |
-| 51     | Extensão (2/4): janela rápida, painel lateral e "Estudar a seleção"                              | Prompts para implementação de extensões |
-| 52     | Extensão (3/4): agenda opcional, alarmes e notificações                                          | Prompts para implementação de extensões |
-| 53     | Extensão (4/4): avisos, lojas e lançamento                                                       | Prompts para implementação de extensões |
-| 54     | Android (1/5): prova técnica e decisão do empacotamento                                          | Prompts para implementação Android      |
-| 55     | Android (2/5): app TWA, Asset Links e receber conteúdo compartilhado                             | Prompts para implementação Android      |
-| 56     | Android (3/5): comportamentos do celular (avisos, compartilhar arquivos, calendário)             | Prompts para implementação Android      |
-| 57     | Android (4/5): Google Play (ficha, segurança dos dados, teste fechado, lançamento)               | Prompts para implementação Android      |
-| 58     | Android (5/5): validação cruzada entre plataformas e fechamento da rodada                        | Prompts para implementação Android      |
+| Prompt | Entrega                                                                                                                   | Onde está no Notion                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 47     | Abertura da rodada: conferir o plano, as políticas das lojas e decidir D1 a D9 (só documentação)                          | Prompts não realizados                  |
+| 48     | Base comum (1/2): ampliar a porta de plataforma e o empacotamento (criados no Prompt 44) e tirar o script de tema do HTML | Prompts para implementação de extensões |
+| 49     | Base comum (2/2): lembretes por calendário (.ics) e página de privacidade                                                 | Prompts para implementação de extensões |
+| 50     | Extensão (1/4): pacote MV3 para Chrome e Firefox com o app completo numa aba                                              | Prompts para implementação de extensões |
+| 51     | Extensão (2/4): janela rápida, painel lateral e "Estudar a seleção"                                                       | Prompts para implementação de extensões |
+| 52     | Extensão (3/4): agenda opcional, alarmes e notificações                                                                   | Prompts para implementação de extensões |
+| 53     | Extensão (4/4): avisos, lojas e lançamento                                                                                | Prompts para implementação de extensões |
+| 54     | Android (1/5): prova técnica e decisão do empacotamento                                                                   | Prompts para implementação Android      |
+| 55     | Android (2/5): app TWA, Asset Links e receber conteúdo compartilhado                                                      | Prompts para implementação Android      |
+| 56     | Android (3/5): comportamentos do celular (avisos, compartilhar arquivos, calendário)                                      | Prompts para implementação Android      |
+| 57     | Android (4/5): Google Play (ficha, segurança dos dados, teste fechado, lançamento)                                        | Prompts para implementação Android      |
+| 58     | Android (5/5): validação cruzada entre plataformas e fechamento da rodada                                                 | Prompts para implementação Android      |
 
 Os Prompts 48 e 49 ficam na subpágina de extensões porque vêm antes delas (D2), mas valem também para o Android. Se o dono do projeto inverter a ordem em D2, eles continuam primeiro.
 
@@ -330,12 +330,12 @@ Os Prompts 48 e 49 ficam na subpágina de extensões porque vêm antes delas (D2
 
 ## 17. Pontos da rodada atual que afetam esta
 
-Levantados na revisão de 05/12/2026 e levados ao dono do projeto para decidir se os Prompts 35, 44 e 45 mudam antes de serem executados. O Prompt 47 confere o que foi feito.
+Levantados na revisão de 05/12/2026 e já aplicados aos prompts da rodada atual no mesmo dia (Decisão 31, versão 3.24.2). Na mesma revisão, a revisão final da documentação passou para o fim (Prompt 46) e a versão instalável virou os Prompts 43 a 45. O Prompt 47 confere se foi feito assim.
 
-- **Prompt 45 (Electron):** a cópia dos arquivos precisa incluir `dicionarios/` (Prompt 24), `docs/guide/` (Prompt 41) e `docs/img/`, e a troca dos endereços da CDN deve passar por um módulo único. Se o Prompt 45 fizer isso num script reutilizável (`scripts/package/`), o Prompt 48 fica menor.
-- **Prompt 45 (Electron):** carregar o app por um protocolo próprio (`protocol.handle`), e não por `file://`, para os módulos ES, os Workers e o `fetch` funcionarem. A extensão não tem esse problema (as páginas já têm origem própria).
-- **Prompt 44 (aviso de versão):** o `sw.js` chama `skipWaiting()` na instalação, então hoje não existe o estado `waiting` que o aviso usa. A extensão não registra o service worker, mas o TWA usa o do site.
-- **Prompt 35 (endereço):** renomear o repositório muda o caminho, não a origem (`joshpcbrrj.github.io`). A escolha do endereço define onde fica o `assetlinks.json` do TWA (D5).
+- **Prompt 44 (Electron):** a lista de arquivos copiados sai de `ARQUIVOS_APP`, mais `dicionarios/` (Prompt 24) e o que o app abre de `docs/guide/` (Prompt 41) e `docs/img/`, num script reutilizável (`scripts/package/`) que também baixa as bibliotecas conferindo o hash. A troca dos endereços da CDN fica na porta mínima `js/platform/` (`web.js` e `desktop.js`). Com isso, o Prompt 48 só amplia a porta e o script.
+- **Prompt 44 (Electron):** o app carrega por um protocolo próprio (`protocol.handle`), e não por `file://`, para os módulos ES, os Workers e o `fetch` funcionarem. A extensão não tem esse problema (as páginas já têm origem própria).
+- **Prompt 43 (aviso de versão):** o `skipWaiting()` sai do evento install e passa a ser chamado pela mensagem `SKIP_WAITING`, com recarga no `controllerchange`. Assim existe o estado `waiting` que o aviso usa. A extensão não registra o service worker, mas o TWA usa o do site.
+- **Prompt 35 (endereço):** renomear o repositório muda o caminho, não a origem (`joshpcbrrj.github.io`); domínio próprio muda a origem. A escolha do endereço define onde fica o `assetlinks.json` do TWA (D5).
 
 ## 18. Fontes consultadas (05/12/2026)
 

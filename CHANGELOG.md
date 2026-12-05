@@ -9,6 +9,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Novo `PLANO-EXTENSOES-ANDROID.md`: o plano da próxima rodada, com as extensões para Chrome e Firefox e o app para Android. É um plano para o futuro: nada dele é implementado antes de terminar a rodada atual (Prompt 46). O plano avalia a proposta que um colega deixou: mantém o app gratuito, sem conta e com os arquivos como fonte dos dados; usa os mesmos arquivos do site em todas as plataformas; propõe lembretes de revisão pelo calendário e uma agenda local opcional, sem conteúdo; e lista as decisões que o dono do projeto ainda precisa tomar.
 - O `CLAUDE.md` e o `PLANO-DE-MELHORIAS.md` apontam para o plano novo e avisam que ele só começa depois do Prompt 46.
+- Ajustes no plano da rodada atual (Decisão 31): a revisão final da documentação passou para o fim (Prompt 46) e gera de uma vez os arquivos do guia de uso; a versão instalável virou os Prompts 43 a 45. O aviso de versão nova vai esperar o clique da pessoa para trocar de versão, o instalador para computador vai reaproveitar a lista de arquivos do service worker e carregar o app por um protocolo próprio, e a escolha do endereço no rebrand considera o app Android.
+
+### Corrigido
+
+- O comentário do `sw.js` dizia que o app funciona offline. Agora diz que o site é online-first, como o resto da documentação.
+- O `PLANO-DE-MELHORIAS.md` citava os prompts antigos da prova de conceito do TTS (27 e 28); agora cita os Prompts 30 e 31.
 
 ## [3.24.1] - 2026-12-05
 
