@@ -1,7 +1,7 @@
 /**
  * PDF do Caderno de Estudos (fase P4a), gerado a partir do JSON.
  *
- * Estrutura: capa, sumário com links internos e uma sessão por página nova, com o
+ * Estrutura: capa, painel de estudo (P9b), sumário com links internos e uma sessão por página nova, com o
  * cabeçalho de revisão e o mesmo desenho de material dos PDFs avulsos. A numeração das
  * páginas é aplicada depois da geração completa. O JSON inteiro do Caderno vai nas
  * propriedades do documento (Keywords), com o marcador próprio do Caderno (P4c).
@@ -125,6 +125,38 @@ function desenharCapa(esc, conteudo, ref, avisos) {
   esc.y += link.altura;
 }
 
+/** Escreve um bloco de texto na posição atual, com quebra de página se preciso. */
+function escrever(esc, texto, estilo, depois = 1.5) {
+  const bloco = esc.bloco(texto, estilo);
+  esc.garantirEspaco(bloco.altura);
+  bloco.desenhar(MARGEM, esc.y);
+  esc.y += bloco.altura + depois;
+}
+
+/** Painel de estudo antes do sumário: as seções montadas em `montarPainel`. */
+function desenharPainel(esc, painel) {
+  esc.novaPagina();
+  escrever(esc, painel.titulo, { tamanho: 16, negrito: true, cor: COR.primaria }, 2);
+  escrever(esc, painel.situacaoEm, { tamanho: 12, negrito: true }, 1);
+  escrever(esc, painel.nota, { tamanho: 9, cor: COR.suave }, 5);
+  for (const secao of painel.secoes) {
+    escrever(
+      esc,
+      secao.titulo.toLocaleUpperCase(),
+      { tamanho: 10, negrito: true, cor: COR.primaria },
+      2
+    );
+    for (const [nome, valor] of secao.linhas) {
+      escrever(esc, `${nome}: ${valor}`, { tamanho: 11, cor: COR.texto });
+    }
+    for (const aviso of secao.avisos) {
+      escrever(esc, aviso, { tamanho: 11, negrito: true, cor: COR.primaria });
+    }
+    for (const nota of secao.notas) escrever(esc, nota, { tamanho: 9, cor: COR.suave });
+    esc.y += 4;
+  }
+}
+
 /** Prepara as entradas do sumário (medidas antes de desenhar). */
 function prepararSumario(esc, sessoes, ref) {
   return sessoes.map((sessao) => {
@@ -230,22 +262,25 @@ function desenharCabecalhoSessao(esc, sessao, ref) {
  * @param {object} [opcoes]
  * @param {Function} opcoes.jsPDF construtor do jsPDF (injetável para testes)
  * @param {Function|null} [opcoes.rasterizar] renderizador de texto não latino em imagem
- * @param {Date} [opcoes.hoje] data do rodapé
+ * @param {Date} [opcoes.hoje] data do rodapé e do painel de estudo ("Situação em")
  * @param {string} [opcoes.idiomaInterface] idioma dos rótulos
+ * @param {string} [opcoes.evento] lição nova ou editada (`EVENTOS_ESTUDO`), para o aviso
+ *   de revisões pendentes no painel
  * @returns {{doc: object, paginas: {id: string, numero: number, inicio: number, fim: number}[], avisos: string[]}}
  *   `paginas` é o mapa de páginas de cada sessão (usado pelo Gerenciar Caderno).
  */
 export function gerarDocumentoCaderno(
   caderno,
-  { jsPDF, rasterizar = criarRasterizador(), hoje = new Date(), idiomaInterface } = {}
+  { jsPDF, rasterizar = criarRasterizador(), hoje = new Date(), idiomaInterface, evento } = {}
 ) {
-  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface });
+  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface, hoje, evento });
   const ref = { idiomaInterface: conteudo.idiomaInterface };
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const esc = new Escritor(doc, rasterizar);
   const avisos = [];
 
   desenharCapa(esc, conteudo, ref, avisos);
+  desenharPainel(esc, conteudo.painel);
 
   // O sumário precisa das páginas iniciais: as páginas dele são reservadas agora e
   // preenchidas depois que todas as sessões forem desenhadas.
@@ -288,10 +323,15 @@ export function gerarDocumentoCaderno(
  */
 export async function exportarCadernoPdf(
   caderno,
-  { nomeArquivo, hoje = new Date(), idiomaInterface, carregarJsPDF = obterJsPDF } = {}
+  { nomeArquivo, hoje = new Date(), idiomaInterface, evento, carregarJsPDF = obterJsPDF } = {}
 ) {
   const jsPDF = await carregarJsPDF();
-  const { doc, avisos, paginas } = gerarDocumentoCaderno(caderno, { jsPDF, hoje, idiomaInterface });
+  const { doc, avisos, paginas } = gerarDocumentoCaderno(caderno, {
+    jsPDF,
+    hoje,
+    idiomaInterface,
+    evento,
+  });
   const nome = nomeArquivo || `${nomeBaseCaderno(caderno, hoje)}.pdf`;
   doc.save(nome);
   return { nome, avisos, paginas };

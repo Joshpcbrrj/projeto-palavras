@@ -3,6 +3,14 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.17.0] - 2026-12-05
+
+### Adicionado
+
+- Caderno de Estudos, painel de estudo no PDF e no EPUB (fase P9b): uma área de metadados antes do sumário, montada uma vez em `montarPainel`, com "Situação em <data de geração>", os dados do Caderno, a última revisão no app (com o aviso de que aberturas fora do app não são registradas), sequência atual, recorde, total de dias, "Estudo interrompido em", status, lições atrasadas e para hoje, próxima revisão e o aviso de revisões pendentes depois de lição nova ou editada. No PDF é uma página própria; no EPUB, o capítulo `painel.xhtml`, com entrada no sumário.
+- Lista "Cadernos abertos" da tela Revisar: "Hoje você precisa revisar X lições" (com as atrasadas) ou "Hoje não tem nada para revisar", sequência atual, recorde e status, calculados com a data de hoje.
+- Textos novos nos 8 idiomas da interface.
+
 ## [3.16.0] - 2026-12-05
 
 ### Adicionado

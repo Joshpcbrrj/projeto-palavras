@@ -11,6 +11,12 @@ import { formatarDataBR, slug, unicos } from '../core/utils.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
 import { FORMATO_CADERNO } from '../study/caderno.js';
+import {
+  mensagemRevisoesHoje,
+  recordeSequencia,
+  sequenciaAtual,
+  statusCaderno,
+} from '../study/caderno-estudo.js';
 import { ehArquivoEpub, lerArquivoEpub } from '../epub/importer.js';
 import { settings } from '../services/settings.js';
 import { contarPalavras, extrairFrases, extrairPalavras } from '../text/extract.js';
@@ -118,9 +124,15 @@ export class ReviewScreen {
     return html`${this.htmlCadernos()}${materiaisAbertos.length ? this.htmlListaMateriais() : ''}`;
   }
 
-  /** Cadernos abertos: por enquanto só as informações (consultar e revisar vêm na fase P6). */
+  /**
+   * Cadernos abertos: informações, revisões de hoje e sequência ao vivo, calculadas com a
+   * data de hoje e não com a data em que o arquivo foi gerado (consultar e revisar vêm na
+   * fase P6).
+   */
   htmlCadernos() {
     if (!cadernosAbertos.length) return '';
+    const hoje = new Date();
+    const dias = (rotulo, n) => (n === 1 ? `${rotulo}: 1 dia` : `${rotulo}: ${n} dias`);
     return html`
       <div class="cartao">
         <div class="secao__cabecalho">
@@ -150,6 +162,16 @@ export class ReviewScreen {
                   <span class="selo selo--neutro">Caderno de Estudos</span>
                   ${seloRevisao(statusRevisao({ revisarEm: proxima }))}
                 </p>
+                <div class="material__painel" data-painel-caderno>
+                  <p class="material__revisoes">
+                    <strong>${mensagemRevisoesHoje(caderno, { hoje })}</strong>
+                  </p>
+                  <p class="material__meta">
+                    <span>${dias('Sequência atual', sequenciaAtual(caderno, { hoje }))}</span> ·
+                    <span>${dias('Recorde', recordeSequencia(caderno))}</span>
+                  </p>
+                  <p class="material__meta">${statusCaderno(caderno, { hoje })}</p>
+                </div>
               </div>
             </li>`;
           })}

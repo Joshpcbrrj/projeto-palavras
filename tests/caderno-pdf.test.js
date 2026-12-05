@@ -257,12 +257,12 @@ describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
 });
 
 describe('PDF do Caderno', () => {
-  test('uma sessão: capa, sumário e sessão, com o mapa de páginas', async () => {
+  test('uma sessão: capa, painel, sumário e sessão, com o mapa de páginas', async () => {
     const { bytes, paginas, avisos } = gerar(cadernoCom(palavras));
     expect(avisos).toEqual([]);
-    expect(paginas).toEqual([expect.objectContaining({ numero: 1, inicio: 3, fim: 3 })]);
+    expect(paginas).toEqual([expect.objectContaining({ numero: 1, inicio: 4, fim: 4 })]);
     const pdf = await abrirPdf(bytes);
-    expect(pdf.numPages).toBe(3);
+    expect(pdf.numPages).toBe(4);
     const capa = await textoDaPagina(pdf, 1);
     for (const trecho of [
       'CADERNO DE ESTUDOS',
@@ -273,8 +273,9 @@ describe('PDF do Caderno', () => {
     ]) {
       expect(capa).toContain(trecho);
     }
-    expect(await textoDaPagina(pdf, 2)).toContain('Sumário');
-    const sessao = await textoDaPagina(pdf, 3);
+    expect(await textoDaPagina(pdf, 2)).toContain('Painel de estudo');
+    expect(await textoDaPagina(pdf, 3)).toContain('Sumário');
+    const sessao = await textoDaPagina(pdf, 4);
     for (const trecho of [
       'LIÇÃO 1',
       'Viagem',
@@ -306,7 +307,7 @@ describe('PDF do Caderno', () => {
   test('os links do sumário levam à página inicial de cada sessão', async () => {
     const { bytes, paginas } = gerar(cadernoCom(palavras, texto(150), frases));
     const pdf = await abrirPdf(bytes);
-    const anotacoes = await (await pdf.getPage(2)).getAnnotations();
+    const anotacoes = await (await pdf.getPage(3)).getAnnotations();
     const destinos = [];
     for (const anotacao of anotacoes.filter((a) => a.subtype === 'Link' && a.dest)) {
       const destino =
@@ -324,7 +325,7 @@ describe('PDF do Caderno', () => {
       titulo: `Sessão ${i + 1}`,
     }));
     const { paginas, doc } = gerar(cadernoCom(...sessoes));
-    expect(paginas[0].inicio).toBeGreaterThan(3);
+    expect(paginas[0].inicio).toBeGreaterThan(4);
     expect(doc.getNumberOfPages()).toBe(paginas.at(-1).fim);
   });
 
@@ -347,7 +348,8 @@ describe('PDF do Caderno', () => {
   test('rótulos no idioma escolhido', async () => {
     const { bytes } = gerar(cadernoCom(palavras), { idiomaInterface: 'en-US' });
     const pdf = await abrirPdf(bytes);
-    expect(await textoDaPagina(pdf, 2)).toContain('Contents');
+    expect(await textoDaPagina(pdf, 2)).toContain('Study panel');
+    expect(await textoDaPagina(pdf, 3)).toContain('Contents');
   });
 
   test('imagem de capa válida é usada; corrompida gera aviso e capa padrão', async () => {

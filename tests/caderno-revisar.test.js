@@ -20,6 +20,7 @@ const { toast } = await import('../js/ui/toast.js');
 const { IDIOMAS_INTERFACE } = await import('../js/config.js');
 const { aplicarIdiomaInterface, traduzir } = await import('../js/services/i18n.js');
 const { PALAVRA_ANTIGA } = await import('./helpers/licao.js');
+const { STATUS_CADERNO } = await import('../js/study/caderno-estudo.js');
 
 let raiz;
 
@@ -118,6 +119,60 @@ describe('Cadernos abertos', () => {
     } finally {
       aplicarIdiomaInterface('pt-BR');
     }
+  });
+
+  describe('painel ao abrir o Caderno, com a data de hoje', () => {
+    // Estudo em 3 e 4 de dezembro; lições com revisão em 4 e 5 de dezembro.
+    const abrirEm = async (hoje) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(hoje);
+      escolher('#entradaArquivos', [arquivoJson(caderno)]);
+      await vi.waitFor(() => expect(raiz.querySelector('[data-painel-caderno]')).not.toBeNull());
+      return raiz.querySelector('[data-painel-caderno]').textContent.replace(/\s+/g, ' ');
+    };
+    afterEach(() => vi.useRealTimers());
+
+    test('sem revisões para hoje', async () => {
+      const texto = await abrirEm(new Date(2026, 11, 3, 10));
+      expect(texto).toContain('Hoje não tem nada para revisar');
+      expect(texto).toContain('Sequência atual: 1 dia');
+      expect(texto).toContain('Recorde: 2 dias');
+      expect(texto).toContain(STATUS_CADERNO.estudouSemPendentes);
+    });
+
+    test('com uma revisão para hoje e a sequência ao vivo', async () => {
+      const texto = await abrirEm(new Date(2026, 11, 5, 10));
+      expect(texto).toContain('Hoje você precisa revisar 2 lições, 1 delas atrasada');
+      expect(texto).toContain('Sequência atual: 2 dias');
+      expect(texto).toContain(STATUS_CADERNO.semEstudoComAtrasadas);
+    });
+
+    test('com atrasadas e a sequência zerada', async () => {
+      const texto = await abrirEm(new Date(2026, 11, 9, 10));
+      expect(texto).toContain('Hoje você precisa revisar 2 lições, 2 delas atrasadas');
+      expect(texto).toContain('Sequência atual: 0 dias');
+      expect(texto).toContain('Recorde: 2 dias');
+    });
+
+    test('o painel é traduzido nos oito idiomas', async () => {
+      await abrirEm(new Date(2026, 11, 5, 10));
+      try {
+        for (const idioma of Object.keys(IDIOMAS_INTERFACE)) {
+          aplicarIdiomaInterface(idioma);
+          const texto = raiz.querySelector('[data-painel-caderno]').textContent;
+          for (const original of [
+            'Hoje você precisa revisar 2 lições, 1 delas atrasada',
+            'Sequência atual: 2 dias',
+            'Recorde: 2 dias',
+            STATUS_CADERNO.semEstudoComAtrasadas,
+          ]) {
+            expect(texto, idioma).toContain(traduzir(original, idioma));
+          }
+        }
+      } finally {
+        aplicarIdiomaInterface('pt-BR');
+      }
+    });
   });
 
   test('limpar cadernos esvazia só a lista de cadernos', async () => {
