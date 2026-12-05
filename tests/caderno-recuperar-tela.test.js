@@ -198,3 +198,16 @@ test('os textos da recuperação estão nos oito idiomas, com os mesmos marcador
     }
   }
 });
+
+test('clicar fora do diálogo fecha sem escolher', async () => {
+  const resposta = escolherDialogo({ titulo: 'T', botoes: [{ valor: 'ok', rotulo: 'OK' }] });
+  const d = document.querySelector('dialog');
+  if (typeof d.close !== 'function') {
+    d.close = (valor) => {
+      d.returnValue = valor;
+      d.dispatchEvent(new Event('close'));
+    };
+  }
+  d.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  expect(await resposta).toBeNull();
+});

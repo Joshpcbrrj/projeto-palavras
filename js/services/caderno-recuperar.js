@@ -54,7 +54,7 @@ export async function refazerJsonDoCaderno(
   } = {}
 ) {
   const bytes = new Uint8Array(await lerBytesDoArquivo(arquivo));
-  if (/\.epub$/i.test(arquivo.name || '')) {
+  if (/\.epub$/i.test(arquivo.name)) {
     const { unzipSync } = await carregarZip();
     return recuperarCadernoEpub(bytes, { unzipSync, hoje, copiaQuebrada, idioma });
   }

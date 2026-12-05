@@ -505,7 +505,7 @@ export function montarCadernoRecuperado(
   const idiomaPerdas = idioma || idiomaInterface;
   const em = (texto, valores = {}) => formatar(texto, valores, idiomaPerdas);
   const perdas = [...extraido.perdas.map((p) => em(p.texto, p.valores))];
-  const idiomaCaderno = extraido.idioma || 'en-US';
+  const idiomaCaderno = IDIOMAS[extraido.idioma] ? extraido.idioma : 'en-US';
   const dataHoje = dataISO(hoje);
 
   const sessoes = [];
@@ -587,10 +587,10 @@ export function montarCadernoRecuperado(
     formato: FORMATO_CADERNO,
     versao: VERSAO_CADERNO,
     // O JSON refeito é uma nova versão do Caderno.
-    versaoConteudo: (extraido.identificacao?.versaoConteudo || 0) + 1,
+    versaoConteudo: extraido.identificacao.versaoConteudo + 1,
     id: extraido.identificacao.id,
     titulo,
-    idioma: IDIOMAS[extraido.idioma] ? extraido.idioma : idiomaCaderno,
+    idioma: idiomaCaderno,
     ...(extraido.criador ? { criador: extraido.criador } : {}),
     ...(extraido.imagemCapa ? { imagemCapa: extraido.imagemCapa } : {}),
     dataCriacao: dataCriacao <= dataHoje ? dataCriacao : dataHoje,

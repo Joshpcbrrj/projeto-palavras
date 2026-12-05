@@ -13,13 +13,18 @@ import * as fflate from 'fflate';
 import { JSDOM } from 'jsdom';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
 import { gerarEpubCaderno } from '../js/epub/caderno.js';
 import { extrairCadernoEpub, recuperarCadernoEpub } from '../js/epub/caderno-recuperar.js';
 import { gerarDocumentoCaderno } from '../js/pdf/caderno.js';
 import { extrairCadernoPdf, recuperarCadernoPdf } from '../js/pdf/caderno-recuperar.js';
-import { AVISOS_COPIA_QUEBRADA, criarNovoCaderno, validarCaderno } from '../js/study/caderno.js';
+import {
+  AVISOS_COPIA_QUEBRADA,
+  criarNovoCaderno,
+  incrementarSessao,
+  validarCaderno,
+} from '../js/study/caderno.js';
 import {
   ErroRecuperacao,
   INTERFACES_SEM_RECUPERACAO_PDF,
@@ -34,6 +39,8 @@ import { traduzir } from '../js/services/i18n.js';
 import { HOJE_RECUPERAR, cadernoCompleto, medirFidelidade } from './helpers/caderno-recuperar.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
+// O pdf.js fica mais lento com a cobertura ligada (CI).
+vi.setConfig({ testTimeout: 30000 });
 
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -259,6 +266,25 @@ describe('recusas', () => {
     );
   });
 
+  test('PDF com rótulos de lição, mas sem a identificação do Caderno', async () => {
+    const doc = new jsPDF();
+    doc.text('LIÇÃO 1 · PALAVRAS', 20, 20);
+    doc.text('CADERNO DE ESTUDOS', 20, 40);
+    expect(await motivoDoErro(doPdf(new Uint8Array(doc.output('arraybuffer'))))).toBe(
+      'naoReconhecido'
+    );
+  });
+
+  test('capa em formato que o app não reabre fica de fora', () => {
+    const bytes = epubAlterado((arquivos, texto) => {
+      const capa = Object.keys(arquivos).find((c) => /capa\.xhtml$/.test(c));
+      arquivos[capa] = fflate.strToU8(
+        texto(capa).replace(/<body([^>]*)>/, '<body$1><img src="capa.gif" alt=""/>')
+      );
+    });
+    expect(doEpub(bytes).caderno.imagemCapa).toBeUndefined();
+  });
+
   test('arquivos corrompidos', async () => {
     const lixo = new TextEncoder().encode('isto não é um arquivo');
     expect(await motivoDoErro(doPdf(lixo))).toBe('naoReconhecido');
@@ -274,6 +300,31 @@ describe('recusas', () => {
       'c.opf': fflate.strToU8('<?xml version="1.0"?><package><manifest/><spine/></package>'),
     });
     expect(await motivoDoErro(Promise.resolve().then(() => doEpub(vazio)))).toBe('naoReconhecido');
+  });
+
+  /** EPUB do app com os arquivos alterados à mão. */
+  function epubAlterado(alterar) {
+    const arquivos = fflate.unzipSync(epubDoCaderno());
+    const texto = (caminho) => new TextDecoder().decode(arquivos[caminho]);
+    alterar(arquivos, texto);
+    return fflate.zipSync(arquivos);
+  }
+
+  test('EPUB sem os capítulos das lições', async () => {
+    const bytes = epubAlterado((arquivos, texto) => {
+      const opf = Object.keys(arquivos).find((c) => c.endsWith('.opf'));
+      arquivos[opf] = fflate.strToU8(texto(opf).replace(/<itemref idref="sessao[^>]*>/g, ''));
+    });
+    expect(await motivoDoErro(Promise.resolve().then(() => doEpub(bytes)))).toBe('naoReconhecido');
+  });
+
+  test('EPUB com um capítulo quebrado: as outras lições voltam', () => {
+    const bytes = epubAlterado((arquivos) => {
+      const capitulo = Object.keys(arquivos).find((c) => /sessao-1\.xhtml$/.test(c));
+      arquivos[capitulo] = fflate.strToU8('<html><p>sem corpo & quebrado');
+    });
+    const { resumo } = doEpub(bytes);
+    expect(resumo).toMatchObject({ licoes: 4, total: 4 });
   });
 
   test('lição sem cabeçalho reconhecido não entra no Caderno refeito', () => {
@@ -380,4 +431,59 @@ describe('serviço da tela', () => {
     expect(resultado.perdas[0]).toBe(traduzir(PERDAS_SEMPRE[0], 'es-ES'));
     expect(resultado.caderno.copiaQuebradaEm).toBe('2026-12-05');
   });
+});
+
+describe('Caderno com capa, títulos de seção, detalhes longos e dias antigos', () => {
+  const longo =
+    'A long context sentence that keeps going and going so that the line has to wrap onto another line in both formats.';
+  let variado = criarNovoCaderno(
+    { titulo: 'Viagem longa', idioma: 'en-US', criador: 'Bia', imagemCapa: PIXEL },
+    {
+      conteudo: {
+        tipo: TIPOS.PALAVRAS,
+        idioma: 'en-US',
+        titulo: 'Detalhes',
+        itens: ['journey', 'platform'],
+        contextos: [longo, ''],
+        significados: ['viagem', 'plataforma'],
+      },
+    },
+    { hoje: new Date(2026, 11, 1) }
+  );
+  variado = incrementarSessao(
+    variado,
+    {
+      conteudo: {
+        tipo: TIPOS.TEXTO,
+        idioma: 'en-US',
+        titulo: 'Com seções',
+        texto:
+          'We arrived at the station early.\nThe Journey\nThe train left at noon and the trip was long.',
+        traducao:
+          'Chegamos cedo à estação.\nA Viagem\nO trem saiu ao meio-dia e a viagem foi longa.',
+      },
+    },
+    { hoje: new Date(2026, 11, 2) }
+  );
+  variado = validarCaderno({
+    ...variado,
+    dataCriacao: '2026-01-05',
+    diasEstudo: ['2026-01-05', '2026-03-10', ...variado.diasEstudo],
+  });
+
+  test.each(['EPUB', 'PDF'])(
+    '%s: títulos de seção, detalhes longos e dias antigos',
+    async (formato) => {
+      const { caderno: refeito, perdas } =
+        formato === 'EPUB' ? doEpub(epubDoCaderno(variado)) : await doPdf(pdfDoCaderno(variado));
+      // O dia 10/03 fica antes do calendário e se perde; o da criação é garantido.
+      expect(medirFidelidade(variado, refeito).diferentes).toEqual(['caderno.diasEstudo']);
+      expect(refeito.diasEstudo).toEqual(variado.diasEstudo.filter((d) => d !== '2026-03-10'));
+      expect(perdas).toContain(PERDAS.dias.replace('{total}', '4').replace('{n}', '3'));
+      expect(refeito.criador).toBe('Bia');
+      // No EPUB a capa volta; no PDF ela entra na lista de perdas.
+      if (formato === 'EPUB') expect(refeito.imagemCapa).toBe(variado.imagemCapa);
+      else expect(refeito.imagemCapa).toBeUndefined();
+    }
+  );
 });
