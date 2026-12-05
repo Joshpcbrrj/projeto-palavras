@@ -3,6 +3,14 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.15.0] - 2026-12-04
+
+### Alterado
+
+- O Caderno de Estudos passa a chamar cada parte de "Lição" no lugar de "Sessão" (Decisão 10), nos oito idiomas: capa e cabeçalhos do PDF e do EPUB ("LIÇÃO 1 · PALAVRAS", "Lições: 2"), lista "Cadernos abertos" da tela Revisar ("2 lições") e mensagens de validação do Caderno. Em inglês "Lesson", em espanhol "Lección", em francês "Leçon", em italiano "Lezione", em russo "Урок", em japonês "レッスン" e em chinês "课". O cabeçalho segue a ordem de cada idioma: em chinês fica "第 1 课".
+- A legenda de revisão dos PDFs e EPUBs, avulsos e do Caderno, passa a dizer "itens destacados precisam de atenção na próxima revisão." no lugar de "na próxima sessão.".
+- Os dados e o comportamento não mudam: o formato do Caderno continua na versão 1, com o campo `sessoes`, e os capítulos do EPUB continuam `sessao-N.xhtml`. Nos materiais avulsos, "sessão" continua no sentido do tempo de estudo ("Sessão encerrada").
+
 ## [3.14.0] - 2026-12-04
 
 Publica para quem tem o app instalado o que entrou na `main` desde a 3.13.1 (PRs #30 a #32).

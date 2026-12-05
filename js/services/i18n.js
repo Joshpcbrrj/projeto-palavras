@@ -1647,8 +1647,8 @@ const ROTULOS_PDF = {
     'Lembrei sem consultar': 'Recalled without looking',
     'Preciso revisar novamente': 'Need to review again',
     Licença: 'License',
-    'itens destacados precisam de atenção na próxima sessão.':
-      'highlighted items need attention in the next session.',
+    'itens destacados precisam de atenção na próxima revisão.':
+      'highlighted items need attention in the next review.',
     'Os parágrafos e títulos estão na mesma ordem do texto original.':
       'Paragraphs and headings follow the same order as the original text.',
     'Os números seguem a mesma ordem da lista original.':
@@ -1671,8 +1671,8 @@ const ROTULOS_PDF = {
     'Lembrei sem consultar': 'Lo recordé sin consultar',
     'Preciso revisar novamente': 'Necesito repasarlo de nuevo',
     Licença: 'Licencia',
-    'itens destacados precisam de atenção na próxima sessão.':
-      'los elementos resaltados necesitan atención en la próxima sesión.',
+    'itens destacados precisam de atenção na próxima revisão.':
+      'los elementos resaltados necesitan atención en el próximo repaso.',
     'Os parágrafos e títulos estão na mesma ordem do texto original.':
       'Los párrafos y títulos siguen el mismo orden que el texto original.',
     'Os números seguem a mesma ordem da lista original.':
@@ -1696,8 +1696,8 @@ const ROTULOS_PDF = {
     'Lembrei sem consultar': 'Retenu sans consulter',
     'Preciso revisar novamente': 'Je dois réviser à nouveau',
     Licença: 'Licence',
-    'itens destacados precisam de atenção na próxima sessão.':
-      'les éléments mis en évidence nécessitent votre attention lors de la prochaine session.',
+    'itens destacados precisam de atenção na próxima revisão.':
+      'les éléments mis en évidence nécessitent votre attention lors de la prochaine révision.',
     'Os parágrafos e títulos estão na mesma ordem do texto original.':
       'Les paragraphes et les titres suivent le même ordre que le texte original.',
     'Os números seguem a mesma ordem da lista original.':
@@ -1721,8 +1721,8 @@ const ROTULOS_PDF = {
     'Lembrei sem consultar': '見ずに思い出せた',
     'Preciso revisar novamente': 'もう一度復習する必要がある',
     Licença: 'ライセンス',
-    'itens destacados precisam de atenção na próxima sessão.':
-      'ハイライトされた項目は次回の学習で確認してください。',
+    'itens destacados precisam de atenção na próxima revisão.':
+      'ハイライトされた項目は次回の復習で確認してください。',
     'Os parágrafos e títulos estão na mesma ordem do texto original.':
       '段落と見出しは元の文章と同じ順序です。',
     'Os números seguem a mesma ordem da lista original.': '番号は元のリストと同じ順序です。',
@@ -1745,7 +1745,8 @@ const ROTULOS_PDF = {
     'Lembrei sem consultar': '未查看提示也能记起',
     'Preciso revisar novamente': '需要再次复习',
     Licença: '许可',
-    'itens destacados precisam de atenção na próxima sessão.': '高亮项目需要在下次学习时重点复习。',
+    'itens destacados precisam de atenção na próxima revisão.':
+      '高亮项目需要在下次复习时重点关注。',
     'Os parágrafos e títulos estão na mesma ordem do texto original.': '段落和标题顺序与原文相同。',
     'Os números seguem a mesma ordem da lista original.': '编号顺序与原列表相同。',
     'Checklist da revisão — marque durante o estudo': '复习清单 — 学习时勾选',
@@ -1765,8 +1766,8 @@ const ROTULOS_PDF = {
     'Lembrei sem consultar': 'Вспомнил(а) без подсказки',
     'Preciso revisar novamente': 'Нужно повторить ещё раз',
     Licença: 'Лицензия',
-    'itens destacados precisam de atenção na próxima sessão.':
-      'выделенные материалы требуют внимания на следующем занятии.',
+    'itens destacados precisam de atenção na próxima revisão.':
+      'выделенные материалы требуют внимания при следующем повторении.',
     'Os parágrafos e títulos estão na mesma ordem do texto original.':
       'Абзацы и заголовки расположены в том же порядке, что и в исходном тексте.',
     'Os números seguem a mesma ordem da lista original.':
@@ -1790,8 +1791,8 @@ const ROTULOS_PDF = {
     'Lembrei sem consultar': 'Ho ricordato senza consultare',
     'Preciso revisar novamente': 'Devo ripassare di nuovo',
     Licença: 'Licenza',
-    'itens destacados precisam de atenção na próxima sessão.':
-      'gli elementi evidenziati richiedono attenzione nella prossima sessione.',
+    'itens destacados precisam de atenção na próxima revisão.':
+      'gli elementi evidenziati richiedono attenzione nel prossimo ripasso.',
     'Os parágrafos e títulos estão na mesma ordem do texto original.':
       'I paragrafi e i titoli seguono lo stesso ordine del testo originale.',
     'Os números seguem a mesma ordem da lista original.':
@@ -5261,8 +5262,8 @@ const ROTULOS_CADERNO = {
     'Criado em': 'Created on',
     'Atualizado em': 'Updated on',
     'Versão do conteúdo': 'Content version',
-    Sessões: 'Sessions',
-    Sessão: 'Session',
+    Lições: 'Lessons',
+    'Lição {n}': 'Lesson {n}',
     Etapa: 'Stage',
     Intervalo: 'Interval',
     dia: 'day',
@@ -5270,8 +5271,8 @@ const ROTULOS_CADERNO = {
     Capa: 'Cover',
     'Cadernos abertos ({n})': 'Open notebooks ({n})',
     'Limpar cadernos': 'Clear notebooks',
-    '{n} sessões': '{n} sessions',
-    '1 sessão': '1 session',
+    '{n} lições': '{n} lessons',
+    '1 lição': '1 lesson',
     'Versão {n}': 'Version {n}',
     'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
       'The cover image could not be used. The PDF was created with the default cover.',
@@ -5289,12 +5290,12 @@ const ROTULOS_CADERNO = {
     'O idioma do Caderno não é suportado.': 'The notebook language is not supported.',
     'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
       'The cover image must be PNG, JPEG or WebP, up to 2 MB.',
-    'O Caderno precisa ter pelo menos uma sessão.': 'The notebook must have at least one session.',
-    'O Caderno chegou ao limite de 500 sessões.':
-      'The notebook has reached the limit of 500 sessions.',
-    'A sessão do Caderno está incompleta ou corrompida.':
-      'The notebook session is incomplete or corrupted.',
-    'O conteúdo da sessão está vazio ou corrompido.': 'The session content is empty or corrupted.',
+    'O Caderno precisa ter pelo menos uma lição.': 'The notebook must have at least one lesson.',
+    'O Caderno chegou ao limite de 500 lições.':
+      'The notebook has reached the limit of 500 lessons.',
+    'A lição do Caderno está incompleta ou corrompida.':
+      'The notebook lesson is incomplete or corrupted.',
+    'O conteúdo da lição está vazio ou corrompido.': 'The lesson content is empty or corrupted.',
     'Data inválida. Use o formato AAAA-MM-DD.': 'Invalid date. Use the YYYY-MM-DD format.',
     'Etapa de revisão inválida.': 'Invalid review stage.',
     'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -5307,8 +5308,8 @@ const ROTULOS_CADERNO = {
     'Criado em': 'Creado el',
     'Atualizado em': 'Actualizado el',
     'Versão do conteúdo': 'Versión del contenido',
-    Sessões: 'Sesiones',
-    Sessão: 'Sesión',
+    Lições: 'Lecciones',
+    'Lição {n}': 'Lección {n}',
     Etapa: 'Etapa',
     Intervalo: 'Intervalo',
     dia: 'día',
@@ -5316,8 +5317,8 @@ const ROTULOS_CADERNO = {
     Capa: 'Portada',
     'Cadernos abertos ({n})': 'Cuadernos abiertos ({n})',
     'Limpar cadernos': 'Limpiar cuadernos',
-    '{n} sessões': '{n} sesiones',
-    '1 sessão': '1 sesión',
+    '{n} lições': '{n} lecciones',
+    '1 lição': '1 lección',
     'Versão {n}': 'Versión {n}',
     'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
       'No se pudo usar la imagen de portada. El PDF se generó con la portada predeterminada.',
@@ -5335,12 +5336,12 @@ const ROTULOS_CADERNO = {
     'O idioma do Caderno não é suportado.': 'El idioma del cuaderno no es compatible.',
     'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
       'La imagen de portada debe ser PNG, JPEG o WebP de hasta 2 MB.',
-    'O Caderno precisa ter pelo menos uma sessão.': 'El cuaderno debe tener al menos una sesión.',
-    'O Caderno chegou ao limite de 500 sessões.': 'El cuaderno llegó al límite de 500 sesiones.',
-    'A sessão do Caderno está incompleta ou corrompida.':
-      'La sesión del cuaderno está incompleta o dañada.',
-    'O conteúdo da sessão está vazio ou corrompido.':
-      'El contenido de la sesión está vacío o dañado.',
+    'O Caderno precisa ter pelo menos uma lição.': 'El cuaderno debe tener al menos una lección.',
+    'O Caderno chegou ao limite de 500 lições.': 'El cuaderno llegó al límite de 500 lecciones.',
+    'A lição do Caderno está incompleta ou corrompida.':
+      'La lección del cuaderno está incompleta o dañada.',
+    'O conteúdo da lição está vazio ou corrompido.':
+      'El contenido de la lección está vacío o dañado.',
     'Data inválida. Use o formato AAAA-MM-DD.': 'Fecha no válida. Usa el formato AAAA-MM-DD.',
     'Etapa de revisão inválida.': 'Etapa de repaso no válida.',
     'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -5353,8 +5354,8 @@ const ROTULOS_CADERNO = {
     'Criado em': 'Créé le',
     'Atualizado em': 'Mis à jour le',
     'Versão do conteúdo': 'Version du contenu',
-    Sessões: 'Séances',
-    Sessão: 'Séance',
+    Lições: 'Leçons',
+    'Lição {n}': 'Leçon {n}',
     Etapa: 'Étape',
     Intervalo: 'Intervalle',
     dia: 'jour',
@@ -5362,8 +5363,8 @@ const ROTULOS_CADERNO = {
     Capa: 'Couverture',
     'Cadernos abertos ({n})': 'Cahiers ouverts ({n})',
     'Limpar cadernos': 'Vider les cahiers',
-    '{n} sessões': '{n} séances',
-    '1 sessão': '1 séance',
+    '{n} lições': '{n} leçons',
+    '1 lição': '1 leçon',
     'Versão {n}': 'Version {n}',
     'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
       "L'image de couverture n'a pas pu être utilisée. Le PDF a été créé avec la couverture par défaut.",
@@ -5381,12 +5382,12 @@ const ROTULOS_CADERNO = {
     'O idioma do Caderno não é suportado.': "La langue du cahier n'est pas prise en charge.",
     'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
       "L'image de couverture doit être en PNG, JPEG ou WebP, jusqu'à 2 Mo.",
-    'O Caderno precisa ter pelo menos uma sessão.': 'Le cahier doit contenir au moins une séance.',
-    'O Caderno chegou ao limite de 500 sessões.': 'Le cahier a atteint la limite de 500 séances.',
-    'A sessão do Caderno está incompleta ou corrompida.':
-      'La séance du cahier est incomplète ou endommagée.',
-    'O conteúdo da sessão está vazio ou corrompido.':
-      'Le contenu de la séance est vide ou endommagé.',
+    'O Caderno precisa ter pelo menos uma lição.': 'Le cahier doit contenir au moins une leçon.',
+    'O Caderno chegou ao limite de 500 lições.': 'Le cahier a atteint la limite de 500 leçons.',
+    'A lição do Caderno está incompleta ou corrompida.':
+      'La leçon du cahier est incomplète ou endommagée.',
+    'O conteúdo da lição está vazio ou corrompido.':
+      'Le contenu de la leçon est vide ou endommagé.',
     'Data inválida. Use o formato AAAA-MM-DD.': 'Date invalide. Utilisez le format AAAA-MM-JJ.',
     'Etapa de revisão inválida.': 'Étape de révision invalide.',
     'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -5399,8 +5400,8 @@ const ROTULOS_CADERNO = {
     'Criado em': '作成日',
     'Atualizado em': '更新日',
     'Versão do conteúdo': '内容のバージョン',
-    Sessões: 'セッション数',
-    Sessão: 'セッション',
+    Lições: 'レッスン数',
+    'Lição {n}': 'レッスン {n}',
     Etapa: '段階',
     Intervalo: '間隔',
     dia: '日',
@@ -5408,8 +5409,8 @@ const ROTULOS_CADERNO = {
     Capa: '表紙',
     'Cadernos abertos ({n})': '開いているノート（{n}）',
     'Limpar cadernos': 'ノートをクリア',
-    '{n} sessões': '{n} セッション',
-    '1 sessão': '1 セッション',
+    '{n} lições': '{n} レッスン',
+    '1 lição': '1 レッスン',
     'Versão {n}': 'バージョン {n}',
     'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
       '表紙の画像を使用できませんでした。PDF は標準の表紙で作成されました。',
@@ -5427,12 +5428,12 @@ const ROTULOS_CADERNO = {
     'O idioma do Caderno não é suportado.': 'ノートの言語はサポートされていません。',
     'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
       '表紙の画像は 2 MB までの PNG、JPEG、WebP にしてください。',
-    'O Caderno precisa ter pelo menos uma sessão.':
-      'ノートには少なくとも 1 つのセッションが必要です。',
-    'O Caderno chegou ao limite de 500 sessões.': 'ノートのセッション数が上限の 500 に達しました。',
-    'A sessão do Caderno está incompleta ou corrompida.':
-      'ノートのセッションが不完全か、破損しています。',
-    'O conteúdo da sessão está vazio ou corrompido.': 'セッションの内容が空か、破損しています。',
+    'O Caderno precisa ter pelo menos uma lição.':
+      'ノートには少なくとも 1 つのレッスンが必要です。',
+    'O Caderno chegou ao limite de 500 lições.': 'ノートのレッスン数が上限の 500 に達しました。',
+    'A lição do Caderno está incompleta ou corrompida.':
+      'ノートのレッスンが不完全か、破損しています。',
+    'O conteúdo da lição está vazio ou corrompido.': 'レッスンの内容が空か、破損しています。',
     'Data inválida. Use o formato AAAA-MM-DD.':
       '日付が無効です。YYYY-MM-DD の形式を使ってください。',
     'Etapa de revisão inválida.': '復習の段階が無効です。',
@@ -5446,8 +5447,8 @@ const ROTULOS_CADERNO = {
     'Criado em': '创建于',
     'Atualizado em': '更新于',
     'Versão do conteúdo': '内容版本',
-    Sessões: '学习次数',
-    Sessão: '学习',
+    Lições: '课数',
+    'Lição {n}': '第 {n} 课',
     Etapa: '阶段',
     Intervalo: '间隔',
     dia: '天',
@@ -5455,8 +5456,8 @@ const ROTULOS_CADERNO = {
     Capa: '封面',
     'Cadernos abertos ({n})': '已打开的笔记本（{n}）',
     'Limpar cadernos': '清空笔记本',
-    '{n} sessões': '{n} 次学习',
-    '1 sessão': '1 次学习',
+    '{n} lições': '{n} 课',
+    '1 lição': '1 课',
     'Versão {n}': '版本 {n}',
     'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
       '无法使用封面图片。PDF 已使用默认封面生成。',
@@ -5473,10 +5474,10 @@ const ROTULOS_CADERNO = {
     'O idioma do Caderno não é suportado.': '不支持该笔记本的语言。',
     'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
       '封面图片必须是 PNG、JPEG 或 WebP，且不超过 2 MB。',
-    'O Caderno precisa ter pelo menos uma sessão.': '笔记本至少需要一次学习。',
-    'O Caderno chegou ao limite de 500 sessões.': '笔记本已达到 500 次学习的上限。',
-    'A sessão do Caderno está incompleta ou corrompida.': '笔记本中的学习记录不完整或已损坏。',
-    'O conteúdo da sessão está vazio ou corrompido.': '学习内容为空或已损坏。',
+    'O Caderno precisa ter pelo menos uma lição.': '笔记本至少需要一课。',
+    'O Caderno chegou ao limite de 500 lições.': '笔记本已达到 500 课的上限。',
+    'A lição do Caderno está incompleta ou corrompida.': '笔记本中的课不完整或已损坏。',
+    'O conteúdo da lição está vazio ou corrompido.': '课的内容为空或已损坏。',
     'Data inválida. Use o formato AAAA-MM-DD.': '日期无效。请使用 YYYY-MM-DD 格式。',
     'Etapa de revisão inválida.': '复习阶段无效。',
     'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -5489,8 +5490,8 @@ const ROTULOS_CADERNO = {
     'Criado em': 'Создано',
     'Atualizado em': 'Обновлено',
     'Versão do conteúdo': 'Версия содержания',
-    Sessões: 'Занятия',
-    Sessão: 'Занятие',
+    Lições: 'Уроки',
+    'Lição {n}': 'Урок {n}',
     Etapa: 'Этап',
     Intervalo: 'Интервал',
     dia: 'день',
@@ -5498,8 +5499,8 @@ const ROTULOS_CADERNO = {
     Capa: 'Обложка',
     'Cadernos abertos ({n})': 'Открытые тетради ({n})',
     'Limpar cadernos': 'Очистить тетради',
-    '{n} sessões': 'Занятий: {n}',
-    '1 sessão': '1 занятие',
+    '{n} lições': 'Уроков: {n}',
+    '1 lição': '1 урок',
     'Versão {n}': 'Версия {n}',
     'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
       'Не удалось использовать изображение обложки. PDF создан со стандартной обложкой.',
@@ -5517,11 +5518,10 @@ const ROTULOS_CADERNO = {
     'O idioma do Caderno não é suportado.': 'Язык тетради не поддерживается.',
     'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
       'Обложка должна быть в формате PNG, JPEG или WebP, не более 2 МБ.',
-    'O Caderno precisa ter pelo menos uma sessão.': 'В тетради должно быть хотя бы одно занятие.',
-    'O Caderno chegou ao limite de 500 sessões.': 'В тетради достигнут предел в 500 занятий.',
-    'A sessão do Caderno está incompleta ou corrompida.':
-      'Занятие тетради неполное или повреждено.',
-    'O conteúdo da sessão está vazio ou corrompido.': 'Содержимое занятия пустое или повреждено.',
+    'O Caderno precisa ter pelo menos uma lição.': 'В тетради должен быть хотя бы один урок.',
+    'O Caderno chegou ao limite de 500 lições.': 'В тетради достигнут предел в 500 уроков.',
+    'A lição do Caderno está incompleta ou corrompida.': 'Урок тетради неполный или повреждён.',
+    'O conteúdo da lição está vazio ou corrompido.': 'Содержимое урока пустое или повреждено.',
     'Data inválida. Use o formato AAAA-MM-DD.': 'Неверная дата. Используйте формат ГГГГ-ММ-ДД.',
     'Etapa de revisão inválida.': 'Неверный этап повторения.',
     'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -5534,8 +5534,8 @@ const ROTULOS_CADERNO = {
     'Criado em': 'Creato il',
     'Atualizado em': 'Aggiornato il',
     'Versão do conteúdo': 'Versione del contenuto',
-    Sessões: 'Sessioni',
-    Sessão: 'Sessione',
+    Lições: 'Lezioni',
+    'Lição {n}': 'Lezione {n}',
     Etapa: 'Fase',
     Intervalo: 'Intervallo',
     dia: 'giorno',
@@ -5543,8 +5543,8 @@ const ROTULOS_CADERNO = {
     Capa: 'Copertina',
     'Cadernos abertos ({n})': 'Quaderni aperti ({n})',
     'Limpar cadernos': 'Svuota quaderni',
-    '{n} sessões': '{n} sessioni',
-    '1 sessão': '1 sessione',
+    '{n} lições': '{n} lezioni',
+    '1 lição': '1 lezione',
     'Versão {n}': 'Versione {n}',
     'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
       "Non è stato possibile usare l'immagine di copertina. Il PDF è stato creato con la copertina predefinita.",
@@ -5562,13 +5562,13 @@ const ROTULOS_CADERNO = {
     'O idioma do Caderno não é suportado.': 'La lingua del quaderno non è supportata.',
     'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
       "L'immagine di copertina deve essere PNG, JPEG o WebP fino a 2 MB.",
-    'O Caderno precisa ter pelo menos uma sessão.': 'Il quaderno deve avere almeno una sessione.',
-    'O Caderno chegou ao limite de 500 sessões.':
-      'Il quaderno ha raggiunto il limite di 500 sessioni.',
-    'A sessão do Caderno está incompleta ou corrompida.':
-      'La sessione del quaderno è incompleta o danneggiata.',
-    'O conteúdo da sessão está vazio ou corrompido.':
-      'Il contenuto della sessione è vuoto o danneggiato.',
+    'O Caderno precisa ter pelo menos uma lição.': 'Il quaderno deve avere almeno una lezione.',
+    'O Caderno chegou ao limite de 500 lições.':
+      'Il quaderno ha raggiunto il limite di 500 lezioni.',
+    'A lição do Caderno está incompleta ou corrompida.':
+      'La lezione del quaderno è incompleta o danneggiata.',
+    'O conteúdo da lição está vazio ou corrompido.':
+      'Il contenuto della lezione è vuoto o danneggiato.',
     'Data inválida. Use o formato AAAA-MM-DD.': 'Data non valida. Usa il formato AAAA-MM-GG.',
     'Etapa de revisão inválida.': 'Fase di ripasso non valida.',
     'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':

@@ -163,7 +163,7 @@ describe('mesmo conteúdo visível do PDF', () => {
       })
     );
     expect(doc.querySelector('.legenda').textContent).toBe(
-      'REVISAR: itens destacados precisam de atenção na próxima sessão.'
+      'REVISAR: itens destacados precisam de atenção na próxima revisão.'
     );
     const [fraca, forte] = doc.querySelectorAll('ol.itens > li');
     expect(fraca.classList.contains('revisar')).toBe(true);

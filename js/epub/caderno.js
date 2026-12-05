@@ -75,7 +75,7 @@ function corpoCapa(conteudo, imagem, ref) {
     [rotulo('Criado em', ref), data(conteudo.dataCriacao, ref)],
     [rotulo('Atualizado em', ref), data(conteudo.dataAtualizacao, ref)],
     [rotulo('Versão do conteúdo', ref), String(conteudo.versaoConteudo)],
-    [rotulo('Sessões', ref), String(conteudo.sessoes.length)],
+    [rotulo('Lições', ref), String(conteudo.sessoes.length)],
   ].filter(Boolean);
   const topo = imagem
     ? html`<div class="capa-imagem"><img src="${imagem.arquivo}" alt="${conteudo.titulo}"/></div>
@@ -103,7 +103,7 @@ function corpoSessao(sessao, ref) {
   ];
   const { pacote } = sessao;
   return html`<section epub:type="chapter">
-<p class="etiqueta-caderno">${maiusculas(`${rotulo('Sessão', ref)} ${sessao.numero} · ${nomeModo(sessao.modo, ref)}`, ref)}</p>
+<p class="etiqueta-caderno">${maiusculas(`${rotulo(`Lição ${sessao.numero}`, ref)} · ${nomeModo(sessao.modo, ref)}`, ref)}</p>
 <h1>${sessao.titulo}</h1>
 ${tabelaInfo(info, ref)}${legendaRevisao(pacote)}<div class="material">
 ${corpoMaterial(pacote)}</div>

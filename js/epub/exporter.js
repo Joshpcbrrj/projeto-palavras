@@ -125,7 +125,7 @@ export function legendaRevisao(pacote) {
     (pacote.progresso || []).some((item) => item?.nivel === 'fraca') ||
     (pacote.marcacoesTexto?.length || 0) > 0;
   if (!temRevisao) return '';
-  return html`<p class="legenda">${maiusculas(rotulo('Revisar', pacote), pacote)}: ${rotulo('itens destacados precisam de atenção na próxima sessão.', pacote)}</p>
+  return html`<p class="legenda">${maiusculas(rotulo('Revisar', pacote), pacote)}: ${rotulo('itens destacados precisam de atenção na próxima revisão.', pacote)}</p>
 `;
 }
 
