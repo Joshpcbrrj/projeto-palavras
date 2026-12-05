@@ -110,7 +110,7 @@ function desenharCapa(esc, conteudo, ref, avisos) {
     [rotulo('Criado em', ref), dataPdf(conteudo.dataCriacao, ref)],
     [rotulo('Atualizado em', ref), dataPdf(conteudo.dataAtualizacao, ref)],
     [rotulo('Versão do conteúdo', ref), String(conteudo.versaoConteudo)],
-    [rotulo('Sessões', ref), String(conteudo.sessoes.length)],
+    [rotulo('Lições', ref), String(conteudo.sessoes.length)],
   ].filter(Boolean);
   for (const [nome, valor] of linhas) {
     const bloco = esc.bloco(`${nome}: ${valor}`, { tamanho: 11, cor: COR.texto });
@@ -192,7 +192,7 @@ function desenharSumario(esc, paginasSumario, primeiraPagina, inicioDe, ref) {
 function desenharCabecalhoSessao(esc, sessao, ref) {
   const { doc } = esc;
   const etiqueta = esc.bloco(
-    `${rotulo('Sessão', ref)} ${sessao.numero} · ${nomeModo(sessao.modo, ref)}`.toLocaleUpperCase(),
+    `${rotulo('Lição', ref)} ${sessao.numero} · ${nomeModo(sessao.modo, ref)}`.toLocaleUpperCase(),
     { tamanho: 9, negrito: true, cor: COR.primaria }
   );
   etiqueta.desenhar(MARGEM, esc.y);

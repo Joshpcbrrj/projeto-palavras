@@ -17,6 +17,9 @@ const { MENSAGENS_CADERNO, criarNovoCaderno, incrementarSessao } =
 const { gerarEpubCaderno } = await import('../js/epub/caderno.js');
 const { criarPacote } = await import('../js/pdf/format.js');
 const { toast } = await import('../js/ui/toast.js');
+const { IDIOMAS_INTERFACE } = await import('../js/config.js');
+const { aplicarIdiomaInterface, traduzir } = await import('../js/services/i18n.js');
+const { PALAVRA_ANTIGA } = await import('./helpers/licao.js');
 
 let raiz;
 
@@ -66,7 +69,7 @@ describe('Cadernos abertos', () => {
     const texto = raiz.querySelector('#areaMateriais').textContent;
     expect(texto).toContain('Cadernos abertos (1)');
     expect(texto).toContain('Inglês básico');
-    expect(texto).toContain('2 sessões');
+    expect(texto).toContain('2 lições');
     expect(texto).toContain('Versão 2');
     expect(texto).toContain('Arquivos abertos (1)');
     expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(1);
@@ -93,6 +96,28 @@ describe('Cadernos abertos', () => {
     await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith(MENSAGENS_CADERNO.versao));
     await esperarLista();
     expect(raiz.querySelector('.material--caderno')).toBeNull();
+  });
+
+  test('a lista mostra "lições" nos oito idiomas, sem a palavra antiga', async () => {
+    const umaLicao = criarNovoCaderno(
+      { titulo: 'Outro', idioma: 'en-US' },
+      { conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] } }
+    );
+    escolher('#entradaArquivos', [arquivoJson(caderno), arquivoJson(umaLicao, 'outro.json')]);
+    await vi.waitFor(() => expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(2));
+    try {
+      for (const idioma of Object.keys(IDIOMAS_INTERFACE)) {
+        aplicarIdiomaInterface(idioma);
+        const texto = raiz.querySelector('#areaMateriais').textContent;
+        expect(texto, idioma).toContain(traduzir('2 lições', idioma));
+        expect(texto, idioma).toContain(traduzir('1 lição', idioma));
+        expect(texto, idioma).not.toMatch(PALAVRA_ANTIGA[idioma]);
+      }
+      expect(traduzir('2 lições', 'en-US')).toBe('2 lessons');
+      expect(traduzir('1 lição', 'it-IT')).toBe('1 lezione');
+    } finally {
+      aplicarIdiomaInterface('pt-BR');
+    }
   });
 
   test('limpar cadernos esvazia só a lista de cadernos', async () => {

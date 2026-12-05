@@ -34,6 +34,7 @@ import {
 } from '../js/pdf/caderno.js';
 import { extrairTextoPdf, interpretarJSON, interpretarPdf } from '../js/pdf/importer.js';
 import { montarArquivosEpubCaderno } from '../js/epub/caderno.js';
+import { CABECALHO_LICAO_1, PALAVRA_ANTIGA } from './helpers/licao.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
@@ -176,7 +177,7 @@ describe('limite do arquivo', () => {
 
 describe('rótulos do Caderno nos oito idiomas', () => {
   test('nenhum rótulo fica em português', () => {
-    const chaves = ['Caderno de Estudos', 'Criado por', 'Versão do conteúdo', 'Sessões', 'Capa'];
+    const chaves = ['Caderno de Estudos', 'Criado por', 'Versão do conteúdo', 'Lições', 'Capa'];
     for (const idioma of Object.keys(IDIOMAS_INTERFACE).filter((i) => i !== 'pt-BR')) {
       for (const chave of chaves)
         expect(traduzir(chave, idioma), `${idioma}: ${chave}`).not.toBe(chave);
@@ -184,6 +185,74 @@ describe('rótulos do Caderno nos oito idiomas', () => {
     expect(traduzir(MENSAGENS_CADERNO.versao, 'en-US')).toBe(
       'This notebook was saved by another version of the app and cannot be opened.'
     );
+  });
+});
+
+describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
+  // Gera o PDF guardando todo texto desenhado: o que cabe em Latin-1 passa por doc.text e o
+  // resto pelo rasterizador. A primeira lição tem item fraco, para a legenda de revisão aparecer.
+  function textoDesenhado(caderno, idiomaInterface) {
+    const textos = [];
+    function JsPDFComRegistro(opcoes) {
+      const doc = new jsPDF(opcoes);
+      const original = doc.text.bind(doc);
+      doc.text = (texto, ...resto) => {
+        textos.push([texto].flat().join(' '));
+        return original(texto, ...resto);
+      };
+      return doc;
+    }
+    const rasterizar = (texto) => {
+      textos.push(texto);
+      return { imagem: PIXEL, larguraMm: 20, alturaMm: 5 };
+    };
+    gerarDocumentoCaderno(caderno, {
+      jsPDF: JsPDFComRegistro,
+      rasterizar,
+      hoje: HOJE,
+      idiomaInterface,
+    });
+    // As linhas quebradas pelo PDF terminam em espaço; juntar com espaço refaz as frases.
+    return textos.join(' ');
+  }
+
+  const caderno = cadernoCom(palavras, frases);
+
+  test.each(Object.keys(IDIOMAS_INTERFACE))('%s: PDF e EPUB sem a palavra antiga', (idioma) => {
+    const pdf = textoDesenhado(caderno, idioma);
+    expect(pdf).toContain(CABECALHO_LICAO_1[idioma]);
+    expect(pdf).toContain(`${traduzir('Lições', idioma)}: 2`);
+    expect(pdf).toContain(
+      traduzir('itens destacados precisam de atenção na próxima revisão.', idioma)
+    );
+    expect(pdf).not.toMatch(PALAVRA_ANTIGA[idioma]);
+
+    const { arquivos } = montarArquivosEpubCaderno(caderno, {
+      hoje: HOJE,
+      idiomaInterface: idioma,
+    });
+    const visivel = Object.entries(arquivos)
+      .filter(([nome]) => nome.endsWith('.xhtml'))
+      // Só o texto: nomes de arquivo (sessao-N.xhtml) e classes CSS são internos.
+      .map(([, conteudo]) => conteudo.replace(/<[^>]*>/g, ' '))
+      .join('\n');
+    expect(visivel).toContain(CABECALHO_LICAO_1[idioma]);
+    expect(visivel).toContain(`${traduzir('Lições', idioma)}: 2`);
+    expect(visivel).toContain(
+      traduzir('itens destacados precisam de atenção na próxima revisão.', idioma)
+    );
+    expect(visivel).not.toMatch(PALAVRA_ANTIGA[idioma]);
+  });
+
+  test('mensagens de validação do Caderno usam "lição" nos oito idiomas', () => {
+    for (const idioma of Object.keys(IDIOMAS_INTERFACE)) {
+      for (const mensagem of Object.values(MENSAGENS_CADERNO)) {
+        expect(traduzir(mensagem, idioma), `${idioma}: ${mensagem}`).not.toMatch(
+          PALAVRA_ANTIGA[idioma]
+        );
+      }
+    }
+    expect(MENSAGENS_CADERNO.semSessoes).toBe('O Caderno precisa ter pelo menos uma lição.');
   });
 });
 
@@ -207,7 +276,7 @@ describe('PDF do Caderno', () => {
     expect(await textoDaPagina(pdf, 2)).toContain('Sumário');
     const sessao = await textoDaPagina(pdf, 3);
     for (const trecho of [
-      'SESSÃO 1',
+      'LIÇÃO 1',
       'Viagem',
       'CRIADO EM',
       'REVISAR EM',

@@ -205,7 +205,7 @@ flowchart LR
 | P6 | Consultar e revisar o Caderno | Planejada |
 | P7 | Regeneração segura | Planejada |
 | P8 | Gerenciar Caderno em PDF e em EPUB, com o menu da tela inicial dividido por formato | Planejada (Prompts 16 a 18) |
-| P9 | "Lição" no lugar de "Sessão", painel de estudo e calendário | Planejada (Prompts 7 a 9) |
+| P9 | "Lição" no lugar de "Sessão", painel de estudo e calendário | Em andamento: P9a concluída (3.15.0); painel e calendário planejados (Prompts 8 e 9) |
 | P10 | Arquivos do Caderno (JSON principal, leve ou completo, avisos, download) e recuperação do JSON | Planejada (Prompts 10 e 11) |
 | P11 | Fonética (IPA) no modo Palavras | Planejada (Prompts 19 e 20) |
 | P12 | Escolher o trecho de arquivos externos | Planejada (Prompt 21) |
@@ -275,7 +275,7 @@ A ordem de execução e o texto de cada prompt (0 a 31, sem letras, cada um com 
   - [ ] **P8d — Menu da tela inicial dividido em PDF e EPUB.** Cada área reúne abrir, revisar e gerenciar do seu formato. Os modos de estudo e o progresso em JSON ficam fora das áreas.
   - [ ] **P8e — Testes.** Operações puras, telas, ida e volta com o Caderno idêntico depois de cada edição e textos novos nos oito idiomas da interface.
 - [ ] **P9 — "Lição", painel de estudo e calendário (Prompts 7 a 9).**
-  - [ ] **P9a — "Lição" no lugar de "Sessão"** nos textos do Caderno, no PDF, no EPUB e na documentação, nos 8 idiomas. Os nomes internos só mudam no rebrand.
+  - [x] **P9a — "Lição" no lugar de "Sessão"** nos textos do Caderno, no PDF, no EPUB e na documentação, nos 8 idiomas. Os nomes internos só mudam no rebrand. Feito na 3.15.0: o campo `sessoes`, as funções e os arquivos `sessao-N.xhtml` do EPUB continuam; nos materiais avulsos "sessão" continua no sentido do tempo de estudo, e a legenda de revisão passou a "na próxima revisão" para todos.
   - [ ] **P9b — Painel de estudo** antes do sumário, no PDF e no EPUB: dias de estudo, sequência, recorde, "Estudo interrompido em", Status do caderno, "Situação em" e sumário com datas. O Caderno nasce com o dia da criação. A sequência existe só dentro do arquivo baixado, nunca no site.
   - [ ] **P9c — Calendário de estudo** das últimas semanas no PDF, no EPUB e sempre visível no app quando há um Caderno aberto.
 - [ ] **P10 — Arquivos do Caderno e recuperação (Prompts 10 e 11, Decisão 11).**

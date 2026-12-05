@@ -98,7 +98,7 @@ describe('EPUB do Caderno', () => {
       'CADERNO DE ESTUDOS',
       'Criado por: Ana',
       'Versão do conteúdo: 2',
-      'Sessões: 2',
+      'Lições: 2',
       `href="${SITE_APP}"`,
       'class="capa-padrao"',
     ]) {
@@ -116,7 +116,7 @@ describe('EPUB do Caderno', () => {
     expect(nav).toContain('Texto · Criado em');
     const sessao = arquivos['OEBPS/sessao-1.xhtml'];
     for (const trecho of [
-      'SESSÃO 1 · PALAVRAS',
+      'LIÇÃO 1 · PALAVRAS',
       'CRIADO EM',
       'REVISAR EM',
       'ETAPA',

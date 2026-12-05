@@ -554,7 +554,7 @@ function desenharTraducao(esc, pacote) {
 }
 
 function desenharLegendaRevisao(esc, pacote) {
-  const texto = `${rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR')}: ${rotulo('itens destacados precisam de atenção na próxima sessão.', pacote)}`;
+  const texto = `${rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR')}: ${rotulo('itens destacados precisam de atenção na próxima revisão.', pacote)}`;
   const bloco = esc.bloco(texto, {
     tamanho: 8.5,
     negrito: true,

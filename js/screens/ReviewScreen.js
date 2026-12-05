@@ -141,7 +141,7 @@ export class ReviewScreen {
               <div class="material__info">
                 <p class="material__titulo">${caderno.titulo}</p>
                 <p class="material__meta">
-                  <span>${sessoes === 1 ? '1 sessão' : `${sessoes} sessões`}</span> ·
+                  <span>${sessoes === 1 ? '1 lição' : `${sessoes} lições`}</span> ·
                   <span>Versão ${caderno.versaoConteudo}</span> ·
                   <span>${idioma?.bandeira || ''} ${idioma?.nome || caderno.idioma}</span> ·
                   <span data-i18n-ignore>${nomeArquivo}</span>

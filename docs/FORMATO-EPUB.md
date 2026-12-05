@@ -52,7 +52,7 @@ O pacote completo (o mesmo objeto que o PDF grava nas propriedades do documento)
 
 ### EPUB do Caderno de Estudos
 
-O EPUB do Caderno (`js/epub/caderno.js`) reaproveita o XHTML, o estilo e o conteúdo dos materiais e acrescenta capa (`capa.xhtml`, com a imagem como `cover-image` quando houver), sumário (`nav.xhtml`, também na ordem de leitura) e um capítulo por sessão (`sessao-N.xhtml`). O JSON do Caderno vai na propriedade `ap:caderno` do OPF, com o marcador `aprendendo-palavras:caderno:v1:`, e o importador o procura antes do pacote de material. Estrutura, teto medido e comparação com o PDF em [`FORMATO-CADERNO.md`](FORMATO-CADERNO.md).
+O EPUB do Caderno (`js/epub/caderno.js`) reaproveita o XHTML, o estilo e o conteúdo dos materiais e acrescenta capa (`capa.xhtml`, com a imagem como `cover-image` quando houver), sumário (`nav.xhtml`, também na ordem de leitura) e um capítulo por lição. Os capítulos mostram "Lição N · Modo", mas os arquivos continuam `sessao-N.xhtml` (e os ids do OPF, `sessaoN`): são nomes internos, que a pessoa não vê, e ficam como estão até o rebrand (fase Q2), como o campo `sessoes` do JSON. O JSON do Caderno vai na propriedade `ap:caderno` do OPF, com o marcador `aprendendo-palavras:caderno:v1:`, e o importador o procura antes do pacote de material. Estrutura, teto medido e comparação com o PDF em [`FORMATO-CADERNO.md`](FORMATO-CADERNO.md).
 
 ## Leitura de EPUBs
 
