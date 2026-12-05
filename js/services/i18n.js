@@ -5663,13 +5663,13 @@ const ROTULOS_PAINEL = {
     'Sem estudo hoje e zero lições para revisar':
       '今日はまだ学習していません。復習するレッスンはありません',
     'Lição nova adicionada, mas falta revisar 1 lição':
-      '新しいレッスンを追加しました。まだ復習していないレッスンが 1 レッスンあります',
+      '新しいレッスンを追加しました。ただし、復習が必要なレッスンがあと 1 つあります',
     'Lição nova adicionada, mas falta revisar {n} lições':
-      '新しいレッスンを追加しました。まだ復習していないレッスンが {n} レッスンあります',
+      '新しいレッスンを追加しました。ただし、復習が必要なレッスンがあと {n} つあります',
     'Lição editada, mas falta revisar 1 lição':
-      'レッスンを編集しました。まだ復習していないレッスンが 1 レッスンあります',
+      'レッスンを編集しました。ただし、復習が必要なレッスンがあと 1 つあります',
     'Lição editada, mas falta revisar {n} lições':
-      'レッスンを編集しました。まだ復習していないレッスンが {n} レッスンあります',
+      'レッスンを編集しました。ただし、復習が必要なレッスンがあと {n} つあります',
   },
   'zh-CN': {
     'Hora inválida. Use o formato HH:MM.': '时间无效。请使用 HH:MM 格式。',
@@ -5682,8 +5682,8 @@ const ROTULOS_PAINEL = {
     'Sem estudo hoje e zero lições para revisar': '今天尚未学习，没有需要复习的课',
     'Lição nova adicionada, mas falta revisar 1 lição': '已添加新课，但还有 1 课需要复习',
     'Lição nova adicionada, mas falta revisar {n} lições': '已添加新课，但还有 {n} 课需要复习',
-    'Lição editada, mas falta revisar 1 lição': '课已编辑，但还有 1 课需要复习',
-    'Lição editada, mas falta revisar {n} lições': '课已编辑，但还有 {n} 课需要复习',
+    'Lição editada, mas falta revisar 1 lição': '已编辑这一课，但还有 1 课需要复习',
+    'Lição editada, mas falta revisar {n} lições': '已编辑这一课，但还有 {n} 课需要复习',
   },
   'ru-RU': {
     'Hora inválida. Use o formato HH:MM.': 'Неверное время. Используйте формат ЧЧ:ММ.',
@@ -5775,7 +5775,7 @@ const ROTULOS_PAINEL_ARQUIVOS = {
   },
   'es-ES': {
     'Painel de estudo': 'Panel de estudio',
-    'Situação em {data}': 'Situación a {data}',
+    'Situação em {data}': 'Situación a fecha de {data}',
     'O arquivo não se atualiza sozinho: as informações valem para essa data.':
       'El archivo no se actualiza solo: la información vale para esa fecha.',
     'Sobre o Caderno': 'Sobre el cuaderno',
@@ -5809,7 +5809,7 @@ const ROTULOS_PAINEL_ARQUIVOS = {
   },
   'fr-FR': {
     'Painel de estudo': "Tableau d'étude",
-    'Situação em {data}': 'Situation au {data}',
+    'Situação em {data}': 'Situation en date du {data}',
     'O arquivo não se atualiza sozinho: as informações valem para essa data.':
       'Le fichier ne se met pas à jour tout seul : les informations valent pour cette date.',
     'Sobre o Caderno': 'À propos du cahier',
@@ -5943,7 +5943,7 @@ const ROTULOS_PAINEL_ARQUIVOS = {
   },
   'it-IT': {
     'Painel de estudo': 'Pannello di studio',
-    'Situação em {data}': 'Situazione al {data}',
+    'Situação em {data}': 'Situazione aggiornata a {data}',
     'O arquivo não se atualiza sozinho: as informações valem para essa data.':
       'Il file non si aggiorna da solo: le informazioni valgono per quella data.',
     'Sobre o Caderno': 'Informazioni sul quaderno',

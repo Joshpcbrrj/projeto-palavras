@@ -848,6 +848,10 @@
   background: var(--superficie-3);
 }
 
+.material__item {
+  white-space: nowrap;
+}
+
 .material__revisoes {
   font-size: 0.9rem;
   color: var(--texto);
