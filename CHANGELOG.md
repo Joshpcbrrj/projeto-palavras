@@ -7,9 +7,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
-- Novo `PLANO-EXTENSOES-ANDROID.md`: o plano da próxima rodada, com as extensões para Chrome e Firefox e o app para Android. É um plano para o futuro: nada dele é implementado antes de terminar a rodada atual (Prompt 46). O plano avalia a proposta que um colega deixou: mantém o app gratuito, sem conta e com os arquivos como fonte dos dados; usa os mesmos arquivos do site em todas as plataformas; propõe lembretes de revisão pelo calendário e uma agenda local opcional, sem conteúdo; e lista as decisões que o dono do projeto ainda precisa tomar.
+- Novo `PLANO-EXTENSOES.md`: o plano da próxima rodada, com a extensão do LLBY para Chrome, Edge e Firefox. É um plano para o futuro: nada dele é implementado antes de terminar a rodada atual (Prompt 46). O plano avalia a proposta que um colega deixou: mantém o app gratuito, sem conta e com os arquivos como fonte dos dados; usa os mesmos arquivos do site; propõe lembretes de revisão pelo calendário e uma agenda local opcional, sem conteúdo; e registra as decisões do time (lojas, agenda, apoio, "Estudar a seleção" e o foco em estudar no navegador).
 - O `CLAUDE.md` e o `PLANO-DE-MELHORIAS.md` apontam para o plano novo e avisam que ele só começa depois do Prompt 46.
-- Ajustes no plano da rodada atual (Decisão 31): a revisão final da documentação passou para o fim (Prompt 46) e gera de uma vez os arquivos do guia de uso; a versão instalável virou os Prompts 43 a 45. O aviso de versão nova vai esperar o clique da pessoa para trocar de versão, o instalador para computador vai reaproveitar a lista de arquivos do service worker e carregar o app por um protocolo próprio, e a escolha do endereço no rebrand considera o app Android.
+- Ajustes no plano da rodada atual (Decisão 31): a revisão final da documentação passou para o fim (Prompt 46) e gera de uma vez os arquivos do guia de uso; a versão instalável virou os Prompts 43 a 45. O aviso de versão nova vai esperar o clique da pessoa para trocar de versão, o instalador para computador vai reaproveitar a lista de arquivos do service worker e carregar o app por um protocolo próprio, e o rebrand passa a explicar o que muda ao renomear o repositório (o caminho do site, não a origem) e a opção de domínio próprio.
 
 ### Corrigido
 
