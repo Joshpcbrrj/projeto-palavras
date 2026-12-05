@@ -65,13 +65,14 @@ const reabrir = (caderno, nome = 'caderno.epub') =>
   interpretarEpub(gerarEpubCaderno(caderno, { zipSync, hoje: HOJE }).bytes, nome, { unzipSync });
 
 describe('EPUB do Caderno', () => {
-  test('capa, sumário e um capítulo por sessão, na ordem de leitura', () => {
+  test('capa, painel, sumário e um capítulo por sessão, na ordem de leitura', () => {
     const { arquivos, avisos } = montar(cadernoCom(palavras, frases, texto));
     expect(avisos).toEqual([]);
     expect(Object.keys(arquivos)[0]).toBe('mimetype');
     expect(Object.keys(arquivos)).toEqual(
       expect.arrayContaining([
         'OEBPS/capa.xhtml',
+        'OEBPS/painel.xhtml',
         'OEBPS/nav.xhtml',
         'OEBPS/sessao-1.xhtml',
         'OEBPS/sessao-2.xhtml',
@@ -81,6 +82,7 @@ describe('EPUB do Caderno', () => {
     const opf = arquivos['OEBPS/content.opf'];
     expect(opf.match(/<itemref idref="([^"]+)"/g)).toEqual([
       '<itemref idref="capa"',
+      '<itemref idref="painel"',
       '<itemref idref="nav"',
       '<itemref idref="sessao1"',
       '<itemref idref="sessao2"',

@@ -168,3 +168,23 @@ export function avisoRevisoesPendentes(caderno, evento, { hoje = new Date() } = 
   if (!pendentes) return null;
   return pendentes === 1 ? textos.um : textos.varios.replace('{n}', String(pendentes));
 }
+
+/**
+ * Mensagem ao abrir o Caderno no app: quantas lições revisar hoje, com as atrasadas
+ * incluídas, ou "Hoje não tem nada para revisar".
+ * @returns {string}
+ */
+export function mensagemRevisoesHoje(caderno, { hoje = new Date() } = {}) {
+  const { atrasadas } = situacaoRevisoes(caderno, { hoje });
+  const total = revisoesPendentes(caderno, { hoje });
+  if (!total) return 'Hoje não tem nada para revisar';
+  if (total === 1) {
+    return atrasadas.length
+      ? 'Hoje você precisa revisar 1 lição, e ela está atrasada'
+      : 'Hoje você precisa revisar 1 lição';
+  }
+  if (!atrasadas.length) return `Hoje você precisa revisar ${total} lições`;
+  return atrasadas.length === 1
+    ? `Hoje você precisa revisar ${total} lições, 1 delas atrasada`
+    : `Hoje você precisa revisar ${total} lições, ${atrasadas.length} delas atrasadas`;
+}

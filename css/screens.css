@@ -841,6 +841,18 @@
   display: none;
 }
 
+.material__painel {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: calc(var(--raio) - 4px);
+  background: var(--superficie-3);
+}
+
+.material__revisoes {
+  font-size: 0.9rem;
+  color: var(--texto);
+}
+
 .material__acoes {
   display: flex;
   flex-wrap: wrap;

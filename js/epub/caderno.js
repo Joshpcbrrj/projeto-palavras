@@ -1,7 +1,8 @@
 /**
  * EPUB do Caderno de Estudos (fase P4b), gerado a partir do JSON.
  *
- * Mesmas informações e mesma ordem do PDF do Caderno: capa, sumário do livro (`nav`) e um
+ * Mesmas informações e mesma ordem do PDF do Caderno: capa, painel de estudo (P9b),
+ * sumário do livro (`nav`) e um
  * capítulo por sessão, com o cabeçalho de revisão e o mesmo conteúdo dos EPUBs avulsos.
  * A montagem dos dados é a de `js/study/caderno-conteudo.js`. O JSON inteiro do Caderno
  * vai no OPF (propriedade `ap:caderno`), com o marcador próprio do Caderno (P4c).
@@ -48,6 +49,11 @@ ol.sumario { list-style: none; padding-left: 0; }
 ol.sumario li { margin-bottom: 0.6em; }
 .sumario .titulo-sessao, .sumario .detalhe { display: block; }
 .sumario a { text-decoration: none; }
+.painel-situacao { font-weight: bold; margin-bottom: 0.2em; }
+.painel-nota { color: #6b7280; font-size: 0.85em; }
+.painel-aviso { color: #6d28d9; font-weight: bold; }
+.painel h2 { color: #6d28d9; font-size: 0.9em; letter-spacing: 0.05em; margin: 1.2em 0 0.4em; }
+.painel ul { list-style: none; padding-left: 0; margin: 0; }
 `;
 
 const EXTENSOES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
@@ -91,6 +97,19 @@ ${linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
 </section>`;
 }
 
+function corpoPainel(painel, ref) {
+  return html`<section class="painel" epub:type="preface">
+<h1>${painel.titulo}</h1>
+<p class="painel-situacao">${painel.situacaoEm}</p>
+<p class="painel-nota">${painel.nota}</p>
+${painel.secoes.map(
+  (secao) => html`<h2>${maiusculas(secao.titulo, ref)}</h2>
+<ul>
+${secao.linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
+${secao.avisos.map((aviso) => html`<p class="painel-aviso">${aviso}</p>\n`)}${secao.notas.map((nota) => html`<p class="painel-nota">${nota}</p>\n`)}`
+)}</section>`;
+}
+
 function corpoSessao(sessao, ref) {
   const info = [
     [rotulo('Criado em', ref), data(sessao.dataCriacao, ref)],
@@ -120,6 +139,7 @@ function documentoNav(conteudo, ref) {
 <h1>${sumario}</h1>
 <ol class="sumario">
 <li><a href="capa.xhtml">${rotulo('Capa', ref)}</a></li>
+<li><a href="painel.xhtml">${conteudo.painel.titulo}</a></li>
 ${conteudo.sessoes.map(
   (sessao) =>
     html`<li><a href="${arquivoSessao(sessao)}"><span class="titulo-sessao">${sessao.numero}. ${sessao.titulo}</span> <span class="detalhe">${nomeModo(sessao.modo, ref)} · ${rotulo('Criado em', ref)} ${data(sessao.dataCriacao, ref)} · ${rotulo('Revisar em', ref)} ${data(sessao.dataRevisao, ref)}</span></a></li>\n`
@@ -152,8 +172,9 @@ ${imagem ? html`<item id="capa-imagem" href="${imagem.arquivo}" media-type="${im
   )}</manifest>
 <spine>
 <itemref idref="${capitulos[0].id}"/>
+<itemref idref="${capitulos[1].id}"/>
 <itemref idref="nav"/>
-${capitulos.slice(1).map((capitulo) => html`<itemref idref="${capitulo.id}"/>\n`)}</spine>
+${capitulos.slice(2).map((capitulo) => html`<itemref idref="${capitulo.id}"/>\n`)}</spine>
 </package>
 `;
 }
@@ -164,11 +185,15 @@ ${capitulos.slice(1).map((capitulo) => html`<itemref idref="${capitulo.id}"/>\n`
  * @param {object} [opcoes]
  * @param {Date} [opcoes.hoje]
  * @param {string} [opcoes.idiomaInterface]
+ * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
  * @returns {{arquivos: Record<string, string|Uint8Array>, avisos: string[]}}
  *   caminho → conteúdo, com o `mimetype` primeiro
  */
-export function montarArquivosEpubCaderno(caderno, { hoje = new Date(), idiomaInterface } = {}) {
-  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface });
+export function montarArquivosEpubCaderno(
+  caderno,
+  { hoje = new Date(), idiomaInterface, evento } = {}
+) {
+  const conteudo = montarConteudoCaderno(caderno, { idiomaInterface, hoje, evento });
   const ref = { idiomaInterface: conteudo.idiomaInterface };
   const avisos = [];
 
@@ -193,6 +218,13 @@ export function montarArquivosEpubCaderno(caderno, { hoje = new Date(), idiomaIn
       titulo: conteudo.titulo,
       idioma: ref.idiomaInterface,
       corpo: corpoCapa(conteudo, imagem, ref),
+    },
+    {
+      id: 'painel',
+      arquivo: 'painel.xhtml',
+      titulo: conteudo.painel.titulo,
+      idioma: ref.idiomaInterface,
+      corpo: corpoPainel(conteudo.painel, ref),
     },
     ...conteudo.sessoes.map((sessao) => ({
       id: `sessao${sessao.numero}`,
@@ -223,8 +255,15 @@ export function montarArquivosEpubCaderno(caderno, { hoje = new Date(), idiomaIn
  * Compacta o EPUB do Caderno. O `mimetype` vai sem compressão, como exige o OCF.
  * @returns {{bytes: Uint8Array, avisos: string[]}}
  */
-export function gerarEpubCaderno(caderno, { zipSync, hoje = new Date(), idiomaInterface } = {}) {
-  const { arquivos, avisos } = montarArquivosEpubCaderno(caderno, { hoje, idiomaInterface });
+export function gerarEpubCaderno(
+  caderno,
+  { zipSync, hoje = new Date(), idiomaInterface, evento } = {}
+) {
+  const { arquivos, avisos } = montarArquivosEpubCaderno(caderno, {
+    hoje,
+    idiomaInterface,
+    evento,
+  });
   const codificador = new TextEncoder();
   const entradas = {};
   for (const [caminho, conteudo] of Object.entries(arquivos)) {
@@ -244,12 +283,13 @@ export async function exportarEpubCaderno(
     nomeArquivo,
     hoje = new Date(),
     idiomaInterface,
+    evento,
     carregarZip = obterFflate,
     baixar = baixarArquivo,
   } = {}
 ) {
   const { zipSync } = await carregarZip();
-  const { bytes, avisos } = gerarEpubCaderno(caderno, { zipSync, hoje, idiomaInterface });
+  const { bytes, avisos } = gerarEpubCaderno(caderno, { zipSync, hoje, idiomaInterface, evento });
   const nome = nomeArquivo || `${nomeBaseCaderno(caderno, hoje)}.epub`;
   try {
     baixar(new Blob([bytes], { type: TIPO_MIME_EPUB }), nome);

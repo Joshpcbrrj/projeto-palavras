@@ -66,8 +66,15 @@ O JSON é sempre a fonte: ao revisar ou editar o Caderno, pelo PDF ou pelo EPUB,
 A montagem dos dados (`montarConteudoCaderno`) é a mesma nos dois formatos, então as informações e a ordem são iguais:
 
 1. **Capa:** "Caderno de Estudos", imagem (ou capa padrão com o título), título, criador, idioma, datas de criação e de atualização, `versaoConteudo`, número de lições ("Lições: N") e o link do app (`homepage` do package.json).
-2. **Sumário:** número, título, modo, data de criação e data de revisão de cada lição. No PDF, cada linha é um link interno para a página inicial da lição e mostra o número da página; no EPUB, é o `nav` do livro.
-3. **Lições:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Lição N · Modo", título e o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo". O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução). Quando há itens destacados, a legenda é "Revisar: itens destacados precisam de atenção na próxima revisão.", a mesma dos materiais avulsos.
+2. **Painel de estudo** (P9b), antes do sumário, montado uma vez em `montarPainel`:
+   - "Situação em <data de geração por extenso>", com a nota de que o arquivo não se atualiza sozinho: tudo vale para essa data.
+   - **Sobre o Caderno:** criado em, atualizado em, versão do conteúdo, criador (se houver), idioma e número de lições (também na capa).
+   - **Estudo:** última revisão no app (ou "Nenhuma revisão concluída no app"), sequência atual, recorde, total de dias de estudo e "Estudo interrompido em", quando a sequência está zerada, com a nota "Aberturas do arquivo fora do app não são registradas.".
+   - **Revisões:** status do caderno, lições atrasadas, para hoje, próxima revisão futura e, quando o fluxo que gerou o arquivo informa o evento (lição nova ou editada, Prompts 12 e 13), o aviso de revisões pendentes. Sem o evento, o aviso não aparece: o JSON não diz se uma lição acabou de ser editada.
+   - As datas saem por extenso, com o dia da semana, no idioma da interface. As seções ficam numa lista: o calendário de estudo (Prompt 9) entra depois de "Estudo", e a identificação e os avisos dos arquivos (Prompt 10), no fim.
+   - No PDF, é uma página própria depois da capa; no EPUB, o capítulo `painel.xhtml`, entre a capa e o sumário na ordem de leitura e com uma entrada no `nav`.
+3. **Sumário:** número, título, modo, data de criação e data de revisão de cada lição. No PDF, cada linha é um link interno para a página inicial da lição e mostra o número da página; no EPUB, é o `nav` do livro.
+4. **Lições:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Lição N · Modo", título e o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo". O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução). Quando há itens destacados, a legenda é "Revisar: itens destacados precisam de atenção na próxima revisão.", a mesma dos materiais avulsos.
 
 No PDF, a numeração "Página X de N" é aplicada depois da geração completa, e o texto em latim continua selecionável. Russo, japonês, chinês e coreano são desenhados como imagem pelas fontes do sistema (`js/pdf/raster.js`), como nos PDFs avulsos; os dados exatos ficam no JSON embutido. O EPUB guarda todo o texto em XHTML, com `xml:lang` de cada lição.
 
@@ -108,7 +115,7 @@ Seis EPUBs de exemplo passaram no [EPUBCheck](https://github.com/w3c/epubcheck) 
 
 ## Reabrir
 
-A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria, "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
+A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria, "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Cada Caderno mostra também, calculados com a data de hoje (e não com a data em que o arquivo foi gerado): "Hoje você precisa revisar X lições", com as atrasadas incluídas ("3 lições, 1 delas atrasada"), ou "Hoje não tem nada para revisar"; a sequência atual, o recorde e o status do caderno. Por enquanto a lista só mostra as informações; consultar e revisar vêm na fase P6. Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
 
 ## Histórico de estudo (P9b)
 
@@ -141,7 +148,7 @@ Status do Caderno (as atrasadas têm prioridade sobre as de hoje):
 | Sim            | Dia de estudo adicionado, mas revisões em atraso | Dia de estudo adicionado, mas revisões para hoje | Dia de estudo adicionado e zero lições para revisar |
 | Não            | Sem estudo hoje e com revisões em atraso         | Sem estudo hoje e com revisões para hoje         | Sem estudo hoje e zero lições para revisar          |
 
-As datas por extenso, com o dia da semana, usam `formatarDataExtenso` de `js/core/utils.js` (`Intl.DateTimeFormat` no idioma da interface). A área de metadados no topo do PDF e do EPUB e as mensagens ao abrir o Caderno no app usam estes cálculos (próxima etapa da P9b).
+As datas por extenso, com o dia da semana, usam `formatarDataExtenso` de `js/core/utils.js` (`Intl.DateTimeFormat` no idioma da interface). O painel de estudo do PDF e do EPUB e as mensagens ao abrir o Caderno no app usam estes cálculos (ver "Arquivos visíveis" e "Reabrir").
 
 ## Funções
 

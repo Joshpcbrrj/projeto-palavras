@@ -15,6 +15,7 @@ import {
   classificarRevisao,
   estudoInterrompidoEm,
   estudouHoje,
+  mensagemRevisoesHoje,
   recordeSequencia,
   revisoesPendentes,
   sequenciaAtual,
@@ -273,6 +274,47 @@ describe('textos do painel nos 8 idiomas', () => {
       const traduzido = traduzir(texto, idioma);
       expect(traduzido).not.toBe(texto);
       expect(traduzido).toContain('7');
+    }
+  });
+});
+
+describe('mensagemRevisoesHoje', () => {
+  const casos = [
+    [['2026-12-11'], 'Hoje não tem nada para revisar'],
+    [['2026-12-10'], 'Hoje você precisa revisar 1 lição'],
+    [['2026-12-01'], 'Hoje você precisa revisar 1 lição, e ela está atrasada'],
+    [['2026-12-10', '2026-12-10', '2026-12-20'], 'Hoje você precisa revisar 2 lições'],
+    [
+      ['2026-12-01', '2026-12-10', '2026-12-10'],
+      'Hoje você precisa revisar 3 lições, 1 delas atrasada',
+    ],
+    [
+      ['2026-12-01', '2026-12-09', '2026-12-10'],
+      'Hoje você precisa revisar 3 lições, 2 delas atrasadas',
+    ],
+    [['2026-12-01', '2026-12-09'], 'Hoje você precisa revisar 2 lições, 2 delas atrasadas'],
+  ];
+
+  test.each(casos)('revisões %j → %s', (revisoes, mensagem) => {
+    expect(mensagemRevisoesHoje(caderno([], revisoes), { hoje: HOJE })).toBe(mensagem);
+  });
+
+  const idiomas = Object.keys(IDIOMAS_INTERFACE).filter((idioma) => idioma !== 'pt-BR');
+  test.each(idiomas)('%s traduz as mensagens e mantém os números', (idioma) => {
+    for (const [, mensagem] of casos) {
+      const traduzida = traduzir(mensagem, idioma);
+      expect(traduzida, mensagem).not.toBe(mensagem);
+      for (const numero of mensagem.match(/\d+/g) || []) expect(traduzida).toContain(numero);
+    }
+    for (const texto of [
+      'Sequência atual: 1 dia',
+      'Sequência atual: 12 dias',
+      'Recorde: 1 dia',
+      'Recorde: 40 dias',
+    ]) {
+      const traduzido = traduzir(texto, idioma);
+      expect(traduzido, texto).not.toBe(texto);
+      expect(traduzido).toContain(texto.match(/\d+/)[0]);
     }
   });
 });

@@ -5737,6 +5737,250 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_PAINEL)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+/** Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b). */
+const ROTULOS_PAINEL_ARQUIVOS = {
+  'en-US': {
+    'Painel de estudo': 'Study panel',
+    'Situação em {data}': 'Status as of {data}',
+    'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+      'The file does not update itself: the information is valid for that date.',
+    'Sobre o Caderno': 'About the notebook',
+    Estudo: 'Study',
+    'Última revisão no app': 'Last review in the app',
+    'Nenhuma revisão concluída no app': 'No review completed in the app',
+    'Sequência atual': 'Current streak',
+    Recorde: 'Record',
+    'Total de dias de estudo': 'Total study days',
+    'Estudo interrompido em': 'Study interrupted on',
+    'Aberturas do arquivo fora do app não são registradas.':
+      'Opening the file outside the app is not recorded.',
+    Revisões: 'Reviews',
+    'Status do caderno': 'Notebook status',
+    Atrasadas: 'Overdue',
+    'Para hoje': 'Due today',
+    'Nenhuma revisão futura': 'No upcoming review',
+    'Hoje não tem nada para revisar': 'Nothing to review today',
+    'Hoje você precisa revisar 1 lição': 'Today you need to review 1 lesson',
+    'Hoje você precisa revisar 1 lição, e ela está atrasada':
+      'Today you need to review 1 lesson, and it is overdue',
+    'Hoje você precisa revisar {n} lições': 'Today you need to review {n} lessons',
+    'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+      'Today you need to review {total} lessons, 1 of them overdue',
+    'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+      'Today you need to review {total} lessons, {n} of them overdue',
+    'Sequência atual: 1 dia': 'Current streak: 1 day',
+    'Sequência atual: {n} dias': 'Current streak: {n} days',
+    'Recorde: 1 dia': 'Record: 1 day',
+    'Recorde: {n} dias': 'Record: {n} days',
+  },
+  'es-ES': {
+    'Painel de estudo': 'Panel de estudio',
+    'Situação em {data}': 'Situación a {data}',
+    'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+      'El archivo no se actualiza solo: la información vale para esa fecha.',
+    'Sobre o Caderno': 'Sobre el cuaderno',
+    Estudo: 'Estudio',
+    'Última revisão no app': 'Último repaso en la app',
+    'Nenhuma revisão concluída no app': 'Ningún repaso completado en la app',
+    'Sequência atual': 'Racha actual',
+    Recorde: 'Récord',
+    'Total de dias de estudo': 'Total de días de estudio',
+    'Estudo interrompido em': 'Estudio interrumpido el',
+    'Aberturas do arquivo fora do app não são registradas.':
+      'Las aperturas del archivo fuera de la app no se registran.',
+    Revisões: 'Repasos',
+    'Status do caderno': 'Estado del cuaderno',
+    Atrasadas: 'Atrasados',
+    'Para hoje': 'Para hoy',
+    'Nenhuma revisão futura': 'Ningún repaso próximo',
+    'Hoje não tem nada para revisar': 'Hoy no hay nada para repasar',
+    'Hoje você precisa revisar 1 lição': 'Hoy tienes que repasar 1 lección',
+    'Hoje você precisa revisar 1 lição, e ela está atrasada':
+      'Hoy tienes que repasar 1 lección, y está atrasada',
+    'Hoje você precisa revisar {n} lições': 'Hoy tienes que repasar {n} lecciones',
+    'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+      'Hoy tienes que repasar {total} lecciones, 1 de ellas atrasada',
+    'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+      'Hoy tienes que repasar {total} lecciones, {n} de ellas atrasadas',
+    'Sequência atual: 1 dia': 'Racha actual: 1 día',
+    'Sequência atual: {n} dias': 'Racha actual: {n} días',
+    'Recorde: 1 dia': 'Récord: 1 día',
+    'Recorde: {n} dias': 'Récord: {n} días',
+  },
+  'fr-FR': {
+    'Painel de estudo': "Tableau d'étude",
+    'Situação em {data}': 'Situation au {data}',
+    'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+      'Le fichier ne se met pas à jour tout seul : les informations valent pour cette date.',
+    'Sobre o Caderno': 'À propos du cahier',
+    Estudo: 'Étude',
+    'Última revisão no app': "Dernière révision dans l'app",
+    'Nenhuma revisão concluída no app': "Aucune révision terminée dans l'app",
+    'Sequência atual': 'Série actuelle',
+    Recorde: 'Record',
+    'Total de dias de estudo': "Total des jours d'étude",
+    'Estudo interrompido em': 'Étude interrompue le',
+    'Aberturas do arquivo fora do app não são registradas.':
+      "Les ouvertures du fichier en dehors de l'app ne sont pas enregistrées.",
+    Revisões: 'Révisions',
+    'Status do caderno': 'État du cahier',
+    Atrasadas: 'En retard',
+    'Para hoje': "Pour aujourd'hui",
+    'Nenhuma revisão futura': 'Aucune révision à venir',
+    'Hoje não tem nada para revisar': "Rien à réviser aujourd'hui",
+    'Hoje você precisa revisar 1 lição': "Aujourd'hui, vous devez réviser 1 leçon",
+    'Hoje você precisa revisar 1 lição, e ela está atrasada':
+      "Aujourd'hui, vous devez réviser 1 leçon, et elle est en retard",
+    'Hoje você precisa revisar {n} lições': "Aujourd'hui, vous devez réviser {n} leçons",
+    'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+      "Aujourd'hui, vous devez réviser {total} leçons, dont 1 en retard",
+    'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+      "Aujourd'hui, vous devez réviser {total} leçons, dont {n} en retard",
+    'Sequência atual: 1 dia': 'Série actuelle : 1 jour',
+    'Sequência atual: {n} dias': 'Série actuelle : {n} jours',
+    'Recorde: 1 dia': 'Record : 1 jour',
+    'Recorde: {n} dias': 'Record : {n} jours',
+  },
+  'ja-JP': {
+    'Painel de estudo': '学習パネル',
+    'Situação em {data}': '{data} 時点の状況',
+    'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+      'ファイルは自動では更新されません。情報はこの日付時点のものです。',
+    'Sobre o Caderno': 'ノートについて',
+    Estudo: '学習',
+    'Última revisão no app': 'アプリでの最後の復習',
+    'Nenhuma revisão concluída no app': 'アプリで完了した復習はありません',
+    'Sequência atual': '現在の連続日数',
+    Recorde: '最長記録',
+    'Total de dias de estudo': '学習日の合計',
+    'Estudo interrompido em': '学習が途切れた日',
+    'Aberturas do arquivo fora do app não são registradas.':
+      'アプリ以外でファイルを開いても記録されません。',
+    Revisões: '復習',
+    'Status do caderno': 'ノートの状況',
+    Atrasadas: '遅れている復習',
+    'Para hoje': '今日の復習',
+    'Nenhuma revisão futura': '今後の復習はありません',
+    'Hoje não tem nada para revisar': '今日は復習するものがありません',
+    'Hoje você precisa revisar 1 lição': '今日は 1 レッスンを復習する必要があります',
+    'Hoje você precisa revisar 1 lição, e ela está atrasada':
+      '今日は 1 レッスンを復習する必要があります（遅れています）',
+    'Hoje você precisa revisar {n} lições': '今日は {n} レッスンを復習する必要があります',
+    'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+      '今日は {total} レッスンを復習する必要があります（うち 1 レッスンが遅れています）',
+    'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+      '今日は {total} レッスンを復習する必要があります（うち {n} レッスンが遅れています）',
+    'Sequência atual: 1 dia': '現在の連続日数: 1 日',
+    'Sequência atual: {n} dias': '現在の連続日数: {n} 日',
+    'Recorde: 1 dia': '最長記録: 1 日',
+    'Recorde: {n} dias': '最長記録: {n} 日',
+  },
+  'zh-CN': {
+    'Painel de estudo': '学习面板',
+    'Situação em {data}': '截至 {data} 的情况',
+    'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+      '文件不会自动更新：信息以该日期为准。',
+    'Sobre o Caderno': '关于笔记本',
+    Estudo: '学习',
+    'Última revisão no app': '应用内最近一次复习',
+    'Nenhuma revisão concluída no app': '尚未在应用内完成复习',
+    'Sequência atual': '当前连续天数',
+    Recorde: '最高纪录',
+    'Total de dias de estudo': '学习总天数',
+    'Estudo interrompido em': '学习中断于',
+    'Aberturas do arquivo fora do app não são registradas.': '在应用外打开文件不会被记录。',
+    Revisões: '复习',
+    'Status do caderno': '笔记本状态',
+    Atrasadas: '逾期',
+    'Para hoje': '今天',
+    'Nenhuma revisão futura': '没有后续复习',
+    'Hoje não tem nada para revisar': '今天没有需要复习的内容',
+    'Hoje você precisa revisar 1 lição': '今天需要复习 1 课',
+    'Hoje você precisa revisar 1 lição, e ela está atrasada': '今天需要复习 1 课，且已逾期',
+    'Hoje você precisa revisar {n} lições': '今天需要复习 {n} 课',
+    'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+      '今天需要复习 {total} 课，其中 1 课已逾期',
+    'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+      '今天需要复习 {total} 课，其中 {n} 课已逾期',
+    'Sequência atual: 1 dia': '当前连续天数：1 天',
+    'Sequência atual: {n} dias': '当前连续天数：{n} 天',
+    'Recorde: 1 dia': '最高纪录：1 天',
+    'Recorde: {n} dias': '最高纪录：{n} 天',
+  },
+  'ru-RU': {
+    'Painel de estudo': 'Панель учёбы',
+    'Situação em {data}': 'Состояние на {data}',
+    'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+      'Файл не обновляется сам: сведения действительны на эту дату.',
+    'Sobre o Caderno': 'О тетради',
+    Estudo: 'Учёба',
+    'Última revisão no app': 'Последнее повторение в приложении',
+    'Nenhuma revisão concluída no app': 'В приложении ещё нет завершённых повторений',
+    'Sequência atual': 'Текущая серия',
+    Recorde: 'Рекорд',
+    'Total de dias de estudo': 'Всего учебных дней',
+    'Estudo interrompido em': 'Учёба прервана',
+    'Aberturas do arquivo fora do app não são registradas.':
+      'Открытие файла вне приложения не записывается.',
+    Revisões: 'Повторения',
+    'Status do caderno': 'Состояние тетради',
+    Atrasadas: 'Просрочено',
+    'Para hoje': 'На сегодня',
+    'Nenhuma revisão futura': 'Предстоящих повторений нет',
+    'Hoje não tem nada para revisar': 'Сегодня повторять нечего',
+    'Hoje você precisa revisar 1 lição': 'Сегодня нужно повторить 1 урок',
+    'Hoje você precisa revisar 1 lição, e ela está atrasada':
+      'Сегодня нужно повторить 1 урок, и он просрочен',
+    'Hoje você precisa revisar {n} lições': 'Сегодня нужно повторить уроков: {n}',
+    'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+      'Сегодня нужно повторить уроков: {total}, из них 1 просрочен',
+    'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+      'Сегодня нужно повторить уроков: {total}, из них просрочено: {n}',
+    'Sequência atual: 1 dia': 'Текущая серия: 1 день',
+    'Sequência atual: {n} dias': 'Текущая серия: {n} дн.',
+    'Recorde: 1 dia': 'Рекорд: 1 день',
+    'Recorde: {n} dias': 'Рекорд: {n} дн.',
+  },
+  'it-IT': {
+    'Painel de estudo': 'Pannello di studio',
+    'Situação em {data}': 'Situazione al {data}',
+    'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+      'Il file non si aggiorna da solo: le informazioni valgono per quella data.',
+    'Sobre o Caderno': 'Informazioni sul quaderno',
+    Estudo: 'Studio',
+    'Última revisão no app': "Ultimo ripasso nell'app",
+    'Nenhuma revisão concluída no app': "Nessun ripasso completato nell'app",
+    'Sequência atual': 'Serie attuale',
+    Recorde: 'Record',
+    'Total de dias de estudo': 'Totale dei giorni di studio',
+    'Estudo interrompido em': 'Studio interrotto il',
+    'Aberturas do arquivo fora do app não são registradas.':
+      "Le aperture del file fuori dall'app non vengono registrate.",
+    Revisões: 'Ripassi',
+    'Status do caderno': 'Stato del quaderno',
+    Atrasadas: 'In ritardo',
+    'Para hoje': 'Per oggi',
+    'Nenhuma revisão futura': 'Nessun ripasso in programma',
+    'Hoje não tem nada para revisar': 'Oggi non c’è niente da ripassare',
+    'Hoje você precisa revisar 1 lição': 'Oggi devi ripassare 1 lezione',
+    'Hoje você precisa revisar 1 lição, e ela está atrasada':
+      'Oggi devi ripassare 1 lezione, ed è in ritardo',
+    'Hoje você precisa revisar {n} lições': 'Oggi devi ripassare {n} lezioni',
+    'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+      'Oggi devi ripassare {total} lezioni, di cui 1 in ritardo',
+    'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+      'Oggi devi ripassare {total} lezioni, di cui {n} in ritardo',
+    'Sequência atual: 1 dia': 'Serie attuale: 1 giorno',
+    'Sequência atual: {n} dias': 'Serie attuale: {n} giorni',
+    'Recorde: 1 dia': 'Record: 1 giorno',
+    'Recorde: {n} dias': 'Record: {n} giorni',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_PAINEL_ARQUIVOS)) {
+  Object.assign(CATALOGO[idioma], rotulos);
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();
