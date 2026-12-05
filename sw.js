@@ -6,7 +6,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.21.0';
+const VERSAO = 'v3.22.0';
 const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
 const CACHE_CDN = 'aprendendo-palavras-cdn';
 
@@ -48,10 +48,12 @@ const ARQUIVOS_APP = [
   './js/core/router.js',
   './js/core/utils.js',
   './js/epub/exporter.js',
+  './js/epub/caderno-recuperar.js',
   './js/epub/importer.js',
   './js/epub/libs.js',
   './js/pdf/exporter.js',
   './js/pdf/format.js',
+  './js/pdf/caderno-recuperar.js',
   './js/pdf/importer.js',
   './js/pdf/legacy.js',
   './js/pdf/libs.js',
@@ -62,6 +64,7 @@ const ARQUIVOS_APP = [
   './js/screens/StudyScreen.js',
   './js/screens/TextScreen.js',
   './js/services/caderno-arquivos.js',
+  './js/services/caderno-recuperar.js',
   './js/services/export-epub.js',
   './js/services/export.js',
   './js/services/i18n.js',
@@ -74,6 +77,7 @@ const ARQUIVOS_APP = [
   './js/study/caderno-conteudo.js',
   './js/study/caderno-estudo.js',
   './js/study/caderno-copia.js',
+  './js/study/caderno-recuperar.js',
   './js/study/cadernos-abertos.js',
   './js/pdf/caderno.js',
   './js/epub/caderno.js',

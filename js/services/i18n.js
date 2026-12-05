@@ -6469,6 +6469,349 @@ for (const [idioma, rotulos] of Object.entries(ROTULOS_COPIA_QUEBRADA)) {
   Object.assign(CATALOGO[idioma], rotulos);
 }
 
+// Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela. As
+// chaves repetem os textos de `js/study/caderno-recuperar.js` e de
+// `js/services/caderno-recuperar.js` (um teste confere).
+const RECUPERACAO_PT = {
+  interfaceSemTexto:
+    'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.',
+  semTexto:
+    'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.',
+  semLicoes:
+    'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.',
+  naoReconhecido:
+    'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.',
+  hora: 'A hora de criação de cada lição (fica 00:00).',
+  preferencias:
+    'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).',
+  nivel: 'O nível do material (iniciante, intermediário ou fluente).',
+  favoritos:
+    'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".',
+  idiomaTraducao: 'O idioma da tradução das lições sem tradução.',
+  espacos: 'As linhas em branco e os espaços extras dos textos.',
+  ids: 'Os identificadores internos das lições (o app cria outros).',
+  capaPdf: 'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).',
+  idiomaLicaoPdf:
+    'O idioma de cada lição: o PDF não o mostra, então vale o idioma do Caderno ou o detectado no texto.',
+  sinaisPdf: 'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.',
+  dias: 'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.',
+  licaoImagem: 'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.',
+  licaoNaoLida:
+    'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).',
+  itensImagem: 'Lição {n}: {itens} itens desenhados como imagem.',
+  tituloLicao: 'Lição {n}: o título foi desenhado como imagem.',
+  tituloCaderno: 'O título do Caderno foi desenhado como imagem.',
+  traducaoLicao: 'Lição {n}: a tradução foi desenhada como imagem.',
+  paragrafosMarcados:
+    'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).',
+  botao: 'Refazer o JSON a partir das lições',
+  titulo: 'Refazer o JSON a partir das lições?',
+  resumo:
+    'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.',
+  perdas: 'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:',
+  confirmar: 'Refazer o JSON',
+  sucesso: 'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.',
+  selo: 'JSON refeito a partir das lições',
+};
+
+const ROTULOS_RECUPERACAO = {
+  'en-US': {
+    interfaceSemTexto:
+      'This PDF was created with the interface in Japanese, Chinese or Russian: the labels are drawn as images, so the JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
+    semTexto:
+      'This PDF has no selectable text (it may be scanned or image-only). The JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
+    semLicoes:
+      'No lesson in this PDF could be recovered: the content was drawn as images (Japanese, Korean, Chinese or Russian). Use the notebook EPUB or the JSON.',
+    naoReconhecido:
+      'The lessons in this file could not be recognized. It may have been heavily changed outside the app. Use the notebook EPUB or the JSON.',
+    hora: 'The creation time of each lesson (it becomes 00:00).',
+    preferencias:
+      'The study and audio preferences of each lesson (mode, speed, repetitions and pauses).',
+    nivel: 'The material level (beginner, intermediate or fluent).',
+    favoritos: 'The favorite marks of lessons that do not show the "My important words" section.',
+    idiomaTraducao: 'The translation language of lessons without a translation.',
+    espacos: 'Blank lines and extra spaces in texts.',
+    ids: 'The internal lesson identifiers (the app creates new ones).',
+    capaPdf: 'The cover image (the PDF does not keep the image in a format the app can reopen).',
+    idiomaLicaoPdf:
+      "Each lesson's language: the PDF does not show it, so the notebook's language or the one detected in the text is used.",
+    sinaisPdf: 'Curly quotes, dashes and ellipses, which the PDF replaces with plain characters.',
+    dias: 'Study days before the calendar: the notebook had {total}; {n} were recovered.',
+    licaoImagem: 'Lesson {n}: the content was drawn as an image and could not be read.',
+    licaoNaoLida:
+      'Lesson {n}: the content could not be read (the file may have been converted or edited outside the app).',
+    itensImagem: 'Lesson {n}: {itens} items drawn as images.',
+    tituloLicao: 'Lesson {n}: the title was drawn as an image.',
+    tituloCaderno: 'The notebook title was drawn as an image.',
+    traducaoLicao: 'Lesson {n}: the translation was drawn as an image.',
+    paragrafosMarcados:
+      'Lesson {n}: the paragraph breaks around passages marked "Review" (they and their neighbors become a single paragraph).',
+    botao: 'Rebuild the JSON from the lessons',
+    titulo: 'Rebuild the JSON from the lessons?',
+    resumo:
+      '{licoes} of {total} lessons were recovered, with {itens} items and {dias} study days. The recovery is partial: the rebuilt JSON is a new version of the notebook, marked as recovered.',
+    perdas: 'The JSON can be recovered from the notebook, but these may be lost:',
+    confirmar: 'Rebuild the JSON',
+    sucesso: 'JSON rebuilt. Download the new JSON and keep it with the notebook.',
+    selo: 'JSON rebuilt from the lessons',
+  },
+  'es-ES': {
+    interfaceSemTexto:
+      'Este PDF se creó con la interfaz en japonés, chino o ruso: las etiquetas salen como imagen y no se puede rehacer el JSON a partir de él. Usa el EPUB del cuaderno o el JSON.',
+    semTexto:
+      'Este PDF no tiene texto seleccionable (puede estar escaneado o ser solo imagen). No se puede rehacer el JSON a partir de él. Usa el EPUB del cuaderno o el JSON.',
+    semLicoes:
+      'No se pudo recuperar ninguna lección de este PDF: el contenido se dibujó como imagen (japonés, coreano, chino o ruso). Usa el EPUB del cuaderno o el JSON.',
+    naoReconhecido:
+      'No se pudieron reconocer las lecciones de este archivo. Puede haber sido muy modificado fuera de la app. Usa el EPUB del cuaderno o el JSON.',
+    hora: 'La hora de creación de cada lección (queda 00:00).',
+    preferencias:
+      'Las preferencias de estudio y de audio de cada lección (modo, velocidad, repeticiones y pausas).',
+    nivel: 'El nivel del material (principiante, intermedio o fluido).',
+    favoritos:
+      'Las marcas de favorito de las lecciones que no muestran la sección "Mis palabras importantes".',
+    idiomaTraducao: 'El idioma de la traducción de las lecciones sin traducción.',
+    espacos: 'Las líneas en blanco y los espacios extra de los textos.',
+    ids: 'Los identificadores internos de las lecciones (la app crea otros).',
+    capaPdf:
+      'La imagen de portada (el PDF no guarda la imagen en un formato que la app pueda reabrir).',
+    idiomaLicaoPdf:
+      'El idioma de cada lección: el PDF no lo muestra, así que vale el idioma del cuaderno o el detectado en el texto.',
+    sinaisPdf: 'Comillas curvas, rayas y puntos suspensivos, que el PDF cambia por signos simples.',
+    dias: 'Días de estudio anteriores al calendario: el cuaderno tenía {total}; se recuperaron {n}.',
+    licaoImagem: 'Lección {n}: el contenido se dibujó como imagen y no se pudo leer.',
+    licaoNaoLida:
+      'Lección {n}: no se pudo leer el contenido (el archivo puede haberse convertido o editado fuera de la app).',
+    itensImagem: 'Lección {n}: {itens} elementos dibujados como imagen.',
+    tituloLicao: 'Lección {n}: el título se dibujó como imagen.',
+    tituloCaderno: 'El título del cuaderno se dibujó como imagen.',
+    traducaoLicao: 'Lección {n}: la traducción se dibujó como imagen.',
+    paragrafosMarcados:
+      'Lección {n}: la división en párrafos alrededor de los fragmentos marcados "Repasar" (ellos y sus vecinos quedan en un solo párrafo).',
+    botao: 'Rehacer el JSON a partir de las lecciones',
+    titulo: '¿Rehacer el JSON a partir de las lecciones?',
+    resumo:
+      'Se recuperaron {licoes} de {total} lecciones, con {itens} elementos y {dias} días de estudio. La recuperación es parcial: el JSON rehecho es una nueva versión del cuaderno, marcada como recuperada.',
+    perdas: 'Se puede recuperar el JSON a partir del cuaderno, pero puede haber pérdida de:',
+    confirmar: 'Rehacer el JSON',
+    sucesso: 'JSON rehecho. Descarga el nuevo JSON y guárdalo junto con el cuaderno.',
+    selo: 'JSON rehecho a partir de las lecciones',
+  },
+  'fr-FR': {
+    interfaceSemTexto:
+      'Ce PDF a été créé avec l’interface en japonais, chinois ou russe : les libellés sont dessinés en image, et le JSON ne peut pas être refait à partir de lui. Utilisez l’EPUB du cahier ou le JSON.',
+    semTexto:
+      'Ce PDF n’a pas de texte sélectionnable (il est peut-être numérisé ou uniquement en image). Le JSON ne peut pas être refait à partir de lui. Utilisez l’EPUB du cahier ou le JSON.',
+    semLicoes:
+      'Aucune leçon de ce PDF n’a pu être récupérée : le contenu a été dessiné en image (japonais, coréen, chinois ou russe). Utilisez l’EPUB du cahier ou le JSON.',
+    naoReconhecido:
+      'Impossible de reconnaître les leçons de ce fichier. Il a peut-être été fortement modifié hors de l’app. Utilisez l’EPUB du cahier ou le JSON.',
+    hora: 'L’heure de création de chaque leçon (elle devient 00:00).',
+    preferencias:
+      'Les préférences d’étude et d’audio de chaque leçon (mode, vitesse, répétitions et pauses).',
+    nivel: 'Le niveau du support (débutant, intermédiaire ou courant).',
+    favoritos:
+      'Les marques de favori des leçons qui n’affichent pas la section « Mes mots importants ».',
+    idiomaTraducao: 'La langue de traduction des leçons sans traduction.',
+    espacos: 'Les lignes vides et les espaces en trop des textes.',
+    ids: 'Les identifiants internes des leçons (l’app en crée d’autres).',
+    capaPdf:
+      'L’image de couverture (le PDF ne garde pas l’image dans un format que l’app peut rouvrir).',
+    idiomaLicaoPdf:
+      'La langue de chaque leçon : le PDF ne l’affiche pas, donc la langue du cahier ou celle détectée dans le texte est utilisée.',
+    sinaisPdf:
+      'Les guillemets courbes, tirets et points de suspension, que le PDF remplace par des signes simples.',
+    dias: 'Les jours d’étude antérieurs au calendrier : le cahier en avait {total} ; {n} ont été récupérés.',
+    licaoImagem: 'Leçon {n} : le contenu a été dessiné en image et n’a pas pu être lu.',
+    licaoNaoLida:
+      'Leçon {n} : le contenu n’a pas pu être lu (le fichier a peut-être été converti ou modifié hors de l’app).',
+    itensImagem: 'Leçon {n} : {itens} éléments dessinés en image.',
+    tituloLicao: 'Leçon {n} : le titre a été dessiné en image.',
+    tituloCaderno: 'Le titre du cahier a été dessiné en image.',
+    traducaoLicao: 'Leçon {n} : la traduction a été dessinée en image.',
+    paragrafosMarcados:
+      'Leçon {n} : la division en paragraphes autour des passages marqués « Réviser » (eux et leurs voisins forment un seul paragraphe).',
+    botao: 'Refaire le JSON à partir des leçons',
+    titulo: 'Refaire le JSON à partir des leçons ?',
+    resumo:
+      '{licoes} leçons sur {total} ont été récupérées, avec {itens} éléments et {dias} jours d’étude. La récupération est partielle : le JSON refait est une nouvelle version du cahier, marquée comme récupérée.',
+    perdas:
+      'Il est possible de récupérer le JSON à partir du cahier, mais il peut y avoir une perte de :',
+    confirmar: 'Refaire le JSON',
+    sucesso: 'JSON refait. Téléchargez le nouveau JSON et gardez-le avec le cahier.',
+    selo: 'JSON refait à partir des leçons',
+  },
+  'ja-JP': {
+    interfaceSemTexto:
+      'この PDF は日本語・中国語・ロシア語のインターフェースで作成されました。ラベルが画像として描かれているため、ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
+    semTexto:
+      'この PDF には選択できるテキストがありません（スキャンまたは画像のみの可能性があります）。ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
+    semLicoes:
+      'この PDF のレッスンを 1 つも復元できませんでした。内容が画像として描かれています（日本語・韓国語・中国語・ロシア語）。ノートの EPUB か JSON を使ってください。',
+    naoReconhecido:
+      'このファイルのレッスンを認識できませんでした。アプリの外で大きく変更された可能性があります。ノートの EPUB か JSON を使ってください。',
+    hora: '各レッスンの作成時刻（00:00 になります）。',
+    preferencias: '各レッスンの学習と音声の設定（モード、速度、繰り返し、間隔）。',
+    nivel: '教材のレベル（初級、中級、上級）。',
+    favoritos: '「重要な単語」セクションを表示しないレッスンのお気に入りの印。',
+    idiomaTraducao: '翻訳のないレッスンの翻訳言語。',
+    espacos: 'テキストの空行と余分なスペース。',
+    ids: 'レッスンの内部 ID（アプリが新しく作成します）。',
+    capaPdf: '表紙の画像（PDF はアプリが開き直せる形式で画像を保存しません）。',
+    idiomaLicaoPdf:
+      '各レッスンの言語：PDF には表示されないため、ノートの言語またはテキストから検出した言語になります。',
+    sinaisPdf: '曲がった引用符、ダッシュ、三点リーダー（PDF では単純な記号に置き換わります）。',
+    dias: 'カレンダーより前の学習日：ノートには {total} 日ありましたが、復元できたのは {n} 日です。',
+    licaoImagem: 'レッスン {n}：内容が画像として描かれていて読み取れませんでした。',
+    licaoNaoLida:
+      'レッスン {n}：内容を読み取れませんでした（ファイルがアプリの外で変換または編集された可能性があります）。',
+    itensImagem: 'レッスン {n}：{itens} 個の項目が画像として描かれています。',
+    tituloLicao: 'レッスン {n}：タイトルが画像として描かれています。',
+    tituloCaderno: 'ノートのタイトルが画像として描かれています。',
+    traducaoLicao: 'レッスン {n}：翻訳が画像として描かれています。',
+    paragrafosMarcados:
+      'レッスン {n}：「復習」の印が付いた部分の前後の段落の区切り（その部分と前後が 1 つの段落になります）。',
+    botao: 'レッスンから JSON を作り直す',
+    titulo: 'レッスンから JSON を作り直しますか？',
+    resumo:
+      '{total} 件中 {licoes} 件のレッスン、{itens} 個の項目、{dias} 日の学習日を復元しました。復元は部分的です。作り直した JSON はノートの新しいバージョンで、復元済みとして記録されます。',
+    perdas: 'ノートから JSON を復元できますが、次のものが失われる場合があります：',
+    confirmar: 'JSON を作り直す',
+    sucesso:
+      'JSON を作り直しました。新しい JSON をダウンロードして、ノートと一緒に保管してください。',
+    selo: 'レッスンから作り直した JSON',
+  },
+  'zh-CN': {
+    interfaceSemTexto:
+      '此 PDF 是在日语、中文或俄语界面下生成的：标签以图片形式绘制，无法据此重建 JSON。请使用笔记本的 EPUB 或 JSON。',
+    semTexto:
+      '此 PDF 没有可选择的文字（可能是扫描件或纯图片）。无法据此重建 JSON。请使用笔记本的 EPUB 或 JSON。',
+    semLicoes:
+      '此 PDF 中没有任何课能够恢复：内容以图片形式绘制（日语、韩语、中文或俄语）。请使用笔记本的 EPUB 或 JSON。',
+    naoReconhecido: '无法识别此文件中的课。它可能在应用外被大幅修改。请使用笔记本的 EPUB 或 JSON。',
+    hora: '每一课的创建时间（变为 00:00）。',
+    preferencias: '每一课的学习和音频偏好（模式、速度、重复次数和停顿）。',
+    nivel: '材料的级别（初级、中级或流利）。',
+    favoritos: '未显示“我的重点单词”部分的课中的收藏标记。',
+    idiomaTraducao: '没有翻译的课的翻译语言。',
+    espacos: '文本中的空行和多余空格。',
+    ids: '课的内部标识（应用会创建新的）。',
+    capaPdf: '封面图片（PDF 不会以应用可重新打开的格式保存图片）。',
+    idiomaLicaoPdf: '每一课的语言：PDF 不显示语言，因此使用笔记本的语言或从文本中检测到的语言。',
+    sinaisPdf: '弯引号、破折号和省略号，PDF 会将其替换为简单符号。',
+    dias: '日历之前的学习日：笔记本原有 {total} 天，恢复了 {n} 天。',
+    licaoImagem: '第 {n} 课：内容以图片形式绘制，无法读取。',
+    licaoNaoLida: '第 {n} 课：无法读取内容（文件可能在应用外被转换或编辑）。',
+    itensImagem: '第 {n} 课：{itens} 个项目以图片形式绘制。',
+    tituloLicao: '第 {n} 课：标题以图片形式绘制。',
+    tituloCaderno: '笔记本的标题以图片形式绘制。',
+    traducaoLicao: '第 {n} 课：翻译以图片形式绘制。',
+    paragrafosMarcados:
+      '第 {n} 课：标记为“复习”的片段前后的分段（这些片段及相邻内容会合并为一个段落）。',
+    botao: '根据课重建 JSON',
+    titulo: '要根据课重建 JSON 吗？',
+    resumo:
+      '已恢复 {total} 课中的 {licoes} 课，包含 {itens} 个项目和 {dias} 个学习日。这是部分恢复：重建的 JSON 是笔记本的新版本，并标记为已恢复。',
+    perdas: '可以根据笔记本恢复 JSON，但可能会丢失：',
+    confirmar: '重建 JSON',
+    sucesso: 'JSON 已重建。请下载新的 JSON，并与笔记本一起保存。',
+    selo: '根据课重建的 JSON',
+  },
+  'ru-RU': {
+    interfaceSemTexto:
+      'Этот PDF создан с интерфейсом на японском, китайском или русском: подписи нарисованы как изображения, поэтому восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
+    semTexto:
+      'В этом PDF нет выделяемого текста (возможно, это скан или только изображения). Восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
+    semLicoes:
+      'Ни один урок из этого PDF не удалось восстановить: содержимое нарисовано как изображение (японский, корейский, китайский или русский). Используйте EPUB тетради или JSON.',
+    naoReconhecido:
+      'Не удалось распознать уроки в этом файле. Возможно, он сильно изменён вне приложения. Используйте EPUB тетради или JSON.',
+    hora: 'Время создания каждого урока (станет 00:00).',
+    preferencias: 'Настройки изучения и звука каждого урока (режим, скорость, повторы и паузы).',
+    nivel: 'Уровень материала (начальный, средний или свободный).',
+    favoritos: 'Отметки избранного в уроках без раздела «Мои важные слова».',
+    idiomaTraducao: 'Язык перевода уроков без перевода.',
+    espacos: 'Пустые строки и лишние пробелы в текстах.',
+    ids: 'Внутренние идентификаторы уроков (приложение создаст новые).',
+    capaPdf:
+      'Изображение обложки (PDF не хранит изображение в формате, который приложение может открыть снова).',
+    idiomaLicaoPdf:
+      'Язык каждого урока: PDF его не показывает, поэтому используется язык тетради или определённый по тексту.',
+    sinaisPdf: 'Фигурные кавычки, тире и многоточия, которые PDF заменяет простыми знаками.',
+    dias: 'Дни занятий до календаря: в тетради было {total}; восстановлено {n}.',
+    licaoImagem: 'Урок {n}: содержимое нарисовано как изображение и не может быть прочитано.',
+    licaoNaoLida:
+      'Урок {n}: содержимое не удалось прочитать (файл мог быть преобразован или изменён вне приложения).',
+    itensImagem: 'Урок {n}: элементов, нарисованных как изображения: {itens}.',
+    tituloLicao: 'Урок {n}: название нарисовано как изображение.',
+    tituloCaderno: 'Название тетради нарисовано как изображение.',
+    traducaoLicao: 'Урок {n}: перевод нарисован как изображение.',
+    paragrafosMarcados:
+      'Урок {n}: деление на абзацы вокруг фрагментов с отметкой «Повторение» (они и соседние фрагменты становятся одним абзацем).',
+    botao: 'Восстановить JSON по урокам',
+    titulo: 'Восстановить JSON по урокам?',
+    resumo:
+      'Восстановлено уроков: {licoes} из {total}, элементов: {itens}, дней занятий: {dias}. Восстановление частичное: новый JSON — это новая версия тетради с отметкой о восстановлении.',
+    perdas: 'JSON можно восстановить по тетради, но может быть потеряно:',
+    confirmar: 'Восстановить JSON',
+    sucesso: 'JSON восстановлен. Скачайте новый JSON и храните его вместе с тетрадью.',
+    selo: 'JSON восстановлен по урокам',
+  },
+  'it-IT': {
+    interfaceSemTexto:
+      'Questo PDF è stato creato con l’interfaccia in giapponese, cinese o russo: le etichette sono disegnate come immagini e non è possibile rifare il JSON da esso. Usa l’EPUB del quaderno o il JSON.',
+    semTexto:
+      'Questo PDF non ha testo selezionabile (potrebbe essere scansionato o solo immagine). Non è possibile rifare il JSON da esso. Usa l’EPUB del quaderno o il JSON.',
+    semLicoes:
+      'Nessuna lezione di questo PDF è stata recuperata: il contenuto è stato disegnato come immagine (giapponese, coreano, cinese o russo). Usa l’EPUB del quaderno o il JSON.',
+    naoReconhecido:
+      'Impossibile riconoscere le lezioni di questo file. Potrebbe essere stato molto modificato fuori dall’app. Usa l’EPUB del quaderno o il JSON.',
+    hora: 'L’ora di creazione di ogni lezione (diventa 00:00).',
+    preferencias:
+      'Le preferenze di studio e audio di ogni lezione (modalità, velocità, ripetizioni e pause).',
+    nivel: 'Il livello del materiale (principiante, intermedio o fluente).',
+    favoritos:
+      'I segni di preferito delle lezioni che non mostrano la sezione «Le mie parole importanti».',
+    idiomaTraducao: 'La lingua della traduzione delle lezioni senza traduzione.',
+    espacos: 'Le righe vuote e gli spazi in più dei testi.',
+    ids: 'Gli identificatori interni delle lezioni (l’app ne crea altri).',
+    capaPdf:
+      'L’immagine di copertina (il PDF non conserva l’immagine in un formato che l’app possa riaprire).',
+    idiomaLicaoPdf:
+      'La lingua di ogni lezione: il PDF non la mostra, quindi vale la lingua del quaderno o quella rilevata nel testo.',
+    sinaisPdf:
+      'Virgolette curve, trattini e puntini di sospensione, che il PDF sostituisce con segni semplici.',
+    dias: 'Giorni di studio precedenti al calendario: il quaderno ne aveva {total}; ne sono stati recuperati {n}.',
+    licaoImagem:
+      'Lezione {n}: il contenuto è stato disegnato come immagine e non è stato possibile leggerlo.',
+    licaoNaoLida:
+      'Lezione {n}: non è stato possibile leggere il contenuto (il file potrebbe essere stato convertito o modificato fuori dall’app).',
+    itensImagem: 'Lezione {n}: {itens} elementi disegnati come immagine.',
+    tituloLicao: 'Lezione {n}: il titolo è stato disegnato come immagine.',
+    tituloCaderno: 'Il titolo del quaderno è stato disegnato come immagine.',
+    traducaoLicao: 'Lezione {n}: la traduzione è stata disegnata come immagine.',
+    paragrafosMarcados:
+      'Lezione {n}: la divisione in paragrafi attorno ai passaggi segnati «Ripassa» (loro e i vicini diventano un solo paragrafo).',
+    botao: 'Rifai il JSON dalle lezioni',
+    titulo: 'Rifare il JSON dalle lezioni?',
+    resumo:
+      'Sono state recuperate {licoes} lezioni su {total}, con {itens} elementi e {dias} giorni di studio. Il recupero è parziale: il JSON rifatto è una nuova versione del quaderno, segnata come recuperata.',
+    perdas: 'È possibile recuperare il JSON dal quaderno, ma potrebbero andare persi:',
+    confirmar: 'Rifai il JSON',
+    sucesso: 'JSON rifatto. Scarica il nuovo JSON e conservalo insieme al quaderno.',
+    selo: 'JSON rifatto dalle lezioni',
+  },
+};
+
+for (const [idioma, rotulos] of Object.entries(ROTULOS_RECUPERACAO)) {
+  Object.assign(
+    CATALOGO[idioma],
+    Object.fromEntries(
+      Object.entries(rotulos).map(([chave, texto]) => [RECUPERACAO_PT[chave], texto])
+    )
+  );
+}
+
 const ATRIBUTOS_TRADUZIVEIS = ['aria-label', 'placeholder', 'title', 'alt'];
 const textosOriginais = new WeakMap();
 const ultimasTraducoes = new WeakMap();

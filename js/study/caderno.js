@@ -320,9 +320,16 @@ export function encerrarAvisoCopiaQuebrada(caderno) {
   return resto;
 }
 
-/** Campos opcionais da cópia quebrada (Prompt 11), validados e só presentes quando existem. */
+/**
+ * Campos opcionais da cópia quebrada e da recuperação (Prompt 11), validados e só presentes
+ * quando existem. `recuperadoEm` marca um JSON refeito a partir das lições.
+ */
 function validarCopiaQuebrada(dados) {
   const resultado = {};
+  if (dados.recuperadoEm !== undefined) {
+    if (!lerDataTexto(dados.recuperadoEm)) falhar('data');
+    resultado.recuperadoEm = dados.recuperadoEm;
+  }
   if (dados.copiaQuebradaEm !== undefined) {
     if (!lerDataTexto(dados.copiaQuebradaEm)) falhar('data');
     resultado.copiaQuebradaEm = dados.copiaQuebradaEm;

@@ -1,0 +1,158 @@
+{
+  "app": "aprendendo-palavras",
+  "formato": "caderno",
+  "versao": 1,
+  "versaoConteudo": 5,
+  "id": "a6d31dde-1c1a-4aaa-ae20-f4284414c246",
+  "titulo": "Inglês para viagens",
+  "idioma": "en-US",
+  "criador": "Ana",
+  "dataCriacao": "2026-12-01",
+  "dataAtualizacao": "2026-12-05",
+  "ultimaRevisao": null,
+  "diasEstudo": ["2026-12-01", "2026-12-03", "2026-12-04", "2026-12-05"],
+  "sessoes": [
+    {
+      "id": "5c7acbaa-0377-41a6-a524-3da6ebc822db",
+      "modo": "palavras",
+      "titulo": "Na estação",
+      "dataCriacao": "2026-12-01",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-02",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "88225e85-0308-4ac4-b99d-30125e3caa33",
+        "tipo": "palavras",
+        "titulo": "Na estação",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.817Z",
+        "revisao": null,
+        "incluirFavoritos": true,
+        "fonte": {
+          "nome": "Wikipédia",
+          "titulo": "Trem",
+          "url": "https://pt.wikipedia.org/wiki/Trem",
+          "licenca": "CC BY-SA 4.0"
+        },
+        "itens": ["ticket", "train", "station"],
+        "traducao": ["bilhete", "trem", "estação"],
+        "contextos": ["A ticket to London.", "", ""],
+        "significados": ["bilhete", "", "estação"],
+        "notas": ["", "Também \"comboio\" em Portugal.", ""],
+        "progresso": [
+          { "revisadoEm": "2026-12-01", "revisarEm": "2026-12-08", "nivel": "fraca" },
+          null,
+          { "revisadoEm": "2026-12-01", "revisarEm": "2026-12-15", "nivel": "forte" }
+        ],
+        "favoritos": [true, false, true]
+      }
+    },
+    {
+      "id": "8b42dd25-0906-4f17-8c58-0bd8a0337670",
+      "modo": "frases",
+      "titulo": "Cumprimentos",
+      "dataCriacao": "2026-12-03",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-04",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "f23e806e-0475-4df7-86e5-2fde6f440943",
+        "tipo": "frases",
+        "titulo": "Cumprimentos",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.819Z",
+        "revisao": null,
+        "itens": ["Good morning.", "See you tomorrow."],
+        "significados": ["Bom dia.", ""],
+        "notas": ["", "Informal."],
+        "progresso": [
+          null,
+          { "revisadoEm": "2026-12-03", "revisarEm": "2026-12-06", "nivel": "fraca" }
+        ]
+      }
+    },
+    {
+      "id": "9686d484-7b1b-4ddc-a7f1-0e8c6b69f27d",
+      "modo": "texto",
+      "titulo": "Uma viagem",
+      "dataCriacao": "2026-12-04",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-05",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "9fbb19e1-a247-4887-8493-2d130501aa3b",
+        "tipo": "texto",
+        "titulo": "Uma viagem",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.820Z",
+        "revisao": null,
+        "texto": "We took the train at noon. The station was full.\nThe trip was long but nice.",
+        "marcacoesTexto": [1],
+        "traducao": "Pegamos o trem ao meio-dia. A estação estava cheia.\nA viagem foi longa, mas boa."
+      }
+    },
+    {
+      "id": "915ebf9d-18b2-4c2c-bc1d-db9c33c61296",
+      "modo": "texto",
+      "titulo": "Lado a lado",
+      "dataCriacao": "2026-12-04",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-05",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "e8aa496f-28da-453b-90bb-d1b1d15bcad1",
+        "tipo": "texto",
+        "titulo": "Lado a lado",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.851Z",
+        "revisao": null,
+        "texto": "I like trains. They are fast.",
+        "marcacoesTexto": [0],
+        "traducaoAlinhada": ["Eu gosto de trens.", "Eles são rápidos."]
+      }
+    },
+    {
+      "id": "48cb7b67-7fc6-41d8-a429-cb0b696259d2",
+      "modo": "palavras",
+      "titulo": "Palavras estudadas",
+      "dataCriacao": "2026-12-05",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-06",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "2e9c967d-7504-40ef-bf80-d74d465c4dca",
+        "tipo": "palavras",
+        "titulo": "Palavras estudadas",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.853Z",
+        "revisao": null,
+        "itens": ["cat", "dog", "bird", "fish", "horse"]
+      }
+    }
+  ]
+}

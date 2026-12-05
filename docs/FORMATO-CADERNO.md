@@ -23,6 +23,7 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
   "dataAtualizacao": "2026-12-05", // AAAA-MM-DD, muda a cada incremento
   "ultimaRevisao": null, // AAAA-MM-DD da última revisão concluída no app, ou null
   "diasEstudo": ["2026-12-03", "2026-12-05"], // dias de estudo, em ordem e sem repetição
+  "recuperadoEm": "2026-12-05", // opcional: AAAA-MM-DD em que o JSON foi refeito a partir das lições (Prompt 11)
   "copiaQuebradaEm": "2026-12-05", // opcional: AAAA-MM-DD do registro da cópia quebrada (Prompt 11)
   "avisosCopiaQuebrada": 2, // opcional: downloads que ainda mostram o aviso (0 a 3); exige copiaQuebradaEm
   "sessoes": [
@@ -51,6 +52,7 @@ Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), mont
 - **Limites:** arquivo JSON até 20 MB, até 500 lições e até 3650 dias em `diasEstudo`.
 - **Identificador:** o `id` só aceita letras latinas sem acento, números, ponto, hífen e sublinhado, até 100 caracteres (P10). Ele sai como texto visível no PDF e no EPUB, que precisa continuar texto em qualquer idioma. A regra entrou dentro da janela da Decisão 13, antes da criação de Cadernos no app.
 - **Cópia quebrada (Prompt 11):** `copiaQuebradaEm` e `avisosCopiaQuebrada` são opcionais e só aparecem depois que um arquivo do Caderno com a cópia do JSON quebrada foi aberto junto com os dados. Entraram na v1 dentro da janela da Decisão 13; ver "Cópia quebrada" abaixo.
+- **JSON refeito (Prompt 11):** `recuperadoEm` é opcional e só aparece no JSON refeito a partir das lições do PDF ou do EPUB. Entrou na v1 dentro da janela da Decisão 13; ver "Refazer o JSON a partir das lições" abaixo.
 - **Campos do histórico (P9b):** `ultimaRevisao`, `diasEstudo` e `horaCriacao` são obrigatórios na versão 1. Entraram antes da criação de Cadernos no app (Prompt 12), dentro da janela da Decisão 13; ver "Histórico de estudo" abaixo.
 
 ## Relação entre JSON, PDF e EPUB
@@ -140,7 +142,33 @@ Quando a cópia do JSON embutida num Caderno completo foi quebrada (o arquivo fo
 - **Conversões:** a leitura da identificação tolera espaços a mais em volta do "·" e quebras de linha no meio da linha (o Calibre, ao passar o EPUB para PDF, chegava a partir uma palavra, por causa do antigo `word-break: break-all`, trocado por `overflow-wrap: break-word`). Conferido com o Calibre 8: EPUB completo convertido para EPUB e para PDF vira cópia quebrada; o leve continua leve. Um EPUB que o Calibre gera a partir do PDF completo leva o marcador do PDF no OPF, com a cópia íntegra, e reabre como completo.
 - **Caderno leve sozinho:** não é uma cópia quebrada (o leve nunca leva a cópia) e não grava `copiaQuebradaEm`.
 
-A recuperação do JSON a partir das lições, para quem não tem mais o JSON nem outro Caderno íntegro, é a segunda etapa do Prompt 11.
+### Refazer o JSON a partir das lições (Prompt 11)
+
+Para quem não tem mais o JSON nem outro Caderno íntegro: no Caderno com a cópia quebrada e no Caderno leve aberto sozinho, a tela Revisar oferece "Refazer o JSON a partir das lições". O leitor lê só o que a página mostra, com os rótulos do idioma da interface em que o arquivo foi gerado (detectado pelos próprios rótulos), sem OCR:
+
+- **EPUB** (`epub/caderno-recuperar.js`): percorre a ordem de leitura do OPF e a estrutura do XHTML (títulos, parágrafos, listas, tabelas), sem depender das classes de CSS, que outros programas podem trocar. A capa volta se for a imagem do capítulo da capa (até 2 MB).
+- **PDF** (`pdf/caderno-recuperar.js`): lê o texto de cada página com o pdf.js, com a posição e o tamanho de cada trecho, e reconhece os papéis pelo desenho do gerador. As medidas são calibradas pela etiqueta "LIÇÃO N · MODO" (tamanho 9, na margem de 18 mm), então outra escala ou margem, como num "imprimir como PDF", não atrapalha. Os dias do calendário saem da posição de cada "x" na grade.
+- **Montagem** (`study/caderno-recuperar.js`, `montarCadernoRecuperado`): mesmo `id`, `versaoConteudo` somado (o JSON refeito é uma nova versão), `dataAtualizacao` e `recuperadoEm` com a data do dia, ids novos para as lições e `horaCriacao` 00:00. Os dias de estudo são os do calendário mais os que o Caderno garante: o dia da criação, o de cada lição e o da última revisão no app. A etapa de revisão vem de "Etapa N/6". Uma lição sem a data de criação legível não entra (o cabeçalho não foi reconhecido). Com a cópia quebrada, o Caderno também ganha `copiaQuebradaEm` (`registrarCopiaQuebrada`); no leve sozinho, não.
+- **Confirmação:** antes de abrir o Caderno refeito, o app mostra quantas lições, itens e dias de estudo voltaram e a lista exata das perdas, no idioma da interface atual.
+
+**O que sempre se perde** (`PERDAS_SEMPRE`), porque não aparece na página: a hora de criação de cada lição; as preferências de estudo e de áudio; o nível do material; as marcas de favorito das lições sem a seção "Minhas palavras importantes"; o idioma da tradução das lições sem tradução; as linhas em branco e os espaços extras dos textos; e os ids das lições. **Conforme o arquivo** (`PERDAS`): a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo); os dias de estudo anteriores às 12 semanas do calendário; e lições, itens, títulos ou traduções desenhados como imagem. **Só no PDF:** a imagem de capa, o idioma de cada lição (vale o idioma do Caderno ou o detectado no texto) e as aspas curvas, travessões e reticências, que o gerador troca por sinais simples.
+
+**Recusas** (`ErroRecuperacao`): PDF gerado com a interface em japonês, chinês ou russo (os rótulos saem como imagem; `interfaceSemTexto`); PDF sem texto, digitalizado ou só imagem (`semTexto`); PDF em que todas as lições foram desenhadas como imagem (`semLicoes`); e arquivo cujas lições não se reconhecem (`naoReconhecido`). Com a interface em alfabeto latino, as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo no PDF e entram na lista de perdas; o EPUB recupera essas lições.
+
+**Fidelidade medida** (Caderno de teste com as cinco formas de lição: palavras com detalhes, progresso, favoritos, tradução e fonte; frases; texto com trecho marcado e tradução; texto lado a lado; e grade de palavras), contando os 49 campos que aparecem na página (`medirFidelidade`, em `tests/helpers/caderno-recuperar.js`):
+
+| Arquivo                                                 | Resultado                                        |
+| ------------------------------------------------------- | ------------------------------------------------ |
+| EPUB gerado pelo app, interface nos 8 idiomas           | 98% (48 de 49)                                   |
+| PDF gerado pelo app, interface em pt, en, es, fr ou it  | 98% (48 de 49)                                   |
+| PDF com a interface em ja, zh ou ru                     | recusado                                         |
+| PDF passado por "imprimir como PDF" (simulado)          | 98% (48 de 49)                                   |
+| EPUB convertido para EPUB pelo Calibre 8                | 98% (48 de 49)                                   |
+| EPUB convertido para PDF pelo Calibre 8                 | recusado (outro desenho)                         |
+| PDF convertido para EPUB pelo Calibre 8                 | recusado (outro desenho)                         |
+| PDF com uma lição em ja, ko, zh ou ru, interface latina | a lição se perde e entra na lista; o resto volta |
+
+O campo diferente é sempre a divisão em parágrafos em volta do trecho marcado. Os testes ficam em `tests/caderno-recuperar.test.js`, com os arquivos convertidos pelo Calibre em `tests/fixtures/recuperar/`, para o Prompt 16 rodar de novo com os arquivos dos aparelhos reais.
 
 ### Teto medido
 

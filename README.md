@@ -81,6 +81,36 @@ Dá para baixar tudo num ZIP ou um arquivo de cada vez, sempre com o mesmo nome-
 
 **Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados: o app avisa que a cópia do JSON foi quebrada e pede o JSON (ou outro Caderno íntegro). Com o JSON, você continua estudando normalmente, e o app repete o aviso nos três downloads seguintes, também dentro do novo Caderno.
 
+**Sem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o JSON a partir das lições"** lê as lições do próprio PDF ou EPUB e monta um JSON novo. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.
+
+> [!IMPORTANT]
+> **É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:**
+>
+> - a hora de criação de cada lição (fica 00:00);
+> - as preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas);
+> - o nível do material (iniciante, intermediário ou fluente);
+> - as marcas de favorito das lições que não mostram a seção "Minhas palavras importantes";
+> - o idioma da tradução das lições sem tradução;
+> - as linhas em branco e os espaços extras dos textos;
+> - os identificadores internos das lições (o app cria outros);
+> - em textos com trechos marcados "Revisar", a divisão em parágrafos em volta desses trechos;
+> - os dias de estudo anteriores ao calendário do Caderno (as 12 semanas que ele mostra);
+> - **só no PDF:** a imagem de capa, o idioma de cada lição e as aspas curvas, travessões e reticências (o PDF os troca por sinais simples).
+>
+> **EPUB ou PDF?** Prefira o EPUB: ele recupera o conteúdo de todas as lições, em qualquer idioma. Nos testes, os dois devolveram 98% dos campos que aparecem na página (48 de 49); a única diferença foi a divisão em parágrafos em volta de um trecho marcado.
+>
+> **Limites do PDF:**
+>
+> - com a interface em japonês, chinês ou russo, os rótulos do PDF saem como imagem, e a recuperação pelo PDF não é oferecida (use o EPUB);
+> - com a interface em outro idioma, as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo, porque esse texto também foi desenhado como imagem;
+> - um PDF digitalizado ou só com imagens é recusado.
+>
+> **Conversões:**
+>
+> - um PDF passado por "imprimir como PDF" continua recuperável;
+> - um EPUB convertido para EPUB pelo Calibre também;
+> - um arquivo convertido de PDF para EPUB, ou de EPUB para PDF, muda de desenho, e a recuperação é recusada.
+
 ## Áudio e compatibilidade
 
 ### Leitura no aplicativo
