@@ -38,7 +38,7 @@ Criar `demo/storyboard-desktop.toml` e `demo/storyboard-mobile.toml` a partir de
 Apresentar os dois roteiros e aguardar aprovação.
 
 ## Validação
-Vídeos abrem, legendas sincronizadas, GIF com tamanho razoável, links do README funcionam, cenas refletem a interface atual, EPUB aparece nos dois vídeos.
+Vídeos abrem, legendas sincronizadas, GIF com tamanho razoável, links do README funcionam, cenas refletem a interface atual, EPUB aparece nos dois vídeos. `npm run check` passando, com o teste de links da documentação.
 
 ## Git
 - Branch: `docs/demo-atualizada`.

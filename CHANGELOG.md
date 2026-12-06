@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - README, historinha do fim: a playlist passa a usar os títulos das músicas de forma criativa, junto das outras referências. Oruam como _Trapstar_ (ninguém entra na sua mente sem permissão), a lábia do Chorão (a frase certa na hora certa), _Cry Baby_ do Lil Peep ("Preciso rever" não é derrota) e _La Vie en rose_ da ZAZ. Fecha com um parágrafo que junta todas. Sem trechos das letras.
+- Auditoria dos prompts (ordem, dependências e estrutura): o Prompt 31 não depende mais de uma decisão do Prompt 42, que roda depois; os Prompts 23 e 53 ganham a seção "Validação" com `npm run check`.
 
 ## [3.24.8] - 2026-12-05
 
