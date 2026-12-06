@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.9] - 2026-12-05
+
+### Documentação
+
+- README, historinha do fim: a playlist passa a usar os títulos das músicas de forma criativa, junto das outras referências. Oruam como _Trapstar_ (ninguém entra na sua mente sem permissão), a lábia do Chorão (a frase certa na hora certa), _Cry Baby_ do Lil Peep ("Preciso rever" não é derrota) e _La Vie en rose_ da ZAZ. Fecha com um parágrafo que junta todas. Sem trechos das letras.
+
 ## [3.24.8] - 2026-12-05
 
 ### Documentação
