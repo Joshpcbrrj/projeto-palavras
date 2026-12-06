@@ -8,7 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - Controle total do estudo no dia a dia (Decisão 45), com prompts novos: fila do dia nos Cadernos abertos e meta escolhida pela pessoa (81), mover e copiar lições entre Cadernos (82), adiar lições e modo férias, sem zerar a sequência (83), busca nos Cadernos abertos (84) e estudo rápido de 5 minutos com "continuar de onde parei" (85).
-- README: nova seção "De onde vieram as ideias" (Decisão 46), a parte filosófica do app, que liga a cada ideia os personagens que a inspiraram (Kakashi, Barba Negra, Orochimaru, All For One, Vampira, Kevin 11, Kuroro, Yuu Otosaka, Kurapika, Cell, Brainiac e Amazo) e fecha com _We Are the World_. O Kakashi e o Kuroro saíram da lista de easter eggs e foram para essa seção. O Prompt 50 pede as falas oficiais em inglês e espanhol, conferidas na fonte.
+- README: nova seção "De onde vieram as ideias" (Decisão 46), a parte filosófica do app, que liga a cada ideia os personagens que a inspiraram (Kakashi, Barba Negra, Orochimaru, All For One, Vampira, Kevin 11, Kuroro, Yuu Otosaka, Kurapika, Cell, Brainiac e Amazo) e fecha com _We Are the World_. A lista de easter eggs ganha o Rhett Butler de _E o Vento Levou_ (1939) e o "Meu precioso" do Gollum, de _O Senhor dos Anéis_. O Kakashi e o Kuroro saíram da lista de easter eggs e foram para essa seção. O Prompt 50 pede as falas oficiais em inglês e espanhol, conferidas na fonte.
 - Prompts renumerados: os antigos 81 a 84 (voz própria, ouvir e lembrar, capturar expressões e validação) passam a 86 a 89, e a rodada de aprendizagem vai do 64 ao 89. A validação final (89) passa a cobrir os prompts novos.
 
 ## [3.24.6] - 2026-12-05

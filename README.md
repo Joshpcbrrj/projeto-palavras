@@ -236,6 +236,8 @@ Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspi
 - 📖 **Para o pastor, a professora da escola dominical e quem estuda teologia:** cole João 1 em grego, em inglês ou em espanhol, com o livro, o capítulo e o versículo de cada frase, e a tradução acompanhando linha a linha. Quem estuda o Alcorão, a Torá ou outros livros sagrados em tradução também tem lugar aqui.
 - 🗼 **Torre de Babel:** "No mundo todo, havia apenas uma língua, um só idioma" (Gênesis 11:1). Depois de Babel, cada um foi para um lado. A gente tenta juntar de novo, uma lição por vez.
 - 🏛️ **Para quem quer ler os antigos:** grego e latim também entram. Ler Platão no original é ótimo; soltar um λόγος no churrasco também.
+- 🎬 **Rhett Butler**, em _E o Vento Levou_ (1939): "Francamente, minha querida, eu não dou a mínima." É a postura do app sobre os seus dados: ele não coleta, não rastreia e não quer saber o que você estuda. E sobre o seu ritmo também: sem cobrança, sem ranking.
+- 💍 **"Meu precioso"**, como diz o Gollum em _O Senhor dos Anéis_. O JSON do seu Caderno é o seu precioso: guarde com carinho e em mais de um lugar. A diferença é que este precioso não corrompe ninguém, e dá para fazer cópias.
 - 🏰 **"Eu vou pra Disneylândia!"**, como o Will em _Um Maluco no Pedaço_. É o que dá vontade de gritar quando o jardim inteiro floresce ou quando você entende a letra inteira sem olhar a tradução.
 
 Seja qual for a sua playlist, a sua estante ou a sua fé, o material é seu, o estudo é seu, e o app só ajuda você a ouvir, repetir e lembrar. Feito com carinho para a comunidade. 🌱
