@@ -1,0 +1,56 @@
+# PROMPT 39 — Rebrand para LLBY e formato final (1/2 do lançamento 4.0.0)
+
+- [ ] Feito
+
+```txt
+Escopo: nome do app, marcadores e campos dos formatos e Caderno v2. Os identificadores do código já estão em inglês desde o Prompt 16. Fica para depois: remover a leitura antiga (39, no mesmo lançamento) e a documentação técnica (41 e 42).
+
+Contexto: Projeto "Aprendendo Palavras". Decisões 3, 5, 13, 24, 25 e 34. O Prompt 37 revisou o código e listou o que muda, e o Prompt 38 validou o app em aparelhos reais. Decisão 34: o rebrand (este prompt) e a remoção dos formatos antigos (Prompt 40) saem num lançamento incompatível só, a 4.0.0, para quem estuda ter um aviso e uma quebra só. Por isso os dois prompts abrem PR contra a branch `release/4.0.0`, e só ela vai para a main.
+
+Tarefa: Trocar o nome do app para LLBY — Learning Language By Yourself e levar os formatos ao formato final, numa branch de lançamento.
+
+## 1. Branch de lançamento
+- Criar `release/4.0.0` a partir da main. Este prompt e o 40 abrem PR contra ela; a CI roda em PRs contra qualquer branch.
+- Enquanto a branch existir, nada de PR de funcionalidade na main (só correção urgente, levada também para a branch).
+
+## 2. Mapeamento
+Partir da lista do Prompt 37 e conferir antes de qualquer alteração: nome do app nas telas, IDs HTML e seletores CSS ligados ao nome, chaves de armazenamento, `APP.id` (marcador do pacote), campos dos formatos (PDF, EPUB, JSON de progresso e Caderno) que ainda estão em português e os nomes de arquivo dentro do EPUB.
+
+## 3. Endereço do site e repositório (decidir antes de editar)
+Apresentar as opções e aguardar a decisão do dono do projeto:
+- Manter o repositório e a URL `projeto-palavras` (só o nome do app muda).
+- Renomear o repositório: o GitHub redireciona o repositório, mas não o endereço do GitHub Pages. A origem continua a mesma (`https://joshpcbrrj.github.io`); o que muda é o caminho (`/projeto-palavras/` passa a `/<nome-novo>/`). Com o caminho mudam o `id`, o `start_url` e o `scope` do manifest.json e o escopo do service worker: quem tem o app instalado fica com um app que não abre mais e precisa instalar de novo, os links antigos quebram e o endereço do site gravado dentro dos arquivos já baixados aponta para o caminho velho.
+- Domínio próprio (por exemplo, `llby.app`, com custo anual): origem nova, com as mesmas consequências. Em troca, o endereço deixa de depender do nome do repositório.
+- Em qualquer opção: conferir o `id`, o `start_url` e o `scope` do manifest.json (mudar o `id` cria outro app instalado), o `homepage` do package.json e o endereço do site gravado nos arquivos.
+
+## 4. Formatos e chaves
+- Não há compatibilidade com formatos antigos (Decisão 5). Pode renomear chaves, `APP.id` (que muda o marcador do pacote) e campos de PDF, EPUB e JSON.
+- Não criar migrações nem leitura dos nomes ou formatos anteriores. A remoção do código antigo que ainda existir é o Prompt 40.
+- Registrar a lista do que mudou nos formatos, para o CHANGELOG e o Prompt 40.
+- Caderno: o prefixo do marcador (`aprendendo-palavras:caderno:v1:…`) e a identificação visível do painel passam para o nome novo, e o campo `sessoes` vira `lessons`: o formato do Caderno sobe para a v2 (exceção da Decisão 13), sem ler a v1 e sem migração. Os arquivos `sessao-N.xhtml` do EPUB viram `lesson-N.xhtml`. Os Cadernos criados até aqui deixam de abrir no app (Decisão 24; o aviso existe desde o Prompt 15). A identificação visível continua só com caracteres latinos, e a recuperação do Prompt 11 passa a reconhecer só o prefixo novo. Gerar de novo os arquivos do Calibre em `tests/fixtures/recuperar/` com o prefixo novo. Atualizar docs/FORMATO-CADERNO.md e os testes.
+- Atualizar a regra "Termo 'Lição'" do CLAUDE.md: a partir daqui não há mais nomes com "sessão" no Caderno.
+- O aviso da Decisão 24 (lembrete do topo) muda: os Cadernos da versão 3 passam a ser recusados com a mensagem de versão anterior (o texto final é do Prompt 40).
+- Não fazer substituição global cega.
+
+## 5. Rebranding
+- Atualizar index.html, manifest.json, metadados do PWA, títulos, a identificação dos PDFs e EPUBs (incluindo os do Caderno) e os textos da interface nos 8 idiomas de IDIOMAS_INTERFACE. Não traduzir conteúdo do usuário.
+
+## 6. Versão e documentação
+- A versão 4.0.0 é única para os Prompts 39 e 40: este PR sobe para 4.0.0 em `package.json`, `package-lock.json`, `js/config.js` e `sw.js`, com a entrada do CHANGELOG ainda marcada como "em preparação"; o Prompt 40 completa a mesma entrada.
+- No README.md atual, só o nome do app e o que mudou de nome. A documentação técnica é dos Prompts 41 e 42, e os três READMEs e o histórico são do Prompt 43.
+- Marcar Q1 no PLANO-DE-MELHORIAS.md.
+
+## 7. Validação
+`npm run check`, exportação e reabertura de PDF, EPUB, JSON de progresso e Caderno no formato novo, verificação dos 8 idiomas, busca por nomes antigos esquecidos, verificação do PWA. Conferência rápida, no navegador e num celular, dos fluxos principais da lista do Prompt 38, registrada em docs/VALIDACAO-MANUAL.md.
+
+## Estratégia
+Antes de editar: mapeamento completo, lista de riscos, a decisão do endereço e o plano. Aguardar aprovação.
+
+## Git
+- Branch: `refactor/rebrand-llby`, criada a partir de `release/4.0.0`.
+- Commit: `refactor!: rebrand to LLBY and finalize file formats`.
+- Abrir PR contra `release/4.0.0` (não contra a main). Não fazer push sem autorização.
+
+## Relatório final
+Decisão do endereço, arquivos, mudanças nos formatos, testes, conferência rápida e pendências para o Prompt 40.
+```

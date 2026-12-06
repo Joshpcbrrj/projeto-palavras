@@ -1,0 +1,39 @@
+# PROMPT 29 — Fonética no PDF, no EPUB e no Caderno
+
+- [ ] Feito
+
+```txt
+Escopo: fonética no PDF, no EPUB e no Caderno, sem mudar a tela.
+
+Contexto: Projeto "Aprendendo Palavras". Fase P11 do PLANO-DE-MELHORIAS.md e Decisões 11, 12, 18 e 21. Os Prompts 4 a 28 já estão concluídos: a opção de fonética, a tela e os campos `fonetica` e `leituraKana` existem desde o Prompt 28.
+
+Tarefa: Levar a fonética, quando a opção estiver ligada, ao PDF e ao EPUB, avulsos e do Caderno, e à recuperação do JSON.
+
+## 1. Levantamento antes de editar
+- Ler js/pdf/exporter.js (Escritor, rasterizador), js/epub/exporter.js, js/study/caderno-conteudo.js, js/pdf/caderno.js, js/epub/caderno.js, o mapa de páginas do Prompt 24 e os leitores da recuperação (Prompt 11).
+
+## 2. PDF e EPUB
+- EPUB: a fonética como texto ao lado da palavra, no EPUB avulso e no do Caderno.
+- Japonês: a leitura sai na escrita escolhida; no PDF, a leitura em kana usa o rasterizador que já desenha japonês. O rōmaji (Decisão 35) é texto latino, mas as vogais com mácron (ō, ū, ā, ē) ficam fora do Latin-1: segue a mesma escolha do IPA abaixo, e com a opção (b) sai como texto selecionável.
+- PDF: os símbolos do IPA ficam fora das fontes padrão (Latin-1). Comparar: (a) o rasterizador que já existe (imagem, sem trabalho novo, mas o texto não fica selecionável nem recuperável pelo PDF); (b) embutir uma fonte livre com IPA (por exemplo, da família Noto, licença OFL), medindo quanto o PDF cresce. Apresentar a medição e aguardar a escolha. Vale para o PDF avulso e para o do Caderno.
+- Opção desligada: nada de fonética nos arquivos.
+- O mapa de páginas do Caderno (Prompt 24) passa a considerar a fonética: atualizar a função e os testes (Decisão 21).
+
+## 3. Recuperação do JSON (Prompt 11)
+- A fonética visível no EPUB (e no PDF, se a opção b for escolhida) entra no que é recuperável; atualizar a lista do que se perde. A leitura em kana sai como imagem no PDF e só é recuperável pelo EPUB (Decisão 11). O rōmaji visível não refaz `leituraKana`, porque o Hepburn é ambíguo (ō pode ser おう ou おお; ji pode ser じ ou ぢ): a leitura volta pelo EPUB ou pelo JSON.
+
+## 4. Textos, documentação e testes
+- Textos nos 8 idiomas. Atualizar docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/FORMATO-CADERNO.md, docs/ARQUITETURA.md, o README (fonética, fontes e créditos) e o CHANGELOG com a versão nova; marcar no PLANO-DE-MELHORIAS.md os itens de P11.
+- Testes: fonética nos arquivos com a opção ligada e ausente com ela desligada (PDF, EPUB e Caderno), japonês nas quatro escritas nos arquivos (rōmaji com mácron no PDF e no EPUB), mapa de páginas com a fonética ligada e desligada, recuperação incluindo a fonética visível, ida e volta JSON → PDF/EPUB → reabrir com o Caderno idêntico, EPUBCheck sem erros.
+
+## Validação
+`npm run check`. Conferir num PDF e num EPUB, avulsos e do Caderno, em alemão e japonês (nas quatro escritas).
+
+## Git
+- Branch: `feat/fonetica-arquivos`.
+- Commit: `feat: include IPA phonetics in PDF and EPUB files`.
+- Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
+
+## Relatório final
+Escolha do PDF (com a medição), mapa de páginas, recuperação, arquivos, testes e limitações.
+```

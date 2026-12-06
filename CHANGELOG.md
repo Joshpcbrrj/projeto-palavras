@@ -3,6 +3,17 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.4] - 2026-12-05
+
+### Documentação
+
+- Os prompts e as decisões passam a viver só no repositório (Decisão 34). A pasta nova `prompts/` tem um arquivo por prompt (14 a 69), cada um com a caixa "Feito", e um `prompts/README.md` com o passo a passo para executar, o contrato de execução e a lista em ordem. Os prompts já executados (0 a 13) ficam em `prompts/feitos/`. O novo `DECISOES.md` reúne as Decisões 1 a 36, com as alterações marcadas. O Notion fica como arquivo histórico e lista de conferência.
+- Prompts novos: nomes do código em inglês, sem mudar os formatos (Prompt 16); aviso quando o navegador não tem voz para o idioma do material (Prompt 19); "Salvar meu Caderno", com o JSON como ação principal do download (Prompt 21); e rōmaji como entrada, para ler texto em rōmaji com a voz japonesa e responder digitando no teclado comum (Prompt 31, Decisão 36).
+- A leitura das palavras em japonês ganha a opção rōmaji Hepburn, ao lado de IPA, hiragana e katakana (Prompts 28 e 29, Decisão 35).
+- O instalador para computador e a atualização automática saíram do plano: o LLBY fica só no navegador (site, site instalado e extensões). A porta de plataforma e o empacotamento passam para a rodada de extensões (Prompt 50), e o lançamento por tag, para o Prompt 52.
+- O rebrand com o formato final (Prompt 39) e a remoção da leitura dos formatos antigos (Prompt 40) saem juntos, num lançamento incompatível só: a 4.0.0, pela branch `release/4.0.0`. Não há mais 5.0.0 planejada.
+- Prompts renumerados na nova ordem: a rodada atual vai até o 48, as extensões vão do 49 ao 56 e a rodada de aprendizagem, do 57 ao 69. O `CLAUDE.md`, o `PLANO-DE-MELHORIAS.md`, o `PLANO-EXTENSOES.md` e o `PLANO-APRENDIZAGEM.md` usam a numeração nova.
+
 ## [3.24.3] - 2026-12-05
 
 ### Documentação

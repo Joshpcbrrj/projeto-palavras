@@ -1,0 +1,42 @@
+# PROMPT 38 — Validação manual em aparelhos e leitores reais
+
+- [ ] Feito
+
+```txt
+Escopo: validar e registrar. Defeitos viram PRs fix/... próprios, antes do rebrand.
+
+Contexto: Projeto "Aprendendo Palavras". Os Prompts 0 a 37 já estão concluídos: as funcionalidades, o redesign e a revisão final de arquitetura estão na main. O PLANO-DE-MELHORIAS.md tem itens que só um teste real comprova e que continuam [ ]. O rebrand (Prompt 39) e a remoção dos formatos antigos (Prompt 40) vêm depois: eles trocam nomes, marcadores e mensagens, não o comportamento, e o Prompt 39 faz uma conferência rápida no fim.
+
+Tarefa: Preparar e conduzir, com o dono do projeto, a validação manual em aparelhos, navegadores e leitores reais, registrando só o que foi de fato testado. Corrigir o que aparecer em PRs separados.
+
+## 1. Lista de verificação
+Criar `docs/VALIDACAO-MANUAL.md` (o Prompt 41 leva para a documentação técnica) com uma tabela por área (aparelho, navegador, versão, passo, resultado, data, quem testou), cobrindo:
+- A1b: Safari no iOS (gesto inicial, foco, teclado do celular, alvos de toque, `prefers-reduced-motion`, instruções quando falta voz).
+- G2 e H7: navegação por teclado e leitor de tela (NVDA ou Narrador no Windows, VoiceOver no iOS ou macOS, TalkBack no Android), incluindo a repetição A–B de trecho.
+- B1 e B2 (e M3, se o Prompt 35 integrou outro motor): tempos do MP3 frio e quente em computador e celular, sem telemetria.
+- S3: importação e exportação de PDF e EPUB em Chrome, Edge, Firefox, Safari no macOS e no iOS (incluindo iOS antigo, se houver), com a lista do Prompt 23.
+- P2, P4, P9 e P10: EPUB avulso e do Caderno em leitores reais (Kindle, Kobo, Apple Books, Google Play Livros, Calibre), PDF do Caderno em leitores de PDF, geração de um Caderno grande no celular, ZIP e downloads separados no celular, recuperação do JSON depois de "imprimir como PDF".
+- Caderno no celular: criar, incrementar, editar, revisar uma lição pelos modos de estudo (Prompt 22) e gerenciar em PDF e em EPUB (Prompts 25 e 26).
+- Fonética (com as escritas do japonês), escrita da interface em japonês e escolha do trecho no celular (Prompts 28 a 33).
+- Revisão das traduções por falantes nativos (inclusive os catálogos em hiragana e katakana do Prompt 30), quando houver alguém disponível; sem isso, o item continua [ ] com essa razão.
+
+## 2. Execução
+- O dono do projeto executa os passos nos aparelhos que tiver. Claude prepara os passos, os arquivos de teste com dados fictícios e registra os resultados informados.
+- Onde houver ferramenta (navegador integrado, emulador, os testes de ponta a ponta do Prompt 18), usar como apoio, sem marcar como teste em aparelho real.
+- Problema encontrado: registrar e abrir um PR `fix/...` próprio, com teste automatizado quando possível.
+
+## 3. Plano de melhorias
+- Marcar [x] só o que foi testado e aprovado, com aparelho, navegador e data. O que não puder ser testado continua [ ] com o motivo.
+- Atualizar "Validação desta execução" com os resultados.
+
+## Validação
+`npm run check` em cada PR de correção.
+
+## Git
+- Branch: `docs/validacao-manual`.
+- Commit: `docs: record manual validation on real devices`.
+- Abrir PR contra a main, com a versão nova (Decisão 15). Não fazer push sem autorização.
+
+## Relatório final
+Aparelhos e leitores testados, resultados por área, problemas encontrados e PRs de correção, itens que continuam pendentes e por quê.
+```
