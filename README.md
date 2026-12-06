@@ -21,6 +21,8 @@ O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda
 - **Liberdade.** Sem conta, sem anúncios e sem rastreio. O conteúdo nunca sai do navegador, e os arquivos baixados pertencem a quem estuda: abrem em qualquer leitor e continuam com a pessoa.
 
 > 🌱 _Sowing the seeds of love._ Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Uma homenagem a [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/).
+>
+> 🌌 E cada pessoa que estuda é um pequeno universo: _Mikrokosmos_ (소우주). Uma homenagem ao BTS e a quem aprende coreano com K-pop.
 
 ## Demonstração
 

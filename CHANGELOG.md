@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.5] - 2026-12-05
+
+### Documentação
+
+- Coreano com romanização, para quem aprende com K-pop (Decisão 40, Prompt 37 novo): romanização revisada calculada do hangul nos modos Palavras, Frases e Texto, no PDF e no EPUB; letras com a romanização linha a linha, como nos sites de letras; e respostas digitadas em romanização no ditado e no quiz. O README ganha mais um easter egg, _Mikrokosmos_.
+- Personalização e comunidade (Decisão 39). Prompts novos na rodada de aprendizagem: jardim de lições no painel do Caderno (Prompt 71), estilo do Caderno e "Por que estou estudando" (72), lição para mandar a alguém, sem o progresso de quem mandou (73), e escrever com as palavras novas (74). O Prompt 35 passa a ler também letras sincronizadas (.lrc).
+- Revisão de coerência dos prompts: as pré-condições dos Prompts 17, 20 e 22 passam a contar os prompts novos (16, 19 e 21); o rebrand (43) aponta para a remoção dos formatos antigos certa (44) e leva para o formato final os campos opcionais da v1; a validação manual (42) passa a cobrir os materiais com origem; a abertura da rodada de aprendizagem (61) confere também os prompts das Decisões 38 e 39.
+- Prompts renumerados: a rodada atual vai do 14 ao 52, as extensões do 53 ao 60 e a rodada de aprendizagem do 61 ao 78. O `CLAUDE.md`, os três planos e o `prompts/README.md` usam a numeração nova.
+
 ## [3.24.4] - 2026-12-05
 
 ### Documentação

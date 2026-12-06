@@ -5,7 +5,7 @@
 ```txt
 Escopo: CI de segurança e cobertura de cada PR, sem mudar o app. Fica para depois: navegador real e EPUBCheck (18).
 
-Contexto: Projeto "Aprendendo Palavras". Fase Q do PLANO-DE-MELHORIAS.md (Q4). Decisão 30. Os Prompts 0 a 15 já estão concluídos: a base de qualidade subiu a cobertura e o limite da CI. Hoje a CI (.github/workflows/ci.yml) roda lint, formatação e testes com cobertura no Node 22 e no Node 24, e o Codecov só recebe a cobertura no push para a main. A main é protegida pelo ruleset "Proteger a main", que exige as duas verificações "Lint, formatação e testes". O repositório é público: as ferramentas abaixo são gratuitas.
+Contexto: Projeto "Aprendendo Palavras". Fase Q do PLANO-DE-MELHORIAS.md (Q4). Decisão 30. Os Prompts 0 a 16 já estão concluídos: a base de qualidade subiu a cobertura e o limite da CI. Hoje a CI (.github/workflows/ci.yml) roda lint, formatação e testes com cobertura no Node 22 e no Node 24, e o Codecov só recebe a cobertura no push para a main. A main é protegida pelo ruleset "Proteger a main", que exige as duas verificações "Lint, formatação e testes". O repositório é público: as ferramentas abaixo são gratuitas.
 
 Tarefa: Fazer cada PR mostrar a cobertura do código novo e passar por verificações de segurança, sem dependência nova no app.
 

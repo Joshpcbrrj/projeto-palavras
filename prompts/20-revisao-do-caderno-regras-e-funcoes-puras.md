@@ -5,7 +5,7 @@
 ```txt
 Escopo: regras e funções puras da revisão, sem tela. Fica para depois: tela e downloads (22).
 
-Contexto: Projeto "Aprendendo Palavras". Fase P6 do PLANO-DE-MELHORIAS.md e Decisões 9, 21 e 23. Os Prompts 4 a 18 já estão concluídos. A revisão foi dividida em dois prompts (Decisão 16): este cria as regras e as funções puras, sem interface; o Prompt 22 cria o fluxo na tela e os arquivos.
+Contexto: Projeto "Aprendendo Palavras". Fase P6 do PLANO-DE-MELHORIAS.md e Decisões 9, 21 e 23. Os Prompts 4 a 19 já estão concluídos. A revisão foi dividida em dois prompts (Decisão 16): este cria as regras e as funções puras, sem interface; o Prompt 22 cria o fluxo na tela e os arquivos.
 
 Como a revisão funciona (Decisão 23): a pessoa revisa uma lição estudando-a nos modos que já existem (Palavras e Frases: flashcards, escuta ativa, ditado ou quiz; Texto: leitura e shadowing). Durante o estudo, "Entendi" e "Revisar" marcam cada item (`nivel` 'forte' e 'fraca'); no Texto, valem as marcações "Revisar" dos trechos. Em "Concluir revisão", ela responde para a lição inteira: "Lembrei" avança a etapa; "Preciso rever" volta para 1 dia. O app sugere a resposta pela proporção de "Entendi", mas quem decide é a pessoa. A unidade de revisão é a lição inteira.
 

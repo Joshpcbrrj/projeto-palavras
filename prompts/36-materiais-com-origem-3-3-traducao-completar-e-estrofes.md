@@ -3,7 +3,7 @@
 - [ ] Feito
 
 ```txt
-Escopo: complementos do material com origem: tradução lado a lado, completar o texto de ouvido, montar na ordem, estrofes e refrão e anotação por linha. Fica para depois: coleções, índice por tema, linha de referência e palavras do material (69).
+Escopo: complementos do material com origem: tradução lado a lado, completar o texto de ouvido, montar na ordem, estrofes e refrão e anotação por linha. Fica para depois: coleções, índice por tema, linha de referência e palavras do material (70).
 
 Contexto: Projeto "Aprendendo Palavras". Decisões 37 e 38. Os Prompts 4 a 35 já estão concluídos: o material com origem existe para letras, poemas, livros, filmes, séries, vídeos, discursos e textos da pessoa, com o estudo embaralhado e depois na ordem. O leitor já tem um treino cloze com áudio, e o PDF revisável já guarda uma nota por item. Os complementos fecham o ciclo: frases soltas → texto na ordem → texto completo de ouvido.
 

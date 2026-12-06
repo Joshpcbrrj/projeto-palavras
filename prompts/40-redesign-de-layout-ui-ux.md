@@ -1,0 +1,54 @@
+# PROMPT 40 — Redesign de layout (UI/UX)
+
+- [ ] Feito
+
+```txt
+Escopo: visual e layout, sem mudar regras nem formatos. Os botões do guia e da instalação (49 e 51) só ganham o lugar reservado.
+
+Contexto: Projeto "Aprendendo Palavras". As funcionalidades desta rodada estão concluídas (Prompts 0 a 39), incluindo o EPUB, o Caderno, a revisão, o Gerenciar, a fonética, a escrita do japonês, a escolha do trecho e as vozes do MP3 (ou o encerramento delas).
+
+Tarefa: Reformular o layout e a experiência visual, sem alterar a lógica.
+
+## 1. Mapeamento
+- Não usar o Cartographer aqui (a revisão de arquitetura é o Prompt 41). Atualizar docs/ARQUITETURA.md com a parte de CSS e componentes.
+- Ler css/base.css, css/components.css, css/screens.css e index.html.
+
+## 2. Proposta visual (aguardar aprovação)
+Apresentar antes de editar arquivos:
+- Paleta, tipografia, hierarquia, layout desktop, layout mobile, controles, espaçamentos, superfícies, ícones, estados, microinterações e navegação.
+- Incluir a tela de escolha do trecho de arquivos externos, a opção de fonética e a fonética no modo Palavras (com a escolha de escrita do japonês), a escolha de escrita da interface em japonês, a área de exportação com PDF, EPUB, kits com MP3 e combinados, a área de EPUB da tela Revisar e as telas do Caderno (criar, converter, incrementar, editar e revisar, com a faixa "Revisando a Lição N" e o "Concluir revisão"), as telas Gerenciar Caderno (PDF) e (EPUB) com os visualizadores e o menu da tela inicial dividido em PDF e EPUB.
+- Incluir também o painel de estudo e o calendário do Caderno, as marcas das palavras repetidas, o lembrete do topo e os avisos dos arquivos do Caderno, a tela de recuperação do JSON e, se o Prompt 39 integrou outras vozes, o seletor de voz do MP3.
+- Prever no topo da tela o lugar dos botões que vêm depois: "Guia de uso" (Prompt 49), "Instalar o app" e o aviso "Versão X lançada. Clique para atualizar" (Prompt 51).
+- Usar os tokens existentes de css/base.css (`--superficie`, `--texto`, `--primaria`...). O tema escuro depende deles.
+- Não adicionar biblioteca de UI sem benefício demonstrado (plano, fase G).
+
+## 3. Responsividade
+- Mobile: uma coluna, controles acessíveis.
+- Tablet: adaptação pela largura.
+- Desktop: duas colunas quando fizer sentido, sem espaço vazio desnecessário.
+- Telas grandes: largura máxima do conteúdo, para evitar linhas longas.
+
+## 4. Preservação
+- Manter IDs, seletores, eventos e listeners usados pelo JavaScript. Se mudar algum, atualizar todas as referências.
+- Manter fluxos de exportação e importação (PDF e EPUB), Caderno, Gerenciar Caderno, a divisão PDF/EPUB do menu, i18n e PWA.
+- Se o layout do PDF ou do EPUB do Caderno mudar, os testes da recuperação do JSON (Prompt 11) e do mapa de páginas (Prompt 24) precisam dar o mesmo resultado.
+- Não remover componentes funcionais por questões estéticas.
+
+## 5. Acessibilidade
+Navegação por teclado, foco visível, contraste, alvos de toque, hierarquia semântica, rótulos e leitores de tela, `prefers-reduced-motion`.
+
+## 6. Implementação (somente após aprovação)
+- Organizar estilos e evitar duplicação.
+- Verificar desktop, tablet e mobile, nos temas claro e escuro, com capturas antes e depois. Isso fecha a pendência de P2 sobre a conferência visual dos botões de EPUB e o G3 do plano.
+
+## Validação
+`npm run check` e testes de tela.
+
+## Git
+- Branch: `feat/redesign-layout`.
+- Commit: `feat: redesign application layout and user interface`.
+- Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
+
+## Relatório final
+Decisões visuais, arquivos, componentes afetados, testes, responsividade e limitações.
+```
