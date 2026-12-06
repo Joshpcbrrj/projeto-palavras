@@ -230,19 +230,38 @@ Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um
 
 ## Referências e easter eggs
 
-Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspiraram o app estão em [De onde vieram as ideias](#de-onde-vieram-as-ideias); estas são as outras:
+Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspiraram o app estão em [De onde vieram as ideias](#de-onde-vieram-as-ideias). Aqui estão as outras referências, de quem fez este app para quem vai usar. Se você se reconhecer em alguma, este app também é seu.
+
+### Na playlist
+
+Grande parte de quem aprende um idioma começa cantando sem entender. Aqui, a música vira lição: a letra, a forma latina em cima quando a escrita não é latina, e a tradução embaixo de cada linha.
 
 - 🌱 **_Sowing the seeds of love_**, de [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/). Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Revise na data certa e o jardim floresce (sim, um dia o Caderno vai virar um jardim de verdade).
 - 🌌 **_Mikrokosmos_ (소우주)**, do BTS. Cada pessoa que estuda é um pequeno universo. O fandom do K-pop pode colar a letra com a romanização, cantar junto e, de quebra, descobrir que aprendeu coreano no caminho. ARMY, a romanização vai em cima. 💜
+- 🎤 **_Rebelde_, do RBD.** Quem cresceu cantando em espanhol já começou o curso sem saber. Cole a letra, cante junto e descubra que dá para ser rebelde e estudar ao mesmo tempo.
+- 🪩 **_Neon Ballroom_, do Silverchair.** Uma banda que começou na adolescência e cresceu disco a disco. Quem aprendeu inglês com o rock dos anos 90 sabe: a gente também cresce uma letra por vez.
+- 🔔 **_For Whom the Bell Tolls_, do Metallica.** A música veio do livro de Hemingway, e o título do livro veio de John Donne, o poeta de "nenhum homem é uma ilha". Ninguém aprende sozinho: por isso o app é feito para a comunidade.
+- 🛠️ **_Rust in Peace_, do Megadeth.** O que não se revisa enferruja. A revisão em 1, 3, 7, 14, 30 e 60 dias é o óleo da engrenagem: nada de deixar o seu vocabulário descansar em ferrugem.
+- 🎸 **_For the Love of God_, de Steve Vai.** Uma música instrumental feita com devoção e horas de prática. Cada pessoa que repete a mesma frase até ela sair certa conhece esse caminho: o shadowing é a escala do guitarrista.
+- 🗾 **_Undertow_, de Marty Friedman.** O guitarrista do Megadeth que se mudou para o Japão, aprendeu japonês e virou parte da cultura de lá. Prova viva de que dá para recomeçar num idioma novo, e de que a música abre a porta.
+
+### Na estante e na tela
+
 - 🍥 **Para quem é otaku:** aquela abertura de anime que você canta sem saber o que diz pode virar lição, com rōmaji em cima e tradução embaixo. No fim, você vai entender a letra e talvez até pedir o lámen em japonês.
+- 🎬 **Rhett Butler**, em _E o Vento Levou_ (1939): "Francamente, minha querida, eu não dou a mínima." É a postura do app sobre os seus dados: ele não coleta, não rastreia e não quer saber o que você estuda. E sobre o seu ritmo também: sem cobrança, sem ranking.
+- 💍 **"Meu precioso"**, como diz o Gollum em _O Senhor dos Anéis_. O JSON do seu Caderno é o seu precioso: guarde com carinho e em mais de um lugar. A diferença é que este precioso não corrompe ninguém, e dá para fazer cópias.
+- 🏰 **"Eu vou pra Disneylândia!"**, como o Will em _Um Maluco no Pedaço_. É o que dá vontade de gritar quando o jardim inteiro floresce ou quando você entende a letra inteira sem olhar a tradução.
+
+### Na fé e nos antigos
+
 - 📖 **Para o pastor, a professora da escola dominical e quem estuda teologia:** cole João 1 em grego, em inglês ou em espanhol, com o livro, o capítulo e o versículo de cada frase, e a tradução acompanhando linha a linha. Quem estuda o Alcorão, a Torá ou outros livros sagrados em tradução também tem lugar aqui.
 - 🗼 **Torre de Babel:** "No mundo todo, havia apenas uma língua, um só idioma" (Gênesis 11:1). Depois de Babel, cada um foi para um lado. A gente tenta juntar de novo, uma lição por vez.
 - 🏛️ **Para quem quer ler os antigos:** grego e latim também entram. Ler Platão no original é ótimo; soltar um λόγος no churrasco também.
-- 🎬 **Rhett Butler**, em _E o Vento Levou_ (1939): "Francamente, minha querida, eu não dou a mínima." É a postura do app sobre os seus dados: ele não coleta, não rastreia e não quer saber o que você estuda. E sobre o seu ritmo também: sem cobrança, sem ranking.
-- 💍 **"Meu precioso"**, como diz o Gollum em _O Senhor dos Anéis_. O JSON do seu Caderno é o seu precioso: guarde com carinho e em mais de um lugar. A diferença é que este precioso não corrompe ninguém, e dá para fazer cópias.
-- 🎤 **_Rebelde_, do RBD:** quem cresceu cantando em espanhol já começou o curso sem saber. Cole a letra, cante junto e descubra que dá para ser rebelde e estudar ao mesmo tempo.
-- 🏰 **"Eu vou pra Disneylândia!"**, como o Will em _Um Maluco no Pedaço_. É o que dá vontade de gritar quando o jardim inteiro floresce ou quando você entende a letra inteira sem olhar a tradução.
 
-Seja qual for a sua playlist, a sua estante ou a sua fé, o material é seu, o estudo é seu, e o app só ajuda você a ouvir, repetir e lembrar. Feito com carinho para a comunidade. 🌱
+### O seu caderno
+
+<p align="center"><img src="docs/img/caderno-e-maca.svg" alt="Ilustração original de um caderno preto com a palavra Caderno e uma maçã vermelha ao lado" width="240" /></p>
+
+Quem viu _Death Note_ lembra do caderno preto que caiu do céu e da maçã que o shinigami nunca dispensava. O seu Caderno também é preto no fundo da mochila digital, também é só seu e também guarda o que você escreve nele, mas funciona ao contrário: nada do que você anota aqui acaba. Cada palavra, cada verso, cada versículo e cada fala de filme que entra no seu Caderno ganha uma data de revisão, volta quando precisa voltar e fica com você para sempre. Ninguém escreve nele por você, ninguém lê sem a sua permissão e ninguém tira de você, porque ele não mora num servidor: mora nos seus arquivos. Escreva nele o que você ama ouvir, cantar, rezar e ler. Seja qual for a sua playlist, a sua estante ou a sua fé, o material é seu, o estudo é seu, e o app só ajuda você a ouvir, repetir e lembrar. Feito com carinho para a comunidade. 🌱🍎
 
 🐷 _Isso é tudo, pessoal!_, como o Gaguinho no fim dos desenhos dos Looney Tunes.
