@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.10] - 2026-12-05
+
+### Documentação
+
+- README, historinha do fim: o Oruam e o Chorão ganham frases originais "em versão de estudante", escritas para o README (sem trechos das letras).
+
 ## [3.24.9] - 2026-12-05
 
 ### Documentação
