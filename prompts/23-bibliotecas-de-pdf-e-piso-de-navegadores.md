@@ -7,7 +7,7 @@ Escopo: atualizar o pdf.js e registrar o piso de navegadores, sem desenhar pági
 
 Contexto: Projeto "Aprendendo Palavras". Fase S do PLANO-DE-MELHORIAS.md. S0 já foi feito (PR #24, levado à main pelo PR #26). O app usa pdf.js 2.16 (de 2022) para ler PDFs.
 
-Ordem (Decisão 16): roda antes do Gerenciar Caderno em PDF (Prompt 25), que passa a desenhar páginas, para o visualizador já nascer sobre a versão nova. A leitura de formatos antigos (js/pdf/legacy.js) ainda existe e precisa continuar funcionando até o Prompt 40.
+Ordem (Decisão 16): roda antes do Gerenciar Caderno em PDF (Prompt 25), que passa a desenhar páginas, para o visualizador já nascer sobre a versão nova. A leitura de formatos antigos (js/pdf/legacy.js) ainda existe e precisa continuar funcionando até o Prompt 43.
 
 Tarefa: Definir o piso de navegadores e atualizar o pdf.js sem excluir aparelhos que o app atende hoje.
 
@@ -29,7 +29,7 @@ Tarefa: Definir o piso de navegadores e atualizar o pdf.js sem excluir aparelhos
 - Prova de que a versão escolhida desenha páginas e a camada de texto, que os Prompts 25 e 33 vão usar (um teste simples ou uma página de verificação no navegador).
 
 ## 4. Navegadores reais (S3)
-Rodar os testes de ponta a ponta do Prompt 18 em Chromium, Firefox e WebKit com a versão nova do pdf.js e acrescentar um teste que desenha uma página e a camada de texto. Gerar a lista de verificação manual (Chrome, Edge, Firefox, Safari no macOS e no iOS, incluindo iOS antigo, se houver) para importação e exportação de PDF e EPUB. Não marcar S3 sem teste real; o teste em si é feito no Prompt 38.
+Rodar os testes de ponta a ponta do Prompt 18 em Chromium, Firefox e WebKit com a versão nova do pdf.js e acrescentar um teste que desenha uma página e a camada de texto. Gerar a lista de verificação manual (Chrome, Edge, Firefox, Safari no macOS e no iOS, incluindo iOS antigo, se houver) para importação e exportação de PDF e EPUB. Não marcar S3 sem teste real; o teste em si é feito no Prompt 41.
 
 ## Git
 - Branch: `fix/pdfjs-piso-navegadores`.

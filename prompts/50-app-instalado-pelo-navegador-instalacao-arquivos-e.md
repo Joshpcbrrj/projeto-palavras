@@ -1,0 +1,43 @@
+# PROMPT 50 — App instalado pelo navegador: instalação, arquivos e aviso de versão nova
+
+- [ ] Feito
+
+```txt
+Escopo: instalação pelo navegador (computador e celular), abrir arquivos e aviso de versão nova. Não há instalador próprio para computador (Decisão 34): o app instalado pelo navegador é a versão instalável.
+
+Contexto: Projeto LLBY. Decisões 28 e 34. O app continua sendo o site, instalável como PWA pelo navegador: no computador, Chrome e Edge no Windows, no Linux e no macOS e "Adicionar ao Dock" no Safari do macOS; no celular, Chrome no Android ("Instalar app") e Safari no iPhone e no iPad ("Adicionar à Tela de Início"). O LLBY é para estudar no navegador: no celular, o app é o site instalado assim. Hoje o sw.js chama `skipWaiting()` dentro do evento install: a versão nova assume sozinha, sem aviso, enquanto a página aberta continua com os arquivos antigos até recarregar. Este prompt melhora a instalação pelo navegador, que é a única versão instalável (o instalador Electron saiu do plano na Decisão 34).
+
+Tarefa: Completar o manifesto, abrir arquivos do app com dois cliques, oferecer "Instalar o app" e avisar quando sair uma versão nova.
+
+## 1. Levantamento antes de editar
+- Ler manifest.json, sw.js (instalação, ativação, VERSAO, o `skipWaiting()` do install), o teste de troca de versão do service worker (Prompt 18), js/main.js (registro do service worker), js/core/router.js (podeSair) e o topo da tela (lugar previsto no Prompt 39).
+- Conferir o suporte atual de `file_handlers`, `launchQueue`, `beforeinstallprompt` e `shortcuts` em cada navegador. Apresentar o plano e aguardar aprovação.
+
+## 2. Manifesto
+- Descrição atual do app (nome LLBY, sem prometer o que o app não faz), `shortcuts` (por exemplo, abrir progresso e Revisar), `screenshots` para a janela de instalação.
+- `file_handlers` para os arquivos do app (.json do Caderno e do progresso, .pdf e .epub): com o app instalado no Chrome ou no Edge, um duplo clique abre o arquivo no app pela `launchQueue`, com a mesma validação da tela Revisar. Navegadores sem suporte continuam abrindo pelo botão de arquivo.
+
+## 3. "Instalar o app"
+- Botão no topo, que aparece só onde o navegador oferece a instalação (`beforeinstallprompt`, inclusive no Chrome do Android) e some depois de instalado (`display-mode: standalone`). No Safari do iPhone e do iPad, onde não há o evento, mostrar uma dica discreta com o passo "Compartilhar → Adicionar à Tela de Início", que a pessoa pode fechar (sem guardar nada: a dica volta na próxima visita). Nos outros navegadores, nada aparece; o guia explica cada sistema.
+- Conferir no celular instalado: ícone, tela de abertura, cor da barra, tema escuro, botão voltar com `podeSair`, downloads e abrir arquivos.
+
+## 4. Aviso de versão nova
+- Quando o service worker de uma versão nova termina de instalar (estado `waiting`), mostrar no topo: "Versão X lançada. Clique para atualizar." O número vem do próprio service worker novo.
+- Tirar o `skipWaiting()` do install, para o service worker novo ficar em `waiting`. O clique manda a mensagem `{ type: 'SKIP_WAITING' }`; o service worker chama `skipWaiting()` só ao recebê-la, e a página recarrega uma vez no evento `controllerchange`. Na primeira instalação (sem service worker anterior) não há aviso. Com estudo, Caderno editado, revisado ou gerenciado e não baixado, pedir confirmação antes (`podeSair`).
+- Conferir se há versão nova ao abrir, ao voltar para a aba (`visibilitychange`) e de tempos em tempos (por exemplo, a cada 6 horas), com `registration.update()`. Sem telemetria e sem nada gravado no site.
+
+## 5. Textos, documentação e testes
+- Textos nos 8 idiomas. Atualizar a fonte do guia de uso (docs/guide/source/, instalar pelo navegador em cada sistema, nos 8 idiomas; os PDFs e EPUBs do guia são gerados de novo só no Prompt 51), os três READMEs, a documentação técnica (pwa-and-offline.md, nas três línguas, sem prometer uso offline) e o CHANGELOG com a versão nova.
+- Testes: manifesto válido (campos e ícones), abertura pela `launchQueue` com arquivo válido e inválido, botão de instalar só com o evento, aviso com o número da versão, atualização com e sem alterações não baixadas, conferência periódica. Atualizar o teste de troca de versão do Prompt 18: a versão nova espera em `waiting` e só assume depois da mensagem.
+
+## Validação
+`npm run check`. Instalar no Chrome e no Edge (Windows e Linux), no Chrome de um Android real e no Safari de um iPhone (se houver aparelho), abrir um Caderno com dois cliques no computador e publicar uma versão de teste local para ver o aviso.
+
+## Git
+- Branch: `feat/pwa-instalacao-atualizacao`.
+- Commit: `feat: improve PWA install, file opening and update notice`.
+- Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
+
+## Relatório final
+Manifesto, suporte por navegador, aviso de versão, arquivos, testes e limitações.
+```

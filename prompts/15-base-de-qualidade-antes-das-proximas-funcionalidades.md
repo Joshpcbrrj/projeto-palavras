@@ -3,9 +3,9 @@
 - [ ] Feito
 
 ```txt
-Escopo: reorganizar e testar sem mudar o comportamento, mais o aviso da Decisão 24. Fica para depois: CI nova (17 e 18), revisão final de arquitetura (37) e nomes em inglês (16).
+Escopo: reorganizar e testar sem mudar o comportamento, mais o aviso da Decisão 24. Fica para depois: CI nova (17 e 18), revisão final de arquitetura (40) e nomes em inglês (16).
 
-Contexto: Projeto "Aprendendo Palavras". Fase Q do PLANO-DE-MELHORIAS.md (Q3, primeira parte) e Decisões 24 e 25. Os Prompts 0 a 14 já estão concluídos. Os próximos prompts acrescentam textos nos 8 idiomas e lógica às telas, e criam telas novas (revisão, Gerenciar, escolha do trecho). Hoje js/services/i18n.js tem cerca de 7500 linhas, as telas têm de 1100 a 1700 linhas (ReviewScreen.js, TextScreen.js e StudyScreen.js), e a cobertura de ramificações está em 95,65%, para uma exigência de 95% na CI. Este prompt organiza a base sem mudar o comportamento, para as próximas entregas nascerem numa estrutura limpa. A revisão final de arquitetura continua no Prompt 37, antes do rebrand.
+Contexto: Projeto "Aprendendo Palavras". Fase Q do PLANO-DE-MELHORIAS.md (Q3, primeira parte) e Decisões 24 e 25. Os Prompts 0 a 14 já estão concluídos. Os próximos prompts acrescentam textos nos 8 idiomas e lógica às telas, e criam telas novas (revisão, Gerenciar, escolha do trecho). Hoje js/services/i18n.js tem cerca de 7500 linhas, as telas têm de 1100 a 1700 linhas (ReviewScreen.js, TextScreen.js e StudyScreen.js), e a cobertura de ramificações está em 95,65%, para uma exigência de 95% na CI. Este prompt organiza a base sem mudar o comportamento, para as próximas entregas nascerem numa estrutura limpa. A revisão final de arquitetura continua no Prompt 40, antes do rebrand.
 
 Tarefa: Reorganizar a internacionalização, os diálogos, a lógica das telas e os testes, sem mudar o comportamento, aumentar a folga de cobertura e mostrar o aviso da Decisão 24.
 
@@ -39,10 +39,10 @@ Tarefa: Reorganizar a internacionalização, os diálogos, a lógica das telas e
 ## 6. Documentação
 - docs/ARQUITETURA.md: dividir em subseções a parte do Caderno, hoje um parágrafo único muito longo, e registrar a estrutura nova (i18n, diálogo, módulos extraídos).
 - CLAUDE.md e CONTRIBUTING.md: onde ficam os catálogos e como acrescentar um texto.
-- Registrar no PLANO-DE-MELHORIAS.md (Q3) o que foi feito aqui e o que fica para o Prompt 37.
+- Registrar no PLANO-DE-MELHORIAS.md (Q3) o que foi feito aqui e o que fica para o Prompt 40.
 
 ## 7. Aviso da troca de formato do Caderno (Decisão 24)
-- O rebrand (Prompt 39, versão 4.0.0) troca o marcador e o campo `sessoes`, e os Cadernos criados até lá deixam de abrir no app (Decisão 5, sem migração). Desde a 3.23.0, qualquer pessoa pode criar um Caderno no site.
+- O rebrand (Prompt 42, versão 4.0.0) troca o marcador e o campo `sessoes`, e os Cadernos criados até lá deixam de abrir no app (Decisão 5, sem migração). Desde a 3.23.0, qualquer pessoa pode criar um Caderno no site.
 - Quando um Caderno está em uso, o lembrete do topo (Prompt 10) ganha uma linha: os Cadernos desta versão não poderão ser reabertos no app a partir da 4.0.0; o PDF e o EPUB continuam legíveis em qualquer leitor. O mesmo aviso no README (seção "Quais arquivos guardar") e no CHANGELOG.
 - Textos nos 8 idiomas. Commit separado (`feat:`), com testes com e sem Caderno em uso.
 
@@ -55,5 +55,5 @@ Tarefa: Reorganizar a internacionalização, os diálogos, a lógica das telas e
 - Abrir PR contra a main, com a versão nova (o aviso da seção 7 sobe o número do meio). Não fazer push sem autorização.
 
 ## Relatório final
-Estrutura antes e depois, tempo dos testes antes e depois, cobertura antes e depois, novo limite da CI proposto, o que ficou para o Prompt 37 e limitações.
+Estrutura antes e depois, tempo dos testes antes e depois, cobertura antes e depois, novo limite da CI proposto, o que ficou para o Prompt 40 e limitações.
 ```

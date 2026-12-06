@@ -12,6 +12,16 @@
 
 </div>
 
+## Filosofia
+
+O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda com um material único e pessoal: o texto que escolheu, a letra da música de que gosta, o trecho do livro que está lendo, a cena do filme que quer entender. O app segue três princípios:
+
+- **Educação.** O app existe para ajudar a aprender. É gratuito e de código aberto, e cada funcionalidade precisa ajudar a estudar melhor.
+- **Estilo.** O material é da pessoa e tem a cara dela. O PDF, o EPUB e o Caderno são feitos com cuidado, para dar vontade de voltar a estudar.
+- **Liberdade.** Sem conta, sem anúncios e sem rastreio. O conteúdo nunca sai do navegador, e os arquivos baixados pertencem a quem estuda: abrem em qualquer leitor e continuam com a pessoa.
+
+> 🌱 _Sowing the seeds of love._ Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Uma homenagem a [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/).
+
 ## Demonstração
 
 [![Demonstração: colar um texto em inglês, ver as 3 frases encontradas e estudar cada uma como flashcard](docs/demo/demo-final-readme.gif)](docs/demo/demo-final.mp4)

@@ -1,0 +1,48 @@
+# PROMPT 35 — Materiais com origem (2/3): livro, filme, série, vídeo e discurso
+
+- [ ] Feito
+
+```txt
+Escopo: os tipos trecho de livro, trecho de filme, trecho de série, vídeo (aula ou podcast) e discurso ou citação, sobre a base do Prompt 34, com a origem sugerida a partir do arquivo aberto e o tempo da cena nas legendas. Fica para depois: tradução lado a lado, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (69).
+
+Contexto: Projeto "Aprendendo Palavras". Decisões 37 e 38. Os Prompts 4 a 34 já estão concluídos: o Prompt 34 criou o material com origem (campo opcional, estudo embaralhado e depois na ordem, arquivo em duas partes) para letras, poemas, meu texto e outra origem. A escolha do trecho (32 e 33) já abre EPUB, PDF, SRT e VTT. Quem estuda com livros, filmes e séries quer lembrar de onde veio cada trecho e achar a cena de novo.
+
+Tarefa: Acrescentar os tipos de livro, filme, série, vídeo e discurso, com os mesmos passos do Prompt 34, aproveitando o arquivo aberto para sugerir a origem.
+
+## 1. Levantamento antes de editar
+- Ler o que o Prompt 34 criou (tipo, campos, nomes da lição, duas partes), a escolha do trecho (32 e 33), a leitura de SRT e VTT e os metadados que o app já lê do EPUB e do PDF. Apresentar o plano e aguardar aprovação.
+
+## 2. Tipos e campos (todos opcionais)
+- Trecho de livro: Autor, Livro e Ano (de lançamento). Nome da lição: "Trecho de livro: Autor — Livro (Ano)".
+- Trecho de filme: Direção, Filme e Ano (de lançamento). Nome: "Trecho de filme: Direção — Filme (Ano)".
+- Trecho de série: Série, Episódio e Ano. Nome: "Trecho de série: Série — Episódio (Ano)".
+- Vídeo, aula ou podcast: Canal, Título e Ano. Nome: "Vídeo: Canal — Título (Ano)".
+- Discurso ou citação: Autor, Ocasião e Ano. Nome: "Discurso: Autor — Ocasião (Ano)".
+- Ano: quatro dígitos, conferido. O link para o original (Prompt 34) vale em todos.
+
+## 3. Origem sugerida pelo arquivo
+- Ao abrir um EPUB ou PDF pela escolha do trecho, o tipo sugerido é Trecho de livro, com Autor e Livro preenchidos pelos metadados do arquivo (no EPUB, dc:creator e dc:title; no PDF, o Author e o Title), se existirem. São sugestões editáveis: nada é buscado na internet.
+- Ao abrir um SRT ou VTT, o tipo sugerido é Trecho de filme (a pessoa troca para série ou vídeo).
+
+## 4. Legendas
+- Saem os tempos, os números das legendas e as marcas de formatação (<i>, {\an8}, tags de voz do VTT). Uma frase cortada entre duas legendas é juntada; uma legenda com duas falas vira duas frases.
+- Cada frase guarda o tempo da primeira legenda (campo opcional, por exemplo "00:12:31"). O app, o PDF e o EPUB mostram o tempo ao lado da frase na parte "Texto na ordem", para a pessoa achar a cena.
+
+## 5. Estudo e arquivos
+- O mesmo fluxo do Prompt 34: frases embaralhadas, depois "Ouvir na ordem". PDF e EPUB com os campos no topo e as duas partes; reabrir recupera tudo; JSON e Caderno só com campos opcionais.
+
+## 6. Textos, documentação e testes
+- Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no PLANO-DE-MELHORIAS.md.
+- Testes: cada tipo, nomes com campos vazios, ano inválido, sugestão pelos metadados do EPUB e do PDF (com e sem metadados), limpeza das legendas (tempos, tags, frase cortada, duas falas), tempo da cena no app, no PDF e no EPUB, reabrir, textos nos 8 idiomas e teste de ponta a ponta (abrir um SRT, escolher o trecho, estudar e baixar).
+
+## Validação
+`npm run check` e EPUBCheck sem erros. Conferir num leitor real o PDF e o EPUB de um trecho de livro e de um trecho de filme.
+
+## Git
+- Branch: `feat/material-origem-livro-filme`.
+- Commit: `feat: add book, film, series, video and speech excerpts`.
+- Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
+
+## Relatório final
+Tipos, sugestões a partir dos arquivos, limpeza das legendas, tempo da cena, testes e limitações.
+```

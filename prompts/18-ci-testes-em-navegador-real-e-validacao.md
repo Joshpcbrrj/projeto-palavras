@@ -34,7 +34,7 @@ Tarefa: Criar testes de ponta a ponta em navegador real e validar na CI os EPUBs
 
 ## 5. Documentação e regras
 - CONTRIBUTING.md e CLAUDE.md: como rodar os testes de ponta a ponta e o EPUBCheck local, e a regra: fluxo novo de tela ganha um teste de ponta a ponta no mesmo PR.
-- docs/ARQUITETURA.md: a pasta dos testes de ponta a ponta. Registrar Q5 no PLANO-DE-MELHORIAS.md. Os testes automáticos não substituem a validação em aparelhos reais (Prompt 38).
+- docs/ARQUITETURA.md: a pasta dos testes de ponta a ponta. Registrar Q5 no PLANO-DE-MELHORIAS.md. Os testes automáticos não substituem a validação em aparelhos reais (Prompt 41).
 
 ## Validação
 `npm run check`, `npm run test:e2e` nos três navegadores e a CI passando com os jobs novos.

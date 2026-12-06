@@ -1,8 +1,8 @@
 # Plano de implementação: melhorias de aprendizagem
 
-> **Plano para o futuro. Não implementar nada daqui antes de o Prompt 56 estar mesclado.** Escrito em 05/12/2026, na versão 3.24.3, a partir de uma avaliação externa do projeto feita por outra IA e conferida contra o código, as Decisões 1 a 32, o `PLANO-DE-MELHORIAS.md` e o `PLANO-EXTENSOES.md`. As rodadas anteriores vêm primeiro: a atual (Prompts 0 a 48) e a das extensões (Prompts 49 a 56). Esta rodada vai do **Prompt 57** (abertura) ao **Prompt 69** (fechamento), na subpágina "Prompts para melhorias de aprendizagem (análise externa)" do Notion.
+> **Plano para o futuro. Não implementar nada daqui antes de o Prompt 59 estar mesclado.** Escrito em 05/12/2026, na versão 3.24.3, a partir de uma avaliação externa do projeto feita por outra IA e conferida contra o código, as Decisões 1 a 32, o `PLANO-DE-MELHORIAS.md` e o `PLANO-EXTENSOES.md`. As rodadas anteriores vêm primeiro: a atual (Prompts 0 a 51) e a das extensões (Prompts 52 a 59). Esta rodada vai do **Prompt 60** (abertura) ao **Prompt 73** (fechamento), na subpágina "Prompts para melhorias de aprendizagem (análise externa)" do Notion.
 
-Quando esta rodada começar, o app já terá o nome LLBY, os identificadores em inglês, o formato final (4.0.0), a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, a instalação pelo navegador e as extensões para Chrome, Edge e Firefox. Por isso, os nomes novos deste plano já estão em inglês (por exemplo, `js/study/glossary.js`). Versões de bibliotecas e de navegadores citadas aqui **precisam ser conferidas de novo no Prompt 57**.
+Quando esta rodada começar, o app já terá o nome LLBY, os identificadores em inglês, o formato final (4.0.0), a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, a instalação pelo navegador e as extensões para Chrome, Edge e Firefox. Por isso, os nomes novos deste plano já estão em inglês (por exemplo, `js/study/glossary.js`). Versões de bibliotecas e de navegadores citadas aqui **precisam ser conferidas de novo no Prompt 60**.
 
 ## 1. Objetivo
 
@@ -16,21 +16,21 @@ A análise avaliou o site publicado e a documentação, sem auditoria do código
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Não reescrever; manter HTML, CSS e módulos nativos | **Fica.** É a direção do projeto.                                                                                                                                                              | Nenhuma troca de framework.                                                                                             |
 | Persistência local com IndexedDB                   | **Sai.** Quebra o princípio 1 e a seção 2 do `PLANO-DE-MELHORIAS.md`. O app já apaga o que versões antigas gravavam no navegador (`limparPersistenciaLegada`). Criaria duas fontes de verdade. | Os arquivos continuam sendo a fonte (A2). A extensão já guarda só a agenda, sem conteúdo (D1).                          |
-| Migração automática de versões do JSON             | **Muda.** Até o formato final (4.0.0), vale não migrar (Decisões 5, 13 e 24). Depois dele, o Caderno é uma jornada de meses, e recusar a versão anterior perderia o estudo da pessoa.          | Arquivos de referência congelados e leitura da versão imediatamente anterior do Caderno e do progresso (A3, Prompt 58). |
-| FSRS no lugar da escada 1, 3, 7, 14, 30, 60        | **Muda.** Precisa de histórico de revisões, que o Caderno não guarda por lição. Quatro notas contrariam os termos da revisão (Decisão 23).                                                     | Histórico opcional (60), prova de conceito (62) e, se aprovado, opção por Caderno (63) (A5).                            |
-| TypeScript gradual                                 | **Muda.** Arquivos `.ts` exigem etapa de build.                                                                                                                                                | Tipos em JSDoc conferidos pelo TypeScript na CI (A4, Prompt 59).                                                        |
+| Migração automática de versões do JSON             | **Muda.** Até o formato final (4.0.0), vale não migrar (Decisões 5, 13 e 24). Depois dele, o Caderno é uma jornada de meses, e recusar a versão anterior perderia o estudo da pessoa.          | Arquivos de referência congelados e leitura da versão imediatamente anterior do Caderno e do progresso (A3, Prompt 61). |
+| FSRS no lugar da escada 1, 3, 7, 14, 30, 60        | **Muda.** Precisa de histórico de revisões, que o Caderno não guarda por lição. Quatro notas contrariam os termos da revisão (Decisão 23).                                                     | Histórico opcional (63), prova de conceito (65) e, se aprovado, opção por Caderno (66) (A5).                            |
+| TypeScript gradual                                 | **Muda.** Arquivos `.ts` exigem etapa de build.                                                                                                                                                | Tipos em JSDoc conferidos pelo TypeScript na CI (A4, Prompt 62).                                                        |
 | Capacitor para Android                             | **Sai.** Não há app para celular neste projeto (Decisão 32).                                                                                                                                   | Nada.                                                                                                                   |
 | WXT para extensões                                 | **Sai.** É um build sobre o Vite; o `PLANO-EXTENSOES.md` empacota os mesmos arquivos do site sem build.                                                                                        | Nada.                                                                                                                   |
 | Playwright                                         | **Já planejado.**                                                                                                                                                                              | Prompt 18.                                                                                                              |
-| Zod para validar JSON                              | **Muda.** Dependência em tempo de execução para o que os validadores já fazem.                                                                                                                 | JSON Schema na documentação, conferido com o Ajv só nos testes (Prompt 58).                                             |
-| Dicionário pessoal                                 | **Muda.** Um banco ou arquivo novo seria um segundo modelo de dados.                                                                                                                           | Glossário calculado do Caderno (A6, Prompts 64 e 65).                                                                   |
+| Zod para validar JSON                              | **Muda.** Dependência em tempo de execução para o que os validadores já fazem.                                                                                                                 | JSON Schema na documentação, conferido com o Ajv só nos testes (Prompt 61).                                             |
+| Dicionário pessoal                                 | **Muda.** Um banco ou arquivo novo seria um segundo modelo de dados.                                                                                                                           | Glossário calculado do Caderno (A6, Prompts 67 e 68).                                                                   |
 | Ditado e completar frases                          | **Já existem** (H3, H5 e D2).                                                                                                                                                                  | Nada.                                                                                                                   |
-| Gravar a própria voz                               | **Fica.** Opcional, sem reconhecimento de fala e sem nada guardado. Não vira requisito do shadowing (seção 5 do `PLANO-DE-MELHORIAS.md`).                                                      | Prompt 66 (A7).                                                                                                         |
-| Estatísticas                                       | **Em parte já existe** (painel P9b e calendário P9c).                                                                                                                                          | Estatísticas calculadas do Caderno (Prompt 61).                                                                         |
-| Leitor com vocabulário contextualizado             | **Em parte já existe** (captura com a frase, D5, e links de dicionário, D3).                                                                                                                   | Capturar expressões de várias palavras (Prompt 68).                                                                     |
-| Revisão por áudio                                  | **A conferir** contra a escuta ativa.                                                                                                                                                          | Prompt 67, com saída de encerramento.                                                                                   |
+| Gravar a própria voz                               | **Fica.** Opcional, sem reconhecimento de fala e sem nada guardado. Não vira requisito do shadowing (seção 5 do `PLANO-DE-MELHORIAS.md`).                                                      | Prompt 70 (A7).                                                                                                         |
+| Estatísticas                                       | **Em parte já existe** (painel P9b e calendário P9c).                                                                                                                                          | Estatísticas calculadas do Caderno (Prompt 64).                                                                         |
+| Leitor com vocabulário contextualizado             | **Em parte já existe** (captura com a frase, D5, e links de dicionário, D3).                                                                                                                   | Capturar expressões de várias palavras (Prompt 72).                                                                     |
+| Revisão por áudio                                  | **A conferir** contra a escuta ativa.                                                                                                                                                          | Prompt 71, com saída de encerramento.                                                                                   |
 | Corrigir a promessa de offline                     | **Feito.** README na 3.13.1; descrição do repositório no GitHub em 05/12/2026.                                                                                                                 | Nada.                                                                                                                   |
-| Testes reais de acessibilidade e celular           | **Já planejado.**                                                                                                                                                                              | Prompts 18 e 38.                                                                                                        |
+| Testes reais de acessibilidade e celular           | **Já planejado.**                                                                                                                                                                              | Prompts 18 e 41.                                                                                                        |
 
 ## 3. Princípios desta rodada
 
@@ -38,7 +38,7 @@ Valem todos os princípios do `PLANO-DE-MELHORIAS.md`, do `PLANO-EXTENSOES.md` e
 
 1. **Nada guardado no navegador.** Glossário, estatísticas e gravações são calculados ou ficam só na memória da página.
 2. **Sem modelo de dados novo.** Tudo sai do Caderno e do pacote dos materiais. Campo novo só se for opcional e justificado.
-3. **Prova antes de trocar.** Algoritmo de revisão e dependências novas passam por prova de conceito com critérios escritos antes, como o TTS (Prompts 34 e 35).
+3. **Prova antes de trocar.** Algoritmo de revisão e dependências novas passam por prova de conceito com critérios escritos antes, como o TTS (Prompts 37 e 38).
 4. **Sem etapa de build.** TypeScript e Ajv ficam só no desenvolvimento e na CI.
 5. **Site e extensão juntos.** Campo novo nos formatos é testado também na extensão publicada uma versão atrás.
 6. **Termos da revisão:** "Entendi" e "Revisar" nos itens, "Lembrei" e "Preciso rever" na lição, sem "fácil" e "difícil".
@@ -49,16 +49,16 @@ Valem todos os princípios do `PLANO-DE-MELHORIAS.md`, do `PLANO-EXTENSOES.md` e
 
 | #   | Decisão                                                                                                                                                                                                                                                                                                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1  | **Posição:** esta rodada vem depois das extensões, do Prompt 57 ao 69.                                                                                                                                                                                                                                          |
+| A1  | **Posição:** esta rodada vem depois das extensões, do Prompt 60 ao 73.                                                                                                                                                                                                                                          |
 | A2  | **Sem persistência no navegador** (IndexedDB, biblioteca local). Os arquivos continuam sendo a fonte. Android e Capacitor também ficam fora (Decisão 32).                                                                                                                                                       |
-| A3  | **Formatos depois do formato final:** a partir da 4.0.0, o Caderno e o progresso abrem também a versão imediatamente anterior, por função pura de migração com arquivos de referência. O pacote dos materiais avulsos continua sem migração. A regra do `CLAUDE.md` muda no Prompt 57; até lá, vale não migrar. |
+| A3  | **Formatos depois do formato final:** a partir da 4.0.0, o Caderno e o progresso abrem também a versão imediatamente anterior, por função pura de migração com arquivos de referência. O pacote dos materiais avulsos continua sem migração. A regra do `CLAUDE.md` muda no Prompt 60; até lá, vale não migrar. |
 | A4  | **Tipos em JSDoc** conferidos pelo TypeScript (`checkJs`, `noEmit`) na CI e no `npm run check`, sem build.                                                                                                                                                                                                      |
 | A5  | **FSRS só com prova de conceito** e, se aprovado, como opção por Caderno, com duas notas ("Lembrei" e "Preciso rever"). A escada continua padrão.                                                                                                                                                               |
 | A6  | **Glossário calculado do Caderno**, sem campo novo, no lugar de um dicionário pessoal.                                                                                                                                                                                                                          |
 | A7  | **Gravar e comparar a própria voz**, só na memória, com download opcional em MP3 pelo encoder que já existe.                                                                                                                                                                                                    |
-| A8  | **Dependências:** TypeScript e Ajv só como dependências de desenvolvimento; a biblioteca do FSRS é decidida no Prompt 63.                                                                                                                                                                                       |
+| A8  | **Dependências:** TypeScript e Ajv só como dependências de desenvolvimento; a biblioteca do FSRS é decidida no Prompt 66.                                                                                                                                                                                       |
 
-### 4.2 Para conferir no Prompt 57
+### 4.2 Para conferir no Prompt 60
 
 - Se as decisões A1 a A8 continuam valendo depois das rodadas anteriores.
 - Se os validadores aceitam campos opcionais desconhecidos (importa para a extensão publicada uma versão atrás).
@@ -68,30 +68,31 @@ Valem todos os princípios do `PLANO-DE-MELHORIAS.md`, do `PLANO-EXTENSOES.md` e
 
 Numeração contínua, só com números, na ordem de execução (Decisão 16). Cada prompt é um arquivo em `prompts/`, com a caixa "Feito" e o bloco `txt` (Decisão 34).
 
-| Prompt | Entrega                                                                                            | Depende de           |
-| ------ | -------------------------------------------------------------------------------------------------- | -------------------- |
-| 57     | Abertura: conferir o plano e as decisões e atualizar o `CLAUDE.md` (só documentação)               | 56                   |
-| 58     | Contrato dos formatos: JSON Schema, arquivos de referência congelados e leitura da versão anterior | 57                   |
-| 59     | Tipos em JSDoc conferidos pelo TypeScript na CI, sem build                                         | 58                   |
-| 60     | Histórico de revisões por lição: campo opcional e funções puras                                    | 58 e 59              |
-| 61     | Estatísticas de estudo no app, no PDF e no EPUB                                                    | 60                   |
-| 62     | Prova de conceito do FSRS (isolada)                                                                | 60                   |
-| 63     | Revisão adaptativa: integrar o FSRS como opção ou encerrar                                         | 62 e decisão do dono |
-| 64     | Glossário do Caderno (1/2): função pura e tela                                                     | 59                   |
-| 65     | Glossário do Caderno (2/2): PDF, EPUB e TSV                                                        | 64                   |
-| 66     | Gravar a própria voz e comparar no shadowing                                                       | 57                   |
-| 67     | "Ouvir e lembrar": revisão por áudio em Palavras e Frases (ou encerramento)                        | 57                   |
-| 68     | Capturar expressões no leitor sem interromper a leitura                                            | 64                   |
-| 69     | Validação em aparelhos reais e fechamento da rodada                                                | 58 a 68              |
+| Prompt | Entrega                                                                                                    | Depende de           |
+| ------ | ---------------------------------------------------------------------------------------------------------- | -------------------- |
+| 60     | Abertura: conferir o plano e as decisões e atualizar o `CLAUDE.md` (só documentação)                       | 59                   |
+| 61     | Contrato dos formatos: JSON Schema, arquivos de referência congelados e leitura da versão anterior         | 60                   |
+| 62     | Tipos em JSDoc conferidos pelo TypeScript na CI, sem build                                                 | 61                   |
+| 63     | Histórico de revisões por lição: campo opcional e funções puras                                            | 61 e 62              |
+| 64     | Estatísticas de estudo no app, no PDF e no EPUB                                                            | 63                   |
+| 65     | Prova de conceito do FSRS (isolada)                                                                        | 63                   |
+| 66     | Revisão adaptativa: integrar o FSRS como opção ou encerrar                                                 | 65 e decisão do dono |
+| 67     | Glossário do Caderno (1/2): função pura e tela                                                             | 62                   |
+| 68     | Glossário do Caderno (2/2): PDF, EPUB e TSV                                                                | 67                   |
+| 69     | Materiais com origem: coleções, índice na ordem e por tema, referência e palavras do material (Decisão 38) | 68                   |
+| 70     | Gravar a própria voz e comparar no shadowing                                                               | 60                   |
+| 71     | "Ouvir e lembrar": revisão por áudio em Palavras e Frases (ou encerramento)                                | 60                   |
+| 72     | Capturar expressões no leitor sem interromper a leitura                                                    | 67                   |
+| 73     | Validação em aparelhos reais e fechamento da rodada                                                        | 61 a 72              |
 
 ## 6. Riscos
 
 | Risco                                                 | Efeito                          | Mitigação                                                                           |
 | ----------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
-| Campo opcional novo recusado por extensão antiga      | Arquivo não abre                | Conferir no Prompt 58 se os validadores aceitam campos desconhecidos; lançar juntos |
-| FSRS sem dados reais suficientes                      | Conclusão fraca na prova        | Perfis simulados e critérios de aprovação escritos antes (Prompt 62)                |
-| Microfone indisponível no painel lateral ou no Safari | Gravação ausente em algum lugar | Detectar o recurso, esconder o botão e registrar onde funciona (Prompt 66)          |
-| Glossário lento em Caderno grande (500 lições)        | Tela travando                   | Teste de desempenho no Prompt 64                                                    |
+| Campo opcional novo recusado por extensão antiga      | Arquivo não abre                | Conferir no Prompt 61 se os validadores aceitam campos desconhecidos; lançar juntos |
+| FSRS sem dados reais suficientes                      | Conclusão fraca na prova        | Perfis simulados e critérios de aprovação escritos antes (Prompt 65)                |
+| Microfone indisponível no painel lateral ou no Safari | Gravação ausente em algum lugar | Detectar o recurso, esconder o botão e registrar onde funciona (Prompt 70)          |
+| Glossário lento em Caderno grande (500 lições)        | Tela travando                   | Teste de desempenho no Prompt 67                                                    |
 | Cobertura de ramificações perto do limite             | CI recusando PRs                | Testes dos dois lados de cada condição                                              |
 
 ## 7. Fora de escopo
