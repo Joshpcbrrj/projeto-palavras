@@ -208,7 +208,7 @@ O código do aplicativo é distribuído sob a licença [MIT](LICENSE). Os QR cod
 
 ## De onde vieram as ideias
 
-Este app foi feito por alguém de gosto bem misturado. Na mesma tarde cabem um anime, um solo de guitarra do Megadeth, um trap do Oruam, uma música do BTS, o Renato Russo cantando em italiano, uma novela mexicana, um clássico do cinema de 1939 e um capítulo da Bíblia. Nada disso combina no papel, e é justamente essa a ideia: o que você estuda pode ter a sua cara, por mais variada que ela seja.
+Este app foi feito por alguém de gosto bem misturado. Na mesma tarde cabem um anime, um solo de guitarra do Megadeth, um trap do Oruam, uma música do BTS, o Renato Russo cantando em italiano, uma novela mexicana, um clássico do cinema de 1939 e um capítulo da Bíblia. Nada disso combina no papel: são referências opostas, vindas do Japão, dos Estados Unidos, do Brasil, da Coreia, da Itália, do México, da Austrália e da Grécia antiga. É justamente essa a ideia: a cultura não tem fronteira, e cada gosto é uma porta para um idioma novo. O que você estuda pode ter a sua cara, por mais variada que ela seja.
 
 O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado: você ouve, repete, guarda e, com o tempo, aquilo vira seu. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras estão no [plano](prompts/README.md)):
 
