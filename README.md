@@ -245,11 +245,13 @@ Grande parte de quem aprende um idioma começa cantando sem entender. Aqui, a m�
 - 🛠️ **_Rust in Peace_, do Megadeth.** O que não se revisa enferruja. A revisão em 1, 3, 7, 14, 30 e 60 dias é o óleo da engrenagem: nada de deixar o seu vocabulário descansar em ferrugem.
 - 🎸 **_For the Love of God_, de Steve Vai.** Uma música instrumental feita com devoção e horas de prática. Cada pessoa que repete a mesma frase até ela sair certa conhece esse caminho: o shadowing é a escala do guitarrista.
 - 🗾 **_Undertow_, de Marty Friedman.** Uma balada de guitarra para ouvir enquanto revisa. Nem toda lição precisa de letra.
+- 🎧 **Oruam, o _Trapstar_.** Trapstar não deixa qualquer um entrar na mente dele, e o seu estudo também não: o app não espia o que você estuda, não guarda nada em servidor e não decide por você. Na sua cabeça só entra o que você escolheu aprender.
+- 🛹 **A lábia do Chorão, do Charlie Brown Jr.** O Chorão sabia exatamente o que ela queria ouvir. No idioma novo, o caminho é o mesmo: ouvir muito, repetir com o shadowing e, no dia do encontro, da entrevista ou da viagem, ter a frase certa na ponta da língua.
+- 💧 **_Cry Baby_, do Lil Peep.** Errou o ditado de novo? Pode chorar, cry baby, sem vergonha. Aqui ninguém leva bronca: "Preciso rever" não é derrota, é só a lição voltando amanhã para você tentar outra vez.
+- 🌹 **_La Vie en rose_, na voz da ZAZ.** Um clássico francês com cara de café de esquina. Ouça devagar, verso a verso, e veja o francês ficar cor-de-rosa. É o que acontece quando um idioma deixa de assustar.
+- 🇮🇹 **_La Solitudine_, na voz de Renato Russo.** No disco _Equilíbrio Distante_, o Renato cantou em italiano e mostrou que dá para sentir uma língua antes de dominar a gramática. Estudar sozinho não precisa ser solidão: a tradução embaixo de cada linha faz companhia.
 
-- 🎧 **Oruam, o trapstar.** O trap brasileiro também fala de cabeça firme: não deixar ninguém entrar na sua mente sem permissão. É assim com o seu estudo: o app não espia o que você estuda, não guarda nada no servidor e não decide por você.
-- 🛹 **Charlie Brown Jr.** O Chorão sabia usar as palavras certas na hora certa. No idioma novo é igual: ouça bastante e, quando chegar a hora, você vai saber o que dizer.
-- 🌹 **_La Vie en rose_, na voz da ZAZ.** Um clássico francês com cara de café de esquina. Cole a letra, ouça devagar e veja o francês ficar cor-de-rosa, verso a verso.
-- 🇮🇹 **_La Solitudine_, na voz de Renato Russo.** No disco _Equilíbrio Distante_, o Renato cantou em italiano e mostrou que dá para sentir uma língua antes de dominar a gramática. Cante junto, entenda verso a verso e deixe a tradução embaixo de cada linha fazer companhia.
+Do _Trapstar_ ao _Cry Baby_, de _La Vie en rose_ a _Rust in Peace_, a playlist não combina nada com nada, e é assim mesmo: cada música é de um país, de uma época e de uma tribo, e todas cabem no mesmo Caderno.
 
 ### Na estante e na tela
 

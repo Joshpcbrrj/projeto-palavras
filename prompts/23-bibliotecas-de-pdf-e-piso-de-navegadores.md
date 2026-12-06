@@ -31,6 +31,9 @@ Tarefa: Definir o piso de navegadores e atualizar o pdf.js sem excluir aparelhos
 ## 4. Navegadores reais (S3)
 Rodar os testes de ponta a ponta do Prompt 18 em Chromium, Firefox e WebKit com a versão nova do pdf.js e acrescentar um teste que desenha uma página e a camada de texto. Gerar a lista de verificação manual (Chrome, Edge, Firefox, Safari no macOS e no iOS, incluindo iOS antigo, se houver) para importação e exportação de PDF e EPUB. Não marcar S3 sem teste real; o teste em si é feito no Prompt 45.
 
+## Validação
+`npm run check` e os testes de ponta a ponta nos três motores, com o teste novo de página e camada de texto passando.
+
 ## Git
 - Branch: `fix/pdfjs-piso-navegadores`.
 - Commit: `fix: upgrade pdf.js and define the supported browser floor`.
