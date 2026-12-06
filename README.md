@@ -208,7 +208,9 @@ O código do aplicativo é distribuído sob a licença [MIT](LICENSE). Os QR cod
 
 ## De onde vieram as ideias
 
-O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras estão no [plano](prompts/README.md)):
+Este app foi feito por alguém de gosto bem misturado. Na mesma tarde cabem um anime, um solo de guitarra do Megadeth, um trap do Oruam, uma música do BTS, o Renato Russo cantando em italiano, uma novela mexicana, um clássico do cinema de 1939 e um capítulo da Bíblia. Nada disso combina no papel, e é justamente essa a ideia: o que você estuda pode ter a sua cara, por mais variada que ela seja.
+
+O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado: você ouve, repete, guarda e, com o tempo, aquilo vira seu. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras estão no [plano](prompts/README.md)):
 
 - 👁️ **Copiar para aprender.** Kakashi Hatake (_Naruto_), o ninja que copia, aprende olhando e repetindo com o Sharingan. É o shadowing: ouvir a frase e repetir até a pronúncia virar sua. O mesmo Kakashi lembra que "aqueles que não valorizam seus companheiros são ainda piores que lixo". Por isso o app é feito para a comunidade, e dá para mandar uma lição a alguém.
 - 🌑 **Absorver tudo.** Barba Negra (_One Piece_), com a Yami Yami no Mi, absorve os poderes de outras frutas. Orochimaru (_Naruto_) diz: "Eu quero obter todas as técnicas e compreender verdadeiramente tudo neste mundo", e por isso busca tempo infinito. Aqui dá para juntar idiomas, músicas, livros e versículos, em quantos Cadernos você quiser. O tempo infinito a gente não tem, mas a revisão espaçada faz cada minuto render.
@@ -224,6 +226,7 @@ O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens 
 - 🎩 **A cabeça e os membros.** Kuroro também diz à Trupe Fantasma que o líder pode ser substituído e que o grupo é o que importa. O código é aberto: se um dia o autor sumir, a comunidade continua.
 - 🤖 **Para quê?** Amazo (_Liga da Justiça Sem Limites_) acumula todo o conhecimento do mundo e continua vazio, até perguntar: "Esse é o meu propósito? Simplesmente ser... uma testemunha?" Saber sem motivo cansa. Por isso o Caderno tem a nota "Por que estou estudando".
 
+- 🥋 **Lutar com o que estiver à mão.** Jackie Chan transforma escada, cadeira e guarda-chuva em golpe, e treina cada cena até ela sair perfeita, nem que leve dezenas de tentativas. Aqui é igual: a letra da música, a legenda do filme, o versículo e o texto do trabalho viram material de estudo, e a repetição faz o resto.
 - 😏 **Malícia não é maldade.** O Forfun já cantou a diferença entre as duas. Copiar o sotaque, roubar uma expressão, absorver uma letra inteira: isso é malícia de quem aprende. Maldade seria tirar algo de alguém, e aqui ninguém perde nada.
 
 Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um pouco de constância, e nada do que você junta é tirado de alguém: cada idioma aprendido aproxima você de quem fala aquele idioma. É a ideia de _We Are the World_, de Michael Jackson e Lionel Richie: gente de todo lugar cantando junto, cada um com a sua voz. Depois de Babel, cada povo foi para um lado. O app é um jeito pequeno de voltar a cantar junto, uma lição por vez.
@@ -244,6 +247,9 @@ Grande parte de quem aprende um idioma começa cantando sem entender. Aqui, a m�
 - 🛠️ **_Rust in Peace_, do Megadeth.** O que não se revisa enferruja. A revisão em 1, 3, 7, 14, 30 e 60 dias é o óleo da engrenagem: nada de deixar o seu vocabulário descansar em ferrugem.
 - 🎸 **_For the Love of God_, de Steve Vai.** Uma música instrumental feita com devoção e horas de prática. Cada pessoa que repete a mesma frase até ela sair certa conhece esse caminho: o shadowing é a escala do guitarrista.
 - 🗾 **_Undertow_, de Marty Friedman.** O guitarrista do Megadeth que se mudou para o Japão, aprendeu japonês e virou parte da cultura de lá. Prova viva de que dá para recomeçar num idioma novo, e de que a música abre a porta.
+
+- 🎧 **Oruam, o trapstar.** O trap brasileiro também fala de cabeça firme: não deixar ninguém entrar na sua mente sem permissão. É assim com o seu estudo: o app não espia o que você estuda, não guarda nada no servidor e não decide por você.
+- 🇮🇹 **_La Solitudine_, na voz de Renato Russo.** No disco _Equilíbrio Distante_, o Renato cantou em italiano e mostrou que dá para sentir uma língua antes de dominar a gramática. Cante junto, entenda verso a verso e deixe a tradução embaixo de cada linha fazer companhia.
 
 ### Na estante e na tela
 
