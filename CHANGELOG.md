@@ -3,16 +3,22 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.7] - 2026-12-05
+
+### Documentação
+
+- Controle total do estudo no dia a dia (Decisão 45), com prompts novos: fila do dia nos Cadernos abertos e meta escolhida pela pessoa (81), mover e copiar lições entre Cadernos (82), adiar lições e modo férias, sem zerar a sequência (83), busca nos Cadernos abertos (84) e estudo rápido de 5 minutos com "continuar de onde parei" (85).
+- README: nova seção "De onde vieram as ideias" (Decisão 46), a parte filosófica do app, que liga a cada ideia os personagens que a inspiraram (Kakashi, Barba Negra, Orochimaru, All For One, Kuroro, Yuu Otosaka, Kurapika, Cell, Brainiac e Amazo) e fecha com _We Are the World_. O Kakashi e o Kuroro saíram da lista de easter eggs e foram para essa seção. O Prompt 50 pede as falas oficiais em inglês e espanhol, conferidas na fonte.
+- Prompts renumerados: os antigos 81 a 84 (voz própria, ouvir e lembrar, capturar expressões e validação) passam a 86 a 89, e a rodada de aprendizagem vai do 64 ao 89. A validação final (89) passa a cobrir os prompts novos.
+
 ## [3.24.6] - 2026-12-05
 
 ### Documentação
 
 - Mais cinco sugestões aprovadas (Decisão 43), com prompts novos na rodada de aprendizagem: modo karaokê com letras .lrc e diálogo com duas vozes (78), memorizar pela primeira letra (79) e cartões para imprimir com a frase do dia do Caderno (80).
 - Vários Cadernos, com o nome que a pessoa escolher (Decisão 44): cada Caderno é um arquivo próprio, de um idioma ou de um tema, e o README explica a ideia. O Gerenciar ganha a operação de renomear o Caderno (Prompt 24).
-- README: mais easter eggs na seção "Referências e easter eggs" (a Torre de Babel e o "Eu vou pra Disneylândia!" do Will). O Prompt 50 pede as versões em inglês e espanhol, com as falas conferidas na fonte antes de entrar.
-- Controle total do estudo no dia a dia (Decisão 45), com prompts novos: fila do dia nos Cadernos abertos e meta escolhida pela pessoa (81), mover e copiar lições entre Cadernos (82), adiar lições e modo férias, sem zerar a sequência (83), busca nos Cadernos abertos (84) e estudo rápido de 5 minutos com "continuar de onde parei" (85).
-- README: nova seção "De onde vieram as ideias" (Decisão 46), que liga a cada ideia do app os personagens que a inspiraram, como Kakashi, Barba Negra, Orochimaru, All For One, Kuroro, Yuu Otosaka, Kurapika, Cell, Brainiac e Amazo. O Prompt 50 pede as falas oficiais em inglês e espanhol, conferidas na fonte.
-- Prompts renumerados: os antigos 78 a 81 (voz própria, ouvir e lembrar, capturar expressões e validação) passam a 86 a 89, e a rodada de aprendizagem vai do 64 ao 89. A abertura dessa rodada (64) passa a citar as extensões pela numeração certa (56 a 63).
+- README: mais easter eggs na seção "Referências e easter eggs" (a Torre de Babel, o Kakashi, o Kuroro Lúcifer e o "Eu vou pra Disneylândia!" do Will). O Prompt 50 pede as versões em inglês e espanhol, com as falas conferidas na fonte antes de entrar.
+- Prompts renumerados: os antigos 78 a 81 (voz própria, ouvir e lembrar, capturar expressões e validação) passam a 81 a 84, e a rodada de aprendizagem vai do 64 ao 84. A abertura dessa rodada (64) passa a citar as extensões pela numeração certa (56 a 63).
 
 ## [3.24.5] - 2026-12-05
 

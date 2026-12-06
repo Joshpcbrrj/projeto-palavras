@@ -208,7 +208,7 @@ O código do aplicativo é distribuído sob a licença [MIT](LICENSE). Os QR cod
 
 ## De onde vieram as ideias
 
-O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado. Cada ideia do app tem um desses personagens por trás:
+O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras estão no [plano](prompts/README.md)):
 
 - 👁️ **Copiar para aprender.** Kakashi Hatake (_Naruto_), o ninja que copia, aprende olhando e repetindo com o Sharingan. É o shadowing: ouvir a frase e repetir até a pronúncia virar sua. O mesmo Kakashi lembra que "aqueles que não valorizam seus companheiros são ainda piores que lixo". Por isso o app é feito para a comunidade, e dá para mandar uma lição a alguém.
 - 🌑 **Absorver tudo.** Barba Negra (_One Piece_), com a Yami Yami no Mi, absorve os poderes de outras frutas. Orochimaru (_Naruto_) diz: "Eu quero obter todas as técnicas e compreender verdadeiramente tudo neste mundo", e por isso busca tempo infinito. Aqui dá para juntar idiomas, músicas, livros e versículos, em quantos Cadernos você quiser. O tempo infinito a gente não tem, mas a revisão espaçada faz cada minuto render.
@@ -216,12 +216,13 @@ O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens 
 - 🕷️ **A alma do dono original.** Para Kuroro Lúcifer (_Hunter × Hunter_), o verdadeiro prazer de quem rouba uma habilidade é explorar a alma do dono original. Estudar com a letra, o livro ou o filme que você ama é isso: conhecer quem escreveu. Por isso cada material guarda a sua origem.
 - 🧠 **O peso na mente.** Yuu Otosaka (_Charlotte_) acumula habilidades com o Plunder, mas a mente dele carrega um peso enorme. Aprender muito não pode virar fardo: você escolhe a fila do dia, o limite, a meta, o adiar e as férias.
 - 🔥 **O medo de que se apague.** Kurapika (_Hunter × Hunter_): "Eu não temo a morte. Eu só temo que minha raiva desapareça com o tempo." O que a gente aprende também se apaga com o tempo. A revisão em 1, 3, 7, 14, 30 e 60 dias é o que mantém a chama acesa.
+- 👁️ **Lembrar que eram pessoas.** Kurapika passa anos recuperando os olhos da família, que foram parar nas mãos de mafiosos, executivos, milionários, um guru, um político e até do filho de um imperador. O que mais dói nele é que todos esqueceram que "aqueles olhos um dia pertenceram a seres humanos... à minha família". Ele fez de tudo para tê-los de volta e, mesmo assim, não precisou matar ninguém. Toda letra, todo livro e todo versículo foi escrito por alguém. O app guarda a origem de cada material e não busca o conteúdo dos outros por você: aprender com o que os outros criaram, sem esquecer quem criou e sem ferir ninguém.
 - ⚡ **Força não é tudo.** Cell diz a Trunks (_Dragon Ball Z_), em tradução aproximada: "Você realmente me supera... Mas, desse jeito, não pode me derrotar." Estudar horas num dia só e sumir depois não funciona. Um pouco todo dia vence.
 - ⏳ **O inevitável.** Brainiac (_Super Choque_): "Você está apenas adiando o inevitável." Pode adiar uma revisão quando a vida apertar, que ela espera por você. O inevitável, aqui, é aprender.
 - 🎩 **A cabeça e os membros.** Kuroro também diz à Trupe Fantasma que o líder pode ser substituído e que o grupo é o que importa. O código é aberto: se um dia o autor sumir, a comunidade continua.
 - 🤖 **Para quê?** Amazo (_Liga da Justiça Sem Limites_) acumula todo o conhecimento do mundo e continua vazio, até perguntar: "Esse é o meu propósito? Simplesmente ser... uma testemunha?" Saber sem motivo cansa. Por isso o Caderno tem a nota "Por que estou estudando".
 
-Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um pouco de constância.
+Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um pouco de constância, e nada do que você junta é tirado de alguém: cada idioma aprendido aproxima você de quem fala aquele idioma. É a ideia de _We Are the World_, de Michael Jackson e Lionel Richie: gente de todo lugar cantando junto, cada um com a sua voz. Depois de Babel, cada povo foi para um lado. O app é um jeito pequeno de voltar a cantar junto, uma lição por vez.
 
 ## Referências e easter eggs
 
