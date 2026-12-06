@@ -21,8 +21,6 @@ O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda
 - **Liberdade.** Sem conta, sem anúncios e sem rastreio. O conteúdo nunca sai do navegador, e os arquivos baixados pertencem a quem estuda: abrem em qualquer leitor e continuam com a pessoa.
 - **Para todas as culturas.** Idiomas e tradições de todos os povos são bem-vindos, inclusive para quem estuda a Bíblia, o Alcorão ou outros livros enquanto aprende um idioma. Todo texto em escrita não latina mostra em cima a forma em letras latinas, para quem ainda não lê aquela escrita acompanhar e pronunciar.
 
-As ideias do app vieram de personagens que aprendem tomando para si as habilidades dos outros. A história está em [De onde vieram as ideias](#de-onde-vieram-as-ideias).
-
 ## Demonstração
 
 [![Demonstração: colar um texto em inglês, ver as 3 frases encontradas e estudar cada uma como flashcard](docs/demo/demo-final-readme.gif)](docs/demo/demo-final.mp4)
@@ -208,11 +206,15 @@ O código do aplicativo é distribuído sob a licença [MIT](LICENSE). Os QR cod
 
 ## De onde vieram as ideias
 
-O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras estão no [plano](prompts/README.md)):
+Este app foi feito por alguém de gosto bem misturado. Na mesma tarde cabem um anime, um solo de guitarra do Megadeth, um trap do Oruam, uma música do BTS, o Renato Russo cantando em italiano, uma novela mexicana, um clássico do cinema de 1939 e um capítulo da Bíblia. Nada disso combina no papel: são referências opostas, vindas do Japão, dos Estados Unidos, do Brasil, da Coreia, da Itália, da França, do México, da Austrália e da Grécia antiga. É justamente essa a ideia: a cultura não tem fronteira, e cada gosto é uma porta para um idioma novo. O que você estuda pode ter a sua cara, por mais variada que ela seja.
+
+O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado: você ouve, repete, guarda e, com o tempo, aquilo vira seu. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras ainda vão chegar):
 
 - 👁️ **Copiar para aprender.** Kakashi Hatake (_Naruto_), o ninja que copia, aprende olhando e repetindo com o Sharingan. É o shadowing: ouvir a frase e repetir até a pronúncia virar sua. O mesmo Kakashi lembra que "aqueles que não valorizam seus companheiros são ainda piores que lixo". Por isso o app é feito para a comunidade, e dá para mandar uma lição a alguém.
 - 🌑 **Absorver tudo.** Barba Negra (_One Piece_), com a Yami Yami no Mi, absorve os poderes de outras frutas. Orochimaru (_Naruto_) diz: "Eu quero obter todas as técnicas e compreender verdadeiramente tudo neste mundo", e por isso busca tempo infinito. Aqui dá para juntar idiomas, músicas, livros e versículos, em quantos Cadernos você quiser. O tempo infinito a gente não tem, mas a revisão espaçada faz cada minuto render.
 - 🤝 **Tomar e passar adiante.** All For One (_My Hero Academia_) toma as individualidades das pessoas e pode concedê-las a outras. A versão do bem: você baixa os seus arquivos, eles são seus, e uma lição pode ir para um amigo sem ninguém perder nada.
+- 🧤 **Mais de um poder.** A Vampira (_X-Men_) avisa: "Meu poder é o seu poder, e eu posso pegar mais de um!" Inglês, japonês, coreano, grego: dá para estudar mais de um idioma ao mesmo tempo, cada um no seu Caderno.
+- 🌀 **Agora é seu.** Kevin Levin, o Kevin 11 de _Ben 10_, diz: "Eu os absorvi. Todo o poder deles agora é meu." É o que acontece quando a revisão faz uma palavra ficar: ela passa a ser sua, e os arquivos do seu estudo também.
 - 🕷️ **A alma do dono original.** Para Kuroro Lúcifer (_Hunter × Hunter_), o verdadeiro prazer de quem rouba uma habilidade é explorar a alma do dono original. Estudar com a letra, o livro ou o filme que você ama é isso: conhecer quem escreveu. Por isso cada material guarda a sua origem.
 - 🧠 **O peso na mente.** Yuu Otosaka (_Charlotte_) acumula habilidades com o Plunder, mas a mente dele carrega um peso enorme. Aprender muito não pode virar fardo: você escolhe a fila do dia, o limite, a meta, o adiar e as férias.
 - 🔥 **O medo de que se apague.** Kurapika (_Hunter × Hunter_): "Eu não temo a morte. Eu só temo que minha raiva desapareça com o tempo." O que a gente aprende também se apaga com o tempo. A revisão em 1, 3, 7, 14, 30 e 60 dias é o que mantém a chama acesa.
@@ -222,18 +224,50 @@ O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens 
 - 🎩 **A cabeça e os membros.** Kuroro também diz à Trupe Fantasma que o líder pode ser substituído e que o grupo é o que importa. O código é aberto: se um dia o autor sumir, a comunidade continua.
 - 🤖 **Para quê?** Amazo (_Liga da Justiça Sem Limites_) acumula todo o conhecimento do mundo e continua vazio, até perguntar: "Esse é o meu propósito? Simplesmente ser... uma testemunha?" Saber sem motivo cansa. Por isso o Caderno tem a nota "Por que estou estudando".
 
+- 🥋 **Lutar com o que estiver à mão.** Jackie Chan transforma escada, cadeira e guarda-chuva em golpe, e treina cada cena até ela sair perfeita, nem que leve dezenas de tentativas. Aqui é igual: a letra da música, a legenda do filme, o versículo e o texto do trabalho viram material de estudo, e a repetição faz o resto.
+- 😏 **Malícia não é maldade.** O Forfun já cantou a diferença entre as duas. Copiar o sotaque, roubar uma expressão, absorver uma letra inteira: isso é malícia de quem aprende. Maldade seria tirar algo de alguém, e aqui ninguém perde nada.
+
 Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um pouco de constância, e nada do que você junta é tirado de alguém: cada idioma aprendido aproxima você de quem fala aquele idioma. É a ideia de _We Are the World_, de Michael Jackson e Lionel Richie: gente de todo lugar cantando junto, cada um com a sua voz. Depois de Babel, cada povo foi para um lado. O app é um jeito pequeno de voltar a cantar junto, uma lição por vez.
 
 ## Referências e easter eggs
 
-Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspiraram o app estão em [De onde vieram as ideias](#de-onde-vieram-as-ideias); estas são as outras:
+Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspiraram o app estão logo acima. Aqui estão as outras referências, de quem fez este app para quem vai usar. Se você se reconhecer em alguma, este app também é seu.
 
-- 🌱 **_Sowing the seeds of love_**, de [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/). Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Revise na data certa e o jardim floresce (sim, um dia o Caderno vai virar um jardim de verdade).
+### Na playlist
+
+Grande parte de quem aprende um idioma começa cantando sem entender. Aqui, a música vira lição: a letra, a forma latina em cima quando a escrita não é latina, e a tradução embaixo de cada linha.
+
+- 🌱 **_Sowing the seeds of love_**, de Tears for Fears. Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Revise na data certa e o jardim floresce (sim, um dia o Caderno vai virar um jardim de verdade).
 - 🌌 **_Mikrokosmos_ (소우주)**, do BTS. Cada pessoa que estuda é um pequeno universo. O fandom do K-pop pode colar a letra com a romanização, cantar junto e, de quebra, descobrir que aprendeu coreano no caminho. ARMY, a romanização vai em cima. 💜
+- 🎤 **_Rebelde_, do RBD.** Quem cresceu cantando em espanhol já começou o curso sem saber. Cole a letra, cante junto e descubra que dá para ser rebelde e estudar ao mesmo tempo.
+- 🪩 **_Neon Ballroom_, do Silverchair.** Uma banda que começou na adolescência e cresceu disco a disco. Quem aprendeu inglês com o rock dos anos 90 sabe: a gente também cresce uma letra por vez.
+- 🔔 **_For Whom the Bell Tolls_, do Metallica.** A música veio do livro de Hemingway, e o título do livro veio de John Donne, o poeta de "nenhum homem é uma ilha". Ninguém aprende sozinho: por isso o app é feito para a comunidade.
+- 🛠️ **_Rust in Peace_, do Megadeth.** O que não se revisa enferruja. A revisão em 1, 3, 7, 14, 30 e 60 dias é o óleo da engrenagem: nada de deixar o seu vocabulário descansar em ferrugem.
+- 🎸 **_For the Love of God_, de Steve Vai.** Uma música instrumental feita com devoção e horas de prática. Cada pessoa que repete a mesma frase até ela sair certa conhece esse caminho: o shadowing é a escala do guitarrista.
+- 🗾 **_Undertow_, de Marty Friedman.** Uma balada de guitarra para ouvir enquanto revisa. Nem toda lição precisa de letra.
+
+- 🎧 **Oruam, o trapstar.** O trap brasileiro também fala de cabeça firme: não deixar ninguém entrar na sua mente sem permissão. É assim com o seu estudo: o app não espia o que você estuda, não guarda nada no servidor e não decide por você.
+- 🛹 **Charlie Brown Jr.** O Chorão sabia usar as palavras certas na hora certa. No idioma novo é igual: ouça bastante e, quando chegar a hora, você vai saber o que dizer.
+- 🌹 **_La Vie en rose_, na voz da ZAZ.** Um clássico francês com cara de café de esquina. Cole a letra, ouça devagar e veja o francês ficar cor-de-rosa, verso a verso.
+- 🇮🇹 **_La Solitudine_, na voz de Renato Russo.** No disco _Equilíbrio Distante_, o Renato cantou em italiano e mostrou que dá para sentir uma língua antes de dominar a gramática. Cante junto, entenda verso a verso e deixe a tradução embaixo de cada linha fazer companhia.
+
+### Na estante e na tela
+
 - 🍥 **Para quem é otaku:** aquela abertura de anime que você canta sem saber o que diz pode virar lição, com rōmaji em cima e tradução embaixo. No fim, você vai entender a letra e talvez até pedir o lámen em japonês.
+- 🎬 **Rhett Butler**, em _E o Vento Levou_ (1939): "Francamente, minha querida, eu não dou a mínima." É a postura do app sobre os seus dados: ele não coleta, não rastreia e não quer saber o que você estuda. E sobre o seu ritmo também: sem cobrança, sem ranking.
+- 💍 **"Meu precioso"**, como diz o Gollum em _O Senhor dos Anéis_. O JSON do seu Caderno é o seu precioso: guarde com carinho e em mais de um lugar. A diferença é que este precioso não corrompe ninguém, e dá para fazer cópias.
+- 🏰 **"Eu vou pra Disneylândia!"**, como o Will em _Um Maluco no Pedaço_. É o que dá vontade de gritar quando o jardim inteiro floresce ou quando você entende a letra inteira sem olhar a tradução.
+
+### Na fé e nos antigos
+
 - 📖 **Para o pastor, a professora da escola dominical e quem estuda teologia:** cole João 1 em grego, em inglês ou em espanhol, com o livro, o capítulo e o versículo de cada frase, e a tradução acompanhando linha a linha. Quem estuda o Alcorão, a Torá ou outros livros sagrados em tradução também tem lugar aqui.
 - 🗼 **Torre de Babel:** "No mundo todo, havia apenas uma língua, um só idioma" (Gênesis 11:1). Depois de Babel, cada um foi para um lado. A gente tenta juntar de novo, uma lição por vez.
 - 🏛️ **Para quem quer ler os antigos:** grego e latim também entram. Ler Platão no original é ótimo; soltar um λόγος no churrasco também.
-- 🏰 **"Eu vou pra Disneylândia!"**, como o Will em _Um Maluco no Pedaço_. É o que dá vontade de gritar quando o jardim inteiro floresce ou quando você entende a letra inteira sem olhar a tradução.
 
-Seja qual for a sua playlist, a sua estante ou a sua fé, o material é seu, o estudo é seu, e o app só ajuda você a ouvir, repetir e lembrar. Feito com carinho para a comunidade. 🌱
+### O seu caderno
+
+<p align="center"><img src="docs/img/caderno-e-maca.svg" alt="Ilustração original de um caderno preto com a palavra Caderno e uma maçã vermelha ao lado" width="240" /></p>
+
+Quem viu _Death Note_ lembra do caderno preto que caiu do céu e da maçã que o shinigami nunca dispensava. O seu Caderno também é preto no fundo da mochila digital, também é só seu e também guarda o que você escreve nele, mas funciona ao contrário: nada do que você anota aqui acaba. Cada palavra, cada verso, cada versículo e cada fala de filme que entra no seu Caderno ganha uma data de revisão, volta quando precisa voltar e fica com você para sempre. Ninguém escreve nele por você, ninguém lê sem a sua permissão e ninguém tira de você, porque ele não mora num servidor: mora nos seus arquivos. Escreva nele o que você ama ouvir, cantar, rezar e ler. Seja qual for a sua playlist, a sua estante ou a sua fé, o material é seu, o estudo é seu, e o app só ajuda você a ouvir, repetir e lembrar. Feito com carinho para a comunidade. 🌱🍎
+
+🐷 _Isso é tudo, pessoal!_, como o Gaguinho no fim dos desenhos dos Looney Tunes.

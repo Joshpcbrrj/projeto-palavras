@@ -3,6 +3,19 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.8] - 2026-12-05
+
+### Documentação
+
+- README, últimas referências (Decisão 46): a Vampira (_X-Men_), o Kevin 11 (_Ben 10_) o Jackie Chan e o Forfun ("malícia não é maldade") entram em "De onde vieram as ideias", que passa a abrir com o gosto variado de quem fez o app. A playlist ganha o Oruam, _La Solitudine_ na voz de Renato Russo, Charlie Brown Jr. e _La Vie en rose_ na voz da ZAZ. A seção fica no fim do README, sem links, como uma brincadeira. Na lista de easter eggs entram o Rhett Butler (_E o Vento Levou_, 1939), o "Meu precioso" do Gollum (_O Senhor dos Anéis_) e _Rebelde_ (RBD). A seção de referências ganha quatro partes ("Na playlist", com Silverchair, Metallica, Megadeth, Steve Vai e Marty Friedman; "Na estante e na tela"; "Na fé e nos antigos"; e "O seu caderno", com um texto sobre o Caderno como um _Death Note_ ao contrário e uma ilustração original em SVG). O README termina com o "Isso é tudo, pessoal!" dos Looney Tunes. Das músicas, só o título e a ideia, sem trechos da letra. A lista de referências está fechada.
+- Revisão de ambiguidades:
+  - o `CLAUDE.md` passa a citar o Prompt 47 (remover os formatos antigos) no lançamento 4.0.0, em vez do 40;
+  - explica que "Aprendendo Palavras" vira LLBY no Prompt 46;
+  - lembra do `package-lock.json` na troca de versão;
+  - diz "Cadernos v1, gerados pelo app 3.x" em vez de "Cadernos da versão 3";
+  - liga a regra de formatos à exceção do Prompt 65;
+  - o `PLANO-DE-MELHORIAS.md` passa a esperar as fases P1 a P17 antes dos vídeos.
+
 ## [3.24.7] - 2026-12-05
 
 ### Documentação
