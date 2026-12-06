@@ -3,7 +3,7 @@
 - [ ] Feito
 
 ```txt
-Escopo: conferir, ao escolher o idioma do material e ao começar a ouvir, se o navegador tem voz para ele e, se não tiver, explicar como instalar. Fica fora: trocar o motor de voz do site e o MP3 (38 e 39).
+Escopo: conferir, ao escolher o idioma do material e ao começar a ouvir, se o navegador tem voz para ele e, se não tiver, explicar como instalar. Fica fora: trocar o motor de voz do site e o MP3 (41 e 42).
 
 Contexto: Projeto "Aprendendo Palavras". Decisão 34 e item A1b do PLANO-DE-MELHORIAS.md ("instruções quando faltar voz"). A experiência central é ouvir, e a voz do site vem da Web Speech API: a lista e a qualidade das vozes mudam com o sistema, o navegador e as vozes instaladas. Hoje a pessoa só descobre a falta de voz quando nada toca, ou ouve uma voz de outro idioma. Princípio 7 do plano: nunca trocar de voz ou de motor sem a pessoa saber.
 

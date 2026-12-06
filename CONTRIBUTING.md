@@ -4,11 +4,12 @@ Obrigado pelo interesse em melhorar o **Aprendendo Palavras**! Este guia explica
 
 ## Filosofia do projeto
 
-O app é feito com carinho para a comunidade, e o material de cada pessoa é único e pessoal. Toda contribuição segue três princípios (Decisão 37 em [`DECISOES.md`](DECISOES.md)):
+O app é feito com carinho para a comunidade, e o material de cada pessoa é único e pessoal. Toda contribuição segue estes princípios (Decisão 37 em [`DECISOES.md`](DECISOES.md)):
 
 - **Educação:** a mudança ajuda alguém a aprender?
 - **Estilo:** o material continua com a cara de quem estuda, e os arquivos gerados continuam cuidadosos?
 - **Liberdade:** nada de conta, anúncios ou rastreio; o conteúdo fica no navegador e os arquivos pertencem à pessoa.
+- **Para todas as culturas:** idiomas e tradições de todos os povos, com o mesmo tratamento, e a forma latina em cima de toda escrita não latina.
 
 ## Antes de começar
 

@@ -3,7 +3,7 @@
 - [ ] Feito
 
 ```txt
-Escopo: os tipos trecho de livro, trecho de filme, trecho de série, vídeo (aula ou podcast) e discurso ou citação, sobre a base do Prompt 34, com a origem sugerida a partir do arquivo aberto, o tempo da cena nas legendas e letras sincronizadas (.lrc). Fica para depois: tradução lado a lado, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (70).
+Escopo: os tipos trecho de livro, trecho de filme, trecho de série, vídeo (aula ou podcast) e discurso ou citação, sobre a base do Prompt 34, com a origem sugerida a partir do arquivo aberto, o tempo da cena nas legendas e letras sincronizadas (.lrc). Fica para depois: tradução embaixo de cada linha, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (73).
 
 Contexto: Projeto "Aprendendo Palavras". Decisões 37 e 38. Os Prompts 4 a 34 já estão concluídos: o Prompt 34 criou o material com origem (campo opcional, estudo embaralhado e depois na ordem, arquivo em duas partes) para letras, poemas, meu texto e outra origem. A escolha do trecho (32 e 33) já abre EPUB, PDF, SRT e VTT. Quem estuda com livros, filmes e séries quer lembrar de onde veio cada trecho e achar a cena de novo.
 

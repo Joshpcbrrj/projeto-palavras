@@ -20,7 +20,7 @@ Tarefa: Mostrar a romanização do coreano onde hoje aparece o hangul, aproveita
 - Trecho que não é hangul (palavras em inglês, números, pontuação) fica como está.
 
 ## 3. Exibição
-- Com material em coreano, a escolha da escrita da leitura (o mesmo lugar do japonês) oferece: hangul, romanização ou os dois (a romanização abaixo de cada linha ou ao lado de cada palavra). Vale nos modos Palavras, Frases e Texto, no leitor com realce e nos flashcards.
+- Com material em coreano, a escolha da escrita da leitura (o mesmo lugar do japonês) oferece: hangul, romanização ou os dois, com "os dois" como padrão: a romanização em cima de cada linha ou de cada palavra (princípio da Decisão 41; o Prompt 39 unifica a exibição para todas as escritas não latinas). Vale nos modos Palavras, Frases e Texto, no leitor com realce e nos flashcards.
 - PDF e EPUB, avulsos e do Caderno: a forma escolhida. No PDF, o hangul continua desenhado como imagem e a romanização sai como texto selecionável; no EPUB, as duas como texto, com lang="ko" e lang="ko-Latn".
 - A voz sempre recebe o hangul. Os vocais de apoio entre parênteses podem aparecer menores e ser pulados na leitura (opção).
 
@@ -28,14 +28,14 @@ Tarefa: Mostrar a romanização do coreano onde hoje aparece o hangul, aproveita
 - Ao colar uma letra em que cada linha em hangul vem seguida de uma linha em letras latinas, o app reconhece os pares e pergunta uma vez: "Esta letra traz a romanização em cada linha. Usar como leitura?". Cada par vira uma frase: o hangul é o texto, e a romanização da pessoa é a leitura, no lugar da calculada.
 - Linhas em inglês repetidas (a linha e a "romanização" iguais) viram uma linha só. Linhas em branco separam estrofes (Prompt 34), palavras em inglês dentro de uma linha coreana ficam como estão, e um par que não bate (linhas em quantidade diferente) é mostrado para a pessoa ajustar.
 - Texto só em romanização, sem hangul: o app avisa que a voz coreana precisa do hangul. A conversão romanização → hangul é ambígua e fica fora.
-- Combina com o tipo "Letra de música" (Artista e Música) e com os complementos do Prompt 36 (tradução lado a lado, completar o texto).
+- Combina com o tipo "Letra de música" (Artista e Música) e com os complementos do Prompt 36 (tradução embaixo de cada linha, completar o texto).
 
 ## 5. Responder digitando em romanização
 - No ditado e no quiz com coreano, a resposta pode ser digitada em hangul ou em romanização. A comparação normaliza as duas romanizações (minúsculas, sem espaços, hífens e apóstrofos) e aceita variantes comuns (ŏ e eo, ŭ e eu, McCune-Reischauer sem diacríticos).
 - O resultado mostra a forma certa em hangul e em romanização.
 
 ## 6. Formato
-- A romanização calculada não é guardada. A romanização trazida pela letra fica num campo opcional por frase (o Caderno v1 permite), e o Prompt 43 (formato final) o mantém. O texto do material não muda.
+- A romanização calculada não é guardada. A romanização trazida pela letra fica num campo opcional por frase (o Caderno v1 permite), e o Prompt 46 (formato final) o mantém. O texto do material não muda.
 
 ## 7. Textos, documentação e testes
 - Textos nos 8 idiomas de IDIOMAS_INTERFACE (opção de escrita, pergunta dos pares, aviso de texto só em romanização, resultado do ditado). Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar a Decisão 40 no PLANO-DE-MELHORIAS.md.
