@@ -2,6 +2,14 @@
 
 Obrigado pelo interesse em melhorar o **Aprendendo Palavras**! Este guia explica como preparar o ambiente e enviar mudanças.
 
+## Filosofia do projeto
+
+O app é feito com carinho para a comunidade, e o material de cada pessoa é único e pessoal. Toda contribuição segue três princípios (Decisão 37 em [`DECISOES.md`](DECISOES.md)):
+
+- **Educação:** a mudança ajuda alguém a aprender?
+- **Estilo:** o material continua com a cara de quem estuda, e os arquivos gerados continuam cuidadosos?
+- **Liberdade:** nada de conta, anúncios ou rastreio; o conteúdo fica no navegador e os arquivos pertencem à pessoa.
+
 ## Antes de começar
 
 - Procure nas [issues](https://github.com/Joshpcbrrj/projeto-palavras/issues) se o assunto já está sendo discutido.

@@ -3,6 +3,23 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.4] - 2026-12-05
+
+### Documentação
+
+- Os prompts e as decisões passam a viver só no repositório (Decisão 34). A pasta nova `prompts/` tem um arquivo por prompt (14 a 73), cada um com a caixa "Feito", e um `prompts/README.md` com o passo a passo para executar, o contrato de execução e a lista em ordem. Os prompts já executados (0 a 13) ficam em `prompts/feitos/`. O novo `DECISOES.md` reúne as Decisões 1 a 37, com as alterações marcadas. O Notion fica como arquivo histórico e lista de conferência.
+- Prompts novos: nomes do código em inglês, sem mudar os formatos (Prompt 16); aviso quando o navegador não tem voz para o idioma do material (Prompt 19); "Salvar meu Caderno", com o JSON como ação principal do download (Prompt 21); e rōmaji como entrada, para ler texto em rōmaji com a voz japonesa e responder digitando no teclado comum (Prompt 31, Decisão 36).
+- A leitura das palavras em japonês ganha a opção rōmaji Hepburn, ao lado de IPA, hiragana e katakana (Prompts 28 e 29, Decisão 35).
+- O instalador para computador e a atualização automática saíram do plano: o LLBY fica só no navegador (site, site instalado e extensões). A porta de plataforma e o empacotamento passam para a rodada de extensões (Prompt 53), e o lançamento por tag, para o Prompt 55.
+- O rebrand com o formato final (Prompt 42) e a remoção da leitura dos formatos antigos (Prompt 43) saem juntos, num lançamento incompatível só: a 4.0.0, pela branch `release/4.0.0`. Não há mais 5.0.0 planejada.
+- Filosofia do projeto registrada (Decisão 37): o app é feito com carinho para a comunidade, e o material de cada pessoa é único e pessoal, com três princípios, educação, estilo e liberdade. Ela aparece no `README.md`, no `CONTRIBUTING.md` e no `CLAUDE.md`, e os prompts dos READMEs em três idiomas (46) e do guia de uso (47) passam a incluí-la.
+- Materiais com origem (Decisão 38): letra de música, poema, trecho de livro, de filme ou de série, vídeo, discurso, texto da pessoa ou outra origem, sempre com as frases embaralhadas primeiro e depois o texto na ordem, e com os campos da origem no PDF e no EPUB. Prompts novos: 34 (base comum, letras, poema e meu texto), 35 (livro, filme, série, vídeo e discurso), 36 (tradução lado a lado, completar o texto, estrofes e anotações) e 69 (coleções, índice na ordem e por tema, referência e palavras do material).
+- Prompts renumerados na nova ordem: a rodada atual vai até o 51, as extensões vão do 52 ao 59 e a rodada de aprendizagem, do 60 ao 73. O `CLAUDE.md`, o `PLANO-DE-MELHORIAS.md`, o `PLANO-EXTENSOES.md` e o `PLANO-APRENDIZAGEM.md` usam a numeração nova.
+
+### Corrigido
+
+- Ao refazer o JSON de um Caderno leve na janela de acrescentar lição, a data da recuperação vinha do relógio do computador, e não da mesma data usada pelo resto da janela. Perto da meia-noite, o Caderno refeito podia sair com o dia seguinte, e o teste falhava no CI.
+
 ## [3.24.3] - 2026-12-05
 
 ### Documentação

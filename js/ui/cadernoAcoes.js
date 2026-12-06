@@ -291,15 +291,18 @@ function htmlSituacaoEnvio(envio, erros) {
 /**
  * Refaz o JSON a partir das lições do Caderno leve ou quebrado enviado (Prompt 11), com a
  * confirmação que mostra o resumo e as perdas, como a tela Revisar.
+ * @param {object} leve o Caderno enviado sem a cópia do JSON
+ * @param {Date} hoje a data da janela, a mesma das outras operações dela
  * @returns {Promise<object|null>} a entrada do Caderno refeito, ou null
  */
-async function refazerJsonEnviado(leve) {
+async function refazerJsonEnviado(leve, hoje) {
   const idioma = idiomaAtual();
   let resultado;
   try {
     resultado = await refazerJsonDoCaderno(leve.arquivoOriginal, {
       copiaQuebrada: leve.arquivo === 'quebrado',
       idioma,
+      hoje,
     });
   } catch (erro) {
     console.error(erro);
@@ -392,7 +395,7 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
         if (!refazer) return;
         const envio = situacaoEnvio(estado);
         refazer.disabled = true;
-        const refeito = await refazerJsonEnviado(envio.leve);
+        const refeito = await refazerJsonEnviado(envio.leve, hoje());
         refazer.disabled = false;
         if (!refeito) return;
         estado = registrarCadernoAberto(estado, refeito);
