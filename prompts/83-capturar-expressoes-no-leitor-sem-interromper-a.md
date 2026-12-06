@@ -1,4 +1,4 @@
-# PROMPT 80 — Capturar expressões no leitor sem interromper a leitura
+# PROMPT 83 — Capturar expressões no leitor sem interromper a leitura
 
 - [ ] Feito
 
