@@ -21,8 +21,6 @@ O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda
 - **Liberdade.** Sem conta, sem anúncios e sem rastreio. O conteúdo nunca sai do navegador, e os arquivos baixados pertencem a quem estuda: abrem em qualquer leitor e continuam com a pessoa.
 - **Para todas as culturas.** Idiomas e tradições de todos os povos são bem-vindos, inclusive para quem estuda a Bíblia, o Alcorão ou outros livros enquanto aprende um idioma. Todo texto em escrita não latina mostra em cima a forma em letras latinas, para quem ainda não lê aquela escrita acompanhar e pronunciar.
 
-As ideias do app vieram de personagens que aprendem tomando para si as habilidades dos outros. A história está em [De onde vieram as ideias](#de-onde-vieram-as-ideias).
-
 ## Demonstração
 
 [![Demonstração: colar um texto em inglês, ver as 3 frases encontradas e estudar cada uma como flashcard](docs/demo/demo-final-readme.gif)](docs/demo/demo-final.mp4)
@@ -208,9 +206,9 @@ O código do aplicativo é distribuído sob a licença [MIT](LICENSE). Os QR cod
 
 ## De onde vieram as ideias
 
-Este app foi feito por alguém de gosto bem misturado. Na mesma tarde cabem um anime, um solo de guitarra do Megadeth, um trap do Oruam, uma música do BTS, o Renato Russo cantando em italiano, uma novela mexicana, um clássico do cinema de 1939 e um capítulo da Bíblia. Nada disso combina no papel: são referências opostas, vindas do Japão, dos Estados Unidos, do Brasil, da Coreia, da Itália, do México, da Austrália e da Grécia antiga. É justamente essa a ideia: a cultura não tem fronteira, e cada gosto é uma porta para um idioma novo. O que você estuda pode ter a sua cara, por mais variada que ela seja.
+Este app foi feito por alguém de gosto bem misturado. Na mesma tarde cabem um anime, um solo de guitarra do Megadeth, um trap do Oruam, uma música do BTS, o Renato Russo cantando em italiano, uma novela mexicana, um clássico do cinema de 1939 e um capítulo da Bíblia. Nada disso combina no papel: são referências opostas, vindas do Japão, dos Estados Unidos, do Brasil, da Coreia, da Itália, da França, do México, da Austrália e da Grécia antiga. É justamente essa a ideia: a cultura não tem fronteira, e cada gosto é uma porta para um idioma novo. O que você estuda pode ter a sua cara, por mais variada que ela seja.
 
-O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado: você ouve, repete, guarda e, com o tempo, aquilo vira seu. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras estão no [plano](prompts/README.md)):
+O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado: você ouve, repete, guarda e, com o tempo, aquilo vira seu. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras ainda vão chegar):
 
 - 👁️ **Copiar para aprender.** Kakashi Hatake (_Naruto_), o ninja que copia, aprende olhando e repetindo com o Sharingan. É o shadowing: ouvir a frase e repetir até a pronúncia virar sua. O mesmo Kakashi lembra que "aqueles que não valorizam seus companheiros são ainda piores que lixo". Por isso o app é feito para a comunidade, e dá para mandar uma lição a alguém.
 - 🌑 **Absorver tudo.** Barba Negra (_One Piece_), com a Yami Yami no Mi, absorve os poderes de outras frutas. Orochimaru (_Naruto_) diz: "Eu quero obter todas as técnicas e compreender verdadeiramente tudo neste mundo", e por isso busca tempo infinito. Aqui dá para juntar idiomas, músicas, livros e versículos, em quantos Cadernos você quiser. O tempo infinito a gente não tem, mas a revisão espaçada faz cada minuto render.
@@ -233,22 +231,24 @@ Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um
 
 ## Referências e easter eggs
 
-Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspiraram o app estão em [De onde vieram as ideias](#de-onde-vieram-as-ideias). Aqui estão as outras referências, de quem fez este app para quem vai usar. Se você se reconhecer em alguma, este app também é seu.
+Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspiraram o app estão logo acima. Aqui estão as outras referências, de quem fez este app para quem vai usar. Se você se reconhecer em alguma, este app também é seu.
 
 ### Na playlist
 
 Grande parte de quem aprende um idioma começa cantando sem entender. Aqui, a música vira lição: a letra, a forma latina em cima quando a escrita não é latina, e a tradução embaixo de cada linha.
 
-- 🌱 **_Sowing the seeds of love_**, de [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/). Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Revise na data certa e o jardim floresce (sim, um dia o Caderno vai virar um jardim de verdade).
+- 🌱 **_Sowing the seeds of love_**, de Tears for Fears. Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Revise na data certa e o jardim floresce (sim, um dia o Caderno vai virar um jardim de verdade).
 - 🌌 **_Mikrokosmos_ (소우주)**, do BTS. Cada pessoa que estuda é um pequeno universo. O fandom do K-pop pode colar a letra com a romanização, cantar junto e, de quebra, descobrir que aprendeu coreano no caminho. ARMY, a romanização vai em cima. 💜
 - 🎤 **_Rebelde_, do RBD.** Quem cresceu cantando em espanhol já começou o curso sem saber. Cole a letra, cante junto e descubra que dá para ser rebelde e estudar ao mesmo tempo.
 - 🪩 **_Neon Ballroom_, do Silverchair.** Uma banda que começou na adolescência e cresceu disco a disco. Quem aprendeu inglês com o rock dos anos 90 sabe: a gente também cresce uma letra por vez.
 - 🔔 **_For Whom the Bell Tolls_, do Metallica.** A música veio do livro de Hemingway, e o título do livro veio de John Donne, o poeta de "nenhum homem é uma ilha". Ninguém aprende sozinho: por isso o app é feito para a comunidade.
 - 🛠️ **_Rust in Peace_, do Megadeth.** O que não se revisa enferruja. A revisão em 1, 3, 7, 14, 30 e 60 dias é o óleo da engrenagem: nada de deixar o seu vocabulário descansar em ferrugem.
 - 🎸 **_For the Love of God_, de Steve Vai.** Uma música instrumental feita com devoção e horas de prática. Cada pessoa que repete a mesma frase até ela sair certa conhece esse caminho: o shadowing é a escala do guitarrista.
-- 🗾 **_Undertow_, de Marty Friedman.** O guitarrista do Megadeth que se mudou para o Japão, aprendeu japonês e virou parte da cultura de lá. Prova viva de que dá para recomeçar num idioma novo, e de que a música abre a porta.
+- 🗾 **_Undertow_, de Marty Friedman.** Uma balada de guitarra para ouvir enquanto revisa. Nem toda lição precisa de letra.
 
 - 🎧 **Oruam, o trapstar.** O trap brasileiro também fala de cabeça firme: não deixar ninguém entrar na sua mente sem permissão. É assim com o seu estudo: o app não espia o que você estuda, não guarda nada no servidor e não decide por você.
+- 🛹 **Charlie Brown Jr.** O Chorão sabia usar as palavras certas na hora certa. No idioma novo é igual: ouça bastante e, quando chegar a hora, você vai saber o que dizer.
+- 🌹 **_La Vie en rose_, na voz da ZAZ.** Um clássico francês com cara de café de esquina. Cole a letra, ouça devagar e veja o francês ficar cor-de-rosa, verso a verso.
 - 🇮🇹 **_La Solitudine_, na voz de Renato Russo.** No disco _Equilíbrio Distante_, o Renato cantou em italiano e mostrou que dá para sentir uma língua antes de dominar a gramática. Cante junto, entenda verso a verso e deixe a tradução embaixo de cada linha fazer companhia.
 
 ### Na estante e na tela
