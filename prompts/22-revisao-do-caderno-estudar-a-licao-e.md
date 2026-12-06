@@ -5,7 +5,7 @@
 ```txt
 Escopo: tela da revisão pelos modos de estudo e download da versão nova. Fica para depois: Gerenciar (24 a 26).
 
-Contexto: Projeto "Aprendendo Palavras". Fases P6 e P7 do PLANO-DE-MELHORIAS.md e Decisões 9, 11 e 23. Os Prompts 4 a 20 já estão concluídos: as funções puras da revisão e `novaVersaoCaderno` existem desde o Prompt 20, e o Prompt 15 separou o card "Cadernos abertos" e o resultado do estudo em módulos próprios.
+Contexto: Projeto "Aprendendo Palavras". Fases P6 e P7 do PLANO-DE-MELHORIAS.md e Decisões 9, 11 e 23. Os Prompts 4 a 21 já estão concluídos: as funções puras da revisão e `novaVersaoCaderno` existem desde o Prompt 20, e o Prompt 15 separou o card "Cadernos abertos" e o resultado do estudo em módulos próprios.
 
 Tarefa: Permitir revisar as lições de um Caderno estudando-as nos modos que já existem e baixar uma versão nova com o resultado.
 

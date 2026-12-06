@@ -23,7 +23,7 @@ Tarefa: Ler texto em rōmaji com a pronúncia japonesa e aceitar respostas digit
 - Com o idioma japonês e um texto em letras latinas nos modos Texto e Frases, o app pergunta uma vez: "Este texto está em rōmaji. Ler com a pronúncia japonesa?" A escolha vale para o material aberto e vai nas preferências de estudo do arquivo gerado (Decisão 20), sem campo novo de conteúdo.
 - A voz recebe o hiragana convertido; a tela mostra o rōmaji original, o hiragana ou os dois (opção junto da escolha de escrita do japonês). O realce da frase ou palavra falada continua alinhado ao texto mostrado.
 - O texto do material não muda: o PDF, o EPUB e o JSON guardam o rōmaji colado, como hoje.
-- O MP3 com o Kokoro segue o que o Prompt 38 decidir para o japonês; se não houver voz japonesa no MP3, o botão explica isso, sem erro.
+- O MP3 com o Kokoro segue o que o Prompt 42 decidir para o japonês; se não houver voz japonesa no MP3, o botão explica isso, sem erro.
 
 ## 4. Responder digitando em rōmaji
 - No ditado e no quiz com palavras em japonês, a resposta pode ser digitada em kana ou em rōmaji. A resposta em rōmaji passa por `romajiToKana` e é comparada com `leituraKana`, aceitando as variantes de vogal longa (おう e おお; com e sem a vogal dobrada) e as grafias tolerantes da seção 2.

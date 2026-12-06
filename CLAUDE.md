@@ -6,11 +6,12 @@ O GitHub Pages publica a raiz da `main` direto, sem etapa de deploy: tudo o que 
 
 ## Filosofia (Decisão 37)
 
-O app é feito com carinho para a comunidade, e o material de cada pessoa é único e pessoal. Toda proposta, prompt ou PR segue três princípios:
+O app é feito com carinho para a comunidade, e o material de cada pessoa é único e pessoal. Toda proposta, prompt ou PR segue estes princípios:
 
 - **Educação:** cada funcionalidade precisa ajudar a aprender. Gratuito e aberto.
 - **Estilo:** o material tem a cara de quem estuda, e os arquivos gerados (PDF, EPUB e Caderno) são feitos com cuidado.
 - **Liberdade:** sem conta, sem anúncios, sem rastreio. O conteúdo não sai do navegador, os arquivos pertencem à pessoa e o app não busca conteúdo de terceiros por ela.
+- **Para todas as culturas (Decisão 41):** idiomas e tradições de todos os povos, com o mesmo tratamento. Todo texto falado em escrita não latina mostra a forma latina em cima (Prompt 39). Idiomas escritos da direita para a esquerda ficam fora do projeto.
 
 Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e a pessoa mais livre.
 
@@ -37,9 +38,10 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 - **Arquivos novos em `js/` ou `css/`:** adicionar à lista `ARQUIVOS_APP` do `sw.js`. Um teste verifica isso.
 - **Versão em todo PR:** mudar o número em `package.json`, `js/config.js` (`APP.versao`) e `sw.js` (`VERSAO`), com a entrada no `CHANGELOG.md`. Funcionalidade sobe o segundo número, correção ou documentação o terceiro, mudança incompatível o primeiro. Sem isso, quem tem o app instalado não recebe a mudança. Um teste confere se os três são iguais.
 - **Nova CDN, API ou mudança no script de tema do `index.html`:** atualizar a Content-Security-Policy do `index.html`. Um teste confere o hash e as origens.
-- **Termo "Lição":** no Caderno, a interface, o PDF e o EPUB dizem "Lição" (Decisão 10). Os nomes internos continuam com "sessão" até o Prompt 16 (funções, como `incrementarSessao`) e até o rebrand no Prompt 42 (o campo `sessoes` do JSON e os arquivos `sessao-N.xhtml` do EPUB). Nos materiais avulsos, "sessão" continua no sentido do tempo de estudo ("Sessão encerrada").
+- **Termo "Lição":** no Caderno, a interface, o PDF e o EPUB dizem "Lição" (Decisão 10). Os nomes internos continuam com "sessão" até o Prompt 16 (funções, como `incrementarSessao`) e até o rebrand no Prompt 46 (o campo `sessoes` do JSON e os arquivos `sessao-N.xhtml` do EPUB). Nos materiais avulsos, "sessão" continua no sentido do tempo de estudo ("Sessão encerrada").
+- **Camadas do texto (Decisões 41 e 42):** em escrita não latina, a forma latina vai em cima; a tradução vai sempre embaixo de cada linha, em sombra, nunca no fim nem em outra coluna. A tela tem botões para ligar e desligar cada camada, e o PDF e o EPUB seguem o mesmo layout, com as camadas escolhidas no download.
 - **Intervalos de revisão:** usar `ETAPAS_REVISAO` de `js/config.js` (`[1, 3, 7, 14, 30, 60]`). Não criar outra escada.
-- **Formatos (PDF, EPUB, Caderno e progresso em JSON):** mudança incompatível exige nova versão do marcador, sem leitura da versão anterior nem migração. Não criar camada de compatibilidade nem estender `js/pdf/legacy.js`. O Caderno está na v1, e a janela de mudanças fechou na 3.23.0 (Prompt 12): daqui em diante, só campos opcionais. O rebrand (Prompt 42) leva o Caderno para a v2, e os Cadernos da versão 3 deixam de abrir (o app e o CHANGELOG avisam antes). Ver os `docs/FORMATO-*.md`.
+- **Formatos (PDF, EPUB, Caderno e progresso em JSON):** mudança incompatível exige nova versão do marcador, sem leitura da versão anterior nem migração. Não criar camada de compatibilidade nem estender `js/pdf/legacy.js`. O Caderno está na v1, e a janela de mudanças fechou na 3.23.0 (Prompt 12): daqui em diante, só campos opcionais. O rebrand (Prompt 46) leva o Caderno para a v2, e os Cadernos da versão 3 deixam de abrir (o app e o CHANGELOG avisam antes). Ver os `docs/FORMATO-*.md`.
 - **Versão nova do Caderno:** a revisão e o Gerenciar geram a versão nova uma vez por download, a partir da versão do arquivo enviado, com uma função única (`novaVersaoCaderno`, quando existir). As operações em memória não mexem em `versaoConteudo`.
 - **Termos da revisão:** "Entendi" e "Revisar" para os itens; "Lembrei" e "Preciso rever" para a lição inteira. Não usar "fácil" e "difícil".
 - **PDF e EPUB andam juntos:** o que um faz (exportar, reabrir, Caderno, gerenciar), o outro também faz, no mesmo PR.
@@ -59,10 +61,10 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 ## Plano de trabalho
 
 - **Prompts e decisões (Decisão 34):** o repositório é a única fonte. Cada prompt é um arquivo em `prompts/` (o número é a ordem de execução; contrato de execução e lista em `prompts/README.md`), e as decisões ficam em `DECISOES.md`. Para executar: `Execute o prompt prompts/NN-nome.md`. O PR de cada prompt marca a caixa "Feito" do próprio arquivo. O Notion guarda só a lista de conferência do dono do projeto.
-- **Lançamento 4.0.0:** os Prompts 42 (rebrand e formato final) e 40 (remover a leitura dos formatos antigos) abrem PR contra a branch `release/4.0.0`, que vai para a `main` num PR só.
-- O LLBY é só para o navegador: site, site instalado (Prompt 50) e extensões. Não há app de computador (Decisão 34) nem app para celular neste projeto.
-- `PLANO-EXTENSOES.md` é o plano da próxima rodada: extensões para Chrome, Edge e Firefox (Prompts 52 a 59). Não implementar nada dele antes de o Prompt 51 estar mesclado.
-- `PLANO-APRENDIZAGEM.md` é o plano da rodada seguinte: melhorias de aprendizagem a partir de uma análise externa (Prompts 60 a 73, Decisão 33). Não implementar nada dele antes de o Prompt 59 estar mesclado. Até o Prompt 60, vale a regra atual de formatos (sem migração); a leitura da versão anterior do Caderno e do progresso só entra a partir do formato final, pelo Prompt 61.
+- **Lançamento 4.0.0:** os Prompts 46 (rebrand e formato final) e 40 (remover a leitura dos formatos antigos) abrem PR contra a branch `release/4.0.0`, que vai para a `main` num PR só.
+- O LLBY é só para o navegador: site, site instalado (Prompt 54) e extensões. Não há app de computador (Decisão 34) nem app para celular neste projeto.
+- `PLANO-EXTENSOES.md` é o plano da próxima rodada: extensões para Chrome, Edge e Firefox (Prompts 56 a 63). Não implementar nada dele antes de o Prompt 55 estar mesclado.
+- `PLANO-APRENDIZAGEM.md` é o plano da rodada seguinte: melhorias de aprendizagem a partir de uma análise externa (Prompts 64 a 81, Decisão 33; os Prompts 73 a 77 vêm das Decisões 38 e 39). Não implementar nada dele antes de o Prompt 63 estar mesclado. Até o Prompt 64, vale a regra atual de formatos (sem migração); a leitura da versão anterior do Caderno e do progresso só entra a partir do formato final, pelo Prompt 65.
 - Seguir `PLANO-DE-MELHORIAS.md`. Marcar `[x]` só o que foi comprovado por teste ou verificação; itens que dependem de aparelhos reais ou de decisão continuam `[ ]`.
 - Não avançar para uma fase sem confirmar as pré-condições descritas no próprio plano.
 - Antes de editar arquivos, apresentar um plano curto e aguardar aprovação, salvo instrução contrária explícita.

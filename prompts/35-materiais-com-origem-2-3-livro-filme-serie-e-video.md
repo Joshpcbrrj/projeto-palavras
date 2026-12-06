@@ -3,7 +3,7 @@
 - [ ] Feito
 
 ```txt
-Escopo: os tipos trecho de livro, trecho de filme, trecho de série, vídeo (aula ou podcast) e discurso ou citação, sobre a base do Prompt 34, com a origem sugerida a partir do arquivo aberto e o tempo da cena nas legendas. Fica para depois: tradução lado a lado, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (69).
+Escopo: os tipos trecho de livro, trecho de filme, trecho de série, vídeo (aula ou podcast) e discurso ou citação, sobre a base do Prompt 34, com a origem sugerida a partir do arquivo aberto, o tempo da cena nas legendas e letras sincronizadas (.lrc). Fica para depois: tradução embaixo de cada linha, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (73).
 
 Contexto: Projeto "Aprendendo Palavras". Decisões 37 e 38. Os Prompts 4 a 34 já estão concluídos: o Prompt 34 criou o material com origem (campo opcional, estudo embaralhado e depois na ordem, arquivo em duas partes) para letras, poemas, meu texto e outra origem. A escolha do trecho (32 e 33) já abre EPUB, PDF, SRT e VTT. Quem estuda com livros, filmes e séries quer lembrar de onde veio cada trecho e achar a cena de novo.
 
@@ -23,8 +23,10 @@ Tarefa: Acrescentar os tipos de livro, filme, série, vídeo e discurso, com os 
 ## 3. Origem sugerida pelo arquivo
 - Ao abrir um EPUB ou PDF pela escolha do trecho, o tipo sugerido é Trecho de livro, com Autor e Livro preenchidos pelos metadados do arquivo (no EPUB, dc:creator e dc:title; no PDF, o Author e o Title), se existirem. São sugestões editáveis: nada é buscado na internet.
 - Ao abrir um SRT ou VTT, o tipo sugerido é Trecho de filme (a pessoa troca para série ou vídeo).
+- Ao abrir um LRC (letra sincronizada), o tipo sugerido é Letra de música, com Artista e Música preenchidos pelas marcas [ar:] e [ti:], se existirem (Decisão 39).
 
-## 4. Legendas
+## 4. Legendas e letras sincronizadas
+- LRC: aceito na escolha do trecho (Prompt 32) e no Prompt 34; cada linha [mm:ss.xx] vira um verso com o seu tempo; as marcas de cabeçalho ([ar:], [ti:], [al:], [length:]) saem do texto; linhas com vários tempos (refrão) contam uma vez na parte embaralhada; o formato estendido com tempo por palavra é lido só pelo tempo da linha. Acrescentar .lrc ao seletor de arquivos e a ARQUIVOS_APP, se houver módulo novo.
 - Saem os tempos, os números das legendas e as marcas de formatação (<i>, {\an8}, tags de voz do VTT). Uma frase cortada entre duas legendas é juntada; uma legenda com duas falas vira duas frases.
 - Cada frase guarda o tempo da primeira legenda (campo opcional, por exemplo "00:12:31"). O app, o PDF e o EPUB mostram o tempo ao lado da frase na parte "Texto na ordem", para a pessoa achar a cena.
 
@@ -33,14 +35,14 @@ Tarefa: Acrescentar os tipos de livro, filme, série, vídeo e discurso, com os 
 
 ## 6. Textos, documentação e testes
 - Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no PLANO-DE-MELHORIAS.md.
-- Testes: cada tipo, nomes com campos vazios, ano inválido, sugestão pelos metadados do EPUB e do PDF (com e sem metadados), limpeza das legendas (tempos, tags, frase cortada, duas falas), tempo da cena no app, no PDF e no EPUB, reabrir, textos nos 8 idiomas e teste de ponta a ponta (abrir um SRT, escolher o trecho, estudar e baixar).
+- Testes: LRC (cabeçalho, vários tempos na mesma linha, formato estendido, arquivo sem tempos), cada tipo, nomes com campos vazios, ano inválido, sugestão pelos metadados do EPUB e do PDF (com e sem metadados), limpeza das legendas (tempos, tags, frase cortada, duas falas), tempo da cena no app, no PDF e no EPUB, reabrir, textos nos 8 idiomas e teste de ponta a ponta (abrir um SRT, escolher o trecho, estudar e baixar).
 
 ## Validação
 `npm run check` e EPUBCheck sem erros. Conferir num leitor real o PDF e o EPUB de um trecho de livro e de um trecho de filme.
 
 ## Git
 - Branch: `feat/material-origem-livro-filme`.
-- Commit: `feat: add book, film, series, video and speech excerpts`.
+- Commit: `feat: add book, film, series, video and speech excerpts and LRC lyrics`.
 - Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
 
 ## Relatório final

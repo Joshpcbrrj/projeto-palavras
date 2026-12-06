@@ -3,7 +3,7 @@
 - [ ] Feito
 
 ```txt
-Escopo: a base comum do "material com origem" (tipo, campos da origem e link, estudo com as frases embaralhadas e depois na ordem, arquivo em duas partes) e os tipos letra de música, poema, meu texto e outra origem. Fica para depois: livro, filme, série, vídeo e discurso (35); tradução lado a lado, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (69).
+Escopo: a base comum do "material com origem" (tipo, campos da origem e link, estudo com as frases embaralhadas e depois na ordem, arquivo em duas partes) e os tipos letra de música, poema, meu texto e outra origem. Fica para depois: livro, filme, série, vídeo e discurso (35); tradução embaixo de cada linha, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (73).
 
 Contexto: Projeto "Aprendendo Palavras". Decisões 37 (filosofia: material único e pessoal; educação, estilo e liberdade) e 38. Os Prompts 4 a 33 já estão concluídos: a escolha do trecho lê TXT, MD, SRT, VTT, EPUB e PDF (32 e 33), e o japonês lê rōmaji (31). O modo Frases já embaralha as frases por padrão e guarda o texto original na ordem. Muita gente aprende com letras de música, poemas e textos que escolheu: o material fica mais pessoal quando o arquivo lembra de onde ele veio. O Caderno está na v1, que aceita só campos opcionais.
 
@@ -32,7 +32,7 @@ Tarefa: Deixar a pessoa dizer de onde vem o material (letra de música, poema, m
 - PDF e EPUB, avulsos e do Caderno: no topo, os campos da origem e o link clicável; depois a parte "Frases embaralhadas", na ordem em que foram estudadas; depois a parte "Texto na ordem" ("Letra na ordem" nas músicas, "Poema na ordem" nos poemas). PDF e EPUB juntos, no mesmo PR.
 - A ordem embaralhada fica guardada, para o arquivo reabrir igual. Reabrir o PDF ou o EPUB recupera a origem, o link e as duas partes.
 - Progresso em JSON e Caderno: só campos opcionais. Um arquivo sem eles abre como hoje (teste com os arquivos de antes). A recuperação do JSON a partir do Caderno traz a origem; se não der, a lista do que se perde é atualizada.
-- O Prompt 42 (formato final) leva estes campos para o formato da 4.0.0.
+- O Prompt 46 (formato final) leva estes campos para o formato da 4.0.0.
 
 ## 6. Textos, documentação e testes
 - Textos nos 8 idiomas de IDIOMAS_INTERFACE (tipos, campos, link, nomes da lição, "Ouvir na ordem", títulos das duas partes). Atualizar docs/ARQUITETURA.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/FORMATO-CADERNO.md e docs/FORMATO-PROGRESSO.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Registrar P14 no PLANO-DE-MELHORIAS.md.

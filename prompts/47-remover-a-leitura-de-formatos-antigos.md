@@ -1,0 +1,73 @@
+# PROMPT 47 — Remover a leitura de formatos antigos (2/2 do lançamento 4.0.0)
+
+- [ ] Feito
+
+```txt
+Escopo: remover a leitura de formatos antigos e as mensagens de versão anterior.
+
+Contexto: Projeto LLBY (PWA estático, sem backend). Decisão 34: este prompt e o rebrand (Prompt 46) saem juntos, na mesma versão 4.0.0, pela branch `release/4.0.0`. Ele roda depois do rebrand, porque o formato final dos arquivos só fica definido depois dele, e antes da documentação técnica, dos READMEs, do guia de uso e dos vídeos (Decisão 16). Siga o CLAUDE.md da raiz.
+
+Tarefa: Fazer o app aceitar apenas os arquivos gerados pelo formato atual. Formatos antigos deixam de ser lidos e recebem uma mensagem clara.
+
+## Decisões
+- Decisão 5 = B (registrada): sai tudo o que não é o formato atual, incluindo os PDFs e EPUBs com o marcador anterior ao rebrand (versão 3), os Cadernos da v1 (Decisão 24) e o JSON do "Verificar estudo".
+- Decisão 6: o texto livre é mantido. Não remover a abertura de TXT, MD, SRT, VTT e PDF/EPUB externos.
+
+## 1. Inventário antes de remover
+Liste, com caminho e linha, todo código ligado a formatos antigos:
+- `js/pdf/legacy.js` (leitura de v1 e v2, inteiro).
+- O importador de PDF: ramo `ORIGENS.LEGADO`, leitura do JSON do "Verificar estudo". O caminho de texto livre fica (Decisão 6).
+- O importador de EPUB (js/epub/importer.js): qualquer leitura de marcador ou versão que não seja a atual.
+- O formato do pacote: `versao: Number(dados.versao) || VERSAO_PACOTE`, que aceita versão ausente, e o campo `idioma` mantido "para compatibilidade" ao lado de `idiomaOrigem` (avaliar se ainda tem uso; se não tiver, sai).
+- A tela Revisar: selo "formato antigo" e detecção de tipo de arquivo.
+- O Caderno: o marcador anterior ao rebrand (`aprendendo-palavras:caderno:v1`) e qualquer leitura que tenha sobrado dele.
+- A recuperação do Caderno (`idiomaBasePeloNome` em js/study/caderno-recuperar.js): aceita na capa nomes de variante ("Inglês (EUA)"), usados nos arquivos anteriores à Decisão 22. Com o formato final, a capa traz só o idioma-base: remover essa aceitação e o teste da fixture do Calibre que depende dela.
+- `CHAVES_ANTIGAS` no serviço de armazenamento: é limpeza de localStorage e não de arquivo. Manter ou tratar à parte, e registrar a decisão.
+- Testes: `tests/legacy.test.js`, `tests/importer.test.js`, `tests/pdf-roundtrip.test.js`, `tests/epub-importer.test.js`, `tests/main.test.js` e os trechos de outros testes que usam arquivos antigos.
+- Documentação: os trechos marcados como temporários no Prompt 2 (FORMATO-PDF, FORMATO-EPUB, ARQUITETURA).
+- Os caminhos podem ter mudado nos Prompts 15, 44 e 46: localizar pelo conteúdo, não só pelo nome.
+
+Apresente o inventário e aguarde aprovação antes de editar.
+
+## 2. Comportamento para arquivo não aceito
+- Arquivo de formato antigo (PDF, EPUB ou JSON, inclusive Caderno): mensagem clara de que foi gerado por uma versão anterior e não é compatível com esta versão. Para o Caderno, lembrar que o PDF e o EPUB continuam legíveis em qualquer leitor.
+- Não aceitar arquivo parcialmente. Validar antes de qualquer alteração na tela.
+- Textos nos 8 idiomas de `IDIOMAS_INTERFACE`. Reaproveitar o texto que já existe para o JSON incompatível.
+- PDF ou EPUB antigo do app (marcador de versão anterior): não cair calado no texto livre. Avisar que é um arquivo de versão anterior e oferecer abri-lo como texto, deixando claro que o progresso não vem junto.
+
+## 3. Remoção
+- Remover o código sem uso. Não deixar funções órfãs nem exportações não usadas (critério da seção 7 do plano).
+- Não alterar o formato atual nem o pacote gerado.
+- Não mexer no Caderno além do necessário para as novas mensagens.
+
+## 4. Versão
+- Sem número novo: a versão 4.0.0 já foi posta pelo Prompt 46 (Decisão 34). Conferir que `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`) e `sw.js` estão em 4.0.0.
+- Completar a entrada 4.0.0 do `CHANGELOG.md` (tirar o "em preparação") com a seção "Mudanças incompatíveis" e a lista exata do que deixou de abrir (PDF, EPUB e JSON).
+- `docs/FORMATO-PDF.md` e `docs/FORMATO-EPUB.md`: somente o marcador atual é aceito.
+
+## 5. Plano de melhorias
+Marcar como concluído o item "Remover a leitura de formatos antigos", criado no Prompt 2, com a Decisão 6 registrada.
+
+## 6. Testes
+- PDF e EPUB com marcador antigo (v1, v2, v3 e o marcador anterior ao rebrand): recusados com mensagem, sem alterar a sessão atual.
+- Caderno (JSON, PDF e EPUB) com o marcador anterior ao rebrand: recusado com a mensagem de versão anterior.
+- PDF, EPUB, JSON de progresso e Caderno no formato atual: importados com todos os campos.
+- JSON do "Verificar estudo": recusado.
+- Texto livre: continua abrindo TXT, MD, SRT, VTT e PDF/EPUB externos (Decisão 6), e o arquivo antigo do app recebe o aviso de versão anterior.
+- Mensagens nos 8 idiomas.
+- Cobertura acima do limite da CI.
+
+## Validação
+- `npm run check`.
+- Abrir na tela Revisar cada tipo de arquivo de exemplo (novo e antigo, PDF e EPUB, inválido) e confirmar a mensagem.
+- Confirmar que a exportação de PDF, de EPUB e do Caderno não mudou.
+
+## Git
+- Branch: `refactor/remover-formatos-antigos`, criada a partir de `release/4.0.0`.
+- Commit: `refactor!: remove support for legacy file formats`.
+- Abrir PR contra `release/4.0.0`, com a lista do que deixa de abrir. Não fazer push sem autorização.
+- Depois do merge: abrir o PR `release/4.0.0` → main, com o resumo dos dois prompts. É ele que publica a 4.0.0 no site. Depois do merge, apagar a branch de lançamento.
+
+## Relatório final
+Inventário, código removido, arquivos alterados, versão nova, mensagens criadas, testes e resultados, e impacto para quem já tem arquivos antigos.
+```

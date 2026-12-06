@@ -1,9 +1,9 @@
-# PROMPT 36 — Materiais com origem (3/3): tradução lado a lado, completar o texto, estrofes e anotações
+# PROMPT 36 — Materiais com origem (3/3): tradução embaixo de cada linha, completar o texto, estrofes e anotações
 
 - [ ] Feito
 
 ```txt
-Escopo: complementos do material com origem: tradução lado a lado, completar o texto de ouvido, montar na ordem, estrofes e refrão e anotação por linha. Fica para depois: coleções, índice por tema, linha de referência e palavras do material (69).
+Escopo: complementos do material com origem: tradução embaixo de cada linha, em sombra, completar o texto de ouvido, montar na ordem, estrofes e refrão e anotação por linha. Fica para depois: coleções, índice por tema, linha de referência e palavras do material (73).
 
 Contexto: Projeto "Aprendendo Palavras". Decisões 37 e 38. Os Prompts 4 a 35 já estão concluídos: o material com origem existe para letras, poemas, livros, filmes, séries, vídeos, discursos e textos da pessoa, com o estudo embaralhado e depois na ordem. O leitor já tem um treino cloze com áudio, e o PDF revisável já guarda uma nota por item. Os complementos fecham o ciclo: frases soltas → texto na ordem → texto completo de ouvido.
 
@@ -12,10 +12,12 @@ Tarefa: Acrescentar os complementos ao material com origem, todos opcionais, no 
 ## 1. Levantamento antes de editar
 - Ler o material com origem (34 e 35), o cloze do leitor, a nota por item do PDF revisável, o ditado e o rōmaji como entrada (31). Apresentar o plano e aguardar aprovação.
 
-## 2. Tradução lado a lado
-- A pessoa cola a própria tradução, e o app alinha linha a linha com o texto. Com quantidades de linhas diferentes, o app avisa e deixa ajustar à mão.
-- No app, a tradução aparece ao lado (ou abaixo, em tela estreita). No PDF e no EPUB, a parte "Texto na ordem" sai em duas colunas; conferir a largura no PDF e no EPUB em telas pequenas.
+## 2. Tradução embaixo de cada linha (Decisão 42)
+- A pessoa cola a própria tradução, e o app alinha linha a linha com o texto, reaproveitando as traduções alinhadas que já existem (H6 do PLANO-DE-MELHORIAS.md). Com quantidades de linhas diferentes, o app avisa e deixa ajustar à mão.
+- Em toda parte (tela, PDF e EPUB), cada linha do original vem com a tradução logo embaixo, em sombra: o original com a cor forte do texto, a tradução mais clara e menor, sempre legível (contraste mínimo de 4,5:1 nos dois temas). Nunca no fim do arquivo nem em outra coluna, para dar para acompanhar a música ou o texto sem perder a linha, inclusive sem internet nos arquivos baixados.
+- Na parte embaralhada e na parte na ordem, a tradução acompanha cada frase.
 - A tradução é da pessoa (campo opcional). A tradução nativa do navegador, onde existir, pode sugerir um rascunho marcado como automático.
+- Os botões de ligar e desligar as camadas na tela e a escolha das camadas no download são do Prompt 39, que aplica a mesma regra a todos os modos.
 
 ## 3. Completar o texto e montar na ordem
 - Completar o texto: no fim, o texto na ordem é falado com palavras escondidas (poucas, médias ou muitas), e a pessoa digita o que ouviu. Reaproveitar o cloze do leitor. Em japonês, aceita rōmaji (Prompt 31). As frases com erro podem ser marcadas como "Revisar".
@@ -30,10 +32,10 @@ Tarefa: Acrescentar os complementos ao material com origem, todos opcionais, no 
 ## 6. Arquivos, textos, documentação e testes
 - Só campos opcionais no JSON e no Caderno; reabrir o PDF e o EPUB recupera a tradução, as estrofes e as notas. PDF e EPUB juntos.
 - Textos nos 8 idiomas. Atualizar docs/ARQUITETURA.md, os docs/FORMATO-*.md, o guia de uso (fonte, se já existir) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio). Atualizar P14 no PLANO-DE-MELHORIAS.md.
-- Testes: alinhamento com e sem a mesma quantidade de linhas, duas colunas no PDF e no EPUB, completar o texto (níveis, acertos, erros, rōmaji), montar na ordem pelo teclado, estrofes e refrão, "Refrão primeiro", notas, reabrir, acessibilidade (axe), textos nos 8 idiomas e teste de ponta a ponta.
+- Testes: alinhamento com e sem a mesma quantidade de linhas, tradução embaixo de cada linha em sombra na tela, no PDF e no EPUB (contraste nos dois temas), completar o texto (níveis, acertos, erros, rōmaji), montar na ordem pelo teclado, estrofes e refrão, "Refrão primeiro", notas, reabrir, acessibilidade (axe), textos nos 8 idiomas e teste de ponta a ponta.
 
 ## Validação
-`npm run check` e EPUBCheck sem erros. Conferir num leitor real e no celular a tradução em duas colunas.
+`npm run check` e EPUBCheck sem erros. Conferir num leitor real de EPUB, no PDF e no celular a tradução embaixo de cada linha.
 
 ## Git
 - Branch: `feat/material-origem-complementos`.

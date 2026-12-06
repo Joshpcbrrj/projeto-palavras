@@ -14,13 +14,12 @@
 
 ## Filosofia
 
-O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda com um material único e pessoal: o texto que escolheu, a letra da música de que gosta, o trecho do livro que está lendo, a cena do filme que quer entender. O app segue três princípios:
+O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda com um material único e pessoal: o texto que escolheu, a letra da música de que gosta, o trecho do livro que está lendo, a cena do filme que quer entender. O app segue estes princípios:
 
 - **Educação.** O app existe para ajudar a aprender. É gratuito e de código aberto, e cada funcionalidade precisa ajudar a estudar melhor.
-- **Estilo.** O material é da pessoa e tem a cara dela. O PDF, o EPUB e o Caderno são feitos com cuidado, para dar vontade de voltar a estudar.
+- **Estilo.** O material é da pessoa e tem a cara dela. O PDF, o EPUB e o Caderno são feitos com cuidado, para dar vontade de voltar a estudar: a tradução acompanha cada linha logo embaixo, e não no fim do arquivo.
 - **Liberdade.** Sem conta, sem anúncios e sem rastreio. O conteúdo nunca sai do navegador, e os arquivos baixados pertencem a quem estuda: abrem em qualquer leitor e continuam com a pessoa.
-
-> 🌱 _Sowing the seeds of love._ Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Uma homenagem a [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/).
+- **Para todas as culturas.** Idiomas e tradições de todos os povos são bem-vindos, inclusive para quem estuda a Bíblia, o Alcorão ou outros livros enquanto aprende um idioma. Todo texto em escrita não latina mostra em cima a forma em letras latinas, para quem ainda não lê aquela escrita acompanhar e pronunciar.
 
 ## Demonstração
 
@@ -203,3 +202,15 @@ Relatos de bugs e propostas de melhoria são bem-vindos. Consulte [CONTRIBUTING.
 ## Licença
 
 O código do aplicativo é distribuído sob a licença [MIT](LICENSE). Os QR codes da seção de apoio têm licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) e a atribuição da origem está indicada naquela seção.
+
+## Referências e easter eggs
+
+Todo projeto feito com carinho tem as suas piscadinhas. Estas são as nossas:
+
+- 🌱 **_Sowing the seeds of love_**, de [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/). Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Revise na data certa e o jardim floresce (sim, um dia o Caderno vai virar um jardim de verdade).
+- 🌌 **_Mikrokosmos_ (소우주)**, do BTS. Cada pessoa que estuda é um pequeno universo. O fandom do K-pop pode colar a letra com a romanização, cantar junto e, de quebra, descobrir que aprendeu coreano no caminho. ARMY, a romanização vai em cima. 💜
+- 🍥 **Para quem é otaku:** aquela abertura de anime que você canta sem saber o que diz pode virar lição, com rōmaji em cima e tradução embaixo. No fim, você vai entender a letra e talvez até pedir o lámen em japonês.
+- 📖 **Para o pastor, a professora da escola dominical e quem estuda teologia:** cole João 1 em grego, em inglês ou em espanhol, com o livro, o capítulo e o versículo de cada frase, e a tradução acompanhando linha a linha. Quem estuda o Alcorão, a Torá ou outros livros sagrados em tradução também tem lugar aqui.
+- 🏛️ **Para quem quer ler os antigos:** grego e latim também entram. Ler Platão no original é ótimo; soltar um λόγος no churrasco também.
+
+Seja qual for a sua playlist, a sua estante ou a sua fé, o material é seu, o estudo é seu, e o app só ajuda você a ouvir, repetir e lembrar. Feito com carinho para a comunidade. 🌱
