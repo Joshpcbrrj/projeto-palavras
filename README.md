@@ -21,6 +21,8 @@ O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda
 - **Liberdade.** Sem conta, sem anúncios e sem rastreio. O conteúdo nunca sai do navegador, e os arquivos baixados pertencem a quem estuda: abrem em qualquer leitor e continuam com a pessoa.
 - **Para todas as culturas.** Idiomas e tradições de todos os povos são bem-vindos, inclusive para quem estuda a Bíblia, o Alcorão ou outros livros enquanto aprende um idioma. Todo texto em escrita não latina mostra em cima a forma em letras latinas, para quem ainda não lê aquela escrita acompanhar e pronunciar.
 
+As ideias do app vieram de personagens que aprendem tomando para si as habilidades dos outros. A história está em [De onde vieram as ideias](#de-onde-vieram-as-ideias).
+
 ## Demonstração
 
 [![Demonstração: colar um texto em inglês, ver as 3 frases encontradas e estudar cada uma como flashcard](docs/demo/demo-final-readme.gif)](docs/demo/demo-final.mp4)
@@ -204,15 +206,32 @@ Relatos de bugs e propostas de melhoria são bem-vindos. Consulte [CONTRIBUTING.
 
 O código do aplicativo é distribuído sob a licença [MIT](LICENSE). Os QR codes da seção de apoio têm licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) e a atribuição da origem está indicada naquela seção.
 
+## De onde vieram as ideias
+
+O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens que copiam, absorvem ou roubam as habilidades dos outros? Na ficção, quase sempre são vilões e quase sempre pagam caro. Aqui, aprender com o que os outros criaram é o jeito mais antigo de estudar, e ninguém sai roubado. Cada ideia do app tem um desses personagens por trás (algumas já estão no app; outras estão no [plano](prompts/README.md)):
+
+- 👁️ **Copiar para aprender.** Kakashi Hatake (_Naruto_), o ninja que copia, aprende olhando e repetindo com o Sharingan. É o shadowing: ouvir a frase e repetir até a pronúncia virar sua. O mesmo Kakashi lembra que "aqueles que não valorizam seus companheiros são ainda piores que lixo". Por isso o app é feito para a comunidade, e dá para mandar uma lição a alguém.
+- 🌑 **Absorver tudo.** Barba Negra (_One Piece_), com a Yami Yami no Mi, absorve os poderes de outras frutas. Orochimaru (_Naruto_) diz: "Eu quero obter todas as técnicas e compreender verdadeiramente tudo neste mundo", e por isso busca tempo infinito. Aqui dá para juntar idiomas, músicas, livros e versículos, em quantos Cadernos você quiser. O tempo infinito a gente não tem, mas a revisão espaçada faz cada minuto render.
+- 🤝 **Tomar e passar adiante.** All For One (_My Hero Academia_) toma as individualidades das pessoas e pode concedê-las a outras. A versão do bem: você baixa os seus arquivos, eles são seus, e uma lição pode ir para um amigo sem ninguém perder nada.
+- 🕷️ **A alma do dono original.** Para Kuroro Lúcifer (_Hunter × Hunter_), o verdadeiro prazer de quem rouba uma habilidade é explorar a alma do dono original. Estudar com a letra, o livro ou o filme que você ama é isso: conhecer quem escreveu. Por isso cada material guarda a sua origem.
+- 🧠 **O peso na mente.** Yuu Otosaka (_Charlotte_) acumula habilidades com o Plunder, mas a mente dele carrega um peso enorme. Aprender muito não pode virar fardo: você escolhe a fila do dia, o limite, a meta, o adiar e as férias.
+- 🔥 **O medo de que se apague.** Kurapika (_Hunter × Hunter_): "Eu não temo a morte. Eu só temo que minha raiva desapareça com o tempo." O que a gente aprende também se apaga com o tempo. A revisão em 1, 3, 7, 14, 30 e 60 dias é o que mantém a chama acesa.
+- 👁️ **Lembrar que eram pessoas.** Kurapika passa anos recuperando os olhos da família, que foram parar nas mãos de mafiosos, executivos, milionários, um guru, um político e até do filho de um imperador. O que mais dói nele é que todos esqueceram que "aqueles olhos um dia pertenceram a seres humanos... à minha família". Ele fez de tudo para tê-los de volta e, mesmo assim, não precisou matar ninguém. Toda letra, todo livro e todo versículo foi escrito por alguém. O app guarda a origem de cada material e não busca o conteúdo dos outros por você: aprender com o que os outros criaram, sem esquecer quem criou e sem ferir ninguém.
+- ⚡ **Força não é tudo.** Cell diz a Trunks (_Dragon Ball Z_), em tradução aproximada: "Você realmente me supera... Mas, desse jeito, não pode me derrotar." Estudar horas num dia só e sumir depois não funciona. Um pouco todo dia vence.
+- ⏳ **O inevitável.** Brainiac (_Super Choque_): "Você está apenas adiando o inevitável." Pode adiar uma revisão quando a vida apertar, que ela espera por você. O inevitável, aqui, é aprender.
+- 🎩 **A cabeça e os membros.** Kuroro também diz à Trupe Fantasma que o líder pode ser substituído e que o grupo é o que importa. O código é aberto: se um dia o autor sumir, a comunidade continua.
+- 🤖 **Para quê?** Amazo (_Liga da Justiça Sem Limites_) acumula todo o conhecimento do mundo e continua vazio, até perguntar: "Esse é o meu propósito? Simplesmente ser... uma testemunha?" Saber sem motivo cansa. Por isso o Caderno tem a nota "Por que estou estudando".
+
+Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um pouco de constância, e nada do que você junta é tirado de alguém: cada idioma aprendido aproxima você de quem fala aquele idioma. É a ideia de _We Are the World_, de Michael Jackson e Lionel Richie: gente de todo lugar cantando junto, cada um com a sua voz. Depois de Babel, cada povo foi para um lado. O app é um jeito pequeno de voltar a cantar junto, uma lição por vez.
+
 ## Referências e easter eggs
 
-Todo projeto feito com carinho tem as suas piscadinhas. Estas são as nossas:
+Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspiraram o app estão em [De onde vieram as ideias](#de-onde-vieram-as-ideias); estas são as outras:
 
 - 🌱 **_Sowing the seeds of love_**, de [Tears for Fears](https://www.letras.mus.br/tears-for-fears/39672/). Cada lição é uma semente: um pedaço de texto, uma letra ou uma cena que alguém escolheu para aprender. Revise na data certa e o jardim floresce (sim, um dia o Caderno vai virar um jardim de verdade).
 - 🌌 **_Mikrokosmos_ (소우주)**, do BTS. Cada pessoa que estuda é um pequeno universo. O fandom do K-pop pode colar a letra com a romanização, cantar junto e, de quebra, descobrir que aprendeu coreano no caminho. ARMY, a romanização vai em cima. 💜
-- 🍥 **Para quem é otaku:** aquela abertura de anime que você canta sem saber o que diz pode virar lição, com rōmaji em cima e tradução embaixo. No fim, você vai entender a letra e talvez até pedir o lámen em japonês. Faça como o Kakashi, o ninja que copia: ative o Sharingan do shadowing e copie a pronúncia, frase por frase.
+- 🍥 **Para quem é otaku:** aquela abertura de anime que você canta sem saber o que diz pode virar lição, com rōmaji em cima e tradução embaixo. No fim, você vai entender a letra e talvez até pedir o lámen em japonês.
 - 📖 **Para o pastor, a professora da escola dominical e quem estuda teologia:** cole João 1 em grego, em inglês ou em espanhol, com o livro, o capítulo e o versículo de cada frase, e a tradução acompanhando linha a linha. Quem estuda o Alcorão, a Torá ou outros livros sagrados em tradução também tem lugar aqui.
-- 🕷️ **Kuroro Lúcifer**, de Hunter × Hunter, acha que o verdadeiro prazer de quem rouba uma habilidade é explorar a alma do dono original. Aqui é igual, só que sem crime: estudar com a letra, o livro ou o filme que você ama é conhecer quem escreveu.
 - 🗼 **Torre de Babel:** "No mundo todo, havia apenas uma língua, um só idioma" (Gênesis 11:1). Depois de Babel, cada um foi para um lado. A gente tenta juntar de novo, uma lição por vez.
 - 🏛️ **Para quem quer ler os antigos:** grego e latim também entram. Ler Platão no original é ótimo; soltar um λόγος no churrasco também.
 - 🏰 **"Eu vou pra Disneylândia!"**, como o Will em _Um Maluco no Pedaço_. É o que dá vontade de gritar quando o jardim inteiro floresce ou quando você entende a letra inteira sem olhar a tradução.

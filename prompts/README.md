@@ -27,7 +27,7 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 
 ## Ordem
 
-Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md)). Aprendizagem: 64 a 84 ([PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md)).
+Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md)). Aprendizagem: 64 a 89 ([PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md)).
 
 - [ ] [14 — Palavras repetidas entre lições do Caderno](14-palavras-repetidas-entre-licoes-do-caderno.md)
 - [ ] [15 — Base de qualidade antes das próximas funcionalidades](15-base-de-qualidade-antes-das-proximas-funcionalidades.md)
@@ -96,7 +96,12 @@ Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENS
 - [ ] [78 — Karaokê com letras sincronizadas e diálogo com duas vozes](78-karaoke-e-dialogo-com-duas-vozes.md)
 - [ ] [79 — Memorizar pela primeira letra](79-memorizar-pela-primeira-letra.md)
 - [ ] [80 — Cartões para imprimir e frase do dia do Caderno](80-cartoes-para-imprimir-e-frase-do-dia.md)
-- [ ] [81 — Gravar a própria voz e comparar no shadowing](81-gravar-a-propria-voz-e-comparar-no.md)
-- [ ] [82 — "Ouvir e lembrar": revisão por áudio em Palavras e Frases](82-ouvir-e-lembrar-revisao-por-audio-em.md)
-- [ ] [83 — Capturar expressões no leitor sem interromper a leitura](83-capturar-expressoes-no-leitor-sem-interromper-a.md)
-- [ ] [84 — Validação em aparelhos reais e fechamento da rodada](84-validacao-em-aparelhos-reais-e-fechamento-da.md)
+- [ ] [81 — Fila do dia nos Cadernos abertos e meta escolhida pela pessoa](81-fila-do-dia-e-meta-escolhida-pela-pessoa.md)
+- [ ] [82 — Mover e copiar lições entre Cadernos](82-mover-e-copiar-licoes-entre-cadernos.md)
+- [ ] [83 — Adiar lições e modo férias](83-adiar-licoes-e-modo-ferias.md)
+- [ ] [84 — Busca nos Cadernos abertos](84-busca-nos-cadernos-abertos.md)
+- [ ] [85 — Estudo rápido de 5 minutos e continuar de onde parei](85-estudo-rapido-e-continuar-de-onde-parei.md)
+- [ ] [86 — Gravar a própria voz e comparar no shadowing](86-gravar-a-propria-voz-e-comparar-no.md)
+- [ ] [87 — "Ouvir e lembrar": revisão por áudio em Palavras e Frases](87-ouvir-e-lembrar-revisao-por-audio-em.md)
+- [ ] [88 — Capturar expressões no leitor sem interromper a leitura](88-capturar-expressoes-no-leitor-sem-interromper-a.md)
+- [ ] [89 — Validação em aparelhos reais e fechamento da rodada](89-validacao-em-aparelhos-reais-e-fechamento-da.md)
