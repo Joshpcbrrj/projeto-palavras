@@ -333,7 +333,7 @@ flowchart LR
   - **Ambos** mostram o **EPUB**: exportar um material em EPUB e reabri-lo para revisar.
   - **Ambos** terminam com o **Caderno de Estudos**, em PDF e em EPUB: criar, incrementar e consultar/revisar.
   - Legendas `.srt` para cada vídeo e um GIF leve para o README.
-  - Só depois do redesign (fase G), das fases P1 a P13, do rebrand e da validação manual (Prompt 45), para não gravar uma interface que vai mudar (Prompt 53).
+  - Só depois do redesign (fase G), das fases P1 a P17, do rebrand e da validação manual (Prompt 45), para não gravar uma interface que vai mudar (Prompt 53).
   - **Decisão 7:** legendas em inglês, português e espanhol, uma para cada README. **Decisão pendente:** narração (sem narração ou em qual idioma), decidida no Prompt 53. O título na imagem fica em inglês ("Learn languages your way"); "Aprenda idiomas do seu jeito" e a versão em espanhol entram nas legendas (Decisão 21).
 
 ## Fase T — Versão instalável

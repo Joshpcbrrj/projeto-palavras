@@ -224,6 +224,8 @@ O app nasceu de uma pergunta: e se a gente pudesse aprender como os personagens 
 - 🎩 **A cabeça e os membros.** Kuroro também diz à Trupe Fantasma que o líder pode ser substituído e que o grupo é o que importa. O código é aberto: se um dia o autor sumir, a comunidade continua.
 - 🤖 **Para quê?** Amazo (_Liga da Justiça Sem Limites_) acumula todo o conhecimento do mundo e continua vazio, até perguntar: "Esse é o meu propósito? Simplesmente ser... uma testemunha?" Saber sem motivo cansa. Por isso o Caderno tem a nota "Por que estou estudando".
 
+- 😏 **Malícia não é maldade.** O Forfun já cantou a diferença entre as duas. Copiar o sotaque, roubar uma expressão, absorver uma letra inteira: isso é malícia de quem aprende. Maldade seria tirar algo de alguém, e aqui ninguém perde nada.
+
 Na ficção, quem junta habilidades costuma pagar caro. Aqui, o preço é só um pouco de constância, e nada do que você junta é tirado de alguém: cada idioma aprendido aproxima você de quem fala aquele idioma. É a ideia de _We Are the World_, de Michael Jackson e Lionel Richie: gente de todo lugar cantando junto, cada um com a sua voz. Depois de Babel, cada povo foi para um lado. O app é um jeito pequeno de voltar a cantar junto, uma lição por vez.
 
 ## Referências e easter eggs
@@ -238,6 +240,9 @@ Todo projeto feito com carinho tem as suas piscadinhas. Os personagens que inspi
 - 🏛️ **Para quem quer ler os antigos:** grego e latim também entram. Ler Platão no original é ótimo; soltar um λόγος no churrasco também.
 - 🎬 **Rhett Butler**, em _E o Vento Levou_ (1939): "Francamente, minha querida, eu não dou a mínima." É a postura do app sobre os seus dados: ele não coleta, não rastreia e não quer saber o que você estuda. E sobre o seu ritmo também: sem cobrança, sem ranking.
 - 💍 **"Meu precioso"**, como diz o Gollum em _O Senhor dos Anéis_. O JSON do seu Caderno é o seu precioso: guarde com carinho e em mais de um lugar. A diferença é que este precioso não corrompe ninguém, e dá para fazer cópias.
+- 🎤 **_Rebelde_, do RBD:** quem cresceu cantando em espanhol já começou o curso sem saber. Cole a letra, cante junto e descubra que dá para ser rebelde e estudar ao mesmo tempo.
 - 🏰 **"Eu vou pra Disneylândia!"**, como o Will em _Um Maluco no Pedaço_. É o que dá vontade de gritar quando o jardim inteiro floresce ou quando você entende a letra inteira sem olhar a tradução.
 
 Seja qual for a sua playlist, a sua estante ou a sua fé, o material é seu, o estudo é seu, e o app só ajuda você a ouvir, repetir e lembrar. Feito com carinho para a comunidade. 🌱
+
+🐷 _Isso é tudo, pessoal!_, como o Gaguinho no fim dos desenhos dos Looney Tunes.
