@@ -1,0 +1,39 @@
+# PROMPT 82 — Mover e copiar lições entre Cadernos
+
+- [ ] Feito
+
+```txt
+Escopo: mover ou copiar uma ou várias lições de um Caderno para outro do mesmo idioma, para dividir um Caderno por tema ou juntar dois Cadernos. Fica fora: juntar Cadernos de idiomas diferentes e mudar o idioma de uma lição.
+
+Contexto: Projeto LLBY. Decisões 9, 21, 22, 44 e 45. Os Prompts 64 a 81 já estão concluídos. O Gerenciar (24 a 26) já remove, move e renomeia dentro de um Caderno, sem contar como dia de estudo e gerando a versão nova só no download, e as coleções (73) já agrupam as lições por tema. Com vários Cadernos (Decisão 44), a pessoa precisa reorganizar o estudo do jeito dela.
+
+Tarefa: Criar as operações e a tela para mover e copiar lições entre Cadernos abertos.
+
+## 1. Levantamento antes de editar
+- Ler as operações do Gerenciar (24), as coleções (73), o histórico de revisões (67), as palavras repetidas (14) e a abertura de vários Cadernos na tela Revisar. Apresentar o plano e aguardar aprovação.
+
+## 2. Operações puras
+- `moverLicoes(origem, destino, ids)` e `copiarLicoes(origem, destino, ids)`: devolvem os dois Cadernos novos, sem mudar os originais. Só entre Cadernos do mesmo idioma; a variante de cada lição vai junto (Decisão 22).
+- A lição leva o material, a origem, a coleção, a etapa, as datas e o histórico (67). Na cópia, a pessoa escolhe levar o progresso ou começar do zero. Ids repetidos no destino ganham id novo.
+- A origem precisa manter ao menos uma lição: mover todas é recusado, com a sugestão de copiar. Recalcular as palavras repetidas, o sumário e a situação das revisões nos dois. Não conta como dia de estudo (Decisão 9) e não mexe em versaoConteudo: a versão nova de cada Caderno sai no download, uma vez (Decisão 21).
+- "Dividir por coleção": cria um Caderno novo com as lições de uma coleção, com o título escolhido pela pessoa (Decisão 44).
+
+## 3. Tela
+- No Gerenciar, com dois ou mais Cadernos abertos: escolher as lições, o destino e mover ou copiar. Antes de confirmar, um resumo do que muda nos dois; depois, o download dos dois Cadernos (ZIP ou um de cada vez) e "Desfazer".
+- PDF e EPUB juntos, no mesmo PR.
+
+## 4. Textos, documentação e testes
+- Textos nos 8 idiomas. Atualizar docs/ (três idiomas), o docs/FORMATO-CADERNO.md (se algo mudar), o guia de uso (fonte) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio).
+- Testes: mover e copiar uma e várias lições, com e sem progresso, idiomas diferentes recusados, última lição da origem, ids repetidos, histórico e coleção levados, palavras repetidas recalculadas, dia de estudo não registrado, versão nova uma vez por download, dividir por coleção, Desfazer, textos nos 8 idiomas e teste de ponta a ponta (dividir um Caderno de inglês em "Músicas" e "Trabalho").
+
+## Validação
+`npm run check` e EPUBCheck sem erros. Abrir os dois Cadernos baixados e conferir as lições e as revisões.
+
+## Git
+- Branch: `feat/mover-licoes-entre-cadernos`.
+- Commit: `feat: move and copy lessons between notebooks`.
+- Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
+
+## Relatório final
+Operações, regras (idioma, progresso, ids), tela, testes e limitações.
+```

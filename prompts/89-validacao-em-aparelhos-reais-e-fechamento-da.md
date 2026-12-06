@@ -1,11 +1,11 @@
-# PROMPT 84 — Validação em aparelhos reais e fechamento da rodada
+# PROMPT 89 — Validação em aparelhos reais e fechamento da rodada
 
 - [ ] Feito
 
 ```txt
 Escopo: validar, registrar e fechar a rodada, sem funcionalidade nova. Defeito encontrado vira PR fix/... próprio.
 
-Contexto: Projeto LLBY. Os Prompts 64 a 83 estão mesclados. O site e a extensão usam os mesmos arquivos.
+Contexto: Projeto LLBY. Os Prompts 64 a 88 estão mesclados. O site e a extensão usam os mesmos arquivos.
 
 Tarefa: Conferir em aparelhos e navegadores reais o que esta rodada entregou, revisar a documentação e fechar o plano.
 
@@ -17,6 +17,7 @@ Executar com o dono do projeto e registrar em docs/<idioma>/manual-validation.md
 - Revisão adaptativa (se integrada): um Caderno real por alguns dias.
 - Arquivos de referência do Prompt 65 abrindo no site e na extensão.
 - Jardim de lições, estilo do Caderno, lição mandada a alguém e escrita com as palavras novas (74 a 77) num Caderno real.
+- Fila do dia, meta, mover lições entre Cadernos, adiar e modo férias, busca e estudo rápido (81 a 85) com três Cadernos reais, no celular e no computador.
 - Karaokê com uma música tocando em outro aplicativo e diálogo com duas vozes no Windows e no Android (78); memorizar um versículo e uma letra em coreano (79); uma folha de cartões impressa frente e verso e a frase do dia (80).
 
 ## 2. Documentação
