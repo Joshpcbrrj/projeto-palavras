@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.6] - 2026-12-05
+
+### Documentação
+
+- Mais cinco sugestões aprovadas (Decisão 43), com prompts novos na rodada de aprendizagem: modo karaokê com letras .lrc e diálogo com duas vozes (78), memorizar pela primeira letra (79) e cartões para imprimir com a frase do dia do Caderno (80).
+- Vários Cadernos, com o nome que a pessoa escolher (Decisão 44): cada Caderno é um arquivo próprio, de um idioma ou de um tema, e o README explica a ideia. O Gerenciar ganha a operação de renomear o Caderno (Prompt 24).
+- README: mais easter eggs na seção "Referências e easter eggs" (a Torre de Babel, o Kakashi, o Kuroro Lúcifer e o "Eu vou pra Disneylândia!" do Will). O Prompt 50 pede as versões em inglês e espanhol, com as falas conferidas na fonte antes de entrar.
+- Prompts renumerados: os antigos 78 a 81 (voz própria, ouvir e lembrar, capturar expressões e validação) passam a 81 a 84, e a rodada de aprendizagem vai do 64 ao 84. A abertura dessa rodada (64) passa a citar as extensões pela numeração certa (56 a 63).
+
 ## [3.24.5] - 2026-12-05
 
 ### Documentação

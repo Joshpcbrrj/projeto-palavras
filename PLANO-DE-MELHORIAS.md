@@ -233,7 +233,7 @@ flowchart LR
 | T2 | Instalador Electron para Windows e Linux | Removida (Decisão 34) |
 | T3 | Atualização automática e lançamento por tag | Removida (Decisão 34); o lançamento por tag vai para o Prompt 59, com a extensão |
 
-**Prompts e decisões (Decisão 34, 05/12/2026):** a ordem de execução e o texto de cada prompt ficam em [`prompts/`](prompts/README.md), um arquivo por prompt (14 a 81; os feitos, 0 a 13, em `prompts/feitos/`), e as decisões em [`DECISOES.md`](DECISOES.md). O Notion fica como arquivo histórico e lista de conferência. A Decisão 34 também: antecipou os identificadores em inglês para o Prompt 16 (Q2), sem mudar os formatos; juntou o rebrand e o formato final (Prompt 46) com a remoção da leitura dos formatos antigos (Prompt 47) num lançamento só, a 4.0.0; simplificou o download do Caderno (Prompt 21); acrescentou o aviso de voz ausente (Prompt 19, A1b); e tirou o instalador Electron e a atualização automática (T2 e T3). As Decisões 35 e 36 acrescentaram o rōmaji Hepburn na leitura das palavras japonesas (P11) e o rōmaji como entrada, para ler e digitar (Prompt 31). As referências deste arquivo usam essa numeração; as anteriores estão registradas em `DECISOES.md`.
+**Prompts e decisões (Decisão 34, 05/12/2026):** a ordem de execução e o texto de cada prompt ficam em [`prompts/`](prompts/README.md), um arquivo por prompt (14 a 84; os feitos, 0 a 13, em `prompts/feitos/`), e as decisões em [`DECISOES.md`](DECISOES.md). O Notion fica como arquivo histórico e lista de conferência. A Decisão 34 também: antecipou os identificadores em inglês para o Prompt 16 (Q2), sem mudar os formatos; juntou o rebrand e o formato final (Prompt 46) com a remoção da leitura dos formatos antigos (Prompt 47) num lançamento só, a 4.0.0; simplificou o download do Caderno (Prompt 21); acrescentou o aviso de voz ausente (Prompt 19, A1b); e tirou o instalador Electron e a atualização automática (T2 e T3). As Decisões 35 e 36 acrescentaram o rōmaji Hepburn na leitura das palavras japonesas (P11) e o rōmaji como entrada, para ler e digitar (Prompt 31). As referências deste arquivo usam essa numeração; as anteriores estão registradas em `DECISOES.md`.
 
 ## Fase P — Caderno de Estudos e progresso em JSON
 
@@ -368,7 +368,7 @@ flowchart LR
 - OCR de PDFs digitalizados e modelos de IA adicionais pesados.
 - Promessa de funcionamento offline da aplicação ou do TTS (princípio 6).
 - Extensões de navegador nesta rodada. Ficam para a próxima, no `PLANO-EXTENSOES.md`, que começa no Prompt 56, depois do Prompt 55.
-- Glossário, estatísticas novas, gravação da própria voz, revisão adaptativa (FSRS) e contrato dos formatos. Ficam para a rodada seguinte às extensões, no `PLANO-APRENDIZAGEM.md` (Prompts 64 a 81, Decisão 33). Persistência no navegador (IndexedDB) continua fora em qualquer rodada.
+- Glossário, estatísticas novas, gravação da própria voz, revisão adaptativa (FSRS) e contrato dos formatos. Ficam para a rodada seguinte às extensões, no `PLANO-APRENDIZAGEM.md` (Prompts 64 a 84, Decisão 33). Persistência no navegador (IndexedDB) continua fora em qualquer rodada.
 - App para celular. O LLBY é para estudar no navegador; no celular, vale o site instalado pelo navegador (Prompt 54).
 
 ## 6. Ordem de execução

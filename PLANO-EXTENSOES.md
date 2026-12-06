@@ -283,7 +283,7 @@ Levantados na revisão de 05/12/2026 (Decisão 31) e ajustados pela Decisão 34,
 
 ## 17. Rodada seguinte
 
-Depois do Prompt 63, vem a rodada de melhorias de aprendizagem, no `PLANO-APRENDIZAGEM.md` (Prompts 64 a 81, Decisão 33). Ela reutiliza os mesmos arquivos do site, e o que mudar no app precisa funcionar também na extensão (aba e painel lateral).
+Depois do Prompt 63, vem a rodada de melhorias de aprendizagem, no `PLANO-APRENDIZAGEM.md` (Prompts 64 a 84, Decisão 33). Ela reutiliza os mesmos arquivos do site, e o que mudar no app precisa funcionar também na extensão (aba e painel lateral).
 
 ## 18. Fontes consultadas (05/12/2026)
 

@@ -1,4 +1,4 @@
-# PROMPT 79 — "Ouvir e lembrar": revisão por áudio em Palavras e Frases
+# PROMPT 82 — "Ouvir e lembrar": revisão por áudio em Palavras e Frases
 
 - [ ] Feito
 

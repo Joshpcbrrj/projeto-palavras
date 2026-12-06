@@ -5,7 +5,7 @@
 ```txt
 Escopo: operações puras, lista única de campos por item e mapa de páginas, sem tela. Fica para depois: telas (25 e 26).
 
-Contexto: Projeto "Aprendendo Palavras". Fase P8 do PLANO-DE-MELHORIAS.md (P8a) e Decisões 8, 9, 21 e 23. Os Prompts 4 a 23 já estão concluídos. Decisão 8: o Gerenciar Caderno é dividido por formato (PDF no Prompt 25, EPUB no Prompt 26). Este prompt cria só a lógica comum às duas telas, sem interface.
+Contexto: Projeto "Aprendendo Palavras". Fase P8 do PLANO-DE-MELHORIAS.md (P8a) e Decisões 8, 9, 21, 23 e 44. Os Prompts 4 a 23 já estão concluídos. Decisão 8: o Gerenciar Caderno é dividido por formato (PDF no Prompt 25, EPUB no Prompt 26). Este prompt cria só a lógica comum às duas telas, sem interface.
 
 Tarefa: Criar as operações puras de edição do Caderno como um todo e o mapa de páginas que liga cada página do PDF do Caderno às lições e aos itens.
 
@@ -23,6 +23,7 @@ Todas retornam um novo Caderno, sem modificar o original. Não mexem em `versaoC
 - `removerSessao(caderno, idSessao)`: apaga uma lição. O Caderno precisa manter ao menos uma lição; recusar a última com mensagem clara.
 - `removerItens(caderno, idSessao, indices)`: apaga itens (palavras, frases ou parágrafos) de uma lição. É a base de "apagar página". Em Texto, apagar parágrafos desloca as posições: as marcações "Revisar" e a tradução alinhada dos trechos seguintes precisam ser reajustadas para continuar apontando para o mesmo texto, e as do trecho apagado saem junto. Testar esse caso.
 - `moverSessao(caderno, idSessao, novaPosicao)` e `moverItem(caderno, idSessao, de, para)`: mudam a ordem das lições e dos itens dentro de uma lição. Em Texto, a ordem dos parágrafos não muda.
+- `renomearCaderno(caderno, titulo)`: troca o título do Caderno, escrito pela pessoa (Decisão 44). Título vazio ou só com espaços é recusado com mensagem clara; o limite é o mesmo do "Criar Caderno" (200 caracteres). O nome-base dos arquivos baixados acompanha o título novo.
 - `definirDataRevisao(caderno, idSessao, data)`: muda a data de revisão de uma lição (`YYYY-MM-DD`, data válida). A etapa não muda. Data no passado é aceita, com aviso de que a lição fica atrasada.
 - `definirNivel(caderno, idSessao, indices, nivel)`: marca itens como "Entendi" ou "Revisar" (Decisão 23), pelo progresso por item (`nivel: 'forte'` e `nivel: 'fraca'`), um ou vários de uma vez. Só Palavras e Frases: Texto não tem nível por item. Propor se o Gerenciar também marca e desmarca trechos "Revisar" no Texto.
 - Depois de cada operação, recalcular o Status do caderno, a situação das revisões, o sumário (Prompts 8 e 9) e as palavras repetidas (Prompt 14: apagar a lição de origem faz o link passar para a próxima mais antiga). Operações do Gerenciar não contam como dia de estudo (Decisão 9).
