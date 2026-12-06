@@ -14,6 +14,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O rebrand com o formato final (Prompt 39) e a remoção da leitura dos formatos antigos (Prompt 40) saem juntos, num lançamento incompatível só: a 4.0.0, pela branch `release/4.0.0`. Não há mais 5.0.0 planejada.
 - Prompts renumerados na nova ordem: a rodada atual vai até o 48, as extensões vão do 49 ao 56 e a rodada de aprendizagem, do 57 ao 69. O `CLAUDE.md`, o `PLANO-DE-MELHORIAS.md`, o `PLANO-EXTENSOES.md` e o `PLANO-APRENDIZAGEM.md` usam a numeração nova.
 
+### Corrigido
+
+- Ao refazer o JSON de um Caderno leve na janela de acrescentar lição, a data da recuperação vinha do relógio do computador, e não da mesma data usada pelo resto da janela. Perto da meia-noite, o Caderno refeito podia sair com o dia seguinte, e o teste falhava no CI.
+
 ## [3.24.3] - 2026-12-05
 
 ### Documentação
