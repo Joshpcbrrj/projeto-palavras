@@ -2,7 +2,7 @@
 
 > **Plano para o futuro. Não implementar nada daqui antes de o Prompt 63 estar mesclado.** Escrito em 05/12/2026, na versão 3.24.3, a partir de uma avaliação externa do projeto feita por outra IA e conferida contra o código, as Decisões 1 a 32, o `PLANO-DE-MELHORIAS.md` e o `PLANO-EXTENSOES.md`. As rodadas anteriores vêm primeiro: a atual (Prompts 0 a 55) e a das extensões (Prompts 56 a 63). Esta rodada vai do **Prompt 64** (abertura) ao **Prompt 89** (fechamento), na subpágina "Prompts para melhorias de aprendizagem (análise externa)" do Notion.
 
-Quando esta rodada começar, o app já terá o nome LLBY, os identificadores em inglês, o formato final (4.0.0), a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, a instalação pelo navegador e as extensões para Chrome, Edge e Firefox. Por isso, os nomes novos deste plano já estão em inglês (por exemplo, `js/study/glossary.js`). Versões de bibliotecas e de navegadores citadas aqui **precisam ser conferidas de novo no Prompt 64**.
+Quando esta rodada começar, o app já terá o nome SkillHNotes, os identificadores em inglês, o formato final (4.0.0), a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, a instalação pelo navegador e as extensões para Chrome, Edge e Firefox. Por isso, os nomes novos deste plano já estão em inglês (por exemplo, `js/study/glossary.js`). Versões de bibliotecas e de navegadores citadas aqui **precisam ser conferidas de novo no Prompt 64**.
 
 ## 1. Objetivo
 

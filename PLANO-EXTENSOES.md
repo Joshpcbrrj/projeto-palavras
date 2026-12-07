@@ -2,22 +2,22 @@
 
 > **Plano para o futuro. Não implementar nada daqui antes de o Prompt 55 estar mesclado.** Escrito em 05/12/2026, na versão 3.24.2, a partir do plano deixado por um colega que saiu do time e da análise do código e do `PLANO-DE-MELHORIAS.md`. A rodada atual (Prompts 0 a 55) vem primeiro. Esta rodada vai do **Prompt 56** (abertura), na subpágina "Prompts não realizados" do Notion, ao **Prompt 63** (fechamento), na subpágina "Prompts para implementação de extensões".
 
-Quando esta rodada começar, o app já terá o nome LLBY, os identificadores em inglês, o Caderno na v2, a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, e a instalação pelo navegador com aviso de versão nova. O lançamento por tag nasce nesta rodada (Prompt 59). Por isso, os caminhos e nomes novos deste plano já estão em inglês (por exemplo, `js/platform/`), seguindo a convenção que passa a valer no Prompt 16. Políticas de lojas e versões citadas aqui foram conferidas em 05/12/2026 e **precisam ser conferidas de novo no Prompt 56**.
+Quando esta rodada começar, o app já terá o nome SkillHNotes, os identificadores em inglês, o Caderno na v2, a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, e a instalação pelo navegador com aviso de versão nova. O lançamento por tag nasce nesta rodada (Prompt 59). Por isso, os caminhos e nomes novos deste plano já estão em inglês (por exemplo, `js/platform/`), seguindo a convenção que passa a valer no Prompt 16. Políticas de lojas e versões citadas aqui foram conferidas em 05/12/2026 e **precisam ser conferidas de novo no Prompt 56**.
 
 ## 1. Objetivo
 
-O LLBY é um app para estudar no navegador. Esta rodada leva o mesmo app para dentro do navegador como **extensão para Chrome, Edge e Firefox**, sem criar um segundo app:
+O SkillHNotes é um app para estudar no navegador. Esta rodada leva o mesmo app para dentro do navegador como **extensão para Chrome, Edge e Firefox**, sem criar um segundo app:
 
 - acesso rápido pelo botão da barra;
 - estudo num painel lateral enquanto a pessoa lê outra página;
-- "Estudar com o LLBY" sobre um texto selecionado;
+- "Estudar com o SkillHNotes" sobre um texto selecionado;
 - lembretes de revisão.
 
-O app continua gratuito, sem anúncios, sem conta, sem backend e com os dados sob controle da pessoa. O site continua sendo o app principal (Decisão 28). No celular, o LLBY é o site, aberto ou instalado pelo navegador (Prompt 54).
+O app continua gratuito, sem anúncios, sem conta, sem backend e com os dados sob controle da pessoa. O site continua sendo o app principal (Decisão 28). No celular, o SkillHNotes é o site, aberto ou instalado pelo navegador (Prompt 54).
 
 ## 2. Avaliação do plano do colega
 
-O plano tinha boas intenções e várias ideias certas, mas foi escrito sem olhar a arquitetura que o projeto já tem: descrevia um app de "vocabulário cadastrado" com banco local e mesclagem de registros, enquanto o LLBY é um app de materiais e Cadernos em arquivos que a pessoa guarda.
+O plano tinha boas intenções e várias ideias certas, mas foi escrito sem olhar a arquitetura que o projeto já tem: descrevia um app de "vocabulário cadastrado" com banco local e mesclagem de registros, enquanto o SkillHNotes é um app de materiais e Cadernos em arquivos que a pessoa guarda.
 
 | Proposta do colega                                                               | Avaliação                                                                                                                                         | O que este plano faz                                                                                                                   |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ O plano tinha boas intenções e várias ideias certas, mas foi escrito sem olha
 | Funcionamento offline                                                            | **Muda.** O projeto é online-first.                                                                                                               | O código vai dentro do pacote e pode funcionar sem rede, mas nada é prometido. Os arquivos baixados continuam usáveis sem internet.    |
 | Painel de acompanhamento novo                                                    | **Sai.** Já existe: painel de estudo e calendário do Caderno (Prompts 8 e 9).                                                                     | A janela da extensão mostra um resumo da agenda; o painel completo continua no app.                                                    |
 | Cadastro manual na extensão                                                      | **Muda.** Os modos Texto, Frases e Palavras já recebem texto digitado.                                                                            | A janela da extensão tem a caixa "Estudar este texto", que abre o app com o texto e o modo escolhidos.                                 |
-| App para celular                                                                 | **Sai deste projeto** (decisão do time, 05/12/2026).                                                                                              | O LLBY é para estudar no navegador. No celular, o site pode ser instalado pelo navegador (Prompt 54).                                  |
+| App para celular                                                                 | **Sai deste projeto** (decisão do time, 05/12/2026).                                                                                              | O SkillHNotes é para estudar no navegador. No celular, o site pode ser instalado pelo navegador (Prompt 54).                           |
 
 ## 3. Princípios desta rodada
 
@@ -122,14 +122,14 @@ O site continua sem etapa de build: quem só mexe no site não instala nada de `
 
 ### 6.1 O que ela faz
 
-| Parte                     | O que é                                                                                                                                                          | Por quê                                                                                                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **App completo numa aba** | O botão da barra abre o LLBY numa aba da própria extensão, com todas as funções (estudo, voz, PDF, EPUB, Caderno, MP3).                                          | Evita uma interface "compacta" paralela. A janela pequena (popup) fecha quando perde o foco, o que corta o áudio e, no Firefox, fecha ao abrir a escolha de arquivo. |
-| **Janela rápida (popup)** | "Abrir o LLBY", "Abrir no painel lateral", a caixa "Estudar este texto" com a escolha do modo e, com a agenda ligada, o resumo "2 lições para hoje, 1 atrasada". | Acesso rápido sem reimplementar telas. O texto vai para o app por `storage.session` (só na memória), e não pela URL.                                                 |
-| **Painel lateral**        | O app no painel lateral (Chrome e Edge `side_panel`, Firefox `sidebar_action`), para estudar ou ouvir enquanto lê outra página.                                  | O layout já funciona em 320 a 390 px (conferido nos Prompts 8 e 9).                                                                                                  |
-| **Estudar a seleção**     | No menu do botão direito sobre um texto selecionado: "Estudar com o LLBY". Abre o app com a seleção.                                                             | Ação manual da pessoa, não captura automática. Usa só a permissão `contextMenus`: o navegador entrega o texto ao clique, sem acesso às páginas (D4).                 |
-| **Lembretes**             | Alarme diário no horário escolhido, notificação "Você tem 3 lições para revisar", clique abre a tela Revisar.                                                    | `alarms` e `notifications`, sem servidor (D1).                                                                                                                       |
-| **Boas-vindas**           | Ao instalar, uma página com os avisos da seção 7.                                                                                                                | A pessoa entende desde o começo onde os dados ficam.                                                                                                                 |
+| Parte                     | O que é                                                                                                                                                                 | Por quê                                                                                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **App completo numa aba** | O botão da barra abre o SkillHNotes numa aba da própria extensão, com todas as funções (estudo, voz, PDF, EPUB, Caderno, MP3).                                          | Evita uma interface "compacta" paralela. A janela pequena (popup) fecha quando perde o foco, o que corta o áudio e, no Firefox, fecha ao abrir a escolha de arquivo. |
+| **Janela rápida (popup)** | "Abrir o SkillHNotes", "Abrir no painel lateral", a caixa "Estudar este texto" com a escolha do modo e, com a agenda ligada, o resumo "2 lições para hoje, 1 atrasada". | Acesso rápido sem reimplementar telas. O texto vai para o app por `storage.session` (só na memória), e não pela URL.                                                 |
+| **Painel lateral**        | O app no painel lateral (Chrome e Edge `side_panel`, Firefox `sidebar_action`), para estudar ou ouvir enquanto lê outra página.                                         | O layout já funciona em 320 a 390 px (conferido nos Prompts 8 e 9).                                                                                                  |
+| **Estudar a seleção**     | No menu do botão direito sobre um texto selecionado: "Estudar com o SkillHNotes". Abre o app com a seleção.                                                             | Ação manual da pessoa, não captura automática. Usa só a permissão `contextMenus`: o navegador entrega o texto ao clique, sem acesso às páginas (D4).                 |
+| **Lembretes**             | Alarme diário no horário escolhido, notificação "Você tem 3 lições para revisar", clique abre a tela Revisar.                                                           | `alarms` e `notifications`, sem servidor (D1).                                                                                                                       |
+| **Boas-vindas**           | Ao instalar, uma página com os avisos da seção 7.                                                                                                                       | A pessoa entende desde o começo onde os dados ficam.                                                                                                                 |
 
 ### 6.2 Restrições técnicas do Manifest V3
 
@@ -222,14 +222,14 @@ Além dos testes de cada prompt, o Prompt 63 executa e registra em `docs/<idioma
 
 ### 12.1 Tomadas pelo time (05/12/2026)
 
-| #   | Decisão                                                                                                                                          |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| D1  | **Agenda local opcional** na extensão, só com datas e títulos, sem conteúdo, desligada por padrão, em `storage.local`, com os avisos da seção 7. |
-| D2  | **Lojas:** Firefox Add-ons e Edge Add-ons (grátis) e Chrome Web Store (taxa única de US$ 5, paga pelo dono do projeto).                          |
-| D3  | **Apoio na extensão:** só um link para a página do site.                                                                                         |
-| D4  | **"Estudar a seleção"** no menu do botão direito, como ação manual, só com a permissão `contextMenus`.                                           |
-| D5  | **Mesclagem de Cadernos** fora desta rodada. O aviso de versão mais antiga cobre o risco principal.                                              |
-| D6  | **Só navegador.** O LLBY é para estudar no navegador; não há app para celular neste projeto. No celular, vale o site instalado pelo navegador.   |
+| #   | Decisão                                                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Agenda local opcional** na extensão, só com datas e títulos, sem conteúdo, desligada por padrão, em `storage.local`, com os avisos da seção 7.      |
+| D2  | **Lojas:** Firefox Add-ons e Edge Add-ons (grátis) e Chrome Web Store (taxa única de US$ 5, paga pelo dono do projeto).                               |
+| D3  | **Apoio na extensão:** só um link para a página do site.                                                                                              |
+| D4  | **"Estudar a seleção"** no menu do botão direito, como ação manual, só com a permissão `contextMenus`.                                                |
+| D5  | **Mesclagem de Cadernos** fora desta rodada. O aviso de versão mais antiga cobre o risco principal.                                                   |
+| D6  | **Só navegador.** O SkillHNotes é para estudar no navegador; não há app para celular neste projeto. No celular, vale o site instalado pelo navegador. |
 
 ### 12.2 Para confirmar no Prompt 56
 

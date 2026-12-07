@@ -7,7 +7,7 @@
 ```txt
 Escopo: conferir o plano das extensões, as regras das lojas e as decisões, e ajustar os Prompts 57 a 63, só documentação. Fica para depois: a porta de plataforma (57).
 
-Contexto: Projeto LLBY (PWA estático para estudar no navegador, sem backend, sem conta). A rodada do PLANO-DE-MELHORIAS.md terminou: os Prompts 0 a 55 estão mesclados (rebrand, formato final, documentação técnica em três idiomas, guia de uso, instalação pelo navegador). A próxima rodada está em PLANO-EXTENSOES.md, na raiz: a extensão do LLBY para Chrome, Edge e Firefox, com os mesmos arquivos do site e os arquivos da pessoa como fonte dos dados. As decisões D1 a D6 foram tomadas pelo time em 05/12/2026 (seção 12.1 do plano). Este prompt não escreve código: confere se o plano continua valendo depois de toda a rodada atual, atualiza o que mudou e registra o que falta decidir.
+Contexto: Projeto SkillHNotes (PWA estático para estudar no navegador, sem backend, sem conta). A rodada do PLANO-DE-MELHORIAS.md terminou: os Prompts 0 a 55 estão mesclados (rebrand, formato final, documentação técnica em três idiomas, guia de uso, instalação pelo navegador). A próxima rodada está em PLANO-EXTENSOES.md, na raiz: a extensão do SkillHNotes para Chrome, Edge e Firefox, com os mesmos arquivos do site e os arquivos da pessoa como fonte dos dados. As decisões D1 a D6 foram tomadas pelo time em 05/12/2026 (seção 12.1 do plano). Este prompt não escreve código: confere se o plano continua valendo depois de toda a rodada atual, atualiza o que mudou e registra o que falta decidir.
 
 Tarefa: Conferir as pré-condições, verificar de novo as regras das lojas e das APIs usadas, confirmar com o dono do projeto os itens da seção 12.2 do plano e deixar o plano e os Prompts 57 a 63 prontos para executar.
 

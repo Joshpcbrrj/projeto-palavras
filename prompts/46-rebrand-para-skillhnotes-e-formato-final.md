@@ -1,13 +1,13 @@
-# PROMPT 46 — Rebrand para LLBY e formato final (1/2 do lançamento 4.0.0)
+# PROMPT 46 — Rebrand para SkillHNotes e formato final (1/2 do lançamento 4.0.0)
 
 - [ ] Feito
 
 ```txt
 Escopo: nome do app, marcadores e campos dos formatos e Caderno v2. Os identificadores do código já estão em inglês desde o Prompt 16. Fica para depois: remover a leitura antiga (Prompt 47, no mesmo lançamento) e a documentação técnica (48 e 49).
 
-Contexto: Projeto "Aprendendo Palavras". Decisões 3, 5, 13, 24, 25 e 34. O Prompt 44 revisou o código e listou o que muda, e o Prompt 45 validou o app em aparelhos reais. Decisão 34: o rebrand (este prompt) e a remoção dos formatos antigos (Prompt 47) saem num lançamento incompatível só, a 4.0.0, para quem estuda ter um aviso e uma quebra só. Por isso os dois prompts abrem PR contra a branch `release/4.0.0`, e só ela vai para a main.
+Contexto: Projeto "Aprendendo Palavras". Decisões 3, 5, 13, 24, 25, 34, 47 e 48. O nome é **SkillHNotes**, com H maiúsculo, em tudo o que a pessoa vê (Decisão 47); nos identificadores técnicos (marcador do Caderno, `APP.id`, nomes de arquivo, domínio), a forma em minúsculas `skillhnotes`. Antes deste prompt, conferir em PLANO-EVOLUCAO.md (Decisão 48) quais campos do modelo de dados da nova visão precisam entrar no formato final aqui. O Prompt 44 revisou o código e listou o que muda, e o Prompt 45 validou o app em aparelhos reais. Decisão 34: o rebrand (este prompt) e a remoção dos formatos antigos (Prompt 47) saem num lançamento incompatível só, a 4.0.0, para quem estuda ter um aviso e uma quebra só. Por isso os dois prompts abrem PR contra a branch `release/4.0.0`, e só ela vai para a main.
 
-Tarefa: Trocar o nome do app para LLBY — Learning Language By Yourself e levar os formatos ao formato final, numa branch de lançamento.
+Tarefa: Trocar o nome do app para SkillHNotes e levar os formatos ao formato final, numa branch de lançamento.
 
 ## 1. Branch de lançamento
 - Criar `release/4.0.0` a partir da main. Este prompt e o 43 abrem PR contra ela; a CI roda em PRs contra qualquer branch.
@@ -20,7 +20,7 @@ Partir da lista do Prompt 44 e conferir antes de qualquer alteração: nome do a
 Apresentar as opções e aguardar a decisão do dono do projeto:
 - Manter o repositório e a URL `projeto-palavras` (só o nome do app muda).
 - Renomear o repositório: o GitHub redireciona o repositório, mas não o endereço do GitHub Pages. A origem continua a mesma (`https://joshpcbrrj.github.io`); o que muda é o caminho (`/projeto-palavras/` passa a `/<nome-novo>/`). Com o caminho mudam o `id`, o `start_url` e o `scope` do manifest.json e o escopo do service worker: quem tem o app instalado fica com um app que não abre mais e precisa instalar de novo, os links antigos quebram e o endereço do site gravado dentro dos arquivos já baixados aponta para o caminho velho.
-- Domínio próprio (por exemplo, `llby.app`, com custo anual): origem nova, com as mesmas consequências. Em troca, o endereço deixa de depender do nome do repositório.
+- Domínio próprio (por exemplo, `skillhnotes.app`, com custo anual): origem nova, com as mesmas consequências. Em troca, o endereço deixa de depender do nome do repositório.
 - Em qualquer opção: conferir o `id`, o `start_url` e o `scope` do manifest.json (mudar o `id` cria outro app instalado), o `homepage` do package.json e o endereço do site gravado nos arquivos.
 
 ## 4. Formatos e chaves
@@ -48,8 +48,8 @@ Apresentar as opções e aguardar a decisão do dono do projeto:
 Antes de editar: mapeamento completo, lista de riscos, a decisão do endereço e o plano. Aguardar aprovação.
 
 ## Git
-- Branch: `refactor/rebrand-llby`, criada a partir de `release/4.0.0`.
-- Commit: `refactor!: rebrand to LLBY and finalize file formats`.
+- Branch: `refactor/rebrand-skillhnotes`, criada a partir de `release/4.0.0`.
+- Commit: `refactor!: rebrand to SkillHNotes and finalize file formats`.
 - Abrir PR contra `release/4.0.0` (não contra a main). Não fazer push sem autorização.
 
 ## Relatório final

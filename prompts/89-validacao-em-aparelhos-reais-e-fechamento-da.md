@@ -5,7 +5,7 @@
 ```txt
 Escopo: validar, registrar e fechar a rodada, sem funcionalidade nova. Defeito encontrado vira PR fix/... próprio.
 
-Contexto: Projeto LLBY. Os Prompts 64 a 88 estão mesclados. O site e a extensão usam os mesmos arquivos.
+Contexto: Projeto SkillHNotes. Os Prompts 64 a 88 estão mesclados. O site e a extensão usam os mesmos arquivos.
 
 Tarefa: Conferir em aparelhos e navegadores reais o que esta rodada entregou, revisar a documentação e fechar o plano.
 

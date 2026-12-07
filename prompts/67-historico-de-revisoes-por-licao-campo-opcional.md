@@ -5,7 +5,7 @@
 ```txt
 Escopo: campo opcional e funções puras, sem tela nova. Fica para depois: estatísticas (68) e FSRS (69 e 70).
 
-Contexto: Projeto LLBY. PLANO-APRENDIZAGEM.md. Hoje cada lição guarda só a etapa e a próxima data de revisão; o Caderno guarda os dias de estudo e a última revisão. Sem saber quando cada lição foi revisada e com que resultado, não dá para calcular a taxa de "Lembrei" nem testar uma revisão adaptativa. Campos novos no Caderno só podem ser opcionais (Decisão 13), e a versão nova do Caderno sai só da função única de versão (Decisão 29).
+Contexto: Projeto SkillHNotes. PLANO-APRENDIZAGEM.md. Hoje cada lição guarda só a etapa e a próxima data de revisão; o Caderno guarda os dias de estudo e a última revisão. Sem saber quando cada lição foi revisada e com que resultado, não dá para calcular a taxa de "Lembrei" nem testar uma revisão adaptativa. Campos novos no Caderno só podem ser opcionais (Decisão 13), e a versão nova do Caderno sai só da função única de versão (Decisão 29).
 
 Tarefa: Registrar, em cada lição, o histórico das revisões concluídas no app, num campo opcional e limitado.
 

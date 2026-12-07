@@ -1,0 +1,49 @@
+# Conflitos e sobreposições da nova visão
+
+Levantamento feito ao trazer os documentos do Notion para o repositório (07/12/2026). É o ponto de partida da etapa 02 do planejamento ([../02-visao-e-decisoes.md](../02-visao-e-decisoes.md)), que confirma cada item no código e leva os conflitos ao dono do projeto. Até lá, valem o `CLAUDE.md` e o `DECISOES.md`.
+
+## 1. Conflitos com regras atuais
+
+Cada linha precisa de uma decisão do dono do projeto antes de virar requisito. Nenhum prompt de implementação pode pressupor a coluna "Visão" sem essa decisão registrada em `DECISOES.md`.
+
+| #   | Visão (docs 02 a 05)                                                                                                                            | Regra atual                                                                                                                                                                                                          | Onde está a regra                                                |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| C1  | ~~O app passa a se chamar SkillHNotes~~                                                                                                         | **Resolvido pela Decisão 47 (07/12/2026):** o nome é **SkillHNotes**, com H maiúsculo; o LLBY sai. Os prompts pendentes já foram atualizados                                                                         | `DECISOES.md` (Decisão 47), Prompt 46                            |
+| C2  | Cadernos para qualquer finalidade: poesia, música, cifras, diário, anotações, estudos em geral; editor de notas no estilo Joplin ou Google Keep | "Cada funcionalidade precisa ajudar a aprender"; o app é de estudo de palavras, frases e textos com áudio                                                                                                            | Decisão 37, `CLAUDE.md` (Filosofia)                              |
+| C3  | "Garantir compatibilidade com os cadernos já existentes", migração automática ou assistida                                                      | Sem migração nem leitura da versão anterior até o formato final; o Prompt 46 leva o Caderno à v2 e os v1 deixam de abrir; o Prompt 47 remove a leitura antiga; a leitura da versão anterior só volta com o Prompt 65 | `CLAUDE.md` (Formatos), Decisões 5, 13 e 24, Prompts 46, 47 e 65 |
+| C4  | Inserir imagens por URL, "referências externas", vídeo por referência                                                                           | O app não busca conteúdo de terceiros pela pessoa; CSP fechada a origens novas                                                                                                                                       | Decisões 37 e 38, `CLAUDE.md` (Liberdade e CSP)                  |
+| C5  | Histórico de atividade (últimas lições abertas), biblioteca geral do app, busca em "todos os cadernos disponíveis no aplicativo"                | Nada é salvo no site; progresso e conteúdo só existem nos arquivos que a pessoa baixa; a busca é nos Cadernos abertos                                                                                                | `CLAUDE.md` (Dados do usuário), Decisões 44 e 45, Prompt 84      |
+| C6  | Imagens e mídias dentro do Caderno (pacote com pasta de mídias)                                                                                 | O Caderno é um JSON embutido em PDF/EPUB; a janela de mudanças da v1 fechou (só campos opcionais)                                                                                                                    | `docs/FORMATO-CADERNO.md`, Prompt 12, `CLAUDE.md` (Formatos)     |
+| C7  | Partituras (MusicXML, ABC), metrônomo, rolagem por BPM                                                                                          | Nova CDN ou biblioteca exige versão fixa em `CDN` e CSP atualizada; nada disso existe hoje                                                                                                                           | `CLAUDE.md` (Convenções e CSP)                                   |
+| C8  | Marcação "Difícil"                                                                                                                              | Os termos da revisão não usam "fácil" e "difícil"                                                                                                                                                                    | `CLAUDE.md` (Termos da revisão)                                  |
+
+### Ponto de ordem (não é conflito, mas decide a sequência)
+
+O Prompt 46 fecha o **formato final** do Caderno. Depois dele, qualquer mudança no formato exige a leitura da versão anterior (Prompt 65). Por isso, os campos que a visão pede no modelo de dados (modalidade do caderno, tipo da lição, etiquetas, campos por modalidade) precisam ser desenhados **antes do Prompt 46**, mesmo que as telas venham depois. Da mesma forma, a identidade visual (doc 04) é insumo do Prompt 43 (redesign), que também vem antes do 46.
+
+## 2. Ideias que já têm prompt na fila
+
+Antes de criar um prompt novo para estas ideias, a etapa de planejamento confere o prompt existente e decide se basta ajustá-lo.
+
+| Ideia (doc 02 ou 03)                                       | Prompt existente |
+| ---------------------------------------------------------- | ---------------- |
+| Importar TXT, MD, legendas, EPUB e PDF escolhendo o trecho | 32, 33           |
+| Letras de música, poema, "meu texto" e outras origens      | 34, 35, 36, 73   |
+| Tradução embaixo de cada linha, em fonte menor e discreta  | 36, 39           |
+| Redesign visual, temas claro e escuro                      | 43               |
+| Rebrand e formato final                                    | 46, 47           |
+| Histórico de revisões                                      | 67               |
+| Estatísticas de estudo                                     | 68               |
+| Glossário pessoal por caderno                              | 71, 72           |
+| Coleções, índice por tema, sumário inteligente             | 73               |
+| Estilo do caderno, temas de exportação                     | 75               |
+| Compartilhar uma lição                                     | 76               |
+| Karaokê e repetição de trechos                             | 78               |
+| Cartões para imprimir, uma frase por vez                   | 80               |
+| Mover e copiar lições entre Cadernos                       | 82               |
+| Busca                                                      | 84               |
+| Gravar a própria voz e comparar                            | 86               |
+
+## 3. Ideias sem prompt na fila
+
+Editor Markdown com pré-visualização, editor por blocos, modalidades de caderno e de lição, campos personalizados, modelos de caderno, etiquetas e favoritos, anotações em trechos, relações entre lições, duplicar e variações de lição, imagens e biblioteca de mídias, cifras, tablaturas, partituras, transposição, metrônomo, modo de apresentação, leitor de cadernos, modo sem distrações, exportação para Markdown e TXT, compartilhamento de modelos.

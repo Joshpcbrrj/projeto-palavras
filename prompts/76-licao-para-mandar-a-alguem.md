@@ -5,7 +5,7 @@
 ```txt
 Escopo: exportar uma lição do Caderno como arquivo para outra pessoa abrir no app, sem o progresso de quem mandou, e acrescentá-la ao próprio Caderno. Fica fora: servidor, link de compartilhamento, conta, turma on-line e mesclar Cadernos (Decisão 32, D5).
 
-Contexto: Projeto LLBY. Decisões 37 (feito para a comunidade; liberdade) e 39. Os Prompts 64 a 75 já estão concluídos, incluindo os materiais com origem organizados (73). Hoje a pessoa pode mandar o PDF ou o EPUB de um material avulso, mas uma lição do Caderno leva junto as datas, as marcações e as notas dela. Um professor ou um amigo quer montar um material e mandar; cada pessoa estuda e guarda o próprio progresso.
+Contexto: Projeto SkillHNotes. Decisões 37 (feito para a comunidade; liberdade) e 39. Os Prompts 64 a 75 já estão concluídos, incluindo os materiais com origem organizados (73). Hoje a pessoa pode mandar o PDF ou o EPUB de um material avulso, mas uma lição do Caderno leva junto as datas, as marcações e as notas dela. Um professor ou um amigo quer montar um material e mandar; cada pessoa estuda e guarda o próprio progresso.
 
 Tarefa: Criar "Mandar esta lição": um arquivo com o material da lição e a origem, sem o progresso, que o app abre e permite acrescentar ao Caderno de quem recebe.
 

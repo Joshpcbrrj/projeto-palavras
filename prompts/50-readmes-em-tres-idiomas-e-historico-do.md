@@ -5,7 +5,7 @@
 ```txt
 Escopo: três READMEs e histórico. Fica para depois: links do guia (52), dos vídeos (53) e da instalação (54).
 
-Contexto: Projeto LLBY. Decisões 7 e 26. O rebrand (Prompt 46), a remoção dos formatos antigos (Prompt 47) e a documentação técnica (Prompts 48 e 49) já estão na main. O guia de uso (Prompts 51 e 52), os vídeos (Prompt 53) e a instalação pelo navegador (Prompt 54) vêm depois e acrescentam os próprios links; a revisão final (Prompt 55) confere tudo.
+Contexto: Projeto SkillHNotes. Decisões 7 e 26. O rebrand (Prompt 46), a remoção dos formatos antigos (Prompt 47) e a documentação técnica (Prompts 48 e 49) já estão na main. O guia de uso (Prompts 51 e 52), os vídeos (Prompt 53) e a instalação pelo navegador (Prompt 54) vêm depois e acrescentam os próprios links; a revisão final (Prompt 55) confere tudo.
 
 Tarefa: Criar os três READMEs principais, com as mesmas informações, e o histórico do projeto.
 

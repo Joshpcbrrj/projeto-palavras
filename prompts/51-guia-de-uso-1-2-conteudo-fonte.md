@@ -5,7 +5,7 @@
 ```txt
 Escopo: fonte do guia em inglês e geração dos arquivos. Fica para depois: traduções e botão (52).
 
-Contexto: Projeto LLBY. Decisão 27: o guia de uso para quem estuda é o manual do app (não há outro manual), em PDF e EPUB, nos 8 idiomas de IDIOMAS_INTERFACE, aberto por um botão no topo da tela no idioma da interface (Prompt 52). Este prompt cria o conteúdo em inglês (fonte) e a geração dos arquivos; as traduções e o botão são o Prompt 52.
+Contexto: Projeto SkillHNotes. Decisão 27: o guia de uso para quem estuda é o manual do app (não há outro manual), em PDF e EPUB, nos 8 idiomas de IDIOMAS_INTERFACE, aberto por um botão no topo da tela no idioma da interface (Prompt 52). Este prompt cria o conteúdo em inglês (fonte) e a geração dos arquivos; as traduções e o botão são o Prompt 52.
 
 Pré-requisito: Prompts 0 a 50 concluídos. Confirmar a versão final da interface antes de capturar as telas.
 

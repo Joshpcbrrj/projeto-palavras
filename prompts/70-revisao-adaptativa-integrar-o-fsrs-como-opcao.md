@@ -5,7 +5,7 @@
 ```txt
 Escopo: integrar só o que o Prompt 69 aprovou, ou registrar o encerramento.
 
-Contexto: Projeto LLBY. Decisão A5 e resultado do Prompt 69. A agenda da extensão (D1) e o calendário (.ics, Prompt 58) leem só a próxima data de revisão de cada lição, e por isso não dependem do algoritmo.
+Contexto: Projeto SkillHNotes. Decisão A5 e resultado do Prompt 69. A agenda da extensão (D1) e o calendário (.ics, Prompt 58) leem só a próxima data de revisão de cada lição, e por isso não dependem do algoritmo.
 
 ## Caminho A — O FSRS foi aprovado
 ### 1. Levantamento antes de editar

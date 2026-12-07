@@ -1,6 +1,6 @@
-# Prompts do LLBY
+# Prompts do SkillHNotes
 
-Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; o número é a ordem de execução. Os prompts já executados (0 a 13) ficam em [feitos/](feitos/), como foram executados.
+Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; o número é a ordem de execução. Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48), e a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (0 a 13) ficam em [feitos/](feitos/), como foram executados.
 
 ## Como executar, passo a passo
 
@@ -26,6 +26,8 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 9. **Relatório final:** o que foi feito, arquivos, testes (com números), pendências, decisões, riscos e o que o próximo prompt precisa saber.
 
 ## Ordem
+
+**Antes do Prompt 14:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (prompts 01 a 04, e o ciclo 05 depois de cada etapa). Os prompts E01 em diante entram nesta lista quando o planejamento 04 os escrever.
 
 Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md)). Aprendizagem: 64 a 89 ([PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md)).
 
@@ -61,7 +63,7 @@ Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENS
 - [ ] [43 — Redesign de layout (UI/UX)](43-redesign-de-layout-ui-ux.md)
 - [ ] [44 — Revisão final de arquitetura e qualidade do código](44-revisao-final-de-arquitetura-e-qualidade-do.md)
 - [ ] [45 — Validação manual em aparelhos e leitores reais](45-validacao-manual-em-aparelhos-e-leitores-reais.md)
-- [ ] [46 — Rebrand para LLBY e formato final (1/2 do lançamento 4.0.0)](46-rebrand-para-llby-e-formato-final.md)
+- [ ] [46 — Rebrand para SkillHNotes e formato final (1/2 do lançamento 4.0.0)](46-rebrand-para-skillhnotes-e-formato-final.md)
 - [ ] [47 — Remover a leitura de formatos antigos (2/2 do lançamento 4.0.0)](47-remover-a-leitura-de-formatos-antigos.md)
 - [ ] [48 — Documentação técnica (1/2): estrutura, inglês e migração de docs/](48-documentacao-tecnica-1-2-estrutura-ingles-e.md)
 - [ ] [49 — Documentação técnica (2/2): português, espanhol e teste das três pastas](49-documentacao-tecnica-2-2-portugues-espanhol-e.md)

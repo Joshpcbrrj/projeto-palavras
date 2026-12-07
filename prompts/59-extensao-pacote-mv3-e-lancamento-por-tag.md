@@ -5,7 +5,7 @@
 ```txt
 Escopo: pacote da extensão com o app numa aba, CI e lançamento por tag. Fica para depois: janela rápida e painel lateral (60), agenda (61) e lojas (62).
 
-Contexto: Projeto LLBY. PLANO-EXTENSOES.md, seções 4, 6 e 10. Os Prompts 57 e 58 criaram a porta de plataforma, o empacotamento e o calendário. O Manifest V3 não aceita código remoto nem script inline; o Firefox exige `data_collection_permissions` em extensões novas. Não existe ainda lançamento por tag: o site continua com uma versão por PR (Decisão 15), e os pacotes da extensão saem quando o dono do projeto criar a tag.
+Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 4, 6 e 10. Os Prompts 57 e 58 criaram a porta de plataforma, o empacotamento e o calendário. O Manifest V3 não aceita código remoto nem script inline; o Firefox exige `data_collection_permissions` em extensões novas. Não existe ainda lançamento por tag: o site continua com uma versão por PR (Decisão 15), e os pacotes da extensão saem quando o dono do projeto criar a tag.
 
 Tarefa: Criar a extensão para Chrome e Firefox que abre o app completo numa aba da própria extensão, com um pacote só e o manifesto gerado para cada navegador, e o workflow que anexa os pacotes a uma Release a partir de uma tag.
 
@@ -26,7 +26,7 @@ Tarefa: Criar a extensão para Chrome e Firefox que abre o app completo numa aba
 - Conferir que tudo funciona dentro da extensão: voz, PDF, EPUB, Caderno, revisão, Gerenciar, fonética, guia de uso, MP3 (modelo baixado do Hugging Face sob demanda), downloads e abrir arquivos.
 
 ## 4. Build, CI e lançamento por tag
-- `scripts/package/` gera `llby-chrome-<versão>.zip` e `llby-firefox-<versão>.zip`.
+- `scripts/package/` gera `skillhnotes-chrome-<versão>.zip` e `skillhnotes-firefox-<versão>.zip`.
 - CI nos PRs que mexem em extension/: montar os pacotes, `web-ext lint` sem erros, teste de ponta a ponta no Chromium com a extensão carregada (abrir a aba, estudar um texto, exportar e reabrir um EPUB). O Firefox carregado por `web-ext run` num teste de fumaça, se for estável; senão, registrar como verificação manual.
 - Workflow de lançamento por tag: a tag `vX.Y.Z` (igual a APP.version, conferida pelo workflow) cria a Release do GitHub e anexa os dois ZIPs e o inventário das bibliotecas. Grátis em repositório público. Nenhuma credencial de loja no repositório.
 

@@ -5,7 +5,7 @@
 ```txt
 Escopo: depois de uma lição, a pessoa escreve frases usando o vocabulário estudado, ouve o que escreveu e pode guardar o texto como "Meu texto". Fica fora: correção automática por IA ou por serviço externo e nota de desempenho.
 
-Contexto: Projeto LLBY. Decisões 37 e 39. Os Prompts 64 a 76 já estão concluídos: o glossário do Caderno (71 e 72) lista as palavras de cada lição, e o material com origem tem o tipo "Meu texto" (34). Usar uma palavra numa frase própria é um passo além de reconhecê-la; ouvir a própria frase ajuda a notar o que soa estranho.
+Contexto: Projeto SkillHNotes. Decisões 37 e 39. Os Prompts 64 a 76 já estão concluídos: o glossário do Caderno (71 e 72) lista as palavras de cada lição, e o material com origem tem o tipo "Meu texto" (34). Usar uma palavra numa frase própria é um passo além de reconhecê-la; ouvir a própria frase ajuda a notar o que soa estranho.
 
 Tarefa: Criar o exercício "Escrever com as palavras novas" no fim da lição e na revisão.
 

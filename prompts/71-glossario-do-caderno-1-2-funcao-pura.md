@@ -5,7 +5,7 @@
 ```txt
 Escopo: função pura e tela do glossário. Fica para depois: PDF, EPUB e TSV (72).
 
-Contexto: Projeto LLBY. Decisão A6: o "dicionário pessoal" é um glossário calculado do Caderno, sem campo novo e sem nada guardado no navegador. Os itens das lições já têm significado, nota, contexto, fonética (Prompts 27 a 29), favorito e progresso. As palavras repetidas entre lições (Prompt 14) já usam uma comparação única.
+Contexto: Projeto SkillHNotes. Decisão A6: o "dicionário pessoal" é um glossário calculado do Caderno, sem campo novo e sem nada guardado no navegador. Os itens das lições já têm significado, nota, contexto, fonética (Prompts 27 a 29), favorito e progresso. As palavras repetidas entre lições (Prompt 14) já usam uma comparação única.
 
 Tarefa: Reunir num glossário todas as palavras e frases do Caderno, sem repetição, e permitir estudar uma seleção delas.
 

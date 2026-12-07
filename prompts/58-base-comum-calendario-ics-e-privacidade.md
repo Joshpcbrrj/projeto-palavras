@@ -5,7 +5,7 @@
 ```txt
 Escopo: calendário (.ics) das revisões e página de privacidade, no site. Fica para depois: a extensão (59 a 62).
 
-Contexto: Projeto LLBY. PLANO-EXTENSOES.md, seções 5, 7 e 9. O Prompt 57 criou a porta de plataforma. Os lembretes pelo calendário valem no site (inclusive no navegador do celular) e na extensão, e não guardam nada no aparelho. As lojas exigem uma página de privacidade com endereço público.
+Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 5, 7 e 9. O Prompt 57 criou a porta de plataforma. Os lembretes pelo calendário valem no site (inclusive no navegador do celular) e na extensão, e não guardam nada no aparelho. As lojas exigem uma página de privacidade com endereço público.
 
 Tarefa: Gerar um arquivo de calendário com as revisões de um Caderno e publicar a página de privacidade do app.
 

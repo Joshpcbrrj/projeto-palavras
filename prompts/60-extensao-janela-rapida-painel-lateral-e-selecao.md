@@ -3,18 +3,18 @@
 - [ ] Feito
 
 ```txt
-Escopo: janela rápida, painel lateral e "Estudar com o LLBY". Fica para depois: agenda e notificações (61) e lojas (62).
+Escopo: janela rápida, painel lateral e "Estudar com o SkillHNotes". Fica para depois: agenda e notificações (61) e lojas (62).
 
-Contexto: Projeto LLBY. PLANO-EXTENSOES.md, seção 6.1, e decisão D4. O Prompt 59 criou a extensão com o app numa aba. A janela do botão (popup) fecha ao perder o foco, o que corta o áudio e, no Firefox, fecha ao abrir a escolha de arquivo: por isso ela só encaminha para o app, sem reimplementar telas.
+Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seção 6.1, e decisão D4. O Prompt 59 criou a extensão com o app numa aba. A janela do botão (popup) fecha ao perder o foco, o que corta o áudio e, no Firefox, fecha ao abrir a escolha de arquivo: por isso ela só encaminha para o app, sem reimplementar telas.
 
-Tarefa: Criar a janela rápida, abrir o app no painel lateral e "Estudar com o LLBY" no menu do botão direito.
+Tarefa: Criar a janela rápida, abrir o app no painel lateral e "Estudar com o SkillHNotes" no menu do botão direito.
 
 ## 1. Levantamento antes de editar
 - Ler extension/, js/platform/extension.js e como as telas recebem texto (modos Texto, Frases e Palavras).
 - Conferir `side_panel` (Chrome), `sidebar_action` (Firefox), `storage.session` e `contextMenus` nos dois navegadores. Apresentar o plano e aguardar aprovação.
 
 ## 2. Janela rápida (popup)
-- "Abrir o LLBY", "Abrir no painel lateral" e a caixa "Estudar este texto" com a escolha do modo (Texto, Frases ou Palavras).
+- "Abrir o SkillHNotes", "Abrir no painel lateral" e a caixa "Estudar este texto" com a escolha do modo (Texto, Frases ou Palavras).
 - O texto vai para o app por `storage.session` (só na memória, apagado ao fechar o navegador), nunca pela URL. O app lê, apaga e abre o modo escolhido.
 - Mesmo visual do app (tokens de cor, tema escuro), acessível por teclado, textos nos 8 idiomas. Lugar reservado para o resumo da agenda (Prompt 61).
 
@@ -23,7 +23,7 @@ Tarefa: Criar a janela rápida, abrir o app no painel lateral e "Estudar com o L
 - Conferir o layout em 320 a 400 px, a voz tocando com o painel aberto e o aviso ao fechar com alterações não baixadas.
 
 ## 4. Estudar a seleção (D4)
-- Item "Estudar com o LLBY" no menu do botão direito, só sobre texto selecionado. O fundo recebe o texto do próprio clique (sem permissão de acesso a sites), guarda em `storage.session` e abre o app. Nada é lido da página sem o clique da pessoa.
+- Item "Estudar com o SkillHNotes" no menu do botão direito, só sobre texto selecionado. O fundo recebe o texto do próprio clique (sem permissão de acesso a sites), guarda em `storage.session` e abre o app. Nada é lido da página sem o clique da pessoa.
 - Permissão `contextMenus`, com a justificativa para as lojas escrita em extension/store/.
 
 ## 5. Documentação e testes

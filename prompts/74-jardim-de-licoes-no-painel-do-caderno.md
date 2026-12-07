@@ -5,7 +5,7 @@
 ```txt
 Escopo: mostrar cada lição do Caderno como uma planta que cresce com as revisões em dia, no painel do app, do PDF e do EPUB, calculada dos dados que já existem. Fica fora: pontos, rankings, sequências punitivas e qualquer campo novo no formato.
 
-Contexto: Projeto LLBY. Decisões 37 e 39. Os Prompts 64 a 73 já estão concluídos: o Caderno tem o histórico de revisões (67) e as estatísticas de estudo (68). A seção "Referências e easter eggs" do README abre com "Sowing the seeds of love": cada lição é uma semente. O jardim torna visível o cuidado com as revisões sem transformar o estudo em competição.
+Contexto: Projeto SkillHNotes. Decisões 37 e 39. Os Prompts 64 a 73 já estão concluídos: o Caderno tem o histórico de revisões (67) e as estatísticas de estudo (68). A seção "Referências e easter eggs" do README abre com "Sowing the seeds of love": cada lição é uma semente. O jardim torna visível o cuidado com as revisões sem transformar o estudo em competição.
 
 Tarefa: Desenhar o Caderno como um jardim: cada lição é uma planta cujo estado vem da etapa de revisão e do atraso.
 

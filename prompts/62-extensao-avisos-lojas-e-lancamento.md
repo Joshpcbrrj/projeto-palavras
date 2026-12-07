@@ -5,7 +5,7 @@
 ```txt
 Escopo: avisos da extensão, material das lojas e passo a passo de envio. Fica para depois: validação cruzada e fechamento (63).
 
-Contexto: Projeto LLBY. PLANO-EXTENSOES.md, seções 6.4, 7, 8 e 9, e decisões D2 e D3. A extensão está completa (Prompts 59 a 61). A publicação nas lojas é feita pelo dono do projeto, com as contas e chaves dele; nenhum prompt cria, lê ou guarda credenciais.
+Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 6.4, 7, 8 e 9, e decisões D2 e D3. A extensão está completa (Prompts 59 a 61). A publicação nas lojas é feita pelo dono do projeto, com as contas e chaves dele; nenhum prompt cria, lê ou guarda credenciais.
 
 Tarefa: Fechar os avisos da extensão, preparar o material das lojas nos 8 idiomas e deixar o lançamento pronto para o dono do projeto enviar.
 

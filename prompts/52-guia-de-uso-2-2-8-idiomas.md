@@ -5,7 +5,7 @@
 ```txt
 Escopo: traduções do guia, os 16 arquivos e o botão no topo.
 
-Contexto: Projeto LLBY. Decisão 27. O Prompt 51 criou o guia em inglês e a geração dos arquivos.
+Contexto: Projeto SkillHNotes. Decisão 27. O Prompt 51 criou o guia em inglês e a geração dos arquivos.
 
 Tarefa: Traduzir o guia para os outros 7 idiomas de IDIOMAS_INTERFACE, gerar os 16 arquivos e criar o botão do guia no topo do app.
 

@@ -5,7 +5,7 @@
 ```txt
 Escopo: anotar tipos e conferir na CI, sem mudar o comportamento nem os arquivos servidos. Fica fora: converter arquivos para .ts.
 
-Contexto: Projeto LLBY. Decisões A4 e A8. O app não tem etapa de build: o GitHub Pages serve a raiz da main. Os formatos têm JSON Schema desde o Prompt 65. Os módulos puros (formatos, Caderno, revisão, progresso, porta de plataforma) são o núcleo compartilhado entre o site e a extensão.
+Contexto: Projeto SkillHNotes. Decisões A4 e A8. O app não tem etapa de build: o GitHub Pages serve a raiz da main. Os formatos têm JSON Schema desde o Prompt 65. Os módulos puros (formatos, Caderno, revisão, progresso, porta de plataforma) são o núcleo compartilhado entre o site e a extensão.
 
 Tarefa: Descrever os tipos dos módulos puros em JSDoc e fazer o TypeScript conferir esses tipos no `npm run check` e na CI.
 

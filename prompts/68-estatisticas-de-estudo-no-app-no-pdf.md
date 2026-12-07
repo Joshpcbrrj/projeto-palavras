@@ -5,7 +5,7 @@
 ```txt
 Escopo: estatísticas calculadas do Caderno, sem campo novo. Fica para depois: revisão adaptativa (69 e 70).
 
-Contexto: Projeto LLBY. O painel do Caderno (P9b) já mostra dias de estudo, sequência, recorde e o calendário (P9c). Desde o Prompt 67, cada lição tem o histórico das revisões. PDF e EPUB andam juntos, e o painel fica antes do sumário nos dois.
+Contexto: Projeto SkillHNotes. O painel do Caderno (P9b) já mostra dias de estudo, sequência, recorde e o calendário (P9c). Desde o Prompt 67, cada lição tem o histórico das revisões. PDF e EPUB andam juntos, e o painel fica antes do sumário nos dois.
 
 Tarefa: Mostrar estatísticas de estudo calculadas na hora a partir do Caderno, no card do app e no painel do PDF e do EPUB.
 

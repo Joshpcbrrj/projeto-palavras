@@ -5,7 +5,7 @@
 ```txt
 Escopo: criar a porta de plataforma e o script de empacotamento e tirar o script de tema do HTML, sem mudar o comportamento do site. Fica para depois: o calendário e a privacidade (58) e a extensão (59 a 62).
 
-Contexto: Projeto LLBY. PLANO-EXTENSOES.md, seções 4 e 16, e Decisão 34. O Prompt 56 conferiu o plano e as regras das lojas. Até aqui o site é a única plataforma: não existe app de computador (Decisão 34), e a porta de plataforma e o empacotamento, que antes nasceriam no instalador para computador, nascem aqui. A extensão (Prompts 59 a 62) usa os mesmos arquivos do site, com as bibliotecas dentro do pacote, e as páginas de extensão MV3 não aceitam código remoto nem script inline, nem liberado por hash.
+Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 4 e 16, e Decisão 34. O Prompt 56 conferiu o plano e as regras das lojas. Até aqui o site é a única plataforma: não existe app de computador (Decisão 34), e a porta de plataforma e o empacotamento, que antes nasceriam no instalador para computador, nascem aqui. A extensão (Prompts 59 a 62) usa os mesmos arquivos do site, com as bibliotecas dentro do pacote, e as páginas de extensão MV3 não aceitam código remoto nem script inline, nem liberado por hash.
 
 Tarefa: Criar a porta `js/platform/` com o que muda entre o site e a extensão, criar o script que monta o pacote a partir da lista de arquivos do app e tirar o script de tema do HTML.
 
