@@ -5,7 +5,7 @@
 ```txt
 Escopo: exercício de memorização em que a frase vai sumindo aos poucos até restar só a primeira letra de cada palavra, para decorar versículos, poemas, letras e falas. Fica fora: mudar a escada de revisão e dar nota.
 
-Contexto: Projeto LLBY. Decisões 37, 38, 41 e 43. Os Prompts 64 a 78 já estão concluídos: os materiais com origem estudam as frases embaralhadas e depois o texto na ordem, os textos sagrados têm a referência de cada versículo (40), e as camadas do texto mostram forma latina, original e tradução (39). Esconder as palavras aos poucos, deixando só a primeira letra, é uma técnica clássica para decorar textos.
+Contexto: Projeto SkillHNotes. Decisões 37, 38, 41 e 43. Os Prompts 64 a 78 já estão concluídos: os materiais com origem estudam as frases embaralhadas e depois o texto na ordem, os textos sagrados têm a referência de cada versículo (40), e as camadas do texto mostram forma latina, original e tradução (39). Esconder as palavras aos poucos, deixando só a primeira letra, é uma técnica clássica para decorar textos.
 
 Tarefa: Criar o exercício "Memorizar" no fim do texto na ordem e na revisão.
 

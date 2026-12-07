@@ -5,7 +5,7 @@
 ```txt
 Escopo: (1) fila do dia: as revisões de hoje e as atrasadas de todos os Cadernos abertos numa lista só, com tempo estimado, na ordem e no limite que a pessoa escolher; (2) meta escolhida pela pessoa: lições ou minutos por dia, opcional, nas preferências do Caderno. Fica fora: notificações, pontos, rankings e guardar algo no navegador.
 
-Contexto: Projeto LLBY. Decisões 9, 20, 37, 44 e 45. Os Prompts 64 a 80 já estão concluídos. A tela Revisar já abre vários Cadernos ao mesmo tempo e mostra as revisões de hoje de cada um, e as estatísticas (68) e o histórico (67) já existem. Com vários Cadernos (Decisão 44), a pessoa precisa ver num lugar só o que tem para hoje e decidir quanto vai estudar. A meta é um combinado da pessoa com ela mesma, sem cobrança.
+Contexto: Projeto SkillHNotes. Decisões 9, 20, 37, 44 e 45. Os Prompts 64 a 80 já estão concluídos. A tela Revisar já abre vários Cadernos ao mesmo tempo e mostra as revisões de hoje de cada um, e as estatísticas (68) e o histórico (67) já existem. Com vários Cadernos (Decisão 44), a pessoa precisa ver num lugar só o que tem para hoje e decidir quanto vai estudar. A meta é um combinado da pessoa com ela mesma, sem cobrança.
 
 Tarefa: Criar a fila do dia e a meta opcional.
 

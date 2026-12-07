@@ -5,7 +5,7 @@
 ```txt
 Escopo: mover ou copiar uma ou várias lições de um Caderno para outro do mesmo idioma, para dividir um Caderno por tema ou juntar dois Cadernos. Fica fora: juntar Cadernos de idiomas diferentes e mudar o idioma de uma lição.
 
-Contexto: Projeto LLBY. Decisões 9, 21, 22, 44 e 45. Os Prompts 64 a 81 já estão concluídos. O Gerenciar (24 a 26) já remove, move e renomeia dentro de um Caderno, sem contar como dia de estudo e gerando a versão nova só no download, e as coleções (73) já agrupam as lições por tema. Com vários Cadernos (Decisão 44), a pessoa precisa reorganizar o estudo do jeito dela.
+Contexto: Projeto SkillHNotes. Decisões 9, 21, 22, 44 e 45. Os Prompts 64 a 81 já estão concluídos. O Gerenciar (24 a 26) já remove, move e renomeia dentro de um Caderno, sem contar como dia de estudo e gerando a versão nova só no download, e as coleções (73) já agrupam as lições por tema. Com vários Cadernos (Decisão 44), a pessoa precisa reorganizar o estudo do jeito dela.
 
 Tarefa: Criar as operações e a tela para mover e copiar lições entre Cadernos abertos.
 

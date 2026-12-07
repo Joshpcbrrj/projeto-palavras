@@ -5,7 +5,7 @@
 ```txt
 Escopo: (1) cartões para imprimir: um PDF de flashcards para recortar, com as camadas do texto; (2) frase do dia: ao abrir o Caderno, uma frase de uma lição da pessoa, com áudio. Fica fora: notificações, guardar algo no navegador e escolher frases fora do Caderno aberto.
 
-Contexto: Projeto LLBY. Decisões 37, 42 e 43. Os Prompts 64 a 79 já estão concluídos: as camadas do texto (39) mostram forma latina, original e tradução, e o Caderno tem o jardim de lições (74) e o estilo escolhido pela pessoa (75). Muita gente revisa melhor longe da tela, com cartões de papel; e um convite leve ao abrir o Caderno ajuda a voltar a estudar sem cobrança.
+Contexto: Projeto SkillHNotes. Decisões 37, 42 e 43. Os Prompts 64 a 79 já estão concluídos: as camadas do texto (39) mostram forma latina, original e tradução, e o Caderno tem o jardim de lições (74) e o estilo escolhido pela pessoa (75). Muita gente revisa melhor longe da tela, com cartões de papel; e um convite leve ao abrir o Caderno ajuda a voltar a estudar sem cobrança.
 
 Tarefa: Gerar cartões para imprimir e mostrar a frase do dia ao abrir o Caderno.
 

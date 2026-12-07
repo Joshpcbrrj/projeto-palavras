@@ -5,7 +5,7 @@
 ```txt
 Escopo: documentar e testar os formatos, sem mudar o que o app grava. Inclui a estrutura da leitura da versão anterior (N-1), aprovada na Decisão A3. Fica para depois: tipos (66) e campos novos (67).
 
-Contexto: Projeto LLBY. PLANO-APRENDIZAGEM.md, decisões A3 e A8. Desde o Prompt 47, o app lê só o formato final do Caderno (v2), do progresso e do pacote do PDF e do EPUB. O site e a extensão (Prompt 59) trocam esses arquivos, e a extensão publicada pode ficar uma versão atrás. Hoje, o contrato existe só nos validadores e no texto de docs/<idioma>/file-formats/.
+Contexto: Projeto SkillHNotes. PLANO-APRENDIZAGEM.md, decisões A3 e A8. Desde o Prompt 47, o app lê só o formato final do Caderno (v2), do progresso e do pacote do PDF e do EPUB. O site e a extensão (Prompt 59) trocam esses arquivos, e a extensão publicada pode ficar uma versão atrás. Hoje, o contrato existe só nos validadores e no texto de docs/<idioma>/file-formats/.
 
 Tarefa: Publicar o JSON Schema de cada formato, congelar arquivos de referência da versão atual na CI e, se aprovado, preparar a leitura da versão anterior.
 

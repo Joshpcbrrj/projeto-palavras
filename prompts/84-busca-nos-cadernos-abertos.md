@@ -5,7 +5,7 @@
 ```txt
 Escopo: procurar uma palavra, expressão ou frase em todos os Cadernos e materiais abertos e ir direto para a lição. Fica fora: busca na internet, índice guardado no navegador e busca por significado.
 
-Contexto: Projeto LLBY. Decisões 37, 41, 44 e 45. Os Prompts 64 a 83 já estão concluídos. O glossário (71 e 72) já reúne o vocabulário de um Caderno, e as camadas do texto (39) calculam a forma latina. Com vários Cadernos (Decisão 44), "em que lição eu vi essa palavra?" vira uma pergunta do dia a dia.
+Contexto: Projeto SkillHNotes. Decisões 37, 41, 44 e 45. Os Prompts 64 a 83 já estão concluídos. O glossário (71 e 72) já reúne o vocabulário de um Caderno, e as camadas do texto (39) calculam a forma latina. Com vários Cadernos (Decisão 44), "em que lição eu vi essa palavra?" vira uma pergunta do dia a dia.
 
 Tarefa: Criar a busca nos Cadernos abertos.
 

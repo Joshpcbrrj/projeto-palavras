@@ -5,7 +5,7 @@
 ```txt
 Escopo: o glossário nos arquivos, reutilizando a função do Prompt 71.
 
-Contexto: Projeto LLBY. O Prompt 71 criou o glossário no app. PDF e EPUB andam juntos. A exportação TSV para o Anki (D4) já existe para materiais.
+Contexto: Projeto SkillHNotes. O Prompt 71 criou o glossário no app. PDF e EPUB andam juntos. A exportação TSV para o Anki (D4) já existe para materiais.
 
 Tarefa: Levar o glossário para o fim do PDF e do EPUB do Caderno, como escolha da pessoa, e exportar o glossário em TSV.
 

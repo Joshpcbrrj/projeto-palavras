@@ -5,7 +5,7 @@
 ```txt
 Escopo: instalação pelo navegador (computador e celular), abrir arquivos e aviso de versão nova. Não há instalador próprio para computador (Decisão 34): o app instalado pelo navegador é a versão instalável.
 
-Contexto: Projeto LLBY. Decisões 28 e 34. O app continua sendo o site, instalável como PWA pelo navegador: no computador, Chrome e Edge no Windows, no Linux e no macOS e "Adicionar ao Dock" no Safari do macOS; no celular, Chrome no Android ("Instalar app") e Safari no iPhone e no iPad ("Adicionar à Tela de Início"). O LLBY é para estudar no navegador: no celular, o app é o site instalado assim. Hoje o sw.js chama `skipWaiting()` dentro do evento install: a versão nova assume sozinha, sem aviso, enquanto a página aberta continua com os arquivos antigos até recarregar. Este prompt melhora a instalação pelo navegador, que é a única versão instalável (o instalador Electron saiu do plano na Decisão 34).
+Contexto: Projeto SkillHNotes. Decisões 28 e 34. O app continua sendo o site, instalável como PWA pelo navegador: no computador, Chrome e Edge no Windows, no Linux e no macOS e "Adicionar ao Dock" no Safari do macOS; no celular, Chrome no Android ("Instalar app") e Safari no iPhone e no iPad ("Adicionar à Tela de Início"). O SkillHNotes é para estudar no navegador: no celular, o app é o site instalado assim. Hoje o sw.js chama `skipWaiting()` dentro do evento install: a versão nova assume sozinha, sem aviso, enquanto a página aberta continua com os arquivos antigos até recarregar. Este prompt melhora a instalação pelo navegador, que é a única versão instalável (o instalador Electron saiu do plano na Decisão 34).
 
 Tarefa: Completar o manifesto, abrir arquivos do app com dois cliques, oferecer "Instalar o app" e avisar quando sair uma versão nova.
 
@@ -14,7 +14,7 @@ Tarefa: Completar o manifesto, abrir arquivos do app com dois cliques, oferecer 
 - Conferir o suporte atual de `file_handlers`, `launchQueue`, `beforeinstallprompt` e `shortcuts` em cada navegador. Apresentar o plano e aguardar aprovação.
 
 ## 2. Manifesto
-- Descrição atual do app (nome LLBY, sem prometer o que o app não faz), `shortcuts` (por exemplo, abrir progresso e Revisar), `screenshots` para a janela de instalação.
+- Descrição atual do app (nome SkillHNotes, sem prometer o que o app não faz), `shortcuts` (por exemplo, abrir progresso e Revisar), `screenshots` para a janela de instalação.
 - `file_handlers` para os arquivos do app (.json do Caderno e do progresso, .pdf e .epub): com o app instalado no Chrome ou no Edge, um duplo clique abre o arquivo no app pela `launchQueue`, com a mesma validação da tela Revisar. Navegadores sem suporte continuam abrindo pelo botão de arquivo.
 
 ## 3. "Instalar o app"

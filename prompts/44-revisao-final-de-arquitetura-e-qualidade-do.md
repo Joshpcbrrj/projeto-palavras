@@ -5,7 +5,7 @@
 ```txt
 Escopo: revisão e refatoração sem mudar o comportamento, mais a lista do que muda de nome. Fica para depois: renomear (46).
 
-Contexto: Projeto "Aprendendo Palavras", antes da validação manual (Prompt 45) e do rebrand para LLBY (Prompt 46). Decisões 3 e 25. A base de qualidade já foi feita no Prompt 15 (i18n por idioma, diálogo único, lógica fora das telas, testes mais rápidos, limite de cobertura revisto). Este prompt é a revisão final, sobre o código que cresceu desde então, e prepara o rebrand.
+Contexto: Projeto "Aprendendo Palavras", antes da validação manual (Prompt 45) e do rebrand para SkillHNotes (Prompt 46). Decisões 3 e 25. A base de qualidade já foi feita no Prompt 15 (i18n por idioma, diálogo único, lógica fora das telas, testes mais rápidos, limite de cobertura revisto). Este prompt é a revisão final, sobre o código que cresceu desde então, e prepara o rebrand.
 
 Tarefa: Diagnosticar a divisão do projeto e a qualidade do código, propor melhorias e, depois da aprovação, aplicá-las sem mudar o comportamento.
 

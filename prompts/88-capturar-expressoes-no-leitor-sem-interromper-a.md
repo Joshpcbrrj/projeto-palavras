@@ -5,7 +5,7 @@
 ```txt
 Escopo: capturar expressões de várias palavras, com a frase e uma nota opcional, no leitor de Textos. Fica fora: significado automático, API de dicionário, tradução de conteúdo.
 
-Contexto: Projeto LLBY. O leitor já captura palavras com a frase de origem (D5), abre links de dicionário (D3) e oferece "Estudar palavras capturadas". As capturas viajam no pacote do material e na lição de Texto do Caderno. O glossário (Prompt 71) mostra os itens do Caderno.
+Contexto: Projeto SkillHNotes. O leitor já captura palavras com a frase de origem (D5), abre links de dicionário (D3) e oferece "Estudar palavras capturadas". As capturas viajam no pacote do material e na lição de Texto do Caderno. O glossário (Prompt 71) mostra os itens do Caderno.
 
 Tarefa: Permitir capturar uma expressão inteira e anotar o significado sem parar a leitura.
 

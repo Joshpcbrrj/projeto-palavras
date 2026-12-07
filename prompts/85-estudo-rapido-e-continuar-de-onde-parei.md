@@ -5,7 +5,7 @@
 ```txt
 Escopo: (1) estudo rápido: uma rodada curta com itens das lições atrasadas e de hoje, para a fila do banco ou o ônibus; (2) continuar de onde parei: a posição do último estudo vai no arquivo baixado e o app oferece retomar. Fica fora: guardar a posição no navegador e mudar a etapa das lições pela rodada rápida.
 
-Contexto: Projeto LLBY. Decisões 9, 23, 37, 44 e 45. Os Prompts 64 a 84 já estão concluídos: a fila do dia (81) junta as revisões dos Cadernos abertos. No dia a dia, muitas vezes só há cinco minutos, e quem fecha o navegador no meio de uma lição quer voltar ao mesmo ponto.
+Contexto: Projeto SkillHNotes. Decisões 9, 23, 37, 44 e 45. Os Prompts 64 a 84 já estão concluídos: a fila do dia (81) junta as revisões dos Cadernos abertos. No dia a dia, muitas vezes só há cinco minutos, e quem fecha o navegador no meio de uma lição quer voltar ao mesmo ponto.
 
 Tarefa: Criar o estudo rápido e o continuar de onde parei.
 

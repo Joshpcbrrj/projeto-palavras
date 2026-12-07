@@ -218,7 +218,7 @@ flowchart LR
 | P17 | Camadas do texto: forma latina em cima de toda escrita não latina, tradução embaixo de cada linha em sombra, botões para ligar e desligar (modo escuta) e as mesmas camadas no PDF e no EPUB | Planejada (Prompt 39, Decisões 41 e 42) |
 | TTS | Prova de conceito das vozes em outros idiomas e decisão (seção 8) | Planejada (Prompts 41 e 42) |
 | Q3 | Revisão de arquitetura e qualidade do código | Planejada (base no Prompt 15 e revisão final no Prompt 44, antes de Q1) |
-| Q1 | Rebrand para LLBY e formato final | Planejada (Prompts 46 e 47, juntos na 4.0.0 pela branch `release/4.0.0`; READMEs no Prompt 50) |
+| Q1 | Rebrand para SkillHNotes e formato final | Planejada (Prompts 46 e 47, juntos na 4.0.0 pela branch `release/4.0.0`; READMEs no Prompt 50) |
 | Q2 | Identificadores em inglês, sem mudar os formatos | Planejada (Prompt 16, Decisão 34) |
 | Q4 | CI: cobertura das linhas novas em cada PR, CodeQL e revisão de dependências | Planejada (Prompt 17) |
 | Q5 | CI: testes em navegador real (Chromium, Firefox e WebKit), acessibilidade e EPUBCheck | Planejada (Prompt 18) |
@@ -315,10 +315,10 @@ flowchart LR
 
 ## Fase Q — Identidade e padronização
 
-**Decisão (03/12/2026):** o dono do projeto aprovou o rebrand para LLBY — Learning Language By Yourself, com os identificadores do código em inglês. A ordem era Q3, depois Q1 e Q2 juntos, perto do fim da rodada (Decisão 25); a Decisão 34 antecipou o Q2 para o Prompt 16 e manteve o Q1 perto do fim: depois da validação manual e antes da documentação técnica, do guia de uso e da versão instalável. Até lá, o app mantém o nome "Aprendendo Palavras" e os nomes novos continuam em português.
+**Decisão (03/12/2026):** o dono do projeto aprovou o rebrand para LLBY — Learning Language By Yourself, com os identificadores do código em inglês. A ordem era Q3, depois Q1 e Q2 juntos, perto do fim da rodada (Decisão 25); a Decisão 34 antecipou o Q2 para o Prompt 16 e manteve o Q1 perto do fim: depois da validação manual e antes da documentação técnica, do guia de uso e da versão instalável. Até lá, o app mantém o nome "Aprendendo Palavras" e os nomes novos continuam em português. _(Nome substituído por SkillHNotes na Decisão 47, de 07/12/2026.)_
 
 - [ ] **Q3 — Revisão de arquitetura e qualidade do código.** Base de qualidade no Prompt 15 (módulos testáveis das telas, testes e cobertura) e revisão final no Prompt 44. Antes do rebrand: mapear o projeto (`/cartographer:map`), avaliar a divisão em módulos e a qualidade do código segundo padrões atuais, e reorganizar sem mudar o comportamento. A auditoria completa (`/cartographer:audit`) só com aprovação, porque consome muitos recursos.
-- [ ] **Q1 — Rebrand para LLBY.** Trocar o nome do app na interface, no manifesto, no README e na documentação. O `APP.id` muda o marcador do pacote; arquivos com o marcador antigo não são lidos (sem compatibilidade com formatos antigos). Prompt 46, junto com o formato final do Caderno (v2); a remoção da leitura dos formatos antigos (Prompt 47) sai na mesma versão 4.0.0, pela branch `release/4.0.0` (Decisão 34). Os três READMEs (inglês, português e espanhol) e o histórico do projeto ficam no Prompt 50.
+- [ ] **Q1 — Rebrand para SkillHNotes.** Trocar o nome do app na interface, no manifesto, no README e na documentação. O `APP.id` muda o marcador do pacote; arquivos com o marcador antigo não são lidos (sem compatibilidade com formatos antigos). Prompt 46, junto com o formato final do Caderno (v2); a remoção da leitura dos formatos antigos (Prompt 47) sai na mesma versão 4.0.0, pela branch `release/4.0.0` (Decisão 34). Os três READMEs (inglês, português e espanhol) e o histórico do projeto ficam no Prompt 50.
 - [ ] **Q4 — CI: segurança e cobertura de cada PR (Prompt 17, Decisão 30).** Codecov também nos PRs, com meta para as linhas novas; CodeQL; revisão de dependências; teste das versões de todas as bibliotecas da CDN; `concurrency` e `timeout-minutes` no workflow. Os alertas de segurança do Dependabot e as verificações exigidas no ruleset são ligados pelo dono do projeto.
 - [ ] **Q5 — CI: testes em navegador real e validação dos arquivos (Prompt 18, Decisão 30).** Testes de ponta a ponta (Playwright, dependência nova com justificativa) em Chromium, Firefox e WebKit, no computador e no celular, com verificação de acessibilidade (axe) e do service worker; EPUBCheck na CI para os EPUBs gerados por script. Não substituem a validação em aparelhos reais (Prompt 45).
 - [ ] **Q2 — Identificadores em inglês (Prompt 16, Decisão 34).** Sem mudar os formatos (campos e marcadores mudam no Q1). Atualizar a convenção do `CONTRIBUTING.md` e do `CLAUDE.md` e traduzir funções, variáveis e arquivos, sem camada de compatibilidade com os nomes antigos.
@@ -341,7 +341,7 @@ flowchart LR
 **Decisão 28 (05/12/2026), alterada pela Decisão 34:** o site continua sendo o app principal, e a única versão instalável é o próprio site instalado pelo navegador, sem custo e sem promessa de uso offline.
 
 - [ ] **T1 — App pelo navegador (Prompt 54).** Manifesto completo, abrir os arquivos do app com dois cliques (`file_handlers`), botão "Instalar o app" onde o navegador oferece e aviso "Versão X lançada. Clique para atualizar." quando o service worker de uma versão nova estiver pronto, com confirmação se houver alterações não baixadas. O `skipWaiting()` sai do evento install: a versão nova espera e só assume quando a pessoa clica (mensagem `SKIP_WAITING`), com recarga no `controllerchange`.
-- **T2 — Instalador Electron para Windows e Linux:** removida pela Decisão 34. O LLBY fica só no navegador; no computador, vale o site instalado (T1). A porta `js/platform/` e o `scripts/package/` passam para a rodada de extensões (Prompt 57).
+- **T2 — Instalador Electron para Windows e Linux:** removida pela Decisão 34. O SkillHNotes fica só no navegador; no computador, vale o site instalado (T1). A porta `js/platform/` e o `scripts/package/` passam para a rodada de extensões (Prompt 57).
 - **T3 — Atualização automática e lançamento por tag:** removida pela Decisão 34. O lançamento por tag nasce com a extensão (Prompt 59).
 
 ## Fase S — Bibliotecas de PDF e compatibilidade com navegadores
@@ -369,7 +369,7 @@ flowchart LR
 - Promessa de funcionamento offline da aplicação ou do TTS (princípio 6).
 - Extensões de navegador nesta rodada. Ficam para a próxima, no `PLANO-EXTENSOES.md`, que começa no Prompt 56, depois do Prompt 55.
 - Glossário, estatísticas novas, gravação da própria voz, revisão adaptativa (FSRS) e contrato dos formatos. Ficam para a rodada seguinte às extensões, no `PLANO-APRENDIZAGEM.md` (Prompts 64 a 89, Decisão 33). Persistência no navegador (IndexedDB) continua fora em qualquer rodada.
-- App para celular. O LLBY é para estudar no navegador; no celular, vale o site instalado pelo navegador (Prompt 54).
+- App para celular. O SkillHNotes é para estudar no navegador; no celular, vale o site instalado pelo navegador (Prompt 54).
 
 ## 6. Ordem de execução
 

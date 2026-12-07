@@ -5,7 +5,7 @@
 ```txt
 Escopo: (1) modo karaokê: com uma letra em .lrc, cada verso acende no tempo da música original, que a pessoa toca no player dela; (2) diálogo com duas vozes: em legendas e roteiros com falas marcadas, cada personagem ganha uma voz diferente. Fica fora: tocar, baixar ou sincronizar o áudio original dentro do app e reconhecimento de fala.
 
-Contexto: Projeto LLBY. Decisões 37, 39, 41, 42 e 43. Os Prompts 64 a 77 já estão concluídos. O Prompt 35 já lê letras .lrc com o tempo de cada verso e legendas SRT e VTT com o tempo de cada fala, e o Prompt 39 mostra as camadas do texto (forma latina, original e tradução). Quem estuda com música quer cantar junto no ritmo certo; quem estuda com filmes e diálogos entende melhor quando cada personagem tem uma voz.
+Contexto: Projeto SkillHNotes. Decisões 37, 39, 41, 42 e 43. Os Prompts 64 a 77 já estão concluídos. O Prompt 35 já lê letras .lrc com o tempo de cada verso e legendas SRT e VTT com o tempo de cada fala, e o Prompt 39 mostra as camadas do texto (forma latina, original e tradução). Quem estuda com música quer cantar junto no ritmo certo; quem estuda com filmes e diálogos entende melhor quando cada personagem tem uma voz.
 
 Tarefa: Criar o modo karaokê e o diálogo com duas vozes, reaproveitando os tempos e as falas que o app já lê.
 

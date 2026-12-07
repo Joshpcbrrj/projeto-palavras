@@ -5,7 +5,7 @@
 ```txt
 Escopo: (1) adiar uma lição ou as de hoje para amanhã ou para uma data; (2) modo férias: empurrar todas as datas de um Caderno em N dias, sem quebrar a sequência de estudo. Fica fora: mudar a escada de revisão e apagar o histórico.
 
-Contexto: Projeto LLBY. Decisões 9, 21, 37, 44 e 45. Os Prompts 64 a 82 já estão concluídos. O Gerenciar já muda a data de revisão de uma lição (`definirDataRevisao`, Prompt 24), e a sequência de estudo zera quando um dia passa sem estudo. A vida acontece: uma viagem, uma semana de provas, um dia doente. A pessoa decide quando estudar, e o app não pune uma pausa avisada. Easter egg: o Brainiac de _Super Choque_ diria que adiar só atrasa o inevitável; aqui, a revisão espera por você.
+Contexto: Projeto SkillHNotes. Decisões 9, 21, 37, 44 e 45. Os Prompts 64 a 82 já estão concluídos. O Gerenciar já muda a data de revisão de uma lição (`definirDataRevisao`, Prompt 24), e a sequência de estudo zera quando um dia passa sem estudo. A vida acontece: uma viagem, uma semana de provas, um dia doente. A pessoa decide quando estudar, e o app não pune uma pausa avisada. Easter egg: o Brainiac de _Super Choque_ diria que adiar só atrasa o inevitável; aqui, a revisão espera por você.
 
 Tarefa: Criar o adiar e o modo férias.
 

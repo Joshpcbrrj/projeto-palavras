@@ -5,7 +5,7 @@
 ```txt
 Escopo: arquivos do guia, documentação e fechamento do plano, sem funcionalidade nova.
 
-Contexto: Projeto LLBY. Os Prompts 0 a 54 estão concluídos, inclusive a instalação pelo navegador (54). É a "Última etapa" da seção 6 do PLANO-DE-MELHORIAS.md e o item M5 da seção 8, e o último prompt desta rodada: a próxima (PLANO-EXTENSOES.md) começa no Prompt 56 e não entra aqui.
+Contexto: Projeto SkillHNotes. Os Prompts 0 a 54 estão concluídos, inclusive a instalação pelo navegador (54). É a "Última etapa" da seção 6 do PLANO-DE-MELHORIAS.md e o item M5 da seção 8, e o último prompt desta rodada: a próxima (PLANO-EXTENSOES.md) começa no Prompt 56 e não entra aqui.
 
 Tarefa: Gerar de uma vez os arquivos finais do guia de uso, revisar toda a documentação contra o app real e fechar o plano desta rodada.
 

@@ -5,7 +5,7 @@
 ```txt
 Escopo: estrutura e inglês da documentação técnica. Fica para depois: português e espanhol (49) e READMEs (50).
 
-Contexto: Projeto LLBY. Decisão 26. O nome, os identificadores e o formato dos arquivos são os finais (Prompts 46 e 47). O projeto é aberto: a documentação técnica é para quem chega ao repositório e quer entender, estudar ou contribuir com PRs. Ela fica em docs/, em três idiomas (inglês, português e espanhol), com o inglês como fonte; as traduções são o Prompt 49. O guia de uso para quem estuda é outra coisa (Prompts 51 e 52).
+Contexto: Projeto SkillHNotes. Decisão 26. O nome, os identificadores e o formato dos arquivos são os finais (Prompts 46 e 47). O projeto é aberto: a documentação técnica é para quem chega ao repositório e quer entender, estudar ou contribuir com PRs. Ela fica em docs/, em três idiomas (inglês, português e espanhol), com o inglês como fonte; as traduções são o Prompt 49. O guia de uso para quem estuda é outra coisa (Prompts 51 e 52).
 
 Tarefa: Criar a estrutura da documentação técnica em docs/, escrever o conteúdo em inglês e levar para ela a documentação técnica que hoje fica solta em docs/.
 

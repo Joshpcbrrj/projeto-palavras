@@ -5,7 +5,7 @@
 ```txt
 Escopo: só documentação. Fica para depois: tudo o que é código (65 a 88).
 
-Contexto: Projeto LLBY (PWA estático para estudar no navegador, sem backend, sem conta). As rodadas anteriores terminaram: os Prompts 0 a 55 (nomes em inglês, rebrand, formato final, documentação técnica em três idiomas, guia de uso, instalação) e 56 a 63 (extensões para Chrome, Edge e Firefox) estão mesclados. Esta rodada nasceu de uma avaliação externa feita por outra IA em 05/12/2026, conferida contra o código e as Decisões no PLANO-APRENDIZAGEM.md, que tem a tabela de avaliação, os princípios, as decisões A1 a A8 e os Prompts 65 a 89.
+Contexto: Projeto SkillHNotes (PWA estático para estudar no navegador, sem backend, sem conta). As rodadas anteriores terminaram: os Prompts 0 a 55 (nomes em inglês, rebrand, formato final, documentação técnica em três idiomas, guia de uso, instalação) e 56 a 63 (extensões para Chrome, Edge e Firefox) estão mesclados. Esta rodada nasceu de uma avaliação externa feita por outra IA em 05/12/2026, conferida contra o código e as Decisões no PLANO-APRENDIZAGEM.md, que tem a tabela de avaliação, os princípios, as decisões A1 a A8 e os Prompts 65 a 89.
 
 Tarefa: Conferir as pré-condições, confrontar o PLANO-APRENDIZAGEM.md (na raiz desde a 3.24.3) com o app como está agora, conferir as decisões com o dono do projeto e deixar o plano e os Prompts 65 a 89 prontos para executar.
 

@@ -5,7 +5,7 @@
 ```txt
 Escopo: validar, registrar e fechar a rodada, sem funcionalidade nova. Defeito encontrado vira PR fix/... próprio.
 
-Contexto: Projeto LLBY. PLANO-EXTENSOES.md, seções 5 e 11. O site e a extensão (Chrome, Edge e Firefox) estão publicados ou prontos para publicar (Prompts 56 a 62). O contrato entre eles são os arquivos: o JSON do Caderno e o do progresso.
+Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 5 e 11. O site e a extensão (Chrome, Edge e Firefox) estão publicados ou prontos para publicar (Prompts 56 a 62). O contrato entre eles são os arquivos: o JSON do Caderno e o do progresso.
 
 Tarefa: Conferir, em navegadores e aparelhos reais, que o estudo passa de um lugar para outro pelos arquivos, revisar a documentação desta rodada e fechar o plano.
 
@@ -16,7 +16,7 @@ Executar com o dono do projeto e registrar em docs/<idioma>/manual-validation.md
 - Versão mais antiga aberta depois da mais nova (aviso) e arquivo de formato mais novo numa extensão antiga (mensagem para atualizar).
 - Agenda e notificações com o navegador fechado, suspenso e reiniciado.
 - Calendário (.ics) importado de novo depois de uma revisão, em cada aplicativo de calendário testado.
-- "Estudar com o LLBY" numa página qualquer e a janela rápida com texto digitado.
+- "Estudar com o SkillHNotes" numa página qualquer e a janela rápida com texto digitado.
 - Voz, MP3, PDF, EPUB e Caderno no painel lateral (fluxos do Prompt 45).
 
 ## 2. Documentação

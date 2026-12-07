@@ -5,7 +5,7 @@
 ```txt
 Escopo: prova isolada e relatório, sem tocar no app. Fica para depois: integração ou encerramento (70).
 
-Contexto: Projeto LLBY. Decisão A5. O Caderno usa a escada 1, 3, 7, 14, 30 e 60 dias, por lição: "Lembrei" avança a etapa e "Preciso rever" volta para 1 dia. O FSRS ajusta os intervalos pelo histórico de lembrança. Desde o Prompt 67 existe o histórico de revisões por lição. A decisão (A5) é usar só duas notas, para manter os termos da revisão.
+Contexto: Projeto SkillHNotes. Decisão A5. O Caderno usa a escada 1, 3, 7, 14, 30 e 60 dias, por lição: "Lembrei" avança a etapa e "Preciso rever" volta para 1 dia. O FSRS ajusta os intervalos pelo histórico de lembrança. Desde o Prompt 67 existe o histórico de revisões por lição. A decisão (A5) é usar só duas notas, para manter os termos da revisão.
 
 Tarefa: Comparar a escada atual com o FSRS em simulação, com critérios escritos antes, e entregar um relatório para a decisão do dono do projeto.
 

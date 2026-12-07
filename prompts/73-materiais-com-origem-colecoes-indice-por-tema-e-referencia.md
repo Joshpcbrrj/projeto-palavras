@@ -5,7 +5,7 @@
 ```txt
 Escopo: organizar no Caderno os materiais com origem: campo "Parte", coleções no Gerenciar, índice na ordem e por tema no app, no PDF e no EPUB, linha de referência e "Palavras do material". Fica fora: buscar dados de obras na internet.
 
-Contexto: Projeto LLBY. Decisões 37 e 38. Os Prompts 34 a 36 criaram o material com origem (letras, poemas, livros, filmes, séries, vídeos, discursos, textos da pessoa e outras origens), e os Prompts 71 e 72 criaram o glossário do Caderno. O formato final (Prompt 46) já guarda a origem. Com muitas lições, a pessoa quer achar tudo o que estudou de um livro ou de um artista e ver o Caderno agrupado por tema.
+Contexto: Projeto SkillHNotes. Decisões 37 e 38. Os Prompts 34 a 36 criaram o material com origem (letras, poemas, livros, filmes, séries, vídeos, discursos, textos da pessoa e outras origens), e os Prompts 71 e 72 criaram o glossário do Caderno. O formato final (Prompt 46) já guarda a origem. Com muitas lições, a pessoa quer achar tudo o que estudou de um livro ou de um artista e ver o Caderno agrupado por tema.
 
 Tarefa: Organizar o Caderno pela origem dos materiais, sem mudar a ordem das lições.
 

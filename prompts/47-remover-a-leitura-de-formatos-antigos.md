@@ -5,7 +5,7 @@
 ```txt
 Escopo: remover a leitura de formatos antigos e as mensagens de versão anterior.
 
-Contexto: Projeto LLBY (PWA estático, sem backend). Decisão 34: este prompt e o rebrand (Prompt 46) saem juntos, na mesma versão 4.0.0, pela branch `release/4.0.0`. Ele roda depois do rebrand, porque o formato final dos arquivos só fica definido depois dele, e antes da documentação técnica, dos READMEs, do guia de uso e dos vídeos (Decisão 16). Siga o CLAUDE.md da raiz.
+Contexto: Projeto SkillHNotes (PWA estático, sem backend). Decisão 34: este prompt e o rebrand (Prompt 46) saem juntos, na mesma versão 4.0.0, pela branch `release/4.0.0`. Ele roda depois do rebrand, porque o formato final dos arquivos só fica definido depois dele, e antes da documentação técnica, dos READMEs, do guia de uso e dos vídeos (Decisão 16). Siga o CLAUDE.md da raiz.
 
 Tarefa: Fazer o app aceitar apenas os arquivos gerados pelo formato atual. Formatos antigos deixam de ser lidos e recebem uma mensagem clara.
 

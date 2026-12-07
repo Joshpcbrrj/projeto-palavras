@@ -5,7 +5,7 @@
 ```txt
 Escopo: traduções da documentação técnica e o teste das três pastas.
 
-Contexto: Projeto LLBY. Decisão 26. O Prompt 48 criou a documentação técnica em inglês (fonte) em docs/en/.
+Contexto: Projeto SkillHNotes. Decisão 26. O Prompt 48 criou a documentação técnica em inglês (fonte) em docs/en/.
 
 Tarefa: Traduzir a documentação técnica para português (docs/pt-BR/) e espanhol (docs/es/) e criar o teste que mantém as três pastas iguais.
 

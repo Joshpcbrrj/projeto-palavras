@@ -5,7 +5,7 @@
 ```txt
 Escopo: gravar, ouvir e comparar a própria voz, só na memória, com download opcional em MP3 (Decisão A7). Fica fora: reconhecimento de fala e nota de pronúncia.
 
-Contexto: Projeto LLBY. O shadowing existe no leitor de Textos e no modo Frases, e entra na revisão do Caderno (Prompt 22). O MP3 é gerado num Worker com o encoder que já existe. O site não guarda nada, e nenhum áudio sai do aparelho.
+Contexto: Projeto SkillHNotes. O shadowing existe no leitor de Textos e no modo Frases, e entra na revisão do Caderno (Prompt 22). O MP3 é gerado num Worker com o encoder que já existe. O site não guarda nada, e nenhum áudio sai do aparelho.
 
 Tarefa: Permitir que a pessoa grave a própria repetição de uma frase, ouça e compare com a voz do app.
 

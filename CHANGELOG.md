@@ -3,6 +3,13 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.11] - 2026-12-07
+
+### Documentação
+
+- Nome do app: **SkillHNotes**, com H maiúsculo, no lugar de LLBY (Decisão 47). O Prompt 46 passa a se chamar "Rebrand para SkillHNotes e formato final" (arquivo renomeado), e os prompts pendentes, os planos e o `CLAUDE.md` foram atualizados. O CHANGELOG, os prompts feitos e as decisões anteriores ficam como foram escritos.
+- Nova visão em desenvolvimento iterativo (Decisão 48): rodada de planejamento em `prompts/planejamento/`, antes do Prompt 14, com cinco prompts (auditoria e diagnóstico, decisões do dono, arquitetura e princípios, primeiras etapas e o ciclo de validar e replanejar). Os documentos da visão vindos do Notion ficam em `prompts/planejamento/contexto/`, com o levantamento dos conflitos com as regras atuais e das ideias que já têm prompt na fila. Os prompts que nascerem do planejamento formam a série E.
+
 ## [3.24.10] - 2026-12-05
 
 ### Documentação

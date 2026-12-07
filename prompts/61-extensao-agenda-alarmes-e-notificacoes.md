@@ -5,7 +5,7 @@
 ```txt
 Escopo: agenda opcional sem conteúdo, alarmes e notificações. Fica para depois: avisos e lojas (62).
 
-Contexto: Projeto LLBY. PLANO-EXTENSOES.md, seções 3, 5 e 7, e decisão D1: agenda local opcional, sem conteúdo, desligada por padrão, em `storage.local` (nunca `storage.sync`).
+Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 3, 5 e 7, e decisão D1: agenda local opcional, sem conteúdo, desligada por padrão, em `storage.local` (nunca `storage.sync`).
 
 Tarefa: Guardar, se a pessoa ligar, só a agenda das revisões no navegador e avisar no horário escolhido quando houver lições atrasadas ou para hoje.
 

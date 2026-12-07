@@ -5,7 +5,7 @@
 ```txt
 Escopo: um modo de revisão em que a pessoa ouve o item, tenta lembrar o significado e só depois vê a resposta. Se a escuta ativa já fizer isso, só registrar o encerramento.
 
-Contexto: Projeto LLBY. A análise externa sugeriu ligar listening e memória. A escuta ativa já toca o item e revela o texto; falta saber se revela o significado. A revisão do Caderno usa os modos de estudo (Decisão 23), com "Entendi" e "Revisar".
+Contexto: Projeto SkillHNotes. A análise externa sugeriu ligar listening e memória. A escuta ativa já toca o item e revela o texto; falta saber se revela o significado. A revisão do Caderno usa os modos de estudo (Decisão 23), com "Entendi" e "Revisar".
 
 Tarefa: Conferir a escuta ativa e, se for o caso, criar o modo "Ouvir e lembrar".
 

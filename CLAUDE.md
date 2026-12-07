@@ -1,6 +1,6 @@
 # CLAUDE.md — Aprendendo Palavras
 
-"Aprendendo Palavras" é o nome atual; o app passa a se chamar LLBY no rebrand (Prompt 46). Os prompts já usam LLBY. PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, sem conta e sem etapa de build. O conteúdo do usuário nunca sai do navegador. Documentação completa: `README.md`, `CONTRIBUTING.md`, `PLANO-DE-MELHORIAS.md`, `DECISOES.md`, `PLANO-EXTENSOES.md`, `PLANO-APRENDIZAGEM.md`, `prompts/README.md`, `docs/ARQUITETURA.md` e os formatos em `docs/` (`FORMATO-PDF.md`, `FORMATO-EPUB.md`, `FORMATO-CADERNO.md` e `FORMATO-PROGRESSO.md`).
+"Aprendendo Palavras" é o nome atual; o app passa a se chamar SkillHNotes no rebrand (Prompt 46). Os prompts já usam SkillHNotes. PWA estático de estudo de palavras, frases e textos com áudio. Sem backend, sem conta e sem etapa de build. O conteúdo do usuário nunca sai do navegador. Documentação completa: `README.md`, `CONTRIBUTING.md`, `PLANO-DE-MELHORIAS.md`, `DECISOES.md`, `PLANO-EXTENSOES.md`, `PLANO-APRENDIZAGEM.md`, `prompts/README.md`, `prompts/planejamento/README.md`, `docs/ARQUITETURA.md` e os formatos em `docs/` (`FORMATO-PDF.md`, `FORMATO-EPUB.md`, `FORMATO-CADERNO.md` e `FORMATO-PROGRESSO.md`).
 
 O GitHub Pages publica a raiz da `main` direto, sem etapa de deploy: tudo o que entra na `main` vai para o site.
 
@@ -61,8 +61,9 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 ## Plano de trabalho
 
 - **Prompts e decisões (Decisão 34):** o repositório é a única fonte. Cada prompt é um arquivo em `prompts/` (o número é a ordem de execução; contrato de execução e lista em `prompts/README.md`), e as decisões ficam em `DECISOES.md`. Para executar: `Execute o prompt prompts/NN-nome.md`. O PR de cada prompt marca a caixa "Feito" do próprio arquivo. O Notion guarda só a lista de conferência do dono do projeto.
+- **Nova visão (Decisão 48):** antes do Prompt 14, a rodada de planejamento em `prompts/planejamento/` (01 a 04; o ciclo 05 depois de cada etapa), em desenvolvimento iterativo: detalhar só as próximas etapas e atualizar o `PLANO-EVOLUCAO.md` (criado no planejamento 03) a cada ciclo. Os documentos em `prompts/planejamento/contexto/` são propostas, não requisitos; até virarem decisão, valem as regras deste arquivo.
 - **Lançamento 4.0.0:** os Prompts 46 (rebrand e formato final) e 47 (remover a leitura dos formatos antigos) abrem PR contra a branch `release/4.0.0`, que vai para a `main` num PR só.
-- O LLBY é só para o navegador: site, site instalado (Prompt 54) e extensões. Não há app de computador (Decisão 34) nem app para celular neste projeto.
+- O SkillHNotes é só para o navegador: site, site instalado (Prompt 54) e extensões. Não há app de computador (Decisão 34) nem app para celular neste projeto.
 - `PLANO-EXTENSOES.md` é o plano da próxima rodada: extensões para Chrome, Edge e Firefox (Prompts 56 a 63). Não implementar nada dele antes de o Prompt 55 estar mesclado.
 - `PLANO-APRENDIZAGEM.md` é o plano da rodada seguinte: melhorias de aprendizagem a partir de uma análise externa (Prompts 64 a 89, Decisão 33; os Prompts 73 a 85 vêm das Decisões 38, 39, 43 e 45). Não implementar nada dele antes de o Prompt 63 estar mesclado. Até o Prompt 64, vale a regra atual de formatos (sem migração); a leitura da versão anterior do Caderno e do progresso só entra a partir do formato final, pelo Prompt 65.
 - Seguir `PLANO-DE-MELHORIAS.md`. Marcar `[x]` só o que foi comprovado por teste ou verificação; itens que dependem de aparelhos reais ou de decisão continuam `[ ]`.

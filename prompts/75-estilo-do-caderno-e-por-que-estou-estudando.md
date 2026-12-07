@@ -5,7 +5,7 @@
 ```txt
 Escopo: deixar a pessoa escolher a cor de destaque e o título da capa do Caderno e escrever uma nota "Por que estou estudando", no app, no PDF e no EPUB. Fica fora: fontes e imagens baixadas da internet, temas completos e editor de layout.
 
-Contexto: Projeto LLBY. Decisões 37 (estilo: o material tem a cara de quem estuda) e 39. Os Prompts 64 a 74 já estão concluídos: o formato final tem contrato (JSON Schema e arquivos de referência, Prompt 65) e aceita a versão anterior. Hoje todo Caderno sai com as mesmas cores e um título automático. Uma nota com o motivo do estudo ajuda a manter a vontade de voltar.
+Contexto: Projeto SkillHNotes. Decisões 37 (estilo: o material tem a cara de quem estuda) e 39. Os Prompts 64 a 74 já estão concluídos: o formato final tem contrato (JSON Schema e arquivos de referência, Prompt 65) e aceita a versão anterior. Hoje todo Caderno sai com as mesmas cores e um título automático. Uma nota com o motivo do estudo ajuda a manter a vontade de voltar.
 
 Tarefa: Personalizar o Caderno com cor, título da capa e motivo do estudo, sem perder a legibilidade.
 
