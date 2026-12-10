@@ -3,6 +3,13 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Documentação
+
+- Planejamento 03 (arquitetura e princípios): novo `PLANO-EVOLUCAO.md`, com os princípios da nova visão, a arquitetura-alvo, o modelo de dados (tipos de Caderno e de lição, modo de revisão, "Estudar esta lição", etiquetas, campos por tipo, notas com links internos e discografia, lado a lado com o Caderno v1 e a proposta da v2) e a direção visual para o redesign. O relatório fica em `prompts/planejamento/saidas/03-arquitetura.md`, com o impacto do rebrand e os ajustes que o planejamento 04 leva aos Prompts 14, 20, 34 a 36, 39, 43, 46 e 65.
+- Decisão 64: fora do tipo Idiomas, cada lição tem o próprio idioma.
+
 ## [3.24.13] - 2026-12-10
 
 ### Documentação

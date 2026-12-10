@@ -1,6 +1,6 @@
 # PLANEJAMENTO 03 — Arquitetura e princípios
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: definir a arquitetura-alvo, o modelo de dados e os princípios que todas as etapas seguem, e criar o PLANO-EVOLUCAO.md. Sem código e sem prompts de implementação (04). Arquivos que este prompt grava: PLANO-EVOLUCAO.md e prompts/planejamento/saidas/03-arquitetura.md.
