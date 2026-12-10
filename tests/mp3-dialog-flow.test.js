@@ -224,6 +224,8 @@ describe('fluxo de exportação MP3', () => {
     dialogo.querySelector('#mp3Gerar').click();
     await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
 
+    // O clique não pode chegar ao motor como "dispositivo": o Worker não clona um evento.
+    expect(mocks.criarMotor).toHaveBeenLastCalledWith();
     expect(mocks.gerarMp3.mock.calls[0][1]).toMatchObject({
       vozes: [settings.get('mp3').vozKokoro, settings.get('mp3').vozKokoro2],
       repeticoes: 1,
