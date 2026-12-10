@@ -4,6 +4,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.js'],
+    // Um jsdom por worker, com isolamento por arquivo: a suíte cai de ~52 s para ~21 s.
+    pool: 'vmThreads',
+    setupFiles: ['./tests/setup.js'],
     restoreMocks: true,
     coverage: {
       provider: 'v8',
