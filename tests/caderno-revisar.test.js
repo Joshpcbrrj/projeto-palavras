@@ -2,6 +2,7 @@
  * Tela "Revisar arquivo": o Caderno aberto pelo JSON, pelo PDF ou pelo EPUB aparece numa
  * lista própria, separada dos materiais avulsos.
  */
+import { montarTela } from './helpers/telas.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -71,7 +72,7 @@ beforeEach(() => {
   vi.spyOn(toast, 'aviso').mockImplementation(() => {});
   raiz = document.createElement('div');
   document.body.append(raiz);
-  new ReviewScreen().montar(raiz);
+  montarTela(new ReviewScreen(), raiz);
 });
 
 afterEach(() => {
@@ -309,7 +310,7 @@ describe('Cadernos abertos', () => {
       raiz.remove();
       raiz = document.createElement('div');
       document.body.append(raiz);
-      new ReviewScreen().montar(raiz);
+      montarTela(new ReviewScreen(), raiz);
       conferir();
     });
 

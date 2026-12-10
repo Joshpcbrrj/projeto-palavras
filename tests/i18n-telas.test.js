@@ -4,6 +4,7 @@
  * tradução é em cirílico); a paridade de chaves estende o resultado aos demais idiomas.
  * O material do usuário usa o marcador "zzq" e não conta.
  */
+import { montarTela } from './helpers/telas.js';
 import { readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -78,7 +79,7 @@ function montar(nova) {
   document.body.innerHTML = '<main id="app"></main>';
   raiz = $('#app');
   tela = nova;
-  tela.montar(raiz);
+  montarTela(tela, raiz);
   return tela;
 }
 

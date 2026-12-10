@@ -2,6 +2,7 @@
  * Tela de texto: editor com tradução alinhada, controles do leitor, repetição
  * A–B, marcações, shadowing, cloze e diálogos. Complementa screens.test.js.
  */
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TextScreen } from '../js/screens/TextScreen.js';
@@ -44,7 +45,7 @@ const tecla = (key, alvo = document.body) =>
 function abrirLeitor(texto, extras = {}) {
   const material = criarPacote({ tipo: 'texto', idioma: 'en-US', texto, revisao: null, ...extras });
   tela = new TextScreen({ material });
-  tela.montar(raiz);
+  montarTela(tela, raiz);
   // Sem voz no jsdom: o leitor não toca de verdade; os testes observam o que foi pedido.
   vi.spyOn(tela.leitor, 'tocar').mockResolvedValue();
   return material;
@@ -60,7 +61,7 @@ function escolherArquivo(nome, conteudo) {
 describe('Texto: editor', () => {
   test('confere a tradução alinhada linha a linha e leva os pares ao leitor', () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     digitar('#textoConteudo', 'Good morning. See you later.');
     expect($('#textoTraducaoStatus').textContent).toContain('Opcional');
 
@@ -88,7 +89,7 @@ describe('Texto: editor', () => {
   test('abre um texto usando o nome do arquivo como título e recusa legendas sem tempo', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     escolherArquivo('Viagem a Lisboa.txt', 'We took the tram.');
     await vi.waitFor(() => expect($('#textoConteudo').value).toBe('We took the tram.'));
@@ -390,7 +391,7 @@ describe('Texto: entradas fora do esperado', () => {
 
   test('sair sem alterações não pede confirmação', () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const evento = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(evento);
     expect(evento.defaultPrevented).toBe(false);

@@ -3,6 +3,7 @@
  * cópia quebrada e no leve sozinho, confirmação com o resumo e a lista das perdas, registro
  * da quebra só para a cópia quebrada, recusa com a mensagem e textos nos oito idiomas.
  */
+import { montarTela } from './helpers/telas.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -67,7 +68,7 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     raiz = document.createElement('div');
     document.body.append(raiz);
-    new ReviewScreen().montar(raiz);
+    montarTela(new ReviewScreen(), raiz);
   });
 
   afterEach(() => {

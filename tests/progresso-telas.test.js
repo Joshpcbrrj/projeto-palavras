@@ -1,3 +1,4 @@
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ baixarArquivo: vi.fn(), confirmarSaida: vi.fn() }));
@@ -72,7 +73,7 @@ function escolherArquivo(conteudo) {
 
 describe('abrir progresso na tela inicial', () => {
   test('o botão abre o seletor de arquivo', () => {
-    new MenuScreen().montar(raiz);
+    montarTela(new MenuScreen(), raiz);
     const clique = vi.spyOn(raiz.querySelector('#arquivoProgresso'), 'click');
     raiz.querySelector('#btnAbrirProgresso').click();
     expect(clique).toHaveBeenCalled();
@@ -83,7 +84,7 @@ describe('abrir progresso na tela inicial', () => {
       dados: dadosFrases,
       sessao: { itens: dadosFrases.itens, indiceAtual: 1, vistos: [0, 1] },
     });
-    new MenuScreen().montar(raiz);
+    montarTela(new MenuScreen(), raiz);
     escolherArquivo(serializarProgresso(progresso));
     await vi.waitFor(() => expect(navegacoes).toHaveLength(1));
     expect(navegacoes[0].rota).toBe('frases');
@@ -93,14 +94,14 @@ describe('abrir progresso na tela inicial', () => {
 
   test('um arquivo inválido é recusado sem trocar de tela', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
-    new MenuScreen().montar(raiz);
+    montarTela(new MenuScreen(), raiz);
     escolherArquivo('{ quebrado');
     await vi.waitFor(() => expect(erro).toHaveBeenCalledWith(MENSAGENS_PROGRESSO.json));
     expect(navegacoes).toHaveLength(0);
   });
 
   test('sem arquivo escolhido, nada acontece', () => {
-    new MenuScreen().montar(raiz);
+    montarTela(new MenuScreen(), raiz);
     const entrada = raiz.querySelector('#arquivoProgresso');
     Object.defineProperty(entrada, 'files', { configurable: true, value: [] });
     entrada.dispatchEvent(new Event('change'));
@@ -135,7 +136,7 @@ describe('progresso nas telas de estudo', () => {
       material: salvo.material,
       retomada: salvo.sessao,
     });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const retomar = raiz.querySelector('#btnRetomar');
     expect(retomar.textContent.replace(/\s+/g, ' ').trim()).toBe(
       '▶ Continuar de onde parou (2 de 3)'
@@ -180,7 +181,7 @@ describe('progresso nas telas de estudo', () => {
       material: salvo.material,
       retomada: salvo.sessao,
     });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('#btnRetomar').click();
     await vi.advanceTimersByTimeAsync(0);
     raiz.querySelector('#btnEncerrar').click();
@@ -200,7 +201,7 @@ describe('progresso nas telas de estudo', () => {
       material: salvo.material,
       retomada: salvo.sessao,
     });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect(raiz.querySelector('#btnRetomar')).toBeNull();
     tela.desmontar();
   });
@@ -214,7 +215,7 @@ describe('progresso nas telas de estudo', () => {
       },
     });
     const tela = new TextScreen({ material: salvo.material, retomada: salvo.sessao });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect(raiz.querySelector('#leitorPosicao').textContent).toBe('Frase 3 de 3');
     expect(raiz.querySelector('#btnEstudarCapturadas').textContent).toContain('(1)');
 
@@ -229,7 +230,7 @@ describe('progresso nas telas de estudo', () => {
   test('texto vazio não salva progresso', () => {
     const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     const tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('#btnSalvarProgresso').click();
     expect(aviso).toHaveBeenCalled();
     expect(mocks.baixarArquivo).not.toHaveBeenCalled();
@@ -244,7 +245,7 @@ describe('progresso nas telas de estudo', () => {
     });
     const salvo = criarProgresso({ dados: dadosTexto });
     const tela = new TextScreen({ material: salvo.material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     tela.definirAlteracoesPendentes(true);
     raiz.querySelector('#btnSalvarProgresso').click();
     expect(erro).toHaveBeenCalledWith(expect.stringContaining('sem espaço'));

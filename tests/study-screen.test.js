@@ -2,6 +2,7 @@
  * Tela de estudo: configuração, controles da sessão, ditado, quiz e resultado.
  * Complementa os fluxos de screens.test.js com os caminhos que eles não percorrem.
  */
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -73,7 +74,7 @@ async function iniciarEstudo(tipo, itens, ajustes = {}) {
   Object.assign(tela, ajustes.tela);
   tela.config.embaralhar = false;
   tela.config.tempo = 30;
-  tela.montar(raiz);
+  montarTela(tela, raiz);
   clicar('#btnIniciar');
   await vi.advanceTimersByTimeAsync(0);
 }
@@ -82,7 +83,7 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
   test('lê legendas SRT, textos simples e avisa quando a legenda é inválida', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new StudyScreen('frases');
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const area = $('#textoEntrada');
     const entrada = $('#arquivoTexto');
 
@@ -103,7 +104,7 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
 describe('Estudo: configuração', () => {
   test('frases alternam entre escuta ativa, shadowing e ditado sem acumular modos', () => {
     tela = new StudyScreen('frases', { itens: ['One.', 'Two.'] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     alterar('#cfgEscutaAtiva', true);
     expect(tela.escutaAtiva).toBe(true);
@@ -128,7 +129,7 @@ describe('Estudo: configuração', () => {
 
   test('guarda idioma, repetições, pausa, velocidade e tempo escolhidos', () => {
     tela = new StudyScreen('palavras', { itens: ['one', 'two', 'three'] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     alterar('#cfgIdioma', 'es-ES');
     expect(tela.config.idioma).toBe('es-ES');
@@ -155,14 +156,14 @@ describe('Estudo: configuração', () => {
 
   test('voltar leva ao texto colado ou de volta à revisão do arquivo', () => {
     tela = new StudyScreen('palavras', { itens: ['one'] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnVoltarTexto');
     expect($('#textoEntrada')).not.toBeNull();
     tela.desmontar();
 
     const material = criarPacote({ tipo: 'palavras', itens: ['one'], revisao: null });
     tela = new StudyScreen('palavras', { itens: material.itens, material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect($('#btnVoltarTexto').textContent).toContain('Voltar');
     clicar('#btnVoltarTexto');
     expect(navegar.mock.calls[0][0]).toBe('revisar');
@@ -179,7 +180,7 @@ describe('Estudo: configuração', () => {
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.config.embaralhar = false;
     tela.config.quantidade = 1;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     expect($('#cfgQuiz').disabled).toBe(false);
     alterar('#cfgQuiz', true);

@@ -188,16 +188,15 @@ export class ReviewScreen {
    * interface (datas e rótulos formatados ao desenhar).
    */
   atualizarCalendarios() {
-    for (const bloco of this.raiz?.querySelectorAll('[data-calendario-caderno]') || []) {
-      const aberto = cadernosAbertos[Number(bloco.dataset.calendarioCaderno)];
-      if (aberto) render(bloco, htmlCalendarioCaderno(aberto.caderno));
+    // Os blocos são redesenhados junto com a lista, então cada índice tem o seu Caderno.
+    for (const bloco of this.raiz.querySelectorAll('[data-calendario-caderno]')) {
+      const { caderno } = cadernosAbertos[Number(bloco.dataset.calendarioCaderno)];
+      render(bloco, htmlCalendarioCaderno(caderno));
     }
-    for (const bloco of this.raiz?.querySelectorAll('[data-lista-caderno]') || []) {
+    for (const bloco of this.raiz.querySelectorAll('[data-lista-caderno]')) {
       const indice = Number(bloco.dataset.listaCaderno);
-      const aberto = cadernosAbertos[indice];
-      if (aberto) {
-        render(bloco, htmlListaLicoes(aberto.caderno, undefined, { editar: { caderno: indice } }));
-      }
+      const { caderno } = cadernosAbertos[indice];
+      render(bloco, htmlListaLicoes(caderno, undefined, { editar: { caderno: indice } }));
     }
   }
 

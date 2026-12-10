@@ -5,6 +5,7 @@
  * (Decisão 9), aviso "lição editada", lista da tela Revisar com o botão "Editar", diálogo,
  * ida e volta pelo PDF e pelo EPUB e os textos nos 8 idiomas.
  */
+import { montarTela } from './helpers/telas.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -595,7 +596,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     _limparMateriaisAbertos();
     const raiz = document.createElement('div');
     document.body.append(raiz);
-    new ReviewScreen().montar(raiz);
+    montarTela(new ReviewScreen(), raiz);
     const entrada = raiz.querySelector('#entradaArquivos');
     Object.defineProperty(entrada, 'files', {
       configurable: true,

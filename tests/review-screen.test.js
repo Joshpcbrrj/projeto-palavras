@@ -1,3 +1,4 @@
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -67,7 +68,7 @@ describe('Reabrir material para revisão', () => {
     mocks.lerArquivo.mockResolvedValue([material]);
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'artigo.pdf' }]);
 
     expect(raiz.querySelector('.material__titulo').textContent).toBe('Artigo pessoal');
@@ -98,7 +99,7 @@ describe('Reabrir material para revisão', () => {
     mocks.lerArquivo.mockResolvedValue([material]);
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'garden.pdf' }]);
 
     const previa = raiz.querySelector('#previa0');
@@ -152,7 +153,7 @@ describe('Reabrir material para revisão', () => {
     };
     mocks.lerArquivo.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'revisao.pdf' }]);
 
     expect(raiz.querySelector('#filaHojeTitulo').textContent).toContain('Para hoje');
@@ -190,7 +191,7 @@ describe('Reabrir material para revisão', () => {
     };
     mocks.lerArquivo.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'anki-local.pdf' }]);
 
     raiz.querySelector('[data-acao="tsv"]').click();
@@ -276,7 +277,7 @@ describe('Reabrir material para revisão', () => {
       .mockResolvedValueOnce([outroIdioma]);
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'one.pdf' }, { name: 'two.pdf' }, { name: 'fr.pdf' }]);
 
     const estudar = raiz.querySelector('[data-combinar="palavras"][data-idioma="en-US"]');
@@ -335,7 +336,7 @@ describe('Reabrir material para revisão', () => {
       .mockRejectedValueOnce({});
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([
       { name: 'notes.mp3', type: 'audio/mpeg' },
       { name: 'notes.pdf', type: 'application/pdf' },
@@ -382,7 +383,7 @@ describe('Reabrir material para revisão', () => {
     mocks.confirmar.mockResolvedValue(false);
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'a.pdf' }, { name: 'b.pdf' }]);
     raiz.querySelector('[data-combinar-pdf="frases"]').click();
 
@@ -392,7 +393,7 @@ describe('Reabrir material para revisão', () => {
 
   test('ignora vários arquivos de áudio sem tentar importar arquivos', async () => {
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([
       { name: 'one.mp3', type: 'audio/mpeg' },
       { name: 'two.wav', type: 'audio/wav' },
@@ -418,7 +419,7 @@ describe('Reabrir material para revisão', () => {
     };
     mocks.lerArquivo.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'frases.pdf' }]);
 
     raiz.querySelector('#areaMateriais').click();
@@ -476,7 +477,7 @@ describe('Reabrir material para revisão', () => {
       .mockResolvedValueOnce([segunda]);
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'sinais.pdf' }]);
     raiz.querySelector('[data-acao="palavras"]').click();
     raiz.querySelector('[data-acao="frases"]').click();
@@ -509,7 +510,7 @@ describe('Reabrir material para revisão', () => {
       .mockResolvedValueOnce([pacote('Atualizado')]);
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'original.pdf' }]);
     await tela.abrir([{ name: 'atualizado.pdf' }]);
 
@@ -533,7 +534,7 @@ describe('Reabrir material para revisão', () => {
     mocks.lerArquivo.mockResolvedValueOnce([primeiro]).mockResolvedValueOnce([segundo]);
 
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'one.pdf' }]);
     raiz.querySelector('[data-acao="estudar"]').click();
     expect(navegar).toHaveBeenLastCalledWith(
@@ -569,7 +570,7 @@ describe('Revisar arquivo: formas de abrir', () => {
   test('abre pelo seletor, pelo teclado e arrastando arquivos para a área', async () => {
     mocks.lerArquivo.mockImplementation(async (arquivo) => [materialDeFrases(arquivo.name)]);
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const area = raiz.querySelector('#areaArquivos');
     const entrada = raiz.querySelector('#entradaArquivos');
     const escolher = vi.spyOn(entrada, 'click').mockImplementation(() => {});
@@ -612,7 +613,7 @@ describe('Revisar arquivo: formas de abrir', () => {
     ]);
     mocks.lerArquivo.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.abrir([{ name: 'vencidas.pdf' }]);
 
     expect(raiz.textContent).toMatch(/Nível:\s*—/);

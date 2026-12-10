@@ -3,6 +3,7 @@
  * separado, versões diferentes do mesmo Caderno e painel de download. Nada disso aparece
  * para quem usa só materiais avulsos, sem Caderno.
  */
+import { montarTela } from './helpers/telas.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -78,7 +79,7 @@ beforeEach(() => {
   }
   raiz = document.createElement('div');
   document.body.append(raiz);
-  new ReviewScreen().montar(raiz);
+  montarTela(new ReviewScreen(), raiz);
 });
 
 afterEach(() => {
