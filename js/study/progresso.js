@@ -139,7 +139,8 @@ export async function lerArquivoProgresso(arquivo) {
  * arquivo inteiro: nada é corrigido em silêncio.
  */
 function validarSessao(sessao, material) {
-  if (!ehObjeto(sessao)) falhar('corrompido');
+  // Quem chama já garante o objeto: `criarProgresso` limpa a sessão, e `lerProgresso`
+  // recusa o arquivo cuja sessão não é objeto.
   return material.tipo === TIPOS.TEXTO
     ? validarSessaoTexto(sessao, material)
     : validarSessaoItens(sessao, material);

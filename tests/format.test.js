@@ -320,3 +320,32 @@ describe('validação de campos opcionais', () => {
     );
   });
 });
+
+describe('validarPacote: listas com buracos', () => {
+  const base = { app: 'aprendendo-palavras', versao: 2, idioma: 'en-US' };
+
+  test('tradução alinhada com uma linha nula não vale', () => {
+    const pacote = validarPacote({
+      ...base,
+      tipo: 'texto',
+      texto: 'One. Two.',
+      traducaoAlinhada: ['Um.', null],
+    });
+    expect(pacote.texto).toBe('One. Two.');
+    expect(pacote.traducaoAlinhada).toBeUndefined();
+  });
+
+  test('contextos de tamanho diferente são ignorados; significado nulo fica vazio', () => {
+    const pacote = validarPacote({
+      ...base,
+      tipo: 'palavras',
+      itens: ['ticket', 'train'],
+      contextos: ['Buy a ticket.'],
+      significados: ['bilhete', null],
+      notas: [undefined, 'nota'],
+    });
+    expect(pacote.contextos).toBeUndefined();
+    expect(pacote.significados).toEqual(['bilhete', '']);
+    expect(pacote.notas).toEqual(['', 'nota']);
+  });
+});

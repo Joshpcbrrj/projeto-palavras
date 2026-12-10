@@ -253,6 +253,7 @@ describe('Texto (P5e)', () => {
     const conteudo = c.sessoes[2].conteudo;
     expect(trechosNovos(conteudo, 'One. Two.')).toBe(2);
     expect(trechosNovos(conteudo, '   ')).toBe(0);
+    expect(trechosNovos(conteudo, undefined)).toBe(0);
     const erro = erroDe(() =>
       editarLicao(c, id(c, 2), { paragrafos: 'One. Two.', traducaoParagrafos: 'Um.' })
     );
@@ -674,5 +675,19 @@ describe('textos nos 8 idiomas', () => {
         traduzir('Trechos novos: {n}', idioma).replace('{n}', '2')
       );
     }
+  });
+});
+
+describe('editarLicao: lição sem significados', () => {
+  test('sem a lista de significados, a edição não cria uma lista vazia', () => {
+    const c = criarCadernoDoMaterial(palavras({ significados: undefined }), {
+      titulo: 'Inglês',
+      hoje: ONTEM,
+    });
+    expect(c.sessoes[0].conteudo.significados).toBeUndefined();
+    const editado = editarLicao(c, id(c, 0), { acrescentar: ['bus'] }, { hoje: HOJE });
+    expect(editado.sessoes[0].conteudo.itens).toContain('bus');
+    // Todos vazios: a lição continua sem a lista de significados.
+    expect(editado.sessoes[0].conteudo.significados).toBeUndefined();
   });
 });

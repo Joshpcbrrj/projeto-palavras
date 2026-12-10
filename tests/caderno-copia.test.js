@@ -23,6 +23,7 @@ import { ARQUIVOS_CADERNO, entradaCadernoSemMarcador, interpretarPdf } from '../
 import {
   ErroCaderno,
   MENSAGENS_CADERNO,
+  TAMANHO_MAXIMO_CADERNO,
   consumirAvisoCopiaQuebrada,
   criarNovoCaderno,
   incrementarSessao,
@@ -291,6 +292,12 @@ describe('cópia quebrada na reabertura (Prompt 11)', () => {
     const semSoma = lerMarcadorCaderno(`${MARCADOR_CADERNO}completo:${caderno.id}:2:2026-12-05`);
     expect(semSoma).toMatchObject({ modo: 'completo', soma: null, identificacao });
     await expect(abrirCopiaCaderno(semSoma)).rejects.toMatchObject({ motivo: 'copiaAusente' });
+  });
+
+  test('cópia do EPUB acima do tamanho máximo é recusada antes da soma', async () => {
+    const marcador = { modo: MODOS_CADERNO.COMPLETO, identificacao, soma: 'x', dados: null };
+    const json = new Uint8Array(TAMANHO_MAXIMO_CADERNO + 1);
+    await expect(abrirCopiaCaderno(marcador, { json })).rejects.toThrow(MENSAGENS_CADERNO.grande);
   });
 
   test('cópia ausente: PDF completo sem marcador, com a identificação visível (impresso de novo)', async () => {

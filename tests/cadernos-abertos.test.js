@@ -12,6 +12,7 @@ import {
   resumoCadernoAberto,
   versaoParaDownload,
 } from '../js/study/cadernos-abertos.js';
+import { mudancaCaderno } from '../js/ui/cadernosAbertos.js';
 
 const caderno = { id: 'c1', versaoConteudo: 3 };
 const json = { formato: 'caderno', id: 'c1', caderno, nomeArquivo: 'c.json', arquivo: 'json' };
@@ -155,4 +156,23 @@ describe('versaoParaDownload', () => {
 test('nomeJsonRefeito troca a extensão do arquivo aberto por .json', () => {
   expect(nomeJsonRefeito('Meu Caderno.pdf')).toBe('Meu Caderno.json');
   expect(nomeJsonRefeito('a.b.epub')).toBe('a.b.json');
+});
+
+describe('registrarCadernoAberto: dois Cadernos abertos', () => {
+  test('o arquivo leve de um Caderno não mexe no outro', () => {
+    const outro = { ...json, id: 'c2', caderno: { id: 'c2', versaoConteudo: 1 } };
+    const antes = registrar(json, outro);
+    const depois = registrarCadernoAberto(antes, leve());
+    expect(depois.cadernos[0].arquivos.map((a) => a.nomeArquivo)).toContain('c.pdf');
+    expect(depois.cadernos[1]).toBe(antes.cadernos[1]);
+  });
+});
+
+describe('mudancaCaderno', () => {
+  test('mudança fora do painel de download não mexe em nada', () => {
+    document.body.innerHTML = '<label><input type="checkbox" id="fora"></label>';
+    const antes = document.body.innerHTML;
+    mudancaCaderno(document.getElementById('fora'));
+    expect(document.body.innerHTML).toBe(antes);
+  });
 });

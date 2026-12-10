@@ -196,3 +196,15 @@ describe('StudySession', () => {
     expect(() => new StudySession({ itens: [], intervaloMs: 1000 })).toThrow();
   });
 });
+
+describe('StudySession: casos-limite', () => {
+  test('sem falar nem aoMostrar, a sessão roda; pausar parada não faz nada', async () => {
+    const aoMudarEstado = vi.fn();
+    const sessao = new StudySession({ itens: ['a'], intervaloMs: 0, aoMudarEstado });
+    sessao.pausar();
+    expect(aoMudarEstado).not.toHaveBeenCalled();
+    sessao.iniciar();
+    await vi.waitFor(() => expect(sessao.progresso).toBe(1));
+    sessao.encerrar();
+  });
+});
