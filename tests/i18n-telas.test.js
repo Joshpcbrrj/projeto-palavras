@@ -4,6 +4,7 @@
  * tradução é em cirílico); a paridade de chaves estende o resultado aos demais idiomas.
  * O material do usuário usa o marcador "zzq" e não conta.
  */
+import { readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ lerArquivo: vi.fn(), criarMotor: vi.fn(), gerarMp3: vi.fn() }));
@@ -16,7 +17,7 @@ vi.mock('../js/audio/export/index.js', () => ({
   gerarMp3: mocks.gerarMp3,
 }));
 
-const { IDIOMAS_INTERFACE } = await import('../js/config.js');
+const { IDIOMAS, IDIOMAS_BASE, IDIOMAS_INTERFACE } = await import('../js/config.js');
 const { MenuScreen } = await import('../js/screens/MenuScreen.js');
 const { StudyScreen } = await import('../js/screens/StudyScreen.js');
 const { TextScreen } = await import('../js/screens/TextScreen.js');
@@ -105,6 +106,21 @@ describe('catálogos dos oito idiomas', () => {
   test.each(idiomas)('%s tem todas as chaves presentes nos outros idiomas', (idioma) => {
     const presentes = new Set(chavesDoCatalogo(idioma));
     expect(todas.filter((chave) => !presentes.has(chave))).toEqual([]);
+  });
+
+  test('há um catálogo em js/i18n/ para cada idioma da interface, menos o pt-BR', () => {
+    const arquivos = readdirSync('js/i18n')
+      .map((nome) => nome.replace(/\.js$/, ''))
+      .sort();
+    expect(arquivos).toEqual([...idiomas].sort());
+  });
+
+  // Os idiomas novos (Prompt 38: grego, latim, turco, indonésio, malaio, tailandês e o
+  // laosiano como tradução) precisam do nome traduzido em todos os catálogos.
+  test.each(idiomas)('%s traduz o nome de todos os idiomas de estudo', (idioma) => {
+    const nomes = [...Object.values(IDIOMAS), ...Object.values(IDIOMAS_BASE)].map((i) => i.nome);
+    const presentes = new Set(chavesDoCatalogo(idioma));
+    expect(nomes.filter((nome) => !presentes.has(nome))).toEqual([]);
   });
 
   test.each(idiomas)('%s preserva os marcadores de valores das chaves', (idioma) => {

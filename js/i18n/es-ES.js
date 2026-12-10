@@ -1,0 +1,1046 @@
+/**
+ * Catálogo de tradução da interface: es-ES.
+ *
+ * A chave é o texto em português, como aparece no código; o valor é a tradução. Chaves com
+ * marcadores ({n}, {t}...) mantêm os mesmos marcadores. Todo idioma tem as mesmas chaves
+ * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
+ */
+export default {
+  // Telas principais, menu, estudo e navegação.
+  'Pular para o conteúdo': 'Saltar al contenido',
+  'Cole, ouça e revise': 'Pega, escucha y repasa',
+  'Alternar tema': 'Cambiar tema',
+  'Idioma da interface': 'Idioma de la interfaz',
+  Início: 'Inicio',
+  Texto: 'Texto',
+  Revisar: 'Repasar',
+  'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · código abierto (MIT)',
+  'O que você quer estudar?': '¿Qué quieres estudiar?',
+  'Seu conteúdo. Seu ritmo. Seu material de estudo.':
+    'Tu contenido. Tu ritmo. Tu material de estudio.',
+  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
+    'Convierte textos, frases y palabras en práctica auditiva y archivos para repasar cuando quieras.',
+  Textos: 'Textos',
+  'Cole um texto para ouvir frase a frase': 'Pega un texto y escúchalo frase por frase',
+  Frases: 'Frases',
+  'Cole um texto com frases para praticar': 'Pega frases para practicar',
+  Palavras: 'Palabras',
+  'Cole palavras soltas, uma por linha': 'Pega palabras sueltas, una por línea',
+  '📂 Abrir PDF ou arquivo para estudar/revisar →':
+    '📂 Abrir PDF o archivo para estudiar/repasar →',
+  'Estudar palavras': 'Estudiar palabras',
+  'Estudar frases': 'Estudiar frases',
+  'Ler e ouvir': 'Leer y escuchar',
+  'Abrir arquivos': 'Abrir archivos',
+  Original: 'Original',
+  Tradução: 'Traducción',
+  'Marcar início A': 'Marcar inicio A',
+  'Marcar fim B': 'Marcar final B',
+  'Repetir seleção A–B': 'Repetir selección A–B',
+  'Desativar repetição A–B': 'Desactivar repetición A–B',
+  'Selecione A e B para repetir um trecho.': 'Selecciona A y B para repetir un fragmento.',
+  'Pausa entre frases': 'Pausa entre frases',
+  'Repetir a frase atual': 'Repetir la frase actual',
+  'Modo shadowing (ocultar texto)': 'Modo shadowing (ocultar texto)',
+  'Mostrar texto': 'Mostrar texto',
+  'Escada de velocidade · frase atual': 'Escala de velocidad · frase actual',
+  'Velocidade por etapa': 'Velocidad por etapa',
+  'Primeira escuta': 'Primera escucha',
+  'Segunda escuta': 'Segunda escucha',
+  'Terceira escuta': 'Tercera escucha',
+  'Navegação principal': 'Navegación principal',
+  'Aprendendo Palavras — início': 'Aprendendo Palavras — inicio',
+  'O app não carregou': 'La aplicación no se ha cargado',
+  'Atualizar o app': 'Actualizar la aplicación',
+  'Ative o JavaScript para usar o Aprendendo Palavras.':
+    'Activa JavaScript para usar Aprendendo Palavras.',
+  'Seu material': 'Tu material',
+  'Cole seu texto aqui': 'Pega tu texto aquí',
+  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
+    'Escribe, pega o abre un texto. Después escúchalo, practica y descarga un PDF para repasar.',
+  Editar: 'Editar',
+  Ouvir: 'Escuchar',
+  Título: 'Título',
+  'Idioma do texto': 'Idioma del texto',
+  'Idioma da tradução': 'Idioma de la traducción',
+  'Tradução alinhada': 'Traducción alineada',
+  'Cole aqui o texto que você quer ouvir e estudar…':
+    'Pega aquí el texto que quieres escuchar y estudiar…',
+  'Uma tradução por frase, na mesma ordem do texto.':
+    'Una traducción por frase, en el mismo orden del texto.',
+  'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
+    'Opcional. Escribe una línea de traducción por frase, en el mismo orden.',
+  '📎 Abrir texto ou legenda': '📎 Abrir texto o subtítulos',
+  '🧹 Limpar': '🧹 Limpiar',
+  '🎧 Ouvir texto': '🎧 Escuchar texto',
+  'Exportar para estudar depois': 'Exportar para estudiar después',
+  'Próxima revisão': 'Próximo repaso',
+  'Incluir a tradução no final do PDF': 'Incluir la traducción al final del PDF',
+  '📦 Exportar kit (PDF + MP3)': '📦 Exportar kit (PDF + MP3)',
+  '📄 Exportar apenas PDF': '📄 Exportar solo PDF',
+  '🎵 Exportar apenas áudio MP3': '🎵 Exportar solo audio MP3',
+  'Abrir arquivo para estudar ou revisar': 'Abrir archivo para estudiar o repasar',
+  'Arraste os arquivos aqui ou clique para escolher':
+    'Arrastra los archivos aquí o haz clic para elegir',
+  'Nenhum arquivo aberto': 'Ningún archivo abierto',
+  'Cole suas palavras soltas': 'Pega palabras sueltas',
+  'Cole um texto com frases': 'Pega un texto con frases',
+  '📎 Abrir arquivo .txt': '📎 Abrir archivo .txt',
+  '✨ Usar exemplo': '✨ Usar ejemplo',
+  'Continuar →': 'Continuar →',
+  'Pratique palavras em flashcards com pronúncia.':
+    'Practica palabras con tarjetas y pronunciación.',
+  'Pratique frases completas ouvindo a pronúncia de cada uma.':
+    'Practica frases completas escuchando la pronunciación de cada una.',
+
+  // Nomes dos idiomas de estudo e de tradução (Prompt 38 acrescenta os novos aqui).
+  Português: 'Portugués',
+  Inglês: 'Inglés',
+  Chinês: 'Chino',
+  'Português (Brasil)': 'Portugués (Brasil)',
+  'Português (Portugal)': 'Portugués (Portugal)',
+  'Inglês (EUA)': 'Inglés (EE. UU.)',
+  'Inglês (Reino Unido)': 'Inglés (Reino Unido)',
+  Espanhol: 'Español',
+  Francês: 'Francés',
+  Alemão: 'Alemán',
+  Italiano: 'Italiano',
+  Japonês: 'Japonés',
+  Coreano: 'Coreano',
+  'Chinês (Mandarim)': 'Chino (mandarín)',
+  Russo: 'Ruso',
+
+  // Rótulos comuns a várias telas.
+  '✏️ Editar': '✏️ Editar',
+  '🎧 Ouvir': '🎧 Escuchar',
+  'Idioma da leitura': 'Idioma de lectura',
+  Voz: 'Voz',
+  'Pronto para ouvir': 'Listo para escuchar',
+  'Marcar frase para revisar': 'Marcar frase para repasar',
+  'Remover marcação para revisar': 'Quitar marca de repaso',
+  'Voltar ao início': 'Volver al inicio',
+  'Frase anterior': 'Frase anterior',
+  'Próxima frase': 'Frase siguiente',
+  Parar: 'Detener',
+  'Ativar modo claro': 'Activar modo claro',
+  'Ativar modo escuro': 'Activar modo oscuro',
+  'Opções de exportação': 'Opciones de exportación',
+  'Texto. Clique em uma frase para ouvir a partir dela.':
+    'Texto. Selecciona una frase para escuchar desde ese punto.',
+  'Ouvir tradução da frase {n}': 'Escuchar la traducción de la frase {n}',
+  'Velocidade da fala': 'Velocidad del habla',
+  'Diminuir velocidade': 'Reducir velocidad',
+  'Aumentar velocidade': 'Aumentar velocidad',
+  'Testar voz': 'Probar voz',
+  'Controles de leitura': 'Controles de lectura',
+  'Marque a frase atual para destacá-la no PDF.':
+    'Marca la frase actual para resaltarla en el PDF.',
+  'Treinar frase atual': 'Practicar la frase actual',
+  'Guardar vocabulário com contexto': 'Guardar vocabulario con contexto',
+  'Selecione uma palavra ou expressão em uma frase. O contexto será incluído no estudo e no PDF.':
+    'Selecciona una palabra o expresión de una frase. Su contexto se incluirá en el estudio y en el PDF.',
+  'Adicionar seleção': 'Añadir selección',
+  'Selecione uma palavra ou expressão para guardar seu contexto.':
+    'Selecciona una palabra o expresión para guardar su contexto.',
+  'Ótimo para treinar a pronúncia.': 'Ideal para practicar la pronunciación.',
+  'Ouça sem ler; após cada frase há uma pausa para repetir em voz alta.':
+    'Escucha sin leer; después de cada frase hay una pausa para repetir en voz alta.',
+  Espaço: 'Espacio',
+  'ouvir/pausar': 'escuchar/pausar',
+  'frase anterior/próxima': 'frase anterior/siguiente',
+  'ouvir/pausar ·': 'escuchar/pausar ·',
+  'frase anterior/próxima ·': 'frase anterior/siguiente ·',
+  parar: 'detener',
+  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
+    'Los cambios solo están en esta página. Descarga un PDF nuevo para conservarlos; se perderán si sales sin exportar.',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
+    'Elige el paquete PDF + MP3, solo PDF o solo audio. La app no guarda tus textos entre visitas.',
+  'Amanhã (recomendado)': 'Mañana (recomendado)',
+  'Em 3 dias': 'En 3 días',
+  'Em 7 dias': 'En 7 días',
+  'Em 14 dias': 'En 14 días',
+  'Em 30 dias': 'En 30 días',
+  'Em 60 dias': 'En 60 días',
+  'Não agendar': 'No programar',
+  'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.':
+    'Una página adicional con el texto traducido. Requiere que el navegador disponga de la API de traducción.',
+  'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
+    'El MP3 usa la voz Kokoro en inglés y descarga un modelo de 90–330 MB la primera vez.',
+  'Transforme este texto em flashcards:': 'Convierte este texto en tarjetas:',
+  'Estudar as palavras': 'Estudiar palabras',
+  'Estudar as frases': 'Estudiar frases',
+  'Frase {atual} de {total}': 'Frase {atual} de {total}',
+  '{n} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.':
+    '{n} voz(ces) disponible(s). Consejo: Edge y Chrome ofrecen voces en línea más naturales.',
+
+  // Fluxos de estudo, revisão e exportação.
+  'Idioma da pronúncia': 'Idioma de pronunciación',
+  Etapas: 'Etapas',
+  'Progresso do estudo': 'Progreso del estudio',
+  'Controles do estudo': 'Controles del estudio',
+  'Opções de resposta': 'Opciones de respuesta',
+  'Escuta ativa': 'Escucha activa',
+  Shadowing: 'Imitación oral',
+  Ditado: 'Dictado',
+  'Complete a lacuna': 'Completa el espacio',
+  'Quiz de vocabulário': 'Cuestionario de vocabulario',
+  'Palavra → significado': 'Palabra → significado',
+  'Significado → palavra': 'Significado → palabra',
+  'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+    'El progreso de esta sesión se perderá si sales sin exportar el PDF actualizado.',
+  'Palavra {atual} de {total}': 'Palabra {atual} de {total}',
+  'Página {atual} de {total}': 'Página {atual} de {total}',
+  'Mais opções': 'Más opciones',
+  'Ouvir novamente': 'Escuchar de nuevo',
+  'Marcar como entendi': 'Marcar como entendido',
+  'Marcar para revisar': 'Marcar para repasar',
+  'Minhas palavras importantes': 'Mis palabras importantes',
+  'Revisar em': 'Repasar el',
+  'Gerado em': 'Generado el',
+  Conteúdo: 'Contenido',
+  Contexto: 'Contexto',
+  Significado: 'Significado',
+  Nota: 'Nota',
+  Fonte: 'Fuente',
+  'Última revisão': 'Última revisión',
+  'Nível de dificuldade': 'Nivel de dificultad',
+  Fraca: 'Débil',
+  Forte: 'Fuerte',
+  'este item precisa de mais prática.': 'este elemento necesita más práctica.',
+  'Como revisar este arquivo': 'Cómo repasar este archivo',
+  'Marque cada etapa durante o estudo.': 'Marca cada etapa durante el estudio.',
+  'Estudei.': 'Lo he estudiado.',
+  'Consegui compreender.': 'Lo he comprendido.',
+  'Consegui lembrar sem consultar.': 'Lo he recordado sin consultar.',
+  'Preciso revisar novamente.': 'Necesito repasarlo de nuevo.',
+  'A lista abaixo contém apenas os itens marcados para revisão.':
+    'La lista siguiente solo contiene los elementos marcados para repasar.',
+  'Inclua todos os itens': 'Incluir todos los elementos',
+  'Inclua apenas os itens para revisar': 'Incluir solo los elementos para repasar',
+  'Minhas marcações': 'Mis marcas',
+  'Não foi possível abrir o arquivo.': 'No se pudo abrir el archivo.',
+  'Nenhum arquivo selecionado.': 'No se ha seleccionado ningún archivo.',
+  'A tradução não está disponível neste navegador.':
+    'La traducción no está disponible en este navegador.',
+  'A tradução não está disponível para este par de idiomas.':
+    'La traducción no está disponible para este par de idiomas.',
+  'Não foi possível traduzir este conteúdo.': 'No se pudo traducir este contenido.',
+  'O navegador não oferece suporte à síntese de voz.':
+    'Este navegador no admite la síntesis de voz.',
+  'Não foi possível iniciar a reprodução.': 'No se pudo iniciar la reproducción.',
+  'A reprodução foi interrompida.': 'La reproducción se interrumpió.',
+  'Não há áudio para reproduzir.': 'No hay audio para reproducir.',
+  'Gerando áudio…': 'Generando audio…',
+  'Preparando o modelo…': 'Preparando el modelo…',
+  'Cancelando…': 'Cancelando…',
+  Cancelar: 'Cancelar',
+  'Tentar novamente': 'Intentar de nuevo',
+  'Baixar novamente': 'Descargar de nuevo',
+  'Abrir outro arquivo': 'Abrir otro archivo',
+
+  // Rótulos do PDF.
+  palavra: 'palabra',
+  palavras: 'palabras',
+  frase: 'frase',
+  frases: 'frases',
+  texto: 'texto',
+  textos: 'textos',
+  Estudei: 'Estudié',
+  'Compreendi sem consultar': 'Lo comprendí sin consultar',
+  'Lembrei sem consultar': 'Lo recordé sin consultar',
+  'Preciso revisar novamente': 'Necesito repasarlo de nuevo',
+  Licença: 'Licencia',
+  'itens destacados precisam de atenção na próxima revisão.':
+    'los elementos resaltados necesitan atención en el próximo repaso.',
+  'Os parágrafos e títulos estão na mesma ordem do texto original.':
+    'Los párrafos y títulos siguen el mismo orden que el texto original.',
+  'Os números seguem a mesma ordem da lista original.':
+    'La numeración sigue el mismo orden que la lista original.',
+  'Checklist da revisão — marque durante o estudo': 'Lista de repaso — marca cada paso al estudiar',
+  'As marcações manuais não atualizam os metadados do arquivo.':
+    'Las marcas manuales no actualizan los metadatos del archivo.',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+    'Abre Aprendendo Palavras, elige «Repasar archivo» y selecciona este PDF.',
+
+  // Bloco "Apoie o projeto", no fim de todas as telas.
+  'Apoie o projeto': 'Apoya el proyecto',
+  'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+    'Aprendendo Palavras es gratuito y abierto. Si te ayuda a estudiar, puedes apoyar su desarrollo.',
+  'Outras criptomoedas (HiddenSwap)': 'Otras criptomonedas (HiddenSwap)',
+  'Pagar com Pix': 'Pagar con Pix',
+  'Copiar endereço': 'Copiar dirección',
+  'Pagar pelo HiddenSwap': 'Pagar con HiddenSwap',
+  'QR code para apoiar com Pix': 'Código QR para apoyar con Pix',
+  'QR code para apoiar com Bitcoin pela BlueWallet':
+    'Código QR para apoyar con Bitcoin mediante BlueWallet',
+  'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+    'Código QR para apoyar con otras criptomonedas mediante HiddenSwap',
+  'Endereço copiado.': 'Dirección copiada.',
+  'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+    'No se pudo copiar. Selecciona la dirección y cópiala manualmente.',
+
+  // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
+  '📚 Exportar EPUB': '📚 Exportar EPUB',
+  '📦 Exportar kit (EPUB + MP3)': '📦 Exportar paquete de estudio (EPUB + MP3)',
+  'Gerando EPUB…': 'Generando EPUB…',
+  'EPUB gerado: {x}': 'EPUB generado: {x}',
+  'Não foi possível gerar o EPUB. {t}': 'No se pudo generar el EPUB. {t}',
+  'Não foi possível gerar o EPUB.': 'No se pudo generar el EPUB.',
+  'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+    'No se pudo cargar la biblioteca de EPUB. Revisa tu conexión.',
+  'Não foi possível baixar o EPUB.': 'No se pudo descargar el EPUB.',
+  'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+    'La traducción automática no está disponible en este navegador. El EPUB se generó sin ella.',
+  'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+    'No se pudo traducir ({t}). El EPUB salió sin traducción.',
+  Sumário: 'Índice',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+    'Abre Aprendendo Palavras, elige «Repasar archivo» y selecciona este EPUB.',
+  'Kit de estudo (EPUB + MP3)': 'Paquete de estudio (EPUB + MP3)',
+  'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+    'Descarga el EPUB al instante y después el MP3, ambos con el nombre',
+  'Gerando o EPUB e preparando a voz…': 'Generando el EPUB y preparando la voz…',
+  'Traduzindo para o EPUB e preparando a voz…': 'Traduciendo para el EPUB y preparando la voz…',
+  'Kit de estudo pronto: EPUB e MP3 baixados.': 'Paquete de estudio listo: EPUB y MP3 descargados.',
+  'Arraste arquivos EPUB aqui ou clique para escolher':
+    'Arrastra archivos EPUB aquí o haz clic para elegir',
+  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+    'EPUB de la app o de otras fuentes · varios archivos a la vez',
+  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+    'Se ignoró el MP3: el EPUB del paquete ya guarda el contenido y el repaso.',
+  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+    'Archivos de audio ignorados: {n}. Los EPUB del paquete ya guardan el contenido y el repaso.',
+  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+    '"{x}" es un EPUB. Usa el área de EPUB justo debajo para abrirlo.',
+  'Exportar EPUB combinado': 'Exportar EPUB combinado',
+  'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+    '¿Generar un único EPUB con {n} palabras de {m} archivos?',
+  'Gerar um único EPUB com {n} frases de {m} arquivos?':
+    '¿Generar un único EPUB con {n} frases de {m} archivos?',
+  'Gerar EPUB': 'Generar EPUB',
+  'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+    'No se pudo abrir "{x}". El EPUB puede estar dañado.',
+  '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+    '"{x}" no es un EPUB válido (estructura no reconocida).',
+  '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+    '"{x}" está protegido con DRM y no se puede abrir. Usa un EPUB sin protección.',
+  '"{x}" não tem texto legível (pode conter só imagens).':
+    '"{x}" no tiene texto legible (puede contener solo imágenes).',
+  '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+    '"{x}" no es un archivo EPUB. Usa el área de PDF y otros archivos para este formato.',
+  '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+    '“Number 3… window”: para seguir el audio en la lista del EPUB.',
+  'A numeração falada continua correspondendo à posição no EPUB.':
+    'La numeración hablada sigue correspondiendo a la posición en el EPUB.',
+
+  // Telas internas, mensagens, estados e fluxos de exportação.
+  Material: 'Material',
+  Configurar: 'Configurar',
+  Estudar: 'Estudiar',
+  Resultado: 'Resultado',
+  'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+    'Pega un texto lleno de frases. Cada frase se separa por la puntuación o los saltos de línea.',
+  'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+    'Pega una palabra por línea o sepáralas con espacios. Las repetidas se añaden una sola vez.',
+  '{n} palavra encontrada(s), sem repetições.': 'Palabras encontradas: {n}, sin repeticiones.',
+  '{n} palavras encontrada(s), sem repetições.': 'Palabras encontradas: {n}, sin repeticiones.',
+  '{n} frase encontrada(s), sem repetições.': 'Frases encontradas: {n}, sin repeticiones.',
+  '{n} frases encontrada(s), sem repetições.': 'Frases encontradas: {n}, sin repeticiones.',
+  'Nenhuma palavra encontrada.': 'No se encontraron palabras.',
+  'Nenhuma frase encontrada.': 'No se encontraron frases.',
+  'Tem um PDF exportado pelo app? Use': '¿Tienes un PDF exportado por la app? Usa',
+  'Revisar arquivo': 'Repasar archivo',
+  'para retomar o estudo.': 'para retomar el estudio.',
+  'Quantidade:': 'Cantidad:',
+  'de {n}': 'de {n}',
+  'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+    'Escucha cada frase, intenta comprenderla y marca si la entendiste o quieres repasarla.',
+  'Modo shadowing': 'Modo shadowing',
+  'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+    'Escucha sin ver la frase; al terminar puedes repetir, revelarla o continuar sin clasificar.',
+  'Modo ditado': 'Modo dictado',
+  'Ouça a frase, digite o que entendeu e compare com o original.':
+    'Escucha la frase, escribe lo que entendiste y compáralo con el original.',
+  'Quiz de reconhecimento': 'Cuestionario de reconocimiento',
+  'Use os significados do arquivo; serão exibidas até quatro opções.':
+    'Usa los significados del archivo; se muestran hasta cuatro opciones.',
+  'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+    'Para usar el cuestionario, añade significados a al menos dos palabras.',
+  'Direção do quiz': 'Dirección del cuestionario',
+  'voz, repetição, velocidade, pausa e ordem': 'voz, repetición, velocidad, pausa y orden',
+  Áudio: 'Audio',
+  Sessão: 'Sesión',
+  'Falar cada palavra automaticamente': 'Pronunciar cada palabra automáticamente',
+  'Falar cada frase automaticamente': 'Pronunciar cada frase automáticamente',
+  'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+    'También puedes escuchar en cualquier momento con el botón 🔊.',
+  'Repetir a pronúncia': 'Repetir la pronunciación',
+  'Pausa entre repetições': 'Pausa entre repeticiones',
+  'Pausa entre palavras (segundos)': 'Pausa entre palabras (segundos)',
+  'Pausa entre frases (segundos)': 'Pausa entre frases (segundos)',
+  'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+    'Con el audio activado, la pausa empieza cuando termina la pronunciación.',
+  'Ordem aleatória': 'Orden aleatorio',
+  'Embaralhar ajuda a memorizar sem depender da sequência.':
+    'Mezclar ayuda a memorizar sin depender de la secuencia.',
+  Voltar: 'Volver',
+  'Editar texto': 'Editar texto',
+  'Iniciar estudo': 'Empezar a estudiar',
+  '— {n} palavras': '— palabras: {n}',
+  '— {n} frases': '— frases: {n}',
+  '≈ {d} para {n} palavras': '≈ {d} para {n} palabra(s)',
+  '≈ {d} para {n} frases': '≈ {d} para {n} frase(s)',
+  'Nenhuma palavra selecionada tem significado para o quiz.':
+    'Ninguna palabra seleccionada tiene significado para el cuestionario.',
+  'Não há uma voz compatível com este idioma neste dispositivo.':
+    'No hay una voz compatible con este idioma en este dispositivo.',
+  'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+    'Audio terminado. Repite en voz alta o revela la frase cuando quieras.',
+  'Áudio concluído. Revele a frase quando quiser.':
+    'Audio terminado. Revela la frase cuando quieras.',
+  'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+    'No se pudo reproducir el audio. Puedes revelar la frase o revisar la voz seleccionada.',
+  'Não foi possível reproduzir a frase: {t}': 'No se pudo reproducir la frase: {t}',
+  'Ouvir novamente {x}': 'Escuchar de nuevo {x}',
+  'Ouvir {x}': 'Escuchar {x}',
+  'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+    'El progreso de esta sesión solo existe en esta página. Exporta un PDF nuevo antes de salir para guardarlo en el archivo.',
+  'Preparando…': 'Preparando…',
+  'Ouvir (Enter)': 'Escuchar (Enter)',
+  'Revelar frase': 'Revelar frase',
+  Entendi: 'Entendí',
+  'Preciso revisar': 'Necesito repasar',
+  'Continuar sem classificar': 'Continuar sin clasificar',
+  'Ouça a frase e digite o que entendeu.': 'Escucha la frase y escribe lo que entendiste.',
+  'Ouça a frase e tente compreendê-la.': 'Escucha la frase e intenta comprenderla.',
+  'Sua resposta': 'Tu respuesta',
+  'Sua resposta:': 'Tu respuesta:',
+  'Original:': 'Original:',
+  Comparar: 'Comparar',
+  'Revelar resposta': 'Revelar respuesta',
+  Anterior: 'Anterior',
+  'Anterior (←)': 'Anterior (←)',
+  Pausar: 'Pausar',
+  'Pausar (Espaço)': 'Pausar (Espacio)',
+  Continuar: 'Continuar',
+  'Continuar (Espaço)': 'Continuar (Espacio)',
+  Próximo: 'Siguiente',
+  'Próximo (→)': 'Siguiente (→)',
+  Encerrar: 'Terminar',
+  'Encerrar (Esc)': 'Terminar (Esc)',
+  'Áudio automático': 'Audio automático',
+  'pausar ·': 'pausar ·',
+  'navegar ·': 'navegar ·',
+  'ouvir ·': 'escuchar ·',
+  encerrar: 'terminar',
+  'Marque sua compreensão para continuar.': 'Marca tu comprensión para continuar.',
+  Estudando: 'Estudiando',
+  Pausado: 'En pausa',
+  Pronto: 'Listo',
+  'Qual é o significado de {x}?': '¿Qué significa {x}?',
+  'Qual palavra corresponde a “{x}”?': '¿Qué palabra corresponde a “{x}”?',
+  'Correto!': '¡Correcto!',
+  'Resposta correta: {x}': 'Respuesta correcta: {x}',
+  'Digite o que você ouviu antes de comparar.': 'Escribe lo que oíste antes de comparar.',
+  'Resposta revelada.': 'Respuesta revelada.',
+  'Corretas: {a} · Ausentes: {b} · Incorretas: {m}':
+    'Correctas: {a} · Ausentes: {b} · Incorrectas: {m}',
+  'Estudo concluído!': '¡Estudio completado!',
+  'Sessão encerrada': 'Sesión terminada',
+  'palavras estudadas': 'palabras estudiadas',
+  'frases estudadas': 'frases estudiadas',
+  'Entendi:': 'Entendidas:',
+  '· Para revisar:': '· Para repasar:',
+  'de estudo': 'de estudio',
+  'Baixe um novo PDF para guardar a próxima revisão:':
+    'Descarga un PDF nuevo para guardar el próximo repaso:',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+    'Elige el paquete PDF + MP3, solo PDF o solo audio. La app no guarda tus materiales entre visitas.',
+  'Incluir no PDF': 'Incluir en el PDF',
+  'Para revisar ({n})': 'Para repasar ({n})',
+  'Entendi ({n})': 'Entendidas ({n})',
+  'Estudadas ({n})': 'Estudiadas ({n})',
+  'Todas ({n})': 'Todas ({n})',
+  'Incluir seção “Minhas palavras importantes” no PDF':
+    'Incluir la sección «Mis palabras importantes» en el PDF',
+  'Marque palavras ou frases importantes na lista de estudo.':
+    'Marca palabras o frases importantes en la lista de estudio.',
+  'Exportar TSV para Anki': 'Exportar TSV para Anki',
+  'Estudar de novo': 'Estudiar de nuevo',
+  'Ver palavras': 'Ver palabras',
+  'Ver frases': 'Ver frases',
+  'Ocultar palavras': 'Ocultar palabras',
+  'Ocultar frases': 'Ocultar frases',
+  'Novo estudo': 'Nuevo estudio',
+  'Marcar como favorito': 'Marcar como favorito',
+  'Remover dos favoritos': 'Quitar de favoritos',
+  'Marcar como favorito: {x}': 'Marcar como favorito: {x}',
+  'Remover dos favoritos: {x}': 'Quitar de favoritos: {x}',
+  'Significado e nota': 'Significado y nota',
+  'Ex.: Viagem a Lisboa': 'Ej.: Viaje a Lisboa',
+  '{n} palavras · {m} frases · ≈ {d} de leitura': 'Palabras: {n} · Frases: {m} · ≈ {d} de lectura',
+  '{n} traduções alinhadas ao texto.': 'Traducciones alineadas con el texto: {n}.',
+  'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+    'Escribe exactamente {n} línea(s) no vacía(s), una por frase del texto.',
+  'Digite ou cole um texto antes de ouvir.': 'Escribe o pega un texto antes de escuchar.',
+  'Digite ou cole um texto primeiro.': 'Primero escribe o pega un texto.',
+  'Fonte:': 'Fuente:',
+  'Ouvir frase {n}: {x}': 'Escuchar la frase {n}: {x}',
+  'Ouvir frase {n}, marcada para revisar: {x}': 'Escuchar la frase {n}, marcada para repasar: {x}',
+  'Ouvir tradução': 'Escuchar la traducción',
+  '{n} frase(s) marcada(s) para destacar no PDF.': 'Frases marcadas para resaltar en el PDF: {n}.',
+  'Estudar palavras capturadas ({n})': 'Estudiar palabras guardadas ({n})',
+  'Selecione uma palavra ou expressão dentro de uma frase.':
+    'Selecciona una palabra o expresión dentro de una frase.',
+  'Pronta para guardar: {x}': 'Lista para guardar: {x}',
+  '{x} já foi capturada.': '{x} ya está guardada.',
+  '{x} adicionada com a frase de origem.': '{x} añadida con su frase de origen.',
+  Dicionário: 'Diccionario',
+  'Treinar cloze': 'Practicar huecos',
+  'Ouvir frase': 'Escuchar frase',
+  Verificar: 'Comprobar',
+  'Fechar exercício': 'Cerrar ejercicio',
+  'Ainda não. Tente de novo ou revele a resposta.':
+    'Todavía no. Inténtalo de nuevo o revela la respuesta.',
+  'Digite uma resposta antes de verificar.': 'Escribe una respuesta antes de comprobar.',
+  'Resposta: {x}': 'Respuesta: {x}',
+  'Frase anterior (←)': 'Frase anterior (←)',
+  'Ouvir (Espaço)': 'Escuchar (Espacio)',
+  'Próxima frase (→)': 'Frase siguiente (→)',
+  'Parar (Esc)': 'Detener (Esc)',
+  'A escada usa estas velocidades sem alterar a velocidade geral.':
+    'La escala usa estas velocidades sin cambiar la velocidad general.',
+  'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+    'Marca A antes que B; el final debe ser igual o posterior al inicio.',
+  'Início A marcado na frase {n}.': 'Inicio A marcado en la frase {n}.',
+  'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+    'Repitiendo las frases {a}–{b}. Pulsa Escape o desactívalo para salir.',
+  'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+    'Selecciona un fragmento del texto antes de activar la repetición A–B.',
+  'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+    'Repitiendo el fragmento seleccionado. Pulsa Escape o desactiva la repetición para salir.',
+  'Repetição A–B desativada.': 'Repetición A–B desactivada.',
+  'Selecione uma frase válida para treinar.': 'Selecciona una frase válida para practicar.',
+  'Não há uma palavra adequada nesta frase para criar a lacuna.':
+    'Esta frase no tiene una palabra adecuada para crear el hueco.',
+  'Não foi possível ocultar a palavra selecionada nesta frase.':
+    'No se pudo ocultar la palabra seleccionada en esta frase.',
+  'Não foi possível reproduzir a frase neste dispositivo.':
+    'No se pudo reproducir la frase en este dispositivo.',
+  'Ocultar texto': 'Ocultar texto',
+  'Lendo…': 'Leyendo…',
+  'Leitura concluída': 'Lectura terminada',
+  'Não foi possível reproduzir o áudio': 'No se pudo reproducir el audio',
+  'Escada · {x}': 'Escala · {x}',
+  'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+    'El navegador no pudo reproducir la voz. Comprueba que haya voces instaladas para este idioma.',
+  'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+    'Lectura terminada. Al descargar un PDF nuevo, el próximo repaso será {d}.',
+  'Nenhuma palavra encontrada no texto.': 'No se encontraron palabras en el texto.',
+  'Nenhuma frase encontrada no texto.': 'No se encontraron frases en el texto.',
+  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+    'Abre PDF de la app u otros PDF con texto seleccionable, archivos TXT/MD o copias JSON. No se admiten PDF escaneados sin texto seleccionable.',
+  'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+    'PDF, TXT, MD o JSON · varios archivos a la vez',
+  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+    'Abre un PDF exportado para retomar un repaso o un PDF con texto seleccionable para estudiar su contenido.',
+  'Arquivos abertos ({n})': 'Archivos abiertos ({n})',
+  'Limpar lista': 'Vaciar lista',
+  'Combinar palavras · {t}': 'Combinar palabras · {t}',
+  'Combinar frases · {t}': 'Combinar frases · {t}',
+  'palavras únicas em {n} arquivos.': 'palabras únicas en {n} archivos.',
+  'frases únicas em {n} arquivos.': 'frases únicas en {n} archivos.',
+  'Estudar todas': 'Estudiar todo',
+  'Exportar PDF combinado': 'Exportar PDF combinado',
+  'Gerar um único PDF com {n} palavras de {m} arquivos?':
+    '¿Crear un solo PDF con {n} palabras de {m} archivos?',
+  'Gerar um único PDF com {n} frases de {m} arquivos?':
+    '¿Crear un solo PDF con {n} frases de {m} archivos?',
+  'Gerar PDF': 'Generar PDF',
+  Confirmar: 'Confirmar',
+  'Para hoje nesta visita': 'Para hoy en esta visita',
+  'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+    'Cola temporal calculada solo con los archivos abiertos ahora.',
+  '{n} palavras · {t} · {x}': 'Palabras: {n} · {t} · {x}',
+  '{n} frases · {t} · {x}': 'Frases: {n} · {t} · {x}',
+  'formato antigo': 'formato antiguo',
+  'Gerado por uma versão anterior do app': 'Generado por una versión anterior de la app',
+  'texto simples': 'texto simple',
+  'Revisar fracas ({n})': 'Repasar débiles ({n})',
+  'Revisar vencidas ({n})': 'Repasar vencidas ({n})',
+  'Exportar TSV': 'Exportar TSV',
+  Ver: 'Ver',
+  'Remover {x} da lista': 'Quitar {x} de la lista',
+  'Contexto: {x}': 'Contexto: {x}',
+  'Significado: {x}': 'Significado: {x}',
+  'Nota: {x}': 'Nota: {x}',
+  'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Repasado: {a} · Repasar: {b} · Nivel: {t}',
+  fraca: 'débil',
+  forte: 'fuerte',
+  'Nada encontrado neste texto.': 'No se encontró nada en este texto.',
+  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+    'Se ignoró el MP3: el PDF del paquete ya guarda el contenido y el repaso.',
+  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+    'Archivos de audio ignorados: {n}. Los PDF del paquete ya guardan el contenido y el repaso.',
+  'Lendo {x} ({a} de {b})…': 'Leyendo {x} ({a} de {b})…',
+  'Falha ao ler {x}.': 'Error al leer {x}.',
+  'Arquivo aberto.': 'Archivo abierto.',
+  '{n} arquivos abertos.': 'Archivos abiertos: {n}.',
+  Automática: 'Automática',
+  'Automática ({x})': 'Automática ({x})',
+  'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+    'Este navegador no ofrece síntesis de voz. Usa Chrome, Edge o Safari.',
+  'Carregando vozes do dispositivo…': 'Cargando voces del dispositivo…',
+  'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+    'No hay voz de {t} instalada en este dispositivo. La pronunciación puede tener otro acento. Instala la voz en los ajustes de voz del sistema.',
+  '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+    'Voces disponibles: {n}. ★ indica voces más naturales.',
+  'outro idioma': 'otro idioma',
+  Amanhã: 'Mañana',
+  'Em {n} dias': 'En {n} días',
+  'Em {n} dias (recomendado)': 'En {n} días (recomendado)',
+  'Sem data de revisão': 'Sin fecha de repaso',
+  'Revisar amanhã': 'Repasar mañana',
+  'Revisar hoje': 'Repasar hoy',
+  'Revisar em {n} dias': 'Repasar en {n} días',
+  'Revisão atrasada há 1 dia': 'Repaso atrasado 1 día',
+  'Revisão atrasada há {n} dias': 'Repaso atrasado {n} días',
+  'Modo claro': 'Modo claro',
+  'Modo escuro': 'Modo oscuro',
+  'Versão do app': 'Versión de la app',
+  'Nova versão disponível. Recarregue a página para atualizar.':
+    'Nueva versión disponible. Recarga la página para actualizar.',
+  'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+    'Esto puede ocurrir justo después de una actualización. Pulsa abajo para cargar la versión más reciente. Los PDF descargados no se ven afectados.',
+  'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+    '¿Tienes un PDF exportado por la app? Usa Revisar archivo para retomar el estudio.',
+  'Abrir PDF ou arquivo para estudar/revisar': 'Abrir PDF o archivo para estudiar/repasar',
+  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Abrir PDF o archivo para estudiar/repasar',
+  'PDF gerado: {x}': 'PDF generado: {x}',
+  'Gerando PDF…': 'Generando PDF…',
+  'Traduzindo…': 'Traduciendo…',
+  'Não foi possível gerar o PDF. {t}': 'No se pudo generar el PDF. {t}',
+  'Não foi possível gerar o PDF.': 'No se pudo generar el PDF.',
+  'Não há conteúdo para exportar.': 'No hay contenido para exportar.',
+  'Não há itens para exportar.': 'No hay elementos para exportar.',
+  'A sessão precisa de pelo menos um item.': 'La sesión necesita al menos un elemento.',
+  'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+    'La traducción automática no está disponible en este navegador. El PDF se generó sin ella.',
+  'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+    'No se pudo traducir ({t}). El PDF salió sin traducción.',
+  'erro desconhecido': 'error desconocido',
+  'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+    'el traductor del navegador aún está descargando el paquete de idioma; inténtalo en unos minutos',
+  'Tradução cancelada.': 'Traducción cancelada.',
+  'A biblioteca de geração de PDF não está disponível.':
+    'La biblioteca para generar PDF no está disponible.',
+  'A biblioteca de leitura de PDF não está disponível.':
+    'La biblioteca para leer PDF no está disponible.',
+  'Não foi possível ler {x}.': 'No se pudo leer {x}.',
+  'Não foi possível carregar {x}. Verifique sua conexão.':
+    'No se pudo cargar {x}. Revisa tu conexión.',
+  'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+    'El archivo no contiene subtítulos SRT/VTT con texto y marcas de tiempo.',
+  '"{x}" não contém texto legível.': '"{x}" no contiene texto legible.',
+  '"{x}" não é um JSON válido.': '"{x}" no es un JSON válido.',
+  '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+    '"{x}" es una copia de progreso de una versión anterior y no es compatible con esta.',
+  '"{x}" não tem um formato reconhecido.': '"{x}" no tiene un formato reconocido.',
+  'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+    'No se pudo abrir "{x}". El PDF puede estar dañado.',
+  '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+    '"{x}" no tiene texto seleccionable (puede ser un PDF escaneado o de imagen).',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+    'Formato no admitido: "{x}". Usa PDF, TXT, MD, SRT, VTT o JSON.',
+  'Kit de estudo (PDF + MP3)': 'Paquete de estudio (PDF + MP3)',
+  'Exportar áudio (MP3)': 'Exportar audio (MP3)',
+  '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · fragmentos: {n} · ≈ {d} · MP3 ≈ {v} MB',
+  'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+    'Descarga el PDF al momento y luego el MP3, ambos con el nombre',
+  ', para ficarem juntos na pasta.': ', para que queden juntos en la carpeta.',
+  'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+    'Voz neuronal Kokoro, generada en tu navegador sin coste. La primera vez, el modelo descarga unos 90–330 MB. Al pulsar Generar confirmas la descarga; cancelar detiene la generación y cierra los Workers. Los textos largos pueden tardar unos minutos.',
+  'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+    'La app usa WebGPU cuando está disponible; si no, WASM. Si falla la carga con WebGPU, podrás reintentar con WASM.',
+  'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+    'La voz del MP3 solo habla inglés; en {t} la pronunciación tendrá acento inglés.',
+  'Preset de prática': 'Ajuste de práctica',
+  'Configuração atual': 'Configuración actual',
+  'Leitura corrida': 'Lectura seguida',
+  'Shadowing com pausa': 'Shadowing con pausa',
+  'Repetição reforçada': 'Repetición reforzada',
+  'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+    'Ajusta velocidad, repeticiones, pausas y orden. Los controles de abajo siguen editables.',
+  'Voz da 1ª pessoa': 'Voz de la 1.ª persona',
+  'Voz da 2ª pessoa': 'Voz de la 2.ª persona',
+  'Velocidade:': 'Velocidad:',
+  'Repetir cada frase': 'Repetir cada frase',
+  'Repetir cada palavra': 'Repetir cada palabra',
+  'Pausa entre itens': 'Pausa entre elementos',
+  '{v} s (tempo para repetir)': '{v} s (tiempo para repetir)',
+  'Falar o número de cada item': 'Decir el número de cada elemento',
+  '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+    '“Number 3… window”: para seguir el audio en la lista del PDF.',
+  'Reproduzir em ordem aleatória': 'Reproducir en orden aleatorio',
+  'A numeração falada continua correspondendo à posição no PDF.':
+    'La numeración hablada sigue correspondiendo a la posición en el PDF.',
+  'Pausa de shadowing para texto corrido': 'Pausa de shadowing para texto seguido',
+  'Amplia a pausa entre frases para repetir em voz alta.':
+    'Amplía la pausa entre frases para repetir en voz alta.',
+  'Ouvir enquanto gera': 'Escuchar mientras se genera',
+  'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+    'Empieza a sonar en cuanto estén listos los primeros fragmentos.',
+  Fechar: 'Cerrar',
+  'Gerar kit': 'Generar paquete',
+  'Gerar MP3': 'Generar MP3',
+  'Preparando a voz…': 'Preparando la voz…',
+  'Preparando a voz… {n}%': 'Preparando la voz… {n}%',
+  'Gerando trecho {a} de {b}…': 'Generando fragmento {a} de {b}…',
+  'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+    'Motor seleccionado: {x}. La síntesis, preparación y codificación se hacen en Workers.',
+  'Modelo pronto; gerando o áudio…': 'Modelo listo; generando el audio…',
+  'Montando o arquivo MP3…': 'Montando el archivo MP3…',
+  'Gerando o PDF e preparando a voz…': 'Generando el PDF y preparando la voz…',
+  'Traduzindo para o PDF e preparando a voz…': 'Traduciendo para el PDF y preparando la voz…',
+  'Desempenho desta geração (medido apenas nesta página)':
+    'Rendimiento de esta generación (medido solo en esta página)',
+  'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+    'Modelo {t}: {a} s · síntesis {b} s · preparación {m} s · codificación {v} s · total {d} s.',
+  'Kit de estudo pronto: PDF e MP3 baixados.': 'Paquete listo: PDF y MP3 descargados.',
+  'Áudio MP3 gerado.': 'Audio MP3 generado.',
+  'Não foi possível gerar o áudio.': 'No se pudo generar el audio.',
+  'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+    'Falló la carga con WebGPU. Puedes reintentar con WASM sin cambiar el motor ni las voces elegidas.',
+  'Tentar novamente com WASM': 'Reintentar con WASM',
+  'Heart — feminina (EUA)': 'Heart — femenina (EE. UU.)',
+  'Bella — feminina (EUA)': 'Bella — femenina (EE. UU.)',
+  'Michael — masculina (EUA)': 'Michael — masculina (EE. UU.)',
+  'Puck — masculina (EUA)': 'Puck — masculina (EE. UU.)',
+  'Emma — feminina (Reino Unido)': 'Emma — femenina (Reino Unido)',
+  'George — masculina (Reino Unido)': 'George — masculina (Reino Unido)',
+  frio: 'en frío',
+  quente: 'en caliente',
+  'Falha no motor de voz Kokoro.': 'Error en el motor de voz Kokoro.',
+  'Não foi possível carregar a voz Kokoro. {t}': 'No se pudo cargar la voz Kokoro. {t}',
+  'O Worker de voz foi encerrado.': 'El Worker de voz se cerró.',
+  'Falha ao preparar o MP3.': 'Error al preparar el MP3.',
+  'Não há conteúdo para gerar o áudio.': 'No hay contenido para generar el audio.',
+
+  // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
+  '💾 Salvar progresso (JSON)': '💾 Guardar progreso (JSON)',
+  '💾 Abrir progresso salvo (JSON)': '💾 Abrir progreso guardado (JSON)',
+  'Arquivo de progresso salvo': 'Archivo de progreso guardado',
+  '▶ Continuar de onde parou ({atual} de {total})':
+    '▶ Continuar donde lo dejaste ({atual} de {total})',
+  'Progresso salvo: {x}': 'Progreso guardado: {x}',
+  'Não foi possível salvar o progresso. {t}': 'No se pudo guardar el progreso. {t}',
+  'Não foi possível abrir o progresso.': 'No se pudo abrir el progreso.',
+  'Não há material para salvar.': 'No hay material para guardar.',
+  'O arquivo de progresso é grande demais (limite de 5 MB).':
+    'El archivo de progreso es demasiado grande (límite de 5 MB).',
+  'O arquivo não é um JSON válido.': 'El archivo no es un JSON válido.',
+  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+    'Este archivo no es un progreso guardado por Aprendendo Palavras.',
+  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+    'Este progreso se guardó con otra versión de la app y no se puede abrir.',
+  'O arquivo de progresso está incompleto ou corrompido.':
+    'El archivo de progreso está incompleto o dañado.',
+  'Sair sem salvar o progresso?': '¿Salir sin guardar el progreso?',
+  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'El progreso de esta sesión solo existe en esta página. Guarda el progreso (JSON) o exporta un PDF o EPUB antes de salir, o se perderá.',
+  'Sair sem salvar': 'Salir sin guardar',
+  'Continuar aqui': 'Seguir aquí',
+
+  // Caderno de Estudos: PDF, EPUB, tela Revisar e mensagens de validação.
+  'Caderno de Estudos': 'Cuaderno de estudio',
+  'Criado por': 'Creado por',
+  Idioma: 'Idioma',
+  'Criado em': 'Creado el',
+  'Atualizado em': 'Actualizado el',
+  'Versão do conteúdo': 'Versión del contenido',
+  Lições: 'Lecciones',
+  'Lição {n}': 'Lección {n}',
+  Etapa: 'Etapa',
+  Intervalo: 'Intervalo',
+  dia: 'día',
+  dias: 'días',
+  Capa: 'Portada',
+  'Cadernos abertos ({n})': 'Cuadernos abiertos ({n})',
+  'Limpar cadernos': 'Limpiar cuadernos',
+  '{n} lições': '{n} lecciones',
+  '1 lição': '1 lección',
+  'Versão {n}': 'Versión {n}',
+  'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+    'No se pudo usar la imagen de portada. El PDF se generó con la portada predeterminada.',
+  'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+    'No se pudo usar la imagen de portada. El EPUB se generó con la portada predeterminada.',
+  'O arquivo do Caderno é grande demais (limite de 20 MB).':
+    'El archivo del cuaderno es demasiado grande (límite de 20 MB).',
+  'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+    'Este archivo no es un cuaderno de estudio de Aprendendo Palavras.',
+  'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+    'Este cuaderno se guardó con otra versión de la app y no se puede abrir.',
+  'O Caderno está incompleto ou corrompido.': 'El cuaderno está incompleto o dañado.',
+  'O Caderno precisa de um título.': 'El cuaderno necesita un título.',
+  'O idioma do Caderno não é suportado.': 'El idioma del cuaderno no es compatible.',
+  'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+    'La imagen de portada debe ser PNG, JPEG o WebP de hasta 2 MB.',
+  'O Caderno precisa ter pelo menos uma lição.': 'El cuaderno debe tener al menos una lección.',
+  'O Caderno chegou ao limite de 500 lições.': 'El cuaderno llegó al límite de 500 lecciones.',
+  'A lição do Caderno está incompleta ou corrompida.':
+    'La lección del cuaderno está incompleta o dañada.',
+  'O conteúdo da lição está vazio ou corrompido.':
+    'El contenido de la lección está vacío o dañado.',
+  'Data inválida. Use o formato AAAA-MM-DD.': 'Fecha no válida. Usa el formato AAAA-MM-DD.',
+  'Etapa de revisão inválida.': 'Etapa de repaso no válida.',
+  'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+    'Indica si el repaso fue correcto (verdadero o falso).',
+
+  // Painel de estudo do Caderno (P9b): validação do histórico, status e avisos de pendentes.
+  'Hora inválida. Use o formato HH:MM.': 'Hora no válida. Usa el formato HH:MM.',
+  'O histórico de dias de estudo está incompleto ou corrompido.':
+    'El historial de días de estudio está incompleto o dañado.',
+  'Dia de estudo adicionado, mas revisões em atraso':
+    'Día de estudio añadido, pero hay repasos atrasados',
+  'Dia de estudo adicionado, mas revisões para hoje':
+    'Día de estudio añadido, pero hay repasos para hoy',
+  'Dia de estudo adicionado e zero lições para revisar':
+    'Día de estudio añadido y cero lecciones para repasar',
+  'Sem estudo hoje e com revisões em atraso': 'Sin estudio hoy y con repasos atrasados',
+  'Sem estudo hoje e com revisões para hoje': 'Sin estudio hoy y con repasos para hoy',
+  'Sem estudo hoje e zero lições para revisar': 'Sin estudio hoy y cero lecciones para repasar',
+  'Lição nova adicionada, mas falta revisar 1 lição':
+    'Lección nueva añadida, pero falta repasar 1 lección',
+  'Lição nova adicionada, mas falta revisar {n} lições':
+    'Lección nueva añadida, pero faltan por repasar {n} lecciones',
+  'Lição editada, mas falta revisar 1 lição': 'Lección editada, pero falta repasar 1 lección',
+  'Lição editada, mas falta revisar {n} lições':
+    'Lección editada, pero faltan por repasar {n} lecciones',
+
+  // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
+  'Painel de estudo': 'Panel de estudio',
+  'Situação em {data}': 'Situación a fecha de {data}',
+  'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+    'El archivo no se actualiza solo: la información vale para esa fecha.',
+  'Sobre o Caderno': 'Sobre el cuaderno',
+  Estudo: 'Estudio',
+  'Última revisão no app': 'Último repaso en la app',
+  'Nenhuma revisão concluída no app': 'Ningún repaso completado en la app',
+  'Sequência atual': 'Racha actual',
+  Recorde: 'Récord',
+  'Total de dias de estudo': 'Total de días de estudio',
+  'Estudo interrompido em': 'Estudio interrumpido el',
+  'Aberturas do arquivo fora do app não são registradas.':
+    'Las aperturas del archivo fuera de la app no se registran.',
+  Revisões: 'Repasos',
+  'Status do caderno': 'Estado del cuaderno',
+  Atrasadas: 'Atrasados',
+  'Para hoje': 'Para hoy',
+  'Nenhuma revisão futura': 'Ningún repaso próximo',
+  'Hoje não tem nada para revisar': 'Hoy no hay nada para repasar',
+  'Hoje você precisa revisar 1 lição': 'Hoy tienes que repasar 1 lección',
+  'Hoje você precisa revisar 1 lição, e ela está atrasada':
+    'Hoy tienes que repasar 1 lección, y está atrasada',
+  'Hoje você precisa revisar {n} lições': 'Hoy tienes que repasar {n} lecciones',
+  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+    'Hoy tienes que repasar {total} lecciones, 1 de ellas atrasada',
+  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+    'Hoy tienes que repasar {total} lecciones, {n} de ellas atrasadas',
+  'Sequência atual: 1 dia': 'Racha actual: 1 día',
+  'Sequência atual: {n} dias': 'Racha actual: {n} días',
+  'Recorde: 1 dia': 'Récord: 1 día',
+  'Recorde: {n} dias': 'Récord: {n} días',
+
+  // Sumário com datas e calendário de estudo no PDF, no EPUB e no app (P9c).
+  Atrasada: 'Atrasada',
+  Pendente: 'Pendiente',
+  Hoje: 'Hoy',
+  'Revisar em {data}': 'Repasar el {data}',
+  'Calendário de estudo': 'Calendario de estudio',
+  'Período: de {inicio} a {fim}': 'Período: del {inicio} al {fim}',
+  'x = dia de estudo · em destaque = hoje': 'x = día de estudio · resaltado = hoy',
+  estudou: 'estudió',
+  'não estudou': 'no estudió',
+  'dia que ainda não chegou': 'día que aún no ha llegado',
+
+  // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+    'La copia de los datos de este cuaderno se modificó fuera de la app y no se puede usar. Abre el JSON del cuaderno.',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+    'Este cuaderno no tiene la copia de los datos: el archivo puede haberse convertido o editado en otro programa. Abre el JSON del cuaderno.',
+  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+    'Este es un cuaderno ligero: depende del JSON. Abre también el JSON de este cuaderno para repasar.',
+  'Arquivos do Caderno': 'Archivos del cuaderno',
+  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    'Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
+  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+    'El JSON es el archivo principal del cuaderno. Este archivo lleva una copia para volver a abrirlo en la app, pero está hecho para leer y estudiar.',
+  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+    'Para volver a abrirlo en la app, no conviertas ni edites este archivo en otros programas.',
+  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+    'Este es un cuaderno ligero, sin la copia de los datos. El JSON es el archivo principal: guárdalo junto con este archivo, que es para leer y estudiar.',
+  'Para revisar no app, abra o JSON deste Caderno.':
+    'Para repasar en la app, abre el JSON de este cuaderno.',
+  'Aguardando o JSON': 'Esperando el JSON',
+
+  // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
+  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    'Recordatorio: el JSON es el archivo principal del cuaderno, y el sitio no guarda nada. El PDF y el EPUB son para leer y estudiar.',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Aviso: a partir de la versión 4.0.0, los PDF, EPUB y JSON de progreso sueltos de esta versión dejarán de abrirse en la app. El PDF y el EPUB siguen siendo legibles en cualquier lector. Para conservar tu progreso, convierte el material en un cuaderno: los cuadernos se convertirán.',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    'Abriste un cuaderno completo. Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
+  'Baixar agora o JSON e o Caderno leve (ZIP)':
+    'Descargar ahora el JSON y el cuaderno ligero (ZIP)',
+  'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+    'Hay archivos de este cuaderno con versiones distintas. El más reciente es "{nome}", versión {n}.',
+  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+    'El JSON de la versión {n} no está abierto: ábrelo para repasar la versión más reciente.',
+  'Baixar arquivos do Caderno': 'Descargar archivos del cuaderno',
+  'Como guardar': 'Cómo guardarlo',
+  'JSON e Caderno leve, separados (recomendado)':
+    'JSON y cuaderno ligero, por separado (recomendado)',
+  'Só o Caderno completo': 'Solo el cuaderno completo',
+  'Formatos do Caderno': 'Formatos del cuaderno',
+  'Baixar tudo (ZIP)': 'Descargar todo (ZIP)',
+  'Baixar JSON': 'Descargar JSON',
+  'Baixar PDF': 'Descargar PDF',
+  'Baixar EPUB': 'Descargar EPUB',
+  'Escolha pelo menos um formato do Caderno.': 'Elige al menos un formato del cuaderno.',
+  'Gerando arquivos…': 'Generando archivos…',
+  'Arquivo baixado: {nome}': 'Archivo descargado: {nome}',
+  'Não foi possível baixar os arquivos do Caderno.':
+    'No se pudieron descargar los archivos del cuaderno.',
+
+  // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
+    'La copia del JSON de este cuaderno está rota: probablemente el archivo se convirtió o editó fuera de la app. Abre el JSON por separado u otro cuaderno íntegro con el mismo id.',
+  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'La última vez, la copia de tu JSON de progreso se rompió. Evita abrir o convertir el archivo fuera de la app para impedir el problema.',
+  'Cópia do JSON quebrada': 'Copia del JSON rota',
+
+  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'Este PDF se creó con la interfaz en japonés, chino o ruso: las etiquetas salen como imagen y no se puede rehacer el JSON a partir de él. Usa el EPUB del cuaderno o el JSON.',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'Este PDF no tiene texto seleccionable (puede estar escaneado o ser solo imagen). No se puede rehacer el JSON a partir de él. Usa el EPUB del cuaderno o el JSON.',
+  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'No se pudo recuperar ninguna lección de este PDF: el contenido se dibujó como imagen (japonés, coreano, chino o ruso). Usa el EPUB del cuaderno o el JSON.',
+  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'No se pudieron reconocer las lecciones de este archivo. Puede haber sido muy modificado fuera de la app. Usa el EPUB del cuaderno o el JSON.',
+  'A hora de criação de cada lição (fica 00:00).':
+    'La hora de creación de cada lección (queda 00:00).',
+  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
+    'Las preferencias de estudio y de audio de cada lección (modo, velocidad, repeticiones y pausas).',
+  'O nível do material (iniciante, intermediário ou fluente).':
+    'El nivel del material (principiante, intermedio o fluido).',
+  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
+    'Las marcas de favorito de las lecciones que no muestran la sección "Mis palabras importantes".',
+  'O idioma da tradução das lições sem tradução.':
+    'El idioma de la traducción de las lecciones sin traducción.',
+  'As linhas em branco e os espaços extras dos textos.':
+    'Las líneas en blanco y los espacios extra de los textos.',
+  'Os identificadores internos das lições (o app cria outros).':
+    'Los identificadores internos de las lecciones (la app crea otros).',
+  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
+    'La imagen de portada (el PDF no guarda la imagen en un formato que la app pueda reabrir).',
+  'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
+    'Comillas curvas, rayas y puntos suspensivos, que el PDF cambia por signos simples.',
+  'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
+    'Días de estudio anteriores al calendario: el cuaderno tenía {total}; se recuperaron {n}.',
+  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
+    'Lección {n}: el contenido se dibujó como imagen y no se pudo leer.',
+  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'Lección {n}: no se pudo leer el contenido (el archivo puede haberse convertido o editado fuera de la app).',
+  'Lição {n}: {itens} itens desenhados como imagem.':
+    'Lección {n}: {itens} elementos dibujados como imagen.',
+  'Lição {n}: o título foi desenhado como imagem.': 'Lección {n}: el título se dibujó como imagen.',
+  'O título do Caderno foi desenhado como imagem.': 'El título del cuaderno se dibujó como imagen.',
+  'Lição {n}: a tradução foi desenhada como imagem.':
+    'Lección {n}: la traducción se dibujó como imagen.',
+  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'Lección {n}: la división en párrafos alrededor de los fragmentos marcados "Repasar" (ellos y sus vecinos quedan en un solo párrafo).',
+  'Refazer o JSON a partir das lições': 'Rehacer el JSON a partir de las lecciones',
+  'Refazer o JSON a partir das lições?': '¿Rehacer el JSON a partir de las lecciones?',
+  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    'Se recuperaron {licoes} de {total} lecciones, con {itens} elementos y {dias} días de estudio. La recuperación es parcial: el JSON rehecho es una nueva versión del cuaderno, marcada como recuperada.',
+  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
+    'Se puede recuperar el JSON a partir del cuaderno, pero puede haber pérdida de:',
+  'Refazer o JSON': 'Rehacer el JSON',
+  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
+    'JSON rehecho. Descarga el nuevo JSON y guárdalo junto con el cuaderno.',
+  'JSON refeito a partir das lições': 'JSON rehecho a partir de las lecciones',
+
+  // Criar, converter e incrementar um Caderno (Prompt 12).
+  'Criar Caderno': 'Crear cuaderno',
+  'Incrementar ao Caderno': 'Añadir al cuaderno',
+  'Converter em Caderno': 'Convertir en cuaderno',
+  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'El cuaderno reúne lecciones de un mismo idioma, con repaso espaciado. Usa el material actual, con el progreso.',
+  'Título do Caderno': 'Título del cuaderno',
+  'Criado por (opcional)': 'Creado por (opcional)',
+  'Idioma do Caderno': 'Idioma del cuaderno',
+  'O idioma do Caderno não muda depois.': 'El idioma del cuaderno no cambia después.',
+  'Variante desta lição': 'Variante de esta lección',
+  'Vem do material. A sua escolha vale mais que a detecção automática.':
+    'Viene del material. Tu elección vale más que la detección automática.',
+  'Acrescentar lição': 'Añadir lección',
+  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Archivo del cuaderno (JSON, PDF o EPUB)',
+  'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
+    'El archivo enviado no se modifica: la app genera una versión nueva para descargar.',
+  'Escolher o JSON deste Caderno': 'Elegir el JSON de este cuaderno',
+  'Lendo o Caderno…': 'Leyendo el cuaderno…',
+  'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Envía el JSON, el PDF o el EPUB del cuaderno.',
+  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
+    'Enviaste un cuaderno completo sin el JSON. Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado: esa es la opción marcada en la descarga.',
+  'Caderno pronto para baixar': 'Cuaderno listo para descargar',
+  'Caderno criado.': 'Cuaderno creado.',
+  'Lição adicionada ao Caderno.': 'Lección añadida al cuaderno.',
+  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
+    'El JSON es el archivo principal y siempre se ofrece. Elige también el PDF, el EPUB o los dos.',
+  'O idioma de uma lição não é o idioma do Caderno.':
+    'El idioma de una lección no es el idioma del cuaderno.',
+  'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
+    'Este material está en {material}; este cuaderno es de {caderno}. Crea otro cuaderno para él.',
+  'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
+    'Solo un PDF o EPUB de material suelto en el formato actual de la app puede convertirse en cuaderno.',
+  'Envie os arquivos de um só Caderno.': 'Envía los archivos de un solo cuaderno.',
+  'O {formato} não pôde ser gerado e ficou fora do ZIP.':
+    'El {formato} no se pudo generar y quedó fuera del ZIP.',
+
+  // Editar lições do Caderno (Prompt 13).
+  'Editar lição': 'Editar lección',
+  'Itens da lição': 'Elementos de la lección',
+  Remover: 'Quitar',
+  'Acrescentar itens (um por linha)': 'Añadir elementos (uno por línea)',
+  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+    'Los elementos nuevos entran sin progreso. Un elemento que ya está en la lección no se añade de nuevo.',
+  'Acrescentar parágrafos no fim': 'Añadir párrafos al final',
+  'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+    'Las marcas «Repasar» y la traducción de los fragmentos anteriores siguen valiendo.',
+  'Tradução dos trechos novos (uma por linha)':
+    'Traducción de los fragmentos nuevos (una por línea)',
+  'Trechos novos: {n}': 'Fragmentos nuevos: {n}',
+  'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+    'Cambiar la variante mantiene el progreso. El idioma del cuaderno no cambia.',
+  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+    'Editar no es repasar: la etapa y la fecha de repaso de la lección no cambian.',
+  'Salvar edição': 'Guardar cambios',
+  'Remover itens?': '¿Quitar elementos?',
+  'Remover itens': 'Quitar elementos',
+  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+    'El elemento marcado se borrará de esta lección en la versión nueva. El archivo que ya tienes lo conserva.',
+  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+    'Los {n} elementos marcados se borrarán de esta lección en la versión nueva. El archivo que ya tienes los conserva.',
+  'Lição editada.': 'Lección editada.',
+  'Editado no app, ainda não baixado': 'Editado en la app, aún sin descargar',
+  'Essa palavra já está nesta lição.': 'Esa palabra ya está en esta lección.',
+  'Essa frase já está nesta lição.': 'Esa frase ya está en esta lección.',
+  'A lição precisa de pelo menos um item.': 'La lección necesita al menos un elemento.',
+  'Esta lição não está no Caderno.': 'Esta lección no está en el cuaderno.',
+  'Nada foi alterado nesta lição.': 'No se cambió nada en esta lección.',
+  'Este item não está na lição.': 'Este elemento no está en la lección.',
+  'Esta edição não vale para o modo da lição.': 'Este cambio no vale para el modo de la lección.',
+  'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+    'Escribe una traducción para cada fragmento nuevo: {n} en total, una por línea.',
+};

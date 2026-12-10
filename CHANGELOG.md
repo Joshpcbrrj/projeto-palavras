@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.25.0] - 2026-12-10
+
+### Adicionado
+
+- Aviso dos arquivos da versão 3 (Decisões 24 e 51): quando um PDF, EPUB ou JSON de progresso avulso do app está aberto, a tela Revisar avisa no topo que esses arquivos deixam de abrir no app a partir da 4.0.0. O PDF e o EPUB continuam legíveis em qualquer leitor, e quem quiser guardar o progresso pode transformar o material num Caderno, porque os Cadernos serão convertidos. O aviso não aparece para texto livre nem para Cadernos, e está nos 8 idiomas da interface.
+
+### Alterado
+
+- Internacionalização dividida: `js/services/i18n.js` fica só com o núcleo (traduzir, traduzirModelo, aplicarIdiomaInterface), e cada idioma da interface ganha o seu catálogo em `js/i18n/`. As tabelas de tradução por posição viram entradas com chave. A interface pública e os textos não mudam.
+- Diálogos unificados: um só componente (`abrirDialogo`, em `js/ui/dialog.js`) abre todos os diálogos do app, com foco no primeiro campo, Esc para fechar, título e mensagem que rotulam o diálogo para leitores de tela e o foco de volta a quem abriu. O `mostrarDialogo` do Caderno e o diálogo próprio do MP3 passam a usá-lo.
+
 ### Documentação
 
 - Planejamento 03 (arquitetura e princípios): novo `PLANO-EVOLUCAO.md`, com os princípios da nova visão, a arquitetura-alvo, o modelo de dados (tipos de Caderno e de lição, modo de revisão, "Estudar esta lição", etiquetas, campos por tipo, notas com links internos e discografia, lado a lado com o Caderno v1 e a proposta da v2) e a direção visual para o redesign. O relatório fica em `prompts/planejamento/saidas/03-arquitetura.md`, com o impacto do rebrand e os ajustes que o planejamento 04 leva aos Prompts 14, 20, 34 a 36, 39, 43, 46 e 65.

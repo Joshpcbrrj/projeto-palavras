@@ -10,6 +10,7 @@ import { ehDialogo, estimarDuracao, planejarAudio } from '../audio/export/plan.j
 import { OuvirEnquantoGera } from '../audio/export/preview.js';
 import { settings } from '../services/settings.js';
 import { alternador } from './components.js';
+import { abrirDialogo } from './dialog.js';
 import { toast } from './toast.js';
 
 function opcoesVoz(selecionada) {
@@ -68,10 +69,9 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
   let urlAudio = null;
   let previa = null;
 
-  const el = document.createElement('dialog');
-  el.className = 'dialogo dialogo--largo';
-  el.setAttribute('aria-labelledby', 'mp3Titulo');
-  document.body.appendChild(el);
+  /** Diálogo aberto (`abrirDialogo`) e o seu elemento. */
+  let janela = null;
+  let el = null;
 
   const rotuloGerar = () => (kit && !arquivoPronto ? '📦 Gerar kit' : '🎵 Gerar MP3');
 
@@ -85,12 +85,9 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     });
     const duracaoEstimada = estimarDuracao(segmentos, estado.velocidade);
     const tamanhoEstimadoMb = (duracaoEstimada * 64_000) / 8 / 1024 / 1024;
-    render(
-      el,
-      html`
-        <div class="dialogo__conteudo">
-          <h2 id="mp3Titulo" class="dialogo__titulo">${kit ? textosKit.titulo : '🎵 Exportar áudio (MP3)'}</h2>
-          <p class="dialogo__mensagem">${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatarDuracao(duracaoEstimada)} · MP3 ≈ ${tamanhoEstimadoMb.toFixed(1)} MB</p>
+    const partes = {
+      mensagem: `${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatarDuracao(duracaoEstimada)} · MP3 ≈ ${tamanhoEstimadoMb.toFixed(1)} MB`,
+      corpo: html`
           ${
             kit
               ? html`<p class="campo__ajuda">${textosKit.ajuda} <strong>${kit.nomeBase}</strong>, para ficarem juntos na pasta.</p>`
@@ -195,10 +192,27 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
             <button type="button" class="btn btn--fantasma" id="mp3Fechar">Fechar</button>
             <button type="button" class="btn btn--primario" id="mp3Gerar">${rotuloGerar()}</button>
           </div>
-        </div>
-      `
-    );
-    ligar();
+      `,
+    };
+    if (janela) {
+      janela.atualizar(partes);
+      return;
+    }
+    janela = abrirDialogo({
+      titulo: kit ? textosKit.titulo : '🎵 Exportar áudio (MP3)',
+      idTitulo: 'mp3Titulo',
+      largo: true,
+      ...partes,
+      ligar(dialogo) {
+        el = dialogo;
+        ligar();
+      },
+      aoFechar() {
+        controle?.abort();
+        pararPrevia();
+        if (urlAudio) URL.revokeObjectURL(urlAudio);
+      },
+    });
   };
 
   const ligar = () => {
@@ -284,7 +298,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       settings.setMp3({ ouvirAoGerar: estado.ouvirAoGerar });
       if (!estado.ouvirAoGerar) pararPrevia();
     });
-    $('#mp3Fechar', el).addEventListener('click', () => el.close());
+    $('#mp3Fechar', el).addEventListener('click', () => janela.fechar());
     $('#mp3Gerar', el).addEventListener('click', gerar);
   };
 
@@ -421,13 +435,5 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     }
   };
 
-  el.addEventListener('close', () => {
-    controle?.abort();
-    pararPrevia();
-    if (urlAudio) URL.revokeObjectURL(urlAudio);
-    el.remove();
-  });
   desenhar();
-  if (typeof el.showModal === 'function') el.showModal();
-  else el.setAttribute('open', '');
 }

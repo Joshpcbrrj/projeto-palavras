@@ -42,6 +42,8 @@ A `main` é protegida: só recebe mudanças por pull request, e só depois de a 
 - **ES modules nativos**, sem etapa de build. Use caminhos relativos com a extensão `.js` nos imports.
 - **Nomes em português**, seguindo o restante do código (`extrairPalavras`, `StudySession`...). A troca para inglês foi aprovada no plano (Fase Q) e acontece no Prompt 16; até lá, nomes novos continuam em português.
 - **HTML seguro:** monte interfaces com a template tag `html` de `js/core/dom.js`, que escapa os valores automaticamente. Para compor trechos, aninhe outros templates `html`.
+- **Textos da interface:** escreva o texto em português no código e acrescente a tradução no catálogo de cada idioma em `js/i18n/` (um arquivo por idioma de `IDIOMAS_INTERFACE`, menos o pt-BR), com o texto em português como chave. Frases com valores usam marcadores (`Frase {atual} de {total}`). Os testes de i18n acusam a chave que falta em algum catálogo.
+- **Diálogos:** use `abrirDialogo` de `js/ui/dialog.js` (ou `escolher` e `confirmar`, que o usam). Ele cuida do foco, do Esc e dos rótulos para leitores de tela; um teste recusa outro arquivo que crie um `<dialog>`.
 - **Lógica separada da interface:** regras (sessão, extração, formato do PDF e áudio) ficam fora de `screens/` para serem testáveis sem DOM.
 - **Estilo visual:** use os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`...) para que o tema escuro funcione sem regras extras.
 - **Arquivos novos em `js/` ou `css/`** precisam entrar na lista `ARQUIVOS_APP` do `sw.js` (um teste verifica isso).
