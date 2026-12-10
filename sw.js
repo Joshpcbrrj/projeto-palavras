@@ -92,6 +92,7 @@ const ARQUIVOS_APP = [
   './js/study/caderno-copia.js',
   './js/study/caderno-recuperar.js',
   './js/study/cadernos-abertos.js',
+  './js/study/resultado-estudo.js',
   './js/study/materiais-abertos.js',
   './js/pdf/caderno.js',
   './js/epub/caderno.js',

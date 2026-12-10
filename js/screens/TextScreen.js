@@ -46,6 +46,7 @@ import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
 import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/cadernoAcoes.js';
 import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
+import { alternarMarcacaoTrecho } from '../study/resultado-estudo.js';
 
 export class TextScreen {
   /**
@@ -718,18 +719,17 @@ ${this.texto}</textarea
       const indice = leitor.indice;
       if (indice < 0 || indice >= leitor.total) return;
       const trecho = r.querySelector(`[data-trecho="${indice}"]`);
-      const marcado = this.marcacoesTexto.has(indice);
-      if (marcado) this.marcacoesTexto.delete(indice);
-      else this.marcacoesTexto.add(indice);
+      const { marcacoes, marcado } = alternarMarcacaoTrecho(this.marcacoesTexto, indice);
+      this.marcacoesTexto = marcacoes;
       this.definirAlteracoesPendentes(true);
-      trecho?.classList.toggle('leitor__trecho--revisar', !marcado);
+      trecho?.classList.toggle('leitor__trecho--revisar', marcado);
       trecho?.setAttribute(
         'aria-label',
-        `Ouvir frase ${indice + 1}${!marcado ? ', marcada para revisar' : ''}: ${trecho.textContent}`
+        `Ouvir frase ${indice + 1}${marcado ? ', marcada para revisar' : ''}: ${trecho.textContent}`
       );
       const botao = $('#btnMarcarTrecho', r);
-      botao.setAttribute('aria-pressed', String(!marcado));
-      botao.textContent = marcado ? 'Marcar frase para revisar' : 'Remover marcação para revisar';
+      botao.setAttribute('aria-pressed', String(marcado));
+      botao.textContent = marcado ? 'Remover marcação para revisar' : 'Marcar frase para revisar';
       $('#marcacaoTrechoStatus', r).textContent = this.marcacoesTexto.size
         ? `${this.marcacoesTexto.size} frase(s) marcada(s) para destacar no PDF.`
         : 'Marque a frase atual para destacá-la no PDF.';

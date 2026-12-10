@@ -23,13 +23,22 @@ import {
   formatarDuracao,
   limitar,
   slug,
-  dataISO,
 } from '../core/utils.js';
 import { speaker } from '../audio/index.js';
 import { criarRevisao, proximaRevisao, statusRevisao, tituloPadrao } from '../pdf/format.js';
 import { traduzir } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
 import { ESTADOS_SESSAO, StudySession } from '../study/session.js';
+import {
+  MARCACOES_ESCUTA,
+  itensComMarcacao,
+  itensDaSelecao,
+  marcacoesEscutaSalvas,
+  modoDeEstudo,
+  progressoDaSessao,
+  progressoDosItens,
+  valorMarcacaoEscuta,
+} from '../study/resultado-estudo.js';
 import { extrairFrases, extrairPalavras } from '../text/extract.js';
 import { extrairTextoLegendas } from '../text/subtitles.js';
 import {
@@ -812,14 +821,14 @@ ${this.texto}</textarea
 
   marcarEscuta(marcacao) {
     if (!this.escutaAtiva || !this.escutaRevelada || !this.sessao) return;
-    this.marcacoesEscuta.set(this.sessao.indice, marcacao === 'pular' ? null : marcacao);
+    this.marcacoesEscuta.set(this.sessao.indice, valorMarcacaoEscuta(marcacao));
     this.definirAlteracoesPendentes(true);
     this.sessao.proximo();
   }
 
   itensMarcadosEscuta(marcacao) {
     if (!this.sessao) return [];
-    return this.sessao.itens.filter((_, indice) => this.marcacoesEscuta.get(indice) === marcacao);
+    return itensComMarcacao(this.sessao.itens, this.marcacoesEscuta, marcacao);
   }
 
   htmlEstudo() {
@@ -1290,8 +1299,8 @@ ${this.texto}</textarea
     const s = this.sessao;
     const completo = s.estado === ESTADOS_SESSAO.CONCLUIDA;
     const vistos = s.itensVistos;
-    const entendidos = this.itensMarcadosEscuta('entendi');
-    const revisar = this.itensMarcadosEscuta('revisar');
+    const entendidos = this.itensMarcadosEscuta(MARCACOES_ESCUTA.ENTENDI);
+    const revisar = this.itensMarcadosEscuta(MARCACOES_ESCUTA.REVISAR);
     const etapaSugerida = this.material?.revisao?.etapa ?? 0;
     const tituloPadrao =
       this.titulo || `${nomeTipo(this.tipo, { maiuscula: true })} de ${formatarDataBR(new Date())}`;
@@ -1485,8 +1494,8 @@ ${this.texto}</textarea
   ligarResultado() {
     const r = this.raiz;
     const vistos = this.sessao.itensVistos;
-    const entendidos = this.itensMarcadosEscuta('entendi');
-    const revisar = this.itensMarcadosEscuta('revisar');
+    const entendidos = this.itensMarcadosEscuta(MARCACOES_ESCUTA.ENTENDI);
+    const revisar = this.itensMarcadosEscuta(MARCACOES_ESCUTA.REVISAR);
 
     $('#btnDeNovo', r).addEventListener('click', () => {
       speaker.desbloquear();
@@ -1552,28 +1561,22 @@ ${this.texto}</textarea
       const dias = Number($('#pdfRevisao', r).value);
       const etapa = this.material?.revisao?.etapa ?? 0;
       const selecao = selecaoForcada || valorSegmentado(r, 'pdfItens');
-      const itens =
-        selecao === 'revisar'
-          ? revisar
-          : selecao === 'entendi'
-            ? entendidos
-            : selecao === 'vistos'
-              ? vistos
-              : this.itensDisponiveis;
-      const contextos = itens.map((item) => this.contextosPorItem.get(item) || '');
-      const progressoAtual = new Map(this.progressoPorItem);
-      this.marcacoesEscuta.forEach((nivel, indice) => {
-        const item = this.sessao.itens[indice];
-        if (!nivel || !item) return;
-        const intervaloDias = nivel === 'revisar' ? 1 : Math.max(dias || 1, 1);
-        const revisao = criarRevisao({ intervaloDias });
-        progressoAtual.set(item, {
-          revisadoEm: dataISO(new Date()),
-          revisarEm: revisao.revisarEm,
-          nivel: nivel === 'revisar' ? 'fraca' : 'forte',
-        });
+      const itens = itensDaSelecao(selecao, {
+        revisar,
+        entendidos,
+        vistos,
+        todos: this.itensDisponiveis,
       });
-      const progresso = itens.map((item) => progressoAtual.get(item) || null);
+      const contextos = itens.map((item) => this.contextosPorItem.get(item) || '');
+      const progresso = progressoDosItens(
+        itens,
+        progressoDaSessao({
+          anterior: this.progressoPorItem,
+          marcacoes: this.marcacoesEscuta,
+          itensSessao: this.sessao.itens,
+          dias,
+        })
+      );
       return {
         tipo: this.tipo,
         titulo: $('#pdfTitulo', r).value.trim() || tituloPadrao(this.tipo),
@@ -1585,15 +1588,12 @@ ${this.texto}</textarea
         notas: itens.map((item) => this.notasPorItem.get(item) || ''),
         favoritos: itens.map((item) => this.favoritosPorItem.has(item)),
         preferenciasEstudo: {
-          modo: this.modoQuiz
-            ? 'quiz'
-            : this.modoDitado
-              ? 'ditado'
-              : this.escutaAtiva
-                ? this.shadowingEscuta
-                  ? 'shadowing'
-                  : 'escuta-ativa'
-                : 'flashcards',
+          modo: modoDeEstudo({
+            quiz: this.modoQuiz,
+            ditado: this.modoDitado,
+            escutaAtiva: this.escutaAtiva,
+            shadowing: this.shadowingEscuta,
+          }),
           repeticoes: this.config.repeticoes,
           pausaRepeticaoMs: this.config.pausaRepeticaoMs,
           pausaEntreItensSegundos: this.config.tempo,
@@ -1604,7 +1604,7 @@ ${this.texto}</textarea
         incluirFavoritos:
           Boolean($('#pdfIncluirFavoritos', r)?.checked) &&
           itens.some((item) => this.favoritosPorItem.has(item)),
-        ...(progresso.some(Boolean) ? { progresso } : {}),
+        ...(progresso ? { progresso } : {}),
         revisao: dias
           ? criarRevisao({
               etapa,
@@ -1629,9 +1629,7 @@ ${this.texto}</textarea
     $('#btnSalvarProgresso', r).addEventListener('click', () => {
       // O progresso leva todos os itens do material e o estado da sessão.
       const s = this.sessao;
-      const marcacoesEscuta = [...this.marcacoesEscuta]
-        .filter(([, marcacao]) => marcacao)
-        .map(([indice, marcacao]) => ({ indice, marcacao }));
+      const marcacoesEscuta = marcacoesEscutaSalvas(this.marcacoesEscuta);
       const salvo = salvarProgresso(dadosExportacao('todos'), {
         itens: s.itens,
         indiceAtual: s.indice,
