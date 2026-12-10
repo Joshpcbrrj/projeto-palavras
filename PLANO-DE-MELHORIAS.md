@@ -224,7 +224,7 @@ flowchart LR
 | Q1 | Rebrand para SkillHNotes e formato final | Planejada (Prompts 46 e 47, juntos na 4.0.0 pela branch `release/4.0.0`; READMEs no Prompt 50) |
 | Q2 | Identificadores em inglês, sem mudar os formatos | Planejada (Prompt 16, Decisão 34) |
 | Q4 | CI: cobertura das linhas novas em cada PR, CodeQL e revisão de dependências | Feita (Prompt 17, 3.25.2; ruleset e Dependabot ligados em 10/12/2026) |
-| Q5 | CI: testes em navegador real (Chromium, Firefox e WebKit), acessibilidade e EPUBCheck | Em andamento (Prompt 18) |
+| Q5 | CI: testes em navegador real (Chromium, Firefox e WebKit), acessibilidade e EPUBCheck | Feita (Prompt 18, 3.25.4; PRs #68 e #69) |
 | R1 | Guia de uso em PDF e em EPUB nos 8 idiomas | Planejada (Prompts 51 e 52) |
 | R2 | Dois vídeos: desktop e celular, com EPUB e o Caderno no final | Planejada (Prompt 53) |
 | R3 | Documentação técnica em inglês, português e espanhol e READMEs em três idiomas | Planejada (Prompts 48 a 50) |
@@ -331,14 +331,15 @@ flowchart LR
   - [x] Teste das versões de todas as bibliotecas da CDN (par nas devDependencies ou motivo registrado; pdf.js como exceção até o Prompt 23) e SRI no jsPDF e no pdf.js.
   - [x] `concurrency`, `timeout-minutes` e actionlint.
   - [x] Dono do projeto (10/12/2026): Dependency graph, alertas e correções de segurança do Dependabot ligados; o ruleset "Proteger a main" passa a exigir também `CodeQL (javascript-typescript)`, `CodeQL (actions)`, `Revisão de dependências` e `Lint dos workflows`. O `codecov/patch` entra depois de uns 3 PRs.
-- [ ] **Q5 — CI: testes em navegador real e validação dos arquivos (Prompt 18, Decisão 30).** Testes de ponta a ponta (Playwright, dependência nova com justificativa) em Chromium, Firefox e WebKit, no computador e no celular, com verificação de acessibilidade (axe) e do service worker; EPUBCheck na CI para os EPUBs gerados por script. Não substituem a validação em aparelhos reais (Prompt 45).
+- [x] **Q5 — CI: testes em navegador real e validação dos arquivos (Prompt 18, Decisão 30).** Testes de ponta a ponta (Playwright, dependência nova com justificativa) em Chromium, Firefox e WebKit, no computador e no celular, com verificação de acessibilidade (axe) e do service worker; EPUBCheck na CI para os EPUBs gerados por script. Não substituem a validação em aparelhos reais (Prompt 45).
   - [x] Playwright 1.65.2 e `@axe-core/playwright` 4.14.1 (devDependencies, versão exata): o único com WebKit de graça no Linux. Pasta `e2e/`, fora da cobertura do Vitest, com `npm run test:e2e` e um servidor estático próprio (`e2e/servidor.js`), sem o cliente do Vite.
   - [x] Chromium, Firefox e WebKit, no computador e no celular (390 px). Fluxos: abrir sem erro no console nem violação da CSP, estudar palavras e frases de um texto, exportar e reabrir PDF e EPUB (com o pacote conferido), salvar e abrir o progresso em JSON, criar um Caderno, editar uma lição e baixar a versão nova, idioma da interface, tema escuro, botões de áudio e aviso de falta de voz.
   - [x] Service worker (só no Chromium): instala, guarda `ARQUIVOS_APP`, troca de versão. Sem rede com o app instalado (Decisão 54): abre, estuda, gera PDF, EPUB e JSON e reabre o PDF; a voz do MP3 (Kokoro) falha com mensagem. As vozes online e a tradução do navegador não têm teste automático.
   - [x] axe em cada tela visitada: violação séria ou crítica reprova; as que dependem de mudar o app ficam no G2, com anotação no relatório.
   - [x] Defeito do Firefox do Playwright 1.65.2: depois de abrir um arquivo na tela Revisar, ler `ariaLabelledByElements` derruba a página (o axe usa essa API para `aria-labelledby`; o app não). No Firefox, os testes escondem as propriedades `aria*Elements` e o axe lê os atributos. Rever ao atualizar o Playwright e conferir num Firefox comum com leitor de tela (Prompt 45).
   - [x] EPUBCheck 5.4.0 (versão e SHA-256 fixos, `scripts/epubcheck.js`) em 14 EPUBs gerados por `scripts/gerar-epubs-exemplo.js`: material avulso nos três modos com a interface em português, japonês e russo, Caderno leve e completo e Caderno com 60 lições. Sem erros nem avisos. O PDF é conferido abrindo com o pdf.js no teste de ponta a ponta; o `qpdf --check` ficou de fora (mais um download, pouco ganho).
-  - [ ] Jobs "Ponta a ponta" (um por navegador, cache do navegador e relatório como artefato quando falham) e "EPUBCheck" passando na CI.
+  - [x] Jobs "Ponta a ponta" (um por navegador, cache do navegador e relatório como artefato quando falham) e "EPUBCheck" passando na CI (PR #69 e `main`). Tempo da CI: de ~1 min para ~1 min 40 s (os jobs rodam em paralelo; o mais lento é o do Chromium, ~1 min 40 s).
+  - [ ] Dono do projeto: exigir no ruleset "Proteger a main" os jobs `Ponta a ponta (chromium)`, `Ponta a ponta (firefox)`, `Ponta a ponta (webkit)` e `EPUBCheck`.
 - [ ] **Q2 — Identificadores em inglês (Prompt 16, Decisão 34).** Sem mudar os formatos (campos e marcadores mudam no Q1). Atualizar a convenção do `CONTRIBUTING.md` e do `CLAUDE.md` e traduzir funções, variáveis e arquivos, sem camada de compatibilidade com os nomes antigos.
 
 ## Fase R — Documentação, guia de uso e demonstração

@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.25.4] - 2026-12-10
+
+### Corrigido
+
+- O botão "Gerar MP3" passava o próprio clique ao motor de voz como se fosse a escolha do dispositivo, e o Worker recusava a mensagem ("PointerEvent object could not be cloned"): a geração do MP3 falhava em todos os navegadores. Achado pelos testes de ponta a ponta do Prompt 18.
+
 ### Testes
 
 - Testes de ponta a ponta com o Playwright (`e2e/`, `npm run test:e2e`) no Chromium, no Firefox e no WebKit, em largura de computador e de celular: abrir o app sem erro no console nem violação da CSP, estudar palavras e frases, exportar e reabrir PDF e EPUB, salvar e abrir o progresso em JSON, criar um Caderno e editar uma lição, idioma da interface, tema escuro e aviso de falta de voz. O axe confere a acessibilidade de cada tela visitada.

@@ -299,7 +299,8 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       if (!estado.ouvirAoGerar) pararPrevia();
     });
     $('#mp3Fechar', el).addEventListener('click', () => janela.fechar());
-    $('#mp3Gerar', el).addEventListener('click', gerar);
+    // Sem o evento: `gerar` recebe o dispositivo (WebGPU ou WASM), e o Worker não clona um evento.
+    $('#mp3Gerar', el).addEventListener('click', () => gerar());
   };
 
   const mostrarProgresso = ({ fase, atual, total, progresso, dispositivo }) => {
