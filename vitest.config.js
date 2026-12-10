@@ -1,13 +1,36 @@
 import { defineConfig } from 'vitest/config';
 
+// Testes que importam o pacote `jsdom` direto (`new JSDOM(...)`). Dentro de uma VM, o
+// Node 22 não carrega pelo `require` do jsdom um módulo ESM de uma dependência dele
+// (`@exodus/bytes`); esses arquivos rodam fora da VM, no pool `threads`.
+const TESTES_COM_JSDOM_DIRETO = [
+  'tests/caderno-calendario.test.js',
+  'tests/caderno-copia.test.js',
+  'tests/caderno-painel.test.js',
+  'tests/caderno-recuperar.test.js',
+];
+
 export default defineConfig({
   test: {
     environment: 'jsdom',
-    include: ['tests/**/*.test.js'],
-    // Um jsdom por worker, com isolamento por arquivo: a suíte cai de ~52 s para ~21 s.
-    pool: 'vmThreads',
     setupFiles: ['./tests/setup.js'],
     restoreMocks: true,
+    projects: [
+      {
+        extends: true,
+        // Um jsdom por worker, com isolamento por arquivo: a suíte cai de ~52 s para ~16 s.
+        test: {
+          name: 'vm',
+          pool: 'vmThreads',
+          include: ['tests/**/*.test.js'],
+          exclude: TESTES_COM_JSDOM_DIRETO,
+        },
+      },
+      {
+        extends: true,
+        test: { name: 'threads', pool: 'threads', include: TESTES_COM_JSDOM_DIRETO },
+      },
+    ],
     coverage: {
       provider: 'v8',
       include: ['js/**/*.js'],

@@ -139,7 +139,7 @@ Ao alterar os arquivos estáticos, atualize a versão do service worker. Mantenh
 - `tests/` valida extração, sessões, síntese de voz simulada, importação e exportação de PDFs, telas em jsdom e cache/CSP do PWA.
 - `npm run check` executa ESLint, Prettier e a suíte de testes com cobertura (`npm run test:coverage`).
 - `vitest.config.js` aplica os limites globais (instruções e linhas 98%, funções e ramificações 97%) e 100% em `js/study/` e `js/pdf/format.js`: um ramo novo sem teste nesses módulos quebra a validação.
-- A suíte roda em `vmThreads` (um jsdom por worker). `tests/setup.js` instala o `crypto.subtle` do Node e desmonta, depois de cada teste, as telas montadas com `montarTela` (`tests/helpers/telas.js`).
+- A suíte roda em `vmThreads` (um jsdom por worker), salvo os testes que importam o pacote `jsdom` direto, que rodam no pool `threads` (no Node 22, o `require` do jsdom não carrega dentro da VM um módulo ESM de uma dependência dele; a lista fica em `vitest.config.js`). `tests/setup.js` instala o `crypto.subtle` do Node e desmonta, depois de cada teste, as telas montadas com `montarTela` (`tests/helpers/telas.js`).
 - O pre-commit (Husky e lint-staged) roda ESLint, Prettier e `vitest related --run`, só com os testes ligados aos arquivos alterados. A suíte inteira roda no `npm run check` e na CI.
 
 Os testes com APIs de voz usam implementações simuladas; disponibilidade e qualidade de voz ainda devem ser verificadas nos navegadores e dispositivos de destino.
