@@ -6,6 +6,7 @@ import {
   enviarArquivo,
   estudarPalavras,
   expect,
+  iniciarEstudo,
   pacoteDoEpub,
   test,
   verificarAcessibilidade,
@@ -41,12 +42,7 @@ test('exporta o PDF e reabre na tela Revisar com o mesmo material', async ({ pag
   // Reabrir passa pelo pdf.js, que lê o pacote embutido no PDF.
   const material = await reabrir(page, '#entradaArquivos', pdf);
   await material.getByRole('button', { name: /Estudar/ }).click();
-  await page.click('.mais-opcoes__titulo');
-  await page.locator('#cfgAudio').uncheck({ force: true });
-  await page.locator('#cfgEmbaralhar').uncheck({ force: true });
-  await page.click('#btnIniciar');
-  await expect(page.locator('#flashcardTexto')).toContainText(PALAVRAS[0], { ignoreCase: true });
-  await page.click('#btnPausar');
+  await iniciarEstudo(page, PALAVRAS[0]);
 });
 
 test('exporta o EPUB e reabre na tela Revisar com o mesmo pacote', async ({ page }) => {
