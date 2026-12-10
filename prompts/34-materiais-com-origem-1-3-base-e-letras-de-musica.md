@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Revisto depois da etapa E03 (Decisão 55f), para os tipos de material não duplicarem os tipos de lição. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: a base comum do "material com origem" (tipo, campos da origem e link, estudo com as frases embaralhadas e depois na ordem, arquivo em duas partes) e os tipos letra de música, poema, meu texto e outra origem. Fica para depois: livro, filme, série, vídeo e discurso (35); tradução embaixo de cada linha, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (73).
 

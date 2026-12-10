@@ -19,8 +19,8 @@ E01 (implementação pequena) → 05 Ciclo: validar e replanejar → E02 → 05 
 
 ## Ordem
 
-- [ ] [01 — Auditoria e diagnóstico (só leitura)](01-auditoria-e-diagnostico.md)
-- [ ] [02 — Visão e decisões do dono do projeto](02-visao-e-decisoes.md)
+- [x] [01 — Auditoria e diagnóstico (só leitura)](01-auditoria-e-diagnostico.md)
+- [x] [02 — Visão e decisões do dono do projeto](02-visao-e-decisoes.md)
 - [ ] [03 — Arquitetura e princípios](03-arquitetura-e-principios.md)
 - [ ] [04 — Primeiras etapas: escrever os prompts E01 a E03](04-primeiras-etapas.md)
 - [ ] [05 — Ciclo: validar e replanejar](05-ciclo-validar-e-replanejar.md) (depois de cada etapa)
@@ -47,7 +47,7 @@ Os prompts desta rodada citam as fontes abaixo por nome; os endereços ficam só
 
 Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explicar o impacto e levar ao dono do projeto se houver decisão em jogo. Não escolher uma sem dizer.
 
-**Notion do dono do projeto.** Um link não prova acesso: confirmar que o conteúdo abriu; se não abrir, registrar a limitação e não deduzir o conteúdo. Os documentos de `contexto/` são uma cópia de 07/12/2026; a página viva pode ter mudado.
+**Notion do dono do projeto.** Um link não prova acesso: confirmar que o conteúdo abriu; se não abrir, registrar a limitação e não deduzir o conteúdo. Os documentos de `contexto/` são uma cópia de 07/12/2026, e a página de novas ideias tem uma cópia de 10/12/2026 em `contexto/05-novas-ideias-notion.md`; a página viva pode ter mudado. As decisões sobre essas ideias estão em `saidas/02-decisoes.md`.
 
 - Plano de Desenvolvimento — SkillHNotes: https://app.notion.com/p/PLANO-DE-DESENVOLVIMENTO-SkillHnotes-42b345e2044380c7af02ee193b324de3
 - SkillHNotes — Novas ideias para avaliação e expansão: https://app.notion.com/p/SkillhNotes-Novas-ideias-para-avalia-o-e-expans-o-42f345e20443801498b7c67ed34af6a0

@@ -1,13 +1,15 @@
 /**
  * Service worker: guarda os arquivos do app em cache por versão e permite
- * instalá-lo como PWA. O site é online-first: não há promessa de uso offline.
+ * instalá-lo como PWA. Os arquivos do próprio site vêm primeiro do cache, e a
+ * navegação cai no index.html guardado. Ainda não há promessa de uso sem rede:
+ * ela chega com o Prompt 54 e o teste do Prompt 18 (Decisão 54).
  *
  * Ao publicar uma nova versão, altere VERSAO para que os clientes baixem os
  * arquivos atualizados. Os caminhos são relativos para funcionar em
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.24.12';
+const VERSAO = 'v3.24.13';
 const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
 const CACHE_CDN = 'aprendendo-palavras-cdn';
 
@@ -101,7 +103,7 @@ const ARQUIVOS_APP = [
 ];
 
 // Bibliotecas de PDF e EPUB (carregadas sob demanda), guardadas no cache como
-// otimização. O site continua online-first.
+// otimização (também vêm primeiro do cache).
 const ARQUIVOS_CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',

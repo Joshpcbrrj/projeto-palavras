@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Juntar com "duplicar lição" e com a biblioteca em ZIP (Decisão 58). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: mover ou copiar uma ou várias lições de um Caderno para outro do mesmo idioma, para dividir um Caderno por tema ou juntar dois Cadernos. Fica fora: juntar Cadernos de idiomas diferentes e mudar o idioma de uma lição.
 

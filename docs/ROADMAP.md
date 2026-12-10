@@ -1,5 +1,7 @@
 # Visão e próximos passos
 
+> **Documento histórico.** Este texto descreve o app como era em 22/11/2026, antes do EPUB e do Caderno, e não é mais atualizado. O plano em vigor está em [`prompts/README.md`](../prompts/README.md) (a fila, na ordem da Decisão 49), no [`DECISOES.md`](../DECISOES.md) e, a partir do planejamento 03, no `PLANO-EVOLUCAO.md`. As ideias e as referências do app estão em [`FILOSOFIA-DO-APP.md`](FILOSOFIA-DO-APP.md).
+
 ## Objetivo do produto
 
 O Aprendendo Palavras é uma ferramenta gratuita e simples para estudar listening, palavras e frases em diferentes idiomas. A pessoa escolhe um dos três modos e fornece o próprio material:

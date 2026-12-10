@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O Prompt 65 vem antes deste (Decisão 49). O Caderno v1 deixa de ser recusado: é convertido para a v2 por função pura, com arquivos de referência, e as lições convertidas ficam marcadas como "Estudar esta lição" (Decisões 51 e 53). Onde este prompt diz "sem ler a v1 e sem migração" e "os Cadernos criados até aqui deixam de abrir", vale a Decisão 51; para os PDFs, EPUBs e JSONs de progresso avulsos, nada muda. O lançamento se apresenta como "SkillHNotes 1.0" (Decisão 52): a entrada do CHANGELOG fica "4.0.0 — SkillHNotes 1.0". Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: nome do app, marcadores e campos dos formatos e Caderno v2. Os identificadores do código já estão em inglês desde o Prompt 16. Fica para depois: remover a leitura antiga (Prompt 47, no mesmo lançamento) e a documentação técnica (48 e 49).
 
@@ -10,7 +12,7 @@ Contexto: Projeto "Aprendendo Palavras". Decisões 3, 5, 13, 24, 25, 34, 47 e 48
 Tarefa: Trocar o nome do app para SkillHNotes e levar os formatos ao formato final, numa branch de lançamento.
 
 ## 1. Branch de lançamento
-- Criar `release/4.0.0` a partir da main. Este prompt e o 43 abrem PR contra ela; a CI roda em PRs contra qualquer branch.
+- Criar `release/4.0.0` a partir da main. Este prompt e o 47 abrem PR contra ela; a CI roda em PRs contra qualquer branch.
 - Enquanto a branch existir, nada de PR de funcionalidade na main (só correção urgente, levada também para a branch).
 
 ## 2. Mapeamento
@@ -28,6 +30,7 @@ Apresentar as opções e aguardar a decisão do dono do projeto:
 - Não criar migrações nem leitura dos nomes ou formatos anteriores. A remoção do código antigo que ainda existir é o Prompt 47.
 - Registrar a lista do que mudou nos formatos, para o CHANGELOG e o Prompt 47.
 - Caderno: o prefixo do marcador (`aprendendo-palavras:caderno:v1:…`) e a identificação visível do painel passam para o nome novo, e o campo `sessoes` vira `lessons`: o formato do Caderno sobe para a v2 (exceção da Decisão 13), sem ler a v1 e sem migração. Os arquivos `sessao-N.xhtml` do EPUB viram `lesson-N.xhtml`. Os Cadernos criados até aqui deixam de abrir no app (Decisão 24; o aviso existe desde o Prompt 15). A identificação visível continua só com caracteres latinos, e a recuperação do Prompt 11 passa a reconhecer só o prefixo novo. Gerar de novo os arquivos do Calibre em `tests/fixtures/recuperar/` com o prefixo novo. Atualizar docs/FORMATO-CADERNO.md e os testes.
+- Service worker: o `sw.js` só apaga, na ativação, os caches que começam com o prefixo do nome (`aprendendo-palavras`). Ao trocar o nome dos caches para `skillhnotes-…`, a ativação também apaga os caches antigos `aprendendo-palavras-*` (inclusive o `aprendendo-palavras-cdn`), para nada ficar esquecido no aparelho de quem tem o app instalado. Teste com os dois prefixos.
 - Os campos opcionais acrescentados na v1 (leitura em kana, origem dos materiais, ordem embaralhada, tempo da cena, tradução, estrofes, notas por linha a forma latina trazida pelas letras e a referência de cada versículo; Prompts 28, 29, 34 a 37, 39 e 40) entram no formato final com os nomes em inglês, sem perder nada.
 - Atualizar a regra "Termo 'Lição'" do CLAUDE.md: a partir daqui não há mais nomes com "sessão" no Caderno.
 - O aviso da Decisão 24 (lembrete do topo) muda: os Cadernos da versão 3 passam a ser recusados com a mensagem de versão anterior (o texto final é do Prompt 47).

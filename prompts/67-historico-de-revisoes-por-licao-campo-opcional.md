@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O histórico registra o modo de revisão em que cada revisão foi feita (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: campo opcional e funções puras, sem tela nova. Fica para depois: estatísticas (68) e FSRS (69 e 70).
 

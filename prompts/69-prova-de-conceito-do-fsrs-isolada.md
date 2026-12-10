@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Se aprovado, o FSRS vira um modo de revisão do Caderno, ao lado da escada e do intervalo fixo (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: prova isolada e relatório, sem tocar no app. Fica para depois: integração ou encerramento (70).
 

@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O Caderno v1 não é recusado: é convertido (Decisão 51). Continuam recusados, com a mensagem de versão anterior, os PDFs, EPUBs e JSONs de progresso avulsos da versão 3. A entrada do CHANGELOG fica "4.0.0 — SkillHNotes 1.0" (Decisão 52). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: remover a leitura de formatos antigos e as mensagens de versão anterior.
 

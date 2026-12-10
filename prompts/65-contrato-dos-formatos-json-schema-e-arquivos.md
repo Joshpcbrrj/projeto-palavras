@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Vem antes do Prompt 46, no Bloco D (Decisão 49): a pré-condição passa a ser o Prompt 45 mesclado, não o 64. O esquema congela o formato final com os campos do planejamento 03, e o registro de migrações já traz a conversão do Caderno v1 para a v2 (Decisão 51). A extensão (59) passa a nascer depois do contrato. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: documentar e testar os formatos, sem mudar o que o app grava. Inclui a estrutura da leitura da versão anterior (N-1), aprovada na Decisão A3. Fica para depois: tipos (66) e campos novos (67).
 

@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Ler antes `prompts/planejamento/contexto/04-identidade-visual.md`, ajustado no planejamento 03 aos vários tipos de Caderno (Decisão 61d), e o `PLANO-EVOLUCAO.md`. O redesign cobre também as telas dos tipos de Caderno, das notas e da escolha do modo de revisão (Decisões 53, 55 e 57). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: visual e layout, sem mudar regras nem formatos. Os botões do guia e da instalação (52 e 54) só ganham o lugar reservado.
 

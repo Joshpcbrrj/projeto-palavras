@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Avisos só pela extensão e pelo `.ics` (Decisão 61a). Só contam as lições marcadas como "Estudar esta lição" e os Cadernos com modo de revisão (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: agenda opcional sem conteúdo, alarmes e notificações. Fica para depois: avisos e lojas (62).
 

@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** É aqui que o app instalado passa a prometer que funciona sem rede, com os limites escritos na interface e no README (Decisão 54). A regra do `CLAUDE.md` sobre "não prometer offline" é atualizada neste PR. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: instalação pelo navegador (computador e celular), abrir arquivos e aviso de versão nova. Não há instalador próprio para computador (Decisão 34): o app instalado pelo navegador é a versão instalável.
 

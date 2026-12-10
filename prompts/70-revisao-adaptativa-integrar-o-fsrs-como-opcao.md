@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Integra o FSRS como modo de revisão do Caderno, sobre o campo criado na etapa E01 (Decisão 53), em vez de uma opção à parte. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: integrar só o que o Prompt 69 aprovou, ou registrar o encerramento.
 
