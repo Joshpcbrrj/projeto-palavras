@@ -1,4 +1,9 @@
-/** Converte legendas SRT/VTT em texto simples, preservando a sequência dos cues. */
+/**
+ * Converte legendas SRT/VTT em texto simples, preservando a sequência dos cues.
+ * O resultado é texto, nunca HTML: as entidades viram os caracteres (`&lt;b&gt;` → `<b>`,
+ * como a legenda mostraria), e quem o exibe usa `textarea.value` ou a template `html`, que
+ * escapa. Por isso a remoção de tags não é um filtro de segurança.
+ */
 export function extrairTextoLegendas(conteudo) {
   const linhas = String(conteudo || '')
     .replace(/^\uFEFF/, '')

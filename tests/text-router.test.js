@@ -455,4 +455,21 @@ describe('roteador', () => {
     expect(desmontar).toHaveBeenCalledOnce();
     expect(montadas).toEqual(['menu', 'menu']);
   });
+
+  test.each(['constructor', 'toString', '__proto__', 'hasOwnProperty'])(
+    'endereço #/%s (nome do protótipo) abre a rota inicial, sem quebrar',
+    async (nome) => {
+      location.hash = `#/${nome}`;
+      const montadas = [];
+      raiz.scrollIntoView = vi.fn();
+      vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      const router = criarRouter({
+        raiz,
+        rotas: { '': () => ({ montar: () => montadas.push('menu') }) },
+      });
+      await router.iniciar();
+      expect(router.rotaAtual).toBe('');
+      expect(montadas).toEqual(['menu']);
+    }
+  );
 });
