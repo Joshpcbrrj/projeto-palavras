@@ -37,6 +37,14 @@ Requisitos: Node.js 22 ou superior.
 
 A `main` é protegida: só recebe mudanças por pull request, e só depois de a verificação automática passar no Node 22 e no Node 24. A verificação roda em todo pull request, inclusive nos que apontam para outra branch. Depois do merge, o GitHub apaga a branch sozinho. PRs empilhados (um em cima do outro) devem ser mesclados um de cada vez: espere o GitHub trocar o destino do próximo para a `main` antes de mesclá-lo.
 
+Em cada pull request, a CI confere:
+
+- **Lint, formatação e testes** com cobertura, no Node 22 e no Node 24 (`npm run check`).
+- **Cobertura das linhas novas** (Codecov): um comentário no PR mostra a cobertura do código novo. A meta é 100% das linhas novas ou alteradas, e o total não pode cair mais que 0,5 ponto (`codecov.yml`).
+- **CodeQL:** análise de segurança do JavaScript e dos workflows (também no push para a `main` e toda semana).
+- **Revisão de dependências:** falha se o PR trouxer uma dependência com vulnerabilidade alta ou crítica.
+- **Lint dos workflows** (actionlint), para os arquivos de `.github/workflows/`.
+
 ## Convenções do código
 
 - **ES modules nativos**, sem etapa de build. Use caminhos relativos com a extensão `.js` nos imports.
@@ -47,7 +55,7 @@ A `main` é protegida: só recebe mudanças por pull request, e só depois de a 
 - **Lógica separada da interface:** regras (sessão, extração, formato do PDF e áudio) ficam fora de `screens/` para serem testáveis sem DOM.
 - **Estilo visual:** use os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`...) para que o tema escuro funcione sem regras extras.
 - **Arquivos novos em `js/` ou `css/`** precisam entrar na lista `ARQUIVOS_APP` do `sw.js` (um teste verifica isso).
-- **Bibliotecas externas** têm a versão fixa na URL em `js/config.js` (`CDN`). Ao atualizar o Kokoro, atualize também a URL no Web Worker (`kokoro-worker.js`) — um teste compara as duas.
+- **Bibliotecas externas** têm a versão fixa na URL em `js/config.js` (`CDN`). Um teste confere que cada uma tem a mesma versão exata nas devDependencies (onde o Dependabot a acompanha) ou está na lista das que não têm par, com o motivo. As carregadas por `<script>` (jsPDF e pdf.js) levam o hash de integridade em `CDN_INTEGRIDADE`: ao trocar a versão, troque o hash. Ao atualizar o Kokoro, atualize também a URL no Web Worker (`kokoro-worker.js`) — um teste compara as duas.
 - **Nova CDN, API ou mudança no script de tema do `index.html`** exige atualizar a Content-Security-Policy do `index.html` (um teste confere o hash do script e as origens do `config.js`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md#segurança-content-security-policy).
 - **Recursos que dependem de APIs do navegador ou rede** (Translator, Kokoro e bibliotecas externas) devem receber suas dependências por parâmetro quando necessário e ser testados com versões simuladas.
 - **Nova versão:** quando o PR muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou um arquivo de `ARQUIVOS_APP`), atualize o número em `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSAO`) — um teste confere se os três estão iguais. PR só de documentação não muda a versão (Decisão 62).
@@ -61,7 +69,7 @@ npm run test:watch     # modo observação
 npm run test:coverage  # com cobertura
 ```
 
-O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `montarTela` (`tests/helpers/telas.js`), que as desmonta depois de cada teste.
+O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`; no PR, o Codecov pede 100% das linhas novas. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `montarTela` (`tests/helpers/telas.js`), que as desmonta depois de cada teste.
 
 Os testes ficam em `tests/` e usam [Vitest](https://vitest.dev/) com jsdom. A síntese de voz é simulada em `tests/helpers/fakeSpeech.js`. O arquivo `tests/pdf-roundtrip.test.js` gera PDFs reais com jsPDF e os lê com pdf.js.
 

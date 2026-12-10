@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { CDN, CDN_INTEGRIDADE } from '../js/config.js';
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const ler = (arquivo) => readFileSync(path.join(raiz, arquivo), 'utf8');
@@ -96,15 +97,74 @@ describe('PWA', () => {
     expect(ler('js/audio/export/kokoro-worker.js')).toContain(`'${url('kokoro')}'`);
   });
 
-  test('o jsPDF do site é a mesma versão usada nos testes', () => {
-    const versao = JSON.parse(ler('package.json')).devDependencies.jspdf;
-    expect(ler('js/config.js')).toContain(`/ajax/libs/jspdf/${versao}/jspdf.umd.min.js'`);
-  });
-
   test('as URLs de bibliotecas do service worker são as mesmas do config', () => {
     const config = ler('js/config.js');
     for (const url of [...config.matchAll(/'(https:\/\/cdnjs[^']+)'/g)].map((m) => m[1])) {
       expect(sw).toContain(url);
     }
+  });
+});
+
+/**
+ * Bibliotecas da CDN, fora do alcance do Dependabot (Prompt 17): cada uma tem a mesma versão
+ * nas devDependencies, onde o Dependabot e a revisão de dependências a acompanham, ou está
+ * na lista das que não têm par, com o motivo.
+ */
+describe('bibliotecas da CDN', () => {
+  const pacote = JSON.parse(ler('package.json'));
+  const trava = JSON.parse(ler('package-lock.json'));
+
+  /** Entrada do objeto CDN → pacote npm com a mesma versão. */
+  const PARES = { jsPDF: 'jspdf', lame: '@breezystack/lamejs', fflate: 'fflate' };
+  const SEM_PAR = {
+    // Roda só no Web Worker do navegador, com o modelo baixado do Hugging Face; os testes
+    // usam um runtime simulado, e o pacote traria o onnxruntime só para conferir um número.
+    kokoro: 'só no navegador',
+    // Exceção com prazo: o app fica no pdf.js 2.16 (piso de navegadores, item S1) e os testes
+    // usam o pdfjs-dist 6.x como leitor de referência. O Prompt 23 resolve.
+    pdfjs: 'exceção até o Prompt 23',
+    pdfjsWorker: 'exceção até o Prompt 23',
+  };
+
+  /** Versão fixa na URL: `/ajax/libs/<nome>/<versão>/` (cdnjs) ou `<pacote>@<versão>/` (jsDelivr). */
+  const versaoDaUrl = (url) =>
+    url.match(/\/ajax\/libs\/[^/]+\/([^/]+)\//)?.[1] ?? url.match(/@(\d[^/]*)\//)?.[1];
+
+  test('toda entrada do objeto CDN tem par nas devDependencies ou está na lista sem par', () => {
+    expect(Object.keys(CDN).sort()).toEqual(
+      [...Object.keys(PARES), ...Object.keys(SEM_PAR)].sort()
+    );
+    for (const url of Object.values(CDN)) expect(versaoDaUrl(url)).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  test.each(Object.entries(PARES))(
+    '%s: a mesma versão na CDN e nas devDependencies',
+    (chave, nome) => {
+      const versao = versaoDaUrl(CDN[chave]);
+      // Versão exata, sem faixa (^ ou ~): o npm instalaria outra que a do site.
+      expect(pacote.devDependencies[nome]).toBe(versao);
+      expect(trava.packages[`node_modules/${nome}`].version).toBe(versao);
+    }
+  );
+
+  test('pdf.js: exceção registrada até o Prompt 23', () => {
+    expect(versaoDaUrl(CDN.pdfjsWorker)).toBe(versaoDaUrl(CDN.pdfjs));
+    const prompt23 = readdirSync(path.join(raiz, 'prompts')).find((nome) => nome.startsWith('23-'));
+    const feito = prompt23 ? /- \[x\] Feito/.test(ler(`prompts/${prompt23}`)) : true;
+    // Com o Prompt 23 feito, o pdf.js do site passa a ter par: tirar a exceção daqui.
+    if (feito) expect(versaoDaUrl(CDN.pdfjs)).toBe(pacote.devDependencies['pdfjs-dist']);
+    else expect(versaoDaUrl(CDN.pdfjs)).not.toBe(pacote.devDependencies['pdfjs-dist']);
+  });
+
+  test('integridade (SRI) das bibliotecas carregadas por <script>', () => {
+    expect(Object.keys(CDN_INTEGRIDADE).sort()).toEqual(['jsPDF', 'pdfjs']);
+    for (const hash of Object.values(CDN_INTEGRIDADE)) {
+      expect(hash).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/);
+    }
+    // O arquivo do cdnjs é o mesmo do pacote npm (conferido no Prompt 17).
+    const arquivo = readFileSync(path.join(raiz, 'node_modules/jspdf/dist/jspdf.umd.min.js'));
+    const hash = createHash('sha384').update(arquivo).digest('base64');
+    expect(CDN_INTEGRIDADE.jsPDF).toBe(`sha384-${hash}`);
+    expect(CDN.jsPDF).toMatch(/\/jspdf\.umd\.min\.js$/);
   });
 });

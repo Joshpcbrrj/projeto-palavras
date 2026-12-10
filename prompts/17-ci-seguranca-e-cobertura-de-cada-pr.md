@@ -1,6 +1,6 @@
 # PROMPT 17 — CI: segurança e cobertura de cada PR
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: CI de segurança e cobertura de cada PR, sem mudar o app. Fica para depois: navegador real e EPUBCheck (18).

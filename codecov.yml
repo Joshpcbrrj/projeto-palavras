@@ -1,0 +1,19 @@
+# Cobertura em cada PR (Prompt 17, Decisão 30). O limite total da suíte fica no vitest.config.js.
+coverage:
+  precision: 2
+  round: down
+  status:
+    # O total não pode cair mais que 0,5 ponto em relação à base do PR.
+    project:
+      default:
+        target: auto
+        threshold: 0.5%
+    # Toda linha nova ou alterada do app precisa estar coberta por teste.
+    patch:
+      default:
+        target: 100%
+
+comment:
+  layout: 'condensed_header, diff, files'
+  behavior: default
+  require_changes: false

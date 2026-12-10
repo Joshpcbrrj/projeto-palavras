@@ -104,15 +104,19 @@ export function lerBytesDoArquivo(arquivo) {
     : lerComFileReader(arquivo, 'readAsArrayBuffer');
 }
 
-/** Carrega um script clássico (UMD) uma única vez. */
+/**
+ * Carrega um script clássico (UMD) uma única vez. Com `integridade` (hash SRI), o navegador
+ * só executa o arquivo se o conteúdo for exatamente o esperado.
+ */
 const scriptsCarregados = new Map();
-export function carregarScript(src) {
+export function carregarScript(src, integridade) {
   if (!scriptsCarregados.has(src)) {
     const promessa = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src;
       script.async = true;
       script.crossOrigin = 'anonymous';
+      if (integridade) script.setAttribute('integrity', integridade);
       script.onload = () => resolve();
       script.onerror = () => {
         scriptsCarregados.delete(src);
