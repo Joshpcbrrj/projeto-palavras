@@ -83,6 +83,95 @@ jobs:
           use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
           fail_ci_if_error: false
 
+  ponta-a-ponta:
+    # Prompt 18: o app num navegador real, em largura de computador e de celular.
+    name: Ponta a ponta (${{ matrix.navegador }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Versão do Playwright
+        id: playwright
+        run: echo "versao=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache do navegador
+        id: cache-navegador
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}-${{ matrix.navegador }}
+
+      - name: Instalar o navegador
+        if: steps.cache-navegador.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.navegador }}
+
+      - name: Instalar as dependências do sistema do navegador
+        if: steps.cache-navegador.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.navegador }}
+
+      - name: Testes de ponta a ponta
+        run: npx playwright test --project=${{ matrix.navegador }} --project=${{ matrix.navegador }}-celular
+
+      - name: Publicar relatório do Playwright (traces e capturas)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-ponta-a-ponta-${{ matrix.navegador }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  epubcheck:
+    name: EPUBCheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: Configurar Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Cache do EPUBCheck
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/epubcheck
+          key: epubcheck-${{ hashFiles('scripts/epubcheck.js') }}
+
+      # Gera os EPUBs de exemplo e valida com o EPUBCheck na versão e no hash fixos do script.
+      - name: Validar os EPUBs de exemplo
+        run: npm run epubcheck
+
   revisar-dependencias:
     name: Revisão de dependências
     if: github.event_name == 'pull_request'

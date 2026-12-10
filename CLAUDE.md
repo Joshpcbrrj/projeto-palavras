@@ -22,6 +22,9 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 - `npm run check`: lint, formatação e testes com cobertura. É a validação padrão antes de qualquer commit ou PR.
 - `npm run test:coverage`: testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`.
 - CI de cada PR (Prompt 17): lint, formatação e testes no Node 22 e no 24; Codecov com meta de 100% das linhas novas e o total sem cair mais que 0,5 ponto (`codecov.yml`); CodeQL (workflow próprio, `codeql.yml`); revisão de dependências (falha em vulnerabilidade alta ou crítica); actionlint nos workflows.
+- `npm run test:e2e`: testes de ponta a ponta com o Playwright (`e2e/`) no Chromium, no Firefox e no WebKit, no computador e no celular, com o axe em cada tela (Prompt 18). Na primeira vez: `npx playwright install chromium firefox webkit`.
+- `npm run epubcheck`: gera os EPUBs de exemplo (`scripts/gerar-epubs-exemplo.js`) e os valida com o EPUBCheck em versão e hash fixos (precisa de Java). Substitui a validação à mão pedida nos prompts do Caderno.
+- CI de cada PR (Prompt 18): também os jobs "Ponta a ponta" (um por navegador) e "EPUBCheck".
 - `npm run format` e `npm run lint:fix`: correções automáticas.
 - Node.js 22 ou superior. O hook de pre-commit (Husky) roda o `lint-staged`: ESLint, Prettier e `vitest related --run` (só os testes ligados aos arquivos alterados).
 
@@ -36,6 +39,7 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 
 ## Regras que todo PR precisa respeitar
 
+- **Fluxo novo de tela:** ganha um teste de ponta a ponta em `e2e/` no mesmo PR. Violação de acessibilidade que não der para corrigir no PR vai para `PENDENCIAS_ACESSIBILIDADE` (`e2e/apoio.js`) e para o G2 do plano, nunca desligada em silêncio.
 - **Arquivos novos em `js/` ou `css/`:** adicionar à lista `ARQUIVOS_APP` do `sw.js`. Um teste verifica isso.
 - **Versão quando o app muda (Decisão 62):** o PR que muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou qualquer arquivo de `ARQUIVOS_APP`) muda o número em `package.json` (e no `package-lock.json`, nas duas linhas da versão do projeto), `js/config.js` (`APP.versao`) e `sw.js` (`VERSAO`), com a entrada no `CHANGELOG.md`. Funcionalidade sobe o segundo número, correção ou documentação o terceiro, mudança incompatível o primeiro. Sem isso, quem tem o app instalado não recebe a mudança. Um teste confere se os três são iguais. O PR só de documentação ou de prompts não sobe a versão: escreve a entrada na seção "Não lançado" do CHANGELOG, e o próximo PR que mudar o app leva essas entradas para a versão dele.
 - **Nova CDN, API ou mudança no script de tema do `index.html`:** atualizar a Content-Security-Policy do `index.html`. Um teste confere o hash e as origens.
