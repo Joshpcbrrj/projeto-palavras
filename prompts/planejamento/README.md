@@ -68,7 +68,7 @@ Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explic
 Vale o [contrato de execução](../README.md#contrato-de-execução-vale-para-todos-os-prompts) da fila, com estas diferenças:
 
 1. **Prompts 01 a 05 não mexem em código.** Só escrevem os arquivos que cada prompt lista (relatórios, `DECISOES.md`, `PLANO-EVOLUCAO.md`, prompts em `prompts/`, `CLAUDE.md` quando uma decisão mudar uma regra). Nada em `js/`, `css/`, `index.html`, `sw.js` além da versão.
-2. **PRs:** 01 e 02 saem juntos num PR (`docs/planejamento-diagnostico-e-decisoes`); 03 e 04 juntos em outro (`docs/planejamento-arquitetura-e-etapas`); cada ciclo 05 é um PR pequeno próprio. Todo PR sobe o terceiro número da versão, como pede o `CLAUDE.md`. Não fazer push sem autorização.
+2. **PRs:** 01 e 02 saem juntos num PR (`docs/planejamento-diagnostico-e-decisoes`); 03 e 04 juntos em outro (`docs/planejamento-arquitetura-e-etapas`); cada ciclo 05 é um PR pequeno próprio. Como são PRs só de documentação, não sobem a versão: a entrada vai para a seção "Não lançado" do CHANGELOG (Decisão 62, `CLAUDE.md`). Não fazer push sem autorização.
 3. **Decisões são do dono do projeto.** Uma ideia dos documentos de contexto só vira requisito depois de registrada em `DECISOES.md`. Enquanto isso, valem as regras atuais do `CLAUDE.md`.
 4. **Prompts novos de implementação** se chamam `prompts/E01-nome.md`, `prompts/E02-nome.md`…, no mesmo formato dos prompts da fila (título, caixa "Feito", bloco `txt` com Escopo, Contexto, Tarefa, Levantamento, Validação, Git e Relatório final). A posição deles na lista "Ordem" do [README da fila](../README.md) é a ordem de execução.
 

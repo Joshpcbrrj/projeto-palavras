@@ -32,7 +32,7 @@ Se o dono pedir, depois do merge e conforme a decisão C10 do 02, atualizar a p�
 `npm run check`. O PLANO-EVOLUCAO.md tem a entrada nova no diário, e a próxima etapa tem um prompt pronto, com caminhos reais.
 
 ## Git
-- Branch: `docs/ciclo-<etapa>` (por exemplo, `docs/ciclo-e01`). Versão: terceiro número, entrada no CHANGELOG.
+- Branch: `docs/ciclo-<etapa>` (por exemplo, `docs/ciclo-e01`). Versão: sem mudança (Decisão 62: PR só de documentação não sobe a versão), com a entrada na seção "Não lançado" do CHANGELOG.
 - Commit: `docs: close <etapa> cycle and plan the next stage`.
 - Abrir PR com o template. Não fazer push sem autorização.
 
