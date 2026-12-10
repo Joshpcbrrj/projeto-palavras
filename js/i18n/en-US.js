@@ -1,0 +1,1031 @@
+/**
+ * Catálogo de tradução da interface: en-US.
+ *
+ * A chave é o texto em português, como aparece no código; o valor é a tradução. Chaves com
+ * marcadores ({n}, {t}...) mantêm os mesmos marcadores. Todo idioma tem as mesmas chaves
+ * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
+ */
+export default {
+  // Telas principais, menu, estudo e navegação.
+  'Pular para o conteúdo': 'Skip to content',
+  'Cole, ouça e revise': 'Paste, listen, and review',
+  'Alternar tema': 'Toggle theme',
+  'Idioma da interface': 'Interface language',
+  Início: 'Home',
+  Texto: 'Text',
+  Revisar: 'Review',
+  'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · open source (MIT)',
+  'O que você quer estudar?': 'What would you like to study?',
+  'Seu conteúdo. Seu ritmo. Seu material de estudo.':
+    'Your content. Your pace. Your study material.',
+  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
+    'Turn texts, sentences, and words into listening practice and files you can review anytime.',
+  Textos: 'Texts',
+  'Cole um texto para ouvir frase a frase': 'Paste a text and listen sentence by sentence',
+  Frases: 'Sentences',
+  'Cole um texto com frases para praticar': 'Paste sentences to practise',
+  Palavras: 'Words',
+  'Cole palavras soltas, uma por linha': 'Paste individual words, one per line',
+  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Open a PDF or file to study/review',
+  'Estudar palavras': 'Study words',
+  'Estudar frases': 'Study sentences',
+  'Ler e ouvir': 'Read and listen',
+  'Abrir arquivos': 'Open files',
+  Original: 'Original',
+  Tradução: 'Translation',
+  'Marcar início A': 'Mark start A',
+  'Marcar fim B': 'Mark end B',
+  'Repetir seleção A–B': 'Repeat selection A–B',
+  'Desativar repetição A–B': 'Stop A–B repeat',
+  'Selecione A e B para repetir um trecho.': 'Select A and B to repeat a section.',
+  'Pausa entre frases': 'Pause between sentences',
+  'Repetir a frase atual': 'Repeat current sentence',
+  'Modo shadowing (ocultar texto)': 'Shadowing mode (hide text)',
+  'Mostrar texto': 'Show text',
+  'Escada de velocidade · frase atual': 'Speed ladder · current sentence',
+  'Velocidade por etapa': 'Speed by stage',
+  'Primeira escuta': 'First listen',
+  'Segunda escuta': 'Second listen',
+  'Terceira escuta': 'Third listen',
+  'Navegação principal': 'Main navigation',
+  'Aprendendo Palavras — início': 'Aprendendo Palavras — home',
+  'O app não carregou': 'The app did not load',
+  'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+    'This can happen just after an update. Click below to load the latest version. Downloaded PDFs are not affected.',
+  'Atualizar o app': 'Refresh the app',
+  'Ative o JavaScript para usar o Aprendendo Palavras.':
+    'Enable JavaScript to use Aprendendo Palavras.',
+  'Seu material': 'Your material',
+  'Cole seu texto aqui': 'Paste your text here',
+  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
+    'Type, paste, or open a text. Then listen, practise, and download a PDF to review.',
+  Editar: 'Edit',
+  Ouvir: 'Listen',
+  Título: 'Title',
+  'Idioma do texto': 'Text language',
+  'Idioma da tradução': 'Translation language',
+  'Tradução alinhada': 'Aligned translation',
+  'Cole aqui o texto que você quer ouvir e estudar…':
+    'Paste the text you want to listen to and study…',
+  'Uma tradução por frase, na mesma ordem do texto.':
+    'One translation per sentence, in the same order as the text.',
+  'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
+    'Optional. Enter one translation line for each sentence, in the same order.',
+  '📎 Abrir texto ou legenda': '📎 Open text or subtitles',
+  '🧹 Limpar': '🧹 Clear',
+  '🎧 Ouvir texto': '🎧 Listen to text',
+  'Exportar para estudar depois': 'Export for later study',
+  'Próxima revisão': 'Next review',
+  'Incluir a tradução no final do PDF': 'Include a translation at the end of the PDF',
+  'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.':
+    'An extra page with translated text. Requires the browser translation API to be available.',
+  '📦 Exportar kit (PDF + MP3)': '📦 Export study kit (PDF + MP3)',
+  '📄 Exportar apenas PDF': '📄 Export PDF only',
+  '🎵 Exportar apenas áudio MP3': '🎵 Export MP3 audio only',
+  'Abrir arquivo para estudar ou revisar': 'Open a file to study or review',
+  'Arraste os arquivos aqui ou clique para escolher': 'Drop files here or click to choose',
+  'Nenhum arquivo aberto': 'No file open',
+  'Cole suas palavras soltas': 'Paste individual words',
+  'Cole um texto com frases': 'Paste sentences',
+  '📎 Abrir arquivo .txt': '📎 Open a .txt file',
+  '✨ Usar exemplo': '✨ Use an example',
+  'Continuar →': 'Continue →',
+  'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+    'Have a PDF exported by the app? Use Open files to continue studying.',
+  'Pratique palavras em flashcards com pronúncia.': 'Practise words with audio flashcards.',
+  'Pratique frases completas ouvindo a pronúncia de cada uma.':
+    'Practise full sentences by listening to each one.',
+
+  // Nomes dos idiomas de estudo e de tradução (Prompt 38 acrescenta os novos aqui).
+  Português: 'Portuguese',
+  Inglês: 'English',
+  Chinês: 'Chinese',
+  'Português (Brasil)': 'Portuguese (Brazil)',
+  'Português (Portugal)': 'Portuguese (Portugal)',
+  'Inglês (EUA)': 'English (US)',
+  'Inglês (Reino Unido)': 'English (UK)',
+  Espanhol: 'Spanish',
+  Francês: 'French',
+  Alemão: 'German',
+  Italiano: 'Italian',
+  Japonês: 'Japanese',
+  Coreano: 'Korean',
+  'Chinês (Mandarim)': 'Chinese (Mandarin)',
+  Russo: 'Russian',
+
+  // Rótulos comuns a várias telas.
+  '✏️ Editar': '✏️ Edit',
+  '🎧 Ouvir': '🎧 Listen',
+  'Idioma da leitura': 'Reading language',
+  Voz: 'Voice',
+  'Pronto para ouvir': 'Ready to listen',
+  'Marcar frase para revisar': 'Mark sentence to review',
+  'Remover marcação para revisar': 'Remove review mark',
+  'Voltar ao início': 'Back to start',
+  'Frase anterior': 'Previous sentence',
+  'Próxima frase': 'Next sentence',
+  Parar: 'Stop',
+  'Ativar modo claro': 'Switch to light mode',
+  'Ativar modo escuro': 'Switch to dark mode',
+  'Opções de exportação': 'Export options',
+  'Texto. Clique em uma frase para ouvir a partir dela.':
+    'Text. Select a sentence to listen from that point.',
+  'Ouvir tradução da frase {n}': 'Listen to sentence {n} translation',
+  'Velocidade da fala': 'Speech rate',
+  'Diminuir velocidade': 'Decrease speed',
+  'Aumentar velocidade': 'Increase speed',
+  'Testar voz': 'Test voice',
+  'Controles de leitura': 'Reading controls',
+  'Marque a frase atual para destacá-la no PDF.':
+    'Mark the current sentence to highlight it in the PDF.',
+  'Treinar frase atual': 'Practise current sentence',
+  'Guardar vocabulário com contexto': 'Save vocabulary with context',
+  'Selecione uma palavra ou expressão em uma frase. O contexto será incluído no estudo e no PDF.':
+    'Select a word or expression in a sentence. Its context will be included in your study and PDF.',
+  'Adicionar seleção': 'Add selection',
+  'Selecione uma palavra ou expressão para guardar seu contexto.':
+    'Select a word or expression to save its context.',
+  'Ótimo para treinar a pronúncia.': 'Great for pronunciation practice.',
+  'Ouça sem ler; após cada frase há uma pausa para repetir em voz alta.':
+    'Listen without reading; pause after each sentence to repeat aloud.',
+  Espaço: 'Space',
+  'ouvir/pausar': 'listen/pause',
+  'frase anterior/próxima': 'previous/next sentence',
+  'ouvir/pausar ·': 'listen/pause ·',
+  'frase anterior/próxima ·': 'previous/next sentence ·',
+  parar: 'stop',
+  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
+    'Changes are only on this page. Download a new PDF to keep them; they will be lost if you leave without exporting.',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
+    'Choose a PDF + MP3 kit, PDF only, or audio only. The app does not keep your texts between visits.',
+  'Amanhã (recomendado)': 'Tomorrow (recommended)',
+  'Em 3 dias': 'In 3 days',
+  'Em 7 dias': 'In 7 days',
+  'Em 14 dias': 'In 14 days',
+  'Em 30 dias': 'In 30 days',
+  'Em 60 dias': 'In 60 days',
+  'Não agendar': 'Do not schedule',
+  'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
+    'MP3 uses the Kokoro English voice and downloads a 90–330 MB model on first use.',
+  'Transforme este texto em flashcards:': 'Turn this text into flashcards:',
+  'Estudar as palavras': 'Study words',
+  'Estudar as frases': 'Study sentences',
+  'Frase {atual} de {total}': 'Sentence {atual} of {total}',
+  '{n} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.':
+    '{n} voice(s) available. Tip: Edge and Chrome offer more natural online voices.',
+
+  // Fluxos de estudo, revisão e exportação.
+  'Idioma da pronúncia': 'Pronunciation language',
+  Etapas: 'Steps',
+  'Progresso do estudo': 'Study progress',
+  'Controles do estudo': 'Study controls',
+  'Opções de resposta': 'Response options',
+  'Escuta ativa': 'Active listening',
+  Shadowing: 'Shadowing',
+  Ditado: 'Dictation',
+  'Complete a lacuna': 'Fill in the blank',
+  'Quiz de vocabulário': 'Vocabulary quiz',
+  'Palavra → significado': 'Word → meaning',
+  'Significado → palavra': 'Meaning → word',
+  'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+    'This session’s progress will be lost if you leave without exporting the updated PDF.',
+  'Palavra {atual} de {total}': 'Word {atual} of {total}',
+  'Página {atual} de {total}': 'Page {atual} of {total}',
+  'Mais opções': 'More options',
+  'Ouvir novamente': 'Listen again',
+  'Marcar como entendi': 'Mark as understood',
+  'Marcar para revisar': 'Mark for review',
+  'Minhas palavras importantes': 'My important words',
+  'Revisar em': 'Review on',
+  'Gerado em': 'Generated on',
+  Conteúdo: 'Content',
+  Contexto: 'Context',
+  Significado: 'Meaning',
+  Nota: 'Note',
+  Fonte: 'Source',
+  'Última revisão': 'Last reviewed',
+  'Nível de dificuldade': 'Difficulty level',
+  Fraca: 'Weak',
+  Forte: 'Strong',
+  'este item precisa de mais prática.': 'this item needs more practice.',
+  'Como revisar este arquivo': 'How to review this file',
+  'Marque cada etapa durante o estudo.': 'Check off each step as you study.',
+  'Estudei.': 'Studied.',
+  'Consegui compreender.': 'I understood it.',
+  'Consegui lembrar sem consultar.': 'I recalled it without looking.',
+  'Preciso revisar novamente.': 'I need to review it again.',
+  'A lista abaixo contém apenas os itens marcados para revisão.':
+    'The list below contains only items marked for review.',
+  'Inclua todos os itens': 'Include all items',
+  'Inclua apenas os itens para revisar': 'Include review items only',
+  'Minhas marcações': 'My marks',
+  'Não foi possível abrir o arquivo.': 'Could not open the file.',
+  'Nenhum arquivo selecionado.': 'No file selected.',
+  'A tradução não está disponível neste navegador.': 'Translation is unavailable in this browser.',
+  'A tradução não está disponível para este par de idiomas.':
+    'Translation is unavailable for this language pair.',
+  'Não foi possível traduzir este conteúdo.': 'Could not translate this content.',
+  'O navegador não oferece suporte à síntese de voz.':
+    'This browser does not support speech synthesis.',
+  'Não foi possível iniciar a reprodução.': 'Could not start playback.',
+  'A reprodução foi interrompida.': 'Playback was interrupted.',
+  'Não há áudio para reproduzir.': 'There is no audio to play.',
+  'Gerando áudio…': 'Generating audio…',
+  'Preparando o modelo…': 'Preparing the model…',
+  'Cancelando…': 'Cancelling…',
+  Cancelar: 'Cancel',
+  'Tentar novamente': 'Try again',
+  'Baixar novamente': 'Download again',
+  'Abrir outro arquivo': 'Open another file',
+
+  // Rótulos do PDF.
+  palavra: 'word',
+  palavras: 'words',
+  frase: 'sentence',
+  frases: 'sentences',
+  texto: 'text',
+  textos: 'texts',
+  Estudei: 'Studied',
+  'Compreendi sem consultar': 'Understood without looking',
+  'Lembrei sem consultar': 'Recalled without looking',
+  'Preciso revisar novamente': 'Need to review again',
+  Licença: 'License',
+  'itens destacados precisam de atenção na próxima revisão.':
+    'highlighted items need attention in the next review.',
+  'Os parágrafos e títulos estão na mesma ordem do texto original.':
+    'Paragraphs and headings follow the same order as the original text.',
+  'Os números seguem a mesma ordem da lista original.':
+    'Numbering follows the same order as the original list.',
+  'Checklist da revisão — marque durante o estudo': 'Review checklist — check off while studying',
+  'As marcações manuais não atualizam os metadados do arquivo.':
+    'Manual checkmarks do not update the file metadata.',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+    'Open Aprendendo Palavras, choose "Review file", and select this PDF.',
+
+  // Bloco "Apoie o projeto", no fim de todas as telas.
+  'Apoie o projeto': 'Support the project',
+  'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+    'Aprendendo Palavras is free and open source. If it helps you study, you can support its development.',
+  'Outras criptomoedas (HiddenSwap)': 'Other cryptocurrencies (HiddenSwap)',
+  'Pagar com Pix': 'Pay with Pix',
+  'Copiar endereço': 'Copy address',
+  'Pagar pelo HiddenSwap': 'Pay with HiddenSwap',
+  'QR code para apoiar com Pix': 'QR code to support with Pix',
+  'QR code para apoiar com Bitcoin pela BlueWallet':
+    'QR code to support with Bitcoin via BlueWallet',
+  'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+    'QR code to support with other cryptocurrencies via HiddenSwap',
+  'Endereço copiado.': 'Address copied.',
+  'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+    'Could not copy. Select the address and copy it manually.',
+
+  // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
+  '📚 Exportar EPUB': '📚 Export EPUB',
+  '📦 Exportar kit (EPUB + MP3)': '📦 Export study kit (EPUB + MP3)',
+  'Gerando EPUB…': 'Creating EPUB…',
+  'EPUB gerado: {x}': 'EPUB created: {x}',
+  'Não foi possível gerar o EPUB. {t}': 'Could not generate the EPUB. {t}',
+  'Não foi possível gerar o EPUB.': 'Could not generate the EPUB.',
+  'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+    'Could not load the EPUB library. Check your connection.',
+  'Não foi possível baixar o EPUB.': 'Could not download the EPUB.',
+  'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+    'Automatic translation is not available in this browser. The EPUB was created without it.',
+  'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+    'Could not translate ({t}). The EPUB was created without a translation.',
+  Sumário: 'Contents',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+    'Open Aprendendo Palavras, choose "Review file", and select this EPUB.',
+  'Kit de estudo (EPUB + MP3)': 'Study kit (EPUB + MP3)',
+  'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+    'Downloads the EPUB right away, then the MP3 — both named',
+  'Gerando o EPUB e preparando a voz…': 'Creating the EPUB and preparing the voice…',
+  'Traduzindo para o EPUB e preparando a voz…': 'Translating for the EPUB and preparing the voice…',
+  'Kit de estudo pronto: EPUB e MP3 baixados.': 'Study kit ready: EPUB and MP3 downloaded.',
+  'Arraste arquivos EPUB aqui ou clique para escolher': 'Drop EPUB files here or click to choose',
+  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+    'EPUBs from the app or other sources · several files at once',
+  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+    'The MP3 was skipped: the kit EPUB already stores the content and the review.',
+  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+    '{n} audio files skipped: the kit EPUBs already store the content and the review.',
+  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+    '"{x}" is an EPUB. Use the EPUB area just below to open it.',
+  'Exportar EPUB combinado': 'Export combined EPUB',
+  'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+    'Create a single EPUB with {n} words from {m} files?',
+  'Gerar um único EPUB com {n} frases de {m} arquivos?':
+    'Create a single EPUB with {n} sentences from {m} files?',
+  'Gerar EPUB': 'Create EPUB',
+  'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+    'Could not open "{x}". The EPUB may be damaged.',
+  '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+    '"{x}" is not a valid EPUB (structure not recognized).',
+  '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+    '"{x}" is DRM-protected and cannot be opened. Use an EPUB without protection.',
+  '"{x}" não tem texto legível (pode conter só imagens).':
+    '"{x}" has no readable text (it may contain only images).',
+  '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+    '"{x}" is not an EPUB file. Use the PDF and other files area for this format.',
+  '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+    '“Number 3… window” — to follow the audio in the EPUB list.',
+  'A numeração falada continua correspondendo à posição no EPUB.':
+    'Spoken numbers still match the position in the EPUB.',
+
+  // Telas internas, mensagens, estados e fluxos de exportação.
+  Material: 'Material',
+  Configurar: 'Set up',
+  Estudar: 'Study',
+  Resultado: 'Result',
+  'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+    'Paste a text full of sentences. Each one is split by punctuation or line breaks.',
+  'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+    'Paste one word per line or separate them with spaces. Repeated words are added once.',
+  '{n} palavra encontrada(s), sem repetições.': 'Words found: {n}, no duplicates.',
+  '{n} palavras encontrada(s), sem repetições.': 'Words found: {n}, no duplicates.',
+  '{n} frase encontrada(s), sem repetições.': 'Sentences found: {n}, no duplicates.',
+  '{n} frases encontrada(s), sem repetições.': 'Sentences found: {n}, no duplicates.',
+  'Nenhuma palavra encontrada.': 'No words found.',
+  'Nenhuma frase encontrada.': 'No sentences found.',
+  'Tem um PDF exportado pelo app? Use': 'Have a PDF exported by the app? Use',
+  'Revisar arquivo': 'Review file',
+  'para retomar o estudo.': 'to resume studying.',
+  'Quantidade:': 'Quantity:',
+  'de {n}': 'of {n}',
+  'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+    'Listen to each sentence, try to understand it, and mark whether you got it or want to review.',
+  'Modo shadowing': 'Shadowing mode',
+  'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+    'Listen without seeing the sentence; when it ends you can repeat, reveal, or continue without rating.',
+  'Modo ditado': 'Dictation mode',
+  'Ouça a frase, digite o que entendeu e compare com o original.':
+    'Listen to the sentence, type what you heard, and compare it with the original.',
+  'Quiz de reconhecimento': 'Recognition quiz',
+  'Use os significados do arquivo; serão exibidas até quatro opções.':
+    'Uses the meanings in the file; up to four options are shown.',
+  'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+    'To use the quiz, add meanings to at least two words.',
+  'Direção do quiz': 'Quiz direction',
+  'voz, repetição, velocidade, pausa e ordem': 'voice, repetition, speed, pause, and order',
+  Áudio: 'Audio',
+  Sessão: 'Session',
+  'Falar cada palavra automaticamente': 'Speak each word automatically',
+  'Falar cada frase automaticamente': 'Speak each sentence automatically',
+  'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+    'You can also listen at any time with the 🔊 button.',
+  'Repetir a pronúncia': 'Repeat pronunciation',
+  'Pausa entre repetições': 'Pause between repetitions',
+  'Pausa entre palavras (segundos)': 'Pause between words (seconds)',
+  'Pausa entre frases (segundos)': 'Pause between sentences (seconds)',
+  'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+    'With audio on, the pause starts after pronunciation ends.',
+  'Ordem aleatória': 'Random order',
+  'Embaralhar ajuda a memorizar sem depender da sequência.':
+    'Shuffling helps you memorise without relying on the sequence.',
+  Voltar: 'Back',
+  'Editar texto': 'Edit text',
+  'Iniciar estudo': 'Start studying',
+  '— {n} palavras': '— words: {n}',
+  '— {n} frases': '— sentences: {n}',
+  '≈ {d} para {n} palavras': '≈ {d} for {n} word(s)',
+  '≈ {d} para {n} frases': '≈ {d} for {n} sentence(s)',
+  'Nenhuma palavra selecionada tem significado para o quiz.':
+    'None of the selected words has a meaning for the quiz.',
+  'Não há uma voz compatível com este idioma neste dispositivo.':
+    'There is no voice for this language on this device.',
+  'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+    'Audio finished. Repeat aloud or reveal the sentence whenever you like.',
+  'Áudio concluído. Revele a frase quando quiser.':
+    'Audio finished. Reveal the sentence whenever you like.',
+  'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+    'Could not play the audio. You can reveal the sentence or check the selected voice.',
+  'Não foi possível reproduzir a frase: {t}': 'Could not play the sentence: {t}',
+  'Ouvir novamente {x}': 'Listen again {x}',
+  'Ouvir {x}': 'Listen {x}',
+  'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+    'This session’s progress exists only on this page. Export a new PDF before leaving to save it in the file.',
+  'Preparando…': 'Preparing…',
+  'Ouvir (Enter)': 'Listen (Enter)',
+  'Revelar frase': 'Reveal sentence',
+  Entendi: 'I got it',
+  'Preciso revisar': 'Need to review',
+  'Continuar sem classificar': 'Continue without rating',
+  'Ouça a frase e digite o que entendeu.': 'Listen to the sentence and type what you understood.',
+  'Ouça a frase e tente compreendê-la.': 'Listen to the sentence and try to understand it.',
+  'Sua resposta': 'Your answer',
+  'Sua resposta:': 'Your answer:',
+  'Original:': 'Original:',
+  Comparar: 'Compare',
+  'Revelar resposta': 'Reveal answer',
+  Anterior: 'Previous',
+  'Anterior (←)': 'Previous (←)',
+  Pausar: 'Pause',
+  'Pausar (Espaço)': 'Pause (Space)',
+  Continuar: 'Continue',
+  'Continuar (Espaço)': 'Continue (Space)',
+  Próximo: 'Next',
+  'Próximo (→)': 'Next (→)',
+  Encerrar: 'End',
+  'Encerrar (Esc)': 'End (Esc)',
+  'Áudio automático': 'Automatic audio',
+  'pausar ·': 'pause ·',
+  'navegar ·': 'navigate ·',
+  'ouvir ·': 'listen ·',
+  encerrar: 'end',
+  'Marque sua compreensão para continuar.': 'Rate your understanding to continue.',
+  Estudando: 'Studying',
+  Pausado: 'Paused',
+  Pronto: 'Ready',
+  'Qual é o significado de {x}?': 'What does {x} mean?',
+  'Qual palavra corresponde a “{x}”?': 'Which word matches “{x}”?',
+  'Correto!': 'Correct!',
+  'Resposta correta: {x}': 'Correct answer: {x}',
+  'Digite o que você ouviu antes de comparar.': 'Type what you heard before comparing.',
+  'Resposta revelada.': 'Answer revealed.',
+  'Corretas: {a} · Ausentes: {b} · Incorretas: {m}': 'Correct: {a} · Missing: {b} · Incorrect: {m}',
+  'Estudo concluído!': 'Study complete!',
+  'Sessão encerrada': 'Session ended',
+  'palavras estudadas': 'words studied',
+  'frases estudadas': 'sentences studied',
+  'Entendi:': 'Understood:',
+  '· Para revisar:': '· To review:',
+  'de estudo': 'of study',
+  'Baixe um novo PDF para guardar a próxima revisão:':
+    'Download a new PDF to save the next review:',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+    'Choose a PDF + MP3 kit, PDF only, or audio only. The app does not keep your materials between visits.',
+  'Incluir no PDF': 'Include in PDF',
+  'Para revisar ({n})': 'To review ({n})',
+  'Entendi ({n})': 'Understood ({n})',
+  'Estudadas ({n})': 'Studied ({n})',
+  'Todas ({n})': 'All ({n})',
+  'Incluir seção “Minhas palavras importantes” no PDF':
+    'Include a “My important words” section in the PDF',
+  'Marque palavras ou frases importantes na lista de estudo.':
+    'Mark important words or sentences in the study list.',
+  'Exportar TSV para Anki': 'Export TSV for Anki',
+  'Estudar de novo': 'Study again',
+  'Ver palavras': 'View words',
+  'Ver frases': 'View sentences',
+  'Ocultar palavras': 'Hide words',
+  'Ocultar frases': 'Hide sentences',
+  'Novo estudo': 'New study',
+  'Marcar como favorito': 'Add to favourites',
+  'Remover dos favoritos': 'Remove from favourites',
+  'Marcar como favorito: {x}': 'Add to favourites: {x}',
+  'Remover dos favoritos: {x}': 'Remove from favourites: {x}',
+  'Significado e nota': 'Meaning and note',
+  'Ex.: Viagem a Lisboa': 'E.g.: Trip to Lisbon',
+  '{n} palavras · {m} frases · ≈ {d} de leitura':
+    'Words: {n} · Sentences: {m} · ≈ {d} reading time',
+  '{n} traduções alinhadas ao texto.': 'Translations aligned with the text: {n}.',
+  'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+    'Enter exactly {n} non-empty line(s), one per sentence.',
+  'Digite ou cole um texto antes de ouvir.': 'Type or paste a text before listening.',
+  'Digite ou cole um texto primeiro.': 'Type or paste a text first.',
+  'Fonte:': 'Source:',
+  'Ouvir frase {n}: {x}': 'Listen to sentence {n}: {x}',
+  'Ouvir frase {n}, marcada para revisar: {x}': 'Listen to sentence {n}, marked for review: {x}',
+  'Ouvir tradução': 'Listen to translation',
+  '{n} frase(s) marcada(s) para destacar no PDF.': 'Sentences marked to highlight in the PDF: {n}.',
+  'Estudar palavras capturadas ({n})': 'Study captured words ({n})',
+  'Selecione uma palavra ou expressão dentro de uma frase.':
+    'Select a word or expression within a sentence.',
+  'Pronta para guardar: {x}': 'Ready to save: {x}',
+  '{x} já foi capturada.': '{x} is already saved.',
+  '{x} adicionada com a frase de origem.': '{x} added with its source sentence.',
+  Dicionário: 'Dictionary',
+  'Treinar cloze': 'Practise cloze',
+  'Ouvir frase': 'Listen to sentence',
+  Verificar: 'Check',
+  'Fechar exercício': 'Close exercise',
+  'Ainda não. Tente de novo ou revele a resposta.': 'Not yet. Try again or reveal the answer.',
+  'Digite uma resposta antes de verificar.': 'Type an answer before checking.',
+  'Resposta: {x}': 'Answer: {x}',
+  'Frase anterior (←)': 'Previous sentence (←)',
+  'Ouvir (Espaço)': 'Listen (Space)',
+  'Próxima frase (→)': 'Next sentence (→)',
+  'Parar (Esc)': 'Stop (Esc)',
+  'A escada usa estas velocidades sem alterar a velocidade geral.':
+    'The ladder uses these speeds without changing the general speed.',
+  'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+    'Mark A before B; the end must be at or after the start.',
+  'Início A marcado na frase {n}.': 'Start A marked at sentence {n}.',
+  'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+    'Repeating sentences {a}–{b}. Press Escape or turn it off to exit.',
+  'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+    'Select a passage in the text before starting A–B repeat.',
+  'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+    'Repeating the selected passage. Press Escape or turn off repeat to exit.',
+  'Repetição A–B desativada.': 'A–B repeat turned off.',
+  'Selecione uma frase válida para treinar.': 'Select a valid sentence to practise.',
+  'Não há uma palavra adequada nesta frase para criar a lacuna.':
+    'This sentence has no suitable word for a blank.',
+  'Não foi possível ocultar a palavra selecionada nesta frase.':
+    'Could not hide the selected word in this sentence.',
+  'Não foi possível reproduzir a frase neste dispositivo.':
+    'Could not play the sentence on this device.',
+  'Ocultar texto': 'Hide text',
+  'Lendo…': 'Reading…',
+  'Leitura concluída': 'Reading finished',
+  'Não foi possível reproduzir o áudio': 'Could not play the audio',
+  'Escada · {x}': 'Ladder · {x}',
+  'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+    'The browser could not play the voice. Check that voices for this language are installed.',
+  'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+    'Reading finished. When you download a new PDF, the next review will be {d}.',
+  'Nenhuma palavra encontrada no texto.': 'No words found in the text.',
+  'Nenhuma frase encontrada no texto.': 'No sentences found in the text.',
+  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+    'Open PDFs from the app or other PDFs with selectable text, TXT/MD files, or JSON backups. Scanned PDFs without selectable text are not supported.',
+  'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+    'PDF, TXT, MD, or JSON · several files at once',
+  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+    'Open an exported PDF to resume a review, or a PDF with selectable text to study its content.',
+  'Arquivos abertos ({n})': 'Open files ({n})',
+  'Limpar lista': 'Clear list',
+  'Combinar palavras · {t}': 'Combine words · {t}',
+  'Combinar frases · {t}': 'Combine sentences · {t}',
+  'palavras únicas em {n} arquivos.': 'unique words across {n} files.',
+  'frases únicas em {n} arquivos.': 'unique sentences across {n} files.',
+  'Estudar todas': 'Study all',
+  'Exportar PDF combinado': 'Export combined PDF',
+  'Gerar um único PDF com {n} palavras de {m} arquivos?':
+    'Create a single PDF with {n} words from {m} files?',
+  'Gerar um único PDF com {n} frases de {m} arquivos?':
+    'Create a single PDF with {n} sentences from {m} files?',
+  'Gerar PDF': 'Create PDF',
+  Confirmar: 'Confirm',
+  'Para hoje nesta visita': 'Due today in this visit',
+  'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+    'Temporary queue built only from the files currently open.',
+  '{n} palavras · {t} · {x}': 'Words: {n} · {t} · {x}',
+  '{n} frases · {t} · {x}': 'Sentences: {n} · {t} · {x}',
+  'formato antigo': 'old format',
+  'Gerado por uma versão anterior do app': 'Created by an earlier version of the app',
+  'texto simples': 'plain text',
+  'Revisar fracas ({n})': 'Review weak ones ({n})',
+  'Revisar vencidas ({n})': 'Review overdue ({n})',
+  'Exportar TSV': 'Export TSV',
+  Ver: 'View',
+  'Remover {x} da lista': 'Remove {x} from the list',
+  'Contexto: {x}': 'Context: {x}',
+  'Significado: {x}': 'Meaning: {x}',
+  'Nota: {x}': 'Note: {x}',
+  'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Reviewed: {a} · Review: {b} · Level: {t}',
+  fraca: 'weak',
+  forte: 'strong',
+  'Nada encontrado neste texto.': 'Nothing found in this text.',
+  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+    'The MP3 was skipped: the kit PDF already holds the content and review data.',
+  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+    'Audio files skipped: {n}. The kit PDFs already hold the content and review data.',
+  'Lendo {x} ({a} de {b})…': 'Reading {x} ({a} of {b})…',
+  'Falha ao ler {x}.': 'Failed to read {x}.',
+  'Arquivo aberto.': 'File opened.',
+  '{n} arquivos abertos.': 'Files opened: {n}.',
+  Automática: 'Automatic',
+  'Automática ({x})': 'Automatic ({x})',
+  'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+    'This browser has no speech synthesis. Use Chrome, Edge, or Safari.',
+  'Carregando vozes do dispositivo…': 'Loading device voices…',
+  'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+    'No {t} voice is installed on this device. Pronunciation may carry another accent. Install the voice in your system speech settings.',
+  '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+    'Voices available: {n}. ★ marks more natural voices.',
+  'outro idioma': 'another language',
+  Amanhã: 'Tomorrow',
+  'Em {n} dias': 'In {n} days',
+  'Em {n} dias (recomendado)': 'In {n} days (recommended)',
+  'Sem data de revisão': 'No review date',
+  'Revisar amanhã': 'Review tomorrow',
+  'Revisar hoje': 'Review today',
+  'Revisar em {n} dias': 'Review in {n} days',
+  'Revisão atrasada há 1 dia': 'Review overdue by 1 day',
+  'Revisão atrasada há {n} dias': 'Review overdue by {n} days',
+  'Modo claro': 'Light mode',
+  'Modo escuro': 'Dark mode',
+  'Versão do app': 'App version',
+  'Nova versão disponível. Recarregue a página para atualizar.':
+    'New version available. Reload the page to update.',
+  'Abrir PDF ou arquivo para estudar/revisar': 'Open a PDF or file to study/review',
+  '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 Open a PDF or file to study/review →',
+  'PDF gerado: {x}': 'PDF created: {x}',
+  'Gerando PDF…': 'Creating PDF…',
+  'Traduzindo…': 'Translating…',
+  'Não foi possível gerar o PDF. {t}': 'Could not generate the PDF. {t}',
+  'Não foi possível gerar o PDF.': 'Could not generate the PDF.',
+  'Não há conteúdo para exportar.': 'There is no content to export.',
+  'Não há itens para exportar.': 'There are no items to export.',
+  'A sessão precisa de pelo menos um item.': 'The session needs at least one item.',
+  'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+    'Automatic translation is not available in this browser. The PDF was created without it.',
+  'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+    'Could not translate ({t}). The PDF was created without a translation.',
+  'erro desconhecido': 'unknown error',
+  'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+    'the browser translator is still downloading the language pack; try again in a few minutes',
+  'Tradução cancelada.': 'Translation cancelled.',
+  'A biblioteca de geração de PDF não está disponível.':
+    'The PDF creation library is not available.',
+  'A biblioteca de leitura de PDF não está disponível.':
+    'The PDF reading library is not available.',
+  'Não foi possível ler {x}.': 'Could not read {x}.',
+  'Não foi possível carregar {x}. Verifique sua conexão.':
+    'Could not load {x}. Check your connection.',
+  'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+    'The file has no SRT/VTT subtitles with text and timestamps.',
+  '"{x}" não contém texto legível.': '"{x}" has no readable text.',
+  '"{x}" não é um JSON válido.': '"{x}" is not valid JSON.',
+  '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+    '"{x}" is a progress backup from an earlier version and is not compatible with this one.',
+  '"{x}" não tem um formato reconhecido.': '"{x}" is not in a recognised format.',
+  'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+    'Could not open "{x}". The PDF may be damaged.',
+  '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+    '"{x}" has no selectable text (it may be a scanned/image PDF).',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+    'Unsupported format: "{x}". Use PDF, TXT, MD, SRT, VTT, or JSON.',
+  'Kit de estudo (PDF + MP3)': 'Study kit (PDF + MP3)',
+  'Exportar áudio (MP3)': 'Export audio (MP3)',
+  '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · segments: {n} · ≈ {d} · MP3 ≈ {v} MB',
+  'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+    'Downloads the PDF right away, then the MP3 — both named',
+  ', para ficarem juntos na pasta.': ', so they stay together in the folder.',
+  'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+    'Kokoro neural voice, generated in your browser at no cost. The first time, the model downloads about 90–330 MB. Clicking Generate confirms the download; cancelling stops generation and closes the Workers. Long texts may take a few minutes.',
+  'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+    'The app uses WebGPU when available, otherwise WASM. If loading via WebGPU fails, you can retry with WASM.',
+  'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+    'The MP3 voice only speaks English; in {t} the pronunciation will have an English accent.',
+  'Preset de prática': 'Practice preset',
+  'Configuração atual': 'Current settings',
+  'Leitura corrida': 'Continuous reading',
+  'Shadowing com pausa': 'Shadowing with pause',
+  'Repetição reforçada': 'Reinforced repetition',
+  'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+    'Adjusts speed, repetitions, pauses, and order. The controls below remain editable.',
+  'Voz da 1ª pessoa': 'Voice of 1st speaker',
+  'Voz da 2ª pessoa': 'Voice of 2nd speaker',
+  'Velocidade:': 'Speed:',
+  'Repetir cada frase': 'Repeat each sentence',
+  'Repetir cada palavra': 'Repeat each word',
+  'Pausa entre itens': 'Pause between items',
+  '{v} s (tempo para repetir)': '{v} s (time to repeat)',
+  'Falar o número de cada item': 'Say each item’s number',
+  '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+    '“Number 3… window” — to follow the audio in the PDF list.',
+  'Reproduzir em ordem aleatória': 'Play in random order',
+  'A numeração falada continua correspondendo à posição no PDF.':
+    'Spoken numbers still match the position in the PDF.',
+  'Pausa de shadowing para texto corrido': 'Shadowing pause for continuous text',
+  'Amplia a pausa entre frases para repetir em voz alta.':
+    'Lengthens the pause between sentences so you can repeat aloud.',
+  'Ouvir enquanto gera': 'Listen while generating',
+  'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+    'Starts playing as soon as the first segments are ready.',
+  Fechar: 'Close',
+  'Gerar kit': 'Generate kit',
+  'Gerar MP3': 'Generate MP3',
+  'Preparando a voz…': 'Preparing the voice…',
+  'Preparando a voz… {n}%': 'Preparing the voice… {n}%',
+  'Gerando trecho {a} de {b}…': 'Generating segment {a} of {b}…',
+  'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+    'Selected engine: {x}. Synthesis, preparation, and encoding run in Workers.',
+  'Modelo pronto; gerando o áudio…': 'Model ready; generating audio…',
+  'Montando o arquivo MP3…': 'Assembling the MP3 file…',
+  'Gerando o PDF e preparando a voz…': 'Creating the PDF and preparing the voice…',
+  'Traduzindo para o PDF e preparando a voz…': 'Translating for the PDF and preparing the voice…',
+  'Desempenho desta geração (medido apenas nesta página)':
+    'Performance of this run (measured only on this page)',
+  'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+    'Model {t}: {a} s · synthesis {b} s · preparation {m} s · encoding {v} s · total {d} s.',
+  'Kit de estudo pronto: PDF e MP3 baixados.': 'Study kit ready: PDF and MP3 downloaded.',
+  'Áudio MP3 gerado.': 'MP3 audio generated.',
+  'Não foi possível gerar o áudio.': 'Could not generate the audio.',
+  'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+    'Loading with WebGPU failed. You can retry with WASM without changing the engine or the chosen voices.',
+  'Tentar novamente com WASM': 'Retry with WASM',
+  'Heart — feminina (EUA)': 'Heart — female (US)',
+  'Bella — feminina (EUA)': 'Bella — female (US)',
+  'Michael — masculina (EUA)': 'Michael — male (US)',
+  'Puck — masculina (EUA)': 'Puck — male (US)',
+  'Emma — feminina (Reino Unido)': 'Emma — female (UK)',
+  'George — masculina (Reino Unido)': 'George — male (UK)',
+  frio: 'cold',
+  quente: 'warm',
+  'Falha no motor de voz Kokoro.': 'The Kokoro voice engine failed.',
+  'Não foi possível carregar a voz Kokoro. {t}': 'Could not load the Kokoro voice. {t}',
+  'O Worker de voz foi encerrado.': 'The voice Worker was closed.',
+  'Falha ao preparar o MP3.': 'Failed to prepare the MP3.',
+  'Não há conteúdo para gerar o áudio.': 'There is no content to generate audio from.',
+
+  // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
+  '💾 Salvar progresso (JSON)': '💾 Save progress (JSON)',
+  '💾 Abrir progresso salvo (JSON)': '💾 Open saved progress (JSON)',
+  'Arquivo de progresso salvo': 'Saved progress file',
+  '▶ Continuar de onde parou ({atual} de {total})':
+    '▶ Continue where you left off ({atual} of {total})',
+  'Progresso salvo: {x}': 'Progress saved: {x}',
+  'Não foi possível salvar o progresso. {t}': 'Could not save the progress. {t}',
+  'Não foi possível abrir o progresso.': 'Could not open the progress.',
+  'Não há material para salvar.': 'There is no material to save.',
+  'O arquivo de progresso é grande demais (limite de 5 MB).':
+    'The progress file is too large (5 MB limit).',
+  'O arquivo não é um JSON válido.': 'The file is not valid JSON.',
+  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+    'This file is not progress saved by Aprendendo Palavras.',
+  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+    'This progress was saved by another version of the app and cannot be opened.',
+  'O arquivo de progresso está incompleto ou corrompido.':
+    'The progress file is incomplete or corrupted.',
+  'Sair sem salvar o progresso?': 'Leave without saving your progress?',
+  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'This session’s progress exists only on this page. Save the progress (JSON) or export a PDF or EPUB before leaving, or it will be lost.',
+  'Sair sem salvar': 'Leave without saving',
+  'Continuar aqui': 'Stay here',
+
+  // Caderno de Estudos: PDF, EPUB, tela Revisar e mensagens de validação.
+  'Caderno de Estudos': 'Study Notebook',
+  'Criado por': 'Created by',
+  Idioma: 'Language',
+  'Criado em': 'Created on',
+  'Atualizado em': 'Updated on',
+  'Versão do conteúdo': 'Content version',
+  Lições: 'Lessons',
+  'Lição {n}': 'Lesson {n}',
+  Etapa: 'Stage',
+  Intervalo: 'Interval',
+  dia: 'day',
+  dias: 'days',
+  Capa: 'Cover',
+  'Cadernos abertos ({n})': 'Open notebooks ({n})',
+  'Limpar cadernos': 'Clear notebooks',
+  '{n} lições': '{n} lessons',
+  '1 lição': '1 lesson',
+  'Versão {n}': 'Version {n}',
+  'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+    'The cover image could not be used. The PDF was created with the default cover.',
+  'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+    'The cover image could not be used. The EPUB was created with the default cover.',
+  'O arquivo do Caderno é grande demais (limite de 20 MB).':
+    'The notebook file is too large (20 MB limit).',
+  'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+    'This file is not an Aprendendo Palavras study notebook.',
+  'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+    'This notebook was saved by another version of the app and cannot be opened.',
+  'O Caderno está incompleto ou corrompido.': 'The notebook is incomplete or corrupted.',
+  'O Caderno precisa de um título.': 'The notebook needs a title.',
+  'O idioma do Caderno não é suportado.': 'The notebook language is not supported.',
+  'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+    'The cover image must be PNG, JPEG or WebP, up to 2 MB.',
+  'O Caderno precisa ter pelo menos uma lição.': 'The notebook must have at least one lesson.',
+  'O Caderno chegou ao limite de 500 lições.': 'The notebook has reached the limit of 500 lessons.',
+  'A lição do Caderno está incompleta ou corrompida.':
+    'The notebook lesson is incomplete or corrupted.',
+  'O conteúdo da lição está vazio ou corrompido.': 'The lesson content is empty or corrupted.',
+  'Data inválida. Use o formato AAAA-MM-DD.': 'Invalid date. Use the YYYY-MM-DD format.',
+  'Etapa de revisão inválida.': 'Invalid review stage.',
+  'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+    'Say whether the review was correct (true or false).',
+
+  // Painel de estudo do Caderno (P9b): validação do histórico, status e avisos de pendentes.
+  'Hora inválida. Use o formato HH:MM.': 'Invalid time. Use the HH:MM format.',
+  'O histórico de dias de estudo está incompleto ou corrompido.':
+    'The study day history is incomplete or corrupted.',
+  'Dia de estudo adicionado, mas revisões em atraso': 'Study day added, but reviews are overdue',
+  'Dia de estudo adicionado, mas revisões para hoje': 'Study day added, but reviews are due today',
+  'Dia de estudo adicionado e zero lições para revisar':
+    'Study day added and zero lessons to review',
+  'Sem estudo hoje e com revisões em atraso': 'No study today and reviews are overdue',
+  'Sem estudo hoje e com revisões para hoje': 'No study today and reviews are due today',
+  'Sem estudo hoje e zero lições para revisar': 'No study today and zero lessons to review',
+  'Lição nova adicionada, mas falta revisar 1 lição':
+    'New lesson added, but 1 lesson still needs review',
+  'Lição nova adicionada, mas falta revisar {n} lições':
+    'New lesson added, but {n} lessons still need review',
+  'Lição editada, mas falta revisar 1 lição': 'Lesson edited, but 1 lesson still needs review',
+  'Lição editada, mas falta revisar {n} lições': 'Lesson edited, but {n} lessons still need review',
+
+  // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
+  'Painel de estudo': 'Study panel',
+  'Situação em {data}': 'Status as of {data}',
+  'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+    'The file does not update itself: the information is valid for that date.',
+  'Sobre o Caderno': 'About the notebook',
+  Estudo: 'Study',
+  'Última revisão no app': 'Last review in the app',
+  'Nenhuma revisão concluída no app': 'No review completed in the app',
+  'Sequência atual': 'Current streak',
+  Recorde: 'Record',
+  'Total de dias de estudo': 'Total study days',
+  'Estudo interrompido em': 'Study interrupted on',
+  'Aberturas do arquivo fora do app não são registradas.':
+    'Opening the file outside the app is not recorded.',
+  Revisões: 'Reviews',
+  'Status do caderno': 'Notebook status',
+  Atrasadas: 'Overdue',
+  'Para hoje': 'Due today',
+  'Nenhuma revisão futura': 'No upcoming review',
+  'Hoje não tem nada para revisar': 'Nothing to review today',
+  'Hoje você precisa revisar 1 lição': 'Today you need to review 1 lesson',
+  'Hoje você precisa revisar 1 lição, e ela está atrasada':
+    'Today you need to review 1 lesson, and it is overdue',
+  'Hoje você precisa revisar {n} lições': 'Today you need to review {n} lessons',
+  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+    'Today you need to review {total} lessons, 1 of them overdue',
+  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+    'Today you need to review {total} lessons, {n} of them overdue',
+  'Sequência atual: 1 dia': 'Current streak: 1 day',
+  'Sequência atual: {n} dias': 'Current streak: {n} days',
+  'Recorde: 1 dia': 'Record: 1 day',
+  'Recorde: {n} dias': 'Record: {n} days',
+
+  // Sumário com datas e calendário de estudo no PDF, no EPUB e no app (P9c).
+  Atrasada: 'Overdue',
+  Pendente: 'Pending',
+  Hoje: 'Today',
+  'Revisar em {data}': 'Review on {data}',
+  'Calendário de estudo': 'Study calendar',
+  'Período: de {inicio} a {fim}': 'Period: {inicio} to {fim}',
+  'x = dia de estudo · em destaque = hoje': 'x = study day · highlighted = today',
+  estudou: 'studied',
+  'não estudou': 'did not study',
+  'dia que ainda não chegou': 'day not reached yet',
+
+  // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+    'The data copy in this notebook was changed outside the app and cannot be used. Open the notebook JSON.',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+    'This notebook has no data copy: the file may have been converted or edited in another program. Open the notebook JSON.',
+  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+    "This is a light notebook: it depends on the JSON. Also open this notebook's JSON to review.",
+  'Arquivos do Caderno': 'Notebook files',
+  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    'For more safety and smaller files, download the notebook and the JSON separately.',
+  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+    "The JSON is the notebook's main file. This file carries a copy of it to reopen in the app, but it is made for reading and studying.",
+  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+    'To reopen it in the app, do not convert or edit this file in other programs.',
+  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+    'This is a light notebook, without the data copy. The JSON is the main file: keep it with this file, which is for reading and studying.',
+  'Para revisar no app, abra o JSON deste Caderno.':
+    "To review in the app, open this notebook's JSON.",
+  'Aguardando o JSON': 'Waiting for the JSON',
+
+  // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
+  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    "Reminder: the JSON is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    'You opened a full notebook. For more safety and smaller files, download the notebook and the JSON separately.',
+  'Baixar agora o JSON e o Caderno leve (ZIP)':
+    'Download the JSON and the light notebook now (ZIP)',
+  'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+    'Some files of this notebook have different versions. The most recent is "{nome}", version {n}.',
+  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+    'The JSON for version {n} is not open: open it to review the most recent version.',
+  'Baixar arquivos do Caderno': 'Download notebook files',
+  'Como guardar': 'How to keep it',
+  'JSON e Caderno leve, separados (recomendado)':
+    'JSON and light notebook, separately (recommended)',
+  'Só o Caderno completo': 'Full notebook only',
+  'Formatos do Caderno': 'Notebook formats',
+  'Baixar tudo (ZIP)': 'Download all (ZIP)',
+  'Baixar JSON': 'Download JSON',
+  'Baixar PDF': 'Download PDF',
+  'Baixar EPUB': 'Download EPUB',
+  'Escolha pelo menos um formato do Caderno.': 'Choose at least one notebook format.',
+  'Gerando arquivos…': 'Generating files…',
+  'Arquivo baixado: {nome}': 'File downloaded: {nome}',
+  'Não foi possível baixar os arquivos do Caderno.': 'Could not download the notebook files.',
+
+  // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
+    "This notebook's JSON copy is broken: the file was probably converted or edited outside the app. Open the separate JSON or another intact notebook with the same id.",
+  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'Last time, the copy of your progress JSON was broken. Avoid opening or converting the file outside the app to prevent the problem.',
+  'Cópia do JSON quebrada': 'Broken JSON copy',
+
+  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'This PDF was created with the interface in Japanese, Chinese or Russian: the labels are drawn as images, so the JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'This PDF has no selectable text (it may be scanned or image-only). The JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
+  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'No lesson in this PDF could be recovered: the content was drawn as images (Japanese, Korean, Chinese or Russian). Use the notebook EPUB or the JSON.',
+  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'The lessons in this file could not be recognized. It may have been heavily changed outside the app. Use the notebook EPUB or the JSON.',
+  'A hora de criação de cada lição (fica 00:00).':
+    'The creation time of each lesson (it becomes 00:00).',
+  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
+    'The study and audio preferences of each lesson (mode, speed, repetitions and pauses).',
+  'O nível do material (iniciante, intermediário ou fluente).':
+    'The material level (beginner, intermediate or fluent).',
+  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
+    'The favorite marks of lessons that do not show the "My important words" section.',
+  'O idioma da tradução das lições sem tradução.':
+    'The translation language of lessons without a translation.',
+  'As linhas em branco e os espaços extras dos textos.': 'Blank lines and extra spaces in texts.',
+  'Os identificadores internos das lições (o app cria outros).':
+    'The internal lesson identifiers (the app creates new ones).',
+  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
+    'The cover image (the PDF does not keep the image in a format the app can reopen).',
+  'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
+    'Curly quotes, dashes and ellipses, which the PDF replaces with plain characters.',
+  'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
+    'Study days before the calendar: the notebook had {total}; {n} were recovered.',
+  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
+    'Lesson {n}: the content was drawn as an image and could not be read.',
+  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'Lesson {n}: the content could not be read (the file may have been converted or edited outside the app).',
+  'Lição {n}: {itens} itens desenhados como imagem.': 'Lesson {n}: {itens} items drawn as images.',
+  'Lição {n}: o título foi desenhado como imagem.': 'Lesson {n}: the title was drawn as an image.',
+  'O título do Caderno foi desenhado como imagem.': 'The notebook title was drawn as an image.',
+  'Lição {n}: a tradução foi desenhada como imagem.':
+    'Lesson {n}: the translation was drawn as an image.',
+  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'Lesson {n}: the paragraph breaks around passages marked "Review" (they and their neighbors become a single paragraph).',
+  'Refazer o JSON a partir das lições': 'Rebuild the JSON from the lessons',
+  'Refazer o JSON a partir das lições?': 'Rebuild the JSON from the lessons?',
+  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    '{licoes} of {total} lessons were recovered, with {itens} items and {dias} study days. The recovery is partial: the rebuilt JSON is a new version of the notebook, marked as recovered.',
+  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
+    'The JSON can be recovered from the notebook, but these may be lost:',
+  'Refazer o JSON': 'Rebuild the JSON',
+  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
+    'JSON rebuilt. Download the new JSON and keep it with the notebook.',
+  'JSON refeito a partir das lições': 'JSON rebuilt from the lessons',
+
+  // Criar, converter e incrementar um Caderno (Prompt 12).
+  'Criar Caderno': 'Create notebook',
+  'Incrementar ao Caderno': 'Add to notebook',
+  'Converter em Caderno': 'Convert to notebook',
+  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'A notebook gathers lessons in one language, with spaced review. It uses the current material, with its progress.',
+  'Título do Caderno': 'Notebook title',
+  'Criado por (opcional)': 'Created by (optional)',
+  'Idioma do Caderno': 'Notebook language',
+  'O idioma do Caderno não muda depois.': 'The notebook language cannot change later.',
+  'Variante desta lição': 'Variant of this lesson',
+  'Vem do material. A sua escolha vale mais que a detecção automática.':
+    'It comes from the material. Your choice overrides automatic detection.',
+  'Acrescentar lição': 'Add lesson',
+  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Notebook file (JSON, PDF or EPUB)',
+  'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
+    'The file you send is not changed: the app creates a new version to download.',
+  'Escolher o JSON deste Caderno': 'Choose the JSON of this notebook',
+  'Lendo o Caderno…': 'Reading the notebook…',
+  'Envie o JSON, o PDF ou o EPUB do Caderno.':
+    'Send the JSON, the PDF or the EPUB of the notebook.',
+  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
+    'You sent a full notebook without the JSON. For more safety and smaller files, download the notebook and the JSON separately: that option is selected in the download.',
+  'Caderno pronto para baixar': 'Notebook ready to download',
+  'Caderno criado.': 'Notebook created.',
+  'Lição adicionada ao Caderno.': 'Lesson added to the notebook.',
+  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
+    'The JSON is the main file and is always offered. Also choose the PDF, the EPUB or both.',
+  'O idioma de uma lição não é o idioma do Caderno.':
+    "A lesson's language is not the notebook language.",
+  'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
+    'This material is in {material}; this notebook is for {caderno}. Create another notebook for it.',
+  'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
+    "Only a PDF or EPUB of a standalone material in the app's current format can become a notebook.",
+  'Envie os arquivos de um só Caderno.': 'Send the files of a single notebook.',
+  'O {formato} não pôde ser gerado e ficou fora do ZIP.':
+    'The {formato} could not be created and was left out of the ZIP.',
+
+  // Editar lições do Caderno (Prompt 13).
+  'Editar lição': 'Edit lesson',
+  'Itens da lição': 'Lesson items',
+  Remover: 'Remove',
+  'Acrescentar itens (um por linha)': 'Add items (one per line)',
+  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+    'New items start without progress. An item that is already in the lesson is not added again.',
+  'Acrescentar parágrafos no fim': 'Add paragraphs at the end',
+  'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+    'The "Review" marks and the translation of the existing passages stay valid.',
+  'Tradução dos trechos novos (uma por linha)': 'Translation of the new passages (one per line)',
+  'Trechos novos: {n}': 'New passages: {n}',
+  'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+    'Changing the variant keeps the progress. The notebook language does not change.',
+  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+    "Editing is not reviewing: the lesson's review stage and review date do not change.",
+  'Salvar edição': 'Save changes',
+  'Remover itens?': 'Remove items?',
+  'Remover itens': 'Remove items',
+  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+    'The selected item will be deleted from this lesson in the new version. The file you already have keeps it.',
+  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+    'The {n} selected items will be deleted from this lesson in the new version. The file you already have keeps them.',
+  'Lição editada.': 'Lesson edited.',
+  'Editado no app, ainda não baixado': 'Edited in the app, not downloaded yet',
+  'Essa palavra já está nesta lição.': 'That word is already in this lesson.',
+  'Essa frase já está nesta lição.': 'That sentence is already in this lesson.',
+  'A lição precisa de pelo menos um item.': 'The lesson needs at least one item.',
+  'Esta lição não está no Caderno.': 'This lesson is not in the notebook.',
+  'Nada foi alterado nesta lição.': 'Nothing was changed in this lesson.',
+  'Este item não está na lição.': 'This item is not in the lesson.',
+  'Esta edição não vale para o modo da lição.': "This change does not apply to the lesson's mode.",
+  'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+    'Write a translation for each new passage: {n} in total, one per line.',
+};

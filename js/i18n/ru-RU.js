@@ -1,0 +1,1028 @@
+/**
+ * Catálogo de tradução da interface: ru-RU.
+ *
+ * A chave é o texto em português, como aparece no código; o valor é a tradução. Chaves com
+ * marcadores ({n}, {t}...) mantêm os mesmos marcadores. Todo idioma tem as mesmas chaves
+ * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
+ */
+export default {
+  // Telas principais, menu, estudo e navegação.
+  'Pular para o conteúdo': 'Перейти к содержимому',
+  'Cole, ouça e revise': 'Вставляйте, слушайте, повторяйте',
+  'Alternar tema': 'Сменить тему',
+  'Idioma da interface': 'Язык интерфейса',
+  Início: 'Главная',
+  Texto: 'Текст',
+  Revisar: 'Повторение',
+  'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · открытый код (MIT)',
+  'O que você quer estudar?': 'Что вы хотите изучать?',
+  'Seu conteúdo. Seu ritmo. Seu material de estudo.': 'Ваш материал. Ваш темп. Ваши занятия.',
+  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
+    'Превращайте тексты, фразы и слова в аудирование и файлы для повторения в удобное время.',
+  Textos: 'Тексты',
+  'Cole um texto para ouvir frase a frase': 'Вставьте текст и слушайте его по предложениям',
+  Frases: 'Фразы',
+  'Cole um texto com frases para praticar': 'Вставьте фразы для практики',
+  Palavras: 'Слова',
+  'Cole palavras soltas, uma por linha': 'Вставьте отдельные слова, по одному в строке',
+  'Estudar palavras': 'Изучать слова',
+  'Estudar frases': 'Изучать фразы',
+  'Ler e ouvir': 'Читать и слушать',
+  'Abrir arquivos': 'Открыть файлы',
+  Original: 'Оригинал',
+  Tradução: 'Перевод',
+  'Marcar início A': 'Отметить начало A',
+  'Marcar fim B': 'Отметить конец B',
+  'Repetir seleção A–B': 'Повторять выбранный фрагмент A–B',
+  'Desativar repetição A–B': 'Остановить повтор A–B',
+  'Selecione A e B para repetir um trecho.': 'Выберите A и B, чтобы повторять фрагмент.',
+  'Pausa entre frases': 'Пауза между фразами',
+  'Repetir a frase atual': 'Повторить текущую фразу',
+  'Modo shadowing (ocultar texto)': 'Режим shadowing (скрыть текст)',
+  'Mostrar texto': 'Показать текст',
+  'Escada de velocidade · frase atual': 'Лестница скорости · текущая фраза',
+  'Velocidade por etapa': 'Скорость по этапам',
+  'Primeira escuta': 'Первое прослушивание',
+  'Segunda escuta': 'Второе прослушивание',
+  'Terceira escuta': 'Третье прослушивание',
+  'Navegação principal': 'Основная навигация',
+  'Aprendendo Palavras — início': 'Aprendendo Palavras — главная',
+  'O app não carregou': 'Не удалось загрузить приложение',
+  'Atualizar o app': 'Обновить приложение',
+  'Ative o JavaScript para usar o Aprendendo Palavras.':
+    'Включите JavaScript, чтобы пользоваться Aprendendo Palavras.',
+  'Seu material': 'Ваш материал',
+  'Cole seu texto aqui': 'Вставьте текст сюда',
+  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
+    'Введите, вставьте или откройте текст. Слушайте, практикуйтесь и скачайте PDF для повторения.',
+  Editar: 'Изменить',
+  Ouvir: 'Слушать',
+  Título: 'Название',
+  'Idioma do texto': 'Язык текста',
+  'Idioma da tradução': 'Язык перевода',
+  'Tradução alinhada': 'Перевод с выравниванием',
+  'Cole aqui o texto que você quer ouvir e estudar…':
+    'Вставьте сюда текст для прослушивания и изучения…',
+  'Uma tradução por frase, na mesma ordem do texto.':
+    'Один перевод на предложение в том же порядке.',
+  'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
+    'Необязательно. Укажите перевод каждого предложения отдельной строкой в том же порядке.',
+  '📎 Abrir texto ou legenda': '📎 Открыть текст или субтитры',
+  '🧹 Limpar': '🧹 Очистить',
+  '🎧 Ouvir texto': '🎧 Слушать текст',
+  'Exportar para estudar depois': 'Экспорт для последующих занятий',
+  'Próxima revisão': 'Следующее повторение',
+  'Incluir a tradução no final do PDF': 'Добавить перевод в конец PDF',
+  '📦 Exportar kit (PDF + MP3)': '📦 Экспортировать комплект (PDF + MP3)',
+  '📄 Exportar apenas PDF': '📄 Экспортировать только PDF',
+  '🎵 Exportar apenas áudio MP3': '🎵 Экспортировать только MP3',
+  'Abrir arquivo para estudar ou revisar': 'Открыть файл для занятий или повторения',
+  'Arraste os arquivos aqui ou clique para escolher':
+    'Перетащите файлы сюда или нажмите, чтобы выбрать',
+  'Nenhum arquivo aberto': 'Нет открытых файлов',
+  'Cole suas palavras soltas': 'Вставьте отдельные слова',
+  'Cole um texto com frases': 'Вставьте текст с фразами',
+  '📎 Abrir arquivo .txt': '📎 Открыть файл .txt',
+  '✨ Usar exemplo': '✨ Использовать пример',
+  'Continuar →': 'Продолжить →',
+  'Pratique palavras em flashcards com pronúncia.':
+    'Практикуйте слова с карточками и произношением.',
+  'Pratique frases completas ouvindo a pronúncia de cada uma.':
+    'Практикуйте полные фразы, слушая произношение каждой.',
+
+  // Nomes dos idiomas de estudo e de tradução (Prompt 38 acrescenta os novos aqui).
+  Português: 'Португальский',
+  Inglês: 'Английский',
+  Chinês: 'Китайский',
+  'Português (Brasil)': 'Португальский (Бразилия)',
+  'Português (Portugal)': 'Португальский (Португалия)',
+  'Inglês (EUA)': 'Английский (США)',
+  'Inglês (Reino Unido)': 'Английский (Великобритания)',
+  Espanhol: 'Испанский',
+  Francês: 'Французский',
+  Alemão: 'Немецкий',
+  Italiano: 'Итальянский',
+  Japonês: 'Японский',
+  Coreano: 'Корейский',
+  'Chinês (Mandarim)': 'Китайский (мандаринский)',
+  Russo: 'Русский',
+
+  // Rótulos comuns a várias telas.
+  '✏️ Editar': '✏️ Изменить',
+  '🎧 Ouvir': '🎧 Слушать',
+  'Idioma da leitura': 'Язык озвучивания',
+  Voz: 'Голос',
+  'Pronto para ouvir': 'Готово к прослушиванию',
+  'Marcar frase para revisar': 'Отметить фразу для повторения',
+  'Remover marcação para revisar': 'Снять отметку для повторения',
+  'Voltar ao início': 'В начало',
+  'Frase anterior': 'Предыдущая фраза',
+  'Próxima frase': 'Следующая фраза',
+  Parar: 'Остановить',
+  'Ativar modo claro': 'Включить светлую тему',
+  'Ativar modo escuro': 'Включить тёмную тему',
+  'Opções de exportação': 'Параметры экспорта',
+  'Texto. Clique em uma frase para ouvir a partir dela.':
+    'Текст. Выберите фразу, чтобы начать прослушивание с неё.',
+  'Ouvir tradução da frase {n}': 'Слушать перевод фразы {n}',
+  'Velocidade da fala': 'Скорость речи',
+  'Diminuir velocidade': 'Замедлить',
+  'Aumentar velocidade': 'Ускорить',
+  'Testar voz': 'Проверить голос',
+  'Controles de leitura': 'Управление чтением',
+  'Marque a frase atual para destacá-la no PDF.':
+    'Отметьте текущую фразу, чтобы выделить её в PDF.',
+  'Treinar frase atual': 'Тренировать текущую фразу',
+  'Guardar vocabulário com contexto': 'Сохранить лексику с контекстом',
+  'Selecione uma palavra ou expressão em uma frase. O contexto será incluído no estudo e no PDF.':
+    'Выберите слово или выражение в предложении. Контекст будет включён в материал и PDF.',
+  'Adicionar seleção': 'Добавить выбранное',
+  'Selecione uma palavra ou expressão para guardar seu contexto.':
+    'Выберите слово или выражение, чтобы сохранить контекст.',
+  'Ótimo para treinar a pronúncia.': 'Подходит для тренировки произношения.',
+  'Ouça sem ler; após cada frase há uma pausa para repetir em voz alta.':
+    'Слушайте, не читая; после каждой фразы делайте паузу и повторяйте вслух.',
+  Espaço: 'Пробел',
+  'ouvir/pausar': 'слушать/пауза',
+  'frase anterior/próxima': 'предыдущая/следующая фраза',
+  'ouvir/pausar ·': 'слушать/пауза ·',
+  'frase anterior/próxima ·': 'предыдущая/следующая фраза ·',
+  parar: 'остановить',
+  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
+    'Изменения есть только на этой странице. Скачайте новый PDF, чтобы сохранить их; при выходе без экспорта они будут потеряны.',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
+    'Выберите комплект PDF + MP3, только PDF или только аудио. Приложение не сохраняет тексты между посещениями.',
+  'Amanhã (recomendado)': 'Завтра (рекомендуется)',
+  'Em 3 dias': 'Через 3 дня',
+  'Em 7 dias': 'Через 7 дней',
+  'Em 14 dias': 'Через 14 дней',
+  'Em 30 dias': 'Через 30 дней',
+  'Em 60 dias': 'Через 60 дней',
+  'Não agendar': 'Не планировать',
+  'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.':
+    'Дополнительная страница с переводом. Требуется API перевода браузера.',
+  'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
+    'MP3 использует английский голос Kokoro и загружает модель размером 90–330 МБ при первом запуске.',
+  'Transforme este texto em flashcards:': 'Преобразовать этот текст в карточки:',
+  'Estudar as palavras': 'Учить слова',
+  'Estudar as frases': 'Учить фразы',
+  'Frase {atual} de {total}': 'Предложение {atual} из {total}',
+  '{n} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.':
+    'Доступно голосов: {n}. Совет: в Edge и Chrome есть более естественные онлайн-голоса.',
+
+  // Fluxos de estudo, revisão e exportação.
+  'Idioma da pronúncia': 'Язык произношения',
+  Etapas: 'Этапы',
+  'Progresso do estudo': 'Прогресс обучения',
+  'Controles do estudo': 'Управление обучением',
+  'Opções de resposta': 'Варианты ответа',
+  'Escuta ativa': 'Активное слушание',
+  Shadowing: 'Повторение за диктором',
+  Ditado: 'Диктант',
+  'Complete a lacuna': 'Заполните пропуск',
+  'Quiz de vocabulário': 'Тест словарного запаса',
+  'Palavra → significado': 'Слово → значение',
+  'Significado → palavra': 'Значение → слово',
+  'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+    'Прогресс этой сессии будет потерян, если вы выйдете, не экспортировав обновлённый PDF.',
+  'Palavra {atual} de {total}': 'Слово {atual} из {total}',
+  'Página {atual} de {total}': 'Страница {atual} из {total}',
+  'Mais opções': 'Другие параметры',
+  'Ouvir novamente': 'Прослушать ещё раз',
+  'Marcar como entendi': 'Отметить как понятное',
+  'Marcar para revisar': 'Отметить для повторения',
+  'Minhas palavras importantes': 'Мои важные слова',
+  'Revisar em': 'Повторить',
+  'Gerado em': 'Создано',
+  Conteúdo: 'Содержание',
+  Contexto: 'Контекст',
+  Significado: 'Значение',
+  Nota: 'Заметка',
+  Fonte: 'Источник',
+  'Última revisão': 'Последнее повторение',
+  'Nível de dificuldade': 'Уровень сложности',
+  Fraca: 'Низкий',
+  Forte: 'Высокий',
+  'este item precisa de mais prática.': 'этот материал требует дополнительной практики.',
+  'Como revisar este arquivo': 'Как повторять материал из файла',
+  'Marque cada etapa durante o estudo.': 'Отмечайте каждый этап во время занятий.',
+  'Estudei.': 'Изучено.',
+  'Consegui compreender.': 'Понял(а).',
+  'Consegui lembrar sem consultar.': 'Вспомнил(а) без подсказки.',
+  'Preciso revisar novamente.': 'Нужно повторить ещё раз.',
+  'A lista abaixo contém apenas os itens marcados para revisão.':
+    'В списке ниже только материалы, отмеченные для повторения.',
+  'Inclua todos os itens': 'Включить все материалы',
+  'Inclua apenas os itens para revisar': 'Включить только материалы для повторения',
+  'Minhas marcações': 'Мои отметки',
+  'Não foi possível abrir o arquivo.': 'Не удалось открыть файл.',
+  'Nenhum arquivo selecionado.': 'Файл не выбран.',
+  'A tradução não está disponível neste navegador.': 'Перевод недоступен в этом браузере.',
+  'A tradução não está disponível para este par de idiomas.':
+    'Перевод для этой языковой пары недоступен.',
+  'Não foi possível traduzir este conteúdo.': 'Не удалось перевести этот материал.',
+  'O navegador não oferece suporte à síntese de voz.': 'Этот браузер не поддерживает синтез речи.',
+  'Não foi possível iniciar a reprodução.': 'Не удалось начать воспроизведение.',
+  'A reprodução foi interrompida.': 'Воспроизведение прервано.',
+  'Não há áudio para reproduzir.': 'Нет аудио для воспроизведения.',
+  'Gerando áudio…': 'Создание аудио…',
+  'Preparando o modelo…': 'Подготовка модели…',
+  'Cancelando…': 'Отмена…',
+  Cancelar: 'Отмена',
+  'Tentar novamente': 'Повторить попытку',
+  'Baixar novamente': 'Скачать ещё раз',
+  'Abrir outro arquivo': 'Открыть другой файл',
+
+  // Rótulos do PDF.
+  palavra: 'слово',
+  palavras: 'слова',
+  frase: 'предложение',
+  frases: 'предложения',
+  texto: 'текст',
+  textos: 'тексты',
+  Estudei: 'Изучено',
+  'Compreendi sem consultar': 'Понял(а) без подсказки',
+  'Lembrei sem consultar': 'Вспомнил(а) без подсказки',
+  'Preciso revisar novamente': 'Нужно повторить ещё раз',
+  Licença: 'Лицензия',
+  'itens destacados precisam de atenção na próxima revisão.':
+    'выделенные материалы требуют внимания при следующем повторении.',
+  'Os parágrafos e títulos estão na mesma ordem do texto original.':
+    'Абзацы и заголовки расположены в том же порядке, что и в исходном тексте.',
+  'Os números seguem a mesma ordem da lista original.': 'Нумерация соответствует исходному списку.',
+  'Checklist da revisão — marque durante o estudo': 'Список повторения — отмечайте по ходу занятий',
+  'As marcações manuais não atualizam os metadados do arquivo.':
+    'Ручные отметки не обновляют метаданные файла.',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+    'Откройте Aprendendo Palavras, выберите «Повторить файл» и укажите этот PDF.',
+
+  // Bloco "Apoie o projeto", no fim de todas as telas.
+  'Apoie o projeto': 'Поддержать проект',
+  'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+    'Aprendendo Palavras — бесплатный проект с открытым кодом. Если он помогает вам учиться, вы можете поддержать его развитие.',
+  'Outras criptomoedas (HiddenSwap)': 'Другие криптовалюты (HiddenSwap)',
+  'Pagar com Pix': 'Оплатить через Pix',
+  'Copiar endereço': 'Скопировать адрес',
+  'Pagar pelo HiddenSwap': 'Оплатить через HiddenSwap',
+  'QR code para apoiar com Pix': 'QR-код для поддержки через Pix',
+  'QR code para apoiar com Bitcoin pela BlueWallet':
+    'QR-код для поддержки в биткоинах через BlueWallet',
+  'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+    'QR-код для поддержки другими криптовалютами через HiddenSwap',
+  'Endereço copiado.': 'Адрес скопирован.',
+  'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+    'Не удалось скопировать. Выделите адрес и скопируйте его вручную.',
+
+  // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
+  '📚 Exportar EPUB': '📚 Экспортировать EPUB',
+  '📦 Exportar kit (EPUB + MP3)': '📦 Экспортировать учебный набор (EPUB + MP3)',
+  'Gerando EPUB…': 'Создание EPUB…',
+  'EPUB gerado: {x}': 'EPUB создан: {x}',
+  'Não foi possível gerar o EPUB. {t}': 'Не удалось создать EPUB. {t}',
+  'Não foi possível gerar o EPUB.': 'Не удалось создать EPUB.',
+  'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+    'Не удалось загрузить библиотеку EPUB. Проверьте подключение.',
+  'Não foi possível baixar o EPUB.': 'Не удалось скачать EPUB.',
+  'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+    'Автоперевод недоступен в этом браузере. EPUB создан без перевода.',
+  'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+    'Не удалось перевести ({t}). EPUB создан без перевода.',
+  Sumário: 'Содержание',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+    'Откройте Aprendendo Palavras, выберите «Повторить файл» и укажите этот EPUB.',
+  'Kit de estudo (EPUB + MP3)': 'Учебный набор (EPUB + MP3)',
+  'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+    'Сразу скачивает EPUB, а затем MP3 — оба файла с именем',
+  'Gerando o EPUB e preparando a voz…': 'Создание EPUB и подготовка голоса…',
+  'Traduzindo para o EPUB e preparando a voz…': 'Перевод для EPUB и подготовка голоса…',
+  'Kit de estudo pronto: EPUB e MP3 baixados.': 'Учебный набор готов: EPUB и MP3 скачаны.',
+  'Arraste arquivos EPUB aqui ou clique para escolher':
+    'Перетащите сюда файлы EPUB или нажмите, чтобы выбрать',
+  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+    'EPUB из приложения или других источников · несколько файлов сразу',
+  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+    'MP3 пропущен: EPUB из набора уже содержит материал и данные повторения.',
+  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+    'Пропущено аудиофайлов: {n}. EPUB из наборов уже содержат материал и данные повторения.',
+  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+    '«{x}» — это EPUB. Откройте его в области EPUB ниже.',
+  'Exportar EPUB combinado': 'Экспортировать объединённый EPUB',
+  'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+    'Создать один EPUB из {n} слов из {m} файлов?',
+  'Gerar um único EPUB com {n} frases de {m} arquivos?':
+    'Создать один EPUB из {n} фраз из {m} файлов?',
+  'Gerar EPUB': 'Создать EPUB',
+  'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+    'Не удалось открыть «{x}». Возможно, EPUB повреждён.',
+  '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+    '«{x}» не является корректным EPUB (структура не распознана).',
+  '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+    '«{x}» защищён DRM и не может быть открыт. Используйте EPUB без защиты.',
+  '"{x}" não tem texto legível (pode conter só imagens).':
+    'В «{x}» нет читаемого текста (возможно, только изображения).',
+  '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+    '«{x}» — не файл EPUB. Для этого формата используйте область PDF и других файлов.',
+  '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+    '“Number 3… window” — чтобы следить за аудио по списку в EPUB.',
+  'A numeração falada continua correspondendo à posição no EPUB.':
+    'Озвученные номера соответствуют позиции в EPUB.',
+
+  // Telas internas, mensagens, estados e fluxos de exportação.
+  Material: 'Материал',
+  Configurar: 'Настройка',
+  Estudar: 'Учить',
+  Resultado: 'Результат',
+  'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+    'Вставьте текст с предложениями. Они разделяются по знакам препинания или переносам строк.',
+  'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+    'Вставляйте по слову в строке или разделяйте пробелами. Повторы добавляются один раз.',
+  '{n} palavra encontrada(s), sem repetições.': 'Найдено слов: {n}, без повторов.',
+  '{n} palavras encontrada(s), sem repetições.': 'Найдено слов: {n}, без повторов.',
+  '{n} frase encontrada(s), sem repetições.': 'Найдено предложений: {n}, без повторов.',
+  '{n} frases encontrada(s), sem repetições.': 'Найдено предложений: {n}, без повторов.',
+  'Nenhuma palavra encontrada.': 'Слова не найдены.',
+  'Nenhuma frase encontrada.': 'Предложения не найдены.',
+  'Tem um PDF exportado pelo app? Use': 'Есть PDF, экспортированный приложением? Откройте раздел',
+  'Revisar arquivo': 'Повторить файл',
+  'para retomar o estudo.': 'чтобы продолжить занятия.',
+  'Quantidade:': 'Количество:',
+  'de {n}': 'из {n}',
+  'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+    'Слушайте каждое предложение, постарайтесь понять и отметьте, поняли ли вы или хотите повторить.',
+  'Modo shadowing': 'Режим shadowing',
+  'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+    'Слушайте, не видя предложения; затем можно повторить, показать его или продолжить без оценки.',
+  'Modo ditado': 'Режим диктанта',
+  'Ouça a frase, digite o que entendeu e compare com o original.':
+    'Прослушайте предложение, напишите услышанное и сравните с оригиналом.',
+  'Quiz de reconhecimento': 'Тест на узнавание',
+  'Use os significados do arquivo; serão exibidas até quatro opções.':
+    'Используются значения из файла; показывается до четырёх вариантов.',
+  'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+    'Для теста добавьте значения минимум к двум словам.',
+  'Direção do quiz': 'Направление теста',
+  'voz, repetição, velocidade, pausa e ordem': 'голос, повторы, скорость, пауза и порядок',
+  Áudio: 'Аудио',
+  Sessão: 'Занятие',
+  'Falar cada palavra automaticamente': 'Озвучивать каждое слово автоматически',
+  'Falar cada frase automaticamente': 'Озвучивать каждое предложение автоматически',
+  'Você também pode ouvir a qualquer momento pelo botão 🔊.':
+    'Можно также слушать в любой момент кнопкой 🔊.',
+  'Repetir a pronúncia': 'Повторять произношение',
+  'Pausa entre repetições': 'Пауза между повторами',
+  'Pausa entre palavras (segundos)': 'Пауза между словами (секунды)',
+  'Pausa entre frases (segundos)': 'Пауза между предложениями (секунды)',
+  'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+    'При включённом звуке пауза начинается после окончания произношения.',
+  'Ordem aleatória': 'Случайный порядок',
+  'Embaralhar ajuda a memorizar sem depender da sequência.':
+    'Перемешивание помогает запоминать без опоры на порядок.',
+  Voltar: 'Назад',
+  'Editar texto': 'Изменить текст',
+  'Iniciar estudo': 'Начать занятие',
+  '— {n} palavras': '— слов: {n}',
+  '— {n} frases': '— предложений: {n}',
+  '≈ {d} para {n} palavras': '≈ {d}, слов: {n}',
+  '≈ {d} para {n} frases': '≈ {d}, предложений: {n}',
+  'Nenhuma palavra selecionada tem significado para o quiz.':
+    'Ни у одного выбранного слова нет значения для теста.',
+  'Não há uma voz compatível com este idioma neste dispositivo.':
+    'На этом устройстве нет голоса для этого языка.',
+  'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+    'Аудио закончено. Повторите вслух или откройте предложение, когда захотите.',
+  'Áudio concluído. Revele a frase quando quiser.':
+    'Аудио закончено. Откройте предложение, когда захотите.',
+  'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+    'Не удалось воспроизвести аудио. Можно открыть предложение или проверить выбранный голос.',
+  'Não foi possível reproduzir a frase: {t}': 'Не удалось воспроизвести предложение: {t}',
+  'Ouvir novamente {x}': 'Прослушать ещё раз {x}',
+  'Ouvir {x}': 'Слушать {x}',
+  'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+    'Прогресс занятия существует только на этой странице. Экспортируйте новый PDF перед уходом, чтобы сохранить его.',
+  'Preparando…': 'Подготовка…',
+  'Ouvir (Enter)': 'Слушать (Enter)',
+  'Revelar frase': 'Показать предложение',
+  Entendi: 'Понятно',
+  'Preciso revisar': 'Нужно повторить',
+  'Continuar sem classificar': 'Продолжить без оценки',
+  'Ouça a frase e digite o que entendeu.': 'Прослушайте предложение и напишите, что поняли.',
+  'Ouça a frase e tente compreendê-la.': 'Прослушайте предложение и постарайтесь понять его.',
+  'Sua resposta': 'Ваш ответ',
+  'Sua resposta:': 'Ваш ответ:',
+  'Original:': 'Оригинал:',
+  Comparar: 'Сравнить',
+  'Revelar resposta': 'Показать ответ',
+  Anterior: 'Назад',
+  'Anterior (←)': 'Назад (←)',
+  Pausar: 'Пауза',
+  'Pausar (Espaço)': 'Пауза (пробел)',
+  Continuar: 'Продолжить',
+  'Continuar (Espaço)': 'Продолжить (пробел)',
+  Próximo: 'Далее',
+  'Próximo (→)': 'Далее (→)',
+  Encerrar: 'Завершить',
+  'Encerrar (Esc)': 'Завершить (Esc)',
+  'Áudio automático': 'Автоозвучивание',
+  'pausar ·': 'пауза ·',
+  'navegar ·': 'переход ·',
+  'ouvir ·': 'слушать ·',
+  encerrar: 'завершить',
+  'Marque sua compreensão para continuar.': 'Отметьте, насколько поняли, чтобы продолжить.',
+  Estudando: 'Идёт занятие',
+  Pausado: 'На паузе',
+  Pronto: 'Готово',
+  'Qual é o significado de {x}?': 'Что означает {x}?',
+  'Qual palavra corresponde a “{x}”?': 'Какое слово соответствует «{x}»?',
+  'Correto!': 'Верно!',
+  'Resposta correta: {x}': 'Правильный ответ: {x}',
+  'Digite o que você ouviu antes de comparar.': 'Напишите услышанное перед сравнением.',
+  'Resposta revelada.': 'Ответ показан.',
+  'Corretas: {a} · Ausentes: {b} · Incorretas: {m}': 'Верно: {a} · Пропущено: {b} · Ошибок: {m}',
+  'Estudo concluído!': 'Занятие завершено!',
+  'Sessão encerrada': 'Занятие остановлено',
+  'palavras estudadas': 'изучено слов',
+  'frases estudadas': 'изучено предложений',
+  'Entendi:': 'Понятно:',
+  '· Para revisar:': '· Повторить:',
+  'de estudo': 'занятий',
+  'Baixe um novo PDF para guardar a próxima revisão:':
+    'Скачайте новый PDF, чтобы сохранить дату повторения:',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+    'Выберите комплект PDF + MP3, только PDF или только аудио. Приложение не хранит материалы между посещениями.',
+  'Incluir no PDF': 'Включить в PDF',
+  'Para revisar ({n})': 'Повторить ({n})',
+  'Entendi ({n})': 'Понятно ({n})',
+  'Estudadas ({n})': 'Изученные ({n})',
+  'Todas ({n})': 'Все ({n})',
+  'Incluir seção “Minhas palavras importantes” no PDF': 'Добавить в PDF раздел «Мои важные слова»',
+  'Marque palavras ou frases importantes na lista de estudo.':
+    'Отметьте важные слова или предложения в списке.',
+  'Exportar TSV para Anki': 'Экспорт TSV для Anki',
+  'Estudar de novo': 'Повторить занятие',
+  'Ver palavras': 'Показать слова',
+  'Ver frases': 'Показать предложения',
+  'Ocultar palavras': 'Скрыть слова',
+  'Ocultar frases': 'Скрыть предложения',
+  'Novo estudo': 'Новое занятие',
+  'Marcar como favorito': 'Добавить в избранное',
+  'Remover dos favoritos': 'Убрать из избранного',
+  'Marcar como favorito: {x}': 'Добавить в избранное: {x}',
+  'Remover dos favoritos: {x}': 'Убрать из избранного: {x}',
+  'Significado e nota': 'Значение и заметка',
+  'Ex.: Viagem a Lisboa': 'Напр.: Поездка в Лиссабон',
+  '{n} palavras · {m} frases · ≈ {d} de leitura': 'Слов: {n} · Предложений: {m} · чтение ≈ {d}',
+  '{n} traduções alinhadas ao texto.': 'Переводов, выровненных с текстом: {n}.',
+  'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+    'Нужно ровно {n} непустых строк, по одной на предложение.',
+  'Digite ou cole um texto antes de ouvir.': 'Введите или вставьте текст перед прослушиванием.',
+  'Digite ou cole um texto primeiro.': 'Сначала введите или вставьте текст.',
+  'Fonte:': 'Источник:',
+  'Ouvir frase {n}: {x}': 'Слушать предложение {n}: {x}',
+  'Ouvir frase {n}, marcada para revisar: {x}':
+    'Слушать предложение {n}, отмечено для повторения: {x}',
+  'Ouvir tradução': 'Прослушать перевод',
+  '{n} frase(s) marcada(s) para destacar no PDF.': 'Отмечено предложений для выделения в PDF: {n}.',
+  'Estudar palavras capturadas ({n})': 'Учить сохранённые слова ({n})',
+  'Selecione uma palavra ou expressão dentro de uma frase.':
+    'Выделите слово или выражение внутри одного предложения.',
+  'Pronta para guardar: {x}': 'Готово к сохранению: {x}',
+  '{x} já foi capturada.': '{x}: уже сохранено.',
+  '{x} adicionada com a frase de origem.': '{x}: добавлено вместе с исходным предложением.',
+  Dicionário: 'Словарь',
+  'Treinar cloze': 'Упражнение с пропуском',
+  'Ouvir frase': 'Прослушать предложение',
+  Verificar: 'Проверить',
+  'Fechar exercício': 'Закрыть упражнение',
+  'Ainda não. Tente de novo ou revele a resposta.':
+    'Пока нет. Попробуйте ещё раз или откройте ответ.',
+  'Digite uma resposta antes de verificar.': 'Введите ответ перед проверкой.',
+  'Resposta: {x}': 'Ответ: {x}',
+  'Frase anterior (←)': 'Предыдущее предложение (←)',
+  'Ouvir (Espaço)': 'Слушать (пробел)',
+  'Próxima frase (→)': 'Следующее предложение (→)',
+  'Parar (Esc)': 'Стоп (Esc)',
+  'A escada usa estas velocidades sem alterar a velocidade geral.':
+    'Лестница использует эти скорости, не меняя общую.',
+  'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+    'Сначала отметьте A, затем B; конец не должен быть раньше начала.',
+  'Início A marcado na frase {n}.': 'Начало A отмечено на предложении {n}.',
+  'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+    'Повторяются предложения {a}–{b}. Нажмите Escape или отключите, чтобы выйти.',
+  'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+    'Выделите фрагмент текста перед включением повтора A–B.',
+  'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+    'Повторяется выделенный фрагмент. Нажмите Escape или отключите повтор.',
+  'Repetição A–B desativada.': 'Повтор A–B отключён.',
+  'Selecione uma frase válida para treinar.': 'Выберите подходящее предложение для упражнения.',
+  'Não há uma palavra adequada nesta frase para criar a lacuna.':
+    'В этом предложении нет подходящего слова для пропуска.',
+  'Não foi possível ocultar a palavra selecionada nesta frase.':
+    'Не удалось скрыть выбранное слово в предложении.',
+  'Não foi possível reproduzir a frase neste dispositivo.':
+    'Не удалось воспроизвести предложение на этом устройстве.',
+  'Ocultar texto': 'Скрыть текст',
+  'Lendo…': 'Чтение…',
+  'Leitura concluída': 'Чтение завершено',
+  'Não foi possível reproduzir o áudio': 'Не удалось воспроизвести аудио',
+  'Escada · {x}': 'Лестница · {x}',
+  'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+    'Браузер не смог воспроизвести голос. Проверьте, установлены ли голоса для этого языка.',
+  'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+    'Чтение завершено. В новом PDF следующее повторение будет {d}.',
+  'Nenhuma palavra encontrada no texto.': 'В тексте не найдено слов.',
+  'Nenhuma frase encontrada no texto.': 'В тексте не найдено предложений.',
+  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+    'Открывайте PDF приложения или другие PDF с выделяемым текстом, файлы TXT/MD и копии JSON. Сканы без выделяемого текста не поддерживаются.',
+  'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
+    'PDF, TXT, MD или JSON · можно несколько файлов',
+  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+    'Откройте экспортированный PDF, чтобы продолжить повторение, или PDF с выделяемым текстом для изучения.',
+  'Arquivos abertos ({n})': 'Открытые файлы ({n})',
+  'Limpar lista': 'Очистить список',
+  'Combinar palavras · {t}': 'Объединить слова · {t}',
+  'Combinar frases · {t}': 'Объединить предложения · {t}',
+  'palavras únicas em {n} arquivos.': 'уникальных слов (файлов: {n}).',
+  'frases únicas em {n} arquivos.': 'уникальных предложений (файлов: {n}).',
+  'Estudar todas': 'Учить всё',
+  'Exportar PDF combinado': 'Экспорт объединённого PDF',
+  'Gerar um único PDF com {n} palavras de {m} arquivos?':
+    'Создать один PDF: слов — {n}, файлов — {m}?',
+  'Gerar um único PDF com {n} frases de {m} arquivos?':
+    'Создать один PDF: предложений — {n}, файлов — {m}?',
+  'Gerar PDF': 'Создать PDF',
+  Confirmar: 'Подтвердить',
+  'Para hoje nesta visita': 'На сегодня в этом посещении',
+  'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+    'Временная очередь только из открытых сейчас файлов.',
+  '{n} palavras · {t} · {x}': 'Слов: {n} · {t} · {x}',
+  '{n} frases · {t} · {x}': 'Предложений: {n} · {t} · {x}',
+  'formato antigo': 'старый формат',
+  'Gerado por uma versão anterior do app': 'Создано предыдущей версией приложения',
+  'texto simples': 'простой текст',
+  'Revisar fracas ({n})': 'Повторить слабые ({n})',
+  'Revisar vencidas ({n})': 'Повторить просроченные ({n})',
+  'Exportar TSV': 'Экспорт TSV',
+  Ver: 'Показать',
+  'Remover {x} da lista': 'Убрать {x} из списка',
+  'Contexto: {x}': 'Контекст: {x}',
+  'Significado: {x}': 'Значение: {x}',
+  'Nota: {x}': 'Заметка: {x}',
+  'Revisado: {a} · Revisar: {b} · Nível: {t}': 'Повторено: {a} · Повторить: {b} · Уровень: {t}',
+  fraca: 'слабый',
+  forte: 'сильный',
+  'Nada encontrado neste texto.': 'В этом тексте ничего не найдено.',
+  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+    'MP3 пропущен: содержимое и повторение уже есть в PDF комплекта.',
+  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+    'Пропущено аудиофайлов: {n}. Содержимое и повторение уже есть в PDF комплектов.',
+  'Lendo {x} ({a} de {b})…': 'Чтение {x} ({a} из {b})…',
+  'Falha ao ler {x}.': 'Не удалось прочитать {x}.',
+  'Arquivo aberto.': 'Файл открыт.',
+  '{n} arquivos abertos.': 'Открыто файлов: {n}.',
+  Automática: 'Автоматически',
+  'Automática ({x})': 'Автоматически ({x})',
+  'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+    'В этом браузере нет синтеза речи. Используйте Chrome, Edge или Safari.',
+  'Carregando vozes do dispositivo…': 'Загрузка голосов устройства…',
+  'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+    'На устройстве нет голоса: {t}. Возможен акцент другого языка. Установите голос в настройках речи системы.',
+  '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+    'Доступно голосов: {n}. ★ — более естественные.',
+  'outro idioma': 'другом языке',
+  Amanhã: 'Завтра',
+  'Em {n} dias': 'Через {n} дн.',
+  'Em {n} dias (recomendado)': 'Через {n} дн. (рекомендуется)',
+  'Sem data de revisão': 'Без даты повторения',
+  'Revisar amanhã': 'Повторить завтра',
+  'Revisar hoje': 'Повторить сегодня',
+  'Revisar em {n} dias': 'Повторить через {n} дн.',
+  'Revisão atrasada há 1 dia': 'Повторение просрочено на 1 день',
+  'Revisão atrasada há {n} dias': 'Повторение просрочено на {n} дн.',
+  'Modo claro': 'Светлая тема',
+  'Modo escuro': 'Тёмная тема',
+  'Versão do app': 'Версия приложения',
+  'Nova versão disponível. Recarregue a página para atualizar.':
+    'Доступна новая версия. Перезагрузите страницу.',
+  'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+    'Так бывает сразу после обновления. Нажмите ниже, чтобы загрузить новую версию. Скачанные PDF не пострадают.',
+  'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+    'Есть PDF из приложения? Используйте «Повторить файл», чтобы продолжить.',
+  'Abrir PDF ou arquivo para estudar/revisar': 'Открыть PDF или файл для занятий',
+  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Открыть PDF или файл для занятий',
+  '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 Открыть PDF или файл для занятий →',
+  'PDF gerado: {x}': 'PDF создан: {x}',
+  'Gerando PDF…': 'Создание PDF…',
+  'Traduzindo…': 'Перевод…',
+  'Não foi possível gerar o PDF. {t}': 'Не удалось создать PDF. {t}',
+  'Não foi possível gerar o PDF.': 'Не удалось создать PDF.',
+  'Não há conteúdo para exportar.': 'Нет содержимого для экспорта.',
+  'Não há itens para exportar.': 'Нет элементов для экспорта.',
+  'A sessão precisa de pelo menos um item.': 'Для занятия нужен хотя бы один элемент.',
+  'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+    'Автоперевод недоступен в этом браузере. PDF создан без перевода.',
+  'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+    'Не удалось перевести ({t}). PDF создан без перевода.',
+  'erro desconhecido': 'неизвестная ошибка',
+  'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+    'переводчик браузера ещё загружает языковой пакет; повторите через несколько минут',
+  'Tradução cancelada.': 'Перевод отменён.',
+  'A biblioteca de geração de PDF não está disponível.': 'Библиотека создания PDF недоступна.',
+  'A biblioteca de leitura de PDF não está disponível.': 'Библиотека чтения PDF недоступна.',
+  'Não foi possível ler {x}.': 'Не удалось прочитать {x}.',
+  'Não foi possível carregar {x}. Verifique sua conexão.':
+    'Не удалось загрузить {x}. Проверьте подключение.',
+  'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+    'В файле нет субтитров SRT/VTT с текстом и метками времени.',
+  '"{x}" não contém texto legível.': '«{x}» не содержит читаемого текста.',
+  '"{x}" não é um JSON válido.': '«{x}» — недопустимый JSON.',
+  '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+    '«{x}» — копия прогресса старой версии, несовместимая с этой.',
+  '"{x}" não tem um formato reconhecido.': 'Формат «{x}» не распознан.',
+  'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+    'Не удалось открыть «{x}». Возможно, PDF повреждён.',
+  '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+    'В «{x}» нет выделяемого текста (возможно, это скан).',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+    'Формат не поддерживается: «{x}». Используйте PDF, TXT, MD, SRT, VTT или JSON.',
+  'Kit de estudo (PDF + MP3)': 'Учебный комплект (PDF + MP3)',
+  'Exportar áudio (MP3)': 'Экспорт аудио (MP3)',
+  '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · фрагментов: {n} · ≈ {d} · MP3 ≈ {v} MB',
+  'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+    'Сразу скачивается PDF, затем MP3 — оба с именем',
+  ', para ficarem juntos na pasta.': ', чтобы они лежали в папке рядом.',
+  'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+    'Нейроголос Kokoro генерируется в браузере бесплатно. В первый раз загружается модель около 90–330 MB. Нажимая «Создать», вы подтверждаете загрузку; отмена останавливает генерацию и закрывает Workers. Длинные тексты могут занять несколько минут.',
+  'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+    'Приложение использует WebGPU, если доступен, иначе WASM. Если загрузка через WebGPU не удастся, можно повторить с WASM.',
+  'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+    'Голос MP3 говорит только по-английски; на языке «{t}» будет английский акцент.',
+  'Preset de prática': 'Режим тренировки',
+  'Configuração atual': 'Текущие настройки',
+  'Leitura corrida': 'Сплошное чтение',
+  'Shadowing com pausa': 'Shadowing с паузой',
+  'Repetição reforçada': 'Усиленное повторение',
+  'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+    'Настраивает скорость, повторы, паузы и порядок. Параметры ниже можно менять.',
+  'Voz da 1ª pessoa': 'Голос 1-го собеседника',
+  'Voz da 2ª pessoa': 'Голос 2-го собеседника',
+  'Velocidade:': 'Скорость:',
+  'Repetir cada frase': 'Повторять каждое предложение',
+  'Repetir cada palavra': 'Повторять каждое слово',
+  'Pausa entre itens': 'Пауза между элементами',
+  '{v} s (tempo para repetir)': '{v} с (время повторить)',
+  'Falar o número de cada item': 'Называть номер каждого элемента',
+  '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+    '“Number 3… window” — чтобы следить за аудио по списку в PDF.',
+  'Reproduzir em ordem aleatória': 'Воспроизводить в случайном порядке',
+  'A numeração falada continua correspondendo à posição no PDF.':
+    'Озвученные номера соответствуют позиции в PDF.',
+  'Pausa de shadowing para texto corrido': 'Пауза shadowing для сплошного текста',
+  'Amplia a pausa entre frases para repetir em voz alta.':
+    'Увеличивает паузу между предложениями для повторения вслух.',
+  'Ouvir enquanto gera': 'Слушать во время создания',
+  'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+    'Воспроизведение начнётся, как только готовы первые фрагменты.',
+  Fechar: 'Закрыть',
+  'Gerar kit': 'Создать комплект',
+  'Gerar MP3': 'Создать MP3',
+  'Preparando a voz…': 'Подготовка голоса…',
+  'Preparando a voz… {n}%': 'Подготовка голоса… {n}%',
+  'Gerando trecho {a} de {b}…': 'Создание фрагмента {a} из {b}…',
+  'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+    'Выбран движок: {x}. Синтез, подготовка и кодирование идут в Workers.',
+  'Modelo pronto; gerando o áudio…': 'Модель готова; создаётся аудио…',
+  'Montando o arquivo MP3…': 'Сборка файла MP3…',
+  'Gerando o PDF e preparando a voz…': 'Создание PDF и подготовка голоса…',
+  'Traduzindo para o PDF e preparando a voz…': 'Перевод для PDF и подготовка голоса…',
+  'Desempenho desta geração (medido apenas nesta página)':
+    'Производительность этой генерации (только на этой странице)',
+  'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+    'Модель ({t}): {a} с · синтез {b} с · подготовка {m} с · кодирование {v} с · всего {d} с.',
+  'Kit de estudo pronto: PDF e MP3 baixados.': 'Комплект готов: PDF и MP3 скачаны.',
+  'Áudio MP3 gerado.': 'Аудио MP3 создано.',
+  'Não foi possível gerar o áudio.': 'Не удалось создать аудио.',
+  'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+    'Загрузка через WebGPU не удалась. Можно повторить с WASM, не меняя движок и голоса.',
+  'Tentar novamente com WASM': 'Повторить с WASM',
+  'Heart — feminina (EUA)': 'Heart — женский (США)',
+  'Bella — feminina (EUA)': 'Bella — женский (США)',
+  'Michael — masculina (EUA)': 'Michael — мужской (США)',
+  'Puck — masculina (EUA)': 'Puck — мужской (США)',
+  'Emma — feminina (Reino Unido)': 'Emma — женский (Великобритания)',
+  'George — masculina (Reino Unido)': 'George — мужской (Великобритания)',
+  frio: 'холодный запуск',
+  quente: 'повторный запуск',
+  'Falha no motor de voz Kokoro.': 'Сбой голосового движка Kokoro.',
+  'Não foi possível carregar a voz Kokoro. {t}': 'Не удалось загрузить голос Kokoro. {t}',
+  'O Worker de voz foi encerrado.': 'Голосовой Worker завершён.',
+  'Falha ao preparar o MP3.': 'Не удалось подготовить MP3.',
+  'Não há conteúdo para gerar o áudio.': 'Нет содержимого для аудио.',
+
+  // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
+  '💾 Salvar progresso (JSON)': '💾 Сохранить прогресс (JSON)',
+  '💾 Abrir progresso salvo (JSON)': '💾 Открыть сохранённый прогресс (JSON)',
+  'Arquivo de progresso salvo': 'Файл сохранённого прогресса',
+  '▶ Continuar de onde parou ({atual} de {total})':
+    '▶ Продолжить с места остановки ({atual} из {total})',
+  'Progresso salvo: {x}': 'Прогресс сохранён: {x}',
+  'Não foi possível salvar o progresso. {t}': 'Не удалось сохранить прогресс. {t}',
+  'Não foi possível abrir o progresso.': 'Не удалось открыть прогресс.',
+  'Não há material para salvar.': 'Нет материала для сохранения.',
+  'O arquivo de progresso é grande demais (limite de 5 MB).':
+    'Файл прогресса слишком большой (предел — 5 МБ).',
+  'O arquivo não é um JSON válido.': 'Файл не является корректным JSON.',
+  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+    'Этот файл не является прогрессом, сохранённым в Aprendendo Palavras.',
+  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+    'Этот прогресс сохранён другой версией приложения и не может быть открыт.',
+  'O arquivo de progresso está incompleto ou corrompido.': 'Файл прогресса неполный или повреждён.',
+  'Sair sem salvar o progresso?': 'Уйти, не сохранив прогресс?',
+  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'Прогресс этого занятия есть только на этой странице. Перед уходом сохраните прогресс (JSON) или экспортируйте PDF или EPUB, иначе он будет потерян.',
+  'Sair sem salvar': 'Уйти без сохранения',
+  'Continuar aqui': 'Остаться здесь',
+
+  // Caderno de Estudos: PDF, EPUB, tela Revisar e mensagens de validação.
+  'Caderno de Estudos': 'Учебная тетрадь',
+  'Criado por': 'Автор',
+  Idioma: 'Язык',
+  'Criado em': 'Создано',
+  'Atualizado em': 'Обновлено',
+  'Versão do conteúdo': 'Версия содержания',
+  Lições: 'Уроки',
+  'Lição {n}': 'Урок {n}',
+  Etapa: 'Этап',
+  Intervalo: 'Интервал',
+  dia: 'день',
+  dias: 'дн.',
+  Capa: 'Обложка',
+  'Cadernos abertos ({n})': 'Открытые тетради ({n})',
+  'Limpar cadernos': 'Очистить тетради',
+  '{n} lições': 'Уроков: {n}',
+  '1 lição': '1 урок',
+  'Versão {n}': 'Версия {n}',
+  'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+    'Не удалось использовать изображение обложки. PDF создан со стандартной обложкой.',
+  'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+    'Не удалось использовать изображение обложки. EPUB создан со стандартной обложкой.',
+  'O arquivo do Caderno é grande demais (limite de 20 MB).':
+    'Файл тетради слишком большой (не более 20 МБ).',
+  'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+    'Этот файл не является учебной тетрадью Aprendendo Palavras.',
+  'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+    'Эта тетрадь сохранена другой версией приложения и не может быть открыта.',
+  'O Caderno está incompleto ou corrompido.': 'Тетрадь неполная или повреждена.',
+  'O Caderno precisa de um título.': 'У тетради должно быть название.',
+  'O idioma do Caderno não é suportado.': 'Язык тетради не поддерживается.',
+  'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+    'Обложка должна быть в формате PNG, JPEG или WebP, не более 2 МБ.',
+  'O Caderno precisa ter pelo menos uma lição.': 'В тетради должен быть хотя бы один урок.',
+  'O Caderno chegou ao limite de 500 lições.': 'В тетради достигнут предел в 500 уроков.',
+  'A lição do Caderno está incompleta ou corrompida.': 'Урок тетради неполный или повреждён.',
+  'O conteúdo da lição está vazio ou corrompido.': 'Содержимое урока пустое или повреждено.',
+  'Data inválida. Use o formato AAAA-MM-DD.': 'Неверная дата. Используйте формат ГГГГ-ММ-ДД.',
+  'Etapa de revisão inválida.': 'Неверный этап повторения.',
+  'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+    'Укажите, было ли повторение успешным (true или false).',
+
+  // Painel de estudo do Caderno (P9b): validação do histórico, status e avisos de pendentes.
+  'Hora inválida. Use o formato HH:MM.': 'Неверное время. Используйте формат ЧЧ:ММ.',
+  'O histórico de dias de estudo está incompleto ou corrompido.':
+    'История учебных дней неполная или повреждена.',
+  'Dia de estudo adicionado, mas revisões em atraso':
+    'Учебный день добавлен, но есть просроченные повторения',
+  'Dia de estudo adicionado, mas revisões para hoje':
+    'Учебный день добавлен, но есть повторения на сегодня',
+  'Dia de estudo adicionado e zero lições para revisar':
+    'Учебный день добавлен, уроков для повторения нет',
+  'Sem estudo hoje e com revisões em atraso': 'Сегодня учёбы не было, есть просроченные повторения',
+  'Sem estudo hoje e com revisões para hoje': 'Сегодня учёбы не было, есть повторения на сегодня',
+  'Sem estudo hoje e zero lições para revisar': 'Сегодня учёбы не было, уроков для повторения нет',
+  'Lição nova adicionada, mas falta revisar 1 lição':
+    'Новый урок добавлен, но остался 1 урок для повторения',
+  'Lição nova adicionada, mas falta revisar {n} lições':
+    'Новый урок добавлен, но остались уроки для повторения: {n}',
+  'Lição editada, mas falta revisar 1 lição': 'Урок изменён, но остался 1 урок для повторения',
+  'Lição editada, mas falta revisar {n} lições':
+    'Урок изменён, но остались уроки для повторения: {n}',
+
+  // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
+  'Painel de estudo': 'Панель учёбы',
+  'Situação em {data}': 'Состояние на {data}',
+  'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+    'Файл не обновляется сам: сведения действительны на эту дату.',
+  'Sobre o Caderno': 'О тетради',
+  Estudo: 'Учёба',
+  'Última revisão no app': 'Последнее повторение в приложении',
+  'Nenhuma revisão concluída no app': 'В приложении ещё нет завершённых повторений',
+  'Sequência atual': 'Текущая серия',
+  Recorde: 'Рекорд',
+  'Total de dias de estudo': 'Всего учебных дней',
+  'Estudo interrompido em': 'Учёба прервана',
+  'Aberturas do arquivo fora do app não são registradas.':
+    'Открытие файла вне приложения не записывается.',
+  Revisões: 'Повторения',
+  'Status do caderno': 'Состояние тетради',
+  Atrasadas: 'Просрочено',
+  'Para hoje': 'На сегодня',
+  'Nenhuma revisão futura': 'Предстоящих повторений нет',
+  'Hoje não tem nada para revisar': 'Сегодня повторять нечего',
+  'Hoje você precisa revisar 1 lição': 'Сегодня нужно повторить 1 урок',
+  'Hoje você precisa revisar 1 lição, e ela está atrasada':
+    'Сегодня нужно повторить 1 урок, и он просрочен',
+  'Hoje você precisa revisar {n} lições': 'Сегодня нужно повторить уроков: {n}',
+  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+    'Сегодня нужно повторить уроков: {total}, из них 1 просрочен',
+  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+    'Сегодня нужно повторить уроков: {total}, из них просрочено: {n}',
+  'Sequência atual: 1 dia': 'Текущая серия: 1 день',
+  'Sequência atual: {n} dias': 'Текущая серия: {n} дн.',
+  'Recorde: 1 dia': 'Рекорд: 1 день',
+  'Recorde: {n} dias': 'Рекорд: {n} дн.',
+
+  // Sumário com datas e calendário de estudo no PDF, no EPUB e no app (P9c).
+  Atrasada: 'Просрочено',
+  Pendente: 'Ожидает',
+  Hoje: 'Сегодня',
+  'Revisar em {data}': 'Повторить: {data}',
+  'Calendário de estudo': 'Календарь учёбы',
+  'Período: de {inicio} a {fim}': 'Период: с {inicio} по {fim}',
+  'x = dia de estudo · em destaque = hoje': 'x = день учёбы · выделено = сегодня',
+  estudou: 'занимались',
+  'não estudou': 'не занимались',
+  'dia que ainda não chegou': 'день ещё не наступил',
+
+  // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+    'Копия данных этой тетради была изменена вне приложения и не может быть использована. Откройте JSON тетради.',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+    'В этой тетради нет копии данных: файл мог быть преобразован или изменён в другой программе. Откройте JSON тетради.',
+  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+    'Это облегчённая тетрадь: ей нужен JSON. Чтобы повторять, откройте также JSON этой тетради.',
+  'Arquivos do Caderno': 'Файлы тетради',
+  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    'Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
+  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+    'JSON — основной файл тетради. В этом файле есть его копия, чтобы снова открыть его в приложении, но он предназначен для чтения и учёбы.',
+  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+    'Чтобы снова открыть его в приложении, не преобразуйте и не редактируйте этот файл в других программах.',
+  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+    'Это облегчённая тетрадь без копии данных. JSON — основной файл: храните его вместе с этим файлом, который предназначен для чтения и учёбы.',
+  'Para revisar no app, abra o JSON deste Caderno.':
+    'Чтобы повторять в приложении, откройте JSON этой тетради.',
+  'Aguardando o JSON': 'Ожидается JSON',
+
+  // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
+  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    'Напоминание: JSON — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    'Вы открыли полную тетрадь. Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
+  'Baixar agora o JSON e o Caderno leve (ZIP)': 'Скачать сейчас JSON и облегчённую тетрадь (ZIP)',
+  'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+    'Некоторые файлы этой тетради разных версий. Самый новый — «{nome}», версия {n}.',
+  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+    'JSON версии {n} не открыт: откройте его, чтобы повторять самую новую версию.',
+  'Baixar arquivos do Caderno': 'Скачать файлы тетради',
+  'Como guardar': 'Как хранить',
+  'JSON e Caderno leve, separados (recomendado)':
+    'JSON и облегчённая тетрадь отдельно (рекомендуется)',
+  'Só o Caderno completo': 'Только полная тетрадь',
+  'Formatos do Caderno': 'Форматы тетради',
+  'Baixar tudo (ZIP)': 'Скачать всё (ZIP)',
+  'Baixar JSON': 'Скачать JSON',
+  'Baixar PDF': 'Скачать PDF',
+  'Baixar EPUB': 'Скачать EPUB',
+  'Escolha pelo menos um formato do Caderno.': 'Выберите хотя бы один формат тетради.',
+  'Gerando arquivos…': 'Создание файлов…',
+  'Arquivo baixado: {nome}': 'Файл скачан: {nome}',
+  'Não foi possível baixar os arquivos do Caderno.': 'Не удалось скачать файлы тетради.',
+
+  // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
+    'Копия JSON в этой тетради повреждена: вероятно, файл был преобразован или изменён вне приложения. Откройте отдельный JSON или другую неповреждённую тетрадь с тем же id.',
+  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'В прошлый раз копия вашего JSON с прогрессом была повреждена. Не открывайте и не преобразуйте файл вне приложения, чтобы избежать этой проблемы.',
+  'Cópia do JSON quebrada': 'Копия JSON повреждена',
+
+  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'Этот PDF создан с интерфейсом на японском, китайском или русском: подписи нарисованы как изображения, поэтому восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'В этом PDF нет выделяемого текста (возможно, это скан или только изображения). Восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
+  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'Ни один урок из этого PDF не удалось восстановить: содержимое нарисовано как изображение (японский, корейский, китайский или русский). Используйте EPUB тетради или JSON.',
+  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'Не удалось распознать уроки в этом файле. Возможно, он сильно изменён вне приложения. Используйте EPUB тетради или JSON.',
+  'A hora de criação de cada lição (fica 00:00).': 'Время создания каждого урока (станет 00:00).',
+  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
+    'Настройки изучения и звука каждого урока (режим, скорость, повторы и паузы).',
+  'O nível do material (iniciante, intermediário ou fluente).':
+    'Уровень материала (начальный, средний или свободный).',
+  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
+    'Отметки избранного в уроках без раздела «Мои важные слова».',
+  'O idioma da tradução das lições sem tradução.': 'Язык перевода уроков без перевода.',
+  'As linhas em branco e os espaços extras dos textos.':
+    'Пустые строки и лишние пробелы в текстах.',
+  'Os identificadores internos das lições (o app cria outros).':
+    'Внутренние идентификаторы уроков (приложение создаст новые).',
+  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
+    'Изображение обложки (PDF не хранит изображение в формате, который приложение может открыть снова).',
+  'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
+    'Фигурные кавычки, тире и многоточия, которые PDF заменяет простыми знаками.',
+  'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
+    'Дни занятий до календаря: в тетради было {total}; восстановлено {n}.',
+  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
+    'Урок {n}: содержимое нарисовано как изображение и не может быть прочитано.',
+  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'Урок {n}: содержимое не удалось прочитать (файл мог быть преобразован или изменён вне приложения).',
+  'Lição {n}: {itens} itens desenhados como imagem.':
+    'Урок {n}: элементов, нарисованных как изображения: {itens}.',
+  'Lição {n}: o título foi desenhado como imagem.':
+    'Урок {n}: название нарисовано как изображение.',
+  'O título do Caderno foi desenhado como imagem.': 'Название тетради нарисовано как изображение.',
+  'Lição {n}: a tradução foi desenhada como imagem.':
+    'Урок {n}: перевод нарисован как изображение.',
+  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'Урок {n}: деление на абзацы вокруг фрагментов с отметкой «Повторение» (они и соседние фрагменты становятся одним абзацем).',
+  'Refazer o JSON a partir das lições': 'Восстановить JSON по урокам',
+  'Refazer o JSON a partir das lições?': 'Восстановить JSON по урокам?',
+  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    'Восстановлено уроков: {licoes} из {total}, элементов: {itens}, дней занятий: {dias}. Восстановление частичное: новый JSON — это новая версия тетради с отметкой о восстановлении.',
+  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
+    'JSON можно восстановить по тетради, но может быть потеряно:',
+  'Refazer o JSON': 'Восстановить JSON',
+  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
+    'JSON восстановлен. Скачайте новый JSON и храните его вместе с тетрадью.',
+  'JSON refeito a partir das lições': 'JSON восстановлен по урокам',
+
+  // Criar, converter e incrementar um Caderno (Prompt 12).
+  'Criar Caderno': 'Создать тетрадь',
+  'Incrementar ao Caderno': 'Добавить в тетрадь',
+  'Converter em Caderno': 'Преобразовать в тетрадь',
+  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'Тетрадь объединяет уроки на одном языке с интервальным повторением. Она использует текущий материал вместе с прогрессом.',
+  'Título do Caderno': 'Название тетради',
+  'Criado por (opcional)': 'Автор (необязательно)',
+  'Idioma do Caderno': 'Язык тетради',
+  'O idioma do Caderno não muda depois.': 'Язык тетради потом нельзя изменить.',
+  'Variante desta lição': 'Вариант языка этого урока',
+  'Vem do material. A sua escolha vale mais que a detecção automática.':
+    'Берётся из материала. Ваш выбор важнее автоматического определения.',
+  'Acrescentar lição': 'Добавить урок',
+  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Файл тетради (JSON, PDF или EPUB)',
+  'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
+    'Отправленный файл не изменяется: приложение создаёт новую версию для скачивания.',
+  'Escolher o JSON deste Caderno': 'Выбрать JSON этой тетради',
+  'Lendo o Caderno…': 'Чтение тетради…',
+  'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Отправьте JSON, PDF или EPUB тетради.',
+  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
+    'Вы отправили полную тетрадь без JSON. Для большей надёжности и меньших файлов скачайте тетрадь и JSON отдельно: этот вариант выбран при скачивании.',
+  'Caderno pronto para baixar': 'Тетрадь готова к скачиванию',
+  'Caderno criado.': 'Тетрадь создана.',
+  'Lição adicionada ao Caderno.': 'Урок добавлен в тетрадь.',
+  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
+    'JSON — главный файл, его всегда можно скачать. Выберите также PDF, EPUB или оба.',
+  'O idioma de uma lição não é o idioma do Caderno.': 'Язык урока не совпадает с языком тетради.',
+  'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
+    'Этот материал на языке «{material}»; эта тетрадь для языка «{caderno}». Создайте для него другую тетрадь.',
+  'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
+    'В тетрадь можно преобразовать только PDF или EPUB отдельного материала в текущем формате приложения.',
+  'Envie os arquivos de um só Caderno.': 'Отправьте файлы только одной тетради.',
+  'O {formato} não pôde ser gerado e ficou fora do ZIP.':
+    'Не удалось создать {formato}, он не вошёл в ZIP.',
+
+  // Editar lições do Caderno (Prompt 13).
+  'Editar lição': 'Изменить урок',
+  'Itens da lição': 'Элементы урока',
+  Remover: 'Удалить',
+  'Acrescentar itens (um por linha)': 'Добавить элементы (по одному в строке)',
+  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+    'Новые элементы добавляются без прогресса. Элемент, который уже есть в уроке, повторно не добавляется.',
+  'Acrescentar parágrafos no fim': 'Добавить абзацы в конец',
+  'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+    'Отметки «Повторить» и перевод прежних фрагментов остаются в силе.',
+  'Tradução dos trechos novos (uma por linha)': 'Перевод новых фрагментов (по одному в строке)',
+  'Trechos novos: {n}': 'Новых фрагментов: {n}',
+  'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+    'Смена варианта языка сохраняет прогресс. Язык тетради не меняется.',
+  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+    'Изменение — не повторение: этап и дата повторения урока не меняются.',
+  'Salvar edição': 'Сохранить изменения',
+  'Remover itens?': 'Удалить элементы?',
+  'Remover itens': 'Удалить элементы',
+  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+    'Отмеченный элемент будет удалён из этого урока в новой версии. В вашем текущем файле он останется.',
+  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+    'Отмеченные элементы ({n}) будут удалены из этого урока в новой версии. В вашем текущем файле они останутся.',
+  'Lição editada.': 'Урок изменён.',
+  'Editado no app, ainda não baixado': 'Изменено в приложении, ещё не скачано',
+  'Essa palavra já está nesta lição.': 'Это слово уже есть в этом уроке.',
+  'Essa frase já está nesta lição.': 'Эта фраза уже есть в этом уроке.',
+  'A lição precisa de pelo menos um item.': 'В уроке должен быть хотя бы один элемент.',
+  'Esta lição não está no Caderno.': 'Этого урока нет в тетради.',
+  'Nada foi alterado nesta lição.': 'В этом уроке ничего не изменено.',
+  'Este item não está na lição.': 'Этого элемента нет в уроке.',
+  'Esta edição não vale para o modo da lição.': 'Это изменение не подходит для режима урока.',
+  'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+    'Напишите перевод для каждого нового фрагмента: всего {n}, по одному в строке.',
+};

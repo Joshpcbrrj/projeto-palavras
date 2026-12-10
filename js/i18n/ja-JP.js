@@ -1,0 +1,1034 @@
+/**
+ * Catálogo de tradução da interface: ja-JP.
+ *
+ * A chave é o texto em português, como aparece no código; o valor é a tradução. Chaves com
+ * marcadores ({n}, {t}...) mantêm os mesmos marcadores. Todo idioma tem as mesmas chaves
+ * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
+ */
+export default {
+  // Telas principais, menu, estudo e navegação.
+  'Pular para o conteúdo': 'コンテンツへスキップ',
+  'Cole, ouça e revise': '貼り付けて、聞いて、復習',
+  'Alternar tema': 'テーマを切り替え',
+  'Idioma da interface': '表示言語',
+  Início: 'ホーム',
+  Texto: 'テキスト',
+  Revisar: '復習',
+  'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · オープンソース (MIT)',
+  'O que você quer estudar?': '何を学習しますか？',
+  'Seu conteúdo. Seu ritmo. Seu material de estudo.': '自分の教材を、自分のペースで。',
+  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
+    '文章、フレーズ、単語をリスニング練習に変えて、いつでも復習できるファイルを作成します。',
+  Textos: '文章',
+  'Cole um texto para ouvir frase a frase': '文章を貼り付けて、文ごとに聞く',
+  Frases: 'フレーズ',
+  'Cole um texto com frases para praticar': '練習するフレーズを貼り付ける',
+  Palavras: '単語',
+  'Cole palavras soltas, uma por linha': '単語を1行に1つずつ貼り付ける',
+  'Estudar palavras': '単語を学習',
+  'Estudar frases': 'フレーズを学習',
+  'Ler e ouvir': '読んで聞く',
+  'Abrir arquivos': 'ファイルを開く',
+  Original: '原文',
+  Tradução: '翻訳',
+  'Marcar início A': 'A の開始を指定',
+  'Marcar fim B': 'B の終了を指定',
+  'Repetir seleção A–B': '選択範囲を A–B リピート',
+  'Desativar repetição A–B': 'A–B リピートを停止',
+  'Selecione A e B para repetir um trecho.': 'A と B を選択して区間を繰り返します。',
+  'Pausa entre frases': '文の間の一時停止',
+  'Repetir a frase atual': '現在の文を繰り返す',
+  'Modo shadowing (ocultar texto)': 'シャドーイング（テキストを隠す）',
+  'Mostrar texto': 'テキストを表示',
+  'Escada de velocidade · frase atual': '速度ステップ · 現在の文',
+  'Velocidade por etapa': '段階ごとの速度',
+  'Primeira escuta': '1回目の聴取',
+  'Segunda escuta': '2回目の聴取',
+  'Terceira escuta': '3回目の聴取',
+  'Navegação principal': 'メインナビゲーション',
+  'Aprendendo Palavras — início': 'Aprendendo Palavras — ホーム',
+  'O app não carregou': 'アプリを読み込めませんでした',
+  'Atualizar o app': 'アプリを更新',
+  'Ative o JavaScript para usar o Aprendendo Palavras.':
+    'Aprendendo Palavras を使うには JavaScript を有効にしてください。',
+  'Seu material': '学習教材',
+  'Cole seu texto aqui': 'ここにテキストを貼り付け',
+  'Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.':
+    'テキストを入力、貼り付け、または開きます。聞いて練習し、復習用の PDF をダウンロードできます。',
+  Editar: '編集',
+  Ouvir: '聞く',
+  Título: 'タイトル',
+  'Idioma do texto': 'テキストの言語',
+  'Idioma da tradução': '翻訳の言語',
+  'Tradução alinhada': '対応する翻訳',
+  'Cole aqui o texto que você quer ouvir e estudar…':
+    '学習して聞きたいテキストを貼り付けてください…',
+  'Uma tradução por frase, na mesma ordem do texto.':
+    'テキストと同じ順序で、文ごとに翻訳を入力します。',
+  'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
+    '任意。文ごとに1行、同じ順序で翻訳を入力してください。',
+  '📎 Abrir texto ou legenda': '📎 テキストまたは字幕を開く',
+  '🧹 Limpar': '🧹 クリア',
+  '🎧 Ouvir texto': '🎧 テキストを聞く',
+  'Exportar para estudar depois': '後で学習するためにエクスポート',
+  'Próxima revisão': '次回の復習',
+  'Incluir a tradução no final do PDF': 'PDF の最後に翻訳を含める',
+  '📦 Exportar kit (PDF + MP3)': '📦 学習セットをエクスポート (PDF + MP3)',
+  '📄 Exportar apenas PDF': '📄 PDF のみエクスポート',
+  '🎵 Exportar apenas áudio MP3': '🎵 MP3 のみエクスポート',
+  'Abrir arquivo para estudar ou revisar': '学習または復習するファイルを開く',
+  'Arraste os arquivos aqui ou clique para escolher':
+    'ファイルをここにドロップするか、クリックして選択',
+  'Nenhum arquivo aberto': 'ファイルが開かれていません',
+  'Cole suas palavras soltas': '単語を貼り付ける',
+  'Cole um texto com frases': 'フレーズを含むテキストを貼り付ける',
+  '📎 Abrir arquivo .txt': '📎 .txt ファイルを開く',
+  '✨ Usar exemplo': '✨ 例を使用',
+  'Continuar →': '続行 →',
+  'Pratique palavras em flashcards com pronúncia.': '単語カードと発音で練習します。',
+  'Pratique frases completas ouvindo a pronúncia de cada uma.':
+    '各文の発音を聞きながら、文全体を練習します。',
+
+  // Nomes dos idiomas de estudo e de tradução (Prompt 38 acrescenta os novos aqui).
+  Português: 'ポルトガル語',
+  Inglês: '英語',
+  Chinês: '中国語',
+  'Português (Brasil)': 'ポルトガル語（ブラジル）',
+  'Português (Portugal)': 'ポルトガル語（ポルトガル）',
+  'Inglês (EUA)': '英語（米国）',
+  'Inglês (Reino Unido)': '英語（英国）',
+  Espanhol: 'スペイン語',
+  Francês: 'フランス語',
+  Alemão: 'ドイツ語',
+  Italiano: 'イタリア語',
+  Japonês: '日本語',
+  Coreano: '韓国語',
+  'Chinês (Mandarim)': '中国語（標準中国語）',
+  Russo: 'ロシア語',
+
+  // Rótulos comuns a várias telas.
+  '✏️ Editar': '✏️ 編集',
+  '🎧 Ouvir': '🎧 聞く',
+  'Idioma da leitura': '読み上げ言語',
+  Voz: '音声',
+  'Pronto para ouvir': '再生できます',
+  'Marcar frase para revisar': '復習する文に印を付ける',
+  'Remover marcação para revisar': '復習マークを削除',
+  'Voltar ao início': '最初に戻る',
+  'Frase anterior': '前の文',
+  'Próxima frase': '次の文',
+  Parar: '停止',
+  'Ativar modo claro': 'ライトモードに切り替え',
+  'Ativar modo escuro': 'ダークモードに切り替え',
+  'Opções de exportação': 'エクスポート設定',
+  'Texto. Clique em uma frase para ouvir a partir dela.':
+    'テキスト。文を選択すると、その文から再生します。',
+  'Ouvir tradução da frase {n}': '文 {n} の翻訳を聞く',
+  'Velocidade da fala': '読み上げ速度',
+  'Diminuir velocidade': '速度を下げる',
+  'Aumentar velocidade': '速度を上げる',
+  'Testar voz': '音声を試聴',
+  'Controles de leitura': '読書コントロール',
+  'Marque a frase atual para destacá-la no PDF.': '現在の文に印を付けて PDF で強調します。',
+  'Treinar frase atual': '現在の文を練習',
+  'Guardar vocabulário com contexto': '文脈と一緒に語彙を保存',
+  'Selecione uma palavra ou expressão em uma frase. O contexto será incluído no estudo e no PDF.':
+    '文中の単語や表現を選択します。文脈は学習内容と PDF に含まれます。',
+  'Adicionar seleção': '選択項目を追加',
+  'Selecione uma palavra ou expressão para guardar seu contexto.':
+    '文脈を保存する単語や表現を選択してください。',
+  'Ótimo para treinar a pronúncia.': '発音の練習に最適です。',
+  'Ouça sem ler; após cada frase há uma pausa para repetir em voz alta.':
+    '文字を見ずに聞き、各文の後に声に出して繰り返します。',
+  Espaço: 'スペース',
+  'ouvir/pausar': '再生/一時停止',
+  'frase anterior/próxima': '前/次の文',
+  'ouvir/pausar ·': '再生/一時停止 ·',
+  'frase anterior/próxima ·': '前/次の文 ·',
+  parar: '停止',
+  'Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem exportar, elas serão perdidas.':
+    '変更はこのページにのみあります。保持するには新しい PDF をダウンロードしてください。書き出さずに移動すると失われます。',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus textos entre visitas.':
+    'PDF + MP3、PDF のみ、または音声のみを選択してください。テキストは次回の訪問まで保存されません。',
+  'Amanhã (recomendado)': '明日（おすすめ）',
+  'Em 3 dias': '3 日後',
+  'Em 7 dias': '7 日後',
+  'Em 14 dias': '14 日後',
+  'Em 30 dias': '30 日後',
+  'Em 60 dias': '60 日後',
+  'Não agendar': '設定しない',
+  'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.':
+    '翻訳文を含む追加ページです。ブラウザーの翻訳 API が必要です。',
+  'O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.':
+    'MP3 は英語の Kokoro 音声を使用し、初回に 90～330 MB のモデルをダウンロードします。',
+  'Transforme este texto em flashcards:': 'このテキストをフラッシュカードに変換:',
+  'Estudar as palavras': '単語を学習',
+  'Estudar as frases': '文を学習',
+  'Frase {atual} de {total}': '文 {atual}/{total}',
+  '{n} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.':
+    '利用可能な音声: {n}。ヒント: Edge と Chrome では、より自然なオンライン音声を利用できます。',
+
+  // Fluxos de estudo, revisão e exportação.
+  'Idioma da pronúncia': '発音の言語',
+  Etapas: 'ステップ',
+  'Progresso do estudo': '学習の進捗',
+  'Controles do estudo': '学習コントロール',
+  'Opções de resposta': '回答オプション',
+  'Escuta ativa': 'アクティブリスニング',
+  Shadowing: 'シャドーイング',
+  Ditado: 'ディクテーション',
+  'Complete a lacuna': '空欄を埋める',
+  'Quiz de vocabulário': '語彙クイズ',
+  'Palavra → significado': '単語 → 意味',
+  'Significado → palavra': '意味 → 単語',
+  'Progresso desta sessão será perdido se você sair sem exportar o PDF atualizado.':
+    '更新したPDFをエクスポートせずに終了すると、このセッションの進捗は失われます。',
+  'Palavra {atual} de {total}': '単語 {atual}/{total}',
+  'Página {atual} de {total}': 'ページ {atual}/{total}',
+  'Mais opções': 'その他のオプション',
+  'Ouvir novamente': 'もう一度聞く',
+  'Marcar como entendi': '理解済みにする',
+  'Marcar para revisar': '復習用にマーク',
+  'Minhas palavras importantes': '重要な単語',
+  'Revisar em': '復習日',
+  'Gerado em': '作成日',
+  Conteúdo: '内容',
+  Contexto: '文脈',
+  Significado: '意味',
+  Nota: 'メモ',
+  Fonte: '出典',
+  'Última revisão': '最終復習日',
+  'Nível de dificuldade': '難易度',
+  Fraca: '弱い',
+  Forte: '強い',
+  'este item precisa de mais prática.': 'この項目はさらに練習が必要です。',
+  'Como revisar este arquivo': 'このファイルの復習方法',
+  'Marque cada etapa durante o estudo.': '学習中に各ステップをチェックしてください。',
+  'Estudei.': '学習した。',
+  'Consegui compreender.': '理解できた。',
+  'Consegui lembrar sem consultar.': '見ずに思い出せた。',
+  'Preciso revisar novamente.': 'もう一度復習する必要がある。',
+  'A lista abaixo contém apenas os itens marcados para revisão.':
+    '以下のリストには復習対象としてマークした項目のみ表示されます。',
+  'Inclua todos os itens': 'すべての項目を含める',
+  'Inclua apenas os itens para revisar': '復習対象のみを含める',
+  'Minhas marcações': 'マークした項目',
+  'Não foi possível abrir o arquivo.': 'ファイルを開けませんでした。',
+  'Nenhum arquivo selecionado.': 'ファイルが選択されていません。',
+  'A tradução não está disponível neste navegador.': 'このブラウザーでは翻訳を利用できません。',
+  'A tradução não está disponível para este par de idiomas.':
+    'この言語の組み合わせでは翻訳を利用できません。',
+  'Não foi possível traduzir este conteúdo.': 'この内容を翻訳できませんでした。',
+  'O navegador não oferece suporte à síntese de voz.':
+    'このブラウザーは音声合成に対応していません。',
+  'Não foi possível iniciar a reprodução.': '再生を開始できませんでした。',
+  'A reprodução foi interrompida.': '再生が中断されました。',
+  'Não há áudio para reproduzir.': '再生する音声がありません。',
+  'Gerando áudio…': '音声を生成しています…',
+  'Preparando o modelo…': 'モデルを準備しています…',
+  'Cancelando…': 'キャンセルしています…',
+  Cancelar: 'キャンセル',
+  'Tentar novamente': '再試行',
+  'Baixar novamente': '再ダウンロード',
+  'Abrir outro arquivo': '別のファイルを開く',
+
+  // Rótulos do PDF.
+  palavra: '単語',
+  palavras: '単語',
+  frase: '文',
+  frases: '文',
+  texto: 'テキスト',
+  textos: 'テキスト',
+  Estudei: '学習した',
+  'Compreendi sem consultar': '見ずに理解できた',
+  'Lembrei sem consultar': '見ずに思い出せた',
+  'Preciso revisar novamente': 'もう一度復習する必要がある',
+  Licença: 'ライセンス',
+  'itens destacados precisam de atenção na próxima revisão.':
+    'ハイライトされた項目は次回の復習で確認してください。',
+  'Os parágrafos e títulos estão na mesma ordem do texto original.':
+    '段落と見出しは元の文章と同じ順序です。',
+  'Os números seguem a mesma ordem da lista original.': '番号は元のリストと同じ順序です。',
+  'Checklist da revisão — marque durante o estudo':
+    '復習チェックリスト — 学習中にチェックしてください',
+  'As marcações manuais não atualizam os metadados do arquivo.':
+    '手動のチェックはファイルのメタデータを更新しません。',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
+    'Aprendendo Palavrasを開き、「ファイルを復習」を選択してこのPDFを選んでください。',
+
+  // Bloco "Apoie o projeto", no fim de todas as telas.
+  'Apoie o projeto': 'プロジェクトを支援する',
+  'O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o desenvolvimento.':
+    'Aprendendo Palavras は無料のオープンソースです。学習に役立っているなら、開発を支援できます。',
+  'Outras criptomoedas (HiddenSwap)': 'その他の暗号資産 (HiddenSwap)',
+  'Pagar com Pix': 'Pix で支払う',
+  'Copiar endereço': 'アドレスをコピー',
+  'Pagar pelo HiddenSwap': 'HiddenSwap で支払う',
+  'QR code para apoiar com Pix': 'Pix で支援するための QR コード',
+  'QR code para apoiar com Bitcoin pela BlueWallet':
+    'BlueWallet で Bitcoin を使って支援するための QR コード',
+  'QR code para apoiar com outras criptomoedas pelo HiddenSwap':
+    'HiddenSwap でその他の暗号資産を使って支援するための QR コード',
+  'Endereço copiado.': 'アドレスをコピーしました。',
+  'Não foi possível copiar. Selecione o endereço e copie manualmente.':
+    'コピーできませんでした。アドレスを選択して手動でコピーしてください。',
+
+  // Exportação EPUB: botão, progresso, mensagens e sumário do livro.
+  '📚 Exportar EPUB': '📚 EPUB をエクスポート',
+  '📦 Exportar kit (EPUB + MP3)': '📦 学習キットをエクスポート（EPUB + MP3）',
+  'Gerando EPUB…': 'EPUB を作成中…',
+  'EPUB gerado: {x}': 'EPUB を作成しました：{x}',
+  'Não foi possível gerar o EPUB. {t}': 'EPUB を作成できませんでした。{t}',
+  'Não foi possível gerar o EPUB.': 'EPUB を作成できませんでした。',
+  'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.':
+    'EPUB ライブラリを読み込めませんでした。接続を確認してください。',
+  'Não foi possível baixar o EPUB.': 'EPUB をダウンロードできませんでした。',
+  'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.':
+    'このブラウザーでは自動翻訳を利用できません。EPUB は翻訳なしで作成されました。',
+  'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
+    '翻訳できませんでした（{t}）。EPUB は翻訳なしです。',
+  Sumário: '目次',
+  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
+    'Aprendendo Palavras を開き、「ファイルを復習」を選んでこの EPUB を選択してください。',
+  'Kit de estudo (EPUB + MP3)': '学習キット（EPUB + MP3）',
+  'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
+    'EPUB をすぐにダウンロードし、続けて MP3 をダウンロードします。ファイル名はどちらも',
+  'Gerando o EPUB e preparando a voz…': 'EPUB を作成し、音声を準備中…',
+  'Traduzindo para o EPUB e preparando a voz…': 'EPUB 用に翻訳し、音声を準備中…',
+  'Kit de estudo pronto: EPUB e MP3 baixados.':
+    '学習キットの準備ができました。EPUB と MP3 をダウンロードしました。',
+  'Arraste arquivos EPUB aqui ou clique para escolher':
+    'EPUB ファイルをここにドロップするか、クリックして選択',
+  'EPUB do app ou de outras fontes · vários arquivos de uma vez':
+    'アプリやほかのソースの EPUB · 複数ファイルを一度に',
+  'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.':
+    'MP3 はスキップしました。キットの EPUB に内容と復習情報が含まれています。',
+  '{n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.':
+    '音声ファイル {n} 件をスキップしました。キットの EPUB に内容と復習情報が含まれています。',
+  '"{x}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.':
+    '「{x}」は EPUB です。すぐ下の EPUB エリアから開いてください。',
+  'Exportar EPUB combinado': '結合した EPUB をエクスポート',
+  'Gerar um único EPUB com {n} palavras de {m} arquivos?':
+    '{m} 件のファイルから {n} 語をまとめた EPUB を作成しますか？',
+  'Gerar um único EPUB com {n} frases de {m} arquivos?':
+    '{m} 件のファイルから {n} 文をまとめた EPUB を作成しますか？',
+  'Gerar EPUB': 'EPUB を作成',
+  'Não foi possível abrir "{x}". O EPUB pode estar corrompido.':
+    '「{x}」を開けませんでした。EPUB が破損している可能性があります。',
+  '"{x}" não é um EPUB válido (estrutura não reconhecida).':
+    '「{x}」は有効な EPUB ではありません（構造を認識できません）。',
+  '"{x}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.':
+    '「{x}」は DRM で保護されているため開けません。保護されていない EPUB を使ってください。',
+  '"{x}" não tem texto legível (pode conter só imagens).':
+    '「{x}」には読み取れるテキストがありません（画像のみの可能性があります）。',
+  '"{x}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.':
+    '「{x}」は EPUB ファイルではありません。この形式は PDF とその他のファイルのエリアを使ってください。',
+  '“Number 3… window” — para acompanhar o áudio na lista do EPUB.':
+    '“Number 3… window” — EPUB の一覧と音声を対応させます。',
+  'A numeração falada continua correspondendo à posição no EPUB.':
+    '読み上げる番号は EPUB 内の位置と一致します。',
+
+  // Telas internas, mensagens, estados e fluxos de exportação.
+  Material: '教材',
+  Configurar: '設定',
+  Estudar: '学習',
+  Resultado: '結果',
+  'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.':
+    '文がたくさん入ったテキストを貼り付けてください。文は句読点または改行で区切られます。',
+  'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.':
+    '1行に1単語、または空白で区切って貼り付けてください。重複する単語は1回だけ追加されます。',
+  '{n} palavra encontrada(s), sem repetições.': '見つかった単語：{n}（重複なし）',
+  '{n} palavras encontrada(s), sem repetições.': '見つかった単語：{n}（重複なし）',
+  '{n} frase encontrada(s), sem repetições.': '見つかった文：{n}（重複なし）',
+  '{n} frases encontrada(s), sem repetições.': '見つかった文：{n}（重複なし）',
+  'Nenhuma palavra encontrada.': '単語が見つかりません。',
+  'Nenhuma frase encontrada.': '文が見つかりません。',
+  'Tem um PDF exportado pelo app? Use':
+    'このアプリで書き出した PDF がありますか？次を使ってください：',
+  'Revisar arquivo': 'ファイルを復習',
+  'para retomar o estudo.': '学習を再開できます。',
+  'Quantidade:': '数：',
+  'de {n}': '／全{n}',
+  'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.':
+    '各文を聞いて理解を試み、理解できたか復習したいかを記録します。',
+  'Modo shadowing': 'シャドーイングモード',
+  'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.':
+    '文を見ずに聞きます。再生後は繰り返す、表示する、評価せずに進むことができます。',
+  'Modo ditado': 'ディクテーションモード',
+  'Ouça a frase, digite o que entendeu e compare com o original.':
+    '文を聞いて聞き取った内容を入力し、原文と比べます。',
+  'Quiz de reconhecimento': '認識クイズ',
+  'Use os significados do arquivo; serão exibidas até quatro opções.':
+    'ファイル内の意味を使います。選択肢は最大4つです。',
+  'Para usar o quiz, adicione significados a pelo menos duas palavras.':
+    'クイズを使うには、少なくとも2つの単語に意味を追加してください。',
+  'Direção do quiz': 'クイズの向き',
+  'voz, repetição, velocidade, pausa e ordem': '音声、繰り返し、速度、休止、順序',
+  Áudio: '音声',
+  Sessão: 'セッション',
+  'Falar cada palavra automaticamente': '各単語を自動で読み上げる',
+  'Falar cada frase automaticamente': '各文を自動で読み上げる',
+  'Você também pode ouvir a qualquer momento pelo botão 🔊.': '🔊 ボタンでいつでも聞けます。',
+  'Repetir a pronúncia': '発音を繰り返す',
+  'Pausa entre repetições': '繰り返しの間の休止',
+  'Pausa entre palavras (segundos)': '単語間の休止（秒）',
+  'Pausa entre frases (segundos)': '文の間の休止（秒）',
+  'Com o áudio ligado, a pausa começa depois que a pronúncia termina.':
+    '音声がオンの場合、休止は読み上げ終了後に始まります。',
+  'Ordem aleatória': 'ランダム順',
+  'Embaralhar ajuda a memorizar sem depender da sequência.':
+    'シャッフルすると順番に頼らず覚えられます。',
+  Voltar: '戻る',
+  'Editar texto': 'テキストを編集',
+  'Iniciar estudo': '学習を開始',
+  '— {n} palavras': '— 単語：{n}',
+  '— {n} frases': '— 文：{n}',
+  '≈ {d} para {n} palavras': '約{d}（単語：{n}）',
+  '≈ {d} para {n} frases': '約{d}（文：{n}）',
+  'Nenhuma palavra selecionada tem significado para o quiz.':
+    '選択した単語にはクイズ用の意味がありません。',
+  'Não há uma voz compatível com este idioma neste dispositivo.':
+    'この端末にはこの言語に対応する音声がありません。',
+  'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.':
+    '再生が終わりました。声に出して繰り返すか、好きなときに文を表示してください。',
+  'Áudio concluído. Revele a frase quando quiser.':
+    '再生が終わりました。好きなときに文を表示してください。',
+  'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.':
+    '音声を再生できませんでした。文を表示するか、選択中の音声を確認してください。',
+  'Não foi possível reproduzir a frase: {t}': '文を再生できませんでした：{t}',
+  'Ouvir novamente {x}': 'もう一度聞く {x}',
+  'Ouvir {x}': '聞く {x}',
+  'O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair para guardá-lo no arquivo.':
+    'このセッションの進捗はこのページ内にしかありません。保存するには、離れる前に新しい PDF を書き出してください。',
+  'Preparando…': '準備中…',
+  'Ouvir (Enter)': '聞く (Enter)',
+  'Revelar frase': '文を表示',
+  Entendi: '理解できた',
+  'Preciso revisar': '復習が必要',
+  'Continuar sem classificar': '評価せずに続行',
+  'Ouça a frase e digite o que entendeu.': '文を聞いて、聞き取った内容を入力してください。',
+  'Ouça a frase e tente compreendê-la.': '文を聞いて理解してみましょう。',
+  'Sua resposta': 'あなたの回答',
+  'Sua resposta:': 'あなたの回答：',
+  'Original:': '原文：',
+  Comparar: '比較',
+  'Revelar resposta': '答えを表示',
+  Anterior: '前へ',
+  'Anterior (←)': '前へ (←)',
+  Pausar: '一時停止',
+  'Pausar (Espaço)': '一時停止 (Space)',
+  Continuar: '再開',
+  'Continuar (Espaço)': '再開 (Space)',
+  Próximo: '次へ',
+  'Próximo (→)': '次へ (→)',
+  Encerrar: '終了',
+  'Encerrar (Esc)': '終了 (Esc)',
+  'Áudio automático': '自動音声',
+  'pausar ·': '一時停止 ·',
+  'navegar ·': '移動 ·',
+  'ouvir ·': '聞く ·',
+  encerrar: '終了',
+  'Marque sua compreensão para continuar.': '続けるには理解度を選んでください。',
+  Estudando: '学習中',
+  Pausado: '一時停止中',
+  Pronto: '準備完了',
+  'Qual é o significado de {x}?': '{x} の意味は？',
+  'Qual palavra corresponde a “{x}”?': '「{x}」に合う単語は？',
+  'Correto!': '正解！',
+  'Resposta correta: {x}': '正しい答え：{x}',
+  'Digite o que você ouviu antes de comparar.': '比較する前に聞き取った内容を入力してください。',
+  'Resposta revelada.': '答えを表示しました。',
+  'Corretas: {a} · Ausentes: {b} · Incorretas: {m}': '正解：{a} · 不足：{b} · 誤り：{m}',
+  'Estudo concluído!': '学習完了！',
+  'Sessão encerrada': 'セッション終了',
+  'palavras estudadas': '学習した単語',
+  'frases estudadas': '学習した文',
+  'Entendi:': '理解できた：',
+  '· Para revisar:': '· 要復習：',
+  'de estudo': '学習時間',
+  'Baixe um novo PDF para guardar a próxima revisão:':
+    '次回の復習日を保存するには新しい PDF をダウンロードしてください：',
+  'Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus materiais entre visitas.':
+    'PDF と MP3 のセット、PDF のみ、音声のみから選べます。アプリは教材を次回の訪問まで保存しません。',
+  'Incluir no PDF': 'PDF に含める',
+  'Para revisar ({n})': '要復習 ({n})',
+  'Entendi ({n})': '理解できた ({n})',
+  'Estudadas ({n})': '学習済み ({n})',
+  'Todas ({n})': 'すべて ({n})',
+  'Incluir seção “Minhas palavras importantes” no PDF': 'PDF に「大切な単語」欄を含める',
+  'Marque palavras ou frases importantes na lista de estudo.':
+    '学習リストで大切な単語や文に印を付けます。',
+  'Exportar TSV para Anki': 'Anki 用 TSV を書き出す',
+  'Estudar de novo': 'もう一度学習',
+  'Ver palavras': '単語を表示',
+  'Ver frases': '文を表示',
+  'Ocultar palavras': '単語を隠す',
+  'Ocultar frases': '文を隠す',
+  'Novo estudo': '新しい学習',
+  'Marcar como favorito': 'お気に入りに追加',
+  'Remover dos favoritos': 'お気に入りから削除',
+  'Marcar como favorito: {x}': 'お気に入りに追加：{x}',
+  'Remover dos favoritos: {x}': 'お気に入りから削除：{x}',
+  'Significado e nota': '意味とメモ',
+  'Ex.: Viagem a Lisboa': '例：リスボン旅行',
+  '{n} palavras · {m} frases · ≈ {d} de leitura': '単語：{n} · 文：{m} · 読了目安 {d}',
+  '{n} traduções alinhadas ao texto.': 'テキストに対応した翻訳：{n}',
+  'Informe exatamente {n} linhas não vazias, uma por frase do texto.':
+    '空でない行をちょうど{n}行、文ごとに1行入力してください。',
+  'Digite ou cole um texto antes de ouvir.': '聞く前にテキストを入力または貼り付けてください。',
+  'Digite ou cole um texto primeiro.': '先にテキストを入力または貼り付けてください。',
+  'Fonte:': '出典：',
+  'Ouvir frase {n}: {x}': '文{n}を聞く：{x}',
+  'Ouvir frase {n}, marcada para revisar: {x}': '文{n}を聞く（要復習）：{x}',
+  'Ouvir tradução': '翻訳を聞く',
+  '{n} frase(s) marcada(s) para destacar no PDF.': 'PDF で強調する文：{n}',
+  'Estudar palavras capturadas ({n})': '保存した単語を学習 ({n})',
+  'Selecione uma palavra ou expressão dentro de uma frase.':
+    '1つの文の中で単語や表現を選択してください。',
+  'Pronta para guardar: {x}': '保存できます：{x}',
+  '{x} já foi capturada.': '{x} は保存済みです。',
+  '{x} adicionada com a frase de origem.': '{x} を元の文と一緒に追加しました。',
+  Dicionário: '辞書',
+  'Treinar cloze': '穴埋め練習',
+  'Ouvir frase': '文を聞く',
+  Verificar: '確認',
+  'Fechar exercício': '練習を閉じる',
+  'Ainda não. Tente de novo ou revele a resposta.':
+    'まだ違います。もう一度試すか、答えを表示してください。',
+  'Digite uma resposta antes de verificar.': '確認する前に回答を入力してください。',
+  'Resposta: {x}': '答え：{x}',
+  'Frase anterior (←)': '前の文 (←)',
+  'Ouvir (Espaço)': '聞く (Space)',
+  'Próxima frase (→)': '次の文 (→)',
+  'Parar (Esc)': '停止 (Esc)',
+  'A escada usa estas velocidades sem alterar a velocidade geral.':
+    '速度ステップはこれらの速度を使い、全体の速度は変えません。',
+  'Marque A antes de B; o fim precisa ser igual ou posterior ao início.':
+    'B より先に A を指定してください。終点は始点以降である必要があります。',
+  'Início A marcado na frase {n}.': '始点 A を文{n}に設定しました。',
+  'Repetindo frases {a}–{b}. Use Escape ou desative para sair.':
+    '文{a}～{b}を繰り返し中。終了するには Escape を押すか無効にしてください。',
+  'Selecione um trecho dentro do texto antes de ativar a repetição A–B.':
+    'A–B リピートを始める前にテキスト内の範囲を選択してください。',
+  'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.':
+    '選択範囲を繰り返し中。終了するには Escape を押すかリピートを無効にしてください。',
+  'Repetição A–B desativada.': 'A–B リピートを停止しました。',
+  'Selecione uma frase válida para treinar.': '練習する有効な文を選んでください。',
+  'Não há uma palavra adequada nesta frase para criar a lacuna.':
+    'この文には空欄にできる単語がありません。',
+  'Não foi possível ocultar a palavra selecionada nesta frase.':
+    'この文で選択した単語を隠せませんでした。',
+  'Não foi possível reproduzir a frase neste dispositivo.':
+    'この端末では文を再生できませんでした。',
+  'Ocultar texto': 'テキストを隠す',
+  'Lendo…': '読み上げ中…',
+  'Leitura concluída': '読み上げ完了',
+  'Não foi possível reproduzir o áudio': '音声を再生できませんでした',
+  'Escada · {x}': '速度ステップ · {x}',
+  'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.':
+    'ブラウザーで音声を再生できませんでした。この言語の音声がインストールされているか確認してください。',
+  'Leitura concluída. Ao baixar um novo PDF, a próxima revisão será {d}.':
+    '読み上げ完了。新しい PDF をダウンロードすると、次回の復習は {d} になります。',
+  'Nenhuma palavra encontrada no texto.': 'テキストに単語が見つかりません。',
+  'Nenhuma frase encontrada no texto.': 'テキストに文が見つかりません。',
+  'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
+    'アプリの PDF、テキスト選択可能な PDF、TXT/MD ファイル、JSON バックアップを開けます。テキストを選択できないスキャン PDF には対応していません。',
+  'PDF, TXT, MD ou JSON · vários arquivos de uma vez': 'PDF、TXT、MD、JSON · 複数ファイルを同時に',
+  'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
+    '書き出した PDF を開いて復習を再開するか、テキスト選択可能な PDF を開いて学習します。',
+  'Arquivos abertos ({n})': '開いているファイル ({n})',
+  'Limpar lista': 'リストを消去',
+  'Combinar palavras · {t}': '単語をまとめる · {t}',
+  'Combinar frases · {t}': '文をまとめる · {t}',
+  'palavras únicas em {n} arquivos.': '重複のない単語（ファイル数：{n}）',
+  'frases únicas em {n} arquivos.': '重複のない文（ファイル数：{n}）',
+  'Estudar todas': 'すべて学習',
+  'Exportar PDF combinado': '結合 PDF を書き出す',
+  'Gerar um único PDF com {n} palavras de {m} arquivos?':
+    '{m}件のファイルの単語{n}語を1つの PDF にまとめますか？',
+  'Gerar um único PDF com {n} frases de {m} arquivos?':
+    '{m}件のファイルの文{n}件を1つの PDF にまとめますか？',
+  'Gerar PDF': 'PDF を作成',
+  Confirmar: '確認',
+  'Para hoje nesta visita': '今回の訪問で今日の分',
+  'Fila temporária calculada somente a partir dos arquivos abertos agora.':
+    '現在開いているファイルだけから作る一時的なリストです。',
+  '{n} palavras · {t} · {x}': '単語：{n} · {t} · {x}',
+  '{n} frases · {t} · {x}': '文：{n} · {t} · {x}',
+  'formato antigo': '旧形式',
+  'Gerado por uma versão anterior do app': '以前のバージョンのアプリで作成',
+  'texto simples': 'プレーンテキスト',
+  'Revisar fracas ({n})': '苦手を復習 ({n})',
+  'Revisar vencidas ({n})': '期限分を復習 ({n})',
+  'Exportar TSV': 'TSV を書き出す',
+  Ver: '表示',
+  'Remover {x} da lista': '{x} をリストから削除',
+  'Contexto: {x}': '文脈：{x}',
+  'Significado: {x}': '意味：{x}',
+  'Nota: {x}': 'メモ：{x}',
+  'Revisado: {a} · Revisar: {b} · Nível: {t}': '復習日：{a} · 次回：{b} · レベル：{t}',
+  fraca: '苦手',
+  forte: '得意',
+  'Nada encontrado neste texto.': 'このテキストには何も見つかりません。',
+  'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.':
+    'MP3 は無視しました。内容と復習情報はセットの PDF に入っています。',
+  '{n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.':
+    '音声ファイル{n}件を無視しました。内容と復習情報はセットの PDF に入っています。',
+  'Lendo {x} ({a} de {b})…': '{x} を読み込み中 ({a}/{b})…',
+  'Falha ao ler {x}.': '{x} の読み込みに失敗しました。',
+  'Arquivo aberto.': 'ファイルを開きました。',
+  '{n} arquivos abertos.': '開いたファイル：{n}',
+  Automática: '自動',
+  'Automática ({x})': '自動 ({x})',
+  'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
+    'このブラウザーは音声合成に対応していません。Chrome、Edge、Safari を使ってください。',
+  'Carregando vozes do dispositivo…': '端末の音声を読み込み中…',
+  'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
+    'この端末には{t}の音声がありません。別の言語のなまりになる場合があります。システムの音声設定でインストールしてください。',
+  '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
+    '利用可能な音声：{n}。★ はより自然な音声です。',
+  'outro idioma': '別の言語',
+  Amanhã: '明日',
+  'Em {n} dias': '{n}日後',
+  'Em {n} dias (recomendado)': '{n}日後（おすすめ）',
+  'Sem data de revisão': '復習日なし',
+  'Revisar amanhã': '明日復習',
+  'Revisar hoje': '今日復習',
+  'Revisar em {n} dias': '{n}日後に復習',
+  'Revisão atrasada há 1 dia': '復習が1日遅れ',
+  'Revisão atrasada há {n} dias': '復習が{n}日遅れ',
+  'Modo claro': 'ライトモード',
+  'Modo escuro': 'ダークモード',
+  'Versão do app': 'アプリのバージョン',
+  'Nova versão disponível. Recarregue a página para atualizar.':
+    '新しいバージョンがあります。更新するにはページを再読み込みしてください。',
+  'Isso pode acontecer logo depois de uma atualização. Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.':
+    '更新直後に起こることがあります。下をクリックして最新版を読み込んでください。ダウンロードした PDF には影響しません。',
+  'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
+    'このアプリで書き出した PDF は「ファイルを復習」から学習を再開できます。',
+  'Abrir PDF ou arquivo para estudar/revisar': 'PDF やファイルを開いて学習・復習',
+  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 PDF やファイルを開いて学習・復習',
+  '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 PDF やファイルを開いて学習・復習 →',
+  'PDF gerado: {x}': 'PDF を作成しました：{x}',
+  'Gerando PDF…': 'PDF を作成中…',
+  'Traduzindo…': '翻訳中…',
+  'Não foi possível gerar o PDF. {t}': 'PDF を作成できませんでした。{t}',
+  'Não foi possível gerar o PDF.': 'PDF を作成できませんでした。',
+  'Não há conteúdo para exportar.': '書き出す内容がありません。',
+  'Não há itens para exportar.': '書き出す項目がありません。',
+  'A sessão precisa de pelo menos um item.': 'セッションには少なくとも1項目が必要です。',
+  'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.':
+    'このブラウザーでは自動翻訳を利用できません。PDF は翻訳なしで作成されました。',
+  'Não foi possível traduzir ({t}). O PDF saiu sem a tradução.':
+    '翻訳できませんでした（{t}）。PDF は翻訳なしです。',
+  'erro desconhecido': '不明なエラー',
+  'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos':
+    'ブラウザーの翻訳機能が言語パックをダウンロード中です。数分後にもう一度お試しください',
+  'Tradução cancelada.': '翻訳をキャンセルしました。',
+  'A biblioteca de geração de PDF não está disponível.': 'PDF 作成ライブラリを利用できません。',
+  'A biblioteca de leitura de PDF não está disponível.': 'PDF 読み込みライブラリを利用できません。',
+  'Não foi possível ler {x}.': '{x} を読み込めませんでした。',
+  'Não foi possível carregar {x}. Verifique sua conexão.':
+    '{x} を読み込めませんでした。接続を確認してください。',
+  'O arquivo não contém legendas SRT/VTT com texto e timestamps.':
+    'ファイルに本文とタイムスタンプを持つ SRT/VTT 字幕がありません。',
+  '"{x}" não contém texto legível.': '「{x}」に読み取れるテキストがありません。',
+  '"{x}" não é um JSON válido.': '「{x}」は有効な JSON ではありません。',
+  '"{x}" é um backup de progresso de uma versão anterior e não é compatível com esta versão.':
+    '「{x}」は旧バージョンの進捗バックアップで、このバージョンには対応していません。',
+  '"{x}" não tem um formato reconhecido.': '「{x}」の形式を認識できません。',
+  'Não foi possível abrir "{x}". O PDF pode estar corrompido.':
+    '「{x}」を開けませんでした。PDF が破損している可能性があります。',
+  '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
+    '「{x}」には選択できるテキストがありません（スキャン画像の PDF かもしれません）。',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
+    '未対応の形式です：「{x}」。PDF、TXT、MD、SRT、VTT、JSON を使ってください。',
+  'Kit de estudo (PDF + MP3)': '学習セット (PDF + MP3)',
+  'Exportar áudio (MP3)': '音声を書き出す (MP3)',
+  '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · 区間：{n} · 約{d} · MP3 約{v} MB',
+  'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome':
+    'PDF をすぐにダウンロードし、続いて MP3 を保存します。ファイル名はどちらも',
+  ', para ficarem juntos na pasta.': 'です。フォルダー内で並びます。',
+  'Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe a geração e fecha os Workers. Textos longos podem levar alguns minutos.':
+    'Kokoro のニューラル音声をブラウザー内で無料生成します。初回はモデル（約90～330 MB）をダウンロードします。「生成」を押すとダウンロードに同意したことになり、キャンセルすると生成を中止して Workers を終了します。長いテキストは数分かかることがあります。',
+  'O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.':
+    '利用可能なら WebGPU、それ以外は WASM を使います。WebGPU での読み込みに失敗した場合は WASM で再試行できます。',
+  'A voz do MP3 fala apenas inglês; em {t} a pronúncia sairá com sotaque inglês.':
+    'MP3 の音声は英語専用です。{t}では英語なまりの発音になります。',
+  'Preset de prática': '練習プリセット',
+  'Configuração atual': '現在の設定',
+  'Leitura corrida': '通し読み',
+  'Shadowing com pausa': '休止付きシャドーイング',
+  'Repetição reforçada': '反復強化',
+  'Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.':
+    '速度、繰り返し、休止、順序を調整します。下の項目は引き続き変更できます。',
+  'Voz da 1ª pessoa': '話者1の音声',
+  'Voz da 2ª pessoa': '話者2の音声',
+  'Velocidade:': '速度：',
+  'Repetir cada frase': '各文を繰り返す',
+  'Repetir cada palavra': '各単語を繰り返す',
+  'Pausa entre itens': '項目間の休止',
+  '{v} s (tempo para repetir)': '{v} 秒（繰り返す時間）',
+  'Falar o número de cada item': '各項目の番号を読み上げる',
+  '“Number 3… window” — para acompanhar o áudio na lista do PDF.':
+    '“Number 3… window” — PDF の一覧と音声を対応させます。',
+  'Reproduzir em ordem aleatória': 'ランダム順で再生',
+  'A numeração falada continua correspondendo à posição no PDF.':
+    '読み上げる番号は PDF 内の位置と一致します。',
+  'Pausa de shadowing para texto corrido': '本文向けシャドーイング休止',
+  'Amplia a pausa entre frases para repetir em voz alta.':
+    '声に出して繰り返せるよう文の間の休止を長くします。',
+  'Ouvir enquanto gera': '生成しながら聞く',
+  'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.':
+    '最初の区間ができ次第、再生を始めます。',
+  Fechar: '閉じる',
+  'Gerar kit': 'セットを生成',
+  'Gerar MP3': 'MP3 を生成',
+  'Preparando a voz…': '音声を準備中…',
+  'Preparando a voz… {n}%': '音声を準備中… {n}%',
+  'Gerando trecho {a} de {b}…': '区間を生成中 {a}/{b}…',
+  'Motor selecionado: {x}. A síntese, preparação e codificação ocorrem em Workers.':
+    '使用エンジン：{x}。合成、前処理、エンコードは Workers で実行します。',
+  'Modelo pronto; gerando o áudio…': 'モデル準備完了。音声を生成中…',
+  'Montando o arquivo MP3…': 'MP3 ファイルを作成中…',
+  'Gerando o PDF e preparando a voz…': 'PDF を作成し、音声を準備中…',
+  'Traduzindo para o PDF e preparando a voz…': 'PDF 用に翻訳し、音声を準備中…',
+  'Desempenho desta geração (medido apenas nesta página)':
+    '今回の生成性能（このページ内でのみ計測）',
+  'Modelo {t}: {a} s · síntese {b} s · preparação {m} s · codificação {v} s · total {d} s.':
+    'モデル（{t}）：{a} 秒 · 合成 {b} 秒 · 前処理 {m} 秒 · エンコード {v} 秒 · 合計 {d} 秒',
+  'Kit de estudo pronto: PDF e MP3 baixados.':
+    '学習セット完成：PDF と MP3 をダウンロードしました。',
+  'Áudio MP3 gerado.': 'MP3 音声を生成しました。',
+  'Não foi possível gerar o áudio.': '音声を生成できませんでした。',
+  'O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar o motor ou as vozes escolhidas.':
+    'WebGPU での読み込みに失敗しました。エンジンや音声を変えずに WASM で再試行できます。',
+  'Tentar novamente com WASM': 'WASM で再試行',
+  'Heart — feminina (EUA)': 'Heart — 女性（米国）',
+  'Bella — feminina (EUA)': 'Bella — 女性（米国）',
+  'Michael — masculina (EUA)': 'Michael — 男性（米国）',
+  'Puck — masculina (EUA)': 'Puck — 男性（米国）',
+  'Emma — feminina (Reino Unido)': 'Emma — 女性（英国）',
+  'George — masculina (Reino Unido)': 'George — 男性（英国）',
+  frio: '初回読み込み',
+  quente: '読み込み済み',
+  'Falha no motor de voz Kokoro.': 'Kokoro 音声エンジンでエラーが発生しました。',
+  'Não foi possível carregar a voz Kokoro. {t}': 'Kokoro 音声を読み込めませんでした。{t}',
+  'O Worker de voz foi encerrado.': '音声 Worker が終了しました。',
+  'Falha ao preparar o MP3.': 'MP3 の準備に失敗しました。',
+  'Não há conteúdo para gerar o áudio.': '音声を生成する内容がありません。',
+
+  // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
+  '💾 Salvar progresso (JSON)': '💾 進捗を保存（JSON）',
+  '💾 Abrir progresso salvo (JSON)': '💾 保存した進捗を開く（JSON）',
+  'Arquivo de progresso salvo': '保存した進捗ファイル',
+  '▶ Continuar de onde parou ({atual} de {total})':
+    '▶ 中断したところから続ける（{atual}／{total}）',
+  'Progresso salvo: {x}': '進捗を保存しました：{x}',
+  'Não foi possível salvar o progresso. {t}': '進捗を保存できませんでした。{t}',
+  'Não foi possível abrir o progresso.': '進捗を開けませんでした。',
+  'Não há material para salvar.': '保存する教材がありません。',
+  'O arquivo de progresso é grande demais (limite de 5 MB).':
+    '進捗ファイルが大きすぎます（上限 5 MB）。',
+  'O arquivo não é um JSON válido.': 'ファイルが有効な JSON ではありません。',
+  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
+    'このファイルは Aprendendo Palavras で保存した進捗ではありません。',
+  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
+    'この進捗は別のバージョンのアプリで保存されたため、開けません。',
+  'O arquivo de progresso está incompleto ou corrompido.':
+    '進捗ファイルが不完全か、破損しています。',
+  'Sair sem salvar o progresso?': '進捗を保存せずに移動しますか？',
+  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'このセッションの進捗はこのページにしかありません。移動する前に進捗（JSON）を保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
+  'Sair sem salvar': '保存せずに移動',
+  'Continuar aqui': 'このページに残る',
+
+  // Caderno de Estudos: PDF, EPUB, tela Revisar e mensagens de validação.
+  'Caderno de Estudos': '学習ノート',
+  'Criado por': '作成者',
+  Idioma: '言語',
+  'Criado em': '作成日',
+  'Atualizado em': '更新日',
+  'Versão do conteúdo': '内容のバージョン',
+  Lições: 'レッスン数',
+  'Lição {n}': 'レッスン {n}',
+  Etapa: '段階',
+  Intervalo: '間隔',
+  dia: '日',
+  dias: '日',
+  Capa: '表紙',
+  'Cadernos abertos ({n})': '開いているノート（{n}）',
+  'Limpar cadernos': 'ノートをクリア',
+  '{n} lições': '{n} レッスン',
+  '1 lição': '1 レッスン',
+  'Versão {n}': 'バージョン {n}',
+  'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
+    '表紙の画像を使用できませんでした。PDF は標準の表紙で作成されました。',
+  'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.':
+    '表紙の画像を使用できませんでした。EPUB は標準の表紙で作成されました。',
+  'O arquivo do Caderno é grande demais (limite de 20 MB).':
+    'ノートのファイルが大きすぎます（上限 20 MB）。',
+  'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.':
+    'このファイルは Aprendendo Palavras の学習ノートではありません。',
+  'Este Caderno foi salvo por outra versão do app e não pode ser aberto.':
+    'このノートは別のバージョンのアプリで保存されたため、開けません。',
+  'O Caderno está incompleto ou corrompido.': 'ノートが不完全か、破損しています。',
+  'O Caderno precisa de um título.': 'ノートにはタイトルが必要です。',
+  'O idioma do Caderno não é suportado.': 'ノートの言語はサポートされていません。',
+  'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
+    '表紙の画像は 2 MB までの PNG、JPEG、WebP にしてください。',
+  'O Caderno precisa ter pelo menos uma lição.': 'ノートには少なくとも 1 つのレッスンが必要です。',
+  'O Caderno chegou ao limite de 500 lições.': 'ノートのレッスン数が上限の 500 に達しました。',
+  'A lição do Caderno está incompleta ou corrompida.':
+    'ノートのレッスンが不完全か、破損しています。',
+  'O conteúdo da lição está vazio ou corrompido.': 'レッスンの内容が空か、破損しています。',
+  'Data inválida. Use o formato AAAA-MM-DD.': '日付が無効です。YYYY-MM-DD の形式を使ってください。',
+  'Etapa de revisão inválida.': '復習の段階が無効です。',
+  'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
+    '復習が正解だったかどうか（true または false）を指定してください。',
+
+  // Painel de estudo do Caderno (P9b): validação do histórico, status e avisos de pendentes.
+  'Hora inválida. Use o formato HH:MM.': '時刻が無効です。HH:MM 形式で入力してください。',
+  'O histórico de dias de estudo está incompleto ou corrompido.':
+    '学習日の履歴が不完全か、破損しています。',
+  'Dia de estudo adicionado, mas revisões em atraso':
+    '学習日を追加しました。ただし、遅れている復習があります',
+  'Dia de estudo adicionado, mas revisões para hoje':
+    '学習日を追加しました。ただし、今日の復習があります',
+  'Dia de estudo adicionado e zero lições para revisar':
+    '学習日を追加しました。復習するレッスンはありません',
+  'Sem estudo hoje e com revisões em atraso':
+    '今日はまだ学習していません。遅れている復習があります',
+  'Sem estudo hoje e com revisões para hoje': '今日はまだ学習していません。今日の復習があります',
+  'Sem estudo hoje e zero lições para revisar':
+    '今日はまだ学習していません。復習するレッスンはありません',
+  'Lição nova adicionada, mas falta revisar 1 lição':
+    '新しいレッスンを追加しました。ただし、復習が必要なレッスンがあと 1 つあります',
+  'Lição nova adicionada, mas falta revisar {n} lições':
+    '新しいレッスンを追加しました。ただし、復習が必要なレッスンがあと {n} つあります',
+  'Lição editada, mas falta revisar 1 lição':
+    'レッスンを編集しました。ただし、復習が必要なレッスンがあと 1 つあります',
+  'Lição editada, mas falta revisar {n} lições':
+    'レッスンを編集しました。ただし、復習が必要なレッスンがあと {n} つあります',
+
+  // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
+  'Painel de estudo': '学習パネル',
+  'Situação em {data}': '{data} 時点の状況',
+  'O arquivo não se atualiza sozinho: as informações valem para essa data.':
+    'ファイルは自動では更新されません。情報はこの日付時点のものです。',
+  'Sobre o Caderno': 'ノートについて',
+  Estudo: '学習',
+  'Última revisão no app': 'アプリでの最後の復習',
+  'Nenhuma revisão concluída no app': 'アプリで完了した復習はありません',
+  'Sequência atual': '現在の連続日数',
+  Recorde: '最長記録',
+  'Total de dias de estudo': '学習日の合計',
+  'Estudo interrompido em': '学習が途切れた日',
+  'Aberturas do arquivo fora do app não são registradas.':
+    'アプリ以外でファイルを開いても記録されません。',
+  Revisões: '復習',
+  'Status do caderno': 'ノートの状況',
+  Atrasadas: '遅れている復習',
+  'Para hoje': '今日の復習',
+  'Nenhuma revisão futura': '今後の復習はありません',
+  'Hoje não tem nada para revisar': '今日は復習するものがありません',
+  'Hoje você precisa revisar 1 lição': '今日は 1 レッスンを復習する必要があります',
+  'Hoje você precisa revisar 1 lição, e ela está atrasada':
+    '今日は 1 レッスンを復習する必要があります（遅れています）',
+  'Hoje você precisa revisar {n} lições': '今日は {n} レッスンを復習する必要があります',
+  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
+    '今日は {total} レッスンを復習する必要があります（うち 1 レッスンが遅れています）',
+  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
+    '今日は {total} レッスンを復習する必要があります（うち {n} レッスンが遅れています）',
+  'Sequência atual: 1 dia': '現在の連続日数: 1 日',
+  'Sequência atual: {n} dias': '現在の連続日数: {n} 日',
+  'Recorde: 1 dia': '最長記録: 1 日',
+  'Recorde: {n} dias': '最長記録: {n} 日',
+
+  // Sumário com datas e calendário de estudo no PDF, no EPUB e no app (P9c).
+  Atrasada: '遅れ',
+  Pendente: '未復習',
+  Hoje: '今日',
+  'Revisar em {data}': '復習日：{data}',
+  'Calendário de estudo': '学習カレンダー',
+  'Período: de {inicio} a {fim}': '期間：{inicio}～{fim}',
+  'x = dia de estudo · em destaque = hoje': 'x = 学習した日 · 強調 = 今日',
+  estudou: '学習した',
+  'não estudou': '学習しなかった',
+  'dia que ainda não chegou': 'まだ来ていない日',
+
+  // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
+    'このノートのデータのコピーはアプリの外で変更されたため使えません。ノートの JSON を開いてください。',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
+    'このノートにはデータのコピーがありません。ほかのプログラムで変換または編集された可能性があります。ノートの JSON を開いてください。',
+  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
+    'これは軽量版のノートで、JSON が必要です。復習するには、このノートの JSON も開いてください。',
+  'Arquivos do Caderno': 'ノートのファイル',
+  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    'より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
+  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
+    'JSON がノートのメインファイルです。このファイルにはアプリで開き直すためのコピーが入っていますが、読んで学習するためのものです。',
+  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
+    'アプリで開き直すには、このファイルをほかのプログラムで変換・編集しないでください。',
+  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
+    'これはデータのコピーを含まない軽量版のノートです。JSON がメインファイルなので、読んで学習するためのこのファイルと一緒に保存してください。',
+  'Para revisar no app, abra o JSON deste Caderno.':
+    'アプリで復習するには、このノートの JSON を開いてください。',
+  'Aguardando o JSON': 'JSON 待ち',
+
+  // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
+  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    'ご注意：JSON がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
+    '完全版のノートを開きました。より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
+  'Baixar agora o JSON e o Caderno leve (ZIP)': 'JSON と軽量版ノートを今すぐダウンロード（ZIP）',
+  'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
+    'このノートのファイルにバージョンの違うものがあります。最新は「{nome}」、バージョン {n} です。',
+  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
+    'バージョン {n} の JSON が開かれていません。最新のバージョンを復習するには開いてください。',
+  'Baixar arquivos do Caderno': 'ノートのファイルをダウンロード',
+  'Como guardar': '保存のしかた',
+  'JSON e Caderno leve, separados (recomendado)': 'JSON と軽量版ノートを別々に（おすすめ）',
+  'Só o Caderno completo': '完全版のノートのみ',
+  'Formatos do Caderno': 'ノートの形式',
+  'Baixar tudo (ZIP)': 'すべてダウンロード（ZIP）',
+  'Baixar JSON': 'JSON をダウンロード',
+  'Baixar PDF': 'PDF をダウンロード',
+  'Baixar EPUB': 'EPUB をダウンロード',
+  'Escolha pelo menos um formato do Caderno.': 'ノートの形式を少なくとも 1 つ選んでください。',
+  'Gerando arquivos…': 'ファイルを作成中…',
+  'Arquivo baixado: {nome}': 'ダウンロードしました：{nome}',
+  'Não foi possível baixar os arquivos do Caderno.':
+    'ノートのファイルをダウンロードできませんでした。',
+
+  // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
+    'このノートの JSON のコピーが壊れています。ファイルがアプリの外で変換または編集された可能性があります。別の JSON か、同じ id の壊れていないノートを開いてください。',
+  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    '前回、進捗 JSON のコピーが壊れました。問題を防ぐため、ファイルをアプリの外で開いたり変換したりしないでください。',
+  'Cópia do JSON quebrada': 'JSON のコピーが破損',
+
+  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'この PDF は日本語・中国語・ロシア語のインターフェースで作成されました。ラベルが画像として描かれているため、ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
+    'この PDF には選択できるテキストがありません（スキャンまたは画像のみの可能性があります）。ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
+  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'この PDF のレッスンを 1 つも復元できませんでした。内容が画像として描かれています（日本語・韓国語・中国語・ロシア語）。ノートの EPUB か JSON を使ってください。',
+  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'このファイルのレッスンを認識できませんでした。アプリの外で大きく変更された可能性があります。ノートの EPUB か JSON を使ってください。',
+  'A hora de criação de cada lição (fica 00:00).': '各レッスンの作成時刻（00:00 になります）。',
+  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
+    '各レッスンの学習と音声の設定（モード、速度、繰り返し、間隔）。',
+  'O nível do material (iniciante, intermediário ou fluente).':
+    '教材のレベル（初級、中級、上級）。',
+  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
+    '「重要な単語」セクションを表示しないレッスンのお気に入りの印。',
+  'O idioma da tradução das lições sem tradução.': '翻訳のないレッスンの翻訳言語。',
+  'As linhas em branco e os espaços extras dos textos.': 'テキストの空行と余分なスペース。',
+  'Os identificadores internos das lições (o app cria outros).':
+    'レッスンの内部 ID（アプリが新しく作成します）。',
+  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
+    '表紙の画像（PDF はアプリが開き直せる形式で画像を保存しません）。',
+  'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
+    '曲がった引用符、ダッシュ、三点リーダー（PDF では単純な記号に置き換わります）。',
+  'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
+    'カレンダーより前の学習日：ノートには {total} 日ありましたが、復元できたのは {n} 日です。',
+  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
+    'レッスン {n}：内容が画像として描かれていて読み取れませんでした。',
+  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'レッスン {n}：内容を読み取れませんでした（ファイルがアプリの外で変換または編集された可能性があります）。',
+  'Lição {n}: {itens} itens desenhados como imagem.':
+    'レッスン {n}：{itens} 個の項目が画像として描かれています。',
+  'Lição {n}: o título foi desenhado como imagem.':
+    'レッスン {n}：タイトルが画像として描かれています。',
+  'O título do Caderno foi desenhado como imagem.': 'ノートのタイトルが画像として描かれています。',
+  'Lição {n}: a tradução foi desenhada como imagem.':
+    'レッスン {n}：翻訳が画像として描かれています。',
+  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'レッスン {n}：「復習」の印が付いた部分の前後の段落の区切り（その部分と前後が 1 つの段落になります）。',
+  'Refazer o JSON a partir das lições': 'レッスンから JSON を作り直す',
+  'Refazer o JSON a partir das lições?': 'レッスンから JSON を作り直しますか？',
+  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    '{total} 件中 {licoes} 件のレッスン、{itens} 個の項目、{dias} 日の学習日を復元しました。復元は部分的です。作り直した JSON はノートの新しいバージョンで、復元済みとして記録されます。',
+  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
+    'ノートから JSON を復元できますが、次のものが失われる場合があります：',
+  'Refazer o JSON': 'JSON を作り直す',
+  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
+    'JSON を作り直しました。新しい JSON をダウンロードして、ノートと一緒に保管してください。',
+  'JSON refeito a partir das lições': 'レッスンから作り直した JSON',
+
+  // Criar, converter e incrementar um Caderno (Prompt 12).
+  'Criar Caderno': 'ノートを作成',
+  'Incrementar ao Caderno': 'ノートに追加',
+  'Converter em Caderno': 'ノートに変換',
+  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'ノートは同じ言語のレッスンをまとめ、間隔をあけて復習します。現在の教材を進捗ごと使います。',
+  'Título do Caderno': 'ノートのタイトル',
+  'Criado por (opcional)': '作成者（任意）',
+  'Idioma do Caderno': 'ノートの言語',
+  'O idioma do Caderno não muda depois.': 'ノートの言語はあとから変更できません。',
+  'Variante desta lição': 'このレッスンのバリエーション',
+  'Vem do material. A sua escolha vale mais que a detecção automática.':
+    '教材から取得します。自動検出よりもあなたの選択が優先されます。',
+  'Acrescentar lição': 'レッスンを追加',
+  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'ノートのファイル（JSON、PDF、EPUB）',
+  'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
+    '送ったファイルは変更されません。アプリはダウンロード用の新しいバージョンを作成します。',
+  'Escolher o JSON deste Caderno': 'このノートの JSON を選ぶ',
+  'Lendo o Caderno…': 'ノートを読み込んでいます…',
+  'Envie o JSON, o PDF ou o EPUB do Caderno.':
+    'ノートの JSON、PDF、EPUB のいずれかを送ってください。',
+  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
+    'JSON なしで完全版ノートが送られました。安全性を高めファイルを小さくするため、ノートと JSON を別々にダウンロードしてください。ダウンロードではこの方法が選択されています。',
+  'Caderno pronto para baixar': 'ノートのダウンロード準備ができました',
+  'Caderno criado.': 'ノートを作成しました。',
+  'Lição adicionada ao Caderno.': 'レッスンをノートに追加しました。',
+  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
+    'JSON はメインのファイルで、常にダウンロードできます。PDF、EPUB、またはその両方も選べます。',
+  'O idioma de uma lição não é o idioma do Caderno.':
+    'レッスンの言語がノートの言語と一致しません。',
+  'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
+    'この教材は{material}で、このノートは{caderno}です。この教材用に別のノートを作成してください。',
+  'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
+    '現在のアプリ形式の単独教材の PDF または EPUB だけがノートになれます。',
+  'Envie os arquivos de um só Caderno.': '1 つのノートのファイルだけを送ってください。',
+  'O {formato} não pôde ser gerado e ficou fora do ZIP.':
+    '{formato} を作成できなかったため、ZIP に含まれていません。',
+
+  // Editar lições do Caderno (Prompt 13).
+  'Editar lição': 'レッスンを編集',
+  'Itens da lição': 'レッスンの項目',
+  Remover: '削除',
+  'Acrescentar itens (um por linha)': '項目を追加（1 行に 1 つ）',
+  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
+    '新しい項目は進捗なしで追加されます。レッスンにすでにある項目は追加されません。',
+  'Acrescentar parágrafos no fim': '最後に段落を追加',
+  'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
+    '「復習」の印と、既存の部分の翻訳はそのまま有効です。',
+  'Tradução dos trechos novos (uma por linha)': '新しい部分の翻訳（1 行に 1 つ）',
+  'Trechos novos: {n}': '新しい部分：{n}',
+  'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
+    'バリエーションを変えても進捗はそのままです。ノートの言語は変わりません。',
+  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
+    '編集は復習ではありません。レッスンの復習段階と復習日は変わりません。',
+  'Salvar edição': '変更を保存',
+  'Remover itens?': '項目を削除しますか？',
+  'Remover itens': '項目を削除',
+  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
+    'チェックした項目は新しい版でこのレッスンから削除されます。お手元のファイルには残ります。',
+  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
+    'チェックした {n} 個の項目は新しい版でこのレッスンから削除されます。お手元のファイルには残ります。',
+  'Lição editada.': 'レッスンを編集しました。',
+  'Editado no app, ainda não baixado': 'アプリで編集済み、まだダウンロードしていません',
+  'Essa palavra já está nesta lição.': 'その単語はすでにこのレッスンにあります。',
+  'Essa frase já está nesta lição.': 'その文はすでにこのレッスンにあります。',
+  'A lição precisa de pelo menos um item.': 'レッスンには少なくとも 1 つの項目が必要です。',
+  'Esta lição não está no Caderno.': 'このレッスンはノートにありません。',
+  'Nada foi alterado nesta lição.': 'このレッスンは何も変更されていません。',
+  'Este item não está na lição.': 'この項目はレッスンにありません。',
+  'Esta edição não vale para o modo da lição.': 'この変更はレッスンのモードには使えません。',
+  'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
+    '新しい部分ごとに翻訳を書いてください。全部で {n} つ、1 行に 1 つです。',
+};
