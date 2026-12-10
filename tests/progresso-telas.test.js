@@ -100,6 +100,18 @@ describe('abrir progresso na tela inicial', () => {
     expect(navegacoes).toHaveLength(0);
   });
 
+  test('falha de leitura sem mensagem: aviso genérico', async () => {
+    const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
+    montarTela(new MenuScreen(), raiz);
+    const entrada = raiz.querySelector('#arquivoProgresso');
+    const arquivo = { name: 'p.json', size: 10, text: () => Promise.reject(new Error('')) };
+    Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivo] });
+    entrada.dispatchEvent(new Event('change'));
+    await vi.waitFor(() =>
+      expect(erro).toHaveBeenCalledWith('Não foi possível abrir o progresso.')
+    );
+  });
+
   test('sem arquivo escolhido, nada acontece', () => {
     montarTela(new MenuScreen(), raiz);
     const entrada = raiz.querySelector('#arquivoProgresso');
@@ -224,6 +236,23 @@ describe('progresso nas telas de estudo', () => {
     expect(progresso.material.texto).toBe(dadosTexto.texto);
     expect(progresso.sessao).toEqual(salvo.sessao);
     expect(tela.podeSair()).toBe(true);
+    tela.desmontar();
+  });
+
+  test('texto: no editor, salva sem o trecho atual e com a palavra sem contexto', async () => {
+    const salvo = criarProgresso({ dados: dadosTexto });
+    const tela = new TextScreen({ material: salvo.material });
+    montarTela(tela, raiz);
+    tela.trocarModo('editar');
+    tela.palavrasCapturadas = ['surprised'];
+    tela.contextosCapturados = [];
+    raiz.querySelector('#btnSalvarProgresso').click();
+    const { progresso } = await arquivoBaixado();
+    expect(progresso.sessao.trechoAtual).toBeUndefined();
+    expect(progresso.sessao.palavrasCapturadas).toEqual([{ palavra: 'surprised', contexto: '' }]);
+    expect(tela.podeSair()).toBe(true);
+    tela.definirAlteracoesPendentes(true);
+    expect(tela.podeSair()).toBe(mocks.confirmarSaida.mock.results.at(-1)?.value);
     tela.desmontar();
   });
 

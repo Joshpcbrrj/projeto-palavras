@@ -248,6 +248,10 @@ export class StudyScreen {
     return this.alteracoesPendentes ? confirmarSaidaSemSalvar() : true;
   }
 
+  /**
+   * O aviso de alterações nasce visível no estudo e no resultado (a sessão começa marcando
+   * alterações) e depois segue esta marcação.
+   */
   definirAlteracoesPendentes(pendentes) {
     this.alteracoesPendentes = Boolean(pendentes);
     this.raiz?.querySelectorAll('#avisoAlteracoesEstudo').forEach((aviso) => {
@@ -654,7 +658,7 @@ ${this.texto}</textarea
     }
     r.querySelectorAll('input[name="cfgRepeticoes"]').forEach((input) =>
       input.addEventListener('change', () => {
-        c.repeticoes = Number(valorSegmentado(r, 'cfgRepeticoes')) || 1;
+        c.repeticoes = Number(valorSegmentado(r, 'cfgRepeticoes'));
         settings.set('repeticoes', c.repeticoes);
         resumo();
       })
@@ -839,7 +843,6 @@ ${this.texto}</textarea
           class="campo__ajuda campo__ajuda--aviso"
           id="avisoAlteracoesEstudo"
           role="status"
-          ${this.alteracoesPendentes ? '' : html`hidden`}
         >
           O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
           para guardá-lo no arquivo.
@@ -1170,7 +1173,7 @@ ${this.texto}</textarea
     });
     $('#quizFeedback', this.raiz).textContent = selecionada.correta
       ? 'Correto!'
-      : `Resposta correta: ${this.quizOpcoes.find((opcao) => opcao.correta)?.rotulo || ''}`;
+      : `Resposta correta: ${this.quizOpcoes.find((opcao) => opcao.correta).rotulo}`;
     $('#btnProximo', this.raiz).disabled = false;
   }
 
@@ -1311,7 +1314,6 @@ ${this.texto}</textarea
           class="campo__ajuda campo__ajuda--aviso"
           id="avisoAlteracoesEstudo"
           role="status"
-          ${this.alteracoesPendentes ? '' : html`hidden`}
         >
           O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
           para guardá-lo no arquivo.

@@ -782,9 +782,8 @@ ${this.texto}</textarea
         this.velocidadesEscada[indice] = velocidade;
       })
     );
-    const tocarTrecho = (alvo) => {
-      const trecho = alvo.closest('[data-trecho]');
-      if (!trecho) return;
+    // Quem chama já achou a frase: o clique e a tecla só chegam aqui com um [data-trecho].
+    const tocarTrecho = (trecho) => {
       speaker.desbloquear();
       leitor.tocar(Number(trecho.dataset.trecho));
     };
@@ -916,15 +915,9 @@ ${this.texto}</textarea
     const fimEl = encontrarTrecho(range.endContainer);
     if (!inicioEl || !fimEl) return null;
 
+    // A tela numera as frases em ordem, e um Range do DOM nunca termina antes de começar.
     const indiceInicio = Number(inicioEl.dataset.trecho);
     const indiceFim = Number(fimEl.dataset.trecho);
-    if (
-      !Number.isInteger(indiceInicio) ||
-      !Number.isInteger(indiceFim) ||
-      indiceInicio > indiceFim
-    ) {
-      return null;
-    }
 
     const contarCaracteres = (elemento, no, deslocamento) => {
       const parcial = document.createRange();
@@ -1209,14 +1202,13 @@ ${this.texto}</textarea
         if (trecho !== trechoAtivo) trecho.removeAttribute('aria-current');
       });
       const marcado = this.marcacoesTexto.has(indice);
+      // O modo ouvir (único que chega aqui) sempre tem o botão de marcar a frase.
       const botaoRevisao = $('#btnMarcarTrecho', r);
-      if (botaoRevisao) {
-        botaoRevisao.disabled = indice >= total;
-        botaoRevisao.setAttribute('aria-pressed', String(marcado));
-        botaoRevisao.textContent = marcado
-          ? 'Remover marcação para revisar'
-          : 'Marcar frase para revisar';
-      }
+      botaoRevisao.disabled = indice >= total;
+      botaoRevisao.setAttribute('aria-pressed', String(marcado));
+      botaoRevisao.textContent = marcado
+        ? 'Remover marcação para revisar'
+        : 'Marcar frase para revisar';
     }
     if (this.modoShadowing && this.indiceShadowing !== indice) {
       this.indiceShadowing = indice;

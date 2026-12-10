@@ -548,3 +548,85 @@ describe('Estudo: quiz sem resposta válida', () => {
     expect($('#flashcardContexto').hidden).toBe(true);
   });
 });
+
+describe('Estudo: casos-limite', () => {
+  test('idioma fora da lista: botões e resultado sem bandeira e sem nome, sem erro', async () => {
+    vi.spyOn(speaker, 'falar').mockResolvedValue(true);
+    await iniciarEstudo('frases', ['Hi.'], {
+      parametros: { idioma: 'xx' },
+      tela: { escutaAtiva: true },
+    });
+    expect($('#btnOuvir').textContent.trim()).toBe('🔊 Ouvir');
+    clicar('#btnOuvir');
+    await vi.waitFor(() => expect($('#btnOuvir').textContent.trim()).toBe('🔁 Ouvir novamente'));
+    clicar('#btnEncerrar');
+    expect($('.estatisticas').textContent).toContain('🌐');
+  });
+
+  test('ouvir de novo antes do fim cancela o anterior sem avisos; a tela que saiu não muda', async () => {
+    const falas = [];
+    vi.spyOn(speaker, 'falar').mockImplementation(
+      () => new Promise((resolve, reject) => falas.push({ resolve, reject }))
+    );
+    const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
+    await iniciarEstudo('frases', ['One.', 'Two.'], { tela: { escutaAtiva: true } });
+    const primeira = tela.ouvirFraseAtiva();
+    const segunda = tela.ouvirFraseAtiva();
+    const terceira = tela.ouvirFraseAtiva();
+    falas[0].resolve(true);
+    falas[1].reject(new Error('cancelada'));
+    await Promise.all([primeira, segunda]);
+    expect(tela.controleEscuta).not.toBeNull();
+    expect(tela.escutaProntaParaRevelar).toBe(false);
+
+    const botao = $('#btnOuvir');
+    clicar('#btnEncerrar');
+    falas[2].resolve(true);
+    await terceira;
+    expect(botao.isConnected).toBe(false);
+    expect(erro).not.toHaveBeenCalled();
+  });
+
+  test('pausar duas vezes retoma a sessão', async () => {
+    await iniciarEstudo('palavras', ['apple', 'bridge']);
+    clicar('#btnPausar');
+    expect($('#estudoEstado').textContent).toBe('Pausado');
+    clicar('#btnPausar');
+    expect($('#estudoEstado').textContent).not.toBe('Pausado');
+  });
+
+  test('sair da página sem alterações não pede confirmação', () => {
+    tela = new StudyScreen('palavras', { itens: ['apple'] });
+    montarTela(tela, raiz);
+    const evento = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(false);
+  });
+
+  test('favoritos do material aparecem marcados na lista do resultado', async () => {
+    const material = criarPacote({
+      tipo: 'palavras',
+      itens: ['apple', 'bridge'],
+      favoritos: [true, false],
+      revisao: null,
+    });
+    await iniciarEstudo('palavras', material.itens, { parametros: { material } });
+    clicar('#btnEncerrar');
+    const favorito = $('[data-favorito="0"]');
+    expect(favorito.textContent.trim()).toBe('★');
+    expect(favorito.getAttribute('aria-pressed')).toBe('true');
+    expect(favorito.title).toBe('Remover dos favoritos');
+  });
+
+  test('falha ao salvar o progresso mantém o aviso de alterações', async () => {
+    vi.spyOn(toast, 'erro').mockImplementation(() => {});
+    mocks.baixarArquivo.mockImplementation(() => {
+      throw new Error('disco cheio');
+    });
+    await iniciarEstudo('palavras', ['apple']);
+    clicar('#btnEncerrar');
+    clicar('#btnSalvarProgresso');
+    expect(toast.erro).toHaveBeenCalledWith(expect.stringContaining('disco cheio'));
+    expect($('#avisoAlteracoesEstudo').hidden).toBe(false);
+  });
+});

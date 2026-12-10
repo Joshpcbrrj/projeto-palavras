@@ -73,7 +73,7 @@ export class MenuScreen {
     const entrada = raiz.querySelector('#arquivoProgresso');
     raiz.querySelector('#btnAbrirProgresso').addEventListener('click', () => entrada.click());
     entrada.addEventListener('change', async () => {
-      const [arquivo] = entrada.files || [];
+      const [arquivo] = entrada.files;
       entrada.value = '';
       if (!arquivo) return;
       try {

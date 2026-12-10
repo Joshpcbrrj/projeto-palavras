@@ -624,4 +624,30 @@ describe('Revisar arquivo: formas de abrir', () => {
       expect.objectContaining({ itens: ['Late sentence.'] })
     );
   });
+
+  test('listas de arquivos antigos sem idioma: combina, mostra o código e exporta TSV', async () => {
+    // O leitor de formato antigo deixa o idioma vazio quando não o reconhece.
+    const antiga = (titulo, itens, extra = {}) => ({
+      id: titulo,
+      tipo: 'palavras',
+      titulo,
+      idioma: undefined,
+      itens,
+      origem: 'legado',
+      nomeArquivo: `${titulo}.pdf`,
+      ...extra,
+    });
+    mocks.lerArquivo.mockResolvedValue([
+      antiga('a', ['one'], { progresso: [{ revisadoEm: '2026-12-01', nivel: 'forte' }] }),
+      antiga('b', ['two']),
+    ]);
+    tela = new ReviewScreen();
+    montarTela(tela, raiz);
+    await tela.abrir([{ name: 'antigas.pdf' }]);
+
+    expect(raiz.querySelector('[data-combinar]')).not.toBeNull();
+    expect(raiz.textContent).toMatch(/Revisar:\s*—/);
+    raiz.querySelector('[data-acao="tsv"]').click();
+    expect(mocks.baixarArquivo).toHaveBeenCalledOnce();
+  });
 });
