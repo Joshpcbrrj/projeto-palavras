@@ -2,6 +2,7 @@
  * Tela de texto: editor com tradução alinhada, controles do leitor, repetição
  * A–B, marcações, shadowing, cloze e diálogos. Complementa screens.test.js.
  */
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TextScreen } from '../js/screens/TextScreen.js';
@@ -44,7 +45,7 @@ const tecla = (key, alvo = document.body) =>
 function abrirLeitor(texto, extras = {}) {
   const material = criarPacote({ tipo: 'texto', idioma: 'en-US', texto, revisao: null, ...extras });
   tela = new TextScreen({ material });
-  tela.montar(raiz);
+  montarTela(tela, raiz);
   // Sem voz no jsdom: o leitor não toca de verdade; os testes observam o que foi pedido.
   vi.spyOn(tela.leitor, 'tocar').mockResolvedValue();
   return material;
@@ -60,7 +61,7 @@ function escolherArquivo(nome, conteudo) {
 describe('Texto: editor', () => {
   test('confere a tradução alinhada linha a linha e leva os pares ao leitor', () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     digitar('#textoConteudo', 'Good morning. See you later.');
     expect($('#textoTraducaoStatus').textContent).toContain('Opcional');
 
@@ -88,7 +89,7 @@ describe('Texto: editor', () => {
   test('abre um texto usando o nome do arquivo como título e recusa legendas sem tempo', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     escolherArquivo('Viagem a Lisboa.txt', 'We took the tram.');
     await vi.waitFor(() => expect($('#textoConteudo').value).toBe('We took the tram.'));
@@ -390,9 +391,100 @@ describe('Texto: entradas fora do esperado', () => {
 
   test('sair sem alterações não pede confirmação', () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const evento = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(evento);
     expect(evento.defaultPrevented).toBe(false);
+  });
+});
+
+describe('Texto: casos-limite', () => {
+  test('o título digitado não muda ao abrir um arquivo', async () => {
+    tela = new TextScreen();
+    montarTela(tela, raiz);
+    digitar('#textoTitulo', 'Meu título');
+    escolherArquivo('outro.txt', 'Hello there.');
+    await vi.waitFor(() => expect($('#textoConteudo').value).toBe('Hello there.'));
+    expect($('#textoTitulo').value).toBe('Meu título');
+  });
+
+  test('texto só de pontuação, sem frases: o botão de marcar fica desligado', () => {
+    abrirLeitor('...');
+    expect(tela.leitor.total).toBe(0);
+    expect($('#btnMarcarTrecho').disabled).toBe(true);
+  });
+
+  test('seleção no leitor fora das frases ou só com espaços não vale como trecho', () => {
+    abrirLeitor('First one. Second one.');
+    const caixa = $('#leitorTexto');
+    const selecao = window.getSelection();
+    const selecionar = (inicio, deslocInicio, fim, deslocFim) => {
+      const range = document.createRange();
+      range.setStart(inicio, deslocInicio);
+      range.setEnd(fim, deslocFim);
+      selecao.removeAllRanges();
+      selecao.addRange(range);
+    };
+    selecionar(caixa, 0, caixa, caixa.childNodes.length);
+    expect(tela.obterSelecaoTextoLeitor()).toBeNull();
+    const frase = caixa.querySelector('[data-trecho="0"]').firstChild;
+    selecionar(frase, 2, frase, 2);
+    expect(tela.obterSelecaoTextoLeitor()).toBeNull();
+  });
+
+  test('com o foco no botão de capturar, a seleção desfeita não o desliga', () => {
+    abrirLeitor('First one. Second one.');
+    const botao = $('#btnCapturarPalavra');
+    botao.disabled = false;
+    botao.focus();
+    window.getSelection().removeAllRanges();
+    tela.atualizarSelecaoVocabulario();
+    expect(botao.disabled).toBe(false);
+  });
+
+  test('clique no leitor fora de uma frase não toca nada', () => {
+    abrirLeitor('First one. Second one.');
+    $('#leitorTexto').click();
+    expect(tela.leitor.tocar).not.toHaveBeenCalled();
+  });
+
+  test('a frase atual visível não faz rolar; sem frase atual, o botão não muda', () => {
+    abrirLeitor('First one. Second one.');
+    const caixa = $('#leitorTexto');
+    Object.defineProperty(caixa, 'clientHeight', { configurable: true, value: 500 });
+    const rolar = vi.spyOn(caixa, 'scrollTo');
+    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 0, total: 2 });
+    expect(rolar).not.toHaveBeenCalled();
+    tela.marcacoesTexto = new Set([0]);
+    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.PARADO, indice: -1, total: 2 });
+    expect($('#btnMarcarTrecho').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  test('no editor, o leitor muda sem o botão de marcar na tela', () => {
+    abrirLeitor('First one. Second one.');
+    tela.trocarModo('editar');
+    expect($('#btnMarcarTrecho')).toBeNull();
+    expect(() =>
+      tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 1, total: 2 })
+    ).not.toThrow();
+  });
+
+  test('destacar de novo não marca outra vez o que já está marcado', () => {
+    abrirLeitor('First one. Second one.');
+    tela.palavrasCapturadas = ['First', 'Second'];
+    tela.destacarVocabulário();
+    tela.destacarVocabulário();
+    expect([...raiz.querySelectorAll('#leitorTexto mark')].map((m) => m.textContent)).toEqual([
+      'First',
+      'Second',
+    ]);
+  });
+
+  test('estudar palavras sem texto pede o texto primeiro', () => {
+    const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
+    tela = new TextScreen();
+    montarTela(tela, raiz);
+    clicar('#btnEstudarPalavras');
+    expect(aviso).toHaveBeenCalledWith('Digite ou cole um texto primeiro.');
   });
 });

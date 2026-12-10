@@ -61,6 +61,8 @@ npm run test:watch     # modo observação
 npm run test:coverage  # com cobertura
 ```
 
+O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `montarTela` (`tests/helpers/telas.js`), que as desmonta depois de cada teste.
+
 Os testes ficam em `tests/` e usam [Vitest](https://vitest.dev/) com jsdom. A síntese de voz é simulada em `tests/helpers/fakeSpeech.js`. O arquivo `tests/pdf-roundtrip.test.js` gera PDFs reais com jsPDF e os lê com pdf.js.
 
 ## Mensagens de commit

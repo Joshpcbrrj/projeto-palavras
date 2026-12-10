@@ -70,7 +70,8 @@ export class StudySession {
   }
 
   get progresso() {
-    return this.total ? this.vistos.size / this.total : 0;
+    // O construtor recusa a sessão sem itens: o total nunca é zero.
+    return this.vistos.size / this.total;
   }
 
   iniciar(indice = 0) {

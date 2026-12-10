@@ -19,10 +19,10 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 
 - `npm run dev`: servidor local (Vite) em http://localhost:5173.
 - `npm test`: testes com Vitest (`tests/`).
-- `npm run check`: lint, formatação e testes. É a validação padrão antes de qualquer commit ou PR.
-- `npm run test:coverage`: testes com cobertura. A CI exige 95%.
+- `npm run check`: lint, formatação e testes com cobertura. É a validação padrão antes de qualquer commit ou PR.
+- `npm run test:coverage`: testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`.
 - `npm run format` e `npm run lint:fix`: correções automáticas.
-- Node.js 22 ou superior. O hook de pre-commit (Husky) roda `lint-staged` e `npm test`.
+- Node.js 22 ou superior. O hook de pre-commit (Husky) roda o `lint-staged`: ESLint, Prettier e `vitest related --run` (só os testes ligados aos arquivos alterados).
 
 ## Convenções de código
 

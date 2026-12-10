@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { settings } from '../js/services/settings.js';
-import { aplicarIdiomaInterface, iniciarIdiomaInterface, traduzir } from '../js/services/i18n.js';
+import {
+  aplicarIdiomaInterface,
+  chavesDoCatalogo,
+  iniciarIdiomaInterface,
+  traduzir,
+} from '../js/services/i18n.js';
 
 beforeEach(() => {
   settings._resetar();
@@ -140,5 +145,39 @@ describe('textos dinâmicos e casos-limite', () => {
     await vi.waitFor(() => expect(novo.textContent).toBe('Text'));
     novo.setAttribute('title', 'Alternar tema');
     await vi.waitFor(() => expect(novo.getAttribute('title')).toBe('Toggle theme'));
+  });
+
+  test('sem idioma nas preferências, o seletor começa no português', () => {
+    settings.set('idiomaInterface', '');
+    iniciarIdiomaInterface();
+    expect(document.querySelector('#idiomaInterface').value).toBe('pt-BR');
+    expect(document.documentElement.lang).toBe('pt-BR');
+  });
+
+  test('ignora comentários inseridos e texto alterado que saiu da página antes da tradução', async () => {
+    aplicarIdiomaInterface('en-US');
+    settings.set('idiomaInterface', 'en-US');
+    iniciarIdiomaInterface();
+    const lista = document.querySelector('main');
+    lista.append(document.createComment('Início'));
+    const paragrafo = document.createElement('p');
+    paragrafo.textContent = 'Início';
+    lista.append(paragrafo);
+    await Promise.resolve();
+    // Alterado e removido na mesma tarefa: quando o observador roda, o texto não tem pai.
+    const texto = paragrafo.firstChild;
+    texto.nodeValue = 'Revisar';
+    texto.remove();
+    const marcador = document.createElement('p');
+    marcador.textContent = 'Revisar';
+    lista.append(marcador);
+    await vi.waitFor(() => expect(marcador.textContent).toBe('Review'));
+    expect(lista.lastChild.previousSibling.textContent).toBe('');
+    expect(texto.nodeValue).toBe('Revisar');
+  });
+
+  test('o português é a origem: não tem catálogo', () => {
+    expect(chavesDoCatalogo('pt-BR')).toEqual([]);
+    expect(chavesDoCatalogo('en-US').length).toBeGreaterThan(100);
   });
 });

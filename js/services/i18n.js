@@ -63,9 +63,10 @@ function traduzirModelo(original, idioma) {
   for (const { chave, regex } of MODELOS) {
     const achado = catalogo[chave] && regex.exec(original);
     if (!achado) continue;
-    return catalogo[chave].replace(MARCADOR, (marcador, nome) => {
+    return catalogo[chave].replace(MARCADOR, (_marcador, nome) => {
+      // Os catálogos preservam os marcadores das chaves (teste em i18n-telas), então cada
+      // marcador da tradução tem o seu valor.
       const valor = achado.groups[nome];
-      if (valor === undefined) return marcador;
       return nome === 't' ? buscarTraducao(valor, idioma) || valor : valor;
     });
   }
@@ -77,45 +78,12 @@ function buscarTraducao(texto, idioma) {
   if (!catalogo) return undefined;
   const original = normalizar(texto);
   if (catalogo[original]) return catalogo[original];
-  const estadoItem = original.match(/^(Palavra|Frase) (\d+) de (\d+)$/);
-  if (estadoItem) {
-    const chave = `${estadoItem[1]} {atual} de {total}`;
-    if (catalogo[chave]) {
-      return catalogo[chave].replace('{atual}', estadoItem[2]).replace('{total}', estadoItem[3]);
-    }
-  }
-  const progressoPagina = original.match(/^Página (\d+) de (\d+)$/);
-  if (progressoPagina && catalogo['Página {atual} de {total}']) {
-    return catalogo['Página {atual} de {total}']
-      .replace('{atual}', progressoPagina[1])
-      .replace('{total}', progressoPagina[2]);
-  }
-  const progresso = original.match(/^Frase (\d+) de (\d+)$/);
-  if (progresso && catalogo['Frase {atual} de {total}']) {
-    return catalogo['Frase {atual} de {total}']
-      .replace('{atual}', progresso[1])
-      .replace('{total}', progresso[2]);
-  }
-  const quantidadeVozes = original.match(
-    /^(\d+) voz\(es\) disponível\(is\)\. Dica: no Edge e no Chrome há vozes online mais naturais\.$/
-  );
-  if (
-    quantidadeVozes &&
-    catalogo['{n} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.']
-  ) {
-    return catalogo[
-      '{n} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.'
-    ].replace('{n}', quantidadeVozes[1]);
-  }
+  // Textos com números ou nomes ("Frase 2 de 5", "Página 1 de 2"): pelos modelos.
   const modelo = traduzirModelo(original, idioma);
   if (modelo) return modelo;
   const comIcone = original.match(/^((?:\p{Extended_Pictographic}|[←✕★])\uFE0F?\s+)(.+)$/u);
   const semIcone = comIcone && buscarTraducao(comIcone[2], idioma);
   if (semIcone) return `${comIcone[1]}${semIcone}`;
-  const numeroFrase = original.match(/^Ouvir tradução da frase (\d+)$/);
-  if (numeroFrase && catalogo['Ouvir tradução da frase {n}']) {
-    return catalogo['Ouvir tradução da frase {n}'].replace('{n}', numeroFrase[1]);
-  }
   const comBandeira = original.match(/^(\p{Regional_Indicator}{2}\s+)(.+)$/u);
   const nome = comBandeira && catalogo[comBandeira[2]];
   return nome ? `${comBandeira[1]}${nome}` : undefined;
@@ -125,10 +93,10 @@ export function traduzir(texto, idioma = settings.get('idiomaInterface')) {
   return buscarTraducao(texto, idioma) || texto;
 }
 
+/** O nó de texto está num conteúdo do usuário ou num bloco que não se traduz. */
 function ignorarTexto(no) {
-  const elemento = no.nodeType === Node.ELEMENT_NODE ? no : no.parentElement;
   return Boolean(
-    elemento?.closest(
+    no.parentElement.closest(
       '[contenteditable="true"], [data-i18n-ignore], #leitorTexto, #flashcardTexto, textarea, .material__titulo, .material__texto, .lista-itens__texto, .flashcard__contexto'
     )
   );
@@ -153,7 +121,7 @@ function traduzirSubarvore(raiz, idioma) {
     ultimasTraducoes.set(no, formatada);
   }
 
-  const elementos = [raiz, ...(raiz.querySelectorAll?.('*') || [])];
+  const elementos = [raiz, ...raiz.querySelectorAll('*')];
   for (const elemento of elementos) {
     if (elemento.closest?.('[contenteditable="true"], [data-i18n-ignore]')) continue;
     for (const atributo of ATRIBUTOS_TRADUZIVEIS) {
@@ -195,8 +163,8 @@ export function aplicarIdiomaInterface(idioma) {
 export function iniciarIdiomaInterface() {
   const seletor = document.getElementById('idiomaInterface');
   if (!seletor) return;
-  seletor.value = settings.get('idiomaInterface') || IDIOMA_INTERFACE_PADRAO;
-  aplicarIdiomaInterface(seletor.value);
+  // Sem idioma válido nas preferências, `aplicarIdiomaInterface` usa o padrão no seletor.
+  aplicarIdiomaInterface(settings.get('idiomaInterface'));
   seletor.addEventListener('change', () => {
     settings.set('idiomaInterface', seletor.value);
     aplicarIdiomaInterface(seletor.value);
@@ -204,7 +172,7 @@ export function iniciarIdiomaInterface() {
 
   observador?.disconnect();
   observador = new MutationObserver((mutacoes) => {
-    const idioma = settings.get('idiomaInterface') || IDIOMA_INTERFACE_PADRAO;
+    const idioma = settings.get('idiomaInterface');
     for (const mutacao of mutacoes) {
       if (mutacao.type === 'characterData') {
         traduzirSubarvore(mutacao.target.parentElement, idioma);

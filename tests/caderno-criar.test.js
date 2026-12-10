@@ -4,6 +4,7 @@
  * e EPUB), versão nova para download, dia de estudo, aviso de revisões pendentes, falhas
  * de um formato sem perder os outros e os textos nos 8 idiomas.
  */
+import { montarTela } from './helpers/telas.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -562,7 +563,7 @@ describe('interface: criar, incrementar e baixar', () => {
     pdfFalso.keywords = codificarPacote(criarPacote(material()));
     const raiz = document.createElement('div');
     document.body.append(raiz);
-    new ReviewScreen().montar(raiz);
+    montarTela(new ReviewScreen(), raiz);
     const entrada = raiz.querySelector('#entradaArquivos');
     Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivoPdf()] });
     entrada.dispatchEvent(new Event('change'));

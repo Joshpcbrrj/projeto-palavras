@@ -2,6 +2,7 @@
  * Tela de estudo: configuração, controles da sessão, ditado, quiz e resultado.
  * Complementa os fluxos de screens.test.js com os caminhos que eles não percorrem.
  */
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -73,7 +74,7 @@ async function iniciarEstudo(tipo, itens, ajustes = {}) {
   Object.assign(tela, ajustes.tela);
   tela.config.embaralhar = false;
   tela.config.tempo = 30;
-  tela.montar(raiz);
+  montarTela(tela, raiz);
   clicar('#btnIniciar');
   await vi.advanceTimersByTimeAsync(0);
 }
@@ -82,7 +83,7 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
   test('lê legendas SRT, textos simples e avisa quando a legenda é inválida', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new StudyScreen('frases');
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const area = $('#textoEntrada');
     const entrada = $('#arquivoTexto');
 
@@ -103,7 +104,7 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
 describe('Estudo: configuração', () => {
   test('frases alternam entre escuta ativa, shadowing e ditado sem acumular modos', () => {
     tela = new StudyScreen('frases', { itens: ['One.', 'Two.'] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     alterar('#cfgEscutaAtiva', true);
     expect(tela.escutaAtiva).toBe(true);
@@ -128,7 +129,7 @@ describe('Estudo: configuração', () => {
 
   test('guarda idioma, repetições, pausa, velocidade e tempo escolhidos', () => {
     tela = new StudyScreen('palavras', { itens: ['one', 'two', 'three'] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     alterar('#cfgIdioma', 'es-ES');
     expect(tela.config.idioma).toBe('es-ES');
@@ -155,14 +156,14 @@ describe('Estudo: configuração', () => {
 
   test('voltar leva ao texto colado ou de volta à revisão do arquivo', () => {
     tela = new StudyScreen('palavras', { itens: ['one'] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnVoltarTexto');
     expect($('#textoEntrada')).not.toBeNull();
     tela.desmontar();
 
     const material = criarPacote({ tipo: 'palavras', itens: ['one'], revisao: null });
     tela = new StudyScreen('palavras', { itens: material.itens, material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect($('#btnVoltarTexto').textContent).toContain('Voltar');
     clicar('#btnVoltarTexto');
     expect(navegar.mock.calls[0][0]).toBe('revisar');
@@ -179,7 +180,7 @@ describe('Estudo: configuração', () => {
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.config.embaralhar = false;
     tela.config.quantidade = 1;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     expect($('#cfgQuiz').disabled).toBe(false);
     alterar('#cfgQuiz', true);
@@ -545,5 +546,87 @@ describe('Estudo: quiz sem resposta válida', () => {
     tecla('ArrowRight');
     await vi.advanceTimersByTimeAsync(0);
     expect($('#flashcardContexto').hidden).toBe(true);
+  });
+});
+
+describe('Estudo: casos-limite', () => {
+  test('idioma fora da lista: botões e resultado sem bandeira e sem nome, sem erro', async () => {
+    vi.spyOn(speaker, 'falar').mockResolvedValue(true);
+    await iniciarEstudo('frases', ['Hi.'], {
+      parametros: { idioma: 'xx' },
+      tela: { escutaAtiva: true },
+    });
+    expect($('#btnOuvir').textContent.trim()).toBe('🔊 Ouvir');
+    clicar('#btnOuvir');
+    await vi.waitFor(() => expect($('#btnOuvir').textContent.trim()).toBe('🔁 Ouvir novamente'));
+    clicar('#btnEncerrar');
+    expect($('.estatisticas').textContent).toContain('🌐');
+  });
+
+  test('ouvir de novo antes do fim cancela o anterior sem avisos; a tela que saiu não muda', async () => {
+    const falas = [];
+    vi.spyOn(speaker, 'falar').mockImplementation(
+      () => new Promise((resolve, reject) => falas.push({ resolve, reject }))
+    );
+    const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
+    await iniciarEstudo('frases', ['One.', 'Two.'], { tela: { escutaAtiva: true } });
+    const primeira = tela.ouvirFraseAtiva();
+    const segunda = tela.ouvirFraseAtiva();
+    const terceira = tela.ouvirFraseAtiva();
+    falas[0].resolve(true);
+    falas[1].reject(new Error('cancelada'));
+    await Promise.all([primeira, segunda]);
+    expect(tela.controleEscuta).not.toBeNull();
+    expect(tela.escutaProntaParaRevelar).toBe(false);
+
+    const botao = $('#btnOuvir');
+    clicar('#btnEncerrar');
+    falas[2].resolve(true);
+    await terceira;
+    expect(botao.isConnected).toBe(false);
+    expect(erro).not.toHaveBeenCalled();
+  });
+
+  test('pausar duas vezes retoma a sessão', async () => {
+    await iniciarEstudo('palavras', ['apple', 'bridge']);
+    clicar('#btnPausar');
+    expect($('#estudoEstado').textContent).toBe('Pausado');
+    clicar('#btnPausar');
+    expect($('#estudoEstado').textContent).not.toBe('Pausado');
+  });
+
+  test('sair da página sem alterações não pede confirmação', () => {
+    tela = new StudyScreen('palavras', { itens: ['apple'] });
+    montarTela(tela, raiz);
+    const evento = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(false);
+  });
+
+  test('favoritos do material aparecem marcados na lista do resultado', async () => {
+    const material = criarPacote({
+      tipo: 'palavras',
+      itens: ['apple', 'bridge'],
+      favoritos: [true, false],
+      revisao: null,
+    });
+    await iniciarEstudo('palavras', material.itens, { parametros: { material } });
+    clicar('#btnEncerrar');
+    const favorito = $('[data-favorito="0"]');
+    expect(favorito.textContent.trim()).toBe('★');
+    expect(favorito.getAttribute('aria-pressed')).toBe('true');
+    expect(favorito.title).toBe('Remover dos favoritos');
+  });
+
+  test('falha ao salvar o progresso mantém o aviso de alterações', async () => {
+    vi.spyOn(toast, 'erro').mockImplementation(() => {});
+    mocks.baixarArquivo.mockImplementation(() => {
+      throw new Error('disco cheio');
+    });
+    await iniciarEstudo('palavras', ['apple']);
+    clicar('#btnEncerrar');
+    clicar('#btnSalvarProgresso');
+    expect(toast.erro).toHaveBeenCalledWith(expect.stringContaining('disco cheio'));
+    expect($('#avisoAlteracoesEstudo').hidden).toBe(false);
   });
 });

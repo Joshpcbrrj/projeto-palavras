@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.25.1] - 2026-12-10
+
+### Alterado
+
+- Lógica fora das telas (Prompt 15, parte 2/2): o card "Cadernos abertos" da tela Revisar passa para `js/ui/cadernosAbertos.js`, com as contas em `js/study/cadernos-abertos.js` e no novo `js/study/materiais-abertos.js`; o resultado do estudo das telas Estudo e Texto passa para `js/study/resultado-estudo.js`. O comportamento não muda.
+- Testes mais rápidos e com mais cobertura: a suíte roda em `vmThreads` (de ~52 s para ~16 s), as ramificações cobertas sobem de 95,73% para 98,23%, e a CI passa a exigir 98% em instruções e linhas, 97% em funções e ramificações e 100% em `js/study/` e `js/pdf/format.js`.
+- O `npm run check` roda os testes com cobertura, e o pre-commit roda só os testes ligados aos arquivos alterados (`vitest related --run`).
+
+### Documentação
+
+- `docs/ARQUITETURA.md`: a parte do Caderno dividida em subseções, com os módulos novos; `CONTRIBUTING.md` e `CLAUDE.md` com o `npm run check` com cobertura e o pre-commit novo; `PLANO-DE-MELHORIAS.md` (Q3) com o que foi feito e o que fica para o Prompt 44.
+
 ## [3.25.0] - 2026-12-10
 
 ### Adicionado

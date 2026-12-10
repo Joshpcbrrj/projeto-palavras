@@ -35,7 +35,8 @@ const IGNORADOS = new Set(['head', 'script', 'style', 'template', 'svg', 'math',
 const TITULOS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 const MIMES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 
-const nomeDe = (no) => (no.localName || no.nodeName || '').toLowerCase();
+// Só recebe elementos, que sempre têm `localName` (minúsculo no XHTML; no HTML, também).
+const nomeDe = (no) => no.localName.toLowerCase();
 const textoDe = (no) => normalizar(no.textContent);
 
 function lerXml(conteudo, tipo) {

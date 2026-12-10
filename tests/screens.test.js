@@ -2,6 +2,7 @@
  * Testes de interface: monta as telas reais no DOM (jsdom) e simula o uso.
  * Sem síntese de voz no jsdom, o áudio é ignorado e o fluxo continua.
  */
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -67,7 +68,7 @@ const clicar = (seletor) => raiz.querySelector(seletor).click();
 describe('Menu', () => {
   test('oferece os três tipos de estudo e revisão sem criação por IA ou painel de progresso', () => {
     tela = new MenuScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect(raiz.querySelectorAll('.modo')).toHaveLength(3);
     expect(raiz.querySelector('a[href="#/texto"]')).not.toBeNull();
     expect(raiz.querySelector('a[href="#/frases"]')).not.toBeNull();
@@ -85,7 +86,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('a entrada de frases atualiza os estados vazio, inválido, singular e plural', async () => {
     vi.useFakeTimers();
     tela = new StudyScreen('frases');
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     const area = raiz.querySelector('#textoEntrada');
     const continuar = raiz.querySelector('#btnContinuar');
@@ -116,7 +117,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
   test('o exemplo preenche inglês e a seleção de arquivo vazia não altera o texto', () => {
     tela = new StudyScreen('palavras');
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const area = raiz.querySelector('#textoEntrada');
 
     raiz.querySelector('#arquivoTexto').dispatchEvent(new Event('change'));
@@ -131,7 +132,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('a configuração mantém quantidade válida e limita valores de pausa', () => {
     tela = new StudyScreen('palavras', { itens: ['one', 'two'] });
     tela.config.quantidade = 1;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     const quantidade = raiz.querySelector('#cfgQuantidade');
     expect(quantidade.value).toBe('1');
@@ -196,7 +197,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
     tela = new StudyScreen('palavras', { itens: ['apple'], idioma: 'en-US' });
     tela.config.embaralhar = false;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -212,7 +213,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     settings.set('audioAutomatico', false);
     tela = new StudyScreen('palavras', { itens: ['short'] });
     tela.config.embaralhar = false;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -245,7 +246,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela.encerrarSessao();
     tela.atualizarRevisao();
 
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
     const indiceInicial = tela.sessao.indice;
@@ -278,7 +279,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     vi.spyOn(speaker, 'falar').mockResolvedValue(true);
     tela = new StudyScreen('frases', { itens: ['A sentence.'], escutaAtiva: true });
     tela.config.embaralhar = false;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
     await tela.ouvirFraseAtiva();
@@ -302,7 +303,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       escutaAtiva: true,
     });
     tela.config.embaralhar = false;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const shadowing = raiz.querySelector('#cfgShadowing');
     expect(shadowing).not.toBeNull();
     shadowing.click();
@@ -326,7 +327,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('escuta ativa informa falha de áudio e erro do navegador sem travar o botão', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new StudyScreen('frases', { itens: ['Hello.'], escutaAtiva: true });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     await tela.ouvirFraseAtiva();
 
     tela.sessao = { itemAtual: 'Hello.' };
@@ -354,7 +355,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
   test('o modo palavras inclui termos comuns quando a pessoa os fornece explicitamente', () => {
     tela = new StudyScreen('palavras', { idioma: 'en-US' });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     expect(raiz.querySelector('label[for="textoEntrada"]').textContent).toContain(
       'palavras soltas'
@@ -365,7 +366,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('texto → configuração → estudo → resultado sem persistir progresso', async () => {
     vi.useFakeTimers();
     tela = new StudyScreen('palavras');
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     const area = raiz.querySelector('#textoEntrada');
     area.value = 'casa carro casa sol';
@@ -417,7 +418,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     settings.set('audioAutomatico', false);
     tela = new StudyScreen('palavras', { itens: ['apple'] });
     tela.config.quantidade = 1;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
 
     expect(raiz.querySelector('#avisoAlteracoesEstudo').hidden).toBe(false);
@@ -432,7 +433,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela = new StudyScreen('frases', { itens: ['I like tea.'] });
     tela.modoDitado = true;
     tela.config.quantidade = 1;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -462,7 +463,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.modoQuiz = true;
     tela.config.quantidade = 1;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -487,7 +488,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.modoQuiz = true;
     tela.config.quantidade = 1;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('input[name="cfgDirecaoQuiz"][value="significado-palavra"]').click();
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
@@ -506,7 +507,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       itens: ['Bom dia', 'Boa noite'],
     });
     tela = new StudyScreen('frases', { itens: material.itens, material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect(raiz.querySelector('#btnIniciar')).not.toBeNull();
     expect(raiz.textContent).toContain('Do PDF');
   });
@@ -524,7 +525,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       },
     });
     tela = new StudyScreen('frases', { itens: material.itens, material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     expect(tela.escutaAtiva).toBe(true);
     expect(tela.shadowingEscuta).toBe(true);
@@ -546,7 +547,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       revisao: null,
     });
     tela = new StudyScreen('frases', { itens: material.itens, material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect(raiz.querySelector('.cartao--info .selo')).toBeNull();
   });
 
@@ -566,7 +567,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.config.embaralhar = false;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(2000);
 
@@ -592,7 +593,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     settings.set('audioAutomatico', false);
     tela = new StudyScreen('palavras', { itens: ['apple'] });
     tela.config.embaralhar = false;
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
     clicar('#btnEncerrar');
@@ -619,7 +620,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       texto: 'The first sentence. The second sentence.',
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     clicar('#btnMarcarTrecho');
     expect(tela.marcacoesTexto).toEqual(new Set([0]));
@@ -646,7 +647,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       preferenciasEstudo,
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     expect(tela.modoShadowing).toBe(true);
     expect(tela.velocidade).toBe(1.2);
@@ -672,7 +673,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     expect(raiz.querySelectorAll('[data-traducao-trecho]')).toHaveLength(2);
     expect(raiz.querySelectorAll('[data-traducao-trecho]')[0].textContent).toContain(
@@ -694,7 +695,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     const trechos = raiz.querySelectorAll('[data-trecho]');
     const range = document.createRange();
     range.setStart(trechos[0].firstChild, 4);
@@ -716,7 +717,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
   test('avisa que alterações no texto precisam ser exportadas antes de sair', () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     const area = raiz.querySelector('#textoConteudo');
     area.value = 'A sentence to study.';
@@ -735,7 +736,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       texto: 'The first sentence.',
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     vi.spyOn(speaker, 'desbloquear').mockImplementation(() => {});
     const tocarEscada = vi.spyOn(tela.leitor, 'tocarEscada').mockResolvedValue();
 
@@ -755,7 +756,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       texto: 'The apple fell from the tree.',
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     vi.spyOn(Math, 'random').mockReturnValue(0);
 
     clicar('#btnClozeFrase');
@@ -780,7 +781,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       texto: 'An apple fell to the ground.',
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     const trecho = raiz.querySelector('.leitor__trecho').firstChild;
     const range = document.createRange();
@@ -814,7 +815,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       texto: 'An apple fell to the ground.',
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     const trecho = raiz.querySelector('.leitor__trecho').firstChild;
     const range = document.createRange();
@@ -838,7 +839,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       itens: ['apple'],
       contextos: ['An apple fell to the ground.'],
     });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -852,7 +853,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     vi.useFakeTimers();
     const malicioso = '<img src=x onerror="window.invadido=true">';
     tela = new StudyScreen('frases', { itens: [malicioso] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('#cfgAudio').click();
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
@@ -868,7 +869,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('atalhos de teclado controlam o estudo', async () => {
     vi.useFakeTimers();
     tela = new StudyScreen('palavras', { itens: ['um', 'dois', 'três'] });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('#cfgAudio').click();
     raiz.querySelector('#cfgEmbaralhar').click();
     clicar('#btnIniciar');
@@ -906,7 +907,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       contextos: ['Um contexto para a primeira.', ''],
       escutaAtiva: true,
     });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     tela.config.embaralhar = false;
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
@@ -982,7 +983,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 describe('Revisar arquivo', () => {
   test('a tela de revisão começa vazia', () => {
     tela = new ReviewScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     expect(raiz.textContent).toContain('PDFs com texto selecionável');
     expect(raiz.textContent).toContain(
       'PDFs digitalizados sem texto selecionável não são suportados'

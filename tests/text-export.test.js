@@ -1,3 +1,4 @@
+import { montarTela } from './helpers/telas.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/pdf/exporter.js', async (importOriginal) => ({
@@ -38,7 +39,7 @@ afterEach(() => {
 describe('fluxo do texto próprio até o PDF revisável', () => {
   test('exporta o texto colado e não grava conteúdo no navegador', async () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
 
     const botoesExportacao = [...raiz.querySelectorAll('.acoes--exportacao button')];
     expect(botoesExportacao.map((botao) => botao.id)).toEqual([
@@ -101,7 +102,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       traducao: 'Um artigo curto.',
     });
     tela = new TextScreen({ material });
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('#btnExportarTexto').click();
     await vi.waitFor(() => expect(exportarPdf).toHaveBeenCalledOnce());
     expect(exportarPdf.mock.calls[0][0].traducao).toBe('Um artigo curto.');
@@ -126,7 +127,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
 
   test('exporta EPUB com os mesmos dados do PDF e exige texto antes', async () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('#btnExportarEpub').click();
     expect(exportarMaterialEpub).not.toHaveBeenCalled();
 
@@ -146,7 +147,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
 
   test('abre o kit EPUB + MP3 só com texto e guarda o pacote gerado', async () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     abrirExportacaoMp3.mockClear();
     raiz.querySelector('#btnKitEpub').click();
     expect(abrirExportacaoMp3).not.toHaveBeenCalled();
@@ -165,7 +166,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
 
   test('Criar Caderno exige texto e abre o diálogo com o texto atual', () => {
     tela = new TextScreen();
-    tela.montar(raiz);
+    montarTela(tela, raiz);
     raiz.querySelector('#btnCriarCaderno').click();
     expect(document.querySelector('dialog')).toBeNull();
 

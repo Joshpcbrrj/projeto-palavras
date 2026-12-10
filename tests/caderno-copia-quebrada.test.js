@@ -3,6 +3,7 @@
  * reforçado antes do download e dentro do novo Caderno, regra de quando o aviso some e a
  * tela Revisar com o arquivo quebrado, com e sem o JSON. Sem Caderno, nenhum aviso aparece.
  */
+import { montarTela } from './helpers/telas.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -17,8 +18,8 @@ vi.mock('../js/core/dom.js', async (importOriginal) => ({
   baixarArquivo: (blob, nome) => baixados.push({ blob, nome }),
 }));
 
-const { ReviewScreen, SELO_COPIA_QUEBRADA, _limparMateriaisAbertos } =
-  await import('../js/screens/ReviewScreen.js');
+const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
+const { SELO_COPIA_QUEBRADA } = await import('../js/ui/cadernosAbertos.js');
 const { TIPOS, IDIOMAS_INTERFACE } = await import('../js/config.js');
 const {
   AVISOS_COPIA_QUEBRADA,
@@ -230,7 +231,7 @@ describe('tela Revisar com a cópia quebrada', () => {
     }
     raiz = document.createElement('div');
     document.body.append(raiz);
-    new ReviewScreen().montar(raiz);
+    montarTela(new ReviewScreen(), raiz);
   });
 
   afterEach(() => {

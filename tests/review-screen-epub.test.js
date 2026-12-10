@@ -2,6 +2,7 @@
  * Área de EPUB da tela "Revisar arquivo": separada da área de PDF, abre EPUBs do app
  * e de outras fontes com o mesmo resultado do PDF e exporta o EPUB combinado.
  */
+import { montarTela } from './helpers/telas.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -64,7 +65,7 @@ beforeEach(() => {
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
   tela = new ReviewScreen();
-  tela.montar(raiz);
+  montarTela(tela, raiz);
 });
 
 afterEach(() => {

@@ -246,3 +246,17 @@ describe('lerArquivoProgresso', () => {
     await expect(lerArquivoProgresso(null)).rejects.toThrow(MENSAGENS_PROGRESSO.corrompido);
   });
 });
+
+describe('progresso: casos-limite', () => {
+  test('sem sessão (null), o progresso sai com a sessão vazia', () => {
+    const progresso = criarProgresso({ dados: dadosFrases, sessao: null, agora: AGORA });
+    expect(progresso.sessao).toEqual(criarProgresso({ dados: dadosFrases, agora: AGORA }).sessao);
+  });
+
+  test('sessão que não é objeto recusa o arquivo', () => {
+    esperarErro(
+      alterado((p) => (p.sessao = 'x')),
+      'corrompido'
+    );
+  });
+});

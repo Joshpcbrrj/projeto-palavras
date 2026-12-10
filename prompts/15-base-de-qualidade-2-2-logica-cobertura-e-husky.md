@@ -1,6 +1,6 @@
 # PROMPT 15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky
 
-- [ ] Feito
+- [x] Feito
 
 > **Divisão (planejamento 04, 10/12/2026):** Segunda parte do antigo Prompt 15 (Decisão 49). A [1/2](15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md) dividiu os catálogos de tradução, unificou os diálogos e mostrou o aviso da Decisão 51.
 
