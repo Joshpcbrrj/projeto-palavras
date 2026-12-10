@@ -21,6 +21,9 @@ export default defineConfig({
         branches: 95,
         functions: 95,
         lines: 95,
+        // Módulos já em 100%: qualquer ramo novo sem teste quebra a validação.
+        'js/study/**/*.js': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'js/pdf/format.js': { statements: 100, branches: 100, functions: 100, lines: 100 },
       },
     },
   },
