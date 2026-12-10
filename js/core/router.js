@@ -20,7 +20,8 @@ export function criarRouter({ raiz, rotas, aoNavegar = () => {} }) {
 
   function lerRota() {
     const rota = location.hash.replace(/^#\/?/, '').split('?')[0];
-    return rotas[rota] ? rota : '';
+    // Só as rotas do próprio objeto: `#/constructor` ou `#/toString` não chamam o protótipo.
+    return Object.hasOwn(rotas, rota) ? rota : '';
   }
 
   function trocar(rota) {

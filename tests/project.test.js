@@ -69,7 +69,8 @@ describe('PWA', () => {
   test('a Content-Security-Policy libera o script de tema (hash) e as CDNs usadas', () => {
     const html = ler('index.html');
     const politica = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1];
-    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    // Lê o script de tema do próprio index.html (não é um filtro de HTML de terceiros).
+    const script = html.match(/<script>([\s\S]*?)<\/script\s*>/i)[1];
     const hash = createHash('sha256').update(script).digest('base64');
     expect(politica).toContain(`'sha256-${hash}'`);
 

@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.25.3] - 2026-12-10
+
+### Corrigido
+
+- Endereços com o nome de uma propriedade do protótipo (`#/constructor`, `#/toString`) quebravam a tela; agora abrem a tela inicial, como qualquer endereço desconhecido (alerta do CodeQL `js/unvalidated-dynamic-method-call`).
+
+### Documentação
+
+- `js/text/subtitles.js`: o texto extraído das legendas é texto simples, nunca HTML, e a remoção de tags não é um filtro de segurança (alerta do CodeQL `js/incomplete-multi-character-sanitization`, dispensado como falso positivo). O teste da CSP lê o script de tema sem depender de maiúsculas (alerta `js/bad-tag-filter`).
+- `PLANO-DE-MELHORIAS.md`: Q4 concluído, com o Dependabot e as verificações novas do ruleset ligados pelo dono do projeto.
+
 ## [3.25.2] - 2026-12-10
 
 ### Segurança
