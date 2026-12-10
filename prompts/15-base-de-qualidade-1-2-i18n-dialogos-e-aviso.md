@@ -1,6 +1,6 @@
 # PROMPT 15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3
 
-- [ ] Feito
+- [x] Feito
 
 > **Divisão (planejamento 04, 10/12/2026):** O antigo Prompt 15 foi dividido em duas partes (Decisão 49): esta (1/2) cuida da internacionalização, dos diálogos e do aviso; a [2/2](15-base-de-qualidade-2-2-logica-cobertura-e-husky.md) cuida da lógica fora das telas, da cobertura e do Husky. O aviso segue a Decisão 51.
 

@@ -45,7 +45,8 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 - **Versão nova do Caderno:** a revisão e o Gerenciar geram a versão nova uma vez por download, a partir da versão do arquivo enviado, com uma função única (`novaVersaoCaderno`, quando existir). As operações em memória não mexem em `versaoConteudo`.
 - **Termos da revisão:** "Entendi" e "Revisar" para os itens; "Lembrei" e "Preciso rever" para a lição inteira. Não usar "fácil" e "difícil".
 - **PDF e EPUB andam juntos:** o que um faz (exportar, reabrir, Caderno, gerenciar), o outro também faz, no mesmo PR.
-- **Textos novos da interface:** nos 8 idiomas de `IDIOMAS_INTERFACE`, com teste.
+- **Textos novos da interface:** nos 8 idiomas de `IDIOMAS_INTERFACE`, com teste. O código escreve o texto em português; a tradução entra no catálogo de cada idioma em `js/i18n/` (`en-US.js` e os outros), com o texto em português como chave.
+- **Diálogos:** abrir sempre com `abrirDialogo` (ou `escolher` e `confirmar`), de `js/ui/dialog.js`. Um teste recusa outro arquivo que crie um `<dialog>`.
 - **Dados do usuário:** nada de telemetria, nem salvar conteúdo ou progresso no site. Progresso só existe em arquivos que a pessoa baixa.
 - **Sem rede (Decisão 54):** até o Prompt 54, não prometer funcionamento offline da aplicação nem do TTS. A partir dele, o app instalado promete funcionar sem rede, com os limites escritos (vozes online, Kokoro, tradução do navegador) e o teste do Prompt 18. Nada passa a ser guardado no navegador além do cache dos arquivos do app.
 - **Documentação:** atualizar `docs/ARQUITETURA.md` e o formato correspondente quando mudar dados, arquivos exportados ou arquitetura. Na etapa de documentação técnica, esses arquivos passam para `docs/en/` (fonte), `docs/pt-BR/` e `docs/es/`, e cada mudança atualiza os três idiomas no mesmo PR.
