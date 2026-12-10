@@ -19,31 +19,46 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 2. **Pré-condições:** o prompt anterior está com "Feito" marcado e mesclado na `main`, e `npm run check` passa. Se algo falhar, parar e relatar.
 3. **Nomes que mudaram:** desde o Prompt 16, os identificadores estão em inglês ([nomes.md](nomes.md)); depois do Prompt 46, os campos dos formatos também. Se o prompt citar um nome que não existe mais, usar o equivalente atual e registrar no relatório; sem equivalente claro, perguntar.
 4. **Plano antes de editar:** plano curto (arquivos, riscos, testes, versão) e aguardar aprovação. "Aguardar aprovação" e "decidir com o dono do projeto" são paradas obrigatórias.
-5. **Escopo:** fazer só o que o prompt pede. Nada de uma rodada antes de a anterior fechar (extensões a partir do 56, aprendizagem a partir do 64). Melhorias fora do escopo vão para o relatório.
-6. **Regras de todo PR** (`CLAUDE.md`): branch nova a partir da `main` (exceção: 46 e 47, contra `release/4.0.0`); versão nova em `package.json`, `package-lock.json`, `js/config.js` e `sw.js`, com entrada no CHANGELOG; arquivos novos de `js/` e `css/` em `ARQUIVOS_APP`; textos novos nos 8 idiomas, com teste; PDF e EPUB juntos; CSP atualizada quando mudar CDN, API ou script; documentação técnica e formato atualizados; nada de telemetria, de dados guardados no site ou de promessa de uso offline.
+5. **Escopo:** fazer só o que o prompt pede. Nada de uma rodada antes de a anterior fechar (extensões a partir do 56, aprendizagem a partir do 64; exceção: o Prompt 65, no Bloco D). Melhorias fora do escopo vão para o relatório.
+6. **Regras de todo PR** (`CLAUDE.md`): branch nova a partir da `main` (exceção: 46 e 47, contra `release/4.0.0`); versão nova em `package.json`, `package-lock.json`, `js/config.js` e `sw.js`, com entrada no CHANGELOG, quando o PR muda um arquivo publicado do app (PR só de documentação escreve na seção "Não lançado", Decisão 62); arquivos novos de `js/` e `css/` em `ARQUIVOS_APP`; textos novos nos 8 idiomas, com teste; PDF e EPUB juntos; CSP atualizada quando mudar CDN, API ou script; documentação técnica e formato atualizados; nada de telemetria nem de dados guardados no site; a promessa de uso sem rede só a partir do Prompt 54 (Decisão 54).
 7. **Testes:** os dois lados de cada condição; a cobertura não cai; fluxo novo de tela ganha teste de ponta a ponta a partir do Prompt 18. Defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
 8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números), pendências, decisões, riscos e o que o próximo prompt precisa saber.
 
 ## Ordem
 
-**Antes do Prompt 14:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (prompts 01 a 04, e o ciclo 05 depois de cada etapa). Os prompts E01 em diante entram nesta lista quando o planejamento 04 os escrever.
+**Antes de tudo:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (01 e 02 feitos; faltam 03 e 04, e o ciclo 05 depois de cada etapa). Os prompts da série E ganham link nesta lista quando o planejamento 04 os escrever.
 
-Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md)). Aprendizagem: 64 a 89 ([PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md)).
+A ordem é a posição na lista, em blocos (Decisão 49); os números são mantidos para a rastreabilidade. O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md).
 
-- [ ] [14 — Palavras repetidas entre lições do Caderno](14-palavras-repetidas-entre-licoes-do-caderno.md)
+### Bloco A: base técnica
+
+O Prompt 15 será dividido em duas partes pelo planejamento 04. O 66 pode subir para depois do 16, se o dono do projeto decidir; até lá, fica no Bloco G.
+
 - [ ] [15 — Base de qualidade antes das próximas funcionalidades](15-base-de-qualidade-antes-das-proximas-funcionalidades.md)
-- [ ] [16 — Identificadores do código em inglês (sem mudar os formatos)](16-identificadores-do-codigo-em-ingles.md)
 - [ ] [17 — CI: segurança e cobertura de cada PR](17-ci-seguranca-e-cobertura-de-cada-pr.md)
 - [ ] [18 — CI: testes em navegador real e validação dos arquivos](18-ci-testes-em-navegador-real-e-validacao.md)
+- [ ] [16 — Identificadores do código em inglês (sem mudar os formatos)](16-identificadores-do-codigo-em-ingles.md)
+
+### Bloco B: Caderno e nova visão
+
+- [ ] [14 — Palavras repetidas entre lições do Caderno](14-palavras-repetidas-entre-licoes-do-caderno.md)
 - [ ] [19 — Verificar se há voz instalada para o idioma do material](19-verificar-se-ha-voz-instalada.md)
 - [ ] [20 — Revisão do Caderno: regras e funções puras](20-revisao-do-caderno-regras-e-funcoes-puras.md)
+- [ ] E01 — Modo de revisão por Caderno e "Estudar esta lição" (Decisão 53) (escrito no planejamento 04)
 - [ ] [21 — "Salvar meu Caderno": download simplificado](21-salvar-meu-caderno-download-simplificado.md)
 - [ ] [22 — Revisão do Caderno: estudar a lição e baixar a versão nova](22-revisao-do-caderno-estudar-a-licao-e.md)
 - [ ] [23 — Bibliotecas de PDF e piso de navegadores (Fase S)](23-bibliotecas-de-pdf-e-piso-de-navegadores.md)
 - [ ] [24 — Operações do Gerenciar Caderno e mapa de páginas](24-operacoes-do-gerenciar-caderno-e-mapa-de.md)
 - [ ] [25 — Gerenciar Caderno em PDF e menu dividido por formato](25-gerenciar-caderno-em-pdf-e-menu-dividido.md)
 - [ ] [26 — Gerenciar Caderno em EPUB](26-gerenciar-caderno-em-epub.md)
+- [ ] E02 — Notas pessoais, Markdown simples e links internos (Decisão 57) (escrito no planejamento 04)
+- [ ] E03 — Tipos de Caderno e de lição, com os modelos prontos (Decisões 55 e 56) (escrito no planejamento 04)
+
+### Bloco C: idiomas e materiais
+
+Os Prompts 34 a 36 são revistos depois da E03.
+
 - [ ] [27 — Dicionários de fonética (IPA) e consulta no navegador](27-dicionarios-de-fonetica-ipa-e-consulta-no.md)
 - [ ] [28 — Fonética no modo Palavras: opção, tela e formato](28-fonetica-no-modo-palavras-opcao-tela-e.md)
 - [ ] [29 — Fonética no PDF, no EPUB e no Caderno](29-fonetica-no-pdf-no-epub-e-no.md)
@@ -60,11 +75,20 @@ Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENS
 - [ ] [40 — Textos sagrados com referências: Bíblia, Alcorão e outros livros](40-textos-sagrados-com-referencias.md)
 - [ ] [41 — Prova de conceito das vozes em outros idiomas (TTS)](41-prova-de-conceito-das-vozes-em-outros.md)
 - [ ] [42 — Vozes em outros idiomas: integrar o que foi aprovado ou encerrar](42-vozes-em-outros-idiomas-integrar-o-que.md)
+
+### Bloco D: lançamento 4.0.0 ("SkillHNotes 1.0")
+
+O Prompt 65 vem antes do 46 (Decisões 49 e 51).
+
 - [ ] [43 — Redesign de layout (UI/UX)](43-redesign-de-layout-ui-ux.md)
 - [ ] [44 — Revisão final de arquitetura e qualidade do código](44-revisao-final-de-arquitetura-e-qualidade-do.md)
 - [ ] [45 — Validação manual em aparelhos e leitores reais](45-validacao-manual-em-aparelhos-e-leitores-reais.md)
+- [ ] [65 — Contrato dos formatos: JSON Schema e arquivos de referência congelados](65-contrato-dos-formatos-json-schema-e-arquivos.md)
 - [ ] [46 — Rebrand para SkillHNotes e formato final (1/2 do lançamento 4.0.0)](46-rebrand-para-skillhnotes-e-formato-final.md)
 - [ ] [47 — Remover a leitura de formatos antigos (2/2 do lançamento 4.0.0)](47-remover-a-leitura-de-formatos-antigos.md)
+
+### Bloco E: documentação, guia e instalação
+
 - [ ] [48 — Documentação técnica (1/2): estrutura, inglês e migração de docs/](48-documentacao-tecnica-1-2-estrutura-ingles-e.md)
 - [ ] [49 — Documentação técnica (2/2): português, espanhol e teste das três pastas](49-documentacao-tecnica-2-2-portugues-espanhol-e.md)
 - [ ] [50 — READMEs em três idiomas e histórico do projeto](50-readmes-em-tres-idiomas-e-historico-do.md)
@@ -73,6 +97,9 @@ Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENS
 - [ ] [53 — Dois vídeos demonstrativos (desktop e celular)](53-dois-videos-demonstrativos-desktop-e-celular.md)
 - [ ] [54 — App instalado pelo navegador: instalação, arquivos e aviso de versão nova](54-app-instalado-pelo-navegador-instalacao-arquivos-e.md)
 - [ ] [55 — Revisão final da documentação, arquivos do guia e fechamento do plano](55-revisao-final-da-documentacao-arquivos-do-guia.md)
+
+### Bloco F: extensões
+
 - [ ] [56 — Abertura da rodada de extensões: conferir o plano e as regras das lojas](56-abertura-da-rodada-de-extensoes-conferir-o.md)
 - [ ] [57 — Base comum (1/2): porta de plataforma, empacotamento e script de tema fora do HTML](57-base-comum-porta-de-plataforma-e-empacotamento.md)
 - [ ] [58 — Base comum (2/2): lembretes por calendário (.ics) e página de privacidade](58-base-comum-calendario-ics-e-privacidade.md)
@@ -81,8 +108,12 @@ Rodada atual: 14 a 55. Extensões: 56 a 63 ([PLANO-EXTENSOES.md](../PLANO-EXTENS
 - [ ] [61 — Extensão (3/4): agenda opcional, alarmes e notificações](61-extensao-agenda-alarmes-e-notificacoes.md)
 - [ ] [62 — Extensão (4/4): avisos, lojas e lançamento](62-extensao-avisos-lojas-e-lancamento.md)
 - [ ] [63 — Validação cruzada (site e extensões) e fechamento da rodada](63-validacao-cruzada-e-fechamento-da-rodada-de-extensoes.md)
+
+### Bloco G: aprendizagem
+
+O 87 é encerrado (Decisão 49): executar só para registrar o encerramento.
+
 - [ ] [64 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões](64-abertura-da-rodada-de-aprendizagem-conferir-o.md)
-- [ ] [65 — Contrato dos formatos: JSON Schema e arquivos de referência congelados](65-contrato-dos-formatos-json-schema-e-arquivos.md)
 - [ ] [66 — Tipos em JSDoc conferidos pelo TypeScript, sem build](66-tipos-em-jsdoc-conferidos-pelo-typescript-sem.md)
 - [ ] [67 — Histórico de revisões por lição: campo opcional e funções puras](67-historico-de-revisoes-por-licao-campo-opcional.md)
 - [ ] [68 — Estatísticas de estudo no app, no PDF e no EPUB](68-estatisticas-de-estudo-no-app-no-pdf.md)

@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O `.ics` é, com a extensão (61), o único jeito de avisar com o app fechado (Decisão 61a). Só entram as lições marcadas como "Estudar esta lição" (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: calendário (.ics) das revisões e página de privacidade, no site. Fica para depois: a extensão (59 a 62).
 

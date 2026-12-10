@@ -3,6 +3,24 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.13] - 2026-12-10
+
+### Documentação
+
+- Auditoria geral do SkillHNotes, a partir do pacote de auditoria (Prompts 00 a 07): o relatório vira o resultado do planejamento 01 (`prompts/planejamento/saidas/01-diagnostico.md`), e as decisões do dono do projeto, o do planejamento 02 (`saidas/02-decisoes.md`). Os dois ficam marcados como feitos.
+- Decisões 49 a 63 e um índice das decisões em vigor, por tema, no topo do `DECISOES.md`:
+  - nova ordem da fila, em blocos, com o Prompt 65 antes do 46 e o 87 encerrado;
+  - o app serve para estudar e para organizar o que se aprende;
+  - os Cadernos da versão 3 passam a ser convertidos na 4.0.0, em vez de deixar de abrir;
+  - a 4.0.0 se apresenta como "SkillHNotes 1.0";
+  - modo de revisão por Caderno (escada, intervalo fixo ou nenhum) e a opção "Estudar esta lição";
+  - o app instalado vai prometer uso sem rede a partir do Prompt 54;
+  - tipos de Caderno e de lição, Caderno de discografia, notas em Markdown com links internos, biblioteca em ZIP, tailandês e laosiano, Matemática, avisos só pela extensão e pelo `.ics`;
+  - a versão só sobe quando um arquivo do app muda; PR só de documentação escreve em "Não lançado".
+- Filosofia do app em arquivo próprio: as seções "De onde vieram as ideias" e "Referências e easter eggs" saem do README, com o mesmo texto, para `docs/FILOSOFIA-DO-APP.md`, que ganha as referências novas em rascunho, sem trechos de letras. O README fica com o link.
+- Correções de documentação: o Prompt 46 cita o 47 como par na branch de lançamento e passa a apagar os caches antigos do service worker; o comentário do `sw.js` descreve o cache de verdade; o `docs/ROADMAP.md` fica marcado como histórico; a Decisão 34(c) ganha uma nota de numeração.
+- Os prompts afetados ganham uma nota com os ajustes das Decisões 49 a 63; a reescrita completa fica com o planejamento 04. O `CLAUDE.md`, o `CONTRIBUTING.md`, o `prompts/README.md`, o `PLANO-EXTENSOES.md` e a lista de conflitos do planejamento seguem as decisões novas. A página de novas ideias do Notion (10/12) ganha uma cópia em `prompts/planejamento/contexto/`.
+
 ## [3.24.12] - 2026-12-10
 
 ### Documentação

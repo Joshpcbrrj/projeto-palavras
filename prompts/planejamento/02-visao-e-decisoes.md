@@ -1,6 +1,6 @@
 # PLANEJAMENTO 02 — Visão e decisões do dono do projeto
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: transformar a visão do Notion em decisões registradas. Nada de arquitetura detalhada (03) nem de prompts novos (04). Arquivos que este prompt grava: prompts/planejamento/saidas/02-decisoes.md, DECISOES.md e, se uma decisão mudar uma regra, CLAUDE.md.

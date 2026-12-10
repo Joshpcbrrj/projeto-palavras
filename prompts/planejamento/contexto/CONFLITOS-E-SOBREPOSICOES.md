@@ -2,6 +2,8 @@
 
 Levantamento feito ao trazer os documentos do Notion para o repositório (07/12/2026). É o ponto de partida da etapa 02 do planejamento ([../02-visao-e-decisoes.md](../02-visao-e-decisoes.md)), que confirma cada item no código e leva os conflitos ao dono do projeto. Até lá, valem o `CLAUDE.md` e o `DECISOES.md`.
 
+> **Situação em 10/12/2026:** todas as linhas abaixo (C1 a C10) e as ideias novas do Notion (N1 a N10, seção 4) foram decididas nas Decisões 47 e 49 a 63. O resumo está em [../saidas/02-decisoes.md](../saidas/02-decisoes.md). As tabelas ficam como registro do levantamento.
+
 ## 1. Conflitos com regras atuais
 
 Cada linha precisa de uma decisão do dono do projeto antes de virar requisito. Nenhum prompt de implementação pode pressupor a coluna "Visão" sem essa decisão registrada em `DECISOES.md`.
@@ -49,3 +51,20 @@ Antes de criar um prompt novo para estas ideias, a etapa de planejamento confere
 ## 3. Ideias sem prompt na fila
 
 Editor Markdown com pré-visualização, editor por blocos, modalidades de caderno e de lição, campos personalizados, modelos de caderno, etiquetas e favoritos, anotações em trechos, relações entre lições, duplicar e variações de lição, imagens e biblioteca de mídias, cifras, tablaturas, partituras, transposição, metrônomo, modo de apresentação, leitor de cadernos, modo sem distrações, exportação para Markdown e TXT, compartilhamento de modelos.
+
+## 4. Ideias novas do Notion (10/12/2026)
+
+A página "Novas ideias" do Notion foi editada em 10/12/2026, depois da cópia de 07/12. A auditoria geral ([../saidas/01-diagnostico.md](../saidas/01-diagnostico.md)) levantou estes itens, e as decisões estão ao lado.
+
+| #   | Ideia                                                                  | Regra que tocava                                        | Decisão |
+| --- | ---------------------------------------------------------------------- | ------------------------------------------------------- | ------- |
+| N1  | Revisão por Caderno: escada, intervalo fixo de 1 a 360 dias ou nenhuma | `CLAUDE.md` ("não criar outra escada"), Decisão 33 (A5) | 53      |
+| N2  | App instalado funcionando sem internet                                 | `CLAUDE.md` ("não prometer offline")                    | 54      |
+| N3  | Biblioteca com até cinco Cadernos num JSON                             | Decisão 44 (um arquivo por Caderno)                     | 58      |
+| N4  | Editor Markdown no estilo Joplin, blocos e subpáginas                  | HTML seguro (`dom.js`), PDF desenhado pelo jsPDF        | 57, 49  |
+| N5  | Notas pessoais no fim do Caderno, com contador de edições              | Nenhuma (campo opcional)                                | 57      |
+| N6  | Caderno de Matemática, com calculadora e LaTeX                         | CDN e CSP                                               | 60      |
+| N7  | Tailandês e laosiano                                                   | Decisão 41 (forma latina em cima)                       | 59      |
+| N8  | Referências novas para o README                                        | Decisão 46 (lista fechada, sem trechos de letras)       | 63      |
+| N9  | Renomear os identificadores (Prompt 16) × visão 02, §2                 | Decisão 34(d)                                           | 61(c)   |
+| N10 | Caderno de discografia                                                 | Decisão 38 (o app não busca conteúdo)                   | 56      |

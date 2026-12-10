@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Conferir a forma "SkillHNotes 1.0" (Decisão 52) no README, no guia e nas notas do lançamento. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: arquivos do guia, documentação e fechamento do plano, sem funcionalidade nova.
 

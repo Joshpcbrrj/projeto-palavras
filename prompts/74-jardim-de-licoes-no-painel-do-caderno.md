@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A referência a "Sowing the seeds of love" está em `docs/FILOSOFIA-DO-APP.md` (Decisão 63). O jardim mostra só as lições marcadas como "Estudar esta lição"; Caderno sem lição marcada não tem jardim (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: mostrar cada lição do Caderno como uma planta que cresce com as revisões em dia, no painel do app, do PDF e do EPUB, calculada dos dados que já existem. Fica fora: pontos, rankings, sequências punitivas e qualquer campo novo no formato.
 

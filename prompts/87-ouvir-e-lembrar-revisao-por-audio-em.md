@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Encerrado pela Decisão 49: a escuta ativa já existe. Executar só para registrar o encerramento. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: um modo de revisão em que a pessoa ouve o item, tenta lembrar o significado e só depois vê a resposta. Se a escuta ativa já fizer isso, só registrar o encerramento.
 

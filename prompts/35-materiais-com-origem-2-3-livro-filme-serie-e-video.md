@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Revisto depois da etapa E03 (Decisão 55f), para os tipos de material não duplicarem os tipos de lição. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: os tipos trecho de livro, trecho de filme, trecho de série, vídeo (aula ou podcast) e discurso ou citação, sobre a base do Prompt 34, com a origem sugerida a partir do arquivo aberto, o tempo da cena nas legendas e letras sincronizadas (.lrc). Fica para depois: tradução embaixo de cada linha, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (73).
 

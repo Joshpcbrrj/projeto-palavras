@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Prever a regra do modo de intervalo fixo e do modo "nenhum" (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: (1) adiar uma lição ou as de hoje para amanhã ou para uma data; (2) modo férias: empurrar todas as datas de um Caderno em N dias, sem quebrar a sequência de estudo. Fica fora: mudar a escada de revisão e apagar o histórico.
 

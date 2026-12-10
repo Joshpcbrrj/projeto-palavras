@@ -1,6 +1,6 @@
 # PLANEJAMENTO 01 — Auditoria e diagnóstico (só leitura)
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: entender o projeto real antes de qualquer plano. Só leitura: o único arquivo que este prompt grava é prompts/planejamento/saidas/01-diagnostico.md. Fica para depois: decisões (02), arquitetura (03) e prompts novos (04). Não alterar o Notion.

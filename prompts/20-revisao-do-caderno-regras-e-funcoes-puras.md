@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** As funções puras já devem prever, como campos opcionais, o modo de revisão do Caderno (escada, intervalo fixo de 1 a 360 dias ou nenhum) e a opção "Estudar esta lição" (Decisão 53). Só as lições marcadas entram na revisão. A etapa E01 vem logo depois deste prompt. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: regras e funções puras da revisão, sem tela. Fica para depois: tela e downloads (22).
 

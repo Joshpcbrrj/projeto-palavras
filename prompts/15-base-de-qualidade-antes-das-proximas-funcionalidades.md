@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Será dividido em duas partes pelo planejamento 04: (1/2) i18n e diálogos; (2/2) lógica fora das telas, cobertura no `npm run check` e Husky. O aviso da Decisão 24 muda (Decisão 51): os Cadernos da versão 3 serão convertidos na 4.0.0; o aviso passa a falar só dos PDFs, EPUBs e JSONs de progresso avulsos, que deixam de abrir. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: reorganizar e testar sem mudar o comportamento, mais o aviso da Decisão 24. Fica para depois: CI nova (17 e 18), revisão final de arquitetura (44) e nomes em inglês (16).
 

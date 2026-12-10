@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Executa depois do Prompt 16 (Bloco B), para já nascer com os nomes em inglês. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: só a marca das palavras repetidas (app, PDF e EPUB). Fica para depois: revisão (20 e 22) e Gerenciar (24 a 26).
 
