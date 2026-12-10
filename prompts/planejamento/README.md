@@ -21,8 +21,8 @@ E01 (implementação pequena) → 05 Ciclo: validar e replanejar → E02 → 05 
 
 - [x] [01 — Auditoria e diagnóstico (só leitura)](01-auditoria-e-diagnostico.md)
 - [x] [02 — Visão e decisões do dono do projeto](02-visao-e-decisoes.md)
-- [ ] [03 — Arquitetura e princípios](03-arquitetura-e-principios.md)
-- [ ] [04 — Primeiras etapas: escrever os prompts E01 a E03](04-primeiras-etapas.md)
+- [x] [03 — Arquitetura e princípios](03-arquitetura-e-principios.md)
+- [x] [04 — Primeiras etapas: escrever os prompts E01 a E03](04-primeiras-etapas.md)
 - [ ] [05 — Ciclo: validar e replanejar](05-ciclo-validar-e-replanejar.md) (depois de cada etapa)
 
 Para executar: abrir uma **sessão nova** do Claude Code na raiz do repositório e pedir `Execute o prompt prompts/planejamento/NN-nome.md`. Uma sessão por prompt. Cada prompt lê os arquivos que precisa e grava o resultado em [saidas/](saidas/), para que o próximo não dependa do histórico da conversa.

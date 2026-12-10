@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Ler antes `prompts/planejamento/contexto/04-identidade-visual.md`, ajustado no planejamento 03 aos vários tipos de Caderno (Decisão 61d), e o `PLANO-EVOLUCAO.md`. O redesign cobre também as telas dos tipos de Caderno, das notas e da escolha do modo de revisão (Decisões 53, 55 e 57). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajustes do planejamento 04 (10/12/2026):** Usar a seção "Direção visual" do `PLANO-EVOLUCAO.md` (paleta sobre os tokens de `css/base.css`, Spectral nos títulos, ícones SVG de traço, o marcador de livro, o que é só estilo e o que é estrutural). Decidir com o dono do projeto se a tela inicial passa a ser organizada pelos Cadernos, e não pelos três modos. Conferir a largura no celular (390 px) com as ferramentas do navegador ou o Playwright do Prompt 18, porque a captura do planejamento 03 não foi conclusiva. Desenhar os ícones de cada tipo de Caderno (E03), as marcas "Estudar" e "Fora do estudo" (E01) e o painel das notas (E02). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: visual e layout, sem mudar regras nem formatos. Os botões do guia e da instalação (52 e 54) só ganham o lugar reservado.
 

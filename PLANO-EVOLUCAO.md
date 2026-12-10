@@ -1,0 +1,279 @@
+# Plano de evolução do SkillHNotes
+
+Plano vivo da nova visão (Decisão 48). Criado pelo planejamento 03 ([prompts/planejamento/03-arquitetura-e-principios.md](prompts/planejamento/03-arquitetura-e-principios.md)) em 10/12/2026. O planejamento 04 preencheu "Próximas etapas", e cada ciclo 05 atualiza este arquivo com o que se aprendeu. O raciocínio completo, o impacto do rebrand e os riscos estão em [prompts/planejamento/saidas/03-arquitetura.md](prompts/planejamento/saidas/03-arquitetura.md).
+
+Este plano não muda regra nenhuma: onde ele propõe algo que ainda não é decisão, está escrito "proposta". Valem o `CLAUDE.md` e o `DECISOES.md`.
+
+## Princípios
+
+Valem para todas as etapas (E01 em diante) e para os prompts antigos conferidos nos ciclos 05.
+
+1. **O Caderno é a estrutura central.** Tudo o que a pessoa estuda ou guarda vive num Caderno, e cada Caderno é um arquivo próprio. A biblioteca é um ZIP de Cadernos, não um arquivo maior (Decisões 44 e 58).
+2. **O JSON é a fonte; o PDF e o EPUB saem dele e andam juntos.** Tudo o que entra no modelo aparece nos dois formatos no mesmo PR, a partir da mesma montagem (`caderno-conteudo.js`) (Decisões 1, 4 e 11).
+3. **Os tipos ativam recursos; não criam apps paralelos.** Toda lição tem o mesmo esqueleto e um corpo que as telas de estudo já sabem ler. O tipo do Caderno e o da lição mudam os campos, os valores iniciais e a apresentação, nunca o fluxo de estudo (Decisões 50 e 55).
+4. **Estudar é uma escolha.** O modo de revisão é do Caderno, e "Estudar esta lição" é de cada lição. Um Caderno de recordação não tem fila, jardim nem cobrança. A única escada continua sendo `ETAPAS_REVISAO` (Decisões 50 e 53).
+5. **Nada fica guardado no site.** O conteúdo e o progresso só existem nos arquivos da pessoa. Depois de instalado, o app funciona sem rede, com os limites escritos, a partir do Prompt 54 (Decisões 33-A2, 54 e 61b).
+6. **A pessoa traz o conteúdo.** Imagens só do aparelho; o app não busca letras, discografias, capas nem textos na internet (Decisões 37, 38, 56 e 61b).
+7. **O formato muda com cuidado.** Até o Prompt 46, o Caderno v1 só ganha campos opcionais, e a ausência de cada um reproduz o comportamento de hoje. O 46 fecha o formato (v2) e converte a v1. Depois dele, cada mudança traz a migração da versão anterior (Decisões 13, 51 e 33-A3).
+8. **Cada etapa entrega algo usável e testado.** Os dois lados de cada condição, ida e volta do JSON idêntica, PDF e EPUB, os 8 idiomas da interface, uma validação manual curta e o ciclo 05 no fim (Decisões 48 e 49c).
+9. **Todas as culturas, em todos os tipos.** As camadas do texto (forma latina em cima, tradução embaixo de cada linha) valem para letra, poema, roteiro e trecho de livro, como valem no estudo de idiomas (Decisões 41, 42 e 59).
+10. **Nenhuma dependência sem necessidade.** O Markdown é renderizado por uma função própria. Biblioteca nova só com versão fixa no objeto `CDN`, CSP atualizada, lugar no cache do `sw.js` e no pacote da extensão (Decisões 57c e 60; `CLAUDE.md`).
+
+## Arquitetura-alvo
+
+A base não muda: PWA estático, ES modules sem etapa de build, lógica pura fora de `js/screens/`, HTML pela tag `html` de `js/core/dom.js`. Os nomes abaixo seguem a tabela do Prompt 16 (`prompts/nomes.md`); onde ela ainda não existe, o nome é provisório.
+
+| Peça                             | Hoje                                                                      | Proposta                                                                                                                                                                                                                                  | Etapa provável     |
+| -------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Modelo e validação do Caderno    | `js/study/caderno.js` (`validarCaderno`, `calcularProximaRevisao`)        | Os campos novos entram no validador, que hoje **monta o objeto campo a campo e descarta o que não conhece**. Sem isso, um campo novo some no primeiro download                                                                            | E01, E02, E03      |
+| Modo de revisão                  | Só a escada, dentro de `calcularProximaRevisao`                           | Módulo puro novo (provisório: `js/study/review-mode.js`): próxima data pelo modo do Caderno, quem entra na fila (`estudar` e modo "nenhum") e os valores iniciais por tipo                                                                | E01                |
+| Tipos de Caderno e de lição      | Só `TIPOS` (palavras, frases, texto) em `js/config.js`                    | Catálogo congelado em `js/config.js` (tipos, campos de cada tipo, ícone, valor inicial de "Estudar") e regras puras num módulo de tipos (provisório: `js/study/notebook-types.js`)                                                        | E03                |
+| Notas e Markdown                 | Não existe                                                                | `js/study/` (operações puras das notas), `js/core/markdown.js` (subconjunto próprio: títulos, negrito, itálico, listas, checkbox e link, que devolve nós montados pela tag `html`), desenho em `js/pdf/` e `js/epub/`, editor em `js/ui/` | E02                |
+| Links internos                   | Não existe                                                                | Funções puras que resolvem o link pelo identificador e, se ele não existir mais, pelo número e pelo título                                                                                                                                | E02                |
+| Discografia                      | Não existe                                                                | Estrutura no Caderno, módulo puro para o índice por gênero e a ligação de cada faixa com a lição da letra                                                                                                                                 | Depois da E03      |
+| Montagem do PDF e do EPUB        | `js/study/caderno-conteudo.js`, `js/pdf/caderno.js`, `js/epub/caderno.js` | A mesma montagem ganha o rótulo do tipo, os campos, o bloco monoespaçado das cifras (horizonte), a seção de notas e o índice por gênero. Nada é desenhado num formato só                                                                  | E02, E03           |
+| Recuperação a partir das páginas | `js/*/caderno-recuperar.js` (só lições)                                   | Ler também as notas e o tipo de cada lição, ou pôr esses dados na lista de perdas (`PERDAS`), com teste                                                                                                                                   | E02, E03           |
+| Telas                            | Cadernos abertos dentro de `ReviewScreen.js` (1172 linhas)                | Até o redesign: diálogos e painéis em `js/ui/` (como `cadernoEditar.js`), sem rota nova. Uma tela própria do Caderno só se o Prompt 43 decidir                                                                                            | E01–E03, depois 43 |
+| Conversão da v1                  | Não existe; `js/pdf/legacy.js` lê formatos antigos dos materiais          | Registro de migrações do Prompt 65 com a função pura v1 → v2 e os arquivos de referência                                                                                                                                                  | 65, 46             |
+| Biblioteca                       | ZIP só para baixar os arquivos de um Caderno                              | ZIP com vários Cadernos, aberto de uma vez, com o fflate que já existe                                                                                                                                                                    | Depois da E03      |
+| Porta de plataforma              | Não existe                                                                | `js/platform/` (Decisão 31c, Prompt 57). Os módulos novos são puros e não tocam em rede, então não precisam dela                                                                                                                          | 57                 |
+
+**Dependências externas:** as etapas E01 a E03 não precisam de nenhuma. A tipografia nova usa arquivos de fonte do próprio site (`font-src 'self'` já permite), não uma CDN. O KaTeX (Matemática, Decisão 60) e uma biblioteca de partituras ficam no horizonte.
+
+**Plataformas:** cada arquivo novo em `js/` ou `css/` entra em `ARQUIVOS_APP` (teste existente) e sobe a versão (Decisão 62), e quem tem o app instalado recebe a mudança pelo `sw.js`. Os módulos puros entram no pacote da extensão sem ajuste. As fontes entram no cache e no pacote. Nenhuma etapa proposta exige mudança na porta `js/platform/`.
+
+## Modelo de dados
+
+### Estrutura
+
+- **Caderno:** metadados de hoje + `tipo` + `revisao` (modo) + três seções: **lições** (sempre), **discografia** (só no tipo Discografia) e **notas** (opcional, depois das lições).
+- **Lição:** o esqueleto de hoje (id, título, datas, etapa) + `tipo` + `estudar` + `etiquetas` + `campos` do tipo + o **corpo** (`conteudo`), que continua sendo o pacote de `js/pdf/format.js`. É o corpo que as telas de estudo leem, então qualquer lição pode ser estudada, ouvida e lida com as camadas.
+- **Idioma (Decisão 64):** no tipo Idiomas, a Decisão 22 continua (um idioma-base para todas as lições). Nos outros tipos, cada lição tem o próprio idioma no `conteudo.idioma`, e o idioma do Caderno é só o padrão das lições novas.
+
+### Tipos
+
+| Tipo do Caderno (Decisão 55)               | Tipos de lição sugeridos                   | "Estudar" ao criar (Decisão 53b) | Campos próprios (proposta)                                        |
+| ------------------------------------------ | ------------------------------------------ | -------------------------------- | ----------------------------------------------------------------- |
+| Idiomas                                    | `palavras`, `frases`, `texto` (os de hoje) | marcada                          | nenhum (as origens dos Prompts 34 a 36 viram campos, ver abaixo)  |
+| Música                                     | `letra`, `cifra` (cifra ou tablatura)      | desmarcada                       | artista, música, álbum, ano; na cifra, tom, capotraste e afinação |
+| Discografia (modelo de Música, Decisão 56) | `letra`                                    | desmarcada                       | a estrutura da discografia fica no Caderno, não na lição          |
+| Poesia                                     | `poema`                                    | desmarcada                       | autor, obra, ano                                                  |
+| Roteiro                                    | `roteiro`                                  | desmarcada                       | obra ou projeto, cena                                             |
+| Livro                                      | `trecho`                                   | desmarcada                       | autor, livro, ano, capítulo, páginas                              |
+| Frases                                     | `frases`                                   | desmarcada                       | autor, fonte                                                      |
+| Anotações                                  | `anotacao`                                 | desmarcada                       | nenhum                                                            |
+
+- O corpo de `letra`, `cifra`, `poema`, `roteiro`, `trecho` e `anotacao` é um pacote de modo `texto`; o de `frases`, de modo `frases`. A cifra é desenhada inteira com letra de largura fixa (Decisão 55c). O roteiro reconhece as falas marcadas ("NOME: fala") por cálculo, sem campo novo.
+- **Caderno misto:** não há tipo "Misto". O Caderno tem um tipo principal, e qualquer lição pode ter outro tipo. "Misto" é calculado (lições de mais de um tipo) e aparece como marca, nunca gravado.
+  - **Consequências de permitir o misto:** o sumário do PDF e do EPUB mostra o tipo de cada lição; o valor inicial de "Estudar" vem do tipo do Caderno, não da lição; as palavras repetidas (Prompt 14) comparam só lições de estudo do mesmo idioma.
+  - **Se fosse um tipo só:** telas mais simples, mas trocar o tipo de uma lição exigiria outro Caderno, o que contraria a Decisão 55(a).
+- **Trocar o tipo** (Decisão 55d): os `campos` que o tipo novo não usa ficam guardados. O validador aceita qualquer campo do catálogo, de qualquer tipo. A E03 mede o efeito no tamanho do JSON.
+- **Etiquetas** (Decisão 55e): lista de textos livres por lição, sem repetição (maiúsculas e minúsculas não contam), com limite de quantidade e tamanho definido na E03.
+- **Origem dos materiais** (Decisão 55f): os campos de origem dos Prompts 34 a 36 (Artista e Música, Autor e Livro, Direção e Filme…) passam a ser `tipo` + `campos`, para não existirem duas listas de tipos.
+
+### Lado a lado: Caderno v1 de hoje, v1 com os campos opcionais e v2
+
+**v1 hoje** (resumo de `docs/FORMATO-CADERNO.md`):
+
+```jsonc
+{
+  "app": "aprendendo-palavras", "formato": "caderno", "versao": 1, "versaoConteudo": 3,
+  "id": "…", "titulo": "Inglês básico", "idioma": "en",
+  "dataCriacao": "2026-12-03", "dataAtualizacao": "2026-12-05", "ultimaRevisao": null,
+  "diasEstudo": ["2026-12-03"],
+  "sessoes": [
+    { "id": "…", "modo": "texto", "titulo": "Viagem", "dataCriacao": "2026-12-03", "horaCriacao": "18:56",
+      "dataRevisao": "2026-12-04", "etapaRevisao": 0, "conteudo": { /* pacote v3 */ } }
+  ]
+}
+```
+
+**v1 com os campos opcionais das etapas E01 a E03** (proposta; sem o campo, vale o valor entre parênteses, que é o comportamento de hoje):
+
+```jsonc
+{
+  "app": "aprendendo-palavras", "formato": "caderno", "versao": 1, "...": "metadados de hoje",
+  "tipo": "musica",                              // E03 (idiomas)
+  "revisao": { "modo": "intervalo", "dias": 15 }, // E01 (escada); modo: escada | intervalo | nenhum
+  "notasAtivas": true,                           // E02 (true)
+  "notas": [                                     // E02 ([])
+    { "id": "n1", "titulo": "Acordes difíceis", "markdown": "Ver [a letra](#licao:l7 \"Lição 3 · Yesterday\")",
+      "dataCriacao": "2026-12-12", "dataEdicao": "2026-12-14", "edicoes": 4 }
+  ],
+  "sessoes": [
+    { "id": "l7", "modo": "texto", "titulo": "Yesterday", "...": "datas e etapa de hoje",
+      "tipo": "letra",                           // E03 (igual ao modo)
+      "estudar": false,                          // E01 (true)
+      "etiquetas": ["violão", "anos 60"],        // E03 ([])
+      "campos": { "artista": "The Beatles", "musica": "Yesterday", "ano": 1965 }, // E03 ({})
+      "conteudo": { "tipo": "texto", "idioma": "en-GB", "texto": "…", "traducaoAlinhada": ["…"] } }
+  ]
+}
+```
+
+**Caderno de discografia** (depois da E03; estrutura do Caderno, Decisão 56):
+
+```jsonc
+"discografia": {
+  "artistas": [
+    { "id": "a1", "nome": "BTS", "genero": "K-pop",
+      "albuns": [
+        { "id": "b1", "titulo": "Map of the Soul: Persona", "ano": 2019,
+          "faixas": [
+            { "numero": 6, "titulo": "Mikrokosmos", "duracao": "3:44", "estrelas": 5,
+              "letra": { "id": "l9", "numero": 4, "titulo": "Letra da música: BTS — Mikrokosmos" } }
+          ] }
+      ] }
+  ]
+}
+```
+
+**v2 no formato final** (Prompt 46; proposta, nomes em inglês conforme a tabela do Prompt 16):
+
+```jsonc
+{
+  "app": "skillhnotes", "format": "notebook", "version": 2, "contentVersion": 4,
+  "type": "music", "review": { "mode": "interval", "days": 15 },
+  "notesEnabled": true, "notes": [ /* … */ ],
+  "lessons": [
+    { "id": "l7", "type": "lyrics", "mode": "text", "study": false, "tags": ["violão"],
+      "fields": { "artist": "The Beatles", "song": "Yesterday", "year": 1965 },
+      "reviewDate": null, "reviewStep": null, "content": { /* pacote v4 */ } }
+  ]
+}
+```
+
+### Links internos (Decisão 57f)
+
+- Nas notas, o link é um link Markdown comum, com o identificador no endereço e o número e o título no título do link: `[a letra](#licao:l7 "Lição 3 · Yesterday")` ou `[a nota](#nota:n1 "Acordes difíceis")`. Assim os três dados ficam num lugar só, e o texto continua legível fora do app.
+- Na discografia, a faixa guarda `{ id, numero, titulo }` da lição da letra.
+- O app resolve pelo `id`. Se ele não existir (a recuperação do Prompt 11 cria ids novos), procura pelo número e pelo título e regrava o link no próximo download. Sem nenhum dos dois, o link aparece como texto, com aviso.
+- O PDF e o EPUB mostram o número e o título no texto do link, para a recuperação refazer o link a partir da página.
+
+### O que entra no formato final e o que pode vir depois
+
+| Entra antes do Prompt 46, como campo opcional da v1, e fica obrigatório (com valor explícito) na v2                                                                                                                                                                  | Pode entrar depois do 46, como campo opcional                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tipo` do Caderno e da lição, `revisao`, `estudar`, `etiquetas`, `campos`, `notasAtivas` e `notas`, a estrutura da `discografia`, várias traduções por linha (Prompt 39, Decisão 59) e os campos opcionais já previstos para a v1 (Prompts 28, 29, 34 a 37, 39 e 40) | estilo e "Por que estou estudando" (75), meta (81), pausas (83), posição do último estudo (85), histórico de revisões (67), parâmetros do FSRS (70), modelos criados pela pessoa e mídias (horizonte) |
+
+- **Mudanças só da v2** (proposta para o 46): `dataRevisao` e `etapaRevisao` aceitam `null` numa lição que nunca foi marcada para estudar; um Caderno de Anotações pode ter zero lições quando tem notas (a v1 exige pelo menos uma lição, então as etapas E01 a E03 continuam com essa regra).
+- **Várias traduções por linha:** na v1, o pacote ganha um campo opcional com as traduções além da primeira (`traducoesAdicionais: [{ idioma, linhas }]`); na v2, as duas se juntam numa lista só (`translations`).
+- **Campos desconhecidos depois do 46** (para o Prompt 65 decidir): hoje, um app mais antigo descarta em silêncio o campo que não conhece, e o arquivo baixado de novo perde o dado. Proposta: o Caderno v2 leva um número de revisão do formato, e o app recusa, com o aviso "Atualize o app", um arquivo com revisão maior que a dele, em vez de descartar.
+
+### Compatibilidade (Decisão 51)
+
+- Até o 46: só campos opcionais, sem migração e sem leitura de outra versão (regra do `CLAUDE.md`). Um app 3.x antigo, ainda no cache de alguém, abre o arquivo novo e descarta os campos novos: é o mesmo risco de qualquer campo opcional e se resolve pela atualização do `sw.js`.
+- No 46: o Caderno v1 é convertido para a v2 por função pura do registro de migrações do Prompt 65, com arquivos de referência. A conversão preenche `tipo: idiomas`, `revisao: escada`, `estudar: true` em todas as lições (Decisões 51 e 53), `notasAtivas` e os nomes novos, e converte também os pacotes v3 **dentro** das lições, mesmo que os pacotes avulsos não sejam migrados.
+- Os PDFs, EPUBs e JSONs de progresso avulsos da versão 3 não são convertidos (Decisão 5).
+
+### Imagens e mídias (Decisões 61b e 49d)
+
+Só a imagem da capa, como hoje: data URL do aparelho, até 2 MB. Imagens nas lições e nas notas e mídias dentro do Caderno ficam no horizonte, sem campo reservado. Quando um ciclo 05 abrir o tema, as duas opções a comparar são data URL dentro do JSON (com limite) ou um pacote ZIP com a pasta de mídias; as duas sem URL externa.
+
+## Direção visual
+
+Insumo do Prompt 43 (redesign), a partir de `prompts/planejamento/contexto/04-identidade-visual.md` e das capturas do app atual (claro e escuro, computador e celular). Nada aqui muda o CSS antes do 43.
+
+**Conceito:** uma biblioteca particular contemporânea. O único elemento marcante é o **marcador de livro**, uma fita vinho com a ponta em V: aparece no ícone do app, no Caderno aberto, na lição marcada para estudar e no item ativo da navegação. O resto fica quieto: neutros quentes, pouca sombra, nenhum gradiente.
+
+### Paleta sobre os tokens de `css/base.css`
+
+Contraste medido com a fórmula do WCAG; todo texto pequeno fica acima de 4,5:1.
+
+| Token                              | Claro (marfim)                               | Escuro (carvão)                         | Observação                                                      |
+| ---------------------------------- | -------------------------------------------- | --------------------------------------- | --------------------------------------------------------------- |
+| `--fundo-app`                      | `#EFEBE3`                                    | `#171719`                               | sem os gradientes radiais de hoje                               |
+| `--superficie`                     | `#FBF9F5`                                    | `#1F1E21`                               |                                                                 |
+| `--superficie-2`                   | `#F4F0E8`                                    | `#29272B` (grafite)                     |                                                                 |
+| `--superficie-3`                   | `#E5E0D6` (marfim)                           | `#332F35`                               |                                                                 |
+| `--borda` / `--borda-forte`        | `#D9D2C5` / `#BFB6A6`                        | `#3A363C` / `#4D4850`                   |                                                                 |
+| `--texto`                          | `#1F1D21`                                    | `#E5E0D6`                               | 15,9:1 / 12,6:1                                                 |
+| `--texto-2`                        | `#4A4549`                                    | `#C2BBB0`                               | 8,9:1 / 8,7:1                                                   |
+| `--texto-3`                        | `#605A5E`                                    | `#A39C91`                               | ≥ 4,8:1 em todas as superfícies                                 |
+| `--primaria` (vinho)               | `#542D3B`                                    | `#7A4458`                               | botão com texto marfim: 11,0:1 / 6,6:1                          |
+| `--primaria-hover`                 | `#43222F`                                    | `#8A5065`                               |                                                                 |
+| `--primaria-suave`                 | `#EFE3E7`                                    | `rgba(122, 68, 88, 0.25)`               |                                                                 |
+| `--primaria-texto` (links)         | `#6E3A4D`                                    | `#D9A9B8`                               | 8,4:1 / 8,2:1                                                   |
+| `--acento` (novo, dourado)         | `#B49A68`                                    | `#B49A68`                               | só traço, fita e indicador; no claro, nunca texto (2,6:1)       |
+| `--acento-texto` (novo)            | `#7A6334`                                    | `#C9B07E`                               | quando o dourado precisa ser texto                              |
+| sucesso (texto / suave)            | `#2F6B4F` / `#E1EEE6`                        | `#86C9A4` / `rgba(134, 201, 164, 0.14)` |                                                                 |
+| aviso                              | `#7A4F0E` / `#F6EBD3`                        | `#E3C27A` / `rgba(227, 194, 122, 0.14)` |                                                                 |
+| perigo                             | `#9E2F29` / `#F7E3E0`                        | `#EFA59C` / `rgba(239, 165, 156, 0.14)` |                                                                 |
+| info                               | `#2E5A73` / `#E4EEF2`                        | `#9CC6DB` / `rgba(156, 198, 219, 0.14)` |                                                                 |
+| `--flashcard`                      | `#542D3B` liso, com fio dourado de 1 px      | `#3A2530` liso, com fio dourado         | sai o gradiente violeta e azul                                  |
+| `--destaque-leitura`               | `#F1E2B8`                                    | `rgba(180, 154, 104, 0.28)`             |                                                                 |
+| `--sombra-foco`                    | anel de 2 px vinho com 2 px de folga (9,7:1) | anel dourado (6,6:1)                    | o foco atual é um halo violeta translúcido                      |
+| `--raio` / `--raio-grande`         | 10 px / 14 px                                | igual                                   | hoje 14 / 20 px                                                 |
+| `theme_color` e `background_color` | `#542D3B` / `#EFEBE3`                        | —                                       | no `manifest.json` e no `<meta name="theme-color">` (Prompt 46) |
+
+Os estados desabilitados usam `--texto-3` sobre `--superficie-3`, sem depender só da cor (o cursor e o atributo `disabled` continuam). Os temas seguem a preferência do sistema ao abrir, como hoje, com o botão para trocar.
+
+### Tipografia
+
+- **Títulos:** Spectral (licença OFL), em 600, servida de `fonts/` como a fonte das bandeiras, só latim e cirílico, duas espessuras (cerca de 80 KB no cache). Literária e sóbria, feita para tela.
+- **Corpo:** a pilha do sistema de hoje (`system-ui`…). Ela cobre japonês, chinês, coreano e russo sem peso nenhum, o que importa para os 8 idiomas e para o uso sem rede.
+- **Japonês e chinês na interface:** os títulos caem na pilha sem serifa do sistema (`:lang(ja)`, `:lang(zh)`), para não misturar uma serifa latina com ideogramas.
+- **Monoespaçada:** `ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace` só nas cifras, tablaturas e no Markdown de código.
+- **Escala:** 1,25 (16, 20, 25, 31 px), títulos em 600 (hoje 800), corpo com altura de linha 1,55 e linhas de leitura com até 70 caracteres.
+- O PDF continua com as fontes do jsPDF; fonte própria nos arquivos baixados é assunto do Prompt 75 (estilo).
+
+### Ícones
+
+- Um conjunto só de ícones de traço em SVG (grade de 24 px, traço de 1,5 px, `currentColor`), dentro do repositório, sem CDN. Os emojis de hoje (🎧 💬 📖 📂 💾 💜) saem da interface; as bandeiras continuam.
+- Um ícone por tipo de Caderno: Idiomas (balão com letras), Música (nota), Discografia (disco), Poesia (pena), Roteiro (folhas com fala), Livro (livro aberto), Frases (aspas), Anotações (folha com dobra).
+- O símbolo do app: livro fechado com a fita do marcador. A mão em silêncio do documento de identidade fica de fora: não se reconhece a 16 px.
+- Os blocos coloridos com gradiente dos cartões de modo saem; o ícone fica em `--texto-2`, e o item ativo em vinho.
+
+### Só ajuste de estilo × mudança estrutural
+
+| Só estilo (tokens e regras de CSS)                                                                                                                                                                                       | Estrutural (HTML, JS, arquivos novos)                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cores claro e escuro, fundo sem gradiente, sombras, raios, foco, flashcard, peso dos títulos; o texto de destaque da tela inicial em caixa normal; o fio colorido à esquerda dos cartões de modo trocado pelo tom neutro | Ícones SVG no lugar dos emojis; fonte Spectral (arquivos em `fonts/`, `ARQUIVOS_APP`); ícone e logo do app (Prompt 46); marca do tipo de Caderno e de "Estudar" (depende da E01 e da E03); editor das notas (E02); tela inicial organizada pelos Cadernos, e não pelos três modos (decisão do 43) |
+
+O que fica: o tema que segue o sistema, a navegação inferior no celular, o `prefers-reduced-motion`, o link "Pular", o rodapé com a versão, o bloco de apoio com os QR codes num fundo claro também no escuro.
+
+## Horizonte
+
+Etapas prováveis depois das primeiras, sem prompt. Cada ciclo 05 decide o que vira etapa.
+
+- Discografia: estrutura, telas e índice por gênero no PDF e no EPUB, e o tipo Discografia na escolha ao criar (Decisão 56).
+- Cifra e tablatura: o tipo de lição `cifra`, com o bloco de letra de largura fixa no app, no PDF e no EPUB e os campos tom, capotraste e afinação (Decisão 55c; saiu da E03 no planejamento 04 para ela caber num PR).
+- Links a partir das lições e links externos nas notas, se a pessoa pedir (a E02 faz só links internos a partir das notas).
+- Revisão dos materiais com origem (Prompts 34 a 36) sobre os tipos da E03 (Decisão 55f), no ciclo 05 depois da E03.
+- Biblioteca de Cadernos em ZIP, com o limite decidido por teste no celular (Decisão 58).
+- Dois Cadernos lado a lado, depois do redesign (Decisão 58).
+- Tailandês com a romanização da pessoa e laosiano como tradução, dentro dos Prompts 38 e 39 (Decisão 59).
+- Modo FSRS ao lado da escada e do intervalo fixo, se a prova de conceito aprovar (Prompts 69 e 70, Decisão 53).
+- Organização em blocos, como no Notion (Decisão 49d).
+- Páginas dentro de páginas e links entre Cadernos diferentes (Decisões 49d e 57).
+- Modelos de Caderno criados pela pessoa (Decisões 49d e 55b).
+- Editor Markdown completo (Decisões 49d e 57).
+- Partituras e metrônomo (Decisões 49d e 55c).
+- Caderno de Matemática e Exatas, com LaTeX e calculadora (Decisão 60).
+- Imagens e mídias dentro do Caderno (Decisões 49d e 61b).
+
+## Próximas etapas
+
+Escritas pelo planejamento 04 em 10/12/2026 (relatório em [prompts/planejamento/saidas/04-etapas.md](prompts/planejamento/saidas/04-etapas.md)). A posição na lista do [prompts/README.md](prompts/README.md) é a ordem. Cada ciclo 05 confere a próxima etapa antes de ela começar e pode ajustá-la.
+
+| Etapa                                                                                                          | Entra na fila              | Entrega                                                                                                                                                                             | Hipótese ou valor                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [E01](prompts/E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md) — Modo de revisão e "Estudar esta lição" | Bloco B, entre o 19 e o 20 | Campos `revisao` e `estudar`, módulo puro do modo, fila e marcas que os respeitam, exibição no app, no PDF e no EPUB e recuperação. Sem controle para mudar os campos (Decisão 53e) | Testa a hipótese mais arriscada: um campo opcional atravessa validador, JSON, PDF, EPUB e recuperação sem se perder |
+| [E02](prompts/E02-notas-pessoais-markdown-e-links-internos.md) — Notas, Markdown e links internos              | Bloco B, depois do 26      | Seção de notas, renderizador próprio, editor com barra, links internos a partir das notas, PDF e EPUB, recuperação                                                                  | Organizar o que se aprende (Decisão 50); mede o custo do Markdown no PDF                                            |
+| [E03](prompts/E03-tipos-de-caderno-e-de-licao.md) — Tipos de Caderno e de lição                                | Bloco B, depois da E02     | Catálogo, `tipo`, `campos`, `etiquetas`, idioma por lição fora de Idiomas, escolha do tipo e do modo ao criar, PDF e EPUB, recuperação, tamanho do JSON medido                      | Abre o app para música, poesia, roteiro, livro, frases e anotações sem apps paralelos (princípio 3)                 |
+
+**Por que esta ordem:** a E01 vem antes do 20 para o registro da revisão já nascer usando o modo do Caderno; não precisa do `novaVersaoCaderno`, porque não edita nem gera download novo. A E02 e a E03 vêm depois do Gerenciar (24 a 26), que passa a conhecer os campos novos, e a E03 depende da E01 (valor inicial de "Estudar") e alcança a E02 (notas em todos os tipos). Os controles para trocar o modo e marcar a lição ficam no Gerenciar (24 a 26), e a escolha do modo ao criar, na E03.
+
+### Critérios gerais de conclusão de uma etapa
+
+Valem para toda etapa E, além dos critérios de aceitação de cada prompt:
+
+- `npm run check` passa, e a cobertura não cai.
+- O app continua abrindo os Cadernos que deveria abrir: os de hoje, sem os campos novos, se comportam como antes, e a ida e volta JSON → PDF/EPUB → reabrir é idêntica com e sem os campos.
+- Conferência no navegador: tema claro, tema escuro e celular.
+- Documentação técnica e formato atualizados (`docs/ARQUITETURA.md` e o `docs/FORMATO-*.md` correspondente) e a entrada no CHANGELOG.
+- O aprendizado fica registrado no ciclo 05, no "Diário de aprendizado" abaixo.
+
+## Diário de aprendizado
+
+_Preenchido pelos ciclos 05._

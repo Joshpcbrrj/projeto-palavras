@@ -1,6 +1,6 @@
 # PLANEJAMENTO 04 — Primeiras etapas: escrever os prompts E01 a E03
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: escolher e escrever só as próximas 2 ou 3 etapas pequenas de implementação e encaixá-las na fila. Não escrever prompts para o horizonte inteiro nem renumerar a fila 14–89. Arquivos que este prompt grava: prompts/E01-*.md a E03-*.md, prompts/README.md, PLANO-EVOLUCAO.md, os prompts existentes diretamente afetados (por exemplo, 43 e 46) e prompts/planejamento/saidas/04-etapas.md.
