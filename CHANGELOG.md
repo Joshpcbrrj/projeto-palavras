@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.24.12] - 2026-12-10
+
+### Documentação
+
+- Rodada de planejamento: os prompts 01 a 05 incorporam os critérios do pacote de auditoria geral (Prompts 00 a 07, 12/2026), dentro da Decisão 48. O README do planejamento ganha a seção "Fontes e confiabilidade", com a ordem de autoridade das fontes, os endereços do Notion (incluindo a Metodologia e o Manual), a regra de confirmar o acesso e uma lista única de situações. O 01 passa a contar a fila (76 prompts pendentes, de 14 a 89), avaliar cada plataforma separada, levantar onde o nome antigo aparece, comparar o Notion com a cópia de 07/12 e avaliar o processo pelas sete fases. O 02 ganha a tabela de avaliação das ideias e as perguntas C9 (versão do lançamento) e C10 (Notion e repositório). O 03, o 04 e o 05 ganham caderno misto, efeito nas plataformas, rastreabilidade, paradas, critérios para conferir os prompts antigos, auditoria de fim de rodada e a atualização do Notion só com autorização.
+
 ## [3.24.11] - 2026-12-07
 
 ### Documentação

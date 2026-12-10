@@ -3,7 +3,7 @@
 Prompt que se repete: executar depois do merge de cada etapa E0N (e, se o dono quiser, antes de cada prompt da fila 14–89). Não tem caixa "Feito"; cada execução fica registrada no "Diário de aprendizado" do PLANO-EVOLUCAO.md.
 
 ```txt
-Escopo: validar a etapa que acabou de ser mesclada, registrar o aprendizado e deixar pronta só a próxima etapa. Sem código. Arquivos que este prompt grava: PLANO-EVOLUCAO.md, o próximo prompt (novo E0N ou ajuste do próximo prompt da fila), prompts/README.md, DECISOES.md se o dono decidir algo e, se preciso, CLAUDE.md.
+Escopo: validar a etapa que acabou de ser mesclada, registrar o aprendizado e deixar pronta só a próxima etapa. Sem código. Arquivos que este prompt grava: PLANO-EVOLUCAO.md, o próximo prompt (novo E0N ou ajuste do próximo prompt da fila), prompts/README.md, DECISOES.md se o dono decidir algo, se preciso CLAUDE.md e, só com autorização, a página do plano no Notion (passo 4).
 
 Contexto: SkillHNotes (Decisão 47), desenvolvimento iterativo (Decisão 48). Ler a seção "Próximas etapas" e o "Diário de aprendizado" do PLANO-EVOLUCAO.md para saber qual etapa acabou.
 
@@ -21,8 +21,12 @@ No "Diário de aprendizado" do PLANO-EVOLUCAO.md, uma entrada com data, etapa, v
 ## 3. Replanejar
 - Reavaliar "Próximas etapas" e "Horizonte" com o que se aprendeu: manter, juntar, dividir, adiar ou descartar. Mudança de escopo ou de prioridade é decisão do dono: perguntar antes.
 - Manter sempre de 2 a 3 etapas detalhadas à frente: escrever o próximo E0N se faltar (no formato do prompt 04, passo 3) ou ajustar o próximo prompt da fila existente se ele for o próximo a rodar.
-- Se o próximo da fila for um prompt antigo (14–89), conferir com um subagente Explore se ele ainda bate com o código e com as decisões novas, e ajustar só ele.
+- Se o próximo da fila for um prompt antigo (14–89), conferir com um subagente Explore, partindo da classificação sugerida em saidas/01-diagnostico.md: o objetivo ainda vale; a funcionalidade já existe (situação por categoria do README do planejamento); outro prompt já cobre; respeita as decisões novas; o escopo cabe num PR; as dependências estão prontas; os critérios são verificáveis; diz quando parar. Classificar (manter, revisar, dividir, juntar, mover, substituir, descartar, aguardar decisão) e ajustar só ele. Descartar, juntar ou mover é decisão do dono: perguntar antes.
 - Atualizar a lista "Ordem" do prompts/README.md.
+- Fim de rodada (antes do 56, do 64 ou depois de uma mudança de arquitetura): em vez de replanejar só a próxima etapa, fazer uma auditoria do que mudou desde a última (Metodologia, seção 5): etapas feitas, decisões que mudaram, prompts que perderam validade, tarefas novas. Não repetir o 01 inteiro.
+
+## 4. Notion (só com autorização)
+Se o dono pedir, depois do merge e conforme a decisão C10 do 02, atualizar a página do Plano de Desenvolvimento no Notion (endereço no README do planejamento) com o estado: decisões novas, etapas feitas, próximas etapas. Mostrar o texto antes de gravar. Sem autorização, registrar no relatório o que o Notion deixou de refletir.
 
 ## Validação
 `npm run check`. O PLANO-EVOLUCAO.md tem a entrada nova no diário, e a próxima etapa tem um prompt pronto, com caminhos reais.
@@ -33,5 +37,5 @@ No "Diário de aprendizado" do PLANO-EVOLUCAO.md, uma entrada com data, etapa, v
 - Abrir PR com o template. Não fazer push sem autorização.
 
 ## Relatório final
-Resultado da validação (com números), aprendizado em três linhas, o que mudou no plano e qual prompt executar em seguida.
+Resultado da validação (com números), aprendizado em três linhas, o que mudou no plano, se o Notion foi atualizado (ou o que ficou desatualizado nele) e qual prompt executar em seguida.
 ```
