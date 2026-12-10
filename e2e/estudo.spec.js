@@ -4,6 +4,7 @@ import {
   encerrarEstudo,
   estudarPalavras,
   expect,
+  iniciarEstudo,
   test,
   verificarAcessibilidade,
 } from './apoio.js';
@@ -37,12 +38,7 @@ test('estuda as frases de um texto', async ({ page }) => {
 
   await page.click('#btnEstudarFrases');
   await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
-  await page.click('.mais-opcoes__titulo');
-  await page.locator('#cfgAudio').uncheck({ force: true });
-  await page.locator('#cfgEmbaralhar').uncheck({ force: true });
-  await page.click('#btnIniciar');
-  await expect(page.locator('#flashcardTexto')).toContainText('The sun rises early');
-  await page.click('#btnPausar');
+  await iniciarEstudo(page, 'The sun rises early');
   await page.click('#btnProximo');
   await expect(page.locator('#flashcardTexto')).toContainText('Birds sing in the garden');
 });

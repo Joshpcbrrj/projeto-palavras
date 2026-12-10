@@ -20,8 +20,19 @@ export const test = base.extend({
   /** Mensagens de console que o teste espera (por exemplo, falhas de rede sem conexão). */
   errosEsperados: [[], { option: true }],
 
-  page: async ({ page, soVozPortugues, errosEsperados }, use) => {
+  page: async ({ page, browserName, soVozPortugues, errosEsperados }, use) => {
     const problemas = [];
+    if (browserName === 'firefox') {
+      // Defeito do Firefox (Playwright 1.65.2): depois de abrir um arquivo na tela Revisar,
+      // ler `ariaLabelledByElements` da seção de apoio derruba a página. O app não usa essa
+      // API, mas o axe usa para resolver `aria-labelledby`. Sem as propriedades, o axe lê os
+      // atributos `aria-*`, com o mesmo resultado. Rever ao atualizar o Playwright.
+      await page.addInitScript(() => {
+        for (const nome of Object.getOwnPropertyNames(Element.prototype)) {
+          if (/^aria\w+Elements?$/.test(nome)) delete Element.prototype[nome];
+        }
+      });
+    }
     await page.addInitScript((soVozPortugues) => {
       // O tradutor embutido do Chromium baixa pacotes de idioma: fica fora dos testes,
       // como no Firefox e no Safari. A tradução precisa de rede (limite da Decisão 54).
@@ -145,28 +156,47 @@ export function pacoteDoEpub(bytes) {
 }
 
 /**
- * Estuda uma lista de palavras até o fim da sessão, com o áudio automático desligado
- * (a voz depende do sistema) e a ordem fixa.
- * @param {import('@playwright/test').Page} page
- * @param {{ audio?: boolean }} [opcoes]
+ * Liga ou desliga um alternador (checkbox ou rádio) pelo rótulo, como uma pessoa faria: o
+ * `<input>` fica escondido atrás do desenho do alternador.
  */
-export async function estudarPalavras(page, palavras = PALAVRAS, { audio = false } = {}) {
+export async function alternar(page, seletor, ligado) {
+  const campo = page.locator(seletor);
+  if ((await campo.isChecked()) !== ligado) {
+    const id = await campo.getAttribute('id');
+    await page
+      .locator(id ? `label[for="${id}"]` : `label:has(${seletor})`)
+      .first()
+      .click();
+  }
+  await expect(campo).toBeChecked({ checked: ligado });
+}
+
+/**
+ * Na configuração do estudo: desliga o áudio automático (a voz depende do sistema) e a
+ * ordem aleatória, começa e pausa a sessão no primeiro cartão.
+ */
+export async function iniciarEstudo(page, primeiro) {
+  await page.click('.mais-opcoes__titulo');
+  await alternar(page, '#cfgAudio', false);
+  await alternar(page, '#cfgEmbaralhar', false);
+  await page.click('#btnIniciar');
+  await expect(page.locator('#flashcardTexto')).toContainText(primeiro, { ignoreCase: true });
+  // Sem pausa, a sessão avança sozinha a cada 2 s e corre contra os cliques do teste.
+  await page.click('#btnPausar');
+}
+
+/** Estuda uma lista de palavras em inglês, com a sessão pausada no primeiro cartão. */
+export async function estudarPalavras(page, palavras = PALAVRAS) {
   await abrir(page, 'palavras');
   await page.fill('#textoEntrada', palavras.join('\n'));
   await page.click('#btnContinuar');
   await page.selectOption('#cfgIdioma', 'en-US');
-  await page.click('.mais-opcoes__titulo');
-  if (!audio) await page.locator('#cfgAudio').uncheck({ force: true });
-  await page.locator('#cfgEmbaralhar').uncheck({ force: true });
-  await page.click('#btnIniciar');
-  await expect(page.locator('#flashcardTexto')).toContainText(palavras[0], { ignoreCase: true });
-  // Sem pausa, a sessão avança sozinha a cada 2 s e corre contra os cliques do teste.
-  await page.click('#btnPausar');
+  await iniciarEstudo(page, palavras[0]);
 }
 
 /** Encerra a sessão de estudo e marca "todos" os itens para os arquivos exportados. */
 export async function encerrarEstudo(page) {
   await page.click('#btnEncerrar');
   await expect(page.getByRole('heading', { name: 'Sessão encerrada' })).toBeVisible();
-  await page.locator('input[type=radio][value=todos]').check({ force: true });
+  await alternar(page, 'input[type=radio][value=todos]', true);
 }

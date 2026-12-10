@@ -117,13 +117,18 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}-${{ matrix.navegador }}
 
+      # Uma segunda tentativa: às vezes o espelho do Ubuntu do runner não responde ao apt.
       - name: Instalar o navegador
         if: steps.cache-navegador.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps ${{ matrix.navegador }}
+        run: |
+          npx playwright install --with-deps ${{ matrix.navegador }} ||
+            { sleep 20; npx playwright install --with-deps ${{ matrix.navegador }}; }
 
       - name: Instalar as dependências do sistema do navegador
         if: steps.cache-navegador.outputs.cache-hit == 'true'
-        run: npx playwright install-deps ${{ matrix.navegador }}
+        run: |
+          npx playwright install-deps ${{ matrix.navegador }} ||
+            { sleep 20; npx playwright install-deps ${{ matrix.navegador }}; }
 
       - name: Testes de ponta a ponta
         run: npx playwright test --project=${{ matrix.navegador }} --project=${{ matrix.navegador }}-celular
