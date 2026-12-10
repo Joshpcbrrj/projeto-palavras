@@ -118,4 +118,17 @@ describe('utilitários do DOM', () => {
     novoScript.onload();
     await expect(novaTentativa).resolves.toBeUndefined();
   });
+
+  test('aplica a integridade (SRI) só quando ela é informada', async () => {
+    const anexar = vi.spyOn(document.head, 'appendChild');
+    const comHash = carregarScript('https://cdn.example.test/sri.js', 'sha384-abc');
+    const semHash = carregarScript('https://cdn.example.test/sem-sri.js');
+    const [scriptComHash, scriptSemHash] = anexar.mock.calls.map(([script]) => script);
+    expect(scriptComHash.getAttribute('integrity')).toBe('sha384-abc');
+    expect(scriptComHash.crossOrigin).toBe('anonymous');
+    expect(scriptSemHash.hasAttribute('integrity')).toBe(false);
+    scriptComHash.onload();
+    scriptSemHash.onload();
+    await expect(Promise.all([comHash, semHash])).resolves.toEqual([undefined, undefined]);
+  });
 });

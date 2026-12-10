@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.25.1',
+  versao: '3.25.2',
 });
 
 export const TIPOS = Object.freeze({
@@ -103,6 +103,17 @@ export const CDN = Object.freeze({
   kokoro: 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm',
   lame: 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm',
   fflate: 'https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js',
+});
+
+/**
+ * Integridade (SRI) das bibliotecas carregadas por `<script>`: o navegador recusa o arquivo
+ * se a CDN entregar outro conteúdo. O worker do pdf.js e os módulos ES (`import()`) não
+ * aceitam `integrity`. O hash do jsPDF é conferido contra o pacote npm em
+ * tests/project.test.js; ao trocar a versão de uma biblioteca, trocar o hash junto.
+ */
+export const CDN_INTEGRIDADE = Object.freeze({
+  jsPDF: 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3',
+  pdfjs: 'sha384-uLiAv4VcjM5H2Jsqzl8EajEaxPugj1CIzQaCjQ8c5//vC+elhxO5pZfXGxoLQi1W',
 });
 
 /** Níveis de compreensão usados na criação de textos (com o equivalente no QECR/CEFR). */

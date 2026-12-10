@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.25.2] - 2026-12-10
+
+### Segurança
+
+- Integridade (SRI) nas bibliotecas carregadas por `<script>`: o jsPDF e o pdf.js levam o hash `sha384` em `CDN_INTEGRIDADE` (`js/config.js`), e o navegador recusa o arquivo se a CDN entregar outro conteúdo. O hash do jsPDF é conferido contra o pacote npm nos testes.
+- CI (Prompt 17): CodeQL para JavaScript e para os workflows (em PR, no push para a `main` e toda semana), revisão de dependências em cada PR (falha com vulnerabilidade alta ou crítica) e lint dos workflows (actionlint).
+- Teste das bibliotecas da CDN: toda entrada do objeto `CDN` tem a mesma versão exata nas devDependencies (jsPDF, fflate e lamejs, que passa a ter versão fixa) ou está na lista das que não têm par, com o motivo (kokoro; pdf.js até o Prompt 23).
+
+### Alterado
+
+- Cobertura em cada PR: o Codecov recebe a cobertura também nos pull requests e comenta o resumo; o `codecov.yml` pede 100% das linhas novas e não deixa o total cair mais que 0,5 ponto. A CI cancela a execução anterior de um PR a cada push e tem tempo-limite em todos os jobs.
+
 ## [3.25.1] - 2026-12-10
 
 ### Alterado

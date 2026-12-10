@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({ carregarScript: vi.fn() }));
 vi.mock('../js/core/dom.js', () => ({ carregarScript: mocks.carregarScript }));
 
 const { obterJsPDF, obterPdfJs } = await import('../js/pdf/libs.js');
+const { CDN, CDN_INTEGRIDADE } = await import('../js/config.js');
 
 afterEach(() => {
   delete globalThis.jspdf;
@@ -32,7 +33,7 @@ describe('carregamento sob demanda das bibliotecas PDF', () => {
       globalThis.jspdf = { jsPDF: JsPDF };
     });
     await expect(obterJsPDF()).resolves.toBe(JsPDF);
-    expect(mocks.carregarScript).toHaveBeenCalledOnce();
+    expect(mocks.carregarScript).toHaveBeenCalledExactlyOnceWith(CDN.jsPDF, CDN_INTEGRIDADE.jsPDF);
 
     delete globalThis.jspdf;
     mocks.carregarScript.mockRejectedValueOnce(new Error('offline'));
@@ -57,7 +58,7 @@ describe('carregamento sob demanda das bibliotecas PDF', () => {
       globalThis.pdfjsLib = pdfjs;
     });
     await expect(obterPdfJs()).resolves.toBe(pdfjs);
-    expect(mocks.carregarScript).toHaveBeenCalledOnce();
+    expect(mocks.carregarScript).toHaveBeenCalledExactlyOnceWith(CDN.pdfjs, CDN_INTEGRIDADE.pdfjs);
 
     delete globalThis.pdfjsLib;
     mocks.carregarScript.mockResolvedValueOnce(undefined);

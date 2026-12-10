@@ -9,10 +9,17 @@ on:
 permissions:
   contents: read
 
+# Um push novo no PR cancela a execução anterior; na main, cada push roda até o fim.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verificar:
+    # Este nome é exigido pelo ruleset "Proteger a main": não mudar sem avisar o dono do projeto.
     name: Lint, formatação e testes (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -49,9 +56,10 @@ jobs:
 
   publicar-cobertura:
     name: Publicar cobertura no Codecov
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Na main (base de comparação) e em cada PR (comentário com a cobertura das linhas novas).
     needs: verificar
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       id-token: write
@@ -70,5 +78,37 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           files: coverage/lcov.info
-          use_oidc: true
+          # PRs vindos de fork não recebem o token OIDC: o Codecov aceita o envio sem token
+          # em repositório público.
+          use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
           fail_ci_if_error: false
+
+  revisar-dependencias:
+    name: Revisão de dependências
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Recusar dependências com vulnerabilidade alta ou crítica
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
+  lint-workflows:
+    name: Lint dos workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Conferir .github/workflows com o actionlint
+        shell: bash
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color

@@ -132,6 +132,8 @@ A síntese roda no Worker e seleciona WebGPU quando há adaptador disponível, u
 
 `index.html` define a Content Security Policy. Ela permite os scripts locais e as CDNs utilizadas; não autoriza chamadas ao Gemini ou à Wikipédia. O script inline de tema é liberado por hash, verificado em `tests/project.test.js`.
 
+As bibliotecas da CDN têm a versão fixa na URL (`CDN`, em `js/config.js`). As carregadas por `<script>` (jsPDF e pdf.js, por `carregarScript` em `js/core/dom.js`) levam o hash de integridade (SRI) de `CDN_INTEGRIDADE`, e o navegador recusa o arquivo se a CDN entregar outro conteúdo; o service worker guarda essas bibliotecas em modo CORS, o que mantém a conferência do hash. O worker do pdf.js e os módulos ES carregados por `import()` (fflate, lamejs e Kokoro) não aceitam `integrity`. `tests/project.test.js` confere que cada entrada de `CDN` tem a mesma versão exata nas devDependencies, onde o Dependabot e a revisão de dependências a acompanham, ou está na lista das que não têm par, com o motivo (Kokoro; pdf.js até o Prompt 23), e confere o hash do jsPDF contra o pacote npm.
+
 Ao alterar os arquivos estáticos, atualize a versão do service worker. Mantenha `package.json`, `js/config.js` e `sw.js` sincronizados; um teste de integridade verifica a igualdade.
 
 ## Testes
@@ -141,5 +143,6 @@ Ao alterar os arquivos estáticos, atualize a versão do service worker. Mantenh
 - `vitest.config.js` aplica os limites globais (instruções e linhas 98%, funções e ramificações 97%) e 100% em `js/study/` e `js/pdf/format.js`: um ramo novo sem teste nesses módulos quebra a validação.
 - A suíte roda em `vmThreads` (um jsdom por worker), salvo os testes que importam o pacote `jsdom` direto, que rodam no pool `threads` (no Node 22, o `require` do jsdom não carrega dentro da VM um módulo ESM de uma dependência dele; a lista fica em `vitest.config.js`). `tests/setup.js` instala o `crypto.subtle` do Node e desmonta, depois de cada teste, as telas montadas com `montarTela` (`tests/helpers/telas.js`).
 - O pre-commit (Husky e lint-staged) roda ESLint, Prettier e `vitest related --run`, só com os testes ligados aos arquivos alterados. A suíte inteira roda no `npm run check` e na CI.
+- A CI (`.github/workflows/ci.yml`) roda lint, formatação e testes no Node 22 e no 24, envia a cobertura ao Codecov na `main` e em cada PR (`codecov.yml`: 100% das linhas novas, total sem cair mais que 0,5 ponto), revisa as dependências do PR (falha em vulnerabilidade alta ou crítica) e passa o actionlint nos workflows. O CodeQL (`.github/workflows/codeql.yml`) analisa o JavaScript e os workflows em PR, no push para a `main` e toda semana.
 
 Os testes com APIs de voz usam implementações simuladas; disponibilidade e qualidade de voz ainda devem ser verificadas nos navegadores e dispositivos de destino.

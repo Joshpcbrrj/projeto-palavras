@@ -21,6 +21,7 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 - `npm test`: testes com Vitest (`tests/`).
 - `npm run check`: lint, formatação e testes com cobertura. É a validação padrão antes de qualquer commit ou PR.
 - `npm run test:coverage`: testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`.
+- CI de cada PR (Prompt 17): lint, formatação e testes no Node 22 e no 24; Codecov com meta de 100% das linhas novas e o total sem cair mais que 0,5 ponto (`codecov.yml`); CodeQL (workflow próprio, `codeql.yml`); revisão de dependências (falha em vulnerabilidade alta ou crítica); actionlint nos workflows.
 - `npm run format` e `npm run lint:fix`: correções automáticas.
 - Node.js 22 ou superior. O hook de pre-commit (Husky) roda o `lint-staged`: ESLint, Prettier e `vitest related --run` (só os testes ligados aos arquivos alterados).
 
@@ -31,7 +32,7 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 - Montar HTML com a template tag `html` de `js/core/dom.js`. Nunca montar HTML concatenando conteúdo do usuário.
 - Lógica fora de `js/screens/`, para ser testável sem DOM.
 - Estilos usando os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`), para o tema escuro funcionar.
-- Bibliotecas externas: versão fixa na URL em `js/config.js` (objeto `CDN`).
+- Bibliotecas externas: versão fixa na URL em `js/config.js` (objeto `CDN`), com a mesma versão exata nas devDependencies ou na lista sem par do teste, e o hash em `CDN_INTEGRIDADE` para as carregadas por `<script>`.
 
 ## Regras que todo PR precisa respeitar
 
