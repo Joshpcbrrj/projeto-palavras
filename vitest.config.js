@@ -17,10 +17,11 @@ export default defineConfig({
       // Avoid deleting stale HTML reports with inaccessible ACLs on Windows.
       clean: false,
       thresholds: {
-        statements: 95,
-        branches: 95,
-        functions: 95,
-        lines: 95,
+        // Prompt 15: o alcançado (98,2% dos ramos) menos uma margem pequena.
+        statements: 98,
+        branches: 97,
+        functions: 97,
+        lines: 98,
         // Módulos já em 100%: qualquer ramo novo sem teste quebra a validação.
         'js/study/**/*.js': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'js/pdf/format.js': { statements: 100, branches: 100, functions: 100, lines: 100 },

@@ -36,7 +36,7 @@ A ordem é a posição na lista, em blocos (Decisão 49); os números são manti
 O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para depois do 16, se o dono do projeto decidir; até lá, fica no Bloco G.
 
 - [x] [15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3](15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md)
-- [ ] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
+- [x] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
 - [ ] [17 — CI: segurança e cobertura de cada PR](17-ci-seguranca-e-cobertura-de-cada-pr.md)
 - [ ] [18 — CI: testes em navegador real e validação dos arquivos](18-ci-testes-em-navegador-real-e-validacao.md)
 - [ ] [16 — Identificadores do código em inglês (sem mudar os formatos)](16-identificadores-do-codigo-em-ingles.md)
