@@ -17,7 +17,7 @@ vi.mock('../js/core/dom.js', async (importOriginal) => ({
   baixarArquivo: (blob, nome) => baixados.push({ blob, nome }),
 }));
 
-const { ReviewScreen, LEMBRETE_CADERNO, _limparMateriaisAbertos } =
+const { ReviewScreen, LEMBRETE_CADERNO, AVISO_ARQUIVOS_VERSAO_3, _limparMateriaisAbertos } =
   await import('../js/screens/ReviewScreen.js');
 const { TIPOS, IDIOMAS_INTERFACE } = await import('../js/config.js');
 const { criarNovoCaderno, incrementarSessao } = await import('../js/study/caderno.js');
@@ -98,6 +98,44 @@ describe('sem Caderno', () => {
     expect(texto()).not.toContain('arquivo principal');
     expect(texto()).not.toContain(TEXTOS_ARQUIVOS_CADERNO.separados);
     expect(toast.aviso).not.toHaveBeenCalled();
+  });
+});
+
+describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
+  const aviso = () => raiz.querySelector('[data-aviso-versao-3]');
+
+  test('não aparece sem arquivo aberto', () => {
+    expect(aviso()).toBeNull();
+  });
+
+  test('aparece no topo com um JSON avulso do app e some ao limpar', async () => {
+    const material = criarPacote({ tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] });
+    escolher('#entradaArquivos', [arquivoJson(material, 'm.json')]);
+    await abertos();
+    expect(aviso().textContent).toContain(AVISO_ARQUIVOS_VERSAO_3);
+    expect(aviso().getAttribute('role')).toBe('note');
+    expect(raiz.querySelector('.tela').firstElementChild.contains(aviso())).toBe(true);
+    raiz.querySelector('#btnLimparLista').click();
+    expect(aviso()).toBeNull();
+  });
+
+  test('não aparece com texto livre nem só com um Caderno', async () => {
+    escolher('#entradaArquivos', [new File(['Hello there.'], 'notas.txt', { type: 'text/plain' })]);
+    await abertos();
+    escolher('#entradaArquivos', [arquivoJson(v2)]);
+    await abertos(2);
+    expect(raiz.querySelector('.lembrete-caderno')).not.toBeNull();
+    expect(aviso()).toBeNull();
+  });
+
+  test('o aviso está nos oito idiomas e não cita os Cadernos como perdidos', () => {
+    expect(AVISO_ARQUIVOS_VERSAO_3).toContain('4.0.0');
+    expect(AVISO_ARQUIVOS_VERSAO_3).toContain('os Cadernos serão convertidos');
+    for (const idioma of Object.keys(IDIOMAS_INTERFACE).filter((i) => i !== 'pt-BR')) {
+      const traduzido = traduzir(AVISO_ARQUIVOS_VERSAO_3, idioma);
+      expect(traduzido, idioma).not.toBe(AVISO_ARQUIVOS_VERSAO_3);
+      expect(traduzido, idioma).toContain('4.0.0');
+    }
   });
 });
 

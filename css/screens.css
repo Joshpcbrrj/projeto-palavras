@@ -1280,6 +1280,14 @@
   font-weight: 600;
 }
 
+.aviso-versao-3 {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+}
+
 .caderno-aviso {
   margin: 0.75rem 0 0;
   padding: 0.6rem 0.8rem;

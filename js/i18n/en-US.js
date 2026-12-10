@@ -876,6 +876,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     "Reminder: the JSON is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Notice: starting with version 4.0.0, standalone PDFs, EPUBs and progress JSONs from this version will no longer open in the app. The PDF and the EPUB stay readable in any reader. To keep your progress, turn the material into a notebook: notebooks will be converted.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'You opened a full notebook. For more safety and smaller files, download the notebook and the JSON separately.',
   'Baixar agora o JSON e o Caderno leve (ZIP)':

@@ -89,12 +89,22 @@ let momentosDownload = new Map();
 /** Lembrete fixo (P10): o JSON é o arquivo principal do Caderno. */
 export const LEMBRETE_CADERNO =
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.';
+/**
+ * Aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51): deixam de abrir no app na
+ * 4.0.0. Os Cadernos são convertidos, então o aviso não fala deles.
+ */
+export const AVISO_ARQUIVOS_VERSAO_3 =
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.';
 const AVISO_COMPLETO_ABERTO = 'Você abriu um Caderno completo.';
 /** Selo do Caderno com a cópia do JSON quebrada, aguardando o JSON (Prompt 11). */
 export const SELO_COPIA_QUEBRADA = 'Cópia do JSON quebrada';
 
 /** Há um Caderno em uso nesta tela (JSON ou arquivo do Caderno aberto). */
 const temCadernoEmUso = () => cadernosAbertos.length > 0 || cadernosLeves.length > 0;
+
+/** Há um arquivo avulso do app aberto (PDF, EPUB ou JSON de progresso), e não texto livre. */
+const temAvulsoDoApp = () =>
+  materiaisAbertos.some((m) => m.origem === ORIGENS.PACOTE || m.origem === ORIGENS.LEGADO);
 
 /** Formato do arquivo do Caderno pelo nome (para oferecer o leve no mesmo formato). */
 const formatoDoArquivo = (nome) =>
@@ -245,10 +255,22 @@ export class ReviewScreen {
     this.ligar();
   }
 
-  /** Lembrete no topo da tela, só quando um Caderno está em uso. */
+  /**
+   * Topo da tela: o lembrete, só quando um Caderno está em uso, e o aviso da versão 3, só
+   * quando um arquivo avulso do app está aberto.
+   */
   htmlLembrete() {
-    if (!temCadernoEmUso()) return '';
-    return html`<p class="lembrete-caderno" role="note">📓 ${LEMBRETE_CADERNO}</p>`;
+    return html`${
+      temCadernoEmUso()
+        ? html`<p class="lembrete-caderno" role="note">📓 ${LEMBRETE_CADERNO}</p>`
+        : ''
+    }${
+      temAvulsoDoApp()
+        ? html`<p class="aviso-versao-3" role="note" data-aviso-versao-3>
+          ⚠️ ${AVISO_ARQUIVOS_VERSAO_3}
+        </p>`
+        : ''
+    }`;
   }
 
   /**

@@ -121,6 +121,11 @@ Dá para baixar tudo num ZIP ou um arquivo de cada vez, sempre com o mesmo nome-
 > - um EPUB convertido para EPUB pelo Calibre também;
 > - um arquivo convertido de PDF para EPUB, ou de EPUB para PDF, muda de desenho, e a recuperação é recusada.
 
+<!-- Aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51). -->
+
+> [!WARNING]
+> **Arquivos avulsos da versão 3 e a versão 4.0.0.** A partir da 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos (os materiais estudados fora de um Caderno) deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso de um material avulso, transforme-o num Caderno: os Cadernos da versão 3 serão convertidos na 4.0.0. A tela Revisar mostra este aviso quando um desses arquivos está aberto.
+
 ## Áudio e compatibilidade
 
 ### Leitura no aplicativo

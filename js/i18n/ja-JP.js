@@ -880,6 +880,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'ご注意：JSON がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'お知らせ：バージョン 4.0.0 から、このバージョンで作った単独の PDF、EPUB、進捗 JSON はアプリで開けなくなります。PDF と EPUB はどのリーダーでも引き続き読めます。進捗を残すには、教材をノートにしてください。ノートは変換されます。',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     '完全版のノートを開きました。より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
   'Baixar agora o JSON e o Caderno leve (ZIP)': 'JSON と軽量版ノートを今すぐダウンロード（ZIP）',

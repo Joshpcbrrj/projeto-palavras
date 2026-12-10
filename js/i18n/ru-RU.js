@@ -875,6 +875,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Напоминание: JSON — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Внимание: начиная с версии 4.0.0 отдельные PDF, EPUB и JSON с прогрессом из этой версии перестанут открываться в приложении. PDF и EPUB по-прежнему можно читать в любой программе. Чтобы сохранить прогресс, превратите материал в тетрадь: тетради будут преобразованы.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'Вы открыли полную тетрадь. Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
   'Baixar agora o JSON e o Caderno leve (ZIP)': 'Скачать сейчас JSON и облегчённую тетрадь (ZIP)',

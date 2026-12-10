@@ -829,6 +829,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     '提醒：JSON 是笔记本的主文件，网站不保存任何内容。PDF 和 EPUB 用于阅读和学习。',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    '注意：从 4.0.0 版起，本版本生成的单独 PDF、EPUB 和进度 JSON 将无法在应用中打开。PDF 和 EPUB 仍可在任何阅读器中阅读。若要保留进度，请把材料变成笔记本：笔记本会被转换。',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     '你打开的是完整版笔记本。为了更安全、文件更小，请分别下载笔记本和 JSON。',
   'Baixar agora o JSON e o Caderno leve (ZIP)': '立即下载 JSON 和轻量版笔记本（ZIP）',
