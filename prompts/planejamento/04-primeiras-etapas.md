@@ -22,6 +22,9 @@ Recomendar onde cada etapa entra na ordem (antes do 14, entre prompts existentes
 
 ## 3. Escrever os prompts (depois da aprovação)
 - Arquivos prompts/E01-nome.md, E02-nome.md, E03-nome.md, no formato da fila: título, caixa "- [ ] Feito" e bloco txt com Escopo (o que fica de fora), Contexto (decisões), Tarefa, Levantamento antes de editar (arquivos e funções reais), regras, textos nos 8 idiomas, testes (os dois lados de cada condição), documentação, Validação (`npm run check` e o que conferir no navegador), Git (branch, commit, versão) e Relatório final.
+- Contexto de cada E0N: origem rastreável (ideia do contexto ou do Notion, decisão de DECISOES.md e os prompts antigos que ele substitui, ajusta ou de que depende) e critérios de aceitação que se conferem com um teste ou no navegador.
+- Paradas: cada E0N diz quando parar e perguntar (decisão que não está em DECISOES.md, limitação de arquitetura, mudança no formato fora do previsto) e que ideia nova vai para o relatório, sem aumentar o escopo.
+- Tamanho proporcional à tarefa (Guia de Padrões, no README do planejamento): sem seções vazias só para cumprir o formato.
 - Cada prompt termina pedindo o ciclo: "Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md".
 - Ferramentas nos prompts de implementação: superpowers:test-driven-development e verification-before-completion; subagentes só para levantamento amplo; nada de /cartographer:audit.
 

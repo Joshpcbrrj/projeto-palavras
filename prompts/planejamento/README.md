@@ -32,6 +32,37 @@ Para executar: abrir uma **sessão nova** do Claude Code na raiz do repositório
 - [contexto/](contexto/): os documentos da visão vindos do Notion (02 visão, 03 ideias, 04 identidade visual) e o levantamento [CONFLITOS-E-SOBREPOSICOES.md](contexto/CONFLITOS-E-SOBREPOSICOES.md). **Não são prompts e não são requisitos aprovados.** Em [contexto/originais/](contexto/originais/) ficam os prompts 00, 01 e 05 do Notion, como foram escritos, para consulta; os prompts 01 a 04 desta pasta os substituem.
 - [saidas/](saidas/): o relatório de cada etapa (`01-diagnostico.md`, `02-decisoes.md`…). Cada etapa lê as anteriores.
 
+## Fontes e confiabilidade
+
+Os prompts desta rodada citam as fontes abaixo por nome; os endereços ficam só aqui.
+
+**Ordem de autoridade** (orientação, não dispensa conferir):
+
+1. Código da `main` local: o estado real. O site publicado e o GitHub podem estar atrás.
+2. `CLAUDE.md` e `DECISOES.md`: regras e decisões aprovadas.
+3. `prompts/README.md` e a fila: ordem e histórico do trabalho planejado.
+4. `PLANO-*.md` e `docs/`: planos e documentação técnica, que podem estar desatualizados.
+5. `contexto/` e o Notion: visão e propostas, nunca requisito sem decisão registrada.
+6. Guias de método: como conduzir o trabalho, não o que o app faz.
+
+Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explicar o impacto e levar ao dono do projeto se houver decisão em jogo. Não escolher uma sem dizer.
+
+**Notion do dono do projeto.** Um link não prova acesso: confirmar que o conteúdo abriu; se não abrir, registrar a limitação e não deduzir o conteúdo. Os documentos de `contexto/` são uma cópia de 07/12/2026; a página viva pode ter mudado.
+
+- Plano de Desenvolvimento — SkillHNotes: https://app.notion.com/p/PLANO-DE-DESENVOLVIMENTO-SkillHnotes-42b345e2044380c7af02ee193b324de3
+- SkillHNotes — Novas ideias para avaliação e expansão: https://app.notion.com/p/SkillhNotes-Novas-ideias-para-avalia-o-e-expans-o-42f345e20443801498b7c67ed34af6a0
+- Referências novas para o README: https://app.notion.com/p/Referencias-novas-para-o-texto-readme-42e345e20443804781e7c8cfea17945a
+
+**Guias de método** (usados no 01, passo 6, no 04 e no 05):
+
+- Metodologia de Desenvolvimento de Software Assistido por Agentes de IA (as sete fases): https://app.notion.com/p/Metodologia-de-Desenvolvimento-de-Software-Assistido-por-Agentes-de-IA-42f345e204438065ba01fdc7cac5d8dd
+- Manual prático — Como conduzir um projeto real com agentes de programação: https://app.notion.com/p/Manual-pr-tico-Como-conduzir-um-projeto-real-com-agentes-de-programa-o-42f345e20443805b8d50c3dc9813740e
+- Guia de Padrões para Bons Prompts e Engenharia de Contexto em Agentes de Programação: https://app.notion.com/p/Guia-de-Padr-es-para-Bons-Prompts-e-Engenharia-de-Contexto-em-Agentes-de-Programa-o-42f345e204438055b6e9fb9de9719443
+
+**Pacote de auditoria geral (Prompts 00 a 07, 12/2026).** Escrito pelo dono do projeto fora do repositório. Os critérios dele foram incorporados aos prompts 01 a 05 desta pasta, dentro da Decisão 48: a fila é conferida por faixa e por ciclo, não reescrita de uma vez. As instruções do pacote para atualizar o Notion e abrir PR ficam no ciclo 05, com autorização própria.
+
+**Situação por categoria** (a mesma em todos os relatórios): Funcional (visto funcionando) / Implementada, não validada (só lida no código) / Parcial / Só interface / Só documentada / Planejada / Obsoleta / Não determinada (dizer por quê).
+
 ## Contrato desta rodada
 
 Vale o [contrato de execução](../README.md#contrato-de-execução-vale-para-todos-os-prompts) da fila, com estas diferenças:
