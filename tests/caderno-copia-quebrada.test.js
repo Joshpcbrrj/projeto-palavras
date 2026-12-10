@@ -18,8 +18,8 @@ vi.mock('../js/core/dom.js', async (importOriginal) => ({
   baixarArquivo: (blob, nome) => baixados.push({ blob, nome }),
 }));
 
-const { ReviewScreen, SELO_COPIA_QUEBRADA, _limparMateriaisAbertos } =
-  await import('../js/screens/ReviewScreen.js');
+const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
+const { SELO_COPIA_QUEBRADA } = await import('../js/ui/cadernosAbertos.js');
 const { TIPOS, IDIOMAS_INTERFACE } = await import('../js/config.js');
 const {
   AVISOS_COPIA_QUEBRADA,

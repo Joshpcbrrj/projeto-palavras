@@ -14,7 +14,17 @@
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
 
-import { encerrarAvisoCopiaQuebrada, registrarCopiaQuebrada } from './caderno.js';
+import {
+  consumirAvisoCopiaQuebrada,
+  encerrarAvisoCopiaQuebrada,
+  registrarCopiaQuebrada,
+} from './caderno.js';
+import {
+  mensagemRevisoesHoje,
+  recordeSequencia,
+  sequenciaAtual,
+  statusCaderno,
+} from './caderno-estudo.js';
 
 /** Valores de `arquivo` usados aqui (os mesmos de `ARQUIVOS_CADERNO` do importador). */
 const QUEBRADO = 'quebrado';
@@ -121,3 +131,45 @@ export function compararVersoes(aberto) {
   const maisRecente = recentes.find((a) => !semDados(a)) || recentes[0];
   return { maisRecente, semDados: semDados(maisRecente) };
 }
+
+/**
+ * Dados do card de um Caderno aberto, calculados com a data de hoje e não com a data em que
+ * o arquivo foi gerado: lições, a revisão mais próxima, as revisões de hoje, a sequência, o
+ * recorde e o status.
+ * @param {object} caderno
+ * @param {{hoje?: Date}} [opcoes]
+ */
+export function resumoCadernoAberto(caderno, { hoje = new Date() } = {}) {
+  return {
+    licoes: caderno.sessoes.length,
+    proximaRevisao: caderno.sessoes.map((s) => s.dataRevisao).sort()[0],
+    revisoesHoje: mensagemRevisoesHoje(caderno, { hoje }),
+    sequencia: sequenciaAtual(caderno, { hoje }),
+    recorde: recordeSequencia(caderno),
+    status: statusCaderno(caderno, { hoje }),
+  };
+}
+
+/**
+ * Versão para download de um Caderno aberto (Prompt 11): o mesmo momento (nome-base) a cada
+ * arquivo e o mesmo Caderno, com um aviso de cópia quebrada descontado uma vez por versão.
+ * Se o Caderno aberto mudar (outro arquivo do mesmo id ou uma edição), a versão é preparada
+ * de novo, com o mesmo momento.
+ * @param {Map<string, object>} momentos versões já preparadas, por id do Caderno
+ * @param {{id: string, caderno: object}} aberto
+ * @param {{hoje?: Date}} [opcoes] momento do primeiro download
+ * @returns {{momentos: Map<string, object>, versao: {hoje: Date, origem: object, caderno: object}}}
+ */
+export function versaoParaDownload(momentos, aberto, { hoje = new Date() } = {}) {
+  const anterior = momentos.get(aberto.id);
+  if (anterior?.origem === aberto.caderno) return { momentos, versao: anterior };
+  const versao = {
+    hoje: anterior?.hoje || hoje,
+    origem: aberto.caderno,
+    caderno: consumirAvisoCopiaQuebrada(aberto.caderno),
+  };
+  return { momentos: new Map(momentos).set(aberto.id, versao), versao };
+}
+
+/** Nome do JSON refeito a partir das lições: o nome do arquivo aberto, com `.json`. */
+export const nomeJsonRefeito = (nomeArquivo) => `${nomeArquivo.replace(/\.[^.]+$/, '')}.json`;
