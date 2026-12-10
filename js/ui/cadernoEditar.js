@@ -24,11 +24,10 @@ import { variantesEscolhiveis } from '../study/caderno-material.js';
 import {
   TEXTOS_CRIAR_CADERNO,
   htmlSeletorVariante,
-  mostrarDialogo,
   mostrarErroCaderno,
   mostrarNovaVersao,
 } from './cadernoAcoes.js';
-import { confirmar } from './dialog.js';
+import { abrirDialogo, confirmar } from './dialog.js';
 import { toast } from './toast.js';
 
 /** Textos fixos do diálogo (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -191,7 +190,8 @@ export function abrirEditarLicao(
   const sessao = caderno.sessoes[posicao];
   const { conteudo } = sessao;
   let editado = null;
-  const { fechado } = mostrarDialogo({
+  const { fechado } = abrirDialogo({
+    largo: true,
     titulo: t.titulo,
     corpo: html`<p class="campo__ajuda">
         <strong>Lição ${posicao + 1}</strong> ·

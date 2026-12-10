@@ -38,7 +38,7 @@ import {
 } from '../study/caderno-material.js';
 import { estadoCadernosVazio, registrarCadernoAberto } from '../study/cadernos-abertos.js';
 import { atualizarPainelDownload, baixarDoPainel, htmlDownloadCaderno } from './cadernoDownload.js';
-import { confirmar } from './dialog.js';
+import { abrirDialogo, confirmar } from './dialog.js';
 import { toast } from './toast.js';
 
 /** Textos fixos das ações do Caderno (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -112,45 +112,6 @@ export function ligarBotoesCaderno(raiz, obterMaterial) {
   });
 }
 
-/**
- * Diálogo modal com conteúdo próprio. Os botões com `data-fechar` fecham; `ligar` recebe o
- * diálogo e a função de fechar, para os outros botões.
- * @returns {{dialogo: HTMLDialogElement, fechado: Promise<void>, fechar: Function}}
- */
-export function mostrarDialogo({ titulo, corpo, ligar }) {
-  const dialogo = document.createElement('dialog');
-  dialogo.className = 'dialogo dialogo--largo';
-  dialogo.setAttribute('aria-labelledby', 'dialogoCadernoTitulo');
-  render(
-    dialogo,
-    html`<div class="dialogo__conteudo">
-      <h2 id="dialogoCadernoTitulo" class="dialogo__titulo">${titulo}</h2>
-      ${corpo}
-    </div>`
-  );
-  document.body.appendChild(dialogo);
-  let resolver;
-  const fechado = new Promise((resolve) => (resolver = resolve));
-  const fechar = () => {
-    if (!dialogo.isConnected) return;
-    if (typeof dialogo.close === 'function' && dialogo.open) dialogo.close();
-    dialogo.remove();
-    resolver();
-  };
-  dialogo.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    fechar();
-  });
-  dialogo.addEventListener('click', (e) => {
-    if (e.target.closest('[data-fechar]')) fechar();
-  });
-  if (typeof dialogo.showModal === 'function') dialogo.showModal();
-  else dialogo.setAttribute('open', '');
-  ligar?.(dialogo, fechar);
-  dialogo.querySelector('input, select, .btn--primario')?.focus();
-  return { dialogo, fechado, fechar };
-}
-
 /** Seletor da variante da lição, só nos idiomas com mais de uma variante. */
 export function htmlSeletorVariante(material) {
   const opcoes = variantesEscolhiveis(material.idioma);
@@ -193,7 +154,8 @@ export function mostrarErroCaderno(dialogo, erro) {
 export function abrirCriarCaderno(material, { converter = false, hoje = () => new Date() } = {}) {
   const t = TEXTOS_CRIAR_CADERNO;
   let criado = null;
-  const { fechado } = mostrarDialogo({
+  const { fechado } = abrirDialogo({
+    largo: true,
     titulo: converter ? t.tituloConverter : t.tituloCriar,
     corpo: html`<label class="campo">
         <span class="campo__rotulo">${t.tituloCaderno}</span>
@@ -341,7 +303,8 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
   let estado = estadoCadernosVazio();
   let erros = [];
   let resultado = null;
-  const { fechado } = mostrarDialogo({
+  const { fechado } = abrirDialogo({
+    largo: true,
     titulo: t.tituloIncrementar,
     corpo: html`<label class="campo">
         <span class="campo__rotulo">${t.enviar}</span>
@@ -486,7 +449,8 @@ export function mostrarNovaVersao(
   const t = TEXTOS_CRIAR_CADERNO;
   const situacao = situacaoNovaVersao(caderno, { hoje, ...(evento ? { evento } : {}) });
   const versao = cadernoParaDownload(caderno);
-  return mostrarDialogo({
+  return abrirDialogo({
+    largo: true,
     titulo: t.pronto,
     corpo: html`<div data-nova-versao>
         <p class="campo__ajuda">
