@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Achado do Prompt 18 (10/12/2026):** num navegador com síntese de voz mas sem nenhuma voz instalada (`getVoices()` vazio), o aviso da configuração fica para sempre em "Carregando vozes do dispositivo…". Tratar aqui: depois do tempo de espera das vozes, avisar que não há voz e como instalar. O teste de ponta a ponta `e2e/estudo.spec.js` ("sem voz para o idioma do material") ganha esse caso.
+
 ```txt
 Escopo: conferir, ao escolher o idioma do material e ao começar a ouvir, se o navegador tem voz para ele e, se não tiver, explicar como instalar. Fica fora: trocar o motor de voz do site e o MP3 (41 e 42).
 

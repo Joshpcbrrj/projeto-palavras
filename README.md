@@ -175,6 +175,8 @@ O Vite informa o endereço local, normalmente `http://localhost:5173`.
 | `npm run lint`          | Executa ESLint                               |
 | `npm run format:check`  | Verifica a formatação com Prettier           |
 | `npm run check`         | Executa lint, formatação e testes            |
+| `npm run test:e2e`      | Testes de ponta a ponta (Playwright)         |
+| `npm run epubcheck`     | Valida os EPUBs de exemplo com o EPUBCheck   |
 
 ## Arquitetura e qualidade
 

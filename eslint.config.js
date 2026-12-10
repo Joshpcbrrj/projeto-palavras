@@ -24,7 +24,7 @@ export default [
     },
   },
   {
-    files: ['tests/**/*.js', 'scripts/**/*.js', '*.config.js'],
+    files: ['tests/**/*.js', 'e2e/**/*.js', 'scripts/**/*.js', '*.config.js'],
     languageOptions: {
       sourceType: 'module',
       globals: { ...globals.node, ...globals.browser },

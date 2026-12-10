@@ -1,6 +1,6 @@
 # PROMPT 18 — CI: testes em navegador real e validação dos arquivos
 
-- [ ] Feito
+- [x] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Incluir um teste de ponta a ponta sem rede com o app instalado (Decisão 54): abrir, estudar, revisar e gerar PDF, EPUB e JSON offline, e mostrar os limites (vozes online, Kokoro, tradução). Valem sobre o texto abaixo até a revisão deste prompt.
 

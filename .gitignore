@@ -3,6 +3,10 @@ node_modules/
 dist/
 coverage/
 
+# Testes de ponta a ponta (Playwright)
+test-results/
+playwright-report/
+
 # Ambiente / sistema
 .env
 .DS_Store

@@ -7,3 +7,5 @@ icons/*.png
 .claude/
 demo/takes/
 demo/accepted/
+test-results/
+playwright-report/

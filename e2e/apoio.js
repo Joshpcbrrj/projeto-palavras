@@ -1,0 +1,172 @@
+/**
+ * Apoio dos testes de ponta a ponta: a página de cada teste falha com erro no console,
+ * erro de script ou violação da CSP; ajudantes para os fluxos, os downloads e o axe.
+ */
+import { readFile } from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect } from '@playwright/test';
+import { unzipSync } from 'fflate';
+
+import { decodificarPacote } from '../js/pdf/format.js';
+
+export { expect };
+
+/** Palavras fictícias usadas nos fluxos de estudo. */
+export const PALAVRAS = ['apple', 'house', 'water'];
+
+export const test = base.extend({
+  /** Simula um aparelho só com uma voz em português (o áudio depende do sistema). */
+  soVozPortugues: [false, { option: true }],
+  /** Mensagens de console que o teste espera (por exemplo, falhas de rede sem conexão). */
+  errosEsperados: [[], { option: true }],
+
+  page: async ({ page, soVozPortugues, errosEsperados }, use) => {
+    const problemas = [];
+    await page.addInitScript((soVozPortugues) => {
+      // O tradutor embutido do Chromium baixa pacotes de idioma: fica fora dos testes,
+      // como no Firefox e no Safari. A tradução precisa de rede (limite da Decisão 54).
+      delete globalThis.Translator;
+      if (soVozPortugues && globalThis.speechSynthesis) {
+        const voz = { name: 'Voz de teste', lang: 'pt-BR', voiceURI: 'teste-pt-BR' };
+        speechSynthesis.getVoices = () => [{ ...voz, localService: true, default: true }];
+      }
+      document.addEventListener('securitypolicyviolation', (evento) => {
+        console.error(`CSP: ${evento.violatedDirective} bloqueou ${evento.blockedURI}`);
+      });
+    }, soVozPortugues);
+    page.on('console', (mensagem) => {
+      if (mensagem.type() !== 'error') return;
+      const texto = mensagem.text();
+      if (!errosEsperados.some((padrao) => padrao.test(texto))) problemas.push(texto);
+    });
+    page.on('pageerror', (erro) => problemas.push(`Erro de script: ${erro.message}`));
+    await use(page);
+    expect(problemas, 'erros no console, de script ou da CSP').toEqual([]);
+  },
+});
+
+/**
+ * Abre o app numa página nova (sem passar pela confirmação de saída das telas).
+ * @param {import('@playwright/test').Page} page
+ * @param {string} [rota] por exemplo, 'revisar'
+ * @param {{ sw?: boolean }} [opcoes] `sw` registra o service worker (em localhost, só com `?sw`)
+ */
+export async function abrir(page, rota = '', { sw = false } = {}) {
+  if (page.url() !== 'about:blank') await page.goto('about:blank');
+  await page.goto(`./${sw ? '?sw' : ''}${rota ? `#/${rota}` : ''}`);
+  await expect(page.locator('#app > *').first()).toBeVisible();
+}
+
+/**
+ * Violações já conhecidas, que dependem de mudar o app e ficam para um PR `fix/...` próprio
+ * (lista no G2 do PLANO-DE-MELHORIAS.md). `alvo` limita a pendência a um elemento; sem ele,
+ * vale para a regra inteira. Cada ocorrência aparece como anotação no relatório do teste:
+ * nada é desligado em silêncio. Ao corrigir no app, apagar a linha daqui.
+ */
+export const PENDENCIAS_ACESSIBILIDADE = Object.freeze([
+  {
+    regra: 'color-contrast',
+    motivo:
+      'G2: o texto secundário (--texto-3 e textos com opacidade) fica abaixo de 4,5:1 no tema claro e no escuro',
+  },
+  {
+    regra: 'label-content-name-mismatch',
+    alvo: '.marca',
+    motivo: 'G2: o aria-label do link da marca não contém o slogan visível',
+  },
+]);
+
+const pendencia = (regra, alvo) =>
+  PENDENCIAS_ACESSIBILIDADE.find((p) => p.regra === regra && (!p.alvo || p.alvo === alvo));
+
+/**
+ * Verificação automática de acessibilidade da tela atual: nenhuma violação séria ou
+ * crítica das regras WCAG 2.1 A e AA, fora as pendências listadas acima.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} tela nome da tela, para a mensagem de erro
+ */
+export async function verificarAcessibilidade(page, tela) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const graves = [];
+  for (const violacao of violations) {
+    if (violacao.impact !== 'serious' && violacao.impact !== 'critical') continue;
+    for (const no of violacao.nodes) {
+      const alvo = no.target.join(' ');
+      const conhecida = pendencia(violacao.id, alvo);
+      if (conhecida) {
+        test.info().annotations.push({
+          type: 'acessibilidade pendente',
+          description: `${tela}: ${violacao.id} em ${alvo} (${conhecida.motivo})`,
+        });
+      } else {
+        graves.push(`${violacao.id} (${violacao.impact}): ${alvo}`);
+      }
+    }
+  }
+  expect(graves, `violações de acessibilidade na tela ${tela}`).toEqual([]);
+}
+
+/**
+ * Executa a ação e devolve o arquivo baixado.
+ * @returns {Promise<{ nome: string, caminho: string, bytes: Buffer }>}
+ */
+export async function baixar(page, acao) {
+  const [download] = await Promise.all([page.waitForEvent('download'), acao()]);
+  const nome = download.suggestedFilename();
+  const caminho = test.info().outputPath(nome);
+  await download.saveAs(caminho);
+  return { nome, caminho, bytes: await readFile(caminho) };
+}
+
+const TIPOS_ARQUIVO = {
+  pdf: 'application/pdf',
+  epub: 'application/epub+zip',
+  json: 'application/json',
+};
+
+/**
+ * Envia um arquivo baixado para um campo de arquivo. Vai o conteúdo, não o caminho: o WebKit
+ * no Windows às vezes não consegue ler o arquivo pelo caminho (NotFoundError).
+ * @param {{ nome: string, bytes: Buffer }} arquivo
+ */
+export async function enviarArquivo(page, seletor, { nome, bytes }) {
+  const mimeType = TIPOS_ARQUIVO[nome.split('.').pop()];
+  await page.setInputFiles(seletor, { name: nome, mimeType, buffer: bytes });
+}
+
+/** Lê o pacote do app embutido num EPUB baixado (`<meta property="ap:pacote">`). */
+export function pacoteDoEpub(bytes) {
+  const opf = new TextDecoder().decode(unzipSync(new Uint8Array(bytes))['OEBPS/content.opf']);
+  const codificado = opf.match(/<meta property="ap:pacote">([^<]+)<\/meta>/)?.[1];
+  expect(codificado, 'pacote embutido no EPUB').toBeTruthy();
+  return decodificarPacote(codificado);
+}
+
+/**
+ * Estuda uma lista de palavras até o fim da sessão, com o áudio automático desligado
+ * (a voz depende do sistema) e a ordem fixa.
+ * @param {import('@playwright/test').Page} page
+ * @param {{ audio?: boolean }} [opcoes]
+ */
+export async function estudarPalavras(page, palavras = PALAVRAS, { audio = false } = {}) {
+  await abrir(page, 'palavras');
+  await page.fill('#textoEntrada', palavras.join('\n'));
+  await page.click('#btnContinuar');
+  await page.selectOption('#cfgIdioma', 'en-US');
+  await page.click('.mais-opcoes__titulo');
+  if (!audio) await page.locator('#cfgAudio').uncheck({ force: true });
+  await page.locator('#cfgEmbaralhar').uncheck({ force: true });
+  await page.click('#btnIniciar');
+  await expect(page.locator('#flashcardTexto')).toContainText(palavras[0], { ignoreCase: true });
+  // Sem pausa, a sessão avança sozinha a cada 2 s e corre contra os cliques do teste.
+  await page.click('#btnPausar');
+}
+
+/** Encerra a sessão de estudo e marca "todos" os itens para os arquivos exportados. */
+export async function encerrarEstudo(page) {
+  await page.click('#btnEncerrar');
+  await expect(page.getByRole('heading', { name: 'Sessão encerrada' })).toBeVisible();
+  await page.locator('input[type=radio][value=todos]').check({ force: true });
+}

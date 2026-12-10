@@ -1,0 +1,104 @@
+/**
+ * Gera, com dados fictícios, os EPUBs de exemplo que a CI valida com o EPUBCheck (Prompt 18):
+ * material avulso nos três modos, Caderno leve e completo, interface em japonês e em russo,
+ * e um Caderno com muitas lições. Usa as mesmas funções do app, sem navegador.
+ *
+ * Uso: node scripts/gerar-epubs-exemplo.js [pasta]   (padrão: dist/epubs-exemplo)
+ */
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import * as fflate from 'fflate';
+
+import { TIPOS } from '../js/config.js';
+import { gerarArquivoEpubCaderno } from '../js/epub/caderno.js';
+import { gerarEpub } from '../js/epub/exporter.js';
+import { criarPacote } from '../js/pdf/format.js';
+import { criarNovoCaderno, incrementarSessao } from '../js/study/caderno.js';
+import { MODOS_CADERNO } from '../js/study/caderno-copia.js';
+
+const HOJE = new Date(Date.UTC(2026, 11, 10, 12));
+const PASTA = resolve(process.argv[2] || 'dist/epubs-exemplo');
+const carregarZip = async () => fflate;
+
+const PALAVRAS = {
+  tipo: TIPOS.PALAVRAS,
+  titulo: 'Viagem & estação <básico>',
+  idioma: 'en-US',
+  itens: ['ticket', 'station', 'platform', 'luggage'],
+  significados: ['bilhete', 'estação', 'plataforma', 'bagagem'],
+  favoritos: [1],
+  incluirFavoritos: true,
+};
+const FRASES = {
+  tipo: TIPOS.FRASES,
+  titulo: 'No hotel',
+  idioma: 'en-US',
+  itens: ['Good morning.', 'Where is my room?', 'Can I have the key, please?'],
+};
+const TEXTO = {
+  tipo: TIPOS.TEXTO,
+  titulo: 'Uma manhã',
+  idioma: 'en-US',
+  texto: 'The sun rises early. Birds sing in the garden.\n\nWe drink coffee together.',
+  traducaoAlinhada: ['O sol nasce cedo.', 'Os pássaros cantam no jardim.', 'Tomamos café juntos.'],
+  marcacoesTexto: [1],
+  fonte: { titulo: 'Texto de exemplo', autor: 'Aprendendo Palavras' },
+};
+
+/** Material avulso: palavras, frases e texto, com a interface no idioma pedido. */
+function materiais(idiomaInterface) {
+  return [PALAVRAS, FRASES, TEXTO].map((dados) => ({
+    nome: `material-${dados.tipo}-${idiomaInterface}.epub`,
+    bytes: gerarEpub(criarPacote({ ...dados, idiomaInterface }), {
+      zipSync: fflate.zipSync,
+      hoje: HOJE,
+    }),
+  }));
+}
+
+/** Caderno com uma lição de cada modo, ou com `extras` lições de palavras a mais. */
+function caderno({ extras = 0 } = {}) {
+  const meta = { titulo: 'Inglês para viagem', idioma: 'en-US', criador: 'Ana' };
+  const licoes = [PALAVRAS, FRASES, TEXTO].map(({ titulo, ...conteudo }) => ({
+    titulo,
+    conteudo,
+  }));
+  for (let i = 1; i <= extras; i++) {
+    licoes.push({
+      titulo: `Revisão ${i}`,
+      conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', itens: [`word${i}`, `term${i}`] },
+    });
+  }
+  let resultado = criarNovoCaderno(meta, licoes[0], { hoje: new Date(2026, 11, 1) });
+  for (const licao of licoes.slice(1)) resultado = incrementarSessao(resultado, licao);
+  return resultado;
+}
+
+async function epubCaderno(nome, dados, opcoes) {
+  const { bytes } = await gerarArquivoEpubCaderno(dados, { hoje: HOJE, carregarZip, ...opcoes });
+  return { nome, bytes };
+}
+
+const exemplos = [
+  ...materiais('pt-BR'),
+  ...materiais('ja-JP'),
+  ...materiais('ru-RU'),
+  await epubCaderno('caderno-leve-pt-BR.epub', caderno(), { modo: MODOS_CADERNO.LEVE }),
+  await epubCaderno('caderno-completo-pt-BR.epub', caderno(), { modo: MODOS_CADERNO.COMPLETO }),
+  await epubCaderno('caderno-completo-ja-JP.epub', caderno(), {
+    modo: MODOS_CADERNO.COMPLETO,
+    idiomaInterface: 'ja-JP',
+  }),
+  await epubCaderno('caderno-leve-ru-RU.epub', caderno(), {
+    modo: MODOS_CADERNO.LEVE,
+    idiomaInterface: 'ru-RU',
+  }),
+  await epubCaderno('caderno-60-licoes.epub', caderno({ extras: 57 }), {
+    modo: MODOS_CADERNO.COMPLETO,
+  }),
+];
+
+await rm(PASTA, { recursive: true, force: true });
+await mkdir(PASTA, { recursive: true });
+for (const { nome, bytes } of exemplos) await writeFile(join(PASTA, nome), bytes);
+console.log(`${exemplos.length} EPUBs de exemplo em ${PASTA}`);
