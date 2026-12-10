@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes do planejamento 04 (10/12/2026):** A tela do Gerenciar em EPUB ganha os mesmos controles do modo de revisão e de "Estudar esta lição" que o Prompt 25 (PDF e EPUB andam juntos). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: tela do EPUB, reutilizando o 21 e o 22, e a entrada no menu.
 

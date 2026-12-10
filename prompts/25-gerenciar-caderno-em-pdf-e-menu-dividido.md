@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajustes do planejamento 04 (10/12/2026):** A tela do Gerenciar em PDF ganha os controles do modo de revisão e de "Estudar esta lição" (operações do Prompt 24, campos da etapa E01, Decisão 53a). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: tela do PDF e menu dividido. Fica para depois: tela do EPUB (26).
 

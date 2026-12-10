@@ -1,6 +1,6 @@
 # Prompts do SkillHNotes
 
-Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; o número é a ordem de execução. Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48), e a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (0 a 13) ficam em [feitos/](feitos/), como foram executados.
+Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; o número é a ordem de execução. Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48): cada um é uma etapa pequena da nova visão, escrita pelo planejamento 04 ou por um ciclo 05, e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Eles não têm número da fila: a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (0 a 13) ficam em [feitos/](feitos/), como foram executados.
 
 ## Como executar, passo a passo
 
@@ -27,15 +27,16 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 
 ## Ordem
 
-**Antes de tudo:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (01 e 02 feitos; faltam 03 e 04, e o ciclo 05 depois de cada etapa). Os prompts da série E ganham link nesta lista quando o planejamento 04 os escrever.
+**Antes de tudo:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (01 a 04 feitos; o ciclo 05 vem depois de cada etapa E). As próximas etapas e o horizonte estão no [PLANO-EVOLUCAO.md](../PLANO-EVOLUCAO.md).
 
 A ordem é a posição na lista, em blocos (Decisão 49); os números são mantidos para a rastreabilidade. O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md).
 
 ### Bloco A: base técnica
 
-O Prompt 15 será dividido em duas partes pelo planejamento 04. O 66 pode subir para depois do 16, se o dono do projeto decidir; até lá, fica no Bloco G.
+O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para depois do 16, se o dono do projeto decidir; até lá, fica no Bloco G.
 
-- [ ] [15 — Base de qualidade antes das próximas funcionalidades](15-base-de-qualidade-antes-das-proximas-funcionalidades.md)
+- [ ] [15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3](15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md)
+- [ ] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
 - [ ] [17 — CI: segurança e cobertura de cada PR](17-ci-seguranca-e-cobertura-de-cada-pr.md)
 - [ ] [18 — CI: testes em navegador real e validação dos arquivos](18-ci-testes-em-navegador-real-e-validacao.md)
 - [ ] [16 — Identificadores do código em inglês (sem mudar os formatos)](16-identificadores-do-codigo-em-ingles.md)
@@ -44,16 +45,16 @@ O Prompt 15 será dividido em duas partes pelo planejamento 04. O 66 pode subir 
 
 - [ ] [14 — Palavras repetidas entre lições do Caderno](14-palavras-repetidas-entre-licoes-do-caderno.md)
 - [ ] [19 — Verificar se há voz instalada para o idioma do material](19-verificar-se-ha-voz-instalada.md)
+- [ ] [E01 — Modo de revisão do Caderno e "Estudar esta lição"](E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md)
 - [ ] [20 — Revisão do Caderno: regras e funções puras](20-revisao-do-caderno-regras-e-funcoes-puras.md)
-- [ ] E01 — Modo de revisão por Caderno e "Estudar esta lição" (Decisão 53) (escrito no planejamento 04)
 - [ ] [21 — "Salvar meu Caderno": download simplificado](21-salvar-meu-caderno-download-simplificado.md)
 - [ ] [22 — Revisão do Caderno: estudar a lição e baixar a versão nova](22-revisao-do-caderno-estudar-a-licao-e.md)
 - [ ] [23 — Bibliotecas de PDF e piso de navegadores (Fase S)](23-bibliotecas-de-pdf-e-piso-de-navegadores.md)
 - [ ] [24 — Operações do Gerenciar Caderno e mapa de páginas](24-operacoes-do-gerenciar-caderno-e-mapa-de.md)
 - [ ] [25 — Gerenciar Caderno em PDF e menu dividido por formato](25-gerenciar-caderno-em-pdf-e-menu-dividido.md)
 - [ ] [26 — Gerenciar Caderno em EPUB](26-gerenciar-caderno-em-epub.md)
-- [ ] E02 — Notas pessoais, Markdown simples e links internos (Decisão 57) (escrito no planejamento 04)
-- [ ] E03 — Tipos de Caderno e de lição, com os modelos prontos (Decisões 55 e 56) (escrito no planejamento 04)
+- [ ] [E02 — Notas pessoais, Markdown simples e links internos](E02-notas-pessoais-markdown-e-links-internos.md)
+- [ ] [E03 — Tipos de Caderno e de lição, com os modelos prontos](E03-tipos-de-caderno-e-de-licao.md)
 
 ### Bloco C: idiomas e materiais
 

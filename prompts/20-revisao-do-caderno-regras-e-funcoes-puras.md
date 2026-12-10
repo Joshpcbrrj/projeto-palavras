@@ -2,7 +2,7 @@
 
 - [ ] Feito
 
-> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** As funções puras já devem prever, como campos opcionais, o modo de revisão do Caderno (escada, intervalo fixo de 1 a 360 dias ou nenhum) e a opção "Estudar esta lição" (Decisão 53). Só as lições marcadas entram na revisão. A etapa E01 vem logo depois deste prompt. Valem sobre o texto abaixo até a revisão deste prompt.
+> **Ajustes da auditoria geral e do planejamento 04 (Decisões 49 a 63, 10/12/2026):** A etapa E01 vem **antes** deste prompt (decisão do planejamento 04, nota na Decisão 49): os campos `revisao` e `estudar` e o módulo do modo de revisão já existem. `registrarRevisaoLicao` calcula a próxima data pelo modo do Caderno, com a função da E01, e não chama `calcularProximaRevisao` direto; no intervalo fixo, `etapaRevisao` não muda; uma lição fora da revisão (desmarcada ou modo "nenhum") é recusada, com teste. `resumoRevisao` e a próxima revisão consideram só as lições que entram na revisão (Decisão 53). `novaVersaoCaderno` preserva os campos da E01. Pré-condição: a E01 mesclada. Valem sobre o texto abaixo até a revisão deste prompt.
 
 ```txt
 Escopo: regras e funções puras da revisão, sem tela. Fica para depois: tela e downloads (22).

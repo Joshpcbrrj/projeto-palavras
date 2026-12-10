@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Juntar com "duplicar lição" e com a biblioteca em ZIP (Decisão 58). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajustes do planejamento 04 (10/12/2026):** Mover e copiar exige o mesmo idioma só entre Cadernos do tipo Idiomas; nos outros tipos, cada lição tem o próprio idioma (Decisão 64, etapa E03). O tipo e os campos da lição vão junto. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: mover ou copiar uma ou várias lições de um Caderno para outro do mesmo idioma, para dividir um Caderno por tema ou juntar dois Cadernos. Fica fora: juntar Cadernos de idiomas diferentes e mudar o idioma de uma lição.
 

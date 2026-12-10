@@ -9,6 +9,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Planejamento 03 (arquitetura e princípios): novo `PLANO-EVOLUCAO.md`, com os princípios da nova visão, a arquitetura-alvo, o modelo de dados (tipos de Caderno e de lição, modo de revisão, "Estudar esta lição", etiquetas, campos por tipo, notas com links internos e discografia, lado a lado com o Caderno v1 e a proposta da v2) e a direção visual para o redesign. O relatório fica em `prompts/planejamento/saidas/03-arquitetura.md`, com o impacto do rebrand e os ajustes que o planejamento 04 leva aos Prompts 14, 20, 34 a 36, 39, 43, 46 e 65.
 - Decisão 64: fora do tipo Idiomas, cada lição tem o próprio idioma.
+- Planejamento 04 (primeiras etapas): os prompts das etapas E01 (modo de revisão do Caderno e "Estudar esta lição"), E02 (notas pessoais, Markdown simples e links internos) e E03 (tipos de Caderno e de lição) entram na fila; a E01 passa para antes do Prompt 20 (nota na Decisão 49). O Prompt 15 é dividido em duas partes (i18n, diálogos e aviso; lógica fora das telas, cobertura e Husky). Os Prompts 14, 20, 22, 24 a 26, 34 a 36, 43, 46, 65 e 82 ganham uma nota com os ajustes das etapas. O `PLANO-EVOLUCAO.md` ganha as próximas etapas, os critérios de conclusão de uma etapa e o horizonte atualizado (cifra e tablatura saem da E03). O relatório fica em `prompts/planejamento/saidas/04-etapas.md`.
 
 ## [3.24.13] - 2026-12-10
 

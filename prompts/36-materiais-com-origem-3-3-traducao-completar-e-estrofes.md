@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Revisto depois da etapa E03 (Decisão 55f). A tradução embaixo de cada linha passa a aceitar mais de uma língua (Decisão 59). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajustes do planejamento 04 (10/12/2026):** Os complementos valem para os tipos de lição da etapa E03 com corpo em texto (letra, poema, roteiro, trecho). O ciclo 05 depois da E03 revê este prompt. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: complementos do material com origem: tradução embaixo de cada linha, em sombra, completar o texto de ouvido, montar na ordem, estrofes e refrão e anotação por linha. Fica para depois: coleções, índice por tema, linha de referência e palavras do material (73).
 

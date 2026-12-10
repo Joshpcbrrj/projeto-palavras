@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A lista única de campos (Decisão 29) prevê os campos novos do planejamento 03: tipo do Caderno e da lição, "Estudar esta lição", notas e links internos (Decisões 53, 55 e 57). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajustes do planejamento 04 (10/12/2026):** As operações incluem trocar o modo de revisão do Caderno (escada, intervalo fixo de 1 a 360 dias ou nenhum) e marcar ou desmarcar "Estudar esta lição", sobre os campos e as regras da etapa E01, sem apagar as datas (Decisão 53d). As telas ficam nos Prompts 25 e 26. Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: operações puras, lista única de campos por item e mapa de páginas, sem tela. Fica para depois: telas (25 e 26).
 

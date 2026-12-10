@@ -1,6 +1,6 @@
 # Plano de evolução do SkillHNotes
 
-Plano vivo da nova visão (Decisão 48). Criado pelo planejamento 03 ([prompts/planejamento/03-arquitetura-e-principios.md](prompts/planejamento/03-arquitetura-e-principios.md)) em 10/12/2026. O planejamento 04 preenche "Próximas etapas", e cada ciclo 05 atualiza este arquivo com o que se aprendeu. O raciocínio completo, o impacto do rebrand e os riscos estão em [prompts/planejamento/saidas/03-arquitetura.md](prompts/planejamento/saidas/03-arquitetura.md).
+Plano vivo da nova visão (Decisão 48). Criado pelo planejamento 03 ([prompts/planejamento/03-arquitetura-e-principios.md](prompts/planejamento/03-arquitetura-e-principios.md)) em 10/12/2026. O planejamento 04 preencheu "Próximas etapas", e cada ciclo 05 atualiza este arquivo com o que se aprendeu. O raciocínio completo, o impacto do rebrand e os riscos estão em [prompts/planejamento/saidas/03-arquitetura.md](prompts/planejamento/saidas/03-arquitetura.md).
 
 Este plano não muda regra nenhuma: onde ele propõe algo que ainda não é decisão, está escrito "proposta". Valem o `CLAUDE.md` e o `DECISOES.md`.
 
@@ -31,7 +31,7 @@ A base não muda: PWA estático, ES modules sem etapa de build, lógica pura for
 | Notas e Markdown                 | Não existe                                                                | `js/study/` (operações puras das notas), `js/core/markdown.js` (subconjunto próprio: títulos, negrito, itálico, listas, checkbox e link, que devolve nós montados pela tag `html`), desenho em `js/pdf/` e `js/epub/`, editor em `js/ui/` | E02                |
 | Links internos                   | Não existe                                                                | Funções puras que resolvem o link pelo identificador e, se ele não existir mais, pelo número e pelo título                                                                                                                                | E02                |
 | Discografia                      | Não existe                                                                | Estrutura no Caderno, módulo puro para o índice por gênero e a ligação de cada faixa com a lição da letra                                                                                                                                 | Depois da E03      |
-| Montagem do PDF e do EPUB        | `js/study/caderno-conteudo.js`, `js/pdf/caderno.js`, `js/epub/caderno.js` | A mesma montagem ganha o rótulo do tipo, os campos, o bloco monoespaçado das cifras, a seção de notas e o índice por gênero. Nada é desenhado num formato só                                                                              | E02, E03           |
+| Montagem do PDF e do EPUB        | `js/study/caderno-conteudo.js`, `js/pdf/caderno.js`, `js/epub/caderno.js` | A mesma montagem ganha o rótulo do tipo, os campos, o bloco monoespaçado das cifras (horizonte), a seção de notas e o índice por gênero. Nada é desenhado num formato só                                                                  | E02, E03           |
 | Recuperação a partir das páginas | `js/*/caderno-recuperar.js` (só lições)                                   | Ler também as notas e o tipo de cada lição, ou pôr esses dados na lista de perdas (`PERDAS`), com teste                                                                                                                                   | E02, E03           |
 | Telas                            | Cadernos abertos dentro de `ReviewScreen.js` (1172 linhas)                | Até o redesign: diálogos e painéis em `js/ui/` (como `cadernoEditar.js`), sem rota nova. Uma tela própria do Caderno só se o Prompt 43 decidir                                                                                            | E01–E03, depois 43 |
 | Conversão da v1                  | Não existe; `js/pdf/legacy.js` lê formatos antigos dos materiais          | Registro de migrações do Prompt 65 com a função pura v1 → v2 e os arquivos de referência                                                                                                                                                  | 65, 46             |
@@ -236,7 +236,10 @@ O que fica: o tema que segue o sistema, a navegação inferior no celular, o `pr
 
 Etapas prováveis depois das primeiras, sem prompt. Cada ciclo 05 decide o que vira etapa.
 
-- Discografia: estrutura, telas e índice por gênero no PDF e no EPUB (Decisão 56).
+- Discografia: estrutura, telas e índice por gênero no PDF e no EPUB, e o tipo Discografia na escolha ao criar (Decisão 56).
+- Cifra e tablatura: o tipo de lição `cifra`, com o bloco de letra de largura fixa no app, no PDF e no EPUB e os campos tom, capotraste e afinação (Decisão 55c; saiu da E03 no planejamento 04 para ela caber num PR).
+- Links a partir das lições e links externos nas notas, se a pessoa pedir (a E02 faz só links internos a partir das notas).
+- Revisão dos materiais com origem (Prompts 34 a 36) sobre os tipos da E03 (Decisão 55f), no ciclo 05 depois da E03.
 - Biblioteca de Cadernos em ZIP, com o limite decidido por teste no celular (Decisão 58).
 - Dois Cadernos lado a lado, depois do redesign (Decisão 58).
 - Tailandês com a romanização da pessoa e laosiano como tradução, dentro dos Prompts 38 e 39 (Decisão 59).
@@ -251,7 +254,25 @@ Etapas prováveis depois das primeiras, sem prompt. Cada ciclo 05 decide o que v
 
 ## Próximas etapas
 
-_Preenchido pelo planejamento 04._
+Escritas pelo planejamento 04 em 10/12/2026 (relatório em [prompts/planejamento/saidas/04-etapas.md](prompts/planejamento/saidas/04-etapas.md)). A posição na lista do [prompts/README.md](prompts/README.md) é a ordem. Cada ciclo 05 confere a próxima etapa antes de ela começar e pode ajustá-la.
+
+| Etapa                                                                                                          | Entra na fila              | Entrega                                                                                                                                                                             | Hipótese ou valor                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [E01](prompts/E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md) — Modo de revisão e "Estudar esta lição" | Bloco B, entre o 19 e o 20 | Campos `revisao` e `estudar`, módulo puro do modo, fila e marcas que os respeitam, exibição no app, no PDF e no EPUB e recuperação. Sem controle para mudar os campos (Decisão 53e) | Testa a hipótese mais arriscada: um campo opcional atravessa validador, JSON, PDF, EPUB e recuperação sem se perder |
+| [E02](prompts/E02-notas-pessoais-markdown-e-links-internos.md) — Notas, Markdown e links internos              | Bloco B, depois do 26      | Seção de notas, renderizador próprio, editor com barra, links internos a partir das notas, PDF e EPUB, recuperação                                                                  | Organizar o que se aprende (Decisão 50); mede o custo do Markdown no PDF                                            |
+| [E03](prompts/E03-tipos-de-caderno-e-de-licao.md) — Tipos de Caderno e de lição                                | Bloco B, depois da E02     | Catálogo, `tipo`, `campos`, `etiquetas`, idioma por lição fora de Idiomas, escolha do tipo e do modo ao criar, PDF e EPUB, recuperação, tamanho do JSON medido                      | Abre o app para música, poesia, roteiro, livro, frases e anotações sem apps paralelos (princípio 3)                 |
+
+**Por que esta ordem:** a E01 vem antes do 20 para o registro da revisão já nascer usando o modo do Caderno; não precisa do `novaVersaoCaderno`, porque não edita nem gera download novo. A E02 e a E03 vêm depois do Gerenciar (24 a 26), que passa a conhecer os campos novos, e a E03 depende da E01 (valor inicial de "Estudar") e alcança a E02 (notas em todos os tipos). Os controles para trocar o modo e marcar a lição ficam no Gerenciar (24 a 26), e a escolha do modo ao criar, na E03.
+
+### Critérios gerais de conclusão de uma etapa
+
+Valem para toda etapa E, além dos critérios de aceitação de cada prompt:
+
+- `npm run check` passa, e a cobertura não cai.
+- O app continua abrindo os Cadernos que deveria abrir: os de hoje, sem os campos novos, se comportam como antes, e a ida e volta JSON → PDF/EPUB → reabrir é idêntica com e sem os campos.
+- Conferência no navegador: tema claro, tema escuro e celular.
+- Documentação técnica e formato atualizados (`docs/ARQUITETURA.md` e o `docs/FORMATO-*.md` correspondente) e a entrada no CHANGELOG.
+- O aprendizado fica registrado no ciclo 05, no "Diário de aprendizado" abaixo.
 
 ## Diário de aprendizado
 

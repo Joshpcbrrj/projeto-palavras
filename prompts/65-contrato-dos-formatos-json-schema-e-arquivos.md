@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Vem antes do Prompt 46, no Bloco D (Decisão 49): a pré-condição passa a ser o Prompt 45 mesclado, não o 64. O esquema congela o formato final com os campos do planejamento 03, e o registro de migrações já traz a conversão do Caderno v1 para a v2 (Decisão 51). A extensão (59) passa a nascer depois do contrato. Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajustes do planejamento 04 (10/12/2026):** A pré-condição e o contexto que dizem "desde o Prompt 47, o app lê só o formato final" não valem: este prompt vem antes do 46, e o app ainda lê a v1. O esquema descreve a v2 com os campos das etapas E01 a E03. O registro de migrações traz a conversão v1 → v2, inclusive dos pacotes v3 dentro das lições. Decidir com o dono do projeto o tratamento de campos desconhecidos depois do 46 (proposta do `PLANO-EVOLUCAO.md`: número de revisão do formato e recusa com "Atualize o app", em vez de descartar). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: documentar e testar os formatos, sem mudar o que o app grava. Inclui a estrutura da leitura da versão anterior (N-1), aprovada na Decisão A3. Fica para depois: tipos (66) e campos novos (67).
 

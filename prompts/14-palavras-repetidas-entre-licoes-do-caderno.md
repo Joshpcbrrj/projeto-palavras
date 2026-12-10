@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Executa depois do Prompt 16 (Bloco B), para já nascer com os nomes em inglês. Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajustes do planejamento 04 (10/12/2026):** Executa antes das etapas E01 a E03, sem os campos novos. A E03 ajusta a função das palavras repetidas para comparar só lições de estudo do mesmo idioma (Decisões 53 e 64). Valem sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: só a marca das palavras repetidas (app, PDF e EPUB). Fica para depois: revisão (20 e 22) e Gerenciar (24 a 26).
 
