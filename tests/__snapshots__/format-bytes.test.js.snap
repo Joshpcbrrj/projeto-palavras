@@ -1,0 +1,3421 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > JSON do Caderno, formatado e compacto 1`] = `
+"{
+  "app": "aprendendo-palavras",
+  "formato": "caderno",
+  "versao": 1,
+  "versaoConteudo": 5,
+  "id": "a6d31dde-1c1a-4aaa-ae20-f4284414c246",
+  "titulo": "Inglês para viagens",
+  "idioma": "en",
+  "criador": "Ana",
+  "dataCriacao": "2026-12-01",
+  "dataAtualizacao": "2026-12-05",
+  "ultimaRevisao": null,
+  "diasEstudo": [
+    "2026-12-01",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05"
+  ],
+  "sessoes": [
+    {
+      "id": "5c7acbaa-0377-41a6-a524-3da6ebc822db",
+      "modo": "palavras",
+      "titulo": "Na estação",
+      "dataCriacao": "2026-12-01",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-02",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "88225e85-0308-4ac4-b99d-30125e3caa33",
+        "tipo": "palavras",
+        "titulo": "Na estação",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.817Z",
+        "revisao": null,
+        "incluirFavoritos": true,
+        "fonte": {
+          "nome": "Wikipédia",
+          "titulo": "Trem",
+          "url": "https://pt.wikipedia.org/wiki/Trem",
+          "licenca": "CC BY-SA 4.0"
+        },
+        "itens": [
+          "ticket",
+          "train",
+          "station"
+        ],
+        "traducao": [
+          "bilhete",
+          "trem",
+          "estação"
+        ],
+        "contextos": [
+          "A ticket to London.",
+          "",
+          ""
+        ],
+        "significados": [
+          "bilhete",
+          "",
+          "estação"
+        ],
+        "notas": [
+          "",
+          "Também \\"comboio\\" em Portugal.",
+          ""
+        ],
+        "progresso": [
+          {
+            "revisadoEm": "2026-12-01",
+            "revisarEm": "2026-12-08",
+            "nivel": "fraca"
+          },
+          null,
+          {
+            "revisadoEm": "2026-12-01",
+            "revisarEm": "2026-12-15",
+            "nivel": "forte"
+          }
+        ],
+        "favoritos": [
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "id": "8b42dd25-0906-4f17-8c58-0bd8a0337670",
+      "modo": "frases",
+      "titulo": "Cumprimentos",
+      "dataCriacao": "2026-12-03",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-04",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "f23e806e-0475-4df7-86e5-2fde6f440943",
+        "tipo": "frases",
+        "titulo": "Cumprimentos",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.819Z",
+        "revisao": null,
+        "itens": [
+          "Good morning.",
+          "See you tomorrow."
+        ],
+        "significados": [
+          "Bom dia.",
+          ""
+        ],
+        "notas": [
+          "",
+          "Informal."
+        ],
+        "progresso": [
+          null,
+          {
+            "revisadoEm": "2026-12-03",
+            "revisarEm": "2026-12-06",
+            "nivel": "fraca"
+          }
+        ]
+      }
+    },
+    {
+      "id": "9686d484-7b1b-4ddc-a7f1-0e8c6b69f27d",
+      "modo": "texto",
+      "titulo": "Uma viagem",
+      "dataCriacao": "2026-12-04",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-05",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "9fbb19e1-a247-4887-8493-2d130501aa3b",
+        "tipo": "texto",
+        "titulo": "Uma viagem",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.820Z",
+        "revisao": null,
+        "texto": "We took the train at noon. The station was full.\\nThe trip was long but nice.",
+        "marcacoesTexto": [
+          1
+        ],
+        "traducao": "Pegamos o trem ao meio-dia. A estação estava cheia.\\nA viagem foi longa, mas boa."
+      }
+    },
+    {
+      "id": "915ebf9d-18b2-4c2c-bc1d-db9c33c61296",
+      "modo": "texto",
+      "titulo": "Lado a lado",
+      "dataCriacao": "2026-12-04",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-05",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "e8aa496f-28da-453b-90bb-d1b1d15bcad1",
+        "tipo": "texto",
+        "titulo": "Lado a lado",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.851Z",
+        "revisao": null,
+        "texto": "I like trains. They are fast.",
+        "marcacoesTexto": [
+          0
+        ],
+        "traducaoAlinhada": [
+          "Eu gosto de trens.",
+          "Eles são rápidos."
+        ]
+      }
+    },
+    {
+      "id": "48cb7b67-7fc6-41d8-a429-cb0b696259d2",
+      "modo": "palavras",
+      "titulo": "Palavras estudadas",
+      "dataCriacao": "2026-12-05",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-06",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "2e9c967d-7504-40ef-bf80-d74d465c4dca",
+        "tipo": "palavras",
+        "titulo": "Palavras estudadas",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-05T08:17:12.853Z",
+        "revisao": null,
+        "itens": [
+          "cat",
+          "dog",
+          "bird",
+          "fish",
+          "horse"
+        ]
+      }
+    }
+  ]
+}"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > JSON do Caderno, formatado e compacto 2`] = `"{"app":"aprendendo-palavras","formato":"caderno","versao":1,"versaoConteudo":5,"id":"a6d31dde-1c1a-4aaa-ae20-f4284414c246","titulo":"Inglês para viagens","idioma":"en","criador":"Ana","dataCriacao":"2026-12-01","dataAtualizacao":"2026-12-05","ultimaRevisao":null,"diasEstudo":["2026-12-01","2026-12-03","2026-12-04","2026-12-05"],"sessoes":[{"id":"5c7acbaa-0377-41a6-a524-3da6ebc822db","modo":"palavras","titulo":"Na estação","dataCriacao":"2026-12-01","horaCriacao":"00:00","dataRevisao":"2026-12-02","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"88225e85-0308-4ac4-b99d-30125e3caa33","tipo":"palavras","titulo":"Na estação","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.817Z","revisao":null,"incluirFavoritos":true,"fonte":{"nome":"Wikipédia","titulo":"Trem","url":"https://pt.wikipedia.org/wiki/Trem","licenca":"CC BY-SA 4.0"},"itens":["ticket","train","station"],"traducao":["bilhete","trem","estação"],"contextos":["A ticket to London.","",""],"significados":["bilhete","","estação"],"notas":["","Também \\"comboio\\" em Portugal.",""],"progresso":[{"revisadoEm":"2026-12-01","revisarEm":"2026-12-08","nivel":"fraca"},null,{"revisadoEm":"2026-12-01","revisarEm":"2026-12-15","nivel":"forte"}],"favoritos":[true,false,true]}},{"id":"8b42dd25-0906-4f17-8c58-0bd8a0337670","modo":"frases","titulo":"Cumprimentos","dataCriacao":"2026-12-03","horaCriacao":"00:00","dataRevisao":"2026-12-04","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"f23e806e-0475-4df7-86e5-2fde6f440943","tipo":"frases","titulo":"Cumprimentos","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.819Z","revisao":null,"itens":["Good morning.","See you tomorrow."],"significados":["Bom dia.",""],"notas":["","Informal."],"progresso":[null,{"revisadoEm":"2026-12-03","revisarEm":"2026-12-06","nivel":"fraca"}]}},{"id":"9686d484-7b1b-4ddc-a7f1-0e8c6b69f27d","modo":"texto","titulo":"Uma viagem","dataCriacao":"2026-12-04","horaCriacao":"00:00","dataRevisao":"2026-12-05","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"9fbb19e1-a247-4887-8493-2d130501aa3b","tipo":"texto","titulo":"Uma viagem","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.820Z","revisao":null,"texto":"We took the train at noon. The station was full.\\nThe trip was long but nice.","marcacoesTexto":[1],"traducao":"Pegamos o trem ao meio-dia. A estação estava cheia.\\nA viagem foi longa, mas boa."}},{"id":"915ebf9d-18b2-4c2c-bc1d-db9c33c61296","modo":"texto","titulo":"Lado a lado","dataCriacao":"2026-12-04","horaCriacao":"00:00","dataRevisao":"2026-12-05","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"e8aa496f-28da-453b-90bb-d1b1d15bcad1","tipo":"texto","titulo":"Lado a lado","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.851Z","revisao":null,"texto":"I like trains. They are fast.","marcacoesTexto":[0],"traducaoAlinhada":["Eu gosto de trens.","Eles são rápidos."]}},{"id":"48cb7b67-7fc6-41d8-a429-cb0b696259d2","modo":"palavras","titulo":"Palavras estudadas","dataCriacao":"2026-12-05","horaCriacao":"00:00","dataRevisao":"2026-12-06","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"2e9c967d-7504-40ef-bf80-d74d465c4dca","tipo":"palavras","titulo":"Palavras estudadas","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.853Z","revisao":null,"itens":["cat","dog","bird","fish","horse"]}}]}"`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > TSV do Anki 1`] = `
+"﻿Frente	Verso	Contexto
+ticket	bilhete	A ticket to London.
+train	trem	
+station	estação	
+"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > arquivos de texto do EPUB de cada material e do Caderno 1`] = `
+{
+  "META-INF/container.xml": "<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+",
+  "OEBPS/content.opf": "<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="en-US" prefix="ap: https://joshpcbrrj.github.io/projeto-palavras/epub#">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="id-livro">urn:aprendendo-palavras:88225e85-0308-4ac4-b99d-30125e3caa33</dc:identifier>
+<dc:title>Na estação</dc:title>
+<dc:language>en-US</dc:language>
+<dc:creator>Aprendendo Palavras</dc:creator>
+<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:subject>Aprendendo Palavras - palavras</dc:subject>
+<dc:date>2026-12-05T12:00:00Z</dc:date>
+<meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
+<meta property="ap:pacote">aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6Ijg4MjI1ZTg1LTAzMDgtNGFjNC1iOTlkLTMwMTI1ZTNjYWEzMyIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6Ik5hIGVzdGHDp8OjbyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44MTdaIiwicmV2aXNhbyI6bnVsbCwiaW5jbHVpckZhdm9yaXRvcyI6dHJ1ZSwiZm9udGUiOnsibm9tZSI6Ildpa2lww6lkaWEiLCJ0aXR1bG8iOiJUcmVtIiwidXJsIjoiaHR0cHM6Ly9wdC53aWtpcGVkaWEub3JnL3dpa2kvVHJlbSIsImxpY2VuY2EiOiJDQyBCWS1TQSA0LjAifSwiaXRlbnMiOlsidGlja2V0IiwidHJhaW4iLCJzdGF0aW9uIl0sInRyYWR1Y2FvIjpbImJpbGhldGUiLCJ0cmVtIiwiZXN0YcOnw6NvIl0sImNvbnRleHRvcyI6WyJBIHRpY2tldCB0byBMb25kb24uIiwiIiwiIl0sInNpZ25pZmljYWRvcyI6WyJiaWxoZXRlIiwiIiwiZXN0YcOnw6NvIl0sIm5vdGFzIjpbIiIsIlRhbWLDqW0gXCJjb21ib2lvXCIgZW0gUG9ydHVnYWwuIiwiIl0sInByb2dyZXNzbyI6W3sicmV2aXNhZG9FbSI6IjIwMjYtMTItMDEiLCJyZXZpc2FyRW0iOiIyMDI2LTEyLTA4Iiwibml2ZWwiOiJmcmFjYSJ9LG51bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMSIsInJldmlzYXJFbSI6IjIwMjYtMTItMTUiLCJuaXZlbCI6ImZvcnRlIn1dLCJmYXZvcml0b3MiOlt0cnVlLGZhbHNlLHRydWVdfQ==</meta>
+</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="estilo" href="estilo.css" media-type="text/css"/>
+<item id="cap1" href="conteudo.xhtml" media-type="application/xhtml+xml"/>
+<item id="cap2" href="traducao.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+<itemref idref="cap1"/>
+<itemref idref="cap2"/>
+</spine>
+</package>
+",
+  "OEBPS/conteudo.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Palavras</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<h1>Na estação</h1>
+<p class="subtitulo">PALAVRAS · Inglês (EUA)</p>
+<table class="info">
+<tr><th>GERADO EM</th><th>CONTEÚDO</th><th>REVISAR EM</th></tr>
+<tr><td>5 de dez. de 2026</td><td>3 palavras</td><td>—</td></tr>
+</table>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<ol class="itens palavras">
+<li class="revisar"><p class="item">ticket</p><p class="detalhe">Contexto: A ticket to London.</p><p class="detalhe">Significado: bilhete</p><p class="detalhe alerta">REVISAR: este item precisa de mais prática.</p><p class="detalhe">Última revisão: 1 de dez. de 2026 · Revisar em: 8 de dez. de 2026 · Nível de dificuldade: Fraca</p></li>
+<li><p class="item">train</p><p class="detalhe">Nota: Também &quot;comboio&quot; em Portugal.</p></li>
+<li><p class="item">station</p><p class="detalhe">Significado: estação</p><p class="detalhe">Última revisão: 1 de dez. de 2026 · Revisar em: 15 de dez. de 2026 · Nível de dificuldade: Forte</p></li>
+</ol>
+</div>
+<section class="favoritos">
+<h2>Minhas palavras importantes</h2>
+<ol><li><strong>ticket</strong></li><li><strong>station</strong></li></ol>
+</section>
+<p class="fonte">Fonte: Wikipédia — &quot;Trem&quot; — Licença CC BY-SA 4.0<br/><a href="https://pt.wikipedia.org/wiki/Trem">https://pt.wikipedia.org/wiki/Trem</a></p>
+<section class="checklist">
+<h2>Checklist da revisão — marque durante o estudo</h2>
+<ul><li>☐ Estudei</li><li>☐ Compreendi sem consultar</li><li>☐ Lembrei sem consultar</li><li>☐ Preciso revisar novamente</li></ul>
+<p class="nota">As marcações manuais não atualizam os metadados do arquivo.</p>
+</section>
+<section class="dica">
+<h2>Como revisar este arquivo</h2>
+<p>Abra o Aprendendo Palavras, escolha &quot;Revisar arquivo&quot; e selecione este EPUB.</p>
+</section>
+<p class="rodape">Aprendendo Palavras · 5 de dez. de 2026</p>
+</section>
+</body>
+</html>
+",
+  "OEBPS/estilo.css": "body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
+h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
+p { margin: 0 0 0.8em; }
+.subtitulo { color: #555; font-size: 0.85em; letter-spacing: 0.05em; margin-bottom: 1em; }
+table.info { border-collapse: collapse; margin: 0 0 1.5em; width: 100%; }
+table.info th { color: #555; font-size: 0.7em; font-weight: normal; text-align: left; padding: 0.3em 0.5em 0; }
+table.info td { font-weight: bold; padding: 0 0.5em 0.4em; }
+ol.itens { padding-left: 1.8em; }
+ol.itens li { margin-bottom: 0.9em; }
+.item { margin: 0; }
+.palavras .item { font-weight: bold; }
+.detalhe { color: #555; font-size: 0.9em; margin: 0.2em 0 0; }
+.revisar { background: #fff1f0; border-left: 0.25em solid #c0392b; padding: 0.3em 0.6em; }
+.etiqueta, .alerta { color: #c0392b; font-weight: bold; }
+.etiqueta { display: block; font-size: 0.75em; }
+.legenda { color: #c0392b; font-size: 0.85em; font-weight: bold; }
+.par { margin: 0 0 1em; }
+.rotulo-par { color: #555; font-size: 0.75em; font-weight: bold; margin: 0; }
+.descricao, .nota, .fonte, .rodape { color: #555; font-size: 0.85em; }
+.checklist ul { list-style: none; padding-left: 0; }
+.dica { background: #f3f0ff; padding: 0.5em 0.8em; }
+",
+  "OEBPS/nav.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Sumário</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<nav epub:type="toc" id="toc">
+<h1>Sumário</h1>
+<ol>
+<li><a href="conteudo.xhtml">Palavras</a></li>
+<li><a href="traducao.xhtml">Tradução</a></li>
+</ol>
+</nav>
+</body>
+</html>
+",
+  "OEBPS/traducao.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Tradução</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<h1>Tradução (Português (Brasil))</h1>
+<p class="descricao">Os números seguem a mesma ordem da lista original.</p>
+<ol class="itens palavras">
+<li><p class="item">bilhete</p></li>
+<li><p class="item">trem</p></li>
+<li><p class="item">estação</p></li>
+</ol>
+</section>
+</body>
+</html>
+",
+  "mimetype": "application/epub+zip",
+}
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > arquivos de texto do EPUB de cada material e do Caderno 2`] = `
+{
+  "META-INF/container.xml": "<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+",
+  "OEBPS/content.opf": "<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="en-US" prefix="ap: https://joshpcbrrj.github.io/projeto-palavras/epub#">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="id-livro">urn:aprendendo-palavras:f23e806e-0475-4df7-86e5-2fde6f440943</dc:identifier>
+<dc:title>Cumprimentos</dc:title>
+<dc:language>en-US</dc:language>
+<dc:creator>Aprendendo Palavras</dc:creator>
+<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:subject>Aprendendo Palavras - frases</dc:subject>
+<dc:date>2026-12-05T12:00:00Z</dc:date>
+<meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
+<meta property="ap:pacote">aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImYyM2U4MDZlLTA0NzUtNGRmNy04NmU1LTJmZGU2ZjQ0MDk0MyIsInRpcG8iOiJmcmFzZXMiLCJ0aXR1bG8iOiJDdW1wcmltZW50b3MiLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODE5WiIsInJldmlzYW8iOm51bGwsIml0ZW5zIjpbIkdvb2QgbW9ybmluZy4iLCJTZWUgeW91IHRvbW9ycm93LiJdLCJzaWduaWZpY2Fkb3MiOlsiQm9tIGRpYS4iLCIiXSwibm90YXMiOlsiIiwiSW5mb3JtYWwuIl0sInByb2dyZXNzbyI6W251bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMyIsInJldmlzYXJFbSI6IjIwMjYtMTItMDYiLCJuaXZlbCI6ImZyYWNhIn1dfQ==</meta>
+</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="estilo" href="estilo.css" media-type="text/css"/>
+<item id="cap1" href="conteudo.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+<itemref idref="cap1"/>
+</spine>
+</package>
+",
+  "OEBPS/conteudo.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Frases</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<h1>Cumprimentos</h1>
+<p class="subtitulo">FRASES · Inglês (EUA)</p>
+<table class="info">
+<tr><th>GERADO EM</th><th>CONTEÚDO</th><th>REVISAR EM</th></tr>
+<tr><td>5 de dez. de 2026</td><td>2 frases</td><td>—</td></tr>
+</table>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<ol class="itens frases">
+<li><p class="item">Good morning.</p><p class="detalhe">Significado: Bom dia.</p></li>
+<li class="revisar"><p class="item">See you tomorrow.</p><p class="detalhe">Nota: Informal.</p><p class="detalhe alerta">REVISAR: este item precisa de mais prática.</p><p class="detalhe">Última revisão: 3 de dez. de 2026 · Revisar em: 6 de dez. de 2026 · Nível de dificuldade: Fraca</p></li>
+</ol>
+</div>
+<section class="checklist">
+<h2>Checklist da revisão — marque durante o estudo</h2>
+<ul><li>☐ Estudei</li><li>☐ Compreendi sem consultar</li><li>☐ Lembrei sem consultar</li><li>☐ Preciso revisar novamente</li></ul>
+<p class="nota">As marcações manuais não atualizam os metadados do arquivo.</p>
+</section>
+<section class="dica">
+<h2>Como revisar este arquivo</h2>
+<p>Abra o Aprendendo Palavras, escolha &quot;Revisar arquivo&quot; e selecione este EPUB.</p>
+</section>
+<p class="rodape">Aprendendo Palavras · 5 de dez. de 2026</p>
+</section>
+</body>
+</html>
+",
+  "OEBPS/estilo.css": "body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
+h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
+p { margin: 0 0 0.8em; }
+.subtitulo { color: #555; font-size: 0.85em; letter-spacing: 0.05em; margin-bottom: 1em; }
+table.info { border-collapse: collapse; margin: 0 0 1.5em; width: 100%; }
+table.info th { color: #555; font-size: 0.7em; font-weight: normal; text-align: left; padding: 0.3em 0.5em 0; }
+table.info td { font-weight: bold; padding: 0 0.5em 0.4em; }
+ol.itens { padding-left: 1.8em; }
+ol.itens li { margin-bottom: 0.9em; }
+.item { margin: 0; }
+.palavras .item { font-weight: bold; }
+.detalhe { color: #555; font-size: 0.9em; margin: 0.2em 0 0; }
+.revisar { background: #fff1f0; border-left: 0.25em solid #c0392b; padding: 0.3em 0.6em; }
+.etiqueta, .alerta { color: #c0392b; font-weight: bold; }
+.etiqueta { display: block; font-size: 0.75em; }
+.legenda { color: #c0392b; font-size: 0.85em; font-weight: bold; }
+.par { margin: 0 0 1em; }
+.rotulo-par { color: #555; font-size: 0.75em; font-weight: bold; margin: 0; }
+.descricao, .nota, .fonte, .rodape { color: #555; font-size: 0.85em; }
+.checklist ul { list-style: none; padding-left: 0; }
+.dica { background: #f3f0ff; padding: 0.5em 0.8em; }
+",
+  "OEBPS/nav.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Sumário</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<nav epub:type="toc" id="toc">
+<h1>Sumário</h1>
+<ol>
+<li><a href="conteudo.xhtml">Frases</a></li>
+</ol>
+</nav>
+</body>
+</html>
+",
+  "mimetype": "application/epub+zip",
+}
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > arquivos de texto do EPUB de cada material e do Caderno 3`] = `
+{
+  "META-INF/container.xml": "<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+",
+  "OEBPS/content.opf": "<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="en-US" prefix="ap: https://joshpcbrrj.github.io/projeto-palavras/epub#">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="id-livro">urn:aprendendo-palavras:9fbb19e1-a247-4887-8493-2d130501aa3b</dc:identifier>
+<dc:title>Uma viagem</dc:title>
+<dc:language>en-US</dc:language>
+<dc:creator>Aprendendo Palavras</dc:creator>
+<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:subject>Aprendendo Palavras - texto</dc:subject>
+<dc:date>2026-12-05T12:00:00Z</dc:date>
+<meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
+<meta property="ap:pacote">aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjlmYmIxOWUxLWEyNDctNDg4Ny04NDkzLTJkMTMwNTAxYWEzYiIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IlVtYSB2aWFnZW0iLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODIwWiIsInJldmlzYW8iOm51bGwsInRleHRvIjoiV2UgdG9vayB0aGUgdHJhaW4gYXQgbm9vbi4gVGhlIHN0YXRpb24gd2FzIGZ1bGwuXG5UaGUgdHJpcCB3YXMgbG9uZyBidXQgbmljZS4iLCJtYXJjYWNvZXNUZXh0byI6WzFdLCJ0cmFkdWNhbyI6IlBlZ2Ftb3MgbyB0cmVtIGFvIG1laW8tZGlhLiBBIGVzdGHDp8OjbyBlc3RhdmEgY2hlaWEuXG5BIHZpYWdlbSBmb2kgbG9uZ2EsIG1hcyBib2EuIn0=</meta>
+</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="estilo" href="estilo.css" media-type="text/css"/>
+<item id="cap1" href="conteudo.xhtml" media-type="application/xhtml+xml"/>
+<item id="cap2" href="traducao.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+<itemref idref="cap1"/>
+<itemref idref="cap2"/>
+</spine>
+</package>
+",
+  "OEBPS/conteudo.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Texto</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<h1>Uma viagem</h1>
+<p class="subtitulo">TEXTO · Inglês (EUA)</p>
+<table class="info">
+<tr><th>GERADO EM</th><th>CONTEÚDO</th><th>REVISAR EM</th></tr>
+<tr><td>5 de dez. de 2026</td><td>16 palavras</td><td>—</td></tr>
+</table>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<p>We took the train at noon.</p>
+<p class="revisar"><span class="etiqueta">REVISAR</span>The station was full.</p>
+<p>The trip was long but nice.</p>
+</div>
+<section class="checklist">
+<h2>Checklist da revisão — marque durante o estudo</h2>
+<ul><li>☐ Estudei</li><li>☐ Compreendi sem consultar</li><li>☐ Lembrei sem consultar</li><li>☐ Preciso revisar novamente</li></ul>
+<p class="nota">As marcações manuais não atualizam os metadados do arquivo.</p>
+</section>
+<section class="dica">
+<h2>Como revisar este arquivo</h2>
+<p>Abra o Aprendendo Palavras, escolha &quot;Revisar arquivo&quot; e selecione este EPUB.</p>
+</section>
+<p class="rodape">Aprendendo Palavras · 5 de dez. de 2026</p>
+</section>
+</body>
+</html>
+",
+  "OEBPS/estilo.css": "body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
+h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
+p { margin: 0 0 0.8em; }
+.subtitulo { color: #555; font-size: 0.85em; letter-spacing: 0.05em; margin-bottom: 1em; }
+table.info { border-collapse: collapse; margin: 0 0 1.5em; width: 100%; }
+table.info th { color: #555; font-size: 0.7em; font-weight: normal; text-align: left; padding: 0.3em 0.5em 0; }
+table.info td { font-weight: bold; padding: 0 0.5em 0.4em; }
+ol.itens { padding-left: 1.8em; }
+ol.itens li { margin-bottom: 0.9em; }
+.item { margin: 0; }
+.palavras .item { font-weight: bold; }
+.detalhe { color: #555; font-size: 0.9em; margin: 0.2em 0 0; }
+.revisar { background: #fff1f0; border-left: 0.25em solid #c0392b; padding: 0.3em 0.6em; }
+.etiqueta, .alerta { color: #c0392b; font-weight: bold; }
+.etiqueta { display: block; font-size: 0.75em; }
+.legenda { color: #c0392b; font-size: 0.85em; font-weight: bold; }
+.par { margin: 0 0 1em; }
+.rotulo-par { color: #555; font-size: 0.75em; font-weight: bold; margin: 0; }
+.descricao, .nota, .fonte, .rodape { color: #555; font-size: 0.85em; }
+.checklist ul { list-style: none; padding-left: 0; }
+.dica { background: #f3f0ff; padding: 0.5em 0.8em; }
+",
+  "OEBPS/nav.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Sumário</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<nav epub:type="toc" id="toc">
+<h1>Sumário</h1>
+<ol>
+<li><a href="conteudo.xhtml">Texto</a></li>
+<li><a href="traducao.xhtml">Tradução</a></li>
+</ol>
+</nav>
+</body>
+</html>
+",
+  "OEBPS/traducao.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Tradução</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<h1>Tradução (Português (Brasil))</h1>
+<p class="descricao">Os parágrafos e títulos estão na mesma ordem do texto original.</p>
+<p>Pegamos o trem ao meio-dia. A estação estava cheia.</p>
+<p>A viagem foi longa, mas boa.</p>
+</section>
+</body>
+</html>
+",
+  "mimetype": "application/epub+zip",
+}
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > arquivos de texto do EPUB de cada material e do Caderno 4`] = `
+{
+  "META-INF/container.xml": "<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+",
+  "OEBPS/content.opf": "<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="en-US" prefix="ap: https://joshpcbrrj.github.io/projeto-palavras/epub#">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="id-livro">urn:aprendendo-palavras:e8aa496f-28da-453b-90bb-d1b1d15bcad1</dc:identifier>
+<dc:title>Lado a lado</dc:title>
+<dc:language>en-US</dc:language>
+<dc:creator>Aprendendo Palavras</dc:creator>
+<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:subject>Aprendendo Palavras - texto</dc:subject>
+<dc:date>2026-12-05T12:00:00Z</dc:date>
+<meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
+<meta property="ap:pacote">aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImU4YWE0OTZmLTI4ZGEtNDUzYi05MGJiLWQxYjFkMTViY2FkMSIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IkxhZG8gYSBsYWRvIiwiaWRpb21hIjoiZW4tVVMiLCJpZGlvbWFPcmlnZW0iOiJlbi1VUyIsImlkaW9tYURlc3Rpbm8iOiJwdC1CUiIsImlkaW9tYUludGVyZmFjZSI6InB0LUJSIiwiY3JpYWRvRW0iOiIyMDI2LTEyLTA1VDA4OjE3OjEyLjg1MVoiLCJyZXZpc2FvIjpudWxsLCJ0ZXh0byI6IkkgbGlrZSB0cmFpbnMuIFRoZXkgYXJlIGZhc3QuIiwibWFyY2Fjb2VzVGV4dG8iOlswXSwidHJhZHVjYW9BbGluaGFkYSI6WyJFdSBnb3N0byBkZSB0cmVucy4iLCJFbGVzIHPDo28gcsOhcGlkb3MuIl19</meta>
+</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="estilo" href="estilo.css" media-type="text/css"/>
+<item id="cap1" href="conteudo.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+<itemref idref="cap1"/>
+</spine>
+</package>
+",
+  "OEBPS/conteudo.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Texto</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<h1>Lado a lado</h1>
+<p class="subtitulo">TEXTO · Inglês (EUA)</p>
+<table class="info">
+<tr><th>GERADO EM</th><th>CONTEÚDO</th><th>REVISAR EM</th></tr>
+<tr><td>5 de dez. de 2026</td><td>6 palavras</td><td>—</td></tr>
+</table>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<div class="par revisar"><span class="etiqueta">REVISAR</span><p class="rotulo-par">Original</p><p xml:lang="en-US" lang="en-US">I like trains.</p><p class="rotulo-par">Tradução</p><p xml:lang="pt-BR" lang="pt-BR">Eu gosto de trens.</p></div>
+<div class="par"><p class="rotulo-par">Original</p><p xml:lang="en-US" lang="en-US">They are fast.</p><p class="rotulo-par">Tradução</p><p xml:lang="pt-BR" lang="pt-BR">Eles são rápidos.</p></div>
+</div>
+<section class="checklist">
+<h2>Checklist da revisão — marque durante o estudo</h2>
+<ul><li>☐ Estudei</li><li>☐ Compreendi sem consultar</li><li>☐ Lembrei sem consultar</li><li>☐ Preciso revisar novamente</li></ul>
+<p class="nota">As marcações manuais não atualizam os metadados do arquivo.</p>
+</section>
+<section class="dica">
+<h2>Como revisar este arquivo</h2>
+<p>Abra o Aprendendo Palavras, escolha &quot;Revisar arquivo&quot; e selecione este EPUB.</p>
+</section>
+<p class="rodape">Aprendendo Palavras · 5 de dez. de 2026</p>
+</section>
+</body>
+</html>
+",
+  "OEBPS/estilo.css": "body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
+h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
+p { margin: 0 0 0.8em; }
+.subtitulo { color: #555; font-size: 0.85em; letter-spacing: 0.05em; margin-bottom: 1em; }
+table.info { border-collapse: collapse; margin: 0 0 1.5em; width: 100%; }
+table.info th { color: #555; font-size: 0.7em; font-weight: normal; text-align: left; padding: 0.3em 0.5em 0; }
+table.info td { font-weight: bold; padding: 0 0.5em 0.4em; }
+ol.itens { padding-left: 1.8em; }
+ol.itens li { margin-bottom: 0.9em; }
+.item { margin: 0; }
+.palavras .item { font-weight: bold; }
+.detalhe { color: #555; font-size: 0.9em; margin: 0.2em 0 0; }
+.revisar { background: #fff1f0; border-left: 0.25em solid #c0392b; padding: 0.3em 0.6em; }
+.etiqueta, .alerta { color: #c0392b; font-weight: bold; }
+.etiqueta { display: block; font-size: 0.75em; }
+.legenda { color: #c0392b; font-size: 0.85em; font-weight: bold; }
+.par { margin: 0 0 1em; }
+.rotulo-par { color: #555; font-size: 0.75em; font-weight: bold; margin: 0; }
+.descricao, .nota, .fonte, .rodape { color: #555; font-size: 0.85em; }
+.checklist ul { list-style: none; padding-left: 0; }
+.dica { background: #f3f0ff; padding: 0.5em 0.8em; }
+",
+  "OEBPS/nav.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Sumário</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<nav epub:type="toc" id="toc">
+<h1>Sumário</h1>
+<ol>
+<li><a href="conteudo.xhtml">Texto</a></li>
+</ol>
+</nav>
+</body>
+</html>
+",
+  "mimetype": "application/epub+zip",
+}
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > arquivos de texto do EPUB de cada material e do Caderno 5`] = `
+{
+  "META-INF/container.xml": "<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+",
+  "OEBPS/content.opf": "<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="en-US" prefix="ap: https://joshpcbrrj.github.io/projeto-palavras/epub#">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="id-livro">urn:aprendendo-palavras:2e9c967d-7504-40ef-bf80-d74d465c4dca</dc:identifier>
+<dc:title>Palavras estudadas</dc:title>
+<dc:language>en-US</dc:language>
+<dc:creator>Aprendendo Palavras</dc:creator>
+<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:subject>Aprendendo Palavras - palavras</dc:subject>
+<dc:date>2026-12-05T12:00:00Z</dc:date>
+<meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
+<meta property="ap:pacote">aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjJlOWM5NjdkLTc1MDQtNDBlZi1iZjgwLWQ3NGQ0NjVjNGRjYSIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6IlBhbGF2cmFzIGVzdHVkYWRhcyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44NTNaIiwicmV2aXNhbyI6bnVsbCwiaXRlbnMiOlsiY2F0IiwiZG9nIiwiYmlyZCIsImZpc2giLCJob3JzZSJdfQ==</meta>
+</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="estilo" href="estilo.css" media-type="text/css"/>
+<item id="cap1" href="conteudo.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+<itemref idref="cap1"/>
+</spine>
+</package>
+",
+  "OEBPS/conteudo.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Palavras</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<h1>Palavras estudadas</h1>
+<p class="subtitulo">PALAVRAS · Inglês (EUA)</p>
+<table class="info">
+<tr><th>GERADO EM</th><th>CONTEÚDO</th><th>REVISAR EM</th></tr>
+<tr><td>5 de dez. de 2026</td><td>5 palavras</td><td>—</td></tr>
+</table>
+<div class="material">
+<ol class="itens palavras">
+<li><p class="item">cat</p></li>
+<li><p class="item">dog</p></li>
+<li><p class="item">bird</p></li>
+<li><p class="item">fish</p></li>
+<li><p class="item">horse</p></li>
+</ol>
+</div>
+<section class="checklist">
+<h2>Checklist da revisão — marque durante o estudo</h2>
+<ul><li>☐ Estudei</li><li>☐ Compreendi sem consultar</li><li>☐ Lembrei sem consultar</li><li>☐ Preciso revisar novamente</li></ul>
+<p class="nota">As marcações manuais não atualizam os metadados do arquivo.</p>
+</section>
+<section class="dica">
+<h2>Como revisar este arquivo</h2>
+<p>Abra o Aprendendo Palavras, escolha &quot;Revisar arquivo&quot; e selecione este EPUB.</p>
+</section>
+<p class="rodape">Aprendendo Palavras · 5 de dez. de 2026</p>
+</section>
+</body>
+</html>
+",
+  "OEBPS/estilo.css": "body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
+h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
+p { margin: 0 0 0.8em; }
+.subtitulo { color: #555; font-size: 0.85em; letter-spacing: 0.05em; margin-bottom: 1em; }
+table.info { border-collapse: collapse; margin: 0 0 1.5em; width: 100%; }
+table.info th { color: #555; font-size: 0.7em; font-weight: normal; text-align: left; padding: 0.3em 0.5em 0; }
+table.info td { font-weight: bold; padding: 0 0.5em 0.4em; }
+ol.itens { padding-left: 1.8em; }
+ol.itens li { margin-bottom: 0.9em; }
+.item { margin: 0; }
+.palavras .item { font-weight: bold; }
+.detalhe { color: #555; font-size: 0.9em; margin: 0.2em 0 0; }
+.revisar { background: #fff1f0; border-left: 0.25em solid #c0392b; padding: 0.3em 0.6em; }
+.etiqueta, .alerta { color: #c0392b; font-weight: bold; }
+.etiqueta { display: block; font-size: 0.75em; }
+.legenda { color: #c0392b; font-size: 0.85em; font-weight: bold; }
+.par { margin: 0 0 1em; }
+.rotulo-par { color: #555; font-size: 0.75em; font-weight: bold; margin: 0; }
+.descricao, .nota, .fonte, .rodape { color: #555; font-size: 0.85em; }
+.checklist ul { list-style: none; padding-left: 0; }
+.dica { background: #f3f0ff; padding: 0.5em 0.8em; }
+",
+  "OEBPS/nav.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Sumário</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<nav epub:type="toc" id="toc">
+<h1>Sumário</h1>
+<ol>
+<li><a href="conteudo.xhtml">Palavras</a></li>
+</ol>
+</nav>
+</body>
+</html>
+",
+  "mimetype": "application/epub+zip",
+}
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > arquivos de texto do EPUB de cada material e do Caderno 6`] = `
+{
+  "META-INF/container.xml": "<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>
+",
+  "OEBPS/capa.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Inglês para viagens</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="cover titlepage">
+<p class="etiqueta-caderno">CADERNO DE ESTUDOS</p>
+<div class="capa-padrao"><h1>Inglês para viagens</h1></div>
+<ul>
+<li>Criado por: Ana</li>
+<li>Idioma: Inglês</li>
+<li>Criado em: 1 de dez. de 2026</li>
+<li>Atualizado em: 5 de dez. de 2026</li>
+<li>Versão do conteúdo: 5</li>
+<li>Lições: 5</li>
+</ul>
+<p><a href="https://joshpcbrrj.github.io/projeto-palavras/">https://joshpcbrrj.github.io/projeto-palavras/</a></p>
+</section>
+</body>
+</html>
+",
+  "OEBPS/content.opf": "<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="en" prefix="ap: https://joshpcbrrj.github.io/projeto-palavras/epub#">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="id-livro">urn:aprendendo-palavras:caderno:a6d31dde-1c1a-4aaa-ae20-f4284414c246</dc:identifier>
+<dc:title>Inglês para viagens</dc:title>
+<dc:language>en</dc:language>
+<dc:creator>Ana</dc:creator>
+<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:subject>Aprendendo Palavras - Caderno de Estudos</dc:subject>
+<dc:date>2026-12-05T12:00:00Z</dc:date>
+<meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
+<meta property="ap:caderno">aprendendo-palavras:caderno:v1:leve:a6d31dde-1c1a-4aaa-ae20-f4284414c246:5:2026-12-05</meta>
+</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="estilo" href="estilo.css" media-type="text/css"/>
+<item id="capa" href="capa.xhtml" media-type="application/xhtml+xml"/>
+<item id="painel" href="painel.xhtml" media-type="application/xhtml+xml"/>
+<item id="sessao1" href="sessao-1.xhtml" media-type="application/xhtml+xml"/>
+<item id="sessao2" href="sessao-2.xhtml" media-type="application/xhtml+xml"/>
+<item id="sessao3" href="sessao-3.xhtml" media-type="application/xhtml+xml"/>
+<item id="sessao4" href="sessao-4.xhtml" media-type="application/xhtml+xml"/>
+<item id="sessao5" href="sessao-5.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+<itemref idref="capa"/>
+<itemref idref="painel"/>
+<itemref idref="nav"/>
+<itemref idref="sessao1"/>
+<itemref idref="sessao2"/>
+<itemref idref="sessao3"/>
+<itemref idref="sessao4"/>
+<itemref idref="sessao5"/>
+</spine>
+</package>
+",
+  "OEBPS/estilo.css": "body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
+h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
+p { margin: 0 0 0.8em; }
+.subtitulo { color: #555; font-size: 0.85em; letter-spacing: 0.05em; margin-bottom: 1em; }
+table.info { border-collapse: collapse; margin: 0 0 1.5em; width: 100%; }
+table.info th { color: #555; font-size: 0.7em; font-weight: normal; text-align: left; padding: 0.3em 0.5em 0; }
+table.info td { font-weight: bold; padding: 0 0.5em 0.4em; }
+ol.itens { padding-left: 1.8em; }
+ol.itens li { margin-bottom: 0.9em; }
+.item { margin: 0; }
+.palavras .item { font-weight: bold; }
+.detalhe { color: #555; font-size: 0.9em; margin: 0.2em 0 0; }
+.revisar { background: #fff1f0; border-left: 0.25em solid #c0392b; padding: 0.3em 0.6em; }
+.etiqueta, .alerta { color: #c0392b; font-weight: bold; }
+.etiqueta { display: block; font-size: 0.75em; }
+.legenda { color: #c0392b; font-size: 0.85em; font-weight: bold; }
+.par { margin: 0 0 1em; }
+.rotulo-par { color: #555; font-size: 0.75em; font-weight: bold; margin: 0; }
+.descricao, .nota, .fonte, .rodape { color: #555; font-size: 0.85em; }
+.checklist ul { list-style: none; padding-left: 0; }
+.dica { background: #f3f0ff; padding: 0.5em 0.8em; }
+.etiqueta-caderno { color: #6d28d9; font-size: 0.75em; font-weight: bold; letter-spacing: 0.05em; margin: 0 0 0.3em; }
+.capa-padrao { background: #ede9fe; color: #6d28d9; padding: 3em 1em; text-align: center; }
+.capa-padrao h1 { margin: 0; }
+.capa-imagem { text-align: center; margin: 0 0 1em; }
+.capa-imagem img { max-width: 100%; max-height: 60vh; }
+ol.sumario { list-style: none; padding-left: 0; }
+ol.sumario li { margin-bottom: 0.6em; }
+.sumario .titulo-sessao, .sumario .detalhe, .sumario .marcas { display: block; }
+.sumario a { text-decoration: none; }
+.marca { border: 1px solid; border-radius: 0.3em; font-size: 0.75em; font-weight: bold; margin-right: 0.4em; padding: 0 0.3em; }
+.marca-atrasada { background: #fee2e2; color: #b91c1c; }
+.marca-hoje { background: #fef3c7; color: #92400e; }
+.marca-pendente { background: #ede9fe; color: #6d28d9; }
+table.calendario { border-collapse: separate; border-spacing: 2px; font-size: 0.8em; margin: 0.4em 0; page-break-inside: avoid; break-inside: avoid; }
+table.calendario th { color: #6b7280; font-weight: bold; padding: 0 0.2em; text-align: left; }
+table.calendario td { border: 1px solid #cbd5e1; height: 1.8em; padding: 0.1em 0.25em; vertical-align: top; width: 2.2em; }
+table.calendario td.mes { border: none; font-weight: bold; white-space: nowrap; width: auto; }
+table.calendario td.estudou { background: #ede9fe; border-color: #6d28d9; }
+table.calendario td.hoje { border: 2px solid #111827; }
+table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
+.marca-estudo { color: #6d28d9; font-weight: bold; }
+.painel-situacao { font-weight: bold; margin-bottom: 0.2em; }
+.painel-nota { color: #6b7280; font-size: 0.85em; }
+.painel-aviso { color: #6d28d9; font-weight: bold; }
+.painel h2 { color: #6d28d9; font-size: 0.9em; letter-spacing: 0.05em; margin: 1.2em 0 0.4em; }
+.painel ul { list-style: none; padding-left: 0; margin: 0; }
+.painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; overflow-wrap: break-word; }
+",
+  "OEBPS/nav.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Sumário</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<nav epub:type="toc" id="toc">
+<h1>Sumário</h1>
+<ol class="sumario">
+<li><a href="capa.xhtml">Capa</a></li>
+<li><a href="painel.xhtml">Painel de estudo</a></li>
+<li><a href="sessao-1.xhtml"><span class="titulo-sessao">Lição 1 · Palavras · Na estação</span> <span class="detalhe">Revisar em quarta-feira, 2 de dezembro de 2026</span> <span class="marcas"><span class="marca marca-atrasada">Atrasada</span><span class="marca marca-pendente">Pendente</span></span></a></li>
+<li><a href="sessao-2.xhtml"><span class="titulo-sessao">Lição 2 · Frases · Cumprimentos</span> <span class="detalhe">Revisar em sexta-feira, 4 de dezembro de 2026</span> <span class="marcas"><span class="marca marca-atrasada">Atrasada</span><span class="marca marca-pendente">Pendente</span></span></a></li>
+<li><a href="sessao-3.xhtml"><span class="titulo-sessao">Lição 3 · Texto · Uma viagem</span> <span class="detalhe">Revisar em sábado, 5 de dezembro de 2026</span> <span class="marcas"><span class="marca marca-hoje">Para hoje</span><span class="marca marca-pendente">Pendente</span></span></a></li>
+<li><a href="sessao-4.xhtml"><span class="titulo-sessao">Lição 4 · Texto · Lado a lado</span> <span class="detalhe">Revisar em sábado, 5 de dezembro de 2026</span> <span class="marcas"><span class="marca marca-hoje">Para hoje</span><span class="marca marca-pendente">Pendente</span></span></a></li>
+<li><a href="sessao-5.xhtml"><span class="titulo-sessao">Lição 5 · Palavras · Palavras estudadas</span> <span class="detalhe">Revisar em domingo, 6 de dezembro de 2026</span></a></li>
+</ol>
+</nav>
+</body>
+</html>
+",
+  "OEBPS/painel.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>Painel de estudo</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section class="painel" epub:type="preface">
+<h1>Painel de estudo</h1>
+<p class="painel-situacao">Situação em sábado, 5 de dezembro de 2026</p>
+<p class="painel-nota">O arquivo não se atualiza sozinho: as informações valem para essa data.</p>
+<h2>SOBRE O CADERNO</h2>
+<ul>
+<li>Criado em: terça-feira, 1 de dezembro de 2026</li>
+<li>Atualizado em: sábado, 5 de dezembro de 2026</li>
+<li>Versão do conteúdo: 5</li>
+<li>Criado por: Ana</li>
+<li>Idioma: Inglês</li>
+<li>Lições: 5</li>
+</ul>
+<h2>ESTUDO</h2>
+<ul>
+<li>Última revisão no app: Nenhuma revisão concluída no app</li>
+<li>Sequência atual: 3 dias</li>
+<li>Recorde: 3 dias</li>
+<li>Total de dias de estudo: 4</li>
+</ul>
+<p class="painel-nota">Aberturas do arquivo fora do app não são registradas.</p>
+<h2>REVISÕES</h2>
+<ul>
+<li>Status do caderno: Dia de estudo adicionado, mas revisões em atraso</li>
+<li>Atrasadas: 2 lições</li>
+<li>Para hoje: 2 lições</li>
+<li>Próxima revisão: domingo, 6 de dezembro de 2026</li>
+</ul>
+<h2>ARQUIVOS DO CADERNO</h2>
+<ul>
+</ul>
+<p class="painel-nota">Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.</p>
+<p class="painel-nota">Para revisar no app, abra o JSON deste Caderno.</p>
+<p class="painel-id">aprendendo-palavras · a6d31dde-1c1a-4aaa-ae20-f4284414c246 · v5 · 2026-12-05 · leve</p>
+<h2>CALENDÁRIO DE ESTUDO</h2>
+<p class="painel-nota">Período: de 13 de set. de 2026 a 5 de dez. de 2026</p>
+<table class="calendario">
+<tr><td class="mes"></td><th scope="col">dom.</th><th scope="col">seg.</th><th scope="col">ter.</th><th scope="col">qua.</th><th scope="col">qui.</th><th scope="col">sex.</th><th scope="col">sáb.</th></tr>
+<tr><td class="mes">set. de 2026</td><td class="dia" title="domingo, 13 de setembro de 2026: não estudou">13</td><td class="dia" title="segunda-feira, 14 de setembro de 2026: não estudou">14</td><td class="dia" title="terça-feira, 15 de setembro de 2026: não estudou">15</td><td class="dia" title="quarta-feira, 16 de setembro de 2026: não estudou">16</td><td class="dia" title="quinta-feira, 17 de setembro de 2026: não estudou">17</td><td class="dia" title="sexta-feira, 18 de setembro de 2026: não estudou">18</td><td class="dia" title="sábado, 19 de setembro de 2026: não estudou">19</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 20 de setembro de 2026: não estudou">20</td><td class="dia" title="segunda-feira, 21 de setembro de 2026: não estudou">21</td><td class="dia" title="terça-feira, 22 de setembro de 2026: não estudou">22</td><td class="dia" title="quarta-feira, 23 de setembro de 2026: não estudou">23</td><td class="dia" title="quinta-feira, 24 de setembro de 2026: não estudou">24</td><td class="dia" title="sexta-feira, 25 de setembro de 2026: não estudou">25</td><td class="dia" title="sábado, 26 de setembro de 2026: não estudou">26</td></tr>
+<tr><td class="mes">out.</td><td class="dia" title="domingo, 27 de setembro de 2026: não estudou">27</td><td class="dia" title="segunda-feira, 28 de setembro de 2026: não estudou">28</td><td class="dia" title="terça-feira, 29 de setembro de 2026: não estudou">29</td><td class="dia" title="quarta-feira, 30 de setembro de 2026: não estudou">30</td><td class="dia" title="quinta-feira, 1 de outubro de 2026: não estudou">1</td><td class="dia" title="sexta-feira, 2 de outubro de 2026: não estudou">2</td><td class="dia" title="sábado, 3 de outubro de 2026: não estudou">3</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 4 de outubro de 2026: não estudou">4</td><td class="dia" title="segunda-feira, 5 de outubro de 2026: não estudou">5</td><td class="dia" title="terça-feira, 6 de outubro de 2026: não estudou">6</td><td class="dia" title="quarta-feira, 7 de outubro de 2026: não estudou">7</td><td class="dia" title="quinta-feira, 8 de outubro de 2026: não estudou">8</td><td class="dia" title="sexta-feira, 9 de outubro de 2026: não estudou">9</td><td class="dia" title="sábado, 10 de outubro de 2026: não estudou">10</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 11 de outubro de 2026: não estudou">11</td><td class="dia" title="segunda-feira, 12 de outubro de 2026: não estudou">12</td><td class="dia" title="terça-feira, 13 de outubro de 2026: não estudou">13</td><td class="dia" title="quarta-feira, 14 de outubro de 2026: não estudou">14</td><td class="dia" title="quinta-feira, 15 de outubro de 2026: não estudou">15</td><td class="dia" title="sexta-feira, 16 de outubro de 2026: não estudou">16</td><td class="dia" title="sábado, 17 de outubro de 2026: não estudou">17</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 18 de outubro de 2026: não estudou">18</td><td class="dia" title="segunda-feira, 19 de outubro de 2026: não estudou">19</td><td class="dia" title="terça-feira, 20 de outubro de 2026: não estudou">20</td><td class="dia" title="quarta-feira, 21 de outubro de 2026: não estudou">21</td><td class="dia" title="quinta-feira, 22 de outubro de 2026: não estudou">22</td><td class="dia" title="sexta-feira, 23 de outubro de 2026: não estudou">23</td><td class="dia" title="sábado, 24 de outubro de 2026: não estudou">24</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 25 de outubro de 2026: não estudou">25</td><td class="dia" title="segunda-feira, 26 de outubro de 2026: não estudou">26</td><td class="dia" title="terça-feira, 27 de outubro de 2026: não estudou">27</td><td class="dia" title="quarta-feira, 28 de outubro de 2026: não estudou">28</td><td class="dia" title="quinta-feira, 29 de outubro de 2026: não estudou">29</td><td class="dia" title="sexta-feira, 30 de outubro de 2026: não estudou">30</td><td class="dia" title="sábado, 31 de outubro de 2026: não estudou">31</td></tr>
+<tr><td class="mes">nov.</td><td class="dia" title="domingo, 1 de novembro de 2026: não estudou">1</td><td class="dia" title="segunda-feira, 2 de novembro de 2026: não estudou">2</td><td class="dia" title="terça-feira, 3 de novembro de 2026: não estudou">3</td><td class="dia" title="quarta-feira, 4 de novembro de 2026: não estudou">4</td><td class="dia" title="quinta-feira, 5 de novembro de 2026: não estudou">5</td><td class="dia" title="sexta-feira, 6 de novembro de 2026: não estudou">6</td><td class="dia" title="sábado, 7 de novembro de 2026: não estudou">7</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 8 de novembro de 2026: não estudou">8</td><td class="dia" title="segunda-feira, 9 de novembro de 2026: não estudou">9</td><td class="dia" title="terça-feira, 10 de novembro de 2026: não estudou">10</td><td class="dia" title="quarta-feira, 11 de novembro de 2026: não estudou">11</td><td class="dia" title="quinta-feira, 12 de novembro de 2026: não estudou">12</td><td class="dia" title="sexta-feira, 13 de novembro de 2026: não estudou">13</td><td class="dia" title="sábado, 14 de novembro de 2026: não estudou">14</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 15 de novembro de 2026: não estudou">15</td><td class="dia" title="segunda-feira, 16 de novembro de 2026: não estudou">16</td><td class="dia" title="terça-feira, 17 de novembro de 2026: não estudou">17</td><td class="dia" title="quarta-feira, 18 de novembro de 2026: não estudou">18</td><td class="dia" title="quinta-feira, 19 de novembro de 2026: não estudou">19</td><td class="dia" title="sexta-feira, 20 de novembro de 2026: não estudou">20</td><td class="dia" title="sábado, 21 de novembro de 2026: não estudou">21</td></tr>
+<tr><td class="mes"></td><td class="dia" title="domingo, 22 de novembro de 2026: não estudou">22</td><td class="dia" title="segunda-feira, 23 de novembro de 2026: não estudou">23</td><td class="dia" title="terça-feira, 24 de novembro de 2026: não estudou">24</td><td class="dia" title="quarta-feira, 25 de novembro de 2026: não estudou">25</td><td class="dia" title="quinta-feira, 26 de novembro de 2026: não estudou">26</td><td class="dia" title="sexta-feira, 27 de novembro de 2026: não estudou">27</td><td class="dia" title="sábado, 28 de novembro de 2026: não estudou">28</td></tr>
+<tr><td class="mes">dez.</td><td class="dia" title="domingo, 29 de novembro de 2026: não estudou">29</td><td class="dia" title="segunda-feira, 30 de novembro de 2026: não estudou">30</td><td class="dia estudou" title="terça-feira, 1 de dezembro de 2026: estudou">1 <span class="marca-estudo">x</span></td><td class="dia" title="quarta-feira, 2 de dezembro de 2026: não estudou">2</td><td class="dia estudou" title="quinta-feira, 3 de dezembro de 2026: estudou">3 <span class="marca-estudo">x</span></td><td class="dia estudou" title="sexta-feira, 4 de dezembro de 2026: estudou">4 <span class="marca-estudo">x</span></td><td class="dia estudou hoje" title="Hoje, sábado, 5 de dezembro de 2026: estudou"><strong>5</strong> <span class="marca-estudo">x</span></td></tr>
+</table>
+<p class="painel-nota">x = dia de estudo · em destaque = hoje</p>
+</section>
+</body>
+</html>
+",
+  "OEBPS/sessao-1.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Na estação</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<p class="etiqueta-caderno">LIÇÃO 1 · PALAVRAS</p>
+<h1>Na estação</h1>
+<table class="info">
+<tr><th>CRIADO EM</th><th>REVISAR EM</th><th>ETAPA</th><th>INTERVALO</th></tr>
+<tr><td>1 de dez. de 2026</td><td>2 de dez. de 2026</td><td>1/6</td><td>1 dia</td></tr>
+</table>
+<p class="idioma-licao">Idioma: Inglês (EUA)</p>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<ol class="itens palavras">
+<li class="revisar"><p class="item">ticket</p><p class="detalhe">Contexto: A ticket to London.</p><p class="detalhe">Significado: bilhete</p><p class="detalhe alerta">REVISAR: este item precisa de mais prática.</p><p class="detalhe">Última revisão: 1 de dez. de 2026 · Revisar em: 8 de dez. de 2026 · Nível de dificuldade: Fraca</p></li>
+<li><p class="item">train</p><p class="detalhe">Nota: Também &quot;comboio&quot; em Portugal.</p></li>
+<li><p class="item">station</p><p class="detalhe">Significado: estação</p><p class="detalhe">Última revisão: 1 de dez. de 2026 · Revisar em: 15 de dez. de 2026 · Nível de dificuldade: Forte</p></li>
+</ol>
+</div>
+<section class="favoritos">
+<h2>Minhas palavras importantes</h2>
+<ol><li><strong>ticket</strong></li><li><strong>station</strong></li></ol>
+</section>
+<p class="fonte">Fonte: Wikipédia — &quot;Trem&quot; — Licença CC BY-SA 4.0<br/><a href="https://pt.wikipedia.org/wiki/Trem">https://pt.wikipedia.org/wiki/Trem</a></p>
+<section epub:type="chapter">
+<h1>Tradução (Português (Brasil))</h1>
+<p class="descricao">Os números seguem a mesma ordem da lista original.</p>
+<ol class="itens palavras">
+<li><p class="item">bilhete</p></li>
+<li><p class="item">trem</p></li>
+<li><p class="item">estação</p></li>
+</ol>
+</section>
+</section>
+</body>
+</html>
+",
+  "OEBPS/sessao-2.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Cumprimentos</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<p class="etiqueta-caderno">LIÇÃO 2 · FRASES</p>
+<h1>Cumprimentos</h1>
+<table class="info">
+<tr><th>CRIADO EM</th><th>REVISAR EM</th><th>ETAPA</th><th>INTERVALO</th></tr>
+<tr><td>3 de dez. de 2026</td><td>4 de dez. de 2026</td><td>1/6</td><td>1 dia</td></tr>
+</table>
+<p class="idioma-licao">Idioma: Inglês (EUA)</p>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<ol class="itens frases">
+<li><p class="item">Good morning.</p><p class="detalhe">Significado: Bom dia.</p></li>
+<li class="revisar"><p class="item">See you tomorrow.</p><p class="detalhe">Nota: Informal.</p><p class="detalhe alerta">REVISAR: este item precisa de mais prática.</p><p class="detalhe">Última revisão: 3 de dez. de 2026 · Revisar em: 6 de dez. de 2026 · Nível de dificuldade: Fraca</p></li>
+</ol>
+</div>
+
+</section>
+</body>
+</html>
+",
+  "OEBPS/sessao-3.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Uma viagem</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<p class="etiqueta-caderno">LIÇÃO 3 · TEXTO</p>
+<h1>Uma viagem</h1>
+<table class="info">
+<tr><th>CRIADO EM</th><th>REVISAR EM</th><th>ETAPA</th><th>INTERVALO</th></tr>
+<tr><td>4 de dez. de 2026</td><td>5 de dez. de 2026</td><td>1/6</td><td>1 dia</td></tr>
+</table>
+<p class="idioma-licao">Idioma: Inglês (EUA)</p>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<p>We took the train at noon.</p>
+<p class="revisar"><span class="etiqueta">REVISAR</span>The station was full.</p>
+<p>The trip was long but nice.</p>
+</div>
+<section epub:type="chapter">
+<h1>Tradução (Português (Brasil))</h1>
+<p class="descricao">Os parágrafos e títulos estão na mesma ordem do texto original.</p>
+<p>Pegamos o trem ao meio-dia. A estação estava cheia.</p>
+<p>A viagem foi longa, mas boa.</p>
+</section>
+</section>
+</body>
+</html>
+",
+  "OEBPS/sessao-4.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Lado a lado</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<p class="etiqueta-caderno">LIÇÃO 4 · TEXTO</p>
+<h1>Lado a lado</h1>
+<table class="info">
+<tr><th>CRIADO EM</th><th>REVISAR EM</th><th>ETAPA</th><th>INTERVALO</th></tr>
+<tr><td>4 de dez. de 2026</td><td>5 de dez. de 2026</td><td>1/6</td><td>1 dia</td></tr>
+</table>
+<p class="idioma-licao">Idioma: Inglês (EUA)</p>
+<p class="legenda">REVISAR: itens destacados precisam de atenção na próxima revisão.</p>
+<div class="material">
+<div class="par revisar"><span class="etiqueta">REVISAR</span><p class="rotulo-par">Original</p><p xml:lang="en-US" lang="en-US">I like trains.</p><p class="rotulo-par">Tradução</p><p xml:lang="pt-BR" lang="pt-BR">Eu gosto de trens.</p></div>
+<div class="par"><p class="rotulo-par">Original</p><p xml:lang="en-US" lang="en-US">They are fast.</p><p class="rotulo-par">Tradução</p><p xml:lang="pt-BR" lang="pt-BR">Eles são rápidos.</p></div>
+</div>
+
+</section>
+</body>
+</html>
+",
+  "OEBPS/sessao-5.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en-US" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<title>Palavras estudadas</title>
+<link rel="stylesheet" type="text/css" href="estilo.css"/>
+</head>
+<body>
+<section epub:type="chapter">
+<p class="etiqueta-caderno">LIÇÃO 5 · PALAVRAS</p>
+<h1>Palavras estudadas</h1>
+<table class="info">
+<tr><th>CRIADO EM</th><th>REVISAR EM</th><th>ETAPA</th><th>INTERVALO</th></tr>
+<tr><td>5 de dez. de 2026</td><td>6 de dez. de 2026</td><td>1/6</td><td>1 dia</td></tr>
+</table>
+<p class="idioma-licao">Idioma: Inglês (EUA)</p>
+<div class="material">
+<ol class="itens palavras">
+<li><p class="item">cat</p></li>
+<li><p class="item">dog</p></li>
+<li><p class="item">bird</p></li>
+<li><p class="item">fish</p></li>
+<li><p class="item">horse</p></li>
+</ol>
+</div>
+
+</section>
+</body>
+</html>
+",
+  "mimetype": "application/epub+zip",
+}
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > conteúdo do PDF de cada material e do Caderno 1`] = `
+"%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 1862
+/Filter /FlateDecode
+>>
+stream
+xµYÍnSGÞß§±Ó93sæ'»PB¢Kâ·þA¡¨/ÖwaXT­ÔU_ ßÜ{íØá5(±"Gßó3çûÎæÍÖÔoQ£½SFSÀ[bµ¼ÀJtJùêWYÛÈ
+3Q"bçÕý´1óúË^-ÇÍyó\`ÔüðÈ*kÔè¼±N«ÑÓ´ºh´±.Xk|´ÞqNÅñDPCy§¤FgÍÝg­_®Ú??/î©Ñ/ÍÑ¨.)êK¤¹<¶X<pï9â¨(2yËCbã²
+¹SôâðéáËãÃõz2¿þ}©^Ý=úùðÕ½µ^<¶hÈ©SÐ*uÚ¨¼yuü¸á¤¶u"¶ÑZåÓsÉ«YÃ."èìØ;g¢IÑEe§
+ã:LÌ
+)úÈVeïõo.P, ¬C°&ãËÖ!	ÖV$YGl±³Í¹¤N¡^
+)joJþ:;SEY§}9YøÈÙì,0Ï'9$²oÄ!mßCR
+(	[E©GÞD|.D¢~!B6Ë1!´å8W8ÁN)7èÃLQR¼Q
+=a"â)'É¾YzÚ¼i¬ÒÎ¤ ð ó=3ÞÙwÜ¸Ät;älFR Ù!J6¦è ÷øèøðásuôÓ´- Ý«"¬÷[,]¯ØtX7ðÄÅ®¦8dÒÖÙ>%wÖ¤Âêl¿ßuùË×¸e/Wqû:\`s¶d9'Ï1×}ýñù³ÑÑÇÏoÀUQqÕW§Þ¶Óöý²½ü']öÚ#+#Q@®Ô<>zùääðøfnTT]uóþZ#JØ¸4$p)Al3LÜA«pGÜðÜIk©£ä¤{þñ¨\`$I¶§äH[ù ÕIë$Yám¨3,Ðª¤qE},@²,(ÕlÉâÙ=ÑI².º³Æ¤äõ1ÁÒZ1pÁn/AÒ#5²_#Nàd)V$l®@©}
+ÁNë"E®WÖ/Q-êúÕ&!°òâ$s²~+w|ö<eN\`&ûæi!åMwK(¸Ê:îÀ*V\`;DÃÒ(­¾²C;xxÌÁÄm@¨Éj<¿[¢;mÏêír|:¹lgA[|MÍ[ÿûa2kÑ¾\\~^èoB¥M:º-È£WQ)ÉÖP)ÉÊ°U\`rßÅìPkdRä):k#ä
+*ÙGe»¶¶kqPCe9äTL
+èIÐdJöàR0 9 ¸5HJ±%eT¢2*eý,PI4ZVäZ¹ä8UP)¿JùNTi²oî j
+êN©Ã¥u ô¶Ô:|½¸¨À!ùeí&VÐõ¢èmú^p(iªuuí hthIwTêÀUC«Ô[Q*[ø³ïVqç½ÆÕäô×ñêZÿðu'^BRÉûJf
+=b&¼ëóÕøÃjq U¯^­êéb~¶ïúSÃäÖó'w-u±ädr1O
+í¨×éñj|í¾n@Â¢HöyC	¨v;]ÕAÇgkö-ä;k'?!Híí0ä¯:Îèz»>NW[T èzWQú¸|Ø.Õxv ðù³Þ§Ýy	ñ»éY{6>P¨2õ¹[d.Ô~LÈî °R­x²â!ÊÊÔí°áÂa?T%-pYx<zñ0¸(x¸Y°Xì*ÅµõÍÞy-ÞpÛLKèÿ0J±%åâ!ÊÅCÖ/°wq	;²»JØ'äX;¤0ÉµC¾\\;*Wúeí³dß4½ùÚÁ¥èa¯1ttáMÁ¬½­Ú½FÙXÛà=}íX¶ù­ðÁèZòi¦ÏX¬t+ÃÅª=P£vöú¯ºsº½^Lw@AêÅb¹zwÑN7AØ[ðd³µuU¨E­0$*Ã¤²ûÃ¢Ê;rýYM¨JC__¦%ÌB5^ñÅzÔ»¡êzSªMW ÚqÑÊTEd¬W·Øa$+¬"VXEÔ/±
+Ê]2%lÐ°éÂ«"(DI¦1ø2­Èú%«²g~Þ<§\`?èn
+£4î¶8ÅG?brõ l,1®&[a,
+ð ´aýj
+åù¢
+¸|Ð	Ý÷æö»Ú-dêÞýxqÓÓ
+¿jH¥±;rr¨ûQClaÑis²öweA;1[ï IÖà§ÍOP8Â¤ÄìòüõbØ"ÿ·þýV¼±zÛirbj&½øt1Á¢¤»=7(þÙèG
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Annots [
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 688.0774015748031616 544.2519685039370643 665.1274015748031161] /Border [0 0 0] /A <</S /URI /URI (https://pt.wikipedia.org/wiki/Trem) >> >>
+]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 1578
+/Filter /FlateDecode
+>>
+stream
+xÅXKnGÝó
+­ nuõ§ºÛ;[±³q Ád9&ÇÖÄ$GR2àå<AF}^¿ª	!Â ©áãÔ÷½ª£Gsô"õybtÊÊèLåÍ«·?M^^LN_[E¬.>L(i_	ßàWÞFüByOÔðqHëØZã£õs*Æ¨-³1CHÑu1|÷s·¼lVêª77>t«~X7Ëu»ú^]ü6yu#Ùm\\#=Þ5gÉ¹eÜ:¨²Îk&{ÅL^-&Á%½Á¼·eì|<éH.zãÈ#).ø-aqmeNÁ¸ûH·ð|ölr¬"q1ÃHfÃ6g
+6©)ìKX@ÇX7z*"Ä$ö!r°}ÒdM6>Øl?Òê\`wÉ#öcLb¦$$<
+ AáªC³Á4DDò">WìKMÉ´ä;ï¸»$8)¥ÌÃI*îvÊ!eB6©Ò!mÑéäròaGµ<2ÍhçoQ­Î4¶úà6n(ªè³ö0¸á*_.¦ÞjÇlÒà ,:mí-[-Üw´ëÅ&[ÎDPØÃ©è£v°vÏâº~j×¢±Í
+nCNhABª4°5KXF6"V7É§\\: ôÚPÞßÔuUÀ°¨JdãuL	IA¡Ñ\\¥ó$"¼¹1¡-ä\\IÈ
+%hÈ¢}L&h³3³áfWB*\\Ò_á²\\SËb<´O¿)k\\	¼s Z42Ë~3.SÔLÞYD7\\^­u×/o%V+V³ûËËæ|xøåSÉ!úÞºF£¯{ìÏÕ/Ý§îêïY×¨gêäbh'øð¦¶Ë¯:;S/}öîB;|ï8kì-ïiôîr½¾Z=?=½ZëÏÅÃê~øxZþ:-~I_É~Nå-0±èØÏÀñ;ø¡{G*;g¢wÐ"v#~(%eä#úRÄÒÃLjÃ¶Cµzÿßö
+î´½¢}l,ØCa*aCÆÔu-(2
+ÁÔ
+ò!äDv
+Hü÷üÃ\`¥¢}BªD$|* B«X/áÚä±Ãr,¦DûBû  )Rp=áYûÄ<ÉÚ'¦_Ö>¹¤ÅXÀ¡Î\`È§Ü$íÒÿ_úÐ½:À­y ïugíôÓ¼[­Õ¬QC{Ó­þê!føýºU³ë¡T¯ÚÕúzÖèÊñ,×C9ÞF½ä8àÜIVÏkC;y÷@á´8²>´-jæcVõ7»ÆèÙ¤àU	­íê±9 8ÓV&Û=YpÎ:½ß¹13ÁôQ-º³~q5´írÖ©U»PÓ~¹º¯á¥´IÛ¸ÊaÂÒÆÆ´3ãP7û¦]¼ÚG*öÉB[õ|h§Ýªß¶Ô²¿i-ØzglÇI3²6©Åc5f®RB Rð_¬>L¯ÿ´åÓòºéVj	ÝhÖ×Í¼ûÒ,T/Úu3kfø4Ã7î¦ßïY÷N/Òø^{:8Ô>×¸­p+ÏÏHK3?[cØ û©dÚÜ~ÚSQÄª¢ËÇ³²Vàºí³1!b¼°Á®]
+i£m·=ª!F+	Yà´2ÁEûÒ/Ï+å
+PÈ<ÁÅôË¼RÓû#\\nöéí¾=M áo&«q¬V(ë
+Gþï¶¤ã[?È u»£Û%øïMB$Ñ	£«ßì*E«BÇQÞ
+6Ëþõê|ûò85íç:y»õrëàj¡ÕsY¿l7®ÿøúH%î>E+:^;<ÿNé$@çG½l_Hò#Î7èn<lØ?ºA7l7B^Ô*¨¶¬ö.ÿ[cùîëyhöqÐ²êÒù»e£l±í¶ÿô(äñ
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 571
+/Filter /FlateDecode
+>>
+stream
+x­TÍÓ0¾ç)æ¸{ÀØ3cçÈJÀô¸ ¦¥¨?(iAâÅxÄGàÄ¸I«mV*»QäÄ;ßÏÌØ»Ä\\¾VÞwmÞ½®n&ÕóW!ÁdVlßO¯lá7¶QlGeÌ1@;¯bp)!zdDÄaJ$¢%Æ,4VW¶î~ýÜÀÝÕí¦Ýîæ»ß½ß´u·XÞ]ß]_ÃäSõrÒÓ	 Îöïùö|Hq/c¯Ã0ÆøDvbRà óÏÛÖVM»é kæ»f5¬nUÃ¦ÚlZÃrÑmËt1_¬ë¥;4ýÅA
+eàâà½ÀL.ãÁõ¼ÀªÌcÐ£'%ñGÖ.«÷¥ÅoÍeÐQäb\`M>¡*LV²\`&NSRTÏs<9´M5;»÷N-W¯¤Î§ÈD^zÄjÈÓFåÜ[9aHr¡z8 úT ¼¹\\\`© ftvÛÑê@8ÏÜ£eFÔ#~X,?6Ûæö?D"mb\`!g+n¥:"B&rrÇ$$fIã:·m³z¬HRq9dIO!mÓY5ókF;?.ëÂ>cÆ$Éæ±&¼oiéÁAUêÂJFæðÐã1ZÃ^ÚÏm³Ú½ÛzY±3¾Cic÷7Wè1ýãø¥Ø£;(QJ·?Ê¡T°i þµèc*
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R ]
+/Count 3
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 9 0 R
+/F2 10 0 R
+/F3 11 0 R
+/F4 12 0 R
+/F5 13 0 R
+/F6 14 0 R
+/F7 15 0 R
+/F8 16 0 R
+/F9 17 0 R
+/F10 18 0 R
+/F11 19 0 R
+/F12 20 0 R
+/F13 21 0 R
+/F14 22 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+23 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Na estação)
+/Subject (Aprendendo Palavras - palavras)
+/Author (Aprendendo Palavras)
+/Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6Ijg4MjI1ZTg1LTAzMDgtNGFjNC1iOTlkLTMwMTI1ZTNjYWEzMyIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6Ik5hIGVzdGHDp8OjbyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44MTdaIiwicmV2aXNhbyI6bnVsbCwiaW5jbHVpckZhdm9yaXRvcyI6dHJ1ZSwiZm9udGUiOnsibm9tZSI6Ildpa2lww6lkaWEiLCJ0aXR1bG8iOiJUcmVtIiwidXJsIjoiaHR0cHM6Ly9wdC53aWtpcGVkaWEub3JnL3dpa2kvVHJlbSIsImxpY2VuY2EiOiJDQyBCWS1TQSA0LjAifSwiaXRlbnMiOlsidGlja2V0IiwidHJhaW4iLCJzdGF0aW9uIl0sInRyYWR1Y2FvIjpbImJpbGhldGUiLCJ0cmVtIiwiZXN0YcOnw6NvIl0sImNvbnRleHRvcyI6WyJBIHRpY2tldCB0byBMb25kb24uIiwiIiwiIl0sInNpZ25pZmljYWRvcyI6WyJiaWxoZXRlIiwiIiwiZXN0YcOnw6NvIl0sIm5vdGFzIjpbIiIsIlRhbWLDqW0gXCJjb21ib2lvXCIgZW0gUG9ydHVnYWwuIiwiIl0sInByb2dyZXNzbyI6W3sicmV2aXNhZG9FbSI6IjIwMjYtMTItMDEiLCJyZXZpc2FyRW0iOiIyMDI2LTEyLTA4Iiwibml2ZWwiOiJmcmFjYSJ9LG51bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMSIsInJldmlzYXJFbSI6IjIwMjYtMTItMTUiLCJuaXZlbCI6ImZvcnRlIn1dLCJmYXZvcml0b3MiOlt0cnVlLGZhbHNlLHRydWVdfQ==)
+/Creator (Aprendendo Palavras 3.25.4)
+/CreationDate ()
+>>
+endobj
+24 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 25
+0000000000 65535 f 
+0000004865 00000 n 
+0000006698 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000002087 00000 n 
+0000002434 00000 n 
+0000004085 00000 n 
+0000004222 00000 n 
+0000004934 00000 n 
+0000005059 00000 n 
+0000005190 00000 n 
+0000005324 00000 n 
+0000005462 00000 n 
+0000005586 00000 n 
+0000005715 00000 n 
+0000005847 00000 n 
+0000005983 00000 n 
+0000006111 00000 n 
+0000006238 00000 n 
+0000006367 00000 n 
+0000006500 00000 n 
+0000006602 00000 n 
+0000006950 00000 n 
+0000008282 00000 n 
+trailer
+<<
+/Size 25
+/Root 24 0 R
+/Info 23 0 R
+/ID []
+>>
+startxref
+8386
+%%EOF"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > conteúdo do PDF de cada material e do Caderno 2`] = `
+"%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 2268
+/Filter /FlateDecode
+>>
+stream
+xÅYKoÇ¾Ï¯èødQ§«ßÍ%QGH&'_Æ»CjÝgtâ?ÿâá 9¹û«}P5ÖÊ°  ÙÚ©GW}õUµÑ!&sôÔwQ/+£½SFSÄ¯ÔêOTö¤s.9zJÐ6PLD(8¯¨]J%ØàÕª©îª§·Õ^Xeº½«¬Óêö«´º¯ic]´Öød½'ãJ¥à5 4E~§¬n§ÕçÏ¶oW³E³Ü´ë/Ôíßª«ÛþÍ¤¨{3üjXûà
+~ÙQU
+Påm s0®ØX:U/®/o®nÔ¿ÕËûùÖêëÏ¯þrùõV¼ß_r÷ú>P¹ÓEüË«ëUÈèX#b¬Q>Ë^-ªà\\ðÎdrr)È²ó*à8L*1Pò)XY6x¯¹d"[@EÇhMÁ­C2¬:ùlcJmÎe5zA4æ¤½á4ØùëLéLeö9lág&g³0Àh¼\\	1í|$Òñ÷=$¥P°U8QMÕxäM²ÙÇèb"Ñ/dQÌðÓcCÊ-?.#B\`§Bôa¦()¨Á>	6'ÄSNs³tR½­å¸Îîª¬£ÝJïCÀïà;ìc:Ä9[Ô&êà¥6¤è
+îåÕõåó×êêÏ'mQØ½*²ÈzBÅõMWé>¸SiëlLÎT6øù^óÿ8¼øYÎr§¯£¶K6ìC*ã¾>{ýêöêç¯WEÅ£¾Zu·ª×Ícð<ËEW¼6Æ/("SÆ\\¼¾úë7×¿ÏyªG|2hDsCCúr:[¥ºÂbäIG·{/ÇÑZê 9ë^¦=:ðHí9?@/EÊÁ:IVÆÃàm¨3,j/JÆ(êcä²e¨æHïîaNuÁÎ³sÖ§H@ÅÀý l#|	©Qü 
+q"K±$a«t(Lu\`);­K C8^Y¿´èÀÇV'À@·'ÅðË<r¦ÈgÈS	¹LCÓäÜ<eHÞs+×UÑé¤¬rìË
+ñC!Ø®¢aiVìFÁL myçd4é¸ /ÔlÓ,×ÀÊõ¦ÔÓv­¾]5Ùº^0~ÖøðçZµ¬ñøÿ-jð¿Ùú§VQ'.I8ú@:»V#ùÏ¨fÊ!ª U)Zl3gæ0ãA =l'lD"!fÚýwÅ4ð9F"Ç	«(:b
+3"+	!Y)
+Jä#HX'¢jàv.Yi2|O¥;j²çà¤£)ÊG)XyöOÎÎoo¹m i»Ñ:¼ÅÏ
+.F EðtÐ¸å!¿éñ@a».å4ØÃ±:#]*[}¨% B]@-ïF$>AÌî´íT-ÚÕr¶¼ßÆN5T@3ðI{üµfI3"
+´§É1xÛO67³ûåìnÆµ{¡¶(ÛY}T§ñÝLc§&iMSj.¢ì¼ºy§;K9@ÞÃ=è	µà=HhÃì:ÀY2 á"Ì(]Â3&¡DADQ©fE+eAÁs0Ëã¬2à:XD3IÄÝÝLÍEËè¹$(ã(*dåÙg~>}.-^¹wf'Ú{ÇÛ<þá£À «£c´í}16úW»UX°j¿û8P¬Aíu¾3©ÃãU»©/°á¸kWz~ªÛ¾G·gQ7ëáhÀÄ0zÊ'@$&H0XÔ3&?nS'&qÑö$èíúa¾9b-Ê=±ºæëj*
+¿úïC3ï3ÐnçÓzÚ\\¨+¦ñ4t¦#ÛAÕÇÖE¢ìÈºHáÛ N
+@[Ã>ÏÊ¾dP²²yh·#Ó	fÍ»GML'ãàÆâÁ:ÈNUÜyLxåP:,b%JÊû"QTÞÉúÄf'x^äAÊlPÜÄðËÓÉÈ¾»0ÓäÜ<=N~½hò&
+'¾Xí19
+û3»ë*oÉßç³õFM÷¥« EVÿØ¢
+·«z	ik¶ÓöPÝzé¨LvD¥èí@ÍCrà+hBÃr©¬'Â3ì¾oØzOß:IâÝÊÀA5HÇC.á½;úzÅ5³q×ûQ°züt¾9\\£,ó&&rxÄ¹g-öþM³ÎÔ}bÒ.×Ûù¦^}àAFD ðtëó'<H6ÑØ9	EÈÎ~Õ,¾Y5g{*ë'sU>×1_ßt¿íK
+uÙ>Ô|½Óü¥xæ P>ö÷T.ôq¹ftÔ?ÿ¿á¿[&K F½ÙÖóÙ÷Xg\`µ±h657þâÉìa|!vÌèX?v?c
+\\ià¢¬Ü>q'Þw¸ ºH"p8û§ £
+ÝC{¿*î@ûG8Fl¤¿5	;,ä¤µLÅÚalÙ¯¾ß4J±%å.Ê
+\\Ö/tPÅbÝxbYñäå.Æi¤KáøÈ¾ÛÀå497OOønm·'X°¤.\\Ã\`{×ß©í0þÝL°«·bÿg^¡Íáî\`¸ºî.ìú-çå7«<áíf9ÅO«ÞÔóú&Qvþ¶V
+ôgàgªXÏdí²éMóüÅ¯¬TDNÖ=Û³7D³»)¹ Ê³{Ä¦ð+liû¿¼¿ÅÇ#l+»ð¼;ï»AûP<øé±Óä¸6GLzóãýÛfbÝÃïsÅÀ
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R ]
+/Count 1
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+6 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 5 0 R
+/F2 6 0 R
+/F3 7 0 R
+/F4 8 0 R
+/F5 9 0 R
+/F6 10 0 R
+/F7 11 0 R
+/F8 12 0 R
+/F9 13 0 R
+/F10 14 0 R
+/F11 15 0 R
+/F12 16 0 R
+/F13 17 0 R
+/F14 18 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+19 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Cumprimentos)
+/Subject (Aprendendo Palavras - frases)
+/Author (Aprendendo Palavras)
+/Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImYyM2U4MDZlLTA0NzUtNGRmNy04NmU1LTJmZGU2ZjQ0MDk0MyIsInRpcG8iOiJmcmFzZXMiLCJ0aXR1bG8iOiJDdW1wcmltZW50b3MiLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODE5WiIsInJldmlzYW8iOm51bGwsIml0ZW5zIjpbIkdvb2QgbW9ybmluZy4iLCJTZWUgeW91IHRvbW9ycm93LiJdLCJzaWduaWZpY2Fkb3MiOlsiQm9tIGRpYS4iLCIiXSwibm90YXMiOlsiIiwiSW5mb3JtYWwuIl0sInByb2dyZXNzbyI6W251bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMyIsInJldmlzYXJFbSI6IjIwMjYtMTItMDYiLCJuaXZlbCI6ImZyYWNhIn1dfQ==)
+/Creator (Aprendendo Palavras 3.25.4)
+/CreationDate ()
+>>
+endobj
+20 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000002493 00000 n 
+0000004310 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000002550 00000 n 
+0000002675 00000 n 
+0000002805 00000 n 
+0000002938 00000 n 
+0000003075 00000 n 
+0000003198 00000 n 
+0000003327 00000 n 
+0000003459 00000 n 
+0000003595 00000 n 
+0000003723 00000 n 
+0000003850 00000 n 
+0000003979 00000 n 
+0000004112 00000 n 
+0000004214 00000 n 
+0000004558 00000 n 
+0000005422 00000 n 
+trailer
+<<
+/Size 21
+/Root 20 0 R
+/Info 19 0 R
+/ID []
+>>
+startxref
+5526
+%%EOF"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > conteúdo do PDF de cada material e do Caderno 3`] = `
+"%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 1998
+/Filter /FlateDecode
+>>
+stream
+xÅYKE¾ûW´8D®î®~p[%B-æqà2±'í	¶wAü1þ7Ä+âÎ×3Û­²ZyWãr×£ëûêa£9DsòCêûQ'F{§¦Äjs'*yÒ)åãO
+^qfm#s6ÌDWrÐ.ÆÌã;½Ú´ç¦÷>´Ê5}>±N«éÇÒêzÂ¤uÁZã£õs*æcAiå<OIMç·?_5êvÑ\\·«wÔôÉåt8õçi.Ãö.ã5çPE"orHl\\¶!÷¦_M¨ÔGëëåï[õõÛ_|ýÎ¨gãsêO¢zUT^¼ºz<á¤N"°ÑZØäÓÑ³äÕjÂ."âìØ;g¢IÑEeÆ])9Sô­,ËÞë£c.P, ¬C°&ãÃÖ!
+	ÖV$YGl±·Í¹¤fP/µ7%öþ:{SEY§}9YøÈÙì,0çËÙÞ7Hâ!~ÞCR
+(	[E©¼6ù\\DýB?m6cBhËã\\â;¥Ä¢3EIñF5ölrrm§$çfélòbòÁ¶X\`ö|t°{¼9È|ÏWö=q.1cÍHj4;Di¯Í&z¼=¾¼ºxôD]~r×¸TEÖû
+ÊnPlz øÖbWS2iëìÌ;#£°·øýQ¿¸¼ð
+±å*n_lÎ,çä9æº¯|:½üùÑ×àª¨¸ê+Xýe³ln7Íö¿xé²×iiù¥æåÕå}vqõz®TT]õóÁ¨t\\
+2¸ C¶&î±UÈ£nn	¥µÔsrÒÌp<j(I89ðVÞ@-EÖÁ:IV¦Dfx!êL ø¥ª$i<¢!\`ÊLYjNdqöÀt¬/à¬1)9g}L°4WÜgÐáCôHìGv\`Ä	¤,ÅJ­ÒH¢0Õ¡K!Øi]¤&ÂõÊú%®E¡\`p_±:Â$¶ÂÞRdRÃ/³råNÏ§Ì)LCÓäÜ<-¬|è­p	WYÇ;°Jaâ ØÑ°´gJ«vpè'ÊSyïd0ñÐï«Å®]oAÛ]3kæÝV½Ü´³Å¶Y
+mðæo¿vjÝàñ?,Ð°mÚÛÅö×N¿Ú²õÍxÀ¡zÞá½Á¡¦PòthBñ.rf0øËVíºî[µ{6Íb
+ãÔºëÖKÎâÀSÇã}v\\åI¶Æ¬NÃHed'´<°¯´L¢¤-
+ÆáFûjÓÆôn{Ð²!¢×§l¸è\\´È]8 { ²;à"$¥X2?¢2?Èú¬).aA{]0m_ù´$(Å©ÂRø+ü ß©Àb§wùa\`:Ú¡èÉeê'.fT>a×qQ-Zl(-<~cÀøØíÝZ}ßlÕóåòÿ"2¥DÜéÞ. 4!£»ÍâeoÁ²[_«g7\`Å¬=rb:oË:àÜ,>Su>e+ó¡(+#½?@a¢C!´9\`ª)KPÃø185Ô¸àØò\`}4wQU.3³¡Ymð½~a<ô@KLî -K	)R¢¤<¢òx(ëÒÆCQÈM´d=
+S(x?J2Ï¡yæû34ÊrnÞ¡,P5ÜØ¨Xó nAY¿aªÓb
+¨<z ÿðE;ûv¹ØîÔüÐY¨jÕl¾»Á w³iÖ»Vu
+ÝÉÍ¼;Â¯ßaÁðÁe=#*gø4R+C¥«É¾¢ XgXr}6Î?4bÝÄ2DI­cÚ<ìF¢ëåa7uY\\kußJÁ~q6,â¨dÜsÎaÝ76­¥¢â!ÙkÞ=ìVè'Ûõ|¡¶íJÍºõöf¹k6ÿî*¡K¦¡Z¡ö
+^e²ÀQóÖ÷Î~Ü®mÚ³=/öÍ¹*_lÍ×§ýÐ
+ m6èÄoU´þ]xçxÈiOÃê
+¶CóÅ¶ðÃ¬ùíÏ¶ü·¾i[µo4»f¹ø¦U»kæý<3Ç; ÅíqfÙ	hÈ03Tª·Çl×±¢¡»tµê-ÊVª·(+WOA#Dõì½KW$-Ú_ØtèÊ1@Õª·TQøý&ûÕõ.®
+u«@ÏY:*ë]J+ZvCpJ©ë·()×oQT®ß²~¡Â7("Æ'8prýã$Wp1ür¯Üéý.§É¹yz·ïf$üßqT¸°tÅdrh°ÄFäöäTj¬
+¼½BßJ¹úõ»ÃNüØÓÂ³MNáåf=Ço§î·£ïÂ¨Y·|Ñ¨·®öVî
+|KaÞh\`²nÝ¦?}ôá	MÜûHìßÊ³cecßåË]ö}Ñå	gÿÝH'Ð¦¶Øö£Ó¿Ê3{¥><÷ã/Äþi_þo-MèS§ÉlVLzúËõ%êuïÿt
+(´
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 491
+/Filter /FlateDecode
+>>
+stream
+x­ÝÔ0Çïûçr4æ|_îz#8h/ç&ÚN­´¥íâù<à;x2Ø]¶à!$éiÂùÿ?ÂX'g
+áK!
+ 6<ï^7eñâZ(·zþ?oÃoø&Ç'ÐäÑ¡)
+IÊIíHkJsNµÊ¹\`Èãg*«âªbµÿù#Áæjißì¼¾âØvÕfµòsñ²<á ÁçG@zÎN<*Ð±ccÇhá8â­EN2þÈóvÛ8Ü5CÜ¦j~Oû.¯Æ!wúzì#¤¡ª{¨Lõ×)ñgÛ´»Ø-åå|B+áé¢IÚJ}a´d0Xo¤
+ÊI«övÅû0ge {Ê³SÒf$Ód¿Ô¢2èÔ:	^6ê¤ÌºnbÏJpÍ×KÑ¦çU\\g}b¶1Ï?ÕàÝÿB´*¥¤;ûÇ¯áÐÆá¶©.íøú8Âôåß9Å¼ñdCË·\\/óØÖ/,Þ¶ï½ t[	ïÏ¾Ã!ÂS½·C½«¸'XÇ.øÑÀw0PÕÜ¿<$ûÀ§iIb^4*ÄE¤õ]~@ÇÜçÄ ër
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+21 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Uma viagem)
+/Subject (Aprendendo Palavras - texto)
+/Author (Aprendendo Palavras)
+/Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjlmYmIxOWUxLWEyNDctNDg4Ny04NDkzLTJkMTMwNTAxYWEzYiIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IlVtYSB2aWFnZW0iLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODIwWiIsInJldmlzYW8iOm51bGwsInRleHRvIjoiV2UgdG9vayB0aGUgdHJhaW4gYXQgbm9vbi4gVGhlIHN0YXRpb24gd2FzIGZ1bGwuXG5UaGUgdHJpcCB3YXMgbG9uZyBidXQgbmljZS4iLCJtYXJjYWNvZXNUZXh0byI6WzFdLCJ0cmFkdWNhbyI6IlBlZ2Ftb3MgbyB0cmVtIGFvIG1laW8tZGlhLiBBIGVzdGHDp8OjbyBlc3RhdmEgY2hlaWEuXG5BIHZpYWdlbSBmb2kgbG9uZ2EsIG1hcyBib2EuIn0=)
+/Creator (Aprendendo Palavras 3.25.4)
+/CreationDate ()
+>>
+endobj
+22 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000002923 00000 n 
+0000004748 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000002223 00000 n 
+0000002360 00000 n 
+0000002986 00000 n 
+0000003111 00000 n 
+0000003241 00000 n 
+0000003374 00000 n 
+0000003512 00000 n 
+0000003636 00000 n 
+0000003765 00000 n 
+0000003897 00000 n 
+0000004033 00000 n 
+0000004161 00000 n 
+0000004288 00000 n 
+0000004417 00000 n 
+0000004550 00000 n 
+0000004652 00000 n 
+0000004998 00000 n 
+0000005875 00000 n 
+trailer
+<<
+/Size 23
+/Root 22 0 R
+/Info 21 0 R
+/ID []
+>>
+startxref
+5979
+%%EOF"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > conteúdo do PDF de cada material e do Caderno 4`] = `
+"%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 2051
+/Filter /FlateDecode
+>>
+stream
+xÅYKoE¾ï¯hq4]Ý]ýàf%pdÄ!=qì#ì®äñ_¸E9Dâ¸óõÌìÃq5±óP,ËNÆµ]®ú¾ª£9DsðEê·QwGF{§¦ÕêOTò¤SÊû¯¼âÌÚFæl;¯nå ]·±ìÕª=}3}õ­UÖ¨ÉãuZMîH«ó6ÖkÖ{2Î©3I¥1ó<%59}~¿9[ªFÍðë5ùe4ô¢î\`"ÍådbqÁeüÌ9ODM¡É[¦mÈ¦ÉøçÉ±úSÝ[Ïþ^«<zøÅV)Î,ÇçÔÞ)uª¨üðêäî&:TÈFkaO{×Wó»³cï&EYab¦älLÑG¶²,{¯÷¹hB±²Á[($X[d}²!ÆÎ6ç:zA4¤¨½)I0øëLîLeö)ædág"g³³0ÀhO.sHd;ß tøyI)T¢$ln@-¦j<ò&ÚäCp!UôIü´ÙX	¡-sEPìS>Ì%ÅÕ0Ø³ÉÉ¶)"r\\7KOGOFßl«-2{<J:Ø¡ÞP9È|Ïì;ä\\bºr6#©MÐì¥ANtõvw|rtçX¿»T×uÝ«"¬÷]¯Øtnà3\`]MqÈ¤­³}0Kîl!ÕYïºüÆå7åZ®âöu0ÁælÉrNc®ûzûøûÉø¯;ÇÀUQqÕ× 5³æùªY¿.{mÆÏ( WjNº÷ÃÑÉ¹QQuÕÍ[[  q!4$pa C¶PLÜVÁ:¸áÜIk©ä¤{þxPIí!9Ê­ü\\¤u¬Ìð6CÔ@Õª¤ñúX (KaÊ²Ts ³{ d](pgIÉ9ëc¤	°bà>Ý¤Gjd¿FÉR¬$IØ*]$
+SºÖE "\\¯¬_ZðúÕ&!°ðâ$c²~+w|ö<eN\`HFLëæiå]oK(uu¼TV)ôeø¡lWÑ°´J«÷v£àÐN ÄSyp2xXÐ_«é¦]¬ëMsFl­­ÚÓéºmðÇ×¯jÑàñ?¿Oç
+ú¿çÓõ«¥¾QUÚ¤£;(yðpµ*%ÙZUJ²rMØ !Üw1;bMÒ!L
+<EgmD{\\©JNp ½¼N¨U%'ô¦		r( { 0U »NFiÐ¥XrU¢rUÊú²(.¡( /ry.¯§JUJá¯T¥|§BUirÝ<½TW©U(DÎz72u!LVôul
+ý"[Tò¾ß UP_©}:$Ô¥
+l.«ÄáÂÖH®¢òx5=.Ù{êDcpê&º^7¡ÿ­*¬³\`ÉIïæýä,gLÍáÐ9DíôÞS³éÓVmVÍt±Þ¡Ö{hÝ®ª_¨óåz³,hºYj/ðan%¬SÜÃê¬GùyÓU¥û¦}Òüßq\\×9DPô>iÿPÍªUõæãÝtMýxÖ®Q­^>Hw\\]/HcÆ:îÁ9T[&²e(+3Å(-}Ú°BéÆdI*¡ý¡¬p$tkÔûùCx#} â-;¥8ìoÄmø0·ÝvJÄXò6A·	²~¤Ðªú(ìPX² '#ÅðËY¹Ó«ë9M®§8+7Ô.íR(uæm)|ºÛIR­qE°4Î *ÛUÞí'íéÓÙt½Qg»fTÝRófõëFÿU³Ø´j©ÐÐ^ì÷Ö:T+ Æe¡'*5XÓ¤]ÅPñí»ëF°n	Ï°ýa6oéÝ¨eîÞæmé}Nø(8%í°ecÕ!Mq­Ö}ë9çÐÓmçBÁò½æÝíå#H»8ªu;W§ËÅúb¶iV7»Jôn:ÐÁcþtWbf|
+íÖ¤}6ßoçVíµ=/öÓ¹*_lÍ×Ý\`	~,EÛ¬Ôbù¼·¨ÖwY_wU¡Ã:iX¥}/ÖN×ÿ¢çÍâ¢®Õ¸Ñl.Ùô]¾óvÓu#py-8>ß¹ÃioÂ1gë²ÃØ^>ÁT£pQ¶Bá¢¬L X¨ #CÓm°O(*´I=óÁö ¨BáXÑõÇ~MãmÿîBn'ô°Ù0ê
+Ç¥bX¶.ÃTX8A()S¸(*S¸¬_àÐâÞ$ásPÍ(=,dA!N2á)¼r§W)\\Nëæée
+e$¼½¨äkzW\\ì<\\±
+¿Ç056M}½½ÿßJ\\óeÇR;¥]»,<Z5è@73|/Õa¡þ%:]Î4ê³ÁÊÁÀÏT°É¶7ýÁo\`âÊC©+ë
+{
+f÷ÞPlµÑÙfßtzÒë´³Ã*²ÏÕ¸àêÛÞ°ÜÔ"o#NÚÙªI^qVQÑMâÿ  Û¤¢
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R ]
+/Count 1
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+6 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 5 0 R
+/F2 6 0 R
+/F3 7 0 R
+/F4 8 0 R
+/F5 9 0 R
+/F6 10 0 R
+/F7 11 0 R
+/F8 12 0 R
+/F9 13 0 R
+/F10 14 0 R
+/F11 15 0 R
+/F12 16 0 R
+/F13 17 0 R
+/F14 18 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+19 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Lado a lado)
+/Subject (Aprendendo Palavras - texto)
+/Author (Aprendendo Palavras)
+/Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImU4YWE0OTZmLTI4ZGEtNDUzYi05MGJiLWQxYjFkMTViY2FkMSIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IkxhZG8gYSBsYWRvIiwiaWRpb21hIjoiZW4tVVMiLCJpZGlvbWFPcmlnZW0iOiJlbi1VUyIsImlkaW9tYURlc3Rpbm8iOiJwdC1CUiIsImlkaW9tYUludGVyZmFjZSI6InB0LUJSIiwiY3JpYWRvRW0iOiIyMDI2LTEyLTA1VDA4OjE3OjEyLjg1MVoiLCJyZXZpc2FvIjpudWxsLCJ0ZXh0byI6IkkgbGlrZSB0cmFpbnMuIFRoZXkgYXJlIGZhc3QuIiwibWFyY2Fjb2VzVGV4dG8iOlswXSwidHJhZHVjYW9BbGluaGFkYSI6WyJFdSBnb3N0byBkZSB0cmVucy4iLCJFbGVzIHPDo28gcsOhcGlkb3MuIl19)
+/Creator (Aprendendo Palavras 3.25.4)
+/CreationDate ()
+>>
+endobj
+20 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000002276 00000 n 
+0000004093 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000002333 00000 n 
+0000002458 00000 n 
+0000002588 00000 n 
+0000002721 00000 n 
+0000002858 00000 n 
+0000002981 00000 n 
+0000003110 00000 n 
+0000003242 00000 n 
+0000003378 00000 n 
+0000003506 00000 n 
+0000003633 00000 n 
+0000003762 00000 n 
+0000003895 00000 n 
+0000003997 00000 n 
+0000004341 00000 n 
+0000005111 00000 n 
+trailer
+<<
+/Size 21
+/Root 20 0 R
+/Info 19 0 R
+/ID []
+>>
+startxref
+5215
+%%EOF"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > conteúdo do PDF de cada material e do Caderno 5`] = `
+"%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 1660
+/Filter /FlateDecode
+>>
+stream
+xÅYÉnG½ÏW4|²¨Ó[õr¤mÙ0àÄ¬øäËIL(Ò!)ðå_rr{îy=©ZmZ)vÕ«õuYIòAíühñ[¥ÄËJIgÚã#XáNËÓö'z'(4()"­£Öd8H^Ú
+o9±lªÓêéIõý#'§±R¼®´gi©õÆ(sZY+BJ8&j(
+>çt'êñQ=«¯õJ4«õå¤Ô«'âäçêð¤;_Ý¯µ¤¬ |ÈHlÂgJ>bBgH'IÙd|ê^ÞÞßÅ«ùÙìxÿøð§Ñû'^5¤Ø*è[m:8qü²¢(µÞÕ	c\`[ÑlóÉ³V
+ÄËÎ*BXTH:Zã=éà^[l6(-ÐIzoTÂ#"¬-H.BkµQ¡õ1H§r:ôx­J­©¬¬.
+pFmM²(óµMä£6-6Hâ¡Þý¾$ç*V¶2\`E³©
+&:ï­Zô3yä#p¤×æÇ© Èø	vr¹Éxf²lD%v¤R´Lð'$wÍÒqu^=
+.äJ;­¢ô¦/92ßá\\ÛC<e¾CÎ&$µò,¼ÔkSèmÉ½<<=#Ø+mÒîTi¬w;Ý(ÙN±jk]3Ùb´4ÖtÎÌ¹34¿dþÁó×zË "úÒ+oR2ÚPB*c}öæÇÃ?¿¹¨¬â[°~ì[é´ÉI¥	Y©¬vÉkí+%Çï^½ßODYÕEå6ÍV¥ÇC¶n$K5*ð¼O&å6{æE|Ãé\`ñ>½Añ\`ðÞ.L 3ÙÀhÇ¬nS5îÐËò±xÛýèº¥åõ±×<(Ì¦îiì2FJ%ngïF¦í\\½­Æq½¾¼Ïh,\\¸mzIn÷Eæ> çå&@9è~eÅÙ×b´	gÇ "+Ëí}\`tøÒ^"»[ ~.'_KTCf/ýE±Óç¾Y¢'áÑMÁc8vÍætº:ÿ6ZÂHß.SK ÏËUsKkãØÜv<Ø|-ðMV§{
+³%Xµøv&~¶$i¥§áOÉ'Áqà;=7rÖhïáÄk	
+ru w'dêx;gb2@Åùä	'+ÊN^?3±2$¤g¾i¯
+Ø!/Èø'¬ûyÆYéMÆÉ§É]ó43Î¯¬FnU ê\`(n¯àß&SB?{ö7ã_fÓÕZLjô«éê¯8õò×K°ÃËe=_7bÑ]@Ûlo\`G 4ï|¬ÒQûI#Ý(óy¯PüQnØik
+uÀ<·x;4¼Î>H2ì±¦Xn/!S³Ý
+nHQ£»è
+×cëÃ­±YÑsÚywÑ×¸¼<8.6ºÄ$,¡{¶¸ø¸lùd*VÍ/æ«ËÙº^~f(Å5³üPÀ8.>ÿ
+GE8 \`_7Íò}0¨|\`KXÍxºZtE[/Å|qU_4¨Ö/¹á°1«ÂÄèó×rGÝh´Êýa\\ÿýoÿ_ÖÓ£oÔëËz6ýT_^4k,¬&øk7h'Ó«Å:\`tç½z2bNþ±Ûð¸è©4ÂYÙÂgeùª=x¥Xë¡_W:Ï*^ÒH$ÊFÃ-pRÅ ÞPg±,pÐ·}H>.x"ÜÇ2Ý\`F840aØ±tSó+ÉpVá¼~fºÁo±ªÁVÉ+\\rrø	ÎzàÞà|Ü5M÷'xÏï{ü{Óâg9¤i[Ùí}ß¶êf(·kàv&qÇu¸RjÛ3±¬î»Âe
+¢0Â´Oð»Ãöú;5^ÌÎkñè¸·²7ðhÐ«ghdyÓ~ôüÅN¸±ZfC
+]ÊÃ-ÓçËô¦èl§ew
+[ï¹gXÎ0]³Æbìþ§@yvî¹é,Ùÿo÷¹9eä.hm#%þ<Îk¡³nÝ+þÎÄ_
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R ]
+/Count 1
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+6 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 5 0 R
+/F2 6 0 R
+/F3 7 0 R
+/F4 8 0 R
+/F5 9 0 R
+/F6 10 0 R
+/F7 11 0 R
+/F8 12 0 R
+/F9 13 0 R
+/F10 14 0 R
+/F11 15 0 R
+/F12 16 0 R
+/F13 17 0 R
+/F14 18 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+19 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Palavras estudadas)
+/Subject (Aprendendo Palavras - palavras)
+/Author (Aprendendo Palavras)
+/Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjJlOWM5NjdkLTc1MDQtNDBlZi1iZjgwLWQ3NGQ0NjVjNGRjYSIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6IlBhbGF2cmFzIGVzdHVkYWRhcyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44NTNaIiwicmV2aXNhbyI6bnVsbCwiaXRlbnMiOlsiY2F0IiwiZG9nIiwiYmlyZCIsImZpc2giLCJob3JzZSJdfQ==)
+/Creator (Aprendendo Palavras 3.25.4)
+/CreationDate ()
+>>
+endobj
+20 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000001885 00000 n 
+0000003702 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000001942 00000 n 
+0000002067 00000 n 
+0000002197 00000 n 
+0000002330 00000 n 
+0000002467 00000 n 
+0000002590 00000 n 
+0000002719 00000 n 
+0000002851 00000 n 
+0000002987 00000 n 
+0000003115 00000 n 
+0000003242 00000 n 
+0000003371 00000 n 
+0000003504 00000 n 
+0000003606 00000 n 
+0000003950 00000 n 
+0000004638 00000 n 
+trailer
+<<
+/Size 21
+/Root 20 0 R
+/Info 19 0 R
+/ID []
+>>
+startxref
+4742
+%%EOF"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > conteúdo do PDF de cada material e do Caderno 6`] = `
+"%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Annots [
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 290.4506299212598606 544.2519685039370643 276.4506299212598606] /Border [0 0 0] /A <</S /URI /URI (https://joshpcbrrj.github.io/projeto-palavras/) >> >>
+]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 808
+/Filter /FlateDecode
+>>
+stream
+x½VMo#E½Ï¯è#¶ÝõÕ¹VH+vµ1ÜgmÇqäx¬±wöñ{$î\\8ñfÇ:VÊFm©§¦ëÕ÷ª¼Å]ä~l{Ù¯â§%ëØqYÉç\\NWê¬çdVQ&2Q÷ÙÇ(DäúEsÝ|5m&ß°£à¦×
+77}5$ã4d³aÍØecäKdXÃØL©Ø}ÆÙMçÍ__\\¾ýîµ»¸tWÓï/^_}é¦·Íåg¡Büpld:45J.zÊ­decÎÅÝ5&÷D²eIÂõØ5b'\`"<Ð-z¤©z6*1[")Dð/JLÙL2=ÉàUûs%e7kª±jâÐÇ¯À´«É«iÄ; ¡¬°3I¾ä;&C$L %¥uTªÎªô×"3z ÒC=¦ä¨f5A'UZ¬q>kÚûõx0ÒY
+­}Ïä9[Ò,¬Dó?$ÿû/
+gÍÍÉQGqñý98ôIeóã¤"B¬¨ê¸§\`n4Ø·åú·Û¶}ë>¬Úåb³;:l {Ñhiø^k BR£<åp¬^ö©H>8¼_µóÎm»þÌoÚgI.%øXYà ÕÏWÝ]{æ,<Oî¡µi
+9FRJQâSá»3Gn¾ÀýÑ¿8>lJ9R 2Éùþ}»^}<¢±ÏFÈ'(1Þ£ßäE¿û¥s 3ë6ûÅóå&ÌÌÂ«Õ¯¿/v´6Ý8/;*óÜì÷ÛÝÙdrÛín¶³w}ë«ýÍûw~ÕM¶}w»Øw/¶íºýÐ·»ÉiòaÞº·/«I{Pu}µ!Q]7WÇªáÓëï/ýÃw¤@à$aÕtüCQ¥=6;Ú òAzÛ~±ãîÜû:ÝOÿªÀÿHûÇE@@OAzóórµi$¾Ïü'úò
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 1207
+/Filter /FlateDecode
+>>
+stream
+xµWËnÛFÝë+î²¬é¼£« v-%û±8vH¤BJnëtÓ]ÐEÐ ]ÝtÕ3$-KFÆ$Ø5¦tïyÜ+Îu|ç!èç§çïgï~$,Í®"cÊï>2¿p¦¥#ÎIÏTß\`\\*+%×Nj-¸RäcÒZå7Ò9mh¾¹EGÍzWßÒìí\`2ÛVmuÅÜ~ußUç6Õå^·Ô£ÕdÆ;Y+´pJ*µÕ§Åz>þQQ\\Róá*äÕ	&ïãòª®ÒßK»KÊgJïÁê{¢¼m
+îó1TÊ0#ð
+øu[Tçêwâ¶¢ÐH(Åû@Mõ¾(ßT#
+
+åuU/ÃÇ¿cC·a;X: M <¬{ØJÞ
+sÜ±,óRHã3-°·zwþýåÎéÙøtrùòüAh«If÷Zt'/$Îf)ë·ÕñY?«ÚF´õÇ0¼ENH|yfs¢³çàÙuì{²zxOÕéölyé¡W {ë°yU®ã?9dAfLÍ¡.q% oµËÛªªG4.Ãqó9Û$oiÛ¹ý,/ªeÑYy³øÔ¥¶É<sKwÚÒ/äÓíþjS"@·[íÁ=à£Îd:{uz/NÍý±A¶5_¬e :ÞI^eEaµÑËX¾ÙìCsóÅæ¯<ôW$ó´Î	k:Ókßm>ó"ta:"Ey#¼	ma»>·\\¯þË8¯ê<·¸óL{­ïçW]^Ïªuhm*}?pG¤1Ü´¦õÎ©wñU¬×:Aú9I¡ÕÊ¢yø­ãMÑ¬ëæ@£L+¬\\d0hû/a]ÏËäõÙô·Éô8 'ÙE1WÈ£Þ«Ó5¤Ø¶aòX âúÜ2C!/æEU¶ãcµNJã³> 3Íþ¶t(À\`A>ðN×*mugôqªø¤EhÇàð.3w6¤»Ñz7Õ[8è¸ ÂáÝ²(3íûeµþüËNÔÀÝ²(o@ýßéþÕª ,\`Øºº<Át3Ý4¾üéÕÙëó)>¶ÄÉkôí.PµÒÖw®4ëHÒfIÏ:ýÒ"ÞÆ,¬'Í?¯+n6Å§ç/ñ{Û¯ê¼Jq|³	HÆaEo7å:
+erVßîÒz·A±cÜôéÝûÓ¶c»]§±¦Þ¡ÞÏ¡CÕwAiíäA³äîÕÞJ-ÔýÌ<¡pÃªkeÞv¨oþClXy®C{ÈsO5Ã
+smlÚ7dâaUÇ2ÇO5{á6Åù¯l®DÅ\\¡!C|x­a!¬sD	.»5xJþ
+9äéEÒÍ|xÁ2O.?2çÓÙ6"\`%MËÑÝ­rhæ_ºLÙ'Ì®Ü.cJv	?Þ¶.îÛt÷M=ò-à©4ÇXÛ¹i¡AºøpSñÚBöÿ¤ØG
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 1940
+/Filter /FlateDecode
+>>
+stream
+xÅÝ7ÇïósÙ^Ôõ÷G¥^²EPA>@ª¤[²õÅzÝGáú=$	üÏ²8Î
+ÝI4öÏcs<c­BLzöc¿zx´x°\\|û¿/QaX>^håm´2¡¾æ\`«ËE0J[­Õ>YïvnHÙ*£K©BÈ%Ùa¹^|õã/~yøï³/çË_>ùzX¾\\\\,wE¡%jå|ÿÄ]\\±T´^l¢£·Î1o31Ñ	¨O7Wÿm×Ûïõf0®¾^onTýßjÕêïëÍßÓ±êÙ!×êeN*W[;ã²6;}±Øb2UÏ§ú¾1Ù±î&µ[o_«sËKV*4lcJî,[ÞõæòÜò¬±*ìm0%æ ½Í|y7«³ËV4']f¶¼··«³Ë+F\`®8))gÃó½½}qnyÎÞ9=ö_Í×ïýÙå%£f½%¸rGq~û¤¸j)ÍÇkÞWk¤ÐÅQÃ±ÃÕe]ÕÝhÍCÁF
+tæ\\èTWzñÃ³Gtä8ÚÇñ(Ww×-ymB)CrY%¢Ûã\\ñ..R8.1}âÕ7Öª}ì®¡x·Y<8ª;[ãH\`yÖ¿Â¾­kNTè5ù¬¥k-GcKì[­¦¾w4MÑY{9b
+YâÐDìòâP&­yÖQ°WãxÌ7
+c©Bó M$F\`S±³YMº6M\`±XâÜDI%'t:9bdE¸ts!EÐ»Æ±@þM9xA7i¯L]K®ÀV÷s1tKlú¹I»%¶ýÜ$FÝÄ7Í¸°Ä¡Xâ¦v1vKÜ4ãÂn#Fnb?É_tùÂW6RVÇ{ú,
+xúc,o{{3}E<×1'Üîücó:ËÙ0¦¬¨wGÊMÜ4Ã6#F6äfxÐbÄÐ<qÓÚPÙ%vMs<hC9bdC¸ie(eÈwên..ä»t71EIæ/cNPLÁÑûÇZÓ3#oÓì{IznK§A-Ic-qÀmÙ4h%1\`h%¸iª¥$¥Ä·åÒ ¤±8à¦0ÇkÚriÈJÄFßûâ«ùI9+Ù¤¢+QG[
+Eµ}ñ¬ÀMó,¬%1b¨%¸-½$E½Ä·¥Ò Ä¡Xâ¶ÅKh&1bh&¸-Õ$EÕÄ7M·°ÄXà¶ÌrÝBfJMîo)©lrnÒV{¬ÆáKØMbÄÐM,q[bºI»#n[¼Än#nbÛ/¡Ä¡Xâ¶Ôt1vKÜ4ãÂn#FnbÛ²[ÀM!º¯cv¬æÅÜRTêug>{ÆÒ%t1rOÜÞBn#nâÛò[ÈMrÄÈM<qÛR"r1rOÜáBn#nbÛ¡äxàiÂÕõ¦àéK£Ñ!³/Ùjyo¶ïºÝt"Õ!Íz,9R3}LzWè¼­kµØR¼Po¿¢/!ÇÛ/(Æ5ÈñöËñB	r¼ýrR¼Xo¿Ì¡/ Û-o§{9¦#ô\`¥&åtD©rÔ²£>Ø¾Ju$}Ä÷Ëc!qÀmË´ØHbÄPI,q¿¬¡1KÜ/k(FµÄ÷ËÊ#1±Àý²Ì
+
+.Y#h&MÊãscÒ¦Þ¯ïtÌC5±Ä³RÄØM,qÇ¬¡1tKÜ1k(FÝÄwÌJc7qÄmë´ØMbÄÈM,p[R¸ÉgG7tLCÉ9
+irnòô¬X '2¡À³qÛ*-t1rOÜ×Bn#nâÛ2[ÈMrÄÈM<qÛSÈMrÄÈM<q[v¹Iº'nÛÔ¹I¸&\\]W´¼¯_Ý,ëlÝl2ÝBr½ôYARdÓá°G¯ý~§m(C)\`èBø¸*LnÇJètÚ¡¬þM{ÕM¿PBìØûÇëÃ]ë¦N¥âê­NÌ®Ò-'mBKÏ4¨ÝøÃ¼Úíö§yßOÁR­
+Ì¥s;t±:T1;¨ÎîXÎøÓBbø|Ïjli<ji<àZz×¶·4=6_FgÿòÖ;ñôµ¥©¿ãPm2vêÑ¥¡?³åä}g\\;O³éöv.î4Ew¯vfd»fjÆ[ÔzSêSw£g@v©¿¾Ö/VußËÍõÍíz;ü3l^Ó×7«··z÷íËÍ±sxëÐxljrj%?¼^~Í;¦\\øÑWç÷U÷DwVå|¸¡7Ð!JÇTòþ¼Ú¼YÓ¿íðtõjõîjuMìwïÈûå5òtKñÚ8êÏ\\~¸|ñf5;OëCÿÇÌ+
+endstream
+endobj
+9 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Annots [
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 757.1277952755905289 544.2519685039370643 707.5844881889763656] /Border [0 0 0] /Dest [11 0 R /XYZ 0 841.8899999999999864 0] >>
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 701.9151968503937269 544.2519685039370643 652.3718897637795635] /Border [0 0 0] /Dest [17 0 R /XYZ 0 841.8899999999999864 0] >>
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 646.7025984251968111 544.2519685039370643 597.1592913385826478] /Border [0 0 0] /Dest [19 0 R /XYZ 0 841.8899999999999864 0] >>
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 591.4900000000000091 544.2519685039370643 541.9466929133858457] /Border [0 0 0] /Dest [23 0 R /XYZ 0 841.8899999999999864 0] >>
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 536.277401574803207 544.2519685039370643 502.6081102362204547] /Border [0 0 0] /Dest [25 0 R /XYZ 0 841.8899999999999864 0] >>
+]
+/Contents 10 0 R
+>>
+endobj
+10 0 obj
+<<
+/Length 1927
+/Filter /FlateDecode
+>>
+stream
+xµZ[rEýUô'T¡o¿ûÓJ#0e#Ê²±lÓ#flr"%)YMß×¹÷ttëCÈ&µÉ'bR4ºÕQá%ãE¼:ÿ¡ùnÖ|ûÂ(	jvÙHjmþI¸ür¦|L|yM^ÔúªñÒjc1ÚEãhkU±5!Ø³7ÑûW³æ«×wËëÅêk5û­9í~QÓÇÕac«ë¶ÕE]l±ðvÉ¬½¦_ôåâßVJÔßê¬»î>¬»[¼}Õ©ùíû¿¹g¨ÜÛ¢[{Ï¼µÅf+÷xõpªf3as»ím9XÜvk5_ªßïºõûîËùbÝ=SF]Ìñï¯ùòÍzUÞmÂ\`´%Þ%Yx)K:dÂKÉkmÔ6¨hBk²Ï¿µl²kñ9mñ.eÏ¡×M­×ñ!jI<ÞÄØ$Ñ8àk#µfma( t¹«7NÔÛ!%´Á{ëµ:jÐäb$Cµ>è{¤Áè àÀY#<ªkF mkü®*³TÑ 1àÛa9T ×7(r£½Q8ôAõh
+ oÅ"2ÑI@YøPÁNeJr	²6üvÖX-%¤8hðmóks9´XXÔÞo àb!]4nèýK©ßNk@D£RÑ´¢±.¸m¿3®gÜÉìüäõÉóKºÍ7\`î%:¢·é/6gT
+'8Ä7]ÁhÎÙêC	à¹XgÑm)V|iÇ:¢Kê>AÇi*HJ)å¤ª\`	­W \`16¡Ç´VØ<VX<Y¢|É°\`$Å
+Ñ[ßÐ#áåVIÉÅ±],Ë,¼òÑcPüM	¨´ôýëu±^É0G\`Kì'905¾z~újvúåsÝÂ°
+"\\±Ù£kÝî#|Æ+rePêyÓQ9KtuÚSô7½n^V² PgÓµQ¶£d1Ð)/ WæE°|·|·^,ç7ïW·Ç,ð°uèWCÐ	ax YnçÅ}©bAx[ábcE°0$×+I$ª·õmÙA$Ú3ÇÅyË Ô)íÑ\\,ÝªÈä'-h).dªV/tÝúdé<U+ÈÕ
+rµB¡L.²ä23Ð±Æ4¦@#®VXÜ¹X¡dbU
+ÁXª\`gÔz¼A@0\`æÙçkN#:~9¨RaP*h*HF¦
+Òc¡¨N¡%ÍÅ)ÅãÏ9Eu
+·©Ê*ä´ª\`¯*PW&Sh©ì[©)UvW¥TgyzJ	¨ñ9½;´A¸k*b¯Rll­§ûîT8A¬ðóe§>,º«ùò(*üKÁx$Q>¾é.VÏÿ_uÉ~ªêFÑélÔÙÛp$F?J3NÔ	J"sn]NT0v^Öa[àa¿uÂp¦uc6Dâà fËÜÖ,N©XÈXÙ|óY°AÁ6%)xÐq1& ÄÇlJ6)¸¢b+âA+âA©<C¸XòKûHbT'Ã^Ñ&,Tº "¸ý¨ELàôàZMè½äYlíÖÙÉùúñçv
+ô±<(Ìvêá<êç3h?L]#e:R"õC_&òÆQ(Ê2Q\`ÏAIØÄO,az4ÇDXæÀjÇsJàBÀÐÔÑºrß2ò%LÄANèÄV$åÇ2bU,«Es¸8ÉNòBÙ·N¿P ¿BâÂçSä:®8©ðü4qâ³oqp66%YW'{pqb-~~s&µ'n"N^B¨N]ãÇ1Ô	f<.YÓÑÔúñá$'Êõ	ÿ<>D¥8<ËâZÙP$"Þ6^³ý#)Dï;#YL¢@)àâô¬ÄqB\\¢P((ÊTBqÈå1XK#.Qhà¹H¡¹d"
+\\¦\`l&Ç­FÒ¦¥}L©Îß
+£¨P¡Xªh"*HJ«
+cµ¨V¡ÅÍcÅÉÅsÀÙEµ
+·iÊ/ä«\`)Ã*XY¦Vxµì]¯×+uU¯T§ºÈCCÁ±þTkSë¡*XöðêpL5<e±2<gÙÿk*»·ø²ÊÝEwÑåÙ½ÅÃ±x|=èt¹X-7WÐ.áSÚåÀeP'þ¡ÔËaKì¹Tm·ÑªÇwº«7QP
+:Ç½Äb=%³øwÃSã0tó¤áÝz~s«iµ
+²´¥i}ºEÊ©Óè§R5éìãÕâ¦Û<VÜå÷?¾U
+endstream
+endobj
+11 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 12 0 R
+>>
+endobj
+12 0 obj
+<<
+/Length 1790
+/Filter /FlateDecode
+>>
+stream
+xµYKnGÝó¬ìM»ÕíD(¶@1^y3iy´cäb9@¹CvAdäõ"¥j´%A âÔ§ë½WÝ£$yLÒÖFÆ(~(©ÀGÂ&1únðõxðä©I_´Ö¥Ý/Æçø3ù[òg$-×ÒRëQ.ç´²Vh¥ÑÞÈ¢dÄx2xt~öÇïÏ¿áùðÅhxùX{ç:fïFI¿ç<ÙÎ»ò]Ì®Á½{Ü¶:Xc¢uÞ³x.ü?«Ätµ®þúØô~Lù)æÔ>ÐÃùN±B ÁlQD:ùlödÉ9C·
+(_Ö68eµS
+ÿ)ÊÙâ9ÒN>²	vÞÁÒ&©c"T$O.R(Zz©¨¿¢2WpÏ*'c@HXOöº
+µE¨Î£*ÎxM^uh©BàÈ$¥ñ%¥FE­7ëbÑ-kX\`MªEokÄilÐ!ü_ðÏµ2ÒÚ>ARÑÄL'gÊTa²ì¢¯
+¯Å¤QO]hC»ôjðfðºÑ¥Úvâ3¸,@
+áe,xh5\`Lk­û£ì®×7£³á·ÏÅé÷·1­ZFÑ fýh+Ü6í°:Ù)~ù¯QÆïù;>I´ÜãÇ»Å,G§/Î.£ÏJ÷TÊÓÜsVEÝ'k1ÏÓñðbx|¼âR>ùÒ¤5rCò]e£ÅCJI=^Ïïè=ZW·Rû´°2¹q¬á!¬
+´ÛkhÈ©Mêf^³ÅõìxùèôáËÇ}Zf}³Y´]Iä¼÷2ø>¨±$r¬mAäX[Vc¼ÇE
+EÖÚ¸ì­hÚ$oR2ÚP(NËÈ¬­ÑîÚZJ*çèÛü+oåT¨ rÒc2ÅÇV|T°dkÅYT3-¨ëë¤ä)ª ,ïQ^À7dêÄ«[~^æ
+kzWæø69´OwdÎ,BÆZÐì]Ù@
+õL5DZ ¬ T_o´(ô®z=]¬ÀÎ)¯ªI³?/§WõªgÆ®p¦XT¸üßûz^åô]½úØÈ£Pií¾¡¬U_B%g[B%gËcÂ´:¡Êt
+ÖaQ°4i0 nn7%ThÜþ*æ nLfm­*×S(PÊÌÌ¢!5LûÖÈÕäQÉZò¨dMyTòþX \`Ûì½WBÊÍÅ2u* +ü2¨dÛäÐ>ÝCåÑËÿÀ47bçÑâÆK­ìhâz§¸[TõÞª9<b'jö\\n<2"ù¬Ü[V[Â#I©czG[ëúê§éúKEu!
+mÞo\`\\°XvÄnëéûus"¢s/Ö8of±ÿ=EB	pÌcM?¶æOä²¾^Ô¯ëL{'âU={3]Oo-À§\`H
+ $é¿ÙÍ©Ø%lIì;ÍL<ïÙ7ï¼ª3@ª)'©86Ý]\\ÎÖ;TÃ[S<?FùfµÓùÌýgÿ¾ÎÚë¹Äogj2=OPãÎ-fIµÝ¦©$¬mA<X[ºqÑ¶ààHMl*ÖRgi;_cX)t Iø»ÒGr¦¨ÊKDêhN.*iÞçÁo£ø³~A;8Ëvp¦í\`ýsÇd:R!äó kx·L¼t°Åç¥£°¢w¥oC»ôþ¥uäªM-p·¬y(á %~'YÇfÝXVõâA8ICÕÍ©'é6ÇÍ;Ãq5õ÷\\|uÕÌ_5uóèG\\4ËõÛëj¶­Áa¼(<(cÀÈm*Ñ
+gZ\`ÎÅ4ha
+M,°R8uÉ¢µÚ3;t7 ¥à§@*Î¹è¦o²ÔXÅá"aã¡Uy¥p
+Ô ¬~spè°§l[«gÉ³
+kÊ³
+ïÁµsh©öè6!y¼:ñ´Â§ÂÞ¥¶KìÑû'Ê»ÝªUwcVpR
+¢Û¬R öí<bº®aÔóRõc½YöÆÀ[¯Vî5 "lñV©?ÃµÏ¶ð¦ëàqÔ¸i±òùEÚ.¿-c¥±½¶iAíÑB.Ó";0¦³Áe_´ö5X>ÙûÙ¼;ð¨»Á¸s6©¬éF÷!æäÅ¿¸¨fÕ»eµBîæÖ2ÃËÝ¤ñ>NCºøp]ã¤AçÿÛ%ó
+endstream
+endobj
+13 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Annots [
+<</Type /Annot /Subtype /Link /Rect [51.0236220472441033 688.0774015748031616 544.2519685039370643 665.1274015748031161] /Border [0 0 0] /A <</S /URI /URI (https://pt.wikipedia.org/wiki/Trem) >> >>
+]
+/Contents 14 0 R
+>>
+endobj
+14 0 obj
+<<
+/Length 839
+/Filter /FlateDecode
+>>
+stream
+xµVÁn7½ïW9µPáÌ[4½¤@Ð(zlÅÞÆyÑ ý±~OOEÿ¢oW%Ç\\ >X¨ñoføÞ)ª³SÎU+[©áKb*c 
+¿þÜ½YvwÈÂòSG5f?ÿTL¿Ç[Âãk¤ãXÂþªS³1'),B)çPJlKqå¢ZhX^v?üÒo®Wwa·ºYý¹ÇC»ÛîÕfXßýt?-Aâ«;Óú_¢ÝÀ\\¤V*Nn;Í50dUÕÚØNb¡\\$eðwu"+¹UMÙ3Å&¤'.¼Ì"1é qKÆî¤\\Ãø[X$@çØ<EÚDj$U-¦LU3ø)'OH^Ùá% 9*G&SNÍJµ´µ-(BÍB 
+Wð<Ãß
+R2IÈ²eÉ6{T$Ù¶* ÐævBé²kuB5iF!ß+Ñîºût´ONK1Ë«Í;Í8ÂÆ²J%ñ( <ø;?NN£x4ÔÑÙáA0æÈüò+c²CK7"$
+,ÈT3Ø1ýÅçõð$³G«ØpV¯ afmÜÂÎÙ¸mÛrM@IªR}TÀRb"¿_TàºY§ÄÏ°ÈhÖÈIb©EÀ ´ì:*¯eäÄx}Ròaa,Úµj!gÜÎ¹Éß2SÒ+çdîÉ*=lÔiÆË­òÏx¹½§
+/7eò½:}/GÌkô¢ÉYül^¦ß3b^¾VC¿Ý< ¥ ©¬ÚÎãËAv¨bTø3«c!h
+ßæZ'Òw[Ü^ßúÏýî¿Ë~^ËýúöÞ÷ëÍ¿«ðömxóûË¯äð<ÑGÜ[NÑÑÝõ0ìî^-»!~#\\#Â¸Ý_-Æ1ÎSë«ã½
+
+Ã ãåªEt;½¯Õ#ZÐîã}â´áóO~RÚ8¤Ñî;zÊ|Èúõn¿Þ\\â»
+¶¿Ë5¾ÅñÛ·[ñÄ­å<iBÙgCúðÏU¿Y¹¿2ÿUM®
+endstream
+endobj
+15 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 16 0 R
+>>
+endobj
+16 0 obj
+<<
+/Length 571
+/Filter /FlateDecode
+>>
+stream
+x­TKÓ@Ýû½YÐtýº»lA³1òAvã<G\`EuìD	f"«bÜ~ú/1**eÉSv_«àCrÔ{÷ººTÏ_¡è&³
+²'=ýeK¿±SåHYÀµóJÀ¤8!3"Rò#¥¤I$'7VW¶î~ýÜ¸»«ÛM»ÝÍw¿;»¿iën±¼»¾»¾vOÕËIOz;g|WäS>Úó!EcÂ"Å0Æøûd#0$B¼çó¶së?«¦Ýt®kæ»fåj·jºUí6íÔ¦µ[.ºmy\\ÌëzéM1O¡.ÞÌä3lÐÀÑ|_UÂìQ@c@J)DywY½7(-~k.AG5RðÀCDU4ìXÉ8rßIÐ=CòÌr4sN®mªÙ¡	ÌÜ½çtj¹êxDõ!
+Ô{¬.Y:pAQÎ½åp´p¨1ÀPäBõq ±ïUÞÃRÌèí¶/£õAäsY¨Gü°X~l¶ÍìD2ÛAÎ¬¹
+èL|
+ÈÑTS×¹mÕcE&óI%ñ!ô"Ùu3? ±±a´ýqÙö¹~û%&Çð¾WËúÄ¬Rgn*]´ÍáaÆE,°öâsÛ¬§vmÜm½¬¿ØNtß¸ic×7_þ1\`üÇñKq@*\`Òí²ô\\*Øò_c
+endstream
+endobj
+17 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 18 0 R
+>>
+endobj
+18 0 obj
+<<
+/Length 1510
+/Filter /FlateDecode
+>>
+stream
+xµXKnGÝó½iwUÿµ£ÙàØÅxåÍ@¤	HAÒvå YäÙ^U.×ÃßP®)'J)N}ß{Õc´!s&kObRïF§¬ÎT>=<=aÕøz@F[»?AáK#¾@¾|&Ojy3ð¤
+ÛÀl\\dçÈX«b²)Ø³çè}f5<»øí×Õ/êÉhxy~ùPw®)ßlt8ríÆ·	Å«A´%Ûë;à¶¥huÁygñ\\xÿúíüÍ²OëfµóäËCs*¹}dûN±bô*:Ò÷Éï)ªùÀÛ¤76¼õÎ±²ílàËe²ÑKÎügªdçhöCòÆfØK5¥ìC4Éï½A¿»b"2QWp/§SDHè§Kµ¡¶ÕTÅq Ì& ÒÄ[ï9Â§Ù$¢mg,Æ@¥-«ÐÑ¡ZÌ6!N¶bø¿Ç¿4(µµ¤R+õ
+uB©P})ZÅd;²OPOêS§ôjðýàz0<ªà+ismð@/àÞãÓ;_°P }Ô ^y\`ä×D»£ìn¯ÑÅðêüÛÛ¨6-£ö½0ýÕHn
+9t§ø±j2ÅïÏºüeÃáÈßÝÄøè#~Ì¸ÛåèüÕÅåpôEiÊúòtÿsÖ$]Éäþ<ÏÇÃÃ»§(;éKý×¤e½¥ùMeÅCúºx>>½>{q÷ÄdG½©I]ÝJíßUÈMb a5 ÝºöðÚ¤næÕºXÜÌþ\\©×Î¿¾~¸tÑ7[DÛõ\\AÇ°Ë$q)õhÛ#r¢­¨1!à"B5±+Þz-Q8g&ö9¡8-#¶DÛµµûT.8ÐwððoÍ¾¤â{TÎAz¸P|j!$K±VeÊI¦=*'ú&)L8p
+:É*'_¹~*sò:§c&¬e
+ÍîÒÈj¨À-Ôi ¡P}Ú'iQè®©z=]¬ÀÎ«uuUMz³^Õ«j^»ÂÍ?>6jQáòß?ÖóJ-§ïêÕÇFwÏI$|"HÚYk° ÀÀ¸+ÙËöfg*ES½-dÆL\`kÁb¥Í øìATa°È¨s}B:ÇÞÉ	¯±Ñc>"Ç*+!E)J÷Ì#3pÆðç%A[èú\`}3¯b5%S¹B'÷üêäùÎh	Ç=)0{î½ b)¡[ÂE8¼A¹¬GÂµSeA,´r%ÀáK4w2ÅêÝº{Ú45ozq³Æj¦èÙmyp¨À&ÑËúfQ_×»gêqØÖU·ÈÒ³}CÃ¦RlO¸¶³Áå'ê,ÍèÒÚñ¹|J(XÌÁZx\\+ò ÆùíÕÊÇ²&¡A4y@40+F)
+Ë<#6 wk=3ND8*IQF@Ñ^\`D
+Ì%CDS±?R'÷üttÎg\`´O±ïcBwN°ãlvØ¯î;Enónèr:U?5oÕº,÷÷BhNth¼
+	=oÖíò|Ý,çÕìØ÷çÞ	u}cÃöCKßû}Ä´,óÝ"QöyUÅâÃ<u?5±åÍÎö}EY&yKÌ¿ÏÖ­åL}rðÆ{¼Q¹Y-Õt~¦pÿù_ï¦³öz!Ú·³I5©'K,LýD+B»½¶¯4Îõò¬\`Zhv[´ö%cYu~¶ïO<á0:ç>yiK6Dãü6êe5«Þ-«à?s¿kDhî&·ÔÒË75vÐT|o=ÿËc´
+endstream
+endobj
+19 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 20 0 R
+>>
+endobj
+20 0 obj
+<<
+/Length 1235
+/Filter /FlateDecode
+>>
+stream
+xµXKnGÝÏ)zioÚ]ý©îöI@	2ídáÍD¤äI(Ò i9ÈÅ|,rÀ Ùæy=üªm*q"f»êÕçU
+ÌÙfr.d9&õ¶1:eet¦òæÕÅ7Í£æÉ×Ve5ºjÈhçóþ«Ñ)¾ämÄ(÷H-®@ÚXÇÖ­÷dS19m]9ØB¶j4nüþÛrê
+=V£áhkR1mæËÙ­M.F
+-¸ªiÆmGÑYg¼Ã¹0þü¦U·]{=¹ÙÚórdNå-÷2ïE*Æ ¢'í	¢ºiKz!.xoËØiÊerÑGÞ|2pTÂâmeNÁ¸{ ]ÖràhRààSU$k¶WLu	óÔx"\\B2}cÄÔ»*báªgDÅ[¦Àfí i²»l6/)¤N[6yq¨%JDÂW!"®:6ÁOë"Åñ¹b_*cµsuR#üJ 'ø)AèÃM)fuíxÊ!eB<©R$ÇVéeóª¹Z·*Ý´9èk@ß\\îïÁÒ í¼FÛ£M0M´
+0ÂîûæúòâdðÕ~{·§M/'¤CµE;ä4Èí¨Gv¯Æ¼~Õå¿5ì=$ÊGcÆÝ*ËágES¶Tã>3OgÄnOÉä:Ïáhp>x8EÙH"=ù¯¤¼³z#òëÈ&Cj¤N¾
+/^NïO
+U©q×Þ¡öñ©*pT1U
+dw;Û {8 Pwóö©:]OÿZªÏ/o] ]æ+Û×3ëÈ[&O©6äDleÈXqÆ0ã¢5Y_¬UMf³%rBpzE±B»u6×¦{È7Ø7ìr(TBeÊy[$>õR¬L9	Zr¢}©b@C2½\`^´â$O91üò«äôþËäØ:ÝsV!	¥×²ÆÌÞM«!~hÛ·<­
+ dSv$½?ªn5-¡ÎËU{ÙçKõz1¹ìíMQì7ÿ|?W³ÿþ¥Ãê¹ÜvË÷s}GÖºmÀÂlÄaãðk/Û -ö,H'Nhöâð÷µÏV«Wø°h»S³ù|¶óä(} úøp<Ö¦\\Õ	[Ó	+w'y2Ê
+ÖØÆ*1µØÙÖS(åD}ÏIØ³nSL¥IíNÆ2:£âC1äd}ÕïÝ-Çg1V"RÖ*ël_¨B	%yÑuÔÚ
+PSE¤ðWôAÎ© b[§ú°V1U<\`Ïø°mã©xO>CKVCÆ~ÒOÍfÖ­ºùL½mêêÍtúéLÀ @ÈKç2'ÑÇ;VîuïÀt>»V?¾Ît'÷r
+ô×6%Æ¾ØtÚ<ÛRþh¦\\¹°ø¥½O=ÝÔ~6Æk®ÎÛi{» ëwêS[ûC=òxHÝ'ß5¨êÒù×æM.¶Én,ÿÆ@Î
+endstream
+endobj
+21 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 22 0 R
+>>
+endobj
+22 0 obj
+<<
+/Length 491
+/Filter /FlateDecode
+>>
+stream
+x­ÏnÔ0Æïy9v%0ñÿc+$Vã^É d]%Ùñb<OÅ	w\`Üìmi$*5²lgdË¿ù¾)µ*å'ë<|)¤ð¤'
+ï^WeñâZ(·z¡Âùç9üoir|M½AÂ ¤,Ô´F©8çY«1ÞieU\\C¬ö?$Ø\\¬Ó0íý¯÷WCÛn³Ú¬VP~.^3B|yô9OyT &ÑÆðlø%£ã·5:EÊø[·#\\Çá¦â6PÃô{Úwy7N¹Ð×c!
+UÝC\`ª¿NÛ¦ÝÅNhÿóA
+­§&Aj+ôÑZÁ\`½*('­^8ÛïOÂ Qî(NI=LýRÊ Rë@H&xMÚ¨YuÝÄàÎ=&¢MÏ«6
+¸ÌúÄlc^>~ª9~Ï»§Bäâ\\¼Jº£¬É-â%ÚØ0Ü6µÐ¥]AGøþ²ü3sln«\\/óÐÑ3_X¼mÞé U­÷GßááïõPï*	Ö±nøªÇ7WdïÙðX"-I'
+qi}PæÇOÿYRC
+endstream
+endobj
+23 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 24 0 R
+>>
+endobj
+24 0 obj
+<<
+/Length 1298
+/Filter /FlateDecode
+>>
+stream
+xµXÍn7¾ë)xL.äÉÜÔV-¤uà¨A¹,,ÅQ+[ä¤?/Öè¡ÏäP ×¾@?®´ªä¸
+c%ì8óÍÌ7¹Î²HñBÈ½¤l~9q¶P½DsöÍèéèÁ×Þ3}>"gC,b¦ð£è~@\\¯É¬/FLÖù Þ»|äB0)ëIBJ}b.ÞLg£{NþüãÔDó»N~Þ7ÓGéàruí#Ï%l];©N­¦kÁã@)xCÈ1\`Ýê¼­Lgøz]³äz)ýï©JMdßCqÌÌåC¶[£gÑm#®·)¤èEçðÍ!RÍëXÏT$³va¥\\XË,3§¦¥XÇÃÄÃ½fê¢Í	!¡1#0êCUmjd%z!·
+,yÀ³/ð#ÚYï2Ñ®0M\`ÔT©U©jP:§RIøÞð¯õó6F¨,	qå¡'Ä©*ÙGª¥ZQ4vDâ©p.|R£I>¶KÏG/FÏ·üÂR^Ùº#bc
+ôì
+ (èÍ+G®\\$h5xWL>Ã5Ñ\`¤=öìúòìdüÕ©|{Ô®'d¹ÉbÕp{(Qê'Ùÿ¿Ùúé#·ö±GÓ±àiåÙäéÉñÙÿ©{jáäÏ3¸aw0É6ÎÉtüx|{ºDzð© bðv7å·Í´@|7=?zGw>LwÔffî´÷ËªMYu»¸aìa
+m¶X]vÍÉÕÅòïyvoòýøÙý!²UßBìØ9±I$\\Ì¹%rªmCäT[UcDpÓc5ùX½5-"¾OKFrú¬ÚFÚCÛàKKå$b|Ã¿P¸BáÊEH¯#>÷Â ÙÁRÍfÙP9Í´¡rª­c I8».x¤tÒ
+<é*§¦_¹FMß9½M>¶OdÎ¡r­XhöáÙQ
+ù|O5DÚ TªO{>fq=¿Ú\`:o®»sì)7æåz~¾Øtubwxø×Û¹êpû_YÏ_/6oWöV¬	Ûì¡¡BpÅo±R³m±R³Õ9Ø*ÈrÀVº¤q|hXzli°AÜ=ðØÞ´XÉ%YÌÒ}A¶m¬ªm´Lc/GtVBoªü
+ç ª¥ÎJÕTg¥î_¡¶äO9±çTÕPÉSZú¬Ôkª°RmíÓ#V¦-+!Í~'³
+¹Ô©ö¹){#UÎ±ïÆF¹Ï¬êw@ÄbÞ!ë(ÓÌj.	ÃøRÀåézq±¸êèSÝ&5N×ÝìfÉ
+ö}FÉ[w4èÞw^ÖÀ:©EØÝ@¯8ÞÖOÌrñÓÜ\\¯»ÅÕf?µ>Á»»å~òÊ\\¬6×«:M¯×µÇ!|Js=@]'bÚNù»¬tÓéW$¥ac©[Áíù¯¦[ÏÍóns}gny,ç]4ë7/Ñ} ï¾¡R'doH¥àýT¬©
+bº=Þºh0óÁÀa¼÷ ÇØ\\Íð¿2»e÷zÝmðìCg¼ÛFñJã4ä!=~SÜÀÎÉï\\ÿ''Hi
+endstream
+endobj
+25 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 26 0 R
+>>
+endobj
+26 0 obj
+<<
+/Length 955
+/Filter /FlateDecode
+>>
+stream
+xµWËnÛFÝó+f,:;wî<ºc[µàÖ¬z
+kÊ¶
+Ç.¤´úcù.úÝæ+rI
+Ql-P÷sC£Åûd1GÖ¨þ®I(_ýT}7¯ÞühURófvÿ¼á!g É×(¤V·6½µÆëf"kKCHbH²jÞV¯Î¦ÿý{®D}PõY}5«/_«ùïÕd>SÌèÖh¿¸G7>ãðÍxÝãg¦ÀÖFvÞcøþEsßüµjÖj±~ÿgÛ´ÍzÀG²ëó%u=Hì-QÁv+ÊPPï*á¨{òÂâ_¶½¯$ß&Î09cðÍpÉ~´J>á;ï\`ÉISLââÅE	£^î %êð%Sãt ¼ºbä©£Z´Uçg=7=Òd
+³MðB
+µ5hF9¨b¨àZÈ@ÑT5Nài9PHßGðKåb¬fN¨>W1,Ä	<K¦èfÑ²QÔ·Cà)ILxÒH|i^WwÕMßfp»,j³×â]1.«8É½à -k´_vl4Ñ\`ÝuMöýlZÿp®&?ö¶é&imæ"±¸­rÈNÆÕ.ðùGçÿÖX¿wºHÞ	¿ªM®¦õì«dÆtúgÖÉ&bØíÌf2i\\çd^_Ô§K,I¤7OåØêÍ°ï#NÆDMOfWõÙùéÂÊ@£ÂT»l¤_°m¥©á±\`
+Æî°ã0öà KkïoÕôáöþãZ½}5ùµ~ûúÈ+9ë7QÀTq	+}Wy«¾±¬ÄzO.1¨Õb4_qð	QïP1³Û¤¼0ÞYçÞ#?9ºú ´}æ ©î!n 	Èçvà¸-à1V2Ù'3	Ô#^7ïJæd2¬H1v8H´Ï!Ñ:l!AÙ}XºcÛÇÛ§jät;I´Ç4òshtxh¯Ý¿-WíS5
+Î¡0ç{<÷bbÂ!êóMãúöÍr}÷2:¦Q^®RÇDÞ=®ÖÏ£íð¦4Úú{³y¨vù _:éLï«ËA^÷¦£Û^0/âØ%qgm³Vÿ±Z<´ø<ªí+Ë¼7?ÊÈáÜ»+¯L4JéâÿÛåC£Èfp²èOu
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R ]
+/Count 12
+>>
+endobj
+27 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+28 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+29 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+30 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+31 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+32 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+33 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+34 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+35 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+36 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+37 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+38 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+39 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+40 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 27 0 R
+/F2 28 0 R
+/F3 29 0 R
+/F4 30 0 R
+/F5 31 0 R
+/F6 32 0 R
+/F7 33 0 R
+/F8 34 0 R
+/F9 35 0 R
+/F10 36 0 R
+/F11 37 0 R
+/F12 38 0 R
+/F13 39 0 R
+/F14 40 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+41 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Inglês para viagens)
+/Subject (Aprendendo Palavras - Caderno de Estudos)
+/Author (Ana)
+/Keywords (aprendendo-palavras:caderno:v1:leve:a6d31dde-1c1a-4aaa-ae20-f4284414c246:5:2026-12-05)
+/Creator (Aprendendo Palavras 3.25.4)
+/CreationDate ()
+>>
+endobj
+42 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 43
+0000000000 65535 f 
+0000018495 00000 n 
+0000020392 00000 n 
+0000000015 00000 n 
+0000000374 00000 n 
+0000001254 00000 n 
+0000001391 00000 n 
+0000002671 00000 n 
+0000002808 00000 n 
+0000004821 00000 n 
+0000005895 00000 n 
+0000007896 00000 n 
+0000008035 00000 n 
+0000009899 00000 n 
+0000010248 00000 n 
+0000011160 00000 n 
+0000011299 00000 n 
+0000011943 00000 n 
+0000012082 00000 n 
+0000013666 00000 n 
+0000013805 00000 n 
+0000015114 00000 n 
+0000015253 00000 n 
+0000015817 00000 n 
+0000015956 00000 n 
+0000017328 00000 n 
+0000017467 00000 n 
+0000018627 00000 n 
+0000018753 00000 n 
+0000018884 00000 n 
+0000019018 00000 n 
+0000019156 00000 n 
+0000019280 00000 n 
+0000019409 00000 n 
+0000019541 00000 n 
+0000019677 00000 n 
+0000019805 00000 n 
+0000019932 00000 n 
+0000020061 00000 n 
+0000020194 00000 n 
+0000020296 00000 n 
+0000020645 00000 n 
+0000020962 00000 n 
+trailer
+<<
+/Size 43
+/Root 42 0 R
+/Info 41 0 R
+/ID []
+>>
+startxref
+21066
+%%EOF"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > cópia do Caderno: leve, completa no PDF e completa no EPUB 1`] = `
+{
+  "epub": {
+    "identificacao": {
+      "data": "2026-12-05",
+      "id": "a6d31dde-1c1a-4aaa-ae20-f4284414c246",
+      "versaoConteudo": 5,
+    },
+    "json": "{"app":"aprendendo-palavras","formato":"caderno","versao":1,"versaoConteudo":5,"id":"a6d31dde-1c1a-4aaa-ae20-f4284414c246","titulo":"Inglês para viagens","idioma":"en","criador":"Ana","dataCriacao":"2026-12-01","dataAtualizacao":"2026-12-05","ultimaRevisao":null,"diasEstudo":["2026-12-01","2026-12-03","2026-12-04","2026-12-05"],"sessoes":[{"id":"5c7acbaa-0377-41a6-a524-3da6ebc822db","modo":"palavras","titulo":"Na estação","dataCriacao":"2026-12-01","horaCriacao":"00:00","dataRevisao":"2026-12-02","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"88225e85-0308-4ac4-b99d-30125e3caa33","tipo":"palavras","titulo":"Na estação","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.817Z","revisao":null,"incluirFavoritos":true,"fonte":{"nome":"Wikipédia","titulo":"Trem","url":"https://pt.wikipedia.org/wiki/Trem","licenca":"CC BY-SA 4.0"},"itens":["ticket","train","station"],"traducao":["bilhete","trem","estação"],"contextos":["A ticket to London.","",""],"significados":["bilhete","","estação"],"notas":["","Também \\"comboio\\" em Portugal.",""],"progresso":[{"revisadoEm":"2026-12-01","revisarEm":"2026-12-08","nivel":"fraca"},null,{"revisadoEm":"2026-12-01","revisarEm":"2026-12-15","nivel":"forte"}],"favoritos":[true,false,true]}},{"id":"8b42dd25-0906-4f17-8c58-0bd8a0337670","modo":"frases","titulo":"Cumprimentos","dataCriacao":"2026-12-03","horaCriacao":"00:00","dataRevisao":"2026-12-04","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"f23e806e-0475-4df7-86e5-2fde6f440943","tipo":"frases","titulo":"Cumprimentos","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.819Z","revisao":null,"itens":["Good morning.","See you tomorrow."],"significados":["Bom dia.",""],"notas":["","Informal."],"progresso":[null,{"revisadoEm":"2026-12-03","revisarEm":"2026-12-06","nivel":"fraca"}]}},{"id":"9686d484-7b1b-4ddc-a7f1-0e8c6b69f27d","modo":"texto","titulo":"Uma viagem","dataCriacao":"2026-12-04","horaCriacao":"00:00","dataRevisao":"2026-12-05","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"9fbb19e1-a247-4887-8493-2d130501aa3b","tipo":"texto","titulo":"Uma viagem","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.820Z","revisao":null,"texto":"We took the train at noon. The station was full.\\nThe trip was long but nice.","marcacoesTexto":[1],"traducao":"Pegamos o trem ao meio-dia. A estação estava cheia.\\nA viagem foi longa, mas boa."}},{"id":"915ebf9d-18b2-4c2c-bc1d-db9c33c61296","modo":"texto","titulo":"Lado a lado","dataCriacao":"2026-12-04","horaCriacao":"00:00","dataRevisao":"2026-12-05","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"e8aa496f-28da-453b-90bb-d1b1d15bcad1","tipo":"texto","titulo":"Lado a lado","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.851Z","revisao":null,"texto":"I like trains. They are fast.","marcacoesTexto":[0],"traducaoAlinhada":["Eu gosto de trens.","Eles são rápidos."]}},{"id":"48cb7b67-7fc6-41d8-a429-cb0b696259d2","modo":"palavras","titulo":"Palavras estudadas","dataCriacao":"2026-12-05","horaCriacao":"00:00","dataRevisao":"2026-12-06","etapaRevisao":0,"conteudo":{"app":"aprendendo-palavras","versao":3,"id":"2e9c967d-7504-40ef-bf80-d74d465c4dca","tipo":"palavras","titulo":"Palavras estudadas","idioma":"en-US","idiomaOrigem":"en-US","idiomaDestino":"pt-BR","idiomaInterface":"pt-BR","criadoEm":"2026-12-05T08:17:12.853Z","revisao":null,"itens":["cat","dog","bird","fish","horse"]}}]}",
+    "marcador": "aprendendo-palavras:caderno:v1:completo:a6d31dde-1c1a-4aaa-ae20-f4284414c246:5:2026-12-05:8b0bdc289f1ac1610add89d745e999c7519c892254fa5d92e59ed031f2aa15e8",
+    "modo": "completo",
+  },
+  "leve": {
+    "identificacao": {
+      "data": "2026-12-05",
+      "id": "a6d31dde-1c1a-4aaa-ae20-f4284414c246",
+      "versaoConteudo": 5,
+    },
+    "json": null,
+    "marcador": "aprendendo-palavras:caderno:v1:leve:a6d31dde-1c1a-4aaa-ae20-f4284414c246:5:2026-12-05",
+    "modo": "leve",
+  },
+  "pdf": {
+    "identificacao": {
+      "data": "2026-12-05",
+      "id": "a6d31dde-1c1a-4aaa-ae20-f4284414c246",
+      "versaoConteudo": 5,
+    },
+    "json": null,
+    "marcador": "aprendendo-palavras:caderno:v1:completo:a6d31dde-1c1a-4aaa-ae20-f4284414c246:5:2026-12-05:8b0bdc289f1ac1610add89d745e999c7519c892254fa5d92e59ed031f2aa15e8:zZbvbts2EMBfhdDnMCEl6l++uVk2BBi2ok0xbEk/HP/IJiKJBkW764o8zLAPQ/caebEdZddWssRbgAIZEDjikTzy7n53x08JLJfJKf5602v8c3QJLaw9DMlR0jjfQXA4r0Ab3zuUrY0fAEX8y+eZ64NZaRTlR4nVUVmhM661oVxxoAIAKJiU0UaklRBcqFQUqCnYsGqj8ot+3t79NZAleCBrC3PTx9Ottq4DnDc9jpS3oJ3H4awHHGsIcIYyFS+TpCwtKE8p49upWVhBa397OJ3j9KoNtoM3Zm1HQ/pV2+IeC8P5EEY7ru6r2w2y6UBMB3ny/igZzDA4M+D+Txs/5KoEJdF6lpUlFRwKCnkqaKahMFJVaaolaulcPDSZ+H3nmR+AmCHA3Z93f0TfH7B54fxkirFTxrYbdobuN6Q4ZQIs93MMHbyL42EovgCQbaNdoR25qXK0klUYbSWorGtNM8ZRnimALDou2OV/tHISd/ru7U7wo7dz0/1D/A1utUgmqg701Zud/AKt8Q0oM5nZMHQelexDd8mqU16e8vS44uUvuMrfJ8P2ql1Z/y2snbfBYXyDX5mYHHhCdFbvunjIT/bGLu8+I0hT2y493hmZ8y0OFiEsh9OTk2U4/hBXG1x87Pz8JI5Otktbq0yvov1nZ+TVz/TtjIhjltziTUJMDMQzWHVjQjzGg43Jgd4L1vWRQhTp1UjBVSJtuzB4ySgdde/djCvHgP86WnSVzMhGKQmOfO8w5P0xro9/kWw7721jsQhsFu/1PtTZu4CxxSU4cQmdvPvckWs8qZPOuuuEmI68dj6s5tCO+nHL0ru5j6kzJs7G+Q+DFAnfzPj7ExVO9HZtoncbj/Sjn8awPVcTj5VhpwmvaJJbvFyzj/rVGPYG2sEcxc/3t7d4yiYFpEi1TjEFalZQ0fCSViqvKJO6ApZlZVHGbNwmOt4TS8UUkrNVt/S2M3086Mk0j1n0rDSPJeqrpXmTZqZihUG1ZU6FbtDGwuQ0bbQpGiFYLSZp/q82vmCS148l+ZfU+s45TTrne9vPI6FvjSEf3QrTAoXefTh+LB9euY7EVN4SPU2Ci35sokj7A9QPUho9+SjvsW8+4H3CYV1UhRaVoKXkEmOkFYWy4ZSZShWyqJu01HsOx+Sfhuhdt22/sVQ8AWFk6lkQxrz6ahDWjZS8NpxCKrCjVhVCKOqMpppnLGcce03sqFsIDxv4cgSm7BECN5fFNmKQNXdDwgI/YnknEEjvsB6TSxRtKz35AANpcOPxdR/FwdvlKGtdPydyhVuwjUQgO/AKFL5LLjcHXPF7TSJ5bebQuYE41IHVGRzpjHU04kxm+748fq2BqIXBmet+tnUkaZwdD4Uj0uH50mEaTIjkuZENvgZ4JVOKLz9FpeKaalmrLFMFT+uI9FNEfo9+JEBa/Pd/RdJUAKIuGppWGh+7eSZpzaSkmkuueS6xSMSe8xSS9y18OSZzfoDJC9Lamy2Ow8jhRwLekAaG8ChjbMLYrLX9AjRadZWcr8jcDfjE0FEblty4+7w1AxkiY/7u96XFmorFco+QqJQsZVHSslHYXLmuKIi0pkoyLGlFmtc6vmcPvKJfb2WR4ZXGqxxospGNZ8EU8f1qMKWmVnVRalrmTFDBTENlUzGqS6FFkSuhseIffEs/ausLYpUdarYK4iNWuzn+Sutjb2rssNiEYDCRgve3fwM=",
+    "modo": "completo",
+  },
+}
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > pacote de cada material, codificado e de volta 1`] = `"aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6Ijg4MjI1ZTg1LTAzMDgtNGFjNC1iOTlkLTMwMTI1ZTNjYWEzMyIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6Ik5hIGVzdGHDp8OjbyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44MTdaIiwicmV2aXNhbyI6bnVsbCwiaW5jbHVpckZhdm9yaXRvcyI6dHJ1ZSwiZm9udGUiOnsibm9tZSI6Ildpa2lww6lkaWEiLCJ0aXR1bG8iOiJUcmVtIiwidXJsIjoiaHR0cHM6Ly9wdC53aWtpcGVkaWEub3JnL3dpa2kvVHJlbSIsImxpY2VuY2EiOiJDQyBCWS1TQSA0LjAifSwiaXRlbnMiOlsidGlja2V0IiwidHJhaW4iLCJzdGF0aW9uIl0sInRyYWR1Y2FvIjpbImJpbGhldGUiLCJ0cmVtIiwiZXN0YcOnw6NvIl0sImNvbnRleHRvcyI6WyJBIHRpY2tldCB0byBMb25kb24uIiwiIiwiIl0sInNpZ25pZmljYWRvcyI6WyJiaWxoZXRlIiwiIiwiZXN0YcOnw6NvIl0sIm5vdGFzIjpbIiIsIlRhbWLDqW0gXCJjb21ib2lvXCIgZW0gUG9ydHVnYWwuIiwiIl0sInByb2dyZXNzbyI6W3sicmV2aXNhZG9FbSI6IjIwMjYtMTItMDEiLCJyZXZpc2FyRW0iOiIyMDI2LTEyLTA4Iiwibml2ZWwiOiJmcmFjYSJ9LG51bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMSIsInJldmlzYXJFbSI6IjIwMjYtMTItMTUiLCJuaXZlbCI6ImZvcnRlIn1dLCJmYXZvcml0b3MiOlt0cnVlLGZhbHNlLHRydWVdfQ=="`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > pacote de cada material, codificado e de volta 2`] = `"aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImYyM2U4MDZlLTA0NzUtNGRmNy04NmU1LTJmZGU2ZjQ0MDk0MyIsInRpcG8iOiJmcmFzZXMiLCJ0aXR1bG8iOiJDdW1wcmltZW50b3MiLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODE5WiIsInJldmlzYW8iOm51bGwsIml0ZW5zIjpbIkdvb2QgbW9ybmluZy4iLCJTZWUgeW91IHRvbW9ycm93LiJdLCJzaWduaWZpY2Fkb3MiOlsiQm9tIGRpYS4iLCIiXSwibm90YXMiOlsiIiwiSW5mb3JtYWwuIl0sInByb2dyZXNzbyI6W251bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMyIsInJldmlzYXJFbSI6IjIwMjYtMTItMDYiLCJuaXZlbCI6ImZyYWNhIn1dfQ=="`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > pacote de cada material, codificado e de volta 3`] = `"aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjlmYmIxOWUxLWEyNDctNDg4Ny04NDkzLTJkMTMwNTAxYWEzYiIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IlVtYSB2aWFnZW0iLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODIwWiIsInJldmlzYW8iOm51bGwsInRleHRvIjoiV2UgdG9vayB0aGUgdHJhaW4gYXQgbm9vbi4gVGhlIHN0YXRpb24gd2FzIGZ1bGwuXG5UaGUgdHJpcCB3YXMgbG9uZyBidXQgbmljZS4iLCJtYXJjYWNvZXNUZXh0byI6WzFdLCJ0cmFkdWNhbyI6IlBlZ2Ftb3MgbyB0cmVtIGFvIG1laW8tZGlhLiBBIGVzdGHDp8OjbyBlc3RhdmEgY2hlaWEuXG5BIHZpYWdlbSBmb2kgbG9uZ2EsIG1hcyBib2EuIn0="`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > pacote de cada material, codificado e de volta 4`] = `"aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImU4YWE0OTZmLTI4ZGEtNDUzYi05MGJiLWQxYjFkMTViY2FkMSIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IkxhZG8gYSBsYWRvIiwiaWRpb21hIjoiZW4tVVMiLCJpZGlvbWFPcmlnZW0iOiJlbi1VUyIsImlkaW9tYURlc3Rpbm8iOiJwdC1CUiIsImlkaW9tYUludGVyZmFjZSI6InB0LUJSIiwiY3JpYWRvRW0iOiIyMDI2LTEyLTA1VDA4OjE3OjEyLjg1MVoiLCJyZXZpc2FvIjpudWxsLCJ0ZXh0byI6IkkgbGlrZSB0cmFpbnMuIFRoZXkgYXJlIGZhc3QuIiwibWFyY2Fjb2VzVGV4dG8iOlswXSwidHJhZHVjYW9BbGluaGFkYSI6WyJFdSBnb3N0byBkZSB0cmVucy4iLCJFbGVzIHPDo28gcsOhcGlkb3MuIl19"`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > pacote de cada material, codificado e de volta 5`] = `"aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjJlOWM5NjdkLTc1MDQtNDBlZi1iZjgwLWQ3NGQ0NjVjNGRjYSIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6IlBhbGF2cmFzIGVzdHVkYWRhcyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44NTNaIiwicmV2aXNhbyI6bnVsbCwiaXRlbnMiOlsiY2F0IiwiZG9nIiwiYmlyZCIsImZpc2giLCJob3JzZSJdfQ=="`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > progresso de cada material, gerado e lido de volta 1`] = `
+"{
+  "app": "aprendendo-palavras",
+  "formato": "progresso",
+  "versao": 1,
+  "geradoEm": "2026-12-05T12:00:00.000Z",
+  "material": {
+    "app": "aprendendo-palavras",
+    "versao": 3,
+    "id": "88225e85-0308-4ac4-b99d-30125e3caa33",
+    "tipo": "palavras",
+    "titulo": "Na estação",
+    "idioma": "en-US",
+    "idiomaOrigem": "en-US",
+    "idiomaDestino": "pt-BR",
+    "idiomaInterface": "pt-BR",
+    "criadoEm": "2026-12-05T08:17:12.817Z",
+    "revisao": null,
+    "incluirFavoritos": true,
+    "fonte": {
+      "nome": "Wikipédia",
+      "titulo": "Trem",
+      "url": "https://pt.wikipedia.org/wiki/Trem",
+      "licenca": "CC BY-SA 4.0"
+    },
+    "itens": [
+      "ticket",
+      "train",
+      "station"
+    ],
+    "traducao": [
+      "bilhete",
+      "trem",
+      "estação"
+    ],
+    "contextos": [
+      "A ticket to London.",
+      "",
+      ""
+    ],
+    "significados": [
+      "bilhete",
+      "",
+      "estação"
+    ],
+    "notas": [
+      "",
+      "Também \\"comboio\\" em Portugal.",
+      ""
+    ],
+    "progresso": [
+      {
+        "revisadoEm": "2026-12-01",
+        "revisarEm": "2026-12-08",
+        "nivel": "fraca"
+      },
+      null,
+      {
+        "revisadoEm": "2026-12-01",
+        "revisarEm": "2026-12-15",
+        "nivel": "forte"
+      }
+    ],
+    "favoritos": [
+      true,
+      false,
+      true
+    ]
+  },
+  "sessao": {}
+}"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > progresso de cada material, gerado e lido de volta 2`] = `
+"{
+  "app": "aprendendo-palavras",
+  "formato": "progresso",
+  "versao": 1,
+  "geradoEm": "2026-12-05T12:00:00.000Z",
+  "material": {
+    "app": "aprendendo-palavras",
+    "versao": 3,
+    "id": "f23e806e-0475-4df7-86e5-2fde6f440943",
+    "tipo": "frases",
+    "titulo": "Cumprimentos",
+    "idioma": "en-US",
+    "idiomaOrigem": "en-US",
+    "idiomaDestino": "pt-BR",
+    "idiomaInterface": "pt-BR",
+    "criadoEm": "2026-12-05T08:17:12.819Z",
+    "revisao": null,
+    "itens": [
+      "Good morning.",
+      "See you tomorrow."
+    ],
+    "significados": [
+      "Bom dia.",
+      ""
+    ],
+    "notas": [
+      "",
+      "Informal."
+    ],
+    "progresso": [
+      null,
+      {
+        "revisadoEm": "2026-12-03",
+        "revisarEm": "2026-12-06",
+        "nivel": "fraca"
+      }
+    ]
+  },
+  "sessao": {}
+}"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > progresso de cada material, gerado e lido de volta 3`] = `
+"{
+  "app": "aprendendo-palavras",
+  "formato": "progresso",
+  "versao": 1,
+  "geradoEm": "2026-12-05T12:00:00.000Z",
+  "material": {
+    "app": "aprendendo-palavras",
+    "versao": 3,
+    "id": "9fbb19e1-a247-4887-8493-2d130501aa3b",
+    "tipo": "texto",
+    "titulo": "Uma viagem",
+    "idioma": "en-US",
+    "idiomaOrigem": "en-US",
+    "idiomaDestino": "pt-BR",
+    "idiomaInterface": "pt-BR",
+    "criadoEm": "2026-12-05T08:17:12.820Z",
+    "revisao": null,
+    "texto": "We took the train at noon. The station was full.\\nThe trip was long but nice.",
+    "marcacoesTexto": [
+      1
+    ],
+    "traducao": "Pegamos o trem ao meio-dia. A estação estava cheia.\\nA viagem foi longa, mas boa."
+  },
+  "sessao": {}
+}"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > progresso de cada material, gerado e lido de volta 4`] = `
+"{
+  "app": "aprendendo-palavras",
+  "formato": "progresso",
+  "versao": 1,
+  "geradoEm": "2026-12-05T12:00:00.000Z",
+  "material": {
+    "app": "aprendendo-palavras",
+    "versao": 3,
+    "id": "e8aa496f-28da-453b-90bb-d1b1d15bcad1",
+    "tipo": "texto",
+    "titulo": "Lado a lado",
+    "idioma": "en-US",
+    "idiomaOrigem": "en-US",
+    "idiomaDestino": "pt-BR",
+    "idiomaInterface": "pt-BR",
+    "criadoEm": "2026-12-05T08:17:12.851Z",
+    "revisao": null,
+    "texto": "I like trains. They are fast.",
+    "marcacoesTexto": [
+      0
+    ],
+    "traducaoAlinhada": [
+      "Eu gosto de trens.",
+      "Eles são rápidos."
+    ]
+  },
+  "sessao": {}
+}"
+`;
+
+exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > progresso de cada material, gerado e lido de volta 5`] = `
+"{
+  "app": "aprendendo-palavras",
+  "formato": "progresso",
+  "versao": 1,
+  "geradoEm": "2026-12-05T12:00:00.000Z",
+  "material": {
+    "app": "aprendendo-palavras",
+    "versao": 3,
+    "id": "2e9c967d-7504-40ef-bf80-d74d465c4dca",
+    "tipo": "palavras",
+    "titulo": "Palavras estudadas",
+    "idioma": "en-US",
+    "idiomaOrigem": "en-US",
+    "idiomaDestino": "pt-BR",
+    "idiomaInterface": "pt-BR",
+    "criadoEm": "2026-12-05T08:17:12.853Z",
+    "revisao": null,
+    "itens": [
+      "cat",
+      "dog",
+      "bird",
+      "fish",
+      "horse"
+    ]
+  },
+  "sessao": {}
+}"
+`;
