@@ -10,7 +10,7 @@ vi.mock('../js/pdf/exporter.js', async (original) => ({
 }));
 
 const { ehPalavraComum, semPalavrasComuns, temListaDeComuns } =
-  await import('../js/text/comuns.js');
+  await import('../js/text/common-words.js');
 const { extrairPalavras } = await import('../js/text/extract.js');
 const { exportarMaterialPdf, nomeBaseKit } = await import('../js/services/export.js');
 const { exportarPdf, nomeArquivoPdf } = await import('../js/pdf/exporter.js');

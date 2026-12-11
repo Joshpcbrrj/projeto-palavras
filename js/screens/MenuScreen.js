@@ -6,7 +6,7 @@
 import { TIPOS } from '../config.js';
 import { html, render } from '../core/dom.js';
 import { ROTAS, navegar } from '../core/nav.js';
-import { lerArquivoProgresso } from '../study/progresso.js';
+import { lerArquivoProgresso } from '../study/progress.js';
 import { toast } from '../ui/toast.js';
 
 /** Abre a tela do material com o estado salvo. Só é chamada depois da validação. */

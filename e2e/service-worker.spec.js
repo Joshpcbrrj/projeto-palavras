@@ -15,7 +15,7 @@ import {
   expect,
   pacoteDoEpub,
   test,
-} from './apoio.js';
+} from './support.js';
 
 const SW = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const VERSAO = SW.match(/const VERSAO = '([^']+)';/)[1];

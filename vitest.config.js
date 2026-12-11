@@ -4,10 +4,10 @@ import { defineConfig } from 'vitest/config';
 // Node 22 não carrega pelo `require` do jsdom um módulo ESM de uma dependência dele
 // (`@exodus/bytes`); esses arquivos rodam fora da VM, no pool `threads`.
 const TESTES_COM_JSDOM_DIRETO = [
-  'tests/caderno-calendario.test.js',
-  'tests/caderno-copia.test.js',
-  'tests/caderno-painel.test.js',
-  'tests/caderno-recuperar.test.js',
+  'tests/notebook-calendar.test.js',
+  'tests/notebook-copy.test.js',
+  'tests/notebook-dashboard.test.js',
+  'tests/notebook-recovery.test.js',
 ];
 
 export default defineConfig({

@@ -2,7 +2,7 @@
 
 O botão **💾 Salvar progresso (JSON)**, nas telas de estudo (Palavras e Frases) e de Texto, baixa um arquivo `.json` com o material e o estado da sessão. Na tela inicial, **💾 Abrir progresso salvo (JSON)** lê o arquivo e abre a tela do material no ponto em que a pessoa parou. O site não guarda o arquivo: ele só existe no aparelho da pessoa.
 
-Implementação: [`js/study/progresso.js`](../js/study/progresso.js).
+Implementação: [`js/study/progress.js`](../js/study/progress.js).
 
 ## Nome do arquivo
 

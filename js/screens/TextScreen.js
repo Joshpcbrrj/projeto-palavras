@@ -43,15 +43,15 @@ import {
   salvarProgresso,
 } from '../ui/exportActions.js';
 import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
-import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/cadernoAcoes.js';
+import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/notebookActions.js';
 import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
-import { alternarMarcacaoTrecho } from '../study/resultado-estudo.js';
+import { alternarMarcacaoTrecho } from '../study/study-result.js';
 
 export class TextScreen {
   /**
    * @param {{material?: object, retomada?: object}} [parametros] material do tipo texto vindo
-   *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progresso.js`)
+   *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progress.js`)
    */
   constructor(parametros = {}) {
     const material = parametros.material || null;

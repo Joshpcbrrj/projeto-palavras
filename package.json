@@ -38,7 +38,7 @@
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run format:check && npm run test:coverage",
     "test:e2e": "playwright test",
-    "epubs:exemplo": "node scripts/gerar-epubs-exemplo.js",
+    "epubs:exemplo": "node scripts/generate-sample-epubs.js",
     "epubcheck": "npm run epubs:exemplo && node scripts/epubcheck.js",
     "icons": "node scripts/generate-icons.js",
     "prepare": "husky"

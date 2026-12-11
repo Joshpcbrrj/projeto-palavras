@@ -13,17 +13,17 @@ import { decodificarPacote, tituloPadrao, validarPacote } from './format.js';
 import { interpretarLegado } from './legacy.js';
 import { obterPdfJs } from './libs.js';
 import { normalizarTexto } from '../text/extract.js';
-import { detectarIdioma } from '../text/idioma.js';
+import { detectarIdioma } from '../text/language.js';
 import { lerBytesDoArquivo, lerTextoDoArquivo } from '../core/dom.js';
 import { extrairTextoLegendas } from '../text/subtitles.js';
-import { ErroCaderno, FORMATO_CADERNO, validarCaderno } from '../study/caderno.js';
+import { ErroCaderno, FORMATO_CADERNO, validarCaderno } from '../study/notebook.js';
 import {
   MODOS_CADERNO,
   MOTIVOS_COPIA_QUEBRADA,
   abrirCopiaCaderno,
   lerIdentificacaoVisivel,
   lerMarcadorCaderno,
-} from '../study/caderno-copia.js';
+} from '../study/notebook-copy.js';
 import { obterFflate } from '../epub/libs.js';
 
 export const ORIGENS = Object.freeze({

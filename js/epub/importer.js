@@ -19,8 +19,8 @@ import {
   entradaCadernoSemMarcador,
   interpretarTexto,
 } from '../pdf/importer.js';
-import { lerMarcadorCaderno } from '../study/caderno-copia.js';
-import { combinarIdiomas, detectarIdioma } from '../text/idioma.js';
+import { lerMarcadorCaderno } from '../study/notebook-copy.js';
+import { combinarIdiomas, detectarIdioma } from '../text/language.js';
 import { obterFflate } from './libs.js';
 import { TIPO_MIME_EPUB } from './exporter.js';
 

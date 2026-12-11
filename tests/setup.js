@@ -1,6 +1,6 @@
 import { webcrypto } from 'node:crypto';
 import { afterEach } from 'vitest';
-import { desmontarTelas } from './helpers/telas.js';
+import { desmontarTelas } from './helpers/screens.js';
 
 // O pool `vmThreads` cria o jsdom num contexto próprio, sem `crypto.subtle` (usado na soma
 // SHA-256 do Caderno). Usa a Web Crypto do Node, igual à do navegador.

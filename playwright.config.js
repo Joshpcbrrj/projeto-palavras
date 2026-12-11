@@ -42,7 +42,7 @@ export default defineConfig({
     { name: `${nome}-celular`, use: { ...aparelho, ...CELULAR } },
   ]),
   webServer: {
-    command: 'node e2e/servidor.js',
+    command: 'node e2e/server.js',
     url: `http://127.0.0.1:${PORTA}/`,
     reuseExistingServer: !CI,
     env: { PORTA_E2E: String(PORTA) },

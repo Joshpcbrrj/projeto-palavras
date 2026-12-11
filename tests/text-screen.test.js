@@ -2,7 +2,7 @@
  * Tela de texto: editor com tradução alinhada, controles do leitor, repetição
  * A–B, marcações, shadowing, cloze e diálogos. Complementa screens.test.js.
  */
-import { montarTela } from './helpers/telas.js';
+import { montarTela } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TextScreen } from '../js/screens/TextScreen.js';

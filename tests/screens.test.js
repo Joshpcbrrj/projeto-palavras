@@ -2,7 +2,7 @@
  * Testes de interface: monta as telas reais no DOM (jsdom) e simula o uso.
  * Sem síntese de voz no jsdom, o áudio é ignorado e o fluxo continua.
  */
-import { montarTela } from './helpers/telas.js';
+import { montarTela } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -18,7 +18,7 @@ vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   abrirKitEpub: mocks.abrirKitEpub,
 }));
 // Guarda o material que os botões do Caderno recebem (Prompt 13: sempre todos os itens).
-vi.mock('../js/ui/cadernoAcoes.js', async (importOriginal) => {
+vi.mock('../js/ui/notebookActions.js', async (importOriginal) => {
   const original = await importOriginal();
   return {
     ...original,

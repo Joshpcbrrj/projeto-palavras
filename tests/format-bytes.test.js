@@ -13,17 +13,17 @@ import { jsPDF } from 'jspdf';
 import { describe, expect, test } from 'vitest';
 import { codificarPacote, decodificarPacote, validarPacote } from '../js/pdf/format.js';
 import { gerarDocumentoPdf } from '../js/pdf/exporter.js';
-import { gerarDocumentoCaderno } from '../js/pdf/caderno.js';
+import { gerarDocumentoCaderno } from '../js/pdf/notebook.js';
 import { montarArquivosEpub } from '../js/epub/exporter.js';
-import { montarArquivosEpubCaderno } from '../js/epub/caderno.js';
-import { jsonCompactoCaderno, serializarCaderno, validarCaderno } from '../js/study/caderno.js';
-import { MODOS_CADERNO, prepararCopiaCaderno } from '../js/study/caderno-copia.js';
-import { criarProgresso, lerProgresso, serializarProgresso } from '../js/study/progresso.js';
+import { montarArquivosEpubCaderno } from '../js/epub/notebook.js';
+import { jsonCompactoCaderno, serializarCaderno, validarCaderno } from '../js/study/notebook.js';
+import { MODOS_CADERNO, prepararCopiaCaderno } from '../js/study/notebook-copy.js';
+import { criarProgresso, lerProgresso, serializarProgresso } from '../js/study/progress.js';
 import { gerarTsvAnki } from '../js/services/tsv.js';
 
 const HOJE = new Date(Date.UTC(2026, 11, 5, 12));
 const CADERNO = JSON.parse(
-  readFileSync(new URL('./fixtures/recuperar/caderno.json', import.meta.url), 'utf8')
+  readFileSync(new URL('./fixtures/recovery/notebook.json', import.meta.url), 'utf8')
 );
 const PACOTES = CADERNO.sessoes.map((sessao) => sessao.conteudo);
 

@@ -1,5 +1,5 @@
 /**
- * Valida com o EPUBCheck os EPUBs de exemplo gerados por scripts/gerar-epubs-exemplo.js
+ * Valida com o EPUBCheck os EPUBs de exemplo gerados por scripts/generate-sample-epubs.js
  * (Prompt 18). Baixa o EPUBCheck numa versão fixa, confere o SHA-256 e guarda em
  * node_modules/.cache. Qualquer erro ou aviso do EPUBCheck reprova. Precisa de Java 11+.
  *

@@ -7,7 +7,7 @@
  */
 
 import { unicos } from '../core/utils.js';
-import { semPalavrasComuns } from './comuns.js';
+import { semPalavrasComuns } from './common-words.js';
 
 const LETRA = /\p{L}/u;
 const PONTA_NAO_LETRA = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;

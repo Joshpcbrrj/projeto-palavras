@@ -10,7 +10,7 @@ import { ROTAS, navegar } from '../core/nav.js';
 import { formatarDataBR, slug } from '../core/utils.js';
 import { statusRevisao } from '../pdf/format.js';
 import { ARQUIVOS_CADERNO, ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
-import { FORMATO_CADERNO } from '../study/caderno.js';
+import { FORMATO_CADERNO } from '../study/notebook.js';
 import {
   contextosCombinados,
   filaHoje,
@@ -21,7 +21,7 @@ import {
   materiaisDoGrupo,
   metadadosCombinados,
   parametrosEstudo,
-} from '../study/materiais-abertos.js';
+} from '../study/open-materials.js';
 import {
   atualizarIdiomaCadernos,
   avisarCadernosAbertos,
@@ -31,7 +31,7 @@ import {
   mudancaCaderno,
   registrarArquivoCaderno,
   temCadernoEmUso,
-} from '../ui/cadernosAbertos.js';
+} from '../ui/openNotebooks.js';
 import { ehArquivoEpub, lerArquivoEpub } from '../epub/importer.js';
 import { settings } from '../services/settings.js';
 import { contarPalavras, extrairFrases, extrairPalavras } from '../text/extract.js';
@@ -40,8 +40,8 @@ import { confirmar } from '../ui/dialog.js';
 import { traducoesConhecidas } from '../services/export.js';
 import { exportarEpubComBotao, exportarPdfComBotao } from '../ui/exportActions.js';
 import { toast } from '../ui/toast.js';
-import { TEXTOS_CRIAR_CADERNO, abrirCriarCaderno } from '../ui/cadernoAcoes.js';
-import { materialConvertivel } from '../study/caderno-material.js';
+import { TEXTOS_CRIAR_CADERNO, abrirCriarCaderno } from '../ui/notebookActions.js';
+import { materialConvertivel } from '../study/notebook-material.js';
 import { gerarTsvAnki } from '../services/tsv.js';
 
 /** Textos e leitores de cada área de arquivos: PDF e outros formatos, e EPUB. */
@@ -63,7 +63,7 @@ const FORMATOS = {
 const ICONES = { [TIPOS.PALAVRAS]: '📖', [TIPOS.FRASES]: '💬', [TIPOS.TEXTO]: '🎧' };
 
 // Os arquivos abertos continuam disponíveis ao voltar para esta tela durante a visita. Os
-// Cadernos abertos ficam no card próprio (`ui/cadernosAbertos.js`).
+// Cadernos abertos ficam no card próprio (`ui/openNotebooks.js`).
 let materiaisAbertos = [];
 
 /** Lembrete fixo (P10): o JSON é o arquivo principal do Caderno. */

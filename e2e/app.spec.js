@@ -1,4 +1,4 @@
-import { abrir, expect, test, verificarAcessibilidade } from './apoio.js';
+import { abrir, expect, test, verificarAcessibilidade } from './support.js';
 
 test('abre o app sem erros no console nem violação da CSP', async ({ page }) => {
   await abrir(page);

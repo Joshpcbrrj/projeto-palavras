@@ -1,4 +1,4 @@
-import { montarTela } from './helpers/telas.js';
+import { montarTela } from './helpers/screens.js';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { MenuScreen } from '../js/screens/MenuScreen.js';
 

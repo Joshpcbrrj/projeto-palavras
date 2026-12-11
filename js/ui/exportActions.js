@@ -7,7 +7,7 @@ import { baixarArquivo, html, render } from '../core/dom.js';
 import { exportarMaterialPdf, nomeBaseKit } from '../services/export.js';
 import { exportarMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
-import { criarProgresso, nomeArquivoProgresso, serializarProgresso } from '../study/progresso.js';
+import { criarProgresso, nomeArquivoProgresso, serializarProgresso } from '../study/progress.js';
 import { alternador } from './components.js';
 import { abrirExportacaoMp3 } from './mp3Dialog.js';
 import { toast } from './toast.js';

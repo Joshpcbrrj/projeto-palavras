@@ -4,7 +4,7 @@ O Caderno de Estudos reúne várias lições de um mesmo assunto, com revisão e
 
 **Termo:** a interface, o PDF e o EPUB chamam cada parte do Caderno de **lição** (Decisão 10). Os nomes internos continuam com "sessão" até o rebrand (fase Q2): o campo do JSON é `sessoes`, as funções são `incrementarSessao` e semelhantes, e os capítulos do EPUB são `sessao-N.xhtml`. O formato não mudou com a troca do nome.
 
-Implementação: modelo em [`js/study/caderno.js`](../js/study/caderno.js), montagem do conteúdo em [`js/study/caderno-conteudo.js`](../js/study/caderno-conteudo.js), cópia embutida (leve ou completa) em [`js/study/caderno-copia.js`](../js/study/caderno-copia.js), PDF em [`js/pdf/caderno.js`](../js/pdf/caderno.js) e EPUB em [`js/epub/caderno.js`](../js/epub/caderno.js). Criar, converter e incrementar (P5, Prompt 12) ficam em [`js/study/caderno-material.js`](../js/study/caderno-material.js), com a leitura do Caderno enviado em [`js/services/caderno-enviado.js`](../js/services/caderno-enviado.js) e a tela em [`js/ui/cadernoAcoes.js`](../js/ui/cadernoAcoes.js). Revisar e gerenciar vêm nas fases P6 a P8.
+Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), montagem do conteúdo em [`js/study/notebook-content.js`](../js/study/notebook-content.js), cópia embutida (leve ou completa) em [`js/study/notebook-copy.js`](../js/study/notebook-copy.js), PDF em [`js/pdf/notebook.js`](../js/pdf/notebook.js) e EPUB em [`js/epub/notebook.js`](../js/epub/notebook.js). Criar, converter e incrementar (P5, Prompt 12) ficam em [`js/study/notebook-material.js`](../js/study/notebook-material.js), com a leitura do Caderno enviado em [`js/services/uploaded-notebook.js`](../js/services/uploaded-notebook.js) e a tela em [`js/ui/notebookActions.js`](../js/ui/notebookActions.js). Revisar e gerenciar vêm nas fases P6 a P8.
 
 ## Estrutura (versão 1)
 
@@ -100,7 +100,7 @@ A capa só aceita imagem embutida (data URL PNG, JPEG ou WebP, até 2 MB). Por i
 
 ## Cópia embutida (P10)
 
-Implementação em [`js/study/caderno-copia.js`](../js/study/caderno-copia.js). O marcador fica:
+Implementação em [`js/study/notebook-copy.js`](../js/study/notebook-copy.js). O marcador fica:
 
 - **PDF:** nas propriedades do documento (Keywords), como o pacote dos materiais.
 - **EPUB:** no OPF, na propriedade `ap:caderno` (ao lado de onde os materiais usam `ap:pacote`).
@@ -131,7 +131,7 @@ O marcador é diferente do dos materiais (`aprendendo-palavras:v3:`), então um 
 - Soma diferente (cópia editada ou corrompida), identificação que não bate com o JSON da cópia ou cópia ausente (marcador completo sem os dados ou sem a soma, EPUB sem `caderno.json`, ou arquivo sem marcador mas com a identificação visível de um Caderno completo, como um PDF impresso de novo ou um EPUB convertido): é a **cópia quebrada** (ver abaixo). O arquivo não é recusado.
 - Arquivo sem marcador com a identificação visível de um Caderno leve: continua leve ("Aguardando o JSON"), porque não havia cópia a perder. Uma identificação sem o modo (arquivo anterior ao Prompt 11) conta como completo.
 - Uma cópia que descompacta para mais de 20 MB é recusada sem esgotar a memória (o deflate escreve num espaço fixo de 20 MB).
-- Caderno leve sozinho: entra na lista "Cadernos abertos" como "Aguardando o JSON", com o aviso "Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.". Quando o JSON do mesmo `id` é aberto, antes ou depois, o leve deixa de aguardar e fica registrado como um dos arquivos daquele Caderno (`js/study/cadernos-abertos.js`).
+- Caderno leve sozinho: entra na lista "Cadernos abertos" como "Aguardando o JSON", com o aviso "Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.". Quando o JSON do mesmo `id` é aberto, antes ou depois, o leve deixa de aguardar e fica registrado como um dos arquivos daquele Caderno (`js/study/open-notebooks.js`).
 
 ### Cópia quebrada (Prompt 11)
 
@@ -148,16 +148,16 @@ Quando a cópia do JSON embutida num Caderno completo foi quebrada (o arquivo fo
 
 Para quem não tem mais o JSON nem outro Caderno íntegro: no Caderno com a cópia quebrada e no Caderno leve aberto sozinho, a tela Revisar oferece "Refazer o JSON a partir das lições". O leitor lê só o que a página mostra, com os rótulos do idioma da interface em que o arquivo foi gerado (detectado pelos próprios rótulos), sem OCR:
 
-- **EPUB** (`epub/caderno-recuperar.js`): percorre a ordem de leitura do OPF e a estrutura do XHTML (títulos, parágrafos, listas, tabelas), sem depender das classes de CSS, que outros programas podem trocar. A capa volta se for a imagem do capítulo da capa (até 2 MB).
-- **PDF** (`pdf/caderno-recuperar.js`): lê o texto de cada página com o pdf.js, com a posição e o tamanho de cada trecho, e reconhece os papéis pelo desenho do gerador. As medidas são calibradas pela etiqueta "LIÇÃO N · MODO" (tamanho 9, na margem de 18 mm), então outra escala ou margem, como num "imprimir como PDF", não atrapalha. Os dias do calendário saem da posição de cada "x" na grade.
-- **Montagem** (`study/caderno-recuperar.js`, `montarCadernoRecuperado`): mesmo `id`, `versaoConteudo` somado (o JSON refeito é uma nova versão), `dataAtualizacao` e `recuperadoEm` com a data do dia, ids novos para as lições e `horaCriacao` 00:00. Os dias de estudo são os do calendário mais os que o Caderno garante: o dia da criação, o de cada lição e o da última revisão no app. A etapa de revisão vem de "Etapa N/6". Uma lição sem a data de criação legível não entra (o cabeçalho não foi reconhecido). Com a cópia quebrada, o Caderno também ganha `copiaQuebradaEm` (`registrarCopiaQuebrada`); no leve sozinho, não.
+- **EPUB** (`epub/notebook-recovery.js`): percorre a ordem de leitura do OPF e a estrutura do XHTML (títulos, parágrafos, listas, tabelas), sem depender das classes de CSS, que outros programas podem trocar. A capa volta se for a imagem do capítulo da capa (até 2 MB).
+- **PDF** (`pdf/notebook-recovery.js`): lê o texto de cada página com o pdf.js, com a posição e o tamanho de cada trecho, e reconhece os papéis pelo desenho do gerador. As medidas são calibradas pela etiqueta "LIÇÃO N · MODO" (tamanho 9, na margem de 18 mm), então outra escala ou margem, como num "imprimir como PDF", não atrapalha. Os dias do calendário saem da posição de cada "x" na grade.
+- **Montagem** (`study/notebook-recovery.js`, `montarCadernoRecuperado`): mesmo `id`, `versaoConteudo` somado (o JSON refeito é uma nova versão), `dataAtualizacao` e `recuperadoEm` com a data do dia, ids novos para as lições e `horaCriacao` 00:00. Os dias de estudo são os do calendário mais os que o Caderno garante: o dia da criação, o de cada lição e o da última revisão no app. A etapa de revisão vem de "Etapa N/6". Uma lição sem a data de criação legível não entra (o cabeçalho não foi reconhecido). Com a cópia quebrada, o Caderno também ganha `copiaQuebradaEm` (`registrarCopiaQuebrada`); no leve sozinho, não.
 - **Confirmação:** antes de abrir o Caderno refeito, o app mostra quantas lições, itens e dias de estudo voltaram e a lista exata das perdas, no idioma da interface atual.
 
 **O que sempre se perde** (`PERDAS_SEMPRE`), porque não aparece na página: a hora de criação de cada lição; as preferências de estudo e de áudio; o nível do material; as marcas de favorito das lições sem a seção "Minhas palavras importantes"; o idioma da tradução das lições sem tradução; as linhas em branco e os espaços extras dos textos; e os ids das lições. **Conforme o arquivo** (`PERDAS`): a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo); os dias de estudo anteriores às 12 semanas do calendário; e lições, itens, títulos ou traduções desenhados como imagem. **Só no PDF:** a imagem de capa e as aspas curvas, travessões e reticências, que o gerador troca por sinais simples. O idioma volta: o idioma-base pelo nome da capa (um nome de variante, como em arquivos anteriores ao Prompt 12, dá a base dele) e a variante de cada lição pela linha "Idioma: …" do cabeçalho (no EPUB, a linha vale mais que o `xml:lang`). Sem a linha, vale a detecção no texto, desde que tenha a base do Caderno; senão, a primeira variante da base.
 
 **Recusas** (`ErroRecuperacao`): PDF gerado com a interface em japonês, chinês ou russo (os rótulos saem como imagem; `interfaceSemTexto`); PDF sem texto, digitalizado ou só imagem (`semTexto`); PDF em que todas as lições foram desenhadas como imagem (`semLicoes`); e arquivo cujas lições não se reconhecem (`naoReconhecido`). Com a interface em alfabeto latino, as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo no PDF e entram na lista de perdas; o EPUB recupera essas lições.
 
-**Fidelidade medida** (Caderno de teste com as cinco formas de lição: palavras com detalhes, progresso, favoritos, tradução e fonte; frases; texto com trecho marcado e tradução; texto lado a lado; e grade de palavras), contando os 49 campos que aparecem na página (`medirFidelidade`, em `tests/helpers/caderno-recuperar.js`):
+**Fidelidade medida** (Caderno de teste com as cinco formas de lição: palavras com detalhes, progresso, favoritos, tradução e fonte; frases; texto com trecho marcado e tradução; texto lado a lado; e grade de palavras), contando os 49 campos que aparecem na página (`medirFidelidade`, em `tests/helpers/notebook-recovery.js`):
 
 | Arquivo                                                 | Resultado                                        |
 | ------------------------------------------------------- | ------------------------------------------------ |
@@ -170,7 +170,7 @@ Para quem não tem mais o JSON nem outro Caderno íntegro: no Caderno com a cóp
 | PDF convertido para EPUB pelo Calibre 8                 | recusado (outro desenho)                         |
 | PDF com uma lição em ja, ko, zh ou ru, interface latina | a lição se perde e entra na lista; o resto volta |
 
-O campo diferente é sempre a divisão em parágrafos em volta do trecho marcado. Os testes ficam em `tests/caderno-recuperar.test.js`, com os arquivos convertidos pelo Calibre em `tests/fixtures/recuperar/`, para o Prompt 16 rodar de novo com os arquivos dos aparelhos reais.
+O campo diferente é sempre a divisão em parágrafos em volta do trecho marcado. Os testes ficam em `tests/notebook-recovery.test.js`, com os arquivos convertidos pelo Calibre em `tests/fixtures/recovery/`, para o Prompt 16 rodar de novo com os arquivos dos aparelhos reais.
 
 ### Teto medido
 
@@ -211,7 +211,7 @@ O painel "Baixar arquivos do Caderno", em cada Caderno aberto da tela Revisar, t
 | JSON e Caderno leve, separados (recomendado, padrão) | o JSON e os formatos escolhidos | leve                  |
 | Só o Caderno completo                                | só os formatos escolhidos       | completo              |
 
-Há sempre "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido, e um botão por arquivo. **Falhas (P7):** se o PDF ou o EPUB falhar, o JSON e o outro formato continuam com os seus botões, e o erro é informado; o ZIP sai com os arquivos que deram certo (no jeito separado, o JSON sempre vai) e o app diz qual faltou ("O PDF não pôde ser gerado e ficou fora do ZIP."). Uma falha no próprio JSON (Caderno acima do limite) recusa o ZIP, como recusaria o JSON sozinho. O JSON puro tem sempre o seu botão, também no "só o Caderno" (Decisão 21h), em que ele fica fora do ZIP. Todos usam o mesmo nome-base (`nomeBaseCaderno`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. No ZIP, o JSON vai compactado e o PDF e o EPUB entram sem nova compressão. As funções ficam em `js/services/caderno-arquivos.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
+Há sempre "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido, e um botão por arquivo. **Falhas (P7):** se o PDF ou o EPUB falhar, o JSON e o outro formato continuam com os seus botões, e o erro é informado; o ZIP sai com os arquivos que deram certo (no jeito separado, o JSON sempre vai) e o app diz qual faltou ("O PDF não pôde ser gerado e ficou fora do ZIP."). Uma falha no próprio JSON (Caderno acima do limite) recusa o ZIP, como recusaria o JSON sozinho. O JSON puro tem sempre o seu botão, também no "só o Caderno" (Decisão 21h), em que ele fica fora do ZIP. Todos usam o mesmo nome-base (`nomeBaseCaderno`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. No ZIP, o JSON vai compactado e o PDF e o EPUB entram sem nova compressão. As funções ficam em `js/services/notebook-files.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
 
 Avisos, só quando há Caderno em uso (materiais avulsos não mostram nenhum):
 
@@ -238,7 +238,7 @@ A edição só existe no app. Na tela Revisar, cada lição de um Caderno aberto
   - remover itens, com confirmação ("O arquivo que você já tem continua com eles");
   - acrescentar itens, um por linha. Eles entram no fim, sem progresso, sem tradução e fora dos favoritos.
 
-  Os itens que ficam mantêm o progresso, os favoritos e a tradução. Um item que já está na lição não entra de novo, com o aviso "Essa palavra já está nesta lição." ("Essa frase…" em Frases). A comparação segue a Decisão 19 (`mesmoItem` e `chaveItem`, em `js/study/caderno-editar.js`): maiúsculas, minúsculas e espaços nas pontas não contam, e acentos contam. A forma Unicode é normalizada (NFC). A lição não pode ficar vazia.
+  Os itens que ficam mantêm o progresso, os favoritos e a tradução. Um item que já está na lição não entra de novo, com o aviso "Essa palavra já está nesta lição." ("Essa frase…" em Frases). A comparação segue a Decisão 19 (`mesmoItem` e `chaveItem`, em `js/study/notebook-edit.js`): maiúsculas, minúsculas e espaços nas pontas não contam, e acentos contam. A forma Unicode é normalizada (NFC). A lição não pode ficar vazia.
 
 - **Texto (P5e):** acrescentar parágrafos no fim, separados do texto por uma linha em branco. Os trechos antigos continuam na mesma posição, então as marcações "Revisar" (`marcacoesTexto`) e a tradução alinhada continuam valendo. Se a lição tem tradução alinhada, o diálogo mostra quantos trechos novos os parágrafos criam e pede uma tradução para cada um, uma por linha. Se faltar alguma, a edição é recusada ("Escreva uma tradução para cada trecho novo: N no total, uma por linha.").
 - **Variante (Decisão 22):** nos idiomas com mais de uma variante, dá para trocar a variante da lição sem perder o progresso. O idioma-base do Caderno não muda, e uma variante de outro idioma é recusada.
@@ -268,7 +268,7 @@ O histórico fica só dentro do Caderno, nos arquivos que a pessoa baixa. O site
 
 ### Cálculos
 
-As funções puras de [`js/study/caderno-estudo.js`](../js/study/caderno-estudo.js) recebem o Caderno validado e a data `hoje`. No PDF e no EPUB, `hoje` é a data de geração do arquivo; no app, a data do aparelho.
+As funções puras de [`js/study/notebook-study.js`](../js/study/notebook-study.js) recebem o Caderno validado e a data `hoje`. No PDF e no EPUB, `hoje` é a data de geração do arquivo; no app, a data do aparelho.
 
 | Função                   | Resultado                                                                                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -306,7 +306,7 @@ As datas por extenso, com o dia da semana, usam `formatarDataExtenso` de `js/cor
 | `validarCaderno(objetoOuTexto)`                            | Valida e devolve uma cópia normalizada, ou recusa com `ErroCaderno` e uma mensagem clara.                                                                                  |
 | `serializarCaderno(caderno)`                               | Valida e gera o texto JSON para download.                                                                                                                                  |
 
-Criar, converter e incrementar a partir de um material (P5, Prompt 12), em `js/study/caderno-material.js`:
+Criar, converter e incrementar a partir de um material (P5, Prompt 12), em `js/study/notebook-material.js`:
 
 | Função                                                                    | O que faz                                                                                                                                            |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -317,7 +317,7 @@ Criar, converter e incrementar a partir de um material (P5, Prompt 12), em `js/s
 | `situacaoNovaVersao(caderno, { hoje, evento })`                           | Status do caderno, revisões pendentes e o aviso do `evento` (lição nova, o padrão, ou lição editada), com o `evento` que vai para o PDF e o EPUB.    |
 | `mensagemErroCaderno(erro, idiomaInterface)`                              | A mensagem do erro no idioma da interface, com os nomes dos idiomas na recusa de outro idioma.                                                       |
 
-Editar uma lição (P5d e P5e, Prompt 13), em `js/study/caderno-editar.js`:
+Editar uma lição (P5d e P5e, Prompt 13), em `js/study/notebook-edit.js`:
 
 | Função                                            | O que faz                                                                                                                                                                                                             |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

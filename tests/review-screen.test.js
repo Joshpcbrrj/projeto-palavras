@@ -1,4 +1,4 @@
-import { montarTela } from './helpers/telas.js';
+import { montarTela } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({

@@ -71,13 +71,13 @@ npm run test:watch     # modo observação
 npm run test:coverage  # com cobertura
 ```
 
-O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`; no PR, o Codecov pede 100% das linhas novas. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `montarTela` (`tests/helpers/telas.js`), que as desmonta depois de cada teste.
+O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`; no PR, o Codecov pede 100% das linhas novas. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `montarTela` (`tests/helpers/screens.js`), que as desmonta depois de cada teste.
 
 Os testes ficam em `tests/` e usam [Vitest](https://vitest.dev/) com jsdom. A síntese de voz é simulada em `tests/helpers/fakeSpeech.js`. O arquivo `tests/pdf-roundtrip.test.js` gera PDFs reais com jsPDF e os lê com pdf.js.
 
 ### Testes de ponta a ponta
 
-O jsdom não confere o service worker, a CSP de verdade, o pdf.js desenhando páginas, o layout no celular, o foco e o teclado. Para isso, `e2e/` tem testes com o [Playwright](https://playwright.dev/) num navegador real, servindo o app como o GitHub Pages (`e2e/servidor.js`, sem o Vite):
+O jsdom não confere o service worker, a CSP de verdade, o pdf.js desenhando páginas, o layout no celular, o foco e o teclado. Para isso, `e2e/` tem testes com o [Playwright](https://playwright.dev/) num navegador real, servindo o app como o GitHub Pages (`e2e/server.js`, sem o Vite):
 
 ```bash
 npx playwright install chromium firefox webkit   # uma vez (e a cada versão nova do Playwright)
@@ -86,7 +86,7 @@ npm run test:e2e -- --project=chromium           # só um
 npx playwright test --ui                         # modo interativo
 ```
 
-- Cada teste falha com erro no console, erro de script ou violação da CSP, e passa o [axe](https://github.com/dequelabs/axe-core) em cada tela visitada (`verificarAcessibilidade`): violação séria ou crítica reprova. Uma violação que dependa de mudar o app entra em `PENDENCIAS_ACESSIBILIDADE` (`e2e/apoio.js`), com o motivo e a linha no G2 do `PLANO-DE-MELHORIAS.md`, e aparece como anotação no relatório.
+- Cada teste falha com erro no console, erro de script ou violação da CSP, e passa o [axe](https://github.com/dequelabs/axe-core) em cada tela visitada (`verificarAcessibilidade`): violação séria ou crítica reprova. Uma violação que dependa de mudar o app entra em `PENDENCIAS_ACESSIBILIDADE` (`e2e/support.js`), com o motivo e a linha no G2 do `PLANO-DE-MELHORIAS.md`, e aparece como anotação no relatório.
 - Os dados são fictícios. O áudio fica fora (a voz depende do sistema): os testes conferem os botões e a mensagem de falta de voz. O tradutor embutido do Chromium fica desligado.
 - O service worker e o uso sem rede rodam só no Chromium (`e2e/service-worker.spec.js`). O servidor dos testes troca o `VERSAO` do `sw.js` entregue para simular uma versão nova.
 - **Regra:** fluxo novo de tela ganha um teste de ponta a ponta no mesmo PR.
@@ -98,7 +98,7 @@ npx playwright test --ui                         # modo interativo
 npm run epubcheck   # gera os EPUBs de exemplo em dist/epubs-exemplo e valida (precisa de Java 11+)
 ```
 
-`scripts/gerar-epubs-exemplo.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno leve e completo e um Caderno com 60 lições. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. Para trocar a versão, mudar `VERSAO` e `SHA256` juntos no script.
+`scripts/generate-sample-epubs.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno leve e completo e um Caderno com 60 lições. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. Para trocar a versão, mudar `VERSAO` e `SHA256` juntos no script.
 
 ## Mensagens de commit
 

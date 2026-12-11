@@ -38,7 +38,7 @@ import {
   progressoDaSessao,
   progressoDosItens,
   valorMarcacaoEscuta,
-} from '../study/resultado-estudo.js';
+} from '../study/study-result.js';
 import { extrairFrases, extrairPalavras } from '../text/extract.js';
 import { extrairTextoLegendas } from '../text/subtitles.js';
 import {
@@ -68,7 +68,7 @@ import {
   salvarProgresso,
 } from '../ui/exportActions.js';
 import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
-import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/cadernoAcoes.js';
+import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/notebookActions.js';
 import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 
@@ -88,7 +88,7 @@ export class StudyScreen {
    * @param {object} [parametros.material] pacote de origem (para manter id e revisão)
    * @param {string} [parametros.texto] texto para preencher a primeira etapa
    * @param {Map<string, string>} [parametros.conhecidas] traduções já existentes (PDFs combinados)
-   * @param {object} [parametros.retomada] sessão de um progresso salvo (`js/study/progresso.js`)
+   * @param {object} [parametros.retomada] sessão de um progresso salvo (`js/study/progress.js`)
    */
   constructor(tipo, parametros = {}) {
     this.tipo = tipo;
