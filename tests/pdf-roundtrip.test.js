@@ -402,3 +402,41 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     expect(material.idioma).toBe('en-US');
   });
 });
+
+describe('PDF de outra fonte com espaçamento entre letras (pdf.js 4)', () => {
+  /** Como um livro que espaça as letras dos títulos: `Tc` (espaço entre caracteres) no PDF. */
+  function spacedBook() {
+    const doc = new jsPDF();
+    doc.setFontSize(12);
+    doc.setCharSpace(2);
+    doc.text('O homem burro destrói', 20, 30);
+    doc.text('tudo o que constrói.', 20, 40);
+    doc.setCharSpace(0);
+    doc.text('Linha normal, sem espaçamento.', 20, 50);
+    return new Uint8Array(doc.output('arraybuffer'));
+  }
+
+  test('a camada de texto separa as letras, e as instruções de desenho guardam as palavras', async () => {
+    const pdf = await pdfjsLib.getDocument({ data: spacedBook(), verbosity: 0 }).promise;
+    const page = await pdf.getPage(1);
+    const { items } = await page.getTextContent();
+    expect(items.map((item) => item.str)).toContain('h o m e m');
+    // Os números das instruções de texto que o leitor usa são os da biblioteca.
+    const { OPS } = pdfjsLib;
+    expect([
+      OPS.showText,
+      OPS.showSpacedText,
+      OPS.nextLineShowText,
+      OPS.nextLineSetSpacingShowText,
+    ]).toEqual([44, 45, 46, 47]);
+  });
+
+  test('só os espaços mudam, nunca as letras, e só nas linhas espaçadas', async () => {
+    const material = await parsePdf(spacedBook(), 'livro.pdf', pdfjsLib);
+    expect(material.origin).toBe(ORIGINS.FREE_TEXT);
+    expect(material.texto).toContain('O homem burro destrói');
+    expect(material.texto).toContain('tudo o que constrói.');
+    expect(material.texto).toContain('Linha normal, sem espaçamento.');
+    expect(material.texto).not.toMatch(/h o m e m/);
+  });
+});

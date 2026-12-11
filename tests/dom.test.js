@@ -125,8 +125,19 @@ describe('utilitários do DOM', () => {
     expect(scriptWithHash.getAttribute('integrity')).toBe('sha384-abc');
     expect(scriptWithHash.crossOrigin).toBe('anonymous');
     expect(scriptWithoutHash.hasAttribute('integrity')).toBe(false);
+    expect(scriptWithHash.type).toBe('');
     scriptWithHash.onload();
     scriptWithoutHash.onload();
     await expect(Promise.all([withHash, withoutHash])).resolves.toEqual([undefined, undefined]);
+  });
+
+  test('carrega um módulo ES por <script type="module">, que aceita a integridade', async () => {
+    const attach = vi.spyOn(document.head, 'appendChild');
+    const loading = loadScript('https://cdn.example.test/lib.mjs', 'sha384-def', { module: true });
+    const [script] = attach.mock.calls.at(-1);
+    expect(script.type).toBe('module');
+    expect(script.getAttribute('integrity')).toBe('sha384-def');
+    script.onload();
+    await expect(loading).resolves.toBeUndefined();
   });
 });

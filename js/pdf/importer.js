@@ -192,18 +192,43 @@ function indexWithoutSpaces(text) {
 }
 
 /**
- * Corrige linhas espaçadas letra a letra. Em PDFs que posicionam cada letra
- * separadamente, a combinação de fragmentos do pdf.js 2.x põe um espaço entre todas
- * as letras e apaga a diferença entre letras e palavras. Para essas linhas, pede os
- * fragmentos sem combinação (que podem juntar várias linhas num só fragmento),
- * procura nele a mesma sequência de letras, na ordem da página, e aproveita só os
- * espaços. As letras nunca mudam, e as demais linhas ficam como estão. (Versões
- * novas do pdf.js ignoram a opção; aí a linha também fica como está.)
+ * Instruções de desenho de texto do pdf.js (`OPS.showText`, `showSpacedText`,
+ * `nextLineShowText` e `nextLineSetSpacingShowText`). Os números são os mesmos desde o
+ * pdf.js 2 (conferidos contra a biblioteca em tests/importer.test.js).
+ */
+const TEXT_OPERATORS = new Set([44, 45, 46, 47]);
+
+/** Glifo de uma instrução de texto: o caractere, ou nada para os ajustes de posição. */
+const glyphText = (glyph) => (typeof glyph?.unicode === 'string' ? glyph.unicode : '');
+
+/**
+ * Texto desenhado na página, na ordem das instruções: cada instrução de texto vira um
+ * trecho, com os espaços que o próprio PDF escreve entre as palavras.
+ */
+async function drawnText(page) {
+  // Sem as anotações (`annotationMode: 0`): só o conteúdo da própria página.
+  const { fnArray, argsArray } = await page.getOperatorList({ annotationMode: 0 });
+  const passages = [];
+  fnArray.forEach((operator, index) => {
+    if (!TEXT_OPERATORS.has(operator)) return;
+    const glyphs = argsArray[index]?.find(Array.isArray) ?? [];
+    passages.push(glyphs.map(glyphText).join(''));
+  });
+  return passages.join(' ');
+}
+
+/**
+ * Corrige linhas espaçadas letra a letra. Em PDFs que posicionam cada letra com
+ * espaçamento, a camada de texto do pdf.js separa as letras ("O h o m e m") e apaga a
+ * diferença entre letras e palavras. Para essas linhas, lê o texto das instruções de
+ * desenho da página (`getOperatorList`), onde o espaço entre as palavras continua sendo
+ * um caractere (uma instrução pode juntar várias linhas), procura nele a mesma sequência
+ * de letras, na ordem da página, e aproveita só os espaços. As letras nunca mudam, e as
+ * demais linhas ficam como estão. Sem a mesma sequência, a linha também fica como está.
  */
 async function fixSpacedLines(page, lines) {
   if (!lines.some((line) => isSpacedLine(line.texto))) return lines;
-  const { items } = await page.getTextContent({ disableCombineTextItems: true });
-  const flowing = items.map((item) => (typeof item.str === 'string' ? item.str : '')).join(' ');
+  const flowing = await drawnText(page);
   const { compact, positions } = indexWithoutSpaces(flowing);
   let cursor = 0;
   return lines.map((line) => {

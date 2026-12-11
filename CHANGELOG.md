@@ -5,6 +5,29 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.31.1] - 2026-12-11
+
+### Segurança
+
+- Leitura de PDF com o pdf.js 4.10.38 (Prompt 23, Fase S do plano, itens S1 e S2), no lugar do 2.16, de 2022. A versão nova corrige a CVE-2024-4367 na própria biblioteca (antes, só a opção `isEvalSupported: false` protegia o app, e ela continua ligada). É a versão mais nova cujo build legacy ainda atende o Safari 16.4 e o Chrome 109 do Windows 7 e 8.1 (a 5.0 pede Chrome 110, e a 6.x, Safari 18).
+- O pdf.js passa a ser carregado como módulo ES, do jsDelivr, por `<script type="module">` com o hash de integridade (SRI). O worker do pdf.js, que antes vinha sem conferência, é baixado com o hash conferido e aberto por uma URL `blob:` do próprio app. A Content-Security-Policy não precisou mudar, e um teste confere que ela não libera `blob:` nem `unsafe-eval` para scripts.
+
+### Alterado
+
+- Piso de navegadores medido e registrado no README ("Navegadores atendidos"): o app, o estudo, o EPUB e o Caderno em JSON pedem Chrome 98, Firefox 98 e Safari 15.4; abrir PDF passa a pedir Chrome 103, Firefox 115 e Safari 16.4. Num iPhone ou iPad preso no iOS 15, o app continua funcionando, mas não abre PDFs: o Caderno em JSON e o EPUB abrem nesses aparelhos.
+- PDFs de outras fontes com espaçamento entre letras ("O h o m e m") continuam lidos com as palavras corretas: o leitor agora tira os espaços das instruções de desenho da página, porque o pdf.js 4 ignora a opção usada antes. Só os espaços mudam, nunca as letras, e só nas linhas espaçadas.
+
+### Testes
+
+- Os testes usam o mesmo pdf.js do site (`pdfjs-dist` 4.10.38), e os hashes do pdf.js e do worker são conferidos contra o pacote npm. Teste com um PDF real de espaçamento entre letras, gerado pelo jsPDF.
+- `@napi-rs/canvas` 1.2.1 fixo nas devDependencies: antes vinha com o `pdfjs-dist` 6.5, e o jsdom o usa para o `<canvas>` nos testes. O `pdfjs-dist` 4.10 pede a 0.1.x, que fica só para ele.
+- Teste de ponta a ponta que desenha uma página e a camada de texto com o pdf.js, no Chromium, no Firefox e no WebKit, com a CSP do site e o worker numa thread própria (base dos Prompts 25 e 33).
+- `browserslist` no `package.json` e o `eslint-plugin-compat` (nova dependência de desenvolvimento) acusam as APIs acima do piso; um teste recusa a sintaxe e os métodos estáticos que o plugin não vê.
+
+### Documentação
+
+- README ("Navegadores atendidos"), `docs/ARQUITETURA.md`, `CONTRIBUTING.md` e `PLANO-DE-MELHORIAS.md` (S1a, S1c, S1d e S2 feitos; lista de verificação manual no S3, para o Prompt 45). O Prompt 23 foi movido para `prompts/feitos/`.
+
 ## [3.31.0] - 2026-12-11
 
 ### Adicionado

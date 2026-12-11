@@ -69,3 +69,60 @@ test('salva o progresso em JSON e abre de novo', async ({ page }) => {
   await expect(page.getByText(TITLE).first()).toBeVisible();
   await checkAccessibility(page, 'Progresso aberto');
 });
+
+/**
+ * pdf.js 4.10 (Prompt 23): no navegador, com a CSP do site, o app carrega a biblioteca como
+ * módulo (com SRI), abre o worker conferido por uma URL blob: e desenha uma página e a
+ * camada de texto, que o visualizador do Caderno (Prompt 25) e a seleção na página
+ * (Prompt 33) vão usar.
+ */
+test('o pdf.js desenha uma página e a camada de texto, com o worker de verdade', async ({
+  page,
+}) => {
+  await open(page);
+  const result = await page.evaluate(async () => {
+    const { getJsPdf, getPdfJs } = await import('./js/pdf/libs.js');
+    const jsPDF = await getJsPdf();
+    const doc = new jsPDF();
+    doc.setFontSize(28);
+    doc.text('Página desenhada', 20, 40);
+    const pdfjsLib = await getPdfJs();
+    const task = pdfjsLib.getDocument({
+      data: new Uint8Array(doc.output('arraybuffer')),
+      isEvalSupported: false,
+    });
+    const pdf = await task.promise;
+    const pdfPage = await pdf.getPage(1);
+    const viewport = pdfPage.getViewport({ scale: 1 });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    const context = canvas.getContext('2d');
+    await pdfPage.render({ canvasContext: context, viewport }).promise;
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let inked = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] && data[i] < 128) inked++;
+
+    const container = document.createElement('div');
+    document.body.append(container);
+    const textLayer = new pdfjsLib.TextLayer({
+      textContentSource: pdfPage.streamTextContent(),
+      container,
+      viewport,
+    });
+    await textLayer.render();
+    const text = container.textContent;
+    container.remove();
+
+    const worker = Boolean(task._worker?._webWorker);
+    const workerSrc = pdfjsLib.GlobalWorkerOptions.workerSrc;
+    await pdf.destroy();
+    return { inked, text, worker, workerSrc };
+  });
+  expect(result.inked).toBeGreaterThan(100);
+  expect(result.text).toContain('Página desenhada');
+  // O worker roda em outra thread (não na "falsa thread" do pdf.js), aberto por blob:.
+  expect(result.worker).toBe(true);
+  expect(result.workerSrc).toMatch(/^blob:/);
+});

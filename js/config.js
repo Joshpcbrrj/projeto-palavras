@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.31.0',
+  versao: '3.31.1',
 });
 
 export const TYPES = Object.freeze({
@@ -110,24 +110,28 @@ export const UI_LANGUAGES = Object.freeze({
 export const CDN = Object.freeze({
   // Mesma versão de `devDependencies` (conferida em tests/project.test.js).
   jsPDF: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
-  // O pdf.js fica na 2.16: as versões 4+ exigem Chrome 125+ e Safari 18+ (ver o plano,
-  // item S1). Os testes usam o pdfjs-dist 6.x só como leitor de referência.
-  pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
-  pdfjsWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
+  // pdf.js 4.10.38, build legacy: a versão mais nova que ainda atende Chrome 103, Firefox
+  // ESR e Safari 16.4 (a 5.0 pede Chrome 110, e a 6.x, Safari 18). Ver o piso no README e
+  // o item S1 do plano. O cdnjs não tem o build legacy em módulo; o jsDelivr serve o pacote npm.
+  pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs',
+  pdfjsWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs',
   kokoro: 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm',
   lame: 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm',
   fflate: 'https://cdn.jsdelivr.net/npm/fflate@0.8.3/esm/browser.js',
 });
 
 /**
- * Integridade (SRI) das bibliotecas carregadas por `<script>`: o navegador recusa o arquivo
- * se a CDN entregar outro conteúdo. O worker do pdf.js e os módulos ES (`import()`) não
- * aceitam `integrity`. O hash do jsPDF é conferido contra o pacote npm em
- * tests/project.test.js; ao trocar a versão de uma biblioteca, trocar o hash junto.
+ * Integridade (SRI) das bibliotecas carregadas por `<script>` (o pdf.js, por
+ * `<script type="module">`): o navegador recusa o arquivo se a CDN entregar outro conteúdo.
+ * O worker do pdf.js não aceita `integrity`: o app baixa o arquivo, confere o hash e o abre
+ * por uma URL `blob:` (`js/pdf/libs.js`). Os módulos ES carregados por `import()` não aceitam
+ * `integrity`. Os hashes são conferidos contra os pacotes npm em tests/project.test.js; ao
+ * trocar a versão de uma biblioteca, trocar o hash junto.
  */
 export const CDN_INTEGRITY = Object.freeze({
   jsPDF: 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3',
-  pdfjs: 'sha384-uLiAv4VcjM5H2Jsqzl8EajEaxPugj1CIzQaCjQ8c5//vC+elhxO5pZfXGxoLQi1W',
+  pdfjs: 'sha384-z/XbAtvhBXJoK+yvYimnFuTCF6/2wTCDSIFD09/HtIfwFtvDKOMdAe5Z3wOChkmW',
+  pdfjsWorker: 'sha384-vbNBYP03jHFPlgtK4qSXtazEmGfmpTWlSsfq9OiU20MroW/Q9TbaEXiM7PpeWg+6',
 });
 
 /** Níveis de compreensão usados na criação de textos (com o equivalente no QECR/CEFR). */

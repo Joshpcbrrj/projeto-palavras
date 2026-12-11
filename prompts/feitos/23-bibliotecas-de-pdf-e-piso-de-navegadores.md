@@ -1,6 +1,6 @@
 # PROMPT 23 — Bibliotecas de PDF e piso de navegadores (Fase S)
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: atualizar o pdf.js e registrar o piso de navegadores, sem desenhar páginas. Fica para depois: visualizador (25).
