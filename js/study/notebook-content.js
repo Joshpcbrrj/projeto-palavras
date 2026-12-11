@@ -7,7 +7,14 @@
  * os dois mostram as mesmas informações na mesma ordem.
  */
 
-import { REVIEW_STEPS, LANGUAGES, BASE_LANGUAGES, DEFAULT_UI_LANGUAGE } from '../config.js';
+import {
+  REVIEW_STEPS,
+  REVIEW_MODES,
+  LANGUAGES,
+  BASE_LANGUAGES,
+  DEFAULT_UI_LANGUAGE,
+} from '../config.js';
+import { isKeepsake, reviewMode } from './review-mode.js';
 import { fileTimestamp, formatShortDate, formatLongDate, parseDate, slug } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import { NOTEBOOK_MESSAGES, validateNotebook } from './notebook.js';
@@ -86,12 +93,40 @@ const lessonCount = (n, t) => (n === 1 ? t('1 lição') : t(`${n} lições`));
 /** Marca do dia de estudo no calendário: texto Latin-1, legível impresso e sem cor. */
 export const STUDY_MARK = 'x';
 
+/** Marca da lição desmarcada de "Estudar esta lição" (E01), no sumário e no card. */
+export const OUT_OF_STUDY_MARK = 'Fora do estudo';
+
 /** Texto de cada marca do sumário (traduzido na montagem). */
 const MARK_TEXTS = {
   [REVIEW_MARKS.atrasada]: 'Atrasada',
   [REVIEW_MARKS.hoje]: 'Para hoje',
   [REVIEW_MARKS.pendente]: 'Pendente',
+  [REVIEW_MARKS.foraDoEstudo]: OUT_OF_STUDY_MARK,
 };
+
+/** Rótulo da linha do modo de revisão no painel (E01). */
+export const REVIEW_MODE_LABEL = 'Modo de revisão';
+
+/** Valor da linha do modo de revisão em cada modo (traduzido na montagem). */
+export const REVIEW_MODE_TEXTS = Object.freeze({
+  [REVIEW_MODES.LADDER]: 'Escada',
+  [REVIEW_MODES.NONE]: 'Sem revisão',
+  umDia: 'A cada 1 dia',
+  varios: 'A cada {n} dias',
+});
+
+/**
+ * Valor da linha "Modo de revisão" no idioma da interface: "Escada", "A cada N dias" ou
+ * "Sem revisão". O app, o PDF e o EPUB mostram o mesmo texto.
+ */
+export function reviewModeText(notebook, uiLanguage) {
+  const mode = reviewMode(notebook);
+  if (mode.modo !== REVIEW_MODES.INTERVAL) {
+    return translate(REVIEW_MODE_TEXTS[mode.modo], uiLanguage);
+  }
+  if (mode.dias === 1) return translate(REVIEW_MODE_TEXTS.umDia, uiLanguage);
+  return translate(REVIEW_MODE_TEXTS.varios, uiLanguage).replace('{n}', String(mode.dias));
+}
 
 /**
  * Calendário de estudo pronto para desenhar (P9c), com os textos no idioma da interface:
@@ -215,6 +250,7 @@ export function buildDashboard(
   const interrupted = streakBrokenOn(notebook, { hoje: today });
   const notice = event ? pendingReviewsNotice(notebook, event, { hoje: today }) : null;
   const calendar = buildCalendar(notebook, { hoje: today, idiomaInterface: uiLanguage });
+  const keepsake = isKeepsake(notebook);
 
   const sections = [
     {
@@ -252,14 +288,21 @@ export function buildDashboard(
     {
       id: 'revisoes',
       titulo: t('Revisões'),
+      // O Caderno de recordação (E01) fica só com o status e o modo: sem fila nem próxima
+      // revisão. A linha do modo vem sempre, por último, e a recuperação a lê de volta.
       lines: [
         [t('Status do caderno'), t(notebookStatus(notebook, { hoje: today }))],
-        [t('Atrasadas'), lessonCount(state.overdue.length, t)],
-        [t('Para hoje'), lessonCount(state.forToday.length, t)],
-        [
-          t('Próxima revisão'),
-          state.nextReview ? date(state.nextReview) : t('Nenhuma revisão futura'),
-        ],
+        ...(keepsake
+          ? []
+          : [
+              [t('Atrasadas'), lessonCount(state.overdue.length, t)],
+              [t('Para hoje'), lessonCount(state.forToday.length, t)],
+              [
+                t('Próxima revisão'),
+                state.nextReview ? date(state.nextReview) : t('Nenhuma revisão futura'),
+              ],
+            ]),
+        [t(REVIEW_MODE_LABEL), reviewModeText(notebook, uiLanguage)],
       ],
       notas: [],
       notices: notice ? [t(notice)] : [],
@@ -334,6 +377,8 @@ export function buildNotebookContent(
   const t = (text) => translate(text, uiLanguage);
   const marks = reviewMarks(valid, { hoje: today });
   const repeated = repeatedWords(valid);
+  const mode = reviewMode(valid);
+  const interval = mode.modo === REVIEW_MODES.INTERVAL ? mode.dias : null;
   return {
     caderno: valid,
     titulo: valid.titulo,
@@ -370,7 +415,8 @@ export function buildNotebookContent(
       dataRevisao: session.dataRevisao,
       etapaRevisao: session.etapaRevisao,
       totalSteps: REVIEW_STEPS.length,
-      intervaloDias: REVIEW_STEPS[session.etapaRevisao],
+      // No intervalo fixo (E01), o intervalo é o do Caderno; a etapa fica guardada.
+      intervaloDias: interval ?? REVIEW_STEPS[session.etapaRevisao],
       // Os rótulos do material seguem o idioma escolhido para o Caderno.
       pacote: {
         ...session.conteudo,

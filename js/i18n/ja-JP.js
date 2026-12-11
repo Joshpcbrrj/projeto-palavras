@@ -1074,4 +1074,16 @@ export default {
     'このレッスンのフレーズ 1 個は、ほかのレッスンで学習済みです。',
   '{n} frases desta lição já foram estudadas em outras lições.':
     'このレッスンのフレーズ {n} 個は、ほかのレッスンで学習済みです。',
+  // Modo de revisão do Caderno e "Estudar esta lição" (E01).
+  'Modo de revisão': '復習モード',
+  Escada: 'ステップ',
+  'Sem revisão': '復習なし',
+  'A cada 1 dia': '1日ごと',
+  'A cada {n} dias': '{n}日ごと',
+  'Fora do estudo': '学習対象外',
+  'Caderno de recordação: sem revisões programadas': '記録用ノート：予定された復習はありません',
+  'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
+    'ノートの復習モードを読み取れませんでした（ステップを使います）。',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
+    '目次の「学習対象外」の印を読み取れませんでした（すべてのレッスンが学習対象のままです）。',
 };

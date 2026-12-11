@@ -21,7 +21,15 @@
  * `notebook-copy.js`. Formato descrito em `docs/FORMATO-CADERNO.md`.
  */
 
-import { APP, REVIEW_STEPS, BASE_LANGUAGES, TYPES, baseLanguage } from '../config.js';
+import {
+  APP,
+  REVIEW_STEPS,
+  REVIEW_MODES,
+  REVIEW_INTERVAL_DAYS,
+  BASE_LANGUAGES,
+  TYPES,
+  baseLanguage,
+} from '../config.js';
 import { isoDate, generateId, parseDate, addDays } from '../core/utils.js';
 import { PACKAGE_VERSION, createPackage, validatePackage } from '../pdf/format.js';
 
@@ -380,6 +388,32 @@ function validateBrokenCopy(data) {
   return result;
 }
 
+const VALID_REVIEW_MODES = new Set(Object.values(REVIEW_MODES));
+
+/**
+ * Campo opcional `revisao` do Caderno (E01, Decisão 53): presente só quando existe, com os
+ * campos na ordem `modo`, `dias`. Valor inválido recusa o Caderno como corrompido.
+ */
+function validateReviewMode(data) {
+  if (data.revisao === undefined) return {};
+  const mode = data.revisao;
+  if (!isObject(mode) || !VALID_REVIEW_MODES.has(mode.modo)) fail('corrompido');
+  const interval = mode.modo === REVIEW_MODES.INTERVAL;
+  const keys = Object.keys(mode).length;
+  if (keys !== (interval ? 2 : 1)) fail('corrompido');
+  if (!interval) return { revisao: { modo: mode.modo } };
+  const { min, max } = REVIEW_INTERVAL_DAYS;
+  if (!Number.isInteger(mode.dias) || mode.dias < min || mode.dias > max) fail('corrompido');
+  return { revisao: { modo: mode.modo, dias: mode.dias } };
+}
+
+/** Campo opcional `estudar` da lição (E01): presente só quando existe, sempre booleano. */
+function validateStudyFlag(session) {
+  if (session.estudar === undefined) return {};
+  if (typeof session.estudar !== 'boolean') fail('corrompido');
+  return { estudar: session.estudar };
+}
+
 function validateSession(session, ids, base) {
   if (!isObject(session)) fail('sessao');
   if (typeof session.id !== 'string' || !session.id || ids.has(session.id)) fail('sessao');
@@ -407,6 +441,7 @@ function validateSession(session, ids, base) {
     horaCriacao: session.horaCriacao,
     dataRevisao: session.dataRevisao,
     etapaRevisao: session.etapaRevisao,
+    ...validateStudyFlag(session),
     conteudo: { ...content, revisao: null },
   };
 }
@@ -435,6 +470,7 @@ export function validateNotebook(input) {
   if (!Number.isInteger(data.versaoConteudo) || data.versaoConteudo < 1) fail('corrompido');
   if (typeof data.id !== 'string' || !VALID_NOTEBOOK_ID.test(data.id)) fail('corrompido');
   const metadata = validateMetadata(data);
+  const reviewMode = validateReviewMode(data);
   if (!parseDateText(data.dataCriacao) || !parseDateText(data.dataAtualizacao)) {
     fail('data');
   }
@@ -453,6 +489,7 @@ export function validateNotebook(input) {
     versaoConteudo: data.versaoConteudo,
     id: data.id,
     ...metadata,
+    ...reviewMode,
     dataCriacao: data.dataCriacao,
     dataAtualizacao: data.dataAtualizacao,
     ultimaRevisao: data.ultimaRevisao,

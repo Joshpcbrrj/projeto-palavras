@@ -203,6 +203,7 @@ describe('criar (P5a) e idioma (Decisão 22)', () => {
         languageName: 'Inglês (EUA)',
         dataCriacao: first.dataCriacao,
         dataRevisao: first.dataRevisao,
+        foraDoEstudo: false,
       },
       {
         id: second.id,
@@ -213,6 +214,7 @@ describe('criar (P5a) e idioma (Decisão 22)', () => {
         languageName: 'Inglês (Reino Unido)',
         dataCriacao: second.dataCriacao,
         dataRevisao: second.dataRevisao,
+        foraDoEstudo: false,
       },
     ]);
     expect(notebookLessons(notebook, 'en-US')[1].languageName).toBe('English (UK)');

@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.27.0',
+  versao: '3.28.0',
 });
 
 export const TYPES = Object.freeze({
@@ -36,6 +36,20 @@ export const SPEECH_RATE = Object.freeze({ min: 0.5, max: 1.5, stepValue: 0.05, 
  * Ex.: estudou hoje → revisa em 1 dia → depois em 3 → 7 → 14 → 30 → 60.
  */
 export const REVIEW_STEPS = Object.freeze([1, 3, 7, 14, 30, 60]);
+
+/**
+ * Modos de revisão de um Caderno (Decisão 53): a escada `REVIEW_STEPS` (o padrão), um
+ * intervalo fixo de N dias, sempre o mesmo (não é outra escada), ou nenhum (Caderno de
+ * recordação). Campo opcional `revisao` do Caderno: `{ modo }`, com `dias` no intervalo.
+ */
+export const REVIEW_MODES = Object.freeze({
+  LADDER: 'escada',
+  INTERVAL: 'intervalo',
+  NONE: 'nenhum',
+});
+
+/** Limites do intervalo fixo, em dias inteiros. */
+export const REVIEW_INTERVAL_DAYS = Object.freeze({ min: 1, max: 360 });
 
 export const LANGUAGES = Object.freeze({
   'pt-BR': { nome: 'Português (Brasil)', flag: '🇧🇷', sample: 'Olá! Esta é a minha voz.' },

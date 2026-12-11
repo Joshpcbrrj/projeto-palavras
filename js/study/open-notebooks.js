@@ -21,6 +21,7 @@ import {
   currentStreak,
   notebookStatus,
 } from './notebook-study.js';
+import { reviewLessons } from './review-mode.js';
 
 /** Valores de `arquivo` usados aqui (os mesmos de `NOTEBOOK_FILES` do importador). */
 const BROKEN = 'quebrado';
@@ -133,7 +134,10 @@ export function compareVersions(openEntry) {
 export function openNotebookSummary(notebook, { hoje: today = new Date() } = {}) {
   return {
     licoes: notebook.sessoes.length,
-    nextReview: notebook.sessoes.map((s) => s.dataRevisao).sort()[0],
+    // Só as lições que entram na revisão (E01); no Caderno de recordação, nenhuma.
+    nextReview: reviewLessons(notebook)
+      .map((s) => s.dataRevisao)
+      .sort()[0],
     todayReviews: todayReviewsMessage(notebook, { hoje: today }),
     streak: currentStreak(notebook, { hoje: today }),
     longest: longestStreak(notebook),

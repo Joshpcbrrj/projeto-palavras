@@ -1011,4 +1011,16 @@ export default {
   '1 frase desta lição já foi estudada em outra lição.': '本课有 1 个句子已在其他课中学过。',
   '{n} frases desta lição já foram estudadas em outras lições.':
     '本课有 {n} 个句子已在其他课中学过。',
+  // Modo de revisão do Caderno e "Estudar esta lição" (E01).
+  'Modo de revisão': '复习模式',
+  Escada: '阶梯',
+  'Sem revisão': '不复习',
+  'A cada 1 dia': '每 1 天',
+  'A cada {n} dias': '每 {n} 天',
+  'Fora do estudo': '不在学习中',
+  'Caderno de recordação: sem revisões programadas': '纪念笔记本：没有安排复习',
+  'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
+    '无法读取笔记本的复习模式（使用阶梯）。',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
+    '无法读取目录中的“不在学习中”标记（所有课程都保留在学习中）。',
 };

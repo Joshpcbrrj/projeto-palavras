@@ -1,6 +1,6 @@
 # PROMPT E01 — Modo de revisão do Caderno e "Estudar esta lição"
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: os campos opcionais `revisao` (Caderno) e `estudar` (lição), o módulo puro do modo de revisão, a fila e as marcas que respeitam os dois campos, e a exibição (só leitura) no app, no PDF e no EPUB, com a recuperação. Fica para depois: escolher o modo ao criar o Caderno (E03); trocar o modo e marcar ou desmarcar a lição no Gerenciar (24 a 26); registrar a revisão de uma lição (20, que usa o módulo desta etapa); tela da revisão (22); FSRS como modo (69 e 70); jardim (74); fila do dia (81).

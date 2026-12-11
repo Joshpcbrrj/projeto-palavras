@@ -1071,4 +1071,16 @@ export default {
     '1 sentence in this lesson was already studied in another lesson.',
   '{n} frases desta lição já foram estudadas em outras lições.':
     '{n} sentences in this lesson were already studied in other lessons.',
+  // Modo de revisão do Caderno e "Estudar esta lição" (E01).
+  'Modo de revisão': 'Review mode',
+  Escada: 'Ladder',
+  'Sem revisão': 'No review',
+  'A cada 1 dia': 'Every 1 day',
+  'A cada {n} dias': 'Every {n} days',
+  'Fora do estudo': 'Not studied',
+  'Caderno de recordação: sem revisões programadas': 'Keepsake notebook: no scheduled reviews',
+  'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
+    "The notebook's review mode could not be read (the ladder is used).",
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
+    'The "Not studied" marks in the contents could not be read (all lessons stay in study).',
 };

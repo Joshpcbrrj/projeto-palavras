@@ -29,6 +29,8 @@ import {
   parseLocalDate,
   readItemDetails,
   readLessonTag,
+  readOutOfStudy,
+  readReviewMode,
   readSource,
   buildRecoveredNotebook,
   normalize,
@@ -566,6 +568,8 @@ export async function extractNotebookFromPdf(pdf) {
     ultimaRevisao: null,
     totalDias: 0,
     calendarDays: [],
+    reviewMode: null,
+    outOfStudy: null,
     imagemCapa: null,
     licoes: [],
     losses: [{ texto: LOSSES.pdfCover }, { texto: LOSSES.pdfSignals }],
@@ -573,6 +577,7 @@ export async function extractNotebookFromPdf(pdf) {
 
   let current = null;
   let section = 'capa';
+  const toc = [];
   const close = () => {
     if (current) extracted.licoes.push(readLesson(current.etiqueta, current.lines, r));
     current = null;
@@ -595,6 +600,7 @@ export async function extractNotebookFromPdf(pdf) {
       continue;
     }
     if (section === 'calendario') extracted.calendarDays.push(...readCalendar(lines, r));
+    if (section === 'sumario') toc.push(...lines.map((l) => l.texto));
     if (section === 'capa') {
       const largest = lines.filter((l) => l.size > 20);
       extracted.titulo ||= join(largest);
@@ -617,11 +623,14 @@ export async function extractNotebookFromPdf(pdf) {
           );
         } else if (field('totalDias') !== null) {
           extracted.totalDias = Number(field('totalDias')) || 0;
+        } else if (field('modoRevisao') !== null) {
+          extracted.reviewMode ||= readReviewMode(field('modoRevisao'), r);
         }
       }
     }
   }
   close();
+  extracted.outOfStudy = readOutOfStudy(toc, r);
   if (!extracted.licoes.length) throw new RecoveryError('semLicoes');
   return extracted;
 }

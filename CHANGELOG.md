@@ -5,6 +5,27 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.28.0] - 2026-12-11
+
+### Adicionado
+
+- Modo de revisão do Caderno e "Estudar esta lição" (etapa E01, Decisão 53), como campos opcionais do Caderno v1. O Caderno pode ter `revisao`: a escada de sempre (`escada`, o padrão sem o campo), um intervalo fixo de 1 a 360 dias (`intervalo`, com `dias`) ou nenhum (`nenhum`). Cada lição pode ter `estudar: false`; sem o campo, ela continua no estudo. Valores inválidos são recusados como Caderno corrompido. As regras ficam num módulo puro novo (`js/study/review-mode.js`): o modo efetivo, se a lição entra na revisão, se o Caderno é de recordação e a próxima revisão pelo modo (o Prompt 20 vai usá-la). Trocar o modo ou desmarcar a lição não apaga datas.
+- A fila, as marcas, o status, o aviso de pendentes e a mensagem ao abrir contam só as lições que entram na revisão. O Caderno de recordação (modo "nenhum" ou nenhuma lição no estudo) não tem fila, "Próxima revisão", aviso de pendentes nem mensagem de cobrança, e o status diz "Caderno de recordação: sem revisões programadas". O calendário de estudo continua.
+- Painel do app, do PDF e do EPUB: a linha "Modo de revisão" ("Escada", "A cada N dias" ou "Sem revisão"). No sumário do PDF e do EPUB e na lista de lições do card, a lição fora do estudo leva a marca "Fora do estudo", em texto, sem marca de atrasada ou de hoje. No modo intervalo, o "Intervalo" do cabeçalho da lição mostra os dias do Caderno. Nesta etapa, ainda não há como mudar os campos no app (Prompts 24 a 26 e E03).
+- Recuperação do JSON pelas páginas (Prompt 11): o modo volta pela linha do painel, e o `estudar: false` pela marca do sumário. Sem a linha ou sem o sumário, a lista de perdas avisa, e valem os padrões. Textos novos nos 8 idiomas.
+
+### Alterado
+
+- O sumário e o painel do EPUB ganham uma regra de estilo (`.marca-foraDoEstudo`) e uma linha. O EPUBCheck valida dois Cadernos de exemplo novos, um com intervalo e lições fora do estudo e um de recordação.
+
+### Documentação
+
+- `docs/FORMATO-CADERNO.md`, `docs/FORMATO-PDF.md`, `docs/FORMATO-EPUB.md` e `docs/ARQUITETURA.md`. O prompt E01 foi movido para `prompts/feitos/`.
+
+### Testes
+
+- Os testes que importam o pacote `jsdom` direto passam a ser achados sozinhos pelo `vitest.config.js` e rodam fora da VM. Um teste novo esquecido na lista manual quebrava o job do Node 22 da CI ("SyntaxError: Unexpected token 'export'"), e isso já tinha acontecido duas vezes. O `tests/vitest-config.test.js` confere a lista, e a correção está explicada no CONTRIBUTING.md ("Testes que usam o jsdom direto") e no `CLAUDE.md`.
+
 ## [3.27.0] - 2026-12-10
 
 ### Adicionado

@@ -1068,4 +1068,17 @@ export default {
     '1 фраза из этого урока уже изучена в другом уроке.',
   '{n} frases desta lição já foram estudadas em outras lições.':
     'Фраз из этого урока, уже изученных в других уроках: {n}.',
+  // Modo de revisão do Caderno e "Estudar esta lição" (E01).
+  'Modo de revisão': 'Режим повторения',
+  Escada: 'Лестница',
+  'Sem revisão': 'Без повторения',
+  'A cada 1 dia': 'Каждый 1 день',
+  'A cada {n} dias': 'Каждые {n} дн.',
+  'Fora do estudo': 'Вне изучения',
+  'Caderno de recordação: sem revisões programadas':
+    'Тетрадь на память: повторения не запланированы',
+  'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
+    'Не удалось прочитать режим повторения Тетради (используется лестница).',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
+    'Не удалось прочитать отметки «Вне изучения» в оглавлении (все уроки остаются в изучении).',
 };

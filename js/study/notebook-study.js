@@ -13,6 +13,7 @@
  */
 
 import { isoDate, parseDate, addDays } from '../core/utils.js';
+import { isKeepsake, reviewLessons } from './review-mode.js';
 
 /** Textos do status do Caderno (traduzidos na hora de exibir). */
 export const NOTEBOOK_STATUS = Object.freeze({
@@ -22,6 +23,7 @@ export const NOTEBOOK_STATUS = Object.freeze({
   semEstudoComAtrasadas: 'Sem estudo hoje e com revisões em atraso',
   semEstudoComHoje: 'Sem estudo hoje e com revisões para hoje',
   semEstudoSemPendentes: 'Sem estudo hoje e zero lições para revisar',
+  recordacao: 'Caderno de recordação: sem revisões programadas',
 });
 
 /** Eventos que registram um dia de estudo e podem deixar revisões pendentes. */
@@ -108,13 +110,14 @@ export function classifyReview(dataRevisao, { hoje: today = new Date() } = {}) {
 
 /**
  * Situação das revisões: lições atrasadas (revisão antes de hoje), para hoje (igual) e
- * futuras (depois), na ordem do Caderno, e a próxima revisão futura.
+ * futuras (depois), na ordem do Caderno, e a próxima revisão futura. Só entram as lições
+ * que estão na revisão (`reviewLessons`, E01): no Caderno de recordação, tudo vazio.
  * @returns {{atrasadas: object[], forToday: object[], futuras: object[], nextReview: string|null}}
  *   as listas trazem as próprias lições do Caderno
  */
 export function reviewSummary(notebook, { hoje: today = new Date() } = {}) {
   const groups = { atrasada: [], hoje: [], futura: [] };
-  for (const session of notebook.sessoes) {
+  for (const session of reviewLessons(notebook)) {
     groups[classifyReview(session.dataRevisao, { hoje: today })].push(session);
   }
   const nextReview = groups.futura.map((s) => s.dataRevisao).sort()[0] ?? null;
@@ -142,13 +145,15 @@ export const REVIEW_MARKS = Object.freeze({
   atrasada: 'atrasada',
   hoje: 'hoje',
   pendente: 'pendente',
+  foraDoEstudo: 'foraDoEstudo',
 });
 
 /**
  * Marcas de cada lição no sumário, na data `hoje`: `atrasada` ou `hoje`, pela
  * classificação de `reviewSummary`, e `pendente` nas atrasadas ou de hoje quando há
  * dia de estudo registrado hoje sem revisão concluída hoje (o dia veio de uma lição nova
- * ou editada). Lições futuras ficam sem marca.
+ * ou editada). Lições futuras ficam sem marca. A lição desmarcada (`estudar: false`, E01)
+ * leva só `foraDoEstudo`, em qualquer modo, para a recuperação ler o campo de volta.
  * @returns {Map<string, string[]>} id da lição → marcas, na ordem de exibição
  */
 export function reviewMarks(notebook, { hoje: today = new Date() } = {}) {
@@ -156,7 +161,12 @@ export function reviewMarks(notebook, { hoje: today = new Date() } = {}) {
   const pending =
     studiedToday(notebook, { hoje: today }) && notebook.ultimaRevisao !== isoDate(today);
   const withPending = (mark) => (pending ? [mark, REVIEW_MARKS.pendente] : [mark]);
-  const marks = new Map(notebook.sessoes.map((session) => [session.id, []]));
+  const marks = new Map(
+    notebook.sessoes.map((session) => [
+      session.id,
+      session.estudar === false ? [REVIEW_MARKS.foraDoEstudo] : [],
+    ])
+  );
   for (const session of overdue) marks.set(session.id, withPending(REVIEW_MARKS.atrasada));
   for (const session of forToday) marks.set(session.id, withPending(REVIEW_MARKS.hoje));
   return marks;
@@ -223,10 +233,11 @@ export function studyCalendar(
 /**
  * Status do Caderno em `hoje`, com um dos textos de `NOTEBOOK_STATUS`: com ou sem estudo
  * no dia, e com revisões atrasadas, para hoje ou nenhuma pendente. As atrasadas têm
- * prioridade sobre as de hoje.
+ * prioridade sobre as de hoje. O Caderno de recordação (E01) tem um texto só, sem cobrança.
  * @returns {string}
  */
 export function notebookStatus(notebook, { hoje: today = new Date() } = {}) {
+  if (isKeepsake(notebook)) return NOTEBOOK_STATUS.recordacao;
   const { overdue, forToday } = reviewSummary(notebook, { hoje: today });
   const studied = studiedToday(notebook, { hoje: today });
   if (overdue.length) {
@@ -255,10 +266,12 @@ export function pendingReviewsNotice(notebook, event, { hoje: today = new Date()
 
 /**
  * Mensagem ao abrir o Caderno no app: quantas lições revisar hoje, com as atrasadas
- * incluídas, ou "Hoje não tem nada para revisar".
- * @returns {string}
+ * incluídas, ou "Hoje não tem nada para revisar". O Caderno de recordação (E01) não tem
+ * mensagem: `null`.
+ * @returns {string|null}
  */
 export function todayReviewsMessage(notebook, { hoje: today = new Date() } = {}) {
+  if (isKeepsake(notebook)) return null;
   const { overdue } = reviewSummary(notebook, { hoje: today });
   const total = pendingReviews(notebook, { hoje: today });
   if (!total) return 'Hoje não tem nada para revisar';

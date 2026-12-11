@@ -57,6 +57,7 @@ ol.sumario li { margin-bottom: 0.6em; }
 .marca-atrasada { background: #fee2e2; color: #b91c1c; }
 .marca-hoje { background: #fef3c7; color: #92400e; }
 .marca-pendente { background: #ede9fe; color: #6d28d9; }
+.marca-foraDoEstudo { background: #e5e7eb; color: #374151; }
 table.calendario { border-collapse: separate; border-spacing: 2px; font-size: 0.8em; margin: 0.4em 0; page-break-inside: avoid; break-inside: avoid; }
 table.calendario th { color: #6b7280; font-weight: bold; padding: 0 0.2em; text-align: left; }
 table.calendario td { border: 1px solid #cbd5e1; height: 1.8em; padding: 0.1em 0.25em; vertical-align: top; width: 2.2em; }
