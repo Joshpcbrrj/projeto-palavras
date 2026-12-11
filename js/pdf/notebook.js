@@ -369,6 +369,41 @@ function drawLessonHeader(esc, session, ref) {
 }
 
 /**
+ * Páginas de uma lição no mapa (Prompt 24), contadas a partir do início da lição: o painel,
+ * o calendário e o sumário mudam de tamanho (Caderno leve e completo) e não mudam o mapa.
+ * Cada página traz os índices dos itens (ou parágrafos, no Texto) que aparecem nela, em
+ * ordem; as páginas da tradução e dos favoritos ficam sem itens, com a seção.
+ */
+function lessonPages({ itemPages, sections }, start, end) {
+  const result = [];
+  for (let page = start; page <= end; page++) {
+    const section = sections.filter((s) => s.page <= page).at(-1)?.secao ?? 'itens';
+    const items = [...(itemPages.get(page) ?? [])].sort((a, b) => a - b);
+    result.push({ pagina: page - start + 1, secao: section, itens: items });
+  }
+  return result;
+}
+
+/**
+ * Mapa de páginas do PDF do Caderno (Prompt 24): para cada lição, que itens aparecem em cada
+ * página, contadas a partir do início da lição. Depende do Caderno, do idioma da interface e
+ * do desenho do texto (o rasterizador de escrita não latina); não depende do modo (leve ou
+ * completo) nem da data. O PDF e o EPUB usam o mesmo mapa, calculado com os mesmos
+ * parâmetros. "Apagar página" (`removePage`, em `js/study/notebook-manage.js`) usa este mapa.
+ * @param {object} notebook
+ * @param {{jsPDF: Function, rasterize?: Function|null, idiomaInterface?: string}} options
+ * @returns {{id: string, numero: number, paginas: {pagina: number, secao: string, itens: number[]}[]}[]}
+ */
+export function notebookPageMap(notebook, { jsPDF, rasterize, idiomaInterface: uiLanguage } = {}) {
+  const { pages } = generateNotebookDocument(notebook, {
+    jsPDF,
+    idiomaInterface: uiLanguage,
+    ...(rasterize === undefined ? {} : { rasterize }),
+  });
+  return pages.map(({ id, number, paginas }) => ({ id, numero: number, paginas }));
+}
+
+/**
  * Gera o documento PDF do Caderno.
  * @param {object} notebook Caderno (validado na montagem)
  * @param {object} [options]
@@ -380,8 +415,9 @@ function drawLessonHeader(esc, session, ref) {
  *   de revisões pendentes no painel
  * @param {object} [options.copia] cópia preparada por `prepareNotebookCopy` (formato
  *   `pdf`); sem ela, o PDF sai leve, com a identificação gerada em `hoje`
- * @returns {{doc: object, paginas: {id: string, numero: number, inicio: number, fim: number}[], avisos: string[]}}
- *   `paginas` é o mapa de páginas de cada sessão (usado pelo Gerenciar Caderno).
+ * @returns {{doc: object, pages: {id: string, number: number, inicio: number, fim: number, paginas: object[]}[], notices: string[]}}
+ *   `pages` traz, para cada lição, a página de início e de fim (posição absoluta) e o mapa
+ *   de páginas da lição (`paginas`, ver `notebookPageMap`).
  */
 export function generateNotebookDocument(
   notebook,
@@ -421,13 +457,16 @@ export function generateNotebookDocument(
     esc.newPage();
     const start = doc.getNumberOfPages();
     drawLessonHeader(esc, session, ref);
+    esc.trackItems();
     drawMaterial(esc, session.pacote);
     drawTranslationIfAny(esc, session.pacote);
+    const end = doc.getNumberOfPages();
     pages.push({
       id: session.id,
       number: session.number,
       inicio: start,
-      fim: doc.getNumberOfPages(),
+      fim: end,
+      paginas: lessonPages(esc.stopTracking(), start, end),
     });
   }
 

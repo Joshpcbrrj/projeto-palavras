@@ -1120,4 +1120,24 @@ export default {
     'Use "Finish review" to record the result of this lesson in the notebook.',
   'O Caderno desta revisão não está mais aberto.':
     'The notebook for this review is no longer open.',
+  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
+    'The notebook needs at least one lesson. This is the last one and cannot be deleted.',
+  'Esta posição não existe no Caderno.': 'This position does not exist in the notebook.',
+  'A ordem dos parágrafos de um texto não muda.':
+    'The order of the paragraphs of a text does not change.',
+  'O título do Caderno pode ter até 200 caracteres.':
+    'The notebook title can have up to 200 characters.',
+  'Escolha "Entendi" ou "Revisar".': 'Choose "I got it" or "Review".',
+  '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
+    '"I got it" and "Review" per item apply to Words and Sentences. In a text, mark the passages.',
+  'Marcar trechos vale só para lições de Texto.': 'Marking passages applies only to Text lessons.',
+  'Este trecho não está no texto da lição.': 'This passage is not in the text of the lesson.',
+  'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
+    'Choose the ladder, a fixed interval of 1 to 360 days or no review.',
+  'Informe se a lição entra no estudo (sim ou não).':
+    'Say whether the lesson is part of the study (yes or no).',
+  'Esta página não está no mapa da lição.': 'This page is not in the lesson map.',
+  'Esta página não tem itens da lição para apagar.': 'This page has no lesson items to delete.',
+  'A data já passou: a lição fica com a revisão atrasada.':
+    'The date has already passed: the lesson review will be overdue.',
 };

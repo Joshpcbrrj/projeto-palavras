@@ -1057,4 +1057,20 @@ export default {
   'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
     '使用"完成复习"把这一课的结果记录到笔记本中。',
   'O Caderno desta revisão não está mais aberto.': '这次复习的笔记本已不再打开。',
+  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
+    '笔记本至少需要一课。这是最后一课，不能删除。',
+  'Esta posição não existe no Caderno.': '笔记本中没有这个位置。',
+  'A ordem dos parágrafos de um texto não muda.': '文本段落的顺序不会改变。',
+  'O título do Caderno pode ter até 200 caracteres.': '笔记本标题最多 200 个字符。',
+  'Escolha "Entendi" ou "Revisar".': '请选择“听懂了”或“复习”。',
+  '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
+    '按项目的“听懂了”和“复习”适用于单词和句子。在文本中，请标记片段。',
+  'Marcar trechos vale só para lições de Texto.': '标记片段只适用于文本课。',
+  'Este trecho não está no texto da lição.': '这个片段不在本课的文本中。',
+  'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
+    '请选择阶梯、1 到 360 天的固定间隔或不复习。',
+  'Informe se a lição entra no estudo (sim ou não).': '请说明这一课是否纳入学习（是或否）。',
+  'Esta página não está no mapa da lição.': '这一页不在本课的页面图中。',
+  'Esta página não tem itens da lição para apagar.': '这一页没有可删除的本课项目。',
+  'A data já passou: a lição fica com a revisão atrasada.': '日期已经过去：这一课的复习将会逾期。',
 };

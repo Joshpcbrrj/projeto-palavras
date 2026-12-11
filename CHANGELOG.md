@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.32.0] - 2026-12-11
+
+### Adicionado
+
+- Operações do Gerenciar Caderno (Prompt 24, fase P8a), em `js/study/notebook-manage.js`: apagar lição (a última é recusada), apagar itens (palavras, frases ou parágrafos de um texto), mudar a ordem das lições e dos itens, renomear o Caderno, mudar a data de revisão de uma lição (no passado, com aviso), marcar itens como "Entendi" ou "Revisar", um ou vários de uma vez, marcar e desmarcar trechos "Revisar" num texto, trocar o modo de revisão e marcar ou desmarcar "Estudar esta lição". São funções puras, sem tela: as telas chegam nos Prompts 25 (PDF) e 26 (EPUB). Nenhuma soma a versão do Caderno nem conta como dia de estudo; a versão nova sai uma vez, ao baixar. O histórico do "Desfazer" fica só na memória.
+- Mapa de páginas do PDF do Caderno (`notebookPageMap`): que itens aparecem em cada página de cada lição, com as páginas contadas a partir do início da lição. O mapa não muda entre o Caderno leve e o completo; muda com o idioma da interface. "Apagar página" (`removePage`) usa o mapa.
+- Apagar parágrafos de um texto mantém as marcações "Revisar" e a tradução alinhada dos trechos que ficam; as do parágrafo apagado saem junto.
+
+### Alterado
+
+- Lista única dos campos por item (`ITEM_FIELDS`, em `js/pdf/format.js`) e o módulo `js/study/notebook-items.js`, que remove, move e acrescenta itens com todas as listas alinhadas. O "Editar" e o combinado da tela Revisar passam a usá-los, com o mesmo resultado.
+
 ### Documentação
 
 - `CONTRIBUTING.md`: por que o `@napi-rs/canvas` fica fixo nas devDependencies (o jsdom o usa nos testes) e quando tirar a entrada ou subir a versão.

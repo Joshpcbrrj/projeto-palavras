@@ -1116,4 +1116,25 @@ export default {
   'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
     'Нажмите «Завершить повторение», чтобы записать результат этого урока в тетрадь.',
   'O Caderno desta revisão não está mais aberto.': 'Тетрадь этого повторения больше не открыта.',
+  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
+    'В тетради должен быть хотя бы один урок. Это последний урок, его нельзя удалить.',
+  'Esta posição não existe no Caderno.': 'Такой позиции в тетради нет.',
+  'A ordem dos parágrafos de um texto não muda.': 'Порядок абзацев текста не меняется.',
+  'O título do Caderno pode ter até 200 caracteres.':
+    'Название тетради может содержать до 200 символов.',
+  'Escolha "Entendi" ou "Revisar".': 'Выберите «Понятно» или «Повторение».',
+  '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
+    '«Понятно» и «Повторение» для элементов действуют в Словах и Фразах. В тексте отмечайте фрагменты.',
+  'Marcar trechos vale só para lições de Texto.':
+    'Отмечать фрагменты можно только в уроках с Текстом.',
+  'Este trecho não está no texto da lição.': 'Этого фрагмента нет в тексте урока.',
+  'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
+    'Выберите лестницу, фиксированный интервал от 1 до 360 дней или без повторения.',
+  'Informe se a lição entra no estudo (sim ou não).':
+    'Укажите, входит ли урок в изучение (да или нет).',
+  'Esta página não está no mapa da lição.': 'Этой страницы нет в карте урока.',
+  'Esta página não tem itens da lição para apagar.':
+    'На этой странице нет элементов урока для удаления.',
+  'A data já passou: a lição fica com a revisão atrasada.':
+    'Дата уже прошла: повторение урока будет просрочено.',
 };

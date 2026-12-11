@@ -45,6 +45,21 @@ import { splitForReading } from '../text/extract.js';
 export const PACKAGE_VERSION = 3;
 export const MARKER = `${APP.id}:v${PACKAGE_VERSION}:`;
 
+/**
+ * Campos por item das listas (Palavras e Frases): listas paralelas a `itens`, na mesma ordem,
+ * com o valor de um item sem dado. É a lista única (Prompt 24): editar, remover, mover e
+ * combinar itens percorrem só esta lista (`js/study/notebook-items.js`), e um campo novo por
+ * item entra aqui. `contextos` só vale em Palavras (o validador descarta nos outros modos).
+ */
+export const ITEM_FIELDS = Object.freeze([
+  Object.freeze({ field: 'traducao', empty: '' }),
+  Object.freeze({ field: 'contextos', empty: '' }),
+  Object.freeze({ field: 'significados', empty: '' }),
+  Object.freeze({ field: 'notas', empty: '' }),
+  Object.freeze({ field: 'progresso', empty: null }),
+  Object.freeze({ field: 'favoritos', empty: false }),
+]);
+
 const VALID_TYPES = new Set(Object.values(TYPES));
 const VALID_STUDY_MODES = new Set([
   'leitura',

@@ -7,7 +7,7 @@
 
 import { TYPES } from '../config.js';
 import { unique } from '../core/utils.js';
-import { reviewStatus } from '../pdf/format.js';
+import { ITEM_FIELDS, reviewStatus } from '../pdf/format.js';
 
 /** Situações de revisão que pedem estudo agora. */
 const DUE = ['hoje', 'atrasada'];
@@ -94,6 +94,8 @@ const priority = (registration) =>
  */
 export function combinedMetadata(materials, type, language, items) {
   const fields = ['significados', 'notas', 'progresso'];
+  // O valor de um item sem dado vem da lista única dos campos por item (Prompt 24).
+  const empty = Object.fromEntries(ITEM_FIELDS.map((entry) => [entry.field, entry.empty]));
   const maps = Object.fromEntries(fields.map((field) => [field, new Map()]));
   for (const material of groupMaterials(materials, type, language)) {
     material.itens.forEach((item, index) => {
@@ -108,10 +110,7 @@ export function combinedMetadata(materials, type, language, items) {
     });
   }
   return Object.fromEntries(
-    fields.map((field) => [
-      field,
-      items.map((item) => maps[field].get(item) || (field === 'progresso' ? null : '')),
-    ])
+    fields.map((field) => [field, items.map((item) => maps[field].get(item) || empty[field])])
   );
 }
 

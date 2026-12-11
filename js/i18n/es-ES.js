@@ -1133,4 +1133,25 @@ export default {
   'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
     'Usa "Terminar repaso" para registrar el resultado de esta lección en el Cuaderno.',
   'O Caderno desta revisão não está mais aberto.': 'El cuaderno de este repaso ya no está abierto.',
+  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
+    'El cuaderno necesita al menos una lección. Esta es la última y no se puede borrar.',
+  'Esta posição não existe no Caderno.': 'Esta posición no existe en el cuaderno.',
+  'A ordem dos parágrafos de um texto não muda.': 'El orden de los párrafos de un texto no cambia.',
+  'O título do Caderno pode ter até 200 caracteres.':
+    'El título del cuaderno puede tener hasta 200 caracteres.',
+  'Escolha "Entendi" ou "Revisar".': 'Elige "Entendí" o "Repasar".',
+  '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
+    '"Entendí" y "Repasar" por elemento valen para Palabras y Frases. En el texto, marca los fragmentos.',
+  'Marcar trechos vale só para lições de Texto.':
+    'Marcar fragmentos vale solo para lecciones de Texto.',
+  'Este trecho não está no texto da lição.': 'Este fragmento no está en el texto de la lección.',
+  'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
+    'Elige la escalera, un intervalo fijo de 1 a 360 días o ningún repaso.',
+  'Informe se a lição entra no estudo (sim ou não).':
+    'Indica si la lección entra en el estudio (sí o no).',
+  'Esta página não está no mapa da lição.': 'Esta página no está en el mapa de la lección.',
+  'Esta página não tem itens da lição para apagar.':
+    'Esta página no tiene elementos de la lección para borrar.',
+  'A data já passou: a lição fica com a revisão atrasada.':
+    'La fecha ya pasó: el repaso de la lección queda atrasado.',
 };

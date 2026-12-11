@@ -1,6 +1,6 @@
 # PROMPT 24 — Operações do Gerenciar Caderno e mapa de páginas
 
-- [ ] Feito
+- [x] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A lista única de campos (Decisão 29) prevê os campos novos do planejamento 03: tipo do Caderno e da lição, "Estudar esta lição", notas e links internos (Decisões 53, 55 e 57). Valem sobre o texto abaixo até a revisão deste prompt.
 
