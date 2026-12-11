@@ -1,0 +1,52 @@
+# PROMPT E06 — CSS dividido por área
+
+- [ ] Feito
+
+```txt
+Escopo: dividir o css/screens.css em arquivos por área (Decisão 67), sem mudar nenhuma regra, seletor, valor ou ordem de cascata: a tela fica igual, no tema claro e no escuro, no computador e no celular. Fica para depois: o visual novo, os componentes novos e a revisão dos tokens (Prompt 43), a limpeza de regras sem uso (Prompt 44, salvo as que o levantamento provar mortas, listadas no relatório e não apagadas aqui).
+
+Contexto: Projeto SkillHNotes, etapa E06 da série E (Decisão 48). Decisão 67 (CSS por área), princípio do projeto sem etapa de build (CLAUDE.md), regra dos arquivos novos em `APP_FILES` do sw.js, regra da versão (Decisão 62), Content-Security-Policy do index.html (`style-src`). Ler o que as etapas anteriores registraram no "Diário de aprendizado" do PLANO-EVOLUCAO.md.
+Origem: pedido do dono do projeto depois da E02 (11/12/2026): o CSS estava quase todo num documento só.
+
+Tarefa: Separar as regras do css/screens.css em arquivos por área, com a mesma cascata, para o redesign (Prompt 43) começar com os arquivos organizados.
+
+## 1. Pré-condições
+- A E05 está mesclada na `main` e `npm run check` passa.
+
+## 2. Levantamento antes de editar
+- css/base.css, css/components.css, css/screens.css e os `<link>` do index.html; `APP_FILES` e `VERSION` do sw.js e o teste que confere a lista; a CSP do index.html e o teste dela.
+- Mapear cada bloco do screens.css para a tela ou o painel que o usa (js/screens/ e js/ui/) e propor no plano a lista de arquivos (por exemplo: css/screens/menu.css, study.css, text.css, review.css, open-notebooks.css com as notas, manage.css, dialogs.css), com o número de linhas de cada um.
+- Apontar regras que dependem da ordem entre blocos (mesma especificidade, seletores repetidos, media queries) e dizer como a ordem dos `<link>` as preserva.
+- Nada de /cartographer:audit.
+
+## 3. Divisão
+- Mover as regras como estão, em blocos inteiros, sem reescrever. Os comentários de seção vão junto.
+- `<link>` no index.html na mesma ordem da cascata de hoje, sem `@import` em cadeia (cada `@import` é uma ida a mais ao servidor, sem build para juntar).
+- Cada arquivo novo no `APP_FILES` do sw.js; o css/screens.css sai da lista se ficar vazio.
+- Estilos só com os tokens de css/base.css, como hoje.
+
+## 4. Testes
+- O teste do `APP_FILES` passa com a lista nova.
+- Um teste novo confere que a soma das regras dos arquivos novos é igual à do screens.css antigo (mesmos seletores e declarações, na mesma ordem), comparando o texto normalizado.
+- Os testes de ponta a ponta passam em todos os navegadores, com o axe; capturas de tela antes e depois das telas principais (claro, escuro e celular) iguais pixel a pixel, ou a diferença explicada no relatório.
+
+## 5. Parar e perguntar
+- Se alguma regra só funcionar mudando a ordem ou o seletor.
+- Se a divisão pedir mudança visual ou de token (isso é do Prompt 43).
+
+## 6. Documentação
+docs/ARQUITETURA.md: a pasta css/, o que vai em cada arquivo e a regra "estilo novo vai para o arquivo da área dele" (Decisão 67d). CONTRIBUTING.md, se fala do CSS. CHANGELOG.
+
+## Validação
+`npm run check` e `npm run test:e2e`. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular): percorrer as telas e os painéis (menu, estudo, texto, revisar, Cadernos abertos com as notas, Gerenciar PDF e EPUB, diálogos) e conferir que nada mudou; no app instalado, que a versão nova baixa os arquivos novos sem a rede.
+
+## Git
+- Branch: `refactor/css-por-area`.
+- Commit: `refactor: split screens css by area`.
+- Versão: muda arquivos publicados sem funcionalidade nova, sobe o terceiro número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
+
+## Relatório final
+Arquivos criados e linhas de cada um, regras que dependiam da ordem, comparação das capturas, regras que parecem sem uso (sem apagar), testes (com números) e o que o Prompt 43 precisa saber.
+
+Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+```

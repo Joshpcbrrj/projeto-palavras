@@ -14,7 +14,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Links internos de uma nota para uma lição ou outra nota do mesmo Caderno, escolhidos na lista "Link para" da barra, sem digitar o id. Na prévia, no PDF e no EPUB, o link leva ao destino e mostra "(Lição 3 · título)". Se o destino mudar de id (depois de refazer o JSON), o link é refeito pelo número e pelo título e regravado no próximo download; sem destino, vira texto com o aviso de link quebrado. Links para outros sites aparecem como texto, com o endereço visível.
 - Seção "Notas" no PDF e no EPUB do Caderno, depois das lições e no sumário, com cada nota numa página (PDF) ou numa seção do capítulo `notas.xhtml` (EPUB). A seção pode ser desligada no painel: as notas ficam guardadas no JSON e o card mostra quantas são, mas não aparecem no PDF nem no EPUB. O painel de estudo do arquivo ganha a linha "Notas".
 - "Refazer o JSON" a partir das páginas traz as notas de volta (título, datas, texto, títulos, listas, checkbox, negrito, itálico e links), com a lista do que não voltou: notas ilegíveis, datas ou edições perdidas, links sem destino, blocos em escrita não latina desenhados como imagem no PDF e a seção desligada.
-- Planejamento: Decisões 65 (nota como página do Caderno, para livros de lições e notas ou só de notas) e 66 (editor de Markdown completo, no estilo do Joplin), com os prompts E04 e E05 na fila.
+- Planejamento: Decisões 65 (nota como página do Caderno, para livros de lições e notas ou só de notas) e 66 (editor de Markdown completo, no estilo do Joplin), com os prompts E04 e E05 na fila, e Decisão 67 (dividir o `css/screens.css` em arquivos por área, sem mudar o visual, antes do redesign do Prompt 43), com o prompt E06.
 
 ## [3.34.0] - 2026-12-11
 
