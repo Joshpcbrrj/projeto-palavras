@@ -27,6 +27,18 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
   "recuperadoEm": "2026-12-05", // opcional: AAAA-MM-DD em que o JSON foi refeito a partir das lições (Prompt 11)
   "copiaQuebradaEm": "2026-12-05", // opcional: AAAA-MM-DD do registro da cópia quebrada (Prompt 11)
   "avisosCopiaQuebrada": 2, // opcional: downloads que ainda mostram o aviso (0 a 3); exige copiaQuebradaEm
+  "notasAtivas": false, // opcional (E02): seção "Notas" no PDF e no EPUB; sem o campo, ligada
+  "notas": [
+    // opcional (E02): notas pessoais, na ordem de criação; sem o campo, nenhuma
+    {
+      "id": "…", // mesmo padrão do id do Caderno; único entre as notas
+      "titulo": "Diário", // obrigatório, até 200 caracteres
+      "markdown": "Hoje revisei [a viagem](#licao:… \"Lição 1 · Viagem\").", // até 10.000 caracteres
+      "dataCriacao": "2026-12-10",
+      "dataEdicao": "2026-12-11", // não anterior à dataCriacao
+      "edicoes": 2, // inteiro, 0 ou mais
+    },
+  ],
   "sessoes": [
     {
       "id": "…", // único dentro do Caderno
@@ -58,6 +70,7 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
 - **Cópia quebrada (Prompt 11):** `copiaQuebradaEm` e `avisosCopiaQuebrada` são opcionais e só aparecem depois que um arquivo do Caderno com a cópia do JSON quebrada foi aberto junto com os dados. Entraram na v1 dentro da janela da Decisão 13; ver "Cópia quebrada" abaixo.
 - **JSON refeito (Prompt 11):** `recuperadoEm` é opcional e só aparece no JSON refeito a partir das lições do PDF ou do EPUB. Entrou na v1 dentro da janela da Decisão 13; ver "Refazer o JSON a partir das lições" abaixo.
 - **Modo de revisão e "Estudar esta lição" (E01, Decisão 53):** `revisao` e `estudar` são opcionais (Caderno v1, só campos opcionais desde o Prompt 12). Ver "Modo de revisão e Estudar esta lição" abaixo.
+- **Notas pessoais (E02, Decisão 57):** `notasAtivas` e `notas` são opcionais. Ver "Notas pessoais" abaixo.
 - **Campos do histórico (P9b):** `ultimaRevisao`, `diasEstudo` e `horaCriacao` são obrigatórios na versão 1. Entraram antes da criação de Cadernos no app (Prompt 12), dentro da janela da Decisão 13; ver "Histórico de estudo" abaixo.
 
 ## Relação entre JSON, PDF e EPUB
@@ -447,6 +460,44 @@ Dois campos opcionais, com as regras puras em [`js/study/review-mode.js`](../js/
 - **No PDF e no EPUB:** a linha "Modo de revisão" no painel ("Escada", "A cada N dias", "A cada 1 dia" ou "Sem revisão") e a marca "Fora do estudo" no sumário, só nas lições com `estudar: false`. No app, a mesma linha fica no painel do card, e a marca na lista de lições.
 - **Recuperação pelas páginas:** o modo volta pela linha do painel (`readReviewMode`), e o `estudar: false` pela marca do sumário (`readOutOfStudy`). Os padrões (escada e `estudar` ausente) voltam sem o campo, com o mesmo sentido. Sem a linha ou sem as entradas do sumário (arquivo anterior à 3.28.0 ou alterado fora do app), valem os padrões, e a lista de perdas avisa (`LOSSES.reviewMode` e `LOSSES.outOfStudy`).
 - **Ainda não há controle no app** para escolher o modo ou desmarcar a lição (Decisão 53e): escolher ao criar fica para a E03; trocar já existe no Gerenciar, nas telas dos Prompts 25 (PDF) e 26 (EPUB), sobre as operações `setReviewMode` e `setLessonStudy` (Prompt 24). O Caderno de teste com o intervalo e lições desmarcadas está em `tests/fixtures/notebook-review-modes.json`.
+
+## Notas pessoais (E02, Decisão 57)
+
+Notas livres em Markdown simples no fim do Caderno, independentes das lições (o diário pessoal é uma nota, Decisão 50). Modelo e validação em [`js/study/notebook.js`](../js/study/notebook.js), operações em [`js/study/notebook-notes.js`](../js/study/notebook-notes.js), Markdown em [`js/core/markdown.js`](../js/core/markdown.js), links internos em [`js/study/internal-links.js`](../js/study/internal-links.js) e o painel em [`js/ui/notebookNotes.js`](../js/ui/notebookNotes.js).
+
+- **Campos:** `notasAtivas` (booleano; sem o campo, a seção está ligada) e `notas` (lista; sem o campo, vazia), entre `avisosCopiaQuebrada` e `sessoes`. Cada nota tem, nesta ordem, `id`, `titulo`, `markdown`, `dataCriacao`, `dataEdicao` e `edicoes`, sem cópia das versões anteriores. Campo ausente continua ausente, então a ida e volta é idêntica, com e sem as notas.
+- **Limites:** até 200 notas (`MAX_NOTES`) e 10.000 caracteres por nota (`MAX_NOTE_SIZE`). No pior caso, 200 notas cheias somam cerca de 2 MB em letras latinas e até 6 MB em escrita de 3 bytes por caractere (japonês, chinês, coreano), dentro dos 20 MB do arquivo, que continuam valendo para o Caderno inteiro.
+- **Validação:** id fora do padrão ou repetido, título vazio ou longo, `markdown` que não é texto, datas inválidas ou `dataEdicao` antes de `dataCriacao`, `edicoes` que não é inteiro ≥ 0 ou `notasAtivas` que não é booleano recusam o Caderno ("Uma nota do Caderno está incompleta ou corrompida."); acima dos limites, "A nota passou do limite de 10.000 caracteres." e "O Caderno chegou ao limite de 200 notas.". O Caderno continua exigindo pelo menos uma lição.
+- **Seção desligada (Decisão 57a):** esconde as notas do PDF e do EPUB sem apagá-las. O JSON e a cópia embutida do Caderno completo continuam levando as notas, e o painel de estudo mostra "Notas: N (seção desligada)". No app, o card diz "Notas desligadas · N guardadas".
+- **Operações** (`createNote`, `editNote`, `deleteNote`, `setNotesEnabled`): criar começa com `edicoes: 0`; editar soma 1 e muda `dataEdicao`; apagar e ligar ou desligar não mexem nas outras notas. Nenhuma delas conta como dia de estudo nem entra na revisão (Decisão 57d). No card "Cadernos abertos", a primeira mudança marca o Caderno como editado, e a versão nova sai uma vez por download, por `newNotebookVersion`.
+
+### Markdown simples (Decisão 57c)
+
+Um analisador próprio (`parseMarkdown`) monta um modelo neutro de blocos e trechos, desenhado de três jeitos: no app (só pela template tag `html`), no PDF (jsPDF) e no EPUB (XHTML). Sem biblioteca.
+
+| Elemento          | Escrita                                 | Modelo                                      |
+| ----------------- | --------------------------------------- | ------------------------------------------- |
+| Títulos           | `# `, `## `, `### `                     | `{ tipo: "titulo", nivel, trechos }`        |
+| Parágrafo         | linhas seguidas                         | `{ tipo: "paragrafo", linhas }`             |
+| Negrito e itálico | `**a**`, `*a*`, `_a_`                   | trechos com `negrito` e `italico`           |
+| Lista             | `- `, `* `, `+ `                        | `{ tipo: "lista", ordenada: false, itens }` |
+| Lista numerada    | `1. ` ou `1) ` (vale o primeiro número) | `{ tipo: "lista", ordenada: true, inicio }` |
+| Checkbox          | `- [ ] ` e `- [x] `                     | item com `marcado: false` ou `true`         |
+| Link interno      | `[texto](#licao:ID "título")`           | trecho com `link: { destino, id, titulo }`  |
+
+Todo o resto é texto literal: HTML (inclusive `<script>`), imagens, citações, código, tabelas e `\` antes de uma pontuação a mostra como texto. Um link com outro endereço (`https://…`, `mailto:…`) aparece como texto, com o endereço visível entre parênteses, sem ser clicável. `toMarkdown` faz o caminho inverso (usado pela recuperação), e `formatSelection` aplica a barra de formatação do painel ao texto selecionado.
+
+### Links internos (Decisão 57f)
+
+Só `#licao:ID` e `#nota:ID`, para uma lição ou outra nota do mesmo Caderno. O título do link guarda o número e o título do destino ("Lição 3 · Yesterday", "Nota 2 · Diário"), no idioma da interface. `resolveLink` resolve pelo `id`; sem ele (por exemplo, depois da recuperação, que cria ids novos), pelo número e pelo título; sem nenhum dos dois, o link fica quebrado e aparece como texto, com o aviso "Link quebrado: a lição ou a nota não existe mais neste Caderno.". No download, `refreshLinks` regrava os links refeitos e os títulos desatualizados (um título no mesmo sentido, em outro idioma, fica como está); se algo mudou, a versão nova sai. A barra do painel tem "Link para" com a lista das lições e das notas, para a pessoa não digitar o id.
+
+### No PDF e no EPUB (Decisão 57e)
+
+Seção "Notas" depois de todas as lições, no sumário, com a seção ligada e pelo menos uma nota. Cada nota leva a etiqueta "NOTA N", o título, a linha "Criada em · Última edição · Edições" e o corpo. O link resolvido mostra o rótulo "(Lição 3 · Yesterday)" depois do texto, para a recuperação refazê-lo; o quebrado sai como texto comum. Detalhes de cada formato em [`FORMATO-PDF.md`](FORMATO-PDF.md) e [`FORMATO-EPUB.md`](FORMATO-EPUB.md). O painel de estudo ganha a linha "Notas: N" na seção "Sobre o Caderno" quando há notas.
+
+### Recuperação pelas páginas
+
+`buildRecoveredNotebook` refaz cada nota pelo título, pela linha de datas e pelo corpo (títulos, parágrafos, listas, checkbox, negrito e itálico), com ids novos, e os links pelo rótulo "(Lição N · título)", mapeado para as lições e notas recuperadas. Perdas registradas (`LOSSES`): nota que não pôde ser lida (`noteUnread`), datas ou número de edições ausentes (`noteEdits`, que voltam como a data de criação e 0), link cujo destino não foi recuperado (`noteLink`, vira texto), blocos com escrita fora do alfabeto latino que viraram imagem no PDF (`noteImages`) e seção desligada (`notesHidden`: as notas não estão nas páginas e só a cópia do JSON as guarda). Datas futuras viram a data de hoje, e o texto é cortado no limite.
 
 ## Validação
 

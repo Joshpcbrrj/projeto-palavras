@@ -50,6 +50,12 @@ export const MAX_STUDY_DAYS = 3650;
  * a pessoa reabrir um Caderno completo íntegro do mesmo id.
  */
 export const BROKEN_COPY_NOTICES = 3;
+/**
+ * Notas pessoais (E02, Decisão 57): até 200 notas de até 10.000 caracteres cada. No pior
+ * caso (escrita de 3 bytes por caractere), cerca de 6 MB dos 20 MB do arquivo.
+ */
+export const MAX_NOTES = 200;
+export const MAX_NOTE_SIZE = 10000;
 const MAX_SHORT_TEXT = 200;
 const VALID_TYPES = new Set(Object.values(TYPES));
 const VALID_COVER = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -76,6 +82,9 @@ export const NOTEBOOK_MESSAGES = Object.freeze({
   capa: 'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.',
   semSessoes: 'O Caderno precisa ter pelo menos uma lição.',
   muitasSessoes: 'O Caderno chegou ao limite de 500 lições.',
+  nota: 'Uma nota do Caderno está incompleta ou corrompida.',
+  notaGrande: 'A nota passou do limite de 10.000 caracteres.',
+  muitasNotas: 'O Caderno chegou ao limite de 200 notas.',
   sessao: 'A lição do Caderno está incompleta ou corrompida.',
   conteudo: 'O conteúdo da lição está vazio ou corrompido.',
   data: 'Data inválida. Use o formato AAAA-MM-DD.',
@@ -414,6 +423,59 @@ function validateStudyFlag(session) {
   return { estudar: session.estudar };
 }
 
+/**
+ * Uma nota pessoal (E02): campos na ordem `id`, `titulo`, `markdown`, `dataCriacao`,
+ * `dataEdicao`, `edicoes`. O `id` segue o padrão do id do Caderno, porque vai nos links
+ * (`#nota:ID`).
+ */
+export function validateNote(note, ids = new Set()) {
+  if (!isObject(note)) fail('nota');
+  if (typeof note.id !== 'string' || !VALID_NOTEBOOK_ID.test(note.id) || ids.has(note.id)) {
+    fail('nota');
+  }
+  ids.add(note.id);
+  const title = typeof note.titulo === 'string' ? note.titulo.trim() : '';
+  if (!title || title.length > MAX_SHORT_TEXT) fail('nota');
+  if (typeof note.markdown !== 'string') fail('nota');
+  if (note.markdown.length > MAX_NOTE_SIZE) fail('notaGrande');
+  if (!parseDateText(note.dataCriacao) || !parseDateText(note.dataEdicao)) fail('nota');
+  if (note.dataEdicao < note.dataCriacao) fail('nota');
+  if (!Number.isInteger(note.edicoes) || note.edicoes < 0) fail('nota');
+  return {
+    id: note.id,
+    titulo: title,
+    markdown: note.markdown,
+    dataCriacao: note.dataCriacao,
+    dataEdicao: note.dataEdicao,
+    edicoes: note.edicoes,
+  };
+}
+
+/**
+ * Campos opcionais `notasAtivas` e `notas` do Caderno (E02): presentes só quando existem.
+ * Sem eles, a seção está ligada e vazia (`notesEnabled` e `notebookNotes`).
+ */
+function validateNotes(data) {
+  const result = {};
+  if (data.notasAtivas !== undefined) {
+    if (typeof data.notasAtivas !== 'boolean') fail('nota');
+    result.notasAtivas = data.notasAtivas;
+  }
+  if (data.notas !== undefined) {
+    if (!Array.isArray(data.notas)) fail('nota');
+    if (data.notas.length > MAX_NOTES) fail('muitasNotas');
+    const ids = new Set();
+    result.notas = data.notas.map((note) => validateNote(note, ids));
+  }
+  return result;
+}
+
+/** A seção de notas está ligada (sem o campo, ligada). */
+export const notesEnabled = (notebook) => notebook.notasAtivas !== false;
+
+/** Notas do Caderno, na ordem de criação (sem o campo, nenhuma). */
+export const notebookNotes = (notebook) => notebook.notas ?? [];
+
 function validateSession(session, ids, base) {
   if (!isObject(session)) fail('sessao');
   if (typeof session.id !== 'string' || !session.id || ids.has(session.id)) fail('sessao');
@@ -477,6 +539,7 @@ export function validateNotebook(input) {
   if (data.ultimaRevisao !== null && !parseDateText(data.ultimaRevisao)) fail('data');
   const studyDays = validateStudyDays(data.diasEstudo);
   const brokenCopy = validateBrokenCopy(data);
+  const notes = validateNotes(data);
   if (!Array.isArray(data.sessoes)) fail('corrompido');
   if (!data.sessoes.length) fail('semSessoes');
   if (data.sessoes.length > MAX_LESSONS) fail('muitasSessoes');
@@ -495,6 +558,7 @@ export function validateNotebook(input) {
     ultimaRevisao: data.ultimaRevisao,
     diasEstudo: studyDays,
     ...brokenCopy,
+    ...notes,
     sessoes: data.sessoes.map((session) => validateSession(session, ids, metadata.idioma)),
   };
 }

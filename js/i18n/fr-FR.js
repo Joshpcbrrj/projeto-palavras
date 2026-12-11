@@ -1270,4 +1270,60 @@ export default {
   'Ver no EPUB': 'Voir dans l’EPUB',
   'Ver no EPUB · Lição {n}': 'Voir dans l’EPUB · Leçon {n}',
   'Lição {n}: seção {total} apagada': 'Leçon {n} : section {total} supprimée',
+  // E02: notas pessoais, Markdown e links internos.
+  'Nota {n}': 'Note {n}',
+  'Uma nota do Caderno está incompleta ou corrompida.':
+    'Une note du cahier est incomplète ou corrompue.',
+  'A nota passou do limite de 10.000 caracteres.':
+    'La note dépasse la limite de 10 000 caractères.',
+  'O Caderno chegou ao limite de 200 notas.': 'Le cahier a atteint la limite de 200 notes.',
+  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
+    'Lien cassé : la leçon ou la note n’existe plus dans ce cahier.',
+  'Esta nota não está no Caderno.': "Cette note n'est pas dans le cahier.",
+  Notas: 'Notes',
+  'Criada em': 'Créée le',
+  'Última edição': 'Dernière modification',
+  Edições: 'Modifications',
+  '{n} (seção desligada)': '{n} (section désactivée)',
+  'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    "Note {n} : {blocos} bloc(s) dans une écriture non latine, dessiné(s) comme image dans le PDF, n'ont pas pu être lus.",
+  'A seção de notas estava desligada: as {n} notas guardadas não aparecem nas páginas e não voltam.':
+    'La section des notes était désactivée : les {n} notes enregistrées ne figurent pas sur les pages et ne sont pas récupérées.',
+  'Nota {n}: não pôde ser lida.': "Note {n} : n'a pas pu être lue.",
+  'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.':
+    "Note {n} : la date de la dernière modification et le nombre de modifications n'ont pas pu être lus.",
+  'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
+    "Note {n} : le lien vers « {destino} » est devenu du texte (la cible n'a pas été récupérée).",
+  'Notas desligadas · {n} guardadas': 'Notes désactivées · {n} enregistrées',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
+    'Aucune note pour le moment. Les notes gardent ce que vous voulez retenir, avec des liens vers les leçons.',
+  'Mostrar a seção "Notas" no PDF e no EPUB': 'Afficher la section « Notes » dans le PDF et l’EPUB',
+  'Desligada, as notas continuam guardadas no Caderno.':
+    'Désactivée, les notes restent enregistrées dans le cahier.',
+  'Nova nota': 'Nouvelle note',
+  Formatação: 'Mise en forme',
+  Negrito: 'Gras',
+  Itálico: 'Italique',
+  'Título 1': 'Titre 1',
+  'Título 2': 'Titre 2',
+  'Título 3': 'Titre 3',
+  Lista: 'Liste',
+  'Lista numerada': 'Liste numérotée',
+  Checkbox: 'Case à cocher',
+  'Link para': 'Lien vers',
+  'Inserir link': 'Insérer le lien',
+  Visualização: 'Aperçu',
+  'Salvar nota': 'Enregistrer la note',
+  'Voltar às notas': 'Retour aux notes',
+  'Nota salva.': 'Note enregistrée.',
+  'Nota apagada.': 'Note supprimée.',
+  'Apagar a nota?': 'Supprimer la note ?',
+  'A nota "{titulo}" sai do Caderno na versão nova. O arquivo que você já tem continua com ela.':
+    'La note « {titulo} » quitte le cahier dans la nouvelle version. Le fichier que vous avez déjà la garde.',
+  'Descartar as mudanças?': 'Abandonner les modifications ?',
+  'A nota tem mudanças que ainda não foram salvas.':
+    'La note contient des modifications non enregistrées.',
+  Descartar: 'Abandonner',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
+    'Markdown simple : # titre, **gras**, *italique*, - liste, 1. liste, - [ ] case à cocher. Liens uniquement vers les leçons et les notes de ce cahier.',
 };

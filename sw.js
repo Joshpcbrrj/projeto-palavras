@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.34.0';
+const VERSION = 'v3.35.0';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -48,6 +48,7 @@ const APP_FILES = [
   './js/audio/export/plan.js',
   './js/audio/export/preview.js',
   './js/core/dom.js',
+  './js/core/markdown.js',
   './js/core/nav.js',
   './js/core/router.js',
   './js/core/utils.js',
@@ -99,6 +100,8 @@ const APP_FILES = [
   './js/study/notebook-repeated.js',
   './js/study/notebook-items.js',
   './js/study/notebook-manage.js',
+  './js/study/notebook-notes.js',
+  './js/study/internal-links.js',
   './js/study/manage-session.js',
   './js/study/notebook-copy.js',
   './js/study/notebook-recovery.js',
@@ -106,6 +109,7 @@ const APP_FILES = [
   './js/study/study-result.js',
   './js/study/open-materials.js',
   './js/pdf/notebook.js',
+  './js/pdf/notes.js',
   './js/epub/notebook.js',
   './js/text/common-words.js',
   './js/text/extract.js',
@@ -114,6 +118,7 @@ const APP_FILES = [
   './js/ui/notebookActions.js',
   './js/ui/openNotebooks.js',
   './js/ui/notebookEdit.js',
+  './js/ui/notebookNotes.js',
   './js/ui/lessonReview.js',
   './js/ui/notebookDownload.js',
   './js/ui/pdfViewer.js',

@@ -22,7 +22,10 @@ import {
   languageByName,
   parseLocalDate,
   readItemDetails,
+  readHiddenNotes,
   readLessonTag,
+  readNoteMeta,
+  readNoteTag,
   readOutOfStudy,
   readReviewMode,
   readSource,
@@ -30,6 +33,7 @@ import {
   normalize,
   recoveryLabels,
   labeledValue,
+  splitNoteLink,
 } from '../study/notebook-recovery.js';
 import { resolvePath } from './importer.js';
 
@@ -142,7 +146,7 @@ function epubChapters(files) {
       if (!body) return [];
       const root = doc.documentElement;
       const lang = root.getAttribute('xml:lang') || root.getAttribute('lang') || null;
-      return [{ path, blocks: bodyBlocks(body, path, lang) }];
+      return [{ path, body, blocks: bodyBlocks(body, path, lang) }];
     });
 }
 
@@ -283,6 +287,135 @@ function readLesson(tag, blocks, r) {
   return lesson;
 }
 
+// --- Notas (E02) -----------------------------------------------------------------------
+
+const BOLD = new Set(['strong', 'b']);
+const ITALIC = new Set(['em', 'i']);
+
+/**
+ * Linhas de um elemento (separadas pelos `<br>`) com os trechos de Markdown: o negrito e o
+ * itálico pelos elementos, e o link interno pelo rótulo "(Lição N · título)" no fim do texto
+ * dele. Sem o rótulo, o link fica como texto.
+ */
+function inlineLines(element, r) {
+  const lines = [[]];
+  const visit = (node, style) => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === 3) {
+        lines.at(-1).push({ texto: child.nodeValue.replace(/\s+/g, ' '), ...style });
+        continue;
+      }
+      if (child.nodeType !== 1) continue;
+      const name = nameOf(child);
+      if (IGNORED.has(name)) continue;
+      if (name === 'br') {
+        lines.push([]);
+        continue;
+      }
+      const link = name === 'a' ? splitNoteLink(child.textContent, r) : null;
+      if (link) {
+        lines.at(-1).push({ texto: link.texto, ...style, link: link.link });
+        continue;
+      }
+      visit(child, {
+        ...style,
+        ...(BOLD.has(name) ? { negrito: true } : {}),
+        ...(ITALIC.has(name) ? { italico: true } : {}),
+      });
+    }
+  };
+  visit(element, {});
+  return lines.map((spans) => {
+    // Junta os trechos vizinhos com a mesma ênfase e apara as pontas da linha.
+    const merged = [];
+    for (const span of spans) {
+      const last = merged.at(-1);
+      if (
+        last &&
+        !last.link &&
+        !span.link &&
+        last.negrito === span.negrito &&
+        last.italico === span.italico
+      ) {
+        last.texto += span.texto;
+      } else merged.push({ ...span });
+    }
+    if (merged.length) {
+      merged[0].texto = merged[0].texto.trimStart();
+      merged.at(-1).texto = merged.at(-1).texto.trimEnd();
+    }
+    return merged.filter((span) => span.texto);
+  });
+}
+
+/** Item de lista de uma nota: o checkbox no início (`<span>[x]</span>`) e o texto. */
+function noteListItem(li, r) {
+  const tag = initialTag(li);
+  const marked = tag === '[x]' ? true : tag === '[ ]' ? false : null;
+  const spans = inlineLines(li, r).flatMap((line, i) => (i ? [{ texto: ' ' }, ...line] : line));
+  if (marked !== null && spans[0]) {
+    spans[0] = { ...spans[0], texto: spans[0].texto.slice(tag.length).trimStart() };
+  }
+  return { marcado: marked, trechos: spans.filter((span) => span.texto) };
+}
+
+/**
+ * Notas do capítulo "Notas", pela estrutura: a etiqueta "NOTA N" abre uma nota; depois vêm o
+ * título, a linha das datas e o corpo (títulos h3 a h5, parágrafos e listas).
+ */
+function readNotesChapter(body, r) {
+  const notes = [];
+  let note = null;
+  let stage = null;
+  const visit = (node) => {
+    for (const element of node.children) {
+      const name = nameOf(element);
+      if (IGNORED.has(name)) continue;
+      const number = name === 'p' ? readNoteTag(textOf(element), r) : null;
+      if (number !== null) {
+        note = { number, titulo: '', ...readNoteMeta('', r), blocos: [] };
+        notes.push(note);
+        stage = 'titulo';
+        continue;
+      }
+      if (!TITLES.has(name) && !['p', 'ul', 'ol'].includes(name)) {
+        visit(element);
+        continue;
+      }
+      if (!note) continue;
+      if (stage === 'titulo' && TITLES.has(name)) {
+        note.titulo = textOf(element);
+        stage = 'datas';
+        continue;
+      }
+      if (stage === 'datas' && name === 'p') {
+        Object.assign(note, readNoteMeta(textOf(element), r));
+        stage = 'corpo';
+        continue;
+      }
+      stage = 'corpo';
+      if (TITLES.has(name)) {
+        const level = Math.min(3, Math.max(1, Number(name[1]) - 2));
+        note.blocos.push({ tipo: 'titulo', nivel: level, trechos: inlineLines(element, r).flat() });
+      } else if (name === 'p') {
+        note.blocos.push({ tipo: 'paragrafo', linhas: inlineLines(element, r) });
+      } else {
+        const ordered = name === 'ol';
+        note.blocos.push({
+          tipo: 'lista',
+          ordenada: ordered,
+          ...(ordered ? { inicio: Number(element.getAttribute('start')) || 1 } : {}),
+          itens: [...element.children]
+            .filter((li) => nameOf(li) === 'li')
+            .map((li) => noteListItem(li, r)),
+        });
+      }
+    }
+  };
+  visit(body);
+  return notes;
+}
+
 /** Calendário do painel: o período e as células da grade, na ordem. */
 function readCalendar(blocks, r) {
   let start = null;
@@ -369,8 +502,17 @@ export function extractNotebookFromEpub(files) {
       extracted.totalDias = Number(field('totalDias')) || 0;
     } else if (field('modoRevisao') !== null) {
       extracted.reviewMode ||= readReviewMode(field('modoRevisao'), r);
+    } else if (field('notas') !== null) {
+      extracted.notasDesligadas = readHiddenNotes(field('notas'), r);
     }
   }
+
+  // Notas (E02): o capítulo com as etiquetas "NOTA N" fica fora das lições.
+  const isNotes = (chapter) =>
+    chapter.blocks.some((b) => b.tipo === 'p' && readNoteTag(b.texto, r) !== null);
+  const notes = chapters.filter(isNotes).flatMap((chapter) => readNotesChapter(chapter.body, r));
+  if (notes.length) extracted.notas = notes;
+  const lessonBlocks = chapters.filter((chapter) => !isNotes(chapter)).flatMap((c) => c.blocks);
 
   // Lições: cada etiqueta "LIÇÃO N · MODO" abre uma, até a próxima. As listas antes da
   // primeira lição são o sumário (o `nav`), com as marcas "Fora do estudo" (E01).
@@ -379,7 +521,7 @@ export function extractNotebookFromEpub(files) {
   const close = () => {
     if (current) extracted.licoes.push(readLesson(current.etiqueta, current.blocks, r));
   };
-  for (const block of all) {
+  for (const block of lessonBlocks) {
     const tag =
       block.tipo === 'p' || block.tipo === 'etiqueta' ? readLessonTag(block.texto, r) : null;
     if (tag) {

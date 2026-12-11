@@ -1,6 +1,6 @@
 # PROMPT E02 — Notas pessoais, Markdown simples e links internos
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: a seção de notas do Caderno (campos `notasAtivas` e `notas`), o renderizador próprio de Markdown simples, o editor com barra de formatação, os links internos de uma nota para uma lição ou outra nota do mesmo Caderno, e a seção de notas no app, no PDF e no EPUB, com a recuperação. Fica para depois: links a partir das lições (as lições não têm texto em Markdown), links entre Cadernos e páginas dentro de páginas (horizonte, Decisão 49d), editor Markdown completo e blocos (horizonte), imagens nas notas (horizonte, Decisão 61b), tipos de Caderno (E03), busca nas notas (84), visual definitivo (43).

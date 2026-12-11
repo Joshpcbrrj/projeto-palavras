@@ -17,7 +17,9 @@ import {
 import { isKeepsake, reviewMode } from './review-mode.js';
 import { fileTimestamp, formatShortDate, formatLongDate, parseDate, slug } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
-import { NOTEBOOK_MESSAGES, validateNotebook } from './notebook.js';
+import { NOTEBOOK_MESSAGES, notebookNotes, notesEnabled, validateNotebook } from './notebook.js';
+import { parseMarkdown } from '../core/markdown.js';
+import { LINK_STATES, resolveLink, resolvedTitle } from './internal-links.js';
 import { NOTEBOOK_MODES, notebookIdentification, identificationText } from './notebook-copy.js';
 import { repeatedNotice, repeatedWords } from './notebook-repeated.js';
 import {
@@ -114,6 +116,82 @@ export const REVIEW_MODE_TEXTS = Object.freeze({
   umDia: 'A cada 1 dia',
   varios: 'A cada {n} dias',
 });
+
+/** Textos da seção de notas (E02), traduzidos na montagem. */
+export const NOTES_TEXTS = Object.freeze({
+  secao: 'Notas',
+  criadaEm: 'Criada em',
+  ultimaEdicao: 'Última edição',
+  edicoes: 'Edições',
+  desligada: '{n} (seção desligada)',
+});
+
+/** Valor da linha "Notas" do painel: o total, com o aviso da seção desligada; sem notas, null. */
+function notesLine(notebook, t) {
+  const total = notebookNotes(notebook).length;
+  if (!total) return null;
+  const value = notesEnabled(notebook)
+    ? String(total)
+    : t(NOTES_TEXTS.desligada).replace('{n}', String(total));
+  return [t(NOTES_TEXTS.secao), value];
+}
+
+/**
+ * Blocos da nota com cada link interno resolvido (`resolveLink`): o link ganha o estado, o
+ * destino atual e o rótulo "Lição 3 · Yesterday" no idioma da interface, que o PDF e o EPUB
+ * mostram para a recuperação refazer o link. O link quebrado fica sem rótulo.
+ */
+export function resolvedNoteBlocks(notebook, markdown, uiLanguage) {
+  const resolve = (span) => {
+    if (!span.link) return span;
+    const resolved = resolveLink(notebook, span.link);
+    return {
+      ...span,
+      link: {
+        ...resolved,
+        ...(resolved.estado === LINK_STATES.BROKEN
+          ? {}
+          : { rotulo: resolvedTitle(resolved, uiLanguage) }),
+      },
+    };
+  };
+  return parseMarkdown(markdown).map((block) => {
+    if (block.tipo === 'titulo') return { ...block, trechos: block.trechos.map(resolve) };
+    if (block.tipo === 'paragrafo') {
+      return { ...block, linhas: block.linhas.map((line) => line.map(resolve)) };
+    }
+    return {
+      ...block,
+      itens: block.itens.map((item) => ({ ...item, trechos: item.trechos.map(resolve) })),
+    };
+  });
+}
+
+/**
+ * Seção "Notas" pronta para desenhar (E02, Decisão 57e): só com a seção ligada e com notas.
+ * Cada nota traz o número, o rótulo "Nota N", a linha "Criada em · Última edição · Edições"
+ * e os blocos do Markdown com os links resolvidos.
+ */
+function notesSection(notebook, uiLanguage, t) {
+  const notes = notebookNotes(notebook);
+  if (!notesEnabled(notebook) || !notes.length) return null;
+  const date = (value) => formatShortDate(value, uiLanguage);
+  return {
+    titulo: t(NOTES_TEXTS.secao),
+    itens: notes.map((note, index) => ({
+      number: index + 1,
+      label: t(`Nota ${index + 1}`),
+      id: note.id,
+      titulo: note.titulo,
+      meta: [
+        `${t(NOTES_TEXTS.criadaEm)}: ${date(note.dataCriacao)}`,
+        `${t(NOTES_TEXTS.ultimaEdicao)}: ${date(note.dataEdicao)}`,
+        `${t(NOTES_TEXTS.edicoes)}: ${note.edicoes}`,
+      ].join(' · '),
+      blocos: resolvedNoteBlocks(notebook, note.markdown, uiLanguage),
+    })),
+  };
+}
 
 /**
  * Valor da linha "Modo de revisão" no idioma da interface: "Escada", "A cada N dias" ou
@@ -263,6 +341,7 @@ export function buildDashboard(
         notebook.criador ? [t('Criado por'), notebook.criador] : null,
         [t('Idioma'), notebookLanguageName(notebook.idioma, uiLanguage)],
         [t('Lições'), String(notebook.sessoes.length)],
+        notesLine(notebook, t),
       ].filter(Boolean),
       notas: [],
       notices: [],
@@ -422,5 +501,6 @@ export function buildNotebookContent(
         ...repeatedField(session, repeated.get(session.id), uiLanguage),
       },
     })),
+    notas: notesSection(valid, uiLanguage, t),
   };
 }

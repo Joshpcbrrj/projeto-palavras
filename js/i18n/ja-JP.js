@@ -1252,4 +1252,58 @@ export default {
   'Ver no EPUB': 'EPUB で見る',
   'Ver no EPUB · Lição {n}': 'EPUB で見る · レッスン {n}',
   'Lição {n}: seção {total} apagada': 'レッスン {n}: セクション {total} を削除しました',
+  // E02: notas pessoais, Markdown e links internos.
+  'Nota {n}': 'ノート {n}',
+  'Uma nota do Caderno está incompleta ou corrompida.':
+    'ノートブックのノートが不完全か、破損しています。',
+  'A nota passou do limite de 10.000 caracteres.': 'ノートが 10,000 文字の上限を超えています。',
+  'O Caderno chegou ao limite de 200 notas.': 'ノートブックはノート 200 件の上限に達しました。',
+  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
+    'リンク切れ: このレッスンまたはノートはこのノートブックにもうありません。',
+  'Esta nota não está no Caderno.': 'このノートはノートブックにありません。',
+  Notas: 'ノート',
+  'Criada em': '作成日',
+  'Última edição': '最終編集',
+  Edições: '編集回数',
+  '{n} (seção desligada)': '{n}(セクションはオフ)',
+  'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    'ノート {n}:PDF で画像として描かれたラテン文字以外の {blocos} 個のブロックを読み取れませんでした。',
+  'A seção de notas estava desligada: as {n} notas guardadas não aparecem nas páginas e não voltam.':
+    'ノートのセクションはオフでした:保存されていた {n} 件のノートはページに表示されず、復元されません。',
+  'Nota {n}: não pôde ser lida.': 'ノート {n}:読み取れませんでした。',
+  'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.':
+    'ノート {n}:最終編集日と編集回数を読み取れませんでした。',
+  'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
+    'ノート {n}:「{destino}」へのリンクはテキストになりました(リンク先は復元されませんでした)。',
+  'Notas desligadas · {n} guardadas': 'ノートはオフ · {n} 件保存',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
+    'まだノートはありません。ノートには覚えておきたいことを、レッスンへのリンク付きで残せます。',
+  'Mostrar a seção "Notas" no PDF e no EPUB': 'PDF と EPUB に「ノート」セクションを表示',
+  'Desligada, as notas continuam guardadas no Caderno.':
+    'オフにしても、ノートはノートブックに保存されたままです。',
+  'Nova nota': '新しいノート',
+  Formatação: '書式',
+  Negrito: '太字',
+  Itálico: '斜体',
+  'Título 1': '見出し 1',
+  'Título 2': '見出し 2',
+  'Título 3': '見出し 3',
+  Lista: 'リスト',
+  'Lista numerada': '番号付きリスト',
+  Checkbox: 'チェックボックス',
+  'Link para': 'リンク先',
+  'Inserir link': 'リンクを挿入',
+  Visualização: 'プレビュー',
+  'Salvar nota': 'ノートを保存',
+  'Voltar às notas': 'ノート一覧に戻る',
+  'Nota salva.': 'ノートを保存しました。',
+  'Nota apagada.': 'ノートを削除しました。',
+  'Apagar a nota?': 'ノートを削除しますか?',
+  'A nota "{titulo}" sai do Caderno na versão nova. O arquivo que você já tem continua com ela.':
+    'ノート「{titulo}」は新しいバージョンのノートブックから消えます。お手元のファイルには残ります。',
+  'Descartar as mudanças?': '変更を破棄しますか?',
+  'A nota tem mudanças que ainda não foram salvas.': 'ノートに保存していない変更があります。',
+  Descartar: '破棄',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
+    'シンプルな Markdown:# 見出し、**太字**、*斜体*、- リスト、1. リスト、- [ ] チェックボックス。リンクはこのノートブックのレッスンとノートだけ。',
 };

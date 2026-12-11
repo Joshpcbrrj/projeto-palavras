@@ -1252,4 +1252,59 @@ export default {
   'Ver no EPUB': 'See in the EPUB',
   'Ver no EPUB · Lição {n}': 'See in the EPUB · Lesson {n}',
   'Lição {n}: seção {total} apagada': 'Lesson {n}: section {total} deleted',
+  // E02: notas pessoais, Markdown e links internos.
+  'Nota {n}': 'Note {n}',
+  'Uma nota do Caderno está incompleta ou corrompida.':
+    'A note in the notebook is incomplete or corrupted.',
+  'A nota passou do limite de 10.000 caracteres.': 'The note is over the 10,000-character limit.',
+  'O Caderno chegou ao limite de 200 notas.': 'The notebook has reached the limit of 200 notes.',
+  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
+    'Broken link: the lesson or note no longer exists in this notebook.',
+  'Esta nota não está no Caderno.': 'This note is not in the notebook.',
+  Notas: 'Notes',
+  'Criada em': 'Created on',
+  'Última edição': 'Last edited',
+  Edições: 'Edits',
+  '{n} (seção desligada)': '{n} (section turned off)',
+  'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    'Note {n}: {blocos} block(s) in a non-Latin script, drawn as an image in the PDF, could not be read.',
+  'A seção de notas estava desligada: as {n} notas guardadas não aparecem nas páginas e não voltam.':
+    'The notes section was turned off: the {n} saved notes do not appear on the pages and are not recovered.',
+  'Nota {n}: não pôde ser lida.': 'Note {n}: could not be read.',
+  'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.':
+    'Note {n}: the last edit date and the number of edits could not be read.',
+  'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
+    'Note {n}: the link to "{destino}" became plain text (its target was not recovered).',
+  'Notas desligadas · {n} guardadas': 'Notes turned off · {n} saved',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
+    'No notes yet. Notes keep whatever you want to remember, with links to the lessons.',
+  'Mostrar a seção "Notas" no PDF e no EPUB': 'Show the "Notes" section in the PDF and EPUB',
+  'Desligada, as notas continuam guardadas no Caderno.':
+    'When it is off, the notes stay saved in the notebook.',
+  'Nova nota': 'New note',
+  Formatação: 'Formatting',
+  Negrito: 'Bold',
+  Itálico: 'Italic',
+  'Título 1': 'Heading 1',
+  'Título 2': 'Heading 2',
+  'Título 3': 'Heading 3',
+  Lista: 'List',
+  'Lista numerada': 'Numbered list',
+  Checkbox: 'Checkbox',
+  'Link para': 'Link to',
+  'Inserir link': 'Insert link',
+  Visualização: 'Preview',
+  'Salvar nota': 'Save note',
+  'Voltar às notas': 'Back to notes',
+  'Nota salva.': 'Note saved.',
+  'Nota apagada.': 'Note deleted.',
+  'Apagar a nota?': 'Delete the note?',
+  'A nota "{titulo}" sai do Caderno na versão nova. O arquivo que você já tem continua com ela.':
+    'The note "{titulo}" leaves the notebook in the new version. The file you already have keeps it.',
+  'Descartar as mudanças?': 'Discard the changes?',
+  'A nota tem mudanças que ainda não foram salvas.':
+    'The note has changes that have not been saved yet.',
+  Descartar: 'Discard',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
+    'Simple Markdown: # heading, **bold**, *italic*, - list, 1. list, - [ ] checkbox. Links only to lessons and notes in this notebook.',
 };

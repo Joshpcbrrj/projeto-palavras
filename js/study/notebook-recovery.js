@@ -32,7 +32,14 @@ import {
   languageVariants,
 } from '../config.js';
 import { isoDate, generateId } from '../core/utils.js';
-import { OUT_OF_STUDY_MARK, REVIEW_MODE_LABEL, REVIEW_MODE_TEXTS } from './notebook-content.js';
+import {
+  NOTES_TEXTS,
+  OUT_OF_STUDY_MARK,
+  REVIEW_MODE_LABEL,
+  REVIEW_MODE_TEXTS,
+} from './notebook-content.js';
+import { toMarkdown } from '../core/markdown.js';
+import { refreshLinks, resolvedTitle } from './internal-links.js';
 import { translate } from '../services/i18n.js';
 import { createPackage } from '../pdf/format.js';
 import { splitForReading } from '../text/extract.js';
@@ -40,6 +47,8 @@ import { detectLanguage } from '../text/language.js';
 import {
   NOTEBOOK_FORMAT,
   MAX_STUDY_DAYS,
+  MAX_NOTES,
+  MAX_NOTE_SIZE,
   NOTEBOOK_VERSION,
   recordBrokenCopy,
   validateNotebook,
@@ -102,6 +111,13 @@ export const LOSSES = Object.freeze({
   reviewMode: 'O modo de revisão do Caderno não pôde ser lido (fica a escada).',
   outOfStudy:
     'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).',
+  noteImages:
+    'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.',
+  notesHidden:
+    'A seção de notas estava desligada: as {n} notas guardadas não aparecem nas páginas e não voltam.',
+  noteUnread: 'Nota {n}: não pôde ser lida.',
+  noteEdits: 'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.',
+  noteLink: 'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).',
 });
 
 const t = (text, language) => translate(text, language);
@@ -127,6 +143,8 @@ export function recoveryLabels(language) {
     type,
   ]);
   const lesson = escape(uppercase(t('Lição 999', language))).replace('999', '(\\d+)');
+  const numbered = (text, transform) =>
+    escape(transform(t(`${text} 999`, language))).replace('999', '(\\d+)');
   const interval = escape(normalize(t(REVIEW_MODE_TEXTS.varios, language))).replace(
     '\\{n\\}',
     '(\\d+)'
@@ -137,6 +155,22 @@ export function recoveryLabels(language) {
     // Entrada do sumário (E01): "Lição N · Modo · título", comparada em maiúsculas.
     tocLesson: new RegExp(`^${lesson} · `, 'u'),
     outOfStudy: uppercase(t(OUT_OF_STUDY_MARK, language)),
+    // Notas (E02): a etiqueta "NOTA N", o rótulo dos links e os campos da linha de datas.
+    notaTag: new RegExp(`^${numbered('Nota', uppercase)}$`, 'u'),
+    noteLink: new RegExp(
+      `^(?:${numbered('Lição', normalize)}|${numbered('Nota', normalize)}) · (.+)$`,
+      'u'
+    ),
+    notas: {
+      secao: normalize(t(NOTES_TEXTS.secao, language)),
+      criadaEm: normalize(t(NOTES_TEXTS.criadaEm, language)),
+      ultimaEdicao: normalize(t(NOTES_TEXTS.ultimaEdicao, language)),
+      edicoes: normalize(t(NOTES_TEXTS.edicoes, language)),
+      desligada: new RegExp(
+        `^${escape(normalize(t(NOTES_TEXTS.desligada, language))).replace('\\{n\\}', '(\\d+)')}$`,
+        'u'
+      ),
+    },
     reviewModes: {
       fixed: new Map([
         [normalize(t(REVIEW_MODE_TEXTS[REVIEW_MODES.LADDER], language)), { modo: 'escada' }],
@@ -200,6 +234,7 @@ export function recoveryLabels(language) {
         ['modoRevisao', REVIEW_MODE_LABEL],
         ['fonte', 'Fonte'],
         ['licenca', 'Licença'],
+        ['notas', NOTES_TEXTS.secao],
       ].map(([key, text]) => [key, normalize(t(text, language))])
     ),
     languages: Object.keys(LANGUAGES).map((code) => [
@@ -308,6 +343,54 @@ export function readOutOfStudy(lines, labels) {
     }
   }
   return current === null ? null : [...numbers];
+}
+
+// --- Notas (E02) -----------------------------------------------------------------------
+
+/** "NOTA 3" → 3, ou null. */
+export function readNoteTag(text, labels) {
+  const match = uppercase(text).match(labels.notaTag);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Rótulo de um link de nota ("Lição 3 · Yesterday", "Nota 2 · Diário") → o destino, o número e
+ * o título lidos, ou null.
+ * @returns {{destino: 'licao'|'nota', numero: number, titulo: string}|null}
+ */
+export function readNoteLink(text, labels) {
+  const match = normalize(text).match(labels.noteLink);
+  if (!match) return null;
+  return match[1]
+    ? { destino: 'licao', numero: Number(match[1]), titulo: match[3] }
+    : { destino: 'nota', numero: Number(match[2]), titulo: match[3] };
+}
+
+/** Texto de um link com o rótulo no fim ("a letra (Lição 2 · Help!)") → o texto e o link. */
+export function splitNoteLink(text, labels) {
+  const match = normalize(text).match(/^(.*?) ?\((.+)\)$/u);
+  const link = match && readNoteLink(match[2], labels);
+  return link ? { texto: match[1], link } : null;
+}
+
+/** Linha "Criada em: … · Última edição: … · Edições: N" de uma nota. */
+export function readNoteMeta(text, labels) {
+  const meta = { dataCriacao: null, dataEdicao: null, edicoes: null };
+  for (const part of normalize(text).split(' · ')) {
+    const created = labeledValue(part, labels.notas.criadaEm);
+    const edited = labeledValue(part, labels.notas.ultimaEdicao);
+    const edits = labeledValue(part, labels.notas.edicoes);
+    if (created !== null) meta.dataCriacao = parseLocalDate(created, labels.idioma);
+    else if (edited !== null) meta.dataEdicao = parseLocalDate(edited, labels.idioma);
+    else if (edits !== null && /^\d+$/.test(edits)) meta.edicoes = Number(edits);
+  }
+  return meta;
+}
+
+/** Valor da linha "Notas" do painel: o total de notas guardadas da seção desligada, ou null. */
+export function readHiddenNotes(value, labels) {
+  const match = normalize(value).match(labels.notas.desligada);
+  return match ? Number(match[1]) : null;
 }
 
 // --- Datas ---------------------------------------------------------------------------
@@ -571,6 +654,62 @@ function lessonPackage(lesson, { idiomaCaderno: notebookLanguage, idiomaInterfac
   });
 }
 
+/** Aplica `change` a cada trecho dos blocos de Markdown de uma nota. */
+function mapSpans(blocks, change) {
+  return blocks.map((block) => {
+    if (block.tipo === 'titulo') return { ...block, trechos: block.trechos.map(change) };
+    if (block.tipo === 'paragrafo') {
+      return { ...block, linhas: block.linhas.map((line) => line.map(change)) };
+    }
+    return {
+      ...block,
+      itens: block.itens.map((item) => ({ ...item, trechos: item.trechos.map(change) })),
+    };
+  });
+}
+
+/**
+ * Notas lidas → notas do Caderno, com ids novos e os links apontando para as lições e notas
+ * recuperadas (pelo número lido no rótulo). O link cujo destino não voltou vira texto.
+ */
+function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage, em, losses }) {
+  const valid = [];
+  for (const note of read) {
+    const title = normalize(note.titulo).slice(0, 200);
+    if (!title || !note.dataCriacao) losses.push(em(LOSSES.noteUnread, { n: note.number }));
+    else valid.push({ note, title, id: generateId() });
+  }
+  const kept = valid.slice(0, MAX_NOTES);
+  const noteIds = new Map(kept.map(({ note, id }) => [note.number, id]));
+  return kept.map(({ note, title, id }) => {
+    const blocks = mapSpans(note.blocos, (span) => {
+      if (!span.link) return span;
+      const { link, ...text } = span;
+      const target = (link.destino === 'licao' ? lessonIds : noteIds).get(link.numero);
+      if (target) {
+        return { ...text, link: { ...link, id: target, titulo: resolvedTitle(link, uiLanguage) } };
+      }
+      losses.push(
+        em(LOSSES.noteLink, { n: note.number, destino: resolvedTitle(link, lossesLanguage) })
+      );
+      return text;
+    });
+    if (note.imagens) losses.push(em(LOSSES.noteImages, { n: note.number, blocos: note.imagens }));
+    const created = note.dataCriacao <= todayDate ? note.dataCriacao : todayDate;
+    const editsRead = Boolean(note.dataEdicao) && Number.isInteger(note.edicoes);
+    if (!editsRead) losses.push(em(LOSSES.noteEdits, { n: note.number }));
+    const edited = note.dataEdicao && note.dataEdicao >= created ? note.dataEdicao : created;
+    return {
+      id,
+      titulo: title,
+      markdown: toMarkdown(blocks).slice(0, MAX_NOTE_SIZE),
+      dataCriacao: created,
+      dataEdicao: edited <= todayDate ? edited : todayDate,
+      edicoes: Number.isInteger(note.edicoes) ? note.edicoes : 0,
+    };
+  });
+}
+
 /** Etapa (índice em `REVIEW_STEPS`) a partir de "N/6"; sem leitura, a primeira. */
 function lessonStep(text) {
   const match = normalize(text).match(/^(\d+)\s*\/\s*(\d+)$/);
@@ -613,6 +752,7 @@ export function buildRecoveredNotebook(
   if (!outOfStudy) losses.push(em(LOSSES.outOfStudy));
 
   const lessons = [];
+  const lessonIds = new Map();
   let items = 0;
   let images = 0;
   for (const lesson of extracted.licoes) {
@@ -647,8 +787,10 @@ export function buildRecoveredNotebook(
       continue;
     }
     items += content.itens?.length || 0;
+    const id = generateId();
+    lessonIds.set(lesson.number, id);
     lessons.push({
-      id: generateId(),
+      id,
       modo: lesson.modo,
       titulo: title,
       dataCriacao: lesson.dataCriacao,
@@ -691,6 +833,17 @@ export function buildRecoveredNotebook(
     losses.push(em(LOSSES.notebookTitle));
   }
   const dataCriacao = extracted.dataCriacao || days[0];
+  // Notas (E02): as da seção desligada não aparecem nas páginas; só a escolha volta.
+  const hidden = extracted.notasDesligadas ?? null;
+  if (hidden) losses.push(em(LOSSES.notesHidden, { n: hidden }));
+  const notes = recoveredNotes(extracted.notas ?? [], {
+    lessonIds,
+    todayDate,
+    uiLanguage,
+    lossesLanguage,
+    em,
+    losses,
+  });
   let notebook = validateNotebook({
     app: APP.id,
     formato: NOTEBOOK_FORMAT,
@@ -708,8 +861,12 @@ export function buildRecoveredNotebook(
     ultimaRevisao: extracted.ultimaRevisao || null,
     diasEstudo: days.filter((day) => day >= (dataCriacao <= todayDate ? dataCriacao : days[0])),
     recuperadoEm: todayDate,
+    ...(hidden !== null ? { notasAtivas: false } : {}),
+    ...(notes.length ? { notas: notes } : {}),
     sessoes: lessons,
   });
+  // Os números dos links podem ter mudado (lição ou nota que não voltou).
+  notebook = refreshLinks(notebook, uiLanguage);
   if (brokenCopy) notebook = recordBrokenCopy(notebook, { hoje: today });
 
   return {

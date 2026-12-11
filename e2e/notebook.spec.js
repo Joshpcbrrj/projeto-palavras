@@ -213,3 +213,64 @@ test('revisão do Caderno: estuda a lição atrasada, conclui e baixa a versão 
   expect(json.sessoes[0].dataRevisao > notebook.sessoes[0].dataRevisao).toBe(true);
   await expect(reviewed.locator('[data-reviewed-badge]')).toHaveCount(0);
 });
+
+test('notas do Caderno: cria com a barra e o link, desliga a seção e baixa a versão nova (E02)', async ({
+  page,
+}) => {
+  const fixture = JSON.parse(
+    readFileSync(new URL('../tests/fixtures/notebook-review-modes.json', import.meta.url), 'utf8')
+  );
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', {
+    nome: 'caderno.json',
+    bytes: Buffer.from(JSON.stringify(fixture)),
+  });
+  const openEntry = page.locator('li.material--notebook').first();
+  await openEntry.getByRole('button', { name: /Notas \(0\)/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Notas' })).toBeVisible();
+  await checkAccessibility(page, 'Notas: lista vazia');
+
+  await dialog.getByRole('button', { name: 'Nova nota' }).click();
+  await dialog.getByLabel('Título', { exact: true }).fill('Diário');
+  const text = dialog.locator('[data-note-markdown]');
+  await text.fill('Hoje revisei ');
+  await text.press('End');
+  await dialog.getByRole('button', { name: 'Inserir link' }).click();
+  await text.press('End');
+  await text.pressSequentially(' muito bom');
+  await text.selectText();
+  await dialog.getByRole('button', { name: 'Negrito' }).click();
+  const modes = dialog.getByRole('group', { name: 'Visualização' });
+  if (await modes.isVisible()) {
+    // Tela estreita: "Ver" troca o texto pela visualização.
+    await modes.getByRole('button', { name: 'Ver' }).click();
+  }
+  const preview = dialog.locator('[data-note-preview]');
+  await expect(preview.locator('a')).toHaveText(`Lição 1 · ${fixture.sessoes[0].titulo}`);
+  await expect(preview.locator('strong').first()).toBeVisible();
+  await checkAccessibility(page, 'Notas: editor');
+  await dialog.getByRole('button', { name: 'Salvar nota' }).click();
+
+  await expect(dialog.locator('[data-note]')).toHaveCount(1);
+  await dialog.getByLabel('Mostrar a seção "Notas" no PDF e no EPUB').uncheck();
+  await checkAccessibility(page, 'Notas: lista');
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+
+  await expect(openEntry.locator('[data-notes-off]')).toHaveText('Notas desligadas · 1 guardadas');
+  await expect(openEntry.locator('[data-edited-badge]')).toBeVisible();
+  const saved = await download(page, () =>
+    openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  const json = JSON.parse(saved.bytes.toString());
+  expect(json.versaoConteudo).toBe(fixture.versaoConteudo + 1);
+  expect(json.notasAtivas).toBe(false);
+  expect(json.notas).toEqual([
+    expect.objectContaining({
+      titulo: 'Diário',
+      markdown: expect.stringContaining(`(#licao:${fixture.sessoes[0].id} "Lição 1 · `),
+      edicoes: 0,
+    }),
+  ]);
+  expect(json.notas[0].markdown).toMatch(/^\*\*Hoje revisei /);
+});
