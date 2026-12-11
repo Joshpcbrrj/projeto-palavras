@@ -79,8 +79,7 @@ const {
   showNewVersion,
 } = await import('../js/ui/notebookActions.js');
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
-const { DEFAULT_CHOICE, downloadFromPanel, notebookDownloadHtml, readChoice } =
-  await import('../js/ui/notebookDownload.js');
+const { downloadFromPanel, notebookDownloadHtml } = await import('../js/ui/notebookDownload.js');
 const { baseLanguageByName, parseLocalDate, recoveryLabels } =
   await import('../js/study/notebook-recovery.js');
 const { notebookLanguageName } = await import('../js/study/notebook-content.js');
@@ -715,9 +714,6 @@ describe('interface: criar, incrementar e baixar', () => {
         ...libs,
       },
     });
-    const dashboard = dialog.querySelector('[data-notebook-download]');
-    dashboard.querySelector('input[value="epub"]').checked = true;
-    dashboard.dispatchEvent(new Event('change', { bubbles: true }));
     dialog.querySelector('[data-download="epub"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const files = fflate.unzipSync(new Uint8Array(await downloadedFiles[0].blob.arrayBuffer()));
@@ -738,9 +734,6 @@ describe('interface: criar, incrementar e baixar', () => {
         },
       },
     });
-    const dashboard = dialog.querySelector('[data-notebook-download]');
-    dashboard.querySelector('input[value="epub"]').checked = true;
-    dashboard.dispatchEvent(new Event('change', { bubbles: true }));
     dialog.querySelector('[data-download="pdf"]').click();
     await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith('jsPDF indisponível'));
     dialog.querySelector('[data-download="json"]').click();
@@ -771,9 +764,6 @@ describe('interface: criar, incrementar e baixar', () => {
         }),
       },
     });
-    const dashboard = dialog.querySelector('[data-notebook-download]');
-    dashboard.querySelector('input[value="epub"]').checked = true;
-    dashboard.dispatchEvent(new Event('change', { bubbles: true }));
     dialog.querySelector('[data-download="epub"]').click();
     await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith('EPUB falhou'));
     dialog.querySelector('[data-download="pdf"]').click();
@@ -1042,20 +1032,12 @@ describe('valores de borda dos módulos do Caderno', () => {
   });
 
   describe('painel de download', () => {
-    const dashboardWith = (choice) => {
+    const dashboardWith = () => {
       const div = document.createElement('div');
-      render(div, notebookDownloadHtml('borda', choice));
+      render(div, notebookDownloadHtml('borda'));
       document.body.append(div);
       return div.querySelector('[data-notebook-download]');
     };
-
-    test('"só o Caderno" já começa com o aviso; sem jeito marcado vale o padrão', () => {
-      const dashboard = dashboardWith({ option: SAVE_OPTIONS.NOTEBOOK_ONLY, formats: ['pdf'] });
-      expect(dashboard.querySelector('[data-separate-notice]').hidden).toBe(false);
-      dashboard.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
-      expect(readChoice(dashboard).option).toBe(DEFAULT_CHOICE.option);
-      dashboard.parentElement.remove();
-    });
 
     test('avisos do arquivo viram toasts; erro sem mensagem usa o texto padrão', async () => {
       const notebook = createNotebookFromMaterial(material(), {
@@ -1063,7 +1045,7 @@ describe('valores de borda dos módulos do Caderno', () => {
         hoje: YESTERDAY,
       });
       const withCover = validateNotebook({ ...notebook, imagemCapa: CORRUPT_COVER });
-      const dashboard = dashboardWith(DEFAULT_CHOICE);
+      const dashboard = dashboardWith();
       const button = dashboard.querySelector('[data-download="pdf"]');
       const download = vi.fn();
       const ok = await downloadFromPanel(dashboard, button, withCover, {

@@ -919,12 +919,18 @@ export default {
   'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
     'バージョン {n} の JSON が開かれていません。最新のバージョンを復習するには開いてください。',
   'Baixar arquivos do Caderno': 'ノートのファイルをダウンロード',
-  'Como guardar': '保存のしかた',
-  'JSON e Caderno leve, separados (recomendado)': 'JSON と軽量版ノートを別々に（おすすめ）',
-  'Só o Caderno completo': '完全版のノートのみ',
-  'Formatos do Caderno': 'ノートの形式',
+  'Salvar meu Caderno': 'ノートを保存',
+  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
+    'このファイルがあなたのノートです。続きをするために保管してください。',
+  'Versão para ler ou imprimir': '読む・印刷する用のファイル',
+  'Caderno completo': '完全版のノート',
+  'PDF completo': '完全版の PDF',
+  'EPUB completo': '完全版の EPUB',
+  'O JSON, o PDF e o EPUB leves num arquivo só.':
+    'JSON と軽量版の PDF・EPUB をひとつのファイルに。',
+  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
+    'JSON なしで完全版ノートが送られました。「ノートを保存」で JSON を別に保管してください。',
   'Baixar tudo (ZIP)': 'すべてダウンロード（ZIP）',
-  'Baixar JSON': 'JSON をダウンロード',
   'Baixar PDF': 'PDF をダウンロード',
   'Baixar EPUB': 'EPUB をダウンロード',
   'Escolha pelo menos um formato do Caderno.': 'ノートの形式を少なくとも 1 つ選んでください。',
@@ -1011,13 +1017,9 @@ export default {
   'Lendo o Caderno…': 'ノートを読み込んでいます…',
   'Envie o JSON, o PDF ou o EPUB do Caderno.':
     'ノートの JSON、PDF、EPUB のいずれかを送ってください。',
-  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
-    'JSON なしで完全版ノートが送られました。安全性を高めファイルを小さくするため、ノートと JSON を別々にダウンロードしてください。ダウンロードではこの方法が選択されています。',
   'Caderno pronto para baixar': 'ノートのダウンロード準備ができました',
   'Caderno criado.': 'ノートを作成しました。',
   'Lição adicionada ao Caderno.': 'レッスンをノートに追加しました。',
-  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
-    'JSON はメインのファイルで、常にダウンロードできます。PDF、EPUB、またはその両方も選べます。',
   'O idioma de uma lição não é o idioma do Caderno.':
     'レッスンの言語がノートの言語と一致しません。',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':

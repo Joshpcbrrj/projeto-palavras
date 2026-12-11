@@ -41,11 +41,7 @@ import {
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
 import { OUT_OF_STUDY_MARK } from '../study/notebook-content.js';
-import {
-  updateDownloadPanel,
-  downloadFromPanel,
-  notebookDownloadHtml,
-} from './notebookDownload.js';
+import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { openDialog, confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
 
@@ -76,7 +72,7 @@ export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
   lendo: 'Lendo o Caderno…',
   withoutFile: 'Envie o JSON, o PDF ou o EPUB do Caderno.',
   fullWithoutJson:
-    'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.',
+    'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.',
   pronto: 'Caderno pronto para baixar',
   created: 'Caderno criado.',
   lessonAdded: 'Lição adicionada ao Caderno.',
@@ -84,8 +80,6 @@ export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
   versao: 'Versão do conteúdo',
   idioma: 'Idioma',
   status: 'Status do caderno',
-  downloadHelp:
-    'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.',
 });
 
 const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
@@ -508,8 +502,8 @@ function repeatedSummaryHtml(summary) {
 
 /**
  * Versão nova do Caderno para download (P5g): status do caderno, o aviso de revisões
- * pendentes (quando há lições atrasadas ou para hoje), as lições e o painel de download do
- * Prompt 10, aberto, com o JSON sempre oferecido. Todos os arquivos usam o mesmo momento
+ * pendentes (quando há lições atrasadas ou para hoje), as lições e o painel de download
+ * (Prompts 10 e 21), aberto, com "Salvar meu Caderno" (o JSON) como ação principal. Todos os arquivos usam o mesmo momento
  * (nome-base) e a mesma versão (`notebookForDownload`, que consome o aviso da cópia
  * quebrada uma vez). O PDF e o EPUB levam o `evento`: a lição nova (padrão) ou a lição
  * editada (Prompt 13).
@@ -545,8 +539,7 @@ export function showNewVersion(
         ${repeatedSummaryHtml(state.repetidas)}
         <p class="field__label">${t.licoes}</p>
         ${lessonListHtml(notebook)}
-        <p class="field__help">${t.downloadHelp}</p>
-        ${notebookDownloadHtml('novo', undefined, {
+        ${notebookDownloadHtml('novo', {
           avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
           openEntry: true,
         })}
@@ -560,7 +553,6 @@ export function showNewVersion(
         if (link) goToLesson(link);
       });
       const dashboard = dialog.querySelector('[data-notebook-download]');
-      dashboard.addEventListener('change', () => updateDownloadPanel(dashboard));
       dashboard.addEventListener('click', (e) => {
         const button = e.target.closest('[data-download]');
         if (!button) return;

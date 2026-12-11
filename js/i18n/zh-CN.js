@@ -867,12 +867,17 @@ export default {
   'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
     '版本 {n} 的 JSON 未打开：请打开它以复习最新版本。',
   'Baixar arquivos do Caderno': '下载笔记本文件',
-  'Como guardar': '保存方式',
-  'JSON e Caderno leve, separados (recomendado)': 'JSON 和轻量版笔记本，分开保存（推荐）',
-  'Só o Caderno completo': '仅完整版笔记本',
-  'Formatos do Caderno': '笔记本格式',
+  'Salvar meu Caderno': '保存我的笔记本',
+  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
+    '这个文件就是你的笔记本。请保存好，以便以后继续。',
+  'Versão para ler ou imprimir': '用于阅读或打印的版本',
+  'Caderno completo': '完整版笔记本',
+  'PDF completo': '完整版 PDF',
+  'EPUB completo': '完整版 EPUB',
+  'O JSON, o PDF e o EPUB leves num arquivo só.': 'JSON 以及轻量版 PDF 和 EPUB，打包在一个文件里。',
+  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
+    '你发送了完整笔记本，但没有 JSON。请用「保存我的笔记本」单独保存 JSON。',
   'Baixar tudo (ZIP)': '全部下载（ZIP）',
-  'Baixar JSON': '下载 JSON',
   'Baixar PDF': '下载 PDF',
   'Baixar EPUB': '下载 EPUB',
   'Escolha pelo menos um formato do Caderno.': '请至少选择一种笔记本格式。',
@@ -952,13 +957,9 @@ export default {
   'Escolher o JSON deste Caderno': '选择此笔记本的 JSON',
   'Lendo o Caderno…': '正在读取笔记本…',
   'Envie o JSON, o PDF ou o EPUB do Caderno.': '请发送笔记本的 JSON、PDF 或 EPUB。',
-  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
-    '你发送了完整笔记本，但没有 JSON。为了更安全、文件更小，请分别下载笔记本和 JSON：下载中已选中此方式。',
   'Caderno pronto para baixar': '笔记本已可下载',
   'Caderno criado.': '笔记本已创建。',
   'Lição adicionada ao Caderno.': '课程已添加到笔记本。',
-  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
-    'JSON 是主文件，始终提供下载。你也可以选择 PDF、EPUB 或两者。',
   'O idioma de uma lição não é o idioma do Caderno.': '某一课的语言不是笔记本的语言。',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
     '此材料是{material}，此笔记本是{caderno}。请为它创建另一个笔记本。',

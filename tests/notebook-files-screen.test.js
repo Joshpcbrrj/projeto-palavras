@@ -12,6 +12,12 @@ vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   getFflate: async () => fflate,
 }));
 
+// O ZIP de "Baixar tudo" leva o PDF leve: o jsPDF vem do pacote, sem a CDN.
+vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getJsPdf: async () => (await import('jspdf')).jsPDF,
+}));
+
 const downloadedFiles = vi.hoisted(() => []);
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -27,6 +33,7 @@ const { readNotebookMarker } = await import('../js/study/notebook-copy.js');
 const { generateNotebookEpub } = await import('../js/epub/notebook.js');
 const { createPackage } = await import('../js/pdf/format.js');
 const { toast } = await import('../js/ui/toast.js');
+const { showNewVersion } = await import('../js/ui/notebookActions.js');
 const { translate } = await import('../js/services/i18n.js');
 const { fullEpubCopy } = await import('./helpers/notebook-copy.js');
 
@@ -61,12 +68,6 @@ function choose(selector, files) {
 const openedCount = (n = 1) => vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(n));
 const text = () => root.textContent.replace(/\s+/g, ' ');
 const dashboard = () => root.querySelector('[data-notebook-download]');
-
-function mark(selector, marked = true) {
-  const field = dashboard().querySelector(selector);
-  field.checked = marked;
-  field.dispatchEvent(new Event('change', { bubbles: true }));
-}
 
 const panelButtons = () =>
   [...dashboard().querySelectorAll('[data-download]')].map((b) => b.dataset.download);
@@ -158,56 +159,54 @@ describe('com Caderno', () => {
     expect(root.querySelector('.notebook-reminder')).not.toBeNull();
   });
 
-  test('painel de download: separados por padrão, aviso só ao escolher só o Caderno', async () => {
+  test('o card usa o mesmo painel da versão nova: JSON em destaque e o resto abaixo', async () => {
     choose('#filesInput', [jsonFile(v2)]);
     await openedCount();
     expect(root.querySelector('[data-separate-offer]')).toBeNull();
-    const notice = dashboard().querySelector('[data-separate-notice]');
-    expect(notice.hidden).toBe(true);
-    expect(panelButtons()).toEqual(['zip', 'json', 'pdf']);
+    // Recolhido no card, para não pesar; o aviso dos dois jeitos só em "Mais opções".
+    expect(dashboard().open).toBe(false);
+    expect(dashboard().querySelector('[data-download-more]').open).toBe(false);
+    expect(panelButtons()).toEqual(['json', 'pdf', 'epub', 'pdf', 'epub', 'zip']);
+    expect(dashboard().querySelector('.btn--primary').dataset.download).toBe('json');
 
-    mark('input[value="so-caderno"]');
-    expect(notice.hidden).toBe(false);
-    expect(notice.textContent).toContain(NOTEBOOK_FILE_TEXTS.separados);
-    // O JSON puro continua com botão próprio no "só o Caderno" (Decisão 21h).
-    expect(panelButtons()).toEqual(['zip', 'json', 'pdf']);
-
-    mark('input[value="pdf"]', false);
-    expect(panelButtons()).toEqual(['json']);
-    expect(dashboard().textContent).toContain('Escolha pelo menos um formato do Caderno.');
-
-    mark('input[value="separados"]');
-    expect(notice.hidden).toBe(true);
-    expect(panelButtons()).toEqual(['zip', 'json']);
+    // Mesmo painel em todos os fluxos: o diálogo da versão nova tem os mesmos botões.
+    const { dialogo: dialog } = showNewVersion(v2, { hoje: new Date(2026, 11, 5) });
+    const structure = (panel) =>
+      [...panel.querySelectorAll('[data-download]')].map(
+        (b) => `${b.dataset.download}:${b.dataset.option || ''}:${b.className}`
+      );
+    expect(structure(dialog.querySelector('[data-notebook-download]'))).toEqual(
+      structure(dashboard())
+    );
+    dialog.querySelector('[data-close]').click();
   });
 
-  test('"Baixar tudo (ZIP)" e o botão por arquivo usam o mesmo nome-base', async () => {
+  test('"Salvar meu Caderno", a versão para ler e o ZIP usam o mesmo nome-base', async () => {
     choose('#filesInput', [jsonFile(v2)]);
     await openedCount();
-    mark('input[value="pdf"]', false);
-    mark('input[value="epub"]');
     dashboard().querySelector('[data-download="zip"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
-    dashboard().querySelector('[data-download="json"]').click();
+    dashboard().querySelector('[data-download-main] [data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
-
-    const [zip, json] = downloadedFiles;
-    // No "só o Caderno", o ZIP leva só o Caderno completo, e o JSON tem botão próprio.
-    mark('input[value="so-caderno"]');
-    dashboard().querySelector('[data-download="zip"]').click();
+    dashboard().querySelector('[data-download-read] [data-download="epub"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(3));
-    dashboard().querySelector('[data-download="json"]').click();
+    dashboard().querySelector('[data-download-full] [data-download="epub"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(4));
-    const notebookOnly = fflate.unzipSync(
-      new Uint8Array(await downloadedFiles[2].blob.arrayBuffer())
-    );
-    expect(Object.keys(notebookOnly).map((n) => n.split('.').pop())).toEqual(['epub']);
-    expect(downloadedFiles[3].nome.endsWith('.json')).toBe(true);
 
+    const [zip, json, light, full] = downloadedFiles;
     const base = zip.nome.replace(/\.zip$/, '');
     expect(json.nome).toBe(`${base}.json`);
+    expect([light.nome, full.nome]).toEqual([`${base}.epub`, `${base}.epub`]);
     const content = fflate.unzipSync(new Uint8Array(await zip.blob.arrayBuffer()));
-    expect(Object.keys(content)).toEqual([`${base}.json`, `${base}.epub`]);
+    expect(Object.keys(content)).toEqual([`${base}.json`, `${base}.pdf`, `${base}.epub`]);
+    const mode = async (file) =>
+      readNotebookMarker(
+        new TextDecoder().decode(
+          fflate.unzipSync(new Uint8Array(await file.blob.arrayBuffer()))['OEBPS/content.opf']
+        )
+      ).modo;
+    expect(await mode(light)).toBe('leve');
+    expect(await mode(full)).toBe('completo');
     expect(toast.sucesso).toHaveBeenCalledWith(`Arquivo baixado: ${zip.nome}`);
   });
 
@@ -260,12 +259,10 @@ describe('com Caderno', () => {
       'Há arquivos deste Caderno com versões diferentes. O mais recente é "a.pdf", versão 3.',
       'O JSON da versão 3 não está aberto: abra-o para revisar a versão mais recente.',
       'Baixar arquivos do Caderno',
-      'Como guardar',
-      'JSON e Caderno leve, separados (recomendado)',
-      'Só o Caderno completo',
-      'Formatos do Caderno',
+      'Salvar meu Caderno',
+      'Versão para ler ou imprimir',
+      'Caderno completo',
       'Baixar tudo (ZIP)',
-      'Baixar JSON',
       'Baixar PDF',
       'Baixar EPUB',
       'Escolha pelo menos um formato do Caderno.',

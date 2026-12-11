@@ -13,13 +13,11 @@ import {
   NOTEBOOK_FORMATS,
   SAVE_OPTIONS,
   filesForOption,
-  buttonsForOption,
   downloadNotebookFile,
   downloadNotebookZip,
   generateNotebookFile,
   generateNotebookZip,
   modeForOption,
-  needsSeparateFilesNotice,
 } from '../js/services/notebook-files.js';
 import { createNotebook, validateNotebook } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES, readNotebookMarker } from '../js/study/notebook-copy.js';
@@ -53,22 +51,7 @@ describe('escolha dos arquivos', () => {
     expect(filesForOption({ option: NOTEBOOK_ONLY, formats: [] })).toEqual([]);
   });
 
-  test('o JSON puro tem botão próprio nos dois jeitos (Decisão 21h)', () => {
-    expect(buttonsForOption({ option: NOTEBOOK_ONLY, formats: both })).toEqual([
-      'json',
-      'pdf',
-      'epub',
-    ]);
-    expect(buttonsForOption({ option: NOTEBOOK_ONLY, formats: [] })).toEqual(['json']);
-    expect(buttonsForOption({ option: SEPARATE, formats: [NOTEBOOK_FORMATS.EPUB] })).toEqual([
-      'json',
-      'epub',
-    ]);
-  });
-
-  test('o aviso de baixar separados aparece só quando a escolha é só o Caderno', () => {
-    expect(needsSeparateFilesNotice(NOTEBOOK_ONLY)).toBe(true);
-    expect(needsSeparateFilesNotice(SEPARATE)).toBe(false);
+  test('modo do PDF e do EPUB: completo só no "só o Caderno"', () => {
     expect(modeForOption(NOTEBOOK_ONLY)).toBe(NOTEBOOK_MODES.FULL);
     expect(modeForOption(SEPARATE)).toBe(NOTEBOOK_MODES.LIGHT);
   });

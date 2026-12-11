@@ -12,7 +12,6 @@ import {
   openNotebookSummary,
   downloadVersion,
 } from '../js/study/open-notebooks.js';
-import { notebookChange } from '../js/ui/openNotebooks.js';
 
 const notebook = { id: 'c1', versaoConteudo: 3 };
 const json = {
@@ -167,14 +166,5 @@ describe('registerOpenNotebook: dois Cadernos abertos', () => {
     const after = registerOpenNotebook(before, light());
     expect(after.notebooks[0].arquivos.map((a) => a.fileName)).toContain('c.pdf');
     expect(after.notebooks[1]).toBe(before.notebooks[1]);
-  });
-});
-
-describe('notebookChange', () => {
-  test('mudança fora do painel de download não mexe em nada', () => {
-    document.body.innerHTML = '<label><input type="checkbox" id="fora"></label>';
-    const before = document.body.innerHTML;
-    notebookChange(document.getElementById('fora'));
-    expect(document.body.innerHTML).toBe(before);
   });
 });

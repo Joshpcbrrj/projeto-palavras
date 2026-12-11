@@ -580,9 +580,6 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     last().querySelector('[data-new-items]').value = 'bus';
     last().querySelector('[data-save-edit]').click();
     const version = last();
-    const dashboard = version.querySelector('[data-notebook-download]');
-    dashboard.querySelector('input[value="epub"]').checked = true;
-    dashboard.dispatchEvent(new Event('change', { bubbles: true }));
     version.querySelector('[data-download="epub"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const files = fflate.unzipSync(new Uint8Array(await downloadedFiles[0].blob.arrayBuffer()));
