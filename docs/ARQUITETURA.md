@@ -21,6 +21,8 @@ index.html
                                  ├── study/notebook-copy.js → Caderno leve ou completo (cópia e soma)
                                  ├── study/notebook-material.js → criar, converter e incrementar a partir de um material
                                  ├── study/notebook-edit.js → editar uma lição do Caderno
+                                 ├── study/notebook-items.js → campos por item alinhados (editar, apagar, mover)
+                                 ├── study/notebook-manage.js → operações do Gerenciar Caderno e "Desfazer"
                                  ├── study/notebook-repeated.js → palavras repetidas entre lições
                                  ├── study/review-mode.js → modo de revisão do Caderno e "Estudar esta lição"
                                  ├── study/lesson-review.js → revisão de uma lição e versão nova do Caderno

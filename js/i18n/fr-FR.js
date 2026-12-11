@@ -1136,4 +1136,26 @@ export default {
   'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
     'Utilisez « Terminer la révision » pour enregistrer le résultat de cette leçon dans le cahier.',
   'O Caderno desta revisão não está mais aberto.': 'Le cahier de cette révision n’est plus ouvert.',
+  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
+    'Le cahier doit avoir au moins une leçon. C’est la dernière et elle ne peut pas être supprimée.',
+  'Esta posição não existe no Caderno.': 'Cette position n’existe pas dans le cahier.',
+  'A ordem dos parágrafos de um texto não muda.':
+    'L’ordre des paragraphes d’un texte ne change pas.',
+  'O título do Caderno pode ter até 200 caracteres.':
+    'Le titre du cahier peut avoir jusqu’à 200 caractères.',
+  'Escolha "Entendi" ou "Revisar".': 'Choisissez « J’ai compris » ou « Réviser ».',
+  '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
+    '« J’ai compris » et « Réviser » par élément valent pour Mots et Phrases. Dans le texte, marquez les passages.',
+  'Marcar trechos vale só para lições de Texto.':
+    'Marquer des passages ne vaut que pour les leçons de Texte.',
+  'Este trecho não está no texto da lição.': 'Ce passage n’est pas dans le texte de la leçon.',
+  'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
+    'Choisissez l’échelle, un intervalle fixe de 1 à 360 jours ou aucune révision.',
+  'Informe se a lição entra no estudo (sim ou não).':
+    'Indiquez si la leçon fait partie de l’étude (oui ou non).',
+  'Esta página não está no mapa da lição.': 'Cette page n’est pas dans le plan de la leçon.',
+  'Esta página não tem itens da lição para apagar.':
+    'Cette page n’a aucun élément de la leçon à supprimer.',
+  'A data já passou: a lição fica com a revisão atrasada.':
+    'La date est déjà passée : la révision de la leçon sera en retard.',
 };

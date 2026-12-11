@@ -173,6 +173,33 @@ export function splitForReading(text, { idioma: language, maxCharacters = 220 } 
   return passages;
 }
 
+/**
+ * Parágrafos de um texto: cada linha com conteúdo (títulos de seção incluídos), na ordem do
+ * texto. É o "item" de uma lição de Texto no Gerenciar Caderno (Prompt 24). Como os trechos
+ * de `splitForReading` nunca atravessam uma linha, cada trecho pertence a um só parágrafo.
+ * @returns {{linha: number, inicio: number, fim: number}[]} `linha` é o índice da linha no
+ *   texto (separado por `\n`); `inicio` e `fim`, a posição no texto original
+ */
+export function textParagraphs(text) {
+  const paragraphs = [];
+  let start = 0;
+  String(text ?? '')
+    .split('\n')
+    .forEach((line, index) => {
+      if (line.trim()) paragraphs.push({ linha: index, inicio: start, fim: start + line.length });
+      start += line.length + 1;
+    });
+  return paragraphs;
+}
+
+/** Índice do parágrafo de cada trecho de leitura (`-1` se o trecho não cair em nenhum). */
+export function passageParagraphs(text, passages) {
+  const paragraphs = textParagraphs(text);
+  return passages.map((passage) =>
+    paragraphs.findIndex((p) => passage.inicio >= p.inicio && passage.inicio < p.fim)
+  );
+}
+
 function breakLong(text, max) {
   if (text.length <= max) return [{ texto: text, inicio: 0 }];
   const parts = [];

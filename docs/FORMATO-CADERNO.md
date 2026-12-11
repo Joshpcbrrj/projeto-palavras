@@ -93,7 +93,7 @@ A montagem dos dados (`buildNotebookContent`) é a mesma nos dois formatos, ent�
 
 No PDF, a numeração "Página X de N" é aplicada depois da geração completa, e o texto em latim continua selecionável. Russo, japonês, chinês e coreano são desenhados como imagem pelas fontes do sistema (`js/pdf/raster.js`), como nos PDFs avulsos; os dados exatos ficam no JSON (e na cópia do Caderno completo). A identificação visível do painel é só latina e continua texto em qualquer idioma. O EPUB guarda todo o texto em XHTML, com `xml:lang` de cada lição.
 
-`generateNotebookDocument` também devolve o mapa de páginas de cada lição (`{ id, numero, inicio, fim }`), que o Gerenciar Caderno (fase P8) vai usar.
+`generateNotebookDocument` também devolve, para cada lição, a página de início e de fim no PDF e o mapa de páginas da lição (ver "Gerenciar Caderno").
 
 O nome dos arquivos é `caderno_<título>_<AAAA-MM-DD>_<HHhMM>.pdf` ou `.epub` (`notebookBaseName`).
 
@@ -277,6 +277,51 @@ A versão nova abre no mesmo diálogo de download de P5g. Se houver lições atr
 
 O arquivo enviado nunca é alterado. O formato também não muda: a edição só usa campos que já existem.
 
+## Campos por item
+
+Numa lição de Palavras ou Frases, o pacote guarda listas paralelas a `itens`, na mesma ordem: `traducao`, `contextos` (só Palavras), `significados`, `notas`, `progresso` e `favoritos`. A lista única desses campos é `ITEM_FIELDS`, em `js/pdf/format.js`, com o valor de um item sem dado (`''`, `null` no progresso e `false` nos favoritos). Editar, apagar, mover e combinar itens percorrem só essa lista (`js/study/notebook-items.js`): todas as listas continuam alinhadas, e um campo novo por item (a fonética dos Prompts 28 e 29) entra só nela.
+
+## Gerenciar Caderno (Prompt 24, fase P8a)
+
+As operações do Gerenciar ficam em `js/study/notebook-manage.js`, sem tela; as telas chegam nos Prompts 25 (PDF) e 26 (EPUB). Cada operação recebe um Caderno e devolve um Caderno novo, validado, sem mudar o original. Nenhuma mexe em `versaoConteudo`, `dataAtualizacao` ou `diasEstudo`: o Gerenciar não conta como dia de estudo (Decisão 9), e a versão nova sai uma vez por download, com `newNotebookVersion`. As operações mantêm os campos opcionais (`copiaQuebradaEm`, `avisosCopiaQuebrada`, `recuperadoEm`, `revisao` e `estudar`) e não trocam o idioma do Caderno nem a variante das lições (Decisão 22).
+
+| Operação                                      | O que faz                                                                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `removeLesson(caderno, id)`                   | Apaga a lição. A última é recusada ("O Caderno precisa ter pelo menos uma lição…").                                                                  |
+| `removeItems(caderno, id, indices)`           | Apaga itens: palavras, frases ou parágrafos de um texto. A lição precisa manter ao menos um.                                                         |
+| `moveLesson(caderno, id, posicao)`            | Muda a posição da lição (a partir de 0).                                                                                                             |
+| `moveItem(caderno, id, de, para)`             | Muda a posição de um item, com todos os campos dele. Em Texto, a ordem dos parágrafos não muda.                                                      |
+| `renameNotebook(caderno, titulo)`             | Troca o título (Decisão 44). Vazio ou com mais de 200 caracteres é recusado. O nome dos arquivos baixados acompanha.                                 |
+| `setReviewDate(caderno, id, data)`            | Muda a `dataRevisao` (`AAAA-MM-DD` válida), sem mudar a etapa. Data no passado é aceita; `reviewDateNotice` dá o aviso de que a lição fica atrasada. |
+| `setItemLevel(caderno, id, indices, nivel)`   | Marca itens como "Entendi" (`forte`) ou "Revisar" (`fraca`) no `progresso`, um ou vários de uma vez, mantendo as datas. Só Palavras e Frases.        |
+| `setTextMarks(caderno, id, trechos, marcado)` | Marca ou desmarca trechos "Revisar" (`marcacoesTexto`) de um texto, pelo índice do trecho de leitura.                                                |
+| `setReviewMode(caderno, modo)`                | Troca o modo de revisão (escada, intervalo de 1 a 360 dias ou nenhum). A escada tira o campo `revisao`. Nenhuma data é apagada (Decisão 53d).        |
+| `setLessonStudy(caderno, id, estudar)`        | Marca ou desmarca "Estudar esta lição". Marcada tira o campo `estudar`. As datas e a etapa ficam.                                                    |
+| `removePage(caderno, mapa, id, pagina)`       | "Apagar página": apaga os itens da página pelo mapa de páginas. As páginas da tradução e dos favoritos não têm itens próprios.                       |
+
+O status do caderno, a situação das revisões, o sumário e as palavras repetidas são calculados na hora a partir do Caderno, então já saem certos depois de cada operação. Apagar a lição de origem de uma palavra repetida faz o link passar para a próxima lição mais antiga.
+
+**Parágrafos de um texto:** numa lição de Texto, o item é o parágrafo, ou seja, cada linha com conteúdo, com os títulos de seção incluídos (`textParagraphs`, em `js/text/extract.js`). Os trechos de leitura nunca atravessam uma linha. Ao apagar parágrafos, cada trecho que fica é ligado ao mesmo trecho no texto antigo (mesma linha, mesma posição e mesmo texto), e as marcações "Revisar" e a tradução alinhada passam para a posição nova; as do parágrafo apagado saem junto. O parágrafo apagado leva a linha em branco que o separava do seguinte (ou do anterior, no fim). A tradução corrida (`traducao` em texto) perde os mesmos parágrafos quando tem o mesmo número de parágrafos do texto; se não tiver, fica como está.
+
+**"Desfazer":** `startHistory`, `pushHistory`, `undoHistory` e `canUndo` guardam a sequência de Cadernos em memória, até 50 passos. Nada é salvo no site.
+
+### Mapa de páginas
+
+`notebookPageMap(caderno, { jsPDF, rasterize, idiomaInterface })`, em `js/pdf/notebook.js`, diz que itens aparecem em cada página de cada lição do PDF do Caderno:
+
+```json
+[{ "id": "…", "numero": 1, "paginas": [
+  { "pagina": 1, "secao": "itens", "itens": [0, 1, 2] },
+  { "pagina": 2, "secao": "favoritos", "itens": [] },
+  { "pagina": 3, "secao": "traducao", "itens": [] }
+] }]
+```
+
+- As páginas são contadas a partir do início de cada lição, e não pela posição no PDF: o painel, o calendário e o sumário mudam de tamanho (no Caderno completo, a seção "Arquivos do Caderno" tem mais texto) e não mudam o mapa. O mapa é o mesmo no Caderno leve e no completo.
+- Os itens são os índices de `itens` (Palavras e Frases) ou dos parágrafos (Texto). Um parágrafo longo que passa de uma página para a outra aparece nas duas. Num texto com tradução alinhada, o parágrafo aparece nas páginas dos trechos dele.
+- As páginas dos favoritos e da tradução ficam sem itens, com a `secao`.
+- O mapa depende do desenho: do Caderno, do idioma da interface (os rótulos mudam a altura dos itens) e do rasterizador da escrita não latina, que usa as fontes do aparelho. A numeração muda quando o idioma ou as opções mudam (Decisão 21); depois dos Prompts 29 e 30, também com a fonética e a escrita do japonês. O EPUB (Prompt 26) usa o mesmo mapa, calculado com os mesmos parâmetros, e mostra cada página como seção numerada.
+
 ## Reabrir
 
 A tela Revisar reconhece o Caderno pelo marcador (PDF e EPUB, cada um na sua área) ou por `formato: "caderno"` (JSON) e o mostra numa lista própria (o Caderno leve sozinho aparece "Aguardando o JSON"; ver "Cópia embutida"), "Cadernos abertos", separada dos materiais avulsos: título, número de lições, versão do conteúdo, idioma, arquivo e a próxima revisão. Cada Caderno mostra também, calculados com a data de hoje (e não com a data em que o arquivo foi gerado): "Hoje você precisa revisar X lições", com as atrasadas incluídas ("3 lições, 1 delas atrasada"), ou "Hoje não tem nada para revisar"; a sequência atual, o recorde e o status do caderno. Logo abaixo, sempre visível enquanto o Caderno está aberto, fica o calendário de estudo (P9c), com as mesmas 12 semanas do PDF e do EPUB calculadas com a data de hoje, e "Próxima revisão: <data>" (a mesma regra do card e do painel: a data mais próxima entre as lições na revisão, mesmo atrasada ou de hoje). Cada dia tem um rótulo para leitores de tela ("quinta-feira, 3 de dezembro de 2026: estudou" ou "não estudou"; hoje com `aria-current="date"`), o calendário usa os tokens de `css/base.css` (tema escuro) e cabe na largura do celular. Os textos do calendário já saem no idioma da interface e o bloco é redesenhado quando o idioma muda. Cada lição tem os botões "Editar" e "Revisar" (ver "Revisar uma lição"). Abrir o mesmo Caderno de novo (mesmo `id`) substitui o anterior na lista.
@@ -397,7 +442,7 @@ Dois campos opcionais, com as regras puras em [`js/study/review-mode.js`](../js/
 - **Datas guardadas** (Decisão 53d): trocar o modo ou desmarcar a lição não apaga `dataRevisao` nem `etapaRevisao`. Marcada de novo, a lição volta de onde parou; no modo novo, a regra vale a partir da próxima revisão.
 - **No PDF e no EPUB:** a linha "Modo de revisão" no painel ("Escada", "A cada N dias", "A cada 1 dia" ou "Sem revisão") e a marca "Fora do estudo" no sumário, só nas lições com `estudar: false`. No app, a mesma linha fica no painel do card, e a marca na lista de lições.
 - **Recuperação pelas páginas:** o modo volta pela linha do painel (`readReviewMode`), e o `estudar: false` pela marca do sumário (`readOutOfStudy`). Os padrões (escada e `estudar` ausente) voltam sem o campo, com o mesmo sentido. Sem a linha ou sem as entradas do sumário (arquivo anterior à 3.28.0 ou alterado fora do app), valem os padrões, e a lista de perdas avisa (`LOSSES.reviewMode` e `LOSSES.outOfStudy`).
-- **Ainda não há controle no app** para escolher o modo ou desmarcar a lição (Decisão 53e): escolher ao criar fica para a E03, e trocar no Gerenciar para os Prompts 24 a 26. O Caderno de teste com o intervalo e lições desmarcadas está em `tests/fixtures/notebook-review-modes.json`.
+- **Ainda não há controle no app** para escolher o modo ou desmarcar a lição (Decisão 53e): escolher ao criar fica para a E03, e trocar no Gerenciar para as telas dos Prompts 25 e 26, sobre as operações `setReviewMode` e `setLessonStudy` (Prompt 24). O Caderno de teste com o intervalo e lições desmarcadas está em `tests/fixtures/notebook-review-modes.json`.
 
 ## Validação
 

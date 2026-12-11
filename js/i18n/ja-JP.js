@@ -1122,4 +1122,23 @@ export default {
   'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
     '「復習を終える」で、このレッスンの結果をノートに記録してください。',
   'O Caderno desta revisão não está mais aberto.': 'この復習のノートはもう開かれていません。',
+  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
+    'ノートには少なくとも1つのレッスンが必要です。これは最後のレッスンなので削除できません。',
+  'Esta posição não existe no Caderno.': 'この位置はノートにありません。',
+  'A ordem dos parágrafos de um texto não muda.': 'テキストの段落の順序は変わりません。',
+  'O título do Caderno pode ter até 200 caracteres.': 'ノートのタイトルは200文字までです。',
+  'Escolha "Entendi" ou "Revisar".': '「理解できた」か「復習」を選んでください。',
+  '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
+    '項目ごとの「理解できた」と「復習」は単語とフレーズで使えます。テキストでは部分に印を付けてください。',
+  'Marcar trechos vale só para lições de Texto.': '部分への印はテキストのレッスンだけで使えます。',
+  'Este trecho não está no texto da lição.': 'この部分はレッスンのテキストにありません。',
+  'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
+    'ステップ、1〜360日の固定間隔、または復習なしを選んでください。',
+  'Informe se a lição entra no estudo (sim ou não).':
+    'このレッスンを学習に含めるか（はい／いいえ）を指定してください。',
+  'Esta página não está no mapa da lição.': 'このページはレッスンのマップにありません。',
+  'Esta página não tem itens da lição para apagar.':
+    'このページには削除できるレッスンの項目がありません。',
+  'A data já passou: a lição fica com a revisão atrasada.':
+    'この日付は過ぎています。レッスンの復習は遅れになります。',
 };

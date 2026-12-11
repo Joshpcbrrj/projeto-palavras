@@ -7,7 +7,7 @@
 
 import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { fileTimestamp, formatShortDate, slug } from '../core/utils.js';
-import { countWords, splitForReading, looksLikeTitle } from '../text/extract.js';
+import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
 import { translate } from '../services/i18n.js';
 import { encodePackage } from './format.js';
 import { getJsPdf } from './libs.js';
@@ -90,6 +90,47 @@ export class Writer {
      * @type {{page: number, x: number, y: number, width: number, height: number, destino: string}[]}
      */
     this.links = [];
+    /**
+     * Mapa de páginas do Caderno (Prompt 24): página → índices dos itens (ou parágrafos, no
+     * Texto) desenhados nela. Só o PDF do Caderno liga (`trackItems`); nos avulsos fica null.
+     * @type {Map<number, Set<number>>|null}
+     */
+    this.itemPages = null;
+    /** Início das seções sem itens do material (tradução, favoritos): `{page, secao}`. */
+    this.sections = [];
+  }
+
+  get page() {
+    return this.doc.getCurrentPageInfo().pageNumber;
+  }
+
+  /** Começa o mapa de páginas de um material (PDF do Caderno, uma vez por lição). */
+  trackItems() {
+    this.itemPages = new Map();
+    this.sections = [];
+  }
+
+  /** Encerra o mapa do material e devolve o que foi anotado. */
+  stopTracking() {
+    const result = { itemPages: this.itemPages, sections: this.sections };
+    this.itemPages = null;
+    this.sections = [];
+    return result;
+  }
+
+  /**
+   * Anota que o item `index` aparece na página atual. Só com o mapa ligado e antes das
+   * seções sem itens: a tradução desenha a lista de novo, e ela não conta como os itens.
+   */
+  markItem(index) {
+    if (!this.itemPages || this.sections.length) return;
+    if (!this.itemPages.has(this.page)) this.itemPages.set(this.page, new Set());
+    this.itemPages.get(this.page).add(index);
+  }
+
+  /** Anota que uma seção sem itens começa na página atual (só com o mapa ligado). */
+  markSection(section) {
+    if (this.itemPages) this.sections.push({ page: this.page, secao: section });
   }
 
   /** Desenha os detalhes de um item e guarda a posição dos que levam link. */
@@ -99,7 +140,7 @@ export class Writer {
       block.draw(x, detailY);
       if (block.link) {
         this.links.push({
-          page: this.doc.getCurrentPageInfo().pageNumber,
+          page: this.page,
           x,
           y: detailY,
           width: block.width,
@@ -311,6 +352,7 @@ function drawWords(esc, items, metadata = {}, pkg) {
       const height = word.height + detailsHeight + 5;
       const review = metadata.progresso?.[i]?.nivel === 'fraca';
       esc.ensureSpace(height);
+      esc.markItem(i);
       doc.setFillColor(...(review ? COLOR.reviewBackground : COLOR.background));
       doc.roundedRect(MARGIN, esc.y - 1, CONTENT_WIDTH, height, 2, 2, 'F');
       esc.fonte({ size: 9, bold: true, color: COLOR.primary });
@@ -334,6 +376,7 @@ function drawWords(esc, items, metadata = {}, pkg) {
     }));
     const height = Math.max(...line.map((c) => c.block.height)) + 3.2;
     esc.ensureSpace(height);
+    line.forEach((cell) => esc.markItem(cell.number - 1));
     if ((i / columns) % 2 === 0) {
       doc.setFillColor(...COLOR.background);
       doc.rect(MARGIN, esc.y - 1.2, CONTENT_WIDTH, height, 'F');
@@ -363,6 +406,7 @@ function drawSentences(esc, items, metadata = {}, pkg) {
     const height = block.height + detailsHeight + 5;
     const review = metadata.progresso?.[i]?.nivel === 'fraca';
     esc.ensureSpace(height);
+    esc.markItem(i);
     doc.setFillColor(...(review ? COLOR.reviewBackground : COLOR.primaryLight));
     doc.circle(MARGIN + 3.6, esc.y + 2.4, 3.6, 'F');
     esc.fonte({ size: 8.5, bold: true, color: review ? COLOR.revisar : COLOR.primary });
@@ -386,6 +430,8 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
   const marks = new Set(textMarks);
   let passageIndex = 0;
   let paragraphStart = 0;
+  // Posição do parágrafo entre as linhas com conteúdo (`textParagraphs`), para o mapa.
+  let ordinal = -1;
 
   for (const [i, paragraph] of original.split('\n').entries()) {
     const paragraphEnd = paragraphStart + paragraph.length;
@@ -394,6 +440,7 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
       paragraphStart = paragraphEnd + 1;
       continue;
     }
+    ordinal++;
 
     while (passageIndex < passages.length && passages[passageIndex].inicio < paragraphStart) {
       passageIndex++;
@@ -409,6 +456,7 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
       const title = esc.block(paragraph, { size: 13, bold: true, color: COLOR.primary });
       esc.y += 2;
       esc.ensureSpace(title.height + 12);
+      esc.markItem(ordinal);
       title.draw(MARGIN, esc.y);
       esc.y += title.height + 2;
       paragraphStart = paragraphEnd + 1;
@@ -419,6 +467,7 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
       const block = esc.block(paragraph, { size: 11.5, lineHeight: 1.55 });
       if (block.height <= esc.limit - MARGIN) {
         esc.ensureSpace(block.height);
+        esc.markItem(ordinal);
         block.draw(MARGIN, esc.y);
         esc.y += block.height + 2.5;
       } else {
@@ -428,6 +477,7 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
             lineHeight: 1.55,
           });
           esc.ensureSpace(part.height);
+          esc.markItem(ordinal);
           part.draw(MARGIN, esc.y);
           esc.y += part.height;
         }
@@ -443,6 +493,7 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
       if (marks.has(part.indice)) {
         const height = block.height + 9;
         esc.ensureSpace(height);
+        esc.markItem(ordinal);
         esc.doc.setFillColor(...COLOR.reviewBackground);
         esc.doc.roundedRect(MARGIN, esc.y - 1, CONTENT_WIDTH, height, 2, 2, 'F');
         const review = esc.block(
@@ -454,6 +505,7 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
         esc.y += height + 2.5;
       } else {
         esc.ensureSpace(block.height);
+        esc.markItem(ordinal);
         block.draw(MARGIN, esc.y);
         esc.y += block.height + 1;
       }
@@ -473,16 +525,20 @@ function drawText(
     return;
   }
   const paragraphs = String(text).replace(/\r/g, '').split(/\n/);
+  // Posição do parágrafo entre as linhas com conteúdo (`textParagraphs`), para o mapa.
+  let ordinal = -1;
   for (const [i, paragraph] of paragraphs.entries()) {
     if (!paragraph.trim()) {
       esc.y += 3;
       continue;
     }
+    ordinal++;
     // Títulos de seção (textos longos são divididos em seções) em destaque.
     if (i > 0 && looksLikeTitle(paragraph)) {
       const title = esc.block(paragraph, { size: 13, bold: true, color: COLOR.primary });
       esc.y += 2;
       esc.ensureSpace(title.height + 12); // não deixa o título sozinho no fim da página
+      esc.markItem(ordinal);
       title.draw(MARGIN, esc.y);
       esc.y += title.height + 2;
       continue;
@@ -491,6 +547,7 @@ function drawText(
     const block = esc.block(paragraph, { size: 11.5, lineHeight: 1.55 });
     if (block.height <= esc.limit - MARGIN) {
       esc.ensureSpace(block.height);
+      esc.markItem(ordinal);
       block.draw(MARGIN, esc.y);
       esc.y += block.height + 2.5;
       continue;
@@ -499,6 +556,7 @@ function drawText(
     for (const sentence of sentences) {
       const part = esc.block(sentence, { size: 11.5, lineHeight: 1.55 });
       esc.ensureSpace(part.height);
+      esc.markItem(ordinal);
       part.draw(MARGIN, esc.y);
       esc.y += part.height;
     }
@@ -512,6 +570,7 @@ function drawAlignedText(esc, pkg) {
   });
   const columnWidth = (CONTENT_WIDTH - 8) / 2;
   const marks = new Set(pkg.marcacoesTexto || []);
+  const paragraphOf = passageParagraphs(pkg.texto, passages);
 
   passages.forEach((passage, index) => {
     const original = pkg.texto.slice(passage.inicio, passage.fim);
@@ -528,6 +587,7 @@ function drawAlignedText(esc, pkg) {
     });
     const height = Math.max(originalBlock.height, translationBlock.height) + 10;
     esc.ensureSpace(height + 2);
+    esc.markItem(paragraphOf[index]);
 
     if (marks.has(index)) {
       esc.doc.setFillColor(...COLOR.reviewBackground);
@@ -560,6 +620,7 @@ function drawAlignedText(esc, pkg) {
  */
 function drawTranslation(esc, pkg) {
   esc.newPage();
+  esc.markSection('traducao');
   const targetCode = pkg.idiomaDestino || 'pt-BR';
   const targetLanguage = label(LANGUAGES[targetCode]?.nome || targetCode, pkg);
   const title = esc.block(`${label('Tradução', pkg)} (${targetLanguage})`, {
@@ -608,6 +669,7 @@ function drawFavorites(esc, pkg) {
   if (!favorites.length) return;
 
   esc.newPage();
+  esc.markSection('favoritos');
   const title = esc.block(label('Minhas palavras importantes', pkg), {
     size: 16,
     bold: true,
