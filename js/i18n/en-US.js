@@ -1140,4 +1140,86 @@ export default {
   'Esta página não tem itens da lição para apagar.': 'This page has no lesson items to delete.',
   'A data já passou: a lição fica com a revisão atrasada.':
     'The date has already passed: the lesson review will be overdue.',
+  // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
+  'Gerenciar Caderno (PDF)': 'Manage notebook (PDF)',
+  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'See the pages of the notebook, delete pages and lessons, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
+  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
+    'Drag the PDF or the JSON of the notebook here or click to choose',
+  'PDF ou JSON do Caderno': 'PDF or JSON of the notebook',
+  'Envie o PDF ou o JSON do Caderno.': 'Upload the PDF or the JSON of the notebook.',
+  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
+    '"{arquivo}" is an EPUB. Here, upload the PDF or the JSON of the notebook.',
+  'Abrir outro Caderno?': 'Open another notebook?',
+  'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
+    'The changes to this notebook have not been downloaded yet and will be lost.',
+  'Abrir outro Caderno': 'Open another notebook',
+  'Páginas do Caderno': 'Notebook pages',
+  'Próxima →': 'Next →',
+  Página: 'Page',
+  'de {total}': 'of {total}',
+  'Atualizar prévia': 'Update preview',
+  'Gerando a prévia…': 'Creating the preview…',
+  'Prévia atualizada em {v} s.': 'Preview updated in {v} s.',
+  'Não foi possível gerar a prévia. As alterações e o download continuam disponíveis.':
+    'Could not create the preview. The changes and the download are still available.',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
+    'The preview shows the notebook before the latest changes. Update the preview to delete pages or mark items.',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
+    'This page belongs to the cover, the dashboard or the contents: it has no lesson items.',
+  'Esta página não tem itens da lição (tradução ou favoritos).':
+    'This page has no lesson items (translation or favorites).',
+  'Lição {n} · página {total}': 'Lesson {n} · page {total}',
+  'Itens desta página': 'Items on this page',
+  'Selecionar todos': 'Select all',
+  'Escolha pelo menos um item.': 'Choose at least one item.',
+  'Apagar página': 'Delete page',
+  'Apagar esta página?': 'Delete this page?',
+  'Estes itens saem da lição:': 'These items leave the lesson:',
+  Apagar: 'Delete',
+  'Ver no PDF': 'See in the PDF',
+  'Ver no PDF · Lição {n}': 'See in the PDF · Lesson {n}',
+  'Mover a Lição {n} para cima': 'Move Lesson {n} up',
+  'Mover a Lição {n} para baixo': 'Move Lesson {n} down',
+  'Apagar lição': 'Delete lesson',
+  'Apagar lição · Lição {n}': 'Delete lesson · Lesson {n}',
+  'Apagar a Lição {n}?': 'Delete Lesson {n}?',
+  'A lição sai do Caderno com todos os itens dela.':
+    'The lesson leaves the notebook with all its items.',
+  'Estudar esta lição': 'Study this lesson',
+  'Intervalo fixo': 'Fixed interval',
+  'Dias entre as revisões': 'Days between reviews',
+  'Alterações ({n})': 'Changes ({n})',
+  'Nenhuma alteração ainda.': 'No changes yet.',
+  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
+    'Not downloaded yet: use "Save my notebook" to keep the new version.',
+  'As alterações estão no último Caderno baixado.':
+    'The changes are in the last notebook downloaded.',
+  '↶ Desfazer a última alteração': '↶ Undo the last change',
+  'Alteração desfeita.': 'Change undone.',
+  'Sair sem baixar o Caderno alterado?': 'Leave without downloading the changed notebook?',
+  'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
+    'The changes exist only on this page. Use "Save my notebook" to download the new version, or they will be lost.',
+  'Lição {n} apagada': 'Lesson {n} deleted',
+  'Lição {n} movida para a posição {total}': 'Lesson {n} moved to position {total}',
+  'Lição {n}: revisão em {data}': 'Lesson {n}: review on {data}',
+  'Lição {n} de volta ao estudo': 'Lesson {n} back in study',
+  'Lição {n} fora do estudo': 'Lesson {n} out of study',
+  'Lição {n}: página {total} apagada': 'Lesson {n}: page {total} deleted',
+  'Lição {n}: 1 item marcado como "Entendi"': 'Lesson {n}: 1 item marked as "I got it"',
+  'Lição {n}: {total} itens marcados como "Entendi"':
+    'Lesson {n}: {total} items marked as "I got it"',
+  'Lição {n}: 1 item marcado como "Revisar"': 'Lesson {n}: 1 item marked as "Review"',
+  'Lição {n}: {total} itens marcados como "Revisar"':
+    'Lesson {n}: {total} items marked as "Review"',
+  'Modo de revisão: {t}': 'Review mode: {t}',
+  'Abrir EPUB para estudar/revisar': 'Open an EPUB to study/review',
+  'Revisar Caderno (PDF)': 'Review notebook (PDF)',
+  'Revisar Caderno (EPUB)': 'Review notebook (EPUB)',
+  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
+    'Open the JSON or the PDF of the notebook to review the lessons.',
+  'Abra o EPUB do Caderno para revisar as lições.':
+    'Open the EPUB of the notebook to review the lessons.',
+  'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
+    'Large notebook: the preview is created only when you ask, in "Update preview".',
 };

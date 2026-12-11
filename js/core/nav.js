@@ -9,7 +9,22 @@ export const ROUTES = Object.freeze({
   SENTENCES: 'frases',
   TEXT: 'texto',
   REVISAR: 'revisar',
+  MANAGE_PDF: 'gerenciar-pdf',
 });
+
+/** Áreas da tela Revisar que as entradas do menu abrem (`#/revisar?area=…`). */
+export const REVIEW_AREAS = Object.freeze({
+  PDF: 'pdf',
+  EPUB: 'epub',
+  NOTEBOOKS_PDF: 'cadernos-pdf',
+  NOTEBOOKS_EPUB: 'cadernos-epub',
+});
+
+/**
+ * Parâmetros depois do `?` no endereço da tela (`#/revisar?area=epub`). O roteador ignora
+ * essa parte ao escolher a tela; as entradas do menu a usam para levar a uma área da tela.
+ */
+export const routeQuery = () => new URLSearchParams(location.hash.split('?')[1] || '');
 
 let browser = () => {};
 

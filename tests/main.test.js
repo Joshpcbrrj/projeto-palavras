@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => {
     StudyScreen: vi.fn(function () {}),
     TextScreen: vi.fn(function () {}),
     ReviewScreen: vi.fn(function () {}),
+    ManagePdfScreen: vi.fn(function () {}),
   };
   state.createRouter.mockImplementation((options) => {
     state.routerOptions = options;
@@ -30,7 +31,14 @@ vi.mock('../js/config.js', () => ({
   TYPES: { WORDS: 'palavras', SENTENCES: 'frases' },
 }));
 vi.mock('../js/core/nav.js', () => ({
-  ROUTES: { MENU: '', WORDS: 'palavras', SENTENCES: 'frases', TEXT: 'texto', REVISAR: 'revisar' },
+  ROUTES: {
+    MENU: '',
+    WORDS: 'palavras',
+    SENTENCES: 'frases',
+    TEXT: 'texto',
+    REVISAR: 'revisar',
+    MANAGE_PDF: 'gerenciar-pdf',
+  },
   setNavigator: mocks.setNavigator,
 }));
 vi.mock('../js/core/router.js', () => ({ createRouter: mocks.createRouter }));
@@ -42,6 +50,7 @@ vi.mock('../js/screens/MenuScreen.js', () => ({ MenuScreen: mocks.MenuScreen }))
 vi.mock('../js/screens/StudyScreen.js', () => ({ StudyScreen: mocks.StudyScreen }));
 vi.mock('../js/screens/TextScreen.js', () => ({ TextScreen: mocks.TextScreen }));
 vi.mock('../js/screens/ReviewScreen.js', () => ({ ReviewScreen: mocks.ReviewScreen }));
+vi.mock('../js/screens/ManagePdfScreen.js', () => ({ ManagePdfScreen: mocks.ManagePdfScreen }));
 vi.mock('../js/ui/theme.js', () => ({ initTheme: mocks.initTheme }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 vi.mock('../js/services/storage.js', () => ({
@@ -78,6 +87,7 @@ beforeEach(() => {
     mocks.StudyScreen,
     mocks.TextScreen,
     mocks.ReviewScreen,
+    mocks.ManagePdfScreen,
   ]) {
     fn.mockClear();
   }
@@ -132,6 +142,8 @@ describe('inicialização do aplicativo', () => {
     routes.texto(params);
     expect(mocks.TextScreen).toHaveBeenCalledWith(params);
     expect(routes.revisar()).toBeInstanceOf(mocks.ReviewScreen);
+    routes['gerenciar-pdf'](params);
+    expect(mocks.ManagePdfScreen).toHaveBeenCalledWith(params);
 
     mocks.routerOptions.onNavigate('texto');
     expect(document.title).toBe('Ler e ouvir · Aprendendo Palavras');
@@ -140,6 +152,8 @@ describe('inicialização do aplicativo', () => {
     );
     mocks.routerOptions.onNavigate('revisar');
     expect(document.title).toBe('Abrir arquivos · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('gerenciar-pdf');
+    expect(document.title).toBe('Gerenciar Caderno (PDF) · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('');
     expect(document.title).toBe('Aprendendo Palavras');
     expect(document.querySelector('[aria-current="page"]')).toBeNull();

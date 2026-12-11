@@ -5,6 +5,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.33.0] - 2026-12-11
+
+### Adicionado
+
+- Gerenciar Caderno (PDF) (Prompt 25, fase P8b), na rota `#/gerenciar-pdf`: envie o PDF ou o JSON do Caderno e veja as páginas dele no app, com navegação por página e por lição. Dá para apagar lições e páginas (a lista dos itens aparece antes da confirmação), subir e descer lições, mudar a data de revisão, marcar ou desmarcar "Estudar esta lição", trocar o modo de revisão e marcar itens de Palavras e Frases como "Entendi" ou "Revisar", um ou vários. Toda exclusão pede confirmação; a lista de alterações mostra o que mudou, e "Desfazer" volta a última. O Caderno leve pede o JSON, e a cópia quebrada segue o tratamento de sempre, com "Refazer o JSON".
+- Prévia: o visualizador mostra o PDF gerado a partir do Caderno alterado, de novo pelo botão "Atualizar prévia" ou depois de uma pausa nas alterações, com o tempo da geração na tela. Em Cadernos grandes, quando a geração passa de 3 s, a prévia sai só pelo botão, com um aviso.
+- Download pelo painel "Baixar arquivos do Caderno", com a versão do arquivo enviado + 1, uma vez só, em qualquer número de downloads. O EPUB fica em botão próprio. Sair da tela com alterações que não foram baixadas em JSON pede confirmação. O arquivo enviado nunca muda.
+- Tela inicial dividida por formato (fase P8d): a área PDF reúne abrir o arquivo, "Revisar Caderno" e "Gerenciar Caderno (PDF)"; a área EPUB, abrir o arquivo e "Revisar Caderno" (o Gerenciar do EPUB chega no Prompt 26). As entradas levam direto à área de arquivos do formato ou ao card "Cadernos abertos". Os modos de estudo e "Abrir progresso salvo (JSON)" ficam fora das áreas.
+
+### Segurança
+
+- Primeira vez que o app desenha páginas de PDF. O visualizador desenha só o canvas (sem camada de texto, anotações, scripts do PDF ou XFA, com `isEvalSupported: false`) e só o PDF que o próprio app gera a partir do Caderno validado, nunca o arquivo enviado. A Content-Security-Policy não mudou.
+
+### Corrigido
+
+- Diálogos com detalhes longos (como a lista de itens de "Apagar página" e as perdas de "Refazer o JSON"): a área com rolagem passa a receber o foco, para ser lida pelo teclado.
+
 ## [3.32.0] - 2026-12-11
 
 ### Adicionado

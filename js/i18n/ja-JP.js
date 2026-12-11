@@ -1141,4 +1141,85 @@ export default {
     'このページには削除できるレッスンの項目がありません。',
   'A data já passou: a lição fica com a revisão atrasada.':
     'この日付は過ぎています。レッスンの復習は遅れになります。',
+  // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
+  'Gerenciar Caderno (PDF)': 'ノートを管理（PDF）',
+  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'ノートのページを見ながら、ページやレッスンの削除、順番と復習日の変更、項目の印付けができます。送ったファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
+  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
+    'ノートの PDF か JSON をここにドラッグするか、クリックして選んでください',
+  'PDF ou JSON do Caderno': 'ノートの PDF または JSON',
+  'Envie o PDF ou o JSON do Caderno.': 'ノートの PDF か JSON を送ってください。',
+  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
+    '「{arquivo}」は EPUB です。ここではノートの PDF か JSON を送ってください。',
+  'Abrir outro Caderno?': '別のノートを開きますか？',
+  'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
+    'このノートの変更はまだダウンロードされておらず、失われます。',
+  'Abrir outro Caderno': '別のノートを開く',
+  'Páginas do Caderno': 'ノートのページ',
+  'Próxima →': '次へ →',
+  Página: 'ページ',
+  'de {total}': '/ {total}',
+  'Atualizar prévia': 'プレビューを更新',
+  'Gerando a prévia…': 'プレビューを作成中…',
+  'Prévia atualizada em {v} s.': 'プレビューを {v} 秒で更新しました。',
+  'Não foi possível gerar a prévia. As alterações e o download continuam disponíveis.':
+    'プレビューを作成できませんでした。変更とダウンロードは引き続き使えます。',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
+    'プレビューは最新の変更前のノートです。ページの削除や項目の印付けをするには、プレビューを更新してください。',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
+    'このページは表紙・ダッシュボード・目次のページで、レッスンの項目はありません。',
+  'Esta página não tem itens da lição (tradução ou favoritos).':
+    'このページにはレッスンの項目がありません（翻訳またはお気に入り）。',
+  'Lição {n} · página {total}': 'レッスン {n} · {total} ページ目',
+  'Itens desta página': 'このページの項目',
+  'Selecionar todos': 'すべて選択',
+  'Escolha pelo menos um item.': '項目を一つ以上選んでください。',
+  'Apagar página': 'ページを削除',
+  'Apagar esta página?': 'このページを削除しますか？',
+  'Estes itens saem da lição:': '次の項目がレッスンから削除されます：',
+  Apagar: '削除',
+  'Ver no PDF': 'PDF で見る',
+  'Ver no PDF · Lição {n}': 'PDF で見る · レッスン {n}',
+  'Mover a Lição {n} para cima': 'レッスン {n} を上へ移動',
+  'Mover a Lição {n} para baixo': 'レッスン {n} を下へ移動',
+  'Apagar lição': 'レッスンを削除',
+  'Apagar lição · Lição {n}': 'レッスンを削除 · レッスン {n}',
+  'Apagar a Lição {n}?': 'レッスン {n} を削除しますか？',
+  'A lição sai do Caderno com todos os itens dela.':
+    'レッスンはすべての項目とともにノートから削除されます。',
+  'Estudar esta lição': 'このレッスンを学習する',
+  'Intervalo fixo': '固定間隔',
+  'Dias entre as revisões': '復習の間隔（日）',
+  'Alterações ({n})': '変更（{n}）',
+  'Nenhuma alteração ainda.': 'まだ変更はありません。',
+  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
+    'まだダウンロードされていません。「ノートを保存」で新しいバージョンを保存してください。',
+  'As alterações estão no último Caderno baixado.':
+    '変更は最後にダウンロードしたノートに入っています。',
+  '↶ Desfazer a última alteração': '↶ 最後の変更を元に戻す',
+  'Alteração desfeita.': '変更を元に戻しました。',
+  'Sair sem baixar o Caderno alterado?': '変更したノートをダウンロードせずに移動しますか？',
+  'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
+    '変更はこのページにしかありません。「ノートを保存」で新しいバージョンをダウンロードしないと失われます。',
+  'Lição {n} apagada': 'レッスン {n} を削除',
+  'Lição {n} movida para a posição {total}': 'レッスン {n} を {total} 番目に移動',
+  'Lição {n}: revisão em {data}': 'レッスン {n}：復習日 {data}',
+  'Lição {n} de volta ao estudo': 'レッスン {n} を学習に戻す',
+  'Lição {n} fora do estudo': 'レッスン {n} を学習対象外に',
+  'Lição {n}: página {total} apagada': 'レッスン {n}：{total} ページ目を削除',
+  'Lição {n}: 1 item marcado como "Entendi"': 'レッスン {n}：1 項目を「理解できた」に',
+  'Lição {n}: {total} itens marcados como "Entendi"':
+    'レッスン {n}：{total} 項目を「理解できた」に',
+  'Lição {n}: 1 item marcado como "Revisar"': 'レッスン {n}：1 項目を「復習」に',
+  'Lição {n}: {total} itens marcados como "Revisar"': 'レッスン {n}：{total} 項目を「復習」に',
+  'Modo de revisão: {t}': '復習モード：{t}',
+  'Abrir EPUB para estudar/revisar': 'EPUB を開いて学習・復習',
+  'Revisar Caderno (PDF)': 'ノートを復習（PDF）',
+  'Revisar Caderno (EPUB)': 'ノートを復習（EPUB）',
+  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
+    'レッスンを復習するには、ノートの JSON か PDF を開いてください。',
+  'Abra o EPUB do Caderno para revisar as lições.':
+    'レッスンを復習するには、ノートの EPUB を開いてください。',
+  'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
+    '大きなノートです。プレビューは「プレビューを更新」を押したときだけ作成します。',
 };

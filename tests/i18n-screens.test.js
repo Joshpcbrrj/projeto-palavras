@@ -34,10 +34,13 @@ const { isoDate, addDays } = await import('../js/core/utils.js');
 const { openMp3Export } = await import('../js/ui/mp3Dialog.js');
 const { confirmDialog } = await import('../js/ui/dialog.js');
 const { setNavigator } = await import('../js/core/nav.js');
+const { ManagePdfScreen } = await import('../js/screens/ManagePdfScreen.js');
+const { notebookEntry } = await import('../js/pdf/importer.js');
+const { createNotebookFromMaterial } = await import('../js/study/notebook-material.js');
 
 // Nomes próprios, siglas, formatos e unidades que ficam iguais em qualquer idioma.
 const UNIVERSAL =
-  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|EPUB|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
+  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|EPUB|ZIP|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
 
 let root;
 let screen;
@@ -325,6 +328,78 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     expect(withoutTranslation()).toEqual([]);
     click('[data-combine-pdf]');
     expect(withoutTranslation()).toEqual([]);
+  });
+
+  test.each(['cadernos-pdf', 'cadernos-epub'])(
+    'revisão de arquivos aberta pelo menu: %s',
+    (area) => {
+      location.hash = `#/revisar?area=${area}`;
+      build(new ReviewScreen());
+      location.hash = '';
+      expect(withoutTranslation()).toEqual([]);
+    }
+  );
+
+  test('Gerenciar Caderno (PDF): envio, prévia, página, lições e alterações', async () => {
+    const notebook = createNotebookFromMaterial(
+      { tipo: 'palavras', titulo: 'zzqlesson', idioma: 'en-US', itens: ['zzqalpha', 'zzqbeta'] },
+      { titulo: 'zzqnotebook', hoje: new Date(2026, 11, 1) }
+    );
+    const pages = [
+      {
+        id: notebook.sessoes[0].id,
+        number: 1,
+        inicio: 2,
+        fim: 2,
+        paginas: [{ pagina: 1, secao: 'itens', itens: [0, 1] }],
+      },
+    ];
+    const page = {
+      getViewport: () => ({ width: 1, height: 1 }),
+      render: () => ({ promise: Promise.resolve(), cancel() {} }),
+    };
+    const lib = {
+      getDocument: () => ({
+        promise: Promise.resolve({
+          numPages: 2,
+          getPage: async () => page,
+          destroy: async () => {},
+        }),
+      }),
+    };
+    build(
+      new ManagePdfScreen(
+        {},
+        {
+          readPdf: async () => [notebookEntry(notebook, 'zzq.json')],
+          generatePdf: async () => ({ bytes: new Uint8Array(), pages }),
+          loadPdfJs: async () => lib,
+          previewDelay: 60_000,
+        }
+      )
+    );
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    expect(withoutTranslation()).toEqual([]);
+    await screen.open([new File([''], 'zzq.epub')]);
+    expect(withoutTranslation()).toEqual([]);
+    await screen.open([new File(['{}'], 'zzq.json')]);
+    await vi.waitFor(() => expect($('#managePageNumber')).not.toBeNull());
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-action="next"]');
+    await vi.waitFor(() => expect($('[data-item]')).not.toBeNull());
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-action="select-all"]');
+    click('[data-level="forte"]');
+    fill('#manageReviewMode', 'intervalo', 'change');
+    fill(`[data-study="${notebook.sessoes[0].id}"]`, '', 'change');
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-action="preview"]');
+    await vi.waitFor(() => expect($('[data-item]')).not.toBeNull());
+    click('[data-level="fraca"]');
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-action="undo"]');
+    expect(withoutTranslation()).toEqual([]);
+    context.mockRestore();
   });
 
   test.each([

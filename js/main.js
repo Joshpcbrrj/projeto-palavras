@@ -10,6 +10,7 @@ import { MenuScreen } from './screens/MenuScreen.js';
 import { StudyScreen } from './screens/StudyScreen.js';
 import { TextScreen } from './screens/TextScreen.js';
 import { ReviewScreen } from './screens/ReviewScreen.js';
+import { ManagePdfScreen } from './screens/ManagePdfScreen.js';
 import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
 import { clearLegacyStorage } from './services/storage.js';
@@ -37,6 +38,7 @@ function start() {
       [ROUTES.SENTENCES]: (p) => new StudyScreen(TYPES.SENTENCES, p),
       [ROUTES.TEXT]: (p) => new TextScreen(p),
       [ROUTES.REVISAR]: () => new ReviewScreen(),
+      [ROUTES.MANAGE_PDF]: (p) => new ManagePdfScreen(p),
     },
     onNavigate: (route) => {
       currentRoute = route;
@@ -82,6 +84,7 @@ function routeTitle(route) {
     [ROUTES.SENTENCES]: 'Estudar frases',
     [ROUTES.TEXT]: 'Ler e ouvir',
     [ROUTES.REVISAR]: 'Abrir arquivos',
+    [ROUTES.MANAGE_PDF]: 'Gerenciar Caderno (PDF)',
   }[route];
 }
 

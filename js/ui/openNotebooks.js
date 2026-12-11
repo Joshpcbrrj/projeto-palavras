@@ -474,9 +474,9 @@ export function notebooksCardHtml() {
   if (!total) return '';
   const today = new Date();
   return html`
-    <div class="card">
+    <div class="card" id="openNotebooksCard" tabindex="-1" aria-labelledby="openNotebooksTitle">
       <div class="section__header">
-        <h3 class="section__title">📓 Cadernos abertos (${total})</h3>
+        <h3 class="section__title" id="openNotebooksTitle">📓 Cadernos abertos (${total})</h3>
         <div class="actions">
           <button type="button" class="btn btn--ghost btn--small" id="btnClearNotebooks">
             ✕ Limpar cadernos

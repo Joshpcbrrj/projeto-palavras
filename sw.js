@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.32.0';
+const VERSION = 'v3.33.0';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -71,6 +71,7 @@ const APP_FILES = [
   './js/pdf/raster.js',
   './js/pdf/translate.js',
   './js/screens/MenuScreen.js',
+  './js/screens/ManagePdfScreen.js',
   './js/screens/ReviewScreen.js',
   './js/screens/StudyScreen.js',
   './js/screens/TextScreen.js',
@@ -96,6 +97,7 @@ const APP_FILES = [
   './js/study/notebook-repeated.js',
   './js/study/notebook-items.js',
   './js/study/notebook-manage.js',
+  './js/study/manage-session.js',
   './js/study/notebook-copy.js',
   './js/study/notebook-recovery.js',
   './js/study/open-notebooks.js',
@@ -112,6 +114,7 @@ const APP_FILES = [
   './js/ui/notebookEdit.js',
   './js/ui/lessonReview.js',
   './js/ui/notebookDownload.js',
+  './js/ui/pdfViewer.js',
   './js/ui/components.js',
   './js/ui/dialog.js',
   './js/ui/exportActions.js',

@@ -210,8 +210,11 @@ export function openCreateNotebook(
   return closed.then(() => created);
 }
 
-/** Texto da situação do envio no diálogo de incrementar. */
-function uploadStateHtml(upload, errors) {
+/**
+ * Texto da situação do envio de um Caderno: no diálogo de incrementar e no Gerenciar
+ * Caderno (Prompt 25), que troca o texto de "nenhum arquivo enviado" (`withoutFile`).
+ */
+export function uploadStateHtml(upload, errors, { withoutFile } = {}) {
   const t = CREATE_NOTEBOOK_TEXTS;
   const errorList = errors.length
     ? html`<ul class="notebook-notice" role="alert">
@@ -253,7 +256,7 @@ function uploadStateHtml(upload, errors) {
       <p class="notebook-notice" role="alert">${UPLOAD_MESSAGES.varios}</p>`;
   }
   return html`${errorList}
-    <p class="field__help">${t.withoutFile}</p>`;
+    <p class="field__help">${withoutFile || t.withoutFile}</p>`;
 }
 
 /**
@@ -263,7 +266,7 @@ function uploadStateHtml(upload, errors) {
  * @param {Date} today a data da janela, a mesma das outras operações dela
  * @returns {Promise<object|null>} a entrada do Caderno refeito, ou null
  */
-async function rebuildUploadedJson(light, today) {
+export async function rebuildUploadedJson(light, today) {
   const language = currentLanguage();
   let result;
   try {

@@ -1158,4 +1158,86 @@ export default {
     'Cette page n’a aucun élément de la leçon à supprimer.',
   'A data já passou: a lição fica com a revisão atrasada.':
     'La date est déjà passée : la révision de la leçon sera en retard.',
+  // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
+  'Gerenciar Caderno (PDF)': 'Gérer le cahier (PDF)',
+  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Voyez les pages du cahier, supprimez des pages et des leçons, changez l’ordre et les dates de révision et marquez les éléments. Le fichier envoyé ne change pas : l’app crée une nouvelle version à télécharger.',
+  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
+    'Glissez ici le PDF ou le JSON du cahier ou cliquez pour choisir',
+  'PDF ou JSON do Caderno': 'PDF ou JSON du cahier',
+  'Envie o PDF ou o JSON do Caderno.': 'Envoyez le PDF ou le JSON du cahier.',
+  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
+    '« {arquivo} » est un EPUB. Ici, envoyez le PDF ou le JSON du cahier.',
+  'Abrir outro Caderno?': 'Ouvrir un autre cahier ?',
+  'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
+    'Les modifications de ce cahier n’ont pas encore été téléchargées et seront perdues.',
+  'Abrir outro Caderno': 'Ouvrir un autre cahier',
+  'Páginas do Caderno': 'Pages du cahier',
+  'Próxima →': 'Suivante →',
+  Página: 'Page',
+  'de {total}': 'sur {total}',
+  'Atualizar prévia': 'Mettre à jour l’aperçu',
+  'Gerando a prévia…': 'Création de l’aperçu…',
+  'Prévia atualizada em {v} s.': 'Aperçu mis à jour en {v} s.',
+  'Não foi possível gerar a prévia. As alterações e o download continuam disponíveis.':
+    'Impossible de créer l’aperçu. Les modifications et le téléchargement restent disponibles.',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
+    'L’aperçu montre le cahier avant les dernières modifications. Mettez à jour l’aperçu pour supprimer des pages ou marquer des éléments.',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
+    'Cette page fait partie de la couverture, du tableau de bord ou du sommaire : elle n’a pas d’éléments de leçon.',
+  'Esta página não tem itens da lição (tradução ou favoritos).':
+    'Cette page n’a pas d’éléments de la leçon (traduction ou favoris).',
+  'Lição {n} · página {total}': 'Leçon {n} · page {total}',
+  'Itens desta página': 'Éléments de cette page',
+  'Selecionar todos': 'Tout sélectionner',
+  'Escolha pelo menos um item.': 'Choisissez au moins un élément.',
+  'Apagar página': 'Supprimer la page',
+  'Apagar esta página?': 'Supprimer cette page ?',
+  'Estes itens saem da lição:': 'Ces éléments quittent la leçon :',
+  Apagar: 'Supprimer',
+  'Ver no PDF': 'Voir dans le PDF',
+  'Ver no PDF · Lição {n}': 'Voir dans le PDF · Leçon {n}',
+  'Mover a Lição {n} para cima': 'Monter la Leçon {n}',
+  'Mover a Lição {n} para baixo': 'Descendre la Leçon {n}',
+  'Apagar lição': 'Supprimer la leçon',
+  'Apagar lição · Lição {n}': 'Supprimer la leçon · Leçon {n}',
+  'Apagar a Lição {n}?': 'Supprimer la Leçon {n} ?',
+  'A lição sai do Caderno com todos os itens dela.':
+    'La leçon quitte le cahier avec tous ses éléments.',
+  'Estudar esta lição': 'Étudier cette leçon',
+  'Intervalo fixo': 'Intervalle fixe',
+  'Dias entre as revisões': 'Jours entre les révisions',
+  'Alterações ({n})': 'Modifications ({n})',
+  'Nenhuma alteração ainda.': 'Aucune modification pour l’instant.',
+  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
+    'Pas encore téléchargées : utilisez « Enregistrer mon cahier » pour garder la nouvelle version.',
+  'As alterações estão no último Caderno baixado.':
+    'Les modifications sont dans le dernier cahier téléchargé.',
+  '↶ Desfazer a última alteração': '↶ Annuler la dernière modification',
+  'Alteração desfeita.': 'Modification annulée.',
+  'Sair sem baixar o Caderno alterado?': 'Quitter sans télécharger le cahier modifié ?',
+  'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
+    'Les modifications n’existent que sur cette page. Utilisez « Enregistrer mon cahier » pour télécharger la nouvelle version, sinon elles seront perdues.',
+  'Lição {n} apagada': 'Leçon {n} supprimée',
+  'Lição {n} movida para a posição {total}': 'Leçon {n} déplacée en position {total}',
+  'Lição {n}: revisão em {data}': 'Leçon {n} : révision le {data}',
+  'Lição {n} de volta ao estudo': 'Leçon {n} de retour dans l’étude',
+  'Lição {n} fora do estudo': 'Leçon {n} hors de l’étude',
+  'Lição {n}: página {total} apagada': 'Leçon {n} : page {total} supprimée',
+  'Lição {n}: 1 item marcado como "Entendi"': 'Leçon {n} : 1 élément marqué « J’ai compris »',
+  'Lição {n}: {total} itens marcados como "Entendi"':
+    'Leçon {n} : {total} éléments marqués « J’ai compris »',
+  'Lição {n}: 1 item marcado como "Revisar"': 'Leçon {n} : 1 élément marqué « Réviser »',
+  'Lição {n}: {total} itens marcados como "Revisar"':
+    'Leçon {n} : {total} éléments marqués « Réviser »',
+  'Modo de revisão: {t}': 'Mode de révision : {t}',
+  'Abrir EPUB para estudar/revisar': 'Ouvrir un EPUB à étudier/réviser',
+  'Revisar Caderno (PDF)': 'Réviser le cahier (PDF)',
+  'Revisar Caderno (EPUB)': 'Réviser le cahier (EPUB)',
+  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
+    'Ouvrez le JSON ou le PDF du cahier pour réviser les leçons.',
+  'Abra o EPUB do Caderno para revisar as lições.':
+    'Ouvrez l’EPUB du cahier pour réviser les leçons.',
+  'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
+    'Grand cahier : l’aperçu n’est créé que si vous le demandez, avec « Mettre à jour l’aperçu ».',
 };
