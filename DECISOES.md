@@ -8,22 +8,22 @@ As referências a prompts usam a numeração em vigor desde a Decisão 34. Quand
 
 Índice para achar a regra atual sem ler a lista inteira (Decisão 62). Quando duas decisões tratam do mesmo assunto, vale a mais recente, indicada em primeiro lugar.
 
-| Tema                                          | Decisões                                                   |
-| --------------------------------------------- | ---------------------------------------------------------- |
-| Filosofia e para que serve o app              | 50, 41, 37; filosofia e referências: 63 (revê a 46)        |
-| Nome e lançamento                             | 52 (SkillHNotes 1.0 = 4.0.0), 47, 34(e), 25                |
-| Fonte dos prompts, das decisões e do Notion   | 49(b), 48, 34(a)                                           |
-| Ordem da fila e processo                      | 49, 62 (versão), 16, 31                                    |
-| Formatos e compatibilidade                    | 51 (conversão do v1), 33 (A3), 13, 5, 6                    |
-| Caderno: arquivos, download e vários Cadernos | 58 (biblioteca), 44, 34(b), 11, 1                          |
-| Revisão e estudo                              | 53 (modo por Caderno e "Estudar esta lição"), 23, 29, 9, 2 |
-| Tipos de Caderno e de lição                   | 55, 56 (discografia), 57 (notas e links), 60 (Matemática)  |
-| Notas e editor                                | 66 (editor completo), 65 (notas como páginas), 57          |
-| Materiais com origem                          | 38, 42, 43                                                 |
-| Idiomas e escritas                            | 64, 59, 41, 40, 36, 35, 22, 18, 12                         |
-| Instalação, sem rede e avisos                 | 54, 61(a), 32, 28                                          |
-| Extensões e aprendizagem                      | 32, 33, 39, 45                                             |
-| Qualidade e CI                                | 67 (CSS por área), 30, 34(d), 61(c)                        |
+| Tema                                          | Decisões                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| Filosofia e para que serve o app              | 50, 41, 37; filosofia e referências: 63 (revê a 46)                  |
+| Nome e lançamento                             | 52 (SkillHNotes 1.0 = 4.0.0), 47, 34(e), 25                          |
+| Fonte dos prompts, das decisões e do Notion   | 49(b), 48, 34(a)                                                     |
+| Ordem da fila e processo                      | 49, 62 (versão), 16, 31                                              |
+| Formatos e compatibilidade                    | 51 (conversão do v1), 33 (A3), 13, 5, 6                              |
+| Caderno: arquivos, download e vários Cadernos | 58 (biblioteca), 44, 34(b), 11, 1                                    |
+| Revisão e estudo                              | 53 (modo por Caderno e "Estudar esta lição"), 23, 29, 9, 2           |
+| Tipos de Caderno e de lição                   | 55, 56 (discografia), 57 (notas e links), 60 (Matemática)            |
+| Notas e editor                                | 66 (editor completo), 65 (notas como páginas), 57                    |
+| Materiais com origem                          | 38, 42, 43                                                           |
+| Idiomas e escritas                            | 64, 59, 41, 40, 36, 35, 22, 18, 12                                   |
+| Instalação, sem rede e avisos                 | 54, 61(a), 32, 28                                                    |
+| Extensões e aprendizagem                      | 32, 33, 39, 45                                                       |
+| Qualidade e CI                                | 68 (telas por responsabilidade), 67 (CSS por área), 30, 34(d), 61(c) |
 
 ## Registro
 
@@ -135,3 +135,4 @@ As referências a prompts usam a numeração em vigor desde a Decisão 34. Quand
 65. **Notas como páginas do Caderno (11/12/2026; pedido do dono do projeto durante a E02).** O app passa a tratar a nota como uma página do livro, além da seção "Notas" no fim, que continua como está na E02. (a) **Notas entre as lições:** a pessoa escolhe depois de qual lição a nota aparece, e o livro (app, sumário, PDF e EPUB) segue essa ordem: por exemplo, uma lição seguida das notas dela. Sem a escolha, a nota fica na seção do fim. Na v1 é um campo opcional da nota (proposta: `depoisDaLicao`, com o id da lição; sem ele, a seção do fim). (b) **Caderno só de notas:** um Caderno pode ter só notas, sem nenhuma lição. A v1 exige pelo menos uma lição (`semSessoes`), e um app mais antigo recusaria o arquivo; por isso esta parte entra na v2 do formato final (Prompt 46), como a proposta "Mudanças só da v2" do `PLANO-EVOLUCAO.md`, e o Caderno só de notas não tem revisão nem fila (Decisão 53c). (c) As notas continuam fora do estudo e da revisão (Decisão 57d). O trabalho fica na etapa [E04](prompts/E04-notas-como-paginas-do-caderno.md), depois da E03, e o Prompt 46 ganha o Caderno sem lições.
 66. **Editor Markdown completo, no estilo do Joplin (11/12/2026; pedido do dono do projeto durante a E02).** Revê o horizonte "editor Markdown completo" (Decisão 49d) e amplia a Decisão 57c. A E02 entrega o Markdown simples (títulos, negrito, itálico, listas, checkbox e link interno), a barra de formatação e a prévia ao lado do editor em tela larga (no celular, alternando entre editar e ver). A etapa [E05](prompts/E05-editor-markdown-completo.md), depois da E04, leva as notas às opções do Joplin que fazem sentido no app: riscado, destaque, código em linha e em bloco (letra de largura fixa), citações, tabelas, listas aninhadas, linha horizontal, notas de rodapé e títulos até o nível 6, com a barra de formatação completa, atalhos de teclado e a rolagem da prévia acompanhando o editor. Cada elemento novo é desenhado no app, no PDF e no EPUB e lido de volta na recuperação, ou entra em `PERDAS`; o renderizador continua próprio e seguindo a regra do HTML seguro (princípio 10). Ficam fora: imagens e anexos (Decisão 61b, horizonte), fórmulas em LaTeX (Decisão 60), HTML escrito na nota (continua como texto) e links externos clicáveis (não decididos).
 67. **CSS dividido por área (11/12/2026; pedido do dono do projeto depois da E02).** O `css/screens.css` (cerca de 1.800 linhas, com todas as telas e painéis juntos) é dividido em arquivos por área, numa etapa própria (E06), sem mudar nenhuma regra nem o visual: o mesmo resultado na tela, no claro e no escuro. (a) Continuam `css/base.css` (tokens e tema) e `css/components.css`; as telas e os painéis vão para `css/screens/` (por exemplo, estudo, revisão, Gerenciar e Cadernos abertos com as notas), na mesma ordem de cascata de hoje. (b) Sem etapa de build (princípio do projeto): cada arquivo entra no `index.html` por `<link>` e no `APP_FILES` do `sw.js`, sem `@import` em cadeia. (c) A divisão vem antes do redesign (Prompt 43), para ele já começar com os arquivos separados; o 43 continua dono do visual. (d) Regra para depois: estilo novo vai para o arquivo da área dele, e a `ARQUITETURA.md` diz qual é qual.
+68. **Telas em JS divididas por responsabilidade (11/12/2026; pedido do dono do projeto ao analisar a E06).** As telas maiores (`StudyScreen.js`, com cerca de 1.640 linhas, `TextScreen.js`, com 1.400, e `ManageNotebookScreen.js`, com 900; e `ReviewScreen.js` e `js/ui/openNotebooks.js`, se o levantamento justificar) são divididas em módulos por responsabilidade numa etapa própria (E07), logo depois da E06, sem mudar o comportamento. (a) Revê o item N1 do `PLANO-DE-MELHORIAS.md` ("não dividir sem uma mudança que justifique a extração"): a mudança que justifica é o que vem em seguida nessas telas, o Bloco C (fonética, rōmaji, escolha do trecho, camadas do texto) e o redesign (Prompt 43). (b) Fica separada da E06 porque a conferência é outra (cobertura, imports e ciclos de dependência, e não capturas pixel a pixel) e porque um PR com um tipo de mudança só é mais fácil de revisar. Vem depois da E03 à E05, que mexem nessas telas, para não dividir o que ainda vai mudar. (c) Os módulos de formato, exportação e recuperação (`js/pdf/`, `js/epub/`, `js/study/notebook-recovery.js`) continuam no Prompt 44, porque o 65 e o 46 mexem neles; os catálogos de `js/i18n/` não são divididos. (d) Regra para depois, como a 67(d): lógica nova de uma tela vai para o módulo da área dela, e a `ARQUITETURA.md` diz qual é qual.

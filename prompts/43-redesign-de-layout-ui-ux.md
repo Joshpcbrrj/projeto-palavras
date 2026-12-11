@@ -16,6 +16,7 @@ Tarefa: Reformular o layout e a experiência visual, sem alterar a lógica.
 ## 1. Mapeamento
 - Não usar o Cartographer aqui (a revisão de arquitetura é o Prompt 44). Atualizar docs/ARQUITETURA.md com a parte de CSS e componentes.
 - Ler css/base.css, css/components.css, os arquivos por área de css/screens/ (divididos na E06, Decisão 67) e index.html. Estilo novo vai para o arquivo da área dele.
+- As telas em JS estão divididas por responsabilidade desde a E07 (Decisão 68): ao mudar a montagem de uma tela, mexer no módulo da área dela, conforme a docs/ARQUITETURA.md.
 
 ## 2. Proposta visual (aguardar aprovação)
 Apresentar antes de editar arquivos:

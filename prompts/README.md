@@ -60,6 +60,7 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 - [ ] [E04 — Notas como páginas do Caderno](E04-notas-como-paginas-do-caderno.md) (Decisão 65)
 - [ ] [E05 — Editor Markdown completo, no estilo do Joplin](E05-editor-markdown-completo.md) (Decisão 66)
 - [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67)
+- [ ] [E07 — Telas em JS divididas por responsabilidade](E07-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
 
 ### Bloco C: idiomas e materiais
 

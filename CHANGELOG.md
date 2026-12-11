@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Adicionado
+
+- Planejamento: Decisão 68 (dividir as telas maiores em JS, como `StudyScreen.js`, `TextScreen.js` e `ManageNotebookScreen.js`, em módulos por responsabilidade, sem mudar o comportamento, revendo o item N1 do plano de melhorias), com o prompt E07 na fila, logo depois da E06. Os Prompts 43 e 44 passam a contar com essa divisão, e os módulos de formato, exportação e recuperação continuam no 44.
+
 ## [3.35.0] - 2026-12-11
 
 ### Adicionado
