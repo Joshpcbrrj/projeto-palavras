@@ -11,7 +11,7 @@ Origem: pedido do dono do projeto durante a E02 (11/12/2026): "o app reconhece u
 Tarefa: Deixar a pessoa pôr cada nota depois de uma lição, com o livro seguindo essa ordem, sem perder a seção "Notas" do fim.
 
 ## 1. Pré-condições
-- A E03 está mesclada na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
+- A E03 (2/2) e o ciclo 05 dela estão mesclados na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
 - Se o plano passar do tamanho de um PR revisável, parar e propor a divisão (por exemplo, 1/2 modelo, app e Gerenciar; 2/2 PDF, EPUB e recuperação).
 
 ## 2. Levantamento antes de editar

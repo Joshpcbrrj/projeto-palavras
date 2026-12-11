@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Adicionado
 
 - Planejamento: Decisão 68 (dividir as telas maiores em JS, como `StudyScreen.js`, `TextScreen.js` e `ManageNotebookScreen.js`, em módulos por responsabilidade, sem mudar o comportamento, revendo o item N1 do plano de melhorias), com o prompt E07 na fila, logo depois da E06. Os Prompts 43 e 44 passam a contar com essa divisão, e os módulos de formato, exportação e recuperação continuam no 44.
+- Planejamento: ciclo 05 da E02, com a entrada no diário de aprendizado do `PLANO-EVOLUCAO.md` (validação, custo do Markdown no PDF, pendências), a tabela da arquitetura com os arquivos reais das notas, e a E03 dividida em duas partes, com os nomes atuais do código: 1/2 (catálogo, modelo, regra de idioma, card, PDF, EPUB e recuperação) e 2/2 (escolha do tipo, dos campos e das etiquetas nas telas).
 
 ## [3.35.0] - 2026-12-11
 
