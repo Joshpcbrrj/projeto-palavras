@@ -1154,4 +1154,86 @@ export default {
     'Esta página no tiene elementos de la lección para borrar.',
   'A data já passou: a lição fica com a revisão atrasada.':
     'La fecha ya pasó: el repaso de la lección queda atrasado.',
+  // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
+  'Gerenciar Caderno (PDF)': 'Gestionar cuaderno (PDF)',
+  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Mira las páginas del cuaderno, borra páginas y lecciones, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app genera una versión nueva para descargar.',
+  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
+    'Arrastra aquí el PDF o el JSON del cuaderno o haz clic para elegir',
+  'PDF ou JSON do Caderno': 'PDF o JSON del cuaderno',
+  'Envie o PDF ou o JSON do Caderno.': 'Envía el PDF o el JSON del cuaderno.',
+  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
+    '"{arquivo}" es un EPUB. Aquí, envía el PDF o el JSON del cuaderno.',
+  'Abrir outro Caderno?': '¿Abrir otro cuaderno?',
+  'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
+    'Los cambios de este cuaderno aún no se han descargado y se perderán.',
+  'Abrir outro Caderno': 'Abrir otro cuaderno',
+  'Páginas do Caderno': 'Páginas del cuaderno',
+  'Próxima →': 'Siguiente →',
+  Página: 'Página',
+  'de {total}': 'de {total}',
+  'Atualizar prévia': 'Actualizar vista previa',
+  'Gerando a prévia…': 'Generando la vista previa…',
+  'Prévia atualizada em {v} s.': 'Vista previa actualizada en {v} s.',
+  'Não foi possível gerar a prévia. As alterações e o download continuam disponíveis.':
+    'No se pudo generar la vista previa. Los cambios y la descarga siguen disponibles.',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
+    'La vista previa muestra el cuaderno antes de los últimos cambios. Actualiza la vista previa para borrar páginas o marcar elementos.',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
+    'Esta página es de la portada, del panel o del índice: no tiene elementos de lección.',
+  'Esta página não tem itens da lição (tradução ou favoritos).':
+    'Esta página no tiene elementos de la lección (traducción o favoritos).',
+  'Lição {n} · página {total}': 'Lección {n} · página {total}',
+  'Itens desta página': 'Elementos de esta página',
+  'Selecionar todos': 'Seleccionar todos',
+  'Escolha pelo menos um item.': 'Elige al menos un elemento.',
+  'Apagar página': 'Borrar página',
+  'Apagar esta página?': '¿Borrar esta página?',
+  'Estes itens saem da lição:': 'Estos elementos salen de la lección:',
+  Apagar: 'Borrar',
+  'Ver no PDF': 'Ver en el PDF',
+  'Ver no PDF · Lição {n}': 'Ver en el PDF · Lección {n}',
+  'Mover a Lição {n} para cima': 'Subir la Lección {n}',
+  'Mover a Lição {n} para baixo': 'Bajar la Lección {n}',
+  'Apagar lição': 'Borrar lección',
+  'Apagar lição · Lição {n}': 'Borrar lección · Lección {n}',
+  'Apagar a Lição {n}?': '¿Borrar la Lección {n}?',
+  'A lição sai do Caderno com todos os itens dela.':
+    'La lección sale del cuaderno con todos sus elementos.',
+  'Estudar esta lição': 'Estudiar esta lección',
+  'Intervalo fixo': 'Intervalo fijo',
+  'Dias entre as revisões': 'Días entre repasos',
+  'Alterações ({n})': 'Cambios ({n})',
+  'Nenhuma alteração ainda.': 'Ningún cambio todavía.',
+  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
+    'Aún sin descargar: usa "Guardar mi cuaderno" para guardar la versión nueva.',
+  'As alterações estão no último Caderno baixado.':
+    'Los cambios están en el último cuaderno descargado.',
+  '↶ Desfazer a última alteração': '↶ Deshacer el último cambio',
+  'Alteração desfeita.': 'Cambio deshecho.',
+  'Sair sem baixar o Caderno alterado?': '¿Salir sin descargar el cuaderno modificado?',
+  'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
+    'Los cambios existen solo en esta página. Usa "Guardar mi cuaderno" para descargar la versión nueva, o se perderán.',
+  'Lição {n} apagada': 'Lección {n} borrada',
+  'Lição {n} movida para a posição {total}': 'Lección {n} movida a la posición {total}',
+  'Lição {n}: revisão em {data}': 'Lección {n}: repaso el {data}',
+  'Lição {n} de volta ao estudo': 'Lección {n} de vuelta al estudio',
+  'Lição {n} fora do estudo': 'Lección {n} fuera del estudio',
+  'Lição {n}: página {total} apagada': 'Lección {n}: página {total} borrada',
+  'Lição {n}: 1 item marcado como "Entendi"': 'Lección {n}: 1 elemento marcado como "Entendí"',
+  'Lição {n}: {total} itens marcados como "Entendi"':
+    'Lección {n}: {total} elementos marcados como "Entendí"',
+  'Lição {n}: 1 item marcado como "Revisar"': 'Lección {n}: 1 elemento marcado como "Repasar"',
+  'Lição {n}: {total} itens marcados como "Revisar"':
+    'Lección {n}: {total} elementos marcados como "Repasar"',
+  'Modo de revisão: {t}': 'Modo de repaso: {t}',
+  'Abrir EPUB para estudar/revisar': 'Abrir EPUB para estudiar/repasar',
+  'Revisar Caderno (PDF)': 'Repasar cuaderno (PDF)',
+  'Revisar Caderno (EPUB)': 'Repasar cuaderno (EPUB)',
+  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
+    'Abre el JSON o el PDF del cuaderno para repasar las lecciones.',
+  'Abra o EPUB do Caderno para revisar as lições.':
+    'Abre el EPUB del cuaderno para repasar las lecciones.',
+  'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
+    'Cuaderno grande: la vista previa se genera solo cuando la pidas, en "Actualizar vista previa".',
 };

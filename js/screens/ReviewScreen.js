@@ -6,7 +6,7 @@
 
 import { LANGUAGES, TYPES, typeName } from '../config.js';
 import { $, downloadFile, html, render } from '../core/dom.js';
-import { ROUTES, navigate } from '../core/nav.js';
+import { REVIEW_AREAS, ROUTES, navigate, routeQuery } from '../core/nav.js';
 import { formatDateBR, slug } from '../core/utils.js';
 import { reviewStatus } from '../pdf/format.js';
 import { NOTEBOOK_FILES, ORIGINS, isAudioFile, readFile } from '../pdf/importer.js';
@@ -76,6 +76,9 @@ export const NOTEBOOK_REMINDER =
  */
 export const VERSION_3_FILES_NOTICE =
   'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.';
+/** Pedido de "Revisar Caderno" (menu) sem Caderno aberto, em cada área. */
+export const OPEN_NOTEBOOK_PDF = 'Abra o JSON ou o PDF do Caderno para revisar as lições.';
+export const OPEN_NOTEBOOK_EPUB = 'Abra o EPUB do Caderno para revisar as lições.';
 /** Há um arquivo avulso do app aberto (PDF, EPUB ou JSON de progresso), e não texto livre. */
 const hasStandaloneFromApp = () =>
   openMaterials.some((m) => m.origin === ORIGINS.PACKAGE || m.origin === ORIGINS.LEGACY);
@@ -92,6 +95,27 @@ export class ReviewScreen {
     document.addEventListener('idioma-interface-alterado', this.onLanguageChange);
     window.addEventListener('beforeunload', this.beforeLeave);
     this.draw();
+    this.showArea(routeQuery().get('area'));
+  }
+
+  /**
+   * Leva à área pedida pela entrada do menu (Prompt 25): a área de arquivos PDF ou EPUB ou o
+   * card "Cadernos abertos". Sem Caderno aberto, "Revisar Caderno" leva à área de arquivos
+   * do formato, com o pedido para abrir o Caderno.
+   */
+  showArea(area) {
+    const r = this.root;
+    const epub = area === REVIEW_AREAS.EPUB || area === REVIEW_AREAS.NOTEBOOKS_EPUB;
+    const notebooks = area === REVIEW_AREAS.NOTEBOOKS_PDF || area === REVIEW_AREAS.NOTEBOOKS_EPUB;
+    if (!epub && !notebooks && area !== REVIEW_AREAS.PDF) return;
+    let target = notebooks ? $('#openNotebooksCard', r) : null;
+    if (!target) {
+      target = $(epub ? '#epubArea' : '#fileArea', r);
+      if (notebooks)
+        $('#filesStatus', r).textContent = epub ? OPEN_NOTEBOOK_EPUB : OPEN_NOTEBOOK_PDF;
+    }
+    target.focus();
+    target.scrollIntoView?.({ block: 'center' });
   }
 
   unmount() {

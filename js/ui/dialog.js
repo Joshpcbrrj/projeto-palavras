@@ -74,7 +74,11 @@ export function openDialog(options) {
     const content = html`
       <h2 id="${titleId}" class="dialog__title">${title}</h2>
       ${message ? html`<p id="${messageId}" class="dialog__message">${message}</p>` : ''}
-      ${details ? html`<div class="dialog__details">${details}</div>` : ''} ${body || ''}
+      ${
+        // Com rolagem, a área precisa receber o foco para ser lida pelo teclado.
+        details ? html`<div class="dialog__details" tabindex="0">${details}</div>` : ''
+      }
+      ${body || ''}
       ${
         buttons?.length
           ? html`<div class="dialog__actions">

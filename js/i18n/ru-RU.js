@@ -1137,4 +1137,84 @@ export default {
     'На этой странице нет элементов урока для удаления.',
   'A data já passou: a lição fica com a revisão atrasada.':
     'Дата уже прошла: повторение урока будет просрочено.',
+  // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
+  'Gerenciar Caderno (PDF)': 'Управление тетрадью (PDF)',
+  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Смотрите страницы тетради, удаляйте страницы и уроки, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
+  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
+    'Перетащите сюда PDF или JSON тетради или нажмите, чтобы выбрать',
+  'PDF ou JSON do Caderno': 'PDF или JSON тетради',
+  'Envie o PDF ou o JSON do Caderno.': 'Загрузите PDF или JSON тетради.',
+  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
+    '«{arquivo}» — это EPUB. Здесь загрузите PDF или JSON тетради.',
+  'Abrir outro Caderno?': 'Открыть другую тетрадь?',
+  'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
+    'Изменения этой тетради ещё не скачаны и будут потеряны.',
+  'Abrir outro Caderno': 'Открыть другую тетрадь',
+  'Páginas do Caderno': 'Страницы тетради',
+  'Próxima →': 'Далее →',
+  Página: 'Страница',
+  'de {total}': 'из {total}',
+  'Atualizar prévia': 'Обновить предпросмотр',
+  'Gerando a prévia…': 'Создание предпросмотра…',
+  'Prévia atualizada em {v} s.': 'Предпросмотр обновлён за {v} с.',
+  'Não foi possível gerar a prévia. As alterações e o download continuam disponíveis.':
+    'Не удалось создать предпросмотр. Изменения и скачивание по-прежнему доступны.',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
+    'Предпросмотр показывает тетрадь до последних изменений. Обновите предпросмотр, чтобы удалять страницы или отмечать элементы.',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
+    'Это страница обложки, панели или оглавления: на ней нет элементов урока.',
+  'Esta página não tem itens da lição (tradução ou favoritos).':
+    'На этой странице нет элементов урока (перевод или избранное).',
+  'Lição {n} · página {total}': 'Урок {n} · страница {total}',
+  'Itens desta página': 'Элементы этой страницы',
+  'Selecionar todos': 'Выбрать все',
+  'Escolha pelo menos um item.': 'Выберите хотя бы один элемент.',
+  'Apagar página': 'Удалить страницу',
+  'Apagar esta página?': 'Удалить эту страницу?',
+  'Estes itens saem da lição:': 'Эти элементы будут удалены из урока:',
+  Apagar: 'Удалить',
+  'Ver no PDF': 'Показать в PDF',
+  'Ver no PDF · Lição {n}': 'Показать в PDF · Урок {n}',
+  'Mover a Lição {n} para cima': 'Переместить урок {n} вверх',
+  'Mover a Lição {n} para baixo': 'Переместить урок {n} вниз',
+  'Apagar lição': 'Удалить урок',
+  'Apagar lição · Lição {n}': 'Удалить урок · Урок {n}',
+  'Apagar a Lição {n}?': 'Удалить урок {n}?',
+  'A lição sai do Caderno com todos os itens dela.':
+    'Урок будет удалён из тетради со всеми элементами.',
+  'Estudar esta lição': 'Изучать этот урок',
+  'Intervalo fixo': 'Фиксированный интервал',
+  'Dias entre as revisões': 'Дней между повторениями',
+  'Alterações ({n})': 'Изменения ({n})',
+  'Nenhuma alteração ainda.': 'Изменений пока нет.',
+  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
+    'Ещё не скачаны: нажмите «Сохранить мою тетрадь», чтобы сохранить новую версию.',
+  'As alterações estão no último Caderno baixado.': 'Изменения есть в последней скачанной тетради.',
+  '↶ Desfazer a última alteração': '↶ Отменить последнее изменение',
+  'Alteração desfeita.': 'Изменение отменено.',
+  'Sair sem baixar o Caderno alterado?': 'Выйти, не скачав изменённую тетрадь?',
+  'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
+    'Изменения есть только на этой странице. Нажмите «Сохранить мою тетрадь», чтобы скачать новую версию, иначе они будут потеряны.',
+  'Lição {n} apagada': 'Урок {n} удалён',
+  'Lição {n} movida para a posição {total}': 'Урок {n} перемещён на позицию {total}',
+  'Lição {n}: revisão em {data}': 'Урок {n}: повторение {data}',
+  'Lição {n} de volta ao estudo': 'Урок {n} снова в изучении',
+  'Lição {n} fora do estudo': 'Урок {n} вне изучения',
+  'Lição {n}: página {total} apagada': 'Урок {n}: страница {total} удалена',
+  'Lição {n}: 1 item marcado como "Entendi"': 'Урок {n}: 1 элемент отмечен как «Понятно»',
+  'Lição {n}: {total} itens marcados como "Entendi"':
+    'Урок {n}: {total} элем. отмечено как «Понятно»',
+  'Lição {n}: 1 item marcado como "Revisar"': 'Урок {n}: 1 элемент отмечен как «Повторение»',
+  'Lição {n}: {total} itens marcados como "Revisar"':
+    'Урок {n}: {total} элем. отмечено как «Повторение»',
+  'Modo de revisão: {t}': 'Режим повторения: {t}',
+  'Abrir EPUB para estudar/revisar': 'Открыть EPUB для занятий',
+  'Revisar Caderno (PDF)': 'Повторить тетрадь (PDF)',
+  'Revisar Caderno (EPUB)': 'Повторить тетрадь (EPUB)',
+  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
+    'Откройте JSON или PDF тетради, чтобы повторить уроки.',
+  'Abra o EPUB do Caderno para revisar as lições.': 'Откройте EPUB тетради, чтобы повторить уроки.',
+  'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
+    'Большая тетрадь: предпросмотр создаётся только по запросу, кнопкой «Обновить предпросмотр».',
 };
