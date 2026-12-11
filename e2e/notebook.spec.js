@@ -18,7 +18,7 @@ import {
 
 const TITLE = 'Caderno de teste';
 
-test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page }) => {
+test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async ({ page }) => {
   await studyWords(page);
   await endStudy(page);
 
@@ -31,9 +31,17 @@ test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page 
 
   await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
   await checkAccessibility(page, 'Caderno pronto para baixar');
-  const original = await download(page, () =>
-    dialog.getByRole('button', { name: 'Baixar JSON' }).click()
-  );
+  // Prompt 21: "Salvar meu Caderno" (o JSON) é a ação principal; o resto fica abaixo.
+  const save = dialog.getByRole('button', { name: 'Salvar meu Caderno' });
+  await expect(save).toBeVisible();
+  await expect(dialog.getByRole('group', { name: 'Versão para ler ou imprimir' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'PDF completo' })).toBeHidden();
+  await dialog.getByText('Mais opções').click();
+  await expect(dialog.getByRole('button', { name: 'PDF completo' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Baixar tudo (ZIP)' })).toBeVisible();
+  await checkAccessibility(page, 'Caderno pronto para baixar, com Mais opções');
+  await save.focus();
+  const original = await download(page, () => page.keyboard.press('Enter'));
   expect(original.nome).toMatch(/^caderno_caderno-de-teste_.+\.json$/);
   const notebook = JSON.parse(original.bytes.toString());
   expect(notebook.titulo).toBe(TITLE);
@@ -45,6 +53,10 @@ test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page 
   const openEntry = page.locator('li.material--notebook').filter({ hasText: TITLE });
   await expect(openEntry).toContainText('1 lição · Versão 1');
   await checkAccessibility(page, 'Caderno aberto');
+  // O card usa o mesmo painel, recolhido.
+  await openEntry.getByText('Baixar arquivos do Caderno').click();
+  await expect(openEntry.getByRole('button', { name: 'Salvar meu Caderno' })).toBeVisible();
+  await checkAccessibility(page, 'Caderno aberto, painel de download');
 
   await openEntry.getByText('Lições (1)').click();
   await openEntry.getByRole('button', { name: /Editar/ }).click();
@@ -57,7 +69,7 @@ test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page 
 
   dialog = page.getByRole('dialog');
   const newOne = await download(page, () =>
-    dialog.getByRole('button', { name: 'Baixar JSON' }).click()
+    dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
   const edited = JSON.parse(newOne.bytes.toString());
   expect(edited.id).toBe(notebook.id);

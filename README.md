@@ -82,12 +82,13 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 
 ### Quais arquivos guardar (Caderno)
 
-O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **JSON é o arquivo principal**, com todos os dados; o PDF e o EPUB são para ler e estudar. Ao baixar, escolha um de dois jeitos:
+O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **JSON é o arquivo principal**, com todos os dados; o PDF e o EPUB são para ler e estudar. O painel de download tem:
 
-- **JSON e Caderno leve, separados (recomendado).** O PDF ou EPUB leve não leva a cópia dos dados, então fica menor. Para revisar no app, abra o JSON (o app reconhece o Caderno leve e pede o JSON se ele estiver faltando).
-- **Só o Caderno completo.** O PDF ou EPUB leva uma cópia do JSON, compactada e protegida por soma de verificação, e reabre no app sozinho. Os arquivos ficam maiores, e a cópia deixa de valer se o arquivo for alterado.
+- **"Salvar meu Caderno"**, a ação principal: baixa o JSON. Este arquivo é o seu Caderno; guarde-o para continuar depois.
+- **"Versão para ler ou imprimir":** o PDF e o EPUB leves, sem a cópia dos dados, então ficam menores. Para revisar no app, abra o JSON (o app reconhece o Caderno leve e pede o JSON se ele estiver faltando).
+- **"Mais opções":** o **Caderno completo**, um PDF ou EPUB com uma cópia do JSON, compactada e protegida por soma de verificação, que reabre no app sozinho (os arquivos ficam maiores, e a cópia deixa de valer se o arquivo for alterado), e **"Baixar tudo (ZIP)"**, com o JSON e os dois leves.
 
-Dá para baixar tudo num ZIP ou um arquivo de cada vez, sempre com o mesmo nome-base. O botão "Baixar JSON" aparece nos dois jeitos. Guarde o JSON junto com o Caderno, de preferência em mais de um lugar.
+Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o JSON, de preferência em mais de um lugar.
 
 **Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados: o app avisa que a cópia do JSON foi quebrada e pede o JSON (ou outro Caderno íntegro). Com o JSON, você continua estudando normalmente, e o app repete o aviso nos três downloads seguintes, também dentro do novo Caderno.
 

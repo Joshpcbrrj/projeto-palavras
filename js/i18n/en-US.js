@@ -916,13 +916,18 @@ export default {
   'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
     'The JSON for version {n} is not open: open it to review the most recent version.',
   'Baixar arquivos do Caderno': 'Download notebook files',
-  'Como guardar': 'How to keep it',
-  'JSON e Caderno leve, separados (recomendado)':
-    'JSON and light notebook, separately (recommended)',
-  'Só o Caderno completo': 'Full notebook only',
-  'Formatos do Caderno': 'Notebook formats',
+  'Salvar meu Caderno': 'Save my notebook',
+  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
+    'This file is your notebook. Keep it to continue later.',
+  'Versão para ler ou imprimir': 'Version to read or print',
+  'Caderno completo': 'Full notebook',
+  'PDF completo': 'Full PDF',
+  'EPUB completo': 'Full EPUB',
+  'O JSON, o PDF e o EPUB leves num arquivo só.':
+    'The JSON and the light PDF and EPUB in a single file.',
+  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
+    'You sent a full notebook without the JSON. Use "Save my notebook" to keep the JSON separately.',
   'Baixar tudo (ZIP)': 'Download all (ZIP)',
-  'Baixar JSON': 'Download JSON',
   'Baixar PDF': 'Download PDF',
   'Baixar EPUB': 'Download EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Choose at least one notebook format.',
@@ -1008,13 +1013,9 @@ export default {
   'Lendo o Caderno…': 'Reading the notebook…',
   'Envie o JSON, o PDF ou o EPUB do Caderno.':
     'Send the JSON, the PDF or the EPUB of the notebook.',
-  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
-    'You sent a full notebook without the JSON. For more safety and smaller files, download the notebook and the JSON separately: that option is selected in the download.',
   'Caderno pronto para baixar': 'Notebook ready to download',
   'Caderno criado.': 'Notebook created.',
   'Lição adicionada ao Caderno.': 'Lesson added to the notebook.',
-  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
-    'The JSON is the main file and is always offered. Also choose the PDF, the EPUB or both.',
   'O idioma de uma lição não é o idioma do Caderno.':
     "A lesson's language is not the notebook language.",
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':

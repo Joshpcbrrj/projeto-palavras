@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.30.0] - 2026-12-11
+
+### Alterado
+
+- "Salvar meu Caderno": o painel de download do Caderno ficou mais simples (Prompt 21, Decisão 34). A ação principal, em destaque, é "Salvar meu Caderno", que baixa o JSON, com a frase "Este arquivo é o seu Caderno. Guarde-o para continuar depois." Logo abaixo, a "Versão para ler ou imprimir", com o PDF e o EPUB leves. O Caderno completo (PDF ou EPUB com a cópia do JSON, com o aviso de baixar separados) e "Baixar tudo (ZIP)" (o JSON e os dois leves) ficam recolhidos em "Mais opções". Saem os botões de rádio dos dois jeitos de guardar e as caixas de formato. Nada do que a Decisão 11 garante sai: os arquivos têm os mesmos nomes e o mesmo conteúdo de antes, e o mesmo painel aparece em todos os fluxos (criar, converter, acrescentar, editar e o card dos Cadernos abertos).
+- O aviso do Caderno completo enviado sem o JSON ficou mais curto e aponta para a ação principal: "Use "Salvar meu Caderno" para guardar o JSON separado." Textos novos nos 8 idiomas.
+
+### Documentação
+
+- `docs/FORMATO-CADERNO.md` (download e avisos), `docs/ARQUITETURA.md`, README ("Quais arquivos guardar") e `PLANO-DE-MELHORIAS.md` (P10c). O Prompt 21 foi movido para `prompts/feitos/`.
+
 ## [3.29.0] - 2026-12-11
 
 ### Adicionado

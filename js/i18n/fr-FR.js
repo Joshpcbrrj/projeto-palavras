@@ -930,12 +930,18 @@ export default {
   'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
     'Le JSON de la version {n} n’est pas ouvert : ouvrez-le pour réviser la version la plus récente.',
   'Baixar arquivos do Caderno': 'Télécharger les fichiers du cahier',
-  'Como guardar': 'Comment le garder',
-  'JSON e Caderno leve, separados (recomendado)': 'JSON et cahier léger, séparément (recommandé)',
-  'Só o Caderno completo': 'Seulement le cahier complet',
-  'Formatos do Caderno': 'Formats du cahier',
+  'Salvar meu Caderno': 'Enregistrer mon cahier',
+  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
+    'Ce fichier est votre cahier. Gardez-le pour continuer plus tard.',
+  'Versão para ler ou imprimir': 'Version à lire ou à imprimer',
+  'Caderno completo': 'Cahier complet',
+  'PDF completo': 'PDF complet',
+  'EPUB completo': 'EPUB complet',
+  'O JSON, o PDF e o EPUB leves num arquivo só.':
+    'Le JSON et les PDF et EPUB légers dans un seul fichier.',
+  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
+    'Vous avez envoyé un cahier complet sans le JSON. Utilisez « Enregistrer mon cahier » pour garder le JSON à part.',
   'Baixar tudo (ZIP)': 'Tout télécharger (ZIP)',
-  'Baixar JSON': 'Télécharger le JSON',
   'Baixar PDF': 'Télécharger le PDF',
   'Baixar EPUB': 'Télécharger l’EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Choisissez au moins un format du cahier.',
@@ -1023,13 +1029,9 @@ export default {
   'Escolher o JSON deste Caderno': 'Choisir le JSON de ce cahier',
   'Lendo o Caderno…': 'Lecture du cahier…',
   'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Envoyez le JSON, le PDF ou l’EPUB du cahier.',
-  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
-    'Vous avez envoyé un cahier complet sans le JSON. Pour plus de sécurité et des fichiers plus légers, téléchargez le cahier et le JSON séparément : c’est l’option cochée dans le téléchargement.',
   'Caderno pronto para baixar': 'Cahier prêt à télécharger',
   'Caderno criado.': 'Cahier créé.',
   'Lição adicionada ao Caderno.': 'Leçon ajoutée au cahier.',
-  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
-    'Le JSON est le fichier principal et il est toujours proposé. Choisissez aussi le PDF, l’EPUB ou les deux.',
   'O idioma de uma lição não é o idioma do Caderno.':
     'La langue d’une leçon n’est pas la langue du cahier.',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':

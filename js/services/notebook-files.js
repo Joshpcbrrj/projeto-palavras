@@ -7,8 +7,9 @@
  * - **só o Caderno**: o PDF e/ou o EPUB completos, com a cópia do JSON compactada e a soma
  *   de verificação.
  *
- * Duas formas de baixar, sempre: "Baixar tudo (ZIP)", com todos os arquivos do jeito escolhido
- * num só, e um botão por arquivo. Todos usam o mesmo nome-base (`notebookBaseName`). As funções
+ * O painel (Prompt 21, Decisão 34) tem "Salvar meu Caderno" (o JSON) como ação principal, a
+ * versão para ler (PDF e EPUB leves), o Caderno completo e "Baixar tudo (ZIP)", com o JSON e os
+ * dois leves num só. Todos usam o mesmo nome-base (`notebookBaseName`). As funções
  * recebem o Caderno e o `evento` (lição nova ou editada), para os fluxos de criar, incrementar,
  * revisar e gerenciar (Prompts 12, 13, 15, 18 e 19) as reaproveitarem.
  */
@@ -54,24 +55,11 @@ export function filesForOption({ option, formats }) {
 }
 
 /**
- * Botões de arquivo de uma escolha: o JSON puro sempre tem botão próprio (Decisão 21h),
- * nos dois jeitos; depois vêm os formatos escolhidos. No "só o Caderno", o ZIP
- * (`filesForOption`) continua sem o JSON.
- * @param {{jeito: string, formatos: string[]}} choice
- * @returns {string[]} `json` e, se escolhidos, `pdf` e `epub`
- */
-export const buttonsForOption = ({ formats }) =>
-  filesForOption({ option: SAVE_OPTIONS.SEPARATE, formats });
-
-/**
  * Caderno de uma versão para download (Prompt 11): desconta um aviso de cópia quebrada. Os
  * fluxos chamam uma vez por versão baixada e usam o resultado em todos os arquivos dela
  * (mesmo nome-base), para o JSON, o PDF e o EPUB levarem o mesmo contador.
  */
 export const notebookForDownload = (notebook) => consumeBrokenCopyNotice(notebook);
-
-/** O aviso de baixar separados aparece sempre que a escolha é só o Caderno. */
-export const needsSeparateFilesNotice = (option) => option === SAVE_OPTIONS.NOTEBOOK_ONLY;
 
 /**
  * Gera um arquivo do Caderno.

@@ -1,6 +1,6 @@
 # PROMPT 21 — "Salvar meu Caderno": download simplificado
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: reorganizar o painel de download do Caderno, sem mudar os formatos nem os arquivos gerados. Fica para depois: a tela da revisão (22), que já usa o painel novo.

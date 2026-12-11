@@ -914,13 +914,17 @@ export default {
   'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
     'JSON версии {n} не открыт: откройте его, чтобы повторять самую новую версию.',
   'Baixar arquivos do Caderno': 'Скачать файлы тетради',
-  'Como guardar': 'Как хранить',
-  'JSON e Caderno leve, separados (recomendado)':
-    'JSON и облегчённая тетрадь отдельно (рекомендуется)',
-  'Só o Caderno completo': 'Только полная тетрадь',
-  'Formatos do Caderno': 'Форматы тетради',
+  'Salvar meu Caderno': 'Сохранить мою тетрадь',
+  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
+    'Этот файл — ваша тетрадь. Сохраните его, чтобы продолжить позже.',
+  'Versão para ler ou imprimir': 'Версия для чтения или печати',
+  'Caderno completo': 'Полная тетрадь',
+  'PDF completo': 'Полный PDF',
+  'EPUB completo': 'Полный EPUB',
+  'O JSON, o PDF e o EPUB leves num arquivo só.': 'JSON и облегчённые PDF и EPUB в одном файле.',
+  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
+    'Вы отправили полную тетрадь без JSON. Нажмите «Сохранить мою тетрадь», чтобы сохранить JSON отдельно.',
   'Baixar tudo (ZIP)': 'Скачать всё (ZIP)',
-  'Baixar JSON': 'Скачать JSON',
   'Baixar PDF': 'Скачать PDF',
   'Baixar EPUB': 'Скачать EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Выберите хотя бы один формат тетради.',
@@ -1006,13 +1010,9 @@ export default {
   'Escolher o JSON deste Caderno': 'Выбрать JSON этой тетради',
   'Lendo o Caderno…': 'Чтение тетради…',
   'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Отправьте JSON, PDF или EPUB тетради.',
-  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
-    'Вы отправили полную тетрадь без JSON. Для большей надёжности и меньших файлов скачайте тетрадь и JSON отдельно: этот вариант выбран при скачивании.',
   'Caderno pronto para baixar': 'Тетрадь готова к скачиванию',
   'Caderno criado.': 'Тетрадь создана.',
   'Lição adicionada ao Caderno.': 'Урок добавлен в тетрадь.',
-  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
-    'JSON — главный файл, его всегда можно скачать. Выберите также PDF, EPUB или оба.',
   'O idioma de uma lição não é o idioma do Caderno.': 'Язык урока не совпадает с языком тетради.',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
     'Этот материал на языке «{material}»; эта тетрадь для языка «{caderno}». Создайте для него другую тетрадь.',

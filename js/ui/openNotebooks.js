@@ -40,11 +40,7 @@ import {
   downloadVersion,
 } from '../study/open-notebooks.js';
 import { CREATE_NOTEBOOK_TEXTS, goToLesson, lessonListHtml } from './notebookActions.js';
-import {
-  updateDownloadPanel,
-  downloadFromPanel,
-  notebookDownloadHtml,
-} from './notebookDownload.js';
+import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { EDIT_LESSON_TEXTS, openEditLesson } from './notebookEdit.js';
 import { reviewBadge } from './components.js';
 import { confirmDialog } from './dialog.js';
@@ -286,7 +282,7 @@ function notebookHtml(openEntry, index, today) {
         </div>
       </details>
       ${notebookNoticesHtml(openEntry, index)}
-      ${notebookDownloadHtml(index, undefined, {
+      ${notebookDownloadHtml(index, {
         avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
       })}
     </div>
@@ -432,12 +428,6 @@ async function rebuildJson(button, light, onChange) {
   state = registerOpenNotebook(state, notebookEntry(notebook, rebuiltJsonName(light.fileName)));
   onChange();
   toast.sucesso(RECOVERY_TEXTS.sucesso);
-}
-
-/** Painel de download do Caderno: o aviso e os botões seguem a escolha. */
-export function notebookChange(target) {
-  const dashboard = target.closest('[data-notebook-download]');
-  if (dashboard) updateDownloadPanel(dashboard);
 }
 
 /**

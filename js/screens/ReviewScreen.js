@@ -28,7 +28,6 @@ import {
   notebookClick,
   notebooksCardHtml,
   clearNotebooks,
-  notebookChange,
   registerNotebookFile,
   hasNotebookInUse,
 } from '../ui/openNotebooks.js';
@@ -464,8 +463,6 @@ export class ReviewScreen {
   bindMaterials() {
     const r = this.root;
     const materialsArea = $('#materialsArea', r);
-
-    materialsArea.onchange = (e) => notebookChange(e.target);
 
     materialsArea.onclick = (e) => {
       const button = e.target.closest('button');

@@ -922,12 +922,18 @@ export default {
   'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
     'Il JSON della versione {n} non è aperto: aprilo per ripassare la versione più recente.',
   'Baixar arquivos do Caderno': 'Scarica i file del quaderno',
-  'Como guardar': 'Come conservarlo',
-  'JSON e Caderno leve, separados (recomendado)': 'JSON e quaderno leggero, separati (consigliato)',
-  'Só o Caderno completo': 'Solo il quaderno completo',
-  'Formatos do Caderno': 'Formati del quaderno',
+  'Salvar meu Caderno': 'Salva il mio quaderno',
+  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
+    'Questo file è il tuo quaderno. Conservalo per continuare in seguito.',
+  'Versão para ler ou imprimir': 'Versione da leggere o stampare',
+  'Caderno completo': 'Quaderno completo',
+  'PDF completo': 'PDF completo',
+  'EPUB completo': 'EPUB completo',
+  'O JSON, o PDF e o EPUB leves num arquivo só.':
+    'Il JSON e il PDF e l’EPUB leggeri in un solo file.',
+  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
+    'Hai inviato un quaderno completo senza il JSON. Usa «Salva il mio quaderno» per conservare il JSON a parte.',
   'Baixar tudo (ZIP)': 'Scarica tutto (ZIP)',
-  'Baixar JSON': 'Scarica il JSON',
   'Baixar PDF': 'Scarica il PDF',
   'Baixar EPUB': 'Scarica l’EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Scegli almeno un formato del quaderno.',
@@ -1016,13 +1022,9 @@ export default {
   'Escolher o JSON deste Caderno': 'Scegli il JSON di questo quaderno',
   'Lendo o Caderno…': 'Lettura del quaderno…',
   'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Invia il JSON, il PDF o l’EPUB del quaderno.',
-  'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.':
-    'Hai inviato un quaderno completo senza il JSON. Per più sicurezza e file più piccoli, scarica il quaderno e il JSON separati: è l’opzione selezionata nel download.',
   'Caderno pronto para baixar': 'Quaderno pronto da scaricare',
   'Caderno criado.': 'Quaderno creato.',
   'Lição adicionada ao Caderno.': 'Lezione aggiunta al quaderno.',
-  'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.':
-    'Il JSON è il file principale ed è sempre offerto. Scegli anche il PDF, l’EPUB o entrambi.',
   'O idioma de uma lição não é o idioma do Caderno.':
     'La lingua di una lezione non è la lingua del quaderno.',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':

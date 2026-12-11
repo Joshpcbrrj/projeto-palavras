@@ -1439,29 +1439,51 @@
   color: var(--primaria-texto);
 }
 
-.notebook-download__group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  border: 0;
+/* Prompt 21: "Salvar meu Caderno" em destaque; o resto como secundário. */
+.notebook-download__main {
+  margin-top: 0.75rem;
 }
 
-.notebook-download__group legend {
-  width: 100%;
-  margin-bottom: 0.2rem;
+.notebook-download__main .btn {
+  min-height: 2.75rem;
+}
+
+.notebook-download__main .field__help {
+  margin-top: 0.35rem;
+}
+
+.notebook-download__section {
+  margin-top: 0.75rem;
+}
+
+.notebook-download__label {
+  margin: 0;
   font-weight: 600;
   color: var(--texto-2);
 }
 
-.notebook-download__group label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--texto);
+.notebook-download .actions {
+  margin-top: 0.4rem;
 }
 
-.notebook-download .actions {
-  margin-top: 0.6rem;
+.notebook-download .btn--small {
+  min-height: 2.75rem;
+}
+
+.notebook-download__more {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--borda);
+}
+
+.notebook-download__more summary {
+  padding: 0.6rem 0;
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+@media (max-width: 480px) {
+  .notebook-download__main .btn {
+    width: 100%;
+  }
 }
