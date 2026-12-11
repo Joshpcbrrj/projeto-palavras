@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- `prompts/README.md` (contrato, item 3) e o ciclo 05 do planejamento: os prompts antigos passam a usar os nomes em inglês quando forem revisados, sem PR só para isso. O item 6 do contrato cita `APP_FILES`.
+
 ## [3.25.5] - 2026-12-10
 
 ### Alterado
