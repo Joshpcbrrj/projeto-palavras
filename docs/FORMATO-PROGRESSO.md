@@ -2,7 +2,7 @@
 
 O botão **💾 Salvar progresso (JSON)**, nas telas de estudo (Palavras e Frases) e de Texto, baixa um arquivo `.json` com o material e o estado da sessão. Na tela inicial, **💾 Abrir progresso salvo (JSON)** lê o arquivo e abre a tela do material no ponto em que a pessoa parou. O site não guarda o arquivo: ele só existe no aparelho da pessoa.
 
-Implementação: [`js/study/progresso.js`](../js/study/progresso.js).
+Implementação: [`js/study/progress.js`](../js/study/progress.js).
 
 ## Nome do arquivo
 
@@ -27,7 +27,7 @@ Implementação: [`js/study/progresso.js`](../js/study/progresso.js).
 }
 ```
 
-O material reutiliza o pacote do PDF e do EPUB e passa pelo mesmo validador (`validarPacote`). Por isso o título, o idioma, o modo de estudo, a velocidade, o shadowing e o texto original ficam no `material`, e não se repetem no topo do arquivo:
+O material reutiliza o pacote do PDF e do EPUB e passa pelo mesmo validador (`validatePackage`). Por isso o título, o idioma, o modo de estudo, a velocidade, o shadowing e o texto original ficam no `material`, e não se repetem no topo do arquivo:
 
 | Dado                                      | Onde fica                                                  |
 | ----------------------------------------- | ---------------------------------------------------------- |

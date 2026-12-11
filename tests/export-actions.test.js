@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  exportarMaterialPdf: vi.fn(),
-  exportarMaterialEpub: vi.fn(),
-  nomeBaseKit: vi.fn(),
-  abrirExportacaoMp3: vi.fn(),
+  exportMaterialPdf: vi.fn(),
+  exportMaterialEpub: vi.fn(),
+  kitBaseName: vi.fn(),
+  openMp3Export: vi.fn(),
   toast: {
     aviso: vi.fn(),
     sucesso: vi.fn(),
@@ -13,36 +13,36 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../js/services/export.js', () => ({
-  exportarMaterialPdf: mocks.exportarMaterialPdf,
-  nomeBaseKit: mocks.nomeBaseKit,
+  exportMaterialPdf: mocks.exportMaterialPdf,
+  kitBaseName: mocks.kitBaseName,
 }));
 vi.mock('../js/services/export-epub.js', () => ({
-  exportarMaterialEpub: mocks.exportarMaterialEpub,
+  exportMaterialEpub: mocks.exportMaterialEpub,
 }));
 vi.mock('../js/ui/mp3Dialog.js', () => ({
-  abrirExportacaoMp3: mocks.abrirExportacaoMp3,
+  openMp3Export: mocks.openMp3Export,
 }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 
 const {
-  abrirKit,
-  abrirKitEpub,
-  alternadorTraducao,
-  atualizarAlternadorTraducao,
-  botoesExportacao,
-  exportarEpubComBotao,
-  exportarPdfComBotao,
-  ligarAlternadorTraducao,
+  openKit,
+  openEpubKit,
+  translationToggle,
+  updateTranslationToggle,
+  exportButtons,
+  exportEpubFromButton,
+  exportPdfFromButton,
+  bindTranslationToggle,
 } = await import('../js/ui/exportActions.js');
 const { settings } = await import('../js/services/settings.js');
 
 beforeEach(() => {
-  settings._resetar();
+  settings._reset();
   for (const mock of [
-    mocks.exportarMaterialPdf,
-    mocks.exportarMaterialEpub,
-    mocks.nomeBaseKit,
-    mocks.abrirExportacaoMp3,
+    mocks.exportMaterialPdf,
+    mocks.exportMaterialEpub,
+    mocks.kitBaseName,
+    mocks.openMp3Export,
     mocks.toast.aviso,
     mocks.toast.sucesso,
     mocks.toast.erro,
@@ -52,186 +52,184 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  settings._resetar();
+  settings._reset();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
 describe('ações compartilhadas de exportação', () => {
   test('apresenta as seis opções e oculta tradução para português', () => {
-    const raiz = document.createElement('main');
-    raiz.innerHTML = String(botoesExportacao('pdfPersonalizado'));
-    expect([...raiz.querySelectorAll('button')].map((botao) => botao.id)).toEqual([
+    const root = document.createElement('main');
+    root.innerHTML = String(exportButtons('pdfCustom'));
+    expect([...root.querySelectorAll('button')].map((button) => button.id)).toEqual([
       'btnKit',
-      'pdfPersonalizado',
+      'pdfCustom',
       'btnKitEpub',
-      'btnExportarEpub',
-      'btnExportarMp3',
-      'btnSalvarProgresso',
+      'btnExportEpub',
+      'btnExportMp3',
+      'btnSaveProgress',
     ]);
 
     const pt = document.createElement('div');
-    pt.innerHTML = String(alternadorTraducao('pt-BR'));
-    expect(pt.querySelector('.area-traducao').hidden).toBe(true);
+    pt.innerHTML = String(translationToggle('pt-BR'));
+    expect(pt.querySelector('.translation-area').hidden).toBe(true);
 
     const en = document.createElement('div');
-    en.innerHTML = String(alternadorTraducao('en-US'));
-    expect(en.querySelector('.area-traducao').hidden).toBe(false);
-    expect(en.querySelector('#incluirTraducao').checked).toBe(true);
+    en.innerHTML = String(translationToggle('en-US'));
+    expect(en.querySelector('.translation-area').hidden).toBe(false);
+    expect(en.querySelector('#includeTranslation').checked).toBe(true);
   });
 
   test('salva e atualiza a visibilidade da preferência de tradução', () => {
-    const raiz = document.createElement('div');
-    raiz.innerHTML = String(alternadorTraducao('en-US'));
-    ligarAlternadorTraducao(raiz);
-    const traducao = raiz.querySelector('#incluirTraducao');
-    traducao.checked = false;
-    traducao.dispatchEvent(new Event('change'));
+    const root = document.createElement('div');
+    root.innerHTML = String(translationToggle('en-US'));
+    bindTranslationToggle(root);
+    const translation = root.querySelector('#includeTranslation');
+    translation.checked = false;
+    translation.dispatchEvent(new Event('change'));
     expect(settings.get('incluirTraducao')).toBe(false);
 
-    atualizarAlternadorTraducao(raiz, 'pt-PT');
-    expect(raiz.querySelector('.area-traducao').hidden).toBe(true);
-    atualizarAlternadorTraducao(raiz, 'fr-FR');
-    expect(raiz.querySelector('.area-traducao').hidden).toBe(false);
-    atualizarAlternadorTraducao(document.createElement('div'), 'fr-FR');
+    updateTranslationToggle(root, 'pt-PT');
+    expect(root.querySelector('.translation-area').hidden).toBe(true);
+    updateTranslationToggle(root, 'fr-FR');
+    expect(root.querySelector('.translation-area').hidden).toBe(false);
+    updateTranslationToggle(document.createElement('div'), 'fr-FR');
   });
 
   test('restaura o botão depois do PDF e informa aviso e sucesso', async () => {
-    const botao = document.createElement('button');
-    botao.innerHTML = 'Exportar';
-    const dados = { tipo: 'texto', texto: 'Hello.' };
-    const resultado = { pacote: { tipo: 'texto' }, nome: 'texto_hello.pdf', aviso: 'Sem tradutor' };
-    mocks.exportarMaterialPdf.mockImplementation(async (_dados, { aoEtapa }) => {
-      aoEtapa('Gerando PDF…');
-      return resultado;
+    const button = document.createElement('button');
+    button.innerHTML = 'Exportar';
+    const data = { tipo: 'texto', texto: 'Hello.' };
+    const result = { pacote: { tipo: 'texto' }, nome: 'texto_hello.pdf', aviso: 'Sem tradutor' };
+    mocks.exportMaterialPdf.mockImplementation(async (_data, { onStep }) => {
+      onStep('Gerando PDF…');
+      return result;
     });
 
-    await expect(exportarPdfComBotao(botao, dados, { signal: 'signal' })).resolves.toBe(resultado);
-    expect(mocks.exportarMaterialPdf).toHaveBeenCalledWith(
-      dados,
-      expect.objectContaining({ signal: 'signal', aoEtapa: expect.any(Function) })
+    await expect(exportPdfFromButton(button, data, { signal: 'signal' })).resolves.toBe(result);
+    expect(mocks.exportMaterialPdf).toHaveBeenCalledWith(
+      data,
+      expect.objectContaining({ signal: 'signal', onStep: expect.any(Function) })
     );
-    expect(botao.disabled).toBe(false);
-    expect(botao.innerHTML).toBe('Exportar');
+    expect(button.disabled).toBe(false);
+    expect(button.innerHTML).toBe('Exportar');
     expect(mocks.toast.aviso).toHaveBeenCalledWith('Sem tradutor');
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('PDF gerado: texto_hello.pdf');
   });
 
   test('informa falha de PDF e ainda reabilita o botão', async () => {
-    const erro = new Error('disco cheio');
-    const botao = document.createElement('button');
-    botao.innerHTML = 'Baixar';
-    mocks.exportarMaterialPdf.mockRejectedValue(erro);
-    const logErro = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('disco cheio');
+    const button = document.createElement('button');
+    button.innerHTML = 'Baixar';
+    mocks.exportMaterialPdf.mockRejectedValue(error);
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await expect(exportarPdfComBotao(botao, {})).resolves.toBeNull();
-    expect(logErro).toHaveBeenCalledWith(erro);
+    await expect(exportPdfFromButton(button, {})).resolves.toBeNull();
+    expect(logError).toHaveBeenCalledWith(error);
     expect(mocks.toast.erro).toHaveBeenCalledWith('Não foi possível gerar o PDF. disco cheio');
-    expect(botao.disabled).toBe(false);
-    expect(botao.innerHTML).toBe('Baixar');
+    expect(button.disabled).toBe(false);
+    expect(button.innerHTML).toBe('Baixar');
   });
 
   test('gera o EPUB mostrando o progresso no botão e informa aviso e sucesso', async () => {
-    const botao = document.createElement('button');
-    botao.innerHTML = '📚 Exportar EPUB';
-    const dados = { tipo: 'frases', itens: ['Hello.'] };
-    const resultado = {
+    const button = document.createElement('button');
+    button.innerHTML = '📚 Exportar EPUB';
+    const data = { tipo: 'frases', itens: ['Hello.'] };
+    const result = {
       pacote: { tipo: 'frases' },
       nome: 'frases_aula.epub',
       aviso: 'Sem tradutor',
     };
-    let rotuloDuranteGeracao;
-    mocks.exportarMaterialEpub.mockImplementation(async (_dados, { aoEtapa }) => {
-      aoEtapa('Gerando EPUB…');
-      rotuloDuranteGeracao = botao.textContent.trim();
-      expect(botao.disabled).toBe(true);
-      return resultado;
+    let labelWhileGenerating;
+    mocks.exportMaterialEpub.mockImplementation(async (_data, { onStep }) => {
+      onStep('Gerando EPUB…');
+      labelWhileGenerating = button.textContent.trim();
+      expect(button.disabled).toBe(true);
+      return result;
     });
 
-    await expect(exportarEpubComBotao(botao, dados, { conhecidas: 'mapa' })).resolves.toBe(
-      resultado
+    await expect(exportEpubFromButton(button, data, { known: 'mapa' })).resolves.toBe(result);
+    expect(mocks.exportMaterialEpub).toHaveBeenCalledWith(
+      data,
+      expect.objectContaining({ known: 'mapa', onStep: expect.any(Function) })
     );
-    expect(mocks.exportarMaterialEpub).toHaveBeenCalledWith(
-      dados,
-      expect.objectContaining({ conhecidas: 'mapa', aoEtapa: expect.any(Function) })
-    );
-    expect(rotuloDuranteGeracao).toBe('Gerando EPUB…');
-    expect(botao.disabled).toBe(false);
-    expect(botao.innerHTML).toBe('📚 Exportar EPUB');
+    expect(labelWhileGenerating).toBe('Gerando EPUB…');
+    expect(button.disabled).toBe(false);
+    expect(button.innerHTML).toBe('📚 Exportar EPUB');
     expect(mocks.toast.aviso).toHaveBeenCalledWith('Sem tradutor');
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('EPUB gerado: frases_aula.epub');
-    expect(mocks.exportarMaterialPdf).not.toHaveBeenCalled();
+    expect(mocks.exportMaterialPdf).not.toHaveBeenCalled();
   });
 
   test('informa falha do EPUB sem aviso de sucesso e reabilita o botão', async () => {
-    const erro = new Error('Não foi possível baixar o EPUB.');
-    const botao = document.createElement('button');
-    botao.innerHTML = 'EPUB';
-    mocks.exportarMaterialEpub.mockRejectedValue(erro);
+    const error = new Error('Não foi possível baixar o EPUB.');
+    const button = document.createElement('button');
+    button.innerHTML = 'EPUB';
+    mocks.exportMaterialEpub.mockRejectedValue(error);
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await expect(exportarEpubComBotao(botao, {})).resolves.toBeNull();
+    await expect(exportEpubFromButton(button, {})).resolves.toBeNull();
     expect(mocks.toast.erro).toHaveBeenCalledWith(
       'Não foi possível gerar o EPUB. Não foi possível baixar o EPUB.'
     );
     expect(mocks.toast.sucesso).not.toHaveBeenCalled();
-    expect(botao.disabled).toBe(false);
-    expect(botao.innerHTML).toBe('EPUB');
+    expect(button.disabled).toBe(false);
+    expect(button.innerHTML).toBe('EPUB');
 
-    mocks.exportarMaterialEpub.mockRejectedValue({});
-    await exportarEpubComBotao(botao, {});
+    mocks.exportMaterialEpub.mockRejectedValue({});
+    await exportEpubFromButton(button, {});
     expect(mocks.toast.erro).toHaveBeenLastCalledWith('Não foi possível gerar o EPUB. ');
   });
 
   test('abre o kit EPUB + MP3 com o mesmo nome-base e devolve o resultado', async () => {
-    const dados = { tipo: 'frases', titulo: 'Aula', itens: ['Hello.'] };
-    const resultado = { pacote: dados, nome: 'frases_aula.epub', aviso: '' };
-    const aoGerarEpub = vi.fn();
-    const conhecidas = new Map([['Hello.', 'Olá.']]);
-    mocks.nomeBaseKit.mockReturnValue('frases_aula_2026-12-03_10h00');
-    mocks.exportarMaterialEpub.mockResolvedValue(resultado);
+    const data = { tipo: 'frases', titulo: 'Aula', itens: ['Hello.'] };
+    const result = { pacote: data, nome: 'frases_aula.epub', aviso: '' };
+    const onGenerateEpub = vi.fn();
+    const known = new Map([['Hello.', 'Olá.']]);
+    mocks.kitBaseName.mockReturnValue('frases_aula_2026-12-03_10h00');
+    mocks.exportMaterialEpub.mockResolvedValue(result);
 
-    abrirKitEpub(dados, { aoGerarEpub, conhecidas });
-    const kit = mocks.abrirExportacaoMp3.mock.calls[0][1].kit;
-    expect(kit).toMatchObject({ nomeBase: 'frases_aula_2026-12-03_10h00', formato: 'EPUB' });
+    openEpubKit(data, { onGenerateEpub, known });
+    const kit = mocks.openMp3Export.mock.calls[0][1].kit;
+    expect(kit).toMatchObject({ baseName: 'frases_aula_2026-12-03_10h00', formato: 'EPUB' });
 
-    const aoEtapa = vi.fn();
-    await expect(kit.gerarArquivo(aoEtapa)).resolves.toBe(resultado);
-    expect(mocks.exportarMaterialEpub).toHaveBeenCalledWith(dados, {
-      nomeArquivo: 'frases_aula_2026-12-03_10h00.epub',
-      conhecidas,
-      aoEtapa,
+    const onStep = vi.fn();
+    await expect(kit.generateFile(onStep)).resolves.toBe(result);
+    expect(mocks.exportMaterialEpub).toHaveBeenCalledWith(data, {
+      fileName: 'frases_aula_2026-12-03_10h00.epub',
+      known,
+      onStep,
     });
-    expect(mocks.exportarMaterialPdf).not.toHaveBeenCalled();
-    expect(aoGerarEpub).toHaveBeenCalledWith(resultado);
+    expect(mocks.exportMaterialPdf).not.toHaveBeenCalled();
+    expect(onGenerateEpub).toHaveBeenCalledWith(result);
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('EPUB gerado: frases_aula.epub');
 
-    abrirKitEpub(dados);
-    await mocks.abrirExportacaoMp3.mock.calls[1][1].kit.gerarArquivo(vi.fn());
-    expect(mocks.exportarMaterialEpub).toHaveBeenCalledTimes(2);
+    openEpubKit(data);
+    await mocks.openMp3Export.mock.calls[1][1].kit.generateFile(vi.fn());
+    expect(mocks.exportMaterialEpub).toHaveBeenCalledTimes(2);
   });
 
   test('abre o kit com nome comum e devolve o pacote gerado à tela chamadora', async () => {
-    const dados = { tipo: 'texto', titulo: 'Lesson', texto: 'Hello.' };
-    const resultado = { pacote: { ...dados, traducao: 'Olá.' }, nome: 'texto_lesson.pdf' };
-    const aoGerarPdf = vi.fn();
-    mocks.nomeBaseKit.mockReturnValue('texto_lesson_2026-11-22_00h00');
-    mocks.exportarMaterialPdf.mockResolvedValue(resultado);
+    const data = { tipo: 'texto', titulo: 'Lesson', texto: 'Hello.' };
+    const result = { pacote: { ...data, traducao: 'Olá.' }, nome: 'texto_lesson.pdf' };
+    const onGeneratePdf = vi.fn();
+    mocks.kitBaseName.mockReturnValue('texto_lesson_2026-11-22_00h00');
+    mocks.exportMaterialPdf.mockResolvedValue(result);
 
-    abrirKit(dados, { aoGerarPdf, conhecidas: new Map([['Hello.', 'Olá.']]) });
-    expect(mocks.abrirExportacaoMp3).toHaveBeenCalledOnce();
-    const opcoes = mocks.abrirExportacaoMp3.mock.calls[0][1].kit;
-    expect(opcoes.nomeBase).toBe('texto_lesson_2026-11-22_00h00');
+    openKit(data, { onGeneratePdf, known: new Map([['Hello.', 'Olá.']]) });
+    expect(mocks.openMp3Export).toHaveBeenCalledOnce();
+    const options = mocks.openMp3Export.mock.calls[0][1].kit;
+    expect(options.baseName).toBe('texto_lesson_2026-11-22_00h00');
 
-    await expect(opcoes.gerarArquivo(vi.fn())).resolves.toBe(resultado);
-    expect(mocks.exportarMaterialPdf).toHaveBeenCalledWith(
-      dados,
+    await expect(options.generateFile(vi.fn())).resolves.toBe(result);
+    expect(mocks.exportMaterialPdf).toHaveBeenCalledWith(
+      data,
       expect.objectContaining({
-        nomeArquivo: `${opcoes.nomeBase}.pdf`,
-        conhecidas: expect.any(Map),
+        fileName: `${options.baseName}.pdf`,
+        known: expect.any(Map),
       })
     );
-    expect(aoGerarPdf).toHaveBeenCalledWith(resultado);
+    expect(onGeneratePdf).toHaveBeenCalledWith(result);
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('PDF gerado: texto_lesson.pdf');
   });
 });

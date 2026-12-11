@@ -7,81 +7,81 @@
 
 import { html, render } from '../core/dom.js';
 
-let contador = 0;
+let counter = 0;
 
 /** Primeiro elemento que recebe o foco quando o diálogo não diz outro. */
-function focoInicial(dialogo) {
+function initialFocus(dialog) {
   return (
-    dialogo.querySelector('input, select, .btn--primario') ||
-    dialogo.querySelector('.btn--perigo') ||
-    dialogo.querySelector('button')
+    dialog.querySelector('input, select, .btn--primary') ||
+    dialog.querySelector('.btn--danger') ||
+    dialog.querySelector('button')
   );
 }
 
 /**
  * Abre um diálogo modal.
- * @param {object} opcoes
- * @param {*} opcoes.titulo texto ou template `html`
- * @param {string} [opcoes.mensagem] texto curto abaixo do título (descreve o diálogo)
- * @param {*} [opcoes.detalhes] conteúdo extra com rolagem, abaixo da mensagem
- * @param {*} [opcoes.corpo] conteúdo livre (campos, avisos e botões próprios)
- * @param {{valor: string, rotulo: string, estilo?: string}[]} [opcoes.botoes] botões que
+ * @param {object} options
+ * @param {*} options.titulo texto ou template `html`
+ * @param {string} [options.mensagem] texto curto abaixo do título (descreve o diálogo)
+ * @param {*} [options.detalhes] conteúdo extra com rolagem, abaixo da mensagem
+ * @param {*} [options.corpo] conteúdo livre (campos, avisos e botões próprios)
+ * @param {{valor: string, rotulo: string, estilo?: string}[]} [options.botoes] botões que
  *   fecham o diálogo devolvendo o próprio `valor`
- * @param {boolean} [opcoes.largo] diálogo mais largo, para formulários
- * @param {boolean} [opcoes.fecharNoFundo] clicar fora do diálogo fecha
- * @param {string} [opcoes.idTitulo] id do título (padrão: um id único)
- * @param {string} [opcoes.foco] seletor do elemento que recebe o foco ao abrir
- * @param {(dialogo: HTMLDialogElement, fechar: Function) => void} [opcoes.ligar] liga os
+ * @param {boolean} [options.largo] diálogo mais largo, para formulários
+ * @param {boolean} [options.fecharNoFundo] clicar fora do diálogo fecha
+ * @param {string} [options.idTitulo] id do título (padrão: um id único)
+ * @param {string} [options.foco] seletor do elemento que recebe o foco ao abrir
+ * @param {(dialogo: HTMLDialogElement, fechar: Function) => void} [options.ligar] liga os
  *   eventos do conteúdo; chamada ao abrir e a cada `atualizar`
- * @param {() => void} [opcoes.aoFechar] limpeza, chamada uma vez quando o diálogo fecha
+ * @param {() => void} [options.aoFechar] limpeza, chamada uma vez quando o diálogo fecha
  * @returns {{dialogo: HTMLDialogElement, fechado: Promise<string|null>,
  *   fechar: (valor?: string) => void, atualizar: (novas: object) => void}}
  *   `fechado` resolve com o valor do botão escolhido, ou null. Os elementos com
  *   `data-fechar` fecham o diálogo.
  */
-export function abrirDialogo(opcoes) {
-  const atual = { ...opcoes };
-  const n = ++contador;
-  const idTitulo = atual.idTitulo || `dialogoTitulo${n}`;
-  const idMensagem = `dialogoMensagem${n}`;
-  const anterior = document.activeElement;
+export function openDialog(options) {
+  const current = { ...options };
+  const n = ++counter;
+  const titleId = current.titleId || `dialogoTitulo${n}`;
+  const messageId = `dialogoMensagem${n}`;
+  const previous = document.activeElement;
 
-  const dialogo = document.createElement('dialog');
-  dialogo.className = atual.largo ? 'dialogo dialogo--largo' : 'dialogo';
-  dialogo.setAttribute('aria-labelledby', idTitulo);
+  const dialog = document.createElement('dialog');
+  dialog.className = current.wide ? 'dialog dialog--wide' : 'dialog';
+  dialog.setAttribute('aria-labelledby', titleId);
 
-  let resolver;
-  const fechado = new Promise((resolve) => (resolver = resolve));
-  let finalizado = false;
-  const finalizar = (valor) => {
-    if (finalizado) return;
-    finalizado = true;
-    dialogo.remove();
-    atual.aoFechar?.();
-    if (anterior?.isConnected && typeof anterior.focus === 'function') anterior.focus();
-    resolver(valor || null);
+  let resolveFn;
+  const closed = new Promise((resolve) => (resolveFn = resolve));
+  let finished = false;
+  const finish = (value) => {
+    if (finished) return;
+    finished = true;
+    dialog.remove();
+    current.onClose?.();
+    if (previous?.isConnected && typeof previous.focus === 'function') previous.focus();
+    resolveFn(value || null);
   };
-  const fechar = (valor = '') => {
-    if (finalizado) return;
-    if (typeof dialogo.close === 'function' && dialogo.open) dialogo.close(valor);
-    finalizar(valor);
+  const close = (value = '') => {
+    if (finished) return;
+    if (typeof dialog.close === 'function' && dialog.open) dialog.close(value);
+    finish(value);
   };
 
-  const desenhar = () => {
-    const { titulo, mensagem, detalhes, corpo, botoes } = atual;
-    if (mensagem) dialogo.setAttribute('aria-describedby', idMensagem);
-    else dialogo.removeAttribute('aria-describedby');
-    const conteudo = html`
-      <h2 id="${idTitulo}" class="dialogo__titulo">${titulo}</h2>
-      ${mensagem ? html`<p id="${idMensagem}" class="dialogo__mensagem">${mensagem}</p>` : ''}
-      ${detalhes ? html`<div class="dialogo__detalhes">${detalhes}</div>` : ''} ${corpo || ''}
+  const draw = () => {
+    const { titulo: title, message, details, body, buttons } = current;
+    if (message) dialog.setAttribute('aria-describedby', messageId);
+    else dialog.removeAttribute('aria-describedby');
+    const content = html`
+      <h2 id="${titleId}" class="dialog__title">${title}</h2>
+      ${message ? html`<p id="${messageId}" class="dialog__message">${message}</p>` : ''}
+      ${details ? html`<div class="dialog__details">${details}</div>` : ''} ${body || ''}
       ${
-        botoes?.length
-          ? html`<div class="dialogo__acoes">
-            ${botoes.map(
+        buttons?.length
+          ? html`<div class="dialog__actions">
+            ${buttons.map(
               (b) =>
-                html`<button class="btn btn--${b.estilo || 'secundario'}" value="${b.valor}">
-                  ${b.rotulo}
+                html`<button class="btn btn--${b.style || 'secondary'}" value="${b.value}">
+                  ${b.label}
                 </button>`
             )}
           </div>`
@@ -90,85 +90,85 @@ export function abrirDialogo(opcoes) {
     `;
     // Com botões, o formulário `method="dialog"` fecha o diálogo com o valor do botão.
     render(
-      dialogo,
-      botoes?.length
-        ? html`<form method="dialog" class="dialogo__conteudo">${conteudo}</form>`
-        : html`<div class="dialogo__conteudo">${conteudo}</div>`
+      dialog,
+      buttons?.length
+        ? html`<form method="dialog" class="dialog__content">${content}</form>`
+        : html`<div class="dialog__content">${content}</div>`
     );
   };
 
-  dialogo.addEventListener('close', () => finalizar(dialogo.returnValue));
-  dialogo.addEventListener('cancel', (e) => {
+  dialog.addEventListener('close', () => finish(dialog.returnValue));
+  dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
-    fechar('');
+    close('');
   });
-  dialogo.addEventListener('click', (e) => {
-    if (e.target.closest?.('[data-fechar]')) fechar('');
-    else if (atual.fecharNoFundo && e.target === dialogo) fechar('');
+  dialog.addEventListener('click', (e) => {
+    if (e.target.closest?.('[data-close]')) close('');
+    else if (current.closeOnBackdrop && e.target === dialog) close('');
   });
 
-  desenhar();
-  document.body.appendChild(dialogo);
-  if (typeof dialogo.showModal === 'function') dialogo.showModal();
-  else dialogo.setAttribute('open', '');
-  atual.ligar?.(dialogo, fechar);
-  (atual.foco ? dialogo.querySelector(atual.foco) : focoInicial(dialogo))?.focus();
+  draw();
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+  current.bind?.(dialog, close);
+  (current.focus ? dialog.querySelector(current.focus) : initialFocus(dialog))?.focus();
 
   return {
-    dialogo,
-    fechado,
-    fechar,
+    dialogo: dialog,
+    closed,
+    fechar: close,
     /** Troca partes do conteúdo (título, mensagem, corpo...) e desenha de novo. */
-    atualizar(novas) {
-      Object.assign(atual, novas);
-      desenhar();
-      atual.ligar?.(dialogo, fechar);
+    update(newOnes) {
+      Object.assign(current, newOnes);
+      draw();
+      current.bind?.(dialog, close);
     },
   };
 }
 
 /**
  * Mostra um diálogo com várias opções.
- * @param {object} opcoes
- * @param {string} opcoes.titulo
- * @param {string} [opcoes.mensagem]
- * @param {object|string} [opcoes.detalhes] conteúdo extra abaixo da mensagem (template `html`)
- * @param {{valor: string, rotulo: string, estilo?: string}[]} opcoes.botoes
+ * @param {object} options
+ * @param {string} options.titulo
+ * @param {string} [options.mensagem]
+ * @param {object|string} [options.detalhes] conteúdo extra abaixo da mensagem (template `html`)
+ * @param {{valor: string, rotulo: string, estilo?: string}[]} options.botoes
  * @returns {Promise<string|null>} valor do botão escolhido, ou null se fechado
  */
-export function escolher({ titulo, mensagem = '', detalhes = '', botoes }) {
-  return abrirDialogo({ titulo, mensagem, detalhes, botoes, fecharNoFundo: true }).fechado;
+export function choose({ titulo: title, message = '', details = '', buttons }) {
+  return openDialog({ titulo: title, message, details, buttons, closeOnBackdrop: true }).closed;
 }
 
 /** Pergunta simples de confirmação. */
-export async function confirmar({
-  titulo,
-  mensagem,
-  detalhes,
-  confirmar = 'Confirmar',
-  cancelar = 'Cancelar',
-  perigo = false,
+export async function confirmDialog({
+  titulo: title,
+  message,
+  details,
+  confirmDialog = 'Confirmar',
+  cancel = 'Cancelar',
+  perigo: danger = false,
 }) {
-  const escolha = await escolher({
-    titulo,
-    mensagem,
-    detalhes,
-    botoes: [
-      { valor: 'nao', rotulo: cancelar, estilo: 'fantasma' },
-      { valor: 'sim', rotulo: confirmar, estilo: perigo ? 'perigo' : 'primario' },
+  const choice = await choose({
+    titulo: title,
+    message,
+    details,
+    buttons: [
+      { value: 'nao', label: cancel, style: 'ghost' },
+      { value: 'sim', label: confirmDialog, style: danger ? 'danger' : 'primary' },
     ],
   });
-  return escolha === 'sim';
+  return choice === 'sim';
 }
 
 /** Pergunta antes de sair de uma tela com progresso que ainda não foi salvo em arquivo. */
-export function confirmarSaidaSemSalvar() {
-  return confirmar({
+export function confirmLeaveUnsaved() {
+  return confirmDialog({
     titulo: 'Sair sem salvar o progresso?',
-    mensagem:
+    message:
       'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.',
-    confirmar: 'Sair sem salvar',
-    cancelar: 'Continuar aqui',
+    confirmDialog: 'Sair sem salvar',
+    cancel: 'Continuar aqui',
     perigo: true,
   });
 }

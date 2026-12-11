@@ -1,13 +1,17 @@
 /** Monta texto tabulado para importar cartões no Anki sem persistir os dados. */
-export function gerarTsvAnki({ itens = [], traducao = [], contextos = [] } = {}) {
-  if (!itens.length) throw new Error('Não há itens para exportar.');
-  const seguro = (valor) =>
-    String(valor || '')
+export function generateAnkiTsv({
+  itens: items = [],
+  traducao: translation = [],
+  contextos: contexts = [],
+} = {}) {
+  if (!items.length) throw new Error('Não há itens para exportar.');
+  const safe = (value) =>
+    String(value || '')
       .replace(/[\t\r\n]+/g, ' ')
       .trim();
-  const linhas = ['Frente\tVerso\tContexto'];
-  itens.forEach((item, indice) => {
-    linhas.push([seguro(item), seguro(traducao[indice]), seguro(contextos[indice])].join('\t'));
+  const lines = ['Frente\tVerso\tContexto'];
+  items.forEach((item, index) => {
+    lines.push([safe(item), safe(translation[index]), safe(contexts[index])].join('\t'));
   });
-  return `\uFEFF${linhas.join('\n')}\n`;
+  return `\uFEFF${lines.join('\n')}\n`;
 }

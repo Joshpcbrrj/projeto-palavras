@@ -7,19 +7,19 @@
  * permite reabrir o EPUB no app com fidelidade total. Formato em docs/FORMATO-EPUB.md.
  */
 
-import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
-import { baixarArquivo, html } from '../core/dom.js';
-import { formatarDataCurta } from '../core/utils.js';
-import { codificarPacote } from '../pdf/format.js';
-import { traduzir } from '../services/i18n.js';
-import { contarPalavras, dividirParaLeitura, pareceTitulo } from '../text/extract.js';
-import { obterFflate } from './libs.js';
+import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
+import { downloadFile, html } from '../core/dom.js';
+import { formatShortDate } from '../core/utils.js';
+import { encodePackage } from '../pdf/format.js';
+import { translate } from '../services/i18n.js';
+import { countWords, splitForReading, looksLikeTitle } from '../text/extract.js';
+import { getFflate } from './libs.js';
 
-export const TIPO_MIME_EPUB = 'application/epub+zip';
-export const ERRO_DOWNLOAD_EPUB = 'Não foi possível baixar o EPUB.';
+export const EPUB_MIME_TYPE = 'application/epub+zip';
+export const EPUB_DOWNLOAD_ERROR = 'Não foi possível baixar o EPUB.';
 /** Prefixo e propriedade do OPF que guardam o pacote de dados do app. */
-export const PREFIXO_EPUB = 'ap: https://joshpcbrrj.github.io/projeto-palavras/epub#';
-export const PROPRIEDADE_PACOTE = 'ap:pacote';
+export const EPUB_PREFIX = 'ap: https://joshpcbrrj.github.io/projeto-palavras/epub#';
+export const PACKAGE_PROPERTY = 'ap:pacote';
 
 export const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
@@ -29,7 +29,7 @@ export const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
 </container>
 `;
 
-export const ESTILO = `body { font-family: serif; line-height: 1.5; margin: 0 5%; }
+export const STYLESHEET = `body { font-family: serif; line-height: 1.5; margin: 0 5%; }
 h1 { font-size: 1.6em; margin: 1em 0 0.2em; }
 h2 { font-size: 1.25em; margin: 1.2em 0 0.4em; }
 p { margin: 0 0 0.8em; }
@@ -55,341 +55,337 @@ ol.itens li { margin-bottom: 0.9em; }
 
 // Caracteres que o XML não aceita (controles e substitutos soltos) quebrariam o leitor.
 // eslint-disable-next-line no-control-regex
-const FORA_DO_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+const NON_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
 // Pares substitutos válidos (emoji etc.) ou substitutos isolados. Sem "lookbehind",
 // que só existe a partir do Safari 16.4: este módulo é carregado com as telas.
-const SUBSTITUTOS = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g;
+const SUBSTITUTES = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g;
 
 /** Remove caracteres inválidos em XML 1.0, preservando todo o resto. */
-export function limparXml(texto) {
-  return String(texto)
-    .replace(FORA_DO_XML, '')
-    .replace(SUBSTITUTOS, (trecho) => (trecho.length === 2 ? trecho : ''));
+export function cleanXml(text) {
+  return String(text)
+    .replace(NON_XML, '')
+    .replace(SUBSTITUTES, (passage) => (passage.length === 2 ? passage : ''));
 }
 
 /** Data no formato exigido por `dcterms:modified` (UTC, sem milissegundos). */
-export function dataEpub(data) {
-  return data.toISOString().replace(/\.\d{3}Z$/, 'Z');
+export function epubDate(date) {
+  return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-const localeDe = (pacote) => pacote.idiomaInterface || 'pt-BR';
-const idiomaOrigem = (pacote) => pacote.idiomaOrigem || pacote.idioma || 'und';
-const idiomaTraducao = (pacote) => pacote.idiomaDestino || 'pt-BR';
-const rotulo = (texto, pacote) => traduzir(texto, localeDe(pacote));
-const data = (valor, pacote) => formatarDataCurta(valor, localeDe(pacote));
-const maiusculas = (texto, pacote) => texto.toLocaleUpperCase(localeDe(pacote));
-const nomeTipoEpub = (pacote, plural = true) => rotulo(nomeTipo(pacote.tipo, { plural }), pacote);
-const nomeIdioma = (codigo, pacote) => rotulo(IDIOMAS[codigo]?.nome || codigo, pacote);
-const etiquetaRevisar = (pacote) =>
-  html`<span class="etiqueta">${maiusculas(rotulo('Revisar', pacote), pacote)}</span>`;
+const localeOf = (pkg) => pkg.idiomaInterface || 'pt-BR';
+const sourceLanguage = (pkg) => pkg.idiomaOrigem || pkg.idioma || 'und';
+const translationLanguage = (pkg) => pkg.idiomaDestino || 'pt-BR';
+const label = (text, pkg) => translate(text, localeOf(pkg));
+const date = (value, pkg) => formatShortDate(value, localeOf(pkg));
+const uppercase = (text, pkg) => text.toLocaleUpperCase(localeOf(pkg));
+const epubTypeName = (pkg, plural = true) => label(typeName(pkg.tipo, { plural }), pkg);
+const languageName = (code, pkg) => label(LANGUAGES[code]?.nome || code, pkg);
+const reviewTag = (pkg) =>
+  html`<span class="etiqueta">${uppercase(label('Revisar', pkg), pkg)}</span>`;
 
-export function documentoXhtml({ titulo, idioma, corpo }) {
+export function xhtmlDocument({ titulo: title, idioma: language, body }) {
   return html`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${idioma}" lang="${idioma}">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${language}" lang="${language}">
 <head>
 <meta charset="utf-8"/>
-<title>${titulo}</title>
+<title>${title}</title>
 <link rel="stylesheet" type="text/css" href="estilo.css"/>
 </head>
 <body>
-${corpo}
+${body}
 </body>
 </html>
 `;
 }
 
 /** Título, tipo e idioma, e a faixa "Gerado em · Conteúdo · Revisar em", como no PDF. */
-function cabecalho(pacote, hoje) {
-  const tipo = maiusculas(nomeTipoEpub(pacote, pacote.tipo !== TIPOS.TEXTO), pacote);
-  const quantidade =
-    pacote.tipo === TIPOS.TEXTO
-      ? `${contarPalavras(pacote.texto)} ${rotulo('palavras', pacote)}`
-      : `${pacote.itens.length} ${nomeTipoEpub(pacote, true)}`;
+function header(pkg, today) {
+  const type = uppercase(epubTypeName(pkg, pkg.tipo !== TYPES.TEXT), pkg);
+  const amount =
+    pkg.tipo === TYPES.TEXT
+      ? `${countWords(pkg.texto)} ${label('palavras', pkg)}`
+      : `${pkg.itens.length} ${epubTypeName(pkg, true)}`;
   const info = [
-    [rotulo('Gerado em', pacote), data(hoje, pacote)],
-    [rotulo('Conteúdo', pacote), quantidade],
-    [rotulo('Revisar em', pacote), pacote.revisao ? data(pacote.revisao.revisarEm, pacote) : '—'],
+    [label('Gerado em', pkg), date(today, pkg)],
+    [label('Conteúdo', pkg), amount],
+    [label('Revisar em', pkg), pkg.revisao ? date(pkg.revisao.revisarEm, pkg) : '—'],
   ];
-  return html`<h1>${pacote.titulo}</h1>
-<p class="subtitulo">${tipo} · ${nomeIdioma(pacote.idioma, pacote)}</p>
+  return html`<h1>${pkg.titulo}</h1>
+<p class="subtitulo">${type} · ${languageName(pkg.idioma, pkg)}</p>
 <table class="info">
-<tr>${info.map(([nome]) => html`<th>${maiusculas(nome, pacote)}</th>`)}</tr>
-<tr>${info.map(([, valor]) => html`<td>${valor}</td>`)}</tr>
+<tr>${info.map(([name]) => html`<th>${uppercase(name, pkg)}</th>`)}</tr>
+<tr>${info.map(([, value]) => html`<td>${value}</td>`)}</tr>
 </table>
 `;
 }
 
-export function legendaRevisao(pacote) {
-  const temRevisao =
-    (pacote.progresso || []).some((item) => item?.nivel === 'fraca') ||
-    (pacote.marcacoesTexto?.length || 0) > 0;
-  if (!temRevisao) return '';
-  return html`<p class="legenda">${maiusculas(rotulo('Revisar', pacote), pacote)}: ${rotulo('itens destacados precisam de atenção na próxima revisão.', pacote)}</p>
+export function reviewCaption(pkg) {
+  const hasReview =
+    (pkg.progresso || []).some((item) => item?.nivel === 'fraca') ||
+    (pkg.marcacoesTexto?.length || 0) > 0;
+  if (!hasReview) return '';
+  return html`<p class="legenda">${uppercase(label('Revisar', pkg), pkg)}: ${label('itens destacados precisam de atenção na próxima revisão.', pkg)}</p>
 `;
 }
 
 /** Contexto, significado, nota e progresso de um item (mesmas linhas do PDF). */
-function detalhesDoItem(pacote, indice) {
-  const linha = (nome, valor) =>
-    valor ? html`<p class="detalhe">${rotulo(nome, pacote)}: ${valor}</p>` : '';
-  const partes = [
-    linha('Contexto', pacote.contextos?.[indice]),
-    linha('Significado', pacote.significados?.[indice]),
-    linha('Nota', pacote.notas?.[indice]),
+function itemDetails(pkg, index) {
+  const line = (name, value) =>
+    value ? html`<p class="detalhe">${label(name, pkg)}: ${value}</p>` : '';
+  const parts = [
+    line('Contexto', pkg.contextos?.[index]),
+    line('Significado', pkg.significados?.[index]),
+    line('Nota', pkg.notas?.[index]),
   ];
-  const revisao = pacote.progresso?.[indice];
-  if (revisao) {
-    if (revisao.nivel === 'fraca') {
-      partes.push(
-        html`<p class="detalhe alerta">${maiusculas(rotulo('Revisar', pacote), pacote)}: ${rotulo('este item precisa de mais prática.', pacote)}</p>`
+  const review = pkg.progresso?.[index];
+  if (review) {
+    if (review.nivel === 'fraca') {
+      parts.push(
+        html`<p class="detalhe alerta">${uppercase(label('Revisar', pkg), pkg)}: ${label('este item precisa de mais prática.', pkg)}</p>`
       );
     }
-    const resumo = [
-      revisao.revisadoEm
-        ? `${rotulo('Última revisão', pacote)}: ${data(revisao.revisadoEm, pacote)}`
-        : '',
-      revisao.revisarEm
-        ? `${rotulo('Revisar em', pacote)}: ${data(revisao.revisarEm, pacote)}`
-        : '',
-      revisao.nivel
-        ? `${rotulo('Nível de dificuldade', pacote)}: ${rotulo(revisao.nivel === 'fraca' ? 'Fraca' : 'Forte', pacote)}`
+    const summary = [
+      review.revisadoEm ? `${label('Última revisão', pkg)}: ${date(review.revisadoEm, pkg)}` : '',
+      review.revisarEm ? `${label('Revisar em', pkg)}: ${date(review.revisarEm, pkg)}` : '',
+      review.nivel
+        ? `${label('Nível de dificuldade', pkg)}: ${label(review.nivel === 'fraca' ? 'Fraca' : 'Forte', pkg)}`
         : '',
     ]
       .filter(Boolean)
       .join(' · ');
-    if (resumo) partes.push(html`<p class="detalhe">${resumo}</p>`);
+    if (summary) parts.push(html`<p class="detalhe">${summary}</p>`);
   }
-  return partes;
+  return parts;
 }
 
-function listaItens(pacote, itens, { detalhes = true } = {}) {
-  const linhas = itens.map((item, i) => {
-    const fraca = detalhes && pacote.progresso?.[i]?.nivel === 'fraca';
-    return html`<li${fraca ? html` class="revisar"` : ''}><p class="item">${item || '—'}</p>${detalhes ? detalhesDoItem(pacote, i) : ''}</li>
+function itemList(pkg, items, { details = true } = {}) {
+  const lines = items.map((item, i) => {
+    const weak = details && pkg.progresso?.[i]?.nivel === 'fraca';
+    return html`<li${weak ? html` class="revisar"` : ''}><p class="item">${item || '—'}</p>${details ? itemDetails(pkg, i) : ''}</li>
 `;
   });
-  return html`<ol class="itens ${pacote.tipo}">
-${linhas}</ol>
+  return html`<ol class="itens ${pkg.tipo}">
+${lines}</ol>
 `;
 }
 
-function paragrafoOuTitulo(paragrafo, i) {
-  return i > 0 && pareceTitulo(paragrafo)
-    ? html`<h2>${paragrafo}</h2>
+function paragraphOrTitle(paragraph, i) {
+  return i > 0 && looksLikeTitle(paragraph)
+    ? html`<h2>${paragraph}</h2>
 `
-    : html`<p>${paragrafo}</p>
+    : html`<p>${paragraph}</p>
 `;
 }
 
-function textoSimples(texto) {
-  return String(texto ?? '')
+function plainText(text) {
+  return String(text ?? '')
     .replace(/\r/g, '')
     .split('\n')
-    .flatMap((paragrafo, i) => (paragrafo.trim() ? [paragrafoOuTitulo(paragrafo.trim(), i)] : []));
+    .flatMap((paragraph, i) => (paragraph.trim() ? [paragraphOrTitle(paragraph.trim(), i)] : []));
 }
 
 /** Texto com trechos marcados para revisar (mesma divisão em trechos do PDF). */
-function textoMarcado(pacote) {
-  const original = String(pacote.texto).replace(/\r\n?/g, '\n');
-  const trechos = dividirParaLeitura(original, { idioma: idiomaOrigem(pacote) });
-  const marcacoes = new Set(pacote.marcacoesTexto);
-  const saida = [];
-  let indiceTrecho = 0;
-  let inicioParagrafo = 0;
-  for (const [i, paragrafo] of original.split('\n').entries()) {
-    const fimParagrafo = inicioParagrafo + paragrafo.length;
-    if (paragrafo.trim()) {
-      while (indiceTrecho < trechos.length && trechos[indiceTrecho].inicio < inicioParagrafo) {
-        indiceTrecho++;
+function markedText(pkg) {
+  const original = String(pkg.texto).replace(/\r\n?/g, '\n');
+  const passages = splitForReading(original, { idioma: sourceLanguage(pkg) });
+  const marks = new Set(pkg.marcacoesTexto);
+  const output = [];
+  let passageIndex = 0;
+  let paragraphStart = 0;
+  for (const [i, paragraph] of original.split('\n').entries()) {
+    const paragraphEnd = paragraphStart + paragraph.length;
+    if (paragraph.trim()) {
+      while (passageIndex < passages.length && passages[passageIndex].inicio < paragraphStart) {
+        passageIndex++;
       }
-      const partes = [];
-      while (indiceTrecho < trechos.length && trechos[indiceTrecho].inicio < fimParagrafo) {
-        partes.push({ ...trechos[indiceTrecho], indice: indiceTrecho });
-        indiceTrecho++;
+      const parts = [];
+      while (passageIndex < passages.length && passages[passageIndex].inicio < paragraphEnd) {
+        parts.push({ ...passages[passageIndex], indice: passageIndex });
+        passageIndex++;
       }
-      if (!partes.some((parte) => marcacoes.has(parte.indice))) {
-        saida.push(paragrafoOuTitulo(paragrafo.trim(), i));
+      if (!parts.some((part) => marks.has(part.indice))) {
+        output.push(paragraphOrTitle(paragraph.trim(), i));
       } else {
         // Trechos seguidos sem marcação ficam juntos num parágrafo; os marcados, destacados.
         let normal = [];
-        const fecharNormal = () => {
-          if (normal.length) saida.push(html`<p>${normal.join(' ')}</p>\n`);
+        const closeNormally = () => {
+          if (normal.length) output.push(html`<p>${normal.join(' ')}</p>\n`);
           normal = [];
         };
-        for (const parte of partes) {
-          const trecho = original.slice(parte.inicio, parte.fim).trim();
-          if (!marcacoes.has(parte.indice)) {
-            normal.push(trecho);
+        for (const part of parts) {
+          const passage = original.slice(part.inicio, part.fim).trim();
+          if (!marks.has(part.indice)) {
+            normal.push(passage);
             continue;
           }
-          fecharNormal();
-          saida.push(html`<p class="revisar">${etiquetaRevisar(pacote)}${trecho}</p>\n`);
+          closeNormally();
+          output.push(html`<p class="revisar">${reviewTag(pkg)}${passage}</p>\n`);
         }
-        fecharNormal();
+        closeNormally();
       }
     }
-    inicioParagrafo = fimParagrafo + 1;
+    paragraphStart = paragraphEnd + 1;
   }
-  return saida;
+  return output;
 }
 
 /** Original e tradução lado a lado, trecho a trecho. */
-function textoAlinhado(pacote) {
-  const origem = idiomaOrigem(pacote);
-  const destino = idiomaTraducao(pacote);
-  const marcacoes = new Set(pacote.marcacoesTexto || []);
-  const trechos = dividirParaLeitura(pacote.texto, { idioma: origem });
-  return trechos.map((trecho, indice) => {
-    const revisar = marcacoes.has(indice);
-    return html`<div class="par${revisar ? ' revisar' : ''}">${revisar ? etiquetaRevisar(pacote) : ''}<p class="rotulo-par">${rotulo('Original', pacote)}</p><p xml:lang="${origem}" lang="${origem}">${pacote.texto.slice(trecho.inicio, trecho.fim).trim()}</p><p class="rotulo-par">${rotulo('Tradução', pacote)}</p><p xml:lang="${destino}" lang="${destino}">${pacote.traducaoAlinhada[indice]}</p></div>
+function alignedText(pkg) {
+  const origin = sourceLanguage(pkg);
+  const target = translationLanguage(pkg);
+  const marks = new Set(pkg.marcacoesTexto || []);
+  const passages = splitForReading(pkg.texto, { idioma: origin });
+  return passages.map((passage, index) => {
+    const review = marks.has(index);
+    return html`<div class="par${review ? ' revisar' : ''}">${review ? reviewTag(pkg) : ''}<p class="rotulo-par">${label('Original', pkg)}</p><p xml:lang="${origin}" lang="${origin}">${pkg.texto.slice(passage.inicio, passage.fim).trim()}</p><p class="rotulo-par">${label('Tradução', pkg)}</p><p xml:lang="${target}" lang="${target}">${pkg.traducaoAlinhada[index]}</p></div>
 `;
   });
 }
 
-export function corpoMaterial(pacote) {
-  if (pacote.tipo !== TIPOS.TEXTO) return listaItens(pacote, pacote.itens);
-  if (pacote.traducaoAlinhada?.length) return textoAlinhado(pacote);
-  if (pacote.marcacoesTexto?.length) return textoMarcado(pacote);
-  return textoSimples(pacote.texto);
+export function materialBody(pkg) {
+  if (pkg.tipo !== TYPES.TEXT) return itemList(pkg, pkg.itens);
+  if (pkg.traducaoAlinhada?.length) return alignedText(pkg);
+  if (pkg.marcacoesTexto?.length) return markedText(pkg);
+  return plainText(pkg.texto);
 }
 
-export function secaoFavoritos(pacote) {
-  if (pacote.tipo === TIPOS.TEXTO || !pacote.incluirFavoritos) return '';
-  const favoritos = pacote.itens.filter((_, indice) => pacote.favoritos?.[indice]);
-  if (!favoritos.length) return '';
+export function favoritesSection(pkg) {
+  if (pkg.tipo === TYPES.TEXT || !pkg.incluirFavoritos) return '';
+  const favorites = pkg.itens.filter((_, index) => pkg.favoritos?.[index]);
+  if (!favorites.length) return '';
   return html`<section class="favoritos">
-<h2>${rotulo('Minhas palavras importantes', pacote)}</h2>
-<ol>${favoritos.map((item) => html`<li><strong>${item}</strong></li>`)}</ol>
+<h2>${label('Minhas palavras importantes', pkg)}</h2>
+<ol>${favorites.map((item) => html`<li><strong>${item}</strong></li>`)}</ol>
 </section>
 `;
 }
 
-export function secaoFonte(pacote) {
-  const { fonte } = pacote;
-  if (!fonte) return '';
-  const partes = [`${rotulo('Fonte', pacote)}: ${fonte.nome || ''}`.trim()];
-  if (fonte.titulo) partes.push(`"${fonte.titulo}"`);
-  if (fonte.licenca) partes.push(`${rotulo('Licença', pacote)} ${fonte.licenca}`);
-  return html`<p class="fonte">${partes.join(' — ')}${fonte.url ? html`<br/><a href="${fonte.url}">${fonte.url}</a>` : ''}</p>
+export function sourceSection(pkg) {
+  const { fonte: source } = pkg;
+  if (!source) return '';
+  const parts = [`${label('Fonte', pkg)}: ${source.nome || ''}`.trim()];
+  if (source.titulo) parts.push(`"${source.titulo}"`);
+  if (source.licenca) parts.push(`${label('Licença', pkg)} ${source.licenca}`);
+  return html`<p class="fonte">${parts.join(' — ')}${source.url ? html`<br/><a href="${source.url}">${source.url}</a>` : ''}</p>
 `;
 }
 
-function secaoChecklist(pacote) {
-  const itens = [
+function checklistSection(pkg) {
+  const items = [
     'Estudei',
     'Compreendi sem consultar',
     'Lembrei sem consultar',
     'Preciso revisar novamente',
   ];
   return html`<section class="checklist">
-<h2>${rotulo('Checklist da revisão — marque durante o estudo', pacote)}</h2>
-<ul>${itens.map((item) => html`<li>☐ ${rotulo(item, pacote)}</li>`)}</ul>
-<p class="nota">${rotulo('As marcações manuais não atualizam os metadados do arquivo.', pacote)}</p>
+<h2>${label('Checklist da revisão — marque durante o estudo', pkg)}</h2>
+<ul>${items.map((item) => html`<li>☐ ${label(item, pkg)}</li>`)}</ul>
+<p class="nota">${label('As marcações manuais não atualizam os metadados do arquivo.', pkg)}</p>
 </section>
 `;
 }
 
-function secaoDica(pacote) {
+function tipSection(pkg) {
   return html`<section class="dica">
-<h2>${rotulo('Como revisar este arquivo', pacote)}</h2>
-<p>${rotulo('Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.', pacote)}</p>
+<h2>${label('Como revisar este arquivo', pkg)}</h2>
+<p>${label('Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.', pkg)}</p>
 </section>
 `;
 }
 
-export function temTraducao(pacote) {
-  return pacote.tipo === TIPOS.TEXTO
-    ? Boolean(String(pacote.traducao ?? '').trim())
-    : Array.isArray(pacote.traducao) && pacote.traducao.length > 0;
+export function hasTranslation(pkg) {
+  return pkg.tipo === TYPES.TEXT
+    ? Boolean(String(pkg.traducao ?? '').trim())
+    : Array.isArray(pkg.traducao) && pkg.traducao.length > 0;
 }
 
-export function corpoTraducao(pacote) {
-  const destino = idiomaTraducao(pacote);
-  const descricao =
-    pacote.tipo === TIPOS.TEXTO
+export function translationBody(pkg) {
+  const target = translationLanguage(pkg);
+  const description =
+    pkg.tipo === TYPES.TEXT
       ? 'Os parágrafos e títulos estão na mesma ordem do texto original.'
       : 'Os números seguem a mesma ordem da lista original.';
-  const conteudo =
-    pacote.tipo === TIPOS.TEXTO
-      ? textoSimples(pacote.traducao)
-      : listaItens(pacote, pacote.traducao, { detalhes: false });
+  const content =
+    pkg.tipo === TYPES.TEXT
+      ? plainText(pkg.traducao)
+      : itemList(pkg, pkg.traducao, { details: false });
   return html`<section epub:type="chapter">
-<h1>${rotulo('Tradução', pacote)} (${nomeIdioma(destino, pacote)})</h1>
-<p class="descricao">${rotulo(descricao, pacote)}</p>
-${conteudo}</section>`;
+<h1>${label('Tradução', pkg)} (${languageName(target, pkg)})</h1>
+<p class="descricao">${label(description, pkg)}</p>
+${content}</section>`;
 }
 
 /** Capítulos do livro, na ordem de leitura. */
-function capitulos(pacote, hoje) {
-  const titulo = rotulo(
-    nomeTipo(pacote.tipo, { plural: pacote.tipo !== TIPOS.TEXTO, maiuscula: true }),
-    pacote
+function chapters(pkg, today) {
+  const title = label(
+    typeName(pkg.tipo, { plural: pkg.tipo !== TYPES.TEXT, uppercase: true }),
+    pkg
   );
-  const lista = [
+  const list = [
     {
       arquivo: 'conteudo.xhtml',
-      titulo,
-      idioma: idiomaOrigem(pacote),
-      corpo: html`<section epub:type="chapter">
-${cabecalho(pacote, hoje)}${legendaRevisao(pacote)}<div class="material">
-${corpoMaterial(pacote)}</div>
-${secaoFavoritos(pacote)}${secaoFonte(pacote)}${secaoChecklist(pacote)}${secaoDica(pacote)}<p class="rodape">${APP.nome} · ${data(hoje, pacote)}</p>
+      titulo: title,
+      idioma: sourceLanguage(pkg),
+      body: html`<section epub:type="chapter">
+${header(pkg, today)}${reviewCaption(pkg)}<div class="material">
+${materialBody(pkg)}</div>
+${favoritesSection(pkg)}${sourceSection(pkg)}${checklistSection(pkg)}${tipSection(pkg)}<p class="rodape">${APP.nome} · ${date(today, pkg)}</p>
 </section>`,
     },
   ];
-  if (temTraducao(pacote)) {
-    lista.push({
+  if (hasTranslation(pkg)) {
+    list.push({
       arquivo: 'traducao.xhtml',
-      titulo: rotulo('Tradução', pacote),
-      idioma: idiomaTraducao(pacote),
-      corpo: corpoTraducao(pacote),
+      titulo: label('Tradução', pkg),
+      idioma: translationLanguage(pkg),
+      body: translationBody(pkg),
     });
   }
-  return lista;
+  return list;
 }
 
-function documentoNav(pacote, lista) {
-  const sumario = rotulo('Sumário', pacote);
-  return documentoXhtml({
-    titulo: sumario,
-    idioma: localeDe(pacote),
-    corpo: html`<nav epub:type="toc" id="toc">
-<h1>${sumario}</h1>
+function navDocument(pkg, list) {
+  const toc = label('Sumário', pkg);
+  return xhtmlDocument({
+    titulo: toc,
+    idioma: localeOf(pkg),
+    body: html`<nav epub:type="toc" id="toc">
+<h1>${toc}</h1>
 <ol>
-${lista.map((capitulo) => html`<li><a href="${capitulo.arquivo}">${capitulo.titulo}</a></li>\n`)}</ol>
+${list.map((chapter) => html`<li><a href="${chapter.arquivo}">${chapter.titulo}</a></li>\n`)}</ol>
 </nav>`,
   });
 }
 
-function itemManifesto(capitulo, i) {
-  return html`<item id="cap${i + 1}" href="${capitulo.arquivo}" media-type="application/xhtml+xml"/>
+function manifestItem(chapter, i) {
+  return html`<item id="cap${i + 1}" href="${chapter.arquivo}" media-type="application/xhtml+xml"/>
 `;
 }
 
-function documentoOpf(pacote, lista, hoje) {
-  const idioma = idiomaOrigem(pacote);
-  const assunto = `${APP.nome} - ${nomeTipoEpub(pacote, pacote.tipo !== TIPOS.TEXTO)}`;
-  const agora = dataEpub(hoje);
+function opfDocument(pkg, list, today) {
+  const language = sourceLanguage(pkg);
+  const subject = `${APP.nome} - ${epubTypeName(pkg, pkg.tipo !== TYPES.TEXT)}`;
+  const now = epubDate(today);
   return html`<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${idioma}" prefix="${PREFIXO_EPUB}">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${language}" prefix="${EPUB_PREFIX}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-<dc:identifier id="id-livro">urn:${APP.id}:${pacote.id}</dc:identifier>
-<dc:title>${pacote.titulo}</dc:title>
-<dc:language>${idioma}</dc:language>
+<dc:identifier id="id-livro">urn:${APP.id}:${pkg.id}</dc:identifier>
+<dc:title>${pkg.titulo}</dc:title>
+<dc:language>${language}</dc:language>
 <dc:creator>${APP.nome}</dc:creator>
 <dc:contributor>${APP.nome} ${APP.versao}</dc:contributor>
-<dc:subject>${assunto}</dc:subject>
-<dc:date>${agora}</dc:date>
-<meta property="dcterms:modified">${agora}</meta>
-<meta property="${PROPRIEDADE_PACOTE}">${codificarPacote(pacote)}</meta>
+<dc:subject>${subject}</dc:subject>
+<dc:date>${now}</dc:date>
+<meta property="dcterms:modified">${now}</meta>
+<meta property="${PACKAGE_PROPERTY}">${encodePackage(pkg)}</meta>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 <item id="estilo" href="estilo.css" media-type="text/css"/>
-${lista.map(itemManifesto)}</manifest>
+${list.map(manifestItem)}</manifest>
 <spine>
-${lista.map((_capitulo, i) => html`<itemref idref="cap${i + 1}"/>\n`)}</spine>
+${list.map((_chapter, i) => html`<itemref idref="cap${i + 1}"/>\n`)}</spine>
 </package>
 `;
 }
@@ -397,66 +393,63 @@ ${lista.map((_capitulo, i) => html`<itemref idref="cap${i + 1}"/>\n`)}</spine>
 /**
  * Monta os arquivos do EPUB, na ordem exigida (o `mimetype` sempre primeiro).
  * Função pura: não depende do DOM nem da biblioteca de ZIP.
- * @param {object} pacote pacote validado (ver js/pdf/format.js)
- * @param {object} [opcoes]
- * @param {Date} [opcoes.hoje] data de geração
+ * @param {object} pkg pacote validado (ver js/pdf/format.js)
+ * @param {object} [options]
+ * @param {Date} [options.hoje] data de geração
  * @returns {Record<string, string>} caminho → conteúdo
  */
-export function montarArquivosEpub(pacote, { hoje = new Date() } = {}) {
-  const lista = capitulos(pacote, hoje);
-  const arquivos = {
-    mimetype: TIPO_MIME_EPUB,
+export function buildEpubFiles(pkg, { hoje: today = new Date() } = {}) {
+  const list = chapters(pkg, today);
+  const files = {
+    mimetype: EPUB_MIME_TYPE,
     'META-INF/container.xml': CONTAINER,
-    'OEBPS/content.opf': String(documentoOpf(pacote, lista, hoje)),
-    'OEBPS/nav.xhtml': String(documentoNav(pacote, lista)),
-    'OEBPS/estilo.css': ESTILO,
+    'OEBPS/content.opf': String(opfDocument(pkg, list, today)),
+    'OEBPS/nav.xhtml': String(navDocument(pkg, list)),
+    'OEBPS/estilo.css': STYLESHEET,
   };
-  for (const capitulo of lista) {
-    arquivos[`OEBPS/${capitulo.arquivo}`] = String(documentoXhtml(capitulo));
+  for (const chapter of list) {
+    files[`OEBPS/${chapter.arquivo}`] = String(xhtmlDocument(chapter));
   }
-  for (const caminho of Object.keys(arquivos)) arquivos[caminho] = limparXml(arquivos[caminho]);
-  return arquivos;
+  for (const path of Object.keys(files)) files[path] = cleanXml(files[path]);
+  return files;
 }
 
 /**
  * Compacta os arquivos do EPUB. O `mimetype` vai sem compressão, como exige o OCF.
- * @param {object} pacote
- * @param {object} opcoes
- * @param {Function} opcoes.zipSync função `zipSync` do fflate
- * @param {Date} [opcoes.hoje]
+ * @param {object} pkg
+ * @param {object} options
+ * @param {Function} options.zipSync função `zipSync` do fflate
+ * @param {Date} [options.hoje]
  * @returns {Uint8Array}
  */
-export function gerarEpub(pacote, { zipSync, hoje = new Date() }) {
-  const codificador = new TextEncoder();
-  const entradas = {};
-  for (const [caminho, conteudo] of Object.entries(montarArquivosEpub(pacote, { hoje }))) {
-    entradas[caminho] = [
-      codificador.encode(conteudo),
-      { level: caminho === 'mimetype' ? 0 : 6, mtime: hoje },
-    ];
+export function generateEpub(pkg, { zipSync, hoje: today = new Date() }) {
+  const encoder = new TextEncoder();
+  const inputs = {};
+  for (const [path, content] of Object.entries(buildEpubFiles(pkg, { hoje: today }))) {
+    inputs[path] = [encoder.encode(content), { level: path === 'mimetype' ? 0 : 6, mtime: today }];
   }
-  return zipSync(entradas);
+  return zipSync(inputs);
 }
 
 /**
  * Gera e baixa o EPUB. Retorna o nome do arquivo.
- * @param {object} pacote
- * @param {object} opcoes
- * @param {string} opcoes.nomeArquivo
- * @param {Date} [opcoes.hoje]
- * @param {Function} [opcoes.carregarZip] injetável para testes
- * @param {Function} [opcoes.baixar] injetável para testes
+ * @param {object} pkg
+ * @param {object} options
+ * @param {string} options.nomeArquivo
+ * @param {Date} [options.hoje]
+ * @param {Function} [options.carregarZip] injetável para testes
+ * @param {Function} [options.baixar] injetável para testes
  */
-export async function exportarEpub(
-  pacote,
-  { nomeArquivo, hoje = new Date(), carregarZip = obterFflate, baixar = baixarArquivo }
+export async function exportEpub(
+  pkg,
+  { fileName, hoje: today = new Date(), loadZip = getFflate, baixar: download = downloadFile }
 ) {
-  const { zipSync } = await carregarZip();
-  const bytes = gerarEpub(pacote, { zipSync, hoje });
+  const { zipSync } = await loadZip();
+  const bytes = generateEpub(pkg, { zipSync, hoje: today });
   try {
-    baixar(new Blob([bytes], { type: TIPO_MIME_EPUB }), nomeArquivo);
-  } catch (erro) {
-    throw new Error(ERRO_DOWNLOAD_EPUB, { cause: erro });
+    download(new Blob([bytes], { type: EPUB_MIME_TYPE }), fileName);
+  } catch (error) {
+    throw new Error(EPUB_DOWNLOAD_ERROR, { cause: error });
   }
-  return nomeArquivo;
+  return fileName;
 }

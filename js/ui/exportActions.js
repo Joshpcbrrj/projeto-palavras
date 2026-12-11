@@ -3,37 +3,37 @@
  * (PDF + MP3 e EPUB + MP3) e o progresso da sessão em JSON.
  */
 
-import { baixarArquivo, html, render } from '../core/dom.js';
-import { exportarMaterialPdf, nomeBaseKit } from '../services/export.js';
-import { exportarMaterialEpub } from '../services/export-epub.js';
+import { downloadFile, html, render } from '../core/dom.js';
+import { exportMaterialPdf, kitBaseName } from '../services/export.js';
+import { exportMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
-import { criarProgresso, nomeArquivoProgresso, serializarProgresso } from '../study/progresso.js';
-import { alternador } from './components.js';
-import { abrirExportacaoMp3 } from './mp3Dialog.js';
+import { createProgress, progressFileName, serializeProgress } from '../study/progress.js';
+import { toggle } from './components.js';
+import { openMp3Export } from './mp3Dialog.js';
 import { toast } from './toast.js';
 
-const emPortugues = (idioma) => String(idioma || '').startsWith('pt');
+const inPortuguese = (language) => String(language || '').startsWith('pt');
 
 /** As opções de exportação, na mesma ordem em todas as telas. */
-export function botoesExportacao(idPdf) {
+export function exportButtons(pdfId) {
   return html`
-    <div class="acoes acoes--exportacao" role="group" aria-label="Opções de exportação">
-      <button type="button" class="btn btn--primario" id="btnKit">
+    <div class="actions actions--export" role="group" aria-label="Opções de exportação">
+      <button type="button" class="btn btn--primary" id="btnKit">
         📦 Exportar kit (PDF + MP3)
       </button>
-      <button type="button" class="btn btn--secundario" id="${idPdf}">
+      <button type="button" class="btn btn--secondary" id="${pdfId}">
         📄 Exportar apenas PDF
       </button>
-      <button type="button" class="btn btn--secundario" id="btnKitEpub">
+      <button type="button" class="btn btn--secondary" id="btnKitEpub">
         📦 Exportar kit (EPUB + MP3)
       </button>
-      <button type="button" class="btn btn--secundario" id="btnExportarEpub">
+      <button type="button" class="btn btn--secondary" id="btnExportEpub">
         📚 Exportar EPUB
       </button>
-      <button type="button" class="btn btn--secundario" id="btnExportarMp3">
+      <button type="button" class="btn btn--secondary" id="btnExportMp3">
         🎵 Exportar apenas áudio MP3
       </button>
-      <button type="button" class="btn btn--secundario" id="btnSalvarProgresso">
+      <button type="button" class="btn btn--secondary" id="btnSaveProgress">
         💾 Salvar progresso (JSON)
       </button>
     </div>
@@ -41,106 +41,105 @@ export function botoesExportacao(idPdf) {
 }
 
 /** Opção "Incluir tradução no final" (oculta para material em português). */
-export function alternadorTraducao(idioma) {
-  return html`<div class="area-traducao" ${emPortugues(idioma) ? html`hidden` : ''}>
-    ${alternador({
-      id: 'incluirTraducao',
-      rotulo: 'Incluir a tradução no final do PDF',
-      ajuda:
-        'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.',
-      marcado: settings.get('incluirTraducao'),
+export function translationToggle(language) {
+  return html`<div class="translation-area" ${inPortuguese(language) ? html`hidden` : ''}>
+    ${toggle({
+      id: 'includeTranslation',
+      label: 'Incluir a tradução no final do PDF',
+      help: 'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.',
+      marked: settings.get('incluirTraducao'),
     })}
   </div>`;
 }
 
 /** Salva a preferência quando a opção muda. */
-export function ligarAlternadorTraducao(raiz) {
-  raiz.querySelector('#incluirTraducao')?.addEventListener('change', (e) => {
+export function bindTranslationToggle(root) {
+  root.querySelector('#includeTranslation')?.addEventListener('change', (e) => {
     settings.set('incluirTraducao', e.target.checked);
   });
 }
 
 /** Mostra ou oculta a opção quando o idioma do material muda. */
-export function atualizarAlternadorTraducao(raiz, idioma) {
-  const area = raiz.querySelector('.area-traducao');
-  if (area) area.hidden = emPortugues(idioma);
+export function updateTranslationToggle(root, language) {
+  const area = root.querySelector('.translation-area');
+  if (area) area.hidden = inPortuguese(language);
 }
 
-function avisar(resultado, formato = 'PDF') {
-  if (resultado.aviso) toast.aviso(resultado.aviso);
-  toast.sucesso(`${formato} gerado: ${resultado.nome}`);
+function notify(result, format = 'PDF') {
+  if (result.aviso) toast.aviso(result.aviso);
+  toast.sucesso(`${format} gerado: ${result.nome}`);
 }
 
 /**
  * Gera o PDF mostrando o progresso no botão.
- * @param {HTMLButtonElement} botao
- * @param {object} dados campos de criarPacote
- * @param {object} [opcoes] repassadas a exportarMaterialPdf (ex.: `conhecidas`)
- * @returns {Promise<object|null>} resultado de exportarMaterialPdf, ou null se falhar
+ * @param {HTMLButtonElement} button
+ * @param {object} data campos de createPackage
+ * @param {object} [options] repassadas a exportMaterialPdf (ex.: `conhecidas`)
+ * @returns {Promise<object|null>} resultado de exportMaterialPdf, ou null se falhar
  */
-export async function exportarPdfComBotao(botao, dados, opcoes = {}) {
-  const rotulo = botao.innerHTML;
-  botao.disabled = true;
-  const mostrar = (etapa) =>
-    render(botao, html`<span class="carregando" aria-hidden="true"></span> ${etapa}`);
-  mostrar('Gerando PDF…');
+export async function exportPdfFromButton(button, data, options = {}) {
+  const label = button.innerHTML;
+  button.disabled = true;
+  const show = (step) =>
+    render(button, html`<span class="loading" aria-hidden="true"></span> ${step}`);
+  show('Gerando PDF…');
   try {
-    const resultado = await exportarMaterialPdf(dados, { ...opcoes, aoEtapa: mostrar });
-    avisar(resultado);
-    return resultado;
-  } catch (erro) {
-    console.error(erro);
-    toast.erro(`Não foi possível gerar o PDF. ${erro.message || ''}`);
+    const result = await exportMaterialPdf(data, { ...options, onStep: show });
+    notify(result);
+    return result;
+  } catch (error) {
+    console.error(error);
+    toast.erro(`Não foi possível gerar o PDF. ${error.message || ''}`);
     return null;
   } finally {
-    botao.disabled = false;
-    botao.innerHTML = rotulo;
+    button.disabled = false;
+    button.innerHTML = label;
   }
 }
 
 /**
  * Gera o EPUB mostrando o progresso no botão, no mesmo padrão do PDF.
- * @param {HTMLButtonElement} botao
- * @param {object} dados campos de criarPacote
- * @param {object} [opcoes] repassadas a exportarMaterialEpub (ex.: `conhecidas`)
- * @returns {Promise<object|null>} resultado de exportarMaterialEpub, ou null se falhar
+ * @param {HTMLButtonElement} button
+ * @param {object} data campos de createPackage
+ * @param {object} [options] repassadas a exportMaterialEpub (ex.: `conhecidas`)
+ * @returns {Promise<object|null>} resultado de exportMaterialEpub, ou null se falhar
  */
-export async function exportarEpubComBotao(botao, dados, opcoes = {}) {
-  const rotulo = botao.innerHTML;
-  botao.disabled = true;
-  const mostrar = (etapa) =>
-    render(botao, html`<span class="carregando" aria-hidden="true"></span> ${etapa}`);
-  mostrar('Gerando EPUB…');
+export async function exportEpubFromButton(button, data, options = {}) {
+  const label = button.innerHTML;
+  button.disabled = true;
+  const show = (step) =>
+    render(button, html`<span class="loading" aria-hidden="true"></span> ${step}`);
+  show('Gerando EPUB…');
   try {
-    const resultado = await exportarMaterialEpub(dados, { ...opcoes, aoEtapa: mostrar });
-    avisar(resultado, 'EPUB');
-    return resultado;
-  } catch (erro) {
-    console.error(erro);
-    toast.erro(`Não foi possível gerar o EPUB. ${erro.message || ''}`);
+    const result = await exportMaterialEpub(data, { ...options, onStep: show });
+    notify(result, 'EPUB');
+    return result;
+  } catch (error) {
+    console.error(error);
+    toast.erro(`Não foi possível gerar o EPUB. ${error.message || ''}`);
     return null;
   } finally {
-    botao.disabled = false;
-    botao.innerHTML = rotulo;
+    button.disabled = false;
+    button.innerHTML = label;
   }
 }
 
-function abrirKitFormato(dados, { formato, exportar, aoGerar, conhecidas }) {
-  const nomeBase = nomeBaseKit(dados);
-  const extensao = formato.toLowerCase();
-  abrirExportacaoMp3(dados, {
+function openKitFormat(data, { formato: format, exportFile, onGenerate, known }) {
+  const baseName = kitBaseName(data);
+  const extension = format.toLowerCase();
+  openMp3Export(data, {
     kit: {
-      nomeBase,
-      formato,
-      async gerarArquivo(aoEtapa) {
-        const resultado = await exportar(dados, {
-          nomeArquivo: `${nomeBase}.${extensao}`,
-          conhecidas,
-          aoEtapa,
+      baseName,
+      formato: format,
+      async generateFile(onStep) {
+        const result = await exportFile(data, {
+          fileName: `${baseName}.${extension}`,
+          known,
+          onStep,
         });
-        avisar(resultado, formato);
-        aoGerar?.(resultado);
-        return resultado;
+        notify(result, format);
+        onGenerate?.(result);
+        return result;
       },
     },
   });
@@ -148,55 +147,55 @@ function abrirKitFormato(dados, { formato, exportar, aoGerar, conhecidas }) {
 
 /**
  * Abre o diálogo do kit de estudo: baixa o PDF e depois gera o MP3, com o mesmo nome.
- * @param {object} dados campos de criarPacote
- * @param {object} [opcoes]
- * @param {(resultado: object) => void} [opcoes.aoGerarPdf]
- * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
+ * @param {object} data campos de createPackage
+ * @param {object} [options]
+ * @param {(resultado: object) => void} [options.aoGerarPdf]
+ * @param {Map<string, string>} [options.conhecidas] traduções já existentes, por item
  */
-export function abrirKit(dados, { aoGerarPdf, conhecidas } = {}) {
-  abrirKitFormato(dados, {
+export function openKit(data, { onGeneratePdf, known } = {}) {
+  openKitFormat(data, {
     formato: 'PDF',
-    exportar: exportarMaterialPdf,
-    aoGerar: aoGerarPdf,
-    conhecidas,
+    exportFile: exportMaterialPdf,
+    onGenerate: onGeneratePdf,
+    known,
   });
 }
 
 /**
  * Abre o diálogo do kit de estudo em EPUB: baixa o EPUB e depois gera o MP3, com o mesmo nome.
- * @param {object} dados campos de criarPacote
- * @param {object} [opcoes]
- * @param {(resultado: object) => void} [opcoes.aoGerarEpub]
- * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
+ * @param {object} data campos de createPackage
+ * @param {object} [options]
+ * @param {(resultado: object) => void} [options.aoGerarEpub]
+ * @param {Map<string, string>} [options.conhecidas] traduções já existentes, por item
  */
-export function abrirKitEpub(dados, { aoGerarEpub, conhecidas } = {}) {
-  abrirKitFormato(dados, {
+export function openEpubKit(data, { onGenerateEpub, known } = {}) {
+  openKitFormat(data, {
     formato: 'EPUB',
-    exportar: exportarMaterialEpub,
-    aoGerar: aoGerarEpub,
-    conhecidas,
+    exportFile: exportMaterialEpub,
+    onGenerate: onGenerateEpub,
+    known,
   });
 }
 
 /**
  * Baixa o progresso da sessão em JSON (`docs/FORMATO-PROGRESSO.md`).
- * @param {object} dados campos de criarPacote (os mesmos do PDF e do EPUB)
- * @param {object} [sessao] estado da sessão
+ * @param {object} data campos de createPackage (os mesmos do PDF e do EPUB)
+ * @param {object} [session] estado da sessão
  * @returns {object|null} o progresso salvo, ou null se falhar
  */
-export function salvarProgresso(dados, sessao) {
+export function saveProgress(data, session) {
   try {
-    const progresso = criarProgresso({ dados, sessao });
-    const nome = nomeArquivoProgresso(progresso.material);
-    baixarArquivo(
-      new Blob([serializarProgresso(progresso)], { type: 'application/json;charset=utf-8' }),
-      nome
+    const progress = createProgress({ data, sessao: session });
+    const name = progressFileName(progress.material);
+    downloadFile(
+      new Blob([serializeProgress(progress)], { type: 'application/json;charset=utf-8' }),
+      name
     );
-    toast.sucesso(`Progresso salvo: ${nome}`);
-    return progresso;
-  } catch (erro) {
-    console.error(erro);
-    toast.erro(`Não foi possível salvar o progresso. ${erro.message || ''}`);
+    toast.sucesso(`Progresso salvo: ${name}`);
+    return progress;
+  } catch (error) {
+    console.error(error);
+    toast.erro(`Não foi possível salvar o progresso. ${error.message || ''}`);
     return null;
   }
 }

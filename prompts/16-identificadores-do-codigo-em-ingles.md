@@ -1,6 +1,6 @@
 # PROMPT 16 — Identificadores do código em inglês (sem mudar os formatos)
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: traduzir para o inglês os nomes do código (funções, variáveis, classes, módulos e arquivos de js/ e tests/), sem mudar o comportamento, os formatos nem o nome do app. Fica para depois: nome do app, marcadores e campos dos formatos (Prompt 46, no lançamento 4.0.0).

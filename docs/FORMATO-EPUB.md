@@ -22,13 +22,13 @@ js/epub/importer.js    EPUB → pacote do app (ou texto, para EPUBs de outras fo
 js/services/export-epub.js  orquestração: prepara o pacote (como o PDF) e chama o exportador
 ```
 
-O importador de EPUB é separado do importador de PDF. Ele reaproveita apenas as regras comuns de `js/pdf/` (`decodificarPacote`, `validarPacote`, `interpretarTexto` e `ErroImportacao`), para que o material reaberto seja idêntico ao de um PDF.
+O importador de EPUB é separado do importador de PDF. Ele reaproveita apenas as regras comuns de `js/pdf/` (`decodePackage`, `validatePackage`, `parseText` e `ImportError`), para que o material reaberto seja idêntico ao de um PDF.
 
 ## Origem dos dados
 
-`js/services/export-epub.js` usa a mesma função do PDF, `prepararPacoteExportacao` (em `js/services/export.js`):
+`js/services/export-epub.js` usa a mesma função do PDF, `prepareExportPackage` (em `js/services/export.js`):
 
-1. `criarPacote` (em `js/pdf/format.js`) valida e normaliza os dados da tela.
+1. `createPackage` (em `js/pdf/format.js`) valida e normaliza os dados da tela.
 2. A tradução opcional segue a mesma preferência "Incluir a tradução no final" e reaproveita as traduções já conhecidas.
 3. O pacote resultante é convertido em arquivos XHTML e compactado.
 
@@ -46,22 +46,22 @@ O pacote completo (o mesmo objeto que o PDF grava nas propriedades do documento)
   </metadata>
 ```
 
-- O valor é gerado por `codificarPacote` e lido por `decodificarPacote` (em `js/pdf/format.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador, sem leitura da versão anterior nem migração, valendo para PDF e EPUB ao mesmo tempo.
+- O valor é gerado por `encodePackage` e lido por `decodePackage` (em `js/pdf/format.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador, sem leitura da versão anterior nem migração, valendo para PDF e EPUB ao mesmo tempo.
 - O pacote inclui título, idiomas, itens, contexto, significados, notas, favoritos, marcações, fonte, tradução e a agenda de revisão (`progresso`/`revisao`). Ao reabrir, o material volta igual ao exportado (o teste de ida e volta compara o pacote inteiro).
 - Leitores de EPUB ignoram propriedades com prefixo desconhecido; o EPUBCheck aceita a declaração.
 
 ### EPUB do Caderno de Estudos
 
-O EPUB do Caderno (`js/epub/caderno.js`) reaproveita o XHTML, o estilo e o conteúdo dos materiais e acrescenta capa (`capa.xhtml`, com a imagem como `cover-image` quando houver), painel de estudo (`painel.xhtml`, com os mesmos dados e a mesma ordem do PDF, entre a capa e o sumário), sumário (`nav.xhtml`, também na ordem de leitura) e um capítulo por lição. O painel termina com o calendário de estudo (P9c): uma `<table class="calendario">` sem script, com os dias da semana em `<th scope="col">`, uma linha por semana, o "x" nos dias de estudo, hoje em `<strong>` e o rótulo completo de cada dia em `title`, legível sem cor e sem CSS e com o mesmo período do PDF. No `nav`, cada lição mostra "Lição {n} · Modo · nome", "Revisar em <data por extenso>" e as marcas "Atrasada", "Para hoje" e "Pendente" em `<span>` dentro do link (o `li` continua só com o `a`, como o EPUB exige). Os capítulos mostram "Lição N · Modo", mas os arquivos continuam `sessao-N.xhtml` (e os ids do OPF, `sessaoN`): são nomes internos, que a pessoa não vê, e ficam como estão até o rebrand (fase Q2), como o campo `sessoes` do JSON. O marcador do Caderno vai na propriedade `ap:caderno` do OPF (`aprendendo-palavras:caderno:v1:leve:…` ou `…:completo:…`), e o importador o procura antes do pacote de material. No EPUB leve, o marcador só identifica o Caderno, e o app pede o JSON. No completo (P10), o marcador leva também a soma SHA-256, e a cópia do JSON vai no arquivo `OEBPS/caderno.json`, declarado no manifesto como `application/json` e fora da ordem de leitura; o próprio ZIP do EPUB compacta o arquivo, e o importador confere a soma byte a byte antes de abrir. O painel termina com a identificação visível (`aprendendo-palavras · <id> · v<versão> · <data>`) em `<p class="painel-id">`. Estrutura, teto medido e comparação com o PDF em [`FORMATO-CADERNO.md`](FORMATO-CADERNO.md).
+O EPUB do Caderno (`js/epub/notebook.js`) reaproveita o XHTML, o estilo e o conteúdo dos materiais e acrescenta capa (`capa.xhtml`, com a imagem como `cover-image` quando houver), painel de estudo (`painel.xhtml`, com os mesmos dados e a mesma ordem do PDF, entre a capa e o sumário), sumário (`nav.xhtml`, também na ordem de leitura) e um capítulo por lição. O painel termina com o calendário de estudo (P9c): uma `<table class="calendario">` sem script, com os dias da semana em `<th scope="col">`, uma linha por semana, o "x" nos dias de estudo, hoje em `<strong>` e o rótulo completo de cada dia em `title`, legível sem cor e sem CSS e com o mesmo período do PDF. No `nav`, cada lição mostra "Lição {n} · Modo · nome", "Revisar em <data por extenso>" e as marcas "Atrasada", "Para hoje" e "Pendente" em `<span>` dentro do link (o `li` continua só com o `a`, como o EPUB exige). Os capítulos mostram "Lição N · Modo", mas os arquivos continuam `sessao-N.xhtml` (e os ids do OPF, `sessaoN`): são nomes internos, que a pessoa não vê, e ficam como estão até o rebrand (fase Q2), como o campo `sessoes` do JSON. O marcador do Caderno vai na propriedade `ap:caderno` do OPF (`aprendendo-palavras:caderno:v1:leve:…` ou `…:completo:…`), e o importador o procura antes do pacote de material. No EPUB leve, o marcador só identifica o Caderno, e o app pede o JSON. No completo (P10), o marcador leva também a soma SHA-256, e a cópia do JSON vai no arquivo `OEBPS/caderno.json`, declarado no manifesto como `application/json` e fora da ordem de leitura; o próprio ZIP do EPUB compacta o arquivo, e o importador confere a soma byte a byte antes de abrir. O painel termina com a identificação visível (`aprendendo-palavras · <id> · v<versão> · <data>`) em `<p class="painel-id">`. Estrutura, teto medido e comparação com o PDF em [`FORMATO-CADERNO.md`](FORMATO-CADERNO.md).
 
 ## Leitura de EPUBs
 
-`interpretarEpub` segue a mesma ordem do PDF:
+`parseEpub` segue a mesma ordem do PDF:
 
 1. **EPUB do app:** com `ap:pacote` no OPF, devolve o pacote com fidelidade total (`origem: pacote`).
 2. **EPUB de outras fontes:** lê o `container.xml`, o OPF e os capítulos na ordem do `spine` (sem o sumário `nav`), extrai o texto visível com quebras entre blocos e o trata como texto livre, como um PDF externo: pode ser ouvido, estudado como frases ou ter as palavras extraídas. O título vem de `dc:title`.
    - **Sumário como capítulo:** livros convertidos de MOBI (por exemplo, pelo Calibre) costumam ter o sumário como um capítulo comum da leitura. O capítulo apontado como sumário no `guide` (EPUB 2) ou nos `landmarks` (EPUB 3) fica de fora, desde que seja só sumário: links e, fora deles, no máximo um título curto. Cópias desse sumário deixadas pela conversão (só links, com o mesmo título) também saem. Um sumário no meio de um capítulo com texto nunca faz o texto sumir.
-   - **Idioma:** o `dc:language` (por exemplo, `en` vira `en-US`) é conferido com o idioma detectado no texto (`js/text/idioma.js`). Se forem o mesmo idioma, vale o declarado, o que preserva variantes como `pt-PT`. Se forem diferentes, vale o do texto, porque a declaração costuma estar errada em livros convertidos (um livro em português marcado como `en`). Sem detecção segura, vale o declarado.
+   - **Idioma:** o `dc:language` (por exemplo, `en` vira `en-US`) é conferido com o idioma detectado no texto (`js/text/language.js`). Se forem o mesmo idioma, vale o declarado, o que preserva variantes como `pt-PT`. Se forem diferentes, vale o do texto, porque a declaração costuma estar errada em livros convertidos (um livro em português marcado como `en`). Sem detecção segura, vale o declarado.
 3. Só os arquivos de texto do ZIP são descompactados (imagens e fontes ficam de fora).
 
 Erros tratados, com mensagem no idioma da interface: arquivo que não é EPUB, ZIP corrompido, estrutura não reconhecida, EPUB com DRM (`META-INF/encryption.xml` com `EncryptedData`) e EPUB sem texto legível (só imagens).
@@ -80,7 +80,7 @@ OEBPS/traducao.xhtml        capítulo da tradução (somente se houver traduçã
 
 ## Metadados
 
-São os mesmos do PDF (`gerarDocumentoPdf`, em `js/pdf/exporter.js`):
+São os mesmos do PDF (`generatePdfDocument`, em `js/pdf/exporter.js`):
 
 | EPUB                           | Valor                                                   | Equivalente no PDF    |
 | ------------------------------ | ------------------------------------------------------- | --------------------- |
@@ -101,7 +101,7 @@ O capítulo do material tem as mesmas partes do PDF, na mesma ordem:
 
 - **Cabeçalho:** título, linha "TIPO · Idioma" e a faixa "Gerado em · Conteúdo · Revisar em".
 - **Legenda** dos destaques "Revisar", quando houver.
-- **Texto:** parágrafos, com títulos de seção (`pareceTitulo`, a mesma regra do PDF) em `<h2>` e trechos marcados destacados com a etiqueta "REVISAR". Com tradução alinhada, cada trecho aparece seguido da tradução, como no PDF bilíngue.
+- **Texto:** parágrafos, com títulos de seção (`looksLikeTitle`, a mesma regra do PDF) em `<h2>` e trechos marcados destacados com a etiqueta "REVISAR". Com tradução alinhada, cada trecho aparece seguido da tradução, como no PDF bilíngue.
 - **Frases e palavras:** lista numerada na ordem original, com contexto, significado, nota, última revisão e nível. Itens fracos ou vencidos ficam destacados e os favoritos aparecem numa seção própria.
 - **Fonte** com link, **checklist** de estudo, **dica** de reabertura ("…selecione este EPUB.") e **rodapé** com o app e a versão.
 - **Tradução (opcional):** capítulo à parte, com título "Tradução (Idioma)", uma descrição e a lista ou os parágrafos traduzidos ("—" para item sem tradução).
@@ -111,7 +111,7 @@ Os rótulos seguem o idioma da interface gravado no pacote (`idiomaInterface`), 
 ## Segurança e caracteres
 
 - Todo o conteúdo do usuário passa pela template tag `html` de `js/core/dom.js`, que escapa `&`, `<`, `>`, `"` e `'`. Marcação colada pela pessoa aparece como texto e nunca é interpretada.
-- Caracteres proibidos no XML 1.0 (controles como `U+0000`–`U+0008`, `U+000B`, `U+000C`, `U+000E`–`U+001F`, `U+FFFE`, `U+FFFF` e substitutos UTF-16 soltos) são removidos com `limparXml`. Acentos, emoji, CJK, cirílico, grego, árabe e hebraico são mantidos.
+- Caracteres proibidos no XML 1.0 (controles como `U+0000`–`U+0008`, `U+000B`, `U+000C`, `U+000E`–`U+001F`, `U+FFFE`, `U+FFFF` e substitutos UTF-16 soltos) são removidos com `cleanXml`. Acentos, emoji, CJK, cirílico, grego, árabe e hebraico são mantidos.
 - O texto é gravado em UTF-8.
 - Na leitura, scripts, estilos, SVG e MathML dos capítulos são ignorados; só o texto é aproveitado.
 
@@ -130,7 +130,7 @@ Um EPUB é um ZIP com regras fixas. A biblioteca escolhida só precisa compactar
 
 **Por que o fflate:** é pequeno, nativo em ES modules, tem licença MIT simples, é mantido e faz as duas pontas (gerar e reabrir). Ele permite gravar o `mimetype` sem compressão (`level: 0`) como primeira entrada, que é o principal requisito do OCF, e descompactar só os arquivos de texto. Com isso, o controle do XHTML fica no app, o que garante o escape do conteúdo e a validade da estrutura.
 
-**Carregamento:** a URL fica fixada em `CDN.fflate` (`js/config.js`), no jsDelivr, que já está liberado na Content-Security-Policy. O módulo só é importado quando a pessoa exporta ou abre um EPUB. O service worker guarda o arquivo no cache de bibliotecas (`ARQUIVOS_CDN`). A mesma versão está fixada em `devDependencies`, e um teste confere se as duas versões coincidem.
+**Carregamento:** a URL fica fixada em `CDN.fflate` (`js/config.js`), no jsDelivr, que já está liberado na Content-Security-Policy. O módulo só é importado quando a pessoa exporta ou abre um EPUB. O service worker guarda o arquivo no cache de bibliotecas (`CDN_FILES`). A mesma versão está fixada em `devDependencies`, e um teste confere se as duas versões coincidem.
 
 ## Validação
 

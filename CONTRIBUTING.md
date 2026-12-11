@@ -50,17 +50,17 @@ Em cada pull request, a CI confere:
 ## Convenções do código
 
 - **ES modules nativos**, sem etapa de build. Use caminhos relativos com a extensão `.js` nos imports.
-- **Nomes em português**, seguindo o restante do código (`extrairPalavras`, `StudySession`...). A troca para inglês foi aprovada no plano (Fase Q) e acontece no Prompt 16; até lá, nomes novos continuam em português.
+- **Nomes em inglês** (`extractWords`, `StudySession`, `notebook-files.js`...): funções, variáveis, arquivos, classes de CSS, ids e atributos `data-*`, desde o Prompt 16. A tabela dos nomes antigos, em português, está em [`prompts/nomes.md`](prompts/nomes.md). Continuam em português os campos dos formatos (JSON, marcadores e classes do PDF e do EPUB), as chaves de tradução, os textos da interface e as variáveis de CSS.
 - **HTML seguro:** monte interfaces com a template tag `html` de `js/core/dom.js`, que escapa os valores automaticamente. Para compor trechos, aninhe outros templates `html`.
-- **Textos da interface:** escreva o texto em português no código e acrescente a tradução no catálogo de cada idioma em `js/i18n/` (um arquivo por idioma de `IDIOMAS_INTERFACE`, menos o pt-BR), com o texto em português como chave. Frases com valores usam marcadores (`Frase {atual} de {total}`). Os testes de i18n acusam a chave que falta em algum catálogo.
-- **Diálogos:** use `abrirDialogo` de `js/ui/dialog.js` (ou `escolher` e `confirmar`, que o usam). Ele cuida do foco, do Esc e dos rótulos para leitores de tela; um teste recusa outro arquivo que crie um `<dialog>`.
+- **Textos da interface:** escreva o texto em português no código e acrescente a tradução no catálogo de cada idioma em `js/i18n/` (um arquivo por idioma de `UI_LANGUAGES`, menos o pt-BR), com o texto em português como chave. Frases com valores usam marcadores (`Frase {atual} de {total}`). Os testes de i18n acusam a chave que falta em algum catálogo.
+- **Diálogos:** use `openDialog` de `js/ui/dialog.js` (ou `escolher` e `confirmar`, que o usam). Ele cuida do foco, do Esc e dos rótulos para leitores de tela; um teste recusa outro arquivo que crie um `<dialog>`.
 - **Lógica separada da interface:** regras (sessão, extração, formato do PDF e áudio) ficam fora de `screens/` para serem testáveis sem DOM.
 - **Estilo visual:** use os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`...) para que o tema escuro funcione sem regras extras.
-- **Arquivos novos em `js/` ou `css/`** precisam entrar na lista `ARQUIVOS_APP` do `sw.js` (um teste verifica isso).
-- **Bibliotecas externas** têm a versão fixa na URL em `js/config.js` (`CDN`). Um teste confere que cada uma tem a mesma versão exata nas devDependencies (onde o Dependabot a acompanha) ou está na lista das que não têm par, com o motivo. As carregadas por `<script>` (jsPDF e pdf.js) levam o hash de integridade em `CDN_INTEGRIDADE`: ao trocar a versão, troque o hash. Ao atualizar o Kokoro, atualize também a URL no Web Worker (`kokoro-worker.js`) — um teste compara as duas.
+- **Arquivos novos em `js/` ou `css/`** precisam entrar na lista `APP_FILES` do `sw.js` (um teste verifica isso).
+- **Bibliotecas externas** têm a versão fixa na URL em `js/config.js` (`CDN`). Um teste confere que cada uma tem a mesma versão exata nas devDependencies (onde o Dependabot a acompanha) ou está na lista das que não têm par, com o motivo. As carregadas por `<script>` (jsPDF e pdf.js) levam o hash de integridade em `CDN_INTEGRITY`: ao trocar a versão, troque o hash. Ao atualizar o Kokoro, atualize também a URL no Web Worker (`kokoro-worker.js`) — um teste compara as duas.
 - **Nova CDN, API ou mudança no script de tema do `index.html`** exige atualizar a Content-Security-Policy do `index.html` (um teste confere o hash do script e as origens do `config.js`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md#segurança-content-security-policy).
 - **Recursos que dependem de APIs do navegador ou rede** (Translator, Kokoro e bibliotecas externas) devem receber suas dependências por parâmetro quando necessário e ser testados com versões simuladas.
-- **Nova versão:** quando o PR muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou um arquivo de `ARQUIVOS_APP`), atualize o número em `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSAO`) — um teste confere se os três estão iguais. PR só de documentação não muda a versão (Decisão 62).
+- **Nova versão:** quando o PR muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou um arquivo de `APP_FILES`), atualize o número em `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSION`) — um teste confere se os três estão iguais. PR só de documentação não muda a versão (Decisão 62).
 - **Formato do PDF e do EPUB:** mudanças incompatíveis no pacote exigem nova versão do marcador, sem leitura da versão anterior nem migração. Exceção: na 4.0.0, o Caderno v1 é convertido para a v2 (Decisão 51). Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).
 
 ## Testes
@@ -71,13 +71,13 @@ npm run test:watch     # modo observação
 npm run test:coverage  # com cobertura
 ```
 
-O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`; no PR, o Codecov pede 100% das linhas novas. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `montarTela` (`tests/helpers/telas.js`), que as desmonta depois de cada teste.
+O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`; no PR, o Codecov pede 100% das linhas novas. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `mountScreen` (`tests/helpers/screens.js`), que as desmonta depois de cada teste.
 
 Os testes ficam em `tests/` e usam [Vitest](https://vitest.dev/) com jsdom. A síntese de voz é simulada em `tests/helpers/fakeSpeech.js`. O arquivo `tests/pdf-roundtrip.test.js` gera PDFs reais com jsPDF e os lê com pdf.js.
 
 ### Testes de ponta a ponta
 
-O jsdom não confere o service worker, a CSP de verdade, o pdf.js desenhando páginas, o layout no celular, o foco e o teclado. Para isso, `e2e/` tem testes com o [Playwright](https://playwright.dev/) num navegador real, servindo o app como o GitHub Pages (`e2e/servidor.js`, sem o Vite):
+O jsdom não confere o service worker, a CSP de verdade, o pdf.js desenhando páginas, o layout no celular, o foco e o teclado. Para isso, `e2e/` tem testes com o [Playwright](https://playwright.dev/) num navegador real, servindo o app como o GitHub Pages (`e2e/server.js`, sem o Vite):
 
 ```bash
 npx playwright install chromium firefox webkit   # uma vez (e a cada versão nova do Playwright)
@@ -86,9 +86,9 @@ npm run test:e2e -- --project=chromium           # só um
 npx playwright test --ui                         # modo interativo
 ```
 
-- Cada teste falha com erro no console, erro de script ou violação da CSP, e passa o [axe](https://github.com/dequelabs/axe-core) em cada tela visitada (`verificarAcessibilidade`): violação séria ou crítica reprova. Uma violação que dependa de mudar o app entra em `PENDENCIAS_ACESSIBILIDADE` (`e2e/apoio.js`), com o motivo e a linha no G2 do `PLANO-DE-MELHORIAS.md`, e aparece como anotação no relatório.
+- Cada teste falha com erro no console, erro de script ou violação da CSP, e passa o [axe](https://github.com/dequelabs/axe-core) em cada tela visitada (`checkAccessibility`): violação séria ou crítica reprova. Uma violação que dependa de mudar o app entra em `ACCESSIBILITY_EXCEPTIONS` (`e2e/support.js`), com o motivo e a linha no G2 do `PLANO-DE-MELHORIAS.md`, e aparece como anotação no relatório.
 - Os dados são fictícios. O áudio fica fora (a voz depende do sistema): os testes conferem os botões e a mensagem de falta de voz. O tradutor embutido do Chromium fica desligado.
-- O service worker e o uso sem rede rodam só no Chromium (`e2e/service-worker.spec.js`). O servidor dos testes troca o `VERSAO` do `sw.js` entregue para simular uma versão nova.
+- O service worker e o uso sem rede rodam só no Chromium (`e2e/service-worker.spec.js`). O servidor dos testes troca o `VERSION` do `sw.js` entregue para simular uma versão nova.
 - **Regra:** fluxo novo de tela ganha um teste de ponta a ponta no mesmo PR.
 - Os testes automáticos não substituem a validação em aparelhos reais (Prompt 45).
 
@@ -98,7 +98,7 @@ npx playwright test --ui                         # modo interativo
 npm run epubcheck   # gera os EPUBs de exemplo em dist/epubs-exemplo e valida (precisa de Java 11+)
 ```
 
-`scripts/gerar-epubs-exemplo.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno leve e completo e um Caderno com 60 lições. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. Para trocar a versão, mudar `VERSAO` e `SHA256` juntos no script.
+`scripts/generate-sample-epubs.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno leve e completo e um Caderno com 60 lições. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. Para trocar a versão, mudar `VERSION` e `SHA256` juntos no script.
 
 ## Mensagens de commit
 

@@ -1,82 +1,80 @@
 /** Cliente cancelável do Worker que prepara PCM e gera o arquivo MP3. */
 export class Mp3WorkerClient {
-  constructor({ signal, criarWorker } = {}) {
+  constructor({ signal, createWorker } = {}) {
     if (signal?.aborted) throw new DOMException('Exportação cancelada.', 'AbortError');
     this.worker =
-      criarWorker?.() ||
+      createWorker?.() ||
       new Worker(new URL('./mp3-worker.js', import.meta.url), { type: 'module' });
-    this.pendentes = new Map();
-    this.proximoId = 1;
+    this.pending = new Map();
+    this.nextId = 1;
     this.signal = signal;
-    this.aoAbortar = () => this.cancelar();
-    signal?.addEventListener('abort', this.aoAbortar, { once: true });
+    this.onAbort = () => this.cancel();
+    signal?.addEventListener('abort', this.onAbort, { once: true });
     this.worker.onmessage = ({ data }) => {
-      const pendente = this.pendentes.get(data.id);
-      if (!pendente) return;
-      this.pendentes.delete(data.id);
-      if (data.tipo === 'erro') pendente.reject(new Error(data.mensagem));
-      else pendente.resolve(data);
+      const pending = this.pending.get(data.id);
+      if (!pending) return;
+      this.pending.delete(data.id);
+      if (data.tipo === 'erro') pending.reject(new Error(data.message));
+      else pending.resolve(data);
     };
-    this.worker.onerror = (evento) => {
-      const erro = new Error(evento.message || 'Falha ao preparar o MP3.');
-      this.pendentes.forEach((pendente) => pendente.reject(erro));
-      this.pendentes.clear();
+    this.worker.onerror = (event) => {
+      const error = new Error(event.message || 'Falha ao preparar o MP3.');
+      this.pending.forEach((pending) => pending.reject(error));
+      this.pending.clear();
     };
   }
 
-  solicitar(tipo, dados = {}, transferencias = []) {
+  request(type, data = {}, transfers = []) {
     if (this.signal?.aborted) {
       return Promise.reject(new DOMException('Exportação cancelada.', 'AbortError'));
     }
-    const id = this.proximoId++;
+    const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      this.pendentes.set(id, { resolve, reject });
-      this.worker.postMessage({ ...dados, tipo, id }, transferencias);
+      this.pending.set(id, { resolve, reject });
+      this.worker.postMessage({ ...data, tipo: type, id }, transfers);
     });
   }
 
-  async carregar(taxa) {
-    await this.solicitar('iniciar', { taxa });
+  async carregar(rate) {
+    await this.request('iniciar', { rate });
   }
 
-  async preparar(pcm, taxaOrigem, taxa) {
-    const entrada =
+  async preparar(pcm, sourceRate, rate) {
+    const input =
       pcm.byteOffset === 0 && pcm.byteLength === pcm.buffer.byteLength
         ? pcm.buffer
         : pcm.slice().buffer;
-    const resposta = await this.solicitar('preparar', { pcm: entrada, taxaOrigem, taxa }, [
-      entrada,
-    ]);
-    return { amostras: new Float32Array(resposta.pcm), duracaoMs: resposta.duracaoMs };
+    const answer = await this.request('preparar', { pcm: input, sourceRate, rate }, [input]);
+    return { samples: new Float32Array(answer.pcm), durationMs: answer.durationMs };
   }
 
-  async adicionar(amostras) {
-    const copia = amostras.slice();
-    const resposta = await this.solicitar('adicionar', { pcm: copia.buffer }, [copia.buffer]);
-    return resposta.duracaoMs;
+  async adicionar(samples) {
+    const copy = samples.slice();
+    const answer = await this.request('adicionar', { pcm: copy.buffer }, [copy.buffer]);
+    return answer.durationMs;
   }
 
   async silencio(ms) {
-    const resposta = await this.solicitar('silencio', { ms });
-    return resposta.duracaoMs;
+    const answer = await this.request('silencio', { ms });
+    return answer.durationMs;
   }
 
   async finalizar() {
-    const resposta = await this.solicitar('finalizar');
-    return { blob: resposta.blob, duracao: resposta.duracao };
+    const answer = await this.request('finalizar');
+    return { blob: answer.blob, duration: answer.duration };
   }
 
-  cancelar() {
+  cancel() {
     this.worker.terminate();
-    const erro = new DOMException('Exportação cancelada.', 'AbortError');
-    this.pendentes.forEach((pendente) => pendente.reject(erro));
-    this.pendentes.clear();
-    this.signal?.removeEventListener('abort', this.aoAbortar);
+    const error = new DOMException('Exportação cancelada.', 'AbortError');
+    this.pending.forEach((pending) => pending.reject(error));
+    this.pending.clear();
+    this.signal?.removeEventListener('abort', this.onAbort);
   }
 
-  destruir() {
+  destroy() {
     this.worker.terminate();
-    this.pendentes.clear();
-    this.signal?.removeEventListener('abort', this.aoAbortar);
+    this.pending.clear();
+    this.signal?.removeEventListener('abort', this.onAbort);
   }
 }

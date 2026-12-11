@@ -1,0 +1,504 @@
+/**
+ * Criar, converter e incrementar um Caderno (fases P5a, P5b, P5c, P5g e P7): os botões da
+ * área de exportação, os diálogos de cada ação e a versão nova para download.
+ *
+ * A lógica fica em `js/study/notebook-material.js` (criar, converter, incrementar e idioma) e
+ * em `js/services/uploaded-notebook.js` (ler o Caderno enviado); o download usa o painel do
+ * Prompt 10 (`notebookDownload.js`), com a versão montada por `notebookForDownload`.
+ */
+
+import {
+  LANGUAGES,
+  BASE_LANGUAGES,
+  DEFAULT_UI_LANGUAGE,
+  baseLanguage,
+  typeName,
+} from '../config.js';
+import { html, render } from '../core/dom.js';
+import { formatShortDate } from '../core/utils.js';
+import { notebookForDownload } from '../services/notebook-files.js';
+import {
+  UPLOAD_STATES,
+  UPLOAD_MESSAGES,
+  readUploadedNotebook,
+  uploadState,
+} from '../services/uploaded-notebook.js';
+import { RECOVERY_TEXTS, formatText, rebuildNotebookJson } from '../services/notebook-recovery.js';
+import { translate } from '../services/i18n.js';
+import { settings } from '../services/settings.js';
+import { notebookEntry } from '../pdf/importer.js';
+import { NotebookError, NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../study/notebook.js';
+import {
+  convertToNotebook,
+  createNotebookFromMaterial,
+  appendLessonFromMaterial,
+  notebookLessons,
+  notebookErrorMessage,
+  newVersionState,
+  lessonVariant,
+  selectableVariants,
+} from '../study/notebook-material.js';
+import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
+import {
+  updateDownloadPanel,
+  downloadFromPanel,
+  notebookDownloadHtml,
+} from './notebookDownload.js';
+import { openDialog, confirmDialog } from './dialog.js';
+import { toast } from './toast.js';
+
+/** Textos fixos das ações do Caderno (traduzidos pelo catálogo, nos 8 idiomas). */
+export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
+  group: 'Caderno de Estudos',
+  create: '📓 Criar Caderno',
+  append: '➕ Incrementar ao Caderno',
+  converter: '📓 Converter em Caderno',
+  areaHelp:
+    'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.',
+  createTitle: 'Criar Caderno',
+  convertTitle: 'Converter em Caderno',
+  appendTitle: 'Incrementar ao Caderno',
+  notebookTitle: 'Título do Caderno',
+  criador: 'Criado por (opcional)',
+  idiomaCaderno: 'Idioma do Caderno',
+  fixedLanguage: 'O idioma do Caderno não muda depois.',
+  variante: 'Variante desta lição',
+  variantHelp: 'Vem do material. A sua escolha vale mais que a detecção automática.',
+  confirmCreate: 'Criar Caderno',
+  confirmAppend: 'Acrescentar lição',
+  cancel: 'Cancelar',
+  fechar: 'Fechar',
+  upload: 'Arquivo do Caderno (JSON, PDF ou EPUB)',
+  uploadHelp: 'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.',
+  escolherJson: 'Escolher o JSON deste Caderno',
+  lendo: 'Lendo o Caderno…',
+  withoutFile: 'Envie o JSON, o PDF ou o EPUB do Caderno.',
+  fullWithoutJson:
+    'Você enviou um Caderno completo sem o JSON. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados: essa é a opção marcada no download.',
+  pronto: 'Caderno pronto para baixar',
+  created: 'Caderno criado.',
+  lessonAdded: 'Lição adicionada ao Caderno.',
+  licoes: 'Lições',
+  versao: 'Versão do conteúdo',
+  idioma: 'Idioma',
+  status: 'Status do caderno',
+  downloadHelp:
+    'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.',
+});
+
+const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
+const baseName = (base) => BASE_LANGUAGES[base]?.nome || base;
+
+/** Botões do Caderno na área de exportação, junto das opções PDF e EPUB. */
+export function notebookButtonsHtml() {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  return html`<div class="actions actions--export" role="group" aria-label="${t.group}">
+      <button type="button" class="btn btn--secondary" id="btnCreateNotebook">${t.create}</button>
+      <button type="button" class="btn btn--secondary" id="btnAppendNotebook">
+        ${t.append}
+      </button>
+    </div>
+    <p class="field__help">${t.areaHelp}</p>`;
+}
+
+/**
+ * Liga os botões do Caderno de uma tela.
+ * @param {HTMLElement} root
+ * @param {() => object|null} getMaterial campos de `createPackage` do material atual (ou
+ *   null, se não houver material para usar)
+ */
+export function bindNotebookButtons(root, getMaterial) {
+  root.querySelector('#btnCreateNotebook')?.addEventListener('click', () => {
+    const material = getMaterial();
+    if (material) openCreateNotebook(material);
+  });
+  root.querySelector('#btnAppendNotebook')?.addEventListener('click', () => {
+    const material = getMaterial();
+    if (material) openAppendLesson(material);
+  });
+}
+
+/** Seletor da variante da lição, só nos idiomas com mais de uma variante. */
+export function variantSelectHtml(material) {
+  const options = selectableVariants(material.idioma);
+  if (!options.length) return '';
+  const t = CREATE_NOTEBOOK_TEXTS;
+  return html`<label class="field">
+    <span class="field__label">${t.variante}</span>
+    <select class="input" id="notebookVariant">
+      ${options.map(
+        (code) =>
+          html`<option value="${code}" ${code === material.idioma ? html`selected` : ''}>
+            ${LANGUAGES[code].nome}
+          </option>`
+      )}
+    </select>
+    <span class="field__help">${t.variantHelp}</span>
+  </label>`;
+}
+
+/** Variante escolhida no diálogo (ou a do material, sem seletor). */
+const chosenVariant = (dialog, material) =>
+  lessonVariant(material, dialog.querySelector('#notebookVariant')?.value);
+
+/** Mostra um erro do Caderno no diálogo e num aviso, já no idioma da interface. */
+export function showNotebookError(dialog, error) {
+  // Recusas previstas (outro idioma, material que não converte) não são falhas do app.
+  if (!(error instanceof NotebookError)) console.error(error);
+  const message = notebookErrorMessage(error, currentLanguage());
+  dialog.querySelector('[data-notebook-status]').textContent = message;
+  toast.erro(message);
+}
+
+/**
+ * Diálogo "Criar Caderno" (P5a) ou "Converter em Caderno" (P5b): título, criador e a
+ * variante da lição. O idioma-base do Caderno vem da variante e não muda depois.
+ * @param {object} material campos de `createPackage` (o material atual ou o arquivo aberto)
+ * @param {{converter?: boolean, hoje?: () => Date}} [options]
+ * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
+ */
+export function openCreateNotebook(
+  material,
+  { converter: convert = false, hoje: today = () => new Date() } = {}
+) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  let created = null;
+  const { closed } = openDialog({
+    wide: true,
+    titulo: convert ? t.convertTitle : t.createTitle,
+    body: html`<label class="field">
+        <span class="field__label">${t.notebookTitle}</span>
+        <input class="input" id="notebookTitle" maxlength="200" value="${material.titulo || ''}" />
+      </label>
+      <label class="field">
+        <span class="field__label">${t.criador}</span>
+        <input class="input" id="notebookCreator" maxlength="200" />
+      </label>
+      <p class="field__help">
+        <strong>${t.idiomaCaderno}</strong>:
+        <span data-notebook-language>${baseName(baseLanguage(material.idioma))}</span>.
+        <span>${t.fixedLanguage}</span>
+      </p>
+      ${variantSelectHtml(material)}
+      <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
+        <button type="button" class="btn btn--primary" data-create-notebook>
+          ${t.confirmCreate}
+        </button>
+      </div>`,
+    bind(dialog, close) {
+      dialog.querySelector('[data-create-notebook]').addEventListener('click', () => {
+        const moment = today();
+        try {
+          const options = {
+            titulo: dialog.querySelector('#notebookTitle').value,
+            criador: dialog.querySelector('#notebookCreator').value,
+            variante: chosenVariant(dialog, material),
+            hoje: moment,
+          };
+          created = convert
+            ? convertToNotebook(material, options)
+            : createNotebookFromMaterial(material, options);
+        } catch (error) {
+          showNotebookError(dialog, error);
+          return;
+        }
+        close();
+        toast.sucesso(t.created);
+        showNewVersion(created, { hoje: moment });
+      });
+    },
+  });
+  return closed.then(() => created);
+}
+
+/** Texto da situação do envio no diálogo de incrementar. */
+function uploadStateHtml(upload, errors) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  const errorList = errors.length
+    ? html`<ul class="notebook-notice" role="alert">
+        ${errors.map((error) => html`<li>${error}</li>`)}
+      </ul>`
+    : '';
+  if (upload.state === UPLOAD_STATES.READY) {
+    const { caderno: notebook } = upload.openEntry;
+    return html`${errorList}
+      <p class="field__help" data-uploaded-notebook>
+        <strong data-i18n-ignore>${notebook.titulo}</strong> ·
+        <span>${t.licoes}</span>: ${notebook.sessoes.length} · <span>${t.versao}</span>:
+        ${notebook.versaoConteudo} · <span>${t.idioma}</span>:
+        <span>${baseName(notebook.idioma)}</span>
+      </p>
+      ${
+        pendingBrokenCopyNotice(notebook)
+          ? html`<p class="notebook-notice" role="note">⚠️ ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}</p>`
+          : ''
+      }
+      ${upload.completo ? html`<p class="notebook-notice" data-full-notice role="note">${t.fullWithoutJson}</p>` : ''}`;
+  }
+  if (upload.state === UPLOAD_STATES.WAITING) {
+    return html`${errorList}
+      <p class="notebook-notice" data-waiting-json role="note">
+        ${upload.quebrado ? NOTEBOOK_MESSAGES.brokenCopy : NOTEBOOK_MESSAGES.dependsOnJson}
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn--secondary btn--small" data-choose-json>
+          ${t.escolherJson}
+        </button>
+        <button type="button" class="btn btn--secondary btn--small" data-rebuild-json>
+          ${RECOVERY_TEXTS.button}
+        </button>
+      </div>`;
+  }
+  if (upload.state === UPLOAD_STATES.MANY) {
+    return html`${errorList}
+      <p class="notebook-notice" role="alert">${UPLOAD_MESSAGES.varios}</p>`;
+  }
+  return html`${errorList}
+    <p class="field__help">${t.withoutFile}</p>`;
+}
+
+/**
+ * Refaz o JSON a partir das lições do Caderno leve ou quebrado enviado (Prompt 11), com a
+ * confirmação que mostra o resumo e as perdas, como a tela Revisar.
+ * @param {object} light o Caderno enviado sem a cópia do JSON
+ * @param {Date} today a data da janela, a mesma das outras operações dela
+ * @returns {Promise<object|null>} a entrada do Caderno refeito, ou null
+ */
+async function rebuildUploadedJson(light, today) {
+  const language = currentLanguage();
+  let result;
+  try {
+    result = await rebuildNotebookJson(light.originalFile, {
+      brokenCopy: light.arquivo === 'quebrado',
+      idioma: language,
+      hoje: today,
+    });
+  } catch (error) {
+    console.error(error);
+    toast.erro(error.message);
+    return null;
+  }
+  const { caderno: notebook, losses, summary } = result;
+  const ok = await confirmDialog({
+    titulo: RECOVERY_TEXTS.titulo,
+    message: formatText(RECOVERY_TEXTS.summary, summary, language),
+    details: html`<div data-i18n-ignore data-recovery-losses>
+      <p>${translate(RECOVERY_TEXTS.losses, language)}</p>
+      <ul>
+        ${losses.map((loss) => html`<li>${loss}</li>`)}
+      </ul>
+    </div>`,
+    confirmDialog: RECOVERY_TEXTS.confirmDialog,
+  });
+  if (!ok) return null;
+  toast.sucesso(RECOVERY_TEXTS.sucesso);
+  return notebookEntry(notebook, `${light.fileName.replace(/\.[^.]+$/, '')}.json`);
+}
+
+/**
+ * Diálogo "Incrementar ao Caderno" (P5c): a pessoa envia o JSON, o PDF ou o EPUB do
+ * Caderno, escolhe a variante da lição e acrescenta o material atual como lição nova. O
+ * arquivo é validado antes de qualquer alteração e nunca é alterado.
+ * @param {object} material campos de `createPackage`
+ * @param {object} [options]
+ * @param {() => Date} [options.hoje]
+ * @param {object} [options.leitores] `readPdf` e `readEpub`, injetáveis para testes
+ * @returns {Promise<object|null>} o Caderno com a lição nova, ou null se cancelado
+ */
+export function openAppendLesson(material, { hoje: today = () => new Date(), readers = {} } = {}) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  let state = emptyOpenNotebooksState();
+  let errors = [];
+  let result = null;
+  const { closed } = openDialog({
+    wide: true,
+    titulo: t.appendTitle,
+    body: html`<label class="field">
+        <span class="field__label">${t.upload}</span>
+        <input
+          class="input"
+          type="file"
+          id="uploadedNotebook"
+          accept=".json,.pdf,.epub,application/json,application/pdf,application/epub+zip"
+          multiple
+        />
+        <span class="field__help">${t.uploadHelp}</span>
+      </label>
+      <div data-upload-state aria-live="polite">
+        ${uploadStateHtml(uploadState(state), errors)}
+      </div>
+      ${variantSelectHtml(material)}
+      <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
+        <button type="button" class="btn btn--primary" data-append-lesson disabled>
+          ${t.confirmAppend}
+        </button>
+      </div>`,
+    bind(dialog, close) {
+      const input = dialog.querySelector('#uploadedNotebook');
+      const area = dialog.querySelector('[data-upload-state]');
+      const button = dialog.querySelector('[data-append-lesson]');
+      const update = () => {
+        const upload = uploadState(state);
+        render(area, uploadStateHtml(upload, errors));
+        button.disabled = upload.state !== UPLOAD_STATES.READY;
+        return upload;
+      };
+
+      input.addEventListener('change', async () => {
+        const files = Array.from(input.files || []);
+        input.value = '';
+        if (!files.length) return;
+        area.textContent = translate(t.lendo, currentLanguage());
+        button.disabled = true;
+        ({ state, errors } = await readUploadedNotebook(files, { state, ...readers }));
+        update();
+      });
+
+      area.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-choose-json]')) {
+          input.click();
+          return;
+        }
+        const rebuild = e.target.closest('[data-rebuild-json]');
+        if (!rebuild) return;
+        const upload = uploadState(state);
+        rebuild.disabled = true;
+        const rebuilt = await rebuildUploadedJson(upload.leve, today());
+        rebuild.disabled = false;
+        if (!rebuilt) return;
+        state = registerOpenNotebook(state, rebuilt);
+        errors = [];
+        update();
+      });
+
+      button.addEventListener('click', () => {
+        const upload = uploadState(state);
+        if (upload.state !== UPLOAD_STATES.READY) return;
+        const moment = today();
+        try {
+          result = appendLessonFromMaterial(upload.openEntry.caderno, material, {
+            variante: chosenVariant(dialog, material),
+            hoje: moment,
+          });
+        } catch (error) {
+          showNotebookError(dialog, error);
+          return;
+        }
+        close();
+        toast.sucesso(t.lessonAdded);
+        showNewVersion(result, { hoje: moment });
+      });
+    },
+  });
+  return closed.then(() => result);
+}
+
+/**
+ * Lista das lições do Caderno, com a variante (Decisão 22) e as datas de cada uma. Com
+ * `editar`, cada lição ganha o seu botão "Editar" (Prompt 13), que leva o `id` da lição e o
+ * índice do Caderno na lista da tela Revisar.
+ * @param {object} notebook
+ * @param {string} [language] idioma da interface
+ * @param {{editar?: {caderno: number}}} [options]
+ */
+export function lessonListHtml(notebook, language = currentLanguage(), { editar: edit } = {}) {
+  const date = (label, value) =>
+    `${translate(label, language)}: ${formatShortDate(value, language)}`;
+  return html`<ol class="notebook-lessons" data-lesson-list data-i18n-ignore>
+    ${notebookLessons(notebook, language).map((lesson) => {
+      const label = translate(`Lição ${lesson.number}`, language);
+      return html`<li>
+        <strong>${label}</strong> ·
+        ${translate(typeName(lesson.modo, { plural: lesson.modo !== 'texto', uppercase: true }), language)}
+        · ${lesson.titulo}
+        <span class="text-soft text-small"
+          >${translate('Idioma', language)}: ${lesson.languageName}</span
+        >
+        <span class="text-soft text-small" data-lesson-dates
+          >${date('Criado em', lesson.dataCriacao)} · ${date('Revisar em', lesson.dataRevisao)}</span
+        >
+        ${
+          edit
+            ? html`<button
+                type="button"
+                class="btn btn--secondary btn--small"
+                data-edit-lesson="${lesson.id}"
+                data-notebook="${edit.caderno}"
+                aria-label="${translate('✏️ Editar', language).replace(/^\S+\s+/, '')} · ${label}"
+              >
+                ${translate('✏️ Editar', language)}
+              </button>`
+            : ''
+        }
+      </li>`;
+    })}
+  </ol>`;
+}
+
+/**
+ * Versão nova do Caderno para download (P5g): status do caderno, o aviso de revisões
+ * pendentes (quando há lições atrasadas ou para hoje), as lições e o painel de download do
+ * Prompt 10, aberto, com o JSON sempre oferecido. Todos os arquivos usam o mesmo momento
+ * (nome-base) e a mesma versão (`notebookForDownload`, que consome o aviso da cópia
+ * quebrada uma vez). O PDF e o EPUB levam o `evento`: a lição nova (padrão) ou a lição
+ * editada (Prompt 13).
+ * @param {object} notebook Caderno novo (criado, com a lição nova ou com a lição editada)
+ * @param {{hoje?: Date, evento?: string, downloadOptions?: object}} [options]
+ *   `downloadOptions` vai para `downloadFromPanel` (carregadores e `baixar`, injetáveis para
+ *   testes)
+ */
+export function showNewVersion(
+  notebook,
+  { hoje: today = new Date(), evento: event, downloadOptions = {} } = {}
+) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  const state = newVersionState(notebook, { hoje: today, ...(event ? { evento: event } : {}) });
+  const version = notebookForDownload(notebook);
+  return openDialog({
+    wide: true,
+    titulo: t.pronto,
+    body: html`<div data-new-version>
+        <p class="field__help">
+          <strong data-i18n-ignore>${notebook.titulo}</strong> · <span>${t.versao}</span>:
+          ${notebook.versaoConteudo} · <span>${t.idioma}</span>:
+          <span>${baseName(notebook.idioma)}</span>
+        </p>
+        <p class="field__help" data-new-status>
+          <strong>${t.status}</strong>: <span>${state.status}</span>
+        </p>
+        ${
+          state.aviso
+            ? html`<p class="notebook-notice" data-pending-notice role="note">⚠️ ${state.aviso}</p>`
+            : ''
+        }
+        <p class="field__label">${t.licoes}</p>
+        ${lessonListHtml(notebook)}
+        <p class="field__help">${t.downloadHelp}</p>
+        ${notebookDownloadHtml('novo', undefined, {
+          avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
+          openEntry: true,
+        })}
+      </div>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--secondary" data-close>${t.fechar}</button>
+      </div>`,
+    bind(dialog) {
+      const dashboard = dialog.querySelector('[data-notebook-download]');
+      dashboard.addEventListener('change', () => updateDownloadPanel(dashboard));
+      dashboard.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-download]');
+        if (!button) return;
+        downloadFromPanel(dashboard, button, version, {
+          hoje: today,
+          idiomaInterface: currentLanguage(),
+          evento: state.evento,
+          ...downloadOptions,
+        });
+      });
+    },
+  });
+}

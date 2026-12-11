@@ -222,7 +222,7 @@ flowchart LR
 | TTS | Prova de conceito das vozes em outros idiomas e decisão (seção 8) | Planejada (Prompts 41 e 42) |
 | Q3 | Revisão de arquitetura e qualidade do código | Planejada (base no Prompt 15 e revisão final no Prompt 44, antes de Q1) |
 | Q1 | Rebrand para SkillHNotes e formato final | Planejada (Prompts 46 e 47, juntos na 4.0.0 pela branch `release/4.0.0`; READMEs no Prompt 50) |
-| Q2 | Identificadores em inglês, sem mudar os formatos | Planejada (Prompt 16, Decisão 34) |
+| Q2 | Identificadores em inglês, sem mudar os formatos | Concluída (3.25.5) |
 | Q4 | CI: cobertura das linhas novas em cada PR, CodeQL e revisão de dependências | Feita (Prompt 17, 3.25.2; ruleset e Dependabot ligados em 10/12/2026) |
 | Q5 | CI: testes em navegador real (Chromium, Firefox e WebKit), acessibilidade e EPUBCheck | Feita (Prompt 18, 3.25.4; PRs #68 e #69) |
 | R1 | Guia de uso em PDF e em EPUB nos 8 idiomas | Planejada (Prompts 51 e 52) |
@@ -340,7 +340,7 @@ flowchart LR
   - [x] EPUBCheck 5.4.0 (versão e SHA-256 fixos, `scripts/epubcheck.js`) em 14 EPUBs gerados por `scripts/gerar-epubs-exemplo.js`: material avulso nos três modos com a interface em português, japonês e russo, Caderno leve e completo e Caderno com 60 lições. Sem erros nem avisos. O PDF é conferido abrindo com o pdf.js no teste de ponta a ponta; o `qpdf --check` ficou de fora (mais um download, pouco ganho).
   - [x] Jobs "Ponta a ponta" (um por navegador, cache do navegador e relatório como artefato quando falham) e "EPUBCheck" passando na CI (PR #69 e `main`). Tempo da CI: de ~1 min para ~1 min 40 s (os jobs rodam em paralelo; o mais lento é o do Chromium, ~1 min 40 s).
   - [ ] Dono do projeto: exigir no ruleset "Proteger a main" os jobs `Ponta a ponta (chromium)`, `Ponta a ponta (firefox)`, `Ponta a ponta (webkit)` e `EPUBCheck`.
-- [ ] **Q2 — Identificadores em inglês (Prompt 16, Decisão 34).** Sem mudar os formatos (campos e marcadores mudam no Q1). Atualizar a convenção do `CONTRIBUTING.md` e do `CLAUDE.md` e traduzir funções, variáveis e arquivos, sem camada de compatibilidade com os nomes antigos.
+- [x] **Q2 — Identificadores em inglês (Prompt 16, Decisão 34).** Sem mudar os formatos (campos e marcadores mudam no Q1). Atualizar a convenção do `CONTRIBUTING.md` e do `CLAUDE.md` e traduzir funções, variáveis e arquivos, sem camada de compatibilidade com os nomes antigos.
 
 ## Fase R — Documentação, guia de uso e demonstração
 

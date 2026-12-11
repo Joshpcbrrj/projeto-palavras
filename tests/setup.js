@@ -1,6 +1,6 @@
 import { webcrypto } from 'node:crypto';
 import { afterEach } from 'vitest';
-import { desmontarTelas } from './helpers/telas.js';
+import { unmountScreens } from './helpers/screens.js';
 
 // O pool `vmThreads` cria o jsdom num contexto próprio, sem `crypto.subtle` (usado na soma
 // SHA-256 do Caderno). Usa a Web Crypto do Node, igual à do navegador.
@@ -12,5 +12,5 @@ if (!globalThis.crypto?.subtle) {
   });
 }
 
-// Toda tela montada por `montarTela` é desmontada no fim do teste.
-afterEach(() => desmontarTelas());
+// Toda tela montada por `mountScreen` é desmontada no fim do teste.
+afterEach(() => unmountScreens());

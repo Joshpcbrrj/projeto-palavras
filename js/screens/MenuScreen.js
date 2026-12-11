@@ -3,66 +3,66 @@
  * ou continuar um progresso salvo em JSON.
  */
 
-import { TIPOS } from '../config.js';
+import { TYPES } from '../config.js';
 import { html, render } from '../core/dom.js';
-import { ROTAS, navegar } from '../core/nav.js';
-import { lerArquivoProgresso } from '../study/progresso.js';
+import { ROUTES, navigate } from '../core/nav.js';
+import { readProgressFile } from '../study/progress.js';
 import { toast } from '../ui/toast.js';
 
 /** Abre a tela do material com o estado salvo. Só é chamada depois da validação. */
-export function abrirProgresso({ material, sessao }) {
-  if (material.tipo === TIPOS.TEXTO) {
-    navegar(ROTAS.TEXTO, { material, retomada: sessao });
+export function openProgress({ material, sessao: session }) {
+  if (material.tipo === TYPES.TEXT) {
+    navigate(ROUTES.TEXT, { material, resumeState: session });
     return;
   }
-  navegar(material.tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS, {
+  navigate(material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
     itens: material.itens,
     contextos: material.contextos || [],
     material,
-    retomada: sessao,
+    resumeState: session,
   });
 }
 
 export class MenuScreen {
-  montar(raiz) {
+  build(root) {
     render(
-      raiz,
+      root,
       html`
-        <section class="tela tela--menu">
-          <div class="menu__cabecalho">
-            <p class="menu__saudacao">Seu conteúdo. Seu ritmo. Seu material de estudo.</p>
-            <h1 class="menu__titulo">O que você quer estudar?</h1>
-            <p class="texto-suave">
+        <section class="screen screen--menu">
+          <div class="menu__header">
+            <p class="menu__greeting">Seu conteúdo. Seu ritmo. Seu material de estudo.</p>
+            <h1 class="menu__title">O que você quer estudar?</h1>
+            <p class="text-soft">
               Transforme textos, frases e palavras em prática de escuta e arquivos para revisar
               quando quiser.
             </p>
           </div>
-          <div class="grade-modos">
-            <a class="modo modo--azul" href="#/${ROTAS.TEXTO}">
-              <span class="modo__icone" aria-hidden="true">🎧</span>
-              <span class="modo__titulo">Textos</span>
-              <span class="modo__descricao">Cole um texto para ouvir frase a frase</span>
+          <div class="mode-grid">
+            <a class="mode mode--blue" href="#/${ROUTES.TEXT}">
+              <span class="mode__icon" aria-hidden="true">🎧</span>
+              <span class="mode__title">Textos</span>
+              <span class="mode__description">Cole um texto para ouvir frase a frase</span>
             </a>
-            <a class="modo modo--rosa" href="#/${ROTAS.FRASES}">
-              <span class="modo__icone" aria-hidden="true">💬</span>
-              <span class="modo__titulo">Frases</span>
-              <span class="modo__descricao">Cole um texto com frases para praticar</span>
+            <a class="mode mode--pink" href="#/${ROUTES.SENTENCES}">
+              <span class="mode__icon" aria-hidden="true">💬</span>
+              <span class="mode__title">Frases</span>
+              <span class="mode__description">Cole um texto com frases para praticar</span>
             </a>
-            <a class="modo modo--violeta" href="#/${ROTAS.PALAVRAS}">
-              <span class="modo__icone" aria-hidden="true">📖</span>
-              <span class="modo__titulo">Palavras</span>
-              <span class="modo__descricao">Cole palavras soltas, uma por linha</span>
+            <a class="mode mode--violet" href="#/${ROUTES.WORDS}">
+              <span class="mode__icon" aria-hidden="true">📖</span>
+              <span class="mode__title">Palavras</span>
+              <span class="mode__description">Cole palavras soltas, uma por linha</span>
             </a>
           </div>
-          <a class="menu__revisar" href="#/${ROTAS.REVISAR}">
+          <a class="menu__review" href="#/${ROUTES.REVISAR}">
             📂 Abrir PDF ou arquivo para estudar/revisar <span aria-hidden="true">→</span>
           </a>
-          <button type="button" class="menu__revisar menu__progresso" id="btnAbrirProgresso">
+          <button type="button" class="menu__review menu__progress" id="btnOpenProgress">
             💾 Abrir progresso salvo (JSON) <span aria-hidden="true">→</span>
           </button>
           <input
             type="file"
-            id="arquivoProgresso"
+            id="progressFile"
             accept=".json,application/json"
             hidden
             aria-label="Arquivo de progresso salvo"
@@ -70,16 +70,16 @@ export class MenuScreen {
         </section>
       `
     );
-    const entrada = raiz.querySelector('#arquivoProgresso');
-    raiz.querySelector('#btnAbrirProgresso').addEventListener('click', () => entrada.click());
-    entrada.addEventListener('change', async () => {
-      const [arquivo] = entrada.files;
-      entrada.value = '';
-      if (!arquivo) return;
+    const input = root.querySelector('#progressFile');
+    root.querySelector('#btnOpenProgress').addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const [file] = input.files;
+      input.value = '';
+      if (!file) return;
       try {
-        abrirProgresso(await lerArquivoProgresso(arquivo));
-      } catch (erro) {
-        toast.erro(erro.message || 'Não foi possível abrir o progresso.');
+        openProgress(await readProgressFile(file));
+      } catch (error) {
+        toast.erro(error.message || 'Não foi possível abrir o progresso.');
       }
     });
   }

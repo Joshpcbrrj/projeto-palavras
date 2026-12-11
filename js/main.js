@@ -2,106 +2,106 @@
  * Ponto de entrada do aplicativo.
  */
 
-import { APP, TIPOS } from './config.js';
-import { definirNavegador, ROTAS } from './core/nav.js';
-import { criarRouter } from './core/router.js';
-import { speaker, vozes } from './audio/index.js';
+import { APP, TYPES } from './config.js';
+import { setNavigator, ROUTES } from './core/nav.js';
+import { createRouter } from './core/router.js';
+import { speaker, voices } from './audio/index.js';
 import { MenuScreen } from './screens/MenuScreen.js';
 import { StudyScreen } from './screens/StudyScreen.js';
 import { TextScreen } from './screens/TextScreen.js';
 import { ReviewScreen } from './screens/ReviewScreen.js';
-import { iniciarTema } from './ui/theme.js';
+import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
-import { limparPersistenciaLegada } from './services/storage.js';
-import { iniciarIdiomaInterface, traduzir } from './services/i18n.js';
+import { clearLegacyStorage } from './services/storage.js';
+import { initUiLanguage, translate } from './services/i18n.js';
 
-function iniciar() {
-  limparPersistenciaLegada();
-  iniciarTema();
-  iniciarIdiomaInterface();
-  const versao = document.getElementById('versaoApp');
-  if (versao) versao.textContent = `v${APP.versao}`;
+function start() {
+  clearLegacyStorage();
+  initTheme();
+  initUiLanguage();
+  const version = document.getElementById('appVersion');
+  if (version) version.textContent = `v${APP.versao}`;
 
-  const raiz = document.getElementById('app');
-  let rotaAtual = '';
-  const atualizarTitulo = (rota) => {
-    const nome = rota ? tituloDaRota(rota) : APP.nome;
-    document.title = rota ? `${traduzir(nome)} · ${APP.nome}` : APP.nome;
+  const root = document.getElementById('app');
+  let currentRoute = '';
+  const updateTitle = (route) => {
+    const name = route ? routeTitle(route) : APP.nome;
+    document.title = route ? `${translate(name)} · ${APP.nome}` : APP.nome;
   };
-  document.addEventListener('idioma-interface-alterado', () => atualizarTitulo(rotaAtual));
-  const router = criarRouter({
-    raiz,
-    rotas: {
-      [ROTAS.MENU]: () => new MenuScreen(),
-      [ROTAS.PALAVRAS]: (p) => new StudyScreen(TIPOS.PALAVRAS, p),
-      [ROTAS.FRASES]: (p) => new StudyScreen(TIPOS.FRASES, p),
-      [ROTAS.TEXTO]: (p) => new TextScreen(p),
-      [ROTAS.REVISAR]: () => new ReviewScreen(),
+  document.addEventListener('idioma-interface-alterado', () => updateTitle(currentRoute));
+  const router = createRouter({
+    root,
+    routes: {
+      [ROUTES.MENU]: () => new MenuScreen(),
+      [ROUTES.WORDS]: (p) => new StudyScreen(TYPES.WORDS, p),
+      [ROUTES.SENTENCES]: (p) => new StudyScreen(TYPES.SENTENCES, p),
+      [ROUTES.TEXT]: (p) => new TextScreen(p),
+      [ROUTES.REVISAR]: () => new ReviewScreen(),
     },
-    aoNavegar: (rota) => {
-      rotaAtual = rota;
-      atualizarTitulo(rota);
-      document.querySelectorAll('.nav-mobile [data-rota]').forEach((link) => {
-        const ativa = link.dataset.rota === rota;
-        if (ativa) link.setAttribute('aria-current', 'page');
+    onNavigate: (route) => {
+      currentRoute = route;
+      updateTitle(route);
+      document.querySelectorAll('.nav-mobile [data-route]').forEach((link) => {
+        const active = link.dataset.route === route;
+        if (active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
     },
   });
-  definirNavegador(router.navegar);
+  setNavigator(router.navigate);
 
   // iOS/Safari só libera a voz após um gesto do usuário.
-  const desbloquear = () => speaker.desbloquear();
-  document.addEventListener('pointerdown', desbloquear, { once: true });
-  document.addEventListener('keydown', desbloquear, { once: true });
-  vozes.carregar();
+  const unlock = () => speaker.unlock();
+  document.addEventListener('pointerdown', unlock, { once: true });
+  document.addEventListener('keydown', unlock, { once: true });
+  voices.carregar();
 
-  ligarApoio();
+  bindSupport();
   router.iniciar();
   // Avisa o script do index.html que o app abriu (senão ele oferece "Atualizar o app").
-  document.documentElement.dataset.appPronto = '1';
-  registrarServiceWorker();
+  document.documentElement.dataset.appReady = '1';
+  registerServiceWorker();
 }
 
 /** Bloco "Apoie o projeto": copia o endereço de Bitcoin para a área de transferência. */
-function ligarApoio() {
-  const botao = document.getElementById('btnCopiarBitcoin');
-  botao?.addEventListener('click', async () => {
+function bindSupport() {
+  const button = document.getElementById('btnCopyBitcoin');
+  button?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(botao.dataset.endereco);
-      toast.sucesso(traduzir('Endereço copiado.'));
+      await navigator.clipboard.writeText(button.dataset.address);
+      toast.sucesso(translate('Endereço copiado.'));
     } catch {
-      toast.erro(traduzir('Não foi possível copiar. Selecione o endereço e copie manualmente.'));
+      toast.erro(translate('Não foi possível copiar. Selecione o endereço e copie manualmente.'));
     }
   });
 }
 
-function tituloDaRota(rota) {
+function routeTitle(route) {
   return {
-    [ROTAS.PALAVRAS]: 'Estudar palavras',
-    [ROTAS.FRASES]: 'Estudar frases',
-    [ROTAS.TEXTO]: 'Ler e ouvir',
-    [ROTAS.REVISAR]: 'Abrir arquivos',
-  }[rota];
+    [ROUTES.WORDS]: 'Estudar palavras',
+    [ROUTES.SENTENCES]: 'Estudar frases',
+    [ROUTES.TEXT]: 'Ler e ouvir',
+    [ROUTES.REVISAR]: 'Abrir arquivos',
+  }[route];
 }
 
-function registrarServiceWorker() {
+function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   if (['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('sw'))
     return;
   navigator.serviceWorker
     .register('./sw.js')
-    .then((registro) => {
-      registro.addEventListener('updatefound', () => {
-        const novo = registro.installing;
-        novo?.addEventListener('statechange', () => {
-          if (novo.state === 'installed' && navigator.serviceWorker.controller) {
+    .then((registration) => {
+      registration.addEventListener('updatefound', () => {
+        const newOne = registration.installing;
+        newOne?.addEventListener('statechange', () => {
+          if (newOne.state === 'installed' && navigator.serviceWorker.controller) {
             toast.info('Nova versão disponível. Recarregue a página para atualizar.');
           }
         });
       });
     })
-    .catch((erro) => console.warn('Service worker não registrado:', erro));
+    .catch((error) => console.warn('Service worker não registrado:', error));
 }
 
-iniciar();
+start();

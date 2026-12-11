@@ -5,73 +5,73 @@
 import { readFileSync } from 'node:fs';
 import { unzipSync, zipSync } from 'fflate';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { validarEpub } from './helpers/epub.js';
+import { validateEpub } from './helpers/epub.js';
 
 const { CDN } = await import('../js/config.js');
-const { AVISO_SEM_TRADUTOR_EPUB, nomeBaseKit } = await import('../js/services/export.js');
-const { exportarMaterialEpub } = await import('../js/services/export-epub.js');
-const { chavesDoCatalogo, traduzir } = await import('../js/services/i18n.js');
+const { NO_TRANSLATOR_NOTICE_EPUB, kitBaseName } = await import('../js/services/export.js');
+const { exportMaterialEpub } = await import('../js/services/export-epub.js');
+const { catalogKeys, translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
-const { ERRO_BIBLIOTECA_EPUB } = await import('../js/epub/libs.js');
-const { TIPO_MIME_EPUB } = await import('../js/epub/exporter.js');
-const { interpretarEpub } = await import('../js/epub/importer.js');
+const { EPUB_LIBRARY_ERROR } = await import('../js/epub/libs.js');
+const { EPUB_MIME_TYPE } = await import('../js/epub/exporter.js');
+const { parseEpub } = await import('../js/epub/importer.js');
 
-const HOJE = new Date('2026-12-03T10:20:30.456Z');
+const TODAY = new Date('2026-12-03T10:20:30.456Z');
 const zip = async () => ({ zipSync });
 
 beforeEach(() => {
   localStorage.clear();
-  settings._resetar();
+  settings._reset();
 });
 
-describe('exportarMaterialEpub', () => {
+describe('exportMaterialEpub', () => {
   test('usa a mesma origem de dados do PDF e baixa um .epub que reabre igual', async () => {
-    const baixar = vi.fn();
-    const etapas = [];
-    const resultado = await exportarMaterialEpub(
+    const download = vi.fn();
+    const steps = [];
+    const result = await exportMaterialEpub(
       { tipo: 'frases', titulo: 'Aula', idioma: 'en-US', itens: ['Hello.'], traducao: ['Olá.'] },
       {
-        traduzir: false,
-        carregarZip: zip,
-        baixar,
-        hoje: HOJE,
-        aoEtapa: (etapa) => etapas.push(etapa),
+        translate: false,
+        loadZip: zip,
+        baixar: download,
+        hoje: TODAY,
+        onStep: (step) => steps.push(step),
       }
     );
-    expect(etapas).toEqual(['Gerando EPUB…']);
-    expect(resultado.aviso).toBe('');
-    expect(resultado.pacote.traducao).toBeUndefined();
-    expect(resultado.nome).toBe(`${nomeBaseKit(resultado.pacote, HOJE)}.epub`);
-    const [blob, nome] = baixar.mock.calls[0];
-    expect(nome).toBe(resultado.nome);
-    expect(blob.type).toBe(TIPO_MIME_EPUB);
+    expect(steps).toEqual(['Gerando EPUB…']);
+    expect(result.aviso).toBe('');
+    expect(result.pacote.traducao).toBeUndefined();
+    expect(result.nome).toBe(`${kitBaseName(result.pacote, TODAY)}.epub`);
+    const [blob, name] = download.mock.calls[0];
+    expect(name).toBe(result.nome);
+    expect(blob.type).toBe(EPUB_MIME_TYPE);
     const bytes = new Uint8Array(await blob.arrayBuffer());
-    validarEpub(bytes);
-    expect(await interpretarEpub(bytes, nome, { unzipSync })).toMatchObject(resultado.pacote);
+    validateEpub(bytes);
+    expect(await parseEpub(bytes, name, { unzipSync })).toMatchObject(result.pacote);
   });
 
   test('respeita o nome de arquivo pedido e inclui a tradução existente', async () => {
-    const resultado = await exportarMaterialEpub(
+    const result = await exportMaterialEpub(
       { tipo: 'frases', titulo: 'Aula', idioma: 'en-US', itens: ['Hello.'] },
       {
-        traduzir: true,
-        conhecidas: new Map([['Hello.', 'Olá.']]),
-        nomeArquivo: 'meu.epub',
-        carregarZip: zip,
+        translate: true,
+        known: new Map([['Hello.', 'Olá.']]),
+        fileName: 'meu.epub',
+        loadZip: zip,
         baixar: vi.fn(),
       }
     );
-    expect(resultado.nome).toBe('meu.epub');
-    expect(resultado.pacote.traducao).toEqual(['Olá.']);
+    expect(result.nome).toBe('meu.epub');
+    expect(result.pacote.traducao).toEqual(['Olá.']);
   });
 
   test('avisa, no texto do EPUB, quando o tradutor não está disponível', async () => {
     const api = { availability: vi.fn(async () => 'unavailable'), create: vi.fn() };
-    const resultado = await exportarMaterialEpub(
+    const result = await exportMaterialEpub(
       { tipo: 'texto', titulo: 'T', idioma: 'en-US', texto: 'Hello.' },
-      { traduzir: true, api, carregarZip: zip, baixar: vi.fn() }
+      { translate: true, api, loadZip: zip, baixar: vi.fn() }
     );
-    expect(resultado.aviso).toBe(AVISO_SEM_TRADUTOR_EPUB);
+    expect(result.aviso).toBe(NO_TRANSLATOR_NOTICE_EPUB);
   });
 
   test('avisa, no texto do EPUB, quando a tradução falha', async () => {
@@ -84,48 +84,48 @@ describe('exportarMaterialEpub', () => {
         }),
       })),
     };
-    const resultado = await exportarMaterialEpub(
+    const result = await exportMaterialEpub(
       { tipo: 'frases', titulo: 'T', idioma: 'en-US', itens: ['Hello.'] },
-      { traduzir: true, api, carregarZip: zip, baixar: vi.fn() }
+      { translate: true, api, loadZip: zip, baixar: vi.fn() }
     );
-    expect(resultado.aviso).toContain('O EPUB saiu sem a tradução.');
+    expect(result.aviso).toContain('O EPUB saiu sem a tradução.');
   });
 
   test('rejeita material vazio sem carregar a biblioteca', async () => {
-    const carregarZip = vi.fn(zip);
+    const loadZip = vi.fn(zip);
     await expect(
-      exportarMaterialEpub({ tipo: 'frases', itens: [] }, { carregarZip, baixar: vi.fn() })
+      exportMaterialEpub({ tipo: 'frases', itens: [] }, { loadZip, baixar: vi.fn() })
     ).rejects.toThrow('Não há conteúdo para exportar.');
-    expect(carregarZip).not.toHaveBeenCalled();
+    expect(loadZip).not.toHaveBeenCalled();
   });
 
   test('propaga falha ao carregar a biblioteca', async () => {
     await expect(
-      exportarMaterialEpub(
+      exportMaterialEpub(
         { tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] },
         {
-          traduzir: false,
-          carregarZip: async () => {
-            throw new Error(ERRO_BIBLIOTECA_EPUB);
+          translate: false,
+          loadZip: async () => {
+            throw new Error(EPUB_LIBRARY_ERROR);
           },
           baixar: vi.fn(),
         }
       )
-    ).rejects.toThrow(ERRO_BIBLIOTECA_EPUB);
+    ).rejects.toThrow(EPUB_LIBRARY_ERROR);
   });
 });
 
 describe('integração com o projeto', () => {
   test('a CDN usa a mesma versão fixa do fflate dos testes e é guardada pelo service worker', () => {
-    const pacote = JSON.parse(readFileSync('package.json', 'utf8'));
-    const versao = pacote.devDependencies.fflate;
-    expect(versao).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(CDN.fflate).toBe(`https://cdn.jsdelivr.net/npm/fflate@${versao}/esm/browser.js`);
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    const version = pkg.devDependencies.fflate;
+    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(CDN.fflate).toBe(`https://cdn.jsdelivr.net/npm/fflate@${version}/esm/browser.js`);
     expect(readFileSync('sw.js', 'utf8')).toContain(`'${CDN.fflate}'`);
   });
 
   test('botões, mensagens e erros do EPUB existem em todos os idiomas da interface', () => {
-    const chaves = [
+    const keys = [
       '📚 Exportar EPUB',
       '📦 Exportar kit (EPUB + MP3)',
       'Gerando EPUB…',
@@ -135,13 +135,13 @@ describe('integração com o projeto', () => {
       'Exportar EPUB combinado',
       'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.',
     ];
-    for (const idioma of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
-      const presentes = new Set(chavesDoCatalogo(idioma));
-      for (const chave of chaves) expect(presentes.has(chave)).toBe(true);
-      expect(traduzir('Sumário', idioma)).not.toBe('Sumário');
-      expect(traduzir('EPUB gerado: aula.epub', idioma)).toContain('aula.epub');
+    for (const language of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
+      const present = new Set(catalogKeys(language));
+      for (const key of keys) expect(present.has(key)).toBe(true);
+      expect(translate('Sumário', language)).not.toBe('Sumário');
+      expect(translate('EPUB gerado: aula.epub', language)).toContain('aula.epub');
       expect(
-        traduzir('"livro.epub" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.', idioma)
+        translate('"livro.epub" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.', language)
       ).toContain('livro.epub');
     }
   });

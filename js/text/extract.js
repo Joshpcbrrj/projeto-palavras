@@ -6,28 +6,28 @@
  * as palavras (japonês, chinês) e para dividir frases respeitando a pontuação local.
  */
 
-import { unicos } from '../core/utils.js';
-import { semPalavrasComuns } from './comuns.js';
+import { unique } from '../core/utils.js';
+import { withoutCommonWords } from './common-words.js';
 
-const LETRA = /\p{L}/u;
-const PONTA_NAO_LETRA = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+const LETTER = /\p{L}/u;
+const NON_LETTER_EDGE = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 
-function criarSegmentador(idioma, granularity) {
+function createSegmenter(language, granularity) {
   if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') return null;
   try {
-    return new Intl.Segmenter(idioma || undefined, { granularity });
+    return new Intl.Segmenter(language || undefined, { granularity });
   } catch {
     return null;
   }
 }
 
-function idiomaSemEspacos(idioma) {
-  return /^(ja|zh|th|lo|km|my)\b/i.test(idioma || '');
+function languageWithoutSpaces(language) {
+  return /^(ja|zh|th|lo|km|my)\b/i.test(language || '');
 }
 
 /** Normaliza espaços, aspas tipográficas e caracteres invisíveis. */
-export function normalizarTexto(texto) {
-  return String(texto ?? '')
+export function normalizeText(text) {
+  return String(text ?? '')
     .replace(/\r\n?/g, '\n')
     .replace(/[\u00A0\u2007\u202F]/g, ' ')
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
@@ -37,81 +37,89 @@ export function normalizarTexto(texto) {
 
 /**
  * Extrai palavras do texto.
- * @param {string} texto
- * @param {object} [opcoes]
- * @param {string} [opcoes.idioma] código BCP-47 (melhora a segmentação de ja/zh)
- * @param {boolean} [opcoes.removerDuplicadas=true]
- * @param {number} [opcoes.minimo=1] tamanho mínimo da palavra
- * @param {boolean} [opcoes.ignorarComuns=false] remove palavras muito comuns (the, a, to...)
+ * @param {string} text
+ * @param {object} [options]
+ * @param {string} [options.idioma] código BCP-47 (melhora a segmentação de ja/zh)
+ * @param {boolean} [options.removerDuplicadas=true]
+ * @param {number} [options.minimo=1] tamanho mínimo da palavra
+ * @param {boolean} [options.ignorarComuns=false] remove palavras muito comuns (the, a, to...)
  * @returns {string[]}
  */
-export function extrairPalavras(
-  texto,
-  { idioma, removerDuplicadas = true, minimo = 1, ignorarComuns = false } = {}
+export function extractWords(
+  text,
+  {
+    idioma: language,
+    removeDuplicates = true,
+    min = 1,
+    ignorarComuns: skipCommonWords = false,
+  } = {}
 ) {
-  const limpo = normalizarTexto(texto);
-  if (!limpo) return [];
+  const clean = normalizeText(text);
+  if (!clean) return [];
 
-  let palavras;
-  const segmentador = criarSegmentador(idioma, 'word');
-  if (segmentador && (idiomaSemEspacos(idioma) || !/\s/.test(limpo) || /[぀-ヿ一-鿿]/.test(limpo))) {
-    palavras = Array.from(segmentador.segment(limpo))
+  let words;
+  const segmenter = createSegmenter(language, 'word');
+  if (
+    segmenter &&
+    (languageWithoutSpaces(language) || !/\s/.test(clean) || /[぀-ヿ一-鿿]/.test(clean))
+  ) {
+    words = Array.from(segmenter.segment(clean))
       .filter((s) => s.isWordLike)
       .map((s) => s.segment);
   } else {
-    palavras = limpo
+    words = clean
       .split(/[\s\-\u2013\u2014/\\|]+/u)
-      .map((p) => p.replace(PONTA_NAO_LETRA, ''))
+      .map((p) => p.replace(NON_LETTER_EDGE, ''))
       .flatMap((p) => p.split(/[^\p{L}\p{M}\p{N}'\u2019]+/u));
   }
 
-  palavras = palavras
+  words = words
     .map((p) => p.replace(/^['\u2019]+|['’]+$/g, ''))
-    .filter((p) => p.length >= minimo && LETRA.test(p));
+    .filter((p) => p.length >= min && LETTER.test(p));
 
-  if (ignorarComuns) palavras = semPalavrasComuns(palavras, idioma || 'en');
-  return removerDuplicadas ? unicos(palavras) : palavras;
+  if (skipCommonWords) words = withoutCommonWords(words, language || 'en');
+  return removeDuplicates ? unique(words) : words;
 }
 
 /**
  * Divide o texto em frases.
- * @param {string} texto
- * @param {object} [opcoes]
- * @param {string} [opcoes.idioma]
- * @param {boolean} [opcoes.removerDuplicadas=true]
- * @param {boolean} [opcoes.manterPontuacao=false] mantém ".", "!" e "?" no final
+ * @param {string} text
+ * @param {object} [options]
+ * @param {string} [options.idioma]
+ * @param {boolean} [options.removerDuplicadas=true]
+ * @param {boolean} [options.manterPontuacao=false] mantém ".", "!" e "?" no final
  * @returns {string[]}
  */
-export function extrairFrases(
-  texto,
-  { idioma, removerDuplicadas = true, manterPontuacao = false } = {}
+export function extractSentences(
+  text,
+  { idioma: language, removeDuplicates = true, keepPunctuation = false } = {}
 ) {
-  const limpo = normalizarTexto(texto);
-  if (!limpo) return [];
+  const clean = normalizeText(text);
+  if (!clean) return [];
 
-  const frases = [];
-  for (const bloco of limpo.split(/\n{1,}/)) {
-    frases.push(...segmentarFrases(bloco, idioma));
+  const sentences = [];
+  for (const block of clean.split(/\n{1,}/)) {
+    sentences.push(...segmentSentences(block, language));
   }
 
-  const resultado = frases
+  const result = sentences
     .map((f) => f.trim())
-    .map((f) => (manterPontuacao ? f : f.replace(/[\s.!?;:。！？\u2026]+$/u, '')))
+    .map((f) => (keepPunctuation ? f : f.replace(/[\s.!?;:。！？\u2026]+$/u, '')))
     .map((f) => f.replace(/^[\s\-\u2013\u2014\u2022*]+/u, '').trim())
-    .filter((f) => LETRA.test(f));
+    .filter((f) => LETTER.test(f));
 
-  return removerDuplicadas ? unicos(resultado) : resultado;
+  return removeDuplicates ? unique(result) : result;
 }
 
-function segmentarFrases(bloco, idioma) {
-  if (!bloco.trim()) return [];
-  const segmentador = criarSegmentador(idioma, 'sentence');
-  const partes = segmentador
-    ? Array.from(segmentador.segment(bloco)).map((s) => s.segment)
-    : bloco.match(/[^.!?;。！？]+(?:[.!?;。！？]+["'”’»)]*|$)/gu) || [bloco];
+function segmentSentences(block, language) {
+  if (!block.trim()) return [];
+  const segmenter = createSegmenter(language, 'sentence');
+  const parts = segmenter
+    ? Array.from(segmenter.segment(block)).map((s) => s.segment)
+    : block.match(/[^.!?;。！？]+(?:[.!?;。！？]+["'”’»)]*|$)/gu) || [block];
 
   // Ponto e vírgula também separa frases (comportamento das versões anteriores).
-  return partes.flatMap((p) => p.split(/;\s*/u));
+  return parts.flatMap((p) => p.split(/;\s*/u));
 }
 
 /**
@@ -120,19 +128,19 @@ function segmentarFrases(bloco, idioma) {
  * frase é falada separadamente; frases muito longas são quebradas em vírgulas.
  * @returns {{texto: string, inicio: number, fim: number}[]} trechos com posição no texto original
  */
-export function dividirParaLeitura(texto, { idioma, maxCaracteres = 220 } = {}) {
-  const original = String(texto ?? '');
+export function splitForReading(text, { idioma: language, maxCharacters = 220 } = {}) {
+  const original = String(text ?? '');
   if (!original.trim()) return [];
 
-  const segmentador = criarSegmentador(idioma, 'sentence');
-  let frases;
-  if (segmentador) {
-    frases = Array.from(segmentador.segment(original)).map((s) => ({
+  const segmenter = createSegmenter(language, 'sentence');
+  let sentences;
+  if (segmenter) {
+    sentences = Array.from(segmenter.segment(original)).map((s) => ({
       texto: s.segment,
       inicio: s.index,
     }));
   } else {
-    frases = [];
+    sentences = [];
     const regex = /[^.!?。！？\n]+(?:[.!?。！？]+["'”’»)]*|\n|$)/gu;
     let m;
     while ((m = regex.exec(original)) !== null) {
@@ -140,64 +148,64 @@ export function dividirParaLeitura(texto, { idioma, maxCaracteres = 220 } = {}) 
         regex.lastIndex++;
         continue;
       }
-      frases.push({ texto: m[0], inicio: m.index });
+      sentences.push({ texto: m[0], inicio: m.index });
     }
   }
 
-  const trechos = [];
-  for (const frase of frases) {
+  const passages = [];
+  for (const sentence of sentences) {
     // Quebras de linha separam parágrafos/títulos mesmo sem pontuação.
-    let deslocamento = 0;
-    for (const linha of frase.texto.split('\n')) {
-      const inicioLinha = frase.inicio + deslocamento;
-      deslocamento += linha.length + 1;
-      for (const parte of quebrarLongo(linha, maxCaracteres)) {
-        const semEspacoInicial = parte.texto.length - parte.texto.trimStart().length;
-        const limpo = parte.texto.trim();
-        if (!/[\p{L}\p{N}]/u.test(limpo)) continue;
-        const inicio = inicioLinha + parte.inicio + semEspacoInicial;
-        trechos.push({ texto: limpo, inicio, fim: inicio + limpo.length });
+    let offset = 0;
+    for (const line of sentence.texto.split('\n')) {
+      const lineStart = sentence.inicio + offset;
+      offset += line.length + 1;
+      for (const part of breakLong(line, maxCharacters)) {
+        const withoutLeadingSpace = part.texto.length - part.texto.trimStart().length;
+        const clean = part.texto.trim();
+        if (!/[\p{L}\p{N}]/u.test(clean)) continue;
+        const start = lineStart + part.inicio + withoutLeadingSpace;
+        passages.push({ texto: clean, inicio: start, fim: start + clean.length });
       }
     }
   }
-  return trechos;
+  return passages;
 }
 
-function quebrarLongo(texto, max) {
-  if (texto.length <= max) return [{ texto, inicio: 0 }];
-  const partes = [];
-  let inicio = 0;
-  while (inicio < texto.length) {
-    let fim = Math.min(texto.length, inicio + max);
-    if (fim < texto.length) {
-      const janela = texto.slice(inicio, fim);
-      const corte = Math.max(
-        janela.lastIndexOf(', '),
-        janela.lastIndexOf('; '),
-        janela.lastIndexOf(': '),
-        janela.lastIndexOf('、'),
-        janela.lastIndexOf('，')
+function breakLong(text, max) {
+  if (text.length <= max) return [{ texto: text, inicio: 0 }];
+  const parts = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(text.length, start + max);
+    if (end < text.length) {
+      const window = text.slice(start, end);
+      const cut = Math.max(
+        window.lastIndexOf(', '),
+        window.lastIndexOf('; '),
+        window.lastIndexOf(': '),
+        window.lastIndexOf('、'),
+        window.lastIndexOf('，')
       );
-      const espaco = janela.lastIndexOf(' ');
-      if (corte > max * 0.4) fim = inicio + corte + 1;
-      else if (espaco > max * 0.4) fim = inicio + espaco;
+      const space = window.lastIndexOf(' ');
+      if (cut > max * 0.4) end = start + cut + 1;
+      else if (space > max * 0.4) end = start + space;
     }
-    partes.push({ texto: texto.slice(inicio, fim), inicio });
-    inicio = fim;
+    parts.push({ texto: text.slice(start, end), inicio: start });
+    start = end;
   }
-  return partes;
+  return parts;
 }
 
-export function contarPalavras(texto) {
-  return extrairPalavras(texto, { removerDuplicadas: false }).length;
+export function countWords(text) {
+  return extractWords(text, { removeDuplicates: false }).length;
 }
 
 /**
  * A linha parece um título de seção? (curta, sem pontuação final e que não é
  * fala de diálogo). Usado no PDF (título em destaque) e no MP3 (pausa maior).
  */
-export function pareceTitulo(linha) {
-  const t = String(linha).trim();
+export function looksLikeTitle(line) {
+  const t = String(line).trim();
   return (
     t.length > 0 &&
     t.length < 80 &&

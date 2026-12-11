@@ -3,43 +3,45 @@
  * em sequência e com as mesmas pausas do arquivo final.
  */
 
-export class OuvirEnquantoGera {
+export class PlayWhileGenerating {
   /** Precisa ser criado num clique do usuário (regra de áudio dos navegadores). */
-  constructor({ ContextoAudio = globalThis.AudioContext || globalThis.webkitAudioContext } = {}) {
-    this.ctx = ContextoAudio ? new ContextoAudio() : null;
-    this.proximoInicio = 0;
-    this.fontes = new Set();
+  constructor({
+    AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext,
+  } = {}) {
+    this.ctx = AudioContextClass ? new AudioContextClass() : null;
+    this.nextStart = 0;
+    this.sources = new Set();
   }
 
-  get disponivel() {
+  get available() {
     return Boolean(this.ctx);
   }
 
   /** Agenda um trecho para tocar depois do anterior. */
-  adicionar(pcm, taxa, pausaMs = 0) {
+  adicionar(pcm, rate, pauseMs = 0) {
     if (!this.ctx || !pcm?.length) return;
-    const buffer = this.ctx.createBuffer(1, pcm.length, taxa);
+    const buffer = this.ctx.createBuffer(1, pcm.length, rate);
     buffer.copyToChannel(pcm instanceof Float32Array ? pcm : Float32Array.from(pcm), 0);
-    const fonte = this.ctx.createBufferSource();
-    fonte.buffer = buffer;
-    fonte.connect(this.ctx.destination);
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.ctx.destination);
     // Se a geração atrasar, o trecho toca assim que chega.
-    const inicio = Math.max(this.ctx.currentTime + 0.05, this.proximoInicio);
-    fonte.start(inicio);
-    this.proximoInicio = inicio + buffer.duration + pausaMs / 1000;
-    this.fontes.add(fonte);
-    fonte.onended = () => this.fontes.delete(fonte);
+    const start = Math.max(this.ctx.currentTime + 0.05, this.nextStart);
+    source.start(start);
+    this.nextStart = start + buffer.duration + pauseMs / 1000;
+    this.sources.add(source);
+    source.onended = () => this.sources.delete(source);
   }
 
   parar() {
-    this.fontes.forEach((fonte) => {
+    this.sources.forEach((source) => {
       try {
-        fonte.stop();
+        source.stop();
       } catch {
         // já tinha terminado
       }
     });
-    this.fontes.clear();
+    this.sources.clear();
     if (this.ctx && this.ctx.state !== 'closed') this.ctx.close().catch(() => {});
     this.ctx = null;
   }

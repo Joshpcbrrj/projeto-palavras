@@ -27,26 +27,26 @@
 
 import {
   APP,
-  ETAPAS_REVISAO,
-  IDIOMAS,
-  IDIOMA_DESTINO_PADRAO,
-  IDIOMA_INTERFACE_PADRAO,
-  IDIOMA_PADRAO,
-  IDIOMAS_INTERFACE,
-  NIVEIS,
-  TEMPO_MAXIMO,
-  TEMPO_MINIMO,
-  TIPOS,
-  VELOCIDADE_FALA,
+  REVIEW_STEPS,
+  LANGUAGES,
+  DEFAULT_TARGET_LANGUAGE,
+  DEFAULT_UI_LANGUAGE,
+  DEFAULT_LANGUAGE,
+  UI_LANGUAGES,
+  LEVELS,
+  MAX_PAUSE,
+  MIN_PAUSE,
+  TYPES,
+  SPEECH_RATE,
 } from '../config.js';
-import { dataISO, diferencaDias, gerarId, lerData, somarDias } from '../core/utils.js';
-import { dividirParaLeitura } from '../text/extract.js';
+import { isoDate, daysBetween, generateId, parseDate, addDays } from '../core/utils.js';
+import { splitForReading } from '../text/extract.js';
 
-export const VERSAO_PACOTE = 3;
-export const MARCADOR = `${APP.id}:v${VERSAO_PACOTE}:`;
+export const PACKAGE_VERSION = 3;
+export const MARKER = `${APP.id}:v${PACKAGE_VERSION}:`;
 
-const TIPOS_VALIDOS = new Set(Object.values(TIPOS));
-const MODOS_ESTUDO_VALIDOS = new Set([
+const VALID_TYPES = new Set(Object.values(TYPES));
+const VALID_STUDY_MODES = new Set([
   'leitura',
   'shadowing',
   'flashcards',
@@ -54,80 +54,76 @@ const MODOS_ESTUDO_VALIDOS = new Set([
   'ditado',
   'quiz',
 ]);
-const PAUSAS_REPETICAO_VALIDAS = new Set([0, 450, 1000, 2000]);
+const VALID_REPETITION_PAUSES = new Set([0, 450, 1000, 2000]);
 
-function validarPreferenciasEstudo(preferencias) {
-  if (!preferencias || typeof preferencias !== 'object' || Array.isArray(preferencias)) return null;
-  const validas = {};
-  if (MODOS_ESTUDO_VALIDOS.has(preferencias.modo)) validas.modo = preferencias.modo;
+function validateStudyPreferences(preferences) {
+  if (!preferences || typeof preferences !== 'object' || Array.isArray(preferences)) return null;
+  const valid = {};
+  if (VALID_STUDY_MODES.has(preferences.modo)) valid.modo = preferences.modo;
   if (
-    Number.isInteger(preferencias.repeticoes) &&
-    preferencias.repeticoes >= 1 &&
-    preferencias.repeticoes <= 3
+    Number.isInteger(preferences.repeticoes) &&
+    preferences.repeticoes >= 1 &&
+    preferences.repeticoes <= 3
   ) {
-    validas.repeticoes = preferencias.repeticoes;
+    valid.repeticoes = preferences.repeticoes;
   }
-  if (PAUSAS_REPETICAO_VALIDAS.has(preferencias.pausaRepeticaoMs)) {
-    validas.pausaRepeticaoMs = preferencias.pausaRepeticaoMs;
+  if (VALID_REPETITION_PAUSES.has(preferences.repetitionPauseMs)) {
+    valid.repetitionPauseMs = preferences.repetitionPauseMs;
   }
   if (
-    Number.isFinite(preferencias.pausaEntreItensSegundos) &&
-    preferencias.pausaEntreItensSegundos >= TEMPO_MINIMO &&
-    preferencias.pausaEntreItensSegundos <= TEMPO_MAXIMO
+    Number.isFinite(preferences.pauseBetweenItemsSeconds) &&
+    preferences.pauseBetweenItemsSeconds >= MIN_PAUSE &&
+    preferences.pauseBetweenItemsSeconds <= MAX_PAUSE
   ) {
-    validas.pausaEntreItensSegundos = preferencias.pausaEntreItensSegundos;
+    valid.pauseBetweenItemsSeconds = preferences.pauseBetweenItemsSeconds;
   }
   if (
-    Number.isFinite(preferencias.velocidade) &&
-    preferencias.velocidade >= VELOCIDADE_FALA.min &&
-    preferencias.velocidade <= VELOCIDADE_FALA.max
+    Number.isFinite(preferences.velocidade) &&
+    preferences.velocidade >= SPEECH_RATE.min &&
+    preferences.velocidade <= SPEECH_RATE.max
   ) {
-    validas.velocidade = preferencias.velocidade;
+    valid.velocidade = preferences.velocidade;
   }
   if (
-    Array.isArray(preferencias.velocidadesEscada) &&
-    preferencias.velocidadesEscada.length === 3 &&
-    preferencias.velocidadesEscada.every(
-      (velocidade) =>
-        Number.isFinite(velocidade) &&
-        velocidade >= VELOCIDADE_FALA.min &&
-        velocidade <= VELOCIDADE_FALA.max
+    Array.isArray(preferences.ladderSpeeds) &&
+    preferences.ladderSpeeds.length === 3 &&
+    preferences.ladderSpeeds.every(
+      (speed) => Number.isFinite(speed) && speed >= SPEECH_RATE.min && speed <= SPEECH_RATE.max
     )
   ) {
-    validas.velocidadesEscada = [...preferencias.velocidadesEscada];
+    valid.ladderSpeeds = [...preferences.ladderSpeeds];
   }
-  for (const campo of ['audioAutomatico', 'repetirFrase']) {
-    if (typeof preferencias[campo] === 'boolean') validas[campo] = preferencias[campo];
+  for (const field of ['audioAutomatico', 'repetirFrase']) {
+    if (typeof preferences[field] === 'boolean') valid[field] = preferences[field];
   }
   if (
-    Number.isInteger(preferencias.pausaEntreFrasesMs) &&
-    [0, 1000, 2500, 5000].includes(preferencias.pausaEntreFrasesMs)
+    Number.isInteger(preferences.pauseBetweenSentencesMs) &&
+    [0, 1000, 2500, 5000].includes(preferences.pauseBetweenSentencesMs)
   ) {
-    validas.pausaEntreFrasesMs = preferencias.pausaEntreFrasesMs;
+    valid.pauseBetweenSentencesMs = preferences.pauseBetweenSentencesMs;
   }
-  if (['palavra-significado', 'significado-palavra'].includes(preferencias.direcaoQuiz)) {
-    validas.direcaoQuiz = preferencias.direcaoQuiz;
+  if (['palavra-significado', 'significado-palavra'].includes(preferences.quizDirection)) {
+    valid.quizDirection = preferences.quizDirection;
   }
-  return Object.keys(validas).length ? validas : null;
+  return Object.keys(valid).length ? valid : null;
 }
 
 /** Cria a informação de revisão para uma etapa (0 = primeiro estudo). */
-export function criarRevisao({
-  etapa = 0,
-  intervaloDias,
-  revisarEm,
-  historico = [],
-  hoje = new Date(),
+export function createReview({
+  etapa: step = 0,
+  intervaloDias: intervalDays,
+  revisarEm: reviewOn,
+  historico: history = [],
+  hoje: today = new Date(),
 } = {}) {
-  const etapaValida = Math.max(0, Math.min(Number(etapa) || 0, ETAPAS_REVISAO.length - 1));
-  const intervalo =
-    Number(intervaloDias) > 0 ? Math.round(intervaloDias) : ETAPAS_REVISAO[etapaValida];
-  const data = lerData(revisarEm) || somarDias(hoje, intervalo);
+  const validStep = Math.max(0, Math.min(Number(step) || 0, REVIEW_STEPS.length - 1));
+  const interval = Number(intervalDays) > 0 ? Math.round(intervalDays) : REVIEW_STEPS[validStep];
+  const date = parseDate(reviewOn) || addDays(today, interval);
   return {
-    etapa: etapaValida,
-    intervaloDias: intervalo,
-    revisarEm: dataISO(data),
-    historico: historico.filter(Boolean).slice(-20),
+    etapa: validStep,
+    intervaloDias: interval,
+    revisarEm: isoDate(date),
+    historico: history.filter(Boolean).slice(-20),
   };
 }
 
@@ -135,13 +131,13 @@ export function criarRevisao({
  * Calcula a próxima revisão depois de concluir uma revisão hoje.
  * Avança uma etapa no calendário de revisão espaçada.
  */
-export function proximaRevisao(revisaoAtual, hoje = new Date()) {
-  if (!revisaoAtual) return criarRevisao({ hoje });
-  const etapa = Math.min((revisaoAtual.etapa ?? 0) + 1, ETAPAS_REVISAO.length - 1);
-  return criarRevisao({
-    etapa,
-    historico: [...(revisaoAtual.historico || []), dataISO(hoje)],
-    hoje,
+export function nextReview(currentReview, today = new Date()) {
+  if (!currentReview) return createReview({ hoje: today });
+  const step = Math.min((currentReview.etapa ?? 0) + 1, REVIEW_STEPS.length - 1);
+  return createReview({
+    etapa: step,
+    historico: [...(currentReview.historico || []), isoDate(today)],
+    hoje: today,
   });
 }
 
@@ -149,276 +145,278 @@ export function proximaRevisao(revisaoAtual, hoje = new Date()) {
  * Situação de uma revisão em relação a hoje.
  * @returns {{situacao: 'sem-data'|'futura'|'hoje'|'atrasada', dias: number, texto: string}}
  */
-export function statusRevisao(revisao, hoje = new Date()) {
-  const data = lerData(revisao?.revisarEm);
-  if (!data) return { situacao: 'sem-data', dias: 0, texto: 'Sem data de revisão' };
-  const dias = diferencaDias(hoje, data);
-  if (dias > 0) {
+export function reviewStatus(review, today = new Date()) {
+  const date = parseDate(review?.revisarEm);
+  if (!date) return { state: 'sem-data', dias: 0, texto: 'Sem data de revisão' };
+  const days = daysBetween(today, date);
+  if (days > 0) {
     return {
-      situacao: 'futura',
-      dias,
-      texto: dias === 1 ? 'Revisar amanhã' : `Revisar em ${dias} dias`,
+      state: 'futura',
+      dias: days,
+      texto: days === 1 ? 'Revisar amanhã' : `Revisar em ${days} dias`,
     };
   }
 
-  if (dias === 0) return { situacao: 'hoje', dias: 0, texto: 'Revisar hoje' };
-  const atraso = -dias;
+  if (days === 0) return { state: 'hoje', dias: 0, texto: 'Revisar hoje' };
+  const delay = -days;
   return {
-    situacao: 'atrasada',
-    dias: atraso,
-    texto: atraso === 1 ? 'Revisão atrasada há 1 dia' : `Revisão atrasada há ${atraso} dias`,
+    state: 'atrasada',
+    dias: delay,
+    texto: delay === 1 ? 'Revisão atrasada há 1 dia' : `Revisão atrasada há ${delay} dias`,
   };
 }
 
 /** Normaliza e valida um pacote. Retorna null se for inválido. */
-export function validarPacote(dados) {
-  if (!dados || typeof dados !== 'object') return null;
-  if (dados.app !== APP.id) return null;
-  if (!TIPOS_VALIDOS.has(dados.tipo)) return null;
+export function validatePackage(data) {
+  if (!data || typeof data !== 'object') return null;
+  if (data.app !== APP.id) return null;
+  if (!VALID_TYPES.has(data.tipo)) return null;
 
-  const idiomaOrigem = IDIOMAS[dados.idiomaOrigem]
-    ? dados.idiomaOrigem
-    : IDIOMAS[dados.idioma]
-      ? dados.idioma
-      : IDIOMA_PADRAO;
-  const pacote = {
+  const sourceLanguage = LANGUAGES[data.idiomaOrigem]
+    ? data.idiomaOrigem
+    : LANGUAGES[data.idioma]
+      ? data.idioma
+      : DEFAULT_LANGUAGE;
+  const pkg = {
     app: APP.id,
-    versao: Number(dados.versao) || VERSAO_PACOTE,
-    id: typeof dados.id === 'string' && dados.id ? dados.id : gerarId(),
-    tipo: dados.tipo,
-    titulo: String(dados.titulo || tituloPadrao(dados.tipo)).slice(0, 200),
-    idioma: idiomaOrigem,
-    idiomaOrigem,
-    idiomaDestino: IDIOMAS[dados.idiomaDestino] ? dados.idiomaDestino : IDIOMA_DESTINO_PADRAO,
-    idiomaInterface: IDIOMAS_INTERFACE[dados.idiomaInterface]
-      ? dados.idiomaInterface
-      : IDIOMA_INTERFACE_PADRAO,
-    criadoEm: typeof dados.criadoEm === 'string' ? dados.criadoEm : new Date().toISOString(),
-    revisao: dados.revisao ? criarRevisao(dados.revisao) : null,
+    versao: Number(data.versao) || PACKAGE_VERSION,
+    id: typeof data.id === 'string' && data.id ? data.id : generateId(),
+    tipo: data.tipo,
+    titulo: String(data.titulo || defaultTitle(data.tipo)).slice(0, 200),
+    idioma: sourceLanguage,
+    idiomaOrigem: sourceLanguage,
+    idiomaDestino: LANGUAGES[data.idiomaDestino] ? data.idiomaDestino : DEFAULT_TARGET_LANGUAGE,
+    idiomaInterface: UI_LANGUAGES[data.idiomaInterface]
+      ? data.idiomaInterface
+      : DEFAULT_UI_LANGUAGE,
+    criadoEm: typeof data.criadoEm === 'string' ? data.criadoEm : new Date().toISOString(),
+    revisao: data.revisao ? createReview(data.revisao) : null,
   };
-  if (typeof dados.incluirFavoritos === 'boolean') {
-    pacote.incluirFavoritos = dados.incluirFavoritos;
+  if (typeof data.incluirFavoritos === 'boolean') {
+    pkg.incluirFavoritos = data.incluirFavoritos;
   }
-  const preferenciasEstudo = validarPreferenciasEstudo(dados.preferenciasEstudo);
-  if (preferenciasEstudo) pacote.preferenciasEstudo = preferenciasEstudo;
+  const studyPreferences = validateStudyPreferences(data.preferenciasEstudo);
+  if (studyPreferences) pkg.preferenciasEstudo = studyPreferences;
 
-  const fonte = validarFonte(dados.fonte);
-  if (fonte) pacote.fonte = fonte;
-  if (NIVEIS[dados.nivel]) pacote.nivel = dados.nivel;
+  const source = validateSource(data.fonte);
+  if (source) pkg.fonte = source;
+  if (LEVELS[data.nivel]) pkg.nivel = data.nivel;
 
-  if (pacote.tipo === TIPOS.TEXTO) {
-    pacote.texto = String(dados.texto || '');
-    if (!pacote.texto.trim()) return null;
-    if (Array.isArray(dados.marcacoesTexto)) {
-      const totalTrechos = dividirParaLeitura(pacote.texto, { idioma: pacote.idioma }).length;
-      const marcacoes = [
+  if (pkg.tipo === TYPES.TEXT) {
+    pkg.texto = String(data.texto || '');
+    if (!pkg.texto.trim()) return null;
+    if (Array.isArray(data.marcacoesTexto)) {
+      const totalPassages = splitForReading(pkg.texto, { idioma: pkg.idioma }).length;
+      const marks = [
         ...new Set(
-          dados.marcacoesTexto.filter(
-            (indice) => Number.isInteger(indice) && indice >= 0 && indice < totalTrechos
+          data.marcacoesTexto.filter(
+            (index) => Number.isInteger(index) && index >= 0 && index < totalPassages
           )
         ),
       ];
-      if (marcacoes.length) pacote.marcacoesTexto = marcacoes;
+      if (marks.length) pkg.marcacoesTexto = marks;
     }
-    if (typeof dados.traducao === 'string' && dados.traducao.trim()) {
-      pacote.traducao = dados.traducao.slice(0, 100000);
+    if (typeof data.traducao === 'string' && data.traducao.trim()) {
+      pkg.traducao = data.traducao.slice(0, 100000);
     }
-    if (Array.isArray(dados.traducaoAlinhada)) {
-      const totalTrechos = dividirParaLeitura(pacote.texto, { idioma: pacote.idioma }).length;
-      const traducoes = dados.traducaoAlinhada.map((linha) =>
-        String(linha ?? '')
+    if (Array.isArray(data.traducaoAlinhada)) {
+      const totalPassages = splitForReading(pkg.texto, { idioma: pkg.idioma }).length;
+      const translations = data.traducaoAlinhada.map((line) =>
+        String(line ?? '')
           .trim()
           .slice(0, 1000)
       );
-      if (traducoes.length === totalTrechos && traducoes.every(Boolean)) {
-        pacote.traducaoAlinhada = traducoes;
+      if (translations.length === totalPassages && translations.every(Boolean)) {
+        pkg.traducaoAlinhada = translations;
       }
     }
   } else {
-    const brutos = Array.isArray(dados.itens) ? dados.itens.map((i) => String(i).trim()) : [];
-    pacote.itens = brutos.filter(Boolean);
-    if (!pacote.itens.length) return null;
+    const raw = Array.isArray(data.itens) ? data.itens.map((i) => String(i).trim()) : [];
+    pkg.itens = raw.filter(Boolean);
+    if (!pkg.itens.length) return null;
     // A tradução de cada item, na mesma ordem (só vale se corresponder item a item).
-    if (Array.isArray(dados.traducao) && dados.traducao.length === brutos.length) {
-      const traducao = brutos.flatMap((item, k) =>
+    if (Array.isArray(data.traducao) && data.traducao.length === raw.length) {
+      const translation = raw.flatMap((item, k) =>
         item
           ? [
-              String(dados.traducao[k] ?? '')
+              String(data.traducao[k] ?? '')
                 .trim()
                 .slice(0, 500),
             ]
           : []
       );
-      if (traducao.some(Boolean)) pacote.traducao = traducao;
+      if (translation.some(Boolean)) pkg.traducao = translation;
     }
-    if (pacote.tipo === TIPOS.PALAVRAS && Array.isArray(dados.contextos)) {
-      if (dados.contextos.length === brutos.length) {
-        const contextos = brutos.flatMap((item, k) =>
+    if (pkg.tipo === TYPES.WORDS && Array.isArray(data.contextos)) {
+      if (data.contextos.length === raw.length) {
+        const contexts = raw.flatMap((item, k) =>
           item
             ? [
-                String(dados.contextos[k] ?? '')
+                String(data.contextos[k] ?? '')
                   .trim()
                   .slice(0, 500),
               ]
             : []
         );
-        if (contextos.some(Boolean)) pacote.contextos = contextos;
+        if (contexts.some(Boolean)) pkg.contextos = contexts;
       }
     }
-    for (const campo of ['significados', 'notas']) {
-      if (Array.isArray(dados[campo]) && dados[campo].length === brutos.length) {
-        const valores = brutos.flatMap((item, k) =>
+    for (const field of ['significados', 'notas']) {
+      if (Array.isArray(data[field]) && data[field].length === raw.length) {
+        const values = raw.flatMap((item, k) =>
           item
             ? [
-                String(dados[campo][k] ?? '')
+                String(data[field][k] ?? '')
                   .trim()
                   .slice(0, 1000),
               ]
             : []
         );
-        if (valores.some(Boolean)) pacote[campo] = valores;
+        if (values.some(Boolean)) pkg[field] = values;
       }
     }
-    if (Array.isArray(dados.progresso) && dados.progresso.length === brutos.length) {
-      const progresso = brutos.flatMap((item, k) => {
-        if (!item || !dados.progresso[k] || typeof dados.progresso[k] !== 'object')
+    if (Array.isArray(data.progresso) && data.progresso.length === raw.length) {
+      const progress = raw.flatMap((item, k) => {
+        if (!item || !data.progresso[k] || typeof data.progresso[k] !== 'object')
           return item ? [null] : [];
-        const registro = dados.progresso[k];
-        const revisadoEm =
-          typeof registro.revisadoEm === 'string' &&
-          /^\d{4}-\d{2}-\d{2}$/.test(registro.revisadoEm) &&
-          lerData(registro.revisadoEm)
-            ? registro.revisadoEm
+        const registration = data.progresso[k];
+        const reviewedAt =
+          typeof registration.revisadoEm === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(registration.revisadoEm) &&
+          parseDate(registration.revisadoEm)
+            ? registration.revisadoEm
             : '';
-        const revisarEm =
-          typeof registro.revisarEm === 'string' &&
-          /^\d{4}-\d{2}-\d{2}$/.test(registro.revisarEm) &&
-          lerData(registro.revisarEm)
-            ? registro.revisarEm
+        const reviewOn =
+          typeof registration.revisarEm === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(registration.revisarEm) &&
+          parseDate(registration.revisarEm)
+            ? registration.revisarEm
             : '';
-        const nivel = ['fraca', 'forte'].includes(registro.nivel) ? registro.nivel : '';
-        return revisadoEm || revisarEm || nivel ? [{ revisadoEm, revisarEm, nivel }] : [null];
+        const level = ['fraca', 'forte'].includes(registration.nivel) ? registration.nivel : '';
+        return reviewedAt || reviewOn || level
+          ? [{ revisadoEm: reviewedAt, revisarEm: reviewOn, nivel: level }]
+          : [null];
       });
-      if (progresso.some(Boolean)) pacote.progresso = progresso;
+      if (progress.some(Boolean)) pkg.progresso = progress;
     }
-    if (Array.isArray(dados.favoritos) && dados.favoritos.length === brutos.length) {
-      const favoritos = brutos.flatMap((item, k) => (item ? [Boolean(dados.favoritos[k])] : []));
-      if (favoritos.some(Boolean)) pacote.favoritos = favoritos;
+    if (Array.isArray(data.favoritos) && data.favoritos.length === raw.length) {
+      const favorites = raw.flatMap((item, k) => (item ? [Boolean(data.favoritos[k])] : []));
+      if (favorites.some(Boolean)) pkg.favoritos = favorites;
     }
   }
-  return pacote;
+  return pkg;
 }
 
 /** Fonte do conteúdo (ex.: artigo da Wikipédia), necessária para a atribuição exigida pela licença. */
-function validarFonte(fonte) {
-  if (!fonte || typeof fonte !== 'object') return null;
-  const url = String(fonte.url || '');
+function validateSource(source) {
+  if (!source || typeof source !== 'object') return null;
+  const url = String(source.url || '');
   if (url && !/^https:\/\//.test(url)) return null;
-  const limpo = {
-    nome: String(fonte.nome || '').slice(0, 80),
-    titulo: String(fonte.titulo || '').slice(0, 200),
+  const clean = {
+    nome: String(source.nome || '').slice(0, 80),
+    titulo: String(source.titulo || '').slice(0, 200),
     url: url.slice(0, 500),
-    licenca: String(fonte.licenca || '').slice(0, 40),
+    licenca: String(source.licenca || '').slice(0, 40),
   };
-  return limpo.nome || limpo.url ? limpo : null;
+  return clean.nome || clean.url ? clean : null;
 }
 
-export function tituloPadrao(tipo) {
-  if (tipo === TIPOS.FRASES) return 'Frases estudadas';
-  if (tipo === TIPOS.TEXTO) return 'Texto de estudo';
+export function defaultTitle(type) {
+  if (type === TYPES.SENTENCES) return 'Frases estudadas';
+  if (type === TYPES.TEXT) return 'Texto de estudo';
   return 'Palavras estudadas';
 }
 
 /** Cria um pacote novo a partir dos dados de um estudo. */
-export function criarPacote({
-  tipo,
-  titulo,
-  idioma,
-  idiomaOrigem = idioma,
-  idiomaDestino,
-  idiomaInterface = IDIOMA_INTERFACE_PADRAO,
-  itens,
-  texto,
-  revisao,
+export function createPackage({
+  tipo: type,
+  titulo: title,
+  idioma: language,
+  idiomaOrigem: sourceLanguage = language,
+  idiomaDestino: targetLanguage,
+  idiomaInterface: uiLanguage = DEFAULT_UI_LANGUAGE,
+  itens: items,
+  texto: text,
+  revisao: review,
   id,
-  criadoEm,
-  fonte,
-  nivel,
-  traducao,
-  traducaoAlinhada,
-  contextos,
-  significados,
-  notas,
-  progresso,
-  favoritos,
-  incluirFavoritos,
-  marcacoesTexto,
-  preferenciasEstudo,
+  criadoEm: createdAt,
+  fonte: source,
+  nivel: level,
+  traducao: translation,
+  traducaoAlinhada: alignedTranslation,
+  contextos: contexts,
+  significados: meanings,
+  notas: notes,
+  progresso: progress,
+  favoritos: favorites,
+  incluirFavoritos: includeFavorites,
+  marcacoesTexto: textMarks,
+  preferenciasEstudo: studyPreferences,
 }) {
-  return validarPacote({
+  return validatePackage({
     app: APP.id,
-    versao: VERSAO_PACOTE,
-    id: id || gerarId(),
-    tipo,
-    titulo: titulo || tituloPadrao(tipo),
-    idioma,
-    idiomaOrigem,
-    idiomaDestino,
-    idiomaInterface,
-    criadoEm: criadoEm || new Date().toISOString(),
-    itens,
-    texto,
-    fonte,
-    nivel,
-    traducao,
-    traducaoAlinhada,
-    contextos,
-    significados,
-    notas,
-    progresso,
-    favoritos,
-    incluirFavoritos,
-    marcacoesTexto,
-    preferenciasEstudo,
+    versao: PACKAGE_VERSION,
+    id: id || generateId(),
+    tipo: type,
+    titulo: title || defaultTitle(type),
+    idioma: language,
+    idiomaOrigem: sourceLanguage,
+    idiomaDestino: targetLanguage,
+    idiomaInterface: uiLanguage,
+    criadoEm: createdAt || new Date().toISOString(),
+    itens: items,
+    texto: text,
+    fonte: source,
+    nivel: level,
+    traducao: translation,
+    traducaoAlinhada: alignedTranslation,
+    contextos: contexts,
+    significados: meanings,
+    notas: notes,
+    progresso: progress,
+    favoritos: favorites,
+    incluirFavoritos: includeFavorites,
+    marcacoesTexto: textMarks,
+    preferenciasEstudo: studyPreferences,
     // `null` significa "não agendar"; sem o campo, agenda a primeira revisão.
-    revisao: revisao === undefined ? criarRevisao() : revisao,
+    revisao: review === undefined ? createReview() : review,
   });
 }
 
 /** Texto UTF-8 em base64 (ASCII seguro para as propriedades do PDF e o OPF do EPUB). */
-export function utf8ParaBase64(texto) {
-  const bytes = new TextEncoder().encode(texto);
-  let binario = '';
-  const bloco = 0x8000;
-  for (let i = 0; i < bytes.length; i += bloco) {
-    binario += String.fromCharCode(...bytes.subarray(i, i + bloco));
+export function utf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  const block = 0x8000;
+  for (let i = 0; i < bytes.length; i += block) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + block));
   }
-  return btoa(binario);
+  return btoa(binary);
 }
 
-/** Inverso de `utf8ParaBase64`. Lança erro se o base64 for inválido. */
-export function base64ParaUtf8(base64) {
-  const binario = atob(base64);
-  const bytes = new Uint8Array(binario.length);
-  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+/** Inverso de `utf8ToBase64`. Lança erro se o base64 for inválido. */
+export function base64ToUtf8(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
 
 /** Codifica o pacote em texto ASCII seguro para as propriedades do PDF. */
-export function codificarPacote(pacote) {
-  return MARCADOR + utf8ParaBase64(JSON.stringify(pacote));
+export function encodePackage(pkg) {
+  return MARKER + utf8ToBase64(JSON.stringify(pkg));
 }
 
 /** Procura e decodifica um pacote dentro de um texto qualquer. Retorna null se não houver. */
-export function decodificarPacote(texto) {
-  if (!texto) return null;
-  const conteudo = String(texto);
-  const inicio = conteudo.indexOf(MARCADOR);
-  if (inicio === -1) return null;
-  const base64 = conteudo.slice(inicio + MARCADOR.length).match(/^[A-Za-z0-9+/=]+/)?.[0];
+export function decodePackage(text) {
+  if (!text) return null;
+  const content = String(text);
+  const start = content.indexOf(MARKER);
+  if (start === -1) return null;
+  const base64 = content.slice(start + MARKER.length).match(/^[A-Za-z0-9+/=]+/)?.[0];
   if (!base64) return null;
   try {
-    return validarPacote(JSON.parse(base64ParaUtf8(base64)));
+    return validatePackage(JSON.parse(base64ToUtf8(base64)));
   } catch {
     return null;
   }

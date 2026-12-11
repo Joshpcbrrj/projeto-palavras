@@ -3,132 +3,132 @@
  */
 
 /** Embaralha uma cópia do array (Fisher–Yates). */
-export function embaralhar(lista, aleatorio = Math.random) {
-  const copia = [...lista];
-  for (let i = copia.length - 1; i > 0; i--) {
-    const j = Math.floor(aleatorio() * (i + 1));
-    [copia[i], copia[j]] = [copia[j], copia[i]];
+export function shuffle(list, random = Math.random) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return copia;
+  return copy;
 }
 
 /** Seleciona até `maximo` itens aleatórios, preservando a lista se já couber. */
-export function amostra(lista, maximo, aleatorio = Math.random) {
-  if (lista.length <= maximo) return [...lista];
-  return embaralhar(lista, aleatorio).slice(0, maximo);
+export function sample(list, max, random = Math.random) {
+  if (list.length <= max) return [...list];
+  return shuffle(list, random).slice(0, max);
 }
 
 /** Remove duplicados ignorando maiúsculas/minúsculas, mantendo a primeira ocorrência. */
-export function unicos(lista) {
-  const vistos = new Set();
-  const resultado = [];
-  for (const item of lista) {
-    const chave = String(item).toLocaleLowerCase();
-    if (!vistos.has(chave)) {
-      vistos.add(chave);
-      resultado.push(item);
+export function unique(list) {
+  const seen = new Set();
+  const result = [];
+  for (const item of list) {
+    const key = String(item).toLocaleLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(item);
     }
   }
-  return resultado;
+  return result;
 }
 
-export function limitar(valor, min, max) {
-  return Math.min(max, Math.max(min, valor));
+export function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
 }
 
 /** Promise que resolve após `ms`, cancelável por um AbortSignal. */
-export function esperar(ms, signal) {
+export function wait(ms, signal) {
   return new Promise((resolve) => {
     if (signal?.aborted) return resolve(false);
     const id = setTimeout(() => {
-      signal?.removeEventListener('abort', aoAbortar);
+      signal?.removeEventListener('abort', onAbort);
       resolve(true);
     }, ms);
-    function aoAbortar() {
+    function onAbort() {
       clearTimeout(id);
       resolve(false);
     }
-    signal?.addEventListener('abort', aoAbortar, { once: true });
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
 
-export function gerarId() {
+export function generateId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
 
 /** Data local no formato AAAA-MM-DD (sem fuso horário). */
-export function dataISO(data = new Date()) {
-  const d = new Date(data);
-  const mes = String(d.getMonth() + 1).padStart(2, '0');
-  const dia = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mes}-${dia}`;
+export function isoDate(date = new Date()) {
+  const d = new Date(date);
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
 }
 
-export function somarDias(data, dias) {
-  const d = new Date(data);
-  d.setDate(d.getDate() + dias);
+export function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
   return d;
 }
 
 /** Converte "AAAA-MM-DD" ou "DD/MM/AAAA" em Date local (meia-noite). Retorna null se inválida. */
-export function lerData(valor) {
-  if (!valor) return null;
-  if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? null : valor;
-  const texto = String(valor).trim();
-  let ano, mes, dia;
-  let m = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+export function parseDate(value) {
+  if (!value) return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  const text = String(value).trim();
+  let year, month, day;
+  let m = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) {
-    [, ano, mes, dia] = m;
+    [, year, month, day] = m;
   } else {
-    m = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    m = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if (!m) return null;
-    [, dia, mes, ano] = m;
+    [, day, month, year] = m;
   }
-  const d = new Date(Number(ano), Number(mes) - 1, Number(dia));
-  if (d.getMonth() !== Number(mes) - 1 || d.getDate() !== Number(dia)) return null;
+  const d = new Date(Number(year), Number(month) - 1, Number(day));
+  if (d.getMonth() !== Number(month) - 1 || d.getDate() !== Number(day)) return null;
   return d;
 }
 
 /** Diferença em dias inteiros entre duas datas (b - a), ignorando horário. */
-export function diferencaDias(a, b) {
-  const inicio = new Date(a);
-  const fim = new Date(b);
-  inicio.setHours(0, 0, 0, 0);
-  fim.setHours(0, 0, 0, 0);
-  return Math.round((fim - inicio) / 86400000);
+export function daysBetween(a, b) {
+  const start = new Date(a);
+  const end = new Date(b);
+  start.setHours(0, 0, 0, 0);
+  end.setHours(0, 0, 0, 0);
+  return Math.round((end - start) / 86400000);
 }
 
-export function formatarDataBR(data) {
-  const d = lerData(data) || new Date(data);
+export function formatDateBR(date) {
+  const d = parseDate(date) || new Date(date);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('pt-BR');
 }
 
-export function formatarDuracao(segundosTotais) {
-  const s = Math.max(0, Math.round(segundosTotais || 0));
-  const horas = Math.floor(s / 3600);
-  const minutos = Math.floor((s % 3600) / 60);
-  const segundos = s % 60;
-  if (horas) return `${horas}h ${minutos}min`;
-  if (minutos) return `${minutos}min ${segundos}s`;
-  return `${segundos}s`;
+export function formatDuration(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds || 0));
+  const hours = Math.floor(s / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  const seconds = s % 60;
+  if (hours) return `${hours}h ${minutes}min`;
+  if (minutes) return `${minutes}min ${seconds}s`;
+  return `${seconds}s`;
 }
 
-export function carimboArquivo(data = new Date()) {
+export function fileTimestamp(date = new Date()) {
   return (
-    dataISO(data) +
+    isoDate(date) +
     '_' +
-    String(data.getHours()).padStart(2, '0') +
+    String(date.getHours()).padStart(2, '0') +
     'h' +
-    String(data.getMinutes()).padStart(2, '0')
+    String(date.getMinutes()).padStart(2, '0')
   );
 }
 
 /** Converte um título em um trecho seguro para nome de arquivo. */
-export function slug(texto, max = 40) {
+export function slug(text, max = 40) {
   return (
-    String(texto || '')
+    String(text || '')
       .normalize('NFD')
       .replace(/[̀-ͯ]/g, '')
       .toLowerCase()
@@ -142,16 +142,16 @@ export function slug(texto, max = 40) {
  * Data curta no idioma indicado (ex.: "3 de dez. de 2026"). Aceita Date, "AAAA-MM-DD"
  * ou "DD/MM/AAAA"; usada nos rótulos do PDF e do EPUB. "—" e vazio viram "—".
  */
-export function formatarDataCurta(data, locale = 'pt-BR') {
-  return formatarData(data, locale, { day: 'numeric', month: 'short', year: 'numeric' });
+export function formatShortDate(date, locale = 'pt-BR') {
+  return formatDate(date, locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /**
  * Data por extenso, com o dia da semana, no idioma indicado (ex.: "quinta-feira, 3 de
- * dezembro de 2026"). Aceita as mesmas entradas de `formatarDataCurta`.
+ * dezembro de 2026"). Aceita as mesmas entradas de `formatShortDate`.
  */
-export function formatarDataExtenso(data, locale = 'pt-BR') {
-  return formatarData(data, locale, {
+export function formatLongDate(date, locale = 'pt-BR') {
+  return formatDate(date, locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -159,22 +159,22 @@ export function formatarDataExtenso(data, locale = 'pt-BR') {
   });
 }
 
-function formatarData(data, locale, opcoes) {
-  if (!data || data === '—') return '—';
-  let valor;
-  if (data instanceof Date) {
-    valor = data;
+function formatDate(date, locale, options) {
+  if (!date || date === '—') return '—';
+  let value;
+  if (date instanceof Date) {
+    value = date;
   } else {
-    const texto = String(data);
-    const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    const br = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    const partes = iso
+    const text = String(date);
+    const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const br = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    const parts = iso
       ? [Number(iso[1]), Number(iso[2]), Number(iso[3])]
       : br
         ? [Number(br[3]), Number(br[2]), Number(br[1])]
         : [];
-    valor = partes.length ? new Date(partes[0], partes[1] - 1, partes[2]) : new Date(texto);
+    value = parts.length ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(text);
   }
-  if (!Number.isFinite(valor.getTime())) return String(data);
-  return new Intl.DateTimeFormat(locale, opcoes).format(valor);
+  if (!Number.isFinite(value.getTime())) return String(date);
+  return new Intl.DateTimeFormat(locale, options).format(value);
 }

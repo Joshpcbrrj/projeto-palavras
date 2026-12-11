@@ -1,172 +1,172 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { ESTADOS_SESSAO, StudySession } from '../js/study/session.js';
+import { SESSION_STATES, StudySession } from '../js/study/session.js';
 
 describe('StudySession', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  function criar(opcoes = {}) {
-    const exibidos = [];
-    const falados = [];
-    const sessao = new StudySession({
+  function create(options = {}) {
+    const shown = [];
+    const spoken = [];
+    const session = new StudySession({
       itens: ['um', 'dois', 'três'],
-      intervaloMs: 1000,
-      falar: async (item) => falados.push(item),
-      aoMostrar: (item) => exibidos.push(item),
-      ...opcoes,
+      intervalMs: 1000,
+      speak: async (item) => spoken.push(item),
+      onShow: (item) => shown.push(item),
+      ...options,
     });
-    return { sessao, exibidos, falados };
+    return { sessao: session, shown, spoken };
   }
 
   test('percorre todos os itens no intervalo configurado e conclui', async () => {
-    const aoConcluir = vi.fn();
-    const { sessao, exibidos, falados } = criar({ aoConcluir });
-    sessao.iniciar();
+    const onFinish = vi.fn();
+    const { sessao: session, shown, spoken } = create({ onFinish });
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(0);
-    expect(exibidos).toEqual(['um']);
+    expect(shown).toEqual(['um']);
     await vi.advanceTimersByTimeAsync(1000);
-    expect(exibidos).toEqual(['um', 'dois']);
+    expect(shown).toEqual(['um', 'dois']);
     await vi.advanceTimersByTimeAsync(2000);
-    expect(exibidos).toEqual(['um', 'dois', 'três']);
-    expect(falados).toEqual(['um', 'dois', 'três']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
-    expect(aoConcluir).toHaveBeenCalledTimes(1);
+    expect(shown).toEqual(['um', 'dois', 'três']);
+    expect(spoken).toEqual(['um', 'dois', 'três']);
+    expect(session.state).toBe(SESSION_STATES.FINISHED);
+    expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
   test('pausar realmente para o temporizador (bug antigo: o timer continuava)', async () => {
-    const { sessao, exibidos } = criar();
-    sessao.iniciar();
+    const { sessao: session, shown } = create();
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(0);
-    sessao.pausar();
+    session.pause();
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(exibidos).toEqual(['um']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.PAUSADA);
+    expect(shown).toEqual(['um']);
+    expect(session.state).toBe(SESSION_STATES.PAUSED);
   });
 
   test('retomar várias vezes não cria laços paralelos', async () => {
-    const { sessao, exibidos } = criar({ itens: ['a', 'b', 'c', 'd', 'e'] });
-    sessao.iniciar();
+    const { sessao: session, shown } = create({ itens: ['a', 'b', 'c', 'd', 'e'] });
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(0);
     for (let i = 0; i < 5; i++) {
-      sessao.pausar();
-      sessao.retomar();
+      session.pause();
+      session.resume();
     }
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(1000);
     // Um único laço: após 1 intervalo, apenas um avanço.
-    expect(sessao.indice).toBe(1);
-    expect(exibidos.at(-1)).toBe('b');
+    expect(session.indice).toBe(1);
+    expect(shown.at(-1)).toBe('b');
   });
 
   test('próximo/anterior funcionam pausado e rodando', async () => {
-    const { sessao, exibidos } = criar();
-    sessao.iniciar();
+    const { sessao: session, shown } = create();
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(0);
-    sessao.pausar();
-    sessao.proximo();
-    expect(sessao.indice).toBe(1);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.PAUSADA);
-    sessao.anterior();
-    expect(exibidos.at(-1)).toBe('um');
-    sessao.retomar();
-    sessao.proximo();
+    session.pause();
+    session.proximo();
+    expect(session.indice).toBe(1);
+    expect(session.state).toBe(SESSION_STATES.PAUSED);
+    session.anterior();
+    expect(shown.at(-1)).toBe('um');
+    session.resume();
+    session.proximo();
     await vi.advanceTimersByTimeAsync(0);
-    expect(sessao.itemAtual).toBe('dois');
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.RODANDO);
+    expect(session.currentItem).toBe('dois');
+    expect(session.state).toBe(SESSION_STATES.RUNNING);
   });
 
   test('avançar no último item conclui a sessão', async () => {
-    const aoConcluir = vi.fn();
-    const { sessao } = criar({ aoConcluir });
-    sessao.iniciar(2);
+    const onFinish = vi.fn();
+    const { sessao: session } = create({ onFinish });
+    session.iniciar(2);
     await vi.advanceTimersByTimeAsync(0);
-    sessao.proximo();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
-    expect(aoConcluir).toHaveBeenCalled();
+    session.proximo();
+    expect(session.state).toBe(SESSION_STATES.FINISHED);
+    expect(onFinish).toHaveBeenCalled();
   });
 
   test('aguarda avanço manual após cada item e conclui só após a última confirmação', async () => {
-    const aoConcluir = vi.fn();
-    const { sessao, exibidos } = criar({
+    const onFinish = vi.fn();
+    const { sessao: session, shown } = create({
       itens: ['primeira frase', 'segunda frase'],
-      intervaloMs: 100,
-      aguardarAvancoManual: true,
-      aoConcluir,
+      intervalMs: 100,
+      waitForManualAdvance: true,
+      onFinish,
     });
 
-    sessao.iniciar();
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(1000);
-    expect(exibidos).toEqual(['primeira frase']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.RODANDO);
+    expect(shown).toEqual(['primeira frase']);
+    expect(session.state).toBe(SESSION_STATES.RUNNING);
 
-    sessao.proximo();
+    session.proximo();
     await vi.advanceTimersByTimeAsync(0);
-    expect(exibidos).toEqual(['primeira frase', 'segunda frase']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.RODANDO);
+    expect(shown).toEqual(['primeira frase', 'segunda frase']);
+    expect(session.state).toBe(SESSION_STATES.RUNNING);
 
-    sessao.proximo();
+    session.proximo();
     await vi.advanceTimersByTimeAsync(0);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
-    expect(aoConcluir).toHaveBeenCalledOnce();
+    expect(session.state).toBe(SESSION_STATES.FINISHED);
+    expect(onFinish).toHaveBeenCalledOnce();
   });
 
   test('pausar enquanto aguarda avanço manual permite retomar a mesma frase', async () => {
-    const { sessao, exibidos } = criar({
+    const { sessao: session, shown } = create({
       itens: ['primeira frase', 'segunda frase'],
-      intervaloMs: 100,
-      aguardarAvancoManual: true,
+      intervalMs: 100,
+      waitForManualAdvance: true,
     });
 
-    sessao.iniciar();
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(0);
-    sessao.pausar();
+    session.pause();
     await vi.advanceTimersByTimeAsync(0);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.PAUSADA);
-    expect(exibidos).toEqual(['primeira frase']);
+    expect(session.state).toBe(SESSION_STATES.PAUSED);
+    expect(shown).toEqual(['primeira frase']);
 
-    sessao.retomar();
+    session.resume();
     await vi.advanceTimersByTimeAsync(0);
-    expect(exibidos).toEqual(['primeira frase', 'primeira frase']);
-    sessao.proximo();
+    expect(shown).toEqual(['primeira frase', 'primeira frase']);
+    session.proximo();
     await vi.advanceTimersByTimeAsync(0);
-    expect(exibidos.at(-1)).toBe('segunda frase');
+    expect(shown.at(-1)).toBe('segunda frase');
   });
 
   test('respeita estados finais e permite ouvir o item atual sob demanda', async () => {
-    const falar = vi.fn(async () => 'ouvido');
-    const { sessao } = criar({ itens: ['primeiro', 'último'], intervaloMs: 250, falar });
-    expect(sessao.total).toBe(2);
-    expect(sessao.progresso).toBe(0);
-    expect(sessao.itemAtual).toBe('primeiro');
-    expect(await sessao.ouvirAtual()).toBe('ouvido');
-    expect(falar).toHaveBeenCalledWith('primeiro', expect.any(AbortSignal));
+    const speak = vi.fn(async () => 'ouvido');
+    const { sessao: session } = create({ itens: ['primeiro', 'último'], intervalMs: 250, speak });
+    expect(session.total).toBe(2);
+    expect(session.progresso).toBe(0);
+    expect(session.currentItem).toBe('primeiro');
+    expect(await session.listenCurrent()).toBe('ouvido');
+    expect(speak).toHaveBeenCalledWith('primeiro', expect.any(AbortSignal));
 
-    sessao.setIntervalo(500);
-    expect(sessao.intervaloMs).toBe(500);
-    sessao.iniciar(1);
+    session.setIntervalValue(500);
+    expect(session.intervalMs).toBe(500);
+    session.iniciar(1);
     await vi.advanceTimersByTimeAsync(0);
-    sessao.proximo();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
-    expect(sessao.progresso).toBe(0.5);
-    sessao.proximo();
-    sessao.anterior();
-    sessao.encerrar();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    session.proximo();
+    expect(session.state).toBe(SESSION_STATES.FINISHED);
+    expect(session.progresso).toBe(0.5);
+    session.proximo();
+    session.anterior();
+    session.end();
+    expect(session.state).toBe(SESSION_STATES.FINISHED);
 
-    sessao.encerrar();
-    sessao.retomar();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    session.end();
+    session.resume();
+    expect(session.state).toBe(SESSION_STATES.FINISHED);
 
-    const encerrada = criar().sessao;
-    encerrada.encerrar();
-    encerrada.retomar();
-    expect(encerrada.estado).toBe(ESTADOS_SESSAO.ENCERRADA);
+    const ended = create().sessao;
+    ended.end();
+    ended.resume();
+    expect(ended.state).toBe(SESSION_STATES.ENDED);
   });
 
   test('a fala termina antes de começar a pausa do intervalo', async () => {
-    const { sessao, exibidos } = criar({
-      falar: (_item, signal) =>
+    const { sessao: session, shown } = create({
+      speak: (_item, signal) =>
         new Promise((r) => {
           const t = setTimeout(r, 3000);
           signal.addEventListener('abort', () => {
@@ -175,36 +175,36 @@ describe('StudySession', () => {
           });
         }),
     });
-    sessao.iniciar();
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(3500);
-    expect(exibidos).toEqual(['um']); // ainda na pausa após a fala
+    expect(shown).toEqual(['um']); // ainda na pausa após a fala
     await vi.advanceTimersByTimeAsync(600);
-    expect(exibidos).toEqual(['um', 'dois']);
+    expect(shown).toEqual(['um', 'dois']);
   });
 
   test('registra itens vistos e tempo ativo', async () => {
-    const { sessao } = criar();
-    sessao.iniciar();
+    const { sessao: session } = create();
+    session.iniciar();
     await vi.advanceTimersByTimeAsync(1500);
-    sessao.encerrar();
-    expect(sessao.itensVistos).toEqual(['um', 'dois']);
-    expect(sessao.segundosAtivos).toBeCloseTo(1.5, 1);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.ENCERRADA);
+    session.end();
+    expect(session.seenItems).toEqual(['um', 'dois']);
+    expect(session.segundosAtivos).toBeCloseTo(1.5, 1);
+    expect(session.state).toBe(SESSION_STATES.ENDED);
   });
 
   test('exige ao menos um item', () => {
-    expect(() => new StudySession({ itens: [], intervaloMs: 1000 })).toThrow();
+    expect(() => new StudySession({ itens: [], intervalMs: 1000 })).toThrow();
   });
 });
 
 describe('StudySession: casos-limite', () => {
-  test('sem falar nem aoMostrar, a sessão roda; pausar parada não faz nada', async () => {
-    const aoMudarEstado = vi.fn();
-    const sessao = new StudySession({ itens: ['a'], intervaloMs: 0, aoMudarEstado });
-    sessao.pausar();
-    expect(aoMudarEstado).not.toHaveBeenCalled();
-    sessao.iniciar();
-    await vi.waitFor(() => expect(sessao.progresso).toBe(1));
-    sessao.encerrar();
+  test('sem falar nem onShow, a sessão roda; pausar parada não faz nada', async () => {
+    const onStateChange = vi.fn();
+    const session = new StudySession({ itens: ['a'], intervalMs: 0, onStateChange });
+    session.pause();
+    expect(onStateChange).not.toHaveBeenCalled();
+    session.iniciar();
+    await vi.waitFor(() => expect(session.progresso).toBe(1));
+    session.end();
   });
 });

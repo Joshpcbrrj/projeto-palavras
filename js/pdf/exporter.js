@@ -5,33 +5,33 @@
  * documento, o pacote de dados que permite ao app reabri-lo para revisão.
  */
 
-import { APP, IDIOMAS, TIPOS, nomeTipo } from '../config.js';
-import { carimboArquivo, formatarDataCurta, slug } from '../core/utils.js';
-import { contarPalavras, dividirParaLeitura, pareceTitulo } from '../text/extract.js';
-import { traduzir } from '../services/i18n.js';
-import { codificarPacote } from './format.js';
-import { obterJsPDF } from './libs.js';
-import { criarRasterizador } from './raster.js';
+import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
+import { fileTimestamp, formatShortDate, slug } from '../core/utils.js';
+import { countWords, splitForReading, looksLikeTitle } from '../text/extract.js';
+import { translate } from '../services/i18n.js';
+import { encodePackage } from './format.js';
+import { getJsPdf } from './libs.js';
+import { createRasterizer } from './raster.js';
 
-export const A4 = { largura: 210, altura: 297 };
-export const MARGEM = 18;
-export const LARGURA_UTIL = A4.largura - MARGEM * 2;
-const RODAPE = 14;
-const MM_POR_PT = 25.4 / 72;
+export const A4 = { width: 210, height: 297 };
+export const MARGIN = 18;
+export const CONTENT_WIDTH = A4.width - MARGIN * 2;
+const FOOTER = 14;
+const MM_PER_PT = 25.4 / 72;
 
-export const COR = {
-  primaria: [109, 40, 217],
-  primariaClara: [237, 233, 254],
+export const COLOR = {
+  primary: [109, 40, 217],
+  primaryLight: [237, 233, 254],
   texto: [17, 24, 39],
-  suave: [100, 116, 139],
+  soft: [100, 116, 139],
   linha: [226, 232, 240],
-  fundo: [248, 250, 252],
+  background: [248, 250, 252],
   revisar: [194, 65, 12],
-  revisarFundo: [255, 237, 213],
-  branco: [255, 255, 255],
+  reviewBackground: [255, 237, 213],
+  white: [255, 255, 255],
 };
 
-const SUBSTITUICOES = [
+const REPLACEMENTS = [
   [/[\u2018\u2019\u201A\u2032]/g, "'"],
   [/[\u201C\u201D\u201E\u2033]/g, '"'],
   [/[\u2013\u2014\u2212]/g, '-'],
@@ -42,483 +42,477 @@ const SUBSTITUICOES = [
 ];
 
 // Caracteres que as fontes padrão do PDF (Latin-1) não conseguem desenhar.
-const FORA_DO_LATIN1 = /[^\t\n\r\x20-\x7E\xA0-\xFF]/;
-const FORA_DO_LATIN1_GLOBAL = new RegExp(FORA_DO_LATIN1.source, 'g');
+const NON_LATIN1 = /[^\t\n\r\x20-\x7E\xA0-\xFF]/;
+const NON_LATIN1_GLOBAL = new RegExp(NON_LATIN1.source, 'g');
 
 /** Adapta o texto às fontes padrão do PDF (Latin-1). */
-export function paraLatin1(texto) {
-  let resultado = String(texto ?? '');
-  for (const [regex, troca] of SUBSTITUICOES) resultado = resultado.replace(regex, troca);
-  return resultado;
+export function toLatin1(text) {
+  let result = String(text ?? '');
+  for (const [regex, change] of REPLACEMENTS) result = result.replace(regex, change);
+  return result;
 }
 
-export function cabeEmLatin1(texto) {
-  return !FORA_DO_LATIN1.test(paraLatin1(texto));
+export function fitsLatin1(text) {
+  return !NON_LATIN1.test(toLatin1(text));
 }
 
-export function nomeArquivoPdf(pacote, data = new Date()) {
-  const prefixo = {
-    [TIPOS.PALAVRAS]: 'palavras',
-    [TIPOS.FRASES]: 'frases',
-    [TIPOS.TEXTO]: 'texto',
-  }[pacote.tipo];
-  return `${prefixo}_${slug(pacote.titulo, 30)}_${carimboArquivo(data)}.pdf`;
+export function pdfFileName(pkg, date = new Date()) {
+  const prefix = {
+    [TYPES.WORDS]: 'palavras',
+    [TYPES.SENTENCES]: 'frases',
+    [TYPES.TEXT]: 'texto',
+  }[pkg.tipo];
+  return `${prefix}_${slug(pkg.titulo, 30)}_${fileTimestamp(date)}.pdf`;
 }
 
-export function rotulo(texto, pacote) {
-  return traduzir(texto, pacote.idiomaInterface || 'pt-BR');
+export function label(text, pkg) {
+  return translate(text, pkg.idiomaInterface || 'pt-BR');
 }
 
-function nomeTipoPdf(pacote, plural = true) {
-  return rotulo(nomeTipo(pacote.tipo, { plural }), pacote);
+function pdfTypeName(pkg, plural = true) {
+  return label(typeName(pkg.tipo, { plural }), pkg);
 }
 
-export function dataPdf(data, pacote) {
-  return formatarDataCurta(data, pacote.idiomaInterface || 'pt-BR');
+export function pdfDate(date, pkg) {
+  return formatShortDate(date, pkg.idiomaInterface || 'pt-BR');
 }
 
-export class Escritor {
-  constructor(doc, rasterizar) {
+export class Writer {
+  constructor(doc, rasterize) {
     this.doc = doc;
-    this.rasterizar = rasterizar;
-    this.y = MARGEM;
+    this.rasterize = rasterize;
+    this.y = MARGIN;
   }
 
-  get limite() {
-    return A4.altura - MARGEM - RODAPE;
+  get limit() {
+    return A4.height - MARGIN - FOOTER;
   }
 
-  novaPagina() {
+  newPage() {
     this.doc.addPage();
-    this.y = MARGEM;
+    this.y = MARGIN;
   }
 
-  garantirEspaco(altura) {
-    if (this.y + altura > this.limite) this.novaPagina();
+  ensureSpace(height) {
+    if (this.y + height > this.limit) this.newPage();
   }
 
-  fonte({ tamanho = 11, negrito = false, cor = COR.texto } = {}) {
-    this.doc.setFont('helvetica', negrito ? 'bold' : 'normal');
-    this.doc.setFontSize(tamanho);
-    this.doc.setTextColor(...cor);
+  fonte({ size = 11, bold = false, color = COLOR.texto } = {}) {
+    this.doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    this.doc.setFontSize(size);
+    this.doc.setTextColor(...color);
   }
 
   /**
    * Prepara um bloco de texto com quebra de linha, devolvendo a altura (mm)
    * e uma função para desenhá-lo. Usa imagem quando o texto não cabe em Latin-1.
    */
-  bloco(
-    texto,
-    {
-      tamanho = 11,
-      negrito = false,
-      cor = COR.texto,
-      largura = LARGURA_UTIL,
-      alturaLinha = 1.4,
-    } = {}
+  block(
+    text,
+    { size = 11, bold = false, color = COLOR.texto, width = CONTENT_WIDTH, lineHeight = 1.4 } = {}
   ) {
     const doc = this.doc;
-    if (!cabeEmLatin1(texto) && this.rasterizar) {
-      const img = this.rasterizar(texto, {
-        tamanhoPt: tamanho,
-        larguraMm: largura,
-        cor,
-        negrito,
-        alturaLinha,
+    if (!fitsLatin1(text) && this.rasterize) {
+      const img = this.rasterize(text, {
+        sizePt: size,
+        widthMm: width,
+        color,
+        bold,
+        lineHeight,
       });
       return {
-        altura: img.alturaMm,
-        largura: img.larguraTextoMm ?? img.larguraMm,
-        desenhar: (x, y) => doc.addImage(img.imagem, 'PNG', x, y, img.larguraMm, img.alturaMm),
+        height: img.heightMm,
+        width: img.textWidthMm ?? img.widthMm,
+        draw: (x, y) => doc.addImage(img.imagem, 'PNG', x, y, img.widthMm, img.heightMm),
       };
     }
-    this.fonte({ tamanho, negrito, cor });
-    const linhas = doc.splitTextToSize(
-      paraLatin1(texto).replace(FORA_DO_LATIN1_GLOBAL, '?'),
-      largura
-    );
-    const passo = tamanho * MM_POR_PT * alturaLinha;
+    this.fonte({ size, bold, color });
+    const lines = doc.splitTextToSize(toLatin1(text).replace(NON_LATIN1_GLOBAL, '?'), width);
+    const stepValue = size * MM_PER_PT * lineHeight;
     return {
-      altura: linhas.length * passo,
-      largura: Math.max(0, ...linhas.map((linha) => doc.getTextWidth(linha))),
-      desenhar: (x, y) => {
-        this.fonte({ tamanho, negrito, cor });
-        linhas.forEach((linha, i) => doc.text(linha, x, y + i * passo, { baseline: 'top' }));
+      height: lines.length * stepValue,
+      width: Math.max(0, ...lines.map((line) => doc.getTextWidth(line))),
+      draw: (x, y) => {
+        this.fonte({ size, bold, color });
+        lines.forEach((line, i) => doc.text(line, x, y + i * stepValue, { baseline: 'top' }));
       },
     };
   }
 }
 
-function desenharCabecalho(esc, pacote, hoje) {
+function drawHeader(esc, pkg, today) {
   const { doc } = esc;
-  const idioma = IDIOMAS[pacote.idioma];
-  const locale = pacote.idiomaInterface || 'pt-BR';
+  const language = LANGUAGES[pkg.idioma];
+  const locale = pkg.idiomaInterface || 'pt-BR';
 
-  doc.setFillColor(...COR.primaria);
-  doc.rect(0, 0, A4.largura, 34, 'F');
+  doc.setFillColor(...COLOR.primary);
+  doc.rect(0, 0, A4.width, 34, 'F');
 
   // O título ocupa uma única linha no cabeçalho; títulos longos são abreviados.
-  const textoTitulo =
-    pacote.titulo.length > 48 ? `${pacote.titulo.slice(0, 47).trimEnd()}…` : pacote.titulo;
-  const titulo = esc.bloco(textoTitulo, {
-    tamanho: 20,
-    negrito: true,
-    cor: COR.branco,
-    alturaLinha: 1.2,
+  const titleText = pkg.titulo.length > 48 ? `${pkg.titulo.slice(0, 47).trimEnd()}…` : pkg.titulo;
+  const title = esc.block(titleText, {
+    size: 20,
+    bold: true,
+    color: COLOR.white,
+    lineHeight: 1.2,
   });
-  titulo.desenhar(MARGEM, 9);
+  title.draw(MARGIN, 9);
 
-  const tipo = nomeTipoPdf(pacote, pacote.tipo !== TIPOS.TEXTO).toLocaleUpperCase(locale);
-  const subtitulo = esc.bloco(`${tipo} · ${rotulo(idioma?.nome || pacote.idioma, pacote)}`, {
-    tamanho: 10,
-    cor: [221, 214, 254],
-    largura: LARGURA_UTIL,
+  const type = pdfTypeName(pkg, pkg.tipo !== TYPES.TEXT).toLocaleUpperCase(locale);
+  const subtitle = esc.block(`${type} · ${label(language?.nome || pkg.idioma, pkg)}`, {
+    size: 10,
+    color: [221, 214, 254],
+    width: CONTENT_WIDTH,
   });
-  subtitulo.desenhar(MARGEM, 9 + Math.min(titulo.altura, 9) + 3);
+  subtitle.draw(MARGIN, 9 + Math.min(title.height, 9) + 3);
 
   // Faixa de informações
   esc.y = 42;
-  const quantidade =
-    pacote.tipo === TIPOS.TEXTO
-      ? `${contarPalavras(pacote.texto)} ${rotulo('palavras', pacote)}`
-      : `${pacote.itens.length} ${nomeTipoPdf(pacote, true)}`;
+  const amount =
+    pkg.tipo === TYPES.TEXT
+      ? `${countWords(pkg.texto)} ${label('palavras', pkg)}`
+      : `${pkg.itens.length} ${pdfTypeName(pkg, true)}`;
   const info = [
-    [rotulo('Gerado em', pacote), dataPdf(hoje, pacote)],
-    [rotulo('Conteúdo', pacote), quantidade],
-    [
-      rotulo('Revisar em', pacote),
-      pacote.revisao ? dataPdf(pacote.revisao.revisarEm, pacote) : '—',
-    ],
+    [label('Gerado em', pkg), pdfDate(today, pkg)],
+    [label('Conteúdo', pkg), amount],
+    [label('Revisar em', pkg), pkg.revisao ? pdfDate(pkg.revisao.revisarEm, pkg) : '—'],
   ];
-  doc.setFillColor(...COR.fundo);
-  doc.setDrawColor(...COR.linha);
-  doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, 15, 2.5, 2.5, 'FD');
-  const larguraColuna = LARGURA_UTIL / info.length;
-  info.forEach(([rotulo, valor], i) => {
-    const x = MARGEM + 5 + i * larguraColuna;
+  doc.setFillColor(...COLOR.background);
+  doc.setDrawColor(...COLOR.linha);
+  doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, 15, 2.5, 2.5, 'FD');
+  const columnWidth = CONTENT_WIDTH / info.length;
+  info.forEach(([label, value], i) => {
+    const x = MARGIN + 5 + i * columnWidth;
     esc
-      .bloco(rotulo.toLocaleUpperCase(locale), {
-        tamanho: 7.5,
-        cor: COR.suave,
-        largura: larguraColuna - 8,
+      .block(label.toLocaleUpperCase(locale), {
+        size: 7.5,
+        color: COLOR.soft,
+        width: columnWidth - 8,
       })
-      .desenhar(x, esc.y + 3.5);
+      .draw(x, esc.y + 3.5);
     esc
-      .bloco(valor, {
-        tamanho: 10.5,
-        negrito: true,
-        largura: larguraColuna - 8,
+      .block(value, {
+        size: 10.5,
+        bold: true,
+        width: columnWidth - 8,
       })
-      .desenhar(x, esc.y + 8);
+      .draw(x, esc.y + 8);
   });
   esc.y += 23;
 }
 
-function detalhesDoItem(esc, indice, metadados, largura, pacote) {
-  const { contextos = [], significados = [], notas = [], progresso = [] } = metadados;
-  const linhas = [
-    contextos[indice] ? `${rotulo('Contexto', pacote)}: ${contextos[indice]}` : '',
-    significados[indice] ? `${rotulo('Significado', pacote)}: ${significados[indice]}` : '',
-    notas[indice] ? `${rotulo('Nota', pacote)}: ${notas[indice]}` : '',
+function itemDetails(esc, index, metadata, width, pkg) {
+  const {
+    contextos: contexts = [],
+    significados: meanings = [],
+    notas: notes = [],
+    progresso: progress = [],
+  } = metadata;
+  const lines = [
+    contexts[index] ? `${label('Contexto', pkg)}: ${contexts[index]}` : '',
+    meanings[index] ? `${label('Significado', pkg)}: ${meanings[index]}` : '',
+    notes[index] ? `${label('Nota', pkg)}: ${notes[index]}` : '',
   ];
-  const revisao = progresso[indice];
-  if (revisao) {
-    if (revisao.nivel === 'fraca') {
-      linhas.push(
-        `${rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR')}: ${rotulo('este item precisa de mais prática.', pacote)}`
+  const review = progress[index];
+  if (review) {
+    if (review.nivel === 'fraca') {
+      lines.push(
+        `${label('Revisar', pkg).toLocaleUpperCase(pkg.idiomaInterface || 'pt-BR')}: ${label('este item precisa de mais prática.', pkg)}`
       );
     }
-    linhas.push(
+    lines.push(
       [
-        revisao.revisadoEm
-          ? `${rotulo('Última revisão', pacote)}: ${dataPdf(revisao.revisadoEm, pacote)}`
+        review.revisadoEm
+          ? `${label('Última revisão', pkg)}: ${pdfDate(review.revisadoEm, pkg)}`
           : '',
-        revisao.revisarEm
-          ? `${rotulo('Revisar em', pacote)}: ${dataPdf(revisao.revisarEm, pacote)}`
-          : '',
-        revisao.nivel
-          ? `${rotulo('Nível de dificuldade', pacote)}: ${rotulo(revisao.nivel === 'fraca' ? 'Fraca' : 'Forte', pacote)}`
+        review.revisarEm ? `${label('Revisar em', pkg)}: ${pdfDate(review.revisarEm, pkg)}` : '',
+        review.nivel
+          ? `${label('Nível de dificuldade', pkg)}: ${label(review.nivel === 'fraca' ? 'Fraca' : 'Forte', pkg)}`
           : '',
       ]
         .filter(Boolean)
         .join(' · ')
     );
   }
-  return linhas.filter(Boolean).map((linha) =>
-    esc.bloco(linha, {
-      tamanho: 9,
-      negrito: linha.startsWith(
-        rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR')
+  return lines.filter(Boolean).map((line) =>
+    esc.block(line, {
+      size: 9,
+      bold: line.startsWith(
+        label('Revisar', pkg).toLocaleUpperCase(pkg.idiomaInterface || 'pt-BR')
       ),
-      cor: linha.startsWith(
-        rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR')
+      color: line.startsWith(
+        label('Revisar', pkg).toLocaleUpperCase(pkg.idiomaInterface || 'pt-BR')
       )
-        ? COR.revisar
-        : COR.suave,
-      largura,
-      alturaLinha: 1.3,
+        ? COLOR.revisar
+        : COLOR.soft,
+      width,
+      lineHeight: 1.3,
     })
   );
 }
 
-function desenharPalavras(esc, itens, metadados = {}, pacote) {
-  const temDetalhes = ['contextos', 'significados', 'notas', 'progresso'].some((campo) =>
-    metadados[campo]?.some(Boolean)
+function drawWords(esc, items, metadata = {}, pkg) {
+  const hasDetails = ['contextos', 'significados', 'notas', 'progresso'].some((field) =>
+    metadata[field]?.some(Boolean)
   );
-  if (temDetalhes) {
+  if (hasDetails) {
     const { doc } = esc;
-    itens.forEach((item, i) => {
-      const larguraTexto = LARGURA_UTIL - 18;
-      const palavra = esc.bloco(item, {
-        tamanho: 11.5,
-        negrito: true,
-        largura: larguraTexto,
-        alturaLinha: 1.25,
+    items.forEach((item, i) => {
+      const textWidth = CONTENT_WIDTH - 18;
+      const word = esc.block(item, {
+        size: 11.5,
+        bold: true,
+        width: textWidth,
+        lineHeight: 1.25,
       });
-      const detalhes = detalhesDoItem(esc, i, metadados, larguraTexto, pacote);
-      const alturaDetalhes = detalhes.reduce((altura, bloco) => altura + bloco.altura + 1, 0);
-      const altura = palavra.altura + alturaDetalhes + 5;
-      const revisar = metadados.progresso?.[i]?.nivel === 'fraca';
-      esc.garantirEspaco(altura);
-      doc.setFillColor(...(revisar ? COR.revisarFundo : COR.fundo));
-      doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, altura, 2, 2, 'F');
-      esc.fonte({ tamanho: 9, negrito: true, cor: COR.primaria });
-      doc.text(`${i + 1}.`, MARGEM + 7, esc.y + 0.4, { baseline: 'top' });
-      palavra.desenhar(MARGEM + 12, esc.y);
-      let yDetalhe = esc.y + palavra.altura + 1.5;
-      detalhes.forEach((bloco) => {
-        bloco.desenhar(MARGEM + 12, yDetalhe);
-        yDetalhe += bloco.altura + 1;
+      const details = itemDetails(esc, i, metadata, textWidth, pkg);
+      const detailsHeight = details.reduce((height, block) => height + block.height + 1, 0);
+      const height = word.height + detailsHeight + 5;
+      const review = metadata.progresso?.[i]?.nivel === 'fraca';
+      esc.ensureSpace(height);
+      doc.setFillColor(...(review ? COLOR.reviewBackground : COLOR.background));
+      doc.roundedRect(MARGIN, esc.y - 1, CONTENT_WIDTH, height, 2, 2, 'F');
+      esc.fonte({ size: 9, bold: true, color: COLOR.primary });
+      doc.text(`${i + 1}.`, MARGIN + 7, esc.y + 0.4, { baseline: 'top' });
+      word.draw(MARGIN + 12, esc.y);
+      let detailY = esc.y + word.height + 1.5;
+      details.forEach((block) => {
+        block.draw(MARGIN + 12, detailY);
+        detailY += block.height + 1;
       });
-      esc.y += altura + 1.5;
+      esc.y += height + 1.5;
     });
     return;
   }
 
   const { doc } = esc;
-  const colunas = 3;
-  const larguraColuna = LARGURA_UTIL / colunas;
-  const larguraTexto = larguraColuna - 12;
+  const columns = 3;
+  const columnWidth = CONTENT_WIDTH / columns;
+  const textWidth = columnWidth - 12;
   let i = 0;
-  while (i < itens.length) {
-    const linha = itens.slice(i, i + colunas).map((item, k) => ({
-      numero: i + k + 1,
-      bloco: esc.bloco(item, { tamanho: 11.5, largura: larguraTexto, alturaLinha: 1.25 }),
+  while (i < items.length) {
+    const line = items.slice(i, i + columns).map((item, k) => ({
+      number: i + k + 1,
+      block: esc.block(item, { size: 11.5, width: textWidth, lineHeight: 1.25 }),
     }));
-    const altura = Math.max(...linha.map((c) => c.bloco.altura)) + 3.2;
-    esc.garantirEspaco(altura);
-    if ((i / colunas) % 2 === 0) {
-      doc.setFillColor(...COR.fundo);
-      doc.rect(MARGEM, esc.y - 1.2, LARGURA_UTIL, altura, 'F');
+    const height = Math.max(...line.map((c) => c.block.height)) + 3.2;
+    esc.ensureSpace(height);
+    if ((i / columns) % 2 === 0) {
+      doc.setFillColor(...COLOR.background);
+      doc.rect(MARGIN, esc.y - 1.2, CONTENT_WIDTH, height, 'F');
     }
-    linha.forEach((celula, k) => {
-      const x = MARGEM + k * larguraColuna + 2;
-      esc.fonte({ tamanho: 9, negrito: true, cor: COR.primaria });
-      doc.text(`${celula.numero}.`, x + 7, esc.y + 0.4, { baseline: 'top', align: 'right' });
-      celula.bloco.desenhar(x + 9, esc.y);
+    line.forEach((cell, k) => {
+      const x = MARGIN + k * columnWidth + 2;
+      esc.fonte({ size: 9, bold: true, color: COLOR.primary });
+      doc.text(`${cell.number}.`, x + 7, esc.y + 0.4, { baseline: 'top', align: 'right' });
+      cell.block.draw(x + 9, esc.y);
     });
-    esc.y += altura;
-    i += colunas;
+    esc.y += height;
+    i += columns;
   }
 }
 
-function desenharFrases(esc, itens, metadados = {}, pacote) {
+function drawSentences(esc, items, metadata = {}, pkg) {
   const { doc } = esc;
-  itens.forEach((item, i) => {
-    const bloco = esc.bloco(item, { tamanho: 12, largura: LARGURA_UTIL - 12, alturaLinha: 1.4 });
-    const detalhes = detalhesDoItem(esc, i, metadados, LARGURA_UTIL - 12, pacote);
-    const alturaDetalhes = detalhes.reduce((altura, detalhe) => altura + detalhe.altura + 1, 0);
-    const altura = bloco.altura + alturaDetalhes + 5;
-    const revisar = metadados.progresso?.[i]?.nivel === 'fraca';
-    esc.garantirEspaco(altura);
-    doc.setFillColor(...(revisar ? COR.revisarFundo : COR.primariaClara));
-    doc.circle(MARGEM + 3.6, esc.y + 2.4, 3.6, 'F');
-    esc.fonte({ tamanho: 8.5, negrito: true, cor: revisar ? COR.revisar : COR.primaria });
-    doc.text(revisar ? '!' : String(i + 1), MARGEM + 3.6, esc.y + 2.4, {
+  items.forEach((item, i) => {
+    const block = esc.block(item, { size: 12, width: CONTENT_WIDTH - 12, lineHeight: 1.4 });
+    const details = itemDetails(esc, i, metadata, CONTENT_WIDTH - 12, pkg);
+    const detailsHeight = details.reduce((height, detail) => height + detail.height + 1, 0);
+    const height = block.height + detailsHeight + 5;
+    const review = metadata.progresso?.[i]?.nivel === 'fraca';
+    esc.ensureSpace(height);
+    doc.setFillColor(...(review ? COLOR.reviewBackground : COLOR.primaryLight));
+    doc.circle(MARGIN + 3.6, esc.y + 2.4, 3.6, 'F');
+    esc.fonte({ size: 8.5, bold: true, color: review ? COLOR.revisar : COLOR.primary });
+    doc.text(review ? '!' : String(i + 1), MARGIN + 3.6, esc.y + 2.4, {
       baseline: 'middle',
       align: 'center',
     });
-    bloco.desenhar(MARGEM + 11, esc.y);
-    let yDetalhe = esc.y + bloco.altura + 1.5;
-    detalhes.forEach((detalhe) => {
-      detalhe.desenhar(MARGEM + 11, yDetalhe);
-      yDetalhe += detalhe.altura + 1;
+    block.draw(MARGIN + 11, esc.y);
+    let detailY = esc.y + block.height + 1.5;
+    details.forEach((detail) => {
+      detail.draw(MARGIN + 11, detailY);
+      detailY += detail.height + 1;
     });
-    esc.y += altura;
-    if (i < itens.length - 1) {
-      doc.setDrawColor(...COR.linha);
-      doc.line(MARGEM + 11, esc.y - 2.5, MARGEM + LARGURA_UTIL, esc.y - 2.5);
+    esc.y += height;
+    if (i < items.length - 1) {
+      doc.setDrawColor(...COLOR.linha);
+      doc.line(MARGIN + 11, esc.y - 2.5, MARGIN + CONTENT_WIDTH, esc.y - 2.5);
     }
   });
 }
 
-function desenharTextoMarcado(esc, texto, idioma, marcacoesTexto, pacote) {
-  const original = String(texto).replace(/\r\n?/g, '\n');
-  const trechos = dividirParaLeitura(original, { idioma });
-  const marcacoes = new Set(marcacoesTexto);
-  let indiceTrecho = 0;
-  let inicioParagrafo = 0;
+function drawMarkedText(esc, text, language, textMarks, pkg) {
+  const original = String(text).replace(/\r\n?/g, '\n');
+  const passages = splitForReading(original, { idioma: language });
+  const marks = new Set(textMarks);
+  let passageIndex = 0;
+  let paragraphStart = 0;
 
-  for (const [i, paragrafo] of original.split('\n').entries()) {
-    const fimParagrafo = inicioParagrafo + paragrafo.length;
-    if (!paragrafo.trim()) {
+  for (const [i, paragraph] of original.split('\n').entries()) {
+    const paragraphEnd = paragraphStart + paragraph.length;
+    if (!paragraph.trim()) {
       esc.y += 3;
-      inicioParagrafo = fimParagrafo + 1;
+      paragraphStart = paragraphEnd + 1;
       continue;
     }
 
-    while (indiceTrecho < trechos.length && trechos[indiceTrecho].inicio < inicioParagrafo) {
-      indiceTrecho++;
+    while (passageIndex < passages.length && passages[passageIndex].inicio < paragraphStart) {
+      passageIndex++;
     }
-    const partes = [];
-    while (indiceTrecho < trechos.length && trechos[indiceTrecho].inicio < fimParagrafo) {
-      partes.push({ ...trechos[indiceTrecho], indice: indiceTrecho });
-      indiceTrecho++;
+    const parts = [];
+    while (passageIndex < passages.length && passages[passageIndex].inicio < paragraphEnd) {
+      parts.push({ ...passages[passageIndex], indice: passageIndex });
+      passageIndex++;
     }
-    const temRevisao = partes.some((parte) => marcacoes.has(parte.indice));
+    const hasReview = parts.some((part) => marks.has(part.indice));
 
-    if (i > 0 && pareceTitulo(paragrafo) && !temRevisao) {
-      const titulo = esc.bloco(paragrafo, { tamanho: 13, negrito: true, cor: COR.primaria });
+    if (i > 0 && looksLikeTitle(paragraph) && !hasReview) {
+      const title = esc.block(paragraph, { size: 13, bold: true, color: COLOR.primary });
       esc.y += 2;
-      esc.garantirEspaco(titulo.altura + 12);
-      titulo.desenhar(MARGEM, esc.y);
-      esc.y += titulo.altura + 2;
-      inicioParagrafo = fimParagrafo + 1;
+      esc.ensureSpace(title.height + 12);
+      title.draw(MARGIN, esc.y);
+      esc.y += title.height + 2;
+      paragraphStart = paragraphEnd + 1;
       continue;
     }
 
-    if (!temRevisao) {
-      const bloco = esc.bloco(paragrafo, { tamanho: 11.5, alturaLinha: 1.55 });
-      if (bloco.altura <= esc.limite - MARGEM) {
-        esc.garantirEspaco(bloco.altura);
-        bloco.desenhar(MARGEM, esc.y);
-        esc.y += bloco.altura + 2.5;
+    if (!hasReview) {
+      const block = esc.block(paragraph, { size: 11.5, lineHeight: 1.55 });
+      if (block.height <= esc.limit - MARGIN) {
+        esc.ensureSpace(block.height);
+        block.draw(MARGIN, esc.y);
+        esc.y += block.height + 2.5;
       } else {
-        for (const frase of partes) {
-          const parte = esc.bloco(original.slice(frase.inicio, frase.fim), {
-            tamanho: 11.5,
-            alturaLinha: 1.55,
+        for (const sentence of parts) {
+          const part = esc.block(original.slice(sentence.inicio, sentence.fim), {
+            size: 11.5,
+            lineHeight: 1.55,
           });
-          esc.garantirEspaco(parte.altura);
-          parte.desenhar(MARGEM, esc.y);
-          esc.y += parte.altura;
+          esc.ensureSpace(part.height);
+          part.draw(MARGIN, esc.y);
+          esc.y += part.height;
         }
         esc.y += 2.5;
       }
-      inicioParagrafo = fimParagrafo + 1;
+      paragraphStart = paragraphEnd + 1;
       continue;
     }
 
-    for (const parte of partes) {
-      const textoTrecho = original.slice(parte.inicio, parte.fim);
-      const bloco = esc.bloco(textoTrecho, { tamanho: 11.5, alturaLinha: 1.55 });
-      if (marcacoes.has(parte.indice)) {
-        const altura = bloco.altura + 9;
-        esc.garantirEspaco(altura);
-        esc.doc.setFillColor(...COR.revisarFundo);
-        esc.doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, altura, 2, 2, 'F');
-        const revisao = esc.bloco(
-          rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR'),
-          { tamanho: 8, negrito: true, cor: COR.revisar }
+    for (const part of parts) {
+      const passageText = original.slice(part.inicio, part.fim);
+      const block = esc.block(passageText, { size: 11.5, lineHeight: 1.55 });
+      if (marks.has(part.indice)) {
+        const height = block.height + 9;
+        esc.ensureSpace(height);
+        esc.doc.setFillColor(...COLOR.reviewBackground);
+        esc.doc.roundedRect(MARGIN, esc.y - 1, CONTENT_WIDTH, height, 2, 2, 'F');
+        const review = esc.block(
+          label('Revisar', pkg).toLocaleUpperCase(pkg.idiomaInterface || 'pt-BR'),
+          { size: 8, bold: true, color: COLOR.revisar }
         );
-        revisao.desenhar(MARGEM + 4, esc.y + 1);
-        bloco.desenhar(MARGEM + 4, esc.y + 4);
-        esc.y += altura + 2.5;
+        review.draw(MARGIN + 4, esc.y + 1);
+        block.draw(MARGIN + 4, esc.y + 4);
+        esc.y += height + 2.5;
       } else {
-        esc.garantirEspaco(bloco.altura);
-        bloco.desenhar(MARGEM, esc.y);
-        esc.y += bloco.altura + 1;
+        esc.ensureSpace(block.height);
+        block.draw(MARGIN, esc.y);
+        esc.y += block.height + 1;
       }
     }
     esc.y += 1.5;
-    inicioParagrafo = fimParagrafo + 1;
+    paragraphStart = paragraphEnd + 1;
   }
 }
 
-function desenharTexto(esc, texto, { idioma, marcacoesTexto = [], pacote } = {}) {
-  if (marcacoesTexto.length) {
-    desenharTextoMarcado(esc, texto, idioma, marcacoesTexto, pacote);
+function drawText(
+  esc,
+  text,
+  { idioma: language, marcacoesTexto: textMarks = [], pacote: pkg } = {}
+) {
+  if (textMarks.length) {
+    drawMarkedText(esc, text, language, textMarks, pkg);
     return;
   }
-  const paragrafos = String(texto).replace(/\r/g, '').split(/\n/);
-  for (const [i, paragrafo] of paragrafos.entries()) {
-    if (!paragrafo.trim()) {
+  const paragraphs = String(text).replace(/\r/g, '').split(/\n/);
+  for (const [i, paragraph] of paragraphs.entries()) {
+    if (!paragraph.trim()) {
       esc.y += 3;
       continue;
     }
     // Títulos de seção (textos longos são divididos em seções) em destaque.
-    if (i > 0 && pareceTitulo(paragrafo)) {
-      const titulo = esc.bloco(paragrafo, { tamanho: 13, negrito: true, cor: COR.primaria });
+    if (i > 0 && looksLikeTitle(paragraph)) {
+      const title = esc.block(paragraph, { size: 13, bold: true, color: COLOR.primary });
       esc.y += 2;
-      esc.garantirEspaco(titulo.altura + 12); // não deixa o título sozinho no fim da página
-      titulo.desenhar(MARGEM, esc.y);
-      esc.y += titulo.altura + 2;
+      esc.ensureSpace(title.height + 12); // não deixa o título sozinho no fim da página
+      title.draw(MARGIN, esc.y);
+      esc.y += title.height + 2;
       continue;
     }
     // Parágrafos longos são divididos linha a linha para quebrar páginas corretamente.
-    const bloco = esc.bloco(paragrafo, { tamanho: 11.5, alturaLinha: 1.55 });
-    if (bloco.altura <= esc.limite - MARGEM) {
-      esc.garantirEspaco(bloco.altura);
-      bloco.desenhar(MARGEM, esc.y);
-      esc.y += bloco.altura + 2.5;
+    const block = esc.block(paragraph, { size: 11.5, lineHeight: 1.55 });
+    if (block.height <= esc.limit - MARGIN) {
+      esc.ensureSpace(block.height);
+      block.draw(MARGIN, esc.y);
+      esc.y += block.height + 2.5;
       continue;
     }
-    const frases = paragrafo.match(/[^.!?。！？]+[.!?。！？]*\s*/gu) || [paragrafo];
-    for (const frase of frases) {
-      const parte = esc.bloco(frase, { tamanho: 11.5, alturaLinha: 1.55 });
-      esc.garantirEspaco(parte.altura);
-      parte.desenhar(MARGEM, esc.y);
-      esc.y += parte.altura;
+    const sentences = paragraph.match(/[^.!?。！？]+[.!?。！？]*\s*/gu) || [paragraph];
+    for (const sentence of sentences) {
+      const part = esc.block(sentence, { size: 11.5, lineHeight: 1.55 });
+      esc.ensureSpace(part.height);
+      part.draw(MARGIN, esc.y);
+      esc.y += part.height;
     }
     esc.y += 2.5;
   }
 }
 
-function desenharTextoAlinhado(esc, pacote) {
-  const trechos = dividirParaLeitura(pacote.texto, {
-    idioma: pacote.idiomaOrigem || pacote.idioma,
+function drawAlignedText(esc, pkg) {
+  const passages = splitForReading(pkg.texto, {
+    idioma: pkg.idiomaOrigem || pkg.idioma,
   });
-  const larguraColuna = (LARGURA_UTIL - 8) / 2;
-  const marcacoes = new Set(pacote.marcacoesTexto || []);
+  const columnWidth = (CONTENT_WIDTH - 8) / 2;
+  const marks = new Set(pkg.marcacoesTexto || []);
 
-  trechos.forEach((trecho, indice) => {
-    const original = pacote.texto.slice(trecho.inicio, trecho.fim);
-    const traducao = pacote.traducaoAlinhada[indice];
-    const blocoOriginal = esc.bloco(original, {
-      tamanho: 10.5,
-      largura: larguraColuna,
-      alturaLinha: 1.4,
+  passages.forEach((passage, index) => {
+    const original = pkg.texto.slice(passage.inicio, passage.fim);
+    const translation = pkg.traducaoAlinhada[index];
+    const originalBlock = esc.block(original, {
+      size: 10.5,
+      width: columnWidth,
+      lineHeight: 1.4,
     });
-    const blocoTraducao = esc.bloco(traducao, {
-      tamanho: 10.5,
-      largura: larguraColuna,
-      alturaLinha: 1.4,
+    const translationBlock = esc.block(translation, {
+      size: 10.5,
+      width: columnWidth,
+      lineHeight: 1.4,
     });
-    const altura = Math.max(blocoOriginal.altura, blocoTraducao.altura) + 10;
-    esc.garantirEspaco(altura + 2);
+    const height = Math.max(originalBlock.height, translationBlock.height) + 10;
+    esc.ensureSpace(height + 2);
 
-    if (marcacoes.has(indice)) {
-      esc.doc.setFillColor(...COR.revisarFundo);
-      esc.doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, altura + 1, 2, 2, 'F');
+    if (marks.has(index)) {
+      esc.doc.setFillColor(...COLOR.reviewBackground);
+      esc.doc.roundedRect(MARGIN, esc.y - 1, CONTENT_WIDTH, height + 1, 2, 2, 'F');
       esc
-        .bloco(rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR'), {
-          tamanho: 7.5,
-          negrito: true,
-          cor: COR.revisar,
+        .block(label('Revisar', pkg).toLocaleUpperCase(pkg.idiomaInterface || 'pt-BR'), {
+          size: 7.5,
+          bold: true,
+          color: COLOR.revisar,
         })
-        .desenhar(MARGEM + 3, esc.y);
+        .draw(MARGIN + 3, esc.y);
     }
 
-    esc.fonte({ tamanho: 8, negrito: true, cor: COR.suave });
+    esc.fonte({ size: 8, bold: true, color: COLOR.soft });
     esc
-      .bloco(rotulo('Original', pacote), { tamanho: 8, negrito: true, cor: COR.suave })
-      .desenhar(MARGEM + 3, esc.y + 3);
+      .block(label('Original', pkg), { size: 8, bold: true, color: COLOR.soft })
+      .draw(MARGIN + 3, esc.y + 3);
     esc
-      .bloco(rotulo('Tradução', pacote), { tamanho: 8, negrito: true, cor: COR.suave })
-      .desenhar(MARGEM + larguraColuna + 8, esc.y + 3);
-    blocoOriginal.desenhar(MARGEM + 3, esc.y + 7);
-    blocoTraducao.desenhar(MARGEM + larguraColuna + 8, esc.y + 7);
-    esc.y += altura + 2;
+      .block(label('Tradução', pkg), { size: 8, bold: true, color: COLOR.soft })
+      .draw(MARGIN + columnWidth + 8, esc.y + 3);
+    originalBlock.draw(MARGIN + 3, esc.y + 7);
+    translationBlock.draw(MARGIN + columnWidth + 8, esc.y + 7);
+    esc.y += height + 2;
   });
 }
 
@@ -526,175 +520,171 @@ function desenharTextoAlinhado(esc, pacote) {
  * Tradução no fim do arquivo, numa página própria, para revisar
  * rápido. Listas usam a mesma numeração do original; textos, os mesmos parágrafos.
  */
-function desenharTraducao(esc, pacote) {
-  esc.novaPagina();
-  const codigoDestino = pacote.idiomaDestino || 'pt-BR';
-  const idiomaDestino = rotulo(IDIOMAS[codigoDestino]?.nome || codigoDestino, pacote);
-  const titulo = esc.bloco(`${rotulo('Tradução', pacote)} (${idiomaDestino})`, {
-    tamanho: 16,
-    negrito: true,
-    cor: COR.primaria,
+function drawTranslation(esc, pkg) {
+  esc.newPage();
+  const targetCode = pkg.idiomaDestino || 'pt-BR';
+  const targetLanguage = label(LANGUAGES[targetCode]?.nome || targetCode, pkg);
+  const title = esc.block(`${label('Tradução', pkg)} (${targetLanguage})`, {
+    size: 16,
+    bold: true,
+    color: COLOR.primary,
   });
-  titulo.desenhar(MARGEM, esc.y);
-  esc.y += titulo.altura + 2;
-  const descricao =
-    pacote.tipo === TIPOS.TEXTO
-      ? rotulo('Os parágrafos e títulos estão na mesma ordem do texto original.', pacote)
-      : rotulo('Os números seguem a mesma ordem da lista original.', pacote);
-  const blocoDescricao = esc.bloco(descricao, {
-    tamanho: 9.5,
-    cor: COR.suave,
+  title.draw(MARGIN, esc.y);
+  esc.y += title.height + 2;
+  const description =
+    pkg.tipo === TYPES.TEXT
+      ? label('Os parágrafos e títulos estão na mesma ordem do texto original.', pkg)
+      : label('Os números seguem a mesma ordem da lista original.', pkg);
+  const descriptionBlock = esc.block(description, {
+    size: 9.5,
+    color: COLOR.soft,
   });
-  blocoDescricao.desenhar(MARGEM, esc.y);
-  esc.y += blocoDescricao.altura + 2;
-  esc.doc.setDrawColor(...COR.linha);
-  esc.doc.line(MARGEM, esc.y, MARGEM + LARGURA_UTIL, esc.y);
+  descriptionBlock.draw(MARGIN, esc.y);
+  esc.y += descriptionBlock.height + 2;
+  esc.doc.setDrawColor(...COLOR.linha);
+  esc.doc.line(MARGIN, esc.y, MARGIN + CONTENT_WIDTH, esc.y);
   esc.y += 6;
-  if (pacote.tipo === TIPOS.PALAVRAS) desenharPalavras(esc, pacote.traducao, {}, pacote);
-  else if (pacote.tipo === TIPOS.FRASES) desenharFrases(esc, pacote.traducao, {}, pacote);
-  else desenharTexto(esc, pacote.traducao, { idioma: pacote.idiomaDestino, pacote });
+  if (pkg.tipo === TYPES.WORDS) drawWords(esc, pkg.traducao, {}, pkg);
+  else if (pkg.tipo === TYPES.SENTENCES) drawSentences(esc, pkg.traducao, {}, pkg);
+  else drawText(esc, pkg.traducao, { idioma: pkg.idiomaDestino, pacote: pkg });
 }
 
-function desenharLegendaRevisao(esc, pacote) {
-  const texto = `${rotulo('Revisar', pacote).toLocaleUpperCase(pacote.idiomaInterface || 'pt-BR')}: ${rotulo('itens destacados precisam de atenção na próxima revisão.', pacote)}`;
-  const bloco = esc.bloco(texto, {
-    tamanho: 8.5,
-    negrito: true,
-    cor: COR.revisar,
-    largura: LARGURA_UTIL - 8,
+function drawReviewCaption(esc, pkg) {
+  const text = `${label('Revisar', pkg).toLocaleUpperCase(pkg.idiomaInterface || 'pt-BR')}: ${label('itens destacados precisam de atenção na próxima revisão.', pkg)}`;
+  const block = esc.block(text, {
+    size: 8.5,
+    bold: true,
+    color: COLOR.revisar,
+    width: CONTENT_WIDTH - 8,
   });
-  const altura = Math.max(8, bloco.altura + 4);
-  esc.garantirEspaco(altura);
-  esc.doc.setFillColor(...COR.revisarFundo);
-  esc.doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, altura, 2, 2, 'F');
-  bloco.desenhar(MARGEM + 4, esc.y + 2);
-  esc.y += altura + 3;
+  const height = Math.max(8, block.height + 4);
+  esc.ensureSpace(height);
+  esc.doc.setFillColor(...COLOR.reviewBackground);
+  esc.doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, height, 2, 2, 'F');
+  block.draw(MARGIN + 4, esc.y + 2);
+  esc.y += height + 3;
 }
 
-function desenharFavoritos(esc, pacote) {
-  const favoritos = pacote.itens.flatMap((item, indice) =>
-    pacote.favoritos?.[indice] ? [item] : []
-  );
-  if (!favoritos.length) return;
+function drawFavorites(esc, pkg) {
+  const favorites = pkg.itens.flatMap((item, index) => (pkg.favoritos?.[index] ? [item] : []));
+  if (!favorites.length) return;
 
-  esc.novaPagina();
-  const titulo = esc.bloco(rotulo('Minhas palavras importantes', pacote), {
-    tamanho: 16,
-    negrito: true,
-    cor: COR.primaria,
+  esc.newPage();
+  const title = esc.block(label('Minhas palavras importantes', pkg), {
+    size: 16,
+    bold: true,
+    color: COLOR.primary,
   });
-  titulo.desenhar(MARGEM, esc.y);
-  esc.y += titulo.altura + 4;
-  favoritos.forEach((item, indice) => {
-    const bloco = esc.bloco(item, { tamanho: 11.5, negrito: true, largura: LARGURA_UTIL - 12 });
-    esc.garantirEspaco(bloco.altura + 5);
-    esc.doc.setFillColor(...COR.primariaClara);
-    esc.doc.roundedRect(MARGEM, esc.y - 1, LARGURA_UTIL, bloco.altura + 4, 2, 2, 'F');
-    esc.fonte({ tamanho: 9, negrito: true, cor: COR.primaria });
-    esc.doc.text(`${indice + 1}.`, MARGEM + 4, esc.y, { baseline: 'top' });
-    bloco.desenhar(MARGEM + 12, esc.y);
-    esc.y += bloco.altura + 5;
+  title.draw(MARGIN, esc.y);
+  esc.y += title.height + 4;
+  favorites.forEach((item, index) => {
+    const block = esc.block(item, { size: 11.5, bold: true, width: CONTENT_WIDTH - 12 });
+    esc.ensureSpace(block.height + 5);
+    esc.doc.setFillColor(...COLOR.primaryLight);
+    esc.doc.roundedRect(MARGIN, esc.y - 1, CONTENT_WIDTH, block.height + 4, 2, 2, 'F');
+    esc.fonte({ size: 9, bold: true, color: COLOR.primary });
+    esc.doc.text(`${index + 1}.`, MARGIN + 4, esc.y, { baseline: 'top' });
+    block.draw(MARGIN + 12, esc.y);
+    esc.y += block.height + 5;
   });
 }
 
 /** Atribuição da fonte (exigida, por exemplo, pela licença CC BY-SA da Wikipédia). */
-function desenharFonte(esc, fonte, pacote) {
-  const partes = [`${rotulo('Fonte', pacote)}: ${fonte.nome || ''}`.trim()];
-  if (fonte.titulo) partes.push(`"${fonte.titulo}"`);
-  if (fonte.licenca) partes.push(`${rotulo('Licença', pacote)} ${fonte.licenca}`);
-  const bloco = esc.bloco(`${partes.join(' — ')}${fonte.url ? `\n${fonte.url}` : ''}`, {
-    tamanho: 8.5,
-    cor: COR.suave,
-    alturaLinha: 1.35,
+function drawSource(esc, source, pkg) {
+  const parts = [`${label('Fonte', pkg)}: ${source.nome || ''}`.trim()];
+  if (source.titulo) parts.push(`"${source.titulo}"`);
+  if (source.licenca) parts.push(`${label('Licença', pkg)} ${source.licenca}`);
+  const block = esc.block(`${parts.join(' — ')}${source.url ? `\n${source.url}` : ''}`, {
+    size: 8.5,
+    color: COLOR.soft,
+    lineHeight: 1.35,
   });
   esc.y += 3;
-  esc.garantirEspaco(bloco.altura);
-  bloco.desenhar(MARGEM, esc.y);
-  if (fonte.url) {
-    esc.doc.link(MARGEM, esc.y, LARGURA_UTIL, bloco.altura, { url: fonte.url });
+  esc.ensureSpace(block.height);
+  block.draw(MARGIN, esc.y);
+  if (source.url) {
+    esc.doc.link(MARGIN, esc.y, CONTENT_WIDTH, block.height, { url: source.url });
   }
-  esc.y += bloco.altura;
+  esc.y += block.height;
 }
 
-function desenharDicaRevisao(esc, pacote) {
+function drawReviewTip(esc, pkg) {
   const { doc } = esc;
-  const titulo = esc.bloco(rotulo('Como revisar este arquivo', pacote), {
-    tamanho: 9.5,
-    negrito: true,
-    cor: COR.primaria,
-    largura: LARGURA_UTIL - 10,
+  const title = esc.block(label('Como revisar este arquivo', pkg), {
+    size: 9.5,
+    bold: true,
+    color: COLOR.primary,
+    width: CONTENT_WIDTH - 10,
   });
-  const instrucao = esc.bloco(
-    rotulo('Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.', pacote),
-    { tamanho: 9, cor: COR.texto, largura: LARGURA_UTIL - 10 }
+  const instruction = esc.block(
+    label('Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.', pkg),
+    { size: 9, color: COLOR.texto, width: CONTENT_WIDTH - 10 }
   );
-  const altura = Math.max(16, titulo.altura + instrucao.altura + 7);
+  const height = Math.max(16, title.height + instruction.height + 7);
   esc.y += 4;
-  esc.garantirEspaco(altura);
-  doc.setFillColor(...COR.primariaClara);
-  doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, altura, 2.5, 2.5, 'F');
-  titulo.desenhar(MARGEM + 5, esc.y + 2.5);
-  instrucao.desenhar(MARGEM + 5, esc.y + titulo.altura + 3.5);
-  esc.y += altura;
+  esc.ensureSpace(height);
+  doc.setFillColor(...COLOR.primaryLight);
+  doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, height, 2.5, 2.5, 'F');
+  title.draw(MARGIN + 5, esc.y + 2.5);
+  instruction.draw(MARGIN + 5, esc.y + title.height + 3.5);
+  esc.y += height;
 }
 
-function desenharChecklistEstudo(esc, pacote) {
+function drawStudyChecklist(esc, pkg) {
   const { doc } = esc;
-  const itens = [
+  const items = [
     'Estudei',
     'Compreendi sem consultar',
     'Lembrei sem consultar',
     'Preciso revisar novamente',
   ];
-  const titulo = rotulo('Checklist da revisão — marque durante o estudo', pacote);
-  const nota = rotulo('As marcações manuais não atualizam os metadados do arquivo.', pacote);
-  const altura = 25;
-  const larguraColuna = LARGURA_UTIL / 2;
-  esc.garantirEspaco(altura);
-  doc.setFillColor(...COR.fundo);
-  doc.roundedRect(MARGEM, esc.y, LARGURA_UTIL, altura, 2.5, 2.5, 'F');
+  const title = label('Checklist da revisão — marque durante o estudo', pkg);
+  const note = label('As marcações manuais não atualizam os metadados do arquivo.', pkg);
+  const height = 25;
+  const columnWidth = CONTENT_WIDTH / 2;
+  esc.ensureSpace(height);
+  doc.setFillColor(...COLOR.background);
+  doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, height, 2.5, 2.5, 'F');
   esc
-    .bloco(titulo, { tamanho: 9, negrito: true, cor: COR.primaria, largura: LARGURA_UTIL - 8 })
-    .desenhar(MARGEM + 4, esc.y + 2);
-  itens.forEach((item, indice) => {
-    const coluna = indice % 2;
-    const linha = Math.floor(indice / 2);
-    const x = MARGEM + 4 + coluna * larguraColuna;
-    const y = esc.y + 8 + linha * 5;
-    doc.setDrawColor(...COR.suave);
+    .block(title, { size: 9, bold: true, color: COLOR.primary, width: CONTENT_WIDTH - 8 })
+    .draw(MARGIN + 4, esc.y + 2);
+  items.forEach((item, index) => {
+    const column = index % 2;
+    const line = Math.floor(index / 2);
+    const x = MARGIN + 4 + column * columnWidth;
+    const y = esc.y + 8 + line * 5;
+    doc.setDrawColor(...COLOR.soft);
     doc.rect(x, y, 3, 3);
-    esc
-      .bloco(rotulo(item, pacote), { tamanho: 8.5, largura: larguraColuna - 12 })
-      .desenhar(x + 5, y - 0.2);
+    esc.block(label(item, pkg), { size: 8.5, width: columnWidth - 12 }).draw(x + 5, y - 0.2);
   });
   esc
-    .bloco(nota, { tamanho: 7.5, cor: COR.suave, largura: LARGURA_UTIL - 8 })
-    .desenhar(MARGEM + 4, esc.y + 20);
-  esc.y += altura + 3;
+    .block(note, { size: 7.5, color: COLOR.soft, width: CONTENT_WIDTH - 8 })
+    .draw(MARGIN + 4, esc.y + 20);
+  esc.y += height + 3;
 }
 
-export function desenharRodapes(esc, hoje, pacote) {
+export function drawFooters(esc, today, pkg) {
   const { doc } = esc;
   const total = doc.getNumberOfPages();
-  for (let pagina = 1; pagina <= total; pagina++) {
-    doc.setPage(pagina);
-    const y = A4.altura - MARGEM + 4;
-    doc.setDrawColor(...COR.linha);
-    doc.line(MARGEM, y - 4, A4.largura - MARGEM, y - 4);
+  for (let page = 1; page <= total; page++) {
+    doc.setPage(page);
+    const y = A4.height - MARGIN + 4;
+    doc.setDrawColor(...COLOR.linha);
+    doc.line(MARGIN, y - 4, A4.width - MARGIN, y - 4);
     esc
-      .bloco(`${APP.nome} · ${dataPdf(hoje, pacote)}`, {
-        tamanho: 8,
-        cor: COR.suave,
-        largura: 100,
+      .block(`${APP.nome} · ${pdfDate(today, pkg)}`, {
+        size: 8,
+        color: COLOR.soft,
+        width: 100,
       })
-      .desenhar(MARGEM, y);
+      .draw(MARGIN, y);
     esc
-      .bloco(rotulo(`Página ${pagina} de ${total}`, pacote), {
-        tamanho: 8,
-        cor: COR.suave,
-        largura: 50,
+      .block(label(`Página ${page} de ${total}`, pkg), {
+        size: 8,
+        color: COLOR.soft,
+        width: 50,
       })
-      .desenhar(A4.largura - MARGEM - 50, y);
+      .draw(A4.width - MARGIN - 50, y);
   }
 }
 
@@ -702,79 +692,79 @@ export function desenharRodapes(esc, hoje, pacote) {
  * Desenha o conteúdo de um pacote (legenda de revisão, itens ou texto, favoritos e fonte),
  * sem cabeçalho, checklist nem tradução. Reaproveitado pelo PDF do Caderno.
  */
-export function desenharMaterial(esc, pacote) {
-  const metadados = {
-    contextos: pacote.contextos || [],
-    significados: pacote.significados || [],
-    notas: pacote.notas || [],
-    progresso: pacote.progresso || [],
+export function drawMaterial(esc, pkg) {
+  const metadata = {
+    contextos: pkg.contextos || [],
+    significados: pkg.significados || [],
+    notas: pkg.notas || [],
+    progresso: pkg.progresso || [],
   };
-  const temRevisao =
-    metadados.progresso.some((item) => item?.nivel === 'fraca') ||
-    (pacote.marcacoesTexto?.length || 0) > 0;
-  if (temRevisao) desenharLegendaRevisao(esc, pacote);
-  if (pacote.tipo === TIPOS.PALAVRAS) desenharPalavras(esc, pacote.itens, metadados, pacote);
-  else if (pacote.tipo === TIPOS.FRASES) desenharFrases(esc, pacote.itens, metadados, pacote);
-  else if (pacote.traducaoAlinhada?.length) desenharTextoAlinhado(esc, pacote);
+  const hasReview =
+    metadata.progresso.some((item) => item?.nivel === 'fraca') ||
+    (pkg.marcacoesTexto?.length || 0) > 0;
+  if (hasReview) drawReviewCaption(esc, pkg);
+  if (pkg.tipo === TYPES.WORDS) drawWords(esc, pkg.itens, metadata, pkg);
+  else if (pkg.tipo === TYPES.SENTENCES) drawSentences(esc, pkg.itens, metadata, pkg);
+  else if (pkg.traducaoAlinhada?.length) drawAlignedText(esc, pkg);
   else {
-    desenharTexto(esc, pacote.texto, {
-      idioma: pacote.idiomaOrigem || pacote.idioma,
-      marcacoesTexto: pacote.marcacoesTexto || [],
-      pacote,
+    drawText(esc, pkg.texto, {
+      idioma: pkg.idiomaOrigem || pkg.idioma,
+      marcacoesTexto: pkg.marcacoesTexto || [],
+      pacote: pkg,
     });
   }
-  if (pacote.tipo !== TIPOS.TEXTO && pacote.incluirFavoritos) desenharFavoritos(esc, pacote);
-  if (pacote.fonte) desenharFonte(esc, pacote.fonte, pacote);
+  if (pkg.tipo !== TYPES.TEXT && pkg.incluirFavoritos) drawFavorites(esc, pkg);
+  if (pkg.fonte) drawSource(esc, pkg.fonte, pkg);
 }
 
 /** Desenha a tradução, quando o pacote tem uma. */
-export function desenharTraducaoSeHouver(esc, pacote) {
-  if (pacote.traducao?.length) desenharTraducao(esc, pacote);
+export function drawTranslationIfAny(esc, pkg) {
+  if (pkg.traducao?.length) drawTranslation(esc, pkg);
 }
 
 /**
  * Gera o documento PDF de um pacote.
- * @param {object} pacote pacote validado (ver format.js)
- * @param {object} [opcoes]
- * @param {Function} [opcoes.jsPDF] construtor do jsPDF (injetável para testes)
- * @param {Function|null} [opcoes.rasterizar] renderizador de texto em imagem
- * @param {Date} [opcoes.hoje]
+ * @param {object} pkg pacote validado (ver format.js)
+ * @param {object} [options]
+ * @param {Function} [options.jsPDF] construtor do jsPDF (injetável para testes)
+ * @param {Function|null} [options.rasterizar] renderizador de texto em imagem
+ * @param {Date} [options.hoje]
  */
-export function gerarDocumentoPdf(
-  pacote,
-  { jsPDF, rasterizar = criarRasterizador(), hoje = new Date() } = {}
+export function generatePdfDocument(
+  pkg,
+  { jsPDF, rasterize = createRasterizer(), hoje: today = new Date() } = {}
 ) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-  const esc = new Escritor(doc, rasterizar);
+  const esc = new Writer(doc, rasterize);
 
-  desenharCabecalho(esc, pacote, hoje);
-  desenharMaterial(esc, pacote);
-  desenharChecklistEstudo(esc, pacote);
-  desenharDicaRevisao(esc, pacote);
-  desenharTraducaoSeHouver(esc, pacote);
-  desenharRodapes(esc, hoje, pacote);
+  drawHeader(esc, pkg, today);
+  drawMaterial(esc, pkg);
+  drawStudyChecklist(esc, pkg);
+  drawReviewTip(esc, pkg);
+  drawTranslationIfAny(esc, pkg);
+  drawFooters(esc, today, pkg);
 
   doc.setProperties({
-    title: paraLatin1(pacote.titulo),
-    subject: `${APP.nome} - ${nomeTipoPdf(pacote, pacote.tipo !== TIPOS.TEXTO)}`,
+    title: toLatin1(pkg.titulo),
+    subject: `${APP.nome} - ${pdfTypeName(pkg, pkg.tipo !== TYPES.TEXT)}`,
     author: APP.nome,
     creator: `${APP.nome} ${APP.versao}`,
-    keywords: codificarPacote(pacote),
+    keywords: encodePackage(pkg),
   });
   return doc;
 }
 
 /**
  * Gera e baixa o PDF. Retorna o nome do arquivo.
- * @param {object} pacote
- * @param {object} [opcoes]
- * @param {string} [opcoes.nomeArquivo] nome a usar (ex.: o mesmo do MP3 no kit de estudo)
+ * @param {object} pkg
+ * @param {object} [options]
+ * @param {string} [options.nomeArquivo] nome a usar (ex.: o mesmo do MP3 no kit de estudo)
  */
-export async function exportarPdf(pacote, { nomeArquivo } = {}) {
-  const jsPDF = await obterJsPDF();
-  const hoje = new Date();
-  const doc = gerarDocumentoPdf(pacote, { jsPDF, hoje });
-  const nome = nomeArquivo || nomeArquivoPdf(pacote, hoje);
-  doc.save(nome);
-  return nome;
+export async function exportPdf(pkg, { fileName } = {}) {
+  const jsPDF = await getJsPdf();
+  const today = new Date();
+  const doc = generatePdfDocument(pkg, { jsPDF, hoje: today });
+  const name = fileName || pdfFileName(pkg, today);
+  doc.save(name);
+  return name;
 }

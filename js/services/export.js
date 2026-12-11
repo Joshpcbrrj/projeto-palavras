@@ -4,166 +4,175 @@
  * gera o arquivo para download, sem armazenar dados do material no navegador.
  */
 
-import { IDIOMA_DESTINO_PADRAO, TIPOS } from '../config.js';
-import { obterTradutor, traduzirItens, traduzirTexto } from '../pdf/translate.js';
-import { criarPacote } from '../pdf/format.js';
-import { exportarPdf, nomeArquivoPdf } from '../pdf/exporter.js';
+import { DEFAULT_TARGET_LANGUAGE, TYPES } from '../config.js';
+import { getTranslator, translateItems, translateText } from '../pdf/translate.js';
+import { createPackage } from '../pdf/format.js';
+import { exportPdf, pdfFileName } from '../pdf/exporter.js';
 import { settings } from './settings.js';
 
-export const AVISO_SEM_TRADUTOR =
+export const NO_TRANSLATOR_NOTICE =
   'A tradução automática não está disponível neste navegador. O PDF foi gerado sem a tradução.';
-export const AVISO_SEM_TRADUTOR_EPUB =
+export const NO_TRANSLATOR_NOTICE_EPUB =
   'A tradução automática não está disponível neste navegador. O EPUB foi gerado sem a tradução.';
 
-const AVISOS_SEM_TRADUTOR = { PDF: AVISO_SEM_TRADUTOR, EPUB: AVISO_SEM_TRADUTOR_EPUB };
+const NO_TRANSLATOR_NOTICES = { PDF: NO_TRANSLATOR_NOTICE, EPUB: NO_TRANSLATOR_NOTICE_EPUB };
 
-const emPortugues = (idioma) => String(idioma || '').startsWith('pt');
-const mesmoIdioma = (a, b) => String(a || '').split('-')[0] === String(b || '').split('-')[0];
+const inPortuguese = (language) => String(language || '').startsWith('pt');
+const sameLanguage = (a, b) => String(a || '').split('-')[0] === String(b || '').split('-')[0];
 
 /**
  * Acrescenta a tradução ao pacote. Traduções já conhecidas (de um PDF reaberto ou
  * de listas combinadas) são reaproveitadas: só o que falta é traduzido.
  * Nunca falha: se não der para traduzir, devolve o pacote como veio e um aviso.
- * @param {object} pacote
- * @param {object} [opcoes]
- * @param {Map<string, string>} [opcoes.conhecidas] item → tradução já existente
+ * @param {object} pkg
+ * @param {object} [options]
+ * @param {Map<string, string>} [options.conhecidas] item → tradução já existente
  * @returns {Promise<{pacote: object, aviso: string}>}
  */
-export async function adicionarTraducao(
-  pacote,
+export async function addTranslation(
+  pkg,
   {
-    conhecidas = new Map(),
-    idiomaDestino = settings.get('idiomaDestino'),
+    known = new Map(),
+    idiomaDestino: targetLanguage = settings.get('idiomaDestino'),
     api,
     signal,
-    formato = 'PDF',
+    formato: format = 'PDF',
   } = {}
 ) {
-  const idiomaOrigem = pacote.idiomaOrigem || pacote.idioma;
-  const mesmoDestino = mesmoIdioma(pacote.idiomaDestino || IDIOMA_DESTINO_PADRAO, idiomaDestino);
-  const pacoteAtual =
-    criarPacote({
-      ...pacote,
-      idiomaOrigem,
-      idiomaDestino,
-      ...(!mesmoDestino ? { traducao: undefined } : {}),
-    }) || pacote;
-  if (mesmoIdioma(idiomaOrigem, idiomaDestino)) {
+  const sourceLanguage = pkg.idiomaOrigem || pkg.idioma;
+  const sameTarget = sameLanguage(pkg.idiomaDestino || DEFAULT_TARGET_LANGUAGE, targetLanguage);
+  const currentPackage =
+    createPackage({
+      ...pkg,
+      idiomaOrigem: sourceLanguage,
+      idiomaDestino: targetLanguage,
+      ...(!sameTarget ? { traducao: undefined } : {}),
+    }) || pkg;
+  if (sameLanguage(sourceLanguage, targetLanguage)) {
     return {
-      pacote: criarPacote({ ...pacoteAtual, traducao: undefined }) || pacoteAtual,
+      pacote: createPackage({ ...currentPackage, traducao: undefined }) || currentPackage,
       aviso: '',
     };
   }
   if (
-    pacoteAtual.tipo === TIPOS.TEXTO ? pacoteAtual.traducao : pacoteAtual.traducao?.every(Boolean)
+    currentPackage.tipo === TYPES.TEXT
+      ? currentPackage.traducao
+      : currentPackage.traducao?.every(Boolean)
   ) {
-    return { pacote: pacoteAtual, aviso: '' };
+    return { pacote: currentPackage, aviso: '' };
   }
-  const faltando =
-    pacoteAtual.tipo === TIPOS.TEXTO
+  const missing =
+    currentPackage.tipo === TYPES.TEXT
       ? []
-      : pacoteAtual.itens.filter((item) => !conhecidas.get(item));
+      : currentPackage.itens.filter((item) => !known.get(item));
   try {
-    let traducao;
-    if (pacoteAtual.tipo !== TIPOS.TEXTO && !faltando.length) {
-      traducao = pacoteAtual.itens.map((item) => conhecidas.get(item));
+    let translation;
+    if (currentPackage.tipo !== TYPES.TEXT && !missing.length) {
+      translation = currentPackage.itens.map((item) => known.get(item));
     } else {
-      const tradutor = await obterTradutor({ idioma: idiomaOrigem, idiomaDestino, api });
-      if (!tradutor) return { pacote: pacoteAtual, aviso: AVISOS_SEM_TRADUTOR[formato] };
-      if (pacoteAtual.tipo === TIPOS.TEXTO) {
-        traducao = await traduzirTexto(pacoteAtual.texto, tradutor, { signal });
+      const translator = await getTranslator({
+        idioma: sourceLanguage,
+        idiomaDestino: targetLanguage,
+        api,
+      });
+      if (!translator) return { pacote: currentPackage, aviso: NO_TRANSLATOR_NOTICES[format] };
+      if (currentPackage.tipo === TYPES.TEXT) {
+        translation = await translateText(currentPackage.texto, translator, { signal });
       } else {
-        const novas = await traduzirItens(faltando, tradutor, { signal });
-        const mapa = new Map(conhecidas);
-        faltando.forEach((item, k) => mapa.set(item, novas[k]));
-        traducao = pacoteAtual.itens.map((item) => mapa.get(item) || '');
+        const newOnes = await translateItems(missing, translator, { signal });
+        const map = new Map(known);
+        missing.forEach((item, k) => map.set(item, newOnes[k]));
+        translation = currentPackage.itens.map((item) => map.get(item) || '');
       }
     }
-    return { pacote: criarPacote({ ...pacoteAtual, traducao }) || pacoteAtual, aviso: '' };
-  } catch (erro) {
-    if (erro?.name === 'AbortError') throw erro;
-    console.error(erro);
     return {
-      pacote: pacoteAtual,
-      aviso: `Não foi possível traduzir (${erro?.message || 'erro desconhecido'}). O ${formato} saiu sem a tradução.`,
+      pacote: createPackage({ ...currentPackage, traducao: translation }) || currentPackage,
+      aviso: '',
+    };
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error;
+    console.error(error);
+    return {
+      pacote: currentPackage,
+      aviso: `Não foi possível traduzir (${error?.message || 'erro desconhecido'}). O ${format} saiu sem a tradução.`,
     };
   }
 }
 
 /** Traduções de um ou mais materiais, por item (para reaproveitar ao exportar de novo). */
-export function traducoesConhecidas(...materiais) {
-  const mapa = new Map();
-  const idiomaDestino = settings.get('idiomaDestino');
-  for (const m of materiais) {
+export function knownTranslations(...materials) {
+  const map = new Map();
+  const targetLanguage = settings.get('idiomaDestino');
+  for (const m of materials) {
     if (!m || !Array.isArray(m.traducao)) continue;
-    if (!mesmoIdioma(m.idiomaDestino || IDIOMA_DESTINO_PADRAO, idiomaDestino)) continue;
-    m.itens.forEach((item, k) => m.traducao[k] && mapa.set(item, m.traducao[k]));
+    if (!sameLanguage(m.idiomaDestino || DEFAULT_TARGET_LANGUAGE, targetLanguage)) continue;
+    m.itens.forEach((item, k) => m.traducao[k] && map.set(item, m.traducao[k]));
   }
-  return mapa;
+  return map;
 }
 
 /** Nome-base comum ao PDF e ao MP3 do kit de estudo (sem extensão). */
-export function nomeBaseKit(dados, data = new Date()) {
-  return nomeArquivoPdf(dados, data).replace(/\.pdf$/, '');
+export function kitBaseName(data, date = new Date()) {
+  return pdfFileName(data, date).replace(/\.pdf$/, '');
 }
 
 /**
  * Monta o pacote de um material para exportação (PDF ou EPUB): normaliza os dados,
  * define os idiomas e acrescenta ou remove a tradução conforme a preferência.
  * É a origem de dados comum a todos os formatos exportados.
- * @param {object} dados campos de criarPacote
- * @param {object} [opcoes] ver exportarMaterialPdf; `formato` ajusta o texto dos avisos
+ * @param {object} data campos de createPackage
+ * @param {object} [options] ver exportMaterialPdf; `formato` ajusta o texto dos avisos
  * @returns {Promise<{pacote: object, aviso: string}>}
  */
-export async function prepararPacoteExportacao(
-  dados,
+export async function prepareExportPackage(
+  data,
   {
-    traduzir = settings.get('incluirTraducao'),
-    idiomaDestino = settings.get('idiomaDestino'),
-    conhecidas,
+    translate = settings.get('incluirTraducao'),
+    idiomaDestino: targetLanguage = settings.get('idiomaDestino'),
+    known,
     api,
-    aoEtapa,
+    onStep,
     signal,
-    formato = 'PDF',
+    formato: format = 'PDF',
   } = {}
 ) {
-  let pacote = criarPacote(dados);
-  if (!pacote) throw new Error('Não há conteúdo para exportar.');
-  pacote =
-    criarPacote({
-      ...pacote,
-      idiomaOrigem: pacote.idiomaOrigem || pacote.idioma,
-      idiomaDestino,
-    }) || pacote;
-  let aviso = '';
-  if (traduzir) {
-    if (!emPortugues(pacote.idioma)) aoEtapa?.('Traduzindo…');
-    ({ pacote, aviso } = await adicionarTraducao(pacote, {
-      conhecidas,
-      idiomaDestino,
+  let pkg = createPackage(data);
+  if (!pkg) throw new Error('Não há conteúdo para exportar.');
+  pkg =
+    createPackage({
+      ...pkg,
+      idiomaOrigem: pkg.idiomaOrigem || pkg.idioma,
+      idiomaDestino: targetLanguage,
+    }) || pkg;
+  let notice = '';
+  if (translate) {
+    if (!inPortuguese(pkg.idioma)) onStep?.('Traduzindo…');
+    ({ pacote: pkg, aviso: notice } = await addTranslation(pkg, {
+      known,
+      idiomaDestino: targetLanguage,
       api,
       signal,
-      formato,
+      formato: format,
     }));
-  } else if (pacote.traducao) {
-    pacote = criarPacote({ ...pacote, traducao: undefined });
+  } else if (pkg.traducao) {
+    pkg = createPackage({ ...pkg, traducao: undefined });
   }
-  return { pacote, aviso };
+  return { pacote: pkg, aviso: notice };
 }
 
 /**
  * Gera e baixa o PDF de um material.
- * @param {object} dados campos de criarPacote ({ tipo, titulo, idioma, itens|texto, revisao, ... })
- * @param {object} [opcoes]
- * @param {boolean} [opcoes.traduzir] incluir a tradução no fim (padrão: preferência salva)
- * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
- * @param {string} [opcoes.nomeArquivo]
- * @param {(etapa: string) => void} [opcoes.aoEtapa]
+ * @param {object} data campos de createPackage ({ tipo, titulo, idioma, itens|texto, revisao, ... })
+ * @param {object} [options]
+ * @param {boolean} [options.traduzir] incluir a tradução no fim (padrão: preferência salva)
+ * @param {Map<string, string>} [options.conhecidas] traduções já existentes, por item
+ * @param {string} [options.nomeArquivo]
+ * @param {(etapa: string) => void} [options.aoEtapa]
  * @returns {Promise<{pacote: object, nome: string, aviso: string}>}
  */
-export async function exportarMaterialPdf(dados, { nomeArquivo, aoEtapa, ...opcoes } = {}) {
-  const { pacote, aviso } = await prepararPacoteExportacao(dados, { ...opcoes, aoEtapa });
-  aoEtapa?.('Gerando PDF…');
-  const nome = await exportarPdf(pacote, { nomeArquivo });
-  return { pacote, nome, aviso };
+export async function exportMaterialPdf(data, { fileName, onStep, ...options } = {}) {
+  const { pacote: pkg, aviso: notice } = await prepareExportPackage(data, { ...options, onStep });
+  onStep?.('Gerando PDF…');
+  const name = await exportPdf(pkg, { fileName });
+  return { pacote: pkg, nome: name, aviso: notice };
 }

@@ -7,65 +7,65 @@
  * nunca existem dois temporizadores rodando ao mesmo tempo.
  */
 
-import { esperar } from '../core/utils.js';
+import { wait } from '../core/utils.js';
 
-export const ESTADOS_SESSAO = Object.freeze({
-  PRONTA: 'pronta',
-  RODANDO: 'rodando',
-  PAUSADA: 'pausada',
-  CONCLUIDA: 'concluida',
-  ENCERRADA: 'encerrada',
+export const SESSION_STATES = Object.freeze({
+  READY: 'pronta',
+  RUNNING: 'rodando',
+  PAUSED: 'pausada',
+  FINISHED: 'concluida',
+  ENDED: 'encerrada',
 });
 
 export class StudySession {
   /**
-   * @param {object} opcoes
-   * @param {string[]} opcoes.itens
-   * @param {number} opcoes.intervaloMs pausa após cada item (depois da fala)
-   * @param {(item: string, signal: AbortSignal) => Promise<unknown>} [opcoes.falar]
-   * @param {(item: string, indice: number, total: number) => void} [opcoes.aoMostrar]
-   * @param {(estado: string) => void} [opcoes.aoMudarEstado]
-   * @param {() => void} [opcoes.aoConcluir]
+   * @param {object} options
+   * @param {string[]} options.itens
+   * @param {number} options.intervaloMs pausa após cada item (depois da fala)
+   * @param {(item: string, signal: AbortSignal) => Promise<unknown>} [options.falar]
+   * @param {(item: string, indice: number, total: number) => void} [options.aoMostrar]
+   * @param {(estado: string) => void} [options.aoMudarEstado]
+   * @param {() => void} [options.aoConcluir]
    */
   constructor({
-    itens,
-    intervaloMs,
-    falar,
-    aoMostrar,
-    aoMudarEstado,
-    aoConcluir,
-    aguardarAvancoManual = false,
+    itens: items,
+    intervalMs,
+    speak,
+    onShow,
+    onStateChange,
+    onFinish,
+    waitForManualAdvance = false,
   }) {
-    if (!Array.isArray(itens) || itens.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
       throw new Error('A sessão precisa de pelo menos um item.');
     }
-    this.itens = [...itens];
-    this.intervaloMs = intervaloMs;
-    this.falar = falar || (async () => {});
-    this.aoMostrar = aoMostrar || (() => {});
-    this.aoMudarEstado = aoMudarEstado || (() => {});
-    this.aoConcluir = aoConcluir || (() => {});
-    this.aguardarAvancoManual = Boolean(aguardarAvancoManual);
+    this.itens = [...items];
+    this.intervalMs = intervalMs;
+    this.speak = speak || (async () => {});
+    this.onShow = onShow || (() => {});
+    this.onStateChange = onStateChange || (() => {});
+    this.onFinish = onFinish || (() => {});
+    this.waitForManualAdvance = Boolean(waitForManualAdvance);
     this.indice = 0;
-    this.estado = ESTADOS_SESSAO.PRONTA;
+    this.state = SESSION_STATES.READY;
     this.vistos = new Set();
     this.inicio = null;
     this.segundosAtivos = 0;
-    this._marcoAtivo = null;
-    this._controle = null;
-    this._aguardarAvanco = null;
+    this._activeMark = null;
+    this._control = null;
+    this._waitForAdvance = null;
   }
 
   get total() {
     return this.itens.length;
   }
 
-  get itemAtual() {
+  get currentItem() {
     return this.itens[this.indice];
   }
 
   /** Itens já exibidos, na ordem da sessão. */
-  get itensVistos() {
+  get seenItems() {
     return this.itens.filter((_, i) => this.vistos.has(i));
   }
 
@@ -74,138 +74,138 @@ export class StudySession {
     return this.vistos.size / this.total;
   }
 
-  iniciar(indice = 0) {
+  iniciar(index = 0) {
     this.inicio ??= Date.now();
-    this._rodar(indice);
+    this._run(index);
   }
 
-  pausar() {
-    if (this.estado !== ESTADOS_SESSAO.RODANDO) return;
-    this._cancelar();
-    this._definirEstado(ESTADOS_SESSAO.PAUSADA);
+  pause() {
+    if (this.state !== SESSION_STATES.RUNNING) return;
+    this._cancel();
+    this._setState(SESSION_STATES.PAUSED);
   }
 
-  retomar() {
-    if (this.estado === ESTADOS_SESSAO.PAUSADA || this.estado === ESTADOS_SESSAO.PRONTA) {
-      this._rodar(this.indice);
+  resume() {
+    if (this.state === SESSION_STATES.PAUSED || this.state === SESSION_STATES.READY) {
+      this._run(this.indice);
     }
   }
 
   alternar() {
-    if (this.estado === ESTADOS_SESSAO.RODANDO) this.pausar();
-    else this.retomar();
+    if (this.state === SESSION_STATES.RUNNING) this.pause();
+    else this.resume();
   }
 
   proximo() {
-    if (this._finalizada()) return;
-    if (this.aguardarAvancoManual && this._aguardarAvanco) {
-      this._aguardarAvanco();
+    if (this._finished()) return;
+    if (this.waitForManualAdvance && this._waitForAdvance) {
+      this._waitForAdvance();
       return;
     }
     if (this.indice >= this.total - 1) {
       this.vistos.add(this.indice);
-      this._concluir();
+      this._finish();
       return;
     }
-    this._irPara(this.indice + 1);
+    this._goTo(this.indice + 1);
   }
 
   anterior() {
-    if (this._finalizada() || this.indice === 0) return;
-    this._irPara(this.indice - 1);
+    if (this._finished() || this.indice === 0) return;
+    this._goTo(this.indice - 1);
   }
 
   /** Fala o item atual sob demanda (botão "ouvir"), sem alterar a sequência. */
-  async ouvirAtual() {
-    const controle = new AbortController();
-    return this.falar(this.itemAtual, controle.signal);
+  async listenCurrent() {
+    const control = new AbortController();
+    return this.speak(this.currentItem, control.signal);
   }
 
-  setIntervalo(ms) {
-    this.intervaloMs = ms;
+  setIntervalValue(ms) {
+    this.intervalMs = ms;
   }
 
-  encerrar() {
-    if (this._finalizada()) return;
-    this._cancelar();
-    this._definirEstado(ESTADOS_SESSAO.ENCERRADA);
+  end() {
+    if (this._finished()) return;
+    this._cancel();
+    this._setState(SESSION_STATES.ENDED);
   }
 
-  _finalizada() {
-    return this.estado === ESTADOS_SESSAO.CONCLUIDA || this.estado === ESTADOS_SESSAO.ENCERRADA;
+  _finished() {
+    return this.state === SESSION_STATES.FINISHED || this.state === SESSION_STATES.ENDED;
   }
 
-  _irPara(indice) {
-    if (this.estado === ESTADOS_SESSAO.RODANDO) {
-      this._rodar(indice);
+  _goTo(index) {
+    if (this.state === SESSION_STATES.RUNNING) {
+      this._run(index);
     } else {
-      this._cancelar();
-      this.indice = indice;
-      this._mostrar();
-      const controle = new AbortController();
-      this._controle = controle;
-      this.falar(this.itemAtual, controle.signal);
+      this._cancel();
+      this.indice = index;
+      this._show();
+      const control = new AbortController();
+      this._control = control;
+      this.speak(this.currentItem, control.signal);
     }
   }
 
-  async _rodar(indice) {
-    this._cancelar();
-    const controle = new AbortController();
-    this._controle = controle;
-    const { signal } = controle;
-    this.indice = indice;
-    this._definirEstado(ESTADOS_SESSAO.RODANDO);
+  async _run(index) {
+    this._cancel();
+    const control = new AbortController();
+    this._control = control;
+    const { signal } = control;
+    this.indice = index;
+    this._setState(SESSION_STATES.RUNNING);
 
     while (!signal.aborted) {
-      this._mostrar();
-      await this.falar(this.itemAtual, signal);
+      this._show();
+      await this.speak(this.currentItem, signal);
       if (signal.aborted) return;
-      if (this.aguardarAvancoManual) {
+      if (this.waitForManualAdvance) {
         await new Promise((resolve) => {
-          this._aguardarAvanco = resolve;
+          this._waitForAdvance = resolve;
         });
-        this._aguardarAvanco = null;
+        this._waitForAdvance = null;
         if (signal.aborted) return;
       } else {
-        const continuar = await esperar(this.intervaloMs, signal);
-        if (!continuar || signal.aborted) return;
+        const resume = await wait(this.intervalMs, signal);
+        if (!resume || signal.aborted) return;
       }
       if (this.indice >= this.total - 1) {
-        this._concluir();
+        this._finish();
         return;
       }
       this.indice++;
     }
   }
 
-  _mostrar() {
+  _show() {
     this.vistos.add(this.indice);
-    this.aoMostrar(this.itemAtual, this.indice, this.total);
+    this.onShow(this.currentItem, this.indice, this.total);
   }
 
-  _concluir() {
-    this._cancelar();
-    this._definirEstado(ESTADOS_SESSAO.CONCLUIDA);
-    this.aoConcluir();
+  _finish() {
+    this._cancel();
+    this._setState(SESSION_STATES.FINISHED);
+    this.onFinish();
   }
 
-  _cancelar() {
-    this._aguardarAvanco?.();
-    this._aguardarAvanco = null;
-    if (this._controle) {
-      this._controle.abort();
-      this._controle = null;
+  _cancel() {
+    this._waitForAdvance?.();
+    this._waitForAdvance = null;
+    if (this._control) {
+      this._control.abort();
+      this._control = null;
     }
   }
 
-  _definirEstado(estado) {
-    const agora = Date.now();
-    if (this._marcoAtivo !== null) {
-      this.segundosAtivos += (agora - this._marcoAtivo) / 1000;
-      this._marcoAtivo = null;
+  _setState(state) {
+    const now = Date.now();
+    if (this._activeMark !== null) {
+      this.segundosAtivos += (now - this._activeMark) / 1000;
+      this._activeMark = null;
     }
-    if (estado === ESTADOS_SESSAO.RODANDO) this._marcoAtivo = agora;
-    this.estado = estado;
-    this.aoMudarEstado(estado);
+    if (state === SESSION_STATES.RUNNING) this._activeMark = now;
+    this.state = state;
+    this.onStateChange(state);
   }
 }

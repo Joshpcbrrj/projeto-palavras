@@ -15,30 +15,30 @@ export class FakeUtterance {
   }
 }
 
-export function criarSynthFalso({ duracaoMs = 50, vozes = [] } = {}) {
-  const ouvintes = {};
+export function createFakeSynth({ durationMs = 50, vozes: voices = [] } = {}) {
+  const listeners = {};
   return {
     speaking: false,
     pending: false,
     paused: false,
-    falas: [],
-    vozes,
+    speechParts: [],
+    vozes: voices,
     atual: null,
     getVoices() {
       return this.vozes;
     },
-    addEventListener(evento, fn) {
-      (ouvintes[evento] ||= []).push(fn);
+    addEventListener(event, fn) {
+      (listeners[event] ||= []).push(fn);
     },
     speak(utterance) {
-      this.falas.push(utterance);
+      this.speechParts.push(utterance);
       this.speaking = true;
       this.atual = utterance;
       utterance._timer = setTimeout(() => {
         this.speaking = false;
         this.atual = null;
         utterance.onend?.();
-      }, duracaoMs);
+      }, durationMs);
     },
     cancel() {
       const u = this.atual;
@@ -52,14 +52,14 @@ export function criarSynthFalso({ duracaoMs = 50, vozes = [] } = {}) {
     resume() {
       this.paused = false;
     },
-    definirVozes(novas) {
-      this.vozes = novas;
-      (ouvintes.voiceschanged || []).forEach((fn) => fn());
+    setVoices(newOnes) {
+      this.vozes = newOnes;
+      (listeners.voiceschanged || []).forEach((fn) => fn());
     },
   };
 }
 
-export const voz = (name, lang, extra = {}) => ({
+export const voice = (name, lang, extra = {}) => ({
   name,
   lang,
   voiceURI: `${name}|${lang}`,

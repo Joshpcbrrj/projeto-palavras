@@ -1,0 +1,104 @@
+/**
+ * Gera, com dados fictícios, os EPUBs de exemplo que a CI valida com o EPUBCheck (Prompt 18):
+ * material avulso nos três modos, Caderno leve e completo, interface em japonês e em russo,
+ * e um Caderno com muitas lições. Usa as mesmas funções do app, sem navegador.
+ *
+ * Uso: node scripts/generate-sample-epubs.js [pasta]   (padrão: dist/epubs-exemplo)
+ */
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import * as fflate from 'fflate';
+
+import { TYPES } from '../js/config.js';
+import { generateNotebookEpubFile } from '../js/epub/notebook.js';
+import { generateEpub } from '../js/epub/exporter.js';
+import { createPackage } from '../js/pdf/format.js';
+import { createNotebook, appendLesson } from '../js/study/notebook.js';
+import { NOTEBOOK_MODES } from '../js/study/notebook-copy.js';
+
+const TODAY = new Date(Date.UTC(2026, 11, 10, 12));
+const FOLDER = resolve(process.argv[2] || 'dist/epubs-exemplo');
+const loadZip = async () => fflate;
+
+const WORDS = {
+  tipo: TYPES.WORDS,
+  titulo: 'Viagem & estação <básico>',
+  idioma: 'en-US',
+  itens: ['ticket', 'station', 'platform', 'luggage'],
+  significados: ['bilhete', 'estação', 'plataforma', 'bagagem'],
+  favoritos: [1],
+  incluirFavoritos: true,
+};
+const SENTENCES = {
+  tipo: TYPES.SENTENCES,
+  titulo: 'No hotel',
+  idioma: 'en-US',
+  itens: ['Good morning.', 'Where is my room?', 'Can I have the key, please?'],
+};
+const TEXT = {
+  tipo: TYPES.TEXT,
+  titulo: 'Uma manhã',
+  idioma: 'en-US',
+  texto: 'The sun rises early. Birds sing in the garden.\n\nWe drink coffee together.',
+  traducaoAlinhada: ['O sol nasce cedo.', 'Os pássaros cantam no jardim.', 'Tomamos café juntos.'],
+  marcacoesTexto: [1],
+  fonte: { titulo: 'Texto de exemplo', author: 'Aprendendo Palavras' },
+};
+
+/** Material avulso: palavras, frases e texto, com a interface no idioma pedido. */
+function materials(uiLanguage) {
+  return [WORDS, SENTENCES, TEXT].map((data) => ({
+    nome: `material-${data.tipo}-${uiLanguage}.epub`,
+    bytes: generateEpub(createPackage({ ...data, idiomaInterface: uiLanguage }), {
+      zipSync: fflate.zipSync,
+      hoje: TODAY,
+    }),
+  }));
+}
+
+/** Caderno com uma lição de cada modo, ou com `extras` lições de palavras a mais. */
+function notebook({ extras = 0 } = {}) {
+  const meta = { titulo: 'Inglês para viagem', idioma: 'en-US', criador: 'Ana' };
+  const lessons = [WORDS, SENTENCES, TEXT].map(({ titulo: title, ...content }) => ({
+    titulo: title,
+    conteudo: content,
+  }));
+  for (let i = 1; i <= extras; i++) {
+    lessons.push({
+      titulo: `Revisão ${i}`,
+      conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: [`word${i}`, `term${i}`] },
+    });
+  }
+  let result = createNotebook(meta, lessons[0], { hoje: new Date(2026, 11, 1) });
+  for (const lesson of lessons.slice(1)) result = appendLesson(result, lesson);
+  return result;
+}
+
+async function notebookEpub(name, data, options) {
+  const { bytes } = await generateNotebookEpubFile(data, { hoje: TODAY, loadZip, ...options });
+  return { nome: name, bytes };
+}
+
+const examples = [
+  ...materials('pt-BR'),
+  ...materials('ja-JP'),
+  ...materials('ru-RU'),
+  await notebookEpub('caderno-leve-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.LIGHT }),
+  await notebookEpub('caderno-completo-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.FULL }),
+  await notebookEpub('caderno-completo-ja-JP.epub', notebook(), {
+    modo: NOTEBOOK_MODES.FULL,
+    idiomaInterface: 'ja-JP',
+  }),
+  await notebookEpub('caderno-leve-ru-RU.epub', notebook(), {
+    modo: NOTEBOOK_MODES.LIGHT,
+    idiomaInterface: 'ru-RU',
+  }),
+  await notebookEpub('caderno-60-licoes.epub', notebook({ extras: 57 }), {
+    modo: NOTEBOOK_MODES.FULL,
+  }),
+];
+
+await rm(FOLDER, { recursive: true, force: true });
+await mkdir(FOLDER, { recursive: true });
+for (const { nome: name, bytes } of examples) await writeFile(join(FOLDER, name), bytes);
+console.log(`${examples.length} EPUBs de exemplo em ${FOLDER}`);

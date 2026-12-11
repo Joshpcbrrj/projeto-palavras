@@ -1,95 +1,95 @@
 import { describe, expect, test, vi } from 'vitest';
-import { OuvirEnquantoGera } from '../js/audio/export/preview.js';
+import { PlayWhileGenerating } from '../js/audio/export/preview.js';
 
-function criarContexto() {
-  const fontes = [];
+function createContext() {
+  const sources = [];
   const buffers = [];
-  const contexto = {
+  const context = {
     currentTime: 2,
     destination: {},
     state: 'running',
-    createBuffer: vi.fn((canais, tamanho, taxa) => {
+    createBuffer: vi.fn((channels, size, rate) => {
       const buffer = {
-        duration: tamanho / taxa,
+        duration: size / rate,
         copyToChannel: vi.fn(),
       };
-      buffers.push({ canais, tamanho, taxa, buffer });
+      buffers.push({ channels, size, rate, buffer });
       return buffer;
     }),
     createBufferSource: vi.fn(() => {
-      const fonte = {
+      const source = {
         connect: vi.fn(),
         start: vi.fn(),
         stop: vi.fn(),
       };
-      fontes.push(fonte);
-      return fonte;
+      sources.push(source);
+      return source;
     }),
     close: vi.fn(async () => {}),
   };
-  return { contexto, fontes, buffers };
+  return { contexto: context, sources, buffers };
 }
 
 describe('prévia de áudio durante exportação', () => {
   test('agenda os trechos em sequência e remove fontes concluídas', () => {
-    const { contexto, fontes, buffers } = criarContexto();
-    const previa = new OuvirEnquantoGera({
-      ContextoAudio: vi.fn(function () {
-        return contexto;
+    const { contexto: context, sources, buffers } = createContext();
+    const preview = new PlayWhileGenerating({
+      AudioContextClass: vi.fn(function () {
+        return context;
       }),
     });
 
-    previa.adicionar(new Float32Array([0.1, 0.2]), 24000, 500);
-    previa.adicionar([0.3, 0.4, 0.5], 24000, 0);
+    preview.adicionar(new Float32Array([0.1, 0.2]), 24000, 500);
+    preview.adicionar([0.3, 0.4, 0.5], 24000, 0);
 
-    expect(previa.disponivel).toBe(true);
+    expect(preview.available).toBe(true);
     expect(buffers).toHaveLength(2);
     expect(buffers[0].buffer.copyToChannel).toHaveBeenCalledWith(expect.any(Float32Array), 0);
-    expect(fontes[0].start).toHaveBeenCalledWith(2.05);
-    expect(fontes[1].start).toHaveBeenCalledWith(2.05 + 2 / 24000 + 0.5);
-    fontes[0].onended();
-    expect(previa.fontes.has(fontes[0])).toBe(false);
-    expect(previa.fontes.has(fontes[1])).toBe(true);
+    expect(sources[0].start).toHaveBeenCalledWith(2.05);
+    expect(sources[1].start).toHaveBeenCalledWith(2.05 + 2 / 24000 + 0.5);
+    sources[0].onended();
+    expect(preview.sources.has(sources[0])).toBe(false);
+    expect(preview.sources.has(sources[1])).toBe(true);
   });
 
   test('ignora amostras vazias e para fontes e contexto ativos', async () => {
-    const { contexto, fontes } = criarContexto();
-    const previa = new OuvirEnquantoGera({
-      ContextoAudio: vi.fn(function () {
-        return contexto;
+    const { contexto: context, sources } = createContext();
+    const preview = new PlayWhileGenerating({
+      AudioContextClass: vi.fn(function () {
+        return context;
       }),
     });
 
-    previa.adicionar([], 24000);
-    expect(contexto.createBuffer).not.toHaveBeenCalled();
-    previa.adicionar(new Float32Array([0.1]), 24000);
-    previa.parar();
+    preview.adicionar([], 24000);
+    expect(context.createBuffer).not.toHaveBeenCalled();
+    preview.adicionar(new Float32Array([0.1]), 24000);
+    preview.parar();
 
-    expect(fontes[0].stop).toHaveBeenCalledOnce();
-    expect(contexto.close).toHaveBeenCalledOnce();
-    expect(previa.disponivel).toBe(false);
+    expect(sources[0].stop).toHaveBeenCalledOnce();
+    expect(context.close).toHaveBeenCalledOnce();
+    expect(preview.available).toBe(false);
   });
 
   test('funciona quando áudio não é suportado ou a fonte já terminou', async () => {
-    const indisponivel = new OuvirEnquantoGera({ ContextoAudio: undefined });
-    expect(indisponivel.disponivel).toBe(false);
-    indisponivel.adicionar(new Float32Array([1]), 24000);
-    indisponivel.parar();
+    const unavailable = new PlayWhileGenerating({ AudioContextClass: undefined });
+    expect(unavailable.available).toBe(false);
+    unavailable.adicionar(new Float32Array([1]), 24000);
+    unavailable.parar();
 
-    const { contexto, fontes } = criarContexto();
-    contexto.state = 'closed';
-    const previa = new OuvirEnquantoGera({
-      ContextoAudio: vi.fn(function () {
-        return contexto;
+    const { contexto: context, sources } = createContext();
+    context.state = 'closed';
+    const preview = new PlayWhileGenerating({
+      AudioContextClass: vi.fn(function () {
+        return context;
       }),
     });
-    previa.adicionar(new Float32Array([1]), 24000);
-    fontes[0].stop.mockImplementation(() => {
+    preview.adicionar(new Float32Array([1]), 24000);
+    sources[0].stop.mockImplementation(() => {
       throw new Error('já finalizada');
     });
-    previa.parar();
+    preview.parar();
 
-    expect(contexto.close).not.toHaveBeenCalled();
-    expect(previa.fontes.size).toBe(0);
+    expect(context.close).not.toHaveBeenCalled();
+    expect(preview.sources.size).toBe(0);
   });
 });

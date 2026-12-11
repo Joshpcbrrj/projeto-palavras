@@ -10,78 +10,75 @@ export const NS_DC = 'http://purl.org/dc/elements/1.1/';
 const MIME = 'application/epub+zip';
 
 /** Lê o documento XML/XHTML e falha se ele não for bem formado. */
-export function lerXml(conteudo, tipo = 'application/xhtml+xml') {
-  const doc = new DOMParser().parseFromString(conteudo, tipo);
-  const erro = doc.getElementsByTagName('parsererror')[0];
-  if (erro) throw new Error(`XML inválido: ${erro.textContent}`);
+export function parseXml(content, type = 'application/xhtml+xml') {
+  const doc = new DOMParser().parseFromString(content, type);
+  const error = doc.getElementsByTagName('parsererror')[0];
+  if (error) throw new Error(`XML inválido: ${error.textContent}`);
   return doc;
 }
 
-export const textos = (doc, seletor) =>
-  [...doc.querySelectorAll(seletor)].map((no) => no.textContent);
+export const texts = (doc, selector) =>
+  [...doc.querySelectorAll(selector)].map((node) => node.textContent);
 
 /** Descompacta o EPUB em { caminho: texto }. */
-export function abrirZip(bytes) {
-  const decodificador = new TextDecoder();
+export function openZip(bytes) {
+  const decoder = new TextDecoder();
   return Object.fromEntries(
-    Object.entries(unzipSync(bytes)).map(([caminho, dados]) => [
-      caminho,
-      decodificador.decode(dados),
-    ])
+    Object.entries(unzipSync(bytes)).map(([path, data]) => [path, decoder.decode(data)])
   );
 }
 
 /**
  * @param {Uint8Array} bytes
- * @returns {{ arquivos: Record<string, string>, opf: Document, capitulos: Document[], docNav: Document, dc: (nome: string) => string }}
+ * @returns {{ arquivos: Record<string, string>, opf: Document, capitulos: Document[], navDoc: Document, dc: (nome: string) => string }}
  */
-export function validarEpub(bytes) {
-  const visao = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  expect(visao.getUint32(0, true)).toBe(0x04034b50); // cabeçalho local do ZIP
-  expect(visao.getUint16(8, true)).toBe(0); // método 0 = sem compressão
-  const tamanhoNome = visao.getUint16(26, true);
-  expect(visao.getUint16(28, true)).toBe(0); // sem campo extra
-  const decodificar = (parte) => new TextDecoder().decode(parte);
-  expect(decodificar(bytes.subarray(30, 30 + tamanhoNome))).toBe('mimetype');
-  const inicio = 30 + tamanhoNome;
-  expect(decodificar(bytes.subarray(inicio, inicio + MIME.length))).toBe(MIME);
+export function validateEpub(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  expect(view.getUint32(0, true)).toBe(0x04034b50); // cabeçalho local do ZIP
+  expect(view.getUint16(8, true)).toBe(0); // método 0 = sem compressão
+  const nameSize = view.getUint16(26, true);
+  expect(view.getUint16(28, true)).toBe(0); // sem campo extra
+  const decode = (part) => new TextDecoder().decode(part);
+  expect(decode(bytes.subarray(30, 30 + nameSize))).toBe('mimetype');
+  const start = 30 + nameSize;
+  expect(decode(bytes.subarray(start, start + MIME.length))).toBe(MIME);
 
-  const arquivos = abrirZip(bytes);
-  expect(Object.keys(arquivos)[0]).toBe('mimetype');
+  const files = openZip(bytes);
+  expect(Object.keys(files)[0]).toBe('mimetype');
 
-  const container = lerXml(arquivos['META-INF/container.xml'], 'application/xml');
-  const caminhoOpf = container.getElementsByTagName('rootfile')[0].getAttribute('full-path');
-  const opf = lerXml(arquivos[caminhoOpf], 'application/xml');
-  const pacoteXml = opf.documentElement;
-  expect(pacoteXml.getAttribute('version')).toBe('3.0');
+  const container = parseXml(files['META-INF/container.xml'], 'application/xml');
+  const opfPath = container.getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  const opf = parseXml(files[opfPath], 'application/xml');
+  const packageXml = opf.documentElement;
+  expect(packageXml.getAttribute('version')).toBe('3.0');
 
-  const dc = (nome) => opf.getElementsByTagNameNS(NS_DC, nome)[0]?.textContent;
-  const identificador = opf.getElementById(pacoteXml.getAttribute('unique-identifier'));
-  expect(identificador?.textContent).toMatch(/^urn:aprendendo-palavras:/);
+  const dc = (name) => opf.getElementsByTagNameNS(NS_DC, name)[0]?.textContent;
+  const identifier = opf.getElementById(packageXml.getAttribute('unique-identifier'));
+  expect(identifier?.textContent).toMatch(/^urn:aprendendo-palavras:/);
   expect(dc('title')).toBeTruthy();
   expect(dc('language')).toBeTruthy();
-  const modificado = [...opf.getElementsByTagName('meta')].find(
+  const modified = [...opf.getElementsByTagName('meta')].find(
     (meta) => meta.getAttribute('property') === 'dcterms:modified'
   );
-  expect(modificado?.textContent).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+  expect(modified?.textContent).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
 
-  const manifesto = new Map(
+  const manifest = new Map(
     [...opf.getElementsByTagName('item')].map((item) => [item.getAttribute('id'), item])
   );
-  for (const item of manifesto.values()) {
-    expect(arquivos).toHaveProperty(`OEBPS/${item.getAttribute('href')}`);
+  for (const item of manifest.values()) {
+    expect(files).toHaveProperty(`OEBPS/${item.getAttribute('href')}`);
   }
-  const nav = [...manifesto.values()].filter((item) => item.getAttribute('properties') === 'nav');
+  const nav = [...manifest.values()].filter((item) => item.getAttribute('properties') === 'nav');
   expect(nav).toHaveLength(1);
-  const docNav = lerXml(arquivos[`OEBPS/${nav[0].getAttribute('href')}`]);
-  const links = [...docNav.getElementsByTagName('a')].map((a) => a.getAttribute('href'));
+  const navDoc = parseXml(files[`OEBPS/${nav[0].getAttribute('href')}`]);
+  const links = [...navDoc.getElementsByTagName('a')].map((a) => a.getAttribute('href'));
 
-  const capitulos = [...opf.getElementsByTagName('itemref')].map((ref) => {
-    const item = manifesto.get(ref.getAttribute('idref'));
+  const chapters = [...opf.getElementsByTagName('itemref')].map((ref) => {
+    const item = manifest.get(ref.getAttribute('idref'));
     expect(item).toBeDefined();
     expect(links).toContain(item.getAttribute('href'));
-    return lerXml(arquivos[`OEBPS/${item.getAttribute('href')}`]);
+    return parseXml(files[`OEBPS/${item.getAttribute('href')}`]);
   });
-  expect(capitulos.length).toBeGreaterThan(0);
-  return { arquivos, opf, capitulos, docNav, dc };
+  expect(chapters.length).toBeGreaterThan(0);
+  return { arquivos: files, opf, chapters, navDoc, dc };
 }

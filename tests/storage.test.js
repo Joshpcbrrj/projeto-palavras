@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { limparPersistenciaLegada } from '../js/services/storage.js';
+import { clearLegacyStorage } from '../js/services/storage.js';
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -15,7 +15,7 @@ describe('limpeza dos dados de versões anteriores', () => {
     localStorage.setItem('theme', 'dark');
     localStorage.setItem('audio_idioma', 'en-US');
 
-    limparPersistenciaLegada();
+    clearLegacyStorage();
 
     expect(localStorage.getItem('ap_preferencias')).toBeNull();
     expect(localStorage.getItem('progresso_estudo')).toBeNull();
@@ -25,15 +25,15 @@ describe('limpeza dos dados de versões anteriores', () => {
   });
 
   test('avisa se o navegador bloquear o armazenamento local', () => {
-    const erro = new Error('bloqueado');
-    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = new Error('bloqueado');
+    const notice = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubGlobal('localStorage', {
       removeItem: vi.fn(() => {
-        throw erro;
+        throw error;
       }),
     });
 
-    expect(() => limparPersistenciaLegada()).not.toThrow();
-    expect(aviso).toHaveBeenCalledWith('Não foi possível limpar os dados locais antigos:', erro);
+    expect(() => clearLegacyStorage()).not.toThrow();
+    expect(notice).toHaveBeenCalledWith('Não foi possível limpar os dados locais antigos:', error);
   });
 });

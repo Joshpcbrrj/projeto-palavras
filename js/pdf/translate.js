@@ -3,13 +3,13 @@
  * O recurso não exige conta, API key ou envio do texto a um serviço remoto.
  */
 
-import { IDIOMA_DESTINO_PADRAO } from '../config.js';
+import { DEFAULT_TARGET_LANGUAGE } from '../config.js';
 
-export const IDIOMA_TRADUCAO = IDIOMA_DESTINO_PADRAO;
-export const LIMITE_PREPARO_MS = 45000;
+export const TRANSLATION_LANGUAGE = DEFAULT_TARGET_LANGUAGE;
+export const SETUP_TIMEOUT_MS = 45000;
 
-function base(idioma) {
-  return String(idioma || 'en')
+function base(language) {
+  return String(language || 'en')
     .split('-')[0]
     .toLowerCase();
 }
@@ -18,72 +18,76 @@ function base(idioma) {
  * Tradutor embutido do navegador, se disponível para o par de idiomas.
  * Retorna null quando não há suporte e lança erro se a preparação exceder o limite.
  */
-export async function tradutorNavegador(
-  idiomaOrigem,
+export async function browserTranslator(
+  sourceLanguage,
   {
-    idiomaDestino = IDIOMA_TRADUCAO,
+    idiomaDestino: targetLanguage = TRANSLATION_LANGUAGE,
     api = globalThis.Translator,
-    limiteMs = LIMITE_PREPARO_MS,
+    limitMs = SETUP_TIMEOUT_MS,
   } = {}
 ) {
   if (!api?.create) return null;
-  const par = { sourceLanguage: base(idiomaOrigem), targetLanguage: base(idiomaDestino) };
-  let disponibilidade;
+  const pair = { sourceLanguage: base(sourceLanguage), targetLanguage: base(targetLanguage) };
+  let availability;
   try {
-    disponibilidade = await api.availability?.(par);
+    availability = await api.availability?.(pair);
   } catch {
     return null;
   }
-  if (disponibilidade === 'unavailable') return null;
+  if (availability === 'unavailable') return null;
 
-  let limite;
-  const tradutor = await Promise.race([
-    api.create(par),
-    new Promise((_, rejeitar) => {
-      limite = setTimeout(
+  let limit;
+  const translator = await Promise.race([
+    api.create(pair),
+    new Promise((_, rejectFile) => {
+      limit = setTimeout(
         () =>
-          rejeitar(
+          rejectFile(
             new Error(
               'o tradutor do navegador ainda está baixando o pacote do idioma; tente de novo em alguns minutos'
             )
           ),
-        limiteMs
+        limitMs
       );
     }),
-  ]).finally(() => clearTimeout(limite));
+  ]).finally(() => clearTimeout(limit));
   return {
     nome: 'Tradutor do navegador',
-    async traduzirPartes(partes, { signal } = {}) {
-      const resultado = [];
-      for (const parte of partes) {
+    async translateParts(parts, { signal } = {}) {
+      const result = [];
+      for (const part of parts) {
         if (signal?.aborted) throw new DOMException('Tradução cancelada.', 'AbortError');
-        resultado.push(String(await tradutor.translate(parte)).trim());
+        result.push(String(await translator.translate(part)).trim());
       }
-      return resultado;
+      return result;
     },
   };
 }
 
 /** Obtém o tradutor do navegador, se disponível para o idioma de origem. */
-export async function obterTradutor({ idioma, idiomaDestino = IDIOMA_TRADUCAO, api } = {}) {
-  if (base(idioma) === base(idiomaDestino)) return null;
-  return tradutorNavegador(idioma, { idiomaDestino, api });
+export async function getTranslator({
+  idioma: language,
+  idiomaDestino: targetLanguage = TRANSLATION_LANGUAGE,
+  api,
+} = {}) {
+  if (base(language) === base(targetLanguage)) return null;
+  return browserTranslator(language, { idiomaDestino: targetLanguage, api });
 }
 
 /** Traduz parágrafos individualmente e preserva linhas em branco. */
-export async function traduzirTexto(texto, tradutor, { signal } = {}) {
-  const linhas = String(texto).replace(/\r/g, '').split('\n');
-  const indices = linhas.flatMap((linha, i) => (linha.trim() ? [i] : []));
-  const traducoes = await tradutor.traduzirPartes(
-    indices.map((i) => linhas[i].trim()),
+export async function translateText(text, translator, { signal } = {}) {
+  const lines = String(text).replace(/\r/g, '').split('\n');
+  const indices = lines.flatMap((line, i) => (line.trim() ? [i] : []));
+  const translations = await translator.translateParts(
+    indices.map((i) => lines[i].trim()),
     { modo: 'texto', signal }
   );
-  const saida = [...linhas];
-  indices.forEach((i, k) => (saida[i] = traducoes[k] || ''));
-  return saida.join('\n');
+  const output = [...lines];
+  indices.forEach((i, k) => (output[i] = translations[k] || ''));
+  return output.join('\n');
 }
 
 /** Traduz uma lista mantendo um resultado para cada item e a mesma ordem. */
-export function traduzirItens(itens, tradutor, { signal } = {}) {
-  return tradutor.traduzirPartes(itens, { modo: 'itens', signal });
+export function translateItems(items, translator, { signal } = {}) {
+  return translator.translateParts(items, { modo: 'itens', signal });
 }

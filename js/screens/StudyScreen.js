@@ -5,478 +5,447 @@
  * Também recebe itens prontos vindos da tela "Revisar arquivo" ou "Texto".
  */
 
-import { IDIOMAS, LIMITES, TEMPO_MAXIMO, TEMPO_MINIMO, TIPOS, nomeTipo } from '../config.js';
-import {
-  $,
-  baixarArquivo,
-  criarEscopoEventos,
-  html,
-  lerTextoDoArquivo,
-  render,
-} from '../core/dom.js';
-import { ROTAS, navegar } from '../core/nav.js';
-import {
-  amostra,
-  embaralhar,
-  esperar,
-  formatarDataBR,
-  formatarDuracao,
-  limitar,
-  slug,
-} from '../core/utils.js';
+import { LANGUAGES, LIMITS, MAX_PAUSE, MIN_PAUSE, TYPES, typeName } from '../config.js';
+import { $, downloadFile, createEventScope, html, readFileText, render } from '../core/dom.js';
+import { ROUTES, navigate } from '../core/nav.js';
+import { sample, shuffle, wait, formatDateBR, formatDuration, clamp, slug } from '../core/utils.js';
 import { speaker } from '../audio/index.js';
-import { criarRevisao, proximaRevisao, statusRevisao, tituloPadrao } from '../pdf/format.js';
-import { traduzir } from '../services/i18n.js';
+import { createReview, nextReview, reviewStatus, defaultTitle } from '../pdf/format.js';
+import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
-import { ESTADOS_SESSAO, StudySession } from '../study/session.js';
+import { SESSION_STATES, StudySession } from '../study/session.js';
 import {
-  MARCACOES_ESCUTA,
-  itensComMarcacao,
-  itensDaSelecao,
-  marcacoesEscutaSalvas,
-  modoDeEstudo,
-  progressoDaSessao,
-  progressoDosItens,
-  valorMarcacaoEscuta,
-} from '../study/resultado-estudo.js';
-import { extrairFrases, extrairPalavras } from '../text/extract.js';
-import { extrairTextoLegendas } from '../text/subtitles.js';
+  LISTENING_MARKS,
+  markedItems,
+  selectionItems,
+  savedListeningMarks,
+  studyMode,
+  sessionProgress,
+  itemsProgress,
+  listeningMarkValue,
+} from '../study/study-result.js';
+import { extractSentences, extractWords } from '../text/extract.js';
+import { extractSubtitleText } from '../text/subtitles.js';
 import {
-  alternador,
-  cabecalhoTela,
-  conectarSeletorVoz,
-  conectarVelocidade,
-  controleVelocidade,
-  etapas,
-  segmentado,
-  seletorIdioma,
-  seletorRevisao,
-  seletorVoz,
-  seloRevisao,
-  valorSegmentado,
+  toggle,
+  screenHeader,
+  bindVoiceSelect,
+  bindSpeed,
+  speedControl,
+  steps,
+  segmented,
+  languageSelect,
+  reviewSelect,
+  voiceSelect,
+  reviewBadge,
+  segmentedValue,
 } from '../ui/components.js';
-import { traducoesConhecidas } from '../services/export.js';
-import { gerarTsvAnki } from '../services/tsv.js';
+import { knownTranslations } from '../services/export.js';
+import { generateAnkiTsv } from '../services/tsv.js';
 import {
-  abrirKit,
-  abrirKitEpub,
-  alternadorTraducao,
-  botoesExportacao,
-  exportarEpubComBotao,
-  exportarPdfComBotao,
-  ligarAlternadorTraducao,
-  salvarProgresso,
+  openKit,
+  openEpubKit,
+  translationToggle,
+  exportButtons,
+  exportEpubFromButton,
+  exportPdfFromButton,
+  bindTranslationToggle,
+  saveProgress,
 } from '../ui/exportActions.js';
-import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
-import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/cadernoAcoes.js';
-import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
+import { openMp3Export } from '../ui/mp3Dialog.js';
+import { notebookButtonsHtml, bindNotebookButtons } from '../ui/notebookActions.js';
+import { confirmLeaveUnsaved } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 
-const ETAPAS = ['Material', 'Configurar', 'Estudar', 'Resultado'];
+const STEPS = ['Material', 'Configurar', 'Estudar', 'Resultado'];
 
-const EXEMPLOS = {
-  [TIPOS.PALAVRAS]: 'apple\nbridge\ncurious\nmorning\njourney',
-  [TIPOS.FRASES]:
+const EXAMPLES = {
+  [TYPES.WORDS]: 'apple\nbridge\ncurious\nmorning\njourney',
+  [TYPES.SENTENCES]:
     'Good morning! How are you today? I would like a cup of coffee, please. Where is the train station? Thank you very much for your help.',
 };
 
 export class StudyScreen {
   /**
-   * @param {'palavras'|'frases'} tipo
-   * @param {object} [parametros]
-   * @param {string[]} [parametros.itens] itens prontos para estudar
-   * @param {object} [parametros.material] pacote de origem (para manter id e revisão)
-   * @param {string} [parametros.texto] texto para preencher a primeira etapa
-   * @param {Map<string, string>} [parametros.conhecidas] traduções já existentes (PDFs combinados)
-   * @param {object} [parametros.retomada] sessão de um progresso salvo (`js/study/progresso.js`)
+   * @param {'palavras'|'frases'} type
+   * @param {object} [params]
+   * @param {string[]} [params.itens] itens prontos para estudar
+   * @param {object} [params.material] pacote de origem (para manter id e revisão)
+   * @param {string} [params.texto] texto para preencher a primeira etapa
+   * @param {Map<string, string>} [params.conhecidas] traduções já existentes (PDFs combinados)
+   * @param {object} [params.retomada] sessão de um progresso salvo (`js/study/progress.js`)
    */
-  constructor(tipo, parametros = {}) {
-    this.tipo = tipo;
-    this.material = parametros.material || null;
-    const preferenciasEstudo = this.material?.preferenciasEstudo || {};
-    this.conhecidas = parametros.conhecidas || new Map();
-    this.texto = parametros.texto || '';
-    this.escutaAtiva =
-      tipo === TIPOS.FRASES &&
-      (Boolean(parametros.escutaAtiva) ||
-        ['escuta-ativa', 'shadowing'].includes(preferenciasEstudo.modo));
-    this.shadowingEscuta = this.escutaAtiva && preferenciasEstudo.modo === 'shadowing';
-    this.modoDitado = tipo === TIPOS.FRASES && preferenciasEstudo.modo === 'ditado';
-    this.modoQuiz = tipo === TIPOS.PALAVRAS && preferenciasEstudo.modo === 'quiz';
-    this.direcaoQuiz = preferenciasEstudo.direcaoQuiz || 'palavra-significado';
-    this.ditadoResolvido = false;
-    this.quizResolvido = false;
-    this.quizOpcoes = [];
+  constructor(type, params = {}) {
+    this.tipo = type;
+    this.material = params.material || null;
+    const studyPreferences = this.material?.preferenciasEstudo || {};
+    this.known = params.known || new Map();
+    this.texto = params.texto || '';
+    this.activeListening =
+      type === TYPES.SENTENCES &&
+      (Boolean(params.activeListening) ||
+        ['escuta-ativa', 'shadowing'].includes(studyPreferences.modo));
+    this.shadowingListening = this.activeListening && studyPreferences.modo === 'shadowing';
+    this.dictationMode = type === TYPES.SENTENCES && studyPreferences.modo === 'ditado';
+    this.quizMode = type === TYPES.WORDS && studyPreferences.modo === 'quiz';
+    this.quizDirection = studyPreferences.quizDirection || 'palavra-significado';
+    this.dictationSolved = false;
+    this.quizSolved = false;
+    this.quizOptions = [];
     this.marcacoesEscuta = new Map();
-    this.escutaProntaParaRevelar = false;
-    this.escutaRevelada = false;
-    this.alteracoesPendentes = false;
-    this.antesDeSair = (evento) => {
-      if (!this.alteracoesPendentes) return;
-      evento.preventDefault();
-      evento.returnValue = '';
+    this.listeningReadyToReveal = false;
+    this.listeningRevealed = false;
+    this.pendingChanges = false;
+    this.beforeLeave = (event) => {
+      if (!this.pendingChanges) return;
+      event.preventDefault();
+      event.returnValue = '';
     };
-    this.controleEscuta = null;
-    this.itensDisponiveis = parametros.itens?.length ? [...parametros.itens] : [];
-    this.etapa = this.itensDisponiveis.length ? 1 : 0;
+    this.listeningControl = null;
+    this.availableItems = params.itens?.length ? [...params.itens] : [];
+    this.etapa = this.availableItems.length ? 1 : 0;
 
     const prefs = settings.carregar();
     this.config = {
-      idioma: this.material?.idioma || parametros.idioma || prefs.idiomaOrigem,
-      audioAutomatico: preferenciasEstudo.audioAutomatico ?? prefs.audioAutomatico,
-      repeticoes: preferenciasEstudo.repeticoes ?? prefs.repeticoes,
-      pausaRepeticaoMs: preferenciasEstudo.pausaRepeticaoMs ?? 450,
-      velocidade: preferenciasEstudo.velocidade ?? prefs.velocidadeFala,
-      tempo: preferenciasEstudo.pausaEntreItensSegundos ?? settings.getTempo(tipo),
-      quantidade: 0,
+      idioma: this.material?.idioma || params.idioma || prefs.idiomaOrigem,
+      audioAutomatico: studyPreferences.audioAutomatico ?? prefs.audioAutomatico,
+      repeticoes: studyPreferences.repeticoes ?? prefs.repeticoes,
+      repetitionPauseMs: studyPreferences.repetitionPauseMs ?? 450,
+      velocidade: studyPreferences.velocidade ?? prefs.velocidadeFala,
+      tempo: studyPreferences.pauseBetweenItemsSeconds ?? settings.getPause(type),
+      amount: 0,
       embaralhar: prefs.embaralhar,
     };
     this.titulo = this.material?.titulo || '';
     // Sessão interrompida de um progresso salvo: pode continuar do item em que parou.
-    this.retomada =
-      parametros.retomada?.itens?.length && !parametros.retomada.concluida
-        ? parametros.retomada
+    this.resumeState =
+      params.resumeState?.itens?.length && !params.resumeState.concluida
+        ? params.resumeState
         : null;
     this.sessao = null;
-    this.avisoVozExibido = false;
-    this.eventos = criarEscopoEventos();
-    this.seletorVoz = null;
-    const itensComContextos = Array.isArray(parametros.itens) ? parametros.itens : [];
-    const contextos =
-      Array.isArray(parametros.contextos) &&
-      parametros.contextos.length === itensComContextos.length
-        ? parametros.contextos
+    this.voiceNoticeShown = false;
+    this.events = createEventScope();
+    this.voiceSelect = null;
+    const itemsWithContexts = Array.isArray(params.itens) ? params.itens : [];
+    const contexts =
+      Array.isArray(params.contextos) && params.contextos.length === itemsWithContexts.length
+        ? params.contextos
         : [];
-    this.contextosPorItem = new Map(
-      itensComContextos.flatMap((item, indice) =>
-        contextos[indice] ? [[item, contextos[indice]]] : []
-      )
+    this.contextsByItem = new Map(
+      itemsWithContexts.flatMap((item, index) => (contexts[index] ? [[item, contexts[index]]] : []))
     );
-    const itensMetadados = itensComContextos.length
-      ? itensComContextos
-      : this.material?.itens || [];
-    const associarMetadados = (valores) =>
+    const metadataItems = itemsWithContexts.length ? itemsWithContexts : this.material?.itens || [];
+    const attachMetadata = (values) =>
       new Map(
-        itensMetadados.flatMap((item, indice) => (valores[indice] ? [[item, valores[indice]]] : []))
+        metadataItems.flatMap((item, index) => (values[index] ? [[item, values[index]]] : []))
       );
-    this.significadosPorItem = associarMetadados(
-      parametros.significados || this.material?.significados || []
-    );
-    this.notasPorItem = associarMetadados(parametros.notas || this.material?.notas || []);
-    this.progressoPorItem = associarMetadados(
-      parametros.progresso || this.material?.progresso || []
-    );
-    this.favoritosPorItem = new Set(
-      (this.material?.itens || []).filter((item, indice) => this.material.favoritos?.[indice])
+    this.meaningsByItem = attachMetadata(params.significados || this.material?.significados || []);
+    this.notesByItem = attachMetadata(params.notas || this.material?.notas || []);
+    this.progressByItem = attachMetadata(params.progresso || this.material?.progresso || []);
+    this.favoritesByItem = new Set(
+      (this.material?.itens || []).filter((item, index) => this.material.favoritos?.[index])
     );
   }
 
   get nome() {
-    return nomeTipo(this.tipo);
+    return typeName(this.tipo);
   }
 
-  get nomeSingular() {
-    return nomeTipo(this.tipo, { plural: false });
+  get singularName() {
+    return typeName(this.tipo, { plural: false });
   }
 
-  quizDisponivel() {
+  quizAvailable() {
     return (
-      this.tipo === TIPOS.PALAVRAS &&
+      this.tipo === TYPES.WORDS &&
       new Set(
-        this.itensDisponiveis
-          .map((item) => this.significadosPorItem.get(item)?.trim())
-          .filter(Boolean)
+        this.availableItems.map((item) => this.meaningsByItem.get(item)?.trim()).filter(Boolean)
       ).size >= 2
     );
   }
 
-  criarOpcoesQuiz(item) {
-    const registros = this.itensDisponiveis
-      .map((palavra) => ({ palavra, significado: this.significadosPorItem.get(palavra)?.trim() }))
-      .filter((registro) => registro.significado);
-    const significadoCorreto = this.significadosPorItem.get(item)?.trim();
-    if (!significadoCorreto) return [];
+  createQuizOptions(item) {
+    const records = this.availableItems
+      .map((word) => ({ palavra: word, significado: this.meaningsByItem.get(word)?.trim() }))
+      .filter((registration) => registration.significado);
+    const correctMeaning = this.meaningsByItem.get(item)?.trim();
+    if (!correctMeaning) return [];
 
-    const corretas =
-      this.direcaoQuiz === 'palavra-significado'
-        ? [{ valor: significadoCorreto, rotulo: significadoCorreto, correta: true }]
-        : [{ valor: item, rotulo: item, correta: true }];
-    const distratores =
-      this.direcaoQuiz === 'palavra-significado'
+    const correct =
+      this.quizDirection === 'palavra-significado'
+        ? [{ value: correctMeaning, label: correctMeaning, correta: true }]
+        : [{ value: item, label: item, correta: true }];
+    const distractors =
+      this.quizDirection === 'palavra-significado'
         ? [
             ...new Set(
-              registros
-                .map((registro) => registro.significado)
-                .filter((significado) => significado !== significadoCorreto)
+              records
+                .map((registration) => registration.significado)
+                .filter((meaning) => meaning !== correctMeaning)
             ),
-          ].map((significado) => ({ valor: significado, rotulo: significado, correta: false }))
-        : registros
-            .filter((registro) => registro.significado !== significadoCorreto)
-            .map((registro) => ({
-              valor: registro.palavra,
-              rotulo: registro.palavra,
+          ].map((meaning) => ({ value: meaning, label: meaning, correta: false }))
+        : records
+            .filter((registration) => registration.significado !== correctMeaning)
+            .map((registration) => ({
+              value: registration.palavra,
+              label: registration.palavra,
               correta: false,
             }));
 
-    return embaralhar([...corretas, ...distratores]).slice(0, 4);
+    return shuffle([...correct, ...distractors]).slice(0, 4);
   }
 
-  extrair(texto) {
-    const opcoes = { idioma: this.config.idioma };
-    return this.tipo === TIPOS.FRASES
-      ? extrairFrases(texto, opcoes)
-      : extrairPalavras(texto, { ...opcoes, ignorarComuns: false });
+  extract(text) {
+    const options = { idioma: this.config.idioma };
+    return this.tipo === TYPES.SENTENCES
+      ? extractSentences(text, options)
+      : extractWords(text, { ...options, ignorarComuns: false });
   }
 
-  montar(raiz) {
-    this.raiz = raiz;
-    window.addEventListener('beforeunload', this.antesDeSair);
-    this.desenhar();
+  build(root) {
+    this.root = root;
+    window.addEventListener('beforeunload', this.beforeLeave);
+    this.draw();
   }
 
-  desmontar() {
-    window.removeEventListener('beforeunload', this.antesDeSair);
-    this.controleEscuta?.abort();
-    this.sessao?.encerrar();
-    speaker.cancelar();
-    this.eventos.limpar();
-    this.seletorVoz?.destruir();
+  unmount() {
+    window.removeEventListener('beforeunload', this.beforeLeave);
+    this.listeningControl?.abort();
+    this.sessao?.end();
+    speaker.cancel();
+    this.events.clear();
+    this.voiceSelect?.destroy();
   }
 
   /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
-  podeSair() {
-    return this.alteracoesPendentes ? confirmarSaidaSemSalvar() : true;
+  canLeave() {
+    return this.pendingChanges ? confirmLeaveUnsaved() : true;
   }
 
   /**
    * O aviso de alterações nasce visível no estudo e no resultado (a sessão começa marcando
    * alterações) e depois segue esta marcação.
    */
-  definirAlteracoesPendentes(pendentes) {
-    this.alteracoesPendentes = Boolean(pendentes);
-    this.raiz?.querySelectorAll('#avisoAlteracoesEstudo').forEach((aviso) => {
-      aviso.hidden = !this.alteracoesPendentes;
+  setPendingChanges(pending) {
+    this.pendingChanges = Boolean(pending);
+    this.root?.querySelectorAll('#studyChangesNotice').forEach((notice) => {
+      notice.hidden = !this.pendingChanges;
     });
   }
 
-  desenhar() {
-    this.eventos.limpar();
-    this.seletorVoz?.destruir();
-    this.seletorVoz = null;
+  draw() {
+    this.events.clear();
+    this.voiceSelect?.destroy();
+    this.voiceSelect = null;
 
-    const conteudo = [this.htmlTexto, this.htmlConfiguracao, this.htmlEstudo, this.htmlResultado][
+    const content = [this.textHtml, this.settingsHtml, this.studyHtml, this.resultHtml][
       this.etapa
     ].call(this);
-    const subtitulo =
-      this.tipo === TIPOS.FRASES
+    const subtitle =
+      this.tipo === TYPES.SENTENCES
         ? 'Pratique frases completas ouvindo a pronúncia de cada uma.'
         : 'Pratique palavras em flashcards com pronúncia.';
     render(
-      this.raiz,
+      this.root,
       html`
-        <section class="tela">
-          <div class="cartao">
-            ${cabecalhoTela({
-              icone: this.tipo === TIPOS.FRASES ? '💬' : '📖',
+        <section class="screen">
+          <div class="card">
+            ${screenHeader({
+              icon: this.tipo === TYPES.SENTENCES ? '💬' : '📖',
               titulo: `Estudar ${this.nome}`,
-              subtitulo,
+              subtitle,
             })}
-            ${etapas(ETAPAS, this.etapa)}
+            ${steps(STEPS, this.etapa)}
           </div>
-          ${conteudo}
+          ${content}
         </section>
       `
     );
-    [this.ligarTexto, this.ligarConfiguracao, this.ligarEstudo, this.ligarResultado][
-      this.etapa
-    ].call(this);
+    [this.bindText, this.bindSettings, this.bindStudy, this.bindResult][this.etapa].call(this);
   }
 
-  irPara(etapa) {
-    this.etapa = etapa;
-    this.desenhar();
+  goTo(step) {
+    this.etapa = step;
+    this.draw();
   }
 
   // ---------------------------------------------------------------- Etapa 1: texto
 
-  htmlTexto() {
+  textHtml() {
     return html`
-      <div class="cartao">
-        <div class="campo">
-          <label class="campo__rotulo" for="textoEntrada">
-            ${this.tipo === TIPOS.PALAVRAS ? 'Cole suas palavras soltas' : 'Cole um texto com frases'}
+      <div class="card">
+        <div class="field">
+          <label class="field__label" for="textInput">
+            ${this.tipo === TYPES.WORDS ? 'Cole suas palavras soltas' : 'Cole um texto com frases'}
           </label>
           <textarea
-            id="textoEntrada"
+            id="textInput"
             class="input input--area"
             rows="10"
             placeholder="${
-              this.tipo === TIPOS.FRASES
+              this.tipo === TYPES.SENTENCES
                 ? 'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.'
                 : 'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.'
             }"
           >
 ${this.texto}</textarea
           >
-          <p class="campo__ajuda" id="contagemItens" aria-live="polite"></p>
+          <p class="field__help" id="itemCount" aria-live="polite"></p>
         </div>
-        <div class="acoes acoes--entre">
-          <div class="acoes">
-            <label class="btn btn--fantasma">
+        <div class="actions actions--between">
+          <div class="actions">
+            <label class="btn btn--ghost">
               📎 Abrir arquivo .txt
               <input
                 type="file"
-                id="arquivoTexto"
+                id="textFile"
                 accept=".txt,.md,.srt,.vtt,text/plain,text/vtt"
                 hidden
               />
             </label>
-            <button type="button" class="btn btn--fantasma" id="btnExemplo">✨ Usar exemplo</button>
+            <button type="button" class="btn btn--ghost" id="btnExample">✨ Usar exemplo</button>
           </div>
-          <button type="button" class="btn btn--primario btn--grande" id="btnContinuar" disabled>
+          <button type="button" class="btn btn--primary btn--large" id="btnContinue" disabled>
             Continuar →
           </button>
         </div>
-        <p class="texto-suave texto-pequeno">
-          Tem um PDF exportado pelo app? Use <a href="#/${ROTAS.REVISAR}">Revisar arquivo</a> para
+        <p class="text-soft text-small">
+          Tem um PDF exportado pelo app? Use <a href="#/${ROUTES.REVISAR}">Revisar arquivo</a> para
           retomar o estudo.
         </p>
       </div>
     `;
   }
 
-  ligarTexto() {
-    const area = $('#textoEntrada', this.raiz);
-    const contagem = $('#contagemItens', this.raiz);
-    const continuar = $('#btnContinuar', this.raiz);
+  bindText() {
+    const area = $('#textInput', this.root);
+    const count = $('#itemCount', this.root);
+    const resume = $('#btnContinue', this.root);
 
-    const atualizar = () => {
+    const update = () => {
       this.texto = area.value;
-      const total = this.extrair(this.texto).length;
-      continuar.disabled = total === 0;
-      contagem.textContent = this.texto.trim()
+      const total = this.extract(this.texto).length;
+      resume.disabled = total === 0;
+      count.textContent = this.texto.trim()
         ? total
-          ? `${total} ${total === 1 ? this.nomeSingular : this.nome} encontrada(s), sem repetições.`
-          : `Nenhuma ${this.nomeSingular} encontrada.`
+          ? `${total} ${total === 1 ? this.singularName : this.nome} encontrada(s), sem repetições.`
+          : `Nenhuma ${this.singularName} encontrada.`
         : '';
     };
-    let espera;
+    let wait;
     area.addEventListener('input', () => {
-      clearTimeout(espera);
-      espera = setTimeout(atualizar, 150);
+      clearTimeout(wait);
+      wait = setTimeout(update, 150);
     });
-    atualizar();
+    update();
     area.focus();
 
-    $('#btnExemplo', this.raiz).addEventListener('click', () => {
-      area.value = EXEMPLOS[this.tipo];
+    $('#btnExample', this.root).addEventListener('click', () => {
+      area.value = EXAMPLES[this.tipo];
       this.config.idioma = 'en-US';
-      atualizar();
+      update();
     });
 
-    $('#arquivoTexto', this.raiz).addEventListener('change', async (e) => {
-      const arquivo = e.target.files?.[0];
-      if (!arquivo) return;
-      const conteudo = await lerTextoDoArquivo(arquivo);
+    $('#textFile', this.root).addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const content = await readFileText(file);
       try {
-        area.value = /\.(?:srt|vtt)$/i.test(arquivo.name)
-          ? extrairTextoLegendas(conteudo)
-          : conteudo;
-      } catch (erro) {
-        toast.erro(erro.message);
+        area.value = /\.(?:srt|vtt)$/i.test(file.name) ? extractSubtitleText(content) : content;
+      } catch (error) {
+        toast.erro(error.message);
         return;
       }
-      atualizar();
+      update();
     });
 
-    continuar.addEventListener('click', () => {
-      this.itensDisponiveis = this.extrair(this.texto);
-      if (!this.itensDisponiveis.length) return;
-      this.config.quantidade = 0;
-      this.irPara(1);
+    resume.addEventListener('click', () => {
+      this.availableItems = this.extract(this.texto);
+      if (!this.availableItems.length) return;
+      this.config.amount = 0;
+      this.goTo(1);
     });
   }
 
   // ---------------------------------------------------------- Etapa 2: configuração
 
-  htmlConfiguracao() {
-    const total = this.itensDisponiveis.length;
-    const padrao = Math.min(total, LIMITES[this.tipo]);
-    if (!this.config.quantidade || this.config.quantidade > total) this.config.quantidade = padrao;
+  settingsHtml() {
+    const total = this.availableItems.length;
+    const fallback = Math.min(total, LIMITS[this.tipo]);
+    if (!this.config.amount || this.config.amount > total) this.config.amount = fallback;
     const c = this.config;
 
     return html`
-      ${this.material ? this.htmlOrigemMaterial() : ''}
-      <div class="cartao">
-        <div class="grade-2 grade-2--compacta">
-          ${seletorIdioma({ id: 'cfgIdioma', valor: c.idioma })}
-          <div class="campo">
-            <label class="campo__rotulo" for="cfgQuantidade"
-              >Quantidade: <strong id="cfgQuantidadeValor">${c.quantidade}</strong> de
+      ${this.material ? this.materialOriginHtml() : ''}
+      <div class="card">
+        <div class="grid-2 grid-2--compact">
+          ${languageSelect({ id: 'cfgLanguage', value: c.idioma })}
+          <div class="field">
+            <label class="field__label" for="cfgAmount"
+              >Quantidade: <strong id="cfgAmountValue">${c.amount}</strong> de
               ${total}</label
             >
             <input
               type="range"
-              id="cfgQuantidade"
-              class="faixa"
+              id="cfgAmount"
+              class="band"
               min="1"
               max="${total}"
               step="1"
-              value="${c.quantidade}"
+              value="${c.amount}"
               ${total === 1 ? html`disabled` : ''}
             />
           </div>
         </div>
-        <div class="resumo-sessao" id="resumoSessao"></div>
+        <div class="session-summary" id="sessionSummary"></div>
         ${
-          this.tipo === TIPOS.FRASES
-            ? html`<div class="campo">
-              ${alternador({
-                id: 'cfgEscutaAtiva',
-                rotulo: 'Escuta ativa',
-                ajuda: 'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.',
-                marcado: this.escutaAtiva,
+          this.tipo === TYPES.SENTENCES
+            ? html`<div class="field">
+              ${toggle({
+                id: 'cfgActiveListening',
+                label: 'Escuta ativa',
+                help: 'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.',
+                marked: this.activeListening,
               })}
               ${
-                this.escutaAtiva
-                  ? alternador({
+                this.activeListening
+                  ? toggle({
                       id: 'cfgShadowing',
-                      rotulo: 'Modo shadowing',
-                      ajuda:
-                        'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.',
-                      marcado: this.shadowingEscuta,
+                      label: 'Modo shadowing',
+                      help: 'Ouça sem ver a frase; ao terminar, você pode repetir, revelar ou continuar sem classificar.',
+                      marked: this.shadowingListening,
                     })
                   : ''
               }
-              ${alternador({
-                id: 'cfgDitado',
-                rotulo: 'Modo ditado',
-                ajuda: 'Ouça a frase, digite o que entendeu e compare com o original.',
-                marcado: this.modoDitado,
+              ${toggle({
+                id: 'cfgDictation',
+                label: 'Modo ditado',
+                help: 'Ouça a frase, digite o que entendeu e compare com o original.',
+                marked: this.dictationMode,
               })}
             </div>`
             : ''
         }
         ${
-          this.tipo === TIPOS.PALAVRAS
-            ? html`<div class="campo">
-              ${alternador({
+          this.tipo === TYPES.WORDS
+            ? html`<div class="field">
+              ${toggle({
                 id: 'cfgQuiz',
-                rotulo: 'Quiz de reconhecimento',
-                ajuda: this.quizDisponivel()
+                label: 'Quiz de reconhecimento',
+                help: this.quizAvailable()
                   ? 'Use os significados do arquivo; serão exibidas até quatro opções.'
                   : 'Para usar o quiz, adicione significados a pelo menos duas palavras.',
-                marcado: this.modoQuiz,
+                marked: this.quizMode,
               })}
               ${
-                this.modoQuiz
-                  ? segmentado({
+                this.quizMode
+                  ? segmented({
                       nome: 'cfgDirecaoQuiz',
-                      rotulo: 'Direção do quiz',
-                      valor: this.direcaoQuiz,
-                      opcoes: [
-                        { valor: 'palavra-significado', rotulo: 'Palavra → significado' },
-                        { valor: 'significado-palavra', rotulo: 'Significado → palavra' },
+                      label: 'Direção do quiz',
+                      value: this.quizDirection,
+                      options: [
+                        { value: 'palavra-significado', label: 'Palavra → significado' },
+                        { value: 'significado-palavra', label: 'Significado → palavra' },
                       ],
                     })
                   : ''
@@ -484,136 +453,136 @@ ${this.texto}</textarea
             </div>`
             : ''
         }
-        <details class="mais-opcoes">
-          <summary class="mais-opcoes__titulo">
+        <details class="more-options">
+          <summary class="more-options__title">
             ⚙️ Mais opções
-            <span class="texto-suave texto-pequeno">voz, repetição, velocidade, pausa e ordem</span>
+            <span class="text-soft text-small">voz, repetição, velocidade, pausa e ordem</span>
           </summary>
-          <div class="grade-2">
+          <div class="grid-2">
         <div>
-          <h3 class="secao__titulo">🔊 Áudio</h3>
-          ${seletorVoz({ id: 'cfgVoz' })}
-          ${alternador({
+          <h3 class="section__title">🔊 Áudio</h3>
+          ${voiceSelect({ id: 'cfgVoice' })}
+          ${toggle({
             id: 'cfgAudio',
-            rotulo: `Falar cada ${this.nomeSingular} automaticamente`,
-            ajuda: 'Você também pode ouvir a qualquer momento pelo botão 🔊.',
-            marcado: c.audioAutomatico,
+            label: `Falar cada ${this.singularName} automaticamente`,
+            help: 'Você também pode ouvir a qualquer momento pelo botão 🔊.',
+            marked: c.audioAutomatico,
           })}
-          ${segmentado({
+          ${segmented({
             nome: 'cfgRepeticoes',
-            rotulo: 'Repetir a pronúncia',
-            valor: c.repeticoes,
-            opcoes: [
-              { valor: 1, rotulo: '1×' },
-              { valor: 2, rotulo: '2×' },
-              { valor: 3, rotulo: '3×' },
+            label: 'Repetir a pronúncia',
+            value: c.repeticoes,
+            options: [
+              { value: 1, label: '1×' },
+              { value: 2, label: '2×' },
+              { value: 3, label: '3×' },
             ],
           })}
-          ${segmentado({
+          ${segmented({
             nome: 'cfgPausaRepeticao',
-            rotulo: 'Pausa entre repetições',
-            valor: c.pausaRepeticaoMs,
-            opcoes: [
-              { valor: 0, rotulo: '0 s' },
-              { valor: 450, rotulo: '0,45 s' },
-              { valor: 1000, rotulo: '1 s' },
-              { valor: 2000, rotulo: '2 s' },
+            label: 'Pausa entre repetições',
+            value: c.repetitionPauseMs,
+            options: [
+              { value: 0, label: '0 s' },
+              { value: 450, label: '0,45 s' },
+              { value: 1000, label: '1 s' },
+              { value: 2000, label: '2 s' },
             ],
           })}
-          ${controleVelocidade({ id: 'cfgVelocidade', valor: c.velocidade })}
+          ${speedControl({ id: 'cfgSpeed', value: c.velocidade })}
         </div>
 
         <div>
-          <h3 class="secao__titulo">⏱️ Sessão</h3>
-          <div class="campo">
-            <label class="campo__rotulo" for="cfgTempo">Pausa entre ${this.nome} (segundos)</label>
-            <div class="campo__linha">
+          <h3 class="section__title">⏱️ Sessão</h3>
+          <div class="field">
+            <label class="field__label" for="cfgPause">Pausa entre ${this.nome} (segundos)</label>
+            <div class="field__line">
               <input
                 type="number"
-                id="cfgTempo"
-                class="input input--curto"
-                min="${TEMPO_MINIMO}"
-                max="${TEMPO_MAXIMO}"
+                id="cfgPause"
+                class="input input--short"
+                min="${MIN_PAUSE}"
+                max="${MAX_PAUSE}"
                 step="0.5"
                 value="${c.tempo}"
                 inputmode="decimal"
               />
               <div class="chips">
                 ${[1, 2, 3, 5].map(
-                  (s) => html`<button type="button" class="chip" data-tempo="${s}">${s}s</button>`
+                  (s) => html`<button type="button" class="chip" data-pause="${s}">${s}s</button>`
                 )}
               </div>
             </div>
-            <p class="campo__ajuda">
+            <p class="field__help">
               Com o áudio ligado, a pausa começa depois que a pronúncia termina.
             </p>
           </div>
-          ${alternador({
-            id: 'cfgEmbaralhar',
-            rotulo: 'Ordem aleatória',
-            ajuda: 'Embaralhar ajuda a memorizar sem depender da sequência.',
-            marcado: c.embaralhar,
+          ${toggle({
+            id: 'cfgShuffle',
+            label: 'Ordem aleatória',
+            help: 'Embaralhar ajuda a memorizar sem depender da sequência.',
+            marked: c.embaralhar,
           })}
         </div>
           </div>
         </details>
       </div>
 
-      <div class="cartao acoes acoes--entre">
-        <button type="button" class="btn btn--fantasma" id="btnVoltarTexto">
+      <div class="card actions actions--between">
+        <button type="button" class="btn btn--ghost" id="btnBackText">
           ← ${this.material ? 'Voltar' : 'Editar texto'}
         </button>
         ${
-          this.retomada
-            ? html`<button type="button" class="btn btn--primario btn--grande" id="btnRetomar">
-                ▶ Continuar de onde parou (${this.retomada.indiceAtual + 1} de
-                ${this.retomada.itens.length})
+          this.resumeState
+            ? html`<button type="button" class="btn btn--primary btn--large" id="btnResume">
+                ▶ Continuar de onde parou (${this.resumeState.indiceAtual + 1} de
+                ${this.resumeState.itens.length})
               </button>`
             : ''
         }
-        <button type="button" class="btn btn--sucesso btn--grande" id="btnIniciar">
+        <button type="button" class="btn btn--success btn--large" id="btnStart">
           ▶ Iniciar estudo
         </button>
       </div>
     `;
   }
 
-  htmlOrigemMaterial() {
-    const status = statusRevisao(this.material.revisao);
+  materialOriginHtml() {
+    const status = reviewStatus(this.material.revisao);
     return html`
-      <div class="cartao cartao--info">
+      <div class="card card--info">
         <p>
-          <strong>📄 ${this.material.titulo}</strong> — ${this.itensDisponiveis.length} ${this.nome}
+          <strong>📄 ${this.material.titulo}</strong> — ${this.availableItems.length} ${this.nome}
         </p>
-        ${this.material.revisao ? html`<p>${seloRevisao(status)}</p>` : ''}
+        ${this.material.revisao ? html`<p>${reviewBadge(status)}</p>` : ''}
       </div>
     `;
   }
 
-  ligarConfiguracao() {
-    const r = this.raiz;
+  bindSettings() {
+    const r = this.root;
     const c = this.config;
-    const total = this.itensDisponiveis.length;
+    const total = this.availableItems.length;
 
-    const resumo = () => {
-      const segundosPorItem =
+    const summary = () => {
+      const secondsPerItem =
         c.tempo +
         (c.audioAutomatico
-          ? ((this.tipo === TIPOS.FRASES ? 2.5 : 1) * c.repeticoes) / c.velocidade +
-            (c.pausaRepeticaoMs * Math.max(0, c.repeticoes - 1)) / 1000
+          ? ((this.tipo === TYPES.SENTENCES ? 2.5 : 1) * c.repeticoes) / c.velocidade +
+            (c.repetitionPauseMs * Math.max(0, c.repeticoes - 1)) / 1000
           : 0);
-      $('#resumoSessao', r).textContent =
-        `≈ ${formatarDuracao(c.quantidade * segundosPorItem)} para ${c.quantidade} ${this.nome}`;
+      $('#sessionSummary', r).textContent =
+        `≈ ${formatDuration(c.amount * secondsPerItem)} para ${c.amount} ${this.nome}`;
     };
 
-    $('#cfgIdioma', r).addEventListener('change', (e) => {
+    $('#cfgLanguage', r).addEventListener('change', (e) => {
       c.idioma = e.target.value;
       settings.set('idiomaOrigem', c.idioma);
-      this.seletorVoz.atualizar();
+      this.voiceSelect.update();
     });
-    this.seletorVoz = conectarSeletorVoz(
+    this.voiceSelect = bindVoiceSelect(
       r,
-      'cfgVoz',
+      'cfgVoice',
       () => c.idioma,
       () => c.velocidade
     );
@@ -621,275 +590,277 @@ ${this.texto}</textarea
     $('#cfgAudio', r).addEventListener('change', (e) => {
       c.audioAutomatico = e.target.checked;
       settings.set('audioAutomatico', c.audioAutomatico);
-      resumo();
+      summary();
     });
-    if (this.tipo === TIPOS.FRASES) {
-      $('#cfgEscutaAtiva', r).addEventListener('change', (e) => {
-        this.escutaAtiva = e.target.checked;
-        if (this.escutaAtiva) this.modoDitado = false;
-        else this.shadowingEscuta = false;
-        this.desenhar();
+    if (this.tipo === TYPES.SENTENCES) {
+      $('#cfgActiveListening', r).addEventListener('change', (e) => {
+        this.activeListening = e.target.checked;
+        if (this.activeListening) this.dictationMode = false;
+        else this.shadowingListening = false;
+        this.draw();
       });
-      $('#cfgDitado', r).addEventListener('change', (e) => {
-        this.modoDitado = e.target.checked;
-        if (this.modoDitado) {
-          this.escutaAtiva = false;
-          this.shadowingEscuta = false;
+      $('#cfgDictation', r).addEventListener('change', (e) => {
+        this.dictationMode = e.target.checked;
+        if (this.dictationMode) {
+          this.activeListening = false;
+          this.shadowingListening = false;
         }
-        this.desenhar();
+        this.draw();
       });
     }
-    if (this.tipo === TIPOS.PALAVRAS) {
-      $('#cfgQuiz', r).disabled = !this.quizDisponivel();
+    if (this.tipo === TYPES.WORDS) {
+      $('#cfgQuiz', r).disabled = !this.quizAvailable();
       $('#cfgQuiz', r).addEventListener('change', (e) => {
-        this.modoQuiz = e.target.checked;
-        this.desenhar();
+        this.quizMode = e.target.checked;
+        this.draw();
       });
       r.querySelectorAll('input[name="cfgDirecaoQuiz"]').forEach((input) =>
         input.addEventListener('change', () => {
-          this.direcaoQuiz = valorSegmentado(r, 'cfgDirecaoQuiz');
+          this.quizDirection = segmentedValue(r, 'cfgDirecaoQuiz');
         })
       );
     }
-    if (this.tipo === TIPOS.FRASES) {
+    if (this.tipo === TYPES.SENTENCES) {
       $('#cfgShadowing', r)?.addEventListener('change', (e) => {
-        this.shadowingEscuta = e.target.checked;
+        this.shadowingListening = e.target.checked;
       });
     }
     r.querySelectorAll('input[name="cfgRepeticoes"]').forEach((input) =>
       input.addEventListener('change', () => {
-        c.repeticoes = Number(valorSegmentado(r, 'cfgRepeticoes'));
+        c.repeticoes = Number(segmentedValue(r, 'cfgRepeticoes'));
         settings.set('repeticoes', c.repeticoes);
-        resumo();
+        summary();
       })
     );
     r.querySelectorAll('input[name="cfgPausaRepeticao"]').forEach((input) =>
       input.addEventListener('change', () => {
-        c.pausaRepeticaoMs = Number(valorSegmentado(r, 'cfgPausaRepeticao')) || 0;
-        resumo();
+        c.repetitionPauseMs = Number(segmentedValue(r, 'cfgPausaRepeticao')) || 0;
+        summary();
       })
     );
-    conectarVelocidade(r, 'cfgVelocidade', (v) => {
+    bindSpeed(r, 'cfgSpeed', (v) => {
       c.velocidade = v;
       settings.set('velocidadeFala', v);
-      resumo();
+      summary();
     });
 
-    const tempo = $('#cfgTempo', r);
-    const definirTempo = (valor) => {
-      const v = limitar(Number(valor), TEMPO_MINIMO, TEMPO_MAXIMO);
+    const pause = $('#cfgPause', r);
+    const setPause = (value) => {
+      const v = clamp(Number(value), MIN_PAUSE, MAX_PAUSE);
       if (!Number.isFinite(v)) return;
       c.tempo = v;
-      tempo.value = String(v);
-      settings.setTempo(this.tipo, v);
-      resumo();
+      pause.value = String(v);
+      settings.setPause(this.tipo, v);
+      summary();
     };
-    tempo.addEventListener('change', () => definirTempo(tempo.value || this.config.tempo));
-    r.querySelectorAll('[data-tempo]').forEach((chip) =>
-      chip.addEventListener('click', () => definirTempo(chip.dataset.tempo))
+    pause.addEventListener('change', () => setPause(pause.value || this.config.tempo));
+    r.querySelectorAll('[data-pause]').forEach((chip) =>
+      chip.addEventListener('click', () => setPause(chip.dataset.pause))
     );
 
-    const quantidade = $('#cfgQuantidade', r);
-    quantidade.addEventListener('input', () => {
-      c.quantidade = limitar(Number(quantidade.value), 1, total);
-      $('#cfgQuantidadeValor', r).textContent = String(c.quantidade);
-      resumo();
+    const amount = $('#cfgAmount', r);
+    amount.addEventListener('input', () => {
+      c.amount = clamp(Number(amount.value), 1, total);
+      $('#cfgAmountValue', r).textContent = String(c.amount);
+      summary();
     });
 
-    $('#cfgEmbaralhar', r).addEventListener('change', (e) => {
+    $('#cfgShuffle', r).addEventListener('change', (e) => {
       c.embaralhar = e.target.checked;
       settings.set('embaralhar', c.embaralhar);
     });
 
-    $('#btnVoltarTexto', r).addEventListener('click', () => {
-      if (this.material) navegar(ROTAS.REVISAR);
-      else this.irPara(0);
+    $('#btnBackText', r).addEventListener('click', () => {
+      if (this.material) navigate(ROUTES.REVISAR);
+      else this.goTo(0);
     });
-    $('#btnIniciar', r).addEventListener('click', () => {
-      speaker.desbloquear();
-      this.iniciarSessao();
+    $('#btnStart', r).addEventListener('click', () => {
+      speaker.unlock();
+      this.startSession();
     });
-    $('#btnRetomar', r)?.addEventListener('click', () => {
-      speaker.desbloquear();
-      const retomada = this.retomada;
-      this.retomada = null;
-      this.iniciarSessao(retomada.itens, retomada);
+    $('#btnResume', r)?.addEventListener('click', () => {
+      speaker.unlock();
+      const resumeState = this.resumeState;
+      this.resumeState = null;
+      this.startSession(resumeState.itens, resumeState);
     });
-    resumo();
+    summary();
   }
 
   // ------------------------------------------------------------- Etapa 3: estudo
 
   /**
-   * @param {string[]} [itens] lista pronta (estudar de novo ou continuar)
-   * @param {object} [retomada] estado salvo: continua do item em que parou
+   * @param {string[]} [items] lista pronta (estudar de novo ou continuar)
+   * @param {object} [resumeState] estado salvo: continua do item em que parou
    */
-  iniciarSessao(itens, retomada) {
+  startSession(items, resumeState) {
     const c = this.config;
-    this.definirAlteracoesPendentes(true);
+    this.setPendingChanges(true);
     this.marcacoesEscuta.clear();
-    retomada?.marcacoesEscuta?.forEach(({ indice, marcacao }) =>
-      this.marcacoesEscuta.set(indice, marcacao)
+    resumeState?.marcacoesEscuta?.forEach(({ indice: index, marcacao: mark }) =>
+      this.marcacoesEscuta.set(index, mark)
     );
-    let lista = itens;
-    if (!lista) {
-      lista = c.embaralhar
-        ? amostra(this.itensDisponiveis, c.quantidade)
-        : this.itensDisponiveis.slice(0, c.quantidade);
-      if (c.embaralhar) lista = embaralhar(lista);
+    let list = items;
+    if (!list) {
+      list = c.embaralhar
+        ? sample(this.availableItems, c.amount)
+        : this.availableItems.slice(0, c.amount);
+      if (c.embaralhar) list = shuffle(list);
     }
-    if (this.modoQuiz) {
-      lista = lista.filter((item) => this.significadosPorItem.get(item)?.trim());
-      if (!lista.length) {
+    if (this.quizMode) {
+      list = list.filter((item) => this.meaningsByItem.get(item)?.trim());
+      if (!list.length) {
         toast.aviso('Nenhuma palavra selecionada tem significado para o quiz.');
         return;
       }
     }
-    this.ditadoResolvido = false;
-    this.quizResolvido = false;
+    this.dictationSolved = false;
+    this.quizSolved = false;
 
     this.sessao = new StudySession({
-      itens: lista,
-      intervaloMs: c.tempo * 1000,
-      falar: (item, signal) =>
-        !this.escutaAtiva && c.audioAutomatico ? this.pronunciar(item, signal) : Promise.resolve(),
-      aoMostrar: (item, indice, total) => this.mostrarItem(item, indice, total),
-      aoMudarEstado: (estado) => this.atualizarEstado(estado),
-      aguardarAvancoManual: this.escutaAtiva || this.modoDitado || this.modoQuiz,
-      aoConcluir: () => {
-        this.atualizarRevisao();
-        this.irPara(3);
+      itens: list,
+      intervalMs: c.tempo * 1000,
+      speak: (item, signal) =>
+        !this.activeListening && c.audioAutomatico
+          ? this.pronounce(item, signal)
+          : Promise.resolve(),
+      onShow: (item, index, total) => this.showItem(item, index, total),
+      onStateChange: (state) => this.updateState(state),
+      waitForManualAdvance: this.activeListening || this.dictationMode || this.quizMode,
+      onFinish: () => {
+        this.updateReview();
+        this.goTo(3);
       },
     });
-    if (retomada) {
-      retomada.vistos?.forEach((indice) => this.sessao.vistos.add(indice));
-      this.sessao.segundosAtivos = retomada.segundosAtivos || 0;
+    if (resumeState) {
+      resumeState.vistos?.forEach((index) => this.sessao.vistos.add(index));
+      this.sessao.segundosAtivos = resumeState.segundosAtivos || 0;
     }
-    this.irPara(2);
-    this.sessao.iniciar(retomada?.indiceAtual ?? 0);
+    this.goTo(2);
+    this.sessao.iniciar(resumeState?.indiceAtual ?? 0);
   }
 
-  async pronunciar(item, signal) {
+  async pronounce(item, signal) {
     const c = this.config;
     for (let i = 0; i < c.repeticoes; i++) {
       if (signal?.aborted) return false;
-      const falou = await speaker.falar(item, {
+      const spoke = await speaker.speak(item, {
         idioma: c.idioma,
         velocidade: c.velocidade,
         signal,
       });
-      if (!falou) {
-        if (!signal?.aborted && !this.avisoVozExibido) {
-          this.avisoVozExibido = true;
+      if (!spoke) {
+        if (!signal?.aborted && !this.voiceNoticeShown) {
+          this.voiceNoticeShown = true;
           toast.aviso('Não há uma voz compatível com este idioma neste dispositivo.');
         }
         return false;
       }
-      if (i < c.repeticoes - 1 && !(await esperar(c.pausaRepeticaoMs, signal))) return false;
+      if (i < c.repeticoes - 1 && !(await wait(c.repetitionPauseMs, signal))) return false;
     }
     return true;
   }
 
-  async ouvirFraseAtiva() {
-    if (!this.escutaAtiva || !this.sessao) return;
-    const botao = $('#btnOuvir', this.raiz);
-    botao.disabled = true;
-    this.controleEscuta?.abort();
-    const controle = new AbortController();
-    this.controleEscuta = controle;
+  async listenActiveSentence() {
+    if (!this.activeListening || !this.sessao) return;
+    const button = $('#btnListen', this.root);
+    button.disabled = true;
+    this.listeningControl?.abort();
+    const control = new AbortController();
+    this.listeningControl = control;
     try {
-      speaker.desbloquear();
-      const ouvida = await this.pronunciar(this.sessao.itemAtual, controle.signal);
-      if (!botao.isConnected || controle.signal.aborted) return;
-      this.escutaProntaParaRevelar = true;
-      $('#btnRevelar', this.raiz).disabled = false;
-      $('#escutaAtivaStatus', this.raiz).textContent = ouvida
-        ? this.shadowingEscuta
+      speaker.unlock();
+      const heard = await this.pronounce(this.sessao.currentItem, control.signal);
+      if (!button.isConnected || control.signal.aborted) return;
+      this.listeningReadyToReveal = true;
+      $('#btnReveal', this.root).disabled = false;
+      $('#activeListeningStatus', this.root).textContent = heard
+        ? this.shadowingListening
           ? 'Áudio concluído. Repita em voz alta ou revele a frase quando quiser.'
           : 'Áudio concluído. Revele a frase quando quiser.'
         : 'Não foi possível reproduzir o áudio. Você pode revelar a frase ou verificar a voz selecionada.';
-    } catch (erro) {
-      if (!controle.signal.aborted) {
-        toast.erro(`Não foi possível reproduzir a frase: ${erro.message}`);
+    } catch (error) {
+      if (!control.signal.aborted) {
+        toast.erro(`Não foi possível reproduzir a frase: ${error.message}`);
       }
     } finally {
-      if (botao.isConnected) {
-        botao.disabled = false;
-        if (this.escutaProntaParaRevelar) {
-          botao.textContent = `🔁 Ouvir novamente ${IDIOMAS[this.config.idioma]?.bandeira || ''}`;
+      if (button.isConnected) {
+        button.disabled = false;
+        if (this.listeningReadyToReveal) {
+          button.textContent = `🔁 Ouvir novamente ${LANGUAGES[this.config.idioma]?.flag || ''}`;
         }
       }
-      if (this.controleEscuta === controle) this.controleEscuta = null;
+      if (this.listeningControl === control) this.listeningControl = null;
     }
   }
 
-  marcarEscuta(marcacao) {
-    if (!this.escutaAtiva || !this.escutaRevelada || !this.sessao) return;
-    this.marcacoesEscuta.set(this.sessao.indice, valorMarcacaoEscuta(marcacao));
-    this.definirAlteracoesPendentes(true);
+  markListening(mark) {
+    if (!this.activeListening || !this.listeningRevealed || !this.sessao) return;
+    this.marcacoesEscuta.set(this.sessao.indice, listeningMarkValue(mark));
+    this.setPendingChanges(true);
     this.sessao.proximo();
   }
 
-  itensMarcadosEscuta(marcacao) {
+  listeningMarkedItems(mark) {
     if (!this.sessao) return [];
-    return itensComMarcacao(this.sessao.itens, this.marcacoesEscuta, marcacao);
+    return markedItems(this.sessao.itens, this.marcacoesEscuta, mark);
   }
 
-  htmlEstudo() {
+  studyHtml() {
     const s = this.sessao;
     return html`
-      <div class="cartao estudo">
+      <div class="card study">
         <p
-          class="campo__ajuda campo__ajuda--aviso"
-          id="avisoAlteracoesEstudo"
+          class="field__help field__help--notice"
+          id="studyChangesNotice"
           role="status"
         >
           O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
           para guardá-lo no arquivo.
         </p>
-        <div class="estudo__topo">
-          <span id="estudoContador" class="estudo__contador"
-            >${this.nomeSingular} 1 de ${s.total}</span
+        <div class="study__top">
+          <span id="studyCounter" class="study__counter"
+            >${this.singularName} 1 de ${s.total}</span
           >
-          <span id="estudoEstado" class="selo selo--neutro">Preparando…</span>
+          <span id="studyState" class="badge badge--neutral">Preparando…</span>
         </div>
         <div
-          class="barra"
+          class="bar"
           role="progressbar"
           aria-label="Progresso do estudo"
           aria-valuemin="0"
           aria-valuemax="${s.total}"
-          id="estudoBarra"
+          id="studyBar"
         >
-          <div class="barra__preenchimento" id="estudoBarraValor"></div>
+          <div class="bar__fill" id="studyBarValue"></div>
         </div>
 
-        <div class="flashcard ${this.tipo === TIPOS.FRASES ? 'flashcard--frase' : ''}">
-          <p class="flashcard__texto" id="flashcardTexto" aria-live="polite"></p>
+        <div class="flashcard ${this.tipo === TYPES.SENTENCES ? 'flashcard--sentence' : ''}">
+          <p class="flashcard__text" id="flashcardText" aria-live="polite"></p>
           ${
-            this.tipo === TIPOS.PALAVRAS && this.contextosPorItem.size
-              ? html`<p class="flashcard__contexto" id="flashcardContexto" hidden></p>`
+            this.tipo === TYPES.WORDS && this.contextsByItem.size
+              ? html`<p class="flashcard__context" id="flashcardContext" hidden></p>`
               : ''
           }
-          <button type="button" class="btn btn--claro" id="btnOuvir" title="Ouvir (Enter)">
-            🔊 Ouvir ${IDIOMAS[this.config.idioma]?.bandeira || ''}
+          <button type="button" class="btn btn--light" id="btnListen" title="Ouvir (Enter)">
+            🔊 Ouvir ${LANGUAGES[this.config.idioma]?.flag || ''}
           </button>
           ${
-            this.escutaAtiva
+            this.activeListening
               ? html`
-                <button type="button" class="btn btn--claro" id="btnRevelar" disabled>
+                <button type="button" class="btn btn--light" id="btnReveal" disabled>
                   Revelar frase
                 </button>
-                <div class="escuta-ativa__marcacoes" id="escutaAtivaMarcacoes" hidden>
-                  <p id="escutaAtivaStatus" aria-live="polite"></p>
-                  <div class="acoes acoes--centro">
-                    <button type="button" class="btn btn--sucesso" data-escuta="entendi">
+                <div class="active-listening__marks" id="activeListeningMarks" hidden>
+                  <p id="activeListeningStatus" aria-live="polite"></p>
+                  <div class="actions actions--center">
+                    <button type="button" class="btn btn--success" data-listening="entendi">
                       Entendi
                     </button>
-                    <button type="button" class="btn btn--secundario" data-escuta="revisar">
+                    <button type="button" class="btn btn--secondary" data-listening="revisar">
                       Preciso revisar
                     </button>
-                    <button type="button" class="btn btn--fantasma" data-escuta="pular">
+                    <button type="button" class="btn btn--ghost" data-listening="pular">
                       Continuar sem classificar
                     </button>
                   </div>
@@ -898,33 +869,33 @@ ${this.texto}</textarea
               : ''
           }
           ${
-            this.modoDitado
+            this.dictationMode
               ? html`
-                <div class="ditado-pratica" id="ditadoPratica">
+                <div class="dictation-practice" id="dictationPractice">
                   <p>Ouça a frase e digite o que entendeu.</p>
-                  <label class="campo__rotulo" for="ditadoResposta">Sua resposta</label>
-                  <textarea id="ditadoResposta" class="input input--area" rows="3"></textarea>
-                  <div class="acoes acoes--centro">
-                    <button type="button" class="btn btn--secundario" id="btnVerificarDitado">
+                  <label class="field__label" for="dictationAnswer">Sua resposta</label>
+                  <textarea id="dictationAnswer" class="input input--area" rows="3"></textarea>
+                  <div class="actions actions--center">
+                    <button type="button" class="btn btn--secondary" id="btnCheckDictation">
                       Comparar
                     </button>
-                    <button type="button" class="btn btn--fantasma" id="btnRevelarDitado">
+                    <button type="button" class="btn btn--ghost" id="btnRevealDictation">
                       Revelar resposta
                     </button>
                   </div>
-                  <div id="ditadoFeedback" aria-live="polite"></div>
+                  <div id="dictationFeedback" aria-live="polite"></div>
                 </div>
               `
               : ''
           }
           ${
-            this.modoQuiz
+            this.quizMode
               ? html`
-                <div class="quiz-pratica" id="quizPratica">
-                  <p id="quizPergunta"></p>
+                <div class="quiz-practice" id="quizPractice">
+                  <p id="quizQuestion"></p>
                   <div
-                    class="quiz-pratica__opcoes"
-                    id="quizOpcoes"
+                    class="quiz-practice__options"
+                    id="quizOptions"
                     role="group"
                     aria-label="Opções de resposta"
                   ></div>
@@ -935,11 +906,11 @@ ${this.texto}</textarea
           }
         </div>
 
-        <div class="controles" role="group" aria-label="Controles do estudo">
+        <div class="controls" role="group" aria-label="Controles do estudo">
           <button
             type="button"
-            class="btn btn--secundario btn--redondo"
-            id="btnAnterior"
+            class="btn btn--secondary btn--round"
+            id="btnPrevious"
             title="Anterior (←)"
             aria-label="Anterior"
           >
@@ -947,8 +918,8 @@ ${this.texto}</textarea
           </button>
           <button
             type="button"
-            class="btn btn--primario btn--redondo btn--grande"
-            id="btnPausar"
+            class="btn btn--primary btn--round btn--large"
+            id="btnPause"
             title="Pausar (Espaço)"
             aria-label="Pausar"
           >
@@ -956,8 +927,8 @@ ${this.texto}</textarea
           </button>
           <button
             type="button"
-            class="btn btn--secundario btn--redondo"
-            id="btnProximo"
+            class="btn btn--secondary btn--round"
+            id="btnNext"
             title="Próximo (→)"
             aria-label="Próximo"
           >
@@ -965,8 +936,8 @@ ${this.texto}</textarea
           </button>
           <button
             type="button"
-            class="btn btn--perigo-suave btn--redondo"
-            id="btnEncerrar"
+            class="btn btn--danger-soft btn--round"
+            id="btnEnd"
             title="Encerrar (Esc)"
             aria-label="Encerrar"
           >
@@ -974,19 +945,19 @@ ${this.texto}</textarea
           </button>
         </div>
 
-        <div class="estudo__ajustes">
-          ${controleVelocidade({ id: 'estVelocidade', valor: this.config.velocidade })}
+        <div class="study__settings">
+          ${speedControl({ id: 'studySpeed', value: this.config.velocidade })}
           ${
-            this.escutaAtiva
+            this.activeListening
               ? ''
-              : alternador({
-                  id: 'estAudio',
-                  rotulo: 'Áudio automático',
-                  marcado: this.config.audioAutomatico,
+              : toggle({
+                  id: 'studyAudio',
+                  label: 'Áudio automático',
+                  marked: this.config.audioAutomatico,
                 })
           }
         </div>
-        <p class="atalhos" aria-hidden="true">
+        <p class="shortcuts" aria-hidden="true">
           <kbd>Espaço</kbd> pausar · <kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>Enter</kbd> ouvir ·
           <kbd>Esc</kbd> encerrar
         </p>
@@ -994,494 +965,493 @@ ${this.texto}</textarea
     `;
   }
 
-  ligarEstudo() {
-    const r = this.raiz;
+  bindStudy() {
+    const r = this.root;
     const s = this.sessao;
-    $('#btnAnterior', r).addEventListener('click', () => s.anterior());
-    $('#btnProximo', r).addEventListener('click', () => this.avancarEstudo());
-    $('#btnPausar', r).addEventListener('click', () => {
-      if (s.estado === ESTADOS_SESSAO.RODANDO) this.controleEscuta?.abort();
+    $('#btnPrevious', r).addEventListener('click', () => s.anterior());
+    $('#btnNext', r).addEventListener('click', () => this.advanceStudy());
+    $('#btnPause', r).addEventListener('click', () => {
+      if (s.state === SESSION_STATES.RUNNING) this.listeningControl?.abort();
       s.alternar();
     });
-    $('#btnEncerrar', r).addEventListener('click', () => this.encerrarSessao());
-    $('#btnOuvir', r).addEventListener('click', () => {
-      if (this.escutaAtiva) this.ouvirFraseAtiva();
+    $('#btnEnd', r).addEventListener('click', () => this.endSession());
+    $('#btnListen', r).addEventListener('click', () => {
+      if (this.activeListening) this.listenActiveSentence();
       else {
-        speaker.desbloquear();
-        this.pronunciar(s.itemAtual);
+        speaker.unlock();
+        this.pronounce(s.currentItem);
       }
     });
-    if (this.escutaAtiva) {
-      $('#btnRevelar', r).addEventListener('click', () => {
-        if (!this.escutaProntaParaRevelar) return;
-        this.escutaRevelada = true;
-        this.instrucaoCartao = null;
-        $('#flashcardTexto', r).textContent = s.itemAtual;
-        $('#escutaAtivaMarcacoes', r).hidden = false;
-        $('#escutaAtivaMarcacoes [data-escuta="entendi"]', r).focus();
-        $('#btnRevelar', r).setAttribute('aria-expanded', 'true');
-        $('#escutaAtivaStatus', r).textContent = 'Marque sua compreensão para continuar.';
-        $('#btnRevelar', r).disabled = true;
+    if (this.activeListening) {
+      $('#btnReveal', r).addEventListener('click', () => {
+        if (!this.listeningReadyToReveal) return;
+        this.listeningRevealed = true;
+        this.cardInstruction = null;
+        $('#flashcardText', r).textContent = s.currentItem;
+        $('#activeListeningMarks', r).hidden = false;
+        $('#activeListeningMarks [data-listening="entendi"]', r).focus();
+        $('#btnReveal', r).setAttribute('aria-expanded', 'true');
+        $('#activeListeningStatus', r).textContent = 'Marque sua compreensão para continuar.';
+        $('#btnReveal', r).disabled = true;
       });
-      $('#escutaAtivaMarcacoes', r).addEventListener('click', (e) => {
-        const botao = e.target.closest('[data-escuta]');
-        if (botao) this.marcarEscuta(botao.dataset.escuta);
-      });
-    }
-    if (this.modoDitado) {
-      $('#btnVerificarDitado', r).addEventListener('click', () => this.verificarDitado());
-      $('#btnRevelarDitado', r).addEventListener('click', () => this.revelarDitado());
-    }
-    if (this.modoQuiz) {
-      $('#quizOpcoes', r).addEventListener('click', (e) => {
-        const botao = e.target.closest('[data-quiz-opcao]');
-        if (botao) this.responderQuiz(Number(botao.dataset.quizOpcao));
+      $('#activeListeningMarks', r).addEventListener('click', (e) => {
+        const button = e.target.closest('[data-listening]');
+        if (button) this.markListening(button.dataset.listening);
       });
     }
-    conectarVelocidade(r, 'estVelocidade', (v) => {
+    if (this.dictationMode) {
+      $('#btnCheckDictation', r).addEventListener('click', () => this.checkDictation());
+      $('#btnRevealDictation', r).addEventListener('click', () => this.revealDictation());
+    }
+    if (this.quizMode) {
+      $('#quizOptions', r).addEventListener('click', (e) => {
+        const button = e.target.closest('[data-quiz-option]');
+        if (button) this.answerQuiz(Number(button.dataset.quizOption));
+      });
+    }
+    bindSpeed(r, 'studySpeed', (v) => {
       this.config.velocidade = v;
       settings.set('velocidadeFala', v);
     });
-    if (!this.escutaAtiva) {
-      $('#estAudio', r).addEventListener('change', (e) => {
+    if (!this.activeListening) {
+      $('#studyAudio', r).addEventListener('change', (e) => {
         this.config.audioAutomatico = e.target.checked;
         settings.set('audioAutomatico', e.target.checked);
-        if (!e.target.checked) speaker.cancelar();
+        if (!e.target.checked) speaker.cancel();
       });
     }
 
-    this.eventos.on(document, 'keydown', (e) => {
+    this.events.on(document, 'keydown', (e) => {
       if (e.target.closest?.('input, textarea, select') || e.altKey || e.ctrlKey || e.metaKey)
         return;
-      const acoes = {
+      const actions = {
         ' ': () => s.alternar(),
-        ArrowRight: () => this.avancarEstudo(),
+        ArrowRight: () => this.advanceStudy(),
         ArrowLeft: () => s.anterior(),
-        Enter: () => (this.escutaAtiva ? this.ouvirFraseAtiva() : this.pronunciar(s.itemAtual)),
-        Escape: () => this.encerrarSessao(),
+        Enter: () =>
+          this.activeListening ? this.listenActiveSentence() : this.pronounce(s.currentItem),
+        Escape: () => this.endSession(),
       };
-      const acao = acoes[e.key];
-      if (acao && !(e.key === 'Enter' && e.target.closest?.('button'))) {
+      const action = actions[e.key];
+      if (action && !(e.key === 'Enter' && e.target.closest?.('button'))) {
         e.preventDefault();
-        acao();
+        action();
       }
     });
 
-    this.eventos.on(document, 'idioma-interface-alterado', (e) =>
-      this.mostrarInstrucaoCartao(this.instrucaoCartao, e.detail.idioma)
+    this.events.on(document, 'idioma-interface-alterado', (e) =>
+      this.showCardInstruction(this.cardInstruction, e.detail.idioma)
     );
 
-    if (s.vistos.size) this.mostrarItem(s.itemAtual, s.indice, s.total);
-    this.atualizarEstado(s.estado);
+    if (s.vistos.size) this.showItem(s.currentItem, s.indice, s.total);
+    this.updateState(s.state);
   }
 
-  mostrarItem(item, indice, total) {
-    this.controleEscuta?.abort();
-    const texto = $('#flashcardTexto', this.raiz);
-    if (!texto) return;
-    texto.hidden = this.modoQuiz;
-    this.mostrarInstrucaoCartao(this.modoDitado ? 'Ouça a frase e digite o que entendeu.' : null);
-    if (!this.instrucaoCartao) {
-      texto.textContent =
-        this.tipo === TIPOS.PALAVRAS ? item.toLocaleUpperCase(this.config.idioma) : item;
+  showItem(item, index, total) {
+    this.listeningControl?.abort();
+    const text = $('#flashcardText', this.root);
+    if (!text) return;
+    text.hidden = this.quizMode;
+    this.showCardInstruction(this.dictationMode ? 'Ouça a frase e digite o que entendeu.' : null);
+    if (!this.cardInstruction) {
+      text.textContent =
+        this.tipo === TYPES.WORDS ? item.toLocaleUpperCase(this.config.idioma) : item;
     }
-    texto.dataset.tamanho =
+    text.dataset.size =
       item.length > 120 ? 'pp' : item.length > 60 ? 'p' : item.length > 14 ? 'm' : 'g';
-    texto.classList.remove('flashcard__texto--entrada');
-    void texto.offsetWidth; // reinicia a animação
-    texto.classList.add('flashcard__texto--entrada');
-    const contexto = $('#flashcardContexto', this.raiz);
-    if (contexto) {
-      contexto.textContent = this.contextosPorItem.get(item) || '';
-      contexto.hidden = !contexto.textContent;
+    text.classList.remove('flashcard__text--input');
+    void text.offsetWidth; // reinicia a animação
+    text.classList.add('flashcard__text--input');
+    const context = $('#flashcardContext', this.root);
+    if (context) {
+      context.textContent = this.contextsByItem.get(item) || '';
+      context.hidden = !context.textContent;
     }
 
-    $('#estudoContador', this.raiz).textContent =
-      `${this.nomeSingular.replace(/^./, (l) => l.toUpperCase())} ${indice + 1} de ${total}`;
-    const vistos = this.sessao.vistos.size;
-    $('#estudoBarraValor', this.raiz).style.width = `${(vistos / total) * 100}%`;
-    $('#estudoBarra', this.raiz).setAttribute('aria-valuenow', String(vistos));
-    $('#btnAnterior', this.raiz).disabled = indice === 0;
-    if (this.escutaAtiva) {
-      this.escutaProntaParaRevelar = false;
-      this.escutaRevelada = false;
-      $('#btnOuvir', this.raiz).textContent =
-        `🔊 Ouvir ${IDIOMAS[this.config.idioma]?.bandeira || ''}`;
-      this.mostrarInstrucaoCartao('Ouça a frase e tente compreendê-la.');
-      $('#btnRevelar', this.raiz).disabled = true;
-      $('#btnRevelar', this.raiz).setAttribute('aria-expanded', 'false');
-      $('#escutaAtivaMarcacoes', this.raiz).hidden = true;
-      $('#escutaAtivaStatus', this.raiz).textContent = '';
-      $('#btnProximo', this.raiz).disabled = !this.marcacoesEscuta.has(indice);
+    $('#studyCounter', this.root).textContent =
+      `${this.singularName.replace(/^./, (l) => l.toUpperCase())} ${index + 1} de ${total}`;
+    const seen = this.sessao.vistos.size;
+    $('#studyBarValue', this.root).style.width = `${(seen / total) * 100}%`;
+    $('#studyBar', this.root).setAttribute('aria-valuenow', String(seen));
+    $('#btnPrevious', this.root).disabled = index === 0;
+    if (this.activeListening) {
+      this.listeningReadyToReveal = false;
+      this.listeningRevealed = false;
+      $('#btnListen', this.root).textContent =
+        `🔊 Ouvir ${LANGUAGES[this.config.idioma]?.flag || ''}`;
+      this.showCardInstruction('Ouça a frase e tente compreendê-la.');
+      $('#btnReveal', this.root).disabled = true;
+      $('#btnReveal', this.root).setAttribute('aria-expanded', 'false');
+      $('#activeListeningMarks', this.root).hidden = true;
+      $('#activeListeningStatus', this.root).textContent = '';
+      $('#btnNext', this.root).disabled = !this.marcacoesEscuta.has(index);
     }
-    if (this.modoDitado) {
-      this.ditadoResolvido = false;
-      $('#ditadoResposta', this.raiz).value = '';
-      $('#ditadoFeedback', this.raiz).replaceChildren();
-      $('#btnProximo', this.raiz).disabled = true;
+    if (this.dictationMode) {
+      this.dictationSolved = false;
+      $('#dictationAnswer', this.root).value = '';
+      $('#dictationFeedback', this.root).replaceChildren();
+      $('#btnNext', this.root).disabled = true;
     }
-    if (this.modoQuiz) {
-      this.quizResolvido = false;
-      this.quizOpcoes = this.criarOpcoesQuiz(item);
-      $('#quizPergunta', this.raiz).textContent = this.perguntaQuiz(item);
-      this.renderizarOpcoesQuiz();
-      $('#quizFeedback', this.raiz).textContent = '';
-      $('#btnProximo', this.raiz).disabled = true;
+    if (this.quizMode) {
+      this.quizSolved = false;
+      this.quizOptions = this.createQuizOptions(item);
+      $('#quizQuestion', this.root).textContent = this.quizQuestion(item);
+      this.renderQuizOptions();
+      $('#quizFeedback', this.root).textContent = '';
+      $('#btnNext', this.root).disabled = true;
     }
   }
 
   /** Instrução do app dentro do cartão, que o tradutor automático não alcança. */
-  mostrarInstrucaoCartao(instrucao, idioma) {
-    this.instrucaoCartao = instrucao;
-    const cartao = $('#flashcardTexto', this.raiz);
-    if (cartao && instrucao) cartao.textContent = traduzir(instrucao, idioma);
+  showCardInstruction(instruction, language) {
+    this.cardInstruction = instruction;
+    const card = $('#flashcardText', this.root);
+    if (card && instruction) card.textContent = translate(instruction, language);
   }
 
-  perguntaQuiz(item) {
-    if (this.direcaoQuiz === 'palavra-significado') {
+  quizQuestion(item) {
+    if (this.quizDirection === 'palavra-significado') {
       return `Qual é o significado de ${item.toLocaleUpperCase(this.config.idioma)}?`;
     }
-    return `Qual palavra corresponde a “${this.significadosPorItem.get(item)}”?`;
+    return `Qual palavra corresponde a “${this.meaningsByItem.get(item)}”?`;
   }
 
-  renderizarOpcoesQuiz() {
-    const opcoes = $('#quizOpcoes', this.raiz);
-    if (!opcoes) return;
+  renderQuizOptions() {
+    const options = $('#quizOptions', this.root);
+    if (!options) return;
     render(
-      opcoes,
-      html`${this.quizOpcoes.map(
-        (opcao, indice) => html`
-          <button type="button" class="btn btn--secundario" data-quiz-opcao="${indice}" data-i18n-ignore>
-            ${opcao.rotulo}
+      options,
+      html`${this.quizOptions.map(
+        (option, index) => html`
+          <button type="button" class="btn btn--secondary" data-quiz-option="${index}" data-i18n-ignore>
+            ${option.label}
           </button>
         `
       )}`
     );
   }
 
-  responderQuiz(indice) {
-    if (this.quizResolvido) return;
-    const selecionada = this.quizOpcoes[indice];
-    if (!selecionada) return;
-    this.quizResolvido = true;
-    this.definirAlteracoesPendentes(true);
-    const botoes = $('#quizOpcoes', this.raiz).querySelectorAll('[data-quiz-opcao]');
-    botoes.forEach((botao, i) => {
-      botao.disabled = true;
-      if (this.quizOpcoes[i].correta) botao.classList.add('quiz-pratica__correta');
-      else if (i === indice) botao.classList.add('quiz-pratica__incorreta');
+  answerQuiz(index) {
+    if (this.quizSolved) return;
+    const selected = this.quizOptions[index];
+    if (!selected) return;
+    this.quizSolved = true;
+    this.setPendingChanges(true);
+    const buttons = $('#quizOptions', this.root).querySelectorAll('[data-quiz-option]');
+    buttons.forEach((button, i) => {
+      button.disabled = true;
+      if (this.quizOptions[i].correta) button.classList.add('quiz-practice__correct');
+      else if (i === index) button.classList.add('quiz-practice__incorrect');
     });
-    $('#quizFeedback', this.raiz).textContent = selecionada.correta
+    $('#quizFeedback', this.root).textContent = selected.correta
       ? 'Correto!'
-      : `Resposta correta: ${this.quizOpcoes.find((opcao) => opcao.correta).rotulo}`;
-    $('#btnProximo', this.raiz).disabled = false;
+      : `Resposta correta: ${this.quizOptions.find((option) => option.correta).label}`;
+    $('#btnNext', this.root).disabled = false;
   }
 
-  verificarDitado() {
-    if (this.ditadoResolvido) return;
-    const resposta = $('#ditadoResposta', this.raiz).value.trim();
-    if (!resposta) {
+  checkDictation() {
+    if (this.dictationSolved) return;
+    const answer = $('#dictationAnswer', this.root).value.trim();
+    if (!answer) {
       toast.aviso('Digite o que você ouviu antes de comparar.');
       return;
     }
-    this.ditadoResolvido = true;
-    this.definirAlteracoesPendentes(true);
-    this.mostrarComparacaoDitado(resposta);
-    $('#btnProximo', this.raiz).disabled = false;
+    this.dictationSolved = true;
+    this.setPendingChanges(true);
+    this.showDictationComparison(answer);
+    $('#btnNext', this.root).disabled = false;
   }
 
-  revelarDitado() {
-    if (this.ditadoResolvido) return;
-    this.ditadoResolvido = true;
-    this.definirAlteracoesPendentes(true);
-    this.mostrarComparacaoDitado($('#ditadoResposta', this.raiz).value.trim(), true);
-    $('#btnProximo', this.raiz).disabled = false;
+  revealDictation() {
+    if (this.dictationSolved) return;
+    this.dictationSolved = true;
+    this.setPendingChanges(true);
+    this.showDictationComparison($('#dictationAnswer', this.root).value.trim(), true);
+    $('#btnNext', this.root).disabled = false;
   }
 
-  mostrarComparacaoDitado(resposta, revelada = false) {
-    const esperado = this.sessao.itemAtual;
-    const normalizar = (palavra) =>
-      palavra
+  showDictationComparison(answer, revealed = false) {
+    const expected = this.sessao.currentItem;
+    const normalize = (word) =>
+      word
         .normalize('NFD')
         .replace(/\p{Diacritic}/gu, '')
         .toLocaleLowerCase(this.config.idioma)
         .replace(/[^\p{L}\p{N}'’-]/gu, '');
-    const palavrasEsperadas = esperado.split(/\s+/u);
-    const palavrasDigitadas = resposta ? resposta.split(/\s+/u) : [];
-    const estadosEsperados = palavrasEsperadas.map((palavra, indice) => {
-      if (!palavrasDigitadas[indice]) return 'ausente';
-      return normalizar(palavra) === normalizar(palavrasDigitadas[indice])
-        ? 'correta'
-        : 'incorreta';
+    const expectedWords = expected.split(/\s+/u);
+    const typedWords = answer ? answer.split(/\s+/u) : [];
+    const expectedStates = expectedWords.map((word, index) => {
+      if (!typedWords[index]) return 'missing';
+      return normalize(word) === normalize(typedWords[index]) ? 'correct' : 'incorrect';
     });
-    const estadosDigitados = palavrasDigitadas.map((palavra, indice) =>
-      estadosEsperados[indice] === 'correta' ? 'correta' : 'incorreta'
+    const typedStates = typedWords.map((word, index) =>
+      expectedStates[index] === 'correct' ? 'correct' : 'incorrect'
     );
-    const corretas = estadosEsperados.filter((estado) => estado === 'correta').length;
-    const ausentes = estadosEsperados.filter((estado) => estado === 'ausente').length;
-    const incorretas = estadosDigitados.filter((estado) => estado === 'incorreta').length;
-    const resultado = $('#ditadoFeedback', this.raiz);
-    resultado.replaceChildren();
+    const correct = expectedStates.filter((state) => state === 'correct').length;
+    const missing = expectedStates.filter((state) => state === 'missing').length;
+    const incorrect = typedStates.filter((state) => state === 'incorrect').length;
+    const result = $('#dictationFeedback', this.root);
+    result.replaceChildren();
 
-    const adicionarLinha = (rotulo, palavras, estados) => {
-      const linha = document.createElement('p');
-      linha.className = 'ditado-pratica__linha';
-      const titulo = document.createElement('strong');
-      titulo.textContent = `${rotulo}: `;
-      linha.append(titulo);
-      if (!palavras.length) {
-        linha.append(document.createTextNode('—'));
+    const addLine = (label, words, states) => {
+      const line = document.createElement('p');
+      line.className = 'dictation-practice__line';
+      const title = document.createElement('strong');
+      title.textContent = `${label}: `;
+      line.append(title);
+      if (!words.length) {
+        line.append(document.createTextNode('—'));
       } else {
-        palavras.forEach((palavra, indice) => {
-          if (indice) linha.append(document.createTextNode(' '));
-          const trecho = document.createElement('span');
-          trecho.className = `ditado-pratica__palavra ditado-pratica__palavra--${estados[indice]}`;
-          trecho.dataset.i18nIgnore = '';
-          trecho.textContent = palavra;
-          linha.append(trecho);
+        words.forEach((word, index) => {
+          if (index) line.append(document.createTextNode(' '));
+          const passage = document.createElement('span');
+          passage.className = `dictation-practice__word dictation-practice__word--${states[index]}`;
+          passage.dataset.i18nIgnore = '';
+          passage.textContent = word;
+          line.append(passage);
         });
       }
-      resultado.append(linha);
+      result.append(line);
     };
 
-    adicionarLinha('Original', palavrasEsperadas, estadosEsperados);
-    adicionarLinha('Sua resposta', palavrasDigitadas, estadosDigitados);
-    const resumo = document.createElement('p');
-    resumo.textContent = revelada
+    addLine('Original', expectedWords, expectedStates);
+    addLine('Sua resposta', typedWords, typedStates);
+    const summary = document.createElement('p');
+    summary.textContent = revealed
       ? 'Resposta revelada.'
-      : `Corretas: ${corretas} · Ausentes: ${ausentes} · Incorretas: ${incorretas}`;
-    resultado.append(resumo);
+      : `Corretas: ${correct} · Ausentes: ${missing} · Incorretas: ${incorrect}`;
+    result.append(summary);
   }
 
-  avancarEstudo() {
-    if (this.escutaAtiva && !this.marcacoesEscuta.has(this.sessao.indice)) return;
-    if (this.modoDitado && !this.ditadoResolvido) return;
-    if (this.modoQuiz && !this.quizResolvido) return;
+  advanceStudy() {
+    if (this.activeListening && !this.marcacoesEscuta.has(this.sessao.indice)) return;
+    if (this.dictationMode && !this.dictationSolved) return;
+    if (this.quizMode && !this.quizSolved) return;
     this.sessao.proximo();
   }
 
-  atualizarEstado(estado) {
-    const selo = $('#estudoEstado', this.raiz);
-    const pausar = $('#btnPausar', this.raiz);
-    if (!selo || !pausar) return;
-    const rodando = estado === ESTADOS_SESSAO.RODANDO;
-    selo.textContent = rodando
+  updateState(state) {
+    const badge = $('#studyState', this.root);
+    const pause = $('#btnPause', this.root);
+    if (!badge || !pause) return;
+    const running = state === SESSION_STATES.RUNNING;
+    badge.textContent = running
       ? 'Estudando'
-      : estado === ESTADOS_SESSAO.PAUSADA
+      : state === SESSION_STATES.PAUSED
         ? 'Pausado'
         : 'Pronto';
-    selo.className = `selo ${rodando ? 'selo--sucesso' : 'selo--aviso'}`;
-    pausar.textContent = rodando ? '⏸' : '▶';
-    pausar.title = rodando ? 'Pausar (Espaço)' : 'Continuar (Espaço)';
-    pausar.setAttribute('aria-label', rodando ? 'Pausar' : 'Continuar');
+    badge.className = `badge ${running ? 'badge--success' : 'badge--notice'}`;
+    pause.textContent = running ? '⏸' : '▶';
+    pause.title = running ? 'Pausar (Espaço)' : 'Continuar (Espaço)';
+    pause.setAttribute('aria-label', running ? 'Pausar' : 'Continuar');
   }
 
-  encerrarSessao() {
+  endSession() {
     const s = this.sessao;
     if (!s) return;
-    this.controleEscuta?.abort();
-    s.encerrar();
-    speaker.cancelar();
-    this.atualizarRevisao();
-    this.irPara(3);
+    this.listeningControl?.abort();
+    s.end();
+    speaker.cancel();
+    this.updateReview();
+    this.goTo(3);
   }
 
-  atualizarRevisao() {
+  updateReview() {
     const s = this.sessao;
     if (!s) return;
     // Revisar um material conta como uma revisão concluída: agenda a próxima (uma vez por abertura).
-    if (this.material && s.estado === ESTADOS_SESSAO.CONCLUIDA && !this.revisaoAvancada) {
-      this.revisaoAvancada = true;
-      this.material = { ...this.material, revisao: proximaRevisao(this.material.revisao) };
+    if (this.material && s.state === SESSION_STATES.FINISHED && !this.advancedReview) {
+      this.advancedReview = true;
+      this.material = { ...this.material, revisao: nextReview(this.material.revisao) };
     }
   }
 
   // ---------------------------------------------------------- Etapa 4: resultado
 
-  htmlResultado() {
+  resultHtml() {
     const s = this.sessao;
-    const completo = s.estado === ESTADOS_SESSAO.CONCLUIDA;
-    const vistos = s.itensVistos;
-    const entendidos = this.itensMarcadosEscuta(MARCACOES_ESCUTA.ENTENDI);
-    const revisar = this.itensMarcadosEscuta(MARCACOES_ESCUTA.REVISAR);
-    const etapaSugerida = this.material?.revisao?.etapa ?? 0;
-    const tituloPadrao =
-      this.titulo || `${nomeTipo(this.tipo, { maiuscula: true })} de ${formatarDataBR(new Date())}`;
+    const full = s.state === SESSION_STATES.FINISHED;
+    const seen = s.seenItems;
+    const understood = this.listeningMarkedItems(LISTENING_MARKS.UNDERSTOOD);
+    const review = this.listeningMarkedItems(LISTENING_MARKS.REVISAR);
+    const suggestedStep = this.material?.revisao?.etapa ?? 0;
+    const defaultTitle =
+      this.titulo || `${typeName(this.tipo, { uppercase: true })} de ${formatDateBR(new Date())}`;
 
     return html`
-      <div class="cartao resultado">
+      <div class="card result">
         <p
-          class="campo__ajuda campo__ajuda--aviso"
-          id="avisoAlteracoesEstudo"
+          class="field__help field__help--notice"
+          id="studyChangesNotice"
           role="status"
         >
           O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
           para guardá-lo no arquivo.
         </p>
-        <div class="resultado__emoji" aria-hidden="true">${completo ? '🎉' : '👏'}</div>
-        <h3 class="resultado__titulo">${completo ? 'Estudo concluído!' : 'Sessão encerrada'}</h3>
-        <div class="estatisticas">
-          <div class="estatistica">
-            <span class="estatistica__valor">${vistos.length}</span
-            ><span class="estatistica__rotulo">${this.nome} estudadas</span>
+        <div class="result__emoji" aria-hidden="true">${full ? '🎉' : '👏'}</div>
+        <h3 class="result__title">${full ? 'Estudo concluído!' : 'Sessão encerrada'}</h3>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__value">${seen.length}</span
+            ><span class="stat__label">${this.nome} estudadas</span>
           </div>
           ${
-            this.escutaAtiva
-              ? html`<p class="texto-centro">
-                Entendi: <strong>${entendidos.length}</strong> · Para revisar:
-                <strong>${revisar.length}</strong>
+            this.activeListening
+              ? html`<p class="text-center">
+                Entendi: <strong>${understood.length}</strong> · Para revisar:
+                <strong>${review.length}</strong>
               </p>`
               : ''
           }
-          <div class="estatistica">
-            <span class="estatistica__valor">${formatarDuracao(s.segundosAtivos)}</span
-            ><span class="estatistica__rotulo">de estudo</span>
+          <div class="stat">
+            <span class="stat__value">${formatDuration(s.segundosAtivos)}</span
+            ><span class="stat__label">de estudo</span>
           </div>
-          <div class="estatistica">
-            <span class="estatistica__valor">${IDIOMAS[this.config.idioma]?.bandeira || '🌐'}</span
-            ><span class="estatistica__rotulo">${IDIOMAS[this.config.idioma]?.nome || ''}</span>
+          <div class="stat">
+            <span class="stat__value">${LANGUAGES[this.config.idioma]?.flag || '🌐'}</span
+            ><span class="stat__label">${LANGUAGES[this.config.idioma]?.nome || ''}</span>
           </div>
         </div>
         ${
-          this.material?.revisao && completo
-            ? html`<p class="texto-centro">
+          this.material?.revisao && full
+            ? html`<p class="text-center">
               Baixe um novo PDF para guardar a próxima revisão:
-              <strong>${formatarDataBR(this.material.revisao.revisarEm)}</strong>
+              <strong>${formatDateBR(this.material.revisao.revisarEm)}</strong>
             </p>`
             : ''
         }
       </div>
 
-      <div class="cartao">
-        <h3 class="secao__titulo">📄 Exportar para estudar depois</h3>
-        <p class="texto-suave">
+      <div class="card">
+        <h3 class="section__title">📄 Exportar para estudar depois</h3>
+        <p class="text-soft">
           Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus
           materiais entre visitas.
         </p>
-        <div class="grade-2 grade-2--compacta">
-          <div class="campo">
-            <label class="campo__rotulo" for="pdfTitulo">Título</label>
-            <input id="pdfTitulo" class="input" maxlength="120" value="${tituloPadrao}" />
+        <div class="grid-2 grid-2--compact">
+          <div class="field">
+            <label class="field__label" for="pdfTitle">Título</label>
+            <input id="pdfTitle" class="input" maxlength="120" value="${defaultTitle}" />
           </div>
-          ${seletorRevisao({ id: 'pdfRevisao', etapaSugerida })}
+          ${reviewSelect({ id: 'pdfReview', suggestedStep })}
         </div>
-        <div class="campo">
-          <span class="campo__rotulo">Incluir no PDF</span>
-          <div class="segmentado">
+        <div class="field">
+          <span class="field__label">Incluir no PDF</span>
+          <div class="segmented">
             ${
-              this.escutaAtiva
+              this.activeListening
                 ? html`
-                  <label class="segmentado__opcao"
+                  <label class="segmented__option"
                     ><input
                       type="radio"
                       name="pdfItens"
                       value="revisar"
-                      ${revisar.length ? html`checked` : html`disabled`}
-                    /><span>Para revisar (${revisar.length})</span></label
+                      ${review.length ? html`checked` : html`disabled`}
+                    /><span>Para revisar (${review.length})</span></label
                   >
-                  <label class="segmentado__opcao"
+                  <label class="segmented__option"
                     ><input
                       type="radio"
                       name="pdfItens"
                       value="entendi"
-                      ${!revisar.length && entendidos.length ? html`checked` : ''}
-                      ${entendidos.length ? '' : html`disabled`}
-                    /><span>Entendi (${entendidos.length})</span></label
+                      ${!review.length && understood.length ? html`checked` : ''}
+                      ${understood.length ? '' : html`disabled`}
+                    /><span>Entendi (${understood.length})</span></label
                   >
-                  <label class="segmentado__opcao"
+                  <label class="segmented__option"
                     ><input type="radio" name="pdfItens" value="vistos" /><span
-                      >Estudadas (${vistos.length})</span
+                      >Estudadas (${seen.length})</span
                     ></label
                   >
                 `
-                : html`<label class="segmentado__opcao"
+                : html`<label class="segmented__option"
                     ><input type="radio" name="pdfItens" value="vistos" checked /><span
-                      >Estudadas (${vistos.length})</span
+                      >Estudadas (${seen.length})</span
                     ></label
                   >`
             }
-            <label class="segmentado__opcao"
+            <label class="segmented__option"
               ><input
                 type="radio"
                 name="pdfItens"
                 value="todos"
-                ${this.escutaAtiva && !revisar.length && !entendidos.length ? html`checked` : ''}
-              /><span>Todas (${this.itensDisponiveis.length})</span></label
+                ${this.activeListening && !review.length && !understood.length ? html`checked` : ''}
+              /><span>Todas (${this.availableItems.length})</span></label
             >
           </div>
         </div>
-        ${alternador({
-          id: 'pdfIncluirFavoritos',
-          rotulo: 'Incluir seção “Minhas palavras importantes” no PDF',
-          ajuda: 'Marque palavras ou frases importantes na lista de estudo.',
-          marcado: Boolean(this.material?.incluirFavoritos),
+        ${toggle({
+          id: 'pdfIncludeFavorites',
+          label: 'Incluir seção “Minhas palavras importantes” no PDF',
+          help: 'Marque palavras ou frases importantes na lista de estudo.',
+          marked: Boolean(this.material?.incluirFavoritos),
         })}
-        ${alternadorTraducao(this.config.idioma)}
-        ${botoesExportacao('btnExportar')}
-        ${htmlBotoesCaderno()}
-        <button type="button" class="btn btn--fantasma" id="btnExportarTsv">
+        ${translationToggle(this.config.idioma)}
+        ${exportButtons('btnExport')}
+        ${notebookButtonsHtml()}
+        <button type="button" class="btn btn--ghost" id="btnExportTsv">
           📋 Exportar TSV para Anki
         </button>
-        <p class="campo__ajuda">
+        <p class="field__help">
           O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.
         </p>
       </div>
 
-      <div class="cartao">
-        <div class="acoes acoes--centro">
-          <button type="button" class="btn btn--sucesso" id="btnDeNovo">🔄 Estudar de novo</button>
+      <div class="card">
+        <div class="actions actions--center">
+          <button type="button" class="btn btn--success" id="btnAgain">🔄 Estudar de novo</button>
           <button
             type="button"
-            class="btn btn--secundario"
-            id="btnLista"
+            class="btn btn--secondary"
+            id="btnList"
             aria-expanded="false"
-            aria-controls="listaItens"
+            aria-controls="itemList"
           >
             📋 Ver ${this.nome}
           </button>
-          <button type="button" class="btn btn--secundario" id="btnNovo">✨ Novo estudo</button>
-          <a class="btn btn--fantasma" href="#/">🏠 Início</a>
+          <button type="button" class="btn btn--secondary" id="btnNew">✨ Novo estudo</button>
+          <a class="btn btn--ghost" href="#/">🏠 Início</a>
         </div>
-        <ol class="lista-itens" id="listaItens" hidden>
-          ${vistos.map(
+        <ol class="item-list" id="itemList" hidden>
+          ${seen.map(
             (item, i) => html`
-              <li class="lista-itens__item">
-                <span class="lista-itens__numero">${i + 1}</span>
-                <span class="lista-itens__texto">${item}</span>
+              <li class="item-list__item">
+                <span class="item-list__number">${i + 1}</span>
+                <span class="item-list__text">${item}</span>
                 <button
                   type="button"
-                  class="btn btn--fantasma btn--icone btn--pequeno"
-                  data-favorito="${i}"
-                  aria-pressed="${this.favoritosPorItem.has(item)}"
-                  aria-label="${this.favoritosPorItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}"
-                  title="${this.favoritosPorItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}"
+                  class="btn btn--ghost btn--icon btn--small"
+                  data-favorite="${i}"
+                  aria-pressed="${this.favoritesByItem.has(item)}"
+                  aria-label="${this.favoritesByItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}"
+                  title="${this.favoritesByItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}"
                 >
-                  ${this.favoritosPorItem.has(item) ? '★' : '☆'}
+                  ${this.favoritesByItem.has(item) ? '★' : '☆'}
                 </button>
                 <button
                   type="button"
-                  class="btn btn--fantasma btn--icone btn--pequeno"
-                  data-ouvir="${i}"
+                  class="btn btn--ghost btn--icon btn--small"
+                  data-listen="${i}"
                   aria-label="Ouvir ${item}"
                 >
                   🔊
                 </button>
-                <details class="lista-itens__detalhes">
+                <details class="item-list__details">
                   <summary>Significado e nota</summary>
                   <label>
-                    <span class="campo__rotulo">Significado</span>
+                    <span class="field__label">Significado</span>
                     <input
                       class="input"
-                      data-significado="${i}"
-                      value="${this.significadosPorItem.get(item) || ''}"
+                      data-meaning="${i}"
+                      value="${this.meaningsByItem.get(item) || ''}"
                     />
                   </label>
                   <label>
-                    <span class="campo__rotulo">Nota</span>
+                    <span class="field__label">Nota</span>
                     <input
                       class="input"
-                      data-nota="${i}"
-                      value="${this.notasPorItem.get(item) || ''}"
+                      data-note="${i}"
+                      value="${this.notesByItem.get(item) || ''}"
                     />
                   </label>
                 </details>
@@ -1493,183 +1463,179 @@ ${this.texto}</textarea
     `;
   }
 
-  ligarResultado() {
-    const r = this.raiz;
-    const vistos = this.sessao.itensVistos;
-    const entendidos = this.itensMarcadosEscuta(MARCACOES_ESCUTA.ENTENDI);
-    const revisar = this.itensMarcadosEscuta(MARCACOES_ESCUTA.REVISAR);
+  bindResult() {
+    const r = this.root;
+    const seen = this.sessao.seenItems;
+    const understood = this.listeningMarkedItems(LISTENING_MARKS.UNDERSTOOD);
+    const review = this.listeningMarkedItems(LISTENING_MARKS.REVISAR);
 
-    $('#btnDeNovo', r).addEventListener('click', () => {
-      speaker.desbloquear();
-      this.iniciarSessao(embaralhar(this.sessao.itens));
+    $('#btnAgain', r).addEventListener('click', () => {
+      speaker.unlock();
+      this.startSession(shuffle(this.sessao.itens));
     });
-    $('#btnNovo', r).addEventListener('click', () => {
+    $('#btnNew', r).addEventListener('click', () => {
       this.material = null;
-      this.conhecidas = new Map();
+      this.known = new Map();
       this.titulo = '';
-      this.contextosPorItem.clear();
-      this.favoritosPorItem.clear();
-      this.itensDisponiveis = [];
-      this.irPara(0);
+      this.contextsByItem.clear();
+      this.favoritesByItem.clear();
+      this.availableItems = [];
+      this.goTo(0);
     });
 
-    const botaoLista = $('#btnLista', r);
-    const lista = $('#listaItens', r);
-    botaoLista.addEventListener('click', () => {
-      lista.hidden = !lista.hidden;
-      botaoLista.setAttribute('aria-expanded', String(!lista.hidden));
-      botaoLista.textContent = `${lista.hidden ? '📋 Ver' : '📋 Ocultar'} ${this.nome}`;
+    const listButton = $('#btnList', r);
+    const list = $('#itemList', r);
+    listButton.addEventListener('click', () => {
+      list.hidden = !list.hidden;
+      listButton.setAttribute('aria-expanded', String(!list.hidden));
+      listButton.textContent = `${list.hidden ? '📋 Ver' : '📋 Ocultar'} ${this.nome}`;
     });
-    lista.addEventListener('click', (e) => {
-      const favorito = e.target.closest('[data-favorito]');
-      if (favorito) {
-        const item = vistos[Number(favorito.dataset.favorito)];
+    list.addEventListener('click', (e) => {
+      const favorite = e.target.closest('[data-favorite]');
+      if (favorite) {
+        const item = seen[Number(favorite.dataset.favorite)];
         if (!item) return;
-        if (this.favoritosPorItem.has(item)) this.favoritosPorItem.delete(item);
-        else this.favoritosPorItem.add(item);
-        this.definirAlteracoesPendentes(true);
-        const marcado = this.favoritosPorItem.has(item);
-        favorito.setAttribute('aria-pressed', String(marcado));
-        favorito.setAttribute(
+        if (this.favoritesByItem.has(item)) this.favoritesByItem.delete(item);
+        else this.favoritesByItem.add(item);
+        this.setPendingChanges(true);
+        const marked = this.favoritesByItem.has(item);
+        favorite.setAttribute('aria-pressed', String(marked));
+        favorite.setAttribute(
           'aria-label',
-          `${marcado ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}`
+          `${marked ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}`
         );
-        favorito.title = marcado ? 'Remover dos favoritos' : 'Marcar como favorito';
-        favorito.textContent = marcado ? '★' : '☆';
+        favorite.title = marked ? 'Remover dos favoritos' : 'Marcar como favorito';
+        favorite.textContent = marked ? '★' : '☆';
         return;
       }
-      const botao = e.target.closest('[data-ouvir]');
-      if (botao) this.pronunciar(vistos[Number(botao.dataset.ouvir)]);
+      const button = e.target.closest('[data-listen]');
+      if (button) this.pronounce(seen[Number(button.dataset.listen)]);
     });
-    lista.addEventListener('input', (e) => {
-      const entrada = e.target;
-      if (!entrada.matches('[data-significado], [data-nota]')) return;
-      const indice = Number(entrada.dataset.significado ?? entrada.dataset.nota);
-      const item = vistos[indice];
+    list.addEventListener('input', (e) => {
+      const input = e.target;
+      if (!input.matches('[data-meaning], [data-note]')) return;
+      const index = Number(input.dataset.meaning ?? input.dataset.note);
+      const item = seen[index];
       if (!item) return;
-      const destino = entrada.hasAttribute('data-significado')
-        ? this.significadosPorItem
-        : this.notasPorItem;
-      destino.set(item, entrada.value);
-      this.definirAlteracoesPendentes(true);
+      const target = input.hasAttribute('data-meaning') ? this.meaningsByItem : this.notesByItem;
+      target.set(item, input.value);
+      this.setPendingChanges(true);
     });
 
-    ligarAlternadorTraducao(r);
+    bindTranslationToggle(r);
     // Traduções que já existem (do PDF reaberto ou de um PDF gerado agora): não traduz de novo.
-    const conhecidas = () => new Map([...this.conhecidas, ...traducoesConhecidas(this.material)]);
+    const known = () => new Map([...this.known, ...knownTranslations(this.material)]);
 
     // Dados do material conforme as opções do cartão de exportação.
-    const dadosExportacao = (selecaoForcada) => {
-      const dias = Number($('#pdfRevisao', r).value);
-      const etapa = this.material?.revisao?.etapa ?? 0;
-      const selecao = selecaoForcada || valorSegmentado(r, 'pdfItens');
-      const itens = itensDaSelecao(selecao, {
-        revisar,
-        entendidos,
-        vistos,
-        todos: this.itensDisponiveis,
+    const exportData = (forcedSelection) => {
+      const days = Number($('#pdfReview', r).value);
+      const step = this.material?.revisao?.etapa ?? 0;
+      const selection = forcedSelection || segmentedValue(r, 'pdfItens');
+      const items = selectionItems(selection, {
+        revisar: review,
+        understood,
+        vistos: seen,
+        todos: this.availableItems,
       });
-      const contextos = itens.map((item) => this.contextosPorItem.get(item) || '');
-      const progresso = progressoDosItens(
-        itens,
-        progressoDaSessao({
-          anterior: this.progressoPorItem,
-          marcacoes: this.marcacoesEscuta,
-          itensSessao: this.sessao.itens,
-          dias,
+      const contexts = items.map((item) => this.contextsByItem.get(item) || '');
+      const progress = itemsProgress(
+        items,
+        sessionProgress({
+          anterior: this.progressByItem,
+          marks: this.marcacoesEscuta,
+          lessonItems: this.sessao.itens,
+          dias: days,
         })
       );
       return {
         tipo: this.tipo,
-        titulo: $('#pdfTitulo', r).value.trim() || tituloPadrao(this.tipo),
+        titulo: $('#pdfTitle', r).value.trim() || defaultTitle(this.tipo),
         idioma: this.config.idioma,
         idiomaInterface: settings.get('idiomaInterface'),
-        itens,
-        ...(contextos.some(Boolean) ? { contextos } : {}),
-        significados: itens.map((item) => this.significadosPorItem.get(item) || ''),
-        notas: itens.map((item) => this.notasPorItem.get(item) || ''),
-        favoritos: itens.map((item) => this.favoritosPorItem.has(item)),
+        itens: items,
+        ...(contexts.some(Boolean) ? { contextos: contexts } : {}),
+        significados: items.map((item) => this.meaningsByItem.get(item) || ''),
+        notas: items.map((item) => this.notesByItem.get(item) || ''),
+        favoritos: items.map((item) => this.favoritesByItem.has(item)),
         preferenciasEstudo: {
-          modo: modoDeEstudo({
-            quiz: this.modoQuiz,
-            ditado: this.modoDitado,
-            escutaAtiva: this.escutaAtiva,
-            shadowing: this.shadowingEscuta,
+          modo: studyMode({
+            quiz: this.quizMode,
+            ditado: this.dictationMode,
+            activeListening: this.activeListening,
+            shadowing: this.shadowingListening,
           }),
           repeticoes: this.config.repeticoes,
-          pausaRepeticaoMs: this.config.pausaRepeticaoMs,
-          pausaEntreItensSegundos: this.config.tempo,
+          repetitionPauseMs: this.config.repetitionPauseMs,
+          pauseBetweenItemsSeconds: this.config.tempo,
           velocidade: this.config.velocidade,
           audioAutomatico: this.config.audioAutomatico,
-          ...(this.modoQuiz ? { direcaoQuiz: this.direcaoQuiz } : {}),
+          ...(this.quizMode ? { quizDirection: this.quizDirection } : {}),
         },
         incluirFavoritos:
-          Boolean($('#pdfIncluirFavoritos', r)?.checked) &&
-          itens.some((item) => this.favoritosPorItem.has(item)),
-        ...(progresso ? { progresso } : {}),
-        revisao: dias
-          ? criarRevisao({
-              etapa,
-              intervaloDias: dias,
+          Boolean($('#pdfIncludeFavorites', r)?.checked) &&
+          items.some((item) => this.favoritesByItem.has(item)),
+        ...(progress ? { progresso: progress } : {}),
+        revisao: days
+          ? createReview({
+              etapa: step,
+              intervaloDias: days,
               historico: this.material?.revisao?.historico,
             })
           : null,
         id: this.material?.id,
       };
     };
-    const aoGerarPdf = (resultado) => {
-      if (!resultado) return;
-      this.material = resultado.pacote;
-      this.titulo = resultado.pacote.titulo;
-      this.definirAlteracoesPendentes(resultado.pacote.itens.length < this.itensDisponiveis.length);
+    const onGeneratePdf = (result) => {
+      if (!result) return;
+      this.material = result.pacote;
+      this.titulo = result.pacote.titulo;
+      this.setPendingChanges(result.pacote.itens.length < this.availableItems.length);
     };
 
-    $('#btnExportarMp3', r).addEventListener('click', () => abrirExportacaoMp3(dadosExportacao()));
+    $('#btnExportMp3', r).addEventListener('click', () => openMp3Export(exportData()));
     // Caderno (P5a e P5c): o material atual inteiro, com o progresso de cada item, como o
     // "Salvar progresso"; a seleção de itens do cartão vale só para o PDF e o EPUB.
-    ligarBotoesCaderno(r, () => dadosExportacao('todos'));
-    $('#btnSalvarProgresso', r).addEventListener('click', () => {
+    bindNotebookButtons(r, () => exportData('todos'));
+    $('#btnSaveProgress', r).addEventListener('click', () => {
       // O progresso leva todos os itens do material e o estado da sessão.
       const s = this.sessao;
-      const marcacoesEscuta = marcacoesEscutaSalvas(this.marcacoesEscuta);
-      const salvo = salvarProgresso(dadosExportacao('todos'), {
+      const listeningMarks = savedListeningMarks(this.marcacoesEscuta);
+      const saved = saveProgress(exportData('todos'), {
         itens: s.itens,
         indiceAtual: s.indice,
         vistos: [...s.vistos],
         segundosAtivos: Math.round(s.segundosAtivos),
-        concluida: s.estado === ESTADOS_SESSAO.CONCLUIDA,
-        ...(this.escutaAtiva && marcacoesEscuta.length ? { marcacoesEscuta } : {}),
+        concluida: s.state === SESSION_STATES.FINISHED,
+        ...(this.activeListening && listeningMarks.length
+          ? { marcacoesEscuta: listeningMarks }
+          : {}),
       });
-      if (!salvo) return;
-      this.material = salvo.material;
-      this.titulo = salvo.material.titulo;
-      this.definirAlteracoesPendentes(false);
+      if (!saved) return;
+      this.material = saved.material;
+      this.titulo = saved.material.titulo;
+      this.setPendingChanges(false);
     });
-    $('#btnExportarTsv', r).addEventListener('click', () => {
-      const dados = dadosExportacao();
-      const arquivo = gerarTsvAnki({
-        itens: dados.itens,
-        traducao: dados.itens.map((item) => conhecidas().get(item) || ''),
-        contextos: dados.contextos || [],
+    $('#btnExportTsv', r).addEventListener('click', () => {
+      const data = exportData();
+      const file = generateAnkiTsv({
+        itens: data.itens,
+        traducao: data.itens.map((item) => known().get(item) || ''),
+        contextos: data.contextos || [],
       });
-      const nome = `anki_${slug(dados.titulo, 30)}.tsv`;
-      baixarArquivo(new Blob([arquivo], { type: 'text/tab-separated-values;charset=utf-8' }), nome);
+      const name = `anki_${slug(data.titulo, 30)}.tsv`;
+      downloadFile(new Blob([file], { type: 'text/tab-separated-values;charset=utf-8' }), name);
     });
     $('#btnKit', r).addEventListener('click', () =>
-      abrirKit(dadosExportacao(), { aoGerarPdf, conhecidas: conhecidas() })
+      openKit(exportData(), { onGeneratePdf, known: known() })
     );
     $('#btnKitEpub', r).addEventListener('click', () =>
-      abrirKitEpub(dadosExportacao(), { aoGerarEpub: aoGerarPdf, conhecidas: conhecidas() })
+      openEpubKit(exportData(), { onGenerateEpub: onGeneratePdf, known: known() })
     );
-    $('#btnExportarEpub', r).addEventListener('click', async (e) => {
-      aoGerarPdf(
-        await exportarEpubComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
-      );
+    $('#btnExportEpub', r).addEventListener('click', async (e) => {
+      onGeneratePdf(await exportEpubFromButton(e.currentTarget, exportData(), { known: known() }));
     });
-    $('#btnExportar', r).addEventListener('click', async (e) => {
-      aoGerarPdf(
-        await exportarPdfComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
-      );
+    $('#btnExport', r).addEventListener('click', async (e) => {
+      onGeneratePdf(await exportPdfFromButton(e.currentTarget, exportData(), { known: known() }));
     });
   }
 }

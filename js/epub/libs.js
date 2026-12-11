@@ -6,27 +6,27 @@
 
 import { CDN } from '../config.js';
 
-export const ERRO_BIBLIOTECA_EPUB =
+export const EPUB_LIBRARY_ERROR =
   'Não foi possível carregar a biblioteca de EPUB. Verifique sua conexão.';
 
-let fflatePromessa;
+let fflatePromise;
 
 /**
- * @param {(url: string) => Promise<object>} [importar] injetável para testes
+ * @param {(url: string) => Promise<object>} [importFile] injetável para testes
  * @returns {Promise<{zipSync: Function, unzipSync: Function, deflateSync: Function, inflateSync: Function}>}
  */
-export async function obterFflate(importar = (url) => import(/* @vite-ignore */ url)) {
-  fflatePromessa ??= importar(CDN.fflate).then((modulo) => {
-    const funcoes = ['zipSync', 'unzipSync', 'deflateSync', 'inflateSync'];
-    if (funcoes.some((nome) => typeof modulo?.[nome] !== 'function')) {
-      throw new Error(ERRO_BIBLIOTECA_EPUB);
+export async function getFflate(importFile = (url) => import(/* @vite-ignore */ url)) {
+  fflatePromise ??= importFile(CDN.fflate).then((moduleObj) => {
+    const functionsList = ['zipSync', 'unzipSync', 'deflateSync', 'inflateSync'];
+    if (functionsList.some((name) => typeof moduleObj?.[name] !== 'function')) {
+      throw new Error(EPUB_LIBRARY_ERROR);
     }
-    return modulo;
+    return moduleObj;
   });
   try {
-    return await fflatePromessa;
-  } catch (erro) {
-    fflatePromessa = undefined;
-    throw new Error(ERRO_BIBLIOTECA_EPUB, { cause: erro });
+    return await fflatePromise;
+  } catch (error) {
+    fflatePromise = undefined;
+    throw new Error(EPUB_LIBRARY_ERROR, { cause: error });
   }
 }
