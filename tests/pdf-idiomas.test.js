@@ -20,7 +20,7 @@ const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 // Rótulos que se escrevem do mesmo jeito em português e no idioma indicado.
-const IGUAIS_AO_PORTUGUES = {
+const SAME_AS_PORTUGUESE = {
   'en-US': ['Original'],
   'es-ES': [
     'Contexto',
@@ -36,65 +36,65 @@ const IGUAIS_AO_PORTUGUES = {
   'it-IT': ['Nota', 'Fonte', 'Forte'],
 };
 
-const progresso = [{ revisadoEm: '2026-12-01', revisarEm: '2026-12-04', nivel: 'fraca' }, null];
+const progress = [{ revisadoEm: '2026-12-01', revisarEm: '2026-12-04', nivel: 'fraca' }, null];
 
-function conteudos(idiomaInterface) {
-  const comum = {
+function contents(uiLanguage) {
+  const common = {
     titulo: 'zzqtitle',
     idioma: 'en-US',
-    idiomaInterface,
+    idiomaInterface: uiLanguage,
     revisao: createReview({ intervaloDias: 3 }),
     fonte: { nome: 'zzqsource', titulo: 'zzqorigin', url: 'https://zzq.example/a', licenca: 'zzq' },
   };
-  const lista = {
-    ...comum,
+  const list = {
+    ...common,
     itens: ['zzqalpha', 'zzqbeta'],
     contextos: ['zzqcontext', ''],
     significados: ['zzqmeaning', ''],
     notas: ['zzqnote', ''],
-    progresso,
+    progresso: progress,
     incluirFavoritos: true,
   };
-  const texto = { ...comum, tipo: TYPES.TEXTO, texto: 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.' };
+  const text = { ...common, tipo: TYPES.TEXT, texto: 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.' };
   return {
-    palavras: { ...lista, tipo: TYPES.PALAVRAS },
-    frases: { ...lista, tipo: TYPES.FRASES },
-    texto: { ...texto, marcacoesTexto: [0] },
-    alinhado: { ...texto, traducaoAlinhada: ['zzqone', 'zzqtwo'] },
+    palavras: { ...list, tipo: TYPES.WORDS },
+    frases: { ...list, tipo: TYPES.SENTENCES },
+    texto: { ...text, marcacoesTexto: [0] },
+    aligned: { ...text, traducaoAlinhada: ['zzqone', 'zzqtwo'] },
   };
 }
 
-const TRADUCOES = {
+const TRANSLATIONS = {
   palavras: ['zzqum', 'zzqdois'],
   frases: ['zzqum', 'zzqdois'],
   texto: 'zzqum zzqdois.',
 };
 
-function gerar(pacote) {
-  const trechos = [];
-  function Documento(opcoes) {
-    const doc = new jsPDF(opcoes);
-    const escrever = doc.text.bind(doc);
-    doc.text = (texto, ...resto) => {
-      trechos.push(...[texto].flat());
-      return escrever(texto, ...resto);
+function generate(pkg) {
+  const passages = [];
+  function DocumentClass(options) {
+    const doc = new jsPDF(options);
+    const write = doc.text.bind(doc);
+    doc.text = (text, ...rest) => {
+      passages.push(...[text].flat());
+      return write(text, ...rest);
     };
     return doc;
   }
-  const doc = generatePdfDocument(pacote, {
-    jsPDF: Documento,
-    rasterizar: (texto, { larguraMm }) => {
-      trechos.push(texto);
-      return { imagem: PIXEL, larguraMm, alturaMm: 5 };
+  const doc = generatePdfDocument(pkg, {
+    jsPDF: DocumentClass,
+    rasterize: (text, { widthMm }) => {
+      passages.push(text);
+      return { imagem: PIXEL, widthMm, heightMm: 5 };
     },
     hoje: new Date(2026, 11, 3),
   });
-  return { doc, trechos: trechos.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean) };
+  return { doc, passages: passages.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean) };
 }
 
 /** Palavras que sobram depois de tirar o material do usuário e nomes próprios. */
-function rotulos(trechos) {
-  return trechos
+function labels(passages) {
+  return passages
     .map((t) =>
       t
         .replace(/\S*zzq[^\s”"]*/giu, '')
@@ -105,48 +105,48 @@ function rotulos(trechos) {
 }
 
 /** Compara rótulos sem se prender a números, dois-pontos ou caixa. */
-const forma = (t) => t.replace(/\d+/g, '#').replace(/:$/, '').toLocaleLowerCase('pt-BR');
+const form = (t) => t.replace(/\d+/g, '#').replace(/:$/, '').toLocaleLowerCase('pt-BR');
 
-const outros = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
-const casos = Object.keys(conteudos('pt-BR')).flatMap((nome) =>
-  [true, false].map((comTraducao) => [nome, comTraducao])
+const others = Object.keys(UI_LANGUAGES).filter((language) => language !== 'pt-BR');
+const cases = Object.keys(contents('pt-BR')).flatMap((name) =>
+  [true, false].map((withTranslation) => [name, withTranslation])
 );
 
-function pacoteDe(idiomaInterface, nome, comTraducao) {
-  const dados = conteudos(idiomaInterface)[nome];
-  return createPackage({ ...dados, traducao: comTraducao ? TRADUCOES[nome] : undefined });
+function packageOf(uiLanguage, name, withTranslation) {
+  const data = contents(uiLanguage)[name];
+  return createPackage({ ...data, traducao: withTranslation ? TRANSLATIONS[name] : undefined });
 }
 
-describe.each(casos)('rótulos do PDF: %s (com tradução: %s)', (nome, comTraducao) => {
-  const portugues = new Set(rotulos(gerar(pacoteDe('pt-BR', nome, comTraducao)).trechos));
+describe.each(cases)('rótulos do PDF: %s (com tradução: %s)', (name, withTranslation) => {
+  const portuguese = new Set(labels(generate(packageOf('pt-BR', name, withTranslation)).passages));
 
-  test.each(outros)('%s não mantém rótulos em português', (idioma) => {
-    const permitidos = IGUAIS_AO_PORTUGUES[idioma] || [];
-    const repetidos = rotulos(gerar(pacoteDe(idioma, nome, comTraducao)).trechos).filter(
-      (t) => portugues.has(t) && !permitidos.some((p) => forma(p) === forma(t))
+  test.each(others)('%s não mantém rótulos em português', (language) => {
+    const allowed = SAME_AS_PORTUGUESE[language] || [];
+    const repeated = labels(generate(packageOf(language, name, withTranslation)).passages).filter(
+      (t) => portuguese.has(t) && !allowed.some((p) => form(p) === form(t))
     );
-    expect(repetidos).toEqual([]);
+    expect(repeated).toEqual([]);
   });
 
-  test.each(['ru-RU', 'ja-JP', 'zh-CN'])('%s não deixa palavras em alfabeto latino', (idioma) => {
-    const latinos = rotulos(gerar(pacoteDe(idioma, nome, comTraducao)).trechos).filter((t) =>
-      /\p{Script=Latin}{3,}/u.test(t)
+  test.each(['ru-RU', 'ja-JP', 'zh-CN'])('%s não deixa palavras em alfabeto latino', (language) => {
+    const latin = labels(generate(packageOf(language, name, withTranslation)).passages).filter(
+      (t) => /\p{Script=Latin}{3,}/u.test(t)
     );
-    expect(latinos).toEqual([]);
+    expect(latin).toEqual([]);
   });
 });
 
 describe('PDF reaberto em cada idioma da interface', () => {
   test.each(Object.keys(UI_LANGUAGES))(
     '%s preserva o conteúdo e o idioma dos rótulos',
-    async (idioma) => {
-      const pacote = pacoteDe(idioma, 'palavras', true);
-      const bytes = Uint8Array.from(new Uint8Array(gerar(pacote).doc.output('arraybuffer')));
+    async (language) => {
+      const pkg = packageOf(language, 'palavras', true);
+      const bytes = Uint8Array.from(new Uint8Array(generate(pkg).doc.output('arraybuffer')));
       const material = await parsePdf(bytes, 'zzq.pdf', pdfjsLib);
 
-      expect(material.itens).toEqual(pacote.itens);
-      expect(material.traducao).toEqual(pacote.traducao);
-      expect(material.idiomaInterface).toBe(idioma);
+      expect(material.itens).toEqual(pkg.itens);
+      expect(material.traducao).toEqual(pkg.traducao);
+      expect(material.idiomaInterface).toBe(language);
     }
   );
 });

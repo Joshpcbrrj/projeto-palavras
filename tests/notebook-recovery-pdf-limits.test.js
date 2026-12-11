@@ -23,157 +23,157 @@ let base;
 let original;
 
 /** Documento no formato do pdf.js, com as páginas dadas. */
-const pdfFalso = (paginas) => ({
-  numPages: paginas.length,
-  getPage: async (numero) => ({
-    view: paginas[numero - 1].view,
-    getTextContent: async () => ({ items: paginas[numero - 1].itens }),
+const fakePdf = (pages) => ({
+  numPages: pages.length,
+  getPage: async (number) => ({
+    view: pages[number - 1].view,
+    getTextContent: async () => ({ items: pages[number - 1].itens }),
   }),
 });
 
 /** Item de texto do pdf.js: tamanho em pt, posição em unidades do PDF (y de baixo para cima). */
-const item = (str, tamanho, x, y) => ({
+const item = (str, size, x, y) => ({
   str,
-  transform: [tamanho, 0, 0, tamanho, x, y],
-  height: tamanho,
+  transform: [size, 0, 0, size, x, y],
+  height: size,
 });
 
 beforeAll(async () => {
   const { doc } = generateNotebookDocument(fullNotebook(), {
     jsPDF,
-    rasterizar: null,
+    rasterize: null,
     hoje: RECOVERY_TODAY,
   });
   bytes = new Uint8Array(doc.output('arraybuffer'));
   const pdf = await pdfjsLib.getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
   base = [];
-  for (let numero = 1; numero <= pdf.numPages; numero++) {
-    const pagina = await pdf.getPage(numero);
-    const { items } = await pagina.getTextContent();
-    base.push({ view: [...pagina.view], itens: structuredClone(items) });
+  for (let number = 1; number <= pdf.numPages; number++) {
+    const page = await pdf.getPage(number);
+    const { items } = await page.getTextContent();
+    base.push({ view: [...page.view], itens: structuredClone(items) });
   }
-  original = await extractNotebookFromPdf(pdfFalso(base));
+  original = await extractNotebookFromPdf(fakePdf(base));
 });
 
 /** Página que tem um item com este texto. */
-const paginaCom = (paginas, texto) => paginas.find((p) => p.itens.some((i) => i.str === texto));
-const itemCom = (pagina, texto) => pagina.itens.find((i) => i.str === texto);
-const semItens = (pagina, ...textos) => {
-  pagina.itens = pagina.itens.filter((i) => !textos.includes(i.str));
+const pageWith = (pages, text) => pages.find((p) => p.itens.some((i) => i.str === text));
+const itemWith = (page, text) => page.itens.find((i) => i.str === text);
+const withoutItems = (page, ...texts) => {
+  page.itens = page.itens.filter((i) => !texts.includes(i.str));
 };
 /** Troca um item por dois, o segundo uma linha abaixo (`passo` em unidades do PDF). */
-function quebrar(pagina, texto, primeira, segunda, passo) {
-  const atual = itemCom(pagina, texto);
-  const [tamanho, , , , x, y] = atual.transform;
-  pagina.itens.splice(
-    pagina.itens.indexOf(atual),
+function wrap(page, text, first, second, stepValue) {
+  const current = itemWith(page, text);
+  const [size, , , , x, y] = current.transform;
+  page.itens.splice(
+    page.itens.indexOf(current),
     1,
-    item(primeira, tamanho, x, y),
-    item(segunda, tamanho, x, y - passo)
+    item(first, size, x, y),
+    item(second, size, x, y - stepValue)
   );
 }
 
 /** Extrai o PDF depois de alterar uma cópia das páginas. */
-function extrairAlterado(alterar) {
-  const paginas = structuredClone(base);
-  alterar(paginas);
-  return extractNotebookFromPdf(pdfFalso(paginas));
+function extractChanged(change) {
+  const pages = structuredClone(base);
+  change(pages);
+  return extractNotebookFromPdf(fakePdf(pages));
 }
 
-const licao = (extraido, numero) => extraido.licoes.find((l) => l.numero === numero);
+const lesson = (extracted, number) => extracted.licoes.find((l) => l.number === number);
 
 describe('texto que muda de lugar ou de linha', () => {
   test('sem a matriz de tamanho, vale a altura do item', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      for (const i of paginas.flatMap((p) => p.itens)) i.transform[3] = 0;
+    const extracted = await extractChanged((pages) => {
+      for (const i of pages.flatMap((p) => p.itens)) i.transform[3] = 0;
     });
-    expect(extraido).toEqual(original);
+    expect(extracted).toEqual(original);
   });
 
   test('texto de rodapé que não é o do app fica na página', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      paginas[0].itens.push(item('nota', 8, 51.02, 40));
+    const extracted = await extractChanged((pages) => {
+      pages[0].itens.push(item('nota', 8, 51.02, 40));
     });
-    expect(extraido).toEqual(original);
+    expect(extracted).toEqual(original);
   });
 
   test('legenda, frase e parágrafo quebrados em duas linhas continuam inteiros', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      quebrar(
-        paginaCom(paginas, 'LIÇÃO 1 · PALAVRAS'),
+    const extracted = await extractChanged((pages) => {
+      wrap(
+        pageWith(pages, 'LIÇÃO 1 · PALAVRAS'),
         'REVISAR: itens destacados precisam de atenção na próxima revisão.',
         'REVISAR: itens destacados precisam',
         'de atenção na próxima revisão.',
         10
       );
-      quebrar(paginaCom(paginas, 'Cumprimentos'), 'See you tomorrow.', 'See you', 'tomorrow.', 12);
-      quebrar(
-        paginaCom(paginas, 'Uma viagem'),
+      wrap(pageWith(pages, 'Cumprimentos'), 'See you tomorrow.', 'See you', 'tomorrow.', 12);
+      wrap(
+        pageWith(pages, 'Uma viagem'),
         'We took the train at noon.',
         'We took the',
         'train at noon.',
         13
       );
     });
-    expect(extraido.licoes).toEqual(original.licoes);
+    expect(extracted.licoes).toEqual(original.licoes);
   });
 
   test('texto antes do primeiro número e outro título na lista são ignorados', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      const pagina = paginaCom(paginas, 'LIÇÃO 1 · PALAVRAS');
-      pagina.itens.push(item('antes', 11.5, 85.04, 640), item('Outro título', 16, 51.02, 420));
+    const extracted = await extractChanged((pages) => {
+      const page = pageWith(pages, 'LIÇÃO 1 · PALAVRAS');
+      page.itens.push(item('antes', 11.5, 85.04, 640), item('Outro título', 16, 51.02, 420));
     });
-    expect(licao(extraido, 1).itens).toEqual(licao(original, 1).itens);
+    expect(lesson(extracted, 1).itens).toEqual(lesson(original, 1).itens);
   });
 
   test('número com detalhe ou com texto desconhecido na mesma linha: itens sem texto se perdem', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      paginaCom(paginas, 'Cumprimentos').itens.push(
+    const extracted = await extractChanged((pages) => {
+      pageWith(pages, 'Cumprimentos').itens.push(
         item('3', 8.5, 58.89, 500),
         item('Nota: extra', 9, 82.2, 500),
         item('4', 8.5, 58.89, 470),
         item('XX', 20, 82.2, 470)
       );
     });
-    expect(licao(extraido, 2).itens).toEqual(licao(original, 2).itens);
-    expect(licao(extraido, 2).itensPerdidos).toBe(2);
+    expect(lesson(extracted, 2).itens).toEqual(lesson(original, 2).itens);
+    expect(lesson(extracted, 2).lostItems).toBe(2);
   });
 });
 
 describe('lições', () => {
   test('cabeçalho sem a faixa de datas: a lição volta sem as datas', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      const pagina = paginaCom(paginas, 'LIÇÃO 5 · PALAVRAS');
-      pagina.itens = pagina.itens.filter((i) => ![7, 10].includes(i.height));
+    const extracted = await extractChanged((pages) => {
+      const page = pageWith(pages, 'LIÇÃO 5 · PALAVRAS');
+      page.itens = page.itens.filter((i) => ![7, 10].includes(i.height));
     });
-    expect(licao(extraido, 5)).toMatchObject({ dataCriacao: null, dataRevisao: null, etapa: '' });
-    expect(licao(extraido, 5).itens).toEqual(licao(original, 5).itens);
+    expect(lesson(extracted, 5)).toMatchObject({ dataCriacao: null, dataRevisao: null, etapa: '' });
+    expect(lesson(extracted, 5).itens).toEqual(lesson(original, 5).itens);
   });
 
   test('texto sem trechos e tradução sem parágrafos ficam marcados como perdidos', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      semItens(
-        paginaCom(paginas, 'Uma viagem'),
+    const extracted = await extractChanged((pages) => {
+      withoutItems(
+        pageWith(pages, 'Uma viagem'),
         'We took the train at noon.',
         'REVISAR',
         'The station was full.',
         'The trip was long but nice.'
       );
-      semItens(
-        paginaCom(paginas, 'A viagem foi longa, mas boa.'),
+      withoutItems(
+        pageWith(pages, 'A viagem foi longa, mas boa.'),
         'Pegamos o trem ao meio-dia. A estação estava cheia.',
         'A viagem foi longa, mas boa.'
       );
     });
-    expect(licao(extraido, 3)).toMatchObject({ perdida: 'imagem', traducaoPerdida: true });
-    expect(licao(original, 3).perdida).toBeUndefined();
+    expect(lesson(extracted, 3)).toMatchObject({ lost: 'imagem', lostTranslation: true });
+    expect(lesson(original, 3).lost).toBeUndefined();
   });
 
   test('tradução de frases volta item a item', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      const indice = paginas.indexOf(paginaCom(paginas, 'Cumprimentos'));
-      paginas.splice(indice + 1, 0, {
-        view: paginas[indice].view,
+    const extracted = await extractChanged((pages) => {
+      const index = pages.indexOf(pageWith(pages, 'Cumprimentos'));
+      pages.splice(index + 1, 0, {
+        view: pages[index].view,
         itens: [
           item('Tradução (Português (Brasil))', 16, 51.02, 777.27),
           item('Os números seguem a mesma ordem da lista original.', 9.5, 51.02, 754.72),
@@ -184,74 +184,74 @@ describe('lições', () => {
         ],
       });
     });
-    expect(licao(extraido, 2).traducao).toEqual({
+    expect(lesson(extracted, 2).traducao).toEqual({
       idioma: 'pt-BR',
       itens: ['Bom dia.', 'Até amanhã.'],
     });
   });
 
   test('página em branco entre as lições não muda nada', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      paginas.push({ view: paginas[0].view, itens: [] });
+    const extracted = await extractChanged((pages) => {
+      pages.push({ view: pages[0].view, itens: [] });
     });
-    expect(extraido).toEqual(original);
+    expect(extracted).toEqual(original);
   });
 
   test('sem nenhuma lição, o PDF é recusado', async () => {
-    const recusa = extrairAlterado((paginas) => {
-      paginas.splice(paginas.indexOf(paginaCom(paginas, 'LIÇÃO 1 · PALAVRAS')));
+    const refusal = extractChanged((pages) => {
+      pages.splice(pages.indexOf(pageWith(pages, 'LIÇÃO 1 · PALAVRAS')));
     });
-    await expect(recusa).rejects.toBeInstanceOf(RecoveryError);
-    await expect(recusa).rejects.toMatchObject({ motivo: 'semLicoes' });
+    await expect(refusal).rejects.toBeInstanceOf(RecoveryError);
+    await expect(refusal).rejects.toMatchObject({ motivo: 'semLicoes' });
   });
 });
 
 describe('capa, painel e calendário', () => {
   test('sem a data na capa, a data de criação vem do painel, por extenso', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      semItens(paginas[0], 'Criado em: 1 de dez. de 2026');
+    const extracted = await extractChanged((pages) => {
+      withoutItems(pages[0], 'Criado em: 1 de dez. de 2026');
     });
-    expect(extraido.dataCriacao).toBe('2026-12-01');
+    expect(extracted.dataCriacao).toBe('2026-12-01');
   });
 
   test('total de dias ilegível vira zero', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      itemCom(paginaCom(paginas, 'Total de dias de estudo: 4'), 'Total de dias de estudo: 4').str =
+    const extracted = await extractChanged((pages) => {
+      itemWith(pageWith(pages, 'Total de dias de estudo: 4'), 'Total de dias de estudo: 4').str =
         'Total de dias de estudo: ?';
     });
-    expect(extraido.totalDias).toBe(0);
+    expect(extracted.totalDias).toBe(0);
     expect(original.totalDias).toBe(4);
   });
 
   test('calendário sem o período não marca nenhum dia', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      semItens(
-        paginaCom(paginas, 'CALENDÁRIO DE ESTUDO'),
+    const extracted = await extractChanged((pages) => {
+      withoutItems(
+        pageWith(pages, 'CALENDÁRIO DE ESTUDO'),
         'Período: de 13 de set. de 2026 a 5 de dez. de 2026'
       );
     });
-    expect(original.diasCalendario.length).toBeGreaterThan(0);
-    expect(extraido.diasCalendario).toEqual([]);
+    expect(original.calendarDays.length).toBeGreaterThan(0);
+    expect(extracted.calendarDays).toEqual([]);
   });
 
   test('marca longe dos números e número fora da posição não contam', async () => {
-    const extraido = await extrairAlterado((paginas) => {
-      const pagina = paginaCom(paginas, 'CALENDÁRIO DE ESTUDO');
-      const marcas = pagina.itens.filter((i) => i.str === 'x');
-      marcas[0].transform[4] = 520;
-      const dia3 = pagina.itens.find(
+    const extracted = await extractChanged((pages) => {
+      const page = pageWith(pages, 'CALENDÁRIO DE ESTUDO');
+      const marks = page.itens.filter((i) => i.str === 'x');
+      marks[0].transform[4] = 520;
+      const day3 = page.itens.find(
         (i) => i.str === '3' && i.transform[4] > 290 && i.transform[5] < 450
       );
-      dia3.str = '9';
+      day3.str = '9';
     });
-    expect(original.diasCalendario).toEqual(expect.arrayContaining(['2026-12-01', '2026-12-03']));
-    expect(extraido.diasCalendario).not.toContain('2026-12-01');
-    expect(extraido.diasCalendario).not.toContain('2026-12-03');
-    expect(extraido.diasCalendario).toHaveLength(original.diasCalendario.length - 2);
+    expect(original.calendarDays).toEqual(expect.arrayContaining(['2026-12-01', '2026-12-03']));
+    expect(extracted.calendarDays).not.toContain('2026-12-01');
+    expect(extracted.calendarDays).not.toContain('2026-12-03');
+    expect(extracted.calendarDays).toHaveLength(original.calendarDays.length - 2);
   });
 });
 
 test('sem o pdf.js informado, carrega o da biblioteca do app', async () => {
-  const { resumo } = await recoverNotebookFromPdf(bytes.slice(), { hoje: RECOVERY_TODAY });
-  expect(resumo).toMatchObject({ licoes: 5, total: 5 });
+  const { summary } = await recoverNotebookFromPdf(bytes.slice(), { hoje: RECOVERY_TODAY });
+  expect(summary).toMatchObject({ licoes: 5, total: 5 });
 });

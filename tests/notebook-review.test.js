@@ -13,13 +13,13 @@ vi.mock('../js/epub/libs.js', async (importOriginal) => ({
 
 // pdf.js de mentira: devolve só as propriedades do PDF, onde fica o JSON do Caderno (a
 // leitura do PDF de verdade tem testes em notebook-pdf.test.js).
-const pdfFalso = vi.hoisted(() => ({ keywords: '' }));
+const fakePdf = vi.hoisted(() => ({ keywords: '' }));
 vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
   getPdfJs: async () => ({
     getDocument: () => ({
       promise: Promise.resolve({
-        getMetadata: async () => ({ info: { Keywords: pdfFalso.keywords } }),
+        getMetadata: async () => ({ info: { Keywords: fakePdf.keywords } }),
       }),
     }),
   }),
@@ -38,29 +38,29 @@ const { applyUiLanguage, translate } = await import('../js/services/i18n.js');
 const { OLD_WORD } = await import('./helpers/lesson.js');
 const { NOTEBOOK_STATUS } = await import('../js/study/notebook-study.js');
 
-let raiz;
+let root;
 
-const caderno = appendLesson(
+const notebook = appendLesson(
   createNotebook(
     { titulo: 'Inglês básico', idioma: 'en-US' },
-    { conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['ticket', 'train'] } },
+    { conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: ['ticket', 'train'] } },
     { hoje: new Date(2026, 11, 3) }
   ),
-  { conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Good morning.'] } },
+  { conteudo: { tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Good morning.'] } },
   { hoje: new Date(2026, 11, 4) }
 );
-const arquivoJson = (dados, nome = 'caderno.json') =>
-  new File([JSON.stringify(dados)], nome, { type: 'application/json' });
+const jsonFile = (data, name = 'caderno.json') =>
+  new File([JSON.stringify(data)], name, { type: 'application/json' });
 
-function escolher(seletor, arquivos) {
-  const entrada = raiz.querySelector(seletor);
-  Object.defineProperty(entrada, 'files', { configurable: true, value: arquivos });
-  entrada.dispatchEvent(new Event('change'));
+function choose(selector, files) {
+  const input = root.querySelector(selector);
+  Object.defineProperty(input, 'files', { configurable: true, value: files });
+  input.dispatchEvent(new Event('change'));
 }
 
-const esperarLista = () =>
+const waitForList = () =>
   vi.waitFor(() => {
-    if (raiz.querySelector('#statusArquivos').textContent) throw new Error('lendo');
+    if (root.querySelector('#statusArquivos').textContent) throw new Error('lendo');
   });
 
 beforeEach(() => {
@@ -69,102 +69,100 @@ beforeEach(() => {
   vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
   vi.spyOn(toast, 'erro').mockImplementation(() => {});
   vi.spyOn(toast, 'aviso').mockImplementation(() => {});
-  raiz = document.createElement('div');
-  document.body.append(raiz);
-  mountScreen(new ReviewScreen(), raiz);
+  root = document.createElement('div');
+  document.body.append(root);
+  mountScreen(new ReviewScreen(), root);
 });
 
 afterEach(() => {
-  raiz.remove();
+  root.remove();
   vi.restoreAllMocks();
 });
 
 describe('Cadernos abertos', () => {
   test('o JSON do Caderno aparece na lista de cadernos, não na de materiais', async () => {
-    const material = createPackage({ tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] });
-    escolher('#entradaArquivos', [arquivoJson(caderno), arquivoJson(material, 'm.json')]);
+    const material = createPackage({ tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] });
+    choose('#entradaArquivos', [jsonFile(notebook), jsonFile(material, 'm.json')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
-    const texto = raiz.querySelector('#areaMateriais').textContent;
-    expect(texto).toContain('Cadernos abertos (1)');
-    expect(texto).toContain('Inglês básico');
-    expect(texto).toContain('2 lições');
-    expect(texto).toContain('Versão 2');
-    expect(texto).toContain('Arquivos abertos (1)');
-    expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(1);
+    const text = root.querySelector('#areaMateriais').textContent;
+    expect(text).toContain('Cadernos abertos (1)');
+    expect(text).toContain('Inglês básico');
+    expect(text).toContain('2 lições');
+    expect(text).toContain('Versão 2');
+    expect(text).toContain('Arquivos abertos (1)');
+    expect(root.querySelectorAll('.material--caderno')).toHaveLength(1);
   });
 
   test('abrir o mesmo Caderno de novo substitui o anterior', async () => {
-    escolher('#entradaArquivos', [arquivoJson(caderno)]);
+    choose('#entradaArquivos', [jsonFile(notebook)]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(1));
-    escolher('#entradaArquivos', [arquivoJson(caderno, 'outro.json')]);
+    choose('#entradaArquivos', [jsonFile(notebook, 'outro.json')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(2));
-    expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(1);
-    expect(raiz.querySelector('#areaMateriais').textContent).toContain('outro.json');
+    expect(root.querySelectorAll('.material--caderno')).toHaveLength(1);
+    expect(root.querySelector('#areaMateriais').textContent).toContain('outro.json');
   });
 
   test('a área de EPUB reconhece o EPUB do Caderno', async () => {
-    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync });
-    escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
+    const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
+    choose('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
-    expect(raiz.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
+    expect(root.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
   });
 
   test('Caderno leve sozinho pede o JSON; com o JSON, deixa de aguardar', async () => {
-    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync });
-    escolher('#entradaEpub', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
+    const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
+    choose('#entradaEpub', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() =>
-      expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependeDoJson)
+      expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependsOnJson)
     );
-    const leve = raiz.querySelector('[data-caderno-leve]');
-    expect(leve.textContent).toContain('Aguardando o JSON');
-    expect(leve.textContent).toContain(NOTEBOOK_MESSAGES.dependeDoJson);
-    expect(leve.textContent).toContain('leve.epub');
-    expect(leve.textContent).toContain(caderno.id);
+    const light = root.querySelector('[data-caderno-leve]');
+    expect(light.textContent).toContain('Aguardando o JSON');
+    expect(light.textContent).toContain(NOTEBOOK_MESSAGES.dependsOnJson);
+    expect(light.textContent).toContain('leve.epub');
+    expect(light.textContent).toContain(notebook.id);
 
-    escolher('#entradaArquivos', [arquivoJson(caderno)]);
+    choose('#entradaArquivos', [jsonFile(notebook)]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(2));
-    expect(raiz.querySelector('[data-caderno-leve]')).toBeNull();
-    expect(raiz.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
+    expect(root.querySelector('[data-caderno-leve]')).toBeNull();
+    expect(root.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
     expect(toast.aviso).toHaveBeenCalledTimes(1);
   });
 
   test('PDF com a cópia alterada aparece como cópia quebrada e pede o JSON', async () => {
-    const copia = await fullPdfCopy(caderno);
-    pdfFalso.keywords = copia.marcador.replace(/:([0-9a-f]{64}):/, `:${'0'.repeat(64)}:`);
-    escolher('#entradaArquivos', [
+    const copy = await fullPdfCopy(notebook);
+    fakePdf.keywords = copy.marcador.replace(/:([0-9a-f]{64}):/, `:${'0'.repeat(64)}:`);
+    choose('#entradaArquivos', [
       new File([new Uint8Array(8)], 'x.pdf', { type: 'application/pdf' }),
     ]);
-    await vi.waitFor(() =>
-      expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.copiaQuebrada)
-    );
+    await vi.waitFor(() => expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy));
     expect(toast.erro).not.toHaveBeenCalled();
-    const quebrado = raiz.querySelector('[data-caderno-quebrado]');
-    expect(quebrado.textContent).toContain('Cópia do JSON quebrada');
-    expect(quebrado.textContent).toContain(NOTEBOOK_MESSAGES.copiaQuebrada);
-    expect(quebrado.textContent).toContain(caderno.id);
+    const broken = root.querySelector('[data-caderno-quebrado]');
+    expect(broken.textContent).toContain('Cópia do JSON quebrada');
+    expect(broken.textContent).toContain(NOTEBOOK_MESSAGES.brokenCopy);
+    expect(broken.textContent).toContain(notebook.id);
   });
 
   test('Caderno de outra versão é recusado com mensagem', async () => {
-    escolher('#entradaArquivos', [arquivoJson({ ...caderno, versao: 2 })]);
+    choose('#entradaArquivos', [jsonFile({ ...notebook, versao: 2 })]);
     await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.versao));
-    await esperarLista();
-    expect(raiz.querySelector('.material--caderno')).toBeNull();
+    await waitForList();
+    expect(root.querySelector('.material--caderno')).toBeNull();
   });
 
   test('a lista mostra "lições" nos oito idiomas, sem a palavra antiga', async () => {
-    const umaLicao = createNotebook(
+    const oneLesson = createNotebook(
       { titulo: 'Outro', idioma: 'en-US' },
-      { conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] } }
+      { conteudo: { tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] } }
     );
-    escolher('#entradaArquivos', [arquivoJson(caderno), arquivoJson(umaLicao, 'outro.json')]);
-    await vi.waitFor(() => expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(2));
+    choose('#entradaArquivos', [jsonFile(notebook), jsonFile(oneLesson, 'outro.json')]);
+    await vi.waitFor(() => expect(root.querySelectorAll('.material--caderno')).toHaveLength(2));
     try {
-      for (const idioma of Object.keys(UI_LANGUAGES)) {
-        applyUiLanguage(idioma);
-        const texto = raiz.querySelector('#areaMateriais').textContent;
-        expect(texto, idioma).toContain(translate('2 lições', idioma));
-        expect(texto, idioma).toContain(translate('1 lição', idioma));
-        expect(texto, idioma).not.toMatch(OLD_WORD[idioma]);
+      for (const language of Object.keys(UI_LANGUAGES)) {
+        applyUiLanguage(language);
+        const text = root.querySelector('#areaMateriais').textContent;
+        expect(text, language).toContain(translate('2 lições', language));
+        expect(text, language).toContain(translate('1 lição', language));
+        expect(text, language).not.toMatch(OLD_WORD[language]);
       }
       expect(translate('2 lições', 'en-US')).toBe('2 lessons');
       expect(translate('1 lição', 'it-IT')).toBe('1 lezione');
@@ -175,50 +173,50 @@ describe('Cadernos abertos', () => {
 
   describe('painel ao abrir o Caderno, com a data de hoje', () => {
     // Estudo em 3 e 4 de dezembro; lições com revisão em 4 e 5 de dezembro.
-    const abrirEm = async (hoje) => {
+    const openIn = async (today) => {
       vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(hoje);
-      escolher('#entradaArquivos', [arquivoJson(caderno)]);
-      await vi.waitFor(() => expect(raiz.querySelector('[data-painel-caderno]')).not.toBeNull());
-      return raiz.querySelector('[data-painel-caderno]').textContent.replace(/\s+/g, ' ');
+      vi.setSystemTime(today);
+      choose('#entradaArquivos', [jsonFile(notebook)]);
+      await vi.waitFor(() => expect(root.querySelector('[data-painel-caderno]')).not.toBeNull());
+      return root.querySelector('[data-painel-caderno]').textContent.replace(/\s+/g, ' ');
     };
     afterEach(() => vi.useRealTimers());
 
     test('sem revisões para hoje', async () => {
-      const texto = await abrirEm(new Date(2026, 11, 3, 10));
-      expect(texto).toContain('Hoje não tem nada para revisar');
-      expect(texto).toContain('Sequência atual: 1 dia');
-      expect(texto).toContain('Recorde: 2 dias');
-      expect(texto).toContain(NOTEBOOK_STATUS.estudouSemPendentes);
+      const text = await openIn(new Date(2026, 11, 3, 10));
+      expect(text).toContain('Hoje não tem nada para revisar');
+      expect(text).toContain('Sequência atual: 1 dia');
+      expect(text).toContain('Recorde: 2 dias');
+      expect(text).toContain(NOTEBOOK_STATUS.estudouSemPendentes);
     });
 
     test('com uma revisão para hoje e a sequência ao vivo', async () => {
-      const texto = await abrirEm(new Date(2026, 11, 5, 10));
-      expect(texto).toContain('Hoje você precisa revisar 2 lições, 1 delas atrasada');
-      expect(texto).toContain('Sequência atual: 2 dias');
-      expect(texto).toContain(NOTEBOOK_STATUS.semEstudoComAtrasadas);
+      const text = await openIn(new Date(2026, 11, 5, 10));
+      expect(text).toContain('Hoje você precisa revisar 2 lições, 1 delas atrasada');
+      expect(text).toContain('Sequência atual: 2 dias');
+      expect(text).toContain(NOTEBOOK_STATUS.semEstudoComAtrasadas);
     });
 
     test('com atrasadas e a sequência zerada', async () => {
-      const texto = await abrirEm(new Date(2026, 11, 9, 10));
-      expect(texto).toContain('Hoje você precisa revisar 2 lições, 2 delas atrasadas');
-      expect(texto).toContain('Sequência atual: 0 dias');
-      expect(texto).toContain('Recorde: 2 dias');
+      const text = await openIn(new Date(2026, 11, 9, 10));
+      expect(text).toContain('Hoje você precisa revisar 2 lições, 2 delas atrasadas');
+      expect(text).toContain('Sequência atual: 0 dias');
+      expect(text).toContain('Recorde: 2 dias');
     });
 
     test('o painel é traduzido nos oito idiomas', async () => {
-      await abrirEm(new Date(2026, 11, 5, 10));
+      await openIn(new Date(2026, 11, 5, 10));
       try {
-        for (const idioma of Object.keys(UI_LANGUAGES)) {
-          applyUiLanguage(idioma);
-          const texto = raiz.querySelector('[data-painel-caderno]').textContent;
+        for (const language of Object.keys(UI_LANGUAGES)) {
+          applyUiLanguage(language);
+          const text = root.querySelector('[data-painel-caderno]').textContent;
           for (const original of [
             'Hoje você precisa revisar 2 lições, 1 delas atrasada',
             'Sequência atual: 2 dias',
             'Recorde: 2 dias',
             NOTEBOOK_STATUS.semEstudoComAtrasadas,
           ]) {
-            expect(texto, idioma).toContain(translate(original, idioma));
+            expect(text, language).toContain(translate(original, language));
           }
         }
       } finally {
@@ -229,116 +227,116 @@ describe('Cadernos abertos', () => {
 
   describe('calendário de estudo, sempre visível com o Caderno aberto', () => {
     // Estudo em 3 e 4 de dezembro; aberto no sábado, 5 de dezembro de 2026.
-    const HOJE = new Date(2026, 11, 5, 10);
+    const TODAY = new Date(2026, 11, 5, 10);
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(HOJE);
+      vi.setSystemTime(TODAY);
     });
     afterEach(() => vi.useRealTimers());
 
-    const calendario = () => raiz.querySelector('[data-calendario-caderno]');
-    const esperarCalendario = () => vi.waitFor(() => expect(calendario()).not.toBeNull());
+    const calendar = () => root.querySelector('[data-calendario-caderno]');
+    const waitForCalendar = () => vi.waitFor(() => expect(calendar()).not.toBeNull());
 
-    const conferir = () => {
-      const bloco = calendario();
-      expect(bloco.textContent).toContain('Calendário de estudo');
-      expect(bloco.hasAttribute('data-i18n-ignore')).toBe(true);
-      const dias = bloco.querySelectorAll('td.calendario-estudo__dia');
-      expect(dias).toHaveLength(84);
-      expect(bloco.querySelectorAll('th[scope="col"]')).toHaveLength(7);
-      const estudados = bloco.querySelectorAll('.calendario-estudo__dia--estudou');
-      expect([...estudados].map((td) => td.querySelector('.sr-only').textContent)).toEqual([
+    const check = () => {
+      const block = calendar();
+      expect(block.textContent).toContain('Calendário de estudo');
+      expect(block.hasAttribute('data-i18n-ignore')).toBe(true);
+      const days = block.querySelectorAll('td.calendario-estudo__dia');
+      expect(days).toHaveLength(84);
+      expect(block.querySelectorAll('th[scope="col"]')).toHaveLength(7);
+      const studied = block.querySelectorAll('.calendario-estudo__dia--estudou');
+      expect([...studied].map((td) => td.querySelector('.sr-only').textContent)).toEqual([
         'quinta-feira, 3 de dezembro de 2026: estudou',
         'sexta-feira, 4 de dezembro de 2026: estudou',
       ]);
-      const hoje = bloco.querySelectorAll('[aria-current="date"]');
-      expect(hoje).toHaveLength(1);
-      expect(hoje[0].querySelector('.sr-only').textContent).toBe(
+      const today = block.querySelectorAll('[aria-current="date"]');
+      expect(today).toHaveLength(1);
+      expect(today[0].querySelector('.sr-only').textContent).toBe(
         'Hoje, sábado, 5 de dezembro de 2026: não estudou'
       );
       // Cada dia tem um rótulo completo para leitores de tela; o número e o "x" ficam ocultos.
-      for (const td of dias) {
+      for (const td of days) {
         expect(td.querySelector('.sr-only').textContent).toMatch(
           /: (estudou|não estudou|dia que ainda não chegou)$/
         );
-        for (const visivel of td.querySelectorAll(':scope > span:not(.sr-only)')) {
-          expect(visivel.getAttribute('aria-hidden')).toBe('true');
+        for (const visible of td.querySelectorAll(':scope > span:not(.sr-only)')) {
+          expect(visible.getAttribute('aria-hidden')).toBe('true');
         }
       }
       // As revisões de 4/12 (atrasada) e 5/12 (hoje) já venceram: nenhuma é futura.
-      expect(bloco.textContent.replace(/\s+/g, ' ')).toContain(
+      expect(block.textContent.replace(/\s+/g, ' ')).toContain(
         'Próxima revisão: Nenhuma revisão futura'
       );
     };
 
     test('mostra a próxima revisão futura por extenso', async () => {
       vi.setSystemTime(new Date(2026, 11, 4, 10));
-      escolher('#entradaArquivos', [arquivoJson(caderno)]);
-      await esperarCalendario();
-      expect(calendario().textContent.replace(/\s+/g, ' ')).toContain(
+      choose('#entradaArquivos', [jsonFile(notebook)]);
+      await waitForCalendar();
+      expect(calendar().textContent.replace(/\s+/g, ' ')).toContain(
         'Próxima revisão: sábado, 5 de dezembro de 2026'
       );
     });
 
     test('depois de abrir o JSON', async () => {
-      escolher('#entradaArquivos', [arquivoJson(caderno)]);
-      await esperarCalendario();
-      conferir();
+      choose('#entradaArquivos', [jsonFile(notebook)]);
+      await waitForCalendar();
+      check();
     });
 
     test('depois de abrir o PDF', async () => {
-      pdfFalso.keywords = (await fullPdfCopy(caderno)).marcador;
-      escolher('#entradaArquivos', [
+      fakePdf.keywords = (await fullPdfCopy(notebook)).marcador;
+      choose('#entradaArquivos', [
         new File([new Uint8Array(8)], 'c.pdf', { type: 'application/pdf' }),
       ]);
-      await esperarCalendario();
-      conferir();
+      await waitForCalendar();
+      check();
     });
 
     test('depois de abrir o EPUB', async () => {
-      const copia = await fullEpubCopy(caderno);
-      const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync, copia });
-      escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
-      await esperarCalendario();
-      conferir();
+      const copy = await fullEpubCopy(notebook);
+      const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync, copia: copy });
+      choose('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
+      await waitForCalendar();
+      check();
     });
 
     test('continua visível ao sair e voltar para a tela', async () => {
-      escolher('#entradaArquivos', [arquivoJson(caderno)]);
-      await esperarCalendario();
-      raiz.remove();
-      raiz = document.createElement('div');
-      document.body.append(raiz);
-      mountScreen(new ReviewScreen(), raiz);
-      conferir();
+      choose('#entradaArquivos', [jsonFile(notebook)]);
+      await waitForCalendar();
+      root.remove();
+      root = document.createElement('div');
+      document.body.append(root);
+      mountScreen(new ReviewScreen(), root);
+      check();
     });
 
     test('é redesenhado no idioma da interface, com o primeiro dia da semana do idioma', async () => {
-      escolher('#entradaArquivos', [arquivoJson(caderno)]);
-      await esperarCalendario();
+      choose('#entradaArquivos', [jsonFile(notebook)]);
+      await waitForCalendar();
       try {
         settings.set('idiomaInterface', 'fr-FR');
         applyUiLanguage('fr-FR');
-        expect(calendario().textContent).toContain("Calendrier d'étude");
-        expect(calendario().querySelector('th').textContent).toMatch(/^lun/);
-        expect(calendario().textContent).toContain('Prochaine révision');
+        expect(calendar().textContent).toContain("Calendrier d'étude");
+        expect(calendar().querySelector('th').textContent).toMatch(/^lun/);
+        expect(calendar().textContent).toContain('Prochaine révision');
         settings.set('idiomaInterface', 'ja-JP');
         applyUiLanguage('ja-JP');
-        expect(calendario().textContent).toContain('学習カレンダー');
-        expect(calendario().querySelector('th').textContent).toBe('日');
+        expect(calendar().textContent).toContain('学習カレンダー');
+        expect(calendar().querySelector('th').textContent).toBe('日');
       } finally {
         settings.set('idiomaInterface', 'pt-BR');
         applyUiLanguage('pt-BR');
       }
-      expect(calendario().textContent).toContain('Calendário de estudo');
+      expect(calendar().textContent).toContain('Calendário de estudo');
     });
   });
 
   test('limpar cadernos esvazia só a lista de cadernos', async () => {
-    escolher('#entradaArquivos', [arquivoJson(caderno)]);
-    await vi.waitFor(() => expect(raiz.querySelector('#btnLimparCadernos')).not.toBeNull());
-    raiz.querySelector('#btnLimparCadernos').click();
-    expect(raiz.querySelector('.material--caderno')).toBeNull();
-    expect(raiz.querySelector('#areaMateriais').textContent).toContain('Nenhum arquivo aberto');
+    choose('#entradaArquivos', [jsonFile(notebook)]);
+    await vi.waitFor(() => expect(root.querySelector('#btnLimparCadernos')).not.toBeNull());
+    root.querySelector('#btnLimparCadernos').click();
+    expect(root.querySelector('.material--caderno')).toBeNull();
+    expect(root.querySelector('#areaMateriais').textContent).toContain('Nenhum arquivo aberto');
   });
 });

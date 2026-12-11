@@ -7,7 +7,7 @@ import { createNotebook, appendLesson } from '../../js/study/notebook.js';
 
 export const RECOVERY_TODAY = new Date(2026, 11, 5);
 
-const FONTE = {
+const SOURCE = {
   nome: 'Wikipédia',
   titulo: 'Trem',
   url: 'https://pt.wikipedia.org/wiki/Trem',
@@ -20,12 +20,12 @@ const FONTE = {
  * @param {{idioma?: string, material?: object}} [opcoes] `material`: troca a lição 2 por
  *   outra (ex.: material em japonês)
  */
-export function fullNotebook({ idioma = 'en-US', material } = {}) {
+export function fullNotebook({ idioma: language = 'en-US', material } = {}) {
   let c = createNotebook(
-    { titulo: 'Inglês para viagens', idioma, criador: 'Ana' },
+    { titulo: 'Inglês para viagens', idioma: language, criador: 'Ana' },
     {
       conteudo: {
-        tipo: TYPES.PALAVRAS,
+        tipo: TYPES.WORDS,
         idioma: 'en-US',
         titulo: 'Na estação',
         itens: ['ticket', 'train', 'station'],
@@ -40,7 +40,7 @@ export function fullNotebook({ idioma = 'en-US', material } = {}) {
         favoritos: [true, false, true],
         incluirFavoritos: true,
         traducao: ['bilhete', 'trem', 'estação'],
-        fonte: FONTE,
+        fonte: SOURCE,
       },
     },
     { hoje: new Date(2026, 11, 1) }
@@ -49,7 +49,7 @@ export function fullNotebook({ idioma = 'en-US', material } = {}) {
     c,
     {
       conteudo: material || {
-        tipo: TYPES.FRASES,
+        tipo: TYPES.SENTENCES,
         idioma: 'en-US',
         titulo: 'Cumprimentos',
         itens: ['Good morning.', 'See you tomorrow.'],
@@ -64,7 +64,7 @@ export function fullNotebook({ idioma = 'en-US', material } = {}) {
     c,
     {
       conteudo: {
-        tipo: TYPES.TEXTO,
+        tipo: TYPES.TEXT,
         idioma: 'en-US',
         titulo: 'Uma viagem',
         texto: 'We took the train at noon. The station was full.\nThe trip was long but nice.',
@@ -79,7 +79,7 @@ export function fullNotebook({ idioma = 'en-US', material } = {}) {
     c,
     {
       conteudo: {
-        tipo: TYPES.TEXTO,
+        tipo: TYPES.TEXT,
         idioma: 'en-US',
         titulo: 'Lado a lado',
         texto: 'I like trains. They are fast.',
@@ -93,7 +93,7 @@ export function fullNotebook({ idioma = 'en-US', material } = {}) {
     c,
     {
       conteudo: {
-        tipo: TYPES.PALAVRAS,
+        tipo: TYPES.WORDS,
         idioma: 'en-US',
         itens: ['cat', 'dog', 'bird', 'fish', 'horse'],
       },
@@ -103,8 +103,8 @@ export function fullNotebook({ idioma = 'en-US', material } = {}) {
   return c;
 }
 
-const CAMPOS_LICAO = ['titulo', 'modo', 'dataCriacao', 'dataRevisao', 'etapaRevisao'];
-const CAMPOS_CONTEUDO = [
+const LESSON_FIELDS = ['titulo', 'modo', 'dataCriacao', 'dataRevisao', 'etapaRevisao'];
+const CONTENT_FIELDS = [
   'itens',
   'significados',
   'contextos',
@@ -117,9 +117,9 @@ const CAMPOS_CONTEUDO = [
   'marcacoesTexto',
   'fonte',
 ];
-const CAMPOS_CADERNO = ['titulo', 'idioma', 'criador', 'dataCriacao', 'diasEstudo'];
+const NOTEBOOK_FIELDS = ['titulo', 'idioma', 'criador', 'dataCriacao', 'diasEstudo'];
 
-const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const equal = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /**
  * Compara o Caderno original com o recuperado, campo a campo, só nos campos que a página
@@ -127,29 +127,29 @@ const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
  * como diferentes.
  * @returns {{iguais: number, total: number, fidelidade: number, diferentes: string[]}}
  */
-export function measureFidelity(original, recuperado) {
-  const diferentes = [];
+export function measureFidelity(original, recovered) {
+  const different = [];
   let total = 0;
-  const conferir = (rotulo, a, b) => {
+  const check = (label, a, b) => {
     total++;
-    if (!igual(a, b)) diferentes.push(rotulo);
+    if (!equal(a, b)) different.push(label);
   };
-  for (const campo of CAMPOS_CADERNO) {
-    conferir(`caderno.${campo}`, original[campo], recuperado[campo]);
+  for (const field of NOTEBOOK_FIELDS) {
+    check(`caderno.${field}`, original[field], recovered[field]);
   }
-  original.sessoes.forEach((licao, i) => {
-    const outra = recuperado.sessoes.find(
+  original.sessoes.forEach((lesson, i) => {
+    const other = recovered.sessoes.find(
       (s) =>
-        s.dataCriacao === licao.dataCriacao && s.modo === licao.modo && s.titulo === licao.titulo
+        s.dataCriacao === lesson.dataCriacao && s.modo === lesson.modo && s.titulo === lesson.titulo
     );
-    for (const campo of CAMPOS_LICAO) {
-      conferir(`licao${i + 1}.${campo}`, licao[campo], outra?.[campo]);
+    for (const field of LESSON_FIELDS) {
+      check(`licao${i + 1}.${field}`, lesson[field], other?.[field]);
     }
-    for (const campo of CAMPOS_CONTEUDO) {
-      if (licao.conteudo[campo] === undefined && outra?.conteudo[campo] === undefined) continue;
-      conferir(`licao${i + 1}.${campo}`, licao.conteudo[campo], outra?.conteudo[campo]);
+    for (const field of CONTENT_FIELDS) {
+      if (lesson.conteudo[field] === undefined && other?.conteudo[field] === undefined) continue;
+      check(`licao${i + 1}.${field}`, lesson.conteudo[field], other?.conteudo[field]);
     }
   });
-  const iguais = total - diferentes.length;
-  return { iguais, total, fidelidade: Math.round((iguais / total) * 1000) / 10, diferentes };
+  const equalCount = total - different.length;
+  return { equalCount, total, fidelity: Math.round((equalCount / total) * 1000) / 10, different };
 }

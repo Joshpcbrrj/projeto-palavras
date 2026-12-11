@@ -15,144 +15,149 @@ export async function chooseDevice(gpu = globalThis.navigator?.gpu) {
 
 /** Motor Kokoro executado em um Web Worker. */
 export class KokoroEngine {
-  constructor({ criarWorker, dispositivo } = {}) {
-    this.criarWorker =
-      criarWorker ||
+  constructor({ createWorker, device } = {}) {
+    this.createWorker =
+      createWorker ||
       (() => new Worker(new URL('./kokoro-worker.js', import.meta.url), { type: 'module' }));
-    this.dispositivoSolicitado = dispositivo;
+    this.requestedDevice = device;
     this.worker = null;
-    this.pendentes = new Map();
-    this.proximoId = 1;
-    this.carregado = null;
-    this.destruido = false;
-    this.estaCarregando = false;
-    this.falhaCarregamentoWebgpu = false;
+    this.pending = new Map();
+    this.nextId = 1;
+    this.loaded = null;
+    this.destroyed = false;
+    this.isLoading = false;
+    this.webgpuLoadFailure = false;
   }
 
-  _enviar(mensagem, signal) {
+  _send(message, signal) {
     if (signal?.aborted) {
       return Promise.reject(new DOMException('Exportação cancelada.', 'AbortError'));
     }
-    const id = this.proximoId++;
+    const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      const limpar = () => signal?.removeEventListener('abort', abortar);
-      const abortar = () => {
-        this.destruir(new DOMException('Exportação cancelada.', 'AbortError'));
+      const clear = () => signal?.removeEventListener('abort', abort);
+      const abort = () => {
+        this.destroy(new DOMException('Exportação cancelada.', 'AbortError'));
       };
-      this.pendentes.set(id, {
-        resolve: (resposta) => {
-          limpar();
-          resolve(resposta);
+      this.pending.set(id, {
+        resolve: (answer) => {
+          clear();
+          resolve(answer);
         },
-        reject: (erro) => {
-          limpar();
-          reject(erro);
+        reject: (error) => {
+          clear();
+          reject(error);
         },
       });
-      signal?.addEventListener('abort', abortar, { once: true });
+      signal?.addEventListener('abort', abort, { once: true });
       try {
-        this.worker.postMessage({ ...mensagem, id });
-      } catch (erro) {
-        this.pendentes.delete(id);
-        limpar();
-        reject(erro);
+        this.worker.postMessage({ ...message, id });
+      } catch (error) {
+        this.pending.delete(id);
+        clear();
+        reject(error);
       }
     });
   }
 
-  /** Baixa (se necessário) e carrega o modelo. `aoProgresso(0..1)` informa o download. */
-  carregar(aoProgresso, signal) {
-    if (this.carregado) {
-      if (this.estaCarregando && signal) {
+  /** Baixa (se necessário) e carrega o modelo. `onProgress(0..1)` informa o download. */
+  carregar(onProgress, signal) {
+    if (this.loaded) {
+      if (this.isLoading && signal) {
         return new Promise((resolve, reject) => {
-          const limpar = () => signal.removeEventListener('abort', abortar);
-          const abortar = () => {
-            const erro = new DOMException('Exportação cancelada.', 'AbortError');
-            this.destruir(erro);
-            reject(erro);
+          const clear = () => signal.removeEventListener('abort', abort);
+          const abort = () => {
+            const error = new DOMException('Exportação cancelada.', 'AbortError');
+            this.destroy(error);
+            reject(error);
           };
           if (signal.aborted) {
-            abortar();
+            abort();
             return;
           }
-          signal.addEventListener('abort', abortar, { once: true });
-          this.carregado.then(
-            (valor) => {
-              limpar();
-              resolve(valor);
+          signal.addEventListener('abort', abort, { once: true });
+          this.loaded.then(
+            (value) => {
+              clear();
+              resolve(value);
             },
-            (erro) => {
-              limpar();
-              reject(erro);
+            (error) => {
+              clear();
+              reject(error);
             }
           );
         });
       }
-      return this.carregado;
+      return this.loaded;
     }
-    this.worker = this.criarWorker();
-    const arquivos = new Map();
+    this.worker = this.createWorker();
+    const files = new Map();
     this.worker.onmessage = ({ data }) => {
       if (data.tipo === 'progresso') {
-        arquivos.set(data.arquivo, {
-          carregado: data.carregado,
-          total: data.total || data.carregado,
+        files.set(data.arquivo, {
+          loaded: data.loaded,
+          total: data.total || data.loaded,
         });
-        const soma = [...arquivos.values()].reduce(
-          (a, f) => ({ c: a.c + f.carregado, t: a.t + f.total }),
+        const checksum = [...files.values()].reduce(
+          (a, f) => ({ c: a.c + f.loaded, t: a.t + f.total }),
           { c: 0, t: 0 }
         );
-        aoProgresso?.(soma.t ? soma.c / soma.t : 0);
+        onProgress?.(checksum.t ? checksum.c / checksum.t : 0);
         return;
       }
-      const pendente = this.pendentes.get(data.id);
-      if (!pendente) return;
-      this.pendentes.delete(data.id);
-      if (data.tipo === 'erro') pendente.reject(new Error(data.mensagem));
-      else pendente.resolve(data);
+      const pending = this.pending.get(data.id);
+      if (!pending) return;
+      this.pending.delete(data.id);
+      if (data.tipo === 'erro') pending.reject(new Error(data.message));
+      else pending.resolve(data);
     };
-    this.worker.onerror = (evento) => {
-      const erro = new Error(evento.message || 'Falha no motor de voz Kokoro.');
-      this.pendentes.forEach((p) => p.reject(erro));
-      this.pendentes.clear();
+    this.worker.onerror = (event) => {
+      const error = new Error(event.message || 'Falha no motor de voz Kokoro.');
+      this.pending.forEach((p) => p.reject(error));
+      this.pending.clear();
     };
-    this.estaCarregando = true;
-    this.carregado = Promise.resolve(this.dispositivoSolicitado || chooseDevice())
-      .then((dispositivo) => {
-        this.dispositivo = dispositivo;
-        return this._enviar({ tipo: 'carregar', dispositivo }, signal);
+    this.isLoading = true;
+    this.loaded = Promise.resolve(this.requestedDevice || chooseDevice())
+      .then((device) => {
+        this.device = device;
+        return this._send({ tipo: 'carregar', device }, signal);
       })
-      .catch((erro) => {
-        this.falhaCarregamentoWebgpu = this.dispositivo === 'webgpu' && erro?.name !== 'AbortError';
-        this.destruir(erro);
-        if (erro?.name === 'AbortError') throw erro;
-        throw new Error(`Não foi possível carregar a voz Kokoro. ${erro.message}`, { cause: erro });
+      .catch((error) => {
+        this.webgpuLoadFailure = this.device === 'webgpu' && error?.name !== 'AbortError';
+        this.destroy(error);
+        if (error?.name === 'AbortError') throw error;
+        throw new Error(`Não foi possível carregar a voz Kokoro. ${error.message}`, {
+          cause: error,
+        });
       });
-    const carregamento = this.carregado;
-    carregamento.then(
+    const loading = this.loaded;
+    loading.then(
       () => {
-        if (this.carregado === carregamento) this.estaCarregando = false;
+        if (this.loaded === loading) this.isLoading = false;
       },
       () => {
-        if (this.carregado === carregamento) this.estaCarregando = false;
+        if (this.loaded === loading) this.isLoading = false;
       }
     );
-    return this.carregado;
+    return this.loaded;
   }
 
   /** @returns {Promise<{pcm: Float32Array, taxa: number}>} */
-  async sintetizar(texto, { voz, velocidade = 1, signal } = {}) {
-    const resposta = await this._enviar({ tipo: 'gerar', texto, voz, velocidade }, signal);
-    return { pcm: resposta.pcm, taxa: resposta.taxa };
+  async synthesize(text, { voice, velocidade: speed = 1, signal } = {}) {
+    const answer = await this._send(
+      { tipo: 'gerar', texto: text, voice, velocidade: speed },
+      signal
+    );
+    return { pcm: answer.pcm, rate: answer.rate };
   }
 
-  destruir(erro = new Error('O Worker de voz foi encerrado.')) {
+  destroy(error = new Error('O Worker de voz foi encerrado.')) {
     this.worker?.terminate();
     this.worker = null;
-    this.carregado = null;
-    this.destruido = true;
-    this.estaCarregando = false;
-    this.pendentes.forEach((pendente) => pendente.reject(erro));
-    this.pendentes.clear();
+    this.loaded = null;
+    this.destroyed = true;
+    this.isLoading = false;
+    this.pending.forEach((pending) => pending.reject(error));
+    this.pending.clear();
   }
 }

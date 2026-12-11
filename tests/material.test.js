@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/pdf/exporter.js', async (original) => ({
   ...(await original()),
-  exportPdf: vi.fn(async (pacote, { nomeArquivo } = {}) => nomeArquivo || 'gerado.pdf'),
+  exportPdf: vi.fn(async (pkg, { fileName } = {}) => fileName || 'gerado.pdf'),
 }));
 
 const { isCommonWord, withoutCommonWords, hasCommonWordList } =
@@ -34,23 +34,23 @@ describe('palavras muito comuns', () => {
     expect(withoutCommonWords(['de', 'casa'], 'pt-BR')).toEqual(['de', 'casa']);
   });
 
-  test('extrairPalavras com ignorarComuns deixa só o que vale estudar', () => {
-    const texto = 'The cat is on the table and it is sleeping.';
-    expect(extractWords(texto, { idioma: 'en-US', ignorarComuns: true })).toEqual([
+  test('extractWords com ignorarComuns deixa só o que vale estudar', () => {
+    const text = 'The cat is on the table and it is sleeping.';
+    expect(extractWords(text, { idioma: 'en-US', ignorarComuns: true })).toEqual([
       'cat',
       'table',
       'sleeping',
     ]);
-    expect(extractWords(texto, { idioma: 'en-US' })).toContain('The');
+    expect(extractWords(text, { idioma: 'en-US' })).toContain('The');
   });
 });
 
 describe('exportação unificada', () => {
-  const palavras = { tipo: 'palavras', titulo: 'Cozinha', idioma: 'en-US', itens: ['cat', 'dog'] };
+  const words = { tipo: 'palavras', titulo: 'Cozinha', idioma: 'en-US', itens: ['cat', 'dog'] };
 
   test('gera o PDF sem gravar histórico ou progresso no navegador', async () => {
-    const resultado = await exportMaterialPdf(palavras);
-    expect(exportPdf).toHaveBeenCalledWith(resultado.pacote, { nomeArquivo: undefined });
+    const result = await exportMaterialPdf(words);
+    expect(exportPdf).toHaveBeenCalledWith(result.pacote, { fileName: undefined });
     expect(localStorage.length).toBe(0);
   });
 
@@ -61,10 +61,10 @@ describe('exportação unificada', () => {
   });
 
   test('kit: PDF e MP3 compartilham o mesmo nome-base', async () => {
-    const base = kitBaseName(palavras, new Date(2026, 9, 18, 9, 5));
+    const base = kitBaseName(words, new Date(2026, 9, 18, 9, 5));
     expect(base).toBe('palavras_cozinha_2026-10-18_09h05');
-    const { nome } = await exportMaterialPdf(palavras, { nomeArquivo: `${base}.pdf` });
-    expect(nome).toBe(`${base}.pdf`);
+    const { nome: name } = await exportMaterialPdf(words, { fileName: `${base}.pdf` });
+    expect(name).toBe(`${base}.pdf`);
   });
 
   test('o nome do PDF identifica o tipo de material e a data', () => {

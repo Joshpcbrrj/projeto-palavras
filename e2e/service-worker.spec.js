@@ -18,61 +18,61 @@ import {
 } from './support.js';
 
 const SW = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-const VERSAO = SW.match(/const VERSAO = '([^']+)';/)[1];
-const ARQUIVOS_APP = [
-  ...SW.match(/const ARQUIVOS_APP = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g),
-].map(([, caminho]) => caminho);
+const VERSION = SW.match(/const VERSION = '([^']+)';/)[1];
+const APP_FILES = [...SW.match(/const APP_FILES = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(
+  ([, path]) => path
+);
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Service worker só no Chromium');
 // Os testes mudam a versão do sw.js entregue pelo servidor: um de cada vez.
 test.describe.configure({ mode: 'serial' });
 
 /** Abre o app com o service worker e espera ele controlar a página. */
-async function instalar(page) {
+async function install(page) {
   await open(page, '', { sw: true });
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 }
 
-const nomesDosCaches = (page) => page.evaluate(() => caches.keys());
+const cacheNames = (page) => page.evaluate(() => caches.keys());
 
-test('instala e guarda os arquivos de ARQUIVOS_APP', async ({ page }) => {
-  await instalar(page);
-  expect(await nomesDosCaches(page)).toContain(`aprendendo-palavras-${VERSAO}`);
-  const guardados = await page.evaluate(async (nome) => {
-    const cache = await caches.open(nome);
-    return (await cache.keys()).map((pedido) => new URL(pedido.url).pathname);
-  }, `aprendendo-palavras-${VERSAO}`);
-  const esperados = ARQUIVOS_APP.map((caminho) => new URL(caminho, 'http://x/').pathname);
-  expect(guardados.sort()).toEqual(esperados.sort());
+test('instala e guarda os arquivos de APP_FILES', async ({ page }) => {
+  await install(page);
+  expect(await cacheNames(page)).toContain(`aprendendo-palavras-${VERSION}`);
+  const saved = await page.evaluate(async (name) => {
+    const cache = await caches.open(name);
+    return (await cache.keys()).map((request) => new URL(request.url).pathname);
+  }, `aprendendo-palavras-${VERSION}`);
+  const expected = APP_FILES.map((path) => new URL(path, 'http://x/').pathname);
+  expect(saved.sort()).toEqual(expected.sort());
 });
 
 test.describe('versão nova publicada', () => {
-  const NOVA = 'v0.0.0-e2e';
+  const NEW = 'v0.0.0-e2e';
   test.afterEach(async ({ request }) => {
     await request.post('./__versao');
   });
 
   test('troca o cache e avisa que há versão nova', async ({ page, request }) => {
-    await instalar(page);
-    await request.post(`./__versao?v=${NOVA}`);
+    await install(page);
+    await request.post(`./__versao?v=${NEW}`);
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
 
     await expect(
       page.getByText('Nova versão disponível. Recarregue a página para atualizar.')
     ).toBeVisible();
-    await expect.poll(() => nomesDosCaches(page)).toContain(`aprendendo-palavras-${NOVA}`);
-    await expect.poll(() => nomesDosCaches(page)).not.toContain(`aprendendo-palavras-${VERSAO}`);
+    await expect.poll(() => cacheNames(page)).toContain(`aprendendo-palavras-${NEW}`);
+    await expect.poll(() => cacheNames(page)).not.toContain(`aprendendo-palavras-${VERSION}`);
     // O cache das bibliotecas da CDN não depende da versão do app.
-    expect(await nomesDosCaches(page)).toContain('aprendendo-palavras-cdn');
+    expect(await cacheNames(page)).toContain('aprendendo-palavras-cdn');
   });
 });
 
 test.describe('sem rede, com o app instalado', () => {
   // A voz do MP3 (Kokoro) precisa de rede: a falha de download aparece no console.
-  test.use({ errosEsperados: [/ERR_INTERNET_DISCONNECTED|Failed to fetch|Kokoro|huggingface/i] });
+  test.use({ expectedErrors: [/ERR_INTERNET_DISCONNECTED|Failed to fetch|Kokoro|huggingface/i] });
 
   test('abre, estuda, revisa e gera PDF, EPUB e JSON', async ({ page, context }) => {
-    await instalar(page);
+    await install(page);
     // As bibliotecas de PDF e EPUB vêm da CDN na instalação; sem elas, não há arquivos.
     await expect
       .poll(() =>
@@ -97,12 +97,12 @@ test.describe('sem rede, com o app instalado', () => {
 
     // Limite escrito na Decisão 54: o modelo da voz do MP3 (Kokoro) precisa de rede.
     await page.click('#btnExportarMp3');
-    const dialogo = page.getByRole('dialog');
-    await dialogo.getByRole('button', { name: 'Gerar MP3' }).click();
-    await expect(dialogo.getByText(/Não foi possível carregar a voz Kokoro/)).toBeVisible({
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Gerar MP3' }).click();
+    await expect(dialog.getByText(/Não foi possível carregar a voz Kokoro/)).toBeVisible({
       timeout: 30_000,
     });
-    await dialogo.getByRole('button', { name: 'Fechar' }).click();
+    await dialog.getByRole('button', { name: 'Fechar' }).click();
 
     await page.goto('about:blank');
     await page.goto('./?sw#/revisar');

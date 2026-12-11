@@ -10,17 +10,17 @@ import {
   KOKORO_VOICES,
 } from '../config.js';
 
-const MP3_PADRAO = Object.freeze({
-  vozKokoro: KOKORO_VOICES[0].id,
-  vozKokoro2: 'am_michael', // segunda voz, usada nos diálogos
-  pausaMs: 900,
-  numerar: true, // falar "Number 3" antes de cada item, para acompanhar no PDF
-  aleatorio: true,
-  ouvirAoGerar: true, // tocar os trechos enquanto o MP3 é gerado
-  pausaShadowing: false,
+const DEFAULT_MP3 = Object.freeze({
+  kokoroVoice: KOKORO_VOICES[0].id,
+  kokoroVoice2: 'am_michael', // segunda voz, usada nos diálogos
+  pauseMs: 900,
+  numbered: true, // falar "Number 3" antes de cada item, para acompanhar no PDF
+  random: true,
+  playWhileGenerating: true, // tocar os trechos enquanto o MP3 é gerado
+  shadowingPause: false,
 });
 
-const PADRAO = Object.freeze({
+const DEFAULTS = Object.freeze({
   tema: null, // null = segue o sistema operacional
   idiomaInterface: DEFAULT_UI_LANGUAGE,
   idiomaOrigem: DEFAULT_LANGUAGE,
@@ -33,69 +33,69 @@ const PADRAO = Object.freeze({
   embaralhar: true,
   ignorarComuns: true, // tira "the", "a", "to"... das listas de palavras
   incluirTraducao: true, // tradução para o português no fim do PDF
-  mp3: { ...MP3_PADRAO },
+  mp3: { ...DEFAULT_MP3 },
 });
 
-function criarPreferencias() {
+function createPreferences() {
   return {
-    ...PADRAO,
+    ...DEFAULTS,
     vozes: {},
     tempo: { ...DEFAULT_PAUSE },
-    mp3: { ...MP3_PADRAO },
+    mp3: { ...DEFAULT_MP3 },
   };
 }
 
 let cache = null;
-const ouvintes = new Set();
+const listeners = new Set();
 
 export const settings = {
   carregar() {
-    cache ||= criarPreferencias();
+    cache ||= createPreferences();
     return cache;
   },
 
-  get(chave) {
-    return this.carregar()[chave];
+  get(key) {
+    return this.carregar()[key];
   },
 
-  set(chave, valor) {
+  set(key, value) {
     const prefs = this.carregar();
-    prefs[chave] = valor;
-    ouvintes.forEach((fn) => fn(chave, valor));
+    prefs[key] = value;
+    listeners.forEach((fn) => fn(key, value));
   },
 
-  getVoz(idioma) {
-    return this.carregar().vozes[idioma] || null;
+  getVoice(language) {
+    return this.carregar().vozes[language] || null;
   },
 
-  setVoz(idioma, voiceURI) {
-    const vozes = { ...this.carregar().vozes };
-    if (voiceURI) vozes[idioma] = voiceURI;
-    else delete vozes[idioma];
-    this.set('vozes', vozes);
+  setVoice(language, voiceURI) {
+    const voices = { ...this.carregar().vozes };
+    if (voiceURI) voices[language] = voiceURI;
+    else delete voices[language];
+    this.set('vozes', voices);
   },
 
-  getTempo(tipo) {
-    return this.carregar().tempo[tipo] ?? DEFAULT_PAUSE[tipo] ?? DEFAULT_PAUSE[TYPES.PALAVRAS];
+  getPause(type) {
+    return this.carregar().tempo[type] ?? DEFAULT_PAUSE[type] ?? DEFAULT_PAUSE[TYPES.WORDS];
   },
 
-  setTempo(tipo, segundos) {
-    this.set('tempo', { ...this.carregar().tempo, [tipo]: segundos });
+  setPause(type, seconds) {
+    this.set('tempo', { ...this.carregar().tempo, [type]: seconds });
   },
 
   /** Atualiza parte das preferências de exportação de MP3. */
-  setMp3(parcial) {
-    this.set('mp3', { ...this.carregar().mp3, ...parcial });
+  setMp3(partial) {
+    this.set('mp3', { ...this.carregar().mp3, ...partial });
   },
 
-  aoMudar(fn) {
-    ouvintes.add(fn);
-    return () => ouvintes.delete(fn);
+  onChange(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
   },
 
   /** Somente para testes. */
-  _resetar() {
+  _reset() {
     cache = null;
-    ouvintes.clear();
+    listeners.clear();
   },
 };

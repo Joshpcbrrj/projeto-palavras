@@ -16,17 +16,17 @@ import {
   studyParams,
 } from '../js/study/open-materials.js';
 
-const hoje = new Date(2026, 11, 10, 12, 0);
+const today = new Date(2026, 11, 10, 12, 0);
 
-const palavras = (itens, extra = {}) => ({
-  tipo: TYPES.PALAVRAS,
+const words = (items, extra = {}) => ({
+  tipo: TYPES.WORDS,
   idioma: 'en-US',
-  itens,
+  itens: items,
   ...extra,
 });
 
 describe('itens fracos e vencidos', () => {
-  const material = palavras(['a', 'b', 'c', 'd'], {
+  const material = words(['a', 'b', 'c', 'd'], {
     progresso: [
       { nivel: 'fraca', revisarEm: '2026-12-11' },
       { nivel: 'forte', revisarEm: '2026-12-10' },
@@ -40,45 +40,45 @@ describe('itens fracos e vencidos', () => {
   });
 
   test('vencidos: revisão para hoje ou atrasada', () => {
-    expect(dueItems(material, { hoje })).toEqual(['b', 'd']);
+    expect(dueItems(material, { hoje: today })).toEqual(['b', 'd']);
   });
 
   test('sem progresso ou sem itens, nada', () => {
-    expect(weakItems(palavras(['a']))).toEqual([]);
-    expect(dueItems(palavras(['a']), { hoje })).toEqual([]);
-    expect(weakItems({ tipo: TYPES.TEXTO })).toEqual([]);
-    expect(dueItems({ tipo: TYPES.TEXTO })).toEqual([]);
+    expect(weakItems(words(['a']))).toEqual([]);
+    expect(dueItems(words(['a']), { hoje: today })).toEqual([]);
+    expect(weakItems({ tipo: TYPES.TEXT })).toEqual([]);
+    expect(dueItems({ tipo: TYPES.TEXT })).toEqual([]);
   });
 });
 
-describe('filaHoje', () => {
+describe('todayQueue', () => {
   test('junta a revisão do material e a dos itens e ordena da mais antiga', () => {
-    const a = palavras(['x'], { revisao: { revisarEm: '2026-12-10' } });
-    const b = palavras(['y'], { progresso: [null, { revisarEm: '2026-12-05' }, {}] });
-    const futuro = palavras(['z'], { revisao: { revisarEm: '2026-12-20' } });
-    const semData = palavras(['w']);
-    const fila = todayQueue([a, futuro, b, semData], { hoje });
-    expect(fila.map((f) => [f.indice, f.data, f.status.situacao])).toEqual([
+    const a = words(['x'], { revisao: { revisarEm: '2026-12-10' } });
+    const b = words(['y'], { progresso: [null, { revisarEm: '2026-12-05' }, {}] });
+    const future = words(['z'], { revisao: { revisarEm: '2026-12-20' } });
+    const withoutDate = words(['w']);
+    const queue = todayQueue([a, future, b, withoutDate], { hoje: today });
+    expect(queue.map((f) => [f.indice, f.data, f.status.state])).toEqual([
       [2, '2026-12-05', 'atrasada'],
       [0, '2026-12-10', 'hoje'],
     ]);
-    expect(fila[1].material).toBe(a);
+    expect(queue[1].material).toBe(a);
   });
 
   test('sem nada vencido, fila vazia', () => {
-    expect(todayQueue([], { hoje })).toEqual([]);
-    expect(todayQueue([palavras(['a'])])).toEqual([]);
+    expect(todayQueue([], { hoje: today })).toEqual([]);
+    expect(todayQueue([words(['a'])])).toEqual([]);
   });
 });
 
 describe('combinação', () => {
-  const m1 = palavras(['a', 'b'], {
+  const m1 = words(['a', 'b'], {
     contextos: ['ctx a', ''],
     significados: ['sig a', ''],
     notas: ['', 'nota b'],
     progresso: [{ nivel: 'forte', revisarEm: '2026-12-20' }, null],
   });
-  const m2 = palavras(['b', 'a', 'c'], {
+  const m2 = words(['b', 'a', 'c'], {
     contextos: ['ctx b', 'outro a', ''],
     significados: ['', 'outro sig a', ''],
     progresso: [
@@ -87,35 +87,35 @@ describe('combinação', () => {
       { nivel: 'forte' },
     ],
   });
-  const m3 = palavras(['c'], { progresso: [{ nivel: 'forte', revisarEm: '2026-12-01' }] });
-  const frases = { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] };
-  const texto = { tipo: TYPES.TEXTO, idioma: 'en-US', texto: 'Hi.' };
-  const outroIdioma = palavras(['a'], { idioma: 'fr-FR' });
-  const materiais = [m1, m2, m3, frases, texto, outroIdioma];
+  const m3 = words(['c'], { progresso: [{ nivel: 'forte', revisarEm: '2026-12-01' }] });
+  const sentences = { tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] };
+  const text = { tipo: TYPES.TEXT, idioma: 'en-US', texto: 'Hi.' };
+  const otherLanguage = words(['a'], { idioma: 'fr-FR' });
+  const materials = [m1, m2, m3, sentences, text, otherLanguage];
 
   test('grupos: só listas do mesmo tipo e idioma em mais de um arquivo', () => {
-    expect(combinableGroups(materiais)).toEqual([
-      { tipo: TYPES.PALAVRAS, idioma: 'en-US', arquivos: 3, itens: ['a', 'b', 'c'] },
+    expect(combinableGroups(materials)).toEqual([
+      { tipo: TYPES.WORDS, idioma: 'en-US', arquivos: 3, itens: ['a', 'b', 'c'] },
     ]);
-    expect(combinableGroups([texto, texto])).toEqual([]);
+    expect(combinableGroups([text, text])).toEqual([]);
   });
 
   test('materiais e itens únicos do grupo', () => {
-    expect(groupMaterials(materiais, TYPES.PALAVRAS, 'en-US')).toEqual([m1, m2, m3]);
-    expect(combinedItems(materiais, TYPES.PALAVRAS, 'en-US')).toEqual(['a', 'b', 'c']);
+    expect(groupMaterials(materials, TYPES.WORDS, 'en-US')).toEqual([m1, m2, m3]);
+    expect(combinedItems(materials, TYPES.WORDS, 'en-US')).toEqual(['a', 'b', 'c']);
   });
 
   test('contextos: o primeiro de cada item, só em Palavras', () => {
-    expect(combinedContexts(materiais, TYPES.PALAVRAS, 'en-US', ['a', 'b', 'c'])).toEqual([
+    expect(combinedContexts(materials, TYPES.WORDS, 'en-US', ['a', 'b', 'c'])).toEqual([
       'ctx a',
       'ctx b',
       '',
     ]);
-    expect(combinedContexts(materiais, TYPES.FRASES, 'en-US', ['Hi.'])).toBeUndefined();
+    expect(combinedContexts(materials, TYPES.SENTENCES, 'en-US', ['Hi.'])).toBeUndefined();
   });
 
   test('metadados: o primeiro valor; no progresso, o fraco e a revisão mais próxima', () => {
-    expect(combinedMetadata(materiais, TYPES.PALAVRAS, 'en-US', ['a', 'b', 'c', 'd'])).toEqual({
+    expect(combinedMetadata(materials, TYPES.WORDS, 'en-US', ['a', 'b', 'c', 'd'])).toEqual({
       significados: ['sig a', '', '', ''],
       notas: ['', 'nota b', '', ''],
       progresso: [
@@ -128,8 +128,8 @@ describe('combinação', () => {
   });
 });
 
-test('parametrosEstudo leva os campos de cada item escolhido', () => {
-  const material = palavras(['a', 'b', 'c'], {
+test('studyParams leva os campos de cada item escolhido', () => {
+  const material = words(['a', 'b', 'c'], {
     contextos: ['ca', 'cb', 'cc'],
     significados: ['sa'],
     progresso: [null, { nivel: 'fraca' }],

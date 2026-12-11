@@ -12,10 +12,10 @@ vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   getFflate: async () => fflate,
 }));
 
-const baixados = vi.hoisted(() => []);
+const downloadedFiles = vi.hoisted(() => []);
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  downloadFile: (blob, nome) => baixados.push({ blob, nome }),
+  downloadFile: (blob, name) => downloadedFiles.push({ blob, nome: name }),
 }));
 
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
@@ -43,268 +43,272 @@ const { toast } = await import('../js/ui/toast.js');
 const { translate } = await import('../js/services/i18n.js');
 const { fullEpubCopy } = await import('./helpers/notebook-copy.js');
 
-const HOJE = new Date(2026, 11, 5, 10, 0);
-const caderno = createNotebook(
+const TODAY = new Date(2026, 11, 5, 10, 0);
+const notebook = createNotebook(
   { titulo: 'Inglês', idioma: 'en-US' },
-  { conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['ticket', 'train'] } },
+  { conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: ['ticket', 'train'] } },
   { hoje: new Date(2026, 11, 3) }
 );
-const AVISO = NOTEBOOK_MESSAGES.avisoCopiaQuebrada;
+const NOTICE = NOTEBOOK_MESSAGES.avisoCopiaQuebrada;
 
 describe('registro da cópia quebrada no Caderno', () => {
   test('grava a data e liga o aviso, sem mudar a versão do conteúdo', () => {
-    const quebrado = recordBrokenCopy(caderno, { hoje: HOJE });
-    expect(quebrado.copiaQuebradaEm).toBe('2026-12-05');
-    expect(quebrado.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES);
-    expect(quebrado.versaoConteudo).toBe(caderno.versaoConteudo);
-    expect(quebrado.dataAtualizacao).toBe(caderno.dataAtualizacao);
-    expect(caderno.copiaQuebradaEm).toBeUndefined();
-    expect(validateNotebook(quebrado)).toEqual(quebrado);
+    const broken = recordBrokenCopy(notebook, { hoje: TODAY });
+    expect(broken.copiaQuebradaEm).toBe('2026-12-05');
+    expect(broken.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES);
+    expect(broken.versaoConteudo).toBe(notebook.versaoConteudo);
+    expect(broken.dataAtualizacao).toBe(notebook.dataAtualizacao);
+    expect(notebook.copiaQuebradaEm).toBeUndefined();
+    expect(validateNotebook(broken)).toEqual(broken);
   });
 
   test('o aviso aparece em três downloads e some no quarto; o registro fica', () => {
-    let atual = recordBrokenCopy(caderno, { hoje: HOJE });
-    const comAviso = [];
+    let current = recordBrokenCopy(notebook, { hoje: TODAY });
+    const withNotice = [];
     for (let i = 0; i < 5; i++) {
-      const pendente = pendingBrokenCopyNotice(atual);
-      atual = consumeBrokenCopyNotice(atual);
+      const pending = pendingBrokenCopyNotice(current);
+      current = consumeBrokenCopyNotice(current);
       // O arquivo baixado traz o aviso enquanto tiver o campo.
-      comAviso.push([pendente, atual.avisosCopiaQuebrada !== undefined]);
+      withNotice.push([pending, current.avisosCopiaQuebrada !== undefined]);
     }
-    expect(comAviso).toEqual([
+    expect(withNotice).toEqual([
       [true, true],
       [true, true],
       [true, true],
       [false, false],
       [false, false],
     ]);
-    expect(atual.copiaQuebradaEm).toBe('2026-12-05');
-    expect(consumeBrokenCopyNotice(caderno)).toBe(caderno);
+    expect(current.copiaQuebradaEm).toBe('2026-12-05');
+    expect(consumeBrokenCopyNotice(notebook)).toBe(notebook);
   });
 
   test('reabrir um Caderno íntegro encerra o aviso e mantém o registro', () => {
-    const encerrado = dismissBrokenCopyNotice(recordBrokenCopy(caderno, { hoje: HOJE }));
-    expect(encerrado.avisosCopiaQuebrada).toBeUndefined();
-    expect(encerrado.copiaQuebradaEm).toBe('2026-12-05');
-    expect(dismissBrokenCopyNotice(caderno)).toBe(caderno);
+    const ended = dismissBrokenCopyNotice(recordBrokenCopy(notebook, { hoje: TODAY }));
+    expect(ended.avisosCopiaQuebrada).toBeUndefined();
+    expect(ended.copiaQuebradaEm).toBe('2026-12-05');
+    expect(dismissBrokenCopyNotice(notebook)).toBe(notebook);
   });
 
   test('a validação recusa campos da cópia quebrada inválidos', () => {
-    expect(() => validateNotebook({ ...caderno, copiaQuebradaEm: '05/12/2026' })).toThrow(
+    expect(() => validateNotebook({ ...notebook, copiaQuebradaEm: '05/12/2026' })).toThrow(
       NOTEBOOK_MESSAGES.data
     );
-    expect(() => validateNotebook({ ...caderno, avisosCopiaQuebrada: 2 })).toThrow(
+    expect(() => validateNotebook({ ...notebook, avisosCopiaQuebrada: 2 })).toThrow(
       NOTEBOOK_MESSAGES.corrompido
     );
-    for (const avisos of [-1, 4, 1.5, '2']) {
+    for (const notices of [-1, 4, 1.5, '2']) {
       expect(() =>
-        validateNotebook({ ...caderno, copiaQuebradaEm: '2026-12-05', avisosCopiaQuebrada: avisos })
+        validateNotebook({
+          ...notebook,
+          copiaQuebradaEm: '2026-12-05',
+          avisosCopiaQuebrada: notices,
+        })
       ).toThrow(NOTEBOOK_MESSAGES.corrompido);
     }
     // Sem os campos, o Caderno continua igual (campos opcionais da v1).
-    expect(validateNotebook(caderno)).not.toHaveProperty('copiaQuebradaEm');
+    expect(validateNotebook(notebook)).not.toHaveProperty('copiaQuebradaEm');
   });
 });
 
 describe('Cadernos abertos com a cópia quebrada', () => {
-  const quebrado = {
+  const broken = {
     formato: 'caderno',
-    id: caderno.id,
+    id: notebook.id,
     caderno: null,
-    nomeArquivo: 'convertido.epub',
+    fileName: 'convertido.epub',
     arquivo: 'quebrado',
-    identificacao: { id: caderno.id, versaoConteudo: 1, data: '2026-12-04' },
+    identificacao: { id: notebook.id, versaoConteudo: 1, data: '2026-12-04' },
     motivo: 'copiaAusente',
   };
   const json = {
     formato: 'caderno',
-    id: caderno.id,
-    caderno,
-    nomeArquivo: 'c.json',
+    id: notebook.id,
+    caderno: notebook,
+    fileName: 'c.json',
     arquivo: 'json',
   };
-  const opcoes = { hoje: HOJE };
+  const options = { hoje: TODAY };
 
   test('o quebrado sozinho espera o JSON', () => {
-    const estado = registerOpenNotebook(emptyOpenNotebooksState(), quebrado, opcoes);
-    expect(estado.cadernos).toEqual([]);
-    expect(estado.leves).toEqual([quebrado]);
+    const state = registerOpenNotebook(emptyOpenNotebooksState(), broken, options);
+    expect(state.notebooks).toEqual([]);
+    expect(state.lightOnes).toEqual([broken]);
   });
 
   test.each([
-    ['quebrado e depois o JSON', [quebrado, json]],
-    ['JSON e depois o quebrado', [json, quebrado]],
-  ])('%s: o Caderno ganha o registro da quebra', (_, entradas) => {
-    let estado = emptyOpenNotebooksState();
-    for (const entrada of entradas) estado = registerOpenNotebook(estado, entrada, opcoes);
-    expect(estado.leves).toEqual([]);
-    expect(estado.cadernos[0].caderno.copiaQuebradaEm).toBe('2026-12-05');
-    expect(estado.cadernos[0].arquivos.map((a) => a.arquivo).sort()).toEqual(['json', 'quebrado']);
-    expect(estado.cadernos[0].arquivos.find((a) => a.arquivo === 'quebrado').motivo).toBe(
+    ['quebrado e depois o JSON', [broken, json]],
+    ['JSON e depois o quebrado', [json, broken]],
+  ])('%s: o Caderno ganha o registro da quebra', (_, inputs) => {
+    let state = emptyOpenNotebooksState();
+    for (const input of inputs) state = registerOpenNotebook(state, input, options);
+    expect(state.lightOnes).toEqual([]);
+    expect(state.notebooks[0].caderno.copiaQuebradaEm).toBe('2026-12-05');
+    expect(state.notebooks[0].arquivos.map((a) => a.arquivo).sort()).toEqual(['json', 'quebrado']);
+    expect(state.notebooks[0].arquivos.find((a) => a.arquivo === 'quebrado').motivo).toBe(
       'copiaAusente'
     );
   });
 
   test('o leve sozinho com o JSON não grava a quebra', () => {
-    const leve = { ...quebrado, arquivo: 'leve', motivo: undefined };
-    let estado = registerOpenNotebook(emptyOpenNotebooksState(), leve, opcoes);
-    estado = registerOpenNotebook(estado, json, opcoes);
-    expect(estado.cadernos[0].caderno).not.toHaveProperty('copiaQuebradaEm');
+    const light = { ...broken, arquivo: 'leve', motivo: undefined };
+    let state = registerOpenNotebook(emptyOpenNotebooksState(), light, options);
+    state = registerOpenNotebook(state, json, options);
+    expect(state.notebooks[0].caderno).not.toHaveProperty('copiaQuebradaEm');
   });
 
   test('um Caderno completo íntegro, sem arquivo quebrado, encerra o aviso', () => {
-    const anterior = recordBrokenCopy(caderno, { hoje: new Date(2026, 11, 1) });
-    const completo = { ...json, caderno: anterior, nomeArquivo: 'c.pdf', arquivo: 'completo' };
-    const estado = registerOpenNotebook(emptyOpenNotebooksState(), completo, opcoes);
-    expect(estado.cadernos[0].caderno.avisosCopiaQuebrada).toBeUndefined();
-    expect(estado.cadernos[0].caderno.copiaQuebradaEm).toBe('2026-12-01');
+    const previous = recordBrokenCopy(notebook, { hoje: new Date(2026, 11, 1) });
+    const full = { ...json, caderno: previous, fileName: 'c.pdf', arquivo: 'completo' };
+    const state = registerOpenNotebook(emptyOpenNotebooksState(), full, options);
+    expect(state.notebooks[0].caderno.avisosCopiaQuebrada).toBeUndefined();
+    expect(state.notebooks[0].caderno.copiaQuebradaEm).toBe('2026-12-01');
     // Pelo JSON, o aviso continua.
-    const peloJson = registerOpenNotebook(emptyOpenNotebooksState(), {
+    const fromJson = registerOpenNotebook(emptyOpenNotebooksState(), {
       ...json,
-      caderno: anterior,
+      caderno: previous,
     });
-    expect(peloJson.cadernos[0].caderno.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES);
+    expect(fromJson.notebooks[0].caderno.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES);
   });
 });
 
 describe('aviso reforçado dentro do novo Caderno', () => {
-  const secao = (c) =>
-    buildDashboard(validateNotebook(c), { hoje: HOJE, idiomaInterface: 'pt-BR' }).secoes.find(
+  const section = (c) =>
+    buildDashboard(validateNotebook(c), { hoje: TODAY, idiomaInterface: 'pt-BR' }).sections.find(
       (s) => s.id === 'arquivos'
     );
 
   test('aparece na área de metadados enquanto o Caderno tiver o aviso', () => {
-    const baixado = notebookForDownload(recordBrokenCopy(caderno, { hoje: HOJE }));
-    expect(secao(baixado).avisos).toEqual([AVISO]);
-    expect(secao(caderno).avisos).toEqual([]);
+    const downloaded = notebookForDownload(recordBrokenCopy(notebook, { hoje: TODAY }));
+    expect(section(downloaded).notices).toEqual([NOTICE]);
+    expect(section(notebook).notices).toEqual([]);
     // Depois de três downloads, o quarto arquivo já não traz o aviso.
-    let atual = baixado;
-    for (let i = 0; i < 3; i++) atual = notebookForDownload(atual);
-    expect(secao(atual).avisos).toEqual([]);
+    let current = downloaded;
+    for (let i = 0; i < 3; i++) current = notebookForDownload(current);
+    expect(section(current).notices).toEqual([]);
   });
 
   // O PDF é conferido com o pdf.js em notebook-copy.test.js.
   test('o EPUB leva o aviso no painel', () => {
-    const baixado = notebookForDownload(recordBrokenCopy(caderno, { hoje: HOJE }));
-    const { arquivos } = buildNotebookEpubFiles(baixado, { hoje: HOJE });
-    expect(arquivos['OEBPS/painel.xhtml']).toContain(`<p class="painel-aviso">${AVISO}</p>`);
-    const { arquivos: semAviso } = buildNotebookEpubFiles(caderno, { hoje: HOJE });
-    expect(semAviso['OEBPS/painel.xhtml']).not.toContain(AVISO);
+    const downloaded = notebookForDownload(recordBrokenCopy(notebook, { hoje: TODAY }));
+    const { arquivos: files } = buildNotebookEpubFiles(downloaded, { hoje: TODAY });
+    expect(files['OEBPS/painel.xhtml']).toContain(`<p class="painel-aviso">${NOTICE}</p>`);
+    const { arquivos: withoutNotice } = buildNotebookEpubFiles(notebook, { hoje: TODAY });
+    expect(withoutNotice['OEBPS/painel.xhtml']).not.toContain(NOTICE);
   });
 
   test('o painel de download repete o aviso só quando pedido', () => {
     const div = document.createElement('div');
     div.innerHTML = String(notebookDownloadHtml(0, undefined, { avisoCopiaQuebrada: true }));
-    expect(div.querySelector('[data-aviso-copia-quebrada]').textContent).toContain(AVISO);
+    expect(div.querySelector('[data-aviso-copia-quebrada]').textContent).toContain(NOTICE);
     div.innerHTML = String(notebookDownloadHtml(0));
     expect(div.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
   });
 });
 
 describe('tela Revisar com a cópia quebrada', () => {
-  let raiz;
+  let root;
 
-  async function epubQuebrado(nome = 'convertido.epub') {
-    const copia = await fullEpubCopy(caderno);
-    const { arquivos } = buildNotebookEpubFiles(caderno, { copia });
-    delete arquivos[NOTEBOOK_COPY_FILE];
+  async function brokenEpub(name = 'convertido.epub') {
+    const copy = await fullEpubCopy(notebook);
+    const { arquivos: files } = buildNotebookEpubFiles(notebook, { copia: copy });
+    delete files[NOTEBOOK_COPY_FILE];
     const bytes = fflate.zipSync(
       Object.fromEntries(
-        Object.entries(arquivos).map(([c, v]) => [c, typeof v === 'string' ? fflate.strToU8(v) : v])
+        Object.entries(files).map(([c, v]) => [c, typeof v === 'string' ? fflate.strToU8(v) : v])
       )
     );
-    return new File([bytes], nome, { type: 'application/epub+zip' });
+    return new File([bytes], name, { type: 'application/epub+zip' });
   }
-  const arquivoJson = (dados, nome = 'caderno.json') =>
-    new File([JSON.stringify(dados)], nome, { type: 'application/json' });
+  const jsonFile = (data, name = 'caderno.json') =>
+    new File([JSON.stringify(data)], name, { type: 'application/json' });
 
-  function escolher(seletor, arquivos) {
-    const entrada = raiz.querySelector(seletor);
-    Object.defineProperty(entrada, 'files', { configurable: true, value: arquivos });
-    entrada.dispatchEvent(new Event('change'));
+  function choose(selector, files) {
+    const input = root.querySelector(selector);
+    Object.defineProperty(input, 'files', { configurable: true, value: files });
+    input.dispatchEvent(new Event('change'));
   }
-  const abertos = (n = 1) => vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(n));
-  const texto = () => raiz.textContent.replace(/\s+/g, ' ');
+  const openedCount = (n = 1) => vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(n));
+  const text = () => root.textContent.replace(/\s+/g, ' ');
 
   beforeEach(() => {
     _clearOpenMaterials();
-    baixados.length = 0;
-    for (const tipo of ['info', 'sucesso', 'erro', 'aviso']) {
-      vi.spyOn(toast, tipo).mockImplementation(() => {});
+    downloadedFiles.length = 0;
+    for (const type of ['info', 'sucesso', 'erro', 'aviso']) {
+      vi.spyOn(toast, type).mockImplementation(() => {});
     }
-    raiz = document.createElement('div');
-    document.body.append(raiz);
-    mountScreen(new ReviewScreen(), raiz);
+    root = document.createElement('div');
+    document.body.append(root);
+    mountScreen(new ReviewScreen(), root);
   });
 
   afterEach(() => {
-    raiz.remove();
+    root.remove();
     vi.restoreAllMocks();
   });
 
   test('avisa na hora e pede o JSON ou outro Caderno íntegro', async () => {
-    escolher('#entradaEpub', [await epubQuebrado()]);
-    await abertos();
-    expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.copiaQuebrada);
-    expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependeDoJson);
-    const cartao = raiz.querySelector('[data-caderno-quebrado]');
-    expect(cartao.textContent).toContain(BROKEN_COPY_BADGE);
-    expect(cartao.textContent).toContain('convertido.epub');
+    choose('#entradaEpub', [await brokenEpub()]);
+    await openedCount();
+    expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
+    expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependsOnJson);
+    const card = root.querySelector('[data-caderno-quebrado]');
+    expect(card.textContent).toContain(BROKEN_COPY_BADGE);
+    expect(card.textContent).toContain('convertido.epub');
   });
 
   test('com o JSON: registra a quebra, avisa antes do download e grava no JSON baixado', async () => {
-    escolher('#entradaEpub', [await epubQuebrado()]);
-    await abertos();
-    escolher('#entradaArquivos', [arquivoJson(caderno)]);
-    await abertos(2);
-    expect(raiz.querySelector('[data-caderno-quebrado]')).toBeNull();
-    expect(raiz.querySelectorAll('[data-aviso-copia-quebrada]')).toHaveLength(2);
-    expect(texto()).toContain(AVISO);
+    choose('#entradaEpub', [await brokenEpub()]);
+    await openedCount();
+    choose('#entradaArquivos', [jsonFile(notebook)]);
+    await openedCount(2);
+    expect(root.querySelector('[data-caderno-quebrado]')).toBeNull();
+    expect(root.querySelectorAll('[data-aviso-copia-quebrada]')).toHaveLength(2);
+    expect(text()).toContain(NOTICE);
 
-    const painel = raiz.querySelector('[data-download-caderno]');
-    painel.querySelector('[data-baixar="json"]').click();
-    await vi.waitFor(() => expect(baixados).toHaveLength(1));
-    const baixado = JSON.parse(await baixados[0].blob.text());
-    expect(baixado.copiaQuebradaEm).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(baixado.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES - 1);
+    const dashboard = root.querySelector('[data-download-caderno]');
+    dashboard.querySelector('[data-baixar="json"]').click();
+    await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
+    const downloaded = JSON.parse(await downloadedFiles[0].blob.text());
+    expect(downloaded.copiaQuebradaEm).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(downloaded.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES - 1);
 
     // Outro arquivo da mesma versão leva o mesmo contador (um download por versão).
-    painel.querySelector('[data-baixar="json"]').click();
-    await vi.waitFor(() => expect(baixados).toHaveLength(2));
-    expect(JSON.parse(await baixados[1].blob.text()).avisosCopiaQuebrada).toBe(
+    dashboard.querySelector('[data-baixar="json"]').click();
+    await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
+    expect(JSON.parse(await downloadedFiles[1].blob.text()).avisosCopiaQuebrada).toBe(
       BROKEN_COPY_NOTICES - 1
     );
-    expect(baixados[1].nome).toBe(baixados[0].nome);
+    expect(downloadedFiles[1].nome).toBe(downloadedFiles[0].nome);
   });
 
   test('Caderno leve sozinho continua "Aguardando o JSON", sem registro de quebra', async () => {
-    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync });
-    escolher('#entradaEpub', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
-    await abertos();
-    expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.copiaQuebrada);
-    escolher('#entradaArquivos', [arquivoJson(caderno)]);
-    await abertos(2);
-    expect(raiz.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
+    const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
+    choose('#entradaEpub', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
+    await openedCount();
+    expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
+    choose('#entradaArquivos', [jsonFile(notebook)]);
+    await openedCount(2);
+    expect(root.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
   });
 
   test('sem Caderno, nenhum aviso de cópia quebrada aparece', async () => {
-    const material = createPackage({ tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] });
-    escolher('#entradaArquivos', [arquivoJson(material, 'm.json')]);
-    await abertos();
-    expect(raiz.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
-    expect(texto()).not.toContain(AVISO);
-    expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.copiaQuebrada);
+    const material = createPackage({ tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] });
+    choose('#entradaArquivos', [jsonFile(material, 'm.json')]);
+    await openedCount();
+    expect(root.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
+    expect(text()).not.toContain(NOTICE);
+    expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
   });
 });
 
 test('os textos da cópia quebrada estão nos oito idiomas', () => {
-  const textos = [
-    NOTEBOOK_MESSAGES.copiaQuebrada,
+  const texts = [
+    NOTEBOOK_MESSAGES.brokenCopy,
     NOTEBOOK_MESSAGES.avisoCopiaQuebrada,
-    NOTEBOOK_FILE_TEXTS.copiaQuebrada,
+    NOTEBOOK_FILE_TEXTS.brokenCopy,
     BROKEN_COPY_BADGE,
   ];
-  for (const idioma of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
-    for (const t of textos) expect(translate(t, idioma), `${idioma}: ${t}`).not.toBe(t);
+  for (const language of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
+    for (const t of texts) expect(translate(t, language), `${language}: ${t}`).not.toBe(t);
   }
 });

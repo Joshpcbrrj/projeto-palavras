@@ -48,101 +48,101 @@ export class TextScreen {
    * @param {{material?: object, retomada?: object}} [parametros] material do tipo texto vindo
    *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progress.js`)
    */
-  constructor(parametros = {}) {
-    const material = parametros.material || null;
-    const preferenciasEstudo = material?.preferenciasEstudo || {};
+  constructor(params = {}) {
+    const material = params.material || null;
+    const studyPreferences = material?.preferenciasEstudo || {};
     this.material = material;
     this.titulo = material?.titulo || '';
     this.texto = material?.texto || '';
     this.idioma = material?.idioma || settings.get('idiomaOrigem');
     this.idiomaDestino = material?.idiomaDestino || settings.get('idiomaDestino');
-    this.traducoesAlinhadas = material?.traducaoAlinhada || [];
-    this.textoTraducaoAlinhada = this.traducoesAlinhadas.join('\n');
+    this.alignedTranslations = material?.traducaoAlinhada || [];
+    this.alignedTranslationText = this.alignedTranslations.join('\n');
     this.modo = material ? 'ouvir' : 'editar';
     this.fonte = material?.fonte || null;
     this.nivel = material?.nivel;
     this.marcacoesTexto = new Set(material?.marcacoesTexto || []);
-    this.alteracoesPendentes = false;
-    this.antesDeSair = (evento) => {
-      if (!this.alteracoesPendentes) return;
-      evento.preventDefault();
-      evento.returnValue = '';
+    this.pendingChanges = false;
+    this.beforeLeave = (event) => {
+      if (!this.pendingChanges) return;
+      event.preventDefault();
+      event.returnValue = '';
     };
     // Tradução que veio no PDF reaberto (reaproveitada enquanto o texto não mudar).
-    this.traducaoSalva = material?.traducao
+    this.savedTranslation = material?.traducao
       ? { texto: material.texto, traducao: material.traducao }
       : null;
     this.dialogo = false;
-    this.vozesDialogo = new Map();
-    const capturas = parametros.retomada?.palavrasCapturadas || [];
-    this.palavrasCapturadas = capturas.map((captura) => captura.palavra);
-    this.contextosCapturados = capturas.map((captura) => captura.contexto);
+    this.dialogueVoices = new Map();
+    const captures = params.resumeState?.palavrasCapturadas || [];
+    this.palavrasCapturadas = captures.map((capture) => capture.palavra);
+    this.capturedContexts = captures.map((capture) => capture.contexto);
     // Trecho em que a leitura parou, aplicado quando o leitor é montado.
-    this.trechoInicial = parametros.retomada?.trechoAtual ?? null;
-    this.selecaoVocabulario = null;
-    this.statusCaptura = 'Selecione uma palavra ou expressão para guardar seu contexto.';
-    this.velocidade = preferenciasEstudo.velocidade ?? settings.get('velocidadeFala');
-    this.velocidadesEscada = preferenciasEstudo.velocidadesEscada || [0.7, 1, 1.3];
-    this.eventos = createEventScope();
-    this.seletorVoz = null;
-    this.leitor = new TextReader(speaker, { aoMudar: (info) => this.aoMudarLeitor(info) });
-    this.leitor.velocidade = this.velocidade;
-    this.leitor.pausaEntreTrechosMs = preferenciasEstudo.pausaEntreFrasesMs ?? 0;
-    this.leitor.repetirTrecho = preferenciasEstudo.repetirFrase ?? false;
-    this.modoShadowing = preferenciasEstudo.modo === 'shadowing';
-    this.leitor.pausaShadowing = this.modoShadowing;
-    this.leitor.preparar = (trecho) => this.prepararTrecho(trecho);
-    this.textoRevelado = false;
-    this.indiceShadowing = 0;
-    this.indiceLoopA = null;
-    this.selecaoLoop = null;
-    this.clozeSessao = null;
-    this.indiceClozeOculto = null;
+    this.initialPassage = params.resumeState?.trechoAtual ?? null;
+    this.vocabularySelection = null;
+    this.captureStatus = 'Selecione uma palavra ou expressão para guardar seu contexto.';
+    this.velocidade = studyPreferences.velocidade ?? settings.get('velocidadeFala');
+    this.ladderSpeeds = studyPreferences.ladderSpeeds || [0.7, 1, 1.3];
+    this.events = createEventScope();
+    this.voiceSelect = null;
+    this.reader = new TextReader(speaker, { onChange: (info) => this.onReaderChange(info) });
+    this.reader.velocidade = this.velocidade;
+    this.reader.pauseBetweenPassagesMs = studyPreferences.pauseBetweenSentencesMs ?? 0;
+    this.reader.repeatPassage = studyPreferences.repetirFrase ?? false;
+    this.shadowingMode = studyPreferences.modo === 'shadowing';
+    this.reader.shadowingPause = this.shadowingMode;
+    this.reader.preparar = (passage) => this.prepareSegment(passage);
+    this.textRevealed = false;
+    this.shadowingIndex = 0;
+    this.loopAIndex = null;
+    this.loopSelection = null;
+    this.clozeSession = null;
+    this.hiddenClozeIndex = null;
   }
 
   /** Em diálogos ("Anna: ..."), não lê o nome e usa uma voz diferente para cada pessoa. */
-  prepararTrecho(trecho) {
-    const fala = this.dialogo ? splitSpeaker(trecho.texto) : null;
-    if (!fala) return { texto: trecho.texto };
-    const chave = fala.falante.toLowerCase();
-    if (!this.vozesDialogo.has(chave)) this.vozesDialogo.set(chave, this.vozesDialogo.size % 2);
-    const principal = voices.escolher(this.idioma);
-    const segunda = voices.listar(this.idioma).find((v) => v !== principal) || principal;
-    const voz = this.vozesDialogo.get(chave) === 1 ? segunda : principal;
-    return { texto: fala.fala, voz: voz || undefined };
+  prepareSegment(passage) {
+    const speech = this.dialogo ? splitSpeaker(passage.texto) : null;
+    if (!speech) return { texto: passage.texto };
+    const key = speech.speaker.toLowerCase();
+    if (!this.dialogueVoices.has(key)) this.dialogueVoices.set(key, this.dialogueVoices.size % 2);
+    const main = voices.choose(this.idioma);
+    const second = voices.list(this.idioma).find((v) => v !== main) || main;
+    const voice = this.dialogueVoices.get(key) === 1 ? second : main;
+    return { texto: speech.speech, voice: voice || undefined };
   }
 
-  montar(raiz) {
-    this.raiz = raiz;
-    window.addEventListener('beforeunload', this.antesDeSair);
-    this.desenhar();
+  build(root) {
+    this.root = root;
+    window.addEventListener('beforeunload', this.beforeLeave);
+    this.draw();
   }
 
-  desmontar() {
-    window.removeEventListener('beforeunload', this.antesDeSair);
-    this.leitor.destruir();
-    speaker.cancelar();
-    this.eventos.limpar();
-    this.seletorVoz?.destruir();
+  unmount() {
+    window.removeEventListener('beforeunload', this.beforeLeave);
+    this.reader.destroy();
+    speaker.cancel();
+    this.events.clear();
+    this.voiceSelect?.destroy();
   }
 
   /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
-  podeSair() {
-    return this.alteracoesPendentes ? confirmLeaveUnsaved() : true;
+  canLeave() {
+    return this.pendingChanges ? confirmLeaveUnsaved() : true;
   }
 
-  definirAlteracoesPendentes(pendentes) {
-    this.alteracoesPendentes = Boolean(pendentes);
-    const aviso = $('#avisoAlteracoesTexto', this.raiz);
-    if (aviso) aviso.hidden = !this.alteracoesPendentes;
+  setPendingChanges(pending) {
+    this.pendingChanges = Boolean(pending);
+    const notice = $('#avisoAlteracoesTexto', this.root);
+    if (notice) notice.hidden = !this.pendingChanges;
   }
 
-  desenhar() {
-    this.eventos.limpar();
-    this.seletorVoz?.destruir();
+  draw() {
+    this.events.clear();
+    this.voiceSelect?.destroy();
 
     render(
-      this.raiz,
+      this.root,
       html`
         <section class="tela">
           <header class="criar__cabecalho">
@@ -184,43 +184,43 @@ export class TextScreen {
               </button>
             </div>
           </div>
-          ${this.modo === 'editar' ? this.htmlEditor() : this.htmlLeitor()} ${this.htmlExportar()}
+          ${this.modo === 'editar' ? this.editorHtml() : this.readerHtml()} ${this.exportHtml()}
         </section>
       `
     );
 
-    $('#abaEditar', this.raiz).addEventListener('click', () => this.trocarModo('editar'));
-    $('#abaOuvir', this.raiz).addEventListener('click', () => this.trocarModo('ouvir'));
-    if (this.modo === 'editar') this.ligarEditor();
-    else this.ligarLeitor();
-    this.ligarExportar();
+    $('#abaEditar', this.root).addEventListener('click', () => this.changeMode('editar'));
+    $('#abaOuvir', this.root).addEventListener('click', () => this.changeMode('ouvir'));
+    if (this.modo === 'editar') this.bindEditor();
+    else this.bindReader();
+    this.bindExport();
   }
 
-  trocarModo(modo) {
-    if (modo === this.modo) return;
-    if (modo === 'ouvir' && !this.texto.trim()) {
+  changeMode(mode) {
+    if (mode === this.modo) return;
+    if (mode === 'ouvir' && !this.texto.trim()) {
       toast.aviso('Digite ou cole um texto antes de ouvir.');
-      $('#textoConteudo', this.raiz)?.focus();
+      $('#textoConteudo', this.root)?.focus();
       return;
     }
-    this.leitor.parar();
-    this.modo = modo;
-    this.desenhar();
+    this.reader.parar();
+    this.modo = mode;
+    this.draw();
   }
 
-  obterTraducaoAlinhada(total = splitForReading(this.texto, { idioma: this.idioma }).length) {
-    if (!this.textoTraducaoAlinhada.trim()) return undefined;
-    const linhas = this.textoTraducaoAlinhada
+  getAlignedTranslation(total = splitForReading(this.texto, { idioma: this.idioma }).length) {
+    if (!this.alignedTranslationText.trim()) return undefined;
+    const lines = this.alignedTranslationText
       .trimEnd()
       .split(/\r?\n/)
-      .map((linha) => linha.trim());
-    if (linhas.length !== total || !linhas.every(Boolean)) return undefined;
-    return linhas;
+      .map((line) => line.trim());
+    if (lines.length !== total || !lines.every(Boolean)) return undefined;
+    return lines;
   }
 
   // ------------------------------------------------------------------ Editor
 
-  htmlEditor() {
+  editorHtml() {
     return html`
       <div class="cartao">
         <div class="grade-2 grade-2--compacta">
@@ -234,7 +234,7 @@ export class TextScreen {
               value="${this.titulo}"
             />
           </div>
-          ${languageSelect({ id: 'textoIdioma', valor: this.idioma, rotulo: 'Idioma do texto' })}
+          ${languageSelect({ id: 'textoIdioma', value: this.idioma, label: 'Idioma do texto' })}
         </div>
         <div class="campo">
           <label class="campo__rotulo" for="textoConteudo">Texto</label>
@@ -251,8 +251,8 @@ ${this.texto}</textarea
         <div class="grade-2 grade-2--compacta">
           ${languageSelect({
             id: 'textoIdiomaDestino',
-            valor: this.idiomaDestino,
-            rotulo: 'Idioma da tradução',
+            value: this.idiomaDestino,
+            label: 'Idioma da tradução',
           })}
           <div class="campo">
             <label class="campo__rotulo" for="textoTraducaoAlinhada">Tradução alinhada</label>
@@ -261,7 +261,7 @@ ${this.texto}</textarea
               class="input input--area"
               rows="6"
               placeholder="Uma tradução por frase, na mesma ordem do texto."
-            >${this.textoTraducaoAlinhada}</textarea>
+            >${this.alignedTranslationText}</textarea>
             <p class="campo__ajuda" id="textoTraducaoStatus" aria-live="polite"></p>
           </div>
         </div>
@@ -286,137 +286,135 @@ ${this.texto}</textarea
     `;
   }
 
-  ligarEditor() {
-    const r = this.raiz;
+  bindEditor() {
+    const r = this.root;
     const area = $('#textoConteudo', r);
-    const estatisticas = () => {
-      const palavras = countWords(this.texto);
-      const frases = extractSentences(this.texto, { removerDuplicadas: false }).length;
-      const minutos = palavras / (150 * this.velocidade);
-      $('#textoEstatisticas', r).textContent = palavras
-        ? `${palavras} palavras · ${frases} frases · ≈ ${formatDuration(minutos * 60)} de leitura`
+    const stats = () => {
+      const words = countWords(this.texto);
+      const sentences = extractSentences(this.texto, { removeDuplicates: false }).length;
+      const minutes = words / (150 * this.velocidade);
+      $('#textoEstatisticas', r).textContent = words
+        ? `${words} palavras · ${sentences} frases · ≈ ${formatDuration(minutes * 60)} de leitura`
         : '';
     };
-    const atualizarStatusTraducao = () => {
+    const updateTranslationStatus = () => {
       const status = $('#textoTraducaoStatus', r);
-      if (!this.textoTraducaoAlinhada.trim()) {
+      if (!this.alignedTranslationText.trim()) {
         status.textContent =
           'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.';
         return;
       }
-      const linhas = this.textoTraducaoAlinhada.trimEnd().split(/\r?\n/);
+      const lines = this.alignedTranslationText.trimEnd().split(/\r?\n/);
       const total = splitForReading(this.texto, { idioma: this.idioma }).length;
       status.textContent =
-        linhas.length === total && linhas.every((linha) => linha.trim())
-          ? `${linhas.length} traduções alinhadas ao texto.`
+        lines.length === total && lines.every((line) => line.trim())
+          ? `${lines.length} traduções alinhadas ao texto.`
           : `Informe exatamente ${total} linhas não vazias, uma por frase do texto.`;
     };
     area.addEventListener('input', () => {
       this.texto = area.value;
       this.marcacoesTexto.clear();
-      this.traducoesAlinhadas = [];
-      this.textoTraducaoAlinhada = '';
+      this.alignedTranslations = [];
+      this.alignedTranslationText = '';
       $('#textoTraducaoAlinhada', r).value = '';
-      this.definirAlteracoesPendentes(Boolean(this.texto.trim()));
-      estatisticas();
-      atualizarStatusTraducao();
+      this.setPendingChanges(Boolean(this.texto.trim()));
+      stats();
+      updateTranslationStatus();
     });
     $('#textoTitulo', r).addEventListener('input', (e) => {
       this.titulo = e.target.value;
-      this.definirAlteracoesPendentes(Boolean(this.texto.trim()));
+      this.setPendingChanges(Boolean(this.texto.trim()));
     });
     $('#textoIdioma', r).addEventListener('change', (e) => {
       this.idioma = e.target.value;
       settings.set('idiomaOrigem', this.idioma);
-      this.definirAlteracoesPendentes(Boolean(this.texto.trim()));
+      this.setPendingChanges(Boolean(this.texto.trim()));
       updateTranslationToggle(r, this.idioma);
-      atualizarStatusTraducao();
+      updateTranslationStatus();
     });
     $('#textoIdiomaDestino', r).addEventListener('change', (e) => {
       this.idiomaDestino = e.target.value;
       settings.set('idiomaDestino', this.idiomaDestino);
-      this.definirAlteracoesPendentes(Boolean(this.texto.trim()));
+      this.setPendingChanges(Boolean(this.texto.trim()));
     });
     $('#textoTraducaoAlinhada', r).addEventListener('input', (e) => {
-      this.textoTraducaoAlinhada = e.target.value;
-      this.traducoesAlinhadas = this.obterTraducaoAlinhada() || [];
-      this.definirAlteracoesPendentes(Boolean(this.texto.trim()));
-      atualizarStatusTraducao();
+      this.alignedTranslationText = e.target.value;
+      this.alignedTranslations = this.getAlignedTranslation() || [];
+      this.setPendingChanges(Boolean(this.texto.trim()));
+      updateTranslationStatus();
     });
     $('#textoArquivo', r).addEventListener('change', async (e) => {
-      const arquivo = e.target.files?.[0];
-      if (!arquivo) return;
-      const conteudo = await readFileText(arquivo);
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const content = await readFileText(file);
       try {
-        this.texto = /\.(?:srt|vtt)$/i.test(arquivo.name)
-          ? extractSubtitleText(conteudo)
-          : conteudo;
-      } catch (erro) {
-        toast.erro(erro.message);
+        this.texto = /\.(?:srt|vtt)$/i.test(file.name) ? extractSubtitleText(content) : content;
+      } catch (error) {
+        toast.erro(error.message);
         return;
       }
       area.value = this.texto;
       this.marcacoesTexto.clear();
-      this.traducoesAlinhadas = [];
-      this.textoTraducaoAlinhada = '';
+      this.alignedTranslations = [];
+      this.alignedTranslationText = '';
       $('#textoTraducaoAlinhada', r).value = '';
-      this.definirAlteracoesPendentes(Boolean(this.texto.trim()));
+      this.setPendingChanges(Boolean(this.texto.trim()));
       if (!this.titulo) {
-        this.titulo = arquivo.name.replace(/\.[^.]+$/, '');
+        this.titulo = file.name.replace(/\.[^.]+$/, '');
         $('#textoTitulo', r).value = this.titulo;
       }
-      estatisticas();
+      stats();
     });
     $('#btnLimpar', r).addEventListener('click', () => {
       this.texto = '';
       this.marcacoesTexto.clear();
-      this.definirAlteracoesPendentes(false);
+      this.setPendingChanges(false);
       this.titulo = '';
       this.material = null;
       this.fonte = null;
       this.nivel = undefined;
       area.value = '';
-      this.traducoesAlinhadas = [];
-      this.textoTraducaoAlinhada = '';
+      this.alignedTranslations = [];
+      this.alignedTranslationText = '';
       $('#textoTraducaoAlinhada', r).value = '';
       $('#textoTitulo', r).value = '';
-      estatisticas();
+      stats();
       area.focus();
     });
     $('#btnIrOuvir', r).addEventListener('click', () => {
-      speaker.desbloquear();
-      this.trocarModo('ouvir');
+      speaker.unlock();
+      this.changeMode('ouvir');
     });
-    estatisticas();
-    atualizarStatusTraducao();
+    stats();
+    updateTranslationStatus();
   }
 
   // ------------------------------------------------------------------ Leitor
 
-  htmlLeitor() {
-    const trechos = this.leitor.carregar(this.texto, { idioma: this.idioma });
-    const traducoesAlinhadas = this.obterTraducaoAlinhada(trechos.length);
+  readerHtml() {
+    const passages = this.reader.carregar(this.texto, { idioma: this.idioma });
+    const alignedTranslations = this.getAlignedTranslation(passages.length);
     this.dialogo = isDialogue(this.texto);
-    this.vozesDialogo = new Map();
+    this.dialogueVoices = new Map();
     let cursor = 0;
-    const partes = [];
-    trechos.forEach((t, i) => {
-      if (t.inicio > cursor) partes.push(this.texto.slice(cursor, t.inicio));
-      const trecho = this.texto.slice(t.inicio, t.fim);
-      const marcado = this.marcacoesTexto.has(i);
-      partes.push(
+    const parts = [];
+    passages.forEach((t, i) => {
+      if (t.inicio > cursor) parts.push(this.texto.slice(cursor, t.inicio));
+      const passage = this.texto.slice(t.inicio, t.fim);
+      const marked = this.marcacoesTexto.has(i);
+      parts.push(
         html`<span
-          class="leitor__trecho ${marcado ? 'leitor__trecho--revisar' : ''}"
+          class="leitor__trecho ${marked ? 'leitor__trecho--revisar' : ''}"
           data-trecho="${i}"
           role="button"
           tabindex="0"
-          aria-label="Ouvir frase ${i + 1}${marcado ? ', marcada para revisar' : ''}: ${trecho}"
-          >${trecho}</span
+          aria-label="Ouvir frase ${i + 1}${marked ? ', marcada para revisar' : ''}: ${passage}"
+          >${passage}</span
         >`
       );
-      if (traducoesAlinhadas) {
-        partes.push(html`<span class="leitor__traducao" data-traducao-trecho="${i}">
-          <span>${traducoesAlinhadas[i]}</span>
+      if (alignedTranslations) {
+        parts.push(html`<span class="leitor__traducao" data-traducao-trecho="${i}">
+          <span>${alignedTranslations[i]}</span>
           <button
             type="button"
             class="btn btn--fantasma btn--pequeno"
@@ -428,26 +426,26 @@ ${this.texto}</textarea
       }
       cursor = t.fim;
     });
-    partes.push(this.texto.slice(cursor));
+    parts.push(this.texto.slice(cursor));
 
     return html`
       <div class="cartao leitor">
         <div class="grade-2 grade-2--compacta">
-          ${languageSelect({ id: 'leitorIdioma', valor: this.idioma, rotulo: 'Idioma da leitura' })}
+          ${languageSelect({ id: 'leitorIdioma', value: this.idioma, label: 'Idioma da leitura' })}
           ${voiceSelect({ id: 'leitorVoz' })}
           ${
-            traducoesAlinhadas
+            alignedTranslations
               ? languageSelect({
                   id: 'leitorIdiomaDestino',
-                  valor: this.idiomaDestino,
-                  rotulo: 'Idioma da tradução',
+                  value: this.idiomaDestino,
+                  label: 'Idioma da tradução',
                 })
               : ''
           }
         </div>
 
         <div class="leitor__topo">
-          <span id="leitorPosicao" class="estudo__contador">Frase 1 de ${trechos.length}</span>
+          <span id="leitorPosicao" class="estudo__contador">Frase 1 de ${passages.length}</span>
           <span id="leitorEstado" class="selo selo--neutro">Pronto para ouvir</span>
         </div>
         <div class="barra"><div class="barra__preenchimento" id="leitorBarra"></div></div>
@@ -455,18 +453,18 @@ ${this.texto}</textarea
         <!-- Sem espaços em volta do conteúdo: o texto usa white-space: pre-wrap. -->
         <div class="leitor__texto" id="leitorTexto" tabindex="0" role="region"
           aria-controls="leitorPosicao leitorEstado leitorBarra"
-          aria-label="Texto. Clique em uma frase para ouvir a partir dela.">${partes}</div>
+          aria-label="Texto. Clique em uma frase para ouvir a partir dela.">${parts}</div>
 
         <div class="acoes leitor__revisao">
           <button
             type="button"
             class="btn btn--secundario"
             id="btnMarcarTrecho"
-            aria-pressed="${this.marcacoesTexto.has(this.leitor.indice)}"
-            ${trechos.length ? '' : html`disabled`}
+            aria-pressed="${this.marcacoesTexto.has(this.reader.indice)}"
+            ${passages.length ? '' : html`disabled`}
           >
             ${
-              this.marcacoesTexto.has(this.leitor.indice)
+              this.marcacoesTexto.has(this.reader.indice)
                 ? 'Remover marcação para revisar'
                 : 'Marcar frase para revisar'
             }
@@ -505,23 +503,23 @@ ${this.texto}</textarea
             </button>
           </div>
           <p class="campo__ajuda" id="vocabCapturaStatus" aria-live="polite">
-            ${this.statusCaptura}
+            ${this.captureStatus}
           </p>
           <ol class="lista-itens" id="vocabCapturas">
             ${this.palavrasCapturadas.map(
-              (palavra, i) => html`<li class="captura-vocabulario__item">
-                <strong data-i18n-ignore>${palavra}</strong>
-                <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.contextosCapturados[i]}</p>
+              (word, i) => html`<li class="captura-vocabulario__item">
+                <strong data-i18n-ignore>${word}</strong>
+                <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.capturedContexts[i]}</p>
                 <div class="acoes">
                   <a
                     class="btn btn--fantasma btn--pequeno"
-                    href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(palavra)}"
+                    href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word)}"
                     target="_blank"
                     rel="noopener noreferrer"
                   >Dicionário</a>
                   <a
                     class="btn btn--fantasma btn--pequeno"
-                    href="https://youglish.com/pronounce/${encodeURIComponent(palavra)}/english"
+                    href="https://youglish.com/pronounce/${encodeURIComponent(word)}/english"
                     target="_blank"
                     rel="noopener noreferrer"
                   >YouGlish</a>
@@ -618,16 +616,16 @@ ${this.texto}</textarea
           <summary class="mais-opcoes__titulo">⚙️ Velocidade por etapa</summary>
           <div class="leitor__escada">
             ${['Primeira escuta', 'Segunda escuta', 'Terceira escuta'].map(
-              (rotulo, indice) =>
+              (label, index) =>
                 html`<label class="campo">
-                <span class="campo__rotulo">${rotulo}</span>
-                <select class="input" data-escada="${indice}">
+                <span class="campo__rotulo">${label}</span>
+                <select class="input" data-escada="${index}">
                   ${[0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5].map(
-                    (velocidade) =>
+                    (speed) =>
                       html`<option
-                        value="${velocidade}"
-                        ${velocidade === this.velocidadesEscada[indice] ? html`selected` : ''}
-                      >${velocidade}×</option>`
+                        value="${speed}"
+                        ${speed === this.ladderSpeeds[index] ? html`selected` : ''}
+                      >${speed}×</option>`
                   )}
                 </select>
               </label>`
@@ -637,35 +635,35 @@ ${this.texto}</textarea
         </details>
 
         <div class="estudo__ajustes">
-          ${speedControl({ id: 'leitorVelocidade', valor: this.velocidade })}
+          ${speedControl({ id: 'leitorVelocidade', value: this.velocidade })}
           ${segmented({
             nome: 'leitorPausa',
-            rotulo: 'Pausa entre frases',
-            valor: this.leitor.pausaEntreTrechosMs,
-            opcoes: [
-              { valor: 0, rotulo: '0 s' },
-              { valor: 1000, rotulo: '1 s' },
-              { valor: 2500, rotulo: '2,5 s' },
-              { valor: 5000, rotulo: '5 s' },
+            label: 'Pausa entre frases',
+            value: this.reader.pauseBetweenPassagesMs,
+            options: [
+              { value: 0, label: '0 s' },
+              { value: 1000, label: '1 s' },
+              { value: 2500, label: '2,5 s' },
+              { value: 5000, label: '5 s' },
             ],
           })}
           ${toggle({
             id: 'leitorRepetir',
-            rotulo: 'Repetir a frase atual',
-            ajuda: 'Ótimo para treinar a pronúncia.',
-            marcado: this.leitor.repetirTrecho,
+            label: 'Repetir a frase atual',
+            help: 'Ótimo para treinar a pronúncia.',
+            marked: this.reader.repeatPassage,
           })}
           ${toggle({
             id: 'leitorShadowing',
-            rotulo: 'Modo shadowing (ocultar texto)',
-            ajuda: 'Ouça sem ler; após cada frase há uma pausa para repetir em voz alta.',
-            marcado: this.modoShadowing,
+            label: 'Modo shadowing (ocultar texto)',
+            help: 'Ouça sem ler; após cada frase há uma pausa para repetir em voz alta.',
+            marked: this.shadowingMode,
           })}
           <button
             type="button"
             class="btn btn--secundario"
             id="btnRevelarTexto"
-            ${this.modoShadowing ? '' : html`hidden`}
+            ${this.shadowingMode ? '' : html`hidden`}
           >
             Mostrar texto
           </button>
@@ -678,23 +676,23 @@ ${this.texto}</textarea
     `;
   }
 
-  ligarLeitor() {
-    const r = this.raiz;
-    const leitor = this.leitor;
+  bindReader() {
+    const r = this.root;
+    const reader = this.reader;
 
     $('#leitorIdioma', r).addEventListener('change', (e) => {
       this.idioma = e.target.value;
       settings.set('idiomaOrigem', this.idioma);
-      leitor.setIdioma(this.idioma);
-      this.seletorVoz.atualizar();
+      reader.setLanguage(this.idioma);
+      this.voiceSelect.update();
       updateTranslationToggle(r, this.idioma);
     });
     $('#leitorIdiomaDestino', r)?.addEventListener('change', (e) => {
       this.idiomaDestino = e.target.value;
       settings.set('idiomaDestino', this.idiomaDestino);
-      this.definirAlteracoesPendentes(true);
+      this.setPendingChanges(true);
     });
-    this.seletorVoz = bindVoiceSelect(
+    this.voiceSelect = bindVoiceSelect(
       r,
       'leitorVoz',
       () => this.idioma,
@@ -702,52 +700,52 @@ ${this.texto}</textarea
     );
 
     $('#btnTocar', r).addEventListener('click', () => {
-      speaker.desbloquear();
-      leitor.alternar();
+      speaker.unlock();
+      reader.alternar();
     });
-    $('#btnInicio', r).addEventListener('click', () => leitor.reiniciar());
-    $('#btnFraseAnterior', r).addEventListener('click', () => leitor.anterior());
-    $('#btnFraseProxima', r).addEventListener('click', () => leitor.proximo());
-    $('#btnParar', r).addEventListener('click', () => leitor.parar());
-    $('#btnClozeFrase', r).addEventListener('click', () => this.abrirClozeFrase(leitor.indice));
+    $('#btnInicio', r).addEventListener('click', () => reader.reiniciar());
+    $('#btnFraseAnterior', r).addEventListener('click', () => reader.anterior());
+    $('#btnFraseProxima', r).addEventListener('click', () => reader.proximo());
+    $('#btnParar', r).addEventListener('click', () => reader.parar());
+    $('#btnClozeFrase', r).addEventListener('click', () => this.openSentenceCloze(reader.indice));
     $('#btnMarcarTrecho', r).addEventListener('click', () => {
-      const indice = leitor.indice;
-      if (indice < 0 || indice >= leitor.total) return;
-      const trecho = r.querySelector(`[data-trecho="${indice}"]`);
-      const { marcacoes, marcado } = togglePassageMark(this.marcacoesTexto, indice);
-      this.marcacoesTexto = marcacoes;
-      this.definirAlteracoesPendentes(true);
-      trecho?.classList.toggle('leitor__trecho--revisar', marcado);
-      trecho?.setAttribute(
+      const index = reader.indice;
+      if (index < 0 || index >= reader.total) return;
+      const passage = r.querySelector(`[data-trecho="${index}"]`);
+      const { marks, marked } = togglePassageMark(this.marcacoesTexto, index);
+      this.marcacoesTexto = marks;
+      this.setPendingChanges(true);
+      passage?.classList.toggle('leitor__trecho--revisar', marked);
+      passage?.setAttribute(
         'aria-label',
-        `Ouvir frase ${indice + 1}${marcado ? ', marcada para revisar' : ''}: ${trecho.textContent}`
+        `Ouvir frase ${index + 1}${marked ? ', marcada para revisar' : ''}: ${passage.textContent}`
       );
-      const botao = $('#btnMarcarTrecho', r);
-      botao.setAttribute('aria-pressed', String(marcado));
-      botao.textContent = marcado ? 'Remover marcação para revisar' : 'Marcar frase para revisar';
+      const button = $('#btnMarcarTrecho', r);
+      button.setAttribute('aria-pressed', String(marked));
+      button.textContent = marked ? 'Remover marcação para revisar' : 'Marcar frase para revisar';
       $('#marcacaoTrechoStatus', r).textContent = this.marcacoesTexto.size
         ? `${this.marcacoesTexto.size} frase(s) marcada(s) para destacar no PDF.`
         : 'Marque a frase atual para destacá-la no PDF.';
     });
     $('#btnLoopA', r).addEventListener('click', () => {
-      this.indiceLoopA = leitor.indice;
-      $('#leitorLoopStatus', r).textContent = `Início A marcado na frase ${leitor.indice + 1}.`;
+      this.loopAIndex = reader.indice;
+      $('#leitorLoopStatus', r).textContent = `Início A marcado na frase ${reader.indice + 1}.`;
       $('#btnLoopB', r).focus();
     });
     $('#btnLoopB', r).addEventListener('click', () => {
-      if (this.indiceLoopA === null || !leitor.definirLoopAB(this.indiceLoopA, leitor.indice)) {
+      if (this.loopAIndex === null || !reader.setLoopAB(this.loopAIndex, reader.indice)) {
         $('#leitorLoopStatus', r).textContent =
           'Marque A antes de B; o fim precisa ser igual ou posterior ao início.';
         return;
       }
       $('#leitorLoopStatus', r).textContent =
-        `Repetindo frases ${this.indiceLoopA + 1}–${leitor.indice + 1}. Use Escape ou desative para sair.`;
+        `Repetindo frases ${this.loopAIndex + 1}–${reader.indice + 1}. Use Escape ou desative para sair.`;
       $('#btnLimparLoop', r).disabled = false;
-      leitor.tocar(this.indiceLoopA);
+      reader.tocar(this.loopAIndex);
     });
     $('#btnLoopSelecao', r).addEventListener('click', () => {
-      const selecao = this.obterSelecaoTextoLeitor() || this.selecaoLoop;
-      if (!selecao || !leitor.definirLoopTexto(selecao.texto, selecao.indice)) {
+      const selection = this.getReaderTextSelection() || this.loopSelection;
+      if (!selection || !reader.setTextLoop(selection.texto, selection.indice)) {
         $('#leitorLoopStatus', r).textContent =
           'Selecione um trecho dentro do texto antes de ativar a repetição A–B.';
         return;
@@ -755,79 +753,79 @@ ${this.texto}</textarea
       $('#leitorLoopStatus', r).textContent =
         'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.';
       $('#btnLimparLoop', r).disabled = false;
-      leitor.tocar(selecao.indice);
+      reader.tocar(selection.indice);
     });
     $('#btnLimparLoop', r).addEventListener('click', () => {
-      leitor.limparLoopAB();
-      this.indiceLoopA = null;
+      reader.clearLoopAB();
+      this.loopAIndex = null;
       $('#btnLimparLoop', r).disabled = true;
       $('#leitorLoopStatus', r).textContent = 'Repetição A–B desativada.';
-      leitor.pausar();
+      reader.pause();
     });
     $('#btnEscadaVelocidade', r).addEventListener('click', () => {
-      speaker.desbloquear();
-      leitor.tocarEscada(leitor.indice, this.velocidadesEscada);
+      speaker.unlock();
+      reader.playLadder(reader.indice, this.ladderSpeeds);
     });
-    r.querySelectorAll('[data-escada]').forEach((seletor) =>
-      seletor.addEventListener('change', () => {
-        const indice = Number(seletor.dataset.escada);
-        const velocidade = Number(seletor.value);
-        if (indice < 0 || indice >= this.velocidadesEscada.length) return;
-        if (!Number.isFinite(velocidade) || velocidade < 0.5 || velocidade > 1.5) return;
-        this.velocidadesEscada[indice] = velocidade;
+    r.querySelectorAll('[data-escada]').forEach((selector) =>
+      selector.addEventListener('change', () => {
+        const index = Number(selector.dataset.escada);
+        const speed = Number(selector.value);
+        if (index < 0 || index >= this.ladderSpeeds.length) return;
+        if (!Number.isFinite(speed) || speed < 0.5 || speed > 1.5) return;
+        this.ladderSpeeds[index] = speed;
       })
     );
     // Quem chama já achou a frase: o clique e a tecla só chegam aqui com um [data-trecho].
-    const tocarTrecho = (trecho) => {
-      speaker.desbloquear();
-      leitor.tocar(Number(trecho.dataset.trecho));
+    const playPassage = (passage) => {
+      speaker.unlock();
+      reader.tocar(Number(passage.dataset.trecho));
     };
     $('#leitorTexto', r).addEventListener('click', (e) => {
-      const botaoTraducao = e.target.closest('[data-ouvir-traducao]');
-      if (botaoTraducao) {
-        const indice = Number(botaoTraducao.dataset.ouvirTraducao);
-        const textoTraducao = this.obterTraducaoAlinhada()?.[indice];
-        if (textoTraducao) {
-          speaker.desbloquear();
-          leitor.parar();
-          void speaker.falar(textoTraducao, {
+      const translationButton = e.target.closest('[data-ouvir-traducao]');
+      if (translationButton) {
+        const index = Number(translationButton.dataset.ouvirTraducao);
+        const translationText = this.getAlignedTranslation()?.[index];
+        if (translationText) {
+          speaker.unlock();
+          reader.parar();
+          void speaker.speak(translationText, {
             idioma: this.idiomaDestino,
             velocidade: this.velocidade,
           });
         }
         return;
       }
-      const trecho = e.target.closest('[data-trecho]');
-      if (!trecho) return;
-      tocarTrecho(trecho);
+      const passage = e.target.closest('[data-trecho]');
+      if (!passage) return;
+      playPassage(passage);
     });
     $('#leitorTexto', r).addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-trecho]')) {
         e.preventDefault();
-        tocarTrecho(e.target);
+        playPassage(e.target);
       }
     });
-    const atualizarSelecao = () => {
-      this.selecaoLoop = this.obterSelecaoTextoLeitor();
-      $('#btnLoopSelecao', r).disabled = !this.selecaoLoop;
-      this.atualizarSelecaoVocabulario();
+    const updateSelection = () => {
+      this.loopSelection = this.getReaderTextSelection();
+      $('#btnLoopSelecao', r).disabled = !this.loopSelection;
+      this.updateVocabularySelection();
     };
-    $('#leitorTexto', r).addEventListener('mouseup', atualizarSelecao);
-    $('#leitorTexto', r).addEventListener('keyup', atualizarSelecao);
-    this.eventos.on(document, 'selectionchange', atualizarSelecao);
-    $('#btnCapturarPalavra', r).addEventListener('click', () => this.capturarPalavraSelecionada());
+    $('#leitorTexto', r).addEventListener('mouseup', updateSelection);
+    $('#leitorTexto', r).addEventListener('keyup', updateSelection);
+    this.events.on(document, 'selectionchange', updateSelection);
+    $('#btnCapturarPalavra', r).addEventListener('click', () => this.captureSelectedWord());
     $('#vocabCapturas', r).addEventListener('click', (e) => {
-      const botao = e.target.closest('[data-cloze]');
-      if (botao) this.abrirCloze(Number(botao.dataset.cloze));
+      const button = e.target.closest('[data-cloze]');
+      if (button) this.openCloze(Number(button.dataset.cloze));
     });
-    $('#clozeOuvir', r).addEventListener('click', () => this.ouvirCloze());
-    $('#clozeVerificar', r).addEventListener('click', () => this.verificarCloze());
-    $('#clozeRevelar', r).addEventListener('click', () => this.revelarCloze());
-    $('#clozeFechar', r).addEventListener('click', () => this.fecharCloze());
+    $('#clozeOuvir', r).addEventListener('click', () => this.listenCloze());
+    $('#clozeVerificar', r).addEventListener('click', () => this.checkCloze());
+    $('#clozeRevelar', r).addEventListener('click', () => this.revealCloze());
+    $('#clozeFechar', r).addEventListener('click', () => this.closeCloze());
     $('#btnEstudarCapturadas', r).addEventListener('click', () => {
-      navigate(ROUTES.PALAVRAS, {
+      navigate(ROUTES.WORDS, {
         itens: [...this.palavrasCapturadas],
-        contextos: [...this.contextosCapturados],
+        contextos: [...this.capturedContexts],
         idioma: this.idioma,
         texto: this.texto,
       });
@@ -836,29 +834,29 @@ ${this.texto}</textarea
     bindSpeed(r, 'leitorVelocidade', (v) => {
       this.velocidade = v;
       settings.set('velocidadeFala', v);
-      leitor.setVelocidade(v);
+      reader.setSpeed(v);
     });
     r.querySelectorAll('input[name="leitorPausa"]').forEach((input) =>
       input.addEventListener('change', () => {
-        leitor.pausaEntreTrechosMs = Number(segmentedValue(r, 'leitorPausa')) || 0;
+        reader.pauseBetweenPassagesMs = Number(segmentedValue(r, 'leitorPausa')) || 0;
       })
     );
     $('#leitorRepetir', r).addEventListener('change', (e) => {
-      leitor.repetirTrecho = e.target.checked;
+      reader.repeatPassage = e.target.checked;
     });
     $('#leitorShadowing', r).addEventListener('change', (e) => {
-      this.modoShadowing = e.target.checked;
-      this.textoRevelado = false;
-      this.indiceShadowing = leitor.indice;
-      leitor.pausaShadowing = this.modoShadowing;
-      this.atualizarVisibilidadeTexto();
+      this.shadowingMode = e.target.checked;
+      this.textRevealed = false;
+      this.shadowingIndex = reader.indice;
+      reader.shadowingPause = this.shadowingMode;
+      this.updateTextVisibility();
     });
     $('#btnRevelarTexto', r).addEventListener('click', () => {
-      this.textoRevelado = !this.textoRevelado;
-      this.atualizarVisibilidadeTexto();
+      this.textRevealed = !this.textRevealed;
+      this.updateTextVisibility();
     });
 
-    this.eventos.on(document, 'keydown', (e) => {
+    this.events.on(document, 'keydown', (e) => {
       if (
         e.target.closest?.('input, textarea, select, button') ||
         e.altKey ||
@@ -866,156 +864,156 @@ ${this.texto}</textarea
         e.metaKey
       )
         return;
-      const acoes = {
-        ' ': () => leitor.alternar(),
-        ArrowRight: () => leitor.proximo(),
-        ArrowLeft: () => leitor.anterior(),
+      const actions = {
+        ' ': () => reader.alternar(),
+        ArrowRight: () => reader.proximo(),
+        ArrowLeft: () => reader.anterior(),
         Escape: () => {
-          if (leitor.loopAB || leitor.loopTexto) {
-            leitor.limparLoopAB();
-            this.indiceLoopA = null;
+          if (reader.loopAB || reader.textLoop) {
+            reader.clearLoopAB();
+            this.loopAIndex = null;
             $('#btnLimparLoop', r).disabled = true;
             $('#leitorLoopStatus', r).textContent = 'Repetição A–B desativada.';
-            leitor.pausar();
+            reader.pause();
           } else {
-            leitor.parar();
+            reader.parar();
           }
         },
       };
-      if (acoes[e.key]) {
+      if (actions[e.key]) {
         e.preventDefault();
-        acoes[e.key]();
+        actions[e.key]();
       }
     });
-    if (this.trechoInicial !== null) {
-      leitor.irPara(this.trechoInicial);
-      this.trechoInicial = null;
+    if (this.initialPassage !== null) {
+      reader.goTo(this.initialPassage);
+      this.initialPassage = null;
     }
-    this.aoMudarLeitor({ estado: leitor.estado, indice: leitor.indice, total: leitor.total });
-    this.destacarVocabulário();
+    this.onReaderChange({ state: reader.state, indice: reader.indice, total: reader.total });
+    this.highlightVocabulary();
   }
 
-  obterSelecaoTextoLeitor() {
-    const selecao = window.getSelection();
-    const caixa = $('#leitorTexto', this.raiz);
-    if (!selecao?.rangeCount || !caixa) return null;
-    const range = selecao.getRangeAt(0);
-    if (!caixa.contains(range.startContainer) || !caixa.contains(range.endContainer)) return null;
+  getReaderTextSelection() {
+    const selection = window.getSelection();
+    const box = $('#leitorTexto', this.root);
+    if (!selection?.rangeCount || !box) return null;
+    const range = selection.getRangeAt(0);
+    if (!box.contains(range.startContainer) || !box.contains(range.endContainer)) return null;
 
-    const encontrarTrecho = (no) => {
-      const elemento = no.nodeType === Node.ELEMENT_NODE ? no : no.parentElement;
-      return elemento?.closest('[data-trecho]');
+    const findPassage = (node) => {
+      const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      return element?.closest('[data-trecho]');
     };
-    const inicioEl = encontrarTrecho(range.startContainer);
-    const fimEl = encontrarTrecho(range.endContainer);
-    if (!inicioEl || !fimEl) return null;
+    const startEl = findPassage(range.startContainer);
+    const endEl = findPassage(range.endContainer);
+    if (!startEl || !endEl) return null;
 
     // A tela numera as frases em ordem, e um Range do DOM nunca termina antes de começar.
-    const indiceInicio = Number(inicioEl.dataset.trecho);
-    const indiceFim = Number(fimEl.dataset.trecho);
+    const startIndex = Number(startEl.dataset.trecho);
+    const endIndex = Number(endEl.dataset.trecho);
 
-    const contarCaracteres = (elemento, no, deslocamento) => {
-      const parcial = document.createRange();
-      parcial.selectNodeContents(elemento);
-      parcial.setEnd(no, deslocamento);
-      return parcial.toString().length;
+    const countCharacters = (element, node, offset) => {
+      const partial = document.createRange();
+      partial.selectNodeContents(element);
+      partial.setEnd(node, offset);
+      return partial.toString().length;
     };
-    const inicio =
-      this.leitor.trechos[indiceInicio].inicio +
-      contarCaracteres(inicioEl, range.startContainer, range.startOffset);
-    const fim =
-      this.leitor.trechos[indiceFim].inicio +
-      contarCaracteres(fimEl, range.endContainer, range.endOffset);
-    const texto = this.texto.slice(inicio, fim).trim();
-    if (!texto || fim <= inicio) return null;
-    return { texto, indice: indiceInicio };
+    const start =
+      this.reader.passages[startIndex].inicio +
+      countCharacters(startEl, range.startContainer, range.startOffset);
+    const end =
+      this.reader.passages[endIndex].inicio +
+      countCharacters(endEl, range.endContainer, range.endOffset);
+    const text = this.texto.slice(start, end).trim();
+    if (!text || end <= start) return null;
+    return { texto: text, indice: startIndex };
   }
 
-  atualizarSelecaoVocabulario() {
-    const selecao = window.getSelection();
-    if (!selecao) return;
-    if (selecao.isCollapsed || !selecao.rangeCount) {
-      if (document.activeElement === $('#btnCapturarPalavra', this.raiz)) return;
-      this.selecaoVocabulario = null;
-      $('#btnCapturarPalavra', this.raiz).disabled = true;
+  updateVocabularySelection() {
+    const selection = window.getSelection();
+    if (!selection) return;
+    if (selection.isCollapsed || !selection.rangeCount) {
+      if (document.activeElement === $('#btnCapturarPalavra', this.root)) return;
+      this.vocabularySelection = null;
+      $('#btnCapturarPalavra', this.root).disabled = true;
       return;
     }
 
-    const area = $('#leitorTexto', this.raiz);
-    const range = selecao.getRangeAt(0);
-    const elemento = (no) => (no.nodeType === Node.ELEMENT_NODE ? no : no.parentElement);
-    const inicio = elemento(range.startContainer)?.closest('.leitor__trecho');
-    const fim = elemento(range.endContainer)?.closest('.leitor__trecho');
-    const textoSelecionado = selecao.toString().trim().replace(/\s+/g, ' ');
-    const palavras = extractWords(textoSelecionado, {
+    const area = $('#leitorTexto', this.root);
+    const range = selection.getRangeAt(0);
+    const element = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+    const start = element(range.startContainer)?.closest('.leitor__trecho');
+    const end = element(range.endContainer)?.closest('.leitor__trecho');
+    const selectedText = selection.toString().trim().replace(/\s+/g, ' ');
+    const words = extractWords(selectedText, {
       idioma: this.idioma,
       ignorarComuns: false,
     });
 
-    this.selecaoVocabulario =
+    this.vocabularySelection =
       area.contains(range.startContainer) &&
       area.contains(range.endContainer) &&
-      inicio &&
-      inicio === fim &&
-      palavras.length
-        ? { palavra: textoSelecionado, contexto: inicio.textContent.trim() }
+      start &&
+      start === end &&
+      words.length
+        ? { palavra: selectedText, contexto: start.textContent.trim() }
         : null;
 
-    const botao = $('#btnCapturarPalavra', this.raiz);
-    botao.disabled = !this.selecaoVocabulario;
-    if (!this.selecaoVocabulario) {
-      $('#vocabCapturaStatus', this.raiz).textContent =
+    const button = $('#btnCapturarPalavra', this.root);
+    button.disabled = !this.vocabularySelection;
+    if (!this.vocabularySelection) {
+      $('#vocabCapturaStatus', this.root).textContent =
         'Selecione uma palavra ou expressão dentro de uma frase.';
     } else {
-      $('#vocabCapturaStatus', this.raiz).textContent =
-        `Pronta para guardar: ${this.selecaoVocabulario.palavra}`;
+      $('#vocabCapturaStatus', this.root).textContent =
+        `Pronta para guardar: ${this.vocabularySelection.palavra}`;
     }
   }
 
-  capturarPalavraSelecionada() {
-    const selecao = this.selecaoVocabulario;
-    if (!selecao) return;
-    const duplicada = this.palavrasCapturadas.some(
-      (palavra) =>
-        palavra.toLocaleLowerCase(this.idioma) === selecao.palavra.toLocaleLowerCase(this.idioma)
+  captureSelectedWord() {
+    const selection = this.vocabularySelection;
+    if (!selection) return;
+    const duplicate = this.palavrasCapturadas.some(
+      (word) =>
+        word.toLocaleLowerCase(this.idioma) === selection.palavra.toLocaleLowerCase(this.idioma)
     );
-    if (duplicada) {
-      this.statusCaptura = `${selecao.palavra} já foi capturada.`;
-      $('#vocabCapturaStatus', this.raiz).textContent = this.statusCaptura;
+    if (duplicate) {
+      this.captureStatus = `${selection.palavra} já foi capturada.`;
+      $('#vocabCapturaStatus', this.root).textContent = this.captureStatus;
       return;
     }
 
-    this.palavrasCapturadas.push(selecao.palavra);
-    this.contextosCapturados.push(selecao.contexto);
-    this.statusCaptura = `${selecao.palavra} adicionada com a frase de origem.`;
-    $('#vocabCapturaStatus', this.raiz).textContent = this.statusCaptura;
-    this.selecaoVocabulario = null;
-    this.atualizarCapturas();
-    this.destacarVocabulário();
-    const estudar = $('#btnEstudarCapturadas', this.raiz);
-    estudar.hidden = false;
-    estudar.textContent = `Estudar palavras capturadas (${this.palavrasCapturadas.length})`;
-    $('#btnCapturarPalavra', this.raiz).disabled = true;
+    this.palavrasCapturadas.push(selection.palavra);
+    this.capturedContexts.push(selection.contexto);
+    this.captureStatus = `${selection.palavra} adicionada com a frase de origem.`;
+    $('#vocabCapturaStatus', this.root).textContent = this.captureStatus;
+    this.vocabularySelection = null;
+    this.updateCaptures();
+    this.highlightVocabulary();
+    const study = $('#btnEstudarCapturadas', this.root);
+    study.hidden = false;
+    study.textContent = `Estudar palavras capturadas (${this.palavrasCapturadas.length})`;
+    $('#btnCapturarPalavra', this.root).disabled = true;
   }
 
-  atualizarCapturas() {
-    const lista = $('#vocabCapturas', this.raiz);
+  updateCaptures() {
+    const list = $('#vocabCapturas', this.root);
     render(
-      lista,
+      list,
       html`${this.palavrasCapturadas.map(
-        (palavra, i) => html`<li class="captura-vocabulario__item">
-          <strong data-i18n-ignore>${palavra}</strong>
-          <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.contextosCapturados[i]}</p>
+        (word, i) => html`<li class="captura-vocabulario__item">
+          <strong data-i18n-ignore>${word}</strong>
+          <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.capturedContexts[i]}</p>
           <div class="acoes">
             <a
               class="btn btn--fantasma btn--pequeno"
-              href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(palavra)}"
+              href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word)}"
               target="_blank"
               rel="noopener noreferrer"
             >Dicionário</a>
             <a
               class="btn btn--fantasma btn--pequeno"
-              href="https://youglish.com/pronounce/${encodeURIComponent(palavra)}/english"
+              href="https://youglish.com/pronounce/${encodeURIComponent(word)}/english"
               target="_blank"
               rel="noopener noreferrer"
             >YouGlish</a>
@@ -1028,233 +1026,233 @@ ${this.texto}</textarea
     );
   }
 
-  destacarVocabulário() {
-    const area = $('#leitorTexto', this.raiz);
+  highlightVocabulary() {
+    const area = $('#leitorTexto', this.root);
     if (!area || !this.palavrasCapturadas.length) return;
-    const termos = this.palavrasCapturadas
+    const terms = this.palavrasCapturadas
       .slice()
       .sort((a, b) => b.length - a.length)
-      .map((termo) => termo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    const padrao = new RegExp(`(${termos.join('|')})`, 'giu');
+      .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const fallback = new RegExp(`(${terms.join('|')})`, 'giu');
     const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
-    const nos = [];
+    const nodes = [];
     while (walker.nextNode()) {
-      if (!walker.currentNode.parentElement.closest('mark')) nos.push(walker.currentNode);
+      if (!walker.currentNode.parentElement.closest('mark')) nodes.push(walker.currentNode);
     }
-    for (const no of nos) {
-      const texto = no.nodeValue;
-      const fragmento = document.createDocumentFragment();
+    for (const node of nodes) {
+      const text = node.nodeValue;
+      const fragment = document.createDocumentFragment();
       let cursor = 0;
-      for (const correspondencia of texto.matchAll(padrao)) {
-        const indice = correspondencia.index;
-        if (indice > cursor) fragmento.append(texto.slice(cursor, indice));
-        const marca = document.createElement('mark');
-        marca.className = 'leitor__vocabulario';
-        marca.textContent = correspondencia[0];
-        fragmento.append(marca);
-        cursor = indice + correspondencia[0].length;
+      for (const correspondence of text.matchAll(fallback)) {
+        const index = correspondence.index;
+        if (index > cursor) fragment.append(text.slice(cursor, index));
+        const mark = document.createElement('mark');
+        mark.className = 'leitor__vocabulario';
+        mark.textContent = correspondence[0];
+        fragment.append(mark);
+        cursor = index + correspondence[0].length;
       }
       if (cursor) {
-        if (cursor < texto.length) fragmento.append(texto.slice(cursor));
-        no.replaceWith(fragmento);
+        if (cursor < text.length) fragment.append(text.slice(cursor));
+        node.replaceWith(fragment);
       }
     }
   }
 
-  abrirCloze(indice) {
-    if (indice < 0 || indice >= this.palavrasCapturadas.length) return;
-    const palavra = this.palavrasCapturadas[indice];
-    const contexto = this.contextosCapturados[indice];
-    this.prepararCloze(contexto, palavra);
+  openCloze(index) {
+    if (index < 0 || index >= this.palavrasCapturadas.length) return;
+    const word = this.palavrasCapturadas[index];
+    const context = this.capturedContexts[index];
+    this.prepareCloze(context, word);
   }
 
-  abrirClozeFrase(indice) {
-    const frase = this.leitor.trechos[indice]?.texto;
-    if (!frase) {
+  openSentenceCloze(index) {
+    const sentence = this.reader.passages[index]?.texto;
+    if (!sentence) {
       toast.aviso('Selecione uma frase válida para treinar.');
       return;
     }
-    const palavrasPrincipais = extractWords(frase, {
+    const mainWords = extractWords(sentence, {
       idioma: this.idioma,
       ignorarComuns: true,
     });
-    const palavras = palavrasPrincipais.length
-      ? palavrasPrincipais
-      : extractWords(frase, { idioma: this.idioma, ignorarComuns: false });
-    if (!palavras.length) {
+    const words = mainWords.length
+      ? mainWords
+      : extractWords(sentence, { idioma: this.idioma, ignorarComuns: false });
+    if (!words.length) {
       toast.aviso('Não há uma palavra adequada nesta frase para criar a lacuna.');
       return;
     }
-    const resposta = palavras[Math.floor(Math.random() * palavras.length)];
-    this.prepararCloze(frase, resposta, indice);
+    const answer = words[Math.floor(Math.random() * words.length)];
+    this.prepareCloze(sentence, answer, index);
   }
 
-  prepararCloze(frase, resposta, indiceOculto = null) {
-    if (this.indiceClozeOculto !== null) {
-      const anterior = $(`[data-trecho="${this.indiceClozeOculto}"]`, this.raiz);
-      anterior?.classList.remove('leitor__trecho--cloze-oculto');
-      anterior?.removeAttribute('aria-hidden');
-      this.indiceClozeOculto = null;
+  prepareCloze(sentence, answer, hiddenIndex = null) {
+    if (this.hiddenClozeIndex !== null) {
+      const previous = $(`[data-trecho="${this.hiddenClozeIndex}"]`, this.root);
+      previous?.classList.remove('leitor__trecho--cloze-oculto');
+      previous?.removeAttribute('aria-hidden');
+      this.hiddenClozeIndex = null;
     }
-    const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const padrao = new RegExp(
-      `(^|[^\\p{L}\\p{N}])${escaparRegex(resposta)}(?=$|[^\\p{L}\\p{N}])`,
+    const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const fallback = new RegExp(
+      `(^|[^\\p{L}\\p{N}])${escapeRegex(answer)}(?=$|[^\\p{L}\\p{N}])`,
       'iu'
     );
-    const fraseComLacuna = frase.replace(padrao, (_, prefixo) => `${prefixo}＿＿＿`);
-    if (fraseComLacuna === frase) {
+    const sentenceWithGap = sentence.replace(fallback, (_, prefix) => `${prefix}＿＿＿`);
+    if (sentenceWithGap === sentence) {
       toast.aviso('Não foi possível ocultar a palavra selecionada nesta frase.');
       return;
     }
-    this.clozeSessao = { frase, resposta };
-    this.indiceClozeOculto = indiceOculto;
-    if (indiceOculto !== null) {
-      const trecho = $(`[data-trecho="${indiceOculto}"]`, this.raiz);
-      trecho?.classList.add('leitor__trecho--cloze-oculto');
-      trecho?.setAttribute('aria-hidden', 'true');
+    this.clozeSession = { frase: sentence, answer };
+    this.hiddenClozeIndex = hiddenIndex;
+    if (hiddenIndex !== null) {
+      const passage = $(`[data-trecho="${hiddenIndex}"]`, this.root);
+      passage?.classList.add('leitor__trecho--cloze-oculto');
+      passage?.setAttribute('aria-hidden', 'true');
     }
-    $('#clozeFrase', this.raiz).textContent = fraseComLacuna;
-    $('#clozeResposta', this.raiz).value = '';
-    $('#clozeFeedback', this.raiz).textContent = '';
-    $('#clozePratica', this.raiz).hidden = false;
-    $('#clozeResposta', this.raiz).focus();
+    $('#clozeFrase', this.root).textContent = sentenceWithGap;
+    $('#clozeResposta', this.root).value = '';
+    $('#clozeFeedback', this.root).textContent = '';
+    $('#clozePratica', this.root).hidden = false;
+    $('#clozeResposta', this.root).focus();
   }
 
-  async ouvirCloze() {
-    if (!this.clozeSessao) return;
-    const sucesso = await speaker.falar(this.clozeSessao.frase, {
+  async listenCloze() {
+    if (!this.clozeSession) return;
+    const success = await speaker.speak(this.clozeSession.frase, {
       idioma: this.idioma,
     });
-    if (!sucesso) toast.aviso('Não foi possível reproduzir a frase neste dispositivo.');
+    if (!success) toast.aviso('Não foi possível reproduzir a frase neste dispositivo.');
   }
 
-  verificarCloze() {
-    if (!this.clozeSessao) return;
-    const limpar = (valor) =>
-      valor
+  checkCloze() {
+    if (!this.clozeSession) return;
+    const clear = (value) =>
+      value
         .normalize('NFD')
         .replace(/\p{Diacritic}/gu, '')
         .toLocaleLowerCase(this.idioma)
         .trim();
-    const resposta = limpar($('#clozeResposta', this.raiz).value);
-    const esperada = limpar(this.clozeSessao.resposta);
-    $('#clozeFeedback', this.raiz).textContent =
-      resposta === esperada
+    const answer = clear($('#clozeResposta', this.root).value);
+    const expected = clear(this.clozeSession.answer);
+    $('#clozeFeedback', this.root).textContent =
+      answer === expected
         ? 'Correto!'
-        : resposta
+        : answer
           ? 'Ainda não. Tente de novo ou revele a resposta.'
           : 'Digite uma resposta antes de verificar.';
   }
 
-  revelarCloze() {
-    if (!this.clozeSessao) return;
-    $('#clozeFeedback', this.raiz).textContent = `Resposta: ${this.clozeSessao.resposta}`;
+  revealCloze() {
+    if (!this.clozeSession) return;
+    $('#clozeFeedback', this.root).textContent = `Resposta: ${this.clozeSession.answer}`;
   }
 
-  fecharCloze() {
-    if (this.indiceClozeOculto !== null) {
-      const trecho = $(`[data-trecho="${this.indiceClozeOculto}"]`, this.raiz);
-      trecho?.classList.remove('leitor__trecho--cloze-oculto');
-      trecho?.removeAttribute('aria-hidden');
+  closeCloze() {
+    if (this.hiddenClozeIndex !== null) {
+      const passage = $(`[data-trecho="${this.hiddenClozeIndex}"]`, this.root);
+      passage?.classList.remove('leitor__trecho--cloze-oculto');
+      passage?.removeAttribute('aria-hidden');
     }
-    this.clozeSessao = null;
-    this.indiceClozeOculto = null;
-    $('#clozePratica', this.raiz).hidden = true;
-    $('#btnClozeFrase', this.raiz).focus();
+    this.clozeSession = null;
+    this.hiddenClozeIndex = null;
+    $('#clozePratica', this.root).hidden = true;
+    $('#btnClozeFrase', this.root).focus();
   }
 
-  aoMudarLeitor({ estado, indice, total, velocidadeTemporaria }) {
-    const r = this.raiz;
+  onReaderChange({ state, indice: index, total, temporarySpeed }) {
+    const r = this.root;
     if (!r || this.modo !== 'ouvir') return;
-    const botao = $('#btnTocar', r);
-    if (!botao) return;
+    const button = $('#btnTocar', r);
+    if (!button) return;
 
     r.querySelectorAll('.leitor__trecho--atual').forEach((el) =>
       el.classList.remove('leitor__trecho--atual')
     );
-    const atual = r.querySelector(`[data-trecho="${indice}"]`);
-    if (atual && estado !== READER_STATES.PARADO) {
-      atual.classList.add('leitor__trecho--atual');
-      const caixa = $('#leitorTexto', r);
-      const topo = atual.offsetTop - caixa.offsetTop;
-      if (topo < caixa.scrollTop || topo > caixa.scrollTop + caixa.clientHeight - 40) {
-        caixa.scrollTo({ top: Math.max(0, topo - caixa.clientHeight / 3), behavior: 'smooth' });
+    const current = r.querySelector(`[data-trecho="${index}"]`);
+    if (current && state !== READER_STATES.STOPPED) {
+      current.classList.add('leitor__trecho--atual');
+      const box = $('#leitorTexto', r);
+      const top = current.offsetTop - box.offsetTop;
+      if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - 40) {
+        box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: 'smooth' });
       }
     }
     r.querySelectorAll('[data-traducao-trecho]').forEach((el) => {
-      const ativa = Number(el.dataset.traducaoTrecho) === indice && estado !== READER_STATES.PARADO;
-      el.classList.toggle('leitor__traducao--atual', ativa);
-      if (ativa) el.setAttribute('aria-current', 'true');
+      const active = Number(el.dataset.traducaoTrecho) === index && state !== READER_STATES.STOPPED;
+      el.classList.toggle('leitor__traducao--atual', active);
+      if (active) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
     });
 
-    const tocando = estado === READER_STATES.TOCANDO;
-    if (indice >= 0) {
-      const trechoAtivo = r.querySelector(`[data-trecho="${indice}"]`);
-      trechoAtivo?.setAttribute('aria-current', 'true');
-      r.querySelectorAll('[data-trecho]').forEach((trecho) => {
-        if (trecho !== trechoAtivo) trecho.removeAttribute('aria-current');
+    const playing = state === READER_STATES.PLAYING;
+    if (index >= 0) {
+      const activePassage = r.querySelector(`[data-trecho="${index}"]`);
+      activePassage?.setAttribute('aria-current', 'true');
+      r.querySelectorAll('[data-trecho]').forEach((passage) => {
+        if (passage !== activePassage) passage.removeAttribute('aria-current');
       });
-      const marcado = this.marcacoesTexto.has(indice);
+      const marked = this.marcacoesTexto.has(index);
       // O modo ouvir (único que chega aqui) sempre tem o botão de marcar a frase.
-      const botaoRevisao = $('#btnMarcarTrecho', r);
-      botaoRevisao.disabled = indice >= total;
-      botaoRevisao.setAttribute('aria-pressed', String(marcado));
-      botaoRevisao.textContent = marcado
+      const reviewButton = $('#btnMarcarTrecho', r);
+      reviewButton.disabled = index >= total;
+      reviewButton.setAttribute('aria-pressed', String(marked));
+      reviewButton.textContent = marked
         ? 'Remover marcação para revisar'
         : 'Marcar frase para revisar';
     }
-    if (this.modoShadowing && this.indiceShadowing !== indice) {
-      this.indiceShadowing = indice;
-      this.textoRevelado = false;
+    if (this.shadowingMode && this.shadowingIndex !== index) {
+      this.shadowingIndex = index;
+      this.textRevealed = false;
     }
-    this.atualizarVisibilidadeTexto();
-    botao.textContent = tocando ? '⏸' : '▶';
-    botao.setAttribute('aria-label', tocando ? 'Pausar' : 'Ouvir');
-    $('#leitorPosicao', r).textContent = `Frase ${Math.min(indice + 1, total || 1)} de ${total}`;
+    this.updateTextVisibility();
+    button.textContent = playing ? '⏸' : '▶';
+    button.setAttribute('aria-label', playing ? 'Pausar' : 'Ouvir');
+    $('#leitorPosicao', r).textContent = `Frase ${Math.min(index + 1, total || 1)} de ${total}`;
     $('#leitorBarra', r).style.width = total
-      ? `${((estado === READER_STATES.CONCLUIDO ? total : indice) / total) * 100}%`
+      ? `${((state === READER_STATES.FINISHED ? total : index) / total) * 100}%`
       : '0';
 
-    const selo = $('#leitorEstado', r);
-    if ($('#leitorLoopStatus', r) && this.leitor.loopAB) {
+    const badge = $('#leitorEstado', r);
+    if ($('#leitorLoopStatus', r) && this.reader.loopAB) {
       $('#leitorLoopStatus', r).textContent =
-        `Repetindo frases ${this.leitor.loopAB.inicio + 1}–${this.leitor.loopAB.fim + 1}. Use Escape ou desative para sair.`;
+        `Repetindo frases ${this.reader.loopAB.inicio + 1}–${this.reader.loopAB.fim + 1}. Use Escape ou desative para sair.`;
     }
-    const rotulos = {
-      [READER_STATES.PARADO]: ['Pronto para ouvir', 'selo--neutro'],
-      [READER_STATES.TOCANDO]: ['Lendo…', 'selo--sucesso'],
-      [READER_STATES.PAUSADO]: ['Pausado', 'selo--aviso'],
-      [READER_STATES.CONCLUIDO]: ['Leitura concluída', 'selo--sucesso'],
-      [READER_STATES.ERRO]: ['Não foi possível reproduzir o áudio', 'selo--perigo'],
+    const labels = {
+      [READER_STATES.STOPPED]: ['Pronto para ouvir', 'selo--neutro'],
+      [READER_STATES.PLAYING]: ['Lendo…', 'selo--sucesso'],
+      [READER_STATES.PAUSED]: ['Pausado', 'selo--aviso'],
+      [READER_STATES.FINISHED]: ['Leitura concluída', 'selo--sucesso'],
+      [READER_STATES.ERROR]: ['Não foi possível reproduzir o áudio', 'selo--perigo'],
     };
-    const [texto, classe] = rotulos[estado];
-    selo.textContent = velocidadeTemporaria ? `Escada · ${velocidadeTemporaria}×` : texto;
-    selo.className = `selo ${classe}`;
+    const [text, className] = labels[state];
+    badge.textContent = temporarySpeed ? `Escada · ${temporarySpeed}×` : text;
+    badge.className = `selo ${className}`;
 
-    if (estado === READER_STATES.CONCLUIDO) this.aoConcluirLeitura();
-    if (estado === READER_STATES.ERRO) {
+    if (state === READER_STATES.FINISHED) this.onReadingFinish();
+    if (state === READER_STATES.ERROR) {
       toast.erro(
         'O navegador não conseguiu reproduzir a voz. Verifique se há vozes instaladas para este idioma.'
       );
     }
   }
 
-  atualizarVisibilidadeTexto() {
-    const texto = $('#leitorTexto', this.raiz);
-    const botao = $('#btnRevelarTexto', this.raiz);
-    if (!texto || !botao) return;
-    const oculto = this.modoShadowing && !this.textoRevelado;
-    texto.classList.toggle('leitor__texto--oculto', oculto);
-    botao.hidden = !this.modoShadowing;
-    botao.textContent = this.textoRevelado ? 'Ocultar texto' : 'Mostrar texto';
+  updateTextVisibility() {
+    const text = $('#leitorTexto', this.root);
+    const button = $('#btnRevelarTexto', this.root);
+    if (!text || !button) return;
+    const hidden = this.shadowingMode && !this.textRevealed;
+    text.classList.toggle('leitor__texto--oculto', hidden);
+    button.hidden = !this.shadowingMode;
+    button.textContent = this.textRevealed ? 'Ocultar texto' : 'Mostrar texto';
   }
 
-  aoConcluirLeitura() {
-    if (this.material?.revisao && !this.revisaoAvancada) {
-      this.revisaoAvancada = true;
+  onReadingFinish() {
+    if (this.material?.revisao && !this.advancedReview) {
+      this.advancedReview = true;
       this.material = { ...this.material, revisao: nextReview(this.material.revisao) };
-      this.definirAlteracoesPendentes(true);
+      this.setPendingChanges(true);
       toast.sucesso(
         `Leitura concluída. Ao baixar um novo PDF, a próxima revisão será ${formatDateBR(this.material.revisao.revisarEm)}.`
       );
@@ -1263,7 +1261,7 @@ ${this.texto}</textarea
 
   // ---------------------------------------------------------------- Exportar
 
-  htmlExportar() {
+  exportHtml() {
     return html`
       <div class="cartao">
         <h3 class="secao__titulo">Exportar para estudar depois</h3>
@@ -1271,7 +1269,7 @@ ${this.texto}</textarea
           class="campo__ajuda campo__ajuda--aviso"
           id="avisoAlteracoesTexto"
           role="status"
-          ${this.alteracoesPendentes ? '' : html`hidden`}
+          ${this.pendingChanges ? '' : html`hidden`}
         >
           Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem
           exportar, elas serão perdidas.
@@ -1283,7 +1281,7 @@ ${this.texto}</textarea
         <div class="grade-2 grade-2--compacta">
           ${reviewSelect({
             id: 'textoRevisao',
-            etapaSugerida: this.material?.revisao?.etapa ?? 0,
+            suggestedStep: this.material?.revisao?.etapa ?? 0,
           })}
         </div>
         ${translationToggle(this.idioma)}
@@ -1306,9 +1304,9 @@ ${this.texto}</textarea
     `;
   }
 
-  ligarExportar() {
-    const r = this.raiz;
-    const exigirTexto = () => {
+  bindExport() {
+    const r = this.root;
+    const requireText = () => {
       if (this.texto.trim()) return true;
       toast.aviso('Digite ou cole um texto primeiro.');
       return false;
@@ -1316,23 +1314,23 @@ ${this.texto}</textarea
 
     bindTranslationToggle(r);
     // Tradução já feita para este mesmo texto (PDF reaberto ou exportado agora): reaproveita.
-    const lembrarTraducao = (resultado) => {
-      if (!resultado?.pacote) return;
-      if (resultado.pacote.traducao) {
-        this.traducaoSalva = { texto: resultado.pacote.texto, traducao: resultado.pacote.traducao };
+    const rememberTranslation = (result) => {
+      if (!result?.pacote) return;
+      if (result.pacote.traducao) {
+        this.savedTranslation = { texto: result.pacote.texto, traducao: result.pacote.traducao };
       }
-      this.traducoesAlinhadas = resultado.pacote.traducaoAlinhada || [];
-      this.textoTraducaoAlinhada = this.traducoesAlinhadas.join('\n');
-      this.material = resultado.pacote;
-      this.definirAlteracoesPendentes(false);
+      this.alignedTranslations = result.pacote.traducaoAlinhada || [];
+      this.alignedTranslationText = this.alignedTranslations.join('\n');
+      this.material = result.pacote;
+      this.setPendingChanges(false);
     };
 
-    const dadosExportacao = () => {
-      const dias = Number($('#textoRevisao', r).value);
-      const anterior = this.material?.revisao;
+    const exportData = () => {
+      const days = Number($('#textoRevisao', r).value);
+      const previous = this.material?.revisao;
       return {
-        tipo: TYPES.TEXTO,
-        titulo: this.titulo.trim() || defaultTitle(TYPES.TEXTO),
+        tipo: TYPES.TEXT,
+        titulo: this.titulo.trim() || defaultTitle(TYPES.TEXT),
         idioma: this.idioma,
         idiomaDestino: this.idiomaDestino,
         idiomaInterface: settings.get('idiomaInterface'),
@@ -1341,85 +1339,87 @@ ${this.texto}</textarea
         fonte: this.fonte,
         nivel: this.nivel,
         marcacoesTexto: [...this.marcacoesTexto],
-        traducaoAlinhada: this.obterTraducaoAlinhada(),
+        traducaoAlinhada: this.getAlignedTranslation(),
         preferenciasEstudo: {
-          modo: this.modoShadowing ? 'shadowing' : 'leitura',
+          modo: this.shadowingMode ? 'shadowing' : 'leitura',
           velocidade: this.velocidade,
-          velocidadesEscada: [...this.velocidadesEscada],
-          pausaEntreFrasesMs: this.leitor.pausaEntreTrechosMs,
-          repetirFrase: this.leitor.repetirTrecho,
+          ladderSpeeds: [...this.ladderSpeeds],
+          pauseBetweenSentencesMs: this.reader.pauseBetweenPassagesMs,
+          repetirFrase: this.reader.repeatPassage,
         },
         traducao:
-          this.traducaoSalva?.texto === this.texto ? this.traducaoSalva.traducao : undefined,
-        revisao: dias
+          this.savedTranslation?.texto === this.texto ? this.savedTranslation.traducao : undefined,
+        revisao: days
           ? createReview({
-              etapa: anterior?.etapa ?? 0,
-              intervaloDias: dias,
-              historico: anterior?.historico,
+              etapa: previous?.etapa ?? 0,
+              intervaloDias: days,
+              historico: previous?.historico,
             })
           : null,
       };
     };
 
     $('#btnSalvarProgresso', r).addEventListener('click', () => {
-      if (!exigirTexto()) return;
-      const salvo = saveProgress(dadosExportacao(), {
+      if (!requireText()) return;
+      const saved = saveProgress(exportData(), {
         // O leitor só corresponde ao texto atual no modo de leitura.
-        ...(this.modo === 'ouvir' && this.leitor.total ? { trechoAtual: this.leitor.indice } : {}),
+        ...(this.modo === 'ouvir' && this.reader.total ? { trechoAtual: this.reader.indice } : {}),
         ...(this.palavrasCapturadas.length
           ? {
-              palavrasCapturadas: this.palavrasCapturadas.map((palavra, i) => ({
-                palavra,
-                contexto: (this.contextosCapturados[i] || '').slice(0, 500),
+              palavrasCapturadas: this.palavrasCapturadas.map((word, i) => ({
+                palavra: word,
+                contexto: (this.capturedContexts[i] || '').slice(0, 500),
               })),
             }
           : {}),
       });
-      if (!salvo) return;
-      this.material = salvo.material;
-      this.definirAlteracoesPendentes(false);
+      if (!saved) return;
+      this.material = saved.material;
+      this.setPendingChanges(false);
     });
     $('#btnExportarMp3', r).addEventListener('click', () => {
-      if (exigirTexto()) openMp3Export(dadosExportacao());
+      if (requireText()) openMp3Export(exportData());
     });
     // Caderno (P5a e P5c): o texto atual vira uma lição.
-    bindNotebookButtons(r, () => (exigirTexto() ? dadosExportacao() : null));
+    bindNotebookButtons(r, () => (requireText() ? exportData() : null));
     $('#btnKit', r).addEventListener('click', () => {
-      if (exigirTexto()) openKit(dadosExportacao(), { aoGerarPdf: lembrarTraducao });
+      if (requireText()) openKit(exportData(), { onGeneratePdf: rememberTranslation });
     });
     $('#btnKitEpub', r).addEventListener('click', () => {
-      if (exigirTexto()) openEpubKit(dadosExportacao(), { aoGerarEpub: lembrarTraducao });
+      if (requireText()) openEpubKit(exportData(), { onGenerateEpub: rememberTranslation });
     });
     $('#btnExportarEpub', r).addEventListener('click', async (e) => {
-      if (exigirTexto())
-        lembrarTraducao(await exportEpubFromButton(e.currentTarget, dadosExportacao()));
+      if (requireText())
+        rememberTranslation(await exportEpubFromButton(e.currentTarget, exportData()));
     });
     $('#btnExportarTexto', r).addEventListener('click', async (e) => {
-      if (exigirTexto())
-        lembrarTraducao(await exportPdfFromButton(e.currentTarget, dadosExportacao()));
+      if (requireText())
+        rememberTranslation(await exportPdfFromButton(e.currentTarget, exportData()));
     });
 
-    const estudar = (tipo) => {
-      if (!exigirTexto()) return;
-      const opcoes = { idioma: this.idioma };
-      const itens =
-        tipo === TYPES.FRASES
-          ? extractSentences(this.texto, opcoes)
+    const study = (type) => {
+      if (!requireText()) return;
+      const options = { idioma: this.idioma };
+      const items =
+        type === TYPES.SENTENCES
+          ? extractSentences(this.texto, options)
           : extractWords(this.texto, {
-              ...opcoes,
+              ...options,
               ignorarComuns: settings.get('ignorarComuns'),
             });
-      if (!itens.length) {
-        toast.aviso(`Nenhuma ${tipo === TYPES.FRASES ? 'frase' : 'palavra'} encontrada no texto.`);
+      if (!items.length) {
+        toast.aviso(
+          `Nenhuma ${type === TYPES.SENTENCES ? 'frase' : 'palavra'} encontrada no texto.`
+        );
         return;
       }
-      navigate(tipo === TYPES.FRASES ? ROUTES.FRASES : ROUTES.PALAVRAS, {
-        itens,
+      navigate(type === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
+        itens: items,
         idioma: this.idioma,
         texto: this.texto,
       });
     };
-    $('#btnEstudarPalavras', r).addEventListener('click', () => estudar(TYPES.PALAVRAS));
-    $('#btnEstudarFrases', r).addEventListener('click', () => estudar(TYPES.FRASES));
+    $('#btnEstudarPalavras', r).addEventListener('click', () => study(TYPES.WORDS));
+    $('#btnEstudarFrases', r).addEventListener('click', () => study(TYPES.SENTENCES));
   }
 }

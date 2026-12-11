@@ -4,16 +4,16 @@
  * navegação cai no index.html guardado. Ainda não há promessa de uso sem rede:
  * ela chega com o Prompt 54 e o teste do Prompt 18 (Decisão 54).
  *
- * Ao publicar uma nova versão, altere VERSAO para que os clientes baixem os
+ * Ao publicar uma nova versão, altere VERSION para que os clientes baixem os
  * arquivos atualizados. Os caminhos são relativos para funcionar em
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSAO = 'v3.25.4';
-const CACHE_APP = `aprendendo-palavras-${VERSAO}`;
-const CACHE_CDN = 'aprendendo-palavras-cdn';
+const VERSION = 'v3.25.4';
+const APP_CACHE = `aprendendo-palavras-${VERSION}`;
+const CDN_CACHE = 'aprendendo-palavras-cdn';
 
-const ARQUIVOS_APP = [
+const APP_FILES = [
   './',
   './index.html',
   './manifest.json',
@@ -114,7 +114,7 @@ const ARQUIVOS_APP = [
 
 // Bibliotecas de PDF e EPUB (carregadas sob demanda), guardadas no cache como
 // otimização (também vêm primeiro do cache).
-const ARQUIVOS_CDN = [
+const CDN_FILES = [
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
@@ -124,14 +124,14 @@ const ARQUIVOS_CDN = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      const cache = await caches.open(CACHE_APP);
+      const cache = await caches.open(APP_CACHE);
       // `cache: 'reload'` busca direto no servidor, ignorando o cache HTTP do navegador
       // (o GitHub Pages permite guardar cada arquivo por 10 min). Sem isso, a versão nova
       // podia ser montada com alguns arquivos antigos, e o app ficava com a tela vazia.
-      await cache.addAll(ARQUIVOS_APP.map((url) => new Request(url, { cache: 'reload' })));
+      await cache.addAll(APP_FILES.map((url) => new Request(url, { cache: 'reload' })));
       // As bibliotecas são opcionais: uma falha de rede não deve impedir a instalação.
-      const cdn = await caches.open(CACHE_CDN);
-      await Promise.all(ARQUIVOS_CDN.map((url) => cdn.add(url).catch(() => undefined)));
+      const cdn = await caches.open(CDN_CACHE);
+      await Promise.all(CDN_FILES.map((url) => cdn.add(url).catch(() => undefined)));
       await self.skipWaiting();
     })()
   );
@@ -140,14 +140,14 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const nomes = await caches.keys();
+      const names = await caches.keys();
       await Promise.all(
-        nomes
+        names
           .filter(
-            (nome) =>
-              nome.startsWith('aprendendo-palavras') && nome !== CACHE_APP && nome !== CACHE_CDN
+            (name) =>
+              name.startsWith('aprendendo-palavras') && name !== APP_CACHE && name !== CDN_CACHE
           )
-          .map((nome) => caches.delete(nome))
+          .map((name) => caches.delete(name))
       );
       await self.clients.claim();
     })()
@@ -162,14 +162,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     event.respondWith(
       (async () => {
-        const cache = await caches.open(CACHE_APP);
-        const emCache = await cache.match(request, { ignoreSearch: true });
-        if (emCache) return emCache;
+        const cache = await caches.open(APP_CACHE);
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
         try {
           return await fetch(request);
-        } catch (erro) {
+        } catch (error) {
           if (request.mode === 'navigate') return cache.match('./index.html');
-          throw erro;
+          throw error;
         }
       })()
     );
@@ -180,12 +180,12 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'cdn.jsdelivr.net') {
     event.respondWith(
       (async () => {
-        const cache = await caches.open(CACHE_CDN);
-        const emCache = await cache.match(request);
-        if (emCache) return emCache;
-        const resposta = await fetch(request);
-        if (resposta.ok) cache.put(request, resposta.clone());
-        return resposta;
+        const cache = await caches.open(CDN_CACHE);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const answer = await fetch(request);
+        if (answer.ok) cache.put(request, answer.clone());
+        return answer;
       })()
     );
   }

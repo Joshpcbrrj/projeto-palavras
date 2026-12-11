@@ -34,19 +34,19 @@ const { createPackage, createReview } = await import('../js/pdf/format.js');
 const { generateEpub } = await import('../js/epub/exporter.js');
 const { toast } = await import('../js/ui/toast.js');
 
-let raiz;
-let navegar;
-let tela;
+let root;
+let navigate;
+let screen;
 
-const arquivoEpub = (pacote, nome) =>
-  new File([generateEpub(pacote, { zipSync: fflate.zipSync })], nome, {
+const epubFile = (pkg, name) =>
+  new File([generateEpub(pkg, { zipSync: fflate.zipSync })], name, {
     type: 'application/epub+zip',
   });
 
-function escolher(seletor, arquivos) {
-  const entrada = raiz.querySelector(seletor);
-  Object.defineProperty(entrada, 'files', { configurable: true, value: arquivos });
-  entrada.dispatchEvent(new Event('change'));
+function choose(selector, files) {
+  const input = root.querySelector(selector);
+  Object.defineProperty(input, 'files', { configurable: true, value: files });
+  input.dispatchEvent(new Event('change'));
 }
 
 beforeEach(() => {
@@ -60,32 +60,32 @@ beforeEach(() => {
   vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
   vi.spyOn(toast, 'erro').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  navegar = vi.fn();
-  setNavigator(navegar);
+  navigate = vi.fn();
+  setNavigator(navigate);
   document.body.innerHTML = '<main id="app"></main>';
-  raiz = document.getElementById('app');
-  tela = new ReviewScreen();
-  mountScreen(tela, raiz);
+  root = document.getElementById('app');
+  screen = new ReviewScreen();
+  mountScreen(screen, root);
 });
 
 afterEach(() => {
-  tela = null;
+  screen = null;
 });
 
 describe('área de EPUB', () => {
   test('fica logo abaixo da área de PDF e aceita somente EPUB', () => {
-    const areas = [...raiz.querySelectorAll('.area-arquivos')].map((area) => area.id);
+    const areas = [...root.querySelectorAll('.area-arquivos')].map((area) => area.id);
     expect(areas).toEqual(['areaArquivos', 'areaEpub']);
-    expect(raiz.querySelector('#entradaEpub').getAttribute('accept')).toBe(
+    expect(root.querySelector('#entradaEpub').getAttribute('accept')).toBe(
       '.epub,application/epub+zip'
     );
-    expect(raiz.querySelector('#areaEpub').textContent).toContain(
+    expect(root.querySelector('#areaEpub').textContent).toContain(
       'Arraste arquivos EPUB aqui ou clique para escolher'
     );
   });
 
   test('reabre um EPUB do app com progresso e revisão, como o PDF', async () => {
-    const pacote = createPackage({
+    const pkg = createPackage({
       tipo: 'palavras',
       titulo: 'Vocabulário',
       idioma: 'en-US',
@@ -94,25 +94,25 @@ describe('área de EPUB', () => {
       progresso: [{ revisadoEm: '2026-12-01', revisarEm: '2000-01-01', nivel: 'fraca' }, null],
       revisao: createReview({ etapa: 1, revisarEm: '2000-01-01' }),
     });
-    escolher('#entradaEpub', [arquivoEpub(pacote, 'vocabulario.epub')]);
+    choose('#entradaEpub', [epubFile(pkg, 'vocabulario.epub')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
-    expect(raiz.querySelector('.material__titulo').textContent).toBe('Vocabulário');
-    expect(raiz.textContent).toContain('Para hoje nesta visita');
+    expect(root.querySelector('.material__titulo').textContent).toBe('Vocabulário');
+    expect(root.textContent).toContain('Para hoje nesta visita');
     expect(mocks.readFile).not.toHaveBeenCalled();
 
-    raiz.querySelector('[data-acao="fracas"]').click();
-    expect(navegar).toHaveBeenCalledWith(
+    root.querySelector('[data-acao="fracas"]').click();
+    expect(navigate).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
         itens: ['apple'],
         contextos: ['I ate an apple.'],
-        material: expect.objectContaining({ id: pacote.id, origem: 'pacote' }),
+        material: expect.objectContaining({ id: pkg.id, origin: 'pacote' }),
       })
     );
   });
 
   test('abre EPUB de outra fonte como texto para ouvir, estudar frases ou palavras', async () => {
-    const enc = (texto) => fflate.strToU8(texto);
+    const enc = (text) => fflate.strToU8(text);
     const bytes = fflate.zipSync({
       mimetype: [enc('application/epub+zip'), { level: 0 }],
       'META-INF/container.xml': enc(
@@ -125,19 +125,19 @@ describe('área de EPUB', () => {
         '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Once upon a time. The end.</p></body></html>'
       ),
     });
-    escolher('#entradaEpub', [new File([bytes], 'tale.epub')]);
+    choose('#entradaEpub', [new File([bytes], 'tale.epub')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
-    expect(raiz.querySelector('.material__titulo').textContent).toBe('A Tale');
+    expect(root.querySelector('.material__titulo').textContent).toBe('A Tale');
 
-    raiz.querySelector('[data-acao="frases"]').click();
-    expect(navegar).toHaveBeenCalledWith(
+    root.querySelector('[data-acao="frases"]').click();
+    expect(navigate).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({ itens: ['Once upon a time', 'The end'], idioma: 'en-US' })
     );
   });
 
   test('ignora o MP3 do kit EPUB e informa arquivos que não são EPUB', async () => {
-    escolher('#entradaEpub', [
+    choose('#entradaEpub', [
       new File(['mp3'], 'aula.mp3', { type: 'audio/mpeg' }),
       new File(['pdf'], 'aula.pdf', { type: 'application/pdf' }),
     ]);
@@ -149,7 +149,7 @@ describe('área de EPUB', () => {
       '"aula.pdf" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.'
     );
 
-    await tela.abrir(
+    await screen.open(
       [new File(['a'], 'a.mp3', { type: 'audio/mpeg' }), new File(['b'], 'b.mp3')],
       'EPUB'
     );
@@ -159,8 +159,8 @@ describe('área de EPUB', () => {
   });
 
   test('EPUB solto na área de PDF é encaminhado com uma mensagem clara', async () => {
-    const pacote = createPackage({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
-    escolher('#entradaArquivos', [arquivoEpub(pacote, 'aula.epub')]);
+    const pkg = createPackage({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
+    choose('#entradaArquivos', [epubFile(pkg, 'aula.epub')]);
     await vi.waitFor(() =>
       expect(toast.erro).toHaveBeenCalledWith(
         '"aula.epub" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.'
@@ -170,49 +170,49 @@ describe('área de EPUB', () => {
   });
 
   test('arrastar e soltar e o teclado também funcionam na área de EPUB', async () => {
-    const area = raiz.querySelector('#areaEpub');
-    const entrada = raiz.querySelector('#entradaEpub');
-    const clique = vi.spyOn(entrada, 'click').mockImplementation(() => {});
+    const area = root.querySelector('#areaEpub');
+    const input = root.querySelector('#entradaEpub');
+    const click = vi.spyOn(input, 'click').mockImplementation(() => {});
     area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
-    expect(clique).toHaveBeenCalledOnce();
+    expect(click).toHaveBeenCalledOnce();
 
     area.dispatchEvent(new Event('dragenter', { cancelable: true }));
     expect(area.classList).toContain('area-arquivos--ativa');
-    const soltar = new Event('drop', { cancelable: true });
-    const pacote = createPackage({
+    const release = new Event('drop', { cancelable: true });
+    const pkg = createPackage({
       tipo: 'frases',
       titulo: 'Solta',
       idioma: 'en-US',
       itens: ['A.'],
     });
-    soltar.dataTransfer = { files: [arquivoEpub(pacote, 'solta.epub')] };
-    area.dispatchEvent(soltar);
+    release.dataTransfer = { files: [epubFile(pkg, 'solta.epub')] };
+    area.dispatchEvent(release);
     expect(area.classList).not.toContain('area-arquivos--ativa');
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
   });
 
   test('combina EPUBs e PDFs abertos e exporta um EPUB combinado sob confirmação', async () => {
-    const dados = (id, itens) =>
-      createPackage({ id, tipo: 'palavras', titulo: id, idioma: 'en-US', itens });
-    escolher('#entradaEpub', [
-      arquivoEpub(dados('um', ['apple', 'pear']), 'um.epub'),
-      arquivoEpub(dados('dois', ['pear', 'plum']), 'dois.epub'),
+    const data = (id, items) =>
+      createPackage({ id, tipo: 'palavras', titulo: id, idioma: 'en-US', itens: items });
+    choose('#entradaEpub', [
+      epubFile(data('um', ['apple', 'pear']), 'um.epub'),
+      epubFile(data('dois', ['pear', 'plum']), 'dois.epub'),
     ]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('2 arquivos abertos.'));
 
-    const botao = raiz.querySelector('[data-combinar-epub="palavras"][data-idioma="en-US"]');
-    expect(botao.textContent.trim()).toBe('📚 Exportar EPUB combinado');
-    botao.click();
+    const button = root.querySelector('[data-combinar-epub="palavras"][data-idioma="en-US"]');
+    expect(button.textContent.trim()).toBe('📚 Exportar EPUB combinado');
+    button.click();
     await vi.waitFor(() => expect(mocks.exportEpubFromButton).toHaveBeenCalledOnce());
     expect(mocks.confirmDialog).toHaveBeenCalledWith({
       titulo: 'Exportar EPUB combinado',
-      mensagem: 'Gerar um único EPUB com 3 palavras de 2 arquivos?',
-      confirmar: 'Gerar EPUB',
+      message: 'Gerar um único EPUB com 3 palavras de 2 arquivos?',
+      confirmDialog: 'Gerar EPUB',
     });
-    const [botaoUsado, combinado, opcoes] = mocks.exportEpubFromButton.mock.calls[0];
-    expect(botaoUsado).toBe(botao);
-    expect(combinado).toMatchObject({ tipo: 'palavras', itens: ['apple', 'pear', 'plum'] });
-    expect(opcoes.conhecidas).toBeInstanceOf(Map);
+    const [usedButton, combined, options] = mocks.exportEpubFromButton.mock.calls[0];
+    expect(usedButton).toBe(button);
+    expect(combined).toMatchObject({ tipo: 'palavras', itens: ['apple', 'pear', 'plum'] });
+    expect(options.known).toBeInstanceOf(Map);
     expect(mocks.exportPdfFromButton).not.toHaveBeenCalled();
   });
 });

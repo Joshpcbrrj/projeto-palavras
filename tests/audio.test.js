@@ -11,7 +11,7 @@ import { shadowingPauseMs, READER_STATES, TextReader } from '../js/audio/reader.
 import { FakeUtterance, createFakeSynth, voice } from './helpers/fakeSpeech.js';
 
 describe('VoiceManager', () => {
-  const vozes = [
+  const voices = [
     voice('Microsoft David - English (United States)', 'en-US'),
     voice('Microsoft Aria Online (Natural) - English (United States)', 'en-US', {
       localService: false,
@@ -22,18 +22,18 @@ describe('VoiceManager', () => {
   ];
 
   test('prefere vozes naturais e do idioma exato', () => {
-    const vm = new VoiceManager({ synth: createFakeSynth({ vozes }) });
-    const lista = vm.listar('en-US').map((v) => v.name);
-    expect(lista[0]).toContain('Aria Online (Natural)');
-    expect(lista.at(-1)).toBe('Zarvox'); // vozes "novidade" do macOS vão para o fim
-    expect(lista).toContain('Google UK English Female'); // mesmo idioma base serve como alternativa
+    const vm = new VoiceManager({ synth: createFakeSynth({ vozes: voices }) });
+    const list = vm.list('en-US').map((v) => v.name);
+    expect(list[0]).toContain('Aria Online (Natural)');
+    expect(list.at(-1)).toBe('Zarvox'); // vozes "novidade" do macOS vão para o fim
+    expect(list).toContain('Google UK English Female'); // mesmo idioma base serve como alternativa
   });
 
   test('entende códigos no formato do Android (pt_BR)', () => {
-    const vm = new VoiceManager({ synth: createFakeSynth({ vozes }) });
-    expect(vm.escolher('pt-BR').name).toBe('Luciana');
+    const vm = new VoiceManager({ synth: createFakeSynth({ vozes: voices }) });
+    expect(vm.choose('pt-BR').name).toBe('Luciana');
     expect(normalizeLanguage('pt_BR')).toBe('pt-br');
-    expect(scoreVoice(vozes[0], 'ja-JP')).toBe(-1);
+    expect(scoreVoice(voices[0], 'ja-JP')).toBe(-1);
     expect(normalizeLanguage(null)).toBe('');
     expect(baseLanguage('pt_BR')).toBe('pt');
   });
@@ -44,7 +44,7 @@ describe('VoiceManager', () => {
         vozes: [voice('Equal Z', 'en-US'), voice('Equal A', 'en-US')],
       }),
     });
-    expect(vm.listar('en-US').map((v) => v.name)).toEqual(['Equal A', 'Equal Z']);
+    expect(vm.list('en-US').map((v) => v.name)).toEqual(['Equal A', 'Equal Z']);
     expect(isHighQualityVoice(voice('Natural Voice', 'en-US'))).toBe(true);
     expect(isHighQualityVoice({})).toBe(false);
     expect(scoreVoice(voice('Compact Voice', 'en-US'), 'en-US')).toBe(91);
@@ -53,33 +53,33 @@ describe('VoiceManager', () => {
   test('respeita a voz escolhida pelo usuário', () => {
     const prefs = {
       mapa: {},
-      getVoz: (i) => prefs.mapa[i],
-      setVoz: (i, uri) => (prefs.mapa[i] = uri),
+      getVoice: (i) => prefs.mapa[i],
+      setVoice: (i, uri) => (prefs.mapa[i] = uri),
     };
-    const vm = new VoiceManager({ synth: createFakeSynth({ vozes }), preferencias: prefs });
-    vm.definirPreferida('en-US', vozes[0].voiceURI);
-    expect(vm.escolher('en-US').name).toBe(vozes[0].name);
+    const vm = new VoiceManager({ synth: createFakeSynth({ vozes: voices }), preferences: prefs });
+    vm.setPreferred('en-US', voices[0].voiceURI);
+    expect(vm.choose('en-US').name).toBe(voices[0].name);
   });
 
   test('aguarda as vozes carregarem de forma assíncrona', async () => {
     const synth = createFakeSynth({ vozes: [] });
     const vm = new VoiceManager({ synth });
-    const promessa = vm.carregar(1000);
-    setTimeout(() => synth.definirVozes(vozes), 10);
-    const carregadas = await promessa;
-    expect(carregadas).toHaveLength(vozes.length);
-    expect(vm.temVozPara('en-US')).toBe(true);
-    expect(vm.temVozPara('ko-KR')).toBe(false);
+    const promise = vm.carregar(1000);
+    setTimeout(() => synth.setVoices(voices), 10);
+    const loaded = await promise;
+    expect(loaded).toHaveLength(voices.length);
+    expect(vm.hasVoiceFor('en-US')).toBe(true);
+    expect(vm.hasVoiceFor('ko-KR')).toBe(false);
   });
 
   test('funciona sem síntese de voz disponível', async () => {
     const vm = new VoiceManager({ synth: undefined });
-    expect(vm.disponivel).toBe(false);
+    expect(vm.available).toBe(false);
     await expect(vm.carregar()).resolves.toEqual([]);
-    expect(vm.escolher('en-US')).toBeNull();
-    const semGetVoices = new VoiceManager({ synth: {} });
-    expect(semGetVoices.vozes).toEqual([]);
-    semGetVoices.definirPreferida('en-US', '');
+    expect(vm.choose('en-US')).toBeNull();
+    const withoutGetVoices = new VoiceManager({ synth: {} });
+    expect(withoutGetVoices.vozes).toEqual([]);
+    withoutGetVoices.setPreferred('en-US', '');
   });
 
   test('usa o callback legado e tolera falhas ao consultar as vozes', () => {
@@ -89,15 +89,15 @@ describe('VoiceManager', () => {
       },
     };
     const vm = new VoiceManager({ synth });
-    const mudou = vi.fn();
-    vm.aoMudar(mudou);
+    const changed = vi.fn();
+    vm.onChange(changed);
 
     expect(vm.vozes).toEqual([]);
-    synth.getVoices = () => vozes;
+    synth.getVoices = () => voices;
     synth.onvoiceschanged();
 
-    expect(mudou).toHaveBeenCalledWith(vozes);
-    expect(vm.vozes).toEqual(vozes);
+    expect(changed).toHaveBeenCalledWith(voices);
+    expect(vm.vozes).toEqual(voices);
   });
 });
 
@@ -106,46 +106,46 @@ describe('Speaker', () => {
     const synth = createFakeSynth({ vozes: [voice('Aria Natural', 'en-US')] });
     const vm = new VoiceManager({ synth });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance, vozes: vm });
-    await expect(speaker.falar('hello', { idioma: 'en-US', velocidade: 0.8 })).resolves.toBe(true);
-    const u = synth.falas[0];
+    await expect(speaker.speak('hello', { idioma: 'en-US', velocidade: 0.8 })).resolves.toBe(true);
+    const u = synth.speechParts[0];
     expect(u).toMatchObject({ text: 'hello', lang: 'en-US', rate: 0.8 });
     expect(u.voice.name).toBe('Aria Natural');
-    expect(speaker.ativas.size).toBe(0); // referência liberada ao terminar
+    expect(speaker.active.size).toBe(0); // referência liberada ao terminar
   });
 
   test('não deixa o navegador escolher silenciosamente uma voz de outro idioma', async () => {
     const synth = createFakeSynth({ vozes: [voice('Aria Natural', 'en-US')] });
     const vm = new VoiceManager({ synth });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance, vozes: vm });
-    await expect(speaker.falar('bonjour', { idioma: 'fr-FR' })).resolves.toBe(false);
-    expect(synth.falas).toHaveLength(0);
+    await expect(speaker.speak('bonjour', { idioma: 'fr-FR' })).resolves.toBe(false);
+    expect(synth.speechParts).toHaveLength(0);
   });
 
   test('cancelar via AbortSignal interrompe a fala', async () => {
-    const synth = createFakeSynth({ duracaoMs: 5000 });
+    const synth = createFakeSynth({ durationMs: 5000 });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
-    const controle = new AbortController();
-    const promessa = speaker.falar('texto longo', { signal: controle.signal });
+    const control = new AbortController();
+    const promise = speaker.speak('texto longo', { signal: control.signal });
     await new Promise((r) => setTimeout(r, 5));
-    controle.abort();
-    await expect(promessa).resolves.toBe(false);
+    control.abort();
+    await expect(promise).resolves.toBe(false);
     expect(synth.speaking).toBe(false);
   });
 
   test('uma nova fala cancela a anterior', async () => {
-    const synth = createFakeSynth({ duracaoMs: 30 });
+    const synth = createFakeSynth({ durationMs: 30 });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
-    const primeira = speaker.falar('um');
+    const first = speaker.speak('um');
     await new Promise((r) => setTimeout(r, 5));
-    const segunda = speaker.falar('dois');
-    await expect(primeira).resolves.toBe(false);
-    await expect(segunda).resolves.toBe(true);
+    const second = speaker.speak('dois');
+    await expect(first).resolves.toBe(false);
+    await expect(second).resolves.toBe(true);
   });
 
   test('retorna false sem síntese ou sem texto', async () => {
-    expect(await new Speaker({ synth: undefined, Utterance: undefined }).falar('oi')).toBe(false);
+    expect(await new Speaker({ synth: undefined, Utterance: undefined }).speak('oi')).toBe(false);
     expect(
-      await new Speaker({ synth: createFakeSynth(), Utterance: FakeUtterance }).falar('  ')
+      await new Speaker({ synth: createFakeSynth(), Utterance: FakeUtterance }).speak('  ')
     ).toBe(false);
   });
 
@@ -153,15 +153,15 @@ describe('Speaker', () => {
     const synth = createFakeSynth();
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
 
-    expect(speaker.falando).toBe(false);
-    speaker.desbloquear();
-    speaker.desbloquear();
-    expect(synth.falas).toHaveLength(1);
-    expect(synth.falas[0].volume).toBe(0);
+    expect(speaker.speaking).toBe(false);
+    speaker.unlock();
+    speaker.unlock();
+    expect(synth.speechParts).toHaveLength(1);
+    expect(synth.speechParts[0].volume).toBe(0);
 
     synth.speaking = true;
-    expect(speaker.falando).toBe(true);
-    speaker.cancelar();
+    expect(speaker.speaking).toBe(true);
+    speaker.cancel();
     expect(synth.speaking).toBe(false);
   });
 
@@ -176,10 +176,10 @@ describe('Speaker', () => {
     };
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
 
-    expect(() => speaker.desbloquear()).not.toThrow();
-    expect(() => speaker.cancelar()).not.toThrow();
-    await expect(speaker.falar('texto')).resolves.toBe(false);
-    expect(speaker.ativas.size).toBe(0);
+    expect(() => speaker.unlock()).not.toThrow();
+    expect(() => speaker.cancel()).not.toThrow();
+    await expect(speaker.speak('texto')).resolves.toBe(false);
+    expect(speaker.active.size).toBe(0);
   });
 
   test('tempo-limite de segurança cresce com o texto e diminui com a velocidade', () => {
@@ -194,51 +194,51 @@ describe('Speaker', () => {
 
   test('retorna sem falar se o sinal já foi cancelado ou cancela durante o carregamento', async () => {
     const synth = createFakeSynth();
-    const controle = new AbortController();
-    const vm = { carregar: vi.fn(async () => controle.abort()) };
+    const control = new AbortController();
+    const vm = { carregar: vi.fn(async () => control.abort()) };
     const speaker = new Speaker({ synth, Utterance: FakeUtterance, vozes: vm });
-    controle.abort();
-    await expect(speaker.falar('hello', { signal: controle.signal })).resolves.toBe(false);
+    control.abort();
+    await expect(speaker.speak('hello', { signal: control.signal })).resolves.toBe(false);
     expect(vm.carregar).not.toHaveBeenCalled();
 
-    const outroControle = new AbortController();
-    const vozesQueCancelam = {
-      carregar: vi.fn(async () => outroControle.abort()),
+    const otherControl = new AbortController();
+    const cancelingVoices = {
+      carregar: vi.fn(async () => otherControl.abort()),
     };
-    const speakerDuranteCarregamento = new Speaker({
+    const speakerWhileLoading = new Speaker({
       synth,
       Utterance: FakeUtterance,
-      vozes: vozesQueCancelam,
+      vozes: cancelingVoices,
     });
-    await expect(
-      speakerDuranteCarregamento.falar('hello', { signal: outroControle.signal })
-    ).resolves.toBe(false);
-    expect(synth.falas).toHaveLength(0);
+    await expect(speakerWhileLoading.speak('hello', { signal: otherControl.signal })).resolves.toBe(
+      false
+    );
+    expect(synth.speechParts).toHaveLength(0);
   });
 
   test('cancela antes de falar se o sinal for abortado durante a espera do navegador', async () => {
     const synth = createFakeSynth();
     synth.speaking = true;
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
-    const controle = new AbortController();
-    const fala = speaker.falar('hello', { signal: controle.signal });
+    const control = new AbortController();
+    const speech = speaker.speak('hello', { signal: control.signal });
     await new Promise((resolve) => setTimeout(resolve, 5));
-    controle.abort();
+    control.abort();
 
-    await expect(fala).resolves.toBe(false);
-    expect(synth.falas).toHaveLength(0);
+    await expect(speech).resolves.toBe(false);
+    expect(synth.speechParts).toHaveLength(0);
   });
 
   test('retoma a síntese quando o navegador está pausado', async () => {
     const synth = createFakeSynth();
     synth.paused = true;
-    const retomar = vi.spyOn(synth, 'resume');
+    const resume = vi.spyOn(synth, 'resume');
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
-    const fala = speaker.falar('hello');
-    await vi.waitFor(() => expect(synth.falas).toHaveLength(1));
-    synth.falas[0].onend();
-    await expect(fala).resolves.toBe(true);
-    expect(retomar).toHaveBeenCalledOnce();
+    const speech = speaker.speak('hello');
+    await vi.waitFor(() => expect(synth.speechParts).toHaveLength(1));
+    synth.speechParts[0].onend();
+    await expect(speech).resolves.toBe(true);
+    expect(resume).toHaveBeenCalledOnce();
   });
 });
 
@@ -246,399 +246,399 @@ describe('TextReader', () => {
   let synth;
   let speaker;
   beforeEach(() => {
-    synth = createFakeSynth({ duracaoMs: 15 });
+    synth = createFakeSynth({ durationMs: 15 });
     speaker = new Speaker({ synth, Utterance: FakeUtterance });
   });
   afterEach(() => vi.useRealTimers());
 
-  const aguardarEstado = (leitor, estado) =>
-    vi.waitFor(() => expect(leitor.estado).toBe(estado), { timeout: 2000, interval: 5 });
+  const waitForState = (reader, state) =>
+    vi.waitFor(() => expect(reader.state).toBe(state), { timeout: 2000, interval: 5 });
 
   test('calcula uma pausa de shadowing proporcional à duração estimada da frase', () => {
     expect(shadowingPauseMs('Hi.')).toBe(800);
     expect(shadowingPauseMs('A long sentence '.repeat(5), 0.7)).toBeGreaterThan(8000);
     expect(shadowingPauseMs(null, 0)).toBe(800);
-    const textoLongo = 'A long sentence '.repeat(5);
-    expect(shadowingPauseMs(textoLongo, 'inválido')).toBe(shadowingPauseMs(textoLongo));
+    const longText = 'A long sentence '.repeat(5);
+    expect(shadowingPauseMs(longText, 'inválido')).toBe(shadowingPauseMs(longText));
   });
 
   test('lê todas as frases em ordem e conclui', async () => {
-    const mudancas = [];
-    const leitor = new TextReader(speaker, { aoMudar: (i) => mudancas.push(i) });
-    leitor.carregar('Um. Dois! Três?');
-    leitor.tocar();
-    await aguardarEstado(leitor, READER_STATES.CONCLUIDO);
-    expect(synth.falas.map((u) => u.text)).toEqual(['Um.', 'Dois!', 'Três?']);
-    expect(mudancas.at(-1)).toMatchObject({ estado: 'concluido', total: 3 });
+    const changes = [];
+    const reader = new TextReader(speaker, { onChange: (i) => changes.push(i) });
+    reader.carregar('Um. Dois! Três?');
+    reader.tocar();
+    await waitForState(reader, READER_STATES.FINISHED);
+    expect(synth.speechParts.map((u) => u.text)).toEqual(['Um.', 'Dois!', 'Três?']);
+    expect(changes.at(-1)).toMatchObject({ state: 'concluido', total: 3 });
   });
 
   test('repete o intervalo A–B sem sair do intervalo até cancelar', async () => {
-    const chamadas = [];
+    const calls = [];
     const manual = {
-      falar(texto, { signal }) {
+      speak(text, { signal }) {
         return new Promise((resolve) => {
-          chamadas.push({ texto, resolve });
+          calls.push({ texto: text, resolve });
           signal.addEventListener('abort', () => resolve(false), { once: true });
         });
       },
     };
-    const leitor = new TextReader(manual);
-    leitor.pausaEntreTrechosMs = 0;
-    leitor.carregar('Um. Dois. Três. Quatro.');
-    expect(leitor.definirLoopAB(1, 2)).toBe(true);
-    expect(leitor.definirLoopAB(2, 1)).toBe(false);
+    const reader = new TextReader(manual);
+    reader.pauseBetweenPassagesMs = 0;
+    reader.carregar('Um. Dois. Três. Quatro.');
+    expect(reader.setLoopAB(1, 2)).toBe(true);
+    expect(reader.setLoopAB(2, 1)).toBe(false);
 
-    const tocando = leitor.tocar(1);
-    for (const esperado of ['Dois.', 'Três.', 'Dois.']) {
-      await vi.waitFor(() => expect(chamadas.at(-1)?.texto).toBe(esperado));
-      chamadas.at(-1).resolve(true);
+    const playing = reader.tocar(1);
+    for (const expected of ['Dois.', 'Três.', 'Dois.']) {
+      await vi.waitFor(() => expect(calls.at(-1)?.texto).toBe(expected));
+      calls.at(-1).resolve(true);
     }
-    leitor.parar();
-    await tocando;
-    expect(chamadas.map(({ texto }) => texto)).toEqual(['Dois.', 'Três.', 'Dois.']);
+    reader.parar();
+    await playing;
+    expect(calls.map(({ texto: text }) => text)).toEqual(['Dois.', 'Três.', 'Dois.']);
   });
 
   test('repete continuamente um trecho arbitrário dividido em frases até cancelar', async () => {
-    const chamadas = [];
+    const calls = [];
     const manual = {
-      falar(texto, { signal }) {
+      speak(text, { signal }) {
         return new Promise((resolve) => {
-          chamadas.push({ texto, resolve });
+          calls.push({ texto: text, resolve });
           signal.addEventListener('abort', () => resolve(false), { once: true });
         });
       },
     };
-    const leitor = new TextReader(manual);
-    leitor.pausaEntreTrechosMs = 0;
-    leitor.carregar('Um. Dois. Três. Quatro.');
-    expect(leitor.definirLoopTexto('Dois. Três.', 1)).toBe(true);
+    const reader = new TextReader(manual);
+    reader.pauseBetweenPassagesMs = 0;
+    reader.carregar('Um. Dois. Três. Quatro.');
+    expect(reader.setTextLoop('Dois. Três.', 1)).toBe(true);
 
-    const tocando = leitor.tocar(1);
-    for (const esperado of ['Dois.', 'Três.', 'Dois.']) {
-      await vi.waitFor(() => expect(chamadas.at(-1)?.texto).toBe(esperado));
-      chamadas.at(-1).resolve(true);
+    const playing = reader.tocar(1);
+    for (const expected of ['Dois.', 'Três.', 'Dois.']) {
+      await vi.waitFor(() => expect(calls.at(-1)?.texto).toBe(expected));
+      calls.at(-1).resolve(true);
     }
-    leitor.limparLoopAB();
-    leitor.pausar();
-    await tocando;
+    reader.clearLoopAB();
+    reader.pause();
+    await playing;
 
-    expect(chamadas.map(({ texto }) => texto)).toEqual(['Dois.', 'Três.', 'Dois.']);
+    expect(calls.map(({ texto: text }) => text)).toEqual(['Dois.', 'Três.', 'Dois.']);
   });
 
   test('escada toca uma frase em velocidades temporárias sem alterar a preferência', async () => {
-    const velocidades = [];
+    const speeds = [];
     const manual = {
-      falar: vi.fn(async (_texto, { velocidade }) => {
-        velocidades.push(velocidade);
+      speak: vi.fn(async (_text, { velocidade: speed }) => {
+        speeds.push(speed);
         return true;
       }),
     };
-    const leitor = new TextReader(manual);
-    leitor.velocidade = 0.9;
-    leitor.carregar('Practice this sentence.');
+    const reader = new TextReader(manual);
+    reader.velocidade = 0.9;
+    reader.carregar('Practice this sentence.');
 
-    await leitor.tocarEscada(0, [0.7, 1, 1.3]);
+    await reader.playLadder(0, [0.7, 1, 1.3]);
 
-    expect(velocidades).toEqual([0.7, 1, 1.3]);
-    expect(leitor.velocidade).toBe(0.9);
-    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
+    expect(speeds).toEqual([0.7, 1, 1.3]);
+    expect(reader.velocidade).toBe(0.9);
+    expect(reader.state).toBe(READER_STATES.PAUSED);
   });
 
   test('aguarda a pausa configurada e aceita lista de velocidades vazia', async () => {
     vi.useFakeTimers();
-    const manual = { falar: vi.fn().mockResolvedValue(true) };
-    const leitor = new TextReader(manual);
-    leitor.pausaEntreTrechosMs = 10;
-    leitor.carregar('One. Two.');
-    const leitura = leitor.tocar();
+    const manual = { speak: vi.fn().mockResolvedValue(true) };
+    const reader = new TextReader(manual);
+    reader.pauseBetweenPassagesMs = 10;
+    reader.carregar('One. Two.');
+    const reading = reader.tocar();
     await vi.advanceTimersByTimeAsync(30);
-    await leitura;
+    await reading;
 
-    expect(manual.falar).toHaveBeenCalledTimes(2);
-    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
-    await leitor.tocarEscada(0, []);
-    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
+    expect(manual.speak).toHaveBeenCalledTimes(2);
+    expect(reader.state).toBe(READER_STATES.FINISHED);
+    await reader.playLadder(0, []);
+    expect(reader.state).toBe(READER_STATES.FINISHED);
   });
 
   test('aplica a pausa de shadowing entre frases', async () => {
     vi.useFakeTimers();
-    const manual = { falar: vi.fn().mockResolvedValue(true) };
-    const leitor = new TextReader(manual);
-    leitor.pausaShadowing = true;
-    leitor.carregar('One sentence.');
+    const manual = { speak: vi.fn().mockResolvedValue(true) };
+    const reader = new TextReader(manual);
+    reader.shadowingPause = true;
+    reader.carregar('One sentence.');
 
-    const leitura = leitor.tocar();
+    const reading = reader.tocar();
     await vi.advanceTimersByTimeAsync(2000);
-    await leitura;
+    await reading;
 
-    expect(manual.falar).toHaveBeenCalledOnce();
-    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
+    expect(manual.speak).toHaveBeenCalledOnce();
+    expect(reader.state).toBe(READER_STATES.FINISHED);
   });
 
   test('cancelar durante a pausa evita avançar para a próxima frase', async () => {
     vi.useFakeTimers();
-    const manual = { falar: vi.fn().mockResolvedValue(true) };
-    const leitor = new TextReader(manual);
-    leitor.pausaEntreTrechosMs = 1000;
-    leitor.carregar('One. Two.');
+    const manual = { speak: vi.fn().mockResolvedValue(true) };
+    const reader = new TextReader(manual);
+    reader.pauseBetweenPassagesMs = 1000;
+    reader.carregar('One. Two.');
 
-    const leitura = leitor.tocar();
+    const reading = reader.tocar();
     await vi.advanceTimersByTimeAsync(0);
-    leitor.parar();
-    await leitura;
+    reader.parar();
+    await reading;
 
-    expect(manual.falar).toHaveBeenCalledOnce();
-    expect(leitor.estado).toBe(READER_STATES.PARADO);
+    expect(manual.speak).toHaveBeenCalledOnce();
+    expect(reader.state).toBe(READER_STATES.STOPPED);
   });
 
   test('para a escada antes de iniciar se não houver trechos', async () => {
-    const manual = { falar: vi.fn() };
-    const leitor = new TextReader(manual);
-    await leitor.tocarEscada();
-    expect(manual.falar).not.toHaveBeenCalled();
+    const manual = { speak: vi.fn() };
+    const reader = new TextReader(manual);
+    await reader.playLadder();
+    expect(manual.speak).not.toHaveBeenCalled();
   });
 
   test('interrompe a escada ao cancelar e reporta falha de fala', async () => {
-    const leitor = new TextReader({
-      falar: vi.fn(
-        (_texto, { signal }) =>
+    const reader = new TextReader({
+      speak: vi.fn(
+        (_text, { signal }) =>
           new Promise((resolve) =>
             signal.addEventListener('abort', () => resolve(false), { once: true })
           )
       ),
     });
-    leitor.carregar('One sentence.');
-    const escada = leitor.tocarEscada();
-    leitor.parar();
-    await escada;
-    expect(leitor.estado).toBe(READER_STATES.PARADO);
+    reader.carregar('One sentence.');
+    const ladder = reader.playLadder();
+    reader.parar();
+    await ladder;
+    expect(reader.state).toBe(READER_STATES.STOPPED);
 
-    leitor.speaker.falar = vi.fn().mockResolvedValue(false);
-    await leitor.tocarEscada();
-    expect(leitor.estado).toBe(READER_STATES.ERRO);
+    reader.speaker.speak = vi.fn().mockResolvedValue(false);
+    await reader.playLadder();
+    expect(reader.state).toBe(READER_STATES.ERROR);
   });
 
   test('mantém a frase atual ao repetir e aceita navegação depois da conclusão', async () => {
-    let chamadas = 0;
-    const leitor = new TextReader({
-      falar: vi.fn(async (_texto, { signal }) => {
-        chamadas++;
-        if (chamadas === 2) leitor.parar();
+    let calls = 0;
+    const reader = new TextReader({
+      speak: vi.fn(async (_text, { signal }) => {
+        calls++;
+        if (calls === 2) reader.parar();
         return !signal.aborted;
       }),
     });
-    leitor.repetirTrecho = true;
-    leitor.carregar('One. Two.');
-    await leitor.tocar();
-    expect(chamadas).toBe(2);
+    reader.repeatPassage = true;
+    reader.carregar('One. Two.');
+    await reader.tocar();
+    expect(calls).toBe(2);
 
-    leitor.speaker.falar = vi.fn().mockResolvedValue(true);
-    leitor.repetirTrecho = false;
-    leitor.carregar('Only one.');
-    await leitor.tocar();
-    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
-    leitor.irPara(0);
-    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
+    reader.speaker.speak = vi.fn().mockResolvedValue(true);
+    reader.repeatPassage = false;
+    reader.carregar('Only one.');
+    await reader.tocar();
+    expect(reader.state).toBe(READER_STATES.FINISHED);
+    reader.goTo(0);
+    expect(reader.state).toBe(READER_STATES.PAUSED);
   });
 
   test('pausar fora de reprodução não altera o estado', () => {
-    const leitor = new TextReader(speaker);
-    leitor.pausar();
-    expect(leitor.estado).toBe(READER_STATES.PARADO);
+    const reader = new TextReader(speaker);
+    reader.pause();
+    expect(reader.state).toBe(READER_STATES.STOPPED);
   });
 
   test('pausar e retomar continua da mesma frase', async () => {
     // Speaker controlado manualmente: cada fala só termina quando o teste manda.
-    const pendentes = [];
-    const falados = [];
+    const pending = [];
+    const spoken = [];
     const manual = {
-      falar(texto, { signal }) {
-        falados.push(texto);
+      speak(text, { signal }) {
+        spoken.push(text);
         return new Promise((resolve) => {
-          pendentes.push(resolve);
+          pending.push(resolve);
           signal?.addEventListener('abort', () => resolve(false));
         });
       },
     };
-    const terminarFala = async () => {
-      pendentes.shift()(true);
+    const finishSpeech = async () => {
+      pending.shift()(true);
       await new Promise((r) => setTimeout(r, 0));
     };
 
-    const leitor = new TextReader(manual);
-    leitor.carregar('Um. Dois. Três.');
-    leitor.tocar();
-    await terminarFala();
-    expect(leitor.indice).toBe(1);
-    expect(falados).toEqual(['Um.', 'Dois.']);
+    const reader = new TextReader(manual);
+    reader.carregar('Um. Dois. Três.');
+    reader.tocar();
+    await finishSpeech();
+    expect(reader.indice).toBe(1);
+    expect(spoken).toEqual(['Um.', 'Dois.']);
 
-    leitor.pausar();
-    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
-    pendentes.length = 0;
-    leitor.retomar();
-    expect(falados).toEqual(['Um.', 'Dois.', 'Dois.']); // recomeça a frase interrompida
-    await terminarFala();
-    await terminarFala();
-    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
-    expect(falados.at(-1)).toBe('Três.');
+    reader.pause();
+    expect(reader.state).toBe(READER_STATES.PAUSED);
+    pending.length = 0;
+    reader.resume();
+    expect(spoken).toEqual(['Um.', 'Dois.', 'Dois.']); // recomeça a frase interrompida
+    await finishSpeech();
+    await finishSpeech();
+    expect(reader.state).toBe(READER_STATES.FINISHED);
+    expect(spoken.at(-1)).toBe('Três.');
   });
 
   test('navegar entre frases quando pausado não fala', () => {
-    const leitor = new TextReader(speaker);
-    leitor.carregar('Um. Dois. Três.');
-    leitor.proximo();
-    leitor.proximo();
-    leitor.proximo();
-    expect(leitor.indice).toBe(2);
-    leitor.anterior();
-    expect(leitor.indice).toBe(1);
-    expect(synth.falas).toHaveLength(0);
+    const reader = new TextReader(speaker);
+    reader.carregar('Um. Dois. Três.');
+    reader.proximo();
+    reader.proximo();
+    reader.proximo();
+    expect(reader.indice).toBe(2);
+    reader.anterior();
+    expect(reader.indice).toBe(1);
+    expect(synth.speechParts).toHaveLength(0);
   });
 
   test('navegar durante a reprodução reinicia no trecho escolhido', async () => {
-    const falados = [];
-    const leitor = new TextReader({
-      falar: vi.fn(async (texto) => {
-        falados.push(texto);
+    const spoken = [];
+    const reader = new TextReader({
+      speak: vi.fn(async (text) => {
+        spoken.push(text);
         return true;
       }),
     });
-    leitor.carregar('One. Two. Three.');
-    leitor.tocar();
-    leitor.irPara(2);
+    reader.carregar('One. Two. Three.');
+    reader.tocar();
+    reader.goTo(2);
 
-    await aguardarEstado(leitor, READER_STATES.CONCLUIDO);
-    expect(falados).toContain('Three.');
-    expect(leitor.indice).toBe(2);
+    await waitForState(reader, READER_STATES.FINISHED);
+    expect(spoken).toContain('Three.');
+    expect(reader.indice).toBe(2);
   });
 
   test('repetir a frase atual não avança', async () => {
-    const leitor = new TextReader(speaker);
-    leitor.carregar('Repete. Outra.');
-    leitor.repetirTrecho = true;
-    leitor.tocar();
-    await vi.waitFor(() => expect(synth.falas.length).toBeGreaterThanOrEqual(3));
-    leitor.parar();
-    expect(new Set(synth.falas.map((u) => u.text))).toEqual(new Set(['Repete.']));
+    const reader = new TextReader(speaker);
+    reader.carregar('Repete. Outra.');
+    reader.repeatPassage = true;
+    reader.tocar();
+    await vi.waitFor(() => expect(synth.speechParts.length).toBeGreaterThanOrEqual(3));
+    reader.parar();
+    expect(new Set(synth.speechParts.map((u) => u.text))).toEqual(new Set(['Repete.']));
   });
 
   test('para com erro se a voz falhar repetidamente', async () => {
-    const quebrado = { falar: async () => false };
-    const leitor = new TextReader(quebrado);
-    leitor.carregar('A. B. C. D.');
-    await leitor.tocar();
-    expect(leitor.estado).toBe(READER_STATES.ERRO);
+    const broken = { speak: async () => false };
+    const reader = new TextReader(broken);
+    reader.carregar('A. B. C. D.');
+    await reader.tocar();
+    expect(reader.state).toBe(READER_STATES.ERROR);
   });
 
   test('ignora comandos sem trechos e limita a navegação ao intervalo válido', () => {
-    const leitor = new TextReader(speaker);
-    expect(leitor.carregar('   ')).toEqual([]);
-    leitor.tocar();
-    leitor.proximo();
-    leitor.anterior();
-    expect(leitor.estado).toBe(READER_STATES.PARADO);
+    const reader = new TextReader(speaker);
+    expect(reader.carregar('   ')).toEqual([]);
+    reader.tocar();
+    reader.proximo();
+    reader.anterior();
+    expect(reader.state).toBe(READER_STATES.STOPPED);
 
-    leitor.carregar('Um. Dois.');
-    leitor.irPara(-3);
-    expect(leitor.indice).toBe(0);
-    leitor.irPara(20);
-    expect(leitor.indice).toBe(1);
-    leitor.proximo();
-    expect(leitor.indice).toBe(1);
-    leitor.anterior();
-    expect(leitor.indice).toBe(0);
+    reader.carregar('Um. Dois.');
+    reader.goTo(-3);
+    expect(reader.indice).toBe(0);
+    reader.goTo(20);
+    expect(reader.indice).toBe(1);
+    reader.proximo();
+    expect(reader.indice).toBe(1);
+    reader.anterior();
+    expect(reader.indice).toBe(0);
   });
 
   test('alterar velocidade e idioma reinicia o trecho atual; retomar após conclusão começa do início', async () => {
-    const chamadas = [];
+    const calls = [];
     const manual = {
-      falar(texto, opcoes) {
+      speak(text, options) {
         return new Promise((resolve) => {
-          const chamada = { texto, opcoes, resolve };
-          chamadas.push(chamada);
-          opcoes.signal.addEventListener('abort', () => resolve(false), { once: true });
+          const call = { texto: text, options, resolve };
+          calls.push(call);
+          options.signal.addEventListener('abort', () => resolve(false), { once: true });
         });
       },
     };
-    const leitor = new TextReader(manual);
-    leitor.carregar('First. Second.');
-    leitor.tocar(1);
-    expect(chamadas[0].texto).toBe('Second.');
+    const reader = new TextReader(manual);
+    reader.carregar('First. Second.');
+    reader.tocar(1);
+    expect(calls[0].texto).toBe('Second.');
 
-    leitor.setVelocidade(0.8);
-    expect(chamadas.at(-1).opcoes.velocidade).toBe(0.8);
-    leitor.setIdioma('fr-FR');
-    expect(chamadas.at(-1).opcoes.idioma).toBe('fr-FR');
-    leitor.parar();
-    expect(leitor.estado).toBe(READER_STATES.PARADO);
+    reader.setSpeed(0.8);
+    expect(calls.at(-1).options.velocidade).toBe(0.8);
+    reader.setLanguage('fr-FR');
+    expect(calls.at(-1).options.idioma).toBe('fr-FR');
+    reader.parar();
+    expect(reader.state).toBe(READER_STATES.STOPPED);
 
-    const rapido = new TextReader(speaker);
-    rapido.carregar('Done.');
-    rapido.tocar();
-    await aguardarEstado(rapido, READER_STATES.CONCLUIDO);
-    rapido.retomar();
-    expect(rapido.estado).toBe(READER_STATES.TOCANDO);
-    await aguardarEstado(rapido, READER_STATES.CONCLUIDO);
+    const fast = new TextReader(speaker);
+    fast.carregar('Done.');
+    fast.tocar();
+    await waitForState(fast, READER_STATES.FINISHED);
+    fast.resume();
+    expect(fast.state).toBe(READER_STATES.PLAYING);
+    await waitForState(fast, READER_STATES.FINISHED);
   });
 });
 
 describe('leitor de texto: comandos avulsos', () => {
   test('alterna, reinicia, recusa trechos vazios e para de avisar depois de destruído', async () => {
-    const chamadas = [];
+    const calls = [];
     const manual = {
-      falar(texto, { signal }) {
+      speak(text, { signal }) {
         return new Promise((resolve) => {
-          chamadas.push(texto);
+          calls.push(text);
           signal.addEventListener('abort', () => resolve(false), { once: true });
         });
       },
     };
-    const mudancas = [];
-    const leitor = new TextReader(manual, { aoMudar: (info) => mudancas.push(info.estado) });
-    leitor.pausaEntreTrechosMs = 0;
-    leitor.carregar('Um. Dois. Três.');
+    const changes = [];
+    const reader = new TextReader(manual, { onChange: (info) => changes.push(info.state) });
+    reader.pauseBetweenPassagesMs = 0;
+    reader.carregar('Um. Dois. Três.');
 
-    expect(leitor.definirLoopTexto('   ')).toBe(false);
-    expect(leitor.definirLoopTexto('Dois.', 'atual')).toBe(true);
-    leitor.limparLoopAB();
+    expect(reader.setTextLoop('   ')).toBe(false);
+    expect(reader.setTextLoop('Dois.', 'atual')).toBe(true);
+    reader.clearLoopAB();
 
-    leitor.irPara(2);
-    leitor.alternar();
-    await vi.waitFor(() => expect(chamadas.at(-1)).toBe('Três.'));
-    leitor.reiniciar();
-    await vi.waitFor(() => expect(chamadas.at(-1)).toBe('Um.'));
-    leitor.alternar();
-    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
-    leitor.reiniciar();
-    expect(leitor.indice).toBe(0);
+    reader.goTo(2);
+    reader.alternar();
+    await vi.waitFor(() => expect(calls.at(-1)).toBe('Três.'));
+    reader.reiniciar();
+    await vi.waitFor(() => expect(calls.at(-1)).toBe('Um.'));
+    reader.alternar();
+    expect(reader.state).toBe(READER_STATES.PAUSED);
+    reader.reiniciar();
+    expect(reader.indice).toBe(0);
 
-    leitor.destruir();
-    const total = mudancas.length;
-    leitor.irPara(1);
-    expect(mudancas).toHaveLength(total);
+    reader.destroy();
+    const total = changes.length;
+    reader.goTo(1);
+    expect(changes).toHaveLength(total);
   });
 });
 
 describe('vozes: desempates e preferências', () => {
   test('prefere a voz padrão do sistema, aceita vozes sem nome e ignora preferências apagadas', () => {
-    const semNome = { lang: 'en-US', voiceURI: 'sem-nome' };
-    const padrao = { lang: 'en-US', name: 'Sistema', voiceURI: 'padrao', default: true };
-    expect(scoreVoice(padrao, 'en-US')).toBeGreaterThan(scoreVoice(semNome, 'en-US'));
+    const withoutName = { lang: 'en-US', voiceURI: 'sem-nome' };
+    const fallback = { lang: 'en-US', name: 'Sistema', voiceURI: 'padrao', default: true };
+    expect(scoreVoice(fallback, 'en-US')).toBeGreaterThan(scoreVoice(withoutName, 'en-US'));
 
-    const guardadas = {};
+    const saved = {};
     const vm = new VoiceManager({
-      synth: createFakeSynth({ vozes: [semNome, padrao] }),
-      preferencias: {
-        getVoz: (idioma) => guardadas[idioma],
-        setVoz: (idioma, uri) => (guardadas[idioma] = uri),
+      synth: createFakeSynth({ vozes: [withoutName, fallback] }),
+      preferences: {
+        getVoice: (language) => saved[language],
+        setVoice: (language, uri) => (saved[language] = uri),
       },
     });
-    vm.vozes = [semNome, padrao];
+    vm.vozes = [withoutName, fallback];
 
-    vm.definirPreferida('en-US', 'removida');
-    expect(vm.escolher('en-US')).toBe(padrao);
-    vm.definirPreferida('en-US', '');
-    expect(guardadas['en-US']).toBeNull();
-    expect(new VoiceManager({ synth: null }).escolher('en-US')).toBeNull();
+    vm.setPreferred('en-US', 'removida');
+    expect(vm.choose('en-US')).toBe(fallback);
+    vm.setPreferred('en-US', '');
+    expect(saved['en-US']).toBeNull();
+    expect(new VoiceManager({ synth: null }).choose('en-US')).toBeNull();
   });
 });

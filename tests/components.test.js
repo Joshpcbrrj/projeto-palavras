@@ -13,121 +13,121 @@ import {
 import { settings } from '../js/services/settings.js';
 import { speaker, voices } from '../js/audio/index.js';
 
-let raiz;
-let vozOriginal;
+let root;
+let originalVoice;
 
 beforeEach(() => {
-  settings._resetar();
-  vozOriginal = voices.vozes;
+  settings._reset();
+  originalVoice = voices.vozes;
   document.body.innerHTML = '<main id="app"></main>';
-  raiz = document.getElementById('app');
+  root = document.getElementById('app');
 });
 
 afterEach(() => {
-  voices.vozes = vozOriginal;
-  settings._resetar();
+  voices.vozes = originalVoice;
+  settings._reset();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
 describe('componentes reutilizáveis', () => {
   test('conecta seletor de voz, preferência, aviso e teste de pronúncia', async () => {
-    raiz.innerHTML = String(voiceSelect({ id: 'voice' }));
+    root.innerHTML = String(voiceSelect({ id: 'voice' }));
     const natural = {
       name: 'Aria Natural',
       lang: 'en-US',
       voiceURI: 'aria-en',
     };
-    const listar = vi.spyOn(voices, 'listar').mockReturnValue([natural]);
+    const list = vi.spyOn(voices, 'list').mockReturnValue([natural]);
     vi.spyOn(voices, 'carregar').mockResolvedValue([natural]);
-    vi.spyOn(voices, 'aoMudar').mockReturnValue(() => {});
-    vi.spyOn(speaker, 'disponivel', 'get').mockReturnValue(true);
-    const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
+    vi.spyOn(voices, 'onChange').mockReturnValue(() => {});
+    vi.spyOn(speaker, 'available', 'get').mockReturnValue(true);
+    const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);
     voices.vozes = [natural];
 
-    const seletor = bindVoiceSelect(
-      raiz,
+    const selector = bindVoiceSelect(
+      root,
       'voice',
       () => 'en-US',
       () => 0.8
     );
-    expect(raiz.querySelector('#voiceAviso').textContent).toContain('mais naturais');
-    expect(raiz.querySelector('#voice option[value="aria-en"]').textContent).toContain(
+    expect(root.querySelector('#voiceAviso').textContent).toContain('mais naturais');
+    expect(root.querySelector('#voice option[value="aria-en"]').textContent).toContain(
       'Aria Natural'
     );
 
-    raiz.querySelector('#voice').value = 'aria-en';
-    raiz.querySelector('#voice').dispatchEvent(new Event('change'));
-    expect(settings.getVoz('en-US')).toBe('aria-en');
-    raiz.querySelector('#voiceTestar').click();
-    expect(falar).toHaveBeenCalledWith('Hello! This is my voice.', {
+    root.querySelector('#voice').value = 'aria-en';
+    root.querySelector('#voice').dispatchEvent(new Event('change'));
+    expect(settings.getVoice('en-US')).toBe('aria-en');
+    root.querySelector('#voiceTestar').click();
+    expect(speak).toHaveBeenCalledWith('Hello! This is my voice.', {
       idioma: 'en-US',
       velocidade: 0.8,
     });
 
-    listar.mockReturnValue([]);
-    seletor.atualizar();
-    expect(raiz.querySelector('#voiceAviso').textContent).toContain('Nenhuma voz de Inglês');
-    seletor.destruir();
+    list.mockReturnValue([]);
+    selector.update();
+    expect(root.querySelector('#voiceAviso').textContent).toContain('Nenhuma voz de Inglês');
+    selector.destroy();
   });
 
   test('exibe mensagens diferentes para voz indisponível, carregamento e voz sem qualidade alta', () => {
-    raiz.innerHTML = String(voiceSelect({ id: 'voice' }));
-    const listar = vi.spyOn(voices, 'listar').mockReturnValue([]);
+    root.innerHTML = String(voiceSelect({ id: 'voice' }));
+    const list = vi.spyOn(voices, 'list').mockReturnValue([]);
     vi.spyOn(voices, 'carregar').mockResolvedValue([]);
-    vi.spyOn(voices, 'aoMudar').mockReturnValue(() => {});
-    const disponivel = vi.spyOn(speaker, 'disponivel', 'get').mockReturnValue(false);
-    let seletor = bindVoiceSelect(raiz, 'voice', () => 'fr-FR');
-    expect(raiz.querySelector('#voiceAviso').textContent).toContain('não oferece síntese');
-    seletor.destruir();
+    vi.spyOn(voices, 'onChange').mockReturnValue(() => {});
+    const available = vi.spyOn(speaker, 'available', 'get').mockReturnValue(false);
+    let selector = bindVoiceSelect(root, 'voice', () => 'fr-FR');
+    expect(root.querySelector('#voiceAviso').textContent).toContain('não oferece síntese');
+    selector.destroy();
 
-    disponivel.mockReturnValue(true);
-    seletor = bindVoiceSelect(raiz, 'voice', () => 'fr-FR');
-    expect(raiz.querySelector('#voiceAviso').textContent).toContain('Carregando vozes');
+    available.mockReturnValue(true);
+    selector = bindVoiceSelect(root, 'voice', () => 'fr-FR');
+    expect(root.querySelector('#voiceAviso').textContent).toContain('Carregando vozes');
     const plain = { name: 'Plain voice', lang: 'fr-FR', voiceURI: 'plain' };
     voices.vozes = [plain];
-    listar.mockReturnValue([plain]);
-    seletor.atualizar();
-    expect(raiz.querySelector('#voiceAviso').textContent).toContain('Dica: no Edge');
-    seletor.destruir();
+    list.mockReturnValue([plain]);
+    selector.update();
+    expect(root.querySelector('#voiceAviso').textContent).toContain('Dica: no Edge');
+    selector.destroy();
   });
 
   test('limita velocidade, conecta opções segmentadas e mantém valores acessíveis', () => {
-    raiz.innerHTML = `
-      ${String(speedControl({ id: 'speed', valor: 1 }))}
+    root.innerHTML = `
+      ${String(speedControl({ id: 'speed', value: 1 }))}
       ${String(
         segmented({
           nome: 'repeat',
-          rotulo: 'Repetir',
-          valor: 2,
-          opcoes: [
-            { valor: 1, rotulo: '1x' },
-            { valor: 2, rotulo: '2x' },
+          label: 'Repetir',
+          value: 2,
+          options: [
+            { value: 1, label: '1x' },
+            { value: 2, label: '2x' },
           ],
         })
       )}
     `;
-    const mudancas = [];
-    bindSpeed(raiz, 'speed', (valor) => mudancas.push(valor));
-    const faixa = raiz.querySelector('#speed');
-    faixa.value = '0.5';
-    raiz.querySelector('[data-velocidade="-"]').click();
-    expect(faixa.value).toBe('0.5');
-    faixa.value = '1.5';
-    raiz.querySelector('[data-velocidade="+"]').click();
-    expect(faixa.value).toBe('1.5');
-    expect(mudancas).toEqual([0.5, 1.5]);
-    expect(segmentedValue(raiz, 'repeat')).toBe('2');
-    expect(segmentedValue(raiz, 'ausente')).toBeUndefined();
+    const changes = [];
+    bindSpeed(root, 'speed', (value) => changes.push(value));
+    const track = root.querySelector('#speed');
+    track.value = '0.5';
+    root.querySelector('[data-velocidade="-"]').click();
+    expect(track.value).toBe('0.5');
+    track.value = '1.5';
+    root.querySelector('[data-velocidade="+"]').click();
+    expect(track.value).toBe('1.5');
+    expect(changes).toEqual([0.5, 1.5]);
+    expect(segmentedValue(root, 'repeat')).toBe('2');
+    expect(segmentedValue(root, 'ausente')).toBeUndefined();
   });
 
   test('renderiza opções de revisão, selos e estado vazio sem descrição', () => {
-    raiz.innerHTML = String(reviewSelect({ id: 'review', etapaSugerida: 20 }));
-    expect(raiz.querySelector('#review').value).toBe('60');
-    expect(raiz.querySelector('#review option:checked').textContent).toContain('recomendado');
-    raiz.innerHTML = String(reviewBadge({ situacao: 'atrasada', texto: 'Revisar agora' }));
-    expect(raiz.querySelector('.selo').classList.contains('selo--perigo')).toBe(true);
-    raiz.innerHTML = String(emptyState({ icone: '📄', titulo: 'Vazio' }));
-    expect(raiz.querySelector('.vazio__texto')).toBeNull();
+    root.innerHTML = String(reviewSelect({ id: 'review', suggestedStep: 20 }));
+    expect(root.querySelector('#review').value).toBe('60');
+    expect(root.querySelector('#review option:checked').textContent).toContain('recomendado');
+    root.innerHTML = String(reviewBadge({ state: 'atrasada', texto: 'Revisar agora' }));
+    expect(root.querySelector('.selo').classList.contains('selo--perigo')).toBe(true);
+    root.innerHTML = String(emptyState({ icon: '📄', titulo: 'Vazio' }));
+    expect(root.querySelector('.vazio__texto')).toBeNull();
   });
 });

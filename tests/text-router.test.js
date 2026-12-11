@@ -9,39 +9,39 @@ import { toast } from '../js/ui/toast.js';
 import { READER_STATES } from '../js/audio/reader.js';
 import { speaker } from '../js/audio/index.js';
 
-let raiz;
+let root;
 beforeEach(() => {
   localStorage.clear();
-  settings._resetar();
+  settings._reset();
   document.body.innerHTML = '<main id="app"></main>';
-  raiz = document.getElementById('app');
+  root = document.getElementById('app');
 });
 afterEach(() => vi.restoreAllMocks());
 
 describe('Ler e ouvir um texto', () => {
   test('editor mostra estatísticas e não persiste o rascunho', () => {
-    const tela = new TextScreen();
-    mountScreen(tela, raiz);
-    const area = raiz.querySelector('#textoConteudo');
+    const screen = new TextScreen();
+    mountScreen(screen, root);
+    const area = root.querySelector('#textoConteudo');
     area.value = 'Olá mundo. Tudo bem?';
     area.dispatchEvent(new Event('input'));
-    expect(raiz.querySelector('#textoEstatisticas').textContent).toContain('4 palavras · 2 frases');
+    expect(root.querySelector('#textoEstatisticas').textContent).toContain('4 palavras · 2 frases');
     expect(localStorage.getItem('ap_rascunho_texto')).toBeNull();
 
-    const nova = new TextScreen();
-    mountScreen(nova, raiz);
-    expect(raiz.querySelector('#textoConteudo').value).toBe('');
-    tela.desmontar();
-    nova.desmontar();
+    const newOne = new TextScreen();
+    mountScreen(newOne, root);
+    expect(root.querySelector('#textoConteudo').value).toBe('');
+    screen.unmount();
+    newOne.unmount();
   });
 
   test('não abre o modo ouvir sem texto', () => {
-    const tela = new TextScreen();
-    mountScreen(tela, raiz);
-    raiz.querySelector('#abaEditar').click();
-    raiz.querySelector('#abaOuvir').click();
-    expect(raiz.querySelector('#leitorTexto')).toBeNull();
-    tela.desmontar();
+    const screen = new TextScreen();
+    mountScreen(screen, root);
+    root.querySelector('#abaEditar').click();
+    root.querySelector('#abaOuvir').click();
+    expect(root.querySelector('#leitorTexto')).toBeNull();
+    screen.unmount();
   });
 
   test('material de um PDF abre direto no modo ouvir, com uma marcação por frase', () => {
@@ -51,88 +51,88 @@ describe('Ler e ouvir um texto', () => {
       idioma: 'en-US',
       texto: 'One. Two!\nThree?',
     });
-    const tela = new TextScreen({ material });
-    mountScreen(tela, raiz);
-    const trechos = raiz.querySelectorAll('[data-trecho]');
-    expect([...trechos].map((t) => t.textContent)).toEqual(['One.', 'Two!', 'Three?']);
-    expect(raiz.querySelector('#leitorTexto').textContent).toBe('One. Two!\nThree?');
-    expect(raiz.querySelector('#leitorPosicao').textContent).toBe('Frase 1 de 3');
+    const screen = new TextScreen({ material });
+    mountScreen(screen, root);
+    const passages = root.querySelectorAll('[data-trecho]');
+    expect([...passages].map((t) => t.textContent)).toEqual(['One.', 'Two!', 'Three?']);
+    expect(root.querySelector('#leitorTexto').textContent).toBe('One. Two!\nThree?');
+    expect(root.querySelector('#leitorPosicao').textContent).toBe('Frase 1 de 3');
 
-    raiz.querySelector('#btnFraseProxima').click();
-    expect(raiz.querySelector('#leitorPosicao').textContent).toBe('Frase 2 de 3');
-    raiz.querySelector('#abaOuvir').click();
-    raiz.querySelector('#abaEditar').click();
-    expect(raiz.querySelector('#textoConteudo').value).toBe('One. Two!\nThree?');
-    raiz.querySelector('#abaEditar').click();
-    raiz.querySelector('#abaOuvir').click();
-    expect(raiz.querySelector('#leitorTexto')).not.toBeNull();
-    tela.desmontar();
+    root.querySelector('#btnFraseProxima').click();
+    expect(root.querySelector('#leitorPosicao').textContent).toBe('Frase 2 de 3');
+    root.querySelector('#abaOuvir').click();
+    root.querySelector('#abaEditar').click();
+    expect(root.querySelector('#textoConteudo').value).toBe('One. Two!\nThree?');
+    root.querySelector('#abaEditar').click();
+    root.querySelector('#abaOuvir').click();
+    expect(root.querySelector('#leitorTexto')).not.toBeNull();
+    screen.unmount();
   });
 
   test('"Estudar as palavras" leva os itens do texto (sem as muito comuns) para os flashcards', () => {
-    const navegar = vi.fn();
-    setNavigator(navegar);
-    const tela = new TextScreen();
-    mountScreen(tela, raiz);
-    const area = raiz.querySelector('#textoConteudo');
+    const navigate = vi.fn();
+    setNavigator(navigate);
+    const screen = new TextScreen();
+    mountScreen(screen, root);
+    const area = root.querySelector('#textoConteudo');
     area.value = 'The cat and the dog.';
     area.dispatchEvent(new Event('input'));
-    raiz.querySelector('#btnEstudarPalavras').click();
-    expect(navegar).toHaveBeenCalledWith(
+    root.querySelector('#btnEstudarPalavras').click();
+    expect(navigate).toHaveBeenCalledWith(
       'palavras',
       expect.objectContaining({ itens: ['cat', 'dog'] })
     );
     area.value = 'Good morning. See you soon.';
     area.dispatchEvent(new Event('input'));
-    raiz.querySelector('#btnEstudarFrases').click();
-    expect(navegar).toHaveBeenLastCalledWith(
+    root.querySelector('#btnEstudarFrases').click();
+    expect(navigate).toHaveBeenLastCalledWith(
       'frases',
       expect.objectContaining({ itens: ['Good morning', 'See you soon'] })
     );
-    tela.desmontar();
+    screen.unmount();
   });
 
   test('abre arquivo de texto, preenche título e limpa todo o conteúdo editável', async () => {
-    const tela = new TextScreen();
-    mountScreen(tela, raiz);
-    const arquivo = new File(['A short lesson.'], 'lesson.md', { type: 'text/markdown' });
-    const entrada = raiz.querySelector('#textoArquivo');
-    entrada.dispatchEvent(new Event('change'));
-    expect(raiz.querySelector('#textoConteudo').value).toBe('');
-    Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivo] });
-    entrada.dispatchEvent(new Event('change'));
+    const screen = new TextScreen();
+    mountScreen(screen, root);
+    const file = new File(['A short lesson.'], 'lesson.md', { type: 'text/markdown' });
+    const input = root.querySelector('#textoArquivo');
+    input.dispatchEvent(new Event('change'));
+    expect(root.querySelector('#textoConteudo').value).toBe('');
+    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+    input.dispatchEvent(new Event('change'));
 
     await vi.waitFor(() =>
-      expect(raiz.querySelector('#textoConteudo').value).toBe('A short lesson.')
+      expect(root.querySelector('#textoConteudo').value).toBe('A short lesson.')
     );
-    expect(raiz.querySelector('#textoTitulo').value).toBe('lesson');
-    expect(raiz.querySelector('#textoEstatisticas').textContent).toContain('3 palavras');
+    expect(root.querySelector('#textoTitulo').value).toBe('lesson');
+    expect(root.querySelector('#textoEstatisticas').textContent).toContain('3 palavras');
 
-    raiz.querySelector('#btnLimpar').click();
-    expect(raiz.querySelector('#textoConteudo').value).toBe('');
-    expect(raiz.querySelector('#textoTitulo').value).toBe('');
-    expect(raiz.querySelector('#textoEstatisticas').textContent).toBe('');
-    tela.desmontar();
+    root.querySelector('#btnLimpar').click();
+    expect(root.querySelector('#textoConteudo').value).toBe('');
+    expect(root.querySelector('#textoTitulo').value).toBe('');
+    expect(root.querySelector('#textoEstatisticas').textContent).toBe('');
+    screen.unmount();
   });
 
   test('importa WebVTT local e extrai apenas as falas', async () => {
-    const tela = new TextScreen();
-    mountScreen(tela, raiz);
-    const arquivo = new File(
+    const screen = new TextScreen();
+    mountScreen(screen, root);
+    const file = new File(
       ['WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nA useful sentence.\n'],
       'lesson.vtt',
       { type: 'text/vtt' }
     );
-    const entrada = raiz.querySelector('#textoArquivo');
-    Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivo] });
-    entrada.dispatchEvent(new Event('change'));
+    const input = root.querySelector('#textoArquivo');
+    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+    input.dispatchEvent(new Event('change'));
 
     await vi.waitFor(() =>
-      expect(raiz.querySelector('#textoConteudo').value).toBe('A useful sentence.')
+      expect(root.querySelector('#textoConteudo').value).toBe('A useful sentence.')
     );
-    expect(raiz.querySelector('#textoTitulo').value).toBe('lesson');
-    expect(raiz.querySelector('#textoEstatisticas').textContent).toContain('3 palavras');
-    tela.desmontar();
+    expect(root.querySelector('#textoTitulo').value).toBe('lesson');
+    expect(root.querySelector('#textoEstatisticas').textContent).toContain('3 palavras');
+    screen.unmount();
   });
 
   test('conecta controles do leitor e ignora atalhos quando o foco está em um campo', () => {
@@ -142,100 +142,100 @@ describe('Ler e ouvir um texto', () => {
       idioma: 'en-US',
       texto: 'First sentence. Second sentence.',
     });
-    const tela = new TextScreen({ material });
-    mountScreen(tela, raiz);
-    const acoes = ['alternar', 'reiniciar', 'anterior', 'proximo', 'parar', 'tocar'].map((nome) =>
-      vi.spyOn(tela.leitor, nome).mockImplementation(() => {})
+    const screen = new TextScreen({ material });
+    mountScreen(screen, root);
+    const actions = ['alternar', 'reiniciar', 'anterior', 'proximo', 'parar', 'tocar'].map((name) =>
+      vi.spyOn(screen.reader, name).mockImplementation(() => {})
     );
 
-    raiz.querySelector('#leitorTexto').click();
-    raiz.querySelector('#btnTocar').click();
-    raiz.querySelector('#btnInicio').click();
-    raiz.querySelector('#btnFraseAnterior').click();
-    raiz.querySelector('#btnFraseProxima').click();
-    raiz.querySelector('#btnParar').click();
-    raiz.querySelector('[data-trecho="1"]').click();
-    expect(acoes.map((acao) => acao.mock.calls.length)).toEqual([1, 1, 1, 1, 1, 1]);
+    root.querySelector('#leitorTexto').click();
+    root.querySelector('#btnTocar').click();
+    root.querySelector('#btnInicio').click();
+    root.querySelector('#btnFraseAnterior').click();
+    root.querySelector('#btnFraseProxima').click();
+    root.querySelector('#btnParar').click();
+    root.querySelector('[data-trecho="1"]').click();
+    expect(actions.map((action) => action.mock.calls.length)).toEqual([1, 1, 1, 1, 1, 1]);
 
-    const tecla = (key, target = document, opcoes = {}) =>
-      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...opcoes }));
-    tecla('ArrowRight');
-    tecla('ArrowLeft');
-    tecla(' ');
-    tecla('Escape');
-    tecla('ArrowRight', raiz.querySelector('#leitorIdioma'));
-    tecla('ArrowRight', raiz.querySelector('#btnTocar'));
-    tecla('ArrowRight', document, { altKey: true });
+    const key = (key, target = document, options = {}) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...options }));
+    key('ArrowRight');
+    key('ArrowLeft');
+    key(' ');
+    key('Escape');
+    key('ArrowRight', root.querySelector('#leitorIdioma'));
+    key('ArrowRight', root.querySelector('#btnTocar'));
+    key('ArrowRight', document, { altKey: true });
 
-    expect(acoes.map((acao) => acao.mock.calls.length)).toEqual([2, 1, 2, 2, 2, 1]);
-    tela.desmontar();
+    expect(actions.map((action) => action.mock.calls.length)).toEqual([2, 1, 2, 2, 2, 1]);
+    screen.unmount();
   });
 
   test('modo shadowing oculta e revela o texto e volta a ocultar na frase seguinte', () => {
-    const tela = new TextScreen();
-    tela.texto = 'First sentence. Second sentence.';
-    tela.modo = 'ouvir';
-    mountScreen(tela, raiz);
+    const screen = new TextScreen();
+    screen.texto = 'First sentence. Second sentence.';
+    screen.modo = 'ouvir';
+    mountScreen(screen, root);
 
-    const alternadorShadowing = raiz.querySelector('#leitorShadowing');
-    const botaoRevelar = raiz.querySelector('#btnRevelarTexto');
-    const texto = raiz.querySelector('#leitorTexto');
-    expect(botaoRevelar.hidden).toBe(true);
+    const shadowingToggle = root.querySelector('#leitorShadowing');
+    const revealButton = root.querySelector('#btnRevelarTexto');
+    const text = root.querySelector('#leitorTexto');
+    expect(revealButton.hidden).toBe(true);
 
-    alternadorShadowing.checked = true;
-    alternadorShadowing.dispatchEvent(new Event('change'));
-    expect(tela.leitor.pausaShadowing).toBe(true);
-    expect(texto.classList.contains('leitor__texto--oculto')).toBe(true);
-    expect(botaoRevelar.hidden).toBe(false);
+    shadowingToggle.checked = true;
+    shadowingToggle.dispatchEvent(new Event('change'));
+    expect(screen.reader.shadowingPause).toBe(true);
+    expect(text.classList.contains('leitor__texto--oculto')).toBe(true);
+    expect(revealButton.hidden).toBe(false);
 
-    botaoRevelar.click();
-    expect(texto.classList.contains('leitor__texto--oculto')).toBe(false);
-    expect(botaoRevelar.textContent).toBe('Ocultar texto');
+    revealButton.click();
+    expect(text.classList.contains('leitor__texto--oculto')).toBe(false);
+    expect(revealButton.textContent).toBe('Ocultar texto');
 
-    raiz.querySelector('#leitorTexto').scrollTo = vi.fn();
-    tela.aoMudarLeitor({ estado: READER_STATES.TOCANDO, indice: 1, total: 2 });
-    expect(texto.classList.contains('leitor__texto--oculto')).toBe(true);
-    expect(botaoRevelar.textContent).toBe('Mostrar texto');
-    tela.desmontar();
+    root.querySelector('#leitorTexto').scrollTo = vi.fn();
+    screen.onReaderChange({ state: READER_STATES.PLAYING, indice: 1, total: 2 });
+    expect(text.classList.contains('leitor__texto--oculto')).toBe(true);
+    expect(revealButton.textContent).toBe('Mostrar texto');
+    screen.unmount();
   });
 
   test('valida exportação vazia, material sem palavras/frases e conclusão do leitor', () => {
-    const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
-    const sucesso = vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
-    const navegar = vi.fn();
-    setNavigator(navegar);
-    const tela = new TextScreen();
-    mountScreen(tela, raiz);
+    const notice = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
+    const success = vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
+    const navigate = vi.fn();
+    setNavigator(navigate);
+    const screen = new TextScreen();
+    mountScreen(screen, root);
 
-    raiz.querySelector('#btnExportarTexto').click();
-    raiz.querySelector('#btnExportarMp3').click();
-    raiz.querySelector('#btnKit').click();
-    expect(aviso).toHaveBeenCalledTimes(3);
+    root.querySelector('#btnExportarTexto').click();
+    root.querySelector('#btnExportarMp3').click();
+    root.querySelector('#btnKit').click();
+    expect(notice).toHaveBeenCalledTimes(3);
 
-    const area = raiz.querySelector('#textoConteudo');
+    const area = root.querySelector('#textoConteudo');
     area.value = 'the and';
     area.dispatchEvent(new Event('input'));
-    raiz.querySelector('#btnEstudarPalavras').click();
+    root.querySelector('#btnEstudarPalavras').click();
     area.value = '... !!!';
     area.dispatchEvent(new Event('input'));
-    raiz.querySelector('#btnEstudarFrases').click();
-    expect(aviso).toHaveBeenCalledWith('Nenhuma palavra encontrada no texto.');
-    expect(aviso).toHaveBeenCalledWith('Nenhuma frase encontrada no texto.');
+    root.querySelector('#btnEstudarFrases').click();
+    expect(notice).toHaveBeenCalledWith('Nenhuma palavra encontrada no texto.');
+    expect(notice).toHaveBeenCalledWith('Nenhuma frase encontrada no texto.');
 
-    tela.texto = 'A reading lesson.';
-    tela.modo = 'ouvir';
-    tela.material = createPackage({
+    screen.texto = 'A reading lesson.';
+    screen.modo = 'ouvir';
+    screen.material = createPackage({
       tipo: 'texto',
       titulo: 'Review',
       idioma: 'en-US',
       texto: 'A reading lesson.',
       revisao: { etapa: 0, intervaloDias: 1, revisarEm: '2026-11-23' },
     });
-    tela.aoConcluirLeitura();
-    tela.aoConcluirLeitura();
-    expect(sucesso).toHaveBeenCalledOnce();
-    expect(tela.material.revisao.etapa).toBe(1);
-    tela.desmontar();
+    screen.onReadingFinish();
+    screen.onReadingFinish();
+    expect(success).toHaveBeenCalledOnce();
+    expect(screen.material.revisao.etapa).toBe(1);
+    screen.unmount();
   });
 
   test('captura apenas texto dentro de uma frase e não duplica expressões', async () => {
@@ -244,120 +244,120 @@ describe('Ler e ouvir um texto', () => {
       idioma: 'en-US',
       texto: 'Hello! Second sentence.',
     });
-    const tela = new TextScreen({ material });
-    mountScreen(tela, raiz);
-    const spans = raiz.querySelectorAll('.leitor__trecho');
-    const selecao = window.getSelection();
+    const screen = new TextScreen({ material });
+    mountScreen(screen, root);
+    const spans = root.querySelectorAll('.leitor__trecho');
+    const selection = window.getSelection();
 
     vi.spyOn(window, 'getSelection').mockReturnValue(null);
-    tela.atualizarSelecaoVocabulario();
-    tela.capturarPalavraSelecionada();
-    expect(raiz.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    screen.updateVocabularySelection();
+    screen.captureSelectedWord();
+    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
     window.getSelection.mockRestore();
 
-    selecao.removeAllRanges();
+    selection.removeAllRanges();
     document.dispatchEvent(new Event('selectionchange'));
-    expect(raiz.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
 
-    selecao.removeAllRanges();
-    const textoForaDoLeitor = raiz.querySelector('.criar__titulo').firstChild;
-    const rangeFora = document.createRange();
-    rangeFora.setStart(textoForaDoLeitor, 0);
-    rangeFora.setEnd(textoForaDoLeitor, textoForaDoLeitor.textContent.length);
-    selecao.addRange(rangeFora);
+    selection.removeAllRanges();
+    const textOutsideReader = root.querySelector('.criar__titulo').firstChild;
+    const outsideRange = document.createRange();
+    outsideRange.setStart(textOutsideReader, 0);
+    outsideRange.setEnd(textOutsideReader, textOutsideReader.textContent.length);
+    selection.addRange(outsideRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(raiz.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
 
-    selecao.removeAllRanges();
-    const rangePontuacao = document.createRange();
-    rangePontuacao.setStart(spans[0].firstChild, spans[0].textContent.length - 1);
-    rangePontuacao.setEnd(spans[0].firstChild, spans[0].textContent.length);
-    selecao.addRange(rangePontuacao);
+    selection.removeAllRanges();
+    const punctuationRange = document.createRange();
+    punctuationRange.setStart(spans[0].firstChild, spans[0].textContent.length - 1);
+    punctuationRange.setEnd(spans[0].firstChild, spans[0].textContent.length);
+    selection.addRange(punctuationRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(raiz.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
 
-    selecao.removeAllRanges();
-    const rangeEntreFrases = document.createRange();
-    rangeEntreFrases.setStart(spans[0].firstChild, 0);
-    rangeEntreFrases.setEnd(spans[1].firstChild, spans[1].textContent.length);
-    selecao.addRange(rangeEntreFrases);
+    selection.removeAllRanges();
+    const betweenSentencesRange = document.createRange();
+    betweenSentencesRange.setStart(spans[0].firstChild, 0);
+    betweenSentencesRange.setEnd(spans[1].firstChild, spans[1].textContent.length);
+    selection.addRange(betweenSentencesRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(raiz.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
 
-    selecao.removeAllRanges();
-    const rangeElemento = document.createRange();
-    rangeElemento.setStart(spans[0], 0);
-    rangeElemento.setEnd(spans[0], 1);
-    selecao.addRange(rangeElemento);
+    selection.removeAllRanges();
+    const elementRange = document.createRange();
+    elementRange.setStart(spans[0], 0);
+    elementRange.setEnd(spans[0], 1);
+    selection.addRange(elementRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(raiz.querySelector('#btnCapturarPalavra').disabled).toBe(false);
-    raiz.querySelector('#btnCapturarPalavra').click();
-    expect(tela.palavrasCapturadas).toEqual(['Hello!']);
+    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(false);
+    root.querySelector('#btnCapturarPalavra').click();
+    expect(screen.palavrasCapturadas).toEqual(['Hello!']);
 
-    selecao.removeAllRanges();
-    const termoDestacado = spans[0].querySelector('mark').firstChild;
-    const rangeRepetido = document.createRange();
-    rangeRepetido.setStart(termoDestacado, 0);
-    rangeRepetido.setEnd(termoDestacado, termoDestacado.textContent.length);
-    selecao.addRange(rangeRepetido);
+    selection.removeAllRanges();
+    const highlightedTerm = spans[0].querySelector('mark').firstChild;
+    const repeatedRange = document.createRange();
+    repeatedRange.setStart(highlightedTerm, 0);
+    repeatedRange.setEnd(highlightedTerm, highlightedTerm.textContent.length);
+    selection.addRange(repeatedRange);
     document.dispatchEvent(new Event('selectionchange'));
-    raiz.querySelector('#btnCapturarPalavra').click();
-    expect(tela.palavrasCapturadas).toEqual(['Hello!']);
-    expect(raiz.querySelector('#vocabCapturaStatus').textContent).toContain('já foi capturada');
+    root.querySelector('#btnCapturarPalavra').click();
+    expect(screen.palavrasCapturadas).toEqual(['Hello!']);
+    expect(root.querySelector('#vocabCapturaStatus').textContent).toContain('já foi capturada');
 
-    const links = [...raiz.querySelectorAll('.captura-vocabulario__item a')];
+    const links = [...root.querySelectorAll('.captura-vocabulario__item a')];
     expect(links.map((link) => link.textContent.trim())).toEqual(['Dicionário', 'YouGlish']);
     expect(
       links.every((link) => link.target === '_blank' && link.rel === 'noopener noreferrer')
     ).toBe(true);
 
-    const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
-    raiz.querySelector('[data-cloze="0"]').click();
-    expect(raiz.querySelector('#clozePratica').hidden).toBe(false);
-    expect(raiz.querySelector('#clozeFrase').textContent).toBe('＿＿＿');
-    expect(document.activeElement).toBe(raiz.querySelector('#clozeResposta'));
-    raiz.querySelector('#clozeOuvir').click();
-    await vi.waitFor(() => expect(falar).toHaveBeenCalledWith('Hello!', { idioma: 'en-US' }));
-    raiz.querySelector('#clozeResposta').value = 'hello!';
-    raiz.querySelector('#clozeVerificar').click();
-    expect(raiz.querySelector('#clozeFeedback').textContent).toBe('Correto!');
-    raiz.querySelector('#clozeRevelar').click();
-    expect(raiz.querySelector('#clozeFeedback').textContent).toBe('Resposta: Hello!');
+    const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);
+    root.querySelector('[data-cloze="0"]').click();
+    expect(root.querySelector('#clozePratica').hidden).toBe(false);
+    expect(root.querySelector('#clozeFrase').textContent).toBe('＿＿＿');
+    expect(document.activeElement).toBe(root.querySelector('#clozeResposta'));
+    root.querySelector('#clozeOuvir').click();
+    await vi.waitFor(() => expect(speak).toHaveBeenCalledWith('Hello!', { idioma: 'en-US' }));
+    root.querySelector('#clozeResposta').value = 'hello!';
+    root.querySelector('#clozeVerificar').click();
+    expect(root.querySelector('#clozeFeedback').textContent).toBe('Correto!');
+    root.querySelector('#clozeRevelar').click();
+    expect(root.querySelector('#clozeFeedback').textContent).toBe('Resposta: Hello!');
 
-    tela.trocarModo('editar');
-    tela.trocarModo('ouvir');
-    expect(raiz.querySelector('#btnEstudarCapturadas').hidden).toBe(false);
-    tela.desmontar();
+    screen.changeMode('editar');
+    screen.changeMode('ouvir');
+    expect(root.querySelector('#btnEstudarCapturadas').hidden).toBe(false);
+    screen.unmount();
   });
 
   test('atualiza os estados, o progresso e os erros do leitor', () => {
-    const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
+    const error = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'First sentence. Second sentence.',
     });
-    const tela = new TextScreen({ material });
-    mountScreen(tela, raiz);
-    raiz.querySelector('#leitorTexto').scrollTo = vi.fn();
+    const screen = new TextScreen({ material });
+    mountScreen(screen, root);
+    root.querySelector('#leitorTexto').scrollTo = vi.fn();
 
-    tela.aoMudarLeitor({ estado: READER_STATES.TOCANDO, indice: 1, total: 2 });
-    expect(raiz.querySelector('#btnTocar').getAttribute('aria-label')).toBe('Pausar');
-    expect(raiz.querySelector('#leitorBarra').style.width).toBe('50%');
-    expect(raiz.querySelector('#leitorPosicao').textContent).toBe('Frase 2 de 2');
+    screen.onReaderChange({ state: READER_STATES.PLAYING, indice: 1, total: 2 });
+    expect(root.querySelector('#btnTocar').getAttribute('aria-label')).toBe('Pausar');
+    expect(root.querySelector('#leitorBarra').style.width).toBe('50%');
+    expect(root.querySelector('#leitorPosicao').textContent).toBe('Frase 2 de 2');
 
-    tela.aoMudarLeitor({ estado: READER_STATES.PAUSADO, indice: 0, total: 2 });
-    expect(raiz.querySelector('#leitorEstado').textContent).toBe('Pausado');
-    tela.aoMudarLeitor({ estado: READER_STATES.CONCLUIDO, indice: 1, total: 2 });
-    expect(raiz.querySelector('#leitorBarra').style.width).toBe('100%');
-    tela.aoMudarLeitor({ estado: READER_STATES.ERRO, indice: 0, total: 0 });
-    expect(raiz.querySelector('#leitorBarra').style.width).toBe('0px');
-    expect(erro).toHaveBeenCalledOnce();
-    tela.aoMudarLeitor({ estado: READER_STATES.PARADO, indice: 0, total: 0 });
+    screen.onReaderChange({ state: READER_STATES.PAUSED, indice: 0, total: 2 });
+    expect(root.querySelector('#leitorEstado').textContent).toBe('Pausado');
+    screen.onReaderChange({ state: READER_STATES.FINISHED, indice: 1, total: 2 });
+    expect(root.querySelector('#leitorBarra').style.width).toBe('100%');
+    screen.onReaderChange({ state: READER_STATES.ERROR, indice: 0, total: 0 });
+    expect(root.querySelector('#leitorBarra').style.width).toBe('0px');
+    expect(error).toHaveBeenCalledOnce();
+    screen.onReaderChange({ state: READER_STATES.STOPPED, indice: 0, total: 0 });
     expect(
-      raiz.querySelector('[data-trecho="0"]').classList.contains('leitor__trecho--atual')
+      root.querySelector('[data-trecho="0"]').classList.contains('leitor__trecho--atual')
     ).toBe(false);
-    tela.desmontar();
+    screen.unmount();
   });
 
   test('mostra atribuição e guarda a tradução de um material reaberto', () => {
@@ -374,31 +374,31 @@ describe('Ler e ouvir um texto', () => {
         licenca: 'CC BY-SA',
       },
     });
-    const tela = new TextScreen({ material });
-    mountScreen(tela, raiz);
+    const screen = new TextScreen({ material });
+    mountScreen(screen, root);
 
-    expect(raiz.querySelector('.cartao__nota a').href).toBe('https://example.com/article');
-    expect(tela.traducaoSalva).toEqual({
+    expect(root.querySelector('.cartao__nota a').href).toBe('https://example.com/article');
+    expect(screen.savedTranslation).toEqual({
       texto: 'A short article.',
       traducao: 'Um artigo curto.',
     });
-    tela.desmontar();
+    screen.unmount();
   });
 
   test('abre as opções de MP3 e kit quando existe texto para exportar', () => {
-    const tela = new TextScreen();
-    mountScreen(tela, raiz);
-    const area = raiz.querySelector('#textoConteudo');
+    const screen = new TextScreen();
+    mountScreen(screen, root);
+    const area = root.querySelector('#textoConteudo');
     area.value = 'A sentence to read.';
     area.dispatchEvent(new Event('input'));
 
-    raiz.querySelector('#btnExportarMp3').click();
+    root.querySelector('#btnExportarMp3').click();
     expect(document.querySelector('dialog #mp3Gerar')).not.toBeNull();
     document.querySelector('dialog').remove();
 
-    raiz.querySelector('#btnKit').click();
+    root.querySelector('#btnKit').click();
     expect(document.querySelector('dialog #mp3Gerar').textContent).toContain('Gerar kit');
-    tela.desmontar();
+    screen.unmount();
   });
 });
 
@@ -406,70 +406,70 @@ describe('roteador', () => {
   test('monta a rota e passa parâmetros sem solicitar confirmação para sair', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); // não implementado no jsdom
     location.hash = '';
-    const montadas = [];
-    const criarTela = (nome) => (parametros) => ({
-      montar: (r) => {
-        montadas.push([nome, parametros]);
-        r.textContent = nome;
+    const built = [];
+    const createScreen = (name) => (params) => ({
+      build: (r) => {
+        built.push([name, params]);
+        r.textContent = name;
       },
     });
     const router = createRouter({
-      raiz,
-      rotas: { '': criarTela('menu'), texto: criarTela('texto') },
+      root,
+      routes: { '': createScreen('menu'), texto: createScreen('texto') },
     });
     await router.iniciar();
-    expect(raiz.textContent).toBe('menu');
+    expect(root.textContent).toBe('menu');
 
-    router.navegar('texto', { x: 1 });
-    await vi.waitFor(() => expect(raiz.textContent).toBe('texto'));
-    expect(montadas.at(-1)).toEqual(['texto', { x: 1 }]);
+    router.navigate('texto', { x: 1 });
+    await vi.waitFor(() => expect(root.textContent).toBe('texto'));
+    expect(built.at(-1)).toEqual(['texto', { x: 1 }]);
 
-    router.navegar('');
-    await vi.waitFor(() => expect(raiz.textContent).toBe('menu'));
-    expect(router.rotaAtual).toBe('');
+    router.navigate('');
+    await vi.waitFor(() => expect(root.textContent).toBe('menu'));
+    expect(router.currentRoute).toBe('');
   });
 
   test('usa a rota inicial para hashes desconhecidos e desmonta ao navegar para a mesma rota', async () => {
     location.hash = '#/unknown?param=1';
-    const desmontar = vi.fn();
-    const montadas = [];
-    raiz.scrollIntoView = vi.fn();
+    const unmount = vi.fn();
+    const built = [];
+    root.scrollIntoView = vi.fn();
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const router = createRouter({
-      raiz,
-      rotas: {
+      root,
+      routes: {
         '': () => ({
-          montar: () => montadas.push('menu'),
-          desmontar,
+          build: () => built.push('menu'),
+          unmount,
         }),
       },
     });
 
     await router.iniciar();
-    expect(router.rotaAtual).toBe('');
-    expect(montadas).toEqual(['menu']);
-    expect(raiz.scrollIntoView).toHaveBeenCalledOnce();
+    expect(router.currentRoute).toBe('');
+    expect(built).toEqual(['menu']);
+    expect(root.scrollIntoView).toHaveBeenCalledOnce();
 
     location.hash = '#/';
-    router.navegar('');
-    expect(desmontar).toHaveBeenCalledOnce();
-    expect(montadas).toEqual(['menu', 'menu']);
+    router.navigate('');
+    expect(unmount).toHaveBeenCalledOnce();
+    expect(built).toEqual(['menu', 'menu']);
   });
 
   test.each(['constructor', 'toString', '__proto__', 'hasOwnProperty'])(
     'endereço #/%s (nome do protótipo) abre a rota inicial, sem quebrar',
-    async (nome) => {
-      location.hash = `#/${nome}`;
-      const montadas = [];
-      raiz.scrollIntoView = vi.fn();
+    async (name) => {
+      location.hash = `#/${name}`;
+      const built = [];
+      root.scrollIntoView = vi.fn();
       vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
       const router = createRouter({
-        raiz,
-        rotas: { '': () => ({ montar: () => montadas.push('menu') }) },
+        root,
+        routes: { '': () => ({ build: () => built.push('menu') }) },
       });
       await router.iniciar();
-      expect(router.rotaAtual).toBe('');
-      expect(montadas).toEqual(['menu']);
+      expect(router.currentRoute).toBe('');
+      expect(built).toEqual(['menu']);
     }
   );
 });

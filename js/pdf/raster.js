@@ -8,32 +8,32 @@
  * não depende dessa imagem.
  */
 
-const ESCALA = 4; // pixels por ponto tipográfico (nitidez na impressão)
-const PT_POR_MM = 72 / 25.4;
+const SCALE = 4; // pixels por ponto tipográfico (nitidez na impressão)
+const PT_PER_MM = 72 / 25.4;
 
-function quebrarLinhas(ctx, texto, larguraMax) {
-  const linhas = [];
-  for (const paragrafo of String(texto).split('\n')) {
+function wrapLines(ctx, text, maxWidth) {
+  const lines = [];
+  for (const paragraph of String(text).split('\n')) {
     // Idiomas sem espaço (CJK) são quebrados por caractere.
-    const tokens = /\s/.test(paragrafo) ? paragrafo.split(/(\s+)/) : Array.from(paragrafo);
-    let atual = '';
+    const tokens = /\s/.test(paragraph) ? paragraph.split(/(\s+)/) : Array.from(paragraph);
+    let current = '';
     for (const token of tokens) {
-      const tentativa = atual + token;
-      if (ctx.measureText(tentativa).width <= larguraMax || !atual) {
-        atual = tentativa;
+      const attempt = current + token;
+      if (ctx.measureText(attempt).width <= maxWidth || !current) {
+        current = attempt;
       } else {
-        linhas.push(atual.trimEnd());
-        atual = token.trimStart();
+        lines.push(current.trimEnd());
+        current = token.trimStart();
       }
     }
-    linhas.push(atual.trimEnd());
+    lines.push(current.trimEnd());
   }
-  return linhas;
+  return lines;
 }
 
 /**
- * @returns {null | ((texto: string, opcoes: object) => {imagem: string, larguraMm: number,
- *   larguraTextoMm: number, alturaMm: number})}
+ * @returns {null | ((texto: string, opcoes: object) => {imagem: string, widthMm: number,
+ *   textWidthMm: number, heightMm: number})}
  */
 export function createRasterizer() {
   if (typeof document === 'undefined') return null;
@@ -42,36 +42,30 @@ export function createRasterizer() {
   if (!ctx || typeof canvas.toDataURL !== 'function') return null;
 
   return (
-    texto,
-    {
-      tamanhoPt = 11,
-      larguraMm = 170,
-      cor = [17, 24, 39],
-      negrito = false,
-      alturaLinha = 1.35,
-    } = {}
+    text,
+    { sizePt = 11, widthMm = 170, color = [17, 24, 39], bold = false, lineHeight = 1.35 } = {}
   ) => {
-    const fonte = `${negrito ? '700 ' : ''}${tamanhoPt * ESCALA}px "Noto Sans", "Segoe UI", "Hiragino Sans", "Microsoft YaHei", "Malgun Gothic", system-ui, sans-serif`;
-    ctx.font = fonte;
-    const larguraPx = Math.ceil(larguraMm * PT_POR_MM * ESCALA);
-    const linhas = quebrarLinhas(ctx, texto, larguraPx);
-    const alturaLinhaPx = tamanhoPt * ESCALA * alturaLinha;
+    const source = `${bold ? '700 ' : ''}${sizePt * SCALE}px "Noto Sans", "Segoe UI", "Hiragino Sans", "Microsoft YaHei", "Malgun Gothic", system-ui, sans-serif`;
+    ctx.font = source;
+    const widthPx = Math.ceil(widthMm * PT_PER_MM * SCALE);
+    const lines = wrapLines(ctx, text, widthPx);
+    const lineHeightPx = sizePt * SCALE * lineHeight;
 
-    canvas.width = larguraPx;
-    canvas.height = Math.ceil(alturaLinhaPx * linhas.length);
+    canvas.width = widthPx;
+    canvas.height = Math.ceil(lineHeightPx * lines.length);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = fonte;
-    ctx.fillStyle = `rgb(${cor.join(',')})`;
+    ctx.font = source;
+    ctx.fillStyle = `rgb(${color.join(',')})`;
     ctx.textBaseline = 'middle';
-    linhas.forEach((linha, i) => ctx.fillText(linha, 0, alturaLinhaPx * (i + 0.5)));
+    lines.forEach((line, i) => ctx.fillText(line, 0, lineHeightPx * (i + 0.5)));
     // Largura ocupada pelo texto (a imagem tem a largura máxima, com o resto transparente).
-    const larguraTextoPx = Math.max(0, ...linhas.map((linha) => ctx.measureText(linha).width));
+    const textWidthPx = Math.max(0, ...lines.map((line) => ctx.measureText(line).width));
 
     return {
       imagem: canvas.toDataURL('image/png'),
-      larguraMm,
-      larguraTextoMm: Math.min(larguraMm, larguraTextoPx / ESCALA / PT_POR_MM),
-      alturaMm: canvas.height / ESCALA / PT_POR_MM,
+      widthMm,
+      textWidthMm: Math.min(widthMm, textWidthPx / SCALE / PT_PER_MM),
+      heightMm: canvas.height / SCALE / PT_PER_MM,
     };
   };
 }

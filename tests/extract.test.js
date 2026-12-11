@@ -8,7 +8,7 @@ import {
   looksLikeTitle,
 } from '../js/text/extract.js';
 
-describe('extrairPalavras', () => {
+describe('extractWords', () => {
   test('extrai palavras ignorando pontuação e repetições', () => {
     expect(extractWords('Casa, carro! Escola? casa.')).toEqual(['Casa', 'carro', 'Escola']);
   });
@@ -34,9 +34,9 @@ describe('extrairPalavras', () => {
   });
 
   test('segmenta japonês (sem espaços) quando Intl.Segmenter existe', () => {
-    const palavras = extractWords('私は日本語を勉強します', { idioma: 'ja-JP' });
-    expect(palavras.length).toBeGreaterThan(2);
-    expect(palavras.join('')).not.toMatch(/[。、]/);
+    const words = extractWords('私は日本語を勉強します', { idioma: 'ja-JP' });
+    expect(words.length).toBeGreaterThan(2);
+    expect(words.join('')).not.toMatch(/[。、]/);
   });
 
   test('ignora números isolados, mas mantém palavras com letras', () => {
@@ -44,7 +44,7 @@ describe('extrairPalavras', () => {
   });
 
   test('pode manter repetições quando pedido', () => {
-    expect(extractWords('a a b', { removerDuplicadas: false })).toEqual(['a', 'a', 'b']);
+    expect(extractWords('a a b', { removeDuplicates: false })).toEqual(['a', 'a', 'b']);
   });
 
   test('pode remover palavras comuns quando solicitado', () => {
@@ -61,10 +61,10 @@ describe('extrairPalavras', () => {
   });
 });
 
-describe('extrairFrases', () => {
+describe('extractSentences', () => {
   test('separa por ponto, exclamação, interrogação, ponto e vírgula e quebra de linha', () => {
-    const texto = 'Bom dia! Como vai? Tudo bem; obrigado.\nAté amanhã';
-    expect(extractSentences(texto)).toEqual([
+    const text = 'Bom dia! Como vai? Tudo bem; obrigado.\nAté amanhã';
+    expect(extractSentences(text)).toEqual([
       'Bom dia',
       'Como vai',
       'Tudo bem',
@@ -74,7 +74,7 @@ describe('extrairFrases', () => {
   });
 
   test('pode manter a pontuação final', () => {
-    expect(extractSentences('Olá! Tudo bem?', { manterPontuacao: true })).toEqual([
+    expect(extractSentences('Olá! Tudo bem?', { keepPunctuation: true })).toEqual([
       'Olá!',
       'Tudo bem?',
     ]);
@@ -100,26 +100,30 @@ describe('extrairFrases', () => {
   });
 });
 
-describe('dividirParaLeitura', () => {
+describe('splitForReading', () => {
   test('retorna lista vazia para texto ausente ou em branco', () => {
     expect(splitForReading(null)).toEqual([]);
     expect(splitForReading('   ')).toEqual([]);
   });
 
   test('divide em frases com a posição exata no texto original', () => {
-    const texto = 'Primeira frase. Segunda frase!\n\nTerceira?';
-    const trechos = splitForReading(texto);
-    expect(trechos.map((t) => t.texto)).toEqual(['Primeira frase.', 'Segunda frase!', 'Terceira?']);
-    for (const t of trechos) expect(texto.slice(t.inicio, t.fim)).toBe(t.texto);
+    const text = 'Primeira frase. Segunda frase!\n\nTerceira?';
+    const passages = splitForReading(text);
+    expect(passages.map((t) => t.texto)).toEqual([
+      'Primeira frase.',
+      'Segunda frase!',
+      'Terceira?',
+    ]);
+    for (const t of passages) expect(text.slice(t.inicio, t.fim)).toBe(t.texto);
   });
 
   test('quebra frases muito longas em trechos menores (limite do Chrome)', () => {
-    const longa = Array.from({ length: 40 }, (_, i) => `parte ${i}`).join(', ') + '.';
-    const trechos = splitForReading(longa, { maxCaracteres: 80 });
-    expect(trechos.length).toBeGreaterThan(3);
-    for (const t of trechos) {
+    const long = Array.from({ length: 40 }, (_, i) => `parte ${i}`).join(', ') + '.';
+    const passages = splitForReading(long, { maxCharacters: 80 });
+    expect(passages.length).toBeGreaterThan(3);
+    for (const t of passages) {
       expect(t.texto.length).toBeLessThanOrEqual(80);
-      expect(longa.slice(t.inicio, t.fim)).toBe(t.texto);
+      expect(long.slice(t.inicio, t.fim)).toBe(t.texto);
     }
   });
 
@@ -128,15 +132,15 @@ describe('dividirParaLeitura', () => {
   });
 });
 
-test('normalizarTexto remove espaços especiais e invisíveis', () => {
+test('normalizeText remove espaços especiais e invisíveis', () => {
   expect(normalizeText('a b​c\r\nd   e')).toBe('a bc\nd e');
 });
 
-test('contarPalavras conta repetições', () => {
+test('countWords conta repetições', () => {
   expect(countWords('o gato e o rato')).toBe(5);
 });
 
-test('pareceTitulo reconhece títulos de seção, mas não frases nem falas', () => {
+test('looksLikeTitle reconhece títulos de seção, mas não frases nem falas', () => {
   expect(looksLikeTitle('A short history')).toBe(true);
   expect(looksLikeTitle('Markets today')).toBe(true);
   expect(looksLikeTitle('People trade goods every day.')).toBe(false);
@@ -153,7 +157,7 @@ test('usa segmentação alternativa quando o código de idioma é inválido', ()
   ]);
   expect(
     splitForReading('A sentence. Another sentence.', { idioma: 'invalid_locale!' }).map(
-      (trecho) => trecho.texto
+      (passage) => passage.texto
     )
   ).toEqual(['A sentence.', 'Another sentence.']);
 });
@@ -164,7 +168,7 @@ test('usa os separadores de compatibilidade quando Intl.Segmenter não existe', 
     expect(extractWords('Hello, world!')).toEqual(['Hello', 'world']);
     expect(extractSentences('First. Second!')).toEqual(['First', 'Second']);
     expect(
-      splitForReading('First sentence.\nSecond sentence.').map((trecho) => trecho.texto)
+      splitForReading('First sentence.\nSecond sentence.').map((passage) => passage.texto)
     ).toEqual(['First sentence.', 'Second sentence.']);
   } finally {
     vi.unstubAllGlobals();
@@ -173,10 +177,10 @@ test('usa os separadores de compatibilidade quando Intl.Segmenter não existe', 
 
 test('quebra frases longas em espaços e preserva o texto original em cada trecho', () => {
   const original = `${'palavra '.repeat(24)}fim.`;
-  const partes = splitForReading(original, { maxCaracteres: 30 });
-  expect(partes.length).toBeGreaterThan(3);
-  for (const parte of partes) {
-    expect(original.slice(parte.inicio, parte.fim)).toBe(parte.texto);
-    expect(parte.texto.length).toBeLessThanOrEqual(30);
+  const parts = splitForReading(original, { maxCharacters: 30 });
+  expect(parts.length).toBeGreaterThan(3);
+  for (const part of parts) {
+    expect(original.slice(part.inicio, part.fim)).toBe(part.texto);
+    expect(part.texto.length).toBeLessThanOrEqual(30);
   }
 });

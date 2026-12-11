@@ -3,7 +3,7 @@ import { extractNumberedItems, parseLegacy, readFields, reflowText } from '../js
 
 describe('formatos das versões anteriores', () => {
   test('lê lista de palavras com metadados (PDF v2)', () => {
-    const texto = [
+    const text = [
       'Palavras Estudadas',
       'Data: 10/07/2026',
       'Total: 3 palavras',
@@ -18,7 +18,7 @@ describe('formatos das versões anteriores', () => {
       'PALAVRAS_UNICAS: casa, carro',
       '=== FIM METADADOS ===',
     ].join('\n');
-    expect(parseLegacy(texto)).toMatchObject({
+    expect(parseLegacy(text)).toMatchObject({
       tipo: 'palavras',
       idioma: 'en-US',
       itens: ['casa', 'carro', 'escola'],
@@ -26,17 +26,17 @@ describe('formatos das versões anteriores', () => {
   });
 
   test('lê frases quebradas em várias linhas', () => {
-    const texto =
+    const text =
       'Frases Estudadas\n1. Esta é uma frase longa que\ncontinua na linha seguinte\n2. Outra frase.';
-    expect(parseLegacy(texto)).toMatchObject({
+    expect(parseLegacy(text)).toMatchObject({
       tipo: 'frases',
       itens: ['Esta é uma frase longa que continua na linha seguinte', 'Outra frase'],
     });
   });
 
   test('exige numeração sequencial (não confunde anos com itens)', () => {
-    const texto = '1. Nasci em 2020. Depois mudei\n2. Segunda frase';
-    expect(extractNumberedItems(texto)).toEqual(['Nasci em 2020. Depois mudei', 'Segunda frase']);
+    const text = '1. Nasci em 2020. Depois mudei\n2. Segunda frase';
+    expect(extractNumberedItems(text)).toEqual(['Nasci em 2020. Depois mudei', 'Segunda frase']);
   });
 
   test('lê várias colunas na mesma linha', () => {
@@ -49,7 +49,7 @@ describe('formatos das versões anteriores', () => {
   });
 
   test('lê texto personalizado com data de revisão (v2)', () => {
-    const texto = [
+    const text = [
       'Viagens',
       'Idioma: pt-BR',
       '=== REVISÃO (offline) ===',
@@ -65,10 +65,10 @@ describe('formatos das versões anteriores', () => {
       'Fin.',
       '=== FIM CONTEUDO ===',
     ].join('\n');
-    const resultado = parseLegacy(texto);
-    expect(resultado).toMatchObject({ tipo: 'texto', titulo: 'Viagens', idioma: 'es-ES' });
-    expect(resultado.texto).toBe('Hola, me llamo Ana y vivo en una ciudad muy bonita.\nFin.');
-    expect(resultado.revisao.revisarEm).toBe('2026-07-21');
+    const result = parseLegacy(text);
+    expect(result).toMatchObject({ tipo: 'texto', titulo: 'Viagens', idioma: 'es-ES' });
+    expect(result.texto).toBe('Hola, me llamo Ana y vivo en una ciudad muy bonita.\nFin.');
+    expect(result.revisao.revisarEm).toBe('2026-07-21');
   });
 
   test('retorna null para texto que não é de uma versão antiga', () => {
@@ -76,7 +76,7 @@ describe('formatos das versões anteriores', () => {
     expect(parseLegacy('')).toBeNull();
   });
 
-  test('refluirTexto junta linhas quebradas pela largura da página', () => {
+  test('reflowText junta linhas quebradas pela largura da página', () => {
     expect(reflowText('uma linha que foi\nquebrada no meio.\n\nNovo parágrafo')).toBe(
       'uma linha que foi quebrada no meio.\nNovo parágrafo'
     );

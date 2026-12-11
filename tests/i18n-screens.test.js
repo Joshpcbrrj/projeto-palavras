@@ -36,60 +36,60 @@ const { confirmDialog } = await import('../js/ui/dialog.js');
 const { setNavigator } = await import('../js/core/nav.js');
 
 // Nomes próprios, siglas, formatos e unidades que ficam iguais em qualquer idioma.
-const UNIVERSAIS =
+const UNIVERSAL =
   /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|EPUB|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
 
-let raiz;
-let tela;
+let root;
+let screen;
 
-function textosVisiveis() {
-  const textos = [];
-  const nos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (nos.nextNode()) textos.push(nos.currentNode.nodeValue);
-  for (const elemento of document.body.querySelectorAll('*')) {
-    for (const atributo of ['aria-label', 'placeholder', 'title', 'alt']) {
-      textos.push(elemento.getAttribute(atributo) || '');
+function visibleTexts() {
+  const texts = [];
+  const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (nodes.nextNode()) texts.push(nodes.currentNode.nodeValue);
+  for (const element of document.body.querySelectorAll('*')) {
+    for (const attribute of ['aria-label', 'placeholder', 'title', 'alt']) {
+      texts.push(element.getAttribute(attribute) || '');
     }
   }
-  return textos;
+  return texts;
 }
 
-function semTraducao() {
+function withoutTranslation() {
   applyUiLanguage('ru-RU');
-  const sobras = textosVisiveis()
-    .map((texto) => texto.replace(/\s+/g, ' ').trim())
-    .filter((texto) =>
-      /\p{Script=Latin}{2,}/u.test(texto.replace(/\S*zzq[^\s”"]*/giu, '').replace(UNIVERSAIS, ''))
+  const leftovers = visibleTexts()
+    .map((text) => text.replace(/\s+/g, ' ').trim())
+    .filter((text) =>
+      /\p{Script=Latin}{2,}/u.test(text.replace(/\S*zzq[^\s”"]*/giu, '').replace(UNIVERSAL, ''))
     );
   applyUiLanguage('pt-BR');
-  return [...new Set(sobras)];
+  return [...new Set(leftovers)];
 }
 
-const $ = (seletor) => document.querySelector(seletor);
-const clicar = (seletor) => $(seletor).click();
-function preencher(seletor, valor, evento = 'input') {
-  const campo = $(seletor);
-  campo.value = valor;
-  campo.dispatchEvent(new Event(evento, { bubbles: true }));
+const $ = (selector) => document.querySelector(selector);
+const click = (selector) => $(selector).click();
+function fill(selector, value, event = 'input') {
+  const field = $(selector);
+  field.value = value;
+  field.dispatchEvent(new Event(event, { bubbles: true }));
 }
-function marcar(seletor) {
-  const campo = $(seletor);
-  campo.checked = !campo.checked;
-  campo.dispatchEvent(new Event('change', { bubbles: true }));
+function mark(selector) {
+  const field = $(selector);
+  field.checked = !field.checked;
+  field.dispatchEvent(new Event('change', { bubbles: true }));
 }
-function montar(nova) {
-  tela?.desmontar?.();
+function build(newOne) {
+  screen?.unmount?.();
   document.body.innerHTML = '<main id="app"></main>';
-  raiz = $('#app');
-  tela = nova;
-  mountScreen(tela, raiz);
-  return tela;
+  root = $('#app');
+  screen = newOne;
+  mountScreen(screen, root);
+  return screen;
 }
 
 beforeEach(() => {
   HTMLElement.prototype.scrollTo ||= () => {};
   localStorage.clear();
-  settings._resetar();
+  settings._reset();
   _clearOpenMaterials();
   setNavigator(vi.fn());
   mocks.readFile.mockReset();
@@ -97,52 +97,52 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  tela?.desmontar?.();
-  tela = null;
+  screen?.unmount?.();
+  screen = null;
   vi.useRealTimers();
 });
 
-const idiomas = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
+const languages = Object.keys(UI_LANGUAGES).filter((language) => language !== 'pt-BR');
 
 describe('catálogos dos oito idiomas', () => {
-  const todas = [...new Set(idiomas.flatMap(catalogKeys))];
+  const all = [...new Set(languages.flatMap(catalogKeys))];
 
-  test.each(idiomas)('%s tem todas as chaves presentes nos outros idiomas', (idioma) => {
-    const presentes = new Set(catalogKeys(idioma));
-    expect(todas.filter((chave) => !presentes.has(chave))).toEqual([]);
+  test.each(languages)('%s tem todas as chaves presentes nos outros idiomas', (language) => {
+    const present = new Set(catalogKeys(language));
+    expect(all.filter((key) => !present.has(key))).toEqual([]);
   });
 
   test('há um catálogo em js/i18n/ para cada idioma da interface, menos o pt-BR', () => {
-    const arquivos = readdirSync('js/i18n')
-      .map((nome) => nome.replace(/\.js$/, ''))
+    const files = readdirSync('js/i18n')
+      .map((name) => name.replace(/\.js$/, ''))
       .sort();
-    expect(arquivos).toEqual([...idiomas].sort());
+    expect(files).toEqual([...languages].sort());
   });
 
   // Os idiomas novos (Prompt 38: grego, latim, turco, indonésio, malaio, tailandês e o
   // laosiano como tradução) precisam do nome traduzido em todos os catálogos.
-  test.each(idiomas)('%s traduz o nome de todos os idiomas de estudo', (idioma) => {
-    const nomes = [...Object.values(LANGUAGES), ...Object.values(BASE_LANGUAGES)].map(
+  test.each(languages)('%s traduz o nome de todos os idiomas de estudo', (language) => {
+    const names = [...Object.values(LANGUAGES), ...Object.values(BASE_LANGUAGES)].map(
       (i) => i.nome
     );
-    const presentes = new Set(catalogKeys(idioma));
-    expect(nomes.filter((nome) => !presentes.has(nome))).toEqual([]);
+    const present = new Set(catalogKeys(language));
+    expect(names.filter((name) => !present.has(name))).toEqual([]);
   });
 
-  test.each(idiomas)('%s preserva os marcadores de valores das chaves', (idioma) => {
-    const marcadores = (texto) => (texto.match(/\{\w+\}/g) || []).sort();
-    const divergentes = catalogKeys(idioma).filter(
-      (chave) => String(marcadores(translate(chave, idioma))) !== String(marcadores(chave))
+  test.each(languages)('%s preserva os marcadores de valores das chaves', (language) => {
+    const markers = (text) => (text.match(/\{\w+\}/g) || []).sort();
+    const divergent = catalogKeys(language).filter(
+      (key) => String(markers(translate(key, language))) !== String(markers(key))
     );
-    expect(divergentes).toEqual([]);
+    expect(divergent).toEqual([]);
   });
 
   test('textos com números e nomes mantêm os valores em todos os idiomas', () => {
-    for (const idioma of idiomas) {
-      expect(translate('Estudar palavras capturadas (3)', idioma)).toContain('(3)');
-      expect(translate('Estudar palavras capturadas (3)', idioma)).not.toContain('capturadas (');
-      expect(translate('"zzq.pdf" não é um JSON válido.', idioma)).toContain('zzq.pdf');
-      expect(translate('Ouvir zzqalpha', idioma)).toContain('zzqalpha');
+    for (const language of languages) {
+      expect(translate('Estudar palavras capturadas (3)', language)).toContain('(3)');
+      expect(translate('Estudar palavras capturadas (3)', language)).not.toContain('capturadas (');
+      expect(translate('"zzq.pdf" não é um JSON válido.', language)).toContain('zzq.pdf');
+      expect(translate('Ouvir zzqalpha', language)).toContain('zzqalpha');
     }
     expect(translate('Não foi possível gerar o PDF. Não há conteúdo para exportar.', 'en-US')).toBe(
       'Could not generate the PDF. There is no content to export.'
@@ -153,80 +153,80 @@ describe('catálogos dos oito idiomas', () => {
 
 describe('telas sem texto em português depois de trocar o idioma', () => {
   test('menu', () => {
-    montar(new MenuScreen());
-    expect(semTraducao()).toEqual([]);
+    build(new MenuScreen());
+    expect(withoutTranslation()).toEqual([]);
   });
 
-  test.each(['palavras', 'frases'])('estudo de %s: entrada do material', async (tipo) => {
+  test.each(['palavras', 'frases'])('estudo de %s: entrada do material', async (type) => {
     vi.useFakeTimers();
-    montar(new StudyScreen(tipo));
-    expect(semTraducao()).toEqual([]);
-    for (const valor of ['!!!', 'zzqalpha.', 'zzqalpha. zzqbeta.']) {
-      preencher('#textoEntrada', valor);
+    build(new StudyScreen(type));
+    expect(withoutTranslation()).toEqual([]);
+    for (const value of ['!!!', 'zzqalpha.', 'zzqalpha. zzqbeta.']) {
+      fill('#textoEntrada', value);
       await vi.advanceTimersByTimeAsync(200);
-      expect(semTraducao()).toEqual([]);
+      expect(withoutTranslation()).toEqual([]);
     }
   });
 
   test('flashcards de palavras: configuração, sessão e resultado', () => {
-    montar(
+    build(
       new StudyScreen('palavras', {
         itens: ['zzqalpha', 'zzqbeta'],
         contextos: ['zzqcontext zzqalpha', ''],
       })
     );
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnIniciar');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnPausar');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnEncerrar');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnLista');
-    clicar('[data-favorito]');
-    expect(semTraducao()).toEqual([]);
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnIniciar');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnPausar');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnEncerrar');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnLista');
+    click('[data-favorito]');
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test('quiz de palavras', () => {
-    montar(
+    build(
       new StudyScreen('palavras', {
         itens: ['zzqalpha', 'zzqbeta'],
         significados: ['zzqone', 'zzqtwo'],
       })
     );
-    marcar('#cfgQuiz');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnIniciar');
-    expect(semTraducao()).toEqual([]);
-    clicar('[data-quiz-opcao]');
-    expect(semTraducao()).toEqual([]);
+    mark('#cfgQuiz');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnIniciar');
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-quiz-opcao]');
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test('escuta ativa de frases com shadowing e resultado', async () => {
-    montar(new StudyScreen('frases', { itens: ['zzqalpha.', 'zzqbeta.'] }));
-    marcar('#cfgEscutaAtiva');
-    marcar('#cfgShadowing');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnIniciar');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnOuvir');
+    build(new StudyScreen('frases', { itens: ['zzqalpha.', 'zzqbeta.'] }));
+    mark('#cfgEscutaAtiva');
+    mark('#cfgShadowing');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnIniciar');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnOuvir');
     await vi.waitFor(() => expect($('#btnRevelar').disabled).toBe(false));
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnRevelar');
-    expect(semTraducao()).toEqual([]);
-    clicar('[data-escuta="revisar"]');
-    clicar('#btnEncerrar');
-    expect(semTraducao()).toEqual([]);
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnRevelar');
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-escuta="revisar"]');
+    click('#btnEncerrar');
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test('ditado: comparação da resposta', () => {
-    montar(new StudyScreen('frases', { itens: ['zzqalpha zzqbeta.'] }));
-    marcar('#cfgDitado');
-    clicar('#btnIniciar');
-    expect(semTraducao()).toEqual([]);
-    preencher('#ditadoResposta', 'zzqalpha');
-    clicar('#btnVerificarDitado');
-    expect(semTraducao()).toEqual([]);
+    build(new StudyScreen('frases', { itens: ['zzqalpha zzqbeta.'] }));
+    mark('#cfgDitado');
+    click('#btnIniciar');
+    expect(withoutTranslation()).toEqual([]);
+    fill('#ditadoResposta', 'zzqalpha');
+    click('#btnVerificarDitado');
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test('material reaberto com revisão', () => {
@@ -237,75 +237,75 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
       itens: ['zzqalpha.'],
       revisao: createReview({ intervaloDias: 3 }),
     });
-    montar(new StudyScreen('frases', { itens: material.itens, material }));
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnIniciar');
-    clicar('#btnProximo');
-    expect(semTraducao()).toEqual([]);
+    build(new StudyScreen('frases', { itens: material.itens, material }));
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnIniciar');
+    click('#btnProximo');
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test('leitor de textos: editor, leitura, repetição, lacuna e exportação', () => {
-    montar(new TextScreen());
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnIrOuvir');
-    expect(semTraducao()).toEqual([]);
-    preencher('#textoConteudo', 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.');
-    preencher('#textoTraducaoAlinhada', 'zzqone');
-    expect(semTraducao()).toEqual([]);
-    preencher('#textoTraducaoAlinhada', 'zzqone\nzzqtwo');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnIrOuvir');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnMarcarTrecho');
-    clicar('#btnLoopB');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnLoopA');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnLoopB');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnLimparLoop');
-    clicar('#btnLoopSelecao');
+    build(new TextScreen());
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnIrOuvir');
+    expect(withoutTranslation()).toEqual([]);
+    fill('#textoConteudo', 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.');
+    fill('#textoTraducaoAlinhada', 'zzqone');
+    expect(withoutTranslation()).toEqual([]);
+    fill('#textoTraducaoAlinhada', 'zzqone\nzzqtwo');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnIrOuvir');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnMarcarTrecho');
+    click('#btnLoopB');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnLoopA');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnLoopB');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnLimparLoop');
+    click('#btnLoopSelecao');
     $('#btnLoopSelecao').disabled = false;
-    clicar('#btnLoopSelecao');
-    expect(semTraducao()).toEqual([]);
-    clicar('#btnClozeFrase');
-    clicar('#clozeVerificar');
-    expect(semTraducao()).toEqual([]);
-    preencher('#clozeResposta', 'zzqwrong');
-    clicar('#clozeVerificar');
-    expect(semTraducao()).toEqual([]);
-    clicar('#clozeRevelar');
-    expect(semTraducao()).toEqual([]);
-    tela.selecaoVocabulario = { palavra: 'zzqalpha', contexto: 'Zzqalpha zzqbeta.' };
-    tela.capturarPalavraSelecionada();
-    expect(semTraducao()).toEqual([]);
-    tela.selecaoVocabulario = { palavra: 'zzqalpha', contexto: 'Zzqalpha zzqbeta.' };
-    tela.capturarPalavraSelecionada();
-    expect(semTraducao()).toEqual([]);
-    marcar('#leitorShadowing');
-    clicar('#btnRevelarTexto');
-    expect(semTraducao()).toEqual([]);
+    click('#btnLoopSelecao');
+    expect(withoutTranslation()).toEqual([]);
+    click('#btnClozeFrase');
+    click('#clozeVerificar');
+    expect(withoutTranslation()).toEqual([]);
+    fill('#clozeResposta', 'zzqwrong');
+    click('#clozeVerificar');
+    expect(withoutTranslation()).toEqual([]);
+    click('#clozeRevelar');
+    expect(withoutTranslation()).toEqual([]);
+    screen.vocabularySelection = { palavra: 'zzqalpha', contexto: 'Zzqalpha zzqbeta.' };
+    screen.captureSelectedWord();
+    expect(withoutTranslation()).toEqual([]);
+    screen.vocabularySelection = { palavra: 'zzqalpha', contexto: 'Zzqalpha zzqbeta.' };
+    screen.captureSelectedWord();
+    expect(withoutTranslation()).toEqual([]);
+    mark('#leitorShadowing');
+    click('#btnRevelarTexto');
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test('revisão de arquivos: lista vazia, materiais, fila de hoje e combinação', async () => {
-    montar(new ReviewScreen());
-    expect(semTraducao()).toEqual([]);
-    const ontem = isoDate(addDays(new Date(), -3));
-    const lista = (titulo) =>
+    build(new ReviewScreen());
+    expect(withoutTranslation()).toEqual([]);
+    const yesterday = isoDate(addDays(new Date(), -3));
+    const list = (title) =>
       createPackage({
         tipo: 'palavras',
-        titulo,
+        titulo: title,
         idioma: 'en-US',
         itens: ['zzqalpha', 'zzqbeta'],
         contextos: ['zzqcontext', ''],
         significados: ['zzqmeaning', ''],
         notas: ['zzqnote', ''],
-        progresso: [{ revisadoEm: ontem, revisarEm: ontem, nivel: 'fraca' }, null],
+        progresso: [{ revisadoEm: yesterday, revisarEm: yesterday, nivel: 'fraca' }, null],
       });
     mocks.readFile
-      .mockResolvedValueOnce([{ ...lista('zzqfirst'), nomeArquivo: 'zzqa.pdf', origem: 'legado' }])
+      .mockResolvedValueOnce([{ ...list('zzqfirst'), fileName: 'zzqa.pdf', origin: 'legado' }])
       .mockResolvedValueOnce([
-        { ...lista('zzqsecond'), nomeArquivo: 'zzqb.pdf', origem: 'texto-livre' },
+        { ...list('zzqsecond'), fileName: 'zzqb.pdf', origin: 'texto-livre' },
       ])
       .mockResolvedValueOnce([
         {
@@ -316,23 +316,23 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
             texto: 'zzqalpha zzqbeta.',
             revisao: createReview({ intervaloDias: 1 }),
           }),
-          nomeArquivo: 'zzqc.pdf',
+          fileName: 'zzqc.pdf',
         },
       ])
       .mockRejectedValueOnce(new Error('"zzqd.json" não é um JSON válido.'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    await tela.abrir(['a', 'b', 'c', 'd'].map((n) => new File([''], `zzq${n}.pdf`)));
-    expect(semTraducao()).toEqual([]);
-    clicar('[data-combinar-pdf]');
-    expect(semTraducao()).toEqual([]);
+    await screen.open(['a', 'b', 'c', 'd'].map((n) => new File([''], `zzq${n}.pdf`)));
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-combinar-pdf]');
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test.each([
     ['palavras', { tipo: 'palavras', idioma: 'fr-FR', itens: ['zzqalpha'] }],
     ['diálogo', { tipo: 'texto', idioma: 'en-US', texto: 'Zzqa: zzqalpha.\nZzqb: zzqbeta.' }],
-  ])('diálogo de MP3: %s', (_, conteudo) => {
-    openMp3Export({ titulo: 'zzqtitle', ...conteudo });
-    expect(semTraducao()).toEqual([]);
+  ])('diálogo de MP3: %s', (_, content) => {
+    openMp3Export({ titulo: 'zzqtitle', ...content });
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test.each([
@@ -389,43 +389,43 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     'Para revisar (1)',
     'Entendi (1)',
     'Estudadas (3)',
-  ])('mensagem montada em tempo de execução: %s', (mensagem) => {
-    const aviso = document.createElement('p');
-    aviso.textContent = mensagem;
-    document.body.append(aviso);
-    expect(semTraducao()).toEqual([]);
+  ])('mensagem montada em tempo de execução: %s', (message) => {
+    const notice = document.createElement('p');
+    notice.textContent = message;
+    document.body.append(notice);
+    expect(withoutTranslation()).toEqual([]);
   });
 
   test('o conteúdo do usuário não é traduzido, mesmo quando coincide com um rótulo', () => {
-    montar(
+    build(
       new StudyScreen('palavras', {
         itens: ['zzqalpha', 'zzqbeta'],
         significados: ['Cancelar', 'Salvar'],
       })
     );
-    marcar('#cfgQuiz');
-    clicar('#btnIniciar');
+    mark('#cfgQuiz');
+    click('#btnIniciar');
     applyUiLanguage('en-US');
-    const opcoes = [...document.querySelectorAll('[data-quiz-opcao]')].map((o) =>
+    const options = [...document.querySelectorAll('[data-quiz-opcao]')].map((o) =>
       o.textContent.trim()
     );
     applyUiLanguage('pt-BR');
-    expect(opcoes.sort()).toEqual(['Cancelar', 'Salvar']);
+    expect(options.sort()).toEqual(['Cancelar', 'Salvar']);
   });
 
   test('a instrução do cartão acompanha a troca de idioma durante a sessão', () => {
-    montar(new StudyScreen('frases', { itens: ['zzqalpha.'] }));
-    marcar('#cfgEscutaAtiva');
-    clicar('#btnIniciar');
+    build(new StudyScreen('frases', { itens: ['zzqalpha.'] }));
+    mark('#cfgEscutaAtiva');
+    click('#btnIniciar');
     applyUiLanguage('en-US');
-    const emIngles = $('#flashcardTexto').textContent;
+    const inEnglish = $('#flashcardTexto').textContent;
     applyUiLanguage('pt-BR');
-    expect(emIngles).toBe(translate('Ouça a frase e tente compreendê-la.', 'en-US'));
+    expect(inEnglish).toBe(translate('Ouça a frase e tente compreendê-la.', 'en-US'));
     expect($('#flashcardTexto').textContent).toBe('Ouça a frase e tente compreendê-la.');
   });
 
   test('diálogo de confirmação', () => {
-    confirmDialog({ titulo: 'Exportar PDF combinado', mensagem: '', confirmar: 'Gerar PDF' });
-    expect(semTraducao()).toEqual([]);
+    confirmDialog({ titulo: 'Exportar PDF combinado', message: '', confirmDialog: 'Gerar PDF' });
+    expect(withoutTranslation()).toEqual([]);
   });
 });

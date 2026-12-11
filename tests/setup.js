@@ -12,5 +12,5 @@ if (!globalThis.crypto?.subtle) {
   });
 }
 
-// Toda tela montada por `montarTela` é desmontada no fim do teste.
+// Toda tela montada por `mountScreen` é desmontada no fim do teste.
 afterEach(() => unmountScreens());

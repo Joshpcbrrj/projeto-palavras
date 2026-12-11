@@ -6,47 +6,44 @@
 import { settings } from '../services/settings.js';
 import { translate } from '../services/i18n.js';
 
-const CORES_BARRA = { light: '#6d28d9', dark: '#0f172a' };
+const BAR_COLORS = { light: '#6d28d9', dark: '#0f172a' };
 
-function temaDoSistema() {
+function systemTheme() {
   return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function currentTheme() {
-  return settings.get('tema') || temaDoSistema();
+  return settings.get('tema') || systemTheme();
 }
 
-function aplicar(tema) {
-  document.documentElement.dataset.theme = tema;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CORES_BARRA[tema]);
-  const botao = document.getElementById('btnTema');
-  if (botao) {
-    const escuro = tema === 'dark';
-    botao.setAttribute('aria-pressed', String(escuro));
-    botao.setAttribute(
-      'aria-label',
-      translate(escuro ? 'Ativar modo claro' : 'Ativar modo escuro')
-    );
-    botao.title = escuro ? 'Modo claro' : 'Modo escuro';
+function apply(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLORS[theme]);
+  const button = document.getElementById('btnTema');
+  if (button) {
+    const dark = theme === 'dark';
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', translate(dark ? 'Ativar modo claro' : 'Ativar modo escuro'));
+    button.title = dark ? 'Modo claro' : 'Modo escuro';
   }
 }
 
 /** Define o tema ('light', 'dark' ou null para seguir o sistema). */
-export function applyChosenTheme(tema) {
-  settings.set('tema', tema === 'light' || tema === 'dark' ? tema : null);
-  aplicar(currentTheme());
+export function applyChosenTheme(theme) {
+  settings.set('tema', theme === 'light' || theme === 'dark' ? theme : null);
+  apply(currentTheme());
 }
 
 export function toggleTheme() {
-  const novo = currentTheme() === 'dark' ? 'light' : 'dark';
-  settings.set('tema', novo);
-  aplicar(novo);
+  const newOne = currentTheme() === 'dark' ? 'light' : 'dark';
+  settings.set('tema', newOne);
+  apply(newOne);
 }
 
 export function initTheme() {
-  aplicar(currentTheme());
+  apply(currentTheme());
   globalThis.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
-    if (!settings.get('tema')) aplicar(temaDoSistema());
+    if (!settings.get('tema')) apply(systemTheme());
   });
   document.getElementById('btnTema')?.addEventListener('click', toggleTheme);
 }

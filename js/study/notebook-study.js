@@ -2,14 +2,14 @@
  * Painel de estudo do Caderno (fase P9b): cálculos puros sobre o histórico de estudo e
  * as datas de revisão das lições.
  *
- * Todas as funções recebem um Caderno já validado (`validarCaderno`) e, quando dependem
+ * Todas as funções recebem um Caderno já validado (`validateNotebook`) e, quando dependem
  * do dia, a data `hoje`, para serem testáveis. No PDF e no EPUB, `hoje` é a data de
  * geração do arquivo; no app, a data do aparelho. Nada é salvo no site: a sequência
  * existe só dentro do arquivo que a pessoa baixa.
  *
- * `situacaoRevisoes` é a única classificação das revisões do app (atrasadas, para hoje e
- * futuras): o sumário com datas (`marcasRevisao`, P9c), a revisão e o Gerenciar a
- * reutilizam. `calendarioEstudo` (P9c) monta as últimas semanas a partir de `diasEstudo`.
+ * `reviewSummary` é a única classificação das revisões do app (atrasadas, para hoje e
+ * futuras): o sumário com datas (`reviewMarks`, P9c), a revisão e o Gerenciar a
+ * reutilizam. `studyCalendar` (P9c) monta as últimas semanas a partir de `diasEstudo`.
  */
 
 import { isoDate, parseDate, addDays } from '../core/utils.js';
@@ -30,7 +30,7 @@ export const STUDY_EVENTS = Object.freeze({
   licaoEditada: 'licaoEditada',
 });
 
-const AVISOS_PENDENTES = {
+const PENDING_NOTICES = {
   [STUDY_EVENTS.licaoNova]: {
     um: 'Lição nova adicionada, mas falta revisar 1 lição',
     varios: 'Lição nova adicionada, mas falta revisar {n} lições',
@@ -41,19 +41,19 @@ const AVISOS_PENDENTES = {
   },
 };
 
-const diaAnterior = (dia) => isoDate(addDays(parseDate(dia), -1));
+const previousDay = (day) => isoDate(addDays(parseDate(day), -1));
 
 /** Dias de estudo até `hoje` (um dia futuro, de relógio adiantado, não conta na sequência). */
-const diasAte = (caderno, hoje) => {
-  const limite = isoDate(hoje);
-  return caderno.diasEstudo.filter((dia) => dia <= limite);
+const daysUntil = (notebook, today) => {
+  const limit = isoDate(today);
+  return notebook.diasEstudo.filter((day) => day <= limit);
 };
 
 /** Tamanho do trecho de dias consecutivos que termina no índice `fim`. */
-function trechoAte(dias, fim) {
-  let tamanho = 1;
-  for (let i = fim; i > 0 && diaAnterior(dias[i]) === dias[i - 1]; i--) tamanho++;
-  return tamanho;
+function passageUntil(days, end) {
+  let size = 1;
+  for (let i = end; i > 0 && previousDay(days[i]) === days[i - 1]; i--) size++;
+  return size;
 }
 
 /**
@@ -61,29 +61,29 @@ function trechoAte(dias, fim) {
  * sem estudo (anteontem como último dia) zera a sequência.
  * @returns {number}
  */
-export function currentStreak(caderno, { hoje = new Date() } = {}) {
-  const dias = diasAte(caderno, hoje);
-  const ultimo = dias.at(-1);
-  const dia = isoDate(hoje);
-  if (!ultimo || (ultimo !== dia && ultimo !== diaAnterior(dia))) return 0;
-  return trechoAte(dias, dias.length - 1);
+export function currentStreak(notebook, { hoje: today = new Date() } = {}) {
+  const days = daysUntil(notebook, today);
+  const last = days.at(-1);
+  const day = isoDate(today);
+  if (!last || (last !== day && last !== previousDay(day))) return 0;
+  return passageUntil(days, days.length - 1);
 }
 
 /** Maior sequência de dias consecutivos de estudo do histórico. */
-export function longestStreak(caderno) {
-  const dias = caderno.diasEstudo;
-  let recorde = 0;
-  let atual = 0;
-  dias.forEach((dia, i) => {
-    atual = i > 0 && diaAnterior(dia) === dias[i - 1] ? atual + 1 : 1;
-    recorde = Math.max(recorde, atual);
+export function longestStreak(notebook) {
+  const days = notebook.diasEstudo;
+  let longest = 0;
+  let current = 0;
+  days.forEach((day, i) => {
+    current = i > 0 && previousDay(day) === days[i - 1] ? current + 1 : 1;
+    longest = Math.max(longest, current);
   });
-  return recorde;
+  return longest;
 }
 
 /** Total de dias de estudo guardados no histórico. */
-export function totalStudyDays(caderno) {
-  return caderno.diasEstudo.length;
+export function totalStudyDays(notebook) {
+  return notebook.diasEstudo.length;
 }
 
 /**
@@ -91,50 +91,50 @@ export function totalStudyDays(caderno) {
  * "Estudo interrompido em <data>". Com a sequência ativa, `null`.
  * @returns {string|null} `AAAA-MM-DD`
  */
-export function streakBrokenOn(caderno, { hoje = new Date() } = {}) {
-  if (currentStreak(caderno, { hoje })) return null;
-  return diasAte(caderno, hoje).at(-1) ?? null;
+export function streakBrokenOn(notebook, { hoje: today = new Date() } = {}) {
+  if (currentStreak(notebook, { hoje: today })) return null;
+  return daysUntil(notebook, today).at(-1) ?? null;
 }
 
 /**
  * Classifica a data de revisão de uma lição em relação a `hoje`.
  * @returns {'atrasada'|'hoje'|'futura'}
  */
-export function classifyReview(dataRevisao, { hoje = new Date() } = {}) {
-  const dia = isoDate(hoje);
-  if (dataRevisao < dia) return 'atrasada';
-  return dataRevisao === dia ? 'hoje' : 'futura';
+export function classifyReview(dataRevisao, { hoje: today = new Date() } = {}) {
+  const day = isoDate(today);
+  if (dataRevisao < day) return 'atrasada';
+  return dataRevisao === day ? 'hoje' : 'futura';
 }
 
 /**
  * Situação das revisões: lições atrasadas (revisão antes de hoje), para hoje (igual) e
  * futuras (depois), na ordem do Caderno, e a próxima revisão futura.
- * @returns {{atrasadas: object[], paraHoje: object[], futuras: object[], proximaRevisao: string|null}}
+ * @returns {{atrasadas: object[], forToday: object[], futuras: object[], nextReview: string|null}}
  *   as listas trazem as próprias lições do Caderno
  */
-export function reviewSummary(caderno, { hoje = new Date() } = {}) {
-  const grupos = { atrasada: [], hoje: [], futura: [] };
-  for (const sessao of caderno.sessoes) {
-    grupos[classifyReview(sessao.dataRevisao, { hoje })].push(sessao);
+export function reviewSummary(notebook, { hoje: today = new Date() } = {}) {
+  const groups = { atrasada: [], hoje: [], futura: [] };
+  for (const session of notebook.sessoes) {
+    groups[classifyReview(session.dataRevisao, { hoje: today })].push(session);
   }
-  const proximaRevisao = grupos.futura.map((s) => s.dataRevisao).sort()[0] ?? null;
+  const nextReview = groups.futura.map((s) => s.dataRevisao).sort()[0] ?? null;
   return {
-    atrasadas: grupos.atrasada,
-    paraHoje: grupos.hoje,
-    futuras: grupos.futura,
-    proximaRevisao,
+    overdue: groups.atrasada,
+    forToday: groups.hoje,
+    future: groups.futura,
+    nextReview,
   };
 }
 
 /** Número de lições atrasadas ou para hoje. */
-export function pendingReviews(caderno, { hoje = new Date() } = {}) {
-  const { atrasadas, paraHoje } = reviewSummary(caderno, { hoje });
-  return atrasadas.length + paraHoje.length;
+export function pendingReviews(notebook, { hoje: today = new Date() } = {}) {
+  const { overdue, forToday } = reviewSummary(notebook, { hoje: today });
+  return overdue.length + forToday.length;
 }
 
 /** Se `hoje` está registrado como dia de estudo. */
-export function studiedToday(caderno, { hoje = new Date() } = {}) {
-  return caderno.diasEstudo.includes(isoDate(hoje));
+export function studiedToday(notebook, { hoje: today = new Date() } = {}) {
+  return notebook.diasEstudo.includes(isoDate(today));
 }
 
 /** Marcas de uma lição no sumário (P9c). */
@@ -146,19 +146,20 @@ export const REVIEW_MARKS = Object.freeze({
 
 /**
  * Marcas de cada lição no sumário, na data `hoje`: `atrasada` ou `hoje`, pela
- * classificação de `situacaoRevisoes`, e `pendente` nas atrasadas ou de hoje quando há
+ * classificação de `reviewSummary`, e `pendente` nas atrasadas ou de hoje quando há
  * dia de estudo registrado hoje sem revisão concluída hoje (o dia veio de uma lição nova
  * ou editada). Lições futuras ficam sem marca.
  * @returns {Map<string, string[]>} id da lição → marcas, na ordem de exibição
  */
-export function reviewMarks(caderno, { hoje = new Date() } = {}) {
-  const { atrasadas, paraHoje } = reviewSummary(caderno, { hoje });
-  const pendente = studiedToday(caderno, { hoje }) && caderno.ultimaRevisao !== isoDate(hoje);
-  const comPendente = (marca) => (pendente ? [marca, REVIEW_MARKS.pendente] : [marca]);
-  const marcas = new Map(caderno.sessoes.map((sessao) => [sessao.id, []]));
-  for (const sessao of atrasadas) marcas.set(sessao.id, comPendente(REVIEW_MARKS.atrasada));
-  for (const sessao of paraHoje) marcas.set(sessao.id, comPendente(REVIEW_MARKS.hoje));
-  return marcas;
+export function reviewMarks(notebook, { hoje: today = new Date() } = {}) {
+  const { overdue, forToday } = reviewSummary(notebook, { hoje: today });
+  const pending =
+    studiedToday(notebook, { hoje: today }) && notebook.ultimaRevisao !== isoDate(today);
+  const withPending = (mark) => (pending ? [mark, REVIEW_MARKS.pendente] : [mark]);
+  const marks = new Map(notebook.sessoes.map((session) => [session.id, []]));
+  for (const session of overdue) marks.set(session.id, withPending(REVIEW_MARKS.atrasada));
+  for (const session of forToday) marks.set(session.id, withPending(REVIEW_MARKS.hoje));
+  return marks;
 }
 
 /** Semanas do calendário de estudo no PDF, no EPUB e no app. */
@@ -184,67 +185,72 @@ export const FIRST_WEEKDAY = Object.freeze({
  * estudo; os dias depois de `hoje` saem como futuros e nunca como estudados.
  * @param {object} caderno Caderno validado
  * @param {{hoje?: Date, semanas?: number, idiomaInterface?: string}} [opcoes]
- * @returns {{inicio: string, fim: string, hoje: string, primeiroDiaSemana: number,
+ * @returns {{inicio: string, fim: string, hoje: string, firstWeekday: number,
  *   semanas: {data: string, estudou: boolean, hoje: boolean, futuro: boolean}[][]}}
  */
 export function studyCalendar(
-  caderno,
-  { hoje = new Date(), semanas = CALENDAR_WEEKS, idiomaInterface } = {}
+  notebook,
+  { hoje: today = new Date(), weeks = CALENDAR_WEEKS, idiomaInterface: uiLanguage } = {}
 ) {
-  const primeiroDiaSemana = FIRST_WEEKDAY[idiomaInterface] ?? 0;
-  const diaHoje = parseDate(isoDate(hoje));
-  const recuo = (diaHoje.getDay() - primeiroDiaSemana + 7) % 7;
-  const inicio = addDays(diaHoje, -recuo - 7 * (semanas - 1));
-  const estudados = new Set(caderno.diasEstudo);
-  const textoHoje = isoDate(diaHoje);
+  const firstWeekday = FIRST_WEEKDAY[uiLanguage] ?? 0;
+  const todayIso = parseDate(isoDate(today));
+  const indent = (todayIso.getDay() - firstWeekday + 7) % 7;
+  const start = addDays(todayIso, -indent - 7 * (weeks - 1));
+  const studied = new Set(notebook.diasEstudo);
+  const todayText = isoDate(todayIso);
 
-  const grade = Array.from({ length: semanas }, (_, s) =>
+  const grid = Array.from({ length: weeks }, (_, s) =>
     Array.from({ length: 7 }, (__, d) => {
-      const data = isoDate(addDays(inicio, s * 7 + d));
-      const futuro = data > textoHoje;
-      return { data, estudou: !futuro && estudados.has(data), hoje: data === textoHoje, futuro };
+      const date = isoDate(addDays(start, s * 7 + d));
+      const future = date > todayText;
+      return {
+        data: date,
+        estudou: !future && studied.has(date),
+        hoje: date === todayText,
+        futuro: future,
+      };
     })
   );
   return {
-    inicio: grade[0][0].data,
-    fim: grade.at(-1)[6].data,
-    hoje: textoHoje,
-    primeiroDiaSemana,
-    semanas: grade,
+    inicio: grid[0][0].data,
+    fim: grid.at(-1)[6].data,
+    hoje: todayText,
+    firstWeekday,
+    weeks: grid,
   };
 }
 
 /**
- * Status do Caderno em `hoje`, com um dos textos de `STATUS_CADERNO`: com ou sem estudo
+ * Status do Caderno em `hoje`, com um dos textos de `NOTEBOOK_STATUS`: com ou sem estudo
  * no dia, e com revisões atrasadas, para hoje ou nenhuma pendente. As atrasadas têm
  * prioridade sobre as de hoje.
  * @returns {string}
  */
-export function notebookStatus(caderno, { hoje = new Date() } = {}) {
-  const { atrasadas, paraHoje } = reviewSummary(caderno, { hoje });
-  const estudou = studiedToday(caderno, { hoje });
-  if (atrasadas.length) {
-    return estudou ? NOTEBOOK_STATUS.estudouComAtrasadas : NOTEBOOK_STATUS.semEstudoComAtrasadas;
+export function notebookStatus(notebook, { hoje: today = new Date() } = {}) {
+  const { overdue, forToday } = reviewSummary(notebook, { hoje: today });
+  const studied = studiedToday(notebook, { hoje: today });
+  if (overdue.length) {
+    return studied ? NOTEBOOK_STATUS.estudouComAtrasadas : NOTEBOOK_STATUS.semEstudoComAtrasadas;
   }
-  if (paraHoje.length) {
-    return estudou ? NOTEBOOK_STATUS.estudouComHoje : NOTEBOOK_STATUS.semEstudoComHoje;
+  if (forToday.length) {
+    return studied ? NOTEBOOK_STATUS.estudouComHoje : NOTEBOOK_STATUS.semEstudoComHoje;
   }
-  return estudou ? NOTEBOOK_STATUS.estudouSemPendentes : NOTEBOOK_STATUS.semEstudoSemPendentes;
+  return studied ? NOTEBOOK_STATUS.estudouSemPendentes : NOTEBOOK_STATUS.semEstudoSemPendentes;
 }
 
 /**
  * Aviso depois de acrescentar ou editar uma lição, quando ainda há lições atrasadas ou
  * para hoje (Prompts 12 e 13). Sem pendentes, `null`.
  * @param {object} caderno Caderno já com o dia registrado
- * @param {'licaoNova'|'licaoEditada'} evento um dos `EVENTOS_ESTUDO`
+ * @param {'licaoNova'|'licaoEditada'} evento um dos `STUDY_EVENTS`
  * @returns {string|null}
  */
-export function pendingReviewsNotice(caderno, evento, { hoje = new Date() } = {}) {
-  const textos = AVISOS_PENDENTES[evento];
-  if (!textos) throw new TypeError(`Evento de estudo desconhecido: ${evento}`);
-  const pendentes = pendingReviews(caderno, { hoje });
-  if (!pendentes) return null;
-  return pendentes === 1 ? textos.um : textos.varios.replace('{n}', String(pendentes));
+export function pendingReviewsNotice(notebook, event, { hoje: today = new Date() } = {}) {
+  const texts = PENDING_NOTICES[event];
+  if (!texts) throw new TypeError(`Evento de estudo desconhecido: ${event}`);
+  const pending = pendingReviews(notebook, { hoje: today });
+  if (!pending) return null;
+  return pending === 1 ? texts.um : texts.varios.replace('{n}', String(pending));
 }
 
 /**
@@ -252,17 +258,17 @@ export function pendingReviewsNotice(caderno, evento, { hoje = new Date() } = {}
  * incluídas, ou "Hoje não tem nada para revisar".
  * @returns {string}
  */
-export function todayReviewsMessage(caderno, { hoje = new Date() } = {}) {
-  const { atrasadas } = reviewSummary(caderno, { hoje });
-  const total = pendingReviews(caderno, { hoje });
+export function todayReviewsMessage(notebook, { hoje: today = new Date() } = {}) {
+  const { overdue } = reviewSummary(notebook, { hoje: today });
+  const total = pendingReviews(notebook, { hoje: today });
   if (!total) return 'Hoje não tem nada para revisar';
   if (total === 1) {
-    return atrasadas.length
+    return overdue.length
       ? 'Hoje você precisa revisar 1 lição, e ela está atrasada'
       : 'Hoje você precisa revisar 1 lição';
   }
-  if (!atrasadas.length) return `Hoje você precisa revisar ${total} lições`;
-  return atrasadas.length === 1
+  if (!overdue.length) return `Hoje você precisa revisar ${total} lições`;
+  return overdue.length === 1
     ? `Hoje você precisa revisar ${total} lições, 1 delas atrasada`
-    : `Hoje você precisa revisar ${total} lições, ${atrasadas.length} delas atrasadas`;
+    : `Hoje você precisa revisar ${total} lições, ${overdue.length} delas atrasadas`;
 }

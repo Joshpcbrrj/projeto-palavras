@@ -4,88 +4,88 @@
  * Cada tela é um objeto com `montar(raiz)` e, opcionalmente, `desmontar()`
  * (para parar áudio e timers). O botão "voltar" do navegador funciona normalmente.
  *
- * Uma tela também pode ter `podeSair()`, que devolve (ou resolve) `false` para
+ * Uma tela também pode ter `canLeave()`, que devolve (ou resolve) `false` para
  * impedir a saída por um link ou pelo botão "voltar" — por exemplo, quando há
  * progresso não salvo. A navegação feita pelo próprio app (`navegar`) não pergunta.
  */
 
-export function createRouter({ raiz, rotas, aoNavegar = () => {} }) {
-  let telaAtual = null;
-  let rotaAtual = null;
-  let rotaEmTroca = null;
-  let parametrosPendentes = null;
-  let ignorarProximo = false;
-  let navegacaoInterna = false;
-  let confirmandoSaida = false;
+export function createRouter({ root, routes, onNavigate = () => {} }) {
+  let currentScreen = null;
+  let currentRoute = null;
+  let routeChanging = null;
+  let pendingParams = null;
+  let ignoreNext = false;
+  let internalNavigation = false;
+  let confirmingLeave = false;
 
-  function lerRota() {
-    const rota = location.hash.replace(/^#\/?/, '').split('?')[0];
+  function readRoute() {
+    const route = location.hash.replace(/^#\/?/, '').split('?')[0];
     // Só as rotas do próprio objeto: `#/constructor` ou `#/toString` não chamam o protótipo.
-    return Object.hasOwn(rotas, rota) ? rota : '';
+    return Object.hasOwn(routes, route) ? route : '';
   }
 
-  function trocar(rota) {
-    rotaEmTroca = rota;
-    telaAtual?.desmontar?.();
-    const parametros = parametrosPendentes || {};
-    parametrosPendentes = null;
-    rotaAtual = rota;
-    telaAtual = rotas[rota](parametros);
-    raiz.replaceChildren();
-    raiz.scrollIntoView?.({ block: 'start' });
+  function change(route) {
+    routeChanging = route;
+    currentScreen?.unmount?.();
+    const params = pendingParams || {};
+    pendingParams = null;
+    currentRoute = route;
+    currentScreen = routes[route](params);
+    root.replaceChildren();
+    root.scrollIntoView?.({ block: 'start' });
     window.scrollTo?.({ top: 0 });
-    telaAtual.montar(raiz);
-    aoNavegar(rota);
-    rotaEmTroca = null;
+    currentScreen.build(root);
+    onNavigate(route);
+    routeChanging = null;
   }
 
   window.addEventListener('hashchange', async () => {
-    if (ignorarProximo) {
-      ignorarProximo = false;
+    if (ignoreNext) {
+      ignoreNext = false;
       return;
     }
     // Ignora eventos repetidos para a rota já exibida ou que já está sendo aberta.
-    const rota = lerRota();
-    if (rota === rotaAtual || rota === rotaEmTroca) return;
-    const interna = navegacaoInterna;
-    navegacaoInterna = false;
-    if (!interna && telaAtual?.podeSair) {
-      if (confirmandoSaida) return;
-      confirmandoSaida = true;
-      let pode;
+    const route = readRoute();
+    if (route === currentRoute || route === routeChanging) return;
+    const internal = internalNavigation;
+    internalNavigation = false;
+    if (!internal && currentScreen?.canLeave) {
+      if (confirmingLeave) return;
+      confirmingLeave = true;
+      let can;
       try {
-        pode = await telaAtual.podeSair();
+        can = await currentScreen.canLeave();
       } finally {
-        confirmandoSaida = false;
+        confirmingLeave = false;
       }
-      if (!pode) {
+      if (!can) {
         // Volta o endereço para a tela atual, sem trocar de tela.
-        ignorarProximo = true;
-        location.hash = `#/${rotaAtual}`;
+        ignoreNext = true;
+        location.hash = `#/${currentRoute}`;
         return;
       }
     }
-    const destino = lerRota();
-    if (destino !== rotaAtual) trocar(destino);
+    const target = readRoute();
+    if (target !== currentRoute) change(target);
   });
 
   return {
     iniciar() {
-      return trocar(lerRota());
+      return change(readRoute());
     },
     /** Navega para uma rota, opcionalmente passando dados para a próxima tela. */
-    navegar(rota, parametros) {
-      parametrosPendentes = parametros || null;
-      const destino = `#/${rota}`;
-      if (location.hash === destino || (rota === '' && !location.hash)) {
-        trocar(rota);
+    navigate(route, params) {
+      pendingParams = params || null;
+      const target = `#/${route}`;
+      if (location.hash === target || (route === '' && !location.hash)) {
+        change(route);
       } else {
-        navegacaoInterna = true;
-        location.hash = destino;
+        internalNavigation = true;
+        location.hash = target;
       }
     },
-    get rotaAtual() {
-      return rotaAtual;
+    get currentRoute() {
+      return currentRoute;
     },
   };
 }

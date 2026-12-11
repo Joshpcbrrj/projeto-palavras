@@ -8,7 +8,7 @@
  */
 
 /** Palavras funcionais frequentes e próprias de cada idioma (sem as compartilhadas). */
-const FUNCIONAIS = {
+const FUNCTIONAL = {
   'pt-BR': `não você uma um os ele ela eles isso também muito mais com são foi pelo pela do da
     dos das ao às nos nas seu sua seus suas quando ou eu é já então ainda até depois num numa
     lhe há está estão sem pode ser ter tem nós meu minha`,
@@ -24,26 +24,26 @@ const FUNCIONAIS = {
     auch wird sind oder aber nach wenn noch bei kann`,
 };
 
-const LISTAS = Object.fromEntries(
-  Object.entries(FUNCIONAIS).map(([idioma, palavras]) => [
-    idioma,
-    new Set(palavras.split(/\s+/).filter(Boolean)),
+const LISTS = Object.fromEntries(
+  Object.entries(FUNCTIONAL).map(([language, words]) => [
+    language,
+    new Set(words.split(/\s+/).filter(Boolean)),
   ])
 );
 
 /** Escritas próprias, na ordem de verificação (o japonês mistura kanji com kana). */
-const ESCRITAS = [
+const SCRIPTS = [
   ['ja-JP', /[\p{Script=Hiragana}\p{Script=Katakana}]/gu],
   ['ko-KR', /\p{Script=Hangul}/gu],
   ['zh-CN', /\p{Script=Han}/gu],
   ['ru-RU', /\p{Script=Cyrillic}/gu],
 ];
 
-const AMOSTRA = 60000;
-const MINIMO_PALAVRAS = 20;
+const SAMPLE = 60000;
+const MIN_WORDS = 20;
 
-function contar(texto, regex) {
-  return (texto.match(regex) || []).length;
+function count(text, regex) {
+  return (text.match(regex) || []).length;
 }
 
 /**
@@ -51,26 +51,26 @@ function contar(texto, regex) {
  * @param {string} texto
  * @returns {string} código como 'pt-BR', 'en-US' ou ''
  */
-export function detectLanguage(texto) {
-  const amostra = String(texto || '').slice(0, AMOSTRA);
-  const letras = contar(amostra, /\p{L}/gu);
-  if (!letras) return '';
+export function detectLanguage(text) {
+  const sample = String(text || '').slice(0, SAMPLE);
+  const letters = count(sample, /\p{L}/gu);
+  if (!letters) return '';
 
-  for (const [idioma, regex] of ESCRITAS) {
-    if (contar(amostra, regex) / letras >= 0.2) return idioma;
+  for (const [language, regex] of SCRIPTS) {
+    if (count(sample, regex) / letters >= 0.2) return language;
   }
 
-  const palavras = amostra.toLowerCase().match(/\p{L}+/gu) || [];
-  if (palavras.length < MINIMO_PALAVRAS) return '';
-  const pontos = Object.entries(LISTAS)
-    .map(([idioma, lista]) => [idioma, palavras.filter((p) => lista.has(p)).length])
+  const words = sample.toLowerCase().match(/\p{L}+/gu) || [];
+  if (words.length < MIN_WORDS) return '';
+  const points = Object.entries(LISTS)
+    .map(([language, list]) => [language, words.filter((p) => list.has(p)).length])
     .sort((a, b) => b[1] - a[1]);
-  const [[melhor, acertos], [, segundo]] = pontos;
-  const claro = acertos / palavras.length >= 0.05 && acertos >= segundo * 1.5;
-  return claro ? melhor : '';
+  const [[best, hits], [, second]] = points;
+  const clear = hits / words.length >= 0.05 && hits >= second * 1.5;
+  return clear ? best : '';
 }
 
-const base = (codigo) => String(codigo || '').split('-')[0];
+const base = (code) => String(code || '').split('-')[0];
 
 /**
  * Junta o idioma declarado pelo arquivo com o detectado no texto.
@@ -78,8 +78,8 @@ const base = (codigo) => String(codigo || '').split('-')[0];
  * Idiomas diferentes: vale o detectado, pois a declaração costuma estar errada.
  * Sem detecção: vale o declarado.
  */
-export function combineLanguages(declarado, detectado) {
-  if (!detectado) return declarado || '';
-  if (declarado && base(declarado) === base(detectado)) return declarado;
-  return detectado;
+export function combineLanguages(declared, detected) {
+  if (!detected) return declared || '';
+  if (declared && base(declared) === base(detected)) return declared;
+  return detected;
 }

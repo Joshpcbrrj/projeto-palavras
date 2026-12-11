@@ -34,9 +34,9 @@ export const EDIT_MESSAGES = Object.freeze({
   traducaoNovos: 'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.',
 });
 
-const falhar = (chave, valores = null) => {
-  const mensagem = EDIT_MESSAGES[chave].replace('{n}', String(valores?.n));
-  throw new NotebookError(mensagem, chave, valores);
+const fail = (key, values = null) => {
+  const message = EDIT_MESSAGES[key].replace('{n}', String(values?.n));
+  throw new NotebookError(message, key, values);
 };
 
 /**
@@ -44,8 +44,8 @@ const falhar = (chave, valores = null) => {
  * minúsculas e sem os espaços das pontas; acentos diferenciam. A forma Unicode é
  * normalizada (NFC), para "é" composto e decomposto contarem como o mesmo texto.
  */
-export const itemKey = (texto) =>
-  String(texto ?? '')
+export const itemKey = (text) =>
+  String(text ?? '')
     .normalize('NFC')
     .trim()
     .toLowerCase();
@@ -59,28 +59,28 @@ export const sameItem = (a, b) => itemKey(a) === itemKey(b);
  * @param {string[]} novos itens a acrescentar
  * @returns {string[]}
  */
-export function repeatedItems(existentes, novos) {
-  const vistos = new Set(existentes.map(itemKey));
-  const repetidos = [];
-  for (const item of novos) {
-    const chave = itemKey(item);
-    if (vistos.has(chave)) repetidos.push(item);
-    vistos.add(chave);
+export function repeatedItems(existing, newOnes) {
+  const seen = new Set(existing.map(itemKey));
+  const repeated = [];
+  for (const item of newOnes) {
+    const key = itemKey(item);
+    if (seen.has(key)) repeated.push(item);
+    seen.add(key);
   }
-  return repetidos;
+  return repeated;
 }
 
 /** Linhas não vazias de um texto (um item ou uma tradução por linha). */
-export const filledLines = (texto) =>
-  String(texto ?? '')
+export const filledLines = (text) =>
+  String(text ?? '')
     .split(/\r?\n/)
-    .map((linha) => linha.trim())
+    .map((line) => line.trim())
     .filter(Boolean);
 
 /** Texto da lição com os parágrafos novos no fim, separados por uma linha em branco. */
-function textoComParagrafos(texto, paragrafos) {
-  const novos = String(paragrafos ?? '').trim();
-  return novos ? `${texto.trimEnd()}\n\n${novos}` : texto;
+function textWithParagraphs(text, paragraphs) {
+  const newOnes = String(paragraphs ?? '').trim();
+  return newOnes ? `${text.trimEnd()}\n\n${newOnes}` : text;
 }
 
 /**
@@ -89,35 +89,35 @@ function textoComParagrafos(texto, paragrafos) {
  * @param {object} conteudo pacote da lição de Texto
  * @param {string} paragrafos
  */
-export function newPassages(conteudo, paragrafos) {
-  const contar = (texto) => splitForReading(texto, { idioma: conteudo.idioma }).length;
-  return contar(textoComParagrafos(conteudo.texto, paragrafos)) - contar(conteudo.texto);
+export function newPassages(content, paragraphs) {
+  const count = (text) => splitForReading(text, { idioma: content.idioma }).length;
+  return count(textWithParagraphs(content.texto, paragraphs)) - count(content.texto);
 }
 
 /** Variante final da lição: a escolhida, se for do idioma-base do Caderno. */
-function varianteEditada(atual, escolhida, base) {
-  if (escolhida === undefined || escolhida === atual) return atual;
-  if (!LANGUAGES[escolhida] || baseLanguage(escolhida) !== base) {
+function editedVariant(current, chosen, base) {
+  if (chosen === undefined || chosen === current) return current;
+  if (!LANGUAGES[chosen] || baseLanguage(chosen) !== base) {
     throw new NotebookError(NOTEBOOK_MESSAGES.idiomaLicao, 'idiomaLicao');
   }
-  return escolhida;
+  return chosen;
 }
 
 /** Campos por item de uma lição de Palavras ou Frases, um registro por item. */
-function registrosDaLicao(conteudo) {
-  return conteudo.itens.map((item, i) => ({
+function lessonRecords(content) {
+  return content.itens.map((item, i) => ({
     item,
-    traducao: conteudo.traducao?.[i] ?? '',
-    contexto: conteudo.contextos?.[i] ?? '',
-    significado: conteudo.significados?.[i] ?? '',
-    nota: conteudo.notas?.[i] ?? '',
-    progresso: conteudo.progresso?.[i] ?? null,
-    favorito: conteudo.favoritos?.[i] ?? false,
+    traducao: content.traducao?.[i] ?? '',
+    contexto: content.contextos?.[i] ?? '',
+    significado: content.significados?.[i] ?? '',
+    nota: content.notas?.[i] ?? '',
+    progresso: content.progresso?.[i] ?? null,
+    favorito: content.favoritos?.[i] ?? false,
   }));
 }
 
 /** Item novo: sem progresso, sem tradução e fora dos favoritos. */
-const registroNovo = (item) => ({
+const newRegistration = (item) => ({
   item,
   traducao: '',
   contexto: '',
@@ -127,60 +127,60 @@ const registroNovo = (item) => ({
   favorito: false,
 });
 
-const CAMPOS_EDITAVEIS = ['significado', 'nota', 'contexto'];
+const EDITABLE_FIELDS = ['significado', 'nota', 'contexto'];
 
 /** Itens editados, removidos e acrescentados de uma lição de Palavras ou Frases. */
-function editarItens(conteudo, { campos = [], remover = [], acrescentar = [] }) {
-  const registros = registrosDaLicao(conteudo);
-  for (const { indice, ...valores } of campos) {
-    if (!registros[indice]) falhar('item');
-    for (const campo of CAMPOS_EDITAVEIS) {
-      if (valores[campo] === undefined) continue;
-      if (campo === 'contexto' && conteudo.tipo !== TYPES.PALAVRAS) falhar('modo');
-      registros[indice][campo] = String(valores[campo]).trim();
+function editItems(content, { campos: fields = [], remover: remove = [], acrescentar: add = [] }) {
+  const records = lessonRecords(content);
+  for (const { indice: index, ...values } of fields) {
+    if (!records[index]) fail('item');
+    for (const field of EDITABLE_FIELDS) {
+      if (values[field] === undefined) continue;
+      if (field === 'contexto' && content.tipo !== TYPES.WORDS) fail('modo');
+      records[index][field] = String(values[field]).trim();
     }
   }
-  const removidos = new Set(remover);
-  if ([...removidos].some((indice) => !registros[indice])) falhar('item');
-  const ficam = registros.filter((_, i) => !removidos.has(i));
+  const removed = new Set(remove);
+  if ([...removed].some((index) => !records[index])) fail('item');
+  const stay = records.filter((_, i) => !removed.has(i));
 
-  const novos = acrescentar.map((novo) => String(novo).trim()).filter(Boolean);
-  const repetidos = repeatedItems(
-    ficam.map((r) => r.item),
-    novos
+  const newOnes = add.map((newOne) => String(newOne).trim()).filter(Boolean);
+  const repeated = repeatedItems(
+    stay.map((r) => r.item),
+    newOnes
   );
-  if (repetidos.length) {
-    falhar(conteudo.tipo === TYPES.FRASES ? 'fraseRepetida' : 'palavraRepetida', { repetidos });
+  if (repeated.length) {
+    fail(content.tipo === TYPES.SENTENCES ? 'fraseRepetida' : 'palavraRepetida', { repeated });
   }
-  const todos = [...ficam, ...novos.map(registroNovo)];
-  if (!todos.length) falhar('licaoVazia');
+  const all = [...stay, ...newOnes.map(newRegistration)];
+  if (!all.length) fail('licaoVazia');
 
-  const lista = (campo) => todos.map((r) => r[campo]);
+  const list = (field) => all.map((r) => r[field]);
   return {
-    itens: lista('item'),
-    ...(Array.isArray(conteudo.traducao) ? { traducao: lista('traducao') } : {}),
-    contextos: lista('contexto'),
-    significados: lista('significado'),
-    notas: lista('nota'),
-    progresso: lista('progresso'),
-    favoritos: lista('favorito'),
+    itens: list('item'),
+    ...(Array.isArray(content.traducao) ? { traducao: list('traducao') } : {}),
+    contextos: list('contexto'),
+    significados: list('significado'),
+    notas: list('nota'),
+    progresso: list('progresso'),
+    favoritos: list('favorito'),
   };
 }
 
 /** Parágrafos novos no fim de uma lição de Texto, com a tradução dos trechos novos. */
-function editarTexto(conteudo, { paragrafos, traducaoParagrafos }) {
-  const texto = textoComParagrafos(conteudo.texto, paragrafos);
-  if (texto === conteudo.texto || !conteudo.traducaoAlinhada) return { texto };
-  const total = newPassages(conteudo, paragrafos);
-  const traducoes = filledLines(traducaoParagrafos);
-  if (traducoes.length !== total) falhar('traducaoNovos', { n: total });
-  return { texto, traducaoAlinhada: [...conteudo.traducaoAlinhada, ...traducoes] };
+function editText(content, { paragrafos: paragraphs, traducaoParagrafos: paragraphsTranslation }) {
+  const text = textWithParagraphs(content.texto, paragraphs);
+  if (text === content.texto || !content.traducaoAlinhada) return { texto: text };
+  const total = newPassages(content, paragraphs);
+  const translations = filledLines(paragraphsTranslation);
+  if (translations.length !== total) fail('traducaoNovos', { n: total });
+  return { texto: text, traducaoAlinhada: [...content.traducaoAlinhada, ...translations] };
 }
 
 /**
  * Edita uma lição do Caderno e devolve um Caderno novo, validado (P5d e P5e).
  * @param {object} caderno
- * @param {string} idLicao `id` da lição (item de `sessoes`)
+ * @param {string} lessonId `id` da lição (item de `sessoes`)
  * @param {object} edicao
  * @param {string} [edicao.variante] nova variante da lição (Decisão 22)
  * @param {{indice: number, significado?: string, nota?: string, contexto?: string}[]} [edicao.campos]
@@ -191,34 +191,39 @@ function editarTexto(conteudo, { paragrafos, traducaoParagrafos }) {
  * @param {string} [edicao.traducaoParagrafos] Texto com tradução alinhada: uma tradução
  *   por trecho novo, uma por linha
  * @param {{hoje?: Date}} [opcoes]
- * @throws {ErroCaderno}
+ * @throws {NotebookError}
  */
-export function editLesson(caderno, idLicao, edicao = {}, { hoje = new Date() } = {}) {
-  const atual = validateNotebook(caderno);
-  const posicao = atual.sessoes.findIndex((sessao) => sessao.id === idLicao);
-  if (posicao < 0) falhar('semLicao');
-  const sessao = atual.sessoes[posicao];
-  const { conteudo } = sessao;
-  const ehTexto = sessao.modo === TYPES.TEXTO;
-  const pedeItens = ['campos', 'remover', 'acrescentar'].some((c) => edicao[c]?.length);
-  if ((ehTexto && pedeItens) || (!ehTexto && edicao.paragrafos?.trim())) falhar('modo');
+export function editLesson(notebook, lessonId, edit = {}, { hoje: today = new Date() } = {}) {
+  const current = validateNotebook(notebook);
+  const position = current.sessoes.findIndex((session) => session.id === lessonId);
+  if (position < 0) fail('semLicao');
+  const session = current.sessoes[position];
+  const { conteudo: content } = session;
+  const isText = session.modo === TYPES.TEXT;
+  const asksForItems = ['campos', 'remover', 'acrescentar'].some((c) => edit[c]?.length);
+  if ((isText && asksForItems) || (!isText && edit.paragrafos?.trim())) fail('modo');
 
-  const idioma = varianteEditada(conteudo.idioma, edicao.variante, atual.idioma);
-  const novo = createPackage({
-    ...structuredClone(conteudo),
-    idioma,
-    idiomaOrigem: idioma,
-    ...(ehTexto ? editarTexto(conteudo, edicao) : editarItens(conteudo, edicao)),
+  const language = editedVariant(content.idioma, edit.variante, current.idioma);
+  const newOne = createPackage({
+    ...structuredClone(content),
+    idioma: language,
+    idiomaOrigem: language,
+    ...(isText ? editText(content, edit) : editItems(content, edit)),
     revisao: null,
   });
-  if (JSON.stringify(novo) === JSON.stringify(conteudo)) falhar('semMudanca');
+  if (JSON.stringify(newOne) === JSON.stringify(content)) fail('semMudanca');
 
-  const sessoes = atual.sessoes.map((s, i) =>
-    i === posicao ? { ...sessao, conteudo: { ...novo, revisao: null } } : s
+  const lessons = current.sessoes.map((s, i) =>
+    i === position ? { ...session, conteudo: { ...newOne, revisao: null } } : s
   );
-  // Versão nova e dia de estudo; `registrarDiaEstudo` valida o Caderno inteiro.
+  // Versão nova e dia de estudo; `recordStudyDay` valida o Caderno inteiro.
   return recordStudyDay(
-    { ...atual, versaoConteudo: atual.versaoConteudo + 1, dataAtualizacao: isoDate(hoje), sessoes },
-    { hoje }
+    {
+      ...current,
+      versaoConteudo: current.versaoConteudo + 1,
+      dataAtualizacao: isoDate(today),
+      sessoes: lessons,
+    },
+    { hoje: today }
   );
 }

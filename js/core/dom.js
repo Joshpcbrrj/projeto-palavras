@@ -6,48 +6,48 @@
  */
 
 class SafeHtml {
-  constructor(valor) {
-    this.valor = valor;
+  constructor(value) {
+    this.value = value;
   }
 
   toString() {
-    return this.valor;
+    return this.value;
   }
 }
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
-export function escapeHtml(valor) {
-  return String(valor ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
+export function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
 }
 
-function serializar(valor) {
-  if (valor === null || valor === undefined || valor === false) return '';
-  if (valor instanceof SafeHtml) return valor.valor;
-  if (Array.isArray(valor)) return valor.map(serializar).join('');
-  return escapeHtml(valor);
+function serialize(value) {
+  if (value === null || value === undefined || value === false) return '';
+  if (value instanceof SafeHtml) return value.value;
+  if (Array.isArray(value)) return value.map(serialize).join('');
+  return escapeHtml(value);
 }
 
-export function html(strings, ...valores) {
-  let saida = strings[0];
-  for (let i = 0; i < valores.length; i++) {
-    saida += serializar(valores[i]) + strings[i + 1];
+export function html(strings, ...values) {
+  let output = strings[0];
+  for (let i = 0; i < values.length; i++) {
+    output += serialize(values[i]) + strings[i + 1];
   }
-  return new SafeHtml(saida);
+  return new SafeHtml(output);
 }
 
 /** Substitui o conteúdo de um elemento por um template `html`. */
-export function render(elemento, conteudo) {
-  elemento.innerHTML = String(conteudo);
-  return elemento;
+export function render(element, content) {
+  element.innerHTML = String(content);
+  return element;
 }
 
-export function $(seletor, raiz = document) {
-  return raiz.querySelector(seletor);
+export function $(selector, root = document) {
+  return root.querySelector(selector);
 }
 
-export function $$(seletor, raiz = document) {
-  return Array.from(raiz.querySelectorAll(seletor));
+export function $$(selector, root = document) {
+  return Array.from(root.querySelectorAll(selector));
 }
 
 /**
@@ -55,77 +55,74 @@ export function $$(seletor, raiz = document) {
  * Útil para limpar eventos globais (teclado, etc.) quando a tela é desmontada.
  */
 export function createEventScope() {
-  const remocoes = [];
+  const removals = [];
   return {
-    on(alvo, evento, handler, opcoes) {
-      if (!alvo) return;
-      alvo.addEventListener(evento, handler, opcoes);
-      remocoes.push(() => alvo.removeEventListener(evento, handler, opcoes));
+    on(target, event, handler, options) {
+      if (!target) return;
+      target.addEventListener(event, handler, options);
+      removals.push(() => target.removeEventListener(event, handler, options));
     },
-    limpar() {
-      while (remocoes.length) remocoes.pop()();
+    clear() {
+      while (removals.length) removals.pop()();
     },
   };
 }
 
 /** Baixa um Blob como arquivo. */
-export function downloadFile(blob, nomeArquivo) {
+export function downloadFile(blob, fileName) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = nomeArquivo;
+  link.download = fileName;
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function lerComFileReader(arquivo, metodo) {
+function readWithFileReader(file, method) {
   return new Promise((resolve, reject) => {
-    const leitor = new FileReader();
-    leitor.onload = () => resolve(leitor.result);
-    leitor.onerror = () =>
-      reject(leitor.error || new Error(`Não foi possível ler ${arquivo.name}.`));
-    leitor[metodo](arquivo);
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error(`Não foi possível ler ${file.name}.`));
+    reader[method](file);
   });
 }
 
 /** Lê um arquivo como texto (com alternativa para navegadores sem Blob.text()). */
-export function readFileText(arquivo) {
-  return typeof arquivo.text === 'function'
-    ? arquivo.text()
-    : lerComFileReader(arquivo, 'readAsText');
+export function readFileText(file) {
+  return typeof file.text === 'function' ? file.text() : readWithFileReader(file, 'readAsText');
 }
 
 /** Lê um arquivo como ArrayBuffer (com alternativa para navegadores antigos). */
-export function readFileBytes(arquivo) {
-  return typeof arquivo.arrayBuffer === 'function'
-    ? arquivo.arrayBuffer()
-    : lerComFileReader(arquivo, 'readAsArrayBuffer');
+export function readFileBytes(file) {
+  return typeof file.arrayBuffer === 'function'
+    ? file.arrayBuffer()
+    : readWithFileReader(file, 'readAsArrayBuffer');
 }
 
 /**
  * Carrega um script clássico (UMD) uma única vez. Com `integridade` (hash SRI), o navegador
  * só executa o arquivo se o conteúdo for exatamente o esperado.
  */
-const scriptsCarregados = new Map();
-export function loadScript(src, integridade) {
-  if (!scriptsCarregados.has(src)) {
-    const promessa = new Promise((resolve, reject) => {
+const loadedScripts = new Map();
+export function loadScript(src, integrity) {
+  if (!loadedScripts.has(src)) {
+    const promise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src;
       script.async = true;
       script.crossOrigin = 'anonymous';
-      if (integridade) script.setAttribute('integrity', integridade);
+      if (integrity) script.setAttribute('integrity', integrity);
       script.onload = () => resolve();
       script.onerror = () => {
-        scriptsCarregados.delete(src);
+        loadedScripts.delete(src);
         script.remove();
         reject(new Error(`Não foi possível carregar ${src}. Verifique sua conexão.`));
       };
       document.head.appendChild(script);
     });
-    scriptsCarregados.set(src, promessa);
+    loadedScripts.set(src, promise);
   }
-  return scriptsCarregados.get(src);
+  return loadedScripts.get(src);
 }

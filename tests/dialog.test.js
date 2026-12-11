@@ -12,8 +12,8 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
-  HTMLDialogElement.prototype.close = function (valor = '') {
-    this.returnValue = valor;
+  HTMLDialogElement.prototype.close = function (value = '') {
+    this.returnValue = value;
     this.open = false;
     this.dispatchEvent(new Event('close'));
   };
@@ -36,61 +36,61 @@ afterEach(() => {
 
 describe('diálogos acessíveis', () => {
   test('mostra mensagem, foca a ação principal e resolve com o valor escolhido', async () => {
-    const resultado = choose({
+    const result = choose({
       titulo: 'Remover arquivo?',
-      mensagem: 'Esta ação remove o arquivo da lista atual.',
-      botoes: [
-        { valor: 'nao', rotulo: 'Cancelar' },
-        { valor: 'sim', rotulo: 'Remover', estilo: 'perigo' },
+      message: 'Esta ação remove o arquivo da lista atual.',
+      buttons: [
+        { value: 'nao', label: 'Cancelar' },
+        { value: 'sim', label: 'Remover', style: 'perigo' },
       ],
     });
 
-    const dialogo = document.querySelector('dialog');
-    const principal = dialogo.querySelector('.btn--perigo');
-    expect(dialogo.open).toBe(true);
-    expect(dialogo.querySelector('.dialogo__mensagem').textContent).toContain('lista atual');
-    expect(document.activeElement).toBe(principal);
+    const dialog = document.querySelector('dialog');
+    const main = dialog.querySelector('.btn--perigo');
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('.dialogo__mensagem').textContent).toContain('lista atual');
+    expect(document.activeElement).toBe(main);
 
-    dialogo.close('sim');
-    await expect(resultado).resolves.toBe('sim');
+    dialog.close('sim');
+    await expect(result).resolves.toBe('sim');
     expect(document.querySelector('dialog')).toBeNull();
   });
 
   test('usa abertura compatível e fecha ao clicar no fundo ou cancelar', async () => {
     delete HTMLDialogElement.prototype.showModal;
-    const resultado = choose({
+    const result = choose({
       titulo: 'Escolha',
-      botoes: [{ valor: 'ok', rotulo: 'OK' }],
+      buttons: [{ value: 'ok', label: 'OK' }],
     });
-    const dialogo = document.querySelector('dialog');
-    expect(dialogo.hasAttribute('open')).toBe(true);
+    const dialog = document.querySelector('dialog');
+    expect(dialog.hasAttribute('open')).toBe(true);
 
-    dialogo.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await expect(resultado).resolves.toBeNull();
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await expect(result).resolves.toBeNull();
 
-    const cancelado = choose({
+    const canceled = choose({
       titulo: 'Outra escolha',
-      botoes: [{ valor: 'ok', rotulo: 'OK' }],
+      buttons: [{ value: 'ok', label: 'OK' }],
     });
-    const segundoDialogo = document.querySelector('dialog');
-    segundoDialogo.dispatchEvent(new Event('cancel'));
-    segundoDialogo.close();
-    await expect(cancelado).resolves.toBeNull();
+    const secondDialog = document.querySelector('dialog');
+    secondDialog.dispatchEvent(new Event('cancel'));
+    secondDialog.close();
+    await expect(canceled).resolves.toBeNull();
   });
 
   test('confirmar retorna true apenas para a ação afirmativa', async () => {
-    const afirmado = confirmDialog({ titulo: 'Continuar?' });
+    const asserted = confirmDialog({ titulo: 'Continuar?' });
     document.querySelector('dialog').close('sim');
-    await expect(afirmado).resolves.toBe(true);
+    await expect(asserted).resolves.toBe(true);
 
-    const negado = confirmDialog({ titulo: 'Continuar?' });
+    const denied = confirmDialog({ titulo: 'Continuar?' });
     document.querySelector('dialog').close('nao');
-    await expect(negado).resolves.toBe(false);
+    await expect(denied).resolves.toBe(false);
   });
 
   test('título e mensagem rotulam o diálogo com ids únicos', () => {
-    choose({ titulo: 'Primeiro', mensagem: 'Texto do primeiro', botoes: [] });
-    choose({ titulo: 'Segundo', botoes: [] });
+    choose({ titulo: 'Primeiro', message: 'Texto do primeiro', buttons: [] });
+    choose({ titulo: 'Segundo', buttons: [] });
     const [a, b] = document.querySelectorAll('dialog');
     const idA = a.getAttribute('aria-labelledby');
     expect(idA).not.toBe(b.getAttribute('aria-labelledby'));
@@ -102,98 +102,98 @@ describe('diálogos acessíveis', () => {
   });
 
   test('ao fechar, o foco volta para quem abriu o diálogo', async () => {
-    const botao = document.createElement('button');
-    document.body.appendChild(botao);
-    botao.focus();
-    const resposta = confirmDialog({ titulo: 'Continuar?' });
-    expect(document.activeElement).not.toBe(botao);
+    const button = document.createElement('button');
+    document.body.appendChild(button);
+    button.focus();
+    const answer = confirmDialog({ titulo: 'Continuar?' });
+    expect(document.activeElement).not.toBe(button);
     document.querySelector('dialog').close('sim');
-    await resposta;
-    expect(document.activeElement).toBe(botao);
+    await answer;
+    expect(document.activeElement).toBe(button);
   });
 });
 
-describe('abrirDialogo: conteúdo próprio', () => {
-  const corpo = html`<label class="campo"><input id="campoNome" /></label>
+describe('openDialog: conteúdo próprio', () => {
+  const body = html`<label class="campo"><input id="campoNome" /></label>
     <div class="dialogo__acoes">
       <button type="button" class="btn btn--fantasma" data-fechar>Cancelar</button>
       <button type="button" class="btn btn--primario" id="salvar">Salvar</button>
     </div>`;
 
   test('foca o primeiro campo, liga os botões e fecha pelo data-fechar', async () => {
-    const aoFechar = vi.fn();
-    const ligar = vi.fn();
-    const { dialogo, fechado } = openDialog({
+    const onClose = vi.fn();
+    const bind = vi.fn();
+    const { dialogo: dialog, closed } = openDialog({
       titulo: 'Editar',
-      corpo,
-      largo: true,
-      ligar,
-      aoFechar,
+      body,
+      wide: true,
+      bind,
+      onClose,
     });
-    expect(dialogo.classList.contains('dialogo--largo')).toBe(true);
+    expect(dialog.classList.contains('dialogo--largo')).toBe(true);
     expect(document.activeElement.id).toBe('campoNome');
-    expect(ligar).toHaveBeenCalledWith(dialogo, expect.any(Function));
-    dialogo.querySelector('[data-fechar]').click();
-    await expect(fechado).resolves.toBeNull();
-    expect(aoFechar).toHaveBeenCalledTimes(1);
+    expect(bind).toHaveBeenCalledWith(dialog, expect.any(Function));
+    dialog.querySelector('[data-fechar]').click();
+    await expect(closed).resolves.toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(document.querySelector('dialog')).toBeNull();
   });
 
   test('Esc (cancel) fecha; clicar no fundo não fecha', async () => {
-    const { dialogo, fechado } = openDialog({ titulo: 'Editar', corpo });
-    dialogo.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(dialogo.isConnected).toBe(true);
-    const cancelar = new Event('cancel', { cancelable: true });
-    dialogo.dispatchEvent(cancelar);
-    expect(cancelar.defaultPrevented).toBe(true);
-    await expect(fechado).resolves.toBeNull();
-    expect(dialogo.isConnected).toBe(false);
+    const { dialogo: dialog, closed } = openDialog({ titulo: 'Editar', body });
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(dialog.isConnected).toBe(true);
+    const cancel = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+    await expect(closed).resolves.toBeNull();
+    expect(dialog.isConnected).toBe(false);
   });
 
   test('fechar devolve um valor, e fechar de novo não faz nada', async () => {
-    const aoFechar = vi.fn();
-    const janela = openDialog({ titulo: 'X', corpo, aoFechar, idTitulo: 'tituloFixo' });
-    expect(janela.dialogo.getAttribute('aria-labelledby')).toBe('tituloFixo');
-    janela.fechar('pronto');
-    janela.fechar('outro');
-    await expect(janela.fechado).resolves.toBe('pronto');
-    expect(aoFechar).toHaveBeenCalledTimes(1);
+    const onClose = vi.fn();
+    const window = openDialog({ titulo: 'X', body, onClose, titleId: 'tituloFixo' });
+    expect(window.dialogo.getAttribute('aria-labelledby')).toBe('tituloFixo');
+    window.fechar('pronto');
+    window.fechar('outro');
+    await expect(window.closed).resolves.toBe('pronto');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   test('atualizar desenha o conteúdo de novo e liga os eventos outra vez', () => {
-    const ligar = vi.fn();
-    const janela = openDialog({
+    const bind = vi.fn();
+    const window = openDialog({
       titulo: 'Áudio',
-      mensagem: 'Antes',
-      corpo,
-      ligar,
-      foco: '#salvar',
+      message: 'Antes',
+      body,
+      bind,
+      focus: '#salvar',
     });
     expect(document.activeElement.id).toBe('salvar');
-    janela.atualizar({ mensagem: 'Depois' });
-    expect(janela.dialogo.querySelector('.dialogo__mensagem').textContent).toBe('Depois');
-    expect(janela.dialogo.querySelector('h2').textContent).toBe('Áudio');
-    expect(ligar).toHaveBeenCalledTimes(2);
+    window.update({ message: 'Depois' });
+    expect(window.dialogo.querySelector('.dialogo__mensagem').textContent).toBe('Depois');
+    expect(window.dialogo.querySelector('h2').textContent).toBe('Áudio');
+    expect(bind).toHaveBeenCalledTimes(2);
   });
 
   test('nenhum outro arquivo do app cria um <dialog>', () => {
-    const arquivos = readdirSync('js', { recursive: true }).filter((f) => f.endsWith('.js'));
-    const criam = arquivos.filter(
+    const files = readdirSync('js', { recursive: true }).filter((f) => f.endsWith('.js'));
+    const create = files.filter(
       (f) =>
         !f.replace(/\\/g, '/').endsWith('ui/dialog.js') &&
         /createElement\(['"]dialog['"]\)|showModal\(/.test(readFileSync(`js/${f}`, 'utf8'))
     );
-    expect(criam).toEqual([]);
+    expect(create).toEqual([]);
   });
 });
 
 describe('diálogos prontos', () => {
   test('aviso de saída sem salvar explica como guardar o progresso', async () => {
-    const resposta = confirmLeaveUnsaved();
-    const dialogo = document.querySelector('dialog');
-    expect(dialogo.textContent).toContain('Sair sem salvar o progresso?');
-    expect(dialogo.textContent).toContain('Salve o progresso (JSON)');
-    dialogo.close('nao');
-    await expect(resposta).resolves.toBe(false);
+    const answer = confirmLeaveUnsaved();
+    const dialog = document.querySelector('dialog');
+    expect(dialog.textContent).toContain('Sair sem salvar o progresso?');
+    expect(dialog.textContent).toContain('Salve o progresso (JSON)');
+    dialog.close('nao');
+    await expect(answer).resolves.toBe(false);
   });
 });

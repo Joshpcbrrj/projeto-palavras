@@ -7,9 +7,9 @@ import { Speaker } from './speaker.js';
 import { VoiceManager } from './voices.js';
 
 export const voices = new VoiceManager({
-  preferencias: {
-    getVoz: (idioma) => settings.getVoz(idioma),
-    setVoz: (idioma, uri) => settings.setVoz(idioma, uri),
+  preferences: {
+    getVoice: (language) => settings.getVoice(language),
+    setVoice: (language, uri) => settings.setVoice(language, uri),
   },
 });
 

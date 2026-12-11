@@ -26,27 +26,27 @@ import {
   mp3FileName,
 } from '../js/audio/export/index.js';
 
-let workerAnterior;
-const workersDeTeste = [];
+let previousWorker;
+const testWorkers = [];
 beforeEach(() => {
   _clearAudioCache();
-  workersDeTeste.length = 0;
-  workerAnterior = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
-  globalThis.Worker = class WorkerDeTeste {
+  testWorkers.length = 0;
+  previousWorker = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+  globalThis.Worker = class TestWorker {
     constructor() {
-      const cliente = this;
-      this.terminado = false;
-      workersDeTeste.push(this);
+      const client = this;
+      this.finished = false;
+      testWorkers.push(this);
       this.scope = {
         onmessage: null,
         postMessage: (data) => {
-          queueMicrotask(() => cliente.onmessage?.({ data }));
+          queueMicrotask(() => client.onmessage?.({ data }));
         },
       };
       startMp3Worker(this.scope, {
-        obterEncoderMp3: async () => Mp3Encoder,
+        getMp3Encoder: async () => Mp3Encoder,
         Mp3Builder,
-        prepararTrecho: prepareSegment,
+        prepareSegment: prepareSegment,
       });
     }
 
@@ -55,22 +55,22 @@ beforeEach(() => {
     }
 
     terminate() {
-      this.terminado = true;
+      this.finished = true;
     }
   };
 });
 
 afterEach(() => {
-  if (workerAnterior) Object.defineProperty(globalThis, 'Worker', workerAnterior);
+  if (previousWorker) Object.defineProperty(globalThis, 'Worker', previousWorker);
   else delete globalThis.Worker;
 });
 
 describe('planejamento do áudio', () => {
   test('separa falante e fala', () => {
-    expect(splitSpeaker('Anna: Hi, Ben!')).toEqual({ falante: 'Anna', fala: 'Hi, Ben!' });
+    expect(splitSpeaker('Anna: Hi, Ben!')).toEqual({ speaker: 'Anna', speech: 'Hi, Ben!' });
     expect(splitSpeaker('Just a sentence.')).toBeNull();
     expect(splitSpeaker(null)).toBeNull();
-    expect(splitSpeaker('Note: this is not')).toEqual({ falante: 'Note', fala: 'this is not' });
+    expect(splitSpeaker('Note: this is not')).toEqual({ speaker: 'Note', speech: 'this is not' });
   });
 
   test('reconhece diálogos (2+ falantes na maioria das linhas)', () => {
@@ -80,34 +80,34 @@ describe('planejamento do áudio', () => {
   });
 
   test('palavras: repete cada uma e usa pausa menor entre as repetições', () => {
-    const plano = planejarAudio(
+    const plan = planejarAudio(
       { tipo: 'palavras', itens: ['cat', 'dog'] },
-      { repeticoes: 2, pausaMs: 1500 }
+      { repeticoes: 2, pauseMs: 1500 }
     );
-    expect(plano).toEqual([
-      { texto: 'cat', voz: 0, pausaDepoisMs: 500 },
-      { texto: 'cat', voz: 0, pausaDepoisMs: 1500 },
-      { texto: 'dog', voz: 0, pausaDepoisMs: 500 },
-      { texto: 'dog', voz: 0, pausaDepoisMs: 1500 },
+    expect(plan).toEqual([
+      { texto: 'cat', voice: 0, pauseAfterMs: 500 },
+      { texto: 'cat', voice: 0, pauseAfterMs: 1500 },
+      { texto: 'dog', voice: 0, pauseAfterMs: 500 },
+      { texto: 'dog', voice: 0, pauseAfterMs: 1500 },
     ]);
   });
 
   test('numerar: fala o número de cada item, como na lista do PDF', () => {
-    const plano = planejarAudio(
+    const plan = planejarAudio(
       { tipo: 'palavras', itens: ['cat', '  ', 'dog'] },
-      { numerar: true, pausaMs: 900 }
+      { numbered: true, pauseMs: 900 }
     );
     // O número vai no mesmo trecho da 1ª leitura (uma chamada à voz a menos por item).
-    expect(plano.map((s) => s.texto)).toEqual(['Number 1. cat', 'Number 2. dog']);
+    expect(plan.map((s) => s.texto)).toEqual(['Number 1. cat', 'Number 2. dog']);
   });
 
   test('ordem aleatória agrupa repetições e mantém os números originais do PDF', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const plano = planejarAudio(
+    const plan = planejarAudio(
       { tipo: 'frases', itens: ['One.', 'Two.', 'Three.'] },
-      { aleatorio: true, repeticoes: 2, numerar: true }
+      { random: true, repeticoes: 2, numbered: true }
     );
-    expect(plano.map((s) => s.texto)).toEqual([
+    expect(plan.map((s) => s.texto)).toEqual([
       'Number 2. Two.',
       'Two.',
       'Number 3. Three.',
@@ -118,11 +118,11 @@ describe('planejamento do áudio', () => {
   });
 
   test('diálogo: uma voz por pessoa e sem ler o nome', () => {
-    const plano = planejarAudio({
+    const plan = planejarAudio({
       tipo: 'texto',
       texto: 'Anna: Hi!\nBen: Hello!\nAnna: How are you?',
     });
-    expect(plano.map((s) => [s.texto, s.voz])).toEqual([
+    expect(plan.map((s) => [s.texto, s.voice])).toEqual([
       ['Hi!', 0],
       ['Hello!', 1],
       ['How are you?', 0],
@@ -130,30 +130,30 @@ describe('planejamento do áudio', () => {
   });
 
   test('texto: agrupa frases do mesmo parágrafo; pausa maior entre parágrafos e após títulos', () => {
-    const plano = planejarAudio({
+    const plan = planejarAudio({
       tipo: 'texto',
       texto: 'History\n\nFirst sentence. Second one.\n\nNew paragraph.',
     });
-    expect(plano.map((s) => [s.texto, s.pausaDepoisMs])).toEqual([
+    expect(plan.map((s) => [s.texto, s.pauseAfterMs])).toEqual([
       ['History', 900],
       ['First sentence. Second one.', 750],
       ['New paragraph.', 300],
     ]);
-    expect(estimateDuration(plano)).toBeGreaterThan(2);
+    expect(estimateDuration(plan)).toBeGreaterThan(2);
   });
 
   test('diálogos ignoram linhas sem falante e shadowing alonga pausa entre frases', () => {
-    const dialogo = planejarAudio({
+    const dialog = planejarAudio({
       tipo: 'texto',
       texto: 'Anna: Hi.\n(door closes)\nBen: Hello.',
     });
-    expect(dialogo.map((trecho) => trecho.texto)).toEqual(['Hi.', 'Hello.']);
+    expect(dialog.map((passage) => passage.texto)).toEqual(['Hi.', 'Hello.']);
 
     const shadowing = planejarAudio(
       { tipo: 'texto', texto: 'Listen carefully. Repeat this.' },
-      { pausaShadowing: true, pausaMs: 1200 }
+      { shadowingPause: true, pauseMs: 1200 }
     );
-    expect(shadowing[0].pausaDepoisMs).toBe(1200);
+    expect(shadowing[0].pauseAfterMs).toBe(1200);
   });
 });
 
@@ -167,28 +167,28 @@ describe('MP3', () => {
   });
 
   test('normalizar deixa PCM vazio intacto e limita picos altos', () => {
-    const vazio = new Float32Array();
-    expect(normalizeLoudness(vazio)).toBe(vazio);
+    const empty = new Float32Array();
+    expect(normalizeLoudness(empty)).toBe(empty);
 
-    const limitado = normalizeLoudness(new Float32Array(24000).fill(0.9), {
-      alvoDb: 0,
-      maxGanhoDb: 20,
-      teto: 0.89,
+    const limited = normalizeLoudness(new Float32Array(24000).fill(0.9), {
+      targetDb: 0,
+      maxGainDb: 20,
+      ceiling: 0.89,
     });
-    expect(Math.max(...limitado)).toBeLessThan(0.89);
+    expect(Math.max(...limited)).toBeLessThan(0.89);
   });
 
   test('gera um arquivo MP3 válido com áudio e silêncio', async () => {
-    const mp3 = new Mp3Builder(Mp3Encoder, { taxa: 24000 });
-    const tom = new Float32Array(24000).map(
+    const mp3 = new Mp3Builder(Mp3Encoder, { rate: 24000 });
+    const tone = new Float32Array(24000).map(
       (_, i) => Math.sin((2 * Math.PI * 440 * i) / 24000) * 0.3
     );
-    mp3.adicionar(tom);
+    mp3.adicionar(tone);
     mp3.silencio(500);
     const blob = mp3.finalizar();
     const bytes = new Uint8Array(await blob.arrayBuffer());
     expect(blob.type).toBe('audio/mpeg');
-    expect(mp3.duracaoSegundos).toBeCloseTo(1.5, 2);
+    expect(mp3.durationSeconds).toBeCloseTo(1.5, 2);
     expect(bytes.length).toBeGreaterThan(5000);
     // Todo quadro MP3 começa com 11 bits de sincronização (0xFFE).
     expect(bytes[0]).toBe(0xff);
@@ -196,94 +196,94 @@ describe('MP3', () => {
   });
 
   test('gera e encerra o Worker e informa tempos locais por etapa', async () => {
-    const motor = {
+    const engine = {
       carregar: vi.fn(async () => {}),
-      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+      synthesize: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), rate: 24000 })),
     };
-    const resultado = await generateMp3(
+    const result = await generateMp3(
       { tipo: 'palavras', titulo: 'Local', itens: ['word'] },
-      { motor, vozes: ['af_heart'], pausaMs: 0 }
+      { motor: engine, vozes: ['af_heart'], pauseMs: 0 }
     );
 
-    expect(resultado.tempos).toEqual(
+    expect(result.pauses).toEqual(
       expect.objectContaining({
-        estadoModelo: 'frio',
-        carregamentoModeloMs: expect.any(Number),
-        sinteseMs: expect.any(Number),
-        posProcessamentoMs: expect.any(Number),
-        codificacaoMs: expect.any(Number),
+        modelState: 'frio',
+        modelLoadMs: expect.any(Number),
+        synthesisMs: expect.any(Number),
+        postProcessingMs: expect.any(Number),
+        encodingMs: expect.any(Number),
         totalMs: expect.any(Number),
       })
     );
-    expect(workersDeTeste).toHaveLength(1);
-    expect(workersDeTeste[0].terminado).toBe(true);
+    expect(testWorkers).toHaveLength(1);
+    expect(testWorkers[0].finished).toBe(true);
   });
 
   test('usa Date.now quando performance.now não está disponível', async () => {
     vi.stubGlobal('performance', undefined);
     try {
-      const resultado = await generateMp3(
+      const result = await generateMp3(
         { tipo: 'palavras', itens: ['clock'] },
         {
           motor: {
             carregar: async () => {},
-            sintetizar: async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 }),
+            synthesize: async () => ({ pcm: new Float32Array(2400).fill(0.1), rate: 24000 }),
           },
           vozes: ['af_heart'],
-          pausaMs: 0,
+          pauseMs: 0,
         }
       );
 
-      expect(resultado.tempos.totalMs).toEqual(expect.any(Number));
+      expect(result.pauses.totalMs).toEqual(expect.any(Number));
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
   test('marca modelo carregado e reutiliza a voz principal se faltar a voz secundária', async () => {
-    const motor = {
-      carregado: Promise.resolve(),
+    const engine = {
+      loaded: Promise.resolve(),
       carregar: async () => {},
-      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+      synthesize: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), rate: 24000 })),
     };
-    const resultado = await generateMp3(
+    const result = await generateMp3(
       { tipo: 'texto', texto: 'Anna: Hi.\nBen: Hello.' },
-      { motor, vozes: ['af_heart', ''], pausaMs: 0 }
+      { motor: engine, vozes: ['af_heart', ''], pauseMs: 0 }
     );
 
-    expect(motor.sintetizar.mock.calls.map(([, opcoes]) => opcoes.voz)).toEqual([
+    expect(engine.synthesize.mock.calls.map(([, options]) => options.voice)).toEqual([
       'af_heart',
       'af_heart',
     ]);
-    expect(resultado.tempos.estadoModelo).toBe('quente');
+    expect(result.pauses.modelState).toBe('quente');
   });
 
   test('avisa quando cada trecho fica pronto e respeita cancelamento entre trechos', async () => {
-    const controle = new AbortController();
-    const motor = {
+    const control = new AbortController();
+    const engine = {
       carregar: vi.fn(async () => {}),
-      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+      synthesize: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), rate: 24000 })),
     };
-    const aoTrecho = vi.fn(() => controle.abort());
+    const onPassage = vi.fn(() => control.abort());
 
     await expect(
       generateMp3(
         { tipo: 'palavras', itens: ['one', 'two'] },
-        { motor, vozes: ['af_heart'], pausaMs: 0, signal: controle.signal, aoTrecho }
+        { motor: engine, vozes: ['af_heart'], pauseMs: 0, signal: control.signal, onPassage }
       )
     ).rejects.toMatchObject({ name: 'AbortError' });
 
-    expect(aoTrecho).toHaveBeenCalledOnce();
-    expect(motor.sintetizar).toHaveBeenCalledOnce();
-    expect(workersDeTeste[0].terminado).toBe(true);
+    expect(onPassage).toHaveBeenCalledOnce();
+    expect(engine.synthesize).toHaveBeenCalledOnce();
+    expect(testWorkers[0].finished).toBe(true);
   });
 
   test('cancelar durante a síntese rejeita a exportação e encerra o Worker de codificação', async () => {
-    const controle = new AbortController();
-    const motor = {
+    const control = new AbortController();
+    const engine = {
       carregar: vi.fn(async () => {}),
-      sintetizar: vi.fn(
-        (_texto, { signal }) =>
+      synthesize: vi.fn(
+        (_text, { signal }) =>
           new Promise((_, reject) => {
             signal.addEventListener(
               'abort',
@@ -293,15 +293,15 @@ describe('MP3', () => {
           })
       ),
     };
-    const resultado = generateMp3(
+    const result = generateMp3(
       { tipo: 'palavras', itens: ['word'] },
-      { motor, vozes: ['af_heart'], signal: controle.signal }
+      { motor: engine, vozes: ['af_heart'], signal: control.signal }
     );
-    await vi.waitFor(() => expect(motor.sintetizar).toHaveBeenCalledOnce());
-    controle.abort();
+    await vi.waitFor(() => expect(engine.synthesize).toHaveBeenCalledOnce());
+    control.abort();
 
-    await expect(resultado).rejects.toMatchObject({ name: 'AbortError' });
-    expect(workersDeTeste[0].terminado).toBe(true);
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(testWorkers[0].finished).toBe(true);
   });
 
   test('adiciona tags ID3 com título, idioma e data de revisão ao MP3', async () => {
@@ -316,56 +316,56 @@ describe('MP3', () => {
       new Date(2026, 11, 1)
     );
     const bytes = new Uint8Array(await blob.arrayBuffer());
-    const contemUtf16 = (texto) => {
-      const esperado = new Uint8Array(2 + texto.length * 2);
-      esperado.set([0xff, 0xfe]);
-      for (let i = 0; i < texto.length; i++) {
-        esperado[2 + i * 2] = texto.charCodeAt(i) & 0xff;
-        esperado[3 + i * 2] = texto.charCodeAt(i) >> 8;
+    const containsUtf16 = (text) => {
+      const expected = new Uint8Array(2 + text.length * 2);
+      expected.set([0xff, 0xfe]);
+      for (let i = 0; i < text.length; i++) {
+        expected[2 + i * 2] = text.charCodeAt(i) & 0xff;
+        expected[3 + i * 2] = text.charCodeAt(i) >> 8;
       }
-      return Array.from({ length: bytes.length - esperado.length + 1 }, (_, inicio) =>
-        esperado.every((byte, indice) => bytes[inicio + indice] === byte)
+      return Array.from({ length: bytes.length - expected.length + 1 }, (_, start) =>
+        expected.every((byte, index) => bytes[start + index] === byte)
       ).some(Boolean);
     };
 
     expect(String.fromCharCode(...bytes.slice(0, 3))).toBe('ID3');
     expect(bytes[3]).toBe(3);
     expect(blob.type).toBe('audio/mpeg');
-    expect(contemUtf16('Revisão — viagem')).toBe(true);
-    expect(contemUtf16('Idioma: en-US · Revisar em: 2026-12-04')).toBe(true);
+    expect(containsUtf16('Revisão — viagem')).toBe(true);
+    expect(containsUtf16('Idioma: en-US · Revisar em: 2026-12-04')).toBe(true);
   });
 
-  test('gerarMp3 sintetiza cada trecho, reaproveita repetições e informa o progresso', async () => {
-    const motor = {
-      carregar: vi.fn(async (aoProgresso) => aoProgresso?.(1)),
-      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(4800).fill(0.2), taxa: 24000 })),
+  test('generateMp3 sintetiza cada trecho, reaproveita repetições e informa o progresso', async () => {
+    const engine = {
+      carregar: vi.fn(async (onProgress) => onProgress?.(1)),
+      synthesize: vi.fn(async () => ({ pcm: new Float32Array(4800).fill(0.2), rate: 24000 })),
     };
-    const progresso = [];
+    const progress = [];
     const r = await generateMp3(
       { tipo: 'palavras', titulo: 'Lição 1', itens: ['cat', 'dog'] },
       {
-        motor,
+        motor: engine,
         vozes: ['af_heart'],
         repeticoes: 3,
-        pausaMs: 900,
-        aoProgresso: (p) => progresso.push(p.fase),
+        pauseMs: 900,
+        onProgress: (p) => progress.push(p.phase),
       }
     );
-    expect(motor.sintetizar).toHaveBeenCalledTimes(2); // 6 trechos, 2 textos diferentes
-    expect(r.trechos).toBe(6);
+    expect(engine.synthesize).toHaveBeenCalledTimes(2); // 6 trechos, 2 textos diferentes
+    expect(r.passages).toBe(6);
     expect(r.nome).toMatch(/^palavras_licao-1_.*\.mp3$/);
-    expect(r.duracao).toBeGreaterThan(5);
-    expect(progresso).toContain('gerando');
-    expect(progresso.at(-1)).toBe('finalizando');
+    expect(r.duration).toBeGreaterThan(5);
+    expect(progress).toContain('gerando');
+    expect(progress.at(-1)).toBe('finalizando');
   });
 
-  test('gerarMp3 aplica a ordem aleatória sem perder os números de referência', async () => {
+  test('generateMp3 aplica a ordem aleatória sem perder os números de referência', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const motor = {
+    const engine = {
       carregar: async () => {},
-      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+      synthesize: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), rate: 24000 })),
     };
-    const resultado = await generateMp3(
+    const result = await generateMp3(
       {
         tipo: 'palavras',
         titulo: 'Vocabulário',
@@ -373,34 +373,34 @@ describe('MP3', () => {
         itens: ['cat', 'dog'],
         revisao: { revisarEm: '2026-12-04' },
       },
-      { motor, vozes: ['af_heart'], numerar: true, aleatorio: true }
+      { motor: engine, vozes: ['af_heart'], numbered: true, random: true }
     );
-    const bytes = new Uint8Array(await resultado.blob.arrayBuffer());
+    const bytes = new Uint8Array(await result.blob.arrayBuffer());
 
-    expect(motor.sintetizar.mock.calls.map(([texto]) => texto)).toEqual([
+    expect(engine.synthesize.mock.calls.map(([text]) => text)).toEqual([
       'Number 2. dog',
       'Number 1. cat',
     ]);
     expect(String.fromCharCode(...bytes.slice(0, 3))).toBe('ID3');
-    expect(resultado.blob.type).toBe('audio/mpeg');
+    expect(result.blob.type).toBe('audio/mpeg');
   });
 
   test('nivelar aproxima o volume das partes fortes e fracas, sem amplificar silêncio', () => {
-    const taxa = 24000;
-    const tom = (amp) =>
-      Float32Array.from({ length: taxa }, (_, i) => Math.sin((2 * Math.PI * 220 * i) / taxa) * amp);
+    const rate = 24000;
+    const tone = (amp) =>
+      Float32Array.from({ length: rate }, (_, i) => Math.sin((2 * Math.PI * 220 * i) / rate) * amp);
     const rmsDb = (a) => 10 * Math.log10(a.reduce((s, v) => s + v * v, 0) / a.length);
     // Começo forte, fim fraco e silêncio: como uma frase longa do Kokoro.
-    const entrada = new Float32Array(taxa * 3);
-    entrada.set(tom(0.5), 0);
-    entrada.set(tom(0.03), taxa);
-    const meio = (a, s) => a.subarray(taxa * (s + 0.3), taxa * (s + 0.7));
-    const antes = rmsDb(meio(entrada, 0)) - rmsDb(meio(entrada, 1));
-    const saida = normalizeLoudness(entrada, { taxa });
-    const depois = rmsDb(meio(saida, 0)) - rmsDb(meio(saida, 1));
-    expect(depois).toBeLessThan(antes - 12);
-    expect(Math.max(...saida.map(Math.abs))).toBeLessThanOrEqual(0.89);
-    expect(Math.max(...saida.subarray(taxa * 2.3).map(Math.abs))).toBe(0);
+    const input = new Float32Array(rate * 3);
+    input.set(tone(0.5), 0);
+    input.set(tone(0.03), rate);
+    const middle = (a, s) => a.subarray(rate * (s + 0.3), rate * (s + 0.7));
+    const before = rmsDb(middle(input, 0)) - rmsDb(middle(input, 1));
+    const output = normalizeLoudness(input, { rate });
+    const after = rmsDb(middle(output, 0)) - rmsDb(middle(output, 1));
+    expect(after).toBeLessThan(before - 12);
+    expect(Math.max(...output.map(Math.abs))).toBeLessThanOrEqual(0.89);
+    expect(Math.max(...output.subarray(rate * 2.3).map(Math.abs))).toBe(0);
   });
 
   test('bordas suaves começam e terminam em zero', () => {
@@ -411,45 +411,45 @@ describe('MP3', () => {
   });
 
   test('gerar de novo na mesma sessão reaproveita o áudio já sintetizado', async () => {
-    const motor = {
+    const engine = {
       carregar: async () => {},
-      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), taxa: 24000 })),
+      synthesize: vi.fn(async () => ({ pcm: new Float32Array(2400).fill(0.1), rate: 24000 })),
     };
-    const conteudo = { tipo: 'palavras', itens: ['cat', 'dog'] };
-    await generateMp3(conteudo, { motor, vozes: ['af_heart'], pausaMs: 900 });
-    await generateMp3(conteudo, { motor, vozes: ['af_heart'], pausaMs: 2500 });
-    expect(motor.sintetizar).toHaveBeenCalledTimes(2);
-    await generateMp3(conteudo, { motor, vozes: ['af_heart'], velocidade: 0.8 });
-    expect(motor.sintetizar).toHaveBeenCalledTimes(4); // outra velocidade, outro áudio
+    const content = { tipo: 'palavras', itens: ['cat', 'dog'] };
+    await generateMp3(content, { motor: engine, vozes: ['af_heart'], pauseMs: 900 });
+    await generateMp3(content, { motor: engine, vozes: ['af_heart'], pauseMs: 2500 });
+    expect(engine.synthesize).toHaveBeenCalledTimes(2);
+    await generateMp3(content, { motor: engine, vozes: ['af_heart'], velocidade: 0.8 });
+    expect(engine.synthesize).toHaveBeenCalledTimes(4); // outra velocidade, outro áudio
   });
 
   test('diálogo usa a segunda voz para a segunda pessoa', async () => {
-    const motor = {
+    const engine = {
       carregar: async () => {},
-      sintetizar: vi.fn(async () => ({ pcm: new Float32Array(100), taxa: 24000 })),
+      synthesize: vi.fn(async () => ({ pcm: new Float32Array(100), rate: 24000 })),
     };
     await generateMp3(
       { tipo: 'texto', texto: 'Anna: Hi.\nBen: Hello.' },
-      { motor, vozes: ['af_heart', 'am_michael'] }
+      { motor: engine, vozes: ['af_heart', 'am_michael'] }
     );
-    expect(motor.sintetizar.mock.calls.map((c) => c[1].voz)).toEqual(['af_heart', 'am_michael']);
+    expect(engine.synthesize.mock.calls.map((c) => c[1].voice)).toEqual(['af_heart', 'am_michael']);
   });
 
   test('pode ser cancelado e recusa conteúdo vazio', async () => {
-    const motor = {
+    const engine = {
       carregar: async () => {},
-      sintetizar: async () => ({ pcm: new Float32Array(10), taxa: 24000 }),
+      synthesize: async () => ({ pcm: new Float32Array(10), rate: 24000 }),
     };
-    const controle = new AbortController();
-    controle.abort();
+    const control = new AbortController();
+    control.abort();
     await expect(
       generateMp3(
         { tipo: 'palavras', itens: ['a'] },
-        { motor, vozes: ['v'], signal: controle.signal }
+        { motor: engine, vozes: ['v'], signal: control.signal }
       )
     ).rejects.toThrow('cancelada');
     await expect(
-      generateMp3({ tipo: 'palavras', itens: [] }, { motor, vozes: ['v'] })
+      generateMp3({ tipo: 'palavras', itens: [] }, { motor: engine, vozes: ['v'] })
     ).rejects.toThrow('conteúdo');
   });
 
@@ -484,11 +484,11 @@ describe('motores de voz', () => {
 
   test('recusa síntese já cancelada sem enviar mensagem ao Worker', async () => {
     const worker = { postMessage: vi.fn(), terminate: vi.fn() };
-    const motor = new KokoroEngine({ criarWorker: () => worker });
-    const controle = new AbortController();
-    controle.abort();
+    const engine = new KokoroEngine({ createWorker: () => worker });
+    const control = new AbortController();
+    control.abort();
 
-    await expect(motor.sintetizar('Hello', { signal: controle.signal })).rejects.toMatchObject({
+    await expect(engine.synthesize('Hello', { signal: control.signal })).rejects.toMatchObject({
       name: 'AbortError',
     });
     expect(worker.postMessage).not.toHaveBeenCalled();
@@ -496,57 +496,57 @@ describe('motores de voz', () => {
 
   test('cancelar uma espera compartilhada rejeita o carregamento e encerra o Worker', async () => {
     const worker = { postMessage: vi.fn(), terminate: vi.fn() };
-    const motor = new KokoroEngine({ criarWorker: () => worker });
-    const carregamento = motor.carregar();
+    const engine = new KokoroEngine({ createWorker: () => worker });
+    const loading = engine.carregar();
     await vi.waitFor(() => expect(worker.postMessage).toHaveBeenCalledOnce());
-    const controle = new AbortController();
-    const esperaCompartilhada = motor.carregar(undefined, controle.signal);
-    controle.abort();
+    const control = new AbortController();
+    const sharedWait = engine.carregar(undefined, control.signal);
+    control.abort();
 
-    await expect(esperaCompartilhada).rejects.toMatchObject({ name: 'AbortError' });
-    await expect(carregamento).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(sharedWait).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(loading).rejects.toMatchObject({ name: 'AbortError' });
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 
   test('descarta o motor compartilhado depois de destruído', () => {
-    const primeiro = createEngine();
-    expect(createEngine()).toBe(primeiro);
-    primeiro.destruir();
-    expect(createEngine()).not.toBe(primeiro);
+    const first = createEngine();
+    expect(createEngine()).toBe(first);
+    first.destroy();
+    expect(createEngine()).not.toBe(first);
   });
 
   test('Kokoro: conversa com o worker, informa o download e repassa erros', async () => {
-    class WorkerFalso {
+    class FakeWorker {
       postMessage(msg) {
         setTimeout(() => {
           if (msg.tipo === 'carregar') {
             this.onmessage({
-              data: { tipo: 'progresso', arquivo: 'model.onnx', carregado: 50, total: 100 },
+              data: { tipo: 'progresso', arquivo: 'model.onnx', loaded: 50, total: 100 },
             });
             this.onmessage({
-              data: { tipo: 'progresso', arquivo: 'empty', carregado: 0, total: 0 },
+              data: { tipo: 'progresso', arquivo: 'empty', loaded: 0, total: 0 },
             });
             this.onmessage({ data: { tipo: 'audio', id: -1 } });
             this.onmessage({ data: { tipo: 'pronto', id: msg.id } });
           } else if (msg.texto === 'falha') {
-            this.onmessage({ data: { tipo: 'erro', id: msg.id, mensagem: 'boom' } });
+            this.onmessage({ data: { tipo: 'erro', id: msg.id, message: 'boom' } });
           } else {
             this.onmessage({
-              data: { tipo: 'audio', id: msg.id, pcm: new Float32Array([0.1]), taxa: 24000 },
+              data: { tipo: 'audio', id: msg.id, pcm: new Float32Array([0.1]), rate: 24000 },
             });
           }
         }, 0);
       }
       terminate() {}
     }
-    const motor = new KokoroEngine({ criarWorker: () => new WorkerFalso() });
-    const progresso = [];
-    await motor.carregar((p) => progresso.push(p));
-    expect(progresso).toEqual([0.5, 0.5]);
-    const r = await motor.sintetizar('Hello', { voz: 'af_heart' });
-    expect(r.taxa).toBe(24000);
-    await expect(motor.sintetizar('falha', { voz: 'af_heart' })).rejects.toThrow('boom');
-    motor.destruir();
+    const engine = new KokoroEngine({ createWorker: () => new FakeWorker() });
+    const progress = [];
+    await engine.carregar((p) => progress.push(p));
+    expect(progress).toEqual([0.5, 0.5]);
+    const r = await engine.synthesize('Hello', { voice: 'af_heart' });
+    expect(r.rate).toBe(24000);
+    await expect(engine.synthesize('falha', { voice: 'af_heart' })).rejects.toThrow('boom');
+    engine.destroy();
   });
 
   test('compartilha o carregamento e rejeita a promessa se o worker falhar', async () => {
@@ -554,88 +554,88 @@ describe('motores de voz', () => {
       postMessage: vi.fn(),
       terminate: vi.fn(),
     };
-    const criarWorker = vi.fn(() => worker);
-    const motor = new KokoroEngine({ criarWorker });
-    const carregamento = motor.carregar();
+    const createWorker = vi.fn(() => worker);
+    const engine = new KokoroEngine({ createWorker });
+    const loading = engine.carregar();
 
-    expect(motor.carregar()).toBe(carregamento);
+    expect(engine.carregar()).toBe(loading);
     await vi.waitFor(() => expect(worker.postMessage).toHaveBeenCalledOnce());
     worker.onerror({ message: 'worker indisponível' });
 
-    await expect(carregamento).rejects.toThrow('worker indisponível');
-    expect(criarWorker).toHaveBeenCalledOnce();
+    await expect(loading).rejects.toThrow('worker indisponível');
+    expect(createWorker).toHaveBeenCalledOnce();
     expect(worker.terminate).toHaveBeenCalledOnce();
-    expect(motor.pendentes.size).toBe(0);
+    expect(engine.pending.size).toBe(0);
   });
 
   test('mantém o backend solicitado e identifica falha de carregamento WebGPU', async () => {
     const worker = {
-      postMessage: vi.fn((mensagem) => {
+      postMessage: vi.fn((message) => {
         queueMicrotask(() =>
           worker.onmessage({
-            data: { tipo: 'erro', id: mensagem.id, mensagem: 'inicialização falhou' },
+            data: { tipo: 'erro', id: message.id, message: 'inicialização falhou' },
           })
         );
       }),
       terminate: vi.fn(),
     };
-    const motor = new KokoroEngine({ criarWorker: () => worker, dispositivo: 'webgpu' });
+    const engine = new KokoroEngine({ createWorker: () => worker, device: 'webgpu' });
 
-    await expect(motor.carregar()).rejects.toThrow('inicialização falhou');
+    await expect(engine.carregar()).rejects.toThrow('inicialização falhou');
     expect(worker.postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ tipo: 'carregar', dispositivo: 'webgpu' })
+      expect.objectContaining({ tipo: 'carregar', device: 'webgpu' })
     );
-    expect(motor.falhaCarregamentoWebgpu).toBe(true);
+    expect(engine.webgpuLoadFailure).toBe(true);
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 
   test('abortar síntese termina o Worker de voz sem esperar a geração', async () => {
-    class WorkerComSintesePendente {
-      postMessage(mensagem) {
-        this.mensagem = mensagem;
-        if (mensagem.tipo === 'carregar') {
-          queueMicrotask(() => this.onmessage({ data: { tipo: 'pronto', id: mensagem.id } }));
+    class WorkerWithPendingSynthesis {
+      postMessage(message) {
+        this.message = message;
+        if (message.tipo === 'carregar') {
+          queueMicrotask(() => this.onmessage({ data: { tipo: 'pronto', id: message.id } }));
         }
       }
 
       terminate = vi.fn();
     }
-    const worker = new WorkerComSintesePendente();
-    const motor = new KokoroEngine({ criarWorker: () => worker });
-    await motor.carregar();
-    const controle = new AbortController();
-    const sintese = motor.sintetizar('texto demorado', {
-      voz: 'af_heart',
-      signal: controle.signal,
+    const worker = new WorkerWithPendingSynthesis();
+    const engine = new KokoroEngine({ createWorker: () => worker });
+    await engine.carregar();
+    const control = new AbortController();
+    const synthesis = engine.synthesize('texto demorado', {
+      voice: 'af_heart',
+      signal: control.signal,
     });
-    controle.abort();
+    control.abort();
 
-    await expect(sintese).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(synthesis).rejects.toMatchObject({ name: 'AbortError' });
     expect(worker.terminate).toHaveBeenCalledOnce();
-    expect(motor.destruido).toBe(true);
+    expect(engine.destroyed).toBe(true);
   });
 
   test('cria o worker padrão e rejeita com uma mensagem genérica quando ele falha', async () => {
-    class WorkerFalso {
-      postMessage(mensagem) {
-        queueMicrotask(() => this.onmessage({ data: { tipo: 'pronto', id: mensagem.id } }));
+    class FakeWorker {
+      postMessage(message) {
+        queueMicrotask(() => this.onmessage({ data: { tipo: 'pronto', id: message.id } }));
       }
 
       terminate() {}
     }
-    vi.stubGlobal('Worker', WorkerFalso);
+    vi.stubGlobal('Worker', FakeWorker);
     try {
-      const motor = new KokoroEngine();
-      await motor.carregar();
-      expect(motor.dispositivo).toBe('wasm');
-      motor.destruir();
+      const engine = new KokoroEngine();
+      await engine.carregar();
+      expect(engine.device).toBe('wasm');
+      engine.destroy();
 
       const worker = { postMessage: vi.fn(), terminate: vi.fn() };
-      const motorComErro = new KokoroEngine({ criarWorker: () => worker });
-      const carregamento = motorComErro.carregar();
+      const failingEngine = new KokoroEngine({ createWorker: () => worker });
+      const loading = failingEngine.carregar();
       await vi.waitFor(() => expect(worker.postMessage).toHaveBeenCalledOnce());
       worker.onerror({});
-      await expect(carregamento).rejects.toThrow('Falha no motor de voz Kokoro.');
+      await expect(loading).rejects.toThrow('Falha no motor de voz Kokoro.');
     } finally {
       vi.unstubAllGlobals();
     }
@@ -643,37 +643,37 @@ describe('motores de voz', () => {
 
   test('aborta imediatamente o carregamento compartilhado com sinal já cancelado', async () => {
     const worker = { postMessage: vi.fn(), terminate: vi.fn() };
-    const motor = new KokoroEngine({ criarWorker: () => worker });
-    const carregamento = motor.carregar();
+    const engine = new KokoroEngine({ createWorker: () => worker });
+    const loading = engine.carregar();
     await vi.waitFor(() => expect(worker.postMessage).toHaveBeenCalledOnce());
-    const controle = new AbortController();
-    controle.abort();
+    const control = new AbortController();
+    control.abort();
 
-    await expect(motor.carregar(undefined, controle.signal)).rejects.toMatchObject({
+    await expect(engine.carregar(undefined, control.signal)).rejects.toMatchObject({
       name: 'AbortError',
     });
-    await expect(carregamento).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(loading).rejects.toMatchObject({ name: 'AbortError' });
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 
   test('aceita progresso sem callback e reutiliza um modelo já carregado', async () => {
     const worker = {
-      postMessage(mensagem) {
+      postMessage(message) {
         queueMicrotask(() => {
           this.onmessage({
-            data: { tipo: 'progresso', id: mensagem.id, arquivo: 'model', carregado: 1, total: 1 },
+            data: { tipo: 'progresso', id: message.id, arquivo: 'model', loaded: 1, total: 1 },
           });
-          this.onmessage({ data: { tipo: 'pronto', id: mensagem.id } });
+          this.onmessage({ data: { tipo: 'pronto', id: message.id } });
         });
       },
       terminate: vi.fn(),
     };
-    const motor = new KokoroEngine({ criarWorker: () => worker });
-    const carregamento = motor.carregar();
-    await carregamento;
-    expect(motor.carregar()).toBe(carregamento);
-    const controle = new AbortController();
-    expect(motor.carregar(undefined, controle.signal)).toBe(carregamento);
+    const engine = new KokoroEngine({ createWorker: () => worker });
+    const loading = engine.carregar();
+    await loading;
+    expect(engine.carregar()).toBe(loading);
+    const control = new AbortController();
+    expect(engine.carregar(undefined, control.signal)).toBe(loading);
   });
 
   test('rejeita quando o Worker não aceita a mensagem de carregamento', async () => {
@@ -683,9 +683,9 @@ describe('motores de voz', () => {
       },
       terminate: vi.fn(),
     };
-    const motor = new KokoroEngine({ criarWorker: () => worker });
+    const engine = new KokoroEngine({ createWorker: () => worker });
 
-    await expect(motor.carregar()).rejects.toThrow('Worker indisponível');
+    await expect(engine.carregar()).rejects.toThrow('Worker indisponível');
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 });

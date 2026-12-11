@@ -19,14 +19,14 @@ const { settings } = await import('../js/services/settings.js');
 
 beforeEach(() => {
   localStorage.clear();
-  settings._resetar();
+  settings._reset();
   exportPdf.mockClear();
 });
 
 /** API Translator do navegador, falsa: traduz para "[texto]". */
-function apiTranslator(disponibilidade = 'available') {
+function apiTranslator(availability = 'available') {
   return {
-    availability: vi.fn(async () => disponibilidade),
+    availability: vi.fn(async () => availability),
     create: vi.fn(async () => ({ translate: vi.fn(async (t) => `[${t}]`) })),
   };
 }
@@ -42,8 +42,8 @@ describe('tradutores', () => {
   test('tradutor do navegador: indisponível → null; demora demais → erro claro', async () => {
     expect(await browserTranslator('en-US', { api: apiTranslator('unavailable') })).toBeNull();
     expect(await browserTranslator('en-US', { api: undefined })).toBeNull();
-    const lento = { availability: async () => 'downloadable', create: () => new Promise(() => {}) };
-    await expect(browserTranslator('en-US', { api: lento, limiteMs: 10 })).rejects.toThrow(
+    const slow = { availability: async () => 'downloadable', create: () => new Promise(() => {}) };
+    await expect(browserTranslator('en-US', { api: slow, limitMs: 10 })).rejects.toThrow(
       /baixando/
     );
   });
@@ -62,16 +62,16 @@ describe('tradutores', () => {
   });
 
   test('texto: cada parágrafo e título vira uma linha traduzida, no mesmo lugar', async () => {
-    const tradutor = await browserTranslator('en-US', { api: apiTranslator() });
-    const texto = 'First paragraph.\n\nA title\n\nSecond paragraph.';
-    expect(await translateText(texto, tradutor)).toBe(
+    const translator = await browserTranslator('en-US', { api: apiTranslator() });
+    const text = 'First paragraph.\n\nA title\n\nSecond paragraph.';
+    expect(await translateText(text, translator)).toBe(
       '[First paragraph.]\n\n[A title]\n\n[Second paragraph.]'
     );
   });
 
   test('listas: um item traduzido para cada item, na mesma ordem', async () => {
-    const tradutor = await browserTranslator('en-US', { api: apiTranslator() });
-    expect(await translateItems(['cat', 'dog'], tradutor)).toEqual(['[cat]', '[dog]']);
+    const translator = await browserTranslator('en-US', { api: apiTranslator() });
+    expect(await translateItems(['cat', 'dog'], translator)).toEqual(['[cat]', '[dog]']);
   });
 });
 
@@ -98,47 +98,47 @@ describe('formato do pacote', () => {
 });
 
 describe('exportação com tradução', () => {
-  const palavras = { tipo: 'palavras', titulo: 'Casa', idioma: 'en-US', itens: ['cat', 'dog'] };
+  const words = { tipo: 'palavras', titulo: 'Casa', idioma: 'en-US', itens: ['cat', 'dog'] };
 
   test('acrescenta a tradução de cada item ao PDF (ligada por padrão)', async () => {
-    const etapas = [];
-    const r = await exportMaterialPdf(palavras, {
+    const steps = [];
+    const r = await exportMaterialPdf(words, {
       api: apiTranslator(),
-      aoEtapa: (e) => etapas.push(e),
+      onStep: (e) => steps.push(e),
     });
     expect(r.pacote.traducao).toEqual(['[cat]', '[dog]']);
     expect(r.aviso).toBe('');
-    expect(etapas).toEqual(['Traduzindo…', 'Gerando PDF…']);
+    expect(steps).toEqual(['Traduzindo…', 'Gerando PDF…']);
   });
 
   test('usa o idioma de destino fornecido para traduzir o material', async () => {
     const api = apiTranslator();
-    const resultado = await exportMaterialPdf(palavras, { api, idiomaDestino: 'es-ES' });
+    const result = await exportMaterialPdf(words, { api, idiomaDestino: 'es-ES' });
     expect(api.create).toHaveBeenCalledWith({
       sourceLanguage: 'en',
       targetLanguage: 'es',
     });
-    expect(resultado.pacote).toMatchObject({
+    expect(result.pacote).toMatchObject({
       idiomaOrigem: 'en-US',
       idiomaDestino: 'es-ES',
     });
   });
 
   test('não reutiliza tradução de um idioma de destino diferente', async () => {
-    const pacote = createPackage({
-      ...palavras,
+    const pkg = createPackage({
+      ...words,
       traducao: ['gato', 'cão'],
       idiomaDestino: 'pt-BR',
     });
     const api = apiTranslator();
-    const resultado = await addTranslation(pacote, { api, idiomaDestino: 'es-ES' });
-    expect(resultado.pacote.traducao).toEqual(['[cat]', '[dog]']);
-    expect(resultado.pacote.idiomaDestino).toBe('es-ES');
+    const result = await addTranslation(pkg, { api, idiomaDestino: 'es-ES' });
+    expect(result.pacote.traducao).toEqual(['[cat]', '[dog]']);
+    expect(result.pacote.idiomaDestino).toBe('es-ES');
   });
 
   test('não reutiliza tradução conhecida de outro destino', () => {
     settings.set('idiomaDestino', 'es-ES');
-    const materiais = [
+    const materials = [
       createPackage({
         tipo: 'palavras',
         idioma: 'en-US',
@@ -147,7 +147,7 @@ describe('exportação com tradução', () => {
         traducao: ['gato'],
       }),
     ];
-    expect(knownTranslations(...materiais)).toEqual(new Map());
+    expect(knownTranslations(...materials)).toEqual(new Map());
   });
 
   test('texto: a tradução completa vai para o pacote', async () => {
@@ -160,60 +160,60 @@ describe('exportação com tradução', () => {
 
   test('reaproveita traduções conhecidas e traduz só o que falta', async () => {
     const api = apiTranslator();
-    const conhecidas = knownTranslations(
+    const known = knownTranslations(
       createPackage({ tipo: 'palavras', itens: ['cat'], traducao: ['gato'] })
     );
-    const { pacote } = await addTranslation(createPackage(palavras), { conhecidas, api });
-    expect(pacote.traducao).toEqual(['gato', '[dog]']);
-    const tradutor = await api.create.mock.results[0].value;
-    expect(tradutor.translate).toHaveBeenCalledTimes(1);
+    const { pacote: pkg } = await addTranslation(createPackage(words), { known, api });
+    expect(pkg.traducao).toEqual(['gato', '[dog]']);
+    const translator = await api.create.mock.results[0].value;
+    expect(translator.translate).toHaveBeenCalledTimes(1);
   });
 
   test('tudo já traduzido: não chama nenhum tradutor', async () => {
     const api = apiTranslator();
-    const conhecidas = new Map([
+    const known = new Map([
       ['cat', 'gato'],
       ['dog', 'cão'],
     ]);
-    const { pacote } = await addTranslation(createPackage(palavras), { conhecidas, api });
-    expect(pacote.traducao).toEqual(['gato', 'cão']);
+    const { pacote: pkg } = await addTranslation(createPackage(words), { known, api });
+    expect(pkg.traducao).toEqual(['gato', 'cão']);
     expect(api.create).not.toHaveBeenCalled();
   });
 
   test('não tenta traduzir um pacote que já tem todas as traduções', async () => {
-    const pacote = createPackage({
+    const pkg = createPackage({
       tipo: 'palavras',
       idioma: 'en-US',
       itens: ['cat', 'dog'],
       traducao: ['gato', 'cão'],
     });
     const api = apiTranslator();
-    await expect(addTranslation(pacote, { api })).resolves.toEqual({ pacote, aviso: '' });
+    await expect(addTranslation(pkg, { api })).resolves.toEqual({ pacote: pkg, aviso: '' });
     expect(api.create).not.toHaveBeenCalled();
   });
 
   test('propaga cancelamento e usa mensagem genérica quando uma falha não tem mensagem', async () => {
-    const pacote = createPackage(palavras);
-    const cancelamento = new DOMException('cancelado', 'AbortError');
-    const apiCancelada = {
+    const pkg = createPackage(words);
+    const cancellation = new DOMException('cancelado', 'AbortError');
+    const canceledApi = {
       availability: async () => 'available',
       create: async () => {
-        throw cancelamento;
+        throw cancellation;
       },
     };
-    await expect(addTranslation(pacote, { api: apiCancelada })).rejects.toBe(cancelamento);
+    await expect(addTranslation(pkg, { api: canceledApi })).rejects.toBe(cancellation);
 
-    const logErro = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const apiSemMensagem = {
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const apiWithoutMessage = {
       availability: async () => 'available',
       create: async () => {
         throw {};
       },
     };
-    const resultado = await addTranslation(pacote, { api: apiSemMensagem });
-    expect(resultado.aviso).toContain('erro desconhecido');
-    expect(logErro).toHaveBeenCalledOnce();
-    logErro.mockRestore();
+    const result = await addTranslation(pkg, { api: apiWithoutMessage });
+    expect(result.aviso).toContain('erro desconhecido');
+    expect(logError).toHaveBeenCalledOnce();
+    logError.mockRestore();
   });
 
   test('reaproveita apenas traduções conhecidas não vazias', () => {
@@ -227,42 +227,42 @@ describe('exportação com tradução', () => {
   });
 
   test('mantém itens sem tradução e o pacote original se os dados não puderem ser normalizados', async () => {
-    const pacote = createPackage(palavras);
-    const apiComItemVazio = {
+    const pkg = createPackage(words);
+    const apiWithEmptyItem = {
       availability: async () => 'available',
       create: async () => ({
-        translate: async (texto) => (texto === 'cat' ? '' : '[dog]'),
+        translate: async (text) => (text === 'cat' ? '' : '[dog]'),
       }),
     };
-    const resultado = await addTranslation(pacote, { api: apiComItemVazio });
-    expect(resultado.pacote.traducao).toEqual(['', '[dog]']);
+    const result = await addTranslation(pkg, { api: apiWithEmptyItem });
+    expect(result.pacote.traducao).toEqual(['', '[dog]']);
 
-    const invalido = { tipo: 'desconhecido', idioma: '', itens: ['cat'] };
+    const invalid = { tipo: 'desconhecido', idioma: '', itens: ['cat'] };
     const api = apiTranslator();
-    await expect(addTranslation(invalido, { api })).resolves.toMatchObject({
-      pacote: invalido,
+    await expect(addTranslation(invalid, { api })).resolves.toMatchObject({
+      pacote: invalid,
       aviso: '',
     });
   });
 
   test('português não é traduzido; sem tradutor ou com erro, o PDF sai e o app avisa', async () => {
-    const pt = await exportMaterialPdf({ ...palavras, idioma: 'pt-BR' });
+    const pt = await exportMaterialPdf({ ...words, idioma: 'pt-BR' });
     expect(pt.aviso).toBe('');
     expect(pt.pacote).not.toHaveProperty('traducao');
 
-    const semTradutor = await exportMaterialPdf(palavras);
-    expect(semTradutor.aviso).toBe(NO_TRANSLATOR_NOTICE);
+    const withoutTranslator = await exportMaterialPdf(words);
+    expect(withoutTranslator.aviso).toBe(NO_TRANSLATOR_NOTICE);
 
-    const falha = { create: vi.fn(async () => Promise.reject(new Error('falha local'))) };
-    const comErro = await exportMaterialPdf(palavras, { api: falha });
-    expect(comErro.aviso).toContain('falha local');
+    const failure = { create: vi.fn(async () => Promise.reject(new Error('falha local'))) };
+    const withError = await exportMaterialPdf(words, { api: failure });
+    expect(withError.aviso).toContain('falha local');
     expect(exportPdf).toHaveBeenCalledTimes(3);
   });
 
   test('com a opção desligada, o PDF sai sem tradução (mesmo de um PDF que já tinha)', async () => {
     settings.set('incluirTraducao', false);
     const api = apiTranslator();
-    const r = await exportMaterialPdf({ ...palavras, traducao: ['gato', 'cão'] }, { api });
+    const r = await exportMaterialPdf({ ...words, traducao: ['gato', 'cão'] }, { api });
     expect(r.pacote).not.toHaveProperty('traducao');
     expect(api.create).not.toHaveBeenCalled();
   });

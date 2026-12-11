@@ -15,29 +15,29 @@ import { RECOVERY_TODAY, fullNotebook } from './helpers/notebook-recovery.js';
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-const arquivosDo = (caderno = fullNotebook()) =>
+const filesOf = (notebook = fullNotebook()) =>
   fflate.unzipSync(
-    generateNotebookEpub(caderno, { zipSync: fflate.zipSync, hoje: RECOVERY_TODAY }).bytes
+    generateNotebookEpub(notebook, { zipSync: fflate.zipSync, hoje: RECOVERY_TODAY }).bytes
   );
-const original = extractNotebookFromEpub(arquivosDo());
+const original = extractNotebookFromEpub(filesOf());
 
 /** Extrai o EPUB do app depois de trocar o texto dos arquivos indicados. */
-function extrairAlterado(trocas, arquivos = arquivosDo()) {
-  for (const [nome, trocar] of Object.entries(trocas)) {
-    const caminho = `OEBPS/${nome}`;
-    const texto = new TextDecoder().decode(arquivos[caminho]);
-    const novo = trocar(texto);
-    expect(novo, nome).not.toBe(texto);
-    arquivos[caminho] = fflate.strToU8(novo);
+function extractChanged(changes, files = filesOf()) {
+  for (const [name, change] of Object.entries(changes)) {
+    const path = `OEBPS/${name}`;
+    const text = new TextDecoder().decode(files[path]);
+    const newOne = change(text);
+    expect(newOne, name).not.toBe(text);
+    files[path] = fflate.strToU8(newOne);
   }
-  return extractNotebookFromEpub(arquivos);
+  return extractNotebookFromEpub(files);
 }
 
-const licao = (extraido, numero) => extraido.licoes.find((l) => l.numero === numero);
+const lesson = (extracted, number) => extracted.licoes.find((l) => l.number === number);
 
 describe('conteúdo fora do desenho do app', () => {
   test('texto solto, comentário, imagem sem endereço, spans e lista a mais são ignorados', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'sessao-1.xhtml': (t) =>
         t
           .replace(
@@ -46,125 +46,125 @@ describe('conteúdo fora do desenho do app', () => {
           )
           .replace('</ol>\n</div>', '</ol>\n<ol><li><p>extra</p></li></ol>\n</div>'),
     });
-    expect(licao(extraido, 1).itens).toEqual(licao(original, 1).itens);
+    expect(lesson(extracted, 1).itens).toEqual(lesson(original, 1).itens);
   });
 
   test('item escrito como "—" volta sem texto', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'sessao-1.xhtml': (t) => t.replace('<p class="item">train</p>', '<p class="item">—</p>'),
     });
-    expect(licao(extraido, 1).itens[1].texto).toBe('');
+    expect(lesson(extracted, 1).itens[1].texto).toBe('');
   });
 
   test('tabela do cabeçalho sem os últimos valores: a etapa fica vazia', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'sessao-5.xhtml': (t) => t.replace('<td>1/6</td><td>1 dia</td></tr>', '</tr>'),
     });
-    expect(licao(extraido, 5)).toMatchObject({ etapa: '', dataCriacao: '2026-12-05' });
+    expect(lesson(extracted, 5)).toMatchObject({ etapa: '', dataCriacao: '2026-12-05' });
   });
 
   test('idioma desconhecido no capítulo e sem a linha do idioma: lição sem idioma', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'sessao-5.xhtml': (t) =>
         t
           .replace('xml:lang="en-US" lang="en-US"', 'xml:lang="xx" lang="xx"')
           .replace(/<p class="idioma-licao">[^<]*<\/p>/, ''),
     });
-    expect(licao(extraido, 5).idiomaOrigem).toBeNull();
-    expect(licao(original, 5).idiomaOrigem).toBe('en-US');
+    expect(lesson(extracted, 5).idiomaOrigem).toBeNull();
+    expect(lesson(original, 5).idiomaOrigem).toBe('en-US');
   });
 
   test('tradução lado a lado sem o idioma marcado continua no par', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'sessao-4.xhtml': (t) =>
         t.replace(
           '<p xml:lang="pt-BR" lang="pt-BR">Eles são rápidos.</p>',
           '<p>Eles são rápidos.</p>'
         ),
     });
-    expect(licao(extraido, 4).alinhado).toEqual(licao(original, 4).alinhado);
+    expect(lesson(extracted, 4).aligned).toEqual(lesson(original, 4).aligned);
   });
 
   test('lição de texto sem nenhum trecho fica como não lida', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'sessao-3.xhtml': (t) =>
         t.replace(/<div class="material">[\s\S]*<\/section>\s*<\/section>/, '</section>'),
     });
-    expect(licao(extraido, 3).perdida).toBe('naoLida');
-    expect(licao(original, 3).perdida).toBeUndefined();
+    expect(lesson(extracted, 3).lost).toBe('naoLida');
+    expect(lesson(original, 3).lost).toBeUndefined();
   });
 });
 
 describe('capa e painel', () => {
   test('sem a capa na ordem de leitura: título vazio e a data de criação vem do painel', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'content.opf': (t) => t.replace(/<itemref idref="capa"[^>]*\/>/, ''),
     });
-    expect(extraido.titulo).toBe('');
-    expect(extraido.dataCriacao).toBe(original.dataCriacao);
+    expect(extracted.titulo).toBe('');
+    expect(extracted.dataCriacao).toBe(original.dataCriacao);
     expect(original.dataCriacao).toBe('2026-12-01');
   });
 
   test('capa sem título', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'capa.xhtml': (t) => t.replace(/<h1>[^<]*<\/h1>/, ''),
     });
-    expect(extraido.titulo).toBe('');
+    expect(extracted.titulo).toBe('');
     expect(original.titulo).toBe('Inglês para viagens');
   });
 
   test('imagem de capa acima do limite fica de fora', () => {
-    const arquivos = arquivosDo(
+    const files = filesOf(
       createNotebook(
         { titulo: 'Com capa', idioma: 'en-US', imagemCapa: PIXEL },
-        { conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['cat'] } },
+        { conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: ['cat'] } },
         { hoje: new Date(2026, 11, 1) }
       )
     );
-    const imagem = Object.keys(arquivos).find((c) => /\.png$/.test(c));
-    expect(extractNotebookFromEpub(arquivos).imagemCapa).toBe(PIXEL);
-    arquivos[imagem] = new Uint8Array(MAX_COVER_SIZE);
-    expect(extractNotebookFromEpub(arquivos).imagemCapa).toBeNull();
+    const image = Object.keys(files).find((c) => /\.png$/.test(c));
+    expect(extractNotebookFromEpub(files).imagemCapa).toBe(PIXEL);
+    files[image] = new Uint8Array(MAX_COVER_SIZE);
+    expect(extractNotebookFromEpub(files).imagemCapa).toBeNull();
   });
 
   test('total de dias ilegível vira zero', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'painel.xhtml': (t) => t.replace('Total de dias de estudo: 4', 'Total de dias de estudo: ?'),
     });
-    expect(extraido.totalDias).toBe(0);
+    expect(extracted.totalDias).toBe(0);
     expect(original.totalDias).toBe(4);
   });
 
   test('célula do calendário fora da posição não conta como dia', () => {
-    const extraido = extrairAlterado({
+    const extracted = extractChanged({
       'painel.xhtml': (t) => t.replace(/(estudou">)1( <span class="marca-estudo">)/, '$12$2'),
     });
-    expect(original.diasCalendario).toContain('2026-12-01');
-    expect(extraido.diasCalendario).not.toContain('2026-12-01');
+    expect(original.calendarDays).toContain('2026-12-01');
+    expect(extracted.calendarDays).not.toContain('2026-12-01');
   });
 });
 
 describe('estrutura do EPUB', () => {
   test('sem o container, o arquivo não é reconhecido', () => {
-    const arquivos = arquivosDo();
-    delete arquivos['META-INF/container.xml'];
-    expect(() => extractNotebookFromEpub(arquivos)).toThrow(RecoveryError);
+    const files = filesOf();
+    delete files['META-INF/container.xml'];
+    expect(() => extractNotebookFromEpub(files)).toThrow(RecoveryError);
   });
 
   test('capítulo ausente do arquivo e capítulo sem corpo são pulados', () => {
-    const arquivos = arquivosDo();
-    arquivos['OEBPS/sessao-5.xhtml'] = fflate.strToU8(
+    const files = filesOf();
+    files['OEBPS/sessao-5.xhtml'] = fflate.strToU8(
       '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head/></html>'
     );
-    const extraido = extrairAlterado(
+    const extracted = extractChanged(
       {
         'content.opf': (t) =>
           t
             .replace('</manifest>', '<item id="falta" href="falta.xhtml"/></manifest>')
             .replace('</spine>', '<itemref idref="falta"/></spine>'),
       },
-      arquivos
+      files
     );
-    expect(extraido.licoes.map((l) => l.numero)).toEqual([1, 2, 3, 4]);
+    expect(extracted.licoes.map((l) => l.number)).toEqual([1, 2, 3, 4]);
   });
 });

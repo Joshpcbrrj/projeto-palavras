@@ -44,7 +44,7 @@ export const EPUB_NOTEBOOK_NOTICES = Object.freeze({
   capa: 'A imagem de capa não pôde ser usada. O EPUB foi gerado com a capa padrão.',
 });
 
-const ESTILO_CADERNO = `.etiqueta-caderno { color: #6d28d9; font-size: 0.75em; font-weight: bold; letter-spacing: 0.05em; margin: 0 0 0.3em; }
+const NOTEBOOK_STYLESHEET = `.etiqueta-caderno { color: #6d28d9; font-size: 0.75em; font-weight: bold; letter-spacing: 0.05em; margin: 0 0 0.3em; }
 .capa-padrao { background: #ede9fe; color: #6d28d9; padding: 3em 1em; text-align: center; }
 .capa-padrao h1 { margin: 0; }
 .capa-imagem { text-align: center; margin: 0 0 1em; }
@@ -73,165 +73,165 @@ table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
 .painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; overflow-wrap: break-word; }
 `;
 
-const EXTENSOES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
-const rotulo = (texto, ref) => translate(texto, ref.idiomaInterface);
-const data = (valor, ref) => formatShortDate(valor, ref.idiomaInterface);
-const maiusculas = (texto, ref) => texto.toLocaleUpperCase(ref.idiomaInterface);
-const nomeModo = (modo, ref) =>
-  rotulo(typeName(modo, { plural: modo !== TYPES.TEXTO, maiuscula: true }), ref);
+const label = (text, ref) => translate(text, ref.idiomaInterface);
+const date = (value, ref) => formatShortDate(value, ref.idiomaInterface);
+const uppercase = (text, ref) => text.toLocaleUpperCase(ref.idiomaInterface);
+const modeName = (mode, ref) =>
+  label(typeName(mode, { plural: mode !== TYPES.TEXT, uppercase: true }), ref);
 // O Caderno validado guarda só o idioma-base (Decisão 22).
-const nomeIdioma = (base, ref) => rotulo(BASE_LANGUAGES[base].nome, ref);
-const arquivoSessao = (sessao) => `sessao-${sessao.numero}.xhtml`;
+const languageName = (base, ref) => label(BASE_LANGUAGES[base].nome, ref);
+const lessonFile = (session) => `sessao-${session.number}.xhtml`;
 
-function tabelaInfo(linhas, ref) {
+function infoTable(lines, ref) {
   return html`<table class="info">
-<tr>${linhas.map(([nome]) => html`<th>${maiusculas(nome, ref)}</th>`)}</tr>
-<tr>${linhas.map(([, valor]) => html`<td>${valor}</td>`)}</tr>
+<tr>${lines.map(([name]) => html`<th>${uppercase(name, ref)}</th>`)}</tr>
+<tr>${lines.map(([, value]) => html`<td>${value}</td>`)}</tr>
 </table>
 `;
 }
 
-function corpoCapa(conteudo, imagem, ref) {
-  const linhas = [
-    conteudo.criador ? [rotulo('Criado por', ref), conteudo.criador] : null,
-    [rotulo('Idioma', ref), nomeIdioma(conteudo.idioma, ref)],
-    [rotulo('Criado em', ref), data(conteudo.dataCriacao, ref)],
-    [rotulo('Atualizado em', ref), data(conteudo.dataAtualizacao, ref)],
-    [rotulo('Versão do conteúdo', ref), String(conteudo.versaoConteudo)],
-    [rotulo('Lições', ref), String(conteudo.sessoes.length)],
+function coverBody(content, image, ref) {
+  const lines = [
+    content.criador ? [label('Criado por', ref), content.criador] : null,
+    [label('Idioma', ref), languageName(content.idioma, ref)],
+    [label('Criado em', ref), date(content.dataCriacao, ref)],
+    [label('Atualizado em', ref), date(content.dataAtualizacao, ref)],
+    [label('Versão do conteúdo', ref), String(content.versaoConteudo)],
+    [label('Lições', ref), String(content.sessoes.length)],
   ].filter(Boolean);
-  const topo = imagem
-    ? html`<div class="capa-imagem"><img src="${imagem.arquivo}" alt="${conteudo.titulo}"/></div>
-<h1>${conteudo.titulo}</h1>
+  const top = image
+    ? html`<div class="capa-imagem"><img src="${image.arquivo}" alt="${content.titulo}"/></div>
+<h1>${content.titulo}</h1>
 `
-    : html`<div class="capa-padrao"><h1>${conteudo.titulo}</h1></div>
+    : html`<div class="capa-padrao"><h1>${content.titulo}</h1></div>
 `;
   return html`<section epub:type="cover titlepage">
-<p class="etiqueta-caderno">${maiusculas(rotulo('Caderno de Estudos', ref), ref)}</p>
-${topo}<ul>
-${linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
-<p><a href="${conteudo.site}">${conteudo.site}</a></p>
+<p class="etiqueta-caderno">${uppercase(label('Caderno de Estudos', ref), ref)}</p>
+${top}<ul>
+${lines.map(([name, value]) => html`<li>${name}: ${value}</li>\n`)}</ul>
+<p><a href="${content.site}">${content.site}</a></p>
 </section>`;
 }
 
 /**
  * Calendário de estudo (P9c): tabela com uma linha por semana. Os dias de estudo levam o
  * "x", hoje fica em negrito e cada dia tem o rótulo completo em `title`, então a grade é
- * legível sem cor e sem CSS. Mesmo período do PDF (`montarCalendario`).
+ * legível sem cor e sem CSS. Mesmo período do PDF (`buildCalendar`).
  */
-function tabelaCalendario(calendario) {
-  const classes = (dia) =>
-    ['dia', dia.estudou && 'estudou', dia.hoje && 'hoje', dia.futuro && 'futuro']
+function calendarTable(calendar) {
+  const classes = (day) =>
+    ['dia', day.estudou && 'estudou', day.hoje && 'hoje', day.futuro && 'futuro']
       .filter(Boolean)
       .join(' ');
-  const numero = (dia) => (dia.hoje ? html`<strong>${dia.numero}</strong>` : dia.numero);
-  const marca = (dia) => (dia.marca ? html` <span class="marca-estudo">${dia.marca}</span>` : '');
-  return html`<p class="painel-nota">${calendario.periodo}</p>
+  const number = (day) => (day.hoje ? html`<strong>${day.number}</strong>` : day.number);
+  const mark = (day) => (day.mark ? html` <span class="marca-estudo">${day.mark}</span>` : '');
+  return html`<p class="painel-nota">${calendar.period}</p>
 <table class="calendario">
-<tr><td class="mes"></td>${calendario.cabecalho.map((nome) => html`<th scope="col">${nome}</th>`)}</tr>
-${calendario.semanas.map(
-  (semana) =>
-    html`<tr><td class="mes">${semana.mes}</td>${semana.dias.map(
-      (dia) =>
-        html`<td class="${classes(dia)}" title="${dia.rotulo}">${numero(dia)}${marca(dia)}</td>`
+<tr><td class="mes"></td>${calendar.cabecalho.map((name) => html`<th scope="col">${name}</th>`)}</tr>
+${calendar.weeks.map(
+  (week) =>
+    html`<tr><td class="mes">${week.month}</td>${week.dias.map(
+      (day) =>
+        html`<td class="${classes(day)}" title="${day.label}">${number(day)}${mark(day)}</td>`
     )}</tr>\n`
 )}</table>
-<p class="painel-nota">${calendario.legenda}</p>
+<p class="painel-nota">${calendar.caption}</p>
 `;
 }
 
-function corpoSecaoPainel(secao) {
-  if (secao.calendario) return tabelaCalendario(secao.calendario);
+function dashboardSectionBody(section) {
+  if (section.calendario) return calendarTable(section.calendario);
   return html`<ul>
-${secao.linhas.map(([nome, valor]) => html`<li>${nome}: ${valor}</li>\n`)}</ul>
+${section.lines.map(([name, value]) => html`<li>${name}: ${value}</li>\n`)}</ul>
 `;
 }
 
-function corpoPainel(painel, ref) {
+function dashboardBody(dashboard, ref) {
   return html`<section class="painel" epub:type="preface">
-<h1>${painel.titulo}</h1>
-<p class="painel-situacao">${painel.situacaoEm}</p>
-<p class="painel-nota">${painel.nota}</p>
-${painel.secoes.map(
-  (secao) => html`<h2>${maiusculas(secao.titulo, ref)}</h2>
-${corpoSecaoPainel(secao)}${secao.avisos.map((aviso) => html`<p class="painel-aviso">${aviso}</p>\n`)}${secao.notas.map((nota) => html`<p class="painel-nota">${nota}</p>\n`)}${secao.identificacao ? html`<p class="painel-id">${secao.identificacao}</p>\n` : ''}`
+<h1>${dashboard.titulo}</h1>
+<p class="painel-situacao">${dashboard.stateOn}</p>
+<p class="painel-nota">${dashboard.nota}</p>
+${dashboard.sections.map(
+  (section) => html`<h2>${uppercase(section.titulo, ref)}</h2>
+${dashboardSectionBody(section)}${section.notices.map((notice) => html`<p class="painel-aviso">${notice}</p>\n`)}${section.notas.map((note) => html`<p class="painel-nota">${note}</p>\n`)}${section.identificacao ? html`<p class="painel-id">${section.identificacao}</p>\n` : ''}`
 )}</section>`;
 }
 
-const marcasSumario = (marcas) =>
-  marcas.length
-    ? html` <span class="marcas">${marcas.map(
-        (marca) => html`<span class="marca marca-${marca.id}">${marca.texto}</span>`
+const tocMarks = (marks) =>
+  marks.length
+    ? html` <span class="marcas">${marks.map(
+        (mark) => html`<span class="marca marca-${mark.id}">${mark.texto}</span>`
       )}</span>`
     : '';
 
-function corpoSessao(sessao, ref) {
+function lessonBody(session, ref) {
   const info = [
-    [rotulo('Criado em', ref), data(sessao.dataCriacao, ref)],
-    [rotulo('Revisar em', ref), data(sessao.dataRevisao, ref)],
-    [rotulo('Etapa', ref), `${sessao.etapaRevisao + 1}/${sessao.totalEtapas}`],
+    [label('Criado em', ref), date(session.dataCriacao, ref)],
+    [label('Revisar em', ref), date(session.dataRevisao, ref)],
+    [label('Etapa', ref), `${session.etapaRevisao + 1}/${session.totalSteps}`],
     [
-      rotulo('Intervalo', ref),
-      `${sessao.intervaloDias} ${rotulo(sessao.intervaloDias === 1 ? 'dia' : 'dias', ref)}`,
+      label('Intervalo', ref),
+      `${session.intervaloDias} ${label(session.intervaloDias === 1 ? 'dia' : 'dias', ref)}`,
     ],
   ];
-  const { pacote } = sessao;
+  const { pacote: pkg } = session;
   return html`<section epub:type="chapter">
-<p class="etiqueta-caderno">${maiusculas(`${rotulo(`Lição ${sessao.numero}`, ref)} · ${nomeModo(sessao.modo, ref)}`, ref)}</p>
-<h1>${sessao.titulo}</h1>
-${tabelaInfo(info, ref)}<p class="idioma-licao">${sessao.linhaIdioma}</p>
-${reviewCaption(pacote)}<div class="material">
-${materialBody(pacote)}</div>
-${favoritesSection(pacote)}${sourceSection(pacote)}${hasTranslation(pacote) ? translationBody(pacote) : ''}
+<p class="etiqueta-caderno">${uppercase(`${label(`Lição ${session.number}`, ref)} · ${modeName(session.modo, ref)}`, ref)}</p>
+<h1>${session.titulo}</h1>
+${infoTable(info, ref)}<p class="idioma-licao">${session.languageLine}</p>
+${reviewCaption(pkg)}<div class="material">
+${materialBody(pkg)}</div>
+${favoritesSection(pkg)}${sourceSection(pkg)}${hasTranslation(pkg) ? translationBody(pkg) : ''}
 </section>`;
 }
 
-function documentoNav(conteudo, ref) {
-  const sumario = rotulo('Sumário', ref);
+function navDocument(content, ref) {
+  const toc = label('Sumário', ref);
   return xhtmlDocument({
-    titulo: sumario,
+    titulo: toc,
     idioma: ref.idiomaInterface,
-    corpo: html`<nav epub:type="toc" id="toc">
-<h1>${sumario}</h1>
+    body: html`<nav epub:type="toc" id="toc">
+<h1>${toc}</h1>
 <ol class="sumario">
-<li><a href="capa.xhtml">${rotulo('Capa', ref)}</a></li>
-<li><a href="painel.xhtml">${conteudo.painel.titulo}</a></li>
-${conteudo.sessoes.map(
-  (sessao) =>
-    html`<li><a href="${arquivoSessao(sessao)}"><span class="titulo-sessao">${sessao.rotulo} · ${nomeModo(sessao.modo, ref)} · ${sessao.titulo}</span> <span class="detalhe">${sessao.revisarEm}</span>${marcasSumario(sessao.marcas)}</a></li>\n`
+<li><a href="capa.xhtml">${label('Capa', ref)}</a></li>
+<li><a href="painel.xhtml">${content.painel.titulo}</a></li>
+${content.sessoes.map(
+  (session) =>
+    html`<li><a href="${lessonFile(session)}"><span class="titulo-sessao">${session.label} · ${modeName(session.modo, ref)} · ${session.titulo}</span> <span class="detalhe">${session.revisarEm}</span>${tocMarks(session.marks)}</a></li>\n`
 )}</ol>
 </nav>`,
   });
 }
 
-function documentoOpf(conteudo, capitulos, imagem, ref, hoje, copia) {
-  const agora = epubDate(hoje);
+function opfDocument(content, chapters, image, ref, today, copy) {
+  const now = epubDate(today);
   return html`<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${conteudo.idioma}" prefix="${EPUB_PREFIX}">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${content.idioma}" prefix="${EPUB_PREFIX}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-<dc:identifier id="id-livro">urn:${APP.id}:caderno:${conteudo.caderno.id}</dc:identifier>
-<dc:title>${conteudo.titulo}</dc:title>
-<dc:language>${conteudo.idioma}</dc:language>
-<dc:creator>${conteudo.criador || APP.nome}</dc:creator>
+<dc:identifier id="id-livro">urn:${APP.id}:caderno:${content.caderno.id}</dc:identifier>
+<dc:title>${content.titulo}</dc:title>
+<dc:language>${content.idioma}</dc:language>
+<dc:creator>${content.criador || APP.nome}</dc:creator>
 <dc:contributor>${APP.nome} ${APP.versao}</dc:contributor>
-<dc:subject>${APP.nome} - ${rotulo('Caderno de Estudos', ref)}</dc:subject>
-<dc:date>${agora}</dc:date>
-<meta property="dcterms:modified">${agora}</meta>
-<meta property="${NOTEBOOK_PROPERTY}">${copia.marcador}</meta>
+<dc:subject>${APP.nome} - ${label('Caderno de Estudos', ref)}</dc:subject>
+<dc:date>${now}</dc:date>
+<meta property="dcterms:modified">${now}</meta>
+<meta property="${NOTEBOOK_PROPERTY}">${copy.marcador}</meta>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 <item id="estilo" href="estilo.css" media-type="text/css"/>
-${imagem ? html`<item id="capa-imagem" href="${imagem.arquivo}" media-type="${imagem.mime}" properties="cover-image"/>\n` : ''}${copia.json ? html`<item id="caderno-dados" href="caderno.json" media-type="application/json"/>\n` : ''}${capitulos.map(
-    (capitulo) =>
-      html`<item id="${capitulo.id}" href="${capitulo.arquivo}" media-type="application/xhtml+xml"/>\n`
+${image ? html`<item id="capa-imagem" href="${image.arquivo}" media-type="${image.mime}" properties="cover-image"/>\n` : ''}${copy.json ? html`<item id="caderno-dados" href="caderno.json" media-type="application/json"/>\n` : ''}${chapters.map(
+    (chapter) =>
+      html`<item id="${chapter.id}" href="${chapter.arquivo}" media-type="application/xhtml+xml"/>\n`
   )}</manifest>
 <spine>
-<itemref idref="${capitulos[0].id}"/>
-<itemref idref="${capitulos[1].id}"/>
+<itemref idref="${chapters[0].id}"/>
+<itemref idref="${chapters[1].id}"/>
 <itemref idref="nav"/>
-${capitulos.slice(2).map((capitulo) => html`<itemref idref="${capitulo.id}"/>\n`)}</spine>
+${chapters.slice(2).map((chapter) => html`<itemref idref="${chapter.id}"/>\n`)}</spine>
 </package>
 `;
 }
@@ -243,73 +243,83 @@ ${capitulos.slice(2).map((capitulo) => html`<itemref idref="${capitulo.id}"/>\n`
  * @param {Date} [opcoes.hoje]
  * @param {string} [opcoes.idiomaInterface]
  * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
- * @param {object} [opcoes.copia] cópia preparada por `prepararCopiaCaderno` (formato
+ * @param {object} [opcoes.copia] cópia preparada por `prepareNotebookCopy` (formato
  *   `epub`); sem ela, o EPUB sai leve, com a identificação gerada em `hoje`
  * @returns {{arquivos: Record<string, string|Uint8Array>, avisos: string[]}}
  *   caminho → conteúdo, com o `mimetype` primeiro
  */
 export function buildNotebookEpubFiles(
-  caderno,
-  { hoje = new Date(), idiomaInterface, evento, copia = lightCopy(caderno, { hoje }) } = {}
+  notebook,
+  {
+    hoje: today = new Date(),
+    idiomaInterface: uiLanguage,
+    evento: event,
+    copia: copy = lightCopy(notebook, { hoje: today }),
+  } = {}
 ) {
-  const conteudo = buildNotebookContent(caderno, { idiomaInterface, hoje, evento, copia });
-  const ref = { idiomaInterface: conteudo.idiomaInterface };
-  const avisos = [];
+  const content = buildNotebookContent(notebook, {
+    idiomaInterface: uiLanguage,
+    hoje: today,
+    evento: event,
+    copia: copy,
+  });
+  const ref = { idiomaInterface: content.idiomaInterface };
+  const notices = [];
 
-  let imagem = null;
-  if (conteudo.capa) {
-    const bytes = coverBytes(conteudo.capa);
+  let image = null;
+  if (content.capa) {
+    const bytes = coverBytes(content.capa);
     if (bytes) {
-      imagem = {
-        arquivo: `capa.${EXTENSOES[conteudo.capa.mime]}`,
-        mime: conteudo.capa.mime,
+      image = {
+        arquivo: `capa.${EXTENSIONS[content.capa.mime]}`,
+        mime: content.capa.mime,
         bytes,
       };
     } else {
-      avisos.push(EPUB_NOTEBOOK_NOTICES.capa);
+      notices.push(EPUB_NOTEBOOK_NOTICES.capa);
     }
   }
 
-  const capitulos = [
+  const chapters = [
     {
       id: 'capa',
       arquivo: 'capa.xhtml',
-      titulo: conteudo.titulo,
+      titulo: content.titulo,
       idioma: ref.idiomaInterface,
-      corpo: corpoCapa(conteudo, imagem, ref),
+      body: coverBody(content, image, ref),
     },
     {
       id: 'painel',
       arquivo: 'painel.xhtml',
-      titulo: conteudo.painel.titulo,
+      titulo: content.painel.titulo,
       idioma: ref.idiomaInterface,
-      corpo: corpoPainel(conteudo.painel, ref),
+      body: dashboardBody(content.painel, ref),
     },
-    ...conteudo.sessoes.map((sessao) => ({
-      id: `sessao${sessao.numero}`,
-      arquivo: arquivoSessao(sessao),
-      titulo: sessao.titulo,
-      idioma: sessao.pacote.idiomaOrigem,
-      corpo: corpoSessao(sessao, ref),
+    ...content.sessoes.map((session) => ({
+      id: `sessao${session.number}`,
+      arquivo: lessonFile(session),
+      titulo: session.titulo,
+      idioma: session.pacote.idiomaOrigem,
+      body: lessonBody(session, ref),
     })),
   ];
 
-  const textos = {
+  const texts = {
     mimetype: EPUB_MIME_TYPE,
     'META-INF/container.xml': CONTAINER,
-    'OEBPS/content.opf': String(documentoOpf(conteudo, capitulos, imagem, ref, hoje, copia)),
-    'OEBPS/nav.xhtml': String(documentoNav(conteudo, ref)),
-    'OEBPS/estilo.css': STYLESHEET + ESTILO_CADERNO,
+    'OEBPS/content.opf': String(opfDocument(content, chapters, image, ref, today, copy)),
+    'OEBPS/nav.xhtml': String(navDocument(content, ref)),
+    'OEBPS/estilo.css': STYLESHEET + NOTEBOOK_STYLESHEET,
   };
-  for (const capitulo of capitulos) {
-    textos[`OEBPS/${capitulo.arquivo}`] = String(xhtmlDocument(capitulo));
+  for (const chapter of chapters) {
+    texts[`OEBPS/${chapter.arquivo}`] = String(xhtmlDocument(chapter));
   }
-  const arquivos = {};
-  for (const [caminho, texto] of Object.entries(textos)) arquivos[caminho] = cleanXml(texto);
-  if (imagem) arquivos[`OEBPS/${imagem.arquivo}`] = imagem.bytes;
+  const files = {};
+  for (const [path, text] of Object.entries(texts)) files[path] = cleanXml(text);
+  if (image) files[`OEBPS/${image.arquivo}`] = image.bytes;
   // O JSON vai como está: a soma do marcador confere estes mesmos bytes.
-  if (copia.json) arquivos[NOTEBOOK_COPY_FILE] = copia.json;
-  return { arquivos, avisos };
+  if (copy.json) files[NOTEBOOK_COPY_FILE] = copy.json;
+  return { arquivos: files, notices };
 }
 
 /**
@@ -317,53 +327,59 @@ export function buildNotebookEpubFiles(
  * @returns {{bytes: Uint8Array, avisos: string[]}}
  */
 export function generateNotebookEpub(
-  caderno,
-  { zipSync, hoje = new Date(), idiomaInterface, evento, copia } = {}
+  notebook,
+  {
+    zipSync,
+    hoje: today = new Date(),
+    idiomaInterface: uiLanguage,
+    evento: event,
+    copia: copy,
+  } = {}
 ) {
-  const { arquivos, avisos } = buildNotebookEpubFiles(caderno, {
-    hoje,
-    idiomaInterface,
-    evento,
-    ...(copia ? { copia } : {}),
+  const { arquivos: files, notices } = buildNotebookEpubFiles(notebook, {
+    hoje: today,
+    idiomaInterface: uiLanguage,
+    evento: event,
+    ...(copy ? { copia: copy } : {}),
   });
-  const codificador = new TextEncoder();
-  const entradas = {};
-  for (const [caminho, conteudo] of Object.entries(arquivos)) {
-    const dados = typeof conteudo === 'string' ? codificador.encode(conteudo) : conteudo;
-    entradas[caminho] = [dados, { level: caminho === 'mimetype' ? 0 : 6, mtime: hoje }];
+  const encoder = new TextEncoder();
+  const inputs = {};
+  for (const [path, content] of Object.entries(files)) {
+    const data = typeof content === 'string' ? encoder.encode(content) : content;
+    inputs[path] = [data, { level: path === 'mimetype' ? 0 : 6, mtime: today }];
   }
-  return { bytes: zipSync(entradas), avisos };
+  return { bytes: zipSync(inputs), notices };
 }
 
 /**
  * Gera os bytes do EPUB do Caderno no modo escolhido (leve ou completo).
  * @param {object} caderno
  * @param {object} [opcoes]
- * @param {string} [opcoes.modo] `MODOS_CADERNO.LEVE` (padrão) ou `MODOS_CADERNO.COMPLETO`
+ * @param {string} [opcoes.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
  * @returns {Promise<{bytes: Uint8Array, avisos: string[], copia: object}>}
  */
 export async function generateNotebookEpubFile(
-  caderno,
+  notebook,
   {
-    modo = NOTEBOOK_MODES.LEVE,
-    hoje = new Date(),
-    idiomaInterface,
-    evento,
-    carregarZip = getFflate,
+    modo: mode = NOTEBOOK_MODES.LIGHT,
+    hoje: today = new Date(),
+    idiomaInterface: uiLanguage,
+    evento: event,
+    loadZip = getFflate,
   } = {}
 ) {
-  const [{ zipSync }, copia] = await Promise.all([
-    carregarZip(),
-    prepareNotebookCopy(caderno, { modo, formato: 'epub', hoje }),
+  const [{ zipSync }, copy] = await Promise.all([
+    loadZip(),
+    prepareNotebookCopy(notebook, { modo: mode, formato: 'epub', hoje: today }),
   ]);
-  const { bytes, avisos } = generateNotebookEpub(caderno, {
+  const { bytes, notices } = generateNotebookEpub(notebook, {
     zipSync,
-    hoje,
-    idiomaInterface,
-    evento,
-    copia,
+    hoje: today,
+    idiomaInterface: uiLanguage,
+    evento: event,
+    copia: copy,
   });
-  return { bytes, avisos, copia };
+  return { bytes, notices, copia: copy };
 }
 
 /**
@@ -371,29 +387,29 @@ export async function generateNotebookEpubFile(
  * @returns {Promise<{nome: string, avisos: string[]}>}
  */
 export async function exportNotebookEpub(
-  caderno,
+  notebook,
   {
-    nomeArquivo,
-    modo = NOTEBOOK_MODES.LEVE,
-    hoje = new Date(),
-    idiomaInterface,
-    evento,
-    carregarZip = getFflate,
-    baixar = downloadFile,
+    fileName,
+    modo: mode = NOTEBOOK_MODES.LIGHT,
+    hoje: today = new Date(),
+    idiomaInterface: uiLanguage,
+    evento: event,
+    loadZip = getFflate,
+    baixar: download = downloadFile,
   } = {}
 ) {
-  const { bytes, avisos } = await generateNotebookEpubFile(caderno, {
-    modo,
-    hoje,
-    idiomaInterface,
-    evento,
-    carregarZip,
+  const { bytes, notices } = await generateNotebookEpubFile(notebook, {
+    modo: mode,
+    hoje: today,
+    idiomaInterface: uiLanguage,
+    evento: event,
+    loadZip,
   });
-  const nome = nomeArquivo || `${notebookBaseName(caderno, hoje)}.epub`;
+  const name = fileName || `${notebookBaseName(notebook, today)}.epub`;
   try {
-    baixar(new Blob([bytes], { type: EPUB_MIME_TYPE }), nome);
-  } catch (erro) {
-    throw new Error(EPUB_DOWNLOAD_ERROR, { cause: erro });
+    download(new Blob([bytes], { type: EPUB_MIME_TYPE }), name);
+  } catch (error) {
+    throw new Error(EPUB_DOWNLOAD_ERROR, { cause: error });
   }
-  return { nome, avisos };
+  return { nome: name, notices };
 }

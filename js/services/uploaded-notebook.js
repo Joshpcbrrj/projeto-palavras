@@ -4,7 +4,7 @@
  * A pessoa envia o JSON, o PDF ou o EPUB do Caderno (um ou mais arquivos do mesmo Caderno).
  * Cada arquivo é validado pelos importadores antes de qualquer alteração: arquivo de outra
  * versão é recusado com a mensagem de versão, e arquivo que não é um Caderno é recusado.
- * Os arquivos do mesmo `id` se juntam como na tela Revisar (`registrarCadernoAberto`):
+ * Os arquivos do mesmo `id` se juntam como na tela Revisar (`registerOpenNotebook`):
  *
  * - JSON ou Caderno completo íntegro: pronto para receber a lição nova; o completo enviado
  *   sem o JSON leva o aviso da Decisão 11, com a oferta de passar para o JSON separado.
@@ -23,10 +23,10 @@ import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-not
 
 /** Situações do envio. */
 export const UPLOAD_STATES = Object.freeze({
-  VAZIO: 'vazio',
-  PRONTO: 'pronto',
-  AGUARDANDO: 'aguardando',
-  VARIOS: 'varios',
+  EMPTY: 'vazio',
+  READY: 'pronto',
+  WAITING: 'aguardando',
+  MANY: 'varios',
 });
 
 export const UPLOAD_MESSAGES = Object.freeze({
@@ -45,34 +45,34 @@ export const UPLOAD_MESSAGES = Object.freeze({
  * @returns {Promise<{estado: {cadernos: object[], leves: object[]}, erros: string[]}>}
  */
 export async function readUploadedNotebook(
-  arquivos,
+  files,
   {
-    estado = emptyOpenNotebooksState(),
-    lerPdf = readFile,
-    lerEpub = readEpubFile,
-    hoje = new Date(),
+    state = emptyOpenNotebooksState(),
+    readPdf = readFile,
+    readEpub = readEpubFile,
+    hoje: today = new Date(),
   } = {}
 ) {
-  let atual = estado;
-  const erros = [];
-  for (const arquivo of arquivos) {
+  let current = state;
+  const errors = [];
+  for (const file of files) {
     try {
-      const entradas = await (isEpubFile(arquivo) ? lerEpub : lerPdf)(arquivo);
-      const cadernos = entradas.filter((e) => e.formato === NOTEBOOK_FORMAT);
-      if (!cadernos.length) throw new Error(NOTEBOOK_MESSAGES.outroArquivo);
-      for (const entrada of cadernos) {
+      const inputs = await (isEpubFile(file) ? readEpub : readPdf)(file);
+      const notebooks = inputs.filter((e) => e.formato === NOTEBOOK_FORMAT);
+      if (!notebooks.length) throw new Error(NOTEBOOK_MESSAGES.outroArquivo);
+      for (const input of notebooks) {
         // Sem os dados, o arquivo fica guardado para refazer o JSON a partir das lições.
-        atual = registerOpenNotebook(
-          atual,
-          entrada.caderno ? entrada : { ...entrada, arquivoOriginal: arquivo },
-          { hoje }
+        current = registerOpenNotebook(
+          current,
+          input.caderno ? input : { ...input, originalFile: file },
+          { hoje: today }
         );
       }
-    } catch (erro) {
-      erros.push(erro.message || NOTEBOOK_MESSAGES.outroArquivo);
+    } catch (error) {
+      errors.push(error.message || NOTEBOOK_MESSAGES.outroArquivo);
     }
   }
-  return { estado: atual, erros };
+  return { state: current, errors };
 }
 
 /**
@@ -82,25 +82,25 @@ export async function readUploadedNotebook(
  * @returns {{situacao: string, aberto?: object, leve?: object, completo?: boolean,
  *   quebrado?: boolean}}
  */
-export function uploadState({ cadernos, leves }) {
-  const ids = new Set([...cadernos, ...leves].map((c) => c.id));
-  if (ids.size > 1) return { situacao: UPLOAD_STATES.VARIOS };
-  if (cadernos.length) {
-    const [aberto] = cadernos;
+export function uploadState({ notebooks, lightOnes }) {
+  const ids = new Set([...notebooks, ...lightOnes].map((c) => c.id));
+  if (ids.size > 1) return { state: UPLOAD_STATES.MANY };
+  if (notebooks.length) {
+    const [openEntry] = notebooks;
     return {
-      situacao: UPLOAD_STATES.PRONTO,
-      aberto,
+      state: UPLOAD_STATES.READY,
+      openEntry,
       // Caderno completo enviado sem o JSON: o aviso da Decisão 11.
-      completo: !aberto.arquivos.some((a) => a.arquivo === NOTEBOOK_FILES.JSON),
+      completo: !openEntry.arquivos.some((a) => a.arquivo === NOTEBOOK_FILES.JSON),
     };
   }
-  if (leves.length) {
-    const leve = leves.find((l) => l.arquivo === NOTEBOOK_FILES.QUEBRADO) || leves[0];
+  if (lightOnes.length) {
+    const light = lightOnes.find((l) => l.arquivo === NOTEBOOK_FILES.BROKEN) || lightOnes[0];
     return {
-      situacao: UPLOAD_STATES.AGUARDANDO,
-      leve,
-      quebrado: leve.arquivo === NOTEBOOK_FILES.QUEBRADO,
+      state: UPLOAD_STATES.WAITING,
+      leve: light,
+      quebrado: light.arquivo === NOTEBOOK_FILES.BROKEN,
     };
   }
-  return { situacao: UPLOAD_STATES.VAZIO };
+  return { state: UPLOAD_STATES.EMPTY };
 }

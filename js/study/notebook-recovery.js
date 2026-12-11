@@ -7,11 +7,11 @@
  *
  * Este módulo é comum aos dois formatos e não depende do DOM nem do pdf.js:
  * - os rótulos de cada idioma da interface, iguais aos que o gerador escreve
- *   (`rotulosRecuperacao`), e a detecção do idioma pelos rótulos encontrados;
- * - a leitura das datas localizadas, curtas e por extenso (`lerDataLocal`);
+ *   (`recoveryLabels`), e a detecção do idioma pelos rótulos encontrados;
+ * - a leitura das datas localizadas, curtas e por extenso (`parseLocalDate`);
  * - a leitura das linhas de cada item ("Contexto: …", "Nível de dificuldade: Fraca");
  * - a montagem do Caderno a partir do que os leitores extraíram
- *   (`montarCadernoRecuperado`), com `recuperadoEm`, validado como qualquer JSON, e a lista
+ *   (`buildRecoveredNotebook`), com `recuperadoEm`, validado como qualquer JSON, e a lista
  *   exata do que se perdeu.
  *
  * Os leitores de cada formato ficam em `js/epub/notebook-recovery.js` (XHTML dos capítulos)
@@ -60,10 +60,10 @@ export const RECOVERY_MESSAGES = Object.freeze({
 
 /** Erro da recuperação, com a mensagem pronta e a chave em `motivo`. */
 export class RecoveryError extends Error {
-  constructor(motivo) {
-    super(RECOVERY_MESSAGES[motivo]);
-    this.name = 'ErroRecuperacao';
-    this.motivo = motivo;
+  constructor(reason) {
+    super(RECOVERY_MESSAGES[reason]);
+    this.name = 'RecoveryError';
+    this.motivo = reason;
   }
 }
 
@@ -84,73 +84,73 @@ export const ALWAYS_LOST = Object.freeze([
 
 /** Perdas que dependem do arquivo, com os valores entre chaves. */
 export const LOSSES = Object.freeze({
-  capaPdf: 'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).',
-  sinaisPdf: 'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.',
+  pdfCover: 'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).',
+  pdfSignals: 'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.',
   dias: 'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.',
-  licaoImagem: 'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.',
-  licaoNaoLida:
+  imageLesson: 'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.',
+  unreadLesson:
     'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).',
-  itensImagem: 'Lição {n}: {itens} itens desenhados como imagem.',
-  tituloLicao: 'Lição {n}: o título foi desenhado como imagem.',
-  tituloCaderno: 'O título do Caderno foi desenhado como imagem.',
-  traducaoLicao: 'Lição {n}: a tradução foi desenhada como imagem.',
-  paragrafosMarcados:
+  imageItems: 'Lição {n}: {itens} itens desenhados como imagem.',
+  lessonTitle: 'Lição {n}: o título foi desenhado como imagem.',
+  notebookTitle: 'O título do Caderno foi desenhado como imagem.',
+  lessonTranslation: 'Lição {n}: a tradução foi desenhada como imagem.',
+  markedParagraphs:
     'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).',
 });
 
-const t = (texto, idioma) => translate(texto, idioma);
-const escapar = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const t = (text, language) => translate(text, language);
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Texto com os espaços normalizados (inclusive os sem quebra), para comparar. */
-export const normalize = (texto) =>
-  String(texto ?? '')
+export const normalize = (text) =>
+  String(text ?? '')
     .replace(/[\u00A0\u2007\u202F\s]+/g, ' ')
     .trim();
-const maiusculas = (texto) => normalize(texto).toUpperCase();
+const uppercase = (text) => normalize(text).toUpperCase();
 
-const cacheRotulos = new Map();
+const labelsCache = new Map();
 
 /**
  * Rótulos de um idioma da interface, iguais aos que o PDF e o EPUB escrevem.
- * @param {string} idioma código de `IDIOMAS_INTERFACE`
+ * @param {string} idioma código de `UI_LANGUAGES`
  */
-export function recoveryLabels(idioma) {
-  if (cacheRotulos.has(idioma)) return cacheRotulos.get(idioma);
-  const modos = Object.values(TYPES).map((tipo) => [
-    maiusculas(t(typeName(tipo, { plural: tipo !== TYPES.TEXTO, maiuscula: true }), idioma)),
-    tipo,
+export function recoveryLabels(language) {
+  if (labelsCache.has(language)) return labelsCache.get(language);
+  const modes = Object.values(TYPES).map((type) => [
+    uppercase(t(typeName(type, { plural: type !== TYPES.TEXT, uppercase: true }), language)),
+    type,
   ]);
-  const licao = escapar(maiusculas(t('Lição 999', idioma))).replace('999', '(\\d+)');
-  const rotulos = {
-    idioma,
-    licao: new RegExp(`^${licao} · (${modos.map(([nome]) => escapar(nome)).join('|')})$`, 'u'),
-    modos: new Map(modos),
-    caderno: maiusculas(t('Caderno de Estudos', idioma)),
-    painel: normalize(t('Painel de estudo', idioma)),
-    calendario: normalize(t('Calendário de estudo', idioma)),
-    sumario: normalize(t('Sumário', idioma)),
-    favoritos: normalize(t('Minhas palavras importantes', idioma)),
-    traducao: normalize(t('Tradução', idioma)),
-    original: normalize(t('Original', idioma)),
-    revisar: maiusculas(t('Revisar', idioma)),
-    fraca: normalize(t('Fraca', idioma)),
-    forte: normalize(t('Forte', idioma)),
-    legenda: normalize(
-      `${maiusculas(t('Revisar', idioma))}: ${t('itens destacados precisam de atenção na próxima revisão.', idioma)}`
+  const lesson = escape(uppercase(t('Lição 999', language))).replace('999', '(\\d+)');
+  const labels = {
+    idioma: language,
+    licao: new RegExp(`^${lesson} · (${modes.map(([name]) => escape(name)).join('|')})$`, 'u'),
+    modes: new Map(modes),
+    caderno: uppercase(t('Caderno de Estudos', language)),
+    painel: normalize(t('Painel de estudo', language)),
+    calendario: normalize(t('Calendário de estudo', language)),
+    sumario: normalize(t('Sumário', language)),
+    favoritos: normalize(t('Minhas palavras importantes', language)),
+    traducao: normalize(t('Tradução', language)),
+    original: normalize(t('Original', language)),
+    revisar: uppercase(t('Revisar', language)),
+    fraca: normalize(t('Fraca', language)),
+    forte: normalize(t('Forte', language)),
+    caption: normalize(
+      `${uppercase(t('Revisar', language))}: ${t('itens destacados precisam de atenção na próxima revisão.', language)}`
     ),
-    alertaItem: normalize(
-      `${maiusculas(t('Revisar', idioma))}: ${t('este item precisa de mais prática.', idioma)}`
+    itemAlert: normalize(
+      `${uppercase(t('Revisar', language))}: ${t('este item precisa de mais prática.', language)}`
     ),
-    nenhumaRevisao: normalize(t('Nenhuma revisão concluída no app', idioma)),
-    periodo: new RegExp(
-      `^${escapar(normalize(t('Período: de {inicio} a {fim}', idioma)))
+    noReview: normalize(t('Nenhuma revisão concluída no app', language)),
+    period: new RegExp(
+      `^${escape(normalize(t('Período: de {inicio} a {fim}', language)))
         .replace('\\{inicio\\}', '(.+?)')
         .replace('\\{fim\\}', '(.+)')}$`,
       'u'
     ),
-    descricoesTraducao: [
-      normalize(t('Os números seguem a mesma ordem da lista original.', idioma)),
-      normalize(t('Os parágrafos e títulos estão na mesma ordem do texto original.', idioma)),
+    translationDescriptions: [
+      normalize(t('Os números seguem a mesma ordem da lista original.', language)),
+      normalize(t('Os parágrafos e títulos estão na mesma ordem do texto original.', language)),
     ],
     campos: Object.fromEntries(
       [
@@ -171,19 +171,19 @@ export function recoveryLabels(idioma) {
         ['totalDias', 'Total de dias de estudo'],
         ['fonte', 'Fonte'],
         ['licenca', 'Licença'],
-      ].map(([chave, texto]) => [chave, normalize(t(texto, idioma))])
+      ].map(([key, text]) => [key, normalize(t(text, language))])
     ),
-    idiomas: Object.keys(LANGUAGES).map((codigo) => [
-      normalize(t(LANGUAGES[codigo].nome, idioma)),
-      codigo,
+    languages: Object.keys(LANGUAGES).map((code) => [
+      normalize(t(LANGUAGES[code].nome, language)),
+      code,
     ]),
-    idiomasBase: Object.keys(BASE_LANGUAGES).map((codigo) => [
-      normalize(t(BASE_LANGUAGES[codigo].nome, idioma)),
-      codigo,
+    baseLanguages: Object.keys(BASE_LANGUAGES).map((code) => [
+      normalize(t(BASE_LANGUAGES[code].nome, language)),
+      code,
     ]),
   };
-  cacheRotulos.set(idioma, rotulos);
-  return rotulos;
+  labelsCache.set(language, labels);
+  return labels;
 }
 
 /**
@@ -193,126 +193,125 @@ export function recoveryLabels(idioma) {
  * @param {string[]} [candidatos]
  * @returns {string|null}
  */
-export function detectUiLanguage(linhas, candidatos = Object.keys(UI_LANGUAGES)) {
-  const normalizadas = linhas.map(maiusculas);
-  let melhor = null;
-  let pontos = 0;
-  for (const idioma of candidatos) {
-    const r = recoveryLabels(idioma);
-    const total = normalizadas.reduce(
-      (soma, linha) => soma + (r.licao.test(linha) ? 2 : 0) + (linha === r.caderno ? 1 : 0),
+export function detectUiLanguage(lines, candidates = Object.keys(UI_LANGUAGES)) {
+  const normalized = lines.map(uppercase);
+  let best = null;
+  let points = 0;
+  for (const language of candidates) {
+    const r = recoveryLabels(language);
+    const total = normalized.reduce(
+      (checksum, line) => checksum + (r.licao.test(line) ? 2 : 0) + (line === r.caderno ? 1 : 0),
       0
     );
-    if (total > pontos) [melhor, pontos] = [idioma, total];
+    if (total > points) [best, points] = [language, total];
   }
-  return melhor;
+  return best;
 }
 
 /** "LIÇÃO 3 · PALAVRAS" → `{ numero: 3, modo: 'palavras' }`, ou null. */
-export function readLessonTag(texto, rotulos) {
-  const achado = maiusculas(texto).match(rotulos.licao);
-  if (!achado) return null;
-  return { numero: Number(achado[1]), modo: rotulos.modos.get(achado[2]) };
+export function readLessonTag(text, labels) {
+  const match = uppercase(text).match(labels.licao);
+  if (!match) return null;
+  return { number: Number(match[1]), modo: labels.modes.get(match[2]) };
 }
 
 /** Valor de uma linha "Rótulo: valor" (o rótulo comparado sem diferenciar maiúsculas). */
-export function labeledValue(linha, rotulo) {
-  const texto = normalize(linha);
-  const prefixo = `${rotulo}:`;
-  if (texto.slice(0, prefixo.length).toUpperCase() !== prefixo.toUpperCase()) return null;
-  return texto.slice(prefixo.length).trim();
+export function labeledValue(line, label) {
+  const text = normalize(line);
+  const prefix = `${label}:`;
+  if (text.slice(0, prefix.length).toUpperCase() !== prefix.toUpperCase()) return null;
+  return text.slice(prefix.length).trim();
 }
 
 /** Código do idioma pelo nome escrito no idioma da interface ("Inglês (EUA)" → en-US). */
-export function languageByName(nome, rotulos) {
-  const alvo = normalize(nome);
-  return rotulos.idiomas.find(([texto]) => texto === alvo)?.[1] || null;
+export function languageByName(name, labels) {
+  const target = normalize(name);
+  return labels.languages.find(([text]) => text === target)?.[1] || null;
 }
 
 /**
  * Idioma-base do Caderno pelo nome da capa ("Inglês" → en, Decisão 22). Um nome de variante
  * ("Inglês (EUA)") também vale e dá a base dela.
  */
-export function baseLanguageByName(nome, rotulos) {
-  const alvo = normalize(nome);
-  const base = rotulos.idiomasBase.find(([texto]) => texto === alvo)?.[1];
+export function baseLanguageByName(name, labels) {
+  const target = normalize(name);
+  const base = labels.baseLanguages.find(([text]) => text === target)?.[1];
   if (base) return base;
-  const variante = languageByName(nome, rotulos);
-  return variante ? baseLanguage(variante) : null;
+  const variant = languageByName(name, labels);
+  return variant ? baseLanguage(variant) : null;
 }
 
 // --- Datas ---------------------------------------------------------------------------
 
-const ESTILOS_DATA = {
+const DATE_STYLES = {
   curta: { day: 'numeric', month: 'short', year: 'numeric' },
   extenso: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
 };
-const cacheDatas = new Map();
+const datesCache = new Map();
 
 /** Expressão de uma data no idioma e no estilo do gerador, montada com `formatToParts`. */
-function modeloData(idioma, estilo) {
-  const chave = `${idioma}|${estilo}`;
-  if (cacheDatas.has(chave)) return cacheDatas.get(chave);
-  const formato = new Intl.DateTimeFormat(idioma, ESTILOS_DATA[estilo]);
-  const partes = (data) => formato.formatToParts(data);
+function modelData(language, style) {
+  const key = `${language}|${style}`;
+  if (datesCache.has(key)) return datesCache.get(key);
+  const format = new Intl.DateTimeFormat(language, DATE_STYLES[style]);
+  const parts = (date) => format.formatToParts(date);
   // Os nomes dos meses e dos dias da semana, como aparecem dentro de uma data completa.
-  const meses = Array.from(
+  const months = Array.from(
     { length: 12 },
-    (_, m) => partes(new Date(2026, m, 15)).find((p) => p.type === 'month').value
+    (_, m) => parts(new Date(2026, m, 15)).find((p) => p.type === 'month').value
   );
-  const semana = Array.from(
+  const week = Array.from(
     { length: 7 },
-    (_, d) => partes(new Date(2026, 1, 1 + d)).find((p) => p.type === 'weekday')?.value || ''
+    (_, d) => parts(new Date(2026, 1, 1 + d)).find((p) => p.type === 'weekday')?.value || ''
   );
-  const ordem = [];
-  const fonte = partes(new Date(2026, 10, 22))
-    .map((parte) => {
-      if (parte.type === 'literal') {
+  const order = [];
+  const source = parts(new Date(2026, 10, 22))
+    .map((part) => {
+      if (part.type === 'literal') {
         // Só colapsa os espaços (sem aparar): " de " continua com os espaços.
-        return escapar(parte.value.replace(/[\u00A0\u2007\u202F\s]+/g, ' ')).replace(/ /g, '\\s*');
+        return escape(part.value.replace(/[\u00A0\u2007\u202F\s]+/g, ' ')).replace(/ /g, '\\s*');
       }
-      ordem.push(parte.type);
-      if (parte.type === 'day') return '(\\d{1,2})';
-      if (parte.type === 'year') return '(\\d{4})';
-      if (parte.type === 'month') {
-        return meses.every((m) => /^\d+$/.test(m))
+      order.push(part.type);
+      if (part.type === 'day') return '(\\d{1,2})';
+      if (part.type === 'year') return '(\\d{4})';
+      if (part.type === 'month') {
+        return months.every((m) => /^\d+$/.test(m))
           ? '(\\d{1,2})'
-          : `(${[...meses]
+          : `(${[...months]
               .sort((a, b) => b.length - a.length)
-              .map((m) => escapar(normalize(m)))
+              .map((m) => escape(normalize(m)))
               .join('|')})`;
       }
-      if (parte.type === 'weekday')
-        return `(${semana.map((d) => escapar(normalize(d))).join('|')})`;
+      if (part.type === 'weekday') return `(${week.map((d) => escape(normalize(d))).join('|')})`;
       return '(.+?)';
     })
     .join('');
-  const modelo = { regex: new RegExp(fonte, 'iu'), ordem, meses: meses.map(normalize) };
-  cacheDatas.set(chave, modelo);
-  return modelo;
+  const model = { regex: new RegExp(source, 'iu'), order, months: months.map(normalize) };
+  datesCache.set(key, model);
+  return model;
 }
 
 /**
- * Lê uma data escrita pelo gerador (`formatarDataCurta` ou `formatarDataExtenso`).
+ * Lê uma data escrita pelo gerador (`formatShortDate` ou `formatLongDate`).
  * @param {string} texto
  * @param {string} idioma idioma da interface do arquivo
  * @param {'curta'|'extenso'} [estilo]
  * @returns {string|null} `AAAA-MM-DD`
  */
-export function parseLocalDate(texto, idioma, estilo = 'curta') {
-  const { regex, ordem, meses } = modeloData(idioma, estilo);
-  const achado = normalize(texto).match(regex);
-  if (!achado) return null;
-  const valores = Object.fromEntries(ordem.map((tipo, i) => [tipo, achado[i + 1]]));
-  const ano = Number(valores.year);
-  const mesTexto = normalize(valores.month);
-  const mes = /^\d+$/.test(mesTexto)
-    ? Number(mesTexto)
-    : meses.findIndex((m) => m.toLowerCase() === mesTexto.toLowerCase()) + 1;
-  const dia = Number(valores.day);
-  const data = new Date(ano, mes - 1, dia);
-  if (!mes || data.getMonth() !== mes - 1 || data.getDate() !== dia) return null;
-  return isoDate(data);
+export function parseLocalDate(text, language, style = 'curta') {
+  const { regex, order, months } = modelData(language, style);
+  const match = normalize(text).match(regex);
+  if (!match) return null;
+  const values = Object.fromEntries(order.map((type, i) => [type, match[i + 1]]));
+  const year = Number(values.year);
+  const monthText = normalize(values.month);
+  const month = /^\d+$/.test(monthText)
+    ? Number(monthText)
+    : months.findIndex((m) => m.toLowerCase() === monthText.toLowerCase()) + 1;
+  const day = Number(values.day);
+  const date = new Date(year, month - 1, day);
+  if (!month || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return isoDate(date);
 }
 
 // --- Itens ---------------------------------------------------------------------------
@@ -324,8 +323,8 @@ export function parseLocalDate(texto, idioma, estilo = 'curta') {
  * @param {string[]} linhas
  * @param {object} rotulos
  */
-export function readItemDetails(linhas, rotulos) {
-  const { campos, idioma } = rotulos;
+export function readItemDetails(lines, labels) {
+  const { campos: fields, idioma: language } = labels;
   const item = {
     contexto: '',
     significado: '',
@@ -334,84 +333,83 @@ export function readItemDetails(linhas, rotulos) {
     revisarEm: '',
     nivel: '',
   };
-  let ultimo = null;
-  for (const bruta of linhas) {
-    const linha = normalize(bruta);
-    if (!linha || linha === rotulos.alertaItem) {
-      ultimo = null;
+  let last = null;
+  for (const raw of lines) {
+    const line = normalize(raw);
+    if (!line || line === labels.itemAlert) {
+      last = null;
       continue;
     }
-    let lido = false;
-    for (const campo of ['contexto', 'significado', 'nota']) {
-      const valor = labeledValue(linha, campos[campo]);
-      if (valor !== null) {
-        item[campo] = valor;
-        ultimo = campo;
-        lido = true;
+    let read = false;
+    for (const field of ['contexto', 'significado', 'nota']) {
+      const value = labeledValue(line, fields[field]);
+      if (value !== null) {
+        item[field] = value;
+        last = field;
+        read = true;
         break;
       }
     }
-    if (lido) continue;
-    const partes = linha.split(' · ');
-    const resumo = partes.map((parte) => ({
-      revisadoEm: labeledValue(parte, campos.ultimaRevisao),
-      revisarEm: labeledValue(parte, campos.revisarEm),
-      nivel: labeledValue(parte, campos.nivel),
+    if (read) continue;
+    const parts = line.split(' · ');
+    const summary = parts.map((part) => ({
+      revisadoEm: labeledValue(part, fields.ultimaRevisao),
+      revisarEm: labeledValue(part, fields.revisarEm),
+      nivel: labeledValue(part, fields.nivel),
     }));
-    if (resumo.every((r) => r.revisadoEm !== null || r.revisarEm !== null || r.nivel !== null)) {
-      for (const r of resumo) {
-        if (r.revisadoEm !== null) item.revisadoEm = parseLocalDate(r.revisadoEm, idioma) || '';
-        if (r.revisarEm !== null) item.revisarEm = parseLocalDate(r.revisarEm, idioma) || '';
+    if (summary.every((r) => r.revisadoEm !== null || r.revisarEm !== null || r.nivel !== null)) {
+      for (const r of summary) {
+        if (r.revisadoEm !== null) item.revisadoEm = parseLocalDate(r.revisadoEm, language) || '';
+        if (r.revisarEm !== null) item.revisarEm = parseLocalDate(r.revisarEm, language) || '';
         if (r.nivel !== null) {
-          item.nivel =
-            r.nivel === rotulos.fraca ? 'fraca' : r.nivel === rotulos.forte ? 'forte' : '';
+          item.nivel = r.nivel === labels.fraca ? 'fraca' : r.nivel === labels.forte ? 'forte' : '';
         }
       }
-      ultimo = null;
+      last = null;
       continue;
     }
-    if (ultimo) item[ultimo] = `${item[ultimo]} ${linha}`;
+    if (last) item[last] = `${item[last]} ${line}`;
   }
   return item;
 }
 
 /** Fonte da lição ("Fonte: nome — "título" — Licença X" e o endereço). */
-export function readSource(linhas, rotulos) {
-  const [primeira, ...resto] = linhas.map(normalize);
-  const valor = labeledValue(primeira || '', rotulos.campos.fonte);
-  if (valor === null) return null;
-  // O PDF troca o travessão por hífen (`paraLatin1`).
-  const partes = valor.split(valor.includes(' — ') ? ' — ' : ' - ');
-  const fonte = { nome: partes[0], titulo: '', licenca: '', url: '' };
-  for (const parte of partes.slice(1)) {
-    const licenca = parte.startsWith(`${rotulos.campos.licenca} `)
-      ? parte.slice(rotulos.campos.licenca.length + 1)
+export function readSource(lines, labels) {
+  const [first, ...rest] = lines.map(normalize);
+  const value = labeledValue(first || '', labels.campos.fonte);
+  if (value === null) return null;
+  // O PDF troca o travessão por hífen (`toLatin1`).
+  const parts = value.split(value.includes(' — ') ? ' — ' : ' - ');
+  const source = { nome: parts[0], titulo: '', licenca: '', url: '' };
+  for (const part of parts.slice(1)) {
+    const license = part.startsWith(`${labels.campos.licenca} `)
+      ? part.slice(labels.campos.licenca.length + 1)
       : null;
-    if (licenca !== null) fonte.licenca = licenca;
-    else fonte.titulo = parte.replace(/^"|"$/g, '');
+    if (license !== null) source.licenca = license;
+    else source.titulo = part.replace(/^"|"$/g, '');
   }
-  fonte.url =
-    resto
+  source.url =
+    rest
       .join('')
       .replace(/\s+/g, '')
       .match(/^https:\/\/\S+$/)?.[0] || '';
-  return fonte;
+  return source;
 }
 
 // --- Montagem ------------------------------------------------------------------------
 
-const formatar = (texto, valores, idioma) =>
-  Object.entries(valores).reduce(
-    (resultado, [chave, valor]) => resultado.replace(`{${chave}}`, String(valor)),
-    t(texto, idioma)
+const format = (text, values, language) =>
+  Object.entries(values).reduce(
+    (result, [key, value]) => result.replace(`{${key}}`, String(value)),
+    t(text, language)
   );
 
 /** Marcações "Revisar" de um texto refeito: o índice de cada trecho marcado. */
-function indicesMarcados(texto, idioma, marcados) {
-  if (!marcados.length) return [];
-  const alvos = new Set(marcados.map(normalize));
-  return splitForReading(texto, { idioma }).flatMap((trecho, indice) =>
-    alvos.has(normalize(texto.slice(trecho.inicio, trecho.fim))) ? [indice] : []
+function markedIndices(text, language, marked) {
+  if (!marked.length) return [];
+  const targets = new Set(marked.map(normalize));
+  return splitForReading(text, { idioma: language }).flatMap((passage, index) =>
+    targets.has(normalize(text.slice(passage.inicio, passage.fim))) ? [index] : []
   );
 }
 
@@ -419,96 +417,96 @@ function indicesMarcados(texto, idioma, marcados) {
  * Junta os blocos de um texto em parágrafos. Um trecho marcado "Revisar" foi destacado do
  * meio do seu parágrafo, então ele e os blocos vizinhos voltam a formar um só parágrafo.
  */
-function paragrafosDoTexto(blocos) {
-  const paragrafos = [];
-  let juntar = false;
-  for (const bloco of blocos) {
-    const texto = normalize(bloco.texto);
-    if (!texto) continue;
-    if (paragrafos.length && (bloco.revisar || juntar)) {
-      paragrafos[paragrafos.length - 1] += ` ${texto}`;
+function textParagraphs(blocks) {
+  const paragraphs = [];
+  let join = false;
+  for (const block of blocks) {
+    const text = normalize(block.texto);
+    if (!text) continue;
+    if (paragraphs.length && (block.revisar || join)) {
+      paragraphs[paragraphs.length - 1] += ` ${text}`;
     } else {
-      paragrafos.push(texto);
+      paragraphs.push(text);
     }
-    juntar = Boolean(bloco.revisar);
+    join = Boolean(block.revisar);
   }
-  return paragrafos;
+  return paragraphs;
 }
 
 /** Conteúdo (pacote) de uma lição extraída. */
-function pacoteDaLicao(licao, { idiomaCaderno, idiomaInterface }) {
+function lessonPackage(lesson, { idiomaCaderno: notebookLanguage, idiomaInterface: uiLanguage }) {
   // A variante vem do cabeçalho "Idioma: …" (ou do xml:lang do EPUB); sem ela, a detecção no
   // texto. Precisa ter a base do Caderno (Decisão 22): senão, vale a primeira variante dela.
-  const lida =
-    licao.idiomaOrigem ||
+  const read =
+    lesson.idiomaOrigem ||
     detectLanguage(
-      (licao.itens || []).map((i) => i.texto).join(' ') ||
-        (licao.blocos || licao.alinhado || []).map((b) => b.texto || b.original).join(' ')
+      (lesson.itens || []).map((i) => i.texto).join(' ') ||
+        (lesson.blocks || lesson.aligned || []).map((b) => b.texto || b.original).join(' ')
     );
-  const idiomaOrigem =
-    lida && baseLanguage(lida) === idiomaCaderno ? lida : languageVariants(idiomaCaderno)[0];
+  const sourceLanguage =
+    read && baseLanguage(read) === notebookLanguage ? read : languageVariants(notebookLanguage)[0];
   const base = {
-    tipo: licao.modo,
-    titulo: licao.titulo,
-    idioma: idiomaOrigem,
-    idiomaOrigem,
-    idiomaDestino: licao.traducao?.idioma || undefined,
-    idiomaInterface,
+    tipo: lesson.modo,
+    titulo: lesson.titulo,
+    idioma: sourceLanguage,
+    idiomaOrigem: sourceLanguage,
+    idiomaDestino: lesson.traducao?.idioma || undefined,
+    idiomaInterface: uiLanguage,
     revisao: null,
-    ...(licao.fonte ? { fonte: licao.fonte } : {}),
+    ...(lesson.fonte ? { fonte: lesson.fonte } : {}),
   };
-  if (licao.modo === TYPES.TEXTO) {
-    if (licao.alinhado?.length) {
-      const texto = licao.alinhado.map((par) => normalize(par.original)).join(' ');
+  if (lesson.modo === TYPES.TEXT) {
+    if (lesson.aligned?.length) {
+      const text = lesson.aligned.map((pair) => normalize(pair.original)).join(' ');
       return createPackage({
         ...base,
-        texto,
-        traducaoAlinhada: licao.alinhado.map((par) => normalize(par.traducao)),
-        marcacoesTexto: licao.alinhado.flatMap((par, i) => (par.revisar ? [i] : [])),
+        texto: text,
+        traducaoAlinhada: lesson.aligned.map((pair) => normalize(pair.traducao)),
+        marcacoesTexto: lesson.aligned.flatMap((pair, i) => (pair.revisar ? [i] : [])),
       });
     }
-    const texto = paragrafosDoTexto(licao.blocos || []).join('\n');
-    const marcados = (licao.blocos || []).filter((b) => b.revisar).map((b) => b.texto);
+    const text = textParagraphs(lesson.blocks || []).join('\n');
+    const marked = (lesson.blocks || []).filter((b) => b.revisar).map((b) => b.texto);
     return createPackage({
       ...base,
-      texto,
-      marcacoesTexto: indicesMarcados(texto, idiomaOrigem, marcados),
-      ...(licao.traducao?.blocos
-        ? { traducao: paragrafosDoTexto(licao.traducao.blocos).join('\n') }
+      texto: text,
+      marcacoesTexto: markedIndices(text, sourceLanguage, marked),
+      ...(lesson.traducao?.blocks
+        ? { traducao: textParagraphs(lesson.traducao.blocks).join('\n') }
         : {}),
     });
   }
-  const itens = licao.itens || [];
-  const coluna = (campo) => itens.map((item) => item[campo] || '');
-  const favoritos = new Set((licao.favoritos || []).map(normalize));
+  const items = lesson.itens || [];
+  const column = (field) => items.map((item) => item[field] || '');
+  const favorites = new Set((lesson.favoritos || []).map(normalize));
   return createPackage({
     ...base,
-    itens: coluna('texto'),
-    contextos: licao.modo === TYPES.PALAVRAS ? coluna('contexto') : undefined,
-    significados: coluna('significado'),
-    notas: coluna('nota'),
-    progresso: itens.map((item) =>
+    itens: column('texto'),
+    contextos: lesson.modo === TYPES.WORDS ? column('contexto') : undefined,
+    significados: column('significado'),
+    notas: column('nota'),
+    progresso: items.map((item) =>
       item.revisadoEm || item.revisarEm || item.nivel
         ? { revisadoEm: item.revisadoEm, revisarEm: item.revisarEm, nivel: item.nivel }
         : null
     ),
-    ...(licao.favoritos
+    ...(lesson.favoritos
       ? {
           incluirFavoritos: true,
-          favoritos: itens.map((item) => favoritos.has(normalize(item.texto))),
+          favoritos: items.map((item) => favorites.has(normalize(item.texto))),
         }
       : {}),
-    ...(licao.traducao?.itens && licao.traducao.itens.length === itens.length
-      ? { traducao: licao.traducao.itens.map((item) => (item === '—' ? '' : item)) }
+    ...(lesson.traducao?.itens && lesson.traducao.itens.length === items.length
+      ? { traducao: lesson.traducao.itens.map((item) => (item === '—' ? '' : item)) }
       : {}),
   });
 }
 
-/** Etapa (índice em `ETAPAS_REVISAO`) a partir de "N/6"; sem leitura, a primeira. */
-function etapaDaLicao(texto) {
-  const achado = normalize(texto).match(/^(\d+)\s*\/\s*(\d+)$/);
-  const etapa = achado ? Number(achado[1]) - 1 : 0;
-  return Number.isInteger(etapa) && etapa >= 0 && etapa < REVIEW_STEPS.length ? etapa : 0;
+/** Etapa (índice em `REVIEW_STEPS`) a partir de "N/6"; sem leitura, a primeira. */
+function lessonStep(text) {
+  const match = normalize(text).match(/^(\d+)\s*\/\s*(\d+)$/);
+  const step = match ? Number(match[1]) - 1 : 0;
+  return Number.isInteger(step) && step >= 0 && step < REVIEW_STEPS.length ? step : 0;
 }
 
 /**
@@ -516,131 +514,134 @@ function etapaDaLicao(texto) {
  * marcada como recuperada. As lições que não puderam ser lidas ficam de fora e entram na
  * lista do que se perdeu.
  * @param {object} extraido estrutura dos leitores (ver `js/epub/notebook-recovery.js`)
- * @param {{hoje?: Date, copiaQuebrada?: boolean, idioma?: string}} [opcoes] `copiaQuebrada`:
+ * @param {{hoje?: Date, brokenCopy?: boolean, idioma?: string}} [opcoes] `brokenCopy`:
  *   a recuperação veio de uma cópia quebrada, então o Caderno também ganha o registro da
  *   quebra (no Caderno leve sozinho não há cópia quebrada); `idioma`: idioma da lista de
  *   perdas (padrão: o da interface em que o arquivo foi gerado)
  * @returns {{caderno: object, perdas: string[], resumo: {licoes: number, total: number,
  *   itens: number, dias: number}}} as perdas já traduzidas
- * @throws {ErroRecuperacao|ErroCaderno}
+ * @throws {RecoveryError|NotebookError}
  */
 export function buildRecoveredNotebook(
-  extraido,
-  { hoje = new Date(), copiaQuebrada = false, idioma } = {}
+  extracted,
+  { hoje: today = new Date(), brokenCopy = false, idioma: language } = {}
 ) {
-  const idiomaInterface = extraido.idiomaInterface;
-  const idiomaPerdas = idioma || idiomaInterface;
-  const em = (texto, valores = {}) => formatar(texto, valores, idiomaPerdas);
-  const perdas = [...extraido.perdas.map((p) => em(p.texto, p.valores))];
+  const uiLanguage = extracted.idiomaInterface;
+  const lossesLanguage = language || uiLanguage;
+  const em = (text, values = {}) => format(text, values, lossesLanguage);
+  const losses = [...extracted.losses.map((p) => em(p.texto, p.values))];
   // Idioma-base da capa; sem ele, o da primeira lição com a variante lida; senão, inglês.
-  const primeiraVariante = extraido.licoes.find((l) => LANGUAGES[l.idiomaOrigem])?.idiomaOrigem;
-  const idiomaCaderno = BASE_LANGUAGES[extraido.idioma]
-    ? extraido.idioma
-    : baseLanguage(primeiraVariante) || 'en';
-  const dataHoje = isoDate(hoje);
+  const firstVariant = extracted.licoes.find((l) => LANGUAGES[l.idiomaOrigem])?.idiomaOrigem;
+  const notebookLanguage = BASE_LANGUAGES[extracted.idioma]
+    ? extracted.idioma
+    : baseLanguage(firstVariant) || 'en';
+  const todayDate = isoDate(today);
 
-  const sessoes = [];
-  let itens = 0;
-  let imagens = 0;
-  for (const licao of extraido.licoes) {
+  const lessons = [];
+  let items = 0;
+  let images = 0;
+  for (const lesson of extracted.licoes) {
     // Sem a data de criação, o cabeçalho da lição não foi reconhecido: o que vier dela não
     // é confiável.
-    const perdida = licao.perdida || (licao.dataCriacao ? null : 'naoLida');
-    if (perdida) {
-      if (perdida === 'imagem') imagens++;
-      perdas.push(
-        em(perdida === 'imagem' ? LOSSES.licaoImagem : LOSSES.licaoNaoLida, { n: licao.numero })
+    const lost = lesson.lost || (lesson.dataCriacao ? null : 'naoLida');
+    if (lost) {
+      if (lost === 'imagem') images++;
+      losses.push(
+        em(lost === 'imagem' ? LOSSES.imageLesson : LOSSES.unreadLesson, { n: lesson.number })
       );
       continue;
     }
-    if (licao.itensPerdidos) {
-      perdas.push(em(LOSSES.itensImagem, { n: licao.numero, itens: licao.itensPerdidos }));
+    if (lesson.lostItems) {
+      losses.push(em(LOSSES.imageItems, { n: lesson.number, itens: lesson.lostItems }));
     }
-    if (licao.traducaoPerdida) perdas.push(em(LOSSES.traducaoLicao, { n: licao.numero }));
-    if (licao.blocos?.some((bloco) => bloco.revisar)) {
-      perdas.push(em(LOSSES.paragrafosMarcados, { n: licao.numero }));
+    if (lesson.lostTranslation) losses.push(em(LOSSES.lessonTranslation, { n: lesson.number }));
+    if (lesson.blocks?.some((block) => block.revisar)) {
+      losses.push(em(LOSSES.markedParagraphs, { n: lesson.number }));
     }
-    let titulo = normalize(licao.titulo);
-    if (!titulo) {
-      titulo = t(`Lição ${licao.numero}`, idiomaInterface);
-      perdas.push(em(LOSSES.tituloLicao, { n: licao.numero }));
+    let title = normalize(lesson.titulo);
+    if (!title) {
+      title = t(`Lição ${lesson.number}`, uiLanguage);
+      losses.push(em(LOSSES.lessonTitle, { n: lesson.number }));
     }
-    const conteudo = pacoteDaLicao({ ...licao, titulo }, { idiomaCaderno, idiomaInterface });
-    if (!conteudo) {
-      perdas.push(em(LOSSES.licaoNaoLida, { n: licao.numero }));
+    const content = lessonPackage(
+      { ...lesson, titulo: title },
+      { idiomaCaderno: notebookLanguage, idiomaInterface: uiLanguage }
+    );
+    if (!content) {
+      losses.push(em(LOSSES.unreadLesson, { n: lesson.number }));
       continue;
     }
-    itens += conteudo.itens?.length || 0;
-    sessoes.push({
+    items += content.itens?.length || 0;
+    lessons.push({
       id: generateId(),
-      modo: licao.modo,
-      titulo,
-      dataCriacao: licao.dataCriacao,
+      modo: lesson.modo,
+      titulo: title,
+      dataCriacao: lesson.dataCriacao,
       horaCriacao: '00:00',
-      dataRevisao: licao.dataRevisao || dataHoje,
-      etapaRevisao: etapaDaLicao(licao.etapa),
-      conteudo,
+      dataRevisao: lesson.dataRevisao || todayDate,
+      etapaRevisao: lessonStep(lesson.etapa),
+      conteudo: content,
     });
   }
-  if (!sessoes.length) {
+  if (!lessons.length) {
     // Todas desenhadas como imagem: o material era japonês, coreano, chinês ou russo.
-    const todasImagem = imagens > 0 && imagens === extraido.licoes.length;
-    throw new RecoveryError(todasImagem ? 'semLicoes' : 'naoReconhecido');
+    const allImage = images > 0 && images === extracted.licoes.length;
+    throw new RecoveryError(allImage ? 'semLicoes' : 'naoReconhecido');
   }
 
   // Dias de estudo: os do calendário e os que o próprio Caderno garante (o dia da criação,
   // o de cada lição e o da última revisão no app sempre contam como dia de estudo).
-  const dias = [
+  const days = [
     ...new Set(
       [
-        ...extraido.diasCalendario,
-        extraido.dataCriacao,
-        extraido.ultimaRevisao,
-        ...sessoes.map((s) => s.dataCriacao),
-      ].filter((dia) => dia && dia <= dataHoje)
+        ...extracted.calendarDays,
+        extracted.dataCriacao,
+        extracted.ultimaRevisao,
+        ...lessons.map((s) => s.dataCriacao),
+      ].filter((day) => day && day <= todayDate)
     ),
   ]
     .sort()
     .slice(-MAX_STUDY_DAYS);
-  if (!dias.length) dias.push(sessoes[0].dataCriacao);
-  if (extraido.totalDias > dias.length) {
-    perdas.push(em(LOSSES.dias, { total: extraido.totalDias, n: dias.length }));
+  if (!days.length) days.push(lessons[0].dataCriacao);
+  if (extracted.totalDias > days.length) {
+    losses.push(em(LOSSES.dias, { total: extracted.totalDias, n: days.length }));
   }
 
-  let titulo = normalize(extraido.titulo);
-  if (!titulo) {
-    titulo = t('Caderno de Estudos', idiomaInterface);
-    perdas.push(em(LOSSES.tituloCaderno));
+  let title = normalize(extracted.titulo);
+  if (!title) {
+    title = t('Caderno de Estudos', uiLanguage);
+    losses.push(em(LOSSES.notebookTitle));
   }
-  const dataCriacao = extraido.dataCriacao || dias[0];
-  let caderno = validateNotebook({
+  const dataCriacao = extracted.dataCriacao || days[0];
+  let notebook = validateNotebook({
     app: APP.id,
     formato: NOTEBOOK_FORMAT,
     versao: NOTEBOOK_VERSION,
     // O JSON refeito é uma nova versão do Caderno.
-    versaoConteudo: extraido.identificacao.versaoConteudo + 1,
-    id: extraido.identificacao.id,
-    titulo,
-    idioma: idiomaCaderno,
-    ...(extraido.criador ? { criador: extraido.criador } : {}),
-    ...(extraido.imagemCapa ? { imagemCapa: extraido.imagemCapa } : {}),
-    dataCriacao: dataCriacao <= dataHoje ? dataCriacao : dataHoje,
-    dataAtualizacao: dataHoje,
-    ultimaRevisao: extraido.ultimaRevisao || null,
-    diasEstudo: dias.filter((dia) => dia >= (dataCriacao <= dataHoje ? dataCriacao : dias[0])),
-    recuperadoEm: dataHoje,
-    sessoes,
+    versaoConteudo: extracted.identificacao.versaoConteudo + 1,
+    id: extracted.identificacao.id,
+    titulo: title,
+    idioma: notebookLanguage,
+    ...(extracted.criador ? { criador: extracted.criador } : {}),
+    ...(extracted.imagemCapa ? { imagemCapa: extracted.imagemCapa } : {}),
+    dataCriacao: dataCriacao <= todayDate ? dataCriacao : todayDate,
+    dataAtualizacao: todayDate,
+    ultimaRevisao: extracted.ultimaRevisao || null,
+    diasEstudo: days.filter((day) => day >= (dataCriacao <= todayDate ? dataCriacao : days[0])),
+    recuperadoEm: todayDate,
+    sessoes: lessons,
   });
-  if (copiaQuebrada) caderno = recordBrokenCopy(caderno, { hoje });
+  if (brokenCopy) notebook = recordBrokenCopy(notebook, { hoje: today });
 
   return {
-    caderno,
-    perdas: [...ALWAYS_LOST.map((p) => t(p, idiomaPerdas)), ...perdas],
-    resumo: {
-      licoes: sessoes.length,
-      total: extraido.licoes.length,
-      itens,
-      dias: caderno.diasEstudo.length,
+    caderno: notebook,
+    losses: [...ALWAYS_LOST.map((p) => t(p, lossesLanguage)), ...losses],
+    summary: {
+      licoes: lessons.length,
+      total: extracted.licoes.length,
+      itens: items,
+      dias: notebook.diasEstudo.length,
     },
   };
 }

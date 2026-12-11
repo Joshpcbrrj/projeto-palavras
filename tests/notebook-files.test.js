@@ -24,157 +24,161 @@ import {
 import { createNotebook, validateNotebook } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES, readNotebookMarker } from '../js/study/notebook-copy.js';
 
-const HOJE = new Date(2026, 11, 5, 18, 56);
+const TODAY = new Date(2026, 11, 5, 18, 56);
 const BASE = 'caderno_ingles_2026-12-05_18h56';
-const libs = { carregarJsPDF: async () => jsPDF, carregarZip: async () => fflate };
-const caderno = createNotebook(
+const libs = { loadJsPdf: async () => jsPDF, loadZip: async () => fflate };
+const notebook = createNotebook(
   { titulo: 'Inglês', idioma: 'en-US' },
-  { conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['ticket', 'station'] } },
+  { conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: ['ticket', 'station'] } },
   { hoje: new Date(2026, 11, 3) }
 );
-const SEPARADOS = SAVE_OPTIONS.SEPARADOS;
-const SO_CADERNO = SAVE_OPTIONS.SO_CADERNO;
-const ambos = [NOTEBOOK_FORMATS.EPUB, NOTEBOOK_FORMATS.PDF];
+const SEPARATE = SAVE_OPTIONS.SEPARATE;
+const NOTEBOOK_ONLY = SAVE_OPTIONS.NOTEBOOK_ONLY;
+const both = [NOTEBOOK_FORMATS.EPUB, NOTEBOOK_FORMATS.PDF];
 
 /** Marcador do Caderno dentro de um PDF gerado pelo jsPDF (propriedade Keywords). */
-const marcadorDoPdf = (bytes) =>
+const pdfMarker = (bytes) =>
   readNotebookMarker(new TextDecoder('latin1').decode(bytes).match(/\/Keywords \(([^)]*)\)/)[1]);
-const marcadorDoEpub = (bytes) =>
+const epubMarker = (bytes) =>
   readNotebookMarker(new TextDecoder().decode(fflate.unzipSync(bytes)['OEBPS/content.opf']));
 
 describe('escolha dos arquivos', () => {
   test('separados: o JSON primeiro e depois os formatos, na ordem PDF e EPUB', () => {
-    expect(filesForOption({ jeito: SEPARADOS, formatos: ambos })).toEqual(['json', 'pdf', 'epub']);
-    expect(filesForOption({ jeito: SEPARADOS, formatos: [] })).toEqual(['json']);
+    expect(filesForOption({ option: SEPARATE, formats: both })).toEqual(['json', 'pdf', 'epub']);
+    expect(filesForOption({ option: SEPARATE, formats: [] })).toEqual(['json']);
   });
 
   test('só o Caderno: sem o JSON; sem formato, nenhum arquivo', () => {
-    expect(filesForOption({ jeito: SO_CADERNO, formatos: ambos })).toEqual(['pdf', 'epub']);
-    expect(filesForOption({ jeito: SO_CADERNO, formatos: [] })).toEqual([]);
+    expect(filesForOption({ option: NOTEBOOK_ONLY, formats: both })).toEqual(['pdf', 'epub']);
+    expect(filesForOption({ option: NOTEBOOK_ONLY, formats: [] })).toEqual([]);
   });
 
   test('o JSON puro tem botão próprio nos dois jeitos (Decisão 21h)', () => {
-    expect(buttonsForOption({ jeito: SO_CADERNO, formatos: ambos })).toEqual([
+    expect(buttonsForOption({ option: NOTEBOOK_ONLY, formats: both })).toEqual([
       'json',
       'pdf',
       'epub',
     ]);
-    expect(buttonsForOption({ jeito: SO_CADERNO, formatos: [] })).toEqual(['json']);
-    expect(buttonsForOption({ jeito: SEPARADOS, formatos: [NOTEBOOK_FORMATS.EPUB] })).toEqual([
+    expect(buttonsForOption({ option: NOTEBOOK_ONLY, formats: [] })).toEqual(['json']);
+    expect(buttonsForOption({ option: SEPARATE, formats: [NOTEBOOK_FORMATS.EPUB] })).toEqual([
       'json',
       'epub',
     ]);
   });
 
   test('o aviso de baixar separados aparece só quando a escolha é só o Caderno', () => {
-    expect(needsSeparateFilesNotice(SO_CADERNO)).toBe(true);
-    expect(needsSeparateFilesNotice(SEPARADOS)).toBe(false);
-    expect(modeForOption(SO_CADERNO)).toBe(NOTEBOOK_MODES.COMPLETO);
-    expect(modeForOption(SEPARADOS)).toBe(NOTEBOOK_MODES.LEVE);
+    expect(needsSeparateFilesNotice(NOTEBOOK_ONLY)).toBe(true);
+    expect(needsSeparateFilesNotice(SEPARATE)).toBe(false);
+    expect(modeForOption(NOTEBOOK_ONLY)).toBe(NOTEBOOK_MODES.FULL);
+    expect(modeForOption(SEPARATE)).toBe(NOTEBOOK_MODES.LIGHT);
   });
 });
 
-describe('gerarArquivoCaderno', () => {
+describe('generateNotebookFile', () => {
   test('JSON com o nome-base e o conteúdo serializado', async () => {
-    const json = await generateNotebookFile(caderno, JSON_FILE, { hoje: HOJE });
-    expect(json).toMatchObject({ nome: `${BASE}.json`, tipo: 'application/json', avisos: [] });
-    expect(validateNotebook(new TextDecoder().decode(json.bytes))).toEqual(caderno);
+    const json = await generateNotebookFile(notebook, JSON_FILE, { hoje: TODAY });
+    expect(json).toMatchObject({ nome: `${BASE}.json`, tipo: 'application/json', notices: [] });
+    expect(validateNotebook(new TextDecoder().decode(json.bytes))).toEqual(notebook);
   });
 
   test('PDF e EPUB leves no jeito separado e completos no só o Caderno', async () => {
-    const opcoes = { hoje: HOJE, ...libs };
-    const pdfLeve = await generateNotebookFile(caderno, 'pdf', { ...opcoes, jeito: SEPARADOS });
-    expect(pdfLeve).toMatchObject({ nome: `${BASE}.pdf`, tipo: 'application/pdf' });
-    expect(marcadorDoPdf(pdfLeve.bytes).modo).toBe('leve');
-    const pdfCompleto = await generateNotebookFile(caderno, 'pdf', {
-      ...opcoes,
-      jeito: SO_CADERNO,
+    const options = { hoje: TODAY, ...libs };
+    const lightPdf = await generateNotebookFile(notebook, 'pdf', { ...options, option: SEPARATE });
+    expect(lightPdf).toMatchObject({ nome: `${BASE}.pdf`, tipo: 'application/pdf' });
+    expect(pdfMarker(lightPdf.bytes).modo).toBe('leve');
+    const fullPdf = await generateNotebookFile(notebook, 'pdf', {
+      ...options,
+      option: NOTEBOOK_ONLY,
     });
-    expect(marcadorDoPdf(pdfCompleto.bytes).modo).toBe('completo');
+    expect(pdfMarker(fullPdf.bytes).modo).toBe('completo');
 
-    const epubLeve = await generateNotebookFile(caderno, 'epub', opcoes);
-    expect(epubLeve).toMatchObject({ nome: `${BASE}.epub`, tipo: 'application/epub+zip' });
-    expect(marcadorDoEpub(epubLeve.bytes).modo).toBe('leve');
-    const epubCompleto = await generateNotebookFile(caderno, 'epub', {
-      ...opcoes,
-      jeito: SO_CADERNO,
+    const lightEpub = await generateNotebookFile(notebook, 'epub', options);
+    expect(lightEpub).toMatchObject({ nome: `${BASE}.epub`, tipo: 'application/epub+zip' });
+    expect(epubMarker(lightEpub.bytes).modo).toBe('leve');
+    const fullEpub = await generateNotebookFile(notebook, 'epub', {
+      ...options,
+      option: NOTEBOOK_ONLY,
     });
-    expect(marcadorDoEpub(epubCompleto.bytes).modo).toBe('completo');
+    expect(epubMarker(fullEpub.bytes).modo).toBe('completo');
   });
 
   test('arquivo desconhecido é recusado', async () => {
-    await expect(generateNotebookFile(caderno, 'docx', { hoje: HOJE })).rejects.toThrow('docx');
+    await expect(generateNotebookFile(notebook, 'docx', { hoje: TODAY })).rejects.toThrow('docx');
   });
 });
 
 describe('ZIP com todos os arquivos', () => {
   test('separados: JSON, PDF e EPUB leves com o mesmo nome-base', async () => {
     const zip = await generateNotebookZip(
-      caderno,
-      { jeito: SEPARADOS, formatos: ambos },
+      notebook,
+      { option: SEPARATE, formats: both },
       {
-        hoje: HOJE,
+        hoje: TODAY,
         ...libs,
       }
     );
     expect(zip.nome).toBe(`${BASE}.zip`);
     expect(zip.arquivos).toEqual([`${BASE}.json`, `${BASE}.pdf`, `${BASE}.epub`]);
-    const conteudo = fflate.unzipSync(zip.bytes);
-    expect(Object.keys(conteudo)).toEqual(zip.arquivos);
-    expect(validateNotebook(new TextDecoder().decode(conteudo[`${BASE}.json`]))).toEqual(caderno);
-    expect(marcadorDoPdf(conteudo[`${BASE}.pdf`]).modo).toBe('leve');
-    expect(marcadorDoEpub(conteudo[`${BASE}.epub`]).modo).toBe('leve');
+    const content = fflate.unzipSync(zip.bytes);
+    expect(Object.keys(content)).toEqual(zip.arquivos);
+    expect(validateNotebook(new TextDecoder().decode(content[`${BASE}.json`]))).toEqual(notebook);
+    expect(pdfMarker(content[`${BASE}.pdf`]).modo).toBe('leve');
+    expect(epubMarker(content[`${BASE}.epub`]).modo).toBe('leve');
   });
 
   test('só o Caderno: só o formato escolhido, completo, sem o JSON', async () => {
     const zip = await generateNotebookZip(
-      caderno,
-      { jeito: SO_CADERNO, formatos: [NOTEBOOK_FORMATS.EPUB] },
-      { hoje: HOJE, ...libs }
+      notebook,
+      { option: NOTEBOOK_ONLY, formats: [NOTEBOOK_FORMATS.EPUB] },
+      { hoje: TODAY, ...libs }
     );
-    const conteudo = fflate.unzipSync(zip.bytes);
-    expect(Object.keys(conteudo)).toEqual([`${BASE}.epub`]);
-    expect(marcadorDoEpub(conteudo[`${BASE}.epub`]).modo).toBe('completo');
+    const content = fflate.unzipSync(zip.bytes);
+    expect(Object.keys(content)).toEqual([`${BASE}.epub`]);
+    expect(epubMarker(content[`${BASE}.epub`]).modo).toBe('completo');
   });
 
   test('sem nenhum arquivo, o ZIP não é gerado', async () => {
     await expect(
-      generateNotebookZip(caderno, { jeito: SO_CADERNO, formatos: [] }, { hoje: HOJE, ...libs })
+      generateNotebookZip(
+        notebook,
+        { option: NOTEBOOK_ONLY, formats: [] },
+        { hoje: TODAY, ...libs }
+      )
     ).rejects.toThrow('Escolha pelo menos um formato do Caderno.');
   });
 });
 
 describe('baixar', () => {
   test('botão por arquivo e ZIP entregam o Blob com o nome e o tipo certos', async () => {
-    const baixar = vi.fn();
-    const json = await downloadNotebookFile(caderno, 'json', { hoje: HOJE, baixar });
-    expect(json).toEqual({ nome: `${BASE}.json`, avisos: [] });
-    expect(baixar.mock.calls[0][0].type).toBe('application/json');
-    expect(baixar.mock.calls[0][1]).toBe(`${BASE}.json`);
+    const download = vi.fn();
+    const json = await downloadNotebookFile(notebook, 'json', { hoje: TODAY, baixar: download });
+    expect(json).toEqual({ nome: `${BASE}.json`, notices: [] });
+    expect(download.mock.calls[0][0].type).toBe('application/json');
+    expect(download.mock.calls[0][1]).toBe(`${BASE}.json`);
 
     const zip = await downloadNotebookZip(
-      caderno,
-      { jeito: SEPARADOS, formatos: [] },
+      notebook,
+      { option: SEPARATE, formats: [] },
       {
-        hoje: HOJE,
-        baixar,
+        hoje: TODAY,
+        baixar: download,
         ...libs,
       }
     );
     expect(zip).toEqual({
       nome: `${BASE}.zip`,
-      avisos: [],
+      notices: [],
       arquivos: [`${BASE}.json`],
-      faltaram: [],
+      missing: [],
     });
-    expect(baixar.mock.calls[1][0].type).toBe('application/zip');
+    expect(download.mock.calls[1][0].type).toBe('application/zip');
   });
 
   test('falha no download vira erro claro', async () => {
-    const baixar = () => {
+    const download = () => {
       throw new Error('bloqueado');
     };
-    await expect(downloadNotebookFile(caderno, 'json', { baixar })).rejects.toThrow(
+    await expect(downloadNotebookFile(notebook, 'json', { baixar: download })).rejects.toThrow(
       NOTEBOOK_DOWNLOAD_ERROR
     );
   });

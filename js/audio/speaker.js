@@ -14,47 +14,47 @@
 import { wait } from '../core/utils.js';
 
 /** Estima a duração (ms) de uma fala, usada como tempo-limite de segurança. */
-export function estimateDurationMs(texto, velocidade = 1) {
-  const caracteres = String(texto || '').length;
-  const porSegundo = 14 * (velocidade || 1);
-  return Math.round((caracteres / porSegundo) * 1000 * 2 + 4000);
+export function estimateDurationMs(text, speed = 1) {
+  const characters = String(text || '').length;
+  const perSecond = 14 * (speed || 1);
+  return Math.round((characters / perSecond) * 1000 * 2 + 4000);
 }
 
 export class Speaker {
   constructor({
     synth = globalThis.speechSynthesis,
     Utterance = globalThis.SpeechSynthesisUtterance,
-    vozes = null,
+    vozes: voices = null,
   } = {}) {
     this.synth = synth;
     this.Utterance = Utterance;
-    this.vozes = vozes;
-    this.ativas = new Set();
-    this._desbloqueado = false;
+    this.vozes = voices;
+    this.active = new Set();
+    this._unlocked = false;
   }
 
-  get disponivel() {
+  get available() {
     return Boolean(this.synth && this.Utterance);
   }
 
-  get falando() {
+  get speaking() {
     return Boolean(this.synth?.speaking);
   }
 
   /** Deve ser chamado dentro de um gesto do usuário (clique/toque). */
-  desbloquear() {
-    if (this._desbloqueado || !this.disponivel) return;
-    this._desbloqueado = true;
+  unlock() {
+    if (this._unlocked || !this.available) return;
+    this._unlocked = true;
     try {
-      const vazio = new this.Utterance(' ');
-      vazio.volume = 0;
-      this.synth.speak(vazio);
+      const empty = new this.Utterance(' ');
+      empty.volume = 0;
+      this.synth.speak(empty);
     } catch {
       /* ignora */
     }
   }
 
-  cancelar() {
+  cancel() {
     if (!this.synth) return;
     try {
       this.synth.cancel();
@@ -75,54 +75,57 @@ export class Speaker {
    * @param {AbortSignal} [opcoes.signal] cancela a fala
    * @returns {Promise<boolean>} true se a fala terminou normalmente
    */
-  async falar(texto, { idioma, velocidade = 1, tom = 1, volume = 1, voz, signal } = {}) {
-    const conteudo = String(texto ?? '').trim();
-    if (!conteudo || !this.disponivel || signal?.aborted) return false;
+  async speak(
+    text,
+    { idioma: language, velocidade: speed = 1, tone = 1, volume = 1, voice, signal } = {}
+  ) {
+    const content = String(text ?? '').trim();
+    if (!content || !this.available || signal?.aborted) return false;
 
     if (this.vozes) await this.vozes.carregar();
     if (signal?.aborted) return false;
 
     if (this.synth.speaking || this.synth.pending) {
-      this.cancelar();
+      this.cancel();
       await wait(60);
       if (signal?.aborted) return false;
     }
 
-    const utterance = new this.Utterance(conteudo);
-    if (idioma) utterance.lang = idioma;
-    utterance.rate = velocidade;
-    utterance.pitch = tom;
+    const utterance = new this.Utterance(content);
+    if (language) utterance.lang = language;
+    utterance.rate = speed;
+    utterance.pitch = tone;
     utterance.volume = volume;
-    const vozEscolhida = voz || (idioma && this.vozes ? this.vozes.escolher(idioma) : null);
-    if (idioma && this.vozes && !vozEscolhida) return false;
-    if (vozEscolhida) utterance.voice = vozEscolhida;
+    const chosenVoice = voice || (language && this.vozes ? this.vozes.choose(language) : null);
+    if (language && this.vozes && !chosenVoice) return false;
+    if (chosenVoice) utterance.voice = chosenVoice;
 
     return new Promise((resolve) => {
-      let concluido = false;
-      const finalizar = (ok) => {
-        if (concluido) return;
-        concluido = true;
-        clearTimeout(limite);
-        signal?.removeEventListener('abort', aoAbortar);
-        this.ativas.delete(utterance);
+      let finished = false;
+      const finish = (ok) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(limit);
+        signal?.removeEventListener('abort', onAbort);
+        this.active.delete(utterance);
         resolve(ok);
       };
-      const aoAbortar = () => {
-        this.cancelar();
-        finalizar(false);
+      const onAbort = () => {
+        this.cancel();
+        finish(false);
       };
 
-      utterance.onend = () => finalizar(true);
-      utterance.onerror = () => finalizar(false);
-      signal?.addEventListener('abort', aoAbortar, { once: true });
-      const limite = setTimeout(() => finalizar(true), estimateDurationMs(conteudo, velocidade));
+      utterance.onend = () => finish(true);
+      utterance.onerror = () => finish(false);
+      signal?.addEventListener('abort', onAbort, { once: true });
+      const limit = setTimeout(() => finish(true), estimateDurationMs(content, speed));
 
-      this.ativas.add(utterance);
+      this.active.add(utterance);
       try {
         if (this.synth.paused) this.synth.resume();
         this.synth.speak(utterance);
       } catch {
-        finalizar(false);
+        finish(false);
       }
     });
   }

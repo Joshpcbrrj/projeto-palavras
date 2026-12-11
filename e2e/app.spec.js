@@ -6,15 +6,15 @@ test('abre o app sem erros no console nem violação da CSP', async ({ page }) =
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
   await checkAccessibility(page, 'Início');
 
-  for (const [rota, titulo] of [
+  for (const [route, title] of [
     ['texto', 'Cole seu texto aqui'],
     ['palavras', 'Estudar palavras'],
     ['frases', 'Estudar frases'],
     ['revisar', 'Abrir arquivo para estudar ou revisar'],
   ]) {
-    await page.goto(`./#/${rota}`);
-    await expect(page.getByRole('heading', { name: titulo })).toBeVisible();
-    await checkAccessibility(page, titulo);
+    await page.goto(`./#/${route}`);
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await checkAccessibility(page, title);
   }
 });
 
@@ -39,13 +39,15 @@ test('alterna o tema escuro', async ({ page }) => {
   await open(page);
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'light');
-  const fundoClaro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const lightBackground = await page.evaluate(
+    () => getComputedStyle(document.body).backgroundColor
+  );
 
   await page.click('#btnTema');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#btnTema')).toHaveAttribute('aria-pressed', 'true');
-  const fundoEscuro = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(fundoEscuro).not.toBe(fundoClaro);
+  const darkBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(darkBackground).not.toBe(lightBackground);
   await checkAccessibility(page, 'Início no tema escuro');
 
   await page.click('#btnTema');

@@ -6,7 +6,7 @@
 import { CDN } from '../../config.js';
 
 export const DEFAULT_SAMPLE_RATE = 24000; // Hz — taxa nativa do Kokoro
-const AMOSTRAS_POR_QUADRO = 1152;
+const SAMPLES_PER_FRAME = 1152;
 
 let lamePromessa = null;
 /** Carrega o construtor Mp3Encoder do lamejs. */
@@ -17,28 +17,28 @@ export async function getMp3Encoder() {
 }
 
 /** Converte amostras float (-1..1) em inteiros de 16 bits. */
-export function toInt16(amostras) {
-  const saida = new Int16Array(amostras.length);
-  for (let i = 0; i < amostras.length; i++) {
-    const s = Math.max(-1, Math.min(1, amostras[i]));
-    saida[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+export function toInt16(samples) {
+  const output = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    output[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
   }
-  return saida;
+  return output;
 }
 
 /** Reamostragem linear simples (suficiente para voz). */
-export function resample(amostras, taxaOrigem, taxaDestino) {
-  if (taxaOrigem === taxaDestino) return amostras;
-  const razao = taxaOrigem / taxaDestino;
-  const total = Math.floor(amostras.length / razao);
-  const saida = new Float32Array(total);
+export function resample(samples, sourceRate, targetRate) {
+  if (sourceRate === targetRate) return samples;
+  const ratio = sourceRate / targetRate;
+  const total = Math.floor(samples.length / ratio);
+  const output = new Float32Array(total);
   for (let i = 0; i < total; i++) {
-    const pos = i * razao;
-    const a = Math.floor(pos);
-    const b = Math.min(a + 1, amostras.length - 1);
-    saida[i] = amostras[a] + (amostras[b] - amostras[a]) * (pos - a);
+    const position = i * ratio;
+    const a = Math.floor(position);
+    const b = Math.min(a + 1, samples.length - 1);
+    output[i] = samples[a] + (samples[b] - samples[a]) * (position - a);
   }
-  return saida;
+  return output;
 }
 
 /**
@@ -46,40 +46,40 @@ export function resample(amostras, taxaOrigem, taxaDestino) {
  * Codifica aos poucos para não acumular todo o áudio na memória.
  */
 export class Mp3Builder {
-  constructor(Mp3Encoder, { taxa = DEFAULT_SAMPLE_RATE, kbps = 64 } = {}) {
-    this.encoder = new Mp3Encoder(1, taxa, kbps);
-    this.taxa = taxa;
-    this.partes = [];
-    this.amostras = 0;
+  constructor(Mp3Encoder, { rate = DEFAULT_SAMPLE_RATE, kbps = 64 } = {}) {
+    this.encoder = new Mp3Encoder(1, rate, kbps);
+    this.rate = rate;
+    this.parts = [];
+    this.samples = 0;
   }
 
   /** Adiciona amostras float na taxa do construtor. */
-  adicionar(amostras) {
-    const inteiros = toInt16(amostras);
-    for (let i = 0; i < inteiros.length; i += AMOSTRAS_POR_QUADRO) {
-      const bloco = this.encoder.encodeBuffer(inteiros.subarray(i, i + AMOSTRAS_POR_QUADRO));
-      if (bloco.length) this.partes.push(new Uint8Array(bloco));
+  adicionar(samples) {
+    const integers = toInt16(samples);
+    for (let i = 0; i < integers.length; i += SAMPLES_PER_FRAME) {
+      const block = this.encoder.encodeBuffer(integers.subarray(i, i + SAMPLES_PER_FRAME));
+      if (block.length) this.parts.push(new Uint8Array(block));
     }
-    this.amostras += amostras.length;
+    this.samples += samples.length;
   }
 
   silencio(ms) {
-    if (ms > 0) this.adicionar(new Float32Array(Math.round((this.taxa * ms) / 1000)));
+    if (ms > 0) this.adicionar(new Float32Array(Math.round((this.rate * ms) / 1000)));
   }
 
-  get duracaoSegundos() {
-    return this.amostras / this.taxa;
+  get durationSeconds() {
+    return this.samples / this.rate;
   }
 
   /** @returns {Blob} arquivo audio/mpeg */
   finalizar() {
     const final = this.encoder.flush();
-    if (final.length) this.partes.push(new Uint8Array(final));
-    return new Blob(this.partes, { type: 'audio/mpeg' });
+    if (final.length) this.parts.push(new Uint8Array(final));
+    return new Blob(this.parts, { type: 'audio/mpeg' });
   }
 }
 
-const dbParaGanho = (db) => 10 ** (db / 20);
+const dbToGain = (db) => 10 ** (db / 20);
 
 /**
  * Nivela o volume ao longo do trecho. O Kokoro começa as frases forte e termina
@@ -89,88 +89,88 @@ const dbParaGanho = (db) => 10 ** (db / 20);
  * silêncio não é amplificado e os picos passam por um limitador suave.
  */
 export function normalizeLoudness(
-  amostras,
+  samples,
   {
-    taxa = DEFAULT_SAMPLE_RATE,
-    alvoDb = -19,
-    maxGanhoDb = 9,
-    minGanhoDb = -6,
-    portaDb = -45,
-    janelaMs = 50,
-    suavizarMs = 200,
-    teto = 0.89,
+    rate = DEFAULT_SAMPLE_RATE,
+    targetDb = -19,
+    maxGainDb = 9,
+    minGainDb = -6,
+    dbPort = -45,
+    windowMs = 50,
+    fadeMs = 200,
+    ceiling = 0.89,
   } = {}
 ) {
-  const total = amostras.length;
-  if (!total) return amostras;
-  const jan = Math.max(1, Math.round((taxa * janelaMs) / 1000));
-  const nJanelas = Math.ceil(total / jan);
+  const total = samples.length;
+  if (!total) return samples;
+  const jan = Math.max(1, Math.round((rate * windowMs) / 1000));
+  const windowCount = Math.ceil(total / jan);
 
   // Ganho desejado (dB) por janela.
-  const ganhos = new Float32Array(nJanelas);
-  for (let j = 0; j < nJanelas; j++) {
-    let soma = 0;
-    const fim = Math.min(total, (j + 1) * jan);
-    for (let i = j * jan; i < fim; i++) soma += amostras[i] * amostras[i];
-    const db = 10 * Math.log10(soma / (fim - j * jan) + 1e-12);
-    ganhos[j] = db < portaDb ? 0 : Math.max(minGanhoDb, Math.min(maxGanhoDb, alvoDb - db));
+  const gains = new Float32Array(windowCount);
+  for (let j = 0; j < windowCount; j++) {
+    let checksum = 0;
+    const end = Math.min(total, (j + 1) * jan);
+    for (let i = j * jan; i < end; i++) checksum += samples[i] * samples[i];
+    const db = 10 * Math.log10(checksum / (end - j * jan) + 1e-12);
+    gains[j] = db < dbPort ? 0 : Math.max(minGainDb, Math.min(maxGainDb, targetDb - db));
   }
 
   // Suaviza o ganho entre janelas vizinhas (média móvel).
-  const raio = Math.max(0, Math.round(suavizarMs / janelaMs / 2));
-  const suaves = new Float32Array(nJanelas);
-  for (let j = 0; j < nJanelas; j++) {
-    let soma = 0;
+  const radius = Math.max(0, Math.round(fadeMs / windowMs / 2));
+  const soft = new Float32Array(windowCount);
+  for (let j = 0; j < windowCount; j++) {
+    let checksum = 0;
     let n = 0;
-    for (let k = Math.max(0, j - raio); k <= Math.min(nJanelas - 1, j + raio); k++) {
-      soma += ganhos[k];
+    for (let k = Math.max(0, j - radius); k <= Math.min(windowCount - 1, j + radius); k++) {
+      checksum += gains[k];
       n++;
     }
-    suaves[j] = dbParaGanho(soma / n);
+    soft[j] = dbToGain(checksum / n);
   }
 
   // Aplica o ganho interpolado amostra a amostra e limita os picos suavemente.
-  const saida = new Float32Array(total);
-  const joelho = teto * 0.8;
+  const output = new Float32Array(total);
+  const knee = ceiling * 0.8;
   for (let i = 0; i < total; i++) {
-    const pos = i / jan - 0.5;
-    const a = Math.max(0, Math.min(nJanelas - 1, Math.floor(pos)));
-    const b = Math.min(nJanelas - 1, a + 1);
-    const t = Math.max(0, Math.min(1, pos - a));
-    let v = amostras[i] * (suaves[a] + (suaves[b] - suaves[a]) * t);
+    const position = i / jan - 0.5;
+    const a = Math.max(0, Math.min(windowCount - 1, Math.floor(position)));
+    const b = Math.min(windowCount - 1, a + 1);
+    const t = Math.max(0, Math.min(1, position - a));
+    let v = samples[i] * (soft[a] + (soft[b] - soft[a]) * t);
     const abs = Math.abs(v);
-    if (abs > joelho) {
-      v = Math.sign(v) * (joelho + (teto - joelho) * Math.tanh((abs - joelho) / (teto - joelho)));
+    if (abs > knee) {
+      v = Math.sign(v) * (knee + (ceiling - knee) * Math.tanh((abs - knee) / (ceiling - knee)));
     }
-    saida[i] = v;
+    output[i] = v;
   }
-  return saida;
+  return output;
 }
 
 /** Entrada e saída suaves (evita estalos nas emendas entre trechos). */
 export function fadeEdges(
-  amostras,
-  { taxa = DEFAULT_SAMPLE_RATE, entradaMs = 6, saidaMs = 25 } = {}
+  samples,
+  { rate = DEFAULT_SAMPLE_RATE, inputMs = 6, outputMs = 25 } = {}
 ) {
-  const entrada = Math.min(amostras.length, Math.round((taxa * entradaMs) / 1000));
-  const saida = Math.min(amostras.length, Math.round((taxa * saidaMs) / 1000));
-  for (let i = 0; i < entrada; i++) amostras[i] *= i / entrada;
-  for (let i = 0; i < saida; i++) amostras[amostras.length - 1 - i] *= i / saida;
-  return amostras;
+  const input = Math.min(samples.length, Math.round((rate * inputMs) / 1000));
+  const output = Math.min(samples.length, Math.round((rate * outputMs) / 1000));
+  for (let i = 0; i < input; i++) samples[i] *= i / input;
+  for (let i = 0; i < output; i++) samples[samples.length - 1 - i] *= i / output;
+  return samples;
 }
 
 /** Prepara um trecho sintetizado para o MP3: apara, nivela e suaviza as bordas. */
-export function prepareSegment(pcm, taxaOrigem, taxa = DEFAULT_SAMPLE_RATE) {
-  return fadeEdges(normalizeLoudness(trimSilence(resample(pcm, taxaOrigem, taxa)), { taxa }), {
-    taxa,
+export function prepareSegment(pcm, sourceRate, rate = DEFAULT_SAMPLE_RATE) {
+  return fadeEdges(normalizeLoudness(trimSilence(resample(pcm, sourceRate, rate)), { rate }), {
+    rate,
   });
 }
 
 /** Remove silêncio no início e no fim de um trecho, para as pausas ficarem regulares. */
-export function trimSilence(amostras, limiar = 0.01) {
-  let inicio = 0;
-  let fim = amostras.length;
-  while (inicio < fim && Math.abs(amostras[inicio]) < limiar) inicio++;
-  while (fim > inicio && Math.abs(amostras[fim - 1]) < limiar) fim--;
-  return amostras.subarray(Math.max(0, inicio - 240), Math.min(amostras.length, fim + 480));
+export function trimSilence(samples, threshold = 0.01) {
+  let start = 0;
+  let end = samples.length;
+  while (start < end && Math.abs(samples[start]) < threshold) start++;
+  while (end > start && Math.abs(samples[end - 1]) < threshold) end--;
+  return samples.subarray(Math.max(0, start - 240), Math.min(samples.length, end + 480));
 }

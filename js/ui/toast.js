@@ -4,9 +4,9 @@
 
 import { html, render } from '../core/dom.js';
 
-const ICONES = { sucesso: '✓', erro: '✕', aviso: '!', info: 'i' };
+const ICONS = { sucesso: '✓', erro: '✕', aviso: '!', info: 'i' };
 
-function obterContainer() {
+function getContainer() {
   let container = document.getElementById('toasts');
   if (!container) {
     container = document.createElement('div');
@@ -24,22 +24,22 @@ function obterContainer() {
  * @param {'sucesso'|'erro'|'aviso'|'info'} [tipo='info']
  * @param {number} [duracao=3500]
  */
-export function toast(mensagem, tipo = 'info', duracao = 3500) {
+export function toast(message, type = 'info', duration = 3500) {
   const item = document.createElement('div');
-  item.className = `toast toast--${tipo}`;
+  item.className = `toast toast--${type}`;
   render(
     item,
-    html`<span class="toast__icone" aria-hidden="true">${ICONES[tipo] || 'i'}</span
-      ><span>${mensagem}</span>`
+    html`<span class="toast__icone" aria-hidden="true">${ICONS[type] || 'i'}</span
+      ><span>${message}</span>`
   );
-  obterContainer().appendChild(item);
+  getContainer().appendChild(item);
   requestAnimationFrame(() => item.classList.add('toast--visivel'));
 
-  const remover = () => {
+  const remove = () => {
     item.classList.remove('toast--visivel');
     setTimeout(() => item.remove(), 250);
   };
-  setTimeout(remover, tipo === 'erro' ? Math.max(duracao, 6000) : duracao);
+  setTimeout(remove, type === 'erro' ? Math.max(duration, 6000) : duration);
 }
 
 toast.sucesso = (m) => toast(m, 'sucesso');

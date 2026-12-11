@@ -20,8 +20,8 @@ export const PROGRESS_VERSION = 1;
 /** Limite do arquivo: 5 MB. Um progresso comum tem poucos kB. */
 export const MAX_PROGRESS_SIZE = 5 * 1024 * 1024;
 export const MAX_CAPTURED_WORDS = 1000;
-const MAXIMO_TEXTO_CAPTURA = 500;
-const MARCACOES_ESCUTA = new Set(['entendi', 'revisar']);
+const MAX_CAPTURE_TEXT = 500;
+const LISTENING_MARKS = new Set(['entendi', 'revisar']);
 
 export const PROGRESS_MESSAGES = Object.freeze({
   grande: 'O arquivo de progresso é grande demais (limite de 5 MB).',
@@ -33,52 +33,52 @@ export const PROGRESS_MESSAGES = Object.freeze({
 
 /** Erro de leitura com uma mensagem pronta para a pessoa. */
 export class ProgressError extends Error {
-  constructor(mensagem) {
-    super(mensagem);
-    this.name = 'ErroProgresso';
+  constructor(message) {
+    super(message);
+    this.name = 'ProgressError';
   }
 }
 
-const falhar = (chave) => {
-  throw new ProgressError(PROGRESS_MESSAGES[chave]);
+const fail = (key) => {
+  throw new ProgressError(PROGRESS_MESSAGES[key]);
 };
 
-const ehObjeto = (valor) => Boolean(valor) && typeof valor === 'object' && !Array.isArray(valor);
-const ehIndice = (valor, total) => Number.isInteger(valor) && valor >= 0 && valor < total;
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const isIndex = (value, total) => Number.isInteger(value) && value >= 0 && value < total;
 
 /** Nome do arquivo: `progresso_<título>_<AAAA-MM-DD>_<HHhMM>.json`, como o do PDF. */
-export function progressFileName(pacote, data = new Date()) {
-  return `progresso_${slug(pacote.titulo, 30)}_${fileTimestamp(data)}.json`;
+export function progressFileName(pkg, date = new Date()) {
+  return `progresso_${slug(pkg.titulo, 30)}_${fileTimestamp(date)}.json`;
 }
 
 /**
  * Monta o arquivo de progresso.
  * @param {object} opcoes
- * @param {object} opcoes.dados campos de `criarPacote` (os mesmos da exportação PDF/EPUB)
+ * @param {object} opcoes.dados campos de `createPackage` (os mesmos da exportação PDF/EPUB)
  * @param {object} [opcoes.sessao] estado da sessão (ver `docs/FORMATO-PROGRESSO.md`)
  * @param {Date} [opcoes.agora]
  */
-export function createProgress({ dados, sessao = {}, agora = new Date() }) {
-  const material = createPackage(dados);
+export function createProgress({ data, sessao: session = {}, now = new Date() }) {
+  const material = createPackage(data);
   if (!material) throw new Error('Não há material para salvar.');
-  const progresso = {
+  const progress = {
     app: APP.id,
     formato: PROGRESS_FORMAT,
     versao: PROGRESS_VERSION,
-    geradoEm: agora.toISOString(),
+    geradoEm: now.toISOString(),
     material,
-    sessao: validarSessao(limparIndefinidos(sessao), material),
+    sessao: validateSession(dropUndefined(session), material),
   };
-  return progresso;
+  return progress;
 }
 
 /** Serializa o progresso para download. */
-export function serializeProgress(progresso) {
-  return JSON.stringify(progresso, null, 2);
+export function serializeProgress(progress) {
+  return JSON.stringify(progress, null, 2);
 }
 
-function limparIndefinidos(objeto) {
-  return Object.fromEntries(Object.entries(objeto || {}).filter(([, v]) => v !== undefined));
+function dropUndefined(obj) {
+  return Object.fromEntries(Object.entries(obj || {}).filter(([, v]) => v !== undefined));
 }
 
 /**
@@ -86,154 +86,151 @@ function limparIndefinidos(objeto) {
  * campos obrigatórios e tipos, material e sessão.
  * @param {string} texto conteúdo do arquivo
  * @returns {{app: string, formato: string, versao: number, geradoEm: string, material: object, sessao: object}}
- * @throws {ErroProgresso}
+ * @throws {ProgressError}
  */
-export function parseProgress(texto) {
-  if (typeof texto !== 'string') falhar('corrompido');
-  if (new TextEncoder().encode(texto).length > MAX_PROGRESS_SIZE) falhar('grande');
+export function parseProgress(text) {
+  if (typeof text !== 'string') fail('corrompido');
+  if (new TextEncoder().encode(text).length > MAX_PROGRESS_SIZE) fail('grande');
 
-  let dados;
+  let data;
   try {
-    dados = JSON.parse(texto);
+    data = JSON.parse(text);
   } catch {
-    falhar('json');
+    fail('json');
   }
-  if (!ehObjeto(dados) || dados.app !== APP.id || dados.formato !== PROGRESS_FORMAT) {
-    falhar('outroArquivo');
+  if (!isObject(data) || data.app !== APP.id || data.formato !== PROGRESS_FORMAT) {
+    fail('outroArquivo');
   }
-  if (dados.versao !== PROGRESS_VERSION) falhar('versao');
+  if (data.versao !== PROGRESS_VERSION) fail('versao');
   if (
-    typeof dados.geradoEm !== 'string' ||
-    Number.isNaN(Date.parse(dados.geradoEm)) ||
-    !ehObjeto(dados.material) ||
-    !ehObjeto(dados.sessao)
+    typeof data.geradoEm !== 'string' ||
+    Number.isNaN(Date.parse(data.geradoEm)) ||
+    !isObject(data.material) ||
+    !isObject(data.sessao)
   ) {
-    falhar('corrompido');
+    fail('corrompido');
   }
-  if (dados.material.app !== APP.id || !Object.values(TYPES).includes(dados.material.tipo)) {
-    falhar('corrompido');
+  if (data.material.app !== APP.id || !Object.values(TYPES).includes(data.material.tipo)) {
+    fail('corrompido');
   }
-  if (dados.material.versao !== PACKAGE_VERSION) falhar('versao');
-  const material = validatePackage(dados.material);
-  if (!material) falhar('corrompido');
+  if (data.material.versao !== PACKAGE_VERSION) fail('versao');
+  const material = validatePackage(data.material);
+  if (!material) fail('corrompido');
 
   return {
     app: APP.id,
     formato: PROGRESS_FORMAT,
     versao: PROGRESS_VERSION,
-    geradoEm: dados.geradoEm,
+    geradoEm: data.geradoEm,
     material,
-    sessao: validarSessao(dados.sessao, material),
+    sessao: validateSession(data.sessao, material),
   };
 }
 
 /** Lê um `File` escolhido pela pessoa, recusando arquivos grandes antes de abrir. */
-export async function readProgressFile(arquivo) {
-  if (!arquivo || typeof arquivo.text !== 'function') falhar('corrompido');
-  if (arquivo.size > MAX_PROGRESS_SIZE) falhar('grande');
-  return parseProgress(await arquivo.text());
+export async function readProgressFile(file) {
+  if (!file || typeof file.text !== 'function') fail('corrompido');
+  if (file.size > MAX_PROGRESS_SIZE) fail('grande');
+  return parseProgress(await file.text());
 }
 
 /**
  * Confere o estado da sessão. Campos com tipo errado ou fora dos limites recusam o
  * arquivo inteiro: nada é corrigido em silêncio.
  */
-function validarSessao(sessao, material) {
-  // Quem chama já garante o objeto: `criarProgresso` limpa a sessão, e `lerProgresso`
+function validateSession(session, material) {
+  // Quem chama já garante o objeto: `createProgress` limpa a sessão, e `parseProgress`
   // recusa o arquivo cuja sessão não é objeto.
-  return material.tipo === TYPES.TEXTO
-    ? validarSessaoTexto(sessao, material)
-    : validarSessaoItens(sessao, material);
+  return material.tipo === TYPES.TEXT
+    ? validateTextSession(session, material)
+    : validateItemsSession(session, material);
 }
 
-function validarSessaoItens(sessao, material) {
-  const resultado = {};
-  if (sessao.itens === undefined) return resultado;
+function validateItemsSession(session, material) {
+  const result = {};
+  if (session.itens === undefined) return result;
 
-  const disponiveis = new Set(material.itens);
-  const { itens } = sessao;
+  const available = new Set(material.itens);
+  const { itens: items } = session;
   if (
-    !Array.isArray(itens) ||
-    !itens.length ||
-    itens.length > material.itens.length ||
-    !itens.every((item) => typeof item === 'string' && disponiveis.has(item))
+    !Array.isArray(items) ||
+    !items.length ||
+    items.length > material.itens.length ||
+    !items.every((item) => typeof item === 'string' && available.has(item))
   ) {
-    falhar('corrompido');
+    fail('corrompido');
   }
-  resultado.itens = [...itens];
+  result.itens = [...items];
 
-  const total = itens.length;
-  if (!ehIndice(sessao.indiceAtual, total)) falhar('corrompido');
-  resultado.indiceAtual = sessao.indiceAtual;
+  const total = items.length;
+  if (!isIndex(session.indiceAtual, total)) fail('corrompido');
+  result.indiceAtual = session.indiceAtual;
 
-  if (sessao.vistos !== undefined) {
-    if (
-      !Array.isArray(sessao.vistos) ||
-      !sessao.vistos.every((indice) => ehIndice(indice, total))
-    ) {
-      falhar('corrompido');
+  if (session.vistos !== undefined) {
+    if (!Array.isArray(session.vistos) || !session.vistos.every((index) => isIndex(index, total))) {
+      fail('corrompido');
     }
-    resultado.vistos = [...new Set(sessao.vistos)].sort((a, b) => a - b);
+    result.vistos = [...new Set(session.vistos)].sort((a, b) => a - b);
   }
-  if (sessao.segundosAtivos !== undefined) {
-    if (!Number.isFinite(sessao.segundosAtivos) || sessao.segundosAtivos < 0) {
-      falhar('corrompido');
+  if (session.segundosAtivos !== undefined) {
+    if (!Number.isFinite(session.segundosAtivos) || session.segundosAtivos < 0) {
+      fail('corrompido');
     }
-    resultado.segundosAtivos = sessao.segundosAtivos;
+    result.segundosAtivos = session.segundosAtivos;
   }
-  if (sessao.concluida !== undefined) {
-    if (typeof sessao.concluida !== 'boolean') falhar('corrompido');
-    resultado.concluida = sessao.concluida;
+  if (session.concluida !== undefined) {
+    if (typeof session.concluida !== 'boolean') fail('corrompido');
+    result.concluida = session.concluida;
   }
-  if (sessao.marcacoesEscuta !== undefined) {
+  if (session.marcacoesEscuta !== undefined) {
     if (
-      material.tipo !== TYPES.FRASES ||
-      !Array.isArray(sessao.marcacoesEscuta) ||
-      !sessao.marcacoesEscuta.every(
-        (registro) =>
-          ehObjeto(registro) &&
-          ehIndice(registro.indice, total) &&
-          MARCACOES_ESCUTA.has(registro.marcacao)
+      material.tipo !== TYPES.SENTENCES ||
+      !Array.isArray(session.marcacoesEscuta) ||
+      !session.marcacoesEscuta.every(
+        (registration) =>
+          isObject(registration) &&
+          isIndex(registration.indice, total) &&
+          LISTENING_MARKS.has(registration.marcacao)
       )
     ) {
-      falhar('corrompido');
+      fail('corrompido');
     }
-    resultado.marcacoesEscuta = sessao.marcacoesEscuta.map(({ indice, marcacao }) => ({
-      indice,
-      marcacao,
+    result.marcacoesEscuta = session.marcacoesEscuta.map(({ indice: index, marcacao: mark }) => ({
+      indice: index,
+      marcacao: mark,
     }));
   }
-  return resultado;
+  return result;
 }
 
-function validarSessaoTexto(sessao, material) {
-  const resultado = {};
-  if (sessao.trechoAtual !== undefined) {
+function validateTextSession(session, material) {
+  const result = {};
+  if (session.trechoAtual !== undefined) {
     const total = splitForReading(material.texto, { idioma: material.idioma }).length;
-    if (!ehIndice(sessao.trechoAtual, total)) falhar('corrompido');
-    resultado.trechoAtual = sessao.trechoAtual;
+    if (!isIndex(session.trechoAtual, total)) fail('corrompido');
+    result.trechoAtual = session.trechoAtual;
   }
-  if (sessao.palavrasCapturadas !== undefined) {
-    const capturas = sessao.palavrasCapturadas;
+  if (session.palavrasCapturadas !== undefined) {
+    const captures = session.palavrasCapturadas;
     if (
-      !Array.isArray(capturas) ||
-      capturas.length > MAX_CAPTURED_WORDS ||
-      !capturas.every(
-        (captura) =>
-          ehObjeto(captura) &&
-          typeof captura.palavra === 'string' &&
-          captura.palavra.trim() &&
-          captura.palavra.length <= MAXIMO_TEXTO_CAPTURA &&
-          typeof captura.contexto === 'string' &&
-          captura.contexto.length <= MAXIMO_TEXTO_CAPTURA
+      !Array.isArray(captures) ||
+      captures.length > MAX_CAPTURED_WORDS ||
+      !captures.every(
+        (capture) =>
+          isObject(capture) &&
+          typeof capture.palavra === 'string' &&
+          capture.palavra.trim() &&
+          capture.palavra.length <= MAX_CAPTURE_TEXT &&
+          typeof capture.contexto === 'string' &&
+          capture.contexto.length <= MAX_CAPTURE_TEXT
       )
     ) {
-      falhar('corrompido');
+      fail('corrompido');
     }
-    resultado.palavrasCapturadas = capturas.map(({ palavra, contexto }) => ({
-      palavra: palavra.trim(),
-      contexto,
+    result.palavrasCapturadas = captures.map(({ palavra: word, contexto: context }) => ({
+      palavra: word.trim(),
+      contexto: context,
     }));
   }
-  return resultado;
+  return result;
 }

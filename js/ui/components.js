@@ -8,13 +8,13 @@ import { speaker, voices } from '../audio/index.js';
 import { isHighQualityVoice } from '../audio/voices.js';
 import { settings } from '../services/settings.js';
 
-export function screenHeader({ icone, titulo, subtitulo, extra = '' }) {
+export function screenHeader({ icon, titulo: title, subtitle, extra = '' }) {
   return html`
     <header class="tela__cabecalho">
-      <div class="tela__icone" aria-hidden="true">${icone}</div>
+      <div class="tela__icone" aria-hidden="true">${icon}</div>
       <div class="tela__titulos">
-        <h2 class="tela__titulo">${titulo}</h2>
-        ${subtitulo ? html`<p class="tela__subtitulo">${subtitulo}</p>` : ''}
+        <h2 class="tela__titulo">${title}</h2>
+        ${subtitle ? html`<p class="tela__subtitulo">${subtitle}</p>` : ''}
       </div>
       ${extra}
     </header>
@@ -22,19 +22,19 @@ export function screenHeader({ icone, titulo, subtitulo, extra = '' }) {
 }
 
 /** Indicador de etapas (1 Texto → 2 Configurar → 3 Estudar → 4 Resultado). */
-export function steps(nomes, atual) {
+export function steps(names, current) {
   return html`
     <ol class="etapas" aria-label="Etapas">
-      ${nomes.map(
-        (nome, i) => html`
+      ${names.map(
+        (name, i) => html`
           <li
-            class="etapas__item ${i < atual ? 'etapas__item--feita' : ''} ${
-              i === atual ? 'etapas__item--atual' : ''
+            class="etapas__item ${i < current ? 'etapas__item--feita' : ''} ${
+              i === current ? 'etapas__item--atual' : ''
             }"
-            ${i === atual ? html`aria-current="step"` : ''}
+            ${i === current ? html`aria-current="step"` : ''}
           >
-            <span class="etapas__numero">${i < atual ? '✓' : i + 1}</span>
-            <span class="etapas__nome">${nome}</span>
+            <span class="etapas__numero">${i < current ? '✓' : i + 1}</span>
+            <span class="etapas__nome">${name}</span>
           </li>
         `
       )}
@@ -42,15 +42,15 @@ export function steps(nomes, atual) {
   `;
 }
 
-export function languageSelect({ id, valor, rotulo = 'Idioma da pronúncia' }) {
+export function languageSelect({ id, value, label = 'Idioma da pronúncia' }) {
   return html`
     <div class="campo">
-      <label class="campo__rotulo" for="${id}">${rotulo}</label>
+      <label class="campo__rotulo" for="${id}">${label}</label>
       <select id="${id}" class="input">
         ${Object.entries(LANGUAGES).map(
-          ([codigo, info]) =>
-            html`<option value="${codigo}" ${codigo === valor ? html`selected` : ''}>
-              ${info.bandeira} ${info.nome}
+          ([code, info]) =>
+            html`<option value="${code}" ${code === value ? html`selected` : ''}>
+              ${info.flag} ${info.nome}
             </option>`
         )}
       </select>
@@ -82,89 +82,92 @@ export function voiceSelect({ id }) {
 /**
  * Preenche e conecta um seletor de voz.
  * @param {HTMLElement} raiz elemento que contém o seletor
- * @param {string} id id usado em `seletorVoz`
- * @param {() => string} obterIdioma idioma atualmente selecionado na tela
- * @param {() => number} [obterVelocidade]
+ * @param {string} id id usado em `voiceSelect`
+ * @param {() => string} getLanguage idioma atualmente selecionado na tela
+ * @param {() => number} [getSpeed]
  * @returns {{atualizar: () => void, destruir: () => void}}
  */
 export function bindVoiceSelect(
-  raiz,
+  root,
   id,
-  obterIdioma,
-  obterVelocidade = () => settings.get('velocidadeFala')
+  getLanguage,
+  getSpeed = () => settings.get('velocidadeFala')
 ) {
-  const select = $(`#${id}`, raiz);
-  const aviso = $(`#${id}Aviso`, raiz);
-  const testar = $(`#${id}Testar`, raiz);
+  const select = $(`#${id}`, root);
+  const notice = $(`#${id}Aviso`, root);
+  const test = $(`#${id}Testar`, root);
 
-  const atualizar = () => {
+  const update = () => {
     if (!select) return;
-    const idioma = obterIdioma();
-    const lista = voices.listar(idioma);
-    const preferida = settings.getVoz(idioma);
-    const melhor = lista[0];
+    const language = getLanguage();
+    const list = voices.list(language);
+    const preferred = settings.getVoice(language);
+    const best = list[0];
 
     render(
       select,
       html`
-        <option value="">${melhor ? `Automática (${melhor.name})` : 'Automática'}</option>
-        ${lista.map(
-          (voz) =>
+        <option value="">${best ? `Automática (${best.name})` : 'Automática'}</option>
+        ${list.map(
+          (voice) =>
             html`<option
-              value="${voz.voiceURI}"
-              ${voz.voiceURI === preferida ? html`selected` : ''}
+              value="${voice.voiceURI}"
+              ${voice.voiceURI === preferred ? html`selected` : ''}
             >
-              ${isHighQualityVoice(voz) ? '★ ' : ''}${voz.name} (${voz.lang})
+              ${isHighQualityVoice(voice) ? '★ ' : ''}${voice.name} (${voice.lang})
             </option>`
         )}
       `
     );
 
-    if (!speaker.disponivel) {
-      aviso.textContent = 'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.';
-      aviso.className = 'campo__ajuda campo__ajuda--aviso';
+    if (!speaker.available) {
+      notice.textContent = 'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.';
+      notice.className = 'campo__ajuda campo__ajuda--aviso';
     } else if (!voices.vozes.length) {
-      aviso.textContent = 'Carregando vozes do dispositivo…';
-      aviso.className = 'campo__ajuda';
-    } else if (!lista.length) {
-      aviso.textContent = `Nenhuma voz de ${LANGUAGES[idioma]?.nome || idioma} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.`;
-      aviso.className = 'campo__ajuda campo__ajuda--aviso';
+      notice.textContent = 'Carregando vozes do dispositivo…';
+      notice.className = 'campo__ajuda';
+    } else if (!list.length) {
+      notice.textContent = `Nenhuma voz de ${LANGUAGES[language]?.nome || language} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.`;
+      notice.className = 'campo__ajuda campo__ajuda--aviso';
     } else {
-      const boas = lista.filter(isHighQualityVoice).length;
-      aviso.textContent = boas
-        ? `${lista.length} voz(es) disponível(is). ★ indica vozes mais naturais.`
-        : `${lista.length} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.`;
-      aviso.className = 'campo__ajuda';
+      const good = list.filter(isHighQualityVoice).length;
+      notice.textContent = good
+        ? `${list.length} voz(es) disponível(is). ★ indica vozes mais naturais.`
+        : `${list.length} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.`;
+      notice.className = 'campo__ajuda';
     }
   };
 
-  const aoMudarSelect = () => voices.definirPreferida(obterIdioma(), select.value);
-  const aoTestar = () => {
-    const idioma = obterIdioma();
-    speaker.falar(LANGUAGES[idioma]?.amostra || 'Olá!', { idioma, velocidade: obterVelocidade() });
+  const onSelectChange = () => voices.setPreferred(getLanguage(), select.value);
+  const onTest = () => {
+    const language = getLanguage();
+    speaker.speak(LANGUAGES[language]?.sample || 'Olá!', {
+      idioma: language,
+      velocidade: getSpeed(),
+    });
   };
 
-  select?.addEventListener('change', aoMudarSelect);
-  testar?.addEventListener('click', aoTestar);
-  const remover = voices.aoMudar(atualizar);
-  atualizar();
-  voices.carregar().then(atualizar);
+  select?.addEventListener('change', onSelectChange);
+  test?.addEventListener('click', onTest);
+  const remove = voices.onChange(update);
+  update();
+  voices.carregar().then(update);
 
   return {
-    atualizar,
-    destruir() {
-      remover();
-      select?.removeEventListener('change', aoMudarSelect);
-      testar?.removeEventListener('click', aoTestar);
+    update,
+    destroy() {
+      remove();
+      select?.removeEventListener('change', onSelectChange);
+      test?.removeEventListener('click', onTest);
     },
   };
 }
 
-export function speedControl({ id, valor, rotulo = 'Velocidade da fala' }) {
-  const { min, max, passo } = SPEECH_RATE;
+export function speedControl({ id, value, label = 'Velocidade da fala' }) {
+  const { min, max, stepValue } = SPEECH_RATE;
   return html`
     <div class="campo">
-      <label class="campo__rotulo" for="${id}">${rotulo}</label>
+      <label class="campo__rotulo" for="${id}">${label}</label>
       <div class="controle-velocidade">
         <button
           type="button"
@@ -180,8 +183,8 @@ export function speedControl({ id, valor, rotulo = 'Velocidade da fala' }) {
           class="faixa"
           min="${min}"
           max="${max}"
-          step="${passo}"
-          value="${valor}"
+          step="${stepValue}"
+          value="${value}"
         />
         <button
           type="button"
@@ -191,65 +194,65 @@ export function speedControl({ id, valor, rotulo = 'Velocidade da fala' }) {
         >
           +
         </button>
-        <output class="pilula" for="${id}" id="${id}Valor">${formatSpeed(valor)}</output>
+        <output class="pilula" for="${id}" id="${id}Valor">${formatSpeed(value)}</output>
       </div>
     </div>
   `;
 }
 
-export function formatSpeed(valor) {
-  return `${Number(valor).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}×`;
+export function formatSpeed(value) {
+  return `${Number(value).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}×`;
 }
 
-/** Conecta o controle de velocidade; chama `aoMudar(valor)` a cada alteração. */
-export function bindSpeed(raiz, id, aoMudar) {
-  const faixa = $(`#${id}`, raiz);
-  const saida = $(`#${id}Valor`, raiz);
-  if (!faixa) return;
-  const { min, max, passo } = SPEECH_RATE;
-  const aplicar = (valor) => {
-    const v = Math.round(Math.min(max, Math.max(min, valor)) / passo) * passo;
-    faixa.value = String(v);
-    saida.textContent = formatSpeed(v);
-    aoMudar(Number(v.toFixed(2)));
+/** Conecta o controle de velocidade; chama `onChange(valor)` a cada alteração. */
+export function bindSpeed(root, id, onChange) {
+  const track = $(`#${id}`, root);
+  const output = $(`#${id}Valor`, root);
+  if (!track) return;
+  const { min, max, stepValue } = SPEECH_RATE;
+  const apply = (value) => {
+    const v = Math.round(Math.min(max, Math.max(min, value)) / stepValue) * stepValue;
+    track.value = String(v);
+    output.textContent = formatSpeed(v);
+    onChange(Number(v.toFixed(2)));
   };
-  faixa.addEventListener('input', () => aplicar(Number(faixa.value)));
-  faixa.parentElement.querySelectorAll('[data-velocidade]').forEach((botao) => {
-    botao.addEventListener('click', () =>
-      aplicar(Number(faixa.value) + (botao.dataset.velocidade === '+' ? passo : -passo))
+  track.addEventListener('input', () => apply(Number(track.value)));
+  track.parentElement.querySelectorAll('[data-velocidade]').forEach((button) => {
+    button.addEventListener('click', () =>
+      apply(Number(track.value) + (button.dataset.velocidade === '+' ? stepValue : -stepValue))
     );
   });
 }
 
-export function toggle({ id, rotulo, ajuda = '', marcado = false }) {
+export function toggle({ id, label, help = '', marked = false }) {
   return html`
     <label class="alternador" for="${id}">
-      <input type="checkbox" id="${id}" class="alternador__input" ${marcado ? html`checked` : ''} />
+      <input type="checkbox" id="${id}" class="alternador__input" ${marked ? html`checked` : ''} />
       <span class="alternador__trilho" aria-hidden="true"></span>
       <span class="alternador__texto">
-        <span class="alternador__rotulo">${rotulo}</span>
-        ${ajuda ? html`<span class="alternador__ajuda">${ajuda}</span>` : ''}
+        <span class="alternador__rotulo">${label}</span>
+        ${help ? html`<span class="alternador__ajuda">${help}</span>` : ''}
       </span>
     </label>
   `;
 }
 
 /** Grupo de botões de escolha única (ex.: repetições 1×, 2×, 3×). */
-export function segmented({ nome, rotulo, opcoes, valor }) {
+export function segmented({ nome: name, label, options, value }) {
   return html`
     <fieldset class="campo">
-      <legend class="campo__rotulo">${rotulo}</legend>
+      <legend class="campo__rotulo">${label}</legend>
       <div class="segmentado" role="radiogroup">
-        ${opcoes.map(
+        ${options.map(
           (o) => html`
             <label class="segmentado__opcao">
               <input
                 type="radio"
-                name="${nome}"
-                value="${o.valor}"
-                ${String(o.valor) === String(valor) ? html`checked` : ''}
+                name="${name}"
+                value="${o.value}"
+                ${String(o.value) === String(value) ? html`checked` : ''}
               />
-              <span>${o.rotulo}</span>
+              <span>${o.label}</span>
             </label>
           `
         )}
@@ -258,11 +261,11 @@ export function segmented({ nome, rotulo, opcoes, valor }) {
   `;
 }
 
-export function segmentedValue(raiz, nome) {
-  return $(`input[name="${nome}"]:checked`, raiz)?.value;
+export function segmentedValue(root, name) {
+  return $(`input[name="${name}"]:checked`, root)?.value;
 }
 
-const CLASSES_REVISAO = {
+const REVIEW_CLASSES = {
   atrasada: 'selo--perigo',
   hoje: 'selo--aviso',
   futura: 'selo--sucesso',
@@ -270,33 +273,33 @@ const CLASSES_REVISAO = {
 };
 
 export function reviewBadge(status) {
-  return html`<span class="selo ${CLASSES_REVISAO[status.situacao]}">${status.texto}</span>`;
+  return html`<span class="selo ${REVIEW_CLASSES[status.state]}">${status.texto}</span>`;
 }
 
-export function emptyState({ icone, titulo, texto }) {
+export function emptyState({ icon, titulo: title, texto: text }) {
   return html`
     <div class="vazio">
-      <div class="vazio__icone" aria-hidden="true">${icone}</div>
-      <p class="vazio__titulo">${titulo}</p>
-      ${texto ? html`<p class="vazio__texto">${texto}</p>` : ''}
+      <div class="vazio__icone" aria-hidden="true">${icon}</div>
+      <p class="vazio__titulo">${title}</p>
+      ${text ? html`<p class="vazio__texto">${text}</p>` : ''}
     </div>
   `;
 }
 
 /** Opções de agendamento da próxima revisão usadas nas exportações. */
-export function reviewSelect({ id, etapaSugerida = 0, intervalos = REVIEW_STEPS }) {
+export function reviewSelect({ id, suggestedStep = 0, intervals = REVIEW_STEPS }) {
   return html`
     <div class="campo">
       <label class="campo__rotulo" for="${id}">Próxima revisão</label>
       <select id="${id}" class="input">
-        ${intervalos.map(
-          (dias, i) =>
+        ${intervals.map(
+          (days, i) =>
             html`<option
-              value="${dias}"
-              ${i === Math.min(etapaSugerida, intervalos.length - 1) ? html`selected` : ''}
+              value="${days}"
+              ${i === Math.min(suggestedStep, intervals.length - 1) ? html`selected` : ''}
             >
-              ${dias === 1 ? 'Amanhã' : `Em ${dias} dias`}${
-                i === Math.min(etapaSugerida, intervalos.length - 1) ? ' (recomendado)' : ''
+              ${days === 1 ? 'Amanhã' : `Em ${days} dias`}${
+                i === Math.min(suggestedStep, intervals.length - 1) ? ' (recomendado)' : ''
               }
             </option>`
         )}

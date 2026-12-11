@@ -5,19 +5,19 @@
 
 export const ROUTES = Object.freeze({
   MENU: '',
-  PALAVRAS: 'palavras',
-  FRASES: 'frases',
-  TEXTO: 'texto',
+  WORDS: 'palavras',
+  SENTENCES: 'frases',
+  TEXT: 'texto',
   REVISAR: 'revisar',
 });
 
-let navegador = () => {};
+let browser = () => {};
 
 export function setNavigator(fn) {
-  navegador = fn;
+  browser = fn;
 }
 
 /** @param {string} rota @param {object} [parametros] dados entregues à próxima tela */
-export function navigate(rota, parametros) {
-  navegador(rota, parametros);
+export function navigate(route, params) {
+  browser(route, params);
 }

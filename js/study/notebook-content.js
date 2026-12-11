@@ -31,31 +31,31 @@ import {
  */
 export const APP_SITE = 'https://joshpcbrrj.github.io/projeto-palavras/';
 
-const CAPA = /^data:image\/(png|jpeg|webp);base64,(.+)$/;
+const COVER = /^data:image\/(png|jpeg|webp);base64,(.+)$/;
 
 /**
  * Nome de um idioma no idioma da interface (Decisão 22): o idioma-base do Caderno ("Inglês")
  * ou a variante de uma lição ("Inglês (Reino Unido)").
  */
-export function notebookLanguageName(codigo, idiomaInterface) {
-  const nome = BASE_LANGUAGES[codigo]?.nome || LANGUAGES[codigo]?.nome || codigo;
-  return translate(nome, idiomaInterface);
+export function notebookLanguageName(code, uiLanguage) {
+  const name = BASE_LANGUAGES[code]?.nome || LANGUAGES[code]?.nome || code;
+  return translate(name, uiLanguage);
 }
 
 /** Nome-base dos arquivos do Caderno: `caderno_<título>_<AAAA-MM-DD>_<HHhMM>`. */
-export function notebookBaseName(caderno, data = new Date()) {
-  return `caderno_${slug(caderno.titulo, 30)}_${fileTimestamp(data)}`;
+export function notebookBaseName(notebook, date = new Date()) {
+  return `caderno_${slug(notebook.titulo, 30)}_${fileTimestamp(date)}`;
 }
 
 /** Separa o tipo e os dados da imagem de capa (data URL já validada no Caderno). */
-export function readCoverImage(imagemCapa) {
-  const partes = typeof imagemCapa === 'string' && imagemCapa.match(CAPA);
-  if (!partes) return null;
-  const formato = partes[1] === 'jpeg' ? 'JPEG' : partes[1].toUpperCase();
-  return { formato, mime: `image/${partes[1]}`, base64: partes[2], dataUrl: imagemCapa };
+export function readCoverImage(coverImage) {
+  const parts = typeof coverImage === 'string' && coverImage.match(COVER);
+  if (!parts) return null;
+  const format = parts[1] === 'jpeg' ? 'JPEG' : parts[1].toUpperCase();
+  return { formato: format, mime: `image/${parts[1]}`, base64: parts[2], dataUrl: coverImage };
 }
 
-const ASSINATURAS = {
+const SIGNATURES = {
   'image/png': (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
   'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   'image/webp': (b) =>
@@ -67,26 +67,26 @@ const ASSINATURAS = {
  * Bytes da imagem de capa, conferindo a assinatura do formato declarado.
  * Retorna null se o base64 for inválido ou se o conteúdo não for do formato declarado.
  */
-export function coverBytes(capa) {
-  if (!capa) return null;
-  let binario;
+export function coverBytes(cover) {
+  if (!cover) return null;
+  let binary;
   try {
-    binario = atob(capa.base64);
+    binary = atob(cover.base64);
   } catch {
     return null;
   }
-  const bytes = Uint8Array.from(binario, (c) => c.charCodeAt(0));
-  return bytes.length >= 12 && ASSINATURAS[capa.mime]?.(bytes) ? bytes : null;
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return bytes.length >= 12 && SIGNATURES[cover.mime]?.(bytes) ? bytes : null;
 }
 
-const quantidadeDias = (n, t) => `${n} ${t(n === 1 ? 'dia' : 'dias')}`;
-const quantidadeLicoes = (n, t) => (n === 1 ? t('1 lição') : t(`${n} lições`));
+const dayCount = (n, t) => `${n} ${t(n === 1 ? 'dia' : 'dias')}`;
+const lessonCount = (n, t) => (n === 1 ? t('1 lição') : t(`${n} lições`));
 
 /** Marca do dia de estudo no calendário: texto Latin-1, legível impresso e sem cor. */
 export const STUDY_MARK = 'x';
 
 /** Texto de cada marca do sumário (traduzido na montagem). */
-const TEXTOS_MARCAS = {
+const MARK_TEXTS = {
   [REVIEW_MARKS.atrasada]: 'Atrasada',
   [REVIEW_MARKS.hoje]: 'Para hoje',
   [REVIEW_MARKS.pendente]: 'Pendente',
@@ -103,42 +103,42 @@ const TEXTOS_MARCAS = {
  *   semanas: {mes: string, dias: {data: string, numero: string, marca: string,
  *   estudou: boolean, hoje: boolean, futuro: boolean, rotulo: string}[]}[]}}
  */
-export function buildCalendar(caderno, { hoje, idiomaInterface }) {
-  const t = (texto) => translate(texto, idiomaInterface);
-  const calendario = studyCalendar(caderno, { hoje, idiomaInterface });
-  const formato = (opcoes) => new Intl.DateTimeFormat(idiomaInterface, opcoes);
-  const diaSemana = formato({ weekday: 'short' });
-  const mes = formato({ month: 'short' });
-  const mesAno = formato({ month: 'short', year: 'numeric' });
+export function buildCalendar(notebook, { hoje: today, idiomaInterface: uiLanguage }) {
+  const t = (text) => translate(text, uiLanguage);
+  const calendar = studyCalendar(notebook, { hoje: today, idiomaInterface: uiLanguage });
+  const format = (options) => new Intl.DateTimeFormat(uiLanguage, options);
+  const weekday = format({ weekday: 'short' });
+  const month = format({ month: 'short' });
+  const monthYear = format({ month: 'short', year: 'numeric' });
 
-  const nomeMes = (dias, i) => {
-    const referencia = i === 0 ? dias[0] : dias.find((d) => d.data.endsWith('-01'));
-    if (!referencia) return '';
-    const comAno = i === 0 || referencia.data.slice(5, 7) === '01';
-    return (comAno ? mesAno : mes).format(parseDate(referencia.data));
+  const monthName = (days, i) => {
+    const reference = i === 0 ? days[0] : days.find((d) => d.data.endsWith('-01'));
+    if (!reference) return '';
+    const withYear = i === 0 || reference.data.slice(5, 7) === '01';
+    return (withYear ? monthYear : month).format(parseDate(reference.data));
   };
-  const rotuloDia = (dia) => {
-    const estado = t(
-      dia.futuro ? 'dia que ainda não chegou' : dia.estudou ? 'estudou' : 'não estudou'
+  const dayLabel = (day) => {
+    const state = t(
+      day.futuro ? 'dia que ainda não chegou' : day.estudou ? 'estudou' : 'não estudou'
     );
-    const data = formatLongDate(dia.data, idiomaInterface);
-    return dia.hoje ? `${t('Hoje')}, ${data}: ${estado}` : `${data}: ${estado}`;
+    const date = formatLongDate(day.data, uiLanguage);
+    return day.hoje ? `${t('Hoje')}, ${date}: ${state}` : `${date}: ${state}`;
   };
 
   return {
     titulo: t('Calendário de estudo'),
-    periodo: t('Período: de {inicio} a {fim}')
-      .replace('{inicio}', formatShortDate(calendario.inicio, idiomaInterface))
-      .replace('{fim}', formatShortDate(calendario.fim, idiomaInterface)),
-    legenda: t('x = dia de estudo · em destaque = hoje'),
-    cabecalho: calendario.semanas[0].map((dia) => diaSemana.format(parseDate(dia.data))),
-    semanas: calendario.semanas.map((dias, i) => ({
-      mes: nomeMes(dias, i),
-      dias: dias.map((dia) => ({
-        ...dia,
-        numero: String(Number(dia.data.slice(8))),
-        marca: dia.estudou ? STUDY_MARK : '',
-        rotulo: rotuloDia(dia),
+    period: t('Período: de {inicio} a {fim}')
+      .replace('{inicio}', formatShortDate(calendar.inicio, uiLanguage))
+      .replace('{fim}', formatShortDate(calendar.fim, uiLanguage)),
+    caption: t('x = dia de estudo · em destaque = hoje'),
+    cabecalho: calendar.weeks[0].map((day) => weekday.format(parseDate(day.data))),
+    weeks: calendar.weeks.map((days, i) => ({
+      month: monthName(days, i),
+      dias: days.map((day) => ({
+        ...day,
+        number: String(Number(day.data.slice(8))),
+        mark: day.estudou ? STUDY_MARK : '',
+        label: dayLabel(day),
       })),
     })),
   };
@@ -148,41 +148,38 @@ export function buildCalendar(caderno, { hoje, idiomaInterface }) {
 export const NOTEBOOK_FILE_TEXTS = Object.freeze({
   titulo: 'Arquivos do Caderno',
   separados: 'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.',
-  principalCompleto:
+  fullMain:
     'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.',
-  naoConverter: 'Para reabrir no app, não converta nem edite este arquivo em outros programas.',
-  principalLeve:
+  doNotConvert: 'Para reabrir no app, não converta nem edite este arquivo em outros programas.',
+  lightMain:
     'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.',
-  reabrirLeve: 'Para revisar no app, abra o JSON deste Caderno.',
-  copiaQuebrada: NOTEBOOK_MESSAGES.avisoCopiaQuebrada,
+  reopenLight: 'Para revisar no app, abra o JSON deste Caderno.',
+  brokenCopy: NOTEBOOK_MESSAGES.avisoCopiaQuebrada,
 });
 
 /**
  * Seção "Arquivos do Caderno" (Prompt 10): no Caderno completo, o aviso de baixar os
  * arquivos separados e a nota de não converter nem editar; no leve, a dependência do JSON.
  * Depois de uma cópia quebrada (Prompt 11), o aviso reforçado vem primeiro, enquanto o
- * Caderno tiver o campo `avisosCopiaQuebrada` (ver `consumirAvisoCopiaQuebrada`).
+ * Caderno tiver o campo `avisosCopiaQuebrada` (ver `consumeBrokenCopyNotice`).
  * A identificação visível vem no fim, sem rótulo traduzido, com o modo do arquivo.
  */
-function secaoArquivos(caderno, { hoje, t, copia }) {
-  const modo = copia?.modo || NOTEBOOK_MODES.LEVE;
-  const completo = modo === NOTEBOOK_MODES.COMPLETO;
-  const textos = NOTEBOOK_FILE_TEXTS;
-  const quebrada = caderno.avisosCopiaQuebrada !== undefined;
+function filesSection(notebook, { hoje: today, t, copia: copy }) {
+  const mode = copy?.modo || NOTEBOOK_MODES.LIGHT;
+  const full = mode === NOTEBOOK_MODES.FULL;
+  const texts = NOTEBOOK_FILE_TEXTS;
+  const broken = notebook.avisosCopiaQuebrada !== undefined;
   return {
     id: 'arquivos',
-    titulo: t(textos.titulo),
-    linhas: [],
-    avisos: [
-      ...(quebrada ? [t(textos.copiaQuebrada)] : []),
-      ...(completo ? [t(textos.separados)] : []),
-    ],
-    notas: completo
-      ? [t(textos.principalCompleto), t(textos.naoConverter)]
-      : [t(textos.principalLeve), t(textos.reabrirLeve)],
+    titulo: t(texts.titulo),
+    lines: [],
+    notices: [...(broken ? [t(texts.brokenCopy)] : []), ...(full ? [t(texts.separados)] : [])],
+    notas: full
+      ? [t(texts.fullMain), t(texts.doNotConvert)]
+      : [t(texts.lightMain), t(texts.reopenLight)],
     identificacao: identificationText(
-      copia?.identificacao || notebookIdentification(caderno, hoje),
-      modo
+      copy?.identificacao || notebookIdentification(notebook, today),
+      mode
     ),
   };
 }
@@ -194,91 +191,94 @@ function secaoArquivos(caderno, { hoje, t, copia }) {
  *
  * As seções ficam numa lista para as próximas etapas acrescentarem as suas sem mudar o
  * desenho: o calendário de estudo (P9c) vem por último, logo antes do sumário, com a grade
- * em `calendario` (de `montarCalendario`); no PDF ele ocupa uma página própria. Antes
+ * em `calendario` (de `buildCalendar`); no PDF ele ocupa uma página própria. Antes
  * dele, no rodapé da área de metadados, a seção "Arquivos do Caderno" (Prompt 10) traz os
  * avisos do modo (leve ou completo) e a identificação visível, só com caracteres latinos.
  * @param {object} caderno Caderno validado
  * @param {{hoje: Date, idiomaInterface: string, evento?: string,
  *   copia?: {modo: string, identificacao: object}}} opcoes `evento` (lição nova ou
- *   editada, de `EVENTOS_ESTUDO`) é passado pelo fluxo que acabou de registrar o dia; sem
+ *   editada, de `STUDY_EVENTS`) é passado pelo fluxo que acabou de registrar o dia; sem
  *   ele, o aviso de revisões pendentes não aparece. `copia` diz o modo do arquivo e a
  *   identificação gravada no marcador; sem ela, o arquivo é leve, gerado em `hoje`.
- * @returns {{titulo: string, situacaoEm: string, nota: string,
+ * @returns {{titulo: string, stateOn: string, nota: string,
  *   secoes: {id: string, titulo: string, linhas: [string, string][], notas: string[],
  *     avisos: string[], identificacao?: string, calendario?: object}[]}}
  */
-export function buildDashboard(caderno, { hoje, idiomaInterface, evento, copia }) {
-  const t = (texto) => translate(texto, idiomaInterface);
-  const data = (valor) => formatLongDate(valor, idiomaInterface);
-  const situacao = reviewSummary(caderno, { hoje });
-  const interrompido = streakBrokenOn(caderno, { hoje });
-  const aviso = evento ? pendingReviewsNotice(caderno, evento, { hoje }) : null;
-  const calendario = buildCalendar(caderno, { hoje, idiomaInterface });
+export function buildDashboard(
+  notebook,
+  { hoje: today, idiomaInterface: uiLanguage, evento: event, copia: copy }
+) {
+  const t = (text) => translate(text, uiLanguage);
+  const date = (value) => formatLongDate(value, uiLanguage);
+  const state = reviewSummary(notebook, { hoje: today });
+  const interrupted = streakBrokenOn(notebook, { hoje: today });
+  const notice = event ? pendingReviewsNotice(notebook, event, { hoje: today }) : null;
+  const calendar = buildCalendar(notebook, { hoje: today, idiomaInterface: uiLanguage });
 
-  const secoes = [
+  const sections = [
     {
       id: 'caderno',
       titulo: t('Sobre o Caderno'),
-      linhas: [
-        [t('Criado em'), data(caderno.dataCriacao)],
-        [t('Atualizado em'), data(caderno.dataAtualizacao)],
-        [t('Versão do conteúdo'), String(caderno.versaoConteudo)],
-        caderno.criador ? [t('Criado por'), caderno.criador] : null,
-        [t('Idioma'), notebookLanguageName(caderno.idioma, idiomaInterface)],
-        [t('Lições'), String(caderno.sessoes.length)],
+      lines: [
+        [t('Criado em'), date(notebook.dataCriacao)],
+        [t('Atualizado em'), date(notebook.dataAtualizacao)],
+        [t('Versão do conteúdo'), String(notebook.versaoConteudo)],
+        notebook.criador ? [t('Criado por'), notebook.criador] : null,
+        [t('Idioma'), notebookLanguageName(notebook.idioma, uiLanguage)],
+        [t('Lições'), String(notebook.sessoes.length)],
       ].filter(Boolean),
       notas: [],
-      avisos: [],
+      notices: [],
     },
     {
       id: 'estudo',
       titulo: t('Estudo'),
-      linhas: [
+      lines: [
         [
           t('Última revisão no app'),
-          caderno.ultimaRevisao
-            ? data(caderno.ultimaRevisao)
+          notebook.ultimaRevisao
+            ? date(notebook.ultimaRevisao)
             : t('Nenhuma revisão concluída no app'),
         ],
-        [t('Sequência atual'), quantidadeDias(currentStreak(caderno, { hoje }), t)],
-        [t('Recorde'), quantidadeDias(longestStreak(caderno), t)],
-        [t('Total de dias de estudo'), String(totalStudyDays(caderno))],
-        interrompido ? [t('Estudo interrompido em'), data(interrompido)] : null,
+        [t('Sequência atual'), dayCount(currentStreak(notebook, { hoje: today }), t)],
+        [t('Recorde'), dayCount(longestStreak(notebook), t)],
+        [t('Total de dias de estudo'), String(totalStudyDays(notebook))],
+        interrupted ? [t('Estudo interrompido em'), date(interrupted)] : null,
       ].filter(Boolean),
       notas: [t('Aberturas do arquivo fora do app não são registradas.')],
-      avisos: [],
+      notices: [],
     },
     {
       id: 'revisoes',
       titulo: t('Revisões'),
-      linhas: [
-        [t('Status do caderno'), t(notebookStatus(caderno, { hoje }))],
-        [t('Atrasadas'), quantidadeLicoes(situacao.atrasadas.length, t)],
-        [t('Para hoje'), quantidadeLicoes(situacao.paraHoje.length, t)],
+      lines: [
+        [t('Status do caderno'), t(notebookStatus(notebook, { hoje: today }))],
+        [t('Atrasadas'), lessonCount(state.overdue.length, t)],
+        [t('Para hoje'), lessonCount(state.forToday.length, t)],
         [
           t('Próxima revisão'),
-          situacao.proximaRevisao ? data(situacao.proximaRevisao) : t('Nenhuma revisão futura'),
+          state.nextReview ? date(state.nextReview) : t('Nenhuma revisão futura'),
         ],
       ],
       notas: [],
-      avisos: aviso ? [t(aviso)] : [],
+      notices: notice ? [t(notice)] : [],
     },
-    secaoArquivos(caderno, { hoje, t, copia }),
+    filesSection(notebook, { hoje: today, t, copia: copy }),
     {
       id: 'calendario',
-      titulo: calendario.titulo,
-      linhas: [],
+      titulo: calendar.titulo,
+      lines: [],
       notas: [],
-      avisos: [],
-      calendario,
+      notices: [],
+      calendario: calendar,
     },
   ];
 
   return {
     titulo: t('Painel de estudo'),
-    situacaoEm: t('Situação em {data}').replace('{data}', data(hoje)),
+    stateOn: t('Situação em {data}').replace('{data}', date(today)),
     nota: t('O arquivo não se atualiza sozinho: as informações valem para essa data.'),
-    secoes,
+    sections,
   };
 }
 
@@ -290,7 +290,7 @@ export function buildDashboard(caderno, { hoje, idiomaInterface, evento, copia }
  * @param {Date} [opcoes.hoje] data de geração, base do painel de estudo
  * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
  * @param {{modo: string, identificacao: object}} [opcoes.copia] modo e identificação do
- *   arquivo (`prepararCopiaCaderno`); sem ela, Caderno leve gerado em `hoje`
+ *   arquivo (`prepareNotebookCopy`); sem ela, Caderno leve gerado em `hoje`
  * @returns {{
  *   caderno: object, titulo: string, idioma: string, idiomaInterface: string, site: string,
  *   criador?: string, dataCriacao: string, dataAtualizacao: string, versaoConteudo: number,
@@ -298,51 +298,61 @@ export function buildDashboard(caderno, { hoje, idiomaInterface, evento, copia }
  *   painel: object,
  *   sessoes: {numero: number, rotulo: string, revisarEm: string,
  *     marcas: {id: string, texto: string}[], id: string, titulo: string, modo: string, dataCriacao: string,
- *     dataRevisao: string, etapaRevisao: number, totalEtapas: number, intervaloDias: number,
+ *     dataRevisao: string, etapaRevisao: number, totalSteps: number, intervaloDias: number,
  *     pacote: object}[]
  * }}
  */
 export function buildNotebookContent(
-  caderno,
-  { idiomaInterface = DEFAULT_UI_LANGUAGE, hoje = new Date(), evento, copia } = {}
+  notebook,
+  {
+    idiomaInterface: uiLanguage = DEFAULT_UI_LANGUAGE,
+    hoje: today = new Date(),
+    evento: event,
+    copia: copy,
+  } = {}
 ) {
-  const valido = validateNotebook(caderno);
-  const t = (texto) => translate(texto, idiomaInterface);
-  const marcas = reviewMarks(valido, { hoje });
+  const valid = validateNotebook(notebook);
+  const t = (text) => translate(text, uiLanguage);
+  const marks = reviewMarks(valid, { hoje: today });
   return {
-    caderno: valido,
-    titulo: valido.titulo,
-    idioma: valido.idioma,
-    idiomaInterface,
+    caderno: valid,
+    titulo: valid.titulo,
+    idioma: valid.idioma,
+    idiomaInterface: uiLanguage,
     site: APP_SITE,
-    ...(valido.criador ? { criador: valido.criador } : {}),
-    dataCriacao: valido.dataCriacao,
-    dataAtualizacao: valido.dataAtualizacao,
-    versaoConteudo: valido.versaoConteudo,
-    capa: readCoverImage(valido.imagemCapa),
-    painel: buildDashboard(valido, { hoje, idiomaInterface, evento, copia }),
-    sessoes: valido.sessoes.map((sessao, indice) => ({
-      numero: indice + 1,
+    ...(valid.criador ? { criador: valid.criador } : {}),
+    dataCriacao: valid.dataCriacao,
+    dataAtualizacao: valid.dataAtualizacao,
+    versaoConteudo: valid.versaoConteudo,
+    capa: readCoverImage(valid.imagemCapa),
+    painel: buildDashboard(valid, {
+      hoje: today,
+      idiomaInterface: uiLanguage,
+      evento: event,
+      copia: copy,
+    }),
+    sessoes: valid.sessoes.map((session, index) => ({
+      number: index + 1,
       // Sumário (P9c): "Lição {n}" na ordem de cada idioma, a data por extenso e as marcas.
-      rotulo: t(`Lição ${indice + 1}`),
+      label: t(`Lição ${index + 1}`),
       revisarEm: t('Revisar em {data}').replace(
         '{data}',
-        formatLongDate(sessao.dataRevisao, idiomaInterface)
+        formatLongDate(session.dataRevisao, uiLanguage)
       ),
-      marcas: marcas.get(sessao.id).map((id) => ({ id, texto: t(TEXTOS_MARCAS[id]) })),
-      id: sessao.id,
-      titulo: sessao.titulo,
-      modo: sessao.modo,
+      marks: marks.get(session.id).map((id) => ({ id, texto: t(MARK_TEXTS[id]) })),
+      id: session.id,
+      titulo: session.titulo,
+      modo: session.modo,
       // Variante da lição (Decisão 22), no cabeçalho: "Idioma: Inglês (Reino Unido)".
-      idioma: sessao.conteudo.idioma,
-      linhaIdioma: `${t('Idioma')}: ${notebookLanguageName(sessao.conteudo.idioma, idiomaInterface)}`,
-      dataCriacao: sessao.dataCriacao,
-      dataRevisao: sessao.dataRevisao,
-      etapaRevisao: sessao.etapaRevisao,
-      totalEtapas: REVIEW_STEPS.length,
-      intervaloDias: REVIEW_STEPS[sessao.etapaRevisao],
+      idioma: session.conteudo.idioma,
+      languageLine: `${t('Idioma')}: ${notebookLanguageName(session.conteudo.idioma, uiLanguage)}`,
+      dataCriacao: session.dataCriacao,
+      dataRevisao: session.dataRevisao,
+      etapaRevisao: session.etapaRevisao,
+      totalSteps: REVIEW_STEPS.length,
+      intervaloDias: REVIEW_STEPS[session.etapaRevisao],
       // Os rótulos do material seguem o idioma escolhido para o Caderno.
-      pacote: { ...sessao.conteudo, idiomaInterface },
+      pacote: { ...session.conteudo, idiomaInterface: uiLanguage },
     })),
   };
 }

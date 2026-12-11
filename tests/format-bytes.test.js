@@ -21,23 +21,23 @@ import { NOTEBOOK_MODES, prepareNotebookCopy } from '../js/study/notebook-copy.j
 import { createProgress, parseProgress, serializeProgress } from '../js/study/progress.js';
 import { generateAnkiTsv } from '../js/services/tsv.js';
 
-const HOJE = new Date(Date.UTC(2026, 11, 5, 12));
-const CADERNO = JSON.parse(
+const TODAY = new Date(Date.UTC(2026, 11, 5, 12));
+const NOTEBOOK = JSON.parse(
   readFileSync(new URL('./fixtures/recovery/notebook.json', import.meta.url), 'utf8')
 );
-const PACOTES = CADERNO.sessoes.map((sessao) => sessao.conteudo);
+const PACKAGES = NOTEBOOK.sessoes.map((session) => session.conteudo);
 
 /** Texto dos arquivos de um EPUB, sem os binários (capa). */
-function textosEpub(arquivos) {
+function epubTexts(files) {
   return Object.fromEntries(
-    Object.entries(arquivos)
-      .filter(([, conteudo]) => typeof conteudo === 'string')
+    Object.entries(files)
+      .filter(([, content]) => typeof content === 'string')
       .sort(([a], [b]) => a.localeCompare(b))
   );
 }
 
 /** PDF sem o que muda a cada geração (data de criação e identificador do arquivo). */
-function textoPdf(doc) {
+function pdfText(doc) {
   return doc
     .output()
     .replace(/\/CreationDate \([^)]*\)/g, '/CreationDate ()')
@@ -47,75 +47,75 @@ function textoPdf(doc) {
 
 describe('formatos: bytes idênticos aos de antes da troca dos identificadores', () => {
   test('JSON do Caderno, formatado e compacto', () => {
-    expect(serializeNotebook(CADERNO)).toMatchSnapshot();
-    expect(compactNotebookJson(CADERNO)).toMatchSnapshot();
-    expect(JSON.parse(compactNotebookJson(CADERNO))).toEqual(validateNotebook(CADERNO));
+    expect(serializeNotebook(NOTEBOOK)).toMatchSnapshot();
+    expect(compactNotebookJson(NOTEBOOK)).toMatchSnapshot();
+    expect(JSON.parse(compactNotebookJson(NOTEBOOK))).toEqual(validateNotebook(NOTEBOOK));
   });
 
   test('cópia do Caderno: leve, completa no PDF e completa no EPUB', async () => {
-    const leve = await prepareNotebookCopy(CADERNO, { modo: NOTEBOOK_MODES.LEVE, hoje: HOJE });
-    const pdf = await prepareNotebookCopy(CADERNO, {
-      modo: NOTEBOOK_MODES.COMPLETO,
+    const light = await prepareNotebookCopy(NOTEBOOK, { modo: NOTEBOOK_MODES.LIGHT, hoje: TODAY });
+    const pdf = await prepareNotebookCopy(NOTEBOOK, {
+      modo: NOTEBOOK_MODES.FULL,
       formato: 'pdf',
-      hoje: HOJE,
+      hoje: TODAY,
       deflateSync: fflate.deflateSync,
     });
-    const epub = await prepareNotebookCopy(CADERNO, {
-      modo: NOTEBOOK_MODES.COMPLETO,
+    const epub = await prepareNotebookCopy(NOTEBOOK, {
+      modo: NOTEBOOK_MODES.FULL,
       formato: 'epub',
-      hoje: HOJE,
+      hoje: TODAY,
     });
-    expect({ leve, pdf, epub }).toMatchSnapshot();
+    expect({ leve: light, pdf, epub }).toMatchSnapshot();
   });
 
   test('pacote de cada material, codificado e de volta', () => {
-    for (const pacote of PACOTES) {
-      const codificado = encodePackage(validatePackage(pacote));
-      expect(codificado).toMatchSnapshot();
-      expect(decodePackage(codificado)).toEqual(validatePackage(pacote));
+    for (const pkg of PACKAGES) {
+      const encoded = encodePackage(validatePackage(pkg));
+      expect(encoded).toMatchSnapshot();
+      expect(decodePackage(encoded)).toEqual(validatePackage(pkg));
     }
   });
 
   test('progresso de cada material, gerado e lido de volta', () => {
-    for (const pacote of PACOTES) {
-      const progresso = createProgress({ dados: pacote, agora: HOJE });
-      const json = serializeProgress(progresso);
+    for (const pkg of PACKAGES) {
+      const progress = createProgress({ data: pkg, now: TODAY });
+      const json = serializeProgress(progress);
       expect(json).toMatchSnapshot();
       expect(serializeProgress(parseProgress(json))).toBe(json);
     }
   });
 
   test('arquivos de texto do EPUB de cada material e do Caderno', () => {
-    for (const pacote of PACOTES) {
-      expect(textosEpub(buildEpubFiles(validatePackage(pacote), { hoje: HOJE }))).toMatchSnapshot();
+    for (const pkg of PACKAGES) {
+      expect(epubTexts(buildEpubFiles(validatePackage(pkg), { hoje: TODAY }))).toMatchSnapshot();
     }
-    const { arquivos } = buildNotebookEpubFiles(CADERNO, {
-      hoje: HOJE,
+    const { arquivos: files } = buildNotebookEpubFiles(NOTEBOOK, {
+      hoje: TODAY,
       idiomaInterface: 'pt-BR',
     });
-    expect(textosEpub(arquivos)).toMatchSnapshot();
+    expect(epubTexts(files)).toMatchSnapshot();
   });
 
   test('conteúdo do PDF de cada material e do Caderno', () => {
-    for (const pacote of PACOTES) {
-      const doc = generatePdfDocument(validatePackage(pacote), {
+    for (const pkg of PACKAGES) {
+      const doc = generatePdfDocument(validatePackage(pkg), {
         jsPDF,
-        rasterizar: null,
-        hoje: HOJE,
+        rasterize: null,
+        hoje: TODAY,
       });
-      expect(textoPdf(doc)).toMatchSnapshot();
+      expect(pdfText(doc)).toMatchSnapshot();
     }
-    const { doc } = generateNotebookDocument(CADERNO, {
+    const { doc } = generateNotebookDocument(NOTEBOOK, {
       jsPDF,
-      rasterizar: null,
-      hoje: HOJE,
+      rasterize: null,
+      hoje: TODAY,
       idiomaInterface: 'pt-BR',
     });
-    expect(textoPdf(doc)).toMatchSnapshot();
+    expect(pdfText(doc)).toMatchSnapshot();
   });
 
   test('TSV do Anki', () => {
-    const pacote = PACOTES.find((p) => p.itens?.length);
-    expect(generateAnkiTsv(pacote)).toMatchSnapshot();
+    const pkg = PACKAGES.find((p) => p.itens?.length);
+    expect(generateAnkiTsv(pkg)).toMatchSnapshot();
   });
 });

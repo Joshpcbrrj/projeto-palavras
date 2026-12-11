@@ -19,9 +19,9 @@ export const SAMPLES = {
     'Der junge Mann verließ das Haus seines Vaters mit zwanzig Jahren, als er sich fähig fühlte, der Welt zu begegnen. Er hatte kein Geld, aber er hatte Mut und ein altes Pferd. Auf dem Weg fand er viele Gefahren und auch einige Freunde.',
 };
 
-describe('detectarIdioma', () => {
-  test.each(Object.entries(SAMPLES))('reconhece %s pelo vocabulário', (idioma, texto) => {
-    expect(detectLanguage(texto)).toBe(idioma);
+describe('detectLanguage', () => {
+  test.each(Object.entries(SAMPLES))('reconhece %s pelo vocabulário', (language, text) => {
+    expect(detectLanguage(text)).toBe(language);
   });
 
   test('reconhece idiomas pelo sistema de escrita', () => {
@@ -48,12 +48,12 @@ describe('detectarIdioma', () => {
   });
 
   test('analisa só o começo de textos muito longos', () => {
-    const longo = `${SAMPLES['pt-BR']} `.repeat(400) + SAMPLES['en-US'].repeat(400);
-    expect(detectLanguage(longo)).toBe('pt-BR');
+    const long = `${SAMPLES['pt-BR']} `.repeat(400) + SAMPLES['en-US'].repeat(400);
+    expect(detectLanguage(long)).toBe('pt-BR');
   });
 });
 
-describe('combinarIdiomas', () => {
+describe('combineLanguages', () => {
   test('mesmo idioma: mantém a variante declarada', () => {
     expect(combineLanguages('pt-PT', 'pt-BR')).toBe('pt-PT');
     expect(combineLanguages('en-GB', 'en-US')).toBe('en-GB');

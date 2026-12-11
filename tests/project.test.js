@@ -8,23 +8,23 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { CDN, CDN_INTEGRITY } from '../js/config.js';
 
-const raiz = path.resolve(import.meta.dirname, '..');
-const ler = (arquivo) => readFileSync(path.join(raiz, arquivo), 'utf8');
+const root = path.resolve(import.meta.dirname, '..');
+const read = (file) => readFileSync(path.join(root, file), 'utf8');
 
-function listar(pasta) {
-  return readdirSync(path.join(raiz, pasta)).flatMap((nome) => {
-    const relativo = `${pasta}/${nome}`;
-    return statSync(path.join(raiz, relativo)).isDirectory() ? listar(relativo) : [relativo];
+function list(folder) {
+  return readdirSync(path.join(root, folder)).flatMap((name) => {
+    const relative = `${folder}/${name}`;
+    return statSync(path.join(root, relative)).isDirectory() ? list(relative) : [relative];
   });
 }
 
 describe('PWA', () => {
-  const sw = ler('sw.js');
+  const sw = read('sw.js');
 
   test('o service worker guarda todos os arquivos JS e CSS do app para uso offline', () => {
-    const arquivos = [...listar('js'), ...listar('css')].filter((f) => /\.(js|css)$/.test(f));
-    const faltando = arquivos.filter((f) => !sw.includes(`'./${f}'`));
-    expect(faltando).toEqual([]);
+    const files = [...list('js'), ...list('css')].filter((f) => /\.(js|css)$/.test(f));
+    const missing = files.filter((f) => !sw.includes(`'./${f}'`));
+    expect(missing).toEqual([]);
   });
 
   test('o service worker instala a versão nova direto do servidor (sem misturar arquivos antigos)', () => {
@@ -34,72 +34,72 @@ describe('PWA', () => {
   });
 
   test('se o app não abrir, o index.html oferece "Atualizar o app" (e o app avisa quando abriu)', () => {
-    expect(ler('index.html')).toContain('btnAtualizarApp');
-    expect(ler('js/main.js')).toContain('dataset.appPronto');
+    expect(read('index.html')).toContain('btnAtualizarApp');
+    expect(read('js/main.js')).toContain('dataset.appPronto');
   });
 
   test('todo arquivo listado no service worker existe', () => {
-    const listados = [...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]).filter(Boolean);
-    const inexistentes = listados.filter((f) => {
+    const listed = [...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]).filter(Boolean);
+    const nonexistent = listed.filter((f) => {
       try {
-        return !statSync(path.join(raiz, f)).isFile();
+        return !statSync(path.join(root, f)).isFile();
       } catch {
         return true;
       }
     });
-    expect(inexistentes).toEqual([]);
+    expect(nonexistent).toEqual([]);
   });
 
   test('manifest usa caminhos relativos (funciona no GitHub Pages) e os ícones existem', () => {
-    const manifest = JSON.parse(ler('manifest.json'));
+    const manifest = JSON.parse(read('manifest.json'));
     expect(manifest.start_url).toBe('./');
     expect(manifest.scope).toBe('./');
-    for (const icone of manifest.icons) {
-      expect(statSync(path.join(raiz, icone.src)).isFile()).toBe(true);
+    for (const icon of manifest.icons) {
+      expect(statSync(path.join(root, icon.src)).isFile()).toBe(true);
     }
     expect(manifest.icons.some((i) => i.purpose === 'maskable')).toBe(true);
   });
 
   test('index.html não usa caminhos absolutos nem Tailwind via CDN', () => {
-    const html = ler('index.html');
+    const html = read('index.html');
     expect(html).not.toMatch(/(src|href)="\/(?!\/)/);
     expect(html).not.toContain('cdn.tailwindcss.com');
   });
 
   test('a Content-Security-Policy libera o script de tema (hash) e as CDNs usadas', () => {
-    const html = ler('index.html');
-    const politica = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1];
+    const html = read('index.html');
+    const policy = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1];
     // Lê o script de tema do próprio index.html (não é um filtro de HTML de terceiros).
     const script = html.match(/<script>([\s\S]*?)<\/script\s*>/i)[1];
     const hash = createHash('sha256').update(script).digest('base64');
-    expect(politica).toContain(`'sha256-${hash}'`);
+    expect(policy).toContain(`'sha256-${hash}'`);
 
-    const config = ler('js/config.js');
-    const origens = [...config.matchAll(/'(https:\/\/[^/']+)\//g)].map((m) => m[1]);
-    for (const origem of new Set(origens)) expect(politica).toContain(origem);
-    expect(politica).not.toContain('generativelanguage.googleapis.com');
-    expect(politica).not.toContain('wikipedia.org');
+    const config = read('js/config.js');
+    const origins = [...config.matchAll(/'(https:\/\/[^/']+)\//g)].map((m) => m[1]);
+    for (const origin of new Set(origins)) expect(policy).toContain(origin);
+    expect(policy).not.toContain('generativelanguage.googleapis.com');
+    expect(policy).not.toContain('wikipedia.org');
     // O worker da voz herda a política: a biblioteca cria um worker a partir do jsDelivr
     // e baixa o modelo do Hugging Face (sem isso o MP3 trava em "Preparando a voz").
-    expect(politica).toMatch(/worker-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
-    expect(politica).toMatch(/connect-src[^;]*https:\/\/huggingface\.co/);
-    expect(politica).toMatch(/connect-src[^;]*https:\/\/\*\.hf\.co/);
+    expect(policy).toMatch(/worker-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
+    expect(policy).toMatch(/connect-src[^;]*https:\/\/huggingface\.co/);
+    expect(policy).toMatch(/connect-src[^;]*https:\/\/\*\.hf\.co/);
   });
 
   test('a versão é a mesma no package.json, no config.js e no service worker', () => {
-    const versao = JSON.parse(ler('package.json')).version;
-    expect(ler('js/config.js')).toContain(`versao: '${versao}'`);
-    expect(ler('sw.js')).toContain(`const VERSAO = 'v${versao}'`);
+    const version = JSON.parse(read('package.json')).version;
+    expect(read('js/config.js')).toContain(`versao: '${version}'`);
+    expect(read('sw.js')).toContain(`const VERSION = 'v${version}'`);
   });
 
   test('o Web Worker do Kokoro importa exatamente a mesma versão do config', () => {
-    const config = ler('js/config.js');
-    const url = (nome) => config.match(new RegExp(`${nome}: '([^']+)'`))[1];
-    expect(ler('js/audio/export/kokoro-worker.js')).toContain(`'${url('kokoro')}'`);
+    const config = read('js/config.js');
+    const url = (name) => config.match(new RegExp(`${name}: '([^']+)'`))[1];
+    expect(read('js/audio/export/kokoro-worker.js')).toContain(`'${url('kokoro')}'`);
   });
 
   test('as URLs de bibliotecas do service worker são as mesmas do config', () => {
-    const config = ler('js/config.js');
+    const config = read('js/config.js');
     for (const url of [...config.matchAll(/'(https:\/\/cdnjs[^']+)'/g)].map((m) => m[1])) {
       expect(sw).toContain(url);
     }
@@ -112,12 +112,12 @@ describe('PWA', () => {
  * na lista das que não têm par, com o motivo.
  */
 describe('bibliotecas da CDN', () => {
-  const pacote = JSON.parse(ler('package.json'));
-  const trava = JSON.parse(ler('package-lock.json'));
+  const pkg = JSON.parse(read('package.json'));
+  const lockfile = JSON.parse(read('package-lock.json'));
 
   /** Entrada do objeto CDN → pacote npm com a mesma versão. */
-  const PARES = { jsPDF: 'jspdf', lame: '@breezystack/lamejs', fflate: 'fflate' };
-  const SEM_PAR = {
+  const PAIRS = { jsPDF: 'jspdf', lame: '@breezystack/lamejs', fflate: 'fflate' };
+  const UNPAIRED = {
     // Roda só no Web Worker do navegador, com o modelo baixado do Hugging Face; os testes
     // usam um runtime simulado, e o pacote traria o onnxruntime só para conferir um número.
     kokoro: 'só no navegador',
@@ -128,33 +128,33 @@ describe('bibliotecas da CDN', () => {
   };
 
   /** Versão fixa na URL: `/ajax/libs/<nome>/<versão>/` (cdnjs) ou `<pacote>@<versão>/` (jsDelivr). */
-  const versaoDaUrl = (url) =>
+  const urlVersion = (url) =>
     url.match(/\/ajax\/libs\/[^/]+\/([^/]+)\//)?.[1] ?? url.match(/@(\d[^/]*)\//)?.[1];
 
   test('toda entrada do objeto CDN tem par nas devDependencies ou está na lista sem par', () => {
     expect(Object.keys(CDN).sort()).toEqual(
-      [...Object.keys(PARES), ...Object.keys(SEM_PAR)].sort()
+      [...Object.keys(PAIRS), ...Object.keys(UNPAIRED)].sort()
     );
-    for (const url of Object.values(CDN)) expect(versaoDaUrl(url)).toMatch(/^\d+\.\d+\.\d+$/);
+    for (const url of Object.values(CDN)) expect(urlVersion(url)).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  test.each(Object.entries(PARES))(
+  test.each(Object.entries(PAIRS))(
     '%s: a mesma versão na CDN e nas devDependencies',
-    (chave, nome) => {
-      const versao = versaoDaUrl(CDN[chave]);
+    (key, name) => {
+      const version = urlVersion(CDN[key]);
       // Versão exata, sem faixa (^ ou ~): o npm instalaria outra que a do site.
-      expect(pacote.devDependencies[nome]).toBe(versao);
-      expect(trava.packages[`node_modules/${nome}`].version).toBe(versao);
+      expect(pkg.devDependencies[name]).toBe(version);
+      expect(lockfile.packages[`node_modules/${name}`].version).toBe(version);
     }
   );
 
   test('pdf.js: exceção registrada até o Prompt 23', () => {
-    expect(versaoDaUrl(CDN.pdfjsWorker)).toBe(versaoDaUrl(CDN.pdfjs));
-    const prompt23 = readdirSync(path.join(raiz, 'prompts')).find((nome) => nome.startsWith('23-'));
-    const feito = prompt23 ? /- \[x\] Feito/.test(ler(`prompts/${prompt23}`)) : true;
+    expect(urlVersion(CDN.pdfjsWorker)).toBe(urlVersion(CDN.pdfjs));
+    const prompt23 = readdirSync(path.join(root, 'prompts')).find((name) => name.startsWith('23-'));
+    const done = prompt23 ? /- \[x\] Feito/.test(read(`prompts/${prompt23}`)) : true;
     // Com o Prompt 23 feito, o pdf.js do site passa a ter par: tirar a exceção daqui.
-    if (feito) expect(versaoDaUrl(CDN.pdfjs)).toBe(pacote.devDependencies['pdfjs-dist']);
-    else expect(versaoDaUrl(CDN.pdfjs)).not.toBe(pacote.devDependencies['pdfjs-dist']);
+    if (done) expect(urlVersion(CDN.pdfjs)).toBe(pkg.devDependencies['pdfjs-dist']);
+    else expect(urlVersion(CDN.pdfjs)).not.toBe(pkg.devDependencies['pdfjs-dist']);
   });
 
   test('integridade (SRI) das bibliotecas carregadas por <script>', () => {
@@ -163,8 +163,8 @@ describe('bibliotecas da CDN', () => {
       expect(hash).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/);
     }
     // O arquivo do cdnjs é o mesmo do pacote npm (conferido no Prompt 17).
-    const arquivo = readFileSync(path.join(raiz, 'node_modules/jspdf/dist/jspdf.umd.min.js'));
-    const hash = createHash('sha384').update(arquivo).digest('base64');
+    const file = readFileSync(path.join(root, 'node_modules/jspdf/dist/jspdf.umd.min.js'));
+    const hash = createHash('sha384').update(file).digest('base64');
     expect(CDN_INTEGRITY.jsPDF).toBe(`sha384-${hash}`);
     expect(CDN.jsPDF).toMatch(/\/jspdf\.umd\.min\.js$/);
   });

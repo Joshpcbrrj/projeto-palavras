@@ -10,26 +10,26 @@ export const APP = Object.freeze({
 });
 
 export const TYPES = Object.freeze({
-  PALAVRAS: 'palavras',
-  FRASES: 'frases',
-  TEXTO: 'texto',
+  WORDS: 'palavras',
+  SENTENCES: 'frases',
+  TEXT: 'texto',
 });
 
 export const LIMITS = Object.freeze({
-  [TYPES.PALAVRAS]: 100,
-  [TYPES.FRASES]: 30,
+  [TYPES.WORDS]: 100,
+  [TYPES.SENTENCES]: 30,
 });
 
 /** Tempo padrão (segundos) de pausa entre um item e outro no flashcard. */
 export const DEFAULT_PAUSE = Object.freeze({
-  [TYPES.PALAVRAS]: 2,
-  [TYPES.FRASES]: 3,
+  [TYPES.WORDS]: 2,
+  [TYPES.SENTENCES]: 3,
 });
 
 export const MIN_PAUSE = 0.5;
 export const MAX_PAUSE = 30;
 
-export const SPEECH_RATE = Object.freeze({ min: 0.5, max: 1.5, passo: 0.05, padrao: 0.9 });
+export const SPEECH_RATE = Object.freeze({ min: 0.5, max: 1.5, stepValue: 0.05, padrao: 0.9 });
 
 /**
  * Intervalos (em dias) da revisão espaçada. Cada revisão concluída avança uma etapa.
@@ -38,18 +38,18 @@ export const SPEECH_RATE = Object.freeze({ min: 0.5, max: 1.5, passo: 0.05, padr
 export const REVIEW_STEPS = Object.freeze([1, 3, 7, 14, 30, 60]);
 
 export const LANGUAGES = Object.freeze({
-  'pt-BR': { nome: 'Português (Brasil)', bandeira: '🇧🇷', amostra: 'Olá! Esta é a minha voz.' },
-  'pt-PT': { nome: 'Português (Portugal)', bandeira: '🇵🇹', amostra: 'Olá! Esta é a minha voz.' },
-  'en-US': { nome: 'Inglês (EUA)', bandeira: '🇺🇸', amostra: 'Hello! This is my voice.' },
-  'en-GB': { nome: 'Inglês (Reino Unido)', bandeira: '🇬🇧', amostra: 'Hello! This is my voice.' },
-  'es-ES': { nome: 'Espanhol', bandeira: '🇪🇸', amostra: '¡Hola! Esta es mi voz.' },
-  'fr-FR': { nome: 'Francês', bandeira: '🇫🇷', amostra: 'Bonjour ! Voici ma voix.' },
-  'de-DE': { nome: 'Alemão', bandeira: '🇩🇪', amostra: 'Hallo! Das ist meine Stimme.' },
-  'it-IT': { nome: 'Italiano', bandeira: '🇮🇹', amostra: 'Ciao! Questa è la mia voce.' },
-  'ja-JP': { nome: 'Japonês', bandeira: '🇯🇵', amostra: 'こんにちは。これは私の声です。' },
-  'ko-KR': { nome: 'Coreano', bandeira: '🇰🇷', amostra: '안녕하세요. 제 목소리입니다.' },
-  'zh-CN': { nome: 'Chinês (Mandarim)', bandeira: '🇨🇳', amostra: '你好！这是我的声音。' },
-  'ru-RU': { nome: 'Russo', bandeira: '🇷🇺', amostra: 'Привет! Это мой голос.' },
+  'pt-BR': { nome: 'Português (Brasil)', flag: '🇧🇷', sample: 'Olá! Esta é a minha voz.' },
+  'pt-PT': { nome: 'Português (Portugal)', flag: '🇵🇹', sample: 'Olá! Esta é a minha voz.' },
+  'en-US': { nome: 'Inglês (EUA)', flag: '🇺🇸', sample: 'Hello! This is my voice.' },
+  'en-GB': { nome: 'Inglês (Reino Unido)', flag: '🇬🇧', sample: 'Hello! This is my voice.' },
+  'es-ES': { nome: 'Espanhol', flag: '🇪🇸', sample: '¡Hola! Esta es mi voz.' },
+  'fr-FR': { nome: 'Francês', flag: '🇫🇷', sample: 'Bonjour ! Voici ma voix.' },
+  'de-DE': { nome: 'Alemão', flag: '🇩🇪', sample: 'Hallo! Das ist meine Stimme.' },
+  'it-IT': { nome: 'Italiano', flag: '🇮🇹', sample: 'Ciao! Questa è la mia voce.' },
+  'ja-JP': { nome: 'Japonês', flag: '🇯🇵', sample: 'こんにちは。これは私の声です。' },
+  'ko-KR': { nome: 'Coreano', flag: '🇰🇷', sample: '안녕하세요. 제 목소리입니다.' },
+  'zh-CN': { nome: 'Chinês (Mandarim)', flag: '🇨🇳', sample: '你好！这是我的声音。' },
+  'ru-RU': { nome: 'Russo', flag: '🇷🇺', sample: 'Привет! Это мой голос.' },
 });
 
 /**
@@ -71,25 +71,25 @@ export const BASE_LANGUAGES = Object.freeze({
 });
 
 /** Idioma-base de uma variante (`en-GB` → `en`); de uma base, ela mesma. */
-export const baseLanguage = (codigo) => String(codigo || '').split('-')[0];
+export const baseLanguage = (code) => String(code || '').split('-')[0];
 
 /** Variantes de `IDIOMAS` de um idioma-base, na ordem de `IDIOMAS`. */
 export const languageVariants = (base) =>
-  Object.keys(LANGUAGES).filter((codigo) => baseLanguage(codigo) === base);
+  Object.keys(LANGUAGES).filter((code) => baseLanguage(code) === base);
 
 /** O app é voltado ao estudo de inglês: este é o idioma de estudo padrão. */
 export const DEFAULT_LANGUAGE = 'en-US';
 export const DEFAULT_UI_LANGUAGE = 'pt-BR';
 export const DEFAULT_TARGET_LANGUAGE = 'pt-BR';
 export const UI_LANGUAGES = Object.freeze({
-  'pt-BR': { nome: 'Português', codigo: 'PT' },
-  'en-US': { nome: 'English', codigo: 'EN' },
-  'es-ES': { nome: 'Español', codigo: 'ES' },
-  'fr-FR': { nome: 'Français', codigo: 'FR' },
-  'ja-JP': { nome: '日本語', codigo: 'JA' },
-  'zh-CN': { nome: '简体中文', codigo: 'ZH' },
-  'ru-RU': { nome: 'Русский', codigo: 'RU' },
-  'it-IT': { nome: 'Italiano', codigo: 'IT' },
+  'pt-BR': { nome: 'Português', code: 'PT' },
+  'en-US': { nome: 'English', code: 'EN' },
+  'es-ES': { nome: 'Español', code: 'ES' },
+  'fr-FR': { nome: 'Français', code: 'FR' },
+  'ja-JP': { nome: '日本語', code: 'JA' },
+  'zh-CN': { nome: '简体中文', code: 'ZH' },
+  'ru-RU': { nome: 'Русский', code: 'RU' },
+  'it-IT': { nome: 'Italiano', code: 'IT' },
 });
 
 /** Bibliotecas carregadas sob demanda (somente quando o recurso é usado). */
@@ -119,8 +119,8 @@ export const CDN_INTEGRITY = Object.freeze({
 /** Níveis de compreensão usados na criação de textos (com o equivalente no QECR/CEFR). */
 export const LEVELS = Object.freeze({
   iniciante: { nome: 'Iniciante', cefr: 'A1–A2' },
-  intermediario: { nome: 'Intermediário', cefr: 'B1–B2' },
-  fluente: { nome: 'Fluente', cefr: 'C1–C2' },
+  intermediate: { nome: 'Intermediário', cefr: 'B1–B2' },
+  fluent: { nome: 'Fluente', cefr: 'C1–C2' },
 });
 
 /** Vozes do Kokoro (inglês) com melhor qualidade, para exportar MP3 grátis. */
@@ -133,13 +133,13 @@ export const KOKORO_VOICES = Object.freeze([
   { id: 'bm_george', nome: 'George — masculina (Reino Unido)' },
 ]);
 
-export function typeName(tipo, { plural = true, maiuscula = false } = {}) {
-  const nomes = {
-    [TYPES.PALAVRAS]: ['palavra', 'palavras'],
-    [TYPES.FRASES]: ['frase', 'frases'],
-    [TYPES.TEXTO]: ['texto', 'textos'],
+export function typeName(type, { plural = true, uppercase = false } = {}) {
+  const names = {
+    [TYPES.WORDS]: ['palavra', 'palavras'],
+    [TYPES.SENTENCES]: ['frase', 'frases'],
+    [TYPES.TEXT]: ['texto', 'textos'],
   };
-  const [singular, pluralNome] = nomes[tipo] || ['item', 'itens'];
-  const nome = plural ? pluralNome : singular;
-  return maiuscula ? nome.charAt(0).toUpperCase() + nome.slice(1) : nome;
+  const [singular, pluralName] = names[type] || ['item', 'itens'];
+  const name = plural ? pluralName : singular;
+  return uppercase ? name.charAt(0).toUpperCase() + name.slice(1) : name;
 }

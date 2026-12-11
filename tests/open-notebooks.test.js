@@ -14,70 +14,76 @@ import {
 } from '../js/study/open-notebooks.js';
 import { notebookChange } from '../js/ui/openNotebooks.js';
 
-const caderno = { id: 'c1', versaoConteudo: 3 };
-const json = { formato: 'caderno', id: 'c1', caderno, nomeArquivo: 'c.json', arquivo: 'json' };
-const leve = (nomeArquivo = 'c.pdf', versaoConteudo = 3) => ({
+const notebook = { id: 'c1', versaoConteudo: 3 };
+const json = {
+  formato: 'caderno',
+  id: 'c1',
+  caderno: notebook,
+  fileName: 'c.json',
+  arquivo: 'json',
+};
+const light = (fileName = 'c.pdf', contentVersion = 3) => ({
   formato: 'caderno',
   id: 'c1',
   caderno: null,
-  nomeArquivo,
+  fileName,
   arquivo: 'leve',
-  identificacao: { id: 'c1', versaoConteudo, data: '2026-12-05' },
+  identificacao: { id: 'c1', versaoConteudo: contentVersion, data: '2026-12-05' },
 });
 
-const registrar = (...entradas) => entradas.reduce(registerOpenNotebook, emptyOpenNotebooksState());
+const register = (...inputs) => inputs.reduce(registerOpenNotebook, emptyOpenNotebooksState());
 
-describe('registrarCadernoAberto', () => {
+describe('registerOpenNotebook', () => {
   test('Caderno leve sozinho fica aguardando o JSON', () => {
-    const estado = registrar(leve());
-    expect(estado.cadernos).toEqual([]);
-    expect(estado.leves).toEqual([leve()]);
+    const state = register(light());
+    expect(state.notebooks).toEqual([]);
+    expect(state.lightOnes).toEqual([light()]);
   });
 
   test('o mesmo Caderno leve aberto de novo não se repete; outro arquivo leve se soma', () => {
-    expect(registrar(leve(), leve()).leves).toHaveLength(1);
-    expect(registrar(leve(), leve('c.epub')).leves).toHaveLength(2);
+    expect(register(light(), light()).lightOnes).toHaveLength(1);
+    expect(register(light(), light('c.epub')).lightOnes).toHaveLength(2);
   });
 
   test('JSON depois do leve: o leve deixa de aguardar e entra nos arquivos do Caderno', () => {
-    const estado = registrar(leve('c.pdf', 2), json);
-    expect(estado.leves).toEqual([]);
-    expect(estado.cadernos).toHaveLength(1);
-    expect(estado.cadernos[0].arquivos).toEqual([
-      { nomeArquivo: 'c.pdf', arquivo: 'leve', versaoConteudo: 2 },
-      { nomeArquivo: 'c.json', arquivo: 'json', versaoConteudo: 3 },
+    const state = register(light('c.pdf', 2), json);
+    expect(state.lightOnes).toEqual([]);
+    expect(state.notebooks).toHaveLength(1);
+    expect(state.notebooks[0].arquivos).toEqual([
+      { fileName: 'c.pdf', arquivo: 'leve', versaoConteudo: 2 },
+      { fileName: 'c.json', arquivo: 'json', versaoConteudo: 3 },
     ]);
   });
 
   test('leve depois do JSON: não aguarda, entra nos arquivos do Caderno aberto', () => {
-    const estado = registrar(json, leve());
-    expect(estado.leves).toEqual([]);
-    expect(estado.cadernos[0].caderno).toBe(caderno);
-    expect(estado.cadernos[0].arquivos.map((a) => a.nomeArquivo)).toEqual(['c.json', 'c.pdf']);
+    const state = register(json, light());
+    expect(state.lightOnes).toEqual([]);
+    expect(state.notebooks[0].caderno).toBe(notebook);
+    expect(state.notebooks[0].arquivos.map((a) => a.fileName)).toEqual(['c.json', 'c.pdf']);
   });
 
   test('abrir o mesmo Caderno de novo substitui o anterior e guarda os arquivos', () => {
-    const completo = { ...json, nomeArquivo: 'c-completo.pdf', arquivo: 'completo' };
-    const estado = registrar(json, completo, { ...json });
-    expect(estado.cadernos).toHaveLength(1);
-    expect(estado.cadernos[0].nomeArquivo).toBe('c.json');
-    expect(estado.cadernos[0].arquivos.map((a) => a.nomeArquivo)).toEqual([
+    const full = { ...json, fileName: 'c-completo.pdf', arquivo: 'completo' };
+    const state = register(json, full, { ...json });
+    expect(state.notebooks).toHaveLength(1);
+    expect(state.notebooks[0].fileName).toBe('c.json');
+    expect(state.notebooks[0].arquivos.map((a) => a.fileName)).toEqual([
       'c-completo.pdf',
       'c.json',
     ]);
   });
 
   test('não altera o estado recebido', () => {
-    const inicial = registrar(leve());
-    const copia = structuredClone(inicial);
-    registerOpenNotebook(inicial, json);
-    expect(inicial).toEqual(copia);
+    const initial = register(light());
+    const copy = structuredClone(initial);
+    registerOpenNotebook(initial, json);
+    expect(initial).toEqual(copy);
   });
 });
 
-describe('resumoCadernoAberto', () => {
-  const dia = (ano, mes, d) => new Date(ano, mes - 1, d, 12, 0);
-  const cadernoComLicoes = {
+describe('openNotebookSummary', () => {
+  const day = (year, month, d) => new Date(year, month - 1, d, 12, 0);
+  const notebookWithLessons = {
     diasEstudo: ['2026-12-08', '2026-12-09', '2026-12-10'],
     sessoes: [
       { id: 's1', dataRevisao: '2026-12-12' },
@@ -86,89 +92,89 @@ describe('resumoCadernoAberto', () => {
   };
 
   test('conta as lições, acha a revisão mais próxima e calcula com a data de hoje', () => {
-    const resumo = openNotebookSummary(cadernoComLicoes, { hoje: dia(2026, 12, 10) });
-    expect(resumo).toEqual({
+    const summary = openNotebookSummary(notebookWithLessons, { hoje: day(2026, 12, 10) });
+    expect(summary).toEqual({
       licoes: 2,
-      proximaRevisao: '2026-12-09',
-      revisoesHoje: todayReviewsMessage(cadernoComLicoes, { hoje: dia(2026, 12, 10) }),
-      sequencia: 3,
-      recorde: 3,
-      status: notebookStatus(cadernoComLicoes, { hoje: dia(2026, 12, 10) }),
+      nextReview: '2026-12-09',
+      todayReviews: todayReviewsMessage(notebookWithLessons, { hoje: day(2026, 12, 10) }),
+      streak: 3,
+      longest: 3,
+      status: notebookStatus(notebookWithLessons, { hoje: day(2026, 12, 10) }),
     });
   });
 
   test('a sequência depende de hoje; o recorde, não', () => {
-    const resumo = openNotebookSummary(cadernoComLicoes, { hoje: dia(2026, 12, 20) });
-    expect(resumo.sequencia).toBe(0);
-    expect(resumo.recorde).toBe(3);
+    const summary = openNotebookSummary(notebookWithLessons, { hoje: day(2026, 12, 20) });
+    expect(summary.streak).toBe(0);
+    expect(summary.longest).toBe(3);
   });
 });
 
-describe('versaoParaDownload', () => {
-  const hoje = new Date(2026, 11, 10, 9, 30);
-  const quebrado = { id: 'c1', versaoConteudo: 3, avisosCopiaQuebrada: 2 };
+describe('downloadVersion', () => {
+  const today = new Date(2026, 11, 10, 9, 30);
+  const broken = { id: 'c1', versaoConteudo: 3, avisosCopiaQuebrada: 2 };
 
   test('primeiro download: guarda o momento e desconta um aviso de cópia quebrada', () => {
-    const momentos = new Map();
-    const { momentos: novos, versao } = downloadVersion(
-      momentos,
-      { id: 'c1', caderno: quebrado },
-      { hoje }
+    const moments = new Map();
+    const { moments: newOnes, versao: version } = downloadVersion(
+      moments,
+      { id: 'c1', caderno: broken },
+      { hoje: today }
     );
-    expect(momentos.size).toBe(0);
-    expect(versao).toEqual({
-      hoje,
-      origem: quebrado,
-      caderno: consumeBrokenCopyNotice(quebrado),
+    expect(moments.size).toBe(0);
+    expect(version).toEqual({
+      hoje: today,
+      origin: broken,
+      caderno: consumeBrokenCopyNotice(broken),
     });
-    expect(novos.get('c1')).toBe(versao);
+    expect(newOnes.get('c1')).toBe(version);
   });
 
   test('o mesmo Caderno aberto reaproveita a versão: um desconto por versão', () => {
-    const { momentos } = downloadVersion(new Map(), { id: 'c1', caderno: quebrado }, { hoje });
-    const depois = downloadVersion(momentos, { id: 'c1', caderno: quebrado }, { hoje: new Date() });
-    expect(depois.momentos).toBe(momentos);
-    expect(depois.versao).toBe(momentos.get('c1'));
+    const { moments } = downloadVersion(new Map(), { id: 'c1', caderno: broken }, { hoje: today });
+    const after = downloadVersion(moments, { id: 'c1', caderno: broken }, { hoje: new Date() });
+    expect(after.moments).toBe(moments);
+    expect(after.versao).toBe(moments.get('c1'));
   });
 
   test('Caderno aberto trocado (edição): versão nova, com o mesmo momento', () => {
-    const { momentos } = downloadVersion(new Map(), { id: 'c1', caderno: quebrado }, { hoje });
-    const editado = { ...quebrado, versaoConteudo: 4 };
-    const { versao } = downloadVersion(
-      momentos,
-      { id: 'c1', caderno: editado },
+    const { moments } = downloadVersion(new Map(), { id: 'c1', caderno: broken }, { hoje: today });
+    const edited = { ...broken, versaoConteudo: 4 };
+    const { versao: version } = downloadVersion(
+      moments,
+      { id: 'c1', caderno: edited },
       { hoje: new Date(2030, 0, 1) }
     );
-    expect(versao.hoje).toBe(hoje);
-    expect(versao.origem).toBe(editado);
+    expect(version.hoje).toBe(today);
+    expect(version.origin).toBe(edited);
   });
 
   test('sem data, usa a de agora', () => {
-    const { versao } = downloadVersion(new Map(), { id: 'c1', caderno: quebrado });
-    expect(versao.hoje).toBeInstanceOf(Date);
+    const { versao: version } = downloadVersion(new Map(), { id: 'c1', caderno: broken });
+    expect(version.hoje).toBeInstanceOf(Date);
   });
 });
 
-test('nomeJsonRefeito troca a extensão do arquivo aberto por .json', () => {
+test('rebuiltJsonName troca a extensão do arquivo aberto por .json', () => {
   expect(rebuiltJsonName('Meu Caderno.pdf')).toBe('Meu Caderno.json');
   expect(rebuiltJsonName('a.b.epub')).toBe('a.b.json');
 });
 
-describe('registrarCadernoAberto: dois Cadernos abertos', () => {
+describe('registerOpenNotebook: dois Cadernos abertos', () => {
   test('o arquivo leve de um Caderno não mexe no outro', () => {
-    const outro = { ...json, id: 'c2', caderno: { id: 'c2', versaoConteudo: 1 } };
-    const antes = registrar(json, outro);
-    const depois = registerOpenNotebook(antes, leve());
-    expect(depois.cadernos[0].arquivos.map((a) => a.nomeArquivo)).toContain('c.pdf');
-    expect(depois.cadernos[1]).toBe(antes.cadernos[1]);
+    const other = { ...json, id: 'c2', caderno: { id: 'c2', versaoConteudo: 1 } };
+    const before = register(json, other);
+    const after = registerOpenNotebook(before, light());
+    expect(after.notebooks[0].arquivos.map((a) => a.fileName)).toContain('c.pdf');
+    expect(after.notebooks[1]).toBe(before.notebooks[1]);
   });
 });
 
-describe('mudancaCaderno', () => {
+describe('notebookChange', () => {
   test('mudança fora do painel de download não mexe em nada', () => {
     document.body.innerHTML = '<label><input type="checkbox" id="fora"></label>';
-    const antes = document.body.innerHTML;
+    const before = document.body.innerHTML;
     notebookChange(document.getElementById('fora'));
-    expect(document.body.innerHTML).toBe(antes);
+    expect(document.body.innerHTML).toBe(before);
   });
 });

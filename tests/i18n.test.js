@@ -3,7 +3,7 @@ import { settings } from '../js/services/settings.js';
 import { applyUiLanguage, catalogKeys, initUiLanguage, translate } from '../js/services/i18n.js';
 
 beforeEach(() => {
-  settings._resetar();
+  settings._reset();
   document.body.innerHTML = `
     <select id="idiomaInterface">
       <option value="pt-BR">PT</option>
@@ -53,10 +53,10 @@ describe('idioma da interface', () => {
 
     applyUiLanguage('zh-CN');
 
-    const leitor = document.querySelector('#leitorTexto');
-    expect(leitor.getAttribute('aria-label')).toBe('文本。选择一个句子即可从此处开始聆听。');
-    expect(leitor.querySelector('button').getAttribute('aria-label')).toBe('聆听第 2 句的翻译');
-    expect(leitor.querySelector('span').textContent).toBe('Learning by listening');
+    const reader = document.querySelector('#leitorTexto');
+    expect(reader.getAttribute('aria-label')).toBe('文本。选择一个句子即可从此处开始聆听。');
+    expect(reader.querySelector('button').getAttribute('aria-label')).toBe('聆听第 2 句的翻译');
+    expect(reader.querySelector('span').textContent).toBe('Learning by listening');
   });
 
   test('localiza estados dinâmicos e instruções do leitor', () => {
@@ -71,9 +71,9 @@ describe('idioma da interface', () => {
 
   test('aplica a escolha do seletor a telas renderizadas depois da troca', async () => {
     initUiLanguage();
-    const seletor = document.querySelector('#idiomaInterface');
-    seletor.value = 'en-US';
-    seletor.dispatchEvent(new Event('change'));
+    const selector = document.querySelector('#idiomaInterface');
+    selector.value = 'en-US';
+    selector.dispatchEvent(new Event('change'));
     document.querySelector('main').insertAdjacentHTML('beforeend', '<p>Seu material</p>');
 
     await vi.waitFor(() => {
@@ -85,7 +85,7 @@ describe('idioma da interface', () => {
 
 describe('bloco de apoio ao projeto', () => {
   test('traduz títulos, botões e textos alternativos em todos os idiomas da interface', () => {
-    const textos = [
+    const texts = [
       'Apoie o projeto',
       'Pagar com Pix',
       'Copiar endereço',
@@ -93,8 +93,8 @@ describe('bloco de apoio ao projeto', () => {
       'QR code para apoiar com Pix',
       'Endereço copiado.',
     ];
-    for (const idioma of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
-      for (const texto of textos) expect(translate(texto, idioma)).not.toBe(texto);
+    for (const language of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
+      for (const text of texts) expect(translate(text, language)).not.toBe(text);
     }
     expect(translate('💜 Apoie o projeto', 'en-US')).toBe('💜 Support the project');
   });
@@ -126,20 +126,20 @@ describe('textos dinâmicos e casos-limite', () => {
     document.querySelector('#idiomaInterface').value = 'en-US';
     document.querySelector('#idiomaInterface').dispatchEvent(new Event('change'));
 
-    const novo = document.createElement('p');
-    novo.textContent = 'Início';
-    document.body.append(novo);
-    const solto = document.createElement('p');
-    document.body.append(solto);
+    const newOne = document.createElement('p');
+    newOne.textContent = 'Início';
+    document.body.append(newOne);
+    const loose = document.createElement('p');
+    document.body.append(loose);
     await Promise.resolve();
-    solto.append(document.createTextNode('Revisar'));
-    await vi.waitFor(() => expect(novo.textContent).toBe('Home'));
-    await vi.waitFor(() => expect(solto.textContent).toBe('Review'));
+    loose.append(document.createTextNode('Revisar'));
+    await vi.waitFor(() => expect(newOne.textContent).toBe('Home'));
+    await vi.waitFor(() => expect(loose.textContent).toBe('Review'));
 
-    novo.firstChild.nodeValue = 'Texto';
-    await vi.waitFor(() => expect(novo.textContent).toBe('Text'));
-    novo.setAttribute('title', 'Alternar tema');
-    await vi.waitFor(() => expect(novo.getAttribute('title')).toBe('Toggle theme'));
+    newOne.firstChild.nodeValue = 'Texto';
+    await vi.waitFor(() => expect(newOne.textContent).toBe('Text'));
+    newOne.setAttribute('title', 'Alternar tema');
+    await vi.waitFor(() => expect(newOne.getAttribute('title')).toBe('Toggle theme'));
   });
 
   test('sem idioma nas preferências, o seletor começa no português', () => {
@@ -153,22 +153,22 @@ describe('textos dinâmicos e casos-limite', () => {
     applyUiLanguage('en-US');
     settings.set('idiomaInterface', 'en-US');
     initUiLanguage();
-    const lista = document.querySelector('main');
-    lista.append(document.createComment('Início'));
-    const paragrafo = document.createElement('p');
-    paragrafo.textContent = 'Início';
-    lista.append(paragrafo);
+    const list = document.querySelector('main');
+    list.append(document.createComment('Início'));
+    const paragraph = document.createElement('p');
+    paragraph.textContent = 'Início';
+    list.append(paragraph);
     await Promise.resolve();
     // Alterado e removido na mesma tarefa: quando o observador roda, o texto não tem pai.
-    const texto = paragrafo.firstChild;
-    texto.nodeValue = 'Revisar';
-    texto.remove();
-    const marcador = document.createElement('p');
-    marcador.textContent = 'Revisar';
-    lista.append(marcador);
-    await vi.waitFor(() => expect(marcador.textContent).toBe('Review'));
-    expect(lista.lastChild.previousSibling.textContent).toBe('');
-    expect(texto.nodeValue).toBe('Revisar');
+    const text = paragraph.firstChild;
+    text.nodeValue = 'Revisar';
+    text.remove();
+    const marker = document.createElement('p');
+    marker.textContent = 'Revisar';
+    list.append(marker);
+    await vi.waitFor(() => expect(marker.textContent).toBe('Review'));
+    expect(list.lastChild.previousSibling.textContent).toBe('');
+    expect(text.nodeValue).toBe('Revisar');
   });
 
   test('o português é a origem: não tem catálogo', () => {

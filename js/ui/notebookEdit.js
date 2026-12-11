@@ -34,47 +34,46 @@ export const EDIT_LESSON_TEXTS = Object.freeze({
   contexto: 'Contexto',
   remover: 'Remover',
   acrescentar: 'Acrescentar itens (um por linha)',
-  ajudaAcrescentar:
-    'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.',
+  addHelp: 'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.',
   paragrafos: 'Acrescentar parágrafos no fim',
-  ajudaParagrafos: 'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.',
+  paragraphsHelp: 'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.',
   traducaoNovos: 'Tradução dos trechos novos (uma por linha)',
-  trechos: 'Trechos novos: {n}',
-  ajudaVariante: 'Trocar a variante mantém o progresso. O idioma do Caderno não muda.',
-  ajudaRevisao: 'Editar não é revisar: a etapa e a data de revisão da lição não mudam.',
+  passages: 'Trechos novos: {n}',
+  variantHelp: 'Trocar a variante mantém o progresso. O idioma do Caderno não muda.',
+  reviewHelp: 'Editar não é revisar: a etapa e a data de revisão da lição não mudam.',
   salvar: 'Salvar edição',
-  tituloRemover: 'Remover itens?',
-  confirmarRemover: 'Remover itens',
-  removerUm:
+  removeTitle: 'Remover itens?',
+  confirmRemove: 'Remover itens',
+  removeOne:
     'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.',
-  removerVarios:
+  removeMany:
     'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.',
-  editada: 'Lição editada.',
+  edited: 'Lição editada.',
   seloEditado: 'Editado no app, ainda não baixado',
 });
 
 /** Campo editável → lista do pacote, na ordem dos itens. */
-const LISTAS = Object.freeze({ significado: 'significados', nota: 'notas', contexto: 'contextos' });
+const LISTS = Object.freeze({ significado: 'significados', nota: 'notas', contexto: 'contextos' });
 
-const valorOriginal = (conteudo, campo, indice) => conteudo[LISTAS[campo]]?.[indice] ?? '';
+const originalValue = (content, field, index) => content[LISTS[field]]?.[index] ?? '';
 
 /** Itens da lição, com os campos editáveis e a caixa "Remover". */
-function htmlEdicaoItens(conteudo) {
+function itemsEditHtml(content) {
   const t = EDIT_LESSON_TEXTS;
-  const campos = ['significado', 'nota', ...(conteudo.tipo === TYPES.PALAVRAS ? ['contexto'] : [])];
+  const fields = ['significado', 'nota', ...(content.tipo === TYPES.WORDS ? ['contexto'] : [])];
   return html`<p class="campo__rotulo">${t.itens}</p>
     <ol class="licao-itens" data-itens-licao>
-      ${conteudo.itens.map(
-        (item, indice) => html`<li class="licao-item" data-item-licao="${indice}">
+      ${content.itens.map(
+        (item, index) => html`<li class="licao-item" data-item-licao="${index}">
           <span class="licao-item__texto" data-i18n-ignore>${item}</span>
-          ${campos.map(
-            (campo) => html`<label class="campo">
-              <span class="campo__rotulo">${t[campo]}</span>
+          ${fields.map(
+            (field) => html`<label class="campo">
+              <span class="campo__rotulo">${t[field]}</span>
               <input
                 class="input"
-                data-campo="${campo}"
+                data-campo="${field}"
                 maxlength="1000"
-                value="${valorOriginal(conteudo, campo, indice)}"
+                value="${originalValue(content, field, index)}"
               />
             </label>`
           )}
@@ -87,25 +86,25 @@ function htmlEdicaoItens(conteudo) {
     <label class="campo">
       <span class="campo__rotulo">${t.acrescentar}</span>
       <textarea class="input" rows="3" data-novos-itens></textarea>
-      <span class="campo__ajuda">${t.ajudaAcrescentar}</span>
+      <span class="campo__ajuda">${t.addHelp}</span>
     </label>`;
 }
 
 /** Parágrafos novos de uma lição de Texto e, com tradução alinhada, a tradução deles. */
-function htmlEdicaoTexto(conteudo) {
+function textEditHtml(content) {
   const t = EDIT_LESSON_TEXTS;
   return html`<label class="campo">
       <span class="campo__rotulo">${t.paragrafos}</span>
       <textarea class="input" rows="6" data-novos-paragrafos></textarea>
-      <span class="campo__ajuda">${t.ajudaParagrafos}</span>
+      <span class="campo__ajuda">${t.paragraphsHelp}</span>
     </label>
     ${
-      conteudo.traducaoAlinhada
+      content.traducaoAlinhada
         ? html`<label class="campo">
             <span class="campo__rotulo">${t.traducaoNovos}</span>
             <textarea class="input" rows="4" data-traducao-novos></textarea>
             <span class="campo__ajuda" data-contagem-trechos aria-live="polite"
-              >${t.trechos.replace('{n}', '0')}</span
+              >${t.passages.replace('{n}', '0')}</span
             >
           </label>`
         : ''
@@ -113,50 +112,50 @@ function htmlEdicaoTexto(conteudo) {
 }
 
 /** Edição montada a partir do diálogo: só o que mudou. */
-function lerEdicao(dialogo, conteudo) {
+function readEdit(dialog, content) {
   // Sem a caixa (tradução, num Texto sem tradução alinhada), o valor fica indefinido.
-  const valor = (seletor) => dialogo.querySelector(seletor)?.value;
-  const variante = dialogo.querySelector('#cadernoVariante')?.value;
-  const edicao = variante ? { variante } : {};
-  if (conteudo.tipo === TYPES.TEXTO) {
+  const value = (selector) => dialog.querySelector(selector)?.value;
+  const variant = dialog.querySelector('#cadernoVariante')?.value;
+  const edit = variant ? { variante: variant } : {};
+  if (content.tipo === TYPES.TEXT) {
     return {
-      ...edicao,
-      paragrafos: valor('[data-novos-paragrafos]'),
-      traducaoParagrafos: valor('[data-traducao-novos]'),
+      ...edit,
+      paragrafos: value('[data-novos-paragrafos]'),
+      traducaoParagrafos: value('[data-traducao-novos]'),
     };
   }
-  const campos = [];
-  const remover = [];
-  for (const linha of dialogo.querySelectorAll('[data-item-licao]')) {
-    const indice = Number(linha.dataset.itemLicao);
-    if (linha.querySelector('[data-remover]').checked) {
-      remover.push(indice);
+  const fields = [];
+  const remove = [];
+  for (const line of dialog.querySelectorAll('[data-item-licao]')) {
+    const index = Number(line.dataset.itemLicao);
+    if (line.querySelector('[data-remover]').checked) {
+      remove.push(index);
       continue;
     }
-    const mudou = {};
-    for (const entrada of linha.querySelectorAll('[data-campo]')) {
-      const { campo } = entrada.dataset;
-      if (entrada.value.trim() !== valorOriginal(conteudo, campo, indice)) {
-        mudou[campo] = entrada.value;
+    const changed = {};
+    for (const input of line.querySelectorAll('[data-campo]')) {
+      const { campo: field } = input.dataset;
+      if (input.value.trim() !== originalValue(content, field, index)) {
+        changed[field] = input.value;
       }
     }
-    if (Object.keys(mudou).length) campos.push({ indice, ...mudou });
+    if (Object.keys(changed).length) fields.push({ indice: index, ...changed });
   }
   return {
-    ...edicao,
-    campos,
-    remover,
-    acrescentar: filledLines(valor('[data-novos-itens]')),
+    ...edit,
+    campos: fields,
+    remover: remove,
+    acrescentar: filledLines(value('[data-novos-itens]')),
   };
 }
 
 /** Confirmação antes de apagar itens. */
-function confirmarRemocao(total) {
+function confirmRemoval(total) {
   const t = EDIT_LESSON_TEXTS;
   return confirmDialog({
-    titulo: t.tituloRemover,
-    mensagem: total === 1 ? t.removerUm : t.removerVarios.replace('{n}', String(total)),
-    confirmar: t.confirmarRemover,
+    titulo: t.removeTitle,
+    message: total === 1 ? t.removeOne : t.removeMany.replace('{n}', String(total)),
+    confirmDialog: t.confirmRemove,
     perigo: true,
   });
 }
@@ -164,78 +163,78 @@ function confirmarRemocao(total) {
 /**
  * Abre o diálogo "Editar lição".
  * @param {object} caderno Caderno aberto (validado)
- * @param {string} idLicao `id` da lição
+ * @param {string} lessonId `id` da lição
  * @param {object} [opcoes]
  * @param {() => Date} [opcoes.hoje]
  * @param {(caderno: object) => void} [opcoes.aoSalvar] recebe o Caderno editado
- * @param {object} [opcoes.opcoesDownload] repassadas a `mostrarNovaVersao` (testes)
+ * @param {object} [opcoes.opcoesDownload] repassadas a `showNewVersion` (testes)
  * @returns {Promise<object|null>} o Caderno editado, ou null se cancelado
  */
 export function openEditLesson(
-  caderno,
-  idLicao,
-  { hoje = () => new Date(), aoSalvar, opcoesDownload } = {}
+  notebook,
+  lessonId,
+  { hoje: today = () => new Date(), onSave, downloadOptions } = {}
 ) {
   const t = EDIT_LESSON_TEXTS;
-  const posicao = caderno.sessoes.findIndex((sessao) => sessao.id === idLicao);
-  if (posicao < 0) {
+  const position = notebook.sessoes.findIndex((session) => session.id === lessonId);
+  if (position < 0) {
     toast.erro(EDIT_MESSAGES.semLicao);
     return Promise.resolve(null);
   }
-  const sessao = caderno.sessoes[posicao];
-  const { conteudo } = sessao;
-  let editado = null;
-  const { fechado } = openDialog({
-    largo: true,
+  const session = notebook.sessoes[position];
+  const { conteudo: content } = session;
+  let edited = null;
+  const { closed } = openDialog({
+    wide: true,
     titulo: t.titulo,
-    corpo: html`<p class="campo__ajuda">
-        <strong>Lição ${posicao + 1}</strong> ·
-        <span data-i18n-ignore>${sessao.titulo}</span>
+    body: html`<p class="campo__ajuda">
+        <strong>Lição ${position + 1}</strong> ·
+        <span data-i18n-ignore>${session.titulo}</span>
       </p>
-      ${variantSelectHtml(conteudo)}
+      ${variantSelectHtml(content)}
       ${
-        selectableVariants(conteudo.idioma).length
-          ? html`<p class="campo__ajuda">${t.ajudaVariante}</p>`
+        selectableVariants(content.idioma).length
+          ? html`<p class="campo__ajuda">${t.variantHelp}</p>`
           : ''
       }
-      ${conteudo.tipo === TYPES.TEXTO ? htmlEdicaoTexto(conteudo) : htmlEdicaoItens(conteudo)}
-      <p class="campo__ajuda">${t.ajudaRevisao}</p>
+      ${content.tipo === TYPES.TEXT ? textEditHtml(content) : itemsEditHtml(content)}
+      <p class="campo__ajuda">${t.reviewHelp}</p>
       <p class="caderno-aviso" data-status-caderno data-i18n-ignore role="alert"></p>
       <div class="dialogo__acoes">
         <button type="button" class="btn btn--fantasma" data-fechar>
-          ${CREATE_NOTEBOOK_TEXTS.cancelar}
+          ${CREATE_NOTEBOOK_TEXTS.cancel}
         </button>
         <button type="button" class="btn btn--primario" data-salvar-edicao>${t.salvar}</button>
       </div>`,
-    ligar(dialogo, fechar) {
+    bind(dialog, close) {
       // Com tradução alinhada, a contagem diz quantas traduções os parágrafos novos pedem.
-      const contagem = dialogo.querySelector('[data-contagem-trechos]');
-      if (contagem) {
-        dialogo.querySelector('[data-novos-paragrafos]').addEventListener('input', (e) => {
-          const total = newPassages(conteudo, e.target.value);
-          contagem.textContent = t.trechos.replace('{n}', String(total));
+      const count = dialog.querySelector('[data-contagem-trechos]');
+      if (count) {
+        dialog.querySelector('[data-novos-paragrafos]').addEventListener('input', (e) => {
+          const total = newPassages(content, e.target.value);
+          count.textContent = t.passages.replace('{n}', String(total));
         });
       }
-      dialogo.querySelector('[data-salvar-edicao]').addEventListener('click', async () => {
-        const edicao = lerEdicao(dialogo, conteudo);
-        if (edicao.remover?.length && !(await confirmarRemocao(edicao.remover.length))) return;
-        const momento = hoje();
+      dialog.querySelector('[data-salvar-edicao]').addEventListener('click', async () => {
+        const edit = readEdit(dialog, content);
+        if (edit.remover?.length && !(await confirmRemoval(edit.remover.length))) return;
+        const moment = today();
         try {
-          editado = editLesson(caderno, idLicao, edicao, { hoje: momento });
-        } catch (erro) {
-          showNotebookError(dialogo, erro);
+          edited = editLesson(notebook, lessonId, edit, { hoje: moment });
+        } catch (error) {
+          showNotebookError(dialog, error);
           return;
         }
-        fechar();
-        toast.sucesso(t.editada);
-        aoSalvar?.(editado);
-        showNewVersion(editado, {
-          hoje: momento,
+        close();
+        toast.sucesso(t.edited);
+        onSave?.(edited);
+        showNewVersion(edited, {
+          hoje: moment,
           evento: STUDY_EVENTS.licaoEditada,
-          opcoesDownload,
+          downloadOptions,
         });
       });
     },
   });
-  return fechado.then(() => editado);
+  return closed.then(() => edited);
 }

@@ -16,12 +16,12 @@ import { createPackage } from '../js/pdf/format.js';
 import { createNotebook, appendLesson } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES } from '../js/study/notebook-copy.js';
 
-const HOJE = new Date(Date.UTC(2026, 11, 10, 12));
-const PASTA = resolve(process.argv[2] || 'dist/epubs-exemplo');
-const carregarZip = async () => fflate;
+const TODAY = new Date(Date.UTC(2026, 11, 10, 12));
+const FOLDER = resolve(process.argv[2] || 'dist/epubs-exemplo');
+const loadZip = async () => fflate;
 
-const PALAVRAS = {
-  tipo: TYPES.PALAVRAS,
+const WORDS = {
+  tipo: TYPES.WORDS,
   titulo: 'Viagem & estação <básico>',
   idioma: 'en-US',
   itens: ['ticket', 'station', 'platform', 'luggage'],
@@ -29,76 +29,76 @@ const PALAVRAS = {
   favoritos: [1],
   incluirFavoritos: true,
 };
-const FRASES = {
-  tipo: TYPES.FRASES,
+const SENTENCES = {
+  tipo: TYPES.SENTENCES,
   titulo: 'No hotel',
   idioma: 'en-US',
   itens: ['Good morning.', 'Where is my room?', 'Can I have the key, please?'],
 };
-const TEXTO = {
-  tipo: TYPES.TEXTO,
+const TEXT = {
+  tipo: TYPES.TEXT,
   titulo: 'Uma manhã',
   idioma: 'en-US',
   texto: 'The sun rises early. Birds sing in the garden.\n\nWe drink coffee together.',
   traducaoAlinhada: ['O sol nasce cedo.', 'Os pássaros cantam no jardim.', 'Tomamos café juntos.'],
   marcacoesTexto: [1],
-  fonte: { titulo: 'Texto de exemplo', autor: 'Aprendendo Palavras' },
+  fonte: { titulo: 'Texto de exemplo', author: 'Aprendendo Palavras' },
 };
 
 /** Material avulso: palavras, frases e texto, com a interface no idioma pedido. */
-function materiais(idiomaInterface) {
-  return [PALAVRAS, FRASES, TEXTO].map((dados) => ({
-    nome: `material-${dados.tipo}-${idiomaInterface}.epub`,
-    bytes: generateEpub(createPackage({ ...dados, idiomaInterface }), {
+function materials(uiLanguage) {
+  return [WORDS, SENTENCES, TEXT].map((data) => ({
+    nome: `material-${data.tipo}-${uiLanguage}.epub`,
+    bytes: generateEpub(createPackage({ ...data, idiomaInterface: uiLanguage }), {
       zipSync: fflate.zipSync,
-      hoje: HOJE,
+      hoje: TODAY,
     }),
   }));
 }
 
 /** Caderno com uma lição de cada modo, ou com `extras` lições de palavras a mais. */
-function caderno({ extras = 0 } = {}) {
+function notebook({ extras = 0 } = {}) {
   const meta = { titulo: 'Inglês para viagem', idioma: 'en-US', criador: 'Ana' };
-  const licoes = [PALAVRAS, FRASES, TEXTO].map(({ titulo, ...conteudo }) => ({
-    titulo,
-    conteudo,
+  const lessons = [WORDS, SENTENCES, TEXT].map(({ titulo: title, ...content }) => ({
+    titulo: title,
+    conteudo: content,
   }));
   for (let i = 1; i <= extras; i++) {
-    licoes.push({
+    lessons.push({
       titulo: `Revisão ${i}`,
-      conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: [`word${i}`, `term${i}`] },
+      conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: [`word${i}`, `term${i}`] },
     });
   }
-  let resultado = createNotebook(meta, licoes[0], { hoje: new Date(2026, 11, 1) });
-  for (const licao of licoes.slice(1)) resultado = appendLesson(resultado, licao);
-  return resultado;
+  let result = createNotebook(meta, lessons[0], { hoje: new Date(2026, 11, 1) });
+  for (const lesson of lessons.slice(1)) result = appendLesson(result, lesson);
+  return result;
 }
 
-async function epubCaderno(nome, dados, opcoes) {
-  const { bytes } = await generateNotebookEpubFile(dados, { hoje: HOJE, carregarZip, ...opcoes });
-  return { nome, bytes };
+async function notebookEpub(name, data, options) {
+  const { bytes } = await generateNotebookEpubFile(data, { hoje: TODAY, loadZip, ...options });
+  return { nome: name, bytes };
 }
 
-const exemplos = [
-  ...materiais('pt-BR'),
-  ...materiais('ja-JP'),
-  ...materiais('ru-RU'),
-  await epubCaderno('caderno-leve-pt-BR.epub', caderno(), { modo: NOTEBOOK_MODES.LEVE }),
-  await epubCaderno('caderno-completo-pt-BR.epub', caderno(), { modo: NOTEBOOK_MODES.COMPLETO }),
-  await epubCaderno('caderno-completo-ja-JP.epub', caderno(), {
-    modo: NOTEBOOK_MODES.COMPLETO,
+const examples = [
+  ...materials('pt-BR'),
+  ...materials('ja-JP'),
+  ...materials('ru-RU'),
+  await notebookEpub('caderno-leve-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.LIGHT }),
+  await notebookEpub('caderno-completo-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.FULL }),
+  await notebookEpub('caderno-completo-ja-JP.epub', notebook(), {
+    modo: NOTEBOOK_MODES.FULL,
     idiomaInterface: 'ja-JP',
   }),
-  await epubCaderno('caderno-leve-ru-RU.epub', caderno(), {
-    modo: NOTEBOOK_MODES.LEVE,
+  await notebookEpub('caderno-leve-ru-RU.epub', notebook(), {
+    modo: NOTEBOOK_MODES.LIGHT,
     idiomaInterface: 'ru-RU',
   }),
-  await epubCaderno('caderno-60-licoes.epub', caderno({ extras: 57 }), {
-    modo: NOTEBOOK_MODES.COMPLETO,
+  await notebookEpub('caderno-60-licoes.epub', notebook({ extras: 57 }), {
+    modo: NOTEBOOK_MODES.FULL,
   }),
 ];
 
-await rm(PASTA, { recursive: true, force: true });
-await mkdir(PASTA, { recursive: true });
-for (const { nome, bytes } of exemplos) await writeFile(join(PASTA, nome), bytes);
-console.log(`${exemplos.length} EPUBs de exemplo em ${PASTA}`);
+await rm(FOLDER, { recursive: true, force: true });
+await mkdir(FOLDER, { recursive: true });
+for (const { nome: name, bytes } of examples) await writeFile(join(FOLDER, name), bytes);
+console.log(`${examples.length} EPUBs de exemplo em ${FOLDER}`);

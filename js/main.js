@@ -15,60 +15,60 @@ import { toast } from './ui/toast.js';
 import { clearLegacyStorage } from './services/storage.js';
 import { initUiLanguage, translate } from './services/i18n.js';
 
-function iniciar() {
+function start() {
   clearLegacyStorage();
   initTheme();
   initUiLanguage();
-  const versao = document.getElementById('versaoApp');
-  if (versao) versao.textContent = `v${APP.versao}`;
+  const version = document.getElementById('versaoApp');
+  if (version) version.textContent = `v${APP.versao}`;
 
-  const raiz = document.getElementById('app');
-  let rotaAtual = '';
-  const atualizarTitulo = (rota) => {
-    const nome = rota ? tituloDaRota(rota) : APP.nome;
-    document.title = rota ? `${translate(nome)} · ${APP.nome}` : APP.nome;
+  const root = document.getElementById('app');
+  let currentRoute = '';
+  const updateTitle = (route) => {
+    const name = route ? routeTitle(route) : APP.nome;
+    document.title = route ? `${translate(name)} · ${APP.nome}` : APP.nome;
   };
-  document.addEventListener('idioma-interface-alterado', () => atualizarTitulo(rotaAtual));
+  document.addEventListener('idioma-interface-alterado', () => updateTitle(currentRoute));
   const router = createRouter({
-    raiz,
-    rotas: {
+    root,
+    routes: {
       [ROUTES.MENU]: () => new MenuScreen(),
-      [ROUTES.PALAVRAS]: (p) => new StudyScreen(TYPES.PALAVRAS, p),
-      [ROUTES.FRASES]: (p) => new StudyScreen(TYPES.FRASES, p),
-      [ROUTES.TEXTO]: (p) => new TextScreen(p),
+      [ROUTES.WORDS]: (p) => new StudyScreen(TYPES.WORDS, p),
+      [ROUTES.SENTENCES]: (p) => new StudyScreen(TYPES.SENTENCES, p),
+      [ROUTES.TEXT]: (p) => new TextScreen(p),
       [ROUTES.REVISAR]: () => new ReviewScreen(),
     },
-    aoNavegar: (rota) => {
-      rotaAtual = rota;
-      atualizarTitulo(rota);
+    onNavigate: (route) => {
+      currentRoute = route;
+      updateTitle(route);
       document.querySelectorAll('.nav-mobile [data-rota]').forEach((link) => {
-        const ativa = link.dataset.rota === rota;
-        if (ativa) link.setAttribute('aria-current', 'page');
+        const active = link.dataset.rota === route;
+        if (active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
     },
   });
-  setNavigator(router.navegar);
+  setNavigator(router.navigate);
 
   // iOS/Safari só libera a voz após um gesto do usuário.
-  const desbloquear = () => speaker.desbloquear();
-  document.addEventListener('pointerdown', desbloquear, { once: true });
-  document.addEventListener('keydown', desbloquear, { once: true });
+  const unlock = () => speaker.unlock();
+  document.addEventListener('pointerdown', unlock, { once: true });
+  document.addEventListener('keydown', unlock, { once: true });
   voices.carregar();
 
-  ligarApoio();
+  bindSupport();
   router.iniciar();
   // Avisa o script do index.html que o app abriu (senão ele oferece "Atualizar o app").
   document.documentElement.dataset.appPronto = '1';
-  registrarServiceWorker();
+  registerServiceWorker();
 }
 
 /** Bloco "Apoie o projeto": copia o endereço de Bitcoin para a área de transferência. */
-function ligarApoio() {
-  const botao = document.getElementById('btnCopiarBitcoin');
-  botao?.addEventListener('click', async () => {
+function bindSupport() {
+  const button = document.getElementById('btnCopiarBitcoin');
+  button?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(botao.dataset.endereco);
+      await navigator.clipboard.writeText(button.dataset.endereco);
       toast.sucesso(translate('Endereço copiado.'));
     } catch {
       toast.erro(translate('Não foi possível copiar. Selecione o endereço e copie manualmente.'));
@@ -76,32 +76,32 @@ function ligarApoio() {
   });
 }
 
-function tituloDaRota(rota) {
+function routeTitle(route) {
   return {
-    [ROUTES.PALAVRAS]: 'Estudar palavras',
-    [ROUTES.FRASES]: 'Estudar frases',
-    [ROUTES.TEXTO]: 'Ler e ouvir',
+    [ROUTES.WORDS]: 'Estudar palavras',
+    [ROUTES.SENTENCES]: 'Estudar frases',
+    [ROUTES.TEXT]: 'Ler e ouvir',
     [ROUTES.REVISAR]: 'Abrir arquivos',
-  }[rota];
+  }[route];
 }
 
-function registrarServiceWorker() {
+function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   if (['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('sw'))
     return;
   navigator.serviceWorker
     .register('./sw.js')
-    .then((registro) => {
-      registro.addEventListener('updatefound', () => {
-        const novo = registro.installing;
-        novo?.addEventListener('statechange', () => {
-          if (novo.state === 'installed' && navigator.serviceWorker.controller) {
+    .then((registration) => {
+      registration.addEventListener('updatefound', () => {
+        const newOne = registration.installing;
+        newOne?.addEventListener('statechange', () => {
+          if (newOne.state === 'installed' && navigator.serviceWorker.controller) {
             toast.info('Nova versão disponível. Recarregue a página para atualizar.');
           }
         });
       });
     })
-    .catch((erro) => console.warn('Service worker não registrado:', erro));
+    .catch((error) => console.warn('Service worker não registrado:', error));
 }
 
-iniciar();
+start();

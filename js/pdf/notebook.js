@@ -31,121 +31,121 @@ import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
 import { createRasterizer } from './raster.js';
 
-const ALTURA_IMAGEM_CAPA = 110;
-const LARGURA_NUMERO = 16;
+const COVER_IMAGE_HEIGHT = 110;
+const NUMBER_WIDTH = 16;
 
 /** Avisos devolvidos pela geração; nenhum deles impede o PDF. */
 export const PDF_NOTEBOOK_NOTICES = Object.freeze({
   capa: 'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.',
 });
 
-const nomeModo = (modo, ref) =>
-  label(typeName(modo, { plural: modo !== TYPES.TEXTO, maiuscula: true }), ref);
+const modeName = (mode, ref) =>
+  label(typeName(mode, { plural: mode !== TYPES.TEXT, uppercase: true }), ref);
 // O Caderno validado guarda só o idioma-base (Decisão 22).
-const nomeIdioma = (base, ref) => label(BASE_LANGUAGES[base].nome, ref);
+const languageName = (base, ref) => label(BASE_LANGUAGES[base].nome, ref);
 
-function desenharImagemCapa(esc, capa) {
+function drawCoverImage(esc, cover) {
   const { doc } = esc;
-  if (!coverBytes(capa)) throw new Error('Imagem com conteúdo inválido.');
-  const { width, height } = doc.getImageProperties(capa.dataUrl);
+  if (!coverBytes(cover)) throw new Error('Imagem com conteúdo inválido.');
+  const { width, height } = doc.getImageProperties(cover.dataUrl);
   if (!(width > 0 && height > 0)) throw new Error('Imagem sem dimensões.');
-  const escala = Math.min(CONTENT_WIDTH / width, ALTURA_IMAGEM_CAPA / height);
-  const largura = width * escala;
-  const altura = height * escala;
+  const scale = Math.min(CONTENT_WIDTH / width, COVER_IMAGE_HEIGHT / height);
+  const boxWidth = width * scale;
+  const boxHeight = height * scale;
   doc.addImage(
-    capa.dataUrl,
-    capa.formato,
-    MARGIN + (CONTENT_WIDTH - largura) / 2,
+    cover.dataUrl,
+    cover.formato,
+    MARGIN + (CONTENT_WIDTH - boxWidth) / 2,
     esc.y,
-    largura,
-    altura
+    boxWidth,
+    boxHeight
   );
-  esc.y += altura + 8;
+  esc.y += boxHeight + 8;
 }
 
 /** Capa sem imagem: faixa colorida com o título. */
-function desenharCapaPadrao(esc, conteudo) {
+function drawDefaultCover(esc, content) {
   const { doc } = esc;
-  doc.setFillColor(...COLOR.primariaClara);
-  doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, ALTURA_IMAGEM_CAPA, 4, 4, 'F');
-  const titulo = esc.bloco(conteudo.titulo, {
-    tamanho: 26,
-    negrito: true,
-    cor: COLOR.primaria,
-    largura: CONTENT_WIDTH - 24,
+  doc.setFillColor(...COLOR.primaryLight);
+  doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, COVER_IMAGE_HEIGHT, 4, 4, 'F');
+  const title = esc.block(content.titulo, {
+    size: 26,
+    bold: true,
+    color: COLOR.primary,
+    width: CONTENT_WIDTH - 24,
   });
-  const alturaTitulo = Math.min(titulo.altura, ALTURA_IMAGEM_CAPA - 16);
-  titulo.desenhar(MARGIN + 12, esc.y + (ALTURA_IMAGEM_CAPA - alturaTitulo) / 2);
-  esc.y += ALTURA_IMAGEM_CAPA + 8;
+  const titleHeight = Math.min(title.height, COVER_IMAGE_HEIGHT - 16);
+  title.draw(MARGIN + 12, esc.y + (COVER_IMAGE_HEIGHT - titleHeight) / 2);
+  esc.y += COVER_IMAGE_HEIGHT + 8;
 }
 
-function desenharCapa(esc, conteudo, ref, avisos) {
+function drawCover(esc, content, ref, notices) {
   const { doc } = esc;
-  doc.setFillColor(...COLOR.primaria);
-  doc.rect(0, 0, A4.largura, 8, 'F');
+  doc.setFillColor(...COLOR.primary);
+  doc.rect(0, 0, A4.width, 8, 'F');
   esc.y = MARGIN + 4;
-  const etiqueta = esc.bloco(label('Caderno de Estudos', ref).toLocaleUpperCase(), {
-    tamanho: 10,
-    negrito: true,
-    cor: COLOR.primaria,
+  const tag = esc.block(label('Caderno de Estudos', ref).toLocaleUpperCase(), {
+    size: 10,
+    bold: true,
+    color: COLOR.primary,
   });
-  etiqueta.desenhar(MARGIN, esc.y);
-  esc.y += etiqueta.altura + 4;
+  tag.draw(MARGIN, esc.y);
+  esc.y += tag.height + 4;
 
-  let usouImagem = false;
-  if (conteudo.capa) {
+  let usedImage = false;
+  if (content.capa) {
     try {
-      desenharImagemCapa(esc, conteudo.capa);
-      usouImagem = true;
+      drawCoverImage(esc, content.capa);
+      usedImage = true;
     } catch {
-      avisos.push(PDF_NOTEBOOK_NOTICES.capa);
+      notices.push(PDF_NOTEBOOK_NOTICES.capa);
     }
   }
-  if (!usouImagem) desenharCapaPadrao(esc, conteudo);
+  if (!usedImage) drawDefaultCover(esc, content);
 
-  if (usouImagem) {
-    const titulo = esc.bloco(conteudo.titulo, { tamanho: 24, negrito: true });
-    titulo.desenhar(MARGIN, esc.y);
-    esc.y += titulo.altura + 6;
+  if (usedImage) {
+    const title = esc.block(content.titulo, { size: 24, bold: true });
+    title.draw(MARGIN, esc.y);
+    esc.y += title.height + 6;
   }
 
-  const linhas = [
-    conteudo.criador ? [label('Criado por', ref), conteudo.criador] : null,
-    [label('Idioma', ref), nomeIdioma(conteudo.idioma, ref)],
-    [label('Criado em', ref), pdfDate(conteudo.dataCriacao, ref)],
-    [label('Atualizado em', ref), pdfDate(conteudo.dataAtualizacao, ref)],
-    [label('Versão do conteúdo', ref), String(conteudo.versaoConteudo)],
-    [label('Lições', ref), String(conteudo.sessoes.length)],
+  const lines = [
+    content.criador ? [label('Criado por', ref), content.criador] : null,
+    [label('Idioma', ref), languageName(content.idioma, ref)],
+    [label('Criado em', ref), pdfDate(content.dataCriacao, ref)],
+    [label('Atualizado em', ref), pdfDate(content.dataAtualizacao, ref)],
+    [label('Versão do conteúdo', ref), String(content.versaoConteudo)],
+    [label('Lições', ref), String(content.sessoes.length)],
   ].filter(Boolean);
-  for (const [nome, valor] of linhas) {
-    const bloco = esc.bloco(`${nome}: ${valor}`, { tamanho: 11, cor: COLOR.texto });
-    bloco.desenhar(MARGIN, esc.y);
-    esc.y += bloco.altura + 1.5;
+  for (const [name, value] of lines) {
+    const block = esc.block(`${name}: ${value}`, { size: 11, color: COLOR.texto });
+    block.draw(MARGIN, esc.y);
+    esc.y += block.height + 1.5;
   }
 
   esc.y += 4;
-  const link = esc.bloco(conteudo.site, { tamanho: 10, cor: COLOR.primaria });
-  link.desenhar(MARGIN, esc.y);
-  doc.link(MARGIN, esc.y, CONTENT_WIDTH, link.altura, { url: conteudo.site });
-  esc.y += link.altura;
+  const link = esc.block(content.site, { size: 10, color: COLOR.primary });
+  link.draw(MARGIN, esc.y);
+  doc.link(MARGIN, esc.y, CONTENT_WIDTH, link.height, { url: content.site });
+  esc.y += link.height;
 }
 
 /** Escreve um bloco de texto na posição atual, com quebra de página se preciso. */
-function escrever(esc, texto, estilo, depois = 1.5) {
-  const bloco = esc.bloco(texto, estilo);
-  esc.garantirEspaco(bloco.altura);
-  bloco.desenhar(MARGIN, esc.y);
-  esc.y += bloco.altura + depois;
+function write(esc, text, style, after = 1.5) {
+  const block = esc.block(text, style);
+  esc.ensureSpace(block.height);
+  block.draw(MARGIN, esc.y);
+  esc.y += block.height + after;
 }
 
 /** Medidas da grade do calendário de estudo (mm). */
-const CALENDARIO = { rotulo: 28, largura: 14, altura: 9, cabecalho: 5.5 };
+const CALENDAR = { label: 28, width: 14, height: 9, cabecalho: 5.5 };
 
 /** Cores das marcas do sumário: texto e fundo. A marca sempre leva texto além da cor. */
-const CORES_MARCAS = {
-  atrasada: { texto: [185, 28, 28], fundo: [254, 226, 226] },
-  hoje: { texto: [146, 64, 14], fundo: [254, 243, 199] },
-  pendente: { texto: COLOR.primaria, fundo: COLOR.primariaClara },
+const MARK_COLORS = {
+  atrasada: { texto: [185, 28, 28], background: [254, 226, 226] },
+  hoje: { texto: [146, 64, 14], background: [254, 243, 199] },
+  pendente: { texto: COLOR.primary, background: COLOR.primaryLight },
 };
 
 /**
@@ -155,111 +155,111 @@ const CORES_MARCAS = {
  * O calendário ocupa uma página própria, logo antes do sumário, então a grade nunca se
  * divide e as páginas do painel não mudam com o tamanho das outras seções.
  */
-function desenharCalendario(esc, calendario) {
+function drawCalendar(esc, calendar) {
   const { doc } = esc;
-  const periodo = esc.bloco(calendario.periodo, { tamanho: 9, cor: COLOR.suave });
-  const legenda = esc.bloco(calendario.legenda, { tamanho: 9, cor: COLOR.suave });
-  periodo.desenhar(MARGIN, esc.y);
-  esc.y += periodo.altura + 1.5;
+  const period = esc.block(calendar.period, { size: 9, color: COLOR.soft });
+  const caption = esc.block(calendar.caption, { size: 9, color: COLOR.soft });
+  period.draw(MARGIN, esc.y);
+  esc.y += period.height + 1.5;
 
-  const x0 = MARGIN + CALENDARIO.rotulo;
-  calendario.cabecalho.forEach((nome, i) => {
+  const x0 = MARGIN + CALENDAR.label;
+  calendar.cabecalho.forEach((name, i) => {
     esc
-      .bloco(nome, { tamanho: 8, negrito: true, cor: COLOR.suave, largura: CALENDARIO.largura - 1 })
-      .desenhar(x0 + i * CALENDARIO.largura + 1, esc.y);
+      .block(name, { size: 8, bold: true, color: COLOR.soft, width: CALENDAR.width - 1 })
+      .draw(x0 + i * CALENDAR.width + 1, esc.y);
   });
-  esc.y += CALENDARIO.cabecalho;
+  esc.y += CALENDAR.cabecalho;
 
-  for (const semana of calendario.semanas) {
-    if (semana.mes) {
+  for (const week of calendar.weeks) {
+    if (week.month) {
       esc
-        .bloco(semana.mes, { tamanho: 8.5, negrito: true, largura: CALENDARIO.rotulo - 3 })
-        .desenhar(MARGIN, esc.y + 2.2);
+        .block(week.month, { size: 8.5, bold: true, width: CALENDAR.label - 3 })
+        .draw(MARGIN, esc.y + 2.2);
     }
-    semana.dias.forEach((dia, i) => {
-      const x = x0 + i * CALENDARIO.largura;
-      const largura = CALENDARIO.largura - 1;
-      const altura = CALENDARIO.altura - 1;
-      doc.setFillColor(...(dia.estudou ? COLOR.primariaClara : COLOR.branco));
-      doc.setDrawColor(...(dia.hoje ? COLOR.texto : dia.estudou ? COLOR.primaria : COLOR.linha));
-      doc.setLineWidth(dia.hoje ? 0.7 : 0.25);
-      if (dia.futuro) doc.setLineDashPattern([0.8, 0.8], 0);
-      doc.rect(x, esc.y, largura, altura, 'FD');
-      if (dia.futuro) doc.setLineDashPattern([], 0);
+    week.dias.forEach((day, i) => {
+      const x = x0 + i * CALENDAR.width;
+      const boxWidth = CALENDAR.width - 1;
+      const boxHeight = CALENDAR.height - 1;
+      doc.setFillColor(...(day.estudou ? COLOR.primaryLight : COLOR.white));
+      doc.setDrawColor(...(day.hoje ? COLOR.texto : day.estudou ? COLOR.primary : COLOR.linha));
+      doc.setLineWidth(day.hoje ? 0.7 : 0.25);
+      if (day.futuro) doc.setLineDashPattern([0.8, 0.8], 0);
+      doc.rect(x, esc.y, boxWidth, boxHeight, 'FD');
+      if (day.futuro) doc.setLineDashPattern([], 0);
       esc
-        .bloco(dia.numero, {
-          tamanho: 8,
-          negrito: dia.hoje,
-          cor: dia.futuro ? COLOR.suave : COLOR.texto,
+        .block(day.number, {
+          size: 8,
+          bold: day.hoje,
+          color: day.futuro ? COLOR.soft : COLOR.texto,
         })
-        .desenhar(x + 1, esc.y + 0.8);
-      if (dia.marca) {
+        .draw(x + 1, esc.y + 0.8);
+      if (day.mark) {
         esc
-          .bloco(dia.marca, { tamanho: 12, negrito: true, cor: COLOR.primaria })
-          .desenhar(x + largura - 4.2, esc.y + altura - 5.6);
+          .block(day.mark, { size: 12, bold: true, color: COLOR.primary })
+          .draw(x + boxWidth - 4.2, esc.y + boxHeight - 5.6);
       }
     });
-    esc.y += CALENDARIO.altura;
+    esc.y += CALENDAR.height;
   }
   doc.setLineWidth(0.2);
   esc.y += 2;
-  legenda.desenhar(MARGIN, esc.y);
-  esc.y += legenda.altura + 1.5;
+  caption.draw(MARGIN, esc.y);
+  esc.y += caption.height + 1.5;
 }
 
-/** Painel de estudo antes do sumário: as seções montadas em `montarPainel`. */
-function desenharPainel(esc, painel) {
-  esc.novaPagina();
-  escrever(esc, painel.titulo, { tamanho: 16, negrito: true, cor: COLOR.primaria }, 2);
-  escrever(esc, painel.situacaoEm, { tamanho: 12, negrito: true }, 1);
-  escrever(esc, painel.nota, { tamanho: 9, cor: COLOR.suave }, 5);
-  for (const secao of painel.secoes) {
-    if (secao.calendario) esc.novaPagina();
-    escrever(
+/** Painel de estudo antes do sumário: as seções montadas em `buildDashboard`. */
+function drawDashboard(esc, dashboard) {
+  esc.newPage();
+  write(esc, dashboard.titulo, { size: 16, bold: true, color: COLOR.primary }, 2);
+  write(esc, dashboard.stateOn, { size: 12, bold: true }, 1);
+  write(esc, dashboard.nota, { size: 9, color: COLOR.soft }, 5);
+  for (const section of dashboard.sections) {
+    if (section.calendario) esc.newPage();
+    write(
       esc,
-      secao.titulo.toLocaleUpperCase(),
-      { tamanho: 10, negrito: true, cor: COLOR.primaria },
+      section.titulo.toLocaleUpperCase(),
+      { size: 10, bold: true, color: COLOR.primary },
       2
     );
-    if (secao.calendario) desenharCalendario(esc, secao.calendario);
-    for (const [nome, valor] of secao.linhas) {
-      escrever(esc, `${nome}: ${valor}`, { tamanho: 11, cor: COLOR.texto });
+    if (section.calendario) drawCalendar(esc, section.calendario);
+    for (const [name, value] of section.lines) {
+      write(esc, `${name}: ${value}`, { size: 11, color: COLOR.texto });
     }
-    for (const aviso of secao.avisos) {
-      escrever(esc, aviso, { tamanho: 11, negrito: true, cor: COLOR.primaria });
+    for (const notice of section.notices) {
+      write(esc, notice, { size: 11, bold: true, color: COLOR.primary });
     }
-    for (const nota of secao.notas) escrever(esc, nota, { tamanho: 9, cor: COLOR.suave });
+    for (const note of section.notas) write(esc, note, { size: 9, color: COLOR.soft });
     // Identificação (P10): só caracteres latinos, então continua texto em qualquer idioma.
-    if (secao.identificacao) {
-      escrever(esc, secao.identificacao, { tamanho: 8, cor: COLOR.suave });
+    if (section.identificacao) {
+      write(esc, section.identificacao, { size: 8, color: COLOR.soft });
     }
     esc.y += 4;
   }
 }
 
-const ALTURA_MARCA = 4.6;
+const MARK_HEIGHT = 4.6;
 
 /** Etiquetas das marcas (atrasada, para hoje, pendente), lado a lado, com texto e cor. */
-function prepararMarcas(esc, marcas) {
-  const etiquetas = marcas.map((marca) => ({
-    marca,
-    bloco: esc.bloco(marca.texto.toLocaleUpperCase(), {
-      tamanho: 7,
-      negrito: true,
-      cor: CORES_MARCAS[marca.id].texto,
-      largura: 60,
+function prepareMarks(esc, marks) {
+  const tags = marks.map((mark) => ({
+    mark,
+    block: esc.block(mark.texto.toLocaleUpperCase(), {
+      size: 7,
+      bold: true,
+      color: MARK_COLORS[mark.id].texto,
+      width: 60,
     }),
   }));
   return {
-    altura: etiquetas.length ? ALTURA_MARCA + 1 : 0,
-    desenhar: (x, y) => {
-      let posicao = x;
-      for (const { marca, bloco } of etiquetas) {
-        const largura = bloco.largura + 3;
-        esc.doc.setFillColor(...CORES_MARCAS[marca.id].fundo);
-        esc.doc.roundedRect(posicao, y, largura, ALTURA_MARCA, 1.2, 1.2, 'F');
-        bloco.desenhar(posicao + 1.5, y + (ALTURA_MARCA - bloco.altura) / 2);
-        posicao += largura + 2;
+    height: tags.length ? MARK_HEIGHT + 1 : 0,
+    draw: (x, y) => {
+      let position = x;
+      for (const { mark, block } of tags) {
+        const boxWidth = block.width + 3;
+        esc.doc.setFillColor(...MARK_COLORS[mark.id].background);
+        esc.doc.roundedRect(position, y, boxWidth, MARK_HEIGHT, 1.2, 1.2, 'F');
+        block.draw(position + 1.5, y + (MARK_HEIGHT - block.height) / 2);
+        position += boxWidth + 2;
       }
     },
   };
@@ -269,106 +269,101 @@ function prepararMarcas(esc, marcas) {
  * Prepara as entradas do sumário (medidas antes de desenhar): "Lição {n} · Modo · nome",
  * a data de revisão por extenso e as marcas (P9c).
  */
-function prepararSumario(esc, sessoes, ref) {
-  const largura = CONTENT_WIDTH - LARGURA_NUMERO - 4;
-  return sessoes.map((sessao) => {
-    const titulo = esc.bloco(
-      `${sessao.rotulo} · ${nomeModo(sessao.modo, ref)} · ${sessao.titulo}`,
-      { tamanho: 11, negrito: true, largura }
+function prepareToc(esc, lessons, ref) {
+  const boxWidth = CONTENT_WIDTH - NUMBER_WIDTH - 4;
+  return lessons.map((session) => {
+    const title = esc.block(
+      `${session.label} · ${modeName(session.modo, ref)} · ${session.titulo}`,
+      { size: 11, bold: true, width: boxWidth }
     );
-    const detalhe = esc.bloco(sessao.revisarEm, { tamanho: 9, cor: COLOR.suave, largura });
-    const marcas = prepararMarcas(esc, sessao.marcas);
-    const altura = titulo.altura + detalhe.altura + marcas.altura + 4;
-    return { sessao, titulo, detalhe, marcas, altura };
+    const detail = esc.block(session.revisarEm, { size: 9, color: COLOR.soft, width: boxWidth });
+    const marks = prepareMarks(esc, session.marks);
+    const boxHeight = title.height + detail.height + marks.height + 4;
+    return { sessao: session, titulo: title, detail, marks, height: boxHeight };
   });
 }
 
 /** Distribui as entradas do sumário em páginas. */
-function paginarSumario(esc, entradas, alturaTitulo) {
-  const disponivel = esc.limite - MARGIN - alturaTitulo;
-  const paginas = [[]];
-  let usado = 0;
-  for (const entrada of entradas) {
-    if (usado + entrada.altura > disponivel && paginas.at(-1).length) {
-      paginas.push([]);
-      usado = 0;
+function paginateToc(esc, inputs, titleHeight) {
+  const available = esc.limit - MARGIN - titleHeight;
+  const pages = [[]];
+  let used = 0;
+  for (const input of inputs) {
+    if (used + input.height > available && pages.at(-1).length) {
+      pages.push([]);
+      used = 0;
     }
-    paginas.at(-1).push(entrada);
-    usado += entrada.altura;
+    pages.at(-1).push(input);
+    used += input.height;
   }
-  return paginas;
+  return pages;
 }
 
-function desenharSumario(esc, paginasSumario, primeiraPagina, inicioDe, ref) {
+function drawToc(esc, tocPages, firstPage, startOf, ref) {
   const { doc } = esc;
-  paginasSumario.forEach((entradas, i) => {
-    doc.setPage(primeiraPagina + i);
+  tocPages.forEach((inputs, i) => {
+    doc.setPage(firstPage + i);
     esc.y = MARGIN;
-    const titulo = esc.bloco(label('Sumário', ref), {
-      tamanho: 16,
-      negrito: true,
-      cor: COLOR.primaria,
+    const title = esc.block(label('Sumário', ref), {
+      size: 16,
+      bold: true,
+      color: COLOR.primary,
     });
-    titulo.desenhar(MARGIN, esc.y);
-    esc.y += titulo.altura + 4;
-    for (const entrada of entradas) {
-      const pagina = inicioDe.get(entrada.sessao.id);
-      entrada.titulo.desenhar(MARGIN, esc.y);
-      entrada.detalhe.desenhar(MARGIN, esc.y + entrada.titulo.altura + 0.5);
-      entrada.marcas.desenhar(MARGIN, esc.y + entrada.titulo.altura + entrada.detalhe.altura + 1);
+    title.draw(MARGIN, esc.y);
+    esc.y += title.height + 4;
+    for (const input of inputs) {
+      const page = startOf.get(input.sessao.id);
+      input.titulo.draw(MARGIN, esc.y);
+      input.detail.draw(MARGIN, esc.y + input.titulo.height + 0.5);
+      input.marks.draw(MARGIN, esc.y + input.titulo.height + input.detail.height + 1);
       esc
-        .bloco(String(pagina), { tamanho: 11, negrito: true, largura: LARGURA_NUMERO })
-        .desenhar(A4.largura - MARGIN - LARGURA_NUMERO + 8, esc.y);
-      doc.link(MARGIN, esc.y, CONTENT_WIDTH, entrada.altura - 2, { pageNumber: pagina });
+        .block(String(page), { size: 11, bold: true, width: NUMBER_WIDTH })
+        .draw(A4.width - MARGIN - NUMBER_WIDTH + 8, esc.y);
+      doc.link(MARGIN, esc.y, CONTENT_WIDTH, input.height - 2, { pageNumber: page });
       doc.setDrawColor(...COLOR.linha);
-      doc.line(
-        MARGIN,
-        esc.y + entrada.altura - 1.5,
-        A4.largura - MARGIN,
-        esc.y + entrada.altura - 1.5
-      );
-      esc.y += entrada.altura;
+      doc.line(MARGIN, esc.y + input.height - 1.5, A4.width - MARGIN, esc.y + input.height - 1.5);
+      esc.y += input.height;
     }
   });
 }
 
-function desenharCabecalhoSessao(esc, sessao, ref) {
+function drawLessonHeader(esc, session, ref) {
   const { doc } = esc;
-  const etiqueta = esc.bloco(
-    `${label(`Lição ${sessao.numero}`, ref)} · ${nomeModo(sessao.modo, ref)}`.toLocaleUpperCase(),
-    { tamanho: 9, negrito: true, cor: COLOR.primaria }
+  const tag = esc.block(
+    `${label(`Lição ${session.number}`, ref)} · ${modeName(session.modo, ref)}`.toLocaleUpperCase(),
+    { size: 9, bold: true, color: COLOR.primary }
   );
-  etiqueta.desenhar(MARGIN, esc.y);
-  esc.y += etiqueta.altura + 1;
-  const titulo = esc.bloco(sessao.titulo, { tamanho: 18, negrito: true });
-  titulo.desenhar(MARGIN, esc.y);
-  esc.y += titulo.altura + 3;
+  tag.draw(MARGIN, esc.y);
+  esc.y += tag.height + 1;
+  const title = esc.block(session.titulo, { size: 18, bold: true });
+  title.draw(MARGIN, esc.y);
+  esc.y += title.height + 3;
 
-  const colunas = [
-    [label('Criado em', ref), pdfDate(sessao.dataCriacao, ref)],
-    [label('Revisar em', ref), pdfDate(sessao.dataRevisao, ref)],
-    [label('Etapa', ref), `${sessao.etapaRevisao + 1}/${sessao.totalEtapas}`],
+  const columns = [
+    [label('Criado em', ref), pdfDate(session.dataCriacao, ref)],
+    [label('Revisar em', ref), pdfDate(session.dataRevisao, ref)],
+    [label('Etapa', ref), `${session.etapaRevisao + 1}/${session.totalSteps}`],
     [
       label('Intervalo', ref),
-      `${sessao.intervaloDias} ${label(sessao.intervaloDias === 1 ? 'dia' : 'dias', ref)}`,
+      `${session.intervaloDias} ${label(session.intervaloDias === 1 ? 'dia' : 'dias', ref)}`,
     ],
   ];
-  const largura = CONTENT_WIDTH / colunas.length;
-  const altura = 15;
-  doc.setFillColor(...COLOR.fundo);
-  doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, altura, 2, 2, 'F');
-  colunas.forEach(([nome, valor], i) => {
-    const x = MARGIN + 4 + i * largura;
+  const boxWidth = CONTENT_WIDTH / columns.length;
+  const boxHeight = 15;
+  doc.setFillColor(...COLOR.background);
+  doc.roundedRect(MARGIN, esc.y, CONTENT_WIDTH, boxHeight, 2, 2, 'F');
+  columns.forEach(([name, value], i) => {
+    const x = MARGIN + 4 + i * boxWidth;
     esc
-      .bloco(nome.toLocaleUpperCase(), { tamanho: 7, cor: COLOR.suave, largura: largura - 6 })
-      .desenhar(x, esc.y + 2.5);
-    esc.bloco(valor, { tamanho: 10, negrito: true, largura: largura - 6 }).desenhar(x, esc.y + 7);
+      .block(name.toLocaleUpperCase(), { size: 7, color: COLOR.soft, width: boxWidth - 6 })
+      .draw(x, esc.y + 2.5);
+    esc.block(value, { size: 10, bold: true, width: boxWidth - 6 }).draw(x, esc.y + 7);
   });
-  esc.y += altura + 3;
+  esc.y += boxHeight + 3;
   // Variante da lição (Decisão 22): "Idioma: Inglês (Reino Unido)", lida pela recuperação.
-  const idioma = esc.bloco(sessao.linhaIdioma, { tamanho: 9, cor: COLOR.suave });
-  idioma.desenhar(MARGIN, esc.y);
-  esc.y += idioma.altura + 4;
+  const language = esc.block(session.languageLine, { size: 9, color: COLOR.soft });
+  language.draw(MARGIN, esc.y);
+  esc.y += language.height + 4;
 }
 
 /**
@@ -379,67 +374,73 @@ function desenharCabecalhoSessao(esc, sessao, ref) {
  * @param {Function|null} [opcoes.rasterizar] renderizador de texto não latino em imagem
  * @param {Date} [opcoes.hoje] data do rodapé e do painel de estudo ("Situação em")
  * @param {string} [opcoes.idiomaInterface] idioma dos rótulos
- * @param {string} [opcoes.evento] lição nova ou editada (`EVENTOS_ESTUDO`), para o aviso
+ * @param {string} [opcoes.evento] lição nova ou editada (`STUDY_EVENTS`), para o aviso
  *   de revisões pendentes no painel
- * @param {object} [opcoes.copia] cópia preparada por `prepararCopiaCaderno` (formato
+ * @param {object} [opcoes.copia] cópia preparada por `prepareNotebookCopy` (formato
  *   `pdf`); sem ela, o PDF sai leve, com a identificação gerada em `hoje`
  * @returns {{doc: object, paginas: {id: string, numero: number, inicio: number, fim: number}[], avisos: string[]}}
  *   `paginas` é o mapa de páginas de cada sessão (usado pelo Gerenciar Caderno).
  */
 export function generateNotebookDocument(
-  caderno,
+  notebook,
   {
     jsPDF,
-    rasterizar = createRasterizer(),
-    hoje = new Date(),
-    idiomaInterface,
-    evento,
-    copia = lightCopy(caderno, { hoje }),
+    rasterize = createRasterizer(),
+    hoje: today = new Date(),
+    idiomaInterface: uiLanguage,
+    evento: event,
+    copia: copy = lightCopy(notebook, { hoje: today }),
   } = {}
 ) {
-  if (copia.json) throw new Error('A cópia do PDF vai no marcador, não em arquivo separado.');
-  const conteudo = buildNotebookContent(caderno, { idiomaInterface, hoje, evento, copia });
-  const ref = { idiomaInterface: conteudo.idiomaInterface };
+  if (copy.json) throw new Error('A cópia do PDF vai no marcador, não em arquivo separado.');
+  const content = buildNotebookContent(notebook, {
+    idiomaInterface: uiLanguage,
+    hoje: today,
+    evento: event,
+    copia: copy,
+  });
+  const ref = { idiomaInterface: content.idiomaInterface };
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-  const esc = new Writer(doc, rasterizar);
-  const avisos = [];
+  const esc = new Writer(doc, rasterize);
+  const notices = [];
 
-  desenharCapa(esc, conteudo, ref, avisos);
-  desenharPainel(esc, conteudo.painel);
+  drawCover(esc, content, ref, notices);
+  drawDashboard(esc, content.painel);
 
   // O sumário precisa das páginas iniciais: as páginas dele são reservadas agora e
   // preenchidas depois que todas as sessões forem desenhadas.
-  const alturaTituloSumario = esc.bloco(label('Sumário', ref), { tamanho: 16 }).altura + 4;
-  const paginasSumario = paginarSumario(
-    esc,
-    prepararSumario(esc, conteudo.sessoes, ref),
-    alturaTituloSumario
-  );
-  const primeiraPaginaSumario = doc.getNumberOfPages() + 1;
-  paginasSumario.forEach(() => esc.novaPagina());
+  const tocTitleHeight = esc.block(label('Sumário', ref), { size: 16 }).height + 4;
+  const tocPages = paginateToc(esc, prepareToc(esc, content.sessoes, ref), tocTitleHeight);
+  const firstTocPage = doc.getNumberOfPages() + 1;
+  tocPages.forEach(() => esc.newPage());
 
-  const paginas = [];
-  for (const sessao of conteudo.sessoes) {
-    esc.novaPagina();
-    const inicio = doc.getNumberOfPages();
-    desenharCabecalhoSessao(esc, sessao, ref);
-    drawMaterial(esc, sessao.pacote);
-    drawTranslationIfAny(esc, sessao.pacote);
-    paginas.push({ id: sessao.id, numero: sessao.numero, inicio, fim: doc.getNumberOfPages() });
+  const pages = [];
+  for (const session of content.sessoes) {
+    esc.newPage();
+    const start = doc.getNumberOfPages();
+    drawLessonHeader(esc, session, ref);
+    drawMaterial(esc, session.pacote);
+    drawTranslationIfAny(esc, session.pacote);
+    pages.push({
+      id: session.id,
+      number: session.number,
+      inicio: start,
+      fim: doc.getNumberOfPages(),
+    });
   }
 
-  const inicioDe = new Map(paginas.map((p) => [p.id, p.inicio]));
-  desenharSumario(esc, paginasSumario, primeiraPaginaSumario, inicioDe, ref);
-  drawFooters(esc, hoje, ref);
+  const startOf = new Map(pages.map((p) => [p.id, p.inicio]));
+  drawToc(esc, tocPages, firstTocPage, startOf, ref);
+  drawFooters(esc, today, ref);
 
   doc.setProperties({
-    title: toLatin1(conteudo.titulo),
+    title: toLatin1(content.titulo),
     subject: `${APP.nome} - ${label('Caderno de Estudos', ref)}`,
-    author: toLatin1(conteudo.criador || APP.nome),
+    author: toLatin1(content.criador || APP.nome),
     creator: `${APP.nome} ${APP.versao}`,
-    keywords: copia.marcador,
+    keywords: copy.marcador,
   });
-  return { doc, paginas, avisos };
+  return { doc, pages, notices };
 }
 
 /**
@@ -447,40 +448,40 @@ export function generateNotebookDocument(
  * carrega o fflate para compactar a cópia do JSON.
  * @param {object} caderno
  * @param {object} [opcoes]
- * @param {string} [opcoes.modo] `MODOS_CADERNO.LEVE` (padrão) ou `MODOS_CADERNO.COMPLETO`
+ * @param {string} [opcoes.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
  * @returns {Promise<{bytes: Uint8Array, avisos: string[], paginas: object[], copia: object}>}
  */
 export async function generateNotebookPdf(
-  caderno,
+  notebook,
   {
-    modo = NOTEBOOK_MODES.LEVE,
-    hoje = new Date(),
-    idiomaInterface,
-    evento,
-    rasterizar,
-    carregarJsPDF = getJsPdf,
-    carregarZip = getFflate,
+    modo: mode = NOTEBOOK_MODES.LIGHT,
+    hoje: today = new Date(),
+    idiomaInterface: uiLanguage,
+    evento: event,
+    rasterize,
+    loadJsPdf = getJsPdf,
+    loadZip = getFflate,
   } = {}
 ) {
   const [jsPDF, fflate] = await Promise.all([
-    carregarJsPDF(),
-    modo === NOTEBOOK_MODES.COMPLETO ? carregarZip() : null,
+    loadJsPdf(),
+    mode === NOTEBOOK_MODES.FULL ? loadZip() : null,
   ]);
-  const copia = await prepareNotebookCopy(caderno, {
-    modo,
+  const copy = await prepareNotebookCopy(notebook, {
+    modo: mode,
     formato: 'pdf',
-    hoje,
+    hoje: today,
     deflateSync: fflate?.deflateSync,
   });
-  const { doc, avisos, paginas } = generateNotebookDocument(caderno, {
+  const { doc, notices, pages } = generateNotebookDocument(notebook, {
     jsPDF,
-    hoje,
-    idiomaInterface,
-    evento,
-    copia,
-    ...(rasterizar === undefined ? {} : { rasterizar }),
+    hoje: today,
+    idiomaInterface: uiLanguage,
+    evento: event,
+    copia: copy,
+    ...(rasterize === undefined ? {} : { rasterize }),
   });
-  return { bytes: new Uint8Array(doc.output('arraybuffer')), avisos, paginas, copia };
+  return { bytes: new Uint8Array(doc.output('arraybuffer')), notices, pages, copia: copy };
 }
 
 /**
@@ -488,27 +489,27 @@ export async function generateNotebookPdf(
  * @returns {Promise<{nome: string, avisos: string[], paginas: object[]}>}
  */
 export async function exportNotebookPdf(
-  caderno,
+  notebook,
   {
-    nomeArquivo,
-    modo = NOTEBOOK_MODES.LEVE,
-    hoje = new Date(),
-    idiomaInterface,
-    evento,
-    carregarJsPDF = getJsPdf,
-    carregarZip = getFflate,
-    baixar = downloadFile,
+    fileName,
+    modo: mode = NOTEBOOK_MODES.LIGHT,
+    hoje: today = new Date(),
+    idiomaInterface: uiLanguage,
+    evento: event,
+    loadJsPdf = getJsPdf,
+    loadZip = getFflate,
+    baixar: download = downloadFile,
   } = {}
 ) {
-  const { bytes, avisos, paginas } = await generateNotebookPdf(caderno, {
-    modo,
-    hoje,
-    idiomaInterface,
-    evento,
-    carregarJsPDF,
-    carregarZip,
+  const { bytes, notices, pages } = await generateNotebookPdf(notebook, {
+    modo: mode,
+    hoje: today,
+    idiomaInterface: uiLanguage,
+    evento: event,
+    loadJsPdf,
+    loadZip,
   });
-  const nome = nomeArquivo || `${notebookBaseName(caderno, hoje)}.pdf`;
-  baixar(new Blob([bytes], { type: 'application/pdf' }), nome);
-  return { nome, avisos, paginas };
+  const name = fileName || `${notebookBaseName(notebook, today)}.pdf`;
+  download(new Blob([bytes], { type: 'application/pdf' }), name);
+  return { nome: name, notices, pages };
 }

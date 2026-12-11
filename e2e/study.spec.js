@@ -12,9 +12,9 @@ import {
 test('estuda uma lista de palavras até o fim da sessão', async ({ page }) => {
   await studyWords(page);
   await checkAccessibility(page, 'Estudo de palavras');
-  for (const palavra of WORDS.slice(1)) {
+  for (const word of WORDS.slice(1)) {
     await page.click('#btnProximo');
-    await expect(page.locator('#flashcardTexto')).toContainText(palavra, { ignoreCase: true });
+    await expect(page.locator('#flashcardTexto')).toContainText(word, { ignoreCase: true });
   }
   await page.click('#btnAnterior');
   await expect(page.locator('#flashcardTexto')).toContainText(WORDS[1], { ignoreCase: true });
@@ -44,7 +44,7 @@ test('estuda as frases de um texto', async ({ page }) => {
 });
 
 test.describe('sem voz para o idioma do material', () => {
-  test.use({ soVozPortugues: true });
+  test.use({ onlyPortugueseVoice: true });
 
   test('mostra os botões de áudio e avisa que falta a voz', async ({ page }) => {
     await open(page, 'palavras');
@@ -53,9 +53,9 @@ test.describe('sem voz para o idioma do material', () => {
     await page.selectOption('#cfgIdioma', 'en-US');
     await page.click('.mais-opcoes__titulo');
     // O WebKit do Playwright não tem síntese de voz: o app avisa de outro jeito.
-    const temSintese = await page.evaluate(() => 'speechSynthesis' in window);
+    const hasSynthesis = await page.evaluate(() => 'speechSynthesis' in window);
     await expect(page.locator('#cfgVozAviso')).toHaveText(
-      temSintese
+      hasSynthesis
         ? /^Nenhuma voz de Inglês \(EUA\) instalada/
         : 'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.'
     );

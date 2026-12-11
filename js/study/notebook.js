@@ -4,7 +4,7 @@
  * O Caderno reúne várias sessões de estudo de um mesmo assunto. O JSON é a fonte dos
  * dados: o PDF e o EPUB do Caderno (Prompts 5 e 6) vão embutir este mesmo objeto.
  * O `conteudo` de cada sessão é o pacote de `js/pdf/format.js`, sem um segundo modelo
- * de material. A revisão espaçada é feita por sessão, com a escada `ETAPAS_REVISAO`.
+ * de material. A revisão espaçada é feita por sessão, com a escada `REVIEW_STEPS`.
  *
  * A ordem das lições é a ordem do array `sessoes`, e o nível de cada item (fácil ou
  * difícil) fica em `conteudo.progresso[].nivel` (`forte` ou `fraca`). Com isso, o
@@ -42,14 +42,14 @@ export const MAX_STUDY_DAYS = 3650;
  * a pessoa reabrir um Caderno completo íntegro do mesmo id.
  */
 export const BROKEN_COPY_NOTICES = 3;
-const MAXIMO_TEXTO_CURTO = 200;
-const TIPOS_VALIDOS = new Set(Object.values(TYPES));
-const CAPA_VALIDA = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
-const HORA_VALIDA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MAX_SHORT_TEXT = 200;
+const VALID_TYPES = new Set(Object.values(TYPES));
+const VALID_COVER = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const VALID_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 /**
  * Identificador do Caderno: só letras latinas sem acento, números, ponto, hífen e
- * sublinhado, até 100 caracteres (o `crypto.randomUUID` e o `gerarId` cabem). Ele aparece
+ * sublinhado, até 100 caracteres (o `crypto.randomUUID` e o `generateId` cabem). Ele aparece
  * como texto visível no PDF e no EPUB, que precisa continuar texto em qualquer idioma.
  */
 export const VALID_NOTEBOOK_ID = /^[A-Za-z0-9._-]{1,100}$/;
@@ -79,173 +79,173 @@ export const NOTEBOOK_MESSAGES = Object.freeze({
     'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.',
   copiaAusente:
     'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.',
-  dependeDoJson:
+  dependsOnJson:
     'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.',
-  copiaQuebrada:
+  brokenCopy:
     'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.',
   avisoCopiaQuebrada:
     'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.',
 });
 
 /**
- * Erro com uma mensagem pronta para a pessoa. `motivo` é a chave de `MENSAGENS_CADERNO`,
+ * Erro com uma mensagem pronta para a pessoa. `motivo` é a chave de `NOTEBOOK_MESSAGES`,
  * para quem chama distinguir os casos (por exemplo, a cópia quebrada) sem comparar textos.
  */
 export class NotebookError extends Error {
-  constructor(mensagem, motivo = null, valores = null) {
-    super(mensagem);
-    this.name = 'ErroCaderno';
-    this.motivo = motivo;
+  constructor(message, reason = null, values = null) {
+    super(message);
+    this.name = 'NotebookError';
+    this.motivo = reason;
     /** Valores da mensagem (os idiomas-base de `outroIdioma`), para traduzi-la. */
-    this.valores = valores;
+    this.values = values;
   }
 }
 
 /** Nome do idioma-base em minúsculas, como entra na frase em português. */
-// As duas bases já foram validadas: a do Caderno e a do pacote (`criarPacote`).
-const nomeBaseMinusculo = (base) => BASE_LANGUAGES[base].nome.toLocaleLowerCase('pt-BR');
+// As duas bases já foram validadas: a do Caderno e a do pacote (`createPackage`).
+const lowercaseBaseName = (base) => BASE_LANGUAGES[base].nome.toLocaleLowerCase('pt-BR');
 
 /**
  * Recusa um material cujo idioma-base não é o do Caderno (Decisão 22). `valores` leva as
  * bases, para a tela montar a mensagem no idioma da interface.
  */
-function exigirMesmoIdioma(conteudo, base) {
-  const material = baseLanguage(conteudo.idioma);
+function requireSameLanguage(content, base) {
+  const material = baseLanguage(content.idioma);
   if (material === base) return;
   throw new NotebookError(
     NOTEBOOK_MESSAGES.outroIdioma
-      .replace('{material}', nomeBaseMinusculo(material))
-      .replace('{caderno}', nomeBaseMinusculo(base)),
+      .replace('{material}', lowercaseBaseName(material))
+      .replace('{caderno}', lowercaseBaseName(base)),
     'outroIdioma',
     { material, caderno: base }
   );
 }
 
-const falhar = (chave) => {
-  throw new NotebookError(NOTEBOOK_MESSAGES[chave], chave);
+const fail = (key) => {
+  throw new NotebookError(NOTEBOOK_MESSAGES[key], key);
 };
 
-const ehObjeto = (valor) => Boolean(valor) && typeof valor === 'object' && !Array.isArray(valor);
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** Lê uma data em texto estrito `AAAA-MM-DD`. Retorna null se inválida. */
-function lerDataTexto(valor) {
-  if (typeof valor !== 'string' || !DATA_VALIDA.test(valor)) return null;
-  return parseDate(valor);
+function parseDateText(value) {
+  if (typeof value !== 'string' || !VALID_DATE.test(value)) return null;
+  return parseDate(value);
 }
 
-function exigirData(valor) {
-  const data =
-    valor instanceof Date ? (Number.isNaN(valor.getTime()) ? null : valor) : lerDataTexto(valor);
-  if (!data) falhar('data');
-  return data;
+function requireDate(value) {
+  const date =
+    value instanceof Date ? (Number.isNaN(value.getTime()) ? null : value) : parseDateText(value);
+  if (!date) fail('data');
+  return date;
 }
 
 /** Hora local `HH:MM` de uma data. */
-function horaLocal(data) {
-  const d = new Date(data);
+function localTime(date) {
+  const d = new Date(date);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 /** Data de hoje (`Date` válido) em `AAAA-MM-DD`; recusa datas inválidas. */
-function diaDeHoje(hoje) {
-  return isoDate(exigirData(hoje));
+function todayIso(today) {
+  return isoDate(requireDate(today));
 }
 
 /**
  * Acrescenta um dia ao histórico, sem repetir e mantendo a ordem. Acima do limite,
  * descarta os dias mais antigos.
  */
-function acrescentarDia(diasEstudo, dia) {
-  if (diasEstudo.includes(dia)) return [...diasEstudo];
-  return [...diasEstudo, dia].sort().slice(-MAX_STUDY_DAYS);
+function addDay(studyDays, day) {
+  if (studyDays.includes(day)) return [...studyDays];
+  return [...studyDays, day].sort().slice(-MAX_STUDY_DAYS);
 }
 
 /** Valida `diasEstudo`: de 1 a 3650 datas válidas, em ordem crescente e sem repetição. */
-function validarDiasEstudo(diasEstudo) {
-  if (!Array.isArray(diasEstudo) || !diasEstudo.length || diasEstudo.length > MAX_STUDY_DAYS) {
-    falhar('diasEstudo');
+function validateStudyDays(studyDays) {
+  if (!Array.isArray(studyDays) || !studyDays.length || studyDays.length > MAX_STUDY_DAYS) {
+    fail('diasEstudo');
   }
-  diasEstudo.forEach((dia, i) => {
-    if (!lerDataTexto(dia) || (i > 0 && dia <= diasEstudo[i - 1])) falhar('diasEstudo');
+  studyDays.forEach((day, i) => {
+    if (!parseDateText(day) || (i > 0 && day <= studyDays[i - 1])) fail('diasEstudo');
   });
-  return [...diasEstudo];
+  return [...studyDays];
 }
 
-function exigirEtapa(etapa) {
-  if (!Number.isInteger(etapa) || etapa < 0 || etapa >= REVIEW_STEPS.length) falhar('etapa');
-  return etapa;
+function requireStep(step) {
+  if (!Number.isInteger(step) || step < 0 || step >= REVIEW_STEPS.length) fail('etapa');
+  return step;
 }
 
-function textoCurto(valor, chave) {
-  if (typeof valor !== 'string' || !valor.trim()) falhar(chave);
-  return valor.trim().slice(0, MAXIMO_TEXTO_CURTO);
+function shortText(value, key) {
+  if (typeof value !== 'string' || !value.trim()) fail(key);
+  return value.trim().slice(0, MAX_SHORT_TEXT);
 }
 
 /**
  * Próxima revisão de uma sessão, calculada a partir da data da revisão realizada.
  * Acerto avança uma etapa (no último intervalo, permanece nele). Erro volta à etapa 0,
  * com revisão em 1 dia.
- * @param {number} etapaAtual índice em `ETAPAS_REVISAO`
+ * @param {number} currentStep índice em `REVIEW_STEPS`
  * @param {boolean} acertou
  * @param {string|Date} dataRevisao data em que a revisão foi feita (`AAAA-MM-DD`)
  * @returns {{etapaRevisao: number, dataRevisao: string}}
- * @throws {ErroCaderno}
+ * @throws {NotebookError}
  */
-export function computeNextReview(etapaAtual, acertou, dataRevisao) {
-  exigirEtapa(etapaAtual);
-  if (typeof acertou !== 'boolean') falhar('acertou');
-  const base = exigirData(dataRevisao);
-  const etapaRevisao = acertou ? Math.min(etapaAtual + 1, REVIEW_STEPS.length - 1) : 0;
+export function computeNextReview(currentStep, gotRight, dataRevisao) {
+  requireStep(currentStep);
+  if (typeof gotRight !== 'boolean') fail('acertou');
+  const base = requireDate(dataRevisao);
+  const reviewStep = gotRight ? Math.min(currentStep + 1, REVIEW_STEPS.length - 1) : 0;
   return {
-    etapaRevisao,
-    dataRevisao: isoDate(addDays(base, REVIEW_STEPS[etapaRevisao])),
+    etapaRevisao: reviewStep,
+    dataRevisao: isoDate(addDays(base, REVIEW_STEPS[reviewStep])),
   };
 }
 
 /**
  * Monta uma sessão nova na etapa 0, com a primeira revisão em 1 dia.
- * O conteúdo passa por `criarPacote`; a revisão fica na sessão, não no pacote.
+ * O conteúdo passa por `createPackage`; a revisão fica na sessão, não no pacote.
  */
-function novaSessao(sessaoAtual, hoje, base) {
-  if (!ehObjeto(sessaoAtual) || !ehObjeto(sessaoAtual.conteudo)) falhar('conteudo');
-  const conteudo = createPackage({ ...structuredClone(sessaoAtual.conteudo), revisao: null });
-  if (!conteudo) falhar('conteudo');
-  exigirMesmoIdioma(conteudo, base);
-  const titulo =
-    typeof sessaoAtual.titulo === 'string' && sessaoAtual.titulo.trim()
-      ? sessaoAtual.titulo.trim().slice(0, MAXIMO_TEXTO_CURTO)
-      : conteudo.titulo;
+function newLesson(currentSession, today, base) {
+  if (!isObject(currentSession) || !isObject(currentSession.conteudo)) fail('conteudo');
+  const content = createPackage({ ...structuredClone(currentSession.conteudo), revisao: null });
+  if (!content) fail('conteudo');
+  requireSameLanguage(content, base);
+  const title =
+    typeof currentSession.titulo === 'string' && currentSession.titulo.trim()
+      ? currentSession.titulo.trim().slice(0, MAX_SHORT_TEXT)
+      : content.titulo;
   return {
     id: generateId(),
-    modo: conteudo.tipo,
-    titulo,
-    dataCriacao: isoDate(hoje),
-    horaCriacao: horaLocal(hoje),
-    dataRevisao: isoDate(addDays(hoje, REVIEW_STEPS[0])),
+    modo: content.tipo,
+    titulo: title,
+    dataCriacao: isoDate(today),
+    horaCriacao: localTime(today),
+    dataRevisao: isoDate(addDays(today, REVIEW_STEPS[0])),
     etapaRevisao: 0,
-    conteudo,
+    conteudo: content,
   };
 }
 
-function validarMetadados(metadados) {
-  if (!ehObjeto(metadados)) falhar('titulo');
-  const resultado = {
-    titulo: textoCurto(metadados.titulo, 'titulo'),
-    idioma: BASE_LANGUAGES[metadados.idioma] ? metadados.idioma : falhar('idioma'),
+function validateMetadata(metadata) {
+  if (!isObject(metadata)) fail('titulo');
+  const result = {
+    titulo: shortText(metadata.titulo, 'titulo'),
+    idioma: BASE_LANGUAGES[metadata.idioma] ? metadata.idioma : fail('idioma'),
   };
-  if (metadados.criador !== undefined && metadados.criador !== null) {
-    if (typeof metadados.criador !== 'string') falhar('corrompido');
-    const criador = metadados.criador.trim().slice(0, MAXIMO_TEXTO_CURTO);
-    if (criador) resultado.criador = criador;
+  if (metadata.criador !== undefined && metadata.criador !== null) {
+    if (typeof metadata.criador !== 'string') fail('corrompido');
+    const creator = metadata.criador.trim().slice(0, MAX_SHORT_TEXT);
+    if (creator) result.criador = creator;
   }
-  if (metadados.imagemCapa !== undefined && metadados.imagemCapa !== null) {
-    const capa = metadados.imagemCapa;
-    if (typeof capa !== 'string' || capa.length > MAX_COVER_SIZE || !CAPA_VALIDA.test(capa)) {
-      falhar('capa');
+  if (metadata.imagemCapa !== undefined && metadata.imagemCapa !== null) {
+    const cover = metadata.imagemCapa;
+    if (typeof cover !== 'string' || cover.length > MAX_COVER_SIZE || !VALID_COVER.test(cover)) {
+      fail('capa');
     }
-    resultado.imagemCapa = capa;
+    result.imagemCapa = cover;
   }
-  return resultado;
+  return result;
 }
 
 /**
@@ -254,27 +254,27 @@ function validarMetadados(metadados) {
  * variante (`en-GB`) também é aceita aqui e vira a base. A variante fica em cada lição
  * (`conteudo.idioma`), que precisa ter a mesma base.
  * @param {{titulo: string, idioma: string, criador?: string, imagemCapa?: string}} metadados
- * @param {{titulo?: string, conteudo: object}} sessaoAtual `conteudo` com os campos de `criarPacote`
+ * @param {{titulo?: string, conteudo: object}} currentSession `conteudo` com os campos de `createPackage`
  * @param {{hoje?: Date}} [opcoes]
- * @throws {ErroCaderno}
+ * @throws {NotebookError}
  */
-export function createNotebook(metadados, sessaoAtual, { hoje = new Date() } = {}) {
-  const dados = validarMetadados(
-    ehObjeto(metadados) ? { ...metadados, idioma: baseLanguage(metadados.idioma) } : metadados
+export function createNotebook(metadata, currentSession, { hoje: today = new Date() } = {}) {
+  const data = validateMetadata(
+    isObject(metadata) ? { ...metadata, idioma: baseLanguage(metadata.idioma) } : metadata
   );
-  const data = diaDeHoje(hoje);
+  const date = todayIso(today);
   return {
     app: APP.id,
     formato: NOTEBOOK_FORMAT,
     versao: NOTEBOOK_VERSION,
     versaoConteudo: 1,
     id: generateId(),
-    ...dados,
-    dataCriacao: data,
-    dataAtualizacao: data,
+    ...data,
+    dataCriacao: date,
+    dataAtualizacao: date,
     ultimaRevisao: null,
-    diasEstudo: [data],
-    sessoes: [novaSessao(sessaoAtual, hoje, dados.idioma)],
+    diasEstudo: [date],
+    sessoes: [newLesson(currentSession, today, data.idioma)],
   };
 }
 
@@ -282,18 +282,18 @@ export function createNotebook(metadados, sessaoAtual, { hoje = new Date() } = {
  * Acrescenta uma sessão nova no fim do Caderno e devolve um Caderno novo.
  * Não altera o original nem sobrescreve sessões. Soma 1 em `versaoConteudo` e registra
  * o dia como dia de estudo. Material de outro idioma-base é recusado (`outroIdioma`).
- * @throws {ErroCaderno}
+ * @throws {NotebookError}
  */
-export function appendLesson(caderno, sessaoAtual, { hoje = new Date() } = {}) {
-  const atual = validateNotebook(caderno);
-  if (atual.sessoes.length >= MAX_LESSONS) falhar('muitasSessoes');
-  const dia = diaDeHoje(hoje);
+export function appendLesson(notebook, currentSession, { hoje: today = new Date() } = {}) {
+  const current = validateNotebook(notebook);
+  if (current.sessoes.length >= MAX_LESSONS) fail('muitasSessoes');
+  const day = todayIso(today);
   return {
-    ...atual,
-    versaoConteudo: atual.versaoConteudo + 1,
-    dataAtualizacao: dia,
-    diasEstudo: acrescentarDia(atual.diasEstudo, dia),
-    sessoes: [...atual.sessoes, novaSessao(sessaoAtual, hoje, atual.idioma)],
+    ...current,
+    versaoConteudo: current.versaoConteudo + 1,
+    dataAtualizacao: day,
+    diasEstudo: addDay(current.diasEstudo, day),
+    sessoes: [...current.sessoes, newLesson(currentSession, today, current.idioma)],
   };
 }
 
@@ -304,110 +304,110 @@ export function appendLesson(caderno, sessaoAtual, { hoje = new Date() } = {}) {
  * `versaoConteudo` e `dataAtualizacao` não mudam.
  * @param {object} caderno
  * @param {{hoje?: Date}} [opcoes]
- * @throws {ErroCaderno}
+ * @throws {NotebookError}
  */
-export function recordStudyDay(caderno, { hoje = new Date() } = {}) {
-  const atual = validateNotebook(caderno);
-  return { ...atual, diasEstudo: acrescentarDia(atual.diasEstudo, diaDeHoje(hoje)) };
+export function recordStudyDay(notebook, { hoje: today = new Date() } = {}) {
+  const current = validateNotebook(notebook);
+  return { ...current, diasEstudo: addDay(current.diasEstudo, todayIso(today)) };
 }
 
 /**
  * Registra que a cópia do JSON embutida num arquivo deste Caderno foi quebrada (convertida
  * ou editada fora do app) e devolve um Caderno novo (Prompt 11). Grava `copiaQuebradaEm` com
- * a data e liga o aviso pelos próximos `AVISOS_COPIA_QUEBRADA` downloads. Não muda
+ * a data e liga o aviso pelos próximos `BROKEN_COPY_NOTICES` downloads. Não muda
  * `versaoConteudo` nem `dataAtualizacao`: é um registro, não uma edição.
  * @param {object} caderno Caderno validado
  * @param {{hoje?: Date}} [opcoes]
  */
-export function recordBrokenCopy(caderno, { hoje = new Date() } = {}) {
+export function recordBrokenCopy(notebook, { hoje: today = new Date() } = {}) {
   return {
-    ...caderno,
-    copiaQuebradaEm: diaDeHoje(hoje),
+    ...notebook,
+    copiaQuebradaEm: todayIso(today),
     avisosCopiaQuebrada: BROKEN_COPY_NOTICES,
   };
 }
 
 /** O aviso de cópia quebrada ainda deve aparecer antes do próximo download. */
-export const pendingBrokenCopyNotice = (caderno) => (caderno?.avisosCopiaQuebrada ?? 0) > 0;
+export const pendingBrokenCopyNotice = (notebook) => (notebook?.avisosCopiaQuebrada ?? 0) > 0;
 
 /**
  * Prepara o Caderno de um download (cada versão baixada conta uma vez): com o aviso
  * pendente, desconta um, e o arquivo baixado traz o aviso; com o contador em zero, o campo
  * sai, e o arquivo baixado já não traz o aviso. `copiaQuebradaEm` fica como registro.
  */
-export function consumeBrokenCopyNotice(caderno) {
-  if (caderno.avisosCopiaQuebrada === undefined) return caderno;
-  if (caderno.avisosCopiaQuebrada > 0) {
-    return { ...caderno, avisosCopiaQuebrada: caderno.avisosCopiaQuebrada - 1 };
+export function consumeBrokenCopyNotice(notebook) {
+  if (notebook.avisosCopiaQuebrada === undefined) return notebook;
+  if (notebook.avisosCopiaQuebrada > 0) {
+    return { ...notebook, avisosCopiaQuebrada: notebook.avisosCopiaQuebrada - 1 };
   }
-  const { avisosCopiaQuebrada: _removido, ...resto } = caderno;
-  return resto;
+  const { avisosCopiaQuebrada: _removed, ...rest } = notebook;
+  return rest;
 }
 
 /** Reabrir um Caderno completo íntegro encerra o aviso; `copiaQuebradaEm` fica como registro. */
-export function dismissBrokenCopyNotice(caderno) {
-  if (caderno.avisosCopiaQuebrada === undefined) return caderno;
-  const { avisosCopiaQuebrada: _removido, ...resto } = caderno;
-  return resto;
+export function dismissBrokenCopyNotice(notebook) {
+  if (notebook.avisosCopiaQuebrada === undefined) return notebook;
+  const { avisosCopiaQuebrada: _removed, ...rest } = notebook;
+  return rest;
 }
 
 /**
  * Campos opcionais da cópia quebrada e da recuperação (Prompt 11), validados e só presentes
  * quando existem. `recuperadoEm` marca um JSON refeito a partir das lições.
  */
-function validarCopiaQuebrada(dados) {
-  const resultado = {};
-  if (dados.recuperadoEm !== undefined) {
-    if (!lerDataTexto(dados.recuperadoEm)) falhar('data');
-    resultado.recuperadoEm = dados.recuperadoEm;
+function validateBrokenCopy(data) {
+  const result = {};
+  if (data.recuperadoEm !== undefined) {
+    if (!parseDateText(data.recuperadoEm)) fail('data');
+    result.recuperadoEm = data.recuperadoEm;
   }
-  if (dados.copiaQuebradaEm !== undefined) {
-    if (!lerDataTexto(dados.copiaQuebradaEm)) falhar('data');
-    resultado.copiaQuebradaEm = dados.copiaQuebradaEm;
+  if (data.copiaQuebradaEm !== undefined) {
+    if (!parseDateText(data.copiaQuebradaEm)) fail('data');
+    result.copiaQuebradaEm = data.copiaQuebradaEm;
   }
-  if (dados.avisosCopiaQuebrada !== undefined) {
-    const avisos = dados.avisosCopiaQuebrada;
+  if (data.avisosCopiaQuebrada !== undefined) {
+    const notices = data.avisosCopiaQuebrada;
     if (
-      !resultado.copiaQuebradaEm ||
-      !Number.isInteger(avisos) ||
-      avisos < 0 ||
-      avisos > BROKEN_COPY_NOTICES
+      !result.copiaQuebradaEm ||
+      !Number.isInteger(notices) ||
+      notices < 0 ||
+      notices > BROKEN_COPY_NOTICES
     ) {
-      falhar('corrompido');
+      fail('corrompido');
     }
-    resultado.avisosCopiaQuebrada = avisos;
+    result.avisosCopiaQuebrada = notices;
   }
-  return resultado;
+  return result;
 }
 
-function validarSessao(sessao, ids, base) {
-  if (!ehObjeto(sessao)) falhar('sessao');
-  if (typeof sessao.id !== 'string' || !sessao.id || ids.has(sessao.id)) falhar('sessao');
-  ids.add(sessao.id);
-  if (!TIPOS_VALIDOS.has(sessao.modo)) falhar('sessao');
-  if (typeof sessao.titulo !== 'string' || !sessao.titulo.trim()) falhar('sessao');
-  if (!lerDataTexto(sessao.dataCriacao) || !lerDataTexto(sessao.dataRevisao)) falhar('data');
-  if (typeof sessao.horaCriacao !== 'string' || !HORA_VALIDA.test(sessao.horaCriacao)) {
-    falhar('hora');
+function validateSession(session, ids, base) {
+  if (!isObject(session)) fail('sessao');
+  if (typeof session.id !== 'string' || !session.id || ids.has(session.id)) fail('sessao');
+  ids.add(session.id);
+  if (!VALID_TYPES.has(session.modo)) fail('sessao');
+  if (typeof session.titulo !== 'string' || !session.titulo.trim()) fail('sessao');
+  if (!parseDateText(session.dataCriacao) || !parseDateText(session.dataRevisao)) fail('data');
+  if (typeof session.horaCriacao !== 'string' || !VALID_TIME.test(session.horaCriacao)) {
+    fail('hora');
   }
-  exigirEtapa(sessao.etapaRevisao);
+  requireStep(session.etapaRevisao);
 
-  const bruto = sessao.conteudo;
-  if (!ehObjeto(bruto) || bruto.app !== APP.id || bruto.tipo !== sessao.modo) falhar('conteudo');
-  if (bruto.versao !== PACKAGE_VERSION) falhar('versao');
-  const conteudo = validatePackage(structuredClone(bruto));
-  if (!conteudo) falhar('conteudo');
-  if (baseLanguage(conteudo.idioma) !== base) falhar('idiomaLicao');
+  const raw = session.conteudo;
+  if (!isObject(raw) || raw.app !== APP.id || raw.tipo !== session.modo) fail('conteudo');
+  if (raw.versao !== PACKAGE_VERSION) fail('versao');
+  const content = validatePackage(structuredClone(raw));
+  if (!content) fail('conteudo');
+  if (baseLanguage(content.idioma) !== base) fail('idiomaLicao');
 
   return {
-    id: sessao.id,
-    modo: sessao.modo,
-    titulo: sessao.titulo.trim().slice(0, MAXIMO_TEXTO_CURTO),
-    dataCriacao: sessao.dataCriacao,
-    horaCriacao: sessao.horaCriacao,
-    dataRevisao: sessao.dataRevisao,
-    etapaRevisao: sessao.etapaRevisao,
-    conteudo: { ...conteudo, revisao: null },
+    id: session.id,
+    modo: session.modo,
+    titulo: session.titulo.trim().slice(0, MAX_SHORT_TEXT),
+    dataCriacao: session.dataCriacao,
+    horaCriacao: session.horaCriacao,
+    dataRevisao: session.dataRevisao,
+    etapaRevisao: session.etapaRevisao,
+    conteudo: { ...content, revisao: null },
   };
 }
 
@@ -416,56 +416,56 @@ function validarSessao(sessao, ids, base) {
  * Ordem: tamanho, JSON, identificação, versão, metadados, datas, histórico e sessões.
  * Qualquer falha recusa o Caderno inteiro, sem corrigir dados em silêncio.
  * @param {object|string} entrada
- * @throws {ErroCaderno}
+ * @throws {NotebookError}
  */
-export function validateNotebook(entrada) {
-  let dados = entrada;
-  if (typeof entrada === 'string') {
-    if (new TextEncoder().encode(entrada).length > MAX_NOTEBOOK_SIZE) falhar('grande');
+export function validateNotebook(input) {
+  let data = input;
+  if (typeof input === 'string') {
+    if (new TextEncoder().encode(input).length > MAX_NOTEBOOK_SIZE) fail('grande');
     try {
-      dados = JSON.parse(entrada);
+      data = JSON.parse(input);
     } catch {
-      falhar('json');
+      fail('json');
     }
   }
-  if (!ehObjeto(dados) || dados.app !== APP.id || dados.formato !== NOTEBOOK_FORMAT) {
-    falhar('outroArquivo');
+  if (!isObject(data) || data.app !== APP.id || data.formato !== NOTEBOOK_FORMAT) {
+    fail('outroArquivo');
   }
-  if (dados.versao !== NOTEBOOK_VERSION) falhar('versao');
-  if (!Number.isInteger(dados.versaoConteudo) || dados.versaoConteudo < 1) falhar('corrompido');
-  if (typeof dados.id !== 'string' || !VALID_NOTEBOOK_ID.test(dados.id)) falhar('corrompido');
-  const metadados = validarMetadados(dados);
-  if (!lerDataTexto(dados.dataCriacao) || !lerDataTexto(dados.dataAtualizacao)) {
-    falhar('data');
+  if (data.versao !== NOTEBOOK_VERSION) fail('versao');
+  if (!Number.isInteger(data.versaoConteudo) || data.versaoConteudo < 1) fail('corrompido');
+  if (typeof data.id !== 'string' || !VALID_NOTEBOOK_ID.test(data.id)) fail('corrompido');
+  const metadata = validateMetadata(data);
+  if (!parseDateText(data.dataCriacao) || !parseDateText(data.dataAtualizacao)) {
+    fail('data');
   }
-  if (dados.ultimaRevisao !== null && !lerDataTexto(dados.ultimaRevisao)) falhar('data');
-  const diasEstudo = validarDiasEstudo(dados.diasEstudo);
-  const copiaQuebrada = validarCopiaQuebrada(dados);
-  if (!Array.isArray(dados.sessoes)) falhar('corrompido');
-  if (!dados.sessoes.length) falhar('semSessoes');
-  if (dados.sessoes.length > MAX_LESSONS) falhar('muitasSessoes');
+  if (data.ultimaRevisao !== null && !parseDateText(data.ultimaRevisao)) fail('data');
+  const studyDays = validateStudyDays(data.diasEstudo);
+  const brokenCopy = validateBrokenCopy(data);
+  if (!Array.isArray(data.sessoes)) fail('corrompido');
+  if (!data.sessoes.length) fail('semSessoes');
+  if (data.sessoes.length > MAX_LESSONS) fail('muitasSessoes');
 
   const ids = new Set();
   return {
     app: APP.id,
     formato: NOTEBOOK_FORMAT,
     versao: NOTEBOOK_VERSION,
-    versaoConteudo: dados.versaoConteudo,
-    id: dados.id,
-    ...metadados,
-    dataCriacao: dados.dataCriacao,
-    dataAtualizacao: dados.dataAtualizacao,
-    ultimaRevisao: dados.ultimaRevisao,
-    diasEstudo,
-    ...copiaQuebrada,
-    sessoes: dados.sessoes.map((sessao) => validarSessao(sessao, ids, metadados.idioma)),
+    versaoConteudo: data.versaoConteudo,
+    id: data.id,
+    ...metadata,
+    dataCriacao: data.dataCriacao,
+    dataAtualizacao: data.dataAtualizacao,
+    ultimaRevisao: data.ultimaRevisao,
+    diasEstudo: studyDays,
+    ...brokenCopy,
+    sessoes: data.sessoes.map((session) => validateSession(session, ids, metadata.idioma)),
   };
 }
 
 /** JSON do Caderno validado, recusado se passar do limite do arquivo. */
-function jsonDentroDoLimite(caderno, espacos) {
-  const json = JSON.stringify(validateNotebook(caderno), null, espacos);
-  if (new TextEncoder().encode(json).length > MAX_NOTEBOOK_SIZE) falhar('grande');
+function jsonWithinLimit(notebook, spaces) {
+  const json = JSON.stringify(validateNotebook(notebook), null, spaces);
+  if (new TextEncoder().encode(json).length > MAX_NOTEBOOK_SIZE) fail('grande');
   return json;
 }
 
@@ -473,11 +473,11 @@ function jsonDentroDoLimite(caderno, espacos) {
  * Serializa o Caderno para download. Recusa um Caderno acima do limite, para que todo
  * arquivo gerado pelo app possa ser reaberto.
  */
-export function serializeNotebook(caderno) {
-  return jsonDentroDoLimite(caderno, 2);
+export function serializeNotebook(notebook) {
+  return jsonWithinLimit(notebook, 2);
 }
 
 /** JSON compacto do Caderno validado (até 20 MB), para a cópia embutida no PDF e no EPUB. */
-export function compactNotebookJson(caderno) {
-  return jsonDentroDoLimite(caderno);
+export function compactNotebookJson(notebook) {
+  return jsonWithinLimit(notebook);
 }

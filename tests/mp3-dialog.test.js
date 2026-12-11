@@ -3,12 +3,12 @@ import { openMp3Export } from '../js/ui/mp3Dialog.js';
 import { settings } from '../js/services/settings.js';
 
 beforeEach(() => {
-  settings._resetar();
+  settings._reset();
   document.body.innerHTML = '';
 });
 
 afterEach(() => {
-  document.querySelectorAll('dialog').forEach((dialogo) => dialogo.remove());
+  document.querySelectorAll('dialog').forEach((dialog) => dialog.remove());
 });
 
 describe('diálogo de exportação MP3', () => {
@@ -20,14 +20,14 @@ describe('diálogo de exportação MP3', () => {
       itens: ['Bom dia.'],
     });
 
-    const dialogo = document.querySelector('dialog');
-    expect(dialogo.querySelector('#mp3Titulo').textContent).toContain('Exportar áudio');
-    expect(dialogo.querySelector('#mp3Gerar').textContent).toBe('🎵 Gerar MP3');
-    expect(dialogo.textContent).toContain('A voz do MP3 fala apenas inglês');
-    expect(dialogo.querySelector('#mp3Repeticoes')).not.toBeNull();
-    expect(dialogo.querySelector('#mp3Pausa')).not.toBeNull();
-    expect(dialogo.querySelector('#mp3Numerar')).not.toBeNull();
-    expect(dialogo.querySelector('#mp3Aleatorio').checked).toBe(true);
+    const dialog = document.querySelector('dialog');
+    expect(dialog.querySelector('#mp3Titulo').textContent).toContain('Exportar áudio');
+    expect(dialog.querySelector('#mp3Gerar').textContent).toBe('🎵 Gerar MP3');
+    expect(dialog.textContent).toContain('A voz do MP3 fala apenas inglês');
+    expect(dialog.querySelector('#mp3Repeticoes')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Pausa')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Numerar')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Aleatorio').checked).toBe(true);
   });
 
   test('apresenta o kit e os controles de velocidade para texto em inglês', () => {
@@ -40,19 +40,19 @@ describe('diálogo de exportação MP3', () => {
       },
       {
         kit: {
-          nomeBase: 'texto_reading_2026-10-18_09h05',
-          gerarArquivo: async () => ({}),
+          baseName: 'texto_reading_2026-10-18_09h05',
+          generateFile: async () => ({}),
         },
       }
     );
 
-    const dialogo = document.querySelector('dialog');
-    expect(dialogo.querySelector('#mp3Titulo').textContent).toContain('Kit de estudo');
-    expect(dialogo.querySelector('#mp3Gerar').textContent).toBe('📦 Gerar kit');
-    expect(dialogo.textContent).toContain('PDF na hora e, em seguida, o MP3');
-    expect(dialogo.textContent).not.toContain('A voz do MP3 fala apenas inglês');
-    expect(dialogo.querySelector('#mp3Velocidade')).not.toBeNull();
-    expect(dialogo.querySelector('#mp3Repeticoes')).toBeNull();
+    const dialog = document.querySelector('dialog');
+    expect(dialog.querySelector('#mp3Titulo').textContent).toContain('Kit de estudo');
+    expect(dialog.querySelector('#mp3Gerar').textContent).toBe('📦 Gerar kit');
+    expect(dialog.textContent).toContain('PDF na hora e, em seguida, o MP3');
+    expect(dialog.textContent).not.toContain('A voz do MP3 fala apenas inglês');
+    expect(dialog.querySelector('#mp3Velocidade')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Repeticoes')).toBeNull();
   });
 
   test('apresenta o kit EPUB + MP3 com os textos do EPUB', () => {
@@ -60,19 +60,19 @@ describe('diálogo de exportação MP3', () => {
       { tipo: 'frases', titulo: 'Trip', idioma: 'en-US', itens: ['Hello.'] },
       {
         kit: {
-          nomeBase: 'frases_trip_2026-12-03_10h00',
+          baseName: 'frases_trip_2026-12-03_10h00',
           formato: 'EPUB',
-          gerarArquivo: async () => ({}),
+          generateFile: async () => ({}),
         },
       }
     );
 
-    const dialogo = document.querySelector('dialog');
-    expect(dialogo.querySelector('#mp3Titulo').textContent).toBe('📦 Kit de estudo (EPUB + MP3)');
-    expect(dialogo.textContent).toContain(
+    const dialog = document.querySelector('dialog');
+    expect(dialog.querySelector('#mp3Titulo').textContent).toBe('📦 Kit de estudo (EPUB + MP3)');
+    expect(dialog.textContent).toContain(
       'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome frases_trip_2026-12-03_10h00'
     );
-    expect(dialogo.textContent).not.toContain('PDF');
+    expect(dialog.textContent).not.toContain('PDF');
   });
 
   test('oferece uma voz para cada pessoa e velocidade ajustável em diálogos', () => {
@@ -83,16 +83,16 @@ describe('diálogo de exportação MP3', () => {
       texto: 'Anna: Good morning.\nBen: Hello.',
     });
 
-    const dialogo = document.querySelector('dialog');
-    expect(dialogo.querySelector('#mp3Voz')).not.toBeNull();
-    expect(dialogo.querySelector('#mp3Voz2')).not.toBeNull();
-    expect(dialogo.querySelector('#mp3Velocidade')).not.toBeNull();
+    const dialog = document.querySelector('dialog');
+    expect(dialog.querySelector('#mp3Voz')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Voz2')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Velocidade')).not.toBeNull();
   });
 
   test('usa aviso genérico para idiomas desconhecidos e chama showModal quando disponível', () => {
-    const showModalAnterior = HTMLDialogElement.prototype.showModal;
-    const mostrar = vi.fn();
-    HTMLDialogElement.prototype.showModal = mostrar;
+    const previousShowModal = HTMLDialogElement.prototype.showModal;
+    const show = vi.fn();
+    HTMLDialogElement.prototype.showModal = show;
     try {
       openMp3Export({
         tipo: 'palavras',
@@ -100,12 +100,12 @@ describe('diálogo de exportação MP3', () => {
         itens: ['word'],
       });
 
-      expect(mostrar).toHaveBeenCalledOnce();
+      expect(show).toHaveBeenCalledOnce();
       expect(document.querySelector('dialog').textContent).toContain(
         'em outro idioma a pronúncia sairá com sotaque inglês'
       );
     } finally {
-      if (showModalAnterior) HTMLDialogElement.prototype.showModal = showModalAnterior;
+      if (previousShowModal) HTMLDialogElement.prototype.showModal = previousShowModal;
       else delete HTMLDialogElement.prototype.showModal;
     }
   });

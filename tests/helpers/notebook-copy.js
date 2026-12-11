@@ -5,13 +5,13 @@
 import { deflateSync } from 'fflate';
 import { NOTEBOOK_MODES, prepareNotebookCopy } from '../../js/study/notebook-copy.js';
 
-export const fullPdfCopy = (caderno, hoje = new Date()) =>
-  prepareNotebookCopy(caderno, {
-    modo: NOTEBOOK_MODES.COMPLETO,
+export const fullPdfCopy = (notebook, today = new Date()) =>
+  prepareNotebookCopy(notebook, {
+    modo: NOTEBOOK_MODES.FULL,
     formato: 'pdf',
-    hoje,
+    hoje: today,
     deflateSync,
   });
 
-export const fullEpubCopy = (caderno, hoje = new Date()) =>
-  prepareNotebookCopy(caderno, { modo: NOTEBOOK_MODES.COMPLETO, formato: 'epub', hoje });
+export const fullEpubCopy = (notebook, today = new Date()) =>
+  prepareNotebookCopy(notebook, { modo: NOTEBOOK_MODES.FULL, formato: 'epub', hoje: today });

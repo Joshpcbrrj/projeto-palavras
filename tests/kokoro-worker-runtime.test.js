@@ -2,7 +2,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { startKokoroWorker } from '../js/audio/export/kokoro-worker-runtime.js';
 
-function criarWorkerFake(KokoroTTS) {
+function createFakeWorker(KokoroTTS) {
   const scope = { onmessage: null, postMessage: vi.fn() };
   startKokoroWorker(scope, KokoroTTS);
   return scope;
@@ -15,23 +15,23 @@ describe('protocolo do worker Kokoro', () => {
       generate: vi.fn().mockResolvedValue({ audio: pcm, sampling_rate: 24000 }),
     };
     const KokoroTTS = {
-      from_pretrained: vi.fn(async (_modelo, opcoes) => {
-        opcoes.progress_callback({
+      from_pretrained: vi.fn(async (_model, options) => {
+        options.progress_callback({
           status: 'progress',
           file: 'model.onnx',
           loaded: 25,
           total: 100,
         });
-        opcoes.progress_callback({ status: 'ready' });
+        options.progress_callback({ status: 'ready' });
         return tts;
       }),
     };
-    const scope = criarWorkerFake(KokoroTTS);
+    const scope = createFakeWorker(KokoroTTS);
 
-    await scope.onmessage({ data: { tipo: 'carregar', id: 1, dispositivo: 'wasm' } });
-    await scope.onmessage({ data: { tipo: 'carregar', id: 2, dispositivo: 'wasm' } });
+    await scope.onmessage({ data: { tipo: 'carregar', id: 1, device: 'wasm' } });
+    await scope.onmessage({ data: { tipo: 'carregar', id: 2, device: 'wasm' } });
     await scope.onmessage({
-      data: { tipo: 'gerar', id: 3, texto: 'Hello', voz: 'af_heart', velocidade: 0.8 },
+      data: { tipo: 'gerar', id: 3, texto: 'Hello', voice: 'af_heart', velocidade: 0.8 },
     });
 
     expect(KokoroTTS.from_pretrained).toHaveBeenCalledOnce();
@@ -39,13 +39,13 @@ describe('protocolo do worker Kokoro', () => {
       'onnx-community/Kokoro-82M-v1.0-ONNX',
       expect.objectContaining({ dtype: 'q8', device: 'wasm' })
     );
-    expect(scope.postMessage.mock.calls.map(([mensagem]) => mensagem.tipo)).toEqual([
+    expect(scope.postMessage.mock.calls.map(([message]) => message.tipo)).toEqual([
       'progresso',
       'pronto',
       'pronto',
       'audio',
     ]);
-    expect(scope.postMessage).toHaveBeenCalledWith({ tipo: 'audio', id: 3, pcm, taxa: 24000 }, [
+    expect(scope.postMessage).toHaveBeenCalledWith({ tipo: 'audio', id: 3, pcm, rate: 24000 }, [
       pcm.buffer,
     ]);
     expect(tts.generate).toHaveBeenCalledWith('Hello', { voice: 'af_heart', speed: 0.8 });
@@ -57,8 +57,8 @@ describe('protocolo do worker Kokoro', () => {
     const KokoroTTS = {
       from_pretrained: vi.fn().mockResolvedValue(tts),
     };
-    const scope = criarWorkerFake(KokoroTTS);
-    await scope.onmessage({ data: { tipo: 'carregar', id: 4, dispositivo: 'webgpu' } });
+    const scope = createFakeWorker(KokoroTTS);
+    await scope.onmessage({ data: { tipo: 'carregar', id: 4, device: 'webgpu' } });
     await scope.onmessage({ data: { tipo: 'gerar', id: 5, texto: 'Hi' } });
 
     expect(KokoroTTS.from_pretrained).toHaveBeenCalledWith(
@@ -72,27 +72,27 @@ describe('protocolo do worker Kokoro', () => {
     const KokoroTTS = {
       from_pretrained: vi.fn().mockRejectedValue(new Error('modelo indisponível')),
     };
-    const scope = criarWorkerFake(KokoroTTS);
-    await scope.onmessage({ data: { tipo: 'carregar', id: 6, dispositivo: 'wasm' } });
+    const scope = createFakeWorker(KokoroTTS);
+    await scope.onmessage({ data: { tipo: 'carregar', id: 6, device: 'wasm' } });
     expect(scope.postMessage).toHaveBeenLastCalledWith({
       tipo: 'erro',
       id: 6,
-      mensagem: 'modelo indisponível',
+      message: 'modelo indisponível',
     });
 
-    const outraScope = criarWorkerFake({
+    const otherScope = createFakeWorker({
       from_pretrained: vi.fn().mockResolvedValue({
         generate: vi.fn().mockRejectedValue('falha textual'),
       }),
     });
-    await outraScope.onmessage({ data: { tipo: 'carregar', id: 7, dispositivo: 'wasm' } });
-    await outraScope.onmessage({ data: { tipo: 'gerar', id: 8, texto: 'Hi' } });
-    expect(outraScope.postMessage).toHaveBeenLastCalledWith({
+    await otherScope.onmessage({ data: { tipo: 'carregar', id: 7, device: 'wasm' } });
+    await otherScope.onmessage({ data: { tipo: 'gerar', id: 8, texto: 'Hi' } });
+    expect(otherScope.postMessage).toHaveBeenLastCalledWith({
       tipo: 'erro',
       id: 8,
-      mensagem: 'falha textual',
+      message: 'falha textual',
     });
-    await outraScope.onmessage({ data: { tipo: 'ignorado', id: 9 } });
-    expect(outraScope.postMessage).toHaveBeenCalledTimes(2);
+    await otherScope.onmessage({ data: { tipo: 'ignorado', id: 9 } });
+    expect(otherScope.postMessage).toHaveBeenCalledTimes(2);
   });
 });

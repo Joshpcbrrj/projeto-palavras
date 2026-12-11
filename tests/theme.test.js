@@ -5,7 +5,7 @@ import { settings } from '../js/services/settings.js';
 let mediaQuery;
 
 beforeEach(() => {
-  settings._resetar();
+  settings._reset();
   document.body.innerHTML = '<meta name="theme-color" content=""><button id="btnTema"></button>';
   mediaQuery = {
     matches: true,
@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  settings._resetar();
+  settings._reset();
   vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
@@ -28,11 +28,11 @@ describe('tema visual', () => {
     expect(currentTheme()).toBe('dark');
     initTheme();
 
-    const botao = document.getElementById('btnTema');
+    const button = document.getElementById('btnTema');
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(document.querySelector('meta[name="theme-color"]').content).toBe('#0f172a');
-    expect(botao.getAttribute('aria-pressed')).toBe('true');
-    expect(botao.getAttribute('aria-label')).toBe('Ativar modo claro');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.getAttribute('aria-label')).toBe('Ativar modo claro');
 
     mediaQuery.addEventListener.mock.calls[0][1]();
     expect(document.documentElement.dataset.theme).toBe('dark');

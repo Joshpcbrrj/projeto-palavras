@@ -2,20 +2,20 @@
  * Monta uma tela e a registra para ser desmontada no fim do teste (`tests/setup.js`). Uma
  * tela esquecida montada continuaria ouvindo eventos globais, como `idioma-interface-alterado`.
  */
-const montadas = new Set();
+const built = new Set();
 
-export function mountScreen(tela, raiz) {
-  const desmontar = tela.desmontar?.bind(tela);
-  tela.desmontar = () => {
-    if (!montadas.delete(tela)) return;
-    desmontar?.();
+export function mountScreen(screen, root) {
+  const unmount = screen.unmount?.bind(screen);
+  screen.unmount = () => {
+    if (!built.delete(screen)) return;
+    unmount?.();
   };
-  montadas.add(tela);
-  tela.montar(raiz);
-  return tela;
+  built.add(screen);
+  screen.build(root);
+  return screen;
 }
 
 /** Desmonta as telas que o teste deixou montadas. */
 export function unmountScreens() {
-  for (const tela of [...montadas]) tela.desmontar();
+  for (const screen of [...built]) screen.unmount();
 }

@@ -16,58 +16,58 @@ import {
   validateNotebook,
 } from '../js/study/notebook.js';
 
-const HOJE = new Date(2026, 11, 3, 15, 30);
-const AMANHA = new Date(2026, 11, 4, 9, 0);
+const TODAY = new Date(2026, 11, 3, 15, 30);
+const TOMORROW = new Date(2026, 11, 4, 9, 0);
 
-const metadados = { titulo: 'Inglês básico', idioma: 'en-US' };
-const sessaoPalavras = {
+const metadata = { titulo: 'Inglês básico', idioma: 'en-US' };
+const wordsSession = {
   conteudo: {
-    tipo: TYPES.PALAVRAS,
+    tipo: TYPES.WORDS,
     titulo: 'Viagem',
     idioma: 'en-US',
     itens: ['ticket', 'station', 'train'],
     progresso: [{ nivel: 'forte' }, { nivel: 'fraca' }, null],
   },
 };
-const sessaoFrases = {
+const sentencesSession = {
   titulo: 'No hotel',
   conteudo: {
-    tipo: TYPES.FRASES,
+    tipo: TYPES.SENTENCES,
     idioma: 'en-US',
     itens: ['Good morning.', 'Where is my room?'],
   },
 };
-const sessaoTexto = {
+const textSession = {
   conteudo: {
-    tipo: TYPES.TEXTO,
+    tipo: TYPES.TEXT,
     idioma: 'en-US',
     texto: 'The train left early. Everyone was surprised.',
   },
 };
 
-const novo = () => createNotebook(metadados, sessaoPalavras, { hoje: HOJE });
+const newOne = () => createNotebook(metadata, wordsSession, { hoje: TODAY });
 
-function esperarErro(funcao, chave) {
-  let erro;
+function expectError(fn, key) {
+  let error;
   try {
-    funcao();
+    fn();
   } catch (e) {
-    erro = e;
+    error = e;
   }
-  expect(erro).toBeInstanceOf(NotebookError);
-  expect(erro.message).toBe(NOTEBOOK_MESSAGES[chave]);
+  expect(error).toBeInstanceOf(NotebookError);
+  expect(error.message).toBe(NOTEBOOK_MESSAGES[key]);
 }
 
-function alterado(mudar) {
-  const caderno = structuredClone(novo());
-  mudar(caderno);
-  return caderno;
+function changed(change) {
+  const notebook = structuredClone(newOne());
+  change(notebook);
+  return notebook;
 }
 
-describe('criarNovoCaderno', () => {
+describe('createNotebook', () => {
   test('cria metadados e a primeira sessão com revisão em 1 dia', () => {
-    const caderno = novo();
-    expect(caderno).toMatchObject({
+    const notebook = newOne();
+    expect(notebook).toMatchObject({
       app: APP.id,
       formato: NOTEBOOK_FORMAT,
       versao: NOTEBOOK_VERSION,
@@ -79,10 +79,10 @@ describe('criarNovoCaderno', () => {
       ultimaRevisao: null,
       diasEstudo: ['2026-12-03'],
     });
-    expect(caderno.id).toEqual(expect.any(String));
-    expect(caderno.sessoes).toHaveLength(1);
-    expect(caderno.sessoes[0]).toMatchObject({
-      modo: TYPES.PALAVRAS,
+    expect(notebook.id).toEqual(expect.any(String));
+    expect(notebook.sessoes).toHaveLength(1);
+    expect(notebook.sessoes[0]).toMatchObject({
+      modo: TYPES.WORDS,
       titulo: 'Viagem',
       dataCriacao: '2026-12-03',
       horaCriacao: '15:30',
@@ -92,209 +92,212 @@ describe('criarNovoCaderno', () => {
   });
 
   test('a hora de criação da lição é a hora local, com dois dígitos', () => {
-    const cedo = createNotebook(metadados, sessaoPalavras, { hoje: new Date(2026, 0, 5, 7, 4) });
-    expect(cedo.sessoes[0].horaCriacao).toBe('07:04');
-    const meiaNoite = createNotebook(metadados, sessaoPalavras, {
+    const early = createNotebook(metadata, wordsSession, { hoje: new Date(2026, 0, 5, 7, 4) });
+    expect(early.sessoes[0].horaCriacao).toBe('07:04');
+    const midnight = createNotebook(metadata, wordsSession, {
       hoje: new Date(2026, 0, 5, 0, 0),
     });
-    expect(meiaNoite.sessoes[0].horaCriacao).toBe('00:00');
+    expect(midnight.sessoes[0].horaCriacao).toBe('00:00');
   });
 
   test('recusa uma data de hoje inválida', () => {
-    esperarErro(() => createNotebook(metadados, sessaoPalavras, { hoje: new Date('x') }), 'data');
+    expectError(() => createNotebook(metadata, wordsSession, { hoje: new Date('x') }), 'data');
   });
 
   test('o conteúdo usa o pacote do PDF, com progresso por item e sem revisão própria', () => {
-    const { conteudo } = novo().sessoes[0];
-    expect(conteudo.app).toBe(APP.id);
-    expect(conteudo.itens).toEqual(['ticket', 'station', 'train']);
-    expect(conteudo.progresso.map((p) => p?.nivel ?? null)).toEqual(['forte', 'fraca', null]);
-    expect(conteudo.revisao).toBeNull();
+    const { conteudo: content } = newOne().sessoes[0];
+    expect(content.app).toBe(APP.id);
+    expect(content.itens).toEqual(['ticket', 'station', 'train']);
+    expect(content.progresso.map((p) => p?.nivel ?? null)).toEqual(['forte', 'fraca', null]);
+    expect(content.revisao).toBeNull();
   });
 
   test('criador e imagem de capa são opcionais', () => {
-    expect(novo()).not.toHaveProperty('criador');
-    expect(novo()).not.toHaveProperty('imagemCapa');
-    const capa = 'data:image/png;base64,iVBORw0KGgo=';
-    const caderno = createNotebook(
-      { ...metadados, criador: '  Ana  ', imagemCapa: capa },
-      sessaoPalavras
+    expect(newOne()).not.toHaveProperty('criador');
+    expect(newOne()).not.toHaveProperty('imagemCapa');
+    const cover = 'data:image/png;base64,iVBORw0KGgo=';
+    const notebook = createNotebook(
+      { ...metadata, criador: '  Ana  ', imagemCapa: cover },
+      wordsSession
     );
-    expect(caderno.criador).toBe('Ana');
-    expect(caderno.imagemCapa).toBe(capa);
+    expect(notebook.criador).toBe('Ana');
+    expect(notebook.imagemCapa).toBe(cover);
   });
 
   test('aceita frases e texto, usando o título da sessão quando informado', () => {
-    expect(createNotebook(metadados, sessaoFrases).sessoes[0]).toMatchObject({
-      modo: TYPES.FRASES,
+    expect(createNotebook(metadata, sentencesSession).sessoes[0]).toMatchObject({
+      modo: TYPES.SENTENCES,
       titulo: 'No hotel',
     });
-    expect(createNotebook(metadados, sessaoTexto).sessoes[0].modo).toBe(TYPES.TEXTO);
+    expect(createNotebook(metadata, textSession).sessoes[0].modo).toBe(TYPES.TEXT);
   });
 
   test('erros claros nos metadados e no conteúdo', () => {
-    esperarErro(() => createNotebook(null, sessaoPalavras), 'titulo');
-    esperarErro(() => createNotebook({ ...metadados, titulo: '  ' }, sessaoPalavras), 'titulo');
-    esperarErro(() => createNotebook({ ...metadados, idioma: 'xx' }, sessaoPalavras), 'idioma');
-    esperarErro(() => createNotebook({ ...metadados, criador: 5 }, sessaoPalavras), 'corrompido');
-    for (const imagemCapa of [
+    expectError(() => createNotebook(null, wordsSession), 'titulo');
+    expectError(() => createNotebook({ ...metadata, titulo: '  ' }, wordsSession), 'titulo');
+    expectError(() => createNotebook({ ...metadata, idioma: 'xx' }, wordsSession), 'idioma');
+    expectError(() => createNotebook({ ...metadata, criador: 5 }, wordsSession), 'corrompido');
+    for (const coverImage of [
       'https://exemplo.com/capa.png',
       'data:image/svg+xml;base64,AA==',
       7,
     ]) {
-      esperarErro(() => createNotebook({ ...metadados, imagemCapa }, sessaoPalavras), 'capa');
+      expectError(
+        () => createNotebook({ ...metadata, imagemCapa: coverImage }, wordsSession),
+        'capa'
+      );
     }
-    esperarErro(() => createNotebook(metadados, null), 'conteudo');
-    esperarErro(() => createNotebook(metadados, {}), 'conteudo');
-    esperarErro(
-      () => createNotebook(metadados, { conteudo: { tipo: TYPES.PALAVRAS, itens: [] } }),
+    expectError(() => createNotebook(metadata, null), 'conteudo');
+    expectError(() => createNotebook(metadata, {}), 'conteudo');
+    expectError(
+      () => createNotebook(metadata, { conteudo: { tipo: TYPES.WORDS, itens: [] } }),
       'conteudo'
     );
   });
 
   test('não modifica os objetos recebidos', () => {
-    const meta = structuredClone(metadados);
-    const sessao = structuredClone(sessaoPalavras);
-    createNotebook(meta, sessao);
-    expect(meta).toEqual(metadados);
-    expect(sessao).toEqual(sessaoPalavras);
+    const meta = structuredClone(metadata);
+    const session = structuredClone(wordsSession);
+    createNotebook(meta, session);
+    expect(meta).toEqual(metadata);
+    expect(session).toEqual(wordsSession);
   });
 });
 
-describe('incrementarSessao', () => {
+describe('appendLesson', () => {
   test('acrescenta a sessão no fim e preserva as anteriores', () => {
-    const original = novo();
-    const novoCaderno = appendLesson(original, sessaoFrases, { hoje: AMANHA });
-    expect(novoCaderno.sessoes).toHaveLength(2);
-    expect(novoCaderno.sessoes[0]).toEqual(original.sessoes[0]);
-    expect(novoCaderno.sessoes[1]).toMatchObject({
-      modo: TYPES.FRASES,
+    const original = newOne();
+    const newNotebook = appendLesson(original, sentencesSession, { hoje: TOMORROW });
+    expect(newNotebook.sessoes).toHaveLength(2);
+    expect(newNotebook.sessoes[0]).toEqual(original.sessoes[0]);
+    expect(newNotebook.sessoes[1]).toMatchObject({
+      modo: TYPES.SENTENCES,
       dataCriacao: '2026-12-04',
       horaCriacao: '09:00',
       dataRevisao: '2026-12-05',
       etapaRevisao: 0,
     });
-    expect(novoCaderno.id).toBe(original.id);
-    expect(novoCaderno.dataCriacao).toBe('2026-12-03');
+    expect(newNotebook.id).toBe(original.id);
+    expect(newNotebook.dataCriacao).toBe('2026-12-03');
   });
 
   test('soma 1 em versaoConteudo e atualiza dataAtualizacao', () => {
-    let caderno = novo();
-    caderno = appendLesson(caderno, sessaoFrases, { hoje: AMANHA });
-    caderno = appendLesson(caderno, sessaoTexto, { hoje: new Date(2027, 0, 2) });
-    expect(caderno.versaoConteudo).toBe(3);
-    expect(caderno.dataAtualizacao).toBe('2027-01-02');
+    let notebook = newOne();
+    notebook = appendLesson(notebook, sentencesSession, { hoje: TOMORROW });
+    notebook = appendLesson(notebook, textSession, { hoje: new Date(2027, 0, 2) });
+    expect(notebook.versaoConteudo).toBe(3);
+    expect(notebook.dataAtualizacao).toBe('2027-01-02');
   });
 
   test('registra o dia como dia de estudo, sem repetir', () => {
-    let caderno = appendLesson(novo(), sessaoFrases, { hoje: AMANHA });
-    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-04']);
-    caderno = appendLesson(caderno, sessaoTexto, { hoje: new Date(2026, 11, 4, 22, 0) });
-    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-04']);
-    expect(caderno.sessoes[2].horaCriacao).toBe('22:00');
-    expect(caderno.ultimaRevisao).toBeNull();
+    let notebook = appendLesson(newOne(), sentencesSession, { hoje: TOMORROW });
+    expect(notebook.diasEstudo).toEqual(['2026-12-03', '2026-12-04']);
+    notebook = appendLesson(notebook, textSession, { hoje: new Date(2026, 11, 4, 22, 0) });
+    expect(notebook.diasEstudo).toEqual(['2026-12-03', '2026-12-04']);
+    expect(notebook.sessoes[2].horaCriacao).toBe('22:00');
+    expect(notebook.ultimaRevisao).toBeNull();
   });
 
   test('identificadores únicos em todas as sessões', () => {
-    let caderno = novo();
-    for (let i = 0; i < 20; i++) caderno = appendLesson(caderno, sessaoFrases);
-    expect(new Set(caderno.sessoes.map((s) => s.id)).size).toBe(21);
+    let notebook = newOne();
+    for (let i = 0; i < 20; i++) notebook = appendLesson(notebook, sentencesSession);
+    expect(new Set(notebook.sessoes.map((s) => s.id)).size).toBe(21);
   });
 
   test('não modifica o Caderno nem a sessão recebidos', () => {
-    const original = novo();
-    const copia = structuredClone(original);
-    const sessao = structuredClone(sessaoFrases);
-    appendLesson(original, sessao);
-    expect(original).toEqual(copia);
-    expect(sessao).toEqual(sessaoFrases);
+    const original = newOne();
+    const copy = structuredClone(original);
+    const session = structuredClone(sentencesSession);
+    appendLesson(original, session);
+    expect(original).toEqual(copy);
+    expect(session).toEqual(sentencesSession);
   });
 
   test('recusa Caderno inválido, conteúdo vazio e limite de sessões', () => {
-    esperarErro(() => appendLesson({}, sessaoFrases), 'outroArquivo');
-    esperarErro(() => appendLesson(novo(), {}), 'conteudo');
-    const cheio = novo();
-    cheio.sessoes = Array.from({ length: MAX_LESSONS }, (_, i) => ({
-      ...cheio.sessoes[0],
+    expectError(() => appendLesson({}, sentencesSession), 'outroArquivo');
+    expectError(() => appendLesson(newOne(), {}), 'conteudo');
+    const full = newOne();
+    full.sessoes = Array.from({ length: MAX_LESSONS }, (_, i) => ({
+      ...full.sessoes[0],
       id: `s${i}`,
     }));
-    esperarErro(() => appendLesson(cheio, sessaoFrases), 'muitasSessoes');
+    expectError(() => appendLesson(full, sentencesSession), 'muitasSessoes');
   });
 });
 
-describe('registrarDiaEstudo', () => {
+describe('recordStudyDay', () => {
   test('acrescenta o dia sem mudar versão, atualização nem lições', () => {
-    const original = novo();
-    const caderno = recordStudyDay(original, { hoje: new Date(2026, 11, 6) });
-    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-06']);
-    expect(caderno.versaoConteudo).toBe(1);
-    expect(caderno.dataAtualizacao).toBe('2026-12-03');
-    expect(caderno.sessoes).toEqual(original.sessoes);
+    const original = newOne();
+    const notebook = recordStudyDay(original, { hoje: new Date(2026, 11, 6) });
+    expect(notebook.diasEstudo).toEqual(['2026-12-03', '2026-12-06']);
+    expect(notebook.versaoConteudo).toBe(1);
+    expect(notebook.dataAtualizacao).toBe('2026-12-03');
+    expect(notebook.sessoes).toEqual(original.sessoes);
   });
 
   test('o mesmo dia não se repete', () => {
-    const caderno = recordStudyDay(novo(), { hoje: new Date(2026, 11, 3, 23, 59) });
-    expect(caderno.diasEstudo).toEqual(['2026-12-03']);
+    const notebook = recordStudyDay(newOne(), { hoje: new Date(2026, 11, 3, 23, 59) });
+    expect(notebook.diasEstudo).toEqual(['2026-12-03']);
   });
 
   test('um dia anterior ao último entra na ordem', () => {
-    let caderno = recordStudyDay(novo(), { hoje: new Date(2026, 11, 10) });
-    caderno = recordStudyDay(caderno, { hoje: new Date(2026, 11, 5) });
-    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-05', '2026-12-10']);
+    let notebook = recordStudyDay(newOne(), { hoje: new Date(2026, 11, 10) });
+    notebook = recordStudyDay(notebook, { hoje: new Date(2026, 11, 5) });
+    expect(notebook.diasEstudo).toEqual(['2026-12-03', '2026-12-05', '2026-12-10']);
   });
 
   test('virada de mês e de ano', () => {
-    let caderno = recordStudyDay(novo(), { hoje: new Date(2026, 11, 31) });
-    caderno = recordStudyDay(caderno, { hoje: new Date(2027, 0, 1) });
-    expect(caderno.diasEstudo).toEqual(['2026-12-03', '2026-12-31', '2027-01-01']);
+    let notebook = recordStudyDay(newOne(), { hoje: new Date(2026, 11, 31) });
+    notebook = recordStudyDay(notebook, { hoje: new Date(2027, 0, 1) });
+    expect(notebook.diasEstudo).toEqual(['2026-12-03', '2026-12-31', '2027-01-01']);
   });
 
   test('no limite, o dia mais antigo sai', () => {
-    const cheio = novo();
-    const inicio = new Date(2010, 0, 1);
-    cheio.diasEstudo = Array.from({ length: MAX_STUDY_DAYS }, (_, i) => {
-      const dia = new Date(inicio);
-      dia.setDate(dia.getDate() + i);
-      return `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
+    const full = newOne();
+    const start = new Date(2010, 0, 1);
+    full.diasEstudo = Array.from({ length: MAX_STUDY_DAYS }, (_, i) => {
+      const day = new Date(start);
+      day.setDate(day.getDate() + i);
+      return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
     });
-    const caderno = recordStudyDay(cheio, { hoje: new Date(2030, 0, 1) });
-    expect(caderno.diasEstudo).toHaveLength(MAX_STUDY_DAYS);
-    expect(caderno.diasEstudo[0]).toBe(cheio.diasEstudo[1]);
-    expect(caderno.diasEstudo.at(-1)).toBe('2030-01-01');
+    const notebook = recordStudyDay(full, { hoje: new Date(2030, 0, 1) });
+    expect(notebook.diasEstudo).toHaveLength(MAX_STUDY_DAYS);
+    expect(notebook.diasEstudo[0]).toBe(full.diasEstudo[1]);
+    expect(notebook.diasEstudo.at(-1)).toBe('2030-01-01');
   });
 
   test('não modifica o Caderno recebido e recusa entradas inválidas', () => {
-    const original = novo();
-    const copia = structuredClone(original);
-    recordStudyDay(original, { hoje: AMANHA });
-    expect(original).toEqual(copia);
-    esperarErro(() => recordStudyDay({}, { hoje: AMANHA }), 'outroArquivo');
-    esperarErro(() => recordStudyDay(original, { hoje: new Date('x') }), 'data');
+    const original = newOne();
+    const copy = structuredClone(original);
+    recordStudyDay(original, { hoje: TOMORROW });
+    expect(original).toEqual(copy);
+    expectError(() => recordStudyDay({}, { hoje: TOMORROW }), 'outroArquivo');
+    expectError(() => recordStudyDay(original, { hoje: new Date('x') }), 'data');
   });
 });
 
-describe('calcularProximaRevisao', () => {
+describe('computeNextReview', () => {
   test('cada acerto avança uma etapa da escada', () => {
-    const esperado = ['2026-12-06', '2026-12-10', '2026-12-17', '2027-01-02', '2027-02-01'];
-    for (let etapa = 0; etapa < REVIEW_STEPS.length - 1; etapa++) {
-      expect(computeNextReview(etapa, true, '2026-12-03')).toEqual({
-        etapaRevisao: etapa + 1,
-        dataRevisao: esperado[etapa],
+    const expected = ['2026-12-06', '2026-12-10', '2026-12-17', '2027-01-02', '2027-02-01'];
+    for (let step = 0; step < REVIEW_STEPS.length - 1; step++) {
+      expect(computeNextReview(step, true, '2026-12-03')).toEqual({
+        etapaRevisao: step + 1,
+        dataRevisao: expected[step],
       });
     }
   });
 
   test('na última etapa, o acerto permanece no último intervalo', () => {
-    const ultima = REVIEW_STEPS.length - 1;
-    expect(computeNextReview(ultima, true, '2026-12-03')).toEqual({
-      etapaRevisao: ultima,
+    const last = REVIEW_STEPS.length - 1;
+    expect(computeNextReview(last, true, '2026-12-03')).toEqual({
+      etapaRevisao: last,
       dataRevisao: '2027-02-01',
     });
   });
 
   test('erro em qualquer etapa volta para a etapa 0, com revisão em 1 dia', () => {
-    REVIEW_STEPS.forEach((_, etapa) => {
-      expect(computeNextReview(etapa, false, '2026-12-03')).toEqual({
+    REVIEW_STEPS.forEach((_, step) => {
+      expect(computeNextReview(step, false, '2026-12-03')).toEqual({
         etapaRevisao: 0,
         dataRevisao: '2026-12-04',
       });
@@ -319,66 +322,66 @@ describe('calcularProximaRevisao', () => {
 
   test('datas inválidas', () => {
     for (const data of ['2026-02-30', '2026-13-01', '03/12/2026', '2026-1-1', '', null, 5]) {
-      esperarErro(() => computeNextReview(0, true, data), 'data');
+      expectError(() => computeNextReview(0, true, data), 'data');
     }
-    esperarErro(() => computeNextReview(0, true, new Date('x')), 'data');
+    expectError(() => computeNextReview(0, true, new Date('x')), 'data');
   });
 
   test('etapas inválidas e acerto que não é booleano', () => {
-    for (const etapa of [-1, REVIEW_STEPS.length, 1.5, '1', null]) {
-      esperarErro(() => computeNextReview(etapa, true, '2026-12-03'), 'etapa');
+    for (const step of [-1, REVIEW_STEPS.length, 1.5, '1', null]) {
+      expectError(() => computeNextReview(step, true, '2026-12-03'), 'etapa');
     }
-    esperarErro(() => computeNextReview(0, 'sim', '2026-12-03'), 'acertou');
+    expectError(() => computeNextReview(0, 'sim', '2026-12-03'), 'acertou');
   });
 });
 
-describe('validarCaderno', () => {
+describe('validateNotebook', () => {
   test('ida e volta pelo JSON preserva o Caderno', () => {
-    const caderno = appendLesson(novo(), sessaoTexto);
-    expect(validateNotebook(serializeNotebook(caderno))).toEqual(caderno);
+    const notebook = appendLesson(newOne(), textSession);
+    expect(validateNotebook(serializeNotebook(notebook))).toEqual(notebook);
   });
 
   test('aceita a última revisão como data e o histórico de estudo válido', () => {
-    const caderno = alterado((c) => {
+    const notebook = changed((c) => {
       c.ultimaRevisao = '2026-12-05';
       c.diasEstudo = ['2026-12-03', '2026-12-05'];
       c.sessoes[0].horaCriacao = '23:59';
     });
-    expect(validateNotebook(serializeNotebook(caderno))).toEqual(caderno);
+    expect(validateNotebook(serializeNotebook(notebook))).toEqual(notebook);
   });
 
   test('devolve uma cópia e não modifica a entrada', () => {
-    const caderno = novo();
-    const copia = structuredClone(caderno);
-    const validado = validateNotebook(caderno);
-    validado.sessoes[0].titulo = 'Outro';
-    expect(caderno).toEqual(copia);
+    const notebook = newOne();
+    const copy = structuredClone(notebook);
+    const validated = validateNotebook(notebook);
+    validated.sessoes[0].titulo = 'Outro';
+    expect(notebook).toEqual(copy);
   });
 
   test('JSON inválido e arquivo grande', () => {
-    esperarErro(() => validateNotebook('{ não é json'), 'json');
-    esperarErro(() => validateNotebook(' '.repeat(MAX_NOTEBOOK_SIZE + 1)), 'grande');
+    expectError(() => validateNotebook('{ não é json'), 'json');
+    expectError(() => validateNotebook(' '.repeat(MAX_NOTEBOOK_SIZE + 1)), 'grande');
   });
 
   test('arquivo de outro app ou de outro formato', () => {
-    esperarErro(() => validateNotebook(null), 'outroArquivo');
-    esperarErro(() => validateNotebook([]), 'outroArquivo');
-    esperarErro(() => validateNotebook(alterado((c) => (c.app = 'outro'))), 'outroArquivo');
-    esperarErro(() => validateNotebook(alterado((c) => (c.formato = 'progresso'))), 'outroArquivo');
+    expectError(() => validateNotebook(null), 'outroArquivo');
+    expectError(() => validateNotebook([]), 'outroArquivo');
+    expectError(() => validateNotebook(changed((c) => (c.app = 'outro'))), 'outroArquivo');
+    expectError(() => validateNotebook(changed((c) => (c.formato = 'progresso'))), 'outroArquivo');
   });
 
   test('versão de formato diferente é recusada, sem migração', () => {
-    for (const versao of [0, NOTEBOOK_VERSION + 1, '1', undefined]) {
-      esperarErro(() => validateNotebook(alterado((c) => (c.versao = versao))), 'versao');
+    for (const version of [0, NOTEBOOK_VERSION + 1, '1', undefined]) {
+      expectError(() => validateNotebook(changed((c) => (c.versao = version))), 'versao');
     }
-    esperarErro(
-      () => validateNotebook(alterado((c) => (c.sessoes[0].conteudo.versao = 2))),
+    expectError(
+      () => validateNotebook(changed((c) => (c.sessoes[0].conteudo.versao = 2))),
       'versao'
     );
   });
 
   test('metadados e datas inválidos', () => {
-    const casos = [
+    const cases = [
       [(c) => (c.versaoConteudo = 0), 'corrompido'],
       [(c) => (c.versaoConteudo = '2'), 'corrompido'],
       [(c) => delete c.id, 'corrompido'],
@@ -401,11 +404,11 @@ describe('validarCaderno', () => {
       [(c) => (c.sessoes = {}), 'corrompido'],
       [(c) => (c.sessoes = []), 'semSessoes'],
     ];
-    for (const [mudar, chave] of casos) esperarErro(() => validateNotebook(alterado(mudar)), chave);
+    for (const [change, key] of cases) expectError(() => validateNotebook(changed(change)), key);
   });
 
   test('sessões inválidas', () => {
-    const casos = [
+    const cases = [
       [(c) => (c.sessoes[0] = 'x'), 'sessao'],
       [(c) => delete c.sessoes[0].id, 'sessao'],
       [(c) => c.sessoes.push(structuredClone(c.sessoes[0])), 'sessao'],
@@ -420,20 +423,20 @@ describe('validarCaderno', () => {
       [(c) => (c.sessoes[0].horaCriacao = 930), 'hora'],
       [(c) => (c.sessoes[0].etapaRevisao = REVIEW_STEPS.length), 'etapa'],
       [(c) => (c.sessoes[0].etapaRevisao = -1), 'etapa'],
-      [(c) => (c.sessoes[0].modo = TYPES.FRASES), 'conteudo'],
+      [(c) => (c.sessoes[0].modo = TYPES.SENTENCES), 'conteudo'],
       [(c) => (c.sessoes[0].conteudo = null), 'conteudo'],
       [(c) => (c.sessoes[0].conteudo.app = 'outro'), 'conteudo'],
       [(c) => (c.sessoes[0].conteudo.itens = []), 'conteudo'],
     ];
-    for (const [mudar, chave] of casos) esperarErro(() => validateNotebook(alterado(mudar)), chave);
+    for (const [change, key] of cases) expectError(() => validateNotebook(changed(change)), key);
   });
 
   test('a ordem das sessões é a ordem do array', () => {
-    const caderno = appendLesson(novo(), sessaoFrases);
-    const invertido = { ...caderno, sessoes: [...caderno.sessoes].reverse() };
-    expect(validateNotebook(invertido).sessoes.map((s) => s.modo)).toEqual([
-      TYPES.FRASES,
-      TYPES.PALAVRAS,
+    const notebook = appendLesson(newOne(), sentencesSession);
+    const reversed = { ...notebook, sessoes: [...notebook.sessoes].reverse() };
+    expect(validateNotebook(reversed).sessoes.map((s) => s.modo)).toEqual([
+      TYPES.SENTENCES,
+      TYPES.WORDS,
     ]);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Exportação de materiais de estudo em EPUB, no mesmo fluxo do PDF: monta o pacote
- * com `prepararPacoteExportacao` (a mesma origem de dados), acrescenta a tradução
+ * com `prepareExportPackage` (a mesma origem de dados), acrescenta a tradução
  * quando pedida e gera o arquivo para download, sem enviar nada a serviços externos.
  */
 
@@ -9,27 +9,27 @@ import { kitBaseName, prepareExportPackage } from './export.js';
 
 /**
  * Gera e baixa o EPUB de um material.
- * @param {object} dados campos de criarPacote
- * @param {object} [opcoes] as mesmas de exportarMaterialPdf, mais injeções para testes
+ * @param {object} dados campos de createPackage
+ * @param {object} [opcoes] as mesmas de exportMaterialPdf, mais injeções para testes
  * @param {string} [opcoes.nomeArquivo]
  * @param {(etapa: string) => void} [opcoes.aoEtapa]
  * @returns {Promise<{pacote: object, nome: string, aviso: string}>}
  */
 export async function exportMaterialEpub(
-  dados,
-  { nomeArquivo, aoEtapa, carregarZip, baixar, hoje = new Date(), ...opcoes } = {}
+  data,
+  { fileName, onStep, loadZip, baixar: download, hoje: today = new Date(), ...options } = {}
 ) {
-  const { pacote, aviso } = await prepareExportPackage(dados, {
-    ...opcoes,
-    aoEtapa,
+  const { pacote: pkg, aviso: notice } = await prepareExportPackage(data, {
+    ...options,
+    onStep,
     formato: 'EPUB',
   });
-  aoEtapa?.('Gerando EPUB…');
-  const nome = await exportEpub(pacote, {
-    nomeArquivo: nomeArquivo || `${kitBaseName(pacote, hoje)}.epub`,
-    hoje,
-    ...(carregarZip ? { carregarZip } : {}),
-    ...(baixar ? { baixar } : {}),
+  onStep?.('Gerando EPUB…');
+  const name = await exportEpub(pkg, {
+    fileName: fileName || `${kitBaseName(pkg, today)}.epub`,
+    hoje: today,
+    ...(loadZip ? { loadZip } : {}),
+    ...(download ? { baixar: download } : {}),
   });
-  return { pacote, nome, aviso };
+  return { pacote: pkg, nome: name, aviso: notice };
 }

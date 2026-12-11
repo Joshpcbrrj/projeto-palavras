@@ -10,109 +10,107 @@ import { unique } from '../core/utils.js';
 import { reviewStatus } from '../pdf/format.js';
 
 /** Situações de revisão que pedem estudo agora. */
-const VENCIDAS = ['hoje', 'atrasada'];
+const DUE = ['hoje', 'atrasada'];
 
 /** A data de revisão está para hoje ou atrasada. */
-const vencida = (revisarEm, hoje) =>
-  Boolean(revisarEm) && VENCIDAS.includes(reviewStatus({ revisarEm }, hoje).situacao);
+const due = (reviewOn, today) =>
+  Boolean(reviewOn) && DUE.includes(reviewStatus({ revisarEm: reviewOn }, today).state);
 
 /** Itens marcados "Revisar" (nível 'fraca') no progresso do material. */
 export const weakItems = (material) =>
-  (material.itens || []).filter((_, indice) => material.progresso?.[indice]?.nivel === 'fraca');
+  (material.itens || []).filter((_, index) => material.progresso?.[index]?.nivel === 'fraca');
 
 /** Itens com a revisão para hoje ou atrasada no progresso do material. */
-export const dueItems = (material, { hoje = new Date() } = {}) =>
-  (material.itens || []).filter((_, indice) =>
-    vencida(material.progresso?.[indice]?.revisarEm, hoje)
-  );
+export const dueItems = (material, { hoje: today = new Date() } = {}) =>
+  (material.itens || []).filter((_, index) => due(material.progresso?.[index]?.revisarEm, today));
 
 /**
  * Fila "Para hoje nesta visita": os materiais com a revisão (do material ou de algum item)
  * para hoje ou atrasada, da data mais antiga para a mais nova.
  * @returns {{material: object, indice: number, data: string, status: object}[]}
  */
-export function todayQueue(materiais, { hoje = new Date() } = {}) {
-  return materiais
-    .map((material, indice) => {
-      const datasItens = (material.progresso || [])
+export function todayQueue(materials, { hoje: today = new Date() } = {}) {
+  return materials
+    .map((material, index) => {
+      const itemDates = (material.progresso || [])
         .filter(Boolean)
         .map((item) => item.revisarEm)
         .filter(Boolean);
-      const data = [material.revisao?.revisarEm, ...datasItens].filter(Boolean).sort()[0];
-      const status = data ? reviewStatus({ revisarEm: data }, hoje) : null;
-      return { material, indice, data, status };
+      const date = [material.revisao?.revisarEm, ...itemDates].filter(Boolean).sort()[0];
+      const status = date ? reviewStatus({ revisarEm: date }, today) : null;
+      return { material, indice: index, data: date, status };
     })
-    .filter((item) => VENCIDAS.includes(item.status?.situacao))
+    .filter((item) => DUE.includes(item.status?.state))
     .sort((a, b) => a.data.localeCompare(b.data));
 }
 
 /** Materiais do grupo de combinação: mesmo tipo e mesmo idioma (a pronúncia depende dele). */
-export const groupMaterials = (materiais, tipo, idioma) =>
-  materiais.filter((m) => m.tipo === tipo && m.idioma === idioma);
+export const groupMaterials = (materials, type, language) =>
+  materials.filter((m) => m.tipo === type && m.idioma === language);
 
 /** Itens únicos do grupo, na ordem em que aparecem. */
-export const combinedItems = (materiais, tipo, idioma) =>
-  unique(groupMaterials(materiais, tipo, idioma).flatMap((m) => m.itens));
+export const combinedItems = (materials, type, language) =>
+  unique(groupMaterials(materials, type, language).flatMap((m) => m.itens));
 
 /**
  * Grupos que podem ser combinados: listas (não Texto) do mesmo tipo e idioma em mais de um
  * arquivo, com os itens únicos.
  * @returns {{tipo: string, idioma: string, arquivos: number, itens: string[]}[]}
  */
-export function combinableGroups(materiais) {
-  const grupos = new Map();
-  for (const m of materiais) {
-    if (m.tipo === TYPES.TEXTO) continue;
-    const chave = `${m.tipo}|${m.idioma}`;
-    if (!grupos.has(chave)) grupos.set(chave, { tipo: m.tipo, idioma: m.idioma, arquivos: 0 });
-    grupos.get(chave).arquivos++;
+export function combinableGroups(materials) {
+  const groups = new Map();
+  for (const m of materials) {
+    if (m.tipo === TYPES.TEXT) continue;
+    const key = `${m.tipo}|${m.idioma}`;
+    if (!groups.has(key)) groups.set(key, { tipo: m.tipo, idioma: m.idioma, arquivos: 0 });
+    groups.get(key).arquivos++;
   }
-  return [...grupos.values()]
+  return [...groups.values()]
     .filter((c) => c.arquivos > 1)
-    .map((c) => ({ ...c, itens: combinedItems(materiais, c.tipo, c.idioma) }));
+    .map((c) => ({ ...c, itens: combinedItems(materials, c.tipo, c.idioma) }));
 }
 
 /** Contextos do grupo (só Palavras): o primeiro contexto encontrado de cada item. */
-export function combinedContexts(materiais, tipo, idioma, itens) {
-  if (tipo !== TYPES.PALAVRAS) return undefined;
-  const porItem = new Map();
-  for (const material of groupMaterials(materiais, tipo, idioma)) {
-    material.itens.forEach((item, indice) => {
-      if (material.contextos?.[indice] && !porItem.has(item)) {
-        porItem.set(item, material.contextos[indice]);
+export function combinedContexts(materials, type, language, items) {
+  if (type !== TYPES.WORDS) return undefined;
+  const byItem = new Map();
+  for (const material of groupMaterials(materials, type, language)) {
+    material.itens.forEach((item, index) => {
+      if (material.contextos?.[index] && !byItem.has(item)) {
+        byItem.set(item, material.contextos[index]);
       }
     });
   }
-  return itens.map((item) => porItem.get(item) || '');
+  return items.map((item) => byItem.get(item) || '');
 }
 
 /** Prioridade do progresso ao combinar: o item fraco e a revisão mais próxima vêm antes. */
-const prioridade = (registro) =>
-  `${registro.nivel === 'fraca' ? '0' : '1'}|${registro.revisarEm || '9999-99-99'}`;
+const priority = (registration) =>
+  `${registration.nivel === 'fraca' ? '0' : '1'}|${registration.revisarEm || '9999-99-99'}`;
 
 /**
  * Significados, notas e progresso do grupo: o primeiro valor de cada item; no progresso, o
  * registro de maior prioridade.
  */
-export function combinedMetadata(materiais, tipo, idioma, itens) {
-  const campos = ['significados', 'notas', 'progresso'];
-  const mapas = Object.fromEntries(campos.map((campo) => [campo, new Map()]));
-  for (const material of groupMaterials(materiais, tipo, idioma)) {
-    material.itens.forEach((item, indice) => {
-      for (const campo of campos) {
-        const valor = material[campo]?.[indice];
-        if (!valor) continue;
-        const atual = mapas[campo].get(item);
-        if (!atual || (campo === 'progresso' && prioridade(valor) < prioridade(atual))) {
-          mapas[campo].set(item, valor);
+export function combinedMetadata(materials, type, language, items) {
+  const fields = ['significados', 'notas', 'progresso'];
+  const maps = Object.fromEntries(fields.map((field) => [field, new Map()]));
+  for (const material of groupMaterials(materials, type, language)) {
+    material.itens.forEach((item, index) => {
+      for (const field of fields) {
+        const value = material[field]?.[index];
+        if (!value) continue;
+        const current = maps[field].get(item);
+        if (!current || (field === 'progresso' && priority(value) < priority(current))) {
+          maps[field].set(item, value);
         }
       }
     });
   }
   return Object.fromEntries(
-    campos.map((campo) => [
-      campo,
-      itens.map((item) => mapas[campo].get(item) || (campo === 'progresso' ? null : '')),
+    fields.map((field) => [
+      field,
+      items.map((item) => maps[field].get(item) || (field === 'progresso' ? null : '')),
     ])
   );
 }
@@ -121,14 +119,14 @@ export function combinedMetadata(materiais, tipo, idioma, itens) {
  * Parâmetros da tela de estudo para estudar parte dos itens de um material, com o contexto,
  * o significado, a nota e o progresso de cada um.
  */
-export function studyParams(material, itens) {
-  const indices = itens.map((item) => material.itens.indexOf(item));
+export function studyParams(material, items) {
+  const indices = items.map((item) => material.itens.indexOf(item));
   return {
-    itens,
-    contextos: indices.map((indice) => material.contextos?.[indice] || ''),
-    significados: indices.map((indice) => material.significados?.[indice] || ''),
-    notas: indices.map((indice) => material.notas?.[indice] || ''),
-    progresso: indices.map((indice) => material.progresso?.[indice] || null),
+    itens: items,
+    contextos: indices.map((index) => material.contextos?.[index] || ''),
+    significados: indices.map((index) => material.significados?.[index] || ''),
+    notas: indices.map((index) => material.notas?.[index] || ''),
+    progresso: indices.map((index) => material.progresso?.[index] || null),
     material,
   };
 }

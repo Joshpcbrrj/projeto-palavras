@@ -24,11 +24,11 @@ import { NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { toast } from './toast.js';
 
 export const DEFAULT_CHOICE = Object.freeze({
-  jeito: SAVE_OPTIONS.SEPARADOS,
-  formatos: [NOTEBOOK_FORMATS.PDF],
+  option: SAVE_OPTIONS.SEPARATE,
+  formats: [NOTEBOOK_FORMATS.PDF],
 });
 
-const ROTULOS_BOTOES = {
+const BUTTON_LABELS = {
   [JSON_FILE]: '⬇ Baixar JSON',
   [NOTEBOOK_FORMATS.PDF]: '⬇ Baixar PDF',
   [NOTEBOOK_FORMATS.EPUB]: '⬇ Baixar EPUB',
@@ -38,21 +38,21 @@ const ROTULOS_BOTOES = {
  * Botões de download da escolha atual: "Baixar tudo (ZIP)" e um por arquivo. O JSON puro
  * sempre tem botão próprio, também no "só o Caderno" (Decisão 21h).
  */
-export function downloadButtonsHtml(escolha) {
-  const zip = filesForOption(escolha).length
+export function downloadButtonsHtml(choice) {
+  const zip = filesForOption(choice).length
     ? html`<button type="button" class="btn btn--primario btn--pequeno" data-baixar="zip">
         📦 Baixar tudo (ZIP)
       </button>`
     : html`<p class="campo__ajuda">Escolha pelo menos um formato do Caderno.</p>`;
   return html`${zip}
-    ${buttonsForOption(escolha).map(
-      (arquivo) =>
+    ${buttonsForOption(choice).map(
+      (file) =>
         html`<button
           type="button"
           class="btn btn--secundario btn--pequeno"
-          data-baixar="${arquivo}"
+          data-baixar="${file}"
         >
-          ${ROTULOS_BOTOES[arquivo]}
+          ${BUTTON_LABELS[file]}
         </button>`
     )}`;
 }
@@ -66,69 +66,74 @@ export function downloadButtonsHtml(escolha) {
  *   aberto (versão nova para download, Prompt 12)
  */
 export function notebookDownloadHtml(
-  chave,
-  escolha = DEFAULT_CHOICE,
-  { avisoCopiaQuebrada = false, aberto = false } = {}
+  key,
+  choice = DEFAULT_CHOICE,
+  { avisoCopiaQuebrada: brokenCopyNotice = false, openEntry = false } = {}
 ) {
-  const jeito = `jeito-${chave}`;
-  const marcado = (valor) => (escolha.jeito === valor ? html`checked` : '');
-  const formato = (valor) => (escolha.formatos.includes(valor) ? html`checked` : '');
+  const option = `jeito-${key}`;
+  const marked = (value) => (choice.option === value ? html`checked` : '');
+  const format = (value) => (choice.formats.includes(value) ? html`checked` : '');
   return html`<details
     class="caderno-download"
-    data-download-caderno="${chave}"
-    ${aberto ? html`open` : ''}
+    data-download-caderno="${key}"
+    ${openEntry ? html`open` : ''}
   >
     <summary>⬇ Baixar arquivos do Caderno</summary>
     <fieldset class="caderno-download__grupo">
       <legend>Como guardar</legend>
       <label
-        ><input type="radio" name="${jeito}" value="${SAVE_OPTIONS.SEPARADOS}" ${marcado(SAVE_OPTIONS.SEPARADOS)} />
+        ><input type="radio" name="${option}" value="${SAVE_OPTIONS.SEPARATE}" ${marked(SAVE_OPTIONS.SEPARATE)} />
         JSON e Caderno leve, separados (recomendado)</label
       >
       <label
-        ><input type="radio" name="${jeito}" value="${SAVE_OPTIONS.SO_CADERNO}" ${marcado(SAVE_OPTIONS.SO_CADERNO)} />
+        ><input type="radio" name="${option}" value="${SAVE_OPTIONS.NOTEBOOK_ONLY}" ${marked(SAVE_OPTIONS.NOTEBOOK_ONLY)} />
         Só o Caderno completo</label
       >
     </fieldset>
     <fieldset class="caderno-download__grupo">
       <legend>Formatos do Caderno</legend>
       <label
-        ><input type="checkbox" value="${NOTEBOOK_FORMATS.PDF}" data-formato ${formato(NOTEBOOK_FORMATS.PDF)} />
+        ><input type="checkbox" value="${NOTEBOOK_FORMATS.PDF}" data-formato ${format(NOTEBOOK_FORMATS.PDF)} />
         PDF</label
       >
       <label
-        ><input type="checkbox" value="${NOTEBOOK_FORMATS.EPUB}" data-formato ${formato(NOTEBOOK_FORMATS.EPUB)} />
+        ><input type="checkbox" value="${NOTEBOOK_FORMATS.EPUB}" data-formato ${format(NOTEBOOK_FORMATS.EPUB)} />
         EPUB</label
       >
     </fieldset>
     ${
-      avisoCopiaQuebrada
+      brokenCopyNotice
         ? html`<p class="caderno-aviso" data-aviso-copia-quebrada role="note">
             ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}
           </p>`
         : ''
     }
-    <p class="caderno-aviso" data-aviso-separados ${needsSeparateFilesNotice(escolha.jeito) ? '' : html`hidden`}>
+    <p class="caderno-aviso" data-aviso-separados ${needsSeparateFilesNotice(choice.option) ? '' : html`hidden`}>
       ${NOTEBOOK_FILE_TEXTS.separados}
     </p>
-    <div class="acoes" data-botoes-download>${downloadButtonsHtml(escolha)}</div>
+    <div class="acoes" data-botoes-download>${downloadButtonsHtml(choice)}</div>
     <p class="campo__ajuda" data-status-download aria-live="polite"></p>
   </details>`;
 }
 
 /** Lê a escolha atual de um painel. */
-export function readChoice(painel) {
-  const jeito = painel.querySelector('input[type="radio"]:checked')?.value || DEFAULT_CHOICE.jeito;
-  const formatos = [...painel.querySelectorAll('input[data-formato]:checked')].map((e) => e.value);
-  return { jeito, formatos };
+export function readChoice(dashboard) {
+  const option =
+    dashboard.querySelector('input[type="radio"]:checked')?.value || DEFAULT_CHOICE.option;
+  const formats = [...dashboard.querySelectorAll('input[data-formato]:checked')].map(
+    (e) => e.value
+  );
+  return { option, formats };
 }
 
 /** Atualiza o aviso e os botões depois de uma mudança na escolha. */
-export function updateDownloadPanel(painel) {
-  const escolha = readChoice(painel);
-  painel.querySelector('[data-aviso-separados]').hidden = !needsSeparateFilesNotice(escolha.jeito);
-  render(painel.querySelector('[data-botoes-download]'), downloadButtonsHtml(escolha));
-  return escolha;
+export function updateDownloadPanel(dashboard) {
+  const choice = readChoice(dashboard);
+  dashboard.querySelector('[data-aviso-separados]').hidden = !needsSeparateFilesNotice(
+    choice.option
+  );
+  render(dashboard.querySelector('[data-botoes-download]'), downloadButtonsHtml(choice));
+  return choice;
 }
 
 /**
@@ -136,38 +141,38 @@ export function updateDownloadPanel(painel) {
  * @param {HTMLElement} painel
  * @param {HTMLButtonElement} botao com `data-baixar` (`zip`, `json`, `pdf` ou `epub`)
  * @param {object} caderno
- * @param {object} [opcoes] repassadas a `baixarZipCaderno` ou `baixarArquivoCaderno`
+ * @param {object} [opcoes] repassadas a `downloadNotebookZip` ou `downloadNotebookFile`
  *   (`hoje`, `idiomaInterface`, `evento`, carregadores e `baixar`)
  * @returns {Promise<object|null>} resultado do download, ou null se falhar
  */
-export async function downloadFromPanel(painel, botao, caderno, opcoes = {}) {
-  const escolha = readChoice(painel);
-  const status = painel.querySelector('[data-status-download]');
-  const botoes = [...painel.querySelectorAll('[data-baixar]')];
-  botoes.forEach((b) => (b.disabled = true));
+export async function downloadFromPanel(dashboard, button, notebook, options = {}) {
+  const choice = readChoice(dashboard);
+  const status = dashboard.querySelector('[data-status-download]');
+  const buttons = [...dashboard.querySelectorAll('[data-baixar]')];
+  buttons.forEach((b) => (b.disabled = true));
   status.textContent = 'Gerando arquivos…';
   try {
-    const resultado =
-      botao.dataset.baixar === 'zip'
-        ? await downloadNotebookZip(caderno, escolha, opcoes)
-        : await downloadNotebookFile(caderno, botao.dataset.baixar, {
-            ...opcoes,
-            jeito: escolha.jeito,
+    const result =
+      button.dataset.baixar === 'zip'
+        ? await downloadNotebookZip(notebook, choice, options)
+        : await downloadNotebookFile(notebook, button.dataset.baixar, {
+            ...options,
+            option: choice.option,
           });
-    resultado.avisos.forEach((aviso) => toast.aviso(aviso));
-    toast.sucesso(`Arquivo baixado: ${resultado.nome}`);
+    result.notices.forEach((notice) => toast.aviso(notice));
+    toast.sucesso(`Arquivo baixado: ${result.nome}`);
     // ZIP parcial (P7): os formatos que falharam ficaram de fora, e o app diz quais.
-    for (const { arquivo, erro } of resultado.faltaram || []) {
-      console.error(erro);
-      toast.erro(zipMissingNotice(arquivo));
+    for (const { arquivo: file, erro: error } of result.missing || []) {
+      console.error(error);
+      toast.erro(zipMissingNotice(file));
     }
-    return resultado;
-  } catch (erro) {
-    console.error(erro);
-    toast.erro(erro.message || 'Não foi possível baixar os arquivos do Caderno.');
+    return result;
+  } catch (error) {
+    console.error(error);
+    toast.erro(error.message || 'Não foi possível baixar os arquivos do Caderno.');
     return null;
   } finally {
     status.textContent = '';
-    botoes.forEach((b) => (b.disabled = false));
+    buttons.forEach((b) => (b.disabled = false));
   }
 }

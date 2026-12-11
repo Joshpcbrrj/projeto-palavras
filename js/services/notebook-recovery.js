@@ -13,21 +13,21 @@ import { translate } from './i18n.js';
 
 /** Textos da recuperação na tela Revisar. */
 export const RECOVERY_TEXTS = Object.freeze({
-  botao: 'Refazer o JSON a partir das lições',
+  button: 'Refazer o JSON a partir das lições',
   titulo: 'Refazer o JSON a partir das lições?',
-  resumo:
+  summary:
     'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.',
-  perdas: 'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:',
-  confirmar: 'Refazer o JSON',
+  losses: 'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:',
+  confirmDialog: 'Refazer o JSON',
   sucesso: 'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.',
-  selo: 'JSON refeito a partir das lições',
+  badge: 'JSON refeito a partir das lições',
 });
 
 /** Texto com os valores no lugar das chaves, já no idioma pedido. */
-export function formatText(texto, valores, idioma) {
-  return Object.entries(valores).reduce(
-    (resultado, [chave, valor]) => resultado.replaceAll(`{${chave}}`, String(valor)),
-    translate(texto, idioma)
+export function formatText(text, values, language) {
+  return Object.entries(values).reduce(
+    (result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
+    translate(text, language)
   );
 }
 
@@ -44,20 +44,20 @@ export function formatText(texto, valores, idioma) {
  * @throws {import('../study/notebook-recovery.js').ErroRecuperacao}
  */
 export async function rebuildNotebookJson(
-  arquivo,
+  file,
   {
-    copiaQuebrada = false,
-    idioma,
-    hoje = new Date(),
-    carregarPdfJs = getPdfJs,
-    carregarZip = getFflate,
+    brokenCopy = false,
+    idioma: language,
+    hoje: today = new Date(),
+    loadPdfJs = getPdfJs,
+    loadZip = getFflate,
   } = {}
 ) {
-  const bytes = new Uint8Array(await readFileBytes(arquivo));
-  if (/\.epub$/i.test(arquivo.name)) {
-    const { unzipSync } = await carregarZip();
-    return recoverNotebookFromEpub(bytes, { unzipSync, hoje, copiaQuebrada, idioma });
+  const bytes = new Uint8Array(await readFileBytes(file));
+  if (/\.epub$/i.test(file.name)) {
+    const { unzipSync } = await loadZip();
+    return recoverNotebookFromEpub(bytes, { unzipSync, hoje: today, brokenCopy, idioma: language });
   }
-  const pdfjsLib = await carregarPdfJs();
-  return recoverNotebookFromPdf(bytes, { pdfjsLib, hoje, copiaQuebrada, idioma });
+  const pdfjsLib = await loadPdfJs();
+  return recoverNotebookFromPdf(bytes, { pdfjsLib, hoje: today, brokenCopy, idioma: language });
 }

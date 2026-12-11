@@ -10,23 +10,23 @@ import { readProgressFile } from '../study/progress.js';
 import { toast } from '../ui/toast.js';
 
 /** Abre a tela do material com o estado salvo. Só é chamada depois da validação. */
-export function openProgress({ material, sessao }) {
-  if (material.tipo === TYPES.TEXTO) {
-    navigate(ROUTES.TEXTO, { material, retomada: sessao });
+export function openProgress({ material, sessao: session }) {
+  if (material.tipo === TYPES.TEXT) {
+    navigate(ROUTES.TEXT, { material, resumeState: session });
     return;
   }
-  navigate(material.tipo === TYPES.FRASES ? ROUTES.FRASES : ROUTES.PALAVRAS, {
+  navigate(material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
     itens: material.itens,
     contextos: material.contextos || [],
     material,
-    retomada: sessao,
+    resumeState: session,
   });
 }
 
 export class MenuScreen {
-  montar(raiz) {
+  build(root) {
     render(
-      raiz,
+      root,
       html`
         <section class="tela tela--menu">
           <div class="menu__cabecalho">
@@ -38,17 +38,17 @@ export class MenuScreen {
             </p>
           </div>
           <div class="grade-modos">
-            <a class="modo modo--azul" href="#/${ROUTES.TEXTO}">
+            <a class="modo modo--azul" href="#/${ROUTES.TEXT}">
               <span class="modo__icone" aria-hidden="true">🎧</span>
               <span class="modo__titulo">Textos</span>
               <span class="modo__descricao">Cole um texto para ouvir frase a frase</span>
             </a>
-            <a class="modo modo--rosa" href="#/${ROUTES.FRASES}">
+            <a class="modo modo--rosa" href="#/${ROUTES.SENTENCES}">
               <span class="modo__icone" aria-hidden="true">💬</span>
               <span class="modo__titulo">Frases</span>
               <span class="modo__descricao">Cole um texto com frases para praticar</span>
             </a>
-            <a class="modo modo--violeta" href="#/${ROUTES.PALAVRAS}">
+            <a class="modo modo--violeta" href="#/${ROUTES.WORDS}">
               <span class="modo__icone" aria-hidden="true">📖</span>
               <span class="modo__titulo">Palavras</span>
               <span class="modo__descricao">Cole palavras soltas, uma por linha</span>
@@ -70,16 +70,16 @@ export class MenuScreen {
         </section>
       `
     );
-    const entrada = raiz.querySelector('#arquivoProgresso');
-    raiz.querySelector('#btnAbrirProgresso').addEventListener('click', () => entrada.click());
-    entrada.addEventListener('change', async () => {
-      const [arquivo] = entrada.files;
-      entrada.value = '';
-      if (!arquivo) return;
+    const input = root.querySelector('#arquivoProgresso');
+    root.querySelector('#btnAbrirProgresso').addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const [file] = input.files;
+      input.value = '';
+      if (!file) return;
       try {
-        openProgress(await readProgressFile(arquivo));
-      } catch (erro) {
-        toast.erro(erro.message || 'Não foi possível abrir o progresso.');
+        openProgress(await readProgressFile(file));
+      } catch (error) {
+        toast.erro(error.message || 'Não foi possível abrir o progresso.');
       }
     });
   }

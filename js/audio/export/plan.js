@@ -4,33 +4,33 @@
  */
 
 import { TYPES } from '../../config.js';
-import { shuffle as embaralharLista } from '../../core/utils.js';
+import { shuffle as shuffleList } from '../../core/utils.js';
 import { splitForReading, looksLikeTitle } from '../../text/extract.js';
 
-const FALANTE = /^([\p{L}][\p{L} .'-]{0,23})\s*:\s+(.+)$/u;
+const SPEAKER = /^([\p{L}][\p{L} .'-]{0,23})\s*:\s+(.+)$/u;
 
 /** Separa "Anna: Olá!" em { falante: 'Anna', fala: 'Olá!' }. Retorna null se não for uma fala. */
-export function splitSpeaker(linha) {
-  const m = String(linha || '')
+export function splitSpeaker(line) {
+  const m = String(line || '')
     .trim()
-    .match(FALANTE);
-  return m ? { falante: m[1].trim(), fala: m[2].trim() } : null;
+    .match(SPEAKER);
+  return m ? { speaker: m[1].trim(), speech: m[2].trim() } : null;
 }
 
 /** O texto é um diálogo? (a maioria das linhas no formato "Nome: fala", com 2+ falantes) */
-export function isDialogue(texto) {
-  const linhas = String(texto || '')
+export function isDialogue(text) {
+  const lines = String(text || '')
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
-  if (linhas.length < 2) return false;
-  const falas = linhas.map(splitSpeaker).filter(Boolean);
-  const falantes = new Set(falas.map((f) => f.falante.toLowerCase()));
-  return falantes.size >= 2 && falantes.size <= 6 && falas.length / linhas.length >= 0.6;
+  if (lines.length < 2) return false;
+  const speechParts = lines.map(splitSpeaker).filter(Boolean);
+  const speakers = new Set(speechParts.map((f) => f.speaker.toLowerCase()));
+  return speakers.size >= 2 && speakers.size <= 6 && speechParts.length / lines.length >= 0.6;
 }
 
 /**
- * @typedef {{texto: string, voz: number, pausaDepoisMs: number}} Segmento
+ * @typedef {{texto: string, voz: number, pauseAfterMs: number}} Segmento
  * `voz` é o índice da voz (0 = principal, 1 = segunda voz dos diálogos).
  */
 
@@ -48,78 +48,84 @@ export function isDialogue(texto) {
  * @returns {Segmento[]}
  */
 export function planejarAudio(
-  { tipo, itens = [], texto = '' },
-  { repeticoes = 1, pausaMs = 900, numerar = false, aleatorio = false, pausaShadowing = false } = {}
+  { tipo: type, itens: items = [], texto: text = '' },
+  {
+    repeticoes: repetitions = 1,
+    pauseMs = 900,
+    numbered = false,
+    random = false,
+    shadowingPause = false,
+  } = {}
 ) {
-  const segmentos = [];
+  const segments = [];
 
-  if (tipo === TYPES.PALAVRAS || tipo === TYPES.FRASES) {
-    const vezes = Math.max(1, Math.min(5, Math.round(repeticoes)));
+  if (type === TYPES.WORDS || type === TYPES.SENTENCES) {
+    const times = Math.max(1, Math.min(5, Math.round(repetitions)));
     // A numeração segue a do PDF, que conta os itens não vazios.
-    const validos = itens.map((item) => String(item).trim()).filter(Boolean);
-    const ordenados = validos.map((item, indice) => ({ item, numero: indice + 1 }));
-    const sequencia = aleatorio ? embaralharLista(ordenados) : ordenados;
-    for (const { item, numero } of sequencia) {
-      for (let i = 0; i < vezes; i++) {
-        segmentos.push({
+    const valid = items.map((item) => String(item).trim()).filter(Boolean);
+    const sorted = valid.map((item, index) => ({ item, number: index + 1 }));
+    const streak = random ? shuffleList(sorted) : sorted;
+    for (const { item, number } of streak) {
+      for (let i = 0; i < times; i++) {
+        segments.push({
           // O número vai junto com a 1ª leitura: cada chamada à voz tem um custo fixo
           // (≈ 1,5 s), então um trecho só sai quase duas vezes mais rápido que dois.
-          texto: numerar && i === 0 ? `Number ${numero}. ${item}` : item,
-          voz: 0,
-          pausaDepoisMs: i < vezes - 1 ? 500 : pausaMs,
+          texto: numbered && i === 0 ? `Number ${number}. ${item}` : item,
+          voice: 0,
+          pauseAfterMs: i < times - 1 ? 500 : pauseMs,
         });
       }
     }
-    return segmentos;
+    return segments;
   }
 
-  if (isDialogue(texto)) {
-    const vozes = new Map();
-    for (const linha of texto.split('\n')) {
-      const fala = splitSpeaker(linha);
-      if (!fala) continue;
-      const chave = fala.falante.toLowerCase();
-      if (!vozes.has(chave)) vozes.set(chave, vozes.size % 2);
-      segmentos.push({ texto: fala.fala, voz: vozes.get(chave), pausaDepoisMs: 650 });
+  if (isDialogue(text)) {
+    const voices = new Map();
+    for (const line of text.split('\n')) {
+      const speech = splitSpeaker(line);
+      if (!speech) continue;
+      const key = speech.speaker.toLowerCase();
+      if (!voices.has(key)) voices.set(key, voices.size % 2);
+      segments.push({ texto: speech.speech, voice: voices.get(key), pauseAfterMs: 650 });
     }
-    return segmentos;
+    return segments;
   }
 
   // Texto corrido: frases curtas do mesmo parágrafo são agrupadas (menos chamadas à voz,
   // geração mais rápida e entonação mais natural), com pausas maiores entre parágrafos
   // e após títulos.
-  const trechos = splitForReading(texto);
-  trechos.forEach((trecho, i) => {
-    const proximo = trechos[i + 1];
-    const entre = proximo ? texto.slice(trecho.fim, proximo.inicio) : '';
-    const titulo = looksLikeTitle(trecho.texto);
-    let pausa = PAUSA_FRASE;
-    if (titulo) pausa = 900;
-    else if (/\n/.test(entre)) pausa = 750;
-    else if (pausaShadowing) pausa = Math.max(pausa, pausaMs);
-    const anterior = segmentos.at(-1);
+  const passages = splitForReading(text);
+  passages.forEach((passage, i) => {
+    const next = passages[i + 1];
+    const entre = next ? text.slice(passage.fim, next.inicio) : '';
+    const title = looksLikeTitle(passage.texto);
+    let pause = SENTENCE_PAUSE;
+    if (title) pause = 900;
+    else if (/\n/.test(entre)) pause = 750;
+    else if (shadowingPause) pause = Math.max(pause, pauseMs);
+    const previous = segments.at(-1);
     if (
-      anterior?.pausaDepoisMs === PAUSA_FRASE &&
-      !titulo &&
-      anterior.texto.length + 1 + trecho.texto.length <= MAX_CARACTERES_TRECHO
+      previous?.pauseAfterMs === SENTENCE_PAUSE &&
+      !title &&
+      previous.texto.length + 1 + passage.texto.length <= MAX_PASSAGE_CHARACTERS
     ) {
-      anterior.texto += ` ${trecho.texto}`;
-      anterior.pausaDepoisMs = pausa;
+      previous.texto += ` ${passage.texto}`;
+      previous.pauseAfterMs = pause;
     } else {
-      segmentos.push({ texto: trecho.texto, voz: 0, pausaDepoisMs: pausa });
+      segments.push({ texto: passage.texto, voice: 0, pauseAfterMs: pause });
     }
   });
-  return segmentos;
+  return segments;
 }
 
-const PAUSA_FRASE = 300;
+const SENTENCE_PAUSE = 300;
 /** Tamanho máximo de um trecho agrupado (o Kokoro lida bem com até ≈ 400 caracteres). */
-const MAX_CARACTERES_TRECHO = 220;
+const MAX_PASSAGE_CHARACTERS = 220;
 
 /** Estimativa grosseira da duração (em segundos), útil para avisar o usuário. */
-export function estimateDuration(segmentos, velocidade = 1) {
-  return segmentos.reduce(
-    (total, s) => total + s.texto.length / (14 * velocidade) + s.pausaDepoisMs / 1000,
+export function estimateDuration(segments, speed = 1) {
+  return segments.reduce(
+    (total, s) => total + s.texto.length / (14 * speed) + s.pauseAfterMs / 1000,
     0
   );
 }

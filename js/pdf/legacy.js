@@ -11,10 +11,10 @@ import { LANGUAGES, TYPES } from '../config.js';
 import { createReview, defaultTitle } from './format.js';
 import { parseDate } from '../core/utils.js';
 
-const BLOCO_METADADOS = /=== METADADOS DO ESTUDO ===([\s\S]*?)=== FIM METADADOS ===/i;
-const BLOCO_REVISAO = /=== REVIS[AÃ]O \(offline\) ===([\s\S]*?)=== FIM REVIS[AÃ]O ===/i;
+const METADATA_BLOCK = /=== METADADOS DO ESTUDO ===([\s\S]*?)=== FIM METADADOS ===/i;
+const REVIEW_BLOCK = /=== REVIS[AÃ]O \(offline\) ===([\s\S]*?)=== FIM REVIS[AÃ]O ===/i;
 
-const LINHAS_CABECALHO = [
+const HEADER_LINES = [
   /^(minhas\s+)?(palavras|frases)\s+estudadas$/i,
   /^relat[oó]rio de (palavras|frases) estudadas$/i,
   /^data:\s/i,
@@ -26,63 +26,65 @@ const LINHAS_CABECALHO = [
 ];
 
 /** Lê os campos "CHAVE: valor" de um bloco de texto. */
-export function readFields(texto) {
-  const campos = {};
-  for (const linha of String(texto || '').split('\n')) {
-    const m = linha.match(/^\s*([A-Z_]+):\s*(.*)$/);
-    if (m) campos[m[1]] = m[2].trim();
+export function readFields(text) {
+  const fields = {};
+  for (const line of String(text || '').split('\n')) {
+    const m = line.match(/^\s*([A-Z_]+):\s*(.*)$/);
+    if (m) fields[m[1]] = m[2].trim();
   }
-  return campos;
+  return fields;
 }
 
 /** Junta linhas quebradas pela largura da página, preservando fins de frase e parágrafos. */
-export function reflowText(texto) {
-  const linhas = String(texto || '')
+export function reflowText(text) {
+  const lines = String(text || '')
     .split('\n')
     .map((l) => l.trim());
-  const paragrafos = [];
-  let atual = '';
-  for (const linha of linhas) {
-    if (!linha) {
-      if (atual) paragrafos.push(atual);
-      atual = '';
+  const paragraphs = [];
+  let current = '';
+  for (const line of lines) {
+    if (!line) {
+      if (current) paragraphs.push(current);
+      current = '';
       continue;
     }
-    atual = atual ? `${atual} ${linha}` : linha;
-    if (/[.!?:。！？]["'”’»)]*$/u.test(linha) && linha.length < 60) {
+    current = current ? `${current} ${line}` : line;
+    if (/[.!?:。！？]["'”’»)]*$/u.test(line) && line.length < 60) {
       // Linha curta terminando em pontuação costuma ser fim de parágrafo/título.
-      paragrafos.push(atual);
-      atual = '';
+      paragraphs.push(current);
+      current = '';
     }
   }
-  if (atual) paragrafos.push(atual);
-  return paragrafos.join('\n');
+  if (current) paragraphs.push(current);
+  return paragraphs.join('\n');
 }
 
 /**
  * Extrai itens de uma lista numerada sequencial (1., 2., 3., ...).
  * Exige numeração sequencial para não confundir "em 2020. Depois" com um item.
  */
-export function extractNumberedItems(texto) {
-  const linhas = String(texto || '')
+export function extractNumberedItems(text) {
+  const lines = String(text || '')
     .split('\n')
     .map((l) => l.trim())
-    .filter((l) => l && !LINHAS_CABECALHO.some((r) => r.test(l)));
-  const corpo = linhas.join(' ');
+    .filter((l) => l && !HEADER_LINES.some((r) => r.test(l)));
+  const body = lines.join(' ');
 
   const regex = /(?:^|\s)(\d{1,4})\.\s+/g;
-  const marcos = [];
-  let esperado = 1;
+  const milestones = [];
+  let expected = 1;
   let m;
-  while ((m = regex.exec(corpo)) !== null) {
-    if (Number(m[1]) === esperado) {
-      marcos.push({ marcador: m.index, conteudo: m.index + m[0].length });
-      esperado++;
+  while ((m = regex.exec(body)) !== null) {
+    if (Number(m[1]) === expected) {
+      milestones.push({ marcador: m.index, conteudo: m.index + m[0].length });
+      expected++;
     }
   }
 
-  return marcos
-    .map((marco, i) => corpo.slice(marco.conteudo, marcos[i + 1]?.marcador ?? corpo.length))
+  return milestones
+    .map((milestone, i) =>
+      body.slice(milestone.conteudo, milestones[i + 1]?.marcador ?? body.length)
+    )
     .map((item) =>
       item
         .replace(/\s+/g, ' ')
@@ -92,62 +94,62 @@ export function extractNumberedItems(texto) {
     .filter(Boolean);
 }
 
-function idiomaValido(codigo) {
-  return LANGUAGES[codigo] ? codigo : undefined;
+function validLanguage(code) {
+  return LANGUAGES[code] ? code : undefined;
 }
 
-function revisaoLegada(dataBR) {
-  const data = parseDate(dataBR);
-  return data ? createReview({ revisarEm: data }) : null;
+function legacyReview(dateBR) {
+  const date = parseDate(dateBR);
+  return date ? createReview({ revisarEm: date }) : null;
 }
 
 /**
  * Interpreta o texto extraído de um arquivo antigo.
  * @returns {object|null} dados no formato de pacote (sem `app`), ou null se não reconhecer.
  */
-export function parseLegacy(textoExtraido) {
-  const texto = String(textoExtraido || '').replace(/\r/g, '');
+export function parseLegacy(extractedText) {
+  const text = String(extractedText || '').replace(/\r/g, '');
 
   // Texto personalizado (v2)
-  const inicioConteudo = texto.indexOf('=== CONTEUDO ===');
-  if (inicioConteudo !== -1) {
-    const cabecalho = texto.slice(0, inicioConteudo);
-    const campos = readFields(cabecalho);
-    const fim = texto.indexOf('=== FIM CONTEUDO ===', inicioConteudo);
-    const conteudo = texto
-      .slice(inicioConteudo + '=== CONTEUDO ==='.length, fim === -1 ? undefined : fim)
+  const contentStart = text.indexOf('=== CONTEUDO ===');
+  if (contentStart !== -1) {
+    const header = text.slice(0, contentStart);
+    const fields = readFields(header);
+    const end = text.indexOf('=== FIM CONTEUDO ===', contentStart);
+    const content = text
+      .slice(contentStart + '=== CONTEUDO ==='.length, end === -1 ? undefined : end)
       .trim();
-    const revisao = texto.match(BLOCO_REVISAO);
+    const review = text.match(REVIEW_BLOCK);
     return {
-      tipo: TYPES.TEXTO,
-      titulo: campos.TITULO || defaultTitle(TYPES.TEXTO),
-      idioma: idiomaValido(campos.IDIOMA),
-      texto: reflowText(conteudo),
-      revisao: revisao ? revisaoLegada(readFields(revisao[1]).DATA_REVISAR) : null,
-      criadoEm: campos.CRIADO_EM || undefined,
+      tipo: TYPES.TEXT,
+      titulo: fields.TITULO || defaultTitle(TYPES.TEXT),
+      idioma: validLanguage(fields.IDIOMA),
+      texto: reflowText(content),
+      revisao: review ? legacyReview(readFields(review[1]).DATA_REVISAR) : null,
+      criadoEm: fields.CRIADO_EM || undefined,
     };
   }
 
   // Lista de palavras/frases (v1/v2)
-  const metadados = texto.match(BLOCO_METADADOS);
-  const campos = metadados ? readFields(metadados[1]) : {};
-  let tipo = campos.TIPO === TYPES.FRASES || campos.TIPO === TYPES.PALAVRAS ? campos.TIPO : null;
-  if (!tipo) {
-    const titulo = texto.match(/(palavras|frases)\s+estudadas/i);
-    if (!titulo) return null;
-    tipo = titulo[1].toLowerCase() === 'frases' ? TYPES.FRASES : TYPES.PALAVRAS;
+  const metadata = text.match(METADATA_BLOCK);
+  const fields = metadata ? readFields(metadata[1]) : {};
+  let type = fields.TIPO === TYPES.SENTENCES || fields.TIPO === TYPES.WORDS ? fields.TIPO : null;
+  if (!type) {
+    const title = text.match(/(palavras|frases)\s+estudadas/i);
+    if (!title) return null;
+    type = title[1].toLowerCase() === 'frases' ? TYPES.SENTENCES : TYPES.WORDS;
   }
 
-  const corpo = metadados ? texto.replace(BLOCO_METADADOS, '') : texto;
-  const itens = extractNumberedItems(corpo);
-  if (!itens.length) return null;
+  const body = metadata ? text.replace(METADATA_BLOCK, '') : text;
+  const items = extractNumberedItems(body);
+  if (!items.length) return null;
 
   return {
-    tipo,
-    titulo: defaultTitle(tipo),
-    idioma: idiomaValido(campos.IDIOMA),
-    itens,
+    tipo: type,
+    titulo: defaultTitle(type),
+    idioma: validLanguage(fields.IDIOMA),
+    itens: items,
     revisao: null,
-    criadoEm: campos.DATA || undefined,
+    criadoEm: fields.DATA || undefined,
   };
 }

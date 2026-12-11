@@ -8,8 +8,8 @@
  *
  * Um arquivo com a cópia do JSON quebrada (Prompt 11) espera como o leve. Quando ele e os
  * dados do mesmo `id` se encontram, em qualquer ordem, o Caderno ganha o registro da quebra
- * (`registrarCopiaQuebrada`). Um Caderno completo íntegro aberto sem arquivo quebrado
- * encerra o aviso (`encerrarAvisoCopiaQuebrada`).
+ * (`recordBrokenCopy`). Um Caderno completo íntegro aberto sem arquivo quebrado
+ * encerra o aviso (`dismissBrokenCopyNotice`).
  *
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
@@ -22,40 +22,40 @@ import {
   notebookStatus,
 } from './notebook-study.js';
 
-/** Valores de `arquivo` usados aqui (os mesmos de `ARQUIVOS_CADERNO` do importador). */
-const QUEBRADO = 'quebrado';
-const COMPLETO = 'completo';
+/** Valores de `arquivo` usados aqui (os mesmos de `NOTEBOOK_FILES` do importador). */
+const BROKEN = 'quebrado';
+const FULL = 'completo';
 
 /** Estado inicial: Cadernos com dados e Cadernos leves (ou quebrados) aguardando o JSON. */
-export const emptyOpenNotebooksState = () => ({ cadernos: [], leves: [] });
+export const emptyOpenNotebooksState = () => ({ notebooks: [], lightOnes: [] });
 
 /** Resumo de um arquivo aberto do Caderno. */
-function resumoArquivo(entrada) {
+function fileSummary(input) {
   return {
-    nomeArquivo: entrada.nomeArquivo,
-    arquivo: entrada.arquivo,
-    ...(entrada.motivo ? { motivo: entrada.motivo } : {}),
-    versaoConteudo: entrada.caderno
-      ? entrada.caderno.versaoConteudo
-      : entrada.identificacao.versaoConteudo,
+    fileName: input.fileName,
+    arquivo: input.arquivo,
+    ...(input.motivo ? { motivo: input.motivo } : {}),
+    versaoConteudo: input.caderno
+      ? input.caderno.versaoConteudo
+      : input.identificacao.versaoConteudo,
   };
 }
 
 /** Junta listas de arquivos; o mesmo nome de arquivo aberto de novo substitui o anterior. */
-function juntarArquivos(...listas) {
-  const porNome = new Map();
-  for (const arquivo of listas.flat()) {
-    porNome.delete(arquivo.nomeArquivo);
-    porNome.set(arquivo.nomeArquivo, arquivo);
+function joinFiles(...lists) {
+  const byName = new Map();
+  for (const file of lists.flat()) {
+    byName.delete(file.fileName);
+    byName.set(file.fileName, file);
   }
-  return [...porNome.values()];
+  return [...byName.values()];
 }
 
 /** Algum dos arquivos é uma cópia quebrada. */
-const temQuebrado = (arquivos) => arquivos.some((a) => a.arquivo === QUEBRADO);
+const hasBroken = (files) => files.some((a) => a.arquivo === BROKEN);
 
 /**
- * Registra um Caderno aberto (entrada de `entradaCaderno`) e devolve o estado novo.
+ * Registra um Caderno aberto (entrada de `notebookEntry`) e devolve o estado novo.
  * - Caderno leve ou quebrado com o Caderno já aberto: entra na lista de arquivos dele; o
  *   quebrado também grava o registro da quebra no Caderno.
  * - Caderno leve ou quebrado sem o Caderno: fica aguardando o JSON.
@@ -69,63 +69,58 @@ const temQuebrado = (arquivos) => arquivos.some((a) => a.arquivo === QUEBRADO);
  * @param {object} entrada
  * @param {{hoje?: Date}} [opcoes] data do registro da quebra
  */
-export function registerOpenNotebook(estado, entrada, { hoje = new Date() } = {}) {
-  const { cadernos, leves } = estado;
-  if (!entrada.caderno) {
-    const aberto = cadernos.find((c) => c.id === entrada.id);
-    if (aberto) {
-      const atualizado = {
-        ...aberto,
-        ...(entrada.arquivo === QUEBRADO
-          ? { caderno: recordBrokenCopy(aberto.caderno, { hoje }) }
+export function registerOpenNotebook(state, input, { hoje: today = new Date() } = {}) {
+  const { notebooks, lightOnes } = state;
+  if (!input.caderno) {
+    const openEntry = notebooks.find((c) => c.id === input.id);
+    if (openEntry) {
+      const updated = {
+        ...openEntry,
+        ...(input.arquivo === BROKEN
+          ? { caderno: recordBrokenCopy(openEntry.caderno, { hoje: today }) }
           : {}),
-        arquivos: juntarArquivos(aberto.arquivos, resumoArquivo(entrada)),
+        arquivos: joinFiles(openEntry.arquivos, fileSummary(input)),
       };
-      return { cadernos: cadernos.map((c) => (c === aberto ? atualizado : c)), leves };
+      return { notebooks: notebooks.map((c) => (c === openEntry ? updated : c)), lightOnes };
     }
-    const outros = leves.filter(
-      (l) => !(l.id === entrada.id && l.nomeArquivo === entrada.nomeArquivo)
-    );
-    return { cadernos, leves: [...outros, entrada] };
+    const others = lightOnes.filter((l) => !(l.id === input.id && l.fileName === input.fileName));
+    return { notebooks, lightOnes: [...others, input] };
   }
 
-  const anterior = cadernos.find((c) => c.id === entrada.id);
-  const esperando = leves.filter((l) => l.id === entrada.id);
-  const maisNovo =
-    anterior && anterior.caderno.versaoConteudo > entrada.caderno.versaoConteudo
-      ? anterior
-      : entrada;
-  const arquivos = juntarArquivos(
-    anterior?.arquivos || [],
-    esperando.map(resumoArquivo),
-    resumoArquivo(entrada)
-  );
-  let { caderno } = maisNovo;
-  if (temQuebrado(arquivos)) caderno = recordBrokenCopy(caderno, { hoje });
-  else if (entrada.arquivo === COMPLETO) caderno = dismissBrokenCopyNotice(caderno);
+  const previous = notebooks.find((c) => c.id === input.id);
+  const waiting = lightOnes.filter((l) => l.id === input.id);
+  const newest =
+    previous && previous.caderno.versaoConteudo > input.caderno.versaoConteudo ? previous : input;
+  const files = joinFiles(previous?.arquivos || [], waiting.map(fileSummary), fileSummary(input));
+  let { caderno: notebook } = newest;
+  if (hasBroken(files)) notebook = recordBrokenCopy(notebook, { hoje: today });
+  else if (input.arquivo === FULL) notebook = dismissBrokenCopyNotice(notebook);
   return {
-    cadernos: [...cadernos.filter((c) => c.id !== entrada.id), { ...maisNovo, caderno, arquivos }],
-    leves: leves.filter((l) => l.id !== entrada.id),
+    notebooks: [
+      ...notebooks.filter((c) => c.id !== input.id),
+      { ...newest, caderno: notebook, arquivos: files },
+    ],
+    lightOnes: lightOnes.filter((l) => l.id !== input.id),
   };
 }
 
 /**
  * Versões diferentes entre os arquivos abertos do mesmo Caderno (Prompt 10).
  * @param {{arquivos: object[]}} aberto Caderno registrado
- * @returns {null | {maisRecente: object, semDados: boolean}} `maisRecente` é o arquivo de
- *   maior `versaoConteudo`; `semDados` diz que ele é um Caderno leve ou quebrado (o JSON
+ * @returns {null | {mostRecent: object, withoutData: boolean}} `mostRecent` é o arquivo de
+ *   maior `versaoConteudo`; `withoutData` diz que ele é um Caderno leve ou quebrado (o JSON
  *   daquela versão não está aberto). Sem diferença de versão, `null`.
  */
-export function compareVersions(aberto) {
-  const versoes = new Set(aberto.arquivos.map((a) => a.versaoConteudo));
-  if (versoes.size < 2) return null;
-  const maior = Math.max(...versoes);
-  const recentes = aberto.arquivos.filter((a) => a.versaoConteudo === maior);
+export function compareVersions(openEntry) {
+  const versions = new Set(openEntry.arquivos.map((a) => a.versaoConteudo));
+  if (versions.size < 2) return null;
+  const largest = Math.max(...versions);
+  const recent = openEntry.arquivos.filter((a) => a.versaoConteudo === largest);
   // Na mesma versão, vale um arquivo com os dados (JSON ou completo) antes do leve ou do
   // quebrado, que não trazem os dados.
-  const semDados = (a) => a.arquivo === 'leve' || a.arquivo === QUEBRADO;
-  const maisRecente = recentes.find((a) => !semDados(a)) || recentes[0];
-  return { maisRecente, semDados: semDados(maisRecente) };
+  const withoutData = (a) => a.arquivo === 'leve' || a.arquivo === BROKEN;
+  const mostRecent = recent.find((a) => !withoutData(a)) || recent[0];
+  return { mostRecent, withoutData: withoutData(mostRecent) };
 }
 
 /**
@@ -135,14 +130,14 @@ export function compareVersions(aberto) {
  * @param {object} caderno
  * @param {{hoje?: Date}} [opcoes]
  */
-export function openNotebookSummary(caderno, { hoje = new Date() } = {}) {
+export function openNotebookSummary(notebook, { hoje: today = new Date() } = {}) {
   return {
-    licoes: caderno.sessoes.length,
-    proximaRevisao: caderno.sessoes.map((s) => s.dataRevisao).sort()[0],
-    revisoesHoje: todayReviewsMessage(caderno, { hoje }),
-    sequencia: currentStreak(caderno, { hoje }),
-    recorde: longestStreak(caderno),
-    status: notebookStatus(caderno, { hoje }),
+    licoes: notebook.sessoes.length,
+    nextReview: notebook.sessoes.map((s) => s.dataRevisao).sort()[0],
+    todayReviews: todayReviewsMessage(notebook, { hoje: today }),
+    streak: currentStreak(notebook, { hoje: today }),
+    longest: longestStreak(notebook),
+    status: notebookStatus(notebook, { hoje: today }),
   };
 }
 
@@ -156,16 +151,16 @@ export function openNotebookSummary(caderno, { hoje = new Date() } = {}) {
  * @param {{hoje?: Date}} [opcoes] momento do primeiro download
  * @returns {{momentos: Map<string, object>, versao: {hoje: Date, origem: object, caderno: object}}}
  */
-export function downloadVersion(momentos, aberto, { hoje = new Date() } = {}) {
-  const anterior = momentos.get(aberto.id);
-  if (anterior?.origem === aberto.caderno) return { momentos, versao: anterior };
-  const versao = {
-    hoje: anterior?.hoje || hoje,
-    origem: aberto.caderno,
-    caderno: consumeBrokenCopyNotice(aberto.caderno),
+export function downloadVersion(moments, openEntry, { hoje: today = new Date() } = {}) {
+  const previous = moments.get(openEntry.id);
+  if (previous?.origin === openEntry.caderno) return { moments, versao: previous };
+  const version = {
+    hoje: previous?.hoje || today,
+    origin: openEntry.caderno,
+    caderno: consumeBrokenCopyNotice(openEntry.caderno),
   };
-  return { momentos: new Map(momentos).set(aberto.id, versao), versao };
+  return { moments: new Map(moments).set(openEntry.id, version), versao: version };
 }
 
 /** Nome do JSON refeito a partir das lições: o nome do arquivo aberto, com `.json`. */
-export const rebuiltJsonName = (nomeArquivo) => `${nomeArquivo.replace(/\.[^.]+$/, '')}.json`;
+export const rebuiltJsonName = (fileName) => `${fileName.replace(/\.[^.]+$/, '')}.json`;

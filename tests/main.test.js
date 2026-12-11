@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
-  const estado = {
+  const state = {
     routerOptions: null,
-    router: { navegar: vi.fn(), iniciar: vi.fn() },
-    speaker: { desbloquear: vi.fn() },
+    router: { navigate: vi.fn(), iniciar: vi.fn() },
+    speaker: { unlock: vi.fn() },
     voices: { carregar: vi.fn() },
     toast: { info: vi.fn(), sucesso: vi.fn(), erro: vi.fn() },
     createRouter: vi.fn(),
@@ -12,25 +12,25 @@ const mocks = vi.hoisted(() => {
     clearLegacyStorage: vi.fn(),
     initTheme: vi.fn(),
     initUiLanguage: vi.fn(),
-    translate: vi.fn((texto) => texto),
+    translate: vi.fn((text) => text),
     MenuScreen: vi.fn(function () {}),
     StudyScreen: vi.fn(function () {}),
     TextScreen: vi.fn(function () {}),
     ReviewScreen: vi.fn(function () {}),
   };
-  estado.createRouter.mockImplementation((opcoes) => {
-    estado.routerOptions = opcoes;
-    return estado.router;
+  state.createRouter.mockImplementation((options) => {
+    state.routerOptions = options;
+    return state.router;
   });
-  return estado;
+  return state;
 });
 
 vi.mock('../js/config.js', () => ({
   APP: { nome: 'Aprendendo Palavras', versao: 'test-version' },
-  TYPES: { PALAVRAS: 'palavras', FRASES: 'frases' },
+  TYPES: { WORDS: 'palavras', SENTENCES: 'frases' },
 }));
 vi.mock('../js/core/nav.js', () => ({
-  ROUTES: { MENU: '', PALAVRAS: 'palavras', FRASES: 'frases', TEXTO: 'texto', REVISAR: 'revisar' },
+  ROUTES: { MENU: '', WORDS: 'palavras', SENTENCES: 'frases', TEXT: 'texto', REVISAR: 'revisar' },
   setNavigator: mocks.setNavigator,
 }));
 vi.mock('../js/core/router.js', () => ({ createRouter: mocks.createRouter }));
@@ -52,18 +52,18 @@ vi.mock('../js/services/i18n.js', () => ({
   translate: mocks.translate,
 }));
 
-async function iniciarApp() {
+async function startApp() {
   vi.resetModules();
   await import('../js/main.js');
 }
 
-let serviceWorkerAnterior;
+let previousServiceWorker;
 
 beforeEach(() => {
-  for (const funcao of [
-    mocks.router.navegar,
+  for (const fn of [
+    mocks.router.navigate,
     mocks.router.iniciar,
-    mocks.speaker.desbloquear,
+    mocks.speaker.unlock,
     mocks.voices.carregar,
     mocks.toast.info,
     mocks.toast.sucesso,
@@ -79,14 +79,14 @@ beforeEach(() => {
     mocks.TextScreen,
     mocks.ReviewScreen,
   ]) {
-    funcao.mockClear();
+    fn.mockClear();
   }
   mocks.routerOptions = null;
-  mocks.createRouter.mockImplementation((opcoes) => {
-    mocks.routerOptions = opcoes;
+  mocks.createRouter.mockImplementation((options) => {
+    mocks.routerOptions = options;
     return mocks.router;
   });
-  serviceWorkerAnterior = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker');
+  previousServiceWorker = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker');
   document.body.innerHTML = `
     <span id="versaoApp"></span>
     <main id="app"></main>
@@ -99,8 +99,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  if (serviceWorkerAnterior) {
-    Object.defineProperty(navigator, 'serviceWorker', serviceWorkerAnterior);
+  if (previousServiceWorker) {
+    Object.defineProperty(navigator, 'serviceWorker', previousServiceWorker);
   } else {
     delete navigator.serviceWorker;
   }
@@ -111,7 +111,7 @@ afterEach(() => {
 
 describe('inicialização do aplicativo', () => {
   test('configura telas, navegação, versão e desbloqueia a fala por interação', async () => {
-    await iniciarApp();
+    await startApp();
 
     expect(mocks.clearLegacyStorage).toHaveBeenCalledOnce();
     expect(mocks.initTheme).toHaveBeenCalledOnce();
@@ -120,31 +120,31 @@ describe('inicialização do aplicativo', () => {
     expect(document.documentElement.dataset.appPronto).toBe('1');
     expect(mocks.voices.carregar).toHaveBeenCalledOnce();
     expect(mocks.router.iniciar).toHaveBeenCalledOnce();
-    expect(mocks.setNavigator).toHaveBeenCalledWith(mocks.router.navegar);
+    expect(mocks.setNavigator).toHaveBeenCalledWith(mocks.router.navigate);
 
-    const parametros = { material: { id: 'm1' } };
-    const rotas = mocks.routerOptions.rotas;
-    expect(rotas['']()).toBeInstanceOf(mocks.MenuScreen);
-    rotas.palavras(parametros);
-    expect(mocks.StudyScreen).toHaveBeenCalledWith('palavras', parametros);
-    rotas.frases(parametros);
-    expect(mocks.StudyScreen).toHaveBeenLastCalledWith('frases', parametros);
-    rotas.texto(parametros);
-    expect(mocks.TextScreen).toHaveBeenCalledWith(parametros);
-    expect(rotas.revisar()).toBeInstanceOf(mocks.ReviewScreen);
+    const params = { material: { id: 'm1' } };
+    const routes = mocks.routerOptions.routes;
+    expect(routes['']()).toBeInstanceOf(mocks.MenuScreen);
+    routes.palavras(params);
+    expect(mocks.StudyScreen).toHaveBeenCalledWith('palavras', params);
+    routes.frases(params);
+    expect(mocks.StudyScreen).toHaveBeenLastCalledWith('frases', params);
+    routes.texto(params);
+    expect(mocks.TextScreen).toHaveBeenCalledWith(params);
+    expect(routes.revisar()).toBeInstanceOf(mocks.ReviewScreen);
 
-    mocks.routerOptions.aoNavegar('texto');
+    mocks.routerOptions.onNavigate('texto');
     expect(document.title).toBe('Ler e ouvir · Aprendendo Palavras');
     expect(document.querySelector('[data-rota="texto"]').getAttribute('aria-current')).toBe('page');
-    mocks.routerOptions.aoNavegar('revisar');
+    mocks.routerOptions.onNavigate('revisar');
     expect(document.title).toBe('Abrir arquivos · Aprendendo Palavras');
-    mocks.routerOptions.aoNavegar('');
+    mocks.routerOptions.onNavigate('');
     expect(document.title).toBe('Aprendendo Palavras');
     expect(document.querySelector('[aria-current="page"]')).toBeNull();
 
     document.dispatchEvent(new Event('pointerdown'));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    expect(mocks.speaker.desbloquear).toHaveBeenCalledTimes(2);
+    expect(mocks.speaker.unlock).toHaveBeenCalledTimes(2);
   });
 
   test('registra atualização do service worker e avisa quando há nova versão', async () => {
@@ -153,26 +153,26 @@ describe('inicialização do aplicativo', () => {
     const installingListeners = {};
     const installing = {
       state: 'installed',
-      addEventListener: vi.fn((nome, callback) => {
-        installingListeners[nome] = callback;
+      addEventListener: vi.fn((name, callback) => {
+        installingListeners[name] = callback;
       }),
     };
-    const registro = {
+    const registration = {
       installing,
-      addEventListener: vi.fn((nome, callback) => {
-        listeners[nome] = callback;
+      addEventListener: vi.fn((name, callback) => {
+        listeners[name] = callback;
       }),
     };
     const serviceWorker = {
       controller: {},
-      register: vi.fn().mockResolvedValue(registro),
+      register: vi.fn().mockResolvedValue(registration),
     };
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: serviceWorker,
     });
 
-    await iniciarApp();
+    await startApp();
     await vi.waitFor(() => expect(serviceWorker.register).toHaveBeenCalledWith('./sw.js'));
     listeners.updatefound();
     installingListeners.statechange();
@@ -188,37 +188,37 @@ describe('inicialização do aplicativo', () => {
       value: serviceWorker,
     });
 
-    await iniciarApp();
+    await startApp();
     expect(serviceWorker.register).not.toHaveBeenCalled();
   });
 
   test('avisa explicitamente quando o registro do service worker falha', async () => {
     window.history.replaceState(null, '', '/?sw');
-    const erro = new Error('sem conexão');
-    const serviceWorker = { register: vi.fn().mockRejectedValue(erro) };
+    const error = new Error('sem conexão');
+    const serviceWorker = { register: vi.fn().mockRejectedValue(error) };
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: serviceWorker,
     });
-    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const notice = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    await iniciarApp();
+    await startApp();
     await vi.waitFor(() =>
-      expect(aviso).toHaveBeenCalledWith('Service worker não registrado:', erro)
+      expect(notice).toHaveBeenCalledWith('Service worker não registrado:', error)
     );
   });
 });
 
 describe('apoio ao projeto', () => {
-  function prepararBotao() {
+  function prepareButton() {
     document.body.insertAdjacentHTML(
       'beforeend',
       '<button id="btnCopiarBitcoin" data-endereco="bc1qendereco-de-teste">Copiar endereço</button>'
     );
   }
 
-  function definirClipboard(valor) {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: valor });
+  function setClipboard(value) {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: value });
   }
 
   afterEach(() => {
@@ -226,11 +226,11 @@ describe('apoio ao projeto', () => {
   });
 
   test('copia o endereço de Bitcoin e confirma para quem doa', async () => {
-    prepararBotao();
+    prepareButton();
     const writeText = vi.fn().mockResolvedValue();
-    definirClipboard({ writeText });
+    setClipboard({ writeText });
 
-    await iniciarApp();
+    await startApp();
     document.getElementById('btnCopiarBitcoin').click();
 
     await vi.waitFor(() => expect(mocks.toast.sucesso).toHaveBeenCalledWith('Endereço copiado.'));
@@ -238,10 +238,10 @@ describe('apoio ao projeto', () => {
   });
 
   test('explica como copiar à mão quando o navegador bloqueia a área de transferência', async () => {
-    prepararBotao();
-    definirClipboard({ writeText: vi.fn().mockRejectedValue(new Error('negado')) });
+    prepareButton();
+    setClipboard({ writeText: vi.fn().mockRejectedValue(new Error('negado')) });
 
-    await iniciarApp();
+    await startApp();
     document.getElementById('btnCopiarBitcoin').click();
 
     await vi.waitFor(() => expect(mocks.toast.erro).toHaveBeenCalledOnce());

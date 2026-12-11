@@ -16,43 +16,43 @@ export const WORDS = ['apple', 'house', 'water'];
 
 export const test = base.extend({
   /** Simula um aparelho só com uma voz em português (o áudio depende do sistema). */
-  soVozPortugues: [false, { option: true }],
+  onlyPortugueseVoice: [false, { option: true }],
   /** Mensagens de console que o teste espera (por exemplo, falhas de rede sem conexão). */
-  errosEsperados: [[], { option: true }],
+  expectedErrors: [[], { option: true }],
 
-  page: async ({ page, browserName, soVozPortugues, errosEsperados }, use) => {
-    const problemas = [];
+  page: async ({ page, browserName, onlyPortugueseVoice, expectedErrors }, use) => {
+    const problems = [];
     if (browserName === 'firefox') {
       // Defeito do Firefox (Playwright 1.65.2): depois de abrir um arquivo na tela Revisar,
       // ler `ariaLabelledByElements` da seção de apoio derruba a página. O app não usa essa
       // API, mas o axe usa para resolver `aria-labelledby`. Sem as propriedades, o axe lê os
       // atributos `aria-*`, com o mesmo resultado. Rever ao atualizar o Playwright.
       await page.addInitScript(() => {
-        for (const nome of Object.getOwnPropertyNames(Element.prototype)) {
-          if (/^aria\w+Elements?$/.test(nome)) delete Element.prototype[nome];
+        for (const name of Object.getOwnPropertyNames(Element.prototype)) {
+          if (/^aria\w+Elements?$/.test(name)) delete Element.prototype[name];
         }
       });
     }
-    await page.addInitScript((soVozPortugues) => {
+    await page.addInitScript((onlyPortugueseVoice) => {
       // O tradutor embutido do Chromium baixa pacotes de idioma: fica fora dos testes,
       // como no Firefox e no Safari. A tradução precisa de rede (limite da Decisão 54).
       delete globalThis.Translator;
-      if (soVozPortugues && globalThis.speechSynthesis) {
-        const voz = { name: 'Voz de teste', lang: 'pt-BR', voiceURI: 'teste-pt-BR' };
-        speechSynthesis.getVoices = () => [{ ...voz, localService: true, default: true }];
+      if (onlyPortugueseVoice && globalThis.speechSynthesis) {
+        const voice = { name: 'Voz de teste', lang: 'pt-BR', voiceURI: 'teste-pt-BR' };
+        speechSynthesis.getVoices = () => [{ ...voice, localService: true, default: true }];
       }
-      document.addEventListener('securitypolicyviolation', (evento) => {
-        console.error(`CSP: ${evento.violatedDirective} bloqueou ${evento.blockedURI}`);
+      document.addEventListener('securitypolicyviolation', (event) => {
+        console.error(`CSP: ${event.violatedDirective} bloqueou ${event.blockedURI}`);
       });
-    }, soVozPortugues);
-    page.on('console', (mensagem) => {
-      if (mensagem.type() !== 'error') return;
-      const texto = mensagem.text();
-      if (!errosEsperados.some((padrao) => padrao.test(texto))) problemas.push(texto);
+    }, onlyPortugueseVoice);
+    page.on('console', (message) => {
+      if (message.type() !== 'error') return;
+      const text = message.text();
+      if (!expectedErrors.some((fallback) => fallback.test(text))) problems.push(text);
     });
-    page.on('pageerror', (erro) => problemas.push(`Erro de script: ${erro.message}`));
+    page.on('pageerror', (error) => problems.push(`Erro de script: ${error.message}`));
     await use(page);
-    expect(problemas, 'erros no console, de script ou da CSP').toEqual([]);
+    expect(problems, 'erros no console, de script ou da CSP').toEqual([]);
   },
 });
 
@@ -62,9 +62,9 @@ export const test = base.extend({
  * @param {string} [rota] por exemplo, 'revisar'
  * @param {{ sw?: boolean }} [opcoes] `sw` registra o service worker (em localhost, só com `?sw`)
  */
-export async function open(page, rota = '', { sw = false } = {}) {
+export async function open(page, route = '', { sw = false } = {}) {
   if (page.url() !== 'about:blank') await page.goto('about:blank');
-  await page.goto(`./${sw ? '?sw' : ''}${rota ? `#/${rota}` : ''}`);
+  await page.goto(`./${sw ? '?sw' : ''}${route ? `#/${route}` : ''}`);
   await expect(page.locator('#app > *').first()).toBeVisible();
 }
 
@@ -76,19 +76,19 @@ export async function open(page, rota = '', { sw = false } = {}) {
  */
 export const ACCESSIBILITY_EXCEPTIONS = Object.freeze([
   {
-    regra: 'color-contrast',
+    rule: 'color-contrast',
     motivo:
       'G2: o texto secundário (--texto-3 e textos com opacidade) fica abaixo de 4,5:1 no tema claro e no escuro',
   },
   {
-    regra: 'label-content-name-mismatch',
-    alvo: '.marca',
+    rule: 'label-content-name-mismatch',
+    target: '.marca',
     motivo: 'G2: o aria-label do link da marca não contém o slogan visível',
   },
 ]);
 
-const pendencia = (regra, alvo) =>
-  ACCESSIBILITY_EXCEPTIONS.find((p) => p.regra === regra && (!p.alvo || p.alvo === alvo));
+const pending = (rule, target) =>
+  ACCESSIBILITY_EXCEPTIONS.find((p) => p.rule === rule && (!p.target || p.target === target));
 
 /**
  * Verificação automática de acessibilidade da tela atual: nenhuma violação séria ou
@@ -96,42 +96,42 @@ const pendencia = (regra, alvo) =>
  * @param {import('@playwright/test').Page} page
  * @param {string} tela nome da tela, para a mensagem de erro
  */
-export async function checkAccessibility(page, tela) {
+export async function checkAccessibility(page, screen) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
-  const graves = [];
-  for (const violacao of violations) {
-    if (violacao.impact !== 'serious' && violacao.impact !== 'critical') continue;
-    for (const no of violacao.nodes) {
-      const alvo = no.target.join(' ');
-      const conhecida = pendencia(violacao.id, alvo);
-      if (conhecida) {
+  const serious = [];
+  for (const violation of violations) {
+    if (violation.impact !== 'serious' && violation.impact !== 'critical') continue;
+    for (const node of violation.nodes) {
+      const target = node.target.join(' ');
+      const known = pending(violation.id, target);
+      if (known) {
         test.info().annotations.push({
           type: 'acessibilidade pendente',
-          description: `${tela}: ${violacao.id} em ${alvo} (${conhecida.motivo})`,
+          description: `${screen}: ${violation.id} em ${target} (${known.motivo})`,
         });
       } else {
-        graves.push(`${violacao.id} (${violacao.impact}): ${alvo}`);
+        serious.push(`${violation.id} (${violation.impact}): ${target}`);
       }
     }
   }
-  expect(graves, `violações de acessibilidade na tela ${tela}`).toEqual([]);
+  expect(serious, `violações de acessibilidade na tela ${screen}`).toEqual([]);
 }
 
 /**
  * Executa a ação e devolve o arquivo baixado.
  * @returns {Promise<{ nome: string, caminho: string, bytes: Buffer }>}
  */
-export async function download(page, acao) {
-  const [download] = await Promise.all([page.waitForEvent('download'), acao()]);
-  const nome = download.suggestedFilename();
-  const caminho = test.info().outputPath(nome);
-  await download.saveAs(caminho);
-  return { nome, caminho, bytes: await readFile(caminho) };
+export async function download(page, action) {
+  const [download] = await Promise.all([page.waitForEvent('download'), action()]);
+  const name = download.suggestedFilename();
+  const path = test.info().outputPath(name);
+  await download.saveAs(path);
+  return { nome: name, path, bytes: await readFile(path) };
 }
 
-const TIPOS_ARQUIVO = {
+const FILE_TYPES = {
   pdf: 'application/pdf',
   epub: 'application/epub+zip',
   json: 'application/json',
@@ -142,56 +142,56 @@ const TIPOS_ARQUIVO = {
  * no Windows às vezes não consegue ler o arquivo pelo caminho (NotFoundError).
  * @param {{ nome: string, bytes: Buffer }} arquivo
  */
-export async function uploadFile(page, seletor, { nome, bytes }) {
-  const mimeType = TIPOS_ARQUIVO[nome.split('.').pop()];
-  await page.setInputFiles(seletor, { name: nome, mimeType, buffer: bytes });
+export async function uploadFile(page, selector, { nome: name, bytes }) {
+  const mimeType = FILE_TYPES[name.split('.').pop()];
+  await page.setInputFiles(selector, { name: name, mimeType, buffer: bytes });
 }
 
 /** Lê o pacote do app embutido num EPUB baixado (`<meta property="ap:pacote">`). */
 export function epubPackage(bytes) {
   const opf = new TextDecoder().decode(unzipSync(new Uint8Array(bytes))['OEBPS/content.opf']);
-  const codificado = opf.match(/<meta property="ap:pacote">([^<]+)<\/meta>/)?.[1];
-  expect(codificado, 'pacote embutido no EPUB').toBeTruthy();
-  return decodePackage(codificado);
+  const encoded = opf.match(/<meta property="ap:pacote">([^<]+)<\/meta>/)?.[1];
+  expect(encoded, 'pacote embutido no EPUB').toBeTruthy();
+  return decodePackage(encoded);
 }
 
 /**
  * Liga ou desliga um alternador (checkbox ou rádio) pelo rótulo, como uma pessoa faria: o
  * `<input>` fica escondido atrás do desenho do alternador.
  */
-export async function toggle(page, seletor, ligado) {
-  const campo = page.locator(seletor);
-  if ((await campo.isChecked()) !== ligado) {
-    const id = await campo.getAttribute('id');
+export async function toggle(page, selector, on) {
+  const field = page.locator(selector);
+  if ((await field.isChecked()) !== on) {
+    const id = await field.getAttribute('id');
     await page
-      .locator(id ? `label[for="${id}"]` : `label:has(${seletor})`)
+      .locator(id ? `label[for="${id}"]` : `label:has(${selector})`)
       .first()
       .click();
   }
-  await expect(campo).toBeChecked({ checked: ligado });
+  await expect(field).toBeChecked({ checked: on });
 }
 
 /**
  * Na configuração do estudo: desliga o áudio automático (a voz depende do sistema) e a
  * ordem aleatória, começa e pausa a sessão no primeiro cartão.
  */
-export async function startStudy(page, primeiro) {
+export async function startStudy(page, first) {
   await page.click('.mais-opcoes__titulo');
   await toggle(page, '#cfgAudio', false);
   await toggle(page, '#cfgEmbaralhar', false);
   await page.click('#btnIniciar');
-  await expect(page.locator('#flashcardTexto')).toContainText(primeiro, { ignoreCase: true });
+  await expect(page.locator('#flashcardTexto')).toContainText(first, { ignoreCase: true });
   // Sem pausa, a sessão avança sozinha a cada 2 s e corre contra os cliques do teste.
   await page.click('#btnPausar');
 }
 
 /** Estuda uma lista de palavras em inglês, com a sessão pausada no primeiro cartão. */
-export async function studyWords(page, palavras = WORDS) {
+export async function studyWords(page, words = WORDS) {
   await open(page, 'palavras');
-  await page.fill('#textoEntrada', palavras.join('\n'));
+  await page.fill('#textoEntrada', words.join('\n'));
   await page.click('#btnContinuar');
   await page.selectOption('#cfgIdioma', 'en-US');
-  await startStudy(page, palavras[0]);
+  await startStudy(page, words[0]);
 }
 
 /** Encerra a sessão de estudo e marca "todos" os itens para os arquivos exportados. */

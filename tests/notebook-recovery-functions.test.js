@@ -22,15 +22,15 @@ import {
 } from '../js/study/notebook-recovery.js';
 
 const r = recoveryLabels('pt-BR');
-const HOJE = new Date(2026, 11, 5);
+const TODAY = new Date(2026, 11, 5);
 const { id } = createNotebook(
   { titulo: 'X', idioma: 'en-US' },
-  { conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] } }
+  { conteudo: { tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] } }
 );
 
 describe('rótulos e datas', () => {
   test('etiqueta da lição, rótulos e nomes de idioma', () => {
-    expect(readLessonTag('LIÇÃO 12 · FRASES', r)).toEqual({ numero: 12, modo: TYPES.FRASES });
+    expect(readLessonTag('LIÇÃO 12 · FRASES', r)).toEqual({ number: 12, modo: TYPES.SENTENCES });
     expect(readLessonTag('Outra coisa', r)).toBeNull();
     expect(labeledValue('criado por: Ana', 'Criado por')).toBe('Ana');
     expect(labeledValue('Idioma: Inglês', 'Criado por')).toBeNull();
@@ -57,7 +57,7 @@ describe('detalhes dos itens e fonte', () => {
           'Contexto: uma frase',
           'que continua',
           '',
-          r.alertaItem,
+          r.itemAlert,
           'linha solta sem campo',
           'Nota: curta',
           'Última revisão: 99 de xyz de 2026 · Nível de dificuldade: Forte',
@@ -101,8 +101,8 @@ describe('detalhes dos itens e fonte', () => {
 });
 
 describe('montagem com casos raros', () => {
-  const item = (texto, extra = {}) => ({
-    texto,
+  const item = (text, extra = {}) => ({
+    texto: text,
     contexto: '',
     significado: '',
     nota: '',
@@ -111,7 +111,7 @@ describe('montagem com casos raros', () => {
     nivel: '',
     ...extra,
   });
-  const extraido = (licoes, extra = {}) => ({
+  const extracted = (lessons, extra = {}) => ({
     formato: 'epub',
     idiomaInterface: 'pt-BR',
     identificacao: { id, versaoConteudo: 2, data: '2026-12-01' },
@@ -121,89 +121,93 @@ describe('montagem com casos raros', () => {
     dataCriacao: null,
     ultimaRevisao: null,
     totalDias: 0,
-    diasCalendario: [],
+    calendarDays: [],
     imagemCapa: null,
-    licoes,
-    perdas: [],
+    licoes: lessons,
+    losses: [],
     ...extra,
   });
 
   test('títulos, itens e traduções em imagem, lição ilegível e idioma desconhecido', () => {
-    const { caderno, perdas, resumo } = buildRecoveredNotebook(
-      extraido([
+    const {
+      caderno: notebook,
+      losses,
+      summary,
+    } = buildRecoveredNotebook(
+      extracted([
         {
-          numero: 1,
-          modo: TYPES.PALAVRAS,
+          number: 1,
+          modo: TYPES.WORDS,
           titulo: '',
           dataCriacao: '2026-12-01',
           etapa: '9/6',
           itens: [item('tea', { significado: 'chá' })],
-          itensPerdidos: 1,
-          traducaoPerdida: true,
+          lostItems: 1,
+          lostTranslation: true,
           favoritos: ['tea'],
           traducao: { idioma: 'pt-BR', itens: ['—'] },
         },
         {
-          numero: 2,
-          modo: TYPES.TEXTO,
+          number: 2,
+          modo: TYPES.TEXT,
           titulo: 'Lado a lado',
           dataCriacao: '2026-12-02',
           etapa: '2/6',
-          alinhado: [
+          aligned: [
             { original: 'I like tea.', traducao: 'Gosto de chá.', revisar: false },
             { original: 'It is hot.', traducao: 'Está quente.', revisar: true },
           ],
         },
         {
-          numero: 3,
-          modo: TYPES.TEXTO,
+          number: 3,
+          modo: TYPES.TEXT,
           titulo: 'Vazio',
           dataCriacao: '2026-12-03',
-          blocos: [{ texto: '   ', revisar: false }],
+          blocks: [{ texto: '   ', revisar: false }],
         },
-        { numero: 4, modo: TYPES.FRASES, perdida: 'imagem', dataCriacao: '2026-12-04' },
+        { number: 4, modo: TYPES.SENTENCES, lost: 'imagem', dataCriacao: '2026-12-04' },
         // Sem conteúdo nenhum (nem itens, nem blocos): não entram.
-        { numero: 5, modo: TYPES.FRASES, titulo: 'Sem itens', dataCriacao: '2026-12-04' },
-        { numero: 6, modo: TYPES.TEXTO, titulo: 'Sem blocos', dataCriacao: '2026-12-04' },
+        { number: 5, modo: TYPES.SENTENCES, titulo: 'Sem itens', dataCriacao: '2026-12-04' },
+        { number: 6, modo: TYPES.TEXT, titulo: 'Sem blocos', dataCriacao: '2026-12-04' },
       ]),
-      { hoje: HOJE }
+      { hoje: TODAY }
     );
-    expect(caderno.titulo).toBe('Caderno de Estudos');
-    expect(caderno.idioma).toBe('en');
-    expect(caderno.versaoConteudo).toBe(3);
-    expect(caderno.sessoes.map((s) => s.titulo)).toEqual(['Lição 1', 'Lado a lado']);
-    expect(caderno.sessoes[0].etapaRevisao).toBe(0);
-    expect(caderno.sessoes[0].dataRevisao).toBe('2026-12-05');
-    expect(caderno.sessoes[0].conteudo).toMatchObject({
+    expect(notebook.titulo).toBe('Caderno de Estudos');
+    expect(notebook.idioma).toBe('en');
+    expect(notebook.versaoConteudo).toBe(3);
+    expect(notebook.sessoes.map((s) => s.titulo)).toEqual(['Lição 1', 'Lado a lado']);
+    expect(notebook.sessoes[0].etapaRevisao).toBe(0);
+    expect(notebook.sessoes[0].dataRevisao).toBe('2026-12-05');
+    expect(notebook.sessoes[0].conteudo).toMatchObject({
       favoritos: [true],
       significados: ['chá'],
     });
     // "—" é a tradução vazia; toda vazia, o pacote não guarda a tradução.
-    expect(caderno.sessoes[0].conteudo.traducao).toBeUndefined();
-    expect(caderno.sessoes[1]).toMatchObject({ etapaRevisao: 1 });
-    expect(caderno.sessoes[1].conteudo.marcacoesTexto).toEqual([1]);
-    expect(resumo).toEqual({ licoes: 2, total: 6, itens: 1, dias: 2 });
-    expect(perdas).toEqual(
+    expect(notebook.sessoes[0].conteudo.traducao).toBeUndefined();
+    expect(notebook.sessoes[1]).toMatchObject({ etapaRevisao: 1 });
+    expect(notebook.sessoes[1].conteudo.marcacoesTexto).toEqual([1]);
+    expect(summary).toEqual({ licoes: 2, total: 6, itens: 1, dias: 2 });
+    expect(losses).toEqual(
       expect.arrayContaining([
-        LOSSES.tituloLicao.replace('{n}', '1'),
-        LOSSES.tituloCaderno,
-        LOSSES.itensImagem.replace('{n}', '1').replace('{itens}', '1'),
-        LOSSES.traducaoLicao.replace('{n}', '1'),
-        LOSSES.licaoNaoLida.replace('{n}', '3'),
-        LOSSES.licaoImagem.replace('{n}', '4'),
-        LOSSES.licaoNaoLida.replace('{n}', '5'),
-        LOSSES.licaoNaoLida.replace('{n}', '6'),
+        LOSSES.lessonTitle.replace('{n}', '1'),
+        LOSSES.notebookTitle,
+        LOSSES.imageItems.replace('{n}', '1').replace('{itens}', '1'),
+        LOSSES.lessonTranslation.replace('{n}', '1'),
+        LOSSES.unreadLesson.replace('{n}', '3'),
+        LOSSES.imageLesson.replace('{n}', '4'),
+        LOSSES.unreadLesson.replace('{n}', '5'),
+        LOSSES.unreadLesson.replace('{n}', '6'),
       ])
     );
   });
 
   test('datas futuras não viram dia de estudo; a criação fica no máximo hoje', () => {
-    const { caderno } = buildRecoveredNotebook(
-      extraido(
+    const { caderno: notebook } = buildRecoveredNotebook(
+      extracted(
         [
           {
-            numero: 1,
-            modo: TYPES.FRASES,
+            number: 1,
+            modo: TYPES.SENTENCES,
             titulo: 'Futuro',
             dataCriacao: '2027-01-10',
             itens: [item('Hi.')],
@@ -211,20 +215,20 @@ describe('montagem com casos raros', () => {
         ],
         { titulo: 'Caderno', dataCriacao: '2027-01-10' }
       ),
-      { hoje: HOJE }
+      { hoje: TODAY }
     );
-    expect(caderno.dataCriacao).toBe('2026-12-05');
-    expect(caderno.ultimaRevisao).toBeNull();
+    expect(notebook.dataCriacao).toBe('2026-12-05');
+    expect(notebook.ultimaRevisao).toBeNull();
   });
 
   test('sem nenhuma lição legível: arquivo não reconhecido', () => {
     expect(() =>
       buildRecoveredNotebook(
-        extraido([
-          { numero: 1, modo: TYPES.FRASES, perdida: 'imagem', dataCriacao: '2026-12-01' },
-          { numero: 2, modo: TYPES.FRASES, perdida: 'naoLida', dataCriacao: '2026-12-01' },
+        extracted([
+          { number: 1, modo: TYPES.SENTENCES, lost: 'imagem', dataCriacao: '2026-12-01' },
+          { number: 2, modo: TYPES.SENTENCES, lost: 'naoLida', dataCriacao: '2026-12-01' },
         ]),
-        { hoje: HOJE }
+        { hoje: TODAY }
       )
     ).toThrow(RecoveryError);
   });

@@ -13,10 +13,10 @@ import { toggle } from './components.js';
 import { openDialog } from './dialog.js';
 import { toast } from './toast.js';
 
-function opcoesVoz(selecionada) {
+function voiceOptions(selected) {
   return KOKORO_VOICES.map(
     (v) =>
-      html`<option value="${v.id}" ${v.id === selecionada ? html`selected` : ''}>${v.nome}</option>`
+      html`<option value="${v.id}" ${v.id === selected ? html`selected` : ''}>${v.nome}</option>`
   );
 }
 
@@ -24,24 +24,24 @@ function opcoesVoz(selecionada) {
  * Textos do kit de estudo para cada formato do arquivo que acompanha o MP3.
  * Sem kit, a numeração se refere ao PDF, como antes.
  */
-const TEXTOS_KIT = {
+const KIT_TEXTS = {
   PDF: {
     titulo: '📦 Kit de estudo (PDF + MP3)',
-    ajuda: 'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome',
+    help: 'Baixa o PDF na hora e, em seguida, o MP3 — os dois com o nome',
     gerando: 'Gerando o PDF e preparando a voz…',
-    traduzindo: 'Traduzindo para o PDF e preparando a voz…',
+    translating: 'Traduzindo para o PDF e preparando a voz…',
     pronto: 'Kit de estudo pronto: PDF e MP3 baixados.',
-    numerar: '“Number 3… window” — para acompanhar o áudio na lista do PDF.',
-    aleatorio: 'A numeração falada continua correspondendo à posição no PDF.',
+    numbered: '“Number 3… window” — para acompanhar o áudio na lista do PDF.',
+    random: 'A numeração falada continua correspondendo à posição no PDF.',
   },
   EPUB: {
     titulo: '📦 Kit de estudo (EPUB + MP3)',
-    ajuda: 'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome',
+    help: 'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome',
     gerando: 'Gerando o EPUB e preparando a voz…',
-    traduzindo: 'Traduzindo para o EPUB e preparando a voz…',
+    translating: 'Traduzindo para o EPUB e preparando a voz…',
     pronto: 'Kit de estudo pronto: EPUB e MP3 baixados.',
-    numerar: '“Number 3… window” — para acompanhar o áudio na lista do EPUB.',
-    aleatorio: 'A numeração falada continua correspondendo à posição no EPUB.',
+    numbered: '“Number 3… window” — para acompanhar o áudio na lista do EPUB.',
+    random: 'A numeração falada continua correspondendo à posição no EPUB.',
   },
 };
 
@@ -49,48 +49,48 @@ const TEXTOS_KIT = {
  * Abre o diálogo de exportação.
  * @param {{tipo: string, titulo: string, idioma: string, itens?: string[], texto?: string}} conteudo
  * @param {object} [opcoes]
- * @param {{nomeBase: string, formato?: 'PDF'|'EPUB', gerarArquivo: (aoEtapa: (etapa: string) => void) => Promise<object>}} [opcoes.kit] modo "kit de estudo":
+ * @param {{baseName: string, formato?: 'PDF'|'EPUB', generateFile: (onStep: (etapa: string) => void) => Promise<object>}} [opcoes.kit] modo "kit de estudo":
  *   baixa o PDF (ou EPUB) primeiro e depois o MP3, os dois com o mesmo nome
  */
-export function openMp3Export(conteudo, { kit } = {}) {
-  let arquivoPronto = false;
-  const textosKit = TEXTOS_KIT[kit?.formato] || TEXTOS_KIT.PDF;
+export function openMp3Export(content, { kit } = {}) {
+  let readyFile = false;
+  const kitTexts = KIT_TEXTS[kit?.formato] || KIT_TEXTS.PDF;
   const prefs = settings.carregar();
-  const estado = {
+  const state = {
     ...prefs.mp3,
     velocidade: prefs.mp3.velocidade || 1,
     repeticoes: prefs.mp3.repeticoes || prefs.repeticoes,
     preset: 'personalizado',
   };
-  const temItens = conteudo.tipo !== TYPES.TEXTO;
-  const dialogo = isDialogue(conteudo.texto);
-  const ingles = String(conteudo.idioma || '').startsWith('en');
-  let controle = null;
-  let urlAudio = null;
-  let previa = null;
+  const hasItems = content.tipo !== TYPES.TEXT;
+  const dialog = isDialogue(content.texto);
+  const english = String(content.idioma || '').startsWith('en');
+  let control = null;
+  let audioUrl = null;
+  let preview = null;
 
-  /** Diálogo aberto (`abrirDialogo`) e o seu elemento. */
-  let janela = null;
+  /** Diálogo aberto (`openDialog`) e o seu elemento. */
+  let window = null;
   let el = null;
 
-  const rotuloGerar = () => (kit && !arquivoPronto ? '📦 Gerar kit' : '🎵 Gerar MP3');
+  const generateLabel = () => (kit && !readyFile ? '📦 Gerar kit' : '🎵 Gerar MP3');
 
-  const desenhar = () => {
-    const segmentos = planejarAudio(conteudo, {
-      repeticoes: estado.repeticoes,
-      pausaMs: estado.pausaMs,
-      numerar: estado.numerar,
-      aleatorio: estado.aleatorio,
-      pausaShadowing: estado.pausaShadowing,
+  const draw = () => {
+    const segments = planejarAudio(content, {
+      repeticoes: state.repeticoes,
+      pauseMs: state.pauseMs,
+      numbered: state.numbered,
+      random: state.random,
+      shadowingPause: state.shadowingPause,
     });
-    const duracaoEstimada = estimateDuration(segmentos, estado.velocidade);
-    const tamanhoEstimadoMb = (duracaoEstimada * 64_000) / 8 / 1024 / 1024;
-    const partes = {
-      mensagem: `${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatDuration(duracaoEstimada)} · MP3 ≈ ${tamanhoEstimadoMb.toFixed(1)} MB`,
-      corpo: html`
+    const estimatedDuration = estimateDuration(segments, state.velocidade);
+    const estimatedSizeMb = (estimatedDuration * 64_000) / 8 / 1024 / 1024;
+    const parts = {
+      message: `${content.titulo} · ${segments.length} trechos · ≈ ${formatDuration(estimatedDuration)} · MP3 ≈ ${estimatedSizeMb.toFixed(1)} MB`,
+      body: html`
           ${
             kit
-              ? html`<p class="campo__ajuda">${textosKit.ajuda} <strong>${kit.nomeBase}</strong>, para ficarem juntos na pasta.</p>`
+              ? html`<p class="campo__ajuda">${kitTexts.help} <strong>${kit.baseName}</strong>, para ficarem juntos na pasta.</p>`
               : ''
           }
 
@@ -101,18 +101,18 @@ export function openMp3Export(conteudo, { kit } = {}) {
           </p>
           <p class="campo__ajuda" id="mp3Motor">O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.</p>
           ${
-            !ingles
-              ? html`<p class="campo__ajuda campo__ajuda--aviso">A voz do MP3 fala apenas inglês; em ${LANGUAGES[conteudo.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
+            !english
+              ? html`<p class="campo__ajuda campo__ajuda--aviso">A voz do MP3 fala apenas inglês; em ${LANGUAGES[content.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
               : ''
           }
 
           <div class="campo">
             <label class="campo__rotulo" for="mp3Preset">Preset de prática</label>
             <select id="mp3Preset" class="input">
-              <option value="personalizado" ${estado.preset === 'personalizado' ? html`selected` : ''}>Configuração atual</option>
-              <option value="corrida" ${estado.preset === 'corrida' ? html`selected` : ''}>Leitura corrida</option>
-              <option value="shadowing" ${estado.preset === 'shadowing' ? html`selected` : ''}>Shadowing com pausa</option>
-              <option value="repeticao" ${estado.preset === 'repeticao' ? html`selected` : ''}>Repetição reforçada</option>
+              <option value="personalizado" ${state.preset === 'personalizado' ? html`selected` : ''}>Configuração atual</option>
+              <option value="corrida" ${state.preset === 'corrida' ? html`selected` : ''}>Leitura corrida</option>
+              <option value="shadowing" ${state.preset === 'shadowing' ? html`selected` : ''}>Shadowing com pausa</option>
+              <option value="repeticao" ${state.preset === 'repeticao' ? html`selected` : ''}>Repetição reforçada</option>
             </select>
             <p class="campo__ajuda">
               Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.
@@ -121,64 +121,64 @@ export function openMp3Export(conteudo, { kit } = {}) {
 
           <div class="grade-2 grade-2--compacta">
             <div class="campo">
-              <label class="campo__rotulo" for="mp3Voz">${dialogo ? 'Voz da 1ª pessoa' : 'Voz'}</label>
-              <select id="mp3Voz" class="input">${opcoesVoz(estado.vozKokoro)}</select>
+              <label class="campo__rotulo" for="mp3Voz">${dialog ? 'Voz da 1ª pessoa' : 'Voz'}</label>
+              <select id="mp3Voz" class="input">${voiceOptions(state.kokoroVoice)}</select>
             </div>
             ${
-              dialogo
+              dialog
                 ? html`<div class="campo">
                   <label class="campo__rotulo" for="mp3Voz2">Voz da 2ª pessoa</label>
-                  <select id="mp3Voz2" class="input">${opcoesVoz(estado.vozKokoro2)}</select>
+                  <select id="mp3Voz2" class="input">${voiceOptions(state.kokoroVoice2)}</select>
                 </div>`
                 : ''
             }
             <div class="campo">
-              <label class="campo__rotulo" for="mp3Velocidade">Velocidade: <strong id="mp3VelocidadeValor">${estado.velocidade}×</strong></label>
-              <input type="range" id="mp3Velocidade" class="faixa" min="0.7" max="1.3" step="0.05" value="${estado.velocidade}" />
+              <label class="campo__rotulo" for="mp3Velocidade">Velocidade: <strong id="mp3VelocidadeValor">${state.velocidade}×</strong></label>
+              <input type="range" id="mp3Velocidade" class="faixa" min="0.7" max="1.3" step="0.05" value="${state.velocidade}" />
             </div>
           </div>
 
           ${
-            temItens
+            hasItems
               ? html`<div class="grade-2 grade-2--compacta">
                 <div class="campo">
-                  <label class="campo__rotulo" for="mp3Repeticoes">Repetir cada ${conteudo.tipo === TYPES.FRASES ? 'frase' : 'palavra'}</label>
+                  <label class="campo__rotulo" for="mp3Repeticoes">Repetir cada ${content.tipo === TYPES.SENTENCES ? 'frase' : 'palavra'}</label>
                   <select id="mp3Repeticoes" class="input">
-                    ${[1, 2, 3].map((n) => html`<option value="${n}" ${n === estado.repeticoes ? html`selected` : ''}>${n}×</option>`)}
+                    ${[1, 2, 3].map((n) => html`<option value="${n}" ${n === state.repeticoes ? html`selected` : ''}>${n}×</option>`)}
                   </select>
                 </div>
                 <div class="campo">
                   <label class="campo__rotulo" for="mp3Pausa">Pausa entre itens</label>
                   <select id="mp3Pausa" class="input">
-                    ${[600, 900, 1500, 2500, 4000].map((ms) => html`<option value="${ms}" ${ms === estado.pausaMs ? html`selected` : ''}>${(ms / 1000).toLocaleString('pt-BR')} s${ms >= 2500 ? ' (tempo para repetir)' : ''}</option>`)}
+                    ${[600, 900, 1500, 2500, 4000].map((ms) => html`<option value="${ms}" ${ms === state.pauseMs ? html`selected` : ''}>${(ms / 1000).toLocaleString('pt-BR')} s${ms >= 2500 ? ' (tempo para repetir)' : ''}</option>`)}
                   </select>
                 </div>
               </div>
               ${toggle({
                 id: 'mp3Numerar',
-                rotulo: 'Falar o número de cada item',
-                ajuda: textosKit.numerar,
-                marcado: estado.numerar,
+                label: 'Falar o número de cada item',
+                help: kitTexts.numbered,
+                marked: state.numbered,
               })}
               ${toggle({
                 id: 'mp3Aleatorio',
-                rotulo: 'Reproduzir em ordem aleatória',
-                ajuda: textosKit.aleatorio,
-                marcado: estado.aleatorio,
+                label: 'Reproduzir em ordem aleatória',
+                help: kitTexts.random,
+                marked: state.random,
               })}
               ${toggle({
                 id: 'mp3PausaShadowing',
-                rotulo: 'Pausa de shadowing para texto corrido',
-                ajuda: 'Amplia a pausa entre frases para repetir em voz alta.',
-                marcado: estado.pausaShadowing,
+                label: 'Pausa de shadowing para texto corrido',
+                help: 'Amplia a pausa entre frases para repetir em voz alta.',
+                marked: state.shadowingPause,
               })}`
               : ''
           }
           ${toggle({
             id: 'mp3Previa',
-            rotulo: 'Ouvir enquanto gera',
-            ajuda: 'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.',
-            marcado: estado.ouvirAoGerar,
+            label: 'Ouvir enquanto gera',
+            help: 'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.',
+            marked: state.playWhileGenerating,
           })}
 
           <div class="mp3-progresso" id="mp3Progresso" hidden>
@@ -190,231 +190,231 @@ export function openMp3Export(conteudo, { kit } = {}) {
 
           <div class="dialogo__acoes">
             <button type="button" class="btn btn--fantasma" id="mp3Fechar">Fechar</button>
-            <button type="button" class="btn btn--primario" id="mp3Gerar">${rotuloGerar()}</button>
+            <button type="button" class="btn btn--primario" id="mp3Gerar">${generateLabel()}</button>
           </div>
       `,
     };
-    if (janela) {
-      janela.atualizar(partes);
+    if (window) {
+      window.update(parts);
       return;
     }
-    janela = openDialog({
-      titulo: kit ? textosKit.titulo : '🎵 Exportar áudio (MP3)',
-      idTitulo: 'mp3Titulo',
-      largo: true,
-      ...partes,
-      ligar(dialogo) {
-        el = dialogo;
-        ligar();
+    window = openDialog({
+      titulo: kit ? kitTexts.titulo : '🎵 Exportar áudio (MP3)',
+      titleId: 'mp3Titulo',
+      wide: true,
+      ...parts,
+      bind(dialog) {
+        el = dialog;
+        bind();
       },
-      aoFechar() {
-        controle?.abort();
-        pararPrevia();
-        if (urlAudio) URL.revokeObjectURL(urlAudio);
+      onClose() {
+        control?.abort();
+        stopPreview();
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
       },
     });
   };
 
-  const ligar = () => {
-    const marcarPersonalizado = () => {
-      estado.preset = 'personalizado';
-      $('#mp3Preset', el).value = estado.preset;
+  const bind = () => {
+    const markCustom = () => {
+      state.preset = 'personalizado';
+      $('#mp3Preset', el).value = state.preset;
     };
     $('#mp3Preset', el)?.addEventListener('change', (e) => {
       const presets = {
         corrida: {
           velocidade: 1,
           repeticoes: 1,
-          pausaMs: 600,
-          aleatorio: true,
-          pausaShadowing: false,
+          pauseMs: 600,
+          random: true,
+          shadowingPause: false,
         },
         shadowing: {
           velocidade: 0.85,
           repeticoes: 1,
-          pausaMs: 2500,
-          aleatorio: true,
-          pausaShadowing: true,
+          pauseMs: 2500,
+          random: true,
+          shadowingPause: true,
         },
         repeticao: {
           velocidade: 0.9,
           repeticoes: 3,
-          pausaMs: 1500,
-          aleatorio: true,
-          pausaShadowing: false,
+          pauseMs: 1500,
+          random: true,
+          shadowingPause: false,
         },
       };
       if (!presets[e.target.value]) return;
-      estado.preset = e.target.value;
-      Object.assign(estado, presets[estado.preset]);
-      settings.setMp3(presets[estado.preset]);
-      desenhar();
+      state.preset = e.target.value;
+      Object.assign(state, presets[state.preset]);
+      settings.setMp3(presets[state.preset]);
+      draw();
     });
     $('#mp3Voz', el)?.addEventListener('change', (e) => {
-      estado.vozKokoro = e.target.value;
-      settings.setMp3({ vozKokoro: e.target.value });
+      state.kokoroVoice = e.target.value;
+      settings.setMp3({ kokoroVoice: e.target.value });
     });
     $('#mp3Voz2', el)?.addEventListener('change', (e) => {
-      estado.vozKokoro2 = e.target.value;
-      settings.setMp3({ vozKokoro2: e.target.value });
+      state.kokoroVoice2 = e.target.value;
+      settings.setMp3({ kokoroVoice2: e.target.value });
     });
     $('#mp3Velocidade', el)?.addEventListener('input', (e) => {
-      estado.velocidade = Number(e.target.value);
-      estado.preset = 'personalizado';
-      $('#mp3Preset', el).value = estado.preset;
-      settings.setMp3({ velocidade: estado.velocidade });
-      $('#mp3VelocidadeValor', el).textContent = `${estado.velocidade}×`;
+      state.velocidade = Number(e.target.value);
+      state.preset = 'personalizado';
+      $('#mp3Preset', el).value = state.preset;
+      settings.setMp3({ velocidade: state.velocidade });
+      $('#mp3VelocidadeValor', el).textContent = `${state.velocidade}×`;
     });
     $('#mp3Repeticoes', el)?.addEventListener('change', (e) => {
-      estado.repeticoes = Number(e.target.value);
-      marcarPersonalizado();
-      settings.setMp3({ repeticoes: estado.repeticoes });
-      desenhar();
+      state.repeticoes = Number(e.target.value);
+      markCustom();
+      settings.setMp3({ repeticoes: state.repeticoes });
+      draw();
     });
     $('#mp3Pausa', el)?.addEventListener('change', (e) => {
-      estado.pausaMs = Number(e.target.value);
-      marcarPersonalizado();
-      settings.setMp3({ pausaMs: estado.pausaMs });
-      desenhar();
+      state.pauseMs = Number(e.target.value);
+      markCustom();
+      settings.setMp3({ pauseMs: state.pauseMs });
+      draw();
     });
     $('#mp3Numerar', el)?.addEventListener('change', (e) => {
-      estado.numerar = e.target.checked;
-      settings.setMp3({ numerar: estado.numerar });
-      desenhar();
+      state.numbered = e.target.checked;
+      settings.setMp3({ numbered: state.numbered });
+      draw();
     });
     $('#mp3Aleatorio', el)?.addEventListener('change', (e) => {
-      estado.aleatorio = e.target.checked;
-      marcarPersonalizado();
-      settings.setMp3({ aleatorio: estado.aleatorio });
-      desenhar();
+      state.random = e.target.checked;
+      markCustom();
+      settings.setMp3({ random: state.random });
+      draw();
     });
     $('#mp3PausaShadowing', el)?.addEventListener('change', (e) => {
-      estado.pausaShadowing = e.target.checked;
-      settings.setMp3({ pausaShadowing: estado.pausaShadowing });
-      desenhar();
+      state.shadowingPause = e.target.checked;
+      settings.setMp3({ shadowingPause: state.shadowingPause });
+      draw();
     });
     $('#mp3Previa', el)?.addEventListener('change', (e) => {
-      estado.ouvirAoGerar = e.target.checked;
-      settings.setMp3({ ouvirAoGerar: estado.ouvirAoGerar });
-      if (!estado.ouvirAoGerar) pararPrevia();
+      state.playWhileGenerating = e.target.checked;
+      settings.setMp3({ playWhileGenerating: state.playWhileGenerating });
+      if (!state.playWhileGenerating) stopPreview();
     });
-    $('#mp3Fechar', el).addEventListener('click', () => janela.fechar());
+    $('#mp3Fechar', el).addEventListener('click', () => window.fechar());
     // Sem o evento: `gerar` recebe o dispositivo (WebGPU ou WASM), e o Worker não clona um evento.
-    $('#mp3Gerar', el).addEventListener('click', () => gerar());
+    $('#mp3Gerar', el).addEventListener('click', () => generate());
   };
 
-  const mostrarProgresso = ({ fase, atual, total, progresso, dispositivo }) => {
-    const barra = $('#mp3Barra', el);
+  const showProgress = ({ phase, atual: current, total, progresso: progress, device }) => {
+    const bar = $('#mp3Barra', el);
     const status = $('#mp3Status', el);
-    if (!barra) return;
-    if (fase === 'carregando') {
-      barra.style.width = `${Math.round((progresso || 0) * 100)}%`;
-      status.textContent = progresso
-        ? `Preparando a voz… ${Math.round(progresso * 100)}%`
+    if (!bar) return;
+    if (phase === 'carregando') {
+      bar.style.width = `${Math.round((progress || 0) * 100)}%`;
+      status.textContent = progress
+        ? `Preparando a voz… ${Math.round(progress * 100)}%`
         : 'Preparando a voz…';
-    } else if (fase === 'gerando') {
-      barra.style.width = `${Math.round((atual / total) * 100)}%`;
-      status.textContent = `Gerando trecho ${atual} de ${total}…`;
-    } else if (fase === 'motor') {
+    } else if (phase === 'gerando') {
+      bar.style.width = `${Math.round((current / total) * 100)}%`;
+      status.textContent = `Gerando trecho ${current} de ${total}…`;
+    } else if (phase === 'motor') {
       $('#mp3Motor', el).textContent =
-        `Motor selecionado: ${dispositivo === 'webgpu' ? 'WebGPU' : 'WASM'}. A síntese, preparação e codificação ocorrem em Workers.`;
+        `Motor selecionado: ${device === 'webgpu' ? 'WebGPU' : 'WASM'}. A síntese, preparação e codificação ocorrem em Workers.`;
       status.textContent = 'Modelo pronto; gerando o áudio…';
     } else {
       status.textContent = 'Montando o arquivo MP3…';
     }
   };
 
-  const pararPrevia = () => {
-    previa?.parar();
-    previa = null;
+  const stopPreview = () => {
+    preview?.parar();
+    preview = null;
   };
 
-  const gerar = async (dispositivo) => {
-    const botao = $('#mp3Gerar', el);
-    if (controle) {
-      controle.abort();
+  const generate = async (device) => {
+    const button = $('#mp3Gerar', el);
+    if (control) {
+      control.abort();
       return;
     }
-    const recuperacao = $('#mp3Recuperacao', el);
-    recuperacao.hidden = true;
-    render(recuperacao, html``);
-    controle = new AbortController();
-    botao.textContent = '✕ Cancelar';
+    const recovery = $('#mp3Recuperacao', el);
+    recovery.hidden = true;
+    render(recovery, html``);
+    control = new AbortController();
+    button.textContent = '✕ Cancelar';
     el.querySelectorAll('select, input:not(#mp3Previa)').forEach((c) => (c.disabled = true));
     $('#mp3Progresso', el).hidden = false;
     $('#mp3Resultado', el).hidden = true;
     // O áudio só pode começar a partir de um clique, então a prévia é criada aqui.
-    pararPrevia();
-    if (estado.ouvirAoGerar) previa = new PlayWhileGenerating();
-    let motor;
+    stopPreview();
+    if (state.playWhileGenerating) preview = new PlayWhileGenerating();
+    let engine;
     try {
-      if (kit && !arquivoPronto) {
-        $('#mp3Status', el).textContent = textosKit.gerando;
+      if (kit && !readyFile) {
+        $('#mp3Status', el).textContent = kitTexts.gerando;
         // A voz (10–30 s para carregar) é preparada enquanto o PDF/EPUB é gerado.
         createEngine()
           .carregar()
-          .catch(() => {}); // o erro, se houver, aparece de novo em gerarMp3
-        await kit.gerarArquivo((etapa) => {
+          .catch(() => {}); // o erro, se houver, aparece de novo em generateMp3
+        await kit.generateFile((step) => {
           $('#mp3Status', el).textContent =
-            etapa === 'Traduzindo…' ? textosKit.traduzindo : textosKit.gerando;
+            step === 'Traduzindo…' ? kitTexts.translating : kitTexts.gerando;
         });
-        arquivoPronto = true; // se o MP3 for cancelado, tentar de novo não repete o arquivo
+        readyFile = true; // se o MP3 for cancelado, tentar de novo não repete o arquivo
       }
-      motor = dispositivo ? createEngine({ dispositivo }) : createEngine();
-      const resultado = await generateMp3(conteudo, {
-        motor,
-        vozes: [estado.vozKokoro, estado.vozKokoro2],
-        velocidade: estado.velocidade,
-        repeticoes: estado.repeticoes,
-        pausaMs: estado.pausaMs,
-        numerar: estado.numerar,
-        aleatorio: estado.aleatorio,
-        pausaShadowing: estado.pausaShadowing,
-        aoProgresso: mostrarProgresso,
-        aoTrecho: (pcm, taxa, pausaMs) => previa?.adicionar(pcm, taxa, pausaMs),
-        signal: controle.signal,
+      engine = device ? createEngine({ device }) : createEngine();
+      const result = await generateMp3(content, {
+        motor: engine,
+        vozes: [state.kokoroVoice, state.kokoroVoice2],
+        velocidade: state.velocidade,
+        repeticoes: state.repeticoes,
+        pauseMs: state.pauseMs,
+        numbered: state.numbered,
+        random: state.random,
+        shadowingPause: state.shadowingPause,
+        onProgress: showProgress,
+        onPassage: (pcm, rate, pauseMs) => preview?.adicionar(pcm, rate, pauseMs),
+        signal: control.signal,
       });
-      if (kit) resultado.nome = `${kit.nomeBase}.mp3`;
-      downloadFile(resultado.blob, resultado.nome);
-      if (urlAudio) URL.revokeObjectURL(urlAudio);
-      urlAudio = URL.createObjectURL(resultado.blob);
+      if (kit) result.nome = `${kit.baseName}.mp3`;
+      downloadFile(result.blob, result.nome);
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(result.blob);
       const area = $('#mp3Resultado', el);
-      const tempos = resultado.tempos;
+      const pauses = result.pauses;
       render(
         area,
-        html`<p class="campo__ajuda">✅ ${resultado.nome} · ${formatDuration(resultado.duracao)} · ${(resultado.blob.size / 1024 / 1024).toFixed(1)} MB</p>
-          <audio controls src="${urlAudio}" class="mp3-player"></audio>
+        html`<p class="campo__ajuda">✅ ${result.nome} · ${formatDuration(result.duration)} · ${(result.blob.size / 1024 / 1024).toFixed(1)} MB</p>
+          <audio controls src="${audioUrl}" class="mp3-player"></audio>
           ${
-            tempos
+            pauses
               ? html`<details class="campo__ajuda">
                 <summary>Desempenho desta geração (medido apenas nesta página)</summary>
-                <p>Modelo ${tempos.estadoModelo}: ${(tempos.carregamentoModeloMs / 1000).toFixed(1)} s ·
-                  síntese ${(tempos.sinteseMs / 1000).toFixed(1)} s ·
-                  preparação ${(tempos.posProcessamentoMs / 1000).toFixed(1)} s ·
-                  codificação ${(tempos.codificacaoMs / 1000).toFixed(1)} s ·
-                  total ${(tempos.totalMs / 1000).toFixed(1)} s.</p>
+                <p>Modelo ${pauses.modelState}: ${(pauses.modelLoadMs / 1000).toFixed(1)} s ·
+                  síntese ${(pauses.synthesisMs / 1000).toFixed(1)} s ·
+                  preparação ${(pauses.postProcessingMs / 1000).toFixed(1)} s ·
+                  codificação ${(pauses.encodingMs / 1000).toFixed(1)} s ·
+                  total ${(pauses.totalMs / 1000).toFixed(1)} s.</p>
               </details>`
               : ''
           }`
       );
       area.hidden = false;
       // Ao tocar o arquivo pronto, a prévia (se ainda estiver tocando) para.
-      $('audio', area).addEventListener('play', pararPrevia);
+      $('audio', area).addEventListener('play', stopPreview);
       $('#mp3Progresso', el).hidden = true;
-      toast.sucesso(kit ? textosKit.pronto : 'Áudio MP3 gerado.');
-    } catch (erro) {
-      pararPrevia();
-      const progresso = $('#mp3Progresso', el);
-      if (erro?.name === 'AbortError') {
-        progresso.hidden = true;
+      toast.sucesso(kit ? kitTexts.pronto : 'Áudio MP3 gerado.');
+    } catch (error) {
+      stopPreview();
+      const progress = $('#mp3Progresso', el);
+      if (error?.name === 'AbortError') {
+        progress.hidden = true;
       } else {
-        progresso.hidden = false;
-        $('#mp3Status', el).textContent = erro.message || 'Não foi possível gerar o áudio.';
-        console.error(erro);
-        toast.erro(erro.message || 'Não foi possível gerar o áudio.');
-        if (motor?.falhaCarregamentoWebgpu) {
+        progress.hidden = false;
+        $('#mp3Status', el).textContent = error.message || 'Não foi possível gerar o áudio.';
+        console.error(error);
+        toast.erro(error.message || 'Não foi possível gerar o áudio.');
+        if (engine?.webgpuLoadFailure) {
           render(
-            recuperacao,
+            recovery,
             html`<p class="campo__ajuda" role="alert">
               O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar
               o motor ou as vozes escolhidas.
@@ -423,18 +423,18 @@ export function openMp3Export(conteudo, { kit } = {}) {
               Tentar novamente com WASM
             </button>`
           );
-          recuperacao.hidden = false;
-          $('#mp3TentarWasm', recuperacao).addEventListener('click', () => gerar('wasm'), {
+          recovery.hidden = false;
+          $('#mp3TentarWasm', recovery).addEventListener('click', () => generate('wasm'), {
             once: true,
           });
         }
       }
     } finally {
-      controle = null;
-      botao.textContent = rotuloGerar();
+      control = null;
+      button.textContent = generateLabel();
       el.querySelectorAll('select, input').forEach((c) => (c.disabled = false));
     }
   };
 
-  desenhar();
+  draw();
 }

@@ -9,20 +9,20 @@ describe('protocolo do Worker de MP3', () => {
     vi.stubGlobal('performance', undefined);
     const scope = { onmessage: null, postMessage: vi.fn() };
     startMp3Worker(scope, {
-      obterEncoderMp3: vi.fn(),
+      getMp3Encoder: vi.fn(),
       Mp3Builder: class {},
-      prepararTrecho: () => {
+      prepareSegment: () => {
         throw null;
       },
     });
 
     await scope.onmessage({
-      data: { tipo: 'preparar', id: 1, pcm: new Float32Array([0.2]).buffer, taxa: 24000 },
+      data: { tipo: 'preparar', id: 1, pcm: new Float32Array([0.2]).buffer, rate: 24000 },
     });
     expect(scope.postMessage).toHaveBeenCalledWith({
       tipo: 'erro',
       id: 1,
-      mensagem: 'null',
+      message: 'null',
     });
 
     await scope.onmessage({ data: { tipo: 'desconhecido', id: 2 } });
@@ -32,20 +32,20 @@ describe('protocolo do Worker de MP3', () => {
   test('devolve a mensagem de erro explícita do processamento', async () => {
     const scope = { onmessage: null, postMessage: vi.fn() };
     startMp3Worker(scope, {
-      obterEncoderMp3: vi.fn(),
+      getMp3Encoder: vi.fn(),
       Mp3Builder: class {},
-      prepararTrecho: () => {
+      prepareSegment: () => {
         throw new Error('taxa de amostragem inválida');
       },
     });
 
     await scope.onmessage({
-      data: { tipo: 'preparar', id: 3, pcm: new Float32Array([0.2]).buffer, taxa: 24000 },
+      data: { tipo: 'preparar', id: 3, pcm: new Float32Array([0.2]).buffer, rate: 24000 },
     });
     expect(scope.postMessage).toHaveBeenCalledWith({
       tipo: 'erro',
       id: 3,
-      mensagem: 'taxa de amostragem inválida',
+      message: 'taxa de amostragem inválida',
     });
   });
 

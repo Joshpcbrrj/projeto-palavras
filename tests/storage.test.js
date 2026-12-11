@@ -25,15 +25,15 @@ describe('limpeza dos dados de versões anteriores', () => {
   });
 
   test('avisa se o navegador bloquear o armazenamento local', () => {
-    const erro = new Error('bloqueado');
-    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = new Error('bloqueado');
+    const notice = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubGlobal('localStorage', {
       removeItem: vi.fn(() => {
-        throw erro;
+        throw error;
       }),
     });
 
     expect(() => clearLegacyStorage()).not.toThrow();
-    expect(aviso).toHaveBeenCalledWith('Não foi possível limpar os dados locais antigos:', erro);
+    expect(notice).toHaveBeenCalledWith('Não foi possível limpar os dados locais antigos:', error);
   });
 });

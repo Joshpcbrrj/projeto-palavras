@@ -4,23 +4,23 @@
  * como a legenda mostraria), e quem o exibe usa `textarea.value` ou a template `html`, que
  * escapa. Por isso a remoção de tags não é um filtro de segurança.
  */
-export function extractSubtitleText(conteudo) {
-  const linhas = String(conteudo || '')
+export function extractSubtitleText(content) {
+  const lines = String(content || '')
     .replace(/^\uFEFF/, '')
     .replace(/\r/g, '')
     .split('\n');
-  const blocos = [];
-  let cueAtual = [];
-  let encontrouTempo = false;
-  let lendoCue = false;
+  const blocks = [];
+  let currentCue = [];
+  let foundTime = false;
+  let readingCue = false;
 
-  const finalizarCue = () => {
-    const texto = cueAtual
+  const finishCue = () => {
+    const text = currentCue
       .join(' ')
       .replace(/<[^>]*>/g, '')
-      .replace(/&(?:amp|lt|gt|quot|apos|nbsp);|&#(?:\d+|x[\da-f]+);/gi, (entidade) => {
-        const nome = entidade.toLowerCase();
-        const entidades = {
+      .replace(/&(?:amp|lt|gt|quot|apos|nbsp);|&#(?:\d+|x[\da-f]+);/gi, (entity) => {
+        const name = entity.toLowerCase();
+        const entities = {
           '&amp;': '&',
           '&lt;': '<',
           '&gt;': '>',
@@ -28,41 +28,39 @@ export function extractSubtitleText(conteudo) {
           '&apos;': "'",
           '&nbsp;': ' ',
         };
-        if (entidades[nome]) return entidades[nome];
-        const numero = nome.startsWith('&#x')
-          ? Number.parseInt(nome.slice(3, -1), 16)
-          : Number.parseInt(nome.slice(2, -1), 10);
-        return Number.isFinite(numero) ? String.fromCodePoint(numero) : entidade;
+        if (entities[name]) return entities[name];
+        const number = name.startsWith('&#x')
+          ? Number.parseInt(name.slice(3, -1), 16)
+          : Number.parseInt(name.slice(2, -1), 10);
+        return Number.isFinite(number) ? String.fromCodePoint(number) : entity;
       })
       .replace(/\s+/g, ' ')
       .trim();
-    if (texto) blocos.push(texto);
-    cueAtual = [];
-    lendoCue = false;
+    if (text) blocks.push(text);
+    currentCue = [];
+    readingCue = false;
   };
 
-  for (const linha of linhas) {
-    if (
-      /^\s*\d{2,}:\d{2}(?::\d{2})?[.,]\d{3}\s+-->\s+\d{2}:\d{2}(?::\d{2})?[.,]\d{3}/.test(linha)
-    ) {
-      if (lendoCue) finalizarCue();
-      encontrouTempo = true;
-      lendoCue = true;
+  for (const line of lines) {
+    if (/^\s*\d{2,}:\d{2}(?::\d{2})?[.,]\d{3}\s+-->\s+\d{2}:\d{2}(?::\d{2})?[.,]\d{3}/.test(line)) {
+      if (readingCue) finishCue();
+      foundTime = true;
+      readingCue = true;
       continue;
     }
-    if (!linha.trim()) {
-      if (lendoCue) finalizarCue();
+    if (!line.trim()) {
+      if (readingCue) finishCue();
       continue;
     }
-    if (/^(?:WEBVTT|NOTE|STYLE|REGION)\b/i.test(linha.trim())) {
-      if (lendoCue) finalizarCue();
+    if (/^(?:WEBVTT|NOTE|STYLE|REGION)\b/i.test(line.trim())) {
+      if (readingCue) finishCue();
       continue;
     }
-    if (lendoCue) cueAtual.push(linha.trim());
+    if (readingCue) currentCue.push(line.trim());
   }
-  if (lendoCue) finalizarCue();
-  if (!encontrouTempo || !blocos.length) {
+  if (readingCue) finishCue();
+  if (!foundTime || !blocks.length) {
     throw new Error('O arquivo não contém legendas SRT/VTT com texto e timestamps.');
   }
-  return blocos.join('\n');
+  return blocks.join('\n');
 }

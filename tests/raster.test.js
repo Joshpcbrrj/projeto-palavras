@@ -5,54 +5,54 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function prepararCanvas({ contexto = true } = {}) {
-  const chamadas = [];
+function prepareCanvas({ contexto: context = true } = {}) {
+  const calls = [];
   const ctx = {
     font: '',
     fillStyle: '',
     textBaseline: '',
-    measureText: (texto) => ({ width: [...texto].length * 10 }),
+    measureText: (text) => ({ width: [...text].length * 10 }),
     clearRect: vi.fn(),
-    fillText: vi.fn((texto, x, y) => chamadas.push({ texto, x, y })),
+    fillText: vi.fn((text, x, y) => calls.push({ texto: text, x, y })),
   };
   const canvas = {
     width: 0,
     height: 0,
-    getContext: contexto ? vi.fn(() => ctx) : vi.fn(() => null),
+    getContext: context ? vi.fn(() => ctx) : vi.fn(() => null),
     toDataURL: vi.fn(() => 'data:image/png;base64,abc'),
   };
-  const criarElemento = document.createElement.bind(document);
-  vi.spyOn(document, 'createElement').mockImplementation((nome) =>
-    nome === 'canvas' ? canvas : criarElemento(nome)
+  const createElement = document.createElement.bind(document);
+  vi.spyOn(document, 'createElement').mockImplementation((name) =>
+    name === 'canvas' ? canvas : createElement(name)
   );
-  return { canvas, chamadas, ctx };
+  return { canvas, calls, ctx };
 }
 
 describe('rasterização de texto para PDF', () => {
   test('retorna null quando canvas 2D não está disponível', () => {
-    prepararCanvas({ contexto: false });
+    prepareCanvas({ contexto: false });
     expect(createRasterizer()).toBeNull();
   });
 
   test('desenha texto latino com quebra de linha e estilos informados', () => {
-    const { canvas, chamadas, ctx } = prepararCanvas();
-    const rasterizar = createRasterizer();
-    const resultado = rasterizar('palavra longa\noutra linha', {
-      tamanhoPt: 12,
-      larguraMm: 15,
-      cor: [1, 2, 3],
-      negrito: true,
+    const { canvas, calls, ctx } = prepareCanvas();
+    const rasterize = createRasterizer();
+    const result = rasterize('palavra longa\noutra linha', {
+      sizePt: 12,
+      widthMm: 15,
+      color: [1, 2, 3],
+      bold: true,
     });
 
-    expect(resultado).toMatchObject({
+    expect(result).toMatchObject({
       imagem: 'data:image/png;base64,abc',
-      larguraMm: 15,
+      widthMm: 15,
     });
-    expect(resultado.alturaMm).toBeGreaterThan(0);
+    expect(result.heightMm).toBeGreaterThan(0);
     // Largura real do texto: a linha mais longa (13 caracteres × 10 px), em mm.
-    expect(resultado.larguraTextoMm).toBeCloseTo(130 / 4 / (72 / 25.4));
-    expect(resultado.larguraTextoMm).toBeLessThanOrEqual(15);
-    expect(chamadas.map(({ texto }) => texto)).toEqual(['palavra longa', 'outra linha']);
+    expect(result.textWidthMm).toBeCloseTo(130 / 4 / (72 / 25.4));
+    expect(result.textWidthMm).toBeLessThanOrEqual(15);
+    expect(calls.map(({ texto: text }) => text)).toEqual(['palavra longa', 'outra linha']);
     expect(ctx.font).toContain('700');
     expect(ctx.fillStyle).toBe('rgb(1,2,3)');
     expect(ctx.textBaseline).toBe('middle');
@@ -60,12 +60,12 @@ describe('rasterização de texto para PDF', () => {
   });
 
   test('quebra idiomas sem espaços por caractere e aceita cores e altura padrão', () => {
-    const { chamadas, ctx } = prepararCanvas();
-    const rasterizar = createRasterizer();
-    rasterizar('日本語の文章', { larguraMm: 5 });
+    const { calls, ctx } = prepareCanvas();
+    const rasterize = createRasterizer();
+    rasterize('日本語の文章', { widthMm: 5 });
 
-    expect(chamadas.length).toBeGreaterThan(1);
-    expect(chamadas.map(({ texto }) => texto).join('')).toBe('日本語の文章');
+    expect(calls.length).toBeGreaterThan(1);
+    expect(calls.map(({ texto: text }) => text).join('')).toBe('日本語の文章');
     expect(ctx.font).not.toContain('700');
     expect(ctx.fillStyle).toBe('rgb(17,24,39)');
   });

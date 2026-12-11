@@ -31,33 +31,33 @@ import {
 } from '../study/notebook-recovery.js';
 import { resolvePath } from './importer.js';
 
-const IGNORADOS = new Set(['head', 'script', 'style', 'template', 'svg', 'math', 'rt', 'rp']);
-const TITULOS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+const IGNORED = new Set(['head', 'script', 'style', 'template', 'svg', 'math', 'rt', 'rp']);
+const TITLES = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 const MIMES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 
 // Só recebe elementos, que sempre têm `localName` (minúsculo no XHTML; no HTML, também).
-const nomeDe = (no) => no.localName.toLowerCase();
-const textoDe = (no) => normalize(no.textContent);
+const nameOf = (node) => node.localName.toLowerCase();
+const textOf = (node) => normalize(node.textContent);
 
-function lerXml(conteudo, tipo) {
-  const doc = new DOMParser().parseFromString(conteudo, tipo);
+function parseXml(content, type) {
+  const doc = new DOMParser().parseFromString(content, type);
   return doc.getElementsByTagName('parsererror').length ? null : doc;
 }
 
 /** Linhas de um parágrafo, separadas pelos `<br>`. */
-function linhasDoParagrafo(p) {
-  const linhas = [''];
-  for (const filho of p.childNodes) {
-    if (filho.nodeType === 1 && nomeDe(filho) === 'br') linhas.push('');
-    else linhas[linhas.length - 1] += filho.textContent;
+function paragraphLines(p) {
+  const lines = [''];
+  for (const child of p.childNodes) {
+    if (child.nodeType === 1 && nameOf(child) === 'br') lines.push('');
+    else lines[lines.length - 1] += child.textContent;
   }
-  return linhas.map(normalize).filter(Boolean);
+  return lines.map(normalize).filter(Boolean);
 }
 
 /** Etiqueta no início do parágrafo (`<span>REVISAR</span>trecho`): o texto do span, ou null. */
-function etiquetaInicial(p) {
-  const primeiro = [...p.childNodes].find((n) => n.nodeType === 1 || normalize(n.nodeValue));
-  return primeiro?.nodeType === 1 && nomeDe(primeiro) === 'span' ? textoDe(primeiro) : null;
+function initialTag(p) {
+  const first = [...p.childNodes].find((n) => n.nodeType === 1 || normalize(n.nodeValue));
+  return first?.nodeType === 1 && nameOf(first) === 'span' ? textOf(first) : null;
 }
 
 /**
@@ -65,346 +65,346 @@ function etiquetaInicial(p) {
  * parágrafos (com as linhas e a etiqueta inicial), listas (cada item com os seus
  * parágrafos), tabelas, imagens e textos soltos dentro de divisões (etiquetas).
  */
-function blocosDoCorpo(corpo, caminho, lang) {
-  const blocos = [];
-  const visitar = (no) => {
-    for (const filho of no.childNodes) {
-      if (filho.nodeType === 3) {
-        const texto = normalize(filho.nodeValue);
-        if (texto) blocos.push({ tipo: 'etiqueta', texto });
+function bodyBlocks(body, path, lang) {
+  const blocks = [];
+  const visit = (node) => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === 3) {
+        const text = normalize(child.nodeValue);
+        if (text) blocks.push({ tipo: 'etiqueta', texto: text });
         continue;
       }
-      if (filho.nodeType !== 1) continue;
-      const nome = nomeDe(filho);
-      if (IGNORADOS.has(nome)) continue;
-      if (TITULOS.has(nome)) blocos.push({ tipo: 'titulo', texto: textoDe(filho) });
-      else if (nome === 'p') {
-        const etiqueta = etiquetaInicial(filho);
-        const texto = textoDe(filho);
-        blocos.push({
+      if (child.nodeType !== 1) continue;
+      const name = nameOf(child);
+      if (IGNORED.has(name)) continue;
+      if (TITLES.has(name)) blocks.push({ tipo: 'titulo', texto: textOf(child) });
+      else if (name === 'p') {
+        const tag = initialTag(child);
+        const text = textOf(child);
+        blocks.push({
           tipo: 'p',
-          texto,
-          linhas: linhasDoParagrafo(filho),
-          etiqueta,
-          semEtiqueta: etiqueta ? normalize(texto.slice(etiqueta.length)) : texto,
-          lang: filho.getAttribute('lang') || filho.getAttribute('xml:lang') || null,
+          texto: text,
+          lines: paragraphLines(child),
+          etiqueta: tag,
+          withoutTag: tag ? normalize(text.slice(tag.length)) : text,
+          lang: child.getAttribute('lang') || child.getAttribute('xml:lang') || null,
         });
-      } else if (nome === 'ol' || nome === 'ul') {
-        const itens = [...filho.children]
-          .filter((li) => nomeDe(li) === 'li')
+      } else if (name === 'ol' || name === 'ul') {
+        const items = [...child.children]
+          .filter((li) => nameOf(li) === 'li')
           .map((li) => {
-            const ps = [...li.children].filter((c) => nomeDe(c) === 'p');
-            return ps.length ? ps.map(textoDe) : [textoDe(li)];
+            const ps = [...li.children].filter((c) => nameOf(c) === 'p');
+            return ps.length ? ps.map(textOf) : [textOf(li)];
           });
-        blocos.push({ tipo: nome === 'ol' ? 'lista' : 'ul', itens });
-      } else if (nome === 'table') {
-        const linhas = [...filho.getElementsByTagName('tr')].map((tr) =>
-          [...tr.children].filter((c) => ['td', 'th'].includes(nomeDe(c))).map(textoDe)
+        blocks.push({ tipo: name === 'ol' ? 'lista' : 'ul', itens: items });
+      } else if (name === 'table') {
+        const lines = [...child.getElementsByTagName('tr')].map((tr) =>
+          [...tr.children].filter((c) => ['td', 'th'].includes(nameOf(c))).map(textOf)
         );
-        blocos.push({ tipo: 'tabela', linhas });
-      } else if (nome === 'img') {
-        blocos.push({
+        blocks.push({ tipo: 'tabela', lines });
+      } else if (name === 'img') {
+        blocks.push({
           tipo: 'img',
-          caminho: resolvePath(caminho, filho.getAttribute('src') || ''),
+          path: resolvePath(path, child.getAttribute('src') || ''),
         });
-      } else if (['span', 'strong', 'b', 'em', 'i', 'a'].includes(nome)) {
-        const texto = textoDe(filho);
-        if (texto) blocos.push({ tipo: 'etiqueta', texto });
+      } else if (['span', 'strong', 'b', 'em', 'i', 'a'].includes(name)) {
+        const text = textOf(child);
+        if (text) blocks.push({ tipo: 'etiqueta', texto: text });
       } else {
-        visitar(filho);
+        visit(child);
       }
     }
   };
-  visitar(corpo);
-  return blocos.map((bloco) => ({ ...bloco, docLang: lang }));
+  visit(body);
+  return blocks.map((block) => ({ ...block, langDoc: lang }));
 }
 
 /** Capítulos do EPUB na ordem de leitura, cada um com os seus blocos. */
-function capitulosDoEpub(arquivos) {
-  const texto = (caminho) => (arquivos[caminho] ? new TextDecoder().decode(arquivos[caminho]) : '');
-  const container = lerXml(texto('META-INF/container.xml'), 'application/xml');
-  const caminhoOpf = container?.getElementsByTagName('rootfile')[0]?.getAttribute('full-path');
-  const opf = caminhoOpf && lerXml(texto(caminhoOpf), 'application/xml');
+function epubChapters(files) {
+  const text = (path) => (files[path] ? new TextDecoder().decode(files[path]) : '');
+  const container = parseXml(text('META-INF/container.xml'), 'application/xml');
+  const opfPath = container?.getElementsByTagName('rootfile')[0]?.getAttribute('full-path');
+  const opf = opfPath && parseXml(text(opfPath), 'application/xml');
   if (!opf) throw new RecoveryError('naoReconhecido');
-  const manifesto = new Map(
+  const manifest = new Map(
     [...opf.getElementsByTagName('item')].map((item) => [item.getAttribute('id'), item])
   );
   return [...opf.getElementsByTagName('itemref')]
-    .map((ref) => manifesto.get(ref.getAttribute('idref')))
+    .map((ref) => manifest.get(ref.getAttribute('idref')))
     .filter(Boolean)
-    .map((item) => resolvePath(caminhoOpf, item.getAttribute('href')))
-    .flatMap((caminho) => {
-      const conteudo = texto(caminho);
-      const doc = lerXml(conteudo, 'application/xhtml+xml') || lerXml(conteudo, 'text/html');
-      const corpo = doc?.getElementsByTagName('body')[0];
-      if (!corpo) return [];
-      const raiz = doc.documentElement;
-      const lang = raiz.getAttribute('xml:lang') || raiz.getAttribute('lang') || null;
-      return [{ caminho, blocos: blocosDoCorpo(corpo, caminho, lang) }];
+    .map((item) => resolvePath(opfPath, item.getAttribute('href')))
+    .flatMap((path) => {
+      const content = text(path);
+      const doc = parseXml(content, 'application/xhtml+xml') || parseXml(content, 'text/html');
+      const body = doc?.getElementsByTagName('body')[0];
+      if (!body) return [];
+      const root = doc.documentElement;
+      const lang = root.getAttribute('xml:lang') || root.getAttribute('lang') || null;
+      return [{ path, blocks: bodyBlocks(body, path, lang) }];
     });
 }
 
 /** Imagem de capa como data URL, se for PNG, JPEG ou WebP de até 2 MB. */
-function capaDoArquivo(arquivos, caminho) {
-  const bytes = arquivos[caminho];
-  const mime = MIMES[caminho.split('.').pop().toLowerCase()];
+function fileCover(files, path) {
+  const bytes = files[path];
+  const mime = MIMES[path.split('.').pop().toLowerCase()];
   if (!bytes || !mime) return null;
-  let binario = '';
+  let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {
-    binario += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
-  const dataUrl = `data:${mime};base64,${btoa(binario)}`;
+  const dataUrl = `data:${mime};base64,${btoa(binary)}`;
   return dataUrl.length <= MAX_COVER_SIZE ? dataUrl : null;
 }
 
 /** Lição a partir dos blocos entre a etiqueta "LIÇÃO N · MODO" e a próxima. */
-function lerLicao(etiqueta, blocos, r) {
-  const licao = {
-    numero: etiqueta.numero,
-    modo: etiqueta.modo,
+function readLesson(tag, blocks, r) {
+  const lesson = {
+    number: tag.number,
+    modo: tag.modo,
     titulo: '',
     dataCriacao: null,
     dataRevisao: null,
     etapa: '',
     idiomaOrigem: null,
     itens: null,
-    blocos: [],
-    alinhado: [],
+    blocks: [],
+    aligned: [],
     favoritos: null,
     fonte: null,
     traducao: null,
   };
-  let secao = 'cabecalho';
-  let parAtual = null;
-  let revisarPendente = false;
-  for (const bloco of blocos) {
-    if (bloco.tipo === 'titulo') {
-      if (secao === 'cabecalho' && !licao.titulo) {
-        licao.titulo = bloco.texto;
-        licao.idiomaOrigem = LANGUAGES[bloco.docLang] ? bloco.docLang : null;
+  let section = 'cabecalho';
+  let currentPair = null;
+  let reviewPending = false;
+  for (const block of blocks) {
+    if (block.tipo === 'titulo') {
+      if (section === 'cabecalho' && !lesson.titulo) {
+        lesson.titulo = block.texto;
+        lesson.idiomaOrigem = LANGUAGES[block.langDoc] ? block.langDoc : null;
         continue;
       }
-      const texto = normalize(bloco.texto);
-      if (texto === r.favoritos) {
-        secao = 'favoritos';
+      const text = normalize(block.texto);
+      if (text === r.favoritos) {
+        section = 'favoritos';
         continue;
       }
-      const traducao = texto.match(
+      const translation = text.match(
         new RegExp(`^${r.traducao.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\((.+)\\)$`, 'u')
       );
-      if (traducao) {
-        secao = 'traducao';
-        licao.traducao = { idioma: languageByName(traducao[1], r) };
+      if (translation) {
+        section = 'traducao';
+        lesson.traducao = { idioma: languageByName(translation[1], r) };
         continue;
       }
       // Título de seção dentro de um texto.
-      if (secao === 'traducao') (licao.traducao.blocos ||= []).push({ texto });
-      else licao.blocos.push({ texto });
+      if (section === 'traducao') (lesson.traducao.blocks ||= []).push({ texto: text });
+      else lesson.blocks.push({ texto: text });
       continue;
     }
-    if (bloco.tipo === 'tabela' && secao === 'cabecalho') {
-      const [rotulos = [], valores = []] = bloco.linhas;
-      rotulos.forEach((rotulo, i) => {
-        const nome = normalize(rotulo).toUpperCase();
-        const valor = valores[i] || '';
-        if (nome === r.campos.criadoEm.toUpperCase())
-          licao.dataCriacao = parseLocalDate(valor, r.idioma);
-        else if (nome === r.campos.revisarEm.toUpperCase())
-          licao.dataRevisao = parseLocalDate(valor, r.idioma);
-        else if (nome === r.campos.etapa.toUpperCase()) licao.etapa = valor;
+    if (block.tipo === 'tabela' && section === 'cabecalho') {
+      const [labels = [], values = []] = block.lines;
+      labels.forEach((label, i) => {
+        const name = normalize(label).toUpperCase();
+        const value = values[i] || '';
+        if (name === r.campos.criadoEm.toUpperCase())
+          lesson.dataCriacao = parseLocalDate(value, r.idioma);
+        else if (name === r.campos.revisarEm.toUpperCase())
+          lesson.dataRevisao = parseLocalDate(value, r.idioma);
+        else if (name === r.campos.etapa.toUpperCase()) lesson.etapa = value;
       });
-      secao = 'conteudo';
+      section = 'conteudo';
       continue;
     }
-    if (bloco.tipo === 'lista') {
-      if (secao === 'favoritos') licao.favoritos = bloco.itens.map((linhas) => linhas.join(' '));
-      else if (secao === 'traducao') licao.traducao.itens = bloco.itens.map((linhas) => linhas[0]);
-      else if (licao.itens === null) {
-        licao.itens = bloco.itens.map(([texto, ...detalhes]) => ({
-          texto: texto === '—' ? '' : texto,
-          ...readItemDetails(detalhes, r),
+    if (block.tipo === 'lista') {
+      if (section === 'favoritos') lesson.favoritos = block.itens.map((lines) => lines.join(' '));
+      else if (section === 'traducao') lesson.traducao.itens = block.itens.map((lines) => lines[0]);
+      else if (lesson.itens === null) {
+        lesson.itens = block.itens.map(([text, ...details]) => ({
+          texto: text === '—' ? '' : text,
+          ...readItemDetails(details, r),
         }));
       }
       continue;
     }
-    if (bloco.tipo === 'etiqueta') {
-      if (normalize(bloco.texto).toUpperCase() === r.revisar) revisarPendente = true;
+    if (block.tipo === 'etiqueta') {
+      if (normalize(block.texto).toUpperCase() === r.revisar) reviewPending = true;
       continue;
     }
-    if (bloco.tipo !== 'p') continue;
-    const texto = normalize(bloco.texto);
+    if (block.tipo !== 'p') continue;
+    const text = normalize(block.texto);
     // Variante da lição, logo depois da faixa do cabeçalho (Decisão 22). O texto visível vale
     // mais que o xml:lang, que outros programas podem trocar.
-    const idiomaVisivel = secao === 'conteudo' ? labeledValue(texto, r.campos.idioma) : null;
-    if (idiomaVisivel !== null && !licao.idiomaVisivelLido) {
-      licao.idiomaVisivelLido = true;
-      licao.idiomaOrigem = languageByName(idiomaVisivel, r) || licao.idiomaOrigem;
+    const visibleLanguage = section === 'conteudo' ? labeledValue(text, r.campos.idioma) : null;
+    if (visibleLanguage !== null && !lesson.readVisibleLanguage) {
+      lesson.readVisibleLanguage = true;
+      lesson.idiomaOrigem = languageByName(visibleLanguage, r) || lesson.idiomaOrigem;
       continue;
     }
-    if (!texto || texto === r.legenda || r.descricoesTraducao.includes(texto)) continue;
-    const fonte = readSource(bloco.linhas, r);
-    if (fonte) {
-      licao.fonte = fonte;
+    if (!text || text === r.caption || r.translationDescriptions.includes(text)) continue;
+    const source = readSource(block.lines, r);
+    if (source) {
+      lesson.fonte = source;
       continue;
     }
-    if (licao.modo !== 'texto') continue;
+    if (lesson.modo !== 'texto') continue;
     // Texto lado a lado: "Original", o trecho, "Tradução", a tradução.
-    if (texto === r.original) {
-      parAtual = { original: '', traducao: '', revisar: revisarPendente, etapa: 'original' };
-      revisarPendente = false;
+    if (text === r.original) {
+      currentPair = { original: '', traducao: '', revisar: reviewPending, etapa: 'original' };
+      reviewPending = false;
       continue;
     }
-    if (parAtual && texto === r.traducao) {
-      parAtual.etapa = 'traducao';
+    if (currentPair && text === r.traducao) {
+      currentPair.etapa = 'traducao';
       continue;
     }
-    if (parAtual) {
-      parAtual[parAtual.etapa] = texto;
-      if (parAtual.etapa === 'original' && bloco.lang && LANGUAGES[bloco.lang]) {
-        licao.idiomaOrigem = bloco.lang;
+    if (currentPair) {
+      currentPair[currentPair.etapa] = text;
+      if (currentPair.etapa === 'original' && block.lang && LANGUAGES[block.lang]) {
+        lesson.idiomaOrigem = block.lang;
       }
-      if (parAtual.etapa === 'traducao') {
-        if (bloco.lang && LANGUAGES[bloco.lang]) licao.traducao = { idioma: bloco.lang };
-        licao.alinhado.push(parAtual);
-        parAtual = null;
+      if (currentPair.etapa === 'traducao') {
+        if (block.lang && LANGUAGES[block.lang]) lesson.traducao = { idioma: block.lang };
+        lesson.aligned.push(currentPair);
+        currentPair = null;
       }
       continue;
     }
-    const revisar = bloco.etiqueta && normalize(bloco.etiqueta).toUpperCase() === r.revisar;
-    const conteudo = revisar ? bloco.semEtiqueta : texto;
-    if (secao === 'traducao') (licao.traducao.blocos ||= []).push({ texto: conteudo });
-    else licao.blocos.push({ texto: conteudo, revisar: Boolean(revisar) });
+    const review = block.etiqueta && normalize(block.etiqueta).toUpperCase() === r.revisar;
+    const content = review ? block.withoutTag : text;
+    if (section === 'traducao') (lesson.traducao.blocks ||= []).push({ texto: content });
+    else lesson.blocks.push({ texto: content, revisar: Boolean(review) });
   }
-  if (licao.modo !== 'texto' && !licao.itens?.some((item) => item.texto)) licao.perdida = 'naoLida';
-  if (licao.modo === 'texto' && !licao.blocos.length && !licao.alinhado.length)
-    licao.perdida = 'naoLida';
-  return licao;
+  if (lesson.modo !== 'texto' && !lesson.itens?.some((item) => item.texto)) lesson.lost = 'naoLida';
+  if (lesson.modo === 'texto' && !lesson.blocks.length && !lesson.aligned.length)
+    lesson.lost = 'naoLida';
+  return lesson;
 }
 
 /** Calendário do painel: o período e as células da grade, na ordem. */
-function lerCalendario(blocos, r) {
-  let inicio = null;
-  for (const bloco of blocos) {
-    if (bloco.tipo !== 'p') continue;
-    const periodo = normalize(bloco.texto).match(r.periodo);
-    if (periodo) inicio = parseLocalDate(periodo[1], r.idioma);
+function readCalendar(blocks, r) {
+  let start = null;
+  for (const block of blocks) {
+    if (block.tipo !== 'p') continue;
+    const period = normalize(block.texto).match(r.period);
+    if (period) start = parseLocalDate(period[1], r.idioma);
   }
-  const tabela = blocos.find(
+  const table = blocks.find(
     (b) =>
       b.tipo === 'tabela' &&
-      b.linhas.slice(1).some((linha) => linha.slice(1).every((c) => /^\d{1,2}( x)?$/.test(c)))
+      b.lines.slice(1).some((line) => line.slice(1).every((c) => /^\d{1,2}( x)?$/.test(c)))
   );
-  if (!inicio || !tabela) return [];
-  const celulas = tabela.linhas.slice(1).flatMap((linha) => linha.slice(1));
-  const base = parseDate(inicio);
-  return celulas.flatMap((celula, i) => {
-    const data = addDays(base, i);
-    const [numero, marca] = celula.split(' ');
+  if (!start || !table) return [];
+  const cells = table.lines.slice(1).flatMap((line) => line.slice(1));
+  const base = parseDate(start);
+  return cells.flatMap((cell, i) => {
+    const date = addDays(base, i);
+    const [number, mark] = cell.split(' ');
     // O número do dia confere a posição da célula na grade.
-    if (Number(numero) !== data.getDate()) return [];
-    return marca === STUDY_MARK ? [isoDate(data)] : [];
+    if (Number(number) !== date.getDate()) return [];
+    return mark === STUDY_MARK ? [isoDate(date)] : [];
   });
 }
 
 /**
- * Lê o EPUB do Caderno e devolve o que é visível, para `montarCadernoRecuperado`.
+ * Lê o EPUB do Caderno e devolve o que é visível, para `buildRecoveredNotebook`.
  * @param {Record<string, Uint8Array>} arquivos o EPUB descompactado (todos os arquivos)
  * @returns {object} estrutura extraída
- * @throws {ErroRecuperacao}
+ * @throws {RecoveryError}
  */
-export function extractNotebookFromEpub(arquivos) {
-  const capitulos = capitulosDoEpub(arquivos);
-  const todos = capitulos.flatMap((c) => c.blocos);
-  const textos = todos.flatMap((b) =>
+export function extractNotebookFromEpub(files) {
+  const chapters = epubChapters(files);
+  const all = chapters.flatMap((c) => c.blocks);
+  const texts = all.flatMap((b) =>
     b.tipo === 'lista' || b.tipo === 'ul' ? b.itens.flat() : b.texto ? [b.texto] : []
   );
-  const visivel = readVisibleIdentification(textos.join('\n'));
-  const idiomaInterface = detectUiLanguage(textos);
-  if (!visivel || !idiomaInterface) throw new RecoveryError('naoReconhecido');
-  const r = recoveryLabels(idiomaInterface);
+  const visible = readVisibleIdentification(texts.join('\n'));
+  const uiLanguage = detectUiLanguage(texts);
+  if (!visible || !uiLanguage) throw new RecoveryError('naoReconhecido');
+  const r = recoveryLabels(uiLanguage);
 
-  const extraido = {
+  const extracted = {
     formato: 'epub',
-    idiomaInterface,
-    identificacao: visivel.identificacao,
+    idiomaInterface: uiLanguage,
+    identificacao: visible.identificacao,
     titulo: '',
     idioma: null,
     criador: null,
     dataCriacao: null,
     ultimaRevisao: null,
     totalDias: 0,
-    diasCalendario: lerCalendario(todos, r),
+    calendarDays: readCalendar(all, r),
     imagemCapa: null,
     licoes: [],
-    perdas: [],
+    losses: [],
   };
 
   // Capa: o capítulo com a etiqueta "CADERNO DE ESTUDOS", com a imagem e o título.
-  const capa = capitulos.find((c) =>
-    c.blocos.some((b) => b.texto && normalize(b.texto).toUpperCase() === r.caderno)
+  const cover = chapters.find((c) =>
+    c.blocks.some((b) => b.texto && normalize(b.texto).toUpperCase() === r.caderno)
   );
-  if (capa) {
-    const titulo = capa.blocos.find((b) => b.tipo === 'titulo');
-    extraido.titulo = titulo?.texto || '';
-    const imagem = capa.blocos.find((b) => b.tipo === 'img');
-    if (imagem) extraido.imagemCapa = capaDoArquivo(arquivos, imagem.caminho);
+  if (cover) {
+    const title = cover.blocks.find((b) => b.tipo === 'titulo');
+    extracted.titulo = title?.texto || '';
+    const image = cover.blocks.find((b) => b.tipo === 'img');
+    if (image) extracted.imagemCapa = fileCover(files, image.path);
   }
 
   // Campos "Rótulo: valor" da capa e do painel (datas curtas na capa, por extenso no painel).
-  for (const linha of todos.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
-    const campo = (nome) => labeledValue(linha, r.campos[nome]);
-    if (campo('criadoPor') !== null) extraido.criador = campo('criadoPor');
-    else if (campo('idioma') !== null) extraido.idioma ||= baseLanguageByName(campo('idioma'), r);
-    else if (campo('criadoEm') !== null) {
-      extraido.dataCriacao ||=
-        parseLocalDate(campo('criadoEm'), idiomaInterface) ||
-        parseLocalDate(campo('criadoEm'), idiomaInterface, 'extenso');
-    } else if (campo('ultimaRevisaoApp') !== null) {
-      extraido.ultimaRevisao = parseLocalDate(
-        campo('ultimaRevisaoApp'),
-        idiomaInterface,
-        'extenso'
-      );
-    } else if (campo('totalDias') !== null) {
-      extraido.totalDias = Number(campo('totalDias')) || 0;
+  for (const line of all.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
+    const field = (name) => labeledValue(line, r.campos[name]);
+    if (field('criadoPor') !== null) extracted.criador = field('criadoPor');
+    else if (field('idioma') !== null) extracted.idioma ||= baseLanguageByName(field('idioma'), r);
+    else if (field('criadoEm') !== null) {
+      extracted.dataCriacao ||=
+        parseLocalDate(field('criadoEm'), uiLanguage) ||
+        parseLocalDate(field('criadoEm'), uiLanguage, 'extenso');
+    } else if (field('ultimaRevisaoApp') !== null) {
+      extracted.ultimaRevisao = parseLocalDate(field('ultimaRevisaoApp'), uiLanguage, 'extenso');
+    } else if (field('totalDias') !== null) {
+      extracted.totalDias = Number(field('totalDias')) || 0;
     }
   }
 
   // Lições: cada etiqueta "LIÇÃO N · MODO" abre uma, até a próxima.
-  let atual = null;
-  const fechar = () => {
-    if (atual) extraido.licoes.push(lerLicao(atual.etiqueta, atual.blocos, r));
+  let current = null;
+  const close = () => {
+    if (current) extracted.licoes.push(readLesson(current.etiqueta, current.blocks, r));
   };
-  for (const bloco of todos) {
-    const etiqueta =
-      bloco.tipo === 'p' || bloco.tipo === 'etiqueta' ? readLessonTag(bloco.texto, r) : null;
-    if (etiqueta) {
-      fechar();
-      atual = { etiqueta, blocos: [] };
-    } else if (atual) atual.blocos.push(bloco);
+  for (const block of all) {
+    const tag =
+      block.tipo === 'p' || block.tipo === 'etiqueta' ? readLessonTag(block.texto, r) : null;
+    if (tag) {
+      close();
+      current = { etiqueta: tag, blocks: [] };
+    } else if (current) current.blocks.push(block);
   }
-  fechar();
-  if (!extraido.licoes.length) throw new RecoveryError('naoReconhecido');
-  return extraido;
+  close();
+  if (!extracted.licoes.length) throw new RecoveryError('naoReconhecido');
+  return extracted;
 }
 
 /**
  * Refaz o JSON a partir do EPUB do Caderno.
  * @param {Uint8Array} bytes
- * @param {{unzipSync: Function, hoje?: Date, copiaQuebrada?: boolean, idioma?: string}} opcoes
- *   ver `montarCadernoRecuperado`
+ * @param {{unzipSync: Function, hoje?: Date, brokenCopy?: boolean, idioma?: string}} opcoes
+ *   ver `buildRecoveredNotebook`
  * @returns {{caderno: object, perdas: string[], resumo: object}}
- * @throws {ErroRecuperacao}
+ * @throws {RecoveryError}
  */
 export function recoverNotebookFromEpub(
   bytes,
-  { unzipSync, hoje = new Date(), copiaQuebrada = false, idioma }
+  { unzipSync, hoje: today = new Date(), brokenCopy = false, idioma: language }
 ) {
-  let arquivos;
+  let files;
   try {
-    arquivos = unzipSync(bytes);
+    files = unzipSync(bytes);
   } catch {
     throw new RecoveryError('naoReconhecido');
   }
-  return buildRecoveredNotebook(extractNotebookFromEpub(arquivos), { hoje, copiaQuebrada, idioma });
+  return buildRecoveredNotebook(extractNotebookFromEpub(files), {
+    hoje: today,
+    brokenCopy,
+    idioma: language,
+  });
 }
