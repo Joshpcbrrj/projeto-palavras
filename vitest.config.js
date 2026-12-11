@@ -8,6 +8,7 @@ const DIRECT_JSDOM_TESTS = [
   'tests/notebook-copy.test.js',
   'tests/notebook-dashboard.test.js',
   'tests/notebook-recovery.test.js',
+  'tests/notebook-repeated-files.test.js',
 ];
 
 export default defineConfig({
