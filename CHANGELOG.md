@@ -19,6 +19,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - `docs/FORMATO-CADERNO.md` (seção "Palavras repetidas entre lições"), `docs/FORMATO-EPUB.md` e `docs/ARQUITETURA.md`. `PLANO-DE-MELHORIAS.md`: P5f, P5h e P5 concluídos.
+- Prompts feitos (14 a 18) movidos para `prompts/feitos/`, com os links atualizados. A regra passa a valer para todo prompt: o PR que o executa marca "Feito" e move o arquivo (`prompts/README.md`, passo 4 e contrato, item 8, e `CLAUDE.md`).
 - `prompts/README.md` (contrato, item 3) e o ciclo 05 do planejamento: os prompts antigos passam a usar os nomes em inglês quando forem revisados, sem PR só para isso. O item 6 do contrato cita `APP_FILES`.
 
 ## [3.25.5] - 2026-12-10

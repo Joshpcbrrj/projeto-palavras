@@ -10,7 +10,7 @@ Contexto: SkillHNotes (Decisão 47), desenvolvimento iterativo (Decisão 48). O 
 Tarefa: Definir as primeiras etapas, escrever seus prompts e ajustar só o que elas tocam na fila existente.
 
 ## 1. Ler antes
-CLAUDE.md, DECISOES.md, PLANO-EVOLUCAO.md, saidas/01 a 03, prompts/README.md e um prompt da fila como modelo de formato (por exemplo, prompts/14-palavras-repetidas-entre-licoes-do-caderno.md).
+CLAUDE.md, DECISOES.md, PLANO-EVOLUCAO.md, saidas/01 a 03, prompts/README.md e um prompt da fila como modelo de formato (por exemplo, prompts/feitos/14-palavras-repetidas-entre-licoes-do-caderno.md).
 
 ## 2. Escolher as etapas
 Critérios, nesta ordem:
