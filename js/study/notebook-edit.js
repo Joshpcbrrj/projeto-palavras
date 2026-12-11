@@ -22,6 +22,13 @@ import { isoDate } from '../core/utils.js';
 import { createPackage } from '../pdf/format.js';
 import { splitForReading } from '../text/extract.js';
 import { NotebookError, NOTEBOOK_MESSAGES, recordStudyDay, validateNotebook } from './notebook.js';
+import {
+  itemLists,
+  itemRecords,
+  validIndices,
+  withNewItems,
+  withoutIndices,
+} from './notebook-items.js';
 
 export const EDIT_MESSAGES = Object.freeze({
   palavraRepetida: 'Essa palavra já está nesta lição.',
@@ -103,46 +110,29 @@ function editedVariant(current, chosen, base) {
   return chosen;
 }
 
-/** Campos por item de uma lição de Palavras ou Frases, um registro por item. */
-function lessonRecords(content) {
-  return content.itens.map((item, i) => ({
-    item,
-    traducao: content.traducao?.[i] ?? '',
-    contexto: content.contextos?.[i] ?? '',
-    significado: content.significados?.[i] ?? '',
-    nota: content.notas?.[i] ?? '',
-    progresso: content.progresso?.[i] ?? null,
-    favorito: content.favoritos?.[i] ?? false,
-  }));
-}
-
-/** Item novo: sem progresso, sem tradução e fora dos favoritos. */
-const newRegistration = (item) => ({
-  item,
-  traducao: '',
-  contexto: '',
-  significado: '',
-  nota: '',
-  progresso: null,
-  favorito: false,
+/** Campos editáveis no "Editar" (nome no pedido → lista por item do pacote). */
+const EDITABLE_FIELDS = Object.freeze({
+  significado: 'significados',
+  nota: 'notas',
+  contexto: 'contextos',
 });
 
-const EDITABLE_FIELDS = ['significado', 'nota', 'contexto'];
-
-/** Itens editados, removidos e acrescentados de uma lição de Palavras ou Frases. */
+/**
+ * Itens editados, removidos e acrescentados de uma lição de Palavras ou Frases. Os campos
+ * por item andam juntos (`notebook-items.js`), então as listas continuam alinhadas.
+ */
 function editItems(content, { campos: fields = [], remover: remove = [], acrescentar: add = [] }) {
-  const records = lessonRecords(content);
+  const records = itemRecords(content);
   for (const { indice: index, ...values } of fields) {
     if (!records[index]) fail('item');
-    for (const field of EDITABLE_FIELDS) {
-      if (values[field] === undefined) continue;
-      if (field === 'contexto' && content.tipo !== TYPES.WORDS) fail('modo');
-      records[index][field] = String(values[field]).trim();
+    for (const [name, field] of Object.entries(EDITABLE_FIELDS)) {
+      if (values[name] === undefined) continue;
+      if (name === 'contexto' && content.tipo !== TYPES.WORDS) fail('modo');
+      records[index][field] = String(values[name]).trim();
     }
   }
-  const removed = new Set(remove);
-  if ([...removed].some((index) => !records[index])) fail('item');
-  const stay = records.filter((_, i) => !removed.has(i));
+  if (!validIndices(records, remove)) fail('item');
+  const stay = withoutIndices(records, remove);
 
   const newOnes = add.map((newOne) => String(newOne).trim()).filter(Boolean);
   const repeated = repeatedItems(
@@ -152,19 +142,9 @@ function editItems(content, { campos: fields = [], remover: remove = [], acresce
   if (repeated.length) {
     fail(content.tipo === TYPES.SENTENCES ? 'fraseRepetida' : 'palavraRepetida', { repeated });
   }
-  const all = [...stay, ...newOnes.map(newRegistration)];
+  const all = withNewItems(stay, newOnes);
   if (!all.length) fail('licaoVazia');
-
-  const list = (field) => all.map((r) => r[field]);
-  return {
-    itens: list('item'),
-    ...(Array.isArray(content.traducao) ? { traducao: list('traducao') } : {}),
-    contextos: list('contexto'),
-    significados: list('significado'),
-    notas: list('nota'),
-    progresso: list('progresso'),
-    favoritos: list('favorito'),
-  };
+  return itemLists(all);
 }
 
 /** Parágrafos novos no fim de uma lição de Texto, com a tradução dos trechos novos. */

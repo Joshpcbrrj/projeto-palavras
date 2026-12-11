@@ -94,6 +94,7 @@ const APP_FILES = [
   './js/study/notebook-material.js',
   './js/study/notebook-edit.js',
   './js/study/notebook-repeated.js',
+  './js/study/notebook-items.js',
   './js/study/notebook-copy.js',
   './js/study/notebook-recovery.js',
   './js/study/open-notebooks.js',
