@@ -57,6 +57,12 @@ import {
 import { openMp3Export } from '../ui/mp3Dialog.js';
 import { notebookButtonsHtml, bindNotebookButtons } from '../ui/notebookActions.js';
 import { confirmLeaveUnsaved } from '../ui/dialog.js';
+import {
+  confirmLeaveReview,
+  finishLessonReview,
+  lessonReviewBannerHtml,
+} from '../ui/lessonReview.js';
+import { studiedListContent } from '../study/lesson-review-flow.js';
 import { toast } from '../ui/toast.js';
 
 const STEPS = ['Material', 'Configurar', 'Estudar', 'Resultado'];
@@ -76,9 +82,12 @@ export class StudyScreen {
    * @param {string} [params.texto] texto para preencher a primeira etapa
    * @param {Map<string, string>} [params.conhecidas] traduções já existentes (PDFs combinados)
    * @param {object} [params.retomada] sessão de um progresso salvo (`js/study/progress.js`)
+   * @param {object} [params.lessonReview] revisão de uma lição do Caderno (Prompt 22): a tela
+   *   ganha a faixa "Revisando a Lição N" e esconde as ações que não fazem sentido nela
    */
   constructor(type, params = {}) {
     this.tipo = type;
+    this.lessonReview = params.lessonReview || null;
     this.material = params.material || null;
     const studyPreferences = this.material?.preferenciasEstudo || {};
     this.known = params.known || new Map();
@@ -222,7 +231,31 @@ export class StudyScreen {
 
   /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
   canLeave() {
-    return this.pendingChanges ? confirmLeaveUnsaved() : true;
+    if (!this.pendingChanges) return true;
+    return this.lessonReview ? confirmLeaveReview() : confirmLeaveUnsaved();
+  }
+
+  /**
+   * Progresso por item na revisão da lição: o anterior mais as marcações da sessão atual.
+   * "Estudar de novo" guarda as marcações da sessão anterior antes de começar outra.
+   */
+  reviewProgress() {
+    if (!this.sessao) return this.progressByItem;
+    return sessionProgress({
+      anterior: this.progressByItem,
+      marks: this.marcacoesEscuta,
+      lessonItems: this.sessao.itens,
+      dias: this.lessonReview.itemDays,
+    });
+  }
+
+  /** "Concluir revisão": pausa o estudo e pergunta o resultado da lição (Prompt 22). */
+  async finishReview() {
+    if (this.sessao?.state === SESSION_STATES.RUNNING) this.sessao.pause();
+    this.listeningControl?.abort();
+    speaker.cancel();
+    const content = studiedListContent(this.lessonReview.content, this.reviewProgress());
+    if (await finishLessonReview(this.lessonReview, content)) this.pendingChanges = false;
   }
 
   /**
@@ -262,11 +295,14 @@ export class StudyScreen {
             })}
             ${steps(STEPS, this.etapa)}
           </div>
-          ${content}
+          ${this.lessonReview ? lessonReviewBannerHtml(this.lessonReview) : ''} ${content}
         </section>
       `
     );
     [this.bindText, this.bindSettings, this.bindStudy, this.bindResult][this.etapa].call(this);
+    this.root
+      .querySelector('[data-finish-review]')
+      ?.addEventListener('click', () => this.finishReview());
     // Aviso de voz do idioma do material, na configuração e durante o estudo.
     if (this.root.querySelector('[data-voice-status]')) {
       this.voiceStatus = bindVoiceStatus(this.root, () => this.config.idioma);
@@ -388,7 +424,11 @@ ${this.texto}</textarea
       ${this.material ? this.materialOriginHtml() : ''}
       <div class="card">
         <div class="grid-2 grid-2--compact">
-          ${languageSelect({ id: 'cfgLanguage', value: c.idioma })}
+          ${
+            this.lessonReview
+              ? html`<input type="hidden" id="cfgLanguage" value="${c.idioma}" />`
+              : languageSelect({ id: 'cfgLanguage', value: c.idioma })
+          }
           <div class="field">
             <label class="field__label" for="cfgAmount"
               >Quantidade: <strong id="cfgAmountValue">${c.amount}</strong> de
@@ -706,6 +746,7 @@ ${this.texto}</textarea
    */
   startSession(items, resumeState) {
     const c = this.config;
+    if (this.lessonReview) this.progressByItem = this.reviewProgress();
     this.setPendingChanges(true);
     this.marcacoesEscuta.clear();
     resumeState?.marcacoesEscuta?.forEach(({ indice: index, marcacao: mark }) =>
@@ -1292,14 +1333,20 @@ ${this.texto}</textarea
 
     return html`
       <div class="card result">
-        <p
-          class="field__help field__help--notice"
-          id="studyChangesNotice"
-          role="status"
-        >
-          O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
-          para guardá-lo no arquivo.
-        </p>
+        ${
+          this.lessonReview
+            ? html`<p class="field__help field__help--notice" role="status" data-review-notice>
+                Use "Concluir revisão" para registrar o resultado desta lição no Caderno.
+              </p>`
+            : html`<p
+                class="field__help field__help--notice"
+                id="studyChangesNotice"
+                role="status"
+              >
+                O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de
+                sair para guardá-lo no arquivo.
+              </p>`
+        }
         <div class="result__emoji" aria-hidden="true">${full ? '🎉' : '👏'}</div>
         <h3 class="result__title">${full ? 'Estudo concluído!' : 'Sessão encerrada'}</h3>
         <div class="stats">
@@ -1325,7 +1372,7 @@ ${this.texto}</textarea
           </div>
         </div>
         ${
-          this.material?.revisao && full
+          this.material?.revisao && full && !this.lessonReview
             ? html`<p class="text-center">
               Baixe um novo PDF para guardar a próxima revisão:
               <strong>${formatDateBR(this.material.revisao.revisarEm)}</strong>
@@ -1334,6 +1381,93 @@ ${this.texto}</textarea
         }
       </div>
 
+      ${this.lessonReview ? '' : this.exportCardHtml({ understood, review, seen, suggestedStep, defaultTitle })}
+
+      <div class="card">
+        <div class="actions actions--center">
+          <button type="button" class="btn btn--success" id="btnAgain">🔄 Estudar de novo</button>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            id="btnList"
+            aria-expanded="false"
+            aria-controls="itemList"
+          >
+            📋 Ver ${this.nome}
+          </button>
+          ${
+            this.lessonReview
+              ? ''
+              : html`<button type="button" class="btn btn--secondary" id="btnNew">
+                  ✨ Novo estudo
+                </button>`
+          }
+          <a class="btn btn--ghost" href="#/">🏠 Início</a>
+        </div>
+        <ol class="item-list" id="itemList" hidden>
+          ${seen.map(
+            (item, i) => html`
+              <li class="item-list__item">
+                <span class="item-list__number">${i + 1}</span>
+                <span class="item-list__text">${item}</span>
+                ${this.lessonReview ? '' : this.favoriteButtonHtml(item, i)}
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--icon btn--small"
+                  data-listen="${i}"
+                  aria-label="Ouvir ${item}"
+                >
+                  🔊
+                </button>
+                ${this.lessonReview ? '' : this.itemDetailsHtml(item, i)}
+              </li>
+            `
+          )}
+        </ol>
+      </div>
+    `;
+  }
+
+  /** Botão de favorito de um item da lista do resultado. */
+  favoriteButtonHtml(item, i) {
+    return html`<button
+                  type="button"
+                  class="btn btn--ghost btn--icon btn--small"
+                  data-favorite="${i}"
+                  aria-pressed="${this.favoritesByItem.has(item)}"
+                  aria-label="${this.favoritesByItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}"
+                  title="${this.favoritesByItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}"
+                >
+                  ${this.favoritesByItem.has(item) ? '★' : '☆'}
+                </button>`;
+  }
+
+  /** Significado e nota de um item da lista do resultado. */
+  itemDetailsHtml(item, i) {
+    return html`<details class="item-list__details">
+                  <summary>Significado e nota</summary>
+                  <label>
+                    <span class="field__label">Significado</span>
+                    <input
+                      class="input"
+                      data-meaning="${i}"
+                      value="${this.meaningsByItem.get(item) || ''}"
+                    />
+                  </label>
+                  <label>
+                    <span class="field__label">Nota</span>
+                    <input
+                      class="input"
+                      data-note="${i}"
+                      value="${this.notesByItem.get(item) || ''}"
+                    />
+                  </label>
+                </details>`;
+  }
+
+  /** Cartão "Exportar para estudar depois" do resultado (escondido na revisão da lição). */
+  exportCardHtml({ understood, review, seen, suggestedStep, defaultTitle }) {
+    return html`
       <div class="card">
         <h3 class="section__title">📄 Exportar para estudar depois</h3>
         <p class="text-soft">
@@ -1408,70 +1542,6 @@ ${this.texto}</textarea
           O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.
         </p>
       </div>
-
-      <div class="card">
-        <div class="actions actions--center">
-          <button type="button" class="btn btn--success" id="btnAgain">🔄 Estudar de novo</button>
-          <button
-            type="button"
-            class="btn btn--secondary"
-            id="btnList"
-            aria-expanded="false"
-            aria-controls="itemList"
-          >
-            📋 Ver ${this.nome}
-          </button>
-          <button type="button" class="btn btn--secondary" id="btnNew">✨ Novo estudo</button>
-          <a class="btn btn--ghost" href="#/">🏠 Início</a>
-        </div>
-        <ol class="item-list" id="itemList" hidden>
-          ${seen.map(
-            (item, i) => html`
-              <li class="item-list__item">
-                <span class="item-list__number">${i + 1}</span>
-                <span class="item-list__text">${item}</span>
-                <button
-                  type="button"
-                  class="btn btn--ghost btn--icon btn--small"
-                  data-favorite="${i}"
-                  aria-pressed="${this.favoritesByItem.has(item)}"
-                  aria-label="${this.favoritesByItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}: ${item}"
-                  title="${this.favoritesByItem.has(item) ? 'Remover dos favoritos' : 'Marcar como favorito'}"
-                >
-                  ${this.favoritesByItem.has(item) ? '★' : '☆'}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn--ghost btn--icon btn--small"
-                  data-listen="${i}"
-                  aria-label="Ouvir ${item}"
-                >
-                  🔊
-                </button>
-                <details class="item-list__details">
-                  <summary>Significado e nota</summary>
-                  <label>
-                    <span class="field__label">Significado</span>
-                    <input
-                      class="input"
-                      data-meaning="${i}"
-                      value="${this.meaningsByItem.get(item) || ''}"
-                    />
-                  </label>
-                  <label>
-                    <span class="field__label">Nota</span>
-                    <input
-                      class="input"
-                      data-note="${i}"
-                      value="${this.notesByItem.get(item) || ''}"
-                    />
-                  </label>
-                </details>
-              </li>
-            `
-          )}
-        </ol>
-      </div>
     `;
   }
 
@@ -1485,7 +1555,7 @@ ${this.texto}</textarea
       speaker.unlock();
       this.startSession(shuffle(this.sessao.itens));
     });
-    $('#btnNew', r).addEventListener('click', () => {
+    $('#btnNew', r)?.addEventListener('click', () => {
       this.material = null;
       this.known = new Map();
       this.titulo = '';
@@ -1523,6 +1593,8 @@ ${this.texto}</textarea
       const button = e.target.closest('[data-listen]');
       if (button) this.pronounce(seen[Number(button.dataset.listen)]);
     });
+    // Na revisão da lição, não há exportação, favoritos, significados nem notas (Prompt 22).
+    if (this.lessonReview) return;
     list.addEventListener('input', (e) => {
       const input = e.target;
       if (!input.matches('[data-meaning], [data-note]')) return;

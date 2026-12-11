@@ -1084,4 +1084,36 @@ export default {
     'Не удалось прочитать режим повторения Тетради (используется лестница).',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
     'Не удалось прочитать отметки «Вне изучения» в оглавлении (все уроки остаются в изучении).',
+  // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
+  'Revisar atrasadas e de hoje ({n})': 'Повторить просроченные и сегодняшние ({n})',
+  'Revisando a Lição {n} do Caderno': 'Повторение урока {n} тетради',
+  'Concluir revisão': 'Завершить повторение',
+  'Como foi a revisão desta lição?': 'Как прошло повторение этого урока?',
+  Lembrei: 'Я вспомнил(а)',
+  'Preciso rever': 'Нужно повторить',
+  'Continuar estudando': 'Продолжить занятие',
+  'Sugestão do app': 'Подсказка приложения',
+  'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
+    'Отметьте элементы как «Понятно» или «Повторение», чтобы приложение подсказало ответ.',
+  'Sair da revisão?': 'Выйти из повторения?',
+  'Nada será registrado nesta lição se você sair agora.':
+    'Если выйти сейчас, для этого урока ничего не будет записано.',
+  'Sair da revisão': 'Выйти из повторения',
+  'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
+    'Повторение записано. Скачайте новую версию тетради, чтобы сохранить его.',
+  'Revisado no app, ainda não baixado': 'Повторено в приложении, ещё не скачано',
+  'JSON de jornada atualizado': 'JSON пути обновлён',
+  'Resumo da revisão': 'Итоги повторения',
+  'Lições revisadas: {n}': 'Повторено уроков: {n}',
+  'Lembrei: {n}': 'Я вспомнил(а): {n}',
+  'Preciso rever: {n}': 'Нужно повторить: {n}',
+  'Lições pendentes: {n}': 'Ожидают повторения: {n}',
+  'Revisar a próxima lição': 'Повторить следующий урок',
+  'Sair sem baixar o Caderno revisado?': 'Выйти, не скачав повторённую тетрадь?',
+  'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
+    'Повторение есть только на этой странице. Нажмите «Сохранить мою тетрадь», чтобы скачать новую версию, иначе оно пропадёт.',
+  'Sair sem baixar': 'Выйти без скачивания',
+  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
+    'Нажмите «Завершить повторение», чтобы записать результат этого урока в тетрадь.',
+  'O Caderno desta revisão não está mais aberto.': 'Тетрадь этого повторения больше не открыта.',
 };

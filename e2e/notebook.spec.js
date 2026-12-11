@@ -4,6 +4,7 @@ import {
   open,
   download,
   endStudy,
+  startStudy,
   uploadFile,
   studyWords,
   expect,
@@ -156,4 +157,59 @@ test('modo de revisão: lições fora do estudo e Caderno de recordação (E01)'
   await expect(keepsakeEntry.locator('.material__reviews')).toHaveCount(0);
   await expect(keepsakeEntry).not.toContainText('Próxima revisão');
   await checkAccessibility(page, 'Caderno de recordação');
+});
+
+test('revisão do Caderno: estuda a lição atrasada, conclui e baixa a versão nova (Prompt 22)', async ({
+  page,
+}) => {
+  // Lição criada há muito tempo: está atrasada em qualquer dia em que o teste rodar.
+  const notebook = createNotebookFromMaterial(
+    { tipo: TYPES.WORDS, titulo: 'Casa', idioma: 'en-US', itens: WORDS },
+    { titulo: TITLE, hoje: new Date(2020, 0, 6, 9, 0) }
+  );
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', {
+    nome: 'caderno.json',
+    bytes: Buffer.from(JSON.stringify(notebook)),
+  });
+  const openEntry = page.locator('li.material--notebook').first();
+  const queue = openEntry.getByRole('button', { name: 'Revisar atrasadas e de hoje (1)' });
+  await expect(queue).toBeVisible();
+  await openEntry.getByText('Lições (1)').click();
+  await expect(openEntry.getByRole('button', { name: 'Revisar · Lição 1' })).toBeVisible();
+  await checkAccessibility(page, 'Caderno com lição para revisar');
+
+  await queue.click();
+  const banner = page.locator('[data-lesson-review]');
+  await expect(banner).toContainText(`Revisando a Lição 1 do Caderno ${TITLE}`);
+  await expect(page.locator('select#cfgLanguage')).toHaveCount(0);
+  await checkAccessibility(page, 'Revisão da lição: configuração');
+  await startStudy(page, WORDS[0]);
+  await page.click('#btnEnd');
+  await expect(page.locator('#btnExport')).toHaveCount(0);
+  await expect(page.locator('#btnCreateNotebook')).toHaveCount(0);
+  await checkAccessibility(page, 'Revisão da lição: resultado');
+
+  await banner.getByRole('button', { name: 'Concluir revisão' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByRole('heading', { name: 'Como foi a revisão desta lição?' })
+  ).toBeVisible();
+  await checkAccessibility(page, 'Concluir revisão');
+  await dialog.getByRole('button', { name: 'Lembrei', exact: true }).click();
+
+  const reviewed = page.locator('li.material--notebook').first();
+  await expect(reviewed.locator('[data-reviewed-badge]')).toHaveText(
+    'Revisado no app, ainda não baixado'
+  );
+  await expect(reviewed.locator('[data-review-summary]')).toContainText('Lições revisadas: 1');
+  await checkAccessibility(page, 'Caderno revisado');
+  const saved = await download(page, () =>
+    reviewed.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  const json = JSON.parse(saved.bytes.toString());
+  expect(json.versaoConteudo).toBe(2);
+  expect(json.sessoes[0].etapaRevisao).toBe(1);
+  expect(json.sessoes[0].dataRevisao > notebook.sessoes[0].dataRevisao).toBe(true);
+  await expect(reviewed.locator('[data-reviewed-badge]')).toHaveCount(0);
 });

@@ -1087,4 +1087,37 @@ export default {
     "The notebook's review mode could not be read (the ladder is used).",
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
     'The "Not studied" marks in the contents could not be read (all lessons stay in study).',
+  // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
+  'Revisar atrasadas e de hoje ({n})': 'Review overdue and today ({n})',
+  'Revisando a Lição {n} do Caderno': 'Reviewing Lesson {n} of the notebook',
+  'Concluir revisão': 'Finish review',
+  'Como foi a revisão desta lição?': 'How did the review of this lesson go?',
+  Lembrei: 'I remembered',
+  'Preciso rever': 'I need to review again',
+  'Continuar estudando': 'Keep studying',
+  'Sugestão do app': 'App suggestion',
+  'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
+    'Mark items as "I got it" or "Review" so the app can suggest an answer.',
+  'Sair da revisão?': 'Leave the review?',
+  'Nada será registrado nesta lição se você sair agora.':
+    'Nothing will be recorded for this lesson if you leave now.',
+  'Sair da revisão': 'Leave the review',
+  'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
+    'Review recorded. Download the new version of the notebook to keep it.',
+  'Revisado no app, ainda não baixado': 'Reviewed in the app, not downloaded yet',
+  'JSON de jornada atualizado': 'Journey JSON updated',
+  'Resumo da revisão': 'Review summary',
+  'Lições revisadas: {n}': 'Lessons reviewed: {n}',
+  'Lembrei: {n}': 'I remembered: {n}',
+  'Preciso rever: {n}': 'I need to review again: {n}',
+  'Lições pendentes: {n}': 'Pending lessons: {n}',
+  'Revisar a próxima lição': 'Review the next lesson',
+  'Sair sem baixar o Caderno revisado?': 'Leave without downloading the reviewed notebook?',
+  'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
+    'The review exists only on this page. Use "Save my notebook" to download the new version, or it will be lost.',
+  'Sair sem baixar': 'Leave without downloading',
+  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
+    'Use "Finish review" to record the result of this lesson in the notebook.',
+  'O Caderno desta revisão não está mais aberto.':
+    'The notebook for this review is no longer open.',
 };

@@ -8,8 +8,9 @@
  * são salvos no navegador. A lógica fica em `study/open-notebooks.js` (funções puras).
  */
 
-import { BASE_LANGUAGES, DEFAULT_UI_LANGUAGE } from '../config.js';
+import { BASE_LANGUAGES, DEFAULT_UI_LANGUAGE, TYPES } from '../config.js';
 import { html, render } from '../core/dom.js';
+import { ROUTES, navigate } from '../core/nav.js';
 import { formatLongDate } from '../core/utils.js';
 import { reviewStatus } from '../pdf/format.js';
 import { NOTEBOOK_FILES, notebookEntry } from '../pdf/importer.js';
@@ -30,10 +31,18 @@ import {
   reviewModeText,
 } from '../study/notebook-content.js';
 import { reviewSummary } from '../study/notebook-study.js';
+import { lessonReviewSummary } from '../study/lesson-review.js';
+import {
+  LESSON_REVIEW_TEXTS,
+  applyOpenReview,
+  lessonQueue,
+  lessonStudyParams,
+} from '../study/lesson-review-flow.js';
 import { isKeepsake } from '../study/review-mode.js';
 import {
   compareVersions,
   emptyOpenNotebooksState,
+  markDownloaded,
   rebuiltJsonName,
   registerOpenNotebook,
   openNotebookSummary,
@@ -64,6 +73,48 @@ const fileFormat = (name) => (/\.epub$/i.test(name) ? NOTEBOOK_FORMATS.EPUB : NO
 
 /** Há um Caderno em uso na tela (JSON ou arquivo do Caderno aberto). */
 export const hasNotebookInUse = () => state.notebooks.length > 0 || state.lightOnes.length > 0;
+
+/** Há um Caderno revisado no app e ainda não baixado (Prompt 22). */
+export const hasPendingReviewDownload = () => state.notebooks.some((c) => c.pendingDownload);
+
+/** Opções da lista de lições de um Caderno aberto: "Editar" e "Revisar" em cada lição. */
+const listOptions = (index) => ({ editar: { caderno: index }, revisar: { caderno: index } });
+
+/** Rota da tela de estudo de cada modo de lição. */
+const STUDY_ROUTES = {
+  [TYPES.WORDS]: ROUTES.WORDS,
+  [TYPES.SENTENCES]: ROUTES.SENTENCES,
+  [TYPES.TEXT]: ROUTES.TEXT,
+};
+
+/**
+ * Abre uma lição do Caderno aberto na tela de estudo do modo dela, para revisar (Prompt 22).
+ * @param {number} index Caderno na lista
+ * @param {string} lessonId
+ */
+export function startLessonReview(index, lessonId) {
+  const { tipo: type, params } = lessonStudyParams(state.notebooks[index].caderno, lessonId);
+  navigate(STUDY_ROUTES[type], params);
+}
+
+/**
+ * Registra a revisão de uma lição no Caderno aberto (Prompt 22): o Caderno da lista passa a
+ * ser a versão revisada, em memória. O arquivo enviado não muda.
+ * @param {string} notebookId
+ * @param {string} lessonId
+ * @param {{remembered: boolean, content: object, hoje?: Date}} review
+ * @throws {Error} Caderno fechado nesta visita, ou os erros de `recordLessonReview`
+ */
+export function recordOpenLessonReview(notebookId, lessonId, review) {
+  const index = state.notebooks.findIndex((c) => c.id === notebookId);
+  if (index < 0) throw new Error('O Caderno desta revisão não está mais aberto.');
+  const updated = applyOpenReview(state.notebooks[index], lessonId, review);
+  state = {
+    ...state,
+    notebooks: state.notebooks.map((c, i) => (i === index ? updated : c)),
+  };
+  return updated;
+}
 
 /** Fecha todos os Cadernos abertos e esquece as versões de download da visita. */
 export function clearNotebooks() {
@@ -177,7 +228,7 @@ export function updateNotebooksLanguage(root) {
   for (const block of root.querySelectorAll('[data-notebook-list]')) {
     const index = Number(block.dataset.notebookList);
     const { caderno: notebook } = state.notebooks[index];
-    render(block, lessonListHtml(notebook, undefined, { editar: { caderno: index } }));
+    render(block, lessonListHtml(notebook, undefined, listOptions(index)));
   }
 }
 
@@ -224,6 +275,77 @@ function notebookNoticesHtml(openEntry, index) {
   }`;
 }
 
+/**
+ * Revisão das lições (Prompt 22): o resumo das lições revisadas nesta visita
+ * (`lessonReviewSummary`) e o botão da fila de atrasadas e de hoje, que passa a oferecer a
+ * próxima lição depois de uma revisão. No Caderno de recordação, nada.
+ */
+function reviewActionsHtml(openEntry, index, today) {
+  const t = LESSON_REVIEW_TEXTS;
+  const { caderno: notebook } = openEntry;
+  const queue = lessonQueue(notebook, { hoje: today });
+  const summary = openEntry.reviewed
+    ? lessonReviewSummary(openEntry.reviewedBefore, notebook, openEntry.reviewed, { hoje: today })
+    : null;
+  const language = currentLanguage();
+  const days = (label, n) => (n === 1 ? `${label}: 1 dia` : `${label}: ${n} dias`);
+  const next = queue[0];
+  return html`${
+    summary
+      ? html`<div class="notebook-review-summary" data-review-summary role="status">
+          <p class="section__title">${t.resumo}</p>
+          <p class="material__meta">
+            <span>${t.revisadas}: ${summary.lessons.length}</span> ·
+            <span>${t.lembrei}: ${summary.remembered}</span> ·
+            <span>${t.precisoRever}: ${summary.needsReview}</span> ·
+            <span>${t.pendentes}: ${summary.pending}</span>
+          </p>
+          <ul class="notebook-review-summary__list" data-i18n-ignore>
+            ${summary.lessons.map(
+              (lesson) => html`<li>
+                <strong>${translate(`Lição ${notebook.sessoes.findIndex((s) => s.id === lesson.id) + 1}`, language)}</strong>
+                · ${lesson.titulo} ·
+                ${translate(lesson.remembered ? t.lembrei : t.precisoRever, language)} ·
+                ${translate('Revisar em', language)}: ${formatLongDate(lesson.dataRevisao, language)}
+              </li>`
+            )}
+          </ul>
+          <p class="material__meta">
+            <span>${days('Sequência atual', summary.streak)}</span> ·
+            <span>${days('Recorde', summary.longest)}</span>
+          </p>
+          <p class="material__meta">
+            <strong>${CREATE_NOTEBOOK_TEXTS.status}</strong>: <span>${summary.status}</span>
+          </p>
+        </div>`
+      : ''
+  }${
+    next
+      ? html`<div class="actions" data-review-queue-actions>
+          ${
+            summary
+              ? html`<button
+                  type="button"
+                  class="btn btn--primary btn--small"
+                  data-review-lesson="${next.id}"
+                  data-notebook="${index}"
+                  data-review-next
+                >
+                  <span>${t.proximaLicao}</span> · <span>Lição ${next.number}</span>
+                </button>`
+              : html`<button
+                  type="button"
+                  class="btn btn--primary btn--small"
+                  data-review-queue="${index}"
+                >
+                  ${t.fila} (${queue.length})
+                </button>`
+          }
+        </div>`
+      : ''
+  }`;
+}
+
 /** Um Caderno aberto com os dados: informações, painel de estudo, lições, avisos e download. */
 function notebookHtml(openEntry, index, today) {
   const { caderno: notebook, fileName } = openEntry;
@@ -256,6 +378,13 @@ function notebookHtml(openEntry, index, today) {
               >`
             : ''
         }
+        ${
+          openEntry.pendingDownload
+            ? html`<span class="badge badge--notice" data-reviewed-badge
+                >${LESSON_REVIEW_TEXTS.selo}</span
+              >`
+            : ''
+        }
       </p>
       <div class="material__panel" data-notebook-panel>
         ${
@@ -275,15 +404,17 @@ function notebookHtml(openEntry, index, today) {
           ${notebookCalendarHtml(notebook, { hoje: today })}
         </div>
       </div>
-      <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited ? html`open` : ''}>
+      ${reviewActionsHtml(openEntry, index, today)}
+      <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed ? html`open` : ''}>
         <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${summary.licoes})</summary>
         <div data-notebook-list="${index}">
-          ${lessonListHtml(notebook, undefined, { editar: { caderno: index } })}
+          ${lessonListHtml(notebook, undefined, listOptions(index))}
         </div>
       </details>
       ${notebookNoticesHtml(openEntry, index)}
       ${notebookDownloadHtml(index, {
         avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
+        openEntry: Boolean(openEntry.pendingDownload),
       })}
     </div>
   </li>`;
@@ -360,10 +491,20 @@ export function notebooksCardHtml() {
   `;
 }
 
-/** Versão para download de um Caderno aberto, com as opções dos arquivos gerados. */
+/**
+ * Versão para download de um Caderno aberto, com as opções dos arquivos gerados. O Caderno
+ * revisado ganha a versão nova antes de qualquer arquivo, e o app avisa que o JSON foi
+ * atualizado: o PDF e o EPUB saem desse mesmo JSON (Prompt 22).
+ */
 function versionToDownload(openEntry) {
   let version;
-  ({ moments: downloadMoments, versao: version } = downloadVersion(downloadMoments, openEntry));
+  let fresh;
+  ({
+    moments: downloadMoments,
+    versao: version,
+    fresh,
+  } = downloadVersion(downloadMoments, openEntry));
+  if (fresh && openEntry.reviewed) toast.info(LESSON_REVIEW_TEXTS.jsonAtualizado);
   return {
     caderno: version.caderno,
     options: { hoje: version.hoje, idiomaInterface: settings.get('idiomaInterface') },
@@ -443,9 +584,29 @@ export function notebookClick(button, onChange) {
   }
   const downloadPanel = button.closest('[data-notebook-download]');
   if (downloadPanel && button.dataset.download) {
-    const openEntry = state.notebooks[Number(downloadPanel.dataset.notebookDownload)];
+    const index = Number(downloadPanel.dataset.notebookDownload);
+    const openEntry = state.notebooks[index];
     const { caderno: notebook, options } = versionToDownload(openEntry);
-    downloadFromPanel(downloadPanel, button, notebook, options);
+    const file = button.dataset.download;
+    downloadFromPanel(downloadPanel, button, notebook, options).then((result) => {
+      // O JSON (sozinho ou no ZIP) guarda a revisão: sai o selo e o aviso ao sair da tela.
+      if (!result || !openEntry.pendingDownload || !['json', 'zip'].includes(file)) return;
+      state = {
+        ...state,
+        notebooks: state.notebooks.map((c) => (c.id === openEntry.id ? markDownloaded(c) : c)),
+      };
+      downloadPanel.closest('.material')?.querySelector('[data-reviewed-badge]')?.remove();
+    });
+    return true;
+  }
+  if (button.dataset.reviewLesson !== undefined) {
+    startLessonReview(Number(button.dataset.notebook), button.dataset.reviewLesson);
+    return true;
+  }
+  if (button.dataset.reviewQueue !== undefined) {
+    const index = Number(button.dataset.reviewQueue);
+    const [first] = lessonQueue(state.notebooks[index].caderno);
+    startLessonReview(index, first.id);
     return true;
   }
   if (button.dataset.editLesson !== undefined) {

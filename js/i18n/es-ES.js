@@ -1101,4 +1101,36 @@ export default {
     'No se pudo leer el modo de repaso del Cuaderno (queda la escalera).',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
     'No se pudieron leer las marcas "Fuera del estudio" del índice (todas las lecciones quedan en el estudio).',
+  // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
+  'Revisar atrasadas e de hoje ({n})': 'Repasar atrasadas y de hoy ({n})',
+  'Revisando a Lição {n} do Caderno': 'Repasando la Lección {n} del cuaderno',
+  'Concluir revisão': 'Terminar repaso',
+  'Como foi a revisão desta lição?': '¿Cómo fue el repaso de esta lección?',
+  Lembrei: 'Lo recordé',
+  'Preciso rever': 'Necesito repasar',
+  'Continuar estudando': 'Seguir estudiando',
+  'Sugestão do app': 'Sugerencia de la app',
+  'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
+    'Marca los elementos como "Entendí" o "Repasar" para que la app sugiera una respuesta.',
+  'Sair da revisão?': '¿Salir del repaso?',
+  'Nada será registrado nesta lição se você sair agora.':
+    'No se registrará nada en esta lección si sales ahora.',
+  'Sair da revisão': 'Salir del repaso',
+  'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
+    'Repaso registrado. Descarga la nueva versión del Cuaderno para guardarlo.',
+  'Revisado no app, ainda não baixado': 'Repasado en la app, aún sin descargar',
+  'JSON de jornada atualizado': 'JSON de recorrido actualizado',
+  'Resumo da revisão': 'Resumen del repaso',
+  'Lições revisadas: {n}': 'Lecciones repasadas: {n}',
+  'Lembrei: {n}': 'Lo recordé: {n}',
+  'Preciso rever: {n}': 'Necesito repasar: {n}',
+  'Lições pendentes: {n}': 'Lecciones pendientes: {n}',
+  'Revisar a próxima lição': 'Repasar la siguiente lección',
+  'Sair sem baixar o Caderno revisado?': '¿Salir sin descargar el cuaderno repasado?',
+  'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
+    'El repaso solo existe en esta página. Usa "Guardar mi Cuaderno" para descargar la nueva versión, o se perderá.',
+  'Sair sem baixar': 'Salir sin descargar',
+  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
+    'Usa "Terminar repaso" para registrar el resultado de esta lección en el Cuaderno.',
+  'O Caderno desta revisão não está mais aberto.': 'El cuaderno de este repaso ya no está abierto.',
 };

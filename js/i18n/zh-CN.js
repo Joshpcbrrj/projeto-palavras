@@ -1026,4 +1026,35 @@ export default {
     '无法读取笔记本的复习模式（使用阶梯）。',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
     '无法读取目录中的“不在学习中”标记（所有课程都保留在学习中）。',
+  // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
+  'Revisar atrasadas e de hoje ({n})': '复习逾期和今天的课（{n}）',
+  'Revisando a Lição {n} do Caderno': '正在复习笔记本第 {n} 课',
+  'Concluir revisão': '完成复习',
+  'Como foi a revisão desta lição?': '这一课复习得怎么样？',
+  Lembrei: '我记得',
+  'Preciso rever': '需要再复习',
+  'Continuar estudando': '继续学习',
+  'Sugestão do app': '应用建议',
+  'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
+    '给项目标记"听懂了"或"复习"，应用就能给出建议。',
+  'Sair da revisão?': '退出复习？',
+  'Nada será registrado nesta lição se você sair agora.': '现在退出，这一课不会记录任何内容。',
+  'Sair da revisão': '退出复习',
+  'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
+    '复习已记录。下载新版本的笔记本来保存它。',
+  'Revisado no app, ainda não baixado': '已在应用中复习，尚未下载',
+  'JSON de jornada atualizado': '学习记录 JSON 已更新',
+  'Resumo da revisão': '复习小结',
+  'Lições revisadas: {n}': '已复习的课：{n}',
+  'Lembrei: {n}': '我记得：{n}',
+  'Preciso rever: {n}': '需要再复习：{n}',
+  'Lições pendentes: {n}': '待复习的课：{n}',
+  'Revisar a próxima lição': '复习下一课',
+  'Sair sem baixar o Caderno revisado?': '不下载已复习的笔记本就离开？',
+  'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
+    '复习结果只存在于此页面。请使用"保存我的笔记本"下载新版本，否则将会丢失。',
+  'Sair sem baixar': '不下载就离开',
+  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
+    '使用"完成复习"把这一课的结果记录到笔记本中。',
+  'O Caderno desta revisão não está mais aberto.': '这次复习的笔记本已不再打开。',
 };

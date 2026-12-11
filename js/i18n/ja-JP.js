@@ -1090,4 +1090,36 @@ export default {
     'ノートの復習モードを読み取れませんでした（ステップを使います）。',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
     '目次の「学習対象外」の印を読み取れませんでした（すべてのレッスンが学習対象のままです）。',
+  // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
+  'Revisar atrasadas e de hoje ({n})': '遅れている分と今日の分を復習（{n}）',
+  'Revisando a Lição {n} do Caderno': 'ノートのレッスン{n}を復習中',
+  'Concluir revisão': '復習を終える',
+  'Como foi a revisão desta lição?': 'このレッスンの復習はどうでしたか？',
+  Lembrei: '覚えていた',
+  'Preciso rever': 'もう一度復習が必要',
+  'Continuar estudando': '学習を続ける',
+  'Sugestão do app': 'アプリの提案',
+  'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
+    'アプリが答えを提案できるよう、項目に「理解できた」か「復習」の印を付けてください。',
+  'Sair da revisão?': '復習をやめますか？',
+  'Nada será registrado nesta lição se você sair agora.':
+    '今やめると、このレッスンには何も記録されません。',
+  'Sair da revisão': '復習をやめる',
+  'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
+    '復習を記録しました。保存するには新しいバージョンのノートをダウンロードしてください。',
+  'Revisado no app, ainda não baixado': 'アプリで復習済み、まだダウンロードしていません',
+  'JSON de jornada atualizado': '学習記録のJSONを更新しました',
+  'Resumo da revisão': '復習のまとめ',
+  'Lições revisadas: {n}': '復習したレッスン：{n}',
+  'Lembrei: {n}': '覚えていた：{n}',
+  'Preciso rever: {n}': 'もう一度復習が必要：{n}',
+  'Lições pendentes: {n}': '未復習のレッスン：{n}',
+  'Revisar a próxima lição': '次のレッスンを復習',
+  'Sair sem baixar o Caderno revisado?': '復習したノートをダウンロードせずに移動しますか？',
+  'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
+    '復習の結果はこのページにしかありません。「ノートを保存」で新しいバージョンをダウンロードしないと失われます。',
+  'Sair sem baixar': 'ダウンロードせずに移動',
+  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
+    '「復習を終える」で、このレッスンの結果をノートに記録してください。',
+  'O Caderno desta revisão não está mais aberto.': 'この復習のノートはもう開かれていません。',
 };
