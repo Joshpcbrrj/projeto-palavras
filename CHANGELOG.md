@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05 do planejamento depois da etapa E01: validação (`npm run check` com 1522 testes), a primeira entrada do "Diário de aprendizado" do `PLANO-EVOLUCAO.md` e o Prompt 20 revisto (nomes atuais, a próxima data por `nextReviewByMode`, a correção da "Próxima revisão" no painel e no calendário e o módulo novo `js/study/lesson-review.js`). Só documentação: a versão não muda (Decisão 62).
+
 ## [3.28.0] - 2026-12-11
 
 ### Adicionado
