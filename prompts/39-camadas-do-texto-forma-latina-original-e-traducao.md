@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** As camadas passam a aceitar mais de uma tradução por linha (por exemplo: romanização do tailandês em cima, o original, a tradução em laosiano e a tradução em português), cada uma ligada e desligada na tela e escolhida no download (Decisão 59). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da E02 (11/12/2026):** As camadas valem também para as notas do Caderno (Decisão 57). No PDF, a E02 desenha o bloco da nota em escrita não latina como imagem, com uma linha em letras latinas em cima levando os links internos do bloco, clicáveis. Este prompt põe nessa linha a forma latina do próprio texto da nota (Decisão 41: em cima; a tradução embaixo), e o link continua na forma latina. No EPUB e no app, o mesmo, com `<ruby>`. Vale sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: princípios das Decisões 41 e 42 em todos os modos (Palavras, Frases e Texto), no leitor, nos flashcards, no PDF e no EPUB: (1) todo texto falado em escrita não latina (japonês, chinês, coreano, russo e grego) mostra em cima a forma em letras latinas; (2) toda tradução vem embaixo de cada linha, em sombra, nunca no fim nem em outra coluna; (3) na tela, botões para ligar e desligar cada camada, até ficar só a escuta; (4) no download, a escolha das camadas que vão para o PDF e o EPUB. Inclui a transliteração do russo, o pinyin do chinês, o alinhamento do rōmaji, da romanização do coreano e da transliteração do grego, e a prova de conceito do japonês com kanji. Fica fora: idiomas da direita para a esquerda (Decisão 41) e mudança no texto do material.
 

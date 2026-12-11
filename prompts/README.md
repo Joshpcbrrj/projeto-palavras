@@ -57,6 +57,8 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 - [x] [26 — Gerenciar Caderno em EPUB](feitos/26-gerenciar-caderno-em-epub.md)
 - [ ] [E02 — Notas pessoais, Markdown simples e links internos](E02-notas-pessoais-markdown-e-links-internos.md)
 - [ ] [E03 — Tipos de Caderno e de lição, com os modelos prontos](E03-tipos-de-caderno-e-de-licao.md)
+- [ ] [E04 — Notas como páginas do Caderno](E04-notas-como-paginas-do-caderno.md) (Decisão 65)
+- [ ] [E05 — Editor Markdown completo, no estilo do Joplin](E05-editor-markdown-completo.md) (Decisão 66)
 
 ### Bloco C: idiomas e materiais
 
