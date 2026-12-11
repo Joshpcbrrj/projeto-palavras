@@ -46,7 +46,7 @@ docs/ARQUITETURA.md: a pasta css/, o que vai em cada arquivo e a regra "estilo n
 - Versão: muda arquivos publicados sem funcionalidade nova, sobe o terceiro número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
 
 ## Relatório final
-Arquivos criados e linhas de cada um, regras que dependiam da ordem, comparação das capturas, regras que parecem sem uso (sem apagar), testes (com números) e o que o Prompt 43 precisa saber.
+Arquivos criados e linhas de cada um, regras que dependiam da ordem, comparação das capturas, regras que parecem sem uso (sem apagar), testes (com números) e o que o Prompt 43 e a E07 (telas em JS, Decisão 68) precisam saber.
 
 Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
 ```

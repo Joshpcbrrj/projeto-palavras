@@ -14,7 +14,7 @@ Tarefa: Diagnosticar a divisão do projeto e a qualidade do código, propor melh
 - Perguntar antes de rodar `/cartographer:audit`, que dispara vários revisores e consome muitos tokens. Rodar só com aprovação.
 - Avaliar, com exemplos de arquivo e linha:
   - Divisão em pastas e módulos. Exemplo: js/pdf/format.js guarda o pacote usado também pelo EPUB, pelo progresso e pelo Caderno; avaliar se o formato deve ir para uma pasta própria.
-  - Tamanho de arquivos e funções e responsabilidades misturadas, principalmente nas telas criadas depois do Prompt 15 (revisão, Gerenciar, escolha do trecho).
+  - Tamanho de arquivos e funções e responsabilidades misturadas. As telas maiores foram divididas na E07 (Decisão 68): conferir o que cresceu desde então (Bloco C e redesign) e olhar principalmente os módulos que a E07 deixou para cá, de formato, exportação e recuperação (js/pdf/exporter.js, js/pdf/notebook-recovery.js, js/study/notebook-recovery.js, js/epub/notebook-recovery.js), antes do 65 e do 46.
   - Duplicação entre PDF e EPUB, e entre material avulso e Caderno.
   - Acoplamento entre telas e serviços; funções puras separadas de efeitos (DOM, download, rede).
   - Padrões modernos: ES modules sem efeitos na importação, imutabilidade, async/await com tratamento de erro, nomes claros, sem código morto.

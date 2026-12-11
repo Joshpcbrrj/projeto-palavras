@@ -1,0 +1,58 @@
+# PROMPT E07 — Telas em JS divididas por responsabilidade
+
+- [ ] Feito
+
+```txt
+Escopo: dividir as telas grandes de js/screens/ e js/ui/ em módulos por responsabilidade (Decisão 68), sem mudar o comportamento: mesmos ids, seletores, atributos `data-*`, textos e chaves de tradução, eventos, formatos e fluxos. A tela fica igual e os testes existentes passam sem mudar o que conferem. Fica para depois: os módulos de formato, exportação e recuperação (js/pdf/, js/epub/, js/study/notebook-recovery.js), que são do Prompt 44, porque o 65 e o 46 mexem neles; o visual (Prompt 43); os nomes do rebrand (Prompt 46). Os catálogos de js/i18n/ não são divididos.
+
+Contexto: Projeto SkillHNotes, etapa E07 da série E (Decisão 48). Decisão 68 (telas por responsabilidade), que revê o item N1 do PLANO-DE-MELHORIAS.md; Decisão 67 (a mesma ideia, para o CSS, na E06); convenções do CLAUDE.md (lógica fora de js/screens/, template tag `html`, nomes em inglês, `APP_FILES` do sw.js, regra da versão da Decisão 62). Ler o que as etapas anteriores registraram no "Diário de aprendizado" do PLANO-EVOLUCAO.md e o relatório da E06.
+Origem: pedido do dono do projeto ao analisar a E06 (11/12/2026): ver se as classes e os arquivos de JavaScript também podiam ser divididos, como boa prática.
+
+Tarefa: Separar as responsabilidades das telas maiores em módulos menores, com a tela como orquestradora, para o Bloco C (fonética, rōmaji, escolha do trecho, camadas do texto) e o redesign (Prompt 43) trabalharem sobre arquivos organizados.
+
+## 1. Pré-condições
+- A E06 está mesclada na `main` e `npm run check` passa.
+
+## 2. Levantamento antes de editar (sem editar arquivos)
+- Medir de novo as linhas de js/screens/ e js/ui/: a E03, a E04 e a E05 mudaram essas telas. Referência de 11/12/2026: StudyScreen.js 1.639, TextScreen.js 1.404, ManageNotebookScreen.js 907, ReviewScreen.js 671, js/ui/openNotebooks.js 651, js/ui/notebookActions.js 570, js/ui/notebookNotes.js 388.
+- Critério para dividir: o arquivo passa de umas 600 linhas e mistura responsabilidades (montar HTML, ligar eventos, regra de negócio, áudio, download). Arquivo grande com uma responsabilidade só fica como está, com o motivo no relatório.
+- Mapear as responsabilidades de cada candidato. Exemplo: a StudyScreen segue os passos da tela (Material e texto, Configurar, Estudar com quiz e ditado, Resultado com a exportação), e cada passo tem o próprio `…Html()` e `bind…()`.
+- Separar o que é lógica pura (vai para js/study/, js/text/ ou o módulo da área, testável sem DOM) do que é DOM e efeito (fica em js/screens/ ou js/ui/).
+- Propor no plano a lista de módulos novos (por exemplo, js/screens/study/settings.js, quiz.js, dictation.js, result.js), com as linhas de cada um, o que vai em cada um e como a tela os chama. Apontar dependências em ciclo e estado compartilhado, e dizer como serão evitados. Aguardar aprovação.
+- Nada de /cartographer:audit; o /cartographer:map só se o grafo ajudar a ver os ciclos.
+
+## 3. Divisão (somente após aprovação)
+- Mover métodos e funções inteiros, sem reescrever a lógica. A classe da tela continua sendo o ponto de entrada usado pelo roteador, com a mesma interface (`build`, `unmount`, `canLeave` e o que mais o roteador chama).
+- Os módulos novos recebem o que precisam por parâmetro (o estado, o elemento raiz, as funções de callback), sem importar a tela de volta e sem efeitos na importação.
+- HTML só com a template tag `html` de js/core/dom.js; diálogos só com `openDialog`, `escolher` e `confirmar`; estilos não mudam (o CSS já está por área desde a E06).
+- Nomes de arquivos, funções e variáveis em inglês. As chaves de tradução não mudam.
+- Cada arquivo novo no `APP_FILES` do sw.js.
+- Um tema por commit (uma tela por commit), com os testes passando a cada passo.
+
+## 4. Testes
+- Os testes existentes passam sem mudar o que conferem; só os imports mudam, se precisar.
+- A lógica pura que sair das telas ganha teste próprio; o que for para js/study/ fica com 100% de cobertura, como a CI exige.
+- A cobertura total não cai, e o teste do `APP_FILES` passa com a lista nova.
+- Os testes de ponta a ponta passam em todos os navegadores, com o axe. Não há fluxo novo de tela, então não há teste e2e novo.
+
+## 5. Parar e perguntar
+- Se alguma divisão só funcionar mudando o comportamento, um id, um seletor, um texto ou a interface que o roteador usa.
+- Se a divisão pedir mudança nos módulos de formato, exportação ou recuperação (isso é do Prompt 44).
+- Se o levantamento mostrar que algum candidato não vale a divisão.
+
+## 6. Documentação
+docs/ARQUITETURA.md: as pastas novas em js/screens/ (e js/ui/, se houver), o que vai em cada módulo e a regra "lógica nova de uma tela vai para o módulo da área dela" (Decisão 68d). PLANO-DE-MELHORIAS.md: no item N1, o que foi dividido. CONTRIBUTING.md, se fala da organização das telas. CHANGELOG.
+
+## Validação
+`npm run check` e `npm run test:e2e`. Rodar `/code-review` sobre o diff do PR. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular): percorrer as telas divididas (estudo com quiz e ditado, texto, revisar, Gerenciar PDF e EPUB, Cadernos abertos com as notas) e conferir que nada mudou; no app instalado, que a versão nova baixa os arquivos novos sem a rede.
+
+## Git
+- Branch: `refactor/telas-por-responsabilidade`.
+- Commit final: `refactor: split large screens by responsibility`.
+- Versão: muda arquivos publicados sem funcionalidade nova, sobe o terceiro número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
+
+## Relatório final
+Arquivos antes e depois, com as linhas de cada um; o que foi para cada módulo; candidatos que ficaram como estão e por quê; ciclos de dependência evitados; testes e cobertura (com números); e o que o Prompt 44 e o Prompt 43 precisam saber.
+
+Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+```
