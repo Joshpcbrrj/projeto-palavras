@@ -1087,4 +1087,16 @@ export default {
     '1 phrase de cette leçon a déjà été étudiée dans une autre leçon.',
   '{n} frases desta lição já foram estudadas em outras lições.':
     '{n} phrases de cette leçon ont déjà été étudiées dans d’autres leçons.',
+  // Modo de revisão do Caderno e "Estudar esta lição" (E01).
+  'Modo de revisão': 'Mode de révision',
+  Escada: 'Échelle',
+  'Sem revisão': 'Sans révision',
+  'A cada 1 dia': 'Tous les jours',
+  'A cada {n} dias': 'Tous les {n} jours',
+  'Fora do estudo': "Hors de l'étude",
+  'Caderno de recordação: sem revisões programadas': 'Cahier souvenir : aucune révision prévue',
+  'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
+    "Le mode de révision du Cahier n'a pas pu être lu (l'échelle est utilisée).",
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
+    "Les marques « Hors de l'étude » du sommaire n'ont pas pu être lues (toutes les leçons restent dans l'étude).",
 };

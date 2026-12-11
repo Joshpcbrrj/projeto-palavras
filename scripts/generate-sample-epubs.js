@@ -13,7 +13,7 @@ import { TYPES } from '../js/config.js';
 import { generateNotebookEpubFile } from '../js/epub/notebook.js';
 import { generateEpub } from '../js/epub/exporter.js';
 import { createPackage } from '../js/pdf/format.js';
-import { createNotebook, appendLesson } from '../js/study/notebook.js';
+import { createNotebook, appendLesson, validateNotebook } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES } from '../js/study/notebook-copy.js';
 
 const TODAY = new Date(Date.UTC(2026, 11, 10, 12));
@@ -88,6 +88,16 @@ function notebook({ extras = 0 } = {}) {
   return result;
 }
 
+/** Caderno com o modo de revisão pedido e as lições 2 e 4 fora do estudo (E01). */
+function reviewModes(revisao) {
+  const base = notebook();
+  return validateNotebook({
+    ...base,
+    revisao,
+    sessoes: base.sessoes.map((s, i) => (i === 1 || i === 3 ? { ...s, estudar: false } : s)),
+  });
+}
+
 async function notebookEpub(name, data, options) {
   const { bytes } = await generateNotebookEpubFile(data, { hoje: TODAY, loadZip, ...options });
   return { nome: name, bytes };
@@ -108,6 +118,17 @@ const examples = [
     idiomaInterface: 'ru-RU',
   }),
   await notebookEpub('caderno-60-licoes.epub', notebook({ extras: 55 }), {
+    modo: NOTEBOOK_MODES.FULL,
+  }),
+  // Modo de revisão e "Estudar esta lição" (E01): linha do modo e marca "Fora do estudo".
+  await notebookEpub(
+    'caderno-intervalo-fora-do-estudo.epub',
+    reviewModes({ modo: 'intervalo', dias: 7 }),
+    {
+      modo: NOTEBOOK_MODES.FULL,
+    }
+  ),
+  await notebookEpub('caderno-recordacao.epub', reviewModes({ modo: 'nenhum' }), {
     modo: NOTEBOOK_MODES.FULL,
   }),
 ];

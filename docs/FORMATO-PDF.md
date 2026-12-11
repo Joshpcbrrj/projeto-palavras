@@ -79,6 +79,7 @@ Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda
 - Com `traducao`: uma página extra no fim, “Tradução (português)”, com a mesma numeração da lista (palavras/frases) ou os mesmos parágrafos e títulos (textos). Uma tradução de lista só é aceita se tiver um item para cada item da lista.
 - PDFs das versões 3.3 a 3.5 podem ter um campo `glossario` (tradução antiga); ele é ignorado na leitura enquanto a leitura de formatos antigos existir.
 - Rodapé de cada página com o nome do app, a data de geração e “Página X de Y”.
+- PDF do Caderno (detalhes em [`FORMATO-CADERNO.md`](FORMATO-CADERNO.md)): o painel termina a seção de revisões com a linha “Modo de revisão: …” (E01), e o sumário mostra a etiqueta “FORA DO ESTUDO”, em texto e com fundo cinza, nas lições com `estudar: false`, no lugar das marcas de atrasada e de hoje.
 - As fontes padrão do PDF cobrem apenas o Latin-1. Textos com outros caracteres (cirílico, CJK…) são desenhados como imagem via canvas com as fontes do sistema; os dados exatos continuam no pacote.
 
 ## Nome dos arquivos

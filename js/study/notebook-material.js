@@ -174,7 +174,8 @@ export function newVersionState(
 /**
  * Lições do Caderno para a lista do app, com a variante de cada uma (Decisão 22).
  * @returns {{id: string, numero: number, titulo: string, modo: string, dataCriacao: string,
- *   dataRevisao: string, idioma: string, languageName: string}[]}
+ *   dataRevisao: string, foraDoEstudo: boolean, idioma: string, languageName: string}[]}
+ *   `foraDoEstudo`: a lição foi desmarcada de "Estudar esta lição" (E01)
  */
 export function notebookLessons(notebook, uiLanguage) {
   return notebook.sessoes.map((session, i) => ({
@@ -182,6 +183,7 @@ export function notebookLessons(notebook, uiLanguage) {
     number: i + 1,
     dataCriacao: session.dataCriacao,
     dataRevisao: session.dataRevisao,
+    foraDoEstudo: session.estudar === false,
     titulo: session.titulo,
     modo: session.modo,
     idioma: session.conteudo.idioma,

@@ -40,6 +40,7 @@ import {
 } from '../study/notebook-material.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
+import { OUT_OF_STUDY_MARK } from '../study/notebook-content.js';
 import {
   updateDownloadPanel,
   downloadFromPanel,
@@ -453,6 +454,13 @@ export function lessonListHtml(notebook, language = currentLanguage(), { editar:
         <strong>${label}</strong> ·
         ${translate(typeName(lesson.modo, { plural: lesson.modo !== 'texto', uppercase: true }), language)}
         · ${lesson.titulo}
+        ${
+          lesson.foraDoEstudo
+            ? html`<span class="badge badge--neutral" data-out-of-study
+                >${translate(OUT_OF_STUDY_MARK, language)}</span
+              >`
+            : ''
+        }
         <span class="text-soft text-small"
           >${translate('Idioma', language)}: ${lesson.languageName}</span
         >

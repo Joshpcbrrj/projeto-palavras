@@ -21,6 +21,8 @@
 import {
   APP,
   REVIEW_STEPS,
+  REVIEW_MODES,
+  REVIEW_INTERVAL_DAYS,
   LANGUAGES,
   BASE_LANGUAGES,
   UI_LANGUAGES,
@@ -30,6 +32,7 @@ import {
   languageVariants,
 } from '../config.js';
 import { isoDate, generateId } from '../core/utils.js';
+import { OUT_OF_STUDY_MARK, REVIEW_MODE_LABEL, REVIEW_MODE_TEXTS } from './notebook-content.js';
 import { translate } from '../services/i18n.js';
 import { createPackage } from '../pdf/format.js';
 import { splitForReading } from '../text/extract.js';
@@ -96,6 +99,9 @@ export const LOSSES = Object.freeze({
   lessonTranslation: 'Lição {n}: a tradução foi desenhada como imagem.',
   markedParagraphs:
     'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).',
+  reviewMode: 'O modo de revisão do Caderno não pôde ser lido (fica a escada).',
+  outOfStudy:
+    'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).',
 });
 
 const t = (text, language) => translate(text, language);
@@ -121,9 +127,24 @@ export function recoveryLabels(language) {
     type,
   ]);
   const lesson = escape(uppercase(t('Lição 999', language))).replace('999', '(\\d+)');
+  const interval = escape(normalize(t(REVIEW_MODE_TEXTS.varios, language))).replace(
+    '\\{n\\}',
+    '(\\d+)'
+  );
   const labels = {
     idioma: language,
     licao: new RegExp(`^${lesson} · (${modes.map(([name]) => escape(name)).join('|')})$`, 'u'),
+    // Entrada do sumário (E01): "Lição N · Modo · título", comparada em maiúsculas.
+    tocLesson: new RegExp(`^${lesson} · `, 'u'),
+    outOfStudy: uppercase(t(OUT_OF_STUDY_MARK, language)),
+    reviewModes: {
+      fixed: new Map([
+        [normalize(t(REVIEW_MODE_TEXTS[REVIEW_MODES.LADDER], language)), { modo: 'escada' }],
+        [normalize(t(REVIEW_MODE_TEXTS[REVIEW_MODES.NONE], language)), { modo: 'nenhum' }],
+        [normalize(t(REVIEW_MODE_TEXTS.umDia, language)), { modo: 'intervalo', dias: 1 }],
+      ]),
+      interval: new RegExp(`^${interval}$`, 'iu'),
+    },
     modes: new Map(modes),
     caderno: uppercase(t('Caderno de Estudos', language)),
     painel: normalize(t('Painel de estudo', language)),
@@ -176,6 +197,7 @@ export function recoveryLabels(language) {
         ['nivel', 'Nível de dificuldade'],
         ['ultimaRevisaoApp', 'Última revisão no app'],
         ['totalDias', 'Total de dias de estudo'],
+        ['modoRevisao', REVIEW_MODE_LABEL],
         ['fonte', 'Fonte'],
         ['licenca', 'Licença'],
       ].map(([key, text]) => [key, normalize(t(text, language))])
@@ -246,6 +268,46 @@ export function baseLanguageByName(name, labels) {
   if (base) return base;
   const variant = languageByName(name, labels);
   return variant ? baseLanguage(variant) : null;
+}
+
+// --- Modo de revisão e "Fora do estudo" (E01) -----------------------------------------
+
+/**
+ * Modo de revisão pelo valor da linha "Modo de revisão: …" do painel ("Escada", "Sem
+ * revisão", "A cada N dias"). Sem leitura (ou N fora de 1 a 360), null.
+ * @returns {{modo: string, dias?: number}|null}
+ */
+export function readReviewMode(value, labels) {
+  const text = normalize(value);
+  const fixed = labels.reviewModes.fixed.get(text);
+  if (fixed) return { ...fixed };
+  const days = Number(text.match(labels.reviewModes.interval)?.[1]);
+  const { min, max } = REVIEW_INTERVAL_DAYS;
+  return Number.isInteger(days) && days >= min && days <= max
+    ? { modo: REVIEW_MODES.INTERVAL, dias: days }
+    : null;
+}
+
+/**
+ * Números das lições com a marca "Fora do estudo" no sumário. Cada entrada começa com
+ * "Lição N · "; a marca é a última parte da entrada (EPUB) ou uma linha própria logo depois
+ * dela (PDF). Sem nenhuma entrada de lição, o sumário não foi lido: null.
+ * @param {string[]} lines linhas do sumário, na ordem
+ * @returns {number[]|null}
+ */
+export function readOutOfStudy(lines, labels) {
+  const numbers = new Set();
+  let current = null;
+  for (const raw of lines) {
+    const line = uppercase(raw);
+    const entry = line.match(labels.tocLesson);
+    if (entry) current = Number(entry[1]);
+    if (current === null) continue;
+    if (line === labels.outOfStudy || line.endsWith(` ${labels.outOfStudy}`)) {
+      numbers.add(current);
+    }
+  }
+  return current === null ? null : [...numbers];
 }
 
 // --- Datas ---------------------------------------------------------------------------
@@ -543,6 +605,12 @@ export function buildRecoveredNotebook(
     ? extracted.idioma
     : baseLanguage(firstVariant) || 'en';
   const todayDate = isoDate(today);
+  // Modo de revisão (linha do painel) e lições fora do estudo (marcas do sumário), E01. Sem
+  // leitura, valem os padrões (escada e estudar), e a perda fica registrada.
+  const mode = extracted.reviewMode ?? null;
+  const outOfStudy = extracted.outOfStudy ?? null;
+  if (!mode) losses.push(em(LOSSES.reviewMode));
+  if (!outOfStudy) losses.push(em(LOSSES.outOfStudy));
 
   const lessons = [];
   let items = 0;
@@ -587,6 +655,8 @@ export function buildRecoveredNotebook(
       horaCriacao: '00:00',
       dataRevisao: lesson.dataRevisao || todayDate,
       etapaRevisao: lessonStep(lesson.etapa),
+      // Só a marca "Fora do estudo" vira campo; sem ela, vale o padrão (estudar).
+      ...(outOfStudy?.includes(lesson.number) ? { estudar: false } : {}),
       conteudo: content,
     });
   }
@@ -632,6 +702,7 @@ export function buildRecoveredNotebook(
     idioma: notebookLanguage,
     ...(extracted.criador ? { criador: extracted.criador } : {}),
     ...(extracted.imagemCapa ? { imagemCapa: extracted.imagemCapa } : {}),
+    ...(mode && mode.modo !== REVIEW_MODES.LADDER ? { revisao: mode } : {}),
     dataCriacao: dataCriacao <= todayDate ? dataCriacao : todayDate,
     dataAtualizacao: todayDate,
     ultimaRevisao: extracted.ultimaRevisao || null,

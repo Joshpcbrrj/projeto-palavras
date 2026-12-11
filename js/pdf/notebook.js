@@ -146,6 +146,8 @@ const MARK_COLORS = {
   atrasada: { texto: [185, 28, 28], background: [254, 226, 226] },
   hoje: { texto: [146, 64, 14], background: [254, 243, 199] },
   pendente: { texto: COLOR.primary, background: COLOR.primaryLight },
+  // Lição fora do estudo (E01): cinza neutro, sem cor de cobrança.
+  foraDoEstudo: { texto: [55, 65, 81], background: [229, 231, 235] },
 };
 
 /**

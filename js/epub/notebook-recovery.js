@@ -23,6 +23,8 @@ import {
   parseLocalDate,
   readItemDetails,
   readLessonTag,
+  readOutOfStudy,
+  readReviewMode,
   readSource,
   buildRecoveredNotebook,
   normalize,
@@ -334,6 +336,8 @@ export function extractNotebookFromEpub(files) {
     ultimaRevisao: null,
     totalDias: 0,
     calendarDays: readCalendar(all, r),
+    reviewMode: null,
+    outOfStudy: null,
     imagemCapa: null,
     licoes: [],
     losses: [],
@@ -363,11 +367,15 @@ export function extractNotebookFromEpub(files) {
       extracted.ultimaRevisao = parseLocalDate(field('ultimaRevisaoApp'), uiLanguage, 'extenso');
     } else if (field('totalDias') !== null) {
       extracted.totalDias = Number(field('totalDias')) || 0;
+    } else if (field('modoRevisao') !== null) {
+      extracted.reviewMode ||= readReviewMode(field('modoRevisao'), r);
     }
   }
 
-  // Lições: cada etiqueta "LIÇÃO N · MODO" abre uma, até a próxima.
+  // Lições: cada etiqueta "LIÇÃO N · MODO" abre uma, até a próxima. As listas antes da
+  // primeira lição são o sumário (o `nav`), com as marcas "Fora do estudo" (E01).
   let current = null;
+  const toc = [];
   const close = () => {
     if (current) extracted.licoes.push(readLesson(current.etiqueta, current.blocks, r));
   };
@@ -378,8 +386,10 @@ export function extractNotebookFromEpub(files) {
       close();
       current = { etiqueta: tag, blocks: [] };
     } else if (current) current.blocks.push(block);
+    else if (block.tipo === 'lista') toc.push(...block.itens.map((lines) => lines.join(' ')));
   }
   close();
+  extracted.outOfStudy = readOutOfStudy(toc, r);
   if (!extracted.licoes.length) throw new RecoveryError('naoReconhecido');
   return extracted;
 }

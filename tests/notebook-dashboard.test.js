@@ -135,6 +135,7 @@ describe('buildDashboard', () => {
       'Atrasadas: 1 lição',
       'Para hoje: 1 lição',
       'Próxima revisão: Nenhuma revisão futura',
+      'Modo de revisão: Escada',
     ]);
     expect(reviews.notices).toEqual([]);
   });
@@ -163,6 +164,7 @@ describe('buildDashboard', () => {
       'Atrasadas: 0 lições',
       'Para hoje: 0 lições',
       'Próxima revisão: quarta-feira, 2 de dezembro de 2026',
+      'Modo de revisão: Escada',
     ]);
   });
 

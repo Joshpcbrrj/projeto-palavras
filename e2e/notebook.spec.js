@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   WORDS,
   open,
@@ -109,4 +110,38 @@ test('palavras repetidas: a marca, o link para a lição de origem e o "Editar"'
     'Palavra já estudada na Lição 1'
   );
   await checkAccessibility(page, 'Editar lição com palavras repetidas');
+});
+
+test('modo de revisão: lições fora do estudo e Caderno de recordação (E01)', async ({ page }) => {
+  // Caderno de teste: intervalo de 7 dias, lições 2 e 4 desmarcadas de "Estudar esta lição".
+  const fixture = JSON.parse(
+    readFileSync(new URL('../tests/fixtures/notebook-review-modes.json', import.meta.url), 'utf8')
+  );
+  const keepsake = { ...fixture, id: 'caderno-recordacao', revisao: { modo: 'nenhum' } };
+
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', {
+    nome: 'caderno.json',
+    bytes: Buffer.from(JSON.stringify(fixture)),
+  });
+  const openEntry = page.locator('li.material--notebook').first();
+  await expect(openEntry.locator('[data-review-mode]')).toContainText('A cada 7 dias');
+  await expect(openEntry.locator('.material__reviews')).toHaveCount(1);
+  await openEntry.getByText('Lições (4)').click();
+  await expect(openEntry.locator('[data-out-of-study]')).toHaveCount(2);
+  await expect(openEntry.locator('[data-out-of-study]').first()).toHaveText('Fora do estudo');
+  await checkAccessibility(page, 'Caderno com lições fora do estudo');
+
+  await uploadFile(page, '#filesInput', {
+    nome: 'recordacao.json',
+    bytes: Buffer.from(JSON.stringify(keepsake)),
+  });
+  const keepsakeEntry = page
+    .locator('li.material--notebook')
+    .filter({ hasText: 'recordacao.json' });
+  await expect(keepsakeEntry.locator('[data-review-mode]')).toContainText('Sem revisão');
+  await expect(keepsakeEntry).toContainText('Caderno de recordação: sem revisões programadas');
+  await expect(keepsakeEntry.locator('.material__reviews')).toHaveCount(0);
+  await expect(keepsakeEntry).not.toContainText('Próxima revisão');
+  await checkAccessibility(page, 'Caderno de recordação');
 });

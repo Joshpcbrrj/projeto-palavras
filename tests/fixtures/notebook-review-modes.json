@@ -1,0 +1,117 @@
+{
+  "app": "aprendendo-palavras",
+  "formato": "caderno",
+  "versao": 1,
+  "versaoConteudo": 4,
+  "id": "f5ce699b-f431-4cb3-a902-3fffe99d0f2a",
+  "titulo": "Caderno de teste: modos de revisão",
+  "idioma": "en",
+  "criador": "SkillHNotes",
+  "revisao": {
+    "modo": "intervalo",
+    "dias": 7
+  },
+  "dataCriacao": "2026-12-01",
+  "dataAtualizacao": "2026-12-04",
+  "ultimaRevisao": null,
+  "diasEstudo": ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"],
+  "sessoes": [
+    {
+      "id": "02f289fc-f225-4121-a93d-8f340431ef64",
+      "modo": "palavras",
+      "titulo": "Na estação",
+      "dataCriacao": "2026-12-01",
+      "horaCriacao": "09:00",
+      "dataRevisao": "2026-12-02",
+      "etapaRevisao": 0,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "b60b077b-f384-4d91-88e6-acc2d0cb46ad",
+        "tipo": "palavras",
+        "titulo": "Na estação",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-11T03:22:16.961Z",
+        "revisao": null,
+        "itens": ["ticket", "train"],
+        "significados": ["bilhete", "trem"]
+      }
+    },
+    {
+      "id": "e3b45b1e-3615-43a8-892f-a7c9349cf61e",
+      "modo": "frases",
+      "titulo": "Cumprimentos",
+      "dataCriacao": "2026-12-02",
+      "horaCriacao": "09:00",
+      "dataRevisao": "2026-12-03",
+      "etapaRevisao": 0,
+      "estudar": false,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "8872f78f-7467-4aca-9503-790fdaec1d3f",
+        "tipo": "frases",
+        "titulo": "Cumprimentos",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-11T03:22:16.963Z",
+        "revisao": null,
+        "itens": ["Good morning.", "See you tomorrow."]
+      }
+    },
+    {
+      "id": "c6e8987d-4666-4310-99ae-6ce477f0e2de",
+      "modo": "palavras",
+      "titulo": "No mercado",
+      "dataCriacao": "2026-12-03",
+      "horaCriacao": "09:00",
+      "dataRevisao": "2026-12-04",
+      "etapaRevisao": 0,
+      "estudar": true,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "41706380-f000-4f69-9c74-ffd7055e1ce1",
+        "tipo": "palavras",
+        "titulo": "No mercado",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-11T03:22:16.963Z",
+        "revisao": null,
+        "itens": ["milk", "bread"],
+        "significados": ["leite", "pão"]
+      }
+    },
+    {
+      "id": "4fa3b767-c3ed-4cc9-a11f-0361552cbac3",
+      "modo": "texto",
+      "titulo": "Uma lembrança",
+      "dataCriacao": "2026-12-04",
+      "horaCriacao": "09:00",
+      "dataRevisao": "2026-12-05",
+      "etapaRevisao": 0,
+      "estudar": false,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "13e09b1c-1929-4f72-880a-b28a9269d255",
+        "tipo": "texto",
+        "titulo": "Uma lembrança",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-11T03:22:16.964Z",
+        "revisao": null,
+        "texto": "We took the train at noon. The station was full."
+      }
+    }
+  ]
+}

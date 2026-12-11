@@ -23,8 +23,14 @@ import { RECOVERY_TEXTS, formatText, rebuildNotebookJson } from '../services/not
 import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
 import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../study/notebook.js';
-import { NOTEBOOK_FILE_TEXTS, buildCalendar } from '../study/notebook-content.js';
+import {
+  NOTEBOOK_FILE_TEXTS,
+  REVIEW_MODE_LABEL,
+  buildCalendar,
+  reviewModeText,
+} from '../study/notebook-content.js';
 import { reviewSummary } from '../study/notebook-study.js';
+import { isKeepsake } from '../study/review-mode.js';
 import {
   compareVersions,
   emptyOpenNotebooksState,
@@ -150,8 +156,16 @@ export function notebookCalendarHtml(
       </tbody>
     </table>
     <p class="study-calendar__note">${calendar.caption}</p>
-    <p class="study-calendar__note">
-      <strong>${translate('Próxima revisão', language)}:</strong> ${next}
+    ${
+      isKeepsake(notebook)
+        ? ''
+        : html`<p class="study-calendar__note">
+            <strong>${translate('Próxima revisão', language)}:</strong> ${next}
+          </p>`
+    }
+    <p class="study-calendar__note" data-review-mode>
+      <strong>${translate(REVIEW_MODE_LABEL, language)}:</strong>
+      ${reviewModeText(notebook, language)}
     </p>`;
 }
 
@@ -232,7 +246,7 @@ function notebookHtml(openEntry, index, today) {
       </p>
       <p class="material__badges">
         <span class="badge badge--neutral">Caderno de Estudos</span>
-        ${reviewBadge(reviewStatus({ revisarEm: summary.nextReview }))}
+        ${summary.nextReview ? reviewBadge(reviewStatus({ revisarEm: summary.nextReview })) : ''}
         ${
           notebook.recuperadoEm
             ? html`<span class="badge badge--notice" data-recovered-badge
@@ -249,9 +263,13 @@ function notebookHtml(openEntry, index, today) {
         }
       </p>
       <div class="material__panel" data-notebook-panel>
-        <p class="material__reviews">
-          <strong>${summary.todayReviews}</strong>
-        </p>
+        ${
+          summary.todayReviews
+            ? html`<p class="material__reviews">
+                <strong>${summary.todayReviews}</strong>
+              </p>`
+            : ''
+        }
         <p class="material__meta">
           <span class="material__item">${days('Sequência atual', summary.streak)}</span>
           ·

@@ -1080,4 +1080,16 @@ export default {
     '1 frase di questa lezione è già stata studiata in un’altra lezione.',
   '{n} frases desta lição já foram estudadas em outras lições.':
     '{n} frasi di questa lezione sono già state studiate in altre lezioni.',
+  // Modo de revisão do Caderno e "Estudar esta lição" (E01).
+  'Modo de revisão': 'Modalità di ripasso',
+  Escada: 'Scala',
+  'Sem revisão': 'Nessun ripasso',
+  'A cada 1 dia': 'Ogni giorno',
+  'A cada {n} dias': 'Ogni {n} giorni',
+  'Fora do estudo': 'Fuori dallo studio',
+  'Caderno de recordação: sem revisões programadas': 'Quaderno ricordo: nessun ripasso programmato',
+  'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
+    'Non è stato possibile leggere la modalità di ripasso del Quaderno (resta la scala).',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
+    "Non è stato possibile leggere i segni «Fuori dallo studio» dell'indice (tutte le lezioni restano nello studio).",
 };

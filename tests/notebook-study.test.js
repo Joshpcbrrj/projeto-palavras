@@ -156,6 +156,7 @@ describe('notebookStatus', () => {
       semEstudoComAtrasadas: 'Sem estudo hoje e com revisões em atraso',
       semEstudoComHoje: 'Sem estudo hoje e com revisões para hoje',
       semEstudoSemPendentes: 'Sem estudo hoje e zero lições para revisar',
+      recordacao: 'Caderno de recordação: sem revisões programadas',
     });
   });
 
