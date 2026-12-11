@@ -61,7 +61,8 @@
 ### Fase A — Qualidade de listening e mobile
 
 - [x] **A1a — Testes manuais funcionais reportados pelo usuário.** Desktop: Google Chrome e Microsoft Edge. Android: Google Chrome. O usuário confirmou que as funcionalidades atuais funcionaram nos três ambientes; isso não valida separadamente TTS, acessibilidade ou desempenho.
-- [ ] **A1b — Completar a validação mobile/acessível.** Safari iOS ainda não testado; verificar separadamente gesto inicial, foco, teclado móvel, alvos ≥44 px, `prefers-reduced-motion` e instruções quando faltar voz.
+- [ ] **A1b — Completar a validação mobile/acessível.** Safari iOS ainda não testado; verificar separadamente gesto inicial, foco, teclado móvel, alvos ≥44 px e `prefers-reduced-motion`.
+  - [x] Instruções quando faltar voz (Prompt 19, 3.27.0): aviso com os passos para o sistema detectado, outra variante e voz só online, comprovados por `tests/voice-status.test.js` e pelo teste de ponta a ponta "nenhuma voz no navegador" (Chromium e Firefox; o WebKit do Playwright não tem síntese de voz). Falta conferir num Windows sem a voz do idioma, num Android e num Linux sem speech-dispatcher (Prompt 45).
 - [x] **A2 — Shadowing no modo Frases.** Ouvir sem texto, repetir no ritmo da pessoa, revelar e avançar sem classificar se preferir. Os controles são liberados assim que a fala termina, sem pausa artificial; a pessoa controla quanto tempo leva para repetir. Coberto por `tests/screens.test.js`.
 - [x] **A3 — Repetição A–B.** Marcar início/fim, manter loop previsível, destacar a frase atual e sair pelo botão ou Esc.
 - [x] **A4 — Escada de velocidade.** Reproduzir a mesma frase em velocidades graduais sem alterar a preferência global.
@@ -211,7 +212,7 @@ flowchart LR
 | P9 | "Lição" no lugar de "Sessão", painel de estudo, sumário com datas e calendário | Concluída (3.15.0 a 3.18.0); falta conferir em aparelhos reais (Prompt 45) |
 | P10 | Arquivos do Caderno (JSON principal, leve ou completo, avisos, download) e recuperação do JSON | Concluída: P10a (Prompt 10, 3.19.0 e 3.20.0) e P10b (Prompt 11: cópia quebrada na 3.21.0, recuperação do JSON na 3.22.0); falta conferir em aparelhos reais (Prompt 45) |
 | P10c | "Salvar meu Caderno": download simplificado, com o JSON como ação principal | Planejada (Prompt 21, Decisão 34) |
-| A1b | Avisar quando não há voz instalada para o idioma do material, com instruções | Planejada (Prompt 19, Decisão 34) |
+| A1b | Avisar quando não há voz instalada para o idioma do material, com instruções | Concluída no app (Prompt 19, 3.27.0); falta conferir em aparelhos reais (Prompt 45) |
 | P11 | Fonética (IPA) no modo Palavras, com hiragana, katakana e rōmaji Hepburn no japonês | Planejada (Prompts 27 a 29, Decisões 18 e 35) |
 | P13 | Escrita da interface em japonês (漢字かな, ひらがな ou カタカナ) e rōmaji como entrada (ler e digitar) | Planejada (Prompts 30 e 31, Decisões 18 e 36) |
 | P12 | Escolher o trecho de arquivos externos | Planejada (Prompts 32 e 33) |

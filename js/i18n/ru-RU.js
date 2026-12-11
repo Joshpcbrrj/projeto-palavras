@@ -583,6 +583,36 @@ export default {
   'Automática ({x})': 'Автоматически ({x})',
   'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
     'В этом браузере нет синтеза речи. Используйте Chrome, Edge или Safari.',
+  // Aviso de voz do idioma do material e como instalar uma voz (Prompt 19).
+  'Nenhuma voz de {t} neste dispositivo.': 'На этом устройстве нет голоса для языка «{t}».',
+  'O app não usa a voz de outro idioma: instale uma voz de {t} para ouvir o material.':
+    'Приложение не использует голос другого языка: установите голос для языка «{t}», чтобы слушать материал.',
+  'O MP3 com o Kokoro funciona em inglês mesmo sem voz instalada.':
+    'Для английского MP3 с Kokoro работает и без установленного голоса.',
+  'Como instalar uma voz': 'Как установить голос',
+  'Outros sistemas': 'Другие системы',
+  'Sem voz de {t} neste dispositivo.': 'На этом устройстве нет голоса «{t}».',
+  'Usando uma voz de {t}.': 'Используется голос «{t}».',
+  'A voz de {t} deste dispositivo precisa de internet.':
+    'Голосу «{t}» на этом устройстве нужен интернет.',
+  'iPhone e iPad': 'iPhone и iPad',
+  'Abra Configurações › Hora e idioma › Fala.': 'Откройте Параметры › Время и язык › Речь.',
+  'Em Vozes, escolha Adicionar vozes e instale uma voz de {t}.':
+    'В разделе «Голоса» выберите «Добавить голоса» и установите голос для языка «{t}».',
+  'Feche e abra o navegador de novo.': 'Закройте и снова откройте браузер.',
+  'Abra Ajustes do Sistema › Acessibilidade › Conteúdo Falado.':
+    'Откройте Системные настройки › Универсальный доступ › Устная речь.',
+  'Em Voz do Sistema, escolha Gerenciar Vozes e baixe uma voz de {t}.':
+    'В пункте «Системный голос» выберите «Управлять голосами» и загрузите голос для языка «{t}».',
+  'Abra Configurações › Acessibilidade › Conversão de texto em voz (o caminho muda um pouco de um aparelho para outro).':
+    'Откройте Настройки › Спец. возможности › Синтез речи (путь немного отличается на разных устройствах).',
+  'Toque na engrenagem do mecanismo de voz › Instalar dados de voz e baixe uma voz de {t}.':
+    'Нажмите на шестерёнку синтезатора › Установить голосовые данные и загрузите голос для языка «{t}».',
+  'Abra Ajustes › Acessibilidade › Conteúdo Falado › Vozes.':
+    'Откройте Настройки › Универсальный доступ › Устная речь › Голоса.',
+  'Escolha {t} e baixe uma voz.': 'Выберите «{t}» и загрузите голос.',
+  'Instale o speech-dispatcher e o espeak-ng pelo gerenciador de pacotes do sistema.':
+    'Установите speech-dispatcher и espeak-ng через менеджер пакетов системы.',
   'Carregando vozes do dispositivo…': 'Загрузка голосов устройства…',
   'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
     'На устройстве нет голоса: {t}. Возможен акцент другого языка. Установите голос в настройках речи системы.',

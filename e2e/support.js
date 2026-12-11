@@ -17,10 +17,12 @@ export const WORDS = ['apple', 'house', 'water'];
 export const test = base.extend({
   /** Simula um aparelho só com uma voz em português (o áudio depende do sistema). */
   onlyPortugueseVoice: [false, { option: true }],
+  /** Simula um navegador com síntese de voz, mas sem nenhuma voz instalada (Prompt 19). */
+  noVoices: [false, { option: true }],
   /** Mensagens de console que o teste espera (por exemplo, falhas de rede sem conexão). */
   expectedErrors: [[], { option: true }],
 
-  page: async ({ page, browserName, onlyPortugueseVoice, expectedErrors }, use) => {
+  page: async ({ page, browserName, onlyPortugueseVoice, noVoices, expectedErrors }, use) => {
     const problems = [];
     if (browserName === 'firefox') {
       // Defeito do Firefox (Playwright 1.65.2): depois de abrir um arquivo na tela Revisar,
@@ -33,18 +35,22 @@ export const test = base.extend({
         }
       });
     }
-    await page.addInitScript((onlyPortugueseVoice) => {
-      // O tradutor embutido do Chromium baixa pacotes de idioma: fica fora dos testes,
-      // como no Firefox e no Safari. A tradução precisa de rede (limite da Decisão 54).
-      delete globalThis.Translator;
-      if (onlyPortugueseVoice && globalThis.speechSynthesis) {
-        const voice = { name: 'Voz de teste', lang: 'pt-BR', voiceURI: 'teste-pt-BR' };
-        speechSynthesis.getVoices = () => [{ ...voice, localService: true, default: true }];
-      }
-      document.addEventListener('securitypolicyviolation', (event) => {
-        console.error(`CSP: ${event.violatedDirective} bloqueou ${event.blockedURI}`);
-      });
-    }, onlyPortugueseVoice);
+    await page.addInitScript(
+      ({ onlyPortugueseVoice, noVoices }) => {
+        // O tradutor embutido do Chromium baixa pacotes de idioma: fica fora dos testes,
+        // como no Firefox e no Safari. A tradução precisa de rede (limite da Decisão 54).
+        delete globalThis.Translator;
+        if (onlyPortugueseVoice && globalThis.speechSynthesis) {
+          const voice = { name: 'Voz de teste', lang: 'pt-BR', voiceURI: 'teste-pt-BR' };
+          speechSynthesis.getVoices = () => [{ ...voice, localService: true, default: true }];
+        }
+        if (noVoices && globalThis.speechSynthesis) speechSynthesis.getVoices = () => [];
+        document.addEventListener('securitypolicyviolation', (event) => {
+          console.error(`CSP: ${event.violatedDirective} bloqueou ${event.blockedURI}`);
+        });
+      },
+      { onlyPortugueseVoice, noVoices }
+    );
     page.on('console', (message) => {
       if (message.type() !== 'error') return;
       const text = message.text();

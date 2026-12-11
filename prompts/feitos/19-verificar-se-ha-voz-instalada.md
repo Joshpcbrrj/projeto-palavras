@@ -1,6 +1,6 @@
 # PROMPT 19 — Verificar se há voz instalada para o idioma do material
 
-- [ ] Feito
+- [x] Feito
 
 > **Achado do Prompt 18 (10/12/2026):** num navegador com síntese de voz mas sem nenhuma voz instalada (`getVoices()` vazio), o aviso da configuração fica para sempre em "Carregando vozes do dispositivo…". Tratar aqui: depois do tempo de espera das vozes, avisar que não há voz e como instalar. O teste de ponta a ponta `e2e/estudo.spec.js` ("sem voz para o idioma do material") ganha esse caso.
 

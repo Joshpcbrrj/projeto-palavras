@@ -82,8 +82,13 @@ describe('componentes reutilizáveis', () => {
     selector.destroy();
 
     available.mockReturnValue(true);
+    const settled = vi.spyOn(voices, 'settled', 'get').mockReturnValue(false);
     selector = bindVoiceSelect(root, 'voice', () => 'fr-FR');
     expect(root.querySelector('#voiceNotice').textContent).toContain('Carregando vozes');
+    // Achado do Prompt 18: terminada a espera sem nenhuma voz, deixa de dizer "Carregando".
+    settled.mockReturnValue(true);
+    selector.update();
+    expect(root.querySelector('#voiceNotice').textContent).toContain('Nenhuma voz de Francês');
     const plain = { name: 'Plain voice', lang: 'fr-FR', voiceURI: 'plain' };
     voices.vozes = [plain];
     list.mockReturnValue([plain]);

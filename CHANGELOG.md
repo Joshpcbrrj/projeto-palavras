@@ -5,6 +5,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.27.0] - 2026-12-10
+
+### Adicionado
+
+- Aviso quando falta voz para o idioma do material (Prompt 19, A1b, Decisão 34). Uma função pura (`voiceStatus`, em `js/audio/voices.js`) recebe as vozes e o idioma com a variante (`en-GB`) e diz se há voz da variante, só de outra variante, só online ou nenhuma. Voz de outro idioma nunca é usada. O aviso fica logo abaixo do idioma, na configuração do estudo, durante a sessão e nas etapas Editar e Ouvir do texto, e some quando a voz aparece. Sem voz: "Como instalar uma voz", com passos curtos para o sistema detectado (Windows, macOS, Android, iPhone e iPad, Linux com speech-dispatcher e espeak-ng) e "Outros sistemas" logo abaixo, dentro do app, para funcionar sem rede; em inglês, lembra que o MP3 com o Kokoro funciona sem voz instalada. Só voz online: aviso discreto de que a voz precisa de internet. Outra variante: aviso discreto com a variante usada. Nada é guardado: o aviso volta na próxima visita enquanto faltar a voz. Textos novos nos 8 idiomas.
+
+### Corrigido
+
+- Num navegador com síntese de voz mas sem nenhuma voz instalada, o aviso do seletor de voz ficava para sempre em "Carregando vozes do dispositivo…" (achado do Prompt 18). Depois do tempo de espera das vozes, ele diz que não há voz.
+
+### Documentação
+
+- `docs/ARQUITETURA.md` (áudio). `PLANO-DE-MELHORIAS.md`: a parte do A1b comprovada por teste. Prompt 19 movido para `prompts/feitos/`.
+
 ## [3.26.0] - 2026-12-10
 
 ### Adicionado

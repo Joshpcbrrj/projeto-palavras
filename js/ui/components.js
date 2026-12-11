@@ -5,7 +5,8 @@
 import { REVIEW_STEPS, LANGUAGES, SPEECH_RATE } from '../config.js';
 import { $, html, render } from '../core/dom.js';
 import { speaker, voices } from '../audio/index.js';
-import { isHighQualityVoice } from '../audio/voices.js';
+import { VOICE_STATUS, baseLanguage, isHighQualityVoice } from '../audio/voices.js';
+import { detectSystem, installHelp } from '../audio/voice-help.js';
 import { settings } from '../services/settings.js';
 
 export function screenHeader({ icon, titulo: title, subtitle, extra = '' }) {
@@ -123,7 +124,7 @@ export function bindVoiceSelect(
     if (!speaker.available) {
       notice.textContent = 'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.';
       notice.className = 'field__help field__help--notice';
-    } else if (!voices.vozes.length) {
+    } else if (!voices.vozes.length && !voices.settled) {
       notice.textContent = 'Carregando vozes do dispositivo…';
       notice.className = 'field__help';
     } else if (!list.length) {
@@ -161,6 +162,107 @@ export function bindVoiceSelect(
       test?.removeEventListener('click', onTest);
     },
   };
+}
+
+/** Lugar do aviso de voz do idioma do material; `bindVoiceStatus` preenche. */
+export function voiceStatusBox() {
+  return html`<div class="voice-status" data-voice-status role="status" hidden></div>`;
+}
+
+/** Nome do idioma de uma voz (`en_US` → "Inglês (EUA)"); fora de `LANGUAGES`, o código. */
+function languageName(code) {
+  const key = Object.keys(LANGUAGES).find(
+    (k) => k.toLowerCase() === String(code).replace('_', '-').toLowerCase()
+  );
+  return key ? LANGUAGES[key].nome : String(code);
+}
+
+function systemSteps(system, name) {
+  return html`
+    <ol class="voice-status__steps">
+      ${system.passos.map((step) => html`<li>${step.replace('{t}', name)}</li>`)}
+    </ol>
+    ${system.comando ? html`<pre class="voice-status__command"><code>${system.comando}</code></pre>` : ''}
+  `;
+}
+
+/**
+ * Conteúdo do aviso de voz para um estado de `voiceStatus` (vazio quando a voz é a da
+ * variante pedida). Sem voz, traz os passos para instalar uma no sistema detectado.
+ * @param {{ state: string, lang: string|null }} status
+ * @param {string} language idioma do material
+ * @param {string|null} system resultado de `detectSystem`
+ */
+export function voiceStatusContent(status, language, system) {
+  const name = languageName(language);
+  if (status.state === VOICE_STATUS.BASE) {
+    return html`
+      <p>Sem voz de ${name} neste dispositivo.</p>
+      <p>Usando uma voz de ${languageName(status.lang)}.</p>
+    `;
+  }
+  if (status.state === VOICE_STATUS.ONLINE_ONLY) {
+    return html`<p>A voz de ${name} deste dispositivo precisa de internet.</p>`;
+  }
+  if (status.state !== VOICE_STATUS.NONE) return '';
+  const { current, others } = installHelp(system);
+  return html`
+    <p class="voice-status__title">Nenhuma voz de ${name} neste dispositivo.</p>
+    <p>O app não usa a voz de outro idioma: instale uma voz de ${name} para ouvir o material.</p>
+    ${
+      baseLanguage(language) === 'en'
+        ? html`<p>O MP3 com o Kokoro funciona em inglês mesmo sem voz instalada.</p>`
+        : ''
+    }
+    <details class="voice-status__help">
+      <summary>Como instalar uma voz</summary>
+      ${current ? html`<p class="voice-status__system">${current.nome}</p>${systemSteps(current, name)}` : ''}
+      <details class="voice-status__others" ${current ? '' : html`open`}>
+        <summary>Outros sistemas</summary>
+        ${others.map(
+          (system) =>
+            html`<p class="voice-status__system">${system.nome}</p>${systemSteps(system, name)}`
+        )}
+      </details>
+    </details>
+  `;
+}
+
+/**
+ * Conecta os avisos de voz (`voiceStatusBox`) dentro de `root` ao idioma do material. O aviso
+ * acompanha a chegada das vozes (`voiceschanged`) e some quando a voz aparece. Nada é
+ * guardado: na próxima visita, o aviso volta enquanto faltar a voz.
+ * @param {HTMLElement} root
+ * @param {() => string} getLanguage
+ * @returns {{ update: () => void, destroy: () => void }}
+ */
+export function bindVoiceStatus(root, getLanguage, nav = globalThis.navigator) {
+  const boxes = [...root.querySelectorAll('[data-voice-status]')];
+  const system = detectSystem(nav || {});
+  let shown = null;
+
+  const update = () => {
+    const language = getLanguage();
+    // Sem síntese, o aviso do seletor de voz já explica; enquanto as vozes carregam, espera.
+    const status =
+      speaker.available && voices.settled ? voices.status(language) : { state: null, lang: null };
+    const key = `${language}|${status.state}|${status.lang}`;
+    // Sem mudança, não redesenha: não fecha o "Como instalar" aberto nem repete a leitura.
+    if (key === shown) return;
+    shown = key;
+    const content = voiceStatusContent(status, language, system);
+    for (const box of boxes) {
+      render(box, content);
+      box.hidden = !content;
+      box.classList.toggle('voice-status--none', status.state === VOICE_STATUS.NONE);
+    }
+  };
+
+  const remove = voices.onChange(update);
+  update();
+  if (!voices.settled) voices.carregar().then(update);
+
+  return { update, destroy: remove };
 }
 
 export function speedControl({ id, value, label = 'Velocidade da fala' }) {

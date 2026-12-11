@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.26.0';
+const VERSION = 'v3.27.0';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -34,6 +34,7 @@ const APP_FILES = [
   './js/audio/index.js',
   './js/audio/reader.js',
   './js/audio/speaker.js',
+  './js/audio/voice-help.js',
   './js/audio/voices.js',
   './js/audio/export/engines.js',
   './js/audio/export/id3.js',
