@@ -1178,4 +1178,56 @@ export default {
   'Ver no EPUB': '在 EPUB 中查看',
   'Ver no EPUB · Lição {n}': '在 EPUB 中查看 · 第 {n} 课',
   'Lição {n}: seção {total} apagada': '第 {n} 课:第 {total} 节已删除',
+  // E02: notas pessoais, Markdown e links internos.
+  'Nota {n}': '笔记 {n}',
+  'Uma nota do Caderno está incompleta ou corrompida.': '笔记本中的一条笔记不完整或已损坏。',
+  'A nota passou do limite de 10.000 caracteres.': '笔记超过了 10,000 个字符的上限。',
+  'O Caderno chegou ao limite de 200 notas.': '笔记本已达到 200 条笔记的上限。',
+  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
+    '链接失效:这一课或这条笔记已不在本笔记本中。',
+  'Esta nota não está no Caderno.': '这条笔记不在笔记本中。',
+  Notas: '笔记',
+  'Criada em': '创建于',
+  'Última edição': '最后编辑',
+  Edições: '编辑次数',
+  '{n} (seção desligada)': '{n}(此部分已关闭)',
+  'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    '笔记 {n}:{blocos} 个非拉丁文字的段落在 PDF 中以图片绘制,无法读取。',
+  'A seção de notas estava desligada: as {n} notas guardadas não aparecem nas páginas e não voltam.':
+    '笔记部分已关闭:保存的 {n} 条笔记不在页面上,无法恢复。',
+  'Nota {n}: não pôde ser lida.': '笔记 {n}:无法读取。',
+  'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.':
+    '笔记 {n}:无法读取最后编辑日期和编辑次数。',
+  'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
+    '笔记 {n}:指向“{destino}”的链接变成了文本(目标未恢复)。',
+  'Notas desligadas · {n} guardadas': '笔记已关闭 · 已保存 {n} 条',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
+    '还没有笔记。笔记可以保存你想记住的内容,并链接到课程。',
+  'Mostrar a seção "Notas" no PDF e no EPUB': '在 PDF 和 EPUB 中显示“笔记”部分',
+  'Desligada, as notas continuam guardadas no Caderno.': '关闭后,笔记仍保存在笔记本中。',
+  'Nova nota': '新笔记',
+  Formatação: '格式',
+  Negrito: '粗体',
+  Itálico: '斜体',
+  'Título 1': '标题 1',
+  'Título 2': '标题 2',
+  'Título 3': '标题 3',
+  Lista: '列表',
+  'Lista numerada': '编号列表',
+  Checkbox: '复选框',
+  'Link para': '链接到',
+  'Inserir link': '插入链接',
+  Visualização: '预览',
+  'Salvar nota': '保存笔记',
+  'Voltar às notas': '返回笔记',
+  'Nota salva.': '笔记已保存。',
+  'Nota apagada.': '笔记已删除。',
+  'Apagar a nota?': '删除这条笔记?',
+  'A nota "{titulo}" sai do Caderno na versão nova. O arquivo que você já tem continua com ela.':
+    '笔记“{titulo}”会从新版本的笔记本中移除。你已有的文件中仍保留它。',
+  'Descartar as mudanças?': '放弃更改?',
+  'A nota tem mudanças que ainda não foram salvas.': '这条笔记有尚未保存的更改。',
+  Descartar: '放弃',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
+    '简单 Markdown:# 标题、**粗体**、*斜体*、- 列表、1. 列表、- [ ] 复选框。只能链接到本笔记本的课程和笔记。',
 };

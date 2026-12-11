@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.35.0] - 2026-12-11
+
+### Adicionado
+
+- Notas pessoais no Caderno (E02, Decisão 57): no card "Cadernos abertos", o botão "Notas" abre um painel para criar, editar e apagar notas livres (com confirmação), como um diário ou um resumo do que se aprendeu. As notas ficam no fim do Caderno, independentes das lições, até 200 por Caderno e 10.000 caracteres cada uma, com a data de criação, a da última edição e o número de edições. Criar ou editar uma nota não conta como dia de estudo nem entra na revisão; a versão nova do Caderno sai uma vez por download.
+- Markdown simples, com analisador próprio e sem biblioteca nova: títulos (`#`, `##`, `###`), parágrafos, negrito, itálico, listas com marcador e numeradas e checkbox (`- [ ]` e `- [x]`). Todo o resto, inclusive HTML, aparece como texto. O editor tem uma barra de formatação e a prévia ao lado (no celular, os botões "Editar" e "Ver").
+- Links internos de uma nota para uma lição ou outra nota do mesmo Caderno, escolhidos na lista "Link para" da barra, sem digitar o id. Na prévia, no PDF e no EPUB, o link leva ao destino e mostra "(Lição 3 · título)". Se o destino mudar de id (depois de refazer o JSON), o link é refeito pelo número e pelo título e regravado no próximo download; sem destino, vira texto com o aviso de link quebrado. Links para outros sites aparecem como texto, com o endereço visível.
+- Seção "Notas" no PDF e no EPUB do Caderno, depois das lições e no sumário, com cada nota numa página (PDF) ou numa seção do capítulo `notas.xhtml` (EPUB). A seção pode ser desligada no painel: as notas ficam guardadas no JSON e o card mostra quantas são, mas não aparecem no PDF nem no EPUB. O painel de estudo do arquivo ganha a linha "Notas".
+- "Refazer o JSON" a partir das páginas traz as notas de volta (título, datas, texto, títulos, listas, checkbox, negrito, itálico e links), com a lista do que não voltou: notas ilegíveis, datas ou edições perdidas, links sem destino, blocos em escrita não latina desenhados como imagem no PDF e a seção desligada.
+- Planejamento: Decisões 65 (nota como página do Caderno, para livros de lições e notas ou só de notas) e 66 (editor de Markdown completo, no estilo do Joplin), com os prompts E04 e E05 na fila, e Decisão 67 (dividir o `css/screens.css` em arquivos por área, sem mudar o visual, antes do redesign do Prompt 43), com o prompt E06.
+
 ## [3.34.0] - 2026-12-11
 
 ### Adicionado

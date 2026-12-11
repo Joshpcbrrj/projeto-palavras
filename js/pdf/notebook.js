@@ -30,6 +30,7 @@ import {
 import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
 import { createRasterizer } from './raster.js';
+import { drawNotes } from './notes.js';
 
 const COVER_IMAGE_HEIGHT = 110;
 const NUMBER_WIDTH = 16;
@@ -285,6 +286,39 @@ function prepareToc(esc, lessons, ref) {
   });
 }
 
+/** Chave da página de uma nota no mapa de páginas iniciais do sumário e dos links. */
+const noteKey = (id) => `nota:${id}`;
+
+/**
+ * Entradas do sumário da seção de notas (E02): "Notas", que leva à primeira nota, e uma
+ * linha "Nota N · título" por nota.
+ */
+function prepareNotesToc(esc, notes) {
+  const boxWidth = CONTENT_WIDTH - NUMBER_WIDTH - 4;
+  const none = { height: 0, draw: () => {} };
+  const entry = (key, block, after) => ({
+    sessao: { id: key },
+    titulo: block,
+    detail: none,
+    marks: none,
+    height: block.height + after,
+  });
+  return [
+    entry(
+      noteKey(notes.itens[0].id),
+      esc.block(notes.titulo, { size: 11, bold: true, width: boxWidth }),
+      3
+    ),
+    ...notes.itens.map((note) =>
+      entry(
+        noteKey(note.id),
+        esc.block(`${note.label} · ${note.titulo}`, { size: 10, width: boxWidth }),
+        3
+      )
+    ),
+  ];
+}
+
 /** Distribui as entradas do sumário em páginas. */
 function paginateToc(esc, inputs, titleHeight) {
   const available = esc.limit - MARGIN - titleHeight;
@@ -448,7 +482,14 @@ export function generateNotebookDocument(
   // O sumário precisa das páginas iniciais: as páginas dele são reservadas agora e
   // preenchidas depois que todas as sessões forem desenhadas.
   const tocTitleHeight = esc.block(label('Sumário', ref), { size: 16 }).height + 4;
-  const tocPages = paginateToc(esc, prepareToc(esc, content.sessoes, ref), tocTitleHeight);
+  const tocPages = paginateToc(
+    esc,
+    [
+      ...prepareToc(esc, content.sessoes, ref),
+      ...(content.notas ? prepareNotesToc(esc, content.notas) : []),
+    ],
+    tocTitleHeight
+  );
   const firstTocPage = doc.getNumberOfPages() + 1;
   tocPages.forEach(() => esc.newPage());
 
@@ -470,12 +511,24 @@ export function generateNotebookDocument(
     });
   }
 
-  const startOf = new Map(pages.map((p) => [p.id, p.inicio]));
+  // Notas pessoais (E02): depois de todas as lições.
+  const notes = content.notas ? drawNotes(esc, content.notas) : { pages: [], links: [] };
+
+  const startOf = new Map([
+    ...pages.map((p) => [p.id, p.inicio]),
+    ...notes.pages.map((p) => [noteKey(p.id), p.inicio]),
+  ]);
   // Avisos das palavras repetidas (P5f): a lição de origem pode vir depois, então o link
   // é criado agora, quando todas as lições já têm página, como no sumário.
   for (const link of esc.links) {
     doc.setPage(link.page);
     doc.link(link.x, link.y, link.width, link.height, { pageNumber: startOf.get(link.destino) });
+  }
+  // Links internos das notas: à lição ou à nota de destino.
+  for (const link of notes.links) {
+    doc.setPage(link.page);
+    const target = startOf.get(link.destino === 'nota' ? noteKey(link.id) : link.id);
+    doc.link(link.x, link.y, link.width, link.height, { pageNumber: target });
   }
   drawToc(esc, tocPages, firstTocPage, startOf, ref);
   drawFooters(esc, today, ref);
@@ -487,7 +540,7 @@ export function generateNotebookDocument(
     creator: `${APP.nome} ${APP.versao}`,
     keywords: copy.marcador,
   });
-  return { doc, pages, notices };
+  return { doc, pages, notices, notesPages: notes.pages, notesLinks: notes.links };
 }
 
 /**

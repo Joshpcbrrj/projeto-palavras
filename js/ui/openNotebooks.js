@@ -51,6 +51,8 @@ import {
 import { CREATE_NOTEBOOK_TEXTS, goToLesson, lessonListHtml } from './notebookActions.js';
 import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { EDIT_LESSON_TEXTS, openEditLesson } from './notebookEdit.js';
+import { notesButtonHtml, openNotesPanel } from './notebookNotes.js';
+import { applyOpenNotes } from '../study/notebook-notes.js';
 import { reviewBadge } from './components.js';
 import { confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
@@ -372,14 +374,14 @@ function notebookHtml(openEntry, index, today) {
             : ''
         }
         ${
-          openEntry.edited
+          openEntry.edited || (openEntry.notesChanged && openEntry.pendingDownload)
             ? html`<span class="badge badge--notice" data-edited-badge
                 >${EDIT_LESSON_TEXTS.seloEditado}</span
               >`
             : ''
         }
         ${
-          openEntry.pendingDownload
+          openEntry.reviewed && openEntry.pendingDownload
             ? html`<span class="badge badge--notice" data-reviewed-badge
                 >${LESSON_REVIEW_TEXTS.selo}</span
               >`
@@ -411,6 +413,7 @@ function notebookHtml(openEntry, index, today) {
           ${lessonListHtml(notebook, undefined, listOptions(index))}
         </div>
       </details>
+      ${notesButtonHtml(notebook, index)}
       ${notebookNoticesHtml(openEntry, index)}
       ${notebookDownloadHtml(index, {
         avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
@@ -503,7 +506,7 @@ function versionToDownload(openEntry) {
     moments: downloadMoments,
     versao: version,
     fresh,
-  } = downloadVersion(downloadMoments, openEntry));
+  } = downloadVersion(downloadMoments, openEntry, { idioma: currentLanguage() }));
   if (fresh && openEntry.reviewed) toast.info(LESSON_REVIEW_TEXTS.jsonAtualizado);
   return {
     caderno: version.caderno,
@@ -572,6 +575,34 @@ async function rebuildJson(button, light, onChange) {
 }
 
 /**
+ * Painel de notas de um Caderno aberto (E02): cada operação passa a ser o Caderno da lista,
+ * com a versão nova no próximo download. O link de uma nota para uma lição leva a ela na
+ * lista de lições do Caderno.
+ */
+function openNotes(index, onChange) {
+  const { id } = state.notebooks[index];
+  openNotesPanel(state.notebooks[index].caderno, {
+    onChange: (notebook) => {
+      state = {
+        ...state,
+        notebooks: state.notebooks.map((c) =>
+          c.id === id ? { ...applyOpenNotes(c, notebook), notesChanged: true } : c
+        ),
+      };
+      onChange();
+    },
+    onLesson: (lessonId) => {
+      const position = state.notebooks.findIndex((c) => c.id === id);
+      const list = document.querySelector(`[data-notebook-list="${position}"]`);
+      list.closest('details').open = true;
+      [...list.querySelectorAll('[data-lesson]')]
+        .find((lesson) => lesson.dataset.lesson === lessonId)
+        ?.focus();
+    },
+  });
+}
+
+/**
  * Trata um clique do card. Devolve `true` quando o botão é do card.
  * @param {HTMLButtonElement} button
  * @param {() => void} onChange redesenha a tela depois de mudar os Cadernos abertos
@@ -625,6 +656,10 @@ export function notebookClick(button, onChange) {
         onChange();
       },
     });
+    return true;
+  }
+  if (button.dataset.notebookNotes !== undefined) {
+    openNotes(Number(button.dataset.notebookNotes), onChange);
     return true;
   }
   if (button.dataset.gotoLesson !== undefined) {

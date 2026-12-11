@@ -55,8 +55,11 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 - [x] [24 — Operações do Gerenciar Caderno e mapa de páginas](feitos/24-operacoes-do-gerenciar-caderno-e-mapa-de.md)
 - [x] [25 — Gerenciar Caderno em PDF e menu dividido por formato](feitos/25-gerenciar-caderno-em-pdf-e-menu-dividido.md)
 - [x] [26 — Gerenciar Caderno em EPUB](feitos/26-gerenciar-caderno-em-epub.md)
-- [ ] [E02 — Notas pessoais, Markdown simples e links internos](E02-notas-pessoais-markdown-e-links-internos.md)
+- [x] [E02 — Notas pessoais, Markdown simples e links internos](feitos/E02-notas-pessoais-markdown-e-links-internos.md)
 - [ ] [E03 — Tipos de Caderno e de lição, com os modelos prontos](E03-tipos-de-caderno-e-de-licao.md)
+- [ ] [E04 — Notas como páginas do Caderno](E04-notas-como-paginas-do-caderno.md) (Decisão 65)
+- [ ] [E05 — Editor Markdown completo, no estilo do Joplin](E05-editor-markdown-completo.md) (Decisão 66)
+- [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67)
 
 ### Bloco C: idiomas e materiais
 

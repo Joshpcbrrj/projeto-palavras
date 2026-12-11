@@ -28,7 +28,10 @@ import {
   languageByName,
   parseLocalDate,
   readItemDetails,
+  readHiddenNotes,
   readLessonTag,
+  readNoteMeta,
+  readNoteTag,
   readOutOfStudy,
   readReviewMode,
   readSource,
@@ -36,8 +39,11 @@ import {
   normalize,
   recoveryLabels,
   labeledValue,
+  splitNoteLink,
 } from '../study/notebook-recovery.js';
+import { CONTENT_WIDTH } from './exporter.js';
 import { getPdfJs } from './libs.js';
+import { NOTE_LIST, NOTE_MARKS, NOTE_SIZES } from './notes.js';
 
 const MM_PER_PT = 25.4 / 72;
 const MARGIN = 18;
@@ -73,18 +79,43 @@ async function pdfItems(pdf) {
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
     const [x0, y0, x1, y1] = page.view;
-    const { items } = await page.getTextContent();
+    // Com as marcas de conteúdo das notas (E02): a ênfase de cada palavra e os blocos que
+    // viraram imagem (`NOTE_MARKS` em `js/pdf/notes.js`).
+    const { items } = await page.getTextContent({ includeMarkedContent: true });
+    const marks = [];
+    let figures = 0;
+    const texts = [];
+    for (const item of items) {
+      if (item.type === 'beginMarkedContent' || item.type === 'beginMarkedContentProps') {
+        marks.push(item.tag);
+        if (item.tag === NOTE_MARKS.imagem) figures++;
+      } else if (item.type === 'endMarkedContent') marks.pop();
+      else texts.push({ ...item, marca: marks.at(-1) ?? null });
+    }
+    // Retângulos dos links internos: dizem quais palavras das notas são links (E02).
+    const annotations = await page.getAnnotations();
     pages.push({
       number,
       width: x1 - x0,
       height: y1 - y0,
-      itens: items
+      figures,
+      links: annotations
+        .filter((a) => a.subtype === 'Link' && a.rect)
+        .map(({ rect }) => ({
+          x0: rect[0] - x0,
+          x1: rect[2] - x0,
+          y0: y1 - rect[3],
+          y1: y1 - rect[1],
+        })),
+      itens: texts
         .filter((item) => typeof item.str === 'string' && item.str.trim())
         .map((item) => ({
           str: item.str,
           x: item.transform[4] - x0,
           y: y1 - item.transform[5],
+          width: item.width,
           size: Math.hypot(item.transform[2], item.transform[3]) || item.height,
+          marca: item.marca,
         })),
     });
   }
@@ -132,14 +163,23 @@ function calibrate(pages, labels) {
 /** Converte as linhas para mm e pt do gerador. */
 function normalizePage(page, { scale, offset }) {
   const mm = (value) => (value / scale) * MM_PER_PT;
-  const items = page.itens.map((item) => ({
-    ...item,
-    x: mm(item.x - offset),
-    y: mm(item.y),
-    size: item.size / scale,
+  const links = page.links.map((link) => ({
+    x0: mm(link.x0 - offset),
+    x1: mm(link.x1 - offset),
+    y0: mm(link.y0),
+    y1: mm(link.y1),
   }));
+  const items = page.itens.map((item) => {
+    const x = mm(item.x - offset);
+    const y = mm(item.y);
+    const width = mm(item.width);
+    const center = x + width / 2;
+    const link = links.find((l) => center >= l.x0 && center <= l.x1 && y >= l.y0 && y <= l.y1);
+    return { ...item, x, y, width, size: item.size / scale, link: link ?? null };
+  });
   return {
     number: page.number,
+    figures: page.figures,
     heightMm: mm(page.height),
     lines: pageLines(items, 1.2),
   };
@@ -500,6 +540,205 @@ function readLesson(tag, lines, r) {
   return lesson;
 }
 
+// --- Notas (E02) -----------------------------------------------------------------------
+
+/** Altura de uma linha das notas, como em `js/pdf/notes.js`. */
+const noteStep = (size) => size * MM_PER_PT * 1.45;
+/** Largura do espaço da Helvetica (0,278 em). */
+const spaceWidth = (size) => size * MM_PER_PT * 0.278;
+const LIST_MARKER = /^(·|\d+\.|\[ \]|\[x\])$/;
+
+/**
+ * A linha seguinte é a continuação da anterior quebrada pelo PDF: a primeira palavra dela não
+ * cabia no fim da anterior. Senão, foi uma quebra de linha da própria nota. O leitor junta
+ * palavras vizinhas num trecho só, então a largura da primeira palavra é proporcional.
+ */
+function wraps(previous, words, right) {
+  const last = previous.at(-1);
+  const first = words[0];
+  const text = first.str.trim();
+  const word = text.split(/\s/)[0];
+  const width = first.width * (word.length / text.length);
+  return last.x + last.width + spaceWidth(first.size) + width > right - 0.3;
+}
+
+/**
+ * Palavras de uma linha da nota → trechos de Markdown. As palavras dentro do retângulo de um
+ * link interno formam o link, até o rótulo "(Lição N · título)" fechar.
+ */
+function noteSpans(words, r) {
+  // Pedaços: cada palavra comum, ou as palavras de um link juntas; com o espaço antes e a
+  // ênfase lida na marca da palavra.
+  const pieces = [];
+  let open = null;
+  let previous = null;
+  for (const word of words) {
+    const space = Boolean(previous && (word.wrap || word.x - (previous.x + previous.width) >= 0.4));
+    previous = word;
+    const text = word.str.trim();
+    const style = {
+      negrito: word.marca === NOTE_MARKS.bold || word.marca === NOTE_MARKS.bolditalic,
+      italico: word.marca === NOTE_MARKS.italic || word.marca === NOTE_MARKS.bolditalic,
+    };
+    if (word.link && open) {
+      // Dentro do link, as palavras sempre vêm separadas por espaço.
+      open.texto += ` ${text}`;
+    } else if (word.link) {
+      open = { link: true, texto: text, space, ...style };
+      pieces.push(open);
+    } else {
+      pieces.push({ texto: text, space, ...style });
+    }
+    if (open && open.texto.endsWith(')') && splitNoteLink(open.texto, r)) open = null;
+    if (!word.link) open = null;
+  }
+  const spans = [];
+  const sameStyle = (a, b) => a.negrito === b.negrito && a.italico === b.italico;
+  let pendingSpace = '';
+  for (const piece of pieces) {
+    const link = piece.link ? splitNoteLink(piece.texto, r) : null;
+    let last = spans.at(-1);
+    if (piece.space && last) {
+      // O espaço fica no trecho comum: o texto do link não ganha espaço.
+      if (!last.link) last.texto += ' ';
+      else if (link) spans.push((last = { texto: ' ' }));
+      else pendingSpace = ' ';
+    }
+    const span = {
+      texto: `${pendingSpace}${link ? link.texto : piece.texto}`,
+      ...(piece.negrito ? { negrito: true } : {}),
+      ...(piece.italico ? { italico: true } : {}),
+    };
+    pendingSpace = '';
+    if (link) spans.push({ ...span, link: link.link });
+    else if (last && !last.link && sameStyle(last, span)) last.texto += span.texto;
+    else spans.push(span);
+  }
+  return spans;
+}
+
+/**
+ * Corpo de uma nota a partir das linhas do PDF: títulos pelo tamanho, listas pelo marcador na
+ * margem, parágrafos pelo espaço entre as linhas e as quebras de linha pela largura (ver
+ * `wraps`). As linhas de 9 pt são os rótulos dos links de um bloco desenhado como imagem.
+ */
+function readNoteBody(lines, r) {
+  const blocks = [];
+  // Linhas lógicas (as palavras de cada uma), viram trechos no fim.
+  let previous = null;
+  const textStep = noteStep(NOTE_SIZES.texto);
+  const contentRight = MARGIN + CONTENT_WIDTH;
+  for (const line of lines) {
+    const words = line.itens.map((item) => ({ ...item, page: line.page }));
+    const level = [1, 2, 3].find((n) => near(line.size, NOTE_SIZES.titulos[n], 0.3));
+    const gap = previous && previous.page === line.page ? line.y - previous.y : null;
+    if (level) {
+      const block = blocks.at(-1);
+      if (
+        previous?.tipo === 'titulo' &&
+        block.nivel === level &&
+        gap !== null &&
+        gap <= noteStep(line.size) + 0.5 &&
+        wraps(block.words.at(-1), words, contentRight)
+      ) {
+        words[0].wrap = true;
+        block.words.push(words);
+      } else blocks.push({ tipo: 'titulo', nivel: level, words: [words] });
+      previous = { tipo: 'titulo', page: line.page, y: line.y };
+      continue;
+    }
+    if (!near(line.size, NOTE_SIZES.texto, 0.4)) {
+      previous = null;
+      continue;
+    }
+    const marker =
+      near(words[0].x, MARGIN + NOTE_LIST.marcador, 1) && LIST_MARKER.test(words[0].str.trim())
+        ? words.shift().str.trim()
+        : null;
+    if (marker) {
+      const ordered = /^\d/.test(marker);
+      const block = blocks.at(-1);
+      const sameList =
+        previous?.tipo === 'item' &&
+        block.ordenada === ordered &&
+        (gap === null || gap <= textStep + 1.4);
+      const list = sameList
+        ? block
+        : {
+            tipo: 'lista',
+            ordenada: ordered,
+            ...(ordered ? { inicio: Number(marker.slice(0, -1)) } : {}),
+            itens: [],
+          };
+      if (!sameList) blocks.push(list);
+      const checked = marker === '[x]' ? true : marker === '[ ]' ? false : null;
+      list.itens.push({ marcado: checked, words: [words] });
+      previous = { tipo: 'item', page: line.page, y: line.y };
+      continue;
+    }
+    const block = blocks.at(-1);
+    if (previous?.tipo === 'item' && words[0].x > MARGIN + NOTE_LIST.recuo - 2) {
+      // Continuação de um item de lista quebrado pelo PDF.
+      words[0].wrap = true;
+      block.itens.at(-1).words.push(words);
+      previous = { ...previous, page: line.page, y: line.y };
+      continue;
+    }
+    const continues =
+      previous?.tipo === 'paragrafo' &&
+      (gap === null ? wraps(block.linhas.at(-1).at(-1), words, contentRight) : gap <= textStep + 1);
+    if (!continues) blocks.push({ tipo: 'paragrafo', linhas: [[words]] });
+    else if (wraps(block.linhas.at(-1).at(-1), words, contentRight)) {
+      words[0].wrap = true;
+      block.linhas.at(-1).push(words);
+    } else block.linhas.push([words]);
+    previous = { tipo: 'paragrafo', page: line.page, y: line.y };
+  }
+  const spans = (groups) => noteSpans(groups.flat(), r);
+  return blocks.map((block) => {
+    if (block.tipo === 'titulo') {
+      return { tipo: 'titulo', nivel: block.nivel, trechos: spans(block.words) };
+    }
+    if (block.tipo === 'paragrafo') {
+      return { tipo: 'paragrafo', linhas: block.linhas.map(spans) };
+    }
+    const { itens, ...list } = block;
+    return {
+      ...list,
+      itens: itens.map((item) => ({ marcado: item.marcado, trechos: spans(item.words) })),
+    };
+  });
+}
+
+/** Etiqueta "NOTA N" (9 pt) de uma linha, ou null. */
+const noteTagOf = (line, r) =>
+  line && near(line.size, NOTE_SIZES.etiqueta, 0.6) ? readNoteTag(line.texto, r) : null;
+
+/**
+ * Número da nota que começa na página: a etiqueta na primeira linha ou, na primeira nota,
+ * logo depois do título da seção "Notas".
+ */
+function noteStart(lines, r) {
+  const [first, second] = lines;
+  const tag = noteTagOf(first, r);
+  if (tag !== null) return tag;
+  return first && near(first.size, NOTE_SIZES.secao, 0.8) && first.texto === r.notas.secao
+    ? noteTagOf(second, r)
+    : null;
+}
+
+/** Nota a partir das suas linhas: etiqueta, título (18 pt), datas e corpo. */
+function readNote(number, lines, r) {
+  let i = lines.findIndex((line) => noteTagOf(line, r) === number) + 1;
+  const title = [];
+  while (i < lines.length && near(lines[i].size, NOTE_SIZES.titulo, 0.8)) title.push(lines[i++]);
+  const meta =
+    lines[i] && near(lines[i].size, NOTE_SIZES.meta, 0.4)
+      ? readNoteMeta(lines[i++].texto, r)
+      : readNoteMeta('', r);
+  return { number, titulo: join(title), ...meta, blocos: readNoteBody(lines.slice(i), r) };
+}
+
 /** Dias de estudo marcados com "x" no calendário, pela posição de cada número na grade. */
 function readCalendar(lines, r) {
   let start = null;
@@ -578,8 +817,11 @@ export async function extractNotebookFromPdf(pdf) {
   let current = null;
   let section = 'capa';
   const toc = [];
+  const notes = [];
   const close = () => {
-    if (current) extracted.licoes.push(readLesson(current.etiqueta, current.lines, r));
+    if (current?.nota) {
+      notes.push({ ...readNote(current.nota, current.lines, r), imagens: current.figures });
+    } else if (current) extracted.licoes.push(readLesson(current.etiqueta, current.lines, r));
     current = null;
   };
   for (const page of pages) {
@@ -592,11 +834,20 @@ export async function extractNotebookFromPdf(pdf) {
       current = { etiqueta: tag, lines: [...lines] };
       continue;
     }
+    // Notas (E02): cada uma começa numa página, depois de todas as lições.
+    const note = noteStart(lines, r);
+    if (note !== null) {
+      close();
+      section = 'nota';
+      current = { nota: note, lines: [...lines], figures: page.figures };
+      continue;
+    }
     if (first === r.painel) section = 'painel';
     else if (first.toUpperCase() === r.calendario.toUpperCase()) section = 'calendario';
     else if (first === r.sumario) section = 'sumario';
-    if (section === 'licao' && current) {
+    if ((section === 'licao' || section === 'nota') && current) {
       current.lines.push(...lines);
+      if (current.nota) current.figures += page.figures;
       continue;
     }
     if (section === 'calendario') extracted.calendarDays.push(...readCalendar(lines, r));
@@ -625,12 +876,15 @@ export async function extractNotebookFromPdf(pdf) {
           extracted.totalDias = Number(field('totalDias')) || 0;
         } else if (field('modoRevisao') !== null) {
           extracted.reviewMode ||= readReviewMode(field('modoRevisao'), r);
+        } else if (field('notas') !== null) {
+          extracted.notasDesligadas = readHiddenNotes(field('notas'), r);
         }
       }
     }
   }
   close();
   extracted.outOfStudy = readOutOfStudy(toc, r);
+  if (notes.length) extracted.notas = notes;
   if (!extracted.licoes.length) throw new RecoveryError('semLicoes');
   return extracted;
 }

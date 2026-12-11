@@ -1,0 +1,72 @@
+# PROMPT E05 — Editor Markdown completo, no estilo do Joplin
+
+- [ ] Feito
+
+```txt
+Escopo: ampliar o Markdown das notas (Decisão 66) com riscado, destaque, código em linha e em bloco, citações, tabelas, listas aninhadas, linha horizontal, notas de rodapé e títulos até o nível 6; a barra de formatação completa, os atalhos de teclado e a rolagem da prévia acompanhando o editor; o desenho de cada elemento no app, no PDF e no EPUB; a recuperação. Fica para depois: imagens e anexos (Decisão 61b), fórmulas em LaTeX (Decisão 60), links externos clicáveis e links a partir das lições (não decididos), blocos e páginas dentro de páginas (horizonte, Decisão 49d). O HTML escrito na nota continua aparecendo como texto.
+
+Contexto: Projeto SkillHNotes, etapa E05 da série E (Decisão 48). Decisão 66 (editor completo), Decisões 57 e 65 (notas e notas como páginas), princípio 10 do PLANO-EVOLUCAO.md (renderizador próprio, sem biblioteca sem necessidade), regra do HTML seguro (`html` de js/core/dom.js), Decisão 13 e regra do CLAUDE.md (o Markdown fica no campo `markdown` que já existe: elemento novo não muda o formato). Ler o que a E02 e a E04 registraram no "Diário de aprendizado" do PLANO-EVOLUCAO.md, principalmente o tempo de geração do PDF e o desenho do Markdown nele.
+Origem: pedido do dono do projeto durante a E02 (11/12/2026): as mesmas opções do Joplin e a visualização ao lado da edição.
+
+Tarefa: Dar às notas as opções de formatação do Joplin que fazem sentido no app, iguais no app, no PDF e no EPUB.
+
+## 1. Pré-condições
+- A E04 está mesclada na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
+- Se o plano passar do tamanho de um PR revisável, parar e propor a divisão (por exemplo, 1/2 analisador, app e EPUB; 2/2 PDF e recuperação).
+
+## 2. Levantamento antes de editar
+- js/core/markdown.js (modelo, `parseMarkdown`, `toMarkdown`, `markdownHtml`), o desenho das notas no PDF e no EPUB, o painel de notas (barra e prévia) e os leitores da recuperação.
+- Comparar com o Joplin a lista de elementos e de atalhos, e trazer para o plano a lista do que entra, do que fica de fora e por quê.
+- Usar superpowers:test-driven-development. Nada de /cartographer:audit.
+
+## 3. Markdown
+- Elementos novos no mesmo modelo neutro: riscado (`~~`), destaque (`==`), código em linha e em bloco (com cercas), citação (`>`), tabela (cabeçalho, alinhamento), listas aninhadas (com recuo), linha horizontal (`---`), notas de rodapé (`[^1]`) e títulos de 4 a 6.
+- Medir se continua dando para manter o renderizador próprio (princípio 10). Se algum elemento exigir biblioteca, parar e perguntar.
+- `toMarkdown` faz a ida e volta de cada elemento.
+
+## 4. Editor no app
+- Barra completa, com os elementos novos, sem a pessoa precisar saber a sintaxe. Atalhos de teclado (negrito, itálico, link, título), listados na ajuda do painel.
+- Prévia ao lado do editor em tela larga, com a rolagem acompanhando; no celular, alternando entre editar e ver (como na E02).
+- Estilos com os tokens de css/base.css (tema escuro), letra de largura fixa no código, acessível pelo teclado e com rótulos.
+
+## 5. PDF e EPUB (juntos, montagem única)
+- Cada elemento novo desenhado no PDF (jsPDF; escrita não latina pelo caminho de js/pdf/raster.js, com a forma latina em cima e o link nela, Decisão 41) e no EPUB (XHTML válido no EPUBCheck).
+- Medir o tempo de geração com um Caderno grande, comparado com a E02.
+
+## 6. Recuperação
+- Ler de volta cada elemento ou registrar em `PERDAS`, com teste (por exemplo, o destaque e o riscado no PDF).
+
+## 7. Textos nos 8 idiomas
+Barra, atalhos, ajuda e as entradas de `PERDAS`, com o teste de paridade.
+
+## 8. Testes (os dois lados de cada condição)
+- Markdown: cada elemento, combinações, aninhamento, texto que parece Markdown mas não é, HTML e `<script>` como texto, ida e volta.
+- App: barra, atalhos, prévia ao lado e alternada no celular (teste de ponta a ponta com o axe).
+- PDF e EPUB: cada elemento, escrita não latina, EPUBCheck sem erros; recuperação com e sem perda.
+- Textos nos 8 idiomas. A cobertura não cai.
+
+## 9. Critérios de aceitação
+- Uma nota da E02 aparece igual antes e depois.
+- Uma nota com tabela, código, citação, lista aninhada e riscado aparece igual no app, no PDF e no EPUB.
+
+## 10. Parar e perguntar
+- Biblioteca de Markdown ou de realce de código pela CDN.
+- Imagens, anexos, fórmulas ou links externos clicáveis.
+- Ideias novas vão para o relatório.
+
+## 11. Documentação
+docs/FORMATO-CADERNO.md (subconjunto do Markdown), docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITETURA.md e o CHANGELOG.
+
+## Validação
+`npm run check`. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular): escrever uma nota com cada elemento pela barra e pelos atalhos, conferir a prévia ao lado, baixar o PDF e o EPUB, reabrir e recuperar.
+
+## Git
+- Branch: `feat/editor-markdown-completo`.
+- Commit: `feat: extend note markdown with the full editor`.
+- Versão: funcionalidade, sobe o segundo número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
+
+## Relatório final
+Elementos que entraram e os que ficaram de fora, comparação com o Joplin, como o PDF desenha cada elemento, tempo de geração medido, recuperação, perdas, testes (com números) e cobertura.
+
+Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+```

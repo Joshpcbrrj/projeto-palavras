@@ -12,6 +12,7 @@
 
 import { APP, BASE_LANGUAGES, TYPES, typeName } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
+import { markdownHtml } from '../core/markdown.js';
 import { formatShortDate } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import { NOTEBOOK_MODES, lightCopy, prepareNotebookCopy } from '../study/notebook-copy.js';
@@ -74,6 +75,13 @@ table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
 .painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; overflow-wrap: break-word; }
 li.repetida .item, p.repetida, p.repetida a { color: #0f766e; }
 p.repetida { font-weight: bold; }
+`;
+
+/** Estilo da seção de notas (E02), só no EPUB que tem a seção. */
+const NOTES_STYLESHEET = `.nota-meta { color: #6b7280; font-size: 0.85em; }
+.nota-destino { font-size: 0.85em; }
+ul.tarefas { list-style: none; padding-left: 0.5em; }
+.tarefa { font-family: monospace; }
 `;
 
 const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
@@ -198,6 +206,56 @@ ${favoritesSection(pkg)}${sourceSection(pkg)}${hasTranslation(pkg) ? translation
 </section>`;
 }
 
+/** Capítulo da seção de notas (E02) e a âncora de cada nota nele. */
+const NOTES_FILE = 'notas.xhtml';
+const noteAnchor = (number) => `nota-${number}`;
+
+/**
+ * Link interno de uma nota (E02): à lição pelo capítulo dela, à nota pela âncora no capítulo
+ * das notas. O rótulo "(Lição 3 · Yesterday)" vai dentro do link, para a recuperação.
+ */
+function noteLink(span, inner) {
+  const { link } = span;
+  const href =
+    link.destino === 'licao'
+      ? lessonFile({ number: link.numero })
+      : `${NOTES_FILE}#${noteAnchor(link.numero)}`;
+  return html`<a href="${href}">${inner}<span class="nota-destino"> (${link.rotulo})</span></a>`;
+}
+
+/** Link quebrado fica como texto (o rótulo só existe no link resolvido). */
+const notesLinkHtml = (span, inner) => (span.link.rotulo ? noteLink(span, inner) : inner);
+
+/** Capítulo "Notas": cada nota com a etiqueta, o título, as datas e o corpo (Markdown). */
+function notesBody(notes, ref) {
+  return html`<section epub:type="chapter" class="notas">
+<h1>${notes.titulo}</h1>
+${notes.itens.map(
+  (note) => html`<section id="${noteAnchor(note.number)}">
+<p class="etiqueta-caderno">${uppercase(note.label, ref)}</p>
+<h2>${note.titulo}</h2>
+<p class="nota-meta">${note.meta}</p>
+${markdownHtml(note.blocos, {
+  tituloBase: 3,
+  link: notesLinkHtml,
+  checkbox: (marked) => html`<span class="tarefa">${marked ? '[x]' : '[ ]'}</span> `,
+})}
+</section>
+`
+)}</section>`;
+}
+
+/** Entrada do sumário da seção de notas, com uma linha por nota. */
+function notesNav(notes) {
+  if (!notes) return '';
+  return html`<li><a href="${NOTES_FILE}">${notes.titulo}</a><ol>
+${notes.itens.map(
+  (note) =>
+    html`<li><a href="${NOTES_FILE}#${noteAnchor(note.number)}">${note.label} · ${note.titulo}</a></li>\n`
+)}</ol></li>
+`;
+}
+
 function navDocument(content, ref) {
   const toc = label('Sumário', ref);
   return xhtmlDocument({
@@ -211,7 +269,7 @@ function navDocument(content, ref) {
 ${content.sessoes.map(
   (session) =>
     html`<li><a href="${lessonFile(session)}"><span class="titulo-sessao">${session.label} · ${modeName(session.modo, ref)} · ${session.titulo}</span> <span class="detalhe">${session.revisarEm}</span>${tocMarks(session.marks)}</a></li>\n`
-)}</ol>
+)}${notesNav(content.notas)}</ol>
 </nav>`,
   });
 }
@@ -317,6 +375,18 @@ export function buildNotebookEpubFiles(
       idioma: session.pacote.idiomaOrigem,
       body: lessonBody(session, ref),
     })),
+    // Notas pessoais (E02): um capítulo depois de todas as lições.
+    ...(content.notas
+      ? [
+          {
+            id: 'notas',
+            arquivo: NOTES_FILE,
+            titulo: content.notas.titulo,
+            idioma: ref.idiomaInterface,
+            body: notesBody(content.notas, ref),
+          },
+        ]
+      : []),
   ];
 
   const texts = {
@@ -324,7 +394,7 @@ export function buildNotebookEpubFiles(
     'META-INF/container.xml': CONTAINER,
     'OEBPS/content.opf': String(opfDocument(content, chapters, image, ref, today, copy)),
     'OEBPS/nav.xhtml': String(navDocument(content, ref)),
-    'OEBPS/estilo.css': STYLESHEET + NOTEBOOK_STYLESHEET,
+    'OEBPS/estilo.css': STYLESHEET + NOTEBOOK_STYLESHEET + (content.notas ? NOTES_STYLESHEET : ''),
   };
   for (const chapter of chapters) {
     texts[`OEBPS/${chapter.arquivo}`] = String(xhtmlDocument(chapter));

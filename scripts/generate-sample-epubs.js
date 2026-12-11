@@ -98,6 +98,36 @@ function reviewModes(revisao) {
   });
 }
 
+/** Caderno com notas (E02): cada elemento do Markdown, links internos, quebrado e externo. */
+function withNotes() {
+  const base = notebook();
+  const [first, second] = base.sessoes;
+  const day = '2026-12-01';
+  const note = (id, titulo, markdown) => ({
+    id,
+    titulo,
+    markdown,
+    dataCriacao: day,
+    dataEdicao: day,
+    edicoes: 0,
+  });
+  return validateNotebook({
+    ...base,
+    notas: [
+      note(
+        'n1',
+        'Resumo',
+        `# Viagem\n\n## O que revisar\n\n### Hoje\n\nVer **a lista** e *as frases* em [a estação](#licao:${first.id} "Lição 1 · ${first.titulo}").\nSegunda linha com <b>HTML</b> & [um site](https://example.com).\n\n- [ ] treinar\n- [x] ouvir\n\n3. três\n4. quatro\n\n- um\n- dois`
+      ),
+      note(
+        'n2',
+        'Diário',
+        `Volta para [o resumo](#nota:n1 "Nota 1 · Resumo"), [o hotel](#licao:${second.id}) e [sumiu](#licao:zz).\n\n日本語のメモ`
+      ),
+    ],
+  });
+}
+
 async function notebookEpub(name, data, options) {
   const { bytes } = await generateNotebookEpubFile(data, { hoje: TODAY, loadZip, ...options });
   return { nome: name, bytes };
@@ -130,6 +160,11 @@ const examples = [
   ),
   await notebookEpub('caderno-recordacao.epub', reviewModes({ modo: 'nenhum' }), {
     modo: NOTEBOOK_MODES.FULL,
+  }), // Notas pessoais (E02): capítulo notas.xhtml, links internos e entradas no nav.
+  await notebookEpub('caderno-notas.epub', withNotes(), { modo: NOTEBOOK_MODES.FULL }),
+  await notebookEpub('caderno-notas-ja-JP.epub', withNotes(), {
+    modo: NOTEBOOK_MODES.LIGHT,
+    idiomaInterface: 'ja-JP',
   }),
 ];
 

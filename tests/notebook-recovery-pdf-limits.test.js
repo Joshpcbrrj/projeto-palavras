@@ -28,6 +28,7 @@ const fakePdf = (pages) => ({
   getPage: async (number) => ({
     view: pages[number - 1].view,
     getTextContent: async () => ({ items: pages[number - 1].itens }),
+    getAnnotations: async () => [],
   }),
 });
 

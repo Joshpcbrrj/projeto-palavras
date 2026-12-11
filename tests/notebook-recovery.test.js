@@ -464,6 +464,7 @@ describe('arquivos passados por outros programas', () => {
                 const [a, b, c, d, x, y] = item.transform;
                 return {
                   ...item,
+                  width: item.width * scale,
                   transform: [
                     a * scale,
                     b * scale,
@@ -475,6 +476,10 @@ describe('arquivos passados por outros programas', () => {
                 };
               }),
             };
+          },
+          // "Imprimir como PDF" costuma perder os links.
+          async getAnnotations() {
+            return [];
           },
         };
       },

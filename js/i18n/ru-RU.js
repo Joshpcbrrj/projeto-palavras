@@ -1247,4 +1247,58 @@ export default {
   'Ver no EPUB': 'Посмотреть в EPUB',
   'Ver no EPUB · Lição {n}': 'Посмотреть в EPUB · Урок {n}',
   'Lição {n}: seção {total} apagada': 'Урок {n}: раздел {total} удалён',
+  // E02: notas pessoais, Markdown e links internos.
+  'Nota {n}': 'Заметка {n}',
+  'Uma nota do Caderno está incompleta ou corrompida.':
+    'Заметка в тетради неполная или повреждена.',
+  'A nota passou do limite de 10.000 caracteres.': 'Заметка превышает лимит в 10 000 символов.',
+  'O Caderno chegou ao limite de 200 notas.': 'В тетради уже 200 заметок — это предел.',
+  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
+    'Ссылка не работает: этого урока или заметки больше нет в тетради.',
+  'Esta nota não está no Caderno.': 'Этой заметки нет в тетради.',
+  Notas: 'Заметки',
+  'Criada em': 'Создана',
+  'Última edição': 'Последнее изменение',
+  Edições: 'Изменений',
+  '{n} (seção desligada)': '{n} (раздел выключен)',
+  'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    'Заметка {n}: не удалось прочитать блоки с нелатинским письмом, нарисованные в PDF как изображение ({blocos}).',
+  'A seção de notas estava desligada: as {n} notas guardadas não aparecem nas páginas e não voltam.':
+    'Раздел заметок был выключен: сохранённые заметки ({n}) не показаны на страницах и не восстанавливаются.',
+  'Nota {n}: não pôde ser lida.': 'Заметка {n}: не удалось прочитать.',
+  'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.':
+    'Заметка {n}: не удалось прочитать дату последнего изменения и число изменений.',
+  'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
+    'Заметка {n}: ссылка на «{destino}» стала текстом (цель не восстановлена).',
+  'Notas desligadas · {n} guardadas': 'Заметки выключены · сохранено: {n}',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
+    'Заметок пока нет. В заметках можно хранить всё, что хочется запомнить, со ссылками на уроки.',
+  'Mostrar a seção "Notas" no PDF e no EPUB': 'Показывать раздел «Заметки» в PDF и EPUB',
+  'Desligada, as notas continuam guardadas no Caderno.':
+    'Если раздел выключен, заметки остаются в тетради.',
+  'Nova nota': 'Новая заметка',
+  Formatação: 'Форматирование',
+  Negrito: 'Жирный',
+  Itálico: 'Курсив',
+  'Título 1': 'Заголовок 1',
+  'Título 2': 'Заголовок 2',
+  'Título 3': 'Заголовок 3',
+  Lista: 'Список',
+  'Lista numerada': 'Нумерованный список',
+  Checkbox: 'Флажок',
+  'Link para': 'Ссылка на',
+  'Inserir link': 'Вставить ссылку',
+  Visualização: 'Просмотр',
+  'Salvar nota': 'Сохранить заметку',
+  'Voltar às notas': 'Назад к заметкам',
+  'Nota salva.': 'Заметка сохранена.',
+  'Nota apagada.': 'Заметка удалена.',
+  'Apagar a nota?': 'Удалить заметку?',
+  'A nota "{titulo}" sai do Caderno na versão nova. O arquivo que você já tem continua com ela.':
+    'Заметка «{titulo}» исчезнет из новой версии тетради. В файле, который у вас уже есть, она останется.',
+  'Descartar as mudanças?': 'Отменить изменения?',
+  'A nota tem mudanças que ainda não foram salvas.': 'В заметке есть несохранённые изменения.',
+  Descartar: 'Отменить',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
+    'Простой Markdown: # заголовок, **жирный**, *курсив*, - список, 1. список, - [ ] флажок. Ссылки только на уроки и заметки этой тетради.',
 };

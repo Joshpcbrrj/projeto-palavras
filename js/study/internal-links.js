@@ -1,0 +1,139 @@
+/**
+ * Links internos das notas (E02, Decisão 57f): de uma nota para uma lição ou outra nota do
+ * mesmo Caderno, no app, no PDF e no EPUB.
+ *
+ * O link é um link Markdown comum: o identificador no endereço e o número e o título no
+ * título do link, `[a letra](#licao:l7 "Lição 3 · Yesterday")`. O app resolve pelo `id`; sem
+ * ele (a recuperação pelas páginas cria ids novos), pelo número e pelo título e, se o número
+ * mudou, pelo título quando ele é único. Sem nenhum dos dois, o link está quebrado e aparece
+ * como texto, com aviso. `refreshLinks` regrava os links refeitos no próximo download.
+ *
+ * Funções puras.
+ */
+
+import { DEFAULT_UI_LANGUAGE } from '../config.js';
+import { translate } from '../services/i18n.js';
+import { notebookNotes } from './notebook.js';
+
+export const LINK_STATES = Object.freeze({ ID: 'id', REBUILT: 'refeito', BROKEN: 'quebrado' });
+
+/** Aviso do link que não aponta para nada do Caderno. */
+export const BROKEN_LINK_NOTICE = 'Link quebrado: a lição ou a nota não existe mais neste Caderno.';
+
+const WORDS = { licao: 'Lição', nota: 'Nota' };
+
+/** Lições ou notas do Caderno, conforme o destino do link. */
+const targetsOf = (notebook, destino) =>
+  destino === 'licao' ? notebook.sessoes : notebookNotes(notebook);
+
+/** "Lição 3 · Yesterday" ou "Nota 2 · Diário", no idioma da interface. */
+const titleFor = (destino, numero, titulo, language) =>
+  `${translate(`${WORDS[destino]} ${numero}`, language)} · ${titulo}`;
+
+/** Título de um link resolvido ("Lição 3 · Yesterday"), no idioma da interface. */
+export const resolvedTitle = (resolved, language = DEFAULT_UI_LANGUAGE) =>
+  titleFor(resolved.destino, resolved.numero, resolved.titulo, language);
+
+/**
+ * Título do link para uma lição ou nota do Caderno, ou `null` se ela não existe.
+ * @param {object} notebook
+ * @param {'licao'|'nota'} destino
+ * @param {string} id
+ * @param {string} [language]
+ */
+export function linkTitle(notebook, destino, id, language = DEFAULT_UI_LANGUAGE) {
+  const index = targetsOf(notebook, destino).findIndex((target) => target.id === id);
+  if (index < 0) return null;
+  return titleFor(destino, index + 1, targetsOf(notebook, destino)[index].titulo, language);
+}
+
+/**
+ * Número e título de um título de link, em qualquer idioma: o primeiro número antes do
+ * primeiro " · " e o resto depois dele. Sem esse formato, `null`.
+ * @returns {{numero: number, titulo: string}|null}
+ */
+export function parseLinkTitle(title) {
+  const match = String(title ?? '').match(/^[^·]*?(\d+)[^·\d]* · (.+)$/u);
+  return match ? { numero: Number(match[1]), titulo: match[2].trim() } : null;
+}
+
+/**
+ * Lições e notas do Caderno, na ordem, para a barra de formatação ("Link"): a pessoa escolhe
+ * o destino em vez de digitar o id.
+ * @returns {{destino: string, id: string, href: string, titulo: string}[]}
+ */
+export function linkTargets(notebook, language = DEFAULT_UI_LANGUAGE) {
+  return ['licao', 'nota'].flatMap((destino) =>
+    targetsOf(notebook, destino).map((target, i) => ({
+      destino,
+      id: target.id,
+      href: `#${destino}:${target.id}`,
+      titulo: titleFor(destino, i + 1, target.titulo, language),
+    }))
+  );
+}
+
+/**
+ * Resolve um link interno (o `link` de um trecho de `parseMarkdown`).
+ * @param {object} notebook
+ * @param {{destino: 'licao'|'nota', id: string, titulo: string}} link
+ * @returns {{estado: string, destino: string, id: string, numero?: number, titulo?: string}}
+ */
+export function resolveLink(notebook, link) {
+  const targets = targetsOf(notebook, link.destino);
+  const found = (index, estado) => ({
+    estado,
+    destino: link.destino,
+    id: targets[index].id,
+    numero: index + 1,
+    titulo: targets[index].titulo,
+  });
+  const byId = targets.findIndex((target) => target.id === link.id);
+  if (byId >= 0) return found(byId, LINK_STATES.ID);
+  const read = parseLinkTitle(link.titulo);
+  if (read) {
+    if (targets[read.numero - 1]?.titulo === read.titulo) {
+      return found(read.numero - 1, LINK_STATES.REBUILT);
+    }
+    const same = targets.flatMap((target, i) => (target.titulo === read.titulo ? [i] : []));
+    if (same.length === 1) return found(same[0], LINK_STATES.REBUILT);
+  }
+  return { estado: LINK_STATES.BROKEN, destino: link.destino, id: link.id };
+}
+
+/** Link interno no texto cru da nota (o que vem depois de `\` não é link). */
+const RAW_LINK = /(\\?)\[([^\]\n]+)\]\(#(licao|nota):([A-Za-z0-9._-]{1,100})(?: +"([^"\n]*)")?\)/g;
+
+/**
+ * Regrava os links das notas que mudaram: o id refeito e o título com o número e o título
+ * atuais (ou um título que faltava). Um título no idioma de outra interface, com o mesmo
+ * número e título, fica como está. Só o link muda: o resto do texto, `dataEdicao` e
+ * `edicoes` continuam iguais. Sem mudança, devolve o mesmo Caderno.
+ * @param {object} notebook
+ * @param {string} [language] idioma dos títulos regravados
+ */
+export function refreshLinks(notebook, language = DEFAULT_UI_LANGUAGE) {
+  const notes = notebookNotes(notebook);
+  let changed = false;
+  const refreshed = notes.map((note) => {
+    const markdown = note.markdown.replace(
+      RAW_LINK,
+      (whole, escaped, label, destino, id, title = '') => {
+        if (escaped) return whole;
+        const resolved = resolveLink(notebook, { destino, id, titulo: title });
+        if (resolved.estado === LINK_STATES.BROKEN) return whole;
+        const read = parseLinkTitle(title);
+        const current = read?.numero === resolved.numero && read.titulo === resolved.titulo;
+        if (resolved.estado === LINK_STATES.ID && current) return whole;
+        const newTitle = current
+          ? title
+          : titleFor(destino, resolved.numero, resolved.titulo, language).replace(/"/g, "'");
+        return `[${label}](#${destino}:${resolved.id} "${newTitle}")`;
+      }
+    );
+    if (markdown === note.markdown) return note;
+    changed = true;
+    return { ...note, markdown };
+  });
+  return changed ? { ...notebook, notas: refreshed } : notebook;
+}

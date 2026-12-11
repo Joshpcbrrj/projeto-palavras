@@ -6,6 +6,8 @@
 
 > **Ajustes do planejamento 04 (10/12/2026):** Levar ao formato final os campos das etapas E01 a E03 com os nomes em inglês da proposta v2 do `PLANO-EVOLUCAO.md` (`type`, `review`, `study`, `tags`, `fields`, `notesEnabled`, `notes`), com valor explícito na v2. A conversão da v1 (Prompt 65) converte também o JSON dentro do PDF e do EPUB completos e os pacotes v3 dentro das lições; dizer quais entradas v1 são aceitas. Acrescentar, conforme a seção 5 de `prompts/planejamento/saidas/03-arquitetura.md`: o slogan e a descrição seguindo a Decisão 50; o script inline do `index.html` (prefixo dos caches) e o hash da CSP; os ícones e as cores do `manifest.json` e do `theme-color` (paleta do plano); o prefixo `ap:` e a URI do OPF do EPUB; a tag ID3 do MP3; o nome dos arquivos baixados; o registro do service worker antigo, se o endereço mudar; e o que o rodapé mostra ("v4.0.0", Decisão 52). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da E02 (11/12/2026, Decisão 65):** Na v2, o Caderno pode ter só notas, sem nenhuma lição: o validador aceita zero lições quando há pelo menos uma nota (e continua recusando o Caderno sem lições e sem notas), o Caderno pode ser criado pela primeira nota, e o painel, o PDF e o EPUB de um Caderno sem lições ficam sem a parte de revisão (Decisão 53c). A posição das notas entre as lições (E04, `depoisDaLicao`) entra no formato final com o nome em inglês. Vale sobre o texto abaixo até a revisão deste prompt.
+
 ```txt
 Escopo: nome do app, marcadores e campos dos formatos e Caderno v2. Os identificadores do código já estão em inglês desde o Prompt 16. Fica para depois: remover a leitura antiga (Prompt 47, no mesmo lançamento) e a documentação técnica (48 e 49).
 

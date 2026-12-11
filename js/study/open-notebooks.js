@@ -14,6 +14,7 @@
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
 
+import { refreshLinks } from './internal-links.js';
 import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
 import {
@@ -151,20 +152,27 @@ export function openNotebookSummary(notebook, { hoje: today = new Date() } = {})
  * de novo, com o mesmo momento.
  * @param {Map<string, object>} moments versões já preparadas, por id do Caderno
  * @param {{id: string, caderno: object}} openEntry
- * @param {{hoje?: Date}} [options] momento do primeiro download
+ * Os links das notas refeitos pelo número e pelo título (E02) saem regravados com o id, e a
+ * mudança conta como versão nova.
+ * @param {{hoje?: Date, idioma?: string}} [options] momento do primeiro download; idioma dos
+ *   títulos dos links regravados
  * @returns {{moments: Map<string, object>, versao: {hoje: Date, origin: object, caderno: object},
  *   fresh: boolean}} `fresh`: a versão acabou de ser preparada
  */
-export function downloadVersion(moments, openEntry, { hoje: today = new Date() } = {}) {
+export function downloadVersion(
+  moments,
+  openEntry,
+  { hoje: today = new Date(), idioma: language } = {}
+) {
   const previous = moments.get(openEntry.id);
   if (previous?.origin === openEntry.caderno) return { moments, versao: previous, fresh: false };
   const moment = previous?.hoje || today;
   // Caderno revisado em memória: a versão nova sai uma vez, a partir da versão do Caderno
   // antes da primeira revisão (`newNotebookVersion`, Prompt 20). A edição já soma na própria
   // operação (Prompt 13).
-  const notebook = openEntry.origin
-    ? newNotebookVersion(openEntry.caderno, openEntry.origin, { hoje: moment })
-    : openEntry.caderno;
+  const refreshed = refreshLinks(openEntry.caderno, language);
+  const origin = openEntry.origin ?? (refreshed === openEntry.caderno ? null : openEntry.caderno);
+  const notebook = origin ? newNotebookVersion(refreshed, origin, { hoje: moment }) : refreshed;
   const version = {
     hoje: moment,
     origin: openEntry.caderno,

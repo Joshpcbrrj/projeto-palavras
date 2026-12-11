@@ -1723,3 +1723,94 @@
 .manage__sections {
   margin-bottom: 0.5rem;
 }
+
+/* Notas pessoais do Caderno (E02): lista, barra de formatação, editor e visualização. */
+.notebook-notes__actions {
+  align-items: center;
+  margin-top: 0.5rem;
+}
+.notebook-notes__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding-left: 0;
+  list-style: none;
+}
+.notebook-notes__item {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+.notebook-notes__title {
+  margin: 0 0 0.2rem;
+}
+.notes-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+  margin: 0.5rem 0;
+  padding: 0.35rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+.notes-toolbar__link .input {
+  max-width: 16rem;
+  padding: 0.3rem 0.5rem;
+}
+.notes-editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.notes-editor__text textarea {
+  min-height: 18rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.notes-editor__modes {
+  display: none;
+}
+.note-preview {
+  min-height: 18rem;
+  max-height: 28rem;
+  overflow: auto;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--fundo-app);
+  color: var(--texto);
+}
+.note-preview a {
+  color: var(--primaria-texto);
+}
+.note-preview .tarefas {
+  padding-left: 0.4rem;
+  list-style: none;
+}
+.note-link--broken {
+  text-decoration: line-through dotted;
+  color: var(--perigo-texto);
+}
+@media (max-width: 760px) {
+  .notes-editor {
+    grid-template-columns: 1fr;
+  }
+  .notes-editor__modes {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .notes-editor__modes [aria-pressed='true'] {
+    background: var(--primaria-suave);
+    color: var(--primaria-texto);
+  }
+  .notes-editor .notes-editor__preview {
+    display: none;
+  }
+  .notes-editor--view .notes-editor__preview {
+    display: block;
+  }
+  .notes-editor--view .notes-editor__text {
+    display: none;
+  }
+}
