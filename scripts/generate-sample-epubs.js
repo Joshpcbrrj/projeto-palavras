@@ -56,17 +56,31 @@ function materials(uiLanguage) {
   }));
 }
 
-/** Caderno com uma lição de cada modo, ou com `extras` lições de palavras a mais. */
+/**
+ * Caderno com uma lição de cada modo e duas que repetem itens das primeiras (palavras
+ * repetidas, P5f: aviso e link para o capítulo da lição de origem), ou com `extras` lições
+ * de palavras a mais, cada uma repetindo "ticket".
+ */
 function notebook({ extras = 0 } = {}) {
   const meta = { titulo: 'Inglês para viagem', idioma: 'en-US', criador: 'Ana' };
   const lessons = [WORDS, SENTENCES, TEXT].map(({ titulo: title, ...content }) => ({
     titulo: title,
     conteudo: content,
   }));
+  lessons.push(
+    {
+      titulo: 'De novo na estação',
+      conteudo: { tipo: TYPES.WORDS, idioma: 'en-GB', itens: ['Ticket', 'bus'] },
+    },
+    {
+      titulo: 'De novo no hotel',
+      conteudo: { tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Good morning.', 'Thanks.'] },
+    }
+  );
   for (let i = 1; i <= extras; i++) {
     lessons.push({
       titulo: `Revisão ${i}`,
-      conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: [`word${i}`, `term${i}`] },
+      conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: [`word${i}`, 'ticket'] },
     });
   }
   let result = createNotebook(meta, lessons[0], { hoje: new Date(2026, 11, 1) });
@@ -93,7 +107,7 @@ const examples = [
     modo: NOTEBOOK_MODES.LIGHT,
     idiomaInterface: 'ru-RU',
   }),
-  await notebookEpub('caderno-60-licoes.epub', notebook({ extras: 57 }), {
+  await notebookEpub('caderno-60-licoes.epub', notebook({ extras: 55 }), {
     modo: NOTEBOOK_MODES.FULL,
   }),
 ];

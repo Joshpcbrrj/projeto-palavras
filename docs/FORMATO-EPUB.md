@@ -102,7 +102,7 @@ O capítulo do material tem as mesmas partes do PDF, na mesma ordem:
 - **Cabeçalho:** título, linha "TIPO · Idioma" e a faixa "Gerado em · Conteúdo · Revisar em".
 - **Legenda** dos destaques "Revisar", quando houver.
 - **Texto:** parágrafos, com títulos de seção (`looksLikeTitle`, a mesma regra do PDF) em `<h2>` e trechos marcados destacados com a etiqueta "REVISAR". Com tradução alinhada, cada trecho aparece seguido da tradução, como no PDF bilíngue.
-- **Frases e palavras:** lista numerada na ordem original, com contexto, significado, nota, última revisão e nível. Itens fracos ou vencidos ficam destacados e os favoritos aparecem numa seção própria.
+- **Frases e palavras:** lista numerada na ordem original, com contexto, significado, nota, última revisão e nível. Itens fracos ou vencidos ficam destacados e os favoritos aparecem numa seção própria. No EPUB do Caderno, o item já estudado numa lição mais antiga (P5f) leva `class="repetida"` e, por último, o aviso `<p class="detalhe repetida"><a href="sessao-N.xhtml">Palavra já estudada na Lição N</a></p>`, com o link para o capítulo da lição de origem (ver `FORMATO-CADERNO.md`).
 - **Fonte** com link, **checklist** de estudo, **dica** de reabertura ("…selecione este EPUB.") e **rodapé** com o app e a versão.
 - **Tradução (opcional):** capítulo à parte, com título "Tradução (Idioma)", uma descrição e a lista ou os parágrafos traduzidos ("—" para item sem tradução).
 

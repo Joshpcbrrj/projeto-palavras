@@ -5,8 +5,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.26.0] - 2026-12-10
+
+### Adicionado
+
+- Palavras repetidas entre lições do Caderno (Prompt 14, P5f, Decisões 19 e 22): a palavra ou a frase que já está numa lição mais antiga do mesmo modo ganha outra cor, o aviso escrito "Palavra já estudada na Lição X" ("Frase já estudada…") e um link para essa lição. No app, a marca aparece na lista de lições dos "Cadernos abertos" e da versão nova (o aviso leva à lição de origem na própria lista) e no diálogo "Editar"; ao incrementar, a versão nova avisa "N palavras desta lição já foram estudadas em outras lições", com cada item e a lição dele. No PDF, o aviso é um link interno para a página da lição de origem; no EPUB, um link para o capítulo dela. Nenhuma palavra é retirada, a lição entra inteira e o formato do Caderno não muda: a marca é calculada na hora (`js/study/notebook-repeated.js`). Texto fica de fora, e variantes do mesmo idioma (en-US e en-GB) contam juntas. Textos novos nos 8 idiomas.
+
+### Alterado
+
+- PDF do Caderno: uma lição de Palavras com itens repetidos sai em lista (com o aviso abaixo de cada item), não em grade. EPUB do Caderno: duas regras novas no `estilo.css` (`li.repetida` e `p.repetida`). O marcador e a cópia do JSON não mudam, e a recuperação do JSON (Prompt 11) ignora o aviso.
+- EPUBs de exemplo do EPUBCheck: o Caderno de exemplo tem lições com palavras e frases repetidas.
+
 ### Documentação
 
+- `docs/FORMATO-CADERNO.md` (seção "Palavras repetidas entre lições"), `docs/FORMATO-EPUB.md` e `docs/ARQUITETURA.md`. `PLANO-DE-MELHORIAS.md`: P5f, P5h e P5 concluídos.
+- Prompts feitos (14 a 18) movidos para `prompts/feitos/`, com os links atualizados. A regra passa a valer para todo prompt: o PR que o executa marca "Feito" e move o arquivo (`prompts/README.md`, passo 4 e contrato, item 8, e `CLAUDE.md`).
 - `prompts/README.md` (contrato, item 3) e o ciclo 05 do planejamento: os prompts antigos passam a usar os nomes em inglês quando forem revisados, sem PR só para isso. O item 6 do contrato cita `APP_FILES`.
 
 ## [3.25.5] - 2026-12-10

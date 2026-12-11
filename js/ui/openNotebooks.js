@@ -33,7 +33,7 @@ import {
   openNotebookSummary,
   downloadVersion,
 } from '../study/open-notebooks.js';
-import { CREATE_NOTEBOOK_TEXTS, lessonListHtml } from './notebookActions.js';
+import { CREATE_NOTEBOOK_TEXTS, goToLesson, lessonListHtml } from './notebookActions.js';
 import {
   updateDownloadPanel,
   downloadFromPanel,
@@ -457,6 +457,10 @@ export function notebookClick(button, onChange) {
         onChange();
       },
     });
+    return true;
+  }
+  if (button.dataset.gotoLesson !== undefined) {
+    goToLesson(button);
     return true;
   }
   if (button.dataset.recoverNotebook !== undefined) {

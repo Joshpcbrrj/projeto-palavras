@@ -1,13 +1,13 @@
 # Prompts do SkillHNotes
 
-Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; o número é a ordem de execução. Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48): cada um é uma etapa pequena da nova visão, escrita pelo planejamento 04 ou por um ciclo 05, e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Eles não têm número da fila: a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (0 a 13) ficam em [feitos/](feitos/), como foram executados.
+Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; o número é a ordem de execução. Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48): cada um é uma etapa pequena da nova visão, escrita pelo planejamento 04 ou por um ciclo 05, e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Eles não têm número da fila: a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (numerados e da série E) ficam em [feitos/](feitos/), como foram executados: o PR de cada prompt marca a caixa "Feito" e move o arquivo para lá (contrato, item 8).
 
 ## Como executar, passo a passo
 
 1. Atualizar a `main` local (`git checkout main` e `git pull`) e conferir que `npm run check` passa.
 2. Abrir o Claude Code na raiz do repositório e pedir: `Execute o prompt prompts/NN-nome.md`.
 3. A IA lê este README (contrato abaixo), o `CLAUDE.md` e o prompt, faz o levantamento e apresenta um plano. Aprovar ou ajustar.
-4. A IA implementa, roda `npm run check`, marca `- [x] Feito` no próprio arquivo do prompt e abre o PR (com sua autorização para o push).
+4. A IA implementa, roda `npm run check`, marca `- [x] Feito` no próprio arquivo do prompt, move o arquivo para [feitos/](feitos/) (com o link da lista "Ordem" e as outras referências atualizadas) e abre o PR (com sua autorização para o push).
 5. Revisar o PR, esperar a CI e mesclar. Depois, marcar a caixa do prompt na lista de conferência do Notion.
 6. Passar para o próximo número. Não pular prompts.
 
@@ -22,7 +22,7 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 5. **Escopo:** fazer só o que o prompt pede. Nada de uma rodada antes de a anterior fechar (extensões a partir do 56, aprendizagem a partir do 64; exceção: o Prompt 65, no Bloco D). Melhorias fora do escopo vão para o relatório.
 6. **Regras de todo PR** (`CLAUDE.md`): branch nova a partir da `main` (exceção: 46 e 47, contra `release/4.0.0`); versão nova em `package.json`, `package-lock.json`, `js/config.js` e `sw.js`, com entrada no CHANGELOG, quando o PR muda um arquivo publicado do app (PR só de documentação escreve na seção "Não lançado", Decisão 62); arquivos novos de `js/` e `css/` em `APP_FILES`; textos novos nos 8 idiomas, com teste; PDF e EPUB juntos; CSP atualizada quando mudar CDN, API ou script; documentação técnica e formato atualizados; nada de telemetria nem de dados guardados no site; a promessa de uso sem rede só a partir do Prompt 54 (Decisão 54).
 7. **Testes:** os dois lados de cada condição; a cobertura não cai; fluxo novo de tela ganha teste de ponta a ponta a partir do Prompt 18. Defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
-8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
+8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada e o arquivo foi movido para `prompts/feitos/` no mesmo PR, com os links que apontavam para ele (lista "Ordem", `DECISOES.md`, planejamento e outros prompts) atualizados; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números), pendências, decisões, riscos e o que o próximo prompt precisa saber.
 
 ## Ordem
@@ -35,15 +35,15 @@ A ordem é a posição na lista, em blocos (Decisão 49); os números são manti
 
 O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para depois do 16, se o dono do projeto decidir; até lá, fica no Bloco G.
 
-- [x] [15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3](15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md)
-- [x] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
-- [x] [17 — CI: segurança e cobertura de cada PR](17-ci-seguranca-e-cobertura-de-cada-pr.md)
-- [x] [18 — CI: testes em navegador real e validação dos arquivos](18-ci-testes-em-navegador-real-e-validacao.md)
-- [x] [16 — Identificadores do código em inglês (sem mudar os formatos)](16-identificadores-do-codigo-em-ingles.md)
+- [x] [15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3](feitos/15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md)
+- [x] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](feitos/15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
+- [x] [17 — CI: segurança e cobertura de cada PR](feitos/17-ci-seguranca-e-cobertura-de-cada-pr.md)
+- [x] [18 — CI: testes em navegador real e validação dos arquivos](feitos/18-ci-testes-em-navegador-real-e-validacao.md)
+- [x] [16 — Identificadores do código em inglês (sem mudar os formatos)](feitos/16-identificadores-do-codigo-em-ingles.md)
 
 ### Bloco B: Caderno e nova visão
 
-- [ ] [14 — Palavras repetidas entre lições do Caderno](14-palavras-repetidas-entre-licoes-do-caderno.md)
+- [x] [14 — Palavras repetidas entre lições do Caderno](feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)
 - [ ] [19 — Verificar se há voz instalada para o idioma do material](19-verificar-se-ha-voz-instalada.md)
 - [ ] [E01 — Modo de revisão do Caderno e "Estudar esta lição"](E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md)
 - [ ] [20 — Revisão do Caderno: regras e funções puras](20-revisao-do-caderno-regras-e-funcoes-puras.md)

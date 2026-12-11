@@ -28,6 +28,8 @@ export const COLOR = {
   background: [248, 250, 252],
   revisar: [194, 65, 12],
   reviewBackground: [255, 237, 213],
+  // Item já estudado numa lição anterior do Caderno (P5f): a cor vem com o aviso em texto.
+  repetida: [15, 118, 110],
   white: [255, 255, 255],
 };
 
@@ -82,6 +84,31 @@ export class Writer {
     this.doc = doc;
     this.rasterize = rasterize;
     this.y = MARGIN;
+    /**
+     * Links internos que só podem ser criados depois (P5f): o aviso de um item repetido
+     * aponta para a lição de origem, que pode ainda não ter página.
+     * @type {{page: number, x: number, y: number, width: number, height: number, destino: string}[]}
+     */
+    this.links = [];
+  }
+
+  /** Desenha os detalhes de um item e guarda a posição dos que levam link. */
+  drawDetails(details, x, y) {
+    let detailY = y;
+    for (const block of details) {
+      block.draw(x, detailY);
+      if (block.link) {
+        this.links.push({
+          page: this.doc.getCurrentPageInfo().pageNumber,
+          x,
+          y: detailY,
+          width: block.width,
+          height: block.height,
+          destino: block.link,
+        });
+      }
+      detailY += block.height + 1;
+    }
   }
 
   get limit() {
@@ -207,6 +234,7 @@ function itemDetails(esc, index, metadata, width, pkg) {
     significados: meanings = [],
     notas: notes = [],
     progresso: progress = [],
+    repetidos: repeated = [],
   } = metadata;
   const lines = [
     contexts[index] ? `${label('Contexto', pkg)}: ${contexts[index]}` : '',
@@ -234,7 +262,7 @@ function itemDetails(esc, index, metadata, width, pkg) {
         .join(' · ')
     );
   }
-  return lines.filter(Boolean).map((line) =>
+  const blocks = lines.filter(Boolean).map((line) =>
     esc.block(line, {
       size: 9,
       bold: line.startsWith(
@@ -249,11 +277,23 @@ function itemDetails(esc, index, metadata, width, pkg) {
       lineHeight: 1.3,
     })
   );
+  // Aviso do item repetido (P5f), em texto além da cor, com link para a lição de origem.
+  if (repeated[index]) {
+    const notice = esc.block(repeated[index].aviso, {
+      size: 9,
+      bold: true,
+      color: COLOR.repetida,
+      width,
+      lineHeight: 1.3,
+    });
+    blocks.push({ ...notice, link: repeated[index].origem.id });
+  }
+  return blocks;
 }
 
 function drawWords(esc, items, metadata = {}, pkg) {
-  const hasDetails = ['contextos', 'significados', 'notas', 'progresso'].some((field) =>
-    metadata[field]?.some(Boolean)
+  const hasDetails = ['contextos', 'significados', 'notas', 'progresso', 'repetidos'].some(
+    (field) => metadata[field]?.some(Boolean)
   );
   if (hasDetails) {
     const { doc } = esc;
@@ -262,6 +302,7 @@ function drawWords(esc, items, metadata = {}, pkg) {
       const word = esc.block(item, {
         size: 11.5,
         bold: true,
+        color: metadata.repetidos?.[i] ? COLOR.repetida : COLOR.texto,
         width: textWidth,
         lineHeight: 1.25,
       });
@@ -275,11 +316,7 @@ function drawWords(esc, items, metadata = {}, pkg) {
       esc.fonte({ size: 9, bold: true, color: COLOR.primary });
       doc.text(`${i + 1}.`, MARGIN + 7, esc.y + 0.4, { baseline: 'top' });
       word.draw(MARGIN + 12, esc.y);
-      let detailY = esc.y + word.height + 1.5;
-      details.forEach((block) => {
-        block.draw(MARGIN + 12, detailY);
-        detailY += block.height + 1;
-      });
+      esc.drawDetails(details, MARGIN + 12, esc.y + word.height + 1.5);
       esc.y += height + 1.5;
     });
     return;
@@ -315,7 +352,12 @@ function drawWords(esc, items, metadata = {}, pkg) {
 function drawSentences(esc, items, metadata = {}, pkg) {
   const { doc } = esc;
   items.forEach((item, i) => {
-    const block = esc.block(item, { size: 12, width: CONTENT_WIDTH - 12, lineHeight: 1.4 });
+    const block = esc.block(item, {
+      size: 12,
+      color: metadata.repetidos?.[i] ? COLOR.repetida : COLOR.texto,
+      width: CONTENT_WIDTH - 12,
+      lineHeight: 1.4,
+    });
     const details = itemDetails(esc, i, metadata, CONTENT_WIDTH - 12, pkg);
     const detailsHeight = details.reduce((height, detail) => height + detail.height + 1, 0);
     const height = block.height + detailsHeight + 5;
@@ -329,11 +371,7 @@ function drawSentences(esc, items, metadata = {}, pkg) {
       align: 'center',
     });
     block.draw(MARGIN + 11, esc.y);
-    let detailY = esc.y + block.height + 1.5;
-    details.forEach((detail) => {
-      detail.draw(MARGIN + 11, detailY);
-      detailY += detail.height + 1;
-    });
+    esc.drawDetails(details, MARGIN + 11, esc.y + block.height + 1.5);
     esc.y += height;
     if (i < items.length - 1) {
       doc.setDrawColor(...COLOR.linha);
@@ -698,6 +736,8 @@ export function drawMaterial(esc, pkg) {
     significados: pkg.significados || [],
     notas: pkg.notas || [],
     progresso: pkg.progresso || [],
+    // Só no Caderno (P5f): o aviso de cada item repetido, montado em `buildNotebookContent`.
+    repetidos: pkg.repetidos || [],
   };
   const hasReview =
     metadata.progresso.some((item) => item?.nivel === 'fraca') ||

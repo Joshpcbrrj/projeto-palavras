@@ -24,7 +24,7 @@ Critérios do prompt, nesta ordem: dependência, tamanho, aprendizado e valor pa
 - **E01 sem controles para mudar os campos** (Decisão 53e): só mostra o modo e a marca "Fora do estudo" no app, no PDF e no EPUB (princípio 2). A escolha do modo ao criar fica na E03; trocar o modo e marcar a lição, no Gerenciar (24 a 26).
 - **Cifra fora da E03**, para ela caber num PR: o tipo `cifra` com o bloco de largura fixa vai para o horizonte. A E03 também deixa fora o tipo Discografia, que só aparece quando a estrutura dele existir (Decisão 56).
 - **E02 com links só a partir das notas**: as lições não têm texto em Markdown. Links a partir das lições e links externos clicáveis ficam como pergunta para um ciclo 05.
-- **Prompt 15 dividido aqui** (Decisão 49): [15 (1/2)](../../15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md) com i18n, diálogos e o aviso dos arquivos avulsos da versão 3 (Decisão 51); [15 (2/2)](../../15-base-de-qualidade-2-2-logica-cobertura-e-husky.md) com a lógica fora das telas, a cobertura e o Husky. O texto antigo foi distribuído entre as duas partes, sem conteúdo novo além do aviso ajustado à Decisão 51.
+- **Prompt 15 dividido aqui** (Decisão 49): [15 (1/2)](../../feitos/15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md) com i18n, diálogos e o aviso dos arquivos avulsos da versão 3 (Decisão 51); [15 (2/2)](../../feitos/15-base-de-qualidade-2-2-logica-cobertura-e-husky.md) com a lógica fora das telas, a cobertura e o Husky. O texto antigo foi distribuído entre as duas partes, sem conteúdo novo além do aviso ajustado à Decisão 51.
 
 ## 4. Mudanças na fila
 
