@@ -430,6 +430,12 @@ export function generateNotebookDocument(
   }
 
   const startOf = new Map(pages.map((p) => [p.id, p.inicio]));
+  // Avisos das palavras repetidas (P5f): a lição de origem pode vir depois, então o link
+  // é criado agora, quando todas as lições já têm página, como no sumário.
+  for (const link of esc.links) {
+    doc.setPage(link.page);
+    doc.link(link.x, link.y, link.width, link.height, { pageNumber: startOf.get(link.destino) });
+  }
   drawToc(esc, tocPages, firstTocPage, startOf, ref);
   drawFooters(esc, today, ref);
 

@@ -973,4 +973,13 @@ export default {
   'Esta edição não vale para o modo da lição.': '这项修改不适用于本课的模式。',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     '请为每个新片段写一条翻译：共 {n} 条，每行一条。',
+  // Palavras repetidas entre lições (Prompt 14).
+  'Palavra já estudada na Lição {n}': '已在第 {n} 课学过的单词',
+  'Frase já estudada na Lição {n}': '已在第 {n} 课学过的句子',
+  '1 palavra desta lição já foi estudada em outra lição.': '本课有 1 个单词已在其他课中学过。',
+  '{n} palavras desta lição já foram estudadas em outras lições.':
+    '本课有 {n} 个单词已在其他课中学过。',
+  '1 frase desta lição já foi estudada em outra lição.': '本课有 1 个句子已在其他课中学过。',
+  '{n} frases desta lição já foram estudadas em outras lições.':
+    '本课有 {n} 个句子已在其他课中学过。',
 };

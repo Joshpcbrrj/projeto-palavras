@@ -16,6 +16,7 @@ import { html } from '../core/dom.js';
 import { EDIT_MESSAGES, editLesson, filledLines, newPassages } from '../study/notebook-edit.js';
 import { STUDY_EVENTS } from '../study/notebook-study.js';
 import { selectableVariants } from '../study/notebook-material.js';
+import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
 import {
   CREATE_NOTEBOOK_TEXTS,
   variantSelectHtml,
@@ -57,15 +58,31 @@ const LISTS = Object.freeze({ significado: 'significados', nota: 'notas', contex
 
 const originalValue = (content, field, index) => content[LISTS[field]]?.[index] ?? '';
 
-/** Itens da lição, com os campos editáveis e a caixa "Remover". */
-function itemsEditHtml(content) {
+/**
+ * Itens da lição, com os campos editáveis e a caixa "Remover". O item já estudado numa
+ * lição anterior (P5f) leva outra cor e o aviso escrito, traduzido pela tela.
+ * @param {object} content pacote da lição
+ * @param {Map<number, {numero: number}>} repeated índice do item → lição de origem
+ */
+function itemsEditHtml(content, repeated) {
   const t = EDIT_LESSON_TEXTS;
   const fields = ['significado', 'nota', ...(content.tipo === TYPES.WORDS ? ['contexto'] : [])];
+  const notice = (index) =>
+    repeated.has(index)
+      ? html`<p class="notebook-repeated__notice" data-repeated-notice>
+          <span aria-hidden="true">↺</span>
+          ${repeatedNotice(content.tipo, repeated.get(index).numero, 'pt-BR')}
+        </p>`
+      : '';
   return html`<p class="field__label">${t.itens}</p>
     <ol class="lesson-items" data-lesson-items>
       ${content.itens.map(
-        (item, index) => html`<li class="lesson-item" data-lesson-item="${index}">
+        (item, index) => html`<li
+          class="lesson-item${repeated.has(index) ? ' lesson-item--repeated' : ''}"
+          data-lesson-item="${index}"
+        >
           <span class="lesson-item__text" data-i18n-ignore>${item}</span>
+          ${notice(index)}
           ${fields.map(
             (field) => html`<label class="field">
               <span class="field__label">${t[field]}</span>
@@ -197,7 +214,18 @@ export function openEditLesson(
           ? html`<p class="field__help">${t.variantHelp}</p>`
           : ''
       }
-      ${content.tipo === TYPES.TEXT ? textEditHtml(content) : itemsEditHtml(content)}
+      ${
+        content.tipo === TYPES.TEXT
+          ? textEditHtml(content)
+          : itemsEditHtml(
+              content,
+              new Map(
+                repeatedWords(notebook)
+                  .get(lessonId)
+                  .map(({ indice, origem }) => [indice, origem])
+              )
+            )
+      }
       <p class="field__help">${t.reviewHelp}</p>
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">

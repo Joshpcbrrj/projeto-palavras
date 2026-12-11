@@ -156,13 +156,24 @@ function itemDetails(pkg, index) {
       .join(' · ');
     if (summary) parts.push(html`<p class="detalhe">${summary}</p>`);
   }
+  // Só no Caderno (P5f): o aviso do item repetido, com link para o capítulo da origem.
+  const repeated = pkg.repetidos?.[index];
+  if (repeated) {
+    parts.push(
+      html`<p class="detalhe repetida"><a href="${repeated.href}">${repeated.aviso}</a></p>`
+    );
+  }
   return parts;
 }
 
 function itemList(pkg, items, { details = true } = {}) {
   const lines = items.map((item, i) => {
-    const weak = details && pkg.progresso?.[i]?.nivel === 'fraca';
-    return html`<li${weak ? html` class="revisar"` : ''}><p class="item">${item || '—'}</p>${details ? itemDetails(pkg, i) : ''}</li>
+    const classes = details
+      ? [pkg.progresso?.[i]?.nivel === 'fraca' && 'revisar', pkg.repetidos?.[i] && 'repetida']
+          .filter(Boolean)
+          .join(' ')
+      : '';
+    return html`<li${classes ? html` class="${classes}"` : ''}><p class="item">${item || '—'}</p>${details ? itemDetails(pkg, i) : ''}</li>
 `;
   });
   return html`<ol class="itens ${pkg.tipo}">

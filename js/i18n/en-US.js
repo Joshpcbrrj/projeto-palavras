@@ -1030,4 +1030,15 @@ export default {
   'Esta edição não vale para o modo da lição.': "This change does not apply to the lesson's mode.",
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     'Write a translation for each new passage: {n} in total, one per line.',
+  // Palavras repetidas entre lições (Prompt 14).
+  'Palavra já estudada na Lição {n}': 'Word already studied in Lesson {n}',
+  'Frase já estudada na Lição {n}': 'Sentence already studied in Lesson {n}',
+  '1 palavra desta lição já foi estudada em outra lição.':
+    '1 word in this lesson was already studied in another lesson.',
+  '{n} palavras desta lição já foram estudadas em outras lições.':
+    '{n} words in this lesson were already studied in other lessons.',
+  '1 frase desta lição já foi estudada em outra lição.':
+    '1 sentence in this lesson was already studied in another lesson.',
+  '{n} frases desta lição já foram estudadas em outras lições.':
+    '{n} sentences in this lesson were already studied in other lessons.',
 };

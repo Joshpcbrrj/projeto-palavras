@@ -1033,4 +1033,15 @@ export default {
   'Esta edição não vale para o modo da lição.': 'この変更はレッスンのモードには使えません。',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     '新しい部分ごとに翻訳を書いてください。全部で {n} つ、1 行に 1 つです。',
+  // Palavras repetidas entre lições (Prompt 14).
+  'Palavra já estudada na Lição {n}': 'レッスン {n} で学習済みの単語',
+  'Frase já estudada na Lição {n}': 'レッスン {n} で学習済みのフレーズ',
+  '1 palavra desta lição já foi estudada em outra lição.':
+    'このレッスンの単語 1 個は、ほかのレッスンで学習済みです。',
+  '{n} palavras desta lição já foram estudadas em outras lições.':
+    'このレッスンの単語 {n} 個は、ほかのレッスンで学習済みです。',
+  '1 frase desta lição já foi estudada em outra lição.':
+    'このレッスンのフレーズ 1 個は、ほかのレッスンで学習済みです。',
+  '{n} frases desta lição já foram estudadas em outras lições.':
+    'このレッスンのフレーズ {n} 個は、ほかのレッスンで学習済みです。',
 };

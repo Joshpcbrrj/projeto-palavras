@@ -25,6 +25,7 @@ import {
   pendingReviews,
   notebookStatus,
 } from './notebook-study.js';
+import { lessonRepeatedSummary } from './notebook-repeated.js';
 
 /** Origem dos materiais no formato atual (a mesma de `ORIGENS.PACOTE` do importador). */
 const PACKAGE_ORIGIN = 'pacote';
@@ -151,7 +152,8 @@ export function notebookErrorMessage(error, uiLanguage) {
  * Situação da versão nova, para a tela (P5g): o status do caderno e, com lições atrasadas
  * ou para hoje, o aviso "Lição nova adicionada, mas falta revisar X lições" (ou "Lição
  * editada…", com `evento: STUDY_EVENTS.licaoEditada`, Prompt 13). O mesmo `evento` vai
- * para o PDF e o EPUB, que mostram o aviso no painel de estudo.
+ * para o PDF e o EPUB, que mostram o aviso no painel de estudo. Na lição nova (a última),
+ * `repetidas` traz os itens dela já estudados em outras lições (P5f), ou null.
  */
 export function newVersionState(
   notebook,
@@ -162,6 +164,10 @@ export function newVersionState(
     pending: pendingReviews(notebook, { hoje: today }),
     aviso: pendingReviewsNotice(notebook, event, { hoje: today }),
     status: notebookStatus(notebook, { hoje: today }),
+    repetidas:
+      event === STUDY_EVENTS.licaoNova
+        ? lessonRepeatedSummary(notebook, notebook.sessoes.at(-1).id)
+        : null,
   };
 }
 

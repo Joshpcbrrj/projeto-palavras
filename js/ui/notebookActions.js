@@ -39,6 +39,7 @@ import {
   selectableVariants,
 } from '../study/notebook-material.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
+import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
 import {
   updateDownloadPanel,
   downloadFromPanel,
@@ -398,9 +399,45 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
 }
 
 /**
- * Lista das lições do Caderno, com a variante (Decisão 22) e as datas de cada uma. Com
- * `editar`, cada lição ganha o seu botão "Editar" (Prompt 13), que leva o `id` da lição e o
- * índice do Caderno na lista da tela Revisar.
+ * Itens repetidos de uma lição (P5f): o item com outra cor e o aviso "Palavra já estudada na
+ * Lição X", que é um botão para a lição de origem na mesma lista (`goToLesson`). A marca
+ * não depende só da cor: o aviso está sempre escrito.
+ */
+function repeatedListHtml(lesson, repeated, language) {
+  if (!repeated.length) return '';
+  return html`<ul class="notebook-repeated" data-repeated-items>
+    ${repeated.map(
+      ({ item, origem }) => html`<li>
+        <span class="notebook-repeated__item">${item}</span>
+        <button
+          type="button"
+          class="notebook-repeated__link"
+          data-goto-lesson="${origem.id}"
+        >
+          <span aria-hidden="true">↺</span> ${repeatedNotice(lesson.modo, origem.numero, language)}
+        </button>
+      </li>`
+    )}
+  </ul>`;
+}
+
+/**
+ * Leva à lição de origem de um item repetido, na mesma lista de lições (P5f): o foco vai
+ * para a lição, e o navegador a mostra na tela.
+ * @param {HTMLElement} link botão com `data-goto-lesson`
+ */
+export function goToLesson(link) {
+  const target = [...link.closest('[data-lesson-list]').querySelectorAll('[data-lesson]')].find(
+    (lesson) => lesson.dataset.lesson === link.dataset.gotoLesson
+  );
+  target.focus();
+}
+
+/**
+ * Lista das lições do Caderno, com a variante (Decisão 22) e as datas de cada uma, e os
+ * itens já estudados numa lição anterior (P5f), com o link para ela. Com `editar`, cada
+ * lição ganha o seu botão "Editar" (Prompt 13), que leva o `id` da lição e o índice do
+ * Caderno na lista da tela Revisar.
  * @param {object} notebook
  * @param {string} [language] idioma da interface
  * @param {{editar?: {caderno: number}}} [options]
@@ -408,10 +445,11 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
 export function lessonListHtml(notebook, language = currentLanguage(), { editar: edit } = {}) {
   const date = (label, value) =>
     `${translate(label, language)}: ${formatShortDate(value, language)}`;
+  const repeated = repeatedWords(notebook);
   return html`<ol class="notebook-lessons" data-lesson-list data-i18n-ignore>
     ${notebookLessons(notebook, language).map((lesson) => {
       const label = translate(`Lição ${lesson.number}`, language);
-      return html`<li>
+      return html`<li data-lesson="${lesson.id}" tabindex="-1">
         <strong>${label}</strong> ·
         ${translate(typeName(lesson.modo, { plural: lesson.modo !== 'texto', uppercase: true }), language)}
         · ${lesson.titulo}
@@ -421,6 +459,7 @@ export function lessonListHtml(notebook, language = currentLanguage(), { editar:
         <span class="text-soft text-small" data-lesson-dates
           >${date('Criado em', lesson.dataCriacao)} · ${date('Revisar em', lesson.dataRevisao)}</span
         >
+        ${repeatedListHtml(lesson, repeated.get(lesson.id), language)}
         ${
           edit
             ? html`<button
@@ -437,6 +476,26 @@ export function lessonListHtml(notebook, language = currentLanguage(), { editar:
       </li>`;
     })}
   </ol>`;
+}
+
+/**
+ * Aviso da lição nova ao incrementar (P5f): "N palavras desta lição já foram estudadas em
+ * outras lições", com cada item e a lição dele. A lição entra inteira.
+ */
+function repeatedSummaryHtml(summary) {
+  if (!summary) return '';
+  const language = currentLanguage();
+  return html`<div class="notebook-notice notebook-repeated-summary" data-repeated-notice role="note">
+    <p><span aria-hidden="true">↺</span> ${summary.aviso}</p>
+    <ul data-i18n-ignore>
+      ${summary.itens.map(
+        ({ item, origem }) => html`<li>
+          <span class="notebook-repeated__item">${item}</span> ·
+          ${translate(`Lição ${origem.numero}`, language)}
+        </li>`
+      )}
+    </ul>
+  </div>`;
 }
 
 /**
@@ -475,6 +534,7 @@ export function showNewVersion(
             ? html`<p class="notebook-notice" data-pending-notice role="note">⚠️ ${state.aviso}</p>`
             : ''
         }
+        ${repeatedSummaryHtml(state.repetidas)}
         <p class="field__label">${t.licoes}</p>
         ${lessonListHtml(notebook)}
         <p class="field__help">${t.downloadHelp}</p>
@@ -487,6 +547,10 @@ export function showNewVersion(
         <button type="button" class="btn btn--secondary" data-close>${t.fechar}</button>
       </div>`,
     bind(dialog) {
+      dialog.querySelector('[data-lesson-list]').addEventListener('click', (e) => {
+        const link = e.target.closest('[data-goto-lesson]');
+        if (link) goToLesson(link);
+      });
       const dashboard = dialog.querySelector('[data-notebook-download]');
       dashboard.addEventListener('change', () => updateDownloadPanel(dashboard));
       dashboard.addEventListener('click', (e) => {

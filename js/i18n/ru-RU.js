@@ -1027,4 +1027,15 @@ export default {
   'Esta edição não vale para o modo da lição.': 'Это изменение не подходит для режима урока.',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     'Напишите перевод для каждого нового фрагмента: всего {n}, по одному в строке.',
+  // Palavras repetidas entre lições (Prompt 14).
+  'Palavra já estudada na Lição {n}': 'Слово уже изучено в уроке {n}',
+  'Frase já estudada na Lição {n}': 'Фраза уже изучена в уроке {n}',
+  '1 palavra desta lição já foi estudada em outra lição.':
+    '1 слово из этого урока уже изучено в другом уроке.',
+  '{n} palavras desta lição já foram estudadas em outras lições.':
+    'Слов из этого урока, уже изученных в других уроках: {n}.',
+  '1 frase desta lição já foi estudada em outra lição.':
+    '1 фраза из этого урока уже изучена в другом уроке.',
+  '{n} frases desta lição já foram estudadas em outras lições.':
+    'Фраз из этого урока, уже изученных в других уроках: {n}.',
 };

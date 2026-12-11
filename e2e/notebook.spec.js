@@ -9,6 +9,11 @@ import {
   test,
   checkAccessibility,
 } from './support.js';
+import { TYPES } from '../js/config.js';
+import {
+  appendLessonFromMaterial,
+  createNotebookFromMaterial,
+} from '../js/study/notebook-material.js';
 
 const TITLE = 'Caderno de teste';
 
@@ -59,4 +64,49 @@ test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page 
   expect(JSON.stringify(edited)).toContain('bread');
   // O arquivo enviado nunca é alterado: o original continua na versão 1.
   expect(JSON.stringify(notebook)).not.toContain('bread');
+});
+
+test('palavras repetidas: a marca, o link para a lição de origem e o "Editar"', async ({
+  page,
+}) => {
+  // Caderno montado com as funções do app: "water" está nas lições 1 e 3.
+  let notebook = createNotebookFromMaterial(
+    { tipo: TYPES.WORDS, titulo: 'Cozinha', idioma: 'en-US', itens: ['water', 'bread'] },
+    { titulo: TITLE, hoje: new Date(2026, 11, 1, 9, 0) }
+  );
+  for (const [title, items, day] of [
+    ['Frutas', ['apple'], 2],
+    ['Mercado', ['milk', 'Water'], 3],
+  ]) {
+    notebook = appendLessonFromMaterial(
+      notebook,
+      { tipo: TYPES.WORDS, titulo: title, idioma: 'en-GB', itens: items },
+      { hoje: new Date(2026, 11, day, 9, 0) }
+    );
+  }
+
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', {
+    nome: 'caderno.json',
+    bytes: Buffer.from(JSON.stringify(notebook)),
+  });
+  const openEntry = page.locator('li.material--notebook').filter({ hasText: TITLE });
+  await openEntry.getByText('Lições (3)').click();
+  const link = openEntry.getByRole('button', { name: 'Palavra já estudada na Lição 1' });
+  await expect(link).toHaveCount(1);
+  await expect(openEntry.locator('.notebook-repeated__item')).toHaveText('Water');
+  await checkAccessibility(page, 'Caderno aberto com palavras repetidas');
+  await link.click();
+  await expect(openEntry.locator('[data-lesson]').first()).toBeFocused();
+
+  await openEntry
+    .getByRole('button', { name: /Editar/ })
+    .last()
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('li.lesson-item--repeated')).toHaveCount(1);
+  await expect(dialog.locator('li.lesson-item--repeated')).toContainText(
+    'Palavra já estudada na Lição 1'
+  );
+  await checkAccessibility(page, 'Editar lição com palavras repetidas');
 });

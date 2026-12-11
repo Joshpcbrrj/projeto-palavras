@@ -12,6 +12,7 @@ import { fileTimestamp, formatShortDate, formatLongDate, parseDate, slug } from 
 import { translate } from '../services/i18n.js';
 import { NOTEBOOK_MESSAGES, validateNotebook } from './notebook.js';
 import { NOTEBOOK_MODES, notebookIdentification, identificationText } from './notebook-copy.js';
+import { repeatedNotice, repeatedWords } from './notebook-repeated.js';
 import {
   REVIEW_MARKS,
   pendingReviewsNotice,
@@ -283,6 +284,24 @@ export function buildDashboard(
 }
 
 /**
+ * Palavras repetidas da lição (P5f), na ordem dos itens: `null` ou o aviso já traduzido e a
+ * lição de origem. Só existe no pacote de desenho do PDF e do EPUB, nunca no JSON; lição
+ * sem repetidas não ganha o campo.
+ */
+function repeatedField(session, list, uiLanguage) {
+  if (!list.length) return {};
+  const byIndex = new Map(list.map((entry) => [entry.indice, entry.origem]));
+  return {
+    repetidos: session.conteudo.itens.map((_, index) => {
+      const origin = byIndex.get(index);
+      return origin
+        ? { aviso: repeatedNotice(session.modo, origin.numero, uiLanguage), origem: origin }
+        : null;
+    }),
+  };
+}
+
+/**
  * Dados prontos para desenhar o Caderno.
  * @param {object} notebook Caderno (validado aqui)
  * @param {object} [options]
@@ -314,6 +333,7 @@ export function buildNotebookContent(
   const valid = validateNotebook(notebook);
   const t = (text) => translate(text, uiLanguage);
   const marks = reviewMarks(valid, { hoje: today });
+  const repeated = repeatedWords(valid);
   return {
     caderno: valid,
     titulo: valid.titulo,
@@ -352,7 +372,11 @@ export function buildNotebookContent(
       totalSteps: REVIEW_STEPS.length,
       intervaloDias: REVIEW_STEPS[session.etapaRevisao],
       // Os rótulos do material seguem o idioma escolhido para o Caderno.
-      pacote: { ...session.conteudo, idiomaInterface: uiLanguage },
+      pacote: {
+        ...session.conteudo,
+        idiomaInterface: uiLanguage,
+        ...repeatedField(session, repeated.get(session.id), uiLanguage),
+      },
     })),
   };
 }

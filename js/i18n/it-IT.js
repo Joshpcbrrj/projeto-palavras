@@ -1039,4 +1039,15 @@ export default {
     'Questa modifica non vale per la modalità della lezione.',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     'Scrivi una traduzione per ogni nuovo passaggio: {n} in tutto, una per riga.',
+  // Palavras repetidas entre lições (Prompt 14).
+  'Palavra já estudada na Lição {n}': 'Parola già studiata nella Lezione {n}',
+  'Frase já estudada na Lição {n}': 'Frase già studiata nella Lezione {n}',
+  '1 palavra desta lição já foi estudada em outra lição.':
+    '1 parola di questa lezione è già stata studiata in un’altra lezione.',
+  '{n} palavras desta lição já foram estudadas em outras lições.':
+    '{n} parole di questa lezione sono già state studiate in altre lezioni.',
+  '1 frase desta lição já foi estudada em outra lição.':
+    '1 frase di questa lezione è già stata studiata in un’altra lezione.',
+  '{n} frases desta lição já foram estudadas em outras lições.':
+    '{n} frasi di questa lezione sono già state studiate in altre lezioni.',
 };

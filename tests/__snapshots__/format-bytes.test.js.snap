@@ -973,6 +973,8 @@ table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
 .painel h2 { color: #6d28d9; font-size: 0.9em; letter-spacing: 0.05em; margin: 1.2em 0 0.4em; }
 .painel ul { list-style: none; padding-left: 0; margin: 0; }
 .painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; overflow-wrap: break-word; }
+li.repetida .item, p.repetida, p.repetida a { color: #0f766e; }
+p.repetida { font-weight: bold; }
 ",
   "OEBPS/nav.xhtml": "<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>

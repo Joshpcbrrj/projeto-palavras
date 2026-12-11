@@ -1332,6 +1332,66 @@
   margin-top: 0.25rem;
 }
 
+/* Palavras repetidas entre lições (P5f): outra cor, sempre com o aviso escrito. */
+.notebook-lessons > li:focus {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+  border-radius: 6px;
+}
+
+.notebook-repeated {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.3rem 0.5rem;
+  border-left: 3px solid var(--info-texto);
+  background: var(--info-suave);
+  border-radius: 6px;
+}
+
+.notebook-lessons .notebook-repeated span,
+.notebook-repeated-summary span {
+  display: inline;
+}
+
+.notebook-repeated__item,
+.lesson-item--repeated .lesson-item__text {
+  color: var(--info-texto);
+  font-weight: 600;
+}
+
+.notebook-repeated__link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--info-texto);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notebook-repeated__link:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
+
+.notebook-repeated__notice {
+  margin: 0.15rem 0 0;
+  color: var(--info-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lesson-item--repeated {
+  border-left: 3px solid var(--info-texto);
+  padding-left: 0.5rem;
+}
+
+.notebook-repeated-summary ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}
+
 /* Diálogo "Editar lição" (Prompt 13): itens com os campos editáveis. */
 .lesson-items {
   max-height: 50vh;

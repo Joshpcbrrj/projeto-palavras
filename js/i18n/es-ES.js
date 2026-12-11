@@ -1043,4 +1043,15 @@ export default {
   'Esta edição não vale para o modo da lição.': 'Este cambio no vale para el modo de la lección.',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     'Escribe una traducción para cada fragmento nuevo: {n} en total, una por línea.',
+  // Palavras repetidas entre lições (Prompt 14).
+  'Palavra já estudada na Lição {n}': 'Palabra ya estudiada en la Lección {n}',
+  'Frase já estudada na Lição {n}': 'Frase ya estudiada en la Lección {n}',
+  '1 palavra desta lição já foi estudada em outra lição.':
+    '1 palabra de esta lección ya se estudió en otra lección.',
+  '{n} palavras desta lição já foram estudadas em outras lições.':
+    '{n} palabras de esta lección ya se estudiaron en otras lecciones.',
+  '1 frase desta lição já foi estudada em outra lição.':
+    '1 frase de esta lección ya se estudió en otra lección.',
+  '{n} frases desta lição já foram estudadas em outras lições.':
+    '{n} frases de esta lección ya se estudiaron en otras lecciones.',
 };

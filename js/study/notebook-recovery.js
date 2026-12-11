@@ -142,6 +142,13 @@ export function recoveryLabels(language) {
       `${uppercase(t('Revisar', language))}: ${t('este item precisa de mais prática.', language)}`
     ),
     noReview: normalize(t('Nenhuma revisão concluída no app', language)),
+    // Aviso das palavras repetidas (P5f): calculado na hora, não é campo do item.
+    repeated: new RegExp(
+      `^(?:${['Palavra já estudada na Lição 999', 'Frase já estudada na Lição 999']
+        .map((text) => escape(normalize(t(text, language))).replace('999', '\\d+'))
+        .join('|')})$`,
+      'u'
+    ),
     period: new RegExp(
       `^${escape(normalize(t('Período: de {inicio} a {fim}', language)))
         .replace('\\{inicio\\}', '(.+?)')
@@ -336,7 +343,7 @@ export function readItemDetails(lines, labels) {
   let last = null;
   for (const raw of lines) {
     const line = normalize(raw);
-    if (!line || line === labels.itemAlert) {
+    if (!line || line === labels.itemAlert || labels.repeated.test(line)) {
       last = null;
       continue;
     }

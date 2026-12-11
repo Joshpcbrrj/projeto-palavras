@@ -71,6 +71,8 @@ table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
 .painel h2 { color: #6d28d9; font-size: 0.9em; letter-spacing: 0.05em; margin: 1.2em 0 0.4em; }
 .painel ul { list-style: none; padding-left: 0; margin: 0; }
 .painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; overflow-wrap: break-word; }
+li.repetida .item, p.repetida, p.repetida a { color: #0f766e; }
+p.repetida { font-weight: bold; }
 `;
 
 const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
@@ -176,7 +178,15 @@ function lessonBody(session, ref) {
       `${session.intervaloDias} ${label(session.intervaloDias === 1 ? 'dia' : 'dias', ref)}`,
     ],
   ];
-  const { pacote: pkg } = session;
+  // O aviso das palavras repetidas (P5f) leva ao capítulo da lição de origem.
+  const pkg = session.pacote.repetidos
+    ? {
+        ...session.pacote,
+        repetidos: session.pacote.repetidos.map(
+          (entry) => entry && { ...entry, href: lessonFile({ number: entry.origem.numero }) }
+        ),
+      }
+    : session.pacote;
   return html`<section epub:type="chapter">
 <p class="etiqueta-caderno">${uppercase(`${label(`Lição ${session.number}`, ref)} · ${modeName(session.modo, ref)}`, ref)}</p>
 <h1>${session.titulo}</h1>
