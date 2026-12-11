@@ -162,12 +162,12 @@ function confirmRemoval(total) {
 
 /**
  * Abre o diálogo "Editar lição".
- * @param {object} caderno Caderno aberto (validado)
+ * @param {object} notebook Caderno aberto (validado)
  * @param {string} lessonId `id` da lição
- * @param {object} [opcoes]
- * @param {() => Date} [opcoes.hoje]
- * @param {(caderno: object) => void} [opcoes.aoSalvar] recebe o Caderno editado
- * @param {object} [opcoes.opcoesDownload] repassadas a `showNewVersion` (testes)
+ * @param {object} [options]
+ * @param {() => Date} [options.hoje]
+ * @param {(caderno: object) => void} [options.aoSalvar] recebe o Caderno editado
+ * @param {object} [options.opcoesDownload] repassadas a `showNewVersion` (testes)
  * @returns {Promise<object|null>} o Caderno editado, ou null se cancelado
  */
 export function openEditLesson(

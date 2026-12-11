@@ -368,15 +368,15 @@ function drawLessonHeader(esc, session, ref) {
 
 /**
  * Gera o documento PDF do Caderno.
- * @param {object} caderno Caderno (validado na montagem)
- * @param {object} [opcoes]
- * @param {Function} opcoes.jsPDF construtor do jsPDF (injetável para testes)
- * @param {Function|null} [opcoes.rasterizar] renderizador de texto não latino em imagem
- * @param {Date} [opcoes.hoje] data do rodapé e do painel de estudo ("Situação em")
- * @param {string} [opcoes.idiomaInterface] idioma dos rótulos
- * @param {string} [opcoes.evento] lição nova ou editada (`STUDY_EVENTS`), para o aviso
+ * @param {object} notebook Caderno (validado na montagem)
+ * @param {object} [options]
+ * @param {Function} options.jsPDF construtor do jsPDF (injetável para testes)
+ * @param {Function|null} [options.rasterizar] renderizador de texto não latino em imagem
+ * @param {Date} [options.hoje] data do rodapé e do painel de estudo ("Situação em")
+ * @param {string} [options.idiomaInterface] idioma dos rótulos
+ * @param {string} [options.evento] lição nova ou editada (`STUDY_EVENTS`), para o aviso
  *   de revisões pendentes no painel
- * @param {object} [opcoes.copia] cópia preparada por `prepareNotebookCopy` (formato
+ * @param {object} [options.copia] cópia preparada por `prepareNotebookCopy` (formato
  *   `pdf`); sem ela, o PDF sai leve, com a identificação gerada em `hoje`
  * @returns {{doc: object, paginas: {id: string, numero: number, inicio: number, fim: number}[], avisos: string[]}}
  *   `paginas` é o mapa de páginas de cada sessão (usado pelo Gerenciar Caderno).
@@ -446,9 +446,9 @@ export function generateNotebookDocument(
 /**
  * Gera os bytes do PDF do Caderno no modo escolhido (leve ou completo). O Caderno completo
  * carrega o fflate para compactar a cópia do JSON.
- * @param {object} caderno
- * @param {object} [opcoes]
- * @param {string} [opcoes.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
+ * @param {object} notebook
+ * @param {object} [options]
+ * @param {string} [options.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
  * @returns {Promise<{bytes: Uint8Array, avisos: string[], paginas: object[], copia: object}>}
  */
 export async function generateNotebookPdf(

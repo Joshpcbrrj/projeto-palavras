@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.25.5] - 2026-12-10
+
+### Alterado
+
+- Código em inglês (Prompt 16, Decisão 34, Q2): os nomes de funções, variáveis, constantes, arquivos, classes de CSS, ids e atributos `data-*` passam do português para o inglês. Nada muda para quem usa o app: os textos da interface, os campos do JSON do Caderno e do progresso, os marcadores e as classes do PDF e do EPUB continuam iguais, e um teste novo congela os bytes desses arquivos para conferir. A tabela "nome antigo → nome novo" está em `prompts/nomes.md`.
+
+### Documentação
+
+- `CLAUDE.md` e `CONTRIBUTING.md`: a convenção passa a ser nomes em inglês, e a regra do termo "Lição" diz que as funções já usam "lesson" (o campo `sessoes` e os arquivos `sessao-N.xhtml` ficam até o Prompt 46). `docs/ARQUITETURA.md` e os `docs/FORMATO-*.md` citam os nomes novos de funções e arquivos.
+- `PLANO-DE-MELHORIAS.md`: Q2 concluído.
+
 ## [3.25.4] - 2026-12-10
 
 ### Corrigido

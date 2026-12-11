@@ -37,12 +37,12 @@ export function normalizeText(text) {
 
 /**
  * Extrai palavras do texto.
- * @param {string} texto
- * @param {object} [opcoes]
- * @param {string} [opcoes.idioma] código BCP-47 (melhora a segmentação de ja/zh)
- * @param {boolean} [opcoes.removerDuplicadas=true]
- * @param {number} [opcoes.minimo=1] tamanho mínimo da palavra
- * @param {boolean} [opcoes.ignorarComuns=false] remove palavras muito comuns (the, a, to...)
+ * @param {string} text
+ * @param {object} [options]
+ * @param {string} [options.idioma] código BCP-47 (melhora a segmentação de ja/zh)
+ * @param {boolean} [options.removerDuplicadas=true]
+ * @param {number} [options.minimo=1] tamanho mínimo da palavra
+ * @param {boolean} [options.ignorarComuns=false] remove palavras muito comuns (the, a, to...)
  * @returns {string[]}
  */
 export function extractWords(
@@ -83,11 +83,11 @@ export function extractWords(
 
 /**
  * Divide o texto em frases.
- * @param {string} texto
- * @param {object} [opcoes]
- * @param {string} [opcoes.idioma]
- * @param {boolean} [opcoes.removerDuplicadas=true]
- * @param {boolean} [opcoes.manterPontuacao=false] mantém ".", "!" e "?" no final
+ * @param {string} text
+ * @param {object} [options]
+ * @param {string} [options.idioma]
+ * @param {boolean} [options.removerDuplicadas=true]
+ * @param {boolean} [options.manterPontuacao=false] mantém ".", "!" e "?" no final
  * @returns {string[]}
  */
 export function extractSentences(

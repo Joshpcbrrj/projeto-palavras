@@ -65,9 +65,9 @@ const hasBroken = (files) => files.some((a) => a.arquivo === BROKEN);
  *   novo só entra na lista de arquivos (o aviso de versões diz qual é o mais recente). Com
  *   um arquivo quebrado entre os do Caderno, grava o registro da quebra; sem nenhum, um
  *   Caderno completo íntegro encerra o aviso da quebra anterior.
- * @param {{cadernos: object[], leves: object[]}} estado
- * @param {object} entrada
- * @param {{hoje?: Date}} [opcoes] data do registro da quebra
+ * @param {{cadernos: object[], leves: object[]}} state
+ * @param {object} input
+ * @param {{hoje?: Date}} [options] data do registro da quebra
  */
 export function registerOpenNotebook(state, input, { hoje: today = new Date() } = {}) {
   const { notebooks, lightOnes } = state;
@@ -106,7 +106,7 @@ export function registerOpenNotebook(state, input, { hoje: today = new Date() } 
 
 /**
  * Versões diferentes entre os arquivos abertos do mesmo Caderno (Prompt 10).
- * @param {{arquivos: object[]}} aberto Caderno registrado
+ * @param {{arquivos: object[]}} openEntry Caderno registrado
  * @returns {null | {mostRecent: object, withoutData: boolean}} `mostRecent` é o arquivo de
  *   maior `versaoConteudo`; `withoutData` diz que ele é um Caderno leve ou quebrado (o JSON
  *   daquela versão não está aberto). Sem diferença de versão, `null`.
@@ -127,8 +127,8 @@ export function compareVersions(openEntry) {
  * Dados do card de um Caderno aberto, calculados com a data de hoje e não com a data em que
  * o arquivo foi gerado: lições, a revisão mais próxima, as revisões de hoje, a sequência, o
  * recorde e o status.
- * @param {object} caderno
- * @param {{hoje?: Date}} [opcoes]
+ * @param {object} notebook
+ * @param {{hoje?: Date}} [options]
  */
 export function openNotebookSummary(notebook, { hoje: today = new Date() } = {}) {
   return {
@@ -146,9 +146,9 @@ export function openNotebookSummary(notebook, { hoje: today = new Date() } = {})
  * arquivo e o mesmo Caderno, com um aviso de cópia quebrada descontado uma vez por versão.
  * Se o Caderno aberto mudar (outro arquivo do mesmo id ou uma edição), a versão é preparada
  * de novo, com o mesmo momento.
- * @param {Map<string, object>} momentos versões já preparadas, por id do Caderno
- * @param {{id: string, caderno: object}} aberto
- * @param {{hoje?: Date}} [opcoes] momento do primeiro download
+ * @param {Map<string, object>} moments versões já preparadas, por id do Caderno
+ * @param {{id: string, caderno: object}} openEntry
+ * @param {{hoje?: Date}} [options] momento do primeiro download
  * @returns {{momentos: Map<string, object>, versao: {hoje: Date, origem: object, caderno: object}}}
  */
 export function downloadVersion(moments, openEntry, { hoje: today = new Date() } = {}) {

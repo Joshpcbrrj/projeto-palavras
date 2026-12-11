@@ -250,7 +250,7 @@ exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > 
 <dc:title>Na estação</dc:title>
 <dc:language>en-US</dc:language>
 <dc:creator>Aprendendo Palavras</dc:creator>
-<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:contributor>Aprendendo Palavras <versão></dc:contributor>
 <dc:subject>Aprendendo Palavras - palavras</dc:subject>
 <dc:date>2026-12-05T12:00:00Z</dc:date>
 <meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
@@ -394,7 +394,7 @@ exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > 
 <dc:title>Cumprimentos</dc:title>
 <dc:language>en-US</dc:language>
 <dc:creator>Aprendendo Palavras</dc:creator>
-<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:contributor>Aprendendo Palavras <versão></dc:contributor>
 <dc:subject>Aprendendo Palavras - frases</dc:subject>
 <dc:date>2026-12-05T12:00:00Z</dc:date>
 <meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
@@ -508,7 +508,7 @@ exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > 
 <dc:title>Uma viagem</dc:title>
 <dc:language>en-US</dc:language>
 <dc:creator>Aprendendo Palavras</dc:creator>
-<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:contributor>Aprendendo Palavras <versão></dc:contributor>
 <dc:subject>Aprendendo Palavras - texto</dc:subject>
 <dc:date>2026-12-05T12:00:00Z</dc:date>
 <meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
@@ -642,7 +642,7 @@ exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > 
 <dc:title>Lado a lado</dc:title>
 <dc:language>en-US</dc:language>
 <dc:creator>Aprendendo Palavras</dc:creator>
-<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:contributor>Aprendendo Palavras <versão></dc:contributor>
 <dc:subject>Aprendendo Palavras - texto</dc:subject>
 <dc:date>2026-12-05T12:00:00Z</dc:date>
 <meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
@@ -754,7 +754,7 @@ exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > 
 <dc:title>Palavras estudadas</dc:title>
 <dc:language>en-US</dc:language>
 <dc:creator>Aprendendo Palavras</dc:creator>
-<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:contributor>Aprendendo Palavras <versão></dc:contributor>
 <dc:subject>Aprendendo Palavras - palavras</dc:subject>
 <dc:date>2026-12-05T12:00:00Z</dc:date>
 <meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
@@ -895,7 +895,7 @@ exports[`formatos: bytes idênticos aos de antes da troca dos identificadores > 
 <dc:title>Inglês para viagens</dc:title>
 <dc:language>en</dc:language>
 <dc:creator>Ana</dc:creator>
-<dc:contributor>Aprendendo Palavras 3.25.4</dc:contributor>
+<dc:contributor>Aprendendo Palavras <versão></dc:contributor>
 <dc:subject>Aprendendo Palavras - Caderno de Estudos</dc:subject>
 <dc:date>2026-12-05T12:00:00Z</dc:date>
 <meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>
@@ -1494,7 +1494,7 @@ endobj
 /Subject (Aprendendo Palavras - palavras)
 /Author (Aprendendo Palavras)
 /Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6Ijg4MjI1ZTg1LTAzMDgtNGFjNC1iOTlkLTMwMTI1ZTNjYWEzMyIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6Ik5hIGVzdGHDp8OjbyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44MTdaIiwicmV2aXNhbyI6bnVsbCwiaW5jbHVpckZhdm9yaXRvcyI6dHJ1ZSwiZm9udGUiOnsibm9tZSI6Ildpa2lww6lkaWEiLCJ0aXR1bG8iOiJUcmVtIiwidXJsIjoiaHR0cHM6Ly9wdC53aWtpcGVkaWEub3JnL3dpa2kvVHJlbSIsImxpY2VuY2EiOiJDQyBCWS1TQSA0LjAifSwiaXRlbnMiOlsidGlja2V0IiwidHJhaW4iLCJzdGF0aW9uIl0sInRyYWR1Y2FvIjpbImJpbGhldGUiLCJ0cmVtIiwiZXN0YcOnw6NvIl0sImNvbnRleHRvcyI6WyJBIHRpY2tldCB0byBMb25kb24uIiwiIiwiIl0sInNpZ25pZmljYWRvcyI6WyJiaWxoZXRlIiwiIiwiZXN0YcOnw6NvIl0sIm5vdGFzIjpbIiIsIlRhbWLDqW0gXCJjb21ib2lvXCIgZW0gUG9ydHVnYWwuIiwiIl0sInByb2dyZXNzbyI6W3sicmV2aXNhZG9FbSI6IjIwMjYtMTItMDEiLCJyZXZpc2FyRW0iOiIyMDI2LTEyLTA4Iiwibml2ZWwiOiJmcmFjYSJ9LG51bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMSIsInJldmlzYXJFbSI6IjIwMjYtMTItMTUiLCJuaXZlbCI6ImZvcnRlIn1dLCJmYXZvcml0b3MiOlt0cnVlLGZhbHNlLHRydWVdfQ==)
-/Creator (Aprendendo Palavras 3.25.4)
+/Creator (Aprendendo Palavras <versão>)
 /CreationDate ()
 >>
 endobj
@@ -1758,7 +1758,7 @@ endobj
 /Subject (Aprendendo Palavras - frases)
 /Author (Aprendendo Palavras)
 /Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImYyM2U4MDZlLTA0NzUtNGRmNy04NmU1LTJmZGU2ZjQ0MDk0MyIsInRpcG8iOiJmcmFzZXMiLCJ0aXR1bG8iOiJDdW1wcmltZW50b3MiLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODE5WiIsInJldmlzYW8iOm51bGwsIml0ZW5zIjpbIkdvb2QgbW9ybmluZy4iLCJTZWUgeW91IHRvbW9ycm93LiJdLCJzaWduaWZpY2Fkb3MiOlsiQm9tIGRpYS4iLCIiXSwibm90YXMiOlsiIiwiSW5mb3JtYWwuIl0sInByb2dyZXNzbyI6W251bGwseyJyZXZpc2Fkb0VtIjoiMjAyNi0xMi0wMyIsInJldmlzYXJFbSI6IjIwMjYtMTItMDYiLCJuaXZlbCI6ImZyYWNhIn1dfQ==)
-/Creator (Aprendendo Palavras 3.25.4)
+/Creator (Aprendendo Palavras <versão>)
 /CreationDate ()
 >>
 endobj
@@ -2039,7 +2039,7 @@ endobj
 /Subject (Aprendendo Palavras - texto)
 /Author (Aprendendo Palavras)
 /Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjlmYmIxOWUxLWEyNDctNDg4Ny04NDkzLTJkMTMwNTAxYWEzYiIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IlVtYSB2aWFnZW0iLCJpZGlvbWEiOiJlbi1VUyIsImlkaW9tYU9yaWdlbSI6ImVuLVVTIiwiaWRpb21hRGVzdGlubyI6InB0LUJSIiwiaWRpb21hSW50ZXJmYWNlIjoicHQtQlIiLCJjcmlhZG9FbSI6IjIwMjYtMTItMDVUMDg6MTc6MTIuODIwWiIsInJldmlzYW8iOm51bGwsInRleHRvIjoiV2UgdG9vayB0aGUgdHJhaW4gYXQgbm9vbi4gVGhlIHN0YXRpb24gd2FzIGZ1bGwuXG5UaGUgdHJpcCB3YXMgbG9uZyBidXQgbmljZS4iLCJtYXJjYWNvZXNUZXh0byI6WzFdLCJ0cmFkdWNhbyI6IlBlZ2Ftb3MgbyB0cmVtIGFvIG1laW8tZGlhLiBBIGVzdGHDp8OjbyBlc3RhdmEgY2hlaWEuXG5BIHZpYWdlbSBmb2kgbG9uZ2EsIG1hcyBib2EuIn0=)
-/Creator (Aprendendo Palavras 3.25.4)
+/Creator (Aprendendo Palavras <versão>)
 /CreationDate ()
 >>
 endobj
@@ -2293,7 +2293,7 @@ endobj
 /Subject (Aprendendo Palavras - texto)
 /Author (Aprendendo Palavras)
 /Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6ImU4YWE0OTZmLTI4ZGEtNDUzYi05MGJiLWQxYjFkMTViY2FkMSIsInRpcG8iOiJ0ZXh0byIsInRpdHVsbyI6IkxhZG8gYSBsYWRvIiwiaWRpb21hIjoiZW4tVVMiLCJpZGlvbWFPcmlnZW0iOiJlbi1VUyIsImlkaW9tYURlc3Rpbm8iOiJwdC1CUiIsImlkaW9tYUludGVyZmFjZSI6InB0LUJSIiwiY3JpYWRvRW0iOiIyMDI2LTEyLTA1VDA4OjE3OjEyLjg1MVoiLCJyZXZpc2FvIjpudWxsLCJ0ZXh0byI6IkkgbGlrZSB0cmFpbnMuIFRoZXkgYXJlIGZhc3QuIiwibWFyY2Fjb2VzVGV4dG8iOlswXSwidHJhZHVjYW9BbGluaGFkYSI6WyJFdSBnb3N0byBkZSB0cmVucy4iLCJFbGVzIHPDo28gcsOhcGlkb3MuIl19)
-/Creator (Aprendendo Palavras 3.25.4)
+/Creator (Aprendendo Palavras <versão>)
 /CreationDate ()
 >>
 endobj
@@ -2550,7 +2550,7 @@ endobj
 /Subject (Aprendendo Palavras - palavras)
 /Author (Aprendendo Palavras)
 /Keywords (aprendendo-palavras:v3:eyJhcHAiOiJhcHJlbmRlbmRvLXBhbGF2cmFzIiwidmVyc2FvIjozLCJpZCI6IjJlOWM5NjdkLTc1MDQtNDBlZi1iZjgwLWQ3NGQ0NjVjNGRjYSIsInRpcG8iOiJwYWxhdnJhcyIsInRpdHVsbyI6IlBhbGF2cmFzIGVzdHVkYWRhcyIsImlkaW9tYSI6ImVuLVVTIiwiaWRpb21hT3JpZ2VtIjoiZW4tVVMiLCJpZGlvbWFEZXN0aW5vIjoicHQtQlIiLCJpZGlvbWFJbnRlcmZhY2UiOiJwdC1CUiIsImNyaWFkb0VtIjoiMjAyNi0xMi0wNVQwODoxNzoxMi44NTNaIiwicmV2aXNhbyI6bnVsbCwiaXRlbnMiOlsiY2F0IiwiZG9nIiwiYmlyZCIsImZpc2giLCJob3JzZSJdfQ==)
-/Creator (Aprendendo Palavras 3.25.4)
+/Creator (Aprendendo Palavras <versão>)
 /CreationDate ()
 >>
 endobj
@@ -3101,7 +3101,7 @@ endobj
 /Subject (Aprendendo Palavras - Caderno de Estudos)
 /Author (Ana)
 /Keywords (aprendendo-palavras:caderno:v1:leve:a6d31dde-1c1a-4aaa-ae20-f4284414c246:5:2026-12-05)
-/Creator (Aprendendo Palavras 3.25.4)
+/Creator (Aprendendo Palavras <versão>)
 /CreationDate ()
 >>
 endobj

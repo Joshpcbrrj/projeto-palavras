@@ -36,12 +36,12 @@ export const UPLOAD_MESSAGES = Object.freeze({
 /**
  * Lê os arquivos enviados e junta os do mesmo Caderno ao estado anterior (a pessoa pode
  * enviar o leve e depois o JSON).
- * @param {File[]} arquivos
- * @param {object} [opcoes]
- * @param {{cadernos: object[], leves: object[]}} [opcoes.estado] envio anterior
- * @param {Function} [opcoes.lerPdf] leitor de PDF e JSON (injetável para testes)
- * @param {Function} [opcoes.lerEpub] leitor de EPUB (injetável para testes)
- * @param {Date} [opcoes.hoje] data do registro da cópia quebrada
+ * @param {File[]} files
+ * @param {object} [options]
+ * @param {{cadernos: object[], leves: object[]}} [options.estado] envio anterior
+ * @param {Function} [options.lerPdf] leitor de PDF e JSON (injetável para testes)
+ * @param {Function} [options.lerEpub] leitor de EPUB (injetável para testes)
+ * @param {Date} [options.hoje] data do registro da cópia quebrada
  * @returns {Promise<{estado: {cadernos: object[], leves: object[]}, erros: string[]}>}
  */
 export async function readUploadedNotebook(
@@ -78,7 +78,7 @@ export async function readUploadedNotebook(
 /**
  * Situação do envio: pronto (um Caderno com os dados), aguardando o JSON (leve ou quebrado
  * sozinho), vários Cadernos diferentes ou nada enviado.
- * @param {{cadernos: object[], leves: object[]}} estado
+ * @param {{cadernos: object[], leves: object[]}} state
  * @returns {{situacao: string, aberto?: object, leve?: object, completo?: boolean,
  *   quebrado?: boolean}}
  */

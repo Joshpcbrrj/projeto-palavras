@@ -186,7 +186,7 @@ function shortText(value, key) {
  * Acerto avança uma etapa (no último intervalo, permanece nele). Erro volta à etapa 0,
  * com revisão em 1 dia.
  * @param {number} currentStep índice em `REVIEW_STEPS`
- * @param {boolean} acertou
+ * @param {boolean} gotRight
  * @param {string|Date} dataRevisao data em que a revisão foi feita (`AAAA-MM-DD`)
  * @returns {{etapaRevisao: number, dataRevisao: string}}
  * @throws {NotebookError}
@@ -253,9 +253,9 @@ function validateMetadata(metadata) {
  * O `idioma` do Caderno é o idioma-base (`en`, `pt`), que não muda depois (Decisão 22); uma
  * variante (`en-GB`) também é aceita aqui e vira a base. A variante fica em cada lição
  * (`conteudo.idioma`), que precisa ter a mesma base.
- * @param {{titulo: string, idioma: string, criador?: string, imagemCapa?: string}} metadados
+ * @param {{titulo: string, idioma: string, criador?: string, imagemCapa?: string}} metadata
  * @param {{titulo?: string, conteudo: object}} currentSession `conteudo` com os campos de `createPackage`
- * @param {{hoje?: Date}} [opcoes]
+ * @param {{hoje?: Date}} [options]
  * @throws {NotebookError}
  */
 export function createNotebook(metadata, currentSession, { hoje: today = new Date() } = {}) {
@@ -302,8 +302,8 @@ export function appendLesson(notebook, currentSession, { hoje: today = new Date(
  * Contam: revisão concluída de ao menos uma lição, lição nova e edição do conteúdo de uma
  * lição. As operações do Gerenciar não contam. Um dia já registrado não se repete, e
  * `versaoConteudo` e `dataAtualizacao` não mudam.
- * @param {object} caderno
- * @param {{hoje?: Date}} [opcoes]
+ * @param {object} notebook
+ * @param {{hoje?: Date}} [options]
  * @throws {NotebookError}
  */
 export function recordStudyDay(notebook, { hoje: today = new Date() } = {}) {
@@ -316,8 +316,8 @@ export function recordStudyDay(notebook, { hoje: today = new Date() } = {}) {
  * ou editada fora do app) e devolve um Caderno novo (Prompt 11). Grava `copiaQuebradaEm` com
  * a data e liga o aviso pelos próximos `BROKEN_COPY_NOTICES` downloads. Não muda
  * `versaoConteudo` nem `dataAtualizacao`: é um registro, não uma edição.
- * @param {object} caderno Caderno validado
- * @param {{hoje?: Date}} [opcoes]
+ * @param {object} notebook Caderno validado
+ * @param {{hoje?: Date}} [options]
  */
 export function recordBrokenCopy(notebook, { hoje: today = new Date() } = {}) {
   return {
@@ -415,7 +415,7 @@ function validateSession(session, ids, base) {
  * Valida um Caderno (objeto ou texto JSON) e devolve uma cópia normalizada.
  * Ordem: tamanho, JSON, identificação, versão, metadados, datas, histórico e sessões.
  * Qualquer falha recusa o Caderno inteiro, sem corrigir dados em silêncio.
- * @param {object|string} entrada
+ * @param {object|string} input
  * @throws {NotebookError}
  */
 export function validateNotebook(input) {

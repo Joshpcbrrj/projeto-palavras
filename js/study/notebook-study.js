@@ -183,8 +183,8 @@ export const FIRST_WEEKDAY = Object.freeze({
 /**
  * Calendário das últimas semanas completas, a última com `hoje`. Cada dia diz se houve
  * estudo; os dias depois de `hoje` saem como futuros e nunca como estudados.
- * @param {object} caderno Caderno validado
- * @param {{hoje?: Date, semanas?: number, idiomaInterface?: string}} [opcoes]
+ * @param {object} notebook Caderno validado
+ * @param {{hoje?: Date, semanas?: number, idiomaInterface?: string}} [options]
  * @returns {{inicio: string, fim: string, hoje: string, firstWeekday: number,
  *   semanas: {data: string, estudou: boolean, hoje: boolean, futuro: boolean}[][]}}
  */
@@ -241,8 +241,8 @@ export function notebookStatus(notebook, { hoje: today = new Date() } = {}) {
 /**
  * Aviso depois de acrescentar ou editar uma lição, quando ainda há lições atrasadas ou
  * para hoje (Prompts 12 e 13). Sem pendentes, `null`.
- * @param {object} caderno Caderno já com o dia registrado
- * @param {'licaoNova'|'licaoEditada'} evento um dos `STUDY_EVENTS`
+ * @param {object} notebook Caderno já com o dia registrado
+ * @param {'licaoNova'|'licaoEditada'} event um dos `STUDY_EVENTS`
  * @returns {string|null}
  */
 export function pendingReviewsNotice(notebook, event, { hoje: today = new Date() } = {}) {

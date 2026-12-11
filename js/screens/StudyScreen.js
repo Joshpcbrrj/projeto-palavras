@@ -67,13 +67,13 @@ const EXAMPLES = {
 
 export class StudyScreen {
   /**
-   * @param {'palavras'|'frases'} tipo
-   * @param {object} [parametros]
-   * @param {string[]} [parametros.itens] itens prontos para estudar
-   * @param {object} [parametros.material] pacote de origem (para manter id e revisão)
-   * @param {string} [parametros.texto] texto para preencher a primeira etapa
-   * @param {Map<string, string>} [parametros.conhecidas] traduções já existentes (PDFs combinados)
-   * @param {object} [parametros.retomada] sessão de um progresso salvo (`js/study/progress.js`)
+   * @param {'palavras'|'frases'} type
+   * @param {object} [params]
+   * @param {string[]} [params.itens] itens prontos para estudar
+   * @param {object} [params.material] pacote de origem (para manter id e revisão)
+   * @param {string} [params.texto] texto para preencher a primeira etapa
+   * @param {Map<string, string>} [params.conhecidas] traduções já existentes (PDFs combinados)
+   * @param {object} [params.retomada] sessão de um progresso salvo (`js/study/progress.js`)
    */
   constructor(type, params = {}) {
     this.tipo = type;
@@ -690,8 +690,8 @@ ${this.texto}</textarea
   // ------------------------------------------------------------- Etapa 3: estudo
 
   /**
-   * @param {string[]} [itens] lista pronta (estudar de novo ou continuar)
-   * @param {object} [retomada] estado salvo: continua do item em que parou
+   * @param {string[]} [items] lista pronta (estudar de novo ou continuar)
+   * @param {object} [resumeState] estado salvo: continua do item em que parou
    */
   startSession(items, resumeState) {
     const c = this.config;

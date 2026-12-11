@@ -724,11 +724,11 @@ export function drawTranslationIfAny(esc, pkg) {
 
 /**
  * Gera o documento PDF de um pacote.
- * @param {object} pacote pacote validado (ver format.js)
- * @param {object} [opcoes]
- * @param {Function} [opcoes.jsPDF] construtor do jsPDF (injetável para testes)
- * @param {Function|null} [opcoes.rasterizar] renderizador de texto em imagem
- * @param {Date} [opcoes.hoje]
+ * @param {object} pkg pacote validado (ver format.js)
+ * @param {object} [options]
+ * @param {Function} [options.jsPDF] construtor do jsPDF (injetável para testes)
+ * @param {Function|null} [options.rasterizar] renderizador de texto em imagem
+ * @param {Date} [options.hoje]
  */
 export function generatePdfDocument(
   pkg,
@@ -756,9 +756,9 @@ export function generatePdfDocument(
 
 /**
  * Gera e baixa o PDF. Retorna o nome do arquivo.
- * @param {object} pacote
- * @param {object} [opcoes]
- * @param {string} [opcoes.nomeArquivo] nome a usar (ex.: o mesmo do MP3 no kit de estudo)
+ * @param {object} pkg
+ * @param {object} [options]
+ * @param {string} [options.nomeArquivo] nome a usar (ex.: o mesmo do MP3 no kit de estudo)
  */
 export async function exportPdf(pkg, { fileName } = {}) {
   const jsPDF = await getJsPdf();

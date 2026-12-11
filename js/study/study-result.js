@@ -24,9 +24,9 @@ export const listeningMarkValue = (mark) => (mark === LISTENING_MARKS.SKIP ? nul
 
 /**
  * Itens da sessão com uma marcação.
- * @param {string[]} itens itens da sessão, na ordem dela
- * @param {Map<number, string|null>} marcacoes marcação por índice da sessão
- * @param {string} marcacao
+ * @param {string[]} items itens da sessão, na ordem dela
+ * @param {Map<number, string|null>} marks marcação por índice da sessão
+ * @param {string} mark
  */
 export const markedItems = (items, marks, mark) =>
   items.filter((_, index) => marks.get(index) === mark);
@@ -35,12 +35,12 @@ export const markedItems = (items, marks, mark) =>
  * Progresso por item depois da sessão: parte do progresso anterior e grava cada item marcado
  * hoje. "Revisar" volta em 1 dia, com o nível 'fraca'; "Entendi" volta no intervalo escolhido
  * (no mínimo 1 dia), com o nível 'forte'.
- * @param {object} dados
- * @param {Map<string, object>} dados.anterior progresso anterior, por item
- * @param {Map<number, string|null>} dados.marcacoes marcação por índice da sessão
- * @param {string[]} dados.itensSessao itens da sessão, na ordem dela
- * @param {number} [dados.dias] intervalo escolhido para a próxima revisão
- * @param {Date} [dados.hoje]
+ * @param {object} data
+ * @param {Map<string, object>} data.anterior progresso anterior, por item
+ * @param {Map<number, string|null>} data.marcacoes marcação por índice da sessão
+ * @param {string[]} data.itensSessao itens da sessão, na ordem dela
+ * @param {number} [data.dias] intervalo escolhido para a próxima revisão
+ * @param {Date} [data.hoje]
  * @returns {Map<string, object>}
  */
 export function sessionProgress({
@@ -102,8 +102,8 @@ export const savedListeningMarks = (marks) =>
 
 /**
  * Marca ou desmarca um trecho do Texto para revisar.
- * @param {Set<number>} marcacoes trechos marcados
- * @param {number} indice
+ * @param {Set<number>} marks trechos marcados
+ * @param {number} index
  * @returns {{marcacoes: Set<number>, marcado: boolean}} o conjunto novo e se o trecho ficou marcado
  */
 export function togglePassageMark(marks, index) {

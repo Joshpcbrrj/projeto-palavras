@@ -9,10 +9,10 @@ import { kitBaseName, prepareExportPackage } from './export.js';
 
 /**
  * Gera e baixa o EPUB de um material.
- * @param {object} dados campos de createPackage
- * @param {object} [opcoes] as mesmas de exportMaterialPdf, mais injeções para testes
- * @param {string} [opcoes.nomeArquivo]
- * @param {(etapa: string) => void} [opcoes.aoEtapa]
+ * @param {object} data campos de createPackage
+ * @param {object} [options] as mesmas de exportMaterialPdf, mais injeções para testes
+ * @param {string} [options.nomeArquivo]
+ * @param {(etapa: string) => void} [options.aoEtapa]
  * @returns {Promise<{pacote: object, nome: string, aviso: string}>}
  */
 export async function exportMaterialEpub(

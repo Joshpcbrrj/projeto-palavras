@@ -20,20 +20,20 @@ function initialFocus(dialog) {
 
 /**
  * Abre um diálogo modal.
- * @param {object} opcoes
- * @param {*} opcoes.titulo texto ou template `html`
- * @param {string} [opcoes.mensagem] texto curto abaixo do título (descreve o diálogo)
- * @param {*} [opcoes.detalhes] conteúdo extra com rolagem, abaixo da mensagem
- * @param {*} [opcoes.corpo] conteúdo livre (campos, avisos e botões próprios)
- * @param {{valor: string, rotulo: string, estilo?: string}[]} [opcoes.botoes] botões que
+ * @param {object} options
+ * @param {*} options.titulo texto ou template `html`
+ * @param {string} [options.mensagem] texto curto abaixo do título (descreve o diálogo)
+ * @param {*} [options.detalhes] conteúdo extra com rolagem, abaixo da mensagem
+ * @param {*} [options.corpo] conteúdo livre (campos, avisos e botões próprios)
+ * @param {{valor: string, rotulo: string, estilo?: string}[]} [options.botoes] botões que
  *   fecham o diálogo devolvendo o próprio `valor`
- * @param {boolean} [opcoes.largo] diálogo mais largo, para formulários
- * @param {boolean} [opcoes.fecharNoFundo] clicar fora do diálogo fecha
- * @param {string} [opcoes.idTitulo] id do título (padrão: um id único)
- * @param {string} [opcoes.foco] seletor do elemento que recebe o foco ao abrir
- * @param {(dialogo: HTMLDialogElement, fechar: Function) => void} [opcoes.ligar] liga os
+ * @param {boolean} [options.largo] diálogo mais largo, para formulários
+ * @param {boolean} [options.fecharNoFundo] clicar fora do diálogo fecha
+ * @param {string} [options.idTitulo] id do título (padrão: um id único)
+ * @param {string} [options.foco] seletor do elemento que recebe o foco ao abrir
+ * @param {(dialogo: HTMLDialogElement, fechar: Function) => void} [options.ligar] liga os
  *   eventos do conteúdo; chamada ao abrir e a cada `atualizar`
- * @param {() => void} [opcoes.aoFechar] limpeza, chamada uma vez quando o diálogo fecha
+ * @param {() => void} [options.aoFechar] limpeza, chamada uma vez quando o diálogo fecha
  * @returns {{dialogo: HTMLDialogElement, fechado: Promise<string|null>,
  *   fechar: (valor?: string) => void, atualizar: (novas: object) => void}}
  *   `fechado` resolve com o valor do botão escolhido, ou null. Os elementos com
@@ -129,11 +129,11 @@ export function openDialog(options) {
 
 /**
  * Mostra um diálogo com várias opções.
- * @param {object} opcoes
- * @param {string} opcoes.titulo
- * @param {string} [opcoes.mensagem]
- * @param {object|string} [opcoes.detalhes] conteúdo extra abaixo da mensagem (template `html`)
- * @param {{valor: string, rotulo: string, estilo?: string}[]} opcoes.botoes
+ * @param {object} options
+ * @param {string} options.titulo
+ * @param {string} [options.mensagem]
+ * @param {object|string} [options.detalhes] conteúdo extra abaixo da mensagem (template `html`)
+ * @param {{valor: string, rotulo: string, estilo?: string}[]} options.botoes
  * @returns {Promise<string|null>} valor do botão escolhido, ou null se fechado
  */
 export function choose({ titulo: title, message = '', details = '', buttons }) {

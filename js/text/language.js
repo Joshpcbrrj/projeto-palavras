@@ -48,7 +48,7 @@ function count(text, regex) {
 
 /**
  * Idioma provável do texto, entre os idiomas do app, ou '' quando não há certeza.
- * @param {string} texto
+ * @param {string} text
  * @returns {string} código como 'pt-BR', 'en-US' ou ''
  */
 export function detectLanguage(text) {

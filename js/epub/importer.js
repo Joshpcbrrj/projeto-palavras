@@ -212,8 +212,8 @@ function decompress(bytes, fileName, unzipSync) {
  * soma de verificação do Caderno completo (`crypto.subtle`).
  * @param {Uint8Array} bytes
  * @param {string} fileName
- * @param {object} opcoes
- * @param {Function} opcoes.unzipSync função `unzipSync` do fflate
+ * @param {object} options
+ * @param {Function} options.unzipSync função `unzipSync` do fflate
  * @returns {Promise<object>}
  */
 export async function parseEpub(bytes, fileName, { unzipSync }) {
@@ -305,9 +305,9 @@ export async function parseEpub(bytes, fileName, { unzipSync }) {
 
 /**
  * Lê um arquivo EPUB selecionado pela pessoa.
- * @param {File} arquivo
- * @param {object} [opcoes]
- * @param {Function} [opcoes.carregarZip] injetável para testes
+ * @param {File} file
+ * @param {object} [options]
+ * @param {Function} [options.carregarZip] injetável para testes
  * @returns {Promise<object[]>} lista com o material (mesmo formato de `readFile`)
  */
 export async function readEpubFile(file, { loadZip = getFflate } = {}) {

@@ -17,7 +17,7 @@ const SOURCE = {
 /**
  * Caderno com todos os tipos de lição e os campos que aparecem na página: detalhes,
  * progresso, favoritos, tradução, fonte, texto marcado e texto lado a lado.
- * @param {{idioma?: string, material?: object}} [opcoes] `material`: troca a lição 2 por
+ * @param {{idioma?: string, material?: object}} [options] `material`: troca a lição 2 por
  *   outra (ex.: material em japonês)
  */
 export function fullNotebook({ idioma: language = 'en-US', material } = {}) {

@@ -55,8 +55,8 @@ export const sameItem = (a, b) => itemKey(a) === itemKey(b);
 
 /**
  * Itens novos que já estão na lição ou que se repetem entre si, na ordem em que aparecem.
- * @param {string[]} existentes itens que ficam na lição
- * @param {string[]} novos itens a acrescentar
+ * @param {string[]} existing itens que ficam na lição
+ * @param {string[]} newOnes itens a acrescentar
  * @returns {string[]}
  */
 export function repeatedItems(existing, newOnes) {
@@ -86,8 +86,8 @@ function textWithParagraphs(text, paragraphs) {
 /**
  * Quantos trechos de leitura os parágrafos novos acrescentam ao texto da lição (cada trecho
  * novo precisa de uma tradução, se a lição tiver tradução alinhada).
- * @param {object} conteudo pacote da lição de Texto
- * @param {string} paragrafos
+ * @param {object} content pacote da lição de Texto
+ * @param {string} paragraphs
  */
 export function newPassages(content, paragraphs) {
   const count = (text) => splitForReading(text, { idioma: content.idioma }).length;
@@ -179,18 +179,18 @@ function editText(content, { paragrafos: paragraphs, traducaoParagrafos: paragra
 
 /**
  * Edita uma lição do Caderno e devolve um Caderno novo, validado (P5d e P5e).
- * @param {object} caderno
+ * @param {object} notebook
  * @param {string} lessonId `id` da lição (item de `sessoes`)
- * @param {object} edicao
- * @param {string} [edicao.variante] nova variante da lição (Decisão 22)
- * @param {{indice: number, significado?: string, nota?: string, contexto?: string}[]} [edicao.campos]
+ * @param {object} edit
+ * @param {string} [edit.variante] nova variante da lição (Decisão 22)
+ * @param {{indice: number, significado?: string, nota?: string, contexto?: string}[]} [edit.campos]
  *   Palavras e Frases: campos editados (contexto só em Palavras)
- * @param {number[]} [edicao.remover] Palavras e Frases: índices dos itens removidos
- * @param {string[]} [edicao.acrescentar] Palavras e Frases: itens novos
- * @param {string} [edicao.paragrafos] Texto: parágrafos novos, acrescentados no fim
- * @param {string} [edicao.traducaoParagrafos] Texto com tradução alinhada: uma tradução
+ * @param {number[]} [edit.remover] Palavras e Frases: índices dos itens removidos
+ * @param {string[]} [edit.acrescentar] Palavras e Frases: itens novos
+ * @param {string} [edit.paragrafos] Texto: parágrafos novos, acrescentados no fim
+ * @param {string} [edit.traducaoParagrafos] Texto com tradução alinhada: uma tradução
  *   por trecho novo, uma por linha
- * @param {{hoje?: Date}} [opcoes]
+ * @param {{hoje?: Date}} [options]
  * @throws {NotebookError}
  */
 export function editLesson(notebook, lessonId, edit = {}, { hoje: today = new Date() } = {}) {

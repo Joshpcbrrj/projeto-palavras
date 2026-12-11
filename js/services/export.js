@@ -24,9 +24,9 @@ const sameLanguage = (a, b) => String(a || '').split('-')[0] === String(b || '')
  * Acrescenta a tradução ao pacote. Traduções já conhecidas (de um PDF reaberto ou
  * de listas combinadas) são reaproveitadas: só o que falta é traduzido.
  * Nunca falha: se não der para traduzir, devolve o pacote como veio e um aviso.
- * @param {object} pacote
- * @param {object} [opcoes]
- * @param {Map<string, string>} [opcoes.conhecidas] item → tradução já existente
+ * @param {object} pkg
+ * @param {object} [options]
+ * @param {Map<string, string>} [options.conhecidas] item → tradução já existente
  * @returns {Promise<{pacote: object, aviso: string}>}
  */
 export async function addTranslation(
@@ -120,8 +120,8 @@ export function kitBaseName(data, date = new Date()) {
  * Monta o pacote de um material para exportação (PDF ou EPUB): normaliza os dados,
  * define os idiomas e acrescenta ou remove a tradução conforme a preferência.
  * É a origem de dados comum a todos os formatos exportados.
- * @param {object} dados campos de createPackage
- * @param {object} [opcoes] ver exportMaterialPdf; `formato` ajusta o texto dos avisos
+ * @param {object} data campos de createPackage
+ * @param {object} [options] ver exportMaterialPdf; `formato` ajusta o texto dos avisos
  * @returns {Promise<{pacote: object, aviso: string}>}
  */
 export async function prepareExportPackage(
@@ -162,12 +162,12 @@ export async function prepareExportPackage(
 
 /**
  * Gera e baixa o PDF de um material.
- * @param {object} dados campos de createPackage ({ tipo, titulo, idioma, itens|texto, revisao, ... })
- * @param {object} [opcoes]
- * @param {boolean} [opcoes.traduzir] incluir a tradução no fim (padrão: preferência salva)
- * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
- * @param {string} [opcoes.nomeArquivo]
- * @param {(etapa: string) => void} [opcoes.aoEtapa]
+ * @param {object} data campos de createPackage ({ tipo, titulo, idioma, itens|texto, revisao, ... })
+ * @param {object} [options]
+ * @param {boolean} [options.traduzir] incluir a tradução no fim (padrão: preferência salva)
+ * @param {Map<string, string>} [options.conhecidas] traduções já existentes, por item
+ * @param {string} [options.nomeArquivo]
+ * @param {(etapa: string) => void} [options.aoEtapa]
  * @returns {Promise<{pacote: object, nome: string, aviso: string}>}
  */
 export async function exportMaterialPdf(data, { fileName, onStep, ...options } = {}) {

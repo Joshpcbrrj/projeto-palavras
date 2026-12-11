@@ -393,9 +393,9 @@ ${list.map((_chapter, i) => html`<itemref idref="cap${i + 1}"/>\n`)}</spine>
 /**
  * Monta os arquivos do EPUB, na ordem exigida (o `mimetype` sempre primeiro).
  * Função pura: não depende do DOM nem da biblioteca de ZIP.
- * @param {object} pacote pacote validado (ver js/pdf/format.js)
- * @param {object} [opcoes]
- * @param {Date} [opcoes.hoje] data de geração
+ * @param {object} pkg pacote validado (ver js/pdf/format.js)
+ * @param {object} [options]
+ * @param {Date} [options.hoje] data de geração
  * @returns {Record<string, string>} caminho → conteúdo
  */
 export function buildEpubFiles(pkg, { hoje: today = new Date() } = {}) {
@@ -416,10 +416,10 @@ export function buildEpubFiles(pkg, { hoje: today = new Date() } = {}) {
 
 /**
  * Compacta os arquivos do EPUB. O `mimetype` vai sem compressão, como exige o OCF.
- * @param {object} pacote
- * @param {object} opcoes
- * @param {Function} opcoes.zipSync função `zipSync` do fflate
- * @param {Date} [opcoes.hoje]
+ * @param {object} pkg
+ * @param {object} options
+ * @param {Function} options.zipSync função `zipSync` do fflate
+ * @param {Date} [options.hoje]
  * @returns {Uint8Array}
  */
 export function generateEpub(pkg, { zipSync, hoje: today = new Date() }) {
@@ -433,12 +433,12 @@ export function generateEpub(pkg, { zipSync, hoje: today = new Date() }) {
 
 /**
  * Gera e baixa o EPUB. Retorna o nome do arquivo.
- * @param {object} pacote
- * @param {object} opcoes
- * @param {string} opcoes.nomeArquivo
- * @param {Date} [opcoes.hoje]
- * @param {Function} [opcoes.carregarZip] injetável para testes
- * @param {Function} [opcoes.baixar] injetável para testes
+ * @param {object} pkg
+ * @param {object} options
+ * @param {string} options.nomeArquivo
+ * @param {Date} [options.hoje]
+ * @param {Function} [options.carregarZip] injetável para testes
+ * @param {Function} [options.baixar] injetável para testes
  */
 export async function exportEpub(
   pkg,

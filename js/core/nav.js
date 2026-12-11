@@ -17,7 +17,7 @@ export function setNavigator(fn) {
   browser = fn;
 }
 
-/** @param {string} rota @param {object} [parametros] dados entregues à próxima tela */
+/** @param {string} route @param {object} [params] dados entregues à próxima tela */
 export function navigate(route, params) {
   browser(route, params);
 }

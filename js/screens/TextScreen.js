@@ -45,7 +45,7 @@ import { togglePassageMark } from '../study/study-result.js';
 
 export class TextScreen {
   /**
-   * @param {{material?: object, retomada?: object}} [parametros] material do tipo texto vindo
+   * @param {{material?: object, retomada?: object}} [params] material do tipo texto vindo
    *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progress.js`)
    */
   constructor(params = {}) {

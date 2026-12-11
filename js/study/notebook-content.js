@@ -97,8 +97,8 @@ const MARK_TEXTS = {
  * o PDF, o EPUB e o app usam esta mesma montagem, então mostram o mesmo período. Cada
  * linha é uma semana; `mes` nomeia o mês na primeira linha e na linha em que um mês
  * começa, com o ano na primeira linha e em janeiro.
- * @param {object} caderno Caderno validado
- * @param {{hoje: Date, idiomaInterface: string}} opcoes
+ * @param {object} notebook Caderno validado
+ * @param {{hoje: Date, idiomaInterface: string}} options
  * @returns {{titulo: string, periodo: string, legenda: string, cabecalho: string[],
  *   semanas: {mes: string, dias: {data: string, numero: string, marca: string,
  *   estudou: boolean, hoje: boolean, futuro: boolean, rotulo: string}[]}[]}}
@@ -194,9 +194,9 @@ function filesSection(notebook, { hoje: today, t, copia: copy }) {
  * em `calendario` (de `buildCalendar`); no PDF ele ocupa uma página própria. Antes
  * dele, no rodapé da área de metadados, a seção "Arquivos do Caderno" (Prompt 10) traz os
  * avisos do modo (leve ou completo) e a identificação visível, só com caracteres latinos.
- * @param {object} caderno Caderno validado
+ * @param {object} notebook Caderno validado
  * @param {{hoje: Date, idiomaInterface: string, evento?: string,
- *   copia?: {modo: string, identificacao: object}}} opcoes `evento` (lição nova ou
+ *   copia?: {modo: string, identificacao: object}}} options `evento` (lição nova ou
  *   editada, de `STUDY_EVENTS`) é passado pelo fluxo que acabou de registrar o dia; sem
  *   ele, o aviso de revisões pendentes não aparece. `copia` diz o modo do arquivo e a
  *   identificação gravada no marcador; sem ela, o arquivo é leve, gerado em `hoje`.
@@ -284,12 +284,12 @@ export function buildDashboard(
 
 /**
  * Dados prontos para desenhar o Caderno.
- * @param {object} caderno Caderno (validado aqui)
- * @param {object} [opcoes]
- * @param {string} [opcoes.idiomaInterface] idioma dos rótulos
- * @param {Date} [opcoes.hoje] data de geração, base do painel de estudo
- * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
- * @param {{modo: string, identificacao: object}} [opcoes.copia] modo e identificação do
+ * @param {object} notebook Caderno (validado aqui)
+ * @param {object} [options]
+ * @param {string} [options.idiomaInterface] idioma dos rótulos
+ * @param {Date} [options.hoje] data de geração, base do painel de estudo
+ * @param {string} [options.evento] lição nova ou editada, para o aviso de pendentes
+ * @param {{modo: string, identificacao: object}} [options.copia] modo e identificação do
  *   arquivo (`prepareNotebookCopy`); sem ela, Caderno leve gerado em `hoje`
  * @returns {{
  *   caderno: object, titulo: string, idioma: string, idiomaInterface: string, site: string,

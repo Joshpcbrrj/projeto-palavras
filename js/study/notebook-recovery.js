@@ -112,7 +112,7 @@ const labelsCache = new Map();
 
 /**
  * Rótulos de um idioma da interface, iguais aos que o PDF e o EPUB escrevem.
- * @param {string} idioma código de `UI_LANGUAGES`
+ * @param {string} language código de `UI_LANGUAGES`
  */
 export function recoveryLabels(language) {
   if (labelsCache.has(language)) return labelsCache.get(language);
@@ -189,8 +189,8 @@ export function recoveryLabels(language) {
 /**
  * Idioma da interface de um arquivo, pelos rótulos que aparecem no texto: o que reconhece
  * mais cabeçalhos de lição e a etiqueta da capa. Só considera os `candidatos`.
- * @param {string[]} linhas
- * @param {string[]} [candidatos]
+ * @param {string[]} lines
+ * @param {string[]} [candidates]
  * @returns {string|null}
  */
 export function detectUiLanguage(lines, candidates = Object.keys(UI_LANGUAGES)) {
@@ -293,9 +293,9 @@ function modelData(language, style) {
 
 /**
  * Lê uma data escrita pelo gerador (`formatShortDate` ou `formatLongDate`).
- * @param {string} texto
- * @param {string} idioma idioma da interface do arquivo
- * @param {'curta'|'extenso'} [estilo]
+ * @param {string} text
+ * @param {string} language idioma da interface do arquivo
+ * @param {'curta'|'extenso'} [style]
  * @returns {string|null} `AAAA-MM-DD`
  */
 export function parseLocalDate(text, language, style = 'curta') {
@@ -320,8 +320,8 @@ export function parseLocalDate(text, language, style = 'curta') {
  * Lê as linhas de detalhe de um item (contexto, significado, nota e o resumo do progresso)
  * e devolve os campos. Linhas que não começam com um rótulo continuam a linha anterior (o
  * PDF quebra linhas longas).
- * @param {string[]} linhas
- * @param {object} rotulos
+ * @param {string[]} lines
+ * @param {object} labels
  */
 export function readItemDetails(lines, labels) {
   const { campos: fields, idioma: language } = labels;
@@ -513,8 +513,8 @@ function lessonStep(text) {
  * Monta o Caderno a partir do que um leitor extraiu (EPUB ou PDF), como uma nova versão
  * marcada como recuperada. As lições que não puderam ser lidas ficam de fora e entram na
  * lista do que se perdeu.
- * @param {object} extraido estrutura dos leitores (ver `js/epub/notebook-recovery.js`)
- * @param {{hoje?: Date, brokenCopy?: boolean, idioma?: string}} [opcoes] `brokenCopy`:
+ * @param {object} extracted estrutura dos leitores (ver `js/epub/notebook-recovery.js`)
+ * @param {{hoje?: Date, brokenCopy?: boolean, idioma?: string}} [options] `brokenCopy`:
  *   a recuperação veio de uma cópia quebrada, então o Caderno também ganha o registro da
  *   quebra (no Caderno leve sozinho não há cópia quebrada); `idioma`: idioma da lista de
  *   perdas (padrão: o da interface em que o arquivo foi gerado)

@@ -19,13 +19,13 @@ export const SESSION_STATES = Object.freeze({
 
 export class StudySession {
   /**
-   * @param {object} opcoes
-   * @param {string[]} opcoes.itens
-   * @param {number} opcoes.intervaloMs pausa após cada item (depois da fala)
-   * @param {(item: string, signal: AbortSignal) => Promise<unknown>} [opcoes.falar]
-   * @param {(item: string, indice: number, total: number) => void} [opcoes.aoMostrar]
-   * @param {(estado: string) => void} [opcoes.aoMudarEstado]
-   * @param {() => void} [opcoes.aoConcluir]
+   * @param {object} options
+   * @param {string[]} options.itens
+   * @param {number} options.intervaloMs pausa após cada item (depois da fala)
+   * @param {(item: string, signal: AbortSignal) => Promise<unknown>} [options.falar]
+   * @param {(item: string, indice: number, total: number) => void} [options.aoMostrar]
+   * @param {(estado: string) => void} [options.aoMudarEstado]
+   * @param {() => void} [options.aoConcluir]
    */
   constructor({
     itens: items,

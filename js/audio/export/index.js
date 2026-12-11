@@ -66,20 +66,20 @@ export function mp3FileName(content, date = new Date()) {
 
 /**
  * Gera o MP3.
- * @param {object} conteudo { tipo, itens?, texto?, titulo }
- * @param {object} opcoes
- * @param {object} opcoes.motor instância com carregar() e sintetizar()
- * @param {string[]} opcoes.vozes [voz principal, segunda voz para diálogos]
- * @param {number} [opcoes.velocidade]
- * @param {number} [opcoes.repeticoes]
- * @param {number} [opcoes.pausaMs]
- * @param {boolean} [opcoes.numerar] falar o número de cada item
- * @param {boolean} [opcoes.aleatorio] embaralhar a ordem das palavras/frases
- * @param {boolean} [opcoes.pausaShadowing] usar pausa para repetir texto frase a frase
- * @param {(info: {fase: string, atual?: number, total?: number, progresso?: number}) => void} [opcoes.aoProgresso]
- * @param {(pcm: Float32Array, taxa: number, pauseMs: number) => void} [opcoes.aoTrecho] recebe cada
+ * @param {object} content { tipo, itens?, texto?, titulo }
+ * @param {object} options
+ * @param {object} options.motor instância com carregar() e sintetizar()
+ * @param {string[]} options.vozes [voz principal, segunda voz para diálogos]
+ * @param {number} [options.velocidade]
+ * @param {number} [options.repeticoes]
+ * @param {number} [options.pausaMs]
+ * @param {boolean} [options.numerar] falar o número de cada item
+ * @param {boolean} [options.aleatorio] embaralhar a ordem das palavras/frases
+ * @param {boolean} [options.pausaShadowing] usar pausa para repetir texto frase a frase
+ * @param {(info: {fase: string, atual?: number, total?: number, progresso?: number}) => void} [options.aoProgresso]
+ * @param {(pcm: Float32Array, taxa: number, pauseMs: number) => void} [options.aoTrecho] recebe cada
  *   trecho assim que fica pronto (para ouvir enquanto o MP3 é gerado)
- * @param {AbortSignal} [opcoes.signal]
+ * @param {AbortSignal} [options.signal]
  * @returns {Promise<{blob: Blob, nome: string, duracao: number, trechos: number}>}
  */
 export async function generateMp3(

@@ -49,9 +49,9 @@ export const NOTEBOOK_FILES = Object.freeze({
  * Entrada da lista de arquivos abertos que representa um Caderno de Estudos.
  * O Caderno leve e o Caderno com a cópia quebrada chegam sem os dados (`caderno: null`), só
  * com a identificação, e esperam o JSON correspondente (ou outro Caderno íntegro).
- * @param {object|null} caderno
+ * @param {object|null} notebook
  * @param {string} fileName
- * @param {{arquivo?: string, identificacao?: object, motivo?: string}} [opcoes] `motivo`
+ * @param {{arquivo?: string, identificacao?: object, motivo?: string}} [options] `motivo`
  *   (só na cópia quebrada): `copiaAlterada` ou `copiaAusente`
  */
 export function notebookEntry(
@@ -300,7 +300,7 @@ export function parseJson(content, fileName) {
  * @param {Uint8Array} binaryData
  * @param {string} fileName
  * @param {object} [pdfjsLib] injetável para testes
- * @param {{loadZip?: Function}} [opcoes] fflate, para a cópia do Caderno completo
+ * @param {{loadZip?: Function}} [options] fflate, para a cópia do Caderno completo
  */
 export async function parsePdf(binaryData, fileName, pdfjsLib, { loadZip } = {}) {
   const lib = pdfjsLib || (await getPdfJs());
@@ -346,7 +346,7 @@ export function isAudioFile(file) {
 
 /**
  * Lê um arquivo selecionado pelo usuário.
- * @param {File} arquivo
+ * @param {File} file
  * @returns {Promise<object[]>} lista de materiais (um arquivo JSON pode conter vários)
  */
 export async function readFile(file) {

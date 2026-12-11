@@ -45,7 +45,7 @@ export const modeForOption = (option) =>
 /**
  * Arquivos de um jeito de guardar, na ordem dos botões: o JSON primeiro (só no jeito
  * separado) e depois os formatos escolhidos. Sem formato no "só o Caderno", a lista é vazia.
- * @param {{jeito: string, formatos: string[]}} escolha
+ * @param {{jeito: string, formatos: string[]}} choice
  * @returns {string[]} `json`, `pdf` e/ou `epub`
  */
 export function filesForOption({ option, formats }) {
@@ -57,7 +57,7 @@ export function filesForOption({ option, formats }) {
  * Botões de arquivo de uma escolha: o JSON puro sempre tem botão próprio (Decisão 21h),
  * nos dois jeitos; depois vêm os formatos escolhidos. No "só o Caderno", o ZIP
  * (`filesForOption`) continua sem o JSON.
- * @param {{jeito: string, formatos: string[]}} escolha
+ * @param {{jeito: string, formatos: string[]}} choice
  * @returns {string[]} `json` e, se escolhidos, `pdf` e `epub`
  */
 export const buttonsForOption = ({ formats }) =>
@@ -75,15 +75,15 @@ export const needsSeparateFilesNotice = (option) => option === SAVE_OPTIONS.NOTE
 
 /**
  * Gera um arquivo do Caderno.
- * @param {object} caderno
- * @param {string} arquivo `json`, `pdf` ou `epub`
- * @param {object} [opcoes]
- * @param {string} [opcoes.jeito] jeito de guardar (define o modo do PDF e do EPUB)
- * @param {Date} [opcoes.hoje] data do nome-base e da identificação
- * @param {string} [opcoes.idiomaInterface]
- * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
- * @param {Function} [opcoes.carregarJsPDF] injetável para testes
- * @param {Function} [opcoes.carregarZip] injetável para testes
+ * @param {object} notebook
+ * @param {string} file `json`, `pdf` ou `epub`
+ * @param {object} [options]
+ * @param {string} [options.jeito] jeito de guardar (define o modo do PDF e do EPUB)
+ * @param {Date} [options.hoje] data do nome-base e da identificação
+ * @param {string} [options.idiomaInterface]
+ * @param {string} [options.evento] lição nova ou editada, para o aviso de pendentes
+ * @param {Function} [options.carregarJsPDF] injetável para testes
+ * @param {Function} [options.carregarZip] injetável para testes
  * @returns {Promise<{nome: string, bytes: Uint8Array, tipo: string, avisos: string[]}>}
  */
 export async function generateNotebookFile(
@@ -141,9 +141,9 @@ export const zipMissingNotice = (file) =>
  * `faltaram` diz quais ficaram de fora. No jeito separado, o JSON sempre vai: uma falha
  * nele (Caderno acima do limite) recusa o ZIP inteiro, como recusaria o JSON sozinho. Se
  * nenhum arquivo der certo, o erro do primeiro é repassado.
- * @param {object} caderno
- * @param {{jeito: string, formatos: string[]}} escolha
- * @param {object} [opcoes] as mesmas de `generateNotebookFile`
+ * @param {object} notebook
+ * @param {{jeito: string, formatos: string[]}} choice
+ * @param {object} [options] as mesmas de `generateNotebookFile`
  * @returns {Promise<{nome: string, bytes: Uint8Array, tipo: string, avisos: string[],
  *   arquivos: string[], faltaram: {arquivo: string, erro: Error}[]}>}
  */

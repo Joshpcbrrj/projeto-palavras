@@ -65,14 +65,14 @@ export class Speaker {
 
   /**
    * Fala um texto e resolve quando terminar.
-   * @param {string} texto
-   * @param {object} [opcoes]
-   * @param {string} [opcoes.idioma]
-   * @param {number} [opcoes.velocidade=1]
-   * @param {number} [opcoes.tom=1]
-   * @param {number} [opcoes.volume=1]
-   * @param {SpeechSynthesisVoice} [opcoes.voz] força uma voz específica
-   * @param {AbortSignal} [opcoes.signal] cancela a fala
+   * @param {string} text
+   * @param {object} [options]
+   * @param {string} [options.idioma]
+   * @param {number} [options.velocidade=1]
+   * @param {number} [options.tom=1]
+   * @param {number} [options.volume=1]
+   * @param {SpeechSynthesisVoice} [options.voz] força uma voz específica
+   * @param {AbortSignal} [options.signal] cancela a fala
    * @returns {Promise<boolean>} true se a fala terminou normalmente
    */
   async speak(

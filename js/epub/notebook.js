@@ -238,12 +238,12 @@ ${chapters.slice(2).map((chapter) => html`<itemref idref="${chapter.id}"/>\n`)}<
 
 /**
  * Monta os arquivos do EPUB do Caderno. Função pura: não depende do DOM nem do ZIP.
- * @param {object} caderno
- * @param {object} [opcoes]
- * @param {Date} [opcoes.hoje]
- * @param {string} [opcoes.idiomaInterface]
- * @param {string} [opcoes.evento] lição nova ou editada, para o aviso de pendentes
- * @param {object} [opcoes.copia] cópia preparada por `prepareNotebookCopy` (formato
+ * @param {object} notebook
+ * @param {object} [options]
+ * @param {Date} [options.hoje]
+ * @param {string} [options.idiomaInterface]
+ * @param {string} [options.evento] lição nova ou editada, para o aviso de pendentes
+ * @param {object} [options.copia] cópia preparada por `prepareNotebookCopy` (formato
  *   `epub`); sem ela, o EPUB sai leve, com a identificação gerada em `hoje`
  * @returns {{arquivos: Record<string, string|Uint8Array>, avisos: string[]}}
  *   caminho → conteúdo, com o `mimetype` primeiro
@@ -353,9 +353,9 @@ export function generateNotebookEpub(
 
 /**
  * Gera os bytes do EPUB do Caderno no modo escolhido (leve ou completo).
- * @param {object} caderno
- * @param {object} [opcoes]
- * @param {string} [opcoes.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
+ * @param {object} notebook
+ * @param {object} [options]
+ * @param {string} [options.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
  * @returns {Promise<{bytes: Uint8Array, avisos: string[], copia: object}>}
  */
 export async function generateNotebookEpubFile(

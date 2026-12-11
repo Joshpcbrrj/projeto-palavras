@@ -135,8 +135,8 @@ export function lightCopy(notebook, { hoje: today = new Date() } = {}) {
  * - Completo no PDF: o JSON compactado com `deflateSync` (fflate) e em base64 no marcador.
  * - Completo no EPUB: o marcador leva a soma, e o JSON vai em `json`, para o arquivo
  *   `OEBPS/caderno.json` (o ZIP do EPUB já compacta).
- * @param {object} caderno
- * @param {{modo?: string, formato: 'pdf'|'epub', hoje?: Date, deflateSync?: Function}} opcoes
+ * @param {object} notebook
+ * @param {{modo?: string, formato: 'pdf'|'epub', hoje?: Date, deflateSync?: Function}} options
  * @returns {Promise<{modo: string, identificacao: object, marcador: string, json: string|null}>}
  * @throws {NotebookError} Caderno inválido ou acima de 20 MB
  */
@@ -210,8 +210,8 @@ function decompress(base64, inflateSync) {
  * Soma diferente: `copiaAlterada`. Cópia ausente (inclusive sem a soma): `copiaAusente`.
  * Os dois são a cópia quebrada (`BROKEN_COPY_REASONS`), que o importador transforma
  * numa entrada própria em vez de recusar o arquivo (Prompt 11).
- * @param {object} marcador resultado de `readNotebookMarker`
- * @param {{json?: Uint8Array|string|null, inflateSync?: Function}} [opcoes] `json`: o
+ * @param {object} marker resultado de `readNotebookMarker`
+ * @param {{json?: Uint8Array|string|null, inflateSync?: Function}} [options] `json`: o
  *   conteúdo de `OEBPS/caderno.json` (EPUB); `inflateSync`: do fflate (PDF)
  * @returns {Promise<{modo: string, identificacao: object, caderno: object|null}>}
  * @throws {NotebookError}

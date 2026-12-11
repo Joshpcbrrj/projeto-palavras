@@ -33,15 +33,15 @@ export function formatText(text, values, language) {
 
 /**
  * Refaz o JSON a partir do arquivo do Caderno (PDF ou EPUB).
- * @param {File|Blob & {name: string}} arquivo
- * @param {object} [opcoes]
- * @param {boolean} [opcoes.copiaQuebrada] o arquivo tem a cópia do JSON quebrada
- * @param {string} [opcoes.idioma] idioma da lista de perdas
- * @param {Date} [opcoes.hoje]
- * @param {Function} [opcoes.carregarPdfJs] injetável para testes
- * @param {Function} [opcoes.carregarZip] injetável para testes
+ * @param {File|Blob & {name: string}} file
+ * @param {object} [options]
+ * @param {boolean} [options.copiaQuebrada] o arquivo tem a cópia do JSON quebrada
+ * @param {string} [options.idioma] idioma da lista de perdas
+ * @param {Date} [options.hoje]
+ * @param {Function} [options.carregarPdfJs] injetável para testes
+ * @param {Function} [options.carregarZip] injetável para testes
  * @returns {Promise<{caderno: object, perdas: string[], resumo: object}>}
- * @throws {import('../study/notebook-recovery.js').ErroRecuperacao}
+ * @throws {import('../study/notebook-recovery.js').RecoveryError}
  */
 export async function rebuildNotebookJson(
   file,

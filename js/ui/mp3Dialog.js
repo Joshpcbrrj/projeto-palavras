@@ -47,9 +47,9 @@ const KIT_TEXTS = {
 
 /**
  * Abre o diálogo de exportação.
- * @param {{tipo: string, titulo: string, idioma: string, itens?: string[], texto?: string}} conteudo
- * @param {object} [opcoes]
- * @param {{baseName: string, formato?: 'PDF'|'EPUB', generateFile: (onStep: (etapa: string) => void) => Promise<object>}} [opcoes.kit] modo "kit de estudo":
+ * @param {{tipo: string, titulo: string, idioma: string, itens?: string[], texto?: string}} content
+ * @param {object} [options]
+ * @param {{baseName: string, formato?: 'PDF'|'EPUB', generateFile: (onStep: (etapa: string) => void) => Promise<object>}} [options.kit] modo "kit de estudo":
  *   baixa o PDF (ou EPUB) primeiro e depois o MP3, os dois com o mesmo nome
  */
 export function openMp3Export(content, { kit } = {}) {

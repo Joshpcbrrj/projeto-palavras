@@ -81,7 +81,7 @@ export function voiceSelect({ id }) {
 
 /**
  * Preenche e conecta um seletor de voz.
- * @param {HTMLElement} raiz elemento que contém o seletor
+ * @param {HTMLElement} root elemento que contém o seletor
  * @param {string} id id usado em `voiceSelect`
  * @param {() => string} getLanguage idioma atualmente selecionado na tela
  * @param {() => number} [getSpeed]

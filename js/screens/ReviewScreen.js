@@ -563,8 +563,8 @@ export class ReviewScreen {
 
   /**
    * Abre os arquivos escolhidos numa das áreas.
-   * @param {File[]} selecionados
-   * @param {'PDF'|'EPUB'} [formato] área de origem: define o leitor usado
+   * @param {File[]} selected
+   * @param {'PDF'|'EPUB'} [format] área de origem: define o leitor usado
    */
   async open(selected, format = 'PDF') {
     const { read, audio, audios: audiosText } = FORMATS[format];

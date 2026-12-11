@@ -629,7 +629,7 @@ export async function extractNotebookFromPdf(pdf) {
 /**
  * Refaz o JSON a partir do PDF do Caderno.
  * @param {Uint8Array} bytes
- * @param {{pdfjsLib?: object, hoje?: Date, brokenCopy?: boolean, idioma?: string}} [opcoes]
+ * @param {{pdfjsLib?: object, hoje?: Date, brokenCopy?: boolean, idioma?: string}} [options]
  *   ver `buildRecoveredNotebook`
  * @returns {Promise<{caderno: object, perdas: string[], resumo: object}>}
  * @throws {RecoveryError}

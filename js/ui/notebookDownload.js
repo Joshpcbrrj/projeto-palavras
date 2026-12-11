@@ -59,9 +59,9 @@ export function downloadButtonsHtml(choice) {
 
 /**
  * Painel de download de um Caderno aberto.
- * @param {string|number} chave identifica o painel (nomes dos campos e `data-download-caderno`)
- * @param {{jeito: string, formatos: string[]}} [escolha]
- * @param {{avisoCopiaQuebrada?: boolean}} [opcoes] repete, antes dos botões, o aviso de
+ * @param {string|number} key identifica o painel (nomes dos campos e `data-download-caderno`)
+ * @param {{jeito: string, formatos: string[]}} [choice]
+ * @param {{avisoCopiaQuebrada?: boolean}} [options] repete, antes dos botões, o aviso de
  *   que a cópia do JSON foi quebrada na última vez (Prompt 11); `aberto` já mostra o painel
  *   aberto (versão nova para download, Prompt 12)
  */
@@ -136,10 +136,10 @@ export function updateDownloadPanel(dashboard) {
 
 /**
  * Gera e baixa o que o botão pede, com os botões desativados durante a geração.
- * @param {HTMLElement} painel
- * @param {HTMLButtonElement} botao com `data-baixar` (`zip`, `json`, `pdf` ou `epub`)
- * @param {object} caderno
- * @param {object} [opcoes] repassadas a `downloadNotebookZip` ou `downloadNotebookFile`
+ * @param {HTMLElement} dashboard
+ * @param {HTMLButtonElement} button com `data-baixar` (`zip`, `json`, `pdf` ou `epub`)
+ * @param {object} notebook
+ * @param {object} [options] repassadas a `downloadNotebookZip` ou `downloadNotebookFile`
  *   (`hoje`, `idiomaInterface`, `evento`, carregadores e `baixar`)
  * @returns {Promise<object|null>} resultado do download, ou null se falhar
  */

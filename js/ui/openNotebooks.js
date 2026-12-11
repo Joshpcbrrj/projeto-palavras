@@ -73,7 +73,7 @@ export function clearNotebooks() {
  * Registra um arquivo do Caderno lido pelo importador. Sem os dados, o arquivo fica guardado
  * nesta visita para refazer o JSON a partir das lições, se a pessoa pedir (Prompt 11).
  * @param {object} material entrada do importador (`formato` do Caderno)
- * @param {File} arquivo arquivo escolhido
+ * @param {File} file arquivo escolhido
  */
 export function registerNotebookFile(material, file) {
   state = registerOpenNotebook(
@@ -425,7 +425,7 @@ export function notebookChange(target) {
 
 /**
  * Trata um clique do card. Devolve `true` quando o botão é do card.
- * @param {HTMLButtonElement} botao
+ * @param {HTMLButtonElement} button
  * @param {() => void} onChange redesenha a tela depois de mudar os Cadernos abertos
  */
 export function notebookClick(button, onChange) {

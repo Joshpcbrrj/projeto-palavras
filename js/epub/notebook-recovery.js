@@ -308,7 +308,7 @@ function readCalendar(blocks, r) {
 
 /**
  * Lê o EPUB do Caderno e devolve o que é visível, para `buildRecoveredNotebook`.
- * @param {Record<string, Uint8Array>} arquivos o EPUB descompactado (todos os arquivos)
+ * @param {Record<string, Uint8Array>} files o EPUB descompactado (todos os arquivos)
  * @returns {object} estrutura extraída
  * @throws {RecoveryError}
  */
@@ -387,7 +387,7 @@ export function extractNotebookFromEpub(files) {
 /**
  * Refaz o JSON a partir do EPUB do Caderno.
  * @param {Uint8Array} bytes
- * @param {{unzipSync: Function, hoje?: Date, brokenCopy?: boolean, idioma?: string}} opcoes
+ * @param {{unzipSync: Function, hoje?: Date, brokenCopy?: boolean, idioma?: string}} options
  *   ver `buildRecoveredNotebook`
  * @returns {{caderno: object, perdas: string[], resumo: object}}
  * @throws {RecoveryError}

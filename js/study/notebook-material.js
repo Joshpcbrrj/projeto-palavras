@@ -32,7 +32,7 @@ const PACKAGE_ORIGIN = 'pacote';
 /**
  * Variantes que a pessoa pode escolher para um material: as do mesmo idioma-base. Só há
  * seletor quando a base tem mais de uma variante (inglês e português).
- * @param {string} variante idioma do material
+ * @param {string} variant idioma do material
  * @returns {string[]} lista vazia quando não há o que escolher
  */
 export function selectableVariants(variant) {
@@ -73,7 +73,7 @@ export const isConvertibleMaterial = (material) =>
  * Cria um Caderno com o material como primeira lição (P5a e P5b). O idioma-base do Caderno
  * vem da variante da lição; o dia da criação já conta como dia de estudo.
  * @param {object} material campos de `createPackage`
- * @param {{titulo?: string, criador?: string, variante?: string, hoje?: Date}} [opcoes]
+ * @param {{titulo?: string, criador?: string, variante?: string, hoje?: Date}} [options]
  * @throws {NotebookError}
  */
 export function createNotebookFromMaterial(

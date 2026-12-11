@@ -20,9 +20,9 @@ function getContainer() {
 }
 
 /**
- * @param {string} mensagem
- * @param {'sucesso'|'erro'|'aviso'|'info'} [tipo='info']
- * @param {number} [duracao=3500]
+ * @param {string} message
+ * @param {'sucesso'|'erro'|'aviso'|'info'} [type='info']
+ * @param {number} [duration=3500]
  */
 export function toast(message, type = 'info', duration = 3500) {
   const item = document.createElement('div');

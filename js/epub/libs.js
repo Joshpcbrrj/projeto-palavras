@@ -12,7 +12,7 @@ export const EPUB_LIBRARY_ERROR =
 let fflatePromise;
 
 /**
- * @param {(url: string) => Promise<object>} [importar] injetável para testes
+ * @param {(url: string) => Promise<object>} [importFile] injetável para testes
  * @returns {Promise<{zipSync: Function, unzipSync: Function, deflateSync: Function, inflateSync: Function}>}
  */
 export async function getFflate(importFile = (url) => import(/* @vite-ignore */ url)) {

@@ -59,8 +59,8 @@ export const test = base.extend({
 /**
  * Abre o app numa página nova (sem passar pela confirmação de saída das telas).
  * @param {import('@playwright/test').Page} page
- * @param {string} [rota] por exemplo, 'revisar'
- * @param {{ sw?: boolean }} [opcoes] `sw` registra o service worker (em localhost, só com `?sw`)
+ * @param {string} [route] por exemplo, 'revisar'
+ * @param {{ sw?: boolean }} [options] `sw` registra o service worker (em localhost, só com `?sw`)
  */
 export async function open(page, route = '', { sw = false } = {}) {
   if (page.url() !== 'about:blank') await page.goto('about:blank');
@@ -94,7 +94,7 @@ const pending = (rule, target) =>
  * Verificação automática de acessibilidade da tela atual: nenhuma violação séria ou
  * crítica das regras WCAG 2.1 A e AA, fora as pendências listadas acima.
  * @param {import('@playwright/test').Page} page
- * @param {string} tela nome da tela, para a mensagem de erro
+ * @param {string} screen nome da tela, para a mensagem de erro
  */
 export async function checkAccessibility(page, screen) {
   const { violations } = await new AxeBuilder({ page })
@@ -140,7 +140,7 @@ const FILE_TYPES = {
 /**
  * Envia um arquivo baixado para um campo de arquivo. Vai o conteúdo, não o caminho: o WebKit
  * no Windows às vezes não consegue ler o arquivo pelo caminho (NotFoundError).
- * @param {{ nome: string, bytes: Buffer }} arquivo
+ * @param {{ nome: string, bytes: Buffer }} file
  */
 export async function uploadFile(page, selector, { nome: name, bytes }) {
   const mimeType = FILE_TYPES[name.split('.').pop()];

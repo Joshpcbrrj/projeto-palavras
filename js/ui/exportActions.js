@@ -72,9 +72,9 @@ function notify(result, format = 'PDF') {
 
 /**
  * Gera o PDF mostrando o progresso no botão.
- * @param {HTMLButtonElement} botao
- * @param {object} dados campos de createPackage
- * @param {object} [opcoes] repassadas a exportMaterialPdf (ex.: `conhecidas`)
+ * @param {HTMLButtonElement} button
+ * @param {object} data campos de createPackage
+ * @param {object} [options] repassadas a exportMaterialPdf (ex.: `conhecidas`)
  * @returns {Promise<object|null>} resultado de exportMaterialPdf, ou null se falhar
  */
 export async function exportPdfFromButton(button, data, options = {}) {
@@ -99,9 +99,9 @@ export async function exportPdfFromButton(button, data, options = {}) {
 
 /**
  * Gera o EPUB mostrando o progresso no botão, no mesmo padrão do PDF.
- * @param {HTMLButtonElement} botao
- * @param {object} dados campos de createPackage
- * @param {object} [opcoes] repassadas a exportMaterialEpub (ex.: `conhecidas`)
+ * @param {HTMLButtonElement} button
+ * @param {object} data campos de createPackage
+ * @param {object} [options] repassadas a exportMaterialEpub (ex.: `conhecidas`)
  * @returns {Promise<object|null>} resultado de exportMaterialEpub, ou null se falhar
  */
 export async function exportEpubFromButton(button, data, options = {}) {
@@ -147,10 +147,10 @@ function openKitFormat(data, { formato: format, exportFile, onGenerate, known })
 
 /**
  * Abre o diálogo do kit de estudo: baixa o PDF e depois gera o MP3, com o mesmo nome.
- * @param {object} dados campos de createPackage
- * @param {object} [opcoes]
- * @param {(resultado: object) => void} [opcoes.aoGerarPdf]
- * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
+ * @param {object} data campos de createPackage
+ * @param {object} [options]
+ * @param {(resultado: object) => void} [options.aoGerarPdf]
+ * @param {Map<string, string>} [options.conhecidas] traduções já existentes, por item
  */
 export function openKit(data, { onGeneratePdf, known } = {}) {
   openKitFormat(data, {
@@ -163,10 +163,10 @@ export function openKit(data, { onGeneratePdf, known } = {}) {
 
 /**
  * Abre o diálogo do kit de estudo em EPUB: baixa o EPUB e depois gera o MP3, com o mesmo nome.
- * @param {object} dados campos de createPackage
- * @param {object} [opcoes]
- * @param {(resultado: object) => void} [opcoes.aoGerarEpub]
- * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
+ * @param {object} data campos de createPackage
+ * @param {object} [options]
+ * @param {(resultado: object) => void} [options.aoGerarEpub]
+ * @param {Map<string, string>} [options.conhecidas] traduções já existentes, por item
  */
 export function openEpubKit(data, { onGenerateEpub, known } = {}) {
   openKitFormat(data, {
@@ -179,8 +179,8 @@ export function openEpubKit(data, { onGenerateEpub, known } = {}) {
 
 /**
  * Baixa o progresso da sessão em JSON (`docs/FORMATO-PROGRESSO.md`).
- * @param {object} dados campos de createPackage (os mesmos do PDF e do EPUB)
- * @param {object} [sessao] estado da sessão
+ * @param {object} data campos de createPackage (os mesmos do PDF e do EPUB)
+ * @param {object} [session] estado da sessão
  * @returns {object|null} o progresso salvo, ou null se falhar
  */
 export function saveProgress(data, session) {

@@ -53,10 +53,10 @@ export function progressFileName(pkg, date = new Date()) {
 
 /**
  * Monta o arquivo de progresso.
- * @param {object} opcoes
- * @param {object} opcoes.dados campos de `createPackage` (os mesmos da exportação PDF/EPUB)
- * @param {object} [opcoes.sessao] estado da sessão (ver `docs/FORMATO-PROGRESSO.md`)
- * @param {Date} [opcoes.agora]
+ * @param {object} options
+ * @param {object} options.dados campos de `createPackage` (os mesmos da exportação PDF/EPUB)
+ * @param {object} [options.sessao] estado da sessão (ver `docs/FORMATO-PROGRESSO.md`)
+ * @param {Date} [options.agora]
  */
 export function createProgress({ data, sessao: session = {}, now = new Date() }) {
   const material = createPackage(data);
@@ -84,7 +84,7 @@ function dropUndefined(obj) {
 /**
  * Lê e valida um arquivo de progresso. Ordem: tamanho, JSON, identificação, versão,
  * campos obrigatórios e tipos, material e sessão.
- * @param {string} texto conteúdo do arquivo
+ * @param {string} text conteúdo do arquivo
  * @returns {{app: string, formato: string, versao: number, geradoEm: string, material: object, sessao: object}}
  * @throws {ProgressError}
  */

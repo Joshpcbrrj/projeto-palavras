@@ -27,7 +27,7 @@ Implementação: [`js/study/progress.js`](../js/study/progress.js).
 }
 ```
 
-O material reutiliza o pacote do PDF e do EPUB e passa pelo mesmo validador (`validarPacote`). Por isso o título, o idioma, o modo de estudo, a velocidade, o shadowing e o texto original ficam no `material`, e não se repetem no topo do arquivo:
+O material reutiliza o pacote do PDF e do EPUB e passa pelo mesmo validador (`validatePackage`). Por isso o título, o idioma, o modo de estudo, a velocidade, o shadowing e o texto original ficam no `material`, e não se repetem no topo do arquivo:
 
 | Dado                                      | Onde fica                                                  |
 | ----------------------------------------- | ---------------------------------------------------------- |

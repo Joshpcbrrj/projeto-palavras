@@ -103,7 +103,7 @@ export function notebookButtonsHtml() {
 
 /**
  * Liga os botões do Caderno de uma tela.
- * @param {HTMLElement} raiz
+ * @param {HTMLElement} root
  * @param {() => object|null} getMaterial campos de `createPackage` do material atual (ou
  *   null, se não houver material para usar)
  */
@@ -154,7 +154,7 @@ export function showNotebookError(dialog, error) {
  * Diálogo "Criar Caderno" (P5a) ou "Converter em Caderno" (P5b): título, criador e a
  * variante da lição. O idioma-base do Caderno vem da variante e não muda depois.
  * @param {object} material campos de `createPackage` (o material atual ou o arquivo aberto)
- * @param {{converter?: boolean, hoje?: () => Date}} [opcoes]
+ * @param {{converter?: boolean, hoje?: () => Date}} [options]
  * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
  */
 export function openCreateNotebook(
@@ -262,8 +262,8 @@ function uploadStateHtml(upload, errors) {
 /**
  * Refaz o JSON a partir das lições do Caderno leve ou quebrado enviado (Prompt 11), com a
  * confirmação que mostra o resumo e as perdas, como a tela Revisar.
- * @param {object} leve o Caderno enviado sem a cópia do JSON
- * @param {Date} hoje a data da janela, a mesma das outras operações dela
+ * @param {object} light o Caderno enviado sem a cópia do JSON
+ * @param {Date} today a data da janela, a mesma das outras operações dela
  * @returns {Promise<object|null>} a entrada do Caderno refeito, ou null
  */
 async function rebuildUploadedJson(light, today) {
@@ -302,9 +302,9 @@ async function rebuildUploadedJson(light, today) {
  * Caderno, escolhe a variante da lição e acrescenta o material atual como lição nova. O
  * arquivo é validado antes de qualquer alteração e nunca é alterado.
  * @param {object} material campos de `createPackage`
- * @param {object} [opcoes]
- * @param {() => Date} [opcoes.hoje]
- * @param {object} [opcoes.leitores] `readPdf` e `readEpub`, injetáveis para testes
+ * @param {object} [options]
+ * @param {() => Date} [options.hoje]
+ * @param {object} [options.leitores] `readPdf` e `readEpub`, injetáveis para testes
  * @returns {Promise<object|null>} o Caderno com a lição nova, ou null se cancelado
  */
 export function openAppendLesson(material, { hoje: today = () => new Date(), readers = {} } = {}) {
@@ -401,9 +401,9 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
  * Lista das lições do Caderno, com a variante (Decisão 22) e as datas de cada uma. Com
  * `editar`, cada lição ganha o seu botão "Editar" (Prompt 13), que leva o `id` da lição e o
  * índice do Caderno na lista da tela Revisar.
- * @param {object} caderno
- * @param {string} [idioma] idioma da interface
- * @param {{editar?: {caderno: number}}} [opcoes]
+ * @param {object} notebook
+ * @param {string} [language] idioma da interface
+ * @param {{editar?: {caderno: number}}} [options]
  */
 export function lessonListHtml(notebook, language = currentLanguage(), { editar: edit } = {}) {
   const date = (label, value) =>
@@ -446,8 +446,8 @@ export function lessonListHtml(notebook, language = currentLanguage(), { editar:
  * (nome-base) e a mesma versão (`notebookForDownload`, que consome o aviso da cópia
  * quebrada uma vez). O PDF e o EPUB levam o `evento`: a lição nova (padrão) ou a lição
  * editada (Prompt 13).
- * @param {object} caderno Caderno novo (criado, com a lição nova ou com a lição editada)
- * @param {{hoje?: Date, evento?: string, downloadOptions?: object}} [opcoes]
+ * @param {object} notebook Caderno novo (criado, com a lição nova ou com a lição editada)
+ * @param {{hoje?: Date, evento?: string, downloadOptions?: object}} [options]
  *   `downloadOptions` vai para `downloadFromPanel` (carregadores e `baixar`, injetáveis para
  *   testes)
  */

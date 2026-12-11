@@ -27,8 +27,8 @@ export function shadowingPauseMs(text, speed = 1) {
 export class TextReader {
   /**
    * @param {import('./speaker.js').Speaker} speaker
-   * @param {object} [opcoes]
-   * @param {(info: object) => void} [opcoes.aoMudar] chamado a cada mudança de trecho/estado
+   * @param {object} [options]
+   * @param {(info: object) => void} [options.aoMudar] chamado a cada mudança de trecho/estado
    */
   constructor(speaker, { onChange } = {}) {
     this.speaker = speaker;

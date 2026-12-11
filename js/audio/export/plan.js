@@ -36,15 +36,15 @@ export function isDialogue(text) {
 
 /**
  * Monta a lista de trechos a sintetizar.
- * @param {object} conteudo
- * @param {string} conteudo.tipo 'palavras' | 'frases' | 'texto'
- * @param {string[]} [conteudo.itens]
- * @param {string} [conteudo.texto]
- * @param {object} [opcoes]
- * @param {number} [opcoes.repeticoes=1] quantas vezes falar cada palavra/frase
- * @param {number} [opcoes.pausaMs=900] pausa entre palavras/frases
- * @param {boolean} [opcoes.numerar=false] falar o número do item ("Number 3") para acompanhar no PDF
- * @param {boolean} [opcoes.aleatorio=false] embaralhar palavras/frases sem alterar a numeração do PDF
+ * @param {object} content
+ * @param {string} content.tipo 'palavras' | 'frases' | 'texto'
+ * @param {string[]} [content.itens]
+ * @param {string} [content.texto]
+ * @param {object} [options]
+ * @param {number} [options.repeticoes=1] quantas vezes falar cada palavra/frase
+ * @param {number} [options.pausaMs=900] pausa entre palavras/frases
+ * @param {boolean} [options.numerar=false] falar o número do item ("Number 3") para acompanhar no PDF
+ * @param {boolean} [options.aleatorio=false] embaralhar palavras/frases sem alterar a numeração do PDF
  * @returns {Segmento[]}
  */
 export function planejarAudio(
