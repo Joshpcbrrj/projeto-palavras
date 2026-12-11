@@ -1,17 +1,17 @@
 /** Preferências voláteis, disponíveis somente enquanto a página está aberta. */
 
 import {
-  IDIOMA_DESTINO_PADRAO,
-  IDIOMA_INTERFACE_PADRAO,
-  IDIOMA_PADRAO,
-  TEMPO_PADRAO,
-  TIPOS,
-  VELOCIDADE_FALA,
-  VOZES_KOKORO,
+  DEFAULT_TARGET_LANGUAGE,
+  DEFAULT_UI_LANGUAGE,
+  DEFAULT_LANGUAGE,
+  DEFAULT_PAUSE,
+  TYPES,
+  SPEECH_RATE,
+  KOKORO_VOICES,
 } from '../config.js';
 
 const MP3_PADRAO = Object.freeze({
-  vozKokoro: VOZES_KOKORO[0].id,
+  vozKokoro: KOKORO_VOICES[0].id,
   vozKokoro2: 'am_michael', // segunda voz, usada nos diálogos
   pausaMs: 900,
   numerar: true, // falar "Number 3" antes de cada item, para acompanhar no PDF
@@ -22,14 +22,14 @@ const MP3_PADRAO = Object.freeze({
 
 const PADRAO = Object.freeze({
   tema: null, // null = segue o sistema operacional
-  idiomaInterface: IDIOMA_INTERFACE_PADRAO,
-  idiomaOrigem: IDIOMA_PADRAO,
-  idiomaDestino: IDIOMA_DESTINO_PADRAO,
+  idiomaInterface: DEFAULT_UI_LANGUAGE,
+  idiomaOrigem: DEFAULT_LANGUAGE,
+  idiomaDestino: DEFAULT_TARGET_LANGUAGE,
   vozes: {}, // { 'en-US': 'voiceURI' }
   audioAutomatico: true,
-  velocidadeFala: VELOCIDADE_FALA.padrao,
+  velocidadeFala: SPEECH_RATE.padrao,
   repeticoes: 1,
-  tempo: { ...TEMPO_PADRAO },
+  tempo: { ...DEFAULT_PAUSE },
   embaralhar: true,
   ignorarComuns: true, // tira "the", "a", "to"... das listas de palavras
   incluirTraducao: true, // tradução para o português no fim do PDF
@@ -40,7 +40,7 @@ function criarPreferencias() {
   return {
     ...PADRAO,
     vozes: {},
-    tempo: { ...TEMPO_PADRAO },
+    tempo: { ...DEFAULT_PAUSE },
     mp3: { ...MP3_PADRAO },
   };
 }
@@ -76,7 +76,7 @@ export const settings = {
   },
 
   getTempo(tipo) {
-    return this.carregar().tempo[tipo] ?? TEMPO_PADRAO[tipo] ?? TEMPO_PADRAO[TIPOS.PALAVRAS];
+    return this.carregar().tempo[tipo] ?? DEFAULT_PAUSE[tipo] ?? DEFAULT_PAUSE[TYPES.PALAVRAS];
   },
 
   setTempo(tipo, segundos) {

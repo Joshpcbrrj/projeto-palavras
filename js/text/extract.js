@@ -6,8 +6,8 @@
  * as palavras (japonês, chinês) e para dividir frases respeitando a pontuação local.
  */
 
-import { unicos } from '../core/utils.js';
-import { semPalavrasComuns } from './common-words.js';
+import { unique } from '../core/utils.js';
+import { withoutCommonWords } from './common-words.js';
 
 const LETRA = /\p{L}/u;
 const PONTA_NAO_LETRA = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
@@ -26,7 +26,7 @@ function idiomaSemEspacos(idioma) {
 }
 
 /** Normaliza espaços, aspas tipográficas e caracteres invisíveis. */
-export function normalizarTexto(texto) {
+export function normalizeText(texto) {
   return String(texto ?? '')
     .replace(/\r\n?/g, '\n')
     .replace(/[\u00A0\u2007\u202F]/g, ' ')
@@ -45,11 +45,11 @@ export function normalizarTexto(texto) {
  * @param {boolean} [opcoes.ignorarComuns=false] remove palavras muito comuns (the, a, to...)
  * @returns {string[]}
  */
-export function extrairPalavras(
+export function extractWords(
   texto,
   { idioma, removerDuplicadas = true, minimo = 1, ignorarComuns = false } = {}
 ) {
-  const limpo = normalizarTexto(texto);
+  const limpo = normalizeText(texto);
   if (!limpo) return [];
 
   let palavras;
@@ -69,8 +69,8 @@ export function extrairPalavras(
     .map((p) => p.replace(/^['\u2019]+|['’]+$/g, ''))
     .filter((p) => p.length >= minimo && LETRA.test(p));
 
-  if (ignorarComuns) palavras = semPalavrasComuns(palavras, idioma || 'en');
-  return removerDuplicadas ? unicos(palavras) : palavras;
+  if (ignorarComuns) palavras = withoutCommonWords(palavras, idioma || 'en');
+  return removerDuplicadas ? unique(palavras) : palavras;
 }
 
 /**
@@ -82,11 +82,11 @@ export function extrairPalavras(
  * @param {boolean} [opcoes.manterPontuacao=false] mantém ".", "!" e "?" no final
  * @returns {string[]}
  */
-export function extrairFrases(
+export function extractSentences(
   texto,
   { idioma, removerDuplicadas = true, manterPontuacao = false } = {}
 ) {
-  const limpo = normalizarTexto(texto);
+  const limpo = normalizeText(texto);
   if (!limpo) return [];
 
   const frases = [];
@@ -100,7 +100,7 @@ export function extrairFrases(
     .map((f) => f.replace(/^[\s\-\u2013\u2014\u2022*]+/u, '').trim())
     .filter((f) => LETRA.test(f));
 
-  return removerDuplicadas ? unicos(resultado) : resultado;
+  return removerDuplicadas ? unique(resultado) : resultado;
 }
 
 function segmentarFrases(bloco, idioma) {
@@ -120,7 +120,7 @@ function segmentarFrases(bloco, idioma) {
  * frase é falada separadamente; frases muito longas são quebradas em vírgulas.
  * @returns {{texto: string, inicio: number, fim: number}[]} trechos com posição no texto original
  */
-export function dividirParaLeitura(texto, { idioma, maxCaracteres = 220 } = {}) {
+export function splitForReading(texto, { idioma, maxCaracteres = 220 } = {}) {
   const original = String(texto ?? '');
   if (!original.trim()) return [];
 
@@ -188,15 +188,15 @@ function quebrarLongo(texto, max) {
   return partes;
 }
 
-export function contarPalavras(texto) {
-  return extrairPalavras(texto, { removerDuplicadas: false }).length;
+export function countWords(texto) {
+  return extractWords(texto, { removerDuplicadas: false }).length;
 }
 
 /**
  * A linha parece um título de seção? (curta, sem pontuação final e que não é
  * fala de diálogo). Usado no PDF (título em destaque) e no MP3 (pausa maior).
  */
-export function pareceTitulo(linha) {
+export function looksLikeTitle(linha) {
   const t = String(linha).trim();
   return (
     t.length > 0 &&

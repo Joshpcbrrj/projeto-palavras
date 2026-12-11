@@ -4,13 +4,13 @@
  * e EPUB), versão nova para download, dia de estudo, aviso de revisões pendentes, falhas
  * de um formato sem perder os outros e os textos nos 8 idiomas.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterFflate: async () => fflate,
+  getFflate: async () => fflate,
 }));
 
 // pdf.js de mentira: devolve as propriedades do PDF, onde ficam o pacote do material e o
@@ -18,7 +18,7 @@ vi.mock('../js/epub/libs.js', async (importOriginal) => ({
 const pdfFalso = vi.hoisted(() => ({ keywords: '' }));
 vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterPdfJs: async () => ({
+  getPdfJs: async () => ({
     getDocument: () => ({
       promise: Promise.resolve({
         getMetadata: async () => ({ info: { Keywords: pdfFalso.keywords } }),
@@ -28,58 +28,63 @@ vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
 }));
 
 const { jsPDF } = await import('jspdf');
-const { IDIOMAS_INTERFACE, TIPOS } = await import('../js/config.js');
+const { UI_LANGUAGES, TYPES } = await import('../js/config.js');
 const {
-  ErroCaderno,
-  FORMATO_CADERNO,
-  MAXIMO_SESSOES,
-  MENSAGENS_CADERNO,
-  criarNovoCaderno,
-  incrementarSessao,
-  validarCaderno,
+  NotebookError,
+  NOTEBOOK_FORMAT,
+  MAX_LESSONS,
+  NOTEBOOK_MESSAGES,
+  createNotebook,
+  appendLesson,
+  validateNotebook,
 } = await import('../js/study/notebook.js');
 const {
-  MENSAGENS_MATERIAL,
-  converterEmCaderno,
-  criarCadernoDoMaterial,
-  incrementarComMaterial,
-  licaoDoMaterial,
-  licoesDoCaderno,
-  materialConvertivel,
-  mensagemErroCaderno,
-  situacaoNovaVersao,
-  varianteDaLicao,
-  variantesEscolhiveis,
+  MATERIAL_MESSAGES,
+  convertToNotebook,
+  createNotebookFromMaterial,
+  appendLessonFromMaterial,
+  lessonFromMaterial,
+  notebookLessons,
+  isConvertibleMaterial,
+  notebookErrorMessage,
+  newVersionState,
+  lessonVariant,
+  selectableVariants,
 } = await import('../js/study/notebook-material.js');
-const { STATUS_CADERNO } = await import('../js/study/notebook-study.js');
-const { SITUACOES_ENVIO, MENSAGENS_ENVIO, lerCadernoEnviado, situacaoEnvio } =
+const { NOTEBOOK_STATUS } = await import('../js/study/notebook-study.js');
+const { UPLOAD_STATES, UPLOAD_MESSAGES, readUploadedNotebook, uploadState } =
   await import('../js/services/uploaded-notebook.js');
-const { AVISO_FALTOU_NO_ZIP, FORMATOS_CADERNO, JEITOS_GUARDAR, avisoFaltouNoZip, gerarZipCaderno } =
-  await import('../js/services/notebook-files.js');
-const { codificarPacote, criarPacote } = await import('../js/pdf/format.js');
-const { entradaCaderno, lerArquivo } = await import('../js/pdf/importer.js');
-const { gerarEpub } = await import('../js/epub/exporter.js');
-const { lerArquivoEpub } = await import('../js/epub/importer.js');
-const { gerarEpubCaderno } = await import('../js/epub/notebook.js');
-const { copiaCompletaEpub, copiaCompletaPdf } = await import('./helpers/notebook-copy.js');
-const { traduzir } = await import('../js/services/i18n.js');
+const {
+  ZIP_MISSING_NOTICE,
+  NOTEBOOK_FORMATS,
+  SAVE_OPTIONS,
+  zipMissingNotice,
+  generateNotebookZip,
+} = await import('../js/services/notebook-files.js');
+const { encodePackage, createPackage } = await import('../js/pdf/format.js');
+const { notebookEntry, readFile } = await import('../js/pdf/importer.js');
+const { generateEpub } = await import('../js/epub/exporter.js');
+const { readEpubFile } = await import('../js/epub/importer.js');
+const { generateNotebookEpub } = await import('../js/epub/notebook.js');
+const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
+const { translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
 const {
-  TEXTOS_CRIAR_CADERNO,
-  abrirCriarCaderno,
-  abrirIncrementarCaderno,
-  htmlBotoesCaderno,
-  ligarBotoesCaderno,
-  mostrarNovaVersao,
+  CREATE_NOTEBOOK_TEXTS,
+  openCreateNotebook,
+  openAppendLesson,
+  notebookButtonsHtml,
+  bindNotebookButtons,
+  showNewVersion,
 } = await import('../js/ui/notebookActions.js');
-const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
-const { ESCOLHA_PADRAO, baixarDoPainel, htmlDownloadCaderno, lerEscolha } =
+const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
+const { DEFAULT_CHOICE, downloadFromPanel, notebookDownloadHtml, readChoice } =
   await import('../js/ui/notebookDownload.js');
-const { idiomaBasePeloNome, lerDataLocal, rotulosRecuperacao } =
+const { baseLanguageByName, parseLocalDate, recoveryLabels } =
   await import('../js/study/notebook-recovery.js');
-const { nomeIdiomaCaderno } = await import('../js/study/notebook-content.js');
-const { AVISOS_CADERNO_PDF } = await import('../js/pdf/notebook.js');
+const { notebookLanguageName } = await import('../js/study/notebook-content.js');
+const { PDF_NOTEBOOK_NOTICES } = await import('../js/pdf/notebook.js');
 const { render } = await import('../js/core/dom.js');
 
 const HOJE = new Date(2026, 11, 5, 18, 56);
@@ -88,7 +93,7 @@ const libs = { carregarJsPDF: async () => jsPDF, carregarZip: async () => fflate
 
 /** Material aberto para estudo, com progresso por item. */
 const material = (dados = {}) => ({
-  tipo: TIPOS.PALAVRAS,
+  tipo: TYPES.PALAVRAS,
   titulo: 'Viagem',
   idioma: 'en-US',
   itens: ['ticket', 'train'],
@@ -98,7 +103,7 @@ const material = (dados = {}) => ({
   ...dados,
 });
 
-const novo = () => criarCadernoDoMaterial(material(), { titulo: 'Inglês', hoje: ONTEM });
+const novo = () => createNotebookFromMaterial(material(), { titulo: 'Inglês', hoje: ONTEM });
 
 function erroDe(funcao) {
   try {
@@ -145,48 +150,50 @@ describe('criar (P5a) e idioma (Decisão 22)', () => {
   });
 
   test('a variante escolhida vale mais que a do material; outra base é ignorada', () => {
-    const gb = criarCadernoDoMaterial(material(), { variante: 'en-GB', hoje: HOJE });
+    const gb = createNotebookFromMaterial(material(), { variante: 'en-GB', hoje: HOJE });
     expect(gb.idioma).toBe('en');
     expect(gb.sessoes[0].conteudo.idioma).toBe('en-GB');
-    const ignorada = criarCadernoDoMaterial(material(), { variante: 'pt-BR', hoje: HOJE });
+    const ignorada = createNotebookFromMaterial(material(), { variante: 'pt-BR', hoje: HOJE });
     expect(ignorada.sessoes[0].conteudo.idioma).toBe('en-US');
-    expect(licaoDoMaterial(material({ idioma: 'pt-PT' })).conteudo.idioma).toBe('pt-PT');
+    expect(lessonFromMaterial(material({ idioma: 'pt-PT' })).conteudo.idioma).toBe('pt-PT');
   });
 
   test('seletor só nos idiomas com mais de uma variante', () => {
-    expect(variantesEscolhiveis('en-US')).toEqual(['en-US', 'en-GB']);
-    expect(variantesEscolhiveis('pt-PT')).toEqual(['pt-BR', 'pt-PT']);
-    expect(variantesEscolhiveis('es-ES')).toEqual([]);
-    expect(variantesEscolhiveis('ja-JP')).toEqual([]);
+    expect(selectableVariants('en-US')).toEqual(['en-US', 'en-GB']);
+    expect(selectableVariants('pt-PT')).toEqual(['pt-BR', 'pt-PT']);
+    expect(selectableVariants('es-ES')).toEqual([]);
+    expect(selectableVariants('ja-JP')).toEqual([]);
   });
 
   test('o Caderno guarda só o idioma-base; a validação exige a base em cada lição', () => {
     const caderno = novo();
-    expect(() => validarCaderno({ ...caderno, idioma: 'en-US' })).toThrow(MENSAGENS_CADERNO.idioma);
+    expect(() => validateNotebook({ ...caderno, idioma: 'en-US' })).toThrow(
+      NOTEBOOK_MESSAGES.idioma
+    );
     const outraLicao = structuredClone(caderno);
     outraLicao.sessoes[0].conteudo.idioma = 'es-ES';
     outraLicao.sessoes[0].conteudo.idiomaOrigem = 'es-ES';
-    expect(() => validarCaderno(outraLicao)).toThrow(MENSAGENS_CADERNO.idiomaLicao);
+    expect(() => validateNotebook(outraLicao)).toThrow(NOTEBOOK_MESSAGES.idiomaLicao);
   });
 
   test('título vazio usa o título do material; criador opcional', () => {
-    const caderno = criarCadernoDoMaterial(material(), {
+    const caderno = createNotebookFromMaterial(material(), {
       titulo: '  ',
       criador: 'Ana',
       hoje: HOJE,
     });
     expect(caderno.titulo).toBe('Viagem');
     expect(caderno.criador).toBe('Ana');
-    expect(criarCadernoDoMaterial(material(), { criador: ' ' })).not.toHaveProperty('criador');
+    expect(createNotebookFromMaterial(material(), { criador: ' ' })).not.toHaveProperty('criador');
   });
 
   test('lista de lições do app com a variante de cada uma', () => {
-    const caderno = incrementarComMaterial(novo(), material({ titulo: 'Hotel' }), {
+    const caderno = appendLessonFromMaterial(novo(), material({ titulo: 'Hotel' }), {
       variante: 'en-GB',
       hoje: HOJE,
     });
     const [primeira, segunda] = caderno.sessoes;
-    expect(licoesDoCaderno(caderno, 'pt-BR')).toEqual([
+    expect(notebookLessons(caderno, 'pt-BR')).toEqual([
       {
         id: primeira.id,
         numero: 1,
@@ -208,14 +215,14 @@ describe('criar (P5a) e idioma (Decisão 22)', () => {
         dataRevisao: segunda.dataRevisao,
       },
     ]);
-    expect(licoesDoCaderno(caderno, 'en-US')[1].nomeIdioma).toBe('English (UK)');
+    expect(notebookLessons(caderno, 'en-US')[1].nomeIdioma).toBe('English (UK)');
   });
 });
 
 describe('incrementar (P5c)', () => {
   test('soma 1 em versaoConteudo, atualiza a data e registra o dia de hoje uma vez', () => {
     const caderno = novo();
-    const mais = incrementarComMaterial(caderno, material({ titulo: 'Hotel' }), { hoje: HOJE });
+    const mais = appendLessonFromMaterial(caderno, material({ titulo: 'Hotel' }), { hoje: HOJE });
     expect(mais.versaoConteudo).toBe(2);
     expect(mais.dataAtualizacao).toBe('2026-12-05');
     expect(mais.diasEstudo).toEqual(['2026-12-04', '2026-12-05']);
@@ -224,7 +231,7 @@ describe('incrementar (P5c)', () => {
     // O original não muda (o arquivo enviado nunca é alterado).
     expect(caderno.sessoes).toHaveLength(1);
     // Outra lição no mesmo dia: o dia não se repete.
-    const outra = incrementarComMaterial(mais, material({ titulo: 'Mapa' }), { hoje: HOJE });
+    const outra = appendLessonFromMaterial(mais, material({ titulo: 'Mapa' }), { hoje: HOJE });
     expect(outra.diasEstudo).toEqual(['2026-12-04', '2026-12-05']);
     expect(outra.versaoConteudo).toBe(3);
   });
@@ -232,41 +239,41 @@ describe('incrementar (P5c)', () => {
   test('variante herdada do material ou escolhida, sempre na base do Caderno', () => {
     const caderno = novo();
     expect(
-      incrementarComMaterial(caderno, material({ idioma: 'en-GB' }), { hoje: HOJE }).sessoes[1]
+      appendLessonFromMaterial(caderno, material({ idioma: 'en-GB' }), { hoje: HOJE }).sessoes[1]
         .conteudo.idioma
     ).toBe('en-GB');
     expect(
-      incrementarComMaterial(caderno, material(), { variante: 'en-GB', hoje: HOJE }).sessoes[1]
+      appendLessonFromMaterial(caderno, material(), { variante: 'en-GB', hoje: HOJE }).sessoes[1]
         .conteudo.idioma
     ).toBe('en-GB');
   });
 
   test('material em outro idioma é recusado com a mensagem', () => {
     const erro = erroDe(() =>
-      incrementarComMaterial(novo(), material({ idioma: 'es-ES' }), { hoje: HOJE })
+      appendLessonFromMaterial(novo(), material({ idioma: 'es-ES' }), { hoje: HOJE })
     );
-    expect(erro).toBeInstanceOf(ErroCaderno);
+    expect(erro).toBeInstanceOf(NotebookError);
     expect(erro.motivo).toBe('outroIdioma');
     expect(erro.message).toBe(
       'Este material está em espanhol; este Caderno é de inglês. Crie outro Caderno para ele.'
     );
     expect(erro.valores).toEqual({ material: 'es', caderno: 'en' });
-    expect(mensagemErroCaderno(erro, 'pt-BR')).toBe(erro.message);
-    expect(mensagemErroCaderno(erro, 'en-US')).toBe(
+    expect(notebookErrorMessage(erro, 'pt-BR')).toBe(erro.message);
+    expect(notebookErrorMessage(erro, 'en-US')).toBe(
       'This material is in Spanish; this notebook is for English. Create another notebook for it.'
     );
-    expect(mensagemErroCaderno(erro, 'es-ES')).toBe(
+    expect(notebookErrorMessage(erro, 'es-ES')).toBe(
       'Este material está en español; este cuaderno es de inglés. Crea otro cuaderno para él.'
     );
     // incrementarSessao também recusa, direto.
     expect(() =>
-      incrementarSessao(novo(), { conteudo: material({ idioma: 'fr-FR' }) }, { hoje: HOJE })
-    ).toThrow(ErroCaderno);
+      appendLesson(novo(), { conteudo: material({ idioma: 'fr-FR' }) }, { hoje: HOJE })
+    ).toThrow(NotebookError);
   });
 
   test('outros erros saem traduzidos', () => {
-    const erro = new ErroCaderno(MENSAGENS_CADERNO.versao, 'versao');
-    expect(mensagemErroCaderno(erro, 'en-US')).toBe(traduzir(MENSAGENS_CADERNO.versao, 'en-US'));
+    const erro = new NotebookError(NOTEBOOK_MESSAGES.versao, 'versao');
+    expect(notebookErrorMessage(erro, 'en-US')).toBe(translate(NOTEBOOK_MESSAGES.versao, 'en-US'));
   });
 });
 
@@ -276,11 +283,11 @@ describe('converter (P5b)', () => {
   });
 
   test('PDF de material avulso: o progresso e o idioma vêm do arquivo', async () => {
-    const pacote = criarPacote(material({ idioma: 'en-GB' }));
-    pdfFalso.keywords = codificarPacote(pacote);
-    const [aberto] = await lerArquivo(arquivoPdf('material.pdf'));
-    expect(materialConvertivel(aberto)).toBe(true);
-    const caderno = converterEmCaderno(aberto, { hoje: HOJE });
+    const pacote = createPackage(material({ idioma: 'en-GB' }));
+    pdfFalso.keywords = encodePackage(pacote);
+    const [aberto] = await readFile(arquivoPdf('material.pdf'));
+    expect(isConvertibleMaterial(aberto)).toBe(true);
+    const caderno = convertToNotebook(aberto, { hoje: HOJE });
     expect(caderno.idioma).toBe('en');
     expect(caderno.sessoes[0].conteudo.idioma).toBe('en-GB');
     expect(caderno.sessoes[0].conteudo.progresso[0]).toMatchObject({ nivel: 'fraca' });
@@ -288,10 +295,10 @@ describe('converter (P5b)', () => {
   });
 
   test('EPUB de material avulso: o progresso e o idioma vêm do arquivo', async () => {
-    const pacote = criarPacote(material({ idioma: 'pt-PT', itens: ['comboio', 'bilhete'] }));
-    const bytes = gerarEpub(pacote, { zipSync: fflate.zipSync, hoje: HOJE });
-    const [aberto] = await lerArquivoEpub(arquivoEpub(bytes, 'material.epub'));
-    const caderno = converterEmCaderno(aberto, { variante: 'pt-BR', hoje: HOJE });
+    const pacote = createPackage(material({ idioma: 'pt-PT', itens: ['comboio', 'bilhete'] }));
+    const bytes = generateEpub(pacote, { zipSync: fflate.zipSync, hoje: HOJE });
+    const [aberto] = await readEpubFile(arquivoEpub(bytes, 'material.epub'));
+    const caderno = convertToNotebook(aberto, { variante: 'pt-BR', hoje: HOJE });
     expect(caderno.idioma).toBe('pt');
     // A escolha da pessoa vale mais que a do arquivo.
     expect(caderno.sessoes[0].conteudo.idioma).toBe('pt-BR');
@@ -301,44 +308,44 @@ describe('converter (P5b)', () => {
 
   test('formato antigo, texto simples e Caderno não viram Caderno', () => {
     for (const origem of ['legado', 'texto-livre']) {
-      const erro = erroDe(() => converterEmCaderno({ ...criarPacote(material()), origem }));
-      expect(erro.message).toBe(MENSAGENS_MATERIAL.naoConvertivel);
+      const erro = erroDe(() => convertToNotebook({ ...createPackage(material()), origem }));
+      expect(erro.message).toBe(MATERIAL_MESSAGES.naoConvertivel);
     }
-    expect(materialConvertivel({ origem: 'pacote', formato: 'caderno' })).toBe(false);
-    expect(materialConvertivel(null)).toBe(false);
+    expect(isConvertibleMaterial({ origem: 'pacote', formato: 'caderno' })).toBe(false);
+    expect(isConvertibleMaterial(null)).toBe(false);
   });
 });
 
 describe('versão nova: dia de estudo, aviso e status (P5g)', () => {
   const comAtraso = () => {
     // Lição de 01/12 com revisão em 02/12: atrasada em 05/12.
-    const antigo = criarCadernoDoMaterial(material(), { hoje: new Date(2026, 11, 1) });
-    return incrementarComMaterial(antigo, material({ titulo: 'Hotel' }), { hoje: HOJE });
+    const antigo = createNotebookFromMaterial(material(), { hoje: new Date(2026, 11, 1) });
+    return appendLessonFromMaterial(antigo, material({ titulo: 'Hotel' }), { hoje: HOJE });
   };
 
   test('lição nova com revisões em atraso: aviso e status', () => {
-    const situacao = situacaoNovaVersao(comAtraso(), { hoje: HOJE });
+    const situacao = newVersionState(comAtraso(), { hoje: HOJE });
     expect(situacao.pendentes).toBe(1);
     expect(situacao.aviso).toBe('Lição nova adicionada, mas falta revisar 1 lição');
-    expect(situacao.status).toBe(STATUS_CADERNO.estudouComAtrasadas);
+    expect(situacao.status).toBe(NOTEBOOK_STATUS.estudouComAtrasadas);
     expect(situacao.evento).toBe('licaoNova');
   });
 
   test('lição nova com revisão para hoje: status "para hoje"', () => {
-    const situacao = situacaoNovaVersao(
-      incrementarComMaterial(novo(), material({ titulo: 'Hotel' }), { hoje: HOJE }),
+    const situacao = newVersionState(
+      appendLessonFromMaterial(novo(), material({ titulo: 'Hotel' }), { hoje: HOJE }),
       { hoje: HOJE }
     );
     expect(situacao.aviso).toBe('Lição nova adicionada, mas falta revisar 1 lição');
-    expect(situacao.status).toBe(STATUS_CADERNO.estudouComHoje);
+    expect(situacao.status).toBe(NOTEBOOK_STATUS.estudouComHoje);
   });
 
   test('Caderno recém-criado: dia registrado e sem aviso', () => {
-    const caderno = criarCadernoDoMaterial(material(), { hoje: HOJE });
+    const caderno = createNotebookFromMaterial(material(), { hoje: HOJE });
     expect(caderno.diasEstudo).toEqual(['2026-12-05']);
-    const situacao = situacaoNovaVersao(caderno, { hoje: HOJE });
+    const situacao = newVersionState(caderno, { hoje: HOJE });
     expect(situacao.aviso).toBeNull();
-    expect(situacao.status).toBe(STATUS_CADERNO.estudouSemPendentes);
+    expect(situacao.status).toBe(NOTEBOOK_STATUS.estudouSemPendentes);
   });
 });
 
@@ -348,75 +355,75 @@ describe('Caderno enviado para incrementar (JSON, PDF e EPUB)', () => {
   });
 
   test('JSON: pronto, sem o aviso do completo', async () => {
-    const { estado, erros } = await lerCadernoEnviado([arquivoJson(novo())]);
+    const { estado, erros } = await readUploadedNotebook([arquivoJson(novo())]);
     expect(erros).toEqual([]);
-    const envio = situacaoEnvio(estado);
-    expect(envio.situacao).toBe(SITUACOES_ENVIO.PRONTO);
+    const envio = uploadState(estado);
+    expect(envio.situacao).toBe(UPLOAD_STATES.PRONTO);
     expect(envio.completo).toBe(false);
     expect(envio.aberto.caderno.titulo).toBe('Inglês');
   });
 
   test('PDF completo: pronto, com o aviso da Decisão 11', async () => {
-    pdfFalso.keywords = (await copiaCompletaPdf(novo())).marcador;
-    const envio = situacaoEnvio((await lerCadernoEnviado([arquivoPdf()])).estado);
-    expect(envio.situacao).toBe(SITUACOES_ENVIO.PRONTO);
+    pdfFalso.keywords = (await fullPdfCopy(novo())).marcador;
+    const envio = uploadState((await readUploadedNotebook([arquivoPdf()])).estado);
+    expect(envio.situacao).toBe(UPLOAD_STATES.PRONTO);
     expect(envio.completo).toBe(true);
   });
 
   test('EPUB completo: pronto, com o aviso da Decisão 11', async () => {
     const caderno = novo();
-    const copia = await copiaCompletaEpub(caderno);
-    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync, copia });
-    const envio = situacaoEnvio((await lerCadernoEnviado([arquivoEpub(bytes)])).estado);
-    expect(envio.situacao).toBe(SITUACOES_ENVIO.PRONTO);
+    const copia = await fullEpubCopy(caderno);
+    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync, copia });
+    const envio = uploadState((await readUploadedNotebook([arquivoEpub(bytes)])).estado);
+    expect(envio.situacao).toBe(UPLOAD_STATES.PRONTO);
     expect(envio.completo).toBe(true);
   });
 
   test('Caderno leve sozinho: aguarda o JSON; com o JSON, fica pronto', async () => {
     const caderno = novo();
-    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync });
-    const primeiro = await lerCadernoEnviado([arquivoEpub(bytes, 'leve.epub')]);
-    const aguardando = situacaoEnvio(primeiro.estado);
-    expect(aguardando).toMatchObject({ situacao: SITUACOES_ENVIO.AGUARDANDO, quebrado: false });
+    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync });
+    const primeiro = await readUploadedNotebook([arquivoEpub(bytes, 'leve.epub')]);
+    const aguardando = uploadState(primeiro.estado);
+    expect(aguardando).toMatchObject({ situacao: UPLOAD_STATES.AGUARDANDO, quebrado: false });
     expect(aguardando.leve.arquivoOriginal.name).toBe('leve.epub');
-    const segundo = await lerCadernoEnviado([arquivoJson(caderno)], { estado: primeiro.estado });
-    expect(situacaoEnvio(segundo.estado)).toMatchObject({
-      situacao: SITUACOES_ENVIO.PRONTO,
+    const segundo = await readUploadedNotebook([arquivoJson(caderno)], { estado: primeiro.estado });
+    expect(uploadState(segundo.estado)).toMatchObject({
+      situacao: UPLOAD_STATES.PRONTO,
       completo: false,
     });
   });
 
   test('arquivo inválido ou de outra versão é recusado antes de qualquer alteração', async () => {
-    const { estado, erros } = await lerCadernoEnviado([
+    const { estado, erros } = await readUploadedNotebook([
       arquivoJson({ ...novo(), versao: 2 }, 'v2.json'),
       arquivoJson('{ quebrado', 'ruim.json'),
       arquivoJson({ app: 'aprendendo-palavras', formato: 'caderno', versao: 1 }, 'vazio.json'),
     ]);
-    expect(erros[0]).toBe(MENSAGENS_CADERNO.versao);
+    expect(erros[0]).toBe(NOTEBOOK_MESSAGES.versao);
     expect(erros).toHaveLength(3);
-    expect(situacaoEnvio(estado).situacao).toBe(SITUACOES_ENVIO.VAZIO);
+    expect(uploadState(estado).situacao).toBe(UPLOAD_STATES.VAZIO);
   });
 
   test('material avulso não é um Caderno', async () => {
-    const { erros } = await lerCadernoEnviado([
-      arquivoJson(criarPacote(material()), 'material.json'),
+    const { erros } = await readUploadedNotebook([
+      arquivoJson(createPackage(material()), 'material.json'),
     ]);
-    expect(erros).toEqual([MENSAGENS_CADERNO.outroArquivo]);
+    expect(erros).toEqual([NOTEBOOK_MESSAGES.outroArquivo]);
   });
 
   test('arquivos de Cadernos diferentes: pede um só', async () => {
-    const { estado } = await lerCadernoEnviado([
+    const { estado } = await readUploadedNotebook([
       arquivoJson(novo(), 'a.json'),
       arquivoJson(novo(), 'b.json'),
     ]);
-    expect(situacaoEnvio(estado).situacao).toBe(SITUACOES_ENVIO.VARIOS);
+    expect(uploadState(estado).situacao).toBe(UPLOAD_STATES.VARIOS);
   });
 });
 
 describe('ZIP com falha de um formato (P7)', () => {
-  const ambos = [FORMATOS_CADERNO.PDF, FORMATOS_CADERNO.EPUB];
-  const zipComFalha = (falha, jeito = JEITOS_GUARDAR.SEPARADOS) =>
-    gerarZipCaderno(
+  const ambos = [NOTEBOOK_FORMATS.PDF, NOTEBOOK_FORMATS.EPUB];
+  const zipComFalha = (falha, jeito = SAVE_OPTIONS.SEPARADOS) =>
+    generateNotebookZip(
       novo(),
       { jeito, formatos: ambos },
       {
@@ -450,7 +457,7 @@ describe('ZIP com falha de um formato (P7)', () => {
     const zip = await zipComFalha('pdf');
     expect(nomes(zip).sort()).toEqual(['epub', 'json']);
     expect(zip.faltaram.map((f) => f.arquivo)).toEqual(['pdf']);
-    expect(avisoFaltouNoZip('pdf')).toBe('O PDF não pôde ser gerado e ficou fora do ZIP.');
+    expect(zipMissingNotice('pdf')).toBe('O PDF não pôde ser gerado e ficou fora do ZIP.');
   });
 
   test('falha do EPUB: o ZIP sai com o JSON e o PDF', async () => {
@@ -474,7 +481,7 @@ describe('ZIP com falha de um formato (P7)', () => {
       }),
     };
     await expect(
-      gerarZipCaderno(novo(), { jeito: JEITOS_GUARDAR.SO_CADERNO, formatos: ambos }, opcoes)
+      generateNotebookZip(novo(), { jeito: SAVE_OPTIONS.SO_CADERNO, formatos: ambos }, opcoes)
     ).rejects.toThrow('jsPDF indisponível');
   });
 
@@ -483,8 +490,8 @@ describe('ZIP com falha de um formato (P7)', () => {
     // Caderno inválido: a serialização do JSON falha.
     enorme.sessoes = [];
     await expect(
-      gerarZipCaderno(enorme, { jeito: JEITOS_GUARDAR.SEPARADOS, formatos: ambos }, libs)
-    ).rejects.toThrow(MENSAGENS_CADERNO.semSessoes);
+      generateNotebookZip(enorme, { jeito: SAVE_OPTIONS.SEPARADOS, formatos: ambos }, libs)
+    ).rejects.toThrow(NOTEBOOK_MESSAGES.semSessoes);
   });
 });
 
@@ -517,7 +524,7 @@ describe('interface: criar, incrementar e baixar', () => {
 
   test('botões na área de exportação', () => {
     const div = document.createElement('div');
-    div.innerHTML = String(htmlBotoesCaderno());
+    div.innerHTML = String(notebookButtonsHtml());
     expect([...div.querySelectorAll('button')].map((b) => b.id)).toEqual([
       'btnCriarCaderno',
       'btnIncrementarCaderno',
@@ -525,7 +532,7 @@ describe('interface: criar, incrementar e baixar', () => {
   });
 
   test('criar: título, criador e variante; a versão nova mostra as lições com a variante', async () => {
-    const fechado = abrirCriarCaderno(material(), { hoje: () => HOJE });
+    const fechado = openCreateNotebook(material(), { hoje: () => HOJE });
     const d = ultimo();
     expect(d.querySelector('[data-idioma-caderno]').textContent).toBe('Inglês');
     d.querySelector('#cadernoTitulo').value = 'Meu inglês';
@@ -546,9 +553,9 @@ describe('interface: criar, incrementar e baixar', () => {
 
   test('os botões abrem os diálogos com o material atual; sem material, nada abre', () => {
     const div = document.createElement('div');
-    div.innerHTML = String(htmlBotoesCaderno());
+    div.innerHTML = String(notebookButtonsHtml());
     let atual = null;
-    ligarBotoesCaderno(div, () => atual);
+    bindNotebookButtons(div, () => atual);
     div.querySelector('#btnCriarCaderno').click();
     expect(dialogos()).toHaveLength(0);
     atual = material();
@@ -559,11 +566,11 @@ describe('interface: criar, incrementar e baixar', () => {
   });
 
   test('tela Revisar: o material avulso aberto oferece "Converter em Caderno"', async () => {
-    _limparMateriaisAbertos();
-    pdfFalso.keywords = codificarPacote(criarPacote(material()));
+    _clearOpenMaterials();
+    pdfFalso.keywords = encodePackage(createPackage(material()));
     const raiz = document.createElement('div');
     document.body.append(raiz);
-    montarTela(new ReviewScreen(), raiz);
+    mountScreen(new ReviewScreen(), raiz);
     const entrada = raiz.querySelector('#entradaArquivos');
     Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivoPdf()] });
     entrada.dispatchEvent(new Event('change'));
@@ -574,17 +581,17 @@ describe('interface: criar, incrementar e baixar', () => {
     d.querySelector('[data-criar-caderno]').click();
     expect(ultimo().querySelector('[data-lista-licoes]').textContent).toContain('Viagem');
     raiz.remove();
-    _limparMateriaisAbertos();
+    _clearOpenMaterials();
   });
 
   test('sem seletor de variante num idioma com uma variante só', () => {
-    abrirCriarCaderno(material({ idioma: 'es-ES', itens: ['hola'] }));
+    openCreateNotebook(material({ idioma: 'es-ES', itens: ['hola'] }));
     expect(ultimo().querySelector('#cadernoVariante')).toBeNull();
   });
 
   test('converter: mesmo diálogo, título próprio e recusa de material que não converte', async () => {
-    const fechado = abrirCriarCaderno(
-      { ...criarPacote(material()), origem: 'legado' },
+    const fechado = openCreateNotebook(
+      { ...createPackage(material()), origem: 'legado' },
       {
         converter: true,
       }
@@ -593,15 +600,15 @@ describe('interface: criar, incrementar e baixar', () => {
     expect(d.querySelector('.dialogo__titulo').textContent).toBe('Converter em Caderno');
     d.querySelector('[data-criar-caderno]').click();
     expect(d.querySelector('[data-status-caderno]').textContent).toBe(
-      MENSAGENS_MATERIAL.naoConvertivel
+      MATERIAL_MESSAGES.naoConvertivel
     );
     d.querySelector('[data-fechar]').click();
     expect(await fechado).toBeNull();
   });
 
   test('incrementar enviando o JSON: lição nova e aviso de revisões pendentes', async () => {
-    const caderno = criarCadernoDoMaterial(material(), { titulo: 'Inglês', hoje: ONTEM });
-    const fechado = abrirIncrementarCaderno(material({ titulo: 'Hotel' }), { hoje: () => HOJE });
+    const caderno = createNotebookFromMaterial(material(), { titulo: 'Inglês', hoje: ONTEM });
+    const fechado = openAppendLesson(material({ titulo: 'Hotel' }), { hoje: () => HOJE });
     const d = ultimo();
     const botao = d.querySelector('[data-incrementar-caderno]');
     expect(botao.disabled).toBe(true);
@@ -618,13 +625,13 @@ describe('interface: criar, incrementar e baixar', () => {
       'Lição nova adicionada, mas falta revisar 1 lição'
     );
     expect(versao.querySelector('[data-status-novo]').textContent).toContain(
-      STATUS_CADERNO.estudouComHoje
+      NOTEBOOK_STATUS.estudouComHoje
     );
   });
 
   test('incrementar enviando o PDF completo: aviso de passar para o JSON separado', async () => {
-    pdfFalso.keywords = (await copiaCompletaPdf(novo())).marcador;
-    abrirIncrementarCaderno(material(), { hoje: () => HOJE });
+    pdfFalso.keywords = (await fullPdfCopy(novo())).marcador;
+    openAppendLesson(material(), { hoje: () => HOJE });
     const d = ultimo();
     escolherArquivos(d.querySelector('#cadernoEnviado'), [arquivoPdf()]);
     await vi.waitFor(() => expect(d.querySelector('[data-aviso-completo]')).not.toBeNull());
@@ -633,9 +640,9 @@ describe('interface: criar, incrementar e baixar', () => {
 
   test('incrementar enviando o EPUB: material em outro idioma é recusado', async () => {
     const caderno = novo();
-    const copia = await copiaCompletaEpub(caderno);
-    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync, copia });
-    const fechado = abrirIncrementarCaderno(material({ idioma: 'es-ES', itens: ['hola'] }), {
+    const copia = await fullEpubCopy(caderno);
+    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync, copia });
+    const fechado = openAppendLesson(material({ idioma: 'es-ES', itens: ['hola'] }), {
       hoje: () => HOJE,
     });
     const d = ultimo();
@@ -653,13 +660,13 @@ describe('interface: criar, incrementar e baixar', () => {
 
   test('Caderno leve sozinho: pede o JSON e oferece refazer o JSON a partir das lições', async () => {
     const caderno = novo();
-    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync, hoje: HOJE });
-    const fechado = abrirIncrementarCaderno(material({ titulo: 'Hotel' }), { hoje: () => HOJE });
+    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync, hoje: HOJE });
+    const fechado = openAppendLesson(material({ titulo: 'Hotel' }), { hoje: () => HOJE });
     const d = ultimo();
     escolherArquivos(d.querySelector('#cadernoEnviado'), [arquivoEpub(bytes, 'leve.epub')]);
     await vi.waitFor(() => expect(d.querySelector('[data-aguardando-json]')).not.toBeNull());
     expect(d.querySelector('[data-aguardando-json]').textContent).toContain(
-      MENSAGENS_CADERNO.dependeDoJson
+      NOTEBOOK_MESSAGES.dependeDoJson
     );
     expect(d.querySelector('[data-escolher-json]')).not.toBeNull();
     expect(d.querySelector('[data-incrementar-caderno]').disabled).toBe(true);
@@ -680,7 +687,7 @@ describe('interface: criar, incrementar e baixar', () => {
     const caderno = { ...novo(), copiaQuebradaEm: '2026-12-04', avisosCopiaQuebrada: 3 };
     const baixados = [];
     const baixar = (blob, nome) => baixados.push({ blob, nome });
-    const { dialogo } = mostrarNovaVersao(caderno, {
+    const { dialogo } = showNewVersion(caderno, {
       hoje: HOJE,
       opcoesDownload: { baixar, ...libs },
     });
@@ -696,10 +703,10 @@ describe('interface: criar, incrementar e baixar', () => {
   });
 
   test('o EPUB da versão nova leva o aviso de revisões pendentes no painel', async () => {
-    const antigo = criarCadernoDoMaterial(material(), { hoje: new Date(2026, 11, 1) });
-    const caderno = incrementarComMaterial(antigo, material({ titulo: 'Hotel' }), { hoje: HOJE });
+    const antigo = createNotebookFromMaterial(material(), { hoje: new Date(2026, 11, 1) });
+    const caderno = appendLessonFromMaterial(antigo, material({ titulo: 'Hotel' }), { hoje: HOJE });
     const baixados = [];
-    const { dialogo } = mostrarNovaVersao(caderno, {
+    const { dialogo } = showNewVersion(caderno, {
       hoje: HOJE,
       opcoesDownload: { baixar: (blob, nome) => baixados.push({ blob, nome }), ...libs },
     });
@@ -711,12 +718,12 @@ describe('interface: criar, incrementar e baixar', () => {
     const arquivos = fflate.unzipSync(new Uint8Array(await baixados[0].blob.arrayBuffer()));
     const xhtml = fflate.strFromU8(arquivos['OEBPS/painel.xhtml']);
     expect(xhtml).toContain('Lição nova adicionada, mas falta revisar 1 lição');
-    expect(xhtml).toContain(STATUS_CADERNO.estudouComAtrasadas);
+    expect(xhtml).toContain(NOTEBOOK_STATUS.estudouComAtrasadas);
   });
 
   test('falha do PDF: o JSON e o EPUB continuam disponíveis e o erro é informado', async () => {
     const baixados = [];
-    const { dialogo } = mostrarNovaVersao(novo(), {
+    const { dialogo } = showNewVersion(novo(), {
       hoje: HOJE,
       opcoesDownload: {
         baixar: (blob, nome) => baixados.push(nome),
@@ -738,12 +745,12 @@ describe('interface: criar, incrementar e baixar', () => {
     dialogo.querySelector('[data-baixar="zip"]').click();
     await vi.waitFor(() => expect(baixados).toHaveLength(3));
     expect(baixados.at(-1)).toMatch(/\.zip$/);
-    expect(toast.erro).toHaveBeenCalledWith(avisoFaltouNoZip('pdf'));
+    expect(toast.erro).toHaveBeenCalledWith(zipMissingNotice('pdf'));
   });
 
   test('falha do EPUB: o JSON e o PDF continuam disponíveis', async () => {
     const baixados = [];
-    const { dialogo } = mostrarNovaVersao(novo(), {
+    const { dialogo } = showNewVersion(novo(), {
       hoje: HOJE,
       opcoesDownload: {
         baixar: (blob, nome) => baixados.push(nome),
@@ -774,7 +781,7 @@ describe('interface: criar, incrementar e baixar', () => {
   describe('casos de borda dos diálogos', () => {
     const caderno = () => novo();
     const quebrada = (c, nome = 'quebrado.pdf') => ({
-      formato: FORMATO_CADERNO,
+      formato: NOTEBOOK_FORMAT,
       id: c.id,
       caderno: null,
       nomeArquivo: nome,
@@ -793,7 +800,7 @@ describe('interface: criar, incrementar e baixar', () => {
       });
       Object.assign(proto, { showModal, close });
       try {
-        const fechado = abrirCriarCaderno(material());
+        const fechado = openCreateNotebook(material());
         const d = ultimo();
         expect(showModal).toHaveBeenCalled();
         d.dispatchEvent(new Event('cancel', { cancelable: true }));
@@ -810,7 +817,7 @@ describe('interface: criar, incrementar e baixar', () => {
 
     test('sem idioma da interface salvo, sem título e com erro inesperado', () => {
       settings.set('idiomaInterface', '');
-      abrirCriarCaderno(material({ titulo: undefined, itens: [] }));
+      openCreateNotebook(material({ titulo: undefined, itens: [] }));
       const d = ultimo();
       expect(d.querySelector('#cadernoTitulo').value).toBe('');
       d.querySelector('[data-criar-caderno]').click();
@@ -819,7 +826,7 @@ describe('interface: criar, incrementar e baixar', () => {
     });
 
     test('erro que não é do Caderno vai para o console', () => {
-      abrirCriarCaderno(
+      openCreateNotebook(
         {
           ...material(),
           get itens() {
@@ -835,8 +842,8 @@ describe('interface: criar, incrementar e baixar', () => {
 
     test('incrementar sem material não abre nada', () => {
       const div = document.createElement('div');
-      div.innerHTML = String(htmlBotoesCaderno());
-      ligarBotoesCaderno(div, () => null);
+      div.innerHTML = String(notebookButtonsHtml());
+      bindNotebookButtons(div, () => null);
       div.querySelector('#btnIncrementarCaderno').click();
       expect(dialogos()).toHaveLength(0);
     });
@@ -844,7 +851,7 @@ describe('interface: criar, incrementar e baixar', () => {
     test('arquivo inválido mostra o erro; vários Cadernos pedem um só', async () => {
       const a = caderno();
       const b = caderno();
-      abrirIncrementarCaderno(material());
+      openAppendLesson(material());
       const d = ultimo();
       escolherArquivos(d.querySelector('#cadernoEnviado'), [
         arquivoJson('{}', 'x.json'),
@@ -853,7 +860,7 @@ describe('interface: criar, incrementar e baixar', () => {
       ]);
       await vi.waitFor(() =>
         expect(d.querySelector('[data-situacao-envio]').textContent).toContain(
-          MENSAGENS_ENVIO.varios
+          UPLOAD_MESSAGES.varios
         )
       );
       expect(d.querySelectorAll('[data-situacao-envio] li').length).toBe(1);
@@ -863,15 +870,15 @@ describe('interface: criar, incrementar e baixar', () => {
     test('cópia quebrada sozinha: aviso do Prompt 11; com o JSON, o aviso da quebra', async () => {
       const c = caderno();
       const lerPdf = vi.fn(async (arquivo) =>
-        arquivo.name.endsWith('.json') ? [entradaCaderno(c, arquivo.name)] : [quebrada(c)]
+        arquivo.name.endsWith('.json') ? [notebookEntry(c, arquivo.name)] : [quebrada(c)]
       );
-      abrirIncrementarCaderno(material(), { leitores: { lerPdf } });
+      openAppendLesson(material(), { leitores: { lerPdf } });
       const d = ultimo();
       const entrada = d.querySelector('#cadernoEnviado');
       escolherArquivos(entrada, [arquivoPdf('quebrado.pdf')]);
       await vi.waitFor(() =>
         expect(d.querySelector('[data-aguardando-json]').textContent).toContain(
-          MENSAGENS_CADERNO.copiaQuebrada
+          NOTEBOOK_MESSAGES.copiaQuebrada
         )
       );
       // "Escolher o JSON" abre o seletor de arquivos.
@@ -889,14 +896,14 @@ describe('interface: criar, incrementar e baixar', () => {
       escolherArquivos(entrada, [arquivoJson(c)]);
       await vi.waitFor(() => expect(d.querySelector('[data-caderno-enviado]')).not.toBeNull());
       expect(d.querySelector('[data-situacao-envio]').textContent).toContain(
-        MENSAGENS_CADERNO.avisoCopiaQuebrada
+        NOTEBOOK_MESSAGES.avisoCopiaQuebrada
       );
     });
 
     test('refazer o JSON cancelado ou com falha mantém a espera', async () => {
       const c = caderno();
-      const { bytes } = gerarEpubCaderno(c, { zipSync: fflate.zipSync, hoje: HOJE });
-      abrirIncrementarCaderno(material());
+      const { bytes } = generateNotebookEpub(c, { zipSync: fflate.zipSync, hoje: HOJE });
+      openAppendLesson(material());
       const d = ultimo();
       escolherArquivos(d.querySelector('#cadernoEnviado'), [arquivoEpub(bytes, 'leve.epub')]);
       await vi.waitFor(() => expect(d.querySelector('[data-refazer-json]')).not.toBeNull());
@@ -910,7 +917,7 @@ describe('interface: criar, incrementar e baixar', () => {
       const lerEpub = async () => [
         { ...quebrada(c, 'ruim.epub'), arquivo: 'leve', motivo: undefined },
       ];
-      abrirIncrementarCaderno(material(), { leitores: { lerEpub } });
+      openAppendLesson(material(), { leitores: { lerEpub } });
       const d2 = ultimo();
       escolherArquivos(d2.querySelector('#cadernoEnviado'), [
         new File(['não é zip'], 'ruim.epub', { type: 'application/epub+zip' }),
@@ -922,7 +929,7 @@ describe('interface: criar, incrementar e baixar', () => {
     });
 
     test('o botão de incrementar não age sem um Caderno pronto', () => {
-      const fechado = abrirIncrementarCaderno(material());
+      const fechado = openAppendLesson(material());
       const botao = ultimo().querySelector('[data-incrementar-caderno]');
       botao.disabled = false;
       botao.click();
@@ -933,7 +940,7 @@ describe('interface: criar, incrementar e baixar', () => {
 
     test('clique no painel fora dos botões de baixar não baixa nada', () => {
       const baixar = vi.fn();
-      const { dialogo } = mostrarNovaVersao(caderno(), { opcoesDownload: { baixar, ...libs } });
+      const { dialogo } = showNewVersion(caderno(), { opcoesDownload: { baixar, ...libs } });
       dialogo.querySelector('[data-download-caderno] summary, [data-download-caderno]').click();
       expect(baixar).not.toHaveBeenCalled();
     });
@@ -958,34 +965,36 @@ describe('valores de borda dos módulos do Caderno', () => {
   });
 
   test('variante da lição sem material ou com idioma desconhecido', () => {
-    expect(varianteDaLicao(undefined, 'en-GB')).toBe('en-GB');
-    expect(varianteDaLicao({ idioma: 'xx' }, 'xx-YY')).toBeNull();
+    expect(lessonVariant(undefined, 'en-GB')).toBe('en-GB');
+    expect(lessonVariant({ idioma: 'xx' }, 'xx-YY')).toBeNull();
   });
 
   test('mensagem de erro sem texto fica vazia', () => {
-    expect(mensagemErroCaderno(new Error(''), 'pt-BR')).toBe('');
+    expect(notebookErrorMessage(new Error(''), 'pt-BR')).toBe('');
   });
 
   test('criador só com espaços fica de fora; data de recuperação inválida é recusada', () => {
-    const caderno = criarNovoCaderno(
+    const caderno = createNotebook(
       { titulo: 'Inglês', idioma: 'en', criador: '   ' },
       {
         titulo: 'Viagem',
-        conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', itens: ['ticket'] },
+        conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['ticket'] },
       }
     );
     expect(caderno).not.toHaveProperty('criador');
-    expect(erroDe(() => validarCaderno({ ...caderno, recuperadoEm: 'ontem' })).motivo).toBe('data');
+    expect(erroDe(() => validateNotebook({ ...caderno, recuperadoEm: 'ontem' })).motivo).toBe(
+      'data'
+    );
   });
 
   test('Caderno com mais lições que o limite é recusado', () => {
     const caderno = novo();
-    const sessoes = Array.from({ length: MAXIMO_SESSOES + 1 }, () => caderno.sessoes[0]);
-    expect(erroDe(() => validarCaderno({ ...caderno, sessoes })).motivo).toBe('muitasSessoes');
+    const sessoes = Array.from({ length: MAX_LESSONS + 1 }, () => caderno.sessoes[0]);
+    expect(erroDe(() => validateNotebook({ ...caderno, sessoes })).motivo).toBe('muitasSessoes');
   });
 
   test('idioma pelo nome: nome desconhecido não dá idioma', () => {
-    expect(idiomaBasePeloNome('Klingon', rotulosRecuperacao('pt-BR'))).toBeNull();
+    expect(baseLanguageByName('Klingon', recoveryLabels('pt-BR'))).toBeNull();
   });
 
   test('data em calendário com era (que o app não gera) não é lida', () => {
@@ -996,12 +1005,12 @@ describe('valores de borda dos módulos do Caderno', () => {
       month: 'long',
       year: 'numeric',
     }).format(new Date(2026, 10, 22));
-    expect(lerDataLocal(texto, idioma, 'extenso')).toBeNull();
+    expect(parseLocalDate(texto, idioma, 'extenso')).toBeNull();
   });
 
   test('nome do idioma: código desconhecido aparece como está', () => {
-    expect(nomeIdiomaCaderno('xx', 'pt-BR')).toBe('xx');
-    abrirCriarCaderno(material({ idioma: 'xx' }));
+    expect(notebookLanguageName('xx', 'pt-BR')).toBe('xx');
+    openCreateNotebook(material({ idioma: 'xx' }));
     expect(document.querySelector('[data-idioma-caderno]').textContent).toBe('xx');
   });
 
@@ -1009,12 +1018,12 @@ describe('valores de borda dos módulos do Caderno', () => {
     const lerPdf = async () => {
       throw new Error('');
     };
-    const { erros } = await lerCadernoEnviado([arquivoPdf()], { lerPdf });
-    expect(erros).toEqual([MENSAGENS_CADERNO.outroArquivo]);
+    const { erros } = await readUploadedNotebook([arquivoPdf()], { lerPdf });
+    expect(erros).toEqual([NOTEBOOK_MESSAGES.outroArquivo]);
   });
 
   test('incrementar com a data de hoje padrão', async () => {
-    const fechado = abrirIncrementarCaderno(material({ titulo: 'Hotel' }));
+    const fechado = openAppendLesson(material({ titulo: 'Hotel' }));
     const d = document.querySelector('dialog');
     const entrada = d.querySelector('#cadernoEnviado');
     Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivoJson(novo())] });
@@ -1028,30 +1037,30 @@ describe('valores de borda dos módulos do Caderno', () => {
   describe('painel de download', () => {
     const painelCom = (escolha) => {
       const div = document.createElement('div');
-      render(div, htmlDownloadCaderno('borda', escolha));
+      render(div, notebookDownloadHtml('borda', escolha));
       document.body.append(div);
       return div.querySelector('[data-download-caderno]');
     };
 
     test('"só o Caderno" já começa com o aviso; sem jeito marcado vale o padrão', () => {
-      const painel = painelCom({ jeito: JEITOS_GUARDAR.SO_CADERNO, formatos: ['pdf'] });
+      const painel = painelCom({ jeito: SAVE_OPTIONS.SO_CADERNO, formatos: ['pdf'] });
       expect(painel.querySelector('[data-aviso-separados]').hidden).toBe(false);
       painel.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
-      expect(lerEscolha(painel).jeito).toBe(ESCOLHA_PADRAO.jeito);
+      expect(readChoice(painel).jeito).toBe(DEFAULT_CHOICE.jeito);
       painel.parentElement.remove();
     });
 
     test('avisos do arquivo viram toasts; erro sem mensagem usa o texto padrão', async () => {
-      const caderno = criarCadernoDoMaterial(material(), { titulo: 'Inglês', hoje: ONTEM });
-      const comCapa = validarCaderno({ ...caderno, imagemCapa: CAPA_CORROMPIDA });
-      const painel = painelCom(ESCOLHA_PADRAO);
+      const caderno = createNotebookFromMaterial(material(), { titulo: 'Inglês', hoje: ONTEM });
+      const comCapa = validateNotebook({ ...caderno, imagemCapa: CAPA_CORROMPIDA });
+      const painel = painelCom(DEFAULT_CHOICE);
       const botao = painel.querySelector('[data-baixar="pdf"]');
       const baixar = vi.fn();
-      const ok = await baixarDoPainel(painel, botao, comCapa, { hoje: HOJE, baixar, ...libs });
-      expect(ok.avisos).toEqual([AVISOS_CADERNO_PDF.capa]);
-      expect(toast.aviso).toHaveBeenCalledWith(AVISOS_CADERNO_PDF.capa);
+      const ok = await downloadFromPanel(painel, botao, comCapa, { hoje: HOJE, baixar, ...libs });
+      expect(ok.avisos).toEqual([PDF_NOTEBOOK_NOTICES.capa]);
+      expect(toast.aviso).toHaveBeenCalledWith(PDF_NOTEBOOK_NOTICES.capa);
 
-      const falhou = await baixarDoPainel(painel, botao, caderno, {
+      const falhou = await downloadFromPanel(painel, botao, caderno, {
         baixar,
         carregarJsPDF: async () => {
           throw new Error('');
@@ -1067,20 +1076,20 @@ describe('valores de borda dos módulos do Caderno', () => {
 describe('textos nos 8 idiomas', () => {
   const semIcone = (texto) => texto.replace(/^(\p{Extended_Pictographic}|[➕])️?\s+/u, '');
   const textos = [
-    ...Object.values(TEXTOS_CRIAR_CADERNO).map(semIcone),
-    MENSAGENS_CADERNO.idiomaLicao,
-    MENSAGENS_CADERNO.outroIdioma,
-    MENSAGENS_MATERIAL.naoConvertivel,
-    MENSAGENS_ENVIO.varios,
-    AVISO_FALTOU_NO_ZIP,
+    ...Object.values(CREATE_NOTEBOOK_TEXTS).map(semIcone),
+    NOTEBOOK_MESSAGES.idiomaLicao,
+    NOTEBOOK_MESSAGES.outroIdioma,
+    MATERIAL_MESSAGES.naoConvertivel,
+    UPLOAD_MESSAGES.varios,
+    ZIP_MISSING_NOTICE,
     'Português',
     'Inglês',
     'Chinês',
   ];
-  const idiomas = Object.keys(IDIOMAS_INTERFACE).filter((idioma) => idioma !== 'pt-BR');
+  const idiomas = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
 
   test.each(idiomas)('%s: todos os textos novos traduzidos', (idioma) => {
-    const faltando = textos.filter((texto) => traduzir(texto, idioma) === texto);
+    const faltando = textos.filter((texto) => translate(texto, idioma) === texto);
     // "Caderno de Estudos" e "Idioma"/"Italiano" coincidem em alguns idiomas.
     const iguaisPermitidos = new Set(['Idioma', 'Cancelar']);
     expect(faltando.filter((t) => !iguaisPermitidos.has(t))).toEqual([]);
@@ -1088,13 +1097,13 @@ describe('textos nos 8 idiomas', () => {
 
   test('a mensagem de outro idioma nos 8 idiomas usa os nomes traduzidos', () => {
     const erro = erroDe(() =>
-      incrementarComMaterial(novo(), material({ idioma: 'ja-JP', itens: ['ねこ'] }))
+      appendLessonFromMaterial(novo(), material({ idioma: 'ja-JP', itens: ['ねこ'] }))
     );
-    for (const idioma of Object.keys(IDIOMAS_INTERFACE)) {
-      const mensagem = mensagemErroCaderno(erro, idioma);
+    for (const idioma of Object.keys(UI_LANGUAGES)) {
+      const mensagem = notebookErrorMessage(erro, idioma);
       expect(mensagem).not.toContain('{');
       expect(mensagem.toLocaleLowerCase(idioma)).toContain(
-        traduzir('Japonês', idioma).toLocaleLowerCase(idioma)
+        translate('Japonês', idioma).toLocaleLowerCase(idioma)
       );
     }
   });

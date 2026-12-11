@@ -4,7 +4,7 @@
  * tradução, com o texto em português como chave.
  */
 
-import { IDIOMA_INTERFACE_PADRAO, IDIOMAS_INTERFACE } from '../config.js';
+import { DEFAULT_UI_LANGUAGE, UI_LANGUAGES } from '../config.js';
 import { settings } from './settings.js';
 import enUS from '../i18n/en-US.js';
 import esES from '../i18n/es-ES.js';
@@ -89,7 +89,7 @@ function buscarTraducao(texto, idioma) {
   return nome ? `${comBandeira[1]}${nome}` : undefined;
 }
 
-export function traduzir(texto, idioma = settings.get('idiomaInterface')) {
+export function translate(texto, idioma = settings.get('idiomaInterface')) {
   return buscarTraducao(texto, idioma) || texto;
 }
 
@@ -148,8 +148,8 @@ function traduzirSubarvore(raiz, idioma) {
   }
 }
 
-export function aplicarIdiomaInterface(idioma) {
-  const locale = IDIOMAS_INTERFACE[idioma] ? idioma : IDIOMA_INTERFACE_PADRAO;
+export function applyUiLanguage(idioma) {
+  const locale = UI_LANGUAGES[idioma] ? idioma : DEFAULT_UI_LANGUAGE;
   const seletor = document.getElementById('idiomaInterface');
   if (seletor) seletor.value = locale;
   document.documentElement.lang = locale;
@@ -160,14 +160,14 @@ export function aplicarIdiomaInterface(idioma) {
   return locale;
 }
 
-export function iniciarIdiomaInterface() {
+export function initUiLanguage() {
   const seletor = document.getElementById('idiomaInterface');
   if (!seletor) return;
   // Sem idioma válido nas preferências, `aplicarIdiomaInterface` usa o padrão no seletor.
-  aplicarIdiomaInterface(settings.get('idiomaInterface'));
+  applyUiLanguage(settings.get('idiomaInterface'));
   seletor.addEventListener('change', () => {
     settings.set('idiomaInterface', seletor.value);
-    aplicarIdiomaInterface(seletor.value);
+    applyUiLanguage(seletor.value);
   });
 
   observador?.disconnect();
@@ -196,6 +196,6 @@ export function iniciarIdiomaInterface() {
 }
 
 /** Chaves (textos de origem em português) presentes no catálogo de um idioma. */
-export function chavesDoCatalogo(idioma) {
+export function catalogKeys(idioma) {
   return Object.keys(CATALOGO[idioma] || {});
 }

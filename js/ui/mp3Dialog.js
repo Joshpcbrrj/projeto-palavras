@@ -2,19 +2,19 @@
  * Diálogo de exportação de áudio MP3 (palavras, frases ou textos).
  */
 
-import { IDIOMAS, TIPOS, VOZES_KOKORO } from '../config.js';
-import { $, baixarArquivo, html, render } from '../core/dom.js';
-import { formatarDuracao } from '../core/utils.js';
-import { criarMotor, gerarMp3 } from '../audio/export/index.js';
-import { ehDialogo, estimarDuracao, planejarAudio } from '../audio/export/plan.js';
-import { OuvirEnquantoGera } from '../audio/export/preview.js';
+import { LANGUAGES, TYPES, KOKORO_VOICES } from '../config.js';
+import { $, downloadFile, html, render } from '../core/dom.js';
+import { formatDuration } from '../core/utils.js';
+import { createEngine, generateMp3 } from '../audio/export/index.js';
+import { isDialogue, estimateDuration, planejarAudio } from '../audio/export/plan.js';
+import { PlayWhileGenerating } from '../audio/export/preview.js';
 import { settings } from '../services/settings.js';
-import { alternador } from './components.js';
-import { abrirDialogo } from './dialog.js';
+import { toggle } from './components.js';
+import { openDialog } from './dialog.js';
 import { toast } from './toast.js';
 
 function opcoesVoz(selecionada) {
-  return VOZES_KOKORO.map(
+  return KOKORO_VOICES.map(
     (v) =>
       html`<option value="${v.id}" ${v.id === selecionada ? html`selected` : ''}>${v.nome}</option>`
   );
@@ -52,7 +52,7 @@ const TEXTOS_KIT = {
  * @param {{nomeBase: string, formato?: 'PDF'|'EPUB', gerarArquivo: (aoEtapa: (etapa: string) => void) => Promise<object>}} [opcoes.kit] modo "kit de estudo":
  *   baixa o PDF (ou EPUB) primeiro e depois o MP3, os dois com o mesmo nome
  */
-export function abrirExportacaoMp3(conteudo, { kit } = {}) {
+export function openMp3Export(conteudo, { kit } = {}) {
   let arquivoPronto = false;
   const textosKit = TEXTOS_KIT[kit?.formato] || TEXTOS_KIT.PDF;
   const prefs = settings.carregar();
@@ -62,8 +62,8 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     repeticoes: prefs.mp3.repeticoes || prefs.repeticoes,
     preset: 'personalizado',
   };
-  const temItens = conteudo.tipo !== TIPOS.TEXTO;
-  const dialogo = ehDialogo(conteudo.texto);
+  const temItens = conteudo.tipo !== TYPES.TEXTO;
+  const dialogo = isDialogue(conteudo.texto);
   const ingles = String(conteudo.idioma || '').startsWith('en');
   let controle = null;
   let urlAudio = null;
@@ -83,10 +83,10 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       aleatorio: estado.aleatorio,
       pausaShadowing: estado.pausaShadowing,
     });
-    const duracaoEstimada = estimarDuracao(segmentos, estado.velocidade);
+    const duracaoEstimada = estimateDuration(segmentos, estado.velocidade);
     const tamanhoEstimadoMb = (duracaoEstimada * 64_000) / 8 / 1024 / 1024;
     const partes = {
-      mensagem: `${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatarDuracao(duracaoEstimada)} · MP3 ≈ ${tamanhoEstimadoMb.toFixed(1)} MB`,
+      mensagem: `${conteudo.titulo} · ${segmentos.length} trechos · ≈ ${formatDuration(duracaoEstimada)} · MP3 ≈ ${tamanhoEstimadoMb.toFixed(1)} MB`,
       corpo: html`
           ${
             kit
@@ -102,7 +102,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
           <p class="campo__ajuda" id="mp3Motor">O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.</p>
           ${
             !ingles
-              ? html`<p class="campo__ajuda campo__ajuda--aviso">A voz do MP3 fala apenas inglês; em ${IDIOMAS[conteudo.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
+              ? html`<p class="campo__ajuda campo__ajuda--aviso">A voz do MP3 fala apenas inglês; em ${LANGUAGES[conteudo.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
               : ''
           }
 
@@ -142,7 +142,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
             temItens
               ? html`<div class="grade-2 grade-2--compacta">
                 <div class="campo">
-                  <label class="campo__rotulo" for="mp3Repeticoes">Repetir cada ${conteudo.tipo === TIPOS.FRASES ? 'frase' : 'palavra'}</label>
+                  <label class="campo__rotulo" for="mp3Repeticoes">Repetir cada ${conteudo.tipo === TYPES.FRASES ? 'frase' : 'palavra'}</label>
                   <select id="mp3Repeticoes" class="input">
                     ${[1, 2, 3].map((n) => html`<option value="${n}" ${n === estado.repeticoes ? html`selected` : ''}>${n}×</option>`)}
                   </select>
@@ -154,19 +154,19 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
                   </select>
                 </div>
               </div>
-              ${alternador({
+              ${toggle({
                 id: 'mp3Numerar',
                 rotulo: 'Falar o número de cada item',
                 ajuda: textosKit.numerar,
                 marcado: estado.numerar,
               })}
-              ${alternador({
+              ${toggle({
                 id: 'mp3Aleatorio',
                 rotulo: 'Reproduzir em ordem aleatória',
                 ajuda: textosKit.aleatorio,
                 marcado: estado.aleatorio,
               })}
-              ${alternador({
+              ${toggle({
                 id: 'mp3PausaShadowing',
                 rotulo: 'Pausa de shadowing para texto corrido',
                 ajuda: 'Amplia a pausa entre frases para repetir em voz alta.',
@@ -174,7 +174,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
               })}`
               : ''
           }
-          ${alternador({
+          ${toggle({
             id: 'mp3Previa',
             rotulo: 'Ouvir enquanto gera',
             ajuda: 'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.',
@@ -198,7 +198,7 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
       janela.atualizar(partes);
       return;
     }
-    janela = abrirDialogo({
+    janela = openDialog({
       titulo: kit ? textosKit.titulo : '🎵 Exportar áudio (MP3)',
       idTitulo: 'mp3Titulo',
       largo: true,
@@ -345,13 +345,13 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
     $('#mp3Resultado', el).hidden = true;
     // O áudio só pode começar a partir de um clique, então a prévia é criada aqui.
     pararPrevia();
-    if (estado.ouvirAoGerar) previa = new OuvirEnquantoGera();
+    if (estado.ouvirAoGerar) previa = new PlayWhileGenerating();
     let motor;
     try {
       if (kit && !arquivoPronto) {
         $('#mp3Status', el).textContent = textosKit.gerando;
         // A voz (10–30 s para carregar) é preparada enquanto o PDF/EPUB é gerado.
-        criarMotor()
+        createEngine()
           .carregar()
           .catch(() => {}); // o erro, se houver, aparece de novo em gerarMp3
         await kit.gerarArquivo((etapa) => {
@@ -360,8 +360,8 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
         });
         arquivoPronto = true; // se o MP3 for cancelado, tentar de novo não repete o arquivo
       }
-      motor = dispositivo ? criarMotor({ dispositivo }) : criarMotor();
-      const resultado = await gerarMp3(conteudo, {
+      motor = dispositivo ? createEngine({ dispositivo }) : createEngine();
+      const resultado = await generateMp3(conteudo, {
         motor,
         vozes: [estado.vozKokoro, estado.vozKokoro2],
         velocidade: estado.velocidade,
@@ -375,14 +375,14 @@ export function abrirExportacaoMp3(conteudo, { kit } = {}) {
         signal: controle.signal,
       });
       if (kit) resultado.nome = `${kit.nomeBase}.mp3`;
-      baixarArquivo(resultado.blob, resultado.nome);
+      downloadFile(resultado.blob, resultado.nome);
       if (urlAudio) URL.revokeObjectURL(urlAudio);
       urlAudio = URL.createObjectURL(resultado.blob);
       const area = $('#mp3Resultado', el);
       const tempos = resultado.tempos;
       render(
         area,
-        html`<p class="campo__ajuda">✅ ${resultado.nome} · ${formatarDuracao(resultado.duracao)} · ${(resultado.blob.size / 1024 / 1024).toFixed(1)} MB</p>
+        html`<p class="campo__ajuda">✅ ${resultado.nome} · ${formatDuration(resultado.duracao)} · ${(resultado.blob.size / 1024 / 1024).toFixed(1)} MB</p>
           <audio controls src="${urlAudio}" class="mp3-player"></audio>
           ${
             tempos

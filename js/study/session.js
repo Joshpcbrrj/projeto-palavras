@@ -7,9 +7,9 @@
  * nunca existem dois temporizadores rodando ao mesmo tempo.
  */
 
-import { esperar } from '../core/utils.js';
+import { wait } from '../core/utils.js';
 
-export const ESTADOS_SESSAO = Object.freeze({
+export const SESSION_STATES = Object.freeze({
   PRONTA: 'pronta',
   RODANDO: 'rodando',
   PAUSADA: 'pausada',
@@ -47,7 +47,7 @@ export class StudySession {
     this.aoConcluir = aoConcluir || (() => {});
     this.aguardarAvancoManual = Boolean(aguardarAvancoManual);
     this.indice = 0;
-    this.estado = ESTADOS_SESSAO.PRONTA;
+    this.estado = SESSION_STATES.PRONTA;
     this.vistos = new Set();
     this.inicio = null;
     this.segundosAtivos = 0;
@@ -80,19 +80,19 @@ export class StudySession {
   }
 
   pausar() {
-    if (this.estado !== ESTADOS_SESSAO.RODANDO) return;
+    if (this.estado !== SESSION_STATES.RODANDO) return;
     this._cancelar();
-    this._definirEstado(ESTADOS_SESSAO.PAUSADA);
+    this._definirEstado(SESSION_STATES.PAUSADA);
   }
 
   retomar() {
-    if (this.estado === ESTADOS_SESSAO.PAUSADA || this.estado === ESTADOS_SESSAO.PRONTA) {
+    if (this.estado === SESSION_STATES.PAUSADA || this.estado === SESSION_STATES.PRONTA) {
       this._rodar(this.indice);
     }
   }
 
   alternar() {
-    if (this.estado === ESTADOS_SESSAO.RODANDO) this.pausar();
+    if (this.estado === SESSION_STATES.RODANDO) this.pausar();
     else this.retomar();
   }
 
@@ -128,15 +128,15 @@ export class StudySession {
   encerrar() {
     if (this._finalizada()) return;
     this._cancelar();
-    this._definirEstado(ESTADOS_SESSAO.ENCERRADA);
+    this._definirEstado(SESSION_STATES.ENCERRADA);
   }
 
   _finalizada() {
-    return this.estado === ESTADOS_SESSAO.CONCLUIDA || this.estado === ESTADOS_SESSAO.ENCERRADA;
+    return this.estado === SESSION_STATES.CONCLUIDA || this.estado === SESSION_STATES.ENCERRADA;
   }
 
   _irPara(indice) {
-    if (this.estado === ESTADOS_SESSAO.RODANDO) {
+    if (this.estado === SESSION_STATES.RODANDO) {
       this._rodar(indice);
     } else {
       this._cancelar();
@@ -154,7 +154,7 @@ export class StudySession {
     this._controle = controle;
     const { signal } = controle;
     this.indice = indice;
-    this._definirEstado(ESTADOS_SESSAO.RODANDO);
+    this._definirEstado(SESSION_STATES.RODANDO);
 
     while (!signal.aborted) {
       this._mostrar();
@@ -167,7 +167,7 @@ export class StudySession {
         this._aguardarAvanco = null;
         if (signal.aborted) return;
       } else {
-        const continuar = await esperar(this.intervaloMs, signal);
+        const continuar = await wait(this.intervaloMs, signal);
         if (!continuar || signal.aborted) return;
       }
       if (this.indice >= this.total - 1) {
@@ -185,7 +185,7 @@ export class StudySession {
 
   _concluir() {
     this._cancelar();
-    this._definirEstado(ESTADOS_SESSAO.CONCLUIDA);
+    this._definirEstado(SESSION_STATES.CONCLUIDA);
     this.aoConcluir();
   }
 
@@ -204,7 +204,7 @@ export class StudySession {
       this.segundosAtivos += (agora - this._marcoAtivo) / 1000;
       this._marcoAtivo = null;
     }
-    if (estado === ESTADOS_SESSAO.RODANDO) this._marcoAtivo = agora;
+    if (estado === SESSION_STATES.RODANDO) this._marcoAtivo = agora;
     this.estado = estado;
     this.aoMudarEstado(estado);
   }

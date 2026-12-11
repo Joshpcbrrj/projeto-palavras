@@ -4,85 +4,85 @@
  * ou combinar listas.
  */
 
-import { IDIOMAS, TIPOS, nomeTipo } from '../config.js';
-import { $, baixarArquivo, html, render } from '../core/dom.js';
-import { ROTAS, navegar } from '../core/nav.js';
-import { formatarDataBR, slug } from '../core/utils.js';
-import { statusRevisao } from '../pdf/format.js';
-import { ARQUIVOS_CADERNO, ORIGENS, ehArquivoDeAudio, lerArquivo } from '../pdf/importer.js';
-import { FORMATO_CADERNO } from '../study/notebook.js';
+import { LANGUAGES, TYPES, typeName } from '../config.js';
+import { $, downloadFile, html, render } from '../core/dom.js';
+import { ROUTES, navigate } from '../core/nav.js';
+import { formatDateBR, slug } from '../core/utils.js';
+import { reviewStatus } from '../pdf/format.js';
+import { NOTEBOOK_FILES, ORIGINS, isAudioFile, readFile } from '../pdf/importer.js';
+import { NOTEBOOK_FORMAT } from '../study/notebook.js';
 import {
-  contextosCombinados,
-  filaHoje,
-  gruposCombinaveis,
-  itensCombinados,
-  itensFracos,
-  itensVencidos,
-  materiaisDoGrupo,
-  metadadosCombinados,
-  parametrosEstudo,
+  combinedContexts,
+  todayQueue,
+  combinableGroups,
+  combinedItems,
+  weakItems,
+  dueItems,
+  groupMaterials,
+  combinedMetadata,
+  studyParams,
 } from '../study/open-materials.js';
 import {
-  atualizarIdiomaCadernos,
-  avisarCadernosAbertos,
-  cliqueCaderno,
-  htmlCartaoCadernos,
-  limparCadernos,
-  mudancaCaderno,
-  registrarArquivoCaderno,
-  temCadernoEmUso,
+  updateNotebooksLanguage,
+  notifyOpenNotebooks,
+  notebookClick,
+  notebooksCardHtml,
+  clearNotebooks,
+  notebookChange,
+  registerNotebookFile,
+  hasNotebookInUse,
 } from '../ui/openNotebooks.js';
-import { ehArquivoEpub, lerArquivoEpub } from '../epub/importer.js';
+import { isEpubFile, readEpubFile } from '../epub/importer.js';
 import { settings } from '../services/settings.js';
-import { contarPalavras, extrairFrases, extrairPalavras } from '../text/extract.js';
-import { cabecalhoTela, estadoVazio, seloRevisao } from '../ui/components.js';
-import { confirmar } from '../ui/dialog.js';
-import { traducoesConhecidas } from '../services/export.js';
-import { exportarEpubComBotao, exportarPdfComBotao } from '../ui/exportActions.js';
+import { countWords, extractSentences, extractWords } from '../text/extract.js';
+import { screenHeader, emptyState, reviewBadge } from '../ui/components.js';
+import { confirmDialog } from '../ui/dialog.js';
+import { knownTranslations } from '../services/export.js';
+import { exportEpubFromButton, exportPdfFromButton } from '../ui/exportActions.js';
 import { toast } from '../ui/toast.js';
-import { TEXTOS_CRIAR_CADERNO, abrirCriarCaderno } from '../ui/notebookActions.js';
-import { materialConvertivel } from '../study/notebook-material.js';
-import { gerarTsvAnki } from '../services/tsv.js';
+import { CREATE_NOTEBOOK_TEXTS, openCreateNotebook } from '../ui/notebookActions.js';
+import { isConvertibleMaterial } from '../study/notebook-material.js';
+import { generateAnkiTsv } from '../services/tsv.js';
 
 /** Textos e leitores de cada área de arquivos: PDF e outros formatos, e EPUB. */
 const FORMATOS = {
   PDF: {
-    ler: lerArquivo,
+    ler: readFile,
     audio: 'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.',
     audios: (n) =>
       `${n} arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.`,
   },
   EPUB: {
-    ler: lerArquivoEpub,
+    ler: readEpubFile,
     audio: 'O MP3 foi ignorado: o EPUB do kit já guarda o conteúdo e a revisão.',
     audios: (n) =>
       `${n} arquivos de áudio ignorados: os EPUBs do kit já guardam o conteúdo e a revisão.`,
   },
 };
 
-const ICONES = { [TIPOS.PALAVRAS]: '📖', [TIPOS.FRASES]: '💬', [TIPOS.TEXTO]: '🎧' };
+const ICONES = { [TYPES.PALAVRAS]: '📖', [TYPES.FRASES]: '💬', [TYPES.TEXTO]: '🎧' };
 
 // Os arquivos abertos continuam disponíveis ao voltar para esta tela durante a visita. Os
 // Cadernos abertos ficam no card próprio (`ui/openNotebooks.js`).
 let materiaisAbertos = [];
 
 /** Lembrete fixo (P10): o JSON é o arquivo principal do Caderno. */
-export const LEMBRETE_CADERNO =
+export const NOTEBOOK_REMINDER =
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.';
 /**
  * Aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51): deixam de abrir no app na
  * 4.0.0. Os Cadernos são convertidos, então o aviso não fala deles.
  */
-export const AVISO_ARQUIVOS_VERSAO_3 =
+export const VERSION_3_FILES_NOTICE =
   'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.';
 /** Há um arquivo avulso do app aberto (PDF, EPUB ou JSON de progresso), e não texto livre. */
 const temAvulsoDoApp = () =>
-  materiaisAbertos.some((m) => m.origem === ORIGENS.PACOTE || m.origem === ORIGENS.LEGADO);
+  materiaisAbertos.some((m) => m.origem === ORIGINS.PACOTE || m.origem === ORIGINS.LEGADO);
 
 export class ReviewScreen {
   montar(raiz) {
     this.raiz = raiz;
-    this.aoMudarIdioma = () => atualizarIdiomaCadernos(this.raiz);
+    this.aoMudarIdioma = () => updateNotebooksLanguage(this.raiz);
     document.addEventListener('idioma-interface-alterado', this.aoMudarIdioma);
     this.desenhar();
   }
@@ -98,7 +98,7 @@ export class ReviewScreen {
         <section class="tela">
           <div id="lembreteCaderno">${this.htmlLembrete()}</div>
           <div class="cartao">
-            ${cabecalhoTela({
+            ${screenHeader({
               icone: '📂',
               titulo: 'Abrir arquivo para estudar ou revisar',
               subtitulo:
@@ -151,22 +151,22 @@ export class ReviewScreen {
    */
   htmlLembrete() {
     return html`${
-      temCadernoEmUso()
-        ? html`<p class="lembrete-caderno" role="note">📓 ${LEMBRETE_CADERNO}</p>`
+      hasNotebookInUse()
+        ? html`<p class="lembrete-caderno" role="note">📓 ${NOTEBOOK_REMINDER}</p>`
         : ''
     }${
       temAvulsoDoApp()
         ? html`<p class="aviso-versao-3" role="note" data-aviso-versao-3>
-          ⚠️ ${AVISO_ARQUIVOS_VERSAO_3}
+          ⚠️ ${VERSION_3_FILES_NOTICE}
         </p>`
         : ''
     }`;
   }
 
   htmlMateriais() {
-    if (!materiaisAbertos.length && !temCadernoEmUso()) {
+    if (!materiaisAbertos.length && !hasNotebookInUse()) {
       return html`<div class="cartao">
-        ${estadoVazio({
+        ${emptyState({
           icone: '🗂️',
           titulo: 'Nenhum arquivo aberto',
           texto:
@@ -175,12 +175,12 @@ export class ReviewScreen {
       </div>`;
     }
 
-    return html`${htmlCartaoCadernos()}${materiaisAbertos.length ? this.htmlListaMateriais() : ''}`;
+    return html`${notebooksCardHtml()}${materiaisAbertos.length ? this.htmlListaMateriais() : ''}`;
   }
 
   htmlListaMateriais() {
     // Só combina arquivos do mesmo tipo e do mesmo idioma (a pronúncia depende do idioma).
-    const combinaveis = gruposCombinaveis(materiaisAbertos);
+    const combinaveis = combinableGroups(materiaisAbertos);
 
     return html`
       <div class="cartao">
@@ -200,11 +200,11 @@ export class ReviewScreen {
         (c) => html`
           <div class="cartao cartao--info">
             <h3 class="secao__titulo">
-              🔗 Combinar ${nomeTipo(c.tipo)} · ${IDIOMAS[c.idioma]?.bandeira || ''}
-              ${IDIOMAS[c.idioma]?.nome || c.idioma}
+              🔗 Combinar ${typeName(c.tipo)} · ${LANGUAGES[c.idioma]?.bandeira || ''}
+              ${LANGUAGES[c.idioma]?.nome || c.idioma}
             </h3>
             <p>
-              <strong>${c.itens.length}</strong> ${nomeTipo(c.tipo)} únicas em ${c.arquivos}
+              <strong>${c.itens.length}</strong> ${typeName(c.tipo)} únicas em ${c.arquivos}
               arquivos.
             </p>
             <div class="acoes">
@@ -241,7 +241,7 @@ export class ReviewScreen {
   }
 
   htmlFilaHoje() {
-    const fila = filaHoje(materiaisAbertos);
+    const fila = todayQueue(materiaisAbertos);
     if (!fila.length) return '';
     return html`
       <div class="cartao cartao--info" aria-labelledby="filaHojeTitulo">
@@ -256,8 +256,8 @@ export class ReviewScreen {
                 type="button"
                 class="btn btn--primario btn--pequeno"
                 data-fila-i="${indice}"
-                data-acao="${material.tipo === TIPOS.TEXTO ? 'ouvir' : 'estudar'}"
-              >${material.tipo === TIPOS.TEXTO ? 'Ouvir' : 'Estudar'}</button>
+                data-acao="${material.tipo === TYPES.TEXTO ? 'ouvir' : 'estudar'}"
+              >${material.tipo === TYPES.TEXTO ? 'Ouvir' : 'Estudar'}</button>
             </li>`
           )}
         </ul>
@@ -267,21 +267,21 @@ export class ReviewScreen {
 
   htmlMaterial(m, i) {
     const revisao = m.revisao;
-    const idioma = IDIOMAS[m.idioma];
+    const idioma = LANGUAGES[m.idioma];
     const quantidade =
-      m.tipo === TIPOS.TEXTO
-        ? `${contarPalavras(m.texto)} palavras`
-        : `${m.itens.length} ${nomeTipo(m.tipo)}`;
+      m.tipo === TYPES.TEXTO
+        ? `${countWords(m.texto)} palavras`
+        : `${m.itens.length} ${typeName(m.tipo)}`;
     const origem = {
-      [ORIGENS.LEGADO]: html`<span
+      [ORIGINS.LEGADO]: html`<span
         class="selo selo--neutro"
         title="Gerado por uma versão anterior do app"
         >formato antigo</span
       >`,
-      [ORIGENS.TEXTO_LIVRE]: html`<span class="selo selo--neutro">texto simples</span>`,
+      [ORIGINS.TEXTO_LIVRE]: html`<span class="selo selo--neutro">texto simples</span>`,
     }[m.origem];
-    const fracos = itensFracos(m);
-    const vencidos = itensVencidos(m);
+    const fracos = weakItems(m);
+    const vencidos = dueItems(m);
 
     return html`
       <li class="material">
@@ -292,12 +292,12 @@ export class ReviewScreen {
             ${quantidade} · ${idioma?.bandeira || ''} ${idioma?.nome || m.idioma} · ${m.nomeArquivo}
           </p>
           <p class="material__selos">
-            ${revisao ? seloRevisao(statusRevisao(revisao)) : ''} ${origem || ''}
+            ${revisao ? reviewBadge(reviewStatus(revisao)) : ''} ${origem || ''}
           </p>
         </div>
         <div class="material__acoes">
           ${
-            m.tipo === TIPOS.TEXTO
+            m.tipo === TYPES.TEXTO
               ? html`
                 <button
                   type="button"
@@ -334,7 +334,7 @@ export class ReviewScreen {
               </button>`
           }
           ${
-            m.tipo !== TIPOS.TEXTO && fracos.length
+            m.tipo !== TYPES.TEXTO && fracos.length
               ? html`<button
                 type="button"
                 class="btn btn--secundario btn--pequeno"
@@ -344,7 +344,7 @@ export class ReviewScreen {
               : ''
           }
           ${
-            m.tipo !== TIPOS.TEXTO && vencidos.length
+            m.tipo !== TYPES.TEXTO && vencidos.length
               ? html`<button
                 type="button"
                 class="btn btn--secundario btn--pequeno"
@@ -354,17 +354,17 @@ export class ReviewScreen {
               : ''
           }
           ${
-            materialConvertivel(m)
+            isConvertibleMaterial(m)
               ? html`<button
                 type="button"
                 class="btn btn--secundario btn--pequeno"
                 data-acao="converter"
                 data-i="${i}"
-              >${TEXTOS_CRIAR_CADERNO.converter}</button>`
+              >${CREATE_NOTEBOOK_TEXTS.converter}</button>`
               : ''
           }
           ${
-            m.tipo !== TIPOS.TEXTO
+            m.tipo !== TYPES.TEXTO
               ? html`<button
                 type="button"
                 class="btn btn--fantasma btn--pequeno"
@@ -394,7 +394,7 @@ export class ReviewScreen {
         </div>
         <div class="material__previa" id="previa${i}" hidden>
           ${
-            m.tipo === TIPOS.TEXTO
+            m.tipo === TYPES.TEXTO
               ? html`<p class="material__texto">${m.texto}</p>`
               : html`<ol class="material__itens">
                 ${m.itens.map(
@@ -465,7 +465,7 @@ export class ReviewScreen {
     const r = this.raiz;
     const areaMateriais = $('#areaMateriais', r);
 
-    areaMateriais.onchange = (e) => mudancaCaderno(e.target);
+    areaMateriais.onchange = (e) => notebookChange(e.target);
 
     areaMateriais.onclick = (e) => {
       const botao = e.target.closest('button');
@@ -476,7 +476,7 @@ export class ReviewScreen {
         this.atualizarLista();
         return;
       }
-      if (cliqueCaderno(botao, () => this.atualizarLista())) return;
+      if (notebookClick(botao, () => this.atualizarLista())) return;
       const { combinar, combinarPdf, combinarEpub, idioma } = botao.dataset;
       if (combinar) return this.estudarCombinado(combinar, idioma);
       if (combinarPdf) return this.exportarCombinado(botao, combinarPdf, idioma, 'PDF');
@@ -492,32 +492,32 @@ export class ReviewScreen {
           this.navegarEstudo(material, material.itens);
           break;
         case 'fracas':
-          this.navegarEstudo(material, itensFracos(material));
+          this.navegarEstudo(material, weakItems(material));
           break;
         case 'vencidas':
-          this.navegarEstudo(material, itensVencidos(material));
+          this.navegarEstudo(material, dueItems(material));
           break;
         case 'tsv':
           this.exportarTsv(material);
           break;
         case 'converter':
           // P5b: o material avulso vira a primeira lição de um Caderno novo, com o progresso.
-          abrirCriarCaderno(material, { converter: true });
+          openCreateNotebook(material, { converter: true });
           break;
         case 'ouvir':
-          navegar(ROTAS.TEXTO, { material });
+          navigate(ROUTES.TEXTO, { material });
           break;
         case 'palavras':
         case 'frases': {
           const itens =
             botao.dataset.acao === 'frases'
-              ? extrairFrases(material.texto, opcoes)
-              : extrairPalavras(material.texto, {
+              ? extractSentences(material.texto, opcoes)
+              : extractWords(material.texto, {
                   ...opcoes,
                   ignorarComuns: settings.get('ignorarComuns'),
                 });
           if (!itens.length) return toast.aviso('Nada encontrado neste texto.');
-          navegar(botao.dataset.acao === 'frases' ? ROTAS.FRASES : ROTAS.PALAVRAS, {
+          navigate(botao.dataset.acao === 'frases' ? ROUTES.FRASES : ROUTES.PALAVRAS, {
             itens,
             idioma: material.idioma,
           });
@@ -538,19 +538,19 @@ export class ReviewScreen {
   }
 
   navegarEstudo(material, itens) {
-    navegar(
-      material.tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS,
-      parametrosEstudo(material, itens)
+    navigate(
+      material.tipo === TYPES.FRASES ? ROUTES.FRASES : ROUTES.PALAVRAS,
+      studyParams(material, itens)
     );
   }
 
   exportarTsv(material) {
-    const arquivo = gerarTsvAnki({
+    const arquivo = generateAnkiTsv({
       itens: material.itens,
       traducao: material.traducao || [],
       contextos: material.contextos || [],
     });
-    baixarArquivo(
+    downloadFile(
       new Blob([arquivo], { type: 'text/tab-separated-values;charset=utf-8' }),
       `anki_${slug(material.titulo, 30)}.tsv`
     );
@@ -570,7 +570,7 @@ export class ReviewScreen {
     const { ler, audio, audios: textoAudios } = FORMATOS[formato];
     // O MP3 do kit costuma estar na mesma pasta do PDF/EPUB: é ignorado, pois o arquivo
     // já guarda todo o conteúdo e a data de revisão.
-    const arquivos = selecionados.filter((a) => !ehArquivoDeAudio(a));
+    const arquivos = selecionados.filter((a) => !isAudioFile(a));
     const audios = selecionados.length - arquivos.length;
     if (audios) toast.info(audios === 1 ? audio : textoAudios(audios));
     if (!arquivos.length) return;
@@ -583,7 +583,7 @@ export class ReviewScreen {
     for (const [n, arquivo] of arquivos.entries()) {
       status.textContent = `Lendo ${arquivo.name} (${n + 1} de ${arquivos.length})…`;
       try {
-        if (formato === 'PDF' && ehArquivoEpub(arquivo)) {
+        if (formato === 'PDF' && isEpubFile(arquivo)) {
           throw new Error(
             `"${arquivo.name}" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.`
           );
@@ -591,10 +591,10 @@ export class ReviewScreen {
         const materiais = await ler(arquivo);
         for (const material of materiais) {
           abertos++;
-          if (material.formato === FORMATO_CADERNO) {
-            if (material.arquivo === ARQUIVOS_CADERNO.COMPLETO) abriuCompleto = true;
-            if (material.arquivo === ARQUIVOS_CADERNO.QUEBRADO) abriuQuebrado = true;
-            registrarArquivoCaderno(material, arquivo);
+          if (material.formato === NOTEBOOK_FORMAT) {
+            if (material.arquivo === NOTEBOOK_FILES.COMPLETO) abriuCompleto = true;
+            if (material.arquivo === NOTEBOOK_FILES.QUEBRADO) abriuQuebrado = true;
+            registerNotebookFile(material, arquivo);
             continue;
           }
           const existente = materiaisAbertos.findIndex((m) => m.id === material.id);
@@ -610,50 +610,50 @@ export class ReviewScreen {
     status.textContent = '';
     this.atualizarLista();
     if (abertos) toast.sucesso(abertos === 1 ? 'Arquivo aberto.' : `${abertos} arquivos abertos.`);
-    avisarCadernosAbertos({ abriuCompleto, abriuQuebrado });
+    notifyOpenNotebooks({ abriuCompleto, abriuQuebrado });
     erros.forEach((mensagem) => toast.erro(mensagem));
   }
 
   estudarCombinado(tipo, idioma) {
-    const itens = itensCombinados(materiaisAbertos, tipo, idioma);
-    navegar(tipo === TIPOS.FRASES ? ROTAS.FRASES : ROTAS.PALAVRAS, {
+    const itens = combinedItems(materiaisAbertos, tipo, idioma);
+    navigate(tipo === TYPES.FRASES ? ROUTES.FRASES : ROUTES.PALAVRAS, {
       itens,
-      contextos: contextosCombinados(materiaisAbertos, tipo, idioma, itens),
-      ...metadadosCombinados(materiaisAbertos, tipo, idioma, itens),
+      contextos: combinedContexts(materiaisAbertos, tipo, idioma, itens),
+      ...combinedMetadata(materiaisAbertos, tipo, idioma, itens),
       idioma,
       // As traduções dos PDFs originais são reaproveitadas no PDF combinado.
-      conhecidas: traducoesConhecidas(...materiaisDoGrupo(materiaisAbertos, tipo, idioma)),
+      conhecidas: knownTranslations(...groupMaterials(materiaisAbertos, tipo, idioma)),
     });
   }
 
   async exportarCombinado(botao, tipo, idioma, formato = 'PDF') {
-    const lista = materiaisDoGrupo(materiaisAbertos, tipo, idioma);
-    const itens = itensCombinados(materiaisAbertos, tipo, idioma);
-    const ok = await confirmar({
+    const lista = groupMaterials(materiaisAbertos, tipo, idioma);
+    const itens = combinedItems(materiaisAbertos, tipo, idioma);
+    const ok = await confirmDialog({
       titulo: `Exportar ${formato} combinado`,
-      mensagem: `Gerar um único ${formato} com ${itens.length} ${nomeTipo(tipo)} de ${lista.length} arquivos?`,
+      mensagem: `Gerar um único ${formato} com ${itens.length} ${typeName(tipo)} de ${lista.length} arquivos?`,
       confirmar: `Gerar ${formato}`,
     });
     if (!ok) return;
-    const exportar = formato === 'EPUB' ? exportarEpubComBotao : exportarPdfComBotao;
+    const exportar = formato === 'EPUB' ? exportEpubFromButton : exportPdfFromButton;
     await exportar(
       botao,
       {
         tipo,
-        titulo: `${nomeTipo(tipo, { maiuscula: true })} combinadas (${formatarDataBR(new Date())})`,
+        titulo: `${typeName(tipo, { maiuscula: true })} combinadas (${formatDateBR(new Date())})`,
         idioma,
         itens,
-        contextos: contextosCombinados(materiaisAbertos, tipo, idioma, itens),
-        ...metadadosCombinados(materiaisAbertos, tipo, idioma, itens),
+        contextos: combinedContexts(materiaisAbertos, tipo, idioma, itens),
+        ...combinedMetadata(materiaisAbertos, tipo, idioma, itens),
         idiomaInterface: settings.get('idiomaInterface'),
       },
-      { conhecidas: traducoesConhecidas(...lista) }
+      { conhecidas: knownTranslations(...lista) }
     );
   }
 }
 
 /** Somente para testes. */
-export function _limparMateriaisAbertos() {
+export function _clearOpenMaterials() {
   materiaisAbertos = [];
-  limparCadernos();
+  clearNotebooks();
 }

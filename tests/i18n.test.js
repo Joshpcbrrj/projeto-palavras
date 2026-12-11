@@ -1,11 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { settings } from '../js/services/settings.js';
-import {
-  aplicarIdiomaInterface,
-  chavesDoCatalogo,
-  iniciarIdiomaInterface,
-  traduzir,
-} from '../js/services/i18n.js';
+import { applyUiLanguage, catalogKeys, initUiLanguage, translate } from '../js/services/i18n.js';
 
 beforeEach(() => {
   settings._resetar();
@@ -27,7 +22,7 @@ beforeEach(() => {
 
 describe('idioma da interface', () => {
   test('traduz a interface sem alterar conteúdo marcado como material do usuário', () => {
-    aplicarIdiomaInterface('en-US');
+    applyUiLanguage('en-US');
 
     expect(document.documentElement.lang).toBe('en-US');
     expect(document.querySelector('#idiomaInterface').value).toBe('en-US');
@@ -39,15 +34,15 @@ describe('idioma da interface', () => {
   });
 
   test('troca entre idiomas usando o texto de origem, sem acumular traduções', () => {
-    aplicarIdiomaInterface('en-US');
-    aplicarIdiomaInterface('es-ES');
+    applyUiLanguage('en-US');
+    applyUiLanguage('es-ES');
 
     expect(document.querySelector('#menu').textContent).toBe('Inicio');
     expect(document.querySelector('#acao').getAttribute('aria-label')).toBe('Cambiar tema');
   });
 
   test('localiza nomes dos idiomas mesmo quando vêm acompanhados por bandeiras', () => {
-    expect(traduzir('🇧🇷 Português (Brasil)', 'en-US')).toBe('🇧🇷 Portuguese (Brazil)');
+    expect(translate('🇧🇷 Português (Brasil)', 'en-US')).toBe('🇧🇷 Portuguese (Brazil)');
   });
 
   test('localiza rótulos acessíveis do leitor sem traduzir o material do usuário', () => {
@@ -56,7 +51,7 @@ describe('idioma da interface', () => {
       '<section id="leitorTexto" aria-label="Texto. Clique em uma frase para ouvir a partir dela."><span>Learning by listening</span><button aria-label="Ouvir tradução da frase 2"></button></section>'
     );
 
-    aplicarIdiomaInterface('zh-CN');
+    applyUiLanguage('zh-CN');
 
     const leitor = document.querySelector('#leitorTexto');
     expect(leitor.getAttribute('aria-label')).toBe('文本。选择一个句子即可从此处开始聆听。');
@@ -65,17 +60,17 @@ describe('idioma da interface', () => {
   });
 
   test('localiza estados dinâmicos e instruções do leitor', () => {
-    expect(traduzir('Frase 2 de 5', 'en-US')).toBe('Sentence 2 of 5');
-    expect(traduzir('Testar voz', 'en-US')).toBe('Test voice');
-    expect(traduzir('📖 Estudar as palavras', 'en-US')).toBe('📖 Study words');
-    expect(traduzir('⚙️ Velocidade por etapa', 'en-US')).toBe('⚙️ Speed by stage');
-    expect(traduzir('Palavra 3 de 12', 'ja-JP')).toBe('単語 3/12');
-    expect(traduzir('Página 2 de 4', 'zh-CN')).toBe('第 2/4 页');
-    expect(traduzir('Idioma da pronúncia', 'fr-FR')).toBe('Langue de prononciation');
+    expect(translate('Frase 2 de 5', 'en-US')).toBe('Sentence 2 of 5');
+    expect(translate('Testar voz', 'en-US')).toBe('Test voice');
+    expect(translate('📖 Estudar as palavras', 'en-US')).toBe('📖 Study words');
+    expect(translate('⚙️ Velocidade por etapa', 'en-US')).toBe('⚙️ Speed by stage');
+    expect(translate('Palavra 3 de 12', 'ja-JP')).toBe('単語 3/12');
+    expect(translate('Página 2 de 4', 'zh-CN')).toBe('第 2/4 页');
+    expect(translate('Idioma da pronúncia', 'fr-FR')).toBe('Langue de prononciation');
   });
 
   test('aplica a escolha do seletor a telas renderizadas depois da troca', async () => {
-    iniciarIdiomaInterface();
+    initUiLanguage();
     const seletor = document.querySelector('#idiomaInterface');
     seletor.value = 'en-US';
     seletor.dispatchEvent(new Event('change'));
@@ -99,35 +94,35 @@ describe('bloco de apoio ao projeto', () => {
       'Endereço copiado.',
     ];
     for (const idioma of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
-      for (const texto of textos) expect(traduzir(texto, idioma)).not.toBe(texto);
+      for (const texto of textos) expect(translate(texto, idioma)).not.toBe(texto);
     }
-    expect(traduzir('💜 Apoie o projeto', 'en-US')).toBe('💜 Support the project');
+    expect(translate('💜 Apoie o projeto', 'en-US')).toBe('💜 Support the project');
   });
 });
 
 describe('textos dinâmicos e casos-limite', () => {
   test('traduz contadores de itens, frases, páginas e vozes com números', () => {
-    expect(traduzir('Palavra 3 de 5', 'en-US')).toBe('Word 3 of 5');
-    expect(traduzir('Frase 2 de 4', 'es-ES')).toMatch(/2.*4/);
-    expect(traduzir('Página 1 de 2', 'fr-FR')).toMatch(/1.*2/);
+    expect(translate('Palavra 3 de 5', 'en-US')).toBe('Word 3 of 5');
+    expect(translate('Frase 2 de 4', 'es-ES')).toMatch(/2.*4/);
+    expect(translate('Página 1 de 2', 'fr-FR')).toMatch(/1.*2/);
     expect(
-      traduzir(
+      translate(
         '3 voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.',
         'en-US'
       )
     ).toMatch(/^3 /);
-    expect(traduzir('Texto sem tradução', 'xx-XX')).toBe('Texto sem tradução');
+    expect(translate('Texto sem tradução', 'xx-XX')).toBe('Texto sem tradução');
   });
 
   test('usa o português para idiomas desconhecidos e funciona sem o seletor na página', () => {
-    expect(aplicarIdiomaInterface('xx-XX')).toBe('pt-BR');
+    expect(applyUiLanguage('xx-XX')).toBe('pt-BR');
     document.querySelector('#idiomaInterface').remove();
-    expect(aplicarIdiomaInterface('en-US')).toBe('en-US');
-    expect(() => iniciarIdiomaInterface()).not.toThrow();
+    expect(applyUiLanguage('en-US')).toBe('en-US');
+    expect(() => initUiLanguage()).not.toThrow();
   });
 
   test('traduz textos inseridos depois, inclusive nós de texto soltos e conteúdo alterado', async () => {
-    iniciarIdiomaInterface();
+    initUiLanguage();
     document.querySelector('#idiomaInterface').value = 'en-US';
     document.querySelector('#idiomaInterface').dispatchEvent(new Event('change'));
 
@@ -149,15 +144,15 @@ describe('textos dinâmicos e casos-limite', () => {
 
   test('sem idioma nas preferências, o seletor começa no português', () => {
     settings.set('idiomaInterface', '');
-    iniciarIdiomaInterface();
+    initUiLanguage();
     expect(document.querySelector('#idiomaInterface').value).toBe('pt-BR');
     expect(document.documentElement.lang).toBe('pt-BR');
   });
 
   test('ignora comentários inseridos e texto alterado que saiu da página antes da tradução', async () => {
-    aplicarIdiomaInterface('en-US');
+    applyUiLanguage('en-US');
     settings.set('idiomaInterface', 'en-US');
-    iniciarIdiomaInterface();
+    initUiLanguage();
     const lista = document.querySelector('main');
     lista.append(document.createComment('Início'));
     const paragrafo = document.createElement('p');
@@ -177,7 +172,7 @@ describe('textos dinâmicos e casos-limite', () => {
   });
 
   test('o português é a origem: não tem catálogo', () => {
-    expect(chavesDoCatalogo('pt-BR')).toEqual([]);
-    expect(chavesDoCatalogo('en-US').length).toBeGreaterThan(100);
+    expect(catalogKeys('pt-BR')).toEqual([]);
+    expect(catalogKeys('en-US').length).toBeGreaterThan(100);
   });
 });

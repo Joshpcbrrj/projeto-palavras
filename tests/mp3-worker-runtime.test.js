@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { iniciarWorkerMp3 } from '../js/audio/export/mp3-worker-runtime.js';
+import { startMp3Worker } from '../js/audio/export/mp3-worker-runtime.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -8,7 +8,7 @@ describe('protocolo do Worker de MP3', () => {
   test('usa o relógio alternativo e devolve erros de processamento', async () => {
     vi.stubGlobal('performance', undefined);
     const scope = { onmessage: null, postMessage: vi.fn() };
-    iniciarWorkerMp3(scope, {
+    startMp3Worker(scope, {
       obterEncoderMp3: vi.fn(),
       Mp3Builder: class {},
       prepararTrecho: () => {
@@ -31,7 +31,7 @@ describe('protocolo do Worker de MP3', () => {
 
   test('devolve a mensagem de erro explícita do processamento', async () => {
     const scope = { onmessage: null, postMessage: vi.fn() };
-    iniciarWorkerMp3(scope, {
+    startMp3Worker(scope, {
       obterEncoderMp3: vi.fn(),
       Mp3Builder: class {},
       prepararTrecho: () => {

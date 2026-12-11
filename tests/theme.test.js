@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { aplicarTemaEscolhido, iniciarTema, temaAtual } from '../js/ui/theme.js';
+import { applyChosenTheme, initTheme, currentTheme } from '../js/ui/theme.js';
 import { settings } from '../js/services/settings.js';
 
 let mediaQuery;
@@ -25,8 +25,8 @@ afterEach(() => {
 
 describe('tema visual', () => {
   test('segue o tema do sistema e atualiza controles e cor do navegador', () => {
-    expect(temaAtual()).toBe('dark');
-    iniciarTema();
+    expect(currentTheme()).toBe('dark');
+    initTheme();
 
     const botao = document.getElementById('btnTema');
     expect(document.documentElement.dataset.theme).toBe('dark');
@@ -40,23 +40,23 @@ describe('tema visual', () => {
 
   test('preferência manual persiste apenas na sessão e o botão alterna o tema', () => {
     mediaQuery.matches = false;
-    iniciarTema();
-    aplicarTemaEscolhido('dark');
+    initTheme();
+    applyChosenTheme('dark');
     expect(settings.get('tema')).toBe('dark');
 
     mediaQuery.addEventListener.mock.calls[0][1]();
     expect(document.documentElement.dataset.theme).toBe('dark');
 
     document.getElementById('btnTema').click();
-    expect(temaAtual()).toBe('light');
+    expect(currentTheme()).toBe('light');
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(document.getElementById('btnTema').getAttribute('aria-pressed')).toBe('false');
   });
 
   test('valor inválido limpa a preferência e retoma o tema do sistema', () => {
     mediaQuery.matches = true;
-    aplicarTemaEscolhido('automatico');
+    applyChosenTheme('automatico');
     expect(settings.get('tema')).toBeNull();
-    expect(temaAtual()).toBe('dark');
+    expect(currentTheme()).toBe('dark');
   });
 });

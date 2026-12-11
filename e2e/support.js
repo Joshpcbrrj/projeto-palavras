@@ -7,12 +7,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
-import { decodificarPacote } from '../js/pdf/format.js';
+import { decodePackage } from '../js/pdf/format.js';
 
 export { expect };
 
 /** Palavras fictícias usadas nos fluxos de estudo. */
-export const PALAVRAS = ['apple', 'house', 'water'];
+export const WORDS = ['apple', 'house', 'water'];
 
 export const test = base.extend({
   /** Simula um aparelho só com uma voz em português (o áudio depende do sistema). */
@@ -62,7 +62,7 @@ export const test = base.extend({
  * @param {string} [rota] por exemplo, 'revisar'
  * @param {{ sw?: boolean }} [opcoes] `sw` registra o service worker (em localhost, só com `?sw`)
  */
-export async function abrir(page, rota = '', { sw = false } = {}) {
+export async function open(page, rota = '', { sw = false } = {}) {
   if (page.url() !== 'about:blank') await page.goto('about:blank');
   await page.goto(`./${sw ? '?sw' : ''}${rota ? `#/${rota}` : ''}`);
   await expect(page.locator('#app > *').first()).toBeVisible();
@@ -74,7 +74,7 @@ export async function abrir(page, rota = '', { sw = false } = {}) {
  * vale para a regra inteira. Cada ocorrência aparece como anotação no relatório do teste:
  * nada é desligado em silêncio. Ao corrigir no app, apagar a linha daqui.
  */
-export const PENDENCIAS_ACESSIBILIDADE = Object.freeze([
+export const ACCESSIBILITY_EXCEPTIONS = Object.freeze([
   {
     regra: 'color-contrast',
     motivo:
@@ -88,7 +88,7 @@ export const PENDENCIAS_ACESSIBILIDADE = Object.freeze([
 ]);
 
 const pendencia = (regra, alvo) =>
-  PENDENCIAS_ACESSIBILIDADE.find((p) => p.regra === regra && (!p.alvo || p.alvo === alvo));
+  ACCESSIBILITY_EXCEPTIONS.find((p) => p.regra === regra && (!p.alvo || p.alvo === alvo));
 
 /**
  * Verificação automática de acessibilidade da tela atual: nenhuma violação séria ou
@@ -96,7 +96,7 @@ const pendencia = (regra, alvo) =>
  * @param {import('@playwright/test').Page} page
  * @param {string} tela nome da tela, para a mensagem de erro
  */
-export async function verificarAcessibilidade(page, tela) {
+export async function checkAccessibility(page, tela) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -123,7 +123,7 @@ export async function verificarAcessibilidade(page, tela) {
  * Executa a ação e devolve o arquivo baixado.
  * @returns {Promise<{ nome: string, caminho: string, bytes: Buffer }>}
  */
-export async function baixar(page, acao) {
+export async function download(page, acao) {
   const [download] = await Promise.all([page.waitForEvent('download'), acao()]);
   const nome = download.suggestedFilename();
   const caminho = test.info().outputPath(nome);
@@ -142,24 +142,24 @@ const TIPOS_ARQUIVO = {
  * no Windows às vezes não consegue ler o arquivo pelo caminho (NotFoundError).
  * @param {{ nome: string, bytes: Buffer }} arquivo
  */
-export async function enviarArquivo(page, seletor, { nome, bytes }) {
+export async function uploadFile(page, seletor, { nome, bytes }) {
   const mimeType = TIPOS_ARQUIVO[nome.split('.').pop()];
   await page.setInputFiles(seletor, { name: nome, mimeType, buffer: bytes });
 }
 
 /** Lê o pacote do app embutido num EPUB baixado (`<meta property="ap:pacote">`). */
-export function pacoteDoEpub(bytes) {
+export function epubPackage(bytes) {
   const opf = new TextDecoder().decode(unzipSync(new Uint8Array(bytes))['OEBPS/content.opf']);
   const codificado = opf.match(/<meta property="ap:pacote">([^<]+)<\/meta>/)?.[1];
   expect(codificado, 'pacote embutido no EPUB').toBeTruthy();
-  return decodificarPacote(codificado);
+  return decodePackage(codificado);
 }
 
 /**
  * Liga ou desliga um alternador (checkbox ou rádio) pelo rótulo, como uma pessoa faria: o
  * `<input>` fica escondido atrás do desenho do alternador.
  */
-export async function alternar(page, seletor, ligado) {
+export async function toggle(page, seletor, ligado) {
   const campo = page.locator(seletor);
   if ((await campo.isChecked()) !== ligado) {
     const id = await campo.getAttribute('id');
@@ -175,10 +175,10 @@ export async function alternar(page, seletor, ligado) {
  * Na configuração do estudo: desliga o áudio automático (a voz depende do sistema) e a
  * ordem aleatória, começa e pausa a sessão no primeiro cartão.
  */
-export async function iniciarEstudo(page, primeiro) {
+export async function startStudy(page, primeiro) {
   await page.click('.mais-opcoes__titulo');
-  await alternar(page, '#cfgAudio', false);
-  await alternar(page, '#cfgEmbaralhar', false);
+  await toggle(page, '#cfgAudio', false);
+  await toggle(page, '#cfgEmbaralhar', false);
   await page.click('#btnIniciar');
   await expect(page.locator('#flashcardTexto')).toContainText(primeiro, { ignoreCase: true });
   // Sem pausa, a sessão avança sozinha a cada 2 s e corre contra os cliques do teste.
@@ -186,17 +186,17 @@ export async function iniciarEstudo(page, primeiro) {
 }
 
 /** Estuda uma lista de palavras em inglês, com a sessão pausada no primeiro cartão. */
-export async function estudarPalavras(page, palavras = PALAVRAS) {
-  await abrir(page, 'palavras');
+export async function studyWords(page, palavras = WORDS) {
+  await open(page, 'palavras');
   await page.fill('#textoEntrada', palavras.join('\n'));
   await page.click('#btnContinuar');
   await page.selectOption('#cfgIdioma', 'en-US');
-  await iniciarEstudo(page, palavras[0]);
+  await startStudy(page, palavras[0]);
 }
 
 /** Encerra a sessão de estudo e marca "todos" os itens para os arquivos exportados. */
-export async function encerrarEstudo(page) {
+export async function endStudy(page) {
   await page.click('#btnEncerrar');
   await expect(page.getByRole('heading', { name: 'Sessão encerrada' })).toBeVisible();
-  await alternar(page, 'input[type=radio][value=todos]', true);
+  await toggle(page, 'input[type=radio][value=todos]', true);
 }

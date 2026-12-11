@@ -3,43 +3,43 @@
  * separado, versões diferentes do mesmo Caderno e painel de download. Nada disso aparece
  * para quem usa só materiais avulsos, sem Caderno.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterFflate: async () => fflate,
+  getFflate: async () => fflate,
 }));
 
 const baixados = vi.hoisted(() => []);
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  baixarArquivo: (blob, nome) => baixados.push({ blob, nome }),
+  downloadFile: (blob, nome) => baixados.push({ blob, nome }),
 }));
 
-const { ReviewScreen, LEMBRETE_CADERNO, AVISO_ARQUIVOS_VERSAO_3, _limparMateriaisAbertos } =
+const { ReviewScreen, NOTEBOOK_REMINDER, VERSION_3_FILES_NOTICE, _clearOpenMaterials } =
   await import('../js/screens/ReviewScreen.js');
-const { TIPOS, IDIOMAS_INTERFACE } = await import('../js/config.js');
-const { criarNovoCaderno, incrementarSessao } = await import('../js/study/notebook.js');
-const { TEXTOS_ARQUIVOS_CADERNO } = await import('../js/study/notebook-content.js');
-const { lerMarcadorCaderno } = await import('../js/study/notebook-copy.js');
-const { gerarEpubCaderno } = await import('../js/epub/notebook.js');
-const { criarPacote } = await import('../js/pdf/format.js');
+const { TYPES, UI_LANGUAGES } = await import('../js/config.js');
+const { createNotebook, appendLesson } = await import('../js/study/notebook.js');
+const { NOTEBOOK_FILE_TEXTS } = await import('../js/study/notebook-content.js');
+const { readNotebookMarker } = await import('../js/study/notebook-copy.js');
+const { generateNotebookEpub } = await import('../js/epub/notebook.js');
+const { createPackage } = await import('../js/pdf/format.js');
 const { toast } = await import('../js/ui/toast.js');
-const { traduzir } = await import('../js/services/i18n.js');
-const { copiaCompletaEpub } = await import('./helpers/notebook-copy.js');
+const { translate } = await import('../js/services/i18n.js');
+const { fullEpubCopy } = await import('./helpers/notebook-copy.js');
 
 let raiz;
 
-const v1 = criarNovoCaderno(
+const v1 = createNotebook(
   { titulo: 'Inglês', idioma: 'en-US' },
-  { conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', itens: ['ticket'] } },
+  { conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['ticket'] } },
   { hoje: new Date(2026, 11, 3) }
 );
-const v2 = incrementarSessao(
+const v2 = appendLesson(
   v1,
-  { conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] } },
+  { conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] } },
   { hoje: new Date(2026, 11, 4) }
 );
 
@@ -47,8 +47,8 @@ const arquivoJson = (dados, nome = 'caderno.json') =>
   new File([JSON.stringify(dados)], nome, { type: 'application/json' });
 
 async function arquivoEpub(caderno, nome, completo = false) {
-  const copia = completo ? await copiaCompletaEpub(caderno) : undefined;
-  const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync, copia });
+  const copia = completo ? await fullEpubCopy(caderno) : undefined;
+  const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync, copia });
   return new File([bytes], nome, { type: 'application/epub+zip' });
 }
 
@@ -72,14 +72,14 @@ const botoesPainel = () =>
   [...painel().querySelectorAll('[data-baixar]')].map((b) => b.dataset.baixar);
 
 beforeEach(() => {
-  _limparMateriaisAbertos();
+  _clearOpenMaterials();
   baixados.length = 0;
   for (const tipo of ['info', 'sucesso', 'erro', 'aviso']) {
     vi.spyOn(toast, tipo).mockImplementation(() => {});
   }
   raiz = document.createElement('div');
   document.body.append(raiz);
-  montarTela(new ReviewScreen(), raiz);
+  mountScreen(new ReviewScreen(), raiz);
 });
 
 afterEach(() => {
@@ -90,14 +90,14 @@ afterEach(() => {
 describe('sem Caderno', () => {
   test('lições avulsas não mostram nenhum aviso de arquivos do Caderno', async () => {
     expect(raiz.querySelector('.lembrete-caderno')).toBeNull();
-    const material = criarPacote({ tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] });
+    const material = createPackage({ tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] });
     escolher('#entradaArquivos', [arquivoJson(material, 'm.json')]);
     await abertos();
     expect(raiz.querySelector('.lembrete-caderno')).toBeNull();
     expect(raiz.querySelector('[data-download-caderno]')).toBeNull();
     expect(raiz.querySelector('.caderno-aviso')).toBeNull();
     expect(texto()).not.toContain('arquivo principal');
-    expect(texto()).not.toContain(TEXTOS_ARQUIVOS_CADERNO.separados);
+    expect(texto()).not.toContain(NOTEBOOK_FILE_TEXTS.separados);
     expect(toast.aviso).not.toHaveBeenCalled();
   });
 });
@@ -110,10 +110,10 @@ describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
   });
 
   test('aparece no topo com um JSON avulso do app e some ao limpar', async () => {
-    const material = criarPacote({ tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] });
+    const material = createPackage({ tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] });
     escolher('#entradaArquivos', [arquivoJson(material, 'm.json')]);
     await abertos();
-    expect(aviso().textContent).toContain(AVISO_ARQUIVOS_VERSAO_3);
+    expect(aviso().textContent).toContain(VERSION_3_FILES_NOTICE);
     expect(aviso().getAttribute('role')).toBe('note');
     expect(raiz.querySelector('.tela').firstElementChild.contains(aviso())).toBe(true);
     raiz.querySelector('#btnLimparLista').click();
@@ -130,11 +130,11 @@ describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
   });
 
   test('o aviso está nos oito idiomas e não cita os Cadernos como perdidos', () => {
-    expect(AVISO_ARQUIVOS_VERSAO_3).toContain('4.0.0');
-    expect(AVISO_ARQUIVOS_VERSAO_3).toContain('os Cadernos serão convertidos');
-    for (const idioma of Object.keys(IDIOMAS_INTERFACE).filter((i) => i !== 'pt-BR')) {
-      const traduzido = traduzir(AVISO_ARQUIVOS_VERSAO_3, idioma);
-      expect(traduzido, idioma).not.toBe(AVISO_ARQUIVOS_VERSAO_3);
+    expect(VERSION_3_FILES_NOTICE).toContain('4.0.0');
+    expect(VERSION_3_FILES_NOTICE).toContain('os Cadernos serão convertidos');
+    for (const idioma of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
+      const traduzido = translate(VERSION_3_FILES_NOTICE, idioma);
+      expect(traduzido, idioma).not.toBe(VERSION_3_FILES_NOTICE);
       expect(traduzido, idioma).toContain('4.0.0');
     }
   });
@@ -145,7 +145,7 @@ describe('com Caderno', () => {
     escolher('#entradaArquivos', [arquivoJson(v2)]);
     await abertos();
     const lembrete = raiz.querySelector('.lembrete-caderno');
-    expect(lembrete.textContent).toContain(LEMBRETE_CADERNO);
+    expect(lembrete.textContent).toContain(NOTEBOOK_REMINDER);
     // No topo: antes da área de abrir arquivos.
     expect(raiz.querySelector('.tela').firstElementChild.contains(lembrete)).toBe(true);
     raiz.querySelector('#btnLimparCadernos').click();
@@ -168,7 +168,7 @@ describe('com Caderno', () => {
 
     marcar('input[value="so-caderno"]');
     expect(aviso.hidden).toBe(false);
-    expect(aviso.textContent).toContain(TEXTOS_ARQUIVOS_CADERNO.separados);
+    expect(aviso.textContent).toContain(NOTEBOOK_FILE_TEXTS.separados);
     // O JSON puro continua com botão próprio no "só o Caderno" (Decisão 21h).
     expect(botoesPainel()).toEqual(['zip', 'json', 'pdf']);
 
@@ -212,7 +212,7 @@ describe('com Caderno', () => {
   test('Caderno completo: repete o aviso e oferece o JSON e o Caderno leve', async () => {
     escolher('#entradaEpub', [await arquivoEpub(v2, 'completo.epub', true)]);
     await abertos();
-    const esperado = `Você abriu um Caderno completo. ${TEXTOS_ARQUIVOS_CADERNO.separados}`;
+    const esperado = `Você abriu um Caderno completo. ${NOTEBOOK_FILE_TEXTS.separados}`;
     expect(toast.aviso).toHaveBeenCalledWith(esperado);
     const oferta = raiz.querySelector('[data-oferta-separados]');
     expect(oferta.textContent.replace(/\s+/g, ' ')).toContain(esperado);
@@ -224,7 +224,7 @@ describe('com Caderno', () => {
     expect(nomes.map((n) => n.split('.').pop())).toEqual(['json', 'epub']);
     // O EPUB oferecido é o leve, no mesmo formato do arquivo aberto.
     const epub = fflate.unzipSync(conteudo[nomes[1]]);
-    expect(lerMarcadorCaderno(new TextDecoder().decode(epub['OEBPS/content.opf'])).modo).toBe(
+    expect(readNotebookMarker(new TextDecoder().decode(epub['OEBPS/content.opf'])).modo).toBe(
       'leve'
     );
   });
@@ -252,8 +252,8 @@ describe('com Caderno', () => {
 
   test('os textos novos da tela estão nos oito idiomas', () => {
     const textos = [
-      LEMBRETE_CADERNO,
-      `Você abriu um Caderno completo. ${TEXTOS_ARQUIVOS_CADERNO.separados}`,
+      NOTEBOOK_REMINDER,
+      `Você abriu um Caderno completo. ${NOTEBOOK_FILE_TEXTS.separados}`,
       'Baixar agora o JSON e o Caderno leve (ZIP)',
       'Há arquivos deste Caderno com versões diferentes. O mais recente é "a.pdf", versão 3.',
       'O JSON da versão 3 não está aberto: abra-o para revisar a versão mais recente.',
@@ -271,10 +271,10 @@ describe('com Caderno', () => {
       'Arquivo baixado: c.zip',
       'Não foi possível baixar os arquivos do Caderno.',
     ];
-    for (const idioma of Object.keys(IDIOMAS_INTERFACE).filter((i) => i !== 'pt-BR')) {
-      for (const t of textos) expect(traduzir(t, idioma), `${idioma}: ${t}`).not.toBe(t);
+    for (const idioma of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
+      for (const t of textos) expect(translate(t, idioma), `${idioma}: ${t}`).not.toBe(t);
     }
-    expect(traduzir(textos[3], 'en-US')).toBe(
+    expect(translate(textos[3], 'en-US')).toBe(
       'Some files of this notebook have different versions. The most recent is "a.pdf", version 3.'
     );
   });

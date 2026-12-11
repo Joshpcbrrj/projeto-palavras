@@ -7,9 +7,9 @@
  * - textos personalizados entre "=== CONTEUDO ===" e "=== FIM CONTEUDO ===".
  */
 
-import { IDIOMAS, TIPOS } from '../config.js';
-import { criarRevisao, tituloPadrao } from './format.js';
-import { lerData } from '../core/utils.js';
+import { LANGUAGES, TYPES } from '../config.js';
+import { createReview, defaultTitle } from './format.js';
+import { parseDate } from '../core/utils.js';
 
 const BLOCO_METADADOS = /=== METADADOS DO ESTUDO ===([\s\S]*?)=== FIM METADADOS ===/i;
 const BLOCO_REVISAO = /=== REVIS[AÃ]O \(offline\) ===([\s\S]*?)=== FIM REVIS[AÃ]O ===/i;
@@ -26,7 +26,7 @@ const LINHAS_CABECALHO = [
 ];
 
 /** Lê os campos "CHAVE: valor" de um bloco de texto. */
-export function lerCampos(texto) {
+export function readFields(texto) {
   const campos = {};
   for (const linha of String(texto || '').split('\n')) {
     const m = linha.match(/^\s*([A-Z_]+):\s*(.*)$/);
@@ -36,7 +36,7 @@ export function lerCampos(texto) {
 }
 
 /** Junta linhas quebradas pela largura da página, preservando fins de frase e parágrafos. */
-export function refluirTexto(texto) {
+export function reflowText(texto) {
   const linhas = String(texto || '')
     .split('\n')
     .map((l) => l.trim());
@@ -63,7 +63,7 @@ export function refluirTexto(texto) {
  * Extrai itens de uma lista numerada sequencial (1., 2., 3., ...).
  * Exige numeração sequencial para não confundir "em 2020. Depois" com um item.
  */
-export function extrairItensNumerados(texto) {
+export function extractNumberedItems(texto) {
   const linhas = String(texto || '')
     .split('\n')
     .map((l) => l.trim())
@@ -93,58 +93,58 @@ export function extrairItensNumerados(texto) {
 }
 
 function idiomaValido(codigo) {
-  return IDIOMAS[codigo] ? codigo : undefined;
+  return LANGUAGES[codigo] ? codigo : undefined;
 }
 
 function revisaoLegada(dataBR) {
-  const data = lerData(dataBR);
-  return data ? criarRevisao({ revisarEm: data }) : null;
+  const data = parseDate(dataBR);
+  return data ? createReview({ revisarEm: data }) : null;
 }
 
 /**
  * Interpreta o texto extraído de um arquivo antigo.
  * @returns {object|null} dados no formato de pacote (sem `app`), ou null se não reconhecer.
  */
-export function interpretarLegado(textoExtraido) {
+export function parseLegacy(textoExtraido) {
   const texto = String(textoExtraido || '').replace(/\r/g, '');
 
   // Texto personalizado (v2)
   const inicioConteudo = texto.indexOf('=== CONTEUDO ===');
   if (inicioConteudo !== -1) {
     const cabecalho = texto.slice(0, inicioConteudo);
-    const campos = lerCampos(cabecalho);
+    const campos = readFields(cabecalho);
     const fim = texto.indexOf('=== FIM CONTEUDO ===', inicioConteudo);
     const conteudo = texto
       .slice(inicioConteudo + '=== CONTEUDO ==='.length, fim === -1 ? undefined : fim)
       .trim();
     const revisao = texto.match(BLOCO_REVISAO);
     return {
-      tipo: TIPOS.TEXTO,
-      titulo: campos.TITULO || tituloPadrao(TIPOS.TEXTO),
+      tipo: TYPES.TEXTO,
+      titulo: campos.TITULO || defaultTitle(TYPES.TEXTO),
       idioma: idiomaValido(campos.IDIOMA),
-      texto: refluirTexto(conteudo),
-      revisao: revisao ? revisaoLegada(lerCampos(revisao[1]).DATA_REVISAR) : null,
+      texto: reflowText(conteudo),
+      revisao: revisao ? revisaoLegada(readFields(revisao[1]).DATA_REVISAR) : null,
       criadoEm: campos.CRIADO_EM || undefined,
     };
   }
 
   // Lista de palavras/frases (v1/v2)
   const metadados = texto.match(BLOCO_METADADOS);
-  const campos = metadados ? lerCampos(metadados[1]) : {};
-  let tipo = campos.TIPO === TIPOS.FRASES || campos.TIPO === TIPOS.PALAVRAS ? campos.TIPO : null;
+  const campos = metadados ? readFields(metadados[1]) : {};
+  let tipo = campos.TIPO === TYPES.FRASES || campos.TIPO === TYPES.PALAVRAS ? campos.TIPO : null;
   if (!tipo) {
     const titulo = texto.match(/(palavras|frases)\s+estudadas/i);
     if (!titulo) return null;
-    tipo = titulo[1].toLowerCase() === 'frases' ? TIPOS.FRASES : TIPOS.PALAVRAS;
+    tipo = titulo[1].toLowerCase() === 'frases' ? TYPES.FRASES : TYPES.PALAVRAS;
   }
 
   const corpo = metadados ? texto.replace(BLOCO_METADADOS, '') : texto;
-  const itens = extrairItensNumerados(corpo);
+  const itens = extractNumberedItems(corpo);
   if (!itens.length) return null;
 
   return {
     tipo,
-    titulo: tituloPadrao(tipo),
+    titulo: defaultTitle(tipo),
     idioma: idiomaValido(campos.IDIOMA),
     itens,
     revisao: null,

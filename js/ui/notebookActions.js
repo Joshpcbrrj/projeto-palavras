@@ -7,46 +7,48 @@
  * Prompt 10 (`notebookDownload.js`), com a versão montada por `cadernoParaDownload`.
  */
 
-import { IDIOMAS, IDIOMAS_BASE, IDIOMA_INTERFACE_PADRAO, idiomaBase, nomeTipo } from '../config.js';
+import {
+  LANGUAGES,
+  BASE_LANGUAGES,
+  DEFAULT_UI_LANGUAGE,
+  baseLanguage,
+  typeName,
+} from '../config.js';
 import { html, render } from '../core/dom.js';
-import { formatarDataCurta } from '../core/utils.js';
-import { cadernoParaDownload } from '../services/notebook-files.js';
+import { formatShortDate } from '../core/utils.js';
+import { notebookForDownload } from '../services/notebook-files.js';
 import {
-  SITUACOES_ENVIO,
-  MENSAGENS_ENVIO,
-  lerCadernoEnviado,
-  situacaoEnvio,
+  UPLOAD_STATES,
+  UPLOAD_MESSAGES,
+  readUploadedNotebook,
+  uploadState,
 } from '../services/uploaded-notebook.js';
-import {
-  TEXTOS_RECUPERACAO,
-  formatarTexto,
-  refazerJsonDoCaderno,
-} from '../services/notebook-recovery.js';
-import { traduzir } from '../services/i18n.js';
+import { RECOVERY_TEXTS, formatText, rebuildNotebookJson } from '../services/notebook-recovery.js';
+import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
-import { entradaCaderno } from '../pdf/importer.js';
-import { ErroCaderno, MENSAGENS_CADERNO, avisoCopiaQuebradaPendente } from '../study/notebook.js';
+import { notebookEntry } from '../pdf/importer.js';
+import { NotebookError, NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../study/notebook.js';
 import {
-  converterEmCaderno,
-  criarCadernoDoMaterial,
-  incrementarComMaterial,
-  licoesDoCaderno,
-  mensagemErroCaderno,
-  situacaoNovaVersao,
-  varianteDaLicao,
-  variantesEscolhiveis,
+  convertToNotebook,
+  createNotebookFromMaterial,
+  appendLessonFromMaterial,
+  notebookLessons,
+  notebookErrorMessage,
+  newVersionState,
+  lessonVariant,
+  selectableVariants,
 } from '../study/notebook-material.js';
-import { estadoCadernosVazio, registrarCadernoAberto } from '../study/open-notebooks.js';
+import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 import {
-  atualizarPainelDownload,
-  baixarDoPainel,
-  htmlDownloadCaderno,
+  updateDownloadPanel,
+  downloadFromPanel,
+  notebookDownloadHtml,
 } from './notebookDownload.js';
-import { abrirDialogo, confirmar } from './dialog.js';
+import { openDialog, confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
 
 /** Textos fixos das ações do Caderno (traduzidos pelo catálogo, nos 8 idiomas). */
-export const TEXTOS_CRIAR_CADERNO = Object.freeze({
+export const CREATE_NOTEBOOK_TEXTS = Object.freeze({
   grupo: 'Caderno de Estudos',
   criar: '📓 Criar Caderno',
   incrementar: '➕ Incrementar ao Caderno',
@@ -84,12 +86,12 @@ export const TEXTOS_CRIAR_CADERNO = Object.freeze({
     'O JSON é o arquivo principal e é sempre oferecido. Escolha também o PDF, o EPUB ou os dois.',
 });
 
-const idiomaAtual = () => settings.get('idiomaInterface') || IDIOMA_INTERFACE_PADRAO;
-const nomeBase = (base) => IDIOMAS_BASE[base]?.nome || base;
+const idiomaAtual = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
+const nomeBase = (base) => BASE_LANGUAGES[base]?.nome || base;
 
 /** Botões do Caderno na área de exportação, junto das opções PDF e EPUB. */
-export function htmlBotoesCaderno() {
-  const t = TEXTOS_CRIAR_CADERNO;
+export function notebookButtonsHtml() {
+  const t = CREATE_NOTEBOOK_TEXTS;
   return html`<div class="acoes acoes--exportacao" role="group" aria-label="${t.grupo}">
       <button type="button" class="btn btn--secundario" id="btnCriarCaderno">${t.criar}</button>
       <button type="button" class="btn btn--secundario" id="btnIncrementarCaderno">
@@ -105,29 +107,29 @@ export function htmlBotoesCaderno() {
  * @param {() => object|null} obterMaterial campos de `criarPacote` do material atual (ou
  *   null, se não houver material para usar)
  */
-export function ligarBotoesCaderno(raiz, obterMaterial) {
+export function bindNotebookButtons(raiz, obterMaterial) {
   raiz.querySelector('#btnCriarCaderno')?.addEventListener('click', () => {
     const material = obterMaterial();
-    if (material) abrirCriarCaderno(material);
+    if (material) openCreateNotebook(material);
   });
   raiz.querySelector('#btnIncrementarCaderno')?.addEventListener('click', () => {
     const material = obterMaterial();
-    if (material) abrirIncrementarCaderno(material);
+    if (material) openAppendLesson(material);
   });
 }
 
 /** Seletor da variante da lição, só nos idiomas com mais de uma variante. */
-export function htmlSeletorVariante(material) {
-  const opcoes = variantesEscolhiveis(material.idioma);
+export function variantSelectHtml(material) {
+  const opcoes = selectableVariants(material.idioma);
   if (!opcoes.length) return '';
-  const t = TEXTOS_CRIAR_CADERNO;
+  const t = CREATE_NOTEBOOK_TEXTS;
   return html`<label class="campo">
     <span class="campo__rotulo">${t.variante}</span>
     <select class="input" id="cadernoVariante">
       ${opcoes.map(
         (codigo) =>
           html`<option value="${codigo}" ${codigo === material.idioma ? html`selected` : ''}>
-            ${IDIOMAS[codigo].nome}
+            ${LANGUAGES[codigo].nome}
           </option>`
       )}
     </select>
@@ -137,13 +139,13 @@ export function htmlSeletorVariante(material) {
 
 /** Variante escolhida no diálogo (ou a do material, sem seletor). */
 const varianteEscolhida = (dialogo, material) =>
-  varianteDaLicao(material, dialogo.querySelector('#cadernoVariante')?.value);
+  lessonVariant(material, dialogo.querySelector('#cadernoVariante')?.value);
 
 /** Mostra um erro do Caderno no diálogo e num aviso, já no idioma da interface. */
-export function mostrarErroCaderno(dialogo, erro) {
+export function showNotebookError(dialogo, erro) {
   // Recusas previstas (outro idioma, material que não converte) não são falhas do app.
-  if (!(erro instanceof ErroCaderno)) console.error(erro);
-  const mensagem = mensagemErroCaderno(erro, idiomaAtual());
+  if (!(erro instanceof NotebookError)) console.error(erro);
+  const mensagem = notebookErrorMessage(erro, idiomaAtual());
   dialogo.querySelector('[data-status-caderno]').textContent = mensagem;
   toast.erro(mensagem);
 }
@@ -155,10 +157,10 @@ export function mostrarErroCaderno(dialogo, erro) {
  * @param {{converter?: boolean, hoje?: () => Date}} [opcoes]
  * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
  */
-export function abrirCriarCaderno(material, { converter = false, hoje = () => new Date() } = {}) {
-  const t = TEXTOS_CRIAR_CADERNO;
+export function openCreateNotebook(material, { converter = false, hoje = () => new Date() } = {}) {
+  const t = CREATE_NOTEBOOK_TEXTS;
   let criado = null;
-  const { fechado } = abrirDialogo({
+  const { fechado } = openDialog({
     largo: true,
     titulo: converter ? t.tituloConverter : t.tituloCriar,
     corpo: html`<label class="campo">
@@ -171,10 +173,10 @@ export function abrirCriarCaderno(material, { converter = false, hoje = () => ne
       </label>
       <p class="campo__ajuda">
         <strong>${t.idiomaCaderno}</strong>:
-        <span data-idioma-caderno>${nomeBase(idiomaBase(material.idioma))}</span>.
+        <span data-idioma-caderno>${nomeBase(baseLanguage(material.idioma))}</span>.
         <span>${t.idiomaFixo}</span>
       </p>
-      ${htmlSeletorVariante(material)}
+      ${variantSelectHtml(material)}
       <p class="caderno-aviso" data-status-caderno data-i18n-ignore role="alert"></p>
       <div class="dialogo__acoes">
         <button type="button" class="btn btn--fantasma" data-fechar>${t.cancelar}</button>
@@ -193,15 +195,15 @@ export function abrirCriarCaderno(material, { converter = false, hoje = () => ne
             hoje: momento,
           };
           criado = converter
-            ? converterEmCaderno(material, opcoes)
-            : criarCadernoDoMaterial(material, opcoes);
+            ? convertToNotebook(material, opcoes)
+            : createNotebookFromMaterial(material, opcoes);
         } catch (erro) {
-          mostrarErroCaderno(dialogo, erro);
+          showNotebookError(dialogo, erro);
           return;
         }
         fechar();
         toast.sucesso(t.criado);
-        mostrarNovaVersao(criado, { hoje: momento });
+        showNewVersion(criado, { hoje: momento });
       });
     },
   });
@@ -210,13 +212,13 @@ export function abrirCriarCaderno(material, { converter = false, hoje = () => ne
 
 /** Texto da situação do envio no diálogo de incrementar. */
 function htmlSituacaoEnvio(envio, erros) {
-  const t = TEXTOS_CRIAR_CADERNO;
+  const t = CREATE_NOTEBOOK_TEXTS;
   const listaErros = erros.length
     ? html`<ul class="caderno-aviso" role="alert">
         ${erros.map((erro) => html`<li>${erro}</li>`)}
       </ul>`
     : '';
-  if (envio.situacao === SITUACOES_ENVIO.PRONTO) {
+  if (envio.situacao === UPLOAD_STATES.PRONTO) {
     const { caderno } = envio.aberto;
     return html`${listaErros}
       <p class="campo__ajuda" data-caderno-enviado>
@@ -226,29 +228,29 @@ function htmlSituacaoEnvio(envio, erros) {
         <span>${nomeBase(caderno.idioma)}</span>
       </p>
       ${
-        avisoCopiaQuebradaPendente(caderno)
-          ? html`<p class="caderno-aviso" role="note">⚠️ ${MENSAGENS_CADERNO.avisoCopiaQuebrada}</p>`
+        pendingBrokenCopyNotice(caderno)
+          ? html`<p class="caderno-aviso" role="note">⚠️ ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}</p>`
           : ''
       }
       ${envio.completo ? html`<p class="caderno-aviso" data-aviso-completo role="note">${t.completoSemJson}</p>` : ''}`;
   }
-  if (envio.situacao === SITUACOES_ENVIO.AGUARDANDO) {
+  if (envio.situacao === UPLOAD_STATES.AGUARDANDO) {
     return html`${listaErros}
       <p class="caderno-aviso" data-aguardando-json role="note">
-        ${envio.quebrado ? MENSAGENS_CADERNO.copiaQuebrada : MENSAGENS_CADERNO.dependeDoJson}
+        ${envio.quebrado ? NOTEBOOK_MESSAGES.copiaQuebrada : NOTEBOOK_MESSAGES.dependeDoJson}
       </p>
       <div class="acoes">
         <button type="button" class="btn btn--secundario btn--pequeno" data-escolher-json>
           ${t.escolherJson}
         </button>
         <button type="button" class="btn btn--secundario btn--pequeno" data-refazer-json>
-          ${TEXTOS_RECUPERACAO.botao}
+          ${RECOVERY_TEXTS.botao}
         </button>
       </div>`;
   }
-  if (envio.situacao === SITUACOES_ENVIO.VARIOS) {
+  if (envio.situacao === UPLOAD_STATES.VARIOS) {
     return html`${listaErros}
-      <p class="caderno-aviso" role="alert">${MENSAGENS_ENVIO.varios}</p>`;
+      <p class="caderno-aviso" role="alert">${UPLOAD_MESSAGES.varios}</p>`;
   }
   return html`${listaErros}
     <p class="campo__ajuda">${t.semArquivo}</p>`;
@@ -265,7 +267,7 @@ async function refazerJsonEnviado(leve, hoje) {
   const idioma = idiomaAtual();
   let resultado;
   try {
-    resultado = await refazerJsonDoCaderno(leve.arquivoOriginal, {
+    resultado = await rebuildNotebookJson(leve.arquivoOriginal, {
       copiaQuebrada: leve.arquivo === 'quebrado',
       idioma,
       hoje,
@@ -276,20 +278,20 @@ async function refazerJsonEnviado(leve, hoje) {
     return null;
   }
   const { caderno, perdas, resumo } = resultado;
-  const ok = await confirmar({
-    titulo: TEXTOS_RECUPERACAO.titulo,
-    mensagem: formatarTexto(TEXTOS_RECUPERACAO.resumo, resumo, idioma),
+  const ok = await confirmDialog({
+    titulo: RECOVERY_TEXTS.titulo,
+    mensagem: formatText(RECOVERY_TEXTS.resumo, resumo, idioma),
     detalhes: html`<div data-i18n-ignore data-perdas-recuperacao>
-      <p>${traduzir(TEXTOS_RECUPERACAO.perdas, idioma)}</p>
+      <p>${translate(RECOVERY_TEXTS.perdas, idioma)}</p>
       <ul>
         ${perdas.map((perda) => html`<li>${perda}</li>`)}
       </ul>
     </div>`,
-    confirmar: TEXTOS_RECUPERACAO.confirmar,
+    confirmar: RECOVERY_TEXTS.confirmar,
   });
   if (!ok) return null;
-  toast.sucesso(TEXTOS_RECUPERACAO.sucesso);
-  return entradaCaderno(caderno, `${leve.nomeArquivo.replace(/\.[^.]+$/, '')}.json`);
+  toast.sucesso(RECOVERY_TEXTS.sucesso);
+  return notebookEntry(caderno, `${leve.nomeArquivo.replace(/\.[^.]+$/, '')}.json`);
 }
 
 /**
@@ -302,12 +304,12 @@ async function refazerJsonEnviado(leve, hoje) {
  * @param {object} [opcoes.leitores] `lerPdf` e `lerEpub`, injetáveis para testes
  * @returns {Promise<object|null>} o Caderno com a lição nova, ou null se cancelado
  */
-export function abrirIncrementarCaderno(material, { hoje = () => new Date(), leitores = {} } = {}) {
-  const t = TEXTOS_CRIAR_CADERNO;
-  let estado = estadoCadernosVazio();
+export function openAppendLesson(material, { hoje = () => new Date(), leitores = {} } = {}) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  let estado = emptyOpenNotebooksState();
   let erros = [];
   let resultado = null;
-  const { fechado } = abrirDialogo({
+  const { fechado } = openDialog({
     largo: true,
     titulo: t.tituloIncrementar,
     corpo: html`<label class="campo">
@@ -322,9 +324,9 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
         <span class="campo__ajuda">${t.ajudaEnviar}</span>
       </label>
       <div data-situacao-envio aria-live="polite">
-        ${htmlSituacaoEnvio(situacaoEnvio(estado), erros)}
+        ${htmlSituacaoEnvio(uploadState(estado), erros)}
       </div>
-      ${htmlSeletorVariante(material)}
+      ${variantSelectHtml(material)}
       <p class="caderno-aviso" data-status-caderno data-i18n-ignore role="alert"></p>
       <div class="dialogo__acoes">
         <button type="button" class="btn btn--fantasma" data-fechar>${t.cancelar}</button>
@@ -337,9 +339,9 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
       const area = dialogo.querySelector('[data-situacao-envio]');
       const botao = dialogo.querySelector('[data-incrementar-caderno]');
       const atualizar = () => {
-        const envio = situacaoEnvio(estado);
+        const envio = uploadState(estado);
         render(area, htmlSituacaoEnvio(envio, erros));
-        botao.disabled = envio.situacao !== SITUACOES_ENVIO.PRONTO;
+        botao.disabled = envio.situacao !== UPLOAD_STATES.PRONTO;
         return envio;
       };
 
@@ -347,9 +349,9 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
         const arquivos = Array.from(entrada.files || []);
         entrada.value = '';
         if (!arquivos.length) return;
-        area.textContent = traduzir(t.lendo, idiomaAtual());
+        area.textContent = translate(t.lendo, idiomaAtual());
         botao.disabled = true;
-        ({ estado, erros } = await lerCadernoEnviado(arquivos, { estado, ...leitores }));
+        ({ estado, erros } = await readUploadedNotebook(arquivos, { estado, ...leitores }));
         atualizar();
       });
 
@@ -360,32 +362,32 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
         }
         const refazer = e.target.closest('[data-refazer-json]');
         if (!refazer) return;
-        const envio = situacaoEnvio(estado);
+        const envio = uploadState(estado);
         refazer.disabled = true;
         const refeito = await refazerJsonEnviado(envio.leve, hoje());
         refazer.disabled = false;
         if (!refeito) return;
-        estado = registrarCadernoAberto(estado, refeito);
+        estado = registerOpenNotebook(estado, refeito);
         erros = [];
         atualizar();
       });
 
       botao.addEventListener('click', () => {
-        const envio = situacaoEnvio(estado);
-        if (envio.situacao !== SITUACOES_ENVIO.PRONTO) return;
+        const envio = uploadState(estado);
+        if (envio.situacao !== UPLOAD_STATES.PRONTO) return;
         const momento = hoje();
         try {
-          resultado = incrementarComMaterial(envio.aberto.caderno, material, {
+          resultado = appendLessonFromMaterial(envio.aberto.caderno, material, {
             variante: varianteEscolhida(dialogo, material),
             hoje: momento,
           });
         } catch (erro) {
-          mostrarErroCaderno(dialogo, erro);
+          showNotebookError(dialogo, erro);
           return;
         }
         fechar();
         toast.sucesso(t.licaoAdicionada);
-        mostrarNovaVersao(resultado, { hoje: momento });
+        showNewVersion(resultado, { hoje: momento });
       });
     },
   });
@@ -400,18 +402,17 @@ export function abrirIncrementarCaderno(material, { hoje = () => new Date(), lei
  * @param {string} [idioma] idioma da interface
  * @param {{editar?: {caderno: number}}} [opcoes]
  */
-export function htmlListaLicoes(caderno, idioma = idiomaAtual(), { editar } = {}) {
-  const data = (rotulo, valor) =>
-    `${traduzir(rotulo, idioma)}: ${formatarDataCurta(valor, idioma)}`;
+export function lessonListHtml(caderno, idioma = idiomaAtual(), { editar } = {}) {
+  const data = (rotulo, valor) => `${translate(rotulo, idioma)}: ${formatShortDate(valor, idioma)}`;
   return html`<ol class="caderno-licoes" data-lista-licoes data-i18n-ignore>
-    ${licoesDoCaderno(caderno, idioma).map((licao) => {
-      const rotulo = traduzir(`Lição ${licao.numero}`, idioma);
+    ${notebookLessons(caderno, idioma).map((licao) => {
+      const rotulo = translate(`Lição ${licao.numero}`, idioma);
       return html`<li>
         <strong>${rotulo}</strong> ·
-        ${traduzir(nomeTipo(licao.modo, { plural: licao.modo !== 'texto', maiuscula: true }), idioma)}
+        ${translate(typeName(licao.modo, { plural: licao.modo !== 'texto', maiuscula: true }), idioma)}
         · ${licao.titulo}
         <span class="texto-suave texto-pequeno"
-          >${traduzir('Idioma', idioma)}: ${licao.nomeIdioma}</span
+          >${translate('Idioma', idioma)}: ${licao.nomeIdioma}</span
         >
         <span class="texto-suave texto-pequeno" data-datas-licao
           >${data('Criado em', licao.dataCriacao)} · ${data('Revisar em', licao.dataRevisao)}</span
@@ -423,9 +424,9 @@ export function htmlListaLicoes(caderno, idioma = idiomaAtual(), { editar } = {}
                 class="btn btn--secundario btn--pequeno"
                 data-editar-licao="${licao.id}"
                 data-caderno="${editar.caderno}"
-                aria-label="${traduzir('✏️ Editar', idioma).replace(/^\S+\s+/, '')} · ${rotulo}"
+                aria-label="${translate('✏️ Editar', idioma).replace(/^\S+\s+/, '')} · ${rotulo}"
               >
-                ${traduzir('✏️ Editar', idioma)}
+                ${translate('✏️ Editar', idioma)}
               </button>`
             : ''
         }
@@ -446,14 +447,11 @@ export function htmlListaLicoes(caderno, idioma = idiomaAtual(), { editar } = {}
  *   `opcoesDownload` vai para `baixarDoPainel` (carregadores e `baixar`, injetáveis para
  *   testes)
  */
-export function mostrarNovaVersao(
-  caderno,
-  { hoje = new Date(), evento, opcoesDownload = {} } = {}
-) {
-  const t = TEXTOS_CRIAR_CADERNO;
-  const situacao = situacaoNovaVersao(caderno, { hoje, ...(evento ? { evento } : {}) });
-  const versao = cadernoParaDownload(caderno);
-  return abrirDialogo({
+export function showNewVersion(caderno, { hoje = new Date(), evento, opcoesDownload = {} } = {}) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  const situacao = newVersionState(caderno, { hoje, ...(evento ? { evento } : {}) });
+  const versao = notebookForDownload(caderno);
+  return openDialog({
     largo: true,
     titulo: t.pronto,
     corpo: html`<div data-nova-versao>
@@ -471,10 +469,10 @@ export function mostrarNovaVersao(
             : ''
         }
         <p class="campo__rotulo">${t.licoes}</p>
-        ${htmlListaLicoes(caderno)}
+        ${lessonListHtml(caderno)}
         <p class="campo__ajuda">${t.ajudaDownload}</p>
-        ${htmlDownloadCaderno('novo', undefined, {
-          avisoCopiaQuebrada: avisoCopiaQuebradaPendente(caderno),
+        ${notebookDownloadHtml('novo', undefined, {
+          avisoCopiaQuebrada: pendingBrokenCopyNotice(caderno),
           aberto: true,
         })}
       </div>
@@ -483,11 +481,11 @@ export function mostrarNovaVersao(
       </div>`,
     ligar(dialogo) {
       const painel = dialogo.querySelector('[data-download-caderno]');
-      painel.addEventListener('change', () => atualizarPainelDownload(painel));
+      painel.addEventListener('change', () => updateDownloadPanel(painel));
       painel.addEventListener('click', (e) => {
         const botao = e.target.closest('[data-baixar]');
         if (!botao) return;
-        baixarDoPainel(painel, botao, versao, {
+        downloadFromPanel(painel, botao, versao, {
           hoje,
           idiomaInterface: idiomaAtual(),
           evento: situacao.evento,

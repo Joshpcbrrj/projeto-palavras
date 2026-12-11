@@ -6,22 +6,22 @@
 import { describe, expect, test } from 'vitest';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { criarPacote, criarRevisao } from '../js/pdf/format.js';
-import { cabeEmLatin1, gerarDocumentoPdf, paraLatin1 } from '../js/pdf/exporter.js';
-import { ORIGENS, extrairTextoPdf, interpretarPdf } from '../js/pdf/importer.js';
+import { createPackage, createReview } from '../js/pdf/format.js';
+import { fitsLatin1, generatePdfDocument, toLatin1 } from '../js/pdf/exporter.js';
+import { ORIGINS, extractPdfText, parsePdf } from '../js/pdf/importer.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
 globalThis.structuredClone = (value) => nativeStructuredClone(value);
 
 function gerarBytes(pacote) {
-  const doc = gerarDocumentoPdf(pacote, { jsPDF, rasterizar: null, hoje: new Date(2026, 9, 18) });
+  const doc = generatePdfDocument(pacote, { jsPDF, rasterizar: null, hoje: new Date(2026, 9, 18) });
   return Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
 }
 
 describe('PDF: geração e revisão (ida e volta)', () => {
   test('adapta títulos longos, revisão opcional, contextos parciais e atribuição', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       titulo: 'Título longo '.repeat(5),
       idioma: 'en-US',
@@ -36,14 +36,14 @@ describe('PDF: geração e revisão (ida e volta)', () => {
         licenca: 'CC BY-SA',
       },
     });
-    const doc = gerarDocumentoPdf(pacote, {
+    const doc = generatePdfDocument(pacote, {
       jsPDF,
       rasterizar: null,
       hoje: new Date(2026, 9, 18),
     });
     const pdf = await pdfjsLib.getDocument({ data: doc.output('arraybuffer'), verbosity: 0 })
       .promise;
-    const texto = await extrairTextoPdf(pdf);
+    const texto = await extractPdfText(pdf);
 
     expect(texto).toContain('Contexto: An apple fell.');
     expect(texto).toContain('Fonte: Artigo');
@@ -52,7 +52,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('usa rasterização para caracteres fora de Latin-1', () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       titulo: '日本語',
       idioma: 'en-US',
@@ -69,23 +69,23 @@ describe('PDF: geração e revisão (ida e volta)', () => {
       };
     };
 
-    const doc = gerarDocumentoPdf(pacote, { jsPDF, rasterizar });
+    const doc = generatePdfDocument(pacote, { jsPDF, rasterizar });
     expect(doc.output('arraybuffer').byteLength).toBeGreaterThan(0);
-    expect(cabeEmLatin1('coração')).toBe(true);
-    expect(paraLatin1(null)).toBe('');
+    expect(fitsLatin1('coração')).toBe(true);
+    expect(toLatin1(null)).toBe('');
   });
 
   test('palavras com acentos voltam idênticas e na mesma ordem', async () => {
     const itens = ['coração', 'ação', 'über', 'niño', 'garçon', 'straße', "don't", 'casa'];
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       titulo: 'Lição 1 — Básico',
       idioma: 'pt-BR',
       itens,
     });
-    const material = await interpretarPdf(gerarBytes(pacote), 'licao.pdf', pdfjsLib);
+    const material = await parsePdf(gerarBytes(pacote), 'licao.pdf', pdfjsLib);
 
-    expect(material.origem).toBe(ORIGENS.PACOTE);
+    expect(material.origem).toBe(ORIGINS.PACOTE);
     expect(material.tipo).toBe('palavras');
     expect(material.itens).toEqual(itens);
     expect(material.titulo).toBe('Lição 1 — Básico');
@@ -93,7 +93,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('contextos de palavras permanecem alinhados e legíveis no PDF reaberto', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       idioma: 'en-US',
       itens: ['apple', '', 'bridge'],
@@ -109,14 +109,14 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     expect(pacote.contextos).toEqual(['An apple fell from the tree.', 'The bridge is old.']);
 
     const bytes = gerarBytes(pacote);
-    const material = await interpretarPdf(bytes, 'palavras.pdf', pdfjsLib);
+    const material = await parsePdf(bytes, 'palavras.pdf', pdfjsLib);
     expect(material.contextos).toEqual(pacote.contextos);
     expect(material.significados).toEqual(['maçã', 'ponte']);
     expect(material.notas).toEqual(['fruit', 'structure']);
     expect(material.progresso).toEqual(pacote.progresso);
 
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
-    const texto = await extrairTextoPdf(pdf);
+    const texto = await extractPdfText(pdf);
     expect(texto).toContain('Contexto: An apple fell from the tree.');
     expect(texto).toContain('Contexto: The bridge is old.');
     expect(texto).toContain('Significado: maçã');
@@ -125,7 +125,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('frases e data de revisão são preservadas', async () => {
-    const revisao = criarRevisao({ etapa: 2, revisarEm: '2026-10-25', historico: ['2026-10-18'] });
+    const revisao = createReview({ etapa: 2, revisarEm: '2026-10-25', historico: ['2026-10-18'] });
     const itens = ['Where is the train station?', 'I would like a cup of coffee, please.'];
     const preferenciasEstudo = {
       modo: 'shadowing',
@@ -135,14 +135,14 @@ describe('PDF: geração e revisão (ida e volta)', () => {
       velocidade: 1.15,
       audioAutomatico: false,
     };
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'frases',
       idioma: 'en-US',
       itens,
       revisao,
       preferenciasEstudo,
     });
-    const material = await interpretarPdf(gerarBytes(pacote), 'frases.pdf', pdfjsLib);
+    const material = await parsePdf(gerarBytes(pacote), 'frases.pdf', pdfjsLib);
 
     expect(material.itens).toEqual(itens);
     expect(material.idioma).toBe('en-US');
@@ -154,9 +154,9 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     const paragrafo =
       'Aprender um idioma exige constância. Ouça, repita e revise em intervalos crescentes. ';
     const texto = `${paragrafo.repeat(120)}\n\nПривет! これは日本語の文です。`;
-    const pacote = criarPacote({ tipo: 'texto', titulo: 'Texto longo', idioma: 'ru-RU', texto });
+    const pacote = createPackage({ tipo: 'texto', titulo: 'Texto longo', idioma: 'ru-RU', texto });
     const bytes = gerarBytes(pacote);
-    const material = await interpretarPdf(bytes, 'texto.pdf', pdfjsLib);
+    const material = await parsePdf(bytes, 'texto.pdf', pdfjsLib);
 
     expect(material.texto).toBe(texto);
     expect(material.idioma).toBe('ru-RU');
@@ -166,7 +166,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('texto bilíngue alinhado mantém os pares e os mostra lado a lado no PDF', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       idiomaDestino: 'es-ES',
@@ -175,9 +175,9 @@ describe('PDF: geração e revisão (ida e volta)', () => {
       traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
     });
     const bytes = gerarBytes(pacote);
-    const material = await interpretarPdf(bytes, 'bilingue.pdf', pdfjsLib);
+    const material = await parsePdf(bytes, 'bilingue.pdf', pdfjsLib);
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
-    const textoVisivel = await extrairTextoPdf(pdf);
+    const textoVisivel = await extractPdfText(pdf);
 
     expect(material.traducaoAlinhada).toEqual(pacote.traducaoAlinhada);
     expect(material.idiomaDestino).toBe('es-ES');
@@ -191,9 +191,9 @@ describe('PDF: geração e revisão (ida e volta)', () => {
 
   test('o texto visível do PDF também é legível (acentos corretos)', async () => {
     const itens = ['coração', 'atenção', 'pão'];
-    const pacote = criarPacote({ tipo: 'palavras', itens });
+    const pacote = createPackage({ tipo: 'palavras', itens });
     const pdf = await pdfjsLib.getDocument({ data: gerarBytes(pacote), verbosity: 0 }).promise;
-    const texto = await extrairTextoPdf(pdf);
+    const texto = await extractPdfText(pdf);
 
     for (const item of itens) expect(texto).toContain(item);
     expect(texto).toContain('Página 1 de 1');
@@ -204,10 +204,10 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     const texto = [paragrafo, 'A short history', paragrafo, 'Markets today', paragrafo].join(
       '\n\n'
     );
-    const pacote = criarPacote({ tipo: 'texto', idioma: 'en-US', titulo: 'Trade', texto });
+    const pacote = createPackage({ tipo: 'texto', idioma: 'en-US', titulo: 'Trade', texto });
     const bytes = gerarBytes(pacote);
-    expect((await interpretarPdf(bytes, 'texto.pdf', pdfjsLib)).texto).toBe(texto);
-    const visivel = await extrairTextoPdf(
+    expect((await parsePdf(bytes, 'texto.pdf', pdfjsLib)).texto).toBe(texto);
+    const visivel = await extractPdfText(
       await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise
     );
     expect(visivel).toContain('A short history');
@@ -215,14 +215,14 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('lista com tradução no fim: página própria, mesma numeração, e volta no pacote', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'frases',
       idioma: 'en-US',
       itens: ['Where is the station?', 'I am hungry.'],
       traducao: ['Onde fica a estação?', 'Estou com fome.'],
     });
     const bytes = gerarBytes(pacote);
-    const material = await interpretarPdf(bytes, 'frases.pdf', pdfjsLib);
+    const material = await parsePdf(bytes, 'frases.pdf', pdfjsLib);
     expect(material.traducao).toEqual(['Onde fica a estação?', 'Estou com fome.']);
 
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
@@ -235,25 +235,25 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('texto com tradução no fim, nos mesmos parágrafos', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'The harvest was good.\n\nFarmers were happy.',
       traducao: 'A colheita foi boa.\n\nOs agricultores ficaram felizes.',
     });
     const pdf = await pdfjsLib.getDocument({ data: gerarBytes(pacote), verbosity: 0 }).promise;
-    const texto = await extrairTextoPdf(pdf);
+    const texto = await extractPdfText(pdf);
     expect(texto.indexOf('Farmers were happy.')).toBeLessThan(texto.indexOf('A colheita foi boa.'));
     expect(texto).toContain('Os agricultores ficaram felizes.');
   });
 
   test('oferece uma checklist imprimível sem prometer importar marcações manuais', async () => {
-    const pacote = criarPacote({ tipo: 'palavras', itens: ['apple'], revisao: null });
+    const pacote = createPackage({ tipo: 'palavras', itens: ['apple'], revisao: null });
     const pdf = await pdfjsLib.getDocument({
       data: gerarBytes(pacote),
       verbosity: 0,
     }).promise;
-    const texto = await extrairTextoPdf(pdf);
+    const texto = await extractPdfText(pdf);
 
     expect(texto).toContain('Checklist da revisão');
     expect(texto).toContain('Estudei');
@@ -264,7 +264,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('localiza os rótulos do PDF pela interface e identifica o idioma da tradução', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       idioma: 'en-US',
       idiomaDestino: 'es-ES',
@@ -277,7 +277,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     });
     const bytes = gerarBytes(pacote);
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
-    const texto = await extrairTextoPdf(pdf);
+    const texto = await extractPdfText(pdf);
 
     expect(texto).toContain('WORDS');
     expect(texto).toContain('GENERATED ON');
@@ -292,7 +292,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('rasteriza os rótulos não latinos localizados no PDF', () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       titulo: 'Study',
       idioma: 'en-US',
@@ -310,7 +310,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
       };
     };
 
-    gerarDocumentoPdf(pacote, { jsPDF, rasterizar, hoje: new Date(2026, 9, 18) });
+    generatePdfDocument(pacote, { jsPDF, rasterizar, hoje: new Date(2026, 9, 18) });
 
     expect(rotulosRasterizados).toContain('内容');
     expect(rotulosRasterizados).toContain('復習日');
@@ -318,16 +318,16 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('marca trechos para revisão no PDF sem alterar o texto portátil', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'The first sentence. The second sentence.',
       marcacoesTexto: [1],
     });
     const bytes = gerarBytes(pacote);
-    const material = await interpretarPdf(bytes, 'texto.pdf', pdfjsLib);
+    const material = await parsePdf(bytes, 'texto.pdf', pdfjsLib);
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
-    const visivel = await extrairTextoPdf(pdf);
+    const visivel = await extractPdfText(pdf);
 
     expect(material.texto).toBe(pacote.texto);
     expect(material.marcacoesTexto).toEqual([1]);
@@ -337,7 +337,7 @@ describe('PDF: geração e revisão (ida e volta)', () => {
   });
 
   test('inclui favoritos numa seção própria somente quando selecionada', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'frases',
       idioma: 'en-US',
       itens: ['A favorite phrase.', 'Another phrase.'],
@@ -345,29 +345,29 @@ describe('PDF: geração e revisão (ida e volta)', () => {
       incluirFavoritos: true,
     });
     const bytes = gerarBytes(pacote);
-    const material = await interpretarPdf(bytes, 'frases.pdf', pdfjsLib);
+    const material = await parsePdf(bytes, 'frases.pdf', pdfjsLib);
     const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
-    const visivel = await extrairTextoPdf(pdf);
+    const visivel = await extractPdfText(pdf);
 
     expect(material.favoritos).toEqual([true, false]);
     expect(material.incluirFavoritos).toBe(true);
     expect(visivel).toContain('Minhas palavras importantes');
 
-    const semSecao = criarPacote({ ...pacote, incluirFavoritos: false });
+    const semSecao = createPackage({ ...pacote, incluirFavoritos: false });
     const pdfSemSecao = await pdfjsLib.getDocument({
       data: gerarBytes(semSecao),
       verbosity: 0,
     }).promise;
-    expect(await extrairTextoPdf(pdfSemSecao)).not.toContain('Minhas palavras importantes');
+    expect(await extractPdfText(pdfSemSecao)).not.toContain('Minhas palavras importantes');
   });
 
   test('PDFs da v3.3–3.5 com tradução continuam abrindo (a tradução é ignorada)', async () => {
-    const antigo = criarPacote({ tipo: 'palavras', idioma: 'en-US', itens: ['kitchen'] });
-    const doc = gerarDocumentoPdf(
+    const antigo = createPackage({ tipo: 'palavras', idioma: 'en-US', itens: ['kitchen'] });
+    const doc = generatePdfDocument(
       { ...antigo, glossario: [{ termo: 'kitchen', traducao: 'cozinha' }] },
       { jsPDF, rasterizar: null }
     );
-    const material = await interpretarPdf(
+    const material = await parsePdf(
       new Uint8Array(doc.output('arraybuffer')),
       'antigo.pdf',
       pdfjsLib
@@ -388,12 +388,12 @@ describe('PDF: geração e revisão (ida e volta)', () => {
     doc.text('TIPO: palavras', 20, 88);
     doc.text('=== FIM METADADOS ===', 20, 92);
 
-    const material = await interpretarPdf(
+    const material = await parsePdf(
       new Uint8Array(doc.output('arraybuffer')),
       'palavras_estudadas_2026-07-10.pdf',
       pdfjsLib
     );
-    expect(material.origem).toBe(ORIGENS.LEGADO);
+    expect(material.origem).toBe(ORIGINS.LEGADO);
     expect(material.tipo).toBe('palavras');
     expect(material.itens).toEqual(['casa', 'carro', 'escola']);
     expect(material.idioma).toBe('en-US');

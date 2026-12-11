@@ -3,12 +3,12 @@
  * escolhido e junta tudo, com pausas, em um único arquivo.
  */
 
-import { carimboArquivo, slug } from '../../core/utils.js';
-import { TIPOS } from '../../config.js';
-import { KokoroMotor } from './engines.js';
-import { TAXA_PADRAO } from './mp3.js';
+import { fileTimestamp, slug } from '../../core/utils.js';
+import { TYPES } from '../../config.js';
+import { KokoroEngine } from './engines.js';
+import { DEFAULT_SAMPLE_RATE } from './mp3.js';
 import { planejarAudio } from './plan.js';
-import { adicionarMetadadosId3 } from './id3.js';
+import { addId3Metadata } from './id3.js';
 import { Mp3WorkerClient } from './mp3-worker-client.js';
 
 let kokoroCompartilhado = null;
@@ -36,32 +36,32 @@ function guardarNoCache(chave, amostras) {
 }
 
 /** Somente para testes. */
-export function _limparCacheAudio() {
+export function _clearAudioCache() {
   cacheSessao.clear();
   amostrasEmCache = 0;
 }
 
 /** Motor de voz compartilhado (o modelo é carregado uma vez por sessão). */
-export function criarMotor({ dispositivo } = {}) {
+export function createEngine({ dispositivo } = {}) {
   if (kokoroCompartilhado?.destruido) kokoroCompartilhado = null;
   if (dispositivo) {
     kokoroCompartilhado?.destruir();
-    kokoroCompartilhado = new KokoroMotor({ dispositivo });
+    kokoroCompartilhado = new KokoroEngine({ dispositivo });
     return kokoroCompartilhado;
   }
-  kokoroCompartilhado ??= new KokoroMotor();
+  kokoroCompartilhado ??= new KokoroEngine();
   return kokoroCompartilhado;
 }
 
 /** O padrão do nome é o mesmo do PDF, para agrupar os arquivos do mesmo material. */
-export function nomeArquivoMp3(conteudo, data = new Date()) {
+export function mp3FileName(conteudo, data = new Date()) {
   const prefixo =
     {
-      [TIPOS.PALAVRAS]: 'palavras',
-      [TIPOS.FRASES]: 'frases',
-      [TIPOS.TEXTO]: 'texto',
+      [TYPES.PALAVRAS]: 'palavras',
+      [TYPES.FRASES]: 'frases',
+      [TYPES.TEXTO]: 'texto',
     }[conteudo?.tipo] || 'audio';
-  return `${prefixo}_${slug(conteudo?.titulo || 'audio', 30)}_${carimboArquivo(data)}.mp3`;
+  return `${prefixo}_${slug(conteudo?.titulo || 'audio', 30)}_${fileTimestamp(data)}.mp3`;
 }
 
 /**
@@ -82,7 +82,7 @@ export function nomeArquivoMp3(conteudo, data = new Date()) {
  * @param {AbortSignal} [opcoes.signal]
  * @returns {Promise<{blob: Blob, nome: string, duracao: number, trechos: number}>}
  */
-export async function gerarMp3(
+export async function generateMp3(
   conteudo,
   {
     motor,
@@ -126,7 +126,7 @@ export async function gerarMp3(
   const mp3 = new Mp3WorkerClient({ signal });
   try {
     const inicioEncoder = agora();
-    await mp3.carregar(TAXA_PADRAO);
+    await mp3.carregar(DEFAULT_SAMPLE_RATE);
     tempos.codificacaoMs += agora() - inicioEncoder;
     tempos.codificacaoMs += await mp3.silencio(300);
 
@@ -144,24 +144,24 @@ export async function gerarMp3(
           signal,
         });
         tempos.sinteseMs += agora() - inicioSintese;
-        const resultado = await mp3.preparar(pcm, taxa, TAXA_PADRAO);
+        const resultado = await mp3.preparar(pcm, taxa, DEFAULT_SAMPLE_RATE);
         amostras = resultado.amostras;
         tempos.posProcessamentoMs += resultado.duracaoMs;
         guardarNoCache(chave, amostras);
       }
       tempos.codificacaoMs += await mp3.adicionar(amostras);
       tempos.codificacaoMs += await mp3.silencio(segmento.pausaDepoisMs);
-      aoTrecho?.(amostras, TAXA_PADRAO, segmento.pausaDepoisMs);
+      aoTrecho?.(amostras, DEFAULT_SAMPLE_RATE, segmento.pausaDepoisMs);
     }
 
     aoProgresso?.({ fase: 'finalizando' });
     const inicioFinal = agora();
     const arquivoMp3 = await mp3.finalizar();
-    const blob = adicionarMetadadosId3(arquivoMp3.blob, conteudo);
+    const blob = addId3Metadata(arquivoMp3.blob, conteudo);
     tempos.codificacaoMs += agora() - inicioFinal;
     return {
       blob,
-      nome: nomeArquivoMp3(conteudo),
+      nome: mp3FileName(conteudo),
       duracao: arquivoMp3.duracao,
       trechos: segmentos.length,
       tempos: {

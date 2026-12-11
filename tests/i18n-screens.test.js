@@ -4,33 +4,36 @@
  * tradução é em cirílico); a paridade de chaves estende o resultado aos demais idiomas.
  * O material do usuário usa o marcador "zzq" e não conta.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ lerArquivo: vi.fn(), criarMotor: vi.fn(), gerarMp3: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  readFile: vi.fn(),
+  createEngine: vi.fn(),
+  generateMp3: vi.fn(),
+}));
 vi.mock('../js/pdf/importer.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  lerArquivo: mocks.lerArquivo,
+  readFile: mocks.readFile,
 }));
 vi.mock('../js/audio/export/index.js', () => ({
-  criarMotor: mocks.criarMotor,
-  gerarMp3: mocks.gerarMp3,
+  createEngine: mocks.createEngine,
+  generateMp3: mocks.generateMp3,
 }));
 
-const { IDIOMAS, IDIOMAS_BASE, IDIOMAS_INTERFACE } = await import('../js/config.js');
+const { LANGUAGES, BASE_LANGUAGES, UI_LANGUAGES } = await import('../js/config.js');
 const { MenuScreen } = await import('../js/screens/MenuScreen.js');
 const { StudyScreen } = await import('../js/screens/StudyScreen.js');
 const { TextScreen } = await import('../js/screens/TextScreen.js');
-const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
-const { aplicarIdiomaInterface, chavesDoCatalogo, traduzir } =
-  await import('../js/services/i18n.js');
+const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
+const { applyUiLanguage, catalogKeys, translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
-const { criarPacote, criarRevisao } = await import('../js/pdf/format.js');
-const { dataISO, somarDias } = await import('../js/core/utils.js');
-const { abrirExportacaoMp3 } = await import('../js/ui/mp3Dialog.js');
-const { confirmar } = await import('../js/ui/dialog.js');
-const { definirNavegador } = await import('../js/core/nav.js');
+const { createPackage, createReview } = await import('../js/pdf/format.js');
+const { isoDate, addDays } = await import('../js/core/utils.js');
+const { openMp3Export } = await import('../js/ui/mp3Dialog.js');
+const { confirmDialog } = await import('../js/ui/dialog.js');
+const { setNavigator } = await import('../js/core/nav.js');
 
 // Nomes próprios, siglas, formatos e unidades que ficam iguais em qualquer idioma.
 const UNIVERSAIS =
@@ -52,13 +55,13 @@ function textosVisiveis() {
 }
 
 function semTraducao() {
-  aplicarIdiomaInterface('ru-RU');
+  applyUiLanguage('ru-RU');
   const sobras = textosVisiveis()
     .map((texto) => texto.replace(/\s+/g, ' ').trim())
     .filter((texto) =>
       /\p{Script=Latin}{2,}/u.test(texto.replace(/\S*zzq[^\s”"]*/giu, '').replace(UNIVERSAIS, ''))
     );
-  aplicarIdiomaInterface('pt-BR');
+  applyUiLanguage('pt-BR');
   return [...new Set(sobras)];
 }
 
@@ -79,7 +82,7 @@ function montar(nova) {
   document.body.innerHTML = '<main id="app"></main>';
   raiz = $('#app');
   tela = nova;
-  montarTela(tela, raiz);
+  mountScreen(tela, raiz);
   return tela;
 }
 
@@ -87,9 +90,9 @@ beforeEach(() => {
   HTMLElement.prototype.scrollTo ||= () => {};
   localStorage.clear();
   settings._resetar();
-  _limparMateriaisAbertos();
-  definirNavegador(vi.fn());
-  mocks.lerArquivo.mockReset();
+  _clearOpenMaterials();
+  setNavigator(vi.fn());
+  mocks.readFile.mockReset();
   document.body.innerHTML = '';
 });
 
@@ -99,13 +102,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const idiomas = Object.keys(IDIOMAS_INTERFACE).filter((idioma) => idioma !== 'pt-BR');
+const idiomas = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
 
 describe('catálogos dos oito idiomas', () => {
-  const todas = [...new Set(idiomas.flatMap(chavesDoCatalogo))];
+  const todas = [...new Set(idiomas.flatMap(catalogKeys))];
 
   test.each(idiomas)('%s tem todas as chaves presentes nos outros idiomas', (idioma) => {
-    const presentes = new Set(chavesDoCatalogo(idioma));
+    const presentes = new Set(catalogKeys(idioma));
     expect(todas.filter((chave) => !presentes.has(chave))).toEqual([]);
   });
 
@@ -119,30 +122,32 @@ describe('catálogos dos oito idiomas', () => {
   // Os idiomas novos (Prompt 38: grego, latim, turco, indonésio, malaio, tailandês e o
   // laosiano como tradução) precisam do nome traduzido em todos os catálogos.
   test.each(idiomas)('%s traduz o nome de todos os idiomas de estudo', (idioma) => {
-    const nomes = [...Object.values(IDIOMAS), ...Object.values(IDIOMAS_BASE)].map((i) => i.nome);
-    const presentes = new Set(chavesDoCatalogo(idioma));
+    const nomes = [...Object.values(LANGUAGES), ...Object.values(BASE_LANGUAGES)].map(
+      (i) => i.nome
+    );
+    const presentes = new Set(catalogKeys(idioma));
     expect(nomes.filter((nome) => !presentes.has(nome))).toEqual([]);
   });
 
   test.each(idiomas)('%s preserva os marcadores de valores das chaves', (idioma) => {
     const marcadores = (texto) => (texto.match(/\{\w+\}/g) || []).sort();
-    const divergentes = chavesDoCatalogo(idioma).filter(
-      (chave) => String(marcadores(traduzir(chave, idioma))) !== String(marcadores(chave))
+    const divergentes = catalogKeys(idioma).filter(
+      (chave) => String(marcadores(translate(chave, idioma))) !== String(marcadores(chave))
     );
     expect(divergentes).toEqual([]);
   });
 
   test('textos com números e nomes mantêm os valores em todos os idiomas', () => {
     for (const idioma of idiomas) {
-      expect(traduzir('Estudar palavras capturadas (3)', idioma)).toContain('(3)');
-      expect(traduzir('Estudar palavras capturadas (3)', idioma)).not.toContain('capturadas (');
-      expect(traduzir('"zzq.pdf" não é um JSON válido.', idioma)).toContain('zzq.pdf');
-      expect(traduzir('Ouvir zzqalpha', idioma)).toContain('zzqalpha');
+      expect(translate('Estudar palavras capturadas (3)', idioma)).toContain('(3)');
+      expect(translate('Estudar palavras capturadas (3)', idioma)).not.toContain('capturadas (');
+      expect(translate('"zzq.pdf" não é um JSON válido.', idioma)).toContain('zzq.pdf');
+      expect(translate('Ouvir zzqalpha', idioma)).toContain('zzqalpha');
     }
-    expect(traduzir('Não foi possível gerar o PDF. Não há conteúdo para exportar.', 'en-US')).toBe(
+    expect(translate('Não foi possível gerar o PDF. Não há conteúdo para exportar.', 'en-US')).toBe(
       'Could not generate the PDF. There is no content to export.'
     );
-    expect(traduzir('🔊 Ouvir 🇺🇸', 'en-US')).toBe('🔊 Listen 🇺🇸');
+    expect(translate('🔊 Ouvir 🇺🇸', 'en-US')).toBe('🔊 Listen 🇺🇸');
   });
 });
 
@@ -225,12 +230,12 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
   });
 
   test('material reaberto com revisão', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'frases',
       titulo: 'zzqtitle',
       idioma: 'en-US',
       itens: ['zzqalpha.'],
-      revisao: criarRevisao({ intervaloDias: 3 }),
+      revisao: createReview({ intervaloDias: 3 }),
     });
     montar(new StudyScreen('frases', { itens: material.itens, material }));
     expect(semTraducao()).toEqual([]);
@@ -285,9 +290,9 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
   test('revisão de arquivos: lista vazia, materiais, fila de hoje e combinação', async () => {
     montar(new ReviewScreen());
     expect(semTraducao()).toEqual([]);
-    const ontem = dataISO(somarDias(new Date(), -3));
+    const ontem = isoDate(addDays(new Date(), -3));
     const lista = (titulo) =>
-      criarPacote({
+      createPackage({
         tipo: 'palavras',
         titulo,
         idioma: 'en-US',
@@ -297,19 +302,19 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
         notas: ['zzqnote', ''],
         progresso: [{ revisadoEm: ontem, revisarEm: ontem, nivel: 'fraca' }, null],
       });
-    mocks.lerArquivo
+    mocks.readFile
       .mockResolvedValueOnce([{ ...lista('zzqfirst'), nomeArquivo: 'zzqa.pdf', origem: 'legado' }])
       .mockResolvedValueOnce([
         { ...lista('zzqsecond'), nomeArquivo: 'zzqb.pdf', origem: 'texto-livre' },
       ])
       .mockResolvedValueOnce([
         {
-          ...criarPacote({
+          ...createPackage({
             tipo: 'texto',
             titulo: 'zzqthird',
             idioma: 'en-US',
             texto: 'zzqalpha zzqbeta.',
-            revisao: criarRevisao({ intervaloDias: 1 }),
+            revisao: createReview({ intervaloDias: 1 }),
           }),
           nomeArquivo: 'zzqc.pdf',
         },
@@ -326,7 +331,7 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     ['palavras', { tipo: 'palavras', idioma: 'fr-FR', itens: ['zzqalpha'] }],
     ['diálogo', { tipo: 'texto', idioma: 'en-US', texto: 'Zzqa: zzqalpha.\nZzqb: zzqbeta.' }],
   ])('diálogo de MP3: %s', (_, conteudo) => {
-    abrirExportacaoMp3({ titulo: 'zzqtitle', ...conteudo });
+    openMp3Export({ titulo: 'zzqtitle', ...conteudo });
     expect(semTraducao()).toEqual([]);
   });
 
@@ -400,11 +405,11 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     );
     marcar('#cfgQuiz');
     clicar('#btnIniciar');
-    aplicarIdiomaInterface('en-US');
+    applyUiLanguage('en-US');
     const opcoes = [...document.querySelectorAll('[data-quiz-opcao]')].map((o) =>
       o.textContent.trim()
     );
-    aplicarIdiomaInterface('pt-BR');
+    applyUiLanguage('pt-BR');
     expect(opcoes.sort()).toEqual(['Cancelar', 'Salvar']);
   });
 
@@ -412,15 +417,15 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     montar(new StudyScreen('frases', { itens: ['zzqalpha.'] }));
     marcar('#cfgEscutaAtiva');
     clicar('#btnIniciar');
-    aplicarIdiomaInterface('en-US');
+    applyUiLanguage('en-US');
     const emIngles = $('#flashcardTexto').textContent;
-    aplicarIdiomaInterface('pt-BR');
-    expect(emIngles).toBe(traduzir('Ouça a frase e tente compreendê-la.', 'en-US'));
+    applyUiLanguage('pt-BR');
+    expect(emIngles).toBe(translate('Ouça a frase e tente compreendê-la.', 'en-US'));
     expect($('#flashcardTexto').textContent).toBe('Ouça a frase e tente compreendê-la.');
   });
 
   test('diálogo de confirmação', () => {
-    confirmar({ titulo: 'Exportar PDF combinado', mensagem: '', confirmar: 'Gerar PDF' });
+    confirmDialog({ titulo: 'Exportar PDF combinado', mensagem: '', confirmar: 'Gerar PDF' });
     expect(semTraducao()).toEqual([]);
   });
 });

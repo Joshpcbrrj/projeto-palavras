@@ -1,36 +1,36 @@
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ baixarArquivo: vi.fn(), confirmarSaida: vi.fn() }));
+const mocks = vi.hoisted(() => ({ downloadFile: vi.fn(), confirmarSaida: vi.fn() }));
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  baixarArquivo: mocks.baixarArquivo,
+  downloadFile: mocks.downloadFile,
 }));
 vi.mock('../js/ui/dialog.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  confirmarSaidaSemSalvar: mocks.confirmarSaida,
+  confirmLeaveUnsaved: mocks.confirmarSaida,
 }));
 
-const { TIPOS } = await import('../js/config.js');
-const { definirNavegador } = await import('../js/core/nav.js');
-const { criarRouter } = await import('../js/core/router.js');
-const { MenuScreen, abrirProgresso } = await import('../js/screens/MenuScreen.js');
+const { TYPES } = await import('../js/config.js');
+const { setNavigator } = await import('../js/core/nav.js');
+const { createRouter } = await import('../js/core/router.js');
+const { MenuScreen, openProgress } = await import('../js/screens/MenuScreen.js');
 const { StudyScreen } = await import('../js/screens/StudyScreen.js');
 const { TextScreen } = await import('../js/screens/TextScreen.js');
 const { settings } = await import('../js/services/settings.js');
-const { MENSAGENS_PROGRESSO, criarProgresso, lerProgresso, serializarProgresso } =
+const { PROGRESS_MESSAGES, createProgress, parseProgress, serializeProgress } =
   await import('../js/study/progress.js');
 const { toast } = await import('../js/ui/toast.js');
 
 const dadosFrases = {
-  tipo: TIPOS.FRASES,
+  tipo: TYPES.FRASES,
   titulo: 'Viagem',
   idioma: 'en-US',
   itens: ['Good morning.', 'Where is the station?', 'Thank you.'],
   preferenciasEstudo: { modo: 'flashcards', audioAutomatico: false, pausaEntreItensSegundos: 1 },
 };
 const dadosTexto = {
-  tipo: TIPOS.TEXTO,
+  tipo: TYPES.TEXTO,
   titulo: 'Notícia',
   idioma: 'en-US',
   texto: 'The train left early. Everyone was surprised. Nobody complained.',
@@ -45,8 +45,8 @@ beforeEach(() => {
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
   navegacoes = [];
-  definirNavegador((rota, parametros) => navegacoes.push({ rota, parametros }));
-  mocks.baixarArquivo.mockReset();
+  setNavigator((rota, parametros) => navegacoes.push({ rota, parametros }));
+  mocks.downloadFile.mockReset();
   mocks.confirmarSaida.mockReset();
 });
 
@@ -57,9 +57,9 @@ afterEach(() => {
 });
 
 async function arquivoBaixado() {
-  expect(mocks.baixarArquivo).toHaveBeenCalledTimes(1);
-  const [blob, nome] = mocks.baixarArquivo.mock.calls[0];
-  return { nome, progresso: lerProgresso(await blob.text()) };
+  expect(mocks.downloadFile).toHaveBeenCalledTimes(1);
+  const [blob, nome] = mocks.downloadFile.mock.calls[0];
+  return { nome, progresso: parseProgress(await blob.text()) };
 }
 
 function escolherArquivo(conteudo) {
@@ -73,19 +73,19 @@ function escolherArquivo(conteudo) {
 
 describe('abrir progresso na tela inicial', () => {
   test('o botão abre o seletor de arquivo', () => {
-    montarTela(new MenuScreen(), raiz);
+    mountScreen(new MenuScreen(), raiz);
     const clique = vi.spyOn(raiz.querySelector('#arquivoProgresso'), 'click');
     raiz.querySelector('#btnAbrirProgresso').click();
     expect(clique).toHaveBeenCalled();
   });
 
   test('um progresso válido abre a tela do material com o estado salvo', async () => {
-    const progresso = criarProgresso({
+    const progresso = createProgress({
       dados: dadosFrases,
       sessao: { itens: dadosFrases.itens, indiceAtual: 1, vistos: [0, 1] },
     });
-    montarTela(new MenuScreen(), raiz);
-    escolherArquivo(serializarProgresso(progresso));
+    mountScreen(new MenuScreen(), raiz);
+    escolherArquivo(serializeProgress(progresso));
     await vi.waitFor(() => expect(navegacoes).toHaveLength(1));
     expect(navegacoes[0].rota).toBe('frases');
     expect(navegacoes[0].parametros.itens).toEqual(dadosFrases.itens);
@@ -94,15 +94,15 @@ describe('abrir progresso na tela inicial', () => {
 
   test('um arquivo inválido é recusado sem trocar de tela', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
-    montarTela(new MenuScreen(), raiz);
+    mountScreen(new MenuScreen(), raiz);
     escolherArquivo('{ quebrado');
-    await vi.waitFor(() => expect(erro).toHaveBeenCalledWith(MENSAGENS_PROGRESSO.json));
+    await vi.waitFor(() => expect(erro).toHaveBeenCalledWith(PROGRESS_MESSAGES.json));
     expect(navegacoes).toHaveLength(0);
   });
 
   test('falha de leitura sem mensagem: aviso genérico', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
-    montarTela(new MenuScreen(), raiz);
+    mountScreen(new MenuScreen(), raiz);
     const entrada = raiz.querySelector('#arquivoProgresso');
     const arquivo = { name: 'p.json', size: 10, text: () => Promise.reject(new Error('')) };
     Object.defineProperty(entrada, 'files', { configurable: true, value: [arquivo] });
@@ -113,7 +113,7 @@ describe('abrir progresso na tela inicial', () => {
   });
 
   test('sem arquivo escolhido, nada acontece', () => {
-    montarTela(new MenuScreen(), raiz);
+    mountScreen(new MenuScreen(), raiz);
     const entrada = raiz.querySelector('#arquivoProgresso');
     Object.defineProperty(entrada, 'files', { configurable: true, value: [] });
     entrada.dispatchEvent(new Event('change'));
@@ -121,10 +121,10 @@ describe('abrir progresso na tela inicial', () => {
   });
 
   test('progresso de texto e de palavras abrem as rotas certas', () => {
-    const texto = criarProgresso({ dados: dadosTexto, sessao: { trechoAtual: 1 } });
-    abrirProgresso(texto);
-    const palavras = criarProgresso({ dados: { ...dadosFrases, tipo: TIPOS.PALAVRAS } });
-    abrirProgresso(palavras);
+    const texto = createProgress({ dados: dadosTexto, sessao: { trechoAtual: 1 } });
+    openProgress(texto);
+    const palavras = createProgress({ dados: { ...dadosFrases, tipo: TYPES.PALAVRAS } });
+    openProgress(palavras);
     expect(navegacoes.map((n) => n.rota)).toEqual(['texto', 'palavras']);
     expect(navegacoes[0].parametros.retomada).toEqual({ trechoAtual: 1 });
   });
@@ -133,7 +133,7 @@ describe('abrir progresso na tela inicial', () => {
 describe('progresso nas telas de estudo', () => {
   test('frases: continua do item salvo e salva o estado de volta', async () => {
     vi.useFakeTimers();
-    const salvo = criarProgresso({
+    const salvo = createProgress({
       dados: dadosFrases,
       sessao: {
         itens: ['Thank you.', 'Good morning.', 'Where is the station?'],
@@ -143,12 +143,12 @@ describe('progresso nas telas de estudo', () => {
         concluida: false,
       },
     });
-    const tela = new StudyScreen(TIPOS.FRASES, {
+    const tela = new StudyScreen(TYPES.FRASES, {
       itens: salvo.material.itens,
       material: salvo.material,
       retomada: salvo.sessao,
     });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const retomar = raiz.querySelector('#btnRetomar');
     expect(retomar.textContent.replace(/\s+/g, ' ').trim()).toBe(
       '▶ Continuar de onde parou (2 de 3)'
@@ -179,7 +179,7 @@ describe('progresso nas telas de estudo', () => {
 
   test('frases com escuta ativa salvam as marcações', async () => {
     vi.useFakeTimers();
-    const salvo = criarProgresso({
+    const salvo = createProgress({
       dados: { ...dadosFrases, preferenciasEstudo: { modo: 'escuta-ativa' } },
       sessao: {
         itens: dadosFrases.itens,
@@ -188,12 +188,12 @@ describe('progresso nas telas de estudo', () => {
         marcacoesEscuta: [{ indice: 0, marcacao: 'revisar' }],
       },
     });
-    const tela = new StudyScreen(TIPOS.FRASES, {
+    const tela = new StudyScreen(TYPES.FRASES, {
       itens: salvo.material.itens,
       material: salvo.material,
       retomada: salvo.sessao,
     });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     raiz.querySelector('#btnRetomar').click();
     await vi.advanceTimersByTimeAsync(0);
     raiz.querySelector('#btnEncerrar').click();
@@ -204,22 +204,22 @@ describe('progresso nas telas de estudo', () => {
   });
 
   test('sessão concluída não oferece continuar', () => {
-    const salvo = criarProgresso({
+    const salvo = createProgress({
       dados: dadosFrases,
       sessao: { itens: dadosFrases.itens, indiceAtual: 2, concluida: true },
     });
-    const tela = new StudyScreen(TIPOS.FRASES, {
+    const tela = new StudyScreen(TYPES.FRASES, {
       itens: salvo.material.itens,
       material: salvo.material,
       retomada: salvo.sessao,
     });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     expect(raiz.querySelector('#btnRetomar')).toBeNull();
     tela.desmontar();
   });
 
   test('texto: volta ao trecho salvo, recupera as palavras capturadas e salva de novo', async () => {
-    const salvo = criarProgresso({
+    const salvo = createProgress({
       dados: dadosTexto,
       sessao: {
         trechoAtual: 2,
@@ -227,7 +227,7 @@ describe('progresso nas telas de estudo', () => {
       },
     });
     const tela = new TextScreen({ material: salvo.material, retomada: salvo.sessao });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     expect(raiz.querySelector('#leitorPosicao').textContent).toBe('Frase 3 de 3');
     expect(raiz.querySelector('#btnEstudarCapturadas').textContent).toContain('(1)');
 
@@ -240,9 +240,9 @@ describe('progresso nas telas de estudo', () => {
   });
 
   test('texto: no editor, salva sem o trecho atual e com a palavra sem contexto', async () => {
-    const salvo = criarProgresso({ dados: dadosTexto });
+    const salvo = createProgress({ dados: dadosTexto });
     const tela = new TextScreen({ material: salvo.material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     tela.trocarModo('editar');
     tela.palavrasCapturadas = ['surprised'];
     tela.contextosCapturados = [];
@@ -259,22 +259,22 @@ describe('progresso nas telas de estudo', () => {
   test('texto vazio não salva progresso', () => {
     const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     raiz.querySelector('#btnSalvarProgresso').click();
     expect(aviso).toHaveBeenCalled();
-    expect(mocks.baixarArquivo).not.toHaveBeenCalled();
+    expect(mocks.downloadFile).not.toHaveBeenCalled();
     tela.desmontar();
   });
 
   test('falha ao salvar mantém a sessão e avisa', () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    mocks.baixarArquivo.mockImplementation(() => {
+    mocks.downloadFile.mockImplementation(() => {
       throw new Error('sem espaço');
     });
-    const salvo = criarProgresso({ dados: dadosTexto });
+    const salvo = createProgress({ dados: dadosTexto });
     const tela = new TextScreen({ material: salvo.material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     tela.definirAlteracoesPendentes(true);
     raiz.querySelector('#btnSalvarProgresso').click();
     expect(erro).toHaveBeenCalledWith(expect.stringContaining('sem espaço'));
@@ -286,7 +286,7 @@ describe('progresso nas telas de estudo', () => {
 describe('aviso ao sair com progresso não salvo', () => {
   function montarRouter(tela) {
     const montadas = [];
-    const router = criarRouter({
+    const router = createRouter({
       raiz,
       rotas: {
         '': () => {

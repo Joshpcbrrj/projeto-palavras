@@ -9,20 +9,20 @@
  * Todo o processamento acontece no navegador.
  */
 
-import { IDIOMAS } from '../config.js';
-import { lerBytesDoArquivo } from '../core/dom.js';
-import { decodificarPacote, validarPacote } from '../pdf/format.js';
+import { LANGUAGES } from '../config.js';
+import { readFileBytes } from '../core/dom.js';
+import { decodePackage, validatePackage } from '../pdf/format.js';
 import {
-  ErroImportacao,
-  ORIGENS,
-  abrirEntradaCaderno,
-  entradaCadernoSemMarcador,
-  interpretarTexto,
+  ImportError,
+  ORIGINS,
+  openNotebookEntry,
+  notebookEntryWithoutMarker,
+  parseText,
 } from '../pdf/importer.js';
-import { lerMarcadorCaderno } from '../study/notebook-copy.js';
-import { combinarIdiomas, detectarIdioma } from '../text/language.js';
-import { obterFflate } from './libs.js';
-import { TIPO_MIME_EPUB } from './exporter.js';
+import { readNotebookMarker } from '../study/notebook-copy.js';
+import { combineLanguages, detectLanguage } from '../text/language.js';
+import { getFflate } from './libs.js';
+import { EPUB_MIME_TYPE } from './exporter.js';
 
 const NS_DC = 'http://purl.org/dc/elements/1.1/';
 const NS_OPS = 'http://www.idpf.org/2007/ops';
@@ -73,8 +73,8 @@ function extensao(nome) {
 }
 
 /** Arquivo EPUB, pela extensão ou pelo tipo informado pelo navegador. */
-export function ehArquivoEpub(arquivo) {
-  return extensao(arquivo?.name) === 'epub' || arquivo?.type === TIPO_MIME_EPUB;
+export function isEpubFile(arquivo) {
+  return extensao(arquivo?.name) === 'epub' || arquivo?.type === EPUB_MIME_TYPE;
 }
 
 function lerXml(conteudo, tipo) {
@@ -83,7 +83,7 @@ function lerXml(conteudo, tipo) {
 }
 
 /** Caminho de um recurso relativo ao arquivo que o referencia (resolve `./` e `../`). */
-export function resolverCaminho(base, relativo) {
+export function resolvePath(base, relativo) {
   const semFragmento = String(relativo).split('#')[0];
   let decodificado = semFragmento;
   try {
@@ -129,7 +129,7 @@ function corpoDoCapitulo(conteudo) {
 }
 
 /** Texto de um capítulo XHTML. */
-export function extrairTextoCapitulo(conteudo) {
+export function extractChapterText(conteudo) {
   const corpo = corpoDoCapitulo(conteudo);
   // O sumário interno (nav epub:type="toc") repete os títulos: fica de fora.
   for (const nav of [...corpo.getElementsByTagName('nav')]) nav.remove();
@@ -154,7 +154,7 @@ function tituloDeSumario(conteudo) {
 }
 
 /** O capítulo inteiro é um sumário. */
-export function ehSoSumario(conteudo) {
+export function isTocOnly(conteudo) {
   return tituloDeSumario(conteudo) !== null;
 }
 
@@ -166,16 +166,15 @@ function alvosDeSumario(docOpf, caminhoOpf, itens, arquivos) {
   const alvos = new Set();
   for (const ref of docOpf.getElementsByTagName('reference')) {
     if ((ref.getAttribute('type') || '').toLowerCase() === 'toc') {
-      alvos.add(resolverCaminho(caminhoOpf, ref.getAttribute('href') || ''));
+      alvos.add(resolvePath(caminhoOpf, ref.getAttribute('href') || ''));
     }
   }
   for (const item of itens.filter(ehNavegacao)) {
-    const caminhoNav = resolverCaminho(caminhoOpf, item.getAttribute('href'));
+    const caminhoNav = resolvePath(caminhoOpf, item.getAttribute('href'));
     const doc = arquivos[caminhoNav] && lerXml(arquivos[caminhoNav], 'application/xhtml+xml');
     for (const a of doc ? doc.getElementsByTagName('a') : []) {
       const tipo = a.getAttributeNS(NS_OPS, 'type') || '';
-      if (/\btoc\b/.test(tipo))
-        alvos.add(resolverCaminho(caminhoNav, a.getAttribute('href') || ''));
+      if (/\btoc\b/.test(tipo)) alvos.add(resolvePath(caminhoNav, a.getAttribute('href') || ''));
     }
   }
   return alvos;
@@ -184,15 +183,15 @@ function alvosDeSumario(docOpf, caminhoOpf, itens, arquivos) {
 const ehNavegacao = (item) => /\bnav\b/.test(item.getAttribute('properties') || '');
 
 /** Código de idioma do app correspondente ao `dc:language` (ex.: "en" → "en-US"). */
-export function idiomaDoEpub(codigo) {
+export function epubLanguage(codigo) {
   const valor = String(codigo || '')
     .trim()
     .replace(/_/g, '-');
   if (!valor) return '';
-  const exato = Object.keys(IDIOMAS).find((chave) => chave.toLowerCase() === valor.toLowerCase());
+  const exato = Object.keys(LANGUAGES).find((chave) => chave.toLowerCase() === valor.toLowerCase());
   if (exato) return exato;
   const base = valor.split(/[-_]/)[0].toLowerCase();
-  return Object.keys(IDIOMAS).find((chave) => chave.split('-')[0] === base) || '';
+  return Object.keys(LANGUAGES).find((chave) => chave.split('-')[0] === base) || '';
 }
 
 function descompactar(bytes, nomeArquivo, unzipSync) {
@@ -204,9 +203,7 @@ function descompactar(bytes, nomeArquivo, unzipSync) {
         arquivo.name.split('/').pop() === COPIA_CADERNO,
     });
   } catch {
-    throw new ErroImportacao(
-      `Não foi possível abrir "${nomeArquivo}". O EPUB pode estar corrompido.`
-    );
+    throw new ImportError(`Não foi possível abrir "${nomeArquivo}". O EPUB pode estar corrompido.`);
   }
 }
 
@@ -219,7 +216,7 @@ function descompactar(bytes, nomeArquivo, unzipSync) {
  * @param {Function} opcoes.unzipSync função `unzipSync` do fflate
  * @returns {Promise<object>}
  */
-export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
+export async function parseEpub(bytes, nomeArquivo, { unzipSync }) {
   const binarios = descompactar(bytes, nomeArquivo, unzipSync);
   const decodificador = new TextDecoder();
   const arquivos = Object.fromEntries(
@@ -228,7 +225,7 @@ export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
       .map(([caminho, dados]) => [caminho, decodificador.decode(dados)])
   );
   const invalido = () =>
-    new ErroImportacao(`"${nomeArquivo}" não é um EPUB válido (estrutura não reconhecida).`);
+    new ImportError(`"${nomeArquivo}" não é um EPUB válido (estrutura não reconhecida).`);
 
   const container = arquivos['META-INF/container.xml'];
   const docContainer = container && lerXml(container, 'application/xml');
@@ -238,20 +235,20 @@ export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
 
   // Caderno de Estudos: marcador próprio, verificado antes do pacote de material. No
   // completo, a cópia é o arquivo caderno.json, conferido byte a byte pela soma.
-  const marcador = lerMarcadorCaderno(opf);
+  const marcador = readNotebookMarker(opf);
   if (marcador) {
-    const json = binarios[resolverCaminho(caminhoOpf, COPIA_CADERNO)] || null;
-    return abrirEntradaCaderno(marcador, nomeArquivo, { json });
+    const json = binarios[resolvePath(caminhoOpf, COPIA_CADERNO)] || null;
+    return openNotebookEntry(marcador, nomeArquivo, { json });
   }
 
   // 1. Pacote embutido pelo app: o mesmo dado que o PDF guarda nas propriedades.
-  const pacote = decodificarPacote(opf);
-  if (pacote) return { ...pacote, nomeArquivo, origem: ORIGENS.PACOTE };
+  const pacote = decodePackage(opf);
+  if (pacote) return { ...pacote, nomeArquivo, origem: ORIGINS.PACOTE };
 
   const docOpf = lerXml(opf, 'application/xml');
   if (!docOpf) throw invalido();
   if (/EncryptedData/.test(arquivos['META-INF/encryption.xml'] || '')) {
-    throw new ErroImportacao(
+    throw new ImportError(
       `"${nomeArquivo}" é protegido por DRM e não pode ser aberto. Use um EPUB sem proteção.`
     );
   }
@@ -264,7 +261,7 @@ export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
   const caminhos = [...docOpf.getElementsByTagName('itemref')]
     .map((ref) => manifesto.get(ref.getAttribute('idref')))
     .filter((item) => item && !ehNavegacao(item))
-    .map((item) => resolverCaminho(caminhoOpf, item.getAttribute('href')))
+    .map((item) => resolvePath(caminhoOpf, item.getAttribute('href')))
     .filter((caminho) => arquivos[caminho]);
   // Sumário que é um capítulo comum da leitura só repete títulos e fica de fora: o
   // apontado pelo próprio EPUB e cópias dele (só links, com o mesmo título), que a
@@ -282,28 +279,28 @@ export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
       return titulo === null || !(sumarios.has(caminho) || titulos.has(titulo));
     })
     .map((caminho) => arquivos[caminho]);
-  const texto = capitulos.map(extrairTextoCapitulo).filter(Boolean).join('\n\n');
+  const texto = capitulos.map(extractChapterText).filter(Boolean).join('\n\n');
   if (!texto.trim()) {
-    throw new ErroImportacao(`"${nomeArquivo}" não tem texto legível (pode conter só imagens).`);
+    throw new ImportError(`"${nomeArquivo}" não tem texto legível (pode conter só imagens).`);
   }
-  const semMarcador = entradaCadernoSemMarcador(texto, nomeArquivo);
+  const semMarcador = notebookEntryWithoutMarker(texto, nomeArquivo);
   if (semMarcador) return semMarcador;
 
-  const material = interpretarTexto(texto, nomeArquivo);
-  if (material.origem !== ORIGENS.TEXTO_LIVRE) return material;
+  const material = parseText(texto, nomeArquivo);
+  if (material.origem !== ORIGINS.TEXTO_LIVRE) return material;
   const titulo = docOpf.getElementsByTagNameNS(NS_DC, 'title')[0]?.textContent.trim();
   // O idioma declarado pode estar errado (ex.: "en" em livro em português convertido
   // pelo Calibre): quando o texto mostra claramente outro idioma, vale o do texto.
-  const idioma = combinarIdiomas(
-    idiomaDoEpub(docOpf.getElementsByTagNameNS(NS_DC, 'language')[0]?.textContent),
-    detectarIdioma(texto)
+  const idioma = combineLanguages(
+    epubLanguage(docOpf.getElementsByTagNameNS(NS_DC, 'language')[0]?.textContent),
+    detectLanguage(texto)
   );
-  const ajustado = validarPacote({
+  const ajustado = validatePackage({
     ...material,
     ...(titulo ? { titulo } : {}),
     ...(idioma ? { idioma, idiomaOrigem: idioma } : {}),
   });
-  return { ...ajustado, nomeArquivo, origem: ORIGENS.TEXTO_LIVRE };
+  return { ...ajustado, nomeArquivo, origem: ORIGINS.TEXTO_LIVRE };
 }
 
 /**
@@ -313,13 +310,13 @@ export async function interpretarEpub(bytes, nomeArquivo, { unzipSync }) {
  * @param {Function} [opcoes.carregarZip] injetável para testes
  * @returns {Promise<object[]>} lista com o material (mesmo formato de `lerArquivo`)
  */
-export async function lerArquivoEpub(arquivo, { carregarZip = obterFflate } = {}) {
+export async function readEpubFile(arquivo, { carregarZip = getFflate } = {}) {
   const nome = arquivo.name || 'arquivo';
-  if (!ehArquivoEpub(arquivo)) {
-    throw new ErroImportacao(
+  if (!isEpubFile(arquivo)) {
+    throw new ImportError(
       `"${nome}" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.`
     );
   }
-  const [buffer, { unzipSync }] = await Promise.all([lerBytesDoArquivo(arquivo), carregarZip()]);
-  return [await interpretarEpub(new Uint8Array(buffer), nome, { unzipSync })];
+  const [buffer, { unzipSync }] = await Promise.all([readFileBytes(arquivo), carregarZip()]);
+  return [await parseEpub(new Uint8Array(buffer), nome, { unzipSync })];
 }

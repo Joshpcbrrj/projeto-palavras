@@ -11,27 +11,22 @@
  * revisões pendentes na tela, no PDF e no EPUB). O arquivo enviado nunca é alterado.
  */
 
-import { TIPOS } from '../config.js';
+import { TYPES } from '../config.js';
 import { html } from '../core/dom.js';
+import { EDIT_MESSAGES, editLesson, filledLines, newPassages } from '../study/notebook-edit.js';
+import { STUDY_EVENTS } from '../study/notebook-study.js';
+import { selectableVariants } from '../study/notebook-material.js';
 import {
-  MENSAGENS_EDICAO,
-  editarLicao,
-  linhasPreenchidas,
-  trechosNovos,
-} from '../study/notebook-edit.js';
-import { EVENTOS_ESTUDO } from '../study/notebook-study.js';
-import { variantesEscolhiveis } from '../study/notebook-material.js';
-import {
-  TEXTOS_CRIAR_CADERNO,
-  htmlSeletorVariante,
-  mostrarErroCaderno,
-  mostrarNovaVersao,
+  CREATE_NOTEBOOK_TEXTS,
+  variantSelectHtml,
+  showNotebookError,
+  showNewVersion,
 } from './notebookActions.js';
-import { abrirDialogo, confirmar } from './dialog.js';
+import { openDialog, confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
 
 /** Textos fixos do diálogo (traduzidos pelo catálogo, nos 8 idiomas). */
-export const TEXTOS_EDITAR_LICAO = Object.freeze({
+export const EDIT_LESSON_TEXTS = Object.freeze({
   titulo: 'Editar lição',
   itens: 'Itens da lição',
   significado: 'Significado',
@@ -65,8 +60,8 @@ const valorOriginal = (conteudo, campo, indice) => conteudo[LISTAS[campo]]?.[ind
 
 /** Itens da lição, com os campos editáveis e a caixa "Remover". */
 function htmlEdicaoItens(conteudo) {
-  const t = TEXTOS_EDITAR_LICAO;
-  const campos = ['significado', 'nota', ...(conteudo.tipo === TIPOS.PALAVRAS ? ['contexto'] : [])];
+  const t = EDIT_LESSON_TEXTS;
+  const campos = ['significado', 'nota', ...(conteudo.tipo === TYPES.PALAVRAS ? ['contexto'] : [])];
   return html`<p class="campo__rotulo">${t.itens}</p>
     <ol class="licao-itens" data-itens-licao>
       ${conteudo.itens.map(
@@ -98,7 +93,7 @@ function htmlEdicaoItens(conteudo) {
 
 /** Parágrafos novos de uma lição de Texto e, com tradução alinhada, a tradução deles. */
 function htmlEdicaoTexto(conteudo) {
-  const t = TEXTOS_EDITAR_LICAO;
+  const t = EDIT_LESSON_TEXTS;
   return html`<label class="campo">
       <span class="campo__rotulo">${t.paragrafos}</span>
       <textarea class="input" rows="6" data-novos-paragrafos></textarea>
@@ -123,7 +118,7 @@ function lerEdicao(dialogo, conteudo) {
   const valor = (seletor) => dialogo.querySelector(seletor)?.value;
   const variante = dialogo.querySelector('#cadernoVariante')?.value;
   const edicao = variante ? { variante } : {};
-  if (conteudo.tipo === TIPOS.TEXTO) {
+  if (conteudo.tipo === TYPES.TEXTO) {
     return {
       ...edicao,
       paragrafos: valor('[data-novos-paragrafos]'),
@@ -151,14 +146,14 @@ function lerEdicao(dialogo, conteudo) {
     ...edicao,
     campos,
     remover,
-    acrescentar: linhasPreenchidas(valor('[data-novos-itens]')),
+    acrescentar: filledLines(valor('[data-novos-itens]')),
   };
 }
 
 /** Confirmação antes de apagar itens. */
 function confirmarRemocao(total) {
-  const t = TEXTOS_EDITAR_LICAO;
-  return confirmar({
+  const t = EDIT_LESSON_TEXTS;
+  return confirmDialog({
     titulo: t.tituloRemover,
     mensagem: total === 1 ? t.removerUm : t.removerVarios.replace('{n}', String(total)),
     confirmar: t.confirmarRemover,
@@ -176,39 +171,39 @@ function confirmarRemocao(total) {
  * @param {object} [opcoes.opcoesDownload] repassadas a `mostrarNovaVersao` (testes)
  * @returns {Promise<object|null>} o Caderno editado, ou null se cancelado
  */
-export function abrirEditarLicao(
+export function openEditLesson(
   caderno,
   idLicao,
   { hoje = () => new Date(), aoSalvar, opcoesDownload } = {}
 ) {
-  const t = TEXTOS_EDITAR_LICAO;
+  const t = EDIT_LESSON_TEXTS;
   const posicao = caderno.sessoes.findIndex((sessao) => sessao.id === idLicao);
   if (posicao < 0) {
-    toast.erro(MENSAGENS_EDICAO.semLicao);
+    toast.erro(EDIT_MESSAGES.semLicao);
     return Promise.resolve(null);
   }
   const sessao = caderno.sessoes[posicao];
   const { conteudo } = sessao;
   let editado = null;
-  const { fechado } = abrirDialogo({
+  const { fechado } = openDialog({
     largo: true,
     titulo: t.titulo,
     corpo: html`<p class="campo__ajuda">
         <strong>Lição ${posicao + 1}</strong> ·
         <span data-i18n-ignore>${sessao.titulo}</span>
       </p>
-      ${htmlSeletorVariante(conteudo)}
+      ${variantSelectHtml(conteudo)}
       ${
-        variantesEscolhiveis(conteudo.idioma).length
+        selectableVariants(conteudo.idioma).length
           ? html`<p class="campo__ajuda">${t.ajudaVariante}</p>`
           : ''
       }
-      ${conteudo.tipo === TIPOS.TEXTO ? htmlEdicaoTexto(conteudo) : htmlEdicaoItens(conteudo)}
+      ${conteudo.tipo === TYPES.TEXTO ? htmlEdicaoTexto(conteudo) : htmlEdicaoItens(conteudo)}
       <p class="campo__ajuda">${t.ajudaRevisao}</p>
       <p class="caderno-aviso" data-status-caderno data-i18n-ignore role="alert"></p>
       <div class="dialogo__acoes">
         <button type="button" class="btn btn--fantasma" data-fechar>
-          ${TEXTOS_CRIAR_CADERNO.cancelar}
+          ${CREATE_NOTEBOOK_TEXTS.cancelar}
         </button>
         <button type="button" class="btn btn--primario" data-salvar-edicao>${t.salvar}</button>
       </div>`,
@@ -217,7 +212,7 @@ export function abrirEditarLicao(
       const contagem = dialogo.querySelector('[data-contagem-trechos]');
       if (contagem) {
         dialogo.querySelector('[data-novos-paragrafos]').addEventListener('input', (e) => {
-          const total = trechosNovos(conteudo, e.target.value);
+          const total = newPassages(conteudo, e.target.value);
           contagem.textContent = t.trechos.replace('{n}', String(total));
         });
       }
@@ -226,17 +221,17 @@ export function abrirEditarLicao(
         if (edicao.remover?.length && !(await confirmarRemocao(edicao.remover.length))) return;
         const momento = hoje();
         try {
-          editado = editarLicao(caderno, idLicao, edicao, { hoje: momento });
+          editado = editLesson(caderno, idLicao, edicao, { hoje: momento });
         } catch (erro) {
-          mostrarErroCaderno(dialogo, erro);
+          showNotebookError(dialogo, erro);
           return;
         }
         fechar();
         toast.sucesso(t.editada);
         aoSalvar?.(editado);
-        mostrarNovaVersao(editado, {
+        showNewVersion(editado, {
           hoje: momento,
-          evento: EVENTOS_ESTUDO.licaoEditada,
+          evento: STUDY_EVENTS.licaoEditada,
           opcoesDownload,
         });
       });

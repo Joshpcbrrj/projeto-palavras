@@ -13,34 +13,34 @@
  * revisar e gerenciar (Prompts 12, 13, 15, 18 e 19) as reaproveitarem.
  */
 
-import { baixarArquivo } from '../core/dom.js';
-import { obterFflate } from '../epub/libs.js';
-import { TIPO_MIME_EPUB } from '../epub/exporter.js';
-import { gerarArquivoEpubCaderno } from '../epub/notebook.js';
-import { gerarPdfCaderno } from '../pdf/notebook.js';
-import { obterJsPDF } from '../pdf/libs.js';
-import { consumirAvisoCopiaQuebrada, serializarCaderno } from '../study/notebook.js';
-import { nomeBaseCaderno } from '../study/notebook-content.js';
-import { MODOS_CADERNO } from '../study/notebook-copy.js';
+import { downloadFile } from '../core/dom.js';
+import { getFflate } from '../epub/libs.js';
+import { EPUB_MIME_TYPE } from '../epub/exporter.js';
+import { generateNotebookEpubFile } from '../epub/notebook.js';
+import { generateNotebookPdf } from '../pdf/notebook.js';
+import { getJsPdf } from '../pdf/libs.js';
+import { consumeBrokenCopyNotice, serializeNotebook } from '../study/notebook.js';
+import { notebookBaseName } from '../study/notebook-content.js';
+import { NOTEBOOK_MODES } from '../study/notebook-copy.js';
 
 /** Jeitos de guardar o Caderno. */
-export const JEITOS_GUARDAR = Object.freeze({ SEPARADOS: 'separados', SO_CADERNO: 'so-caderno' });
+export const SAVE_OPTIONS = Object.freeze({ SEPARADOS: 'separados', SO_CADERNO: 'so-caderno' });
 
 /** Formatos do Caderno que podem ser baixados, além do JSON. */
-export const FORMATOS_CADERNO = Object.freeze({ PDF: 'pdf', EPUB: 'epub' });
-export const ARQUIVO_JSON = 'json';
+export const NOTEBOOK_FORMATS = Object.freeze({ PDF: 'pdf', EPUB: 'epub' });
+export const JSON_FILE = 'json';
 
 const TIPOS_MIME = {
-  [ARQUIVO_JSON]: 'application/json',
-  [FORMATOS_CADERNO.PDF]: 'application/pdf',
-  [FORMATOS_CADERNO.EPUB]: TIPO_MIME_EPUB,
+  [JSON_FILE]: 'application/json',
+  [NOTEBOOK_FORMATS.PDF]: 'application/pdf',
+  [NOTEBOOK_FORMATS.EPUB]: EPUB_MIME_TYPE,
 };
 
-export const ERRO_DOWNLOAD_CADERNO = 'Não foi possível baixar os arquivos do Caderno.';
+export const NOTEBOOK_DOWNLOAD_ERROR = 'Não foi possível baixar os arquivos do Caderno.';
 
 /** Modo do PDF e do EPUB em cada jeito de guardar. */
-export const modoDoJeito = (jeito) =>
-  jeito === JEITOS_GUARDAR.SO_CADERNO ? MODOS_CADERNO.COMPLETO : MODOS_CADERNO.LEVE;
+export const modeForOption = (jeito) =>
+  jeito === SAVE_OPTIONS.SO_CADERNO ? NOTEBOOK_MODES.COMPLETO : NOTEBOOK_MODES.LEVE;
 
 /**
  * Arquivos de um jeito de guardar, na ordem dos botões: o JSON primeiro (só no jeito
@@ -48,9 +48,9 @@ export const modoDoJeito = (jeito) =>
  * @param {{jeito: string, formatos: string[]}} escolha
  * @returns {string[]} `json`, `pdf` e/ou `epub`
  */
-export function arquivosDoJeito({ jeito, formatos }) {
-  const escolhidos = Object.values(FORMATOS_CADERNO).filter((f) => formatos.includes(f));
-  return jeito === JEITOS_GUARDAR.SO_CADERNO ? escolhidos : [ARQUIVO_JSON, ...escolhidos];
+export function filesForOption({ jeito, formatos }) {
+  const escolhidos = Object.values(NOTEBOOK_FORMATS).filter((f) => formatos.includes(f));
+  return jeito === SAVE_OPTIONS.SO_CADERNO ? escolhidos : [JSON_FILE, ...escolhidos];
 }
 
 /**
@@ -60,18 +60,18 @@ export function arquivosDoJeito({ jeito, formatos }) {
  * @param {{jeito: string, formatos: string[]}} escolha
  * @returns {string[]} `json` e, se escolhidos, `pdf` e `epub`
  */
-export const botoesDoJeito = ({ formatos }) =>
-  arquivosDoJeito({ jeito: JEITOS_GUARDAR.SEPARADOS, formatos });
+export const buttonsForOption = ({ formatos }) =>
+  filesForOption({ jeito: SAVE_OPTIONS.SEPARADOS, formatos });
 
 /**
  * Caderno de uma versão para download (Prompt 11): desconta um aviso de cópia quebrada. Os
  * fluxos chamam uma vez por versão baixada e usam o resultado em todos os arquivos dela
  * (mesmo nome-base), para o JSON, o PDF e o EPUB levarem o mesmo contador.
  */
-export const cadernoParaDownload = (caderno) => consumirAvisoCopiaQuebrada(caderno);
+export const notebookForDownload = (caderno) => consumeBrokenCopyNotice(caderno);
 
 /** O aviso de baixar separados aparece sempre que a escolha é só o Caderno. */
-export const pedeAvisoSeparados = (jeito) => jeito === JEITOS_GUARDAR.SO_CADERNO;
+export const needsSeparateFilesNotice = (jeito) => jeito === SAVE_OPTIONS.SO_CADERNO;
 
 /**
  * Gera um arquivo do Caderno.
@@ -86,41 +86,41 @@ export const pedeAvisoSeparados = (jeito) => jeito === JEITOS_GUARDAR.SO_CADERNO
  * @param {Function} [opcoes.carregarZip] injetável para testes
  * @returns {Promise<{nome: string, bytes: Uint8Array, tipo: string, avisos: string[]}>}
  */
-export async function gerarArquivoCaderno(
+export async function generateNotebookFile(
   caderno,
   arquivo,
   {
-    jeito = JEITOS_GUARDAR.SEPARADOS,
+    jeito = SAVE_OPTIONS.SEPARADOS,
     hoje = new Date(),
     idiomaInterface,
     evento,
-    carregarJsPDF = obterJsPDF,
-    carregarZip = obterFflate,
+    carregarJsPDF = getJsPdf,
+    carregarZip = getFflate,
   } = {}
 ) {
-  const nome = `${nomeBaseCaderno(caderno, hoje)}.${arquivo}`;
+  const nome = `${notebookBaseName(caderno, hoje)}.${arquivo}`;
   const tipo = TIPOS_MIME[arquivo];
-  if (arquivo === ARQUIVO_JSON) {
-    return { nome, tipo, bytes: new TextEncoder().encode(serializarCaderno(caderno)), avisos: [] };
+  if (arquivo === JSON_FILE) {
+    return { nome, tipo, bytes: new TextEncoder().encode(serializeNotebook(caderno)), avisos: [] };
   }
-  const opcoes = { modo: modoDoJeito(jeito), hoje, idiomaInterface, evento, carregarZip };
-  if (arquivo === FORMATOS_CADERNO.PDF) {
-    const { bytes, avisos } = await gerarPdfCaderno(caderno, { ...opcoes, carregarJsPDF });
+  const opcoes = { modo: modeForOption(jeito), hoje, idiomaInterface, evento, carregarZip };
+  if (arquivo === NOTEBOOK_FORMATS.PDF) {
+    const { bytes, avisos } = await generateNotebookPdf(caderno, { ...opcoes, carregarJsPDF });
     return { nome, tipo, bytes, avisos };
   }
-  if (arquivo === FORMATOS_CADERNO.EPUB) {
-    const { bytes, avisos } = await gerarArquivoEpubCaderno(caderno, opcoes);
+  if (arquivo === NOTEBOOK_FORMATS.EPUB) {
+    const { bytes, avisos } = await generateNotebookEpubFile(caderno, opcoes);
     return { nome, tipo, bytes, avisos };
   }
   throw new Error(`Arquivo do Caderno desconhecido: ${arquivo}`);
 }
 
 /** Aviso de um formato que falhou e ficou fora do ZIP (P7). */
-export const AVISO_FALTOU_NO_ZIP = 'O {formato} não pôde ser gerado e ficou fora do ZIP.';
+export const ZIP_MISSING_NOTICE = 'O {formato} não pôde ser gerado e ficou fora do ZIP.';
 
 /** Texto do aviso de um formato que ficou fora do ZIP (`pdf` → "O PDF …"). */
-export const avisoFaltouNoZip = (arquivo) =>
-  AVISO_FALTOU_NO_ZIP.replace('{formato}', arquivo.toUpperCase());
+export const zipMissingNotice = (arquivo) =>
+  ZIP_MISSING_NOTICE.replace('{formato}', arquivo.toUpperCase());
 
 /**
  * Gera o ZIP com todos os arquivos do jeito escolhido, com o mesmo nome-base. O PDF e o EPUB
@@ -136,18 +136,18 @@ export const avisoFaltouNoZip = (arquivo) =>
  * @returns {Promise<{nome: string, bytes: Uint8Array, tipo: string, avisos: string[],
  *   arquivos: string[], faltaram: {arquivo: string, erro: Error}[]}>}
  */
-export async function gerarZipCaderno(caderno, escolha, opcoes = {}) {
+export async function generateNotebookZip(caderno, escolha, opcoes = {}) {
   const hoje = opcoes.hoje || new Date();
-  const lista = arquivosDoJeito(escolha);
+  const lista = filesForOption(escolha);
   if (!lista.length) throw new Error('Escolha pelo menos um formato do Caderno.');
-  const carregarZip = opcoes.carregarZip || obterFflate;
+  const carregarZip = opcoes.carregarZip || getFflate;
   const { zipSync } = await carregarZip();
   const gerados = [];
   const faltaram = [];
   for (const arquivo of lista) {
     try {
       gerados.push(
-        await gerarArquivoCaderno(caderno, arquivo, {
+        await generateNotebookFile(caderno, arquivo, {
           ...opcoes,
           carregarZip,
           jeito: escolha.jeito,
@@ -155,7 +155,7 @@ export async function gerarZipCaderno(caderno, escolha, opcoes = {}) {
         })
       );
     } catch (erro) {
-      if (arquivo === ARQUIVO_JSON) throw erro;
+      if (arquivo === JSON_FILE) throw erro;
       faltaram.push({ arquivo, erro });
     }
   }
@@ -167,7 +167,7 @@ export async function gerarZipCaderno(caderno, escolha, opcoes = {}) {
     ])
   );
   return {
-    nome: `${nomeBaseCaderno(caderno, hoje)}.zip`,
+    nome: `${notebookBaseName(caderno, hoje)}.zip`,
     tipo: 'application/zip',
     bytes: zipSync(entradas),
     avisos: [...new Set(gerados.flatMap((g) => g.avisos))],
@@ -180,7 +180,7 @@ function entregar(gerado, baixar) {
   try {
     baixar(new Blob([gerado.bytes], { type: gerado.tipo }), gerado.nome);
   } catch (erro) {
-    throw new Error(ERRO_DOWNLOAD_CADERNO, { cause: erro });
+    throw new Error(NOTEBOOK_DOWNLOAD_ERROR, { cause: erro });
   }
   return gerado;
 }
@@ -189,12 +189,12 @@ function entregar(gerado, baixar) {
  * Gera e baixa um arquivo do Caderno (botão por arquivo).
  * @returns {Promise<{nome: string, avisos: string[]}>}
  */
-export async function baixarArquivoCaderno(
+export async function downloadNotebookFile(
   caderno,
   arquivo,
-  { baixar = baixarArquivo, ...opcoes } = {}
+  { baixar = downloadFile, ...opcoes } = {}
 ) {
-  const { nome, avisos } = entregar(await gerarArquivoCaderno(caderno, arquivo, opcoes), baixar);
+  const { nome, avisos } = entregar(await generateNotebookFile(caderno, arquivo, opcoes), baixar);
   return { nome, avisos };
 }
 
@@ -203,13 +203,13 @@ export async function baixarArquivoCaderno(
  * @returns {Promise<{nome: string, avisos: string[], arquivos: string[],
  *   faltaram: {arquivo: string, erro: Error}[]}>}
  */
-export async function baixarZipCaderno(
+export async function downloadNotebookZip(
   caderno,
   escolha,
-  { baixar = baixarArquivo, ...opcoes } = {}
+  { baixar = downloadFile, ...opcoes } = {}
 ) {
   const { nome, avisos, arquivos, faltaram } = entregar(
-    await gerarZipCaderno(caderno, escolha, opcoes),
+    await generateNotebookZip(caderno, escolha, opcoes),
     baixar
   );
   return { nome, avisos, arquivos, faltaram };

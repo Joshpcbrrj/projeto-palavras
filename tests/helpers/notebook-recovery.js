@@ -2,10 +2,10 @@
  * Apoio dos testes de "Refazer o JSON a partir das lições" (Prompt 11). Fica fora dos testes
  * para que o Prompt 16 rode a mesma medição de fidelidade com os arquivos dos aparelhos reais.
  */
-import { TIPOS } from '../../js/config.js';
-import { criarNovoCaderno, incrementarSessao } from '../../js/study/notebook.js';
+import { TYPES } from '../../js/config.js';
+import { createNotebook, appendLesson } from '../../js/study/notebook.js';
 
-export const HOJE_RECUPERAR = new Date(2026, 11, 5);
+export const RECOVERY_TODAY = new Date(2026, 11, 5);
 
 const FONTE = {
   nome: 'Wikipédia',
@@ -20,12 +20,12 @@ const FONTE = {
  * @param {{idioma?: string, material?: object}} [opcoes] `material`: troca a lição 2 por
  *   outra (ex.: material em japonês)
  */
-export function cadernoCompleto({ idioma = 'en-US', material } = {}) {
-  let c = criarNovoCaderno(
+export function fullNotebook({ idioma = 'en-US', material } = {}) {
+  let c = createNotebook(
     { titulo: 'Inglês para viagens', idioma, criador: 'Ana' },
     {
       conteudo: {
-        tipo: TIPOS.PALAVRAS,
+        tipo: TYPES.PALAVRAS,
         idioma: 'en-US',
         titulo: 'Na estação',
         itens: ['ticket', 'train', 'station'],
@@ -45,11 +45,11 @@ export function cadernoCompleto({ idioma = 'en-US', material } = {}) {
     },
     { hoje: new Date(2026, 11, 1) }
   );
-  c = incrementarSessao(
+  c = appendLesson(
     c,
     {
       conteudo: material || {
-        tipo: TIPOS.FRASES,
+        tipo: TYPES.FRASES,
         idioma: 'en-US',
         titulo: 'Cumprimentos',
         itens: ['Good morning.', 'See you tomorrow.'],
@@ -60,11 +60,11 @@ export function cadernoCompleto({ idioma = 'en-US', material } = {}) {
     },
     { hoje: new Date(2026, 11, 3) }
   );
-  c = incrementarSessao(
+  c = appendLesson(
     c,
     {
       conteudo: {
-        tipo: TIPOS.TEXTO,
+        tipo: TYPES.TEXTO,
         idioma: 'en-US',
         titulo: 'Uma viagem',
         texto: 'We took the train at noon. The station was full.\nThe trip was long but nice.',
@@ -75,11 +75,11 @@ export function cadernoCompleto({ idioma = 'en-US', material } = {}) {
     },
     { hoje: new Date(2026, 11, 4) }
   );
-  c = incrementarSessao(
+  c = appendLesson(
     c,
     {
       conteudo: {
-        tipo: TIPOS.TEXTO,
+        tipo: TYPES.TEXTO,
         idioma: 'en-US',
         titulo: 'Lado a lado',
         texto: 'I like trains. They are fast.',
@@ -89,16 +89,16 @@ export function cadernoCompleto({ idioma = 'en-US', material } = {}) {
     },
     { hoje: new Date(2026, 11, 4) }
   );
-  c = incrementarSessao(
+  c = appendLesson(
     c,
     {
       conteudo: {
-        tipo: TIPOS.PALAVRAS,
+        tipo: TYPES.PALAVRAS,
         idioma: 'en-US',
         itens: ['cat', 'dog', 'bird', 'fish', 'horse'],
       },
     },
-    { hoje: HOJE_RECUPERAR }
+    { hoje: RECOVERY_TODAY }
   );
   return c;
 }
@@ -127,7 +127,7 @@ const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
  * como diferentes.
  * @returns {{iguais: number, total: number, fidelidade: number, diferentes: string[]}}
  */
-export function medirFidelidade(original, recuperado) {
+export function measureFidelity(original, recuperado) {
   const diferentes = [];
   let total = 0;
   const conferir = (rotulo, a, b) => {

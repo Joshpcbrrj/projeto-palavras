@@ -6,14 +6,14 @@
 import { readFileSync } from 'node:fs';
 
 import {
-  PALAVRAS,
-  abrir,
-  baixar,
-  encerrarEstudo,
-  enviarArquivo,
-  estudarPalavras,
+  WORDS,
+  open,
+  download,
+  endStudy,
+  uploadFile,
+  studyWords,
   expect,
-  pacoteDoEpub,
+  epubPackage,
   test,
 } from './support.js';
 
@@ -29,7 +29,7 @@ test.describe.configure({ mode: 'serial' });
 
 /** Abre o app com o service worker e espera ele controlar a página. */
 async function instalar(page) {
-  await abrir(page, '', { sw: true });
+  await open(page, '', { sw: true });
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 }
 
@@ -86,13 +86,13 @@ test.describe('sem rede, com o app instalado', () => {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'O que você quer estudar?' })).toBeVisible();
 
-    await estudarPalavras(page);
-    await encerrarEstudo(page);
-    const pdf = await baixar(page, () => page.click('#btnExportar'));
-    const epub = await baixar(page, () => page.click('#btnExportarEpub'));
-    const json = await baixar(page, () => page.click('#btnSalvarProgresso'));
+    await studyWords(page);
+    await endStudy(page);
+    const pdf = await download(page, () => page.click('#btnExportar'));
+    const epub = await download(page, () => page.click('#btnExportarEpub'));
+    const json = await download(page, () => page.click('#btnSalvarProgresso'));
     expect(pdf.bytes.subarray(0, 5).toString()).toBe('%PDF-');
-    expect(pacoteDoEpub(epub.bytes).itens.map((item) => item.toLowerCase())).toEqual(PALAVRAS);
+    expect(epubPackage(epub.bytes).itens.map((item) => item.toLowerCase())).toEqual(WORDS);
     expect(JSON.parse(json.bytes.toString())).toBeTruthy();
 
     // Limite escrito na Decisão 54: o modelo da voz do MP3 (Kokoro) precisa de rede.
@@ -106,9 +106,9 @@ test.describe('sem rede, com o app instalado', () => {
 
     await page.goto('about:blank');
     await page.goto('./?sw#/revisar');
-    await enviarArquivo(page, '#entradaArquivos', pdf);
+    await uploadFile(page, '#entradaArquivos', pdf);
     await expect(page.locator('li.material').filter({ hasText: pdf.nome })).toContainText(
-      `${PALAVRAS.length} palavras`
+      `${WORDS.length} palavras`
     );
   });
 });

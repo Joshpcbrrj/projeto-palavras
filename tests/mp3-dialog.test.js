@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { abrirExportacaoMp3 } from '../js/ui/mp3Dialog.js';
+import { openMp3Export } from '../js/ui/mp3Dialog.js';
 import { settings } from '../js/services/settings.js';
 
 beforeEach(() => {
@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe('diálogo de exportação MP3', () => {
   test('informa a limitação de idioma e mostra as opções de repetição para frases', () => {
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'frases',
       titulo: 'Viagem',
       idioma: 'pt-BR',
@@ -31,7 +31,7 @@ describe('diálogo de exportação MP3', () => {
   });
 
   test('apresenta o kit e os controles de velocidade para texto em inglês', () => {
-    abrirExportacaoMp3(
+    openMp3Export(
       {
         tipo: 'texto',
         titulo: 'Reading',
@@ -56,7 +56,7 @@ describe('diálogo de exportação MP3', () => {
   });
 
   test('apresenta o kit EPUB + MP3 com os textos do EPUB', () => {
-    abrirExportacaoMp3(
+    openMp3Export(
       { tipo: 'frases', titulo: 'Trip', idioma: 'en-US', itens: ['Hello.'] },
       {
         kit: {
@@ -76,7 +76,7 @@ describe('diálogo de exportação MP3', () => {
   });
 
   test('oferece uma voz para cada pessoa e velocidade ajustável em diálogos', () => {
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'texto',
       titulo: 'Encontro',
       idioma: 'en-US',
@@ -94,7 +94,7 @@ describe('diálogo de exportação MP3', () => {
     const mostrar = vi.fn();
     HTMLDialogElement.prototype.showModal = mostrar;
     try {
-      abrirExportacaoMp3({
+      openMp3Export({
         tipo: 'palavras',
         idioma: 'xx-XX',
         itens: ['word'],

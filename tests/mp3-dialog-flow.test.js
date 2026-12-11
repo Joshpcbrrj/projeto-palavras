@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  criarMotor: vi.fn(),
-  gerarMp3: vi.fn(),
-  baixarArquivo: vi.fn(),
+  createEngine: vi.fn(),
+  generateMp3: vi.fn(),
+  downloadFile: vi.fn(),
   toast: {
     sucesso: vi.fn(),
     erro: vi.fn(),
@@ -12,25 +12,25 @@ const mocks = vi.hoisted(() => ({
     adicionar: vi.fn(),
     parar: vi.fn(),
   },
-  OuvirEnquantoGera: vi.fn(function () {
+  PlayWhileGenerating: vi.fn(function () {
     return mocks.previa;
   }),
 }));
 
 vi.mock('../js/audio/export/index.js', () => ({
-  criarMotor: mocks.criarMotor,
-  gerarMp3: mocks.gerarMp3,
+  createEngine: mocks.createEngine,
+  generateMp3: mocks.generateMp3,
 }));
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  baixarArquivo: mocks.baixarArquivo,
+  downloadFile: mocks.downloadFile,
 }));
 vi.mock('../js/audio/export/preview.js', () => ({
-  OuvirEnquantoGera: mocks.OuvirEnquantoGera,
+  PlayWhileGenerating: mocks.PlayWhileGenerating,
 }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 
-const { abrirExportacaoMp3 } = await import('../js/ui/mp3Dialog.js');
+const { openMp3Export } = await import('../js/ui/mp3Dialog.js');
 const { settings } = await import('../js/services/settings.js');
 
 let descritorClose;
@@ -44,21 +44,21 @@ beforeEach(() => {
   settings._resetar();
   document.body.innerHTML = '';
   for (const mock of [
-    mocks.criarMotor,
-    mocks.gerarMp3,
-    mocks.baixarArquivo,
+    mocks.createEngine,
+    mocks.generateMp3,
+    mocks.downloadFile,
     mocks.toast.sucesso,
     mocks.toast.erro,
-    mocks.OuvirEnquantoGera,
+    mocks.PlayWhileGenerating,
     mocks.previa.adicionar,
     mocks.previa.parar,
   ]) {
     mock.mockReset();
   }
-  mocks.OuvirEnquantoGera.mockImplementation(function () {
+  mocks.PlayWhileGenerating.mockImplementation(function () {
     return mocks.previa;
   });
-  mocks.criarMotor.mockReturnValue({ carregar: vi.fn().mockResolvedValue(undefined) });
+  mocks.createEngine.mockReturnValue({ carregar: vi.fn().mockResolvedValue(undefined) });
   descritorClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
   HTMLDialogElement.prototype.close = function () {
     this.dispatchEvent(new Event('close'));
@@ -88,7 +88,7 @@ afterEach(() => {
 
 describe('fluxo de exportação MP3', () => {
   test('salva as opções escolhidas e atualiza controles dependentes', () => {
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'palavras',
       titulo: 'Vocabulário',
       idioma: 'en-US',
@@ -120,7 +120,7 @@ describe('fluxo de exportação MP3', () => {
   });
 
   test('guarda pausa, numeração, pausa de shadowing, prévia e presets, e fecha pelo botão', () => {
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'frases',
       titulo: 'Viagem',
       idioma: 'en-US',
@@ -162,7 +162,7 @@ describe('fluxo de exportação MP3', () => {
   });
 
   test('aplica preset de shadowing e mostra a estimativa de tamanho do MP3', () => {
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'frases',
       titulo: 'Prática',
       idioma: 'en-US',
@@ -189,7 +189,7 @@ describe('fluxo de exportação MP3', () => {
 
   test('gera MP3 com progresso, prévia, download e limpeza ao fechar', async () => {
     const blob = new Blob(['mp3'], { type: 'audio/mpeg' });
-    mocks.gerarMp3.mockImplementation(async (_conteudo, opcoes) => {
+    mocks.generateMp3.mockImplementation(async (_conteudo, opcoes) => {
       opcoes.aoProgresso({ fase: 'carregando', progresso: 0 });
       opcoes.aoProgresso({ fase: 'carregando', progresso: 0.5 });
       opcoes.aoProgresso({ fase: 'motor', dispositivo: 'webgpu' });
@@ -213,7 +213,7 @@ describe('fluxo de exportação MP3', () => {
         },
       };
     });
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'texto',
       titulo: 'Vocabulário',
       idioma: 'en-US',
@@ -222,18 +222,18 @@ describe('fluxo de exportação MP3', () => {
 
     const dialogo = dialogoAtual();
     dialogo.querySelector('#mp3Gerar').click();
-    await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledOnce());
 
     // O clique não pode chegar ao motor como "dispositivo": o Worker não clona um evento.
-    expect(mocks.criarMotor).toHaveBeenLastCalledWith();
-    expect(mocks.gerarMp3.mock.calls[0][1]).toMatchObject({
+    expect(mocks.createEngine).toHaveBeenLastCalledWith();
+    expect(mocks.generateMp3.mock.calls[0][1]).toMatchObject({
       vozes: [settings.get('mp3').vozKokoro, settings.get('mp3').vozKokoro2],
       repeticoes: 1,
       aleatorio: true,
       signal: expect.any(AbortSignal),
     });
     expect(mocks.previa.adicionar).toHaveBeenCalledWith(expect.any(Float32Array), 24000, 300);
-    expect(mocks.baixarArquivo).toHaveBeenCalledWith(blob, expect.stringMatching(/\.mp3$/));
+    expect(mocks.downloadFile).toHaveBeenCalledWith(blob, expect.stringMatching(/\.mp3$/));
     expect(dialogo.querySelector('#mp3Resultado audio')).not.toBeNull();
     expect(dialogo.querySelector('#mp3Motor').textContent).toContain('WebGPU');
     expect(dialogo.querySelector('#mp3Resultado details').textContent).toContain('síntese 2.0 s');
@@ -249,26 +249,26 @@ describe('fluxo de exportação MP3', () => {
   test('gera o PDF uma vez no kit e usa o mesmo nome-base no MP3', async () => {
     const nomeBase = 'texto_reading_2026-11-22_00h00';
     const gerarArquivo = vi.fn().mockResolvedValue({});
-    mocks.gerarMp3.mockResolvedValue({
+    mocks.generateMp3.mockResolvedValue({
       blob: new Blob(['audio']),
       nome: 'nome-original.mp3',
       duracao: 2,
       trechos: 1,
     });
-    abrirExportacaoMp3(
+    openMp3Export(
       { tipo: 'texto', titulo: 'Reading', idioma: 'en-US', texto: 'Read this sentence.' },
       { kit: { nomeBase, gerarArquivo } }
     );
 
     const dialogo = dialogoAtual();
     dialogo.querySelector('#mp3Gerar').click();
-    await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledOnce());
     expect(gerarArquivo).toHaveBeenCalledOnce();
-    expect(mocks.baixarArquivo.mock.calls[0][1]).toBe(`${nomeBase}.mp3`);
+    expect(mocks.downloadFile.mock.calls[0][1]).toBe(`${nomeBase}.mp3`);
     expect(dialogo.querySelector('#mp3Gerar').textContent).toBe('🎵 Gerar MP3');
 
     dialogo.querySelector('#mp3Gerar').click();
-    await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledTimes(2));
     expect(gerarArquivo).toHaveBeenCalledOnce();
   });
 
@@ -284,13 +284,13 @@ describe('fluxo de exportação MP3', () => {
           };
         })
     );
-    mocks.gerarMp3.mockResolvedValue({
+    mocks.generateMp3.mockResolvedValue({
       blob: new Blob(['audio']),
       nome: 'x.mp3',
       duracao: 1,
       trechos: 1,
     });
-    abrirExportacaoMp3(
+    openMp3Export(
       { tipo: 'texto', titulo: 'Reading', idioma: 'en-US', texto: 'Read this.' },
       { kit: { nomeBase: 'texto_reading', formato: 'EPUB', gerarArquivo } }
     );
@@ -301,16 +301,16 @@ describe('fluxo de exportação MP3', () => {
       'Traduzindo para o EPUB e preparando a voz…'
     );
     liberar();
-    await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
-    expect(mocks.baixarArquivo.mock.calls[0][1]).toBe('texto_reading.mp3');
+    await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledOnce());
+    expect(mocks.downloadFile.mock.calls[0][1]).toBe('texto_reading.mp3');
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('Kit de estudo pronto: EPUB e MP3 baixados.');
   });
 
   test('reporta falha e permite cancelar sem mostrar erro de cancelamento', async () => {
     const erro = new Error('síntese indisponível');
-    mocks.gerarMp3.mockRejectedValueOnce(erro);
+    mocks.generateMp3.mockRejectedValueOnce(erro);
     const logErro = vi.spyOn(console, 'error').mockImplementation(() => {});
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'texto',
       titulo: 'Reading',
       idioma: 'en-US',
@@ -321,7 +321,7 @@ describe('fluxo de exportação MP3', () => {
     expect(logErro).toHaveBeenCalledWith(erro);
 
     let sinal;
-    mocks.gerarMp3.mockImplementationOnce(
+    mocks.generateMp3.mockImplementationOnce(
       (_conteudo, opcoes) =>
         new Promise((_resolve, reject) => {
           sinal = opcoes.signal;
@@ -339,7 +339,7 @@ describe('fluxo de exportação MP3', () => {
     expect(sinal.aborted).toBe(true);
     expect(mocks.toast.erro).toHaveBeenCalledOnce();
 
-    mocks.gerarMp3.mockRejectedValueOnce({});
+    mocks.generateMp3.mockRejectedValueOnce({});
     dialogoAtual().querySelector('#mp3Gerar').click();
     await vi.waitFor(() =>
       expect(mocks.toast.erro).toHaveBeenCalledWith('Não foi possível gerar o áudio.')
@@ -349,8 +349,8 @@ describe('fluxo de exportação MP3', () => {
   test('só tenta WASM após ação explícita e preserva as vozes escolhidas', async () => {
     const motorWebgpu = { falhaCarregamentoWebgpu: true };
     const motorWasm = { falhaCarregamentoWebgpu: false };
-    mocks.criarMotor.mockReturnValueOnce(motorWebgpu).mockReturnValueOnce(motorWasm);
-    mocks.gerarMp3
+    mocks.createEngine.mockReturnValueOnce(motorWebgpu).mockReturnValueOnce(motorWasm);
+    mocks.generateMp3
       .mockRejectedValueOnce(new Error('WebGPU falhou ao carregar'))
       .mockResolvedValueOnce({
         blob: new Blob(['audio']),
@@ -359,7 +359,7 @@ describe('fluxo de exportação MP3', () => {
         trechos: 1,
       });
     const logErro = vi.spyOn(console, 'error').mockImplementation(() => {});
-    abrirExportacaoMp3({
+    openMp3Export({
       tipo: 'texto',
       titulo: 'Vocabulário',
       idioma: 'en-US',
@@ -376,14 +376,14 @@ describe('fluxo de exportação MP3', () => {
     dialogo.querySelector('#mp3Gerar').click();
     await vi.waitFor(() => expect(dialogo.querySelector('#mp3TentarWasm')).not.toBeNull());
 
-    expect(mocks.gerarMp3).toHaveBeenCalledOnce();
-    expect(mocks.criarMotor).toHaveBeenCalledTimes(1);
+    expect(mocks.generateMp3).toHaveBeenCalledOnce();
+    expect(mocks.createEngine).toHaveBeenCalledTimes(1);
 
     dialogo.querySelector('#mp3TentarWasm').click();
-    await vi.waitFor(() => expect(mocks.baixarArquivo).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledOnce());
 
-    expect(mocks.criarMotor).toHaveBeenLastCalledWith({ dispositivo: 'wasm' });
-    expect(mocks.gerarMp3.mock.calls[1][1].vozes).toEqual(['af_bella', 'am_puck']);
+    expect(mocks.createEngine).toHaveBeenLastCalledWith({ dispositivo: 'wasm' });
+    expect(mocks.generateMp3.mock.calls[1][1].vozes).toEqual(['af_bella', 'am_puck']);
     expect(mocks.toast.sucesso).toHaveBeenCalledOnce();
     expect(logErro).toHaveBeenCalledOnce();
   });

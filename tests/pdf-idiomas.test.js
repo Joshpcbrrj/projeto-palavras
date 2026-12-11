@@ -7,10 +7,10 @@
 import { describe, expect, test } from 'vitest';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
-import { gerarDocumentoPdf } from '../js/pdf/exporter.js';
-import { criarPacote, criarRevisao } from '../js/pdf/format.js';
-import { interpretarPdf } from '../js/pdf/importer.js';
+import { UI_LANGUAGES, TYPES } from '../js/config.js';
+import { generatePdfDocument } from '../js/pdf/exporter.js';
+import { createPackage, createReview } from '../js/pdf/format.js';
+import { parsePdf } from '../js/pdf/importer.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
@@ -43,7 +43,7 @@ function conteudos(idiomaInterface) {
     titulo: 'zzqtitle',
     idioma: 'en-US',
     idiomaInterface,
-    revisao: criarRevisao({ intervaloDias: 3 }),
+    revisao: createReview({ intervaloDias: 3 }),
     fonte: { nome: 'zzqsource', titulo: 'zzqorigin', url: 'https://zzq.example/a', licenca: 'zzq' },
   };
   const lista = {
@@ -55,10 +55,10 @@ function conteudos(idiomaInterface) {
     progresso,
     incluirFavoritos: true,
   };
-  const texto = { ...comum, tipo: TIPOS.TEXTO, texto: 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.' };
+  const texto = { ...comum, tipo: TYPES.TEXTO, texto: 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.' };
   return {
-    palavras: { ...lista, tipo: TIPOS.PALAVRAS },
-    frases: { ...lista, tipo: TIPOS.FRASES },
+    palavras: { ...lista, tipo: TYPES.PALAVRAS },
+    frases: { ...lista, tipo: TYPES.FRASES },
     texto: { ...texto, marcacoesTexto: [0] },
     alinhado: { ...texto, traducaoAlinhada: ['zzqone', 'zzqtwo'] },
   };
@@ -81,7 +81,7 @@ function gerar(pacote) {
     };
     return doc;
   }
-  const doc = gerarDocumentoPdf(pacote, {
+  const doc = generatePdfDocument(pacote, {
     jsPDF: Documento,
     rasterizar: (texto, { larguraMm }) => {
       trechos.push(texto);
@@ -107,14 +107,14 @@ function rotulos(trechos) {
 /** Compara rótulos sem se prender a números, dois-pontos ou caixa. */
 const forma = (t) => t.replace(/\d+/g, '#').replace(/:$/, '').toLocaleLowerCase('pt-BR');
 
-const outros = Object.keys(IDIOMAS_INTERFACE).filter((idioma) => idioma !== 'pt-BR');
+const outros = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
 const casos = Object.keys(conteudos('pt-BR')).flatMap((nome) =>
   [true, false].map((comTraducao) => [nome, comTraducao])
 );
 
 function pacoteDe(idiomaInterface, nome, comTraducao) {
   const dados = conteudos(idiomaInterface)[nome];
-  return criarPacote({ ...dados, traducao: comTraducao ? TRADUCOES[nome] : undefined });
+  return createPackage({ ...dados, traducao: comTraducao ? TRADUCOES[nome] : undefined });
 }
 
 describe.each(casos)('rótulos do PDF: %s (com tradução: %s)', (nome, comTraducao) => {
@@ -137,12 +137,12 @@ describe.each(casos)('rótulos do PDF: %s (com tradução: %s)', (nome, comTradu
 });
 
 describe('PDF reaberto em cada idioma da interface', () => {
-  test.each(Object.keys(IDIOMAS_INTERFACE))(
+  test.each(Object.keys(UI_LANGUAGES))(
     '%s preserva o conteúdo e o idioma dos rótulos',
     async (idioma) => {
       const pacote = pacoteDe(idioma, 'palavras', true);
       const bytes = Uint8Array.from(new Uint8Array(gerar(pacote).doc.output('arraybuffer')));
-      const material = await interpretarPdf(bytes, 'zzq.pdf', pdfjsLib);
+      const material = await parsePdf(bytes, 'zzq.pdf', pdfjsLib);
 
       expect(material.itens).toEqual(pacote.itens);
       expect(material.traducao).toEqual(pacote.traducao);

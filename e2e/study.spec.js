@@ -1,29 +1,29 @@
 import {
-  PALAVRAS,
-  abrir,
-  encerrarEstudo,
-  estudarPalavras,
+  WORDS,
+  open,
+  endStudy,
+  studyWords,
   expect,
-  iniciarEstudo,
+  startStudy,
   test,
-  verificarAcessibilidade,
+  checkAccessibility,
 } from './support.js';
 
 test('estuda uma lista de palavras até o fim da sessão', async ({ page }) => {
-  await estudarPalavras(page);
-  await verificarAcessibilidade(page, 'Estudo de palavras');
-  for (const palavra of PALAVRAS.slice(1)) {
+  await studyWords(page);
+  await checkAccessibility(page, 'Estudo de palavras');
+  for (const palavra of WORDS.slice(1)) {
     await page.click('#btnProximo');
     await expect(page.locator('#flashcardTexto')).toContainText(palavra, { ignoreCase: true });
   }
   await page.click('#btnAnterior');
-  await expect(page.locator('#flashcardTexto')).toContainText(PALAVRAS[1], { ignoreCase: true });
-  await encerrarEstudo(page);
-  await verificarAcessibilidade(page, 'Resultado do estudo');
+  await expect(page.locator('#flashcardTexto')).toContainText(WORDS[1], { ignoreCase: true });
+  await endStudy(page);
+  await checkAccessibility(page, 'Resultado do estudo');
 });
 
 test('estuda as frases de um texto', async ({ page }) => {
-  await abrir(page, 'texto');
+  await open(page, 'texto');
   await page.fill('#textoTitulo', 'A short story');
   await page.selectOption('#textoIdioma', 'en-US');
   await page.fill(
@@ -34,11 +34,11 @@ test('estuda as frases de um texto', async ({ page }) => {
   await expect(page.locator('#abaOuvir')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText('Birds sing in the garden.').first()).toBeVisible();
   await expect(page.locator('#btnTocar')).toBeVisible();
-  await verificarAcessibilidade(page, 'Texto (Ouvir)');
+  await checkAccessibility(page, 'Texto (Ouvir)');
 
   await page.click('#btnEstudarFrases');
   await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
-  await iniciarEstudo(page, 'The sun rises early');
+  await startStudy(page, 'The sun rises early');
   await page.click('#btnProximo');
   await expect(page.locator('#flashcardTexto')).toContainText('Birds sing in the garden');
 });
@@ -47,8 +47,8 @@ test.describe('sem voz para o idioma do material', () => {
   test.use({ soVozPortugues: true });
 
   test('mostra os botões de áudio e avisa que falta a voz', async ({ page }) => {
-    await abrir(page, 'palavras');
-    await page.fill('#textoEntrada', PALAVRAS.join('\n'));
+    await open(page, 'palavras');
+    await page.fill('#textoEntrada', WORDS.join('\n'));
     await page.click('#btnContinuar');
     await page.selectOption('#cfgIdioma', 'en-US');
     await page.click('.mais-opcoes__titulo');

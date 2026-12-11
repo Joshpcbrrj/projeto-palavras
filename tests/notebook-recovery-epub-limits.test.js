@@ -5,21 +5,21 @@
  */
 import * as fflate from 'fflate';
 import { describe, expect, test } from 'vitest';
-import { TIPOS } from '../js/config.js';
-import { gerarEpubCaderno } from '../js/epub/notebook.js';
-import { extrairCadernoEpub } from '../js/epub/notebook-recovery.js';
-import { TAMANHO_MAXIMO_CAPA, criarNovoCaderno } from '../js/study/notebook.js';
-import { ErroRecuperacao } from '../js/study/notebook-recovery.js';
-import { HOJE_RECUPERAR, cadernoCompleto } from './helpers/notebook-recovery.js';
+import { TYPES } from '../js/config.js';
+import { generateNotebookEpub } from '../js/epub/notebook.js';
+import { extractNotebookFromEpub } from '../js/epub/notebook-recovery.js';
+import { MAX_COVER_SIZE, createNotebook } from '../js/study/notebook.js';
+import { RecoveryError } from '../js/study/notebook-recovery.js';
+import { RECOVERY_TODAY, fullNotebook } from './helpers/notebook-recovery.js';
 
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-const arquivosDo = (caderno = cadernoCompleto()) =>
+const arquivosDo = (caderno = fullNotebook()) =>
   fflate.unzipSync(
-    gerarEpubCaderno(caderno, { zipSync: fflate.zipSync, hoje: HOJE_RECUPERAR }).bytes
+    generateNotebookEpub(caderno, { zipSync: fflate.zipSync, hoje: RECOVERY_TODAY }).bytes
   );
-const original = extrairCadernoEpub(arquivosDo());
+const original = extractNotebookFromEpub(arquivosDo());
 
 /** Extrai o EPUB do app depois de trocar o texto dos arquivos indicados. */
 function extrairAlterado(trocas, arquivos = arquivosDo()) {
@@ -30,7 +30,7 @@ function extrairAlterado(trocas, arquivos = arquivosDo()) {
     expect(novo, nome).not.toBe(texto);
     arquivos[caminho] = fflate.strToU8(novo);
   }
-  return extrairCadernoEpub(arquivos);
+  return extractNotebookFromEpub(arquivos);
 }
 
 const licao = (extraido, numero) => extraido.licoes.find((l) => l.numero === numero);
@@ -115,16 +115,16 @@ describe('capa e painel', () => {
 
   test('imagem de capa acima do limite fica de fora', () => {
     const arquivos = arquivosDo(
-      criarNovoCaderno(
+      createNotebook(
         { titulo: 'Com capa', idioma: 'en-US', imagemCapa: PIXEL },
-        { conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', itens: ['cat'] } },
+        { conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['cat'] } },
         { hoje: new Date(2026, 11, 1) }
       )
     );
     const imagem = Object.keys(arquivos).find((c) => /\.png$/.test(c));
-    expect(extrairCadernoEpub(arquivos).imagemCapa).toBe(PIXEL);
-    arquivos[imagem] = new Uint8Array(TAMANHO_MAXIMO_CAPA);
-    expect(extrairCadernoEpub(arquivos).imagemCapa).toBeNull();
+    expect(extractNotebookFromEpub(arquivos).imagemCapa).toBe(PIXEL);
+    arquivos[imagem] = new Uint8Array(MAX_COVER_SIZE);
+    expect(extractNotebookFromEpub(arquivos).imagemCapa).toBeNull();
   });
 
   test('total de dias ilegível vira zero', () => {
@@ -148,7 +148,7 @@ describe('estrutura do EPUB', () => {
   test('sem o container, o arquivo não é reconhecido', () => {
     const arquivos = arquivosDo();
     delete arquivos['META-INF/container.xml'];
-    expect(() => extrairCadernoEpub(arquivos)).toThrow(ErroRecuperacao);
+    expect(() => extractNotebookFromEpub(arquivos)).toThrow(RecoveryError);
   });
 
   test('capítulo ausente do arquivo e capítulo sem corpo são pulados', () => {

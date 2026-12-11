@@ -5,54 +5,54 @@
  * (títulos e traduções em imagem, lições ilegíveis, idioma desconhecido).
  */
 import { describe, expect, test } from 'vitest';
-import { TIPOS } from '../js/config.js';
-import { criarNovoCaderno } from '../js/study/notebook.js';
+import { TYPES } from '../js/config.js';
+import { createNotebook } from '../js/study/notebook.js';
 import {
-  ErroRecuperacao,
-  PERDAS,
-  detectarIdiomaInterface,
-  idiomaPeloNome,
-  lerDataLocal,
-  lerDetalhesItem,
-  lerEtiquetaLicao,
-  lerFonte,
-  montarCadernoRecuperado,
-  rotulosRecuperacao,
-  valorRotulado,
+  RecoveryError,
+  LOSSES,
+  detectUiLanguage,
+  languageByName,
+  parseLocalDate,
+  readItemDetails,
+  readLessonTag,
+  readSource,
+  buildRecoveredNotebook,
+  recoveryLabels,
+  labeledValue,
 } from '../js/study/notebook-recovery.js';
 
-const r = rotulosRecuperacao('pt-BR');
+const r = recoveryLabels('pt-BR');
 const HOJE = new Date(2026, 11, 5);
-const { id } = criarNovoCaderno(
+const { id } = createNotebook(
   { titulo: 'X', idioma: 'en-US' },
-  { conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] } }
+  { conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] } }
 );
 
 describe('rótulos e datas', () => {
   test('etiqueta da lição, rótulos e nomes de idioma', () => {
-    expect(lerEtiquetaLicao('LIÇÃO 12 · FRASES', r)).toEqual({ numero: 12, modo: TIPOS.FRASES });
-    expect(lerEtiquetaLicao('Outra coisa', r)).toBeNull();
-    expect(valorRotulado('criado por: Ana', 'Criado por')).toBe('Ana');
-    expect(valorRotulado('Idioma: Inglês', 'Criado por')).toBeNull();
-    expect(idiomaPeloNome('Inglês (EUA)', r)).toBe('en-US');
-    expect(idiomaPeloNome('Klingon', r)).toBeNull();
-    expect(detectarIdiomaInterface(['nada aqui'], ['pt-BR', 'en-US'])).toBeNull();
-    expect(detectarIdiomaInterface(['LESSON 1 · WORDS'])).toBe('en-US');
+    expect(readLessonTag('LIÇÃO 12 · FRASES', r)).toEqual({ numero: 12, modo: TYPES.FRASES });
+    expect(readLessonTag('Outra coisa', r)).toBeNull();
+    expect(labeledValue('criado por: Ana', 'Criado por')).toBe('Ana');
+    expect(labeledValue('Idioma: Inglês', 'Criado por')).toBeNull();
+    expect(languageByName('Inglês (EUA)', r)).toBe('en-US');
+    expect(languageByName('Klingon', r)).toBeNull();
+    expect(detectUiLanguage(['nada aqui'], ['pt-BR', 'en-US'])).toBeNull();
+    expect(detectUiLanguage(['LESSON 1 · WORDS'])).toBe('en-US');
   });
 
   test('datas curtas e por extenso, com mês por nome ou por número', () => {
-    expect(lerDataLocal('1 de dez. de 2026', 'pt-BR')).toBe('2026-12-01');
-    expect(lerDataLocal('sábado, 5 de dezembro de 2026', 'pt-BR', 'extenso')).toBe('2026-12-05');
-    expect(lerDataLocal('2026年12月5日', 'ja-JP')).toBe('2026-12-05');
-    expect(lerDataLocal('31 de fev. de 2026', 'pt-BR')).toBeNull();
-    expect(lerDataLocal('sem data', 'pt-BR')).toBeNull();
+    expect(parseLocalDate('1 de dez. de 2026', 'pt-BR')).toBe('2026-12-01');
+    expect(parseLocalDate('sábado, 5 de dezembro de 2026', 'pt-BR', 'extenso')).toBe('2026-12-05');
+    expect(parseLocalDate('2026年12月5日', 'ja-JP')).toBe('2026-12-05');
+    expect(parseLocalDate('31 de fev. de 2026', 'pt-BR')).toBeNull();
+    expect(parseLocalDate('sem data', 'pt-BR')).toBeNull();
   });
 });
 
 describe('detalhes dos itens e fonte', () => {
   test('linhas quebradas continuam o campo anterior; níveis e datas inválidas', () => {
     expect(
-      lerDetalhesItem(
+      readItemDetails(
         [
           'Contexto: uma frase',
           'que continua',
@@ -72,13 +72,13 @@ describe('detalhes dos itens e fonte', () => {
       revisarEm: '',
       nivel: 'forte',
     });
-    expect(lerDetalhesItem(['Nível de dificuldade: Outro'], r).nivel).toBe('');
-    expect(lerDetalhesItem(['Revisar em: amanhã'], r).revisarEm).toBe('');
+    expect(readItemDetails(['Nível de dificuldade: Outro'], r).nivel).toBe('');
+    expect(readItemDetails(['Revisar em: amanhã'], r).revisarEm).toBe('');
   });
 
   test('fonte com travessão ou hífen, com e sem título e licença', () => {
     expect(
-      lerFonte(
+      readSource(
         ['Fonte: Wikipédia - "Trem" - Licença CC BY-SA 4.0', 'https://pt.', 'wikipedia.org/x'],
         r
       )
@@ -88,15 +88,15 @@ describe('detalhes dos itens e fonte', () => {
       licenca: 'CC BY-SA 4.0',
       url: 'https://pt.wikipedia.org/x',
     });
-    expect(lerFonte(['Fonte: Só o nome'], r)).toEqual({
+    expect(readSource(['Fonte: Só o nome'], r)).toEqual({
       nome: 'Só o nome',
       titulo: '',
       licenca: '',
       url: '',
     });
-    expect(lerFonte(['Fonte: Blog', 'http://inseguro.example'], r).url).toBe('');
-    expect(lerFonte(['Outra linha'], r)).toBeNull();
-    expect(lerFonte([], r)).toBeNull();
+    expect(readSource(['Fonte: Blog', 'http://inseguro.example'], r).url).toBe('');
+    expect(readSource(['Outra linha'], r)).toBeNull();
+    expect(readSource([], r)).toBeNull();
   });
 });
 
@@ -129,11 +129,11 @@ describe('montagem com casos raros', () => {
   });
 
   test('títulos, itens e traduções em imagem, lição ilegível e idioma desconhecido', () => {
-    const { caderno, perdas, resumo } = montarCadernoRecuperado(
+    const { caderno, perdas, resumo } = buildRecoveredNotebook(
       extraido([
         {
           numero: 1,
-          modo: TIPOS.PALAVRAS,
+          modo: TYPES.PALAVRAS,
           titulo: '',
           dataCriacao: '2026-12-01',
           etapa: '9/6',
@@ -145,7 +145,7 @@ describe('montagem com casos raros', () => {
         },
         {
           numero: 2,
-          modo: TIPOS.TEXTO,
+          modo: TYPES.TEXTO,
           titulo: 'Lado a lado',
           dataCriacao: '2026-12-02',
           etapa: '2/6',
@@ -156,15 +156,15 @@ describe('montagem com casos raros', () => {
         },
         {
           numero: 3,
-          modo: TIPOS.TEXTO,
+          modo: TYPES.TEXTO,
           titulo: 'Vazio',
           dataCriacao: '2026-12-03',
           blocos: [{ texto: '   ', revisar: false }],
         },
-        { numero: 4, modo: TIPOS.FRASES, perdida: 'imagem', dataCriacao: '2026-12-04' },
+        { numero: 4, modo: TYPES.FRASES, perdida: 'imagem', dataCriacao: '2026-12-04' },
         // Sem conteúdo nenhum (nem itens, nem blocos): não entram.
-        { numero: 5, modo: TIPOS.FRASES, titulo: 'Sem itens', dataCriacao: '2026-12-04' },
-        { numero: 6, modo: TIPOS.TEXTO, titulo: 'Sem blocos', dataCriacao: '2026-12-04' },
+        { numero: 5, modo: TYPES.FRASES, titulo: 'Sem itens', dataCriacao: '2026-12-04' },
+        { numero: 6, modo: TYPES.TEXTO, titulo: 'Sem blocos', dataCriacao: '2026-12-04' },
       ]),
       { hoje: HOJE }
     );
@@ -185,25 +185,25 @@ describe('montagem com casos raros', () => {
     expect(resumo).toEqual({ licoes: 2, total: 6, itens: 1, dias: 2 });
     expect(perdas).toEqual(
       expect.arrayContaining([
-        PERDAS.tituloLicao.replace('{n}', '1'),
-        PERDAS.tituloCaderno,
-        PERDAS.itensImagem.replace('{n}', '1').replace('{itens}', '1'),
-        PERDAS.traducaoLicao.replace('{n}', '1'),
-        PERDAS.licaoNaoLida.replace('{n}', '3'),
-        PERDAS.licaoImagem.replace('{n}', '4'),
-        PERDAS.licaoNaoLida.replace('{n}', '5'),
-        PERDAS.licaoNaoLida.replace('{n}', '6'),
+        LOSSES.tituloLicao.replace('{n}', '1'),
+        LOSSES.tituloCaderno,
+        LOSSES.itensImagem.replace('{n}', '1').replace('{itens}', '1'),
+        LOSSES.traducaoLicao.replace('{n}', '1'),
+        LOSSES.licaoNaoLida.replace('{n}', '3'),
+        LOSSES.licaoImagem.replace('{n}', '4'),
+        LOSSES.licaoNaoLida.replace('{n}', '5'),
+        LOSSES.licaoNaoLida.replace('{n}', '6'),
       ])
     );
   });
 
   test('datas futuras não viram dia de estudo; a criação fica no máximo hoje', () => {
-    const { caderno } = montarCadernoRecuperado(
+    const { caderno } = buildRecoveredNotebook(
       extraido(
         [
           {
             numero: 1,
-            modo: TIPOS.FRASES,
+            modo: TYPES.FRASES,
             titulo: 'Futuro',
             dataCriacao: '2027-01-10',
             itens: [item('Hi.')],
@@ -219,13 +219,13 @@ describe('montagem com casos raros', () => {
 
   test('sem nenhuma lição legível: arquivo não reconhecido', () => {
     expect(() =>
-      montarCadernoRecuperado(
+      buildRecoveredNotebook(
         extraido([
-          { numero: 1, modo: TIPOS.FRASES, perdida: 'imagem', dataCriacao: '2026-12-01' },
-          { numero: 2, modo: TIPOS.FRASES, perdida: 'naoLida', dataCriacao: '2026-12-01' },
+          { numero: 1, modo: TYPES.FRASES, perdida: 'imagem', dataCriacao: '2026-12-01' },
+          { numero: 2, modo: TYPES.FRASES, perdida: 'naoLida', dataCriacao: '2026-12-01' },
         ]),
         { hoje: HOJE }
       )
-    ).toThrow(ErroRecuperacao);
+    ).toThrow(RecoveryError);
   });
 });

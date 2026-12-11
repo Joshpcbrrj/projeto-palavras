@@ -3,14 +3,14 @@
  * voz de cada trecho e define as pausas. Independente do motor de voz.
  */
 
-import { TIPOS } from '../../config.js';
-import { embaralhar as embaralharLista } from '../../core/utils.js';
-import { dividirParaLeitura, pareceTitulo } from '../../text/extract.js';
+import { TYPES } from '../../config.js';
+import { shuffle as embaralharLista } from '../../core/utils.js';
+import { splitForReading, looksLikeTitle } from '../../text/extract.js';
 
 const FALANTE = /^([\p{L}][\p{L} .'-]{0,23})\s*:\s+(.+)$/u;
 
 /** Separa "Anna: Olá!" em { falante: 'Anna', fala: 'Olá!' }. Retorna null se não for uma fala. */
-export function separarFalante(linha) {
+export function splitSpeaker(linha) {
   const m = String(linha || '')
     .trim()
     .match(FALANTE);
@@ -18,13 +18,13 @@ export function separarFalante(linha) {
 }
 
 /** O texto é um diálogo? (a maioria das linhas no formato "Nome: fala", com 2+ falantes) */
-export function ehDialogo(texto) {
+export function isDialogue(texto) {
   const linhas = String(texto || '')
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
   if (linhas.length < 2) return false;
-  const falas = linhas.map(separarFalante).filter(Boolean);
+  const falas = linhas.map(splitSpeaker).filter(Boolean);
   const falantes = new Set(falas.map((f) => f.falante.toLowerCase()));
   return falantes.size >= 2 && falantes.size <= 6 && falas.length / linhas.length >= 0.6;
 }
@@ -53,7 +53,7 @@ export function planejarAudio(
 ) {
   const segmentos = [];
 
-  if (tipo === TIPOS.PALAVRAS || tipo === TIPOS.FRASES) {
+  if (tipo === TYPES.PALAVRAS || tipo === TYPES.FRASES) {
     const vezes = Math.max(1, Math.min(5, Math.round(repeticoes)));
     // A numeração segue a do PDF, que conta os itens não vazios.
     const validos = itens.map((item) => String(item).trim()).filter(Boolean);
@@ -73,10 +73,10 @@ export function planejarAudio(
     return segmentos;
   }
 
-  if (ehDialogo(texto)) {
+  if (isDialogue(texto)) {
     const vozes = new Map();
     for (const linha of texto.split('\n')) {
-      const fala = separarFalante(linha);
+      const fala = splitSpeaker(linha);
       if (!fala) continue;
       const chave = fala.falante.toLowerCase();
       if (!vozes.has(chave)) vozes.set(chave, vozes.size % 2);
@@ -88,11 +88,11 @@ export function planejarAudio(
   // Texto corrido: frases curtas do mesmo parágrafo são agrupadas (menos chamadas à voz,
   // geração mais rápida e entonação mais natural), com pausas maiores entre parágrafos
   // e após títulos.
-  const trechos = dividirParaLeitura(texto);
+  const trechos = splitForReading(texto);
   trechos.forEach((trecho, i) => {
     const proximo = trechos[i + 1];
     const entre = proximo ? texto.slice(trecho.fim, proximo.inicio) : '';
-    const titulo = pareceTitulo(trecho.texto);
+    const titulo = looksLikeTitle(trecho.texto);
     let pausa = PAUSA_FRASE;
     if (titulo) pausa = 900;
     else if (/\n/.test(entre)) pausa = 750;
@@ -117,7 +117,7 @@ const PAUSA_FRASE = 300;
 const MAX_CARACTERES_TRECHO = 220;
 
 /** Estimativa grosseira da duração (em segundos), útil para avisar o usuário. */
-export function estimarDuracao(segmentos, velocidade = 1) {
+export function estimateDuration(segmentos, velocidade = 1) {
   return segmentos.reduce(
     (total, s) => total + s.texto.length / (14 * velocidade) + s.pausaDepoisMs / 1000,
     0

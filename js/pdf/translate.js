@@ -3,10 +3,10 @@
  * O recurso não exige conta, API key ou envio do texto a um serviço remoto.
  */
 
-import { IDIOMA_DESTINO_PADRAO } from '../config.js';
+import { DEFAULT_TARGET_LANGUAGE } from '../config.js';
 
-export const IDIOMA_TRADUCAO = IDIOMA_DESTINO_PADRAO;
-export const LIMITE_PREPARO_MS = 45000;
+export const TRANSLATION_LANGUAGE = DEFAULT_TARGET_LANGUAGE;
+export const SETUP_TIMEOUT_MS = 45000;
 
 function base(idioma) {
   return String(idioma || 'en')
@@ -18,12 +18,12 @@ function base(idioma) {
  * Tradutor embutido do navegador, se disponível para o par de idiomas.
  * Retorna null quando não há suporte e lança erro se a preparação exceder o limite.
  */
-export async function tradutorNavegador(
+export async function browserTranslator(
   idiomaOrigem,
   {
-    idiomaDestino = IDIOMA_TRADUCAO,
+    idiomaDestino = TRANSLATION_LANGUAGE,
     api = globalThis.Translator,
-    limiteMs = LIMITE_PREPARO_MS,
+    limiteMs = SETUP_TIMEOUT_MS,
   } = {}
 ) {
   if (!api?.create) return null;
@@ -65,13 +65,13 @@ export async function tradutorNavegador(
 }
 
 /** Obtém o tradutor do navegador, se disponível para o idioma de origem. */
-export async function obterTradutor({ idioma, idiomaDestino = IDIOMA_TRADUCAO, api } = {}) {
+export async function getTranslator({ idioma, idiomaDestino = TRANSLATION_LANGUAGE, api } = {}) {
   if (base(idioma) === base(idiomaDestino)) return null;
-  return tradutorNavegador(idioma, { idiomaDestino, api });
+  return browserTranslator(idioma, { idiomaDestino, api });
 }
 
 /** Traduz parágrafos individualmente e preserva linhas em branco. */
-export async function traduzirTexto(texto, tradutor, { signal } = {}) {
+export async function translateText(texto, tradutor, { signal } = {}) {
   const linhas = String(texto).replace(/\r/g, '').split('\n');
   const indices = linhas.flatMap((linha, i) => (linha.trim() ? [i] : []));
   const traducoes = await tradutor.traduzirPartes(
@@ -84,6 +84,6 @@ export async function traduzirTexto(texto, tradutor, { signal } = {}) {
 }
 
 /** Traduz uma lista mantendo um resultado para cada item e a mesma ordem. */
-export function traduzirItens(itens, tradutor, { signal } = {}) {
+export function translateItems(itens, tradutor, { signal } = {}) {
   return tradutor.traduzirPartes(itens, { modo: 'itens', signal });
 }

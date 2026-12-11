@@ -3,38 +3,37 @@
  * cópia quebrada e no leve sozinho, confirmação com o resumo e a lista das perdas, registro
  * da quebra só para a cópia quebrada, recusa com a mensagem e textos nos oito idiomas.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterFflate: async () => fflate,
+  getFflate: async () => fflate,
 }));
 
-const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
-const { IDIOMAS_INTERFACE } = await import('../js/config.js');
-const { AVISOS_COPIA_QUEBRADA, MENSAGENS_CADERNO } = await import('../js/study/notebook.js');
-const { montarArquivosEpubCaderno, gerarEpubCaderno, ARQUIVO_COPIA_CADERNO } =
+const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
+const { UI_LANGUAGES } = await import('../js/config.js');
+const { BROKEN_COPY_NOTICES, NOTEBOOK_MESSAGES } = await import('../js/study/notebook.js');
+const { buildNotebookEpubFiles, generateNotebookEpub, NOTEBOOK_COPY_FILE } =
   await import('../js/epub/notebook.js');
-const { MENSAGENS_RECUPERACAO, PERDAS, PERDAS_SEMPRE } =
-  await import('../js/study/notebook-recovery.js');
-const { TEXTOS_RECUPERACAO, formatarTexto } = await import('../js/services/notebook-recovery.js');
+const { RECOVERY_MESSAGES, LOSSES, ALWAYS_LOST } = await import('../js/study/notebook-recovery.js');
+const { RECOVERY_TEXTS, formatText } = await import('../js/services/notebook-recovery.js');
 const { toast } = await import('../js/ui/toast.js');
-const { traduzir } = await import('../js/services/i18n.js');
-const { escolher: escolherDialogo } = await import('../js/ui/dialog.js');
-const { copiaCompletaEpub } = await import('./helpers/notebook-copy.js');
-const { cadernoCompleto } = await import('./helpers/notebook-recovery.js');
+const { translate } = await import('../js/services/i18n.js');
+const { choose: escolherDialogo } = await import('../js/ui/dialog.js');
+const { fullEpubCopy } = await import('./helpers/notebook-copy.js');
+const { fullNotebook } = await import('./helpers/notebook-recovery.js');
 
-const caderno = cadernoCompleto();
+const caderno = fullNotebook();
 
 describe('tela Revisar: refazer o JSON a partir das lições', () => {
   let raiz;
 
   async function epubQuebrado(nome = 'convertido.epub') {
-    const copia = await copiaCompletaEpub(caderno);
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { copia });
-    delete arquivos[ARQUIVO_COPIA_CADERNO];
+    const copia = await fullEpubCopy(caderno);
+    const { arquivos } = buildNotebookEpubFiles(caderno, { copia });
+    delete arquivos[NOTEBOOK_COPY_FILE];
     const bytes = fflate.zipSync(
       Object.fromEntries(
         Object.entries(arquivos).map(([c, v]) => [c, typeof v === 'string' ? fflate.strToU8(v) : v])
@@ -43,7 +42,7 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     return new File([bytes], nome, { type: 'application/epub+zip' });
   }
   const epubLeve = () =>
-    new File([gerarEpubCaderno(caderno, { zipSync: fflate.zipSync }).bytes], 'leve.epub', {
+    new File([generateNotebookEpub(caderno, { zipSync: fflate.zipSync }).bytes], 'leve.epub', {
       type: 'application/epub+zip',
     });
 
@@ -61,14 +60,14 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
   };
 
   beforeEach(() => {
-    _limparMateriaisAbertos();
+    _clearOpenMaterials();
     for (const tipo of ['info', 'sucesso', 'erro', 'aviso']) {
       vi.spyOn(toast, tipo).mockImplementation(() => {});
     }
     vi.spyOn(console, 'error').mockImplementation(() => {});
     raiz = document.createElement('div');
     document.body.append(raiz);
-    montarTela(new ReviewScreen(), raiz);
+    mountScreen(new ReviewScreen(), raiz);
   });
 
   afterEach(() => {
@@ -81,14 +80,14 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     escolher('#entradaEpub', [await epubQuebrado()]);
     await abertos();
     const botao = raiz.querySelector('[data-caderno-quebrado] [data-recuperar-caderno]');
-    expect(botao.textContent.trim()).toBe(TEXTOS_RECUPERACAO.botao);
+    expect(botao.textContent.trim()).toBe(RECOVERY_TEXTS.botao);
     botao.click();
     await dialogo();
     const caixa = document.querySelector('dialog');
-    expect(caixa.querySelector('.dialogo__titulo').textContent).toBe(TEXTOS_RECUPERACAO.titulo);
+    expect(caixa.querySelector('.dialogo__titulo').textContent).toBe(RECOVERY_TEXTS.titulo);
     expect(caixa.querySelector('.dialogo__mensagem').textContent).toBe(
-      formatarTexto(
-        TEXTOS_RECUPERACAO.resumo,
+      formatText(
+        RECOVERY_TEXTS.resumo,
         { licoes: 5, total: 5, itens: 10, dias: caderno.diasEstudo.length },
         'pt-BR'
       )
@@ -96,16 +95,16 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     const perdas = [...caixa.querySelectorAll('[data-perdas-recuperacao] li')].map((li) =>
       li.textContent.trim()
     );
-    expect(perdas).toEqual([...PERDAS_SEMPRE, PERDAS.paragrafosMarcados.replace('{n}', '3')]);
+    expect(perdas).toEqual([...ALWAYS_LOST, LOSSES.paragrafosMarcados.replace('{n}', '3')]);
     expect(caixa.querySelector('[data-perdas-recuperacao]').textContent).toContain(
-      TEXTOS_RECUPERACAO.perdas
+      RECOVERY_TEXTS.perdas
     );
 
     responder('sim');
-    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith(TEXTOS_RECUPERACAO.sucesso));
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith(RECOVERY_TEXTS.sucesso));
     expect(raiz.querySelector('[data-caderno-quebrado]')).toBeNull();
     expect(raiz.querySelector('[data-selo-recuperado]').textContent.trim()).toBe(
-      TEXTOS_RECUPERACAO.selo
+      RECOVERY_TEXTS.selo
     );
     // O Caderno refeito leva a quebra: o aviso reforçado aparece antes do download.
     expect(raiz.querySelectorAll('[data-aviso-copia-quebrada]').length).toBeGreaterThan(0);
@@ -119,7 +118,7 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     raiz.querySelector('[data-caderno-leve] [data-recuperar-caderno]').click();
     await dialogo();
     responder('sim');
-    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith(TEXTOS_RECUPERACAO.sucesso));
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith(RECOVERY_TEXTS.sucesso));
     expect(raiz.querySelector('[data-caderno-leve]')).toBeNull();
     expect(raiz.querySelector('[data-selo-recuperado]')).not.toBeNull();
     expect(raiz.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
@@ -147,7 +146,7 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     try {
       botao.click();
       await vi.waitFor(() =>
-        expect(toast.erro).toHaveBeenCalledWith(MENSAGENS_RECUPERACAO.naoReconhecido)
+        expect(toast.erro).toHaveBeenCalledWith(RECOVERY_MESSAGES.naoReconhecido)
       );
     } finally {
       File.prototype.arrayBuffer = original;
@@ -164,8 +163,8 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     await dialogo();
     responder('sim');
     await vi.waitFor(() => expect(raiz.querySelector('[data-selo-recuperado]')).not.toBeNull());
-    expect(AVISOS_COPIA_QUEBRADA).toBe(3);
-    expect(raiz.textContent).toContain(MENSAGENS_CADERNO.avisoCopiaQuebrada);
+    expect(BROKEN_COPY_NOTICES).toBe(3);
+    expect(raiz.textContent).toContain(NOTEBOOK_MESSAGES.avisoCopiaQuebrada);
   });
 });
 
@@ -185,15 +184,15 @@ test('o diálogo mostra o conteúdo extra abaixo da mensagem', async () => {
 
 test('os textos da recuperação estão nos oito idiomas, com os mesmos marcadores', () => {
   const textos = [
-    ...Object.values(MENSAGENS_RECUPERACAO),
-    ...PERDAS_SEMPRE,
-    ...Object.values(PERDAS),
-    ...Object.values(TEXTOS_RECUPERACAO),
+    ...Object.values(RECOVERY_MESSAGES),
+    ...ALWAYS_LOST,
+    ...Object.values(LOSSES),
+    ...Object.values(RECOVERY_TEXTS),
   ];
   const marcadores = (t) => (t.match(/\{\w+\}/g) || []).sort();
-  for (const idioma of Object.keys(IDIOMAS_INTERFACE).filter((i) => i !== 'pt-BR')) {
+  for (const idioma of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
     for (const texto of textos) {
-      const traduzido = traduzir(texto, idioma);
+      const traduzido = translate(texto, idioma);
       expect(traduzido, `${idioma}: ${texto}`).not.toBe(texto);
       expect(marcadores(traduzido), `${idioma}: ${texto}`).toEqual(marcadores(texto));
     }

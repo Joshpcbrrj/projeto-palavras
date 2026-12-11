@@ -2,36 +2,36 @@
  * Área de EPUB da tela "Revisar arquivo": separada da área de PDF, abre EPUBs do app
  * e de outras fontes com o mesmo resultado do PDF e exporta o EPUB combinado.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  confirmar: vi.fn(),
-  exportarPdfComBotao: vi.fn(),
-  exportarEpubComBotao: vi.fn(),
-  lerArquivo: vi.fn(),
+  confirmDialog: vi.fn(),
+  exportPdfFromButton: vi.fn(),
+  exportEpubFromButton: vi.fn(),
+  readFile: vi.fn(),
 }));
 
 vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterFflate: async () => fflate,
+  getFflate: async () => fflate,
 }));
 vi.mock('../js/pdf/importer.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  lerArquivo: mocks.lerArquivo,
+  readFile: mocks.readFile,
 }));
-vi.mock('../js/ui/dialog.js', () => ({ confirmar: mocks.confirmar }));
+vi.mock('../js/ui/dialog.js', () => ({ confirmDialog: mocks.confirmDialog }));
 vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  exportarPdfComBotao: mocks.exportarPdfComBotao,
-  exportarEpubComBotao: mocks.exportarEpubComBotao,
+  exportPdfFromButton: mocks.exportPdfFromButton,
+  exportEpubFromButton: mocks.exportEpubFromButton,
 }));
 
-const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
-const { definirNavegador } = await import('../js/core/nav.js');
-const { criarPacote, criarRevisao } = await import('../js/pdf/format.js');
-const { gerarEpub } = await import('../js/epub/exporter.js');
+const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
+const { setNavigator } = await import('../js/core/nav.js');
+const { createPackage, createReview } = await import('../js/pdf/format.js');
+const { generateEpub } = await import('../js/epub/exporter.js');
 const { toast } = await import('../js/ui/toast.js');
 
 let raiz;
@@ -39,7 +39,7 @@ let navegar;
 let tela;
 
 const arquivoEpub = (pacote, nome) =>
-  new File([gerarEpub(pacote, { zipSync: fflate.zipSync })], nome, {
+  new File([generateEpub(pacote, { zipSync: fflate.zipSync })], nome, {
     type: 'application/epub+zip',
   });
 
@@ -51,21 +51,21 @@ function escolher(seletor, arquivos) {
 
 beforeEach(() => {
   localStorage.clear();
-  _limparMateriaisAbertos();
-  mocks.confirmar.mockReset().mockResolvedValue(true);
-  mocks.exportarPdfComBotao.mockReset().mockResolvedValue(undefined);
-  mocks.exportarEpubComBotao.mockReset().mockResolvedValue(undefined);
-  mocks.lerArquivo.mockReset();
+  _clearOpenMaterials();
+  mocks.confirmDialog.mockReset().mockResolvedValue(true);
+  mocks.exportPdfFromButton.mockReset().mockResolvedValue(undefined);
+  mocks.exportEpubFromButton.mockReset().mockResolvedValue(undefined);
+  mocks.readFile.mockReset();
   vi.spyOn(toast, 'info').mockImplementation(() => {});
   vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
   vi.spyOn(toast, 'erro').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   navegar = vi.fn();
-  definirNavegador(navegar);
+  setNavigator(navegar);
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
   tela = new ReviewScreen();
-  montarTela(tela, raiz);
+  mountScreen(tela, raiz);
 });
 
 afterEach(() => {
@@ -85,20 +85,20 @@ describe('área de EPUB', () => {
   });
 
   test('reabre um EPUB do app com progresso e revisão, como o PDF', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       titulo: 'Vocabulário',
       idioma: 'en-US',
       itens: ['apple', 'pear'],
       contextos: ['I ate an apple.', ''],
       progresso: [{ revisadoEm: '2026-12-01', revisarEm: '2000-01-01', nivel: 'fraca' }, null],
-      revisao: criarRevisao({ etapa: 1, revisarEm: '2000-01-01' }),
+      revisao: createReview({ etapa: 1, revisarEm: '2000-01-01' }),
     });
     escolher('#entradaEpub', [arquivoEpub(pacote, 'vocabulario.epub')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
     expect(raiz.querySelector('.material__titulo').textContent).toBe('Vocabulário');
     expect(raiz.textContent).toContain('Para hoje nesta visita');
-    expect(mocks.lerArquivo).not.toHaveBeenCalled();
+    expect(mocks.readFile).not.toHaveBeenCalled();
 
     raiz.querySelector('[data-acao="fracas"]').click();
     expect(navegar).toHaveBeenCalledWith(
@@ -159,14 +159,14 @@ describe('área de EPUB', () => {
   });
 
   test('EPUB solto na área de PDF é encaminhado com uma mensagem clara', async () => {
-    const pacote = criarPacote({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
+    const pacote = createPackage({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
     escolher('#entradaArquivos', [arquivoEpub(pacote, 'aula.epub')]);
     await vi.waitFor(() =>
       expect(toast.erro).toHaveBeenCalledWith(
         '"aula.epub" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.'
       )
     );
-    expect(mocks.lerArquivo).not.toHaveBeenCalled();
+    expect(mocks.readFile).not.toHaveBeenCalled();
   });
 
   test('arrastar e soltar e o teclado também funcionam na área de EPUB', async () => {
@@ -179,7 +179,12 @@ describe('área de EPUB', () => {
     area.dispatchEvent(new Event('dragenter', { cancelable: true }));
     expect(area.classList).toContain('area-arquivos--ativa');
     const soltar = new Event('drop', { cancelable: true });
-    const pacote = criarPacote({ tipo: 'frases', titulo: 'Solta', idioma: 'en-US', itens: ['A.'] });
+    const pacote = createPackage({
+      tipo: 'frases',
+      titulo: 'Solta',
+      idioma: 'en-US',
+      itens: ['A.'],
+    });
     soltar.dataTransfer = { files: [arquivoEpub(pacote, 'solta.epub')] };
     area.dispatchEvent(soltar);
     expect(area.classList).not.toContain('area-arquivos--ativa');
@@ -188,7 +193,7 @@ describe('área de EPUB', () => {
 
   test('combina EPUBs e PDFs abertos e exporta um EPUB combinado sob confirmação', async () => {
     const dados = (id, itens) =>
-      criarPacote({ id, tipo: 'palavras', titulo: id, idioma: 'en-US', itens });
+      createPackage({ id, tipo: 'palavras', titulo: id, idioma: 'en-US', itens });
     escolher('#entradaEpub', [
       arquivoEpub(dados('um', ['apple', 'pear']), 'um.epub'),
       arquivoEpub(dados('dois', ['pear', 'plum']), 'dois.epub'),
@@ -198,16 +203,16 @@ describe('área de EPUB', () => {
     const botao = raiz.querySelector('[data-combinar-epub="palavras"][data-idioma="en-US"]');
     expect(botao.textContent.trim()).toBe('📚 Exportar EPUB combinado');
     botao.click();
-    await vi.waitFor(() => expect(mocks.exportarEpubComBotao).toHaveBeenCalledOnce());
-    expect(mocks.confirmar).toHaveBeenCalledWith({
+    await vi.waitFor(() => expect(mocks.exportEpubFromButton).toHaveBeenCalledOnce());
+    expect(mocks.confirmDialog).toHaveBeenCalledWith({
       titulo: 'Exportar EPUB combinado',
       mensagem: 'Gerar um único EPUB com 3 palavras de 2 arquivos?',
       confirmar: 'Gerar EPUB',
     });
-    const [botaoUsado, combinado, opcoes] = mocks.exportarEpubComBotao.mock.calls[0];
+    const [botaoUsado, combinado, opcoes] = mocks.exportEpubFromButton.mock.calls[0];
     expect(botaoUsado).toBe(botao);
     expect(combinado).toMatchObject({ tipo: 'palavras', itens: ['apple', 'pear', 'plum'] });
     expect(opcoes.conhecidas).toBeInstanceOf(Map);
-    expect(mocks.exportarPdfComBotao).not.toHaveBeenCalled();
+    expect(mocks.exportPdfFromButton).not.toHaveBeenCalled();
   });
 });

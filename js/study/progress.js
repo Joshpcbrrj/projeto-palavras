@@ -10,20 +10,20 @@
  * atual é recusado, sem migração.
  */
 
-import { APP, TIPOS } from '../config.js';
-import { carimboArquivo, slug } from '../core/utils.js';
-import { VERSAO_PACOTE, criarPacote, validarPacote } from '../pdf/format.js';
-import { dividirParaLeitura } from '../text/extract.js';
+import { APP, TYPES } from '../config.js';
+import { fileTimestamp, slug } from '../core/utils.js';
+import { PACKAGE_VERSION, createPackage, validatePackage } from '../pdf/format.js';
+import { splitForReading } from '../text/extract.js';
 
-export const FORMATO_PROGRESSO = 'progresso';
-export const VERSAO_PROGRESSO = 1;
+export const PROGRESS_FORMAT = 'progresso';
+export const PROGRESS_VERSION = 1;
 /** Limite do arquivo: 5 MB. Um progresso comum tem poucos kB. */
-export const TAMANHO_MAXIMO_PROGRESSO = 5 * 1024 * 1024;
-export const MAXIMO_PALAVRAS_CAPTURADAS = 1000;
+export const MAX_PROGRESS_SIZE = 5 * 1024 * 1024;
+export const MAX_CAPTURED_WORDS = 1000;
 const MAXIMO_TEXTO_CAPTURA = 500;
 const MARCACOES_ESCUTA = new Set(['entendi', 'revisar']);
 
-export const MENSAGENS_PROGRESSO = Object.freeze({
+export const PROGRESS_MESSAGES = Object.freeze({
   grande: 'O arquivo de progresso é grande demais (limite de 5 MB).',
   json: 'O arquivo não é um JSON válido.',
   outroArquivo: 'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.',
@@ -32,7 +32,7 @@ export const MENSAGENS_PROGRESSO = Object.freeze({
 });
 
 /** Erro de leitura com uma mensagem pronta para a pessoa. */
-export class ErroProgresso extends Error {
+export class ProgressError extends Error {
   constructor(mensagem) {
     super(mensagem);
     this.name = 'ErroProgresso';
@@ -40,15 +40,15 @@ export class ErroProgresso extends Error {
 }
 
 const falhar = (chave) => {
-  throw new ErroProgresso(MENSAGENS_PROGRESSO[chave]);
+  throw new ProgressError(PROGRESS_MESSAGES[chave]);
 };
 
 const ehObjeto = (valor) => Boolean(valor) && typeof valor === 'object' && !Array.isArray(valor);
 const ehIndice = (valor, total) => Number.isInteger(valor) && valor >= 0 && valor < total;
 
 /** Nome do arquivo: `progresso_<título>_<AAAA-MM-DD>_<HHhMM>.json`, como o do PDF. */
-export function nomeArquivoProgresso(pacote, data = new Date()) {
-  return `progresso_${slug(pacote.titulo, 30)}_${carimboArquivo(data)}.json`;
+export function progressFileName(pacote, data = new Date()) {
+  return `progresso_${slug(pacote.titulo, 30)}_${fileTimestamp(data)}.json`;
 }
 
 /**
@@ -58,13 +58,13 @@ export function nomeArquivoProgresso(pacote, data = new Date()) {
  * @param {object} [opcoes.sessao] estado da sessão (ver `docs/FORMATO-PROGRESSO.md`)
  * @param {Date} [opcoes.agora]
  */
-export function criarProgresso({ dados, sessao = {}, agora = new Date() }) {
-  const material = criarPacote(dados);
+export function createProgress({ dados, sessao = {}, agora = new Date() }) {
+  const material = createPackage(dados);
   if (!material) throw new Error('Não há material para salvar.');
   const progresso = {
     app: APP.id,
-    formato: FORMATO_PROGRESSO,
-    versao: VERSAO_PROGRESSO,
+    formato: PROGRESS_FORMAT,
+    versao: PROGRESS_VERSION,
     geradoEm: agora.toISOString(),
     material,
     sessao: validarSessao(limparIndefinidos(sessao), material),
@@ -73,7 +73,7 @@ export function criarProgresso({ dados, sessao = {}, agora = new Date() }) {
 }
 
 /** Serializa o progresso para download. */
-export function serializarProgresso(progresso) {
+export function serializeProgress(progresso) {
   return JSON.stringify(progresso, null, 2);
 }
 
@@ -88,9 +88,9 @@ function limparIndefinidos(objeto) {
  * @returns {{app: string, formato: string, versao: number, geradoEm: string, material: object, sessao: object}}
  * @throws {ErroProgresso}
  */
-export function lerProgresso(texto) {
+export function parseProgress(texto) {
   if (typeof texto !== 'string') falhar('corrompido');
-  if (new TextEncoder().encode(texto).length > TAMANHO_MAXIMO_PROGRESSO) falhar('grande');
+  if (new TextEncoder().encode(texto).length > MAX_PROGRESS_SIZE) falhar('grande');
 
   let dados;
   try {
@@ -98,10 +98,10 @@ export function lerProgresso(texto) {
   } catch {
     falhar('json');
   }
-  if (!ehObjeto(dados) || dados.app !== APP.id || dados.formato !== FORMATO_PROGRESSO) {
+  if (!ehObjeto(dados) || dados.app !== APP.id || dados.formato !== PROGRESS_FORMAT) {
     falhar('outroArquivo');
   }
-  if (dados.versao !== VERSAO_PROGRESSO) falhar('versao');
+  if (dados.versao !== PROGRESS_VERSION) falhar('versao');
   if (
     typeof dados.geradoEm !== 'string' ||
     Number.isNaN(Date.parse(dados.geradoEm)) ||
@@ -110,17 +110,17 @@ export function lerProgresso(texto) {
   ) {
     falhar('corrompido');
   }
-  if (dados.material.app !== APP.id || !Object.values(TIPOS).includes(dados.material.tipo)) {
+  if (dados.material.app !== APP.id || !Object.values(TYPES).includes(dados.material.tipo)) {
     falhar('corrompido');
   }
-  if (dados.material.versao !== VERSAO_PACOTE) falhar('versao');
-  const material = validarPacote(dados.material);
+  if (dados.material.versao !== PACKAGE_VERSION) falhar('versao');
+  const material = validatePackage(dados.material);
   if (!material) falhar('corrompido');
 
   return {
     app: APP.id,
-    formato: FORMATO_PROGRESSO,
-    versao: VERSAO_PROGRESSO,
+    formato: PROGRESS_FORMAT,
+    versao: PROGRESS_VERSION,
     geradoEm: dados.geradoEm,
     material,
     sessao: validarSessao(dados.sessao, material),
@@ -128,10 +128,10 @@ export function lerProgresso(texto) {
 }
 
 /** Lê um `File` escolhido pela pessoa, recusando arquivos grandes antes de abrir. */
-export async function lerArquivoProgresso(arquivo) {
+export async function readProgressFile(arquivo) {
   if (!arquivo || typeof arquivo.text !== 'function') falhar('corrompido');
-  if (arquivo.size > TAMANHO_MAXIMO_PROGRESSO) falhar('grande');
-  return lerProgresso(await arquivo.text());
+  if (arquivo.size > MAX_PROGRESS_SIZE) falhar('grande');
+  return parseProgress(await arquivo.text());
 }
 
 /**
@@ -141,7 +141,7 @@ export async function lerArquivoProgresso(arquivo) {
 function validarSessao(sessao, material) {
   // Quem chama já garante o objeto: `criarProgresso` limpa a sessão, e `lerProgresso`
   // recusa o arquivo cuja sessão não é objeto.
-  return material.tipo === TIPOS.TEXTO
+  return material.tipo === TYPES.TEXTO
     ? validarSessaoTexto(sessao, material)
     : validarSessaoItens(sessao, material);
 }
@@ -187,7 +187,7 @@ function validarSessaoItens(sessao, material) {
   }
   if (sessao.marcacoesEscuta !== undefined) {
     if (
-      material.tipo !== TIPOS.FRASES ||
+      material.tipo !== TYPES.FRASES ||
       !Array.isArray(sessao.marcacoesEscuta) ||
       !sessao.marcacoesEscuta.every(
         (registro) =>
@@ -209,7 +209,7 @@ function validarSessaoItens(sessao, material) {
 function validarSessaoTexto(sessao, material) {
   const resultado = {};
   if (sessao.trechoAtual !== undefined) {
-    const total = dividirParaLeitura(material.texto, { idioma: material.idioma }).length;
+    const total = splitForReading(material.texto, { idioma: material.idioma }).length;
     if (!ehIndice(sessao.trechoAtual, total)) falhar('corrompido');
     resultado.trechoAtual = sessao.trechoAtual;
   }
@@ -217,7 +217,7 @@ function validarSessaoTexto(sessao, material) {
     const capturas = sessao.palavrasCapturadas;
     if (
       !Array.isArray(capturas) ||
-      capturas.length > MAXIMO_PALAVRAS_CAPTURADAS ||
+      capturas.length > MAX_CAPTURED_WORDS ||
       !capturas.every(
         (captura) =>
           ehObjeto(captura) &&

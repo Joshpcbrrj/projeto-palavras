@@ -5,20 +5,20 @@ const mocks = vi.hoisted(() => {
     routerOptions: null,
     router: { navegar: vi.fn(), iniciar: vi.fn() },
     speaker: { desbloquear: vi.fn() },
-    vozes: { carregar: vi.fn() },
+    voices: { carregar: vi.fn() },
     toast: { info: vi.fn(), sucesso: vi.fn(), erro: vi.fn() },
-    criarRouter: vi.fn(),
-    definirNavegador: vi.fn(),
-    limparPersistenciaLegada: vi.fn(),
-    iniciarTema: vi.fn(),
-    iniciarIdiomaInterface: vi.fn(),
-    traduzir: vi.fn((texto) => texto),
+    createRouter: vi.fn(),
+    setNavigator: vi.fn(),
+    clearLegacyStorage: vi.fn(),
+    initTheme: vi.fn(),
+    initUiLanguage: vi.fn(),
+    translate: vi.fn((texto) => texto),
     MenuScreen: vi.fn(function () {}),
     StudyScreen: vi.fn(function () {}),
     TextScreen: vi.fn(function () {}),
     ReviewScreen: vi.fn(function () {}),
   };
-  estado.criarRouter.mockImplementation((opcoes) => {
+  estado.createRouter.mockImplementation((opcoes) => {
     estado.routerOptions = opcoes;
     return estado.router;
   });
@@ -27,29 +27,29 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('../js/config.js', () => ({
   APP: { nome: 'Aprendendo Palavras', versao: 'test-version' },
-  TIPOS: { PALAVRAS: 'palavras', FRASES: 'frases' },
+  TYPES: { PALAVRAS: 'palavras', FRASES: 'frases' },
 }));
 vi.mock('../js/core/nav.js', () => ({
-  ROTAS: { MENU: '', PALAVRAS: 'palavras', FRASES: 'frases', TEXTO: 'texto', REVISAR: 'revisar' },
-  definirNavegador: mocks.definirNavegador,
+  ROUTES: { MENU: '', PALAVRAS: 'palavras', FRASES: 'frases', TEXTO: 'texto', REVISAR: 'revisar' },
+  setNavigator: mocks.setNavigator,
 }));
-vi.mock('../js/core/router.js', () => ({ criarRouter: mocks.criarRouter }));
+vi.mock('../js/core/router.js', () => ({ createRouter: mocks.createRouter }));
 vi.mock('../js/audio/index.js', () => ({
   speaker: mocks.speaker,
-  vozes: mocks.vozes,
+  voices: mocks.voices,
 }));
 vi.mock('../js/screens/MenuScreen.js', () => ({ MenuScreen: mocks.MenuScreen }));
 vi.mock('../js/screens/StudyScreen.js', () => ({ StudyScreen: mocks.StudyScreen }));
 vi.mock('../js/screens/TextScreen.js', () => ({ TextScreen: mocks.TextScreen }));
 vi.mock('../js/screens/ReviewScreen.js', () => ({ ReviewScreen: mocks.ReviewScreen }));
-vi.mock('../js/ui/theme.js', () => ({ iniciarTema: mocks.iniciarTema }));
+vi.mock('../js/ui/theme.js', () => ({ initTheme: mocks.initTheme }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 vi.mock('../js/services/storage.js', () => ({
-  limparPersistenciaLegada: mocks.limparPersistenciaLegada,
+  clearLegacyStorage: mocks.clearLegacyStorage,
 }));
 vi.mock('../js/services/i18n.js', () => ({
-  iniciarIdiomaInterface: mocks.iniciarIdiomaInterface,
-  traduzir: mocks.traduzir,
+  initUiLanguage: mocks.initUiLanguage,
+  translate: mocks.translate,
 }));
 
 async function iniciarApp() {
@@ -64,16 +64,16 @@ beforeEach(() => {
     mocks.router.navegar,
     mocks.router.iniciar,
     mocks.speaker.desbloquear,
-    mocks.vozes.carregar,
+    mocks.voices.carregar,
     mocks.toast.info,
     mocks.toast.sucesso,
     mocks.toast.erro,
-    mocks.criarRouter,
-    mocks.definirNavegador,
-    mocks.limparPersistenciaLegada,
-    mocks.iniciarTema,
-    mocks.iniciarIdiomaInterface,
-    mocks.traduzir,
+    mocks.createRouter,
+    mocks.setNavigator,
+    mocks.clearLegacyStorage,
+    mocks.initTheme,
+    mocks.initUiLanguage,
+    mocks.translate,
     mocks.MenuScreen,
     mocks.StudyScreen,
     mocks.TextScreen,
@@ -82,7 +82,7 @@ beforeEach(() => {
     funcao.mockClear();
   }
   mocks.routerOptions = null;
-  mocks.criarRouter.mockImplementation((opcoes) => {
+  mocks.createRouter.mockImplementation((opcoes) => {
     mocks.routerOptions = opcoes;
     return mocks.router;
   });
@@ -113,14 +113,14 @@ describe('inicialização do aplicativo', () => {
   test('configura telas, navegação, versão e desbloqueia a fala por interação', async () => {
     await iniciarApp();
 
-    expect(mocks.limparPersistenciaLegada).toHaveBeenCalledOnce();
-    expect(mocks.iniciarTema).toHaveBeenCalledOnce();
-    expect(mocks.iniciarIdiomaInterface).toHaveBeenCalledOnce();
+    expect(mocks.clearLegacyStorage).toHaveBeenCalledOnce();
+    expect(mocks.initTheme).toHaveBeenCalledOnce();
+    expect(mocks.initUiLanguage).toHaveBeenCalledOnce();
     expect(document.getElementById('versaoApp').textContent).toBe('vtest-version');
     expect(document.documentElement.dataset.appPronto).toBe('1');
-    expect(mocks.vozes.carregar).toHaveBeenCalledOnce();
+    expect(mocks.voices.carregar).toHaveBeenCalledOnce();
     expect(mocks.router.iniciar).toHaveBeenCalledOnce();
-    expect(mocks.definirNavegador).toHaveBeenCalledWith(mocks.router.navegar);
+    expect(mocks.setNavigator).toHaveBeenCalledWith(mocks.router.navegar);
 
     const parametros = { material: { id: 'm1' } };
     const rotas = mocks.routerOptions.rotas;

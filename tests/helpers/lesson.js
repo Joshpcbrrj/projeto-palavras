@@ -2,7 +2,7 @@
  * "Lição" no lugar de "Sessão" nos textos do Caderno (Decisão 10): a palavra antiga de
  * cada idioma, que não pode aparecer, e o cabeçalho esperado da primeira lição.
  */
-export const PALAVRA_ANTIGA = {
+export const OLD_WORD = {
   'pt-BR': /sess(ão|ões)/i,
   'en-US': /session/i,
   'es-ES': /sesi(ón|ones)/i,
@@ -13,7 +13,7 @@ export const PALAVRA_ANTIGA = {
   'it-IT': /session/i,
 };
 
-export const CABECALHO_LICAO_1 = {
+export const LESSON_1_HEADER = {
   'pt-BR': 'LIÇÃO 1',
   'en-US': 'LESSON 1',
   'es-ES': 'LECCIÓN 1',

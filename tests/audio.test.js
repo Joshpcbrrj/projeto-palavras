@@ -1,28 +1,28 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   VoiceManager,
-  idiomaBase,
-  normalizarIdioma,
-  pontuarVoz,
-  vozDeAltaQualidade,
+  baseLanguage,
+  normalizeLanguage,
+  scoreVoice,
+  isHighQualityVoice,
 } from '../js/audio/voices.js';
-import { Speaker, estimarDuracaoMs } from '../js/audio/speaker.js';
-import { calcularPausaShadowingMs, ESTADOS_LEITOR, TextReader } from '../js/audio/reader.js';
-import { FakeUtterance, criarSynthFalso, voz } from './helpers/fakeSpeech.js';
+import { Speaker, estimateDurationMs } from '../js/audio/speaker.js';
+import { shadowingPauseMs, READER_STATES, TextReader } from '../js/audio/reader.js';
+import { FakeUtterance, createFakeSynth, voice } from './helpers/fakeSpeech.js';
 
 describe('VoiceManager', () => {
   const vozes = [
-    voz('Microsoft David - English (United States)', 'en-US'),
-    voz('Microsoft Aria Online (Natural) - English (United States)', 'en-US', {
+    voice('Microsoft David - English (United States)', 'en-US'),
+    voice('Microsoft Aria Online (Natural) - English (United States)', 'en-US', {
       localService: false,
     }),
-    voz('Google UK English Female', 'en-GB'),
-    voz('Zarvox', 'en-US'),
-    voz('Luciana', 'pt_BR'),
+    voice('Google UK English Female', 'en-GB'),
+    voice('Zarvox', 'en-US'),
+    voice('Luciana', 'pt_BR'),
   ];
 
   test('prefere vozes naturais e do idioma exato', () => {
-    const vm = new VoiceManager({ synth: criarSynthFalso({ vozes }) });
+    const vm = new VoiceManager({ synth: createFakeSynth({ vozes }) });
     const lista = vm.listar('en-US').map((v) => v.name);
     expect(lista[0]).toContain('Aria Online (Natural)');
     expect(lista.at(-1)).toBe('Zarvox'); // vozes "novidade" do macOS vão para o fim
@@ -30,24 +30,24 @@ describe('VoiceManager', () => {
   });
 
   test('entende códigos no formato do Android (pt_BR)', () => {
-    const vm = new VoiceManager({ synth: criarSynthFalso({ vozes }) });
+    const vm = new VoiceManager({ synth: createFakeSynth({ vozes }) });
     expect(vm.escolher('pt-BR').name).toBe('Luciana');
-    expect(normalizarIdioma('pt_BR')).toBe('pt-br');
-    expect(pontuarVoz(vozes[0], 'ja-JP')).toBe(-1);
-    expect(normalizarIdioma(null)).toBe('');
-    expect(idiomaBase('pt_BR')).toBe('pt');
+    expect(normalizeLanguage('pt_BR')).toBe('pt-br');
+    expect(scoreVoice(vozes[0], 'ja-JP')).toBe(-1);
+    expect(normalizeLanguage(null)).toBe('');
+    expect(baseLanguage('pt_BR')).toBe('pt');
   });
 
   test('ordena vozes equivalentes por nome e reconhece indicadores de qualidade', () => {
     const vm = new VoiceManager({
-      synth: criarSynthFalso({
-        vozes: [voz('Equal Z', 'en-US'), voz('Equal A', 'en-US')],
+      synth: createFakeSynth({
+        vozes: [voice('Equal Z', 'en-US'), voice('Equal A', 'en-US')],
       }),
     });
     expect(vm.listar('en-US').map((v) => v.name)).toEqual(['Equal A', 'Equal Z']);
-    expect(vozDeAltaQualidade(voz('Natural Voice', 'en-US'))).toBe(true);
-    expect(vozDeAltaQualidade({})).toBe(false);
-    expect(pontuarVoz(voz('Compact Voice', 'en-US'), 'en-US')).toBe(91);
+    expect(isHighQualityVoice(voice('Natural Voice', 'en-US'))).toBe(true);
+    expect(isHighQualityVoice({})).toBe(false);
+    expect(scoreVoice(voice('Compact Voice', 'en-US'), 'en-US')).toBe(91);
   });
 
   test('respeita a voz escolhida pelo usuário', () => {
@@ -56,13 +56,13 @@ describe('VoiceManager', () => {
       getVoz: (i) => prefs.mapa[i],
       setVoz: (i, uri) => (prefs.mapa[i] = uri),
     };
-    const vm = new VoiceManager({ synth: criarSynthFalso({ vozes }), preferencias: prefs });
+    const vm = new VoiceManager({ synth: createFakeSynth({ vozes }), preferencias: prefs });
     vm.definirPreferida('en-US', vozes[0].voiceURI);
     expect(vm.escolher('en-US').name).toBe(vozes[0].name);
   });
 
   test('aguarda as vozes carregarem de forma assíncrona', async () => {
-    const synth = criarSynthFalso({ vozes: [] });
+    const synth = createFakeSynth({ vozes: [] });
     const vm = new VoiceManager({ synth });
     const promessa = vm.carregar(1000);
     setTimeout(() => synth.definirVozes(vozes), 10);
@@ -103,7 +103,7 @@ describe('VoiceManager', () => {
 
 describe('Speaker', () => {
   test('fala com idioma, velocidade e a melhor voz', async () => {
-    const synth = criarSynthFalso({ vozes: [voz('Aria Natural', 'en-US')] });
+    const synth = createFakeSynth({ vozes: [voice('Aria Natural', 'en-US')] });
     const vm = new VoiceManager({ synth });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance, vozes: vm });
     await expect(speaker.falar('hello', { idioma: 'en-US', velocidade: 0.8 })).resolves.toBe(true);
@@ -114,7 +114,7 @@ describe('Speaker', () => {
   });
 
   test('não deixa o navegador escolher silenciosamente uma voz de outro idioma', async () => {
-    const synth = criarSynthFalso({ vozes: [voz('Aria Natural', 'en-US')] });
+    const synth = createFakeSynth({ vozes: [voice('Aria Natural', 'en-US')] });
     const vm = new VoiceManager({ synth });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance, vozes: vm });
     await expect(speaker.falar('bonjour', { idioma: 'fr-FR' })).resolves.toBe(false);
@@ -122,7 +122,7 @@ describe('Speaker', () => {
   });
 
   test('cancelar via AbortSignal interrompe a fala', async () => {
-    const synth = criarSynthFalso({ duracaoMs: 5000 });
+    const synth = createFakeSynth({ duracaoMs: 5000 });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
     const controle = new AbortController();
     const promessa = speaker.falar('texto longo', { signal: controle.signal });
@@ -133,7 +133,7 @@ describe('Speaker', () => {
   });
 
   test('uma nova fala cancela a anterior', async () => {
-    const synth = criarSynthFalso({ duracaoMs: 30 });
+    const synth = createFakeSynth({ duracaoMs: 30 });
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
     const primeira = speaker.falar('um');
     await new Promise((r) => setTimeout(r, 5));
@@ -145,12 +145,12 @@ describe('Speaker', () => {
   test('retorna false sem síntese ou sem texto', async () => {
     expect(await new Speaker({ synth: undefined, Utterance: undefined }).falar('oi')).toBe(false);
     expect(
-      await new Speaker({ synth: criarSynthFalso(), Utterance: FakeUtterance }).falar('  ')
+      await new Speaker({ synth: createFakeSynth(), Utterance: FakeUtterance }).falar('  ')
     ).toBe(false);
   });
 
   test('desbloqueia a síntese uma única vez e expõe o estado de fala', () => {
-    const synth = criarSynthFalso();
+    const synth = createFakeSynth();
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
 
     expect(speaker.falando).toBe(false);
@@ -183,15 +183,17 @@ describe('Speaker', () => {
   });
 
   test('tempo-limite de segurança cresce com o texto e diminui com a velocidade', () => {
-    expect(estimarDuracaoMs('a'.repeat(140), 1)).toBeGreaterThan(
-      estimarDuracaoMs('a'.repeat(14), 1)
+    expect(estimateDurationMs('a'.repeat(140), 1)).toBeGreaterThan(
+      estimateDurationMs('a'.repeat(14), 1)
     );
-    expect(estimarDuracaoMs('a'.repeat(140), 2)).toBeLessThan(estimarDuracaoMs('a'.repeat(140), 1));
-    expect(estimarDuracaoMs('', 0)).toBe(4000);
+    expect(estimateDurationMs('a'.repeat(140), 2)).toBeLessThan(
+      estimateDurationMs('a'.repeat(140), 1)
+    );
+    expect(estimateDurationMs('', 0)).toBe(4000);
   });
 
   test('retorna sem falar se o sinal já foi cancelado ou cancela durante o carregamento', async () => {
-    const synth = criarSynthFalso();
+    const synth = createFakeSynth();
     const controle = new AbortController();
     const vm = { carregar: vi.fn(async () => controle.abort()) };
     const speaker = new Speaker({ synth, Utterance: FakeUtterance, vozes: vm });
@@ -215,7 +217,7 @@ describe('Speaker', () => {
   });
 
   test('cancela antes de falar se o sinal for abortado durante a espera do navegador', async () => {
-    const synth = criarSynthFalso();
+    const synth = createFakeSynth();
     synth.speaking = true;
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
     const controle = new AbortController();
@@ -228,7 +230,7 @@ describe('Speaker', () => {
   });
 
   test('retoma a síntese quando o navegador está pausado', async () => {
-    const synth = criarSynthFalso();
+    const synth = createFakeSynth();
     synth.paused = true;
     const retomar = vi.spyOn(synth, 'resume');
     const speaker = new Speaker({ synth, Utterance: FakeUtterance });
@@ -244,7 +246,7 @@ describe('TextReader', () => {
   let synth;
   let speaker;
   beforeEach(() => {
-    synth = criarSynthFalso({ duracaoMs: 15 });
+    synth = createFakeSynth({ duracaoMs: 15 });
     speaker = new Speaker({ synth, Utterance: FakeUtterance });
   });
   afterEach(() => vi.useRealTimers());
@@ -253,13 +255,11 @@ describe('TextReader', () => {
     vi.waitFor(() => expect(leitor.estado).toBe(estado), { timeout: 2000, interval: 5 });
 
   test('calcula uma pausa de shadowing proporcional à duração estimada da frase', () => {
-    expect(calcularPausaShadowingMs('Hi.')).toBe(800);
-    expect(calcularPausaShadowingMs('A long sentence '.repeat(5), 0.7)).toBeGreaterThan(8000);
-    expect(calcularPausaShadowingMs(null, 0)).toBe(800);
+    expect(shadowingPauseMs('Hi.')).toBe(800);
+    expect(shadowingPauseMs('A long sentence '.repeat(5), 0.7)).toBeGreaterThan(8000);
+    expect(shadowingPauseMs(null, 0)).toBe(800);
     const textoLongo = 'A long sentence '.repeat(5);
-    expect(calcularPausaShadowingMs(textoLongo, 'inválido')).toBe(
-      calcularPausaShadowingMs(textoLongo)
-    );
+    expect(shadowingPauseMs(textoLongo, 'inválido')).toBe(shadowingPauseMs(textoLongo));
   });
 
   test('lê todas as frases em ordem e conclui', async () => {
@@ -267,7 +267,7 @@ describe('TextReader', () => {
     const leitor = new TextReader(speaker, { aoMudar: (i) => mudancas.push(i) });
     leitor.carregar('Um. Dois! Três?');
     leitor.tocar();
-    await aguardarEstado(leitor, ESTADOS_LEITOR.CONCLUIDO);
+    await aguardarEstado(leitor, READER_STATES.CONCLUIDO);
     expect(synth.falas.map((u) => u.text)).toEqual(['Um.', 'Dois!', 'Três?']);
     expect(mudancas.at(-1)).toMatchObject({ estado: 'concluido', total: 3 });
   });
@@ -341,7 +341,7 @@ describe('TextReader', () => {
 
     expect(velocidades).toEqual([0.7, 1, 1.3]);
     expect(leitor.velocidade).toBe(0.9);
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
+    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
   });
 
   test('aguarda a pausa configurada e aceita lista de velocidades vazia', async () => {
@@ -355,9 +355,9 @@ describe('TextReader', () => {
     await leitura;
 
     expect(manual.falar).toHaveBeenCalledTimes(2);
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
     await leitor.tocarEscada(0, []);
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
   });
 
   test('aplica a pausa de shadowing entre frases', async () => {
@@ -372,7 +372,7 @@ describe('TextReader', () => {
     await leitura;
 
     expect(manual.falar).toHaveBeenCalledOnce();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
   });
 
   test('cancelar durante a pausa evita avançar para a próxima frase', async () => {
@@ -388,7 +388,7 @@ describe('TextReader', () => {
     await leitura;
 
     expect(manual.falar).toHaveBeenCalledOnce();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+    expect(leitor.estado).toBe(READER_STATES.PARADO);
   });
 
   test('para a escada antes de iniciar se não houver trechos', async () => {
@@ -411,11 +411,11 @@ describe('TextReader', () => {
     const escada = leitor.tocarEscada();
     leitor.parar();
     await escada;
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+    expect(leitor.estado).toBe(READER_STATES.PARADO);
 
     leitor.speaker.falar = vi.fn().mockResolvedValue(false);
     await leitor.tocarEscada();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.ERRO);
+    expect(leitor.estado).toBe(READER_STATES.ERRO);
   });
 
   test('mantém a frase atual ao repetir e aceita navegação depois da conclusão', async () => {
@@ -436,15 +436,15 @@ describe('TextReader', () => {
     leitor.repetirTrecho = false;
     leitor.carregar('Only one.');
     await leitor.tocar();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
     leitor.irPara(0);
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
+    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
   });
 
   test('pausar fora de reprodução não altera o estado', () => {
     const leitor = new TextReader(speaker);
     leitor.pausar();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+    expect(leitor.estado).toBe(READER_STATES.PARADO);
   });
 
   test('pausar e retomar continua da mesma frase', async () => {
@@ -473,13 +473,13 @@ describe('TextReader', () => {
     expect(falados).toEqual(['Um.', 'Dois.']);
 
     leitor.pausar();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
+    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
     pendentes.length = 0;
     leitor.retomar();
     expect(falados).toEqual(['Um.', 'Dois.', 'Dois.']); // recomeça a frase interrompida
     await terminarFala();
     await terminarFala();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.CONCLUIDO);
+    expect(leitor.estado).toBe(READER_STATES.CONCLUIDO);
     expect(falados.at(-1)).toBe('Três.');
   });
 
@@ -507,7 +507,7 @@ describe('TextReader', () => {
     leitor.tocar();
     leitor.irPara(2);
 
-    await aguardarEstado(leitor, ESTADOS_LEITOR.CONCLUIDO);
+    await aguardarEstado(leitor, READER_STATES.CONCLUIDO);
     expect(falados).toContain('Three.');
     expect(leitor.indice).toBe(2);
   });
@@ -527,7 +527,7 @@ describe('TextReader', () => {
     const leitor = new TextReader(quebrado);
     leitor.carregar('A. B. C. D.');
     await leitor.tocar();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.ERRO);
+    expect(leitor.estado).toBe(READER_STATES.ERRO);
   });
 
   test('ignora comandos sem trechos e limita a navegação ao intervalo válido', () => {
@@ -536,7 +536,7 @@ describe('TextReader', () => {
     leitor.tocar();
     leitor.proximo();
     leitor.anterior();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+    expect(leitor.estado).toBe(READER_STATES.PARADO);
 
     leitor.carregar('Um. Dois.');
     leitor.irPara(-3);
@@ -570,15 +570,15 @@ describe('TextReader', () => {
     leitor.setIdioma('fr-FR');
     expect(chamadas.at(-1).opcoes.idioma).toBe('fr-FR');
     leitor.parar();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PARADO);
+    expect(leitor.estado).toBe(READER_STATES.PARADO);
 
     const rapido = new TextReader(speaker);
     rapido.carregar('Done.');
     rapido.tocar();
-    await aguardarEstado(rapido, ESTADOS_LEITOR.CONCLUIDO);
+    await aguardarEstado(rapido, READER_STATES.CONCLUIDO);
     rapido.retomar();
-    expect(rapido.estado).toBe(ESTADOS_LEITOR.TOCANDO);
-    await aguardarEstado(rapido, ESTADOS_LEITOR.CONCLUIDO);
+    expect(rapido.estado).toBe(READER_STATES.TOCANDO);
+    await aguardarEstado(rapido, READER_STATES.CONCLUIDO);
   });
 });
 
@@ -608,7 +608,7 @@ describe('leitor de texto: comandos avulsos', () => {
     leitor.reiniciar();
     await vi.waitFor(() => expect(chamadas.at(-1)).toBe('Um.'));
     leitor.alternar();
-    expect(leitor.estado).toBe(ESTADOS_LEITOR.PAUSADO);
+    expect(leitor.estado).toBe(READER_STATES.PAUSADO);
     leitor.reiniciar();
     expect(leitor.indice).toBe(0);
 
@@ -623,11 +623,11 @@ describe('vozes: desempates e preferências', () => {
   test('prefere a voz padrão do sistema, aceita vozes sem nome e ignora preferências apagadas', () => {
     const semNome = { lang: 'en-US', voiceURI: 'sem-nome' };
     const padrao = { lang: 'en-US', name: 'Sistema', voiceURI: 'padrao', default: true };
-    expect(pontuarVoz(padrao, 'en-US')).toBeGreaterThan(pontuarVoz(semNome, 'en-US'));
+    expect(scoreVoice(padrao, 'en-US')).toBeGreaterThan(scoreVoice(semNome, 'en-US'));
 
     const guardadas = {};
     const vm = new VoiceManager({
-      synth: criarSynthFalso({ vozes: [semNome, padrao] }),
+      synth: createFakeSynth({ vozes: [semNome, padrao] }),
       preferencias: {
         getVoz: (idioma) => guardadas[idioma],
         setVoz: (idioma, uri) => (guardadas[idioma] = uri),

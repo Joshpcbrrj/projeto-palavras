@@ -35,7 +35,7 @@ function quebrarLinhas(ctx, texto, larguraMax) {
  * @returns {null | ((texto: string, opcoes: object) => {imagem: string, larguraMm: number,
  *   larguraTextoMm: number, alturaMm: number})}
  */
-export function criarRasterizador() {
+export function createRasterizer() {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext?.('2d');

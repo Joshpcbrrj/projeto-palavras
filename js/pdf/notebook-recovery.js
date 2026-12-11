@@ -15,27 +15,27 @@
  * então um PDF passado por "imprimir como PDF", com outra escala ou margem, continua legível.
  */
 
-import { APP, IDIOMAS_INTERFACE, TIPOS } from '../config.js';
-import { dataISO, lerData, somarDias } from '../core/utils.js';
-import { MARCA_ESTUDO } from '../study/notebook-content.js';
-import { lerIdentificacaoVisivel } from '../study/notebook-copy.js';
+import { APP, UI_LANGUAGES, TYPES } from '../config.js';
+import { isoDate, parseDate, addDays } from '../core/utils.js';
+import { STUDY_MARK } from '../study/notebook-content.js';
+import { readVisibleIdentification } from '../study/notebook-copy.js';
 import {
-  ErroRecuperacao,
-  INTERFACES_SEM_RECUPERACAO_PDF,
-  PERDAS,
-  detectarIdiomaInterface,
-  idiomaBasePeloNome,
-  idiomaPeloNome,
-  lerDataLocal,
-  lerDetalhesItem,
-  lerEtiquetaLicao,
-  lerFonte,
-  montarCadernoRecuperado,
-  normalizar,
-  rotulosRecuperacao,
-  valorRotulado,
+  RecoveryError,
+  UI_LANGUAGES_WITHOUT_PDF_RECOVERY,
+  LOSSES,
+  detectUiLanguage,
+  baseLanguageByName,
+  languageByName,
+  parseLocalDate,
+  readItemDetails,
+  readLessonTag,
+  readSource,
+  buildRecoveredNotebook,
+  normalize,
+  recoveryLabels,
+  labeledValue,
 } from '../study/notebook-recovery.js';
-import { obterPdfJs } from './libs.js';
+import { getPdfJs } from './libs.js';
 
 const MM_POR_PT = 25.4 / 72;
 const MARGEM = 18;
@@ -105,7 +105,7 @@ function linhasDaPagina(itens, tolerancia) {
       x: itensLinha[0].x,
       tamanho: Math.max(...itensLinha.map((i) => i.tamanho)),
       itens: itensLinha,
-      texto: normalizar(itensLinha.map((i) => i.str).join(' ')),
+      texto: normalize(itensLinha.map((i) => i.str).join(' ')),
     };
   });
 }
@@ -118,7 +118,7 @@ function linhasDaPagina(itens, tolerancia) {
 function calibrar(paginas, rotulos) {
   for (const pagina of paginas) {
     for (const linha of linhasDaPagina(pagina.itens, 2)) {
-      if (lerEtiquetaLicao(linha.texto, rotulos)) {
+      if (readLessonTag(linha.texto, rotulos)) {
         const escala = linha.tamanho / TAM.etiqueta;
         return { escala, deslocamento: linha.x - (MARGEM / MM_POR_PT) * escala };
       }
@@ -157,14 +157,14 @@ function semRodape(pagina) {
 }
 
 /** Junta linhas quebradas pelo PDF num só texto. */
-const juntar = (linhas) => normalizar(linhas.map((l) => l.texto).join(' '));
+const juntar = (linhas) => normalize(linhas.map((l) => l.texto).join(' '));
 
 /** Consome as linhas de um texto conhecido que o PDF quebrou (legenda, descrição). */
 function consumirTexto(linhas, indice, alvo) {
   let acumulado = '';
   let i = indice;
   while (i < linhas.length) {
-    const proximo = normalizar(`${acumulado} ${linhas[i].texto}`);
+    const proximo = normalize(`${acumulado} ${linhas[i].texto}`);
     if (!alvo.startsWith(proximo)) break;
     acumulado = proximo;
     i++;
@@ -187,7 +187,7 @@ function itensAncorados(linhas, { ehAncora, ehTexto, ehDetalhe }) {
           itens: resto,
           x: resto[0].x,
           tamanho: Math.max(...resto.map((i) => i.tamanho)),
-          texto: normalizar(resto.map((i) => i.str).join(' ')),
+          texto: normalize(resto.map((i) => i.str).join(' ')),
         };
         if (ehTexto(parte)) itens.at(-1).texto.push(parte);
         else if (ehDetalhe(parte)) itens.at(-1).detalhes.push(parte);
@@ -220,7 +220,7 @@ function itensDaGrade(linhas) {
   }
   return celulas
     .sort((a, b) => a.numero - b.numero)
-    .map((celula) => normalizar(celula.partes.join(' ')));
+    .map((celula) => normalize(celula.partes.join(' ')));
 }
 
 /** Há células da grade nas colunas 2 e 3 (palavras sem detalhes). */
@@ -244,7 +244,7 @@ function lerPalavras(linhas, r) {
     texto: juntar(item.texto),
     detalhes: item.detalhes.map((l) => l.texto),
     lerDetalhes: () =>
-      lerDetalhesItem(
+      readItemDetails(
         item.detalhes.map((l) => l.texto),
         r
       ),
@@ -305,7 +305,7 @@ function lerAlinhado(linhas, r) {
   let atual = null;
   let revisar = false;
   for (const linha of linhas) {
-    const rotulos = linha.itens.map((i) => normalizar(i.str));
+    const rotulos = linha.itens.map((i) => normalize(i.str));
     if (rotulos.includes(r.original) && perto(linha.tamanho, TAM.rotuloPar, 0.6)) {
       atual = { original: [], traducao: [], revisar };
       pares.push(atual);
@@ -321,8 +321,8 @@ function lerAlinhado(linhas, r) {
       (item.x < meio ? atual.original : atual.traducao).push(item.str);
   }
   return pares.map((par) => ({
-    original: normalizar(par.original.join(' ')),
-    traducao: normalizar(par.traducao.join(' ')),
+    original: normalize(par.original.join(' ')),
+    traducao: normalize(par.traducao.join(' ')),
     revisar: par.revisar,
   }));
 }
@@ -331,7 +331,7 @@ function lerAlinhado(linhas, r) {
 const ehAlinhado = (linhas, r) =>
   linhas.some(
     (l) =>
-      perto(l.tamanho, TAM.rotuloPar, 0.6) && l.itens.some((i) => normalizar(i.str) === r.original)
+      perto(l.tamanho, TAM.rotuloPar, 0.6) && l.itens.some((i) => normalize(i.str) === r.original)
   );
 
 /** Cabeçalho da lição: título e a faixa "Criado em · Revisar em · Etapa · Intervalo". */
@@ -347,7 +347,7 @@ function lerCabecalho(linhas, r, licao) {
       const colunas = ['', '', '', ''];
       for (const item of linha.itens) {
         const col = Math.min(3, Math.max(0, Math.floor((item.x - MARGEM) / 43.5)));
-        colunas[col] = normalizar(`${colunas[col]} ${item.str}`);
+        colunas[col] = normalize(`${colunas[col]} ${item.str}`);
       }
       return colunas;
     };
@@ -355,17 +355,17 @@ function lerCabecalho(linhas, r, licao) {
     const conteudo = porColuna(valores);
     nomes.forEach((nome, col) => {
       if (nome === r.campos.criadoEm.toUpperCase())
-        licao.dataCriacao = lerDataLocal(conteudo[col], r.idioma);
+        licao.dataCriacao = parseLocalDate(conteudo[col], r.idioma);
       else if (nome === r.campos.revisarEm.toUpperCase())
-        licao.dataRevisao = lerDataLocal(conteudo[col], r.idioma);
+        licao.dataRevisao = parseLocalDate(conteudo[col], r.idioma);
       else if (nome === r.campos.etapa.toUpperCase()) licao.etapa = conteudo[col];
     });
   }
   // Variante da lição, logo abaixo da faixa: "Idioma: Inglês (Reino Unido)" (Decisão 22).
   // Os PDFs da versão 3.22 não têm essa linha: a variante vem da detecção do texto.
-  const idioma = valorRotulado(linhas[i]?.texto, r.campos.idioma);
+  const idioma = labeledValue(linhas[i]?.texto, r.campos.idioma);
   if (idioma !== null) {
-    licao.idiomaOrigem = idiomaPeloNome(idioma, r);
+    licao.idiomaOrigem = languageByName(idioma, r);
     i++;
   }
   return i;
@@ -389,7 +389,7 @@ function secoesDaLicao(linhas, r) {
       const traducao = linha.texto.match(regexTraducao);
       if (traducao) {
         destino = secoes.traducao = [];
-        secoes.idiomaTraducao = idiomaPeloNome(traducao[1], r);
+        secoes.idiomaTraducao = languageByName(traducao[1], r);
         for (const descricao of r.descricoesTraducao) {
           const fim = consumirTexto(linhas, i + 1, descricao);
           if (fim > i + 1) {
@@ -402,7 +402,7 @@ function secoesDaLicao(linhas, r) {
     }
     if (
       perto(linha.tamanho, TAM.fonte, 0.3) &&
-      valorRotulado(linha.texto, r.campos.fonte) !== null
+      labeledValue(linha.texto, r.campos.fonte) !== null
     ) {
       secoes.fonte.push(linha);
       while (linhas[i + 1] && perto(linhas[i + 1].tamanho, TAM.fonte, 0.3))
@@ -449,12 +449,12 @@ function lerLicao(etiqueta, linhas, r) {
     ? 'naoLida'
     : 'imagem';
   if (secoes.fonte.length)
-    licao.fonte = lerFonte(
+    licao.fonte = readSource(
       secoes.fonte.map((l) => l.texto),
       r
     );
 
-  if (licao.modo === TIPOS.TEXTO) {
+  if (licao.modo === TYPES.TEXTO) {
     if (ehAlinhado(secoes.conteudo, r)) licao.alinhado = lerAlinhado(secoes.conteudo, r);
     else licao.blocos = lerBlocosTexto(secoes.conteudo, r);
     if (secoes.traducao) {
@@ -469,10 +469,10 @@ function lerLicao(etiqueta, linhas, r) {
   }
 
   const lidos =
-    licao.modo === TIPOS.PALAVRAS ? lerPalavras(secoes.conteudo, r) : lerFrases(secoes.conteudo);
+    licao.modo === TYPES.PALAVRAS ? lerPalavras(secoes.conteudo, r) : lerFrases(secoes.conteudo);
   licao.itens = lidos
     .filter((item) => item.texto)
-    .map((item) => ({ texto: item.texto, ...lerDetalhesItem(item.detalhes, r) }));
+    .map((item) => ({ texto: item.texto, ...readItemDetails(item.detalhes, r) }));
   licao.itensPerdidos = lidos.length - licao.itens.length;
   if (!licao.itens.length) licao.perdida = perda;
   if (secoes.favoritos) {
@@ -484,7 +484,7 @@ function lerLicao(etiqueta, linhas, r) {
   }
   if (secoes.traducao) {
     const traduzidos =
-      licao.modo === TIPOS.PALAVRAS
+      licao.modo === TYPES.PALAVRAS
         ? lerPalavras(secoes.traducao, r).map((i) => i.texto)
         : lerFrases(secoes.traducao).map((i) => i.texto);
     // A tradução só vale item a item: com itens perdidos, não dá para alinhar.
@@ -502,7 +502,7 @@ function lerCalendario(linhas, r) {
   let inicio = null;
   for (const linha of linhas) {
     const periodo = linha.texto.match(r.periodo);
-    if (periodo) inicio = lerDataLocal(periodo[1], r.idioma);
+    if (periodo) inicio = parseLocalDate(periodo[1], r.idioma);
   }
   if (!inicio) return [];
   const itens = linhas.flatMap((l) => l.itens);
@@ -510,9 +510,9 @@ function lerCalendario(linhas, r) {
     (i) => /^\d{1,2}$/.test(i.str.trim()) && perto(i.tamanho, TAM.diaCalendario, 0.6)
   );
   const marcas = itens.filter(
-    (i) => i.str.trim() === MARCA_ESTUDO && perto(i.tamanho, TAM.marcaCalendario, 0.8)
+    (i) => i.str.trim() === STUDY_MARK && perto(i.tamanho, TAM.marcaCalendario, 0.8)
   );
-  const base = lerData(inicio);
+  const base = parseDate(inicio);
   // Cada "x" fica no canto inferior direito do quadrado do dia: o número mais próximo acima
   // e à esquerda é o do mesmo dia.
   return marcas.flatMap((marca) => {
@@ -524,8 +524,8 @@ function lerCalendario(linhas, r) {
     )[0];
     if (!numero) return [];
     const indice = numeros.indexOf(numero);
-    const data = somarDias(base, indice);
-    return Number(numero.str) === data.getDate() ? [dataISO(data)] : [];
+    const data = addDays(base, indice);
+    return Number(numero.str) === data.getDate() ? [isoDate(data)] : [];
   });
 }
 
@@ -535,22 +535,22 @@ function lerCalendario(linhas, r) {
  * @returns {Promise<object>} estrutura extraída
  * @throws {ErroRecuperacao}
  */
-export async function extrairCadernoPdf(pdf) {
+export async function extractNotebookFromPdf(pdf) {
   const brutas = await itensDoPdf(pdf);
-  if (!brutas.some((p) => p.itens.length)) throw new ErroRecuperacao('semTexto');
+  if (!brutas.some((p) => p.itens.length)) throw new RecoveryError('semTexto');
   const todasLinhas = brutas.flatMap((p) => linhasDaPagina(p.itens, 2).map((l) => l.texto));
-  const visivel = lerIdentificacaoVisivel(todasLinhas.join('\n'));
-  const latinos = Object.keys(IDIOMAS_INTERFACE).filter(
-    (i) => !INTERFACES_SEM_RECUPERACAO_PDF.includes(i)
+  const visivel = readVisibleIdentification(todasLinhas.join('\n'));
+  const latinos = Object.keys(UI_LANGUAGES).filter(
+    (i) => !UI_LANGUAGES_WITHOUT_PDF_RECOVERY.includes(i)
   );
-  const idiomaInterface = detectarIdiomaInterface(todasLinhas, latinos);
+  const idiomaInterface = detectUiLanguage(todasLinhas, latinos);
   if (!idiomaInterface) {
     // Com a identificação, mas sem nenhum rótulo latino: a interface era japonês, chinês ou
     // russo, e os rótulos saíram como imagem.
-    throw new ErroRecuperacao(visivel ? 'interfaceSemTexto' : 'naoReconhecido');
+    throw new RecoveryError(visivel ? 'interfaceSemTexto' : 'naoReconhecido');
   }
-  if (!visivel) throw new ErroRecuperacao('naoReconhecido');
-  const r = rotulosRecuperacao(idiomaInterface);
+  if (!visivel) throw new RecoveryError('naoReconhecido');
+  const r = recoveryLabels(idiomaInterface);
   const calibracao = calibrar(brutas, r);
   const paginas = brutas.map((p) => normalizarPagina(p, calibracao));
 
@@ -567,7 +567,7 @@ export async function extrairCadernoPdf(pdf) {
     diasCalendario: [],
     imagemCapa: null,
     licoes: [],
-    perdas: [{ texto: PERDAS.capaPdf }, { texto: PERDAS.sinaisPdf }],
+    perdas: [{ texto: LOSSES.capaPdf }, { texto: LOSSES.sinaisPdf }],
   };
 
   let atual = null;
@@ -579,7 +579,7 @@ export async function extrairCadernoPdf(pdf) {
   for (const pagina of paginas) {
     const linhas = semRodape(pagina).map((l) => ({ ...l, pagina: pagina.numero }));
     const primeira = linhas[0]?.texto || '';
-    const etiqueta = lerEtiquetaLicao(primeira, r);
+    const etiqueta = readLessonTag(primeira, r);
     if (etiqueta) {
       fechar();
       secao = 'licao';
@@ -600,16 +600,16 @@ export async function extrairCadernoPdf(pdf) {
     }
     if (secao === 'capa' || secao === 'painel') {
       for (const linha of linhas) {
-        const campo = (nome) => valorRotulado(linha.texto, r.campos[nome]);
+        const campo = (nome) => labeledValue(linha.texto, r.campos[nome]);
         if (campo('criadoPor') !== null) extraido.criador = campo('criadoPor');
         else if (campo('idioma') !== null)
-          extraido.idioma ||= idiomaBasePeloNome(campo('idioma'), r);
+          extraido.idioma ||= baseLanguageByName(campo('idioma'), r);
         else if (campo('criadoEm') !== null) {
           extraido.dataCriacao ||=
-            lerDataLocal(campo('criadoEm'), idiomaInterface) ||
-            lerDataLocal(campo('criadoEm'), idiomaInterface, 'extenso');
+            parseLocalDate(campo('criadoEm'), idiomaInterface) ||
+            parseLocalDate(campo('criadoEm'), idiomaInterface, 'extenso');
         } else if (campo('ultimaRevisaoApp') !== null) {
-          extraido.ultimaRevisao = lerDataLocal(
+          extraido.ultimaRevisao = parseLocalDate(
             campo('ultimaRevisaoApp'),
             idiomaInterface,
             'extenso'
@@ -621,7 +621,7 @@ export async function extrairCadernoPdf(pdf) {
     }
   }
   fechar();
-  if (!extraido.licoes.length) throw new ErroRecuperacao('semLicoes');
+  if (!extraido.licoes.length) throw new RecoveryError('semLicoes');
   return extraido;
 }
 
@@ -633,19 +633,23 @@ export async function extrairCadernoPdf(pdf) {
  * @returns {Promise<{caderno: object, perdas: string[], resumo: object}>}
  * @throws {ErroRecuperacao}
  */
-export async function recuperarCadernoPdf(
+export async function recoverNotebookFromPdf(
   bytes,
   { pdfjsLib, hoje = new Date(), copiaQuebrada = false, idioma } = {}
 ) {
-  const lib = pdfjsLib || (await obterPdfJs());
+  const lib = pdfjsLib || (await getPdfJs());
   let pdf;
   try {
     pdf = await lib.getDocument({ data: bytes, verbosity: 0, isEvalSupported: false }).promise;
   } catch {
-    throw new ErroRecuperacao('naoReconhecido');
+    throw new RecoveryError('naoReconhecido');
   }
   try {
-    return montarCadernoRecuperado(await extrairCadernoPdf(pdf), { hoje, copiaQuebrada, idioma });
+    return buildRecoveredNotebook(await extractNotebookFromPdf(pdf), {
+      hoje,
+      copiaQuebrada,
+      idioma,
+    });
   } finally {
     pdf.destroy?.();
   }

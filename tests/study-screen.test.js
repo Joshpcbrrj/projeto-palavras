@@ -2,31 +2,31 @@
  * Tela de estudo: configuração, controles da sessão, ditado, quiz e resultado.
  * Complementa os fluxos de screens.test.js com os caminhos que eles não percorrem.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  exportarPdfComBotao: vi.fn(),
-  abrirKit: vi.fn(),
-  abrirExportacaoMp3: vi.fn(),
-  baixarArquivo: vi.fn(),
+  exportPdfFromButton: vi.fn(),
+  openKit: vi.fn(),
+  openMp3Export: vi.fn(),
+  downloadFile: vi.fn(),
 }));
 vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  exportarPdfComBotao: mocks.exportarPdfComBotao,
-  abrirKit: mocks.abrirKit,
+  exportPdfFromButton: mocks.exportPdfFromButton,
+  openKit: mocks.openKit,
 }));
-vi.mock('../js/ui/mp3Dialog.js', () => ({ abrirExportacaoMp3: mocks.abrirExportacaoMp3 }));
+vi.mock('../js/ui/mp3Dialog.js', () => ({ openMp3Export: mocks.openMp3Export }));
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  baixarArquivo: mocks.baixarArquivo,
+  downloadFile: mocks.downloadFile,
 }));
 
 import { StudyScreen } from '../js/screens/StudyScreen.js';
 import { settings } from '../js/services/settings.js';
-import { criarPacote } from '../js/pdf/format.js';
+import { createPackage } from '../js/pdf/format.js';
 import { speaker } from '../js/audio/index.js';
-import { definirNavegador } from '../js/core/nav.js';
+import { setNavigator } from '../js/core/nav.js';
 import { toast } from '../js/ui/toast.js';
 
 let raiz;
@@ -37,7 +37,7 @@ beforeEach(() => {
   settings._resetar();
   Object.values(mocks).forEach((mock) => mock.mockReset());
   navegar = vi.fn();
-  definirNavegador(navegar);
+  setNavigator(navegar);
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
 });
@@ -74,7 +74,7 @@ async function iniciarEstudo(tipo, itens, ajustes = {}) {
   Object.assign(tela, ajustes.tela);
   tela.config.embaralhar = false;
   tela.config.tempo = 30;
-  montarTela(tela, raiz);
+  mountScreen(tela, raiz);
   clicar('#btnIniciar');
   await vi.advanceTimersByTimeAsync(0);
 }
@@ -83,7 +83,7 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
   test('lê legendas SRT, textos simples e avisa quando a legenda é inválida', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new StudyScreen('frases');
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const area = $('#textoEntrada');
     const entrada = $('#arquivoTexto');
 
@@ -104,7 +104,7 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
 describe('Estudo: configuração', () => {
   test('frases alternam entre escuta ativa, shadowing e ditado sem acumular modos', () => {
     tela = new StudyScreen('frases', { itens: ['One.', 'Two.'] });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     alterar('#cfgEscutaAtiva', true);
     expect(tela.escutaAtiva).toBe(true);
@@ -129,7 +129,7 @@ describe('Estudo: configuração', () => {
 
   test('guarda idioma, repetições, pausa, velocidade e tempo escolhidos', () => {
     tela = new StudyScreen('palavras', { itens: ['one', 'two', 'three'] });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     alterar('#cfgIdioma', 'es-ES');
     expect(tela.config.idioma).toBe('es-ES');
@@ -156,14 +156,14 @@ describe('Estudo: configuração', () => {
 
   test('voltar leva ao texto colado ou de volta à revisão do arquivo', () => {
     tela = new StudyScreen('palavras', { itens: ['one'] });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnVoltarTexto');
     expect($('#textoEntrada')).not.toBeNull();
     tela.desmontar();
 
-    const material = criarPacote({ tipo: 'palavras', itens: ['one'], revisao: null });
+    const material = createPackage({ tipo: 'palavras', itens: ['one'], revisao: null });
     tela = new StudyScreen('palavras', { itens: material.itens, material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     expect($('#btnVoltarTexto').textContent).toContain('Voltar');
     clicar('#btnVoltarTexto');
     expect(navegar.mock.calls[0][0]).toBe('revisar');
@@ -171,7 +171,7 @@ describe('Estudo: configuração', () => {
 
   test('o quiz só é oferecido com significados e avisa quando os itens escolhidos não têm nenhum', () => {
     const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'palavras',
       itens: ['car', 'apple', 'bridge'],
       significados: ['', 'maçã', 'ponte'],
@@ -180,7 +180,7 @@ describe('Estudo: configuração', () => {
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.config.embaralhar = false;
     tela.config.quantidade = 1;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     expect($('#cfgQuiz').disabled).toBe(false);
     alterar('#cfgQuiz', true);
@@ -319,7 +319,7 @@ describe('Estudo: ditado e quiz', () => {
   });
 
   test('o quiz mostra a resposta certa após um erro e ignora novos cliques', async () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'palavras',
       itens: ['apple', 'bridge', 'car'],
       significados: ['maçã', 'ponte', 'carro'],
@@ -390,7 +390,7 @@ describe('Estudo: resultado e exportações', () => {
     alterar('#pdfRevisao', '0');
     clicar('#btnExportarMp3');
 
-    expect(mocks.abrirExportacaoMp3).toHaveBeenCalledWith(
+    expect(mocks.openMp3Export).toHaveBeenCalledWith(
       expect.objectContaining({
         tipo: 'palavras',
         itens: ['apple', 'pear'],
@@ -401,7 +401,7 @@ describe('Estudo: resultado e exportações', () => {
         preferenciasEstudo: expect.objectContaining({ modo: 'flashcards' }),
       })
     );
-    expect(mocks.abrirExportacaoMp3.mock.calls[0][0].titulo).toBeTruthy();
+    expect(mocks.openMp3Export.mock.calls[0][0].titulo).toBeTruthy();
 
     clicar('#btnLista');
     expect($('#listaItens').hidden).toBe(true);
@@ -414,17 +414,17 @@ describe('Estudo: resultado e exportações', () => {
     $('input[name="pdfItens"][value="todos"]').click();
 
     clicar('#btnExportarTsv');
-    expect(mocks.baixarArquivo).toHaveBeenCalledOnce();
-    const [arquivo, nome] = mocks.baixarArquivo.mock.calls[0];
+    expect(mocks.downloadFile).toHaveBeenCalledOnce();
+    const [arquivo, nome] = mocks.downloadFile.mock.calls[0];
     expect(nome).toBe('anki_frutas-da-feira.tsv');
     expect(await arquivo.text()).toContain('apple');
 
     clicar('#btnKit');
-    expect(mocks.abrirKit).toHaveBeenCalledWith(
+    expect(mocks.openKit).toHaveBeenCalledWith(
       expect.objectContaining({ titulo: 'Frutas da feira', itens: ['apple', 'pear'] }),
       expect.objectContaining({ aoGerarPdf: expect.any(Function) })
     );
-    const { aoGerarPdf } = mocks.abrirKit.mock.calls[0][1];
+    const { aoGerarPdf } = mocks.openKit.mock.calls[0][1];
     aoGerarPdf(null);
     aoGerarPdf({ pacote: { titulo: 'Gerado', itens: ['apple'] } });
     expect(tela.titulo).toBe('Gerado');
@@ -444,25 +444,25 @@ describe('Estudo: resultado e exportações', () => {
 
     expect($('input[name="pdfItens"][value="entendi"]').checked).toBe(true);
     clicar('#btnExportarMp3');
-    const dados = mocks.abrirExportacaoMp3.mock.calls[0][0];
+    const dados = mocks.openMp3Export.mock.calls[0][0];
     expect(dados.preferenciasEstudo.modo).toBe('shadowing');
     expect(dados.progresso[0]).toMatchObject({ nivel: 'forte' });
 
     tela.modoQuiz = true;
     tela.direcaoQuiz = 'significado-palavra';
     clicar('#btnExportarMp3');
-    expect(mocks.abrirExportacaoMp3.mock.calls[1][0].preferenciasEstudo).toMatchObject({
+    expect(mocks.openMp3Export.mock.calls[1][0].preferenciasEstudo).toMatchObject({
       modo: 'quiz',
       direcaoQuiz: 'significado-palavra',
     });
     tela.modoQuiz = false;
     tela.modoDitado = true;
     clicar('#btnExportarMp3');
-    expect(mocks.abrirExportacaoMp3.mock.calls[2][0].preferenciasEstudo.modo).toBe('ditado');
+    expect(mocks.openMp3Export.mock.calls[2][0].preferenciasEstudo.modo).toBe('ditado');
     tela.modoDitado = false;
     tela.shadowingEscuta = false;
     clicar('#btnExportarMp3');
-    expect(mocks.abrirExportacaoMp3.mock.calls[3][0].preferenciasEstudo.modo).toBe('escuta-ativa');
+    expect(mocks.openMp3Export.mock.calls[3][0].preferenciasEstudo.modo).toBe('escuta-ativa');
   });
 
   test('estudar de novo reinicia a sessão e novo estudo volta ao texto vazio', async () => {
@@ -517,7 +517,7 @@ describe('Estudo: entradas fora do esperado', () => {
 
     $('input[name="pdfItens"][value="todos"]').click();
     clicar('#btnExportarMp3');
-    const { progresso } = mocks.abrirExportacaoMp3.mock.calls[0][0];
+    const { progresso } = mocks.openMp3Export.mock.calls[0][0];
     expect(progresso[0]).toBeNull();
     expect(progresso[1]).toMatchObject({ nivel: 'fraca' });
   });
@@ -525,7 +525,7 @@ describe('Estudo: entradas fora do esperado', () => {
 
 describe('Estudo: quiz sem resposta válida', () => {
   test('ignora opções inexistentes antes de responder e mostra o contexto vazio sem erro', async () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'palavras',
       itens: ['apple', 'bridge'],
       significados: ['maçã', 'ponte'],
@@ -597,14 +597,14 @@ describe('Estudo: casos-limite', () => {
 
   test('sair da página sem alterações não pede confirmação', () => {
     tela = new StudyScreen('palavras', { itens: ['apple'] });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const evento = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(evento);
     expect(evento.defaultPrevented).toBe(false);
   });
 
   test('favoritos do material aparecem marcados na lista do resultado', async () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'palavras',
       itens: ['apple', 'bridge'],
       favoritos: [true, false],
@@ -620,7 +620,7 @@ describe('Estudo: casos-limite', () => {
 
   test('falha ao salvar o progresso mantém o aviso de alterações', async () => {
     vi.spyOn(toast, 'erro').mockImplementation(() => {});
-    mocks.baixarArquivo.mockImplementation(() => {
+    mocks.downloadFile.mockImplementation(() => {
       throw new Error('disco cheio');
     });
     await iniciarEstudo('palavras', ['apple']);

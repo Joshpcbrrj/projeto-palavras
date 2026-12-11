@@ -8,23 +8,19 @@ import { jsPDF } from 'jspdf';
 import { JSDOM } from 'jsdom';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, test } from 'vitest';
-import { IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
-import { formatarDataCurta, formatarDataExtenso } from '../js/core/utils.js';
-import { montarArquivosEpubCaderno } from '../js/epub/notebook.js';
-import { gerarDocumentoCaderno } from '../js/pdf/notebook.js';
-import { traduzir } from '../js/services/i18n.js';
-import { criarNovoCaderno, incrementarSessao, validarCaderno } from '../js/study/notebook.js';
+import { UI_LANGUAGES, TYPES } from '../js/config.js';
+import { formatShortDate, formatLongDate } from '../js/core/utils.js';
+import { buildNotebookEpubFiles } from '../js/epub/notebook.js';
+import { generateNotebookDocument } from '../js/pdf/notebook.js';
+import { translate } from '../js/services/i18n.js';
+import { createNotebook, appendLesson, validateNotebook } from '../js/study/notebook.js';
+import { STUDY_MARK, buildCalendar, buildNotebookContent } from '../js/study/notebook-content.js';
 import {
-  MARCA_ESTUDO,
-  montarCalendario,
-  montarConteudoCaderno,
-} from '../js/study/notebook-content.js';
-import {
-  MARCAS_REVISAO,
-  PRIMEIRO_DIA_SEMANA,
-  SEMANAS_CALENDARIO,
-  calendarioEstudo,
-  marcasRevisao,
+  REVIEW_MARKS,
+  FIRST_WEEKDAY,
+  CALENDAR_WEEKS,
+  studyCalendar,
+  reviewMarks,
 } from '../js/study/notebook-study.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
@@ -35,15 +31,15 @@ const dia = (ano, mes, d) => new Date(ano, mes - 1, d, 12, 0);
 const HOJE = dia(2026, 12, 3);
 
 const palavras = {
-  conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', titulo: 'Viagem', itens: ['ticket'] },
+  conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', titulo: 'Viagem', itens: ['ticket'] },
 };
 const frases = {
   titulo: 'No hotel',
-  conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Good morning.'] },
+  conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Good morning.'] },
 };
 const texto = {
   titulo: 'Notícia',
-  conteudo: { tipo: TIPOS.TEXTO, idioma: 'en-US', texto: 'The train left early.' },
+  conteudo: { tipo: TYPES.TEXTO, idioma: 'en-US', texto: 'The train left early.' },
 };
 
 /**
@@ -51,12 +47,12 @@ const texto = {
  * 3/12 (para hoje) e lição 3, criada em 3/12, em 4/12 (futura).
  */
 function cadernoBase({ ultimaRevisao = null } = {}) {
-  let caderno = criarNovoCaderno({ titulo: 'Inglês', idioma: 'en-US' }, palavras, {
+  let caderno = createNotebook({ titulo: 'Inglês', idioma: 'en-US' }, palavras, {
     hoje: dia(2026, 12, 1),
   });
-  caderno = incrementarSessao(caderno, frases, { hoje: dia(2026, 12, 2) });
-  caderno = incrementarSessao(caderno, texto, { hoje: HOJE });
-  return validarCaderno({ ...caderno, ultimaRevisao });
+  caderno = appendLesson(caderno, frases, { hoje: dia(2026, 12, 2) });
+  caderno = appendLesson(caderno, texto, { hoje: HOJE });
+  return validateNotebook({ ...caderno, ultimaRevisao });
 }
 
 /** Caderno mínimo para os cálculos puros. */
@@ -68,22 +64,22 @@ const minimo = (diasEstudo, revisoes = [], ultimaRevisao = null) => ({
 
 describe('marcasRevisao', () => {
   test('atrasada, para hoje e futura, com pendente quando hoje tem estudo sem revisão', () => {
-    const marcas = marcasRevisao(cadernoBase(), { hoje: HOJE });
+    const marcas = reviewMarks(cadernoBase(), { hoje: HOJE });
     expect([...marcas.values()]).toEqual([
-      [MARCAS_REVISAO.atrasada, MARCAS_REVISAO.pendente],
-      [MARCAS_REVISAO.hoje, MARCAS_REVISAO.pendente],
+      [REVIEW_MARKS.atrasada, REVIEW_MARKS.pendente],
+      [REVIEW_MARKS.hoje, REVIEW_MARKS.pendente],
       [],
     ]);
   });
 
   test('sem pendente quando a última revisão no app é de hoje', () => {
-    const marcas = marcasRevisao(cadernoBase({ ultimaRevisao: '2026-12-03' }), { hoje: HOJE });
+    const marcas = reviewMarks(cadernoBase({ ultimaRevisao: '2026-12-03' }), { hoje: HOJE });
     expect([...marcas.values()]).toEqual([['atrasada'], ['hoje'], []]);
   });
 
   test('sem pendente quando hoje não tem dia de estudo', () => {
     const c = minimo(['2026-12-01'], ['2026-12-02', '2026-12-10', '2026-12-20']);
-    expect([...marcasRevisao(c, { hoje: dia(2026, 12, 10) }).values()]).toEqual([
+    expect([...reviewMarks(c, { hoje: dia(2026, 12, 10) }).values()]).toEqual([
       ['atrasada'],
       ['hoje'],
       [],
@@ -92,15 +88,15 @@ describe('marcasRevisao', () => {
 
   test('lições futuras nunca levam pendente', () => {
     const c = minimo(['2026-12-10'], ['2026-12-11']);
-    expect([...marcasRevisao(c, { hoje: dia(2026, 12, 10) }).values()]).toEqual([[]]);
+    expect([...reviewMarks(c, { hoje: dia(2026, 12, 10) }).values()]).toEqual([[]]);
   });
 });
 
 describe('calendarioEstudo', () => {
   test('12 semanas completas, a última com hoje e os dias seguintes como futuros', () => {
     const c = minimo(['2026-12-01', '2026-12-03', '2026-12-05']);
-    const cal = calendarioEstudo(c, { hoje: HOJE, idiomaInterface: 'pt-BR' });
-    expect(SEMANAS_CALENDARIO).toBe(12);
+    const cal = studyCalendar(c, { hoje: HOJE, idiomaInterface: 'pt-BR' });
+    expect(CALENDAR_WEEKS).toBe(12);
     expect(cal.semanas).toHaveLength(12);
     expect(cal.semanas.every((semana) => semana.length === 7)).toBe(true);
     // 3/12/2026 é quinta-feira; em português a semana vai de domingo a sábado.
@@ -126,7 +122,7 @@ describe('calendarioEstudo', () => {
   });
 
   test('dias seguidos, sem repetir nem pular datas', () => {
-    const cal = calendarioEstudo(minimo([]), { hoje: HOJE });
+    const cal = studyCalendar(minimo([]), { hoje: HOJE });
     const datas = cal.semanas.flat().map((d) => d.data);
     expect(new Set(datas).size).toBe(84);
     for (let i = 1; i < datas.length; i++) {
@@ -136,27 +132,24 @@ describe('calendarioEstudo', () => {
     }
   });
 
-  test.each(Object.entries(PRIMEIRO_DIA_SEMANA))(
-    'primeiro dia da semana em %s',
-    (idioma, primeiro) => {
-      const cal = calendarioEstudo(minimo([]), { hoje: HOJE, idiomaInterface: idioma });
-      expect(cal.primeiroDiaSemana).toBe(primeiro);
-      for (const semana of cal.semanas) {
-        expect(new Date(`${semana[0].data}T12:00`).getDay()).toBe(primeiro);
-      }
-      expect(cal.fim).toBe(primeiro === 1 ? '2026-12-06' : '2026-12-05');
+  test.each(Object.entries(FIRST_WEEKDAY))('primeiro dia da semana em %s', (idioma, primeiro) => {
+    const cal = studyCalendar(minimo([]), { hoje: HOJE, idiomaInterface: idioma });
+    expect(cal.primeiroDiaSemana).toBe(primeiro);
+    for (const semana of cal.semanas) {
+      expect(new Date(`${semana[0].data}T12:00`).getDay()).toBe(primeiro);
     }
-  );
+    expect(cal.fim).toBe(primeiro === 1 ? '2026-12-06' : '2026-12-05');
+  });
 
   test('domingo e segunda conforme o idioma, e todos os idiomas da interface na tabela', () => {
-    expect(Object.keys(PRIMEIRO_DIA_SEMANA).sort()).toEqual(Object.keys(IDIOMAS_INTERFACE).sort());
-    expect(PRIMEIRO_DIA_SEMANA['pt-BR']).toBe(0);
-    expect(PRIMEIRO_DIA_SEMANA['fr-FR']).toBe(1);
+    expect(Object.keys(FIRST_WEEKDAY).sort()).toEqual(Object.keys(UI_LANGUAGES).sort());
+    expect(FIRST_WEEKDAY['pt-BR']).toBe(0);
+    expect(FIRST_WEEKDAY['fr-FR']).toBe(1);
   });
 
   test('hoje no primeiro dia da semana: a última semana tem seis dias futuros', () => {
     const domingo = dia(2026, 12, 6);
-    const ultima = calendarioEstudo(minimo([]), {
+    const ultima = studyCalendar(minimo([]), {
       hoje: domingo,
       idiomaInterface: 'pt-BR',
     }).semanas.at(-1);
@@ -166,7 +159,7 @@ describe('calendarioEstudo', () => {
 
   test('virada de mês e de ano', () => {
     const c = minimo(['2026-12-31', '2027-01-01', '2027-01-02']);
-    const cal = calendarioEstudo(c, { hoje: dia(2027, 1, 6), idiomaInterface: 'pt-BR' });
+    const cal = studyCalendar(c, { hoje: dia(2027, 1, 6), idiomaInterface: 'pt-BR' });
     expect(cal.inicio).toBe('2026-10-18');
     expect(cal.fim).toBe('2027-01-09');
     const virada = cal.semanas.find((semana) => semana.some((d) => d.data === '2027-01-01'));
@@ -187,24 +180,24 @@ describe('calendarioEstudo', () => {
   });
 
   test('número de semanas configurável', () => {
-    expect(calendarioEstudo(minimo([]), { hoje: HOJE, semanas: 4 }).semanas).toHaveLength(4);
+    expect(studyCalendar(minimo([]), { hoje: HOJE, semanas: 4 }).semanas).toHaveLength(4);
   });
 });
 
 describe('montarCalendario', () => {
   test('textos, cabeçalho, marca de estudo e rótulos completos em português', () => {
     const c = minimo(['2026-12-01', '2026-12-03']);
-    const cal = montarCalendario(c, { hoje: HOJE, idiomaInterface: 'pt-BR' });
+    const cal = buildCalendar(c, { hoje: HOJE, idiomaInterface: 'pt-BR' });
     expect(cal.titulo).toBe('Calendário de estudo');
     expect(cal.periodo).toBe(
-      `Período: de ${formatarDataCurta('2026-09-13', 'pt-BR')} a ${formatarDataCurta('2026-12-05', 'pt-BR')}`
+      `Período: de ${formatShortDate('2026-09-13', 'pt-BR')} a ${formatShortDate('2026-12-05', 'pt-BR')}`
     );
     expect(cal.legenda).toBe('x = dia de estudo · em destaque = hoje');
     expect(cal.cabecalho).toHaveLength(7);
     expect(cal.cabecalho[0]).toMatch(/^dom/);
     const ultima = cal.semanas.at(-1).dias;
     expect(ultima.map((d) => d.numero)).toEqual(['29', '30', '1', '2', '3', '4', '5']);
-    expect(ultima.map((d) => d.marca)).toEqual(['', '', MARCA_ESTUDO, '', 'x', '', '']);
+    expect(ultima.map((d) => d.marca)).toEqual(['', '', STUDY_MARK, '', 'x', '', '']);
     expect(ultima[2].rotulo).toBe('terça-feira, 1 de dezembro de 2026: estudou');
     expect(ultima[3].rotulo).toBe('quarta-feira, 2 de dezembro de 2026: não estudou');
     expect(ultima[4].rotulo).toBe('Hoje, quinta-feira, 3 de dezembro de 2026: estudou');
@@ -212,7 +205,7 @@ describe('montarCalendario', () => {
   });
 
   test('mês na primeira linha e onde um mês começa, com o ano na primeira linha e em janeiro', () => {
-    const cal = montarCalendario(minimo([]), { hoje: dia(2027, 1, 6), idiomaInterface: 'pt-BR' });
+    const cal = buildCalendar(minimo([]), { hoje: dia(2027, 1, 6), idiomaInterface: 'pt-BR' });
     const meses = cal.semanas.map((s) => s.mes);
     const comNome = meses.map((mes, i) => [i, mes]).filter(([, mes]) => mes);
     // Começa em 18/10/2026; 1/11 abre a linha 2, 1/12 cai na linha 6 e 1/1/2027 na 10.
@@ -224,15 +217,15 @@ describe('montarCalendario', () => {
     expect(comNome[3][1]).toMatch(/jan.*2027/);
   });
 
-  test.each(Object.keys(IDIOMAS_INTERFACE))('textos traduzidos em %s', (idioma) => {
-    const cal = montarCalendario(minimo(['2026-12-01']), { hoje: HOJE, idiomaInterface: idioma });
-    const { inicio, fim } = calendarioEstudo(minimo([]), { hoje: HOJE, idiomaInterface: idioma });
+  test.each(Object.keys(UI_LANGUAGES))('textos traduzidos em %s', (idioma) => {
+    const cal = buildCalendar(minimo(['2026-12-01']), { hoje: HOJE, idiomaInterface: idioma });
+    const { inicio, fim } = studyCalendar(minimo([]), { hoje: HOJE, idiomaInterface: idioma });
     expect(cal.legenda.startsWith('x = ')).toBe(true);
-    expect(cal.periodo).toContain(formatarDataCurta(inicio, idioma));
-    expect(cal.periodo).toContain(formatarDataCurta(fim, idioma));
+    expect(cal.periodo).toContain(formatShortDate(inicio, idioma));
+    expect(cal.periodo).toContain(formatShortDate(fim, idioma));
     expect(cal.periodo).not.toMatch(/\{(inicio|fim)\}/);
     const rotulos = cal.semanas.flatMap((s) => s.dias.map((d) => d.rotulo)).join('\n');
-    expect(rotulos).toContain(formatarDataExtenso('2026-12-01', idioma));
+    expect(rotulos).toContain(formatLongDate('2026-12-01', idioma));
     if (idioma !== 'pt-BR') {
       for (const pt of ['Calendário', 'Período: de ', 'dia de estudo', 'estudou', 'Hoje,']) {
         expect(
@@ -256,33 +249,33 @@ describe('sumário com datas', () => {
     'it-IT': 'Lezione 1',
   };
 
-  test.each(Object.keys(IDIOMAS_INTERFACE))('rótulo, data por extenso e marcas em %s', (idioma) => {
-    const { sessoes } = montarConteudoCaderno(cadernoBase(), {
+  test.each(Object.keys(UI_LANGUAGES))('rótulo, data por extenso e marcas em %s', (idioma) => {
+    const { sessoes } = buildNotebookContent(cadernoBase(), {
       hoje: HOJE,
       idiomaInterface: idioma,
     });
     expect(sessoes[0].rotulo).toBe(LICAO_1[idioma]);
-    expect(sessoes[2].rotulo).toBe(traduzir('Lição 3', idioma));
-    expect(sessoes[0].revisarEm).toContain(formatarDataExtenso('2026-12-02', idioma));
+    expect(sessoes[2].rotulo).toBe(translate('Lição 3', idioma));
+    expect(sessoes[0].revisarEm).toContain(formatLongDate('2026-12-02', idioma));
     expect(sessoes[0].revisarEm).not.toContain('{data}');
     expect(sessoes[0].marcas.map((m) => m.texto)).toEqual([
-      traduzir('Atrasada', idioma),
-      traduzir('Pendente', idioma),
+      translate('Atrasada', idioma),
+      translate('Pendente', idioma),
     ]);
     expect(sessoes[1].marcas.map((m) => m.texto)).toEqual([
-      traduzir('Para hoje', idioma),
-      traduzir('Pendente', idioma),
+      translate('Para hoje', idioma),
+      translate('Pendente', idioma),
     ]);
     expect(sessoes[2].marcas).toEqual([]);
     if (idioma !== 'pt-BR') {
       expect(sessoes[0].revisarEm).not.toContain('Revisar');
-      expect(traduzir('Pendente', idioma)).not.toBe('Pendente');
-      expect(traduzir('Hoje', idioma)).not.toBe('Hoje');
+      expect(translate('Pendente', idioma)).not.toBe('Pendente');
+      expect(translate('Hoje', idioma)).not.toBe('Hoje');
     }
   });
 
   test('a data de revisão leva o dia da semana', () => {
-    const { sessoes } = montarConteudoCaderno(cadernoBase(), { hoje: HOJE });
+    const { sessoes } = buildNotebookContent(cadernoBase(), { hoje: HOJE });
     expect(sessoes.map((s) => s.revisarEm)).toEqual([
       'Revisar em quarta-feira, 2 de dezembro de 2026',
       'Revisar em quinta-feira, 3 de dezembro de 2026',
@@ -292,7 +285,7 @@ describe('sumário com datas', () => {
 });
 
 async function abrirPdf(caderno, opcoes = {}) {
-  const { doc } = gerarDocumentoCaderno(caderno, {
+  const { doc } = generateNotebookDocument(caderno, {
     jsPDF,
     rasterizar: null,
     hoje: HOJE,
@@ -317,14 +310,14 @@ const tokensDaGrade = (cal) => [
 ];
 
 function documentoEpub(caderno, arquivo, opcoes = {}) {
-  const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, ...opcoes });
+  const { arquivos } = buildNotebookEpubFiles(caderno, { hoje: HOJE, ...opcoes });
   return new JSDOM(arquivos[`OEBPS/${arquivo}`], { contentType: 'application/xhtml+xml' }).window
     .document;
 }
 
 describe('calendário e sumário no PDF e no EPUB', () => {
   const caderno = cadernoBase();
-  const calendario = montarCalendario(caderno, { hoje: HOJE, idiomaInterface: 'pt-BR' });
+  const calendario = buildCalendar(caderno, { hoje: HOJE, idiomaInterface: 'pt-BR' });
 
   test('PDF: calendário em página própria, antes do sumário, com o "x" nos dias de estudo', async () => {
     const pdf = await abrirPdf(caderno);
@@ -369,7 +362,7 @@ describe('calendário e sumário no PDF e no EPUB', () => {
 
   test('PDF e EPUB em russo mostram o mesmo período', async () => {
     const opcoes = { idiomaInterface: 'ru-RU' };
-    const cal = montarCalendario(caderno, { hoje: HOJE, ...opcoes });
+    const cal = buildCalendar(caderno, { hoje: HOJE, ...opcoes });
     const documento = documentoEpub(caderno, 'painel.xhtml', opcoes);
     const notas = [...documento.querySelectorAll('.painel-nota')].map((p) => p.textContent);
     expect(notas).toContain(cal.periodo);
@@ -433,7 +426,7 @@ describe('calendário e sumário no PDF e no EPUB', () => {
       };
       return doc;
     }
-    gerarDocumentoCaderno(caderno, {
+    generateNotebookDocument(caderno, {
       jsPDF: JsPDFComRegistro,
       rasterizar,
       hoje: HOJE,
@@ -487,19 +480,19 @@ describe('calendário e sumário no PDF e no EPUB', () => {
     }
   });
 
-  test.each(Object.keys(IDIOMAS_INTERFACE))('EPUB: sumário com "Lição {n}" em %s', (idioma) => {
+  test.each(Object.keys(UI_LANGUAGES))('EPUB: sumário com "Lição {n}" em %s', (idioma) => {
     const documento = documentoEpub(caderno, 'nav.xhtml', { idiomaInterface: idioma });
     const primeiro = documento.querySelectorAll('nav#toc a')[2];
     expect(primeiro.querySelector('.titulo-sessao').textContent).toMatch(
-      new RegExp(`^${traduzir('Lição 1', idioma)} · `)
+      new RegExp(`^${translate('Lição 1', idioma)} · `)
     );
     expect(primeiro.querySelector('.detalhe').textContent).toContain(
-      formatarDataExtenso('2026-12-02', idioma)
+      formatLongDate('2026-12-02', idioma)
     );
   });
 
   test('todos os documentos XHTML do EPUB continuam bem formados', () => {
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE });
+    const { arquivos } = buildNotebookEpubFiles(caderno, { hoje: HOJE });
     for (const [nome, conteudo] of Object.entries(arquivos)) {
       if (!nome.endsWith('.xhtml')) continue;
       const documento = new JSDOM(conteudo, { contentType: 'application/xhtml+xml' }).window

@@ -50,7 +50,7 @@ const tamanhoSincrono = (tamanho) =>
   ]);
 
 /** Acrescenta tags ID3v2.3 legíveis por players comuns ao MP3 exportado. */
-export function adicionarMetadadosId3(blob, conteudo, data = new Date()) {
+export function addId3Metadata(blob, conteudo, data = new Date()) {
   const comentario = [
     conteudo.idioma ? `Idioma: ${conteudo.idioma}` : '',
     conteudo.revisao?.revisarEm ? `Revisar em: ${conteudo.revisao.revisarEm}` : '',

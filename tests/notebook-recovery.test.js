@@ -14,29 +14,29 @@ import { JSDOM } from 'jsdom';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, test, vi } from 'vitest';
-import { IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
-import { gerarEpubCaderno } from '../js/epub/notebook.js';
-import { extrairCadernoEpub, recuperarCadernoEpub } from '../js/epub/notebook-recovery.js';
-import { gerarDocumentoCaderno } from '../js/pdf/notebook.js';
-import { extrairCadernoPdf, recuperarCadernoPdf } from '../js/pdf/notebook-recovery.js';
+import { UI_LANGUAGES, TYPES } from '../js/config.js';
+import { generateNotebookEpub } from '../js/epub/notebook.js';
+import { extractNotebookFromEpub, recoverNotebookFromEpub } from '../js/epub/notebook-recovery.js';
+import { generateNotebookDocument } from '../js/pdf/notebook.js';
+import { extractNotebookFromPdf, recoverNotebookFromPdf } from '../js/pdf/notebook-recovery.js';
 import {
-  AVISOS_COPIA_QUEBRADA,
-  criarNovoCaderno,
-  incrementarSessao,
-  validarCaderno,
+  BROKEN_COPY_NOTICES,
+  createNotebook,
+  appendLesson,
+  validateNotebook,
 } from '../js/study/notebook.js';
 import {
-  ErroRecuperacao,
-  INTERFACES_SEM_RECUPERACAO_PDF,
-  MATERIAIS_EM_IMAGEM_PDF,
-  MENSAGENS_RECUPERACAO,
-  PERDAS,
-  PERDAS_SEMPRE,
-  montarCadernoRecuperado,
+  RecoveryError,
+  UI_LANGUAGES_WITHOUT_PDF_RECOVERY,
+  PDF_IMAGE_MATERIALS,
+  RECOVERY_MESSAGES,
+  LOSSES,
+  ALWAYS_LOST,
+  buildRecoveredNotebook,
 } from '../js/study/notebook-recovery.js';
-import { refazerJsonDoCaderno } from '../js/services/notebook-recovery.js';
-import { traduzir } from '../js/services/i18n.js';
-import { HOJE_RECUPERAR, cadernoCompleto, medirFidelidade } from './helpers/notebook-recovery.js';
+import { rebuildNotebookJson } from '../js/services/notebook-recovery.js';
+import { translate } from '../js/services/i18n.js';
+import { RECOVERY_TODAY, fullNotebook, measureFidelity } from './helpers/notebook-recovery.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
 // O pdf.js fica mais lento com a cobertura ligada (CI).
@@ -46,59 +46,59 @@ const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 /** Rasterizador falso: todo texto fora do Latin-1 vira uma imagem, como no navegador. */
 const rasterizar = (texto, { larguraMm }) => ({ imagem: PIXEL, larguraMm, alturaMm: 5 });
-const LATINAS = Object.keys(IDIOMAS_INTERFACE).filter(
-  (i) => !INTERFACES_SEM_RECUPERACAO_PDF.includes(i)
+const LATINAS = Object.keys(UI_LANGUAGES).filter(
+  (i) => !UI_LANGUAGES_WITHOUT_PDF_RECOVERY.includes(i)
 );
 /** A única diferença esperada: os parágrafos em volta do trecho marcado (lição 3). */
 const DIFERENCA_ESPERADA = ['licao3.texto'];
 const fixture = (nome) =>
   new Uint8Array(readFileSync(new URL(`./fixtures/recovery/${nome}`, import.meta.url)));
 
-const caderno = cadernoCompleto();
+const caderno = fullNotebook();
 
 function pdfDoCaderno(c = caderno, opcoes = {}) {
-  const { doc } = gerarDocumentoCaderno(c, {
+  const { doc } = generateNotebookDocument(c, {
     jsPDF,
     rasterizar: null,
-    hoje: HOJE_RECUPERAR,
+    hoje: RECOVERY_TODAY,
     ...opcoes,
   });
   return new Uint8Array(doc.output('arraybuffer'));
 }
 const epubDoCaderno = (c = caderno, opcoes = {}) =>
-  gerarEpubCaderno(c, { zipSync: fflate.zipSync, hoje: HOJE_RECUPERAR, ...opcoes }).bytes;
+  generateNotebookEpub(c, { zipSync: fflate.zipSync, hoje: RECOVERY_TODAY, ...opcoes }).bytes;
 const doPdf = (bytes, opcoes = {}) =>
-  recuperarCadernoPdf(bytes, { pdfjsLib, hoje: HOJE_RECUPERAR, ...opcoes });
+  recoverNotebookFromPdf(bytes, { pdfjsLib, hoje: RECOVERY_TODAY, ...opcoes });
 const doEpub = (bytes, opcoes = {}) =>
-  recuperarCadernoEpub(bytes, { unzipSync: fflate.unzipSync, hoje: HOJE_RECUPERAR, ...opcoes });
+  recoverNotebookFromEpub(bytes, { unzipSync: fflate.unzipSync, hoje: RECOVERY_TODAY, ...opcoes });
 
 async function motivoDoErro(promessa) {
   try {
     await promessa;
   } catch (erro) {
-    expect(erro).toBeInstanceOf(ErroRecuperacao);
-    expect(erro.message).toBe(MENSAGENS_RECUPERACAO[erro.motivo]);
+    expect(erro).toBeInstanceOf(RecoveryError);
+    expect(erro.message).toBe(RECOVERY_MESSAGES[erro.motivo]);
     return erro.motivo;
   }
   throw new Error('a recuperação deveria ter sido recusada');
 }
 
 describe('fidelidade medida (Caderno gerado pelo app)', () => {
-  test.each(Object.keys(IDIOMAS_INTERFACE))('EPUB com a interface em %s: 98%%', (idioma) => {
+  test.each(Object.keys(UI_LANGUAGES))('EPUB com a interface em %s: 98%%', (idioma) => {
     const { caderno: refeito } = doEpub(epubDoCaderno(caderno, { idiomaInterface: idioma }));
-    const medida = medirFidelidade(caderno, refeito);
+    const medida = measureFidelity(caderno, refeito);
     expect(medida.diferentes).toEqual(DIFERENCA_ESPERADA);
     expect(medida.fidelidade).toBe(98);
   });
 
   test.each(LATINAS)('PDF com a interface em %s: 98%%', async (idioma) => {
     const { caderno: refeito } = await doPdf(pdfDoCaderno(caderno, { idiomaInterface: idioma }));
-    const medida = medirFidelidade(caderno, refeito);
+    const medida = measureFidelity(caderno, refeito);
     expect(medida.diferentes).toEqual(DIFERENCA_ESPERADA);
     expect(medida.fidelidade).toBe(98);
   });
 
-  test.each(INTERFACES_SEM_RECUPERACAO_PDF)(
+  test.each(UI_LANGUAGES_WITHOUT_PDF_RECOVERY)(
     'PDF com a interface em %s: recusado (rótulos em imagem)',
     async (idioma) => {
       const bytes = pdfDoCaderno(caderno, { idiomaInterface: idioma, rasterizar });
@@ -141,13 +141,13 @@ describe('fidelidade medida (Caderno gerado pelo app)', () => {
     expect(refeito.sessoes.every((s) => s.horaCriacao === '00:00')).toBe(true);
     expect(refeito.sessoes.map((s) => s.id)).not.toEqual(caderno.sessoes.map((s) => s.id));
     expect(refeito.copiaQuebradaEm).toBeUndefined();
-    expect(validarCaderno(JSON.parse(JSON.stringify(refeito)))).toEqual(refeito);
+    expect(validateNotebook(JSON.parse(JSON.stringify(refeito)))).toEqual(refeito);
   });
 
   test('vindo de uma cópia quebrada, o Caderno também ganha copiaQuebradaEm', () => {
     const { caderno: refeito } = doEpub(epubDoCaderno(), { copiaQuebrada: true });
     expect(refeito.copiaQuebradaEm).toBe('2026-12-05');
-    expect(refeito.avisosCopiaQuebrada).toBe(AVISOS_COPIA_QUEBRADA);
+    expect(refeito.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES);
     expect(refeito.recuperadoEm).toBe('2026-12-05');
   });
 });
@@ -156,25 +156,25 @@ describe('idioma-base e variante por lição (Decisão 22)', () => {
   // Lição 2 em inglês britânico: o texto em inglês seria detectado como en-US, então só o
   // cabeçalho "Idioma: Inglês (Reino Unido)" devolve a variante certa.
   const misto = () => {
-    let c = criarNovoCaderno(
+    let c = createNotebook(
       { titulo: 'Variantes', idioma: 'en' },
       {
-        conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', titulo: 'Caminhões', itens: ['truck'] },
+        conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', titulo: 'Caminhões', itens: ['truck'] },
       },
       { hoje: new Date(2026, 11, 3) }
     );
-    c = incrementarSessao(
+    c = appendLesson(
       c,
       {
         conteudo: {
-          tipo: TIPOS.TEXTO,
+          tipo: TYPES.TEXTO,
           idioma: 'en-GB',
           titulo: 'No apartamento',
           texto:
             'The lorry was parked by the flat. It was the colour of the sky and they would not move it.',
         },
       },
-      { hoje: HOJE_RECUPERAR }
+      { hoje: RECOVERY_TODAY }
     );
     return c;
   };
@@ -234,30 +234,30 @@ describe('idioma-base e variante por lição (Decisão 22)', () => {
 });
 
 describe('lista exata das perdas', () => {
-  const marcados = PERDAS.paragrafosMarcados.replace('{n}', '3');
+  const marcados = LOSSES.paragrafosMarcados.replace('{n}', '3');
 
   test('EPUB: só o que nunca aparece na página', () => {
-    expect(doEpub(epubDoCaderno()).perdas).toEqual([...PERDAS_SEMPRE, marcados]);
+    expect(doEpub(epubDoCaderno()).perdas).toEqual([...ALWAYS_LOST, marcados]);
   });
 
   test('PDF: também a capa e os sinais tipográficos (o idioma da lição volta)', async () => {
     expect((await doPdf(pdfDoCaderno())).perdas).toEqual([
-      ...PERDAS_SEMPRE,
-      PERDAS.capaPdf,
-      PERDAS.sinaisPdf,
+      ...ALWAYS_LOST,
+      LOSSES.capaPdf,
+      LOSSES.sinaisPdf,
       marcados,
     ]);
   });
 
   test('a lista sai no idioma pedido', async () => {
     const { perdas } = await doPdf(pdfDoCaderno(), { idioma: 'en-US' });
-    expect(perdas[0]).toBe(traduzir(PERDAS_SEMPRE[0], 'en-US'));
-    expect(perdas.at(-1)).toBe(traduzir(PERDAS.paragrafosMarcados, 'en-US').replace('{n}', '3'));
+    expect(perdas[0]).toBe(translate(ALWAYS_LOST[0], 'en-US'));
+    expect(perdas.at(-1)).toBe(translate(LOSSES.paragrafosMarcados, 'en-US').replace('{n}', '3'));
     expect(perdas.at(-1)).toMatch(/^Lesson 3:/);
   });
 
   test('dias de estudo anteriores ao calendário entram na lista', () => {
-    const antigo = validarCaderno({
+    const antigo = validateNotebook({
       ...caderno,
       dataCriacao: '2026-01-05',
       diasEstudo: ['2026-01-05', '2026-03-10', ...caderno.diasEstudo],
@@ -265,7 +265,7 @@ describe('lista exata das perdas', () => {
     const { caderno: refeito, perdas } = doEpub(epubDoCaderno(antigo));
     expect(refeito.diasEstudo).toEqual(['2026-01-05', ...caderno.diasEstudo]);
     expect(perdas).toContain(
-      PERDAS.dias.replace('{total}', String(antigo.diasEstudo.length)).replace('{n}', '5')
+      LOSSES.dias.replace('{total}', String(antigo.diasEstudo.length)).replace('{n}', '5')
     );
   });
 });
@@ -278,23 +278,23 @@ describe('materiais desenhados como imagem no PDF (interface em alfabeto latino)
     'ru-RU': ['Привет.', 'Спасибо.'],
   };
 
-  test.each(MATERIAIS_EM_IMAGEM_PDF)(
+  test.each(PDF_IMAGE_MATERIALS)(
     '%s: a lição se perde no PDF e volta pelo EPUB',
     async (idioma) => {
       // Um Caderno tem um idioma só (Decisão 22): a lição 1 vem romanizada (texto latino) e
       // a lição 2 na escrita própria, desenhada como imagem no PDF.
-      let c = criarNovoCaderno(
+      let c = createNotebook(
         { titulo: 'Caderno', idioma },
-        { conteudo: { tipo: TIPOS.PALAVRAS, idioma, titulo: 'Romanizado', itens: ['ok', 'da'] } },
+        { conteudo: { tipo: TYPES.PALAVRAS, idioma, titulo: 'Romanizado', itens: ['ok', 'da'] } },
         { hoje: new Date(2026, 11, 3) }
       );
-      c = incrementarSessao(
+      c = appendLesson(
         c,
-        { conteudo: { tipo: TIPOS.FRASES, idioma, titulo: 'Frases', itens: materiais[idioma] } },
-        { hoje: HOJE_RECUPERAR }
+        { conteudo: { tipo: TYPES.FRASES, idioma, titulo: 'Frases', itens: materiais[idioma] } },
+        { hoje: RECOVERY_TODAY }
       );
       const pdf = await doPdf(pdfDoCaderno(c, { rasterizar, idiomaInterface: 'pt-BR' }));
-      expect(pdf.perdas).toContain(PERDAS.licaoImagem.replace('{n}', '2'));
+      expect(pdf.perdas).toContain(LOSSES.licaoImagem.replace('{n}', '2'));
       expect(pdf.resumo).toMatchObject({ licoes: 1, total: 2 });
       expect(pdf.caderno.idioma).toBe(idioma.slice(0, 2));
       expect(pdf.caderno.sessoes.map((s) => s.titulo)).toEqual(['Romanizado']);
@@ -308,34 +308,34 @@ describe('materiais desenhados como imagem no PDF (interface em alfabeto latino)
   );
 
   test('alguns itens em imagem: a lição volta sem eles e sem a tradução', async () => {
-    const c = criarNovoCaderno(
+    const c = createNotebook(
       { titulo: 'Misto', idioma: 'en-US' },
       {
         conteudo: {
-          tipo: TIPOS.PALAVRAS,
+          tipo: TYPES.PALAVRAS,
           idioma: 'en-US',
           itens: ['tea', '茶', 'water'],
           traducao: ['chá', 'chá', 'água'],
         },
       },
-      { hoje: HOJE_RECUPERAR }
+      { hoje: RECOVERY_TODAY }
     );
     const { caderno: refeito, perdas } = await doPdf(pdfDoCaderno(c, { rasterizar }));
     expect(refeito.sessoes[0].conteudo.itens).toEqual(['tea', 'water']);
     expect(refeito.sessoes[0].conteudo.traducao).toBeUndefined();
     expect(perdas).toEqual(
       expect.arrayContaining([
-        PERDAS.itensImagem.replace('{n}', '1').replace('{itens}', '1'),
-        PERDAS.traducaoLicao.replace('{n}', '1'),
+        LOSSES.itensImagem.replace('{n}', '1').replace('{itens}', '1'),
+        LOSSES.traducaoLicao.replace('{n}', '1'),
       ])
     );
   });
 
   test('todas as lições em imagem: recusa com a explicação', async () => {
-    const c = criarNovoCaderno(
+    const c = createNotebook(
       { titulo: 'Japonês', idioma: 'ja-JP' },
-      { conteudo: { tipo: TIPOS.FRASES, idioma: 'ja-JP', itens: materiais['ja-JP'] } },
-      { hoje: HOJE_RECUPERAR }
+      { conteudo: { tipo: TYPES.FRASES, idioma: 'ja-JP', itens: materiais['ja-JP'] } },
+      { hoje: RECOVERY_TODAY }
     );
     expect(await motivoDoErro(doPdf(pdfDoCaderno(c, { rasterizar })))).toBe('semLicoes');
   });
@@ -418,13 +418,13 @@ describe('recusas', () => {
   });
 
   test('lição sem cabeçalho reconhecido não entra no Caderno refeito', () => {
-    const extraido = extrairCadernoEpub(fflate.unzipSync(epubDoCaderno()));
+    const extraido = extractNotebookFromEpub(fflate.unzipSync(epubDoCaderno()));
     extraido.licoes[0].dataCriacao = null;
-    const { caderno: refeito, perdas } = montarCadernoRecuperado(extraido, {
-      hoje: HOJE_RECUPERAR,
+    const { caderno: refeito, perdas } = buildRecoveredNotebook(extraido, {
+      hoje: RECOVERY_TODAY,
     });
     expect(refeito.sessoes).toHaveLength(4);
-    expect(perdas).toContain(PERDAS.licaoNaoLida.replace('{n}', '1'));
+    expect(perdas).toContain(LOSSES.licaoNaoLida.replace('{n}', '1'));
   });
 });
 
@@ -469,10 +469,10 @@ describe('arquivos passados por outros programas', () => {
     [0.8, 40, 60],
   ])('"imprimir como PDF" (escala %s): a mesma fidelidade', async (escala, dx, dy) => {
     const pdf = await impresso(pdfDoCaderno(), escala, dx, dy);
-    const { caderno: refeito } = montarCadernoRecuperado(await extrairCadernoPdf(pdf), {
-      hoje: HOJE_RECUPERAR,
+    const { caderno: refeito } = buildRecoveredNotebook(await extractNotebookFromPdf(pdf), {
+      hoje: RECOVERY_TODAY,
     });
-    expect(medirFidelidade(caderno, refeito).diferentes).toEqual(DIFERENCA_ESPERADA);
+    expect(measureFidelity(caderno, refeito).diferentes).toEqual(DIFERENCA_ESPERADA);
   });
 
   // Arquivos convertidos de verdade pelo Calibre 8 (ebook-convert), a partir do Caderno
@@ -483,7 +483,7 @@ describe('arquivos passados por outros programas', () => {
 
   test('Calibre EPUB → EPUB: 98%, como o original', () => {
     const { caderno: refeito } = doEpub(fixture('calibre-epub-to-epub.epub'));
-    const medida = medirFidelidade(original, refeito);
+    const medida = measureFidelity(original, refeito);
     expect(medida.diferentes).toEqual(DIFERENCA_ESPERADA);
     expect(medida.fidelidade).toBe(98);
   });
@@ -499,8 +499,8 @@ describe('serviço da tela', () => {
   const arquivo = (bytes, name) => ({ name, arrayBuffer: async () => bytes.buffer });
 
   test('EPUB: carrega o fflate e lê o EPUB', async () => {
-    const resultado = await refazerJsonDoCaderno(arquivo(epubDoCaderno(), 'c.epub'), {
-      hoje: HOJE_RECUPERAR,
+    const resultado = await rebuildNotebookJson(arquivo(epubDoCaderno(), 'c.epub'), {
+      hoje: RECOVERY_TODAY,
       carregarZip: async () => fflate,
       carregarPdfJs: async () => {
         throw new Error('não deveria carregar o pdf.js');
@@ -510,13 +510,13 @@ describe('serviço da tela', () => {
   });
 
   test('PDF: carrega o pdf.js e passa o idioma das perdas', async () => {
-    const resultado = await refazerJsonDoCaderno(arquivo(pdfDoCaderno(), 'c.pdf'), {
-      hoje: HOJE_RECUPERAR,
+    const resultado = await rebuildNotebookJson(arquivo(pdfDoCaderno(), 'c.pdf'), {
+      hoje: RECOVERY_TODAY,
       idioma: 'es-ES',
       copiaQuebrada: true,
       carregarPdfJs: async () => pdfjsLib,
     });
-    expect(resultado.perdas[0]).toBe(traduzir(PERDAS_SEMPRE[0], 'es-ES'));
+    expect(resultado.perdas[0]).toBe(translate(ALWAYS_LOST[0], 'es-ES'));
     expect(resultado.caderno.copiaQuebradaEm).toBe('2026-12-05');
   });
 });
@@ -524,11 +524,11 @@ describe('serviço da tela', () => {
 describe('Caderno com capa, títulos de seção, detalhes longos e dias antigos', () => {
   const longo =
     'A long context sentence that keeps going and going so that the line has to wrap onto another line in both formats.';
-  let variado = criarNovoCaderno(
+  let variado = createNotebook(
     { titulo: 'Viagem longa', idioma: 'en-US', criador: 'Bia', imagemCapa: PIXEL },
     {
       conteudo: {
-        tipo: TIPOS.PALAVRAS,
+        tipo: TYPES.PALAVRAS,
         idioma: 'en-US',
         titulo: 'Detalhes',
         itens: ['journey', 'platform'],
@@ -538,11 +538,11 @@ describe('Caderno com capa, títulos de seção, detalhes longos e dias antigos'
     },
     { hoje: new Date(2026, 11, 1) }
   );
-  variado = incrementarSessao(
+  variado = appendLesson(
     variado,
     {
       conteudo: {
-        tipo: TIPOS.TEXTO,
+        tipo: TYPES.TEXTO,
         idioma: 'en-US',
         titulo: 'Com seções',
         texto:
@@ -553,7 +553,7 @@ describe('Caderno com capa, títulos de seção, detalhes longos e dias antigos'
     },
     { hoje: new Date(2026, 11, 2) }
   );
-  variado = validarCaderno({
+  variado = validateNotebook({
     ...variado,
     dataCriacao: '2026-01-05',
     diasEstudo: ['2026-01-05', '2026-03-10', ...variado.diasEstudo],
@@ -565,9 +565,9 @@ describe('Caderno com capa, títulos de seção, detalhes longos e dias antigos'
       const { caderno: refeito, perdas } =
         formato === 'EPUB' ? doEpub(epubDoCaderno(variado)) : await doPdf(pdfDoCaderno(variado));
       // O dia 10/03 fica antes do calendário e se perde; o da criação é garantido.
-      expect(medirFidelidade(variado, refeito).diferentes).toEqual(['caderno.diasEstudo']);
+      expect(measureFidelity(variado, refeito).diferentes).toEqual(['caderno.diasEstudo']);
       expect(refeito.diasEstudo).toEqual(variado.diasEstudo.filter((d) => d !== '2026-03-10'));
-      expect(perdas).toContain(PERDAS.dias.replace('{total}', '4').replace('{n}', '3'));
+      expect(perdas).toContain(LOSSES.dias.replace('{total}', '4').replace('{n}', '3'));
       expect(refeito.criador).toBe('Bia');
       // No EPUB a capa volta; no PDF ela entra na lista de perdas.
       if (formato === 'EPUB') expect(refeito.imagemCapa).toBe(variado.imagemCapa);

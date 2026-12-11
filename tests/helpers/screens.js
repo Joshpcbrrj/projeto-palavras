@@ -4,7 +4,7 @@
  */
 const montadas = new Set();
 
-export function montarTela(tela, raiz) {
+export function mountScreen(tela, raiz) {
   const desmontar = tela.desmontar?.bind(tela);
   tela.desmontar = () => {
     if (!montadas.delete(tela)) return;
@@ -16,6 +16,6 @@ export function montarTela(tela, raiz) {
 }
 
 /** Desmonta as telas que o teste deixou montadas. */
-export function desmontarTelas() {
+export function unmountScreens() {
   for (const tela of [...montadas]) tela.desmontar();
 }

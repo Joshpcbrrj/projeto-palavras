@@ -22,11 +22,11 @@ vi.mock('../js/audio/export/mp3-worker-client.js', () => ({
   },
 }));
 
-import { _limparCacheAudio, gerarMp3 } from '../js/audio/export/index.js';
+import { _clearAudioCache, generateMp3 } from '../js/audio/export/index.js';
 
 describe('limite do cache de áudio', () => {
   beforeEach(() => {
-    _limparCacheAudio();
+    _clearAudioCache();
     amostrasPreparadas.tamanhos = [];
   });
 
@@ -39,8 +39,8 @@ describe('limite do cache de áudio', () => {
     amostrasPreparadas.tamanhos = [6_000_001, 6_000_001];
     const voz = motor();
 
-    await gerarMp3({ tipo: 'palavras', itens: ['one', 'two'] }, { motor: voz, vozes: ['v'] });
-    await gerarMp3({ tipo: 'palavras', itens: ['one'] }, { motor: voz, vozes: ['v'] });
+    await generateMp3({ tipo: 'palavras', itens: ['one', 'two'] }, { motor: voz, vozes: ['v'] });
+    await generateMp3({ tipo: 'palavras', itens: ['one'] }, { motor: voz, vozes: ['v'] });
 
     expect(voz.sintetizar).toHaveBeenCalledTimes(3);
   });
@@ -50,8 +50,8 @@ describe('limite do cache de áudio', () => {
     const voz = motor();
     const conteudo = { tipo: 'palavras', itens: ['long'] };
 
-    await gerarMp3(conteudo, { motor: voz, vozes: ['v'] });
-    await gerarMp3(conteudo, { motor: voz, vozes: ['v'] });
+    await generateMp3(conteudo, { motor: voz, vozes: ['v'] });
+    await generateMp3(conteudo, { motor: voz, vozes: ['v'] });
 
     expect(voz.sintetizar).toHaveBeenCalledTimes(2);
   });

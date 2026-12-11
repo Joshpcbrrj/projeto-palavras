@@ -1,4 +1,8 @@
-import { Mp3Builder, obterEncoderMp3, prepararTrecho } from './mp3.js';
-import { iniciarWorkerMp3 } from './mp3-worker-runtime.js';
+import { Mp3Builder, getMp3Encoder, prepareSegment } from './mp3.js';
+import { startMp3Worker } from './mp3-worker-runtime.js';
 
-iniciarWorkerMp3(self, { obterEncoderMp3, Mp3Builder, prepararTrecho });
+startMp3Worker(self, {
+  obterEncoderMp3: getMp3Encoder,
+  Mp3Builder,
+  prepararTrecho: prepareSegment,
+});

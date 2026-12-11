@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from 'vitest';
-import { iniciarWorkerKokoro } from '../js/audio/export/kokoro-worker-runtime.js';
+import { startKokoroWorker } from '../js/audio/export/kokoro-worker-runtime.js';
 
 function criarWorkerFake(KokoroTTS) {
   const scope = { onmessage: null, postMessage: vi.fn() };
-  iniciarWorkerKokoro(scope, KokoroTTS);
+  startKokoroWorker(scope, KokoroTTS);
   return scope;
 }
 

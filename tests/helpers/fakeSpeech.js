@@ -15,7 +15,7 @@ export class FakeUtterance {
   }
 }
 
-export function criarSynthFalso({ duracaoMs = 50, vozes = [] } = {}) {
+export function createFakeSynth({ duracaoMs = 50, vozes = [] } = {}) {
   const ouvintes = {};
   return {
     speaking: false,
@@ -59,7 +59,7 @@ export function criarSynthFalso({ duracaoMs = 50, vozes = [] } = {}) {
   };
 }
 
-export const voz = (name, lang, extra = {}) => ({
+export const voice = (name, lang, extra = {}) => ({
   name,
   lang,
   voiceURI: `${name}|${lang}`,

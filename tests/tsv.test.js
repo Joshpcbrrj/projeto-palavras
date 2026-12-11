@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { gerarTsvAnki } from '../js/services/tsv.js';
+import { generateAnkiTsv } from '../js/services/tsv.js';
 
 describe('exportação TSV para Anki', () => {
   test('mantém frente, tradução e contexto em UTF-8 sem colunas deslocadas', () => {
-    const arquivo = gerarTsvAnki({
+    const arquivo = generateAnkiTsv({
       itens: ['coração', 'apple'],
       traducao: ['heart', 'maçã'],
       contextos: ['Meu coração está bem.', 'I ate an apple.'],
@@ -17,10 +17,10 @@ describe('exportação TSV para Anki', () => {
   });
 
   test('limpa quebras e abas que poderiam criar colunas falsas', () => {
-    expect(gerarTsvAnki({ itens: ['two\twords\nhere'] })).toContain('two words here\t\t\n');
+    expect(generateAnkiTsv({ itens: ['two\twords\nhere'] })).toContain('two words here\t\t\n');
   });
 
   test('rejeita lista vazia', () => {
-    expect(() => gerarTsvAnki()).toThrow('Não há itens');
+    expect(() => generateAnkiTsv()).toThrow('Não há itens');
   });
 });

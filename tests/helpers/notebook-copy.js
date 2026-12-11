@@ -3,15 +3,15 @@
  * testes, a do EPUB com o JSON em `OEBPS/caderno.json`.
  */
 import { deflateSync } from 'fflate';
-import { MODOS_CADERNO, prepararCopiaCaderno } from '../../js/study/notebook-copy.js';
+import { NOTEBOOK_MODES, prepareNotebookCopy } from '../../js/study/notebook-copy.js';
 
-export const copiaCompletaPdf = (caderno, hoje = new Date()) =>
-  prepararCopiaCaderno(caderno, {
-    modo: MODOS_CADERNO.COMPLETO,
+export const fullPdfCopy = (caderno, hoje = new Date()) =>
+  prepareNotebookCopy(caderno, {
+    modo: NOTEBOOK_MODES.COMPLETO,
     formato: 'pdf',
     hoje,
     deflateSync,
   });
 
-export const copiaCompletaEpub = (caderno, hoje = new Date()) =>
-  prepararCopiaCaderno(caderno, { modo: MODOS_CADERNO.COMPLETO, formato: 'epub', hoje });
+export const fullEpubCopy = (caderno, hoje = new Date()) =>
+  prepareNotebookCopy(caderno, { modo: NOTEBOOK_MODES.COMPLETO, formato: 'epub', hoje });

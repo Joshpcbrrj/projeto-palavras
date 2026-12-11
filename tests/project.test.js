@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { CDN, CDN_INTEGRIDADE } from '../js/config.js';
+import { CDN, CDN_INTEGRITY } from '../js/config.js';
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const ler = (arquivo) => readFileSync(path.join(raiz, arquivo), 'utf8');
@@ -158,14 +158,14 @@ describe('bibliotecas da CDN', () => {
   });
 
   test('integridade (SRI) das bibliotecas carregadas por <script>', () => {
-    expect(Object.keys(CDN_INTEGRIDADE).sort()).toEqual(['jsPDF', 'pdfjs']);
-    for (const hash of Object.values(CDN_INTEGRIDADE)) {
+    expect(Object.keys(CDN_INTEGRITY).sort()).toEqual(['jsPDF', 'pdfjs']);
+    for (const hash of Object.values(CDN_INTEGRITY)) {
       expect(hash).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/);
     }
     // O arquivo do cdnjs é o mesmo do pacote npm (conferido no Prompt 17).
     const arquivo = readFileSync(path.join(raiz, 'node_modules/jspdf/dist/jspdf.umd.min.js'));
     const hash = createHash('sha384').update(arquivo).digest('base64');
-    expect(CDN_INTEGRIDADE.jsPDF).toBe(`sha384-${hash}`);
+    expect(CDN_INTEGRITY.jsPDF).toBe(`sha384-${hash}`);
     expect(CDN.jsPDF).toMatch(/\/jspdf\.umd\.min\.js$/);
   });
 });

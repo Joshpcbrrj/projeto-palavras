@@ -1,35 +1,35 @@
 import { describe, expect, test, vi } from 'vitest';
 import {
-  ErroImportacao,
-  ORIGENS,
-  ehLinhaEspacada,
-  extrairTextoPdf,
-  interpretarJSON,
-  interpretarPdf,
-  interpretarTexto,
-  lerArquivo,
+  ImportError,
+  ORIGINS,
+  isSpacedLine,
+  extractPdfText,
+  parseJson,
+  parsePdf,
+  parseText,
+  readFile,
 } from '../js/pdf/importer.js';
-import { codificarPacote, criarPacote } from '../js/pdf/format.js';
+import { encodePackage, createPackage } from '../js/pdf/format.js';
 
 describe('importação de arquivos de texto e JSON', () => {
   test('texto livre vira um material do tipo texto com título do arquivo', () => {
-    const m = interpretarTexto('Hello world. How are you?', 'minha_aula-de-ingles.txt');
+    const m = parseText('Hello world. How are you?', 'minha_aula-de-ingles.txt');
     expect(m).toMatchObject({
       tipo: 'texto',
-      origem: ORIGENS.TEXTO_LIVRE,
+      origem: ORIGINS.TEXTO_LIVRE,
       titulo: 'minha aula de ingles',
     });
-    expect(interpretarTexto('A short text.', '').titulo).toBe('Texto de estudo');
+    expect(parseText('A short text.', '').titulo).toBe('Texto de estudo');
   });
 
   test('texto livre usa o idioma detectado no texto; sem certeza, o padrão', () => {
     const portugues =
       'O jovem saiu da casa paterna aos vinte anos, quando se sentiu capaz de enfrentar o mundo. Ele não tinha dinheiro, mas tinha coragem e um cavalo velho. Na estrada, encontrou muitos perigos e também alguns amigos.';
-    expect(interpretarTexto(portugues, 'livro.txt')).toMatchObject({
+    expect(parseText(portugues, 'livro.txt')).toMatchObject({
       idioma: 'pt-BR',
       idiomaOrigem: 'pt-BR',
     });
-    expect(interpretarTexto('Olá.', 'curto.txt').idioma).toBe('en-US');
+    expect(parseText('Olá.', 'curto.txt').idioma).toBe('en-US');
   });
 
   describe('importação de PDFs', () => {
@@ -55,7 +55,7 @@ describe('importação de arquivos de texto e JSON', () => {
           ),
       };
 
-      await expect(extrairTextoPdf(pdf)).resolves.toBe(
+      await expect(extractPdfText(pdf)).resolves.toBe(
         'First paragraph.\nSecond line\n\nNew page.\n\n'
       );
       expect(pdf.getPage).toHaveBeenNthCalledWith(1, 1);
@@ -70,14 +70,14 @@ describe('importação de arquivos de texto e JSON', () => {
           Promise.resolve({ items: opcoes?.disableCombineTextItems ? separados : combinados })
         ),
       });
-      const abrirPagina = (pagina) => extrairTextoPdf({ numPages: 1, getPage: async () => pagina });
+      const abrirPagina = (pagina) => extractPdfText({ numPages: 1, getPage: async () => pagina });
 
       test('ehLinhaEspacada reconhece letras separadas por espaços', () => {
-        expect(ehLinhaEspacada('O h o m e m e m o c i o n a l')).toBe(true);
-        expect(ehLinhaEspacada('C A P Í T U L O 9 — I N T E L I G Ê N C I A')).toBe(true);
-        expect(ehLinhaEspacada('5 6')).toBe(false);
-        expect(ehLinhaEspacada('O homem emocionalmente burro destrói tudo o que')).toBe(false);
-        expect(ehLinhaEspacada('a b c d e palavras longas aqui e ali')).toBe(false);
+        expect(isSpacedLine('O h o m e m e m o c i o n a l')).toBe(true);
+        expect(isSpacedLine('C A P Í T U L O 9 — I N T E L I G Ê N C I A')).toBe(true);
+        expect(isSpacedLine('5 6')).toBe(false);
+        expect(isSpacedLine('O homem emocionalmente burro destrói tudo o que')).toBe(false);
+        expect(isSpacedLine('a b c d e palavras longas aqui e ali')).toBe(false);
       });
 
       test('recupera as palavras, mesmo quando um fragmento cobre duas linhas', async () => {
@@ -137,12 +137,12 @@ describe('importação de arquivos de texto e JSON', () => {
       };
       const pdfjs = { getDocument: vi.fn(() => ({ promise: Promise.resolve(pdf) })) };
 
-      const material = await interpretarPdf(new Uint8Array([1, 2]), 'lesson.pdf', pdfjs);
+      const material = await parsePdf(new Uint8Array([1, 2]), 'lesson.pdf', pdfjs);
       expect(material).toMatchObject({
         tipo: 'texto',
         titulo: 'lesson',
         texto: 'A useful reading.\nA second sentence.',
-        origem: ORIGENS.TEXTO_LIVRE,
+        origem: ORIGINS.TEXTO_LIVRE,
       });
       expect(pdfjs.getDocument).toHaveBeenCalledWith({
         data: new Uint8Array([1, 2]),
@@ -153,21 +153,21 @@ describe('importação de arquivos de texto e JSON', () => {
     });
 
     test('prioriza o pacote do PDF e aceita-o em Keywords ou Subject', async () => {
-      const pacote = criarPacote({
+      const pacote = createPackage({
         tipo: 'frases',
         titulo: 'Revisão',
         idioma: 'en-US',
         itens: ['Keep learning.'],
         id: 'embedded-package',
       });
-      const metadado = codificarPacote(pacote);
+      const metadado = encodePackage(pacote);
       const pdf = {
         numPages: 0,
         getMetadata: vi.fn().mockResolvedValue({ info: { Keywords: '', Subject: metadado } }),
         getPage: vi.fn(),
         destroy: vi.fn(),
       };
-      const resultado = await interpretarPdf(new Uint8Array(), 'lesson.pdf', {
+      const resultado = await parsePdf(new Uint8Array(), 'lesson.pdf', {
         getDocument: () => ({ promise: Promise.resolve(pdf) }),
       });
 
@@ -175,7 +175,7 @@ describe('importação de arquivos de texto e JSON', () => {
         id: 'embedded-package',
         tipo: 'frases',
         itens: ['Keep learning.'],
-        origem: ORIGENS.PACOTE,
+        origem: ORIGINS.PACOTE,
       });
       expect(pdf.getPage).not.toHaveBeenCalled();
       expect(pdf.destroy).toHaveBeenCalledOnce();
@@ -183,7 +183,7 @@ describe('importação de arquivos de texto e JSON', () => {
 
     test('apresenta erros claros para PDF corrompido e arquivo sem texto selecionável', async () => {
       await expect(
-        interpretarPdf(new Uint8Array(), 'broken.pdf', {
+        parsePdf(new Uint8Array(), 'broken.pdf', {
           getDocument: () => ({ promise: Promise.reject(new Error('broken')) }),
         })
       ).rejects.toThrow('pode estar corrompido');
@@ -195,7 +195,7 @@ describe('importação de arquivos de texto e JSON', () => {
         destroy: vi.fn(),
       };
       await expect(
-        interpretarPdf(new Uint8Array(), 'scan.pdf', {
+        parsePdf(new Uint8Array(), 'scan.pdf', {
           getDocument: () => ({ promise: Promise.resolve(pdf) }),
         })
       ).rejects.toThrow('não tem texto selecionável');
@@ -204,23 +204,23 @@ describe('importação de arquivos de texto e JSON', () => {
   });
 
   test('reconhece pacote embutido em texto', () => {
-    const pacote = criarPacote({ tipo: 'palavras', itens: ['a', 'b'] });
-    const m = interpretarTexto(`qualquer coisa\n${codificarPacote(pacote)}`, 'x.txt');
-    expect(m).toMatchObject({ origem: ORIGENS.PACOTE, itens: ['a', 'b'], id: pacote.id });
+    const pacote = createPackage({ tipo: 'palavras', itens: ['a', 'b'] });
+    const m = parseText(`qualquer coisa\n${encodePackage(pacote)}`, 'x.txt');
+    expect(m).toMatchObject({ origem: ORIGINS.PACOTE, itens: ['a', 'b'], id: pacote.id });
   });
 
   test('reconhece formato antigo em .txt', () => {
-    const m = interpretarTexto(
+    const m = parseText(
       'Frases Estudadas\n1. Primeira frase aqui\n2. Segunda frase aqui',
       'antigo.txt'
     );
-    expect(m).toMatchObject({ origem: ORIGENS.LEGADO, tipo: 'frases' });
+    expect(m).toMatchObject({ origem: ORIGINS.LEGADO, tipo: 'frases' });
   });
 
   test('JSON com vários materiais (exportado pela tela Revisar)', () => {
-    const a = criarPacote({ tipo: 'palavras', itens: ['x'] });
-    const b = criarPacote({ tipo: 'texto', texto: 'Olá' });
-    const lista = interpretarJSON(
+    const a = createPackage({ tipo: 'palavras', itens: ['x'] });
+    const b = createPackage({ tipo: 'texto', texto: 'Olá' });
+    const lista = parseJson(
       JSON.stringify({ app: 'aprendendo-palavras', materiais: [a, b] }),
       'm.json'
     );
@@ -228,12 +228,12 @@ describe('importação de arquivos de texto e JSON', () => {
   });
 
   test('JSON do antigo "Verificar estudo"', () => {
-    const [m] = interpretarJSON(
+    const [m] = parseJson(
       JSON.stringify({ itens: ['casa', 'sol'], tipoEstudo: 'palavras' }),
       'meu_estudo.json'
     );
-    expect(m).toMatchObject({ tipo: 'palavras', itens: ['casa', 'sol'], origem: ORIGENS.LEGADO });
-    const [frases] = interpretarJSON(
+    expect(m).toMatchObject({ tipo: 'palavras', itens: ['casa', 'sol'], origem: ORIGINS.LEGADO });
+    const [frases] = parseJson(
       JSON.stringify({ itens: ['Good morning.'], tipoEstudo: 'frases' }),
       'f.json'
     );
@@ -241,36 +241,36 @@ describe('importação de arquivos de texto e JSON', () => {
   });
 
   test('mensagens claras para arquivos que não são materiais', () => {
-    expect(() => interpretarJSON('{', 'quebrado.json')).toThrow(ErroImportacao);
-    expect(() => interpretarJSON(JSON.stringify({ dadosCompletos: {} }), 'p.json')).toThrow(
+    expect(() => parseJson('{', 'quebrado.json')).toThrow(ImportError);
+    expect(() => parseJson(JSON.stringify({ dadosCompletos: {} }), 'p.json')).toThrow(
       'versão anterior'
     );
-    expect(() => interpretarJSON('{"a":1}', 'x.json')).toThrow('formato reconhecido');
-    expect(() => interpretarTexto('   ', 'vazio.txt')).toThrow('não contém texto');
+    expect(() => parseJson('{"a":1}', 'x.json')).toThrow('formato reconhecido');
+    expect(() => parseText('   ', 'vazio.txt')).toThrow('não contém texto');
   });
 
   test('lerArquivo escolhe o leitor pela extensão', async () => {
     const txt = new File(['Bom dia. Boa noite.'], 'frases.txt', { type: 'text/plain' });
-    const [m] = await lerArquivo(txt);
+    const [m] = await readFile(txt);
     expect(m.tipo).toBe('texto');
-    await expect(lerArquivo(new File(['x'], 'foto.png', { type: 'image/png' }))).rejects.toThrow(
+    await expect(readFile(new File(['x'], 'foto.png', { type: 'image/png' }))).rejects.toThrow(
       'não suportado'
     );
   });
 
   test('lerArquivo importa JSON e usa MIME text/plain sem depender da extensão', async () => {
-    const pacote = criarPacote({ tipo: 'palavras', itens: ['apple'] });
+    const pacote = createPackage({ tipo: 'palavras', itens: ['apple'] });
     const arquivoJson = new File(
       [JSON.stringify({ app: 'aprendendo-palavras', materiais: [pacote] })],
       'backup.json',
       { type: 'application/json' }
     );
-    await expect(lerArquivo(arquivoJson)).resolves.toMatchObject([
+    await expect(readFile(arquivoJson)).resolves.toMatchObject([
       { tipo: 'palavras', itens: ['apple'], nomeArquivo: 'backup.json' },
     ]);
 
     const texto = new File(['A sentence.'], 'lesson.data', { type: 'text/plain' });
-    await expect(lerArquivo(texto)).resolves.toMatchObject([
+    await expect(readFile(texto)).resolves.toMatchObject([
       { tipo: 'texto', texto: 'A sentence.', nomeArquivo: 'lesson.data' },
     ]);
   });
@@ -279,10 +279,10 @@ describe('importação de arquivos de texto e JSON', () => {
 describe('lerArquivo: legendas e arquivos sem nome', () => {
   test('converte legendas VTT em texto e usa um título genérico quando falta o nome', async () => {
     const vtt = ['WEBVTT', '', '00:00:01.000 --> 00:00:02.000', 'Hi there.', ''].join('\n');
-    const [legenda] = await lerArquivo(new File([vtt], 'aula 3.vtt', { type: 'text/vtt' }));
+    const [legenda] = await readFile(new File([vtt], 'aula 3.vtt', { type: 'text/vtt' }));
     expect(legenda).toMatchObject({ tipo: 'texto', texto: 'Hi there.', nomeArquivo: 'aula 3.vtt' });
 
-    const [semNome] = await lerArquivo({ type: 'text/plain', text: async () => 'Hello there.' });
+    const [semNome] = await readFile({ type: 'text/plain', text: async () => 'Hello there.' });
     expect(semNome.nomeArquivo).toBe('arquivo');
     expect(semNome.texto).toBe('Hello there.');
   });

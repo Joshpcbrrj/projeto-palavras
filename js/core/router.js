@@ -9,7 +9,7 @@
  * progresso não salvo. A navegação feita pelo próprio app (`navegar`) não pergunta.
  */
 
-export function criarRouter({ raiz, rotas, aoNavegar = () => {} }) {
+export function createRouter({ raiz, rotas, aoNavegar = () => {} }) {
   let telaAtual = null;
   let rotaAtual = null;
   let rotaEmTroca = null;

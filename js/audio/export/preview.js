@@ -3,7 +3,7 @@
  * em sequência e com as mesmas pausas do arquivo final.
  */
 
-export class OuvirEnquantoGera {
+export class PlayWhileGenerating {
   /** Precisa ser criado num clique do usuário (regra de áudio dos navegadores). */
   constructor({ ContextoAudio = globalThis.AudioContext || globalThis.webkitAudioContext } = {}) {
     this.ctx = ContextoAudio ? new ContextoAudio() : null;

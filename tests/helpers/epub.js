@@ -10,18 +10,18 @@ export const NS_DC = 'http://purl.org/dc/elements/1.1/';
 const MIME = 'application/epub+zip';
 
 /** Lê o documento XML/XHTML e falha se ele não for bem formado. */
-export function lerXml(conteudo, tipo = 'application/xhtml+xml') {
+export function parseXml(conteudo, tipo = 'application/xhtml+xml') {
   const doc = new DOMParser().parseFromString(conteudo, tipo);
   const erro = doc.getElementsByTagName('parsererror')[0];
   if (erro) throw new Error(`XML inválido: ${erro.textContent}`);
   return doc;
 }
 
-export const textos = (doc, seletor) =>
+export const texts = (doc, seletor) =>
   [...doc.querySelectorAll(seletor)].map((no) => no.textContent);
 
 /** Descompacta o EPUB em { caminho: texto }. */
-export function abrirZip(bytes) {
+export function openZip(bytes) {
   const decodificador = new TextDecoder();
   return Object.fromEntries(
     Object.entries(unzipSync(bytes)).map(([caminho, dados]) => [
@@ -35,7 +35,7 @@ export function abrirZip(bytes) {
  * @param {Uint8Array} bytes
  * @returns {{ arquivos: Record<string, string>, opf: Document, capitulos: Document[], docNav: Document, dc: (nome: string) => string }}
  */
-export function validarEpub(bytes) {
+export function validateEpub(bytes) {
   const visao = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   expect(visao.getUint32(0, true)).toBe(0x04034b50); // cabeçalho local do ZIP
   expect(visao.getUint16(8, true)).toBe(0); // método 0 = sem compressão
@@ -46,12 +46,12 @@ export function validarEpub(bytes) {
   const inicio = 30 + tamanhoNome;
   expect(decodificar(bytes.subarray(inicio, inicio + MIME.length))).toBe(MIME);
 
-  const arquivos = abrirZip(bytes);
+  const arquivos = openZip(bytes);
   expect(Object.keys(arquivos)[0]).toBe('mimetype');
 
-  const container = lerXml(arquivos['META-INF/container.xml'], 'application/xml');
+  const container = parseXml(arquivos['META-INF/container.xml'], 'application/xml');
   const caminhoOpf = container.getElementsByTagName('rootfile')[0].getAttribute('full-path');
-  const opf = lerXml(arquivos[caminhoOpf], 'application/xml');
+  const opf = parseXml(arquivos[caminhoOpf], 'application/xml');
   const pacoteXml = opf.documentElement;
   expect(pacoteXml.getAttribute('version')).toBe('3.0');
 
@@ -73,14 +73,14 @@ export function validarEpub(bytes) {
   }
   const nav = [...manifesto.values()].filter((item) => item.getAttribute('properties') === 'nav');
   expect(nav).toHaveLength(1);
-  const docNav = lerXml(arquivos[`OEBPS/${nav[0].getAttribute('href')}`]);
+  const docNav = parseXml(arquivos[`OEBPS/${nav[0].getAttribute('href')}`]);
   const links = [...docNav.getElementsByTagName('a')].map((a) => a.getAttribute('href'));
 
   const capitulos = [...opf.getElementsByTagName('itemref')].map((ref) => {
     const item = manifesto.get(ref.getAttribute('idref'));
     expect(item).toBeDefined();
     expect(links).toContain(item.getAttribute('href'));
-    return lerXml(arquivos[`OEBPS/${item.getAttribute('href')}`]);
+    return parseXml(arquivos[`OEBPS/${item.getAttribute('href')}`]);
   });
   expect(capitulos.length).toBeGreaterThan(0);
   return { arquivos, opf, capitulos, docNav, dc };

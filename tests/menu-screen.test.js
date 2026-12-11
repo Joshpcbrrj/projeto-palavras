@@ -1,4 +1,4 @@
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { MenuScreen } from '../js/screens/MenuScreen.js';
 
@@ -11,7 +11,7 @@ beforeEach(() => {
 
 describe('entrada do aplicativo', () => {
   test('apresenta os três modos de estudo e a revisão de PDF, sem gerador de textos', () => {
-    montarTela(new MenuScreen(), raiz);
+    mountScreen(new MenuScreen(), raiz);
     expect(raiz.querySelector('h1').textContent).toBe('O que você quer estudar?');
     expect(raiz.querySelectorAll('.grade-modos .modo')).toHaveLength(3);
     expect(raiz.querySelector('a[href="#/texto"]').textContent).toContain('Textos');

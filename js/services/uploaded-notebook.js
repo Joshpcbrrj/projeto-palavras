@@ -16,20 +16,20 @@
  * O arquivo enviado nunca é alterado: o incremento gera uma versão nova para download.
  */
 
-import { ehArquivoEpub, lerArquivoEpub } from '../epub/importer.js';
-import { ARQUIVOS_CADERNO, lerArquivo } from '../pdf/importer.js';
-import { FORMATO_CADERNO, MENSAGENS_CADERNO } from '../study/notebook.js';
-import { estadoCadernosVazio, registrarCadernoAberto } from '../study/open-notebooks.js';
+import { isEpubFile, readEpubFile } from '../epub/importer.js';
+import { NOTEBOOK_FILES, readFile } from '../pdf/importer.js';
+import { NOTEBOOK_FORMAT, NOTEBOOK_MESSAGES } from '../study/notebook.js';
+import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 
 /** Situações do envio. */
-export const SITUACOES_ENVIO = Object.freeze({
+export const UPLOAD_STATES = Object.freeze({
   VAZIO: 'vazio',
   PRONTO: 'pronto',
   AGUARDANDO: 'aguardando',
   VARIOS: 'varios',
 });
 
-export const MENSAGENS_ENVIO = Object.freeze({
+export const UPLOAD_MESSAGES = Object.freeze({
   varios: 'Envie os arquivos de um só Caderno.',
 });
 
@@ -44,12 +44,12 @@ export const MENSAGENS_ENVIO = Object.freeze({
  * @param {Date} [opcoes.hoje] data do registro da cópia quebrada
  * @returns {Promise<{estado: {cadernos: object[], leves: object[]}, erros: string[]}>}
  */
-export async function lerCadernoEnviado(
+export async function readUploadedNotebook(
   arquivos,
   {
-    estado = estadoCadernosVazio(),
-    lerPdf = lerArquivo,
-    lerEpub = lerArquivoEpub,
+    estado = emptyOpenNotebooksState(),
+    lerPdf = readFile,
+    lerEpub = readEpubFile,
     hoje = new Date(),
   } = {}
 ) {
@@ -57,19 +57,19 @@ export async function lerCadernoEnviado(
   const erros = [];
   for (const arquivo of arquivos) {
     try {
-      const entradas = await (ehArquivoEpub(arquivo) ? lerEpub : lerPdf)(arquivo);
-      const cadernos = entradas.filter((e) => e.formato === FORMATO_CADERNO);
-      if (!cadernos.length) throw new Error(MENSAGENS_CADERNO.outroArquivo);
+      const entradas = await (isEpubFile(arquivo) ? lerEpub : lerPdf)(arquivo);
+      const cadernos = entradas.filter((e) => e.formato === NOTEBOOK_FORMAT);
+      if (!cadernos.length) throw new Error(NOTEBOOK_MESSAGES.outroArquivo);
       for (const entrada of cadernos) {
         // Sem os dados, o arquivo fica guardado para refazer o JSON a partir das lições.
-        atual = registrarCadernoAberto(
+        atual = registerOpenNotebook(
           atual,
           entrada.caderno ? entrada : { ...entrada, arquivoOriginal: arquivo },
           { hoje }
         );
       }
     } catch (erro) {
-      erros.push(erro.message || MENSAGENS_CADERNO.outroArquivo);
+      erros.push(erro.message || NOTEBOOK_MESSAGES.outroArquivo);
     }
   }
   return { estado: atual, erros };
@@ -82,25 +82,25 @@ export async function lerCadernoEnviado(
  * @returns {{situacao: string, aberto?: object, leve?: object, completo?: boolean,
  *   quebrado?: boolean}}
  */
-export function situacaoEnvio({ cadernos, leves }) {
+export function uploadState({ cadernos, leves }) {
   const ids = new Set([...cadernos, ...leves].map((c) => c.id));
-  if (ids.size > 1) return { situacao: SITUACOES_ENVIO.VARIOS };
+  if (ids.size > 1) return { situacao: UPLOAD_STATES.VARIOS };
   if (cadernos.length) {
     const [aberto] = cadernos;
     return {
-      situacao: SITUACOES_ENVIO.PRONTO,
+      situacao: UPLOAD_STATES.PRONTO,
       aberto,
       // Caderno completo enviado sem o JSON: o aviso da Decisão 11.
-      completo: !aberto.arquivos.some((a) => a.arquivo === ARQUIVOS_CADERNO.JSON),
+      completo: !aberto.arquivos.some((a) => a.arquivo === NOTEBOOK_FILES.JSON),
     };
   }
   if (leves.length) {
-    const leve = leves.find((l) => l.arquivo === ARQUIVOS_CADERNO.QUEBRADO) || leves[0];
+    const leve = leves.find((l) => l.arquivo === NOTEBOOK_FILES.QUEBRADO) || leves[0];
     return {
-      situacao: SITUACOES_ENVIO.AGUARDANDO,
+      situacao: UPLOAD_STATES.AGUARDANDO,
       leve,
-      quebrado: leve.arquivo === ARQUIVOS_CADERNO.QUEBRADO,
+      quebrado: leve.arquivo === NOTEBOOK_FILES.QUEBRADO,
     };
   }
-  return { situacao: SITUACOES_ENVIO.VAZIO };
+  return { situacao: UPLOAD_STATES.VAZIO };
 }

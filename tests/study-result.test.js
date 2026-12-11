@@ -4,30 +4,30 @@
  */
 import { describe, expect, test } from 'vitest';
 import {
-  MARCACOES_ESCUTA,
-  alternarMarcacaoTrecho,
-  itensComMarcacao,
-  itensDaSelecao,
-  marcacoesEscutaSalvas,
-  modoDeEstudo,
-  nivelDaMarcacao,
-  progressoDaSessao,
-  progressoDosItens,
-  valorMarcacaoEscuta,
+  LISTENING_MARKS,
+  togglePassageMark,
+  markedItems,
+  selectionItems,
+  savedListeningMarks,
+  studyMode,
+  markLevel,
+  sessionProgress,
+  itemsProgress,
+  listeningMarkValue,
 } from '../js/study/study-result.js';
 
 const hoje = new Date(2026, 11, 10, 12, 0);
-const { ENTENDI, REVISAR, PULAR } = MARCACOES_ESCUTA;
+const { ENTENDI, REVISAR, PULAR } = LISTENING_MARKS;
 
 describe('marcações da escuta', () => {
   test('nível: "Revisar" é fraca, "Entendi" é forte', () => {
-    expect(nivelDaMarcacao(REVISAR)).toBe('fraca');
-    expect(nivelDaMarcacao(ENTENDI)).toBe('forte');
+    expect(markLevel(REVISAR)).toBe('fraca');
+    expect(markLevel(ENTENDI)).toBe('forte');
   });
 
   test('"Pular" apaga a marcação; as outras ficam', () => {
-    expect(valorMarcacaoEscuta(PULAR)).toBeNull();
-    expect(valorMarcacaoEscuta(REVISAR)).toBe(REVISAR);
+    expect(listeningMarkValue(PULAR)).toBeNull();
+    expect(listeningMarkValue(REVISAR)).toBe(REVISAR);
   });
 
   test('itens de cada marcação, na ordem da sessão', () => {
@@ -37,8 +37,8 @@ describe('marcações da escuta', () => {
       [2, null],
       [3, ENTENDI],
     ]);
-    expect(itensComMarcacao(['a', 'b', 'c', 'd'], marcacoes, ENTENDI)).toEqual(['a', 'd']);
-    expect(itensComMarcacao(['a', 'b', 'c', 'd'], marcacoes, REVISAR)).toEqual(['b']);
+    expect(markedItems(['a', 'b', 'c', 'd'], marcacoes, ENTENDI)).toEqual(['a', 'd']);
+    expect(markedItems(['a', 'b', 'c', 'd'], marcacoes, REVISAR)).toEqual(['b']);
   });
 
   test('salvas: só os itens marcados, com o índice', () => {
@@ -47,7 +47,7 @@ describe('marcações da escuta', () => {
       [1, null],
       [4, REVISAR],
     ]);
-    expect(marcacoesEscutaSalvas(marcacoes)).toEqual([
+    expect(savedListeningMarks(marcacoes)).toEqual([
       { indice: 0, marcacao: ENTENDI },
       { indice: 4, marcacao: REVISAR },
     ]);
@@ -61,7 +61,7 @@ describe('progressoDaSessao', () => {
   ]);
 
   test('"Entendi" volta no intervalo escolhido, como forte; "Revisar" em 1 dia, como fraca', () => {
-    const progresso = progressoDaSessao({
+    const progresso = sessionProgress({
       anterior,
       marcacoes: new Map([
         [0, ENTENDI],
@@ -89,7 +89,7 @@ describe('progressoDaSessao', () => {
   });
 
   test('sem intervalo escolhido, "Entendi" volta em 1 dia', () => {
-    const progresso = progressoDaSessao({
+    const progresso = sessionProgress({
       anterior: new Map(),
       marcacoes: new Map([[0, ENTENDI]]),
       itensSessao: ['a'],
@@ -100,7 +100,7 @@ describe('progressoDaSessao', () => {
   });
 
   test('sem data, usa a de agora', () => {
-    const progresso = progressoDaSessao({
+    const progresso = sessionProgress({
       anterior: new Map(),
       marcacoes: new Map([[0, REVISAR]]),
       itensSessao: ['a'],
@@ -111,31 +111,31 @@ describe('progressoDaSessao', () => {
 
 test('progressoDosItens: na ordem dos itens; sem nenhum progresso, sem o campo', () => {
   const progresso = new Map([['b', { nivel: 'forte' }]]);
-  expect(progressoDosItens(['a', 'b'], progresso)).toEqual([null, { nivel: 'forte' }]);
-  expect(progressoDosItens(['a'], progresso)).toBeUndefined();
+  expect(itemsProgress(['a', 'b'], progresso)).toEqual([null, { nivel: 'forte' }]);
+  expect(itemsProgress(['a'], progresso)).toBeUndefined();
 });
 
 test('itensDaSelecao segue a escolha do cartão de exportação', () => {
   const grupos = { revisar: ['r'], entendidos: ['e'], vistos: ['v'], todos: ['t'] };
-  expect(itensDaSelecao('revisar', grupos)).toEqual(['r']);
-  expect(itensDaSelecao('entendi', grupos)).toEqual(['e']);
-  expect(itensDaSelecao('vistos', grupos)).toEqual(['v']);
-  expect(itensDaSelecao('todos', grupos)).toEqual(['t']);
+  expect(selectionItems('revisar', grupos)).toEqual(['r']);
+  expect(selectionItems('entendi', grupos)).toEqual(['e']);
+  expect(selectionItems('vistos', grupos)).toEqual(['v']);
+  expect(selectionItems('todos', grupos)).toEqual(['t']);
 });
 
 test('modoDeEstudo: quiz, ditado, escuta ativa, shadowing ou flashcards', () => {
-  expect(modoDeEstudo({ quiz: true, ditado: true })).toBe('quiz');
-  expect(modoDeEstudo({ ditado: true, escutaAtiva: true })).toBe('ditado');
-  expect(modoDeEstudo({ escutaAtiva: true })).toBe('escuta-ativa');
-  expect(modoDeEstudo({ escutaAtiva: true, shadowing: true })).toBe('shadowing');
-  expect(modoDeEstudo({ shadowing: true })).toBe('flashcards');
+  expect(studyMode({ quiz: true, ditado: true })).toBe('quiz');
+  expect(studyMode({ ditado: true, escutaAtiva: true })).toBe('ditado');
+  expect(studyMode({ escutaAtiva: true })).toBe('escuta-ativa');
+  expect(studyMode({ escutaAtiva: true, shadowing: true })).toBe('shadowing');
+  expect(studyMode({ shadowing: true })).toBe('flashcards');
 });
 
 test('alternarMarcacaoTrecho marca e desmarca sem alterar o conjunto recebido', () => {
   const inicial = new Set([2]);
-  const marcou = alternarMarcacaoTrecho(inicial, 5);
+  const marcou = togglePassageMark(inicial, 5);
   expect(marcou).toEqual({ marcacoes: new Set([2, 5]), marcado: true });
-  const desmarcou = alternarMarcacaoTrecho(marcou.marcacoes, 2);
+  const desmarcou = togglePassageMark(marcou.marcacoes, 2);
   expect(desmarcou).toEqual({ marcacoes: new Set([5]), marcado: false });
   expect(inicial).toEqual(new Set([2]));
 });

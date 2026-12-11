@@ -54,7 +54,7 @@ export function $$(seletor, raiz = document) {
  * Registra listeners e devolve uma função que remove todos de uma vez.
  * Útil para limpar eventos globais (teclado, etc.) quando a tela é desmontada.
  */
-export function criarEscopoEventos() {
+export function createEventScope() {
   const remocoes = [];
   return {
     on(alvo, evento, handler, opcoes) {
@@ -69,7 +69,7 @@ export function criarEscopoEventos() {
 }
 
 /** Baixa um Blob como arquivo. */
-export function baixarArquivo(blob, nomeArquivo) {
+export function downloadFile(blob, nomeArquivo) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -91,14 +91,14 @@ function lerComFileReader(arquivo, metodo) {
 }
 
 /** Lê um arquivo como texto (com alternativa para navegadores sem Blob.text()). */
-export function lerTextoDoArquivo(arquivo) {
+export function readFileText(arquivo) {
   return typeof arquivo.text === 'function'
     ? arquivo.text()
     : lerComFileReader(arquivo, 'readAsText');
 }
 
 /** Lê um arquivo como ArrayBuffer (com alternativa para navegadores antigos). */
-export function lerBytesDoArquivo(arquivo) {
+export function readFileBytes(arquivo) {
   return typeof arquivo.arrayBuffer === 'function'
     ? arquivo.arrayBuffer()
     : lerComFileReader(arquivo, 'readAsArrayBuffer');
@@ -109,7 +109,7 @@ export function lerBytesDoArquivo(arquivo) {
  * só executa o arquivo se o conteúdo for exatamente o esperado.
  */
 const scriptsCarregados = new Map();
-export function carregarScript(src, integridade) {
+export function loadScript(src, integridade) {
   if (!scriptsCarregados.has(src)) {
     const promessa = new Promise((resolve, reject) => {
       const script = document.createElement('script');

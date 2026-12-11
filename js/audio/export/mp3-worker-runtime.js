@@ -1,5 +1,5 @@
 /** Protocolo do Worker para processar PCM e codificar o MP3 fora da UI. */
-export function iniciarWorkerMp3(scope, { obterEncoderMp3, Mp3Builder, prepararTrecho }) {
+export function startMp3Worker(scope, { obterEncoderMp3, Mp3Builder, prepararTrecho }) {
   let builder = null;
   const agora = () => globalThis.performance?.now?.() ?? Date.now();
 

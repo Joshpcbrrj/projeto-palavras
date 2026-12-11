@@ -5,78 +5,63 @@
  * Também recebe itens prontos vindos da tela "Revisar arquivo" ou "Texto".
  */
 
-import { IDIOMAS, LIMITES, TEMPO_MAXIMO, TEMPO_MINIMO, TIPOS, nomeTipo } from '../config.js';
-import {
-  $,
-  baixarArquivo,
-  criarEscopoEventos,
-  html,
-  lerTextoDoArquivo,
-  render,
-} from '../core/dom.js';
-import { ROTAS, navegar } from '../core/nav.js';
-import {
-  amostra,
-  embaralhar,
-  esperar,
-  formatarDataBR,
-  formatarDuracao,
-  limitar,
-  slug,
-} from '../core/utils.js';
+import { LANGUAGES, LIMITS, MAX_PAUSE, MIN_PAUSE, TYPES, typeName } from '../config.js';
+import { $, downloadFile, createEventScope, html, readFileText, render } from '../core/dom.js';
+import { ROUTES, navigate } from '../core/nav.js';
+import { sample, shuffle, wait, formatDateBR, formatDuration, clamp, slug } from '../core/utils.js';
 import { speaker } from '../audio/index.js';
-import { criarRevisao, proximaRevisao, statusRevisao, tituloPadrao } from '../pdf/format.js';
-import { traduzir } from '../services/i18n.js';
+import { createReview, nextReview, reviewStatus, defaultTitle } from '../pdf/format.js';
+import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
-import { ESTADOS_SESSAO, StudySession } from '../study/session.js';
+import { SESSION_STATES, StudySession } from '../study/session.js';
 import {
-  MARCACOES_ESCUTA,
-  itensComMarcacao,
-  itensDaSelecao,
-  marcacoesEscutaSalvas,
-  modoDeEstudo,
-  progressoDaSessao,
-  progressoDosItens,
-  valorMarcacaoEscuta,
+  LISTENING_MARKS,
+  markedItems,
+  selectionItems,
+  savedListeningMarks,
+  studyMode,
+  sessionProgress,
+  itemsProgress,
+  listeningMarkValue,
 } from '../study/study-result.js';
-import { extrairFrases, extrairPalavras } from '../text/extract.js';
-import { extrairTextoLegendas } from '../text/subtitles.js';
+import { extractSentences, extractWords } from '../text/extract.js';
+import { extractSubtitleText } from '../text/subtitles.js';
 import {
-  alternador,
-  cabecalhoTela,
-  conectarSeletorVoz,
-  conectarVelocidade,
-  controleVelocidade,
-  etapas,
-  segmentado,
-  seletorIdioma,
-  seletorRevisao,
-  seletorVoz,
-  seloRevisao,
-  valorSegmentado,
+  toggle,
+  screenHeader,
+  bindVoiceSelect,
+  bindSpeed,
+  speedControl,
+  steps,
+  segmented,
+  languageSelect,
+  reviewSelect,
+  voiceSelect,
+  reviewBadge,
+  segmentedValue,
 } from '../ui/components.js';
-import { traducoesConhecidas } from '../services/export.js';
-import { gerarTsvAnki } from '../services/tsv.js';
+import { knownTranslations } from '../services/export.js';
+import { generateAnkiTsv } from '../services/tsv.js';
 import {
-  abrirKit,
-  abrirKitEpub,
-  alternadorTraducao,
-  botoesExportacao,
-  exportarEpubComBotao,
-  exportarPdfComBotao,
-  ligarAlternadorTraducao,
-  salvarProgresso,
+  openKit,
+  openEpubKit,
+  translationToggle,
+  exportButtons,
+  exportEpubFromButton,
+  exportPdfFromButton,
+  bindTranslationToggle,
+  saveProgress,
 } from '../ui/exportActions.js';
-import { abrirExportacaoMp3 } from '../ui/mp3Dialog.js';
-import { htmlBotoesCaderno, ligarBotoesCaderno } from '../ui/notebookActions.js';
-import { confirmarSaidaSemSalvar } from '../ui/dialog.js';
+import { openMp3Export } from '../ui/mp3Dialog.js';
+import { notebookButtonsHtml, bindNotebookButtons } from '../ui/notebookActions.js';
+import { confirmLeaveUnsaved } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 
 const ETAPAS = ['Material', 'Configurar', 'Estudar', 'Resultado'];
 
 const EXEMPLOS = {
-  [TIPOS.PALAVRAS]: 'apple\nbridge\ncurious\nmorning\njourney',
-  [TIPOS.FRASES]:
+  [TYPES.PALAVRAS]: 'apple\nbridge\ncurious\nmorning\njourney',
+  [TYPES.FRASES]:
     'Good morning! How are you today? I would like a cup of coffee, please. Where is the train station? Thank you very much for your help.',
 };
 
@@ -97,12 +82,12 @@ export class StudyScreen {
     this.conhecidas = parametros.conhecidas || new Map();
     this.texto = parametros.texto || '';
     this.escutaAtiva =
-      tipo === TIPOS.FRASES &&
+      tipo === TYPES.FRASES &&
       (Boolean(parametros.escutaAtiva) ||
         ['escuta-ativa', 'shadowing'].includes(preferenciasEstudo.modo));
     this.shadowingEscuta = this.escutaAtiva && preferenciasEstudo.modo === 'shadowing';
-    this.modoDitado = tipo === TIPOS.FRASES && preferenciasEstudo.modo === 'ditado';
-    this.modoQuiz = tipo === TIPOS.PALAVRAS && preferenciasEstudo.modo === 'quiz';
+    this.modoDitado = tipo === TYPES.FRASES && preferenciasEstudo.modo === 'ditado';
+    this.modoQuiz = tipo === TYPES.PALAVRAS && preferenciasEstudo.modo === 'quiz';
     this.direcaoQuiz = preferenciasEstudo.direcaoQuiz || 'palavra-significado';
     this.ditadoResolvido = false;
     this.quizResolvido = false;
@@ -139,7 +124,7 @@ export class StudyScreen {
         : null;
     this.sessao = null;
     this.avisoVozExibido = false;
-    this.eventos = criarEscopoEventos();
+    this.eventos = createEventScope();
     this.seletorVoz = null;
     const itensComContextos = Array.isArray(parametros.itens) ? parametros.itens : [];
     const contextos =
@@ -172,16 +157,16 @@ export class StudyScreen {
   }
 
   get nome() {
-    return nomeTipo(this.tipo);
+    return typeName(this.tipo);
   }
 
   get nomeSingular() {
-    return nomeTipo(this.tipo, { plural: false });
+    return typeName(this.tipo, { plural: false });
   }
 
   quizDisponivel() {
     return (
-      this.tipo === TIPOS.PALAVRAS &&
+      this.tipo === TYPES.PALAVRAS &&
       new Set(
         this.itensDisponiveis
           .map((item) => this.significadosPorItem.get(item)?.trim())
@@ -218,14 +203,14 @@ export class StudyScreen {
               correta: false,
             }));
 
-    return embaralhar([...corretas, ...distratores]).slice(0, 4);
+    return shuffle([...corretas, ...distratores]).slice(0, 4);
   }
 
   extrair(texto) {
     const opcoes = { idioma: this.config.idioma };
-    return this.tipo === TIPOS.FRASES
-      ? extrairFrases(texto, opcoes)
-      : extrairPalavras(texto, { ...opcoes, ignorarComuns: false });
+    return this.tipo === TYPES.FRASES
+      ? extractSentences(texto, opcoes)
+      : extractWords(texto, { ...opcoes, ignorarComuns: false });
   }
 
   montar(raiz) {
@@ -245,7 +230,7 @@ export class StudyScreen {
 
   /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
   podeSair() {
-    return this.alteracoesPendentes ? confirmarSaidaSemSalvar() : true;
+    return this.alteracoesPendentes ? confirmLeaveUnsaved() : true;
   }
 
   /**
@@ -268,7 +253,7 @@ export class StudyScreen {
       this.etapa
     ].call(this);
     const subtitulo =
-      this.tipo === TIPOS.FRASES
+      this.tipo === TYPES.FRASES
         ? 'Pratique frases completas ouvindo a pronúncia de cada uma.'
         : 'Pratique palavras em flashcards com pronúncia.';
     render(
@@ -276,12 +261,12 @@ export class StudyScreen {
       html`
         <section class="tela">
           <div class="cartao">
-            ${cabecalhoTela({
-              icone: this.tipo === TIPOS.FRASES ? '💬' : '📖',
+            ${screenHeader({
+              icone: this.tipo === TYPES.FRASES ? '💬' : '📖',
               titulo: `Estudar ${this.nome}`,
               subtitulo,
             })}
-            ${etapas(ETAPAS, this.etapa)}
+            ${steps(ETAPAS, this.etapa)}
           </div>
           ${conteudo}
         </section>
@@ -304,14 +289,14 @@ export class StudyScreen {
       <div class="cartao">
         <div class="campo">
           <label class="campo__rotulo" for="textoEntrada">
-            ${this.tipo === TIPOS.PALAVRAS ? 'Cole suas palavras soltas' : 'Cole um texto com frases'}
+            ${this.tipo === TYPES.PALAVRAS ? 'Cole suas palavras soltas' : 'Cole um texto com frases'}
           </label>
           <textarea
             id="textoEntrada"
             class="input input--area"
             rows="10"
             placeholder="${
-              this.tipo === TIPOS.FRASES
+              this.tipo === TYPES.FRASES
                 ? 'Cole um texto cheio de frases. Cada frase será separada pela pontuação ou por quebras de linha.'
                 : 'Cole uma palavra por linha ou separe-as por espaços. Palavras repetidas entram uma vez.'
             }"
@@ -338,7 +323,7 @@ ${this.texto}</textarea
           </button>
         </div>
         <p class="texto-suave texto-pequeno">
-          Tem um PDF exportado pelo app? Use <a href="#/${ROTAS.REVISAR}">Revisar arquivo</a> para
+          Tem um PDF exportado pelo app? Use <a href="#/${ROUTES.REVISAR}">Revisar arquivo</a> para
           retomar o estudo.
         </p>
       </div>
@@ -377,10 +362,10 @@ ${this.texto}</textarea
     $('#arquivoTexto', this.raiz).addEventListener('change', async (e) => {
       const arquivo = e.target.files?.[0];
       if (!arquivo) return;
-      const conteudo = await lerTextoDoArquivo(arquivo);
+      const conteudo = await readFileText(arquivo);
       try {
         area.value = /\.(?:srt|vtt)$/i.test(arquivo.name)
-          ? extrairTextoLegendas(conteudo)
+          ? extractSubtitleText(conteudo)
           : conteudo;
       } catch (erro) {
         toast.erro(erro.message);
@@ -401,7 +386,7 @@ ${this.texto}</textarea
 
   htmlConfiguracao() {
     const total = this.itensDisponiveis.length;
-    const padrao = Math.min(total, LIMITES[this.tipo]);
+    const padrao = Math.min(total, LIMITS[this.tipo]);
     if (!this.config.quantidade || this.config.quantidade > total) this.config.quantidade = padrao;
     const c = this.config;
 
@@ -409,7 +394,7 @@ ${this.texto}</textarea
       ${this.material ? this.htmlOrigemMaterial() : ''}
       <div class="cartao">
         <div class="grade-2 grade-2--compacta">
-          ${seletorIdioma({ id: 'cfgIdioma', valor: c.idioma })}
+          ${languageSelect({ id: 'cfgIdioma', valor: c.idioma })}
           <div class="campo">
             <label class="campo__rotulo" for="cfgQuantidade"
               >Quantidade: <strong id="cfgQuantidadeValor">${c.quantidade}</strong> de
@@ -429,9 +414,9 @@ ${this.texto}</textarea
         </div>
         <div class="resumo-sessao" id="resumoSessao"></div>
         ${
-          this.tipo === TIPOS.FRASES
+          this.tipo === TYPES.FRASES
             ? html`<div class="campo">
-              ${alternador({
+              ${toggle({
                 id: 'cfgEscutaAtiva',
                 rotulo: 'Escuta ativa',
                 ajuda: 'Ouça cada frase, tente compreendê-la e marque se entendeu ou quer revisar.',
@@ -439,7 +424,7 @@ ${this.texto}</textarea
               })}
               ${
                 this.escutaAtiva
-                  ? alternador({
+                  ? toggle({
                       id: 'cfgShadowing',
                       rotulo: 'Modo shadowing',
                       ajuda:
@@ -448,7 +433,7 @@ ${this.texto}</textarea
                     })
                   : ''
               }
-              ${alternador({
+              ${toggle({
                 id: 'cfgDitado',
                 rotulo: 'Modo ditado',
                 ajuda: 'Ouça a frase, digite o que entendeu e compare com o original.',
@@ -458,9 +443,9 @@ ${this.texto}</textarea
             : ''
         }
         ${
-          this.tipo === TIPOS.PALAVRAS
+          this.tipo === TYPES.PALAVRAS
             ? html`<div class="campo">
-              ${alternador({
+              ${toggle({
                 id: 'cfgQuiz',
                 rotulo: 'Quiz de reconhecimento',
                 ajuda: this.quizDisponivel()
@@ -470,7 +455,7 @@ ${this.texto}</textarea
               })}
               ${
                 this.modoQuiz
-                  ? segmentado({
+                  ? segmented({
                       nome: 'cfgDirecaoQuiz',
                       rotulo: 'Direção do quiz',
                       valor: this.direcaoQuiz,
@@ -492,14 +477,14 @@ ${this.texto}</textarea
           <div class="grade-2">
         <div>
           <h3 class="secao__titulo">🔊 Áudio</h3>
-          ${seletorVoz({ id: 'cfgVoz' })}
-          ${alternador({
+          ${voiceSelect({ id: 'cfgVoz' })}
+          ${toggle({
             id: 'cfgAudio',
             rotulo: `Falar cada ${this.nomeSingular} automaticamente`,
             ajuda: 'Você também pode ouvir a qualquer momento pelo botão 🔊.',
             marcado: c.audioAutomatico,
           })}
-          ${segmentado({
+          ${segmented({
             nome: 'cfgRepeticoes',
             rotulo: 'Repetir a pronúncia',
             valor: c.repeticoes,
@@ -509,7 +494,7 @@ ${this.texto}</textarea
               { valor: 3, rotulo: '3×' },
             ],
           })}
-          ${segmentado({
+          ${segmented({
             nome: 'cfgPausaRepeticao',
             rotulo: 'Pausa entre repetições',
             valor: c.pausaRepeticaoMs,
@@ -520,7 +505,7 @@ ${this.texto}</textarea
               { valor: 2000, rotulo: '2 s' },
             ],
           })}
-          ${controleVelocidade({ id: 'cfgVelocidade', valor: c.velocidade })}
+          ${speedControl({ id: 'cfgVelocidade', valor: c.velocidade })}
         </div>
 
         <div>
@@ -532,8 +517,8 @@ ${this.texto}</textarea
                 type="number"
                 id="cfgTempo"
                 class="input input--curto"
-                min="${TEMPO_MINIMO}"
-                max="${TEMPO_MAXIMO}"
+                min="${MIN_PAUSE}"
+                max="${MAX_PAUSE}"
                 step="0.5"
                 value="${c.tempo}"
                 inputmode="decimal"
@@ -548,7 +533,7 @@ ${this.texto}</textarea
               Com o áudio ligado, a pausa começa depois que a pronúncia termina.
             </p>
           </div>
-          ${alternador({
+          ${toggle({
             id: 'cfgEmbaralhar',
             rotulo: 'Ordem aleatória',
             ajuda: 'Embaralhar ajuda a memorizar sem depender da sequência.',
@@ -579,13 +564,13 @@ ${this.texto}</textarea
   }
 
   htmlOrigemMaterial() {
-    const status = statusRevisao(this.material.revisao);
+    const status = reviewStatus(this.material.revisao);
     return html`
       <div class="cartao cartao--info">
         <p>
           <strong>📄 ${this.material.titulo}</strong> — ${this.itensDisponiveis.length} ${this.nome}
         </p>
-        ${this.material.revisao ? html`<p>${seloRevisao(status)}</p>` : ''}
+        ${this.material.revisao ? html`<p>${reviewBadge(status)}</p>` : ''}
       </div>
     `;
   }
@@ -599,11 +584,11 @@ ${this.texto}</textarea
       const segundosPorItem =
         c.tempo +
         (c.audioAutomatico
-          ? ((this.tipo === TIPOS.FRASES ? 2.5 : 1) * c.repeticoes) / c.velocidade +
+          ? ((this.tipo === TYPES.FRASES ? 2.5 : 1) * c.repeticoes) / c.velocidade +
             (c.pausaRepeticaoMs * Math.max(0, c.repeticoes - 1)) / 1000
           : 0);
       $('#resumoSessao', r).textContent =
-        `≈ ${formatarDuracao(c.quantidade * segundosPorItem)} para ${c.quantidade} ${this.nome}`;
+        `≈ ${formatDuration(c.quantidade * segundosPorItem)} para ${c.quantidade} ${this.nome}`;
     };
 
     $('#cfgIdioma', r).addEventListener('change', (e) => {
@@ -611,7 +596,7 @@ ${this.texto}</textarea
       settings.set('idiomaOrigem', c.idioma);
       this.seletorVoz.atualizar();
     });
-    this.seletorVoz = conectarSeletorVoz(
+    this.seletorVoz = bindVoiceSelect(
       r,
       'cfgVoz',
       () => c.idioma,
@@ -623,7 +608,7 @@ ${this.texto}</textarea
       settings.set('audioAutomatico', c.audioAutomatico);
       resumo();
     });
-    if (this.tipo === TIPOS.FRASES) {
+    if (this.tipo === TYPES.FRASES) {
       $('#cfgEscutaAtiva', r).addEventListener('change', (e) => {
         this.escutaAtiva = e.target.checked;
         if (this.escutaAtiva) this.modoDitado = false;
@@ -639,7 +624,7 @@ ${this.texto}</textarea
         this.desenhar();
       });
     }
-    if (this.tipo === TIPOS.PALAVRAS) {
+    if (this.tipo === TYPES.PALAVRAS) {
       $('#cfgQuiz', r).disabled = !this.quizDisponivel();
       $('#cfgQuiz', r).addEventListener('change', (e) => {
         this.modoQuiz = e.target.checked;
@@ -647,29 +632,29 @@ ${this.texto}</textarea
       });
       r.querySelectorAll('input[name="cfgDirecaoQuiz"]').forEach((input) =>
         input.addEventListener('change', () => {
-          this.direcaoQuiz = valorSegmentado(r, 'cfgDirecaoQuiz');
+          this.direcaoQuiz = segmentedValue(r, 'cfgDirecaoQuiz');
         })
       );
     }
-    if (this.tipo === TIPOS.FRASES) {
+    if (this.tipo === TYPES.FRASES) {
       $('#cfgShadowing', r)?.addEventListener('change', (e) => {
         this.shadowingEscuta = e.target.checked;
       });
     }
     r.querySelectorAll('input[name="cfgRepeticoes"]').forEach((input) =>
       input.addEventListener('change', () => {
-        c.repeticoes = Number(valorSegmentado(r, 'cfgRepeticoes'));
+        c.repeticoes = Number(segmentedValue(r, 'cfgRepeticoes'));
         settings.set('repeticoes', c.repeticoes);
         resumo();
       })
     );
     r.querySelectorAll('input[name="cfgPausaRepeticao"]').forEach((input) =>
       input.addEventListener('change', () => {
-        c.pausaRepeticaoMs = Number(valorSegmentado(r, 'cfgPausaRepeticao')) || 0;
+        c.pausaRepeticaoMs = Number(segmentedValue(r, 'cfgPausaRepeticao')) || 0;
         resumo();
       })
     );
-    conectarVelocidade(r, 'cfgVelocidade', (v) => {
+    bindSpeed(r, 'cfgVelocidade', (v) => {
       c.velocidade = v;
       settings.set('velocidadeFala', v);
       resumo();
@@ -677,7 +662,7 @@ ${this.texto}</textarea
 
     const tempo = $('#cfgTempo', r);
     const definirTempo = (valor) => {
-      const v = limitar(Number(valor), TEMPO_MINIMO, TEMPO_MAXIMO);
+      const v = clamp(Number(valor), MIN_PAUSE, MAX_PAUSE);
       if (!Number.isFinite(v)) return;
       c.tempo = v;
       tempo.value = String(v);
@@ -691,7 +676,7 @@ ${this.texto}</textarea
 
     const quantidade = $('#cfgQuantidade', r);
     quantidade.addEventListener('input', () => {
-      c.quantidade = limitar(Number(quantidade.value), 1, total);
+      c.quantidade = clamp(Number(quantidade.value), 1, total);
       $('#cfgQuantidadeValor', r).textContent = String(c.quantidade);
       resumo();
     });
@@ -702,7 +687,7 @@ ${this.texto}</textarea
     });
 
     $('#btnVoltarTexto', r).addEventListener('click', () => {
-      if (this.material) navegar(ROTAS.REVISAR);
+      if (this.material) navigate(ROUTES.REVISAR);
       else this.irPara(0);
     });
     $('#btnIniciar', r).addEventListener('click', () => {
@@ -734,9 +719,9 @@ ${this.texto}</textarea
     let lista = itens;
     if (!lista) {
       lista = c.embaralhar
-        ? amostra(this.itensDisponiveis, c.quantidade)
+        ? sample(this.itensDisponiveis, c.quantidade)
         : this.itensDisponiveis.slice(0, c.quantidade);
-      if (c.embaralhar) lista = embaralhar(lista);
+      if (c.embaralhar) lista = shuffle(lista);
     }
     if (this.modoQuiz) {
       lista = lista.filter((item) => this.significadosPorItem.get(item)?.trim());
@@ -785,7 +770,7 @@ ${this.texto}</textarea
         }
         return false;
       }
-      if (i < c.repeticoes - 1 && !(await esperar(c.pausaRepeticaoMs, signal))) return false;
+      if (i < c.repeticoes - 1 && !(await wait(c.pausaRepeticaoMs, signal))) return false;
     }
     return true;
   }
@@ -816,7 +801,7 @@ ${this.texto}</textarea
       if (botao.isConnected) {
         botao.disabled = false;
         if (this.escutaProntaParaRevelar) {
-          botao.textContent = `🔁 Ouvir novamente ${IDIOMAS[this.config.idioma]?.bandeira || ''}`;
+          botao.textContent = `🔁 Ouvir novamente ${LANGUAGES[this.config.idioma]?.bandeira || ''}`;
         }
       }
       if (this.controleEscuta === controle) this.controleEscuta = null;
@@ -825,14 +810,14 @@ ${this.texto}</textarea
 
   marcarEscuta(marcacao) {
     if (!this.escutaAtiva || !this.escutaRevelada || !this.sessao) return;
-    this.marcacoesEscuta.set(this.sessao.indice, valorMarcacaoEscuta(marcacao));
+    this.marcacoesEscuta.set(this.sessao.indice, listeningMarkValue(marcacao));
     this.definirAlteracoesPendentes(true);
     this.sessao.proximo();
   }
 
   itensMarcadosEscuta(marcacao) {
     if (!this.sessao) return [];
-    return itensComMarcacao(this.sessao.itens, this.marcacoesEscuta, marcacao);
+    return markedItems(this.sessao.itens, this.marcacoesEscuta, marcacao);
   }
 
   htmlEstudo() {
@@ -864,15 +849,15 @@ ${this.texto}</textarea
           <div class="barra__preenchimento" id="estudoBarraValor"></div>
         </div>
 
-        <div class="flashcard ${this.tipo === TIPOS.FRASES ? 'flashcard--frase' : ''}">
+        <div class="flashcard ${this.tipo === TYPES.FRASES ? 'flashcard--frase' : ''}">
           <p class="flashcard__texto" id="flashcardTexto" aria-live="polite"></p>
           ${
-            this.tipo === TIPOS.PALAVRAS && this.contextosPorItem.size
+            this.tipo === TYPES.PALAVRAS && this.contextosPorItem.size
               ? html`<p class="flashcard__contexto" id="flashcardContexto" hidden></p>`
               : ''
           }
           <button type="button" class="btn btn--claro" id="btnOuvir" title="Ouvir (Enter)">
-            🔊 Ouvir ${IDIOMAS[this.config.idioma]?.bandeira || ''}
+            🔊 Ouvir ${LANGUAGES[this.config.idioma]?.bandeira || ''}
           </button>
           ${
             this.escutaAtiva
@@ -975,11 +960,11 @@ ${this.texto}</textarea
         </div>
 
         <div class="estudo__ajustes">
-          ${controleVelocidade({ id: 'estVelocidade', valor: this.config.velocidade })}
+          ${speedControl({ id: 'estVelocidade', valor: this.config.velocidade })}
           ${
             this.escutaAtiva
               ? ''
-              : alternador({
+              : toggle({
                   id: 'estAudio',
                   rotulo: 'Áudio automático',
                   marcado: this.config.audioAutomatico,
@@ -1000,7 +985,7 @@ ${this.texto}</textarea
     $('#btnAnterior', r).addEventListener('click', () => s.anterior());
     $('#btnProximo', r).addEventListener('click', () => this.avancarEstudo());
     $('#btnPausar', r).addEventListener('click', () => {
-      if (s.estado === ESTADOS_SESSAO.RODANDO) this.controleEscuta?.abort();
+      if (s.estado === SESSION_STATES.RODANDO) this.controleEscuta?.abort();
       s.alternar();
     });
     $('#btnEncerrar', r).addEventListener('click', () => this.encerrarSessao());
@@ -1038,7 +1023,7 @@ ${this.texto}</textarea
         if (botao) this.responderQuiz(Number(botao.dataset.quizOpcao));
       });
     }
-    conectarVelocidade(r, 'estVelocidade', (v) => {
+    bindSpeed(r, 'estVelocidade', (v) => {
       this.config.velocidade = v;
       settings.set('velocidadeFala', v);
     });
@@ -1083,7 +1068,7 @@ ${this.texto}</textarea
     this.mostrarInstrucaoCartao(this.modoDitado ? 'Ouça a frase e digite o que entendeu.' : null);
     if (!this.instrucaoCartao) {
       texto.textContent =
-        this.tipo === TIPOS.PALAVRAS ? item.toLocaleUpperCase(this.config.idioma) : item;
+        this.tipo === TYPES.PALAVRAS ? item.toLocaleUpperCase(this.config.idioma) : item;
     }
     texto.dataset.tamanho =
       item.length > 120 ? 'pp' : item.length > 60 ? 'p' : item.length > 14 ? 'm' : 'g';
@@ -1106,7 +1091,7 @@ ${this.texto}</textarea
       this.escutaProntaParaRevelar = false;
       this.escutaRevelada = false;
       $('#btnOuvir', this.raiz).textContent =
-        `🔊 Ouvir ${IDIOMAS[this.config.idioma]?.bandeira || ''}`;
+        `🔊 Ouvir ${LANGUAGES[this.config.idioma]?.bandeira || ''}`;
       this.mostrarInstrucaoCartao('Ouça a frase e tente compreendê-la.');
       $('#btnRevelar', this.raiz).disabled = true;
       $('#btnRevelar', this.raiz).setAttribute('aria-expanded', 'false');
@@ -1134,7 +1119,7 @@ ${this.texto}</textarea
   mostrarInstrucaoCartao(instrucao, idioma) {
     this.instrucaoCartao = instrucao;
     const cartao = $('#flashcardTexto', this.raiz);
-    if (cartao && instrucao) cartao.textContent = traduzir(instrucao, idioma);
+    if (cartao && instrucao) cartao.textContent = translate(instrucao, idioma);
   }
 
   perguntaQuiz(item) {
@@ -1264,10 +1249,10 @@ ${this.texto}</textarea
     const selo = $('#estudoEstado', this.raiz);
     const pausar = $('#btnPausar', this.raiz);
     if (!selo || !pausar) return;
-    const rodando = estado === ESTADOS_SESSAO.RODANDO;
+    const rodando = estado === SESSION_STATES.RODANDO;
     selo.textContent = rodando
       ? 'Estudando'
-      : estado === ESTADOS_SESSAO.PAUSADA
+      : estado === SESSION_STATES.PAUSADA
         ? 'Pausado'
         : 'Pronto';
     selo.className = `selo ${rodando ? 'selo--sucesso' : 'selo--aviso'}`;
@@ -1290,9 +1275,9 @@ ${this.texto}</textarea
     const s = this.sessao;
     if (!s) return;
     // Revisar um material conta como uma revisão concluída: agenda a próxima (uma vez por abertura).
-    if (this.material && s.estado === ESTADOS_SESSAO.CONCLUIDA && !this.revisaoAvancada) {
+    if (this.material && s.estado === SESSION_STATES.CONCLUIDA && !this.revisaoAvancada) {
       this.revisaoAvancada = true;
-      this.material = { ...this.material, revisao: proximaRevisao(this.material.revisao) };
+      this.material = { ...this.material, revisao: nextReview(this.material.revisao) };
     }
   }
 
@@ -1300,13 +1285,13 @@ ${this.texto}</textarea
 
   htmlResultado() {
     const s = this.sessao;
-    const completo = s.estado === ESTADOS_SESSAO.CONCLUIDA;
+    const completo = s.estado === SESSION_STATES.CONCLUIDA;
     const vistos = s.itensVistos;
-    const entendidos = this.itensMarcadosEscuta(MARCACOES_ESCUTA.ENTENDI);
-    const revisar = this.itensMarcadosEscuta(MARCACOES_ESCUTA.REVISAR);
+    const entendidos = this.itensMarcadosEscuta(LISTENING_MARKS.ENTENDI);
+    const revisar = this.itensMarcadosEscuta(LISTENING_MARKS.REVISAR);
     const etapaSugerida = this.material?.revisao?.etapa ?? 0;
     const tituloPadrao =
-      this.titulo || `${nomeTipo(this.tipo, { maiuscula: true })} de ${formatarDataBR(new Date())}`;
+      this.titulo || `${typeName(this.tipo, { maiuscula: true })} de ${formatDateBR(new Date())}`;
 
     return html`
       <div class="cartao resultado">
@@ -1334,19 +1319,19 @@ ${this.texto}</textarea
               : ''
           }
           <div class="estatistica">
-            <span class="estatistica__valor">${formatarDuracao(s.segundosAtivos)}</span
+            <span class="estatistica__valor">${formatDuration(s.segundosAtivos)}</span
             ><span class="estatistica__rotulo">de estudo</span>
           </div>
           <div class="estatistica">
-            <span class="estatistica__valor">${IDIOMAS[this.config.idioma]?.bandeira || '🌐'}</span
-            ><span class="estatistica__rotulo">${IDIOMAS[this.config.idioma]?.nome || ''}</span>
+            <span class="estatistica__valor">${LANGUAGES[this.config.idioma]?.bandeira || '🌐'}</span
+            ><span class="estatistica__rotulo">${LANGUAGES[this.config.idioma]?.nome || ''}</span>
           </div>
         </div>
         ${
           this.material?.revisao && completo
             ? html`<p class="texto-centro">
               Baixe um novo PDF para guardar a próxima revisão:
-              <strong>${formatarDataBR(this.material.revisao.revisarEm)}</strong>
+              <strong>${formatDateBR(this.material.revisao.revisarEm)}</strong>
             </p>`
             : ''
         }
@@ -1363,7 +1348,7 @@ ${this.texto}</textarea
             <label class="campo__rotulo" for="pdfTitulo">Título</label>
             <input id="pdfTitulo" class="input" maxlength="120" value="${tituloPadrao}" />
           </div>
-          ${seletorRevisao({ id: 'pdfRevisao', etapaSugerida })}
+          ${reviewSelect({ id: 'pdfRevisao', etapaSugerida })}
         </div>
         <div class="campo">
           <span class="campo__rotulo">Incluir no PDF</span>
@@ -1410,15 +1395,15 @@ ${this.texto}</textarea
             >
           </div>
         </div>
-        ${alternador({
+        ${toggle({
           id: 'pdfIncluirFavoritos',
           rotulo: 'Incluir seção “Minhas palavras importantes” no PDF',
           ajuda: 'Marque palavras ou frases importantes na lista de estudo.',
           marcado: Boolean(this.material?.incluirFavoritos),
         })}
-        ${alternadorTraducao(this.config.idioma)}
-        ${botoesExportacao('btnExportar')}
-        ${htmlBotoesCaderno()}
+        ${translationToggle(this.config.idioma)}
+        ${exportButtons('btnExportar')}
+        ${notebookButtonsHtml()}
         <button type="button" class="btn btn--fantasma" id="btnExportarTsv">
           📋 Exportar TSV para Anki
         </button>
@@ -1496,12 +1481,12 @@ ${this.texto}</textarea
   ligarResultado() {
     const r = this.raiz;
     const vistos = this.sessao.itensVistos;
-    const entendidos = this.itensMarcadosEscuta(MARCACOES_ESCUTA.ENTENDI);
-    const revisar = this.itensMarcadosEscuta(MARCACOES_ESCUTA.REVISAR);
+    const entendidos = this.itensMarcadosEscuta(LISTENING_MARKS.ENTENDI);
+    const revisar = this.itensMarcadosEscuta(LISTENING_MARKS.REVISAR);
 
     $('#btnDeNovo', r).addEventListener('click', () => {
       speaker.desbloquear();
-      this.iniciarSessao(embaralhar(this.sessao.itens));
+      this.iniciarSessao(shuffle(this.sessao.itens));
     });
     $('#btnNovo', r).addEventListener('click', () => {
       this.material = null;
@@ -1554,25 +1539,25 @@ ${this.texto}</textarea
       this.definirAlteracoesPendentes(true);
     });
 
-    ligarAlternadorTraducao(r);
+    bindTranslationToggle(r);
     // Traduções que já existem (do PDF reaberto ou de um PDF gerado agora): não traduz de novo.
-    const conhecidas = () => new Map([...this.conhecidas, ...traducoesConhecidas(this.material)]);
+    const conhecidas = () => new Map([...this.conhecidas, ...knownTranslations(this.material)]);
 
     // Dados do material conforme as opções do cartão de exportação.
     const dadosExportacao = (selecaoForcada) => {
       const dias = Number($('#pdfRevisao', r).value);
       const etapa = this.material?.revisao?.etapa ?? 0;
-      const selecao = selecaoForcada || valorSegmentado(r, 'pdfItens');
-      const itens = itensDaSelecao(selecao, {
+      const selecao = selecaoForcada || segmentedValue(r, 'pdfItens');
+      const itens = selectionItems(selecao, {
         revisar,
         entendidos,
         vistos,
         todos: this.itensDisponiveis,
       });
       const contextos = itens.map((item) => this.contextosPorItem.get(item) || '');
-      const progresso = progressoDosItens(
+      const progresso = itemsProgress(
         itens,
-        progressoDaSessao({
+        sessionProgress({
           anterior: this.progressoPorItem,
           marcacoes: this.marcacoesEscuta,
           itensSessao: this.sessao.itens,
@@ -1581,7 +1566,7 @@ ${this.texto}</textarea
       );
       return {
         tipo: this.tipo,
-        titulo: $('#pdfTitulo', r).value.trim() || tituloPadrao(this.tipo),
+        titulo: $('#pdfTitulo', r).value.trim() || defaultTitle(this.tipo),
         idioma: this.config.idioma,
         idiomaInterface: settings.get('idiomaInterface'),
         itens,
@@ -1590,7 +1575,7 @@ ${this.texto}</textarea
         notas: itens.map((item) => this.notasPorItem.get(item) || ''),
         favoritos: itens.map((item) => this.favoritosPorItem.has(item)),
         preferenciasEstudo: {
-          modo: modoDeEstudo({
+          modo: studyMode({
             quiz: this.modoQuiz,
             ditado: this.modoDitado,
             escutaAtiva: this.escutaAtiva,
@@ -1608,7 +1593,7 @@ ${this.texto}</textarea
           itens.some((item) => this.favoritosPorItem.has(item)),
         ...(progresso ? { progresso } : {}),
         revisao: dias
-          ? criarRevisao({
+          ? createReview({
               etapa,
               intervaloDias: dias,
               historico: this.material?.revisao?.historico,
@@ -1624,20 +1609,20 @@ ${this.texto}</textarea
       this.definirAlteracoesPendentes(resultado.pacote.itens.length < this.itensDisponiveis.length);
     };
 
-    $('#btnExportarMp3', r).addEventListener('click', () => abrirExportacaoMp3(dadosExportacao()));
+    $('#btnExportarMp3', r).addEventListener('click', () => openMp3Export(dadosExportacao()));
     // Caderno (P5a e P5c): o material atual inteiro, com o progresso de cada item, como o
     // "Salvar progresso"; a seleção de itens do cartão vale só para o PDF e o EPUB.
-    ligarBotoesCaderno(r, () => dadosExportacao('todos'));
+    bindNotebookButtons(r, () => dadosExportacao('todos'));
     $('#btnSalvarProgresso', r).addEventListener('click', () => {
       // O progresso leva todos os itens do material e o estado da sessão.
       const s = this.sessao;
-      const marcacoesEscuta = marcacoesEscutaSalvas(this.marcacoesEscuta);
-      const salvo = salvarProgresso(dadosExportacao('todos'), {
+      const marcacoesEscuta = savedListeningMarks(this.marcacoesEscuta);
+      const salvo = saveProgress(dadosExportacao('todos'), {
         itens: s.itens,
         indiceAtual: s.indice,
         vistos: [...s.vistos],
         segundosAtivos: Math.round(s.segundosAtivos),
-        concluida: s.estado === ESTADOS_SESSAO.CONCLUIDA,
+        concluida: s.estado === SESSION_STATES.CONCLUIDA,
         ...(this.escutaAtiva && marcacoesEscuta.length ? { marcacoesEscuta } : {}),
       });
       if (!salvo) return;
@@ -1647,28 +1632,28 @@ ${this.texto}</textarea
     });
     $('#btnExportarTsv', r).addEventListener('click', () => {
       const dados = dadosExportacao();
-      const arquivo = gerarTsvAnki({
+      const arquivo = generateAnkiTsv({
         itens: dados.itens,
         traducao: dados.itens.map((item) => conhecidas().get(item) || ''),
         contextos: dados.contextos || [],
       });
       const nome = `anki_${slug(dados.titulo, 30)}.tsv`;
-      baixarArquivo(new Blob([arquivo], { type: 'text/tab-separated-values;charset=utf-8' }), nome);
+      downloadFile(new Blob([arquivo], { type: 'text/tab-separated-values;charset=utf-8' }), nome);
     });
     $('#btnKit', r).addEventListener('click', () =>
-      abrirKit(dadosExportacao(), { aoGerarPdf, conhecidas: conhecidas() })
+      openKit(dadosExportacao(), { aoGerarPdf, conhecidas: conhecidas() })
     );
     $('#btnKitEpub', r).addEventListener('click', () =>
-      abrirKitEpub(dadosExportacao(), { aoGerarEpub: aoGerarPdf, conhecidas: conhecidas() })
+      openEpubKit(dadosExportacao(), { aoGerarEpub: aoGerarPdf, conhecidas: conhecidas() })
     );
     $('#btnExportarEpub', r).addEventListener('click', async (e) => {
       aoGerarPdf(
-        await exportarEpubComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
+        await exportEpubFromButton(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
       );
     });
     $('#btnExportar', r).addEventListener('click', async (e) => {
       aoGerarPdf(
-        await exportarPdfComBotao(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
+        await exportPdfFromButton(e.currentTarget, dadosExportacao(), { conhecidas: conhecidas() })
       );
     });
   }

@@ -7,14 +7,14 @@
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
-import { gerarDocumentoCaderno } from '../js/pdf/notebook.js';
-import { extrairCadernoPdf, recuperarCadernoPdf } from '../js/pdf/notebook-recovery.js';
-import { ErroRecuperacao } from '../js/study/notebook-recovery.js';
-import { HOJE_RECUPERAR, cadernoCompleto } from './helpers/notebook-recovery.js';
+import { generateNotebookDocument } from '../js/pdf/notebook.js';
+import { extractNotebookFromPdf, recoverNotebookFromPdf } from '../js/pdf/notebook-recovery.js';
+import { RecoveryError } from '../js/study/notebook-recovery.js';
+import { RECOVERY_TODAY, fullNotebook } from './helpers/notebook-recovery.js';
 
 vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterPdfJs: async () => pdfjsLib,
+  getPdfJs: async () => pdfjsLib,
 }));
 vi.setConfig({ testTimeout: 30000 });
 
@@ -39,10 +39,10 @@ const item = (str, tamanho, x, y) => ({
 });
 
 beforeAll(async () => {
-  const { doc } = gerarDocumentoCaderno(cadernoCompleto(), {
+  const { doc } = generateNotebookDocument(fullNotebook(), {
     jsPDF,
     rasterizar: null,
-    hoje: HOJE_RECUPERAR,
+    hoje: RECOVERY_TODAY,
   });
   bytes = new Uint8Array(doc.output('arraybuffer'));
   const pdf = await pdfjsLib.getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
@@ -52,7 +52,7 @@ beforeAll(async () => {
     const { items } = await pagina.getTextContent();
     base.push({ view: [...pagina.view], itens: structuredClone(items) });
   }
-  original = await extrairCadernoPdf(pdfFalso(base));
+  original = await extractNotebookFromPdf(pdfFalso(base));
 });
 
 /** Página que tem um item com este texto. */
@@ -77,7 +77,7 @@ function quebrar(pagina, texto, primeira, segunda, passo) {
 function extrairAlterado(alterar) {
   const paginas = structuredClone(base);
   alterar(paginas);
-  return extrairCadernoPdf(pdfFalso(paginas));
+  return extractNotebookFromPdf(pdfFalso(paginas));
 }
 
 const licao = (extraido, numero) => extraido.licoes.find((l) => l.numero === numero);
@@ -201,7 +201,7 @@ describe('lições', () => {
     const recusa = extrairAlterado((paginas) => {
       paginas.splice(paginas.indexOf(paginaCom(paginas, 'LIÇÃO 1 · PALAVRAS')));
     });
-    await expect(recusa).rejects.toBeInstanceOf(ErroRecuperacao);
+    await expect(recusa).rejects.toBeInstanceOf(RecoveryError);
     await expect(recusa).rejects.toMatchObject({ motivo: 'semLicoes' });
   });
 });
@@ -252,6 +252,6 @@ describe('capa, painel e calendário', () => {
 });
 
 test('sem o pdf.js informado, carrega o da biblioteca do app', async () => {
-  const { resumo } = await recuperarCadernoPdf(bytes.slice(), { hoje: HOJE_RECUPERAR });
+  const { resumo } = await recoverNotebookFromPdf(bytes.slice(), { hoje: RECOVERY_TODAY });
   expect(resumo).toMatchObject({ licoes: 5, total: 5 });
 });

@@ -2,13 +2,13 @@
  * Componentes de interface reutilizados pelas telas.
  */
 
-import { ETAPAS_REVISAO, IDIOMAS, VELOCIDADE_FALA } from '../config.js';
+import { REVIEW_STEPS, LANGUAGES, SPEECH_RATE } from '../config.js';
 import { $, html, render } from '../core/dom.js';
-import { speaker, vozes } from '../audio/index.js';
-import { vozDeAltaQualidade } from '../audio/voices.js';
+import { speaker, voices } from '../audio/index.js';
+import { isHighQualityVoice } from '../audio/voices.js';
 import { settings } from '../services/settings.js';
 
-export function cabecalhoTela({ icone, titulo, subtitulo, extra = '' }) {
+export function screenHeader({ icone, titulo, subtitulo, extra = '' }) {
   return html`
     <header class="tela__cabecalho">
       <div class="tela__icone" aria-hidden="true">${icone}</div>
@@ -22,7 +22,7 @@ export function cabecalhoTela({ icone, titulo, subtitulo, extra = '' }) {
 }
 
 /** Indicador de etapas (1 Texto → 2 Configurar → 3 Estudar → 4 Resultado). */
-export function etapas(nomes, atual) {
+export function steps(nomes, atual) {
   return html`
     <ol class="etapas" aria-label="Etapas">
       ${nomes.map(
@@ -42,12 +42,12 @@ export function etapas(nomes, atual) {
   `;
 }
 
-export function seletorIdioma({ id, valor, rotulo = 'Idioma da pronúncia' }) {
+export function languageSelect({ id, valor, rotulo = 'Idioma da pronúncia' }) {
   return html`
     <div class="campo">
       <label class="campo__rotulo" for="${id}">${rotulo}</label>
       <select id="${id}" class="input">
-        ${Object.entries(IDIOMAS).map(
+        ${Object.entries(LANGUAGES).map(
           ([codigo, info]) =>
             html`<option value="${codigo}" ${codigo === valor ? html`selected` : ''}>
               ${info.bandeira} ${info.nome}
@@ -58,7 +58,7 @@ export function seletorIdioma({ id, valor, rotulo = 'Idioma da pronúncia' }) {
   `;
 }
 
-export function seletorVoz({ id }) {
+export function voiceSelect({ id }) {
   return html`
     <div class="campo">
       <label class="campo__rotulo" for="${id}">Voz</label>
@@ -87,7 +87,7 @@ export function seletorVoz({ id }) {
  * @param {() => number} [obterVelocidade]
  * @returns {{atualizar: () => void, destruir: () => void}}
  */
-export function conectarSeletorVoz(
+export function bindVoiceSelect(
   raiz,
   id,
   obterIdioma,
@@ -100,7 +100,7 @@ export function conectarSeletorVoz(
   const atualizar = () => {
     if (!select) return;
     const idioma = obterIdioma();
-    const lista = vozes.listar(idioma);
+    const lista = voices.listar(idioma);
     const preferida = settings.getVoz(idioma);
     const melhor = lista[0];
 
@@ -114,7 +114,7 @@ export function conectarSeletorVoz(
               value="${voz.voiceURI}"
               ${voz.voiceURI === preferida ? html`selected` : ''}
             >
-              ${vozDeAltaQualidade(voz) ? '★ ' : ''}${voz.name} (${voz.lang})
+              ${isHighQualityVoice(voz) ? '★ ' : ''}${voz.name} (${voz.lang})
             </option>`
         )}
       `
@@ -123,14 +123,14 @@ export function conectarSeletorVoz(
     if (!speaker.disponivel) {
       aviso.textContent = 'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.';
       aviso.className = 'campo__ajuda campo__ajuda--aviso';
-    } else if (!vozes.vozes.length) {
+    } else if (!voices.vozes.length) {
       aviso.textContent = 'Carregando vozes do dispositivo…';
       aviso.className = 'campo__ajuda';
     } else if (!lista.length) {
-      aviso.textContent = `Nenhuma voz de ${IDIOMAS[idioma]?.nome || idioma} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.`;
+      aviso.textContent = `Nenhuma voz de ${LANGUAGES[idioma]?.nome || idioma} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.`;
       aviso.className = 'campo__ajuda campo__ajuda--aviso';
     } else {
-      const boas = lista.filter(vozDeAltaQualidade).length;
+      const boas = lista.filter(isHighQualityVoice).length;
       aviso.textContent = boas
         ? `${lista.length} voz(es) disponível(is). ★ indica vozes mais naturais.`
         : `${lista.length} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.`;
@@ -138,17 +138,17 @@ export function conectarSeletorVoz(
     }
   };
 
-  const aoMudarSelect = () => vozes.definirPreferida(obterIdioma(), select.value);
+  const aoMudarSelect = () => voices.definirPreferida(obterIdioma(), select.value);
   const aoTestar = () => {
     const idioma = obterIdioma();
-    speaker.falar(IDIOMAS[idioma]?.amostra || 'Olá!', { idioma, velocidade: obterVelocidade() });
+    speaker.falar(LANGUAGES[idioma]?.amostra || 'Olá!', { idioma, velocidade: obterVelocidade() });
   };
 
   select?.addEventListener('change', aoMudarSelect);
   testar?.addEventListener('click', aoTestar);
-  const remover = vozes.aoMudar(atualizar);
+  const remover = voices.aoMudar(atualizar);
   atualizar();
-  vozes.carregar().then(atualizar);
+  voices.carregar().then(atualizar);
 
   return {
     atualizar,
@@ -160,8 +160,8 @@ export function conectarSeletorVoz(
   };
 }
 
-export function controleVelocidade({ id, valor, rotulo = 'Velocidade da fala' }) {
-  const { min, max, passo } = VELOCIDADE_FALA;
+export function speedControl({ id, valor, rotulo = 'Velocidade da fala' }) {
+  const { min, max, passo } = SPEECH_RATE;
   return html`
     <div class="campo">
       <label class="campo__rotulo" for="${id}">${rotulo}</label>
@@ -191,26 +191,26 @@ export function controleVelocidade({ id, valor, rotulo = 'Velocidade da fala' })
         >
           +
         </button>
-        <output class="pilula" for="${id}" id="${id}Valor">${formatarVelocidade(valor)}</output>
+        <output class="pilula" for="${id}" id="${id}Valor">${formatSpeed(valor)}</output>
       </div>
     </div>
   `;
 }
 
-export function formatarVelocidade(valor) {
+export function formatSpeed(valor) {
   return `${Number(valor).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}×`;
 }
 
 /** Conecta o controle de velocidade; chama `aoMudar(valor)` a cada alteração. */
-export function conectarVelocidade(raiz, id, aoMudar) {
+export function bindSpeed(raiz, id, aoMudar) {
   const faixa = $(`#${id}`, raiz);
   const saida = $(`#${id}Valor`, raiz);
   if (!faixa) return;
-  const { min, max, passo } = VELOCIDADE_FALA;
+  const { min, max, passo } = SPEECH_RATE;
   const aplicar = (valor) => {
     const v = Math.round(Math.min(max, Math.max(min, valor)) / passo) * passo;
     faixa.value = String(v);
-    saida.textContent = formatarVelocidade(v);
+    saida.textContent = formatSpeed(v);
     aoMudar(Number(v.toFixed(2)));
   };
   faixa.addEventListener('input', () => aplicar(Number(faixa.value)));
@@ -221,7 +221,7 @@ export function conectarVelocidade(raiz, id, aoMudar) {
   });
 }
 
-export function alternador({ id, rotulo, ajuda = '', marcado = false }) {
+export function toggle({ id, rotulo, ajuda = '', marcado = false }) {
   return html`
     <label class="alternador" for="${id}">
       <input type="checkbox" id="${id}" class="alternador__input" ${marcado ? html`checked` : ''} />
@@ -235,7 +235,7 @@ export function alternador({ id, rotulo, ajuda = '', marcado = false }) {
 }
 
 /** Grupo de botões de escolha única (ex.: repetições 1×, 2×, 3×). */
-export function segmentado({ nome, rotulo, opcoes, valor }) {
+export function segmented({ nome, rotulo, opcoes, valor }) {
   return html`
     <fieldset class="campo">
       <legend class="campo__rotulo">${rotulo}</legend>
@@ -258,7 +258,7 @@ export function segmentado({ nome, rotulo, opcoes, valor }) {
   `;
 }
 
-export function valorSegmentado(raiz, nome) {
+export function segmentedValue(raiz, nome) {
   return $(`input[name="${nome}"]:checked`, raiz)?.value;
 }
 
@@ -269,11 +269,11 @@ const CLASSES_REVISAO = {
   'sem-data': 'selo--neutro',
 };
 
-export function seloRevisao(status) {
+export function reviewBadge(status) {
   return html`<span class="selo ${CLASSES_REVISAO[status.situacao]}">${status.texto}</span>`;
 }
 
-export function estadoVazio({ icone, titulo, texto }) {
+export function emptyState({ icone, titulo, texto }) {
   return html`
     <div class="vazio">
       <div class="vazio__icone" aria-hidden="true">${icone}</div>
@@ -284,7 +284,7 @@ export function estadoVazio({ icone, titulo, texto }) {
 }
 
 /** Opções de agendamento da próxima revisão usadas nas exportações. */
-export function seletorRevisao({ id, etapaSugerida = 0, intervalos = ETAPAS_REVISAO }) {
+export function reviewSelect({ id, etapaSugerida = 0, intervalos = REVIEW_STEPS }) {
   return html`
     <div class="campo">
       <label class="campo__rotulo" for="${id}">Próxima revisão</label>

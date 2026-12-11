@@ -1,5 +1,5 @@
 /** Monta texto tabulado para importar cartões no Anki sem persistir os dados. */
-export function gerarTsvAnki({ itens = [], traducao = [], contextos = [] } = {}) {
+export function generateAnkiTsv({ itens = [], traducao = [], contextos = [] } = {}) {
   if (!itens.length) throw new Error('Não há itens para exportar.');
   const seguro = (valor) =>
     String(valor || '')

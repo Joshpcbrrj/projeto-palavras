@@ -9,19 +9,19 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import * as fflate from 'fflate';
 
-import { TIPOS } from '../js/config.js';
-import { gerarArquivoEpubCaderno } from '../js/epub/notebook.js';
-import { gerarEpub } from '../js/epub/exporter.js';
-import { criarPacote } from '../js/pdf/format.js';
-import { criarNovoCaderno, incrementarSessao } from '../js/study/notebook.js';
-import { MODOS_CADERNO } from '../js/study/notebook-copy.js';
+import { TYPES } from '../js/config.js';
+import { generateNotebookEpubFile } from '../js/epub/notebook.js';
+import { generateEpub } from '../js/epub/exporter.js';
+import { createPackage } from '../js/pdf/format.js';
+import { createNotebook, appendLesson } from '../js/study/notebook.js';
+import { NOTEBOOK_MODES } from '../js/study/notebook-copy.js';
 
 const HOJE = new Date(Date.UTC(2026, 11, 10, 12));
 const PASTA = resolve(process.argv[2] || 'dist/epubs-exemplo');
 const carregarZip = async () => fflate;
 
 const PALAVRAS = {
-  tipo: TIPOS.PALAVRAS,
+  tipo: TYPES.PALAVRAS,
   titulo: 'Viagem & estação <básico>',
   idioma: 'en-US',
   itens: ['ticket', 'station', 'platform', 'luggage'],
@@ -30,13 +30,13 @@ const PALAVRAS = {
   incluirFavoritos: true,
 };
 const FRASES = {
-  tipo: TIPOS.FRASES,
+  tipo: TYPES.FRASES,
   titulo: 'No hotel',
   idioma: 'en-US',
   itens: ['Good morning.', 'Where is my room?', 'Can I have the key, please?'],
 };
 const TEXTO = {
-  tipo: TIPOS.TEXTO,
+  tipo: TYPES.TEXTO,
   titulo: 'Uma manhã',
   idioma: 'en-US',
   texto: 'The sun rises early. Birds sing in the garden.\n\nWe drink coffee together.',
@@ -49,7 +49,7 @@ const TEXTO = {
 function materiais(idiomaInterface) {
   return [PALAVRAS, FRASES, TEXTO].map((dados) => ({
     nome: `material-${dados.tipo}-${idiomaInterface}.epub`,
-    bytes: gerarEpub(criarPacote({ ...dados, idiomaInterface }), {
+    bytes: generateEpub(createPackage({ ...dados, idiomaInterface }), {
       zipSync: fflate.zipSync,
       hoje: HOJE,
     }),
@@ -66,16 +66,16 @@ function caderno({ extras = 0 } = {}) {
   for (let i = 1; i <= extras; i++) {
     licoes.push({
       titulo: `Revisão ${i}`,
-      conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', itens: [`word${i}`, `term${i}`] },
+      conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: [`word${i}`, `term${i}`] },
     });
   }
-  let resultado = criarNovoCaderno(meta, licoes[0], { hoje: new Date(2026, 11, 1) });
-  for (const licao of licoes.slice(1)) resultado = incrementarSessao(resultado, licao);
+  let resultado = createNotebook(meta, licoes[0], { hoje: new Date(2026, 11, 1) });
+  for (const licao of licoes.slice(1)) resultado = appendLesson(resultado, licao);
   return resultado;
 }
 
 async function epubCaderno(nome, dados, opcoes) {
-  const { bytes } = await gerarArquivoEpubCaderno(dados, { hoje: HOJE, carregarZip, ...opcoes });
+  const { bytes } = await generateNotebookEpubFile(dados, { hoje: HOJE, carregarZip, ...opcoes });
   return { nome, bytes };
 }
 
@@ -83,18 +83,18 @@ const exemplos = [
   ...materiais('pt-BR'),
   ...materiais('ja-JP'),
   ...materiais('ru-RU'),
-  await epubCaderno('caderno-leve-pt-BR.epub', caderno(), { modo: MODOS_CADERNO.LEVE }),
-  await epubCaderno('caderno-completo-pt-BR.epub', caderno(), { modo: MODOS_CADERNO.COMPLETO }),
+  await epubCaderno('caderno-leve-pt-BR.epub', caderno(), { modo: NOTEBOOK_MODES.LEVE }),
+  await epubCaderno('caderno-completo-pt-BR.epub', caderno(), { modo: NOTEBOOK_MODES.COMPLETO }),
   await epubCaderno('caderno-completo-ja-JP.epub', caderno(), {
-    modo: MODOS_CADERNO.COMPLETO,
+    modo: NOTEBOOK_MODES.COMPLETO,
     idiomaInterface: 'ja-JP',
   }),
   await epubCaderno('caderno-leve-ru-RU.epub', caderno(), {
-    modo: MODOS_CADERNO.LEVE,
+    modo: NOTEBOOK_MODES.LEVE,
     idiomaInterface: 'ru-RU',
   }),
   await epubCaderno('caderno-60-licoes.epub', caderno({ extras: 57 }), {
-    modo: MODOS_CADERNO.COMPLETO,
+    modo: NOTEBOOK_MODES.COMPLETO,
   }),
 ];
 

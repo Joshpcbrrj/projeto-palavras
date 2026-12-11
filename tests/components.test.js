@@ -1,30 +1,30 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-  conectarSeletorVoz,
-  conectarVelocidade,
-  controleVelocidade,
-  estadoVazio,
-  seletorRevisao,
-  seletorVoz,
-  segmentado,
-  seloRevisao,
-  valorSegmentado,
+  bindVoiceSelect,
+  bindSpeed,
+  speedControl,
+  emptyState,
+  reviewSelect,
+  voiceSelect,
+  segmented,
+  reviewBadge,
+  segmentedValue,
 } from '../js/ui/components.js';
 import { settings } from '../js/services/settings.js';
-import { speaker, vozes } from '../js/audio/index.js';
+import { speaker, voices } from '../js/audio/index.js';
 
 let raiz;
 let vozOriginal;
 
 beforeEach(() => {
   settings._resetar();
-  vozOriginal = vozes.vozes;
+  vozOriginal = voices.vozes;
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
 });
 
 afterEach(() => {
-  vozes.vozes = vozOriginal;
+  voices.vozes = vozOriginal;
   settings._resetar();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -32,20 +32,20 @@ afterEach(() => {
 
 describe('componentes reutilizáveis', () => {
   test('conecta seletor de voz, preferência, aviso e teste de pronúncia', async () => {
-    raiz.innerHTML = String(seletorVoz({ id: 'voice' }));
+    raiz.innerHTML = String(voiceSelect({ id: 'voice' }));
     const natural = {
       name: 'Aria Natural',
       lang: 'en-US',
       voiceURI: 'aria-en',
     };
-    const listar = vi.spyOn(vozes, 'listar').mockReturnValue([natural]);
-    vi.spyOn(vozes, 'carregar').mockResolvedValue([natural]);
-    vi.spyOn(vozes, 'aoMudar').mockReturnValue(() => {});
+    const listar = vi.spyOn(voices, 'listar').mockReturnValue([natural]);
+    vi.spyOn(voices, 'carregar').mockResolvedValue([natural]);
+    vi.spyOn(voices, 'aoMudar').mockReturnValue(() => {});
     vi.spyOn(speaker, 'disponivel', 'get').mockReturnValue(true);
     const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
-    vozes.vozes = [natural];
+    voices.vozes = [natural];
 
-    const seletor = conectarSeletorVoz(
+    const seletor = bindVoiceSelect(
       raiz,
       'voice',
       () => 'en-US',
@@ -72,20 +72,20 @@ describe('componentes reutilizáveis', () => {
   });
 
   test('exibe mensagens diferentes para voz indisponível, carregamento e voz sem qualidade alta', () => {
-    raiz.innerHTML = String(seletorVoz({ id: 'voice' }));
-    const listar = vi.spyOn(vozes, 'listar').mockReturnValue([]);
-    vi.spyOn(vozes, 'carregar').mockResolvedValue([]);
-    vi.spyOn(vozes, 'aoMudar').mockReturnValue(() => {});
+    raiz.innerHTML = String(voiceSelect({ id: 'voice' }));
+    const listar = vi.spyOn(voices, 'listar').mockReturnValue([]);
+    vi.spyOn(voices, 'carregar').mockResolvedValue([]);
+    vi.spyOn(voices, 'aoMudar').mockReturnValue(() => {});
     const disponivel = vi.spyOn(speaker, 'disponivel', 'get').mockReturnValue(false);
-    let seletor = conectarSeletorVoz(raiz, 'voice', () => 'fr-FR');
+    let seletor = bindVoiceSelect(raiz, 'voice', () => 'fr-FR');
     expect(raiz.querySelector('#voiceAviso').textContent).toContain('não oferece síntese');
     seletor.destruir();
 
     disponivel.mockReturnValue(true);
-    seletor = conectarSeletorVoz(raiz, 'voice', () => 'fr-FR');
+    seletor = bindVoiceSelect(raiz, 'voice', () => 'fr-FR');
     expect(raiz.querySelector('#voiceAviso').textContent).toContain('Carregando vozes');
     const plain = { name: 'Plain voice', lang: 'fr-FR', voiceURI: 'plain' };
-    vozes.vozes = [plain];
+    voices.vozes = [plain];
     listar.mockReturnValue([plain]);
     seletor.atualizar();
     expect(raiz.querySelector('#voiceAviso').textContent).toContain('Dica: no Edge');
@@ -94,9 +94,9 @@ describe('componentes reutilizáveis', () => {
 
   test('limita velocidade, conecta opções segmentadas e mantém valores acessíveis', () => {
     raiz.innerHTML = `
-      ${String(controleVelocidade({ id: 'speed', valor: 1 }))}
+      ${String(speedControl({ id: 'speed', valor: 1 }))}
       ${String(
-        segmentado({
+        segmented({
           nome: 'repeat',
           rotulo: 'Repetir',
           valor: 2,
@@ -108,7 +108,7 @@ describe('componentes reutilizáveis', () => {
       )}
     `;
     const mudancas = [];
-    conectarVelocidade(raiz, 'speed', (valor) => mudancas.push(valor));
+    bindSpeed(raiz, 'speed', (valor) => mudancas.push(valor));
     const faixa = raiz.querySelector('#speed');
     faixa.value = '0.5';
     raiz.querySelector('[data-velocidade="-"]').click();
@@ -117,17 +117,17 @@ describe('componentes reutilizáveis', () => {
     raiz.querySelector('[data-velocidade="+"]').click();
     expect(faixa.value).toBe('1.5');
     expect(mudancas).toEqual([0.5, 1.5]);
-    expect(valorSegmentado(raiz, 'repeat')).toBe('2');
-    expect(valorSegmentado(raiz, 'ausente')).toBeUndefined();
+    expect(segmentedValue(raiz, 'repeat')).toBe('2');
+    expect(segmentedValue(raiz, 'ausente')).toBeUndefined();
   });
 
   test('renderiza opções de revisão, selos e estado vazio sem descrição', () => {
-    raiz.innerHTML = String(seletorRevisao({ id: 'review', etapaSugerida: 20 }));
+    raiz.innerHTML = String(reviewSelect({ id: 'review', etapaSugerida: 20 }));
     expect(raiz.querySelector('#review').value).toBe('60');
     expect(raiz.querySelector('#review option:checked').textContent).toContain('recomendado');
-    raiz.innerHTML = String(seloRevisao({ situacao: 'atrasada', texto: 'Revisar agora' }));
+    raiz.innerHTML = String(reviewBadge({ situacao: 'atrasada', texto: 'Revisar agora' }));
     expect(raiz.querySelector('.selo').classList.contains('selo--perigo')).toBe(true);
-    raiz.innerHTML = String(estadoVazio({ icone: '📄', titulo: 'Vazio' }));
+    raiz.innerHTML = String(emptyState({ icone: '📄', titulo: 'Vazio' }));
     expect(raiz.querySelector('.vazio__texto')).toBeNull();
   });
 });

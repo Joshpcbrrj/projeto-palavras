@@ -8,69 +8,65 @@
  * são salvos no navegador. A lógica fica em `study/open-notebooks.js` (funções puras).
  */
 
-import { IDIOMAS_BASE, IDIOMA_INTERFACE_PADRAO } from '../config.js';
+import { BASE_LANGUAGES, DEFAULT_UI_LANGUAGE } from '../config.js';
 import { html, render } from '../core/dom.js';
-import { formatarDataExtenso } from '../core/utils.js';
-import { statusRevisao } from '../pdf/format.js';
-import { ARQUIVOS_CADERNO, entradaCaderno } from '../pdf/importer.js';
+import { formatLongDate } from '../core/utils.js';
+import { reviewStatus } from '../pdf/format.js';
+import { NOTEBOOK_FILES, notebookEntry } from '../pdf/importer.js';
 import {
-  FORMATOS_CADERNO,
-  JEITOS_GUARDAR,
-  avisoFaltouNoZip,
-  baixarZipCaderno,
+  NOTEBOOK_FORMATS,
+  SAVE_OPTIONS,
+  zipMissingNotice,
+  downloadNotebookZip,
 } from '../services/notebook-files.js';
-import {
-  TEXTOS_RECUPERACAO,
-  formatarTexto,
-  refazerJsonDoCaderno,
-} from '../services/notebook-recovery.js';
-import { traduzir } from '../services/i18n.js';
+import { RECOVERY_TEXTS, formatText, rebuildNotebookJson } from '../services/notebook-recovery.js';
+import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
-import { MENSAGENS_CADERNO, avisoCopiaQuebradaPendente } from '../study/notebook.js';
-import { TEXTOS_ARQUIVOS_CADERNO, montarCalendario } from '../study/notebook-content.js';
-import { situacaoRevisoes } from '../study/notebook-study.js';
+import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../study/notebook.js';
+import { NOTEBOOK_FILE_TEXTS, buildCalendar } from '../study/notebook-content.js';
+import { reviewSummary } from '../study/notebook-study.js';
 import {
-  compararVersoes,
-  estadoCadernosVazio,
-  nomeJsonRefeito,
-  registrarCadernoAberto,
-  resumoCadernoAberto,
-  versaoParaDownload,
+  compareVersions,
+  emptyOpenNotebooksState,
+  rebuiltJsonName,
+  registerOpenNotebook,
+  openNotebookSummary,
+  downloadVersion,
 } from '../study/open-notebooks.js';
-import { TEXTOS_CRIAR_CADERNO, htmlListaLicoes } from './notebookActions.js';
+import { CREATE_NOTEBOOK_TEXTS, lessonListHtml } from './notebookActions.js';
 import {
-  atualizarPainelDownload,
-  baixarDoPainel,
-  htmlDownloadCaderno,
+  updateDownloadPanel,
+  downloadFromPanel,
+  notebookDownloadHtml,
 } from './notebookDownload.js';
-import { TEXTOS_EDITAR_LICAO, abrirEditarLicao } from './notebookEdit.js';
-import { seloRevisao } from './components.js';
-import { confirmar } from './dialog.js';
+import { EDIT_LESSON_TEXTS, openEditLesson } from './notebookEdit.js';
+import { reviewBadge } from './components.js';
+import { confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
 
 /** Selo do Caderno com a cópia do JSON quebrada, aguardando o JSON (Prompt 11). */
-export const SELO_COPIA_QUEBRADA = 'Cópia do JSON quebrada';
+export const BROKEN_COPY_BADGE = 'Cópia do JSON quebrada';
 const AVISO_COMPLETO_ABERTO = 'Você abriu um Caderno completo.';
 
 // Cadernos com os dados (`cadernos`) e Cadernos leves ou quebrados aguardando o JSON (`leves`).
-let estado = estadoCadernosVazio();
+let estado = emptyOpenNotebooksState();
 // Primeiro download de cada Caderno nesta visita: o momento (todos os arquivos baixados
 // depois usam o mesmo nome-base) e o Caderno dessa versão (`versaoParaDownload`).
 let momentosDownload = new Map();
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
-const idiomaAtual = () => settings.get('idiomaInterface') || IDIOMA_INTERFACE_PADRAO;
+const idiomaAtual = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
 
 /** Formato do arquivo do Caderno pelo nome (para oferecer o leve no mesmo formato). */
 const formatoDoArquivo = (nome) =>
-  /\.epub$/i.test(nome) ? FORMATOS_CADERNO.EPUB : FORMATOS_CADERNO.PDF;
+  /\.epub$/i.test(nome) ? NOTEBOOK_FORMATS.EPUB : NOTEBOOK_FORMATS.PDF;
 
 /** Há um Caderno em uso na tela (JSON ou arquivo do Caderno aberto). */
-export const temCadernoEmUso = () => estado.cadernos.length > 0 || estado.leves.length > 0;
+export const hasNotebookInUse = () => estado.cadernos.length > 0 || estado.leves.length > 0;
 
 /** Fecha todos os Cadernos abertos e esquece as versões de download da visita. */
-export function limparCadernos() {
-  estado = estadoCadernosVazio();
+export function clearNotebooks() {
+  estado = emptyOpenNotebooksState();
   momentosDownload = new Map();
 }
 
@@ -80,8 +76,8 @@ export function limparCadernos() {
  * @param {object} material entrada do importador (`formato` do Caderno)
  * @param {File} arquivo arquivo escolhido
  */
-export function registrarArquivoCaderno(material, arquivo) {
-  estado = registrarCadernoAberto(
+export function registerNotebookFile(material, arquivo) {
+  estado = registerOpenNotebook(
     estado,
     material.caderno ? material : { ...material, arquivoOriginal: arquivo }
   );
@@ -91,12 +87,12 @@ export function registrarArquivoCaderno(material, arquivo) {
  * Avisos depois de abrir os arquivos escolhidos: a cópia quebrada (mesmo que o JSON tenha
  * vindo junto), o Caderno leve sem o JSON e o Caderno completo (baixar separados).
  */
-export function avisarCadernosAbertos({ abriuCompleto, abriuQuebrado }) {
-  if (abriuQuebrado) toast.aviso(MENSAGENS_CADERNO.copiaQuebrada);
-  if (estado.leves.some((l) => l.arquivo === ARQUIVOS_CADERNO.LEVE)) {
-    toast.aviso(MENSAGENS_CADERNO.dependeDoJson);
+export function notifyOpenNotebooks({ abriuCompleto, abriuQuebrado }) {
+  if (abriuQuebrado) toast.aviso(NOTEBOOK_MESSAGES.copiaQuebrada);
+  if (estado.leves.some((l) => l.arquivo === NOTEBOOK_FILES.LEVE)) {
+    toast.aviso(NOTEBOOK_MESSAGES.dependeDoJson);
   }
-  if (abriuCompleto) toast.aviso(`${AVISO_COMPLETO_ABERTO} ${TEXTOS_ARQUIVOS_CADERNO.separados}`);
+  if (abriuCompleto) toast.aviso(`${AVISO_COMPLETO_ABERTO} ${NOTEBOOK_FILE_TEXTS.separados}`);
 }
 
 /**
@@ -105,12 +101,12 @@ export function avisarCadernosAbertos({ abriuCompleto, abriuQuebrado }) {
  * tela. Os textos já saem no idioma da interface (`data-i18n-ignore`) e o bloco é
  * redesenhado quando o idioma muda.
  */
-export function htmlCalendarioCaderno(caderno, { hoje = new Date(), idioma = idiomaAtual() } = {}) {
-  const calendario = montarCalendario(caderno, { hoje, idiomaInterface: idioma });
-  const { proximaRevisao } = situacaoRevisoes(caderno, { hoje });
+export function notebookCalendarHtml(caderno, { hoje = new Date(), idioma = idiomaAtual() } = {}) {
+  const calendario = buildCalendar(caderno, { hoje, idiomaInterface: idioma });
+  const { proximaRevisao } = reviewSummary(caderno, { hoje });
   const proxima = proximaRevisao
-    ? formatarDataExtenso(proximaRevisao, idioma)
-    : traduzir('Nenhuma revisão futura', idioma);
+    ? formatLongDate(proximaRevisao, idioma)
+    : translate('Nenhuma revisão futura', idioma);
   const classes = (dia) =>
     [
       'calendario-estudo__dia',
@@ -153,7 +149,7 @@ export function htmlCalendarioCaderno(caderno, { hoje = new Date(), idioma = idi
     </table>
     <p class="calendario-estudo__nota">${calendario.legenda}</p>
     <p class="calendario-estudo__nota">
-      <strong>${traduzir('Próxima revisão', idioma)}:</strong> ${proxima}
+      <strong>${translate('Próxima revisão', idioma)}:</strong> ${proxima}
     </p>`;
 }
 
@@ -162,15 +158,15 @@ export function htmlCalendarioCaderno(caderno, { hoje = new Date(), idioma = idi
  * interface (datas e rótulos formatados ao desenhar). Os blocos são redesenhados junto com
  * o card, então cada índice tem o seu Caderno.
  */
-export function atualizarIdiomaCadernos(raiz) {
+export function updateNotebooksLanguage(raiz) {
   for (const bloco of raiz.querySelectorAll('[data-calendario-caderno]')) {
     const { caderno } = estado.cadernos[Number(bloco.dataset.calendarioCaderno)];
-    render(bloco, htmlCalendarioCaderno(caderno));
+    render(bloco, notebookCalendarHtml(caderno));
   }
   for (const bloco of raiz.querySelectorAll('[data-lista-caderno]')) {
     const indice = Number(bloco.dataset.listaCaderno);
     const { caderno } = estado.cadernos[indice];
-    render(bloco, htmlListaLicoes(caderno, undefined, { editar: { caderno: indice } }));
+    render(bloco, lessonListHtml(caderno, undefined, { editar: { caderno: indice } }));
   }
 }
 
@@ -180,12 +176,12 @@ export function atualizarIdiomaCadernos(raiz) {
  * qual é o mais recente.
  */
 function htmlAvisosCaderno(aberto, indice) {
-  const versoes = compararVersoes(aberto);
-  const completo = aberto.arquivo === ARQUIVOS_CADERNO.COMPLETO;
+  const versoes = compareVersions(aberto);
+  const completo = aberto.arquivo === NOTEBOOK_FILES.COMPLETO;
   return html`${
-    avisoCopiaQuebradaPendente(aberto.caderno)
+    pendingBrokenCopyNotice(aberto.caderno)
       ? html`<p class="caderno-aviso" data-aviso-copia-quebrada role="note">
-          ⚠️ ${MENSAGENS_CADERNO.avisoCopiaQuebrada}
+          ⚠️ ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}
         </p>`
       : ''
   }${
@@ -202,7 +198,7 @@ function htmlAvisosCaderno(aberto, indice) {
   }${
     completo
       ? html`<div class="caderno-aviso" data-oferta-separados>
-          <p>${AVISO_COMPLETO_ABERTO} ${TEXTOS_ARQUIVOS_CADERNO.separados}</p>
+          <p>${AVISO_COMPLETO_ABERTO} ${NOTEBOOK_FILE_TEXTS.separados}</p>
           <div class="acoes">
             <button
               type="button"
@@ -220,7 +216,7 @@ function htmlAvisosCaderno(aberto, indice) {
 /** Um Caderno aberto com os dados: informações, painel de estudo, lições, avisos e download. */
 function htmlCaderno(aberto, indice, hoje) {
   const { caderno, nomeArquivo } = aberto;
-  const resumo = resumoCadernoAberto(caderno, { hoje });
+  const resumo = openNotebookSummary(caderno, { hoje });
   const dias = (rotulo, n) => (n === 1 ? `${rotulo}: 1 dia` : `${rotulo}: ${n} dias`);
   return html`<li class="material material--caderno">
     <div class="material__icone" aria-hidden="true">📓</div>
@@ -229,23 +225,23 @@ function htmlCaderno(aberto, indice, hoje) {
       <p class="material__meta">
         <span>${resumo.licoes === 1 ? '1 lição' : `${resumo.licoes} lições`}</span> ·
         <span>Versão ${caderno.versaoConteudo}</span> ·
-        <span>${IDIOMAS_BASE[caderno.idioma].nome}</span> ·
+        <span>${BASE_LANGUAGES[caderno.idioma].nome}</span> ·
         <span data-i18n-ignore>${nomeArquivo}</span>
       </p>
       <p class="material__selos">
         <span class="selo selo--neutro">Caderno de Estudos</span>
-        ${seloRevisao(statusRevisao({ revisarEm: resumo.proximaRevisao }))}
+        ${reviewBadge(reviewStatus({ revisarEm: resumo.proximaRevisao }))}
         ${
           caderno.recuperadoEm
             ? html`<span class="selo selo--aviso" data-selo-recuperado
-                >${TEXTOS_RECUPERACAO.selo}</span
+                >${RECOVERY_TEXTS.selo}</span
               >`
             : ''
         }
         ${
           aberto.editado
             ? html`<span class="selo selo--aviso" data-selo-editado
-                >${TEXTOS_EDITAR_LICAO.seloEditado}</span
+                >${EDIT_LESSON_TEXTS.seloEditado}</span
               >`
             : ''
         }
@@ -261,18 +257,18 @@ function htmlCaderno(aberto, indice, hoje) {
         </p>
         <p class="material__meta">${resumo.status}</p>
         <div class="calendario-estudo" data-calendario-caderno="${indice}" data-i18n-ignore>
-          ${htmlCalendarioCaderno(caderno, { hoje })}
+          ${notebookCalendarHtml(caderno, { hoje })}
         </div>
       </div>
       <details class="caderno-licoes__painel" data-licoes-caderno ${aberto.editado ? html`open` : ''}>
-        <summary>${TEXTOS_CRIAR_CADERNO.licoes} (${resumo.licoes})</summary>
+        <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${resumo.licoes})</summary>
         <div data-lista-caderno="${indice}">
-          ${htmlListaLicoes(caderno, undefined, { editar: { caderno: indice } })}
+          ${lessonListHtml(caderno, undefined, { editar: { caderno: indice } })}
         </div>
       </details>
       ${htmlAvisosCaderno(aberto, indice)}
-      ${htmlDownloadCaderno(indice, undefined, {
-        avisoCopiaQuebrada: avisoCopiaQuebradaPendente(caderno),
+      ${notebookDownloadHtml(indice, undefined, {
+        avisoCopiaQuebrada: pendingBrokenCopyNotice(caderno),
       })}
     </div>
   </li>`;
@@ -285,7 +281,7 @@ function htmlCaderno(aberto, indice, hoje) {
 function htmlBotaoRecuperar(indice) {
   return html`<div class="material__acoes">
     <button type="button" class="btn btn--secundario btn--pequeno" data-recuperar-caderno="${indice}">
-      ${TEXTOS_RECUPERACAO.botao}
+      ${RECOVERY_TEXTS.botao}
     </button>
   </div>`;
 }
@@ -295,7 +291,7 @@ function htmlBotaoRecuperar(indice) {
  * o JSON separado ou outro Caderno íntegro do mesmo id (Prompt 11).
  */
 function htmlCadernoSemDados({ nomeArquivo, identificacao, arquivo }, indice) {
-  const quebrado = arquivo === ARQUIVOS_CADERNO.QUEBRADO;
+  const quebrado = arquivo === NOTEBOOK_FILES.QUEBRADO;
   return html`<li
     class="material material--caderno"
     ${quebrado ? html`data-caderno-quebrado` : html`data-caderno-leve`}
@@ -308,11 +304,11 @@ function htmlCadernoSemDados({ nomeArquivo, identificacao, arquivo }, indice) {
         <span data-i18n-ignore>${identificacao.id}</span>
       </p>
       <p class="material__selos">
-        <span class="selo selo--aviso">${quebrado ? SELO_COPIA_QUEBRADA : 'Aguardando o JSON'}</span>
+        <span class="selo selo--aviso">${quebrado ? BROKEN_COPY_BADGE : 'Aguardando o JSON'}</span>
       </p>
       <p class="material__revisoes">
         <strong
-          >${quebrado ? MENSAGENS_CADERNO.copiaQuebrada : MENSAGENS_CADERNO.dependeDoJson}</strong
+          >${quebrado ? NOTEBOOK_MESSAGES.copiaQuebrada : NOTEBOOK_MESSAGES.dependeDoJson}</strong
         >
       </p>
       ${htmlBotaoRecuperar(indice)}
@@ -324,7 +320,7 @@ function htmlCadernoSemDados({ nomeArquivo, identificacao, arquivo }, indice) {
  * Card "Cadernos abertos": informações, revisões de hoje, sequência e calendário de estudo
  * ao vivo, calculados com a data de hoje. Sem Caderno aberto, não aparece.
  */
-export function htmlCartaoCadernos() {
+export function notebooksCardHtml() {
   const total = estado.cadernos.length + estado.leves.length;
   if (!total) return '';
   const hoje = new Date();
@@ -349,7 +345,7 @@ export function htmlCartaoCadernos() {
 /** Versão para download de um Caderno aberto, com as opções dos arquivos gerados. */
 function versaoDownload(aberto) {
   let versao;
-  ({ momentos: momentosDownload, versao } = versaoParaDownload(momentosDownload, aberto));
+  ({ momentos: momentosDownload, versao } = downloadVersion(momentosDownload, aberto));
   return {
     caderno: versao.caderno,
     opcoes: { hoje: versao.hoje, idiomaInterface: settings.get('idiomaInterface') },
@@ -361,14 +357,14 @@ async function baixarSeparados(botao, aberto) {
   botao.disabled = true;
   try {
     const escolha = {
-      jeito: JEITOS_GUARDAR.SEPARADOS,
+      jeito: SAVE_OPTIONS.SEPARADOS,
       formatos: [formatoDoArquivo(aberto.nomeArquivo)],
     };
     const { caderno, opcoes } = versaoDownload(aberto);
-    const resultado = await baixarZipCaderno(caderno, escolha, opcoes);
+    const resultado = await downloadNotebookZip(caderno, escolha, opcoes);
     resultado.avisos.forEach((aviso) => toast.aviso(aviso));
     toast.sucesso(`Arquivo baixado: ${resultado.nome}`);
-    resultado.faltaram.forEach(({ arquivo }) => toast.erro(avisoFaltouNoZip(arquivo)));
+    resultado.faltaram.forEach(({ arquivo }) => toast.erro(zipMissingNotice(arquivo)));
   } catch (erro) {
     console.error(erro);
     toast.erro(erro.message || 'Não foi possível baixar os arquivos do Caderno.');
@@ -387,8 +383,8 @@ async function refazerJson(botao, leve, aoMudar) {
   botao.disabled = true;
   let resultado;
   try {
-    resultado = await refazerJsonDoCaderno(leve.arquivoOriginal, {
-      copiaQuebrada: leve.arquivo === ARQUIVOS_CADERNO.QUEBRADO,
+    resultado = await rebuildNotebookJson(leve.arquivoOriginal, {
+      copiaQuebrada: leve.arquivo === NOTEBOOK_FILES.QUEBRADO,
       idioma,
     });
   } catch (erro) {
@@ -399,30 +395,27 @@ async function refazerJson(botao, leve, aoMudar) {
     botao.disabled = false;
   }
   const { caderno, perdas, resumo } = resultado;
-  const ok = await confirmar({
-    titulo: TEXTOS_RECUPERACAO.titulo,
-    mensagem: formatarTexto(TEXTOS_RECUPERACAO.resumo, resumo, idioma),
+  const ok = await confirmDialog({
+    titulo: RECOVERY_TEXTS.titulo,
+    mensagem: formatText(RECOVERY_TEXTS.resumo, resumo, idioma),
     detalhes: html`<div data-i18n-ignore data-perdas-recuperacao>
-      <p>${traduzir(TEXTOS_RECUPERACAO.perdas, idioma)}</p>
+      <p>${translate(RECOVERY_TEXTS.perdas, idioma)}</p>
       <ul>
         ${perdas.map((perda) => html`<li>${perda}</li>`)}
       </ul>
     </div>`,
-    confirmar: TEXTOS_RECUPERACAO.confirmar,
+    confirmar: RECOVERY_TEXTS.confirmar,
   });
   if (!ok) return;
-  estado = registrarCadernoAberto(
-    estado,
-    entradaCaderno(caderno, nomeJsonRefeito(leve.nomeArquivo))
-  );
+  estado = registerOpenNotebook(estado, notebookEntry(caderno, rebuiltJsonName(leve.nomeArquivo)));
   aoMudar();
-  toast.sucesso(TEXTOS_RECUPERACAO.sucesso);
+  toast.sucesso(RECOVERY_TEXTS.sucesso);
 }
 
 /** Painel de download do Caderno: o aviso e os botões seguem a escolha. */
-export function mudancaCaderno(alvo) {
+export function notebookChange(alvo) {
   const painel = alvo.closest('[data-download-caderno]');
-  if (painel) atualizarPainelDownload(painel);
+  if (painel) updateDownloadPanel(painel);
 }
 
 /**
@@ -430,9 +423,9 @@ export function mudancaCaderno(alvo) {
  * @param {HTMLButtonElement} botao
  * @param {() => void} aoMudar redesenha a tela depois de mudar os Cadernos abertos
  */
-export function cliqueCaderno(botao, aoMudar) {
+export function notebookClick(botao, aoMudar) {
   if (botao.id === 'btnLimparCadernos') {
-    limparCadernos();
+    clearNotebooks();
     aoMudar();
     return true;
   }
@@ -440,7 +433,7 @@ export function cliqueCaderno(botao, aoMudar) {
   if (painelDownload && botao.dataset.baixar) {
     const aberto = estado.cadernos[Number(painelDownload.dataset.downloadCaderno)];
     const { caderno, opcoes } = versaoDownload(aberto);
-    baixarDoPainel(painelDownload, botao, caderno, opcoes);
+    downloadFromPanel(painelDownload, botao, caderno, opcoes);
     return true;
   }
   if (botao.dataset.editarLicao !== undefined) {
@@ -448,7 +441,7 @@ export function cliqueCaderno(botao, aoMudar) {
     // para as próximas edições partirem dela. O arquivo enviado não muda.
     const indice = Number(botao.dataset.caderno);
     const aberto = estado.cadernos[indice];
-    abrirEditarLicao(aberto.caderno, botao.dataset.editarLicao, {
+    openEditLesson(aberto.caderno, botao.dataset.editarLicao, {
       aoSalvar: (caderno) => {
         estado = {
           ...estado,

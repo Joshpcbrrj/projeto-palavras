@@ -1,7 +1,7 @@
 const CHAVES_ANTIGAS = ['ap_preferencias', 'progresso_estudo', 'ap_rascunho_texto'];
 
 /** Remove dados pessoais gravados por versões anteriores deste app. */
-export function limparPersistenciaLegada() {
+export function clearLegacyStorage() {
   try {
     const armazenamento = globalThis.localStorage;
     CHAVES_ANTIGAS.forEach((chave) => armazenamento?.removeItem(chave));

@@ -21,20 +21,20 @@
  */
 
 import { APP } from '../config.js';
-import { dataISO } from '../core/utils.js';
+import { isoDate } from '../core/utils.js';
 import {
-  ErroCaderno,
-  MENSAGENS_CADERNO,
-  TAMANHO_MAXIMO_CADERNO,
-  VERSAO_CADERNO,
-  jsonCompactoCaderno,
-  validarCaderno,
+  NotebookError,
+  NOTEBOOK_MESSAGES,
+  MAX_NOTEBOOK_SIZE,
+  NOTEBOOK_VERSION,
+  compactNotebookJson,
+  validateNotebook,
 } from './notebook.js';
 
-export const MODOS_CADERNO = Object.freeze({ LEVE: 'leve', COMPLETO: 'completo' });
+export const NOTEBOOK_MODES = Object.freeze({ LEVE: 'leve', COMPLETO: 'completo' });
 
 /** Início do marcador do Caderno. Diferente do marcador dos materiais avulsos. */
-export const MARCADOR_CADERNO = `${APP.id}:caderno:v${VERSAO_CADERNO}:`;
+export const NOTEBOOK_MARKER = `${APP.id}:caderno:v${NOTEBOOK_VERSION}:`;
 const MARCADOR_QUALQUER_VERSAO = new RegExp(
   String.raw`${APP.id}:caderno:v(\d+):([A-Za-z0-9+/=:._-]*)`
 );
@@ -48,24 +48,24 @@ const CONTEUDO_MARCADOR =
  * O Prompt 11 usa este texto para reconhecer um Caderno cuja cópia embutida se perdeu: o
  * modo diz se havia cópia (completo) ou não (leve). Sem o modo, conta como completo.
  */
-export const IDENTIFICACAO_VISIVEL = new RegExp(
+export const VISIBLE_ID = new RegExp(
   String.raw`${APP.id} · ([A-Za-z0-9._-]{1,100}) · v([1-9]\d{0,8}) · (\d{4}-\d{2}-\d{2})(?: · (leve|completo))?`
 );
 
 const falhar = (chave) => {
-  throw new ErroCaderno(MENSAGENS_CADERNO[chave], chave);
+  throw new NotebookError(NOTEBOOK_MESSAGES[chave], chave);
 };
 
 /** Motivos de abertura que indicam a cópia do JSON quebrada (Prompt 11). */
-export const MOTIVOS_COPIA_QUEBRADA = Object.freeze(['copiaAlterada', 'copiaAusente']);
+export const BROKEN_COPY_REASONS = Object.freeze(['copiaAlterada', 'copiaAusente']);
 
 /** Identificação do Caderno num arquivo gerado em `hoje`. */
-export function identificacaoCaderno(caderno, hoje = new Date()) {
-  return { id: caderno.id, versaoConteudo: caderno.versaoConteudo, data: dataISO(hoje) };
+export function notebookIdentification(caderno, hoje = new Date()) {
+  return { id: caderno.id, versaoConteudo: caderno.versaoConteudo, data: isoDate(hoje) };
 }
 
 /** Texto visível da identificação, com o modo do arquivo (ver `IDENTIFICACAO_VISIVEL`). */
-export function textoIdentificacao({ id, versaoConteudo, data }, modo = MODOS_CADERNO.LEVE) {
+export function identificationText({ id, versaoConteudo, data }, modo = NOTEBOOK_MODES.LEVE) {
   return `${APP.id} · ${id} · v${versaoConteudo} · ${data} · ${modo}`;
 }
 
@@ -77,20 +77,20 @@ export function textoIdentificacao({ id, versaoConteudo, data }, modo = MODOS_CA
  * @returns {null | {identificacao: {id: string, versaoConteudo: number, data: string},
  *   modo: string}} sem o modo no texto, `completo` (havia cópia a perder)
  */
-export function lerIdentificacaoVisivel(texto) {
+export function readVisibleIdentification(texto) {
   const normalizado = String(texto || '')
     .replace(/\s*·\s*/g, ' · ')
     .replace(/[ \t]*\r?\n[ \t]*/g, '');
-  const achado = normalizado.match(IDENTIFICACAO_VISIVEL);
+  const achado = normalizado.match(VISIBLE_ID);
   if (!achado) return null;
   return {
     identificacao: { id: achado[1], versaoConteudo: Number(achado[2]), data: achado[3] },
-    modo: achado[4] || MODOS_CADERNO.COMPLETO,
+    modo: achado[4] || NOTEBOOK_MODES.COMPLETO,
   };
 }
 
 /** Soma SHA-256 (hexadecimal) dos bytes, pelo `crypto.subtle` do navegador. */
-export async function somaSha256(bytes) {
+export async function sha256Hex(bytes) {
   const resumo = await globalThis.crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(resumo), (b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -111,19 +111,19 @@ function base64ParaBytes(base64) {
 }
 
 const inicioMarcador = (modo, { id, versaoConteudo, data }) =>
-  `${MARCADOR_CADERNO}${modo}:${id}:${versaoConteudo}:${data}`;
+  `${NOTEBOOK_MARKER}${modo}:${id}:${versaoConteudo}:${data}`;
 
 /**
  * Cópia do Caderno leve: só a identificação. Síncrona, porque não precisa de soma.
  * @returns {{modo: string, identificacao: object, marcador: string, json: null}}
  * @throws {ErroCaderno}
  */
-export function copiaLeve(caderno, { hoje = new Date() } = {}) {
-  const identificacao = identificacaoCaderno(validarCaderno(caderno), hoje);
+export function lightCopy(caderno, { hoje = new Date() } = {}) {
+  const identificacao = notebookIdentification(validateNotebook(caderno), hoje);
   return {
-    modo: MODOS_CADERNO.LEVE,
+    modo: NOTEBOOK_MODES.LEVE,
     identificacao,
-    marcador: inicioMarcador(MODOS_CADERNO.LEVE, identificacao),
+    marcador: inicioMarcador(NOTEBOOK_MODES.LEVE, identificacao),
     json: null,
   };
 }
@@ -139,17 +139,17 @@ export function copiaLeve(caderno, { hoje = new Date() } = {}) {
  * @returns {Promise<{modo: string, identificacao: object, marcador: string, json: string|null}>}
  * @throws {ErroCaderno} Caderno inválido ou acima de 20 MB
  */
-export async function prepararCopiaCaderno(
+export async function prepareNotebookCopy(
   caderno,
-  { modo = MODOS_CADERNO.LEVE, formato, hoje = new Date(), deflateSync } = {}
+  { modo = NOTEBOOK_MODES.LEVE, formato, hoje = new Date(), deflateSync } = {}
 ) {
-  if (modo === MODOS_CADERNO.LEVE) return copiaLeve(caderno, { hoje });
-  if (modo !== MODOS_CADERNO.COMPLETO) throw new Error(`Modo de Caderno desconhecido: ${modo}`);
+  if (modo === NOTEBOOK_MODES.LEVE) return lightCopy(caderno, { hoje });
+  if (modo !== NOTEBOOK_MODES.COMPLETO) throw new Error(`Modo de Caderno desconhecido: ${modo}`);
   // `jsonCompactoCaderno` valida o Caderno, então o id e a versão já estão conferidos.
-  const json = jsonCompactoCaderno(caderno);
-  const identificacao = identificacaoCaderno(caderno, hoje);
+  const json = compactNotebookJson(caderno);
+  const identificacao = notebookIdentification(caderno, hoje);
   const bytes = new TextEncoder().encode(json);
-  const marcador = `${inicioMarcador(modo, identificacao)}:${await somaSha256(bytes)}`;
+  const marcador = `${inicioMarcador(modo, identificacao)}:${await sha256Hex(bytes)}`;
   if (formato === 'epub') return { modo, identificacao, marcador, json };
   if (formato !== 'pdf') throw new Error(`Formato desconhecido: ${formato}`);
   if (typeof deflateSync !== 'function') throw new Error('A compactação (fflate) é obrigatória.');
@@ -163,15 +163,15 @@ export async function prepararCopiaCaderno(
  *   `dados` é a cópia compactada em base64 (PDF completo); null quando não está no marcador.
  * @throws {ErroCaderno} marcador de outra versão ou com conteúdo inválido
  */
-export function lerMarcadorCaderno(texto) {
+export function readNotebookMarker(texto) {
   if (!texto) return null;
   const encontrado = String(texto).match(MARCADOR_QUALQUER_VERSAO);
   if (!encontrado) return null;
-  if (Number(encontrado[1]) !== VERSAO_CADERNO) falhar('versao');
+  if (Number(encontrado[1]) !== NOTEBOOK_VERSION) falhar('versao');
   const partes = encontrado[2].match(CONTEUDO_MARCADOR);
   if (!partes) falhar('corrompido');
   const [, modo, id, versaoConteudo, data, soma, dados] = partes;
-  if (modo === MODOS_CADERNO.LEVE && soma) falhar('corrompido');
+  if (modo === NOTEBOOK_MODES.LEVE && soma) falhar('corrompido');
   return {
     modo,
     identificacao: { id, versaoConteudo: Number(versaoConteudo), data },
@@ -187,12 +187,12 @@ function descompactar(base64, inflateSync) {
   let bytes;
   try {
     bytes = inflateSync(base64ParaBytes(base64), {
-      out: new Uint8Array(TAMANHO_MAXIMO_CADERNO + 1),
+      out: new Uint8Array(MAX_NOTEBOOK_SIZE + 1),
     });
   } catch {
     falhar('copiaAlterada');
   }
-  if (bytes.length > TAMANHO_MAXIMO_CADERNO) falhar('grande');
+  if (bytes.length > MAX_NOTEBOOK_SIZE) falhar('grande');
   return bytes;
 }
 
@@ -209,9 +209,9 @@ function descompactar(base64, inflateSync) {
  * @returns {Promise<{modo: string, identificacao: object, caderno: object|null}>}
  * @throws {ErroCaderno}
  */
-export async function abrirCopiaCaderno(marcador, { json = null, inflateSync } = {}) {
+export async function openNotebookCopy(marcador, { json = null, inflateSync } = {}) {
   const { modo, identificacao, soma, dados } = marcador;
-  if (modo === MODOS_CADERNO.LEVE) return { modo, identificacao, caderno: null };
+  if (modo === NOTEBOOK_MODES.LEVE) return { modo, identificacao, caderno: null };
   if (!soma) falhar('copiaAusente');
 
   let bytes;
@@ -219,10 +219,10 @@ export async function abrirCopiaCaderno(marcador, { json = null, inflateSync } =
   else if (typeof json === 'string') bytes = new TextEncoder().encode(json);
   else if (json instanceof Uint8Array) bytes = json;
   else falhar('copiaAusente');
-  if (bytes.length > TAMANHO_MAXIMO_CADERNO) falhar('grande');
-  if ((await somaSha256(bytes)) !== soma) falhar('copiaAlterada');
+  if (bytes.length > MAX_NOTEBOOK_SIZE) falhar('grande');
+  if ((await sha256Hex(bytes)) !== soma) falhar('copiaAlterada');
 
-  const caderno = validarCaderno(new TextDecoder().decode(bytes));
+  const caderno = validateNotebook(new TextDecoder().decode(bytes));
   if (caderno.id !== identificacao.id || caderno.versaoConteudo !== identificacao.versaoConteudo) {
     falhar('copiaAlterada');
   }
@@ -234,7 +234,7 @@ export async function abrirCopiaCaderno(marcador, { json = null, inflateSync } =
  * @returns {Promise<null | {modo: string, identificacao: object, caderno: object|null}>}
  * @throws {ErroCaderno}
  */
-export async function decodificarCaderno(texto, opcoes) {
-  const marcador = lerMarcadorCaderno(texto);
-  return marcador ? abrirCopiaCaderno(marcador, opcoes) : null;
+export async function decodeNotebook(texto, opcoes) {
+  const marcador = readNotebookMarker(texto);
+  return marcador ? openNotebookCopy(marcador, opcoes) : null;
 }

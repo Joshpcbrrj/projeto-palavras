@@ -3,19 +3,19 @@
  * (PDF + MP3 e EPUB + MP3) e o progresso da sessão em JSON.
  */
 
-import { baixarArquivo, html, render } from '../core/dom.js';
-import { exportarMaterialPdf, nomeBaseKit } from '../services/export.js';
-import { exportarMaterialEpub } from '../services/export-epub.js';
+import { downloadFile, html, render } from '../core/dom.js';
+import { exportMaterialPdf, kitBaseName } from '../services/export.js';
+import { exportMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
-import { criarProgresso, nomeArquivoProgresso, serializarProgresso } from '../study/progress.js';
-import { alternador } from './components.js';
-import { abrirExportacaoMp3 } from './mp3Dialog.js';
+import { createProgress, progressFileName, serializeProgress } from '../study/progress.js';
+import { toggle } from './components.js';
+import { openMp3Export } from './mp3Dialog.js';
 import { toast } from './toast.js';
 
 const emPortugues = (idioma) => String(idioma || '').startsWith('pt');
 
 /** As opções de exportação, na mesma ordem em todas as telas. */
-export function botoesExportacao(idPdf) {
+export function exportButtons(idPdf) {
   return html`
     <div class="acoes acoes--exportacao" role="group" aria-label="Opções de exportação">
       <button type="button" class="btn btn--primario" id="btnKit">
@@ -41,9 +41,9 @@ export function botoesExportacao(idPdf) {
 }
 
 /** Opção "Incluir tradução no final" (oculta para material em português). */
-export function alternadorTraducao(idioma) {
+export function translationToggle(idioma) {
   return html`<div class="area-traducao" ${emPortugues(idioma) ? html`hidden` : ''}>
-    ${alternador({
+    ${toggle({
       id: 'incluirTraducao',
       rotulo: 'Incluir a tradução no final do PDF',
       ajuda:
@@ -54,14 +54,14 @@ export function alternadorTraducao(idioma) {
 }
 
 /** Salva a preferência quando a opção muda. */
-export function ligarAlternadorTraducao(raiz) {
+export function bindTranslationToggle(raiz) {
   raiz.querySelector('#incluirTraducao')?.addEventListener('change', (e) => {
     settings.set('incluirTraducao', e.target.checked);
   });
 }
 
 /** Mostra ou oculta a opção quando o idioma do material muda. */
-export function atualizarAlternadorTraducao(raiz, idioma) {
+export function updateTranslationToggle(raiz, idioma) {
   const area = raiz.querySelector('.area-traducao');
   if (area) area.hidden = emPortugues(idioma);
 }
@@ -78,14 +78,14 @@ function avisar(resultado, formato = 'PDF') {
  * @param {object} [opcoes] repassadas a exportarMaterialPdf (ex.: `conhecidas`)
  * @returns {Promise<object|null>} resultado de exportarMaterialPdf, ou null se falhar
  */
-export async function exportarPdfComBotao(botao, dados, opcoes = {}) {
+export async function exportPdfFromButton(botao, dados, opcoes = {}) {
   const rotulo = botao.innerHTML;
   botao.disabled = true;
   const mostrar = (etapa) =>
     render(botao, html`<span class="carregando" aria-hidden="true"></span> ${etapa}`);
   mostrar('Gerando PDF…');
   try {
-    const resultado = await exportarMaterialPdf(dados, { ...opcoes, aoEtapa: mostrar });
+    const resultado = await exportMaterialPdf(dados, { ...opcoes, aoEtapa: mostrar });
     avisar(resultado);
     return resultado;
   } catch (erro) {
@@ -105,14 +105,14 @@ export async function exportarPdfComBotao(botao, dados, opcoes = {}) {
  * @param {object} [opcoes] repassadas a exportarMaterialEpub (ex.: `conhecidas`)
  * @returns {Promise<object|null>} resultado de exportarMaterialEpub, ou null se falhar
  */
-export async function exportarEpubComBotao(botao, dados, opcoes = {}) {
+export async function exportEpubFromButton(botao, dados, opcoes = {}) {
   const rotulo = botao.innerHTML;
   botao.disabled = true;
   const mostrar = (etapa) =>
     render(botao, html`<span class="carregando" aria-hidden="true"></span> ${etapa}`);
   mostrar('Gerando EPUB…');
   try {
-    const resultado = await exportarMaterialEpub(dados, { ...opcoes, aoEtapa: mostrar });
+    const resultado = await exportMaterialEpub(dados, { ...opcoes, aoEtapa: mostrar });
     avisar(resultado, 'EPUB');
     return resultado;
   } catch (erro) {
@@ -126,9 +126,9 @@ export async function exportarEpubComBotao(botao, dados, opcoes = {}) {
 }
 
 function abrirKitFormato(dados, { formato, exportar, aoGerar, conhecidas }) {
-  const nomeBase = nomeBaseKit(dados);
+  const nomeBase = kitBaseName(dados);
   const extensao = formato.toLowerCase();
-  abrirExportacaoMp3(dados, {
+  openMp3Export(dados, {
     kit: {
       nomeBase,
       formato,
@@ -153,10 +153,10 @@ function abrirKitFormato(dados, { formato, exportar, aoGerar, conhecidas }) {
  * @param {(resultado: object) => void} [opcoes.aoGerarPdf]
  * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
  */
-export function abrirKit(dados, { aoGerarPdf, conhecidas } = {}) {
+export function openKit(dados, { aoGerarPdf, conhecidas } = {}) {
   abrirKitFormato(dados, {
     formato: 'PDF',
-    exportar: exportarMaterialPdf,
+    exportar: exportMaterialPdf,
     aoGerar: aoGerarPdf,
     conhecidas,
   });
@@ -169,10 +169,10 @@ export function abrirKit(dados, { aoGerarPdf, conhecidas } = {}) {
  * @param {(resultado: object) => void} [opcoes.aoGerarEpub]
  * @param {Map<string, string>} [opcoes.conhecidas] traduções já existentes, por item
  */
-export function abrirKitEpub(dados, { aoGerarEpub, conhecidas } = {}) {
+export function openEpubKit(dados, { aoGerarEpub, conhecidas } = {}) {
   abrirKitFormato(dados, {
     formato: 'EPUB',
-    exportar: exportarMaterialEpub,
+    exportar: exportMaterialEpub,
     aoGerar: aoGerarEpub,
     conhecidas,
   });
@@ -184,12 +184,12 @@ export function abrirKitEpub(dados, { aoGerarEpub, conhecidas } = {}) {
  * @param {object} [sessao] estado da sessão
  * @returns {object|null} o progresso salvo, ou null se falhar
  */
-export function salvarProgresso(dados, sessao) {
+export function saveProgress(dados, sessao) {
   try {
-    const progresso = criarProgresso({ dados, sessao });
-    const nome = nomeArquivoProgresso(progresso.material);
-    baixarArquivo(
-      new Blob([serializarProgresso(progresso)], { type: 'application/json;charset=utf-8' }),
+    const progresso = createProgress({ dados, sessao });
+    const nome = progressFileName(progresso.material);
+    downloadFile(
+      new Blob([serializeProgress(progresso)], { type: 'application/json;charset=utf-8' }),
       nome
     );
     toast.sucesso(`Progresso salvo: ${nome}`);

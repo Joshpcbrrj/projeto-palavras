@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { html } from '../js/core/dom.js';
-import { abrirDialogo, confirmar, confirmarSaidaSemSalvar, escolher } from '../js/ui/dialog.js';
+import { openDialog, confirmDialog, confirmLeaveUnsaved, choose } from '../js/ui/dialog.js';
 
 let originalShowModal;
 let originalClose;
@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe('diálogos acessíveis', () => {
   test('mostra mensagem, foca a ação principal e resolve com o valor escolhido', async () => {
-    const resultado = escolher({
+    const resultado = choose({
       titulo: 'Remover arquivo?',
       mensagem: 'Esta ação remove o arquivo da lista atual.',
       botoes: [
@@ -58,7 +58,7 @@ describe('diálogos acessíveis', () => {
 
   test('usa abertura compatível e fecha ao clicar no fundo ou cancelar', async () => {
     delete HTMLDialogElement.prototype.showModal;
-    const resultado = escolher({
+    const resultado = choose({
       titulo: 'Escolha',
       botoes: [{ valor: 'ok', rotulo: 'OK' }],
     });
@@ -68,7 +68,7 @@ describe('diálogos acessíveis', () => {
     dialogo.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await expect(resultado).resolves.toBeNull();
 
-    const cancelado = escolher({
+    const cancelado = choose({
       titulo: 'Outra escolha',
       botoes: [{ valor: 'ok', rotulo: 'OK' }],
     });
@@ -79,18 +79,18 @@ describe('diálogos acessíveis', () => {
   });
 
   test('confirmar retorna true apenas para a ação afirmativa', async () => {
-    const afirmado = confirmar({ titulo: 'Continuar?' });
+    const afirmado = confirmDialog({ titulo: 'Continuar?' });
     document.querySelector('dialog').close('sim');
     await expect(afirmado).resolves.toBe(true);
 
-    const negado = confirmar({ titulo: 'Continuar?' });
+    const negado = confirmDialog({ titulo: 'Continuar?' });
     document.querySelector('dialog').close('nao');
     await expect(negado).resolves.toBe(false);
   });
 
   test('título e mensagem rotulam o diálogo com ids únicos', () => {
-    escolher({ titulo: 'Primeiro', mensagem: 'Texto do primeiro', botoes: [] });
-    escolher({ titulo: 'Segundo', botoes: [] });
+    choose({ titulo: 'Primeiro', mensagem: 'Texto do primeiro', botoes: [] });
+    choose({ titulo: 'Segundo', botoes: [] });
     const [a, b] = document.querySelectorAll('dialog');
     const idA = a.getAttribute('aria-labelledby');
     expect(idA).not.toBe(b.getAttribute('aria-labelledby'));
@@ -105,7 +105,7 @@ describe('diálogos acessíveis', () => {
     const botao = document.createElement('button');
     document.body.appendChild(botao);
     botao.focus();
-    const resposta = confirmar({ titulo: 'Continuar?' });
+    const resposta = confirmDialog({ titulo: 'Continuar?' });
     expect(document.activeElement).not.toBe(botao);
     document.querySelector('dialog').close('sim');
     await resposta;
@@ -123,7 +123,7 @@ describe('abrirDialogo: conteúdo próprio', () => {
   test('foca o primeiro campo, liga os botões e fecha pelo data-fechar', async () => {
     const aoFechar = vi.fn();
     const ligar = vi.fn();
-    const { dialogo, fechado } = abrirDialogo({
+    const { dialogo, fechado } = openDialog({
       titulo: 'Editar',
       corpo,
       largo: true,
@@ -140,7 +140,7 @@ describe('abrirDialogo: conteúdo próprio', () => {
   });
 
   test('Esc (cancel) fecha; clicar no fundo não fecha', async () => {
-    const { dialogo, fechado } = abrirDialogo({ titulo: 'Editar', corpo });
+    const { dialogo, fechado } = openDialog({ titulo: 'Editar', corpo });
     dialogo.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(dialogo.isConnected).toBe(true);
     const cancelar = new Event('cancel', { cancelable: true });
@@ -152,7 +152,7 @@ describe('abrirDialogo: conteúdo próprio', () => {
 
   test('fechar devolve um valor, e fechar de novo não faz nada', async () => {
     const aoFechar = vi.fn();
-    const janela = abrirDialogo({ titulo: 'X', corpo, aoFechar, idTitulo: 'tituloFixo' });
+    const janela = openDialog({ titulo: 'X', corpo, aoFechar, idTitulo: 'tituloFixo' });
     expect(janela.dialogo.getAttribute('aria-labelledby')).toBe('tituloFixo');
     janela.fechar('pronto');
     janela.fechar('outro');
@@ -162,7 +162,7 @@ describe('abrirDialogo: conteúdo próprio', () => {
 
   test('atualizar desenha o conteúdo de novo e liga os eventos outra vez', () => {
     const ligar = vi.fn();
-    const janela = abrirDialogo({
+    const janela = openDialog({
       titulo: 'Áudio',
       mensagem: 'Antes',
       corpo,
@@ -189,7 +189,7 @@ describe('abrirDialogo: conteúdo próprio', () => {
 
 describe('diálogos prontos', () => {
   test('aviso de saída sem salvar explica como guardar o progresso', async () => {
-    const resposta = confirmarSaidaSemSalvar();
+    const resposta = confirmLeaveUnsaved();
     const dialogo = document.querySelector('dialog');
     expect(dialogo.textContent).toContain('Sair sem salvar o progresso?');
     expect(dialogo.textContent).toContain('Salve o progresso (JSON)');

@@ -4,8 +4,8 @@
  * quando pedida e gera o arquivo para download, sem enviar nada a serviços externos.
  */
 
-import { exportarEpub } from '../epub/exporter.js';
-import { nomeBaseKit, prepararPacoteExportacao } from './export.js';
+import { exportEpub } from '../epub/exporter.js';
+import { kitBaseName, prepareExportPackage } from './export.js';
 
 /**
  * Gera e baixa o EPUB de um material.
@@ -15,18 +15,18 @@ import { nomeBaseKit, prepararPacoteExportacao } from './export.js';
  * @param {(etapa: string) => void} [opcoes.aoEtapa]
  * @returns {Promise<{pacote: object, nome: string, aviso: string}>}
  */
-export async function exportarMaterialEpub(
+export async function exportMaterialEpub(
   dados,
   { nomeArquivo, aoEtapa, carregarZip, baixar, hoje = new Date(), ...opcoes } = {}
 ) {
-  const { pacote, aviso } = await prepararPacoteExportacao(dados, {
+  const { pacote, aviso } = await prepareExportPackage(dados, {
     ...opcoes,
     aoEtapa,
     formato: 'EPUB',
   });
   aoEtapa?.('Gerando EPUB…');
-  const nome = await exportarEpub(pacote, {
-    nomeArquivo: nomeArquivo || `${nomeBaseKit(pacote, hoje)}.epub`,
+  const nome = await exportEpub(pacote, {
+    nomeArquivo: nomeArquivo || `${kitBaseName(pacote, hoje)}.epub`,
     hoje,
     ...(carregarZip ? { carregarZip } : {}),
     ...(baixar ? { baixar } : {}),

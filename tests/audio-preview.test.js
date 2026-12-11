@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { OuvirEnquantoGera } from '../js/audio/export/preview.js';
+import { PlayWhileGenerating } from '../js/audio/export/preview.js';
 
 function criarContexto() {
   const fontes = [];
@@ -33,7 +33,7 @@ function criarContexto() {
 describe('prévia de áudio durante exportação', () => {
   test('agenda os trechos em sequência e remove fontes concluídas', () => {
     const { contexto, fontes, buffers } = criarContexto();
-    const previa = new OuvirEnquantoGera({
+    const previa = new PlayWhileGenerating({
       ContextoAudio: vi.fn(function () {
         return contexto;
       }),
@@ -54,7 +54,7 @@ describe('prévia de áudio durante exportação', () => {
 
   test('ignora amostras vazias e para fontes e contexto ativos', async () => {
     const { contexto, fontes } = criarContexto();
-    const previa = new OuvirEnquantoGera({
+    const previa = new PlayWhileGenerating({
       ContextoAudio: vi.fn(function () {
         return contexto;
       }),
@@ -71,14 +71,14 @@ describe('prévia de áudio durante exportação', () => {
   });
 
   test('funciona quando áudio não é suportado ou a fonte já terminou', async () => {
-    const indisponivel = new OuvirEnquantoGera({ ContextoAudio: undefined });
+    const indisponivel = new PlayWhileGenerating({ ContextoAudio: undefined });
     expect(indisponivel.disponivel).toBe(false);
     indisponivel.adicionar(new Float32Array([1]), 24000);
     indisponivel.parar();
 
     const { contexto, fontes } = criarContexto();
     contexto.state = 'closed';
-    const previa = new OuvirEnquantoGera({
+    const previa = new PlayWhileGenerating({
       ContextoAudio: vi.fn(function () {
         return contexto;
       }),

@@ -2,15 +2,15 @@
  * Tela de texto: editor com tradução alinhada, controles do leitor, repetição
  * A–B, marcações, shadowing, cloze e diálogos. Complementa screens.test.js.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TextScreen } from '../js/screens/TextScreen.js';
-import { ESTADOS_LEITOR } from '../js/audio/reader.js';
+import { READER_STATES } from '../js/audio/reader.js';
 import { settings } from '../js/services/settings.js';
-import { criarPacote } from '../js/pdf/format.js';
-import { speaker, vozes } from '../js/audio/index.js';
-import { definirNavegador } from '../js/core/nav.js';
+import { createPackage } from '../js/pdf/format.js';
+import { speaker, voices } from '../js/audio/index.js';
+import { setNavigator } from '../js/core/nav.js';
 import { toast } from '../js/ui/toast.js';
 
 let raiz;
@@ -20,7 +20,7 @@ beforeEach(() => {
   settings._resetar();
   // O jsdom não implementa rolagem; o leitor rola até a frase atual.
   Element.prototype.scrollTo ??= () => {};
-  definirNavegador(vi.fn());
+  setNavigator(vi.fn());
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
 });
@@ -43,9 +43,15 @@ const tecla = (key, alvo = document.body) =>
   alvo.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
 function abrirLeitor(texto, extras = {}) {
-  const material = criarPacote({ tipo: 'texto', idioma: 'en-US', texto, revisao: null, ...extras });
+  const material = createPackage({
+    tipo: 'texto',
+    idioma: 'en-US',
+    texto,
+    revisao: null,
+    ...extras,
+  });
   tela = new TextScreen({ material });
-  montarTela(tela, raiz);
+  mountScreen(tela, raiz);
   // Sem voz no jsdom: o leitor não toca de verdade; os testes observam o que foi pedido.
   vi.spyOn(tela.leitor, 'tocar').mockResolvedValue();
   return material;
@@ -61,7 +67,7 @@ function escolherArquivo(nome, conteudo) {
 describe('Texto: editor', () => {
   test('confere a tradução alinhada linha a linha e leva os pares ao leitor', () => {
     tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     digitar('#textoConteudo', 'Good morning. See you later.');
     expect($('#textoTraducaoStatus').textContent).toContain('Opcional');
 
@@ -89,7 +95,7 @@ describe('Texto: editor', () => {
   test('abre um texto usando o nome do arquivo como título e recusa legendas sem tempo', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     escolherArquivo('Viagem a Lisboa.txt', 'We took the tram.');
     await vi.waitFor(() => expect($('#textoConteudo').value).toBe('We took the tram.'));
@@ -245,7 +251,7 @@ describe('Texto: controles do leitor', () => {
     expect($('#leitorTexto').classList).not.toContain('leitor__texto--oculto');
 
     // Ao mudar de frase o texto volta a ficar oculto.
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 1, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.TOCANDO, indice: 1, total: 2 });
     expect($('#btnRevelarTexto').textContent).toBe('Mostrar texto');
   });
 
@@ -254,7 +260,7 @@ describe('Texto: controles do leitor', () => {
     abrirLeitor('First one. Second one.');
 
     tela.aoMudarLeitor({
-      estado: ESTADOS_LEITOR.TOCANDO,
+      estado: READER_STATES.TOCANDO,
       indice: 0,
       total: 2,
       velocidadeTemporaria: 0.7,
@@ -263,10 +269,10 @@ describe('Texto: controles do leitor', () => {
     expect($('#btnTocar').getAttribute('aria-label')).toBe('Pausar');
 
     tela.leitor.definirLoopAB(0, 1);
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.PAUSADO, indice: 0, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.PAUSADO, indice: 0, total: 2 });
     expect($('#leitorLoopStatus').textContent).toContain('Repetindo frases 1–2');
 
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.ERRO, indice: 0, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.ERRO, indice: 0, total: 2 });
     expect($('#leitorEstado').textContent).toBe('Não foi possível reproduzir o áudio');
     expect(erro).toHaveBeenCalledOnce();
   });
@@ -336,8 +342,8 @@ describe('Texto: diálogos', () => {
   test('lê só a fala e alterna duas vozes entre os personagens', () => {
     const principal = { name: 'Voz A' };
     const segunda = { name: 'Voz B' };
-    vi.spyOn(vozes, 'escolher').mockReturnValue(principal);
-    vi.spyOn(vozes, 'listar').mockReturnValue([principal, segunda]);
+    vi.spyOn(voices, 'escolher').mockReturnValue(principal);
+    vi.spyOn(voices, 'listar').mockReturnValue([principal, segunda]);
     abrirLeitor('Anna: Hello there.\nBen: Hi Anna.\nAnna: How are you?');
 
     expect(tela.dialogo).toBe(true);
@@ -351,8 +357,8 @@ describe('Texto: diálogos', () => {
     });
     expect(tela.prepararTrecho({ texto: 'sem falante' })).toEqual({ texto: 'sem falante' });
 
-    vi.mocked(vozes.listar).mockReturnValue([]);
-    vi.mocked(vozes.escolher).mockReturnValue(null);
+    vi.mocked(voices.listar).mockReturnValue([]);
+    vi.mocked(voices.escolher).mockReturnValue(null);
     expect(tela.prepararTrecho({ texto: 'Ben: Bye.' })).toEqual({ texto: 'Bye.', voz: undefined });
   });
 });
@@ -391,7 +397,7 @@ describe('Texto: entradas fora do esperado', () => {
 
   test('sair sem alterações não pede confirmação', () => {
     tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const evento = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(evento);
     expect(evento.defaultPrevented).toBe(false);
@@ -401,7 +407,7 @@ describe('Texto: entradas fora do esperado', () => {
 describe('Texto: casos-limite', () => {
   test('o título digitado não muda ao abrir um arquivo', async () => {
     tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     digitar('#textoTitulo', 'Meu título');
     escolherArquivo('outro.txt', 'Hello there.');
     await vi.waitFor(() => expect($('#textoConteudo').value).toBe('Hello there.'));
@@ -453,10 +459,10 @@ describe('Texto: casos-limite', () => {
     const caixa = $('#leitorTexto');
     Object.defineProperty(caixa, 'clientHeight', { configurable: true, value: 500 });
     const rolar = vi.spyOn(caixa, 'scrollTo');
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 0, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.TOCANDO, indice: 0, total: 2 });
     expect(rolar).not.toHaveBeenCalled();
     tela.marcacoesTexto = new Set([0]);
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.PARADO, indice: -1, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.PARADO, indice: -1, total: 2 });
     expect($('#btnMarcarTrecho').getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -465,7 +471,7 @@ describe('Texto: casos-limite', () => {
     tela.trocarModo('editar');
     expect($('#btnMarcarTrecho')).toBeNull();
     expect(() =>
-      tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 1, total: 2 })
+      tela.aoMudarLeitor({ estado: READER_STATES.TOCANDO, indice: 1, total: 2 })
     ).not.toThrow();
   });
 
@@ -483,7 +489,7 @@ describe('Texto: casos-limite', () => {
   test('estudar palavras sem texto pede o texto primeiro', () => {
     const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnEstudarPalavras');
     expect(aviso).toHaveBeenCalledWith('Digite ou cole um texto primeiro.');
   });

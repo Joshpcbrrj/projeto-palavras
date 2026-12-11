@@ -11,10 +11,10 @@
  *   (`desbloquear()`).
  */
 
-import { esperar } from '../core/utils.js';
+import { wait } from '../core/utils.js';
 
 /** Estima a duração (ms) de uma fala, usada como tempo-limite de segurança. */
-export function estimarDuracaoMs(texto, velocidade = 1) {
+export function estimateDurationMs(texto, velocidade = 1) {
   const caracteres = String(texto || '').length;
   const porSegundo = 14 * (velocidade || 1);
   return Math.round((caracteres / porSegundo) * 1000 * 2 + 4000);
@@ -84,7 +84,7 @@ export class Speaker {
 
     if (this.synth.speaking || this.synth.pending) {
       this.cancelar();
-      await esperar(60);
+      await wait(60);
       if (signal?.aborted) return false;
     }
 
@@ -115,7 +115,7 @@ export class Speaker {
       utterance.onend = () => finalizar(true);
       utterance.onerror = () => finalizar(false);
       signal?.addEventListener('abort', aoAbortar, { once: true });
-      const limite = setTimeout(() => finalizar(true), estimarDuracaoMs(conteudo, velocidade));
+      const limite = setTimeout(() => finalizar(true), estimateDurationMs(conteudo, velocidade));
 
       this.ativas.add(utterance);
       try {

@@ -3,7 +3,7 @@
  */
 
 /** Embaralha uma cópia do array (Fisher–Yates). */
-export function embaralhar(lista, aleatorio = Math.random) {
+export function shuffle(lista, aleatorio = Math.random) {
   const copia = [...lista];
   for (let i = copia.length - 1; i > 0; i--) {
     const j = Math.floor(aleatorio() * (i + 1));
@@ -13,13 +13,13 @@ export function embaralhar(lista, aleatorio = Math.random) {
 }
 
 /** Seleciona até `maximo` itens aleatórios, preservando a lista se já couber. */
-export function amostra(lista, maximo, aleatorio = Math.random) {
+export function sample(lista, maximo, aleatorio = Math.random) {
   if (lista.length <= maximo) return [...lista];
-  return embaralhar(lista, aleatorio).slice(0, maximo);
+  return shuffle(lista, aleatorio).slice(0, maximo);
 }
 
 /** Remove duplicados ignorando maiúsculas/minúsculas, mantendo a primeira ocorrência. */
-export function unicos(lista) {
+export function unique(lista) {
   const vistos = new Set();
   const resultado = [];
   for (const item of lista) {
@@ -32,12 +32,12 @@ export function unicos(lista) {
   return resultado;
 }
 
-export function limitar(valor, min, max) {
+export function clamp(valor, min, max) {
   return Math.min(max, Math.max(min, valor));
 }
 
 /** Promise que resolve após `ms`, cancelável por um AbortSignal. */
-export function esperar(ms, signal) {
+export function wait(ms, signal) {
   return new Promise((resolve) => {
     if (signal?.aborted) return resolve(false);
     const id = setTimeout(() => {
@@ -52,27 +52,27 @@ export function esperar(ms, signal) {
   });
 }
 
-export function gerarId() {
+export function generateId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
 
 /** Data local no formato AAAA-MM-DD (sem fuso horário). */
-export function dataISO(data = new Date()) {
+export function isoDate(data = new Date()) {
   const d = new Date(data);
   const mes = String(d.getMonth() + 1).padStart(2, '0');
   const dia = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${mes}-${dia}`;
 }
 
-export function somarDias(data, dias) {
+export function addDays(data, dias) {
   const d = new Date(data);
   d.setDate(d.getDate() + dias);
   return d;
 }
 
 /** Converte "AAAA-MM-DD" ou "DD/MM/AAAA" em Date local (meia-noite). Retorna null se inválida. */
-export function lerData(valor) {
+export function parseDate(valor) {
   if (!valor) return null;
   if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? null : valor;
   const texto = String(valor).trim();
@@ -91,7 +91,7 @@ export function lerData(valor) {
 }
 
 /** Diferença em dias inteiros entre duas datas (b - a), ignorando horário. */
-export function diferencaDias(a, b) {
+export function daysBetween(a, b) {
   const inicio = new Date(a);
   const fim = new Date(b);
   inicio.setHours(0, 0, 0, 0);
@@ -99,13 +99,13 @@ export function diferencaDias(a, b) {
   return Math.round((fim - inicio) / 86400000);
 }
 
-export function formatarDataBR(data) {
-  const d = lerData(data) || new Date(data);
+export function formatDateBR(data) {
+  const d = parseDate(data) || new Date(data);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('pt-BR');
 }
 
-export function formatarDuracao(segundosTotais) {
+export function formatDuration(segundosTotais) {
   const s = Math.max(0, Math.round(segundosTotais || 0));
   const horas = Math.floor(s / 3600);
   const minutos = Math.floor((s % 3600) / 60);
@@ -115,9 +115,9 @@ export function formatarDuracao(segundosTotais) {
   return `${segundos}s`;
 }
 
-export function carimboArquivo(data = new Date()) {
+export function fileTimestamp(data = new Date()) {
   return (
-    dataISO(data) +
+    isoDate(data) +
     '_' +
     String(data.getHours()).padStart(2, '0') +
     'h' +
@@ -142,7 +142,7 @@ export function slug(texto, max = 40) {
  * Data curta no idioma indicado (ex.: "3 de dez. de 2026"). Aceita Date, "AAAA-MM-DD"
  * ou "DD/MM/AAAA"; usada nos rótulos do PDF e do EPUB. "—" e vazio viram "—".
  */
-export function formatarDataCurta(data, locale = 'pt-BR') {
+export function formatShortDate(data, locale = 'pt-BR') {
   return formatarData(data, locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
@@ -150,7 +150,7 @@ export function formatarDataCurta(data, locale = 'pt-BR') {
  * Data por extenso, com o dia da semana, no idioma indicado (ex.: "quinta-feira, 3 de
  * dezembro de 2026"). Aceita as mesmas entradas de `formatarDataCurta`.
  */
-export function formatarDataExtenso(data, locale = 'pt-BR') {
+export function formatLongDate(data, locale = 'pt-BR') {
   return formatarData(data, locale, {
     weekday: 'long',
     day: 'numeric',

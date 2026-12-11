@@ -8,32 +8,32 @@ import { describe, expect, test, vi } from 'vitest';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as fflate from 'fflate';
-import { APP, IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
-import { traduzir } from '../js/services/i18n.js';
+import { APP, UI_LANGUAGES, TYPES } from '../js/config.js';
+import { translate } from '../js/services/i18n.js';
 import {
-  FORMATO_CADERNO,
-  MENSAGENS_CADERNO,
-  criarNovoCaderno,
-  incrementarSessao,
-  serializarCaderno,
+  NOTEBOOK_FORMAT,
+  NOTEBOOK_MESSAGES,
+  createNotebook,
+  appendLesson,
+  serializeNotebook,
 } from '../js/study/notebook.js';
-import { MODOS_CADERNO, decodificarCaderno } from '../js/study/notebook-copy.js';
-import { copiaCompletaEpub, copiaCompletaPdf } from './helpers/notebook-copy.js';
+import { NOTEBOOK_MODES, decodeNotebook } from '../js/study/notebook-copy.js';
+import { fullEpubCopy, fullPdfCopy } from './helpers/notebook-copy.js';
 import {
-  SITE_APP,
-  bytesDaCapa,
-  lerImagemCapa,
-  montarConteudoCaderno,
-  nomeBaseCaderno,
+  APP_SITE,
+  coverBytes,
+  readCoverImage,
+  buildNotebookContent,
+  notebookBaseName,
 } from '../js/study/notebook-content.js';
 import {
-  AVISOS_CADERNO_PDF,
-  exportarCadernoPdf,
-  gerarDocumentoCaderno,
+  PDF_NOTEBOOK_NOTICES,
+  exportNotebookPdf,
+  generateNotebookDocument,
 } from '../js/pdf/notebook.js';
-import { extrairTextoPdf, interpretarJSON, interpretarPdf } from '../js/pdf/importer.js';
-import { ARQUIVO_COPIA_CADERNO, montarArquivosEpubCaderno } from '../js/epub/notebook.js';
-import { CABECALHO_LICAO_1, PALAVRA_ANTIGA } from './helpers/lesson.js';
+import { extractPdfText, parseJson, parsePdf } from '../js/pdf/importer.js';
+import { NOTEBOOK_COPY_FILE, buildNotebookEpubFiles } from '../js/epub/notebook.js';
+import { LESSON_1_HEADER, OLD_WORD } from './helpers/lesson.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
@@ -48,7 +48,7 @@ const CAPA_CORROMPIDA = 'data:image/png;base64,QUJDREVGR0hJSktMTU5PUA==';
 const meta = { titulo: 'Inglês básico — viagem', idioma: 'en-US', criador: 'Ana' };
 const palavras = {
   conteudo: {
-    tipo: TIPOS.PALAVRAS,
+    tipo: TYPES.PALAVRAS,
     idioma: 'en-US',
     titulo: 'Viagem',
     itens: ['ticket', 'station', 'café'],
@@ -58,7 +58,7 @@ const palavras = {
 };
 const frases = {
   titulo: 'No hotel',
-  conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Good morning.', 'Where is my room?'] },
+  conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Good morning.', 'Where is my room?'] },
 };
 const textoLongo = (n) =>
   Array.from(
@@ -66,19 +66,19 @@ const textoLongo = (n) =>
     (_, i) => `Paragraph ${i + 1}. The train left early and everyone was surprised by the noise.`
   ).join('\n');
 const texto = (n = 120) => ({
-  conteudo: { tipo: TIPOS.TEXTO, idioma: 'en-US', titulo: 'Notícia', texto: textoLongo(n) },
+  conteudo: { tipo: TYPES.TEXTO, idioma: 'en-US', titulo: 'Notícia', texto: textoLongo(n) },
 });
 
 function cadernoCom(...sessoes) {
-  let caderno = criarNovoCaderno(meta, sessoes[0], { hoje: new Date(2026, 11, 3) });
+  let caderno = createNotebook(meta, sessoes[0], { hoje: new Date(2026, 11, 3) });
   for (const sessao of sessoes.slice(1)) {
-    caderno = incrementarSessao(caderno, sessao, { hoje: new Date(2026, 11, 4) });
+    caderno = appendLesson(caderno, sessao, { hoje: new Date(2026, 11, 4) });
   }
   return caderno;
 }
 
 function gerar(caderno, opcoes = {}) {
-  const resultado = gerarDocumentoCaderno(caderno, {
+  const resultado = generateNotebookDocument(caderno, {
     jsPDF,
     rasterizar: null,
     hoje: HOJE,
@@ -102,20 +102,20 @@ async function textoDaPagina(pdf, numero) {
 
 describe('montagem do conteúdo', () => {
   test('capa, sessões numeradas e cabeçalho de revisão', () => {
-    const conteudo = montarConteudoCaderno(cadernoCom(palavras, frases), {
+    const conteudo = buildNotebookContent(cadernoCom(palavras, frases), {
       idiomaInterface: 'en-US',
     });
     expect(conteudo).toMatchObject({
       titulo: meta.titulo,
       criador: 'Ana',
-      site: SITE_APP,
+      site: APP_SITE,
       versaoConteudo: 2,
       capa: null,
     });
     expect(conteudo.sessoes.map((s) => [s.numero, s.modo, s.intervaloDias, s.totalEtapas])).toEqual(
       [
-        [1, TIPOS.PALAVRAS, 1, 6],
-        [2, TIPOS.FRASES, 1, 6],
+        [1, TYPES.PALAVRAS, 1, 6],
+        [2, TYPES.FRASES, 1, 6],
       ]
     );
     expect(conteudo.sessoes[0].pacote.idiomaInterface).toBe('en-US');
@@ -123,26 +123,26 @@ describe('montagem do conteúdo', () => {
 
   test('o link do app é o homepage do package.json', () => {
     const pacote = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    expect(SITE_APP).toBe(pacote.homepage);
+    expect(APP_SITE).toBe(pacote.homepage);
   });
 
   test('nome-base dos arquivos', () => {
-    expect(nomeBaseCaderno({ titulo: 'Inglês básico!' }, new Date(2026, 11, 3, 18, 56))).toBe(
+    expect(notebookBaseName({ titulo: 'Inglês básico!' }, new Date(2026, 11, 3, 18, 56))).toBe(
       'caderno_ingles-basico_2026-12-03_18h56'
     );
   });
 
   test('imagem de capa: tipo e assinatura conferidos', () => {
-    expect(bytesDaCapa(lerImagemCapa(PIXEL))).toBeInstanceOf(Uint8Array);
-    expect(bytesDaCapa(lerImagemCapa(CAPA_CORROMPIDA))).toBeNull();
-    expect(bytesDaCapa({ mime: 'image/png', base64: '%%%' })).toBeNull();
-    expect(bytesDaCapa(null)).toBeNull();
-    expect(lerImagemCapa('https://exemplo.com/a.png')).toBeNull();
-    expect(lerImagemCapa('data:image/jpeg;base64,AAAA').formato).toBe('JPEG');
+    expect(coverBytes(readCoverImage(PIXEL))).toBeInstanceOf(Uint8Array);
+    expect(coverBytes(readCoverImage(CAPA_CORROMPIDA))).toBeNull();
+    expect(coverBytes({ mime: 'image/png', base64: '%%%' })).toBeNull();
+    expect(coverBytes(null)).toBeNull();
+    expect(readCoverImage('https://exemplo.com/a.png')).toBeNull();
+    expect(readCoverImage('data:image/jpeg;base64,AAAA').formato).toBe('JPEG');
     const jpeg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, ...Array(10).fill(0)));
-    expect(bytesDaCapa(lerImagemCapa(`data:image/jpeg;base64,${jpeg}`))).not.toBeNull();
+    expect(coverBytes(readCoverImage(`data:image/jpeg;base64,${jpeg}`))).not.toBeNull();
     const webp = btoa('RIFF\0\0\0\0WEBPVP8 ');
-    expect(bytesDaCapa(lerImagemCapa(`data:image/webp;base64,${webp}`))).not.toBeNull();
+    expect(coverBytes(readCoverImage(`data:image/webp;base64,${webp}`))).not.toBeNull();
   });
 });
 
@@ -152,19 +152,19 @@ describe('limite do arquivo', () => {
     const sessao = caderno.sessoes[0];
     sessao.conteudo.texto = 'x'.repeat(80000);
     caderno.sessoes = Array.from({ length: 300 }, (_, k) => ({ ...sessao, id: `s${k}` }));
-    await expect(copiaCompletaPdf(caderno)).rejects.toThrow(MENSAGENS_CADERNO.grande);
-    expect(() => serializarCaderno(caderno)).toThrow(MENSAGENS_CADERNO.grande);
+    await expect(fullPdfCopy(caderno)).rejects.toThrow(NOTEBOOK_MESSAGES.grande);
+    expect(() => serializeNotebook(caderno)).toThrow(NOTEBOOK_MESSAGES.grande);
   });
 });
 
 describe('rótulos do Caderno nos oito idiomas', () => {
   test('nenhum rótulo fica em português', () => {
     const chaves = ['Caderno de Estudos', 'Criado por', 'Versão do conteúdo', 'Lições', 'Capa'];
-    for (const idioma of Object.keys(IDIOMAS_INTERFACE).filter((i) => i !== 'pt-BR')) {
+    for (const idioma of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
       for (const chave of chaves)
-        expect(traduzir(chave, idioma), `${idioma}: ${chave}`).not.toBe(chave);
+        expect(translate(chave, idioma), `${idioma}: ${chave}`).not.toBe(chave);
     }
-    expect(traduzir(MENSAGENS_CADERNO.versao, 'en-US')).toBe(
+    expect(translate(NOTEBOOK_MESSAGES.versao, 'en-US')).toBe(
       'This notebook was saved by another version of the app and cannot be opened.'
     );
   });
@@ -188,7 +188,7 @@ describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
       textos.push(texto);
       return { imagem: PIXEL, larguraMm: 20, alturaMm: 5 };
     };
-    gerarDocumentoCaderno(caderno, {
+    generateNotebookDocument(caderno, {
       jsPDF: JsPDFComRegistro,
       rasterizar,
       hoje: HOJE,
@@ -200,16 +200,16 @@ describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
 
   const caderno = cadernoCom(palavras, frases);
 
-  test.each(Object.keys(IDIOMAS_INTERFACE))('%s: PDF e EPUB sem a palavra antiga', (idioma) => {
+  test.each(Object.keys(UI_LANGUAGES))('%s: PDF e EPUB sem a palavra antiga', (idioma) => {
     const pdf = textoDesenhado(caderno, idioma);
-    expect(pdf).toContain(CABECALHO_LICAO_1[idioma]);
-    expect(pdf).toContain(`${traduzir('Lições', idioma)}: 2`);
+    expect(pdf).toContain(LESSON_1_HEADER[idioma]);
+    expect(pdf).toContain(`${translate('Lições', idioma)}: 2`);
     expect(pdf).toContain(
-      traduzir('itens destacados precisam de atenção na próxima revisão.', idioma)
+      translate('itens destacados precisam de atenção na próxima revisão.', idioma)
     );
-    expect(pdf).not.toMatch(PALAVRA_ANTIGA[idioma]);
+    expect(pdf).not.toMatch(OLD_WORD[idioma]);
 
-    const { arquivos } = montarArquivosEpubCaderno(caderno, {
+    const { arquivos } = buildNotebookEpubFiles(caderno, {
       hoje: HOJE,
       idiomaInterface: idioma,
     });
@@ -218,23 +218,21 @@ describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
       // Só o texto: nomes de arquivo (sessao-N.xhtml) e classes CSS são internos.
       .map(([, conteudo]) => conteudo.replace(/<[^>]*>/g, ' '))
       .join('\n');
-    expect(visivel).toContain(CABECALHO_LICAO_1[idioma]);
-    expect(visivel).toContain(`${traduzir('Lições', idioma)}: 2`);
+    expect(visivel).toContain(LESSON_1_HEADER[idioma]);
+    expect(visivel).toContain(`${translate('Lições', idioma)}: 2`);
     expect(visivel).toContain(
-      traduzir('itens destacados precisam de atenção na próxima revisão.', idioma)
+      translate('itens destacados precisam de atenção na próxima revisão.', idioma)
     );
-    expect(visivel).not.toMatch(PALAVRA_ANTIGA[idioma]);
+    expect(visivel).not.toMatch(OLD_WORD[idioma]);
   });
 
   test('mensagens de validação do Caderno usam "lição" nos oito idiomas', () => {
-    for (const idioma of Object.keys(IDIOMAS_INTERFACE)) {
-      for (const mensagem of Object.values(MENSAGENS_CADERNO)) {
-        expect(traduzir(mensagem, idioma), `${idioma}: ${mensagem}`).not.toMatch(
-          PALAVRA_ANTIGA[idioma]
-        );
+    for (const idioma of Object.keys(UI_LANGUAGES)) {
+      for (const mensagem of Object.values(NOTEBOOK_MESSAGES)) {
+        expect(translate(mensagem, idioma), `${idioma}: ${mensagem}`).not.toMatch(OLD_WORD[idioma]);
       }
     }
-    expect(MENSAGENS_CADERNO.semSessoes).toBe('O Caderno precisa ter pelo menos uma lição.');
+    expect(NOTEBOOK_MESSAGES.semSessoes).toBe('O Caderno precisa ter pelo menos uma lição.');
   });
 });
 
@@ -251,7 +249,7 @@ describe('PDF do Caderno', () => {
       'Inglês básico - viagem',
       'Ana',
       'Versão do conteúdo: 1',
-      SITE_APP,
+      APP_SITE,
     ]) {
       expect(capa).toContain(trecho);
     }
@@ -299,7 +297,7 @@ describe('PDF do Caderno', () => {
     }
     expect(destinos).toEqual(paginas.map((p) => p.inicio));
     const capa = await (await pdf.getPage(1)).getAnnotations();
-    expect(capa.some((a) => a.url === SITE_APP)).toBe(true);
+    expect(capa.some((a) => a.url === APP_SITE)).toBe(true);
   });
 
   test('sumário com muitas sessões ocupa mais de uma página', () => {
@@ -315,16 +313,16 @@ describe('PDF do Caderno', () => {
   test('caracteres não latinos usam o rasterizador; sem ele, o texto não quebra o PDF', async () => {
     const russo = {
       titulo: 'Урок',
-      conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'ru-RU', itens: ['привет', 'спасибо'] },
+      conteudo: { tipo: TYPES.PALAVRAS, idioma: 'ru-RU', itens: ['привет', 'спасибо'] },
     };
-    const caderno = criarNovoCaderno({ titulo: 'Русский', idioma: 'ru-RU' }, russo);
+    const caderno = createNotebook({ titulo: 'Русский', idioma: 'ru-RU' }, russo);
     const rasterizar = vi.fn(() => ({ imagem: PIXEL, larguraMm: 20, alturaMm: 5 }));
     gerar(caderno, { rasterizar });
     const textos = rasterizar.mock.calls.map(([t]) => t);
     expect(textos).toEqual(expect.arrayContaining(['Русский', 'привет']));
-    const { bytes } = gerar(caderno, { copia: await copiaCompletaPdf(caderno, HOJE) });
+    const { bytes } = gerar(caderno, { copia: await fullPdfCopy(caderno, HOJE) });
     const { info } = await (await abrirPdf(bytes)).getMetadata();
-    const aberto = await decodificarCaderno(info.Keywords, { inflateSync: fflate.inflateSync });
+    const aberto = await decodeNotebook(info.Keywords, { inflateSync: fflate.inflateSync });
     expect(aberto.caderno).toEqual(caderno);
   });
 
@@ -337,10 +335,10 @@ describe('PDF do Caderno', () => {
   });
 
   test('imagem de capa válida é usada; corrompida gera aviso e capa padrão', async () => {
-    const valida = gerar(criarNovoCaderno({ ...meta, imagemCapa: PIXEL }, palavras));
+    const valida = gerar(createNotebook({ ...meta, imagemCapa: PIXEL }, palavras));
     expect(valida.avisos).toEqual([]);
-    const corrompida = gerar(criarNovoCaderno({ ...meta, imagemCapa: CAPA_CORROMPIDA }, palavras));
-    expect(corrompida.avisos).toEqual([AVISOS_CADERNO_PDF.capa]);
+    const corrompida = gerar(createNotebook({ ...meta, imagemCapa: CAPA_CORROMPIDA }, palavras));
+    expect(corrompida.avisos).toEqual([PDF_NOTEBOOK_NOTICES.capa]);
     const pdf = await abrirPdf(corrompida.bytes);
     expect(await textoDaPagina(pdf, 1)).toContain('Inglês básico - viagem');
   });
@@ -352,41 +350,36 @@ describe('PDF do Caderno', () => {
       doc.getImageProperties = () => ({ width: 0, height: 0 });
       return doc;
     }
-    const caderno = criarNovoCaderno({ ...meta, imagemCapa: PIXEL }, palavras);
+    const caderno = createNotebook({ ...meta, imagemCapa: PIXEL }, palavras);
     caderno.sessoes[0].etapaRevisao = 1;
     const { avisos, bytes, paginas } = gerar(caderno, { jsPDF: SemDimensoes });
-    expect(avisos).toEqual([AVISOS_CADERNO_PDF.capa]);
+    expect(avisos).toEqual([PDF_NOTEBOOK_NOTICES.capa]);
     const pdf = await abrirPdf(bytes);
     expect(await textoDaPagina(pdf, paginas[0].inicio)).toMatch(/3\s*dias/);
   });
 
   test('ida e volta: JSON → PDF completo → reabrir com o Caderno idêntico', async () => {
     const caderno = cadernoCom(palavras, texto(30), frases);
-    const { bytes } = gerar(caderno, { copia: await copiaCompletaPdf(caderno, HOJE) });
-    const aberto = await interpretarPdf(bytes, 'caderno.pdf', pdfjsLib, comFflate);
+    const { bytes } = gerar(caderno, { copia: await fullPdfCopy(caderno, HOJE) });
+    const aberto = await parsePdf(bytes, 'caderno.pdf', pdfjsLib, comFflate);
     expect(aberto).toEqual({
-      formato: FORMATO_CADERNO,
+      formato: NOTEBOOK_FORMAT,
       id: caderno.id,
       caderno,
       nomeArquivo: 'caderno.pdf',
-      arquivo: MODOS_CADERNO.COMPLETO,
+      arquivo: NOTEBOOK_MODES.COMPLETO,
       identificacao: { id: caderno.id, versaoConteudo: 3, data: '2026-12-05' },
     });
   });
 
   test('equivalência: o mesmo Caderno em PDF e em EPUB reabre com o mesmo JSON', async () => {
     const caderno = cadernoCom(palavras, texto(30), frases);
-    const copia = await copiaCompletaPdf(caderno, HOJE);
-    const doPdf = await interpretarPdf(
-      gerar(caderno, { copia }).bytes,
-      'c.pdf',
-      pdfjsLib,
-      comFflate
-    );
-    const copiaEpub = await copiaCompletaEpub(caderno, HOJE);
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: HOJE, copia: copiaEpub });
-    const doEpub = await decodificarCaderno(arquivos['OEBPS/content.opf'], {
-      json: arquivos[ARQUIVO_COPIA_CADERNO],
+    const copia = await fullPdfCopy(caderno, HOJE);
+    const doPdf = await parsePdf(gerar(caderno, { copia }).bytes, 'c.pdf', pdfjsLib, comFflate);
+    const copiaEpub = await fullEpubCopy(caderno, HOJE);
+    const { arquivos } = buildNotebookEpubFiles(caderno, { hoje: HOJE, copia: copiaEpub });
+    const doEpub = await decodeNotebook(arquivos['OEBPS/content.opf'], {
+      json: arquivos[NOTEBOOK_COPY_FILE],
     });
     expect(doPdf.caderno).toEqual(doEpub.caderno);
     expect(doPdf.caderno).toEqual(caderno);
@@ -396,19 +389,17 @@ describe('PDF do Caderno', () => {
     const { doc } = gerar(cadernoCom(palavras));
     doc.setProperties({ keywords: `${APP.id}:caderno:v2:e30=` });
     const bytes = Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
-    await expect(interpretarPdf(bytes, 'velho.pdf', pdfjsLib)).rejects.toThrow(
-      MENSAGENS_CADERNO.versao
-    );
+    await expect(parsePdf(bytes, 'velho.pdf', pdfjsLib)).rejects.toThrow(NOTEBOOK_MESSAGES.versao);
   });
 
   test('o texto do PDF continua selecionável', async () => {
     const pdf = await abrirPdf(gerar(cadernoCom(frases)).bytes);
-    expect(await extrairTextoPdf(pdf)).toContain('Where is my room?');
+    expect(await extractPdfText(pdf)).toContain('Where is my room?');
   });
 
   test('exportar baixa o PDF com o nome-base do Caderno', async () => {
     const baixar = vi.fn();
-    const resultado = await exportarCadernoPdf(cadernoCom(palavras), {
+    const resultado = await exportNotebookPdf(cadernoCom(palavras), {
       hoje: new Date(2026, 11, 3, 18, 56),
       carregarJsPDF: async () => jsPDF,
       baixar,
@@ -422,9 +413,9 @@ describe('PDF do Caderno', () => {
 describe('JSON do Caderno na tela Revisar', () => {
   test('é reconhecido e separado dos materiais', () => {
     const caderno = cadernoCom(palavras);
-    expect(interpretarJSON(JSON.stringify(caderno), 'c.json')).toEqual([
+    expect(parseJson(JSON.stringify(caderno), 'c.json')).toEqual([
       {
-        formato: FORMATO_CADERNO,
+        formato: NOTEBOOK_FORMAT,
         id: caderno.id,
         caderno,
         nomeArquivo: 'c.json',
@@ -436,11 +427,11 @@ describe('JSON do Caderno na tela Revisar', () => {
 
   test('JSON de Caderno inválido ou de outra versão é recusado', () => {
     const caderno = cadernoCom(palavras);
-    expect(() => interpretarJSON(JSON.stringify({ ...caderno, versao: 2 }), 'c.json')).toThrow(
-      MENSAGENS_CADERNO.versao
+    expect(() => parseJson(JSON.stringify({ ...caderno, versao: 2 }), 'c.json')).toThrow(
+      NOTEBOOK_MESSAGES.versao
     );
-    expect(() => interpretarJSON(JSON.stringify({ ...caderno, sessoes: [] }), 'c.json')).toThrow(
-      MENSAGENS_CADERNO.semSessoes
+    expect(() => parseJson(JSON.stringify({ ...caderno, sessoes: [] }), 'c.json')).toThrow(
+      NOTEBOOK_MESSAGES.semSessoes
     );
   });
 });

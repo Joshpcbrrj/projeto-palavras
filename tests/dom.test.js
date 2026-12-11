@@ -2,13 +2,13 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   $$,
   $,
-  baixarArquivo,
-  carregarScript,
-  criarEscopoEventos,
+  downloadFile,
+  loadScript,
+  createEventScope,
   escapeHtml,
   html,
-  lerBytesDoArquivo,
-  lerTextoDoArquivo,
+  readFileBytes,
+  readFileText,
   render,
 } from '../js/core/dom.js';
 
@@ -44,7 +44,7 @@ describe('utilitários do DOM', () => {
     expect($('button', raiz)).toBe(raiz.firstElementChild);
     expect($$('button', raiz)).toHaveLength(2);
 
-    const eventos = criarEscopoEventos();
+    const eventos = createEventScope();
     const handler = vi.fn();
     eventos.on(raiz.firstElementChild, 'click', handler);
     eventos.on(null, 'click', handler);
@@ -68,7 +68,7 @@ describe('utilitários do DOM', () => {
     const revogar = vi.spyOn(URL, 'revokeObjectURL');
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    baixarArquivo(new Blob(['conteúdo']), 'estudo.pdf');
+    downloadFile(new Blob(['conteúdo']), 'estudo.pdf');
 
     expect(criarUrl).toHaveBeenCalledOnce();
     expect(click).toHaveBeenCalledOnce();
@@ -81,25 +81,23 @@ describe('utilitários do DOM', () => {
   test('usa os métodos nativos de leitura disponíveis', async () => {
     const arquivoTexto = { text: vi.fn().mockResolvedValue('conteúdo') };
     const arquivoBinario = { arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(4)) };
-    await expect(lerTextoDoArquivo(arquivoTexto)).resolves.toBe('conteúdo');
-    await expect(lerBytesDoArquivo(arquivoBinario)).resolves.toHaveProperty('byteLength', 4);
+    await expect(readFileText(arquivoTexto)).resolves.toBe('conteúdo');
+    await expect(readFileBytes(arquivoBinario)).resolves.toHaveProperty('byteLength', 4);
     expect(arquivoTexto.text).toHaveBeenCalledOnce();
     expect(arquivoBinario.arrayBuffer).toHaveBeenCalledOnce();
   });
 
   test('usa FileReader como alternativa quando Blob não oferece leitura direta', async () => {
     const arquivo = new File(['linha'], 'nota.txt', { type: 'text/plain' });
-    await expect(lerTextoDoArquivo(arquivo)).resolves.toBe('linha');
-    await expect(lerBytesDoArquivo(arquivo)).resolves.toEqual(
-      new TextEncoder().encode('linha').buffer
-    );
+    await expect(readFileText(arquivo)).resolves.toBe('linha');
+    await expect(readFileBytes(arquivo)).resolves.toEqual(new TextEncoder().encode('linha').buffer);
   });
 
   test('carrega um script uma vez e permite tentar novamente após falha', async () => {
     const anexar = vi.spyOn(document.head, 'appendChild');
     const url = 'https://cdn.example.test/lib.js';
-    const primeira = carregarScript(url);
-    const repetida = carregarScript(url);
+    const primeira = loadScript(url);
+    const repetida = loadScript(url);
     expect(repetida).toBe(primeira);
     expect(anexar).toHaveBeenCalledOnce();
     const primeiroScript = anexar.mock.calls[0][0];
@@ -107,13 +105,13 @@ describe('utilitários do DOM', () => {
     await expect(primeira).resolves.toBeUndefined();
 
     const segundaUrl = `${url}?retry`;
-    const falha = carregarScript(segundaUrl);
+    const falha = loadScript(segundaUrl);
     const scriptComFalha = anexar.mock.calls[1][0];
     scriptComFalha.onerror();
     await expect(falha).rejects.toThrow('Verifique sua conexão');
     expect(scriptComFalha.isConnected).toBe(false);
 
-    const novaTentativa = carregarScript(segundaUrl);
+    const novaTentativa = loadScript(segundaUrl);
     const novoScript = anexar.mock.calls[2][0];
     novoScript.onload();
     await expect(novaTentativa).resolves.toBeUndefined();
@@ -121,8 +119,8 @@ describe('utilitários do DOM', () => {
 
   test('aplica a integridade (SRI) só quando ela é informada', async () => {
     const anexar = vi.spyOn(document.head, 'appendChild');
-    const comHash = carregarScript('https://cdn.example.test/sri.js', 'sha384-abc');
-    const semHash = carregarScript('https://cdn.example.test/sem-sri.js');
+    const comHash = loadScript('https://cdn.example.test/sri.js', 'sha384-abc');
+    const semHash = loadScript('https://cdn.example.test/sem-sri.js');
     const [scriptComHash, scriptSemHash] = anexar.mock.calls.map(([script]) => script);
     expect(scriptComHash.getAttribute('integrity')).toBe('sha384-abc');
     expect(scriptComHash.crossOrigin).toBe('anonymous');

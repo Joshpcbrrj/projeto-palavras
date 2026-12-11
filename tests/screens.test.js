@@ -2,29 +2,29 @@
  * Testes de interface: monta as telas reais no DOM (jsdom) e simula o uso.
  * Sem síntese de voz no jsdom, o áudio é ignorado e o fluxo continua.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  exportarPdfComBotao: vi.fn(),
-  exportarEpubComBotao: vi.fn(),
-  abrirKitEpub: vi.fn(),
+  exportPdfFromButton: vi.fn(),
+  exportEpubFromButton: vi.fn(),
+  openEpubKit: vi.fn(),
   materialCaderno: null,
 }));
 vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  exportarPdfComBotao: mocks.exportarPdfComBotao,
-  exportarEpubComBotao: mocks.exportarEpubComBotao,
-  abrirKitEpub: mocks.abrirKitEpub,
+  exportPdfFromButton: mocks.exportPdfFromButton,
+  exportEpubFromButton: mocks.exportEpubFromButton,
+  openEpubKit: mocks.openEpubKit,
 }));
 // Guarda o material que os botões do Caderno recebem (Prompt 13: sempre todos os itens).
 vi.mock('../js/ui/notebookActions.js', async (importOriginal) => {
   const original = await importOriginal();
   return {
     ...original,
-    ligarBotoesCaderno: (raiz, obter) => {
+    bindNotebookButtons: (raiz, obter) => {
       mocks.materialCaderno = obter;
-      return original.ligarBotoesCaderno(raiz, obter);
+      return original.bindNotebookButtons(raiz, obter);
     },
   };
 });
@@ -32,11 +32,11 @@ vi.mock('../js/ui/notebookActions.js', async (importOriginal) => {
 import { MenuScreen } from '../js/screens/MenuScreen.js';
 import { StudyScreen } from '../js/screens/StudyScreen.js';
 import { TextScreen } from '../js/screens/TextScreen.js';
-import { ReviewScreen, _limparMateriaisAbertos } from '../js/screens/ReviewScreen.js';
+import { ReviewScreen, _clearOpenMaterials } from '../js/screens/ReviewScreen.js';
 import { settings } from '../js/services/settings.js';
-import { criarPacote } from '../js/pdf/format.js';
+import { createPackage } from '../js/pdf/format.js';
 import { speaker } from '../js/audio/index.js';
-import { definirNavegador } from '../js/core/nav.js';
+import { setNavigator } from '../js/core/nav.js';
 import { toast } from '../js/ui/toast.js';
 
 let raiz;
@@ -46,12 +46,12 @@ let navegar;
 beforeEach(() => {
   localStorage.clear();
   settings._resetar();
-  _limparMateriaisAbertos();
-  mocks.exportarPdfComBotao.mockReset();
-  mocks.exportarEpubComBotao.mockReset();
-  mocks.abrirKitEpub.mockReset();
+  _clearOpenMaterials();
+  mocks.exportPdfFromButton.mockReset();
+  mocks.exportEpubFromButton.mockReset();
+  mocks.openEpubKit.mockReset();
   navegar = vi.fn();
-  definirNavegador(navegar);
+  setNavigator(navegar);
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
 });
@@ -68,7 +68,7 @@ const clicar = (seletor) => raiz.querySelector(seletor).click();
 describe('Menu', () => {
   test('oferece os três tipos de estudo e revisão sem criação por IA ou painel de progresso', () => {
     tela = new MenuScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     expect(raiz.querySelectorAll('.modo')).toHaveLength(3);
     expect(raiz.querySelector('a[href="#/texto"]')).not.toBeNull();
     expect(raiz.querySelector('a[href="#/frases"]')).not.toBeNull();
@@ -86,7 +86,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('a entrada de frases atualiza os estados vazio, inválido, singular e plural', async () => {
     vi.useFakeTimers();
     tela = new StudyScreen('frases');
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     const area = raiz.querySelector('#textoEntrada');
     const continuar = raiz.querySelector('#btnContinuar');
@@ -117,7 +117,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
   test('o exemplo preenche inglês e a seleção de arquivo vazia não altera o texto', () => {
     tela = new StudyScreen('palavras');
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const area = raiz.querySelector('#textoEntrada');
 
     raiz.querySelector('#arquivoTexto').dispatchEvent(new Event('change'));
@@ -132,7 +132,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('a configuração mantém quantidade válida e limita valores de pausa', () => {
     tela = new StudyScreen('palavras', { itens: ['one', 'two'] });
     tela.config.quantidade = 1;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     const quantidade = raiz.querySelector('#cfgQuantidade');
     expect(quantidade.value).toBe('1');
@@ -197,7 +197,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
     tela = new StudyScreen('palavras', { itens: ['apple'], idioma: 'en-US' });
     tela.config.embaralhar = false;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -213,7 +213,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     settings.set('audioAutomatico', false);
     tela = new StudyScreen('palavras', { itens: ['short'] });
     tela.config.embaralhar = false;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -246,7 +246,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela.encerrarSessao();
     tela.atualizarRevisao();
 
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
     const indiceInicial = tela.sessao.indice;
@@ -268,8 +268,8 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
     raiz.querySelector('input[name="pdfItens"][value="vistos"]').click();
     clicar('#btnExportar');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
-    expect(mocks.exportarPdfComBotao.mock.calls[0][1].itens).toEqual(['A primeira frase.']);
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
+    expect(mocks.exportPdfFromButton.mock.calls[0][1].itens).toEqual(['A primeira frase.']);
     // Criar e Incrementar Caderno usam todos os itens, mesmo com outra seleção na exportação.
     expect(mocks.materialCaderno().itens).toEqual(['A primeira frase.', 'A segunda frase.']);
   });
@@ -279,7 +279,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     vi.spyOn(speaker, 'falar').mockResolvedValue(true);
     tela = new StudyScreen('frases', { itens: ['A sentence.'], escutaAtiva: true });
     tela.config.embaralhar = false;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
     await tela.ouvirFraseAtiva();
@@ -303,7 +303,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       escutaAtiva: true,
     });
     tela.config.embaralhar = false;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const shadowing = raiz.querySelector('#cfgShadowing');
     expect(shadowing).not.toBeNull();
     shadowing.click();
@@ -327,7 +327,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('escuta ativa informa falha de áudio e erro do navegador sem travar o botão', async () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     tela = new StudyScreen('frases', { itens: ['Hello.'], escutaAtiva: true });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.ouvirFraseAtiva();
 
     tela.sessao = { itemAtual: 'Hello.' };
@@ -355,7 +355,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
   test('o modo palavras inclui termos comuns quando a pessoa os fornece explicitamente', () => {
     tela = new StudyScreen('palavras', { idioma: 'en-US' });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     expect(raiz.querySelector('label[for="textoEntrada"]').textContent).toContain(
       'palavras soltas'
@@ -366,7 +366,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('texto → configuração → estudo → resultado sem persistir progresso', async () => {
     vi.useFakeTimers();
     tela = new StudyScreen('palavras');
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     const area = raiz.querySelector('#textoEntrada');
     area.value = 'casa carro casa sol';
@@ -418,7 +418,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     settings.set('audioAutomatico', false);
     tela = new StudyScreen('palavras', { itens: ['apple'] });
     tela.config.quantidade = 1;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
 
     expect(raiz.querySelector('#avisoAlteracoesEstudo').hidden).toBe(false);
@@ -433,7 +433,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela = new StudyScreen('frases', { itens: ['I like tea.'] });
     tela.modoDitado = true;
     tela.config.quantidade = 1;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -454,7 +454,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('quiz usa significados do arquivo e só avança após a resposta', async () => {
     vi.useFakeTimers();
     settings.set('audioAutomatico', false);
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'palavras',
       itens: ['apple', 'bridge', 'car'],
       significados: ['maçã', 'ponte', 'carro'],
@@ -463,7 +463,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.modoQuiz = true;
     tela.config.quantidade = 1;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -479,7 +479,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('quiz também permite partir do significado e escolher a palavra', async () => {
     vi.useFakeTimers();
     settings.set('audioAutomatico', false);
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'palavras',
       itens: ['apple', 'bridge', 'car'],
       significados: ['maçã', 'ponte', 'carro'],
@@ -488,7 +488,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.modoQuiz = true;
     tela.config.quantidade = 1;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     raiz.querySelector('input[name="cfgDirecaoQuiz"][value="significado-palavra"]').click();
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
@@ -501,19 +501,19 @@ describe('Estudo de palavras (fluxo completo)', () => {
   });
 
   test('itens vindos de um PDF pulam direto para a configuração', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'frases',
       titulo: 'Do PDF',
       itens: ['Bom dia', 'Boa noite'],
     });
     tela = new StudyScreen('frases', { itens: material.itens, material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     expect(raiz.querySelector('#btnIniciar')).not.toBeNull();
     expect(raiz.textContent).toContain('Do PDF');
   });
 
   test('restaura preferências do material ao configurar um estudo de frases', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'frases',
       itens: ['Good morning.'],
       preferenciasEstudo: {
@@ -525,7 +525,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       },
     });
     tela = new StudyScreen('frases', { itens: material.itens, material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     expect(tela.escutaAtiva).toBe(true);
     expect(tela.shadowingEscuta).toBe(true);
@@ -540,21 +540,21 @@ describe('Estudo de palavras (fluxo completo)', () => {
   });
 
   test('material sem revisão não mostra o selo de agenda', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'frases',
       titulo: 'Sem agenda',
       itens: ['Good morning.'],
       revisao: null,
     });
     tela = new StudyScreen('frases', { itens: material.itens, material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     expect(raiz.querySelector('.cartao--info .selo')).toBeNull();
   });
 
   test('concluir revisão avança a agenda uma vez e gera o PDF com o novo prazo', async () => {
     vi.useFakeTimers();
     settings.set('audioAutomatico', false);
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'palavras',
       titulo: 'Revisão',
       itens: ['apple'],
@@ -567,7 +567,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     tela = new StudyScreen('palavras', { itens: material.itens, material });
     tela.config.embaralhar = false;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(2000);
 
@@ -576,12 +576,12 @@ describe('Estudo de palavras (fluxo completo)', () => {
     tela.atualizarRevisao();
     expect(tela.material.revisao.etapa).toBe(1);
 
-    mocks.exportarPdfComBotao.mockResolvedValueOnce({
+    mocks.exportPdfFromButton.mockResolvedValueOnce({
       pacote: { ...material, titulo: 'PDF atualizado' },
     });
     clicar('#btnExportar');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
-    expect(mocks.exportarPdfComBotao.mock.calls[0][1]).toMatchObject({
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
+    expect(mocks.exportPdfFromButton.mock.calls[0][1]).toMatchObject({
       id: material.id,
       revisao: { etapa: 1, intervaloDias: 3, historico: [expect.any(String)] },
     });
@@ -593,7 +593,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     settings.set('audioAutomatico', false);
     tela = new StudyScreen('palavras', { itens: ['apple'] });
     tela.config.embaralhar = false;
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
     clicar('#btnEncerrar');
@@ -606,21 +606,21 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
     raiz.querySelector('#pdfIncluirFavoritos').click();
     clicar('#btnExportar');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
-    expect(mocks.exportarPdfComBotao.mock.calls[0][1]).toMatchObject({
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
+    expect(mocks.exportPdfFromButton.mock.calls[0][1]).toMatchObject({
       favoritos: [true],
       incluirFavoritos: true,
     });
   });
 
   test('marcação de frase difícil no leitor é incluída no pacote PDF', async () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'The first sentence. The second sentence.',
     });
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     clicar('#btnMarcarTrecho');
     expect(tela.marcacoesTexto).toEqual(new Set([0]));
@@ -628,8 +628,8 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(raiz.querySelector('#btnMarcarTrecho').getAttribute('aria-pressed')).toBe('true');
 
     clicar('#btnExportarTexto');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
-    expect(mocks.exportarPdfComBotao.mock.calls[0][1].marcacoesTexto).toEqual([0]);
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
+    expect(mocks.exportPdfFromButton.mock.calls[0][1].marcacoesTexto).toEqual([0]);
   });
 
   test('restaura preferências de leitura do texto e inclui as alterações no PDF', async () => {
@@ -640,14 +640,14 @@ describe('Estudo de palavras (fluxo completo)', () => {
       pausaEntreFrasesMs: 2500,
       repetirFrase: true,
     };
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'The first sentence.',
       preferenciasEstudo,
     });
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     expect(tela.modoShadowing).toBe(true);
     expect(tela.velocidade).toBe(1.2);
@@ -657,14 +657,14 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(raiz.querySelector('#leitorShadowing').checked).toBe(true);
 
     clicar('#btnExportarTexto');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
-    expect(mocks.exportarPdfComBotao.mock.calls[0][1].preferenciasEstudo).toEqual(
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
+    expect(mocks.exportPdfFromButton.mock.calls[0][1].preferenciasEstudo).toEqual(
       preferenciasEstudo
     );
   });
 
   test('exibe traduções alinhadas e reproduz cada par no idioma de destino', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       idiomaDestino: 'es-ES',
@@ -673,7 +673,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     const falar = vi.spyOn(speaker, 'falar').mockResolvedValue(true);
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     expect(raiz.querySelectorAll('[data-traducao-trecho]')).toHaveLength(2);
     expect(raiz.querySelectorAll('[data-traducao-trecho]')[0].textContent).toContain(
@@ -688,14 +688,14 @@ describe('Estudo de palavras (fluxo completo)', () => {
   });
 
   test('repete a seleção original mesmo quando ela atravessa traduções alinhadas', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'The first sentence. The second sentence.',
       traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
     });
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const trechos = raiz.querySelectorAll('[data-trecho]');
     const range = document.createRange();
     range.setStart(trechos[0].firstChild, 4);
@@ -717,7 +717,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
   test('avisa que alterações no texto precisam ser exportadas antes de sair', () => {
     tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     const area = raiz.querySelector('#textoConteudo');
     area.value = 'A sentence to study.';
@@ -730,13 +730,13 @@ describe('Estudo de palavras (fluxo completo)', () => {
   });
 
   test('escada de velocidade aceita uma velocidade independente por etapa', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'The first sentence.',
     });
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     vi.spyOn(speaker, 'desbloquear').mockImplementation(() => {});
     const tocarEscada = vi.spyOn(tela.leitor, 'tocarEscada').mockResolvedValue();
 
@@ -750,13 +750,13 @@ describe('Estudo de palavras (fluxo completo)', () => {
   });
 
   test('cloze escolhe uma palavra da frase atual, oculta o original e valida a resposta', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'The apple fell from the tree.',
     });
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     vi.spyOn(Math, 'random').mockReturnValue(0);
 
     clicar('#btnClozeFrase');
@@ -774,14 +774,14 @@ describe('Estudo de palavras (fluxo completo)', () => {
   });
 
   test('palavras capturadas no leitor levam a frase de origem para o estudo', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       titulo: 'Texto de teste',
       idioma: 'en-US',
       texto: 'An apple fell to the ground.',
     });
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     const trecho = raiz.querySelector('.leitor__trecho').firstChild;
     const range = document.createRange();
@@ -809,13 +809,13 @@ describe('Estudo de palavras (fluxo completo)', () => {
   });
 
   test('expressões selecionadas também são capturadas como um único item', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'An apple fell to the ground.',
     });
     tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     const trecho = raiz.querySelector('.leitor__trecho').firstChild;
     const range = document.createRange();
@@ -839,7 +839,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       itens: ['apple'],
       contextos: ['An apple fell to the ground.'],
     });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
 
@@ -853,7 +853,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     vi.useFakeTimers();
     const malicioso = '<img src=x onerror="window.invadido=true">';
     tela = new StudyScreen('frases', { itens: [malicioso] });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     raiz.querySelector('#cfgAudio').click();
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
@@ -869,7 +869,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
   test('atalhos de teclado controlam o estudo', async () => {
     vi.useFakeTimers();
     tela = new StudyScreen('palavras', { itens: ['um', 'dois', 'três'] });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     raiz.querySelector('#cfgAudio').click();
     raiz.querySelector('#cfgEmbaralhar').click();
     clicar('#btnIniciar');
@@ -907,7 +907,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       contextos: ['Um contexto para a primeira.', ''],
       escutaAtiva: true,
     });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     tela.config.embaralhar = false;
     clicar('#btnIniciar');
     await vi.advanceTimersByTimeAsync(0);
@@ -940,8 +940,8 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(tela.itensMarcadosEscuta('entendi')).toEqual(['A segunda frase.']);
     raiz.querySelector('#pdfTitulo').value = '';
     clicar('#btnExportar');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
-    expect(mocks.exportarPdfComBotao.mock.calls[0][1]).toMatchObject({
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
+    expect(mocks.exportPdfFromButton.mock.calls[0][1]).toMatchObject({
       titulo: 'Frases estudadas',
       itens: ['A primeira frase.'],
       contextos: ['Um contexto para a primeira.'],
@@ -949,29 +949,29 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
     raiz.querySelector('input[name="pdfItens"][value="entendi"]').click();
     clicar('#btnExportar');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledTimes(2));
-    expect(mocks.exportarPdfComBotao.mock.calls[1][1].itens).toEqual(['A segunda frase.']);
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledTimes(2));
+    expect(mocks.exportPdfFromButton.mock.calls[1][1].itens).toEqual(['A segunda frase.']);
 
     raiz.querySelector('input[name="pdfItens"][value="todos"]').click();
     clicar('#btnExportar');
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledTimes(3));
-    expect(mocks.exportarPdfComBotao.mock.calls[2][1].itens).toEqual([
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledTimes(3));
+    expect(mocks.exportPdfFromButton.mock.calls[2][1].itens).toEqual([
       'A primeira frase.',
       'A segunda frase.',
     ]);
 
     // O EPUB usa os mesmos dados de exportação do PDF.
     clicar('#btnExportarEpub');
-    await vi.waitFor(() => expect(mocks.exportarEpubComBotao).toHaveBeenCalledOnce());
-    const [botaoEpub, dadosEpub, opcoesEpub] = mocks.exportarEpubComBotao.mock.calls[0];
+    await vi.waitFor(() => expect(mocks.exportEpubFromButton).toHaveBeenCalledOnce());
+    const [botaoEpub, dadosEpub, opcoesEpub] = mocks.exportEpubFromButton.mock.calls[0];
     expect(botaoEpub.id).toBe('btnExportarEpub');
-    expect(dadosEpub).toEqual(mocks.exportarPdfComBotao.mock.calls[2][1]);
+    expect(dadosEpub).toEqual(mocks.exportPdfFromButton.mock.calls[2][1]);
     expect(opcoesEpub.conhecidas).toBeInstanceOf(Map);
 
     // O kit EPUB + MP3 também recebe os mesmos dados.
     clicar('#btnKitEpub');
-    expect(mocks.abrirKitEpub).toHaveBeenCalledOnce();
-    const [dadosKit, opcoesKit] = mocks.abrirKitEpub.mock.calls[0];
+    expect(mocks.openEpubKit).toHaveBeenCalledOnce();
+    const [dadosKit, opcoesKit] = mocks.openEpubKit.mock.calls[0];
     expect(dadosKit).toEqual(dadosEpub);
     expect(opcoesKit.conhecidas).toBeInstanceOf(Map);
     opcoesKit.aoGerarEpub(null);
@@ -983,7 +983,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
 describe('Revisar arquivo', () => {
   test('a tela de revisão começa vazia', () => {
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     expect(raiz.textContent).toContain('PDFs com texto selecionável');
     expect(raiz.textContent).toContain(
       'PDFs digitalizados sem texto selecionável não são suportados'

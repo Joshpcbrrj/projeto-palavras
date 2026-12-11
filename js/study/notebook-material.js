@@ -15,15 +15,15 @@
  * é alterado (cada operação devolve um Caderno novo, para download).
  */
 
-import { IDIOMAS, IDIOMAS_BASE, idiomaBase, variantesDoIdioma } from '../config.js';
-import { traduzir } from '../services/i18n.js';
-import { ErroCaderno, MENSAGENS_CADERNO, criarNovoCaderno, incrementarSessao } from './notebook.js';
-import { nomeIdiomaCaderno } from './notebook-content.js';
+import { LANGUAGES, BASE_LANGUAGES, baseLanguage, languageVariants } from '../config.js';
+import { translate } from '../services/i18n.js';
+import { NotebookError, NOTEBOOK_MESSAGES, createNotebook, appendLesson } from './notebook.js';
+import { notebookLanguageName } from './notebook-content.js';
 import {
-  EVENTOS_ESTUDO,
-  avisoRevisoesPendentes,
-  revisoesPendentes,
-  statusCaderno,
+  STUDY_EVENTS,
+  pendingReviewsNotice,
+  pendingReviews,
+  notebookStatus,
 } from './notebook-study.js';
 
 /** Origem dos materiais no formato atual (a mesma de `ORIGENS.PACOTE` do importador). */
@@ -35,8 +35,8 @@ const ORIGEM_PACOTE = 'pacote';
  * @param {string} variante idioma do material
  * @returns {string[]} lista vazia quando não há o que escolher
  */
-export function variantesEscolhiveis(variante) {
-  const opcoes = variantesDoIdioma(idiomaBase(variante));
+export function selectableVariants(variante) {
+  const opcoes = languageVariants(baseLanguage(variante));
   return opcoes.length > 1 ? opcoes : [];
 }
 
@@ -44,10 +44,10 @@ export function variantesEscolhiveis(variante) {
  * Variante final da lição: a escolhida pela pessoa vale mais que a do material, desde que
  * seja do mesmo idioma-base; sem escolha válida, a do material.
  */
-export function varianteDaLicao(material, escolhida) {
-  const doMaterial = IDIOMAS[material?.idioma] ? material.idioma : null;
-  if (escolhida && IDIOMAS[escolhida]) {
-    if (!doMaterial || idiomaBase(escolhida) === idiomaBase(doMaterial)) return escolhida;
+export function lessonVariant(material, escolhida) {
+  const doMaterial = LANGUAGES[material?.idioma] ? material.idioma : null;
+  if (escolhida && LANGUAGES[escolhida]) {
+    if (!doMaterial || baseLanguage(escolhida) === baseLanguage(doMaterial)) return escolhida;
   }
   return doMaterial;
 }
@@ -57,8 +57,8 @@ export function varianteDaLicao(material, escolhida) {
  * variante final em `idioma` e `idiomaOrigem`. O progresso por item vai junto; a revisão do
  * material avulso não, porque a revisão do Caderno fica na lição.
  */
-export function licaoDoMaterial(material, { variante } = {}) {
-  const idioma = varianteDaLicao(material, variante);
+export function lessonFromMaterial(material, { variante } = {}) {
+  const idioma = lessonVariant(material, variante);
   return {
     titulo: material.titulo,
     conteudo: { ...material, idioma, idiomaOrigem: idioma, revisao: null },
@@ -66,7 +66,7 @@ export function licaoDoMaterial(material, { variante } = {}) {
 }
 
 /** Material avulso no formato atual, que pode virar Caderno (P5b). */
-export const materialConvertivel = (material) =>
+export const isConvertibleMaterial = (material) =>
   Boolean(material) && material.origem === ORIGEM_PACOTE && material.formato !== 'caderno';
 
 /**
@@ -76,12 +76,12 @@ export const materialConvertivel = (material) =>
  * @param {{titulo?: string, criador?: string, variante?: string, hoje?: Date}} [opcoes]
  * @throws {ErroCaderno}
  */
-export function criarCadernoDoMaterial(material, { titulo, criador, variante, hoje } = {}) {
-  const licao = licaoDoMaterial(material, { variante });
-  return criarNovoCaderno(
+export function createNotebookFromMaterial(material, { titulo, criador, variante, hoje } = {}) {
+  const licao = lessonFromMaterial(material, { variante });
+  return createNotebook(
     {
       titulo: titulo?.trim() || material.titulo,
-      idioma: idiomaBase(licao.conteudo.idioma),
+      idioma: baseLanguage(licao.conteudo.idioma),
       ...(criador?.trim() ? { criador } : {}),
     },
     licao,
@@ -94,11 +94,11 @@ export function criarCadernoDoMaterial(material, { titulo, criador, variante, ho
  * Material de formato antigo, texto simples ou Caderno é recusado.
  * @throws {ErroCaderno}
  */
-export function converterEmCaderno(material, opcoes = {}) {
-  if (!materialConvertivel(material)) {
-    throw new ErroCaderno(MENSAGENS_MATERIAL.naoConvertivel, 'naoConvertivel');
+export function convertToNotebook(material, opcoes = {}) {
+  if (!isConvertibleMaterial(material)) {
+    throw new NotebookError(MATERIAL_MESSAGES.naoConvertivel, 'naoConvertivel');
   }
-  return criarCadernoDoMaterial(material, opcoes);
+  return createNotebookFromMaterial(material, opcoes);
 }
 
 /**
@@ -107,19 +107,19 @@ export function converterEmCaderno(material, opcoes = {}) {
  * (`incrementarSessao`). Material de outro idioma-base: `ErroCaderno` `outroIdioma`.
  * @throws {ErroCaderno}
  */
-export function incrementarComMaterial(caderno, material, { variante, hoje } = {}) {
-  return incrementarSessao(caderno, licaoDoMaterial(material, { variante }), hoje ? { hoje } : {});
+export function appendLessonFromMaterial(caderno, material, { variante, hoje } = {}) {
+  return appendLesson(caderno, lessonFromMaterial(material, { variante }), hoje ? { hoje } : {});
 }
 
 /** Textos deste módulo (traduzidos pela tela). */
-export const MENSAGENS_MATERIAL = Object.freeze({
+export const MATERIAL_MESSAGES = Object.freeze({
   naoConvertivel:
     'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.',
 });
 
 /** Nome do idioma-base dentro de uma frase: minúsculo nos idiomas que escrevem assim. */
 function nomeNaFrase(base, idiomaInterface) {
-  const nome = traduzir(IDIOMAS_BASE[base].nome, idiomaInterface);
+  const nome = translate(BASE_LANGUAGES[base].nome, idiomaInterface);
   return idiomaInterface.startsWith('en') ? nome : nome.toLocaleLowerCase(idiomaInterface);
 }
 
@@ -127,13 +127,13 @@ function nomeNaFrase(base, idiomaInterface) {
  * Mensagem de um erro do Caderno no idioma da interface. O `outroIdioma` é montado com os
  * nomes dos idiomas ("Este material está em espanhol; este Caderno é de inglês. …").
  */
-export function mensagemErroCaderno(erro, idiomaInterface) {
+export function notebookErrorMessage(erro, idiomaInterface) {
   if (erro?.motivo === 'outroIdioma' && erro.valores) {
-    return traduzir(MENSAGENS_CADERNO.outroIdioma, idiomaInterface)
+    return translate(NOTEBOOK_MESSAGES.outroIdioma, idiomaInterface)
       .replace('{material}', nomeNaFrase(erro.valores.material, idiomaInterface))
       .replace('{caderno}', nomeNaFrase(erro.valores.caderno, idiomaInterface));
   }
-  return traduzir(erro?.message || '', idiomaInterface);
+  return translate(erro?.message || '', idiomaInterface);
 }
 
 /**
@@ -142,15 +142,15 @@ export function mensagemErroCaderno(erro, idiomaInterface) {
  * editada…", com `evento: EVENTOS_ESTUDO.licaoEditada`, Prompt 13). O mesmo `evento` vai
  * para o PDF e o EPUB, que mostram o aviso no painel de estudo.
  */
-export function situacaoNovaVersao(
+export function newVersionState(
   caderno,
-  { hoje = new Date(), evento = EVENTOS_ESTUDO.licaoNova } = {}
+  { hoje = new Date(), evento = STUDY_EVENTS.licaoNova } = {}
 ) {
   return {
     evento,
-    pendentes: revisoesPendentes(caderno, { hoje }),
-    aviso: avisoRevisoesPendentes(caderno, evento, { hoje }),
-    status: statusCaderno(caderno, { hoje }),
+    pendentes: pendingReviews(caderno, { hoje }),
+    aviso: pendingReviewsNotice(caderno, evento, { hoje }),
+    status: notebookStatus(caderno, { hoje }),
   };
 }
 
@@ -159,7 +159,7 @@ export function situacaoNovaVersao(
  * @returns {{id: string, numero: number, titulo: string, modo: string, dataCriacao: string,
  *   dataRevisao: string, idioma: string, nomeIdioma: string}[]}
  */
-export function licoesDoCaderno(caderno, idiomaInterface) {
+export function notebookLessons(caderno, idiomaInterface) {
   return caderno.sessoes.map((sessao, i) => ({
     id: sessao.id,
     numero: i + 1,
@@ -168,6 +168,6 @@ export function licoesDoCaderno(caderno, idiomaInterface) {
     titulo: sessao.titulo,
     modo: sessao.modo,
     idioma: sessao.conteudo.idioma,
-    nomeIdioma: nomeIdiomaCaderno(sessao.conteudo.idioma, idiomaInterface),
+    nomeIdioma: notebookLanguageName(sessao.conteudo.idioma, idiomaInterface),
   }));
 }

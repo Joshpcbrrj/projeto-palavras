@@ -1,12 +1,12 @@
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { TextScreen } from '../js/screens/TextScreen.js';
-import { criarRouter } from '../js/core/router.js';
-import { definirNavegador } from '../js/core/nav.js';
+import { createRouter } from '../js/core/router.js';
+import { setNavigator } from '../js/core/nav.js';
 import { settings } from '../js/services/settings.js';
-import { criarPacote } from '../js/pdf/format.js';
+import { createPackage } from '../js/pdf/format.js';
 import { toast } from '../js/ui/toast.js';
-import { ESTADOS_LEITOR } from '../js/audio/reader.js';
+import { READER_STATES } from '../js/audio/reader.js';
 import { speaker } from '../js/audio/index.js';
 
 let raiz;
@@ -21,7 +21,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('Ler e ouvir um texto', () => {
   test('editor mostra estatísticas e não persiste o rascunho', () => {
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const area = raiz.querySelector('#textoConteudo');
     area.value = 'Olá mundo. Tudo bem?';
     area.dispatchEvent(new Event('input'));
@@ -29,7 +29,7 @@ describe('Ler e ouvir um texto', () => {
     expect(localStorage.getItem('ap_rascunho_texto')).toBeNull();
 
     const nova = new TextScreen();
-    montarTela(nova, raiz);
+    mountScreen(nova, raiz);
     expect(raiz.querySelector('#textoConteudo').value).toBe('');
     tela.desmontar();
     nova.desmontar();
@@ -37,7 +37,7 @@ describe('Ler e ouvir um texto', () => {
 
   test('não abre o modo ouvir sem texto', () => {
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     raiz.querySelector('#abaEditar').click();
     raiz.querySelector('#abaOuvir').click();
     expect(raiz.querySelector('#leitorTexto')).toBeNull();
@@ -45,14 +45,14 @@ describe('Ler e ouvir um texto', () => {
   });
 
   test('material de um PDF abre direto no modo ouvir, com uma marcação por frase', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       titulo: 'Lisboa',
       idioma: 'en-US',
       texto: 'One. Two!\nThree?',
     });
     const tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const trechos = raiz.querySelectorAll('[data-trecho]');
     expect([...trechos].map((t) => t.textContent)).toEqual(['One.', 'Two!', 'Three?']);
     expect(raiz.querySelector('#leitorTexto').textContent).toBe('One. Two!\nThree?');
@@ -71,9 +71,9 @@ describe('Ler e ouvir um texto', () => {
 
   test('"Estudar as palavras" leva os itens do texto (sem as muito comuns) para os flashcards', () => {
     const navegar = vi.fn();
-    definirNavegador(navegar);
+    setNavigator(navegar);
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const area = raiz.querySelector('#textoConteudo');
     area.value = 'The cat and the dog.';
     area.dispatchEvent(new Event('input'));
@@ -94,7 +94,7 @@ describe('Ler e ouvir um texto', () => {
 
   test('abre arquivo de texto, preenche título e limpa todo o conteúdo editável', async () => {
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const arquivo = new File(['A short lesson.'], 'lesson.md', { type: 'text/markdown' });
     const entrada = raiz.querySelector('#textoArquivo');
     entrada.dispatchEvent(new Event('change'));
@@ -117,7 +117,7 @@ describe('Ler e ouvir um texto', () => {
 
   test('importa WebVTT local e extrai apenas as falas', async () => {
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const arquivo = new File(
       ['WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nA useful sentence.\n'],
       'lesson.vtt',
@@ -136,14 +136,14 @@ describe('Ler e ouvir um texto', () => {
   });
 
   test('conecta controles do leitor e ignora atalhos quando o foco está em um campo', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       titulo: 'Keyboard',
       idioma: 'en-US',
       texto: 'First sentence. Second sentence.',
     });
     const tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const acoes = ['alternar', 'reiniciar', 'anterior', 'proximo', 'parar', 'tocar'].map((nome) =>
       vi.spyOn(tela.leitor, nome).mockImplementation(() => {})
     );
@@ -175,7 +175,7 @@ describe('Ler e ouvir um texto', () => {
     const tela = new TextScreen();
     tela.texto = 'First sentence. Second sentence.';
     tela.modo = 'ouvir';
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     const alternadorShadowing = raiz.querySelector('#leitorShadowing');
     const botaoRevelar = raiz.querySelector('#btnRevelarTexto');
@@ -193,7 +193,7 @@ describe('Ler e ouvir um texto', () => {
     expect(botaoRevelar.textContent).toBe('Ocultar texto');
 
     raiz.querySelector('#leitorTexto').scrollTo = vi.fn();
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 1, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.TOCANDO, indice: 1, total: 2 });
     expect(texto.classList.contains('leitor__texto--oculto')).toBe(true);
     expect(botaoRevelar.textContent).toBe('Mostrar texto');
     tela.desmontar();
@@ -203,9 +203,9 @@ describe('Ler e ouvir um texto', () => {
     const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     const sucesso = vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
     const navegar = vi.fn();
-    definirNavegador(navegar);
+    setNavigator(navegar);
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     raiz.querySelector('#btnExportarTexto').click();
     raiz.querySelector('#btnExportarMp3').click();
@@ -224,7 +224,7 @@ describe('Ler e ouvir um texto', () => {
 
     tela.texto = 'A reading lesson.';
     tela.modo = 'ouvir';
-    tela.material = criarPacote({
+    tela.material = createPackage({
       tipo: 'texto',
       titulo: 'Review',
       idioma: 'en-US',
@@ -239,13 +239,13 @@ describe('Ler e ouvir um texto', () => {
   });
 
   test('captura apenas texto dentro de uma frase e não duplica expressões', async () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'Hello! Second sentence.',
     });
     const tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const spans = raiz.querySelectorAll('.leitor__trecho');
     const selecao = window.getSelection();
 
@@ -332,28 +332,28 @@ describe('Ler e ouvir um texto', () => {
 
   test('atualiza os estados, o progresso e os erros do leitor', () => {
     const erro = vi.spyOn(toast, 'erro').mockImplementation(() => {});
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'First sentence. Second sentence.',
     });
     const tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     raiz.querySelector('#leitorTexto').scrollTo = vi.fn();
 
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.TOCANDO, indice: 1, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.TOCANDO, indice: 1, total: 2 });
     expect(raiz.querySelector('#btnTocar').getAttribute('aria-label')).toBe('Pausar');
     expect(raiz.querySelector('#leitorBarra').style.width).toBe('50%');
     expect(raiz.querySelector('#leitorPosicao').textContent).toBe('Frase 2 de 2');
 
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.PAUSADO, indice: 0, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.PAUSADO, indice: 0, total: 2 });
     expect(raiz.querySelector('#leitorEstado').textContent).toBe('Pausado');
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.CONCLUIDO, indice: 1, total: 2 });
+    tela.aoMudarLeitor({ estado: READER_STATES.CONCLUIDO, indice: 1, total: 2 });
     expect(raiz.querySelector('#leitorBarra').style.width).toBe('100%');
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.ERRO, indice: 0, total: 0 });
+    tela.aoMudarLeitor({ estado: READER_STATES.ERRO, indice: 0, total: 0 });
     expect(raiz.querySelector('#leitorBarra').style.width).toBe('0px');
     expect(erro).toHaveBeenCalledOnce();
-    tela.aoMudarLeitor({ estado: ESTADOS_LEITOR.PARADO, indice: 0, total: 0 });
+    tela.aoMudarLeitor({ estado: READER_STATES.PARADO, indice: 0, total: 0 });
     expect(
       raiz.querySelector('[data-trecho="0"]').classList.contains('leitor__trecho--atual')
     ).toBe(false);
@@ -361,7 +361,7 @@ describe('Ler e ouvir um texto', () => {
   });
 
   test('mostra atribuição e guarda a tradução de um material reaberto', () => {
-    const material = criarPacote({
+    const material = createPackage({
       tipo: 'texto',
       titulo: 'Artigo',
       idioma: 'en-US',
@@ -375,7 +375,7 @@ describe('Ler e ouvir um texto', () => {
       },
     });
     const tela = new TextScreen({ material });
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
 
     expect(raiz.querySelector('.cartao__nota a').href).toBe('https://example.com/article');
     expect(tela.traducaoSalva).toEqual({
@@ -387,7 +387,7 @@ describe('Ler e ouvir um texto', () => {
 
   test('abre as opções de MP3 e kit quando existe texto para exportar', () => {
     const tela = new TextScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const area = raiz.querySelector('#textoConteudo');
     area.value = 'A sentence to read.';
     area.dispatchEvent(new Event('input'));
@@ -413,7 +413,7 @@ describe('roteador', () => {
         r.textContent = nome;
       },
     });
-    const router = criarRouter({
+    const router = createRouter({
       raiz,
       rotas: { '': criarTela('menu'), texto: criarTela('texto') },
     });
@@ -435,7 +435,7 @@ describe('roteador', () => {
     const montadas = [];
     raiz.scrollIntoView = vi.fn();
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    const router = criarRouter({
+    const router = createRouter({
       raiz,
       rotas: {
         '': () => ({
@@ -463,7 +463,7 @@ describe('roteador', () => {
       const montadas = [];
       raiz.scrollIntoView = vi.fn();
       vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-      const router = criarRouter({
+      const router = createRouter({
         raiz,
         rotas: { '': () => ({ montar: () => montadas.push('menu') }) },
       });

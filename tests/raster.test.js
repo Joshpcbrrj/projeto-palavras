@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { criarRasterizador } from '../js/pdf/raster.js';
+import { createRasterizer } from '../js/pdf/raster.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -31,12 +31,12 @@ function prepararCanvas({ contexto = true } = {}) {
 describe('rasterização de texto para PDF', () => {
   test('retorna null quando canvas 2D não está disponível', () => {
     prepararCanvas({ contexto: false });
-    expect(criarRasterizador()).toBeNull();
+    expect(createRasterizer()).toBeNull();
   });
 
   test('desenha texto latino com quebra de linha e estilos informados', () => {
     const { canvas, chamadas, ctx } = prepararCanvas();
-    const rasterizar = criarRasterizador();
+    const rasterizar = createRasterizer();
     const resultado = rasterizar('palavra longa\noutra linha', {
       tamanhoPt: 12,
       larguraMm: 15,
@@ -61,7 +61,7 @@ describe('rasterização de texto para PDF', () => {
 
   test('quebra idiomas sem espaços por caractere e aceita cores e altura padrão', () => {
     const { chamadas, ctx } = prepararCanvas();
-    const rasterizar = criarRasterizador();
+    const rasterizar = createRasterizer();
     rasterizar('日本語の文章', { larguraMm: 5 });
 
     expect(chamadas.length).toBeGreaterThan(1);

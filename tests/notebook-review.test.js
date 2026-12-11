@@ -2,13 +2,13 @@
  * Tela "Revisar arquivo": o Caderno aberto pelo JSON, pelo PDF ou pelo EPUB aparece numa
  * lista própria, separada dos materiais avulsos.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterFflate: async () => fflate,
+  getFflate: async () => fflate,
 }));
 
 // pdf.js de mentira: devolve só as propriedades do PDF, onde fica o JSON do Caderno (a
@@ -16,7 +16,7 @@ vi.mock('../js/epub/libs.js', async (importOriginal) => ({
 const pdfFalso = vi.hoisted(() => ({ keywords: '' }));
 vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterPdfJs: async () => ({
+  getPdfJs: async () => ({
     getDocument: () => ({
       promise: Promise.resolve({
         getMetadata: async () => ({ info: { Keywords: pdfFalso.keywords } }),
@@ -25,29 +25,28 @@ vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
   }),
 }));
 
-const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
-const { TIPOS } = await import('../js/config.js');
-const { MENSAGENS_CADERNO, criarNovoCaderno, incrementarSessao } =
-  await import('../js/study/notebook.js');
-const { copiaCompletaEpub, copiaCompletaPdf } = await import('./helpers/notebook-copy.js');
+const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
+const { TYPES } = await import('../js/config.js');
+const { NOTEBOOK_MESSAGES, createNotebook, appendLesson } = await import('../js/study/notebook.js');
+const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
 const { settings } = await import('../js/services/settings.js');
-const { gerarEpubCaderno } = await import('../js/epub/notebook.js');
-const { criarPacote } = await import('../js/pdf/format.js');
+const { generateNotebookEpub } = await import('../js/epub/notebook.js');
+const { createPackage } = await import('../js/pdf/format.js');
 const { toast } = await import('../js/ui/toast.js');
-const { IDIOMAS_INTERFACE } = await import('../js/config.js');
-const { aplicarIdiomaInterface, traduzir } = await import('../js/services/i18n.js');
-const { PALAVRA_ANTIGA } = await import('./helpers/lesson.js');
-const { STATUS_CADERNO } = await import('../js/study/notebook-study.js');
+const { UI_LANGUAGES } = await import('../js/config.js');
+const { applyUiLanguage, translate } = await import('../js/services/i18n.js');
+const { OLD_WORD } = await import('./helpers/lesson.js');
+const { NOTEBOOK_STATUS } = await import('../js/study/notebook-study.js');
 
 let raiz;
 
-const caderno = incrementarSessao(
-  criarNovoCaderno(
+const caderno = appendLesson(
+  createNotebook(
     { titulo: 'Inglês básico', idioma: 'en-US' },
-    { conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', itens: ['ticket', 'train'] } },
+    { conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', itens: ['ticket', 'train'] } },
     { hoje: new Date(2026, 11, 3) }
   ),
-  { conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Good morning.'] } },
+  { conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Good morning.'] } },
   { hoje: new Date(2026, 11, 4) }
 );
 const arquivoJson = (dados, nome = 'caderno.json') =>
@@ -65,14 +64,14 @@ const esperarLista = () =>
   });
 
 beforeEach(() => {
-  _limparMateriaisAbertos();
+  _clearOpenMaterials();
   vi.spyOn(toast, 'info').mockImplementation(() => {});
   vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
   vi.spyOn(toast, 'erro').mockImplementation(() => {});
   vi.spyOn(toast, 'aviso').mockImplementation(() => {});
   raiz = document.createElement('div');
   document.body.append(raiz);
-  montarTela(new ReviewScreen(), raiz);
+  mountScreen(new ReviewScreen(), raiz);
 });
 
 afterEach(() => {
@@ -82,7 +81,7 @@ afterEach(() => {
 
 describe('Cadernos abertos', () => {
   test('o JSON do Caderno aparece na lista de cadernos, não na de materiais', async () => {
-    const material = criarPacote({ tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] });
+    const material = createPackage({ tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] });
     escolher('#entradaArquivos', [arquivoJson(caderno), arquivoJson(material, 'm.json')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
     const texto = raiz.querySelector('#areaMateriais').textContent;
@@ -104,21 +103,21 @@ describe('Cadernos abertos', () => {
   });
 
   test('a área de EPUB reconhece o EPUB do Caderno', async () => {
-    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync });
+    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync });
     escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalled());
     expect(raiz.querySelector('#areaMateriais').textContent).toContain('Cadernos abertos (1)');
   });
 
   test('Caderno leve sozinho pede o JSON; com o JSON, deixa de aguardar', async () => {
-    const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync });
+    const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync });
     escolher('#entradaEpub', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() =>
-      expect(toast.aviso).toHaveBeenCalledWith(MENSAGENS_CADERNO.dependeDoJson)
+      expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependeDoJson)
     );
     const leve = raiz.querySelector('[data-caderno-leve]');
     expect(leve.textContent).toContain('Aguardando o JSON');
-    expect(leve.textContent).toContain(MENSAGENS_CADERNO.dependeDoJson);
+    expect(leve.textContent).toContain(NOTEBOOK_MESSAGES.dependeDoJson);
     expect(leve.textContent).toContain('leve.epub');
     expect(leve.textContent).toContain(caderno.id);
 
@@ -130,47 +129,47 @@ describe('Cadernos abertos', () => {
   });
 
   test('PDF com a cópia alterada aparece como cópia quebrada e pede o JSON', async () => {
-    const copia = await copiaCompletaPdf(caderno);
+    const copia = await fullPdfCopy(caderno);
     pdfFalso.keywords = copia.marcador.replace(/:([0-9a-f]{64}):/, `:${'0'.repeat(64)}:`);
     escolher('#entradaArquivos', [
       new File([new Uint8Array(8)], 'x.pdf', { type: 'application/pdf' }),
     ]);
     await vi.waitFor(() =>
-      expect(toast.aviso).toHaveBeenCalledWith(MENSAGENS_CADERNO.copiaQuebrada)
+      expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.copiaQuebrada)
     );
     expect(toast.erro).not.toHaveBeenCalled();
     const quebrado = raiz.querySelector('[data-caderno-quebrado]');
     expect(quebrado.textContent).toContain('Cópia do JSON quebrada');
-    expect(quebrado.textContent).toContain(MENSAGENS_CADERNO.copiaQuebrada);
+    expect(quebrado.textContent).toContain(NOTEBOOK_MESSAGES.copiaQuebrada);
     expect(quebrado.textContent).toContain(caderno.id);
   });
 
   test('Caderno de outra versão é recusado com mensagem', async () => {
     escolher('#entradaArquivos', [arquivoJson({ ...caderno, versao: 2 })]);
-    await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith(MENSAGENS_CADERNO.versao));
+    await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.versao));
     await esperarLista();
     expect(raiz.querySelector('.material--caderno')).toBeNull();
   });
 
   test('a lista mostra "lições" nos oito idiomas, sem a palavra antiga', async () => {
-    const umaLicao = criarNovoCaderno(
+    const umaLicao = createNotebook(
       { titulo: 'Outro', idioma: 'en-US' },
-      { conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Hi.'] } }
+      { conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Hi.'] } }
     );
     escolher('#entradaArquivos', [arquivoJson(caderno), arquivoJson(umaLicao, 'outro.json')]);
     await vi.waitFor(() => expect(raiz.querySelectorAll('.material--caderno')).toHaveLength(2));
     try {
-      for (const idioma of Object.keys(IDIOMAS_INTERFACE)) {
-        aplicarIdiomaInterface(idioma);
+      for (const idioma of Object.keys(UI_LANGUAGES)) {
+        applyUiLanguage(idioma);
         const texto = raiz.querySelector('#areaMateriais').textContent;
-        expect(texto, idioma).toContain(traduzir('2 lições', idioma));
-        expect(texto, idioma).toContain(traduzir('1 lição', idioma));
-        expect(texto, idioma).not.toMatch(PALAVRA_ANTIGA[idioma]);
+        expect(texto, idioma).toContain(translate('2 lições', idioma));
+        expect(texto, idioma).toContain(translate('1 lição', idioma));
+        expect(texto, idioma).not.toMatch(OLD_WORD[idioma]);
       }
-      expect(traduzir('2 lições', 'en-US')).toBe('2 lessons');
-      expect(traduzir('1 lição', 'it-IT')).toBe('1 lezione');
+      expect(translate('2 lições', 'en-US')).toBe('2 lessons');
+      expect(translate('1 lição', 'it-IT')).toBe('1 lezione');
     } finally {
-      aplicarIdiomaInterface('pt-BR');
+      applyUiLanguage('pt-BR');
     }
   });
 
@@ -190,14 +189,14 @@ describe('Cadernos abertos', () => {
       expect(texto).toContain('Hoje não tem nada para revisar');
       expect(texto).toContain('Sequência atual: 1 dia');
       expect(texto).toContain('Recorde: 2 dias');
-      expect(texto).toContain(STATUS_CADERNO.estudouSemPendentes);
+      expect(texto).toContain(NOTEBOOK_STATUS.estudouSemPendentes);
     });
 
     test('com uma revisão para hoje e a sequência ao vivo', async () => {
       const texto = await abrirEm(new Date(2026, 11, 5, 10));
       expect(texto).toContain('Hoje você precisa revisar 2 lições, 1 delas atrasada');
       expect(texto).toContain('Sequência atual: 2 dias');
-      expect(texto).toContain(STATUS_CADERNO.semEstudoComAtrasadas);
+      expect(texto).toContain(NOTEBOOK_STATUS.semEstudoComAtrasadas);
     });
 
     test('com atrasadas e a sequência zerada', async () => {
@@ -210,20 +209,20 @@ describe('Cadernos abertos', () => {
     test('o painel é traduzido nos oito idiomas', async () => {
       await abrirEm(new Date(2026, 11, 5, 10));
       try {
-        for (const idioma of Object.keys(IDIOMAS_INTERFACE)) {
-          aplicarIdiomaInterface(idioma);
+        for (const idioma of Object.keys(UI_LANGUAGES)) {
+          applyUiLanguage(idioma);
           const texto = raiz.querySelector('[data-painel-caderno]').textContent;
           for (const original of [
             'Hoje você precisa revisar 2 lições, 1 delas atrasada',
             'Sequência atual: 2 dias',
             'Recorde: 2 dias',
-            STATUS_CADERNO.semEstudoComAtrasadas,
+            NOTEBOOK_STATUS.semEstudoComAtrasadas,
           ]) {
-            expect(texto, idioma).toContain(traduzir(original, idioma));
+            expect(texto, idioma).toContain(translate(original, idioma));
           }
         }
       } finally {
-        aplicarIdiomaInterface('pt-BR');
+        applyUiLanguage('pt-BR');
       }
     });
   });
@@ -288,7 +287,7 @@ describe('Cadernos abertos', () => {
     });
 
     test('depois de abrir o PDF', async () => {
-      pdfFalso.keywords = (await copiaCompletaPdf(caderno)).marcador;
+      pdfFalso.keywords = (await fullPdfCopy(caderno)).marcador;
       escolher('#entradaArquivos', [
         new File([new Uint8Array(8)], 'c.pdf', { type: 'application/pdf' }),
       ]);
@@ -297,8 +296,8 @@ describe('Cadernos abertos', () => {
     });
 
     test('depois de abrir o EPUB', async () => {
-      const copia = await copiaCompletaEpub(caderno);
-      const { bytes } = gerarEpubCaderno(caderno, { zipSync: fflate.zipSync, copia });
+      const copia = await fullEpubCopy(caderno);
+      const { bytes } = generateNotebookEpub(caderno, { zipSync: fflate.zipSync, copia });
       escolher('#entradaEpub', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
       await esperarCalendario();
       conferir();
@@ -310,7 +309,7 @@ describe('Cadernos abertos', () => {
       raiz.remove();
       raiz = document.createElement('div');
       document.body.append(raiz);
-      montarTela(new ReviewScreen(), raiz);
+      mountScreen(new ReviewScreen(), raiz);
       conferir();
     });
 
@@ -319,17 +318,17 @@ describe('Cadernos abertos', () => {
       await esperarCalendario();
       try {
         settings.set('idiomaInterface', 'fr-FR');
-        aplicarIdiomaInterface('fr-FR');
+        applyUiLanguage('fr-FR');
         expect(calendario().textContent).toContain("Calendrier d'étude");
         expect(calendario().querySelector('th').textContent).toMatch(/^lun/);
         expect(calendario().textContent).toContain('Prochaine révision');
         settings.set('idiomaInterface', 'ja-JP');
-        aplicarIdiomaInterface('ja-JP');
+        applyUiLanguage('ja-JP');
         expect(calendario().textContent).toContain('学習カレンダー');
         expect(calendario().querySelector('th').textContent).toBe('日');
       } finally {
         settings.set('idiomaInterface', 'pt-BR');
-        aplicarIdiomaInterface('pt-BR');
+        applyUiLanguage('pt-BR');
       }
       expect(calendario().textContent).toContain('Calendário de estudo');
     });

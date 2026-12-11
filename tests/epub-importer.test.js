@@ -5,23 +5,23 @@
 import { deflateSync, inflateSync, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, test, vi } from 'vitest';
 
-const { criarPacote, criarRevisao } = await import('../js/pdf/format.js');
-const { ErroImportacao, ORIGENS } = await import('../js/pdf/importer.js');
-const { gerarEpub } = await import('../js/epub/exporter.js');
+const { createPackage, createReview } = await import('../js/pdf/format.js');
+const { ImportError, ORIGINS } = await import('../js/pdf/importer.js');
+const { generateEpub } = await import('../js/epub/exporter.js');
 const {
-  ehArquivoEpub,
-  ehSoSumario,
-  extrairTextoCapitulo,
-  idiomaDoEpub,
-  interpretarEpub,
-  lerArquivoEpub,
-  resolverCaminho,
+  isEpubFile,
+  isTocOnly,
+  extractChapterText,
+  epubLanguage,
+  parseEpub,
+  readEpubFile,
+  resolvePath,
 } = await import('../js/epub/importer.js');
-const { ERRO_BIBLIOTECA_EPUB, obterFflate } = await import('../js/epub/libs.js');
+const { EPUB_LIBRARY_ERROR, getFflate } = await import('../js/epub/libs.js');
 const { CDN } = await import('../js/config.js');
 
-const abrir = (bytes, nome = 'material.epub') => interpretarEpub(bytes, nome, { unzipSync });
-const idaEVolta = (pacote) => abrir(gerarEpub(pacote, { zipSync }));
+const abrir = (bytes, nome = 'material.epub') => parseEpub(bytes, nome, { unzipSync });
+const idaEVolta = (pacote) => abrir(generateEpub(pacote, { zipSync }));
 
 /** Monta um EPUB "de fora do app" a partir de arquivos { caminho: texto }. */
 function epubExterno(arquivos, { comMimetype = true } = {}) {
@@ -57,7 +57,7 @@ const xhtml = (corpo) => `<?xml version="1.0" encoding="UTF-8"?>
 
 describe('EPUBs gerados pelo app: ida e volta com fidelidade total', () => {
   test('palavras com contexto, significado, nota, progresso, favoritos e tradução', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       titulo: 'Vocabulário — ação & coração',
       idioma: 'en-US',
@@ -75,23 +75,23 @@ describe('EPUBs gerados pelo app: ida e volta com fidelidade total', () => {
       favoritos: [true, false, true],
       incluirFavoritos: true,
       traducao: ['maçã', 'ingênuo', 'café'],
-      revisao: criarRevisao({ etapa: 2, revisarEm: '2026-12-10', historico: ['2026-12-03'] }),
+      revisao: createReview({ etapa: 2, revisarEm: '2026-12-10', historico: ['2026-12-03'] }),
       preferenciasEstudo: { modo: 'flashcards', velocidade: 0.9 },
     });
     expect(await idaEVolta(pacote)).toEqual({
       ...pacote,
       nomeArquivo: 'material.epub',
-      origem: ORIGENS.PACOTE,
+      origem: ORIGINS.PACOTE,
     });
   });
 
   test('frases na ordem original e com a data de revisão', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'frases',
       titulo: 'Frases',
       idioma: 'es-ES',
       itens: ['¿Dónde está la estación?', 'Muchas gracias.', 'Buenos días.'],
-      revisao: criarRevisao({ etapa: 1, revisarEm: '2027-01-15' }),
+      revisao: createReview({ etapa: 1, revisarEm: '2027-01-15' }),
     });
     const material = await idaEVolta(pacote);
     expect(material.itens).toEqual(pacote.itens);
@@ -102,7 +102,7 @@ describe('EPUBs gerados pelo app: ida e volta com fidelidade total', () => {
     const texto = Array.from({ length: 800 }, (_, i) => `第${i + 1}段。日本語の文章です。`).join(
       '\n\n'
     );
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'texto',
       titulo: '長い文章',
       idioma: 'ja-JP',
@@ -114,13 +114,13 @@ describe('EPUBs gerados pelo app: ida e volta com fidelidade total', () => {
       texto,
       marcacoesTexto: [0, 3],
       fonte: pacote.fonte,
-      origem: ORIGENS.PACOTE,
+      origem: ORIGINS.PACOTE,
     });
   });
 
   test('caracteres especiais voltam idênticos', async () => {
     const itens = ['<script>alert(1)</script>', 'A & B "C" \'D\'', '🎉 emoji', 'Привет'];
-    const pacote = criarPacote({ tipo: 'frases', titulo: '<T&>', idioma: 'ru-RU', itens });
+    const pacote = createPackage({ tipo: 'frases', titulo: '<T&>', idioma: 'ru-RU', itens });
     expect((await idaEVolta(pacote)).itens).toEqual(itens);
     expect((await idaEVolta(pacote)).titulo).toBe('<T&>');
   });
@@ -158,7 +158,7 @@ describe('EPUBs de outras fontes: texto dos capítulos', () => {
       titulo: 'Livro & Cia',
       idioma: 'en-US',
       idiomaOrigem: 'en-US',
-      origem: ORIGENS.TEXTO_LIVRE,
+      origem: ORIGINS.TEXTO_LIVRE,
       nomeArquivo: 'livro.epub',
     });
     expect(material.texto).toContain('Prólogo');
@@ -186,12 +186,12 @@ describe('EPUBs de outras fontes: texto dos capítulos', () => {
 
   test('extrairTextoCapitulo junta blocos com uma linha em branco no máximo', async () => {
     expect(
-      extrairTextoCapitulo(xhtml('<p>Um</p><p></p><p></p><div><p>Dois</p></div><hr/><p>Três</p>'))
+      extractChapterText(xhtml('<p>Um</p><p></p><p></p><div><p>Dois</p></div><hr/><p>Três</p>'))
     ).toBe('Um\n\nDois\n\nTrês');
   });
 
   test('capítulo sem body usa o documento inteiro', async () => {
-    expect(extrairTextoCapitulo('<?xml version="1.0"?><doc xmlns="urn:x"><p>Solto</p></doc>')).toBe(
+    expect(extractChapterText('<?xml version="1.0"?><doc xmlns="urn:x"><p>Solto</p></doc>')).toBe(
       'Solto'
     );
   });
@@ -289,18 +289,16 @@ describe('EPUBs de outras fontes: texto dos capítulos', () => {
   });
 
   test('ehSoSumario exige links e pouco texto fora deles', async () => {
-    expect(ehSoSumario(xhtml('<p>Sumário</p><p><a href="a.html">A</a></p>'))).toBe(true);
-    expect(ehSoSumario(xhtml('<p>Só texto, sem links.</p>'))).toBe(false);
-    expect(ehSoSumario(xhtml(`<p><a href="a.html">A</a></p><p>${'x'.repeat(201)}</p>`))).toBe(
-      false
-    );
+    expect(isTocOnly(xhtml('<p>Sumário</p><p><a href="a.html">A</a></p>'))).toBe(true);
+    expect(isTocOnly(xhtml('<p>Só texto, sem links.</p>'))).toBe(false);
+    expect(isTocOnly(xhtml(`<p><a href="a.html">A</a></p><p>${'x'.repeat(201)}</p>`))).toBe(false);
   });
 });
 
 describe('erros de leitura', () => {
   const esperarErro = async (bytes, mensagem) => {
     const erro = await abrir(bytes, 'livro.epub').catch((e) => e);
-    expect(erro).toBeInstanceOf(ErroImportacao);
+    expect(erro).toBeInstanceOf(ImportError);
     expect(erro.message).toBe(mensagem);
   };
 
@@ -349,12 +347,12 @@ describe('erros de leitura', () => {
 
 describe('lerArquivoEpub', () => {
   test('lê um File .epub com a biblioteca carregada sob demanda', async () => {
-    const pacote = criarPacote({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
-    const arquivo = new File([gerarEpub(pacote, { zipSync })], 'aula.epub', {
+    const pacote = createPackage({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
+    const arquivo = new File([generateEpub(pacote, { zipSync })], 'aula.epub', {
       type: 'application/epub+zip',
     });
     const carregarZip = vi.fn(async () => ({ unzipSync }));
-    const [material] = await lerArquivoEpub(arquivo, { carregarZip });
+    const [material] = await readEpubFile(arquivo, { carregarZip });
     expect(material).toMatchObject({ id: pacote.id, nomeArquivo: 'aula.epub' });
     expect(carregarZip).toHaveBeenCalledOnce();
   });
@@ -362,65 +360,65 @@ describe('lerArquivoEpub', () => {
   test('recusa arquivos que não são EPUB, sem carregar a biblioteca', async () => {
     const carregarZip = vi.fn();
     await expect(
-      lerArquivoEpub(new File(['%PDF'], 'aula.pdf', { type: 'application/pdf' }), { carregarZip })
+      readEpubFile(new File(['%PDF'], 'aula.pdf', { type: 'application/pdf' }), { carregarZip })
     ).rejects.toThrow(
       '"aula.pdf" não é um arquivo EPUB. Use a área de PDF e outros arquivos para este formato.'
     );
-    await expect(lerArquivoEpub(new File([''], ''), { carregarZip })).rejects.toThrow(
+    await expect(readEpubFile(new File([''], ''), { carregarZip })).rejects.toThrow(
       '"arquivo" não é um arquivo EPUB.'
     );
     expect(carregarZip).not.toHaveBeenCalled();
   });
 
   test('reconhece EPUB pela extensão ou pelo tipo', () => {
-    expect(ehArquivoEpub({ name: 'LIVRO.EPUB' })).toBe(true);
-    expect(ehArquivoEpub({ name: 'sem-extensao', type: 'application/epub+zip' })).toBe(true);
-    expect(ehArquivoEpub({ name: 'a.pdf', type: 'application/pdf' })).toBe(false);
-    expect(ehArquivoEpub(undefined)).toBe(false);
+    expect(isEpubFile({ name: 'LIVRO.EPUB' })).toBe(true);
+    expect(isEpubFile({ name: 'sem-extensao', type: 'application/epub+zip' })).toBe(true);
+    expect(isEpubFile({ name: 'a.pdf', type: 'application/pdf' })).toBe(false);
+    expect(isEpubFile(undefined)).toBe(false);
   });
 });
 
 describe('auxiliares', () => {
   test('idiomaDoEpub mapeia dc:language para os idiomas do app', () => {
-    expect(idiomaDoEpub('en-US')).toBe('en-US');
-    expect(idiomaDoEpub('EN-gb')).toBe('en-GB');
-    expect(idiomaDoEpub('fr')).toBe('fr-FR');
-    expect(idiomaDoEpub('pt_PT')).toBe('pt-PT');
-    expect(idiomaDoEpub('xx')).toBe('');
-    expect(idiomaDoEpub('')).toBe('');
-    expect(idiomaDoEpub(undefined)).toBe('');
+    expect(epubLanguage('en-US')).toBe('en-US');
+    expect(epubLanguage('EN-gb')).toBe('en-GB');
+    expect(epubLanguage('fr')).toBe('fr-FR');
+    expect(epubLanguage('pt_PT')).toBe('pt-PT');
+    expect(epubLanguage('xx')).toBe('');
+    expect(epubLanguage('')).toBe('');
+    expect(epubLanguage(undefined)).toBe('');
   });
 
   test('resolverCaminho resolve relativos, escapes e fragmentos', () => {
-    expect(resolverCaminho('OEBPS/content.opf', 'Text/a.xhtml')).toBe('OEBPS/Text/a.xhtml');
-    expect(resolverCaminho('OEBPS/content.opf', '../x.xhtml')).toBe('x.xhtml');
-    expect(resolverCaminho('OEBPS/content.opf', './a%20b.xhtml#cap')).toBe('OEBPS/a b.xhtml');
-    expect(resolverCaminho('content.opf', 'a%E0%A4%A.xhtml')).toBe('a%E0%A4%A.xhtml');
+    expect(resolvePath('OEBPS/content.opf', 'Text/a.xhtml')).toBe('OEBPS/Text/a.xhtml');
+    expect(resolvePath('OEBPS/content.opf', '../x.xhtml')).toBe('x.xhtml');
+    expect(resolvePath('OEBPS/content.opf', './a%20b.xhtml#cap')).toBe('OEBPS/a b.xhtml');
+    expect(resolvePath('content.opf', 'a%E0%A4%A.xhtml')).toBe('a%E0%A4%A.xhtml');
   });
 });
 
 describe('carregamento sob demanda do fflate', () => {
   test('rejeita módulo incompleto e falha de rede, e tenta de novo depois', async () => {
     const semUnzip = vi.fn(async () => ({ zipSync }));
-    await expect(obterFflate(semUnzip)).rejects.toThrow(ERRO_BIBLIOTECA_EPUB);
+    await expect(getFflate(semUnzip)).rejects.toThrow(EPUB_LIBRARY_ERROR);
     expect(semUnzip).toHaveBeenCalledWith(CDN.fflate);
     // A compactação da cópia do Caderno (P10) também é exigida.
     const semDeflate = vi.fn(async () => ({ zipSync, unzipSync }));
-    await expect(obterFflate(semDeflate)).rejects.toThrow(ERRO_BIBLIOTECA_EPUB);
+    await expect(getFflate(semDeflate)).rejects.toThrow(EPUB_LIBRARY_ERROR);
 
     const offline = vi.fn(async () => {
       throw new Error('offline');
     });
-    const erro = await obterFflate(offline).catch((e) => e);
-    expect(erro.message).toBe(ERRO_BIBLIOTECA_EPUB);
+    const erro = await getFflate(offline).catch((e) => e);
+    expect(erro.message).toBe(EPUB_LIBRARY_ERROR);
     expect(erro.cause.message).toBe('offline');
   });
 
   test('carrega uma vez e reaproveita o módulo', async () => {
     const modulo = { zipSync, unzipSync, deflateSync, inflateSync };
     const importar = vi.fn(async () => modulo);
-    await expect(obterFflate(importar)).resolves.toBe(modulo);
-    await expect(obterFflate(importar)).resolves.toBe(modulo);
+    await expect(getFflate(importar)).resolves.toBe(modulo);
+    await expect(getFflate(importar)).resolves.toBe(modulo);
     expect(importar).toHaveBeenCalledOnce();
   });
 });

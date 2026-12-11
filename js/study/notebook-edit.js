@@ -17,13 +17,13 @@
  * as datas de criação da lição não mudam. Funções puras: o Caderno recebido não muda.
  */
 
-import { IDIOMAS, TIPOS, idiomaBase } from '../config.js';
-import { dataISO } from '../core/utils.js';
-import { criarPacote } from '../pdf/format.js';
-import { dividirParaLeitura } from '../text/extract.js';
-import { ErroCaderno, MENSAGENS_CADERNO, registrarDiaEstudo, validarCaderno } from './notebook.js';
+import { LANGUAGES, TYPES, baseLanguage } from '../config.js';
+import { isoDate } from '../core/utils.js';
+import { createPackage } from '../pdf/format.js';
+import { splitForReading } from '../text/extract.js';
+import { NotebookError, NOTEBOOK_MESSAGES, recordStudyDay, validateNotebook } from './notebook.js';
 
-export const MENSAGENS_EDICAO = Object.freeze({
+export const EDIT_MESSAGES = Object.freeze({
   palavraRepetida: 'Essa palavra já está nesta lição.',
   fraseRepetida: 'Essa frase já está nesta lição.',
   licaoVazia: 'A lição precisa de pelo menos um item.',
@@ -35,8 +35,8 @@ export const MENSAGENS_EDICAO = Object.freeze({
 });
 
 const falhar = (chave, valores = null) => {
-  const mensagem = MENSAGENS_EDICAO[chave].replace('{n}', String(valores?.n));
-  throw new ErroCaderno(mensagem, chave, valores);
+  const mensagem = EDIT_MESSAGES[chave].replace('{n}', String(valores?.n));
+  throw new NotebookError(mensagem, chave, valores);
 };
 
 /**
@@ -44,14 +44,14 @@ const falhar = (chave, valores = null) => {
  * minúsculas e sem os espaços das pontas; acentos diferenciam. A forma Unicode é
  * normalizada (NFC), para "é" composto e decomposto contarem como o mesmo texto.
  */
-export const chaveItem = (texto) =>
+export const itemKey = (texto) =>
   String(texto ?? '')
     .normalize('NFC')
     .trim()
     .toLowerCase();
 
 /** Dois itens são o mesmo item (Decisão 19)? O Prompt 14 reutiliza esta comparação. */
-export const mesmoItem = (a, b) => chaveItem(a) === chaveItem(b);
+export const sameItem = (a, b) => itemKey(a) === itemKey(b);
 
 /**
  * Itens novos que já estão na lição ou que se repetem entre si, na ordem em que aparecem.
@@ -59,11 +59,11 @@ export const mesmoItem = (a, b) => chaveItem(a) === chaveItem(b);
  * @param {string[]} novos itens a acrescentar
  * @returns {string[]}
  */
-export function itensRepetidos(existentes, novos) {
-  const vistos = new Set(existentes.map(chaveItem));
+export function repeatedItems(existentes, novos) {
+  const vistos = new Set(existentes.map(itemKey));
   const repetidos = [];
   for (const item of novos) {
-    const chave = chaveItem(item);
+    const chave = itemKey(item);
     if (vistos.has(chave)) repetidos.push(item);
     vistos.add(chave);
   }
@@ -71,7 +71,7 @@ export function itensRepetidos(existentes, novos) {
 }
 
 /** Linhas não vazias de um texto (um item ou uma tradução por linha). */
-export const linhasPreenchidas = (texto) =>
+export const filledLines = (texto) =>
   String(texto ?? '')
     .split(/\r?\n/)
     .map((linha) => linha.trim())
@@ -89,16 +89,16 @@ function textoComParagrafos(texto, paragrafos) {
  * @param {object} conteudo pacote da lição de Texto
  * @param {string} paragrafos
  */
-export function trechosNovos(conteudo, paragrafos) {
-  const contar = (texto) => dividirParaLeitura(texto, { idioma: conteudo.idioma }).length;
+export function newPassages(conteudo, paragrafos) {
+  const contar = (texto) => splitForReading(texto, { idioma: conteudo.idioma }).length;
   return contar(textoComParagrafos(conteudo.texto, paragrafos)) - contar(conteudo.texto);
 }
 
 /** Variante final da lição: a escolhida, se for do idioma-base do Caderno. */
 function varianteEditada(atual, escolhida, base) {
   if (escolhida === undefined || escolhida === atual) return atual;
-  if (!IDIOMAS[escolhida] || idiomaBase(escolhida) !== base) {
-    throw new ErroCaderno(MENSAGENS_CADERNO.idiomaLicao, 'idiomaLicao');
+  if (!LANGUAGES[escolhida] || baseLanguage(escolhida) !== base) {
+    throw new NotebookError(NOTEBOOK_MESSAGES.idiomaLicao, 'idiomaLicao');
   }
   return escolhida;
 }
@@ -136,7 +136,7 @@ function editarItens(conteudo, { campos = [], remover = [], acrescentar = [] }) 
     if (!registros[indice]) falhar('item');
     for (const campo of CAMPOS_EDITAVEIS) {
       if (valores[campo] === undefined) continue;
-      if (campo === 'contexto' && conteudo.tipo !== TIPOS.PALAVRAS) falhar('modo');
+      if (campo === 'contexto' && conteudo.tipo !== TYPES.PALAVRAS) falhar('modo');
       registros[indice][campo] = String(valores[campo]).trim();
     }
   }
@@ -145,12 +145,12 @@ function editarItens(conteudo, { campos = [], remover = [], acrescentar = [] }) 
   const ficam = registros.filter((_, i) => !removidos.has(i));
 
   const novos = acrescentar.map((novo) => String(novo).trim()).filter(Boolean);
-  const repetidos = itensRepetidos(
+  const repetidos = repeatedItems(
     ficam.map((r) => r.item),
     novos
   );
   if (repetidos.length) {
-    falhar(conteudo.tipo === TIPOS.FRASES ? 'fraseRepetida' : 'palavraRepetida', { repetidos });
+    falhar(conteudo.tipo === TYPES.FRASES ? 'fraseRepetida' : 'palavraRepetida', { repetidos });
   }
   const todos = [...ficam, ...novos.map(registroNovo)];
   if (!todos.length) falhar('licaoVazia');
@@ -171,8 +171,8 @@ function editarItens(conteudo, { campos = [], remover = [], acrescentar = [] }) 
 function editarTexto(conteudo, { paragrafos, traducaoParagrafos }) {
   const texto = textoComParagrafos(conteudo.texto, paragrafos);
   if (texto === conteudo.texto || !conteudo.traducaoAlinhada) return { texto };
-  const total = trechosNovos(conteudo, paragrafos);
-  const traducoes = linhasPreenchidas(traducaoParagrafos);
+  const total = newPassages(conteudo, paragrafos);
+  const traducoes = filledLines(traducaoParagrafos);
   if (traducoes.length !== total) falhar('traducaoNovos', { n: total });
   return { texto, traducaoAlinhada: [...conteudo.traducaoAlinhada, ...traducoes] };
 }
@@ -193,18 +193,18 @@ function editarTexto(conteudo, { paragrafos, traducaoParagrafos }) {
  * @param {{hoje?: Date}} [opcoes]
  * @throws {ErroCaderno}
  */
-export function editarLicao(caderno, idLicao, edicao = {}, { hoje = new Date() } = {}) {
-  const atual = validarCaderno(caderno);
+export function editLesson(caderno, idLicao, edicao = {}, { hoje = new Date() } = {}) {
+  const atual = validateNotebook(caderno);
   const posicao = atual.sessoes.findIndex((sessao) => sessao.id === idLicao);
   if (posicao < 0) falhar('semLicao');
   const sessao = atual.sessoes[posicao];
   const { conteudo } = sessao;
-  const ehTexto = sessao.modo === TIPOS.TEXTO;
+  const ehTexto = sessao.modo === TYPES.TEXTO;
   const pedeItens = ['campos', 'remover', 'acrescentar'].some((c) => edicao[c]?.length);
   if ((ehTexto && pedeItens) || (!ehTexto && edicao.paragrafos?.trim())) falhar('modo');
 
   const idioma = varianteEditada(conteudo.idioma, edicao.variante, atual.idioma);
-  const novo = criarPacote({
+  const novo = createPackage({
     ...structuredClone(conteudo),
     idioma,
     idiomaOrigem: idioma,
@@ -217,8 +217,8 @@ export function editarLicao(caderno, idLicao, edicao = {}, { hoje = new Date() }
     i === posicao ? { ...sessao, conteudo: { ...novo, revisao: null } } : s
   );
   // Versão nova e dia de estudo; `registrarDiaEstudo` valida o Caderno inteiro.
-  return registrarDiaEstudo(
-    { ...atual, versaoConteudo: atual.versaoConteudo + 1, dataAtualizacao: dataISO(hoje), sessoes },
+  return recordStudyDay(
+    { ...atual, versaoConteudo: atual.versaoConteudo + 1, dataAtualizacao: isoDate(hoje), sessoes },
     { hoje }
   );
 }

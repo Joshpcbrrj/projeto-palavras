@@ -2,9 +2,9 @@
  * Detecção do idioma de textos de outras fontes (PDF, EPUB, TXT).
  */
 import { describe, expect, test } from 'vitest';
-import { combinarIdiomas, detectarIdioma } from '../js/text/language.js';
+import { combineLanguages, detectLanguage } from '../js/text/language.js';
 
-export const AMOSTRAS = {
+export const SAMPLES = {
   'pt-BR':
     'O jovem saiu da casa paterna aos vinte anos, quando se sentiu capaz de enfrentar o mundo. Ele não tinha dinheiro, mas tinha coragem e um cavalo velho. Na estrada, encontrou muitos perigos e também alguns amigos que nunca mais esqueceu.',
   'en-US':
@@ -20,53 +20,53 @@ export const AMOSTRAS = {
 };
 
 describe('detectarIdioma', () => {
-  test.each(Object.entries(AMOSTRAS))('reconhece %s pelo vocabulário', (idioma, texto) => {
-    expect(detectarIdioma(texto)).toBe(idioma);
+  test.each(Object.entries(SAMPLES))('reconhece %s pelo vocabulário', (idioma, texto) => {
+    expect(detectLanguage(texto)).toBe(idioma);
   });
 
   test('reconhece idiomas pelo sistema de escrita', () => {
-    expect(detectarIdioma('これは日本語の文章です。漢字とひらがなが混ざっています。')).toBe(
+    expect(detectLanguage('これは日本語の文章です。漢字とひらがなが混ざっています。')).toBe(
       'ja-JP'
     );
-    expect(detectarIdioma('안녕하세요. 이것은 한국어 문장입니다.')).toBe('ko-KR');
-    expect(detectarIdioma('这是一个中文句子，没有假名。我们在学习语言。')).toBe('zh-CN');
-    expect(detectarIdioma('Привет! Это русский текст для проверки.')).toBe('ru-RU');
+    expect(detectLanguage('안녕하세요. 이것은 한국어 문장입니다.')).toBe('ko-KR');
+    expect(detectLanguage('这是一个中文句子，没有假名。我们在学习语言。')).toBe('zh-CN');
+    expect(detectLanguage('Привет! Это русский текст для проверки.')).toBe('ru-RU');
   });
 
   test('sem certeza, não arrisca', () => {
-    expect(detectarIdioma('')).toBe('');
-    expect(detectarIdioma(null)).toBe('');
-    expect(detectarIdioma('12345 !!! 678')).toBe('');
+    expect(detectLanguage('')).toBe('');
+    expect(detectLanguage(null)).toBe('');
+    expect(detectLanguage('12345 !!! 678')).toBe('');
     // Poucas palavras.
-    expect(detectarIdioma('Hello world. How are you?')).toBe('');
+    expect(detectLanguage('Hello world. How are you?')).toBe('');
     // Palavras sem nenhum vocabulário funcional conhecido.
     expect(
-      detectarIdioma(Array.from({ length: 30 }, (_, i) => `xyz${'a'.repeat(i % 5)}`).join(' '))
+      detectLanguage(Array.from({ length: 30 }, (_, i) => `xyz${'a'.repeat(i % 5)}`).join(' '))
     ).toBe('');
     // Empate entre português e inglês: nenhum dos dois com folga.
-    expect(detectarIdioma(Array(15).fill('the não').join(' '))).toBe('');
+    expect(detectLanguage(Array(15).fill('the não').join(' '))).toBe('');
   });
 
   test('analisa só o começo de textos muito longos', () => {
-    const longo = `${AMOSTRAS['pt-BR']} `.repeat(400) + AMOSTRAS['en-US'].repeat(400);
-    expect(detectarIdioma(longo)).toBe('pt-BR');
+    const longo = `${SAMPLES['pt-BR']} `.repeat(400) + SAMPLES['en-US'].repeat(400);
+    expect(detectLanguage(longo)).toBe('pt-BR');
   });
 });
 
 describe('combinarIdiomas', () => {
   test('mesmo idioma: mantém a variante declarada', () => {
-    expect(combinarIdiomas('pt-PT', 'pt-BR')).toBe('pt-PT');
-    expect(combinarIdiomas('en-GB', 'en-US')).toBe('en-GB');
+    expect(combineLanguages('pt-PT', 'pt-BR')).toBe('pt-PT');
+    expect(combineLanguages('en-GB', 'en-US')).toBe('en-GB');
   });
 
   test('idiomas diferentes: vale o detectado no texto', () => {
-    expect(combinarIdiomas('en-US', 'pt-BR')).toBe('pt-BR');
-    expect(combinarIdiomas('', 'fr-FR')).toBe('fr-FR');
+    expect(combineLanguages('en-US', 'pt-BR')).toBe('pt-BR');
+    expect(combineLanguages('', 'fr-FR')).toBe('fr-FR');
   });
 
   test('sem detecção: vale o declarado ou nada', () => {
-    expect(combinarIdiomas('de-DE', '')).toBe('de-DE');
-    expect(combinarIdiomas('', '')).toBe('');
-    expect(combinarIdiomas(undefined, undefined)).toBe('');
+    expect(combineLanguages('de-DE', '')).toBe('de-DE');
+    expect(combineLanguages('', '')).toBe('');
+    expect(combineLanguages(undefined, undefined)).toBe('');
   });
 });

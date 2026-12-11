@@ -39,7 +39,7 @@ function focoInicial(dialogo) {
  *   `fechado` resolve com o valor do botão escolhido, ou null. Os elementos com
  *   `data-fechar` fecham o diálogo.
  */
-export function abrirDialogo(opcoes) {
+export function openDialog(opcoes) {
   const atual = { ...opcoes };
   const n = ++contador;
   const idTitulo = atual.idTitulo || `dialogoTitulo${n}`;
@@ -136,12 +136,12 @@ export function abrirDialogo(opcoes) {
  * @param {{valor: string, rotulo: string, estilo?: string}[]} opcoes.botoes
  * @returns {Promise<string|null>} valor do botão escolhido, ou null se fechado
  */
-export function escolher({ titulo, mensagem = '', detalhes = '', botoes }) {
-  return abrirDialogo({ titulo, mensagem, detalhes, botoes, fecharNoFundo: true }).fechado;
+export function choose({ titulo, mensagem = '', detalhes = '', botoes }) {
+  return openDialog({ titulo, mensagem, detalhes, botoes, fecharNoFundo: true }).fechado;
 }
 
 /** Pergunta simples de confirmação. */
-export async function confirmar({
+export async function confirmDialog({
   titulo,
   mensagem,
   detalhes,
@@ -149,7 +149,7 @@ export async function confirmar({
   cancelar = 'Cancelar',
   perigo = false,
 }) {
-  const escolha = await escolher({
+  const escolha = await choose({
     titulo,
     mensagem,
     detalhes,
@@ -162,8 +162,8 @@ export async function confirmar({
 }
 
 /** Pergunta antes de sair de uma tela com progresso que ainda não foi salvo em arquivo. */
-export function confirmarSaidaSemSalvar() {
-  return confirmar({
+export function confirmLeaveUnsaved() {
+  return confirmDialog({
     titulo: 'Sair sem salvar o progresso?',
     mensagem:
       'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.',

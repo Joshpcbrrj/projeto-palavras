@@ -7,10 +7,10 @@
  * repetir a frase atual e destacar na tela o trecho que está sendo lido.
  */
 
-import { dividirParaLeitura } from '../text/extract.js';
-import { esperar } from '../core/utils.js';
+import { splitForReading } from '../text/extract.js';
+import { wait } from '../core/utils.js';
 
-export const ESTADOS_LEITOR = Object.freeze({
+export const READER_STATES = Object.freeze({
   PARADO: 'parado',
   TOCANDO: 'tocando',
   PAUSADO: 'pausado',
@@ -19,7 +19,7 @@ export const ESTADOS_LEITOR = Object.freeze({
 });
 
 /** Tempo para repetir em voz alta: cerca de 1,2× a duração estimada da fala. */
-export function calcularPausaShadowingMs(texto, velocidade = 1) {
+export function shadowingPauseMs(texto, velocidade = 1) {
   const taxa = Math.max(0.1, Number(velocidade) || 1);
   return Math.max(800, Math.round((String(texto || '').length / (14 * taxa)) * 1200));
 }
@@ -42,7 +42,7 @@ export class TextReader {
     this.pausaShadowing = false;
     this.loopAB = null;
     this.loopTexto = null;
-    this.estado = ESTADOS_LEITOR.PARADO;
+    this.estado = READER_STATES.PARADO;
     this.segundosOuvidos = 0;
     /**
      * Permite ajustar o que é falado em cada trecho (ex.: em diálogos, tirar o nome
@@ -56,7 +56,7 @@ export class TextReader {
   carregar(texto, { idioma } = {}) {
     this.parar();
     this.idioma = idioma;
-    this.trechos = dividirParaLeitura(texto, { idioma });
+    this.trechos = splitForReading(texto, { idioma });
     this.indice = 0;
     this._notificar();
     return this.trechos;
@@ -67,7 +67,7 @@ export class TextReader {
   }
 
   get tocando() {
-    return this.estado === ESTADOS_LEITOR.TOCANDO;
+    return this.estado === READER_STATES.TOCANDO;
   }
 
   setVelocidade(velocidade) {
@@ -87,7 +87,7 @@ export class TextReader {
     const controle = new AbortController();
     this._controle = controle;
     this.indice = Math.min(Math.max(0, indice), this.trechos.length - 1);
-    this._definirEstado(ESTADOS_LEITOR.TOCANDO);
+    this._definirEstado(READER_STATES.TOCANDO);
 
     let falhasSeguidas = 0;
     while (!controle.signal.aborted && this.indice < this.trechos.length) {
@@ -108,15 +108,15 @@ export class TextReader {
 
       falhasSeguidas = ok ? 0 : falhasSeguidas + 1;
       if (falhasSeguidas >= 3) {
-        this._definirEstado(ESTADOS_LEITOR.ERRO);
+        this._definirEstado(READER_STATES.ERRO);
         return;
       }
 
       const pausaMs = this.pausaShadowing
-        ? calcularPausaShadowingMs(texto, this.velocidade)
+        ? shadowingPauseMs(texto, this.velocidade)
         : this.pausaEntreTrechosMs;
       if (pausaMs) {
-        const continuar = await esperar(pausaMs, controle.signal);
+        const continuar = await wait(pausaMs, controle.signal);
         if (!continuar) return;
       }
       if (this.loopTexto) {
@@ -129,7 +129,7 @@ export class TextReader {
     if (!controle.signal.aborted) {
       if (!this.loopAB && !this.loopTexto) this.indice = this.trechos.length - 1;
       this._controle = null;
-      this._definirEstado(ESTADOS_LEITOR.CONCLUIDO);
+      this._definirEstado(READER_STATES.CONCLUIDO);
     }
   }
 
@@ -139,7 +139,7 @@ export class TextReader {
     const controle = new AbortController();
     this._controle = controle;
     this.indice = Math.min(Math.max(0, indice), this.trechos.length - 1);
-    this._definirEstado(ESTADOS_LEITOR.TOCANDO);
+    this._definirEstado(READER_STATES.TOCANDO);
     const { texto, voz } = this.preparar(this.trechos[this.indice]);
 
     for (const velocidade of velocidades) {
@@ -158,13 +158,13 @@ export class TextReader {
       });
       if (controle.signal.aborted) return;
       if (!ok) {
-        this._definirEstado(ESTADOS_LEITOR.ERRO);
+        this._definirEstado(READER_STATES.ERRO);
         return;
       }
     }
 
     this._controle = null;
-    this._definirEstado(ESTADOS_LEITOR.PAUSADO);
+    this._definirEstado(READER_STATES.PAUSADO);
   }
 
   definirLoopAB(inicio, fim) {
@@ -183,7 +183,7 @@ export class TextReader {
   }
 
   definirLoopTexto(texto, indice = this.indice) {
-    const trechos = dividirParaLeitura(texto, { idioma: this.idioma });
+    const trechos = splitForReading(texto, { idioma: this.idioma });
     if (!trechos.length) return false;
     this.loopAB = null;
     this.loopTexto = { trechos, indice: 0 };
@@ -201,11 +201,11 @@ export class TextReader {
   pausar() {
     if (!this.tocando) return;
     this._cancelarExecucao();
-    this._definirEstado(ESTADOS_LEITOR.PAUSADO);
+    this._definirEstado(READER_STATES.PAUSADO);
   }
 
   retomar() {
-    if (this.estado === ESTADOS_LEITOR.CONCLUIDO) return this.tocar(0);
+    if (this.estado === READER_STATES.CONCLUIDO) return this.tocar(0);
     return this.tocar(this.indice);
   }
 
@@ -217,7 +217,7 @@ export class TextReader {
   parar() {
     this._cancelarExecucao();
     this.indice = 0;
-    this._definirEstado(ESTADOS_LEITOR.PARADO);
+    this._definirEstado(READER_STATES.PARADO);
   }
 
   irPara(indice) {
@@ -227,7 +227,7 @@ export class TextReader {
       this.tocar(destino);
     } else {
       this.indice = destino;
-      if (this.estado === ESTADOS_LEITOR.CONCLUIDO) this.estado = ESTADOS_LEITOR.PAUSADO;
+      if (this.estado === READER_STATES.CONCLUIDO) this.estado = READER_STATES.PAUSADO;
       this._notificar();
     }
   }

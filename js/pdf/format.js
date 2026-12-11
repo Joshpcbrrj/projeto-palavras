@@ -27,25 +27,25 @@
 
 import {
   APP,
-  ETAPAS_REVISAO,
-  IDIOMAS,
-  IDIOMA_DESTINO_PADRAO,
-  IDIOMA_INTERFACE_PADRAO,
-  IDIOMA_PADRAO,
-  IDIOMAS_INTERFACE,
-  NIVEIS,
-  TEMPO_MAXIMO,
-  TEMPO_MINIMO,
-  TIPOS,
-  VELOCIDADE_FALA,
+  REVIEW_STEPS,
+  LANGUAGES,
+  DEFAULT_TARGET_LANGUAGE,
+  DEFAULT_UI_LANGUAGE,
+  DEFAULT_LANGUAGE,
+  UI_LANGUAGES,
+  LEVELS,
+  MAX_PAUSE,
+  MIN_PAUSE,
+  TYPES,
+  SPEECH_RATE,
 } from '../config.js';
-import { dataISO, diferencaDias, gerarId, lerData, somarDias } from '../core/utils.js';
-import { dividirParaLeitura } from '../text/extract.js';
+import { isoDate, daysBetween, generateId, parseDate, addDays } from '../core/utils.js';
+import { splitForReading } from '../text/extract.js';
 
-export const VERSAO_PACOTE = 3;
-export const MARCADOR = `${APP.id}:v${VERSAO_PACOTE}:`;
+export const PACKAGE_VERSION = 3;
+export const MARKER = `${APP.id}:v${PACKAGE_VERSION}:`;
 
-const TIPOS_VALIDOS = new Set(Object.values(TIPOS));
+const TIPOS_VALIDOS = new Set(Object.values(TYPES));
 const MODOS_ESTUDO_VALIDOS = new Set([
   'leitura',
   'shadowing',
@@ -72,15 +72,15 @@ function validarPreferenciasEstudo(preferencias) {
   }
   if (
     Number.isFinite(preferencias.pausaEntreItensSegundos) &&
-    preferencias.pausaEntreItensSegundos >= TEMPO_MINIMO &&
-    preferencias.pausaEntreItensSegundos <= TEMPO_MAXIMO
+    preferencias.pausaEntreItensSegundos >= MIN_PAUSE &&
+    preferencias.pausaEntreItensSegundos <= MAX_PAUSE
   ) {
     validas.pausaEntreItensSegundos = preferencias.pausaEntreItensSegundos;
   }
   if (
     Number.isFinite(preferencias.velocidade) &&
-    preferencias.velocidade >= VELOCIDADE_FALA.min &&
-    preferencias.velocidade <= VELOCIDADE_FALA.max
+    preferencias.velocidade >= SPEECH_RATE.min &&
+    preferencias.velocidade <= SPEECH_RATE.max
   ) {
     validas.velocidade = preferencias.velocidade;
   }
@@ -90,8 +90,8 @@ function validarPreferenciasEstudo(preferencias) {
     preferencias.velocidadesEscada.every(
       (velocidade) =>
         Number.isFinite(velocidade) &&
-        velocidade >= VELOCIDADE_FALA.min &&
-        velocidade <= VELOCIDADE_FALA.max
+        velocidade >= SPEECH_RATE.min &&
+        velocidade <= SPEECH_RATE.max
     )
   ) {
     validas.velocidadesEscada = [...preferencias.velocidadesEscada];
@@ -112,21 +112,21 @@ function validarPreferenciasEstudo(preferencias) {
 }
 
 /** Cria a informação de revisão para uma etapa (0 = primeiro estudo). */
-export function criarRevisao({
+export function createReview({
   etapa = 0,
   intervaloDias,
   revisarEm,
   historico = [],
   hoje = new Date(),
 } = {}) {
-  const etapaValida = Math.max(0, Math.min(Number(etapa) || 0, ETAPAS_REVISAO.length - 1));
+  const etapaValida = Math.max(0, Math.min(Number(etapa) || 0, REVIEW_STEPS.length - 1));
   const intervalo =
-    Number(intervaloDias) > 0 ? Math.round(intervaloDias) : ETAPAS_REVISAO[etapaValida];
-  const data = lerData(revisarEm) || somarDias(hoje, intervalo);
+    Number(intervaloDias) > 0 ? Math.round(intervaloDias) : REVIEW_STEPS[etapaValida];
+  const data = parseDate(revisarEm) || addDays(hoje, intervalo);
   return {
     etapa: etapaValida,
     intervaloDias: intervalo,
-    revisarEm: dataISO(data),
+    revisarEm: isoDate(data),
     historico: historico.filter(Boolean).slice(-20),
   };
 }
@@ -135,12 +135,12 @@ export function criarRevisao({
  * Calcula a próxima revisão depois de concluir uma revisão hoje.
  * Avança uma etapa no calendário de revisão espaçada.
  */
-export function proximaRevisao(revisaoAtual, hoje = new Date()) {
-  if (!revisaoAtual) return criarRevisao({ hoje });
-  const etapa = Math.min((revisaoAtual.etapa ?? 0) + 1, ETAPAS_REVISAO.length - 1);
-  return criarRevisao({
+export function nextReview(revisaoAtual, hoje = new Date()) {
+  if (!revisaoAtual) return createReview({ hoje });
+  const etapa = Math.min((revisaoAtual.etapa ?? 0) + 1, REVIEW_STEPS.length - 1);
+  return createReview({
     etapa,
-    historico: [...(revisaoAtual.historico || []), dataISO(hoje)],
+    historico: [...(revisaoAtual.historico || []), isoDate(hoje)],
     hoje,
   });
 }
@@ -149,10 +149,10 @@ export function proximaRevisao(revisaoAtual, hoje = new Date()) {
  * Situação de uma revisão em relação a hoje.
  * @returns {{situacao: 'sem-data'|'futura'|'hoje'|'atrasada', dias: number, texto: string}}
  */
-export function statusRevisao(revisao, hoje = new Date()) {
-  const data = lerData(revisao?.revisarEm);
+export function reviewStatus(revisao, hoje = new Date()) {
+  const data = parseDate(revisao?.revisarEm);
   if (!data) return { situacao: 'sem-data', dias: 0, texto: 'Sem data de revisão' };
-  const dias = diferencaDias(hoje, data);
+  const dias = daysBetween(hoje, data);
   if (dias > 0) {
     return {
       situacao: 'futura',
@@ -171,30 +171,30 @@ export function statusRevisao(revisao, hoje = new Date()) {
 }
 
 /** Normaliza e valida um pacote. Retorna null se for inválido. */
-export function validarPacote(dados) {
+export function validatePackage(dados) {
   if (!dados || typeof dados !== 'object') return null;
   if (dados.app !== APP.id) return null;
   if (!TIPOS_VALIDOS.has(dados.tipo)) return null;
 
-  const idiomaOrigem = IDIOMAS[dados.idiomaOrigem]
+  const idiomaOrigem = LANGUAGES[dados.idiomaOrigem]
     ? dados.idiomaOrigem
-    : IDIOMAS[dados.idioma]
+    : LANGUAGES[dados.idioma]
       ? dados.idioma
-      : IDIOMA_PADRAO;
+      : DEFAULT_LANGUAGE;
   const pacote = {
     app: APP.id,
-    versao: Number(dados.versao) || VERSAO_PACOTE,
-    id: typeof dados.id === 'string' && dados.id ? dados.id : gerarId(),
+    versao: Number(dados.versao) || PACKAGE_VERSION,
+    id: typeof dados.id === 'string' && dados.id ? dados.id : generateId(),
     tipo: dados.tipo,
-    titulo: String(dados.titulo || tituloPadrao(dados.tipo)).slice(0, 200),
+    titulo: String(dados.titulo || defaultTitle(dados.tipo)).slice(0, 200),
     idioma: idiomaOrigem,
     idiomaOrigem,
-    idiomaDestino: IDIOMAS[dados.idiomaDestino] ? dados.idiomaDestino : IDIOMA_DESTINO_PADRAO,
-    idiomaInterface: IDIOMAS_INTERFACE[dados.idiomaInterface]
+    idiomaDestino: LANGUAGES[dados.idiomaDestino] ? dados.idiomaDestino : DEFAULT_TARGET_LANGUAGE,
+    idiomaInterface: UI_LANGUAGES[dados.idiomaInterface]
       ? dados.idiomaInterface
-      : IDIOMA_INTERFACE_PADRAO,
+      : DEFAULT_UI_LANGUAGE,
     criadoEm: typeof dados.criadoEm === 'string' ? dados.criadoEm : new Date().toISOString(),
-    revisao: dados.revisao ? criarRevisao(dados.revisao) : null,
+    revisao: dados.revisao ? createReview(dados.revisao) : null,
   };
   if (typeof dados.incluirFavoritos === 'boolean') {
     pacote.incluirFavoritos = dados.incluirFavoritos;
@@ -204,13 +204,13 @@ export function validarPacote(dados) {
 
   const fonte = validarFonte(dados.fonte);
   if (fonte) pacote.fonte = fonte;
-  if (NIVEIS[dados.nivel]) pacote.nivel = dados.nivel;
+  if (LEVELS[dados.nivel]) pacote.nivel = dados.nivel;
 
-  if (pacote.tipo === TIPOS.TEXTO) {
+  if (pacote.tipo === TYPES.TEXTO) {
     pacote.texto = String(dados.texto || '');
     if (!pacote.texto.trim()) return null;
     if (Array.isArray(dados.marcacoesTexto)) {
-      const totalTrechos = dividirParaLeitura(pacote.texto, { idioma: pacote.idioma }).length;
+      const totalTrechos = splitForReading(pacote.texto, { idioma: pacote.idioma }).length;
       const marcacoes = [
         ...new Set(
           dados.marcacoesTexto.filter(
@@ -224,7 +224,7 @@ export function validarPacote(dados) {
       pacote.traducao = dados.traducao.slice(0, 100000);
     }
     if (Array.isArray(dados.traducaoAlinhada)) {
-      const totalTrechos = dividirParaLeitura(pacote.texto, { idioma: pacote.idioma }).length;
+      const totalTrechos = splitForReading(pacote.texto, { idioma: pacote.idioma }).length;
       const traducoes = dados.traducaoAlinhada.map((linha) =>
         String(linha ?? '')
           .trim()
@@ -251,7 +251,7 @@ export function validarPacote(dados) {
       );
       if (traducao.some(Boolean)) pacote.traducao = traducao;
     }
-    if (pacote.tipo === TIPOS.PALAVRAS && Array.isArray(dados.contextos)) {
+    if (pacote.tipo === TYPES.PALAVRAS && Array.isArray(dados.contextos)) {
       if (dados.contextos.length === brutos.length) {
         const contextos = brutos.flatMap((item, k) =>
           item
@@ -287,13 +287,13 @@ export function validarPacote(dados) {
         const revisadoEm =
           typeof registro.revisadoEm === 'string' &&
           /^\d{4}-\d{2}-\d{2}$/.test(registro.revisadoEm) &&
-          lerData(registro.revisadoEm)
+          parseDate(registro.revisadoEm)
             ? registro.revisadoEm
             : '';
         const revisarEm =
           typeof registro.revisarEm === 'string' &&
           /^\d{4}-\d{2}-\d{2}$/.test(registro.revisarEm) &&
-          lerData(registro.revisarEm)
+          parseDate(registro.revisarEm)
             ? registro.revisarEm
             : '';
         const nivel = ['fraca', 'forte'].includes(registro.nivel) ? registro.nivel : '';
@@ -323,20 +323,20 @@ function validarFonte(fonte) {
   return limpo.nome || limpo.url ? limpo : null;
 }
 
-export function tituloPadrao(tipo) {
-  if (tipo === TIPOS.FRASES) return 'Frases estudadas';
-  if (tipo === TIPOS.TEXTO) return 'Texto de estudo';
+export function defaultTitle(tipo) {
+  if (tipo === TYPES.FRASES) return 'Frases estudadas';
+  if (tipo === TYPES.TEXTO) return 'Texto de estudo';
   return 'Palavras estudadas';
 }
 
 /** Cria um pacote novo a partir dos dados de um estudo. */
-export function criarPacote({
+export function createPackage({
   tipo,
   titulo,
   idioma,
   idiomaOrigem = idioma,
   idiomaDestino,
-  idiomaInterface = IDIOMA_INTERFACE_PADRAO,
+  idiomaInterface = DEFAULT_UI_LANGUAGE,
   itens,
   texto,
   revisao,
@@ -355,12 +355,12 @@ export function criarPacote({
   marcacoesTexto,
   preferenciasEstudo,
 }) {
-  return validarPacote({
+  return validatePackage({
     app: APP.id,
-    versao: VERSAO_PACOTE,
-    id: id || gerarId(),
+    versao: PACKAGE_VERSION,
+    id: id || generateId(),
     tipo,
-    titulo: titulo || tituloPadrao(tipo),
+    titulo: titulo || defaultTitle(tipo),
     idioma,
     idiomaOrigem,
     idiomaDestino,
@@ -381,12 +381,12 @@ export function criarPacote({
     marcacoesTexto,
     preferenciasEstudo,
     // `null` significa "não agendar"; sem o campo, agenda a primeira revisão.
-    revisao: revisao === undefined ? criarRevisao() : revisao,
+    revisao: revisao === undefined ? createReview() : revisao,
   });
 }
 
 /** Texto UTF-8 em base64 (ASCII seguro para as propriedades do PDF e o OPF do EPUB). */
-export function utf8ParaBase64(texto) {
+export function utf8ToBase64(texto) {
   const bytes = new TextEncoder().encode(texto);
   let binario = '';
   const bloco = 0x8000;
@@ -397,7 +397,7 @@ export function utf8ParaBase64(texto) {
 }
 
 /** Inverso de `utf8ParaBase64`. Lança erro se o base64 for inválido. */
-export function base64ParaUtf8(base64) {
+export function base64ToUtf8(base64) {
   const binario = atob(base64);
   const bytes = new Uint8Array(binario.length);
   for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
@@ -405,20 +405,20 @@ export function base64ParaUtf8(base64) {
 }
 
 /** Codifica o pacote em texto ASCII seguro para as propriedades do PDF. */
-export function codificarPacote(pacote) {
-  return MARCADOR + utf8ParaBase64(JSON.stringify(pacote));
+export function encodePackage(pacote) {
+  return MARKER + utf8ToBase64(JSON.stringify(pacote));
 }
 
 /** Procura e decodifica um pacote dentro de um texto qualquer. Retorna null se não houver. */
-export function decodificarPacote(texto) {
+export function decodePackage(texto) {
   if (!texto) return null;
   const conteudo = String(texto);
-  const inicio = conteudo.indexOf(MARCADOR);
+  const inicio = conteudo.indexOf(MARKER);
   if (inicio === -1) return null;
-  const base64 = conteudo.slice(inicio + MARCADOR.length).match(/^[A-Za-z0-9+/=]+/)?.[0];
+  const base64 = conteudo.slice(inicio + MARKER.length).match(/^[A-Za-z0-9+/=]+/)?.[0];
   if (!base64) return null;
   try {
-    return validarPacote(JSON.parse(base64ParaUtf8(base64)));
+    return validatePackage(JSON.parse(base64ToUtf8(base64)));
   } catch {
     return null;
   }

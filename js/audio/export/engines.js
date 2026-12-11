@@ -5,7 +5,7 @@
  */
 
 /** Usa a placa de vídeo (WebGPU) quando disponível; senão, o processador (WebAssembly). */
-export async function escolherDispositivo(gpu = globalThis.navigator?.gpu) {
+export async function chooseDevice(gpu = globalThis.navigator?.gpu) {
   try {
     return gpu && (await gpu.requestAdapter()) ? 'webgpu' : 'wasm';
   } catch {
@@ -14,7 +14,7 @@ export async function escolherDispositivo(gpu = globalThis.navigator?.gpu) {
 }
 
 /** Motor Kokoro executado em um Web Worker. */
-export class KokoroMotor {
+export class KokoroEngine {
   constructor({ criarWorker, dispositivo } = {}) {
     this.criarWorker =
       criarWorker ||
@@ -117,7 +117,7 @@ export class KokoroMotor {
       this.pendentes.clear();
     };
     this.estaCarregando = true;
-    this.carregado = Promise.resolve(this.dispositivoSolicitado || escolherDispositivo())
+    this.carregado = Promise.resolve(this.dispositivoSolicitado || chooseDevice())
       .then((dispositivo) => {
         this.dispositivo = dispositivo;
         return this._enviar({ tipo: 'carregar', dispositivo }, signal);

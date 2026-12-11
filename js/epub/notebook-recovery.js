@@ -10,26 +10,26 @@
  * A montagem do Caderno e a lista do que se perdeu ficam em `js/study/notebook-recovery.js`.
  */
 
-import { IDIOMAS } from '../config.js';
-import { somarDias, dataISO, lerData } from '../core/utils.js';
-import { MARCA_ESTUDO } from '../study/notebook-content.js';
-import { TAMANHO_MAXIMO_CAPA } from '../study/notebook.js';
-import { lerIdentificacaoVisivel } from '../study/notebook-copy.js';
+import { LANGUAGES } from '../config.js';
+import { addDays, isoDate, parseDate } from '../core/utils.js';
+import { STUDY_MARK } from '../study/notebook-content.js';
+import { MAX_COVER_SIZE } from '../study/notebook.js';
+import { readVisibleIdentification } from '../study/notebook-copy.js';
 import {
-  ErroRecuperacao,
-  detectarIdiomaInterface,
-  idiomaBasePeloNome,
-  idiomaPeloNome,
-  lerDataLocal,
-  lerDetalhesItem,
-  lerEtiquetaLicao,
-  lerFonte,
-  montarCadernoRecuperado,
-  normalizar,
-  rotulosRecuperacao,
-  valorRotulado,
+  RecoveryError,
+  detectUiLanguage,
+  baseLanguageByName,
+  languageByName,
+  parseLocalDate,
+  readItemDetails,
+  readLessonTag,
+  readSource,
+  buildRecoveredNotebook,
+  normalize,
+  recoveryLabels,
+  labeledValue,
 } from '../study/notebook-recovery.js';
-import { resolverCaminho } from './importer.js';
+import { resolvePath } from './importer.js';
 
 const IGNORADOS = new Set(['head', 'script', 'style', 'template', 'svg', 'math', 'rt', 'rp']);
 const TITULOS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
@@ -37,7 +37,7 @@ const MIMES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: '
 
 // Só recebe elementos, que sempre têm `localName` (minúsculo no XHTML; no HTML, também).
 const nomeDe = (no) => no.localName.toLowerCase();
-const textoDe = (no) => normalizar(no.textContent);
+const textoDe = (no) => normalize(no.textContent);
 
 function lerXml(conteudo, tipo) {
   const doc = new DOMParser().parseFromString(conteudo, tipo);
@@ -51,12 +51,12 @@ function linhasDoParagrafo(p) {
     if (filho.nodeType === 1 && nomeDe(filho) === 'br') linhas.push('');
     else linhas[linhas.length - 1] += filho.textContent;
   }
-  return linhas.map(normalizar).filter(Boolean);
+  return linhas.map(normalize).filter(Boolean);
 }
 
 /** Etiqueta no início do parágrafo (`<span>REVISAR</span>trecho`): o texto do span, ou null. */
 function etiquetaInicial(p) {
-  const primeiro = [...p.childNodes].find((n) => n.nodeType === 1 || normalizar(n.nodeValue));
+  const primeiro = [...p.childNodes].find((n) => n.nodeType === 1 || normalize(n.nodeValue));
   return primeiro?.nodeType === 1 && nomeDe(primeiro) === 'span' ? textoDe(primeiro) : null;
 }
 
@@ -70,7 +70,7 @@ function blocosDoCorpo(corpo, caminho, lang) {
   const visitar = (no) => {
     for (const filho of no.childNodes) {
       if (filho.nodeType === 3) {
-        const texto = normalizar(filho.nodeValue);
+        const texto = normalize(filho.nodeValue);
         if (texto) blocos.push({ tipo: 'etiqueta', texto });
         continue;
       }
@@ -86,7 +86,7 @@ function blocosDoCorpo(corpo, caminho, lang) {
           texto,
           linhas: linhasDoParagrafo(filho),
           etiqueta,
-          semEtiqueta: etiqueta ? normalizar(texto.slice(etiqueta.length)) : texto,
+          semEtiqueta: etiqueta ? normalize(texto.slice(etiqueta.length)) : texto,
           lang: filho.getAttribute('lang') || filho.getAttribute('xml:lang') || null,
         });
       } else if (nome === 'ol' || nome === 'ul') {
@@ -105,7 +105,7 @@ function blocosDoCorpo(corpo, caminho, lang) {
       } else if (nome === 'img') {
         blocos.push({
           tipo: 'img',
-          caminho: resolverCaminho(caminho, filho.getAttribute('src') || ''),
+          caminho: resolvePath(caminho, filho.getAttribute('src') || ''),
         });
       } else if (['span', 'strong', 'b', 'em', 'i', 'a'].includes(nome)) {
         const texto = textoDe(filho);
@@ -125,14 +125,14 @@ function capitulosDoEpub(arquivos) {
   const container = lerXml(texto('META-INF/container.xml'), 'application/xml');
   const caminhoOpf = container?.getElementsByTagName('rootfile')[0]?.getAttribute('full-path');
   const opf = caminhoOpf && lerXml(texto(caminhoOpf), 'application/xml');
-  if (!opf) throw new ErroRecuperacao('naoReconhecido');
+  if (!opf) throw new RecoveryError('naoReconhecido');
   const manifesto = new Map(
     [...opf.getElementsByTagName('item')].map((item) => [item.getAttribute('id'), item])
   );
   return [...opf.getElementsByTagName('itemref')]
     .map((ref) => manifesto.get(ref.getAttribute('idref')))
     .filter(Boolean)
-    .map((item) => resolverCaminho(caminhoOpf, item.getAttribute('href')))
+    .map((item) => resolvePath(caminhoOpf, item.getAttribute('href')))
     .flatMap((caminho) => {
       const conteudo = texto(caminho);
       const doc = lerXml(conteudo, 'application/xhtml+xml') || lerXml(conteudo, 'text/html');
@@ -154,7 +154,7 @@ function capaDoArquivo(arquivos, caminho) {
     binario += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   const dataUrl = `data:${mime};base64,${btoa(binario)}`;
-  return dataUrl.length <= TAMANHO_MAXIMO_CAPA ? dataUrl : null;
+  return dataUrl.length <= MAX_COVER_SIZE ? dataUrl : null;
 }
 
 /** Lição a partir dos blocos entre a etiqueta "LIÇÃO N · MODO" e a próxima. */
@@ -181,10 +181,10 @@ function lerLicao(etiqueta, blocos, r) {
     if (bloco.tipo === 'titulo') {
       if (secao === 'cabecalho' && !licao.titulo) {
         licao.titulo = bloco.texto;
-        licao.idiomaOrigem = IDIOMAS[bloco.docLang] ? bloco.docLang : null;
+        licao.idiomaOrigem = LANGUAGES[bloco.docLang] ? bloco.docLang : null;
         continue;
       }
-      const texto = normalizar(bloco.texto);
+      const texto = normalize(bloco.texto);
       if (texto === r.favoritos) {
         secao = 'favoritos';
         continue;
@@ -194,7 +194,7 @@ function lerLicao(etiqueta, blocos, r) {
       );
       if (traducao) {
         secao = 'traducao';
-        licao.traducao = { idioma: idiomaPeloNome(traducao[1], r) };
+        licao.traducao = { idioma: languageByName(traducao[1], r) };
         continue;
       }
       // Título de seção dentro de um texto.
@@ -205,12 +205,12 @@ function lerLicao(etiqueta, blocos, r) {
     if (bloco.tipo === 'tabela' && secao === 'cabecalho') {
       const [rotulos = [], valores = []] = bloco.linhas;
       rotulos.forEach((rotulo, i) => {
-        const nome = normalizar(rotulo).toUpperCase();
+        const nome = normalize(rotulo).toUpperCase();
         const valor = valores[i] || '';
         if (nome === r.campos.criadoEm.toUpperCase())
-          licao.dataCriacao = lerDataLocal(valor, r.idioma);
+          licao.dataCriacao = parseLocalDate(valor, r.idioma);
         else if (nome === r.campos.revisarEm.toUpperCase())
-          licao.dataRevisao = lerDataLocal(valor, r.idioma);
+          licao.dataRevisao = parseLocalDate(valor, r.idioma);
         else if (nome === r.campos.etapa.toUpperCase()) licao.etapa = valor;
       });
       secao = 'conteudo';
@@ -222,27 +222,27 @@ function lerLicao(etiqueta, blocos, r) {
       else if (licao.itens === null) {
         licao.itens = bloco.itens.map(([texto, ...detalhes]) => ({
           texto: texto === '—' ? '' : texto,
-          ...lerDetalhesItem(detalhes, r),
+          ...readItemDetails(detalhes, r),
         }));
       }
       continue;
     }
     if (bloco.tipo === 'etiqueta') {
-      if (normalizar(bloco.texto).toUpperCase() === r.revisar) revisarPendente = true;
+      if (normalize(bloco.texto).toUpperCase() === r.revisar) revisarPendente = true;
       continue;
     }
     if (bloco.tipo !== 'p') continue;
-    const texto = normalizar(bloco.texto);
+    const texto = normalize(bloco.texto);
     // Variante da lição, logo depois da faixa do cabeçalho (Decisão 22). O texto visível vale
     // mais que o xml:lang, que outros programas podem trocar.
-    const idiomaVisivel = secao === 'conteudo' ? valorRotulado(texto, r.campos.idioma) : null;
+    const idiomaVisivel = secao === 'conteudo' ? labeledValue(texto, r.campos.idioma) : null;
     if (idiomaVisivel !== null && !licao.idiomaVisivelLido) {
       licao.idiomaVisivelLido = true;
-      licao.idiomaOrigem = idiomaPeloNome(idiomaVisivel, r) || licao.idiomaOrigem;
+      licao.idiomaOrigem = languageByName(idiomaVisivel, r) || licao.idiomaOrigem;
       continue;
     }
     if (!texto || texto === r.legenda || r.descricoesTraducao.includes(texto)) continue;
-    const fonte = lerFonte(bloco.linhas, r);
+    const fonte = readSource(bloco.linhas, r);
     if (fonte) {
       licao.fonte = fonte;
       continue;
@@ -260,17 +260,17 @@ function lerLicao(etiqueta, blocos, r) {
     }
     if (parAtual) {
       parAtual[parAtual.etapa] = texto;
-      if (parAtual.etapa === 'original' && bloco.lang && IDIOMAS[bloco.lang]) {
+      if (parAtual.etapa === 'original' && bloco.lang && LANGUAGES[bloco.lang]) {
         licao.idiomaOrigem = bloco.lang;
       }
       if (parAtual.etapa === 'traducao') {
-        if (bloco.lang && IDIOMAS[bloco.lang]) licao.traducao = { idioma: bloco.lang };
+        if (bloco.lang && LANGUAGES[bloco.lang]) licao.traducao = { idioma: bloco.lang };
         licao.alinhado.push(parAtual);
         parAtual = null;
       }
       continue;
     }
-    const revisar = bloco.etiqueta && normalizar(bloco.etiqueta).toUpperCase() === r.revisar;
+    const revisar = bloco.etiqueta && normalize(bloco.etiqueta).toUpperCase() === r.revisar;
     const conteudo = revisar ? bloco.semEtiqueta : texto;
     if (secao === 'traducao') (licao.traducao.blocos ||= []).push({ texto: conteudo });
     else licao.blocos.push({ texto: conteudo, revisar: Boolean(revisar) });
@@ -286,8 +286,8 @@ function lerCalendario(blocos, r) {
   let inicio = null;
   for (const bloco of blocos) {
     if (bloco.tipo !== 'p') continue;
-    const periodo = normalizar(bloco.texto).match(r.periodo);
-    if (periodo) inicio = lerDataLocal(periodo[1], r.idioma);
+    const periodo = normalize(bloco.texto).match(r.periodo);
+    if (periodo) inicio = parseLocalDate(periodo[1], r.idioma);
   }
   const tabela = blocos.find(
     (b) =>
@@ -296,13 +296,13 @@ function lerCalendario(blocos, r) {
   );
   if (!inicio || !tabela) return [];
   const celulas = tabela.linhas.slice(1).flatMap((linha) => linha.slice(1));
-  const base = lerData(inicio);
+  const base = parseDate(inicio);
   return celulas.flatMap((celula, i) => {
-    const data = somarDias(base, i);
+    const data = addDays(base, i);
     const [numero, marca] = celula.split(' ');
     // O número do dia confere a posição da célula na grade.
     if (Number(numero) !== data.getDate()) return [];
-    return marca === MARCA_ESTUDO ? [dataISO(data)] : [];
+    return marca === STUDY_MARK ? [isoDate(data)] : [];
   });
 }
 
@@ -312,16 +312,16 @@ function lerCalendario(blocos, r) {
  * @returns {object} estrutura extraída
  * @throws {ErroRecuperacao}
  */
-export function extrairCadernoEpub(arquivos) {
+export function extractNotebookFromEpub(arquivos) {
   const capitulos = capitulosDoEpub(arquivos);
   const todos = capitulos.flatMap((c) => c.blocos);
   const textos = todos.flatMap((b) =>
     b.tipo === 'lista' || b.tipo === 'ul' ? b.itens.flat() : b.texto ? [b.texto] : []
   );
-  const visivel = lerIdentificacaoVisivel(textos.join('\n'));
-  const idiomaInterface = detectarIdiomaInterface(textos);
-  if (!visivel || !idiomaInterface) throw new ErroRecuperacao('naoReconhecido');
-  const r = rotulosRecuperacao(idiomaInterface);
+  const visivel = readVisibleIdentification(textos.join('\n'));
+  const idiomaInterface = detectUiLanguage(textos);
+  if (!visivel || !idiomaInterface) throw new RecoveryError('naoReconhecido');
+  const r = recoveryLabels(idiomaInterface);
 
   const extraido = {
     formato: 'epub',
@@ -341,7 +341,7 @@ export function extrairCadernoEpub(arquivos) {
 
   // Capa: o capítulo com a etiqueta "CADERNO DE ESTUDOS", com a imagem e o título.
   const capa = capitulos.find((c) =>
-    c.blocos.some((b) => b.texto && normalizar(b.texto).toUpperCase() === r.caderno)
+    c.blocos.some((b) => b.texto && normalize(b.texto).toUpperCase() === r.caderno)
   );
   if (capa) {
     const titulo = capa.blocos.find((b) => b.tipo === 'titulo');
@@ -352,15 +352,19 @@ export function extrairCadernoEpub(arquivos) {
 
   // Campos "Rótulo: valor" da capa e do painel (datas curtas na capa, por extenso no painel).
   for (const linha of todos.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
-    const campo = (nome) => valorRotulado(linha, r.campos[nome]);
+    const campo = (nome) => labeledValue(linha, r.campos[nome]);
     if (campo('criadoPor') !== null) extraido.criador = campo('criadoPor');
-    else if (campo('idioma') !== null) extraido.idioma ||= idiomaBasePeloNome(campo('idioma'), r);
+    else if (campo('idioma') !== null) extraido.idioma ||= baseLanguageByName(campo('idioma'), r);
     else if (campo('criadoEm') !== null) {
       extraido.dataCriacao ||=
-        lerDataLocal(campo('criadoEm'), idiomaInterface) ||
-        lerDataLocal(campo('criadoEm'), idiomaInterface, 'extenso');
+        parseLocalDate(campo('criadoEm'), idiomaInterface) ||
+        parseLocalDate(campo('criadoEm'), idiomaInterface, 'extenso');
     } else if (campo('ultimaRevisaoApp') !== null) {
-      extraido.ultimaRevisao = lerDataLocal(campo('ultimaRevisaoApp'), idiomaInterface, 'extenso');
+      extraido.ultimaRevisao = parseLocalDate(
+        campo('ultimaRevisaoApp'),
+        idiomaInterface,
+        'extenso'
+      );
     } else if (campo('totalDias') !== null) {
       extraido.totalDias = Number(campo('totalDias')) || 0;
     }
@@ -373,14 +377,14 @@ export function extrairCadernoEpub(arquivos) {
   };
   for (const bloco of todos) {
     const etiqueta =
-      bloco.tipo === 'p' || bloco.tipo === 'etiqueta' ? lerEtiquetaLicao(bloco.texto, r) : null;
+      bloco.tipo === 'p' || bloco.tipo === 'etiqueta' ? readLessonTag(bloco.texto, r) : null;
     if (etiqueta) {
       fechar();
       atual = { etiqueta, blocos: [] };
     } else if (atual) atual.blocos.push(bloco);
   }
   fechar();
-  if (!extraido.licoes.length) throw new ErroRecuperacao('naoReconhecido');
+  if (!extraido.licoes.length) throw new RecoveryError('naoReconhecido');
   return extraido;
 }
 
@@ -392,7 +396,7 @@ export function extrairCadernoEpub(arquivos) {
  * @returns {{caderno: object, perdas: string[], resumo: object}}
  * @throws {ErroRecuperacao}
  */
-export function recuperarCadernoEpub(
+export function recoverNotebookFromEpub(
   bytes,
   { unzipSync, hoje = new Date(), copiaQuebrada = false, idioma }
 ) {
@@ -400,7 +404,7 @@ export function recuperarCadernoEpub(
   try {
     arquivos = unzipSync(bytes);
   } catch {
-    throw new ErroRecuperacao('naoReconhecido');
+    throw new RecoveryError('naoReconhecido');
   }
-  return montarCadernoRecuperado(extrairCadernoEpub(arquivos), { hoje, copiaQuebrada, idioma });
+  return buildRecoveredNotebook(extractNotebookFromEpub(arquivos), { hoje, copiaQuebrada, idioma });
 }

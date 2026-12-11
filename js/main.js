@@ -2,23 +2,23 @@
  * Ponto de entrada do aplicativo.
  */
 
-import { APP, TIPOS } from './config.js';
-import { definirNavegador, ROTAS } from './core/nav.js';
-import { criarRouter } from './core/router.js';
-import { speaker, vozes } from './audio/index.js';
+import { APP, TYPES } from './config.js';
+import { setNavigator, ROUTES } from './core/nav.js';
+import { createRouter } from './core/router.js';
+import { speaker, voices } from './audio/index.js';
 import { MenuScreen } from './screens/MenuScreen.js';
 import { StudyScreen } from './screens/StudyScreen.js';
 import { TextScreen } from './screens/TextScreen.js';
 import { ReviewScreen } from './screens/ReviewScreen.js';
-import { iniciarTema } from './ui/theme.js';
+import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
-import { limparPersistenciaLegada } from './services/storage.js';
-import { iniciarIdiomaInterface, traduzir } from './services/i18n.js';
+import { clearLegacyStorage } from './services/storage.js';
+import { initUiLanguage, translate } from './services/i18n.js';
 
 function iniciar() {
-  limparPersistenciaLegada();
-  iniciarTema();
-  iniciarIdiomaInterface();
+  clearLegacyStorage();
+  initTheme();
+  initUiLanguage();
   const versao = document.getElementById('versaoApp');
   if (versao) versao.textContent = `v${APP.versao}`;
 
@@ -26,17 +26,17 @@ function iniciar() {
   let rotaAtual = '';
   const atualizarTitulo = (rota) => {
     const nome = rota ? tituloDaRota(rota) : APP.nome;
-    document.title = rota ? `${traduzir(nome)} · ${APP.nome}` : APP.nome;
+    document.title = rota ? `${translate(nome)} · ${APP.nome}` : APP.nome;
   };
   document.addEventListener('idioma-interface-alterado', () => atualizarTitulo(rotaAtual));
-  const router = criarRouter({
+  const router = createRouter({
     raiz,
     rotas: {
-      [ROTAS.MENU]: () => new MenuScreen(),
-      [ROTAS.PALAVRAS]: (p) => new StudyScreen(TIPOS.PALAVRAS, p),
-      [ROTAS.FRASES]: (p) => new StudyScreen(TIPOS.FRASES, p),
-      [ROTAS.TEXTO]: (p) => new TextScreen(p),
-      [ROTAS.REVISAR]: () => new ReviewScreen(),
+      [ROUTES.MENU]: () => new MenuScreen(),
+      [ROUTES.PALAVRAS]: (p) => new StudyScreen(TYPES.PALAVRAS, p),
+      [ROUTES.FRASES]: (p) => new StudyScreen(TYPES.FRASES, p),
+      [ROUTES.TEXTO]: (p) => new TextScreen(p),
+      [ROUTES.REVISAR]: () => new ReviewScreen(),
     },
     aoNavegar: (rota) => {
       rotaAtual = rota;
@@ -48,13 +48,13 @@ function iniciar() {
       });
     },
   });
-  definirNavegador(router.navegar);
+  setNavigator(router.navegar);
 
   // iOS/Safari só libera a voz após um gesto do usuário.
   const desbloquear = () => speaker.desbloquear();
   document.addEventListener('pointerdown', desbloquear, { once: true });
   document.addEventListener('keydown', desbloquear, { once: true });
-  vozes.carregar();
+  voices.carregar();
 
   ligarApoio();
   router.iniciar();
@@ -69,19 +69,19 @@ function ligarApoio() {
   botao?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(botao.dataset.endereco);
-      toast.sucesso(traduzir('Endereço copiado.'));
+      toast.sucesso(translate('Endereço copiado.'));
     } catch {
-      toast.erro(traduzir('Não foi possível copiar. Selecione o endereço e copie manualmente.'));
+      toast.erro(translate('Não foi possível copiar. Selecione o endereço e copie manualmente.'));
     }
   });
 }
 
 function tituloDaRota(rota) {
   return {
-    [ROTAS.PALAVRAS]: 'Estudar palavras',
-    [ROTAS.FRASES]: 'Estudar frases',
-    [ROTAS.TEXTO]: 'Ler e ouvir',
-    [ROTAS.REVISAR]: 'Abrir arquivos',
+    [ROUTES.PALAVRAS]: 'Estudar palavras',
+    [ROUTES.FRASES]: 'Estudar frases',
+    [ROUTES.TEXTO]: 'Ler e ouvir',
+    [ROUTES.REVISAR]: 'Abrir arquivos',
   }[rota];
 }
 

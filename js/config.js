@@ -9,35 +9,35 @@ export const APP = Object.freeze({
   versao: '3.25.4',
 });
 
-export const TIPOS = Object.freeze({
+export const TYPES = Object.freeze({
   PALAVRAS: 'palavras',
   FRASES: 'frases',
   TEXTO: 'texto',
 });
 
-export const LIMITES = Object.freeze({
-  [TIPOS.PALAVRAS]: 100,
-  [TIPOS.FRASES]: 30,
+export const LIMITS = Object.freeze({
+  [TYPES.PALAVRAS]: 100,
+  [TYPES.FRASES]: 30,
 });
 
 /** Tempo padrão (segundos) de pausa entre um item e outro no flashcard. */
-export const TEMPO_PADRAO = Object.freeze({
-  [TIPOS.PALAVRAS]: 2,
-  [TIPOS.FRASES]: 3,
+export const DEFAULT_PAUSE = Object.freeze({
+  [TYPES.PALAVRAS]: 2,
+  [TYPES.FRASES]: 3,
 });
 
-export const TEMPO_MINIMO = 0.5;
-export const TEMPO_MAXIMO = 30;
+export const MIN_PAUSE = 0.5;
+export const MAX_PAUSE = 30;
 
-export const VELOCIDADE_FALA = Object.freeze({ min: 0.5, max: 1.5, passo: 0.05, padrao: 0.9 });
+export const SPEECH_RATE = Object.freeze({ min: 0.5, max: 1.5, passo: 0.05, padrao: 0.9 });
 
 /**
  * Intervalos (em dias) da revisão espaçada. Cada revisão concluída avança uma etapa.
  * Ex.: estudou hoje → revisa em 1 dia → depois em 3 → 7 → 14 → 30 → 60.
  */
-export const ETAPAS_REVISAO = Object.freeze([1, 3, 7, 14, 30, 60]);
+export const REVIEW_STEPS = Object.freeze([1, 3, 7, 14, 30, 60]);
 
-export const IDIOMAS = Object.freeze({
+export const LANGUAGES = Object.freeze({
   'pt-BR': { nome: 'Português (Brasil)', bandeira: '🇧🇷', amostra: 'Olá! Esta é a minha voz.' },
   'pt-PT': { nome: 'Português (Portugal)', bandeira: '🇵🇹', amostra: 'Olá! Esta é a minha voz.' },
   'en-US': { nome: 'Inglês (EUA)', bandeira: '🇺🇸', amostra: 'Hello! This is my voice.' },
@@ -57,7 +57,7 @@ export const IDIOMAS = Object.freeze({
  * variante de `IDIOMAS` em `conteudo.idioma`. A base de uma variante é o código antes do
  * hífen (`en-GB` → `en`).
  */
-export const IDIOMAS_BASE = Object.freeze({
+export const BASE_LANGUAGES = Object.freeze({
   pt: { nome: 'Português' },
   en: { nome: 'Inglês' },
   es: { nome: 'Espanhol' },
@@ -71,17 +71,17 @@ export const IDIOMAS_BASE = Object.freeze({
 });
 
 /** Idioma-base de uma variante (`en-GB` → `en`); de uma base, ela mesma. */
-export const idiomaBase = (codigo) => String(codigo || '').split('-')[0];
+export const baseLanguage = (codigo) => String(codigo || '').split('-')[0];
 
 /** Variantes de `IDIOMAS` de um idioma-base, na ordem de `IDIOMAS`. */
-export const variantesDoIdioma = (base) =>
-  Object.keys(IDIOMAS).filter((codigo) => idiomaBase(codigo) === base);
+export const languageVariants = (base) =>
+  Object.keys(LANGUAGES).filter((codigo) => baseLanguage(codigo) === base);
 
 /** O app é voltado ao estudo de inglês: este é o idioma de estudo padrão. */
-export const IDIOMA_PADRAO = 'en-US';
-export const IDIOMA_INTERFACE_PADRAO = 'pt-BR';
-export const IDIOMA_DESTINO_PADRAO = 'pt-BR';
-export const IDIOMAS_INTERFACE = Object.freeze({
+export const DEFAULT_LANGUAGE = 'en-US';
+export const DEFAULT_UI_LANGUAGE = 'pt-BR';
+export const DEFAULT_TARGET_LANGUAGE = 'pt-BR';
+export const UI_LANGUAGES = Object.freeze({
   'pt-BR': { nome: 'Português', codigo: 'PT' },
   'en-US': { nome: 'English', codigo: 'EN' },
   'es-ES': { nome: 'Español', codigo: 'ES' },
@@ -111,20 +111,20 @@ export const CDN = Object.freeze({
  * aceitam `integrity`. O hash do jsPDF é conferido contra o pacote npm em
  * tests/project.test.js; ao trocar a versão de uma biblioteca, trocar o hash junto.
  */
-export const CDN_INTEGRIDADE = Object.freeze({
+export const CDN_INTEGRITY = Object.freeze({
   jsPDF: 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3',
   pdfjs: 'sha384-uLiAv4VcjM5H2Jsqzl8EajEaxPugj1CIzQaCjQ8c5//vC+elhxO5pZfXGxoLQi1W',
 });
 
 /** Níveis de compreensão usados na criação de textos (com o equivalente no QECR/CEFR). */
-export const NIVEIS = Object.freeze({
+export const LEVELS = Object.freeze({
   iniciante: { nome: 'Iniciante', cefr: 'A1–A2' },
   intermediario: { nome: 'Intermediário', cefr: 'B1–B2' },
   fluente: { nome: 'Fluente', cefr: 'C1–C2' },
 });
 
 /** Vozes do Kokoro (inglês) com melhor qualidade, para exportar MP3 grátis. */
-export const VOZES_KOKORO = Object.freeze([
+export const KOKORO_VOICES = Object.freeze([
   { id: 'af_heart', nome: 'Heart — feminina (EUA)' },
   { id: 'af_bella', nome: 'Bella — feminina (EUA)' },
   { id: 'am_michael', nome: 'Michael — masculina (EUA)' },
@@ -133,11 +133,11 @@ export const VOZES_KOKORO = Object.freeze([
   { id: 'bm_george', nome: 'George — masculina (Reino Unido)' },
 ]);
 
-export function nomeTipo(tipo, { plural = true, maiuscula = false } = {}) {
+export function typeName(tipo, { plural = true, maiuscula = false } = {}) {
   const nomes = {
-    [TIPOS.PALAVRAS]: ['palavra', 'palavras'],
-    [TIPOS.FRASES]: ['frase', 'frases'],
-    [TIPOS.TEXTO]: ['texto', 'textos'],
+    [TYPES.PALAVRAS]: ['palavra', 'palavras'],
+    [TYPES.FRASES]: ['frase', 'frases'],
+    [TYPES.TEXTO]: ['texto', 'textos'],
   };
   const [singular, pluralNome] = nomes[tipo] || ['item', 'itens'];
   const nome = plural ? pluralNome : singular;

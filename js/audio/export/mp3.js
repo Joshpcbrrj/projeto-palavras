@@ -5,19 +5,19 @@
 
 import { CDN } from '../../config.js';
 
-export const TAXA_PADRAO = 24000; // Hz — taxa nativa do Kokoro
+export const DEFAULT_SAMPLE_RATE = 24000; // Hz — taxa nativa do Kokoro
 const AMOSTRAS_POR_QUADRO = 1152;
 
 let lamePromessa = null;
 /** Carrega o construtor Mp3Encoder do lamejs. */
-export async function obterEncoderMp3() {
+export async function getMp3Encoder() {
   lamePromessa ??= import(/* @vite-ignore */ CDN.lame);
   const lame = await lamePromessa;
   return lame.Mp3Encoder;
 }
 
 /** Converte amostras float (-1..1) em inteiros de 16 bits. */
-export function paraInt16(amostras) {
+export function toInt16(amostras) {
   const saida = new Int16Array(amostras.length);
   for (let i = 0; i < amostras.length; i++) {
     const s = Math.max(-1, Math.min(1, amostras[i]));
@@ -27,7 +27,7 @@ export function paraInt16(amostras) {
 }
 
 /** Reamostragem linear simples (suficiente para voz). */
-export function reamostrar(amostras, taxaOrigem, taxaDestino) {
+export function resample(amostras, taxaOrigem, taxaDestino) {
   if (taxaOrigem === taxaDestino) return amostras;
   const razao = taxaOrigem / taxaDestino;
   const total = Math.floor(amostras.length / razao);
@@ -46,7 +46,7 @@ export function reamostrar(amostras, taxaOrigem, taxaDestino) {
  * Codifica aos poucos para não acumular todo o áudio na memória.
  */
 export class Mp3Builder {
-  constructor(Mp3Encoder, { taxa = TAXA_PADRAO, kbps = 64 } = {}) {
+  constructor(Mp3Encoder, { taxa = DEFAULT_SAMPLE_RATE, kbps = 64 } = {}) {
     this.encoder = new Mp3Encoder(1, taxa, kbps);
     this.taxa = taxa;
     this.partes = [];
@@ -55,7 +55,7 @@ export class Mp3Builder {
 
   /** Adiciona amostras float na taxa do construtor. */
   adicionar(amostras) {
-    const inteiros = paraInt16(amostras);
+    const inteiros = toInt16(amostras);
     for (let i = 0; i < inteiros.length; i += AMOSTRAS_POR_QUADRO) {
       const bloco = this.encoder.encodeBuffer(inteiros.subarray(i, i + AMOSTRAS_POR_QUADRO));
       if (bloco.length) this.partes.push(new Uint8Array(bloco));
@@ -88,10 +88,10 @@ const dbParaGanho = (db) => 10 ** (db / 20);
  * é puxado para um alvo comum, com ganho suavizado (sem efeito de "bombeamento"),
  * silêncio não é amplificado e os picos passam por um limitador suave.
  */
-export function nivelar(
+export function normalizeLoudness(
   amostras,
   {
-    taxa = TAXA_PADRAO,
+    taxa = DEFAULT_SAMPLE_RATE,
     alvoDb = -19,
     maxGanhoDb = 9,
     minGanhoDb = -6,
@@ -148,7 +148,10 @@ export function nivelar(
 }
 
 /** Entrada e saída suaves (evita estalos nas emendas entre trechos). */
-export function suavizarBordas(amostras, { taxa = TAXA_PADRAO, entradaMs = 6, saidaMs = 25 } = {}) {
+export function fadeEdges(
+  amostras,
+  { taxa = DEFAULT_SAMPLE_RATE, entradaMs = 6, saidaMs = 25 } = {}
+) {
   const entrada = Math.min(amostras.length, Math.round((taxa * entradaMs) / 1000));
   const saida = Math.min(amostras.length, Math.round((taxa * saidaMs) / 1000));
   for (let i = 0; i < entrada; i++) amostras[i] *= i / entrada;
@@ -157,12 +160,14 @@ export function suavizarBordas(amostras, { taxa = TAXA_PADRAO, entradaMs = 6, sa
 }
 
 /** Prepara um trecho sintetizado para o MP3: apara, nivela e suaviza as bordas. */
-export function prepararTrecho(pcm, taxaOrigem, taxa = TAXA_PADRAO) {
-  return suavizarBordas(nivelar(aparar(reamostrar(pcm, taxaOrigem, taxa)), { taxa }), { taxa });
+export function prepareSegment(pcm, taxaOrigem, taxa = DEFAULT_SAMPLE_RATE) {
+  return fadeEdges(normalizeLoudness(trimSilence(resample(pcm, taxaOrigem, taxa)), { taxa }), {
+    taxa,
+  });
 }
 
 /** Remove silêncio no início e no fim de um trecho, para as pausas ficarem regulares. */
-export function aparar(amostras, limiar = 0.01) {
+export function trimSilence(amostras, limiar = 0.01) {
   let inicio = 0;
   let fim = amostras.length;
   while (inicio < fim && Math.abs(amostras[inicio]) < limiar) inicio++;

@@ -7,9 +7,9 @@
 import { describe, expect, test, vi } from 'vitest';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { criarPacote } from '../js/pdf/format.js';
-import { gerarDocumentoPdf } from '../js/pdf/exporter.js';
-import { extrairTextoPdf, interpretarPdf } from '../js/pdf/importer.js';
+import { createPackage } from '../js/pdf/format.js';
+import { generatePdfDocument } from '../js/pdf/exporter.js';
+import { extractPdfText, parsePdf } from '../js/pdf/importer.js';
 
 const salvos = vi.hoisted(() => []);
 vi.mock('../js/pdf/libs.js', async () => {
@@ -20,7 +20,7 @@ vi.mock('../js/pdf/libs.js', async () => {
     doc.save = (nome) => salvos.push({ nome, bytes: doc.output('arraybuffer').byteLength });
     return doc;
   }
-  return { obterJsPDF: async () => JsPDFQueSalva };
+  return { getJsPdf: async () => JsPDFQueSalva };
 });
 
 const nativeStructuredClone = globalThis.structuredClone;
@@ -30,13 +30,13 @@ globalThis.structuredClone = (value) => nativeStructuredClone(value);
 const HOJE = new Date(2026, 9, 18);
 
 function gerarBytes(pacote) {
-  const doc = gerarDocumentoPdf(pacote, { jsPDF, rasterizar: null, hoje: HOJE });
+  const doc = generatePdfDocument(pacote, { jsPDF, rasterizar: null, hoje: HOJE });
   return Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
 }
 
 async function textoVisivel(pacote) {
   const pdf = await pdfjsLib.getDocument({ data: gerarBytes(pacote), verbosity: 0 }).promise;
-  return { pdf, texto: await extrairTextoPdf(pdf) };
+  return { pdf, texto: await extractPdfText(pdf) };
 }
 
 describe('PDF: texto com marcações em vários parágrafos', () => {
@@ -53,16 +53,16 @@ describe('PDF: texto com marcações em vários parágrafos', () => {
       longo,
       'Marked here. Not marked here.',
     ].join('\n');
-    const pacote = criarPacote({ tipo: 'texto', idioma: 'en-US', texto, revisao: null });
+    const pacote = createPackage({ tipo: 'texto', idioma: 'en-US', texto, revisao: null });
     const ultimoParagrafo = texto.lastIndexOf('Marked here.');
-    const { dividirParaLeitura } = await import('../js/text/extract.js');
-    const indiceMarcado = dividirParaLeitura(texto, { idioma: 'en-US' }).findIndex(
+    const { splitForReading } = await import('../js/text/extract.js');
+    const indiceMarcado = splitForReading(texto, { idioma: 'en-US' }).findIndex(
       (trecho) => trecho.inicio === ultimoParagrafo
     );
-    const marcado = criarPacote({ ...pacote, marcacoesTexto: [0, indiceMarcado] });
+    const marcado = createPackage({ ...pacote, marcacoesTexto: [0, indiceMarcado] });
 
     const { pdf, texto: visivel } = await textoVisivel(marcado);
-    const material = await interpretarPdf(gerarBytes(marcado), 'texto.pdf', pdfjsLib);
+    const material = await parsePdf(gerarBytes(marcado), 'texto.pdf', pdfjsLib);
 
     expect(material.texto).toBe(texto);
     expect(material.marcacoesTexto).toEqual([0, indiceMarcado]);
@@ -76,7 +76,7 @@ describe('PDF: texto com marcações em vários parágrafos', () => {
   });
 
   test('marca frases do texto bilíngue alinhado', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'Good morning. See you later.',
@@ -95,7 +95,7 @@ describe('PDF: texto com marcações em vários parágrafos', () => {
 
 describe('PDF: detalhes e progresso por item', () => {
   test('mostra significado, nota, dificuldade e datas de revisão de cada frase', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'frases',
       idioma: 'en-US',
       itens: ['Hard sentence.', 'Easy sentence.', 'Plain sentence.'],
@@ -121,7 +121,7 @@ describe('PDF: detalhes e progresso por item', () => {
   });
 
   test('aceita datas de progresso antigas no formato brasileiro e preserva datas ilegíveis', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       idioma: 'en-US',
       itens: ['apple', 'pear'],
@@ -145,7 +145,7 @@ describe('PDF: detalhes e progresso por item', () => {
 
 describe('PDF: valores ausentes ou desconhecidos', () => {
   test('usa português quando o pacote não informa o idioma da interface', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'frases',
       idioma: 'en-US',
       itens: ['Needs practice.'],
@@ -164,7 +164,7 @@ describe('PDF: valores ausentes ou desconhecidos', () => {
   });
 
   test('mostra códigos de idioma desconhecidos sem traduzi-los', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       idioma: 'en-US',
       itens: ['apple'],
@@ -182,7 +182,7 @@ describe('PDF: valores ausentes ou desconhecidos', () => {
   });
 
   test('atribui a fonte só com os dados informados, sem link quando não há endereço', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'texto',
       idioma: 'en-US',
       texto: 'Short text.',
@@ -199,7 +199,7 @@ describe('PDF: valores ausentes ou desconhecidos', () => {
   });
 
   test('não cria a seção de favoritos quando nenhum item foi marcado', async () => {
-    const pacote = criarPacote({
+    const pacote = createPackage({
       tipo: 'palavras',
       idioma: 'en-US',
       itens: ['apple', 'pear'],
@@ -216,8 +216,8 @@ describe('PDF: valores ausentes ou desconhecidos', () => {
 
 describe('PDF: download', () => {
   test('salva com o nome padrão ou com o nome escolhido', async () => {
-    const { exportarPdf } = await import('../js/pdf/exporter.js');
-    const pacote = criarPacote({
+    const { exportPdf } = await import('../js/pdf/exporter.js');
+    const pacote = createPackage({
       tipo: 'frases',
       titulo: 'Viagem',
       idioma: 'en-US',
@@ -225,8 +225,8 @@ describe('PDF: download', () => {
       revisao: null,
     });
 
-    const padrao = await exportarPdf(pacote);
-    const escolhido = await exportarPdf(pacote, { nomeArquivo: 'kit-de-estudo.pdf' });
+    const padrao = await exportPdf(pacote);
+    const escolhido = await exportPdf(pacote, { nomeArquivo: 'kit-de-estudo.pdf' });
 
     expect(padrao).toMatch(/^frases_viagem_.+\.pdf$/);
     expect(escolhido).toBe('kit-de-estudo.pdf');

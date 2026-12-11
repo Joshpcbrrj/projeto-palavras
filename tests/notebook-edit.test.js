@@ -5,20 +5,20 @@
  * (Decisão 9), aviso "lição editada", lista da tela Revisar com o botão "Editar", diálogo,
  * ida e volta pelo PDF e pelo EPUB e os textos nos 8 idiomas.
  */
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/epub/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterFflate: async () => fflate,
+  getFflate: async () => fflate,
 }));
 
 // pdf.js de mentira: devolve as propriedades do PDF, onde fica o JSON do Caderno completo.
 const pdfFalso = vi.hoisted(() => ({ keywords: '' }));
 vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  obterPdfJs: async () => ({
+  getPdfJs: async () => ({
     getDocument: () => ({
       promise: Promise.resolve({
         getMetadata: async () => ({ info: { Keywords: pdfFalso.keywords } }),
@@ -28,30 +28,24 @@ vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
 }));
 
 const { jsPDF } = await import('jspdf');
-const { IDIOMAS_INTERFACE, TIPOS } = await import('../js/config.js');
-const { ErroCaderno, MENSAGENS_CADERNO, validarCaderno } = await import('../js/study/notebook.js');
-const { criarCadernoDoMaterial, incrementarComMaterial, situacaoNovaVersao } =
+const { UI_LANGUAGES, TYPES } = await import('../js/config.js');
+const { NotebookError, NOTEBOOK_MESSAGES, validateNotebook } =
+  await import('../js/study/notebook.js');
+const { createNotebookFromMaterial, appendLessonFromMaterial, newVersionState } =
   await import('../js/study/notebook-material.js');
-const { EVENTOS_ESTUDO, STATUS_CADERNO } = await import('../js/study/notebook-study.js');
-const {
-  MENSAGENS_EDICAO,
-  chaveItem,
-  editarLicao,
-  itensRepetidos,
-  linhasPreenchidas,
-  mesmoItem,
-  trechosNovos,
-} = await import('../js/study/notebook-edit.js');
-const { dividirParaLeitura } = await import('../js/text/extract.js');
-const { lerCadernoEnviado, situacaoEnvio } = await import('../js/services/uploaded-notebook.js');
-const { gerarEpubCaderno } = await import('../js/epub/notebook.js');
-const { copiaCompletaEpub, copiaCompletaPdf } = await import('./helpers/notebook-copy.js');
-const { aplicarIdiomaInterface, traduzir } = await import('../js/services/i18n.js');
+const { STUDY_EVENTS, NOTEBOOK_STATUS } = await import('../js/study/notebook-study.js');
+const { EDIT_MESSAGES, itemKey, editLesson, repeatedItems, filledLines, sameItem, newPassages } =
+  await import('../js/study/notebook-edit.js');
+const { splitForReading } = await import('../js/text/extract.js');
+const { readUploadedNotebook, uploadState } = await import('../js/services/uploaded-notebook.js');
+const { generateNotebookEpub } = await import('../js/epub/notebook.js');
+const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
+const { applyUiLanguage, translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
-const { htmlListaLicoes } = await import('../js/ui/notebookActions.js');
-const { TEXTOS_EDITAR_LICAO, abrirEditarLicao } = await import('../js/ui/notebookEdit.js');
-const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
+const { lessonListHtml } = await import('../js/ui/notebookActions.js');
+const { EDIT_LESSON_TEXTS, openEditLesson } = await import('../js/ui/notebookEdit.js');
+const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
 
 const HOJE = new Date(2026, 11, 5, 18, 56);
 const ONTEM = new Date(2026, 11, 4, 9, 0);
@@ -61,7 +55,7 @@ const PROGRESSO = { revisadoEm: '2026-12-01', revisarEm: '2026-12-08', nivel: 'f
 
 /** Material de Palavras com progresso, significado, nota e contexto. */
 const palavras = (dados = {}) => ({
-  tipo: TIPOS.PALAVRAS,
+  tipo: TYPES.PALAVRAS,
   titulo: 'Viagem',
   idioma: 'en-US',
   itens: ['ticket', 'train', 'lorry'],
@@ -75,7 +69,7 @@ const palavras = (dados = {}) => ({
 });
 
 const frases = () => ({
-  tipo: TIPOS.FRASES,
+  tipo: TYPES.FRASES,
   titulo: 'Frases',
   idioma: 'en-US',
   itens: ['Good morning.', 'See you later.'],
@@ -84,7 +78,7 @@ const frases = () => ({
 
 const TEXTO = 'I like trains. They are fast.';
 const texto = (dados = {}) => ({
-  tipo: TIPOS.TEXTO,
+  tipo: TYPES.TEXTO,
   titulo: 'Trens',
   idioma: 'en-US',
   texto: TEXTO,
@@ -95,9 +89,9 @@ const texto = (dados = {}) => ({
 
 /** Caderno com uma lição de Palavras (ontem), uma de Frases e uma de Texto. */
 function caderno() {
-  let c = criarCadernoDoMaterial(palavras(), { titulo: 'Inglês', hoje: ONTEM });
-  c = incrementarComMaterial(c, frases(), { hoje: ONTEM });
-  return incrementarComMaterial(c, texto(), { hoje: ONTEM });
+  let c = createNotebookFromMaterial(palavras(), { titulo: 'Inglês', hoje: ONTEM });
+  c = appendLessonFromMaterial(c, frases(), { hoje: ONTEM });
+  return appendLessonFromMaterial(c, texto(), { hoje: ONTEM });
 }
 const id = (c, posicao) => c.sessoes[posicao].id;
 
@@ -117,36 +111,33 @@ const arquivoEpub = (bytes) => new File([bytes], 'c.epub', { type: 'application/
 
 describe('comparação de itens (Decisão 19)', () => {
   test('maiúsculas e espaços das pontas não diferenciam; acentos diferenciam', () => {
-    expect(mesmoItem('Lorry', ' lorry ')).toBe(true);
-    expect(mesmoItem('café', 'CAFÉ')).toBe(true);
-    expect(mesmoItem('café', 'cafe')).toBe(false);
-    expect(mesmoItem('ice cream', 'ice  cream')).toBe(false);
+    expect(sameItem('Lorry', ' lorry ')).toBe(true);
+    expect(sameItem('café', 'CAFÉ')).toBe(true);
+    expect(sameItem('café', 'cafe')).toBe(false);
+    expect(sameItem('ice cream', 'ice  cream')).toBe(false);
   });
 
   test('"é" composto e decomposto são o mesmo item; valor ausente vira texto vazio', () => {
-    expect(mesmoItem('café', 'café')).toBe(true);
-    expect(chaveItem(undefined)).toBe('');
-    expect(chaveItem(null)).toBe('');
+    expect(sameItem('café', 'café')).toBe(true);
+    expect(itemKey(undefined)).toBe('');
+    expect(itemKey(null)).toBe('');
   });
 
   test('repetidos com os existentes e entre os novos, na ordem em que aparecem', () => {
-    expect(itensRepetidos(['ticket'], ['Ticket', 'bus', ' BUS', 'car'])).toEqual([
-      'Ticket',
-      ' BUS',
-    ]);
-    expect(itensRepetidos([], [])).toEqual([]);
+    expect(repeatedItems(['ticket'], ['Ticket', 'bus', ' BUS', 'car'])).toEqual(['Ticket', ' BUS']);
+    expect(repeatedItems([], [])).toEqual([]);
   });
 
   test('linhas preenchidas: aparadas e sem as vazias, com quebra do Windows', () => {
-    expect(linhasPreenchidas(' a \r\n\n b\n  ')).toEqual(['a', 'b']);
-    expect(linhasPreenchidas(undefined)).toEqual([]);
+    expect(filledLines(' a \r\n\n b\n  ')).toEqual(['a', 'b']);
+    expect(filledLines(undefined)).toEqual([]);
   });
 });
 
 describe('Palavras e Frases (P5d)', () => {
   test('editar significado, nota e contexto mantém o progresso e os favoritos', () => {
     const c = caderno();
-    const editado = editarLicao(
+    const editado = editLesson(
       c,
       id(c, 0),
       { campos: [{ indice: 1, significado: ' trem ', nota: '', contexto: 'Take the train.' }] },
@@ -163,7 +154,7 @@ describe('Palavras e Frases (P5d)', () => {
 
   test('remover itens leva os campos e o progresso junto; os que ficam mantêm os seus', () => {
     const c = caderno();
-    const editado = editarLicao(c, id(c, 0), { remover: [1] }, { hoje: HOJE });
+    const editado = editLesson(c, id(c, 0), { remover: [1] }, { hoje: HOJE });
     const conteudo = editado.sessoes[0].conteudo;
     expect(conteudo.itens).toEqual(['ticket', 'lorry']);
     expect(conteudo.significados).toEqual(['bilhete', 'caminhão']);
@@ -174,7 +165,7 @@ describe('Palavras e Frases (P5d)', () => {
 
   test('acrescentar itens: entram no fim, sem progresso e sem tradução', () => {
     const c = caderno();
-    const editado = editarLicao(c, id(c, 0), { acrescentar: [' bus ', '', 'car'] }, { hoje: HOJE });
+    const editado = editLesson(c, id(c, 0), { acrescentar: [' bus ', '', 'car'] }, { hoje: HOJE });
     const conteudo = editado.sessoes[0].conteudo;
     expect(conteudo.itens).toEqual(['ticket', 'train', 'lorry', 'bus', 'car']);
     expect(conteudo.progresso).toEqual([PROGRESSO, null, null, null, null]);
@@ -183,21 +174,21 @@ describe('Palavras e Frases (P5d)', () => {
 
   test('item repetido é recusado: com a lição, entre os novos e no plural de Frases', () => {
     const c = caderno();
-    const erro = erroDe(() => editarLicao(c, id(c, 0), { acrescentar: [' Lorry '] }));
-    expect(erro).toBeInstanceOf(ErroCaderno);
-    expect(erro.message).toBe(MENSAGENS_EDICAO.palavraRepetida);
+    const erro = erroDe(() => editLesson(c, id(c, 0), { acrescentar: [' Lorry '] }));
+    expect(erro).toBeInstanceOf(NotebookError);
+    expect(erro.message).toBe(EDIT_MESSAGES.palavraRepetida);
     expect(erro.valores).toEqual({ repetidos: ['Lorry'] });
-    expect(erroDe(() => editarLicao(c, id(c, 0), { acrescentar: ['bus', 'BUS'] })).message).toBe(
-      MENSAGENS_EDICAO.palavraRepetida
+    expect(erroDe(() => editLesson(c, id(c, 0), { acrescentar: ['bus', 'BUS'] })).message).toBe(
+      EDIT_MESSAGES.palavraRepetida
     );
-    expect(erroDe(() => editarLicao(c, id(c, 1), { acrescentar: ['good morning.'] })).message).toBe(
-      MENSAGENS_EDICAO.fraseRepetida
+    expect(erroDe(() => editLesson(c, id(c, 1), { acrescentar: ['good morning.'] })).message).toBe(
+      EDIT_MESSAGES.fraseRepetida
     );
   });
 
   test('remover e acrescentar o mesmo item na mesma edição é permitido (volta sem progresso)', () => {
     const c = caderno();
-    const editado = editarLicao(c, id(c, 0), { remover: [0], acrescentar: ['Ticket'] });
+    const editado = editLesson(c, id(c, 0), { remover: [0], acrescentar: ['Ticket'] });
     const conteudo = editado.sessoes[0].conteudo;
     expect(conteudo.itens).toEqual(['train', 'lorry', 'Ticket']);
     expect(conteudo.progresso).toBeUndefined();
@@ -205,23 +196,23 @@ describe('Palavras e Frases (P5d)', () => {
 
   test('a lição não pode ficar vazia; índice fora da lição é recusado', () => {
     const c = caderno();
-    expect(erroDe(() => editarLicao(c, id(c, 0), { remover: [0, 1, 2] })).message).toBe(
-      MENSAGENS_EDICAO.licaoVazia
+    expect(erroDe(() => editLesson(c, id(c, 0), { remover: [0, 1, 2] })).message).toBe(
+      EDIT_MESSAGES.licaoVazia
     );
-    expect(erroDe(() => editarLicao(c, id(c, 0), { remover: [7] })).message).toBe(
-      MENSAGENS_EDICAO.item
+    expect(erroDe(() => editLesson(c, id(c, 0), { remover: [7] })).message).toBe(
+      EDIT_MESSAGES.item
     );
     expect(
-      erroDe(() => editarLicao(c, id(c, 0), { campos: [{ indice: 9, nota: 'x' }] })).message
-    ).toBe(MENSAGENS_EDICAO.item);
+      erroDe(() => editLesson(c, id(c, 0), { campos: [{ indice: 9, nota: 'x' }] })).message
+    ).toBe(EDIT_MESSAGES.item);
   });
 
   test('contexto só em Palavras; Frases edita significado e nota', () => {
     const c = caderno();
     expect(
-      erroDe(() => editarLicao(c, id(c, 1), { campos: [{ indice: 0, contexto: 'x' }] })).message
-    ).toBe(MENSAGENS_EDICAO.modo);
-    const editado = editarLicao(c, id(c, 1), { campos: [{ indice: 1, nota: 'despedida' }] });
+      erroDe(() => editLesson(c, id(c, 1), { campos: [{ indice: 0, contexto: 'x' }] })).message
+    ).toBe(EDIT_MESSAGES.modo);
+    const editado = editLesson(c, id(c, 1), { campos: [{ indice: 1, nota: 'despedida' }] });
     expect(editado.sessoes[1].conteudo.notas).toEqual(['', 'despedida']);
     expect(editado.sessoes[1].conteudo).not.toHaveProperty('traducao');
   });
@@ -230,7 +221,7 @@ describe('Palavras e Frases (P5d)', () => {
 describe('Texto (P5e)', () => {
   test('parágrafos novos no fim: os trechos antigos, as marcações e a tradução continuam', () => {
     const c = caderno();
-    const editado = editarLicao(
+    const editado = editLesson(
       c,
       id(c, 2),
       { paragrafos: '  Buses are slow.  ', traducaoParagrafos: 'Ônibus são lentos.\n' },
@@ -238,8 +229,8 @@ describe('Texto (P5e)', () => {
     );
     const conteudo = editado.sessoes[2].conteudo;
     expect(conteudo.texto).toBe(`${TEXTO}\n\nBuses are slow.`);
-    const trechos = dividirParaLeitura(conteudo.texto, { idioma: 'en-US' });
-    expect(trechos.slice(0, 2)).toEqual(dividirParaLeitura(TEXTO, { idioma: 'en-US' }));
+    const trechos = splitForReading(conteudo.texto, { idioma: 'en-US' });
+    expect(trechos.slice(0, 2)).toEqual(splitForReading(TEXTO, { idioma: 'en-US' }));
     expect(conteudo.marcacoesTexto).toEqual([1]);
     expect(conteudo.traducaoAlinhada).toEqual([
       'Eu gosto de trens.',
@@ -251,11 +242,11 @@ describe('Texto (P5e)', () => {
   test('com tradução alinhada, cada trecho novo pede a sua tradução', () => {
     const c = caderno();
     const conteudo = c.sessoes[2].conteudo;
-    expect(trechosNovos(conteudo, 'One. Two.')).toBe(2);
-    expect(trechosNovos(conteudo, '   ')).toBe(0);
-    expect(trechosNovos(conteudo, undefined)).toBe(0);
+    expect(newPassages(conteudo, 'One. Two.')).toBe(2);
+    expect(newPassages(conteudo, '   ')).toBe(0);
+    expect(newPassages(conteudo, undefined)).toBe(0);
     const erro = erroDe(() =>
-      editarLicao(c, id(c, 2), { paragrafos: 'One. Two.', traducaoParagrafos: 'Um.' })
+      editLesson(c, id(c, 2), { paragrafos: 'One. Two.', traducaoParagrafos: 'Um.' })
     );
     expect(erro.message).toBe(
       'Escreva uma tradução para cada trecho novo: 2 no total, uma por linha.'
@@ -264,25 +255,25 @@ describe('Texto (P5e)', () => {
   });
 
   test('sem tradução alinhada, os parágrafos entram sem pedir tradução', () => {
-    const c = incrementarComMaterial(caderno(), texto({ traducaoAlinhada: undefined }), {
+    const c = appendLessonFromMaterial(caderno(), texto({ traducaoAlinhada: undefined }), {
       hoje: ONTEM,
     });
-    const editado = editarLicao(c, id(c, 3), { paragrafos: 'Buses are slow.' });
+    const editado = editLesson(c, id(c, 3), { paragrafos: 'Buses are slow.' });
     expect(editado.sessoes[3].conteudo).not.toHaveProperty('traducaoAlinhada');
     expect(editado.sessoes[3].conteudo.texto).toContain('Buses are slow.');
   });
 
   test('edição de itens no Texto e parágrafos em Palavras são recusados', () => {
     const c = caderno();
-    expect(erroDe(() => editarLicao(c, id(c, 2), { remover: [0] })).message).toBe(
-      MENSAGENS_EDICAO.modo
+    expect(erroDe(() => editLesson(c, id(c, 2), { remover: [0] })).message).toBe(
+      EDIT_MESSAGES.modo
     );
-    expect(erroDe(() => editarLicao(c, id(c, 0), { paragrafos: 'Oi.' })).message).toBe(
-      MENSAGENS_EDICAO.modo
+    expect(erroDe(() => editLesson(c, id(c, 0), { paragrafos: 'Oi.' })).message).toBe(
+      EDIT_MESSAGES.modo
     );
     // Parágrafo só com espaços não conta: sem mudança.
-    expect(erroDe(() => editarLicao(c, id(c, 0), { paragrafos: '  ' })).message).toBe(
-      MENSAGENS_EDICAO.semMudanca
+    expect(erroDe(() => editLesson(c, id(c, 0), { paragrafos: '  ' })).message).toBe(
+      EDIT_MESSAGES.semMudanca
     );
   });
 });
@@ -290,7 +281,7 @@ describe('Texto (P5e)', () => {
 describe('variante, versão nova e dia de estudo (Decisão 22, Decisão 9)', () => {
   test('trocar a variante mantém o progresso; o idioma do Caderno não muda', () => {
     const c = caderno();
-    const editado = editarLicao(c, id(c, 0), { variante: 'en-GB' }, { hoje: HOJE });
+    const editado = editLesson(c, id(c, 0), { variante: 'en-GB' }, { hoje: HOJE });
     expect(editado.idioma).toBe('en');
     expect(editado.sessoes[0].conteudo).toMatchObject({ idioma: 'en-GB', idiomaOrigem: 'en-GB' });
     expect(editado.sessoes[0].conteudo.progresso).toEqual([PROGRESSO, null, null]);
@@ -299,8 +290,8 @@ describe('variante, versão nova e dia de estudo (Decisão 22, Decisão 9)', () 
   test('variante de outro idioma ou desconhecida é recusada', () => {
     const c = caderno();
     for (const variante of ['es-ES', 'xx-XX']) {
-      expect(erroDe(() => editarLicao(c, id(c, 0), { variante })).message).toBe(
-        MENSAGENS_CADERNO.idiomaLicao
+      expect(erroDe(() => editLesson(c, id(c, 0), { variante })).message).toBe(
+        NOTEBOOK_MESSAGES.idiomaLicao
       );
     }
   });
@@ -308,7 +299,7 @@ describe('variante, versão nova e dia de estudo (Decisão 22, Decisão 9)', () 
   test('versão +1, data de hoje e o dia de estudo uma vez só; etapa e datas da lição ficam', () => {
     const c = caderno();
     const antes = c.sessoes[0];
-    const editado = editarLicao(c, id(c, 0), { acrescentar: ['bus'] }, { hoje: HOJE });
+    const editado = editLesson(c, id(c, 0), { acrescentar: ['bus'] }, { hoje: HOJE });
     expect(editado.versaoConteudo).toBe(c.versaoConteudo + 1);
     expect(editado.dataAtualizacao).toBe('2026-12-05');
     expect(editado.diasEstudo).toEqual(['2026-12-04', '2026-12-05']);
@@ -322,40 +313,40 @@ describe('variante, versão nova e dia de estudo (Decisão 22, Decisão 9)', () 
     });
     expect(depois.conteudo.revisao).toBeNull();
     // Outra edição no mesmo dia: versão nova, sem repetir o dia.
-    const deNovo = editarLicao(editado, id(c, 0), { acrescentar: ['car'] }, { hoje: HOJE });
+    const deNovo = editLesson(editado, id(c, 0), { acrescentar: ['car'] }, { hoje: HOJE });
     expect(deNovo.versaoConteudo).toBe(c.versaoConteudo + 2);
     expect(deNovo.diasEstudo).toEqual(['2026-12-04', '2026-12-05']);
-    expect(validarCaderno(deNovo)).toEqual(deNovo);
+    expect(validateNotebook(deNovo)).toEqual(deNovo);
   });
 
   test('o Caderno recebido não muda; as outras lições ficam iguais', () => {
     const c = caderno();
     const copia = structuredClone(c);
-    const editado = editarLicao(c, id(c, 0), { acrescentar: ['bus'] });
+    const editado = editLesson(c, id(c, 0), { acrescentar: ['bus'] });
     expect(c).toEqual(copia);
     expect(editado.sessoes.slice(1)).toEqual(c.sessoes.slice(1));
   });
 
   test('lição desconhecida, nada alterado e Caderno inválido são recusados', () => {
     const c = caderno();
-    expect(erroDe(() => editarLicao(c, 'nao-existe')).message).toBe(MENSAGENS_EDICAO.semLicao);
-    expect(erroDe(() => editarLicao(c, id(c, 0))).message).toBe(MENSAGENS_EDICAO.semMudanca);
-    expect(erroDe(() => editarLicao(c, id(c, 0), { variante: 'en-US', campos: [] })).message).toBe(
-      MENSAGENS_EDICAO.semMudanca
+    expect(erroDe(() => editLesson(c, 'nao-existe')).message).toBe(EDIT_MESSAGES.semLicao);
+    expect(erroDe(() => editLesson(c, id(c, 0))).message).toBe(EDIT_MESSAGES.semMudanca);
+    expect(erroDe(() => editLesson(c, id(c, 0), { variante: 'en-US', campos: [] })).message).toBe(
+      EDIT_MESSAGES.semMudanca
     );
-    expect(erroDe(() => editarLicao({ formato: 'outro' }, 'x'))).toBeInstanceOf(ErroCaderno);
+    expect(erroDe(() => editLesson({ formato: 'outro' }, 'x'))).toBeInstanceOf(NotebookError);
   });
 
   test('aviso "lição editada" com as revisões pendentes e o status', () => {
     const c = caderno(); // lições de ontem, com revisão para hoje
-    const editado = editarLicao(c, id(c, 0), { acrescentar: ['bus'] }, { hoje: HOJE });
-    const situacao = situacaoNovaVersao(editado, {
+    const editado = editLesson(c, id(c, 0), { acrescentar: ['bus'] }, { hoje: HOJE });
+    const situacao = newVersionState(editado, {
       hoje: HOJE,
-      evento: EVENTOS_ESTUDO.licaoEditada,
+      evento: STUDY_EVENTS.licaoEditada,
     });
     expect(situacao.evento).toBe('licaoEditada');
     expect(situacao.aviso).toBe('Lição editada, mas falta revisar 3 lições');
-    expect(situacao.status).toBe(STATUS_CADERNO.estudouComHoje);
+    expect(situacao.status).toBe(NOTEBOOK_STATUS.estudouComHoje);
   });
 });
 
@@ -366,12 +357,12 @@ describe('ida e volta: JSON, PDF e EPUB (P5h)', () => {
 
   const editado = () => {
     const c = caderno();
-    let e = editarLicao(c, id(c, 0), { remover: [2], acrescentar: ['bus'] }, { hoje: HOJE });
-    e = editarLicao(e, id(c, 2), { paragrafos: 'Buses are slow.', traducaoParagrafos: 'Lentos.' });
-    return editarLicao(e, id(c, 1), { variante: 'en-GB' }, { hoje: HOJE });
+    let e = editLesson(c, id(c, 0), { remover: [2], acrescentar: ['bus'] }, { hoje: HOJE });
+    e = editLesson(e, id(c, 2), { paragrafos: 'Buses are slow.', traducaoParagrafos: 'Lentos.' });
+    return editLesson(e, id(c, 1), { variante: 'en-GB' }, { hoje: HOJE });
   };
   const reaberto = async (arquivo) =>
-    situacaoEnvio((await lerCadernoEnviado([arquivo])).estado).aberto.caderno;
+    uploadState((await readUploadedNotebook([arquivo])).estado).aberto.caderno;
 
   test('JSON reaberto igual ao editado', async () => {
     const c = editado();
@@ -380,14 +371,14 @@ describe('ida e volta: JSON, PDF e EPUB (P5h)', () => {
 
   test('PDF completo reaberto igual ao editado', async () => {
     const c = editado();
-    pdfFalso.keywords = (await copiaCompletaPdf(c, HOJE)).marcador;
+    pdfFalso.keywords = (await fullPdfCopy(c, HOJE)).marcador;
     expect(await reaberto(arquivoPdf())).toEqual(c);
   });
 
   test('EPUB completo reaberto igual ao editado', async () => {
     const c = editado();
-    const copia = await copiaCompletaEpub(c, HOJE);
-    const { bytes } = gerarEpubCaderno(c, { zipSync: fflate.zipSync, copia, hoje: HOJE });
+    const copia = await fullEpubCopy(c, HOJE);
+    const { bytes } = generateNotebookEpub(c, { zipSync: fflate.zipSync, copia, hoje: HOJE });
     expect(await reaberto(arquivoEpub(bytes))).toEqual(c);
   });
 });
@@ -402,7 +393,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
   };
   const lista = (c, opcoes) => {
     const div = document.createElement('div');
-    div.innerHTML = String(htmlListaLicoes(c, 'pt-BR', opcoes));
+    div.innerHTML = String(lessonListHtml(c, 'pt-BR', opcoes));
     return div;
   };
   const digitar = (elemento, valor) => {
@@ -436,16 +427,16 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     expect(botoes[0].textContent.trim()).toBe('✏️ Editar');
     expect(botoes[0].getAttribute('aria-label')).toBe('Editar · Lição 1');
     const ingles = document.createElement('div');
-    ingles.innerHTML = String(htmlListaLicoes(c, 'en-US', { editar: { caderno: 0 } }));
+    ingles.innerHTML = String(lessonListHtml(c, 'en-US', { editar: { caderno: 0 } }));
     expect(ingles.querySelector('[data-editar-licao]').getAttribute('aria-label')).toBe(
-      `${traduzir('✏️ Editar', 'en-US').replace(/^\S+\s+/, '')} · ${traduzir('Lição 1', 'en-US')}`
+      `${translate('✏️ Editar', 'en-US').replace(/^\S+\s+/, '')} · ${translate('Lição 1', 'en-US')}`
     );
   });
 
   test('Palavras: campos, remover com confirmação e acrescentar; a versão nova é a editada', async () => {
     const c = caderno();
     const aoSalvar = vi.fn();
-    const fechado = abrirEditarLicao(c, id(c, 0), { hoje: () => HOJE, aoSalvar });
+    const fechado = openEditLesson(c, id(c, 0), { hoje: () => HOJE, aoSalvar });
     const d = ultimo();
     expect(d.querySelector('.dialogo__titulo').textContent).toBe('Editar lição');
     expect(d.querySelector('#cadernoVariante').value).toBe('en-US');
@@ -464,7 +455,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     d.querySelector('[data-salvar-edicao]').click();
     await vi.waitFor(() => expect(dialogos()).toHaveLength(2));
     expect(ultimo().querySelector('.dialogo__titulo').textContent).toBe('Remover itens?');
-    expect(ultimo().textContent).toContain(TEXTOS_EDITAR_LICAO.removerUm);
+    expect(ultimo().textContent).toContain(EDIT_LESSON_TEXTS.removerUm);
     responder('sim');
 
     const resultado = await fechado;
@@ -481,7 +472,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
 
   test('cancelar a remoção não salva; o erro aparece no diálogo, que continua aberto', async () => {
     const c = caderno();
-    const fechado = abrirEditarLicao(c, id(c, 0), { hoje: () => HOJE });
+    const fechado = openEditLesson(c, id(c, 0), { hoje: () => HOJE });
     const d = ultimo();
     for (const caixa of d.querySelectorAll('[data-remover]')) caixa.checked = true;
     d.querySelector('[data-salvar-edicao]').click();
@@ -497,7 +488,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     await vi.waitFor(() => expect(dialogos()).toHaveLength(2));
     responder('sim');
     await vi.waitFor(() =>
-      expect(d.querySelector('[data-status-caderno]').textContent).toBe(MENSAGENS_EDICAO.licaoVazia)
+      expect(d.querySelector('[data-status-caderno]').textContent).toBe(EDIT_MESSAGES.licaoVazia)
     );
     expect(d.isConnected).toBe(true);
     d.querySelector('[data-fechar]').click();
@@ -506,18 +497,18 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
 
   test('salvar sem mudar nada mostra o aviso; campo com espaços nas pontas não conta', async () => {
     const c = caderno();
-    abrirEditarLicao(c, id(c, 0));
+    openEditLesson(c, id(c, 0));
     const d = ultimo();
     d.querySelector('[data-campo="significado"]').value = ' bilhete ';
     d.querySelector('[data-salvar-edicao]').click();
     await vi.waitFor(() =>
-      expect(d.querySelector('[data-status-caderno]').textContent).toBe(MENSAGENS_EDICAO.semMudanca)
+      expect(d.querySelector('[data-status-caderno]').textContent).toBe(EDIT_MESSAGES.semMudanca)
     );
   });
 
   test('Frases: sem o campo contexto; variante trocada pelo seletor', async () => {
     const c = caderno();
-    const fechado = abrirEditarLicao(c, id(c, 1), { hoje: () => HOJE });
+    const fechado = openEditLesson(c, id(c, 1), { hoje: () => HOJE });
     const d = ultimo();
     expect(d.querySelector('[data-campo="contexto"]')).toBeNull();
     expect(d.querySelectorAll('[data-campo]')).toHaveLength(4);
@@ -528,7 +519,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
 
   test('Texto: contagem dos trechos novos e tradução de cada um', async () => {
     const c = caderno();
-    const fechado = abrirEditarLicao(c, id(c, 2), { hoje: () => HOJE });
+    const fechado = openEditLesson(c, id(c, 2), { hoje: () => HOJE });
     const d = ultimo();
     expect(d.querySelector('[data-novos-itens]')).toBeNull();
     const contagem = d.querySelector('[data-contagem-trechos]');
@@ -548,17 +539,17 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
   });
 
   test('Texto sem tradução alinhada e idioma de uma variante: sem tradução e sem seletor', async () => {
-    const c = validarCaderno(
-      criarCadernoDoMaterial(texto({ idioma: 'es-ES', traducaoAlinhada: undefined }), {
+    const c = validateNotebook(
+      createNotebookFromMaterial(texto({ idioma: 'es-ES', traducaoAlinhada: undefined }), {
         hoje: ONTEM,
       })
     );
-    const fechado = abrirEditarLicao(c, id(c, 0), { hoje: () => HOJE });
+    const fechado = openEditLesson(c, id(c, 0), { hoje: () => HOJE });
     const d = ultimo();
     expect(d.querySelector('[data-traducao-novos]')).toBeNull();
     expect(d.querySelector('[data-contagem-trechos]')).toBeNull();
     expect(d.querySelector('#cadernoVariante')).toBeNull();
-    expect(d.textContent).not.toContain(TEXTOS_EDITAR_LICAO.ajudaVariante);
+    expect(d.textContent).not.toContain(EDIT_LESSON_TEXTS.ajudaVariante);
     d.querySelector('[data-novos-paragrafos]').value = 'Los autobuses son lentos.';
     d.querySelector('[data-salvar-edicao]').click();
     const resultado = await fechado;
@@ -567,15 +558,15 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
   });
 
   test('lição que não está no Caderno: erro e nada abre', async () => {
-    expect(await abrirEditarLicao(caderno(), 'nao-existe')).toBeNull();
-    expect(toast.erro).toHaveBeenCalledWith(MENSAGENS_EDICAO.semLicao);
+    expect(await openEditLesson(caderno(), 'nao-existe')).toBeNull();
+    expect(toast.erro).toHaveBeenCalledWith(EDIT_MESSAGES.semLicao);
     expect(dialogos()).toHaveLength(0);
   });
 
   test('o EPUB da versão editada leva o aviso "lição editada" no painel', async () => {
     const c = caderno();
     const baixados = [];
-    abrirEditarLicao(c, id(c, 0), {
+    openEditLesson(c, id(c, 0), {
       hoje: () => HOJE,
       opcoesDownload: { baixar: (blob, nome) => baixados.push({ blob, nome }), ...libs },
     });
@@ -594,10 +585,10 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
   });
 
   test('tela Revisar: editar troca o Caderno da lista e mostra o selo', async () => {
-    _limparMateriaisAbertos();
+    _clearOpenMaterials();
     const raiz = document.createElement('div');
     document.body.append(raiz);
-    montarTela(new ReviewScreen(), raiz);
+    mountScreen(new ReviewScreen(), raiz);
     const entrada = raiz.querySelector('#entradaArquivos');
     Object.defineProperty(entrada, 'files', {
       configurable: true,
@@ -614,7 +605,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     ultimo().querySelector('[data-salvar-edicao]').click();
     await vi.waitFor(() => expect(raiz.querySelector('[data-selo-editado]')).not.toBeNull());
     expect(raiz.querySelector('[data-selo-editado]').textContent).toBe(
-      TEXTOS_EDITAR_LICAO.seloEditado
+      EDIT_LESSON_TEXTS.seloEditado
     );
     // A lista redesenhada continua com as lições à mostra, para seguir editando.
     expect(raiz.querySelector('[data-licoes-caderno]').open).toBe(true);
@@ -622,15 +613,15 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     // Trocar o idioma da interface redesenha a lista (datas e botões no idioma novo).
     try {
       settings.set('idiomaInterface', 'en-US');
-      aplicarIdiomaInterface('en-US');
+      applyUiLanguage('en-US');
       const listaEn = raiz.querySelector('[data-lista-licoes]');
-      expect(listaEn.textContent).toContain(traduzir('Criado em', 'en-US'));
+      expect(listaEn.textContent).toContain(translate('Criado em', 'en-US'));
       expect(listaEn.querySelector('[data-editar-licao]').textContent.trim()).toBe(
-        traduzir('✏️ Editar', 'en-US')
+        translate('✏️ Editar', 'en-US')
       );
     } finally {
       settings.set('idiomaInterface', 'pt-BR');
-      aplicarIdiomaInterface('pt-BR');
+      applyUiLanguage('pt-BR');
     }
 
     // A próxima edição parte da versão editada: "bus" já está na lição.
@@ -641,38 +632,38 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     d.querySelector('[data-novos-itens]').value = 'BUS';
     d.querySelector('[data-salvar-edicao]').click();
     expect(d.querySelector('[data-status-caderno]').textContent).toBe(
-      MENSAGENS_EDICAO.palavraRepetida
+      EDIT_MESSAGES.palavraRepetida
     );
     raiz.remove();
-    _limparMateriaisAbertos();
+    _clearOpenMaterials();
   });
 });
 
 describe('textos nos 8 idiomas', () => {
   const textos = [
-    ...Object.values(TEXTOS_EDITAR_LICAO),
-    ...Object.values(MENSAGENS_EDICAO),
+    ...Object.values(EDIT_LESSON_TEXTS),
+    ...Object.values(EDIT_MESSAGES),
     'Criado em',
     'Revisar em',
     '✏️ Editar',
     'Lição editada, mas falta revisar 1 lição',
   ];
-  const idiomas = Object.keys(IDIOMAS_INTERFACE).filter((idioma) => idioma !== 'pt-BR');
+  const idiomas = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
 
   test.each(idiomas)('%s: todos os textos traduzidos, com {n} preservado', (idioma) => {
     // "Significado", "Nota", "Contexto" e "Editar" coincidem em espanhol e italiano.
     const iguaisPermitidos = new Set(['Significado', 'Nota', 'Contexto', '✏️ Editar']);
-    const faltando = textos.filter((texto) => traduzir(texto, idioma) === texto);
+    const faltando = textos.filter((texto) => translate(texto, idioma) === texto);
     expect(faltando.filter((t) => !iguaisPermitidos.has(t))).toEqual([]);
     for (const texto of textos.filter((t) => t.includes('{n}'))) {
-      expect(traduzir(texto, idioma)).toContain('{n}');
+      expect(translate(texto, idioma)).toContain('{n}');
     }
   });
 
   test('os modelos com {n} são traduzidos com o número', () => {
     for (const idioma of idiomas) {
-      expect(traduzir('Trechos novos: 2', idioma)).toBe(
-        traduzir('Trechos novos: {n}', idioma).replace('{n}', '2')
+      expect(translate('Trechos novos: 2', idioma)).toBe(
+        translate('Trechos novos: {n}', idioma).replace('{n}', '2')
       );
     }
   });
@@ -680,12 +671,12 @@ describe('textos nos 8 idiomas', () => {
 
 describe('editarLicao: lição sem significados', () => {
   test('sem a lista de significados, a edição não cria uma lista vazia', () => {
-    const c = criarCadernoDoMaterial(palavras({ significados: undefined }), {
+    const c = createNotebookFromMaterial(palavras({ significados: undefined }), {
       titulo: 'Inglês',
       hoje: ONTEM,
     });
     expect(c.sessoes[0].conteudo.significados).toBeUndefined();
-    const editado = editarLicao(c, id(c, 0), { acrescentar: ['bus'] }, { hoje: HOJE });
+    const editado = editLesson(c, id(c, 0), { acrescentar: ['bus'] }, { hoje: HOJE });
     expect(editado.sessoes[0].conteudo.itens).toContain('bus');
     // Todos vazios: a lição continua sem a lista de significados.
     expect(editado.sessoes[0].conteudo.significados).toBeUndefined();

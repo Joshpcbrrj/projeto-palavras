@@ -1,27 +1,27 @@
 import { describe, expect, test } from 'vitest';
-import { IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
-import { formatarDataCurta, formatarDataExtenso } from '../js/core/utils.js';
-import { traduzir } from '../js/services/i18n.js';
+import { UI_LANGUAGES, TYPES } from '../js/config.js';
+import { formatShortDate, formatLongDate } from '../js/core/utils.js';
+import { translate } from '../js/services/i18n.js';
 import {
-  MENSAGENS_CADERNO,
-  criarNovoCaderno,
-  incrementarSessao,
-  registrarDiaEstudo,
+  NOTEBOOK_MESSAGES,
+  createNotebook,
+  appendLesson,
+  recordStudyDay,
 } from '../js/study/notebook.js';
 import {
-  EVENTOS_ESTUDO,
-  STATUS_CADERNO,
-  avisoRevisoesPendentes,
-  classificarRevisao,
-  estudoInterrompidoEm,
-  estudouHoje,
-  mensagemRevisoesHoje,
-  recordeSequencia,
-  revisoesPendentes,
-  sequenciaAtual,
-  situacaoRevisoes,
-  statusCaderno,
-  totalDiasEstudo,
+  STUDY_EVENTS,
+  NOTEBOOK_STATUS,
+  pendingReviewsNotice,
+  classifyReview,
+  streakBrokenOn,
+  studiedToday,
+  todayReviewsMessage,
+  longestStreak,
+  pendingReviews,
+  currentStreak,
+  reviewSummary,
+  notebookStatus,
+  totalStudyDays,
 } from '../js/study/notebook-study.js';
 
 const dia = (ano, mes, d) => new Date(ano, mes - 1, d, 12, 0);
@@ -36,34 +36,34 @@ const caderno = (diasEstudo, revisoes = []) => ({
 describe('sequenciaAtual', () => {
   test('termina hoje', () => {
     const c = caderno(['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10']);
-    expect(sequenciaAtual(c, { hoje: HOJE })).toBe(4);
+    expect(currentStreak(c, { hoje: HOJE })).toBe(4);
   });
 
   test('termina ontem e continua valendo', () => {
     const c = caderno(['2026-12-05', '2026-12-08', '2026-12-09']);
-    expect(sequenciaAtual(c, { hoje: HOJE })).toBe(2);
+    expect(currentStreak(c, { hoje: HOJE })).toBe(2);
   });
 
   test('um dia inteiro sem estudo zera', () => {
-    expect(sequenciaAtual(caderno(['2026-12-07', '2026-12-08']), { hoje: HOJE })).toBe(0);
+    expect(currentStreak(caderno(['2026-12-07', '2026-12-08']), { hoje: HOJE })).toBe(0);
   });
 
   test('um dia de estudo isolado hoje conta 1', () => {
-    expect(sequenciaAtual(caderno(['2026-12-01', '2026-12-10']), { hoje: HOJE })).toBe(1);
+    expect(currentStreak(caderno(['2026-12-01', '2026-12-10']), { hoje: HOJE })).toBe(1);
   });
 
   test('virada de mês e de ano', () => {
     const c = caderno(['2026-11-29', '2026-11-30', '2026-12-01']);
-    expect(sequenciaAtual(c, { hoje: dia(2026, 12, 1) })).toBe(3);
+    expect(currentStreak(c, { hoje: dia(2026, 12, 1) })).toBe(3);
     const ano = caderno(['2026-12-30', '2026-12-31', '2027-01-01']);
-    expect(sequenciaAtual(ano, { hoje: dia(2027, 1, 2) })).toBe(3);
+    expect(currentStreak(ano, { hoje: dia(2027, 1, 2) })).toBe(3);
     const bissexto = caderno(['2028-02-28', '2028-02-29', '2028-03-01']);
-    expect(sequenciaAtual(bissexto, { hoje: dia(2028, 3, 1) })).toBe(3);
+    expect(currentStreak(bissexto, { hoje: dia(2028, 3, 1) })).toBe(3);
   });
 
   test('dias depois de hoje (relógio adiantado) não contam', () => {
     const c = caderno(['2026-12-09', '2026-12-10', '2026-12-12']);
-    expect(sequenciaAtual(c, { hoje: HOJE })).toBe(2);
+    expect(currentStreak(c, { hoje: HOJE })).toBe(2);
   });
 });
 
@@ -78,35 +78,35 @@ describe('recorde, total e estudo interrompido', () => {
   ]);
 
   test('recorde é a maior sequência do histórico', () => {
-    expect(recordeSequencia(c)).toBe(3);
-    expect(recordeSequencia(caderno(['2026-12-31', '2027-01-01']))).toBe(2);
-    expect(recordeSequencia(caderno(['2026-12-01']))).toBe(1);
+    expect(longestStreak(c)).toBe(3);
+    expect(longestStreak(caderno(['2026-12-31', '2027-01-01']))).toBe(2);
+    expect(longestStreak(caderno(['2026-12-01']))).toBe(1);
   });
 
   test('total de dias de estudo', () => {
-    expect(totalDiasEstudo(c)).toBe(6);
+    expect(totalStudyDays(c)).toBe(6);
   });
 
   test('com a sequência zerada, devolve o último dia de estudo', () => {
-    expect(sequenciaAtual(c, { hoje: HOJE })).toBe(0);
-    expect(estudoInterrompidoEm(c, { hoje: HOJE })).toBe('2026-12-08');
+    expect(currentStreak(c, { hoje: HOJE })).toBe(0);
+    expect(streakBrokenOn(c, { hoje: HOJE })).toBe('2026-12-08');
   });
 
   test('com a sequência ativa, não há interrupção', () => {
-    expect(estudoInterrompidoEm(c, { hoje: dia(2026, 12, 9) })).toBeNull();
-    expect(estudoInterrompidoEm(c, { hoje: dia(2026, 12, 8) })).toBeNull();
+    expect(streakBrokenOn(c, { hoje: dia(2026, 12, 9) })).toBeNull();
+    expect(streakBrokenOn(c, { hoje: dia(2026, 12, 8) })).toBeNull();
   });
 
   test('ignora dias depois de hoje', () => {
     const futuro = caderno(['2026-12-01', '2026-12-20']);
-    expect(estudoInterrompidoEm(futuro, { hoje: HOJE })).toBe('2026-12-01');
+    expect(streakBrokenOn(futuro, { hoje: HOJE })).toBe('2026-12-01');
   });
 });
 
 describe('situacaoRevisoes', () => {
   test('separa atrasadas, para hoje e futuras, com a próxima revisão futura', () => {
     const c = caderno([], ['2026-12-12', '2026-12-09', '2026-12-10', '2026-11-30', '2026-12-11']);
-    const situacao = situacaoRevisoes(c, { hoje: HOJE });
+    const situacao = reviewSummary(c, { hoje: HOJE });
     expect(situacao.atrasadas.map((s) => s.id)).toEqual(['s2', 's4']);
     expect(situacao.paraHoje.map((s) => s.id)).toEqual(['s3']);
     expect(situacao.futuras.map((s) => s.id)).toEqual(['s1', 's5']);
@@ -114,21 +114,21 @@ describe('situacaoRevisoes', () => {
   });
 
   test('sem lições futuras, não há próxima revisão', () => {
-    const situacao = situacaoRevisoes(caderno([], ['2026-12-10']), { hoje: HOJE });
+    const situacao = reviewSummary(caderno([], ['2026-12-10']), { hoje: HOJE });
     expect(situacao.proximaRevisao).toBeNull();
   });
 
   test('classificação de uma data (anterior, igual e posterior a hoje)', () => {
-    expect(classificarRevisao('2026-12-09', { hoje: HOJE })).toBe('atrasada');
-    expect(classificarRevisao('2026-12-10', { hoje: HOJE })).toBe('hoje');
-    expect(classificarRevisao('2026-12-11', { hoje: HOJE })).toBe('futura');
-    expect(classificarRevisao('2026-12-31', { hoje: dia(2027, 1, 1) })).toBe('atrasada');
+    expect(classifyReview('2026-12-09', { hoje: HOJE })).toBe('atrasada');
+    expect(classifyReview('2026-12-10', { hoje: HOJE })).toBe('hoje');
+    expect(classifyReview('2026-12-11', { hoje: HOJE })).toBe('futura');
+    expect(classifyReview('2026-12-31', { hoje: dia(2027, 1, 1) })).toBe('atrasada');
   });
 
   test('revisões pendentes somam atrasadas e de hoje', () => {
     const c = caderno([], ['2026-12-01', '2026-12-10', '2026-12-10', '2026-12-20']);
-    expect(revisoesPendentes(c, { hoje: HOJE })).toBe(3);
-    expect(revisoesPendentes(caderno([], ['2026-12-20']), { hoje: HOJE })).toBe(0);
+    expect(pendingReviews(c, { hoje: HOJE })).toBe(3);
+    expect(pendingReviews(caderno([], ['2026-12-20']), { hoje: HOJE })).toBe(0);
   });
 });
 
@@ -145,11 +145,11 @@ describe('statusCaderno', () => {
   ];
 
   test.each(casos)('dias %j, revisões %j → %s', (dias, revisoes, chave) => {
-    expect(statusCaderno(caderno(dias, revisoes), { hoje: HOJE })).toBe(STATUS_CADERNO[chave]);
+    expect(notebookStatus(caderno(dias, revisoes), { hoje: HOJE })).toBe(NOTEBOOK_STATUS[chave]);
   });
 
   test('textos definidos', () => {
-    expect(STATUS_CADERNO).toEqual({
+    expect(NOTEBOOK_STATUS).toEqual({
       estudouComAtrasadas: 'Dia de estudo adicionado, mas revisões em atraso',
       estudouComHoje: 'Dia de estudo adicionado, mas revisões para hoje',
       estudouSemPendentes: 'Dia de estudo adicionado e zero lições para revisar',
@@ -160,65 +160,61 @@ describe('statusCaderno', () => {
   });
 
   test('estudouHoje confere o dia no histórico', () => {
-    expect(estudouHoje(caderno(estudou), { hoje: HOJE })).toBe(true);
-    expect(estudouHoje(caderno(naoEstudou), { hoje: HOJE })).toBe(false);
+    expect(studiedToday(caderno(estudou), { hoje: HOJE })).toBe(true);
+    expect(studiedToday(caderno(naoEstudou), { hoje: HOJE })).toBe(false);
   });
 });
 
 describe('fluxo com o Caderno real', () => {
   const palavras = {
-    conteudo: { tipo: TIPOS.PALAVRAS, titulo: 'Viagem', idioma: 'en-US', itens: ['ticket'] },
+    conteudo: { tipo: TYPES.PALAVRAS, titulo: 'Viagem', idioma: 'en-US', itens: ['ticket'] },
   };
   const frases = {
     titulo: 'Hotel',
-    conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Good morning.'] },
+    conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Good morning.'] },
   };
   const meta = { titulo: 'Inglês', idioma: 'en-US' };
 
   test('o Caderno nasce com o dia da criação e sequência 1', () => {
-    const c = criarNovoCaderno(meta, palavras, { hoje: dia(2026, 12, 3) });
-    expect(sequenciaAtual(c, { hoje: dia(2026, 12, 3) })).toBe(1);
-    expect(totalDiasEstudo(c)).toBe(1);
-    expect(statusCaderno(c, { hoje: dia(2026, 12, 3) })).toBe(STATUS_CADERNO.estudouSemPendentes);
+    const c = createNotebook(meta, palavras, { hoje: dia(2026, 12, 3) });
+    expect(currentStreak(c, { hoje: dia(2026, 12, 3) })).toBe(1);
+    expect(totalStudyDays(c)).toBe(1);
+    expect(notebookStatus(c, { hoje: dia(2026, 12, 3) })).toBe(NOTEBOOK_STATUS.estudouSemPendentes);
   });
 
   test('pendentes ao acrescentar uma lição nova', () => {
-    const c = incrementarSessao(
-      criarNovoCaderno(meta, palavras, { hoje: dia(2026, 12, 3) }),
-      frases,
-      {
-        hoje: dia(2026, 12, 6),
-      }
-    );
+    const c = appendLesson(createNotebook(meta, palavras, { hoje: dia(2026, 12, 3) }), frases, {
+      hoje: dia(2026, 12, 6),
+    });
     const hoje = dia(2026, 12, 6);
-    expect(sequenciaAtual(c, { hoje })).toBe(1);
-    expect(estudoInterrompidoEm(c, { hoje })).toBeNull();
-    expect(revisoesPendentes(c, { hoje })).toBe(1);
-    expect(statusCaderno(c, { hoje })).toBe(STATUS_CADERNO.estudouComAtrasadas);
-    expect(avisoRevisoesPendentes(c, EVENTOS_ESTUDO.licaoNova, { hoje })).toBe(
+    expect(currentStreak(c, { hoje })).toBe(1);
+    expect(streakBrokenOn(c, { hoje })).toBeNull();
+    expect(pendingReviews(c, { hoje })).toBe(1);
+    expect(notebookStatus(c, { hoje })).toBe(NOTEBOOK_STATUS.estudouComAtrasadas);
+    expect(pendingReviewsNotice(c, STUDY_EVENTS.licaoNova, { hoje })).toBe(
       'Lição nova adicionada, mas falta revisar 1 lição'
     );
   });
 
   test('pendentes ao editar uma lição', () => {
-    let c = criarNovoCaderno(meta, palavras, { hoje: dia(2026, 12, 1) });
-    c = incrementarSessao(c, frases, { hoje: dia(2026, 12, 2) });
+    let c = createNotebook(meta, palavras, { hoje: dia(2026, 12, 1) });
+    c = appendLesson(c, frases, { hoje: dia(2026, 12, 2) });
     const hoje = dia(2026, 12, 8);
-    c = registrarDiaEstudo(c, { hoje });
-    expect(avisoRevisoesPendentes(c, EVENTOS_ESTUDO.licaoEditada, { hoje })).toBe(
+    c = recordStudyDay(c, { hoje });
+    expect(pendingReviewsNotice(c, STUDY_EVENTS.licaoEditada, { hoje })).toBe(
       'Lição editada, mas falta revisar 2 lições'
     );
-    expect(avisoRevisoesPendentes(c, EVENTOS_ESTUDO.licaoNova, { hoje })).toBe(
+    expect(pendingReviewsNotice(c, STUDY_EVENTS.licaoNova, { hoje })).toBe(
       'Lição nova adicionada, mas falta revisar 2 lições'
     );
   });
 
   test('sem pendentes, não há aviso; evento desconhecido é erro', () => {
-    const c = criarNovoCaderno(meta, palavras, { hoje: dia(2026, 12, 3) });
+    const c = createNotebook(meta, palavras, { hoje: dia(2026, 12, 3) });
     expect(
-      avisoRevisoesPendentes(c, EVENTOS_ESTUDO.licaoEditada, { hoje: dia(2026, 12, 3) })
+      pendingReviewsNotice(c, STUDY_EVENTS.licaoEditada, { hoje: dia(2026, 12, 3) })
     ).toBeNull();
-    expect(() => avisoRevisoesPendentes(c, 'gerenciar')).toThrow(TypeError);
+    expect(() => pendingReviewsNotice(c, 'gerenciar')).toThrow(TypeError);
   });
 });
 
@@ -235,35 +231,35 @@ describe('datas por extenso', () => {
   };
 
   test('cobre os 8 idiomas da interface', () => {
-    expect(Object.keys(esperado).sort()).toEqual(Object.keys(IDIOMAS_INTERFACE).sort());
+    expect(Object.keys(esperado).sort()).toEqual(Object.keys(UI_LANGUAGES).sort());
   });
 
   test.each(Object.entries(esperado))('%s', (idioma, texto) => {
-    expect(formatarDataExtenso('2026-12-03', idioma)).toBe(texto);
-    expect(formatarDataExtenso(new Date(2026, 11, 3), idioma)).toBe(texto);
+    expect(formatLongDate('2026-12-03', idioma)).toBe(texto);
+    expect(formatLongDate(new Date(2026, 11, 3), idioma)).toBe(texto);
   });
 
   test('aceita DD/MM/AAAA e trata vazio e inválido como a data curta', () => {
-    expect(formatarDataExtenso('03/12/2026')).toBe(esperado['pt-BR']);
-    expect(formatarDataExtenso('')).toBe('—');
-    expect(formatarDataExtenso('—')).toBe('—');
-    expect(formatarDataExtenso('xyz')).toBe('xyz');
-    expect(formatarDataCurta('2026-12-03', 'en-US')).toBe('Dec 3, 2026');
+    expect(formatLongDate('03/12/2026')).toBe(esperado['pt-BR']);
+    expect(formatLongDate('')).toBe('—');
+    expect(formatLongDate('—')).toBe('—');
+    expect(formatLongDate('xyz')).toBe('xyz');
+    expect(formatShortDate('2026-12-03', 'en-US')).toBe('Dec 3, 2026');
   });
 });
 
 describe('textos do painel nos 8 idiomas', () => {
-  const idiomas = Object.keys(IDIOMAS_INTERFACE).filter((idioma) => idioma !== 'pt-BR');
+  const idiomas = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
   const textos = [
-    ...Object.values(STATUS_CADERNO),
-    MENSAGENS_CADERNO.hora,
-    MENSAGENS_CADERNO.diasEstudo,
+    ...Object.values(NOTEBOOK_STATUS),
+    NOTEBOOK_MESSAGES.hora,
+    NOTEBOOK_MESSAGES.diasEstudo,
     'Lição nova adicionada, mas falta revisar 1 lição',
     'Lição editada, mas falta revisar 1 lição',
   ];
 
   test.each(idiomas)('%s traduz o status, as mensagens e os avisos', (idioma) => {
-    for (const texto of textos) expect(traduzir(texto, idioma)).not.toBe(texto);
+    for (const texto of textos) expect(translate(texto, idioma)).not.toBe(texto);
   });
 
   test.each(idiomas)('%s mantém o número dos avisos com várias lições', (idioma) => {
@@ -271,7 +267,7 @@ describe('textos do painel nos 8 idiomas', () => {
       'Lição nova adicionada, mas falta revisar 7 lições',
       'Lição editada, mas falta revisar 7 lições',
     ]) {
-      const traduzido = traduzir(texto, idioma);
+      const traduzido = translate(texto, idioma);
       expect(traduzido).not.toBe(texto);
       expect(traduzido).toContain('7');
     }
@@ -296,13 +292,13 @@ describe('mensagemRevisoesHoje', () => {
   ];
 
   test.each(casos)('revisões %j → %s', (revisoes, mensagem) => {
-    expect(mensagemRevisoesHoje(caderno([], revisoes), { hoje: HOJE })).toBe(mensagem);
+    expect(todayReviewsMessage(caderno([], revisoes), { hoje: HOJE })).toBe(mensagem);
   });
 
-  const idiomas = Object.keys(IDIOMAS_INTERFACE).filter((idioma) => idioma !== 'pt-BR');
+  const idiomas = Object.keys(UI_LANGUAGES).filter((idioma) => idioma !== 'pt-BR');
   test.each(idiomas)('%s traduz as mensagens e mantém os números', (idioma) => {
     for (const [, mensagem] of casos) {
-      const traduzida = traduzir(mensagem, idioma);
+      const traduzida = translate(mensagem, idioma);
       expect(traduzida, mensagem).not.toBe(mensagem);
       for (const numero of mensagem.match(/\d+/g) || []) expect(traduzida).toContain(numero);
     }
@@ -312,7 +308,7 @@ describe('mensagemRevisoesHoje', () => {
       'Recorde: 1 dia',
       'Recorde: 40 dias',
     ]) {
-      const traduzido = traduzir(texto, idioma);
+      const traduzido = translate(texto, idioma);
       expect(traduzido, texto).not.toBe(texto);
       expect(traduzido).toContain(texto.match(/\d+/)[0]);
     }

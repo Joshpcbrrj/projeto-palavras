@@ -51,7 +51,7 @@ function contar(texto, regex) {
  * @param {string} texto
  * @returns {string} código como 'pt-BR', 'en-US' ou ''
  */
-export function detectarIdioma(texto) {
+export function detectLanguage(texto) {
   const amostra = String(texto || '').slice(0, AMOSTRA);
   const letras = contar(amostra, /\p{L}/gu);
   if (!letras) return '';
@@ -78,7 +78,7 @@ const base = (codigo) => String(codigo || '').split('-')[0];
  * Idiomas diferentes: vale o detectado, pois a declaração costuma estar errada.
  * Sem detecção: vale o declarado.
  */
-export function combinarIdiomas(declarado, detectado) {
+export function combineLanguages(declarado, detectado) {
   if (!detectado) return declarado || '';
   if (declarado && base(declarado) === base(detectado)) return declarado;
   return detectado;

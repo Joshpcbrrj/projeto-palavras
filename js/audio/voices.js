@@ -12,23 +12,23 @@ const VOZES_NOVIDADE =
   /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eloquence|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|espeak/i;
 
 /** Normaliza códigos como "en_US" (Android) para "en-US". */
-export function normalizarIdioma(lang) {
+export function normalizeLanguage(lang) {
   return String(lang || '')
     .replace('_', '-')
     .toLowerCase();
 }
 
-export function idiomaBase(lang) {
-  return normalizarIdioma(lang).split('-')[0];
+export function baseLanguage(lang) {
+  return normalizeLanguage(lang).split('-')[0];
 }
 
 /** Pontua uma voz para um idioma. Retorna -1 se a voz não serve para o idioma. */
-export function pontuarVoz(voz, idioma) {
-  const lang = normalizarIdioma(voz.lang);
-  const alvo = normalizarIdioma(idioma);
+export function scoreVoice(voz, idioma) {
+  const lang = normalizeLanguage(voz.lang);
+  const alvo = normalizeLanguage(idioma);
   let pontos;
   if (lang === alvo) pontos = 100;
-  else if (idiomaBase(lang) === idiomaBase(alvo)) pontos = 60;
+  else if (baseLanguage(lang) === baseLanguage(alvo)) pontos = 60;
   else return -1;
 
   const nome = voz.name || '';
@@ -41,7 +41,7 @@ export function pontuarVoz(voz, idioma) {
   return pontos;
 }
 
-export function vozDeAltaQualidade(voz) {
+export function isHighQualityVoice(voz) {
   return QUALIDADE_ALTA.test(voz?.name || '') || /google/i.test(voz?.name || '');
 }
 
@@ -110,7 +110,7 @@ export class VoiceManager {
   /** Vozes que servem para o idioma, da melhor para a pior. */
   listar(idioma) {
     return this.vozes
-      .map((voz) => ({ voz, pontos: pontuarVoz(voz, idioma) }))
+      .map((voz) => ({ voz, pontos: scoreVoice(voz, idioma) }))
       .filter((v) => v.pontos >= 0)
       .sort((a, b) => b.pontos - a.pontos || a.voz.name.localeCompare(b.voz.name))
       .map((v) => v.voz);

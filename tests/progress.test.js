@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'vitest';
-import { APP, TIPOS } from '../js/config.js';
+import { APP, TYPES } from '../js/config.js';
 import {
-  ErroProgresso,
-  MAXIMO_PALAVRAS_CAPTURADAS,
-  MENSAGENS_PROGRESSO,
-  TAMANHO_MAXIMO_PROGRESSO,
-  VERSAO_PROGRESSO,
-  criarProgresso,
-  lerArquivoProgresso,
-  lerProgresso,
-  nomeArquivoProgresso,
-  serializarProgresso,
+  ProgressError,
+  MAX_CAPTURED_WORDS,
+  PROGRESS_MESSAGES,
+  MAX_PROGRESS_SIZE,
+  PROGRESS_VERSION,
+  createProgress,
+  readProgressFile,
+  parseProgress,
+  progressFileName,
+  serializeProgress,
 } from '../js/study/progress.js';
 
 const AGORA = new Date(2026, 11, 3, 9, 5);
 
 const dadosFrases = {
-  tipo: TIPOS.FRASES,
+  tipo: TYPES.FRASES,
   titulo: 'Viagem',
   idioma: 'en-US',
   itens: ['Good morning.', 'Where is the station?', 'Thank you.'],
@@ -34,7 +34,7 @@ const sessaoFrases = {
 };
 
 const dadosTexto = {
-  tipo: TIPOS.TEXTO,
+  tipo: TYPES.TEXTO,
   titulo: 'Notícia',
   idioma: 'en-US',
   texto: 'The train left early. Everyone was surprised. Nobody complained.',
@@ -42,18 +42,18 @@ const dadosTexto = {
 };
 
 const progressoFrases = () =>
-  criarProgresso({ dados: dadosFrases, sessao: sessaoFrases, agora: AGORA });
+  createProgress({ dados: dadosFrases, sessao: sessaoFrases, agora: AGORA });
 const jsonDe = (objeto) => JSON.stringify(objeto);
 
 function esperarErro(texto, chave) {
   let erro;
   try {
-    lerProgresso(texto);
+    parseProgress(texto);
   } catch (e) {
     erro = e;
   }
-  expect(erro).toBeInstanceOf(ErroProgresso);
-  expect(erro.message).toBe(MENSAGENS_PROGRESSO[chave]);
+  expect(erro).toBeInstanceOf(ProgressError);
+  expect(erro.message).toBe(PROGRESS_MESSAGES[chave]);
 }
 
 function alterado(mudar) {
@@ -68,7 +68,7 @@ describe('criarProgresso', () => {
     expect(progresso).toMatchObject({
       app: APP.id,
       formato: 'progresso',
-      versao: VERSAO_PROGRESSO,
+      versao: PROGRESS_VERSION,
       geradoEm: AGORA.toISOString(),
       sessao: sessaoFrases,
     });
@@ -78,7 +78,7 @@ describe('criarProgresso', () => {
   });
 
   test('omite campos indefinidos da sessão', () => {
-    const progresso = criarProgresso({
+    const progresso = createProgress({
       dados: dadosFrases,
       sessao: { itens: ['Thank you.'], indiceAtual: 0, vistos: undefined },
     });
@@ -86,11 +86,11 @@ describe('criarProgresso', () => {
   });
 
   test('recusa material vazio', () => {
-    expect(() => criarProgresso({ dados: { ...dadosFrases, itens: [] } })).toThrow();
+    expect(() => createProgress({ dados: { ...dadosFrases, itens: [] } })).toThrow();
   });
 
   test('o nome segue o padrão do PDF', () => {
-    expect(nomeArquivoProgresso({ titulo: 'Minha Viagem!' }, AGORA)).toBe(
+    expect(progressFileName({ titulo: 'Minha Viagem!' }, AGORA)).toBe(
       'progresso_minha-viagem_2026-12-03_09h05.json'
     );
   });
@@ -99,26 +99,26 @@ describe('criarProgresso', () => {
 describe('lerProgresso', () => {
   test('ida e volta preserva o material e a sessão', () => {
     const original = progressoFrases();
-    const lido = lerProgresso(serializarProgresso(original));
+    const lido = parseProgress(serializeProgress(original));
     expect(lido).toEqual(original);
   });
 
   test('progresso de texto com trecho atual e palavras capturadas', () => {
-    const original = criarProgresso({
+    const original = createProgress({
       dados: dadosTexto,
       sessao: {
         trechoAtual: 2,
         palavrasCapturadas: [{ palavra: 'surprised', contexto: 'Everyone was surprised.' }],
       },
     });
-    const lido = lerProgresso(serializarProgresso(original));
+    const lido = parseProgress(serializeProgress(original));
     expect(lido.material.texto).toBe(dadosTexto.texto);
     expect(lido.material.marcacoesTexto).toEqual([1]);
     expect(lido.sessao).toEqual(original.sessao);
   });
 
   test('sessão vazia é aceita (material sem sessão iniciada)', () => {
-    const lido = lerProgresso(jsonDe(criarProgresso({ dados: dadosFrases })));
+    const lido = parseProgress(jsonDe(createProgress({ dados: dadosFrases })));
     expect(lido.sessao).toEqual({});
   });
 
@@ -144,7 +144,7 @@ describe('lerProgresso', () => {
       'versao'
     );
     esperarErro(
-      alterado((p) => (p.versao = VERSAO_PROGRESSO + 1)),
+      alterado((p) => (p.versao = PROGRESS_VERSION + 1)),
       'versao'
     );
     esperarErro(
@@ -193,8 +193,8 @@ describe('lerProgresso', () => {
   });
 
   test('marcações de escuta só valem para frases', () => {
-    const palavras = criarProgresso({
-      dados: { ...dadosFrases, tipo: TIPOS.PALAVRAS, preferenciasEstudo: undefined },
+    const palavras = createProgress({
+      dados: { ...dadosFrases, tipo: TYPES.PALAVRAS, preferenciasEstudo: undefined },
       sessao: { itens: ['Thank you.'], indiceAtual: 0 },
     });
     palavras.sessao.marcacoesEscuta = [{ indice: 0, marcacao: 'entendi' }];
@@ -202,7 +202,7 @@ describe('lerProgresso', () => {
   });
 
   test('tipos errados no progresso de texto', () => {
-    const base = criarProgresso({ dados: dadosTexto });
+    const base = createProgress({ dados: dadosTexto });
     const casos = [
       (s) => (s.trechoAtual = 99),
       (s) => (s.trechoAtual = 1.5),
@@ -210,7 +210,7 @@ describe('lerProgresso', () => {
       (s) => (s.palavrasCapturadas = [{ palavra: 'x', contexto: 3 }]),
       (s) => (s.palavrasCapturadas = [{ palavra: 'x'.repeat(501), contexto: '' }]),
       (s) =>
-        (s.palavrasCapturadas = Array.from({ length: MAXIMO_PALAVRAS_CAPTURADAS + 1 }, () => ({
+        (s.palavrasCapturadas = Array.from({ length: MAX_CAPTURED_WORDS + 1 }, () => ({
           palavra: 'x',
           contexto: '',
         }))),
@@ -223,7 +223,7 @@ describe('lerProgresso', () => {
   });
 
   test('arquivo muito grande', () => {
-    esperarErro(' '.repeat(TAMANHO_MAXIMO_PROGRESSO + 1), 'grande');
+    esperarErro(' '.repeat(MAX_PROGRESS_SIZE + 1), 'grande');
   });
 
   test('entrada que não é texto', () => {
@@ -233,24 +233,24 @@ describe('lerProgresso', () => {
 
 describe('lerArquivoProgresso', () => {
   test('lê o arquivo escolhido', async () => {
-    const arquivo = new File([serializarProgresso(progressoFrases())], 'p.json');
-    expect((await lerArquivoProgresso(arquivo)).sessao).toEqual(sessaoFrases);
+    const arquivo = new File([serializeProgress(progressoFrases())], 'p.json');
+    expect((await readProgressFile(arquivo)).sessao).toEqual(sessaoFrases);
   });
 
   test('recusa arquivo grande antes de ler o conteúdo', async () => {
-    const arquivo = { size: TAMANHO_MAXIMO_PROGRESSO + 1, text: () => Promise.reject() };
-    await expect(lerArquivoProgresso(arquivo)).rejects.toThrow(MENSAGENS_PROGRESSO.grande);
+    const arquivo = { size: MAX_PROGRESS_SIZE + 1, text: () => Promise.reject() };
+    await expect(readProgressFile(arquivo)).rejects.toThrow(PROGRESS_MESSAGES.grande);
   });
 
   test('recusa algo que não é arquivo', async () => {
-    await expect(lerArquivoProgresso(null)).rejects.toThrow(MENSAGENS_PROGRESSO.corrompido);
+    await expect(readProgressFile(null)).rejects.toThrow(PROGRESS_MESSAGES.corrompido);
   });
 });
 
 describe('progresso: casos-limite', () => {
   test('sem sessão (null), o progresso sai com a sessão vazia', () => {
-    const progresso = criarProgresso({ dados: dadosFrases, sessao: null, agora: AGORA });
-    expect(progresso.sessao).toEqual(criarProgresso({ dados: dadosFrases, agora: AGORA }).sessao);
+    const progresso = createProgress({ dados: dadosFrases, sessao: null, agora: AGORA });
+    expect(progresso.sessao).toEqual(createProgress({ dados: dadosFrases, agora: AGORA }).sessao);
   });
 
   test('sessão que não é objeto recusa o arquivo', () => {

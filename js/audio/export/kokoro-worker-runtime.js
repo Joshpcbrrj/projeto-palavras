@@ -1,7 +1,7 @@
 const MODELO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 
 /** Registra o protocolo do worker com uma implementação de TTS injetável. */
-export function iniciarWorkerKokoro(scope, KokoroTTS) {
+export function startKokoroWorker(scope, KokoroTTS) {
   let tts = null;
 
   scope.onmessage = async ({ data }) => {

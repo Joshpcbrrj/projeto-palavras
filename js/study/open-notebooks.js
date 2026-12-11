@@ -14,16 +14,12 @@
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
 
+import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
 import {
-  consumirAvisoCopiaQuebrada,
-  encerrarAvisoCopiaQuebrada,
-  registrarCopiaQuebrada,
-} from './notebook.js';
-import {
-  mensagemRevisoesHoje,
-  recordeSequencia,
-  sequenciaAtual,
-  statusCaderno,
+  todayReviewsMessage,
+  longestStreak,
+  currentStreak,
+  notebookStatus,
 } from './notebook-study.js';
 
 /** Valores de `arquivo` usados aqui (os mesmos de `ARQUIVOS_CADERNO` do importador). */
@@ -31,7 +27,7 @@ const QUEBRADO = 'quebrado';
 const COMPLETO = 'completo';
 
 /** Estado inicial: Cadernos com dados e Cadernos leves (ou quebrados) aguardando o JSON. */
-export const estadoCadernosVazio = () => ({ cadernos: [], leves: [] });
+export const emptyOpenNotebooksState = () => ({ cadernos: [], leves: [] });
 
 /** Resumo de um arquivo aberto do Caderno. */
 function resumoArquivo(entrada) {
@@ -73,7 +69,7 @@ const temQuebrado = (arquivos) => arquivos.some((a) => a.arquivo === QUEBRADO);
  * @param {object} entrada
  * @param {{hoje?: Date}} [opcoes] data do registro da quebra
  */
-export function registrarCadernoAberto(estado, entrada, { hoje = new Date() } = {}) {
+export function registerOpenNotebook(estado, entrada, { hoje = new Date() } = {}) {
   const { cadernos, leves } = estado;
   if (!entrada.caderno) {
     const aberto = cadernos.find((c) => c.id === entrada.id);
@@ -81,7 +77,7 @@ export function registrarCadernoAberto(estado, entrada, { hoje = new Date() } = 
       const atualizado = {
         ...aberto,
         ...(entrada.arquivo === QUEBRADO
-          ? { caderno: registrarCopiaQuebrada(aberto.caderno, { hoje }) }
+          ? { caderno: recordBrokenCopy(aberto.caderno, { hoje }) }
           : {}),
         arquivos: juntarArquivos(aberto.arquivos, resumoArquivo(entrada)),
       };
@@ -105,8 +101,8 @@ export function registrarCadernoAberto(estado, entrada, { hoje = new Date() } = 
     resumoArquivo(entrada)
   );
   let { caderno } = maisNovo;
-  if (temQuebrado(arquivos)) caderno = registrarCopiaQuebrada(caderno, { hoje });
-  else if (entrada.arquivo === COMPLETO) caderno = encerrarAvisoCopiaQuebrada(caderno);
+  if (temQuebrado(arquivos)) caderno = recordBrokenCopy(caderno, { hoje });
+  else if (entrada.arquivo === COMPLETO) caderno = dismissBrokenCopyNotice(caderno);
   return {
     cadernos: [...cadernos.filter((c) => c.id !== entrada.id), { ...maisNovo, caderno, arquivos }],
     leves: leves.filter((l) => l.id !== entrada.id),
@@ -120,7 +116,7 @@ export function registrarCadernoAberto(estado, entrada, { hoje = new Date() } = 
  *   maior `versaoConteudo`; `semDados` diz que ele é um Caderno leve ou quebrado (o JSON
  *   daquela versão não está aberto). Sem diferença de versão, `null`.
  */
-export function compararVersoes(aberto) {
+export function compareVersions(aberto) {
   const versoes = new Set(aberto.arquivos.map((a) => a.versaoConteudo));
   if (versoes.size < 2) return null;
   const maior = Math.max(...versoes);
@@ -139,14 +135,14 @@ export function compararVersoes(aberto) {
  * @param {object} caderno
  * @param {{hoje?: Date}} [opcoes]
  */
-export function resumoCadernoAberto(caderno, { hoje = new Date() } = {}) {
+export function openNotebookSummary(caderno, { hoje = new Date() } = {}) {
   return {
     licoes: caderno.sessoes.length,
     proximaRevisao: caderno.sessoes.map((s) => s.dataRevisao).sort()[0],
-    revisoesHoje: mensagemRevisoesHoje(caderno, { hoje }),
-    sequencia: sequenciaAtual(caderno, { hoje }),
-    recorde: recordeSequencia(caderno),
-    status: statusCaderno(caderno, { hoje }),
+    revisoesHoje: todayReviewsMessage(caderno, { hoje }),
+    sequencia: currentStreak(caderno, { hoje }),
+    recorde: longestStreak(caderno),
+    status: notebookStatus(caderno, { hoje }),
   };
 }
 
@@ -160,16 +156,16 @@ export function resumoCadernoAberto(caderno, { hoje = new Date() } = {}) {
  * @param {{hoje?: Date}} [opcoes] momento do primeiro download
  * @returns {{momentos: Map<string, object>, versao: {hoje: Date, origem: object, caderno: object}}}
  */
-export function versaoParaDownload(momentos, aberto, { hoje = new Date() } = {}) {
+export function downloadVersion(momentos, aberto, { hoje = new Date() } = {}) {
   const anterior = momentos.get(aberto.id);
   if (anterior?.origem === aberto.caderno) return { momentos, versao: anterior };
   const versao = {
     hoje: anterior?.hoje || hoje,
     origem: aberto.caderno,
-    caderno: consumirAvisoCopiaQuebrada(aberto.caderno),
+    caderno: consumeBrokenCopyNotice(aberto.caderno),
   };
   return { momentos: new Map(momentos).set(aberto.id, versao), versao };
 }
 
 /** Nome do JSON refeito a partir das lições: o nome do arquivo aberto, com `.json`. */
-export const nomeJsonRefeito = (nomeArquivo) => `${nomeArquivo.replace(/\.[^.]+$/, '')}.json`;
+export const rebuiltJsonName = (nomeArquivo) => `${nomeArquivo.replace(/\.[^.]+$/, '')}.json`;

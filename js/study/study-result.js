@@ -6,23 +6,22 @@
  * Funções puras: nenhuma altera os valores recebidos. Todas recebem a data `hoje`.
  */
 
-import { dataISO } from '../core/utils.js';
-import { criarRevisao } from '../pdf/format.js';
+import { isoDate } from '../core/utils.js';
+import { createReview } from '../pdf/format.js';
 
 /** Marcações da escuta ativa: "Entendi", "Revisar" e "Pular" (não marca nada). */
-export const MARCACOES_ESCUTA = Object.freeze({
+export const LISTENING_MARKS = Object.freeze({
   ENTENDI: 'entendi',
   REVISAR: 'revisar',
   PULAR: 'pular',
 });
 
 /** Nível do progresso de cada marcação: 'forte' para "Entendi", 'fraca' para "Revisar". */
-export const nivelDaMarcacao = (marcacao) =>
-  marcacao === MARCACOES_ESCUTA.REVISAR ? 'fraca' : 'forte';
+export const markLevel = (marcacao) => (marcacao === LISTENING_MARKS.REVISAR ? 'fraca' : 'forte');
 
 /** Valor guardado para a marcação: "Pular" apaga a marcação do item. */
-export const valorMarcacaoEscuta = (marcacao) =>
-  marcacao === MARCACOES_ESCUTA.PULAR ? null : marcacao;
+export const listeningMarkValue = (marcacao) =>
+  marcacao === LISTENING_MARKS.PULAR ? null : marcacao;
 
 /**
  * Itens da sessão com uma marcação.
@@ -30,7 +29,7 @@ export const valorMarcacaoEscuta = (marcacao) =>
  * @param {Map<number, string|null>} marcacoes marcação por índice da sessão
  * @param {string} marcacao
  */
-export const itensComMarcacao = (itens, marcacoes, marcacao) =>
+export const markedItems = (itens, marcacoes, marcacao) =>
   itens.filter((_, indice) => marcacoes.get(indice) === marcacao);
 
 /**
@@ -45,17 +44,17 @@ export const itensComMarcacao = (itens, marcacoes, marcacao) =>
  * @param {Date} [dados.hoje]
  * @returns {Map<string, object>}
  */
-export function progressoDaSessao({ anterior, marcacoes, itensSessao, dias, hoje = new Date() }) {
+export function sessionProgress({ anterior, marcacoes, itensSessao, dias, hoje = new Date() }) {
   const progresso = new Map(anterior);
   marcacoes.forEach((marcacao, indice) => {
     const item = itensSessao[indice];
     if (!marcacao || !item) return;
-    const revisar = marcacao === MARCACOES_ESCUTA.REVISAR;
+    const revisar = marcacao === LISTENING_MARKS.REVISAR;
     const intervaloDias = revisar ? 1 : Math.max(dias || 1, 1);
     progresso.set(item, {
-      revisadoEm: dataISO(hoje),
-      revisarEm: criarRevisao({ intervaloDias, hoje }).revisarEm,
-      nivel: nivelDaMarcacao(marcacao),
+      revisadoEm: isoDate(hoje),
+      revisarEm: createReview({ intervaloDias, hoje }).revisarEm,
+      nivel: markLevel(marcacao),
     });
   });
   return progresso;
@@ -65,7 +64,7 @@ export function progressoDaSessao({ anterior, marcacoes, itensSessao, dias, hoje
  * Progresso dos itens escolhidos, na ordem deles (`null` para o item sem progresso). Sem
  * nenhum progresso, `undefined`: o pacote sai sem o campo.
  */
-export function progressoDosItens(itens, progresso) {
+export function itemsProgress(itens, progresso) {
   const lista = itens.map((item) => progresso.get(item) || null);
   return lista.some(Boolean) ? lista : undefined;
 }
@@ -74,7 +73,7 @@ export function progressoDosItens(itens, progresso) {
  * Itens do cartão de exportação conforme a escolha: os marcados "Revisar", os "Entendi", os
  * estudados ou todos.
  */
-export function itensDaSelecao(selecao, { revisar, entendidos, vistos, todos }) {
+export function selectionItems(selecao, { revisar, entendidos, vistos, todos }) {
   if (selecao === 'revisar') return revisar;
   if (selecao === 'entendi') return entendidos;
   if (selecao === 'vistos') return vistos;
@@ -82,7 +81,7 @@ export function itensDaSelecao(selecao, { revisar, entendidos, vistos, todos }) 
 }
 
 /** Modo de estudo guardado nas preferências do material. */
-export function modoDeEstudo({ quiz, ditado, escutaAtiva, shadowing }) {
+export function studyMode({ quiz, ditado, escutaAtiva, shadowing }) {
   if (quiz) return 'quiz';
   if (ditado) return 'ditado';
   if (!escutaAtiva) return 'flashcards';
@@ -90,7 +89,7 @@ export function modoDeEstudo({ quiz, ditado, escutaAtiva, shadowing }) {
 }
 
 /** Marcações da escuta para o progresso salvo: só os itens marcados, com o índice. */
-export const marcacoesEscutaSalvas = (marcacoes) =>
+export const savedListeningMarks = (marcacoes) =>
   [...marcacoes]
     .filter(([, marcacao]) => marcacao)
     .map(([indice, marcacao]) => ({ indice, marcacao }));
@@ -101,7 +100,7 @@ export const marcacoesEscutaSalvas = (marcacoes) =>
  * @param {number} indice
  * @returns {{marcacoes: Set<number>, marcado: boolean}} o conjunto novo e se o trecho ficou marcado
  */
-export function alternarMarcacaoTrecho(marcacoes, indice) {
+export function togglePassageMark(marcacoes, indice) {
   const novas = new Set(marcacoes);
   const marcado = !novas.has(indice);
   if (marcado) novas.add(indice);

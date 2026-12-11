@@ -8,22 +8,22 @@ import { jsPDF } from 'jspdf';
 import { JSDOM } from 'jsdom';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, test, vi } from 'vitest';
-import { IDIOMAS_INTERFACE, TIPOS } from '../js/config.js';
-import { formatarDataExtenso } from '../js/core/utils.js';
-import { gerarEpubCaderno, montarArquivosEpubCaderno } from '../js/epub/notebook.js';
-import { interpretarEpub } from '../js/epub/importer.js';
-import { gerarDocumentoCaderno } from '../js/pdf/notebook.js';
-import { interpretarPdf } from '../js/pdf/importer.js';
+import { UI_LANGUAGES, TYPES } from '../js/config.js';
+import { formatLongDate } from '../js/core/utils.js';
+import { generateNotebookEpub, buildNotebookEpubFiles } from '../js/epub/notebook.js';
+import { parseEpub } from '../js/epub/importer.js';
+import { generateNotebookDocument } from '../js/pdf/notebook.js';
+import { parsePdf } from '../js/pdf/importer.js';
 import {
-  criarNovoCaderno,
-  incrementarSessao,
-  registrarDiaEstudo,
-  validarCaderno,
+  createNotebook,
+  appendLesson,
+  recordStudyDay,
+  validateNotebook,
 } from '../js/study/notebook.js';
-import { montarConteudoCaderno, montarPainel } from '../js/study/notebook-content.js';
-import { EVENTOS_ESTUDO, STATUS_CADERNO } from '../js/study/notebook-study.js';
-import { PALAVRA_ANTIGA } from './helpers/lesson.js';
-import { copiaCompletaEpub, copiaCompletaPdf } from './helpers/notebook-copy.js';
+import { buildNotebookContent, buildDashboard } from '../js/study/notebook-content.js';
+import { STUDY_EVENTS, NOTEBOOK_STATUS } from '../js/study/notebook-study.js';
+import { OLD_WORD } from './helpers/lesson.js';
+import { fullEpubCopy, fullPdfCopy } from './helpers/notebook-copy.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
@@ -31,25 +31,25 @@ globalThis.structuredClone = (value) => nativeStructuredClone(value);
 
 const dia = (d) => new Date(2026, 11, d, 12, 0);
 const palavras = {
-  conteudo: { tipo: TIPOS.PALAVRAS, idioma: 'en-US', titulo: 'Viagem', itens: ['ticket'] },
+  conteudo: { tipo: TYPES.PALAVRAS, idioma: 'en-US', titulo: 'Viagem', itens: ['ticket'] },
 };
 const frases = {
   titulo: 'No hotel',
-  conteudo: { tipo: TIPOS.FRASES, idioma: 'en-US', itens: ['Good morning.'] },
+  conteudo: { tipo: TYPES.FRASES, idioma: 'en-US', itens: ['Good morning.'] },
 };
 
 /** Estudo em 1, 2 e 3 de dezembro; lições com revisão em 2 e 3 de dezembro. */
 function cadernoBase({ ultimaRevisao = null, criador = 'Ana' } = {}) {
-  let caderno = criarNovoCaderno({ titulo: 'Inglês', idioma: 'en-US', criador }, palavras, {
+  let caderno = createNotebook({ titulo: 'Inglês', idioma: 'en-US', criador }, palavras, {
     hoje: dia(1),
   });
-  caderno = incrementarSessao(caderno, frases, { hoje: dia(2) });
-  caderno = registrarDiaEstudo(caderno, { hoje: dia(3) });
-  return validarCaderno({ ...caderno, ultimaRevisao });
+  caderno = appendLesson(caderno, frases, { hoje: dia(2) });
+  caderno = recordStudyDay(caderno, { hoje: dia(3) });
+  return validateNotebook({ ...caderno, ultimaRevisao });
 }
 
 const painel = (caderno, opcoes = {}) =>
-  montarPainel(caderno, { hoje: dia(3), idiomaInterface: 'pt-BR', ...opcoes });
+  buildDashboard(caderno, { hoje: dia(3), idiomaInterface: 'pt-BR', ...opcoes });
 const linhas = (secao) => secao.linhas.map(([nome, valor]) => `${nome}: ${valor}`);
 
 /**
@@ -88,7 +88,7 @@ async function textoDaPaginaPdf(bytes, numero) {
 }
 
 function gerarPdf(caderno, opcoes = {}) {
-  const { doc } = gerarDocumentoCaderno(caderno, {
+  const { doc } = generateNotebookDocument(caderno, {
     jsPDF,
     rasterizar: null,
     hoje: dia(3),
@@ -131,7 +131,7 @@ describe('montarPainel', () => {
     ]);
     expect(estudo.notas).toEqual(['Aberturas do arquivo fora do app não são registradas.']);
     expect(linhas(revisoes)).toEqual([
-      `Status do caderno: ${STATUS_CADERNO.estudouComAtrasadas}`,
+      `Status do caderno: ${NOTEBOOK_STATUS.estudouComAtrasadas}`,
       'Atrasadas: 1 lição',
       'Para hoje: 1 lição',
       'Próxima revisão: Nenhuma revisão futura',
@@ -150,16 +150,16 @@ describe('montarPainel', () => {
       'Total de dias de estudo: 3',
       'Estudo interrompido em: quinta-feira, 3 de dezembro de 2026',
     ]);
-    expect(linhas(revisoes)[0]).toBe(`Status do caderno: ${STATUS_CADERNO.semEstudoComAtrasadas}`);
+    expect(linhas(revisoes)[0]).toBe(`Status do caderno: ${NOTEBOOK_STATUS.semEstudoComAtrasadas}`);
     expect(linhas(revisoes)[1]).toBe('Atrasadas: 2 lições');
   });
 
   test('próxima revisão futura e sequência de 1 dia', () => {
-    const caderno = criarNovoCaderno({ titulo: 'X', idioma: 'en-US' }, palavras, { hoje: dia(1) });
+    const caderno = createNotebook({ titulo: 'X', idioma: 'en-US' }, palavras, { hoje: dia(1) });
     const p = painel(caderno, { hoje: dia(1) });
     expect(linhas(p.secoes[1])[1]).toBe('Sequência atual: 1 dia');
     expect(linhas(p.secoes[2])).toEqual([
-      `Status do caderno: ${STATUS_CADERNO.estudouSemPendentes}`,
+      `Status do caderno: ${NOTEBOOK_STATUS.estudouSemPendentes}`,
       'Atrasadas: 0 lições',
       'Para hoje: 0 lições',
       'Próxima revisão: quarta-feira, 2 de dezembro de 2026',
@@ -168,27 +168,27 @@ describe('montarPainel', () => {
 
   test('o aviso de pendentes aparece só com o evento de lição nova ou editada', () => {
     const caderno = cadernoBase();
-    expect(painel(caderno, { evento: EVENTOS_ESTUDO.licaoNova }).secoes[2].avisos).toEqual([
+    expect(painel(caderno, { evento: STUDY_EVENTS.licaoNova }).secoes[2].avisos).toEqual([
       'Lição nova adicionada, mas falta revisar 2 lições',
     ]);
-    expect(painel(caderno, { evento: EVENTOS_ESTUDO.licaoEditada }).secoes[2].avisos).toEqual([
+    expect(painel(caderno, { evento: STUDY_EVENTS.licaoEditada }).secoes[2].avisos).toEqual([
       'Lição editada, mas falta revisar 2 lições',
     ]);
-    const semPendentes = criarNovoCaderno({ titulo: 'X', idioma: 'en-US' }, palavras, {
+    const semPendentes = createNotebook({ titulo: 'X', idioma: 'en-US' }, palavras, {
       hoje: dia(3),
     });
-    expect(painel(semPendentes, { evento: EVENTOS_ESTUDO.licaoNova }).secoes[2].avisos).toEqual([]);
+    expect(painel(semPendentes, { evento: STUDY_EVENTS.licaoNova }).secoes[2].avisos).toEqual([]);
   });
 
-  test.each(Object.keys(IDIOMAS_INTERFACE))('textos e datas em %s', (idioma) => {
+  test.each(Object.keys(UI_LANGUAGES))('textos e datas em %s', (idioma) => {
     const p = painel(cadernoBase({ ultimaRevisao: '2026-12-03' }), {
       idiomaInterface: idioma,
-      evento: EVENTOS_ESTUDO.licaoEditada,
+      evento: STUDY_EVENTS.licaoEditada,
     });
-    expect(p.situacaoEm).toContain(formatarDataExtenso(dia(3), idioma));
+    expect(p.situacaoEm).toContain(formatLongDate(dia(3), idioma));
     expect(p.situacaoEm).not.toContain('{data}');
     const textos = textosDoPainel(p).join('\n');
-    expect(textos).not.toMatch(PALAVRA_ANTIGA[idioma]);
+    expect(textos).not.toMatch(OLD_WORD[idioma]);
     if (idioma !== 'pt-BR') {
       for (const pt of [
         'Painel de estudo',
@@ -208,14 +208,14 @@ describe('montarPainel', () => {
   });
 
   test('montarConteudoCaderno leva o painel com a data de geração', () => {
-    const conteudo = montarConteudoCaderno(cadernoBase(), { hoje: dia(8) });
+    const conteudo = buildNotebookContent(cadernoBase(), { hoje: dia(8) });
     expect(conteudo.painel.situacaoEm).toContain('8 de dezembro de 2026');
   });
 });
 
 describe('painel no PDF e no EPUB', () => {
   const caderno = cadernoBase({ ultimaRevisao: '2026-12-03' });
-  const opcoes = { evento: EVENTOS_ESTUDO.licaoNova };
+  const opcoes = { evento: STUDY_EVENTS.licaoNova };
   const esperado = textosDoPainel(painel(caderno, opcoes));
 
   test('PDF: página do painel logo depois da capa e antes do sumário, na ordem montada', async () => {
@@ -228,7 +228,7 @@ describe('painel no PDF e no EPUB', () => {
   });
 
   test('EPUB: capítulo do painel com as mesmas informações na mesma ordem', () => {
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: dia(3), ...opcoes });
+    const { arquivos } = buildNotebookEpubFiles(caderno, { hoje: dia(3), ...opcoes });
     esperarEmOrdem(xhtmlParaTexto(arquivos['OEBPS/painel.xhtml']), esperado);
     const nav = arquivos['OEBPS/nav.xhtml'];
     esperarEmOrdem(nav, ['href="capa.xhtml"', 'href="painel.xhtml"', 'href="sessao-1.xhtml"']);
@@ -242,7 +242,7 @@ describe('painel no PDF e no EPUB', () => {
     const linhasIngles = textosDoPainel(painel(caderno, ingles));
     expect(linhasIngles[0]).toBe('Study panel');
     esperarEmOrdem(await textoDaPaginaPdf(gerarPdf(caderno, ingles), 2), linhasIngles);
-    const { arquivos } = montarArquivosEpubCaderno(caderno, { hoje: dia(3), ...ingles });
+    const { arquivos } = buildNotebookEpubFiles(caderno, { hoje: dia(3), ...ingles });
     esperarEmOrdem(
       xhtmlParaTexto(arquivos['OEBPS/painel.xhtml']).replaceAll('&#39;', "'"),
       linhasIngles
@@ -256,28 +256,33 @@ describe('painel no PDF e no EPUB', () => {
       larguraMm: 20,
       alturaMm: 5,
     }));
-    gerarDocumentoCaderno(caderno, { jsPDF, rasterizar, hoje: dia(3), idiomaInterface: 'ja-JP' });
+    generateNotebookDocument(caderno, {
+      jsPDF,
+      rasterizar,
+      hoje: dia(3),
+      idiomaInterface: 'ja-JP',
+    });
     expect(rasterizar.mock.calls.map(([texto]) => texto)).toContain('学習パネル');
   });
 
   test('ida e volta: JSON → PDF e EPUB → reabrir com o Caderno idêntico', async () => {
-    const copiaPdf = await copiaCompletaPdf(caderno, dia(3));
-    const pdf = await interpretarPdf(
+    const copiaPdf = await fullPdfCopy(caderno, dia(3));
+    const pdf = await parsePdf(
       gerarPdf(caderno, { ...opcoes, copia: copiaPdf }),
       'c.pdf',
       pdfjsLib,
       { carregarZip: async () => fflate }
     );
     expect(pdf.caderno).toEqual(caderno);
-    const { bytes } = gerarEpubCaderno(caderno, {
+    const { bytes } = generateNotebookEpub(caderno, {
       zipSync: fflate.zipSync,
       hoje: dia(3),
-      copia: await copiaCompletaEpub(caderno, dia(3)),
+      copia: await fullEpubCopy(caderno, dia(3)),
       ...opcoes,
     });
     // O importador de EPUB lê o OPF com o DOMParser, que o ambiente node não tem.
     globalThis.DOMParser ??= new JSDOM().window.DOMParser;
-    const epub = await interpretarEpub(bytes, 'c.epub', { unzipSync: fflate.unzipSync });
+    const epub = await parseEpub(bytes, 'c.epub', { unzipSync: fflate.unzipSync });
     expect(epub.caderno).toEqual(caderno);
     expect(epub.caderno.diasEstudo).toEqual(['2026-12-01', '2026-12-02', '2026-12-03']);
     expect(epub.caderno.ultimaRevisao).toBe('2026-12-03');

@@ -29,18 +29,18 @@ oh ok okay hi hello
 const LISTAS = { en: new Set(INGLES.split(/\s+/).filter(Boolean)) };
 
 /** A palavra é muito comum no idioma? (só há lista para inglês) */
-export function ehPalavraComum(palavra, idioma = 'en') {
+export function isCommonWord(palavra, idioma = 'en') {
   const lista = LISTAS[String(idioma).split('-')[0].toLowerCase()];
   if (!lista) return false;
   return lista.has(String(palavra).toLowerCase().replace(/’/g, "'"));
 }
 
 /** Há lista de palavras comuns para o idioma? */
-export function temListaDeComuns(idioma) {
+export function hasCommonWordList(idioma) {
   return Boolean(LISTAS[String(idioma).split('-')[0].toLowerCase()]);
 }
 
 /** Remove as palavras muito comuns de uma lista. */
-export function semPalavrasComuns(palavras, idioma) {
-  return temListaDeComuns(idioma) ? palavras.filter((p) => !ehPalavraComum(p, idioma)) : palavras;
+export function withoutCommonWords(palavras, idioma) {
+  return hasCommonWordList(idioma) ? palavras.filter((p) => !isCommonWord(p, idioma)) : palavras;
 }

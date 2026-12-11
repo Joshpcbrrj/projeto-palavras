@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { ESTADOS_SESSAO, StudySession } from '../js/study/session.js';
+import { SESSION_STATES, StudySession } from '../js/study/session.js';
 
 describe('StudySession', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -29,7 +29,7 @@ describe('StudySession', () => {
     await vi.advanceTimersByTimeAsync(2000);
     expect(exibidos).toEqual(['um', 'dois', 'três']);
     expect(falados).toEqual(['um', 'dois', 'três']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    expect(sessao.estado).toBe(SESSION_STATES.CONCLUIDA);
     expect(aoConcluir).toHaveBeenCalledTimes(1);
   });
 
@@ -40,7 +40,7 @@ describe('StudySession', () => {
     sessao.pausar();
     await vi.advanceTimersByTimeAsync(10_000);
     expect(exibidos).toEqual(['um']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.PAUSADA);
+    expect(sessao.estado).toBe(SESSION_STATES.PAUSADA);
   });
 
   test('retomar várias vezes não cria laços paralelos', async () => {
@@ -65,14 +65,14 @@ describe('StudySession', () => {
     sessao.pausar();
     sessao.proximo();
     expect(sessao.indice).toBe(1);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.PAUSADA);
+    expect(sessao.estado).toBe(SESSION_STATES.PAUSADA);
     sessao.anterior();
     expect(exibidos.at(-1)).toBe('um');
     sessao.retomar();
     sessao.proximo();
     await vi.advanceTimersByTimeAsync(0);
     expect(sessao.itemAtual).toBe('dois');
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.RODANDO);
+    expect(sessao.estado).toBe(SESSION_STATES.RODANDO);
   });
 
   test('avançar no último item conclui a sessão', async () => {
@@ -81,7 +81,7 @@ describe('StudySession', () => {
     sessao.iniciar(2);
     await vi.advanceTimersByTimeAsync(0);
     sessao.proximo();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    expect(sessao.estado).toBe(SESSION_STATES.CONCLUIDA);
     expect(aoConcluir).toHaveBeenCalled();
   });
 
@@ -98,16 +98,16 @@ describe('StudySession', () => {
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(1000);
     expect(exibidos).toEqual(['primeira frase']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.RODANDO);
+    expect(sessao.estado).toBe(SESSION_STATES.RODANDO);
 
     sessao.proximo();
     await vi.advanceTimersByTimeAsync(0);
     expect(exibidos).toEqual(['primeira frase', 'segunda frase']);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.RODANDO);
+    expect(sessao.estado).toBe(SESSION_STATES.RODANDO);
 
     sessao.proximo();
     await vi.advanceTimersByTimeAsync(0);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    expect(sessao.estado).toBe(SESSION_STATES.CONCLUIDA);
     expect(aoConcluir).toHaveBeenCalledOnce();
   });
 
@@ -122,7 +122,7 @@ describe('StudySession', () => {
     await vi.advanceTimersByTimeAsync(0);
     sessao.pausar();
     await vi.advanceTimersByTimeAsync(0);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.PAUSADA);
+    expect(sessao.estado).toBe(SESSION_STATES.PAUSADA);
     expect(exibidos).toEqual(['primeira frase']);
 
     sessao.retomar();
@@ -147,21 +147,21 @@ describe('StudySession', () => {
     sessao.iniciar(1);
     await vi.advanceTimersByTimeAsync(0);
     sessao.proximo();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    expect(sessao.estado).toBe(SESSION_STATES.CONCLUIDA);
     expect(sessao.progresso).toBe(0.5);
     sessao.proximo();
     sessao.anterior();
     sessao.encerrar();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    expect(sessao.estado).toBe(SESSION_STATES.CONCLUIDA);
 
     sessao.encerrar();
     sessao.retomar();
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.CONCLUIDA);
+    expect(sessao.estado).toBe(SESSION_STATES.CONCLUIDA);
 
     const encerrada = criar().sessao;
     encerrada.encerrar();
     encerrada.retomar();
-    expect(encerrada.estado).toBe(ESTADOS_SESSAO.ENCERRADA);
+    expect(encerrada.estado).toBe(SESSION_STATES.ENCERRADA);
   });
 
   test('a fala termina antes de começar a pausa do intervalo', async () => {
@@ -189,7 +189,7 @@ describe('StudySession', () => {
     sessao.encerrar();
     expect(sessao.itensVistos).toEqual(['um', 'dois']);
     expect(sessao.segundosAtivos).toBeCloseTo(1.5, 1);
-    expect(sessao.estado).toBe(ESTADOS_SESSAO.ENCERRADA);
+    expect(sessao.estado).toBe(SESSION_STATES.ENCERRADA);
   });
 
   test('exige ao menos um item', () => {

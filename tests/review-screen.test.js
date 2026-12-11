@@ -1,31 +1,31 @@
-import { montarTela } from './helpers/screens.js';
+import { mountScreen } from './helpers/screens.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  lerArquivo: vi.fn(),
-  confirmar: vi.fn(),
-  exportarPdfComBotao: vi.fn(),
-  baixarArquivo: vi.fn(),
+  readFile: vi.fn(),
+  confirmDialog: vi.fn(),
+  exportPdfFromButton: vi.fn(),
+  downloadFile: vi.fn(),
 }));
 
 vi.mock('../js/pdf/importer.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  lerArquivo: mocks.lerArquivo,
+  readFile: mocks.readFile,
 }));
-vi.mock('../js/ui/dialog.js', () => ({ confirmar: mocks.confirmar }));
+vi.mock('../js/ui/dialog.js', () => ({ confirmDialog: mocks.confirmDialog }));
 vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  exportarPdfComBotao: mocks.exportarPdfComBotao,
+  exportPdfFromButton: mocks.exportPdfFromButton,
 }));
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  baixarArquivo: mocks.baixarArquivo,
+  downloadFile: mocks.downloadFile,
 }));
 
-const { ReviewScreen, _limparMateriaisAbertos } = await import('../js/screens/ReviewScreen.js');
-const { definirNavegador } = await import('../js/core/nav.js');
-const { criarPacote, criarRevisao } = await import('../js/pdf/format.js');
-const { somarDias, dataISO } = await import('../js/core/utils.js');
+const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
+const { setNavigator } = await import('../js/core/nav.js');
+const { createPackage, createReview } = await import('../js/pdf/format.js');
+const { addDays, isoDate } = await import('../js/core/utils.js');
 const { toast } = await import('../js/ui/toast.js');
 const { settings } = await import('../js/services/settings.js');
 
@@ -35,16 +35,16 @@ let tela;
 
 beforeEach(() => {
   localStorage.clear();
-  _limparMateriaisAbertos();
-  mocks.lerArquivo.mockReset();
-  mocks.confirmar.mockReset().mockResolvedValue(true);
-  mocks.exportarPdfComBotao.mockReset().mockResolvedValue(undefined);
-  mocks.baixarArquivo.mockReset();
+  _clearOpenMaterials();
+  mocks.readFile.mockReset();
+  mocks.confirmDialog.mockReset().mockResolvedValue(true);
+  mocks.exportPdfFromButton.mockReset().mockResolvedValue(undefined);
+  mocks.downloadFile.mockReset();
   vi.spyOn(toast, 'info').mockImplementation(() => {});
   vi.spyOn(toast, 'sucesso').mockImplementation(() => {});
   vi.spyOn(toast, 'erro').mockImplementation(() => {});
   navegar = vi.fn();
-  definirNavegador(navegar);
+  setNavigator(navegar);
   document.body.innerHTML = '<main id="app"></main>';
   raiz = document.getElementById('app');
 });
@@ -56,19 +56,19 @@ afterEach(() => {
 describe('Reabrir material para revisão', () => {
   test('lista texto importado e abre a leitura preservando material e revisão', async () => {
     const material = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'texto',
         titulo: 'Artigo pessoal',
         idioma: 'en-US',
         texto: 'The first paragraph. The second paragraph.',
-        revisao: criarRevisao({ revisarEm: '2026-11-22', intervaloDias: 1 }),
+        revisao: createReview({ revisarEm: '2026-11-22', intervaloDias: 1 }),
       }),
       nomeArquivo: 'artigo.pdf',
     };
-    mocks.lerArquivo.mockResolvedValue([material]);
+    mocks.readFile.mockResolvedValue([material]);
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'artigo.pdf' }]);
 
     expect(raiz.querySelector('.material__titulo').textContent).toBe('Artigo pessoal');
@@ -88,7 +88,7 @@ describe('Reabrir material para revisão', () => {
 
   test('mostra prévia e encaminha texto importado para palavras ou frases', async () => {
     const material = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'texto',
         titulo: 'Garden',
         idioma: 'en-US',
@@ -96,10 +96,10 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: 'garden.pdf',
     };
-    mocks.lerArquivo.mockResolvedValue([material]);
+    mocks.readFile.mockResolvedValue([material]);
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'garden.pdf' }]);
 
     const previa = raiz.querySelector('#previa0');
@@ -128,7 +128,7 @@ describe('Reabrir material para revisão', () => {
 
   test('filtra itens fracos/vencidos e monta fila temporária sem salvar estado', async () => {
     const material = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'frases',
         titulo: 'Revisão por item',
         idioma: 'en-US',
@@ -137,23 +137,23 @@ describe('Reabrir material para revisão', () => {
         notas: ['nota fraca', 'nota forte'],
         progresso: [
           {
-            revisadoEm: dataISO(somarDias(new Date(), -2)),
-            revisarEm: dataISO(somarDias(new Date(), -1)),
+            revisadoEm: isoDate(addDays(new Date(), -2)),
+            revisarEm: isoDate(addDays(new Date(), -1)),
             nivel: 'fraca',
           },
           {
-            revisadoEm: dataISO(new Date()),
-            revisarEm: dataISO(somarDias(new Date(), 7)),
+            revisadoEm: isoDate(new Date()),
+            revisarEm: isoDate(addDays(new Date(), 7)),
             nivel: 'forte',
           },
         ],
-        revisao: criarRevisao({ revisarEm: dataISO(somarDias(new Date(), 10)) }),
+        revisao: createReview({ revisarEm: isoDate(addDays(new Date(), 10)) }),
       }),
       nomeArquivo: 'revisao.pdf',
     };
-    mocks.lerArquivo.mockResolvedValue([material]);
+    mocks.readFile.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'revisao.pdf' }]);
 
     expect(raiz.querySelector('#filaHojeTitulo').textContent).toContain('Para hoje');
@@ -180,7 +180,7 @@ describe('Reabrir material para revisão', () => {
 
   test('exporta um material de frases como TSV para download local', async () => {
     const material = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'frases',
         titulo: 'Anki local',
         idioma: 'en-US',
@@ -189,15 +189,15 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: 'anki-local.pdf',
     };
-    mocks.lerArquivo.mockResolvedValue([material]);
+    mocks.readFile.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'anki-local.pdf' }]);
 
     raiz.querySelector('[data-acao="tsv"]').click();
 
-    expect(mocks.baixarArquivo).toHaveBeenCalledOnce();
-    const [arquivo, nome] = mocks.baixarArquivo.mock.calls[0];
+    expect(mocks.downloadFile).toHaveBeenCalledOnce();
+    const [arquivo, nome] = mocks.downloadFile.mock.calls[0];
     expect(arquivo.type).toBe('text/tab-separated-values;charset=utf-8');
     expect(arquivo.size).toBeGreaterThan(0);
     expect(nome).toMatch(/^anki_.*\.tsv$/);
@@ -205,7 +205,7 @@ describe('Reabrir material para revisão', () => {
 
   test('combina listas do mesmo tipo e idioma, remove duplicatas e exporta sob confirmação', async () => {
     const pacote = (id, itens, traducao, contextos, metadados = {}) => ({
-      ...criarPacote({
+      ...createPackage({
         tipo: 'palavras',
         titulo: id,
         idioma: 'en-US',
@@ -227,13 +227,13 @@ describe('Reabrir material para revisão', () => {
         notas: ['boa', 'primeira nota'],
         progresso: [
           {
-            revisadoEm: dataISO(new Date()),
-            revisarEm: dataISO(somarDias(new Date(), 7)),
+            revisadoEm: isoDate(new Date()),
+            revisarEm: isoDate(addDays(new Date(), 7)),
             nivel: 'forte',
           },
           {
-            revisadoEm: dataISO(new Date()),
-            revisarEm: dataISO(somarDias(new Date(), 3)),
+            revisadoEm: isoDate(new Date()),
+            revisarEm: isoDate(addDays(new Date(), 3)),
             nivel: 'forte',
           },
         ],
@@ -249,20 +249,20 @@ describe('Reabrir material para revisão', () => {
         notas: ['segunda nota', 'doce'],
         progresso: [
           {
-            revisadoEm: dataISO(somarDias(new Date(), -1)),
-            revisarEm: dataISO(new Date()),
+            revisadoEm: isoDate(addDays(new Date(), -1)),
+            revisarEm: isoDate(new Date()),
             nivel: 'fraca',
           },
           {
-            revisadoEm: dataISO(new Date()),
-            revisarEm: dataISO(somarDias(new Date(), 5)),
+            revisadoEm: isoDate(new Date()),
+            revisarEm: isoDate(addDays(new Date(), 5)),
             nivel: 'forte',
           },
         ],
       }
     );
     const outroIdioma = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'palavras',
         titulo: 'fr',
         idioma: 'fr-FR',
@@ -271,13 +271,13 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: 'fr.pdf',
     };
-    mocks.lerArquivo
+    mocks.readFile
       .mockResolvedValueOnce([primeira])
       .mockResolvedValueOnce([segunda])
       .mockResolvedValueOnce([outroIdioma]);
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'one.pdf' }, { name: 'two.pdf' }, { name: 'fr.pdf' }]);
 
     const estudar = raiz.querySelector('[data-combinar="palavras"][data-idioma="en-US"]');
@@ -303,11 +303,11 @@ describe('Reabrir material para revisão', () => {
     settings.set('idiomaInterface', 'it-IT');
     const exportar = raiz.querySelector('[data-combinar-pdf="palavras"][data-idioma="en-US"]');
     exportar.click();
-    await vi.waitFor(() => expect(mocks.exportarPdfComBotao).toHaveBeenCalledOnce());
-    expect(mocks.confirmar).toHaveBeenCalledWith(
+    await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
+    expect(mocks.confirmDialog).toHaveBeenCalledWith(
       expect.objectContaining({ titulo: 'Exportar PDF combinado', confirmar: 'Gerar PDF' })
     );
-    expect(mocks.exportarPdfComBotao.mock.calls[0][1]).toMatchObject({
+    expect(mocks.exportPdfFromButton.mock.calls[0][1]).toMatchObject({
       tipo: 'palavras',
       idioma: 'en-US',
       itens: ['apple', 'banana', 'orange'],
@@ -321,7 +321,7 @@ describe('Reabrir material para revisão', () => {
   test('ignora MP3, informa erros de leitura e limpa a lista', async () => {
     const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
     const material = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'texto',
         titulo: 'Notas',
         idioma: 'en-US',
@@ -330,13 +330,13 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: 'notes.pdf',
     };
-    mocks.lerArquivo
+    mocks.readFile
       .mockResolvedValueOnce([material])
       .mockRejectedValueOnce(new Error('Arquivo inválido.'))
       .mockRejectedValueOnce({});
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([
       { name: 'notes.mp3', type: 'audio/mpeg' },
       { name: 'notes.pdf', type: 'application/pdf' },
@@ -344,7 +344,7 @@ describe('Reabrir material para revisão', () => {
       { name: 'unknown.txt', type: 'text/plain' },
     ]);
 
-    expect(mocks.lerArquivo).toHaveBeenCalledTimes(3);
+    expect(mocks.readFile).toHaveBeenCalledTimes(3);
     expect(toast.info).toHaveBeenCalledWith(
       'O MP3 foi ignorado: o PDF do kit já guarda o conteúdo e a revisão.'
     );
@@ -360,7 +360,7 @@ describe('Reabrir material para revisão', () => {
 
   test('não exporta uma lista combinada se a pessoa cancelar a confirmação', async () => {
     const material = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'frases',
         titulo: 'A',
         idioma: 'en-US',
@@ -370,7 +370,7 @@ describe('Reabrir material para revisão', () => {
       nomeArquivo: 'a.pdf',
     };
     const outro = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'frases',
         titulo: 'B',
         idioma: 'en-US',
@@ -379,21 +379,21 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: 'b.pdf',
     };
-    mocks.lerArquivo.mockResolvedValueOnce([material]).mockResolvedValueOnce([outro]);
-    mocks.confirmar.mockResolvedValue(false);
+    mocks.readFile.mockResolvedValueOnce([material]).mockResolvedValueOnce([outro]);
+    mocks.confirmDialog.mockResolvedValue(false);
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'a.pdf' }, { name: 'b.pdf' }]);
     raiz.querySelector('[data-combinar-pdf="frases"]').click();
 
-    await vi.waitFor(() => expect(mocks.confirmar).toHaveBeenCalledOnce());
-    expect(mocks.exportarPdfComBotao).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(mocks.confirmDialog).toHaveBeenCalledOnce());
+    expect(mocks.exportPdfFromButton).not.toHaveBeenCalled();
   });
 
   test('ignora vários arquivos de áudio sem tentar importar arquivos', async () => {
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([
       { name: 'one.mp3', type: 'audio/mpeg' },
       { name: 'two.wav', type: 'audio/wav' },
@@ -402,13 +402,13 @@ describe('Reabrir material para revisão', () => {
     expect(toast.info).toHaveBeenCalledWith(
       '2 arquivos de áudio ignorados: os PDFs do kit já guardam o conteúdo e a revisão.'
     );
-    expect(mocks.lerArquivo).not.toHaveBeenCalled();
+    expect(mocks.readFile).not.toHaveBeenCalled();
     expect(raiz.textContent).toContain('Nenhum arquivo aberto');
   });
 
   test('abre listas de frases, ignora controles obsoletos e permite remover materiais', async () => {
     const material = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'frases',
         titulo: 'Frases',
         idioma: 'en-US',
@@ -417,9 +417,9 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: 'frases.pdf',
     };
-    mocks.lerArquivo.mockResolvedValue([material]);
+    mocks.readFile.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'frases.pdf' }]);
 
     raiz.querySelector('#areaMateriais').click();
@@ -443,7 +443,7 @@ describe('Reabrir material para revisão', () => {
   test('avisa quando um texto importado não tem palavras nem frases e combina frases sem contexto', async () => {
     const aviso = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     const textoVazio = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'texto',
         titulo: 'Sinais',
         idioma: 'en-US',
@@ -452,7 +452,7 @@ describe('Reabrir material para revisão', () => {
       nomeArquivo: 'sinais.pdf',
     };
     const primeira = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'frases',
         titulo: 'A',
         idioma: 'en-US',
@@ -462,7 +462,7 @@ describe('Reabrir material para revisão', () => {
       nomeArquivo: 'a.pdf',
     };
     const segunda = {
-      ...criarPacote({
+      ...createPackage({
         tipo: 'frases',
         titulo: 'B',
         idioma: 'en-US',
@@ -471,13 +471,13 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: 'b.pdf',
     };
-    mocks.lerArquivo
+    mocks.readFile
       .mockResolvedValueOnce([textoVazio])
       .mockResolvedValueOnce([primeira])
       .mockResolvedValueOnce([segunda]);
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'sinais.pdf' }]);
     raiz.querySelector('[data-acao="palavras"]').click();
     raiz.querySelector('[data-acao="frases"]').click();
@@ -496,7 +496,7 @@ describe('Reabrir material para revisão', () => {
 
   test('atualiza um material já aberto com a versão mais recente do mesmo ID', async () => {
     const pacote = (titulo) => ({
-      ...criarPacote({
+      ...createPackage({
         tipo: 'palavras',
         titulo,
         idioma: 'en-US',
@@ -505,12 +505,12 @@ describe('Reabrir material para revisão', () => {
       }),
       nomeArquivo: `${titulo}.pdf`,
     });
-    mocks.lerArquivo
+    mocks.readFile
       .mockResolvedValueOnce([pacote('Original')])
       .mockResolvedValueOnce([pacote('Atualizado')]);
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'original.pdf' }]);
     await tela.abrir([{ name: 'atualizado.pdf' }]);
 
@@ -520,7 +520,7 @@ describe('Reabrir material para revisão', () => {
 
   test('combina palavras sem contexto e encaminha uma lista individual para estudar', async () => {
     const pacote = (id, itens) => ({
-      ...criarPacote({
+      ...createPackage({
         tipo: 'palavras',
         titulo: id,
         idioma: 'en-US',
@@ -531,10 +531,10 @@ describe('Reabrir material para revisão', () => {
     });
     const primeiro = pacote('one', ['apple']);
     const segundo = pacote('two', ['pear']);
-    mocks.lerArquivo.mockResolvedValueOnce([primeiro]).mockResolvedValueOnce([segundo]);
+    mocks.readFile.mockResolvedValueOnce([primeiro]).mockResolvedValueOnce([segundo]);
 
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'one.pdf' }]);
     raiz.querySelector('[data-acao="estudar"]').click();
     expect(navegar).toHaveBeenLastCalledWith(
@@ -554,7 +554,7 @@ describe('Reabrir material para revisão', () => {
 describe('Revisar arquivo: formas de abrir', () => {
   function materialDeFrases(id, progresso) {
     return {
-      ...criarPacote({
+      ...createPackage({
         id,
         tipo: 'frases',
         titulo: `Lista ${id}`,
@@ -568,9 +568,9 @@ describe('Revisar arquivo: formas de abrir', () => {
   }
 
   test('abre pelo seletor, pelo teclado e arrastando arquivos para a área', async () => {
-    mocks.lerArquivo.mockImplementation(async (arquivo) => [materialDeFrases(arquivo.name)]);
+    mocks.readFile.mockImplementation(async (arquivo) => [materialDeFrases(arquivo.name)]);
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     const area = raiz.querySelector('#areaArquivos');
     const entrada = raiz.querySelector('#entradaArquivos');
     const escolher = vi.spyOn(entrada, 'click').mockImplementation(() => {});
@@ -603,17 +603,17 @@ describe('Revisar arquivo: formas de abrir', () => {
     Object.defineProperty(entrada, 'files', { configurable: true, value: null });
     entrada.dispatchEvent(new Event('change'));
     await Promise.resolve();
-    expect(mocks.lerArquivo).toHaveBeenCalledTimes(3);
+    expect(mocks.readFile).toHaveBeenCalledTimes(3);
   });
 
   test('o atalho de itens vencidos estuda só o que já devia ter sido revisado', async () => {
     const material = materialDeFrases('vencidas', [
-      { revisadoEm: '', revisarEm: dataISO(somarDias(new Date(), -3)), nivel: '' },
-      { revisadoEm: '', revisarEm: dataISO(somarDias(new Date(), 5)), nivel: '' },
+      { revisadoEm: '', revisarEm: isoDate(addDays(new Date(), -3)), nivel: '' },
+      { revisadoEm: '', revisarEm: isoDate(addDays(new Date(), 5)), nivel: '' },
     ]);
-    mocks.lerArquivo.mockResolvedValue([material]);
+    mocks.readFile.mockResolvedValue([material]);
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'vencidas.pdf' }]);
 
     expect(raiz.textContent).toMatch(/Nível:\s*—/);
@@ -637,17 +637,17 @@ describe('Revisar arquivo: formas de abrir', () => {
       nomeArquivo: `${titulo}.pdf`,
       ...extra,
     });
-    mocks.lerArquivo.mockResolvedValue([
+    mocks.readFile.mockResolvedValue([
       antiga('a', ['one'], { progresso: [{ revisadoEm: '2026-12-01', nivel: 'forte' }] }),
       antiga('b', ['two']),
     ]);
     tela = new ReviewScreen();
-    montarTela(tela, raiz);
+    mountScreen(tela, raiz);
     await tela.abrir([{ name: 'antigas.pdf' }]);
 
     expect(raiz.querySelector('[data-combinar]')).not.toBeNull();
     expect(raiz.textContent).toMatch(/Revisar:\s*—/);
     raiz.querySelector('[data-acao="tsv"]').click();
-    expect(mocks.baixarArquivo).toHaveBeenCalledOnce();
+    expect(mocks.downloadFile).toHaveBeenCalledOnce();
   });
 });

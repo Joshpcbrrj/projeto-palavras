@@ -3,7 +3,7 @@
  * Evita dependências circulares entre as telas e o roteador.
  */
 
-export const ROTAS = Object.freeze({
+export const ROUTES = Object.freeze({
   MENU: '',
   PALAVRAS: 'palavras',
   FRASES: 'frases',
@@ -13,11 +13,11 @@ export const ROTAS = Object.freeze({
 
 let navegador = () => {};
 
-export function definirNavegador(fn) {
+export function setNavigator(fn) {
   navegador = fn;
 }
 
 /** @param {string} rota @param {object} [parametros] dados entregues à próxima tela */
-export function navegar(rota, parametros) {
+export function navigate(rota, parametros) {
   navegador(rota, parametros);
 }
