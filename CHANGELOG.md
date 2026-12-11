@@ -22,6 +22,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - `docs/FORMATO-CADERNO.md`, `docs/FORMATO-PDF.md`, `docs/FORMATO-EPUB.md` e `docs/ARQUITETURA.md`. O prompt E01 foi movido para `prompts/feitos/`.
 
+### Testes
+
+- Os testes que importam o pacote `jsdom` direto passam a ser achados sozinhos pelo `vitest.config.js` e rodam fora da VM. Um teste novo esquecido na lista manual quebrava o job do Node 22 da CI ("SyntaxError: Unexpected token 'export'"), e isso já tinha acontecido duas vezes. O `tests/vitest-config.test.js` confere a lista, e a correção está explicada no CONTRIBUTING.md ("Testes que usam o jsdom direto") e no `CLAUDE.md`.
+
 ## [3.27.0] - 2026-12-10
 
 ### Adicionado

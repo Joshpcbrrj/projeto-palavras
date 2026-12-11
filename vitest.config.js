@@ -1,15 +1,22 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 
-// Testes que importam o pacote `jsdom` direto (`new JSDOM(...)`). Dentro de uma VM, o
-// Node 22 não carrega pelo `require` do jsdom um módulo ESM de uma dependência dele
-// (`@exodus/bytes`); esses arquivos rodam fora da VM, no pool `threads`.
-const DIRECT_JSDOM_TESTS = [
-  'tests/notebook-calendar.test.js',
-  'tests/notebook-copy.test.js',
-  'tests/notebook-dashboard.test.js',
-  'tests/notebook-recovery.test.js',
-  'tests/notebook-repeated-files.test.js',
-];
+/** Um arquivo de teste importa o pacote `jsdom` direto (`import { JSDOM } from 'jsdom'`). */
+export const IMPORTS_JSDOM = /^\s*import\s[^;]*?from\s+['"]jsdom['"]/m;
+
+/**
+ * Testes que importam o pacote `jsdom` direto (`new JSDOM(...)`). Dentro de uma VM, o
+ * Node 22 não carrega pelo `require` do jsdom um módulo ESM de uma dependência dele
+ * (`@exodus/bytes`: "SyntaxError: Unexpected token 'export'"); esses arquivos rodam fora da
+ * VM, no pool `threads`. A lista é montada sozinha, lendo os imports de `tests/`: um teste
+ * novo que importe o `jsdom` não precisa ser lembrado aqui. No Node 24 o erro não aparece,
+ * então ele só surgia na CI (job do Node 22).
+ */
+export const DIRECT_JSDOM_TESTS = readdirSync('tests')
+  .filter((name) => name.endsWith('.test.js'))
+  .filter((name) => IMPORTS_JSDOM.test(readFileSync(`tests/${name}`, 'utf8')))
+  .map((name) => `tests/${name}`)
+  .sort();
 
 export default defineConfig({
   test: {

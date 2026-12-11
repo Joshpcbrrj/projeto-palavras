@@ -75,6 +75,19 @@ O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98
 
 Os testes ficam em `tests/` e usam [Vitest](https://vitest.dev/) com jsdom. A síntese de voz é simulada em `tests/helpers/fakeSpeech.js`. O arquivo `tests/pdf-roundtrip.test.js` gera PDFs reais com jsPDF e os lê com pdf.js.
 
+### Testes que usam o jsdom direto
+
+Os testes rodam em dois pools (`vitest.config.js`): a maioria no `vmThreads`, mais rápido, e os que importam o pacote `jsdom` direto (`import { JSDOM } from 'jsdom'`, em geral os de arquivos do Caderno com `// @vitest-environment node`) no `threads`. Dentro da VM, o Node 22 não carrega uma dependência ESM do jsdom e o arquivo inteiro falha com:
+
+```text
+FAIL  vm  tests/<arquivo>.test.js
+SyntaxError: Unexpected token 'export'
+ ❯ node_modules/html-encoding-sniffer/lib/html-encoding-sniffer.js
+Module …/node_modules/@exodus/bytes/encoding-lite.js … seems to be an ES Module but shipped in a CommonJS package.
+```
+
+O erro só aparece na CI, no job "Lint, formatação e testes (Node 22.x)": no Node 24 o mesmo arquivo passa. Para não depender de lembrar, a lista `DIRECT_JSDOM_TESTS` é montada sozinha a partir dos imports de `tests/`, e `tests/vitest-config.test.js` falha se um teste carregar o `jsdom` de outro jeito (`import()` ou `require`) sem entrar na lista. Se o erro voltar, confira se o teste importa o `jsdom` com um `import` estático no início da linha; se não der, ajuste `IMPORTS_JSDOM` no `vitest.config.js`. Para reproduzir com o Node 22 sem trocar o Node da máquina: `npx -y -p node@22 node node_modules/vitest/vitest.mjs run tests/<arquivo>.test.js`.
+
 ### Testes de ponta a ponta
 
 O jsdom não confere o service worker, a CSP de verdade, o pdf.js desenhando páginas, o layout no celular, o foco e o teclado. Para isso, `e2e/` tem testes com o [Playwright](https://playwright.dev/) num navegador real, servindo o app como o GitHub Pages (`e2e/server.js`, sem o Vite):
