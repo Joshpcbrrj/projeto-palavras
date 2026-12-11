@@ -15,6 +15,8 @@ const NON_LETTER_EDGE = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 function createSegmenter(language, granularity) {
   if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') return null;
   try {
+    // Conferido acima: no Firefox antes do 125, a segmentação usa os espaços.
+    // eslint-disable-next-line compat/compat
     return new Intl.Segmenter(language || undefined, { granularity });
   } catch {
     return null;

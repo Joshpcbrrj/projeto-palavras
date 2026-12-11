@@ -1,9 +1,16 @@
 import js from '@eslint/js';
+import compat from 'eslint-plugin-compat';
 import globals from 'globals';
 
 export default [
   {
-    ignores: ['node_modules/**', 'coverage/**', 'dist/**'],
+    ignores: [
+      'node_modules/**',
+      'coverage/**',
+      'dist/**',
+      'test-results/**',
+      'playwright-report/**',
+    ],
   },
   js.configs.recommended,
   {
@@ -15,6 +22,13 @@ export default [
         ...globals.browser,
       },
     },
+  },
+  // Piso de navegadores (README, "Navegadores atendidos"; Prompt 23): acusa as APIs acima
+  // do `browserslist` do package.json. A sintaxe e os métodos estáticos novos ficam com os
+  // testes de tests/project.test.js e tests/epub-exporter.test.js (lookbehind).
+  {
+    ...compat.configs['flat/recommended'],
+    files: ['js/**/*.js', 'sw.js'],
   },
   {
     files: ['sw.js'],

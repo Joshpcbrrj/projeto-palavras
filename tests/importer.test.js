@@ -64,10 +64,22 @@ describe('importação de arquivos de texto e JSON', () => {
 
     describe('PDFs com espaçamento entre letras', () => {
       const item = (str, y, extra = {}) => ({ str, transform: [12, 0, 0, 12, 10, y], ...extra });
-      /** Página que responde como o pdf.js 2.x: itens combinados ou não, conforme a opção. */
-      const spacedPage = (combined, separate) => ({
-        getTextContent: vi.fn((options) =>
-          Promise.resolve({ items: options?.disableCombineTextItems ? separate : combined })
+      /** Instrução `showText` (44) do pdf.js: glifos com o caractere e ajustes de posição. */
+      const showText = (text) => [
+        44,
+        [[...text].flatMap((char) => [{ unicode: char, isSpace: char === ' ' }, -40])],
+      ];
+      /**
+       * Página que responde como o pdf.js 4: a camada de texto (`items`) e as instruções de
+       * desenho (`drawn`, pares [instrução, argumentos]).
+       */
+      const spacedPage = (items, drawn) => ({
+        getTextContent: vi.fn(() => Promise.resolve({ items })),
+        getOperatorList: vi.fn(() =>
+          Promise.resolve({
+            fnArray: drawn.map(([operator]) => operator),
+            argsArray: drawn.map(([, args]) => args),
+          })
         ),
       });
       const openPage = (page) => extractPdfText({ numPages: 1, getPage: async () => page });
@@ -90,36 +102,54 @@ describe('importação de arquivos de texto e JSON', () => {
             item('u m a l i n h a q u e n ã o b a t e', 40),
           ],
           [
-            item('56', 900),
-            item('', 100, { hasEOL: true }),
-            item('O homem burro destrói', 100),
-            item('tudo o que constrói.', 100),
-            item('Linha normal, sem espaçamento.', 60),
-            item('outro texto', 40),
+            showText('56'),
+            [31, [12, 0, 0, 12, 10, 100]], // outra instrução (setTextMatrix) não entra
+            // Uma instrução que cobre duas linhas, e outra com o glifo nulo de alguns PDFs.
+            showText('O homem burro destrói tudo o que'),
+            [44, [[null, { unicode: 'c' }, ...showText('onstrói.')[1][0]]]],
+            showText('Linha normal, sem espaçamento.'),
+            [44, []],
+            showText('outro texto'),
           ]
         );
         await expect(openPage(page)).resolves.toBe(
           '5 6\nO homem burro destrói\ntudo o que constrói.\nLinha normal, sem espaçamento.\nu m a l i n h a q u e n ã o b a t e\n\n'
         );
-        expect(page.getTextContent).toHaveBeenCalledTimes(2);
+        expect(page.getTextContent).toHaveBeenCalledOnce();
+        // Só o conteúdo da página, sem as anotações (campos de formulário, comentários).
+        expect(page.getOperatorList).toHaveBeenCalledExactlyOnceWith({ annotationMode: 0 });
       });
 
       test('repetições seguem a ordem da página', async () => {
         const page = spacedPage(
           [item('a b c d e f', 100, { hasEOL: true }), item('a b c d e f', 80)],
-          [item('ab cd ef', 100), item('abc def', 80)]
+          [showText('ab cd ef'), showText('abc def')]
         );
         await expect(openPage(page)).resolves.toBe('ab cd ef\nabc def\n\n');
       });
 
-      test('sem linhas espaçadas, ou com pdf.js que ignora a opção, nada muda', async () => {
+      test('as quatro instruções de texto do pdf.js contam (TJ, aspas e apóstrofo)', async () => {
+        const page = spacedPage(
+          [item('a b c d e f', 100)],
+          [[45, [[{ unicode: 'abc' }, -300, { unicode: ' ' }, { unicode: 'def' }]]]]
+        );
+        await expect(openPage(page)).resolves.toBe('abc def\n\n');
+        const quote = spacedPage(
+          [item('u v w x y z', 100)],
+          [[47, [1, 2, [{ unicode: 'uvw xyz' }]]]]
+        );
+        await expect(openPage(quote)).resolves.toBe('uvw xyz\n\n');
+      });
+
+      test('sem linhas espaçadas, ou sem espaços nas instruções de desenho, nada muda', async () => {
         const normal = spacedPage([item('Texto comum.', 100)], []);
         await expect(openPage(normal)).resolves.toBe('Texto comum.\n\n');
-        expect(normal.getTextContent).toHaveBeenCalledOnce();
+        expect(normal.getOperatorList).not.toHaveBeenCalled();
 
+        // Cada letra desenhada por uma instrução: as palavras não aparecem, a linha fica.
         const lines = [item('O h o m e m b u r r o', 100)];
-        const newOne = spacedPage(lines, lines);
-        await expect(openPage(newOne)).resolves.toBe('O h o m e m b u r r o\n\n');
+        const letterByLetter = spacedPage(lines, [...'Ohomemburro'].map(showText));
+        await expect(openPage(letterByLetter)).resolves.toBe('O h o m e m b u r r o\n\n');
       });
     });
 

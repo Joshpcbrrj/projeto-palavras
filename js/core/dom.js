@@ -102,14 +102,17 @@ export function readFileBytes(file) {
 }
 
 /**
- * Carrega um script clássico (UMD) uma única vez. Com `integridade` (hash SRI), o navegador
- * só executa o arquivo se o conteúdo for exatamente o esperado.
+ * Carrega um script uma única vez: clássico (UMD) ou, com `module`, um módulo ES que se
+ * expõe numa variável global (o pdf.js). Com `integridade` (hash SRI), o navegador só
+ * executa o arquivo se o conteúdo for exatamente o esperado; o `import()` não aceita
+ * `integrity`, e o `<script type="module">` aceita.
  */
 const loadedScripts = new Map();
-export function loadScript(src, integrity) {
+export function loadScript(src, integrity, { module = false } = {}) {
   if (!loadedScripts.has(src)) {
     const promise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
+      if (module) script.type = 'module';
       script.src = src;
       script.async = true;
       script.crossOrigin = 'anonymous';

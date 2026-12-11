@@ -84,6 +84,42 @@ describe('PWA', () => {
     expect(policy).toMatch(/worker-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
     expect(policy).toMatch(/connect-src[^;]*https:\/\/huggingface\.co/);
     expect(policy).toMatch(/connect-src[^;]*https:\/\/\*\.hf\.co/);
+    // O worker do pdf.js é baixado com `fetch` (conferido pelo hash) e aberto por `blob:`.
+    expect(policy).toMatch(/connect-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
+    expect(policy).toMatch(/worker-src[^;]*blob:/);
+    // Nada de `blob:` nem `eval` para scripts: o worker não cai para a "falsa thread".
+    expect(policy).not.toMatch(/script-src[^;]*blob:/);
+    expect(policy).not.toMatch(/script-src[^;]*'unsafe-eval'/);
+  });
+
+  test('o código do app não usa sintaxe nem métodos estáticos acima do piso de navegadores', () => {
+    // O piso (README, "Navegadores atendidos") é Chrome 98, Firefox 98 e Safari 15.4, o
+    // `browserslist` do package.json. O eslint-plugin-compat confere as APIs, mas não vê a
+    // sintaxe nem os métodos estáticos novos; o lookbehind tem teste próprio
+    // (epub-exporter.test.js). Cada item aqui pede Safari 16.4 ou mais.
+    const aboveFloor = [
+      [/\bstatic\s*\{/, 'bloco static {} (Safari 16.4)'],
+      [/\bPromise\.withResolvers\b/, 'Promise.withResolvers (Safari 17.4)'],
+      [/\b(Object|Map)\.groupBy\b/, 'Object.groupBy e Map.groupBy (Safari 17.4)'],
+      [/\bArray\.fromAsync\b/, 'Array.fromAsync (Safari 16.4)'],
+      [/\.(toSorted|toReversed|toSpliced)\(/, 'cópias de arrays (Safari 16)'],
+    ];
+    const files = [...list('js'), 'sw.js'].filter((file) => file.endsWith('.js'));
+    expect(files.length).toBeGreaterThan(40);
+    const found = files.flatMap((file) => {
+      const code = read(file);
+      return aboveFloor
+        .filter(([pattern]) => pattern.test(code))
+        .map(([, name]) => `${file}: ${name}`);
+    });
+    expect(found).toEqual([]);
+    expect(JSON.parse(read('package.json')).browserslist).toEqual([
+      'chrome >= 98',
+      'edge >= 98',
+      'firefox >= 98',
+      'safari >= 15.4',
+      'ios_saf >= 15.4',
+    ]);
   });
 
   test('a versão é a mesma no package.json, no config.js e no service worker', () => {
@@ -103,6 +139,9 @@ describe('PWA', () => {
     for (const url of [...config.matchAll(/'(https:\/\/cdnjs[^']+)'/g)].map((m) => m[1])) {
       expect(sw).toContain(url);
     }
+    for (const url of [CDN.pdfjs, CDN.pdfjsWorker, CDN.fflate]) expect(sw).toContain(`'${url}'`);
+    // O pdf.js antigo (2.16) saiu do cache junto com o do config.
+    expect(sw).not.toContain('pdf.js/2.16');
   });
 });
 
@@ -116,15 +155,17 @@ describe('bibliotecas da CDN', () => {
   const lockfile = JSON.parse(read('package-lock.json'));
 
   /** Entrada do objeto CDN → pacote npm com a mesma versão. */
-  const PAIRS = { jsPDF: 'jspdf', lame: '@breezystack/lamejs', fflate: 'fflate' };
+  const PAIRS = {
+    jsPDF: 'jspdf',
+    lame: '@breezystack/lamejs',
+    fflate: 'fflate',
+    pdfjs: 'pdfjs-dist',
+    pdfjsWorker: 'pdfjs-dist',
+  };
   const UNPAIRED = {
     // Roda só no Web Worker do navegador, com o modelo baixado do Hugging Face; os testes
     // usam um runtime simulado, e o pacote traria o onnxruntime só para conferir um número.
     kokoro: 'só no navegador',
-    // Exceção com prazo: o app fica no pdf.js 2.16 (piso de navegadores, item S1) e os testes
-    // usam o pdfjs-dist 6.x como leitor de referência. O Prompt 23 resolve.
-    pdfjs: 'exceção até o Prompt 23',
-    pdfjsWorker: 'exceção até o Prompt 23',
   };
 
   /** Versão fixa na URL: `/ajax/libs/<nome>/<versão>/` (cdnjs) ou `<pacote>@<versão>/` (jsDelivr). */
@@ -148,24 +189,25 @@ describe('bibliotecas da CDN', () => {
     }
   );
 
-  test('pdf.js: exceção registrada até o Prompt 23', () => {
-    expect(urlVersion(CDN.pdfjsWorker)).toBe(urlVersion(CDN.pdfjs));
-    const prompt23 = readdirSync(path.join(root, 'prompts')).find((name) => name.startsWith('23-'));
-    const done = prompt23 ? /- \[x\] Feito/.test(read(`prompts/${prompt23}`)) : true;
-    // Com o Prompt 23 feito, o pdf.js do site passa a ter par: tirar a exceção daqui.
-    if (done) expect(urlVersion(CDN.pdfjs)).toBe(pkg.devDependencies['pdfjs-dist']);
-    else expect(urlVersion(CDN.pdfjs)).not.toBe(pkg.devDependencies['pdfjs-dist']);
+  test('pdf.js: build legacy, com o módulo e o worker da mesma versão', () => {
+    expect(CDN.pdfjs).toMatch(/\/legacy\/build\/pdf\.min\.mjs$/);
+    expect(CDN.pdfjsWorker).toMatch(/\/legacy\/build\/pdf\.worker\.min\.mjs$/);
   });
 
-  test('integridade (SRI) das bibliotecas carregadas por <script>', () => {
-    expect(Object.keys(CDN_INTEGRITY).sort()).toEqual(['jsPDF', 'pdfjs']);
+  /** Hash SRI do arquivo do pacote npm (o da CDN é o mesmo, conferido no Prompt 17 e no 23). */
+  const npmHash = (file) =>
+    `sha384-${createHash('sha384')
+      .update(readFileSync(path.join(root, 'node_modules', file)))
+      .digest('base64')}`;
+
+  test('integridade (SRI) do jsPDF e do pdf.js, conferida contra os pacotes npm', () => {
+    expect(Object.keys(CDN_INTEGRITY).sort()).toEqual(['jsPDF', 'pdfjs', 'pdfjsWorker']);
     for (const hash of Object.values(CDN_INTEGRITY)) {
       expect(hash).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/);
     }
-    // O arquivo do cdnjs é o mesmo do pacote npm (conferido no Prompt 17).
-    const file = readFileSync(path.join(root, 'node_modules/jspdf/dist/jspdf.umd.min.js'));
-    const hash = createHash('sha384').update(file).digest('base64');
-    expect(CDN_INTEGRITY.jsPDF).toBe(`sha384-${hash}`);
     expect(CDN.jsPDF).toMatch(/\/jspdf\.umd\.min\.js$/);
+    expect(CDN_INTEGRITY.jsPDF).toBe(npmHash('jspdf/dist/jspdf.umd.min.js'));
+    expect(CDN_INTEGRITY.pdfjs).toBe(npmHash('pdfjs-dist/legacy/build/pdf.min.mjs'));
+    expect(CDN_INTEGRITY.pdfjsWorker).toBe(npmHash('pdfjs-dist/legacy/build/pdf.worker.min.mjs'));
   });
 });

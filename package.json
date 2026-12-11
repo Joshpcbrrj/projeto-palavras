@@ -1,6 +1,6 @@
 {
   "name": "aprendendo-palavras",
-  "version": "3.31.0",
+  "version": "3.31.1",
   "private": true,
   "type": "module",
   "description": "PWA para ouvir textos próprios, estudar palavras e frases e exportar PDFs revisáveis.",
@@ -57,19 +57,28 @@
     "@axe-core/playwright": "4.14.1",
     "@breezystack/lamejs": "1.2.7",
     "@eslint/js": "^10.0.1",
+    "@napi-rs/canvas": "1.2.1",
     "@playwright/test": "1.65.2",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
+    "eslint-plugin-compat": "7.0.2",
     "fflate": "0.8.3",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "jspdf": "4.2.1",
     "lint-staged": "^17.6.2",
-    "pdfjs-dist": "6.5.438",
+    "pdfjs-dist": "4.10.38",
     "prettier": "^3.10.1",
     "sharp": "^0.35.5",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "browserslist": [
+    "chrome >= 98",
+    "edge >= 98",
+    "firefox >= 98",
+    "safari >= 15.4",
+    "ios_saf >= 15.4"
+  ]
 }

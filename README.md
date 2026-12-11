@@ -153,6 +153,21 @@ O MP3 usa a voz neural Kokoro no navegador e está disponível **somente em ingl
 
 A tradução para português usa a API de tradução nativa do navegador, quando disponível. O suporte depende do navegador e do par de idiomas; quando indisponível, o PDF é gerado sem a tradução e o aplicativo informa isso. Não há integração com Gemini ou outra API de texto.
 
+### Navegadores atendidos
+
+O app funciona no Chrome, no Edge, no Firefox e no Safari, no computador e no celular. O piso de cada parte, medido pelos recursos que cada uma usa (Prompt 23):
+
+| Parte                                                | Chrome e Edge | Firefox | Safari (macOS e iOS) |
+| ---------------------------------------------------- | ------------- | ------- | -------------------- |
+| App, estudo, EPUB e Caderno em JSON                  | 98            | 98      | 15.4                 |
+| Exportar PDF (jsPDF) e MP3                           | 98            | 98      | 15.4                 |
+| Abrir PDF (reabrir, Caderno em PDF e refazer o JSON) | 103           | 115     | 16.4                 |
+
+- O núcleo usa `<dialog>`, `Object.hasOwn`, `crypto.randomUUID` e `structuredClone`, que pedem Safari 15.4 e Firefox 98. A divisão de palavras em japonês e chinês usa `Intl.Segmenter` quando existe (Firefox 125 ou mais); sem ele, o app divide pelos espaços.
+- Para abrir PDFs, o app usa o pdf.js 4.10.38 (build legacy), a versão mais nova que ainda atende o Safari 16.4 e o Chrome 109 do Windows 7 e 8.1. Ele roda num worker em módulo, que o Firefox só tem a partir da versão 114 (a ESR 115 atende).
+- Num iPhone ou iPad preso no iOS 15 (iPhone 6s, 7 e SE de 1ª geração), o app funciona, mas não abre PDFs: use o Caderno em JSON ("Salvar meu Caderno") e o EPUB, que abrem nesses aparelhos.
+- O `browserslist` do `package.json` guarda o piso, e o ESLint (`eslint-plugin-compat`) e os testes do projeto recusam recursos acima dele.
+
 ## Privacidade
 
 - O aplicativo é estático e não tem backend, conta ou banco de dados de usuário.
