@@ -134,7 +134,8 @@ describe('buildDashboard', () => {
       `Status do caderno: ${NOTEBOOK_STATUS.estudouComAtrasadas}`,
       'Atrasadas: 1 lição',
       'Para hoje: 1 lição',
-      'Próxima revisão: Nenhuma revisão futura',
+      // Prompt 20: a atrasada mais antiga, e não "Nenhuma revisão futura".
+      'Próxima revisão: quarta-feira, 2 de dezembro de 2026',
       'Modo de revisão: Escada',
     ]);
     expect(reviews.notices).toEqual([]);
@@ -239,6 +240,21 @@ describe('painel no PDF e no EPUB', () => {
     expect(nav).toContain('<a href="painel.xhtml">Painel de estudo</a>');
     const opf = files['OEBPS/content.opf'];
     waitInOrder(opf, ['idref="capa"', 'idref="painel"', 'idref="nav"', 'idref="sessao1"']);
+  });
+
+  // Prompt 20: a próxima revisão é a mais próxima entre todas as lições na revisão.
+  test.each([
+    ['atrasada', 3, 'quarta-feira, 2 de dezembro de 2026'],
+    ['de hoje', 2, 'quarta-feira, 2 de dezembro de 2026'],
+    ['só futuras', 1, 'quarta-feira, 2 de dezembro de 2026'],
+  ])('PDF e EPUB: próxima revisão %s', async (_, today, date) => {
+    const line = `Próxima revisão: ${date}`;
+    expect(lines(dashboard(notebook, { hoje: day(today) }).sections[2])).toContain(line);
+    const pdf = await pdfPageText(generatePdf(notebook, { hoje: day(today) }), 2);
+    expect(pdf.replace(/\s+/g, ' ')).toContain(line);
+    const { arquivos: files } = buildNotebookEpubFiles(notebook, { hoje: day(today) });
+    expect(xhtmlToText(files['OEBPS/painel.xhtml'])).toContain(line);
+    expect(xhtmlToText(files['OEBPS/painel.xhtml'])).not.toContain('Nenhuma revisão futura');
   });
 
   test('PDF e EPUB em inglês mostram as mesmas linhas', async () => {

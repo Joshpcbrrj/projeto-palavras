@@ -44,7 +44,8 @@ describe('Caderno sem os campos: igual a antes', () => {
     const summary = reviewSummary(c, hoje);
     expect(ids(summary.overdue)).toEqual(['s1']);
     expect(ids(summary.forToday)).toEqual(['s2']);
-    expect(summary.nextReview).toBe('2026-12-12');
+    // Prompt 20: a próxima revisão inclui a atrasada.
+    expect(summary.nextReview).toBe('2026-12-05');
     expect(pendingReviews(c, hoje)).toBe(2);
     expect([...reviewMarks(c, hoje)]).toEqual([
       ['s1', ['atrasada', 'pendente']],
@@ -67,7 +68,7 @@ describe('lição desmarcada (estudar: false)', () => {
     expect(ids(summary.overdue)).toEqual([]);
     expect(ids(summary.forToday)).toEqual(['s2']);
     expect(ids(summary.future)).toEqual(['s4']);
-    expect(summary.nextReview).toBe('2026-12-20');
+    expect(summary.nextReview).toBe('2026-12-10');
     expect(pendingReviews(c, hoje)).toBe(1);
   });
 
@@ -115,7 +116,7 @@ describe('Caderno de recordação', () => {
       NOTEBOOK_STATUS.recordacao
     );
     expect(openNotebookSummary(c, hoje)).toMatchObject({
-      nextReview: undefined,
+      nextReview: null,
       todayReviews: null,
       status: NOTEBOOK_STATUS.recordacao,
     });
@@ -145,6 +146,6 @@ describe('modo intervalo', () => {
   test('a fila é a mesma da escada: vale a data guardada de cada lição', () => {
     const c = notebook({ revisao: { modo: 'intervalo', dias: 5 } });
     expect(pendingReviews(c, hoje)).toBe(2);
-    expect(reviewSummary(c, hoje).nextReview).toBe('2026-12-12');
+    expect(reviewSummary(c, hoje).nextReview).toBe('2026-12-05');
   });
 });

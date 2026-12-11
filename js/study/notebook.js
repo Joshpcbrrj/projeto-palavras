@@ -6,8 +6,8 @@
  * O `conteudo` de cada sessão é o pacote de `js/pdf/format.js`, sem um segundo modelo
  * de material. A revisão espaçada é feita por sessão, com a escada `REVIEW_STEPS`.
  *
- * A ordem das lições é a ordem do array `sessoes`, e o nível de cada item (fácil ou
- * difícil) fica em `conteudo.progresso[].nivel` (`forte` ou `fraca`). Com isso, o
+ * A ordem das lições é a ordem do array `sessoes`, e o nível de cada item ("Entendi" ou
+ * "Revisar") fica em `conteudo.progresso[].nivel` (`forte` ou `fraca`). Com isso, o
  * Gerenciar Caderno (fase P8) apaga, reordena e muda datas e níveis sem mudar o formato.
  *
  * O histórico de estudo fica no próprio Caderno (fase P9b): `diasEstudo` (dias com lição

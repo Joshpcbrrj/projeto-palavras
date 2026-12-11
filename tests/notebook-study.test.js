@@ -104,18 +104,26 @@ describe('recorde, total e estudo interrompido', () => {
 });
 
 describe('reviewSummary', () => {
-  test('separa atrasadas, para hoje e futuras, com a próxima revisão futura', () => {
+  test('separa atrasadas, para hoje e futuras; a próxima revisão é a mais próxima de todas', () => {
     const c = notebook([], ['2026-12-12', '2026-12-09', '2026-12-10', '2026-11-30', '2026-12-11']);
     const state = reviewSummary(c, { hoje: TODAY });
     expect(state.overdue.map((s) => s.id)).toEqual(['s2', 's4']);
     expect(state.forToday.map((s) => s.id)).toEqual(['s3']);
     expect(state.future.map((s) => s.id)).toEqual(['s1', 's5']);
-    expect(state.nextReview).toBe('2026-12-11');
+    // Prompt 20: a atrasada mais antiga, e não só entre as futuras.
+    expect(state.nextReview).toBe('2026-11-30');
   });
 
-  test('sem lições futuras, não há próxima revisão', () => {
-    const state = reviewSummary(notebook([], ['2026-12-10']), { hoje: TODAY });
-    expect(state.nextReview).toBeNull();
+  test('próxima revisão: de hoje, só futuras e atrasadas', () => {
+    expect(reviewSummary(notebook([], ['2026-12-10']), { hoje: TODAY }).nextReview).toBe(
+      '2026-12-10'
+    );
+    expect(
+      reviewSummary(notebook([], ['2026-12-20', '2026-12-11']), { hoje: TODAY }).nextReview
+    ).toBe('2026-12-11');
+    expect(
+      reviewSummary(notebook([], ['2026-12-20', '2026-12-01']), { hoje: TODAY }).nextReview
+    ).toBe('2026-12-01');
   });
 
   test('classificação de uma data (anterior, igual e posterior a hoje)', () => {

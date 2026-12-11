@@ -111,10 +111,8 @@ export function notebookCalendarHtml(
   { hoje: today = new Date(), idioma: language = currentLanguage() } = {}
 ) {
   const calendar = buildCalendar(notebook, { hoje: today, idiomaInterface: language });
+  // Só aparece fora do Caderno de recordação, que sempre tem uma lição na revisão.
   const { nextReview } = reviewSummary(notebook, { hoje: today });
-  const next = nextReview
-    ? formatLongDate(nextReview, language)
-    : translate('Nenhuma revisão futura', language);
   const classes = (day) =>
     [
       'study-calendar__day',
@@ -160,7 +158,8 @@ export function notebookCalendarHtml(
       isKeepsake(notebook)
         ? ''
         : html`<p class="study-calendar__note">
-            <strong>${translate('Próxima revisão', language)}:</strong> ${next}
+            <strong>${translate('Próxima revisão', language)}:</strong>
+            ${formatLongDate(nextReview, language)}
           </p>`
     }
     <p class="study-calendar__note" data-review-mode>

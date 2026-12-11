@@ -860,7 +860,6 @@ export default {
   'Status do caderno': 'ノートの状況',
   Atrasadas: '遅れている復習',
   'Para hoje': '今日の復習',
-  'Nenhuma revisão futura': '今後の復習はありません',
   'Hoje não tem nada para revisar': '今日は復習するものがありません',
   'Hoje você precisa revisar 1 lição': '今日は 1 レッスンを復習する必要があります',
   'Hoje você precisa revisar 1 lição, e ela está atrasada':
@@ -1058,6 +1057,9 @@ export default {
   'Essa frase já está nesta lição.': 'その文はすでにこのレッスンにあります。',
   'A lição precisa de pelo menos um item.': 'レッスンには少なくとも 1 つの項目が必要です。',
   'Esta lição não está no Caderno.': 'このレッスンはノートにありません。',
+  'Esta lição não está na revisão.': 'このレッスンは復習の対象ではありません。',
+  'O resultado do estudo não corresponde a esta lição.': '学習の結果がこのレッスンと一致しません。',
+  'Este arquivo é de outro Caderno.': 'このファイルは別のノートのものです。',
   'Nada foi alterado nesta lição.': 'このレッスンは何も変更されていません。',
   'Este item não está na lição.': 'この項目はレッスンにありません。',
   'Esta edição não vale para o modo da lição.': 'この変更はレッスンのモードには使えません。',

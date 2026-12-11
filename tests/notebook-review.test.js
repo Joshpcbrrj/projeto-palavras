@@ -261,18 +261,28 @@ describe('Cadernos abertos', () => {
           expect(visible.getAttribute('aria-hidden')).toBe('true');
         }
       }
-      // As revisões de 4/12 (atrasada) e 5/12 (hoje) já venceram: nenhuma é futura.
+      // As revisões de 4/12 (atrasada) e 5/12 (hoje) já venceram: a próxima é a atrasada
+      // (Prompt 20), e não "nenhuma".
       expect(block.textContent.replace(/\s+/g, ' ')).toContain(
-        'Próxima revisão: Nenhuma revisão futura'
+        'Próxima revisão: sexta-feira, 4 de dezembro de 2026'
       );
     };
 
-    test('mostra a próxima revisão futura por extenso', async () => {
+    test('mostra a próxima revisão por extenso: a de hoje, e só futuras', async () => {
       vi.setSystemTime(new Date(2026, 11, 4, 10));
       choose('#filesInput', [jsonFile(notebook)]);
       await waitForCalendar();
       expect(calendar().textContent.replace(/\s+/g, ' ')).toContain(
-        'Próxima revisão: sábado, 5 de dezembro de 2026'
+        'Próxima revisão: sexta-feira, 4 de dezembro de 2026'
+      );
+    });
+
+    test('só revisões futuras: a mais próxima', async () => {
+      vi.setSystemTime(new Date(2026, 11, 3, 10));
+      choose('#filesInput', [jsonFile(notebook)]);
+      await waitForCalendar();
+      expect(calendar().textContent.replace(/\s+/g, ' ')).toContain(
+        'Próxima revisão: sexta-feira, 4 de dezembro de 2026'
       );
     });
 

@@ -870,7 +870,6 @@ export default {
   'Status do caderno': 'État du cahier',
   Atrasadas: 'En retard',
   'Para hoje': "Pour aujourd'hui",
-  'Nenhuma revisão futura': 'Aucune révision à venir',
   'Hoje não tem nada para revisar': "Rien à réviser aujourd'hui",
   'Hoje você precisa revisar 1 lição': "Aujourd'hui, vous devez réviser 1 leçon",
   'Hoje você precisa revisar 1 lição, e ela está atrasada':
@@ -1070,6 +1069,10 @@ export default {
   'Essa frase já está nesta lição.': 'Cette phrase est déjà dans cette leçon.',
   'A lição precisa de pelo menos um item.': 'La leçon doit contenir au moins un élément.',
   'Esta lição não está no Caderno.': 'Cette leçon n’est pas dans le cahier.',
+  'Esta lição não está na revisão.': 'Cette leçon ne fait pas partie de la révision.',
+  'O resultado do estudo não corresponde a esta lição.':
+    'Le résultat de l’étude ne correspond pas à cette leçon.',
+  'Este arquivo é de outro Caderno.': 'Ce fichier appartient à un autre Cahier.',
   'Nada foi alterado nesta lição.': 'Rien n’a été modifié dans cette leçon.',
   'Este item não está na lição.': 'Cet élément n’est pas dans la leçon.',
   'Esta edição não vale para o modo da lição.':
