@@ -187,8 +187,13 @@ describe('createEpubViewer', () => {
     expect(page.getAttribute('lang')).toBe('en-US');
     const marks = [...page.querySelectorAll('[data-section]')];
     expect(marks.map((m) => m.textContent)).toEqual(['Seção 1', 'Seção 2']);
-    expect(marks[0].nextElementSibling.dataset.item).toBe('0');
-    expect(marks[1].nextElementSibling.dataset.item).toBe('2');
+    // Na lista, a marca fica dentro do item, no começo: o <ol> continua só com <li>.
+    expect(marks[0].parentElement.dataset.item).toBe('0');
+    expect(marks[0].parentElement.firstElementChild).toBe(marks[0]);
+    expect(marks[1].parentElement.dataset.item).toBe('2');
+    for (const list of page.querySelectorAll('ol, ul')) {
+      expect([...list.children].every((child) => child.tagName === 'LI')).toBe(true);
+    }
 
     viewer.show('sessao-2.xhtml', { starts: [{ pagina: 1, item: 0 }] });
     expect(page.querySelector('[data-section="1"]').nextElementSibling.dataset.paragrafo).toBe('0');

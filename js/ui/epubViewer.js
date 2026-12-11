@@ -267,7 +267,9 @@ export function createEpubViewer(page, { onNavigate = () => {}, sectionLabel = S
         mark.className = 'epub-page__section';
         mark.dataset.section = String(section);
         mark.textContent = sectionLabel(section);
-        first.before(mark);
+        // Na lista, a marca entra no começo do item: o <ol> só pode ter <li> como filhos.
+        if (first.tagName === 'LI') first.prepend(mark);
+        else first.before(mark);
       }
       current = chapter;
       return true;

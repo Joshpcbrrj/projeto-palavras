@@ -169,6 +169,8 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   const sections = page.locator('[data-action="section"]');
   expect(await sections.count()).toBeGreaterThan(1);
   await expect(viewer.locator('[data-section]')).toHaveCount(await sections.count());
+  // Sem diálogo aberto: o capítulo com as marcas das seções é conferido em todos os navegadores.
+  await checkAccessibility(page, 'Gerenciar Caderno (EPUB), lição com seções');
   await page.getByRole('button', { name: 'Seção 2', exact: true }).click();
   await expect(page.locator('[data-page-info]')).toHaveText('Lição 1 · seção 2');
   await expect(viewer.locator('[data-section="2"]')).toBeInViewport();

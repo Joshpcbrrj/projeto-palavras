@@ -11,6 +11,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Gerenciar Caderno (EPUB) (Prompt 26, fase P8c), na rota `#/gerenciar-epub` e na área EPUB da tela inicial: envie o EPUB ou o JSON do Caderno e veja os capítulos dele no app, com navegação por capítulo, pelo sumário e por lição. As ações são as mesmas do Gerenciar Caderno (PDF): apagar lições e seções (com a lista dos itens antes da confirmação), subir e descer lições, mudar a data de revisão, "Estudar esta lição", o modo de revisão e "Entendi" ou "Revisar" em um ou vários itens, com confirmação, lista de alterações, "Desfazer", prévia sob demanda e aviso ao sair. O download usa o mesmo painel, com a versão do arquivo enviado + 1 uma vez só; o PDF fica em botão próprio. O arquivo enviado nunca muda.
 - Seções numeradas: o EPUB não tem página fixa, então cada página do PDF do Caderno aparece como "Seção N" dentro do capítulo da lição, com os mesmos itens. "Apagar seção" apaga os mesmos itens que "Apagar página" no PDF, e o mesmo Caderno editado pelas duas telas dá o mesmo JSON. O EPUB baixado não muda: as seções existem só no visualizador.
+- Acessibilidade do visualizador do EPUB: a marca "Seção N" entra no começo do item da lista (a lista continua só com itens, como os leitores de tela esperam), e o quadro do capítulo recebe o foco do teclado para rolar.
 
 ### Alterado
 

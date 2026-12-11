@@ -123,6 +123,7 @@ export class ManageEpubScreen extends ManageNotebookScreen {
       id="manageEpubFrame"
       role="region"
       aria-label="${this.T.visualizador}"
+      tabindex="0"
     >
       <style id="manageEpubStyle" data-i18n-ignore></style>
       <div class="epub-page" id="manageEpubPage" data-i18n-ignore></div>

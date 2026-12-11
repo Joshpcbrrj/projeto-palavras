@@ -226,6 +226,8 @@ describe('visualizador', () => {
     ]);
     expect(chapterFile()).toBe('capa.xhtml');
     expect($('#manageEpubFrame').getAttribute('aria-label')).toBe('Capítulo 1 de 6');
+    // O quadro rola: precisa receber o foco para rolar pelo teclado.
+    expect($('#manageEpubFrame').getAttribute('tabindex')).toBe('0');
     expect(text('#manageEpubPage h1')).toBe('Caderno grande');
     expect($('#manageEpubPage').hasAttribute('data-i18n-ignore')).toBe(true);
     // O estilo do EPUB fica restrito ao visualizador.
