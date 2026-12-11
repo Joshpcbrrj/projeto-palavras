@@ -44,7 +44,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para
 ### Bloco B: Caderno e nova visão
 
 - [x] [14 — Palavras repetidas entre lições do Caderno](feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)
-- [ ] [19 — Verificar se há voz instalada para o idioma do material](19-verificar-se-ha-voz-instalada.md)
+- [x] [19 — Verificar se há voz instalada para o idioma do material](feitos/19-verificar-se-ha-voz-instalada.md)
 - [ ] [E01 — Modo de revisão do Caderno e "Estudar esta lição"](E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md)
 - [ ] [20 — Revisão do Caderno: regras e funções puras](20-revisao-do-caderno-regras-e-funcoes-puras.md)
 - [ ] [21 — "Salvar meu Caderno": download simplificado](21-salvar-meu-caderno-download-simplificado.md)

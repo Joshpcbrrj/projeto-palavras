@@ -50,7 +50,7 @@ index.html
 1. `TextScreen` mantém o texto em memória e recebe texto colado, digitado ou de `.txt`/`.md`; legendas `.srt`/`.vtt` são limpas localmente por `text/subtitles.js`.
 2. `text/extract.js` separa frases e palavras para o estudo.
 3. `TextReader` divide textos longos em trechos e chama `Speaker.falar()`.
-4. `VoiceManager` escolhe uma voz compatível com o idioma. Se nenhuma estiver disponível, `Speaker` não chama a síntese e a tela informa a limitação.
+4. `VoiceManager` escolhe uma voz compatível com o idioma. Se nenhuma estiver disponível, `Speaker` não chama a síntese e a tela informa a limitação (ver "Voz do idioma do material", em Áudio).
 5. A seleção de uma palavra no leitor guarda, em memória, a frase de origem e encaminha ambos ao modo Palavras.
 6. O shadowing é opcional: mantém o texto desfocado até a pessoa revelar, volta a ocultá-lo ao avançar frase e insere uma pausa proporcional para repetição em voz alta.
 7. Vocabulário capturado e cloze com áudio permanecem em memória; links externos de dicionário e YouGlish não exigem API.
@@ -126,6 +126,8 @@ Revisar e gerenciar vêm nas fases P6 a P8. Na interface, no PDF e no EPUB, cada
 ### Áudio
 
 O player principal usa a Web Speech API e as vozes disponíveis no navegador/sistema. A disponibilidade e a qualidade variam conforme dispositivo e idioma; vozes online do navegador podem processar a fala pelo provedor correspondente.
+
+**Voz do idioma do material (Prompt 19).** `voiceStatus(vozes, idioma, preferida)`, em `js/audio/voices.js`, é uma função pura com quatro resultados: `variante` (há voz da variante pedida, como `en-GB`), `idioma-base` (só de outra variante, com a variante usada), `so-online` (a voz usada tem `localService: false` e não há voz local do idioma) e `nenhuma`. `rankVoices` e `pickVoice` são a mesma escolha usada pelo `VoiceManager`; voz de outro idioma nunca serve, nem a preferência guardada. Os navegadores entregam as vozes de formas diferentes (o Chrome devolve a lista vazia na primeira chamada e dispara `voiceschanged`; o Safari às vezes não dispara o evento): `VoiceManager.carregar()` espera até 2,5 s e então marca `settled`, e só depois disso a tela conclui que não há voz, sem alarme falso. `js/audio/voice-help.js` detecta o sistema pelo `navigator` (`detectSystem`, com o iPadOS tratado como iPhone e iPad) e guarda os passos para instalar uma voz em cada um (`SYSTEMS`, `installHelp`). Na tela, `voiceStatusBox` e `bindVoiceStatus` (`js/ui/components.js`) mostram o aviso abaixo do idioma, na configuração do estudo, na sessão e nas duas etapas do texto, e o atualizam no `voiceschanged`. Os passos de todos os sistemas ficam no app, sem link externo, para funcionar sem rede. Nada é guardado.
 
 A exportação oferece cinco opções nas telas de estudo e de texto: kit PDF + MP3, somente PDF, kit EPUB + MP3, somente EPUB ou somente MP3. Ao lado delas fica "Salvar progresso (JSON)". O kit usa o mesmo nome-base nos dois arquivos. O áudio usa Kokoro em Worker e transfere o pós-processamento/MP3 para Workers canceláveis; é normalizado e codificado como MP3 mono a 24 kHz/64 kbps. Recebe tags ID3v2.3 para título, app, tipo, ano, idioma e data de revisão. Palavras e frases podem ser embaralhadas sem alterar sua numeração de referência no PDF. Presets, estimativa, prévia e tempos por etapa são locais à página. O Kokoro está disponível em inglês e pode baixar um modelo de 90 a 330 MB na primeira utilização; para outros idiomas, a tela avisa sobre o sotaque inglês.
 

@@ -588,6 +588,36 @@ export default {
   'Automática ({x})': 'Automatic ({x})',
   'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
     'This browser has no speech synthesis. Use Chrome, Edge, or Safari.',
+  // Aviso de voz do idioma do material e como instalar uma voz (Prompt 19).
+  'Nenhuma voz de {t} neste dispositivo.': 'No {t} voice on this device.',
+  'O app não usa a voz de outro idioma: instale uma voz de {t} para ouvir o material.':
+    'The app never uses a voice from another language: install a {t} voice to hear the material.',
+  'O MP3 com o Kokoro funciona em inglês mesmo sem voz instalada.':
+    'In English, the MP3 with Kokoro works even without an installed voice.',
+  'Como instalar uma voz': 'How to install a voice',
+  'Outros sistemas': 'Other systems',
+  'Sem voz de {t} neste dispositivo.': 'There is no {t} voice on this device.',
+  'Usando uma voz de {t}.': 'Using a {t} voice.',
+  'A voz de {t} deste dispositivo precisa de internet.':
+    'The {t} voice on this device needs an internet connection.',
+  'iPhone e iPad': 'iPhone and iPad',
+  'Abra Configurações › Hora e idioma › Fala.': 'Open Settings › Time & language › Speech.',
+  'Em Vozes, escolha Adicionar vozes e instale uma voz de {t}.':
+    'Under Voices, choose Add voices and install a {t} voice.',
+  'Feche e abra o navegador de novo.': 'Close and reopen the browser.',
+  'Abra Ajustes do Sistema › Acessibilidade › Conteúdo Falado.':
+    'Open System Settings › Accessibility › Spoken Content.',
+  'Em Voz do Sistema, escolha Gerenciar Vozes e baixe uma voz de {t}.':
+    'Next to System Voice, choose Manage Voices and download a {t} voice.',
+  'Abra Configurações › Acessibilidade › Conversão de texto em voz (o caminho muda um pouco de um aparelho para outro).':
+    'Open Settings › Accessibility › Text-to-speech output (the path varies a little between devices).',
+  'Toque na engrenagem do mecanismo de voz › Instalar dados de voz e baixe uma voz de {t}.':
+    'Tap the gear of the speech engine › Install voice data, and download a {t} voice.',
+  'Abra Ajustes › Acessibilidade › Conteúdo Falado › Vozes.':
+    'Open Settings › Accessibility › Spoken Content › Voices.',
+  'Escolha {t} e baixe uma voz.': 'Choose {t} and download a voice.',
+  'Instale o speech-dispatcher e o espeak-ng pelo gerenciador de pacotes do sistema.':
+    'Install speech-dispatcher and espeak-ng with your system package manager.',
   'Carregando vozes do dispositivo…': 'Loading device voices…',
   'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
     'No {t} voice is installed on this device. Pronunciation may carry another accent. Install the voice in your system speech settings.',

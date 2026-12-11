@@ -556,6 +556,35 @@ export default {
   'Automática ({x})': '自动 ({x})',
   'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
     '此浏览器不支持语音合成。请使用 Chrome、Edge 或 Safari。',
+  // Aviso de voz do idioma do material e como instalar uma voz (Prompt 19).
+  'Nenhuma voz de {t} neste dispositivo.': '此设备没有{t}语音。',
+  'O app não usa a voz de outro idioma: instale uma voz de {t} para ouvir o material.':
+    '本应用不会使用其他语言的语音：请安装{t}语音来收听材料。',
+  'O MP3 com o Kokoro funciona em inglês mesmo sem voz instalada.':
+    '英语可以使用 Kokoro 生成 MP3，无需安装语音。',
+  'Como instalar uma voz': '如何安装语音',
+  'Outros sistemas': '其他系统',
+  'Sem voz de {t} neste dispositivo.': '此设备上没有{t}的语音。',
+  'Usando uma voz de {t}.': '正在使用{t}语音。',
+  'A voz de {t} deste dispositivo precisa de internet.': '此设备上的{t}语音需要联网。',
+  'iPhone e iPad': 'iPhone 和 iPad',
+  'Abra Configurações › Hora e idioma › Fala.': '打开 设置 › 时间和语言 › 语音。',
+  'Em Vozes, escolha Adicionar vozes e instale uma voz de {t}.':
+    '在“语音”中选择“添加语音”，安装{t}语音。',
+  'Feche e abra o navegador de novo.': '关闭浏览器后重新打开。',
+  'Abra Ajustes do Sistema › Acessibilidade › Conteúdo Falado.':
+    '打开 系统设置 › 辅助功能 › 朗读内容。',
+  'Em Voz do Sistema, escolha Gerenciar Vozes e baixe uma voz de {t}.':
+    '在“系统声音”中选择“管理声音”，下载{t}声音。',
+  'Abra Configurações › Acessibilidade › Conversão de texto em voz (o caminho muda um pouco de um aparelho para outro).':
+    '打开 设置 › 无障碍 › 文字转语音输出（不同设备的路径略有不同）。',
+  'Toque na engrenagem do mecanismo de voz › Instalar dados de voz e baixe uma voz de {t}.':
+    '点按语音引擎的齿轮图标 › 安装语音数据，下载{t}语音。',
+  'Abra Ajustes › Acessibilidade › Conteúdo Falado › Vozes.':
+    '打开 设置 › 辅助功能 › 朗读内容 › 声音。',
+  'Escolha {t} e baixe uma voz.': '选择{t}并下载声音。',
+  'Instale o speech-dispatcher e o espeak-ng pelo gerenciador de pacotes do sistema.':
+    '使用系统的软件包管理器安装 speech-dispatcher 和 espeak-ng。',
   'Carregando vozes do dispositivo…': '正在加载设备语音…',
   'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
     '此设备未安装{t}语音。发音可能带有其他语言口音。请在系统语音设置中安装。',

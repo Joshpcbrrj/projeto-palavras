@@ -30,6 +30,7 @@ import {
   toggle,
   screenHeader,
   bindVoiceSelect,
+  bindVoiceStatus,
   bindSpeed,
   speedControl,
   steps,
@@ -37,6 +38,7 @@ import {
   languageSelect,
   reviewSelect,
   voiceSelect,
+  voiceStatusBox,
   reviewBadge,
   segmentedValue,
 } from '../ui/components.js';
@@ -215,6 +217,7 @@ export class StudyScreen {
     speaker.cancel();
     this.events.clear();
     this.voiceSelect?.destroy();
+    this.voiceStatus?.destroy();
   }
 
   /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
@@ -237,6 +240,8 @@ export class StudyScreen {
     this.events.clear();
     this.voiceSelect?.destroy();
     this.voiceSelect = null;
+    this.voiceStatus?.destroy();
+    this.voiceStatus = null;
 
     const content = [this.textHtml, this.settingsHtml, this.studyHtml, this.resultHtml][
       this.etapa
@@ -262,6 +267,10 @@ export class StudyScreen {
       `
     );
     [this.bindText, this.bindSettings, this.bindStudy, this.bindResult][this.etapa].call(this);
+    // Aviso de voz do idioma do material, na configuração e durante o estudo.
+    if (this.root.querySelector('[data-voice-status]')) {
+      this.voiceStatus = bindVoiceStatus(this.root, () => this.config.idioma);
+    }
   }
 
   goTo(step) {
@@ -397,6 +406,7 @@ ${this.texto}</textarea
             />
           </div>
         </div>
+        ${voiceStatusBox()}
         <div class="session-summary" id="sessionSummary"></div>
         ${
           this.tipo === TYPES.SENTENCES
@@ -579,6 +589,7 @@ ${this.texto}</textarea
       c.idioma = e.target.value;
       settings.set('idiomaOrigem', c.idioma);
       this.voiceSelect.update();
+      this.voiceStatus?.update();
     });
     this.voiceSelect = bindVoiceSelect(
       r,
@@ -818,6 +829,7 @@ ${this.texto}</textarea
           O progresso desta sessão existe apenas nesta página. Exporte um novo PDF antes de sair
           para guardá-lo no arquivo.
         </p>
+        ${voiceStatusBox()}
         <div class="study__top">
           <span id="studyCounter" class="study__counter"
             >${this.singularName} 1 de ${s.total}</span

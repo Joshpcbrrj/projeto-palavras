@@ -67,3 +67,38 @@ test.describe('sem voz para o idioma do material', () => {
     ).toBeVisible();
   });
 });
+
+test.describe('nenhuma voz no navegador', () => {
+  test.use({ noVoices: true });
+
+  test('deixa de dizer "Carregando" e mostra como instalar uma voz', async ({ page }) => {
+    await open(page, 'palavras');
+    await page.fill('#textInput', WORDS.join('\n'));
+    await page.click('#btnContinue');
+    await page.selectOption('#cfgLanguage', 'en-GB');
+    // O WebKit do Playwright não tem síntese de voz: o aviso fica com o seletor de voz.
+    test.skip(
+      !(await page.evaluate(() => 'speechSynthesis' in window)),
+      'navegador sem síntese de voz'
+    );
+
+    // Depois do tempo de espera das vozes, o aviso aparece abaixo do idioma.
+    const notice = page.locator('[data-voice-status]');
+    await expect(notice).toContainText('Nenhuma voz de Inglês (Reino Unido) neste dispositivo.');
+    await expect(notice).toContainText('O MP3 com o Kokoro funciona em inglês');
+    await page.click('.more-options__title');
+    await expect(page.locator('#cfgVoiceNotice')).toHaveText(
+      /^Nenhuma voz de Inglês \(Reino Unido\) instalada/
+    );
+
+    await notice.getByText('Como instalar uma voz').click();
+    await expect(notice.getByText('Feche e abra o navegador de novo.').first()).toBeVisible();
+    await notice.getByText('Outros sistemas').click();
+    await expect(notice.getByText('iPhone e iPad')).toBeVisible();
+    await checkAccessibility(page, 'Configuração do estudo sem voz');
+
+    // O aviso continua na sessão de estudo.
+    await page.click('#btnStart');
+    await expect(page.locator('[data-voice-status]')).toContainText('Nenhuma voz de Inglês');
+  });
+});

@@ -17,12 +17,14 @@ import { countWords, splitForReading, extractSentences, extractWords } from '../
 import {
   toggle,
   bindVoiceSelect,
+  bindVoiceStatus,
   bindSpeed,
   speedControl,
   segmented,
   languageSelect,
   reviewSelect,
   voiceSelect,
+  voiceStatusBox,
   reviewBadge,
   segmentedValue,
 } from '../ui/components.js';
@@ -124,6 +126,7 @@ export class TextScreen {
     speaker.cancel();
     this.events.clear();
     this.voiceSelect?.destroy();
+    this.voiceStatus?.destroy();
   }
 
   /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
@@ -140,6 +143,7 @@ export class TextScreen {
   draw() {
     this.events.clear();
     this.voiceSelect?.destroy();
+    this.voiceStatus?.destroy();
 
     render(
       this.root,
@@ -194,6 +198,7 @@ export class TextScreen {
     if (this.modo === 'editar') this.bindEditor();
     else this.bindReader();
     this.bindExport();
+    this.voiceStatus = bindVoiceStatus(this.root, () => this.idioma);
   }
 
   changeMode(mode) {
@@ -236,6 +241,7 @@ export class TextScreen {
           </div>
           ${languageSelect({ id: 'textLanguage', value: this.idioma, label: 'Idioma do texto' })}
         </div>
+        ${voiceStatusBox()}
         <div class="field">
           <label class="field__label" for="textContent">Texto</label>
           <textarea
@@ -331,6 +337,7 @@ ${this.texto}</textarea
       this.setPendingChanges(Boolean(this.texto.trim()));
       updateTranslationToggle(r, this.idioma);
       updateTranslationStatus();
+      this.voiceStatus?.update();
     });
     $('#textTargetLanguage', r).addEventListener('change', (e) => {
       this.idiomaDestino = e.target.value;
@@ -443,6 +450,7 @@ ${this.texto}</textarea
               : ''
           }
         </div>
+        ${voiceStatusBox()}
 
         <div class="reader__top">
           <span id="readerPosition" class="study__counter">Frase 1 de ${passages.length}</span>
@@ -685,6 +693,7 @@ ${this.texto}</textarea
       settings.set('idiomaOrigem', this.idioma);
       reader.setLanguage(this.idioma);
       this.voiceSelect.update();
+      this.voiceStatus?.update();
       updateTranslationToggle(r, this.idioma);
     });
     $('#readerTargetLanguage', r)?.addEventListener('change', (e) => {

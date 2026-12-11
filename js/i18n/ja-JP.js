@@ -582,6 +582,36 @@ export default {
   'Automática ({x})': '自動 ({x})',
   'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.':
     'このブラウザーは音声合成に対応していません。Chrome、Edge、Safari を使ってください。',
+  // Aviso de voz do idioma do material e como instalar uma voz (Prompt 19).
+  'Nenhuma voz de {t} neste dispositivo.': 'この端末には{t}の音声がありません。',
+  'O app não usa a voz de outro idioma: instale uma voz de {t} para ouvir o material.':
+    'アプリはほかの言語の音声を使いません。教材を聞くには{t}の音声をインストールしてください。',
+  'O MP3 com o Kokoro funciona em inglês mesmo sem voz instalada.':
+    '英語なら、Kokoro の MP3 は音声をインストールしなくても使えます。',
+  'Como instalar uma voz': '音声のインストール方法',
+  'Outros sistemas': 'ほかのシステム',
+  'Sem voz de {t} neste dispositivo.': 'この端末に{t}の音声はありません。',
+  'Usando uma voz de {t}.': '{t}の音声を使っています。',
+  'A voz de {t} deste dispositivo precisa de internet.':
+    'この端末の{t}の音声はインターネット接続が必要です。',
+  'iPhone e iPad': 'iPhone と iPad',
+  'Abra Configurações › Hora e idioma › Fala.': '設定 › 時刻と言語 › 音声 を開きます。',
+  'Em Vozes, escolha Adicionar vozes e instale uma voz de {t}.':
+    '「音声」で「音声を追加」を選び、{t}の音声をインストールします。',
+  'Feche e abra o navegador de novo.': 'ブラウザーを閉じて、もう一度開きます。',
+  'Abra Ajustes do Sistema › Acessibilidade › Conteúdo Falado.':
+    'システム設定 › アクセシビリティ › 読み上げコンテンツ を開きます。',
+  'Em Voz do Sistema, escolha Gerenciar Vozes e baixe uma voz de {t}.':
+    '「システムの声」で「声を管理」を選び、{t}の声をダウンロードします。',
+  'Abra Configurações › Acessibilidade › Conversão de texto em voz (o caminho muda um pouco de um aparelho para outro).':
+    '設定 › ユーザー補助 › テキスト読み上げの出力 を開きます（端末によって少し異なります）。',
+  'Toque na engrenagem do mecanismo de voz › Instalar dados de voz e baixe uma voz de {t}.':
+    '音声エンジンの歯車 › 音声データをインストール をタップし、{t}の音声をダウンロードします。',
+  'Abra Ajustes › Acessibilidade › Conteúdo Falado › Vozes.':
+    '設定 › アクセシビリティ › 読み上げコンテンツ › 声 を開きます。',
+  'Escolha {t} e baixe uma voz.': '{t}を選んで声をダウンロードします。',
+  'Instale o speech-dispatcher e o espeak-ng pelo gerenciador de pacotes do sistema.':
+    'システムのパッケージマネージャーで speech-dispatcher と espeak-ng をインストールします。',
   'Carregando vozes do dispositivo…': '端末の音声を読み込み中…',
   'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
     'この端末には{t}の音声がありません。別の言語のなまりになる場合があります。システムの音声設定でインストールしてください。',
