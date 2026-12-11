@@ -856,7 +856,6 @@ export default {
   'Status do caderno': 'Notebook status',
   Atrasadas: 'Overdue',
   'Para hoje': 'Due today',
-  'Nenhuma revisão futura': 'No upcoming review',
   'Hoje não tem nada para revisar': 'Nothing to review today',
   'Hoje você precisa revisar 1 lição': 'Today you need to review 1 lesson',
   'Hoje você precisa revisar 1 lição, e ela está atrasada':
@@ -1055,6 +1054,10 @@ export default {
   'Essa frase já está nesta lição.': 'That sentence is already in this lesson.',
   'A lição precisa de pelo menos um item.': 'The lesson needs at least one item.',
   'Esta lição não está no Caderno.': 'This lesson is not in the notebook.',
+  'Esta lição não está na revisão.': 'This lesson is not in the review.',
+  'O resultado do estudo não corresponde a esta lição.':
+    'The study result does not match this lesson.',
+  'Este arquivo é de outro Caderno.': 'This file belongs to another Notebook.',
   'Nada foi alterado nesta lição.': 'Nothing was changed in this lesson.',
   'Este item não está na lição.': 'This item is not in the lesson.',
   'Esta edição não vale para o modo da lição.': "This change does not apply to the lesson's mode.",

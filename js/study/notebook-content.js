@@ -297,10 +297,8 @@ export function buildDashboard(
           : [
               [t('Atrasadas'), lessonCount(state.overdue.length, t)],
               [t('Para hoje'), lessonCount(state.forToday.length, t)],
-              [
-                t('Próxima revisão'),
-                state.nextReview ? date(state.nextReview) : t('Nenhuma revisão futura'),
-              ],
+              // Fora do Caderno de recordação, sempre há uma lição na revisão.
+              [t('Próxima revisão'), date(state.nextReview)],
             ]),
         [t(REVIEW_MODE_LABEL), reviewModeText(notebook, uiLanguage)],
       ],

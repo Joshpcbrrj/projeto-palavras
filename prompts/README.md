@@ -48,7 +48,7 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 - [x] [14 — Palavras repetidas entre lições do Caderno](feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)
 - [x] [19 — Verificar se há voz instalada para o idioma do material](feitos/19-verificar-se-ha-voz-instalada.md)
 - [x] [E01 — Modo de revisão do Caderno e "Estudar esta lição"](feitos/E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md)
-- [ ] [20 — Revisão do Caderno: regras e funções puras](20-revisao-do-caderno-regras-e-funcoes-puras.md)
+- [x] [20 — Revisão do Caderno: regras e funções puras](feitos/20-revisao-do-caderno-regras-e-funcoes-puras.md)
 - [ ] [21 — "Salvar meu Caderno": download simplificado](21-salvar-meu-caderno-download-simplificado.md)
 - [ ] [22 — Revisão do Caderno: estudar a lição e baixar a versão nova](22-revisao-do-caderno-estudar-a-licao-e.md)
 - [ ] [23 — Bibliotecas de PDF e piso de navegadores (Fase S)](23-bibliotecas-de-pdf-e-piso-de-navegadores.md)

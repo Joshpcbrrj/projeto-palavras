@@ -5,8 +5,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.29.0] - 2026-12-11
+
+### Adicionado
+
+- Regras e funções puras da revisão do Caderno (Prompt 20, Decisões 21, 23 e 53), sem tela, num módulo novo (`js/study/lesson-review.js`). O módulo registra a revisão de uma lição pelo modo do Caderno: na escada, "Lembrei" avança e "Preciso rever" volta para 1 dia; no intervalo fixo, a etapa não muda. A data conta a partir de hoje. O conteúdo da lição ganha o progresso por item ou as marcações "Revisar" dos trechos, e o Caderno ganha o dia de estudo e a `ultimaRevisao`. A lição fora da revisão e o resultado de outro material são recusados. O app sugere "Lembrei" com 80% ou mais de "Entendi" (no Texto, de trechos sem "Revisar"), monta o resumo da revisão e tem uma regra única para a versão nova do Caderno: a versão do arquivo enviado + 1, uma vez por download. A tela e os downloads vêm no Prompt 22. Mensagens novas nos 8 idiomas.
+
+### Corrigido
+
+- "Próxima revisão" no painel do PDF e do EPUB, no calendário do app e no card dos Cadernos abertos: mostrava "Nenhuma revisão futura" quando todas as lições estavam atrasadas ou para hoje. Agora a próxima revisão é a data mais próxima entre as lições na revisão, atrasadas e de hoje incluídas, com a mesma regra nos três lugares (`reviewSummary`). O layout não muda.
+
 ### Documentação
 
+- `docs/FORMATO-CADERNO.md` (revisar uma lição, versão nova, "Pendente", próxima revisão e o nível por item com os termos "Entendi" e "Revisar", em vez de "fácil" e "difícil"), `docs/ARQUITETURA.md`, `PLANO-DE-MELHORIAS.md` e `CLAUDE.md` (`newNotebookVersion`). O Prompt 20 foi movido para `prompts/feitos/`.
 - Ciclo 05 do planejamento depois da etapa E01: validação (`npm run check` com 1522 testes), a primeira entrada do "Diário de aprendizado" do `PLANO-EVOLUCAO.md` e o Prompt 20 revisto (nomes atuais, a próxima data por `nextReviewByMode`, a correção da "Próxima revisão" no painel e no calendário e o módulo novo `js/study/lesson-review.js`). Só documentação: a versão não muda (Decisão 62).
 
 ## [3.28.0] - 2026-12-11

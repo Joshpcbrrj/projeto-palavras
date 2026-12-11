@@ -855,7 +855,6 @@ export default {
   'Status do caderno': 'Состояние тетради',
   Atrasadas: 'Просрочено',
   'Para hoje': 'На сегодня',
-  'Nenhuma revisão futura': 'Предстоящих повторений нет',
   'Hoje não tem nada para revisar': 'Сегодня повторять нечего',
   'Hoje você precisa revisar 1 lição': 'Сегодня нужно повторить 1 урок',
   'Hoje você precisa revisar 1 lição, e ela está atrasada':
@@ -1052,6 +1051,10 @@ export default {
   'Essa frase já está nesta lição.': 'Эта фраза уже есть в этом уроке.',
   'A lição precisa de pelo menos um item.': 'В уроке должен быть хотя бы один элемент.',
   'Esta lição não está no Caderno.': 'Этого урока нет в тетради.',
+  'Esta lição não está na revisão.': 'Этот урок не входит в повторение.',
+  'O resultado do estudo não corresponde a esta lição.':
+    'Результат занятия не соответствует этому уроку.',
+  'Este arquivo é de outro Caderno.': 'Этот файл относится к другой тетради.',
   'Nada foi alterado nesta lição.': 'В этом уроке ничего не изменено.',
   'Este item não está na lição.': 'Этого элемента нет в уроке.',
   'Esta edição não vale para o modo da lição.': 'Это изменение не подходит для режима урока.',

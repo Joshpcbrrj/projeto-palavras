@@ -110,17 +110,20 @@ export function classifyReview(dataRevisao, { hoje: today = new Date() } = {}) {
 
 /**
  * Situação das revisões: lições atrasadas (revisão antes de hoje), para hoje (igual) e
- * futuras (depois), na ordem do Caderno, e a próxima revisão futura. Só entram as lições
- * que estão na revisão (`reviewLessons`, E01): no Caderno de recordação, tudo vazio.
+ * futuras (depois), na ordem do Caderno, e a próxima revisão: a data mais próxima entre
+ * todas as lições na revisão, atrasadas e de hoje incluídas (Prompt 20). Só entram as lições
+ * que estão na revisão (`reviewLessons`, E01): no Caderno de recordação, tudo vazio e
+ * `nextReview` `null`.
  * @returns {{atrasadas: object[], forToday: object[], futuras: object[], nextReview: string|null}}
  *   as listas trazem as próprias lições do Caderno
  */
 export function reviewSummary(notebook, { hoje: today = new Date() } = {}) {
   const groups = { atrasada: [], hoje: [], futura: [] };
-  for (const session of reviewLessons(notebook)) {
+  const lessons = reviewLessons(notebook);
+  for (const session of lessons) {
     groups[classifyReview(session.dataRevisao, { hoje: today })].push(session);
   }
-  const nextReview = groups.futura.map((s) => s.dataRevisao).sort()[0] ?? null;
+  const nextReview = lessons.map((s) => s.dataRevisao).sort()[0] ?? null;
   return {
     overdue: groups.atrasada,
     forToday: groups.hoje,

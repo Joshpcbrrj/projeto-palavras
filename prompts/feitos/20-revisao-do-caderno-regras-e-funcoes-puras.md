@@ -1,6 +1,6 @@
 # PROMPT 20 — Revisão do Caderno: regras e funções puras
 
-- [ ] Feito
+- [x] Feito
 
 > **Revisto no ciclo 05 da E01 (11/12/2026):** nomes trocados pelos de hoje (prompts/nomes.md), a nota do planejamento 04 incorporada ao texto (a próxima data vem de `nextReviewByMode`, da E01), a correção da "Próxima revisão" apontada para onde o erro está hoje e o módulo novo chamado `js/study/lesson-review.js` (escolha do dono do projeto: `notebook-review` já é o nome do teste da tela "Revisar arquivo").
 

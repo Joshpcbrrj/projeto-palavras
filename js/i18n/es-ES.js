@@ -866,7 +866,6 @@ export default {
   'Status do caderno': 'Estado del cuaderno',
   Atrasadas: 'Atrasados',
   'Para hoje': 'Para hoy',
-  'Nenhuma revisão futura': 'Ningún repaso próximo',
   'Hoje não tem nada para revisar': 'Hoy no hay nada para repasar',
   'Hoje você precisa revisar 1 lição': 'Hoy tienes que repasar 1 lección',
   'Hoje você precisa revisar 1 lição, e ela está atrasada':
@@ -1068,6 +1067,10 @@ export default {
   'Essa frase já está nesta lição.': 'Esa frase ya está en esta lección.',
   'A lição precisa de pelo menos um item.': 'La lección necesita al menos un elemento.',
   'Esta lição não está no Caderno.': 'Esta lección no está en el cuaderno.',
+  'Esta lição não está na revisão.': 'Esta lección no está en el repaso.',
+  'O resultado do estudo não corresponde a esta lição.':
+    'El resultado del estudio no corresponde a esta lección.',
+  'Este arquivo é de outro Caderno.': 'Este archivo es de otro Cuaderno.',
   'Nada foi alterado nesta lição.': 'No se cambió nada en esta lección.',
   'Este item não está na lição.': 'Este elemento no está en la lección.',
   'Esta edição não vale para o modo da lição.': 'Este cambio no vale para el modo de la lección.',

@@ -250,7 +250,7 @@ function readWords(lines, r) {
   }));
 }
 
-/** Lista de frases: o número no círculo ("!" quando difícil), a frase e os detalhes. */
+/** Lista de frases: o número no círculo ("!" quando marcada "Revisar"), a frase e os detalhes. */
 function readSentences(lines) {
   return anchoredItems(lines, {
     isAnchor: (i) =>
