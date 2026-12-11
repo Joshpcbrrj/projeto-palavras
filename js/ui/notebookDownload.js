@@ -40,17 +40,17 @@ const BUTTON_LABELS = {
  */
 export function downloadButtonsHtml(choice) {
   const zip = filesForOption(choice).length
-    ? html`<button type="button" class="btn btn--primario btn--pequeno" data-baixar="zip">
+    ? html`<button type="button" class="btn btn--primary btn--small" data-download="zip">
         📦 Baixar tudo (ZIP)
       </button>`
-    : html`<p class="campo__ajuda">Escolha pelo menos um formato do Caderno.</p>`;
+    : html`<p class="field__help">Escolha pelo menos um formato do Caderno.</p>`;
   return html`${zip}
     ${buttonsForOption(choice).map(
       (file) =>
         html`<button
           type="button"
-          class="btn btn--secundario btn--pequeno"
-          data-baixar="${file}"
+          class="btn btn--secondary btn--small"
+          data-download="${file}"
         >
           ${BUTTON_LABELS[file]}
         </button>`
@@ -70,16 +70,16 @@ export function notebookDownloadHtml(
   choice = DEFAULT_CHOICE,
   { avisoCopiaQuebrada: brokenCopyNotice = false, openEntry = false } = {}
 ) {
-  const option = `jeito-${key}`;
+  const option = `save-option-${key}`;
   const marked = (value) => (choice.option === value ? html`checked` : '');
   const format = (value) => (choice.formats.includes(value) ? html`checked` : '');
   return html`<details
-    class="caderno-download"
-    data-download-caderno="${key}"
+    class="notebook-download"
+    data-notebook-download="${key}"
     ${openEntry ? html`open` : ''}
   >
     <summary>⬇ Baixar arquivos do Caderno</summary>
-    <fieldset class="caderno-download__grupo">
+    <fieldset class="notebook-download__group">
       <legend>Como guardar</legend>
       <label
         ><input type="radio" name="${option}" value="${SAVE_OPTIONS.SEPARATE}" ${marked(SAVE_OPTIONS.SEPARATE)} />
@@ -90,29 +90,29 @@ export function notebookDownloadHtml(
         Só o Caderno completo</label
       >
     </fieldset>
-    <fieldset class="caderno-download__grupo">
+    <fieldset class="notebook-download__group">
       <legend>Formatos do Caderno</legend>
       <label
-        ><input type="checkbox" value="${NOTEBOOK_FORMATS.PDF}" data-formato ${format(NOTEBOOK_FORMATS.PDF)} />
+        ><input type="checkbox" value="${NOTEBOOK_FORMATS.PDF}" data-format ${format(NOTEBOOK_FORMATS.PDF)} />
         PDF</label
       >
       <label
-        ><input type="checkbox" value="${NOTEBOOK_FORMATS.EPUB}" data-formato ${format(NOTEBOOK_FORMATS.EPUB)} />
+        ><input type="checkbox" value="${NOTEBOOK_FORMATS.EPUB}" data-format ${format(NOTEBOOK_FORMATS.EPUB)} />
         EPUB</label
       >
     </fieldset>
     ${
       brokenCopyNotice
-        ? html`<p class="caderno-aviso" data-aviso-copia-quebrada role="note">
+        ? html`<p class="notebook-notice" data-broken-copy-notice role="note">
             ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}
           </p>`
         : ''
     }
-    <p class="caderno-aviso" data-aviso-separados ${needsSeparateFilesNotice(choice.option) ? '' : html`hidden`}>
+    <p class="notebook-notice" data-separate-notice ${needsSeparateFilesNotice(choice.option) ? '' : html`hidden`}>
       ${NOTEBOOK_FILE_TEXTS.separados}
     </p>
-    <div class="acoes" data-botoes-download>${downloadButtonsHtml(choice)}</div>
-    <p class="campo__ajuda" data-status-download aria-live="polite"></p>
+    <div class="actions" data-download-buttons>${downloadButtonsHtml(choice)}</div>
+    <p class="field__help" data-download-status aria-live="polite"></p>
   </details>`;
 }
 
@@ -120,19 +120,17 @@ export function notebookDownloadHtml(
 export function readChoice(dashboard) {
   const option =
     dashboard.querySelector('input[type="radio"]:checked')?.value || DEFAULT_CHOICE.option;
-  const formats = [...dashboard.querySelectorAll('input[data-formato]:checked')].map(
-    (e) => e.value
-  );
+  const formats = [...dashboard.querySelectorAll('input[data-format]:checked')].map((e) => e.value);
   return { option, formats };
 }
 
 /** Atualiza o aviso e os botões depois de uma mudança na escolha. */
 export function updateDownloadPanel(dashboard) {
   const choice = readChoice(dashboard);
-  dashboard.querySelector('[data-aviso-separados]').hidden = !needsSeparateFilesNotice(
+  dashboard.querySelector('[data-separate-notice]').hidden = !needsSeparateFilesNotice(
     choice.option
   );
-  render(dashboard.querySelector('[data-botoes-download]'), downloadButtonsHtml(choice));
+  render(dashboard.querySelector('[data-download-buttons]'), downloadButtonsHtml(choice));
   return choice;
 }
 
@@ -147,15 +145,15 @@ export function updateDownloadPanel(dashboard) {
  */
 export async function downloadFromPanel(dashboard, button, notebook, options = {}) {
   const choice = readChoice(dashboard);
-  const status = dashboard.querySelector('[data-status-download]');
-  const buttons = [...dashboard.querySelectorAll('[data-baixar]')];
+  const status = dashboard.querySelector('[data-download-status]');
+  const buttons = [...dashboard.querySelectorAll('[data-download]')];
   buttons.forEach((b) => (b.disabled = true));
   status.textContent = 'Gerando arquivos…';
   try {
     const result =
-      button.dataset.baixar === 'zip'
+      button.dataset.download === 'zip'
         ? await downloadNotebookZip(notebook, choice, options)
-        : await downloadNotebookFile(notebook, button.dataset.baixar, {
+        : await downloadNotebookFile(notebook, button.dataset.download, {
             ...options,
             option: choice.option,
           });

@@ -61,49 +61,49 @@ const originalValue = (content, field, index) => content[LISTS[field]]?.[index] 
 function itemsEditHtml(content) {
   const t = EDIT_LESSON_TEXTS;
   const fields = ['significado', 'nota', ...(content.tipo === TYPES.WORDS ? ['contexto'] : [])];
-  return html`<p class="campo__rotulo">${t.itens}</p>
-    <ol class="licao-itens" data-itens-licao>
+  return html`<p class="field__label">${t.itens}</p>
+    <ol class="lesson-items" data-lesson-items>
       ${content.itens.map(
-        (item, index) => html`<li class="licao-item" data-item-licao="${index}">
-          <span class="licao-item__texto" data-i18n-ignore>${item}</span>
+        (item, index) => html`<li class="lesson-item" data-lesson-item="${index}">
+          <span class="lesson-item__text" data-i18n-ignore>${item}</span>
           ${fields.map(
-            (field) => html`<label class="campo">
-              <span class="campo__rotulo">${t[field]}</span>
+            (field) => html`<label class="field">
+              <span class="field__label">${t[field]}</span>
               <input
                 class="input"
-                data-campo="${field}"
+                data-field="${field}"
                 maxlength="1000"
                 value="${originalValue(content, field, index)}"
               />
             </label>`
           )}
-          <label class="licao-item__remover"
-            ><input type="checkbox" data-remover /> <span>${t.remover}</span></label
+          <label class="lesson-item__remove"
+            ><input type="checkbox" data-remove /> <span>${t.remover}</span></label
           >
         </li>`
       )}
     </ol>
-    <label class="campo">
-      <span class="campo__rotulo">${t.acrescentar}</span>
-      <textarea class="input" rows="3" data-novos-itens></textarea>
-      <span class="campo__ajuda">${t.addHelp}</span>
+    <label class="field">
+      <span class="field__label">${t.acrescentar}</span>
+      <textarea class="input" rows="3" data-new-items></textarea>
+      <span class="field__help">${t.addHelp}</span>
     </label>`;
 }
 
 /** Parágrafos novos de uma lição de Texto e, com tradução alinhada, a tradução deles. */
 function textEditHtml(content) {
   const t = EDIT_LESSON_TEXTS;
-  return html`<label class="campo">
-      <span class="campo__rotulo">${t.paragrafos}</span>
-      <textarea class="input" rows="6" data-novos-paragrafos></textarea>
-      <span class="campo__ajuda">${t.paragraphsHelp}</span>
+  return html`<label class="field">
+      <span class="field__label">${t.paragrafos}</span>
+      <textarea class="input" rows="6" data-new-paragraphs></textarea>
+      <span class="field__help">${t.paragraphsHelp}</span>
     </label>
     ${
       content.traducaoAlinhada
-        ? html`<label class="campo">
-            <span class="campo__rotulo">${t.traducaoNovos}</span>
-            <textarea class="input" rows="4" data-traducao-novos></textarea>
-            <span class="campo__ajuda" data-contagem-trechos aria-live="polite"
+        ? html`<label class="field">
+            <span class="field__label">${t.traducaoNovos}</span>
+            <textarea class="input" rows="4" data-new-translation></textarea>
+            <span class="field__help" data-passage-count aria-live="polite"
               >${t.passages.replace('{n}', '0')}</span
             >
           </label>`
@@ -115,26 +115,26 @@ function textEditHtml(content) {
 function readEdit(dialog, content) {
   // Sem a caixa (tradução, num Texto sem tradução alinhada), o valor fica indefinido.
   const value = (selector) => dialog.querySelector(selector)?.value;
-  const variant = dialog.querySelector('#cadernoVariante')?.value;
+  const variant = dialog.querySelector('#notebookVariant')?.value;
   const edit = variant ? { variante: variant } : {};
   if (content.tipo === TYPES.TEXT) {
     return {
       ...edit,
-      paragrafos: value('[data-novos-paragrafos]'),
-      traducaoParagrafos: value('[data-traducao-novos]'),
+      paragrafos: value('[data-new-paragraphs]'),
+      traducaoParagrafos: value('[data-new-translation]'),
     };
   }
   const fields = [];
   const remove = [];
-  for (const line of dialog.querySelectorAll('[data-item-licao]')) {
-    const index = Number(line.dataset.itemLicao);
-    if (line.querySelector('[data-remover]').checked) {
+  for (const line of dialog.querySelectorAll('[data-lesson-item]')) {
+    const index = Number(line.dataset.lessonItem);
+    if (line.querySelector('[data-remove]').checked) {
       remove.push(index);
       continue;
     }
     const changed = {};
-    for (const input of line.querySelectorAll('[data-campo]')) {
-      const { campo: field } = input.dataset;
+    for (const input of line.querySelectorAll('[data-field]')) {
+      const { field } = input.dataset;
       if (input.value.trim() !== originalValue(content, field, index)) {
         changed[field] = input.value;
       }
@@ -145,7 +145,7 @@ function readEdit(dialog, content) {
     ...edit,
     campos: fields,
     remover: remove,
-    acrescentar: filledLines(value('[data-novos-itens]')),
+    acrescentar: filledLines(value('[data-new-items]')),
   };
 }
 
@@ -187,35 +187,35 @@ export function openEditLesson(
   const { closed } = openDialog({
     wide: true,
     titulo: t.titulo,
-    body: html`<p class="campo__ajuda">
+    body: html`<p class="field__help">
         <strong>Lição ${position + 1}</strong> ·
         <span data-i18n-ignore>${session.titulo}</span>
       </p>
       ${variantSelectHtml(content)}
       ${
         selectableVariants(content.idioma).length
-          ? html`<p class="campo__ajuda">${t.variantHelp}</p>`
+          ? html`<p class="field__help">${t.variantHelp}</p>`
           : ''
       }
       ${content.tipo === TYPES.TEXT ? textEditHtml(content) : itemsEditHtml(content)}
-      <p class="campo__ajuda">${t.reviewHelp}</p>
-      <p class="caderno-aviso" data-status-caderno data-i18n-ignore role="alert"></p>
-      <div class="dialogo__acoes">
-        <button type="button" class="btn btn--fantasma" data-fechar>
+      <p class="field__help">${t.reviewHelp}</p>
+      <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-close>
           ${CREATE_NOTEBOOK_TEXTS.cancel}
         </button>
-        <button type="button" class="btn btn--primario" data-salvar-edicao>${t.salvar}</button>
+        <button type="button" class="btn btn--primary" data-save-edit>${t.salvar}</button>
       </div>`,
     bind(dialog, close) {
       // Com tradução alinhada, a contagem diz quantas traduções os parágrafos novos pedem.
-      const count = dialog.querySelector('[data-contagem-trechos]');
+      const count = dialog.querySelector('[data-passage-count]');
       if (count) {
-        dialog.querySelector('[data-novos-paragrafos]').addEventListener('input', (e) => {
+        dialog.querySelector('[data-new-paragraphs]').addEventListener('input', (e) => {
           const total = newPassages(content, e.target.value);
           count.textContent = t.passages.replace('{n}', String(total));
         });
       }
-      dialog.querySelector('[data-salvar-edicao]').addEventListener('click', async () => {
+      dialog.querySelector('[data-save-edit]').addEventListener('click', async () => {
         const edit = readEdit(dialog, content);
         if (edit.remover?.length && !(await confirmRemoval(edit.remover.length))) return;
         const moment = today();

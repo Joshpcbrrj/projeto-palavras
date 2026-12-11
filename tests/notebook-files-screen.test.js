@@ -60,7 +60,7 @@ function choose(selector, files) {
 
 const openedCount = (n = 1) => vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledTimes(n));
 const text = () => root.textContent.replace(/\s+/g, ' ');
-const dashboard = () => root.querySelector('[data-download-caderno]');
+const dashboard = () => root.querySelector('[data-notebook-download]');
 
 function mark(selector, marked = true) {
   const field = dashboard().querySelector(selector);
@@ -69,7 +69,7 @@ function mark(selector, marked = true) {
 }
 
 const panelButtons = () =>
-  [...dashboard().querySelectorAll('[data-baixar]')].map((b) => b.dataset.baixar);
+  [...dashboard().querySelectorAll('[data-download]')].map((b) => b.dataset.download);
 
 beforeEach(() => {
   _clearOpenMaterials();
@@ -89,13 +89,13 @@ afterEach(() => {
 
 describe('sem Caderno', () => {
   test('lições avulsas não mostram nenhum aviso de arquivos do Caderno', async () => {
-    expect(root.querySelector('.lembrete-caderno')).toBeNull();
+    expect(root.querySelector('.notebook-reminder')).toBeNull();
     const material = createPackage({ tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] });
-    choose('#entradaArquivos', [jsonFile(material, 'm.json')]);
+    choose('#filesInput', [jsonFile(material, 'm.json')]);
     await openedCount();
-    expect(root.querySelector('.lembrete-caderno')).toBeNull();
-    expect(root.querySelector('[data-download-caderno]')).toBeNull();
-    expect(root.querySelector('.caderno-aviso')).toBeNull();
+    expect(root.querySelector('.notebook-reminder')).toBeNull();
+    expect(root.querySelector('[data-notebook-download]')).toBeNull();
+    expect(root.querySelector('.notebook-notice')).toBeNull();
     expect(text()).not.toContain('arquivo principal');
     expect(text()).not.toContain(NOTEBOOK_FILE_TEXTS.separados);
     expect(toast.aviso).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe('sem Caderno', () => {
 });
 
 describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
-  const notice = () => root.querySelector('[data-aviso-versao-3]');
+  const notice = () => root.querySelector('[data-version-3-notice]');
 
   test('não aparece sem arquivo aberto', () => {
     expect(notice()).toBeNull();
@@ -111,21 +111,21 @@ describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
 
   test('aparece no topo com um JSON avulso do app e some ao limpar', async () => {
     const material = createPackage({ tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] });
-    choose('#entradaArquivos', [jsonFile(material, 'm.json')]);
+    choose('#filesInput', [jsonFile(material, 'm.json')]);
     await openedCount();
     expect(notice().textContent).toContain(VERSION_3_FILES_NOTICE);
     expect(notice().getAttribute('role')).toBe('note');
-    expect(root.querySelector('.tela').firstElementChild.contains(notice())).toBe(true);
-    root.querySelector('#btnLimparLista').click();
+    expect(root.querySelector('.screen').firstElementChild.contains(notice())).toBe(true);
+    root.querySelector('#btnClearList').click();
     expect(notice()).toBeNull();
   });
 
   test('não aparece com texto livre nem só com um Caderno', async () => {
-    choose('#entradaArquivos', [new File(['Hello there.'], 'notas.txt', { type: 'text/plain' })]);
+    choose('#filesInput', [new File(['Hello there.'], 'notas.txt', { type: 'text/plain' })]);
     await openedCount();
-    choose('#entradaArquivos', [jsonFile(v2)]);
+    choose('#filesInput', [jsonFile(v2)]);
     await openedCount(2);
-    expect(root.querySelector('.lembrete-caderno')).not.toBeNull();
+    expect(root.querySelector('.notebook-reminder')).not.toBeNull();
     expect(notice()).toBeNull();
   });
 
@@ -142,27 +142,27 @@ describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
 
 describe('com Caderno', () => {
   test('lembrete fixo no topo da tela, que some ao limpar os cadernos', async () => {
-    choose('#entradaArquivos', [jsonFile(v2)]);
+    choose('#filesInput', [jsonFile(v2)]);
     await openedCount();
-    const reminder = root.querySelector('.lembrete-caderno');
+    const reminder = root.querySelector('.notebook-reminder');
     expect(reminder.textContent).toContain(NOTEBOOK_REMINDER);
     // No topo: antes da área de abrir arquivos.
-    expect(root.querySelector('.tela').firstElementChild.contains(reminder)).toBe(true);
-    root.querySelector('#btnLimparCadernos').click();
-    expect(root.querySelector('.lembrete-caderno')).toBeNull();
+    expect(root.querySelector('.screen').firstElementChild.contains(reminder)).toBe(true);
+    root.querySelector('#btnClearNotebooks').click();
+    expect(root.querySelector('.notebook-reminder')).toBeNull();
   });
 
   test('o lembrete aparece também com só um Caderno leve aguardando o JSON', async () => {
-    choose('#entradaEpub', [await epubFile(v2, 'leve.epub')]);
+    choose('#epubInput', [await epubFile(v2, 'leve.epub')]);
     await openedCount();
-    expect(root.querySelector('.lembrete-caderno')).not.toBeNull();
+    expect(root.querySelector('.notebook-reminder')).not.toBeNull();
   });
 
   test('painel de download: separados por padrão, aviso só ao escolher só o Caderno', async () => {
-    choose('#entradaArquivos', [jsonFile(v2)]);
+    choose('#filesInput', [jsonFile(v2)]);
     await openedCount();
-    expect(root.querySelector('[data-oferta-separados]')).toBeNull();
-    const notice = dashboard().querySelector('[data-aviso-separados]');
+    expect(root.querySelector('[data-separate-offer]')).toBeNull();
+    const notice = dashboard().querySelector('[data-separate-notice]');
     expect(notice.hidden).toBe(true);
     expect(panelButtons()).toEqual(['zip', 'json', 'pdf']);
 
@@ -182,21 +182,21 @@ describe('com Caderno', () => {
   });
 
   test('"Baixar tudo (ZIP)" e o botão por arquivo usam o mesmo nome-base', async () => {
-    choose('#entradaArquivos', [jsonFile(v2)]);
+    choose('#filesInput', [jsonFile(v2)]);
     await openedCount();
     mark('input[value="pdf"]', false);
     mark('input[value="epub"]');
-    dashboard().querySelector('[data-baixar="zip"]').click();
+    dashboard().querySelector('[data-download="zip"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
-    dashboard().querySelector('[data-baixar="json"]').click();
+    dashboard().querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
 
     const [zip, json] = downloadedFiles;
     // No "só o Caderno", o ZIP leva só o Caderno completo, e o JSON tem botão próprio.
     mark('input[value="so-caderno"]');
-    dashboard().querySelector('[data-baixar="zip"]').click();
+    dashboard().querySelector('[data-download="zip"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(3));
-    dashboard().querySelector('[data-baixar="json"]').click();
+    dashboard().querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(4));
     const notebookOnly = fflate.unzipSync(
       new Uint8Array(await downloadedFiles[2].blob.arrayBuffer())
@@ -212,14 +212,14 @@ describe('com Caderno', () => {
   });
 
   test('Caderno completo: repete o aviso e oferece o JSON e o Caderno leve', async () => {
-    choose('#entradaEpub', [await epubFile(v2, 'completo.epub', true)]);
+    choose('#epubInput', [await epubFile(v2, 'completo.epub', true)]);
     await openedCount();
     const expected = `Você abriu um Caderno completo. ${NOTEBOOK_FILE_TEXTS.separados}`;
     expect(toast.aviso).toHaveBeenCalledWith(expected);
-    const offer = root.querySelector('[data-oferta-separados]');
+    const offer = root.querySelector('[data-separate-offer]');
     expect(offer.textContent.replace(/\s+/g, ' ')).toContain(expected);
 
-    offer.querySelector('[data-baixar-separados]').click();
+    offer.querySelector('[data-download-separate]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const content = fflate.unzipSync(new Uint8Array(await downloadedFiles[0].blob.arrayBuffer()));
     const names = Object.keys(content);
@@ -232,22 +232,22 @@ describe('com Caderno', () => {
   });
 
   test('JSON e Caderno do mesmo id com versões diferentes: avisa qual é o mais recente', async () => {
-    choose('#entradaArquivos', [jsonFile(v1, 'antigo.json')]);
+    choose('#filesInput', [jsonFile(v1, 'antigo.json')]);
     await openedCount();
-    choose('#entradaEpub', [await epubFile(v2, 'novo-leve.epub')]);
+    choose('#epubInput', [await epubFile(v2, 'novo-leve.epub')]);
     await openedCount(2);
-    const notice = root.querySelector('[data-aviso-versoes]').textContent.replace(/\s+/g, ' ');
+    const notice = root.querySelector('[data-versions-notice]').textContent.replace(/\s+/g, ' ');
     expect(notice).toContain('O mais recente é "novo-leve.epub", versão 2.');
     expect(notice).toContain('O JSON da versão 2 não está aberto');
   });
 
   test('o Caderno mostrado é o mais recente com os dados, em qualquer ordem', async () => {
-    choose('#entradaEpub', [await epubFile(v2, 'novo.epub', true)]);
+    choose('#epubInput', [await epubFile(v2, 'novo.epub', true)]);
     await openedCount();
-    choose('#entradaArquivos', [jsonFile(v1, 'antigo.json')]);
+    choose('#filesInput', [jsonFile(v1, 'antigo.json')]);
     await openedCount(2);
-    expect(root.querySelector('.material--caderno').textContent).toContain('Versão 2');
-    const notice = root.querySelector('[data-aviso-versoes]').textContent;
+    expect(root.querySelector('.material--notebook').textContent).toContain('Versão 2');
+    const notice = root.querySelector('[data-versions-notice]').textContent;
     expect(notice).toContain('O mais recente é "novo.epub", versão 2.');
     expect(notice).not.toContain('não está aberto');
   });

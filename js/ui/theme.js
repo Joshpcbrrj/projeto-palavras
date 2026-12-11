@@ -19,7 +19,7 @@ export function currentTheme() {
 function apply(theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLORS[theme]);
-  const button = document.getElementById('btnTema');
+  const button = document.getElementById('btnTheme');
   if (button) {
     const dark = theme === 'dark';
     button.setAttribute('aria-pressed', String(dark));
@@ -45,5 +45,5 @@ export function initTheme() {
   globalThis.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
     if (!settings.get('tema')) apply(systemTheme());
   });
-  document.getElementById('btnTema')?.addEventListener('click', toggleTheme);
+  document.getElementById('btnTheme')?.addEventListener('click', toggleTheme);
 }

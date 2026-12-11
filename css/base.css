@@ -60,7 +60,7 @@
   --transicao: 160ms ease;
 }
 
-:root.bandeiras-polyfill {
+:root.flags-polyfill {
   --fonte:
     'Twemoji Country Flags', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     'Noto Sans', sans-serif;
@@ -195,7 +195,7 @@ a {
    Estrutura
    -------------------------------------------------------------------------- */
 
-.pular {
+.skip {
   position: absolute;
   left: 1rem;
   top: -100px;
@@ -206,11 +206,11 @@ a {
   z-index: 100;
 }
 
-.pular:focus {
+.skip:focus {
   top: 1rem;
 }
 
-.topo {
+.top {
   width: 100%;
   max-width: var(--largura);
   margin: 0 auto;
@@ -224,7 +224,7 @@ a {
   background: color-mix(in srgb, var(--superficie) 96%, transparent);
 }
 
-.marca {
+.brand {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -233,7 +233,7 @@ a {
   min-width: 0;
 }
 
-.marca__logo {
+.brand__logo {
   width: 44px;
   height: 44px;
   border-radius: 12px;
@@ -241,31 +241,31 @@ a {
   flex-shrink: 0;
 }
 
-.marca__textos {
+.brand__texts {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.marca__nome {
+.brand__name {
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
-.marca__slogan {
+.brand__slogan {
   font-size: 0.85rem;
   opacity: 0.85;
 }
 
-.topo__acoes {
+.top__actions {
   display: flex;
   gap: 0.5rem;
   flex-shrink: 0;
 }
 
-.btn--topo {
+.btn--top {
   --btn-fundo: var(--superficie);
   --btn-fundo-hover: var(--superficie-2);
   --btn-texto: var(--texto);
@@ -273,7 +273,7 @@ a {
   box-shadow: var(--sombra-1);
 }
 
-.idioma-topo {
+.top-language {
   height: 44px;
   display: flex;
   align-items: center;
@@ -286,7 +286,7 @@ a {
   overflow: hidden;
 }
 
-.idioma-topo select {
+.top-language select {
   height: 100%;
   width: 3.5rem;
   border: 0;
@@ -297,16 +297,16 @@ a {
   cursor: pointer;
 }
 
-.icone-tema--sol,
-:root[data-theme='dark'] .icone-tema--lua {
+.theme-icon--sun,
+:root[data-theme='dark'] .theme-icon--moon {
   display: none;
 }
 
-:root[data-theme='dark'] .icone-tema--sol {
+:root[data-theme='dark'] .theme-icon--sun {
   display: inline;
 }
 
-.conteudo {
+.content {
   width: 100%;
   max-width: var(--largura);
   margin: 0 auto;
@@ -316,7 +316,7 @@ a {
 }
 
 /* Bloco "Apoie o projeto", acima do rodapé, em todas as telas. */
-.apoio {
+.support {
   width: 100%;
   max-width: var(--largura);
   margin: 0 auto;
@@ -325,25 +325,25 @@ a {
   text-align: center;
 }
 
-.apoio__titulo {
+.support__title {
   margin: 0 0 0.25rem;
   font-size: 1rem;
 }
 
-.apoio__texto {
+.support__text {
   margin: 0 auto 1rem;
   max-width: 46ch;
   font-size: 0.9rem;
   color: var(--texto-2);
 }
 
-.apoio__opcoes {
+.support__options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.apoio__opcao {
+.support__option {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -351,12 +351,12 @@ a {
   min-width: 0;
 }
 
-.apoio__nome {
+.support__name {
   font-size: 0.85rem;
   font-weight: 600;
 }
 
-.apoio__qr img {
+.support__qr img {
   display: block;
   width: 120px;
   height: 120px;
@@ -366,7 +366,7 @@ a {
   border: 1px solid var(--borda);
 }
 
-.apoio__endereco {
+.support__address {
   max-width: 100%;
   font-size: 0.7rem;
   overflow-wrap: anywhere;
@@ -374,7 +374,7 @@ a {
   color: var(--texto-2);
 }
 
-.rodape {
+.footer {
   width: 100%;
   max-width: var(--largura);
   margin: 0 auto;
@@ -388,7 +388,7 @@ a {
   color: var(--texto-3);
 }
 
-.rodape__textos {
+.footer__texts {
   grid-column: 2;
   display: flex;
   flex-wrap: wrap;
@@ -397,7 +397,7 @@ a {
   text-align: center;
 }
 
-.rodape__versao {
+.footer__version {
   grid-column: 3;
   justify-self: end;
   font-size: 0.7rem;
@@ -405,7 +405,7 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.rodape a {
+.footer a {
   color: var(--primaria-texto);
 }
 
@@ -456,67 +456,67 @@ a {
   }
 
   /* O espaço da navegação fixa fica abaixo do último bloco da página. */
-  .apoio {
+  .support {
     padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 380px) {
-  .topo {
+  .top {
     gap: 0.5rem;
     padding-right: 0.65rem;
     padding-left: 0.65rem;
   }
 
-  .marca {
+  .brand {
     gap: 0.45rem;
   }
 
-  .marca__logo {
+  .brand__logo {
     width: 38px;
     height: 38px;
   }
 
-  .marca__nome {
+  .brand__name {
     font-size: 1.05rem;
   }
 
-  .marca__slogan {
+  .brand__slogan {
     font-size: 0.72rem;
   }
 
-  .topo__acoes {
+  .top__actions {
     gap: 0.35rem;
   }
 
-  .idioma-topo {
+  .top-language {
     padding-left: 0.35rem;
   }
 
-  .idioma-topo select {
+  .top-language select {
     width: 3rem;
   }
 }
 
 @media (max-width: 560px) {
   /* No celular não dá para escanear a própria tela: ficam só os botões. */
-  .apoio__qr {
+  .support__qr {
     display: none;
   }
 
-  .apoio__opcoes {
+  .support__options {
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
 
-  .rodape {
+  .footer {
     grid-template-columns: 1fr;
     gap: 0.35rem;
     display: none;
   }
 
-  .rodape__textos,
-  .rodape__versao {
+  .footer__texts,
+  .footer__version {
     grid-column: 1;
   }
 }
@@ -525,34 +525,34 @@ a {
    Utilitários
    -------------------------------------------------------------------------- */
 
-.texto-suave {
+.text-soft {
   color: var(--texto-2);
 }
 
-.texto-pequeno {
+.text-small {
   font-size: 0.875rem;
 }
 
-.texto-centro {
+.text-center {
   text-align: center;
 }
 
-.separador {
+.separator {
   height: 1px;
   background: var(--borda);
   margin: 1.25rem 0;
 }
 
 @media (max-width: 560px) {
-  .so-desktop {
+  .desktop-only {
     display: none;
   }
 
-  .marca__slogan {
+  .brand__slogan {
     display: none;
   }
 
-  .marca__nome {
+  .brand__name {
     font-size: 1.1rem;
   }
 }

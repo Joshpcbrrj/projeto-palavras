@@ -503,7 +503,7 @@ describe('calendário e sumário no PDF e no EPUB', () => {
 
 describe('calendário no app: estilos do tema', () => {
   const css = readFileSync(new URL('../css/screens.css', import.meta.url), 'utf8');
-  const rules = css.slice(css.indexOf('.calendario-estudo {'), css.indexOf('.material__acoes'));
+  const rules = css.slice(css.indexOf('.study-calendar {'), css.indexOf('.material__actions'));
 
   test('usa só os tokens de css/base.css, para o tema escuro funcionar', () => {
     expect(rules).toContain('var(--primaria)');

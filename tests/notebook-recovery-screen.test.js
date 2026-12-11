@@ -77,69 +77,69 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
   });
 
   test('cópia quebrada: mostra o resumo e as perdas, e o JSON refeito registra a quebra', async () => {
-    choose('#entradaEpub', [await brokenEpub()]);
+    choose('#epubInput', [await brokenEpub()]);
     await openedCount();
-    const button = root.querySelector('[data-caderno-quebrado] [data-recuperar-caderno]');
+    const button = root.querySelector('[data-broken-notebook] [data-recover-notebook]');
     expect(button.textContent.trim()).toBe(RECOVERY_TEXTS.button);
     button.click();
     await dialog();
     const box = document.querySelector('dialog');
-    expect(box.querySelector('.dialogo__titulo').textContent).toBe(RECOVERY_TEXTS.titulo);
-    expect(box.querySelector('.dialogo__mensagem').textContent).toBe(
+    expect(box.querySelector('.dialog__title').textContent).toBe(RECOVERY_TEXTS.titulo);
+    expect(box.querySelector('.dialog__message').textContent).toBe(
       formatText(
         RECOVERY_TEXTS.summary,
         { licoes: 5, total: 5, itens: 10, dias: notebook.diasEstudo.length },
         'pt-BR'
       )
     );
-    const losses = [...box.querySelectorAll('[data-perdas-recuperacao] li')].map((li) =>
+    const losses = [...box.querySelectorAll('[data-recovery-losses] li')].map((li) =>
       li.textContent.trim()
     );
     expect(losses).toEqual([...ALWAYS_LOST, LOSSES.markedParagraphs.replace('{n}', '3')]);
-    expect(box.querySelector('[data-perdas-recuperacao]').textContent).toContain(
+    expect(box.querySelector('[data-recovery-losses]').textContent).toContain(
       RECOVERY_TEXTS.losses
     );
 
     answer('sim');
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith(RECOVERY_TEXTS.sucesso));
-    expect(root.querySelector('[data-caderno-quebrado]')).toBeNull();
-    expect(root.querySelector('[data-selo-recuperado]').textContent.trim()).toBe(
+    expect(root.querySelector('[data-broken-notebook]')).toBeNull();
+    expect(root.querySelector('[data-recovered-badge]').textContent.trim()).toBe(
       RECOVERY_TEXTS.badge
     );
     // O Caderno refeito leva a quebra: o aviso reforçado aparece antes do download.
-    expect(root.querySelectorAll('[data-aviso-copia-quebrada]').length).toBeGreaterThan(0);
+    expect(root.querySelectorAll('[data-broken-copy-notice]').length).toBeGreaterThan(0);
     expect(root.textContent).toContain(`Versão ${notebook.versaoConteudo + 1}`);
     expect(root.textContent).toContain('convertido.json');
   });
 
   test('Caderno leve sozinho: também oferece a recuperação, sem registro de quebra', async () => {
-    choose('#entradaEpub', [lightEpub()]);
+    choose('#epubInput', [lightEpub()]);
     await openedCount();
-    root.querySelector('[data-caderno-leve] [data-recuperar-caderno]').click();
+    root.querySelector('[data-light-notebook] [data-recover-notebook]').click();
     await dialog();
     answer('sim');
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith(RECOVERY_TEXTS.sucesso));
-    expect(root.querySelector('[data-caderno-leve]')).toBeNull();
-    expect(root.querySelector('[data-selo-recuperado]')).not.toBeNull();
-    expect(root.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
+    expect(root.querySelector('[data-light-notebook]')).toBeNull();
+    expect(root.querySelector('[data-recovered-badge]')).not.toBeNull();
+    expect(root.querySelector('[data-broken-copy-notice]')).toBeNull();
   });
 
   test('cancelar não abre nada', async () => {
-    choose('#entradaEpub', [lightEpub()]);
+    choose('#epubInput', [lightEpub()]);
     await openedCount();
-    root.querySelector('[data-recuperar-caderno]').click();
+    root.querySelector('[data-recover-notebook]').click();
     await dialog();
     answer('nao');
     await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull());
-    expect(root.querySelector('[data-caderno-leve]')).not.toBeNull();
-    expect(root.querySelector('[data-selo-recuperado]')).toBeNull();
+    expect(root.querySelector('[data-light-notebook]')).not.toBeNull();
+    expect(root.querySelector('[data-recovered-badge]')).toBeNull();
   });
 
   test('arquivo que não dá para ler: mostra o motivo e continua aguardando o JSON', async () => {
-    choose('#entradaEpub', [lightEpub()]);
+    choose('#epubInput', [lightEpub()]);
     await openedCount();
     // O arquivo guardado foi trocado por outro, que não é um Caderno legível.
-    const button = root.querySelector('[data-recuperar-caderno]');
+    const button = root.querySelector('[data-recover-notebook]');
     const screen = root;
     const original = File.prototype.arrayBuffer;
     File.prototype.arrayBuffer = async () => new TextEncoder().encode('lixo').buffer;
@@ -152,17 +152,17 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
       File.prototype.arrayBuffer = original;
     }
     expect(document.querySelector('dialog')).toBeNull();
-    expect(screen.querySelector('[data-caderno-leve]')).not.toBeNull();
+    expect(screen.querySelector('[data-light-notebook]')).not.toBeNull();
     expect(button.disabled).toBe(false);
   });
 
   test('o aviso da cópia quebrada continua com BROKEN_COPY_NOTICES downloads', async () => {
-    choose('#entradaEpub', [await brokenEpub()]);
+    choose('#epubInput', [await brokenEpub()]);
     await openedCount();
-    root.querySelector('[data-recuperar-caderno]').click();
+    root.querySelector('[data-recover-notebook]').click();
     await dialog();
     answer('sim');
-    await vi.waitFor(() => expect(root.querySelector('[data-selo-recuperado]')).not.toBeNull());
+    await vi.waitFor(() => expect(root.querySelector('[data-recovered-badge]')).not.toBeNull());
     expect(BROKEN_COPY_NOTICES).toBe(3);
     expect(root.textContent).toContain(NOTEBOOK_MESSAGES.avisoCopiaQuebrada);
   });
@@ -176,7 +176,7 @@ test('o diálogo mostra o conteúdo extra abaixo da mensagem', async () => {
     buttons: [{ value: 'ok', label: 'OK' }],
   });
   const d = document.querySelector('dialog');
-  expect(d.querySelector('.dialogo__detalhes').textContent).toBe('Detalhe');
+  expect(d.querySelector('.dialog__details').textContent).toBe('Detalhe');
   d.returnValue = 'ok';
   d.dispatchEvent(new Event('close'));
   expect(await answer).toBe('ok');

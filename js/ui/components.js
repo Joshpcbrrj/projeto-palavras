@@ -10,11 +10,11 @@ import { settings } from '../services/settings.js';
 
 export function screenHeader({ icon, titulo: title, subtitle, extra = '' }) {
   return html`
-    <header class="tela__cabecalho">
-      <div class="tela__icone" aria-hidden="true">${icon}</div>
-      <div class="tela__titulos">
-        <h2 class="tela__titulo">${title}</h2>
-        ${subtitle ? html`<p class="tela__subtitulo">${subtitle}</p>` : ''}
+    <header class="screen__header">
+      <div class="screen__icon" aria-hidden="true">${icon}</div>
+      <div class="screen__titles">
+        <h2 class="screen__title">${title}</h2>
+        ${subtitle ? html`<p class="screen__subtitle">${subtitle}</p>` : ''}
       </div>
       ${extra}
     </header>
@@ -24,17 +24,17 @@ export function screenHeader({ icon, titulo: title, subtitle, extra = '' }) {
 /** Indicador de etapas (1 Texto → 2 Configurar → 3 Estudar → 4 Resultado). */
 export function steps(names, current) {
   return html`
-    <ol class="etapas" aria-label="Etapas">
+    <ol class="steps" aria-label="Etapas">
       ${names.map(
         (name, i) => html`
           <li
-            class="etapas__item ${i < current ? 'etapas__item--feita' : ''} ${
-              i === current ? 'etapas__item--atual' : ''
+            class="steps__item ${i < current ? 'steps__item--done' : ''} ${
+              i === current ? 'steps__item--current' : ''
             }"
             ${i === current ? html`aria-current="step"` : ''}
           >
-            <span class="etapas__numero">${i < current ? '✓' : i + 1}</span>
-            <span class="etapas__nome">${name}</span>
+            <span class="steps__number">${i < current ? '✓' : i + 1}</span>
+            <span class="steps__name">${name}</span>
           </li>
         `
       )}
@@ -44,8 +44,8 @@ export function steps(names, current) {
 
 export function languageSelect({ id, value, label = 'Idioma da pronúncia' }) {
   return html`
-    <div class="campo">
-      <label class="campo__rotulo" for="${id}">${label}</label>
+    <div class="field">
+      <label class="field__label" for="${id}">${label}</label>
       <select id="${id}" class="input">
         ${Object.entries(LANGUAGES).map(
           ([code, info]) =>
@@ -60,21 +60,21 @@ export function languageSelect({ id, value, label = 'Idioma da pronúncia' }) {
 
 export function voiceSelect({ id }) {
   return html`
-    <div class="campo">
-      <label class="campo__rotulo" for="${id}">Voz</label>
-      <div class="campo__linha">
-        <select id="${id}" class="input" aria-describedby="${id}Aviso"></select>
+    <div class="field">
+      <label class="field__label" for="${id}">Voz</label>
+      <div class="field__line">
+        <select id="${id}" class="input" aria-describedby="${id}Notice"></select>
         <button
           type="button"
-          class="btn btn--secundario btn--icone"
-          id="${id}Testar"
+          class="btn btn--secondary btn--icon"
+          id="${id}Test"
           title="Testar voz"
           aria-label="Testar voz"
         >
           ▶
         </button>
       </div>
-      <p class="campo__ajuda" id="${id}Aviso"></p>
+      <p class="field__help" id="${id}Notice"></p>
     </div>
   `;
 }
@@ -94,8 +94,8 @@ export function bindVoiceSelect(
   getSpeed = () => settings.get('velocidadeFala')
 ) {
   const select = $(`#${id}`, root);
-  const notice = $(`#${id}Aviso`, root);
-  const test = $(`#${id}Testar`, root);
+  const notice = $(`#${id}Notice`, root);
+  const test = $(`#${id}Test`, root);
 
   const update = () => {
     if (!select) return;
@@ -122,19 +122,19 @@ export function bindVoiceSelect(
 
     if (!speaker.available) {
       notice.textContent = 'Este navegador não oferece síntese de voz. Use Chrome, Edge ou Safari.';
-      notice.className = 'campo__ajuda campo__ajuda--aviso';
+      notice.className = 'field__help field__help--notice';
     } else if (!voices.vozes.length) {
       notice.textContent = 'Carregando vozes do dispositivo…';
-      notice.className = 'campo__ajuda';
+      notice.className = 'field__help';
     } else if (!list.length) {
       notice.textContent = `Nenhuma voz de ${LANGUAGES[language]?.nome || language} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.`;
-      notice.className = 'campo__ajuda campo__ajuda--aviso';
+      notice.className = 'field__help field__help--notice';
     } else {
       const good = list.filter(isHighQualityVoice).length;
       notice.textContent = good
         ? `${list.length} voz(es) disponível(is). ★ indica vozes mais naturais.`
         : `${list.length} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.`;
-      notice.className = 'campo__ajuda';
+      notice.className = 'field__help';
     }
   };
 
@@ -166,13 +166,13 @@ export function bindVoiceSelect(
 export function speedControl({ id, value, label = 'Velocidade da fala' }) {
   const { min, max, stepValue } = SPEECH_RATE;
   return html`
-    <div class="campo">
-      <label class="campo__rotulo" for="${id}">${label}</label>
-      <div class="controle-velocidade">
+    <div class="field">
+      <label class="field__label" for="${id}">${label}</label>
+      <div class="speed-control">
         <button
           type="button"
-          class="btn btn--secundario btn--icone btn--pequeno"
-          data-velocidade="-"
+          class="btn btn--secondary btn--icon btn--small"
+          data-speed="-"
           aria-label="Diminuir velocidade"
         >
           −
@@ -180,7 +180,7 @@ export function speedControl({ id, value, label = 'Velocidade da fala' }) {
         <input
           type="range"
           id="${id}"
-          class="faixa"
+          class="band"
           min="${min}"
           max="${max}"
           step="${stepValue}"
@@ -188,13 +188,13 @@ export function speedControl({ id, value, label = 'Velocidade da fala' }) {
         />
         <button
           type="button"
-          class="btn btn--secundario btn--icone btn--pequeno"
-          data-velocidade="+"
+          class="btn btn--secondary btn--icon btn--small"
+          data-speed="+"
           aria-label="Aumentar velocidade"
         >
           +
         </button>
-        <output class="pilula" for="${id}" id="${id}Valor">${formatSpeed(value)}</output>
+        <output class="pill" for="${id}" id="${id}Value">${formatSpeed(value)}</output>
       </div>
     </div>
   `;
@@ -207,7 +207,7 @@ export function formatSpeed(value) {
 /** Conecta o controle de velocidade; chama `onChange(valor)` a cada alteração. */
 export function bindSpeed(root, id, onChange) {
   const track = $(`#${id}`, root);
-  const output = $(`#${id}Valor`, root);
+  const output = $(`#${id}Value`, root);
   if (!track) return;
   const { min, max, stepValue } = SPEECH_RATE;
   const apply = (value) => {
@@ -217,21 +217,21 @@ export function bindSpeed(root, id, onChange) {
     onChange(Number(v.toFixed(2)));
   };
   track.addEventListener('input', () => apply(Number(track.value)));
-  track.parentElement.querySelectorAll('[data-velocidade]').forEach((button) => {
+  track.parentElement.querySelectorAll('[data-speed]').forEach((button) => {
     button.addEventListener('click', () =>
-      apply(Number(track.value) + (button.dataset.velocidade === '+' ? stepValue : -stepValue))
+      apply(Number(track.value) + (button.dataset.speed === '+' ? stepValue : -stepValue))
     );
   });
 }
 
 export function toggle({ id, label, help = '', marked = false }) {
   return html`
-    <label class="alternador" for="${id}">
-      <input type="checkbox" id="${id}" class="alternador__input" ${marked ? html`checked` : ''} />
-      <span class="alternador__trilho" aria-hidden="true"></span>
-      <span class="alternador__texto">
-        <span class="alternador__rotulo">${label}</span>
-        ${help ? html`<span class="alternador__ajuda">${help}</span>` : ''}
+    <label class="toggle" for="${id}">
+      <input type="checkbox" id="${id}" class="toggle__input" ${marked ? html`checked` : ''} />
+      <span class="toggle__track" aria-hidden="true"></span>
+      <span class="toggle__text">
+        <span class="toggle__label">${label}</span>
+        ${help ? html`<span class="toggle__help">${help}</span>` : ''}
       </span>
     </label>
   `;
@@ -240,12 +240,12 @@ export function toggle({ id, label, help = '', marked = false }) {
 /** Grupo de botões de escolha única (ex.: repetições 1×, 2×, 3×). */
 export function segmented({ nome: name, label, options, value }) {
   return html`
-    <fieldset class="campo">
-      <legend class="campo__rotulo">${label}</legend>
-      <div class="segmentado" role="radiogroup">
+    <fieldset class="field">
+      <legend class="field__label">${label}</legend>
+      <div class="segmented" role="radiogroup">
         ${options.map(
           (o) => html`
-            <label class="segmentado__opcao">
+            <label class="segmented__option">
               <input
                 type="radio"
                 name="${name}"
@@ -266,22 +266,22 @@ export function segmentedValue(root, name) {
 }
 
 const REVIEW_CLASSES = {
-  atrasada: 'selo--perigo',
-  hoje: 'selo--aviso',
-  futura: 'selo--sucesso',
-  'sem-data': 'selo--neutro',
+  atrasada: 'badge--danger',
+  hoje: 'badge--notice',
+  futura: 'badge--success',
+  'sem-data': 'badge--neutral',
 };
 
 export function reviewBadge(status) {
-  return html`<span class="selo ${REVIEW_CLASSES[status.state]}">${status.texto}</span>`;
+  return html`<span class="badge ${REVIEW_CLASSES[status.state]}">${status.texto}</span>`;
 }
 
 export function emptyState({ icon, titulo: title, texto: text }) {
   return html`
-    <div class="vazio">
-      <div class="vazio__icone" aria-hidden="true">${icon}</div>
-      <p class="vazio__titulo">${title}</p>
-      ${text ? html`<p class="vazio__texto">${text}</p>` : ''}
+    <div class="empty">
+      <div class="empty__icon" aria-hidden="true">${icon}</div>
+      <p class="empty__title">${title}</p>
+      ${text ? html`<p class="empty__text">${text}</p>` : ''}
     </div>
   `;
 }
@@ -289,8 +289,8 @@ export function emptyState({ icon, titulo: title, texto: text }) {
 /** Opções de agendamento da próxima revisão usadas nas exportações. */
 export function reviewSelect({ id, suggestedStep = 0, intervals = REVIEW_STEPS }) {
   return html`
-    <div class="campo">
-      <label class="campo__rotulo" for="${id}">Próxima revisão</label>
+    <div class="field">
+      <label class="field__label" for="${id}">Próxima revisão</label>
       <select id="${id}" class="input">
         ${intervals.map(
           (days, i) =>

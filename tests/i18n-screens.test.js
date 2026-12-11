@@ -162,7 +162,7 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     build(new StudyScreen(type));
     expect(withoutTranslation()).toEqual([]);
     for (const value of ['!!!', 'zzqalpha.', 'zzqalpha. zzqbeta.']) {
-      fill('#textoEntrada', value);
+      fill('#textInput', value);
       await vi.advanceTimersByTimeAsync(200);
       expect(withoutTranslation()).toEqual([]);
     }
@@ -176,14 +176,14 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
       })
     );
     expect(withoutTranslation()).toEqual([]);
-    click('#btnIniciar');
+    click('#btnStart');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnPausar');
+    click('#btnPause');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnEncerrar');
+    click('#btnEnd');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnLista');
-    click('[data-favorito]');
+    click('#btnList');
+    click('[data-favorite]');
     expect(withoutTranslation()).toEqual([]);
   });
 
@@ -196,36 +196,36 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     );
     mark('#cfgQuiz');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnIniciar');
+    click('#btnStart');
     expect(withoutTranslation()).toEqual([]);
-    click('[data-quiz-opcao]');
+    click('[data-quiz-option]');
     expect(withoutTranslation()).toEqual([]);
   });
 
   test('escuta ativa de frases com shadowing e resultado', async () => {
     build(new StudyScreen('frases', { itens: ['zzqalpha.', 'zzqbeta.'] }));
-    mark('#cfgEscutaAtiva');
+    mark('#cfgActiveListening');
     mark('#cfgShadowing');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnIniciar');
+    click('#btnStart');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnOuvir');
-    await vi.waitFor(() => expect($('#btnRevelar').disabled).toBe(false));
+    click('#btnListen');
+    await vi.waitFor(() => expect($('#btnReveal').disabled).toBe(false));
     expect(withoutTranslation()).toEqual([]);
-    click('#btnRevelar');
+    click('#btnReveal');
     expect(withoutTranslation()).toEqual([]);
-    click('[data-escuta="revisar"]');
-    click('#btnEncerrar');
+    click('[data-listening="revisar"]');
+    click('#btnEnd');
     expect(withoutTranslation()).toEqual([]);
   });
 
   test('ditado: comparação da resposta', () => {
     build(new StudyScreen('frases', { itens: ['zzqalpha zzqbeta.'] }));
-    mark('#cfgDitado');
-    click('#btnIniciar');
+    mark('#cfgDictation');
+    click('#btnStart');
     expect(withoutTranslation()).toEqual([]);
-    fill('#ditadoResposta', 'zzqalpha');
-    click('#btnVerificarDitado');
+    fill('#dictationAnswer', 'zzqalpha');
+    click('#btnCheckDictation');
     expect(withoutTranslation()).toEqual([]);
   });
 
@@ -239,42 +239,42 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     });
     build(new StudyScreen('frases', { itens: material.itens, material }));
     expect(withoutTranslation()).toEqual([]);
-    click('#btnIniciar');
-    click('#btnProximo');
+    click('#btnStart');
+    click('#btnNext');
     expect(withoutTranslation()).toEqual([]);
   });
 
   test('leitor de textos: editor, leitura, repetição, lacuna e exportação', () => {
     build(new TextScreen());
     expect(withoutTranslation()).toEqual([]);
-    click('#btnIrOuvir');
+    click('#btnGoListen');
     expect(withoutTranslation()).toEqual([]);
-    fill('#textoConteudo', 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.');
-    fill('#textoTraducaoAlinhada', 'zzqone');
+    fill('#textContent', 'Zzqalpha zzqbeta. Zzqgamma zzqdelta.');
+    fill('#alignedTranslationText', 'zzqone');
     expect(withoutTranslation()).toEqual([]);
-    fill('#textoTraducaoAlinhada', 'zzqone\nzzqtwo');
+    fill('#alignedTranslationText', 'zzqone\nzzqtwo');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnIrOuvir');
+    click('#btnGoListen');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnMarcarTrecho');
+    click('#btnMarkPassage');
     click('#btnLoopB');
     expect(withoutTranslation()).toEqual([]);
     click('#btnLoopA');
     expect(withoutTranslation()).toEqual([]);
     click('#btnLoopB');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnLimparLoop');
-    click('#btnLoopSelecao');
-    $('#btnLoopSelecao').disabled = false;
-    click('#btnLoopSelecao');
+    click('#btnClearLoop');
+    click('#btnLoopSelection');
+    $('#btnLoopSelection').disabled = false;
+    click('#btnLoopSelection');
     expect(withoutTranslation()).toEqual([]);
-    click('#btnClozeFrase');
-    click('#clozeVerificar');
+    click('#btnClozeSentence');
+    click('#clozeCheck');
     expect(withoutTranslation()).toEqual([]);
-    fill('#clozeResposta', 'zzqwrong');
-    click('#clozeVerificar');
+    fill('#clozeAnswer', 'zzqwrong');
+    click('#clozeCheck');
     expect(withoutTranslation()).toEqual([]);
-    click('#clozeRevelar');
+    click('#clozeReveal');
     expect(withoutTranslation()).toEqual([]);
     screen.vocabularySelection = { palavra: 'zzqalpha', contexto: 'Zzqalpha zzqbeta.' };
     screen.captureSelectedWord();
@@ -283,7 +283,7 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     screen.captureSelectedWord();
     expect(withoutTranslation()).toEqual([]);
     mark('#leitorShadowing');
-    click('#btnRevelarTexto');
+    click('#btnRevealText');
     expect(withoutTranslation()).toEqual([]);
   });
 
@@ -323,7 +323,7 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await screen.open(['a', 'b', 'c', 'd'].map((n) => new File([''], `zzq${n}.pdf`)));
     expect(withoutTranslation()).toEqual([]);
-    click('[data-combinar-pdf]');
+    click('[data-combine-pdf]');
     expect(withoutTranslation()).toEqual([]);
   });
 
@@ -404,9 +404,9 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
       })
     );
     mark('#cfgQuiz');
-    click('#btnIniciar');
+    click('#btnStart');
     applyUiLanguage('en-US');
-    const options = [...document.querySelectorAll('[data-quiz-opcao]')].map((o) =>
+    const options = [...document.querySelectorAll('[data-quiz-option]')].map((o) =>
       o.textContent.trim()
     );
     applyUiLanguage('pt-BR');
@@ -415,13 +415,13 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
 
   test('a instrução do cartão acompanha a troca de idioma durante a sessão', () => {
     build(new StudyScreen('frases', { itens: ['zzqalpha.'] }));
-    mark('#cfgEscutaAtiva');
-    click('#btnIniciar');
+    mark('#cfgActiveListening');
+    click('#btnStart');
     applyUiLanguage('en-US');
-    const inEnglish = $('#flashcardTexto').textContent;
+    const inEnglish = $('#flashcardText').textContent;
     applyUiLanguage('pt-BR');
     expect(inEnglish).toBe(translate('Ouça a frase e tente compreendê-la.', 'en-US'));
-    expect($('#flashcardTexto').textContent).toBe('Ouça a frase e tente compreendê-la.');
+    expect($('#flashcardText').textContent).toBe('Ouça a frase e tente compreendê-la.');
   });
 
   test('diálogo de confirmação', () => {

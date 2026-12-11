@@ -88,15 +88,15 @@ test.describe('sem rede, com o app instalado', () => {
 
     await studyWords(page);
     await endStudy(page);
-    const pdf = await download(page, () => page.click('#btnExportar'));
-    const epub = await download(page, () => page.click('#btnExportarEpub'));
-    const json = await download(page, () => page.click('#btnSalvarProgresso'));
+    const pdf = await download(page, () => page.click('#btnExport'));
+    const epub = await download(page, () => page.click('#btnExportEpub'));
+    const json = await download(page, () => page.click('#btnSaveProgress'));
     expect(pdf.bytes.subarray(0, 5).toString()).toBe('%PDF-');
     expect(epubPackage(epub.bytes).itens.map((item) => item.toLowerCase())).toEqual(WORDS);
     expect(JSON.parse(json.bytes.toString())).toBeTruthy();
 
     // Limite escrito na Decisão 54: o modelo da voz do MP3 (Kokoro) precisa de rede.
-    await page.click('#btnExportarMp3');
+    await page.click('#btnExportMp3');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Gerar MP3' }).click();
     await expect(dialog.getByText(/Não foi possível carregar a voz Kokoro/)).toBeVisible({
@@ -106,7 +106,7 @@ test.describe('sem rede, com o app instalado', () => {
 
     await page.goto('about:blank');
     await page.goto('./?sw#/revisar');
-    await uploadFile(page, '#entradaArquivos', pdf);
+    await uploadFile(page, '#filesInput', pdf);
     await expect(page.locator('li.material').filter({ hasText: pdf.nome })).toContainText(
       `${WORDS.length} palavras`
     );

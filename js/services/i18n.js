@@ -95,7 +95,7 @@ export function translate(text, language = settings.get('idiomaInterface')) {
 function ignoreText(node) {
   return Boolean(
     node.parentElement.closest(
-      '[contenteditable="true"], [data-i18n-ignore], #leitorTexto, #flashcardTexto, textarea, .material__titulo, .material__texto, .lista-itens__texto, .flashcard__contexto'
+      '[contenteditable="true"], [data-i18n-ignore], #readerText, #flashcardText, textarea, .material__title, .material__text, .item-list__text, .flashcard__context'
     )
   );
 }
@@ -148,7 +148,7 @@ function translateSubtree(root, language) {
 
 export function applyUiLanguage(language) {
   const locale = UI_LANGUAGES[language] ? language : DEFAULT_UI_LANGUAGE;
-  const selector = document.getElementById('idiomaInterface');
+  const selector = document.getElementById('uiLanguage');
   if (selector) selector.value = locale;
   document.documentElement.lang = locale;
   translateSubtree(document.body, locale);
@@ -159,7 +159,7 @@ export function applyUiLanguage(language) {
 }
 
 export function initUiLanguage() {
-  const selector = document.getElementById('idiomaInterface');
+  const selector = document.getElementById('uiLanguage');
   if (!selector) return;
   // Sem idioma válido nas preferências, `applyUiLanguage` usa o padrão no seletor.
   applyUiLanguage(settings.get('idiomaInterface'));

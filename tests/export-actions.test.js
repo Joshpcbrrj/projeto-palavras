@@ -60,39 +60,39 @@ afterEach(() => {
 describe('ações compartilhadas de exportação', () => {
   test('apresenta as seis opções e oculta tradução para português', () => {
     const root = document.createElement('main');
-    root.innerHTML = String(exportButtons('pdfPersonalizado'));
+    root.innerHTML = String(exportButtons('pdfCustom'));
     expect([...root.querySelectorAll('button')].map((button) => button.id)).toEqual([
       'btnKit',
-      'pdfPersonalizado',
+      'pdfCustom',
       'btnKitEpub',
-      'btnExportarEpub',
-      'btnExportarMp3',
-      'btnSalvarProgresso',
+      'btnExportEpub',
+      'btnExportMp3',
+      'btnSaveProgress',
     ]);
 
     const pt = document.createElement('div');
     pt.innerHTML = String(translationToggle('pt-BR'));
-    expect(pt.querySelector('.area-traducao').hidden).toBe(true);
+    expect(pt.querySelector('.translation-area').hidden).toBe(true);
 
     const en = document.createElement('div');
     en.innerHTML = String(translationToggle('en-US'));
-    expect(en.querySelector('.area-traducao').hidden).toBe(false);
-    expect(en.querySelector('#incluirTraducao').checked).toBe(true);
+    expect(en.querySelector('.translation-area').hidden).toBe(false);
+    expect(en.querySelector('#includeTranslation').checked).toBe(true);
   });
 
   test('salva e atualiza a visibilidade da preferência de tradução', () => {
     const root = document.createElement('div');
     root.innerHTML = String(translationToggle('en-US'));
     bindTranslationToggle(root);
-    const translation = root.querySelector('#incluirTraducao');
+    const translation = root.querySelector('#includeTranslation');
     translation.checked = false;
     translation.dispatchEvent(new Event('change'));
     expect(settings.get('incluirTraducao')).toBe(false);
 
     updateTranslationToggle(root, 'pt-PT');
-    expect(root.querySelector('.area-traducao').hidden).toBe(true);
+    expect(root.querySelector('.translation-area').hidden).toBe(true);
     updateTranslationToggle(root, 'fr-FR');
-    expect(root.querySelector('.area-traducao').hidden).toBe(false);
+    expect(root.querySelector('.translation-area').hidden).toBe(false);
     updateTranslationToggle(document.createElement('div'), 'fr-FR');
   });
 

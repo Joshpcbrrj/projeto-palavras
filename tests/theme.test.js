@@ -6,7 +6,7 @@ let mediaQuery;
 
 beforeEach(() => {
   settings._reset();
-  document.body.innerHTML = '<meta name="theme-color" content=""><button id="btnTema"></button>';
+  document.body.innerHTML = '<meta name="theme-color" content=""><button id="btnTheme"></button>';
   mediaQuery = {
     matches: true,
     addEventListener: vi.fn(),
@@ -28,7 +28,7 @@ describe('tema visual', () => {
     expect(currentTheme()).toBe('dark');
     initTheme();
 
-    const button = document.getElementById('btnTema');
+    const button = document.getElementById('btnTheme');
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(document.querySelector('meta[name="theme-color"]').content).toBe('#0f172a');
     expect(button.getAttribute('aria-pressed')).toBe('true');
@@ -47,10 +47,10 @@ describe('tema visual', () => {
     mediaQuery.addEventListener.mock.calls[0][1]();
     expect(document.documentElement.dataset.theme).toBe('dark');
 
-    document.getElementById('btnTema').click();
+    document.getElementById('btnTheme').click();
     expect(currentTheme()).toBe('light');
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(document.getElementById('btnTema').getAttribute('aria-pressed')).toBe('false');
+    expect(document.getElementById('btnTheme').getAttribute('aria-pressed')).toBe('false');
   });
 
   test('valor inválido limpa a preferência e retoma o tema do sistema', () => {

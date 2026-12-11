@@ -18,7 +18,7 @@ const TITLE = 'Palavras de teste';
 async function prepareExport(page) {
   await studyWords(page);
   await endStudy(page);
-  await page.fill('#pdfTitulo', TITLE);
+  await page.fill('#pdfTitle', TITLE);
 }
 
 /** Abre o arquivo na tela Revisar e confere o material reaberto. */
@@ -35,37 +35,37 @@ async function reopen(page, input, file) {
 
 test('exporta o PDF e reabre na tela Revisar com o mesmo material', async ({ page }) => {
   await prepareExport(page);
-  const pdf = await download(page, () => page.click('#btnExportar'));
+  const pdf = await download(page, () => page.click('#btnExport'));
   expect(pdf.nome).toMatch(/^palavras_palavras-de-teste_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}\.pdf$/);
   expect(pdf.bytes.subarray(0, 5).toString()).toBe('%PDF-');
 
   // Reabrir passa pelo pdf.js, que lê o pacote embutido no PDF.
-  const material = await reopen(page, '#entradaArquivos', pdf);
+  const material = await reopen(page, '#filesInput', pdf);
   await material.getByRole('button', { name: /Estudar/ }).click();
   await startStudy(page, WORDS[0]);
 });
 
 test('exporta o EPUB e reabre na tela Revisar com o mesmo pacote', async ({ page }) => {
   await prepareExport(page);
-  const epub = await download(page, () => page.click('#btnExportarEpub'));
+  const epub = await download(page, () => page.click('#btnExportEpub'));
   expect(epub.nome).toMatch(/^palavras_palavras-de-teste_.+\.epub$/);
 
   const pkg = epubPackage(epub.bytes);
   expect(pkg.titulo).toBe(TITLE);
   expect(pkg.itens.map((item) => item.toLowerCase())).toEqual(WORDS);
 
-  await reopen(page, '#entradaEpub', epub);
+  await reopen(page, '#epubInput', epub);
 });
 
 test('salva o progresso em JSON e abre de novo', async ({ page }) => {
   await prepareExport(page);
-  const json = await download(page, () => page.click('#btnSalvarProgresso'));
+  const json = await download(page, () => page.click('#btnSaveProgress'));
   expect(json.nome).toMatch(/^progresso_palavras-de-teste_.+\.json$/);
   const progress = JSON.parse(json.bytes.toString());
   expect(JSON.stringify(progress)).toContain(TITLE);
 
   await open(page);
-  await uploadFile(page, '#arquivoProgresso', json);
+  await uploadFile(page, '#progressFile', json);
   await expect(page.getByText(TITLE).first()).toBeVisible();
   await checkAccessibility(page, 'Progresso aberto');
 });

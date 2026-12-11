@@ -90,84 +90,84 @@ export function openMp3Export(content, { kit } = {}) {
       body: html`
           ${
             kit
-              ? html`<p class="campo__ajuda">${kitTexts.help} <strong>${kit.baseName}</strong>, para ficarem juntos na pasta.</p>`
+              ? html`<p class="field__help">${kitTexts.help} <strong>${kit.baseName}</strong>, para ficarem juntos na pasta.</p>`
               : ''
           }
 
-          <p class="campo__ajuda">
+          <p class="field__help">
             Voz neural Kokoro, gerada no seu navegador sem custo. Na primeira vez, o modelo baixa
             cerca de 90 a 330 MB. Ao clicar em Gerar você confirma o download; cancelar interrompe
             a geração e fecha os Workers. Textos longos podem levar alguns minutos.
           </p>
-          <p class="campo__ajuda" id="mp3Motor">O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.</p>
+          <p class="field__help" id="mp3Engine">O app escolherá WebGPU quando disponível; caso contrário, usará WASM. Se o carregamento via WebGPU falhar, você poderá tentar novamente com WASM.</p>
           ${
             !english
-              ? html`<p class="campo__ajuda campo__ajuda--aviso">A voz do MP3 fala apenas inglês; em ${LANGUAGES[content.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
+              ? html`<p class="field__help field__help--notice">A voz do MP3 fala apenas inglês; em ${LANGUAGES[content.idioma]?.nome || 'outro idioma'} a pronúncia sairá com sotaque inglês.</p>`
               : ''
           }
 
-          <div class="campo">
-            <label class="campo__rotulo" for="mp3Preset">Preset de prática</label>
+          <div class="field">
+            <label class="field__label" for="mp3Preset">Preset de prática</label>
             <select id="mp3Preset" class="input">
               <option value="personalizado" ${state.preset === 'personalizado' ? html`selected` : ''}>Configuração atual</option>
               <option value="corrida" ${state.preset === 'corrida' ? html`selected` : ''}>Leitura corrida</option>
               <option value="shadowing" ${state.preset === 'shadowing' ? html`selected` : ''}>Shadowing com pausa</option>
               <option value="repeticao" ${state.preset === 'repeticao' ? html`selected` : ''}>Repetição reforçada</option>
             </select>
-            <p class="campo__ajuda">
+            <p class="field__help">
               Ajusta velocidade, repetições, pausas e ordem. Os controles abaixo continuam editáveis.
             </p>
           </div>
 
-          <div class="grade-2 grade-2--compacta">
-            <div class="campo">
-              <label class="campo__rotulo" for="mp3Voz">${dialog ? 'Voz da 1ª pessoa' : 'Voz'}</label>
-              <select id="mp3Voz" class="input">${voiceOptions(state.kokoroVoice)}</select>
+          <div class="grid-2 grid-2--compact">
+            <div class="field">
+              <label class="field__label" for="mp3Voice">${dialog ? 'Voz da 1ª pessoa' : 'Voz'}</label>
+              <select id="mp3Voice" class="input">${voiceOptions(state.kokoroVoice)}</select>
             </div>
             ${
               dialog
-                ? html`<div class="campo">
-                  <label class="campo__rotulo" for="mp3Voz2">Voz da 2ª pessoa</label>
-                  <select id="mp3Voz2" class="input">${voiceOptions(state.kokoroVoice2)}</select>
+                ? html`<div class="field">
+                  <label class="field__label" for="mp3Voice2">Voz da 2ª pessoa</label>
+                  <select id="mp3Voice2" class="input">${voiceOptions(state.kokoroVoice2)}</select>
                 </div>`
                 : ''
             }
-            <div class="campo">
-              <label class="campo__rotulo" for="mp3Velocidade">Velocidade: <strong id="mp3VelocidadeValor">${state.velocidade}×</strong></label>
-              <input type="range" id="mp3Velocidade" class="faixa" min="0.7" max="1.3" step="0.05" value="${state.velocidade}" />
+            <div class="field">
+              <label class="field__label" for="mp3Speed">Velocidade: <strong id="mp3SpeedValue">${state.velocidade}×</strong></label>
+              <input type="range" id="mp3Speed" class="band" min="0.7" max="1.3" step="0.05" value="${state.velocidade}" />
             </div>
           </div>
 
           ${
             hasItems
-              ? html`<div class="grade-2 grade-2--compacta">
-                <div class="campo">
-                  <label class="campo__rotulo" for="mp3Repeticoes">Repetir cada ${content.tipo === TYPES.SENTENCES ? 'frase' : 'palavra'}</label>
-                  <select id="mp3Repeticoes" class="input">
+              ? html`<div class="grid-2 grid-2--compact">
+                <div class="field">
+                  <label class="field__label" for="mp3Repetitions">Repetir cada ${content.tipo === TYPES.SENTENCES ? 'frase' : 'palavra'}</label>
+                  <select id="mp3Repetitions" class="input">
                     ${[1, 2, 3].map((n) => html`<option value="${n}" ${n === state.repeticoes ? html`selected` : ''}>${n}×</option>`)}
                   </select>
                 </div>
-                <div class="campo">
-                  <label class="campo__rotulo" for="mp3Pausa">Pausa entre itens</label>
-                  <select id="mp3Pausa" class="input">
+                <div class="field">
+                  <label class="field__label" for="mp3Pause">Pausa entre itens</label>
+                  <select id="mp3Pause" class="input">
                     ${[600, 900, 1500, 2500, 4000].map((ms) => html`<option value="${ms}" ${ms === state.pauseMs ? html`selected` : ''}>${(ms / 1000).toLocaleString('pt-BR')} s${ms >= 2500 ? ' (tempo para repetir)' : ''}</option>`)}
                   </select>
                 </div>
               </div>
               ${toggle({
-                id: 'mp3Numerar',
+                id: 'mp3Numbered',
                 label: 'Falar o número de cada item',
                 help: kitTexts.numbered,
                 marked: state.numbered,
               })}
               ${toggle({
-                id: 'mp3Aleatorio',
+                id: 'mp3Random',
                 label: 'Reproduzir em ordem aleatória',
                 help: kitTexts.random,
                 marked: state.random,
               })}
               ${toggle({
-                id: 'mp3PausaShadowing',
+                id: 'mp3ShadowingPause',
                 label: 'Pausa de shadowing para texto corrido',
                 help: 'Amplia a pausa entre frases para repetir em voz alta.',
                 marked: state.shadowingPause,
@@ -175,22 +175,22 @@ export function openMp3Export(content, { kit } = {}) {
               : ''
           }
           ${toggle({
-            id: 'mp3Previa',
+            id: 'mp3Preview',
             label: 'Ouvir enquanto gera',
             help: 'Começa a tocar o áudio assim que os primeiros trechos ficam prontos.',
             marked: state.playWhileGenerating,
           })}
 
-          <div class="mp3-progresso" id="mp3Progresso" hidden>
-            <div class="barra"><div class="barra__preenchimento" id="mp3Barra"></div></div>
-            <p class="campo__ajuda" id="mp3Status" aria-live="polite"></p>
+          <div class="mp3-progress" id="mp3Progress" hidden>
+            <div class="bar"><div class="bar__fill" id="mp3Bar"></div></div>
+            <p class="field__help" id="mp3Status" aria-live="polite"></p>
           </div>
-          <div id="mp3Recuperacao" hidden></div>
-          <div id="mp3Resultado" hidden></div>
+          <div id="mp3Recovery" hidden></div>
+          <div id="mp3Result" hidden></div>
 
-          <div class="dialogo__acoes">
-            <button type="button" class="btn btn--fantasma" id="mp3Fechar">Fechar</button>
-            <button type="button" class="btn btn--primario" id="mp3Gerar">${generateLabel()}</button>
+          <div class="dialog__actions">
+            <button type="button" class="btn btn--ghost" id="mp3Close">Fechar</button>
+            <button type="button" class="btn btn--primary" id="mp3Generate">${generateLabel()}</button>
           </div>
       `,
     };
@@ -200,7 +200,7 @@ export function openMp3Export(content, { kit } = {}) {
     }
     window = openDialog({
       titulo: kit ? kitTexts.titulo : '🎵 Exportar áudio (MP3)',
-      titleId: 'mp3Titulo',
+      titleId: 'mp3Title',
       wide: true,
       ...parts,
       bind(dialog) {
@@ -250,61 +250,61 @@ export function openMp3Export(content, { kit } = {}) {
       settings.setMp3(presets[state.preset]);
       draw();
     });
-    $('#mp3Voz', el)?.addEventListener('change', (e) => {
+    $('#mp3Voice', el)?.addEventListener('change', (e) => {
       state.kokoroVoice = e.target.value;
       settings.setMp3({ kokoroVoice: e.target.value });
     });
-    $('#mp3Voz2', el)?.addEventListener('change', (e) => {
+    $('#mp3Voice2', el)?.addEventListener('change', (e) => {
       state.kokoroVoice2 = e.target.value;
       settings.setMp3({ kokoroVoice2: e.target.value });
     });
-    $('#mp3Velocidade', el)?.addEventListener('input', (e) => {
+    $('#mp3Speed', el)?.addEventListener('input', (e) => {
       state.velocidade = Number(e.target.value);
       state.preset = 'personalizado';
       $('#mp3Preset', el).value = state.preset;
       settings.setMp3({ velocidade: state.velocidade });
-      $('#mp3VelocidadeValor', el).textContent = `${state.velocidade}×`;
+      $('#mp3SpeedValue', el).textContent = `${state.velocidade}×`;
     });
-    $('#mp3Repeticoes', el)?.addEventListener('change', (e) => {
+    $('#mp3Repetitions', el)?.addEventListener('change', (e) => {
       state.repeticoes = Number(e.target.value);
       markCustom();
       settings.setMp3({ repeticoes: state.repeticoes });
       draw();
     });
-    $('#mp3Pausa', el)?.addEventListener('change', (e) => {
+    $('#mp3Pause', el)?.addEventListener('change', (e) => {
       state.pauseMs = Number(e.target.value);
       markCustom();
       settings.setMp3({ pauseMs: state.pauseMs });
       draw();
     });
-    $('#mp3Numerar', el)?.addEventListener('change', (e) => {
+    $('#mp3Numbered', el)?.addEventListener('change', (e) => {
       state.numbered = e.target.checked;
       settings.setMp3({ numbered: state.numbered });
       draw();
     });
-    $('#mp3Aleatorio', el)?.addEventListener('change', (e) => {
+    $('#mp3Random', el)?.addEventListener('change', (e) => {
       state.random = e.target.checked;
       markCustom();
       settings.setMp3({ random: state.random });
       draw();
     });
-    $('#mp3PausaShadowing', el)?.addEventListener('change', (e) => {
+    $('#mp3ShadowingPause', el)?.addEventListener('change', (e) => {
       state.shadowingPause = e.target.checked;
       settings.setMp3({ shadowingPause: state.shadowingPause });
       draw();
     });
-    $('#mp3Previa', el)?.addEventListener('change', (e) => {
+    $('#mp3Preview', el)?.addEventListener('change', (e) => {
       state.playWhileGenerating = e.target.checked;
       settings.setMp3({ playWhileGenerating: state.playWhileGenerating });
       if (!state.playWhileGenerating) stopPreview();
     });
-    $('#mp3Fechar', el).addEventListener('click', () => window.fechar());
+    $('#mp3Close', el).addEventListener('click', () => window.fechar());
     // Sem o evento: `gerar` recebe o dispositivo (WebGPU ou WASM), e o Worker não clona um evento.
-    $('#mp3Gerar', el).addEventListener('click', () => generate());
+    $('#mp3Generate', el).addEventListener('click', () => generate());
   };
 
   const showProgress = ({ phase, atual: current, total, progresso: progress, device }) => {
-    const bar = $('#mp3Barra', el);
+    const bar = $('#mp3Bar', el);
     const status = $('#mp3Status', el);
     if (!bar) return;
     if (phase === 'carregando') {
@@ -316,7 +316,7 @@ export function openMp3Export(content, { kit } = {}) {
       bar.style.width = `${Math.round((current / total) * 100)}%`;
       status.textContent = `Gerando trecho ${current} de ${total}…`;
     } else if (phase === 'motor') {
-      $('#mp3Motor', el).textContent =
+      $('#mp3Engine', el).textContent =
         `Motor selecionado: ${device === 'webgpu' ? 'WebGPU' : 'WASM'}. A síntese, preparação e codificação ocorrem em Workers.`;
       status.textContent = 'Modelo pronto; gerando o áudio…';
     } else {
@@ -330,19 +330,19 @@ export function openMp3Export(content, { kit } = {}) {
   };
 
   const generate = async (device) => {
-    const button = $('#mp3Gerar', el);
+    const button = $('#mp3Generate', el);
     if (control) {
       control.abort();
       return;
     }
-    const recovery = $('#mp3Recuperacao', el);
+    const recovery = $('#mp3Recovery', el);
     recovery.hidden = true;
     render(recovery, html``);
     control = new AbortController();
     button.textContent = '✕ Cancelar';
-    el.querySelectorAll('select, input:not(#mp3Previa)').forEach((c) => (c.disabled = true));
-    $('#mp3Progresso', el).hidden = false;
-    $('#mp3Resultado', el).hidden = true;
+    el.querySelectorAll('select, input:not(#mp3Preview)').forEach((c) => (c.disabled = true));
+    $('#mp3Progress', el).hidden = false;
+    $('#mp3Result', el).hidden = true;
     // O áudio só pode começar a partir de um clique, então a prévia é criada aqui.
     stopPreview();
     if (state.playWhileGenerating) preview = new PlayWhileGenerating();
@@ -378,15 +378,15 @@ export function openMp3Export(content, { kit } = {}) {
       downloadFile(result.blob, result.nome);
       if (audioUrl) URL.revokeObjectURL(audioUrl);
       audioUrl = URL.createObjectURL(result.blob);
-      const area = $('#mp3Resultado', el);
+      const area = $('#mp3Result', el);
       const pauses = result.pauses;
       render(
         area,
-        html`<p class="campo__ajuda">✅ ${result.nome} · ${formatDuration(result.duration)} · ${(result.blob.size / 1024 / 1024).toFixed(1)} MB</p>
+        html`<p class="field__help">✅ ${result.nome} · ${formatDuration(result.duration)} · ${(result.blob.size / 1024 / 1024).toFixed(1)} MB</p>
           <audio controls src="${audioUrl}" class="mp3-player"></audio>
           ${
             pauses
-              ? html`<details class="campo__ajuda">
+              ? html`<details class="field__help">
                 <summary>Desempenho desta geração (medido apenas nesta página)</summary>
                 <p>Modelo ${pauses.modelState}: ${(pauses.modelLoadMs / 1000).toFixed(1)} s ·
                   síntese ${(pauses.synthesisMs / 1000).toFixed(1)} s ·
@@ -400,11 +400,11 @@ export function openMp3Export(content, { kit } = {}) {
       area.hidden = false;
       // Ao tocar o arquivo pronto, a prévia (se ainda estiver tocando) para.
       $('audio', area).addEventListener('play', stopPreview);
-      $('#mp3Progresso', el).hidden = true;
+      $('#mp3Progress', el).hidden = true;
       toast.sucesso(kit ? kitTexts.pronto : 'Áudio MP3 gerado.');
     } catch (error) {
       stopPreview();
-      const progress = $('#mp3Progresso', el);
+      const progress = $('#mp3Progress', el);
       if (error?.name === 'AbortError') {
         progress.hidden = true;
       } else {
@@ -415,16 +415,16 @@ export function openMp3Export(content, { kit } = {}) {
         if (engine?.webgpuLoadFailure) {
           render(
             recovery,
-            html`<p class="campo__ajuda" role="alert">
+            html`<p class="field__help" role="alert">
               O carregamento com WebGPU falhou. Você pode tentar novamente usando WASM, sem alterar
               o motor ou as vozes escolhidas.
             </p>
-            <button type="button" class="btn btn--secundario" id="mp3TentarWasm">
+            <button type="button" class="btn btn--secondary" id="mp3TryWasm">
               Tentar novamente com WASM
             </button>`
           );
           recovery.hidden = false;
-          $('#mp3TentarWasm', recovery).addEventListener('click', () => generate('wasm'), {
+          $('#mp3TryWasm', recovery).addEventListener('click', () => generate('wasm'), {
             once: true,
           });
         }

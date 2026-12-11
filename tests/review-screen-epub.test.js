@@ -74,12 +74,12 @@ afterEach(() => {
 
 describe('área de EPUB', () => {
   test('fica logo abaixo da área de PDF e aceita somente EPUB', () => {
-    const areas = [...root.querySelectorAll('.area-arquivos')].map((area) => area.id);
-    expect(areas).toEqual(['areaArquivos', 'areaEpub']);
-    expect(root.querySelector('#entradaEpub').getAttribute('accept')).toBe(
+    const areas = [...root.querySelectorAll('.file-area')].map((area) => area.id);
+    expect(areas).toEqual(['fileArea', 'epubArea']);
+    expect(root.querySelector('#epubInput').getAttribute('accept')).toBe(
       '.epub,application/epub+zip'
     );
-    expect(root.querySelector('#areaEpub').textContent).toContain(
+    expect(root.querySelector('#epubArea').textContent).toContain(
       'Arraste arquivos EPUB aqui ou clique para escolher'
     );
   });
@@ -94,13 +94,13 @@ describe('área de EPUB', () => {
       progresso: [{ revisadoEm: '2026-12-01', revisarEm: '2000-01-01', nivel: 'fraca' }, null],
       revisao: createReview({ etapa: 1, revisarEm: '2000-01-01' }),
     });
-    choose('#entradaEpub', [epubFile(pkg, 'vocabulario.epub')]);
+    choose('#epubInput', [epubFile(pkg, 'vocabulario.epub')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
-    expect(root.querySelector('.material__titulo').textContent).toBe('Vocabulário');
+    expect(root.querySelector('.material__title').textContent).toBe('Vocabulário');
     expect(root.textContent).toContain('Para hoje nesta visita');
     expect(mocks.readFile).not.toHaveBeenCalled();
 
-    root.querySelector('[data-acao="fracas"]').click();
+    root.querySelector('[data-action="fracas"]').click();
     expect(navigate).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
@@ -125,11 +125,11 @@ describe('área de EPUB', () => {
         '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Once upon a time. The end.</p></body></html>'
       ),
     });
-    choose('#entradaEpub', [new File([bytes], 'tale.epub')]);
+    choose('#epubInput', [new File([bytes], 'tale.epub')]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
-    expect(root.querySelector('.material__titulo').textContent).toBe('A Tale');
+    expect(root.querySelector('.material__title').textContent).toBe('A Tale');
 
-    root.querySelector('[data-acao="frases"]').click();
+    root.querySelector('[data-action="frases"]').click();
     expect(navigate).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({ itens: ['Once upon a time', 'The end'], idioma: 'en-US' })
@@ -137,7 +137,7 @@ describe('área de EPUB', () => {
   });
 
   test('ignora o MP3 do kit EPUB e informa arquivos que não são EPUB', async () => {
-    choose('#entradaEpub', [
+    choose('#epubInput', [
       new File(['mp3'], 'aula.mp3', { type: 'audio/mpeg' }),
       new File(['pdf'], 'aula.pdf', { type: 'application/pdf' }),
     ]);
@@ -160,7 +160,7 @@ describe('área de EPUB', () => {
 
   test('EPUB solto na área de PDF é encaminhado com uma mensagem clara', async () => {
     const pkg = createPackage({ tipo: 'frases', titulo: 'F', idioma: 'en-US', itens: ['A.'] });
-    choose('#entradaArquivos', [epubFile(pkg, 'aula.epub')]);
+    choose('#filesInput', [epubFile(pkg, 'aula.epub')]);
     await vi.waitFor(() =>
       expect(toast.erro).toHaveBeenCalledWith(
         '"aula.epub" é um EPUB. Use a área de EPUB logo abaixo para abri-lo.'
@@ -170,14 +170,14 @@ describe('área de EPUB', () => {
   });
 
   test('arrastar e soltar e o teclado também funcionam na área de EPUB', async () => {
-    const area = root.querySelector('#areaEpub');
-    const input = root.querySelector('#entradaEpub');
+    const area = root.querySelector('#epubArea');
+    const input = root.querySelector('#epubInput');
     const click = vi.spyOn(input, 'click').mockImplementation(() => {});
     area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
     expect(click).toHaveBeenCalledOnce();
 
     area.dispatchEvent(new Event('dragenter', { cancelable: true }));
-    expect(area.classList).toContain('area-arquivos--ativa');
+    expect(area.classList).toContain('file-area--active');
     const release = new Event('drop', { cancelable: true });
     const pkg = createPackage({
       tipo: 'frases',
@@ -187,20 +187,20 @@ describe('área de EPUB', () => {
     });
     release.dataTransfer = { files: [epubFile(pkg, 'solta.epub')] };
     area.dispatchEvent(release);
-    expect(area.classList).not.toContain('area-arquivos--ativa');
+    expect(area.classList).not.toContain('file-area--active');
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('Arquivo aberto.'));
   });
 
   test('combina EPUBs e PDFs abertos e exporta um EPUB combinado sob confirmação', async () => {
     const data = (id, items) =>
       createPackage({ id, tipo: 'palavras', titulo: id, idioma: 'en-US', itens: items });
-    choose('#entradaEpub', [
+    choose('#epubInput', [
       epubFile(data('um', ['apple', 'pear']), 'um.epub'),
       epubFile(data('dois', ['pear', 'plum']), 'dois.epub'),
     ]);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('2 arquivos abertos.'));
 
-    const button = root.querySelector('[data-combinar-epub="palavras"][data-idioma="en-US"]');
+    const button = root.querySelector('[data-combine-epub="palavras"][data-language="en-US"]');
     expect(button.textContent.trim()).toBe('📚 Exportar EPUB combinado');
     button.click();
     await vi.waitFor(() => expect(mocks.exportEpubFromButton).toHaveBeenCalledOnce());

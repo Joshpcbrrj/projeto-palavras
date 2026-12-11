@@ -34,8 +34,8 @@ describe('PWA', () => {
   });
 
   test('se o app não abrir, o index.html oferece "Atualizar o app" (e o app avisa quando abriu)', () => {
-    expect(read('index.html')).toContain('btnAtualizarApp');
-    expect(read('js/main.js')).toContain('dataset.appPronto');
+    expect(read('index.html')).toContain('btnUpdateApp');
+    expect(read('js/main.js')).toContain('dataset.appReady');
   });
 
   test('todo arquivo listado no service worker existe', () => {

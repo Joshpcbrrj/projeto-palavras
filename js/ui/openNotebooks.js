@@ -111,19 +111,19 @@ export function notebookCalendarHtml(
     : translate('Nenhuma revisão futura', language);
   const classes = (day) =>
     [
-      'calendario-estudo__dia',
-      day.estudou && 'calendario-estudo__dia--estudou',
-      day.hoje && 'calendario-estudo__dia--hoje',
-      day.futuro && 'calendario-estudo__dia--futuro',
+      'study-calendar__day',
+      day.estudou && 'study-calendar__day--studied',
+      day.hoje && 'study-calendar__day--today',
+      day.futuro && 'study-calendar__day--future',
     ]
       .filter(Boolean)
       .join(' ');
-  return html`<p class="calendario-estudo__titulo">${calendar.titulo}</p>
-    <p class="calendario-estudo__nota">${calendar.period}</p>
-    <table class="calendario-estudo__grade">
+  return html`<p class="study-calendar__title">${calendar.titulo}</p>
+    <p class="study-calendar__note">${calendar.period}</p>
+    <table class="study-calendar__grid">
       <thead>
         <tr>
-          <td class="calendario-estudo__mes"></td>
+          <td class="study-calendar__month"></td>
           ${calendar.cabecalho.map((name) => html`<th scope="col">${name}</th>`)}
         </tr>
       </thead>
@@ -131,14 +131,14 @@ export function notebookCalendarHtml(
         ${calendar.weeks.map(
           (week) =>
             html`<tr>
-              <td class="calendario-estudo__mes">${week.month}</td>
+              <td class="study-calendar__month">${week.month}</td>
               ${week.dias.map(
                 (day) =>
                   html`<td class="${classes(day)}" aria-current="${day.hoje ? 'date' : 'false'}">
                     <span aria-hidden="true">${day.number}</span
                     >${
                       day.mark
-                        ? html`<span class="calendario-estudo__marca" aria-hidden="true"
+                        ? html`<span class="study-calendar__mark" aria-hidden="true"
                           >${day.mark}</span
                         >`
                         : ''
@@ -149,8 +149,8 @@ export function notebookCalendarHtml(
         )}
       </tbody>
     </table>
-    <p class="calendario-estudo__nota">${calendar.caption}</p>
-    <p class="calendario-estudo__nota">
+    <p class="study-calendar__note">${calendar.caption}</p>
+    <p class="study-calendar__note">
       <strong>${translate('Próxima revisão', language)}:</strong> ${next}
     </p>`;
 }
@@ -161,12 +161,12 @@ export function notebookCalendarHtml(
  * o card, então cada índice tem o seu Caderno.
  */
 export function updateNotebooksLanguage(root) {
-  for (const block of root.querySelectorAll('[data-calendario-caderno]')) {
-    const { caderno: notebook } = state.notebooks[Number(block.dataset.calendarioCaderno)];
+  for (const block of root.querySelectorAll('[data-notebook-calendar]')) {
+    const { caderno: notebook } = state.notebooks[Number(block.dataset.notebookCalendar)];
     render(block, notebookCalendarHtml(notebook));
   }
-  for (const block of root.querySelectorAll('[data-lista-caderno]')) {
-    const index = Number(block.dataset.listaCaderno);
+  for (const block of root.querySelectorAll('[data-notebook-list]')) {
+    const index = Number(block.dataset.notebookList);
     const { caderno: notebook } = state.notebooks[index];
     render(block, lessonListHtml(notebook, undefined, { editar: { caderno: index } }));
   }
@@ -182,13 +182,13 @@ function notebookNoticesHtml(openEntry, index) {
   const full = openEntry.arquivo === NOTEBOOK_FILES.FULL;
   return html`${
     pendingBrokenCopyNotice(openEntry.caderno)
-      ? html`<p class="caderno-aviso" data-aviso-copia-quebrada role="note">
+      ? html`<p class="notebook-notice" data-broken-copy-notice role="note">
           ⚠️ ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}
         </p>`
       : ''
   }${
     versions
-      ? html`<p class="caderno-aviso" data-aviso-versoes>
+      ? html`<p class="notebook-notice" data-versions-notice>
           ${`Há arquivos deste Caderno com versões diferentes. O mais recente é "${versions.mostRecent.fileName}", versão ${versions.mostRecent.versaoConteudo}.`}
           ${
             versions.withoutData
@@ -199,13 +199,13 @@ function notebookNoticesHtml(openEntry, index) {
       : ''
   }${
     full
-      ? html`<div class="caderno-aviso" data-oferta-separados>
+      ? html`<div class="notebook-notice" data-separate-offer>
           <p>${FULL_OPENED_NOTICE} ${NOTEBOOK_FILE_TEXTS.separados}</p>
-          <div class="acoes">
+          <div class="actions">
             <button
               type="button"
-              class="btn btn--secundario btn--pequeno"
-              data-baixar-separados="${index}"
+              class="btn btn--secondary btn--small"
+              data-download-separate="${index}"
             >
               📦 Baixar agora o JSON e o Caderno leve (ZIP)
             </button>
@@ -220,36 +220,36 @@ function notebookHtml(openEntry, index, today) {
   const { caderno: notebook, fileName } = openEntry;
   const summary = openNotebookSummary(notebook, { hoje: today });
   const days = (label, n) => (n === 1 ? `${label}: 1 dia` : `${label}: ${n} dias`);
-  return html`<li class="material material--caderno">
-    <div class="material__icone" aria-hidden="true">📓</div>
+  return html`<li class="material material--notebook">
+    <div class="material__icon" aria-hidden="true">📓</div>
     <div class="material__info">
-      <p class="material__titulo">${notebook.titulo}</p>
+      <p class="material__title">${notebook.titulo}</p>
       <p class="material__meta">
         <span>${summary.licoes === 1 ? '1 lição' : `${summary.licoes} lições`}</span> ·
         <span>Versão ${notebook.versaoConteudo}</span> ·
         <span>${BASE_LANGUAGES[notebook.idioma].nome}</span> ·
         <span data-i18n-ignore>${fileName}</span>
       </p>
-      <p class="material__selos">
-        <span class="selo selo--neutro">Caderno de Estudos</span>
+      <p class="material__badges">
+        <span class="badge badge--neutral">Caderno de Estudos</span>
         ${reviewBadge(reviewStatus({ revisarEm: summary.nextReview }))}
         ${
           notebook.recuperadoEm
-            ? html`<span class="selo selo--aviso" data-selo-recuperado
+            ? html`<span class="badge badge--notice" data-recovered-badge
                 >${RECOVERY_TEXTS.badge}</span
               >`
             : ''
         }
         ${
           openEntry.edited
-            ? html`<span class="selo selo--aviso" data-selo-editado
+            ? html`<span class="badge badge--notice" data-edited-badge
                 >${EDIT_LESSON_TEXTS.seloEditado}</span
               >`
             : ''
         }
       </p>
-      <div class="material__painel" data-painel-caderno>
-        <p class="material__revisoes">
+      <div class="material__panel" data-notebook-panel>
+        <p class="material__reviews">
           <strong>${summary.todayReviews}</strong>
         </p>
         <p class="material__meta">
@@ -258,13 +258,13 @@ function notebookHtml(openEntry, index, today) {
           <span class="material__item">${days('Recorde', summary.longest)}</span>
         </p>
         <p class="material__meta">${summary.status}</p>
-        <div class="calendario-estudo" data-calendario-caderno="${index}" data-i18n-ignore>
+        <div class="study-calendar" data-notebook-calendar="${index}" data-i18n-ignore>
           ${notebookCalendarHtml(notebook, { hoje: today })}
         </div>
       </div>
-      <details class="caderno-licoes__painel" data-licoes-caderno ${openEntry.edited ? html`open` : ''}>
+      <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited ? html`open` : ''}>
         <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${summary.licoes})</summary>
-        <div data-lista-caderno="${index}">
+        <div data-notebook-list="${index}">
           ${lessonListHtml(notebook, undefined, { editar: { caderno: index } })}
         </div>
       </details>
@@ -281,8 +281,8 @@ function notebookHtml(openEntry, index, today) {
  * sozinho, quando a pessoa não tem o JSON.
  */
 function recoverButtonHtml(index) {
-  return html`<div class="material__acoes">
-    <button type="button" class="btn btn--secundario btn--pequeno" data-recuperar-caderno="${index}">
+  return html`<div class="material__actions">
+    <button type="button" class="btn btn--secondary btn--small" data-recover-notebook="${index}">
       ${RECOVERY_TEXTS.button}
     </button>
   </div>`;
@@ -298,20 +298,20 @@ function notebookWithoutDataHtml(
 ) {
   const broken = file === NOTEBOOK_FILES.BROKEN;
   return html`<li
-    class="material material--caderno"
-    ${broken ? html`data-caderno-quebrado` : html`data-caderno-leve`}
+    class="material material--notebook"
+    ${broken ? html`data-broken-notebook` : html`data-light-notebook`}
   >
-    <div class="material__icone" aria-hidden="true">📓</div>
+    <div class="material__icon" aria-hidden="true">📓</div>
     <div class="material__info">
-      <p class="material__titulo" data-i18n-ignore>${fileName}</p>
+      <p class="material__title" data-i18n-ignore>${fileName}</p>
       <p class="material__meta">
         <span>Versão ${identification.versaoConteudo}</span> ·
         <span data-i18n-ignore>${identification.id}</span>
       </p>
-      <p class="material__selos">
-        <span class="selo selo--aviso">${broken ? BROKEN_COPY_BADGE : 'Aguardando o JSON'}</span>
+      <p class="material__badges">
+        <span class="badge badge--notice">${broken ? BROKEN_COPY_BADGE : 'Aguardando o JSON'}</span>
       </p>
-      <p class="material__revisoes">
+      <p class="material__reviews">
         <strong
           >${broken ? NOTEBOOK_MESSAGES.brokenCopy : NOTEBOOK_MESSAGES.dependsOnJson}</strong
         >
@@ -330,16 +330,16 @@ export function notebooksCardHtml() {
   if (!total) return '';
   const today = new Date();
   return html`
-    <div class="cartao">
-      <div class="secao__cabecalho">
-        <h3 class="secao__titulo">📓 Cadernos abertos (${total})</h3>
-        <div class="acoes">
-          <button type="button" class="btn btn--fantasma btn--pequeno" id="btnLimparCadernos">
+    <div class="card">
+      <div class="section__header">
+        <h3 class="section__title">📓 Cadernos abertos (${total})</h3>
+        <div class="actions">
+          <button type="button" class="btn btn--ghost btn--small" id="btnClearNotebooks">
             ✕ Limpar cadernos
           </button>
         </div>
       </div>
-      <ul class="materiais">
+      <ul class="materials">
         ${state.notebooks.map((openEntry, index) => notebookHtml(openEntry, index, today))}
         ${state.lightOnes.map((light, index) => notebookWithoutDataHtml(light, index))}
       </ul>
@@ -403,7 +403,7 @@ async function rebuildJson(button, light, onChange) {
   const ok = await confirmDialog({
     titulo: RECOVERY_TEXTS.titulo,
     message: formatText(RECOVERY_TEXTS.summary, summary, language),
-    details: html`<div data-i18n-ignore data-perdas-recuperacao>
+    details: html`<div data-i18n-ignore data-recovery-losses>
       <p>${translate(RECOVERY_TEXTS.losses, language)}</p>
       <ul>
         ${losses.map((loss) => html`<li>${loss}</li>`)}
@@ -419,7 +419,7 @@ async function rebuildJson(button, light, onChange) {
 
 /** Painel de download do Caderno: o aviso e os botões seguem a escolha. */
 export function notebookChange(target) {
-  const dashboard = target.closest('[data-download-caderno]');
+  const dashboard = target.closest('[data-notebook-download]');
   if (dashboard) updateDownloadPanel(dashboard);
 }
 
@@ -429,24 +429,24 @@ export function notebookChange(target) {
  * @param {() => void} onChange redesenha a tela depois de mudar os Cadernos abertos
  */
 export function notebookClick(button, onChange) {
-  if (button.id === 'btnLimparCadernos') {
+  if (button.id === 'btnClearNotebooks') {
     clearNotebooks();
     onChange();
     return true;
   }
-  const downloadPanel = button.closest('[data-download-caderno]');
-  if (downloadPanel && button.dataset.baixar) {
-    const openEntry = state.notebooks[Number(downloadPanel.dataset.downloadCaderno)];
+  const downloadPanel = button.closest('[data-notebook-download]');
+  if (downloadPanel && button.dataset.download) {
+    const openEntry = state.notebooks[Number(downloadPanel.dataset.notebookDownload)];
     const { caderno: notebook, options } = versionToDownload(openEntry);
     downloadFromPanel(downloadPanel, button, notebook, options);
     return true;
   }
-  if (button.dataset.editarLicao !== undefined) {
+  if (button.dataset.editLesson !== undefined) {
     // P5d e P5e: a lição editada vira uma versão nova; o Caderno da lista passa a ser ela,
     // para as próximas edições partirem dela. O arquivo enviado não muda.
-    const index = Number(button.dataset.caderno);
+    const index = Number(button.dataset.notebook);
     const openEntry = state.notebooks[index];
-    openEditLesson(openEntry.caderno, button.dataset.editarLicao, {
+    openEditLesson(openEntry.caderno, button.dataset.editLesson, {
       onSave: (notebook) => {
         state = {
           ...state,
@@ -459,12 +459,12 @@ export function notebookClick(button, onChange) {
     });
     return true;
   }
-  if (button.dataset.recuperarCaderno !== undefined) {
-    rebuildJson(button, state.lightOnes[Number(button.dataset.recuperarCaderno)], onChange);
+  if (button.dataset.recoverNotebook !== undefined) {
+    rebuildJson(button, state.lightOnes[Number(button.dataset.recoverNotebook)], onChange);
     return true;
   }
-  if (button.dataset.baixarSeparados !== undefined) {
-    downloadSeparately(button, state.notebooks[Number(button.dataset.baixarSeparados)]);
+  if (button.dataset.downloadSeparate !== undefined) {
+    downloadSeparately(button, state.notebooks[Number(button.dataset.downloadSeparate)]);
     return true;
   }
   return false;

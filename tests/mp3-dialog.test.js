@@ -21,13 +21,13 @@ describe('diálogo de exportação MP3', () => {
     });
 
     const dialog = document.querySelector('dialog');
-    expect(dialog.querySelector('#mp3Titulo').textContent).toContain('Exportar áudio');
-    expect(dialog.querySelector('#mp3Gerar').textContent).toBe('🎵 Gerar MP3');
+    expect(dialog.querySelector('#mp3Title').textContent).toContain('Exportar áudio');
+    expect(dialog.querySelector('#mp3Generate').textContent).toBe('🎵 Gerar MP3');
     expect(dialog.textContent).toContain('A voz do MP3 fala apenas inglês');
-    expect(dialog.querySelector('#mp3Repeticoes')).not.toBeNull();
-    expect(dialog.querySelector('#mp3Pausa')).not.toBeNull();
-    expect(dialog.querySelector('#mp3Numerar')).not.toBeNull();
-    expect(dialog.querySelector('#mp3Aleatorio').checked).toBe(true);
+    expect(dialog.querySelector('#mp3Repetitions')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Pause')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Numbered')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Random').checked).toBe(true);
   });
 
   test('apresenta o kit e os controles de velocidade para texto em inglês', () => {
@@ -47,12 +47,12 @@ describe('diálogo de exportação MP3', () => {
     );
 
     const dialog = document.querySelector('dialog');
-    expect(dialog.querySelector('#mp3Titulo').textContent).toContain('Kit de estudo');
-    expect(dialog.querySelector('#mp3Gerar').textContent).toBe('📦 Gerar kit');
+    expect(dialog.querySelector('#mp3Title').textContent).toContain('Kit de estudo');
+    expect(dialog.querySelector('#mp3Generate').textContent).toBe('📦 Gerar kit');
     expect(dialog.textContent).toContain('PDF na hora e, em seguida, o MP3');
     expect(dialog.textContent).not.toContain('A voz do MP3 fala apenas inglês');
-    expect(dialog.querySelector('#mp3Velocidade')).not.toBeNull();
-    expect(dialog.querySelector('#mp3Repeticoes')).toBeNull();
+    expect(dialog.querySelector('#mp3Speed')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Repetitions')).toBeNull();
   });
 
   test('apresenta o kit EPUB + MP3 com os textos do EPUB', () => {
@@ -68,7 +68,7 @@ describe('diálogo de exportação MP3', () => {
     );
 
     const dialog = document.querySelector('dialog');
-    expect(dialog.querySelector('#mp3Titulo').textContent).toBe('📦 Kit de estudo (EPUB + MP3)');
+    expect(dialog.querySelector('#mp3Title').textContent).toBe('📦 Kit de estudo (EPUB + MP3)');
     expect(dialog.textContent).toContain(
       'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome frases_trip_2026-12-03_10h00'
     );
@@ -84,9 +84,9 @@ describe('diálogo de exportação MP3', () => {
     });
 
     const dialog = document.querySelector('dialog');
-    expect(dialog.querySelector('#mp3Voz')).not.toBeNull();
-    expect(dialog.querySelector('#mp3Voz2')).not.toBeNull();
-    expect(dialog.querySelector('#mp3Velocidade')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Voice')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Voice2')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Speed')).not.toBeNull();
   });
 
   test('usa aviso genérico para idiomas desconhecidos e chama showModal quando disponível', () => {

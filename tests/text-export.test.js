@@ -41,17 +41,17 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     screen = new TextScreen();
     mountScreen(screen, root);
 
-    const exportButtons = [...root.querySelectorAll('.acoes--exportacao button')];
+    const exportButtons = [...root.querySelectorAll('.actions--export button')];
     expect(exportButtons.map((button) => button.id)).toEqual([
       'btnKit',
-      'btnExportarTexto',
+      'btnExportText',
       'btnKitEpub',
-      'btnExportarEpub',
-      'btnExportarMp3',
-      'btnSalvarProgresso',
+      'btnExportEpub',
+      'btnExportMp3',
+      'btnSaveProgress',
       // Caderno (Prompt 12), junto das opções PDF e EPUB.
-      'btnCriarCaderno',
-      'btnIncrementarCaderno',
+      'btnCreateNotebook',
+      'btnAppendNotebook',
     ]);
     expect(exportButtons.map((button) => button.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
@@ -64,20 +64,20 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       '➕ Incrementar ao Caderno',
     ]);
 
-    const title = root.querySelector('#textoTitulo');
+    const title = root.querySelector('#textTitle');
     title.value = 'Minha leitura';
     title.dispatchEvent(new Event('input'));
 
-    const language = root.querySelector('#textoIdioma');
+    const language = root.querySelector('#textLanguage');
     language.value = 'pt-BR';
     language.dispatchEvent(new Event('change'));
 
-    const content = root.querySelector('#textoConteudo');
+    const content = root.querySelector('#textContent');
     content.value = 'Primeiro parágrafo.\n\nSegundo parágrafo.';
     content.dispatchEvent(new Event('input'));
 
-    root.querySelector('#textoRevisao').value = '7';
-    root.querySelector('#btnExportarTexto').click();
+    root.querySelector('#textReview').value = '7';
+    root.querySelector('#btnExportText').click();
 
     await vi.waitFor(() => expect(exportPdf).toHaveBeenCalledOnce());
 
@@ -103,18 +103,18 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     });
     screen = new TextScreen({ material });
     mountScreen(screen, root);
-    root.querySelector('#btnExportarTexto').click();
+    root.querySelector('#btnExportText').click();
     await vi.waitFor(() => expect(exportPdf).toHaveBeenCalledOnce());
     expect(exportPdf.mock.calls[0][0].traducao).toBe('Um artigo curto.');
 
-    root.querySelector('#abaEditar').click();
-    root.querySelector('#textoTitulo').value = '';
-    root.querySelector('#textoTitulo').dispatchEvent(new Event('input'));
-    const content = root.querySelector('#textoConteudo');
+    root.querySelector('#tabEdit').click();
+    root.querySelector('#textTitle').value = '';
+    root.querySelector('#textTitle').dispatchEvent(new Event('input'));
+    const content = root.querySelector('#textContent');
     content.value = 'A changed article.';
     content.dispatchEvent(new Event('input'));
-    root.querySelector('#textoRevisao').value = '0';
-    root.querySelector('#btnExportarTexto').click();
+    root.querySelector('#textReview').value = '0';
+    root.querySelector('#btnExportText').click();
     await vi.waitFor(() => expect(exportPdf).toHaveBeenCalledTimes(2));
 
     expect(exportPdf.mock.calls[1][0]).toMatchObject({
@@ -128,13 +128,13 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
   test('exporta EPUB com os mesmos dados do PDF e exige texto antes', async () => {
     screen = new TextScreen();
     mountScreen(screen, root);
-    root.querySelector('#btnExportarEpub').click();
+    root.querySelector('#btnExportEpub').click();
     expect(exportMaterialEpub).not.toHaveBeenCalled();
 
-    const content = root.querySelector('#textoConteudo');
+    const content = root.querySelector('#textContent');
     content.value = 'Ação e coração.\n\nSegundo parágrafo.';
     content.dispatchEvent(new Event('input'));
-    root.querySelector('#btnExportarEpub').click();
+    root.querySelector('#btnExportEpub').click();
     await vi.waitFor(() => expect(exportMaterialEpub).toHaveBeenCalledOnce());
     expect(exportMaterialEpub.mock.calls[0][0]).toMatchObject({
       tipo: 'texto',
@@ -152,7 +152,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
     root.querySelector('#btnKitEpub').click();
     expect(openMp3Export).not.toHaveBeenCalled();
 
-    const content = root.querySelector('#textoConteudo');
+    const content = root.querySelector('#textContent');
     content.value = 'Um texto curto.';
     content.dispatchEvent(new Event('input'));
     root.querySelector('#btnKitEpub').click();
@@ -167,16 +167,16 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
   test('Criar Caderno exige texto e abre o diálogo com o texto atual', () => {
     screen = new TextScreen();
     mountScreen(screen, root);
-    root.querySelector('#btnCriarCaderno').click();
+    root.querySelector('#btnCreateNotebook').click();
     expect(document.querySelector('dialog')).toBeNull();
 
-    const content = root.querySelector('#textoConteudo');
+    const content = root.querySelector('#textContent');
     content.value = 'Um texto curto.';
     content.dispatchEvent(new Event('input'));
-    root.querySelector('#btnCriarCaderno').click();
+    root.querySelector('#btnCreateNotebook').click();
     const dialog = document.querySelector('dialog');
-    expect(dialog.querySelector('.dialogo__titulo').textContent).toBe('Criar Caderno');
-    expect(dialog.querySelector('[data-idioma-caderno]').textContent).toBe('Inglês');
+    expect(dialog.querySelector('.dialog__title').textContent).toBe('Criar Caderno');
+    expect(dialog.querySelector('[data-notebook-language]').textContent).toBe('Inglês');
     dialog.remove();
   });
 });

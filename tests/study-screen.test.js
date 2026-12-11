@@ -75,7 +75,7 @@ async function startStudy(type, items, adjustments = {}) {
   screen.config.embaralhar = false;
   screen.config.tempo = 30;
   mountScreen(screen, root);
-  click('#btnIniciar');
+  click('#btnStart');
   await vi.advanceTimersByTimeAsync(0);
 }
 
@@ -84,12 +84,12 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
     const error = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     screen = new StudyScreen('frases');
     mountScreen(screen, root);
-    const area = $('#textoEntrada');
-    const input = $('#arquivoTexto');
+    const area = $('#textInput');
+    const input = $('#textFile');
 
     chooseFile(input, 'aula.srt', '1\n00:00:01,000 --> 00:00:02,000\nHello there.\n');
     await vi.waitFor(() => expect(area.value).toBe('Hello there.'));
-    await vi.waitFor(() => expect($('#btnContinuar').disabled).toBe(false));
+    await vi.waitFor(() => expect($('#btnContinue').disabled).toBe(false));
 
     chooseFile(input, 'notas.txt', 'Plain text. Second line.');
     await vi.waitFor(() => expect(area.value).toBe('Plain text. Second line.'));
@@ -106,13 +106,13 @@ describe('Estudo: configuração', () => {
     screen = new StudyScreen('frases', { itens: ['One.', 'Two.'] });
     mountScreen(screen, root);
 
-    change('#cfgEscutaAtiva', true);
+    change('#cfgActiveListening', true);
     expect(screen.activeListening).toBe(true);
     expect($('#cfgShadowing')).not.toBeNull();
     change('#cfgShadowing', true);
     expect(screen.shadowingListening).toBe(true);
 
-    change('#cfgDitado', true);
+    change('#cfgDictation', true);
     expect(screen).toMatchObject({
       dictationMode: true,
       activeListening: false,
@@ -120,14 +120,14 @@ describe('Estudo: configuração', () => {
     });
     expect($('#cfgShadowing')).toBeNull();
 
-    change('#cfgEscutaAtiva', true);
+    change('#cfgActiveListening', true);
     expect(screen).toMatchObject({ activeListening: true, dictationMode: false });
     change('#cfgShadowing', true);
-    change('#cfgEscutaAtiva', false);
+    change('#cfgActiveListening', false);
     expect(screen).toMatchObject({ activeListening: false, shadowingListening: false });
 
-    change('#cfgDitado', true);
-    change('#cfgDitado', false);
+    change('#cfgDictation', true);
+    change('#cfgDictation', false);
     expect(screen.dictationMode).toBe(false);
   });
 
@@ -135,7 +135,7 @@ describe('Estudo: configuração', () => {
     screen = new StudyScreen('palavras', { itens: ['one', 'two', 'three'] });
     mountScreen(screen, root);
 
-    change('#cfgIdioma', 'es-ES');
+    change('#cfgLanguage', 'es-ES');
     expect(screen.config.idioma).toBe('es-ES');
     expect(settings.get('idiomaOrigem')).toBe('es-ES');
 
@@ -148,28 +148,28 @@ describe('Estudo: configuração', () => {
     $('input[name="cfgPausaRepeticao"][value="0"]').click();
     expect(screen.config.repetitionPauseMs).toBe(0);
 
-    change('#cfgVelocidade', '1.2');
+    change('#cfgSpeed', '1.2');
     expect(screen.config.velocidade).toBe(1.2);
     expect(settings.get('velocidadeFala')).toBe(1.2);
 
-    $('[data-tempo="5"]').click();
+    $('[data-pause="5"]').click();
     expect(screen.config.tempo).toBe(5);
-    expect($('#cfgTempo').value).toBe('5');
-    expect($('#resumoSessao').textContent).toContain('3 palavras');
+    expect($('#cfgPause').value).toBe('5');
+    expect($('#sessionSummary').textContent).toContain('3 palavras');
   });
 
   test('voltar leva ao texto colado ou de volta à revisão do arquivo', () => {
     screen = new StudyScreen('palavras', { itens: ['one'] });
     mountScreen(screen, root);
-    click('#btnVoltarTexto');
-    expect($('#textoEntrada')).not.toBeNull();
+    click('#btnBackText');
+    expect($('#textInput')).not.toBeNull();
     screen.unmount();
 
     const material = createPackage({ tipo: 'palavras', itens: ['one'], revisao: null });
     screen = new StudyScreen('palavras', { itens: material.itens, material });
     mountScreen(screen, root);
-    expect($('#btnVoltarTexto').textContent).toContain('Voltar');
-    click('#btnVoltarTexto');
+    expect($('#btnBackText').textContent).toContain('Voltar');
+    click('#btnBackText');
     expect(navigate.mock.calls[0][0]).toBe('revisar');
   });
 
@@ -190,10 +190,10 @@ describe('Estudo: configuração', () => {
     change('#cfgQuiz', true);
     expect(screen.quizMode).toBe(true);
     expect($('input[name="cfgDirecaoQuiz"]')).not.toBeNull();
-    click('#btnIniciar');
+    click('#btnStart');
 
     expect(notice).toHaveBeenCalledWith('Nenhuma palavra selecionada tem significado para o quiz.');
-    expect($('#flashcardTexto')).toBeNull();
+    expect($('#flashcardText')).toBeNull();
   });
 });
 
@@ -203,27 +203,27 @@ describe('Estudo: controles da sessão', () => {
     const cancel = vi.spyOn(speaker, 'cancel');
     await startStudy('palavras', ['one', 'two', 'three']);
 
-    expect($('#estudoContador').textContent).toBe('Palavra 1 de 3');
-    click('#btnPausar');
-    expect($('#estudoEstado').textContent).toBe('Pausado');
-    expect($('#btnPausar').getAttribute('aria-label')).toBe('Continuar');
+    expect($('#studyCounter').textContent).toBe('Palavra 1 de 3');
+    click('#btnPause');
+    expect($('#studyState').textContent).toBe('Pausado');
+    expect($('#btnPause').getAttribute('aria-label')).toBe('Continuar');
 
-    click('#btnProximo');
-    expect($('#flashcardTexto').textContent).toBe('TWO');
-    click('#btnAnterior');
-    expect($('#flashcardTexto').textContent).toBe('ONE');
+    click('#btnNext');
+    expect($('#flashcardText').textContent).toBe('TWO');
+    click('#btnPrevious');
+    expect($('#flashcardText').textContent).toBe('ONE');
 
-    click('#btnOuvir');
+    click('#btnListen');
     key('Enter');
     await vi.advanceTimersByTimeAsync(0);
     expect(speak).toHaveBeenCalledTimes(2);
     expect(speak).toHaveBeenLastCalledWith('one', expect.objectContaining({ idioma: 'en-US' }));
 
-    change('#estVelocidade', '1.3');
+    change('#studySpeed', '1.3');
     expect(screen.config.velocidade).toBe(1.3);
-    change('#estAudio', true);
+    change('#studyAudio', true);
     expect(settings.get('audioAutomatico')).toBe(true);
-    change('#estAudio', false);
+    change('#studyAudio', false);
     expect(cancel).toHaveBeenCalled();
 
     // Atalhos digitados em campos e combinações com Ctrl não controlam o estudo.
@@ -233,7 +233,7 @@ describe('Estudo: controles da sessão', () => {
     document.body.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true, bubbles: true })
     );
-    expect($('#flashcardTexto').textContent).toBe('ONE');
+    expect($('#flashcardText').textContent).toBe('ONE');
   });
 
   test('repete a pronúncia com a pausa escolhida e para quando a fala é cancelada', async () => {
@@ -262,22 +262,22 @@ describe('Estudo: controles da sessão', () => {
       screen: { activeListening: true, shadowingListening: true },
     });
 
-    click('#btnOuvir');
-    await vi.waitFor(() => expect($('#btnOuvir').textContent).toContain('Ouvir novamente'));
-    expect($('#btnRevelar').disabled).toBe(false);
-    expect($('#escutaAtivaStatus').textContent).toContain('Repita em voz alta');
+    click('#btnListen');
+    await vi.waitFor(() => expect($('#btnListen').textContent).toContain('Ouvir novamente'));
+    expect($('#btnReveal').disabled).toBe(false);
+    expect($('#activeListeningStatus').textContent).toContain('Repita em voz alta');
 
     key('ArrowRight');
-    expect($('#estudoContador').textContent).toBe('Frase 1 de 2');
+    expect($('#studyCounter').textContent).toBe('Frase 1 de 2');
     key('Enter');
-    await vi.waitFor(() => expect($('#btnOuvir').disabled).toBe(false));
+    await vi.waitFor(() => expect($('#btnListen').disabled).toBe(false));
 
-    click('#btnRevelar');
-    $('#escutaAtivaMarcacoes [data-escuta="revisar"]').click();
+    click('#btnReveal');
+    $('#activeListeningMarks [data-listening="revisar"]').click();
     await vi.advanceTimersByTimeAsync(0);
-    expect($('#estudoContador').textContent).toBe('Frase 2 de 2');
-    click('#btnPausar');
-    expect($('#estudoEstado').textContent).toBe('Pausado');
+    expect($('#studyCounter').textContent).toBe('Frase 2 de 2');
+    click('#btnPause');
+    expect($('#studyState').textContent).toBe('Pausado');
   });
 });
 
@@ -288,38 +288,40 @@ describe('Estudo: ditado e quiz', () => {
       screen: { dictationMode: true },
     });
 
-    click('#btnVerificarDitado');
+    click('#btnCheckDictation');
     expect(notice).toHaveBeenCalledWith('Digite o que você ouviu antes de comparar.');
     key('ArrowRight');
-    expect($('#estudoContador').textContent).toBe('Frase 1 de 2');
+    expect($('#studyCounter').textContent).toBe('Frase 1 de 2');
 
-    click('#btnRevelarDitado');
-    const feedback = $('#ditadoFeedback').textContent;
+    click('#btnRevealDictation');
+    const feedback = $('#dictationFeedback').textContent;
     expect(feedback).toContain('Original: I like green tea.');
     expect(feedback).toContain('Sua resposta: —');
     expect(feedback).toContain('Resposta revelada.');
-    expect($('#avisoAlteracoesEstudo').hidden).toBe(false);
+    expect($('#studyChangesNotice').hidden).toBe(false);
 
-    $('#ditadoResposta').value = 'tentativa tardia';
-    click('#btnVerificarDitado');
-    click('#btnRevelarDitado');
-    expect($('#ditadoFeedback').textContent).not.toContain('tentativa tardia');
+    $('#dictationAnswer').value = 'tentativa tardia';
+    click('#btnCheckDictation');
+    click('#btnRevealDictation');
+    expect($('#dictationFeedback').textContent).not.toContain('tentativa tardia');
 
     key('ArrowRight');
     await vi.advanceTimersByTimeAsync(0);
-    expect($('#estudoContador').textContent).toBe('Frase 2 de 2');
+    expect($('#studyCounter').textContent).toBe('Frase 2 de 2');
   });
 
   test('o ditado compara palavra por palavra e aponta as que faltaram', async () => {
     await startStudy('frases', ['Café com leite, por favor.'], { screen: { dictationMode: true } });
 
-    $('#ditadoResposta').value = 'cafe COM leite';
-    click('#btnVerificarDitado');
+    $('#dictationAnswer').value = 'cafe COM leite';
+    click('#btnCheckDictation');
 
-    expect($('#ditadoFeedback').textContent).toContain('Corretas: 3 · Ausentes: 2 · Incorretas: 0');
-    expect($('#ditadoFeedback').querySelectorAll('.ditado-pratica__palavra--ausente')).toHaveLength(
-      2
+    expect($('#dictationFeedback').textContent).toContain(
+      'Corretas: 3 · Ausentes: 2 · Incorretas: 0'
     );
+    expect(
+      $('#dictationFeedback').querySelectorAll('.dictation-practice__word--missing')
+    ).toHaveLength(2);
   });
 
   test('o quiz mostra a resposta certa após um erro e ignora novos cliques', async () => {
@@ -334,24 +336,24 @@ describe('Estudo: ditado e quiz', () => {
       screen: { quizMode: true },
     });
 
-    expect($('#quizPergunta').textContent).toBe('Qual é o significado de APPLE?');
+    expect($('#quizQuestion').textContent).toBe('Qual é o significado de APPLE?');
     key('ArrowRight');
-    expect($('#estudoContador').textContent).toBe('Palavra 1 de 3');
+    expect($('#studyCounter').textContent).toBe('Palavra 1 de 3');
 
     const wrong = screen.quizOptions.findIndex((option) => !option.correta);
-    $(`[data-quiz-opcao="${wrong}"]`).click();
-    expect($(`[data-quiz-opcao="${wrong}"]`).classList).toContain('quiz-pratica__incorreta');
+    $(`[data-quiz-option="${wrong}"]`).click();
+    expect($(`[data-quiz-option="${wrong}"]`).classList).toContain('quiz-practice__incorrect');
     expect($('#quizFeedback').textContent).toBe('Resposta correta: maçã');
 
     const correct = screen.quizOptions.findIndex((option) => option.correta);
-    $(`[data-quiz-opcao="${correct}"]`).click();
+    $(`[data-quiz-option="${correct}"]`).click();
     expect($('#quizFeedback').textContent).toBe('Resposta correta: maçã');
     screen.answerQuiz(99);
-    $('#quizOpcoes').click();
+    $('#quizOptions').click();
 
     key('ArrowRight');
     await vi.advanceTimersByTimeAsync(0);
-    expect($('#estudoContador').textContent).toBe('Palavra 2 de 3');
+    expect($('#studyCounter').textContent).toBe('Palavra 2 de 3');
     expect(screen.createQuizOptions('sem-significado')).toEqual([]);
   });
 });
@@ -359,40 +361,40 @@ describe('Estudo: ditado e quiz', () => {
 describe('Estudo: resultado e exportações', () => {
   async function finishWithList() {
     await startStudy('palavras', ['apple', 'pear']);
-    click('#btnProximo');
-    click('#btnEncerrar');
-    click('#btnLista');
+    click('#btnNext');
+    click('#btnEnd');
+    click('#btnList');
   }
 
   test('favoritos, significados e notas da lista entram nos dados exportados', async () => {
     const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);
     await finishWithList();
-    expect($('.resultado__titulo').textContent).toBe('Sessão encerrada');
-    expect($('#listaItens').hidden).toBe(false);
-    expect($('#btnLista').getAttribute('aria-expanded')).toBe('true');
+    expect($('.result__title').textContent).toBe('Sessão encerrada');
+    expect($('#itemList').hidden).toBe(false);
+    expect($('#btnList').getAttribute('aria-expanded')).toBe('true');
 
-    const favorite = $('[data-favorito="1"]');
+    const favorite = $('[data-favorite="1"]');
     favorite.click();
     favorite.click();
     expect(favorite.textContent).toBe('☆');
     expect(favorite.getAttribute('aria-label')).toBe('Marcar como favorito: pear');
-    $('[data-favorito="0"]').click();
-    expect($('[data-favorito="0"]').title).toBe('Remover dos favoritos');
+    $('[data-favorite="0"]').click();
+    expect($('[data-favorite="0"]').title).toBe('Remover dos favoritos');
 
-    $('[data-ouvir="1"]').click();
+    $('[data-listen="1"]').click();
     expect(speak).toHaveBeenCalledWith('pear', expect.any(Object));
 
-    const meaning = $('[data-significado="0"]');
+    const meaning = $('[data-meaning="0"]');
     meaning.value = 'maçã';
     meaning.dispatchEvent(new Event('input', { bubbles: true }));
-    const note = $('[data-nota="1"]');
+    const note = $('[data-note="1"]');
     note.value = 'fruta verde';
     note.dispatchEvent(new Event('input', { bubbles: true }));
-    $('#listaItens').dispatchEvent(new Event('input', { bubbles: true }));
+    $('#itemList').dispatchEvent(new Event('input', { bubbles: true }));
 
-    $('#pdfTitulo').value = '';
-    change('#pdfRevisao', '0');
-    click('#btnExportarMp3');
+    $('#pdfTitle').value = '';
+    change('#pdfReview', '0');
+    click('#btnExportMp3');
 
     expect(mocks.openMp3Export).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -407,17 +409,17 @@ describe('Estudo: resultado e exportações', () => {
     );
     expect(mocks.openMp3Export.mock.calls[0][0].titulo).toBeTruthy();
 
-    click('#btnLista');
-    expect($('#listaItens').hidden).toBe(true);
-    expect($('#btnLista').textContent).toContain('Ver');
+    click('#btnList');
+    expect($('#itemList').hidden).toBe(true);
+    expect($('#btnList').textContent).toContain('Ver');
   });
 
   test('exporta TSV para o Anki e abre o kit com os itens escolhidos', async () => {
     await finishWithList();
-    $('#pdfTitulo').value = 'Frutas da feira';
+    $('#pdfTitle').value = 'Frutas da feira';
     $('input[name="pdfItens"][value="todos"]').click();
 
-    click('#btnExportarTsv');
+    click('#btnExportTsv');
     expect(mocks.downloadFile).toHaveBeenCalledOnce();
     const [file, name] = mocks.downloadFile.mock.calls[0];
     expect(name).toBe('anki_frutas-da-feira.tsv');
@@ -432,7 +434,7 @@ describe('Estudo: resultado e exportações', () => {
     onGeneratePdf(null);
     onGeneratePdf({ pacote: { titulo: 'Gerado', itens: ['apple'] } });
     expect(screen.titulo).toBe('Gerado');
-    expect($('#avisoAlteracoesEstudo').hidden).toBe(false);
+    expect($('#studyChangesNotice').hidden).toBe(false);
   });
 
   test('escuta ativa exporta o modo shadowing e a direção do quiz quando ativos', async () => {
@@ -440,45 +442,45 @@ describe('Estudo: resultado e exportações', () => {
     await startStudy('frases', ['Good morning.'], {
       screen: { activeListening: true, shadowingListening: true },
     });
-    click('#btnOuvir');
-    await vi.waitFor(() => expect($('#btnRevelar').disabled).toBe(false));
-    click('#btnRevelar');
-    $('[data-escuta="entendi"]').click();
+    click('#btnListen');
+    await vi.waitFor(() => expect($('#btnReveal').disabled).toBe(false));
+    click('#btnReveal');
+    $('[data-listening="entendi"]').click();
     await vi.advanceTimersByTimeAsync(0);
 
     expect($('input[name="pdfItens"][value="entendi"]').checked).toBe(true);
-    click('#btnExportarMp3');
+    click('#btnExportMp3');
     const data = mocks.openMp3Export.mock.calls[0][0];
     expect(data.preferenciasEstudo.modo).toBe('shadowing');
     expect(data.progresso[0]).toMatchObject({ nivel: 'forte' });
 
     screen.quizMode = true;
     screen.quizDirection = 'significado-palavra';
-    click('#btnExportarMp3');
+    click('#btnExportMp3');
     expect(mocks.openMp3Export.mock.calls[1][0].preferenciasEstudo).toMatchObject({
       modo: 'quiz',
       quizDirection: 'significado-palavra',
     });
     screen.quizMode = false;
     screen.dictationMode = true;
-    click('#btnExportarMp3');
+    click('#btnExportMp3');
     expect(mocks.openMp3Export.mock.calls[2][0].preferenciasEstudo.modo).toBe('ditado');
     screen.dictationMode = false;
     screen.shadowingListening = false;
-    click('#btnExportarMp3');
+    click('#btnExportMp3');
     expect(mocks.openMp3Export.mock.calls[3][0].preferenciasEstudo.modo).toBe('escuta-ativa');
   });
 
   test('estudar de novo reinicia a sessão e novo estudo volta ao texto vazio', async () => {
     await finishWithList();
 
-    click('#btnDeNovo');
+    click('#btnAgain');
     await vi.advanceTimersByTimeAsync(0);
-    expect($('#estudoContador').textContent).toBe('Palavra 1 de 2');
+    expect($('#studyCounter').textContent).toBe('Palavra 1 de 2');
 
-    click('#btnEncerrar');
-    click('#btnNovo');
-    expect($('#textoEntrada').value).toBe('');
+    click('#btnEnd');
+    click('#btnNew');
+    expect($('#textInput').value).toBe('');
     expect(screen.availableItems).toEqual([]);
     expect(screen.material).toBeNull();
   });
@@ -489,38 +491,38 @@ describe('Estudo: entradas fora do esperado', () => {
     await startStudy('palavras', ['apple']);
     screen.answerQuiz(0);
     screen.renderQuizOptions();
-    click('#btnEncerrar');
+    click('#btnEnd');
 
-    const list = $('#listaItens');
+    const list = $('#itemList');
     const ghost = document.createElement('button');
-    ghost.dataset.favorito = '7';
+    ghost.dataset.favorite = '7';
     list.append(ghost);
     ghost.click();
     list.click();
     const field = document.createElement('input');
-    field.dataset.nota = '7';
+    field.dataset.note = '7';
     list.append(field);
     field.dispatchEvent(new Event('input', { bubbles: true }));
 
     expect(screen.favoritesByItem.size).toBe(0);
     expect(screen.notesByItem.size).toBe(0);
-    expect($('#avisoAlteracoesEstudo').hidden).toBe(false);
+    expect($('#studyChangesNotice').hidden).toBe(false);
   });
 
   test('a escuta ativa exporta itens pulados sem progresso e revisões para amanhã', async () => {
     vi.spyOn(speaker, 'speak').mockResolvedValue(true);
     await startStudy('frases', ['One.', 'Two.'], { screen: { activeListening: true } });
     for (const mark of ['pular', 'revisar']) {
-      click('#btnOuvir');
-      await vi.waitFor(() => expect($('#btnRevelar').disabled).toBe(false));
-      click('#btnRevelar');
-      $('#escutaAtivaMarcacoes').click();
-      $(`[data-escuta="${mark}"]`).click();
+      click('#btnListen');
+      await vi.waitFor(() => expect($('#btnReveal').disabled).toBe(false));
+      click('#btnReveal');
+      $('#activeListeningMarks').click();
+      $(`[data-listening="${mark}"]`).click();
       await vi.advanceTimersByTimeAsync(0);
     }
 
     $('input[name="pdfItens"][value="todos"]').click();
-    click('#btnExportarMp3');
+    click('#btnExportMp3');
     const { progresso: progress } = mocks.openMp3Export.mock.calls[0][0];
     expect(progress[0]).toBeNull();
     expect(progress[1]).toMatchObject({ nivel: 'fraca' });
@@ -543,13 +545,13 @@ describe('Estudo: quiz sem resposta válida', () => {
 
     screen.answerQuiz(42);
     expect($('#quizFeedback').textContent).toBe('');
-    expect($('#btnProximo').disabled).toBe(true);
-    expect($('#flashcardContexto').textContent).toBe('An apple a day.');
+    expect($('#btnNext').disabled).toBe(true);
+    expect($('#flashcardContext').textContent).toBe('An apple a day.');
 
-    $('[data-quiz-opcao]').click();
+    $('[data-quiz-option]').click();
     key('ArrowRight');
     await vi.advanceTimersByTimeAsync(0);
-    expect($('#flashcardContexto').hidden).toBe(true);
+    expect($('#flashcardContext').hidden).toBe(true);
   });
 });
 
@@ -560,11 +562,11 @@ describe('Estudo: casos-limite', () => {
       params: { idioma: 'xx' },
       screen: { activeListening: true },
     });
-    expect($('#btnOuvir').textContent.trim()).toBe('🔊 Ouvir');
-    click('#btnOuvir');
-    await vi.waitFor(() => expect($('#btnOuvir').textContent.trim()).toBe('🔁 Ouvir novamente'));
-    click('#btnEncerrar');
-    expect($('.estatisticas').textContent).toContain('🌐');
+    expect($('#btnListen').textContent.trim()).toBe('🔊 Ouvir');
+    click('#btnListen');
+    await vi.waitFor(() => expect($('#btnListen').textContent.trim()).toBe('🔁 Ouvir novamente'));
+    click('#btnEnd');
+    expect($('.stats').textContent).toContain('🌐');
   });
 
   test('ouvir de novo antes do fim cancela o anterior sem avisos; a tela que saiu não muda', async () => {
@@ -583,8 +585,8 @@ describe('Estudo: casos-limite', () => {
     expect(screen.listeningControl).not.toBeNull();
     expect(screen.listeningReadyToReveal).toBe(false);
 
-    const button = $('#btnOuvir');
-    click('#btnEncerrar');
+    const button = $('#btnListen');
+    click('#btnEnd');
     speechParts[2].resolve(true);
     await third;
     expect(button.isConnected).toBe(false);
@@ -593,10 +595,10 @@ describe('Estudo: casos-limite', () => {
 
   test('pausar duas vezes retoma a sessão', async () => {
     await startStudy('palavras', ['apple', 'bridge']);
-    click('#btnPausar');
-    expect($('#estudoEstado').textContent).toBe('Pausado');
-    click('#btnPausar');
-    expect($('#estudoEstado').textContent).not.toBe('Pausado');
+    click('#btnPause');
+    expect($('#studyState').textContent).toBe('Pausado');
+    click('#btnPause');
+    expect($('#studyState').textContent).not.toBe('Pausado');
   });
 
   test('sair da página sem alterações não pede confirmação', () => {
@@ -615,8 +617,8 @@ describe('Estudo: casos-limite', () => {
       revisao: null,
     });
     await startStudy('palavras', material.itens, { params: { material } });
-    click('#btnEncerrar');
-    const favorite = $('[data-favorito="0"]');
+    click('#btnEnd');
+    const favorite = $('[data-favorite="0"]');
     expect(favorite.textContent.trim()).toBe('★');
     expect(favorite.getAttribute('aria-pressed')).toBe('true');
     expect(favorite.title).toBe('Remover dos favoritos');
@@ -628,9 +630,9 @@ describe('Estudo: casos-limite', () => {
       throw new Error('disco cheio');
     });
     await startStudy('palavras', ['apple']);
-    click('#btnEncerrar');
-    click('#btnSalvarProgresso');
+    click('#btnEnd');
+    click('#btnSaveProgress');
     expect(toast.erro).toHaveBeenCalledWith(expect.stringContaining('disco cheio'));
-    expect($('#avisoAlteracoesEstudo').hidden).toBe(false);
+    expect($('#studyChangesNotice').hidden).toBe(false);
   });
 });

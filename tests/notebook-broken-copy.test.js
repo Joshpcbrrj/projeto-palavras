@@ -199,9 +199,9 @@ describe('aviso reforçado dentro do novo Caderno', () => {
   test('o painel de download repete o aviso só quando pedido', () => {
     const div = document.createElement('div');
     div.innerHTML = String(notebookDownloadHtml(0, undefined, { avisoCopiaQuebrada: true }));
-    expect(div.querySelector('[data-aviso-copia-quebrada]').textContent).toContain(NOTICE);
+    expect(div.querySelector('[data-broken-copy-notice]').textContent).toContain(NOTICE);
     div.innerHTML = String(notebookDownloadHtml(0));
-    expect(div.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
+    expect(div.querySelector('[data-broken-copy-notice]')).toBeNull();
   });
 });
 
@@ -247,33 +247,33 @@ describe('tela Revisar com a cópia quebrada', () => {
   });
 
   test('avisa na hora e pede o JSON ou outro Caderno íntegro', async () => {
-    choose('#entradaEpub', [await brokenEpub()]);
+    choose('#epubInput', [await brokenEpub()]);
     await openedCount();
     expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
     expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependsOnJson);
-    const card = root.querySelector('[data-caderno-quebrado]');
+    const card = root.querySelector('[data-broken-notebook]');
     expect(card.textContent).toContain(BROKEN_COPY_BADGE);
     expect(card.textContent).toContain('convertido.epub');
   });
 
   test('com o JSON: registra a quebra, avisa antes do download e grava no JSON baixado', async () => {
-    choose('#entradaEpub', [await brokenEpub()]);
+    choose('#epubInput', [await brokenEpub()]);
     await openedCount();
-    choose('#entradaArquivos', [jsonFile(notebook)]);
+    choose('#filesInput', [jsonFile(notebook)]);
     await openedCount(2);
-    expect(root.querySelector('[data-caderno-quebrado]')).toBeNull();
-    expect(root.querySelectorAll('[data-aviso-copia-quebrada]')).toHaveLength(2);
+    expect(root.querySelector('[data-broken-notebook]')).toBeNull();
+    expect(root.querySelectorAll('[data-broken-copy-notice]')).toHaveLength(2);
     expect(text()).toContain(NOTICE);
 
-    const dashboard = root.querySelector('[data-download-caderno]');
-    dashboard.querySelector('[data-baixar="json"]').click();
+    const dashboard = root.querySelector('[data-notebook-download]');
+    dashboard.querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const downloaded = JSON.parse(await downloadedFiles[0].blob.text());
     expect(downloaded.copiaQuebradaEm).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(downloaded.avisosCopiaQuebrada).toBe(BROKEN_COPY_NOTICES - 1);
 
     // Outro arquivo da mesma versão leva o mesmo contador (um download por versão).
-    dashboard.querySelector('[data-baixar="json"]').click();
+    dashboard.querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
     expect(JSON.parse(await downloadedFiles[1].blob.text()).avisosCopiaQuebrada).toBe(
       BROKEN_COPY_NOTICES - 1
@@ -283,19 +283,19 @@ describe('tela Revisar com a cópia quebrada', () => {
 
   test('Caderno leve sozinho continua "Aguardando o JSON", sem registro de quebra', async () => {
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
-    choose('#entradaEpub', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
+    choose('#epubInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
     await openedCount();
     expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
-    choose('#entradaArquivos', [jsonFile(notebook)]);
+    choose('#filesInput', [jsonFile(notebook)]);
     await openedCount(2);
-    expect(root.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
+    expect(root.querySelector('[data-broken-copy-notice]')).toBeNull();
   });
 
   test('sem Caderno, nenhum aviso de cópia quebrada aparece', async () => {
     const material = createPackage({ tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] });
-    choose('#entradaArquivos', [jsonFile(material, 'm.json')]);
+    choose('#filesInput', [jsonFile(material, 'm.json')]);
     await openedCount();
-    expect(root.querySelector('[data-aviso-copia-quebrada]')).toBeNull();
+    expect(root.querySelector('[data-broken-copy-notice]')).toBeNull();
     expect(text()).not.toContain(NOTICE);
     expect(toast.aviso).not.toHaveBeenCalledWith(NOTEBOOK_MESSAGES.brokenCopy);
   });

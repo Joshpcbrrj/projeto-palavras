@@ -41,14 +41,14 @@ describe('diálogos acessíveis', () => {
       message: 'Esta ação remove o arquivo da lista atual.',
       buttons: [
         { value: 'nao', label: 'Cancelar' },
-        { value: 'sim', label: 'Remover', style: 'perigo' },
+        { value: 'sim', label: 'Remover', style: 'danger' },
       ],
     });
 
     const dialog = document.querySelector('dialog');
-    const main = dialog.querySelector('.btn--perigo');
+    const main = dialog.querySelector('.btn--danger');
     expect(dialog.open).toBe(true);
-    expect(dialog.querySelector('.dialogo__mensagem').textContent).toContain('lista atual');
+    expect(dialog.querySelector('.dialog__message').textContent).toContain('lista atual');
     expect(document.activeElement).toBe(main);
 
     dialog.close('sim');
@@ -114,13 +114,13 @@ describe('diálogos acessíveis', () => {
 });
 
 describe('openDialog: conteúdo próprio', () => {
-  const body = html`<label class="campo"><input id="campoNome" /></label>
-    <div class="dialogo__acoes">
-      <button type="button" class="btn btn--fantasma" data-fechar>Cancelar</button>
-      <button type="button" class="btn btn--primario" id="salvar">Salvar</button>
+  const body = html`<label class="field"><input id="campoNome" /></label>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+      <button type="button" class="btn btn--primary" id="salvar">Salvar</button>
     </div>`;
 
-  test('foca o primeiro campo, liga os botões e fecha pelo data-fechar', async () => {
+  test('foca o primeiro campo, liga os botões e fecha pelo data-close', async () => {
     const onClose = vi.fn();
     const bind = vi.fn();
     const { dialogo: dialog, closed } = openDialog({
@@ -130,10 +130,10 @@ describe('openDialog: conteúdo próprio', () => {
       bind,
       onClose,
     });
-    expect(dialog.classList.contains('dialogo--largo')).toBe(true);
+    expect(dialog.classList.contains('dialog--wide')).toBe(true);
     expect(document.activeElement.id).toBe('campoNome');
     expect(bind).toHaveBeenCalledWith(dialog, expect.any(Function));
-    dialog.querySelector('[data-fechar]').click();
+    dialog.querySelector('[data-close]').click();
     await expect(closed).resolves.toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(document.querySelector('dialog')).toBeNull();
@@ -152,8 +152,8 @@ describe('openDialog: conteúdo próprio', () => {
 
   test('fechar devolve um valor, e fechar de novo não faz nada', async () => {
     const onClose = vi.fn();
-    const window = openDialog({ titulo: 'X', body, onClose, titleId: 'tituloFixo' });
-    expect(window.dialogo.getAttribute('aria-labelledby')).toBe('tituloFixo');
+    const window = openDialog({ titulo: 'X', body, onClose, titleId: 'fixedTitle' });
+    expect(window.dialogo.getAttribute('aria-labelledby')).toBe('fixedTitle');
     window.fechar('pronto');
     window.fechar('outro');
     await expect(window.closed).resolves.toBe('pronto');
@@ -171,7 +171,7 @@ describe('openDialog: conteúdo próprio', () => {
     });
     expect(document.activeElement.id).toBe('salvar');
     window.update({ message: 'Depois' });
-    expect(window.dialogo.querySelector('.dialogo__mensagem').textContent).toBe('Depois');
+    expect(window.dialogo.querySelector('.dialog__message').textContent).toBe('Depois');
     expect(window.dialogo.querySelector('h2').textContent).toBe('Áudio');
     expect(bind).toHaveBeenCalledTimes(2);
   });

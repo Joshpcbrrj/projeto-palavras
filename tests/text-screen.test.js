@@ -58,7 +58,7 @@ function openReader(text, extras = {}) {
 }
 
 function chooseFile(name, content) {
-  const input = $('#textoArquivo');
+  const input = $('#textFileName');
   const file = new File([content], name, { type: 'text/plain' });
   Object.defineProperty(input, 'files', { configurable: true, value: [file] });
   input.dispatchEvent(new Event('change'));
@@ -68,28 +68,28 @@ describe('Texto: editor', () => {
   test('confere a tradução alinhada linha a linha e leva os pares ao leitor', () => {
     screen = new TextScreen();
     mountScreen(screen, root);
-    type('#textoConteudo', 'Good morning. See you later.');
-    expect($('#textoTraducaoStatus').textContent).toContain('Opcional');
+    type('#textContent', 'Good morning. See you later.');
+    expect($('#translationStatusText').textContent).toContain('Opcional');
 
-    type('#textoTraducaoAlinhada', 'Bom dia.');
-    expect($('#textoTraducaoStatus').textContent).toBe(
+    type('#alignedTranslationText', 'Bom dia.');
+    expect($('#translationStatusText').textContent).toBe(
       'Informe exatamente 2 linhas não vazias, uma por frase do texto.'
     );
     expect(screen.alignedTranslations).toEqual([]);
 
-    type('#textoTraducaoAlinhada', 'Bom dia.\nAté mais.');
-    expect($('#textoTraducaoStatus').textContent).toBe('2 traduções alinhadas ao texto.');
+    type('#alignedTranslationText', 'Bom dia.\nAté mais.');
+    expect($('#translationStatusText').textContent).toBe('2 traduções alinhadas ao texto.');
     expect(screen.alignedTranslations).toEqual(['Bom dia.', 'Até mais.']);
 
-    type('#textoIdiomaDestino', 'es-ES', 'change');
+    type('#textTargetLanguage', 'es-ES', 'change');
     expect(settings.get('idiomaDestino')).toBe('es-ES');
 
-    click('#btnIrOuvir');
-    expect($('#leitorTexto')).not.toBeNull();
-    expect(root.querySelectorAll('[data-traducao-trecho]')).toHaveLength(2);
-    type('#leitorIdiomaDestino', 'fr-FR', 'change');
+    click('#btnGoListen');
+    expect($('#readerText')).not.toBeNull();
+    expect(root.querySelectorAll('[data-passage-translation]')).toHaveLength(2);
+    type('#readerTargetLanguage', 'fr-FR', 'change');
     expect(screen.idiomaDestino).toBe('fr-FR');
-    expect($('#avisoAlteracoesTexto').hidden).toBe(false);
+    expect($('#textChangesNotice').hidden).toBe(false);
   });
 
   test('abre um texto usando o nome do arquivo como título e recusa legendas sem tempo', async () => {
@@ -98,71 +98,69 @@ describe('Texto: editor', () => {
     mountScreen(screen, root);
 
     chooseFile('Viagem a Lisboa.txt', 'We took the tram.');
-    await vi.waitFor(() => expect($('#textoConteudo').value).toBe('We took the tram.'));
-    expect($('#textoTitulo').value).toBe('Viagem a Lisboa');
+    await vi.waitFor(() => expect($('#textContent').value).toBe('We took the tram.'));
+    expect($('#textTitle').value).toBe('Viagem a Lisboa');
 
     chooseFile('quebrada.srt', 'sem tempo nenhum');
     await vi.waitFor(() => expect(error).toHaveBeenCalledOnce());
-    expect($('#textoConteudo').value).toBe('We took the tram.');
+    expect($('#textContent').value).toBe('We took the tram.');
   });
 });
 
 describe('Texto: controles do leitor', () => {
   test('marca e desmarca a frase atual para o PDF', () => {
     openReader('First one. Second one. Third one.');
-    click('#btnFraseProxima');
-    expect($('#leitorPosicao').textContent).toBe('Frase 2 de 3');
+    click('#btnSentenceNext');
+    expect($('#readerPosition').textContent).toBe('Frase 2 de 3');
 
-    click('#btnMarcarTrecho');
-    expect($('[data-trecho="1"]').classList).toContain('leitor__trecho--revisar');
-    expect($('#btnMarcarTrecho').textContent).toBe('Remover marcação para revisar');
-    expect($('#marcacaoTrechoStatus').textContent).toBe(
-      '1 frase(s) marcada(s) para destacar no PDF.'
-    );
+    click('#btnMarkPassage');
+    expect($('[data-passage="1"]').classList).toContain('reader__passage--review');
+    expect($('#btnMarkPassage').textContent).toBe('Remover marcação para revisar');
+    expect($('#passageMarkStatus').textContent).toBe('1 frase(s) marcada(s) para destacar no PDF.');
 
-    click('#btnMarcarTrecho');
-    expect($('[data-trecho="1"]').getAttribute('aria-label')).toBe('Ouvir frase 2: Second one.');
-    expect($('#marcacaoTrechoStatus').textContent).toBe(
+    click('#btnMarkPassage');
+    expect($('[data-passage="1"]').getAttribute('aria-label')).toBe('Ouvir frase 2: Second one.');
+    expect($('#passageMarkStatus').textContent).toBe(
       'Marque a frase atual para destacá-la no PDF.'
     );
 
-    click('#btnFraseAnterior');
-    click('#btnInicio');
-    click('#btnParar');
-    expect($('#leitorEstado').textContent).toBe('Pronto para ouvir');
+    click('#btnSentencePrevious');
+    click('#btnHome');
+    click('#btnStop');
+    expect($('#readerState').textContent).toBe('Pronto para ouvir');
   });
 
   test('frases já marcadas aparecem destacadas ao abrir o leitor', () => {
     openReader('First one. Second one.', { marcacoesTexto: [0] });
 
-    expect($('[data-trecho="0"]').getAttribute('aria-label')).toContain('marcada para revisar');
-    expect($('#btnMarcarTrecho').textContent.trim()).toBe('Remover marcação para revisar');
-    expect($('#marcacaoTrechoStatus').textContent.trim()).toBe(
+    expect($('[data-passage="0"]').getAttribute('aria-label')).toContain('marcada para revisar');
+    expect($('#btnMarkPassage').textContent.trim()).toBe('Remover marcação para revisar');
+    expect($('#passageMarkStatus').textContent.trim()).toBe(
       '1 frase(s) marcada(s) para destacar no PDF.'
     );
   });
 
   test('repetição A–B exige A antes de B e pode ser desligada pelo botão ou pelo Esc', () => {
     openReader('First one. Second one. Third one.');
-    const status = () => $('#leitorLoopStatus').textContent;
+    const status = () => $('#readerLoopStatus').textContent;
 
     click('#btnLoopB');
     expect(status()).toContain('Marque A antes de B');
     // Sem seleção o botão fica desabilitado; um clique forçado também não ativa a repetição.
-    expect($('#btnLoopSelecao').disabled).toBe(true);
-    $('#btnLoopSelecao').disabled = false;
-    click('#btnLoopSelecao');
+    expect($('#btnLoopSelection').disabled).toBe(true);
+    $('#btnLoopSelection').disabled = false;
+    click('#btnLoopSelection');
     expect(status()).toContain('Selecione um trecho dentro do texto');
 
     click('#btnLoopA');
     expect(status()).toBe('Início A marcado na frase 1.');
-    click('#btnFraseProxima');
+    click('#btnSentenceNext');
     click('#btnLoopB');
     expect(status()).toContain('Repetindo frases 1–2');
-    expect($('#btnLimparLoop').disabled).toBe(false);
+    expect($('#btnClearLoop').disabled).toBe(false);
     expect(screen.reader.tocar).toHaveBeenCalledWith(0);
 
-    click('#btnLimparLoop');
+    click('#btnClearLoop');
     expect(status()).toBe('Repetição A–B desativada.');
     expect(screen.reader.loopAB).toBeNull();
 
@@ -180,20 +178,20 @@ describe('Texto: controles do leitor', () => {
     const toggle = vi.spyOn(screen.reader, 'alternar').mockImplementation(() => {});
 
     key('ArrowRight');
-    expect($('#leitorPosicao').textContent).toBe('Frase 2 de 3');
+    expect($('#readerPosition').textContent).toBe('Frase 2 de 3');
     key('ArrowLeft');
-    expect($('#leitorPosicao').textContent).toBe('Frase 1 de 3');
+    expect($('#readerPosition').textContent).toBe('Frase 1 de 3');
     key(' ');
     expect(toggle).toHaveBeenCalledOnce();
 
-    key('ArrowRight', $('#btnTocar'));
+    key('ArrowRight', $('#btnPlay'));
     document.body.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true, bubbles: true })
     );
     key('x');
-    expect($('#leitorPosicao').textContent).toBe('Frase 1 de 3');
+    expect($('#readerPosition').textContent).toBe('Frase 1 de 3');
 
-    click('#btnTocar');
+    click('#btnPlay');
     expect(toggle).toHaveBeenCalledTimes(2);
   });
 
@@ -202,26 +200,26 @@ describe('Texto: controles do leitor', () => {
     // O espaço também chega ao atalho global de tocar/pausar; aqui só interessa a frase.
     vi.spyOn(screen.reader, 'alternar').mockImplementation(() => {});
 
-    $('[data-trecho="1"]').click();
+    $('[data-passage="1"]').click();
     expect(screen.reader.tocar).toHaveBeenLastCalledWith(1);
-    key('Enter', $('[data-trecho="0"]'));
+    key('Enter', $('[data-passage="0"]'));
     expect(screen.reader.tocar).toHaveBeenLastCalledWith(0);
-    key(' ', $('[data-trecho="1"]'));
+    key(' ', $('[data-passage="1"]'));
     expect(screen.reader.tocar).toHaveBeenLastCalledWith(1);
 
-    $('#leitorTexto').click();
-    key('Enter', $('#leitorTexto'));
+    $('#readerText').click();
+    key('Enter', $('#readerText'));
     expect(screen.reader.tocar).toHaveBeenCalledTimes(3);
   });
 
   test('guarda idioma, velocidade, pausa, repetição e velocidades válidas da escada', () => {
     openReader('First one.');
 
-    type('#leitorIdioma', 'en-GB', 'change');
+    type('#readerLanguage', 'en-GB', 'change');
     expect(settings.get('idiomaOrigem')).toBe('en-GB');
     expect(screen.reader.idioma).toBe('en-GB');
 
-    type('#leitorVelocidade', '1.1');
+    type('#readerSpeed', '1.1');
     expect(screen.velocidade).toBe(1.1);
     expect(settings.get('velocidadeFala')).toBe(1.1);
 
@@ -230,10 +228,10 @@ describe('Texto: controles do leitor', () => {
     $('input[name="leitorPausa"][value="0"]').click();
     expect(screen.reader.pauseBetweenPassagesMs).toBe(0);
 
-    $('#leitorRepetir').click();
+    $('#readerRepeat').click();
     expect(screen.reader.repeatPassage).toBe(true);
 
-    const ladder = $('[data-escada="2"]');
+    const ladder = $('[data-ladder="2"]');
     ladder.value = 'rápido';
     ladder.dispatchEvent(new Event('change'));
     expect(screen.ladderSpeeds).toEqual([0.7, 1, 1.3]);
@@ -243,16 +241,16 @@ describe('Texto: controles do leitor', () => {
     openReader('First one. Second one.');
 
     $('#leitorShadowing').click();
-    expect($('#leitorTexto').classList).toContain('leitor__texto--oculto');
-    expect($('#btnRevelarTexto').hidden).toBe(false);
+    expect($('#readerText').classList).toContain('reader__text--hidden');
+    expect($('#btnRevealText').hidden).toBe(false);
 
-    click('#btnRevelarTexto');
-    expect($('#btnRevelarTexto').textContent).toBe('Ocultar texto');
-    expect($('#leitorTexto').classList).not.toContain('leitor__texto--oculto');
+    click('#btnRevealText');
+    expect($('#btnRevealText').textContent).toBe('Ocultar texto');
+    expect($('#readerText').classList).not.toContain('reader__text--hidden');
 
     // Ao mudar de frase o texto volta a ficar oculto.
     screen.onReaderChange({ state: READER_STATES.PLAYING, indice: 1, total: 2 });
-    expect($('#btnRevelarTexto').textContent).toBe('Mostrar texto');
+    expect($('#btnRevealText').textContent).toBe('Mostrar texto');
   });
 
   test('mostra a velocidade da escada, a repetição ativa e avisa quando a voz falha', () => {
@@ -265,15 +263,15 @@ describe('Texto: controles do leitor', () => {
       total: 2,
       temporarySpeed: 0.7,
     });
-    expect($('#leitorEstado').textContent).toBe('Escada · 0.7×');
-    expect($('#btnTocar').getAttribute('aria-label')).toBe('Pausar');
+    expect($('#readerState').textContent).toBe('Escada · 0.7×');
+    expect($('#btnPlay').getAttribute('aria-label')).toBe('Pausar');
 
     screen.reader.setLoopAB(0, 1);
     screen.onReaderChange({ state: READER_STATES.PAUSED, indice: 0, total: 2 });
-    expect($('#leitorLoopStatus').textContent).toContain('Repetindo frases 1–2');
+    expect($('#readerLoopStatus').textContent).toContain('Repetindo frases 1–2');
 
     screen.onReaderChange({ state: READER_STATES.ERROR, indice: 0, total: 2 });
-    expect($('#leitorEstado').textContent).toBe('Não foi possível reproduzir o áudio');
+    expect($('#readerState').textContent).toBe('Não foi possível reproduzir o áudio');
     expect(error).toHaveBeenCalledOnce();
   });
 });
@@ -285,7 +283,7 @@ describe('Texto: cloze', () => {
 
     screen.openSentenceCloze(9);
     expect(notice).toHaveBeenLastCalledWith('Selecione uma frase válida para treinar.');
-    click('#btnClozeFrase');
+    click('#btnClozeSentence');
     expect(notice).toHaveBeenLastCalledWith(
       'Não há uma palavra adequada nesta frase para criar a lacuna.'
     );
@@ -298,26 +296,26 @@ describe('Texto: cloze', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     screen.openSentenceCloze(1);
     screen.openSentenceCloze(1);
-    expect(root.querySelectorAll('[aria-hidden="true"][data-trecho]')).toHaveLength(1);
+    expect(root.querySelectorAll('[aria-hidden="true"][data-passage]')).toHaveLength(1);
 
-    click('#clozeVerificar');
+    click('#clozeCheck');
     expect($('#clozeFeedback').textContent).toBe('Digite uma resposta antes de verificar.');
-    $('#clozeResposta').value = 'pear';
-    click('#clozeVerificar');
+    $('#clozeAnswer').value = 'pear';
+    click('#clozeCheck');
     expect($('#clozeFeedback').textContent).toBe('Ainda não. Tente de novo ou revele a resposta.');
-    click('#clozeRevelar');
+    click('#clozeReveal');
     expect($('#clozeFeedback').textContent).toBe(`Resposta: ${screen.clozeSession.answer}`);
 
     vi.spyOn(speaker, 'speak').mockResolvedValue(false);
-    click('#clozeOuvir');
+    click('#clozeListen');
     await vi.waitFor(() =>
       expect(notice).toHaveBeenLastCalledWith(
         'Não foi possível reproduzir a frase neste dispositivo.'
       )
     );
 
-    click('#clozeFechar');
-    expect($('#clozePratica').hidden).toBe(true);
+    click('#clozeClose');
+    expect($('#clozePractice').hidden).toBe(true);
     await screen.listenCloze();
     screen.checkCloze();
     screen.revealCloze();
@@ -331,9 +329,9 @@ describe('Texto: cloze', () => {
     screen.draw();
 
     $('[data-cloze="0"]').click();
-    expect($('#clozeFrase').textContent).toBe('An ＿＿＿ fell to the ground.');
+    expect($('#clozeSentence').textContent).toBe('An ＿＿＿ fell to the ground.');
     screen.openCloze(5);
-    $('#vocabCapturas').click();
+    $('#vocabCaptures').click();
     expect(screen.clozeSession.answer).toBe('apple');
   });
 });
@@ -372,17 +370,17 @@ describe('Texto: entradas fora do esperado', () => {
     openReader('First one.');
 
     screen.reader.indice = -1;
-    click('#btnMarcarTrecho');
+    click('#btnMarkPassage');
     expect(screen.marcacoesTexto.size).toBe(0);
 
     const button = document.createElement('button');
-    button.dataset.ouvirTraducao = '0';
-    $('#leitorTexto').append(button);
+    button.dataset.listenTranslation = '0';
+    $('#readerText').append(button);
     button.click();
     expect(speak).not.toHaveBeenCalled();
 
-    const ladder = $('[data-escada="0"]');
-    ladder.dataset.escada = '9';
+    const ladder = $('[data-ladder="0"]');
+    ladder.dataset.ladder = '9';
     ladder.dispatchEvent(new Event('change'));
     expect(screen.ladderSpeeds).toEqual([0.7, 1, 1.3]);
 
@@ -390,7 +388,7 @@ describe('Texto: entradas fora do esperado', () => {
     screen.capturedContexts = ['First one.'];
     screen.openCloze(0);
     screen.closeCloze();
-    expect($('#clozePratica').hidden).toBe(true);
+    expect($('#clozePractice').hidden).toBe(true);
 
     root.innerHTML = '';
     screen.updateTextVisibility();
@@ -411,21 +409,21 @@ describe('Texto: casos-limite', () => {
   test('o título digitado não muda ao abrir um arquivo', async () => {
     screen = new TextScreen();
     mountScreen(screen, root);
-    type('#textoTitulo', 'Meu título');
+    type('#textTitle', 'Meu título');
     chooseFile('outro.txt', 'Hello there.');
-    await vi.waitFor(() => expect($('#textoConteudo').value).toBe('Hello there.'));
-    expect($('#textoTitulo').value).toBe('Meu título');
+    await vi.waitFor(() => expect($('#textContent').value).toBe('Hello there.'));
+    expect($('#textTitle').value).toBe('Meu título');
   });
 
   test('texto só de pontuação, sem frases: o botão de marcar fica desligado', () => {
     openReader('...');
     expect(screen.reader.total).toBe(0);
-    expect($('#btnMarcarTrecho').disabled).toBe(true);
+    expect($('#btnMarkPassage').disabled).toBe(true);
   });
 
   test('seleção no leitor fora das frases ou só com espaços não vale como trecho', () => {
     openReader('First one. Second one.');
-    const box = $('#leitorTexto');
+    const box = $('#readerText');
     const selection = window.getSelection();
     const select = (start, startOffsetValue, end, endOffsetValue) => {
       const range = document.createRange();
@@ -436,14 +434,14 @@ describe('Texto: casos-limite', () => {
     };
     select(box, 0, box, box.childNodes.length);
     expect(screen.getReaderTextSelection()).toBeNull();
-    const sentence = box.querySelector('[data-trecho="0"]').firstChild;
+    const sentence = box.querySelector('[data-passage="0"]').firstChild;
     select(sentence, 2, sentence, 2);
     expect(screen.getReaderTextSelection()).toBeNull();
   });
 
   test('com o foco no botão de capturar, a seleção desfeita não o desliga', () => {
     openReader('First one. Second one.');
-    const button = $('#btnCapturarPalavra');
+    const button = $('#btnCaptureWord');
     button.disabled = false;
     button.focus();
     window.getSelection().removeAllRanges();
@@ -453,26 +451,26 @@ describe('Texto: casos-limite', () => {
 
   test('clique no leitor fora de uma frase não toca nada', () => {
     openReader('First one. Second one.');
-    $('#leitorTexto').click();
+    $('#readerText').click();
     expect(screen.reader.tocar).not.toHaveBeenCalled();
   });
 
   test('a frase atual visível não faz rolar; sem frase atual, o botão não muda', () => {
     openReader('First one. Second one.');
-    const box = $('#leitorTexto');
+    const box = $('#readerText');
     Object.defineProperty(box, 'clientHeight', { configurable: true, value: 500 });
     const scroll = vi.spyOn(box, 'scrollTo');
     screen.onReaderChange({ state: READER_STATES.PLAYING, indice: 0, total: 2 });
     expect(scroll).not.toHaveBeenCalled();
     screen.marcacoesTexto = new Set([0]);
     screen.onReaderChange({ state: READER_STATES.STOPPED, indice: -1, total: 2 });
-    expect($('#btnMarcarTrecho').getAttribute('aria-pressed')).toBe('false');
+    expect($('#btnMarkPassage').getAttribute('aria-pressed')).toBe('false');
   });
 
   test('no editor, o leitor muda sem o botão de marcar na tela', () => {
     openReader('First one. Second one.');
     screen.changeMode('editar');
-    expect($('#btnMarcarTrecho')).toBeNull();
+    expect($('#btnMarkPassage')).toBeNull();
     expect(() =>
       screen.onReaderChange({ state: READER_STATES.PLAYING, indice: 1, total: 2 })
     ).not.toThrow();
@@ -483,7 +481,7 @@ describe('Texto: casos-limite', () => {
     screen.palavrasCapturadas = ['First', 'Second'];
     screen.highlightVocabulary();
     screen.highlightVocabulary();
-    expect([...root.querySelectorAll('#leitorTexto mark')].map((m) => m.textContent)).toEqual([
+    expect([...root.querySelectorAll('#readerText mark')].map((m) => m.textContent)).toEqual([
       'First',
       'Second',
     ]);
@@ -493,7 +491,7 @@ describe('Texto: casos-limite', () => {
     const notice = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     screen = new TextScreen();
     mountScreen(screen, root);
-    click('#btnEstudarPalavras');
+    click('#btnStudyWords');
     expect(notice).toHaveBeenCalledWith('Digite ou cole um texto primeiro.');
   });
 });

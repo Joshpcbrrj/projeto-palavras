@@ -20,17 +20,17 @@ test('abre o app sem erros no console nem violação da CSP', async ({ page }) =
 
 test('troca o idioma da interface', async ({ page }) => {
   await open(page);
-  await page.selectOption('#idiomaInterface', 'en-US');
+  await page.selectOption('#uiLanguage', 'en-US');
   await expect(page.getByRole('heading', { name: 'What would you like to study?' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
   await checkAccessibility(page, 'Início em inglês');
 
-  await page.selectOption('#idiomaInterface', 'ja-JP');
+  await page.selectOption('#uiLanguage', 'ja-JP');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja-JP');
   await expect(page.getByRole('heading', { name: '何を学習しますか？' })).toBeVisible();
   await checkAccessibility(page, 'Início em japonês');
 
-  await page.selectOption('#idiomaInterface', 'pt-BR');
+  await page.selectOption('#uiLanguage', 'pt-BR');
   await expect(page.getByRole('heading', { name: 'O que você quer estudar?' })).toBeVisible();
 });
 
@@ -43,14 +43,14 @@ test('alterna o tema escuro', async ({ page }) => {
     () => getComputedStyle(document.body).backgroundColor
   );
 
-  await page.click('#btnTema');
+  await page.click('#btnTheme');
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('#btnTema')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#btnTheme')).toHaveAttribute('aria-pressed', 'true');
   const darkBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(darkBackground).not.toBe(lightBackground);
   await checkAccessibility(page, 'Início no tema escuro');
 
-  await page.click('#btnTema');
+  await page.click('#btnTheme');
   await expect(html).toHaveAttribute('data-theme', 'light');
 });
 

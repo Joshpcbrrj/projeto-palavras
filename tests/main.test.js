@@ -88,11 +88,11 @@ beforeEach(() => {
   });
   previousServiceWorker = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker');
   document.body.innerHTML = `
-    <span id="versaoApp"></span>
+    <span id="appVersion"></span>
     <main id="app"></main>
     <nav class="nav-mobile">
-      <a data-rota="texto"></a>
-      <a data-rota="revisar"></a>
+      <a data-route="texto"></a>
+      <a data-route="revisar"></a>
     </nav>
   `;
   window.history.replaceState(null, '', '/');
@@ -116,8 +116,8 @@ describe('inicialização do aplicativo', () => {
     expect(mocks.clearLegacyStorage).toHaveBeenCalledOnce();
     expect(mocks.initTheme).toHaveBeenCalledOnce();
     expect(mocks.initUiLanguage).toHaveBeenCalledOnce();
-    expect(document.getElementById('versaoApp').textContent).toBe('vtest-version');
-    expect(document.documentElement.dataset.appPronto).toBe('1');
+    expect(document.getElementById('appVersion').textContent).toBe('vtest-version');
+    expect(document.documentElement.dataset.appReady).toBe('1');
     expect(mocks.voices.carregar).toHaveBeenCalledOnce();
     expect(mocks.router.iniciar).toHaveBeenCalledOnce();
     expect(mocks.setNavigator).toHaveBeenCalledWith(mocks.router.navigate);
@@ -135,7 +135,9 @@ describe('inicialização do aplicativo', () => {
 
     mocks.routerOptions.onNavigate('texto');
     expect(document.title).toBe('Ler e ouvir · Aprendendo Palavras');
-    expect(document.querySelector('[data-rota="texto"]').getAttribute('aria-current')).toBe('page');
+    expect(document.querySelector('[data-route="texto"]').getAttribute('aria-current')).toBe(
+      'page'
+    );
     mocks.routerOptions.onNavigate('revisar');
     expect(document.title).toBe('Abrir arquivos · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('');
@@ -213,7 +215,7 @@ describe('apoio ao projeto', () => {
   function prepareButton() {
     document.body.insertAdjacentHTML(
       'beforeend',
-      '<button id="btnCopiarBitcoin" data-endereco="bc1qendereco-de-teste">Copiar endereço</button>'
+      '<button id="btnCopyBitcoin" data-address="bc1qendereco-de-teste">Copiar endereço</button>'
     );
   }
 
@@ -231,7 +233,7 @@ describe('apoio ao projeto', () => {
     setClipboard({ writeText });
 
     await startApp();
-    document.getElementById('btnCopiarBitcoin').click();
+    document.getElementById('btnCopyBitcoin').click();
 
     await vi.waitFor(() => expect(mocks.toast.sucesso).toHaveBeenCalledWith('Endereço copiado.'));
     expect(writeText).toHaveBeenCalledWith('bc1qendereco-de-teste');
@@ -242,7 +244,7 @@ describe('apoio ao projeto', () => {
     setClipboard({ writeText: vi.fn().mockRejectedValue(new Error('negado')) });
 
     await startApp();
-    document.getElementById('btnCopiarBitcoin').click();
+    document.getElementById('btnCopyBitcoin').click();
 
     await vi.waitFor(() => expect(mocks.toast.erro).toHaveBeenCalledOnce());
     expect(mocks.toast.erro.mock.calls[0][0]).toContain('copie manualmente');

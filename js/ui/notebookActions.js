@@ -92,13 +92,13 @@ const baseName = (base) => BASE_LANGUAGES[base]?.nome || base;
 /** Botões do Caderno na área de exportação, junto das opções PDF e EPUB. */
 export function notebookButtonsHtml() {
   const t = CREATE_NOTEBOOK_TEXTS;
-  return html`<div class="acoes acoes--exportacao" role="group" aria-label="${t.group}">
-      <button type="button" class="btn btn--secundario" id="btnCriarCaderno">${t.create}</button>
-      <button type="button" class="btn btn--secundario" id="btnIncrementarCaderno">
+  return html`<div class="actions actions--export" role="group" aria-label="${t.group}">
+      <button type="button" class="btn btn--secondary" id="btnCreateNotebook">${t.create}</button>
+      <button type="button" class="btn btn--secondary" id="btnAppendNotebook">
         ${t.append}
       </button>
     </div>
-    <p class="campo__ajuda">${t.areaHelp}</p>`;
+    <p class="field__help">${t.areaHelp}</p>`;
 }
 
 /**
@@ -108,11 +108,11 @@ export function notebookButtonsHtml() {
  *   null, se não houver material para usar)
  */
 export function bindNotebookButtons(root, getMaterial) {
-  root.querySelector('#btnCriarCaderno')?.addEventListener('click', () => {
+  root.querySelector('#btnCreateNotebook')?.addEventListener('click', () => {
     const material = getMaterial();
     if (material) openCreateNotebook(material);
   });
-  root.querySelector('#btnIncrementarCaderno')?.addEventListener('click', () => {
+  root.querySelector('#btnAppendNotebook')?.addEventListener('click', () => {
     const material = getMaterial();
     if (material) openAppendLesson(material);
   });
@@ -123,9 +123,9 @@ export function variantSelectHtml(material) {
   const options = selectableVariants(material.idioma);
   if (!options.length) return '';
   const t = CREATE_NOTEBOOK_TEXTS;
-  return html`<label class="campo">
-    <span class="campo__rotulo">${t.variante}</span>
-    <select class="input" id="cadernoVariante">
+  return html`<label class="field">
+    <span class="field__label">${t.variante}</span>
+    <select class="input" id="notebookVariant">
       ${options.map(
         (code) =>
           html`<option value="${code}" ${code === material.idioma ? html`selected` : ''}>
@@ -133,20 +133,20 @@ export function variantSelectHtml(material) {
           </option>`
       )}
     </select>
-    <span class="campo__ajuda">${t.variantHelp}</span>
+    <span class="field__help">${t.variantHelp}</span>
   </label>`;
 }
 
 /** Variante escolhida no diálogo (ou a do material, sem seletor). */
 const chosenVariant = (dialog, material) =>
-  lessonVariant(material, dialog.querySelector('#cadernoVariante')?.value);
+  lessonVariant(material, dialog.querySelector('#notebookVariant')?.value);
 
 /** Mostra um erro do Caderno no diálogo e num aviso, já no idioma da interface. */
 export function showNotebookError(dialog, error) {
   // Recusas previstas (outro idioma, material que não converte) não são falhas do app.
   if (!(error instanceof NotebookError)) console.error(error);
   const message = notebookErrorMessage(error, currentLanguage());
-  dialog.querySelector('[data-status-caderno]').textContent = message;
+  dialog.querySelector('[data-notebook-status]').textContent = message;
   toast.erro(message);
 }
 
@@ -166,34 +166,34 @@ export function openCreateNotebook(
   const { closed } = openDialog({
     wide: true,
     titulo: convert ? t.convertTitle : t.createTitle,
-    body: html`<label class="campo">
-        <span class="campo__rotulo">${t.notebookTitle}</span>
-        <input class="input" id="cadernoTitulo" maxlength="200" value="${material.titulo || ''}" />
+    body: html`<label class="field">
+        <span class="field__label">${t.notebookTitle}</span>
+        <input class="input" id="notebookTitle" maxlength="200" value="${material.titulo || ''}" />
       </label>
-      <label class="campo">
-        <span class="campo__rotulo">${t.criador}</span>
-        <input class="input" id="cadernoCriador" maxlength="200" />
+      <label class="field">
+        <span class="field__label">${t.criador}</span>
+        <input class="input" id="notebookCreator" maxlength="200" />
       </label>
-      <p class="campo__ajuda">
+      <p class="field__help">
         <strong>${t.idiomaCaderno}</strong>:
-        <span data-idioma-caderno>${baseName(baseLanguage(material.idioma))}</span>.
+        <span data-notebook-language>${baseName(baseLanguage(material.idioma))}</span>.
         <span>${t.fixedLanguage}</span>
       </p>
       ${variantSelectHtml(material)}
-      <p class="caderno-aviso" data-status-caderno data-i18n-ignore role="alert"></p>
-      <div class="dialogo__acoes">
-        <button type="button" class="btn btn--fantasma" data-fechar>${t.cancel}</button>
-        <button type="button" class="btn btn--primario" data-criar-caderno>
+      <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
+        <button type="button" class="btn btn--primary" data-create-notebook>
           ${t.confirmCreate}
         </button>
       </div>`,
     bind(dialog, close) {
-      dialog.querySelector('[data-criar-caderno]').addEventListener('click', () => {
+      dialog.querySelector('[data-create-notebook]').addEventListener('click', () => {
         const moment = today();
         try {
           const options = {
-            titulo: dialog.querySelector('#cadernoTitulo').value,
-            criador: dialog.querySelector('#cadernoCriador').value,
+            titulo: dialog.querySelector('#notebookTitle').value,
+            criador: dialog.querySelector('#notebookCreator').value,
             variante: chosenVariant(dialog, material),
             hoje: moment,
           };
@@ -217,14 +217,14 @@ export function openCreateNotebook(
 function uploadStateHtml(upload, errors) {
   const t = CREATE_NOTEBOOK_TEXTS;
   const errorList = errors.length
-    ? html`<ul class="caderno-aviso" role="alert">
+    ? html`<ul class="notebook-notice" role="alert">
         ${errors.map((error) => html`<li>${error}</li>`)}
       </ul>`
     : '';
   if (upload.state === UPLOAD_STATES.READY) {
     const { caderno: notebook } = upload.openEntry;
     return html`${errorList}
-      <p class="campo__ajuda" data-caderno-enviado>
+      <p class="field__help" data-uploaded-notebook>
         <strong data-i18n-ignore>${notebook.titulo}</strong> ·
         <span>${t.licoes}</span>: ${notebook.sessoes.length} · <span>${t.versao}</span>:
         ${notebook.versaoConteudo} · <span>${t.idioma}</span>:
@@ -232,31 +232,31 @@ function uploadStateHtml(upload, errors) {
       </p>
       ${
         pendingBrokenCopyNotice(notebook)
-          ? html`<p class="caderno-aviso" role="note">⚠️ ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}</p>`
+          ? html`<p class="notebook-notice" role="note">⚠️ ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}</p>`
           : ''
       }
-      ${upload.completo ? html`<p class="caderno-aviso" data-aviso-completo role="note">${t.fullWithoutJson}</p>` : ''}`;
+      ${upload.completo ? html`<p class="notebook-notice" data-full-notice role="note">${t.fullWithoutJson}</p>` : ''}`;
   }
   if (upload.state === UPLOAD_STATES.WAITING) {
     return html`${errorList}
-      <p class="caderno-aviso" data-aguardando-json role="note">
+      <p class="notebook-notice" data-waiting-json role="note">
         ${upload.quebrado ? NOTEBOOK_MESSAGES.brokenCopy : NOTEBOOK_MESSAGES.dependsOnJson}
       </p>
-      <div class="acoes">
-        <button type="button" class="btn btn--secundario btn--pequeno" data-escolher-json>
+      <div class="actions">
+        <button type="button" class="btn btn--secondary btn--small" data-choose-json>
           ${t.escolherJson}
         </button>
-        <button type="button" class="btn btn--secundario btn--pequeno" data-refazer-json>
+        <button type="button" class="btn btn--secondary btn--small" data-rebuild-json>
           ${RECOVERY_TEXTS.button}
         </button>
       </div>`;
   }
   if (upload.state === UPLOAD_STATES.MANY) {
     return html`${errorList}
-      <p class="caderno-aviso" role="alert">${UPLOAD_MESSAGES.varios}</p>`;
+      <p class="notebook-notice" role="alert">${UPLOAD_MESSAGES.varios}</p>`;
   }
   return html`${errorList}
-    <p class="campo__ajuda">${t.withoutFile}</p>`;
+    <p class="field__help">${t.withoutFile}</p>`;
 }
 
 /**
@@ -284,7 +284,7 @@ async function rebuildUploadedJson(light, today) {
   const ok = await confirmDialog({
     titulo: RECOVERY_TEXTS.titulo,
     message: formatText(RECOVERY_TEXTS.summary, summary, language),
-    details: html`<div data-i18n-ignore data-perdas-recuperacao>
+    details: html`<div data-i18n-ignore data-recovery-losses>
       <p>${translate(RECOVERY_TEXTS.losses, language)}</p>
       <ul>
         ${losses.map((loss) => html`<li>${loss}</li>`)}
@@ -315,32 +315,32 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
   const { closed } = openDialog({
     wide: true,
     titulo: t.appendTitle,
-    body: html`<label class="campo">
-        <span class="campo__rotulo">${t.upload}</span>
+    body: html`<label class="field">
+        <span class="field__label">${t.upload}</span>
         <input
           class="input"
           type="file"
-          id="cadernoEnviado"
+          id="uploadedNotebook"
           accept=".json,.pdf,.epub,application/json,application/pdf,application/epub+zip"
           multiple
         />
-        <span class="campo__ajuda">${t.uploadHelp}</span>
+        <span class="field__help">${t.uploadHelp}</span>
       </label>
-      <div data-situacao-envio aria-live="polite">
+      <div data-upload-state aria-live="polite">
         ${uploadStateHtml(uploadState(state), errors)}
       </div>
       ${variantSelectHtml(material)}
-      <p class="caderno-aviso" data-status-caderno data-i18n-ignore role="alert"></p>
-      <div class="dialogo__acoes">
-        <button type="button" class="btn btn--fantasma" data-fechar>${t.cancel}</button>
-        <button type="button" class="btn btn--primario" data-incrementar-caderno disabled>
+      <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
+        <button type="button" class="btn btn--primary" data-append-lesson disabled>
           ${t.confirmAppend}
         </button>
       </div>`,
     bind(dialog, close) {
-      const input = dialog.querySelector('#cadernoEnviado');
-      const area = dialog.querySelector('[data-situacao-envio]');
-      const button = dialog.querySelector('[data-incrementar-caderno]');
+      const input = dialog.querySelector('#uploadedNotebook');
+      const area = dialog.querySelector('[data-upload-state]');
+      const button = dialog.querySelector('[data-append-lesson]');
       const update = () => {
         const upload = uploadState(state);
         render(area, uploadStateHtml(upload, errors));
@@ -359,11 +359,11 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
       });
 
       area.addEventListener('click', async (e) => {
-        if (e.target.closest('[data-escolher-json]')) {
+        if (e.target.closest('[data-choose-json]')) {
           input.click();
           return;
         }
-        const rebuild = e.target.closest('[data-refazer-json]');
+        const rebuild = e.target.closest('[data-rebuild-json]');
         if (!rebuild) return;
         const upload = uploadState(state);
         rebuild.disabled = true;
@@ -408,26 +408,26 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
 export function lessonListHtml(notebook, language = currentLanguage(), { editar: edit } = {}) {
   const date = (label, value) =>
     `${translate(label, language)}: ${formatShortDate(value, language)}`;
-  return html`<ol class="caderno-licoes" data-lista-licoes data-i18n-ignore>
+  return html`<ol class="notebook-lessons" data-lesson-list data-i18n-ignore>
     ${notebookLessons(notebook, language).map((lesson) => {
       const label = translate(`Lição ${lesson.number}`, language);
       return html`<li>
         <strong>${label}</strong> ·
         ${translate(typeName(lesson.modo, { plural: lesson.modo !== 'texto', uppercase: true }), language)}
         · ${lesson.titulo}
-        <span class="texto-suave texto-pequeno"
+        <span class="text-soft text-small"
           >${translate('Idioma', language)}: ${lesson.languageName}</span
         >
-        <span class="texto-suave texto-pequeno" data-datas-licao
+        <span class="text-soft text-small" data-lesson-dates
           >${date('Criado em', lesson.dataCriacao)} · ${date('Revisar em', lesson.dataRevisao)}</span
         >
         ${
           edit
             ? html`<button
                 type="button"
-                class="btn btn--secundario btn--pequeno"
-                data-editar-licao="${lesson.id}"
-                data-caderno="${edit.caderno}"
+                class="btn btn--secondary btn--small"
+                data-edit-lesson="${lesson.id}"
+                data-notebook="${edit.caderno}"
                 aria-label="${translate('✏️ Editar', language).replace(/^\S+\s+/, '')} · ${label}"
               >
                 ${translate('✏️ Editar', language)}
@@ -461,36 +461,36 @@ export function showNewVersion(
   return openDialog({
     wide: true,
     titulo: t.pronto,
-    body: html`<div data-nova-versao>
-        <p class="campo__ajuda">
+    body: html`<div data-new-version>
+        <p class="field__help">
           <strong data-i18n-ignore>${notebook.titulo}</strong> · <span>${t.versao}</span>:
           ${notebook.versaoConteudo} · <span>${t.idioma}</span>:
           <span>${baseName(notebook.idioma)}</span>
         </p>
-        <p class="campo__ajuda" data-status-novo>
+        <p class="field__help" data-new-status>
           <strong>${t.status}</strong>: <span>${state.status}</span>
         </p>
         ${
           state.aviso
-            ? html`<p class="caderno-aviso" data-aviso-pendentes role="note">⚠️ ${state.aviso}</p>`
+            ? html`<p class="notebook-notice" data-pending-notice role="note">⚠️ ${state.aviso}</p>`
             : ''
         }
-        <p class="campo__rotulo">${t.licoes}</p>
+        <p class="field__label">${t.licoes}</p>
         ${lessonListHtml(notebook)}
-        <p class="campo__ajuda">${t.downloadHelp}</p>
+        <p class="field__help">${t.downloadHelp}</p>
         ${notebookDownloadHtml('novo', undefined, {
           avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
           openEntry: true,
         })}
       </div>
-      <div class="dialogo__acoes">
-        <button type="button" class="btn btn--secundario" data-fechar>${t.fechar}</button>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--secondary" data-close>${t.fechar}</button>
       </div>`,
     bind(dialog) {
-      const dashboard = dialog.querySelector('[data-download-caderno]');
+      const dashboard = dialog.querySelector('[data-notebook-download]');
       dashboard.addEventListener('change', () => updateDownloadPanel(dashboard));
       dashboard.addEventListener('click', (e) => {
-        const button = e.target.closest('[data-baixar]');
+        const button = e.target.closest('[data-download]');
         if (!button) return;
         downloadFromPanel(dashboard, button, version, {
           hoje: today,

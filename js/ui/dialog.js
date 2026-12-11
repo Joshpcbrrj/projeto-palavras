@@ -12,8 +12,8 @@ let counter = 0;
 /** Primeiro elemento que recebe o foco quando o diálogo não diz outro. */
 function initialFocus(dialog) {
   return (
-    dialog.querySelector('input, select, .btn--primario') ||
-    dialog.querySelector('.btn--perigo') ||
+    dialog.querySelector('input, select, .btn--primary') ||
+    dialog.querySelector('.btn--danger') ||
     dialog.querySelector('button')
   );
 }
@@ -47,7 +47,7 @@ export function openDialog(options) {
   const previous = document.activeElement;
 
   const dialog = document.createElement('dialog');
-  dialog.className = current.wide ? 'dialogo dialogo--largo' : 'dialogo';
+  dialog.className = current.wide ? 'dialog dialog--wide' : 'dialog';
   dialog.setAttribute('aria-labelledby', titleId);
 
   let resolveFn;
@@ -72,15 +72,15 @@ export function openDialog(options) {
     if (message) dialog.setAttribute('aria-describedby', messageId);
     else dialog.removeAttribute('aria-describedby');
     const content = html`
-      <h2 id="${titleId}" class="dialogo__titulo">${title}</h2>
-      ${message ? html`<p id="${messageId}" class="dialogo__mensagem">${message}</p>` : ''}
-      ${details ? html`<div class="dialogo__detalhes">${details}</div>` : ''} ${body || ''}
+      <h2 id="${titleId}" class="dialog__title">${title}</h2>
+      ${message ? html`<p id="${messageId}" class="dialog__message">${message}</p>` : ''}
+      ${details ? html`<div class="dialog__details">${details}</div>` : ''} ${body || ''}
       ${
         buttons?.length
-          ? html`<div class="dialogo__acoes">
+          ? html`<div class="dialog__actions">
             ${buttons.map(
               (b) =>
-                html`<button class="btn btn--${b.style || 'secundario'}" value="${b.value}">
+                html`<button class="btn btn--${b.style || 'secondary'}" value="${b.value}">
                   ${b.label}
                 </button>`
             )}
@@ -92,8 +92,8 @@ export function openDialog(options) {
     render(
       dialog,
       buttons?.length
-        ? html`<form method="dialog" class="dialogo__conteudo">${content}</form>`
-        : html`<div class="dialogo__conteudo">${content}</div>`
+        ? html`<form method="dialog" class="dialog__content">${content}</form>`
+        : html`<div class="dialog__content">${content}</div>`
     );
   };
 
@@ -103,7 +103,7 @@ export function openDialog(options) {
     close('');
   });
   dialog.addEventListener('click', (e) => {
-    if (e.target.closest?.('[data-fechar]')) close('');
+    if (e.target.closest?.('[data-close]')) close('');
     else if (current.closeOnBackdrop && e.target === dialog) close('');
   });
 
@@ -154,8 +154,8 @@ export async function confirmDialog({
     message,
     details,
     buttons: [
-      { value: 'nao', label: cancel, style: 'fantasma' },
-      { value: 'sim', label: confirmDialog, style: danger ? 'perigo' : 'primario' },
+      { value: 'nao', label: cancel, style: 'ghost' },
+      { value: 'sim', label: confirmDialog, style: danger ? 'danger' : 'primary' },
     ],
   });
   return choice === 'sim';

@@ -96,27 +96,27 @@ describe('fluxo de exportação MP3', () => {
     });
 
     const dialog = currentDialog();
-    const speed = dialog.querySelector('#mp3Velocidade');
+    const speed = dialog.querySelector('#mp3Speed');
     speed.value = '0.8';
     speed.dispatchEvent(new Event('input'));
-    expect(dialog.querySelector('#mp3VelocidadeValor').textContent).toBe('0.8×');
+    expect(dialog.querySelector('#mp3SpeedValue').textContent).toBe('0.8×');
 
-    const voice = dialog.querySelector('#mp3Voz');
+    const voice = dialog.querySelector('#mp3Voice');
     voice.value = 'af_bella';
     voice.dispatchEvent(new Event('change'));
     expect(settings.get('mp3').kokoroVoice).toBe('af_bella');
 
-    const repetitions = dialog.querySelector('#mp3Repeticoes');
+    const repetitions = dialog.querySelector('#mp3Repetitions');
     repetitions.value = '2';
     repetitions.dispatchEvent(new Event('change'));
-    expect(currentDialog().querySelector('#mp3Repeticoes').value).toBe('2');
-    expect(currentDialog().querySelector('#mp3Numerar')).not.toBeNull();
+    expect(currentDialog().querySelector('#mp3Repetitions').value).toBe('2');
+    expect(currentDialog().querySelector('#mp3Numbered')).not.toBeNull();
 
-    const random = currentDialog().querySelector('#mp3Aleatorio');
+    const random = currentDialog().querySelector('#mp3Random');
     random.checked = false;
     random.dispatchEvent(new Event('change'));
     expect(settings.get('mp3').random).toBe(false);
-    expect(currentDialog().querySelector('#mp3Aleatorio').checked).toBe(false);
+    expect(currentDialog().querySelector('#mp3Random').checked).toBe(false);
   });
 
   test('guarda pausa, numeração, pausa de shadowing, prévia e presets, e fecha pelo botão', () => {
@@ -132,19 +132,19 @@ describe('fluxo de exportação MP3', () => {
       field.dispatchEvent(new Event('change'));
     };
 
-    change('#mp3Pausa', (field) => (field.value = field.options[field.options.length - 1].value));
+    change('#mp3Pause', (field) => (field.value = field.options[field.options.length - 1].value));
     expect(settings.get('mp3').pauseMs).toBe(
-      Number(currentDialog().querySelector('#mp3Pausa').value)
+      Number(currentDialog().querySelector('#mp3Pause').value)
     );
     expect(currentDialog().querySelector('#mp3Preset').value).toBe('personalizado');
 
-    change('#mp3Numerar', (field) => (field.checked = false));
+    change('#mp3Numbered', (field) => (field.checked = false));
     expect(settings.get('mp3').numbered).toBe(false);
-    change('#mp3PausaShadowing', (field) => (field.checked = true));
+    change('#mp3ShadowingPause', (field) => (field.checked = true));
     expect(settings.get('mp3').shadowingPause).toBe(true);
-    change('#mp3Previa', (field) => (field.checked = false));
+    change('#mp3Preview', (field) => (field.checked = false));
     expect(settings.get('mp3').playWhileGenerating).toBe(false);
-    change('#mp3Previa', (field) => (field.checked = true));
+    change('#mp3Preview', (field) => (field.checked = true));
     expect(settings.get('mp3').playWhileGenerating).toBe(true);
 
     change('#mp3Preset', (field) => (field.value = 'repeticao'));
@@ -157,7 +157,7 @@ describe('fluxo de exportação MP3', () => {
 
     const dialog = currentDialog();
     const close = vi.spyOn(dialog, 'close').mockImplementation(() => {});
-    dialog.querySelector('#mp3Fechar').click();
+    dialog.querySelector('#mp3Close').click();
     expect(close).toHaveBeenCalledOnce();
   });
 
@@ -170,15 +170,15 @@ describe('fluxo de exportação MP3', () => {
     });
 
     const dialog = currentDialog();
-    expect(dialog.querySelector('.dialogo__mensagem').textContent).toContain('MP3 ≈');
+    expect(dialog.querySelector('.dialog__message').textContent).toContain('MP3 ≈');
     const preset = dialog.querySelector('#mp3Preset');
     preset.value = 'shadowing';
     preset.dispatchEvent(new Event('change'));
 
-    expect(dialog.querySelector('#mp3Velocidade').value).toBe('0.85');
-    expect(dialog.querySelector('#mp3Repeticoes').value).toBe('1');
-    expect(dialog.querySelector('#mp3Pausa').value).toBe('2500');
-    expect(dialog.querySelector('#mp3PausaShadowing').checked).toBe(true);
+    expect(dialog.querySelector('#mp3Speed').value).toBe('0.85');
+    expect(dialog.querySelector('#mp3Repetitions').value).toBe('1');
+    expect(dialog.querySelector('#mp3Pause').value).toBe('2500');
+    expect(dialog.querySelector('#mp3ShadowingPause').checked).toBe(true);
     expect(settings.get('mp3')).toMatchObject({
       velocidade: 0.85,
       repeticoes: 1,
@@ -195,7 +195,7 @@ describe('fluxo de exportação MP3', () => {
       options.onProgress({ phase: 'motor', device: 'webgpu' });
       options.onProgress({ phase: 'gerando', atual: 1, total: 2 });
       options.onProgress({ phase: 'finalizando' });
-      currentDialog().querySelector('#mp3Barra').remove();
+      currentDialog().querySelector('#mp3Bar').remove();
       options.onProgress({ phase: 'carregando', progresso: 0.25 });
       options.onPassage(new Float32Array([0.1]), 24000, 300);
       return {
@@ -221,7 +221,7 @@ describe('fluxo de exportação MP3', () => {
     });
 
     const dialog = currentDialog();
-    dialog.querySelector('#mp3Gerar').click();
+    dialog.querySelector('#mp3Generate').click();
     await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledOnce());
 
     // O clique não pode chegar ao motor como "dispositivo": o Worker não clona um evento.
@@ -234,12 +234,12 @@ describe('fluxo de exportação MP3', () => {
     });
     expect(mocks.preview.adicionar).toHaveBeenCalledWith(expect.any(Float32Array), 24000, 300);
     expect(mocks.downloadFile).toHaveBeenCalledWith(blob, expect.stringMatching(/\.mp3$/));
-    expect(dialog.querySelector('#mp3Resultado audio')).not.toBeNull();
-    expect(dialog.querySelector('#mp3Motor').textContent).toContain('WebGPU');
-    expect(dialog.querySelector('#mp3Resultado details').textContent).toContain('síntese 2.0 s');
+    expect(dialog.querySelector('#mp3Result audio')).not.toBeNull();
+    expect(dialog.querySelector('#mp3Engine').textContent).toContain('WebGPU');
+    expect(dialog.querySelector('#mp3Result details').textContent).toContain('síntese 2.0 s');
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('Áudio MP3 gerado.');
 
-    dialog.querySelector('#mp3Resultado audio').dispatchEvent(new Event('play'));
+    dialog.querySelector('#mp3Result audio').dispatchEvent(new Event('play'));
     expect(mocks.preview.parar).toHaveBeenCalled();
     dialog.close();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mp3');
@@ -261,13 +261,13 @@ describe('fluxo de exportação MP3', () => {
     );
 
     const dialog = currentDialog();
-    dialog.querySelector('#mp3Gerar').click();
+    dialog.querySelector('#mp3Generate').click();
     await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledOnce());
     expect(generateFile).toHaveBeenCalledOnce();
     expect(mocks.downloadFile.mock.calls[0][1]).toBe(`${baseName}.mp3`);
-    expect(dialog.querySelector('#mp3Gerar').textContent).toBe('🎵 Gerar MP3');
+    expect(dialog.querySelector('#mp3Generate').textContent).toBe('🎵 Gerar MP3');
 
-    dialog.querySelector('#mp3Gerar').click();
+    dialog.querySelector('#mp3Generate').click();
     await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledTimes(2));
     expect(generateFile).toHaveBeenCalledOnce();
   });
@@ -295,7 +295,7 @@ describe('fluxo de exportação MP3', () => {
       { kit: { baseName: 'texto_reading', formato: 'EPUB', generateFile } }
     );
     const dialog = currentDialog();
-    dialog.querySelector('#mp3Gerar').click();
+    dialog.querySelector('#mp3Generate').click();
     await vi.waitFor(() => expect(generateFile).toHaveBeenCalledOnce());
     expect(dialog.querySelector('#mp3Status').textContent).toBe(
       'Traduzindo para o EPUB e preparando a voz…'
@@ -316,7 +316,7 @@ describe('fluxo de exportação MP3', () => {
       idioma: 'en-US',
       texto: 'A sentence.',
     });
-    currentDialog().querySelector('#mp3Gerar').click();
+    currentDialog().querySelector('#mp3Generate').click();
     await vi.waitFor(() => expect(mocks.toast.erro).toHaveBeenCalledWith(error.message));
     expect(logError).toHaveBeenCalledWith(error);
 
@@ -330,17 +330,17 @@ describe('fluxo de exportação MP3', () => {
           });
         })
     );
-    currentDialog().querySelector('#mp3Gerar').click();
+    currentDialog().querySelector('#mp3Generate').click();
     await vi.waitFor(() => expect(signalValue).toBeInstanceOf(AbortSignal));
-    currentDialog().querySelector('#mp3Gerar').click();
+    currentDialog().querySelector('#mp3Generate').click();
     await vi.waitFor(() =>
-      expect(currentDialog().querySelector('#mp3Gerar').textContent).toBe('🎵 Gerar MP3')
+      expect(currentDialog().querySelector('#mp3Generate').textContent).toBe('🎵 Gerar MP3')
     );
     expect(signalValue.aborted).toBe(true);
     expect(mocks.toast.erro).toHaveBeenCalledOnce();
 
     mocks.generateMp3.mockRejectedValueOnce({});
-    currentDialog().querySelector('#mp3Gerar').click();
+    currentDialog().querySelector('#mp3Generate').click();
     await vi.waitFor(() =>
       expect(mocks.toast.erro).toHaveBeenCalledWith('Não foi possível gerar o áudio.')
     );
@@ -367,19 +367,19 @@ describe('fluxo de exportação MP3', () => {
     });
 
     const dialog = currentDialog();
-    const firstVoice = dialog.querySelector('#mp3Voz');
+    const firstVoice = dialog.querySelector('#mp3Voice');
     firstVoice.value = 'af_bella';
     firstVoice.dispatchEvent(new Event('change'));
-    const secondVoice = dialog.querySelector('#mp3Voz2');
+    const secondVoice = dialog.querySelector('#mp3Voice2');
     secondVoice.value = 'am_puck';
     secondVoice.dispatchEvent(new Event('change'));
-    dialog.querySelector('#mp3Gerar').click();
-    await vi.waitFor(() => expect(dialog.querySelector('#mp3TentarWasm')).not.toBeNull());
+    dialog.querySelector('#mp3Generate').click();
+    await vi.waitFor(() => expect(dialog.querySelector('#mp3TryWasm')).not.toBeNull());
 
     expect(mocks.generateMp3).toHaveBeenCalledOnce();
     expect(mocks.createEngine).toHaveBeenCalledTimes(1);
 
-    dialog.querySelector('#mp3TentarWasm').click();
+    dialog.querySelector('#mp3TryWasm').click();
     await vi.waitFor(() => expect(mocks.downloadFile).toHaveBeenCalledOnce());
 
     expect(mocks.createEngine).toHaveBeenLastCalledWith({ device: 'wasm' });

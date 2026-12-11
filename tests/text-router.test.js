@@ -22,15 +22,15 @@ describe('Ler e ouvir um texto', () => {
   test('editor mostra estatísticas e não persiste o rascunho', () => {
     const screen = new TextScreen();
     mountScreen(screen, root);
-    const area = root.querySelector('#textoConteudo');
+    const area = root.querySelector('#textContent');
     area.value = 'Olá mundo. Tudo bem?';
     area.dispatchEvent(new Event('input'));
-    expect(root.querySelector('#textoEstatisticas').textContent).toContain('4 palavras · 2 frases');
+    expect(root.querySelector('#textStats').textContent).toContain('4 palavras · 2 frases');
     expect(localStorage.getItem('ap_rascunho_texto')).toBeNull();
 
     const newOne = new TextScreen();
     mountScreen(newOne, root);
-    expect(root.querySelector('#textoConteudo').value).toBe('');
+    expect(root.querySelector('#textContent').value).toBe('');
     screen.unmount();
     newOne.unmount();
   });
@@ -38,9 +38,9 @@ describe('Ler e ouvir um texto', () => {
   test('não abre o modo ouvir sem texto', () => {
     const screen = new TextScreen();
     mountScreen(screen, root);
-    root.querySelector('#abaEditar').click();
-    root.querySelector('#abaOuvir').click();
-    expect(root.querySelector('#leitorTexto')).toBeNull();
+    root.querySelector('#tabEdit').click();
+    root.querySelector('#tabListen').click();
+    expect(root.querySelector('#readerText')).toBeNull();
     screen.unmount();
   });
 
@@ -53,19 +53,19 @@ describe('Ler e ouvir um texto', () => {
     });
     const screen = new TextScreen({ material });
     mountScreen(screen, root);
-    const passages = root.querySelectorAll('[data-trecho]');
+    const passages = root.querySelectorAll('[data-passage]');
     expect([...passages].map((t) => t.textContent)).toEqual(['One.', 'Two!', 'Three?']);
-    expect(root.querySelector('#leitorTexto').textContent).toBe('One. Two!\nThree?');
-    expect(root.querySelector('#leitorPosicao').textContent).toBe('Frase 1 de 3');
+    expect(root.querySelector('#readerText').textContent).toBe('One. Two!\nThree?');
+    expect(root.querySelector('#readerPosition').textContent).toBe('Frase 1 de 3');
 
-    root.querySelector('#btnFraseProxima').click();
-    expect(root.querySelector('#leitorPosicao').textContent).toBe('Frase 2 de 3');
-    root.querySelector('#abaOuvir').click();
-    root.querySelector('#abaEditar').click();
-    expect(root.querySelector('#textoConteudo').value).toBe('One. Two!\nThree?');
-    root.querySelector('#abaEditar').click();
-    root.querySelector('#abaOuvir').click();
-    expect(root.querySelector('#leitorTexto')).not.toBeNull();
+    root.querySelector('#btnSentenceNext').click();
+    expect(root.querySelector('#readerPosition').textContent).toBe('Frase 2 de 3');
+    root.querySelector('#tabListen').click();
+    root.querySelector('#tabEdit').click();
+    expect(root.querySelector('#textContent').value).toBe('One. Two!\nThree?');
+    root.querySelector('#tabEdit').click();
+    root.querySelector('#tabListen').click();
+    expect(root.querySelector('#readerText')).not.toBeNull();
     screen.unmount();
   });
 
@@ -74,17 +74,17 @@ describe('Ler e ouvir um texto', () => {
     setNavigator(navigate);
     const screen = new TextScreen();
     mountScreen(screen, root);
-    const area = root.querySelector('#textoConteudo');
+    const area = root.querySelector('#textContent');
     area.value = 'The cat and the dog.';
     area.dispatchEvent(new Event('input'));
-    root.querySelector('#btnEstudarPalavras').click();
+    root.querySelector('#btnStudyWords').click();
     expect(navigate).toHaveBeenCalledWith(
       'palavras',
       expect.objectContaining({ itens: ['cat', 'dog'] })
     );
     area.value = 'Good morning. See you soon.';
     area.dispatchEvent(new Event('input'));
-    root.querySelector('#btnEstudarFrases').click();
+    root.querySelector('#btnStudySentences').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'frases',
       expect.objectContaining({ itens: ['Good morning', 'See you soon'] })
@@ -96,22 +96,22 @@ describe('Ler e ouvir um texto', () => {
     const screen = new TextScreen();
     mountScreen(screen, root);
     const file = new File(['A short lesson.'], 'lesson.md', { type: 'text/markdown' });
-    const input = root.querySelector('#textoArquivo');
+    const input = root.querySelector('#textFileName');
     input.dispatchEvent(new Event('change'));
-    expect(root.querySelector('#textoConteudo').value).toBe('');
+    expect(root.querySelector('#textContent').value).toBe('');
     Object.defineProperty(input, 'files', { configurable: true, value: [file] });
     input.dispatchEvent(new Event('change'));
 
     await vi.waitFor(() =>
-      expect(root.querySelector('#textoConteudo').value).toBe('A short lesson.')
+      expect(root.querySelector('#textContent').value).toBe('A short lesson.')
     );
-    expect(root.querySelector('#textoTitulo').value).toBe('lesson');
-    expect(root.querySelector('#textoEstatisticas').textContent).toContain('3 palavras');
+    expect(root.querySelector('#textTitle').value).toBe('lesson');
+    expect(root.querySelector('#textStats').textContent).toContain('3 palavras');
 
-    root.querySelector('#btnLimpar').click();
-    expect(root.querySelector('#textoConteudo').value).toBe('');
-    expect(root.querySelector('#textoTitulo').value).toBe('');
-    expect(root.querySelector('#textoEstatisticas').textContent).toBe('');
+    root.querySelector('#btnClear').click();
+    expect(root.querySelector('#textContent').value).toBe('');
+    expect(root.querySelector('#textTitle').value).toBe('');
+    expect(root.querySelector('#textStats').textContent).toBe('');
     screen.unmount();
   });
 
@@ -123,15 +123,15 @@ describe('Ler e ouvir um texto', () => {
       'lesson.vtt',
       { type: 'text/vtt' }
     );
-    const input = root.querySelector('#textoArquivo');
+    const input = root.querySelector('#textFileName');
     Object.defineProperty(input, 'files', { configurable: true, value: [file] });
     input.dispatchEvent(new Event('change'));
 
     await vi.waitFor(() =>
-      expect(root.querySelector('#textoConteudo').value).toBe('A useful sentence.')
+      expect(root.querySelector('#textContent').value).toBe('A useful sentence.')
     );
-    expect(root.querySelector('#textoTitulo').value).toBe('lesson');
-    expect(root.querySelector('#textoEstatisticas').textContent).toContain('3 palavras');
+    expect(root.querySelector('#textTitle').value).toBe('lesson');
+    expect(root.querySelector('#textStats').textContent).toContain('3 palavras');
     screen.unmount();
   });
 
@@ -148,13 +148,13 @@ describe('Ler e ouvir um texto', () => {
       vi.spyOn(screen.reader, name).mockImplementation(() => {})
     );
 
-    root.querySelector('#leitorTexto').click();
-    root.querySelector('#btnTocar').click();
-    root.querySelector('#btnInicio').click();
-    root.querySelector('#btnFraseAnterior').click();
-    root.querySelector('#btnFraseProxima').click();
-    root.querySelector('#btnParar').click();
-    root.querySelector('[data-trecho="1"]').click();
+    root.querySelector('#readerText').click();
+    root.querySelector('#btnPlay').click();
+    root.querySelector('#btnHome').click();
+    root.querySelector('#btnSentencePrevious').click();
+    root.querySelector('#btnSentenceNext').click();
+    root.querySelector('#btnStop').click();
+    root.querySelector('[data-passage="1"]').click();
     expect(actions.map((action) => action.mock.calls.length)).toEqual([1, 1, 1, 1, 1, 1]);
 
     const key = (key, target = document, options = {}) =>
@@ -163,8 +163,8 @@ describe('Ler e ouvir um texto', () => {
     key('ArrowLeft');
     key(' ');
     key('Escape');
-    key('ArrowRight', root.querySelector('#leitorIdioma'));
-    key('ArrowRight', root.querySelector('#btnTocar'));
+    key('ArrowRight', root.querySelector('#readerLanguage'));
+    key('ArrowRight', root.querySelector('#btnPlay'));
     key('ArrowRight', document, { altKey: true });
 
     expect(actions.map((action) => action.mock.calls.length)).toEqual([2, 1, 2, 2, 2, 1]);
@@ -178,23 +178,23 @@ describe('Ler e ouvir um texto', () => {
     mountScreen(screen, root);
 
     const shadowingToggle = root.querySelector('#leitorShadowing');
-    const revealButton = root.querySelector('#btnRevelarTexto');
-    const text = root.querySelector('#leitorTexto');
+    const revealButton = root.querySelector('#btnRevealText');
+    const text = root.querySelector('#readerText');
     expect(revealButton.hidden).toBe(true);
 
     shadowingToggle.checked = true;
     shadowingToggle.dispatchEvent(new Event('change'));
     expect(screen.reader.shadowingPause).toBe(true);
-    expect(text.classList.contains('leitor__texto--oculto')).toBe(true);
+    expect(text.classList.contains('reader__text--hidden')).toBe(true);
     expect(revealButton.hidden).toBe(false);
 
     revealButton.click();
-    expect(text.classList.contains('leitor__texto--oculto')).toBe(false);
+    expect(text.classList.contains('reader__text--hidden')).toBe(false);
     expect(revealButton.textContent).toBe('Ocultar texto');
 
-    root.querySelector('#leitorTexto').scrollTo = vi.fn();
+    root.querySelector('#readerText').scrollTo = vi.fn();
     screen.onReaderChange({ state: READER_STATES.PLAYING, indice: 1, total: 2 });
-    expect(text.classList.contains('leitor__texto--oculto')).toBe(true);
+    expect(text.classList.contains('reader__text--hidden')).toBe(true);
     expect(revealButton.textContent).toBe('Mostrar texto');
     screen.unmount();
   });
@@ -207,18 +207,18 @@ describe('Ler e ouvir um texto', () => {
     const screen = new TextScreen();
     mountScreen(screen, root);
 
-    root.querySelector('#btnExportarTexto').click();
-    root.querySelector('#btnExportarMp3').click();
+    root.querySelector('#btnExportText').click();
+    root.querySelector('#btnExportMp3').click();
     root.querySelector('#btnKit').click();
     expect(notice).toHaveBeenCalledTimes(3);
 
-    const area = root.querySelector('#textoConteudo');
+    const area = root.querySelector('#textContent');
     area.value = 'the and';
     area.dispatchEvent(new Event('input'));
-    root.querySelector('#btnEstudarPalavras').click();
+    root.querySelector('#btnStudyWords').click();
     area.value = '... !!!';
     area.dispatchEvent(new Event('input'));
-    root.querySelector('#btnEstudarFrases').click();
+    root.querySelector('#btnStudySentences').click();
     expect(notice).toHaveBeenCalledWith('Nenhuma palavra encontrada no texto.');
     expect(notice).toHaveBeenCalledWith('Nenhuma frase encontrada no texto.');
 
@@ -246,27 +246,27 @@ describe('Ler e ouvir um texto', () => {
     });
     const screen = new TextScreen({ material });
     mountScreen(screen, root);
-    const spans = root.querySelectorAll('.leitor__trecho');
+    const spans = root.querySelectorAll('.reader__passage');
     const selection = window.getSelection();
 
     vi.spyOn(window, 'getSelection').mockReturnValue(null);
     screen.updateVocabularySelection();
     screen.captureSelectedWord();
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(true);
     window.getSelection.mockRestore();
 
     selection.removeAllRanges();
     document.dispatchEvent(new Event('selectionchange'));
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(true);
 
     selection.removeAllRanges();
-    const textOutsideReader = root.querySelector('.criar__titulo').firstChild;
+    const textOutsideReader = root.querySelector('.create__title').firstChild;
     const outsideRange = document.createRange();
     outsideRange.setStart(textOutsideReader, 0);
     outsideRange.setEnd(textOutsideReader, textOutsideReader.textContent.length);
     selection.addRange(outsideRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(true);
 
     selection.removeAllRanges();
     const punctuationRange = document.createRange();
@@ -274,7 +274,7 @@ describe('Ler e ouvir um texto', () => {
     punctuationRange.setEnd(spans[0].firstChild, spans[0].textContent.length);
     selection.addRange(punctuationRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(true);
 
     selection.removeAllRanges();
     const betweenSentencesRange = document.createRange();
@@ -282,7 +282,7 @@ describe('Ler e ouvir um texto', () => {
     betweenSentencesRange.setEnd(spans[1].firstChild, spans[1].textContent.length);
     selection.addRange(betweenSentencesRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(true);
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(true);
 
     selection.removeAllRanges();
     const elementRange = document.createRange();
@@ -290,8 +290,8 @@ describe('Ler e ouvir um texto', () => {
     elementRange.setEnd(spans[0], 1);
     selection.addRange(elementRange);
     document.dispatchEvent(new Event('selectionchange'));
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(false);
-    root.querySelector('#btnCapturarPalavra').click();
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(false);
+    root.querySelector('#btnCaptureWord').click();
     expect(screen.palavrasCapturadas).toEqual(['Hello!']);
 
     selection.removeAllRanges();
@@ -301,11 +301,11 @@ describe('Ler e ouvir um texto', () => {
     repeatedRange.setEnd(highlightedTerm, highlightedTerm.textContent.length);
     selection.addRange(repeatedRange);
     document.dispatchEvent(new Event('selectionchange'));
-    root.querySelector('#btnCapturarPalavra').click();
+    root.querySelector('#btnCaptureWord').click();
     expect(screen.palavrasCapturadas).toEqual(['Hello!']);
-    expect(root.querySelector('#vocabCapturaStatus').textContent).toContain('já foi capturada');
+    expect(root.querySelector('#vocabCaptureStatus').textContent).toContain('já foi capturada');
 
-    const links = [...root.querySelectorAll('.captura-vocabulario__item a')];
+    const links = [...root.querySelectorAll('.vocabulary-capture__item a')];
     expect(links.map((link) => link.textContent.trim())).toEqual(['Dicionário', 'YouGlish']);
     expect(
       links.every((link) => link.target === '_blank' && link.rel === 'noopener noreferrer')
@@ -313,20 +313,20 @@ describe('Ler e ouvir um texto', () => {
 
     const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);
     root.querySelector('[data-cloze="0"]').click();
-    expect(root.querySelector('#clozePratica').hidden).toBe(false);
-    expect(root.querySelector('#clozeFrase').textContent).toBe('＿＿＿');
-    expect(document.activeElement).toBe(root.querySelector('#clozeResposta'));
-    root.querySelector('#clozeOuvir').click();
+    expect(root.querySelector('#clozePractice').hidden).toBe(false);
+    expect(root.querySelector('#clozeSentence').textContent).toBe('＿＿＿');
+    expect(document.activeElement).toBe(root.querySelector('#clozeAnswer'));
+    root.querySelector('#clozeListen').click();
     await vi.waitFor(() => expect(speak).toHaveBeenCalledWith('Hello!', { idioma: 'en-US' }));
-    root.querySelector('#clozeResposta').value = 'hello!';
-    root.querySelector('#clozeVerificar').click();
+    root.querySelector('#clozeAnswer').value = 'hello!';
+    root.querySelector('#clozeCheck').click();
     expect(root.querySelector('#clozeFeedback').textContent).toBe('Correto!');
-    root.querySelector('#clozeRevelar').click();
+    root.querySelector('#clozeReveal').click();
     expect(root.querySelector('#clozeFeedback').textContent).toBe('Resposta: Hello!');
 
     screen.changeMode('editar');
     screen.changeMode('ouvir');
-    expect(root.querySelector('#btnEstudarCapturadas').hidden).toBe(false);
+    expect(root.querySelector('#btnStudyCaptured').hidden).toBe(false);
     screen.unmount();
   });
 
@@ -339,23 +339,23 @@ describe('Ler e ouvir um texto', () => {
     });
     const screen = new TextScreen({ material });
     mountScreen(screen, root);
-    root.querySelector('#leitorTexto').scrollTo = vi.fn();
+    root.querySelector('#readerText').scrollTo = vi.fn();
 
     screen.onReaderChange({ state: READER_STATES.PLAYING, indice: 1, total: 2 });
-    expect(root.querySelector('#btnTocar').getAttribute('aria-label')).toBe('Pausar');
-    expect(root.querySelector('#leitorBarra').style.width).toBe('50%');
-    expect(root.querySelector('#leitorPosicao').textContent).toBe('Frase 2 de 2');
+    expect(root.querySelector('#btnPlay').getAttribute('aria-label')).toBe('Pausar');
+    expect(root.querySelector('#readerBar').style.width).toBe('50%');
+    expect(root.querySelector('#readerPosition').textContent).toBe('Frase 2 de 2');
 
     screen.onReaderChange({ state: READER_STATES.PAUSED, indice: 0, total: 2 });
-    expect(root.querySelector('#leitorEstado').textContent).toBe('Pausado');
+    expect(root.querySelector('#readerState').textContent).toBe('Pausado');
     screen.onReaderChange({ state: READER_STATES.FINISHED, indice: 1, total: 2 });
-    expect(root.querySelector('#leitorBarra').style.width).toBe('100%');
+    expect(root.querySelector('#readerBar').style.width).toBe('100%');
     screen.onReaderChange({ state: READER_STATES.ERROR, indice: 0, total: 0 });
-    expect(root.querySelector('#leitorBarra').style.width).toBe('0px');
+    expect(root.querySelector('#readerBar').style.width).toBe('0px');
     expect(error).toHaveBeenCalledOnce();
     screen.onReaderChange({ state: READER_STATES.STOPPED, indice: 0, total: 0 });
     expect(
-      root.querySelector('[data-trecho="0"]').classList.contains('leitor__trecho--atual')
+      root.querySelector('[data-passage="0"]').classList.contains('reader__passage--current')
     ).toBe(false);
     screen.unmount();
   });
@@ -377,7 +377,7 @@ describe('Ler e ouvir um texto', () => {
     const screen = new TextScreen({ material });
     mountScreen(screen, root);
 
-    expect(root.querySelector('.cartao__nota a').href).toBe('https://example.com/article');
+    expect(root.querySelector('.card__note a').href).toBe('https://example.com/article');
     expect(screen.savedTranslation).toEqual({
       texto: 'A short article.',
       traducao: 'Um artigo curto.',
@@ -388,16 +388,16 @@ describe('Ler e ouvir um texto', () => {
   test('abre as opções de MP3 e kit quando existe texto para exportar', () => {
     const screen = new TextScreen();
     mountScreen(screen, root);
-    const area = root.querySelector('#textoConteudo');
+    const area = root.querySelector('#textContent');
     area.value = 'A sentence to read.';
     area.dispatchEvent(new Event('input'));
 
-    root.querySelector('#btnExportarMp3').click();
-    expect(document.querySelector('dialog #mp3Gerar')).not.toBeNull();
+    root.querySelector('#btnExportMp3').click();
+    expect(document.querySelector('dialog #mp3Generate')).not.toBeNull();
     document.querySelector('dialog').remove();
 
     root.querySelector('#btnKit').click();
-    expect(document.querySelector('dialog #mp3Gerar').textContent).toContain('Gerar kit');
+    expect(document.querySelector('dialog #mp3Generate').textContent).toContain('Gerar kit');
     screen.unmount();
   });
 });

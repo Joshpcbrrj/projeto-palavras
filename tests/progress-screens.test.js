@@ -63,7 +63,7 @@ async function downloadedFile() {
 }
 
 function chooseFile(content) {
-  const input = root.querySelector('#arquivoProgresso');
+  const input = root.querySelector('#progressFile');
   Object.defineProperty(input, 'files', {
     configurable: true,
     value: [new File([content], 'progresso.json', { type: 'application/json' })],
@@ -74,8 +74,8 @@ function chooseFile(content) {
 describe('abrir progresso na tela inicial', () => {
   test('o botão abre o seletor de arquivo', () => {
     mountScreen(new MenuScreen(), root);
-    const click = vi.spyOn(root.querySelector('#arquivoProgresso'), 'click');
-    root.querySelector('#btnAbrirProgresso').click();
+    const click = vi.spyOn(root.querySelector('#progressFile'), 'click');
+    root.querySelector('#btnOpenProgress').click();
     expect(click).toHaveBeenCalled();
   });
 
@@ -103,7 +103,7 @@ describe('abrir progresso na tela inicial', () => {
   test('falha de leitura sem mensagem: aviso genérico', async () => {
     const error = vi.spyOn(toast, 'erro').mockImplementation(() => {});
     mountScreen(new MenuScreen(), root);
-    const input = root.querySelector('#arquivoProgresso');
+    const input = root.querySelector('#progressFile');
     const file = { name: 'p.json', size: 10, text: () => Promise.reject(new Error('')) };
     Object.defineProperty(input, 'files', { configurable: true, value: [file] });
     input.dispatchEvent(new Event('change'));
@@ -114,7 +114,7 @@ describe('abrir progresso na tela inicial', () => {
 
   test('sem arquivo escolhido, nada acontece', () => {
     mountScreen(new MenuScreen(), root);
-    const input = root.querySelector('#arquivoProgresso');
+    const input = root.querySelector('#progressFile');
     Object.defineProperty(input, 'files', { configurable: true, value: [] });
     input.dispatchEvent(new Event('change'));
     expect(navigations).toHaveLength(0);
@@ -149,19 +149,19 @@ describe('progresso nas telas de estudo', () => {
       resumeState: saved.sessao,
     });
     mountScreen(screen, root);
-    const resume = root.querySelector('#btnRetomar');
+    const resume = root.querySelector('#btnResume');
     expect(resume.textContent.replace(/\s+/g, ' ').trim()).toBe(
       '▶ Continuar de onde parou (2 de 3)'
     );
     resume.click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(root.querySelector('#flashcardTexto').textContent).toBe('Good morning.');
-    expect(root.querySelector('#estudoContador').textContent).toBe('Frase 2 de 3');
+    expect(root.querySelector('#flashcardText').textContent).toBe('Good morning.');
+    expect(root.querySelector('#studyCounter').textContent).toBe('Frase 2 de 3');
     expect(screen.canLeave()).toBe(mocks.confirmLeave.mock.results[0]?.value);
     expect(mocks.confirmLeave).toHaveBeenCalledTimes(1);
 
-    root.querySelector('#btnEncerrar').click();
-    root.querySelector('#btnSalvarProgresso').click();
+    root.querySelector('#btnEnd').click();
+    root.querySelector('#btnSaveProgress').click();
     const { nome: name, progresso: progress } = await downloadedFile();
     expect(name).toMatch(/^progresso_viagem_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}\.json$/);
     expect(progress.material.itens).toEqual(sentencesData.itens);
@@ -194,10 +194,10 @@ describe('progresso nas telas de estudo', () => {
       resumeState: saved.sessao,
     });
     mountScreen(screen, root);
-    root.querySelector('#btnRetomar').click();
+    root.querySelector('#btnResume').click();
     await vi.advanceTimersByTimeAsync(0);
-    root.querySelector('#btnEncerrar').click();
-    root.querySelector('#btnSalvarProgresso').click();
+    root.querySelector('#btnEnd').click();
+    root.querySelector('#btnSaveProgress').click();
     const { progresso: progress } = await downloadedFile();
     expect(progress.sessao.marcacoesEscuta).toEqual([{ indice: 0, marcacao: 'revisar' }]);
     screen.unmount();
@@ -214,7 +214,7 @@ describe('progresso nas telas de estudo', () => {
       resumeState: saved.sessao,
     });
     mountScreen(screen, root);
-    expect(root.querySelector('#btnRetomar')).toBeNull();
+    expect(root.querySelector('#btnResume')).toBeNull();
     screen.unmount();
   });
 
@@ -228,10 +228,10 @@ describe('progresso nas telas de estudo', () => {
     });
     const screen = new TextScreen({ material: saved.material, resumeState: saved.sessao });
     mountScreen(screen, root);
-    expect(root.querySelector('#leitorPosicao').textContent).toBe('Frase 3 de 3');
-    expect(root.querySelector('#btnEstudarCapturadas').textContent).toContain('(1)');
+    expect(root.querySelector('#readerPosition').textContent).toBe('Frase 3 de 3');
+    expect(root.querySelector('#btnStudyCaptured').textContent).toContain('(1)');
 
-    root.querySelector('#btnSalvarProgresso').click();
+    root.querySelector('#btnSaveProgress').click();
     const { progresso: progress } = await downloadedFile();
     expect(progress.material.texto).toBe(textData.texto);
     expect(progress.sessao).toEqual(saved.sessao);
@@ -246,7 +246,7 @@ describe('progresso nas telas de estudo', () => {
     screen.changeMode('editar');
     screen.palavrasCapturadas = ['surprised'];
     screen.capturedContexts = [];
-    root.querySelector('#btnSalvarProgresso').click();
+    root.querySelector('#btnSaveProgress').click();
     const { progresso: progress } = await downloadedFile();
     expect(progress.sessao.trechoAtual).toBeUndefined();
     expect(progress.sessao.palavrasCapturadas).toEqual([{ palavra: 'surprised', contexto: '' }]);
@@ -260,7 +260,7 @@ describe('progresso nas telas de estudo', () => {
     const notice = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
     const screen = new TextScreen();
     mountScreen(screen, root);
-    root.querySelector('#btnSalvarProgresso').click();
+    root.querySelector('#btnSaveProgress').click();
     expect(notice).toHaveBeenCalled();
     expect(mocks.downloadFile).not.toHaveBeenCalled();
     screen.unmount();
@@ -276,7 +276,7 @@ describe('progresso nas telas de estudo', () => {
     const screen = new TextScreen({ material: saved.material });
     mountScreen(screen, root);
     screen.setPendingChanges(true);
-    root.querySelector('#btnSalvarProgresso').click();
+    root.querySelector('#btnSaveProgress').click();
     expect(error).toHaveBeenCalledWith(expect.stringContaining('sem espaço'));
     expect(screen.pendingChanges).toBe(true);
     screen.unmount();

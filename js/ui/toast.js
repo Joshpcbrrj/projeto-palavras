@@ -29,14 +29,14 @@ export function toast(message, type = 'info', duration = 3500) {
   item.className = `toast toast--${type}`;
   render(
     item,
-    html`<span class="toast__icone" aria-hidden="true">${ICONS[type] || 'i'}</span
+    html`<span class="toast__icon" aria-hidden="true">${ICONS[type] || 'i'}</span
       ><span>${message}</span>`
   );
   getContainer().appendChild(item);
-  requestAnimationFrame(() => item.classList.add('toast--visivel'));
+  requestAnimationFrame(() => item.classList.add('toast--visible'));
 
   const remove = () => {
-    item.classList.remove('toast--visivel');
+    item.classList.remove('toast--visible');
     setTimeout(() => item.remove(), 250);
   };
   setTimeout(remove, type === 'erro' ? Math.max(duration, 6000) : duration);

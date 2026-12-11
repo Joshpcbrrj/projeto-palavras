@@ -16,10 +16,10 @@ test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page 
   await studyWords(page);
   await endStudy(page);
 
-  await page.click('#btnCriarCaderno');
+  await page.click('#btnCreateNotebook');
   let dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Criar Caderno' })).toBeVisible();
-  await dialog.locator('#cadernoTitulo').fill(TITLE);
+  await dialog.locator('#notebookTitle').fill(TITLE);
   await checkAccessibility(page, 'Criar Caderno');
   await dialog.getByRole('button', { name: 'Criar Caderno' }).click();
 
@@ -35,8 +35,8 @@ test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page 
   await dialog.getByRole('button', { name: 'Fechar' }).click();
 
   await open(page, 'revisar');
-  await uploadFile(page, '#entradaArquivos', original);
-  const openEntry = page.locator('li.material--caderno').filter({ hasText: TITLE });
+  await uploadFile(page, '#filesInput', original);
+  const openEntry = page.locator('li.material--notebook').filter({ hasText: TITLE });
   await expect(openEntry).toContainText('1 lição · Versão 1');
   await checkAccessibility(page, 'Caderno aberto');
 
@@ -44,7 +44,7 @@ test('cria um Caderno, edita uma lição e baixa a versão nova', async ({ page 
   await openEntry.getByRole('button', { name: /Editar/ }).click();
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Editar lição' })).toBeVisible();
-  await expect(dialog.locator('li.licao-item')).toHaveCount(WORDS.length);
+  await expect(dialog.locator('li.lesson-item')).toHaveCount(WORDS.length);
   await dialog.locator('textarea').fill('bread');
   await checkAccessibility(page, 'Editar lição');
   await dialog.getByRole('button', { name: 'Salvar edição' }).click();

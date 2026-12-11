@@ -19,7 +19,7 @@ function start() {
   clearLegacyStorage();
   initTheme();
   initUiLanguage();
-  const version = document.getElementById('versaoApp');
+  const version = document.getElementById('appVersion');
   if (version) version.textContent = `v${APP.versao}`;
 
   const root = document.getElementById('app');
@@ -41,8 +41,8 @@ function start() {
     onNavigate: (route) => {
       currentRoute = route;
       updateTitle(route);
-      document.querySelectorAll('.nav-mobile [data-rota]').forEach((link) => {
-        const active = link.dataset.rota === route;
+      document.querySelectorAll('.nav-mobile [data-route]').forEach((link) => {
+        const active = link.dataset.route === route;
         if (active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
@@ -59,16 +59,16 @@ function start() {
   bindSupport();
   router.iniciar();
   // Avisa o script do index.html que o app abriu (senão ele oferece "Atualizar o app").
-  document.documentElement.dataset.appPronto = '1';
+  document.documentElement.dataset.appReady = '1';
   registerServiceWorker();
 }
 
 /** Bloco "Apoie o projeto": copia o endereço de Bitcoin para a área de transferência. */
 function bindSupport() {
-  const button = document.getElementById('btnCopiarBitcoin');
+  const button = document.getElementById('btnCopyBitcoin');
   button?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(button.dataset.endereco);
+      await navigator.clipboard.writeText(button.dataset.address);
       toast.sucesso(translate('Endereço copiado.'));
     } catch {
       toast.erro(translate('Não foi possível copiar. Selecione o endereço e copie manualmente.'));

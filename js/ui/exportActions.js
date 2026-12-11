@@ -17,23 +17,23 @@ const inPortuguese = (language) => String(language || '').startsWith('pt');
 /** As opções de exportação, na mesma ordem em todas as telas. */
 export function exportButtons(pdfId) {
   return html`
-    <div class="acoes acoes--exportacao" role="group" aria-label="Opções de exportação">
-      <button type="button" class="btn btn--primario" id="btnKit">
+    <div class="actions actions--export" role="group" aria-label="Opções de exportação">
+      <button type="button" class="btn btn--primary" id="btnKit">
         📦 Exportar kit (PDF + MP3)
       </button>
-      <button type="button" class="btn btn--secundario" id="${pdfId}">
+      <button type="button" class="btn btn--secondary" id="${pdfId}">
         📄 Exportar apenas PDF
       </button>
-      <button type="button" class="btn btn--secundario" id="btnKitEpub">
+      <button type="button" class="btn btn--secondary" id="btnKitEpub">
         📦 Exportar kit (EPUB + MP3)
       </button>
-      <button type="button" class="btn btn--secundario" id="btnExportarEpub">
+      <button type="button" class="btn btn--secondary" id="btnExportEpub">
         📚 Exportar EPUB
       </button>
-      <button type="button" class="btn btn--secundario" id="btnExportarMp3">
+      <button type="button" class="btn btn--secondary" id="btnExportMp3">
         🎵 Exportar apenas áudio MP3
       </button>
-      <button type="button" class="btn btn--secundario" id="btnSalvarProgresso">
+      <button type="button" class="btn btn--secondary" id="btnSaveProgress">
         💾 Salvar progresso (JSON)
       </button>
     </div>
@@ -42,9 +42,9 @@ export function exportButtons(pdfId) {
 
 /** Opção "Incluir tradução no final" (oculta para material em português). */
 export function translationToggle(language) {
-  return html`<div class="area-traducao" ${inPortuguese(language) ? html`hidden` : ''}>
+  return html`<div class="translation-area" ${inPortuguese(language) ? html`hidden` : ''}>
     ${toggle({
-      id: 'incluirTraducao',
+      id: 'includeTranslation',
       label: 'Incluir a tradução no final do PDF',
       help: 'Uma página extra com o texto traduzido para o português. Depende do tradutor nativo estar disponível neste navegador.',
       marked: settings.get('incluirTraducao'),
@@ -54,14 +54,14 @@ export function translationToggle(language) {
 
 /** Salva a preferência quando a opção muda. */
 export function bindTranslationToggle(root) {
-  root.querySelector('#incluirTraducao')?.addEventListener('change', (e) => {
+  root.querySelector('#includeTranslation')?.addEventListener('change', (e) => {
     settings.set('incluirTraducao', e.target.checked);
   });
 }
 
 /** Mostra ou oculta a opção quando o idioma do material muda. */
 export function updateTranslationToggle(root, language) {
-  const area = root.querySelector('.area-traducao');
+  const area = root.querySelector('.translation-area');
   if (area) area.hidden = inPortuguese(language);
 }
 
@@ -81,7 +81,7 @@ export async function exportPdfFromButton(button, data, options = {}) {
   const label = button.innerHTML;
   button.disabled = true;
   const show = (step) =>
-    render(button, html`<span class="carregando" aria-hidden="true"></span> ${step}`);
+    render(button, html`<span class="loading" aria-hidden="true"></span> ${step}`);
   show('Gerando PDF…');
   try {
     const result = await exportMaterialPdf(data, { ...options, onStep: show });
@@ -108,7 +108,7 @@ export async function exportEpubFromButton(button, data, options = {}) {
   const label = button.innerHTML;
   button.disabled = true;
   const show = (step) =>
-    render(button, html`<span class="carregando" aria-hidden="true"></span> ${step}`);
+    render(button, html`<span class="loading" aria-hidden="true"></span> ${step}`);
   show('Gerando EPUB…');
   try {
     const result = await exportMaterialEpub(data, { ...options, onStep: show });

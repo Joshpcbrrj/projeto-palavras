@@ -8,7 +8,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'sha256-Dq/S6B8wDQbL+JSUURqCeX4lplQddlzvqpFKAQBgnTc=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-tgOWmgcEfY6vL2Qx/9Xkmxl3qp13x06eYRdTlxx+N2w=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Aprendendo Palavras</title>
@@ -33,21 +33,21 @@
         document.documentElement.dataset.theme = tema;
         // O Windows não tem emojis de bandeira; usa a fonte de bandeiras embutida.
         if (/Windows/.test(navigator.userAgent)) {
-          document.documentElement.classList.add('bandeiras-polyfill');
+          document.documentElement.classList.add('flags-polyfill');
         }
         // Se o app não abrir em alguns segundos (ex.: arquivos antigos no cache do modo
         // offline), mostra um aviso com um botão que limpa esse cache e recarrega.
         setTimeout(function () {
           var app = document.getElementById('app');
-          if (!app || document.documentElement.dataset.appPronto) return;
+          if (!app || document.documentElement.dataset.appReady) return;
           app.innerHTML =
-            '<div class="cartao" style="text-align:center">' +
-            '<h2 class="secao__titulo">O app não carregou</h2>' +
-            '<p class="texto-suave">Isso pode acontecer logo depois de uma atualização. ' +
+            '<div class="card" style="text-align:center">' +
+            '<h2 class="section__title">O app não carregou</h2>' +
+            '<p class="text-soft">Isso pode acontecer logo depois de uma atualização. ' +
             'Clique abaixo para baixar a versão mais nova. Os PDFs baixados não são afetados.</p>' +
-            '<p><button type="button" class="btn btn--primario" id="btnAtualizarApp">' +
+            '<p><button type="button" class="btn btn--primary" id="btnUpdateApp">' +
             'Atualizar o app</button></p></div>';
-          document.getElementById('btnAtualizarApp').addEventListener('click', function () {
+          document.getElementById('btnUpdateApp').addEventListener('click', function () {
             var limpar = [];
             if (navigator.serviceWorker) {
               limpar.push(
@@ -83,20 +83,20 @@
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
-    <a class="pular" href="#app">Pular para o conteúdo</a>
+    <a class="skip" href="#app">Pular para o conteúdo</a>
 
-    <header class="topo">
-      <a class="marca" href="#/" aria-label="Aprendendo Palavras — início">
-        <img class="marca__logo" src="icons/icon.svg" alt="" width="40" height="40" />
-        <span class="marca__textos">
-          <span class="marca__nome">Aprendendo Palavras</span>
-          <span class="marca__slogan">Cole, ouça e revise</span>
+    <header class="top">
+      <a class="brand" href="#/" aria-label="Aprendendo Palavras — início">
+        <img class="brand__logo" src="icons/icon.svg" alt="" width="40" height="40" />
+        <span class="brand__texts">
+          <span class="brand__name">Aprendendo Palavras</span>
+          <span class="brand__slogan">Cole, ouça e revise</span>
         </span>
       </a>
-      <nav class="topo__acoes">
-        <label class="idioma-topo" title="Idioma da interface">
+      <nav class="top__actions">
+        <label class="top-language" title="Idioma da interface">
           <span aria-hidden="true">文</span>
-          <select id="idiomaInterface" aria-label="Idioma da interface">
+          <select id="uiLanguage" aria-label="Idioma da interface">
             <option value="pt-BR">PT · Português</option>
             <option value="en-US">EN · English</option>
             <option value="es-ES">ES · Español</option>
@@ -109,49 +109,49 @@
         </label>
         <button
           type="button"
-          id="btnTema"
-          class="btn btn--topo btn--icone"
+          id="btnTheme"
+          class="btn btn--top btn--icon"
           aria-pressed="false"
           aria-label="Alternar tema"
         >
-          <span class="icone-tema icone-tema--lua" aria-hidden="true">◐</span>
-          <span class="icone-tema icone-tema--sol" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon--moon" aria-hidden="true">◐</span>
+          <span class="theme-icon theme-icon--sun" aria-hidden="true">☀</span>
         </button>
       </nav>
     </header>
 
-    <main id="app" class="conteudo" tabindex="-1">
+    <main id="app" class="content" tabindex="-1">
       <noscript>
-        <div class="cartao">Ative o JavaScript para usar o Aprendendo Palavras.</div>
+        <div class="card">Ative o JavaScript para usar o Aprendendo Palavras.</div>
       </noscript>
     </main>
 
     <nav class="nav-mobile" aria-label="Navegação principal">
-      <a href="#/" data-rota="" aria-current="page">
+      <a href="#/" data-route="" aria-current="page">
         <span aria-hidden="true">⌂</span>
         <span>Início</span>
       </a>
-      <a href="#/texto" data-rota="texto">
+      <a href="#/texto" data-route="texto">
         <span aria-hidden="true">＋</span>
         <span>Texto</span>
       </a>
-      <a href="#/revisar" data-rota="revisar">
+      <a href="#/revisar" data-route="revisar">
         <span aria-hidden="true">◷</span>
         <span>Revisar</span>
       </a>
     </nav>
 
-    <section class="apoio" aria-labelledby="apoioTitulo">
-      <h2 class="apoio__titulo" id="apoioTitulo">💜 Apoie o projeto</h2>
-      <p class="apoio__texto">
+    <section class="support" aria-labelledby="supportTitle">
+      <h2 class="support__title" id="supportTitle">💜 Apoie o projeto</h2>
+      <p class="support__text">
         O Aprendendo Palavras é gratuito e aberto. Se ele ajuda você a estudar, você pode apoiar o
         desenvolvimento.
       </p>
-      <div class="apoio__opcoes">
-        <div class="apoio__opcao">
-          <span class="apoio__nome">Pix</span>
+      <div class="support__options">
+        <div class="support__option">
+          <span class="support__name">Pix</span>
           <a
-            class="apoio__qr"
+            class="support__qr"
             href="https://nubank.com.br/cobrar/1i7whc/6b00f69e-18fc-4ede-8251-9aa5ab30882a"
             target="_blank"
             rel="noopener"
@@ -165,16 +165,16 @@
             />
           </a>
           <a
-            class="btn btn--secundario btn--pequeno"
+            class="btn btn--secondary btn--small"
             href="https://nubank.com.br/cobrar/1i7whc/6b00f69e-18fc-4ede-8251-9aa5ab30882a"
             target="_blank"
             rel="noopener"
             >Pagar com Pix</a
           >
         </div>
-        <div class="apoio__opcao">
-          <span class="apoio__nome">Bitcoin (BlueWallet)</span>
-          <a class="apoio__qr" href="bitcoin:bc1qpavyz63u90f5y8mawj0lydn55hr3f9l9kum7mq">
+        <div class="support__option">
+          <span class="support__name">Bitcoin (BlueWallet)</span>
+          <a class="support__qr" href="bitcoin:bc1qpavyz63u90f5y8mawj0lydn55hr3f9l9kum7mq">
             <img
               src="docs/img/donate-bitcoin.png"
               alt="QR code para apoiar com Bitcoin pela BlueWallet"
@@ -183,22 +183,22 @@
               loading="lazy"
             />
           </a>
-          <code class="apoio__endereco" data-i18n-ignore
+          <code class="support__address" data-i18n-ignore
             >bc1qpavyz63u90f5y8mawj0lydn55hr3f9l9kum7mq</code
           >
           <button
             type="button"
-            class="btn btn--secundario btn--pequeno"
-            id="btnCopiarBitcoin"
-            data-endereco="bc1qpavyz63u90f5y8mawj0lydn55hr3f9l9kum7mq"
+            class="btn btn--secondary btn--small"
+            id="btnCopyBitcoin"
+            data-address="bc1qpavyz63u90f5y8mawj0lydn55hr3f9l9kum7mq"
           >
             Copiar endereço
           </button>
         </div>
-        <div class="apoio__opcao">
-          <span class="apoio__nome">Outras criptomoedas (HiddenSwap)</span>
+        <div class="support__option">
+          <span class="support__name">Outras criptomoedas (HiddenSwap)</span>
           <a
-            class="apoio__qr"
+            class="support__qr"
             href="https://hiddenswap.com/pay/U5SUjiUR"
             target="_blank"
             rel="noopener"
@@ -212,7 +212,7 @@
             />
           </a>
           <a
-            class="btn btn--secundario btn--pequeno"
+            class="btn btn--secondary btn--small"
             href="https://hiddenswap.com/pay/U5SUjiUR"
             target="_blank"
             rel="noopener"
@@ -222,14 +222,14 @@
       </div>
     </section>
 
-    <footer class="rodape">
-      <span class="rodape__textos">
+    <footer class="footer">
+      <span class="footer__texts">
         <span>Aprendendo Palavras · código aberto (MIT)</span>
         <a href="https://github.com/Joshpcbrrj/projeto-palavras" target="_blank" rel="noopener"
           >GitHub</a
         >
       </span>
-      <span class="rodape__versao" id="versaoApp" title="Versão do app"></span>
+      <span class="footer__version" id="appVersion" title="Versão do app"></span>
     </footer>
   </body>
 </html>

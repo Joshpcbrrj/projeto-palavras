@@ -5,7 +5,7 @@ import { applyUiLanguage, catalogKeys, initUiLanguage, translate } from '../js/s
 beforeEach(() => {
   settings._reset();
   document.body.innerHTML = `
-    <select id="idiomaInterface">
+    <select id="uiLanguage">
       <option value="pt-BR">PT</option>
       <option value="en-US">EN</option>
       <option value="es-ES">ES</option>
@@ -13,8 +13,8 @@ beforeEach(() => {
     <main>
       <p id="menu">Início</p>
       <p id="conteudo" data-i18n-ignore>Início</p>
-      <p class="material__texto">Início</p>
-      <p class="lista-itens__texto">Review</p>
+      <p class="material__text">Início</p>
+      <p class="item-list__text">Review</p>
       <button id="acao" aria-label="Alternar tema"></button>
     </main>
   `;
@@ -25,11 +25,11 @@ describe('idioma da interface', () => {
     applyUiLanguage('en-US');
 
     expect(document.documentElement.lang).toBe('en-US');
-    expect(document.querySelector('#idiomaInterface').value).toBe('en-US');
+    expect(document.querySelector('#uiLanguage').value).toBe('en-US');
     expect(document.querySelector('#menu').textContent).toBe('Home');
     expect(document.querySelector('#conteudo').textContent).toBe('Início');
-    expect(document.querySelector('.material__texto').textContent).toBe('Início');
-    expect(document.querySelector('.lista-itens__texto').textContent).toBe('Review');
+    expect(document.querySelector('.material__text').textContent).toBe('Início');
+    expect(document.querySelector('.item-list__text').textContent).toBe('Review');
     expect(document.querySelector('#acao').getAttribute('aria-label')).toBe('Toggle theme');
   });
 
@@ -48,12 +48,12 @@ describe('idioma da interface', () => {
   test('localiza rótulos acessíveis do leitor sem traduzir o material do usuário', () => {
     document.body.insertAdjacentHTML(
       'beforeend',
-      '<section id="leitorTexto" aria-label="Texto. Clique em uma frase para ouvir a partir dela."><span>Learning by listening</span><button aria-label="Ouvir tradução da frase 2"></button></section>'
+      '<section id="readerText" aria-label="Texto. Clique em uma frase para ouvir a partir dela."><span>Learning by listening</span><button aria-label="Ouvir tradução da frase 2"></button></section>'
     );
 
     applyUiLanguage('zh-CN');
 
-    const reader = document.querySelector('#leitorTexto');
+    const reader = document.querySelector('#readerText');
     expect(reader.getAttribute('aria-label')).toBe('文本。选择一个句子即可从此处开始聆听。');
     expect(reader.querySelector('button').getAttribute('aria-label')).toBe('聆听第 2 句的翻译');
     expect(reader.querySelector('span').textContent).toBe('Learning by listening');
@@ -71,7 +71,7 @@ describe('idioma da interface', () => {
 
   test('aplica a escolha do seletor a telas renderizadas depois da troca', async () => {
     initUiLanguage();
-    const selector = document.querySelector('#idiomaInterface');
+    const selector = document.querySelector('#uiLanguage');
     selector.value = 'en-US';
     selector.dispatchEvent(new Event('change'));
     document.querySelector('main').insertAdjacentHTML('beforeend', '<p>Seu material</p>');
@@ -116,15 +116,15 @@ describe('textos dinâmicos e casos-limite', () => {
 
   test('usa o português para idiomas desconhecidos e funciona sem o seletor na página', () => {
     expect(applyUiLanguage('xx-XX')).toBe('pt-BR');
-    document.querySelector('#idiomaInterface').remove();
+    document.querySelector('#uiLanguage').remove();
     expect(applyUiLanguage('en-US')).toBe('en-US');
     expect(() => initUiLanguage()).not.toThrow();
   });
 
   test('traduz textos inseridos depois, inclusive nós de texto soltos e conteúdo alterado', async () => {
     initUiLanguage();
-    document.querySelector('#idiomaInterface').value = 'en-US';
-    document.querySelector('#idiomaInterface').dispatchEvent(new Event('change'));
+    document.querySelector('#uiLanguage').value = 'en-US';
+    document.querySelector('#uiLanguage').dispatchEvent(new Event('change'));
 
     const newOne = document.createElement('p');
     newOne.textContent = 'Início';
@@ -145,7 +145,7 @@ describe('textos dinâmicos e casos-limite', () => {
   test('sem idioma nas preferências, o seletor começa no português', () => {
     settings.set('idiomaInterface', '');
     initUiLanguage();
-    expect(document.querySelector('#idiomaInterface').value).toBe('pt-BR');
+    expect(document.querySelector('#uiLanguage').value).toBe('pt-BR');
     expect(document.documentElement.lang).toBe('pt-BR');
   });
 

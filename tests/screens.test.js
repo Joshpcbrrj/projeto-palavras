@@ -69,13 +69,13 @@ describe('Menu', () => {
   test('oferece os três tipos de estudo e revisão sem criação por IA ou painel de progresso', () => {
     screen = new MenuScreen();
     mountScreen(screen, root);
-    expect(root.querySelectorAll('.modo')).toHaveLength(3);
+    expect(root.querySelectorAll('.mode')).toHaveLength(3);
     expect(root.querySelector('a[href="#/texto"]')).not.toBeNull();
     expect(root.querySelector('a[href="#/frases"]')).not.toBeNull();
     expect(root.querySelector('a[href="#/palavras"]')).not.toBeNull();
     expect(root.textContent).toContain('Abrir PDF ou arquivo para estudar/revisar');
     // O único "progresso" do menu é abrir um arquivo salvo pela pessoa; não há painel.
-    expect(root.querySelector('#btnAbrirProgresso').textContent).toContain(
+    expect(root.querySelector('#btnOpenProgress').textContent).toContain(
       'Abrir progresso salvo (JSON)'
     );
     expect(root.textContent).not.toMatch(/sessões|painel|Gemini|criar textos/i);
@@ -88,45 +88,45 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('frases');
     mountScreen(screen, root);
 
-    const area = root.querySelector('#textoEntrada');
-    const resume = root.querySelector('#btnContinuar');
-    expect(root.querySelector('label[for="textoEntrada"]').textContent).toContain('frases');
+    const area = root.querySelector('#textInput');
+    const resume = root.querySelector('#btnContinue');
+    expect(root.querySelector('label[for="textInput"]').textContent).toContain('frases');
     expect(resume.disabled).toBe(true);
-    expect(root.querySelector('#contagemItens').textContent).toBe('');
+    expect(root.querySelector('#itemCount').textContent).toBe('');
 
     area.value = '!!!';
     area.dispatchEvent(new Event('input'));
     await vi.advanceTimersByTimeAsync(200);
-    expect(root.querySelector('#contagemItens').textContent).toContain('Nenhuma frase encontrada');
+    expect(root.querySelector('#itemCount').textContent).toContain('Nenhuma frase encontrada');
     expect(resume.disabled).toBe(true);
     resume.dispatchEvent(new Event('click'));
-    expect(root.querySelector('#cfgQuantidade')).toBeNull();
+    expect(root.querySelector('#cfgAmount')).toBeNull();
 
     area.value = 'Hello.';
     area.dispatchEvent(new Event('input'));
     await vi.advanceTimersByTimeAsync(200);
-    expect(root.querySelector('#contagemItens').textContent).toContain('1 frase encontrada(s)');
+    expect(root.querySelector('#itemCount').textContent).toContain('1 frase encontrada(s)');
 
     area.value = 'Hello. Goodbye!';
     area.dispatchEvent(new Event('input'));
     await vi.advanceTimersByTimeAsync(200);
-    expect(root.querySelector('#contagemItens').textContent).toContain('2 frases encontrada(s)');
-    click('#btnContinuar');
-    expect(root.querySelector('#cfgQuantidade').max).toBe('2');
+    expect(root.querySelector('#itemCount').textContent).toContain('2 frases encontrada(s)');
+    click('#btnContinue');
+    expect(root.querySelector('#cfgAmount').max).toBe('2');
   });
 
   test('o exemplo preenche inglês e a seleção de arquivo vazia não altera o texto', () => {
     screen = new StudyScreen('palavras');
     mountScreen(screen, root);
-    const area = root.querySelector('#textoEntrada');
+    const area = root.querySelector('#textInput');
 
-    root.querySelector('#arquivoTexto').dispatchEvent(new Event('change'));
+    root.querySelector('#textFile').dispatchEvent(new Event('change'));
     expect(area.value).toBe('');
 
-    click('#btnExemplo');
+    click('#btnExample');
     expect(area.value).toContain('apple');
     expect(screen.config.idioma).toBe('en-US');
-    expect(root.querySelector('#btnContinuar').disabled).toBe(false);
+    expect(root.querySelector('#btnContinue').disabled).toBe(false);
   });
 
   test('a configuração mantém quantidade válida e limita valores de pausa', () => {
@@ -134,14 +134,14 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen.config.amount = 1;
     mountScreen(screen, root);
 
-    const amount = root.querySelector('#cfgQuantidade');
+    const amount = root.querySelector('#cfgAmount');
     expect(amount.value).toBe('1');
     amount.value = '2';
     amount.dispatchEvent(new Event('input'));
     expect(screen.config.amount).toBe(2);
-    expect(root.querySelector('#cfgQuantidadeValor').textContent).toBe('2');
+    expect(root.querySelector('#cfgAmountValue').textContent).toBe('2');
 
-    const pause = root.querySelector('#cfgTempo');
+    const pause = root.querySelector('#cfgPause');
     const defaultPause = screen.config.tempo;
     pause.value = '';
     pause.dispatchEvent(new Event('change'));
@@ -198,14 +198,14 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras', { itens: ['apple'], idioma: 'en-US' });
     screen.config.embaralhar = false;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
     expect(speak).toHaveBeenCalledWith(
       'apple',
       expect.objectContaining({ idioma: 'en-US', velocidade: screen.config.velocidade })
     );
-    click('#btnEncerrar');
+    click('#btnEnd');
   });
 
   test('dimensiona flashcards em todas as faixas e tolera renderizações obsoletas', async () => {
@@ -214,10 +214,10 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras', { itens: ['short'] });
     screen.config.embaralhar = false;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
-    const text = root.querySelector('#flashcardTexto');
+    const text = root.querySelector('#flashcardText');
     expect(text.dataset.size).toBe('g');
     screen.showItem('x'.repeat(15), 0, 1);
     expect(text.dataset.size).toBe('m');
@@ -227,7 +227,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(text.dataset.size).toBe('pp');
 
     screen.goTo(2);
-    expect(root.querySelector('#flashcardTexto').textContent).toBe('SHORT');
+    expect(root.querySelector('#flashcardText').textContent).toBe('SHORT');
     screen.endSession();
     root.replaceChildren();
     expect(() => screen.showItem('stale', 0, 1)).not.toThrow();
@@ -247,27 +247,27 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen.updateReview();
 
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
     const initialIndex = screen.sessao.indice;
     screen.advanceStudy();
-    root.querySelector('#btnRevelar').dispatchEvent(new Event('click'));
+    root.querySelector('#btnReveal').dispatchEvent(new Event('click'));
     expect(screen.sessao.indice).toBe(initialIndex);
-    expect(root.querySelector('#flashcardTexto').textContent).toContain('Ouça a frase');
+    expect(root.querySelector('#flashcardText').textContent).toContain('Ouça a frase');
 
-    click('#btnEncerrar');
-    expect(root.querySelector('.resultado__titulo').textContent).toBe('Sessão encerrada');
+    click('#btnEnd');
+    expect(root.querySelector('.result__title').textContent).toBe('Sessão encerrada');
     expect(root.querySelector('input[name="pdfItens"][value="revisar"]').disabled).toBe(true);
     expect(root.querySelector('input[name="pdfItens"][value="entendi"]').disabled).toBe(true);
     expect(root.querySelector('input[name="pdfItens"][value="todos"]').checked).toBe(true);
 
-    click('#btnLista');
-    expect(root.querySelector('#btnLista').getAttribute('aria-expanded')).toBe('true');
-    click('#btnLista');
-    expect(root.querySelector('#btnLista').getAttribute('aria-expanded')).toBe('false');
+    click('#btnList');
+    expect(root.querySelector('#btnList').getAttribute('aria-expanded')).toBe('true');
+    click('#btnList');
+    expect(root.querySelector('#btnList').getAttribute('aria-expanded')).toBe('false');
 
     root.querySelector('input[name="pdfItens"][value="vistos"]').click();
-    click('#btnExportar');
+    click('#btnExport');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
     expect(mocks.exportPdfFromButton.mock.calls[0][1].itens).toEqual(['A primeira frase.']);
     // Criar e Incrementar Caderno usam todos os itens, mesmo com outra seleção na exportação.
@@ -280,18 +280,18 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('frases', { itens: ['A sentence.'], activeListening: true });
     screen.config.embaralhar = false;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
     await screen.listenActiveSentence();
-    click('#btnRevelar');
+    click('#btnReveal');
 
-    expect(root.querySelector('[data-escuta="pular"]')).not.toBeNull();
-    click('[data-escuta="pular"]');
+    expect(root.querySelector('[data-listening="pular"]')).not.toBeNull();
+    click('[data-listening="pular"]');
     await vi.advanceTimersByTimeAsync(0);
 
     expect(screen.marcacoesEscuta.has(0)).toBe(true);
     expect(screen.marcacoesEscuta.get(0)).toBeNull();
-    expect(root.querySelector('.resultado__titulo').textContent).toBe('Estudo concluído!');
+    expect(root.querySelector('.result__title').textContent).toBe('Estudo concluído!');
     expect(screen.listeningMarkedItems('entendi')).toEqual([]);
     expect(screen.listeningMarkedItems('revisar')).toEqual([]);
   });
@@ -307,21 +307,21 @@ describe('Estudo de palavras (fluxo completo)', () => {
     const shadowing = root.querySelector('#cfgShadowing');
     expect(shadowing).not.toBeNull();
     shadowing.click();
-    click('#btnIniciar');
+    click('#btnStart');
     await Promise.resolve();
 
     expect(screen.shadowingListening).toBe(true);
-    expect(root.querySelector('#btnRevelar').disabled).toBe(true);
+    expect(root.querySelector('#btnReveal').disabled).toBe(true);
     const playback = screen.listenActiveSentence();
-    await vi.waitFor(() => expect(root.querySelector('#btnRevelar').disabled).toBe(false));
+    await vi.waitFor(() => expect(root.querySelector('#btnReveal').disabled).toBe(false));
     await playback;
 
-    expect(root.querySelector('#btnRevelar').disabled).toBe(false);
-    expect(root.querySelector('#escutaAtivaStatus').textContent).toContain(
+    expect(root.querySelector('#btnReveal').disabled).toBe(false);
+    expect(root.querySelector('#activeListeningStatus').textContent).toContain(
       'Repita em voz alta ou revele a frase'
     );
-    expect(root.querySelector('#btnOuvir').disabled).toBe(false);
-    expect(root.querySelector('#btnOuvir').textContent).toContain('Ouvir novamente');
+    expect(root.querySelector('#btnListen').disabled).toBe(false);
+    expect(root.querySelector('#btnListen').textContent).toContain('Ouvir novamente');
   });
 
   test('escuta ativa informa falha de áudio e erro do navegador sem travar o botão', async () => {
@@ -332,13 +332,13 @@ describe('Estudo de palavras (fluxo completo)', () => {
 
     screen.sessao = { currentItem: 'Hello.' };
     const listen = document.createElement('button');
-    listen.id = 'btnOuvir';
+    listen.id = 'btnListen';
     root.append(listen);
     const reveal = document.createElement('button');
-    reveal.id = 'btnRevelar';
+    reveal.id = 'btnReveal';
     root.append(reveal);
     const status = document.createElement('p');
-    status.id = 'escutaAtivaStatus';
+    status.id = 'activeListeningStatus';
     root.append(status);
 
     const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(false);
@@ -357,9 +357,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras', { idioma: 'en-US' });
     mountScreen(screen, root);
 
-    expect(root.querySelector('label[for="textoEntrada"]').textContent).toContain(
-      'palavras soltas'
-    );
+    expect(root.querySelector('label[for="textInput"]').textContent).toContain('palavras soltas');
     expect(screen.extract('the\nto\napple')).toEqual(['the', 'to', 'apple']);
   });
 
@@ -368,38 +366,38 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras');
     mountScreen(screen, root);
 
-    const area = root.querySelector('#textoEntrada');
+    const area = root.querySelector('#textInput');
     area.value = 'casa carro casa sol';
     area.dispatchEvent(new Event('input'));
     await vi.advanceTimersByTimeAsync(200);
-    expect(root.querySelector('#contagemItens').textContent).toContain('3');
-    click('#btnContinuar');
+    expect(root.querySelector('#itemCount').textContent).toContain('3');
+    click('#btnContinue');
 
-    expect(root.querySelector('#cfgQuantidade').max).toBe('3');
+    expect(root.querySelector('#cfgAmount').max).toBe('3');
     root.querySelector('#cfgAudio').click(); // desliga o áudio
-    const pause = root.querySelector('#cfgTempo');
+    const pause = root.querySelector('#cfgPause');
     pause.value = '1';
     pause.dispatchEvent(new Event('change'));
-    click('#btnIniciar');
+    click('#btnStart');
 
     await vi.advanceTimersByTimeAsync(0);
-    const first = root.querySelector('#flashcardTexto').textContent;
+    const first = root.querySelector('#flashcardText').textContent;
     expect(['CASA', 'CARRO', 'SOL']).toContain(first);
-    expect(root.querySelector('#estudoContador').textContent).toBe('Palavra 1 de 3');
+    expect(root.querySelector('#studyCounter').textContent).toBe('Palavra 1 de 3');
 
     await vi.advanceTimersByTimeAsync(3000);
-    expect(root.querySelector('.resultado__titulo').textContent).toBe('Estudo concluído!');
-    const exportButtons = [...root.querySelectorAll('.acoes--exportacao button')];
+    expect(root.querySelector('.result__title').textContent).toBe('Estudo concluído!');
+    const exportButtons = [...root.querySelectorAll('.actions--export button')];
     expect(exportButtons.map((button) => button.id)).toEqual([
       'btnKit',
-      'btnExportar',
+      'btnExport',
       'btnKitEpub',
-      'btnExportarEpub',
-      'btnExportarMp3',
-      'btnSalvarProgresso',
+      'btnExportEpub',
+      'btnExportMp3',
+      'btnSaveProgress',
       // Caderno (Prompt 12), junto das opções PDF e EPUB.
-      'btnCriarCaderno',
-      'btnIncrementarCaderno',
+      'btnCreateNotebook',
+      'btnAppendNotebook',
     ]);
     expect(exportButtons.map((button) => button.textContent.trim())).toEqual([
       '📦 Exportar kit (PDF + MP3)',
@@ -419,9 +417,9 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras', { itens: ['apple'] });
     screen.config.amount = 1;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
 
-    expect(root.querySelector('#avisoAlteracoesEstudo').hidden).toBe(false);
+    expect(root.querySelector('#studyChangesNotice').hidden).toBe(false);
     const event = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
@@ -434,21 +432,23 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen.dictationMode = true;
     screen.config.amount = 1;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(root.querySelector('#flashcardTexto').textContent).toContain('Ouça a frase e digite');
+    expect(root.querySelector('#flashcardText').textContent).toContain('Ouça a frase e digite');
     expect(root.textContent).not.toContain('I like tea.');
-    root.querySelector('#ditadoResposta').value = 'I like coffee.';
-    click('#btnVerificarDitado');
+    root.querySelector('#dictationAnswer').value = 'I like coffee.';
+    click('#btnCheckDictation');
 
-    expect(root.querySelector('#ditadoFeedback').textContent).toContain('Incorretas: 1');
-    const originalLine = root.querySelector('#ditadoFeedback .ditado-pratica__linha:first-child');
-    expect(originalLine.querySelectorAll('.ditado-pratica__palavra--correta')).toHaveLength(2);
-    expect(originalLine.querySelector('.ditado-pratica__palavra--incorreta').textContent).toBe(
+    expect(root.querySelector('#dictationFeedback').textContent).toContain('Incorretas: 1');
+    const originalLine = root.querySelector(
+      '#dictationFeedback .dictation-practice__line:first-child'
+    );
+    expect(originalLine.querySelectorAll('.dictation-practice__word--correct')).toHaveLength(2);
+    expect(originalLine.querySelector('.dictation-practice__word--incorrect').textContent).toBe(
       'tea.'
     );
-    expect(root.querySelector('#btnProximo').disabled).toBe(false);
+    expect(root.querySelector('#btnNext').disabled).toBe(false);
   });
 
   test('quiz usa significados do arquivo e só avança após a resposta', async () => {
@@ -464,16 +464,16 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen.quizMode = true;
     screen.config.amount = 1;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(root.querySelectorAll('[data-quiz-opcao]')).toHaveLength(3);
-    expect(root.querySelector('#btnProximo').disabled).toBe(true);
+    expect(root.querySelectorAll('[data-quiz-option]')).toHaveLength(3);
+    expect(root.querySelector('#btnNext').disabled).toBe(true);
     const correct = screen.quizOptions.findIndex((option) => option.correta);
-    root.querySelector(`[data-quiz-opcao="${correct}"]`).click();
+    root.querySelector(`[data-quiz-option="${correct}"]`).click();
 
     expect(root.querySelector('#quizFeedback').textContent).toBe('Correto!');
-    expect(root.querySelector('#btnProximo').disabled).toBe(false);
+    expect(root.querySelector('#btnNext').disabled).toBe(false);
   });
 
   test('quiz também permite partir do significado e escolher a palavra', async () => {
@@ -490,13 +490,13 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen.config.amount = 1;
     mountScreen(screen, root);
     root.querySelector('input[name="cfgDirecaoQuiz"][value="significado-palavra"]').click();
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(root.querySelector('#quizPergunta').textContent).toContain('corresponde');
+    expect(root.querySelector('#quizQuestion').textContent).toContain('corresponde');
     const correct = screen.quizOptions.findIndex((option) => option.correta);
     expect(screen.quizOptions[correct].label).toBe(screen.sessao.currentItem);
-    root.querySelector(`[data-quiz-opcao="${correct}"]`).click();
+    root.querySelector(`[data-quiz-option="${correct}"]`).click();
     expect(root.querySelector('#quizFeedback').textContent).toBe('Correto!');
   });
 
@@ -508,7 +508,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     screen = new StudyScreen('frases', { itens: material.itens, material });
     mountScreen(screen, root);
-    expect(root.querySelector('#btnIniciar')).not.toBeNull();
+    expect(root.querySelector('#btnStart')).not.toBeNull();
     expect(root.textContent).toContain('Do PDF');
   });
 
@@ -548,7 +548,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     screen = new StudyScreen('frases', { itens: material.itens, material });
     mountScreen(screen, root);
-    expect(root.querySelector('.cartao--info .selo')).toBeNull();
+    expect(root.querySelector('.card--info .badge')).toBeNull();
   });
 
   test('concluir revisão avança a agenda uma vez e gera o PDF com o novo prazo', async () => {
@@ -568,7 +568,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras', { itens: material.itens, material });
     screen.config.embaralhar = false;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(screen.material.revisao.etapa).toBe(1);
@@ -579,7 +579,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     mocks.exportPdfFromButton.mockResolvedValueOnce({
       pacote: { ...material, titulo: 'PDF atualizado' },
     });
-    click('#btnExportar');
+    click('#btnExport');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
     expect(mocks.exportPdfFromButton.mock.calls[0][1]).toMatchObject({
       id: material.id,
@@ -594,18 +594,18 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras', { itens: ['apple'] });
     screen.config.embaralhar = false;
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
-    click('#btnEncerrar');
-    click('#btnLista');
+    click('#btnEnd');
+    click('#btnList');
 
-    const favorite = root.querySelector('[data-favorito="0"]');
+    const favorite = root.querySelector('[data-favorite="0"]');
     favorite.click();
     expect(favorite.getAttribute('aria-pressed')).toBe('true');
-    expect(root.querySelector('#pdfIncluirFavoritos').checked).toBe(false);
+    expect(root.querySelector('#pdfIncludeFavorites').checked).toBe(false);
 
-    root.querySelector('#pdfIncluirFavoritos').click();
-    click('#btnExportar');
+    root.querySelector('#pdfIncludeFavorites').click();
+    click('#btnExport');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
     expect(mocks.exportPdfFromButton.mock.calls[0][1]).toMatchObject({
       favoritos: [true],
@@ -622,12 +622,12 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new TextScreen({ material });
     mountScreen(screen, root);
 
-    click('#btnMarcarTrecho');
+    click('#btnMarkPassage');
     expect(screen.marcacoesTexto).toEqual(new Set([0]));
-    expect(root.querySelector('[data-trecho="0"]').classList).toContain('leitor__trecho--revisar');
-    expect(root.querySelector('#btnMarcarTrecho').getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('[data-passage="0"]').classList).toContain('reader__passage--review');
+    expect(root.querySelector('#btnMarkPassage').getAttribute('aria-pressed')).toBe('true');
 
-    click('#btnExportarTexto');
+    click('#btnExportText');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
     expect(mocks.exportPdfFromButton.mock.calls[0][1].marcacoesTexto).toEqual([0]);
   });
@@ -656,7 +656,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(screen.reader.repeatPassage).toBe(true);
     expect(root.querySelector('#leitorShadowing').checked).toBe(true);
 
-    click('#btnExportarTexto');
+    click('#btnExportText');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
     expect(mocks.exportPdfFromButton.mock.calls[0][1].preferenciasEstudo).toEqual(studyPreferences);
   });
@@ -673,11 +673,11 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new TextScreen({ material });
     mountScreen(screen, root);
 
-    expect(root.querySelectorAll('[data-traducao-trecho]')).toHaveLength(2);
-    expect(root.querySelectorAll('[data-traducao-trecho]')[0].textContent).toContain(
+    expect(root.querySelectorAll('[data-passage-translation]')).toHaveLength(2);
+    expect(root.querySelectorAll('[data-passage-translation]')[0].textContent).toContain(
       'La primera frase.'
     );
-    root.querySelector('[data-ouvir-traducao="1"]').click();
+    root.querySelector('[data-listen-translation="1"]').click();
 
     expect(speak).toHaveBeenCalledWith(
       'La segunda frase.',
@@ -694,7 +694,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     screen = new TextScreen({ material });
     mountScreen(screen, root);
-    const passages = root.querySelectorAll('[data-trecho]');
+    const passages = root.querySelectorAll('[data-passage]');
     const range = document.createRange();
     range.setStart(passages[0].firstChild, 4);
     range.setEnd(passages[1].firstChild, 10);
@@ -704,8 +704,8 @@ describe('Estudo de palavras (fluxo completo)', () => {
     document.dispatchEvent(new Event('selectionchange'));
     vi.spyOn(screen.reader, 'tocar').mockResolvedValue();
 
-    expect(root.querySelector('#btnLoopSelecao').disabled).toBe(false);
-    click('#btnLoopSelecao');
+    expect(root.querySelector('#btnLoopSelection').disabled).toBe(false);
+    click('#btnLoopSelection');
 
     expect(screen.reader.textLoop.passages.map((passage) => passage.texto)).toEqual([
       'first sentence.',
@@ -717,11 +717,11 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new TextScreen();
     mountScreen(screen, root);
 
-    const area = root.querySelector('#textoConteudo');
+    const area = root.querySelector('#textContent');
     area.value = 'A sentence to study.';
     area.dispatchEvent(new Event('input'));
 
-    expect(root.querySelector('#avisoAlteracoesTexto').hidden).toBe(false);
+    expect(root.querySelector('#textChangesNotice').hidden).toBe(false);
     const event = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
@@ -738,10 +738,10 @@ describe('Estudo de palavras (fluxo completo)', () => {
     vi.spyOn(speaker, 'unlock').mockImplementation(() => {});
     const playLadder = vi.spyOn(screen.reader, 'playLadder').mockResolvedValue();
 
-    const first = root.querySelector('[data-escada="0"]');
+    const first = root.querySelector('[data-ladder="0"]');
     first.value = '0.8';
     first.dispatchEvent(new Event('change'));
-    click('#btnEscadaVelocidade');
+    click('#btnLadderSpeed');
 
     expect(playLadder).toHaveBeenCalledWith(0, [0.8, 1, 1.3]);
     expect(screen.velocidade).not.toBe(0.8);
@@ -757,18 +757,18 @@ describe('Estudo de palavras (fluxo completo)', () => {
     mountScreen(screen, root);
     vi.spyOn(Math, 'random').mockReturnValue(0);
 
-    click('#btnClozeFrase');
+    click('#btnClozeSentence');
     expect(screen.clozeSession.frase).toBe('The apple fell from the tree.');
     expect(screen.clozeSession.answer).toBeTruthy();
-    expect(root.querySelector('#clozePratica').hidden).toBe(false);
-    expect(root.querySelector('[data-trecho="0"]').getAttribute('aria-hidden')).toBe('true');
-    expect(root.querySelector('#clozeFrase').textContent).toContain('＿＿＿');
+    expect(root.querySelector('#clozePractice').hidden).toBe(false);
+    expect(root.querySelector('[data-passage="0"]').getAttribute('aria-hidden')).toBe('true');
+    expect(root.querySelector('#clozeSentence').textContent).toContain('＿＿＿');
 
-    root.querySelector('#clozeResposta').value = screen.clozeSession.answer;
-    click('#clozeVerificar');
+    root.querySelector('#clozeAnswer').value = screen.clozeSession.answer;
+    click('#clozeCheck');
     expect(root.querySelector('#clozeFeedback').textContent).toBe('Correto!');
-    click('#clozeFechar');
-    expect(root.querySelector('[data-trecho="0"]').hasAttribute('aria-hidden')).toBe(false);
+    click('#clozeClose');
+    expect(root.querySelector('[data-passage="0"]').hasAttribute('aria-hidden')).toBe(false);
   });
 
   test('palavras capturadas no leitor levam a frase de origem para o estudo', () => {
@@ -781,7 +781,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new TextScreen({ material });
     mountScreen(screen, root);
 
-    const passage = root.querySelector('.leitor__trecho').firstChild;
+    const passage = root.querySelector('.reader__passage').firstChild;
     const range = document.createRange();
     range.setStart(passage, 3);
     range.setEnd(passage, 8);
@@ -790,12 +790,12 @@ describe('Estudo de palavras (fluxo completo)', () => {
     selection.addRange(range);
     document.dispatchEvent(new Event('selectionchange'));
 
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(false);
-    click('#btnCapturarPalavra');
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(false);
+    click('#btnCaptureWord');
     expect(screen.palavrasCapturadas).toEqual(['apple']);
     expect(screen.capturedContexts).toEqual(['An apple fell to the ground.']);
 
-    click('#btnEstudarCapturadas');
+    click('#btnStudyCaptured');
     expect(navigate).toHaveBeenCalledWith(
       'palavras',
       expect.objectContaining({
@@ -815,7 +815,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new TextScreen({ material });
     mountScreen(screen, root);
 
-    const passage = root.querySelector('.leitor__trecho').firstChild;
+    const passage = root.querySelector('.reader__passage').firstChild;
     const range = document.createRange();
     range.setStart(passage, 3);
     range.setEnd(passage, 13);
@@ -824,8 +824,8 @@ describe('Estudo de palavras (fluxo completo)', () => {
     selection.addRange(range);
     document.dispatchEvent(new Event('selectionchange'));
 
-    expect(root.querySelector('#btnCapturarPalavra').disabled).toBe(false);
-    click('#btnCapturarPalavra');
+    expect(root.querySelector('#btnCaptureWord').disabled).toBe(false);
+    click('#btnCaptureWord');
     expect(screen.palavrasCapturadas).toEqual(['apple fell']);
     expect(screen.capturedContexts).toEqual(['An apple fell to the ground.']);
   });
@@ -838,13 +838,13 @@ describe('Estudo de palavras (fluxo completo)', () => {
       contextos: ['An apple fell to the ground.'],
     });
     mountScreen(screen, root);
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(root.querySelector('#flashcardContexto').textContent).toBe(
+    expect(root.querySelector('#flashcardContext').textContent).toBe(
       'An apple fell to the ground.'
     );
-    expect(root.querySelector('#flashcardContexto').hidden).toBe(false);
+    expect(root.querySelector('#flashcardContext').hidden).toBe(false);
   });
 
   test('textos com HTML são exibidos como texto, nunca executados', async () => {
@@ -853,14 +853,14 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('frases', { itens: [malicious] });
     mountScreen(screen, root);
     root.querySelector('#cfgAudio').click();
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
-    expect(root.querySelector('#flashcardTexto').textContent).toBe(malicious);
+    expect(root.querySelector('#flashcardText').textContent).toBe(malicious);
     expect(root.querySelector('img')).toBeNull();
-    click('#btnEncerrar');
-    click('#btnLista');
-    expect(root.querySelector('#listaItens').textContent).toContain(malicious);
-    expect(root.querySelector('#listaItens img')).toBeNull();
+    click('#btnEnd');
+    click('#btnList');
+    expect(root.querySelector('#itemList').textContent).toContain(malicious);
+    expect(root.querySelector('#itemList img')).toBeNull();
     expect(window.invaded).toBeUndefined();
   });
 
@@ -869,32 +869,32 @@ describe('Estudo de palavras (fluxo completo)', () => {
     screen = new StudyScreen('palavras', { itens: ['um', 'dois', 'três'] });
     mountScreen(screen, root);
     root.querySelector('#cfgAudio').click();
-    root.querySelector('#cfgEmbaralhar').click();
-    click('#btnIniciar');
+    root.querySelector('#cfgShuffle').click();
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
     const input = document.createElement('input');
     root.append(input);
-    const initialItem = root.querySelector('#flashcardTexto').textContent;
+    const initialItem = root.querySelector('#flashcardText').textContent;
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', metaKey: true }));
     root
-      .querySelector('#btnOuvir')
+      .querySelector('#btnListen')
       .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(root.querySelector('#flashcardTexto').textContent).toBe(initialItem);
+    expect(root.querySelector('#flashcardText').textContent).toBe(initialItem);
 
     const key = (key) =>
       document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
     key(' ');
-    expect(root.querySelector('#estudoEstado').textContent).toBe('Pausado');
+    expect(root.querySelector('#studyState').textContent).toBe('Pausado');
     key('ArrowRight');
-    expect(root.querySelector('#flashcardTexto').textContent).toBe('DOIS');
+    expect(root.querySelector('#flashcardText').textContent).toBe('DOIS');
     key('ArrowLeft');
-    expect(root.querySelector('#flashcardTexto').textContent).toBe('UM');
+    expect(root.querySelector('#flashcardText').textContent).toBe('UM');
     key('Escape');
-    expect(root.querySelector('.resultado__titulo').textContent).toBe('Sessão encerrada');
+    expect(root.querySelector('.result__title').textContent).toBe('Sessão encerrada');
   });
 
   test('escuta ativa exige ouvir, revelar e classificar antes de avançar e exporta as classificações', async () => {
@@ -907,37 +907,37 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
     mountScreen(screen, root);
     screen.config.embaralhar = false;
-    click('#btnIniciar');
+    click('#btnStart');
     await vi.advanceTimersByTimeAsync(0);
 
     expect(screen.sessao.indice).toBe(0);
-    expect(root.querySelector('#flashcardTexto').textContent).toContain('Ouça a frase');
-    expect(root.querySelector('#btnProximo').disabled).toBe(true);
-    click('#btnOuvir');
+    expect(root.querySelector('#flashcardText').textContent).toContain('Ouça a frase');
+    expect(root.querySelector('#btnNext').disabled).toBe(true);
+    click('#btnListen');
     await vi.advanceTimersByTimeAsync(0);
     expect(screen.sessao.indice).toBe(0);
-    expect(root.querySelector('#btnRevelar').disabled).toBe(false);
-    expect(root.querySelector('#flashcardTexto').textContent).not.toContain('A primeira frase');
+    expect(root.querySelector('#btnReveal').disabled).toBe(false);
+    expect(root.querySelector('#flashcardText').textContent).not.toContain('A primeira frase');
 
-    click('#btnRevelar');
-    expect(root.querySelector('#flashcardTexto').textContent).toBe('A primeira frase.');
-    click('[data-escuta="revisar"]');
+    click('#btnReveal');
+    expect(root.querySelector('#flashcardText').textContent).toBe('A primeira frase.');
+    click('[data-listening="revisar"]');
     await vi.advanceTimersByTimeAsync(0);
-    expect(root.querySelector('#flashcardTexto').textContent).toContain('Ouça a frase');
+    expect(root.querySelector('#flashcardText').textContent).toContain('Ouça a frase');
 
-    click('#btnOuvir');
+    click('#btnListen');
     await vi.advanceTimersByTimeAsync(0);
-    click('#btnRevelar');
-    click('[data-escuta="entendi"]');
+    click('#btnReveal');
+    click('[data-listening="entendi"]');
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(root.querySelector('.resultado__titulo').textContent).toBe('Estudo concluído!');
+    expect(root.querySelector('.result__title').textContent).toBe('Estudo concluído!');
     expect(root.textContent).toMatch(/Para revisar:\s*1/);
     expect(root.querySelector('input[name="pdfItens"][value="revisar"]').checked).toBe(true);
     expect(screen.listeningMarkedItems('revisar')).toEqual(['A primeira frase.']);
     expect(screen.listeningMarkedItems('entendi')).toEqual(['A segunda frase.']);
-    root.querySelector('#pdfTitulo').value = '';
-    click('#btnExportar');
+    root.querySelector('#pdfTitle').value = '';
+    click('#btnExport');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
     expect(mocks.exportPdfFromButton.mock.calls[0][1]).toMatchObject({
       titulo: 'Frases estudadas',
@@ -946,12 +946,12 @@ describe('Estudo de palavras (fluxo completo)', () => {
     });
 
     root.querySelector('input[name="pdfItens"][value="entendi"]').click();
-    click('#btnExportar');
+    click('#btnExport');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledTimes(2));
     expect(mocks.exportPdfFromButton.mock.calls[1][1].itens).toEqual(['A segunda frase.']);
 
     root.querySelector('input[name="pdfItens"][value="todos"]').click();
-    click('#btnExportar');
+    click('#btnExport');
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledTimes(3));
     expect(mocks.exportPdfFromButton.mock.calls[2][1].itens).toEqual([
       'A primeira frase.',
@@ -959,10 +959,10 @@ describe('Estudo de palavras (fluxo completo)', () => {
     ]);
 
     // O EPUB usa os mesmos dados de exportação do PDF.
-    click('#btnExportarEpub');
+    click('#btnExportEpub');
     await vi.waitFor(() => expect(mocks.exportEpubFromButton).toHaveBeenCalledOnce());
     const [epubButton, epubData, epubOptions] = mocks.exportEpubFromButton.mock.calls[0];
-    expect(epubButton.id).toBe('btnExportarEpub');
+    expect(epubButton.id).toBe('btnExportEpub');
     expect(epubData).toEqual(mocks.exportPdfFromButton.mock.calls[2][1]);
     expect(epubOptions.known).toBeInstanceOf(Map);
 

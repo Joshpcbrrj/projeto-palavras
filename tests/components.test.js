@@ -51,7 +51,7 @@ describe('componentes reutilizáveis', () => {
       () => 'en-US',
       () => 0.8
     );
-    expect(root.querySelector('#voiceAviso').textContent).toContain('mais naturais');
+    expect(root.querySelector('#voiceNotice').textContent).toContain('mais naturais');
     expect(root.querySelector('#voice option[value="aria-en"]').textContent).toContain(
       'Aria Natural'
     );
@@ -59,7 +59,7 @@ describe('componentes reutilizáveis', () => {
     root.querySelector('#voice').value = 'aria-en';
     root.querySelector('#voice').dispatchEvent(new Event('change'));
     expect(settings.getVoice('en-US')).toBe('aria-en');
-    root.querySelector('#voiceTestar').click();
+    root.querySelector('#voiceTest').click();
     expect(speak).toHaveBeenCalledWith('Hello! This is my voice.', {
       idioma: 'en-US',
       velocidade: 0.8,
@@ -67,7 +67,7 @@ describe('componentes reutilizáveis', () => {
 
     list.mockReturnValue([]);
     selector.update();
-    expect(root.querySelector('#voiceAviso').textContent).toContain('Nenhuma voz de Inglês');
+    expect(root.querySelector('#voiceNotice').textContent).toContain('Nenhuma voz de Inglês');
     selector.destroy();
   });
 
@@ -78,17 +78,17 @@ describe('componentes reutilizáveis', () => {
     vi.spyOn(voices, 'onChange').mockReturnValue(() => {});
     const available = vi.spyOn(speaker, 'available', 'get').mockReturnValue(false);
     let selector = bindVoiceSelect(root, 'voice', () => 'fr-FR');
-    expect(root.querySelector('#voiceAviso').textContent).toContain('não oferece síntese');
+    expect(root.querySelector('#voiceNotice').textContent).toContain('não oferece síntese');
     selector.destroy();
 
     available.mockReturnValue(true);
     selector = bindVoiceSelect(root, 'voice', () => 'fr-FR');
-    expect(root.querySelector('#voiceAviso').textContent).toContain('Carregando vozes');
+    expect(root.querySelector('#voiceNotice').textContent).toContain('Carregando vozes');
     const plain = { name: 'Plain voice', lang: 'fr-FR', voiceURI: 'plain' };
     voices.vozes = [plain];
     list.mockReturnValue([plain]);
     selector.update();
-    expect(root.querySelector('#voiceAviso').textContent).toContain('Dica: no Edge');
+    expect(root.querySelector('#voiceNotice').textContent).toContain('Dica: no Edge');
     selector.destroy();
   });
 
@@ -111,10 +111,10 @@ describe('componentes reutilizáveis', () => {
     bindSpeed(root, 'speed', (value) => changes.push(value));
     const track = root.querySelector('#speed');
     track.value = '0.5';
-    root.querySelector('[data-velocidade="-"]').click();
+    root.querySelector('[data-speed="-"]').click();
     expect(track.value).toBe('0.5');
     track.value = '1.5';
-    root.querySelector('[data-velocidade="+"]').click();
+    root.querySelector('[data-speed="+"]').click();
     expect(track.value).toBe('1.5');
     expect(changes).toEqual([0.5, 1.5]);
     expect(segmentedValue(root, 'repeat')).toBe('2');
@@ -126,8 +126,8 @@ describe('componentes reutilizáveis', () => {
     expect(root.querySelector('#review').value).toBe('60');
     expect(root.querySelector('#review option:checked').textContent).toContain('recomendado');
     root.innerHTML = String(reviewBadge({ state: 'atrasada', texto: 'Revisar agora' }));
-    expect(root.querySelector('.selo').classList.contains('selo--perigo')).toBe(true);
+    expect(root.querySelector('.badge').classList.contains('badge--danger')).toBe(true);
     root.innerHTML = String(emptyState({ icon: '📄', titulo: 'Vazio' }));
-    expect(root.querySelector('.vazio__texto')).toBeNull();
+    expect(root.querySelector('.empty__text')).toBeNull();
   });
 });

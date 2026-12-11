@@ -18,12 +18,12 @@ describe('notificações da interface', () => {
     expect(container.getAttribute('role')).toBe('status');
     expect(container.getAttribute('aria-live')).toBe('polite');
     expect(container.querySelectorAll('.toast')).toHaveLength(2);
-    expect(container.querySelector('.toast--sucesso .toast__icone').textContent).toBe('✓');
-    expect(container.querySelector('.toast--info .toast__icone').textContent).toBe('i');
-    expect(container.querySelectorAll('.toast--visivel')).toHaveLength(2);
+    expect(container.querySelector('.toast--sucesso .toast__icon').textContent).toBe('✓');
+    expect(container.querySelector('.toast--info .toast__icon').textContent).toBe('i');
+    expect(container.querySelectorAll('.toast--visible')).toHaveLength(2);
 
     vi.advanceTimersByTime(3500);
-    expect(container.querySelectorAll('.toast--visivel')).toHaveLength(0);
+    expect(container.querySelectorAll('.toast--visible')).toHaveLength(0);
     expect(container.querySelectorAll('.toast')).toHaveLength(1);
     vi.advanceTimersByTime(250);
     expect(container.querySelectorAll('.toast')).toHaveLength(0);
@@ -36,14 +36,14 @@ describe('notificações da interface', () => {
     toast.erro('Falha');
     toast('Outro estado', 'custom', 1);
     const container = document.getElementById('toasts');
-    expect(container.querySelector('.toast--erro .toast__icone').textContent).toBe('✕');
-    expect(container.querySelector('.toast--custom .toast__icone').textContent).toBe('i');
+    expect(container.querySelector('.toast--erro .toast__icon').textContent).toBe('✕');
+    expect(container.querySelector('.toast--custom .toast__icon').textContent).toBe('i');
 
     vi.advanceTimersByTime(3500);
     expect(container.querySelectorAll('.toast')).toHaveLength(1);
     vi.advanceTimersByTime(2500);
     expect(container.querySelectorAll('.toast--erro')).toHaveLength(1);
-    expect(container.querySelectorAll('.toast--visivel')).toHaveLength(0);
+    expect(container.querySelectorAll('.toast--visible')).toHaveLength(0);
     vi.advanceTimersByTime(250);
     expect(container.querySelectorAll('.toast--erro')).toHaveLength(0);
   });

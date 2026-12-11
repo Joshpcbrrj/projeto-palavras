@@ -420,19 +420,19 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
   test('lista com as datas de cada lição; botão "Editar" só quando pedido', () => {
     const c = notebook();
     const sem = list(c);
-    expect(sem.querySelector('[data-datas-licao]').textContent).toBe(
+    expect(sem.querySelector('[data-lesson-dates]').textContent).toBe(
       'Criado em: 4 de dez. de 2026 · Revisar em: 5 de dez. de 2026'
     );
-    expect(sem.querySelector('[data-editar-licao]')).toBeNull();
+    expect(sem.querySelector('[data-edit-lesson]')).toBeNull();
     const com = list(c, { editar: { caderno: 2 } });
-    const buttons = [...com.querySelectorAll('[data-editar-licao]')];
-    expect(buttons.map((b) => b.dataset.editarLicao)).toEqual(c.sessoes.map((s) => s.id));
-    expect(buttons.every((b) => b.dataset.caderno === '2')).toBe(true);
+    const buttons = [...com.querySelectorAll('[data-edit-lesson]')];
+    expect(buttons.map((b) => b.dataset.editLesson)).toEqual(c.sessoes.map((s) => s.id));
+    expect(buttons.every((b) => b.dataset.notebook === '2')).toBe(true);
     expect(buttons[0].textContent.trim()).toBe('✏️ Editar');
     expect(buttons[0].getAttribute('aria-label')).toBe('Editar · Lição 1');
     const english = document.createElement('div');
     english.innerHTML = String(lessonListHtml(c, 'en-US', { editar: { caderno: 0 } }));
-    expect(english.querySelector('[data-editar-licao]').getAttribute('aria-label')).toBe(
+    expect(english.querySelector('[data-edit-lesson]').getAttribute('aria-label')).toBe(
       `${translate('✏️ Editar', 'en-US').replace(/^\S+\s+/, '')} · ${translate('Lição 1', 'en-US')}`
     );
   });
@@ -442,23 +442,23 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     const onSave = vi.fn();
     const closed = openEditLesson(c, id(c, 0), { hoje: () => TODAY, onSave });
     const d = last();
-    expect(d.querySelector('.dialogo__titulo').textContent).toBe('Editar lição');
-    expect(d.querySelector('#cadernoVariante').value).toBe('en-US');
-    const lines = [...d.querySelectorAll('[data-item-licao]')];
-    expect(lines.map((l) => l.querySelector('.licao-item__texto').textContent)).toEqual([
+    expect(d.querySelector('.dialog__title').textContent).toBe('Editar lição');
+    expect(d.querySelector('#notebookVariant').value).toBe('en-US');
+    const lines = [...d.querySelectorAll('[data-lesson-item]')];
+    expect(lines.map((l) => l.querySelector('.lesson-item__text').textContent)).toEqual([
       'ticket',
       'train',
       'lorry',
     ]);
-    expect(lines[0].querySelector('[data-campo="significado"]').value).toBe('bilhete');
-    expect(lines[0].querySelector('[data-campo="contexto"]').value).toBe('Buy a ticket.');
+    expect(lines[0].querySelector('[data-field="significado"]').value).toBe('bilhete');
+    expect(lines[0].querySelector('[data-field="contexto"]').value).toBe('Buy a ticket.');
 
-    lines[1].querySelector('[data-campo="significado"]').value = 'trem';
-    lines[2].querySelector('[data-remover]').checked = true;
-    d.querySelector('[data-novos-itens]').value = 'bus\n\n car ';
-    d.querySelector('[data-salvar-edicao]').click();
+    lines[1].querySelector('[data-field="significado"]').value = 'trem';
+    lines[2].querySelector('[data-remove]').checked = true;
+    d.querySelector('[data-new-items]').value = 'bus\n\n car ';
+    d.querySelector('[data-save-edit]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(2));
-    expect(last().querySelector('.dialogo__titulo').textContent).toBe('Remover itens?');
+    expect(last().querySelector('.dialog__title').textContent).toBe('Remover itens?');
     expect(last().textContent).toContain(EDIT_LESSON_TEXTS.removeOne);
     answer('sim');
 
@@ -468,8 +468,8 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     expect(onSave).toHaveBeenCalledWith(result);
     expect(toast.sucesso).toHaveBeenCalledWith('Lição editada.');
     const version = last();
-    expect(version.querySelector('[data-nova-versao]')).not.toBeNull();
-    expect(version.querySelector('[data-aviso-pendentes]').textContent).toContain(
+    expect(version.querySelector('[data-new-version]')).not.toBeNull();
+    expect(version.querySelector('[data-pending-notice]').textContent).toContain(
       'Lição editada, mas falta revisar 3 lições'
     );
   });
@@ -478,24 +478,24 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     const c = notebook();
     const closed = openEditLesson(c, id(c, 0), { hoje: () => TODAY });
     const d = last();
-    for (const box of d.querySelectorAll('[data-remover]')) box.checked = true;
-    d.querySelector('[data-salvar-edicao]').click();
+    for (const box of d.querySelectorAll('[data-remove]')) box.checked = true;
+    d.querySelector('[data-save-edit]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(2));
     expect(last().textContent).toContain(
       'Os 3 itens marcados serão apagados desta lição na versão nova.'
     );
     answer('');
     await vi.waitFor(() => expect(dialogs()).toHaveLength(1));
-    expect(d.querySelector('[data-status-caderno]').textContent).toBe('');
+    expect(d.querySelector('[data-notebook-status]').textContent).toBe('');
 
-    d.querySelector('[data-salvar-edicao]').click();
+    d.querySelector('[data-save-edit]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(2));
     answer('sim');
     await vi.waitFor(() =>
-      expect(d.querySelector('[data-status-caderno]').textContent).toBe(EDIT_MESSAGES.licaoVazia)
+      expect(d.querySelector('[data-notebook-status]').textContent).toBe(EDIT_MESSAGES.licaoVazia)
     );
     expect(d.isConnected).toBe(true);
-    d.querySelector('[data-fechar]').click();
+    d.querySelector('[data-close]').click();
     expect(await closed).toBeNull();
   });
 
@@ -503,10 +503,10 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     const c = notebook();
     openEditLesson(c, id(c, 0));
     const d = last();
-    d.querySelector('[data-campo="significado"]').value = ' bilhete ';
-    d.querySelector('[data-salvar-edicao]').click();
+    d.querySelector('[data-field="significado"]').value = ' bilhete ';
+    d.querySelector('[data-save-edit]').click();
     await vi.waitFor(() =>
-      expect(d.querySelector('[data-status-caderno]').textContent).toBe(EDIT_MESSAGES.semMudanca)
+      expect(d.querySelector('[data-notebook-status]').textContent).toBe(EDIT_MESSAGES.semMudanca)
     );
   });
 
@@ -514,10 +514,10 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     const c = notebook();
     const closed = openEditLesson(c, id(c, 1), { hoje: () => TODAY });
     const d = last();
-    expect(d.querySelector('[data-campo="contexto"]')).toBeNull();
-    expect(d.querySelectorAll('[data-campo]')).toHaveLength(4);
-    d.querySelector('#cadernoVariante').value = 'en-GB';
-    d.querySelector('[data-salvar-edicao]').click();
+    expect(d.querySelector('[data-field="contexto"]')).toBeNull();
+    expect(d.querySelectorAll('[data-field]')).toHaveLength(4);
+    d.querySelector('#notebookVariant').value = 'en-GB';
+    d.querySelector('[data-save-edit]').click();
     expect((await closed).sessoes[1].conteudo.idioma).toBe('en-GB');
   });
 
@@ -525,18 +525,18 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     const c = notebook();
     const closed = openEditLesson(c, id(c, 2), { hoje: () => TODAY });
     const d = last();
-    expect(d.querySelector('[data-novos-itens]')).toBeNull();
-    const count = d.querySelector('[data-contagem-trechos]');
+    expect(d.querySelector('[data-new-items]')).toBeNull();
+    const count = d.querySelector('[data-passage-count]');
     expect(count.textContent).toBe('Trechos novos: 0');
-    type(d.querySelector('[data-novos-paragrafos]'), 'One. Two.');
+    type(d.querySelector('[data-new-paragraphs]'), 'One. Two.');
     expect(count.textContent).toBe('Trechos novos: 2');
-    d.querySelector('[data-traducao-novos]').value = 'Um.';
-    d.querySelector('[data-salvar-edicao]').click();
-    expect(d.querySelector('[data-status-caderno]').textContent).toBe(
+    d.querySelector('[data-new-translation]').value = 'Um.';
+    d.querySelector('[data-save-edit]').click();
+    expect(d.querySelector('[data-notebook-status]').textContent).toBe(
       'Escreva uma tradução para cada trecho novo: 2 no total, uma por linha.'
     );
-    d.querySelector('[data-traducao-novos]').value = 'Um.\nDois.';
-    d.querySelector('[data-salvar-edicao]').click();
+    d.querySelector('[data-new-translation]').value = 'Um.\nDois.';
+    d.querySelector('[data-save-edit]').click();
     const result = await closed;
     expect(result.sessoes[2].conteudo.traducaoAlinhada).toHaveLength(4);
     expect(result.sessoes[2].conteudo.marcacoesTexto).toEqual([1]);
@@ -550,12 +550,12 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     );
     const closed = openEditLesson(c, id(c, 0), { hoje: () => TODAY });
     const d = last();
-    expect(d.querySelector('[data-traducao-novos]')).toBeNull();
-    expect(d.querySelector('[data-contagem-trechos]')).toBeNull();
-    expect(d.querySelector('#cadernoVariante')).toBeNull();
+    expect(d.querySelector('[data-new-translation]')).toBeNull();
+    expect(d.querySelector('[data-passage-count]')).toBeNull();
+    expect(d.querySelector('#notebookVariant')).toBeNull();
     expect(d.textContent).not.toContain(EDIT_LESSON_TEXTS.variantHelp);
-    d.querySelector('[data-novos-paragrafos]').value = 'Los autobuses son lentos.';
-    d.querySelector('[data-salvar-edicao]').click();
+    d.querySelector('[data-new-paragraphs]').value = 'Los autobuses son lentos.';
+    d.querySelector('[data-save-edit]').click();
     const result = await closed;
     expect(result.sessoes[0].conteudo.texto).toBe(`${TEXT}\n\nLos autobuses son lentos.`);
     expect(result.sessoes[0].conteudo.idioma).toBe('es-ES');
@@ -577,13 +577,13 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
         ...libs,
       },
     });
-    last().querySelector('[data-novos-itens]').value = 'bus';
-    last().querySelector('[data-salvar-edicao]').click();
+    last().querySelector('[data-new-items]').value = 'bus';
+    last().querySelector('[data-save-edit]').click();
     const version = last();
-    const dashboard = version.querySelector('[data-download-caderno]');
+    const dashboard = version.querySelector('[data-notebook-download]');
     dashboard.querySelector('input[value="epub"]').checked = true;
     dashboard.dispatchEvent(new Event('change', { bubbles: true }));
-    version.querySelector('[data-baixar="epub"]').click();
+    version.querySelector('[data-download="epub"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const files = fflate.unzipSync(new Uint8Array(await downloadedFiles[0].blob.arrayBuffer()));
     expect(fflate.strFromU8(files['OEBPS/painel.xhtml'])).toContain(
@@ -596,34 +596,34 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     const root = document.createElement('div');
     document.body.append(root);
     mountScreen(new ReviewScreen(), root);
-    const input = root.querySelector('#entradaArquivos');
+    const input = root.querySelector('#filesInput');
     Object.defineProperty(input, 'files', {
       configurable: true,
       value: [jsonFile(notebook())],
     });
     input.dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(root.querySelector('[data-editar-licao]')).not.toBeNull());
-    expect(root.querySelectorAll('[data-editar-licao]')).toHaveLength(3);
-    expect(root.querySelector('[data-selo-editado]')).toBeNull();
-    expect(root.querySelector('[data-licoes-caderno]').open).toBe(false);
+    await vi.waitFor(() => expect(root.querySelector('[data-edit-lesson]')).not.toBeNull());
+    expect(root.querySelectorAll('[data-edit-lesson]')).toHaveLength(3);
+    expect(root.querySelector('[data-edited-badge]')).toBeNull();
+    expect(root.querySelector('[data-notebook-lessons]').open).toBe(false);
 
-    root.querySelector('[data-editar-licao]').click();
-    last().querySelector('[data-novos-itens]').value = 'bus';
-    last().querySelector('[data-salvar-edicao]').click();
-    await vi.waitFor(() => expect(root.querySelector('[data-selo-editado]')).not.toBeNull());
-    expect(root.querySelector('[data-selo-editado]').textContent).toBe(
+    root.querySelector('[data-edit-lesson]').click();
+    last().querySelector('[data-new-items]').value = 'bus';
+    last().querySelector('[data-save-edit]').click();
+    await vi.waitFor(() => expect(root.querySelector('[data-edited-badge]')).not.toBeNull());
+    expect(root.querySelector('[data-edited-badge]').textContent).toBe(
       EDIT_LESSON_TEXTS.seloEditado
     );
     // A lista redesenhada continua com as lições à mostra, para seguir editando.
-    expect(root.querySelector('[data-licoes-caderno]').open).toBe(true);
+    expect(root.querySelector('[data-notebook-lessons]').open).toBe(true);
 
     // Trocar o idioma da interface redesenha a lista (datas e botões no idioma novo).
     try {
       settings.set('idiomaInterface', 'en-US');
       applyUiLanguage('en-US');
-      const enList = root.querySelector('[data-lista-licoes]');
+      const enList = root.querySelector('[data-lesson-list]');
       expect(enList.textContent).toContain(translate('Criado em', 'en-US'));
-      expect(enList.querySelector('[data-editar-licao]').textContent.trim()).toBe(
+      expect(enList.querySelector('[data-edit-lesson]').textContent.trim()).toBe(
         translate('✏️ Editar', 'en-US')
       );
     } finally {
@@ -633,12 +633,12 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
 
     // A próxima edição parte da versão editada: "bus" já está na lição.
     answer('');
-    root.querySelector('[data-editar-licao]').click();
+    root.querySelector('[data-edit-lesson]').click();
     const d = last();
-    expect(d.querySelectorAll('[data-item-licao]')).toHaveLength(4);
-    d.querySelector('[data-novos-itens]').value = 'BUS';
-    d.querySelector('[data-salvar-edicao]').click();
-    expect(d.querySelector('[data-status-caderno]').textContent).toBe(
+    expect(d.querySelectorAll('[data-lesson-item]')).toHaveLength(4);
+    d.querySelector('[data-new-items]').value = 'BUS';
+    d.querySelector('[data-save-edit]').click();
+    expect(d.querySelector('[data-notebook-status]').textContent).toBe(
       EDIT_MESSAGES.palavraRepetida
     );
     root.remove();

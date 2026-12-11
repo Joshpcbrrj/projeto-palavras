@@ -95,50 +95,50 @@ export class ReviewScreen {
     render(
       this.root,
       html`
-        <section class="tela">
-          <div id="lembreteCaderno">${this.reminderHtml()}</div>
-          <div class="cartao">
+        <section class="screen">
+          <div id="reminderNotebook">${this.reminderHtml()}</div>
+          <div class="card">
             ${screenHeader({
               icon: '📂',
               titulo: 'Abrir arquivo para estudar ou revisar',
               subtitle:
                 'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.',
             })}
-            <label class="area-arquivos" id="areaArquivos" tabindex="0">
+            <label class="file-area" id="fileArea" tabindex="0">
               <input
                 type="file"
-                id="entradaArquivos"
+                id="filesInput"
                 accept=".pdf,.txt,.md,.srt,.vtt,.json,application/pdf,text/plain,text/vtt,application/json"
                 multiple
                 hidden
               />
-              <span class="area-arquivos__icone" aria-hidden="true">📥</span>
-              <span class="area-arquivos__titulo"
+              <span class="file-area__icon" aria-hidden="true">📥</span>
+              <span class="file-area__title"
                 >Arraste os arquivos aqui ou clique para escolher</span
               >
-              <span class="area-arquivos__ajuda"
+              <span class="file-area__help"
                 >PDF, TXT, MD ou JSON · vários arquivos de uma vez</span
               >
             </label>
-            <label class="area-arquivos" id="areaEpub" tabindex="0">
+            <label class="file-area" id="epubArea" tabindex="0">
               <input
                 type="file"
-                id="entradaEpub"
+                id="epubInput"
                 accept=".epub,application/epub+zip"
                 multiple
                 hidden
               />
-              <span class="area-arquivos__icone" aria-hidden="true">📚</span>
-              <span class="area-arquivos__titulo"
+              <span class="file-area__icon" aria-hidden="true">📚</span>
+              <span class="file-area__title"
                 >Arraste arquivos EPUB aqui ou clique para escolher</span
               >
-              <span class="area-arquivos__ajuda"
+              <span class="file-area__help"
                 >EPUB do app ou de outras fontes · vários arquivos de uma vez</span
               >
             </label>
-            <p class="campo__ajuda" id="statusArquivos" aria-live="polite"></p>
+            <p class="field__help" id="filesStatus" aria-live="polite"></p>
           </div>
-          <div id="areaMateriais">${this.materialsHtml()}</div>
+          <div id="materialsArea">${this.materialsHtml()}</div>
         </section>
       `
     );
@@ -152,11 +152,11 @@ export class ReviewScreen {
   reminderHtml() {
     return html`${
       hasNotebookInUse()
-        ? html`<p class="lembrete-caderno" role="note">📓 ${NOTEBOOK_REMINDER}</p>`
+        ? html`<p class="notebook-reminder" role="note">📓 ${NOTEBOOK_REMINDER}</p>`
         : ''
     }${
       hasStandaloneFromApp()
-        ? html`<p class="aviso-versao-3" role="note" data-aviso-versao-3>
+        ? html`<p class="version-3-notice" role="note" data-version-3-notice>
           ⚠️ ${VERSION_3_FILES_NOTICE}
         </p>`
         : ''
@@ -165,7 +165,7 @@ export class ReviewScreen {
 
   materialsHtml() {
     if (!openMaterials.length && !hasNotebookInUse()) {
-      return html`<div class="cartao">
+      return html`<div class="card">
         ${emptyState({
           icon: '🗂️',
           titulo: 'Nenhum arquivo aberto',
@@ -183,23 +183,23 @@ export class ReviewScreen {
     const combinable = combinableGroups(openMaterials);
 
     return html`
-      <div class="cartao">
-        <div class="secao__cabecalho">
-          <h3 class="secao__titulo">Arquivos abertos (${openMaterials.length})</h3>
-          <div class="acoes">
-            <button type="button" class="btn btn--fantasma btn--pequeno" id="btnLimparLista">
+      <div class="card">
+        <div class="section__header">
+          <h3 class="section__title">Arquivos abertos (${openMaterials.length})</h3>
+          <div class="actions">
+            <button type="button" class="btn btn--ghost btn--small" id="btnClearList">
               ✕ Limpar lista
             </button>
           </div>
         </div>
-        <ul class="materiais">
+        <ul class="materials">
           ${openMaterials.map((m, i) => this.materialHtml(m, i))}
         </ul>
       </div>
       ${combinable.map(
         (c) => html`
-          <div class="cartao cartao--info">
-            <h3 class="secao__titulo">
+          <div class="card card--info">
+            <h3 class="section__title">
               🔗 Combinar ${typeName(c.tipo)} · ${LANGUAGES[c.idioma]?.flag || ''}
               ${LANGUAGES[c.idioma]?.nome || c.idioma}
             </h3>
@@ -207,28 +207,28 @@ export class ReviewScreen {
               <strong>${c.itens.length}</strong> ${typeName(c.tipo)} únicas em ${c.arquivos}
               arquivos.
             </p>
-            <div class="acoes">
+            <div class="actions">
               <button
                 type="button"
-                class="btn btn--primario"
-                data-combinar="${c.tipo}"
-                data-idioma="${c.idioma}"
+                class="btn btn--primary"
+                data-combine="${c.tipo}"
+                data-language="${c.idioma}"
               >
                 ▶ Estudar todas
               </button>
               <button
                 type="button"
-                class="btn btn--secundario"
-                data-combinar-pdf="${c.tipo}"
-                data-idioma="${c.idioma}"
+                class="btn btn--secondary"
+                data-combine-pdf="${c.tipo}"
+                data-language="${c.idioma}"
               >
                 📄 Exportar PDF combinado
               </button>
               <button
                 type="button"
-                class="btn btn--secundario"
-                data-combinar-epub="${c.tipo}"
-                data-idioma="${c.idioma}"
+                class="btn btn--secondary"
+                data-combine-epub="${c.tipo}"
+                data-language="${c.idioma}"
               >
                 📚 Exportar EPUB combinado
               </button>
@@ -244,19 +244,19 @@ export class ReviewScreen {
     const queue = todayQueue(openMaterials);
     if (!queue.length) return '';
     return html`
-      <div class="cartao cartao--info" aria-labelledby="filaHojeTitulo">
-        <h3 class="secao__titulo" id="filaHojeTitulo">📅 Para hoje nesta visita</h3>
+      <div class="card card--info" aria-labelledby="todayQueueTitle">
+        <h3 class="section__title" id="todayQueueTitle">📅 Para hoje nesta visita</h3>
         <p>Fila temporária calculada somente a partir dos arquivos abertos agora.</p>
-        <ul class="lista-itens">
+        <ul class="item-list">
           ${queue.map(
-            ({ material, indice: index, status }) => html`<li class="lista-itens__item">
-              <span class="lista-itens__texto">${material.titulo}</span>
-              <span class="selo selo--aviso">${status.texto}</span>
+            ({ material, indice: index, status }) => html`<li class="item-list__item">
+              <span class="item-list__text">${material.titulo}</span>
+              <span class="badge badge--notice">${status.texto}</span>
               <button
                 type="button"
-                class="btn btn--primario btn--pequeno"
-                data-fila-i="${index}"
-                data-acao="${material.tipo === TYPES.TEXT ? 'ouvir' : 'estudar'}"
+                class="btn btn--primary btn--small"
+                data-queue-i="${index}"
+                data-action="${material.tipo === TYPES.TEXT ? 'ouvir' : 'estudar'}"
               >${material.tipo === TYPES.TEXT ? 'Ouvir' : 'Estudar'}</button>
             </li>`
           )}
@@ -274,51 +274,51 @@ export class ReviewScreen {
         : `${m.itens.length} ${typeName(m.tipo)}`;
     const origin = {
       [ORIGINS.LEGACY]: html`<span
-        class="selo selo--neutro"
+        class="badge badge--neutral"
         title="Gerado por uma versão anterior do app"
         >formato antigo</span
       >`,
-      [ORIGINS.FREE_TEXT]: html`<span class="selo selo--neutro">texto simples</span>`,
+      [ORIGINS.FREE_TEXT]: html`<span class="badge badge--neutral">texto simples</span>`,
     }[m.origin];
     const weak = weakItems(m);
     const due = dueItems(m);
 
     return html`
       <li class="material">
-        <div class="material__icone" aria-hidden="true">${ICONS[m.tipo]}</div>
+        <div class="material__icon" aria-hidden="true">${ICONS[m.tipo]}</div>
         <div class="material__info">
-          <p class="material__titulo">${m.titulo}</p>
+          <p class="material__title">${m.titulo}</p>
           <p class="material__meta">
             ${amount} · ${language?.flag || ''} ${language?.nome || m.idioma} · ${m.fileName}
           </p>
-          <p class="material__selos">
+          <p class="material__badges">
             ${review ? reviewBadge(reviewStatus(review)) : ''} ${origin || ''}
           </p>
         </div>
-        <div class="material__acoes">
+        <div class="material__actions">
           ${
             m.tipo === TYPES.TEXT
               ? html`
                 <button
                   type="button"
-                  class="btn btn--primario btn--pequeno"
-                  data-acao="ouvir"
+                  class="btn btn--primary btn--small"
+                  data-action="ouvir"
                   data-i="${i}"
                 >
                   🎧 Ouvir
                 </button>
                 <button
                   type="button"
-                  class="btn btn--secundario btn--pequeno"
-                  data-acao="palavras"
+                  class="btn btn--secondary btn--small"
+                  data-action="palavras"
                   data-i="${i}"
                 >
                   📖 Palavras
                 </button>
                 <button
                   type="button"
-                  class="btn btn--secundario btn--pequeno"
-                  data-acao="frases"
+                  class="btn btn--secondary btn--small"
+                  data-action="frases"
                   data-i="${i}"
                 >
                   💬 Frases
@@ -326,8 +326,8 @@ export class ReviewScreen {
               `
               : html`<button
                 type="button"
-                class="btn btn--primario btn--pequeno"
-                data-acao="estudar"
+                class="btn btn--primary btn--small"
+                data-action="estudar"
                 data-i="${i}"
               >
                 ▶ Estudar
@@ -337,8 +337,8 @@ export class ReviewScreen {
             m.tipo !== TYPES.TEXT && weak.length
               ? html`<button
                 type="button"
-                class="btn btn--secundario btn--pequeno"
-                data-acao="fracas"
+                class="btn btn--secondary btn--small"
+                data-action="fracas"
                 data-i="${i}"
               >Revisar fracas (${weak.length})</button>`
               : ''
@@ -347,8 +347,8 @@ export class ReviewScreen {
             m.tipo !== TYPES.TEXT && due.length
               ? html`<button
                 type="button"
-                class="btn btn--secundario btn--pequeno"
-                data-acao="vencidas"
+                class="btn btn--secondary btn--small"
+                data-action="vencidas"
                 data-i="${i}"
               >Revisar vencidas (${due.length})</button>`
               : ''
@@ -357,8 +357,8 @@ export class ReviewScreen {
             isConvertibleMaterial(m)
               ? html`<button
                 type="button"
-                class="btn btn--secundario btn--pequeno"
-                data-acao="converter"
+                class="btn btn--secondary btn--small"
+                data-action="converter"
                 data-i="${i}"
               >${CREATE_NOTEBOOK_TEXTS.converter}</button>`
               : ''
@@ -367,16 +367,16 @@ export class ReviewScreen {
             m.tipo !== TYPES.TEXT
               ? html`<button
                 type="button"
-                class="btn btn--fantasma btn--pequeno"
-                data-acao="tsv"
+                class="btn btn--ghost btn--small"
+                data-action="tsv"
                 data-i="${i}"
               >Exportar TSV</button>`
               : ''
           }
           <button
             type="button"
-            class="btn btn--fantasma btn--pequeno"
-            data-acao="ver"
+            class="btn btn--ghost btn--small"
+            data-action="ver"
             data-i="${i}"
             aria-expanded="false"
           >
@@ -384,25 +384,25 @@ export class ReviewScreen {
           </button>
           <button
             type="button"
-            class="btn btn--fantasma btn--icone btn--pequeno"
-            data-acao="remover"
+            class="btn btn--ghost btn--icon btn--small"
+            data-action="remover"
             data-i="${i}"
             aria-label="Remover ${m.titulo} da lista"
           >
             ✕
           </button>
         </div>
-        <div class="material__previa" id="previa${i}" hidden>
+        <div class="material__preview" id="previa${i}" hidden>
           ${
             m.tipo === TYPES.TEXT
-              ? html`<p class="material__texto">${m.texto}</p>`
-              : html`<ol class="material__itens">
+              ? html`<p class="material__text">${m.texto}</p>`
+              : html`<ol class="material__items">
                 ${m.itens.map(
                   (item, index) => html`<li>
                     <span data-i18n-ignore>${item}</span>
                     ${
                       m.contextos?.[index]
-                        ? html`<p class="texto-suave texto-pequeno">
+                        ? html`<p class="text-soft text-small">
                           Contexto: ${m.contextos[index]}
                         </p>`
                         : ''
@@ -411,7 +411,7 @@ export class ReviewScreen {
                     ${m.notas?.[index] ? html`<p>Nota: ${m.notas[index]}</p>` : ''}
                     ${
                       m.progresso?.[index]
-                        ? html`<p class="texto-suave texto-pequeno">
+                        ? html`<p class="text-soft text-small">
                           Revisado: ${m.progresso[index].revisadoEm || '—'} · Revisar:
                           ${m.progresso[index].revisarEm || '—'} · Nível:
                           ${m.progresso[index].nivel || '—'}
@@ -429,8 +429,8 @@ export class ReviewScreen {
 
   bind() {
     const r = this.root;
-    this.bindArea($('#areaArquivos', r), $('#entradaArquivos', r), 'PDF');
-    this.bindArea($('#areaEpub', r), $('#entradaEpub', r), 'EPUB');
+    this.bindArea($('#fileArea', r), $('#filesInput', r), 'PDF');
+    this.bindArea($('#epubArea', r), $('#epubInput', r), 'EPUB');
     this.bindMaterials();
   }
 
@@ -449,11 +449,11 @@ export class ReviewScreen {
     ['dragenter', 'dragover'].forEach((ev) =>
       area.addEventListener(ev, (e) => {
         e.preventDefault();
-        area.classList.add('area-arquivos--ativa');
+        area.classList.add('file-area--active');
       })
     );
     ['dragleave', 'drop'].forEach((ev) =>
-      area.addEventListener(ev, () => area.classList.remove('area-arquivos--ativa'))
+      area.addEventListener(ev, () => area.classList.remove('file-area--active'))
     );
     area.addEventListener('drop', (e) => {
       e.preventDefault();
@@ -463,7 +463,7 @@ export class ReviewScreen {
 
   bindMaterials() {
     const r = this.root;
-    const materialsArea = $('#areaMateriais', r);
+    const materialsArea = $('#materialsArea', r);
 
     materialsArea.onchange = (e) => notebookChange(e.target);
 
@@ -471,28 +471,23 @@ export class ReviewScreen {
       const button = e.target.closest('button');
       if (!button) return;
 
-      if (button.id === 'btnLimparLista') {
+      if (button.id === 'btnClearList') {
         openMaterials = [];
         this.updateList();
         return;
       }
       if (notebookClick(button, () => this.updateList())) return;
-      const {
-        combinar: combine,
-        combinarPdf: combinePdf,
-        combinarEpub: combineEpub,
-        idioma: language,
-      } = button.dataset;
+      const { combine, combinePdf, combineEpub, language } = button.dataset;
       if (combine) return this.studyCombined(combine, language);
       if (combinePdf) return this.exportCombined(button, combinePdf, language, 'PDF');
       if (combineEpub) return this.exportCombined(button, combineEpub, language, 'EPUB');
 
       // Um botão de uma lista já redesenhada não tem mais o seu material.
-      const material = openMaterials[Number(button.dataset.i ?? button.dataset.filaI)];
+      const material = openMaterials[Number(button.dataset.i ?? button.dataset.queueI)];
       if (!material) return;
       const options = { idioma: material.idioma };
 
-      switch (button.dataset.acao) {
+      switch (button.dataset.action) {
         case 'estudar':
           this.navigateStudy(material, material.itens);
           break;
@@ -515,14 +510,14 @@ export class ReviewScreen {
         case 'palavras':
         case 'frases': {
           const items =
-            button.dataset.acao === 'frases'
+            button.dataset.action === 'frases'
               ? extractSentences(material.texto, options)
               : extractWords(material.texto, {
                   ...options,
                   ignorarComuns: settings.get('ignorarComuns'),
                 });
           if (!items.length) return toast.aviso('Nada encontrado neste texto.');
-          navigate(button.dataset.acao === 'frases' ? ROUTES.SENTENCES : ROUTES.WORDS, {
+          navigate(button.dataset.action === 'frases' ? ROUTES.SENTENCES : ROUTES.WORDS, {
             itens: items,
             idioma: material.idioma,
           });
@@ -562,8 +557,8 @@ export class ReviewScreen {
   }
 
   updateList() {
-    render($('#lembreteCaderno', this.root), this.reminderHtml());
-    render($('#areaMateriais', this.root), this.materialsHtml());
+    render($('#reminderNotebook', this.root), this.reminderHtml());
+    render($('#materialsArea', this.root), this.materialsHtml());
   }
 
   /**
@@ -579,7 +574,7 @@ export class ReviewScreen {
     const audios = selected.length - files.length;
     if (audios) toast.info(audios === 1 ? audio : audiosText(audios));
     if (!files.length) return;
-    const status = $('#statusArquivos', this.root);
+    const status = $('#filesStatus', this.root);
     const errors = [];
     let openedCount = 0;
     let openedFull = false;

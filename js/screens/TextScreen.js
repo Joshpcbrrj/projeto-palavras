@@ -133,7 +133,7 @@ export class TextScreen {
 
   setPendingChanges(pending) {
     this.pendingChanges = Boolean(pending);
-    const notice = $('#avisoAlteracoesTexto', this.root);
+    const notice = $('#textChangesNotice', this.root);
     if (notice) notice.hidden = !this.pendingChanges;
   }
 
@@ -144,40 +144,40 @@ export class TextScreen {
     render(
       this.root,
       html`
-        <section class="tela">
-          <header class="criar__cabecalho">
-            <p class="criar__etiqueta">Seu material</p>
-            <h1 class="criar__titulo">Cole seu texto aqui</h1>
-            <p class="criar__subtitulo">
+        <section class="screen">
+          <header class="create__header">
+            <p class="create__tag">Seu material</p>
+            <h1 class="create__title">Cole seu texto aqui</h1>
+            <p class="create__subtitle">
               Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.
             </p>
           </header>
-          <div class="cartao">
+          <div class="card">
             ${
               this.fonte
-                ? html`<p class="cartao__nota texto-pequeno">Fonte: <a href="${this.fonte.url}" target="_blank" rel="noopener">${this.fonte.nome} — ${this.fonte.titulo}</a> (${this.fonte.licenca})</p>`
+                ? html`<p class="card__note text-small">Fonte: <a href="${this.fonte.url}" target="_blank" rel="noopener">${this.fonte.nome} — ${this.fonte.titulo}</a> (${this.fonte.licenca})</p>`
                 : ''
             }
             ${
               this.material?.revisao
-                ? html`<p class="cartao__nota">
+                ? html`<p class="card__note">
                   📄 ${this.material.titulo} · ${reviewBadge(reviewStatus(this.material.revisao))}
                 </p>`
                 : ''
             }
-            <div class="abas" role="tablist">
+            <div class="tabs" role="tablist">
               <button
                 role="tab"
-                class="abas__aba"
-                id="abaEditar"
+                class="tabs__tab"
+                id="tabEdit"
                 aria-selected="${this.modo === 'editar'}"
               >
                 ✏️ Editar
               </button>
               <button
                 role="tab"
-                class="abas__aba"
-                id="abaOuvir"
+                class="tabs__tab"
+                id="tabListen"
                 aria-selected="${this.modo === 'ouvir'}"
               >
                 🎧 Ouvir
@@ -189,8 +189,8 @@ export class TextScreen {
       `
     );
 
-    $('#abaEditar', this.root).addEventListener('click', () => this.changeMode('editar'));
-    $('#abaOuvir', this.root).addEventListener('click', () => this.changeMode('ouvir'));
+    $('#tabEdit', this.root).addEventListener('click', () => this.changeMode('editar'));
+    $('#tabListen', this.root).addEventListener('click', () => this.changeMode('ouvir'));
     if (this.modo === 'editar') this.bindEditor();
     else this.bindReader();
     this.bindExport();
@@ -200,7 +200,7 @@ export class TextScreen {
     if (mode === this.modo) return;
     if (mode === 'ouvir' && !this.texto.trim()) {
       toast.aviso('Digite ou cole um texto antes de ouvir.');
-      $('#textoConteudo', this.root)?.focus();
+      $('#textContent', this.root)?.focus();
       return;
     }
     this.reader.parar();
@@ -222,63 +222,63 @@ export class TextScreen {
 
   editorHtml() {
     return html`
-      <div class="cartao">
-        <div class="grade-2 grade-2--compacta">
-          <div class="campo">
-            <label class="campo__rotulo" for="textoTitulo">Título</label>
+      <div class="card">
+        <div class="grid-2 grid-2--compact">
+          <div class="field">
+            <label class="field__label" for="textTitle">Título</label>
             <input
-              id="textoTitulo"
+              id="textTitle"
               class="input"
               maxlength="120"
               placeholder="Ex.: Viagem a Lisboa"
               value="${this.titulo}"
             />
           </div>
-          ${languageSelect({ id: 'textoIdioma', value: this.idioma, label: 'Idioma do texto' })}
+          ${languageSelect({ id: 'textLanguage', value: this.idioma, label: 'Idioma do texto' })}
         </div>
-        <div class="campo">
-          <label class="campo__rotulo" for="textoConteudo">Texto</label>
+        <div class="field">
+          <label class="field__label" for="textContent">Texto</label>
           <textarea
-            id="textoConteudo"
+            id="textContent"
             class="input input--area"
             rows="12"
             placeholder="Cole aqui o texto que você quer ouvir e estudar…"
           >
 ${this.texto}</textarea
           >
-          <p class="campo__ajuda" id="textoEstatisticas" aria-live="polite"></p>
+          <p class="field__help" id="textStats" aria-live="polite"></p>
         </div>
-        <div class="grade-2 grade-2--compacta">
+        <div class="grid-2 grid-2--compact">
           ${languageSelect({
-            id: 'textoIdiomaDestino',
+            id: 'textTargetLanguage',
             value: this.idiomaDestino,
             label: 'Idioma da tradução',
           })}
-          <div class="campo">
-            <label class="campo__rotulo" for="textoTraducaoAlinhada">Tradução alinhada</label>
+          <div class="field">
+            <label class="field__label" for="alignedTranslationText">Tradução alinhada</label>
             <textarea
-              id="textoTraducaoAlinhada"
+              id="alignedTranslationText"
               class="input input--area"
               rows="6"
               placeholder="Uma tradução por frase, na mesma ordem do texto."
             >${this.alignedTranslationText}</textarea>
-            <p class="campo__ajuda" id="textoTraducaoStatus" aria-live="polite"></p>
+            <p class="field__help" id="translationStatusText" aria-live="polite"></p>
           </div>
         </div>
-        <div class="acoes acoes--entre">
-          <div class="acoes">
-            <label class="btn btn--fantasma">
+        <div class="actions actions--between">
+          <div class="actions">
+            <label class="btn btn--ghost">
               📎 Abrir texto ou legenda
               <input
                 type="file"
-                id="textoArquivo"
+                id="textFileName"
                 accept=".txt,.md,.srt,.vtt,text/plain,text/vtt"
                 hidden
               />
             </label>
-            <button type="button" class="btn btn--fantasma" id="btnLimpar">🧹 Limpar</button>
+            <button type="button" class="btn btn--ghost" id="btnClear">🧹 Limpar</button>
           </div>
-          <button type="button" class="btn btn--primario btn--grande" id="btnIrOuvir">
+          <button type="button" class="btn btn--primary btn--large" id="btnGoListen">
             🎧 Ouvir texto
           </button>
         </div>
@@ -288,17 +288,17 @@ ${this.texto}</textarea
 
   bindEditor() {
     const r = this.root;
-    const area = $('#textoConteudo', r);
+    const area = $('#textContent', r);
     const stats = () => {
       const words = countWords(this.texto);
       const sentences = extractSentences(this.texto, { removeDuplicates: false }).length;
       const minutes = words / (150 * this.velocidade);
-      $('#textoEstatisticas', r).textContent = words
+      $('#textStats', r).textContent = words
         ? `${words} palavras · ${sentences} frases · ≈ ${formatDuration(minutes * 60)} de leitura`
         : '';
     };
     const updateTranslationStatus = () => {
-      const status = $('#textoTraducaoStatus', r);
+      const status = $('#translationStatusText', r);
       if (!this.alignedTranslationText.trim()) {
         status.textContent =
           'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.';
@@ -316,34 +316,34 @@ ${this.texto}</textarea
       this.marcacoesTexto.clear();
       this.alignedTranslations = [];
       this.alignedTranslationText = '';
-      $('#textoTraducaoAlinhada', r).value = '';
+      $('#alignedTranslationText', r).value = '';
       this.setPendingChanges(Boolean(this.texto.trim()));
       stats();
       updateTranslationStatus();
     });
-    $('#textoTitulo', r).addEventListener('input', (e) => {
+    $('#textTitle', r).addEventListener('input', (e) => {
       this.titulo = e.target.value;
       this.setPendingChanges(Boolean(this.texto.trim()));
     });
-    $('#textoIdioma', r).addEventListener('change', (e) => {
+    $('#textLanguage', r).addEventListener('change', (e) => {
       this.idioma = e.target.value;
       settings.set('idiomaOrigem', this.idioma);
       this.setPendingChanges(Boolean(this.texto.trim()));
       updateTranslationToggle(r, this.idioma);
       updateTranslationStatus();
     });
-    $('#textoIdiomaDestino', r).addEventListener('change', (e) => {
+    $('#textTargetLanguage', r).addEventListener('change', (e) => {
       this.idiomaDestino = e.target.value;
       settings.set('idiomaDestino', this.idiomaDestino);
       this.setPendingChanges(Boolean(this.texto.trim()));
     });
-    $('#textoTraducaoAlinhada', r).addEventListener('input', (e) => {
+    $('#alignedTranslationText', r).addEventListener('input', (e) => {
       this.alignedTranslationText = e.target.value;
       this.alignedTranslations = this.getAlignedTranslation() || [];
       this.setPendingChanges(Boolean(this.texto.trim()));
       updateTranslationStatus();
     });
-    $('#textoArquivo', r).addEventListener('change', async (e) => {
+    $('#textFileName', r).addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const content = await readFileText(file);
@@ -357,15 +357,15 @@ ${this.texto}</textarea
       this.marcacoesTexto.clear();
       this.alignedTranslations = [];
       this.alignedTranslationText = '';
-      $('#textoTraducaoAlinhada', r).value = '';
+      $('#alignedTranslationText', r).value = '';
       this.setPendingChanges(Boolean(this.texto.trim()));
       if (!this.titulo) {
         this.titulo = file.name.replace(/\.[^.]+$/, '');
-        $('#textoTitulo', r).value = this.titulo;
+        $('#textTitle', r).value = this.titulo;
       }
       stats();
     });
-    $('#btnLimpar', r).addEventListener('click', () => {
+    $('#btnClear', r).addEventListener('click', () => {
       this.texto = '';
       this.marcacoesTexto.clear();
       this.setPendingChanges(false);
@@ -376,12 +376,12 @@ ${this.texto}</textarea
       area.value = '';
       this.alignedTranslations = [];
       this.alignedTranslationText = '';
-      $('#textoTraducaoAlinhada', r).value = '';
-      $('#textoTitulo', r).value = '';
+      $('#alignedTranslationText', r).value = '';
+      $('#textTitle', r).value = '';
       stats();
       area.focus();
     });
-    $('#btnIrOuvir', r).addEventListener('click', () => {
+    $('#btnGoListen', r).addEventListener('click', () => {
       speaker.unlock();
       this.changeMode('ouvir');
     });
@@ -404,8 +404,8 @@ ${this.texto}</textarea
       const marked = this.marcacoesTexto.has(i);
       parts.push(
         html`<span
-          class="leitor__trecho ${marked ? 'leitor__trecho--revisar' : ''}"
-          data-trecho="${i}"
+          class="reader__passage ${marked ? 'reader__passage--review' : ''}"
+          data-passage="${i}"
           role="button"
           tabindex="0"
           aria-label="Ouvir frase ${i + 1}${marked ? ', marcada para revisar' : ''}: ${passage}"
@@ -413,12 +413,12 @@ ${this.texto}</textarea
         >`
       );
       if (alignedTranslations) {
-        parts.push(html`<span class="leitor__traducao" data-traducao-trecho="${i}">
+        parts.push(html`<span class="reader__translation" data-passage-translation="${i}">
           <span>${alignedTranslations[i]}</span>
           <button
             type="button"
-            class="btn btn--fantasma btn--pequeno"
-            data-ouvir-traducao="${i}"
+            class="btn btn--ghost btn--small"
+            data-listen-translation="${i}"
             aria-label="Ouvir tradução da frase ${i + 1}"
             title="Ouvir tradução"
           >🔊</button>
@@ -429,14 +429,14 @@ ${this.texto}</textarea
     parts.push(this.texto.slice(cursor));
 
     return html`
-      <div class="cartao leitor">
-        <div class="grade-2 grade-2--compacta">
-          ${languageSelect({ id: 'leitorIdioma', value: this.idioma, label: 'Idioma da leitura' })}
-          ${voiceSelect({ id: 'leitorVoz' })}
+      <div class="card reader">
+        <div class="grid-2 grid-2--compact">
+          ${languageSelect({ id: 'readerLanguage', value: this.idioma, label: 'Idioma da leitura' })}
+          ${voiceSelect({ id: 'readerVoice' })}
           ${
             alignedTranslations
               ? languageSelect({
-                  id: 'leitorIdiomaDestino',
+                  id: 'readerTargetLanguage',
                   value: this.idiomaDestino,
                   label: 'Idioma da tradução',
                 })
@@ -444,22 +444,22 @@ ${this.texto}</textarea
           }
         </div>
 
-        <div class="leitor__topo">
-          <span id="leitorPosicao" class="estudo__contador">Frase 1 de ${passages.length}</span>
-          <span id="leitorEstado" class="selo selo--neutro">Pronto para ouvir</span>
+        <div class="reader__top">
+          <span id="readerPosition" class="study__counter">Frase 1 de ${passages.length}</span>
+          <span id="readerState" class="badge badge--neutral">Pronto para ouvir</span>
         </div>
-        <div class="barra"><div class="barra__preenchimento" id="leitorBarra"></div></div>
+        <div class="bar"><div class="bar__fill" id="readerBar"></div></div>
 
         <!-- Sem espaços em volta do conteúdo: o texto usa white-space: pre-wrap. -->
-        <div class="leitor__texto" id="leitorTexto" tabindex="0" role="region"
-          aria-controls="leitorPosicao leitorEstado leitorBarra"
+        <div class="reader__text" id="readerText" tabindex="0" role="region"
+          aria-controls="readerPosition readerState readerBar"
           aria-label="Texto. Clique em uma frase para ouvir a partir dela.">${parts}</div>
 
-        <div class="acoes leitor__revisao">
+        <div class="actions reader__review">
           <button
             type="button"
-            class="btn btn--secundario"
-            id="btnMarcarTrecho"
+            class="btn btn--secondary"
+            id="btnMarkPassage"
             aria-pressed="${this.marcacoesTexto.has(this.reader.indice)}"
             ${passages.length ? '' : html`disabled`}
           >
@@ -470,88 +470,88 @@ ${this.texto}</textarea
             }
           </button>
         </div>
-        <p class="campo__ajuda" id="marcacaoTrechoStatus" aria-live="polite">
+        <p class="field__help" id="passageMarkStatus" aria-live="polite">
           ${
             this.marcacoesTexto.size
               ? `${this.marcacoesTexto.size} frase(s) marcada(s) para destacar no PDF.`
               : 'Marque a frase atual para destacá-la no PDF.'
           }
         </p>
-        <div class="acoes leitor__revisao">
-          <button type="button" class="btn btn--fantasma" id="btnClozeFrase">
+        <div class="actions reader__review">
+          <button type="button" class="btn btn--ghost" id="btnClozeSentence">
             🧩 Treinar frase atual
           </button>
         </div>
 
-        <div class="captura-vocabulario">
-          <h3 class="secao__titulo">Guardar vocabulário com contexto</h3>
-          <p class="texto-suave">
+        <div class="vocabulary-capture">
+          <h3 class="section__title">Guardar vocabulário com contexto</h3>
+          <p class="text-soft">
             Selecione uma palavra ou expressão em uma frase. O contexto será incluído no estudo e
             no PDF.
           </p>
-          <div class="acoes">
-            <button type="button" class="btn btn--secundario" id="btnCapturarPalavra" disabled>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btnCaptureWord" disabled>
               ➕ Adicionar seleção
             </button>
             <button
               type="button"
-              class="btn btn--primario"
-              id="btnEstudarCapturadas"
+              class="btn btn--primary"
+              id="btnStudyCaptured"
               ${this.palavrasCapturadas.length ? '' : html`hidden`}
             >
               Estudar palavras capturadas (${this.palavrasCapturadas.length})
             </button>
           </div>
-          <p class="campo__ajuda" id="vocabCapturaStatus" aria-live="polite">
+          <p class="field__help" id="vocabCaptureStatus" aria-live="polite">
             ${this.captureStatus}
           </p>
-          <ol class="lista-itens" id="vocabCapturas">
+          <ol class="item-list" id="vocabCaptures">
             ${this.palavrasCapturadas.map(
-              (word, i) => html`<li class="captura-vocabulario__item">
+              (word, i) => html`<li class="vocabulary-capture__item">
                 <strong data-i18n-ignore>${word}</strong>
-                <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.capturedContexts[i]}</p>
-                <div class="acoes">
+                <p class="text-soft text-small" data-i18n-ignore>${this.capturedContexts[i]}</p>
+                <div class="actions">
                   <a
-                    class="btn btn--fantasma btn--pequeno"
+                    class="btn btn--ghost btn--small"
                     href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word)}"
                     target="_blank"
                     rel="noopener noreferrer"
                   >Dicionário</a>
                   <a
-                    class="btn btn--fantasma btn--pequeno"
+                    class="btn btn--ghost btn--small"
                     href="https://youglish.com/pronounce/${encodeURIComponent(word)}/english"
                     target="_blank"
                     rel="noopener noreferrer"
                   >YouGlish</a>
-                  <button type="button" class="btn btn--secundario btn--pequeno" data-cloze="${i}">
+                  <button type="button" class="btn btn--secondary btn--small" data-cloze="${i}">
                     Treinar cloze
                   </button>
                 </div>
               </li>`
             )}
           </ol>
-          <div class="cloze-pratica" id="clozePratica" hidden>
-            <h4 class="secao__titulo">Complete a lacuna</h4>
-            <p id="clozeFrase" class="cloze-pratica__frase" data-i18n-ignore></p>
-            <div class="campo">
-              <label class="campo__rotulo" for="clozeResposta">Sua resposta</label>
-              <input id="clozeResposta" class="input" autocomplete="off" />
+          <div class="cloze-practice" id="clozePractice" hidden>
+            <h4 class="section__title">Complete a lacuna</h4>
+            <p id="clozeSentence" class="cloze-practice__sentence" data-i18n-ignore></p>
+            <div class="field">
+              <label class="field__label" for="clozeAnswer">Sua resposta</label>
+              <input id="clozeAnswer" class="input" autocomplete="off" />
             </div>
-            <div class="acoes">
-              <button type="button" class="btn btn--fantasma" id="clozeOuvir">🔊 Ouvir frase</button>
-              <button type="button" class="btn btn--secundario" id="clozeVerificar">Verificar</button>
-              <button type="button" class="btn btn--fantasma" id="clozeRevelar">Revelar resposta</button>
-              <button type="button" class="btn btn--fantasma" id="clozeFechar">Fechar exercício</button>
+            <div class="actions">
+              <button type="button" class="btn btn--ghost" id="clozeListen">🔊 Ouvir frase</button>
+              <button type="button" class="btn btn--secondary" id="clozeCheck">Verificar</button>
+              <button type="button" class="btn btn--ghost" id="clozeReveal">Revelar resposta</button>
+              <button type="button" class="btn btn--ghost" id="clozeClose">Fechar exercício</button>
             </div>
             <p id="clozeFeedback" aria-live="polite"></p>
           </div>
         </div>
 
-        <div class="controles" role="group" aria-label="Controles de leitura">
+        <div class="controls" role="group" aria-label="Controles de leitura">
           <button
             type="button"
-            class="btn btn--secundario btn--redondo"
-            id="btnInicio"
+            class="btn btn--secondary btn--round"
+            id="btnHome"
             title="Voltar ao início"
             aria-label="Voltar ao início"
           >
@@ -559,8 +559,8 @@ ${this.texto}</textarea
           </button>
           <button
             type="button"
-            class="btn btn--secundario btn--redondo"
-            id="btnFraseAnterior"
+            class="btn btn--secondary btn--round"
+            id="btnSentencePrevious"
             title="Frase anterior (←)"
             aria-label="Frase anterior"
           >
@@ -568,8 +568,8 @@ ${this.texto}</textarea
           </button>
           <button
             type="button"
-            class="btn btn--primario btn--redondo btn--grande"
-            id="btnTocar"
+            class="btn btn--primary btn--round btn--large"
+            id="btnPlay"
             title="Ouvir (Espaço)"
             aria-label="Ouvir"
           >
@@ -577,8 +577,8 @@ ${this.texto}</textarea
           </button>
           <button
             type="button"
-            class="btn btn--secundario btn--redondo"
-            id="btnFraseProxima"
+            class="btn btn--secondary btn--round"
+            id="btnSentenceNext"
             title="Próxima frase (→)"
             aria-label="Próxima frase"
           >
@@ -586,8 +586,8 @@ ${this.texto}</textarea
           </button>
           <button
             type="button"
-            class="btn btn--perigo-suave btn--redondo"
-            id="btnParar"
+            class="btn btn--danger-soft btn--round"
+            id="btnStop"
             title="Parar (Esc)"
             aria-label="Parar"
           >
@@ -595,31 +595,31 @@ ${this.texto}</textarea
           </button>
         </div>
 
-        <div class="acoes acoes--centro leitor__loop">
-          <button type="button" class="btn btn--fantasma" id="btnLoopA">Marcar início A</button>
-          <button type="button" class="btn btn--fantasma" id="btnLoopB">Marcar fim B</button>
-          <button type="button" class="btn btn--fantasma" id="btnLoopSelecao" disabled>
+        <div class="actions actions--center reader__loop">
+          <button type="button" class="btn btn--ghost" id="btnLoopA">Marcar início A</button>
+          <button type="button" class="btn btn--ghost" id="btnLoopB">Marcar fim B</button>
+          <button type="button" class="btn btn--ghost" id="btnLoopSelection" disabled>
             Repetir seleção A–B
           </button>
-          <button type="button" class="btn btn--fantasma" id="btnLimparLoop" disabled>
+          <button type="button" class="btn btn--ghost" id="btnClearLoop" disabled>
             Desativar repetição A–B
           </button>
-          <button type="button" class="btn btn--fantasma" id="btnEscadaVelocidade">
+          <button type="button" class="btn btn--ghost" id="btnLadderSpeed">
             Escada de velocidade · frase atual
           </button>
         </div>
-        <p class="campo__ajuda" id="leitorLoopStatus" aria-live="polite">
+        <p class="field__help" id="readerLoopStatus" aria-live="polite">
           Selecione A e B para repetir um trecho.
         </p>
 
-        <details class="mais-opcoes leitor__velocidades">
-          <summary class="mais-opcoes__titulo">⚙️ Velocidade por etapa</summary>
-          <div class="leitor__escada">
+        <details class="more-options reader__speeds">
+          <summary class="more-options__title">⚙️ Velocidade por etapa</summary>
+          <div class="reader__ladder">
             ${['Primeira escuta', 'Segunda escuta', 'Terceira escuta'].map(
               (label, index) =>
-                html`<label class="campo">
-                <span class="campo__rotulo">${label}</span>
-                <select class="input" data-escada="${index}">
+                html`<label class="field">
+                <span class="field__label">${label}</span>
+                <select class="input" data-ladder="${index}">
                   ${[0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5].map(
                     (speed) =>
                       html`<option
@@ -631,11 +631,11 @@ ${this.texto}</textarea
               </label>`
             )}
           </div>
-          <p class="campo__ajuda">A escada usa estas velocidades sem alterar a velocidade geral.</p>
+          <p class="field__help">A escada usa estas velocidades sem alterar a velocidade geral.</p>
         </details>
 
-        <div class="estudo__ajustes">
-          ${speedControl({ id: 'leitorVelocidade', value: this.velocidade })}
+        <div class="study__settings">
+          ${speedControl({ id: 'readerSpeed', value: this.velocidade })}
           ${segmented({
             nome: 'leitorPausa',
             label: 'Pausa entre frases',
@@ -648,7 +648,7 @@ ${this.texto}</textarea
             ],
           })}
           ${toggle({
-            id: 'leitorRepetir',
+            id: 'readerRepeat',
             label: 'Repetir a frase atual',
             help: 'Ótimo para treinar a pronúncia.',
             marked: this.reader.repeatPassage,
@@ -661,14 +661,14 @@ ${this.texto}</textarea
           })}
           <button
             type="button"
-            class="btn btn--secundario"
-            id="btnRevelarTexto"
+            class="btn btn--secondary"
+            id="btnRevealText"
             ${this.shadowingMode ? '' : html`hidden`}
           >
             Mostrar texto
           </button>
         </div>
-        <p class="atalhos" aria-hidden="true">
+        <p class="shortcuts" aria-hidden="true">
           <kbd>Espaço</kbd> ouvir/pausar · <kbd>←</kbd> <kbd>→</kbd> frase anterior/próxima ·
           <kbd>Esc</kbd> parar
         </p>
@@ -680,95 +680,97 @@ ${this.texto}</textarea
     const r = this.root;
     const reader = this.reader;
 
-    $('#leitorIdioma', r).addEventListener('change', (e) => {
+    $('#readerLanguage', r).addEventListener('change', (e) => {
       this.idioma = e.target.value;
       settings.set('idiomaOrigem', this.idioma);
       reader.setLanguage(this.idioma);
       this.voiceSelect.update();
       updateTranslationToggle(r, this.idioma);
     });
-    $('#leitorIdiomaDestino', r)?.addEventListener('change', (e) => {
+    $('#readerTargetLanguage', r)?.addEventListener('change', (e) => {
       this.idiomaDestino = e.target.value;
       settings.set('idiomaDestino', this.idiomaDestino);
       this.setPendingChanges(true);
     });
     this.voiceSelect = bindVoiceSelect(
       r,
-      'leitorVoz',
+      'readerVoice',
       () => this.idioma,
       () => this.velocidade
     );
 
-    $('#btnTocar', r).addEventListener('click', () => {
+    $('#btnPlay', r).addEventListener('click', () => {
       speaker.unlock();
       reader.alternar();
     });
-    $('#btnInicio', r).addEventListener('click', () => reader.reiniciar());
-    $('#btnFraseAnterior', r).addEventListener('click', () => reader.anterior());
-    $('#btnFraseProxima', r).addEventListener('click', () => reader.proximo());
-    $('#btnParar', r).addEventListener('click', () => reader.parar());
-    $('#btnClozeFrase', r).addEventListener('click', () => this.openSentenceCloze(reader.indice));
-    $('#btnMarcarTrecho', r).addEventListener('click', () => {
+    $('#btnHome', r).addEventListener('click', () => reader.reiniciar());
+    $('#btnSentencePrevious', r).addEventListener('click', () => reader.anterior());
+    $('#btnSentenceNext', r).addEventListener('click', () => reader.proximo());
+    $('#btnStop', r).addEventListener('click', () => reader.parar());
+    $('#btnClozeSentence', r).addEventListener('click', () =>
+      this.openSentenceCloze(reader.indice)
+    );
+    $('#btnMarkPassage', r).addEventListener('click', () => {
       const index = reader.indice;
       if (index < 0 || index >= reader.total) return;
-      const passage = r.querySelector(`[data-trecho="${index}"]`);
+      const passage = r.querySelector(`[data-passage="${index}"]`);
       const { marks, marked } = togglePassageMark(this.marcacoesTexto, index);
       this.marcacoesTexto = marks;
       this.setPendingChanges(true);
-      passage?.classList.toggle('leitor__trecho--revisar', marked);
+      passage?.classList.toggle('reader__passage--review', marked);
       passage?.setAttribute(
         'aria-label',
         `Ouvir frase ${index + 1}${marked ? ', marcada para revisar' : ''}: ${passage.textContent}`
       );
-      const button = $('#btnMarcarTrecho', r);
+      const button = $('#btnMarkPassage', r);
       button.setAttribute('aria-pressed', String(marked));
       button.textContent = marked ? 'Remover marcação para revisar' : 'Marcar frase para revisar';
-      $('#marcacaoTrechoStatus', r).textContent = this.marcacoesTexto.size
+      $('#passageMarkStatus', r).textContent = this.marcacoesTexto.size
         ? `${this.marcacoesTexto.size} frase(s) marcada(s) para destacar no PDF.`
         : 'Marque a frase atual para destacá-la no PDF.';
     });
     $('#btnLoopA', r).addEventListener('click', () => {
       this.loopAIndex = reader.indice;
-      $('#leitorLoopStatus', r).textContent = `Início A marcado na frase ${reader.indice + 1}.`;
+      $('#readerLoopStatus', r).textContent = `Início A marcado na frase ${reader.indice + 1}.`;
       $('#btnLoopB', r).focus();
     });
     $('#btnLoopB', r).addEventListener('click', () => {
       if (this.loopAIndex === null || !reader.setLoopAB(this.loopAIndex, reader.indice)) {
-        $('#leitorLoopStatus', r).textContent =
+        $('#readerLoopStatus', r).textContent =
           'Marque A antes de B; o fim precisa ser igual ou posterior ao início.';
         return;
       }
-      $('#leitorLoopStatus', r).textContent =
+      $('#readerLoopStatus', r).textContent =
         `Repetindo frases ${this.loopAIndex + 1}–${reader.indice + 1}. Use Escape ou desative para sair.`;
-      $('#btnLimparLoop', r).disabled = false;
+      $('#btnClearLoop', r).disabled = false;
       reader.tocar(this.loopAIndex);
     });
-    $('#btnLoopSelecao', r).addEventListener('click', () => {
+    $('#btnLoopSelection', r).addEventListener('click', () => {
       const selection = this.getReaderTextSelection() || this.loopSelection;
       if (!selection || !reader.setTextLoop(selection.texto, selection.indice)) {
-        $('#leitorLoopStatus', r).textContent =
+        $('#readerLoopStatus', r).textContent =
           'Selecione um trecho dentro do texto antes de ativar a repetição A–B.';
         return;
       }
-      $('#leitorLoopStatus', r).textContent =
+      $('#readerLoopStatus', r).textContent =
         'Repetindo o trecho selecionado. Use Escape ou desative a repetição para sair.';
-      $('#btnLimparLoop', r).disabled = false;
+      $('#btnClearLoop', r).disabled = false;
       reader.tocar(selection.indice);
     });
-    $('#btnLimparLoop', r).addEventListener('click', () => {
+    $('#btnClearLoop', r).addEventListener('click', () => {
       reader.clearLoopAB();
       this.loopAIndex = null;
-      $('#btnLimparLoop', r).disabled = true;
-      $('#leitorLoopStatus', r).textContent = 'Repetição A–B desativada.';
+      $('#btnClearLoop', r).disabled = true;
+      $('#readerLoopStatus', r).textContent = 'Repetição A–B desativada.';
       reader.pause();
     });
-    $('#btnEscadaVelocidade', r).addEventListener('click', () => {
+    $('#btnLadderSpeed', r).addEventListener('click', () => {
       speaker.unlock();
       reader.playLadder(reader.indice, this.ladderSpeeds);
     });
-    r.querySelectorAll('[data-escada]').forEach((selector) =>
+    r.querySelectorAll('[data-ladder]').forEach((selector) =>
       selector.addEventListener('change', () => {
-        const index = Number(selector.dataset.escada);
+        const index = Number(selector.dataset.ladder);
         const speed = Number(selector.value);
         if (index < 0 || index >= this.ladderSpeeds.length) return;
         if (!Number.isFinite(speed) || speed < 0.5 || speed > 1.5) return;
@@ -778,12 +780,12 @@ ${this.texto}</textarea
     // Quem chama já achou a frase: o clique e a tecla só chegam aqui com um [data-trecho].
     const playPassage = (passage) => {
       speaker.unlock();
-      reader.tocar(Number(passage.dataset.trecho));
+      reader.tocar(Number(passage.dataset.passage));
     };
-    $('#leitorTexto', r).addEventListener('click', (e) => {
-      const translationButton = e.target.closest('[data-ouvir-traducao]');
+    $('#readerText', r).addEventListener('click', (e) => {
+      const translationButton = e.target.closest('[data-listen-translation]');
       if (translationButton) {
-        const index = Number(translationButton.dataset.ouvirTraducao);
+        const index = Number(translationButton.dataset.listenTranslation);
         const translationText = this.getAlignedTranslation()?.[index];
         if (translationText) {
           speaker.unlock();
@@ -795,34 +797,34 @@ ${this.texto}</textarea
         }
         return;
       }
-      const passage = e.target.closest('[data-trecho]');
+      const passage = e.target.closest('[data-passage]');
       if (!passage) return;
       playPassage(passage);
     });
-    $('#leitorTexto', r).addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-trecho]')) {
+    $('#readerText', r).addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-passage]')) {
         e.preventDefault();
         playPassage(e.target);
       }
     });
     const updateSelection = () => {
       this.loopSelection = this.getReaderTextSelection();
-      $('#btnLoopSelecao', r).disabled = !this.loopSelection;
+      $('#btnLoopSelection', r).disabled = !this.loopSelection;
       this.updateVocabularySelection();
     };
-    $('#leitorTexto', r).addEventListener('mouseup', updateSelection);
-    $('#leitorTexto', r).addEventListener('keyup', updateSelection);
+    $('#readerText', r).addEventListener('mouseup', updateSelection);
+    $('#readerText', r).addEventListener('keyup', updateSelection);
     this.events.on(document, 'selectionchange', updateSelection);
-    $('#btnCapturarPalavra', r).addEventListener('click', () => this.captureSelectedWord());
-    $('#vocabCapturas', r).addEventListener('click', (e) => {
+    $('#btnCaptureWord', r).addEventListener('click', () => this.captureSelectedWord());
+    $('#vocabCaptures', r).addEventListener('click', (e) => {
       const button = e.target.closest('[data-cloze]');
       if (button) this.openCloze(Number(button.dataset.cloze));
     });
-    $('#clozeOuvir', r).addEventListener('click', () => this.listenCloze());
-    $('#clozeVerificar', r).addEventListener('click', () => this.checkCloze());
-    $('#clozeRevelar', r).addEventListener('click', () => this.revealCloze());
-    $('#clozeFechar', r).addEventListener('click', () => this.closeCloze());
-    $('#btnEstudarCapturadas', r).addEventListener('click', () => {
+    $('#clozeListen', r).addEventListener('click', () => this.listenCloze());
+    $('#clozeCheck', r).addEventListener('click', () => this.checkCloze());
+    $('#clozeReveal', r).addEventListener('click', () => this.revealCloze());
+    $('#clozeClose', r).addEventListener('click', () => this.closeCloze());
+    $('#btnStudyCaptured', r).addEventListener('click', () => {
       navigate(ROUTES.WORDS, {
         itens: [...this.palavrasCapturadas],
         contextos: [...this.capturedContexts],
@@ -831,7 +833,7 @@ ${this.texto}</textarea
       });
     });
 
-    bindSpeed(r, 'leitorVelocidade', (v) => {
+    bindSpeed(r, 'readerSpeed', (v) => {
       this.velocidade = v;
       settings.set('velocidadeFala', v);
       reader.setSpeed(v);
@@ -841,7 +843,7 @@ ${this.texto}</textarea
         reader.pauseBetweenPassagesMs = Number(segmentedValue(r, 'leitorPausa')) || 0;
       })
     );
-    $('#leitorRepetir', r).addEventListener('change', (e) => {
+    $('#readerRepeat', r).addEventListener('change', (e) => {
       reader.repeatPassage = e.target.checked;
     });
     $('#leitorShadowing', r).addEventListener('change', (e) => {
@@ -851,7 +853,7 @@ ${this.texto}</textarea
       reader.shadowingPause = this.shadowingMode;
       this.updateTextVisibility();
     });
-    $('#btnRevelarTexto', r).addEventListener('click', () => {
+    $('#btnRevealText', r).addEventListener('click', () => {
       this.textRevealed = !this.textRevealed;
       this.updateTextVisibility();
     });
@@ -872,8 +874,8 @@ ${this.texto}</textarea
           if (reader.loopAB || reader.textLoop) {
             reader.clearLoopAB();
             this.loopAIndex = null;
-            $('#btnLimparLoop', r).disabled = true;
-            $('#leitorLoopStatus', r).textContent = 'Repetição A–B desativada.';
+            $('#btnClearLoop', r).disabled = true;
+            $('#readerLoopStatus', r).textContent = 'Repetição A–B desativada.';
             reader.pause();
           } else {
             reader.parar();
@@ -895,22 +897,22 @@ ${this.texto}</textarea
 
   getReaderTextSelection() {
     const selection = window.getSelection();
-    const box = $('#leitorTexto', this.root);
+    const box = $('#readerText', this.root);
     if (!selection?.rangeCount || !box) return null;
     const range = selection.getRangeAt(0);
     if (!box.contains(range.startContainer) || !box.contains(range.endContainer)) return null;
 
     const findPassage = (node) => {
       const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
-      return element?.closest('[data-trecho]');
+      return element?.closest('[data-passage]');
     };
     const startEl = findPassage(range.startContainer);
     const endEl = findPassage(range.endContainer);
     if (!startEl || !endEl) return null;
 
     // A tela numera as frases em ordem, e um Range do DOM nunca termina antes de começar.
-    const startIndex = Number(startEl.dataset.trecho);
-    const endIndex = Number(endEl.dataset.trecho);
+    const startIndex = Number(startEl.dataset.passage);
+    const endIndex = Number(endEl.dataset.passage);
 
     const countCharacters = (element, node, offset) => {
       const partial = document.createRange();
@@ -933,17 +935,17 @@ ${this.texto}</textarea
     const selection = window.getSelection();
     if (!selection) return;
     if (selection.isCollapsed || !selection.rangeCount) {
-      if (document.activeElement === $('#btnCapturarPalavra', this.root)) return;
+      if (document.activeElement === $('#btnCaptureWord', this.root)) return;
       this.vocabularySelection = null;
-      $('#btnCapturarPalavra', this.root).disabled = true;
+      $('#btnCaptureWord', this.root).disabled = true;
       return;
     }
 
-    const area = $('#leitorTexto', this.root);
+    const area = $('#readerText', this.root);
     const range = selection.getRangeAt(0);
     const element = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
-    const start = element(range.startContainer)?.closest('.leitor__trecho');
-    const end = element(range.endContainer)?.closest('.leitor__trecho');
+    const start = element(range.startContainer)?.closest('.reader__passage');
+    const end = element(range.endContainer)?.closest('.reader__passage');
     const selectedText = selection.toString().trim().replace(/\s+/g, ' ');
     const words = extractWords(selectedText, {
       idioma: this.idioma,
@@ -959,13 +961,13 @@ ${this.texto}</textarea
         ? { palavra: selectedText, contexto: start.textContent.trim() }
         : null;
 
-    const button = $('#btnCapturarPalavra', this.root);
+    const button = $('#btnCaptureWord', this.root);
     button.disabled = !this.vocabularySelection;
     if (!this.vocabularySelection) {
-      $('#vocabCapturaStatus', this.root).textContent =
+      $('#vocabCaptureStatus', this.root).textContent =
         'Selecione uma palavra ou expressão dentro de uma frase.';
     } else {
-      $('#vocabCapturaStatus', this.root).textContent =
+      $('#vocabCaptureStatus', this.root).textContent =
         `Pronta para guardar: ${this.vocabularySelection.palavra}`;
     }
   }
@@ -979,45 +981,45 @@ ${this.texto}</textarea
     );
     if (duplicate) {
       this.captureStatus = `${selection.palavra} já foi capturada.`;
-      $('#vocabCapturaStatus', this.root).textContent = this.captureStatus;
+      $('#vocabCaptureStatus', this.root).textContent = this.captureStatus;
       return;
     }
 
     this.palavrasCapturadas.push(selection.palavra);
     this.capturedContexts.push(selection.contexto);
     this.captureStatus = `${selection.palavra} adicionada com a frase de origem.`;
-    $('#vocabCapturaStatus', this.root).textContent = this.captureStatus;
+    $('#vocabCaptureStatus', this.root).textContent = this.captureStatus;
     this.vocabularySelection = null;
     this.updateCaptures();
     this.highlightVocabulary();
-    const study = $('#btnEstudarCapturadas', this.root);
+    const study = $('#btnStudyCaptured', this.root);
     study.hidden = false;
     study.textContent = `Estudar palavras capturadas (${this.palavrasCapturadas.length})`;
-    $('#btnCapturarPalavra', this.root).disabled = true;
+    $('#btnCaptureWord', this.root).disabled = true;
   }
 
   updateCaptures() {
-    const list = $('#vocabCapturas', this.root);
+    const list = $('#vocabCaptures', this.root);
     render(
       list,
       html`${this.palavrasCapturadas.map(
-        (word, i) => html`<li class="captura-vocabulario__item">
+        (word, i) => html`<li class="vocabulary-capture__item">
           <strong data-i18n-ignore>${word}</strong>
-          <p class="texto-suave texto-pequeno" data-i18n-ignore>${this.capturedContexts[i]}</p>
-          <div class="acoes">
+          <p class="text-soft text-small" data-i18n-ignore>${this.capturedContexts[i]}</p>
+          <div class="actions">
             <a
-              class="btn btn--fantasma btn--pequeno"
+              class="btn btn--ghost btn--small"
               href="https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word)}"
               target="_blank"
               rel="noopener noreferrer"
             >Dicionário</a>
             <a
-              class="btn btn--fantasma btn--pequeno"
+              class="btn btn--ghost btn--small"
               href="https://youglish.com/pronounce/${encodeURIComponent(word)}/english"
               target="_blank"
               rel="noopener noreferrer"
             >YouGlish</a>
-            <button type="button" class="btn btn--secundario btn--pequeno" data-cloze="${i}">
+            <button type="button" class="btn btn--secondary btn--small" data-cloze="${i}">
               Treinar cloze
             </button>
           </div>
@@ -1027,7 +1029,7 @@ ${this.texto}</textarea
   }
 
   highlightVocabulary() {
-    const area = $('#leitorTexto', this.root);
+    const area = $('#readerText', this.root);
     if (!area || !this.palavrasCapturadas.length) return;
     const terms = this.palavrasCapturadas
       .slice()
@@ -1047,7 +1049,7 @@ ${this.texto}</textarea
         const index = correspondence.index;
         if (index > cursor) fragment.append(text.slice(cursor, index));
         const mark = document.createElement('mark');
-        mark.className = 'leitor__vocabulario';
+        mark.className = 'reader__vocabulary';
         mark.textContent = correspondence[0];
         fragment.append(mark);
         cursor = index + correspondence[0].length;
@@ -1089,8 +1091,8 @@ ${this.texto}</textarea
 
   prepareCloze(sentence, answer, hiddenIndex = null) {
     if (this.hiddenClozeIndex !== null) {
-      const previous = $(`[data-trecho="${this.hiddenClozeIndex}"]`, this.root);
-      previous?.classList.remove('leitor__trecho--cloze-oculto');
+      const previous = $(`[data-passage="${this.hiddenClozeIndex}"]`, this.root);
+      previous?.classList.remove('reader__passage--cloze-hidden');
       previous?.removeAttribute('aria-hidden');
       this.hiddenClozeIndex = null;
     }
@@ -1107,15 +1109,15 @@ ${this.texto}</textarea
     this.clozeSession = { frase: sentence, answer };
     this.hiddenClozeIndex = hiddenIndex;
     if (hiddenIndex !== null) {
-      const passage = $(`[data-trecho="${hiddenIndex}"]`, this.root);
-      passage?.classList.add('leitor__trecho--cloze-oculto');
+      const passage = $(`[data-passage="${hiddenIndex}"]`, this.root);
+      passage?.classList.add('reader__passage--cloze-hidden');
       passage?.setAttribute('aria-hidden', 'true');
     }
-    $('#clozeFrase', this.root).textContent = sentenceWithGap;
-    $('#clozeResposta', this.root).value = '';
+    $('#clozeSentence', this.root).textContent = sentenceWithGap;
+    $('#clozeAnswer', this.root).value = '';
     $('#clozeFeedback', this.root).textContent = '';
-    $('#clozePratica', this.root).hidden = false;
-    $('#clozeResposta', this.root).focus();
+    $('#clozePractice', this.root).hidden = false;
+    $('#clozeAnswer', this.root).focus();
   }
 
   async listenCloze() {
@@ -1134,7 +1136,7 @@ ${this.texto}</textarea
         .replace(/\p{Diacritic}/gu, '')
         .toLocaleLowerCase(this.idioma)
         .trim();
-    const answer = clear($('#clozeResposta', this.root).value);
+    const answer = clear($('#clozeAnswer', this.root).value);
     const expected = clear(this.clozeSession.answer);
     $('#clozeFeedback', this.root).textContent =
       answer === expected
@@ -1151,51 +1153,52 @@ ${this.texto}</textarea
 
   closeCloze() {
     if (this.hiddenClozeIndex !== null) {
-      const passage = $(`[data-trecho="${this.hiddenClozeIndex}"]`, this.root);
-      passage?.classList.remove('leitor__trecho--cloze-oculto');
+      const passage = $(`[data-passage="${this.hiddenClozeIndex}"]`, this.root);
+      passage?.classList.remove('reader__passage--cloze-hidden');
       passage?.removeAttribute('aria-hidden');
     }
     this.clozeSession = null;
     this.hiddenClozeIndex = null;
-    $('#clozePratica', this.root).hidden = true;
-    $('#btnClozeFrase', this.root).focus();
+    $('#clozePractice', this.root).hidden = true;
+    $('#btnClozeSentence', this.root).focus();
   }
 
   onReaderChange({ state, indice: index, total, temporarySpeed }) {
     const r = this.root;
     if (!r || this.modo !== 'ouvir') return;
-    const button = $('#btnTocar', r);
+    const button = $('#btnPlay', r);
     if (!button) return;
 
-    r.querySelectorAll('.leitor__trecho--atual').forEach((el) =>
-      el.classList.remove('leitor__trecho--atual')
+    r.querySelectorAll('.reader__passage--current').forEach((el) =>
+      el.classList.remove('reader__passage--current')
     );
-    const current = r.querySelector(`[data-trecho="${index}"]`);
+    const current = r.querySelector(`[data-passage="${index}"]`);
     if (current && state !== READER_STATES.STOPPED) {
-      current.classList.add('leitor__trecho--atual');
-      const box = $('#leitorTexto', r);
+      current.classList.add('reader__passage--current');
+      const box = $('#readerText', r);
       const top = current.offsetTop - box.offsetTop;
       if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - 40) {
         box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: 'smooth' });
       }
     }
-    r.querySelectorAll('[data-traducao-trecho]').forEach((el) => {
-      const active = Number(el.dataset.traducaoTrecho) === index && state !== READER_STATES.STOPPED;
-      el.classList.toggle('leitor__traducao--atual', active);
+    r.querySelectorAll('[data-passage-translation]').forEach((el) => {
+      const active =
+        Number(el.dataset.passageTranslation) === index && state !== READER_STATES.STOPPED;
+      el.classList.toggle('reader__translation--current', active);
       if (active) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
     });
 
     const playing = state === READER_STATES.PLAYING;
     if (index >= 0) {
-      const activePassage = r.querySelector(`[data-trecho="${index}"]`);
+      const activePassage = r.querySelector(`[data-passage="${index}"]`);
       activePassage?.setAttribute('aria-current', 'true');
-      r.querySelectorAll('[data-trecho]').forEach((passage) => {
+      r.querySelectorAll('[data-passage]').forEach((passage) => {
         if (passage !== activePassage) passage.removeAttribute('aria-current');
       });
       const marked = this.marcacoesTexto.has(index);
       // O modo ouvir (único que chega aqui) sempre tem o botão de marcar a frase.
-      const reviewButton = $('#btnMarcarTrecho', r);
+      const reviewButton = $('#btnMarkPassage', r);
       reviewButton.disabled = index >= total;
       reviewButton.setAttribute('aria-pressed', String(marked));
       reviewButton.textContent = marked
@@ -1209,26 +1212,26 @@ ${this.texto}</textarea
     this.updateTextVisibility();
     button.textContent = playing ? '⏸' : '▶';
     button.setAttribute('aria-label', playing ? 'Pausar' : 'Ouvir');
-    $('#leitorPosicao', r).textContent = `Frase ${Math.min(index + 1, total || 1)} de ${total}`;
-    $('#leitorBarra', r).style.width = total
+    $('#readerPosition', r).textContent = `Frase ${Math.min(index + 1, total || 1)} de ${total}`;
+    $('#readerBar', r).style.width = total
       ? `${((state === READER_STATES.FINISHED ? total : index) / total) * 100}%`
       : '0';
 
-    const badge = $('#leitorEstado', r);
-    if ($('#leitorLoopStatus', r) && this.reader.loopAB) {
-      $('#leitorLoopStatus', r).textContent =
+    const badge = $('#readerState', r);
+    if ($('#readerLoopStatus', r) && this.reader.loopAB) {
+      $('#readerLoopStatus', r).textContent =
         `Repetindo frases ${this.reader.loopAB.inicio + 1}–${this.reader.loopAB.fim + 1}. Use Escape ou desative para sair.`;
     }
     const labels = {
-      [READER_STATES.STOPPED]: ['Pronto para ouvir', 'selo--neutro'],
-      [READER_STATES.PLAYING]: ['Lendo…', 'selo--sucesso'],
-      [READER_STATES.PAUSED]: ['Pausado', 'selo--aviso'],
-      [READER_STATES.FINISHED]: ['Leitura concluída', 'selo--sucesso'],
-      [READER_STATES.ERROR]: ['Não foi possível reproduzir o áudio', 'selo--perigo'],
+      [READER_STATES.STOPPED]: ['Pronto para ouvir', 'badge--neutral'],
+      [READER_STATES.PLAYING]: ['Lendo…', 'badge--success'],
+      [READER_STATES.PAUSED]: ['Pausado', 'badge--notice'],
+      [READER_STATES.FINISHED]: ['Leitura concluída', 'badge--success'],
+      [READER_STATES.ERROR]: ['Não foi possível reproduzir o áudio', 'badge--danger'],
     };
     const [text, className] = labels[state];
     badge.textContent = temporarySpeed ? `Escada · ${temporarySpeed}×` : text;
-    badge.className = `selo ${className}`;
+    badge.className = `badge ${className}`;
 
     if (state === READER_STATES.FINISHED) this.onReadingFinish();
     if (state === READER_STATES.ERROR) {
@@ -1239,11 +1242,11 @@ ${this.texto}</textarea
   }
 
   updateTextVisibility() {
-    const text = $('#leitorTexto', this.root);
-    const button = $('#btnRevelarTexto', this.root);
+    const text = $('#readerText', this.root);
+    const button = $('#btnRevealText', this.root);
     if (!text || !button) return;
     const hidden = this.shadowingMode && !this.textRevealed;
-    text.classList.toggle('leitor__texto--oculto', hidden);
+    text.classList.toggle('reader__text--hidden', hidden);
     button.hidden = !this.shadowingMode;
     button.textContent = this.textRevealed ? 'Ocultar texto' : 'Mostrar texto';
   }
@@ -1263,40 +1266,40 @@ ${this.texto}</textarea
 
   exportHtml() {
     return html`
-      <div class="cartao">
-        <h3 class="secao__titulo">Exportar para estudar depois</h3>
+      <div class="card">
+        <h3 class="section__title">Exportar para estudar depois</h3>
         <p
-          class="campo__ajuda campo__ajuda--aviso"
-          id="avisoAlteracoesTexto"
+          class="field__help field__help--notice"
+          id="textChangesNotice"
           role="status"
           ${this.pendingChanges ? '' : html`hidden`}
         >
           Há alterações apenas nesta página. Baixe um novo PDF para preservá-las; se sair sem
           exportar, elas serão perdidas.
         </p>
-        <p class="texto-suave">
+        <p class="text-soft">
           Escolha o kit com PDF e MP3, somente o PDF ou somente o áudio. O app não guarda seus
           textos entre visitas.
         </p>
-        <div class="grade-2 grade-2--compacta">
+        <div class="grid-2 grid-2--compact">
           ${reviewSelect({
-            id: 'textoRevisao',
+            id: 'textReview',
             suggestedStep: this.material?.revisao?.etapa ?? 0,
           })}
         </div>
         ${translationToggle(this.idioma)}
-        ${exportButtons('btnExportarTexto')}
+        ${exportButtons('btnExportText')}
         ${notebookButtonsHtml()}
-        <p class="campo__ajuda">
+        <p class="field__help">
           O MP3 usa a voz Kokoro em inglês e baixa um modelo de 90 a 330 MB na primeira utilização.
         </p>
-        <div class="separador"></div>
-        <p class="texto-suave">Transforme este texto em flashcards:</p>
-        <div class="acoes">
-          <button type="button" class="btn btn--secundario" id="btnEstudarPalavras">
+        <div class="separator"></div>
+        <p class="text-soft">Transforme este texto em flashcards:</p>
+        <div class="actions">
+          <button type="button" class="btn btn--secondary" id="btnStudyWords">
             📖 Estudar as palavras
           </button>
-          <button type="button" class="btn btn--secundario" id="btnEstudarFrases">
+          <button type="button" class="btn btn--secondary" id="btnStudySentences">
             💬 Estudar as frases
           </button>
         </div>
@@ -1326,7 +1329,7 @@ ${this.texto}</textarea
     };
 
     const exportData = () => {
-      const days = Number($('#textoRevisao', r).value);
+      const days = Number($('#textReview', r).value);
       const previous = this.material?.revisao;
       return {
         tipo: TYPES.TEXT,
@@ -1359,7 +1362,7 @@ ${this.texto}</textarea
       };
     };
 
-    $('#btnSalvarProgresso', r).addEventListener('click', () => {
+    $('#btnSaveProgress', r).addEventListener('click', () => {
       if (!requireText()) return;
       const saved = saveProgress(exportData(), {
         // O leitor só corresponde ao texto atual no modo de leitura.
@@ -1377,7 +1380,7 @@ ${this.texto}</textarea
       this.material = saved.material;
       this.setPendingChanges(false);
     });
-    $('#btnExportarMp3', r).addEventListener('click', () => {
+    $('#btnExportMp3', r).addEventListener('click', () => {
       if (requireText()) openMp3Export(exportData());
     });
     // Caderno (P5a e P5c): o texto atual vira uma lição.
@@ -1388,11 +1391,11 @@ ${this.texto}</textarea
     $('#btnKitEpub', r).addEventListener('click', () => {
       if (requireText()) openEpubKit(exportData(), { onGenerateEpub: rememberTranslation });
     });
-    $('#btnExportarEpub', r).addEventListener('click', async (e) => {
+    $('#btnExportEpub', r).addEventListener('click', async (e) => {
       if (requireText())
         rememberTranslation(await exportEpubFromButton(e.currentTarget, exportData()));
     });
-    $('#btnExportarTexto', r).addEventListener('click', async (e) => {
+    $('#btnExportText', r).addEventListener('click', async (e) => {
       if (requireText())
         rememberTranslation(await exportPdfFromButton(e.currentTarget, exportData()));
     });
@@ -1419,7 +1422,7 @@ ${this.texto}</textarea
         texto: this.texto,
       });
     };
-    $('#btnEstudarPalavras', r).addEventListener('click', () => study(TYPES.WORDS));
-    $('#btnEstudarFrases', r).addEventListener('click', () => study(TYPES.SENTENCES));
+    $('#btnStudyWords', r).addEventListener('click', () => study(TYPES.WORDS));
+    $('#btnStudySentences', r).addEventListener('click', () => study(TYPES.SENTENCES));
   }
 }

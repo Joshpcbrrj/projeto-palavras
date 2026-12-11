@@ -82,7 +82,7 @@ export const ACCESSIBILITY_EXCEPTIONS = Object.freeze([
   },
   {
     rule: 'label-content-name-mismatch',
-    target: '.marca',
+    target: '.brand',
     motivo: 'G2: o aria-label do link da marca não contém o slogan visível',
   },
 ]);
@@ -176,27 +176,27 @@ export async function toggle(page, selector, on) {
  * ordem aleatória, começa e pausa a sessão no primeiro cartão.
  */
 export async function startStudy(page, first) {
-  await page.click('.mais-opcoes__titulo');
+  await page.click('.more-options__title');
   await toggle(page, '#cfgAudio', false);
-  await toggle(page, '#cfgEmbaralhar', false);
-  await page.click('#btnIniciar');
-  await expect(page.locator('#flashcardTexto')).toContainText(first, { ignoreCase: true });
+  await toggle(page, '#cfgShuffle', false);
+  await page.click('#btnStart');
+  await expect(page.locator('#flashcardText')).toContainText(first, { ignoreCase: true });
   // Sem pausa, a sessão avança sozinha a cada 2 s e corre contra os cliques do teste.
-  await page.click('#btnPausar');
+  await page.click('#btnPause');
 }
 
 /** Estuda uma lista de palavras em inglês, com a sessão pausada no primeiro cartão. */
 export async function studyWords(page, words = WORDS) {
   await open(page, 'palavras');
-  await page.fill('#textoEntrada', words.join('\n'));
-  await page.click('#btnContinuar');
-  await page.selectOption('#cfgIdioma', 'en-US');
+  await page.fill('#textInput', words.join('\n'));
+  await page.click('#btnContinue');
+  await page.selectOption('#cfgLanguage', 'en-US');
   await startStudy(page, words[0]);
 }
 
 /** Encerra a sessão de estudo e marca "todos" os itens para os arquivos exportados. */
 export async function endStudy(page) {
-  await page.click('#btnEncerrar');
+  await page.click('#btnEnd');
   await expect(page.getByRole('heading', { name: 'Sessão encerrada' })).toBeVisible();
   await toggle(page, 'input[type=radio][value=todos]', true);
 }

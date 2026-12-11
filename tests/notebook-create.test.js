@@ -526,29 +526,29 @@ describe('interface: criar, incrementar e baixar', () => {
     const div = document.createElement('div');
     div.innerHTML = String(notebookButtonsHtml());
     expect([...div.querySelectorAll('button')].map((b) => b.id)).toEqual([
-      'btnCriarCaderno',
-      'btnIncrementarCaderno',
+      'btnCreateNotebook',
+      'btnAppendNotebook',
     ]);
   });
 
   test('criar: título, criador e variante; a versão nova mostra as lições com a variante', async () => {
     const closed = openCreateNotebook(material(), { hoje: () => TODAY });
     const d = last();
-    expect(d.querySelector('[data-idioma-caderno]').textContent).toBe('Inglês');
-    d.querySelector('#cadernoTitulo').value = 'Meu inglês';
-    d.querySelector('#cadernoCriador').value = 'Bia';
-    d.querySelector('#cadernoVariante').value = 'en-GB';
-    d.querySelector('[data-criar-caderno]').click();
+    expect(d.querySelector('[data-notebook-language]').textContent).toBe('Inglês');
+    d.querySelector('#notebookTitle').value = 'Meu inglês';
+    d.querySelector('#notebookCreator').value = 'Bia';
+    d.querySelector('#notebookVariant').value = 'en-GB';
+    d.querySelector('[data-create-notebook]').click();
     const notebook = await closed;
     expect(notebook).toMatchObject({ titulo: 'Meu inglês', criador: 'Bia', idioma: 'en' });
     expect(notebook.sessoes[0].conteudo.idioma).toBe('en-GB');
     const version = last();
-    expect(version.querySelector('[data-nova-versao]')).not.toBeNull();
-    expect(version.querySelector('[data-lista-licoes]').textContent).toContain(
+    expect(version.querySelector('[data-new-version]')).not.toBeNull();
+    expect(version.querySelector('[data-lesson-list]').textContent).toContain(
       'Idioma: Inglês (Reino Unido)'
     );
-    expect(version.querySelector('[data-download-caderno]').open).toBe(true);
-    expect(version.querySelector('[data-aviso-pendentes]')).toBeNull();
+    expect(version.querySelector('[data-notebook-download]').open).toBe(true);
+    expect(version.querySelector('[data-pending-notice]')).toBeNull();
   });
 
   test('os botões abrem os diálogos com o material atual; sem material, nada abre', () => {
@@ -556,13 +556,13 @@ describe('interface: criar, incrementar e baixar', () => {
     div.innerHTML = String(notebookButtonsHtml());
     let current = null;
     bindNotebookButtons(div, () => current);
-    div.querySelector('#btnCriarCaderno').click();
+    div.querySelector('#btnCreateNotebook').click();
     expect(dialogs()).toHaveLength(0);
     current = material();
-    div.querySelector('#btnCriarCaderno').click();
-    expect(last().querySelector('.dialogo__titulo').textContent).toBe('Criar Caderno');
-    div.querySelector('#btnIncrementarCaderno').click();
-    expect(last().querySelector('.dialogo__titulo').textContent).toBe('Incrementar ao Caderno');
+    div.querySelector('#btnCreateNotebook').click();
+    expect(last().querySelector('.dialog__title').textContent).toBe('Criar Caderno');
+    div.querySelector('#btnAppendNotebook').click();
+    expect(last().querySelector('.dialog__title').textContent).toBe('Incrementar ao Caderno');
   });
 
   test('tela Revisar: o material avulso aberto oferece "Converter em Caderno"', async () => {
@@ -571,22 +571,22 @@ describe('interface: criar, incrementar e baixar', () => {
     const root = document.createElement('div');
     document.body.append(root);
     mountScreen(new ReviewScreen(), root);
-    const input = root.querySelector('#entradaArquivos');
+    const input = root.querySelector('#filesInput');
     Object.defineProperty(input, 'files', { configurable: true, value: [pdfFile()] });
     input.dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(root.querySelector('[data-acao="converter"]')).not.toBeNull());
-    root.querySelector('[data-acao="converter"]').click();
+    await vi.waitFor(() => expect(root.querySelector('[data-action="converter"]')).not.toBeNull());
+    root.querySelector('[data-action="converter"]').click();
     const d = last();
-    expect(d.querySelector('.dialogo__titulo').textContent).toBe('Converter em Caderno');
-    d.querySelector('[data-criar-caderno]').click();
-    expect(last().querySelector('[data-lista-licoes]').textContent).toContain('Viagem');
+    expect(d.querySelector('.dialog__title').textContent).toBe('Converter em Caderno');
+    d.querySelector('[data-create-notebook]').click();
+    expect(last().querySelector('[data-lesson-list]').textContent).toContain('Viagem');
     root.remove();
     _clearOpenMaterials();
   });
 
   test('sem seletor de variante num idioma com uma variante só', () => {
     openCreateNotebook(material({ idioma: 'es-ES', itens: ['hola'] }));
-    expect(last().querySelector('#cadernoVariante')).toBeNull();
+    expect(last().querySelector('#notebookVariant')).toBeNull();
   });
 
   test('converter: mesmo diálogo, título próprio e recusa de material que não converte', async () => {
@@ -597,12 +597,12 @@ describe('interface: criar, incrementar e baixar', () => {
       }
     );
     const d = last();
-    expect(d.querySelector('.dialogo__titulo').textContent).toBe('Converter em Caderno');
-    d.querySelector('[data-criar-caderno]').click();
-    expect(d.querySelector('[data-status-caderno]').textContent).toBe(
+    expect(d.querySelector('.dialog__title').textContent).toBe('Converter em Caderno');
+    d.querySelector('[data-create-notebook]').click();
+    expect(d.querySelector('[data-notebook-status]').textContent).toBe(
       MATERIAL_MESSAGES.naoConvertivel
     );
-    d.querySelector('[data-fechar]').click();
+    d.querySelector('[data-close]').click();
     expect(await closed).toBeNull();
   });
 
@@ -610,21 +610,21 @@ describe('interface: criar, incrementar e baixar', () => {
     const notebook = createNotebookFromMaterial(material(), { titulo: 'Inglês', hoje: YESTERDAY });
     const closed = openAppendLesson(material({ titulo: 'Hotel' }), { hoje: () => TODAY });
     const d = last();
-    const button = d.querySelector('[data-incrementar-caderno]');
+    const button = d.querySelector('[data-append-lesson]');
     expect(button.disabled).toBe(true);
-    chooseFiles(d.querySelector('#cadernoEnviado'), [jsonFile(notebook)]);
+    chooseFiles(d.querySelector('#uploadedNotebook'), [jsonFile(notebook)]);
     await vi.waitFor(() => expect(button.disabled).toBe(false));
-    expect(d.querySelector('[data-caderno-enviado]').textContent).toContain('Inglês');
-    expect(d.querySelector('[data-aviso-completo]')).toBeNull();
+    expect(d.querySelector('[data-uploaded-notebook]').textContent).toContain('Inglês');
+    expect(d.querySelector('[data-full-notice]')).toBeNull();
     button.click();
     const result = await closed;
     expect(result.sessoes.map((s) => s.titulo)).toEqual(['Viagem', 'Hotel']);
     expect(result.versaoConteudo).toBe(2);
     const version = last();
-    expect(version.querySelector('[data-aviso-pendentes]').textContent).toContain(
+    expect(version.querySelector('[data-pending-notice]').textContent).toContain(
       'Lição nova adicionada, mas falta revisar 1 lição'
     );
-    expect(version.querySelector('[data-status-novo]').textContent).toContain(
+    expect(version.querySelector('[data-new-status]').textContent).toContain(
       NOTEBOOK_STATUS.estudouComHoje
     );
   });
@@ -633,9 +633,9 @@ describe('interface: criar, incrementar e baixar', () => {
     fakePdf.keywords = (await fullPdfCopy(newOne())).marcador;
     openAppendLesson(material(), { hoje: () => TODAY });
     const d = last();
-    chooseFiles(d.querySelector('#cadernoEnviado'), [pdfFile()]);
-    await vi.waitFor(() => expect(d.querySelector('[data-aviso-completo]')).not.toBeNull());
-    expect(d.querySelector('[data-incrementar-caderno]').disabled).toBe(false);
+    chooseFiles(d.querySelector('#uploadedNotebook'), [pdfFile()]);
+    await vi.waitFor(() => expect(d.querySelector('[data-full-notice]')).not.toBeNull());
+    expect(d.querySelector('[data-append-lesson]').disabled).toBe(false);
   });
 
   test('incrementar enviando o EPUB: material em outro idioma é recusado', async () => {
@@ -646,15 +646,15 @@ describe('interface: criar, incrementar e baixar', () => {
       hoje: () => TODAY,
     });
     const d = last();
-    const button = d.querySelector('[data-incrementar-caderno]');
-    chooseFiles(d.querySelector('#cadernoEnviado'), [epubFile(bytes)]);
+    const button = d.querySelector('[data-append-lesson]');
+    chooseFiles(d.querySelector('#uploadedNotebook'), [epubFile(bytes)]);
     await vi.waitFor(() => expect(button.disabled).toBe(false));
     button.click();
-    expect(d.querySelector('[data-status-caderno]').textContent).toBe(
+    expect(d.querySelector('[data-notebook-status]').textContent).toBe(
       'Este material está em espanhol; este Caderno é de inglês. Crie outro Caderno para ele.'
     );
     expect(d.isConnected).toBe(true);
-    d.querySelector('[data-fechar]').click();
+    d.querySelector('[data-close]').click();
     expect(await closed).toBeNull();
   });
 
@@ -663,19 +663,19 @@ describe('interface: criar, incrementar e baixar', () => {
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync, hoje: TODAY });
     const closed = openAppendLesson(material({ titulo: 'Hotel' }), { hoje: () => TODAY });
     const d = last();
-    chooseFiles(d.querySelector('#cadernoEnviado'), [epubFile(bytes, 'leve.epub')]);
-    await vi.waitFor(() => expect(d.querySelector('[data-aguardando-json]')).not.toBeNull());
-    expect(d.querySelector('[data-aguardando-json]').textContent).toContain(
+    chooseFiles(d.querySelector('#uploadedNotebook'), [epubFile(bytes, 'leve.epub')]);
+    await vi.waitFor(() => expect(d.querySelector('[data-waiting-json]')).not.toBeNull());
+    expect(d.querySelector('[data-waiting-json]').textContent).toContain(
       NOTEBOOK_MESSAGES.dependsOnJson
     );
-    expect(d.querySelector('[data-escolher-json]')).not.toBeNull();
-    expect(d.querySelector('[data-incrementar-caderno]').disabled).toBe(true);
+    expect(d.querySelector('[data-choose-json]')).not.toBeNull();
+    expect(d.querySelector('[data-append-lesson]').disabled).toBe(true);
 
-    d.querySelector('[data-refazer-json]').click();
+    d.querySelector('[data-rebuild-json]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(2));
-    expect(last().querySelector('[data-perdas-recuperacao]')).not.toBeNull();
+    expect(last().querySelector('[data-recovery-losses]')).not.toBeNull();
     answer('sim');
-    const button = d.querySelector('[data-incrementar-caderno]');
+    const button = d.querySelector('[data-append-lesson]');
     await vi.waitFor(() => expect(button.disabled).toBe(false));
     button.click();
     const result = await closed;
@@ -691,10 +691,10 @@ describe('interface: criar, incrementar e baixar', () => {
       hoje: TODAY,
       downloadOptions: { baixar: download, ...libs },
     });
-    expect(dialog.querySelector('[data-aviso-copia-quebrada]')).not.toBeNull();
-    dialog.querySelector('[data-baixar="json"]').click();
+    expect(dialog.querySelector('[data-broken-copy-notice]')).not.toBeNull();
+    dialog.querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
-    dialog.querySelector('[data-baixar="json"]').click();
+    dialog.querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
     for (const { blob, nome: name } of downloadedFiles) {
       expect(name).toBe('caderno_ingles_2026-12-05_18h56.json');
@@ -713,10 +713,10 @@ describe('interface: criar, incrementar e baixar', () => {
         ...libs,
       },
     });
-    const dashboard = dialog.querySelector('[data-download-caderno]');
+    const dashboard = dialog.querySelector('[data-notebook-download]');
     dashboard.querySelector('input[value="epub"]').checked = true;
     dashboard.dispatchEvent(new Event('change', { bubbles: true }));
-    dialog.querySelector('[data-baixar="epub"]').click();
+    dialog.querySelector('[data-download="epub"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const files = fflate.unzipSync(new Uint8Array(await downloadedFiles[0].blob.arrayBuffer()));
     const xhtml = fflate.strFromU8(files['OEBPS/painel.xhtml']);
@@ -736,16 +736,16 @@ describe('interface: criar, incrementar e baixar', () => {
         },
       },
     });
-    const dashboard = dialog.querySelector('[data-download-caderno]');
+    const dashboard = dialog.querySelector('[data-notebook-download]');
     dashboard.querySelector('input[value="epub"]').checked = true;
     dashboard.dispatchEvent(new Event('change', { bubbles: true }));
-    dialog.querySelector('[data-baixar="pdf"]').click();
+    dialog.querySelector('[data-download="pdf"]').click();
     await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith('jsPDF indisponível'));
-    dialog.querySelector('[data-baixar="json"]').click();
+    dialog.querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
-    dialog.querySelector('[data-baixar="epub"]').click();
+    dialog.querySelector('[data-download="epub"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
-    dialog.querySelector('[data-baixar="zip"]').click();
+    dialog.querySelector('[data-download="zip"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(3));
     expect(downloadedFiles.at(-1)).toMatch(/\.zip$/);
     expect(toast.erro).toHaveBeenCalledWith(zipMissingNotice('pdf'));
@@ -769,14 +769,14 @@ describe('interface: criar, incrementar e baixar', () => {
         }),
       },
     });
-    const dashboard = dialog.querySelector('[data-download-caderno]');
+    const dashboard = dialog.querySelector('[data-notebook-download]');
     dashboard.querySelector('input[value="epub"]').checked = true;
     dashboard.dispatchEvent(new Event('change', { bubbles: true }));
-    dialog.querySelector('[data-baixar="epub"]').click();
+    dialog.querySelector('[data-download="epub"]').click();
     await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith('EPUB falhou'));
-    dialog.querySelector('[data-baixar="pdf"]').click();
+    dialog.querySelector('[data-download="pdf"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
-    dialog.querySelector('[data-baixar="json"]').click();
+    dialog.querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
     expect(downloadedFiles.map((n) => n.split('.').pop())).toEqual(['pdf', 'json']);
   });
@@ -822,9 +822,9 @@ describe('interface: criar, incrementar e baixar', () => {
       settings.set('idiomaInterface', '');
       openCreateNotebook(material({ titulo: undefined, itens: [] }));
       const d = last();
-      expect(d.querySelector('#cadernoTitulo').value).toBe('');
-      d.querySelector('[data-criar-caderno]').click();
-      expect(d.querySelector('[data-status-caderno]').textContent).not.toBe('');
+      expect(d.querySelector('#notebookTitle').value).toBe('');
+      d.querySelector('[data-create-notebook]').click();
+      expect(d.querySelector('[data-notebook-status]').textContent).not.toBe('');
       expect(toast.erro).toHaveBeenCalled();
     });
 
@@ -838,7 +838,7 @@ describe('interface: criar, incrementar e baixar', () => {
         },
         {}
       );
-      last().querySelector('[data-criar-caderno]').click();
+      last().querySelector('[data-create-notebook]').click();
       expect(console.error).toHaveBeenCalled();
       expect(toast.erro).toHaveBeenCalled();
     });
@@ -847,7 +847,7 @@ describe('interface: criar, incrementar e baixar', () => {
       const div = document.createElement('div');
       div.innerHTML = String(notebookButtonsHtml());
       bindNotebookButtons(div, () => null);
-      div.querySelector('#btnIncrementarCaderno').click();
+      div.querySelector('#btnAppendNotebook').click();
       expect(dialogs()).toHaveLength(0);
     });
 
@@ -856,18 +856,16 @@ describe('interface: criar, incrementar e baixar', () => {
       const b = notebook();
       openAppendLesson(material());
       const d = last();
-      chooseFiles(d.querySelector('#cadernoEnviado'), [
+      chooseFiles(d.querySelector('#uploadedNotebook'), [
         jsonFile('{}', 'x.json'),
         jsonFile(a, 'a.json'),
         jsonFile(b, 'b.json'),
       ]);
       await vi.waitFor(() =>
-        expect(d.querySelector('[data-situacao-envio]').textContent).toContain(
-          UPLOAD_MESSAGES.varios
-        )
+        expect(d.querySelector('[data-upload-state]').textContent).toContain(UPLOAD_MESSAGES.varios)
       );
-      expect(d.querySelectorAll('[data-situacao-envio] li').length).toBe(1);
-      expect(d.querySelector('[data-incrementar-caderno]').disabled).toBe(true);
+      expect(d.querySelectorAll('[data-upload-state] li').length).toBe(1);
+      expect(d.querySelector('[data-append-lesson]').disabled).toBe(true);
     });
 
     test('cópia quebrada sozinha: aviso do Prompt 11; com o JSON, o aviso da quebra', async () => {
@@ -877,28 +875,28 @@ describe('interface: criar, incrementar e baixar', () => {
       );
       openAppendLesson(material(), { readers: { readPdf } });
       const d = last();
-      const input = d.querySelector('#cadernoEnviado');
+      const input = d.querySelector('#uploadedNotebook');
       chooseFiles(input, [pdfFile('quebrado.pdf')]);
       await vi.waitFor(() =>
-        expect(d.querySelector('[data-aguardando-json]').textContent).toContain(
+        expect(d.querySelector('[data-waiting-json]').textContent).toContain(
           NOTEBOOK_MESSAGES.brokenCopy
         )
       );
       // "Escolher o JSON" abre o seletor de arquivos.
       const click = vi.spyOn(input, 'click').mockImplementation(() => {});
-      d.querySelector('[data-escolher-json]').click();
+      d.querySelector('[data-choose-json]').click();
       expect(click).toHaveBeenCalled();
       // Clique fora dos botões não faz nada.
-      d.querySelector('[data-aguardando-json]').click();
+      d.querySelector('[data-waiting-json]').click();
       // Seleção vazia não muda nada.
       chooseFiles(input, []);
       Object.defineProperty(input, 'files', { configurable: true, value: null });
       input.dispatchEvent(new Event('change'));
-      expect(d.querySelector('[data-aguardando-json]')).not.toBeNull();
+      expect(d.querySelector('[data-waiting-json]')).not.toBeNull();
 
       chooseFiles(input, [jsonFile(c)]);
-      await vi.waitFor(() => expect(d.querySelector('[data-caderno-enviado]')).not.toBeNull());
-      expect(d.querySelector('[data-situacao-envio]').textContent).toContain(
+      await vi.waitFor(() => expect(d.querySelector('[data-uploaded-notebook]')).not.toBeNull());
+      expect(d.querySelector('[data-upload-state]').textContent).toContain(
         NOTEBOOK_MESSAGES.avisoCopiaQuebrada
       );
     });
@@ -908,13 +906,13 @@ describe('interface: criar, incrementar e baixar', () => {
       const { bytes } = generateNotebookEpub(c, { zipSync: fflate.zipSync, hoje: TODAY });
       openAppendLesson(material());
       const d = last();
-      chooseFiles(d.querySelector('#cadernoEnviado'), [epubFile(bytes, 'leve.epub')]);
-      await vi.waitFor(() => expect(d.querySelector('[data-refazer-json]')).not.toBeNull());
-      d.querySelector('[data-refazer-json]').click();
+      chooseFiles(d.querySelector('#uploadedNotebook'), [epubFile(bytes, 'leve.epub')]);
+      await vi.waitFor(() => expect(d.querySelector('[data-rebuild-json]')).not.toBeNull());
+      d.querySelector('[data-rebuild-json]').click();
       await vi.waitFor(() => expect(dialogs()).toHaveLength(2));
       answer('nao');
-      await vi.waitFor(() => expect(d.querySelector('[data-refazer-json]').disabled).toBe(false));
-      expect(d.querySelector('[data-aguardando-json]')).not.toBeNull();
+      await vi.waitFor(() => expect(d.querySelector('[data-rebuild-json]').disabled).toBe(false));
+      expect(d.querySelector('[data-waiting-json]')).not.toBeNull();
 
       // Arquivo que não se deixa ler: o erro aparece e a espera continua.
       const readEpub = async () => [
@@ -922,22 +920,22 @@ describe('interface: criar, incrementar e baixar', () => {
       ];
       openAppendLesson(material(), { readers: { readEpub } });
       const d2 = last();
-      chooseFiles(d2.querySelector('#cadernoEnviado'), [
+      chooseFiles(d2.querySelector('#uploadedNotebook'), [
         new File(['não é zip'], 'ruim.epub', { type: 'application/epub+zip' }),
       ]);
-      await vi.waitFor(() => expect(d2.querySelector('[data-refazer-json]')).not.toBeNull());
-      d2.querySelector('[data-refazer-json]').click();
+      await vi.waitFor(() => expect(d2.querySelector('[data-rebuild-json]')).not.toBeNull());
+      d2.querySelector('[data-rebuild-json]').click();
       await vi.waitFor(() => expect(toast.erro).toHaveBeenCalled());
-      expect(d2.querySelector('[data-aguardando-json]')).not.toBeNull();
+      expect(d2.querySelector('[data-waiting-json]')).not.toBeNull();
     });
 
     test('o botão de incrementar não age sem um Caderno pronto', () => {
       const closed = openAppendLesson(material());
-      const button = last().querySelector('[data-incrementar-caderno]');
+      const button = last().querySelector('[data-append-lesson]');
       button.disabled = false;
       button.click();
-      expect(last().querySelector('[data-incrementar-caderno]')).toBe(button);
-      last().querySelector('[data-fechar]').click();
+      expect(last().querySelector('[data-append-lesson]')).toBe(button);
+      last().querySelector('[data-close]').click();
       return expect(closed).resolves.toBeNull();
     });
 
@@ -946,7 +944,7 @@ describe('interface: criar, incrementar e baixar', () => {
       const { dialogo: dialog } = showNewVersion(notebook(), {
         downloadOptions: { baixar: download, ...libs },
       });
-      dialog.querySelector('[data-download-caderno] summary, [data-download-caderno]').click();
+      dialog.querySelector('[data-notebook-download] summary, [data-notebook-download]').click();
       expect(download).not.toHaveBeenCalled();
     });
   });
@@ -1018,7 +1016,7 @@ describe('valores de borda dos módulos do Caderno', () => {
   test('nome do idioma: código desconhecido aparece como está', () => {
     expect(notebookLanguageName('xx', 'pt-BR')).toBe('xx');
     openCreateNotebook(material({ idioma: 'xx' }));
-    expect(document.querySelector('[data-idioma-caderno]').textContent).toBe('xx');
+    expect(document.querySelector('[data-notebook-language]').textContent).toBe('xx');
   });
 
   test('erro sem mensagem na leitura do envio usa a mensagem de outro arquivo', async () => {
@@ -1032,10 +1030,10 @@ describe('valores de borda dos módulos do Caderno', () => {
   test('incrementar com a data de hoje padrão', async () => {
     const closed = openAppendLesson(material({ titulo: 'Hotel' }));
     const d = document.querySelector('dialog');
-    const input = d.querySelector('#cadernoEnviado');
+    const input = d.querySelector('#uploadedNotebook');
     Object.defineProperty(input, 'files', { configurable: true, value: [jsonFile(newOne())] });
     input.dispatchEvent(new Event('change'));
-    const button = d.querySelector('[data-incrementar-caderno]');
+    const button = d.querySelector('[data-append-lesson]');
     await vi.waitFor(() => expect(button.disabled).toBe(false));
     button.click();
     expect((await closed).sessoes).toHaveLength(2);
@@ -1046,12 +1044,12 @@ describe('valores de borda dos módulos do Caderno', () => {
       const div = document.createElement('div');
       render(div, notebookDownloadHtml('borda', choice));
       document.body.append(div);
-      return div.querySelector('[data-download-caderno]');
+      return div.querySelector('[data-notebook-download]');
     };
 
     test('"só o Caderno" já começa com o aviso; sem jeito marcado vale o padrão', () => {
       const dashboard = dashboardWith({ option: SAVE_OPTIONS.NOTEBOOK_ONLY, formats: ['pdf'] });
-      expect(dashboard.querySelector('[data-aviso-separados]').hidden).toBe(false);
+      expect(dashboard.querySelector('[data-separate-notice]').hidden).toBe(false);
       dashboard.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
       expect(readChoice(dashboard).option).toBe(DEFAULT_CHOICE.option);
       dashboard.parentElement.remove();
@@ -1064,7 +1062,7 @@ describe('valores de borda dos módulos do Caderno', () => {
       });
       const withCover = validateNotebook({ ...notebook, imagemCapa: CORRUPT_COVER });
       const dashboard = dashboardWith(DEFAULT_CHOICE);
-      const button = dashboard.querySelector('[data-baixar="pdf"]');
+      const button = dashboard.querySelector('[data-download="pdf"]');
       const download = vi.fn();
       const ok = await downloadFromPanel(dashboard, button, withCover, {
         hoje: TODAY,

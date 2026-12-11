@@ -71,10 +71,10 @@ describe('Reabrir material para revisão', () => {
     mountScreen(screen, root);
     await screen.open([{ name: 'artigo.pdf' }]);
 
-    expect(root.querySelector('.material__titulo').textContent).toBe('Artigo pessoal');
+    expect(root.querySelector('.material__title').textContent).toBe('Artigo pessoal');
     expect(root.querySelector('.material__meta').textContent).toContain('6 palavras');
 
-    root.querySelector('[data-acao="ouvir"]').click();
+    root.querySelector('[data-action="ouvir"]').click();
     expect(navigate).toHaveBeenCalledWith(
       'texto',
       expect.objectContaining({
@@ -103,20 +103,20 @@ describe('Reabrir material para revisão', () => {
     await screen.open([{ name: 'garden.pdf' }]);
 
     const preview = root.querySelector('#previa0');
-    const viewButton = root.querySelector('[data-acao="ver"]');
+    const viewButton = root.querySelector('[data-action="ver"]');
     viewButton.click();
     expect(preview.hidden).toBe(false);
     expect(viewButton.getAttribute('aria-expanded')).toBe('true');
     viewButton.click();
     expect(preview.hidden).toBe(true);
 
-    root.querySelector('[data-acao="palavras"]').click();
+    root.querySelector('[data-action="palavras"]').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'palavras',
       expect.objectContaining({ idioma: 'en-US', itens: expect.arrayContaining(['Lanterns']) })
     );
 
-    root.querySelector('[data-acao="frases"]').click();
+    root.querySelector('[data-action="frases"]').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'frases',
       expect.objectContaining({
@@ -156,10 +156,10 @@ describe('Reabrir material para revisão', () => {
     mountScreen(screen, root);
     await screen.open([{ name: 'revisao.pdf' }]);
 
-    expect(root.querySelector('#filaHojeTitulo').textContent).toContain('Para hoje');
-    expect(root.querySelector('[data-acao="fracas"]').textContent).toContain('(1)');
-    expect(root.querySelector('[data-acao="vencidas"]').textContent).toContain('(1)');
-    root.querySelector('[data-acao="fracas"]').click();
+    expect(root.querySelector('#todayQueueTitle').textContent).toContain('Para hoje');
+    expect(root.querySelector('[data-action="fracas"]').textContent).toContain('(1)');
+    expect(root.querySelector('[data-action="vencidas"]').textContent).toContain('(1)');
+    root.querySelector('[data-action="fracas"]').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'frases',
       expect.objectContaining({
@@ -170,7 +170,7 @@ describe('Reabrir material para revisão', () => {
       })
     );
 
-    root.querySelector('[data-fila-i="0"]').click();
+    root.querySelector('[data-queue-i="0"]').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'frases',
       expect.objectContaining({ itens: material.itens, material })
@@ -194,7 +194,7 @@ describe('Reabrir material para revisão', () => {
     mountScreen(screen, root);
     await screen.open([{ name: 'anki-local.pdf' }]);
 
-    root.querySelector('[data-acao="tsv"]').click();
+    root.querySelector('[data-action="tsv"]').click();
 
     expect(mocks.downloadFile).toHaveBeenCalledOnce();
     const [file, name] = mocks.downloadFile.mock.calls[0];
@@ -280,7 +280,7 @@ describe('Reabrir material para revisão', () => {
     mountScreen(screen, root);
     await screen.open([{ name: 'one.pdf' }, { name: 'two.pdf' }, { name: 'fr.pdf' }]);
 
-    const study = root.querySelector('[data-combinar="palavras"][data-idioma="en-US"]');
+    const study = root.querySelector('[data-combine="palavras"][data-language="en-US"]');
     expect(study.textContent).toContain('Estudar todas');
     study.click();
     expect(navigate).toHaveBeenLastCalledWith(
@@ -301,7 +301,7 @@ describe('Reabrir material para revisão', () => {
     );
 
     settings.set('idiomaInterface', 'it-IT');
-    const exportFile = root.querySelector('[data-combinar-pdf="palavras"][data-idioma="en-US"]');
+    const exportFile = root.querySelector('[data-combine-pdf="palavras"][data-language="en-US"]');
     exportFile.click();
     await vi.waitFor(() => expect(mocks.exportPdfFromButton).toHaveBeenCalledOnce());
     expect(mocks.confirmDialog).toHaveBeenCalledWith(
@@ -352,9 +352,9 @@ describe('Reabrir material para revisão', () => {
     expect(toast.erro).toHaveBeenCalledWith('Arquivo inválido.');
     expect(toast.erro).toHaveBeenCalledWith('Falha ao ler unknown.txt.');
     expect(error).toHaveBeenCalledTimes(2);
-    expect(root.querySelector('.material__titulo').textContent).toBe('Notas');
+    expect(root.querySelector('.material__title').textContent).toBe('Notas');
 
-    root.querySelector('#btnLimparLista').click();
+    root.querySelector('#btnClearList').click();
     expect(root.textContent).toContain('Nenhum arquivo aberto');
   });
 
@@ -385,7 +385,7 @@ describe('Reabrir material para revisão', () => {
     screen = new ReviewScreen();
     mountScreen(screen, root);
     await screen.open([{ name: 'a.pdf' }, { name: 'b.pdf' }]);
-    root.querySelector('[data-combinar-pdf="frases"]').click();
+    root.querySelector('[data-combine-pdf="frases"]').click();
 
     await vi.waitFor(() => expect(mocks.confirmDialog).toHaveBeenCalledOnce());
     expect(mocks.exportPdfFromButton).not.toHaveBeenCalled();
@@ -422,21 +422,21 @@ describe('Reabrir material para revisão', () => {
     mountScreen(screen, root);
     await screen.open([{ name: 'frases.pdf' }]);
 
-    root.querySelector('#areaMateriais').click();
+    root.querySelector('#materialsArea').click();
     const obsolete = document.createElement('button');
-    obsolete.dataset.acao = 'estudar';
+    obsolete.dataset.action = 'estudar';
     obsolete.dataset.i = '99';
-    root.querySelector('#areaMateriais').append(obsolete);
+    root.querySelector('#materialsArea').append(obsolete);
     obsolete.click();
     expect(navigate).not.toHaveBeenCalled();
 
-    root.querySelector('[data-acao="estudar"]').click();
+    root.querySelector('[data-action="estudar"]').click();
     expect(navigate).toHaveBeenCalledWith(
       'frases',
       expect.objectContaining({ itens: ['Good morning.'], material: expect.any(Object) })
     );
 
-    root.querySelector('[data-acao="remover"]').click();
+    root.querySelector('[data-action="remover"]').click();
     expect(root.textContent).toContain('Nenhum arquivo aberto');
   });
 
@@ -479,12 +479,12 @@ describe('Reabrir material para revisão', () => {
     screen = new ReviewScreen();
     mountScreen(screen, root);
     await screen.open([{ name: 'sinais.pdf' }]);
-    root.querySelector('[data-acao="palavras"]').click();
-    root.querySelector('[data-acao="frases"]').click();
+    root.querySelector('[data-action="palavras"]').click();
+    root.querySelector('[data-action="frases"]').click();
     expect(notice).toHaveBeenCalledTimes(2);
 
     await screen.open([{ name: 'a.pdf' }, { name: 'b.pdf' }]);
-    root.querySelector('[data-combinar="frases"]').click();
+    root.querySelector('[data-combine="frases"]').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'frases',
       expect.objectContaining({
@@ -515,7 +515,7 @@ describe('Reabrir material para revisão', () => {
     await screen.open([{ name: 'atualizado.pdf' }]);
 
     expect(root.querySelectorAll('.material')).toHaveLength(1);
-    expect(root.querySelector('.material__titulo').textContent).toBe('Atualizado');
+    expect(root.querySelector('.material__title').textContent).toBe('Atualizado');
   });
 
   test('combina palavras sem contexto e encaminha uma lista individual para estudar', async () => {
@@ -536,14 +536,14 @@ describe('Reabrir material para revisão', () => {
     screen = new ReviewScreen();
     mountScreen(screen, root);
     await screen.open([{ name: 'one.pdf' }]);
-    root.querySelector('[data-acao="estudar"]').click();
+    root.querySelector('[data-action="estudar"]').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'palavras',
       expect.objectContaining({ itens: ['apple'], material: expect.any(Object) })
     );
 
     await screen.open([{ name: 'two.pdf' }]);
-    root.querySelector('[data-combinar="palavras"]').click();
+    root.querySelector('[data-combine="palavras"]').click();
     expect(navigate).toHaveBeenLastCalledWith(
       'palavras',
       expect.objectContaining({ itens: ['apple', 'pear'], contextos: ['', ''] })
@@ -571,8 +571,8 @@ describe('Revisar arquivo: formas de abrir', () => {
     mocks.readFile.mockImplementation(async (file) => [sentencesMaterial(file.name)]);
     screen = new ReviewScreen();
     mountScreen(screen, root);
-    const area = root.querySelector('#areaArquivos');
-    const input = root.querySelector('#entradaArquivos');
+    const area = root.querySelector('#fileArea');
+    const input = root.querySelector('#filesInput');
     const choose = vi.spyOn(input, 'click').mockImplementation(() => {});
 
     area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
@@ -588,15 +588,15 @@ describe('Revisar arquivo: formas de abrir', () => {
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith('2 arquivos abertos.'));
 
     area.dispatchEvent(new Event('dragover', { cancelable: true }));
-    expect(area.classList).toContain('area-arquivos--ativa');
+    expect(area.classList).toContain('file-area--active');
     area.dispatchEvent(new Event('dragleave'));
-    expect(area.classList).not.toContain('area-arquivos--ativa');
+    expect(area.classList).not.toContain('file-area--active');
 
     const release = new Event('drop', { cancelable: true });
     release.dataTransfer = { files: [{ name: 'c' }] };
     area.dispatchEvent(release);
     await vi.waitFor(() => expect(toast.sucesso).toHaveBeenLastCalledWith('Arquivo aberto.'));
-    expect(root.querySelectorAll('.material__titulo')).toHaveLength(3);
+    expect(root.querySelectorAll('.material__title')).toHaveLength(3);
 
     // Sem arquivos no evento (ou no seletor), nada é lido.
     area.dispatchEvent(new Event('drop', { cancelable: true }));
@@ -617,7 +617,7 @@ describe('Revisar arquivo: formas de abrir', () => {
     await screen.open([{ name: 'vencidas.pdf' }]);
 
     expect(root.textContent).toMatch(/Nível:\s*—/);
-    root.querySelector('[data-acao="vencidas"]').click();
+    root.querySelector('[data-action="vencidas"]').click();
 
     expect(navigate).toHaveBeenLastCalledWith(
       'frases',
@@ -645,9 +645,9 @@ describe('Revisar arquivo: formas de abrir', () => {
     mountScreen(screen, root);
     await screen.open([{ name: 'antigas.pdf' }]);
 
-    expect(root.querySelector('[data-combinar]')).not.toBeNull();
+    expect(root.querySelector('[data-combine]')).not.toBeNull();
     expect(root.textContent).toMatch(/Revisar:\s*—/);
-    root.querySelector('[data-acao="tsv"]').click();
+    root.querySelector('[data-action="tsv"]').click();
     expect(mocks.downloadFile).toHaveBeenCalledOnce();
   });
 });
