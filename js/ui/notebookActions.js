@@ -41,6 +41,7 @@ import {
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
 import { OUT_OF_STUDY_MARK } from '../study/notebook-content.js';
+import { inReview } from '../study/review-mode.js';
 import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { openDialog, confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
@@ -432,12 +433,17 @@ export function goToLesson(link) {
  * Lista das lições do Caderno, com a variante (Decisão 22) e as datas de cada uma, e os
  * itens já estudados numa lição anterior (P5f), com o link para ela. Com `editar`, cada
  * lição ganha o seu botão "Editar" (Prompt 13), que leva o `id` da lição e o índice do
- * Caderno na lista da tela Revisar.
+ * Caderno na lista da tela Revisar. Com `revisar`, cada lição que está na revisão (E01)
+ * ganha o botão "Revisar" (Prompt 22), as futuras incluídas.
  * @param {object} notebook
  * @param {string} [language] idioma da interface
- * @param {{editar?: {caderno: number}}} [options]
+ * @param {{editar?: {caderno: number}, revisar?: {caderno: number}}} [options]
  */
-export function lessonListHtml(notebook, language = currentLanguage(), { editar: edit } = {}) {
+export function lessonListHtml(
+  notebook,
+  language = currentLanguage(),
+  { editar: edit, revisar: review } = {}
+) {
   const date = (label, value) =>
     `${translate(label, language)}: ${formatShortDate(value, language)}`;
   const repeated = repeatedWords(notebook);
@@ -472,6 +478,19 @@ export function lessonListHtml(notebook, language = currentLanguage(), { editar:
                 aria-label="${translate('✏️ Editar', language).replace(/^\S+\s+/, '')} · ${label}"
               >
                 ${translate('✏️ Editar', language)}
+              </button>`
+            : ''
+        }
+        ${
+          review && inReview(notebook, notebook.sessoes[lesson.number - 1])
+            ? html`<button
+                type="button"
+                class="btn btn--primary btn--small"
+                data-review-lesson="${lesson.id}"
+                data-notebook="${review.caderno}"
+                aria-label="${translate('Revisar', language)} · ${label}"
+              >
+                ${translate('Revisar', language)}
               </button>`
             : ''
         }

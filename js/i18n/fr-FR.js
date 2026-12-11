@@ -1104,4 +1104,36 @@ export default {
     "Le mode de révision du Cahier n'a pas pu être lu (l'échelle est utilisée).",
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
     "Les marques « Hors de l'étude » du sommaire n'ont pas pu être lues (toutes les leçons restent dans l'étude).",
+  // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
+  'Revisar atrasadas e de hoje ({n})': 'Réviser en retard et aujourd’hui ({n})',
+  'Revisando a Lição {n} do Caderno': 'Révision de la Leçon {n} du cahier',
+  'Concluir revisão': 'Terminer la révision',
+  'Como foi a revisão desta lição?': 'Comment s’est passée la révision de cette leçon ?',
+  Lembrei: 'Je m’en souvenais',
+  'Preciso rever': 'Je dois revoir',
+  'Continuar estudando': 'Continuer à étudier',
+  'Sugestão do app': 'Suggestion de l’app',
+  'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
+    'Marquez les éléments « J’ai compris » ou « Réviser » pour que l’app suggère une réponse.',
+  'Sair da revisão?': 'Quitter la révision ?',
+  'Nada será registrado nesta lição se você sair agora.':
+    'Rien ne sera enregistré pour cette leçon si vous quittez maintenant.',
+  'Sair da revisão': 'Quitter la révision',
+  'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
+    'Révision enregistrée. Téléchargez la nouvelle version du cahier pour la garder.',
+  'Revisado no app, ainda não baixado': 'Révisé dans l’app, pas encore téléchargé',
+  'JSON de jornada atualizado': 'JSON du parcours mis à jour',
+  'Resumo da revisão': 'Résumé de la révision',
+  'Lições revisadas: {n}': 'Leçons révisées : {n}',
+  'Lembrei: {n}': 'Je m’en souvenais : {n}',
+  'Preciso rever: {n}': 'Je dois revoir : {n}',
+  'Lições pendentes: {n}': 'Leçons en attente : {n}',
+  'Revisar a próxima lição': 'Réviser la leçon suivante',
+  'Sair sem baixar o Caderno revisado?': 'Quitter sans télécharger le cahier révisé ?',
+  'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
+    'La révision n’existe que sur cette page. Utilisez « Enregistrer mon cahier » pour télécharger la nouvelle version, sinon elle sera perdue.',
+  'Sair sem baixar': 'Quitter sans télécharger',
+  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
+    'Utilisez « Terminer la révision » pour enregistrer le résultat de cette leçon dans le cahier.',
+  'O Caderno desta revisão não está mais aberto.': 'Le cahier de cette révision n’est plus ouvert.',
 };

@@ -1,6 +1,6 @@
 # PROMPT 22 — Revisão do Caderno: estudar a lição e baixar a versão nova
 
-- [ ] Feito
+- [x] Feito
 
 > **Ajustes do planejamento 04 (10/12/2026):** A revisão oferece só as lições que entram na revisão pelo módulo da etapa E01 (modo do Caderno e "Estudar esta lição"); num Caderno de recordação não há revisão a fazer (Decisão 53c). A próxima data vem de `registrarRevisaoLicao` (Prompt 20), que já usa o modo. Valem sobre o texto abaixo até a revisão deste prompt.
 

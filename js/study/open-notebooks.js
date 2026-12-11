@@ -14,6 +14,7 @@
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
 
+import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
 import {
   todayReviewsMessage,
@@ -151,18 +152,29 @@ export function openNotebookSummary(notebook, { hoje: today = new Date() } = {})
  * @param {Map<string, object>} moments versões já preparadas, por id do Caderno
  * @param {{id: string, caderno: object}} openEntry
  * @param {{hoje?: Date}} [options] momento do primeiro download
- * @returns {{momentos: Map<string, object>, versao: {hoje: Date, origem: object, caderno: object}}}
+ * @returns {{moments: Map<string, object>, versao: {hoje: Date, origin: object, caderno: object},
+ *   fresh: boolean}} `fresh`: a versão acabou de ser preparada
  */
 export function downloadVersion(moments, openEntry, { hoje: today = new Date() } = {}) {
   const previous = moments.get(openEntry.id);
-  if (previous?.origin === openEntry.caderno) return { moments, versao: previous };
+  if (previous?.origin === openEntry.caderno) return { moments, versao: previous, fresh: false };
+  const moment = previous?.hoje || today;
+  // Caderno revisado em memória: a versão nova sai uma vez, a partir da versão do Caderno
+  // antes da primeira revisão (`newNotebookVersion`, Prompt 20). A edição já soma na própria
+  // operação (Prompt 13).
+  const notebook = openEntry.origin
+    ? newNotebookVersion(openEntry.caderno, openEntry.origin, { hoje: moment })
+    : openEntry.caderno;
   const version = {
-    hoje: previous?.hoje || today,
+    hoje: moment,
     origin: openEntry.caderno,
-    caderno: consumeBrokenCopyNotice(openEntry.caderno),
+    caderno: consumeBrokenCopyNotice(notebook),
   };
-  return { moments: new Map(moments).set(openEntry.id, version), versao: version };
+  return { moments: new Map(moments).set(openEntry.id, version), versao: version, fresh: true };
 }
+
+/** A versão revisada foi baixada (JSON ou ZIP): sem o selo e sem o aviso ao sair. */
+export const markDownloaded = (openEntry) => ({ ...openEntry, pendingDownload: false });
 
 /** Nome do JSON refeito a partir das lições: o nome do arquivo aberto, com `.json`. */
 export const rebuiltJsonName = (fileName) => `${fileName.replace(/\.[^.]+$/, '')}.json`;

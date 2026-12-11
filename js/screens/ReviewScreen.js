@@ -30,7 +30,9 @@ import {
   clearNotebooks,
   registerNotebookFile,
   hasNotebookInUse,
+  hasPendingReviewDownload,
 } from '../ui/openNotebooks.js';
+import { LESSON_REVIEW_TEXTS } from '../study/lesson-review-flow.js';
 import { isEpubFile, readEpubFile } from '../epub/importer.js';
 import { settings } from '../services/settings.js';
 import { countWords, extractSentences, extractWords } from '../text/extract.js';
@@ -82,12 +84,36 @@ export class ReviewScreen {
   build(root) {
     this.root = root;
     this.onLanguageChange = () => updateNotebooksLanguage(this.root);
+    this.beforeLeave = (event) => {
+      if (!hasPendingReviewDownload()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
     document.addEventListener('idioma-interface-alterado', this.onLanguageChange);
+    window.addEventListener('beforeunload', this.beforeLeave);
     this.draw();
   }
 
   unmount() {
     document.removeEventListener('idioma-interface-alterado', this.onLanguageChange);
+    window.removeEventListener('beforeunload', this.beforeLeave);
+  }
+
+  /**
+   * Chamada pelo roteador antes de sair por um link ou pelo botão "voltar": um Caderno
+   * revisado e ainda não baixado pede confirmação (Prompt 22). Abrir uma lição para revisar
+   * é navegação do próprio app e não pergunta.
+   */
+  canLeave() {
+    if (!hasPendingReviewDownload()) return true;
+    const t = LESSON_REVIEW_TEXTS;
+    return confirmDialog({
+      titulo: t.sairTelaTitulo,
+      message: t.sairTelaMensagem,
+      confirmDialog: t.sairTela,
+      cancel: t.ficarTela,
+      perigo: true,
+    });
   }
 
   draw() {

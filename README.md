@@ -77,8 +77,18 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 ### Dois jeitos de estudar
 
 - **Por lições avulsas, sem Caderno.** Cada material vira um PDF ou EPUB próprio, com a revisão do próprio arquivo. É o jeito mais simples: nenhum dos avisos de arquivos do Caderno aparece.
-- **Por um Caderno de Estudos.** Várias lições do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por lição (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. Crie o Caderno a partir do material que você está estudando ("Criar Caderno", na área de exportação), converta um PDF ou EPUB avulso ("Converter em Caderno", na tela Revisar) e acrescente lições novas enviando o JSON, o PDF ou o EPUB do Caderno ("Incrementar ao Caderno"). Cada Caderno é de um idioma só (por exemplo, inglês), e cada lição guarda a variante (inglês dos EUA ou do Reino Unido). O app abre o Caderno na tela de revisão e baixa os arquivos dele; revisar e gerenciar chegam nas próximas versões. Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
+- **Por um Caderno de Estudos.** Várias lições do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por lição (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. Crie o Caderno a partir do material que você está estudando ("Criar Caderno", na área de exportação), converta um PDF ou EPUB avulso ("Converter em Caderno", na tela Revisar) e acrescente lições novas enviando o JSON, o PDF ou o EPUB do Caderno ("Incrementar ao Caderno"). Cada Caderno é de um idioma só (por exemplo, inglês), e cada lição guarda a variante (inglês dos EUA ou do Reino Unido). O app abre o Caderno na tela de revisão, revisa as lições e baixa os arquivos dele; gerenciar chega nas próximas versões. Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
 - **Vários Cadernos, do jeito que você quiser.** Cada Caderno é um arquivo seu, com o nome que você escolher. Tenha um por idioma ou divida o mesmo idioma por temas: "Inglês — Músicas", "Inglês — Trabalho", "Japonês — Animes", "Grego — Novo Testamento". A tela Revisar abre vários ao mesmo tempo, e o site não guarda nenhuma lista: você organiza os arquivos nas pastas que preferir.
+
+### Como revisar um Caderno
+
+1. Na tela **Revisar**, abra o JSON do Caderno (ou o PDF ou o EPUB completo; o leve pede o JSON).
+2. Em "Cadernos abertos", use **"Revisar atrasadas e de hoje"** para passar pelas lições pendentes, uma por vez, ou o botão **"Revisar"** de qualquer lição, mesmo antes da data.
+3. A lição abre na tela de estudo do modo dela: Palavras e Frases em flashcards, escuta ativa, ditado ou quiz; Texto em leitura e shadowing, com a voz da variante da lição. Marque "Entendi" ou "Revisar" nos itens (no Texto, as frases para revisar).
+4. Toque em **"Concluir revisão"** e responda pela lição inteira: **"Lembrei"** ou **"Preciso rever"**. O app sugere uma resposta pelo que você marcou, mas quem decide é você. A próxima data segue o modo de revisão do Caderno.
+5. De volta à tela Revisar, o Caderno aparece como "Revisado no app, ainda não baixado", com o resumo. Revise mais lições se quiser e use **"Salvar meu Caderno"** para baixar a versão nova: o JSON é atualizado primeiro, e o PDF e o EPUB saem dele. O arquivo que você enviou não muda.
+
+Num Caderno de recordação (sem revisão), não há o que revisar: as lições ficam guardadas para consulta.
 
 ### Quais arquivos guardar (Caderno)
 

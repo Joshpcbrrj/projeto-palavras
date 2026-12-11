@@ -1097,4 +1097,37 @@ export default {
     'Non è stato possibile leggere la modalità di ripasso del Quaderno (resta la scala).',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
     "Non è stato possibile leggere i segni «Fuori dallo studio» dell'indice (tutte le lezioni restano nello studio).",
+  // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
+  'Revisar atrasadas e de hoje ({n})': 'Ripassa in ritardo e di oggi ({n})',
+  'Revisando a Lição {n} do Caderno': 'Ripasso della Lezione {n} del quaderno',
+  'Concluir revisão': 'Concludi ripasso',
+  'Como foi a revisão desta lição?': 'Com’è andato il ripasso di questa lezione?',
+  Lembrei: 'Ricordavo',
+  'Preciso rever': 'Devo ripassare',
+  'Continuar estudando': 'Continua a studiare',
+  'Sugestão do app': 'Suggerimento dell’app',
+  'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
+    'Segna gli elementi come "Ho capito" o "Ripassa" perché l’app suggerisca una risposta.',
+  'Sair da revisão?': 'Uscire dal ripasso?',
+  'Nada será registrado nesta lição se você sair agora.':
+    'Non verrà registrato nulla per questa lezione se esci ora.',
+  'Sair da revisão': 'Esci dal ripasso',
+  'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
+    'Ripasso registrato. Scarica la nuova versione del quaderno per conservarlo.',
+  'Revisado no app, ainda não baixado': 'Ripassato nell’app, non ancora scaricato',
+  'JSON de jornada atualizado': 'JSON del percorso aggiornato',
+  'Resumo da revisão': 'Riepilogo del ripasso',
+  'Lições revisadas: {n}': 'Lezioni ripassate: {n}',
+  'Lembrei: {n}': 'Ricordavo: {n}',
+  'Preciso rever: {n}': 'Devo ripassare: {n}',
+  'Lições pendentes: {n}': 'Lezioni in sospeso: {n}',
+  'Revisar a próxima lição': 'Ripassa la lezione successiva',
+  'Sair sem baixar o Caderno revisado?': 'Uscire senza scaricare il quaderno ripassato?',
+  'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
+    'Il ripasso esiste solo in questa pagina. Usa "Salva il mio quaderno" per scaricare la nuova versione, altrimenti andrà perso.',
+  'Sair sem baixar': 'Esci senza scaricare',
+  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
+    'Usa "Concludi ripasso" per registrare il risultato di questa lezione nel quaderno.',
+  'O Caderno desta revisão não está mais aberto.':
+    'Il quaderno di questo ripasso non è più aperto.',
 };

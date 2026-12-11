@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.31.0] - 2026-12-11
+
+### Adicionado
+
+- Revisão do Caderno pelas telas de estudo (Prompt 22, fase P6, Decisões 9, 21, 23 e 53). No card "Cadernos abertos", cada lição que está na revisão ganha o botão "Revisar", ao lado do "Editar", inclusive as futuras, e o card ganha "Revisar atrasadas e de hoje", que passa pelas lições uma a uma, na ordem do Caderno. A lição abre na tela de estudo que já existe (Palavras e Frases na tela Estudo, Texto na tela Texto), com o conteúdo e a voz da variante, e a faixa "Revisando a Lição N do Caderno" com "Concluir revisão". Durante a revisão, a tela esconde o seletor de idioma, as exportações avulsas, Criar e Incrementar Caderno, "Novo estudo", os favoritos, as notas, a edição do texto e os flashcards do texto. "Entendi" e "Revisar" marcam os itens como no estudo avulso; no Texto, as frases para revisar.
+- "Concluir revisão" pergunta "Como foi a revisão desta lição?", com "Lembrei", "Preciso rever" (a sugestão do app em destaque) e "Continuar estudando". Sair no meio pede confirmação e não registra nada.
+- Na volta, o Caderno aparece como "Revisado no app, ainda não baixado", com o status, a sequência e o calendário recalculados, o resumo da revisão e "Revisar a próxima lição". O painel de download (o mesmo do Prompt 21) baixa a versão nova uma vez, a partir da versão do arquivo enviado, e avisa "JSON de jornada atualizado"; o PDF e o EPUB saem desse JSON. Sair da tela Revisar sem baixar pede confirmação. Textos novos nos 8 idiomas.
+
+### Documentação
+
+- `docs/FORMATO-CADERNO.md` ("Revisar uma lição", na tela), `docs/ARQUITETURA.md`, README ("Como revisar um Caderno") e `PLANO-DE-MELHORIAS.md` (P6 feita). O Prompt 22 foi movido para `prompts/feitos/`.
+
 ## [3.30.0] - 2026-12-11
 
 ### Alterado

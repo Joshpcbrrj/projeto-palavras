@@ -44,14 +44,23 @@ import { notebookButtonsHtml, bindNotebookButtons } from '../ui/notebookActions.
 import { confirmLeaveUnsaved } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 import { togglePassageMark } from '../study/study-result.js';
+import { studiedTextContent } from '../study/lesson-review-flow.js';
+import {
+  confirmLeaveReview,
+  finishLessonReview,
+  lessonReviewBannerHtml,
+} from '../ui/lessonReview.js';
 
 export class TextScreen {
   /**
    * @param {{material?: object, retomada?: object}} [params] material do tipo texto vindo
-   *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progress.js`)
+   *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progress.js`).
+   *   Com `lessonReview` (Prompt 22), a tela revisa uma lição do Caderno: só a leitura, com as
+   *   marcações "Revisar" dos trechos, sem editar o texto nem exportar.
    */
   constructor(params = {}) {
     const material = params.material || null;
+    this.lessonReview = (material && params.lessonReview) || null;
     const studyPreferences = material?.preferenciasEstudo || {};
     this.material = material;
     this.titulo = material?.titulo || '';
@@ -131,7 +140,15 @@ export class TextScreen {
 
   /** Chamada pelo roteador antes de sair por um link ou pelo botão "voltar". */
   canLeave() {
-    return this.pendingChanges ? confirmLeaveUnsaved() : true;
+    if (!this.pendingChanges) return true;
+    return this.lessonReview ? confirmLeaveReview() : confirmLeaveUnsaved();
+  }
+
+  /** "Concluir revisão": para a leitura e pergunta o resultado da lição (Prompt 22). */
+  async finishReview() {
+    this.reader.parar();
+    const content = studiedTextContent(this.lessonReview.content, this.marcacoesTexto);
+    if (await finishLessonReview(this.lessonReview, content)) this.pendingChanges = false;
   }
 
   setPendingChanges(pending) {
@@ -156,7 +173,7 @@ export class TextScreen {
               Digite, cole ou abra um texto. Depois ouça, pratique e baixe um PDF para revisar.
             </p>
           </header>
-          <div class="card">
+          <div class="card" ${this.lessonReview && !this.fonte ? html`hidden` : ''}>
             ${
               this.fonte
                 ? html`<p class="card__note text-small">Fonte: <a href="${this.fonte.url}" target="_blank" rel="noopener">${this.fonte.nome} — ${this.fonte.titulo}</a> (${this.fonte.licenca})</p>`
@@ -169,7 +186,27 @@ export class TextScreen {
                 </p>`
                 : ''
             }
-            <div class="tabs" role="tablist">
+            ${this.lessonReview ? '' : this.tabsHtml()}
+          </div>
+          ${this.lessonReview ? lessonReviewBannerHtml(this.lessonReview) : ''}
+          ${this.modo === 'editar' ? this.editorHtml() : this.readerHtml()}
+          ${this.lessonReview ? '' : this.exportHtml()}
+        </section>
+      `
+    );
+
+    $('#tabEdit', this.root)?.addEventListener('click', () => this.changeMode('editar'));
+    $('#tabListen', this.root)?.addEventListener('click', () => this.changeMode('ouvir'));
+    $('[data-finish-review]', this.root)?.addEventListener('click', () => this.finishReview());
+    if (this.modo === 'editar') this.bindEditor();
+    else this.bindReader();
+    if (!this.lessonReview) this.bindExport();
+    this.voiceStatus = bindVoiceStatus(this.root, () => this.idioma);
+  }
+
+  /** Abas "Editar" e "Ouvir" (escondidas na revisão da lição, que não muda o texto). */
+  tabsHtml() {
+    return html`<div class="tabs" role="tablist">
               <button
                 role="tab"
                 class="tabs__tab"
@@ -186,19 +223,7 @@ export class TextScreen {
               >
                 🎧 Ouvir
               </button>
-            </div>
-          </div>
-          ${this.modo === 'editar' ? this.editorHtml() : this.readerHtml()} ${this.exportHtml()}
-        </section>
-      `
-    );
-
-    $('#tabEdit', this.root).addEventListener('click', () => this.changeMode('editar'));
-    $('#tabListen', this.root).addEventListener('click', () => this.changeMode('ouvir'));
-    if (this.modo === 'editar') this.bindEditor();
-    else this.bindReader();
-    this.bindExport();
-    this.voiceStatus = bindVoiceStatus(this.root, () => this.idioma);
+            </div>`;
   }
 
   changeMode(mode) {
@@ -438,7 +463,15 @@ ${this.texto}</textarea
     return html`
       <div class="card reader">
         <div class="grid-2 grid-2--compact">
-          ${languageSelect({ id: 'readerLanguage', value: this.idioma, label: 'Idioma da leitura' })}
+          ${
+            this.lessonReview
+              ? html`<input type="hidden" id="readerLanguage" value="${this.idioma}" />`
+              : languageSelect({
+                  id: 'readerLanguage',
+                  value: this.idioma,
+                  label: 'Idioma da leitura',
+                })
+          }
           ${voiceSelect({ id: 'readerVoice' })}
           ${
             alignedTranslations
@@ -491,7 +524,7 @@ ${this.texto}</textarea
           </button>
         </div>
 
-        <div class="vocabulary-capture">
+        <div class="vocabulary-capture" ${this.lessonReview ? html`hidden` : ''}>
           <h3 class="section__title">Guardar vocabulário com contexto</h3>
           <p class="text-soft">
             Selecione uma palavra ou expressão em uma frase. O contexto será incluído no estudo e
