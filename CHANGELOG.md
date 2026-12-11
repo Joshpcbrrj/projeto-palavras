@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- `CONTRIBUTING.md`: por que o `@napi-rs/canvas` fica fixo nas devDependencies (o jsdom o usa nos testes) e quando tirar a entrada ou subir a versão.
+
 ## [3.31.1] - 2026-12-11
 
 ### Segurança
