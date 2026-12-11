@@ -1,7 +1,8 @@
 /**
  * Sessão do Gerenciar Caderno (Prompt 25, fase P8b): o Caderno enviado, o histórico do
  * "Desfazer" (Prompt 24), a lista de alterações pendentes e o que já foi baixado. Funções
- * puras, sem tela e sem DOM; a tela fica em `js/screens/ManagePdfScreen.js`.
+ * puras, sem tela e sem DOM; as telas ficam em `js/screens/ManagePdfScreen.js` e
+ * `js/screens/ManageEpubScreen.js` (Prompt 26), com a base comum em `ManageNotebookScreen.js`.
  *
  * Cada alteração guarda a descrição em português, com os valores já colocados ("Lição 2
  * apagada"): a tela a traduz pelos modelos do catálogo, como os outros textos com números.
@@ -21,6 +22,7 @@ export const CHANGE_TEXTS = Object.freeze({
   estudar: 'Lição {n} de volta ao estudo',
   naoEstudar: 'Lição {n} fora do estudo',
   apagarPagina: 'Lição {n}: página {total} apagada',
+  apagarSecao: 'Lição {n}: seção {total} apagada',
   entendiUm: 'Lição {n}: 1 item marcado como "Entendi"',
   entendiVarios: 'Lição {n}: {total} itens marcados como "Entendi"',
   revisarUm: 'Lição {n}: 1 item marcado como "Revisar"',
@@ -136,4 +138,38 @@ export function lessonItems(notebook, lessonId, indices) {
 export function chosenReviewMode(mode, days) {
   if (mode !== REVIEW_MODES.INTERVAL) return { modo: mode };
   return { modo: mode, dias: Number(days) };
+}
+
+/**
+ * Seção de um capítulo de lição no EPUB (Prompt 26): a mesma divisão de itens de uma página do
+ * PDF, pelo mapa de páginas (`notebookPageMap`), então "apagar seção" apaga os mesmos itens que
+ * "apagar página".
+ * @param {{id: string, numero: number, paginas: object[]}[]} pageMap
+ * @param {number} lessonNumber número da lição (posição no Caderno, 1 é a primeira)
+ * @param {number} section seção dentro da lição (1 é a primeira)
+ * @returns {{id: string, numero: number, pagina: number, secao: string, itens: number[]}|null}
+ */
+export function locateSection(pageMap, lessonNumber, section) {
+  const lesson = pageMap.find((entry) => entry.numero === lessonNumber);
+  const entry = lesson?.paginas[section - 1];
+  if (!entry) return null;
+  return { id: lesson.id, numero: lesson.numero, ...entry };
+}
+
+/**
+ * Onde começa cada seção no capítulo: o primeiro item dela que ainda não apareceu numa seção
+ * anterior (um parágrafo longo pode passar de uma página para a outra). Seções sem item novo
+ * (tradução, favoritos ou o resto de um parágrafo) ficam sem marca no capítulo.
+ * @param {{pagina: number, itens: number[]}[]} sections as páginas de uma lição no mapa
+ * @returns {{pagina: number, item: number}[]}
+ */
+export function sectionStarts(sections) {
+  const seen = new Set();
+  const starts = [];
+  for (const { pagina: page, itens: items } of sections) {
+    const first = items.find((item) => !seen.has(item));
+    items.forEach((item) => seen.add(item));
+    if (first !== undefined) starts.push({ pagina: page, item: first });
+  }
+  return starts;
 }

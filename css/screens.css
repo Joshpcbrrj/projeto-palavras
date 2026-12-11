@@ -1675,3 +1675,51 @@
   margin: 0.25rem 0 0.5rem;
   padding-left: 1.25rem;
 }
+
+/* Gerenciar Caderno (EPUB), Prompt 26: o capítulo desenhado na página, branco como o papel nos
+   dois temas, com o estilo do próprio EPUB restrito a `.epub-page`. */
+.manage__page--epub {
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.epub-page {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: var(--sombra-1);
+  padding: 1rem 5%;
+  font-family: serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.epub-page a[data-chapter] {
+  color: #1d4ed8;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.epub-page img {
+  max-width: 100%;
+  height: auto;
+}
+
+.epub-page .epub-page__section {
+  border-top: 2px dashed #6d28d9;
+  color: #6d28d9;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8em;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  margin: 1em 0 0.5em;
+  padding-top: 0.3em;
+  scroll-margin-top: 0.5rem;
+}
+
+.manage__chapter {
+  max-width: 16rem;
+}
+
+.manage__sections {
+  margin-bottom: 0.5rem;
+}

@@ -193,7 +193,7 @@ function lessonBody(session, ref) {
 <h1>${session.titulo}</h1>
 ${infoTable(info, ref)}<p class="idioma-licao">${session.languageLine}</p>
 ${reviewCaption(pkg)}<div class="material">
-${materialBody(pkg)}</div>
+${materialBody(pkg, { marcarItens: ref.marcarItens })}</div>
 ${favoritesSection(pkg)}${sourceSection(pkg)}${hasTranslation(pkg) ? translationBody(pkg) : ''}
 </section>`;
 }
@@ -256,6 +256,9 @@ ${chapters.slice(2).map((chapter) => html`<itemref idref="${chapter.id}"/>\n`)}<
  * @param {string} [options.evento] lição nova ou editada, para o aviso de pendentes
  * @param {object} [options.copia] cópia preparada por `prepareNotebookCopy` (formato
  *   `epub`); sem ela, o EPUB sai leve, com a identificação gerada em `hoje`
+ * @param {boolean} [options.marcarItens] marca cada item com o índice dele (`data-item` e
+ *   `data-paragrafo`), para as seções do visualizador do Gerenciar Caderno (Prompt 26); o EPUB
+ *   baixado sai sem as marcas
  * @returns {{arquivos: Record<string, string|Uint8Array>, avisos: string[]}}
  *   caminho → conteúdo, com o `mimetype` primeiro
  */
@@ -266,6 +269,7 @@ export function buildNotebookEpubFiles(
     idiomaInterface: uiLanguage,
     evento: event,
     copia: copy = lightCopy(notebook, { hoje: today }),
+    marcarItens: marks = false,
   } = {}
 ) {
   const content = buildNotebookContent(notebook, {
@@ -274,7 +278,7 @@ export function buildNotebookEpubFiles(
     evento: event,
     copia: copy,
   });
-  const ref = { idiomaInterface: content.idiomaInterface };
+  const ref = { idiomaInterface: content.idiomaInterface, marcarItens: marks };
   const notices = [];
 
   let image = null;

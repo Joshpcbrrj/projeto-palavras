@@ -26,7 +26,7 @@ describe('entrada do aplicativo', () => {
     expect(root.querySelector('#criarTema')).toBeNull();
   });
 
-  test('o menu é dividido em uma área PDF e uma área EPUB (Prompt 25)', () => {
+  test('o menu é dividido em uma área PDF e uma área EPUB (Prompts 25 e 26)', () => {
     mountScreen(new MenuScreen(), root);
     const titles = [...root.querySelectorAll('.menu__format-title')].map((h) => h.textContent);
     expect(titles).toEqual(['PDF', 'EPUB']);
@@ -35,10 +35,10 @@ describe('entrada do aplicativo', () => {
       ['📓 Revisar Caderno (PDF)', '#/revisar?area=cadernos-pdf'],
       ['🗂️ Gerenciar Caderno (PDF)', '#/gerenciar-pdf'],
     ]);
-    // O "Gerenciar Caderno (EPUB)" chega no Prompt 26: só as entradas que já existem.
     expect(entries('menuEpub')).toEqual([
       ['📚 Abrir EPUB para estudar/revisar', '#/revisar?area=epub'],
       ['📓 Revisar Caderno (EPUB)', '#/revisar?area=cadernos-epub'],
+      ['🗂️ Gerenciar Caderno (EPUB)', '#/gerenciar-epub'],
     ]);
     expect(FORMAT_AREAS).toHaveLength(2);
   });

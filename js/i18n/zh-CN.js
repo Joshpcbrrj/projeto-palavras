@@ -1081,8 +1081,6 @@ export default {
     '把笔记本的 PDF 或 JSON 拖到这里，或点击选择',
   'PDF ou JSON do Caderno': '笔记本的 PDF 或 JSON',
   'Envie o PDF ou o JSON do Caderno.': '请上传笔记本的 PDF 或 JSON。',
-  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
-    '“{arquivo}”是 EPUB。此处请上传笔记本的 PDF 或 JSON。',
   'Abrir outro Caderno?': '打开另一个笔记本？',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     '此笔记本的更改尚未下载，将会丢失。',
@@ -1149,4 +1147,35 @@ export default {
   'Abra o EPUB do Caderno para revisar as lições.': '请打开笔记本的 EPUB 来复习课程。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '笔记本较大：只有在点击“更新预览”时才会生成预览。',
+  // Gerenciar Caderno (EPUB) (Prompt 26).
+  'Gerenciar Caderno (EPUB)': '管理笔记本 (EPUB)',
+  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    '查看笔记本的章节,删除小节和课,调整顺序和复习日期,并标记条目。上传的文件不会改变:应用会生成新版本供下载。',
+  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
+    '将笔记本的 EPUB 或 JSON 拖到这里,或点击选择',
+  'EPUB ou JSON do Caderno': '笔记本的 EPUB 或 JSON',
+  'Envie o EPUB ou o JSON do Caderno.': '请上传笔记本的 EPUB 或 JSON。',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
+    '“{arquivo}”是 PDF。PDF 请使用“管理笔记本 (PDF)”。这里请上传笔记本的 EPUB 或 JSON。',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
+    '“{arquivo}”是 EPUB。EPUB 请使用“管理笔记本 (EPUB)”。这里请上传笔记本的 PDF 或 JSON。',
+  'Capítulos do Caderno': '笔记本章节',
+  Capítulo: '章节',
+  'Capítulo {n} de {total}': '第 {n} 章,共 {total} 章',
+  'Seções desta lição': '本课的小节',
+  'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
+    '每个小节的条目与笔记本 PDF 的一页相同。',
+  'Seção {n}': '第 {n} 节',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
+    '预览显示的是最近更改之前的笔记本。请更新预览后再删除小节或标记条目。',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
+    '此章节属于封面、面板或目录:没有课程条目。',
+  'Esta seção não tem itens da lição (tradução ou favoritos).': '此小节没有课程条目(翻译或收藏)。',
+  'Lição {n} · seção {total}': '第 {n} 课 · 第 {total} 节',
+  'Itens desta seção': '本小节的条目',
+  'Apagar seção': '删除小节',
+  'Apagar esta seção?': '删除这个小节?',
+  'Ver no EPUB': '在 EPUB 中查看',
+  'Ver no EPUB · Lição {n}': '在 EPUB 中查看 · 第 {n} 课',
+  'Lição {n}: seção {total} apagada': '第 {n} 课:第 {total} 节已删除',
 };

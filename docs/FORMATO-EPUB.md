@@ -108,12 +108,19 @@ O capítulo do material tem as mesmas partes do PDF, na mesma ordem:
 
 Os rótulos seguem o idioma da interface gravado no pacote (`idiomaInterface`), como no PDF.
 
+### Marcas dos itens e seções numeradas (Prompt 26)
+
+`buildNotebookEpubFiles` aceita a opção `marcarItens`, desligada por padrão. Com ela (só no visualizador do Gerenciar Caderno (EPUB)), cada item leva o índice dele: `data-item="N"` no `<li>` de Palavras e Frases e `data-paragrafo="N"` no primeiro elemento de cada parágrafo do Texto (no texto com trechos "Revisar", o primeiro `<p>` do parágrafo; no texto alinhado, o primeiro `<div class="par">` dele). Os índices são os do mapa de páginas do PDF, e o visualizador põe a marca "Seção N" antes do primeiro item de cada página do mapa: as seções numeradas do EPUB são as páginas do PDF, com os mesmos itens (ver "Seções no EPUB" em [`FORMATO-CADERNO.md`](FORMATO-CADERNO.md)).
+
+O EPUB baixado sai sem as marcas e sem as seções: o arquivo é o mesmo de antes do Prompt 26, e nenhum campo do formato mudou.
+
 ## Segurança e caracteres
 
 - Todo o conteúdo do usuário passa pela template tag `html` de `js/core/dom.js`, que escapa `&`, `<`, `>`, `"` e `'`. Marcação colada pela pessoa aparece como texto e nunca é interpretada.
 - Caracteres proibidos no XML 1.0 (controles como `U+0000`–`U+0008`, `U+000B`, `U+000C`, `U+000E`–`U+001F`, `U+FFFE`, `U+FFFF` e substitutos UTF-16 soltos) são removidos com `cleanXml`. Acentos, emoji, CJK, cirílico, grego, árabe e hebraico são mantidos.
 - O texto é gravado em UTF-8.
 - Na leitura, scripts, estilos, SVG e MathML dos capítulos são ignorados; só o texto é aproveitado.
+- O visualizador do Gerenciar Caderno (EPUB) desenha só o EPUB gerado pelo app a partir do Caderno validado, nunca o arquivo enviado, e reconstrói cada capítulo por uma lista do que é permitido, sem scripts, estilos inline, quadros, formulários nem atributos de evento (ver `docs/ARQUITETURA.md`, "PWA, cache e segurança").
 
 ## Biblioteca: comparação e escolha
 

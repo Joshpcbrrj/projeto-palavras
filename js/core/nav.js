@@ -10,6 +10,7 @@ export const ROUTES = Object.freeze({
   TEXT: 'texto',
   REVISAR: 'revisar',
   MANAGE_PDF: 'gerenciar-pdf',
+  MANAGE_EPUB: 'gerenciar-epub',
 });
 
 /** Áreas da tela Revisar que as entradas do menu abrem (`#/revisar?area=…`). */

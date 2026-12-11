@@ -12,8 +12,8 @@ import { toast } from '../ui/toast.js';
 /**
  * Áreas por formato da tela inicial (Decisão 8, Prompt 25): cada uma reúne abrir o arquivo
  * para estudar ou revisar, revisar o Caderno (o card "Cadernos abertos" da tela Revisar) e
- * gerenciar o Caderno. O "Gerenciar Caderno (EPUB)" chega no Prompt 26. Os modos de estudo e
- * o progresso em JSON ficam fora das áreas.
+ * gerenciar o Caderno (o do EPUB desde o Prompt 26). Os modos de estudo e o progresso em JSON
+ * ficam fora das áreas.
  */
 export const FORMAT_AREAS = Object.freeze([
   {
@@ -50,6 +50,11 @@ export const FORMAT_AREAS = Object.freeze([
         key: 'revisar-epub',
         texto: '📓 Revisar Caderno (EPUB)',
         href: `#/${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS_EPUB}`,
+      },
+      {
+        key: 'gerenciar-epub',
+        texto: '🗂️ Gerenciar Caderno (EPUB)',
+        href: `#/${ROUTES.MANAGE_EPUB}`,
       },
     ],
   },

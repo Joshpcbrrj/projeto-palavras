@@ -12,7 +12,7 @@ import { downloadFile, html } from '../core/dom.js';
 import { formatShortDate } from '../core/utils.js';
 import { encodePackage } from '../pdf/format.js';
 import { translate } from '../services/i18n.js';
-import { countWords, splitForReading, looksLikeTitle } from '../text/extract.js';
+import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
 import { getFflate } from './libs.js';
 
 export const EPUB_MIME_TYPE = 'application/epub+zip';
@@ -166,14 +166,22 @@ function itemDetails(pkg, index) {
   return parts;
 }
 
-function itemList(pkg, items, { details = true } = {}) {
+/**
+ * Marca de item para o visualizador do Gerenciar Caderno (EPUB), Prompt 26: `data-item` nas
+ * palavras e frases e `data-paragrafo` no primeiro elemento de cada parágrafo do Texto (os
+ * índices do mapa de páginas). Só sai com `marcarItens`; o EPUB baixado não tem as marcas.
+ */
+const itemMark = (name, index) =>
+  index === null || index === undefined ? '' : html` data-${name}="${index}"`;
+
+function itemList(pkg, items, { details = true, marks = false } = {}) {
   const lines = items.map((item, i) => {
     const classes = details
       ? [pkg.progresso?.[i]?.nivel === 'fraca' && 'revisar', pkg.repetidos?.[i] && 'repetida']
           .filter(Boolean)
           .join(' ')
       : '';
-    return html`<li${classes ? html` class="${classes}"` : ''}><p class="item">${item || '—'}</p>${details ? itemDetails(pkg, i) : ''}</li>
+    return html`<li${classes ? html` class="${classes}"` : ''}${itemMark('item', marks ? i : null)}><p class="item">${item || '—'}</p>${details ? itemDetails(pkg, i) : ''}</li>
 `;
   });
   return html`<ol class="itens ${pkg.tipo}">
@@ -181,32 +189,47 @@ ${lines}</ol>
 `;
 }
 
-function paragraphOrTitle(paragraph, i) {
+function paragraphOrTitle(paragraph, i, index = null) {
+  const mark = itemMark('paragrafo', index);
   return i > 0 && looksLikeTitle(paragraph)
-    ? html`<h2>${paragraph}</h2>
+    ? html`<h2${mark}>${paragraph}</h2>
 `
-    : html`<p>${paragraph}</p>
+    : html`<p${mark}>${paragraph}</p>
 `;
 }
 
-function plainText(text) {
+function plainText(text, { marks = false } = {}) {
+  let paragraphIndex = 0;
   return String(text ?? '')
     .replace(/\r/g, '')
     .split('\n')
-    .flatMap((paragraph, i) => (paragraph.trim() ? [paragraphOrTitle(paragraph.trim(), i)] : []));
+    .flatMap((paragraph, i) =>
+      paragraph.trim()
+        ? [paragraphOrTitle(paragraph.trim(), i, marks ? paragraphIndex++ : null)]
+        : []
+    );
 }
 
 /** Texto com trechos marcados para revisar (mesma divisão em trechos do PDF). */
-function markedText(pkg) {
+function markedText(pkg, { marks = false } = {}) {
   const original = String(pkg.texto).replace(/\r\n?/g, '\n');
   const passages = splitForReading(original, { idioma: sourceLanguage(pkg) });
-  const marks = new Set(pkg.marcacoesTexto);
+  const reviewMarks = new Set(pkg.marcacoesTexto);
   const output = [];
   let passageIndex = 0;
   let paragraphStart = 0;
+  let paragraphIndex = 0;
   for (const [i, paragraph] of original.split('\n').entries()) {
     const paragraphEnd = paragraphStart + paragraph.length;
     if (paragraph.trim()) {
+      // A marca do parágrafo vai só no primeiro elemento dele.
+      let index = marks ? paragraphIndex : null;
+      const mark = () => {
+        const value = index;
+        index = null;
+        return itemMark('paragrafo', value);
+      };
+      paragraphIndex++;
       while (passageIndex < passages.length && passages[passageIndex].inicio < paragraphStart) {
         passageIndex++;
       }
@@ -215,23 +238,23 @@ function markedText(pkg) {
         parts.push({ ...passages[passageIndex], indice: passageIndex });
         passageIndex++;
       }
-      if (!parts.some((part) => marks.has(part.indice))) {
-        output.push(paragraphOrTitle(paragraph.trim(), i));
+      if (!parts.some((part) => reviewMarks.has(part.indice))) {
+        output.push(paragraphOrTitle(paragraph.trim(), i, index));
       } else {
         // Trechos seguidos sem marcação ficam juntos num parágrafo; os marcados, destacados.
         let normal = [];
         const closeNormally = () => {
-          if (normal.length) output.push(html`<p>${normal.join(' ')}</p>\n`);
+          if (normal.length) output.push(html`<p${mark()}>${normal.join(' ')}</p>\n`);
           normal = [];
         };
         for (const part of parts) {
           const passage = original.slice(part.inicio, part.fim).trim();
-          if (!marks.has(part.indice)) {
+          if (!reviewMarks.has(part.indice)) {
             normal.push(passage);
             continue;
           }
           closeNormally();
-          output.push(html`<p class="revisar">${reviewTag(pkg)}${passage}</p>\n`);
+          output.push(html`<p class="revisar"${mark()}>${reviewTag(pkg)}${passage}</p>\n`);
         }
         closeNormally();
       }
@@ -242,23 +265,30 @@ function markedText(pkg) {
 }
 
 /** Original e tradução lado a lado, trecho a trecho. */
-function alignedText(pkg) {
+function alignedText(pkg, { marks = false } = {}) {
   const origin = sourceLanguage(pkg);
   const target = translationLanguage(pkg);
-  const marks = new Set(pkg.marcacoesTexto || []);
+  const reviewMarks = new Set(pkg.marcacoesTexto || []);
   const passages = splitForReading(pkg.texto, { idioma: origin });
+  const paragraphs = marks ? passageParagraphs(pkg.texto, passages) : [];
   return passages.map((passage, index) => {
-    const review = marks.has(index);
-    return html`<div class="par${review ? ' revisar' : ''}">${review ? reviewTag(pkg) : ''}<p class="rotulo-par">${label('Original', pkg)}</p><p xml:lang="${origin}" lang="${origin}">${pkg.texto.slice(passage.inicio, passage.fim).trim()}</p><p class="rotulo-par">${label('Tradução', pkg)}</p><p xml:lang="${target}" lang="${target}">${pkg.traducaoAlinhada[index]}</p></div>
+    const review = reviewMarks.has(index);
+    const paragraph = paragraphs[index];
+    const first = marks && paragraph >= 0 && paragraphs.indexOf(paragraph) === index;
+    return html`<div class="par${review ? ' revisar' : ''}"${itemMark('paragrafo', first ? paragraph : null)}>${review ? reviewTag(pkg) : ''}<p class="rotulo-par">${label('Original', pkg)}</p><p xml:lang="${origin}" lang="${origin}">${pkg.texto.slice(passage.inicio, passage.fim).trim()}</p><p class="rotulo-par">${label('Tradução', pkg)}</p><p xml:lang="${target}" lang="${target}">${pkg.traducaoAlinhada[index]}</p></div>
 `;
   });
 }
 
-export function materialBody(pkg) {
-  if (pkg.tipo !== TYPES.TEXT) return itemList(pkg, pkg.itens);
-  if (pkg.traducaoAlinhada?.length) return alignedText(pkg);
-  if (pkg.marcacoesTexto?.length) return markedText(pkg);
-  return plainText(pkg.texto);
+/**
+ * Corpo do material. Com `marcarItens` (visualizador do Gerenciar Caderno), cada item leva a
+ * marca do índice dele (`itemMark`).
+ */
+export function materialBody(pkg, { marcarItens: marks = false } = {}) {
+  if (pkg.tipo !== TYPES.TEXT) return itemList(pkg, pkg.itens, { marks });
+  if (pkg.traducaoAlinhada?.length) return alignedText(pkg, { marks });
+  if (pkg.marcacoesTexto?.length) return markedText(pkg, { marks });
+  return plainText(pkg.texto, { marks });
 }
 
 export function favoritesSection(pkg) {

@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => {
     TextScreen: vi.fn(function () {}),
     ReviewScreen: vi.fn(function () {}),
     ManagePdfScreen: vi.fn(function () {}),
+    ManageEpubScreen: vi.fn(function () {}),
   };
   state.createRouter.mockImplementation((options) => {
     state.routerOptions = options;
@@ -38,6 +39,7 @@ vi.mock('../js/core/nav.js', () => ({
     TEXT: 'texto',
     REVISAR: 'revisar',
     MANAGE_PDF: 'gerenciar-pdf',
+    MANAGE_EPUB: 'gerenciar-epub',
   },
   setNavigator: mocks.setNavigator,
 }));
@@ -51,6 +53,7 @@ vi.mock('../js/screens/StudyScreen.js', () => ({ StudyScreen: mocks.StudyScreen 
 vi.mock('../js/screens/TextScreen.js', () => ({ TextScreen: mocks.TextScreen }));
 vi.mock('../js/screens/ReviewScreen.js', () => ({ ReviewScreen: mocks.ReviewScreen }));
 vi.mock('../js/screens/ManagePdfScreen.js', () => ({ ManagePdfScreen: mocks.ManagePdfScreen }));
+vi.mock('../js/screens/ManageEpubScreen.js', () => ({ ManageEpubScreen: mocks.ManageEpubScreen }));
 vi.mock('../js/ui/theme.js', () => ({ initTheme: mocks.initTheme }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 vi.mock('../js/services/storage.js', () => ({
@@ -88,6 +91,7 @@ beforeEach(() => {
     mocks.TextScreen,
     mocks.ReviewScreen,
     mocks.ManagePdfScreen,
+    mocks.ManageEpubScreen,
   ]) {
     fn.mockClear();
   }
@@ -144,6 +148,8 @@ describe('inicialização do aplicativo', () => {
     expect(routes.revisar()).toBeInstanceOf(mocks.ReviewScreen);
     routes['gerenciar-pdf'](params);
     expect(mocks.ManagePdfScreen).toHaveBeenCalledWith(params);
+    routes['gerenciar-epub'](params);
+    expect(mocks.ManageEpubScreen).toHaveBeenCalledWith(params);
 
     mocks.routerOptions.onNavigate('texto');
     expect(document.title).toBe('Ler e ouvir · Aprendendo Palavras');
@@ -154,6 +160,8 @@ describe('inicialização do aplicativo', () => {
     expect(document.title).toBe('Abrir arquivos · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('gerenciar-pdf');
     expect(document.title).toBe('Gerenciar Caderno (PDF) · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('gerenciar-epub');
+    expect(document.title).toBe('Gerenciar Caderno (EPUB) · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('');
     expect(document.title).toBe('Aprendendo Palavras');
     expect(document.querySelector('[aria-current="page"]')).toBeNull();
