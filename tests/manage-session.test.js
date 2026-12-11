@@ -25,6 +25,8 @@ import {
   lessonItems,
   lessonStartPage,
   locatePage,
+  locateSection,
+  sectionStarts,
   markSaved,
   startManage,
   undoChange,
@@ -77,6 +79,7 @@ describe('descrições das alterações', () => {
       estudar: { n: 1 },
       naoEstudar: { n: 1 },
       apagarPagina: { n: 1, total: 2 },
+      apagarSecao: { n: 1, total: 2 },
       entendiUm: { n: 1 },
       entendiVarios: { n: 1, total: 3 },
       revisarUm: { n: 1 },
@@ -228,4 +231,39 @@ test('modo de revisão escolhido na tela', () => {
   expect(chosenReviewMode(REVIEW_MODES.LADDER, '7')).toEqual({ modo: 'escada' });
   expect(chosenReviewMode(REVIEW_MODES.NONE, '')).toEqual({ modo: 'nenhum' });
   expect(chosenReviewMode(REVIEW_MODES.INTERVAL, '12')).toEqual({ modo: 'intervalo', dias: 12 });
+});
+
+describe('seções do EPUB (Prompt 26)', () => {
+  const map = [
+    {
+      id: 'a',
+      numero: 1,
+      paginas: [
+        { pagina: 1, secao: 'itens', itens: [0, 1, 2] },
+        { pagina: 2, secao: 'itens', itens: [2, 3] },
+        { pagina: 3, secao: 'itens', itens: [3] },
+        { pagina: 4, secao: 'traducao', itens: [] },
+      ],
+    },
+  ];
+
+  test('locateSection: a lição pelo número e a seção pela página do mapa', () => {
+    expect(locateSection(map, 1, 2)).toEqual({
+      id: 'a',
+      numero: 1,
+      pagina: 2,
+      secao: 'itens',
+      itens: [2, 3],
+    });
+    expect(locateSection(map, 1, 9)).toBeNull();
+    expect(locateSection(map, 2, 1)).toBeNull();
+  });
+
+  test('sectionStarts: o primeiro item novo de cada seção; sem item novo, sem marca', () => {
+    expect(sectionStarts(map[0].paginas)).toEqual([
+      { pagina: 1, item: 0 },
+      { pagina: 2, item: 3 },
+    ]);
+    expect(sectionStarts([])).toEqual([]);
+  });
 });

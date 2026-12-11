@@ -1148,8 +1148,6 @@ export default {
     'Drag the PDF or the JSON of the notebook here or click to choose',
   'PDF ou JSON do Caderno': 'PDF or JSON of the notebook',
   'Envie o PDF ou o JSON do Caderno.': 'Upload the PDF or the JSON of the notebook.',
-  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
-    '"{arquivo}" is an EPUB. Here, upload the PDF or the JSON of the notebook.',
   'Abrir outro Caderno?': 'Open another notebook?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'The changes to this notebook have not been downloaded yet and will be lost.',
@@ -1222,4 +1220,36 @@ export default {
     'Open the EPUB of the notebook to review the lessons.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Large notebook: the preview is created only when you ask, in "Update preview".',
+  // Gerenciar Caderno (EPUB) (Prompt 26).
+  'Gerenciar Caderno (EPUB)': 'Manage notebook (EPUB)',
+  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'See the chapters of the notebook, delete sections and lessons, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
+  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
+    'Drag the EPUB or the JSON of the notebook here or click to choose',
+  'EPUB ou JSON do Caderno': 'EPUB or JSON of the notebook',
+  'Envie o EPUB ou o JSON do Caderno.': 'Upload the EPUB or the JSON of the notebook.',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
+    '"{arquivo}" is a PDF. For it, use Manage notebook (PDF). Here, upload the EPUB or the JSON of the notebook.',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
+    '"{arquivo}" is an EPUB. For it, use Manage notebook (EPUB). Here, upload the PDF or the JSON of the notebook.',
+  'Capítulos do Caderno': 'Notebook chapters',
+  Capítulo: 'Chapter',
+  'Capítulo {n} de {total}': 'Chapter {n} of {total}',
+  'Seções desta lição': 'Sections of this lesson',
+  'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
+    'Each section has the same items as a page of the notebook PDF.',
+  'Seção {n}': 'Section {n}',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
+    'The preview shows the notebook before the latest changes. Update the preview to delete sections or mark items.',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
+    'This chapter belongs to the cover, the dashboard or the contents: it has no lesson items.',
+  'Esta seção não tem itens da lição (tradução ou favoritos).':
+    'This section has no lesson items (translation or favorites).',
+  'Lição {n} · seção {total}': 'Lesson {n} · section {total}',
+  'Itens desta seção': 'Items in this section',
+  'Apagar seção': 'Delete section',
+  'Apagar esta seção?': 'Delete this section?',
+  'Ver no EPUB': 'See in the EPUB',
+  'Ver no EPUB · Lição {n}': 'See in the EPUB · Lesson {n}',
+  'Lição {n}: seção {total} apagada': 'Lesson {n}: section {total} deleted',
 };

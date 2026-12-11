@@ -1149,8 +1149,6 @@ export default {
     'ノートの PDF か JSON をここにドラッグするか、クリックして選んでください',
   'PDF ou JSON do Caderno': 'ノートの PDF または JSON',
   'Envie o PDF ou o JSON do Caderno.': 'ノートの PDF か JSON を送ってください。',
-  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
-    '「{arquivo}」は EPUB です。ここではノートの PDF か JSON を送ってください。',
   'Abrir outro Caderno?': '別のノートを開きますか？',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'このノートの変更はまだダウンロードされておらず、失われます。',
@@ -1222,4 +1220,36 @@ export default {
     'レッスンを復習するには、ノートの EPUB を開いてください。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '大きなノートです。プレビューは「プレビューを更新」を押したときだけ作成します。',
+  // Gerenciar Caderno (EPUB) (Prompt 26).
+  'Gerenciar Caderno (EPUB)': 'ノートを管理 (EPUB)',
+  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'ノートの章を見て、セクションやレッスンを削除し、順番と復習日を変え、項目に印を付けます。アップロードしたファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
+  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
+    'ノートの EPUB または JSON をここにドラッグするか、クリックして選びます',
+  'EPUB ou JSON do Caderno': 'ノートの EPUB または JSON',
+  'Envie o EPUB ou o JSON do Caderno.': 'ノートの EPUB または JSON をアップロードしてください。',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
+    '「{arquivo}」は PDF です。PDF には「ノートを管理 (PDF)」を使ってください。ここではノートの EPUB または JSON をアップロードしてください。',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
+    '「{arquivo}」は EPUB です。EPUB には「ノートを管理 (EPUB)」を使ってください。ここではノートの PDF または JSON をアップロードしてください。',
+  'Capítulos do Caderno': 'ノートの章',
+  Capítulo: '章',
+  'Capítulo {n} de {total}': '{total} 章中 {n} 章目',
+  'Seções desta lição': 'このレッスンのセクション',
+  'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
+    '各セクションには、ノートの PDF の 1 ページと同じ項目があります。',
+  'Seção {n}': 'セクション {n}',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
+    'プレビューは最新の変更より前のノートを表示しています。セクションを削除したり項目に印を付けたりするには、プレビューを更新してください。',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
+    'この章は表紙、ダッシュボード、目次のいずれかです。レッスンの項目はありません。',
+  'Esta seção não tem itens da lição (tradução ou favoritos).':
+    'このセクションにはレッスンの項目がありません(翻訳またはお気に入り)。',
+  'Lição {n} · seção {total}': 'レッスン {n} · セクション {total}',
+  'Itens desta seção': 'このセクションの項目',
+  'Apagar seção': 'セクションを削除',
+  'Apagar esta seção?': 'このセクションを削除しますか?',
+  'Ver no EPUB': 'EPUB で見る',
+  'Ver no EPUB · Lição {n}': 'EPUB で見る · レッスン {n}',
+  'Lição {n}: seção {total} apagada': 'レッスン {n}: セクション {total} を削除しました',
 };

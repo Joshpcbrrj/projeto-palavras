@@ -1162,8 +1162,6 @@ export default {
     'Arrastra aquí el PDF o el JSON del cuaderno o haz clic para elegir',
   'PDF ou JSON do Caderno': 'PDF o JSON del cuaderno',
   'Envie o PDF ou o JSON do Caderno.': 'Envía el PDF o el JSON del cuaderno.',
-  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
-    '"{arquivo}" es un EPUB. Aquí, envía el PDF o el JSON del cuaderno.',
   'Abrir outro Caderno?': '¿Abrir otro cuaderno?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'Los cambios de este cuaderno aún no se han descargado y se perderán.',
@@ -1236,4 +1234,36 @@ export default {
     'Abre el EPUB del cuaderno para repasar las lecciones.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Cuaderno grande: la vista previa se genera solo cuando la pidas, en "Actualizar vista previa".',
+  // Gerenciar Caderno (EPUB) (Prompt 26).
+  'Gerenciar Caderno (EPUB)': 'Gestionar cuaderno (EPUB)',
+  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Mira los capítulos del cuaderno, borra secciones y lecciones, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app crea una versión nueva para descargar.',
+  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
+    'Arrastra aquí el EPUB o el JSON del cuaderno o haz clic para elegir',
+  'EPUB ou JSON do Caderno': 'EPUB o JSON del cuaderno',
+  'Envie o EPUB ou o JSON do Caderno.': 'Envía el EPUB o el JSON del cuaderno.',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
+    '"{arquivo}" es un PDF. Para él, usa Gestionar cuaderno (PDF). Aquí, envía el EPUB o el JSON del cuaderno.',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
+    '"{arquivo}" es un EPUB. Para él, usa Gestionar cuaderno (EPUB). Aquí, envía el PDF o el JSON del cuaderno.',
+  'Capítulos do Caderno': 'Capítulos del cuaderno',
+  Capítulo: 'Capítulo',
+  'Capítulo {n} de {total}': 'Capítulo {n} de {total}',
+  'Seções desta lição': 'Secciones de esta lección',
+  'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
+    'Cada sección tiene los mismos elementos que una página del PDF del cuaderno.',
+  'Seção {n}': 'Sección {n}',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
+    'La vista previa muestra el cuaderno antes de los últimos cambios. Actualiza la vista previa para borrar secciones o marcar elementos.',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
+    'Este capítulo es de la portada, del panel o del índice: no tiene elementos de lección.',
+  'Esta seção não tem itens da lição (tradução ou favoritos).':
+    'Esta sección no tiene elementos de la lección (traducción o favoritos).',
+  'Lição {n} · seção {total}': 'Lección {n} · sección {total}',
+  'Itens desta seção': 'Elementos de esta sección',
+  'Apagar seção': 'Borrar sección',
+  'Apagar esta seção?': '¿Borrar esta sección?',
+  'Ver no EPUB': 'Ver en el EPUB',
+  'Ver no EPUB · Lição {n}': 'Ver en el EPUB · Lección {n}',
+  'Lição {n}: seção {total} apagada': 'Lección {n}: sección {total} borrada',
 };

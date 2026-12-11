@@ -35,6 +35,8 @@ const { openMp3Export } = await import('../js/ui/mp3Dialog.js');
 const { confirmDialog } = await import('../js/ui/dialog.js');
 const { setNavigator } = await import('../js/core/nav.js');
 const { ManagePdfScreen } = await import('../js/screens/ManagePdfScreen.js');
+const { ManageEpubScreen } = await import('../js/screens/ManageEpubScreen.js');
+const { buildNotebookEpubFiles } = await import('../js/epub/notebook.js');
 const { notebookEntry } = await import('../js/pdf/importer.js');
 const { createNotebookFromMaterial } = await import('../js/study/notebook-material.js');
 
@@ -400,6 +402,65 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     click('[data-action="undo"]');
     expect(withoutTranslation()).toEqual([]);
     context.mockRestore();
+  });
+
+  test('Gerenciar Caderno (EPUB): envio, capítulos, seções, lições e alterações', async () => {
+    const notebook = createNotebookFromMaterial(
+      { tipo: 'palavras', titulo: 'zzqlesson', idioma: 'en-US', itens: ['zzqalpha', 'zzqbeta'] },
+      { titulo: 'zzqnotebook', hoje: new Date(2026, 11, 1) }
+    );
+    const pages = [
+      {
+        id: notebook.sessoes[0].id,
+        numero: 1,
+        paginas: [
+          { pagina: 1, secao: 'itens', itens: [0] },
+          { pagina: 2, secao: 'itens', itens: [1] },
+        ],
+      },
+    ];
+    // O capítulo, os títulos dos capítulos e o estilo vêm do EPUB gerado no idioma da
+    // interface do momento da prévia (como as páginas do PDF): ficam fora da conferência.
+    const outsideViewer = () => {
+      const parts = ['#manageEpubPage', '#manageChapter', '#manageEpubStyle']
+        .map((selector) => $(selector))
+        .filter(Boolean)
+        .map((element) => [element, [...element.childNodes]]);
+      parts.forEach(([element]) => element.replaceChildren());
+      const result = withoutTranslation();
+      parts.forEach(([element, nodes]) => element.replaceChildren(...nodes));
+      return result;
+    };
+    build(
+      new ManageEpubScreen(
+        {},
+        {
+          readPdf: async () => [notebookEntry(notebook, 'zzq.json')],
+          buildEpubPreview: async (current, options) => ({
+            files: buildNotebookEpubFiles(current, { ...options, marcarItens: true }).arquivos,
+            pages,
+          }),
+          previewDelay: 60_000,
+        }
+      )
+    );
+    expect(outsideViewer()).toEqual([]);
+    await screen.open([new File([''], 'zzq.pdf')]);
+    expect(outsideViewer()).toEqual([]);
+    await screen.open([new File(['{}'], 'zzq.json')]);
+    await vi.waitFor(() => expect($('#manageChapter')).not.toBeNull());
+    expect(outsideViewer()).toEqual([]);
+    fill('#manageChapter', 'sessao-1.xhtml', 'change');
+    await vi.waitFor(() => expect($('input[data-item]')).not.toBeNull());
+    expect(outsideViewer()).toEqual([]);
+    click('[data-action="section"][data-section="2"]');
+    click('[data-action="select-all"]');
+    click('[data-level="forte"]');
+    expect(outsideViewer()).toEqual([]);
+    fill('#manageChapter', 'capa.xhtml', 'change');
+    expect(outsideViewer()).toEqual([]);
+    click('[data-action="undo"]');
+    expect(outsideViewer()).toEqual([]);
   });
 
   test.each([

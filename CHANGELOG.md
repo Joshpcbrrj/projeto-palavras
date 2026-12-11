@@ -5,6 +5,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.34.0] - 2026-12-11
+
+### Adicionado
+
+- Gerenciar Caderno (EPUB) (Prompt 26, fase P8c), na rota `#/gerenciar-epub` e na área EPUB da tela inicial: envie o EPUB ou o JSON do Caderno e veja os capítulos dele no app, com navegação por capítulo, pelo sumário e por lição. As ações são as mesmas do Gerenciar Caderno (PDF): apagar lições e seções (com a lista dos itens antes da confirmação), subir e descer lições, mudar a data de revisão, "Estudar esta lição", o modo de revisão e "Entendi" ou "Revisar" em um ou vários itens, com confirmação, lista de alterações, "Desfazer", prévia sob demanda e aviso ao sair. O download usa o mesmo painel, com a versão do arquivo enviado + 1 uma vez só; o PDF fica em botão próprio. O arquivo enviado nunca muda.
+- Seções numeradas: o EPUB não tem página fixa, então cada página do PDF do Caderno aparece como "Seção N" dentro do capítulo da lição, com os mesmos itens. "Apagar seção" apaga os mesmos itens que "Apagar página" no PDF, e o mesmo Caderno editado pelas duas telas dá o mesmo JSON. O EPUB baixado não muda: as seções existem só no visualizador.
+
+### Alterado
+
+- As telas do Gerenciar Caderno (PDF e EPUB) passam a compartilhar a mesma base (`ManageNotebookScreen.js`). No Gerenciar Caderno (PDF), o EPUB enviado agora é recusado com o aviso de usar o Gerenciar Caderno (EPUB), e vice-versa.
+
+### Segurança
+
+- O visualizador do EPUB desenha o capítulo na própria página, a partir do XHTML que o app gera do Caderno validado (nunca o arquivo enviado), reconstruído só com os elementos e atributos permitidos: sem scripts, estilos inline, quadros, formulários nem atributos de evento; imagens só do próprio pacote; links externos só como texto. O `iframe` com `sandbox` foi testado e deixado de lado: no Safari e nos navegadores do iPhone, ele bloqueia também os cliques e a seleção que o app precisa ler. A Content-Security-Policy não mudou.
+
 ## [3.33.0] - 2026-12-11
 
 ### Adicionado

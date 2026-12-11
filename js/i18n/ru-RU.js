@@ -1145,8 +1145,6 @@ export default {
     'Перетащите сюда PDF или JSON тетради или нажмите, чтобы выбрать',
   'PDF ou JSON do Caderno': 'PDF или JSON тетради',
   'Envie o PDF ou o JSON do Caderno.': 'Загрузите PDF или JSON тетради.',
-  '"{arquivo}" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.':
-    '«{arquivo}» — это EPUB. Здесь загрузите PDF или JSON тетради.',
   'Abrir outro Caderno?': 'Открыть другую тетрадь?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'Изменения этой тетради ещё не скачаны и будут потеряны.',
@@ -1217,4 +1215,36 @@ export default {
   'Abra o EPUB do Caderno para revisar as lições.': 'Откройте EPUB тетради, чтобы повторить уроки.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Большая тетрадь: предпросмотр создаётся только по запросу, кнопкой «Обновить предпросмотр».',
+  // Gerenciar Caderno (EPUB) (Prompt 26).
+  'Gerenciar Caderno (EPUB)': 'Управление тетрадью (EPUB)',
+  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Смотрите главы тетради, удаляйте разделы и уроки, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
+  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
+    'Перетащите сюда EPUB или JSON тетради или нажмите, чтобы выбрать',
+  'EPUB ou JSON do Caderno': 'EPUB или JSON тетради',
+  'Envie o EPUB ou o JSON do Caderno.': 'Загрузите EPUB или JSON тетради.',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
+    '«{arquivo}» — это PDF. Для него используйте «Управление тетрадью (PDF)». Здесь загрузите EPUB или JSON тетради.',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
+    '«{arquivo}» — это EPUB. Для него используйте «Управление тетрадью (EPUB)». Здесь загрузите PDF или JSON тетради.',
+  'Capítulos do Caderno': 'Главы тетради',
+  Capítulo: 'Глава',
+  'Capítulo {n} de {total}': 'Глава {n} из {total}',
+  'Seções desta lição': 'Разделы этого урока',
+  'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
+    'В каждом разделе те же элементы, что и на странице PDF тетради.',
+  'Seção {n}': 'Раздел {n}',
+  'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
+    'Предпросмотр показывает тетрадь до последних изменений. Обновите предпросмотр, чтобы удалять разделы или отмечать элементы.',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
+    'Эта глава относится к обложке, панели или оглавлению: в ней нет элементов урока.',
+  'Esta seção não tem itens da lição (tradução ou favoritos).':
+    'В этом разделе нет элементов урока (перевод или избранное).',
+  'Lição {n} · seção {total}': 'Урок {n} · раздел {total}',
+  'Itens desta seção': 'Элементы этого раздела',
+  'Apagar seção': 'Удалить раздел',
+  'Apagar esta seção?': 'Удалить этот раздел?',
+  'Ver no EPUB': 'Посмотреть в EPUB',
+  'Ver no EPUB · Lição {n}': 'Посмотреть в EPUB · Урок {n}',
+  'Lição {n}: seção {total} apagada': 'Урок {n}: раздел {total} удалён',
 };

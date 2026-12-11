@@ -206,7 +206,8 @@ describe('envio do Caderno', () => {
   test('o EPUB é recusado com o pedido do PDF ou do JSON', async () => {
     mount();
     await upload(new File(['x'], 'caderno.epub', { type: 'application/epub+zip' }));
-    const message = '"caderno.epub" é um EPUB. Aqui, envie o PDF ou o JSON do Caderno.';
+    const message =
+      '"caderno.epub" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.';
     expect(mocks.toast.erro).toHaveBeenCalledWith(message);
     expect(text('#manageUpload')).toContain(message);
     expect($('#manageWorkspace').children).toHaveLength(0);

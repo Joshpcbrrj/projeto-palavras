@@ -54,7 +54,7 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 - [x] [23 — Bibliotecas de PDF e piso de navegadores (Fase S)](feitos/23-bibliotecas-de-pdf-e-piso-de-navegadores.md)
 - [x] [24 — Operações do Gerenciar Caderno e mapa de páginas](feitos/24-operacoes-do-gerenciar-caderno-e-mapa-de.md)
 - [x] [25 — Gerenciar Caderno em PDF e menu dividido por formato](feitos/25-gerenciar-caderno-em-pdf-e-menu-dividido.md)
-- [ ] [26 — Gerenciar Caderno em EPUB](26-gerenciar-caderno-em-epub.md)
+- [x] [26 — Gerenciar Caderno em EPUB](feitos/26-gerenciar-caderno-em-epub.md)
 - [ ] [E02 — Notas pessoais, Markdown simples e links internos](E02-notas-pessoais-markdown-e-links-internos.md)
 - [ ] [E03 — Tipos de Caderno e de lição, com os modelos prontos](E03-tipos-de-caderno-e-de-licao.md)
 
