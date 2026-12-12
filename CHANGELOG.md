@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05 da E11: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md` (validação com números, aprendizado e pendências) e a tabela "Arquitetura-alvo" com os módulos da lição escrita no app e a regra do que cada tipo aceita. A ordem da fila não muda: a E12 vem em seguida, conferida com o código, e passa a pedir o diálogo do "Editar Caderno" num arquivo próprio (regra 68d) e o teste de ponta a ponta repetido no WebKit antes do PR.
+
 ## [3.39.0] - 2026-12-12
 
 ### Adicionado

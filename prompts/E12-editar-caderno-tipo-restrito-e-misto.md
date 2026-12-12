@@ -18,7 +18,9 @@ Tarefa: Deixar a pessoa sair da regra do tipo do Caderno sem perder nada: avisar
 - js/study/notebook-types.js (`acceptedLessonTypes`, `acceptsLessonType`, `refusedLessons`, `isMixed`), js/study/lesson-details.js (`lessonTypeOptions`, `applyLessonDetails`), js/study/notebook.js (`newLesson`, `tipoRecusado`) e js/study/written-lesson.js.
 - js/ui/openNotebooks.js (o card: "Renomear", "Nova lição", selo "Editado", `origin` e `pendingDownload`), js/study/open-notebooks.js (`appendOpenLesson`, `applyOpenEdit`, `showsEditedBadge`, `downloadVersion`), js/study/notebook-name.js (`applyOpenRename`), js/ui/notebookRename.js, js/ui/writtenLesson.js, js/ui/lessonDetailsForm.js, js/ui/notebookActions.js (`openAppendLesson`, "Incrementar ao Caderno") e js/ui/notebookEdit.js (troca do tipo da lição).
 - O Gerenciar (js/screens/ManageNotebookScreen.js, js/study/manage-session.js, js/study/notebook-manage.js: `renameNotebook`, `setReviewMode`, "Desfazer" da sessão).
+- js/screens/MenuScreen.js (o "Criar Caderno" da tela inicial abre `openCreateWrittenNotebook`, de js/ui/writtenLesson.js).
 - e2e/create-notebook.spec.js e e2e/notebook.spec.js.
+- Regra 68(d): a lógica nova (tipo restrito, "Tornar Misto", "Desfazer", troca do tipo) fica num módulo puro de js/study/, e o diálogo do "Editar Caderno" num arquivo próprio de js/ui/ (como js/ui/notebookRename.js), sem aumentar o js/ui/openNotebooks.js (791 linhas no ciclo 05 da E11), que a E07 vai dividir.
 - Usar superpowers:test-driven-development. Nada de /cartographer:audit.
 
 ## 3. O que muda (Decisão 73)
@@ -60,7 +62,7 @@ O botão "Editar Caderno", o aviso de tipo restrito, "Tornar Misto", "Desfazer" 
 docs/ARQUITETURA.md, docs/FORMATO-CADERNO.md (o que cada tipo aceita, o "Tornar Misto" e o "Desfazer"), README.md e o CHANGELOG.
 
 ## Validação
-`npm run check`, `npm run test:e2e`. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular): acrescentar lições de outros tipos num Caderno de cada tipo fixo, "Tornar Misto", desfazer, baixar o PDF e o EPUB, reabrir e recuperar.
+`npm run check`, `npm run test:e2e` e, antes do PR, os arquivos de ponta a ponta que a etapa mexe com `--project=webkit --repeat-each=5` (o "Desfazer" do Gerenciar teve uma corrida que só o WebKit da CI mostrou, na E11). superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular): acrescentar lições de outros tipos num Caderno de cada tipo fixo, "Tornar Misto", desfazer, baixar o PDF e o EPUB, reabrir e recuperar.
 
 ## Git
 - Branch: `feat/editar-caderno-tipo-misto`.
