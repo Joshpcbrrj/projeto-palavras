@@ -19,12 +19,12 @@ Tarefa: Reorganizar a tela inicial pelo Caderno, igual à demo aprovada, sem per
 - js/screens/MenuScreen.js (`FORMAT_AREAS`, `openProgress`, `createNotebook`, as entradas `data-menu-entry`), js/core/nav.js (`ROUTES`, `REVIEW_AREAS`, `routeQuery`) e o roteador em js/main.js.
 - js/screens/ReviewScreen.js: as áreas PDF (aceita .pdf, .txt, .md, .srt, .vtt e .json), EPUB e "Cadernos abertos" (`cadernos`, `cadernos-pdf`, `cadernos-epub`); como cada arquivo é reconhecido (Caderno ou material avulso) e para onde vai.
 - js/screens/TextScreen.js e js/screens/StudyScreen.js (o "Abrir arquivo .txt", que aceita .txt, .md, .srt e .vtt), js/text/subtitles.js e js/pdf/importer.js: o SRT e o TXT já são lidos; a E13 não cria leitor novo.
-- js/ui/writtenLesson.js (`openCreateWrittenNotebook`, `WRITTEN_LESSON_TEXTS`), js/ui/openNotebooks.js (`openCreatedNotebook`, o card, "Nova lição", "Editar lição"), js/ui/editNotebook.js e js/ui/restrictedType.js (E12), js/ui/notebookEdit.js e js/ui/notebookActions.js (o seletor de arquivo do Caderno, que aceita .json, .pdf e .epub).
+- js/ui/writtenLesson.js (`openCreateWrittenNotebook`, `WRITTEN_LESSON_TEXTS`), js/ui/openNotebooks.js (`openCreatedNotebook`, o card, "Nova lição", "Editar lição"), js/ui/editNotebook.js e js/ui/restrictedType.js (E12, com a lógica em js/study/notebook-type-change.js; o "Editar Caderno" abre do card e do Gerenciar, e o "Desfazer" vale só na visita), js/ui/notebookEdit.js e js/ui/notebookActions.js (o seletor de arquivo do Caderno, que aceita .json, .pdf e .epub).
 - js/screens/ManageNotebookScreen.js e as rotas `gerenciar-pdf` e `gerenciar-epub`.
 - js/config.js (`NOTEBOOK_TYPE_CATALOG`, `LESSON_TYPE_CATALOG`): os atalhos saem do catálogo, sem lista própria.
 - index.html (o bloco "Apoie o projeto", js/main.js com a cópia do endereço de Bitcoin, docs/img/donate-*.png) e css/screens.css (`.menu__*`, `.mode*`, `.support*`).
 - Testes que usam a tela inicial: tests/menu-screen.test.js, tests/screens.test.js, tests/progress-screens.test.js, e2e/create-notebook.spec.js, e2e/edit-notebook.spec.js e qualquer outro arquivo de e2e/ que navegue pelo menu (procurar `data-menu-entry`, `#/texto`, `#/frases`, `#/palavras` e os ids `btnCreateNotebookHome` e `btnOpenProgress`).
-- Regra 68(d): a lógica nova (lista das ações, atalhos a partir do catálogo, escolha do Caderno aberto) fica num módulo puro de js/study/ (por exemplo, js/study/home-actions.js), e o diálogo de escolher o Caderno num arquivo próprio de js/ui/, sem aumentar o js/ui/openNotebooks.js.
+- Regra 68(d): a lógica nova (lista das ações, atalhos a partir do catálogo, escolha do Caderno aberto) fica num módulo puro de js/study/ (por exemplo, js/study/home-actions.js), e o diálogo de escolher o Caderno num arquivo próprio de js/ui/, sem aumentar o js/ui/openNotebooks.js (795 linhas no ciclo 05 da E12) nem o js/screens/ManageNotebookScreen.js (1029), que a E07 vai dividir.
 - Usar superpowers:test-driven-development. Nada de /cartographer:audit.
 
 ## 3. O que muda (Decisão 74)
@@ -119,7 +119,7 @@ Todos os textos novos (abertura, cartões, painéis, ajuda de cada formato, atal
 README.md (como começar: o Caderno primeiro e os idiomas na subpágina), docs/ARQUITETURA.md (rotas novas, módulo da tela inicial, página "Apoie"), o "Ajuste" no prompts/43-redesign-de-layout-ui-ux.md (a organização já foi feita; o 43 cuida do visual) e o CHANGELOG.
 
 ## Validação
-`npm run check`, `npm run test:e2e` e, antes do PR, os arquivos de ponta a ponta que a etapa mexe com `--project=webkit --repeat-each=5`. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular, inclusive 320 px): comparar com a demo; percorrer todos os caminhos da tabela do item 4; navegar só com o teclado; abrir um Caderno de cada formato e um SRT.
+`npm run check`, `npm run test:e2e` e, antes do PR, os arquivos de ponta a ponta que a etapa mexe com `--project=webkit --repeat-each=5`, um arquivo por vez (na E12, quatro arquivos juntos fizeram o teste do Gerenciar estourar os 60 s só pela carga; sozinho, passou 5 vezes em 5). Uma falha que repete com um arquivo só é corrida real no app. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular, inclusive 320 px): comparar com a demo; percorrer todos os caminhos da tabela do item 4; navegar só com o teclado; abrir um Caderno de cada formato e um SRT.
 
 ## Git
 - Branch: `feat/tela-inicial-cadernos`.

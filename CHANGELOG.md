@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05 da E12: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md` (validação com números, aprendizado e pendências) e a tabela "Arquitetura-alvo" com os módulos do "Editar Caderno" e os tamanhos atuais das telas. A ordem da fila não muda: a E13 vem em seguida, conferida com o código, e passa a citar o "Editar Caderno" no Gerenciar, o tamanho do `ManageNotebookScreen.js` e a repetição do ponta a ponta no WebKit um arquivo por vez.
+
 ## [3.40.0] - 2026-12-12
 
 ### Adicionado
