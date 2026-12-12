@@ -13,7 +13,10 @@
 
 import { TYPES } from '../config.js';
 import { html } from '../core/dom.js';
-import { EDIT_MESSAGES, editLesson, filledLines, newPassages } from '../study/notebook-edit.js';
+import { EDIT_MESSAGES, filledLines, newPassages } from '../study/notebook-edit.js';
+import { lessonDetails, saveLessonEdit } from '../study/lesson-details.js';
+import { notebookType } from '../study/notebook-types.js';
+import { lessonDetailsEditor } from './lessonDetailsForm.js';
 import { STUDY_EVENTS } from '../study/notebook-study.js';
 import { selectableVariants } from '../study/notebook-material.js';
 import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
@@ -226,6 +229,7 @@ export function openEditLesson(
               )
             )
       }
+      <div data-lesson-details-host></div>
       <p class="field__help">${t.reviewHelp}</p>
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">
@@ -235,6 +239,14 @@ export function openEditLesson(
         <button type="button" class="btn btn--primary" data-save-edit>${t.salvar}</button>
       </div>`,
     bind(dialog, close) {
+      // Tipo, campos e etiquetas (E03 2/2): não contam como dia de estudo.
+      const details = lessonDetailsEditor(dialog.querySelector('[data-lesson-details-host]'), {
+        notebookType: notebookType(notebook),
+        mode: session.modo,
+        details: lessonDetails(session),
+        notebook,
+        help: true,
+      });
       // Com tradução alinhada, a contagem diz quantas traduções os parágrafos novos pedem.
       const count = dialog.querySelector('[data-passage-count]');
       if (count) {
@@ -248,7 +260,12 @@ export function openEditLesson(
         if (edit.remover?.length && !(await confirmRemoval(edit.remover.length))) return;
         const moment = today();
         try {
-          edited = editLesson(notebook, lessonId, edit, { hoje: moment });
+          edited = saveLessonEdit(
+            notebook,
+            lessonId,
+            { conteudo: edit, detalhes: details.read() },
+            { hoje: moment }
+          );
         } catch (error) {
           showNotebookError(dialog, error);
           return;

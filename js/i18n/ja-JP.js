@@ -1356,4 +1356,22 @@ export default {
     'レッスン {n}：PDF で画像として描かれたラテン文字以外の項目やタグは読み取れませんでした。',
   'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
     'ほかの種類のレッスンから保存されている項目（ページには現在の種類の項目だけが表示されます）。',
+  // E03 (2/2): tipo, campos e etiquetas nas telas.
+  'Tipo do Caderno': 'ノートの種類',
+  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
+    'この種類では、レッスンごとに言語があります。ノートの言語は新しいレッスンの初期値にすぎません。',
+  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
+    'この種類では、レッスンは学習の対象外として作られます。レッスンを復習するには、「ノートを管理」で「このレッスンを学習する」にチェックを入れてください。',
+  Lição: 'レッスン',
+  'Tipo da lição': 'レッスンの種類',
+  'Campos da lição': 'レッスンの項目',
+  'Nova etiqueta': '新しいタグ',
+  'Acrescentar etiqueta': 'タグを追加',
+  'Tirar a etiqueta': 'タグを外す',
+  'Nenhuma etiqueta.': 'タグはありません。',
+  'Etiquetas já usadas neste Caderno': 'このノートで使ったタグ',
+  'Trocar o tipo guarda no arquivo os campos que o tipo novo não usa.':
+    '種類を変えても、新しい種類で使わない項目はファイルに保存されたままです。',
+  'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
+    '種類、項目、タグの変更は学習日に数えません。',
 };

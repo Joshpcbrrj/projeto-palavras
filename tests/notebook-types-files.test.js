@@ -38,6 +38,11 @@ import {
   recoveryLabels,
 } from '../js/study/notebook-recovery.js';
 import { MUSIC_TODAY as TODAY, musicNotebook } from './helpers/music-notebook.js';
+import {
+  appendLessonFromMaterial,
+  createNotebookFromMaterial,
+} from '../js/study/notebook-material.js';
+import { saveLessonEdit } from '../js/study/lesson-details.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
 const nativeStructuredClone = globalThis.structuredClone;
@@ -57,6 +62,41 @@ const english = createNotebook(
   { conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: ['ticket', 'train'] } },
   { hoje: TODAY }
 );
+
+/**
+ * Caderno de Música criado pelo caminho das telas (E03 2/2): criar com o tipo, acrescentar uma
+ * letra em outro idioma com campos e etiquetas e trocar o tipo de uma lição.
+ */
+function appMusic() {
+  const created = createNotebookFromMaterial(
+    {
+      tipo: TYPES.TEXT,
+      titulo: 'Yesterday',
+      idioma: 'en-GB',
+      texto: 'Yesterday, all my troubles.',
+    },
+    {
+      hoje: TODAY,
+      tipo: 'musica',
+      licao: { tipo: 'letra', campos: { artista: 'The Beatles', ano: 1965 }, etiquetas: ['rock'] },
+    }
+  );
+  const appended = appendLessonFromMaterial(
+    created,
+    { tipo: TYPES.TEXT, titulo: 'Clandestino', idioma: 'es-ES', texto: 'Solo voy con mi pena.' },
+    {
+      hoje: TODAY,
+      licao: { tipo: 'letra', campos: { artista: 'Manu Chao' }, etiquetas: ['latina'] },
+    }
+  );
+  return saveLessonEdit(
+    appended,
+    appended.sessoes[1].id,
+    { detalhes: { tipo: 'poema' } },
+    { hoje: TODAY }
+  );
+}
+const appNotebook = appMusic();
 
 const epubFiles = (c, options = {}) =>
   buildNotebookEpubFiles(c, { hoje: TODAY, ...options }).arquivos;
@@ -198,6 +238,7 @@ describe('ida e volta pela cópia embutida (Caderno completo)', () => {
   test.each([
     ['Música', music],
     ['de hoje', english],
+    ['de Música criado no app (E03 2/2)', appNotebook],
   ])('Caderno %s: JSON → PDF/EPUB → JSON idêntico', async (_, c) => {
     const json = serializeNotebook(c);
     const pdf = await generateNotebookPdf(c, {
@@ -218,6 +259,19 @@ describe('ida e volta pela cópia embutida (Caderno completo)', () => {
     });
     const fromEpubFile = await parseEpub(epub.bytes, 'c.epub', { unzipSync: fflate.unzipSync });
     expect(serializeNotebook(fromEpubFile.caderno)).toBe(json);
+  });
+});
+
+describe('Caderno de Música criado no app (E03 2/2)', () => {
+  test('letras em dois idiomas, campos guardados na troca e lições sem "Estudar"', () => {
+    expect(appNotebook.tipo).toBe('musica');
+    expect(appNotebook.sessoes.map((s) => [s.tipo, s.estudar, s.conteudo.idioma])).toEqual([
+      ['letra', false, 'en-GB'],
+      ['poema', false, 'es-ES'],
+    ]);
+    // A troca para Poema guarda o artista, que o Poema não usa (Decisão 55d).
+    expect(appNotebook.sessoes[1].campos).toEqual({ artista: 'Manu Chao' });
+    expect(appNotebook.versaoConteudo).toBe(3);
   });
 });
 

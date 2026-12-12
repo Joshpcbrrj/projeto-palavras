@@ -1357,4 +1357,22 @@ export default {
     'Lesson {n}: fields or tags in a non-Latin script, drawn as an image in the PDF, could not be read.',
   'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
     'The fields kept from other lesson types (the page shows only those of the current type).',
+  // E03 (2/2): tipo, campos e etiquetas nas telas.
+  'Tipo do Caderno': 'Notebook type',
+  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
+    "In this type, each lesson has its own language: the notebook's language is only the default for new lessons.",
+  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
+    'In this type, lessons start out of study. To review a lesson, check "Study this lesson" in Manage notebook.',
+  Lição: 'Lesson',
+  'Tipo da lição': 'Lesson type',
+  'Campos da lição': 'Lesson fields',
+  'Nova etiqueta': 'New tag',
+  'Acrescentar etiqueta': 'Add tag',
+  'Tirar a etiqueta': 'Remove the tag',
+  'Nenhuma etiqueta.': 'No tags.',
+  'Etiquetas já usadas neste Caderno': 'Tags already used in this notebook',
+  'Trocar o tipo guarda no arquivo os campos que o tipo novo não usa.':
+    'Changing the type keeps in the file the fields the new type does not use.',
+  'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
+    'Changing the type, the fields or the tags does not count as a study day.',
 };

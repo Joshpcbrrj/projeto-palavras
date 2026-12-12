@@ -1278,4 +1278,22 @@ export default {
     '第 {n} 课：在 PDF 中以图片绘制的非拉丁文字字段或标签无法读取。',
   'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
     '从其他课型保留下来的字段（页面只显示当前课型的字段）。',
+  // E03 (2/2): tipo, campos e etiquetas nas telas.
+  'Tipo do Caderno': '笔记本类型',
+  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
+    '在此类型中，每一课都有自己的语言：笔记本的语言只是新课程的默认语言。',
+  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
+    '在此类型中，新课程默认不在学习中。要复习某一课，请在“管理笔记本”中勾选“学习这一课”。',
+  Lição: '课',
+  'Tipo da lição': '课程类型',
+  'Campos da lição': '课程字段',
+  'Nova etiqueta': '新标签',
+  'Acrescentar etiqueta': '添加标签',
+  'Tirar a etiqueta': '移除标签',
+  'Nenhuma etiqueta.': '没有标签。',
+  'Etiquetas já usadas neste Caderno': '此笔记本中已用过的标签',
+  'Trocar o tipo guarda no arquivo os campos que o tipo novo não usa.':
+    '更换类型后，新类型不使用的字段仍保存在文件中。',
+  'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
+    '更改类型、字段或标签不计为学习日。',
 };

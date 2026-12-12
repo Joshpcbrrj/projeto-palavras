@@ -5,6 +5,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.38.0] - 2026-12-12
+
+### Adicionado
+
+- Tipos de Caderno e de lição nas telas (E03 (2/2), Decisões 53, 55, 64 e 69). No "Criar Caderno", escolher o tipo do Caderno (Idiomas, o padrão, ou Música, Poesia, Roteiro, Livro, Frases, Anotações, Culinária e Misto) e o modo de revisão (escada, o padrão, intervalo fixo de 1 a 360 dias ou sem revisão). Fora de Idiomas, o diálogo avisa que o idioma do Caderno é só o padrão das lições novas e que elas nascem fora do estudo. A escada é o modo padrão em todos os tipos.
+- No "Criar Caderno", no "Incrementar ao Caderno" e no "Editar lição", a seção "Lição" com o tipo da lição (só os que combinam com o conteúdo, os sugeridos pelo tipo do Caderno primeiro), os campos do tipo e as etiquetas: acrescentar (botão ou Enter), tirar e escolher entre as já usadas no Caderno, com as regras de antes (até 20, de 1 a 40 caracteres, sem repetir). Trocar o tipo guarda os campos que o tipo novo não usa, sem mostrá-los (Decisão 55d).
+- Editar só o tipo, os campos ou as etiquetas não conta como dia de estudo; a versão nova sai uma vez, como nas outras edições.
+- Planejamento: Decisão 71 (criar Caderno na tela inicial; tudo o que se escreve no Caderno é uma lição; o Caderno de Idiomas aceita só Palavras, Frases e Texto; a análise do que os outros tipos aceitam), com o prompt E11 na fila, logo depois do ciclo 05 da E03 e antes da E04. A E04 passa a depender da E11, e o Prompt 43 ganha a nota de que o botão chega antes.
+
+### Alterado
+
+- Criar um Caderno sem mexer nas opções novas dá o mesmo Caderno de antes: o JSON não ganha campo, e o formato do Caderno não muda.
+- No Caderno de Idiomas, a escolha do tipo da lição mostra só Palavras, Frases e Texto (Decisão 71b). Nos outros tipos, os sugeridos vêm primeiro e os outros depois, até a E11 decidir o que cada tipo aceita.
+
 ## [3.37.0] - 2026-12-12
 
 ### Adicionado
