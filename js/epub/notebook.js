@@ -10,7 +10,7 @@
  * `OEBPS/caderno.json`, que o ZIP do EPUB compacta (P10, `js/study/notebook-copy.js`).
  */
 
-import { APP, BASE_LANGUAGES, TYPES, typeName } from '../config.js';
+import { APP, BASE_LANGUAGES } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
 import { markdownHtml } from '../core/markdown.js';
 import { formatShortDate } from '../core/utils.js';
@@ -75,6 +75,7 @@ table.calendario td.futuro { border-style: dashed; color: #9ca3af; }
 .painel-id { color: #6b7280; font-family: monospace; font-size: 0.75em; overflow-wrap: break-word; }
 li.repetida .item, p.repetida, p.repetida a { color: #0f766e; }
 p.repetida { font-weight: bold; }
+.campo-licao, .etiquetas-licao { color: #4b5563; font-size: 0.85em; margin: 0.1em 0; }
 `;
 
 /** Estilo da seção de notas (E02), só no EPUB que tem a seção. */
@@ -89,8 +90,6 @@ const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'web
 const label = (text, ref) => translate(text, ref.idiomaInterface);
 const date = (value, ref) => formatShortDate(value, ref.idiomaInterface);
 const uppercase = (text, ref) => text.toLocaleUpperCase(ref.idiomaInterface);
-const modeName = (mode, ref) =>
-  label(typeName(mode, { plural: mode !== TYPES.TEXT, uppercase: true }), ref);
 // O Caderno validado guarda só o idioma-base (Decisão 22).
 const languageName = (base, ref) => label(BASE_LANGUAGES[base].nome, ref);
 const lessonFile = (session) => `sessao-${session.number}.xhtml`;
@@ -107,6 +106,7 @@ function coverBody(content, image, ref) {
   const lines = [
     content.criador ? [label('Criado por', ref), content.criador] : null,
     [label('Idioma', ref), languageName(content.idioma, ref)],
+    [content.typeLabel, content.typeValue],
     [label('Criado em', ref), date(content.dataCriacao, ref)],
     [label('Atualizado em', ref), date(content.dataAtualizacao, ref)],
     [label('Versão do conteúdo', ref), String(content.versaoConteudo)],
@@ -177,6 +177,20 @@ const tocMarks = (marks) =>
       )}</span>`
     : '';
 
+/**
+ * Campos preenchidos do tipo da lição e etiquetas (E03), um parágrafo "Rótulo: valor" por
+ * linha, logo depois da linha do idioma; a recuperação lê cada um de volta.
+ */
+function lessonExtras(session) {
+  const fields = session.fieldLines.map(
+    ([name, value]) => html`<p class="campo-licao">${name}: ${value}</p>\n`
+  );
+  const tags = session.tagsLine
+    ? html`<p class="etiquetas-licao">${session.tagsLine.label}: ${session.tagsLine.etiquetas.join(session.tagsLine.separator)}</p>\n`
+    : '';
+  return html`${fields}${tags}`;
+}
+
 function lessonBody(session, ref) {
   const info = [
     [label('Criado em', ref), date(session.dataCriacao, ref)],
@@ -197,10 +211,10 @@ function lessonBody(session, ref) {
       }
     : session.pacote;
   return html`<section epub:type="chapter">
-<p class="etiqueta-caderno">${uppercase(`${label(`Lição ${session.number}`, ref)} · ${modeName(session.modo, ref)}`, ref)}</p>
+<p class="etiqueta-caderno">${uppercase(`${label(`Lição ${session.number}`, ref)} · ${session.typeName}`, ref)}</p>
 <h1>${session.titulo}</h1>
 ${infoTable(info, ref)}<p class="idioma-licao">${session.languageLine}</p>
-${reviewCaption(pkg)}<div class="material">
+${lessonExtras(session)}${reviewCaption(pkg)}<div class="material">
 ${materialBody(pkg, { marcarItens: ref.marcarItens })}</div>
 ${favoritesSection(pkg)}${sourceSection(pkg)}${hasTranslation(pkg) ? translationBody(pkg) : ''}
 </section>`;
@@ -268,7 +282,7 @@ function navDocument(content, ref) {
 <li><a href="painel.xhtml">${content.painel.titulo}</a></li>
 ${content.sessoes.map(
   (session) =>
-    html`<li><a href="${lessonFile(session)}"><span class="titulo-sessao">${session.label} · ${modeName(session.modo, ref)} · ${session.titulo}</span> <span class="detalhe">${session.revisarEm}</span>${tocMarks(session.marks)}</a></li>\n`
+    html`<li><a href="${lessonFile(session)}"><span class="titulo-sessao">${session.label} · ${session.typeName} · ${session.titulo}</span> <span class="detalhe">${session.revisarEm}</span>${tocMarks(session.marks)}</a></li>\n`
 )}${notesNav(content.notas)}</ol>
 </nav>`,
   });

@@ -1326,4 +1326,47 @@ export default {
   Descartar: 'Abandonner',
   'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
     'Markdown simple : # titre, **gras**, *italique*, - liste, 1. liste, - [ ] case à cocher. Liens uniquement vers les leçons et les notes de ce cahier.',
+  // E03: tipos de Caderno e de lição.
+  Idiomas: 'Langues',
+  Música: 'Musique',
+  Poesia: 'Poésie',
+  Roteiro: 'Scénario',
+  Livro: 'Livre',
+  Anotações: 'Annotations',
+  Culinária: 'Cuisine',
+  Misto: 'Mixte',
+  Letra: 'Paroles',
+  Poema: 'Poème',
+  Trecho: 'Extrait',
+  Receita: 'Recette',
+  Anotação: 'Annotation',
+  Artista: 'Artiste',
+  'Título da música': 'Titre de la chanson',
+  Álbum: 'Album',
+  Autor: 'Auteur',
+  Obra: 'Œuvre',
+  Ano: 'Année',
+  Páginas: 'Pages',
+  Cena: 'Scène',
+  Cozinha: 'Gastronomie',
+  Rendimento: 'Portions',
+  'Tempo de preparo': 'Temps de préparation',
+  Tipo: 'Type',
+  Etiquetas: 'Étiquettes',
+  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
+    "Le type du cahier ou d'une leçon n'existe pas ou ne correspond pas au contenu de la leçon.",
+  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
+    "Un champ d'une leçon n'existe pas, est vide ou dépasse 200 caractères.",
+  'Ano inválido. Use um número inteiro de 1 a 9999.':
+    'Année invalide. Utilisez un nombre entier de 1 à 9999.',
+  'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
+    'Chaque étiquette doit avoir de 1 à 40 caractères, sans saut de ligne et sans « · ».',
+  'Esta lição já tem essa etiqueta.': 'Cette leçon a déjà cette étiquette.',
+  'A lição chegou ao limite de 20 etiquetas.': 'La leçon a atteint la limite de 20 étiquettes.',
+  'O tipo do Caderno não pôde ser lido (fica Idiomas).':
+    "Le type du cahier n'a pas pu être lu (il devient Langues).",
+  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    "Leçon {n} : les champs ou étiquettes en écriture non latine, dessinés comme image dans le PDF, n'ont pas pu être lus.",
+  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
+    "Les champs conservés d'autres types de leçon (la page n'affiche que ceux du type actuel).",
 };

@@ -14,7 +14,9 @@
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
 
+import { NOTEBOOK_TYPE_CATALOG } from '../config.js';
 import { refreshLinks } from './internal-links.js';
+import { isMixed, notebookType } from './notebook-types.js';
 import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
 import {
@@ -129,7 +131,8 @@ export function compareVersions(openEntry) {
 /**
  * Dados do card de um Caderno aberto, calculados com a data de hoje e não com a data em que
  * o arquivo foi gerado: lições, a revisão mais próxima, as revisões de hoje, a sequência, o
- * recorde e o status.
+ * recorde, o status e o tipo do Caderno (E03), com o nome em português (traduzido pela tela)
+ * e a marca "Misto" calculada.
  * @param {object} notebook
  * @param {{hoje?: Date}} [options]
  */
@@ -142,6 +145,9 @@ export function openNotebookSummary(notebook, { hoje: today = new Date() } = {})
     streak: currentStreak(notebook, { hoje: today }),
     longest: longestStreak(notebook),
     status: notebookStatus(notebook, { hoje: today }),
+    tipo: notebookType(notebook),
+    typeName: NOTEBOOK_TYPE_CATALOG[notebookType(notebook)].nome,
+    mixed: isMixed(notebook),
   };
 }
 

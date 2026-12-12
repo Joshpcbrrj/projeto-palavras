@@ -17,6 +17,7 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
   "id": "…", // identificador do Caderno (crypto.randomUUID quando disponível); A-Z, a-z, 0-9, ".", "-" e "_", até 100 caracteres
   "titulo": "Inglês básico", // obrigatório, até 200 caracteres
   "idioma": "en", // obrigatório: só o idioma-base (IDIOMAS_BASE), escolhido ao criar e fixo depois (Decisão 22)
+  "tipo": "musica", // opcional (E03): tipo do Caderno (NOTEBOOK_TYPES); sem o campo, "idiomas"
   "criador": "Ana", // opcional, até 200 caracteres
   "imagemCapa": "data:image/png;base64,…", // opcional: PNG, JPEG ou WebP em data URL, até 2 MB
   "revisao": { "modo": "intervalo", "dias": 7 }, // opcional (E01): modo de revisão; sem o campo, a escada
@@ -48,7 +49,10 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
       "horaCriacao": "18:56", // HH:MM, hora local da criação da lição
       "dataRevisao": "2026-12-04", // próxima revisão
       "etapaRevisao": 0, // índice em ETAPAS_REVISAO
+      "tipo": "letra", // opcional (E03): tipo da lição (LESSON_TYPES), compatível com o modo; sem o campo, o próprio modo
       "estudar": false, // opcional (E01): "Estudar esta lição"; sem o campo, vale true
+      "etiquetas": ["violão", "anos 60"], // opcional (E03): até 20, de 1 a 40 caracteres
+      "campos": { "artista": "The Beatles", "ano": 1965 }, // opcional (E03): campos do catálogo (LESSON_FIELDS)
       "conteudo": {
         // o mesmo pacote do PDF e do EPUB (docs/FORMATO-PDF.md, versão 3),
         // com "revisao": null, porque a revisão fica na lição;
@@ -62,7 +66,7 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
 - **Datas:** sempre `AAAA-MM-DD`, na data local, sem horário e sem fuso. A única hora do formato é a `horaCriacao` de cada lição (`HH:MM`, hora local, de 00:00 a 23:59).
 - **Conteúdo:** o `conteudo` é o pacote de `js/pdf/format.js` (itens ou texto, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Não existe um segundo modelo de material.
 - **Ordem das lições:** é a ordem do array `sessoes`.
-- **Idioma (Decisão 22):** o `idioma` do Caderno guarda só o idioma-base (`"en"`, `"pt"`, `"es"`… de `BASE_LANGUAGES`, em `js/config.js`), escolhido ao criar e que não muda depois. Cada lição guarda a variante em `conteudo.idioma` (`"en-US"`, `"en-GB"`, `"pt-BR"`, `"pt-PT"`), e a base dela precisa ser o `idioma` do Caderno: `validateNotebook` recusa uma lição de outra base ("O idioma de uma lição não é o idioma do Caderno.") e `appendLesson` recusa o material ("Este material está em espanhol; este Caderno é de inglês. Crie outro Caderno para ele."). A mudança entrou na v1 dentro da janela da Decisão 13, com o Prompt 12; um Caderno com `idioma` de variante (`"en-US"`) é recusado como idioma não suportado.
+- **Idioma (Decisão 22):** o `idioma` do Caderno guarda só o idioma-base (`"en"`, `"pt"`, `"es"`… de `BASE_LANGUAGES`, em `js/config.js`), escolhido ao criar e que não muda depois. Cada lição guarda a variante em `conteudo.idioma` (`"en-US"`, `"en-GB"`, `"pt-BR"`, `"pt-PT"`), e, no Caderno de Idiomas (ou sem `tipo`), a base dela precisa ser o `idioma` do Caderno (nos outros tipos, cada lição tem o próprio idioma, Decisão 64; ver "Tipos de Caderno e de lição"): `validateNotebook` recusa uma lição de outra base ("O idioma de uma lição não é o idioma do Caderno.") e `appendLesson` recusa o material ("Este material está em espanhol; este Caderno é de inglês. Crie outro Caderno para ele."). A mudança entrou na v1 dentro da janela da Decisão 13, com o Prompt 12; um Caderno com `idioma` de variante (`"en-US"`) é recusado como idioma não suportado.
 - **Nível por item (Decisão 23):** o nível de cada item fica em `conteudo.progresso[k].nivel`: `forte` = "Entendi", `fraca` = "Revisar", os mesmos termos do estudo avulso.
 - **Imagem de capa:** só data URL de imagem, para não carregar nada de outro site.
 - **Limites:** arquivo JSON até 20 MB, até 500 lições e até 3650 dias em `diasEstudo`.
@@ -71,6 +75,7 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
 - **JSON refeito (Prompt 11):** `recuperadoEm` é opcional e só aparece no JSON refeito a partir das lições do PDF ou do EPUB. Entrou na v1 dentro da janela da Decisão 13; ver "Refazer o JSON a partir das lições" abaixo.
 - **Modo de revisão e "Estudar esta lição" (E01, Decisão 53):** `revisao` e `estudar` são opcionais (Caderno v1, só campos opcionais desde o Prompt 12). Ver "Modo de revisão e Estudar esta lição" abaixo.
 - **Notas pessoais (E02, Decisão 57):** `notasAtivas` e `notas` são opcionais. Ver "Notas pessoais" abaixo.
+- **Tipos, campos e etiquetas (E03, Decisões 55, 64 e 69):** `tipo` do Caderno e `tipo`, `etiquetas` e `campos` da lição são opcionais. Ver "Tipos de Caderno e de lição" abaixo.
 - **Campos do histórico (P9b):** `ultimaRevisao`, `diasEstudo` e `horaCriacao` são obrigatórios na versão 1. Entraram antes da criação de Cadernos no app (Prompt 12), dentro da janela da Decisão 13; ver "Histórico de estudo" abaixo.
 
 ## Relação entre JSON, PDF e EPUB
@@ -91,24 +96,24 @@ O JSON é sempre a fonte: ao revisar ou editar o Caderno, pelo PDF ou pelo EPUB,
 
 A montagem dos dados (`buildNotebookContent`) é a mesma nos dois formatos, então as informações e a ordem são iguais:
 
-1. **Capa:** "Caderno de Estudos", imagem (ou capa padrão com o título), título, criador, idioma (o nome do idioma-base, como "Inglês"), datas de criação e de atualização, `versaoConteudo`, número de lições ("Lições: N") e o link do app (`homepage` do package.json).
+1. **Capa:** "Caderno de Estudos", imagem (ou capa padrão com o título), título, criador, idioma (o nome do idioma-base, como "Inglês"), tipo ("Tipo: Música", com " · Misto" quando calculado; sempre presente, inclusive "Tipo: Idiomas"), datas de criação e de atualização, `versaoConteudo`, número de lições ("Lições: N") e o link do app (`homepage` do package.json).
 2. **Painel de estudo** (P9b), antes do sumário, montado uma vez em `buildDashboard`:
    - "Situação em <data de geração por extenso>", com a nota de que o arquivo não se atualiza sozinho: tudo vale para essa data.
-   - **Sobre o Caderno:** criado em, atualizado em, versão do conteúdo, criador (se houver), idioma (o nome do idioma-base) e número de lições (também na capa).
+   - **Sobre o Caderno:** criado em, atualizado em, versão do conteúdo, criador (se houver), idioma (o nome do idioma-base), tipo (a mesma linha da capa) e número de lições (também na capa).
    - **Estudo:** última revisão no app (ou "Nenhuma revisão concluída no app"), sequência atual, recorde, total de dias de estudo e "Estudo interrompido em", quando a sequência está zerada, com a nota "Aberturas do arquivo fora do app não são registradas.".
    - **Revisões:** status do caderno, lições atrasadas, para hoje, próxima revisão (a data mais próxima entre as lições na revisão, atrasadas e de hoje incluídas; Prompt 20), "Modo de revisão" (E01: "Escada", "A cada N dias" ou "Sem revisão", sempre presente e por último) e, quando o fluxo que gerou o arquivo informa o evento (lição nova ou editada, Prompts 12 e 13), o aviso de revisões pendentes. Sem o evento, o aviso não aparece: o JSON não diz se uma lição acabou de ser editada.
    - **Calendário de estudo** (P9c), a última seção, logo antes do sumário: as últimas 12 semanas completas (a última com a data de geração), um quadrado por dia, montadas uma vez em `buildCalendar`. Cada linha é uma semana, com o mês na primeira linha e na linha em que um mês começa (com o ano na primeira linha e em janeiro), e o cabeçalho com os dias da semana, começando no primeiro dia do idioma da interface. Os dias de estudo levam um "x" (texto Latin-1, legível impresso e sem cor, e lido pela recuperação do Prompt 11); hoje fica em destaque (borda grossa e número em negrito); os dias que ainda não chegaram ficam sem marca. Acima, "Período: de <início> a <fim>"; abaixo, a legenda "x = dia de estudo · em destaque = hoje". As revisões agendadas não entram na grade: as datas ficam no sumário.
    - **Arquivos do Caderno** (P10), no rodapé da área de metadados, logo antes do calendário: no Caderno completo, o aviso "Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.", a nota de que o JSON é o arquivo principal e "Para reabrir no app, não converta nem edite este arquivo em outros programas."; no leve, a nota de que ele não tem a cópia dos dados e de que o JSON é o arquivo principal, e "Para revisar no app, abra o JSON deste Caderno.". Depois de uma cópia quebrada (Prompt 11), o aviso reforçado vem primeiro: "Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.". A seção termina com a **identificação visível**, sem rótulo traduzido e só com caracteres latinos: `aprendendo-palavras · <id> · v<versaoConteudo> · <AAAA-MM-DD> · <leve|completo>` (data de geração e modo do arquivo; o modo diz se havia uma cópia a perder). No PDF ela continua texto em qualquer idioma da interface (o texto fora do Latin-1 é desenhado como imagem), e o texto de página sobrevive a "imprimir como PDF" e a conversões: o Prompt 11 usa essa linha para reconhecer o Caderno quando a cópia embutida se perdeu.
    - As datas saem por extenso, com o dia da semana, no idioma da interface. As seções ficam numa lista, na ordem: Sobre o Caderno, Estudo, Revisões, Arquivos do Caderno e Calendário de estudo.
    - No PDF, o painel é uma página própria depois da capa, e o calendário ocupa a página seguinte, sozinho, então a grade nunca se divide; no EPUB, o painel e o calendário (uma tabela simples, com o rótulo completo de cada dia em `title`) ficam no capítulo `painel.xhtml`, entre a capa e o sumário na ordem de leitura e com uma entrada no `nav`.
-3. **Sumário** (P9c): cada lição com "Lição {n} · Modo · nome" (a chave `Lição {n}` respeita a ordem de cada idioma, como "第 1 课") e, abaixo, "Revisar em <dia da semana, data completa>". As lições atrasadas e as de hoje, na data de geração, levam uma marca colorida com texto ("Atrasada" ou "Para hoje"), e as duas levam também "Pendente" quando há dia de estudo registrado hoje (`diasEstudo`) e `ultimaRevisao` não é hoje: o dia veio de uma lição nova ou editada, sem revisão. Como `ultimaRevisao` é do Caderno (e `recordLessonReview` a preenche), uma revisão concluída hoje tira o "Pendente" de todas as lições, inclusive das que continuam atrasadas ou para hoje. A lição com `estudar: false` (E01) leva só a marca "Fora do estudo", em qualquer modo, e nenhuma de atrasada ou de hoje. A classificação vem de `reviewMarks`, que usa `reviewSummary`. A data de criação fica só no cabeçalho de cada lição. No PDF, cada linha é um link interno para a página inicial da lição e mostra o número da página, e as marcas são etiquetas com fundo colorido e o texto em maiúsculas; no EPUB, é o `nav` do livro, com as marcas em `<span class="marca marca-…">` dentro do link, com borda e texto, legíveis sem cor.
-4. **Lições:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Lição N · Modo", título, o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo" (no modo intervalo, os dias do Caderno) e, logo abaixo, a variante da lição ("Idioma: Inglês (Reino Unido)", Decisão 22). O sumário não mostra a variante. O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução). Quando há itens destacados, a legenda é "Revisar: itens destacados precisam de atenção na próxima revisão.", a mesma dos materiais avulsos. Os itens já estudados numa lição anterior levam a marca das palavras repetidas (ver "Palavras repetidas entre lições").
+3. **Sumário** (P9c): cada lição com "Lição {n} · Tipo · nome" (o nome do tipo da lição, como "Letra"; sem o campo `tipo`, o nome do modo) (a chave `Lição {n}` respeita a ordem de cada idioma, como "第 1 课") e, abaixo, "Revisar em <dia da semana, data completa>". As lições atrasadas e as de hoje, na data de geração, levam uma marca colorida com texto ("Atrasada" ou "Para hoje"), e as duas levam também "Pendente" quando há dia de estudo registrado hoje (`diasEstudo`) e `ultimaRevisao` não é hoje: o dia veio de uma lição nova ou editada, sem revisão. Como `ultimaRevisao` é do Caderno (e `recordLessonReview` a preenche), uma revisão concluída hoje tira o "Pendente" de todas as lições, inclusive das que continuam atrasadas ou para hoje. A lição com `estudar: false` (E01) leva só a marca "Fora do estudo", em qualquer modo, e nenhuma de atrasada ou de hoje. A classificação vem de `reviewMarks`, que usa `reviewSummary`. A data de criação fica só no cabeçalho de cada lição. No PDF, cada linha é um link interno para a página inicial da lição e mostra o número da página, e as marcas são etiquetas com fundo colorido e o texto em maiúsculas; no EPUB, é o `nav` do livro, com as marcas em `<span class="marca marca-…">` dentro do link, com borda e texto, legíveis sem cor.
+4. **Lições:** cada uma começa numa página nova (PDF) ou num capítulo próprio (EPUB), com "Lição N · Tipo" (o nome do tipo da lição, como no sumário), título, o cabeçalho "Criado em", "Revisar em", "Etapa" (N/6) e "Intervalo" (no modo intervalo, os dias do Caderno) e, logo abaixo, a variante da lição ("Idioma: Inglês (Reino Unido)", Decisão 22), seguida dos campos preenchidos do tipo atual ("Artista: The Beatles", na ordem do catálogo) e da linha "Etiquetas: violão · anos 60" (E03). O sumário não mostra a variante. O conteúdo usa o mesmo desenho dos materiais avulsos (itens com significado, contexto, nota e destaque "Revisar", texto com marcações, favoritos, fonte e tradução). Quando há itens destacados, a legenda é "Revisar: itens destacados precisam de atenção na próxima revisão.", a mesma dos materiais avulsos. Os itens já estudados numa lição anterior levam a marca das palavras repetidas (ver "Palavras repetidas entre lições").
 
 No PDF, a numeração "Página X de N" é aplicada depois da geração completa, e o texto em latim continua selecionável. Russo, japonês, chinês e coreano são desenhados como imagem pelas fontes do sistema (`js/pdf/raster.js`), como nos PDFs avulsos; os dados exatos ficam no JSON (e na cópia do Caderno completo). A identificação visível do painel é só latina e continua texto em qualquer idioma. O EPUB guarda todo o texto em XHTML, com `xml:lang` de cada lição.
 
 `generateNotebookDocument` também devolve, para cada lição, a página de início e de fim no PDF e o mapa de páginas da lição (ver "Gerenciar Caderno").
 
-O nome dos arquivos é `caderno_<título>_<AAAA-MM-DD>_<HHhMM>.pdf` ou `.epub` (`notebookBaseName`).
+O nome dos arquivos é `caderno_<título>_<AAAA-MM-DD>_<HHhMM>.pdf` ou `.epub` (`notebookBaseName`). A Decisão 70 muda a regra na E10: o arquivo baixado depois de revisar ou gerenciar sai com o nome do arquivo aberto, e o Caderno novo ou renomeado, como `caderno_<título>`, sem data nem hora.
 
 ### Imagem da capa
 
@@ -252,8 +257,8 @@ Os botões ficam na área de exportação das telas Estudo e Texto, junto das op
 Cada lição é independente e nenhuma palavra é retirada. Uma palavra ou frase que já está numa lição mais antiga do mesmo Caderno ganha uma marca: outra cor, o aviso escrito "Palavra já estudada na Lição X" ("Frase já estudada na Lição X" em Frases) e um link para essa lição.
 
 - **Mesmo item:** `itemKey` (Decisão 19), a mesma comparação do "Editar": maiúsculas, minúsculas, espaços nas pontas e a forma Unicode (NFC) não contam; acentos contam.
-- **Mesmo modo:** Palavras com Palavras, Frases com Frases. Texto fica de fora.
-- **Idioma:** a comparação não olha a variante. O Caderno tem um só idioma-base, então "water" numa lição em en-US e numa em en-GB é repetida (Decisão 22).
+- **Mesmo modo:** Palavras com Palavras, Frases com Frases. Texto fica de fora. O tipo da lição e o "Estudar esta lição" não contam.
+- **Idioma:** a comparação não olha a variante, só o idioma-base da lição (`conteudo.idioma`). Num Caderno de Idiomas, "water" numa lição em en-US e numa em en-GB é repetida (Decisão 22); num Caderno de outro tipo, com idioma por lição (Decisão 64), "casa" em português e "casa" em espanhol não são.
 - **Lição de origem:** a mais antiga, pela `dataCriacao` e a `horaCriacao`; no empate, a que vem antes no Caderno. A primeira ocorrência não leva marca. A origem pode aparecer depois na ordem do Caderno (quando o Gerenciar, Prompts 24 a 26, reordenar as lições), e o link aponta para ela mesmo assim.
 - **Sem campo novo:** a marca é calculada na hora, a cada vez que o app mostra ou gera o Caderno (`repeatedWords`, em `js/study/notebook-repeated.js`). O JSON não muda, nem `versaoConteudo`. Se a lição de origem for apagada, o cálculo seguinte aponta para a próxima mais antiga.
 
@@ -499,6 +504,58 @@ Seção "Notas" depois de todas as lições, no sumário, com a seção ligada e
 
 `buildRecoveredNotebook` refaz cada nota pelo título, pela linha de datas e pelo corpo (títulos, parágrafos, listas, checkbox, negrito e itálico), com ids novos, e os links pelo rótulo "(Lição N · título)", mapeado para as lições e notas recuperadas. Perdas registradas (`LOSSES`): nota que não pôde ser lida (`noteUnread`), datas ou número de edições ausentes (`noteEdits`, que voltam como a data de criação e 0), link cujo destino não foi recuperado (`noteLink`, vira texto), blocos com escrita fora do alfabeto latino que viraram imagem no PDF (`noteImages`) e seção desligada (`notesHidden`: as notas não estão nas páginas e só a cópia do JSON as guarda). Datas futuras viram a data de hoje, e o texto é cortado no limite.
 
+## Tipos de Caderno e de lição (E03, Decisões 55, 64 e 69)
+
+O catálogo fica em `js/config.js` (`NOTEBOOK_TYPE_CATALOG`, `LESSON_TYPE_CATALOG` e `LESSON_FIELDS`), e as regras puras em [`js/study/notebook-types.js`](../js/study/notebook-types.js). Os valores gravados são em português, como os outros campos do formato.
+
+| Tipo de Caderno | Lições sugeridas        | "Estudar" inicial |
+| --------------- | ----------------------- | ----------------- |
+| `idiomas`       | palavras, frases, texto | sim               |
+| `musica`        | letra                   | não               |
+| `poesia`        | poema                   | não               |
+| `roteiro`       | roteiro                 | não               |
+| `livro`         | trecho                  | não               |
+| `frases`        | frases                  | não               |
+| `anotacoes`     | anotacao                | não               |
+| `culinaria`     | receita                 | não               |
+| `misto`         | todos os tipos de lição | não               |
+
+| Tipo de lição | Modo do corpo | Campos                                  |
+| ------------- | ------------- | --------------------------------------- |
+| `palavras`    | palavras      | —                                       |
+| `frases`      | frases        | autor, obra                             |
+| `texto`       | texto         | —                                       |
+| `letra`       | texto         | artista, musica, album, ano             |
+| `poema`       | texto         | autor, obra, ano                        |
+| `roteiro`     | texto         | obra, cena                              |
+| `trecho`      | texto         | autor, livro, ano, capitulo, paginas    |
+| `receita`     | texto         | cozinha, rendimento, tempo, autor, obra |
+| `anotacao`    | texto         | —                                       |
+
+- **Reservados:** `discografia` (tipo de Caderno) e `cifra` (tipo de lição) ficam fora do catálogo e são recusados até a etapa deles (E08 e Decisão 69).
+- **Sem o campo:** o Caderno sem `tipo` é de Idiomas, e a lição sem `tipo` tem o tipo igual ao modo. Um Caderno anterior à 3.36.0 abre igual e baixa idêntico.
+- **Tipo e modo:** o tipo da lição precisa combinar com o `modo` (uma letra é um texto). O tipo só muda o rótulo e os campos; o corpo continua o pacote de `js/pdf/format.js`.
+- **Campos (`campos`):** um objeto com chaves do catálogo, de qualquer tipo de lição: ao trocar o tipo, os campos do tipo anterior ficam guardados (Decisão 55d), mas só os do tipo atual aparecem na tela, no PDF e no EPUB. Texto de 1 a 200 caracteres, sem os espaços das pontas, ou ano inteiro de 1 a 9999 (`ano`). Saem na ordem do catálogo.
+- **Etiquetas (`etiquetas`):** até 20 textos de 1 a 40 caracteres, sem quebra de linha nem " · ", sem repetição (maiúsculas, minúsculas, espaços nas pontas e a forma Unicode não contam; `tagKey`).
+- **Idioma por lição (Decisão 64):** no Caderno de Idiomas (ou sem tipo), toda lição continua no idioma-base do Caderno. Nos outros tipos, cada lição tem o próprio idioma, de qualquer base de `LANGUAGES`: `appendLesson`, `editedVariant` e o validador deixam de exigir a base do Caderno, que continua sendo o idioma principal (capa e painel).
+- **"Estudar" inicial (Decisão 53b):** a lição nova de um Caderno que não é de Idiomas nasce com `estudar: false` (recordação); a pessoa marca o que quer revisar.
+- **Misto calculado:** um Caderno de tipo fixo com alguma lição fora das sugeridas mostra " · Misto" depois do nome do tipo (capa, painel e card). O tipo `misto` aceita todas e nunca leva a marca.
+- **Validação:** tipo desconhecido ou que não combina com o modo ("O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição."), campo fora do catálogo, vazio ou longo ("Um campo de uma lição não existe, está vazio ou passou de 200 caracteres."), ano fora de 1 a 9999 ("Ano inválido. Use um número inteiro de 1 a 9999."), etiqueta inválida, repetida ou acima de 20 recusam o Caderno. A ordem é a do validador: `tipo` do Caderno depois de `idioma`; na lição, `tipo`, `estudar`, `etiquetas` e `campos` depois de `etapaRevisao`. Os campos não mudam `versaoConteudo`.
+- **Recuperação pelas páginas:** o tipo do Caderno volta pela linha "Tipo" do painel; o tipo da lição, pela etiqueta "Lição N · Tipo"; os campos e as etiquetas, pelas linhas do início da lição, nos 8 idiomas. Perdas registradas: linha "Tipo" ausente (`LOSSES.notebookType`, vale Idiomas), campos ou etiquetas desenhados como imagem no PDF ou ilegíveis (`LOSSES.lessonFieldsImage`) e, sempre, os campos guardados de outros tipos, que a página não mostra (`ALWAYS_LOST`).
+
+### Tamanho com os campos guardados
+
+Medido com 500 lições curtas (`tests/notebook-types-size.test.js`, Caderno de 0,34 MB sem os campos):
+
+| Cenário                                               | A mais          | Por lição |
+| ----------------------------------------------------- | --------------- | --------- |
+| Realista (6 campos e 3 etiquetas)                     | +0,14 MB (0,7%) | 309 B     |
+| Todos os 13 campos com textos típicos e 20 etiquetas  | +0,52 MB (2,6%) | 1.090 B   |
+| Máximo, alfabeto latino (200 e 40 caracteres)         | +1,8 MB (9%)    | 3.804 B   |
+| Máximo, escrita de 3 bytes (japonês, chinês, coreano) | +4,8 MB (24%)   | 10.144 B  |
+
+As porcentagens são do limite de 20 MB. O pior caso é o mesmo das notas da E02 (cerca de 6 MB) e só acontece com todos os campos e etiquetas cheios em todas as lições; o limite de 20 MB continua valendo para o Caderno inteiro, sem mudança.
+
 ## Validação
 
 A ordem é:
@@ -507,10 +564,10 @@ A ordem é:
 2. JSON válido.
 3. Identificação: `app` e `formato`.
 4. Versão: `versao` igual a 1.
-5. Metadados: `versaoConteudo`, `id`, `titulo`, `idioma` (idioma-base de `BASE_LANGUAGES`), `criador`, `imagemCapa` e `revisao` (opcional).
+5. Metadados: `versaoConteudo`, `id`, `titulo`, `idioma` (idioma-base de `BASE_LANGUAGES`), `tipo` (opcional), `criador`, `imagemCapa` e `revisao` (opcional).
 6. Datas do Caderno, inclusive `ultimaRevisao` (data ou `null`).
 7. Histórico `diasEstudo`: de 1 a 3650 datas válidas, em ordem crescente e sem repetição.
-8. Lições (`sessoes`): pelo menos uma e no máximo 500; para cada uma, `id` único, `modo`, `titulo`, datas, `horaCriacao`, `etapaRevisao`, `estudar` (opcional) e `conteudo` (mesmo `app`, `tipo` igual ao `modo`, pacote na versão 3 e válido, com a variante `conteudo.idioma` na base do Caderno).
+8. Lições (`sessoes`): pelo menos uma e no máximo 500; para cada uma, `id` único, `modo`, `titulo`, datas, `horaCriacao`, `etapaRevisao`, `tipo`, `estudar`, `etiquetas` e `campos` (opcionais) e `conteudo` (mesmo `app`, `tipo` igual ao `modo`, pacote na versão 3 e válido, com a variante `conteudo.idioma` na base do Caderno quando o Caderno é de Idiomas).
 
 Qualquer falha recusa o Caderno inteiro, sem corrigir dados em silêncio. O conteúdo é tratado como dado: quando aparecer na tela, será exibido com a template tag `html` de `js/core/dom.js` e nunca executado.
 

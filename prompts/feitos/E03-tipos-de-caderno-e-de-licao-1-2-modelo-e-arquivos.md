@@ -1,6 +1,6 @@
 # PROMPT E03 (1/2) — Tipos de Caderno e de lição: catálogo, modelo, PDF, EPUB e recuperação
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: o catálogo de tipos, os campos opcionais `tipo` (Caderno e lição), `campos` e `etiquetas`, as regras puras de tipo, a regra de idioma da Decisão 64, o valor inicial de "Estudar" por tipo nas lições novas, a exibição no card "Cadernos abertos", no PDF e no EPUB, a recuperação e a medição do tamanho do JSON. Nesta parte, o tipo, os campos e as etiquetas chegam pelo JSON do Caderno (como a E01 fez com `revisao` e `estudar`); as telas para escolhê-los são da E03 (2/2). Fica para depois: as telas de criar, acrescentar e editar com tipo, campos e etiquetas (E03 2/2); a cifra e a tablatura com letra de largura fixa (horizonte, aprovado no planejamento 04); a estrutura da discografia (Decisão 56, horizonte), por isso o tipo Discografia fica só reservado; Matemática (Decisão 60); modelos criados pela pessoa (horizonte); ícones de cada tipo (43); revisão dos materiais com origem (34 a 36, depois da E03).
@@ -86,5 +86,5 @@ docs/FORMATO-CADERNO.md (campos, catálogo, regra de idioma, medição), docs/FO
 ## Relatório final
 Catálogo e campos, regra de idioma, o que aparece no card, no PDF e no EPUB, recuperação e perdas, tamanho do JSON medido, testes (com números), cobertura e o que a E03 (2/2) precisa saber.
 
-Depois do merge, executar prompts/E03-tipos-de-caderno-e-de-licao-2-2-telas.md (sem ciclo 05 entre as duas partes; o ciclo vem depois da 2/2).
+Depois do merge, executar prompts/E10-nome-do-caderno-e-dos-arquivos.md (Decisão 70, entre as duas partes da E03; o ciclo 05 vem depois da 2/2).
 ```

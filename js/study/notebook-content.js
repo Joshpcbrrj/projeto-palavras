@@ -23,6 +23,16 @@ import { LINK_STATES, resolveLink, resolvedTitle } from './internal-links.js';
 import { NOTEBOOK_MODES, notebookIdentification, identificationText } from './notebook-copy.js';
 import { repeatedNotice, repeatedWords } from './notebook-repeated.js';
 import {
+  TAGS_LABEL,
+  TAG_SEPARATOR,
+  TYPE_LABEL,
+  lessonFieldLines,
+  lessonTags,
+  lessonType,
+  lessonTypeName,
+  notebookTypeLine,
+} from './notebook-types.js';
+import {
   REVIEW_MARKS,
   pendingReviewsNotice,
   studyCalendar,
@@ -340,6 +350,8 @@ export function buildDashboard(
         [t('Versão do conteúdo'), String(notebook.versaoConteudo)],
         notebook.criador ? [t('Criado por'), notebook.criador] : null,
         [t('Idioma'), notebookLanguageName(notebook.idioma, uiLanguage)],
+        // Tipo do Caderno (E03), com a marca "Misto" calculada; a recuperação lê a linha.
+        [t(TYPE_LABEL), notebookTypeLine(notebook, uiLanguage)],
         [t('Lições'), String(notebook.sessoes.length)],
         notesLine(notebook, t),
       ].filter(Boolean),
@@ -467,6 +479,10 @@ export function buildNotebookContent(
     dataAtualizacao: valid.dataAtualizacao,
     versaoConteudo: valid.versaoConteudo,
     capa: readCoverImage(valid.imagemCapa),
+    // Linha "Tipo" da capa (E03): o mesmo valor do painel.
+    typeLabel: t(TYPE_LABEL),
+    typeValue: notebookTypeLine(valid, uiLanguage),
+    typeLine: `${t(TYPE_LABEL)}: ${notebookTypeLine(valid, uiLanguage)}`,
     painel: buildDashboard(valid, {
       hoje: today,
       idiomaInterface: uiLanguage,
@@ -485,6 +501,15 @@ export function buildNotebookContent(
       id: session.id,
       titulo: session.titulo,
       modo: session.modo,
+      // Tipo da lição (E03): o nome entra no lugar do modo na etiqueta e no sumário (nos
+      // tipos de hoje, é o próprio nome do modo).
+      tipo: lessonType(session),
+      typeName: lessonTypeName(lessonType(session), uiLanguage),
+      // Campos preenchidos do tipo atual e etiquetas, no início da lição (E03).
+      fieldLines: lessonFieldLines(session, uiLanguage),
+      tagsLine: lessonTags(session).length
+        ? { label: t(TAGS_LABEL), etiquetas: lessonTags(session), separator: TAG_SEPARATOR }
+        : null,
       // Variante da lição (Decisão 22), no cabeçalho: "Idioma: Inglês (Reino Unido)".
       idioma: session.conteudo.idioma,
       languageLine: `${t('Idioma')}: ${notebookLanguageName(session.conteudo.idioma, uiLanguage)}`,

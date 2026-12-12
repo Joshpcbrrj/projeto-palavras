@@ -128,6 +128,55 @@ function withNotes() {
   });
 }
 
+/**
+ * Caderno de Música (E03): letras em inglês e em coreano no mesmo Caderno (Decisão 64), com
+ * campos e etiquetas, e um poema, que torna o Caderno misto.
+ */
+function music() {
+  const text = (titulo, idioma, texto) => ({
+    titulo,
+    conteudo: { tipo: TYPES.TEXT, idioma, texto },
+  });
+  let data = createNotebook(
+    { titulo: 'Minhas músicas & <letras>', idioma: 'en', tipo: 'musica' },
+    text('Yesterday', 'en-GB', 'Yesterday, all my troubles seemed so far away.'),
+    { hoje: TODAY }
+  );
+  data = appendLesson(
+    data,
+    text('Spring Day', 'ko-KR', '보고 싶다. 이렇게 말하니까 더 보고 싶다.'),
+    {
+      hoje: TODAY,
+    }
+  );
+  data = appendLesson(
+    data,
+    text('No meio do caminho', 'pt-BR', 'No meio do caminho tinha uma pedra.'),
+    {
+      hoje: TODAY,
+    }
+  );
+  const [en, ko, poem] = data.sessoes;
+  return validateNotebook({
+    ...data,
+    sessoes: [
+      {
+        ...en,
+        tipo: 'letra',
+        etiquetas: ['violão', 'anos 60'],
+        campos: { artista: 'The Beatles', musica: 'Yesterday', album: 'Help!', ano: 1965 },
+      },
+      {
+        ...ko,
+        tipo: 'letra',
+        etiquetas: ['k-pop', '봄날'],
+        campos: { artista: '방탄소년단', ano: 2017 },
+      },
+      { ...poem, tipo: 'poema', campos: { autor: 'Carlos Drummond de Andrade', ano: 1928 } },
+    ],
+  });
+}
+
 async function notebookEpub(name, data, options) {
   const { bytes } = await generateNotebookEpubFile(data, { hoje: TODAY, loadZip, ...options });
   return { nome: name, bytes };
@@ -166,6 +215,8 @@ const examples = [
     modo: NOTEBOOK_MODES.LIGHT,
     idiomaInterface: 'ja-JP',
   }),
+  // Tipos de Caderno e de lição (E03): linha "Tipo", tipo das lições, campos e etiquetas.
+  await notebookEpub('caderno-musica.epub', music(), { modo: NOTEBOOK_MODES.FULL }),
 ];
 
 await rm(FOLDER, { recursive: true, force: true });

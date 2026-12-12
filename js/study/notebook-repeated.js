@@ -7,8 +7,9 @@
  *
  * - Mesma palavra: `itemKey` (Decisão 19), sem outra comparação.
  * - Só entre lições do mesmo modo (Palavras com Palavras, Frases com Frases); Texto fica fora.
- * - O idioma não entra na comparação: o Caderno tem um só idioma-base, então "water" numa
- *   lição em en-US e numa em en-GB conta como repetida (Decisão 22).
+ * - Só entre lições do mesmo idioma-base (Decisões 22 e 64): "water" numa lição em en-US e
+ *   numa em en-GB conta como repetida; fora do tipo Idiomas, cada lição tem o próprio idioma,
+ *   e "casa" em português e em espanhol não se repetem.
  * - A lição de origem é a mais antiga (menor `dataCriacao` e `horaCriacao`; no empate, a que
  *   vem antes no Caderno). Ela pode aparecer depois na ordem do Caderno, e a primeira
  *   ocorrência não leva marca.
@@ -18,7 +19,7 @@
  * próxima mais antiga. Funções puras.
  */
 
-import { TYPES } from '../config.js';
+import { TYPES, baseLanguage } from '../config.js';
 import { translate } from '../services/i18n.js';
 import { itemKey } from './notebook-edit.js';
 
@@ -37,6 +38,10 @@ export const REPEATED_TEXTS = Object.freeze({
     }),
   }),
 });
+
+/** Chave de um item: o modo, o idioma-base da lição e o item (`itemKey`). */
+const repeatKey = (lesson, item) =>
+  `${lesson.modo}|${baseLanguage(lesson.conteudo.idioma)}|${itemKey(item)}`;
 
 /** Momento de criação da lição, comparável como texto (`AAAA-MM-DDTHH:MM`). */
 const createdAt = (lesson) => `${lesson.dataCriacao}T${lesson.horaCriacao}`;
@@ -61,7 +66,7 @@ export function repeatedWords(notebook) {
   for (const { lesson, position } of oldestFirst) {
     if (lesson.modo === TYPES.TEXT) continue;
     for (const item of lesson.conteudo.itens) {
-      const key = `${lesson.modo}|${itemKey(item)}`;
+      const key = repeatKey(lesson, item);
       if (!firstSeen.has(key)) firstSeen.set(key, { id: lesson.id, numero: position + 1 });
     }
   }
@@ -72,7 +77,7 @@ export function repeatedWords(notebook) {
       lesson.modo === TYPES.TEXT
         ? []
         : lesson.conteudo.itens.flatMap((item, index) => {
-            const origin = firstSeen.get(`${lesson.modo}|${itemKey(item)}`);
+            const origin = firstSeen.get(repeatKey(lesson, item));
             return origin.id === lesson.id ? [] : [{ indice: index, item, origem: origin }];
           }),
     ])

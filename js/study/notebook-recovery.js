@@ -27,10 +27,25 @@ import {
   BASE_LANGUAGES,
   UI_LANGUAGES,
   TYPES,
+  FIELD_FORMATS,
+  LESSON_FIELDS,
+  LESSON_TYPE_CATALOG,
+  NOTEBOOK_TYPES,
+  NOTEBOOK_TYPE_CATALOG,
   baseLanguage,
-  typeName,
   languageVariants,
 } from '../config.js';
+import {
+  MAX_FIELD_LENGTH,
+  MAX_TAGS,
+  MAX_TAG_LENGTH,
+  MIXED_MARK,
+  TAGS_LABEL,
+  TAG_SEPARATOR,
+  TYPE_LABEL,
+  YEAR_LIMITS,
+  tagKey,
+} from './notebook-types.js';
 import { isoDate, generateId } from '../core/utils.js';
 import {
   NOTES_TEXTS,
@@ -92,6 +107,7 @@ export const ALWAYS_LOST = Object.freeze([
   'O idioma da tradução das lições sem tradução.',
   'As linhas em branco e os espaços extras dos textos.',
   'Os identificadores internos das lições (o app cria outros).',
+  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).',
 ]);
 
 /** Perdas que dependem do arquivo, com os valores entre chaves. */
@@ -118,6 +134,9 @@ export const LOSSES = Object.freeze({
   noteUnread: 'Nota {n}: não pôde ser lida.',
   noteEdits: 'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.',
   noteLink: 'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).',
+  notebookType: 'O tipo do Caderno não pôde ser lido (fica Idiomas).',
+  lessonFieldsImage:
+    'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.',
 });
 
 const t = (text, language) => translate(text, language);
@@ -138,8 +157,9 @@ const labelsCache = new Map();
  */
 export function recoveryLabels(language) {
   if (labelsCache.has(language)) return labelsCache.get(language);
-  const modes = Object.values(TYPES).map((type) => [
-    uppercase(t(typeName(type, { plural: type !== TYPES.TEXT, uppercase: true }), language)),
+  // Tipos de lição (E03): a etiqueta mostra o nome do tipo; nos tipos de hoje, o do modo.
+  const modes = Object.entries(LESSON_TYPE_CATALOG).map(([type, entry]) => [
+    uppercase(t(entry.nome, language)),
     type,
   ]);
   const lesson = escape(uppercase(t('Lição 999', language))).replace('999', '(\\d+)');
@@ -180,6 +200,18 @@ export function recoveryLabels(language) {
       interval: new RegExp(`^${interval}$`, 'iu'),
     },
     modes: new Map(modes),
+    // Tipos de Caderno, a marca "Misto", os campos das lições e as etiquetas (E03).
+    notebookTypes: new Map(
+      Object.entries(NOTEBOOK_TYPE_CATALOG).map(([type, entry]) => [
+        normalize(t(entry.nome, language)),
+        type,
+      ])
+    ),
+    mixed: normalize(t(MIXED_MARK, language)),
+    fields: Object.fromEntries(
+      Object.entries(LESSON_FIELDS).map(([key, field]) => [key, normalize(t(field.nome, language))])
+    ),
+    tags: normalize(t(TAGS_LABEL, language)),
     caderno: uppercase(t('Caderno de Estudos', language)),
     painel: normalize(t('Painel de estudo', language)),
     calendario: normalize(t('Calendário de estudo', language)),
@@ -235,6 +267,7 @@ export function recoveryLabels(language) {
         ['fonte', 'Fonte'],
         ['licenca', 'Licença'],
         ['notas', NOTES_TEXTS.secao],
+        ['tipo', TYPE_LABEL],
       ].map(([key, text]) => [key, normalize(t(text, language))])
     ),
     languages: Object.keys(LANGUAGES).map((code) => [
@@ -272,11 +305,76 @@ export function detectUiLanguage(lines, candidates = Object.keys(UI_LANGUAGES)) 
   return best;
 }
 
-/** "LIÇÃO 3 · PALAVRAS" → `{ numero: 3, modo: 'palavras' }`, ou null. */
+/**
+ * "LIÇÃO 3 · PALAVRAS" → `{ numero: 3, modo: 'palavras', tipo: 'palavras' }`, ou null. A
+ * etiqueta traz o tipo da lição (E03); o modo vem do catálogo.
+ */
 export function readLessonTag(text, labels) {
   const match = uppercase(text).match(labels.licao);
   if (!match) return null;
-  return { number: Number(match[1]), modo: labels.modes.get(match[2]) };
+  const type = labels.modes.get(match[2]);
+  return { number: Number(match[1]), modo: LESSON_TYPE_CATALOG[type].modo, tipo: type };
+}
+
+// --- Tipos, campos e etiquetas (E03) ---------------------------------------------------
+
+/** Tipo do Caderno pelo valor da linha "Tipo: …" ("Música" ou "Música · Misto"), ou null. */
+export function readNotebookType(value, labels) {
+  const [name] = normalize(value).split(TAG_SEPARATOR);
+  return labels.notebookTypes.get(name) ?? null;
+}
+
+/**
+ * Uma linha do início da lição: um campo do tipo da lição ("Artista: The Beatles") ou as
+ * etiquetas ("Etiquetas: a · b"). O valor é null quando a linha tem o rótulo e não tem o valor
+ * (desenhado como imagem no PDF) ou quando o ano não é um número de 1 a 9999. Outra linha:
+ * null (o início da lição acabou).
+ * @returns {{campo: string, valor: string|number|null}|{etiquetas: string[]|null}|null}
+ */
+export function readLessonExtra(line, lessonType, labels) {
+  for (const key of LESSON_TYPE_CATALOG[lessonType]?.campos ?? []) {
+    const value = labeledValue(line, labels.fields[key]);
+    if (value === null) continue;
+    if (LESSON_FIELDS[key].formato !== FIELD_FORMATS.YEAR) {
+      return { campo: key, valor: value ? value.slice(0, MAX_FIELD_LENGTH) : null };
+    }
+    const year = /^\d{1,4}$/.test(value) ? Number(value) : 0;
+    const valid = year >= YEAR_LIMITS.min && year <= YEAR_LIMITS.max;
+    return { campo: key, valor: valid ? year : null };
+  }
+  const tags = labeledValue(line, labels.tags);
+  if (tags === null) return null;
+  const list = validTags(
+    tags
+      .split(TAG_SEPARATOR)
+      .map((tag) => tag.trim())
+      .filter(Boolean)
+  );
+  return { etiquetas: list.length ? list : null };
+}
+
+/** Aplica uma linha lida por `readLessonExtra` à lição extraída. */
+export function applyLessonExtra(lesson, extra) {
+  if (extra.campo) {
+    if (extra.valor === null) lesson.extrasLost = true;
+    else lesson.campos = { ...lesson.campos, [extra.campo]: extra.valor };
+    return;
+  }
+  if (extra.etiquetas === null) lesson.extrasLost = true;
+  else lesson.etiquetas = extra.etiquetas;
+}
+
+/** Etiquetas lidas que o validador aceita: sem repetidas, até 40 caracteres, no máximo 20. */
+function validTags(tags) {
+  const seen = new Set();
+  return tags
+    .filter((tag) => {
+      const key = tagKey(tag);
+      if (tag.length > MAX_TAG_LENGTH || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, MAX_TAGS);
 }
 
 /** Valor de uma linha "Rótulo: valor" (o rótulo comparado sem diferenciar maiúsculas). */
@@ -586,17 +684,21 @@ function textParagraphs(blocks) {
 }
 
 /** Conteúdo (pacote) de uma lição extraída. */
-function lessonPackage(lesson, { idiomaCaderno: notebookLanguage, idiomaInterface: uiLanguage }) {
+function lessonPackage(
+  lesson,
+  { idiomaCaderno: notebookLanguage, idiomaInterface: uiLanguage, porLicao: perLesson }
+) {
   // A variante vem do cabeçalho "Idioma: …" (ou do xml:lang do EPUB); sem ela, a detecção no
-  // texto. Precisa ter a base do Caderno (Decisão 22): senão, vale a primeira variante dela.
+  // texto. No tipo Idiomas, precisa ter a base do Caderno (Decisão 22): senão, vale a
+  // primeira variante dela. Nos outros tipos, cada lição tem o próprio idioma (Decisão 64).
   const read =
     lesson.idiomaOrigem ||
     detectLanguage(
       (lesson.itens || []).map((i) => i.texto).join(' ') ||
         (lesson.blocks || lesson.aligned || []).map((b) => b.texto || b.original).join(' ')
     );
-  const sourceLanguage =
-    read && baseLanguage(read) === notebookLanguage ? read : languageVariants(notebookLanguage)[0];
+  const fits = perLesson ? LANGUAGES[read] : read && baseLanguage(read) === notebookLanguage;
+  const sourceLanguage = fits ? read : languageVariants(notebookLanguage)[0];
   const base = {
     tipo: lesson.modo,
     titulo: lesson.titulo,
@@ -750,6 +852,10 @@ export function buildRecoveredNotebook(
   const outOfStudy = extracted.outOfStudy ?? null;
   if (!mode) losses.push(em(LOSSES.reviewMode));
   if (!outOfStudy) losses.push(em(LOSSES.outOfStudy));
+  // Tipo do Caderno (E03), pela linha "Tipo" da capa ou do painel; sem ela, Idiomas.
+  const notebookType = extracted.tipoCaderno ?? null;
+  if (!notebookType) losses.push(em(LOSSES.notebookType));
+  const perLesson = Boolean(notebookType) && notebookType !== NOTEBOOK_TYPES.LANGUAGES;
 
   const lessons = [];
   const lessonIds = new Map();
@@ -770,6 +876,7 @@ export function buildRecoveredNotebook(
       losses.push(em(LOSSES.imageItems, { n: lesson.number, itens: lesson.lostItems }));
     }
     if (lesson.lostTranslation) losses.push(em(LOSSES.lessonTranslation, { n: lesson.number }));
+    if (lesson.extrasLost) losses.push(em(LOSSES.lessonFieldsImage, { n: lesson.number }));
     if (lesson.blocks?.some((block) => block.revisar)) {
       losses.push(em(LOSSES.markedParagraphs, { n: lesson.number }));
     }
@@ -780,7 +887,7 @@ export function buildRecoveredNotebook(
     }
     const content = lessonPackage(
       { ...lesson, titulo: title },
-      { idiomaCaderno: notebookLanguage, idiomaInterface: uiLanguage }
+      { idiomaCaderno: notebookLanguage, idiomaInterface: uiLanguage, porLicao: perLesson }
     );
     if (!content) {
       losses.push(em(LOSSES.unreadLesson, { n: lesson.number }));
@@ -797,8 +904,12 @@ export function buildRecoveredNotebook(
       horaCriacao: '00:00',
       dataRevisao: lesson.dataRevisao || todayDate,
       etapaRevisao: lessonStep(lesson.etapa),
+      // Tipo, etiquetas e campos (E03): o tipo igual ao modo fica sem o campo.
+      ...(lesson.tipo && lesson.tipo !== lesson.modo ? { tipo: lesson.tipo } : {}),
       // Só a marca "Fora do estudo" vira campo; sem ela, vale o padrão (estudar).
       ...(outOfStudy?.includes(lesson.number) ? { estudar: false } : {}),
+      ...(lesson.etiquetas?.length ? { etiquetas: lesson.etiquetas } : {}),
+      ...(lesson.campos ? { campos: lesson.campos } : {}),
       conteudo: content,
     });
   }
@@ -853,6 +964,7 @@ export function buildRecoveredNotebook(
     id: extracted.identificacao.id,
     titulo: title,
     idioma: notebookLanguage,
+    ...(perLesson ? { tipo: notebookType } : {}),
     ...(extracted.criador ? { criador: extracted.criador } : {}),
     ...(extracted.imagemCapa ? { imagemCapa: extracted.imagemCapa } : {}),
     ...(mode && mode.modo !== REVIEW_MODES.LADDER ? { revisao: mode } : {}),

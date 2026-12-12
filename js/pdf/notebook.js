@@ -10,7 +10,7 @@
  * A montagem dos dados fica em `js/study/notebook-content.js`, compartilhada com o EPUB.
  */
 
-import { APP, BASE_LANGUAGES, TYPES, typeName } from '../config.js';
+import { APP, BASE_LANGUAGES } from '../config.js';
 import { NOTEBOOK_MODES, lightCopy, prepareNotebookCopy } from '../study/notebook-copy.js';
 import { getFflate } from '../epub/libs.js';
 import { coverBytes, buildNotebookContent, notebookBaseName } from '../study/notebook-content.js';
@@ -26,6 +26,7 @@ import {
   drawTranslationIfAny,
   toLatin1,
   label,
+  fitsLatin1,
 } from './exporter.js';
 import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
@@ -40,8 +41,6 @@ export const PDF_NOTEBOOK_NOTICES = Object.freeze({
   capa: 'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.',
 });
 
-const modeName = (mode, ref) =>
-  label(typeName(mode, { plural: mode !== TYPES.TEXT, uppercase: true }), ref);
 // O Caderno validado guarda só o idioma-base (Decisão 22).
 const languageName = (base, ref) => label(BASE_LANGUAGES[base].nome, ref);
 
@@ -113,6 +112,7 @@ function drawCover(esc, content, ref, notices) {
   const lines = [
     content.criador ? [label('Criado por', ref), content.criador] : null,
     [label('Idioma', ref), languageName(content.idioma, ref)],
+    [content.typeLabel, content.typeValue],
     [label('Criado em', ref), pdfDate(content.dataCriacao, ref)],
     [label('Atualizado em', ref), pdfDate(content.dataAtualizacao, ref)],
     [label('Versão do conteúdo', ref), String(content.versaoConteudo)],
@@ -269,16 +269,18 @@ function prepareMarks(esc, marks) {
 }
 
 /**
- * Prepara as entradas do sumário (medidas antes de desenhar): "Lição {n} · Modo · nome",
- * a data de revisão por extenso e as marcas (P9c).
+ * Prepara as entradas do sumário (medidas antes de desenhar): "Lição {n} · Tipo · nome" (o
+ * tipo da lição, E03; nos tipos de hoje, o nome do modo), a data de revisão por extenso e as
+ * marcas (P9c).
  */
-function prepareToc(esc, lessons, ref) {
+function prepareToc(esc, lessons) {
   const boxWidth = CONTENT_WIDTH - NUMBER_WIDTH - 4;
   return lessons.map((session) => {
-    const title = esc.block(
-      `${session.label} · ${modeName(session.modo, ref)} · ${session.titulo}`,
-      { size: 11, bold: true, width: boxWidth }
-    );
+    const title = esc.block(`${session.label} · ${session.typeName} · ${session.titulo}`, {
+      size: 11,
+      bold: true,
+      width: boxWidth,
+    });
     const detail = esc.block(session.revisarEm, { size: 9, color: COLOR.soft, width: boxWidth });
     const marks = prepareMarks(esc, session.marks);
     const boxHeight = title.height + detail.height + marks.height + 4;
@@ -366,7 +368,7 @@ function drawToc(esc, tocPages, firstPage, startOf, ref) {
 function drawLessonHeader(esc, session, ref) {
   const { doc } = esc;
   const tag = esc.block(
-    `${label(`Lição ${session.number}`, ref)} · ${modeName(session.modo, ref)}`.toLocaleUpperCase(),
+    `${label(`Lição ${session.number}`, ref)} · ${session.typeName}`.toLocaleUpperCase(),
     { size: 9, bold: true, color: COLOR.primary }
   );
   tag.draw(MARGIN, esc.y);
@@ -399,7 +401,44 @@ function drawLessonHeader(esc, session, ref) {
   // Variante da lição (Decisão 22): "Idioma: Inglês (Reino Unido)", lida pela recuperação.
   const language = esc.block(session.languageLine, { size: 9, color: COLOR.soft });
   language.draw(MARGIN, esc.y);
-  esc.y += language.height + 4;
+  esc.y += language.height + 1;
+  drawLessonExtras(esc, session);
+  esc.y += 3;
+}
+
+/** Tamanho das linhas do idioma, dos campos e das etiquetas no início da lição. */
+const EXTRA_SIZE = 9;
+
+/**
+ * Uma linha "Rótulo: valor" do início da lição (E03). O rótulo sai sempre em texto; um valor
+ * fora do Latin-1 sai como imagem ao lado dele (o rasterizador de `js/pdf/raster.js`), então
+ * a recuperação acha o rótulo sem valor e registra a perda.
+ */
+function drawExtraLine(esc, name, value) {
+  const style = { size: EXTRA_SIZE, color: COLOR.soft };
+  if (fitsLatin1(value) || !esc.rasterize) {
+    const block = esc.block(`${name}: ${value}`, style);
+    esc.ensureSpace(block.height);
+    block.draw(MARGIN, esc.y);
+    esc.y += block.height + 0.5;
+    return;
+  }
+  const head = esc.block(`${name}:`, style);
+  const body = esc.block(value, { ...style, width: CONTENT_WIDTH - head.width - 2 });
+  const height = Math.max(head.height, body.height);
+  esc.ensureSpace(height);
+  head.draw(MARGIN, esc.y);
+  body.draw(MARGIN + head.width + 2, esc.y);
+  esc.y += height + 0.5;
+}
+
+/** Campos preenchidos do tipo da lição e etiquetas (E03), logo depois da linha do idioma. */
+function drawLessonExtras(esc, session) {
+  for (const [name, value] of session.fieldLines) drawExtraLine(esc, name, value);
+  if (session.tagsLine) {
+    const { label: name, etiquetas: tags, separator } = session.tagsLine;
+    drawExtraLine(esc, name, tags.join(separator));
+  }
 }
 
 /**
@@ -485,7 +524,7 @@ export function generateNotebookDocument(
   const tocPages = paginateToc(
     esc,
     [
-      ...prepareToc(esc, content.sessoes, ref),
+      ...prepareToc(esc, content.sessoes),
       ...(content.notas ? prepareNotesToc(esc, content.notas) : []),
     ],
     tocTitleHeight
