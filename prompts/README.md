@@ -43,7 +43,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para
 
 ### Bloco B: Caderno e nova visão
 
-O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data pelo módulo da E01 e o módulo novo `js/study/lesson-review.js`. O ciclo 05 da E02 (11/12/2026) dividiu a E03 em duas partes (modelo e arquivos; telas), com os nomes atuais, e o ciclo seguinte vem depois da 2/2. Durante a E03 (1/2), o dono do projeto pôs a E10 (nome do Caderno e dos arquivos, Decisão 70) entre as duas partes, e a E08 (blocos de música) e a E09 (campos personalizados), da Decisão 69, depois da E05. Durante a E03 (2/2), o dono do projeto pediu a E11 (criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita, Decisão 71), logo depois do ciclo 05 da E03 e antes da E04, porque o foco do app agora é o Caderno.
+O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data pelo módulo da E01 e o módulo novo `js/study/lesson-review.js`. O ciclo 05 da E02 (11/12/2026) dividiu a E03 em duas partes (modelo e arquivos; telas), com os nomes atuais, e o ciclo seguinte vem depois da 2/2. Durante a E03 (1/2), o dono do projeto pôs a E10 (nome do Caderno e dos arquivos, Decisão 70) entre as duas partes, e a E08 (blocos de música) e a E09 (campos personalizados), da Decisão 69, depois da E05. Durante a E03 (2/2), o dono do projeto pediu a E11 (criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita, Decisão 71), logo depois do ciclo 05 da E03 e antes da E04, porque o foco do app agora é o Caderno. O ciclo 05 da E03 (12/12/2026) manteve a ordem, conferiu a E11 com o código e registrou a revisão dos Prompts 34 a 36, cuja reorganização fica para o ciclo antes do Bloco C (Decisão 72).
 
 - [x] [14 — Palavras repetidas entre lições do Caderno](feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)
 - [x] [19 — Verificar se há voz instalada para o idioma do material](feitos/19-verificar-se-ha-voz-instalada.md)
@@ -69,7 +69,7 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 
 ### Bloco C: idiomas e materiais
 
-Os Prompts 34 a 36 são revistos depois da E03.
+Os Prompts 34 a 36 foram revistos no ciclo 05 da E03 ([análise](planejamento/saidas/05-ciclo-e03-materiais-com-origem.md)) e são reorganizados no ciclo 05 antes deste bloco (Decisão 72); até lá, continuam como estão.
 
 - [ ] [27 — Dicionários de fonética (IPA) e consulta no navegador](27-dicionarios-de-fonetica-ipa-e-consulta-no.md)
 - [ ] [28 — Fonética no modo Palavras: opção, tela e formato](28-fonetica-no-modo-palavras-opcao-tela-e.md)
