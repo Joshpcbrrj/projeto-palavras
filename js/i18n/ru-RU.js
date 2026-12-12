@@ -1369,4 +1369,24 @@ export default {
     'При смене типа поля, которые новый тип не использует, остаются в файле.',
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Изменение типа, полей или меток не считается днём занятий.',
+  // Criar Caderno na tela inicial e lição escrita no app (E11).
+  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
+    'Создайте тетрадь любого типа и напишите здесь первый урок, не открывая материала.',
+  'Idioma padrão das lições': 'Язык уроков по умолчанию',
+  'Idioma da lição': 'Язык урока',
+  'Título da lição (opcional)': 'Название урока (необязательно)',
+  'Sem título, a lição usa a primeira linha.': 'Без названия урок использует первую строку.',
+  'Conteúdo da lição': 'Содержание урока',
+  'Um item por linha.': 'Один элемент в строке.',
+  'Escreva como quiser: as quebras de linha ficam.':
+    'Пишите как хотите: переносы строк сохраняются.',
+  'Nova lição': 'Новый урок',
+  'Nova lição · {titulo}': 'Новый урок · {titulo}',
+  'Lição acrescentada. Baixe o JSON para guardar.':
+    'Урок добавлен. Скачайте JSON, чтобы сохранить его.',
+  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
+    'Эта тетрадь сохраняется только когда вы скачиваете JSON. На сайте ничего не хранится.',
+  'Escreva o conteúdo da lição.': 'Напишите содержание урока.',
+  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
+    'Этот тип тетради не принимает уроки этого типа. Чтобы собрать уроки на другие темы, используйте смешанную тетрадь.',
 };

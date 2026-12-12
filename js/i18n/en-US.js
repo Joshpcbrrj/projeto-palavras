@@ -1375,4 +1375,22 @@ export default {
     'Changing the type keeps in the file the fields the new type does not use.',
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Changing the type, the fields or the tags does not count as a study day.',
+  // Criar Caderno na tela inicial e lição escrita no app (E11).
+  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
+    'Create a notebook of any type and write the first lesson here, without opening any material.',
+  'Idioma padrão das lições': 'Default language of the lessons',
+  'Idioma da lição': 'Lesson language',
+  'Título da lição (opcional)': 'Lesson title (optional)',
+  'Sem título, a lição usa a primeira linha.': 'Without a title, the lesson uses its first line.',
+  'Conteúdo da lição': 'Lesson content',
+  'Um item por linha.': 'One item per line.',
+  'Escreva como quiser: as quebras de linha ficam.': 'Write as you like: line breaks are kept.',
+  'Nova lição': 'New lesson',
+  'Nova lição · {titulo}': 'New lesson · {titulo}',
+  'Lição acrescentada. Baixe o JSON para guardar.': 'Lesson added. Download the JSON to keep it.',
+  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
+    'This notebook is only kept when you download the JSON. Nothing is stored on the site.',
+  'Escreva o conteúdo da lição.': 'Write the lesson content.',
+  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
+    'This notebook type does not accept lessons of this type. To gather lessons on other topics, use a Mixed notebook.',
 };

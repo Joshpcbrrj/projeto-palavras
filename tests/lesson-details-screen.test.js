@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Tipo, campos e etiquetas nos diálogos (E03 2/2): criar Caderno com o tipo e o modo de
  * revisão, acrescentar e editar lição com o tipo, os campos e as etiquetas, a troca de tipo
  * que guarda os campos e os textos nos 8 idiomas.
@@ -138,9 +138,8 @@ describe('criar Caderno', () => {
     const d = last();
     select(d, '#notebookType', 'musica');
     field(d, 'artista').value = 'Manu Chao';
-    select(d, '[data-lesson-type-select]', 'poema');
+    select(d, '[data-lesson-type-select]', 'anotacao');
     expect(field(d, 'artista')).toBeNull();
-    expect(field(d, 'autor')).not.toBeNull();
     select(d, '[data-lesson-type-select]', 'letra');
     expect(field(d, 'artista').value).toBe('Manu Chao');
   });
@@ -262,14 +261,27 @@ describe('editar lição', () => {
     expect(field(d, 'artista').value).toBe('The Beatles');
     expect(tags(d)).toEqual(['#violão', '#anos 60']);
     expect(d.textContent).toContain(LESSON_DETAILS_TEXTS.detailsHelp);
-    select(d, '[data-lesson-type-select]', 'poema');
+    select(d, '[data-lesson-type-select]', 'anotacao');
     d.querySelector('[data-save-edit]').click();
     const edited = await closed;
-    expect(edited.sessoes[0].tipo).toBe('poema');
+    expect(edited.sessoes[0].tipo).toBe('anotacao');
     expect(edited.sessoes[0].campos).toEqual(lesson.campos);
     expect(edited.versaoConteudo).toBe(notebook.versaoConteudo + 1);
     expect(edited.diasEstudo).toEqual(notebook.diasEstudo);
     expect(last().querySelector('[data-new-version]')).not.toBeNull();
+  });
+
+  test('lição de arquivo antigo fora da regra: o tipo dela aparece e fica (E11)', async () => {
+    const notebook = musicNotebook();
+    const poem = notebook.sessoes[2];
+    const closed = openEditLesson(notebook, poem.id, { hoje: () => LATER });
+    const d = last();
+    expect(d.querySelector('[data-lesson-type-select]').value).toBe('poema');
+    expect(typeOptions(d)).toEqual(['letra', 'anotacao', 'texto', 'poema']);
+    typeTag(d, 'drummond');
+    d.querySelector('[data-save-edit]').click();
+    const edited = await closed;
+    expect(edited.sessoes[2]).toMatchObject({ tipo: 'poema', etiquetas: ['drummond'] });
   });
 
   test('Palavras: só o tipo Palavras; sem mudança, a mensagem', () => {

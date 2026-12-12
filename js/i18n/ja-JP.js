@@ -1374,4 +1374,23 @@ export default {
     '種類を変えても、新しい種類で使わない項目はファイルに保存されたままです。',
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     '種類、項目、タグの変更は学習日に数えません。',
+  // Criar Caderno na tela inicial e lição escrita no app (E11).
+  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
+    '教材を開かずに、どの種類のノートでも作成し、ここで最初のレッスンを書きます。',
+  'Idioma padrão das lições': 'レッスンの既定の言語',
+  'Idioma da lição': 'レッスンの言語',
+  'Título da lição (opcional)': 'レッスンのタイトル（任意）',
+  'Sem título, a lição usa a primeira linha.': 'タイトルがない場合は、最初の行を使います。',
+  'Conteúdo da lição': 'レッスンの内容',
+  'Um item por linha.': '1行に1項目。',
+  'Escreva como quiser: as quebras de linha ficam.': '自由に書けます。改行はそのまま残ります。',
+  'Nova lição': '新しいレッスン',
+  'Nova lição · {titulo}': '新しいレッスン · {titulo}',
+  'Lição acrescentada. Baixe o JSON para guardar.':
+    'レッスンを追加しました。保存するには JSON をダウンロードしてください。',
+  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
+    'このノートは JSON をダウンロードしたときにだけ保存されます。サイトには何も保存されません。',
+  'Escreva o conteúdo da lição.': 'レッスンの内容を書いてください。',
+  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
+    'この種類のノートは、この種類のレッスンを受け付けません。ほかのテーマのレッスンをまとめるには、ミックスのノートを使ってください。',
 };

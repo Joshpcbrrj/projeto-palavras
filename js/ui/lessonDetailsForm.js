@@ -213,10 +213,19 @@ function tagsHtml(tags, suggestions) {
 }
 
 /**
+ * Tipos do seletor: os que o tipo do Caderno aceita e, na edição de uma lição de um arquivo
+ * de outra versão, fora da regra (E11), o tipo atual dela, para ele aparecer e ficar.
+ */
+function typeChoices(notebookType, mode, original) {
+  const options = lessonTypeOptions(notebookType, mode);
+  return original && !options.includes(original) ? [...options, original] : options;
+}
+
+/**
  * Seção "Lição": o tipo (só os compatíveis com o corpo, os sugeridos pelo tipo do Caderno
  * primeiro), os campos do tipo e as etiquetas.
  */
-function detailsHtml(state, { notebookType, mode, help }) {
+function detailsHtml(state, { notebookType, mode, help, original }) {
   const t = LESSON_DETAILS_TEXTS;
   const keys = typeFieldKeys(state.tipo);
   return html`<fieldset class="lesson-details" data-lesson-details>
@@ -224,7 +233,7 @@ function detailsHtml(state, { notebookType, mode, help }) {
     <label class="field">
       <span class="field__label">${t.tipoLicao}</span>
       <select class="input" data-lesson-type-select>
-        ${lessonTypeOptions(notebookType, mode).map(
+        ${typeChoices(notebookType, mode, original).map(
           (type) =>
             html`<option value="${type}" ${type === state.tipo ? html`selected` : ''}>
               ${lessonTypeName(type, 'pt-BR')}
@@ -278,7 +287,7 @@ function detailsHtml(state, { notebookType, mode, help }) {
  * acrescentada (lança `NotebookError` se ela for recusada).
  */
 export function lessonDetailsEditor(host, options) {
-  const context = { ...options };
+  const context = { ...options, original: options.details?.tipo };
   const suggestionsFor = (tags) => (context.notebook ? tagSuggestions(context.notebook, tags) : []);
   const state = {
     tipo: options.details?.tipo ?? defaultLessonType(options.notebookType, options.mode),

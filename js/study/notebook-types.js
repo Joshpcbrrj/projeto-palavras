@@ -8,14 +8,16 @@
  * - `campos` e `etiquetas` da lição: sem o campo, nenhum.
  *
  * O tipo muda os campos, os valores iniciais e a apresentação, nunca o fluxo de estudo
- * (princípio 3): o corpo da lição continua sendo um pacote de um dos três modos. "Misto" é
- * também calculado (`isMixed`): uma lição de tipo fora dos sugeridos pelo tipo do Caderno.
- * Nunca é gravado. O validador (`notebook.js`), a montagem do PDF e do EPUB, o card e a
+ * (princípio 3): o corpo da lição continua sendo um pacote de um dos três modos. O que cada
+ * tipo de Caderno aceita (`acceptedLessonTypes`, E11) vale em todas as telas e operações.
+ * "Misto" é também calculado (`isMixed`): uma lição de tipo que o Caderno não aceita, vinda de
+ * um arquivo de outra versão do app. Nunca é gravado. O validador (`notebook.js`), a montagem do PDF e do EPUB, o card e a
  * recuperação consultam este módulo. Funções puras, que aceitam o Caderno sem os campos.
  */
 
 import {
   LESSON_FIELDS,
+  LESSON_TYPES,
   LESSON_TYPE_CATALOG,
   NOTEBOOK_TYPES,
   NOTEBOOK_TYPE_CATALOG,
@@ -69,15 +71,45 @@ export const initialStudy = (type) => catalogEntry(type).estudar;
  */
 export const perLessonLanguage = (notebook) => notebookType(notebook) !== DEFAULT_NOTEBOOK_TYPE;
 
+/** Lições de estudo da língua, aceitas em todos os tipos (Decisão 71, regra B). */
+const LANGUAGE_STUDY_TYPES = Object.freeze([
+  LESSON_TYPES.WORDS,
+  LESSON_TYPES.SENTENCES,
+  LESSON_TYPES.TEXT,
+]);
+
 /**
- * Caderno misto calculado: alguma lição tem um tipo fora dos sugeridos pelo tipo do Caderno.
- * O tipo Misto nunca leva a marca, porque o próprio tipo já diz.
+ * Tipos de lição que um tipo de Caderno aceita (E11, Decisão 71, regra B), com os sugeridos
+ * primeiro: o Idiomas aceita só as lições de estudo da língua (Decisão 22); o Misto, todos os
+ * tipos (Decisão 69b); os outros, os sugeridos, a Anotação e as lições de estudo da língua.
+ * Uma regra só para criar, acrescentar, trocar o tipo da lição e trocar o tipo do Caderno. O
+ * validador não recusa: um arquivo de outra versão do app continua abrindo, com a marca
+ * " · Misto" (`isMixed`).
+ */
+export function acceptedLessonTypes(type) {
+  const suggested = suggestedLessonTypes(type);
+  const effective = NOTEBOOK_TYPE_CATALOG[type] ? type : DEFAULT_NOTEBOOK_TYPE;
+  if (effective === DEFAULT_NOTEBOOK_TYPE || effective === NOTEBOOK_TYPES.MIXED) return suggested;
+  return [...new Set([...suggested, LESSON_TYPES.NOTE, ...LANGUAGE_STUDY_TYPES])];
+}
+
+/** O tipo de Caderno aceita o tipo de lição (tipo fora do catálogo nunca é aceito). */
+export const acceptsLessonType = (notebookTypeKey, lessonTypeKey) =>
+  acceptedLessonTypes(notebookTypeKey).includes(lessonTypeKey);
+
+/** Lições do Caderno que um tipo de Caderno não aceita (a recusa de trocar o tipo). */
+export const refusedLessons = (notebook, type) =>
+  notebook.sessoes.filter((lesson) => !acceptsLessonType(type, lessonType(lesson)));
+
+/**
+ * Caderno misto calculado: alguma lição tem um tipo que o tipo do Caderno não aceita (vinda de
+ * um arquivo de outra versão do app, E11). O tipo Misto nunca leva a marca, porque o próprio
+ * tipo já diz.
  */
 export function isMixed(notebook) {
   const type = notebookType(notebook);
   if (type === NOTEBOOK_TYPES.MIXED) return false;
-  const suggested = new Set(suggestedLessonTypes(type));
-  return notebook.sessoes.some((lesson) => !suggested.has(lessonType(lesson)));
+  return refusedLessons(notebook, type).length > 0;
 }
 
 /** Nome de um tipo de Caderno no idioma da interface. */

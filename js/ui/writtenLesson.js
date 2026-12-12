@@ -1,0 +1,275 @@
+/**
+ * Lição escrita no app (etapa E11, Decisão 71): o diálogo "Criar Caderno" da tela inicial, sem
+ * material, e o diálogo "Nova lição" do card "Cadernos abertos".
+ *
+ * Só monta e liga (Decisão 68d): as regras ficam em `js/study/written-lesson.js` (a lição
+ * escrita e o Caderno criado) e em `js/study/notebook-types.js` (o que cada
+ * tipo de Caderno aceita). A seção "Lição" (tipo, campos e etiquetas) é a da E03 2/2
+ * (`lessonDetailsEditor`), sem o modo do corpo: todos os tipos que o Caderno aceita.
+ */
+
+import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_UI_LANGUAGE,
+  LANGUAGES,
+  TYPES,
+  languageVariants,
+} from '../config.js';
+import { html } from '../core/dom.js';
+import { settings } from '../services/settings.js';
+import { NotebookError } from '../study/notebook.js';
+import { notebookErrorMessage } from '../study/notebook-material.js';
+import { MAX_TITLE } from '../study/notebook-manage.js';
+import { lessonTypeMode, notebookType, perLessonLanguage } from '../study/notebook-types.js';
+import { createWrittenNotebook } from '../study/written-lesson.js';
+import { CREATE_NOTEBOOK_TEXTS } from './notebookActions.js';
+import {
+  bindNotebookOptions,
+  lessonDetailsEditor,
+  notebookOptionsHtml,
+  readNotebookOptions,
+} from './lessonDetailsForm.js';
+import { openDialog } from './dialog.js';
+import { toast } from './toast.js';
+
+/** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
+export const WRITTEN_LESSON_TEXTS = Object.freeze({
+  homeButton: '📓 Criar Caderno',
+  homeHelp:
+    'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.',
+  idiomaPadrao: 'Idioma padrão das lições',
+  idiomaLicao: 'Idioma da lição',
+  tituloLicao: 'Título da lição (opcional)',
+  tituloAjuda: 'Sem título, a lição usa a primeira linha.',
+  conteudo: 'Conteúdo da lição',
+  umPorLinha: 'Um item por linha.',
+  textoLivre: 'Escreva como quiser: as quebras de linha ficam.',
+  novaLicao: '➕ Nova lição',
+  novaLicaoTitulo: 'Nova lição',
+  novaLicaoRotulo: 'Nova lição · {titulo}',
+  licaoAcrescentada: 'Lição acrescentada. Baixe o JSON para guardar.',
+  guardar: 'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.',
+});
+
+const uiLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
+
+/** Idioma inicial: o de estudo escolhido nas telas (ou o padrão do app). */
+const studyLanguage = () => {
+  const language = settings.get('idiomaOrigem');
+  return LANGUAGES[language] ? language : DEFAULT_LANGUAGE;
+};
+
+/** Seletor do idioma, com as variantes dadas (todas, no Caderno sem idioma-base fixo). */
+function languageSelectHtml(codes, value, labels) {
+  return html`<div class="field">
+    <label class="field__label" for="writtenLanguage">${labels}</label>
+    <select id="writtenLanguage" class="input">
+      ${codes.map(
+        (code) =>
+          html`<option value="${code}" ${code === value ? html`selected` : ''}>
+            ${LANGUAGES[code].flag} ${LANGUAGES[code].nome}
+          </option>`
+      )}
+    </select>
+  </div>`;
+}
+
+/** Título, conteúdo e a seção "Lição" (tipo, campos e etiquetas) da lição escrita. */
+function writtenLessonHtml() {
+  const t = WRITTEN_LESSON_TEXTS;
+  return html`<div data-lesson-details-host></div>
+    <label class="field">
+      <span class="field__label">${t.tituloLicao}</span>
+      <input
+        class="input"
+        id="writtenLessonTitle"
+        maxlength="${MAX_TITLE}"
+        aria-describedby="writtenLessonTitleHelp"
+        data-i18n-ignore
+      />
+      <span class="field__help" id="writtenLessonTitleHelp">${t.tituloAjuda}</span>
+    </label>
+    <label class="field">
+      <span class="field__label">${t.conteudo}</span>
+      <textarea
+        class="input textarea"
+        id="writtenLessonText"
+        rows="8"
+        aria-describedby="writtenLessonTextHelp"
+        data-i18n-ignore
+      ></textarea>
+      <span class="field__help" id="writtenLessonTextHelp">
+        <span data-items-help>${t.umPorLinha}</span>
+        <span data-text-help hidden>${t.textoLivre}</span>
+      </span>
+    </label>`;
+}
+
+/**
+ * Liga a lição escrita: a seção "Lição" pelo tipo do Caderno e a ajuda do conteúdo pelo modo
+ * do tipo escolhido (um item por linha ou texto livre).
+ * @returns {{read: () => object, setNotebookType: (type: string) => void}}
+ */
+function bindWrittenLesson(dialog, { notebookType: type, notebook }) {
+  const host = dialog.querySelector('[data-lesson-details-host]');
+  const details = lessonDetailsEditor(host, { notebookType: type, notebook });
+  const syncHelp = () => {
+    const chosen = host.querySelector('[data-lesson-type-select]').value;
+    const isText = lessonTypeMode(chosen) === TYPES.TEXT;
+    dialog.querySelector('[data-items-help]').hidden = isText;
+    dialog.querySelector('[data-text-help]').hidden = !isText;
+  };
+  host.addEventListener('change', (e) => {
+    if (e.target.matches('[data-lesson-type-select]')) syncHelp();
+  });
+  syncHelp();
+  return {
+    read: () => ({
+      ...details.read(),
+      titulo: dialog.querySelector('#writtenLessonTitle').value,
+      texto: dialog.querySelector('#writtenLessonText').value,
+    }),
+    setNotebookType(next) {
+      details.setNotebookType(next);
+      syncHelp();
+    },
+  };
+}
+
+/** Mostra a recusa no diálogo e num aviso, no idioma da interface. */
+function showError(dialog, error, selector = '[data-notebook-status]') {
+  if (!(error instanceof NotebookError)) console.error(error);
+  const message = notebookErrorMessage(error, uiLanguage());
+  dialog.querySelector(selector).textContent = message;
+  toast.erro(message);
+}
+
+/**
+ * Diálogo "Criar Caderno" da tela inicial (Decisão 71d): o tipo do Caderno e o modo de revisão,
+ * o título, o criador, o idioma (o idioma-base em Idiomas; o padrão das lições nos outros
+ * tipos) e a primeira lição, escrita ali. Sem mexer nas opções, o Caderno de Idiomas com a
+ * escada, como o criado a partir de um material.
+ * @param {{hoje?: () => Date}} [options]
+ * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
+ */
+export function openCreateWrittenNotebook({ hoje: today = () => new Date() } = {}) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  const w = WRITTEN_LESSON_TEXTS;
+  let created = null;
+  const { closed } = openDialog({
+    wide: true,
+    titulo: t.createTitle,
+    body: html`${notebookOptionsHtml()}
+      <label class="field">
+        <span class="field__label">${t.notebookTitle}</span>
+        <input class="input" id="notebookTitle" maxlength="${MAX_TITLE}" data-i18n-ignore />
+      </label>
+      <label class="field">
+        <span class="field__label">${t.criador}</span>
+        <input class="input" id="notebookCreator" maxlength="${MAX_TITLE}" data-i18n-ignore />
+      </label>
+      ${languageSelectHtml(
+        Object.keys(LANGUAGES),
+        studyLanguage(),
+        html`<span data-language-base>${t.idiomaCaderno}</span
+          ><span data-language-default hidden>${w.idiomaPadrao}</span>`
+      )}
+      <p class="field__help" data-fixed-language>${t.fixedLanguage}</p>
+      ${writtenLessonHtml()}
+      <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
+        <button type="button" class="btn btn--primary" data-create-notebook>
+          ${t.confirmCreate}
+        </button>
+      </div>`,
+    bind(dialog, close) {
+      const lesson = bindWrittenLesson(dialog, {});
+      const syncLanguage = (type) => {
+        const perLesson = perLessonLanguage({ tipo: type });
+        dialog.querySelector('[data-language-base]').hidden = perLesson;
+        dialog.querySelector('[data-language-default]').hidden = !perLesson;
+        dialog.querySelector('[data-fixed-language]').hidden = perLesson;
+      };
+      bindNotebookOptions(dialog, (type) => {
+        lesson.setNotebookType(type);
+        syncLanguage(type);
+      });
+      dialog.querySelector('[data-create-notebook]').addEventListener('click', () => {
+        const moment = today();
+        try {
+          created = createWrittenNotebook(
+            {
+              titulo: dialog.querySelector('#notebookTitle').value,
+              criador: dialog.querySelector('#notebookCreator').value,
+              idioma: dialog.querySelector('#writtenLanguage').value,
+              ...readNotebookOptions(dialog),
+              licao: lesson.read(),
+            },
+            { hoje: moment }
+          );
+        } catch (error) {
+          showError(dialog, error);
+          return;
+        }
+        close();
+        toast.sucesso(t.created);
+      });
+    },
+  });
+  return closed.then(() => created);
+}
+
+/**
+ * Idiomas da lição nova: no Caderno de Idiomas, só as variantes do idioma-base (Decisão 22);
+ * nos outros tipos, todos (Decisão 64). O inicial é o da última lição.
+ */
+function lessonLanguages(notebook) {
+  const codes = perLessonLanguage(notebook)
+    ? Object.keys(LANGUAGES)
+    : languageVariants(notebook.idioma);
+  const lastLanguage = notebook.sessoes.at(-1)?.conteudo.idioma;
+  return { codes, value: codes.includes(lastLanguage) ? lastLanguage : codes[0] };
+}
+
+/**
+ * Diálogo "Nova lição" do card (E11): a lição escrita no app, com os tipos que o Caderno aceita.
+ * @param {object} notebook o Caderno aberto
+ * @param {{add: (lesson: object) => void}} options `add` aplica a lição e lança o erro da
+ *   operação (`NotebookError`) para o diálogo mostrar
+ * @returns {Promise<boolean>} a lição foi acrescentada
+ */
+export function openNewLesson(notebook, { add }) {
+  const t = CREATE_NOTEBOOK_TEXTS;
+  const w = WRITTEN_LESSON_TEXTS;
+  const { codes, value } = lessonLanguages(notebook);
+  let done = false;
+  const { closed } = openDialog({
+    wide: true,
+    titulo: w.novaLicaoTitulo,
+    body: html`<p class="field__help" data-i18n-ignore><strong>${notebook.titulo}</strong></p>
+      ${languageSelectHtml(codes, value, w.idiomaLicao)} ${writtenLessonHtml()}
+      <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
+        <button type="button" class="btn btn--primary" data-add-written-lesson>
+          ${t.confirmAppend}
+        </button>
+      </div>`,
+    bind(dialog, close) {
+      const lesson = bindWrittenLesson(dialog, { notebookType: notebookType(notebook), notebook });
+      dialog.querySelector('[data-add-written-lesson]').addEventListener('click', () => {
+        try {
+          add({ ...lesson.read(), idioma: dialog.querySelector('#writtenLanguage').value });
+        } catch (error) {
+          showError(dialog, error);
+          return;
+        }
+        done = true;
+        close();
+        toast.sucesso(w.licaoAcrescentada);
+      });
+    },
+  });
+  return closed.then(() => done);
+}

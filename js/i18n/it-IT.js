@@ -1385,4 +1385,23 @@ export default {
     'Cambiare il tipo conserva nel file i campi che il nuovo tipo non usa.',
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Cambiare il tipo, i campi o le etichette non conta come giorno di studio.',
+  // Criar Caderno na tela inicial e lição escrita no app (E11).
+  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
+    'Crea un quaderno di qualsiasi tipo e scrivi qui la prima lezione, senza aprire un materiale.',
+  'Idioma padrão das lições': 'Lingua predefinita delle lezioni',
+  'Idioma da lição': 'Lingua della lezione',
+  'Título da lição (opcional)': 'Titolo della lezione (facoltativo)',
+  'Sem título, a lição usa a primeira linha.': 'Senza titolo, la lezione usa la prima riga.',
+  'Conteúdo da lição': 'Contenuto della lezione',
+  'Um item por linha.': 'Un elemento per riga.',
+  'Escreva como quiser: as quebras de linha ficam.': 'Scrivi come vuoi: gli a capo restano.',
+  'Nova lição': 'Nuova lezione',
+  'Nova lição · {titulo}': 'Nuova lezione · {titulo}',
+  'Lição acrescentada. Baixe o JSON para guardar.':
+    'Lezione aggiunta. Scarica il JSON per conservarla.',
+  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
+    'Questo quaderno viene conservato solo quando scarichi il JSON. Nulla viene salvato sul sito.',
+  'Escreva o conteúdo da lição.': 'Scrivi il contenuto della lezione.',
+  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
+    'Questo tipo di quaderno non accetta lezioni di questo tipo. Per riunire lezioni di altri temi, usa un quaderno Misto.',
 };

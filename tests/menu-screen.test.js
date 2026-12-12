@@ -1,5 +1,5 @@
 import { mountScreen } from './helpers/screens.js';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { FORMAT_AREAS, MenuScreen } from '../js/screens/MenuScreen.js';
 
 let root;
@@ -41,6 +41,33 @@ describe('entrada do aplicativo', () => {
       ['🗂️ Gerenciar Caderno (EPUB)', '#/gerenciar-epub'],
     ]);
     expect(FORMAT_AREAS).toHaveLength(2);
+  });
+
+  test('"Criar Caderno" (E11): cria pela tela inicial e abre o Caderno no card', async () => {
+    const created = { id: 'novo' };
+    const create = vi.fn(async () => created);
+    const open = vi.fn();
+    const go = vi.fn();
+    mountScreen(new MenuScreen({ create, open, navigate: go }), root);
+    const button = root.querySelector('#btnCreateNotebookHome');
+    expect(button.textContent).toContain('📓 Criar Caderno');
+    expect(button.getAttribute('aria-describedby')).toBe('createNotebookHelp');
+    expect(button.closest('.menu__formats')).toBeNull();
+    button.click();
+    await vi.waitFor(() => expect(go).toHaveBeenCalledWith('revisar?area=cadernos'));
+    expect(open).toHaveBeenCalledWith(created);
+  });
+
+  test('"Criar Caderno" cancelado: fica na tela inicial', async () => {
+    const create = vi.fn(async () => null);
+    const open = vi.fn();
+    const go = vi.fn();
+    mountScreen(new MenuScreen({ create, open, navigate: go }), root);
+    root.querySelector('#btnCreateNotebookHome').click();
+    await vi.waitFor(() => expect(create).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(open).not.toHaveBeenCalled();
+    expect(go).not.toHaveBeenCalled();
   });
 
   test('os modos de estudo e o progresso em JSON ficam fora das duas áreas', () => {

@@ -1389,4 +1389,24 @@ export default {
     'Cambiar el tipo guarda en el archivo los campos que el tipo nuevo no usa.',
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Cambiar el tipo, los campos o las etiquetas no cuenta como día de estudio.',
+  // Criar Caderno na tela inicial e lição escrita no app (E11).
+  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
+    'Crea un cuaderno de cualquier tipo y escribe aquí la primera lección, sin abrir un material.',
+  'Idioma padrão das lições': 'Idioma predeterminado de las lecciones',
+  'Idioma da lição': 'Idioma de la lección',
+  'Título da lição (opcional)': 'Título de la lección (opcional)',
+  'Sem título, a lição usa a primeira linha.': 'Sin título, la lección usa la primera línea.',
+  'Conteúdo da lição': 'Contenido de la lección',
+  'Um item por linha.': 'Un elemento por línea.',
+  'Escreva como quiser: as quebras de linha ficam.':
+    'Escribe como quieras: los saltos de línea se mantienen.',
+  'Nova lição': 'Nueva lección',
+  'Nova lição · {titulo}': 'Nueva lección · {titulo}',
+  'Lição acrescentada. Baixe o JSON para guardar.':
+    'Lección añadida. Descarga el JSON para guardarla.',
+  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
+    'Este cuaderno solo se guarda cuando descargas el JSON. No se guarda nada en el sitio.',
+  'Escreva o conteúdo da lição.': 'Escribe el contenido de la lección.',
+  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
+    'Este tipo de cuaderno no acepta lecciones de este tipo. Para reunir lecciones de otros temas, usa un cuaderno Mixto.',
 };

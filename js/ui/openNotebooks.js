@@ -49,9 +49,13 @@ import { isKeepsake } from '../study/review-mode.js';
 import {
   compareVersions,
   emptyOpenNotebooksState,
+  appendOpenLesson,
+  applyOpenEdit,
   markDownloaded,
   rebuiltJsonName,
+  registerCreatedNotebook,
   registerOpenNotebook,
+  showsEditedBadge,
   openNotebookSummary,
   downloadVersion,
 } from '../study/open-notebooks.js';
@@ -60,6 +64,7 @@ import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { EDIT_LESSON_TEXTS, openEditLesson } from './notebookEdit.js';
 import { notesButtonHtml, openNotesPanel } from './notebookNotes.js';
 import { openRenameNotebook } from './notebookRename.js';
+import { WRITTEN_LESSON_TEXTS, openNewLesson } from './writtenLesson.js';
 import { applyOpenNotes } from '../study/notebook-notes.js';
 import { reviewBadge } from './components.js';
 import { confirmDialog } from './dialog.js';
@@ -390,8 +395,7 @@ function notebookHtml(openEntry, index, today) {
             : ''
         }
         ${
-          openEntry.edited ||
-          ((openEntry.notesChanged || openEntry.renamed) && openEntry.pendingDownload)
+          showsEditedBadge(openEntry)
             ? html`<span class="badge badge--notice" data-edited-badge
                 >${EDIT_LESSON_TEXTS.seloEditado}</span
               >`
@@ -432,9 +436,24 @@ function notebookHtml(openEntry, index, today) {
         >
           ✏️ ${RENAME_TEXTS.botao}
         </button>
+        <button
+          type="button"
+          class="btn btn--secondary btn--small"
+          data-new-lesson="${index}"
+          aria-label="${WRITTEN_LESSON_TEXTS.novaLicaoRotulo.replace('{titulo}', () => notebook.titulo)}"
+        >
+          ${WRITTEN_LESSON_TEXTS.novaLicao}
+        </button>
       </div>
+      ${
+        openEntry.created
+          ? html`<p class="notebook-notice" data-created-notice role="note">
+              ${WRITTEN_LESSON_TEXTS.guardar}
+            </p>`
+          : ''
+      }
       ${reviewActionsHtml(openEntry, index, today)}
-      <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed ? html`open` : ''}>
+      <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed || openEntry.lessonAdded ? html`open` : ''}>
         <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${summary.licoes})</summary>
         <div data-notebook-list="${index}">
           ${lessonListHtml(notebook, undefined, listOptions(index))}
@@ -657,6 +676,34 @@ async function renameOpenNotebook(index, onChange) {
 }
 
 /**
+ * "Nova lição" (E11): a lição escrita no app entra no fim do Caderno da lista, com o dia de
+ * estudo e a versão nova no próximo download. A lista de lições abre, e o foco volta para o
+ * botão redesenhado.
+ */
+async function newOpenLesson(index, onChange) {
+  const { id } = state.notebooks[index];
+  const added = await openNewLesson(state.notebooks[index].caderno, {
+    add: (lesson) => {
+      state = {
+        ...state,
+        notebooks: state.notebooks.map((c) => (c.id === id ? appendOpenLesson(c, lesson) : c)),
+      };
+    },
+  });
+  if (added) onChange();
+  const position = state.notebooks.findIndex((c) => c.id === id);
+  document.querySelector(`[data-new-lesson="${position}"]`)?.focus();
+}
+
+/**
+ * Abre o Caderno criado na tela inicial no card (E11, Decisão 71d): o JSON ainda não baixado,
+ * com o aviso de que ele só fica guardado no download. Nada é guardado no navegador.
+ */
+export function openCreatedNotebook(notebook) {
+  state = registerCreatedNotebook(state, notebook);
+}
+
+/**
  * Trata um clique do card. Devolve `true` quando o botão é do card.
  * @param {HTMLButtonElement} button
  * @param {() => void} onChange redesenha a tela depois de mudar os Cadernos abertos
@@ -684,6 +731,7 @@ export function notebookClick(button, onChange) {
       entry?.querySelector('[data-reviewed-badge]')?.remove();
       // Renomeado ou com as notas mudadas (sem lição editada): o selo sai com o download.
       if (!openEntry.edited) entry?.querySelector('[data-edited-badge]')?.remove();
+      entry?.querySelector('[data-created-notice]')?.remove();
     });
     return true;
   }
@@ -707,7 +755,7 @@ export function notebookClick(button, onChange) {
         state = {
           ...state,
           notebooks: state.notebooks.map((c, i) =>
-            i === index ? { ...openEntry, caderno: notebook, edited: true } : c
+            i === index ? applyOpenEdit(openEntry, notebook) : c
           ),
         };
         onChange();
@@ -717,6 +765,10 @@ export function notebookClick(button, onChange) {
   }
   if (button.dataset.notebookNotes !== undefined) {
     openNotes(Number(button.dataset.notebookNotes), onChange);
+    return true;
+  }
+  if (button.dataset.newLesson !== undefined) {
+    newOpenLesson(Number(button.dataset.newLesson), onChange);
     return true;
   }
   if (button.dataset.renameNotebook !== undefined) {

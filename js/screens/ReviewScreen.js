@@ -106,7 +106,11 @@ export class ReviewScreen {
   showArea(area) {
     const r = this.root;
     const epub = area === REVIEW_AREAS.EPUB || area === REVIEW_AREAS.NOTEBOOKS_EPUB;
-    const notebooks = area === REVIEW_AREAS.NOTEBOOKS_PDF || area === REVIEW_AREAS.NOTEBOOKS_EPUB;
+    const notebooks = [
+      REVIEW_AREAS.NOTEBOOKS,
+      REVIEW_AREAS.NOTEBOOKS_PDF,
+      REVIEW_AREAS.NOTEBOOKS_EPUB,
+    ].includes(area);
     if (!epub && !notebooks && area !== REVIEW_AREAS.PDF) return;
     let target = notebooks ? $('#openNotebooksCard', r) : null;
     if (!target) {
