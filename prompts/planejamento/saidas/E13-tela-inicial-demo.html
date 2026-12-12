@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demo — nova tela inicial</title>
+    <style>
+      :root {
+        --fundo: #0b1120; --superficie: #131c2e; --superficie-2: #18233a;
+        --borda: #2a3a55; --texto: #e5e9f0; --texto-2: #94a3b8;
+        --primaria: #7c3aed; --primaria-texto: #c4b5fd;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--fundo); color: var(--texto);
+        font-family: "Segoe UI", system-ui, sans-serif; width: 1088px; }
+      header { display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 22px; border-bottom: 1px solid var(--borda); background: #111a2c; }
+      .brand { display: flex; gap: 12px; align-items: center; }
+      .logo { width: 48px; height: 48px; border-radius: 12px; background: #4f46e5;
+        display: grid; place-items: center; font-size: 24px; }
+      .brand b { font-size: 20px; display: block; }
+      .brand small { color: var(--texto-2); }
+      .tools { display: flex; gap: 8px; }
+      .tools span { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 14px;
+        background: var(--superficie); font-weight: 600; }
+      main { padding: 24px 22px 32px; }
+      .eyebrow { letter-spacing: .08em; font-size: 13px; color: var(--texto-2); font-weight: 700; }
+      h1 { font-size: 34px; margin: 8px 0 4px; }
+      .lead { color: var(--texto-2); margin: 0 0 22px; }
+      h2 { font-size: 13px; letter-spacing: .08em; color: var(--texto-2); text-transform: uppercase;
+        margin: 26px 0 10px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .main-card { border: 1px solid var(--borda); border-radius: 16px; padding: 22px;
+        background: linear-gradient(160deg, var(--superficie-2), var(--superficie));
+        border-left: 4px solid var(--c); min-height: 150px; }
+      .main-card .ic { width: 54px; height: 54px; border-radius: 14px; background: var(--c);
+        display: grid; place-items: center; font-size: 26px; margin-bottom: 14px; }
+      .main-card b { font-size: 20px; display: block; margin-bottom: 4px; }
+      .main-card p { margin: 0; color: var(--texto-2); font-size: 14.5px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+      .panel { border: 1px solid var(--borda); border-radius: 16px; padding: 16px 20px;
+        background: var(--superficie); }
+      .panel .t { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--texto-2);
+        margin-bottom: 8px; }
+      .link { display: block; color: var(--primaria-texto); font-weight: 600; padding: 7px 0; }
+      .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+      .chip { border: 1px solid var(--borda); background: var(--superficie); border-radius: 999px;
+        padding: 9px 16px; font-weight: 600; font-size: 14.5px; }
+      .chip small { color: var(--texto-2); font-weight: 400; }
+      .files { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .file { border: 1px solid var(--borda); border-radius: 12px; padding: 10px; text-align: center;
+        background: var(--superficie-2); font-weight: 700; }
+      .file small { display: block; color: var(--texto-2); font-weight: 400; font-size: 12px; }
+      .foot { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--borda);
+        color: var(--texto-2); font-size: 14px; display: flex; justify-content: space-between; }
+      .cal { margin-top: 14px; display: flex; align-items: center; gap: 16px; border: 1px solid var(--borda);
+        border-radius: 16px; padding: 14px 20px; background: var(--superficie); }
+      .cal-ic { font-size: 26px; }
+      .cal-txt { flex: 1; } .cal-txt b { display: block; font-size: 16px; }
+      .cal-txt span { color: var(--texto-2); font-size: 14px; }
+      .cal-txt strong { color: var(--texto); }
+      .cal-days { display: flex; gap: 6px; }
+      .d { width: 46px; text-align: center; border: 1px solid var(--borda); border-radius: 10px;
+        padding: 4px 0; font-size: 12px; color: var(--texto-2); background: var(--superficie-2); }
+      .d i { display: block; font-style: normal; font-weight: 700; font-size: 16px; color: var(--texto); }
+      .d.hoje { border-color: var(--primaria); outline: 2px solid var(--primaria); }
+      .cal .link { padding: 0; white-space: nowrap; }
+      .manual { display: flex; align-items: center; gap: 10px; padding: 8px 22px;
+        background: #16213a; border-bottom: 1px solid var(--borda); font-size: 14px; }
+      .manual b { margin-right: 4px; }
+      .manual span.sub { color: var(--texto-2); flex: 1; }
+      .mbtn { border: 1px solid var(--primaria); color: var(--primaria-texto); border-radius: 8px;
+        padding: 5px 12px; font-weight: 600; }
+      .mbtn.main { background: var(--primaria); color: #fff; }
+      .hint { color: var(--texto-2); font-size: 13px; margin-top: 10px; }
+      .note { position: absolute; background: #facc15; color: #111; font: 600 12px/1.3 system-ui;
+        padding: 4px 8px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="logo">📓</div>
+        <div><b>SkillHNotes</b><small>Seus cadernos. Seu ritmo.</small></div>
+      </div>
+      <div class="tools"><span>文 PT ▾</span><span>☀</span></div>
+    </header>
+    <div class="manual">
+      <span>📘</span><b>Manual do app</b
+      ><span class="sub">Tutorial com imagens, passo a passo</span>
+      <span class="mbtn main">Ver na tela</span><span class="mbtn">⬇ PDF</span
+      ><span class="mbtn">⬇ EPUB</span>
+    </div>
+    <main>
+      <div class="eyebrow">SEU CONTEÚDO. SEU RITMO. SEUS CADERNOS.</div>
+      <h1>O que você quer fazer hoje?</h1>
+      <p class="lead">Guarde, organize e revise o que você aprende, em cadernos que são seus.</p>
+
+      <div class="grid3">
+        <div class="main-card" style="--c:#7c3aed">
+          <div class="ic">✚</div>
+          <b>Criar caderno</b>
+          <p>Comece um caderno novo: idiomas, música, culinária, misto…</p>
+        </div>
+        <div class="main-card" style="--c:#0ea5e9">
+          <div class="ic">📂</div>
+          <b>Abrir caderno</b>
+          <p>Abra um caderno (PDF ou EPUB) para estudar ou revisar.</p>
+        </div>
+        <div class="main-card" style="--c:#f59e0b">
+          <div class="ic">✎</div>
+          <b>Editar caderno</b>
+          <p>Mude nome, tipo, ordem das lições e o modo de revisão.</p>
+        </div>
+      </div>
+
+      <div class="cal">
+        <span class="cal-ic">📅</span>
+        <div class="cal-txt">
+          <b>Calendário de revisões</b>
+          <span>Hoje: <strong>3 lições</strong> (1 atrasada) · Amanhã: 2 · Próximos 7 dias: 9</span>
+        </div>
+        <div class="cal-days">
+          <span class="d hoje">Hoje<i>3</i></span
+          ><span class="d">Dom<i>2</i></span
+          ><span class="d">Seg<i>0</i></span> <span class="d">Ter<i>4</i></span
+          ><span class="d">Qua<i>1</i></span
+          ><span class="d">Qui<i>0</i></span
+          ><span class="d">Sex<i>2</i></span>
+        </div>
+        <span class="link">Abrir calendário →</span>
+      </div>
+
+      <h2>Lições e arquivos</h2>
+      <div class="grid2">
+        <div class="panel">
+          <div class="t">LIÇÕES</div>
+          <span class="link">✚ Criar lição →</span>
+          <span class="link">✎ Editar lição →</span>
+          <span class="link">💾 Abrir progresso salvo (JSON) →</span>
+        </div>
+        <div class="panel">
+          <div class="t">ABRIR ARQUIVO</div>
+          <div class="files">
+            <div class="file">PDF<small>caderno ou texto</small></div>
+            <div class="file">EPUB<small>caderno ou livro</small></div>
+            <div class="file">SRT<small>legendas</small></div>
+            <div class="file">TXT<small>texto puro</small></div>
+          </div>
+          <div class="hint">
+            Abre no visualizador: escolha o trecho para estudar ou para uma lição (cifra, receita,
+            poema…). Também MD e VTT.
+          </div>
+        </div>
+      </div>
+
+      <h2>Atalhos rápidos</h2>
+      <div class="chips">
+        <span class="chip">🗣 Lição de idiomas <small>textos · frases · palavras</small></span>
+        <span class="chip">🎸 Lição de música <small>cifra · partitura · tablatura</small></span>
+        <span class="chip">🍳 Receita</span>
+        <span class="chip">📝 Nota livre</span>
+        <span class="chip">＋ mais tipos…</span>
+      </div>
+
+      <div class="foot">
+        <span>💜 Apoie o projeto (Pix · Bitcoin · outras)</span><span>Sobre · Ajuda</span>
+      </div>
+    </main>
+  </body>
+</html>
