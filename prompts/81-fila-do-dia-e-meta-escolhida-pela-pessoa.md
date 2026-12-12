@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A fila do dia só traz lições marcadas como "Estudar esta lição", de Cadernos com modo de revisão (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 74 (12/12/2026):** O calendário de revisões dos Cadernos abertos chega antes, na [E14](E14-calendario-de-revisoes.md), com o módulo puro das lições de cada dia. A fila do dia usa esse módulo e acrescenta o tempo estimado, a ordem, o limite e a meta, sem refazer o calendário.
+
 ```txt
 Escopo: (1) fila do dia: as revisões de hoje e as atrasadas de todos os Cadernos abertos numa lista só, com tempo estimado, na ordem e no limite que a pessoa escolher; (2) meta escolhida pela pessoa: lições ou minutos por dia, opcional, nas preferências do Caderno. Fica fora: notificações, pontos, rankings e guardar algo no navegador.
 

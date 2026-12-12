@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demo — visualizador de arquivos</title>
+    <style>
+      :root { --fundo:#0b1120; --superficie:#131c2e; --superficie-2:#18233a; --borda:#2a3a55;
+        --texto:#e5e9f0; --texto-2:#94a3b8; --primaria:#7c3aed; --primaria-texto:#c4b5fd; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--fundo); color:var(--texto); font-family:"Segoe UI",system-ui,sans-serif; width:1088px; }
+      header { display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--borda); background:#111a2c; }
+      header .back { color:var(--primaria-texto); font-weight:600; }
+      header h1 { font-size:20px; margin:0; flex:1; }
+      header small { color:var(--texto-2); font-weight:400; font-size:14px; margin-left:8px; }
+      .tabs { display:flex; gap:6px; }
+      .tab { border:1px solid var(--borda); border-radius:8px; padding:6px 12px; font-size:14px; color:var(--texto-2); }
+      .tab.on { border-color:var(--primaria); color:var(--texto); background:var(--superficie-2); }
+      .wrap { display:grid; grid-template-columns: 230px 1fr 300px; gap:14px; padding:16px 22px 26px; }
+      .box { border:1px solid var(--borda); border-radius:14px; background:var(--superficie); padding:14px; }
+      .t { font-size:12px; letter-spacing:.08em; color:var(--texto-2); font-weight:700; margin-bottom:10px; }
+      .part { display:flex; gap:8px; padding:7px 6px; border-radius:8px; font-size:14px; }
+      .part.on { background:var(--superficie-2); }
+      .part small { color:var(--texto-2); display:block; }
+      .ck { width:16px; height:16px; border:2px solid var(--borda); border-radius:4px; margin-top:2px; flex:none; }
+      .ck.on { background:var(--primaria); border-color:var(--primaria); }
+      .page { background:#f8f5ee; color:#1f2937; border-radius:8px; padding:26px 34px; font-family: Georgia, serif; line-height:1.6; min-height:430px; }
+      .page h3 { margin:0 0 10px; font-size:20px; }
+      .chord { color:#7c3aed; font-family: Consolas, monospace; font-weight:700; white-space:pre; display:block; }
+      .lyric { white-space:pre; display:block; font-family: Consolas, monospace; }
+      .sel { background: rgba(124,58,237,.22); outline:2px solid #7c3aed; border-radius:4px; padding:4px 6px; margin:0 -6px; }
+      .count { color:var(--texto-2); font-size:13px; margin:6px 0 12px; }
+      .use { display:block; border:1px solid var(--borda); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:var(--superficie-2); font-weight:600; font-size:14px; }
+      .use small { display:block; color:var(--texto-2); font-weight:400; font-size:12.5px; }
+      .use.main { background:var(--primaria); border-color:var(--primaria); color:#fff; }
+      .use.main small { color:#e9e3ff; }
+      .pager { display:flex; justify-content:space-between; color:var(--texto-2); font-size:13px; margin-top:10px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="back">← Início</span>
+      <h1>Visualizador <small>violao-iniciante.pdf · 24 páginas</small></h1>
+      <div class="tabs"><span class="tab on">Páginas</span><span class="tab">Texto</span></div>
+    </header>
+    <div class="wrap">
+      <div class="box">
+        <div class="t">PARTES</div>
+        <div class="part">
+          <span class="ck"></span
+          ><span>Cap. 1 — Acordes básicos<small>p. 1–6 · 820 palavras</small></span>
+        </div>
+        <div class="part on">
+          <span class="ck on"></span
+          ><span>Cap. 2 — Canção da Manhã<small>p. 7–9 · 310 palavras</small></span>
+        </div>
+        <div class="part">
+          <span class="ck"></span
+          ><span>Cap. 3 — Ritmos<small>p. 10–15 · 1.140 palavras</small></span>
+        </div>
+        <div class="part">
+          <span class="ck"></span
+          ><span>Cap. 4 — Tablaturas<small>p. 16–24 · 990 palavras</small></span>
+        </div>
+        <div class="pager"><span>Selecionar tudo</span><span>Intervalo…</span></div>
+      </div>
+      <div class="box">
+        <div class="t">PÁGINA 7 DE 24</div>
+        <div class="page">
+          <h3>Canção da Manhã</h3>
+          <div class="sel">
+            <span class="chord">G C</span>
+            <span class="lyric">O sol entrou pela janela</span>
+            <span class="chord">D7 G</span>
+            <span class="lyric">E acordou o meu quintal</span>
+          </div>
+          <br />
+          <span class="chord">G C</span>
+          <span class="lyric">Tem café passando na cozinha</span>
+          <span class="chord">D7 G</span>
+          <span class="lyric">E um sabiá no meu varal</span>
+        </div>
+        <div class="pager">
+          <span>‹ Anterior</span><span>Seleção livre: arraste sobre o texto</span
+          ><span>Próxima ›</span>
+        </div>
+      </div>
+      <div class="box">
+        <div class="t">USAR O TRECHO</div>
+        <div class="count">Selecionado: 4 linhas · 14 palavras</div>
+        <span class="use main"
+          >✚ Nova lição de Letra (com cifra)<small
+            >No Caderno "Violão" aberto, ou num Caderno novo</small
+          ></span
+        >
+        <span class="use"
+          >🍳 Outro tipo de lição…<small>Receita, Poema, Trecho, Roteiro, Anotação</small></span
+        >
+        <span class="use">🗣 Estudar como idioma<small>Texto · Frases · Palavras</small></span>
+        <span class="use">📋 Copiar o trecho<small>Para colar onde quiser</small></span>
+      </div>
+    </div>
+  </body>
+</html>

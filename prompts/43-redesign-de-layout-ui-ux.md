@@ -8,6 +8,8 @@
 
 > **Ajuste da Decisão 71 (12/12/2026):** O botão "Criar Caderno" na tela inicial, com a escolha do tipo e a primeira lição escrita no app, chega antes, na [E11](feitos/E11-criar-caderno-na-tela-inicial.md). Este prompt desenha o visual dele e decide com o dono do projeto o resto da organização da tela inicial pelos Cadernos.
 
+> **Ajuste da Decisão 74 (12/12/2026):** A organização da tela inicial pelos Cadernos já foi decidida e chega antes: a [E13](E13-tela-inicial-organizada-pelos-cadernos.md) (tela inicial e subpágina Idiomas, com a [demo aprovada](planejamento/saidas/E13-tela-inicial-demo.png)), a [E14](E14-calendario-de-revisoes.md) (calendário de revisões) e a [E16](E16-subtelas-da-tela-inicial.md) (subtelas). Este prompt cuida do visual dessas telas, sem mudar a organização aprovada.
+
 ```txt
 Escopo: visual e layout, sem mudar regras nem formatos. Os botões do guia e da instalação (52 e 54) só ganham o lugar reservado.
 

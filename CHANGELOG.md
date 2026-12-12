@@ -7,6 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
+- Decisão 74 e prompts E13 (tela inicial organizada pelos Cadernos: o manual do app no topo, com "Ver na tela", PDF e EPUB visíveis; Criar, Abrir e Editar Caderno; painéis "Lições" e "Abrir arquivo"; atalhos por tipo; os modos de idiomas numa subpágina "Idiomas"), E14 (calendário de revisões), E15 (visualizador de arquivos: ver o PDF, o EPUB, a legenda ou o texto, escolher o trecho e usar no estudo ou numa lição de qualquer tipo; substitui os Prompts 32 e 33) e E16 (subtelas da tela inicial, a partir de demos aprovadas), na fila logo depois da E12 e antes da E04. As demos ficam em `prompts/planejamento/saidas/`. O Prompt 43 fica com o visual, os Prompts 51 e 52 ganham a nota do manual no topo, o 81 reaproveita o calendário, e a E04 passa a depender da E16.
 - Ciclo 05 da E11: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md` (validação com números, aprendizado e pendências) e a tabela "Arquitetura-alvo" com os módulos da lição escrita no app e a regra do que cada tipo aceita. A ordem da fila não muda: a E12 vem em seguida, conferida com o código, e passa a pedir o diálogo do "Editar Caderno" num arquivo próprio (regra 68d) e o teste de ponta a ponta repetido no WebKit antes do PR.
 
 ## [3.39.0] - 2026-12-12
