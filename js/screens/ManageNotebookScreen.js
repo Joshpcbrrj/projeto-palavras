@@ -937,16 +937,21 @@ export class ManageNotebookScreen {
 
   /**
    * "Renomear" (E10): o título novo entra como alteração, com o "Desfazer". O erro do validador
-   * fica no diálogo. O foco volta para o botão redesenhado.
+   * fica no diálogo. A alteração é aplicada depois que o diálogo fecha, como no card: redesenhar
+   * com o modal aberto cria o botão na parte inerte da página, e o WebKit recusa o foco nele.
+   * O foco volta para o botão redesenhado.
    */
   async rename() {
+    let renamed = null;
     await openRenameNotebook(this.notebook, {
       rename: (title) => {
-        const notebook = renameNotebook(this.notebook, title);
-        if (notebook.titulo === this.notebook.titulo) return;
-        this.apply(() => notebook, describeChange('renomear', { titulo: notebook.titulo }));
+        renamed = renameNotebook(this.notebook, title);
       },
     });
+    if (renamed && renamed.titulo !== this.notebook.titulo) {
+      const notebook = renamed;
+      this.apply(() => notebook, describeChange('renomear', { titulo: notebook.titulo }));
+    }
     this.root.querySelector('[data-action="rename"]')?.focus();
   }
 

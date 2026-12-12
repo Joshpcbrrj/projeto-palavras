@@ -803,7 +803,9 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await vi.waitFor(() => expect(dialog()).toBeNull());
     expect(mocks.toast.sucesso).toHaveBeenCalledWith('Caderno renomeado.');
-    expect(changes()).toEqual(['Caderno renomeado: Inglês — Trabalho']);
+    // A alteração entra depois que o diálogo fecha (o WebKit recusa o foco no que foi
+    // redesenhado com o modal aberto).
+    await vi.waitFor(() => expect(changes()).toEqual(['Caderno renomeado: Inglês — Trabalho']));
     expect(text('[data-manage-notebook] strong')).toBe('Inglês — Trabalho');
     await vi.waitFor(() => expect(document.activeElement).toBe(action('rename')));
 

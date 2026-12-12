@@ -700,7 +700,7 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     const dialog = document.querySelector('dialog');
     dialog.querySelector('#notebookRenameTitle').value = 'Japonês — Animes';
     dialog.querySelector('[data-rename-confirm]').click();
-    expect(changes()).toEqual(['Caderno renomeado: Japonês — Animes']);
+    await vi.waitFor(() => expect(changes()).toEqual(['Caderno renomeado: Japonês — Animes']));
     $('[data-download="epub"][data-option="so-caderno"]').click();
     await vi.waitFor(() => expect(downloads).toHaveLength(2));
     expect(downloads[1].name).toBe('caderno_japones-animes.epub');
