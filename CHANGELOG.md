@@ -19,9 +19,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O validador não recusa lições fora da regra: um Caderno de outra versão do app continua abrindo, e a marca " · Misto" mostra o Caderno de tipo fixo com uma lição que ele não aceita. As lições de estudo da língua e a Anotação não tornam mais um tipo fixo misto. O "Editar lição" de uma lição fora da regra mostra o tipo atual dela.
 - O formato do Caderno não muda: o Caderno criado na tela inicial usa só os campos que já existiam.
 
+### Corrigido
+
+- Gerenciar Caderno (PDF e EPUB): o "Desfazer" que volta ao Caderno mostrado na prévia não gera outra prévia. Antes, a prévia nova terminava depois e apagava os itens que a pessoa tinha acabado de marcar (no WebKit, mais lento, o "Revisar" não marcava nada); uma prévia de alteração ainda em andamento também é descartada.
+
 ### Documentação
 
 - Decisão 73 e prompt E12 ("Editar Caderno": o aviso de que o tipo do Caderno é restrito, "Tornar Misto" e "Desfazer", que volta ao tipo anterior, mantém as lições diferentes que já existem e recusa novas), na fila logo depois da E11 e antes da E04. A Decisão 71 ganha as escolhas da E11, a E04 passa a depender da E12, e o `PLANO-EVOLUCAO.md` e o `prompts/README.md` mostram a E11 feita e a E12 na fila.
+- `CONTRIBUTING.md`: como investigar o "Ponta a ponta" que falha só na CI (em geral, no WebKit): a falha que se repete na nova tentativa é uma corrida real no app, e não instabilidade.
 - Ciclo 05 da E03: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md` (validação com números, aprendizado e pendências), tabela "Arquitetura-alvo" com os módulos das telas dos tipos e a E03 (2/2) marcada como feita. A ordem da fila não muda: a E11 vem em seguida.
 - Decisão 72: a revisão dos Prompts 34 a 36 (materiais com origem) sobre os tipos da E03 fica registrada em `prompts/planejamento/saidas/05-ciclo-e03-materiais-com-origem.md`, e a reorganização deles passa para o ciclo 05 antes do Bloco C. Filme, série, vídeo e discurso ficam para os campos próprios da E09; estrofes, tempo da cena e anotação por linha entram como campos opcionais do Caderno v1.
 

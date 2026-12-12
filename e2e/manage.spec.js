@@ -190,6 +190,10 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   await page.getByRole('button', { name: 'Ver no EPUB · Lição 2' }).click();
   await page.getByRole('checkbox', { name: 'Bye now.' }).check();
   await page.getByRole('button', { name: 'Revisar', exact: true }).click();
+  // A marcação entra nas alterações: uma prévia atrasada não pode apagar a seleção antes dela.
+  await expect(page.locator('[data-changes] li')).toHaveText([
+    'Lição 2: 1 item marcado como "Revisar"',
+  ]);
   await expect(page.locator('[data-stale-preview]')).toBeHidden({ timeout: 30_000 });
   await expect(viewer.locator('[data-item="1"]')).toHaveClass('revisar');
 

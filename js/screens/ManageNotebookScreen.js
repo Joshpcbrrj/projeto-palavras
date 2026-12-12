@@ -629,10 +629,19 @@ export class ManageNotebookScreen {
 
   /**
    * Prévia depois de uma pausa nas alterações, se a última geração foi rápida; senão, só sob
-   * demanda, com o aviso.
+   * demanda, com o aviso. Se a prévia já mostra o Caderno atual (o "Desfazer" voltou a ele), não
+   * gera outra: a geração apagaria a seleção da pessoa, e a que estiver em andamento é descartada.
    */
   schedulePreview() {
     clearTimeout(this.previewTimer);
+    if (this.previewCurrent) {
+      this.previewTurn++;
+      $('#managePreviewStatus', this.root).textContent = fill(this.T.atualizada, {
+        v: this.previewSeconds.toFixed(1),
+      });
+      this.root.querySelector('[data-action="preview"]').disabled = false;
+      return;
+    }
     if (this.previewSeconds > this.deps.autoPreviewLimit) {
       $('#managePreviewStatus', this.root).textContent = this.T.soSobDemanda;
       return;
