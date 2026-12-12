@@ -1139,6 +1139,13 @@ export default {
   'Lição {n}: 1 item marcado como "Revisar"': '第 {n} 课：1 个项目标记为“复习”',
   'Lição {n}: {total} itens marcados como "Revisar"': '第 {n} 课：{total} 个项目标记为“复习”',
   'Modo de revisão: {t}': '复习模式：{t}',
+  Renomear: '重命名',
+  'Renomear · {titulo}': '重命名 · {titulo}',
+  'Renomear Caderno': '重命名笔记本',
+  'Depois de renomear, os arquivos baixados passam a se chamar caderno_<título>.':
+    '重命名后，下载的文件名为 caderno_<标题>。',
+  'Caderno renomeado.': '笔记本已重命名。',
+  'Caderno renomeado: {titulo}': '笔记本已重命名：{titulo}',
   'Abrir EPUB para estudar/revisar': '打开 EPUB 进行学习/复习',
   'Revisar Caderno (PDF)': '复习笔记本（PDF）',
   'Revisar Caderno (EPUB)': '复习笔记本（EPUB）',

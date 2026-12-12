@@ -15,7 +15,7 @@ import {
   DEFAULT_UI_LANGUAGE,
 } from '../config.js';
 import { isKeepsake, reviewMode } from './review-mode.js';
-import { fileTimestamp, formatShortDate, formatLongDate, parseDate, slug } from '../core/utils.js';
+import { formatShortDate, formatLongDate, parseDate, slug } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import { NOTEBOOK_MESSAGES, notebookNotes, notesEnabled, validateNotebook } from './notebook.js';
 import { parseMarkdown } from '../core/markdown.js';
@@ -62,9 +62,13 @@ export function notebookLanguageName(code, uiLanguage) {
   return translate(name, uiLanguage);
 }
 
-/** Nome-base dos arquivos do Caderno: `caderno_<título>_<AAAA-MM-DD>_<HHhMM>`. */
-export function notebookBaseName(notebook, date = new Date()) {
-  return `caderno_${slug(notebook.titulo, 30)}_${fileTimestamp(date)}`;
+/**
+ * Nome-base dos arquivos do Caderno novo ou renomeado no app: `caderno_<título>`, sem data nem
+ * hora (Decisão 70b). O Caderno aberto de um arquivo usa o nome dele (`downloadBaseName`, em
+ * `notebook-name.js`).
+ */
+export function notebookBaseName(notebook) {
+  return `caderno_${slug(notebook.titulo, 30)}`;
 }
 
 /** Separa o tipo e os dados da imagem de capa (data URL já validada no Caderno). */

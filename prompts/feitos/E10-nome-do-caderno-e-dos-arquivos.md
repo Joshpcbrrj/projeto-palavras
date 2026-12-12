@@ -1,6 +1,6 @@
 # PROMPT E10 — Nome do Caderno e dos arquivos: o nome do arquivo aberto e o "Renomear"
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: o arquivo baixado depois de revisar ou gerenciar sai com o nome do arquivo aberto; o Caderno novo, ou renomeado no app, sai como `caderno_<título>`, sem data nem hora; o botão "Renomear" no card "Cadernos abertos" da tela Revisar e no Gerenciar Caderno (PDF e EPUB). Fica para depois: escolher o nome do arquivo à mão (o navegador já pergunta onde salvar, quando a pessoa configura assim), a biblioteca de Cadernos (Decisão 58), o visual definitivo (Prompt 43) e os nomes do rebrand (Prompt 46).

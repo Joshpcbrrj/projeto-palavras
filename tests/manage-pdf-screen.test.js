@@ -753,3 +753,84 @@ describe('saída', () => {
     expect($('[data-pending]').dataset.pending).toBe('sim');
   });
 });
+
+describe('nome do arquivo e "Renomear" (E10)', () => {
+  const dialog = () => document.querySelector('dialog');
+  async function rename(title) {
+    action('rename').click();
+    const field = dialog().querySelector('#notebookRenameTitle');
+    field.value = title;
+    dialog().querySelector('[data-rename-confirm]').click();
+  }
+  async function downloadJson(count) {
+    $('[data-download="json"]').click();
+    await vi.waitFor(() => expect(downloads).toHaveLength(count));
+    return downloads[count - 1];
+  }
+
+  test('o download sai com o nome do arquivo enviado, sem o sufixo de cópia', async () => {
+    mount({ previewDelay: 60_000 });
+    const notebook = makeNotebook();
+    await upload(jsonFile(notebook, 'meu-ingles (1).json'));
+    await previewReady();
+    action('down', notebook.sessoes[0].id).click();
+    expect((await downloadJson(1)).name).toBe('meu-ingles.json');
+    $('[data-download="pdf"]').click();
+    await vi.waitFor(() => expect(downloads).toHaveLength(2));
+    expect(downloads[1].name).toBe('meu-ingles.pdf');
+  });
+
+  test('renomear: o título valida no diálogo, entra nas alterações e no "Desfazer"', async () => {
+    mount({ previewDelay: 60_000 });
+    const notebook = makeNotebook();
+    await upload(jsonFile(notebook, 'meu-ingles.json'));
+    await previewReady();
+    const button = action('rename');
+    expect(button.getAttribute('aria-label')).toBe('Renomear · Caderno grande');
+    button.focus();
+
+    await rename('   ');
+    expect(dialog().querySelector('[data-rename-status]').textContent).toBe(MANAGE_MESSAGES.titulo);
+    expect(dialog().querySelector('#notebookRenameTitle').getAttribute('aria-invalid')).toBe(
+      'true'
+    );
+    expect(changes()).toEqual([]);
+    // Enter no campo também confirma.
+    const field = dialog().querySelector('#notebookRenameTitle');
+    field.value = 'Inglês — Trabalho';
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    expect(dialog()).not.toBeNull();
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+    expect(mocks.toast.sucesso).toHaveBeenCalledWith('Caderno renomeado.');
+    expect(changes()).toEqual(['Caderno renomeado: Inglês — Trabalho']);
+    expect(text('[data-manage-notebook] strong')).toBe('Inglês — Trabalho');
+    await vi.waitFor(() => expect(document.activeElement).toBe(action('rename')));
+
+    const saved = await downloadJson(1);
+    expect(saved.name).toBe('caderno_ingles-trabalho.json');
+    const json = JSON.parse(await saved.blob.text());
+    expect(json.titulo).toBe('Inglês — Trabalho');
+    expect(json.versaoConteudo).toBe(notebook.versaoConteudo + 1);
+    // Renomear não conta como dia de estudo.
+    expect(json.diasEstudo).toEqual(notebook.diasEstudo);
+
+    // Desfeito, o título volta, e o nome do arquivo enviado também.
+    action('undo').click();
+    expect(changes()).toEqual([]);
+    expect((await downloadJson(2)).name).toBe('meu-ingles.json');
+  });
+
+  test('o mesmo título ou cancelar não muda nada', async () => {
+    mount({ previewDelay: 60_000 });
+    await openNotebook();
+    await rename('Caderno grande');
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+    expect(changes()).toEqual([]);
+    action('rename').click();
+    dialog().querySelector('[data-close]').click();
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+    expect(changes()).toEqual([]);
+    expect(mocks.toast.sucesso).toHaveBeenCalledOnce();
+  });
+});

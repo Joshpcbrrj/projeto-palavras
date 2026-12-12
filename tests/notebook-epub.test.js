@@ -240,7 +240,7 @@ describe('EPUB do Caderno', () => {
       loadZip: async () => fflate,
       baixar: download,
     });
-    expect(result.nome).toBe('caderno_ingles-viagem-basico_2026-12-03_18h56.epub');
+    expect(result.nome).toBe('caderno_ingles-viagem-basico.epub');
     expect(download).toHaveBeenCalledWith(expect.any(Blob), result.nome);
   });
 

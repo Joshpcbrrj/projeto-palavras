@@ -1211,6 +1211,13 @@ export default {
   'Lição {n}: 1 item marcado como "Revisar"': 'レッスン {n}：1 項目を「復習」に',
   'Lição {n}: {total} itens marcados como "Revisar"': 'レッスン {n}：{total} 項目を「復習」に',
   'Modo de revisão: {t}': '復習モード：{t}',
+  Renomear: '名前を変更',
+  'Renomear · {titulo}': '名前を変更 · {titulo}',
+  'Renomear Caderno': 'ノートの名前を変更',
+  'Depois de renomear, os arquivos baixados passam a se chamar caderno_<título>.':
+    '名前を変更すると、ダウンロードするファイルの名前は caderno_<タイトル> になります。',
+  'Caderno renomeado.': 'ノートの名前を変更しました。',
+  'Caderno renomeado: {titulo}': 'ノートの名前を変更：{titulo}',
   'Abrir EPUB para estudar/revisar': 'EPUB を開いて学習・復習',
   'Revisar Caderno (PDF)': 'ノートを復習（PDF）',
   'Revisar Caderno (EPUB)': 'ノートを復習（EPUB）',

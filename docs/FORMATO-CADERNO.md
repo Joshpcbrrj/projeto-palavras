@@ -113,7 +113,17 @@ No PDF, a numeração "Página X de N" é aplicada depois da geração completa,
 
 `generateNotebookDocument` também devolve, para cada lição, a página de início e de fim no PDF e o mapa de páginas da lição (ver "Gerenciar Caderno").
 
-O nome dos arquivos é `caderno_<título>_<AAAA-MM-DD>_<HHhMM>.pdf` ou `.epub` (`notebookBaseName`). A Decisão 70 muda a regra na E10: o arquivo baixado depois de revisar ou gerenciar sai com o nome do arquivo aberto, e o Caderno novo ou renomeado, como `caderno_<título>`, sem data nem hora.
+### O nome dos arquivos
+
+Regra da E10 (Decisão 70), em [`js/study/notebook-name.js`](../js/study/notebook-name.js). O JSON, o PDF, o EPUB e o ZIP do mesmo download têm sempre o mesmo nome-base (`nomeBase` em `generateNotebookFile` e `generateNotebookZip`):
+
+- **Caderno aberto de um arquivo** (card "Cadernos abertos" da tela Revisar, Gerenciar Caderno e "Incrementar ao Caderno"): o nome do arquivo aberto, sem a extensão (`meu-ingles.json` → `meu-ingles.json`, `.pdf`, `.epub` e `.zip`), para a pessoa reconhecer e substituir o arquivo que já tem. O sufixo que o navegador acrescenta a cópias (`meu-ingles (1).json`) e os pontos e espaços do fim saem. Com o PDF ou o EPUB completo aberto junto com o JSON da mesma versão, vale o nome do JSON, o arquivo principal (Decisão 11; `openedFileName`).
+- **Caderno novo** (criar ou converter) **ou renomeado no app:** `caderno_<título>` (`notebookBaseName`), com o título reduzido por `slug` (até 30 caracteres; título só em escrita não latina vira `estudo`), **sem data nem hora**. O `versaoConteudo` e as datas continuam dentro do arquivo.
+- **Nome aberto que não serve** cai em `caderno_<título>`: sem a extensão `.json`, `.pdf` ou `.epub` (alguns seletores de arquivo do celular dão um nome genérico; hoje esses arquivos já são recusados antes, pelo tipo), vazio, com mais de 200 caracteres, com caractere que o sistema recusa (`<>:"/\|?*` e controles) ou reservado do Windows (`CON`, `NUL`, `COM1`…).
+
+O nome do arquivo aberto é dado da sessão da tela e **nunca vai para o JSON**: o Caderno não ganhou campo. Os materiais avulsos (PDF, EPUB e MP3 fora do Caderno) continuam com o padrão `<prefixo>_<título>_<AAAA-MM-DD>_<HHhMM>`.
+
+**"Renomear"** (Decisão 70c): botão no card de cada Caderno aberto e no Gerenciar (PDF e EPUB), que abre o diálogo "Renomear Caderno" (`js/ui/notebookRename.js`, por `openDialog`) com o título atual e a validação de `renameNotebook` (vazio ou com mais de 200 caracteres é recusado, com a mensagem no próprio diálogo). Não conta como dia de estudo; a versão nova sai uma vez por download (`newNotebookVersion`). No card, o Caderno ganha o selo "Editado" até o JSON ser baixado (`applyOpenRename`); no Gerenciar, a alteração "Caderno renomeado: <título>" entra na lista e no "Desfazer", e desfazer volta ao nome do arquivo aberto. Depois de renomear, os downloads saem como `caderno_<título novo>`.
 
 ### Imagem da capa
 
@@ -309,7 +319,7 @@ As operações do Gerenciar ficam em `js/study/notebook-manage.js`, sem tela; as
 | `removeItems(caderno, id, indices)`           | Apaga itens: palavras, frases ou parágrafos de um texto. A lição precisa manter ao menos um.                                                         |
 | `moveLesson(caderno, id, posicao)`            | Muda a posição da lição (a partir de 0).                                                                                                             |
 | `moveItem(caderno, id, de, para)`             | Muda a posição de um item, com todos os campos dele. Em Texto, a ordem dos parágrafos não muda.                                                      |
-| `renameNotebook(caderno, titulo)`             | Troca o título (Decisão 44). Vazio ou com mais de 200 caracteres é recusado. O nome dos arquivos baixados acompanha.                                 |
+| `renameNotebook(caderno, titulo)`             | Troca o título (Decisão 44). Vazio ou com mais de 200 caracteres é recusado. Os arquivos baixados passam a `caderno_<título>` (E10).                 |
 | `setReviewDate(caderno, id, data)`            | Muda a `dataRevisao` (`AAAA-MM-DD` válida), sem mudar a etapa. Data no passado é aceita; `reviewDateNotice` dá o aviso de que a lição fica atrasada. |
 | `setItemLevel(caderno, id, indices, nivel)`   | Marca itens como "Entendi" (`forte`) ou "Revisar" (`fraca`) no `progresso`, um ou vários de uma vez, mantendo as datas. Só Palavras e Frases.        |
 | `setTextMarks(caderno, id, trechos, marcado)` | Marca ou desmarca trechos "Revisar" (`marcacoesTexto`) de um texto, pelo índice do trecho de leitura.                                                |

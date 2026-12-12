@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { unzipSync } from 'fflate';
 import {
   WORDS,
   open,
@@ -43,7 +44,7 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   await checkAccessibility(page, 'Caderno pronto para baixar, com Mais opções');
   await save.focus();
   const original = await download(page, () => page.keyboard.press('Enter'));
-  expect(original.nome).toMatch(/^caderno_caderno-de-teste_.+\.json$/);
+  expect(original.nome).toBe('caderno_caderno-de-teste.json');
   const notebook = JSON.parse(original.bytes.toString());
   expect(notebook.titulo).toBe(TITLE);
   expect(notebook.versaoConteudo).toBe(1);
@@ -273,4 +274,71 @@ test('notas do Caderno: cria com a barra e o link, desliga a seção e baixa a v
     }),
   ]);
   expect(json.notas[0].markdown).toMatch(/^\*\*Hoje revisei /);
+});
+
+test('nome do arquivo: revisa e baixa com o nome aberto; renomeia e baixa caderno_<título> (E10)', async ({
+  page,
+}) => {
+  const notebook = createNotebookFromMaterial(
+    { tipo: TYPES.WORDS, titulo: 'Casa', idioma: 'en-US', itens: WORDS },
+    { titulo: TITLE, hoje: new Date(2020, 0, 6, 9, 0) }
+  );
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', {
+    nome: 'meu-ingles.json',
+    bytes: Buffer.from(JSON.stringify(notebook)),
+  });
+  let openEntry = page.locator('li.material--notebook').first();
+  await openEntry.getByRole('button', { name: 'Revisar atrasadas e de hoje (1)' }).click();
+  await startStudy(page, WORDS[0]);
+  await page.click('#btnEnd');
+  await page
+    .locator('[data-lesson-review]')
+    .getByRole('button', { name: 'Concluir revisão' })
+    .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Lembrei', exact: true }).click();
+
+  openEntry = page.locator('li.material--notebook').first();
+  const reviewed = await download(page, () =>
+    openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  expect(reviewed.nome).toBe('meu-ingles.json');
+  expect(JSON.parse(reviewed.bytes.toString()).versaoConteudo).toBe(notebook.versaoConteudo + 1);
+
+  const rename = openEntry.getByRole('button', { name: `Renomear · ${TITLE}` });
+  await rename.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Renomear Caderno' })).toBeVisible();
+  const field = dialog.getByLabel('Título do Caderno');
+  await expect(field).toBeFocused();
+  await field.fill('');
+  await dialog.getByRole('button', { name: 'Renomear', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('O Caderno precisa de um título.');
+  await checkAccessibility(page, 'Renomear Caderno, com o erro');
+  await field.fill('Inglês — Trabalho');
+  await field.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(
+    openEntry.getByRole('button', { name: 'Renomear · Inglês — Trabalho' })
+  ).toBeFocused();
+  await expect(openEntry.locator('[data-edited-badge]')).toBeVisible();
+  await checkAccessibility(page, 'Caderno renomeado');
+
+  const renamed = await download(page, () =>
+    openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  expect(renamed.nome).toBe('caderno_ingles-trabalho.json');
+  const json = JSON.parse(renamed.bytes.toString());
+  expect(json.titulo).toBe('Inglês — Trabalho');
+  expect(Object.keys(json).sort()).toEqual(Object.keys(notebook).sort());
+  const epub = await download(page, () =>
+    openEntry.getByRole('button', { name: 'Baixar EPUB' }).click()
+  );
+  expect(epub.nome).toBe('caderno_ingles-trabalho.epub');
+  const opf = new TextDecoder().decode(unzipSync(new Uint8Array(epub.bytes))['OEBPS/content.opf']);
+  expect(opf).toContain('<dc:title>Inglês — Trabalho</dc:title>');
+  const pdf = await download(page, () =>
+    openEntry.getByRole('button', { name: 'Baixar PDF' }).click()
+  );
+  expect(pdf.nome).toBe('caderno_ingles-trabalho.pdf');
 });

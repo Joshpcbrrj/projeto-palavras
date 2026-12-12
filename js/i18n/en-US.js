@@ -1211,6 +1211,13 @@ export default {
   'Lição {n}: {total} itens marcados como "Revisar"':
     'Lesson {n}: {total} items marked as "Review"',
   'Modo de revisão: {t}': 'Review mode: {t}',
+  Renomear: 'Rename',
+  'Renomear · {titulo}': 'Rename · {titulo}',
+  'Renomear Caderno': 'Rename notebook',
+  'Depois de renomear, os arquivos baixados passam a se chamar caderno_<título>.':
+    'After renaming, downloaded files are named caderno_<title>.',
+  'Caderno renomeado.': 'Notebook renamed.',
+  'Caderno renomeado: {titulo}': 'Notebook renamed: {titulo}',
   'Abrir EPUB para estudar/revisar': 'Open an EPUB to study/review',
   'Revisar Caderno (PDF)': 'Review notebook (PDF)',
   'Revisar Caderno (EPUB)': 'Review notebook (EPUB)',

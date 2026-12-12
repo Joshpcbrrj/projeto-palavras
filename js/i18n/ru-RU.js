@@ -1207,6 +1207,13 @@ export default {
   'Lição {n}: {total} itens marcados como "Revisar"':
     'Урок {n}: {total} элем. отмечено как «Повторение»',
   'Modo de revisão: {t}': 'Режим повторения: {t}',
+  Renomear: 'Переименовать',
+  'Renomear · {titulo}': 'Переименовать · {titulo}',
+  'Renomear Caderno': 'Переименовать тетрадь',
+  'Depois de renomear, os arquivos baixados passam a se chamar caderno_<título>.':
+    'После переименования скачанные файлы будут называться caderno_<название>.',
+  'Caderno renomeado.': 'Тетрадь переименована.',
+  'Caderno renomeado: {titulo}': 'Тетрадь переименована: {titulo}',
   'Abrir EPUB para estudar/revisar': 'Открыть EPUB для занятий',
   'Revisar Caderno (PDF)': 'Повторить тетрадь (PDF)',
   'Revisar Caderno (EPUB)': 'Повторить тетрадь (EPUB)',

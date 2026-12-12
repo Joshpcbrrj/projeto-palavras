@@ -23,7 +23,7 @@ import { createNotebook, validateNotebook } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES, readNotebookMarker } from '../js/study/notebook-copy.js';
 
 const TODAY = new Date(2026, 11, 5, 18, 56);
-const BASE = 'caderno_ingles_2026-12-05_18h56';
+const BASE = 'caderno_ingles';
 const libs = { loadJsPdf: async () => jsPDF, loadZip: async () => fflate };
 const notebook = createNotebook(
   { titulo: 'Inglês', idioma: 'en-US' },

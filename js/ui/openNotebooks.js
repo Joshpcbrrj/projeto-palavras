@@ -32,6 +32,12 @@ import {
   reviewModeText,
 } from '../study/notebook-content.js';
 import { reviewSummary } from '../study/notebook-study.js';
+import {
+  RENAME_TEXTS,
+  applyOpenRename,
+  downloadBaseName,
+  openedFileName,
+} from '../study/notebook-name.js';
 import { lessonReviewSummary } from '../study/lesson-review.js';
 import {
   LESSON_REVIEW_TEXTS,
@@ -53,6 +59,7 @@ import { CREATE_NOTEBOOK_TEXTS, goToLesson, lessonListHtml } from './notebookAct
 import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { EDIT_LESSON_TEXTS, openEditLesson } from './notebookEdit.js';
 import { notesButtonHtml, openNotesPanel } from './notebookNotes.js';
+import { openRenameNotebook } from './notebookRename.js';
 import { applyOpenNotes } from '../study/notebook-notes.js';
 import { reviewBadge } from './components.js';
 import { confirmDialog } from './dialog.js';
@@ -383,7 +390,8 @@ function notebookHtml(openEntry, index, today) {
             : ''
         }
         ${
-          openEntry.edited || (openEntry.notesChanged && openEntry.pendingDownload)
+          openEntry.edited ||
+          ((openEntry.notesChanged || openEntry.renamed) && openEntry.pendingDownload)
             ? html`<span class="badge badge--notice" data-edited-badge
                 >${EDIT_LESSON_TEXTS.seloEditado}</span
               >`
@@ -414,6 +422,16 @@ function notebookHtml(openEntry, index, today) {
         <div class="study-calendar" data-notebook-calendar="${index}" data-i18n-ignore>
           ${notebookCalendarHtml(notebook, { hoje: today })}
         </div>
+      </div>
+      <div class="actions" data-notebook-rename>
+        <button
+          type="button"
+          class="btn btn--ghost btn--small"
+          data-rename-notebook="${index}"
+          aria-label="${RENAME_TEXTS.rotulo.replace('{titulo}', () => notebook.titulo)}"
+        >
+          ✏️ ${RENAME_TEXTS.botao}
+        </button>
       </div>
       ${reviewActionsHtml(openEntry, index, today)}
       <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed ? html`open` : ''}>
@@ -506,7 +524,8 @@ export function notebooksCardHtml() {
 /**
  * Versão para download de um Caderno aberto, com as opções dos arquivos gerados. O Caderno
  * revisado ganha a versão nova antes de qualquer arquivo, e o app avisa que o JSON foi
- * atualizado: o PDF e o EPUB saem desse mesmo JSON (Prompt 22).
+ * atualizado: o PDF e o EPUB saem desse mesmo JSON (Prompt 22). Os arquivos saem com o nome do
+ * arquivo aberto, ou como `caderno_<título>` depois de renomear (E10).
  */
 function versionToDownload(openEntry) {
   let version;
@@ -519,7 +538,14 @@ function versionToDownload(openEntry) {
   if (fresh && openEntry.reviewed) toast.info(LESSON_REVIEW_TEXTS.jsonAtualizado);
   return {
     caderno: version.caderno,
-    options: { hoje: version.hoje, idiomaInterface: settings.get('idiomaInterface') },
+    options: {
+      hoje: version.hoje,
+      idiomaInterface: settings.get('idiomaInterface'),
+      nomeBase: downloadBaseName(version.caderno, {
+        openedName: openedFileName(openEntry),
+        renamed: openEntry.renamed,
+      }),
+    },
   };
 }
 
@@ -612,6 +638,25 @@ function openNotes(index, onChange) {
 }
 
 /**
+ * "Renomear" (E10): o Caderno da lista passa a ter o título novo, com a versão nova no próximo
+ * download, que sai como `caderno_<título>`. O foco volta para o botão redesenhado.
+ */
+async function renameOpenNotebook(index, onChange) {
+  const { id } = state.notebooks[index];
+  const renamed = await openRenameNotebook(state.notebooks[index].caderno, {
+    rename: (title) => {
+      state = {
+        ...state,
+        notebooks: state.notebooks.map((c) => (c.id === id ? applyOpenRename(c, title) : c)),
+      };
+    },
+  });
+  if (renamed) onChange();
+  const position = state.notebooks.findIndex((c) => c.id === id);
+  document.querySelector(`[data-rename-notebook="${position}"]`)?.focus();
+}
+
+/**
  * Trata um clique do card. Devolve `true` quando o botão é do card.
  * @param {HTMLButtonElement} button
  * @param {() => void} onChange redesenha a tela depois de mudar os Cadernos abertos
@@ -635,7 +680,10 @@ export function notebookClick(button, onChange) {
         ...state,
         notebooks: state.notebooks.map((c) => (c.id === openEntry.id ? markDownloaded(c) : c)),
       };
-      downloadPanel.closest('.material')?.querySelector('[data-reviewed-badge]')?.remove();
+      const entry = downloadPanel.closest('.material');
+      entry?.querySelector('[data-reviewed-badge]')?.remove();
+      // Renomeado ou com as notas mudadas (sem lição editada): o selo sai com o download.
+      if (!openEntry.edited) entry?.querySelector('[data-edited-badge]')?.remove();
     });
     return true;
   }
@@ -669,6 +717,10 @@ export function notebookClick(button, onChange) {
   }
   if (button.dataset.notebookNotes !== undefined) {
     openNotes(Number(button.dataset.notebookNotes), onChange);
+    return true;
+  }
+  if (button.dataset.renameNotebook !== undefined) {
+    renameOpenNotebook(Number(button.dataset.renameNotebook), onChange);
     return true;
   }
   if (button.dataset.gotoLesson !== undefined) {
