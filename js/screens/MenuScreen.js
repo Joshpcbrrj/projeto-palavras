@@ -95,9 +95,10 @@ avigate
    * tela Revisar, com o painel de download.
    */
   async createNotebook() {
-    const notebook = await this.deps.create();
-    if (!notebook) return;
-    this.deps.open(notebook);
+    const created = await this.deps.create();
+    if (!created) return;
+    // Com "Tornar Misto" na criação (E12), o tipo escolhido fica para o "Desfazer" do card.
+    this.deps.open(created.notebook, { previousType: created.previousType });
     this.deps.go(`${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`);
   }
 

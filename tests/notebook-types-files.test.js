@@ -44,6 +44,7 @@ import {
 } from '../js/study/notebook-material.js';
 import { saveLessonEdit } from '../js/study/lesson-details.js';
 import { appendWrittenLesson, createWrittenNotebook } from '../js/study/written-lesson.js';
+import { changeNotebookType, turnMixed } from '../js/study/notebook-type-change.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
 const nativeStructuredClone = globalThis.structuredClone;
@@ -128,6 +129,28 @@ function homeMixed() {
   );
 }
 const homeNotebook = homeMixed();
+
+/**
+ * Caderno de Música que virou Misto para receber uma Receita e voltou a Música pelo "Desfazer"
+ * (E12): a Receita fica, com a marca " · Misto" calculada.
+ */
+function undoneMixed() {
+  const notebook = createWrittenNotebook(
+    {
+      titulo: 'Minhas músicas',
+      idioma: 'en-US',
+      tipo: 'musica',
+      licao: { tipo: 'letra', texto: 'Yesterday, all my troubles' },
+    },
+    { hoje: TODAY }
+  );
+  const mixed = appendWrittenLesson(
+    turnMixed(notebook),
+    { tipo: 'receita', idioma: 'pt-BR', texto: 'Bolo de fubá', campos: { cozinha: 'Mineira' } },
+    { hoje: TODAY }
+  );
+  return changeNotebookType(mixed, 'musica');
+}
 
 const epubFiles = (c, options = {}) =>
   buildNotebookEpubFiles(c, { hoje: TODAY, ...options }).arquivos;
@@ -271,6 +294,7 @@ describe('ida e volta pela cópia embutida (Caderno completo)', () => {
     ['de hoje', english],
     ['de Música criado no app (E03 2/2)', appNotebook],
     ['Misto criado na tela inicial (E11)', homeNotebook],
+    ['de Música que virou Misto e voltou (E12)', undoneMixed()],
   ])('Caderno %s: JSON → PDF/EPUB → JSON idêntico', async (_, c) => {
     const json = serializeNotebook(c);
     const pdf = await generateNotebookPdf(c, {

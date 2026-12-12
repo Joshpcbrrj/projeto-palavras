@@ -32,12 +32,7 @@ import {
   reviewModeText,
 } from '../study/notebook-content.js';
 import { reviewSummary } from '../study/notebook-study.js';
-import {
-  RENAME_TEXTS,
-  applyOpenRename,
-  downloadBaseName,
-  openedFileName,
-} from '../study/notebook-name.js';
+import { downloadBaseName, openedFileName } from '../study/notebook-name.js';
 import { lessonReviewSummary } from '../study/lesson-review.js';
 import {
   LESSON_REVIEW_TEXTS,
@@ -50,6 +45,8 @@ import {
   compareVersions,
   emptyOpenNotebooksState,
   appendOpenLesson,
+  applyOpenNotebookEdit,
+  undoOpenMixed,
   applyOpenEdit,
   markDownloaded,
   rebuiltJsonName,
@@ -63,7 +60,7 @@ import { CREATE_NOTEBOOK_TEXTS, goToLesson, lessonListHtml } from './notebookAct
 import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { EDIT_LESSON_TEXTS, openEditLesson } from './notebookEdit.js';
 import { notesButtonHtml, openNotesPanel } from './notebookNotes.js';
-import { openRenameNotebook } from './notebookRename.js';
+import { editNotebookLabel, EDIT_NOTEBOOK_TEXTS, openEditNotebook } from './editNotebook.js';
 import { WRITTEN_LESSON_TEXTS, openNewLesson } from './writtenLesson.js';
 import { applyOpenNotes } from '../study/notebook-notes.js';
 import { reviewBadge } from './components.js';
@@ -427,14 +424,14 @@ function notebookHtml(openEntry, index, today) {
           ${notebookCalendarHtml(notebook, { hoje: today })}
         </div>
       </div>
-      <div class="actions" data-notebook-rename>
+      <div class="actions" data-notebook-edit>
         <button
           type="button"
           class="btn btn--ghost btn--small"
-          data-rename-notebook="${index}"
-          aria-label="${RENAME_TEXTS.rotulo.replace('{titulo}', () => notebook.titulo)}"
+          data-edit-notebook="${index}"
+          aria-label="${editNotebookLabel(notebook)}"
         >
-          ✏️ ${RENAME_TEXTS.botao}
+          ${EDIT_NOTEBOOK_TEXTS.botao}
         </button>
         <button
           type="button"
@@ -657,22 +654,27 @@ function openNotes(index, onChange) {
 }
 
 /**
- * "Renomear" (E10): o Caderno da lista passa a ter o título novo, com a versão nova no próximo
- * download, que sai como `caderno_<título>`. O foco volta para o botão redesenhado.
+ * "Editar Caderno" (E12, no lugar do "Renomear" da E10): título, criador e tipo, com a versão
+ * nova no próximo download (que sai como `caderno_<título>` depois de trocar o título) e, depois
+ * do "Tornar Misto", o "Desfazer". O foco volta para o botão redesenhado.
  */
-async function renameOpenNotebook(index, onChange) {
-  const { id } = state.notebooks[index];
-  const renamed = await openRenameNotebook(state.notebooks[index].caderno, {
-    rename: (title) => {
-      state = {
-        ...state,
-        notebooks: state.notebooks.map((c) => (c.id === id ? applyOpenRename(c, title) : c)),
-      };
-    },
+async function editOpenNotebook(index, onChange) {
+  const entry = state.notebooks[index];
+  const { id } = entry;
+  const update = (change) => {
+    state = {
+      ...state,
+      notebooks: state.notebooks.map((c) => (c.id === id ? change(c) : c)),
+    };
+  };
+  const outcome = await openEditNotebook(entry.caderno, {
+    save: (info) => update((c) => applyOpenNotebookEdit(c, info)),
+    undoType: entry.previousType,
+    undo: () => update(undoOpenMixed),
   });
-  if (renamed) onChange();
+  if (outcome) onChange();
   const position = state.notebooks.findIndex((c) => c.id === id);
-  document.querySelector(`[data-rename-notebook="${position}"]`)?.focus();
+  document.querySelector(`[data-edit-notebook="${position}"]`)?.focus();
 }
 
 /**
@@ -683,10 +685,12 @@ async function renameOpenNotebook(index, onChange) {
 async function newOpenLesson(index, onChange) {
   const { id } = state.notebooks[index];
   const added = await openNewLesson(state.notebooks[index].caderno, {
-    add: (lesson) => {
+    add: (lesson, options) => {
       state = {
         ...state,
-        notebooks: state.notebooks.map((c) => (c.id === id ? appendOpenLesson(c, lesson) : c)),
+        notebooks: state.notebooks.map((c) =>
+          c.id === id ? appendOpenLesson(c, lesson, options) : c
+        ),
       };
     },
   });
@@ -699,8 +703,8 @@ async function newOpenLesson(index, onChange) {
  * Abre o Caderno criado na tela inicial no card (E11, Decisão 71d): o JSON ainda não baixado,
  * com o aviso de que ele só fica guardado no download. Nada é guardado no navegador.
  */
-export function openCreatedNotebook(notebook) {
-  state = registerCreatedNotebook(state, notebook);
+export function openCreatedNotebook(notebook, { previousType } = {}) {
+  state = registerCreatedNotebook(state, notebook, { previousType });
 }
 
 /**
@@ -771,8 +775,8 @@ export function notebookClick(button, onChange) {
     newOpenLesson(Number(button.dataset.newLesson), onChange);
     return true;
   }
-  if (button.dataset.renameNotebook !== undefined) {
-    renameOpenNotebook(Number(button.dataset.renameNotebook), onChange);
+  if (button.dataset.editNotebook !== undefined) {
+    editOpenNotebook(Number(button.dataset.editNotebook), onChange);
     return true;
   }
   if (button.dataset.gotoLesson !== undefined) {

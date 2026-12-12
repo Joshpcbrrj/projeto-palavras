@@ -44,7 +44,7 @@ const jsonFile = (data, name) =>
 let root;
 const dialog = () => [...document.querySelectorAll('dialog')].at(-1);
 const card = () => root.querySelector('li.material--notebook');
-const renameButton = () => root.querySelector('[data-rename-notebook]');
+const renameButton = () => root.querySelector('[data-edit-notebook]');
 
 function chooseFiles(input, files) {
   Object.defineProperty(input, 'files', { configurable: true, value: files });
@@ -100,27 +100,29 @@ describe('card "Cadernos abertos"', () => {
     expect((await download('json')).nome).toBe('caderno_ingles.json');
   });
 
-  test('"Renomear": valida no diálogo, mostra o selo e baixa como caderno_<título>', async () => {
+  test('"Editar Caderno": o título valida no diálogo, mostra o selo e baixa como caderno_<título>', async () => {
     const original = notebook();
     await openCard(jsonFile(original, 'meu-ingles.json'));
-    expect(renameButton().getAttribute('aria-label')).toBe('Renomear · Inglês');
+    expect(renameButton().getAttribute('aria-label')).toBe('Editar Caderno · Inglês');
     expect(card().querySelector('[data-edited-badge]')).toBeNull();
     renameButton().focus();
     renameButton().click();
 
-    const field = dialog().querySelector('#notebookRenameTitle');
-    expect(dialog().querySelector('.dialog__title').textContent).toBe('Renomear Caderno');
+    const field = dialog().querySelector('#notebookEditTitle');
+    expect(dialog().querySelector('.dialog__title').textContent).toBe('Editar Caderno');
     expect(field.value).toBe('Inglês');
     expect(document.activeElement).toBe(field);
     field.value = 'x'.repeat(200);
     // O campo limita a 200; acima disso, o validador recusa com a mensagem dele.
     expect(field.getAttribute('maxlength')).toBe('200');
     field.value = '';
-    dialog().querySelector('[data-rename-confirm]').click();
-    expect(dialog().querySelector('[data-rename-status]').textContent).toBe(MANAGE_MESSAGES.titulo);
+    dialog().querySelector('[data-edit-notebook-save]').click();
+    expect(dialog().querySelector('[data-edit-notebook-status]').textContent).toBe(
+      MANAGE_MESSAGES.titulo
+    );
 
     field.value = 'Inglês — Trabalho';
-    dialog().querySelector('[data-rename-confirm]').click();
+    dialog().querySelector('[data-edit-notebook-save]').click();
     await vi.waitFor(() =>
       expect(card().querySelector('.material__title').textContent).toBe('Inglês — Trabalho')
     );
@@ -146,7 +148,7 @@ describe('card "Cadernos abertos"', () => {
   test('cancelar não muda o Caderno nem o nome', async () => {
     await openCard(jsonFile(notebook(), 'meu-ingles.json'));
     renameButton().click();
-    dialog().querySelector('#notebookRenameTitle').value = 'Outro';
+    dialog().querySelector('#notebookEditTitle').value = 'Outro';
     dialog().querySelector('[data-close]').click();
     await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull());
     expect(card().querySelector('.material__title').textContent).toBe('Inglês');

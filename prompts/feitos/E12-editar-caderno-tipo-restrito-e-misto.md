@@ -1,6 +1,6 @@
 # PROMPT E12 — "Editar Caderno": tipo restrito, "Tornar Misto" e "Desfazer"
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: o "Editar Caderno" no card da tela Revisar (e, se o plano mostrar que vale, no Gerenciar), que reúne o que muda no Caderno inteiro (título, tipo e o que o plano propuser); o aviso de que o tipo do Caderno é restrito quando a pessoa escolhe um tipo de lição que ele não aceita, com a opção "Tornar Misto"; o "Desfazer", que volta ao tipo anterior e mantém as lições de outros tipos que já existem. Fica para depois: o Caderno sem nenhuma lição (v2 do formato, Prompt 46), o visual definitivo (Prompt 43), os campos criados pela pessoa (E09).

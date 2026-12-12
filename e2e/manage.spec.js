@@ -215,16 +215,18 @@ test('Gerenciar Caderno (PDF): renomear entra nas alterações e muda o nome do 
   await expect(page.locator('#managePreviewStatus')).toHaveText(/Prévia atualizada em [\d.]+ s\./, {
     timeout: 30_000,
   });
-  const rename = page.getByRole('button', { name: `Renomear · ${TITLE}` });
+  const rename = page.getByRole('button', { name: `Editar Caderno · ${TITLE}` });
   await rename.click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Título do Caderno').fill('Inglês — Músicas');
-  await checkAccessibility(page, 'Gerenciar Caderno, Renomear');
-  await dialog.getByRole('button', { name: 'Renomear', exact: true }).click();
+  await checkAccessibility(page, 'Gerenciar Caderno, Editar Caderno');
+  await dialog.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.locator('[data-changes] li')).toHaveText([
     'Caderno renomeado: Inglês — Músicas',
   ]);
-  await expect(page.getByRole('button', { name: 'Renomear · Inglês — Músicas' })).toBeFocused();
+  await expect(
+    page.getByRole('button', { name: 'Editar Caderno · Inglês — Músicas' })
+  ).toBeFocused();
 
   const renamed = await download(page, () =>
     page.getByRole('button', { name: 'Salvar meu Caderno' }).click()

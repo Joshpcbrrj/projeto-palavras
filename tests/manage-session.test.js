@@ -86,6 +86,7 @@ describe('descrições das alterações', () => {
       revisarVarios: { n: 1, total: 3 },
       modoRevisao: { t: 'A cada 5 dias' },
       renomear: { titulo: 'Inglês — Trabalho' },
+      editarCaderno: { titulo: 'Receitas', tipo: 'Misto' },
     };
     expect(Object.keys(samples).sort()).toEqual(Object.keys(CHANGE_TEXTS).sort());
     for (const [key, values] of Object.entries(samples)) {

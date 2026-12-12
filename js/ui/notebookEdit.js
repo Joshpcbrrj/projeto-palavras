@@ -15,7 +15,9 @@ import { TYPES } from '../config.js';
 import { html } from '../core/dom.js';
 import { EDIT_MESSAGES, filledLines, newPassages } from '../study/notebook-edit.js';
 import { lessonDetails, saveLessonEdit } from '../study/lesson-details.js';
-import { notebookType } from '../study/notebook-types.js';
+import { lessonType, notebookType } from '../study/notebook-types.js';
+import { needsMixed, turnMixed } from '../study/notebook-type-change.js';
+import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
 import { lessonDetailsEditor } from './lessonDetailsForm.js';
 import { STUDY_EVENTS } from '../study/notebook-study.js';
 import { selectableVariants } from '../study/notebook-material.js';
@@ -257,13 +259,27 @@ export function openEditLesson(
       }
       dialog.querySelector('[data-save-edit]').addEventListener('click', async () => {
         const edit = readEdit(dialog, content);
+        let chosen;
+        try {
+          chosen = details.read();
+        } catch (error) {
+          showNotebookError(dialog, error);
+          return;
+        }
+        // Outro tipo que o Caderno não aceita: o aviso e "Tornar Misto" (E12). A lição de um
+        // arquivo antigo, fora da regra, que fica com o tipo dela, não pede o aviso.
+        const answer =
+          chosen.tipo !== lessonType(session) && needsMixed(notebook, chosen.tipo)
+            ? await askTurnMixed(notebookType(notebook), chosen.tipo)
+            : NO_CHANGE;
+        if (!answer) return;
         if (edit.remover?.length && !(await confirmRemoval(edit.remover.length))) return;
         const moment = today();
         try {
           edited = saveLessonEdit(
-            notebook,
+            answer.turnMixed ? turnMixed(notebook) : notebook,
             lessonId,
-            { conteudo: edit, detalhes: details.read() },
+            { conteudo: edit, detalhes: chosen },
             { hoje: moment }
           );
         } catch (error) {

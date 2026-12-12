@@ -1389,4 +1389,24 @@ export default {
   'Escreva o conteúdo da lição.': 'Напишите содержание урока.',
   'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
     'Этот тип тетради не принимает уроки этого типа. Чтобы собрать уроки на другие темы, используйте смешанную тетрадь.',
+  // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
+  'Tipo de Caderno restrito': 'Ограниченный тип тетради',
+  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'Тип «{caderno}» ограничен и не принимает уроки типа «{licao}». Чтобы добавить этот урок, сделайте тетрадь смешанной: она будет принимать все типы.',
+  'Dá para desfazer no "Editar Caderno": as lições continuam.':
+    'Это можно отменить в «Изменить тетрадь»: уроки останутся.',
+  'Tornar Misto': 'Сделать смешанной',
+  'Outros tipos (tornam o Caderno Misto)': 'Другие типы (делают тетрадь смешанной)',
+  'Editar Caderno': 'Изменить тетрадь',
+  'Editar Caderno · {titulo}': 'Изменить тетрадь · {titulo}',
+  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
+    'Уроков, которые этот тип не принимает: {n}. Они остаются в тетради с пометкой «Смешанный».',
+  'Desfazer: voltar a {tipo}': 'Отменить: вернуть тип «{tipo}»',
+  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
+    'Тетрадь возвращается к прежнему типу и перестаёт принимать новые уроки других типов. Уже добавленные уроки остаются.',
+  'Editar o Caderno não conta como dia de estudo.': 'Изменение тетради не считается днём занятий.',
+  Salvar: 'Сохранить',
+  'Caderno editado.': 'Тетрадь изменена.',
+  'O Caderno voltou ao tipo anterior.': 'Тетрадь вернулась к прежнему типу.',
+  'Caderno editado: {titulo} · tipo {tipo}': 'Тетрадь изменена: {titulo} · тип {tipo}',
 };

@@ -61,7 +61,7 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   await checkAccessibility(page, 'Caderno aberto, painel de download');
 
   await openEntry.getByText('Lições (1)').click();
-  await openEntry.getByRole('button', { name: /Editar/ }).click();
+  await openEntry.getByRole('button', { name: /^Editar · Lição/ }).click();
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Editar lição' })).toBeVisible();
   await expect(dialog.locator('li.lesson-item')).toHaveCount(WORDS.length);
@@ -115,7 +115,7 @@ test('palavras repetidas: a marca, o link para a lição de origem e o "Editar"'
   await expect(openEntry.locator('[data-lesson]').first()).toBeFocused();
 
   await openEntry
-    .getByRole('button', { name: /Editar/ })
+    .getByRole('button', { name: /^Editar · Lição/ })
     .last()
     .click();
   const dialog = page.getByRole('dialog');
@@ -305,21 +305,21 @@ test('nome do arquivo: revisa e baixa com o nome aberto; renomeia e baixa cadern
   expect(reviewed.nome).toBe('meu-ingles.json');
   expect(JSON.parse(reviewed.bytes.toString()).versaoConteudo).toBe(notebook.versaoConteudo + 1);
 
-  const rename = openEntry.getByRole('button', { name: `Renomear · ${TITLE}` });
+  const rename = openEntry.getByRole('button', { name: `Editar Caderno · ${TITLE}` });
   await rename.click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Renomear Caderno' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Editar Caderno' })).toBeVisible();
   const field = dialog.getByLabel('Título do Caderno');
   await expect(field).toBeFocused();
   await field.fill('');
-  await dialog.getByRole('button', { name: 'Renomear', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(dialog.getByRole('alert')).toHaveText('O Caderno precisa de um título.');
-  await checkAccessibility(page, 'Renomear Caderno, com o erro');
+  await checkAccessibility(page, 'Editar Caderno, com o erro');
   await field.fill('Inglês — Trabalho');
   await field.press('Enter');
   await expect(dialog).toBeHidden();
   await expect(
-    openEntry.getByRole('button', { name: 'Renomear · Inglês — Trabalho' })
+    openEntry.getByRole('button', { name: 'Editar Caderno · Inglês — Trabalho' })
   ).toBeFocused();
   await expect(openEntry.locator('[data-edited-badge]')).toBeVisible();
   await checkAccessibility(page, 'Caderno renomeado');
@@ -415,11 +415,17 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   const openEntry = page.locator('li.material--notebook').first();
   await openEntry.getByText('Lições (2)').click();
   await openEntry
-    .getByRole('button', { name: /Editar/ })
+    .getByRole('button', { name: /^Editar · Lição/ })
     .last()
     .click();
   dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('Tipo da lição').locator('option[value="poema"]')).toHaveCount(0);
+  // O Poema não é aceito pelo Caderno de Música: fica no grupo dos outros tipos (E12).
+  await expect(
+    dialog.getByLabel('Tipo da lição').locator(':scope > option[value="poema"]')
+  ).toHaveCount(0);
+  await expect(
+    dialog.getByLabel('Tipo da lição').locator('[data-other-types] option[value="poema"]')
+  ).toHaveCount(1);
   await dialog.getByLabel('Tipo da lição').selectOption('anotacao');
   await expect(dialog.getByLabel('Artista', { exact: true })).toHaveCount(0);
   await checkAccessibility(page, 'Editar lição: tipo, campos e etiquetas');

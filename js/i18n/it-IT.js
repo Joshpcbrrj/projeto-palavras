@@ -1404,4 +1404,25 @@ export default {
   'Escreva o conteúdo da lição.': 'Scrivi il contenuto della lezione.',
   'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
     'Questo tipo di quaderno non accetta lezioni di questo tipo. Per riunire lezioni di altri temi, usa un quaderno Misto.',
+  // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
+  'Tipo de Caderno restrito': 'Tipo di quaderno limitato',
+  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'Il tipo {caderno} è limitato e non accetta lezioni di tipo {licao}. Per aggiungere questa lezione, rendi il quaderno Misto: accetterà tutti i tipi.',
+  'Dá para desfazer no "Editar Caderno": as lições continuam.':
+    'Puoi annullare in "Modifica quaderno": le lezioni restano.',
+  'Tornar Misto': 'Rendi Misto',
+  'Outros tipos (tornam o Caderno Misto)': 'Altri tipi (rendono il quaderno Misto)',
+  'Editar Caderno': 'Modifica quaderno',
+  'Editar Caderno · {titulo}': 'Modifica quaderno · {titulo}',
+  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
+    'Lezioni che questo tipo non accetta: {n}. Restano nel quaderno, con il segno "Misto".',
+  'Desfazer: voltar a {tipo}': 'Annulla: torna a {tipo}',
+  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
+    'Il quaderno torna al tipo precedente e smette di accettare nuove lezioni di altri tipi. Le lezioni che ha già restano.',
+  'Editar o Caderno não conta como dia de estudo.':
+    'Modificare il quaderno non conta come giorno di studio.',
+  Salvar: 'Salva',
+  'Caderno editado.': 'Quaderno modificato.',
+  'O Caderno voltou ao tipo anterior.': 'Il quaderno è tornato al tipo precedente.',
+  'Caderno editado: {titulo} · tipo {tipo}': 'Quaderno modificato: {titulo} · tipo {tipo}',
 };

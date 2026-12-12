@@ -28,7 +28,13 @@
  * - `pageChangeKey`: a descrição de "apagar página" (`CHANGE_TEXTS`).
  */
 
-import { DEFAULT_UI_LANGUAGE, REVIEW_INTERVAL_DAYS, REVIEW_MODES, TYPES } from '../config.js';
+import {
+  DEFAULT_UI_LANGUAGE,
+  NOTEBOOK_TYPE_CATALOG,
+  REVIEW_INTERVAL_DAYS,
+  REVIEW_MODES,
+  TYPES,
+} from '../config.js';
 import { $, html, render } from '../core/dom.js';
 import { readEpubFile } from '../epub/importer.js';
 import { readFile } from '../pdf/importer.js';
@@ -44,7 +50,6 @@ import {
   moveLesson,
   removeLesson,
   removePage,
-  renameNotebook,
   reviewDateNotice,
   setItemLevel,
   setLessonStudy,
@@ -52,12 +57,13 @@ import {
   setReviewMode,
 } from '../study/notebook-manage.js';
 import { notebookErrorMessage, notebookLessons } from '../study/notebook-material.js';
+import { downloadBaseName, isRenamed, openedFileName } from '../study/notebook-name.js';
 import {
-  RENAME_TEXTS,
-  downloadBaseName,
-  isRenamed,
-  openedFileName,
-} from '../study/notebook-name.js';
+  changeNotebookType,
+  editNotebookInfo,
+  mixedUndoType,
+} from '../study/notebook-type-change.js';
+import { notebookType } from '../study/notebook-types.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 import { reviewMode } from '../study/review-mode.js';
 import {
@@ -81,7 +87,7 @@ import {
   uploadStateHtml,
 } from '../ui/notebookActions.js';
 import { downloadFromPanel, notebookDownloadHtml } from '../ui/notebookDownload.js';
-import { openRenameNotebook } from '../ui/notebookRename.js';
+import { EDIT_NOTEBOOK_TEXTS, editNotebookLabel, openEditNotebook } from '../ui/editNotebook.js';
 import { toast } from '../ui/toast.js';
 
 /** Pausa nas alterações antes de gerar a prévia sozinha (ms). */
@@ -465,10 +471,10 @@ export class ManageNotebookScreen {
         <button
           type="button"
           class="btn btn--ghost btn--small"
-          data-action="rename"
-          aria-label="${RENAME_TEXTS.rotulo.replace('{titulo}', () => notebook.titulo)}"
+          data-action="edit-notebook"
+          aria-label="${editNotebookLabel(notebook)}"
         >
-          ✏️ ${RENAME_TEXTS.botao}
+          ${EDIT_NOTEBOOK_TEXTS.botao}
         </button>
       </p>
       ${
@@ -806,7 +812,7 @@ export class ManageNotebookScreen {
       'remove-lesson': () => this.removeLesson(id),
       'remove-page': () => this.removePage(),
       'select-all': () => this.selectAll(),
-      rename: () => this.rename(),
+      'edit-notebook': () => this.editNotebook(),
       level: () => this.setLevel(button.dataset.level),
       undo: () => this.undo(),
       ...this.viewerActions(button),
@@ -945,23 +951,39 @@ export class ManageNotebookScreen {
   }
 
   /**
-   * "Renomear" (E10): o título novo entra como alteração, com o "Desfazer". O erro do validador
-   * fica no diálogo. A alteração é aplicada depois que o diálogo fecha, como no card: redesenhar
-   * com o modal aberto cria o botão na parte inerte da página, e o WebKit recusa o foco nele.
-   * O foco volta para o botão redesenhado.
+   * "Editar Caderno" (E12, no lugar do "Renomear" da E10): título, criador e tipo entram como
+   * uma alteração, com o "Desfazer" da sessão. Depois do "Tornar Misto" (o Caderno enviado não
+   * era Misto), o diálogo também volta ao tipo anterior. O erro do validador fica no diálogo. A
+   * alteração é aplicada depois que o diálogo fecha, como no card: redesenhar com o modal aberto
+   * cria o botão na parte inerte da página, e o WebKit recusa o foco nele. O foco volta para o
+   * botão redesenhado.
    */
-  async rename() {
-    let renamed = null;
-    await openRenameNotebook(this.notebook, {
-      rename: (title) => {
-        renamed = renameNotebook(this.notebook, title);
+  async editNotebook() {
+    const current = this.notebook;
+    const undoType = mixedUndoType(current, this.session.origin);
+    let edited = null;
+    await openEditNotebook(current, {
+      save: (info) => {
+        edited = editNotebookInfo(current, info);
+      },
+      undoType: undoType ?? undefined,
+      undo: () => {
+        edited = changeNotebookType(current, undoType);
       },
     });
-    if (renamed && renamed.titulo !== this.notebook.titulo) {
-      const notebook = renamed;
-      this.apply(() => notebook, describeChange('renomear', { titulo: notebook.titulo }));
+    if (edited && JSON.stringify(edited) !== JSON.stringify(current)) {
+      const notebook = edited;
+      const onlyTitle =
+        JSON.stringify({ ...notebook, titulo: current.titulo }) === JSON.stringify(current);
+      const description = onlyTitle
+        ? describeChange('renomear', { titulo: notebook.titulo })
+        : describeChange('editarCaderno', {
+            titulo: notebook.titulo,
+            tipo: NOTEBOOK_TYPE_CATALOG[notebookType(notebook)].nome,
+          });
+      this.apply(() => notebook, description);
     }
-    this.root.querySelector('[data-action="rename"]')?.focus();
+    this.root.querySelector('[data-action="edit-notebook"]')?.focus();
   }
 
   undo() {

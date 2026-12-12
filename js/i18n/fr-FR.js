@@ -1414,4 +1414,25 @@ export default {
   'Escreva o conteúdo da lição.': 'Écrivez le contenu de la leçon.',
   'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
     'Ce type de cahier n’accepte pas les leçons de ce type. Pour réunir des leçons d’autres thèmes, utilisez un cahier Mixte.',
+  // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
+  'Tipo de Caderno restrito': 'Type de cahier restreint',
+  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'Le type {caderno} est restreint et n’accepte pas les leçons de type {licao}. Pour ajouter cette leçon, rendez le cahier Mixte : il acceptera tous les types.',
+  'Dá para desfazer no "Editar Caderno": as lições continuam.':
+    'Vous pouvez annuler dans « Modifier le cahier » : les leçons restent.',
+  'Tornar Misto': 'Rendre Mixte',
+  'Outros tipos (tornam o Caderno Misto)': 'Autres types (rendent le cahier Mixte)',
+  'Editar Caderno': 'Modifier le cahier',
+  'Editar Caderno · {titulo}': 'Modifier le cahier · {titulo}',
+  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
+    'Leçons que ce type n’accepte pas : {n}. Elles restent dans le cahier, avec la marque « Mixte ».',
+  'Desfazer: voltar a {tipo}': 'Annuler : revenir à {tipo}',
+  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
+    'Le cahier revient à son type précédent et n’accepte plus de nouvelles leçons d’autres types. Les leçons qu’il contient déjà restent.',
+  'Editar o Caderno não conta como dia de estudo.':
+    'Modifier le cahier ne compte pas comme un jour d’étude.',
+  Salvar: 'Enregistrer',
+  'Caderno editado.': 'Cahier modifié.',
+  'O Caderno voltou ao tipo anterior.': 'Le cahier est revenu à son type précédent.',
+  'Caderno editado: {titulo} · tipo {tipo}': 'Cahier modifié : {titulo} · type {tipo}',
 };

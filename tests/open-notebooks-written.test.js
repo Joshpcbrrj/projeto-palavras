@@ -4,9 +4,9 @@
  */
 import { describe, expect, test } from 'vitest';
 import { saveLessonEdit } from '../js/study/lesson-details.js';
-import { applyOpenRename } from '../js/study/notebook-name.js';
 import {
   appendOpenLesson,
+  applyOpenNotebookEdit,
   applyOpenEdit,
   downloadVersion,
   emptyOpenNotebooksState,
@@ -148,7 +148,7 @@ describe('"Nova lição" num Caderno aberto de um arquivo', () => {
 
   test('o selo "Editado" de um arquivo aberto sem mudança: não', () => {
     expect(showsEditedBadge(opened())).toBe(false);
-    const renamed = applyOpenRename(opened(), 'Outro');
+    const renamed = applyOpenNotebookEdit(opened(), { titulo: 'Outro' });
     expect(showsEditedBadge(renamed)).toBe(true);
     expect(showsEditedBadge(markDownloaded(renamed))).toBe(false);
   });

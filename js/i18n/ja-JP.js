@@ -1393,4 +1393,24 @@ export default {
   'Escreva o conteúdo da lição.': 'レッスンの内容を書いてください。',
   'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
     'この種類のノートは、この種類のレッスンを受け付けません。ほかのテーマのレッスンをまとめるには、ミックスのノートを使ってください。',
+  // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
+  'Tipo de Caderno restrito': '制限のあるノートの種類',
+  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    '{caderno} の種類には制限があり、{licao} のレッスンを受け付けません。このレッスンを追加するには、ノートをミックスにしてください。すべての種類を受け付けるようになります。',
+  'Dá para desfazer no "Editar Caderno": as lições continuam.':
+    '「ノートを編集」で元に戻せます。レッスンはそのまま残ります。',
+  'Tornar Misto': 'ミックスにする',
+  'Outros tipos (tornam o Caderno Misto)': 'ほかの種類（ノートをミックスにします）',
+  'Editar Caderno': 'ノートを編集',
+  'Editar Caderno · {titulo}': 'ノートを編集 · {titulo}',
+  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
+    'この種類が受け付けないレッスン: {n}。レッスンは「ミックス」の印をつけてノートに残ります。',
+  'Desfazer: voltar a {tipo}': '元に戻す: {tipo} に戻す',
+  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
+    'ノートは前の種類に戻り、ほかの種類の新しいレッスンを受け付けなくなります。すでにあるレッスンは残ります。',
+  'Editar o Caderno não conta como dia de estudo.': 'ノートの編集は学習日として数えられません。',
+  Salvar: '保存',
+  'Caderno editado.': 'ノートを編集しました。',
+  'O Caderno voltou ao tipo anterior.': 'ノートは前の種類に戻りました。',
+  'Caderno editado: {titulo} · tipo {tipo}': 'ノートを編集しました: {titulo} · 種類 {tipo}',
 };

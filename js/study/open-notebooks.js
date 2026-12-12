@@ -14,13 +14,14 @@
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
 
-import { NOTEBOOK_TYPE_CATALOG } from '../config.js';
+import { NOTEBOOK_TYPE_CATALOG, NOTEBOOK_TYPES } from '../config.js';
 import { refreshLinks } from './internal-links.js';
 import { isMixed, notebookType } from './notebook-types.js';
 import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
 import { notebookBaseName } from './notebook-content.js';
 import { appendWrittenLesson } from './written-lesson.js';
+import { editNotebookInfo, turnMixed } from './notebook-type-change.js';
 import {
   todayReviewsMessage,
   longestStreak,
@@ -205,7 +206,7 @@ export function markDownloaded(openEntry) {
  * primeiro download, mesmo com lições novas e edições antes dele) e o download pendente (o
  * aviso ao sair). Nada é guardado no navegador.
  */
-export function registerCreatedNotebook(state, notebook) {
+export function registerCreatedNotebook(state, notebook, { previousType } = {}) {
   const next = registerOpenNotebook(state, {
     formato: notebook.formato,
     id: notebook.id,
@@ -217,7 +218,14 @@ export function registerCreatedNotebook(state, notebook) {
   return {
     ...next,
     notebooks: next.notebooks.map((entry) =>
-      entry.id === notebook.id ? { ...entry, created: true, pendingDownload: true } : entry
+      entry.id === notebook.id
+        ? {
+            ...entry,
+            created: true,
+            pendingDownload: true,
+            ...(previousType ? { previousType } : {}),
+          }
+        : entry
     ),
   };
 }
@@ -231,18 +239,38 @@ const inMemoryOrigin = (openEntry) =>
   openEntry.origin ?? (openEntry.created || openEntry.edited ? undefined : openEntry.caderno);
 
 /**
+ * Tipo anterior do "Desfazer" (E12, Decisão 73), só na visita: guardado quando o Caderno vira
+ * Misto, mantido enquanto ele continua Misto e descartado quando ele volta a um tipo fixo.
+ */
+function previousTypeFor(openEntry, next) {
+  const { previousType: _previous, ...rest } = openEntry;
+  const before = notebookType(openEntry.caderno);
+  if (notebookType(next) !== NOTEBOOK_TYPES.MIXED) return rest;
+  if (before !== NOTEBOOK_TYPES.MIXED) return { ...rest, previousType: before };
+  return openEntry.previousType ? { ...rest, previousType: openEntry.previousType } : rest;
+}
+
+/**
  * "Nova lição" no card (E11): a lição escrita no app entra no fim do Caderno aberto, com o dia
- * de estudo (Decisão 9), e a versão nova sai uma vez por download (`downloadVersion`).
+ * de estudo (Decisão 9), e a versão nova sai uma vez por download (`downloadVersion`). Com
+ * `turnMixed` (a escolha "Tornar Misto" do aviso de tipo restrito, E12), o Caderno vira Misto
+ * antes; a troca não conta o dia, a lição conta.
  * @param {object} openEntry
  * @param {object} lesson tipo, título, idioma, texto, campos e etiquetas (`writtenLesson`)
- * @param {{hoje?: Date}} [options]
+ * @param {{hoje?: Date, turnMixed?: boolean}} [options]
  * @throws {NotebookError} tipo recusado, outro idioma-base, lição vazia
  */
-export function appendOpenLesson(openEntry, lesson, { hoje: today = new Date() } = {}) {
+export function appendOpenLesson(
+  openEntry,
+  lesson,
+  { hoje: today = new Date(), turnMixed: mixed = false } = {}
+) {
   const current = openEntry.caderno;
-  const appended = appendWrittenLesson(current, lesson, { hoje: today });
+  const appended = appendWrittenLesson(mixed ? turnMixed(current) : current, lesson, {
+    hoje: today,
+  });
   return {
-    ...openEntry,
+    ...previousTypeFor(openEntry, appended),
     caderno: {
       ...appended,
       versaoConteudo: current.versaoConteudo,
@@ -261,7 +289,7 @@ export function appendOpenLesson(openEntry, lesson, { hoje: today = new Date() }
 export function applyOpenEdit(openEntry, notebook) {
   const current = openEntry.caderno;
   return {
-    ...openEntry,
+    ...previousTypeFor(openEntry, notebook),
     caderno: openEntry.created
       ? {
           ...notebook,
@@ -274,6 +302,37 @@ export function applyOpenEdit(openEntry, notebook) {
 }
 
 /**
+ * "Editar Caderno" no card (E12, Decisão 73): título, tipo e criador. Como o "Renomear" (E10),
+ * não conta como dia de estudo, e a versão nova sai uma vez por download; o título novo faz o
+ * download sair como `caderno_<título>`. Sem mudança, a mesma entrada.
+ * @param {object} openEntry
+ * @param {{titulo?: string, tipo?: string, criador?: string}} info
+ * @throws {NotebookError}
+ */
+export function applyOpenNotebookEdit(openEntry, info) {
+  const current = openEntry.caderno;
+  const notebook = editNotebookInfo(current, info);
+  if (JSON.stringify(notebook) === JSON.stringify(current)) return openEntry;
+  return {
+    ...previousTypeFor(openEntry, notebook),
+    caderno: notebook,
+    origin: inMemoryOrigin(openEntry),
+    ...(notebook.titulo !== current.titulo || openEntry.renamed ? { renamed: true } : {}),
+    notebookEdited: true,
+    pendingDownload: true,
+  };
+}
+
+/**
+ * "Desfazer" do "Tornar Misto" (E12): o Caderno volta ao tipo anterior, com todas as lições
+ * (as de outros tipos ganham a marca " · Misto"). Sem tipo anterior, a mesma entrada.
+ */
+export const undoOpenMixed = (openEntry) =>
+  openEntry.previousType
+    ? applyOpenNotebookEdit(openEntry, { tipo: openEntry.previousType })
+    : openEntry;
+
+/**
  * Selo "Editado" do card: a lição editada (fica até sair da tela, como antes) e, até o
  * download, o Caderno criado, renomeado, com as notas mudadas ou com lição nova.
  */
@@ -281,7 +340,11 @@ export const showsEditedBadge = (openEntry) =>
   Boolean(openEntry.edited) ||
   (Boolean(openEntry.pendingDownload) &&
     Boolean(
-      openEntry.created || openEntry.notesChanged || openEntry.renamed || openEntry.lessonAdded
+      openEntry.created ||
+      openEntry.notesChanged ||
+      openEntry.renamed ||
+      openEntry.lessonAdded ||
+      openEntry.notebookEdited
     ));
 
 /** Nome do JSON refeito a partir das lições: o nome do arquivo aberto, com `.json`. */

@@ -1314,4 +1314,24 @@ export default {
   'Escreva o conteúdo da lição.': '请填写课程内容。',
   'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
     '这种类型的笔记本不接受这种类型的课程。要汇集其他主题的课程，请使用混合笔记本。',
+  // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
+  'Tipo de Caderno restrito': '受限的笔记本类型',
+  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    '{caderno} 类型受限，不接受 {licao} 类型的课程。要添加这节课，请把笔记本改为混合：它将接受所有类型。',
+  'Dá para desfazer no "Editar Caderno": as lições continuam.':
+    '可以在“编辑笔记本”中撤销：课程会保留。',
+  'Tornar Misto': '改为混合',
+  'Outros tipos (tornam o Caderno Misto)': '其他类型（会把笔记本改为混合）',
+  'Editar Caderno': '编辑笔记本',
+  'Editar Caderno · {titulo}': '编辑笔记本 · {titulo}',
+  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
+    '此类型不接受的课程：{n}。它们会留在笔记本中，并带有“混合”标记。',
+  'Desfazer: voltar a {tipo}': '撤销：恢复为 {tipo}',
+  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
+    '笔记本恢复为之前的类型，不再接受其他类型的新课程。已有的课程会保留。',
+  'Editar o Caderno não conta como dia de estudo.': '编辑笔记本不计为学习日。',
+  Salvar: '保存',
+  'Caderno editado.': '笔记本已编辑。',
+  'O Caderno voltou ao tipo anterior.': '笔记本已恢复为之前的类型。',
+  'Caderno editado: {titulo} · tipo {tipo}': '笔记本已编辑：{titulo} · 类型 {tipo}',
 };

@@ -39,6 +39,8 @@ import {
   lessonTypeName,
   perLessonLanguage,
 } from '../study/notebook-types.js';
+import { otherLessonTypes } from '../study/notebook-type-change.js';
+import { RESTRICTED_TYPE_TEXTS } from './restrictedType.js';
 
 /** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
 export const LESSON_DETAILS_TEXTS = Object.freeze({
@@ -214,12 +216,23 @@ function tagsHtml(tags, suggestions) {
 
 /**
  * Tipos do seletor: os que o tipo do Caderno aceita e, na edição de uma lição de um arquivo
- * de outra versão, fora da regra (E11), o tipo atual dela, para ele aparecer e ficar.
+ * de outra versão, fora da regra (E11), o tipo atual dela, para ele aparecer e ficar. Os outros
+ * tipos (E12) vêm à parte: escolher um deles pede "Tornar Misto" ao salvar.
  */
 function typeChoices(notebookType, mode, original) {
   const options = lessonTypeOptions(notebookType, mode);
-  return original && !options.includes(original) ? [...options, original] : options;
+  const accepted = original && !options.includes(original) ? [...options, original] : options;
+  return {
+    accepted,
+    others: otherLessonTypes(notebookType, mode).filter((type) => !accepted.includes(type)),
+  };
 }
+
+/** Uma opção do seletor do tipo da lição. */
+const typeOptionHtml = (type, chosen) =>
+  html`<option value="${type}" ${type === chosen ? html`selected` : ''}>
+    ${lessonTypeName(type, 'pt-BR')}
+  </option>`;
 
 /**
  * Seção "Lição": o tipo (só os compatíveis com o corpo, os sugeridos pelo tipo do Caderno
@@ -228,17 +241,20 @@ function typeChoices(notebookType, mode, original) {
 function detailsHtml(state, { notebookType, mode, help, original }) {
   const t = LESSON_DETAILS_TEXTS;
   const keys = typeFieldKeys(state.tipo);
+  const { accepted, others } = typeChoices(notebookType, mode, original);
   return html`<fieldset class="lesson-details" data-lesson-details>
     <legend class="field__label">${t.licao}</legend>
     <label class="field">
       <span class="field__label">${t.tipoLicao}</span>
       <select class="input" data-lesson-type-select>
-        ${typeChoices(notebookType, mode, original).map(
-          (type) =>
-            html`<option value="${type}" ${type === state.tipo ? html`selected` : ''}>
-              ${lessonTypeName(type, 'pt-BR')}
-            </option>`
-        )}
+        ${accepted.map((type) => typeOptionHtml(type, state.tipo))}
+        ${
+          others.length
+            ? html`<optgroup label="${RESTRICTED_TYPE_TEXTS.outrosTipos}" data-other-types>
+                ${others.map((type) => typeOptionHtml(type, state.tipo))}
+              </optgroup>`
+            : ''
+        }
       </select>
     </label>
     ${
