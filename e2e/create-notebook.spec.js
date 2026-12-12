@@ -15,7 +15,7 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   let dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Criar Caderno' })).toBeVisible();
   await dialog.locator('#notebookType').selectOption('misto');
-  await expect(dialog.locator('[data-lesson-type-select] option')).toHaveCount(9);
+  await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(9);
   await dialog.locator('#notebookTitle').fill('Meu misto');
   await writeLesson(dialog, {
     type: 'anotacao',
@@ -74,7 +74,7 @@ test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('#notebookType')).toHaveValue('idiomas');
   const types = await dialog
-    .locator('[data-lesson-type-select] option')
+    .locator('[data-lesson-type-select] > option')
     .evaluateAll((options) => options.map((o) => o.value));
   expect(types).toEqual(['palavras', 'frases', 'texto']);
   await dialog.locator('#notebookTitle').fill('Inglês');
@@ -86,7 +86,7 @@ test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e
   await card.getByRole('button', { name: 'Nova lição · Inglês' }).click();
   const next = page.getByRole('dialog');
   const nextTypes = await next
-    .locator('[data-lesson-type-select] option')
+    .locator('[data-lesson-type-select] > option')
     .evaluateAll((options) => options.map((o) => o.value));
   expect(nextTypes).toEqual(['palavras', 'frases', 'texto']);
 });

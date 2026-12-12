@@ -14,16 +14,11 @@
  */
 
 import { notebookBaseName } from './notebook-content.js';
-import { renameNotebook } from './notebook-manage.js';
 
-/** Textos do "Renomear" (traduzidos pelo catálogo, nos 8 idiomas). */
+/** Textos do título no "Editar Caderno" (E12; traduzidos pelo catálogo, nos 8 idiomas). */
 export const RENAME_TEXTS = Object.freeze({
-  botao: 'Renomear',
-  rotulo: 'Renomear · {titulo}',
-  titulo: 'Renomear Caderno',
   campo: 'Título do Caderno',
   ajuda: 'Depois de renomear, os arquivos baixados passam a se chamar caderno_<título>.',
-  feito: 'Caderno renomeado.',
 });
 
 /** Tamanho máximo do nome aberto aproveitado (sem a extensão). */
@@ -83,24 +78,3 @@ export function openedFileName(openEntry) {
 
 /** O título do Caderno é outro que o do arquivo enviado (o Gerenciar desfaz e volta). */
 export const isRenamed = (notebook, original) => notebook.titulo !== original.titulo;
-
-/**
- * Entrada do Caderno aberto depois de renomear no card (Decisão 70c): o Caderno novo, a origem
- * (base da versão nova do download, como na revisão e nas notas), a marca de renomeado (o
- * próximo download sai como `caderno_<título>`) e o download pendente. Não conta como dia de
- * estudo nem muda a versão em memória. Com o mesmo título, a mesma entrada.
- * @param {{caderno: object, origin?: object}} openEntry
- * @param {string} title
- * @throws {NotebookError} título vazio ou com mais de 200 caracteres
- */
-export function applyOpenRename(openEntry, title) {
-  const notebook = renameNotebook(openEntry.caderno, title);
-  if (notebook.titulo === openEntry.caderno.titulo) return openEntry;
-  return {
-    ...openEntry,
-    caderno: notebook,
-    origin: openEntry.origin ?? openEntry.caderno,
-    renamed: true,
-    pendingDownload: true,
-  };
-}

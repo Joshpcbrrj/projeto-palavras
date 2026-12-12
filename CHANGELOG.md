@@ -5,8 +5,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.40.0] - 2026-12-12
+
+### Adicionado
+
+- "Editar Caderno" (E12, Decisão 73), no card de cada Caderno aberto e no Gerenciar (PDF e EPUB), no lugar do "Renomear": título, criador e tipo do Caderno. Trocar o tipo não conta como dia de estudo, e a versão nova sai uma vez por download. Trocar para um tipo que não aceita lições do Caderno é permitido: as lições ficam, com a marca " · Misto", e o diálogo avisa quantas são.
+- Qualquer tipo de lição em qualquer Caderno: quando o tipo do Caderno não aceita o da lição, o app avisa que o tipo é restrito e oferece "Tornar Misto". O aviso aparece em "Nova lição", "Criar Caderno" (na tela inicial e a partir de um material), "Incrementar ao Caderno" e "Editar lição". Sem a escolha, nada muda. O seletor do tipo da lição mostra os tipos aceitos primeiro e os outros num grupo à parte, "Outros tipos (tornam o Caderno Misto)".
+- "Desfazer" no "Editar Caderno", durante a visita: o Caderno que virou Misto volta ao tipo anterior, mantém as lições de outros tipos (com a marca " · Misto") e volta a pedir o aviso para uma lição nova fora da regra. O formato do Caderno não muda.
+- Textos novos nos 8 idiomas e teste de ponta a ponta do fluxo (Música, Receita, "Tornar Misto", "Desfazer", baixar e reabrir).
+
+### Alterado
+
+- O diálogo "Renomear Caderno" deu lugar ao "Editar Caderno"; renomear continua igual (depois de trocar o título, o download sai como `caderno_<título>`).
+
 ### Documentação
 
+- Decisão 75 e prompt E17 (modo de revisão por lição e limite de lições do Caderno, pedidos do dono do projeto durante a E12), na fila depois da E16 e antes da E04.
 - Decisão 74 e prompts E13 (tela inicial organizada pelos Cadernos: o manual do app no topo, com "Ver na tela", PDF e EPUB visíveis; Criar, Abrir e Editar Caderno; painéis "Lições" e "Abrir arquivo"; atalhos por tipo; os modos de idiomas numa subpágina "Idiomas"), E14 (calendário de revisões), E15 (visualizador de arquivos: ver o PDF, o EPUB, a legenda ou o texto, escolher o trecho e usar no estudo ou numa lição de qualquer tipo; substitui os Prompts 32 e 33) e E16 (subtelas da tela inicial, a partir de demos aprovadas), na fila logo depois da E12 e antes da E04. As demos ficam em `prompts/planejamento/saidas/`. O Prompt 43 fica com o visual, os Prompts 51 e 52 ganham a nota do manual no topo, o 81 reaproveita o calendário, e a E04 passa a depender da E16.
 - Ciclo 05 da E11: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md` (validação com números, aprendizado e pendências) e a tabela "Arquitetura-alvo" com os módulos da lição escrita no app e a regra do que cada tipo aceita. A ordem da fila não muda: a E12 vem em seguida, conferida com o código, e passa a pedir o diálogo do "Editar Caderno" num arquivo próprio (regra 68d) e o teste de ponta a ponta repetido no WebKit antes do PR.
 

@@ -29,6 +29,7 @@ export const CHANGE_TEXTS = Object.freeze({
   revisarVarios: 'Lição {n}: {total} itens marcados como "Revisar"',
   modoRevisao: 'Modo de revisão: {t}',
   renomear: 'Caderno renomeado: {titulo}',
+  editarCaderno: 'Caderno editado: {titulo} · tipo {tipo}',
 });
 
 /** Descrição de uma alteração, com os valores no lugar dos marcadores. */

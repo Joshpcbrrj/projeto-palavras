@@ -24,7 +24,7 @@ const CATALOG = {
   'it-IT': itIT,
 };
 
-const TRANSLATABLE_ATTRIBUTES = ['aria-label', 'placeholder', 'title', 'alt'];
+const TRANSLATABLE_ATTRIBUTES = ['aria-label', 'placeholder', 'title', 'alt', 'label'];
 const originalTexts = new WeakMap();
 const lastTranslations = new WeakMap();
 const originalAttributes = new WeakMap();

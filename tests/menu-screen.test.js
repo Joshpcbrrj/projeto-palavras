@@ -45,7 +45,7 @@ describe('entrada do aplicativo', () => {
 
   test('"Criar Caderno" (E11): cria pela tela inicial e abre o Caderno no card', async () => {
     const created = { id: 'novo' };
-    const create = vi.fn(async () => created);
+    const create = vi.fn(async () => ({ notebook: created }));
     const open = vi.fn();
     const go = vi.fn();
     mountScreen(new MenuScreen({ create, open, navigate: go }), root);
@@ -55,7 +55,7 @@ describe('entrada do aplicativo', () => {
     expect(button.closest('.menu__formats')).toBeNull();
     button.click();
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('revisar?area=cadernos'));
-    expect(open).toHaveBeenCalledWith(created);
+    expect(open).toHaveBeenCalledWith(created, { previousType: undefined });
   });
 
   test('"Criar Caderno" cancelado: fica na tela inicial', async () => {

@@ -1409,4 +1409,25 @@ export default {
   'Escreva o conteúdo da lição.': 'Escribe el contenido de la lección.',
   'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
     'Este tipo de cuaderno no acepta lecciones de este tipo. Para reunir lecciones de otros temas, usa un cuaderno Mixto.',
+  // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
+  'Tipo de Caderno restrito': 'Tipo de cuaderno restringido',
+  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'El tipo {caderno} está restringido y no acepta lecciones del tipo {licao}. Para añadir esta lección, convierte el cuaderno en Mixto: pasará a aceptar todos los tipos.',
+  'Dá para desfazer no "Editar Caderno": as lições continuam.':
+    'Puedes deshacerlo en "Editar cuaderno": las lecciones se quedan.',
+  'Tornar Misto': 'Convertir en Mixto',
+  'Outros tipos (tornam o Caderno Misto)': 'Otros tipos (convierten el cuaderno en Mixto)',
+  'Editar Caderno': 'Editar cuaderno',
+  'Editar Caderno · {titulo}': 'Editar cuaderno · {titulo}',
+  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
+    'Lecciones que este tipo no acepta: {n}. Se quedan en el cuaderno, con la marca "Mixto".',
+  'Desfazer: voltar a {tipo}': 'Deshacer: volver a {tipo}',
+  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
+    'El cuaderno vuelve al tipo anterior y deja de aceptar lecciones nuevas de otros tipos. Las lecciones que ya tiene se quedan.',
+  'Editar o Caderno não conta como dia de estudo.':
+    'Editar el cuaderno no cuenta como día de estudio.',
+  Salvar: 'Guardar',
+  'Caderno editado.': 'Cuaderno editado.',
+  'O Caderno voltou ao tipo anterior.': 'El cuaderno volvió al tipo anterior.',
+  'Caderno editado: {titulo} · tipo {tipo}': 'Cuaderno editado: {titulo} · tipo {tipo}',
 };

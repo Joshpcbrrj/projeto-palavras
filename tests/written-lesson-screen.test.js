@@ -29,7 +29,7 @@ const select = (root, selector, value) => {
   element.dispatchEvent(new Event('change', { bubbles: true }));
 };
 const options = (root, selector) =>
-  [...root.querySelectorAll(`${selector} option`)].map((o) => o.value);
+  [...root.querySelectorAll(`${selector} > option`)].map((o) => o.value);
 const typeOptions = (root) => options(root, '[data-lesson-type-select]');
 const write = (root, text) => {
   root.querySelector('#writtenLessonText').value = text;
@@ -70,7 +70,7 @@ describe('"Criar Caderno" na tela inicial', () => {
     d.querySelector('#notebookTitle').value = 'Inglês';
     write(d, 'apple\nbanana\n');
     d.querySelector('[data-create-notebook]').click();
-    const notebook = await closed;
+    const { notebook } = await closed;
     expect(notebook).not.toHaveProperty('tipo');
     expect(notebook).not.toHaveProperty('revisao');
     expect(notebook).toMatchObject({ titulo: 'Inglês', idioma: 'en', versaoConteudo: 1 });
@@ -92,7 +92,7 @@ describe('"Criar Caderno" na tela inicial', () => {
     d.querySelector('#writtenLessonTitle').value = 'Ideias';
     write(d, 'Primeira linha\n\nSegunda linha');
     d.querySelector('[data-create-notebook]').click();
-    const notebook = await closed;
+    const { notebook } = await closed;
     expect(notebook).toMatchObject({ tipo: 'misto', idioma: 'pt' });
     expect(notebook.sessoes[0]).toMatchObject({
       tipo: 'anotacao',
@@ -110,7 +110,7 @@ describe('"Criar Caderno" na tela inicial', () => {
     d.querySelector('[data-lesson-field="artista"]').value = 'Manu Chao';
     write(d, 'Solo voy con mi pena');
     d.querySelector('[data-create-notebook]').click();
-    const notebook = await closed;
+    const { notebook } = await closed;
     expect(notebook.sessoes[0]).toMatchObject({ tipo: 'letra', campos: { artista: 'Manu Chao' } });
   });
 

@@ -1393,4 +1393,25 @@ export default {
   'Escreva o conteúdo da lição.': 'Write the lesson content.',
   'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
     'This notebook type does not accept lessons of this type. To gather lessons on other topics, use a Mixed notebook.',
+  // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
+  'Tipo de Caderno restrito': 'Restricted notebook type',
+  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'The {caderno} type is restricted and does not accept {licao} lessons. To add this lesson, make the notebook Mixed: it will accept every type.',
+  'Dá para desfazer no "Editar Caderno": as lições continuam.':
+    'You can undo this in "Edit notebook": the lessons stay.',
+  'Tornar Misto': 'Make Mixed',
+  'Outros tipos (tornam o Caderno Misto)': 'Other types (make the notebook Mixed)',
+  'Editar Caderno': 'Edit notebook',
+  'Editar Caderno · {titulo}': 'Edit notebook · {titulo}',
+  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
+    'Lessons this type does not accept: {n}. They stay in the notebook, with the "Mixed" mark.',
+  'Desfazer: voltar a {tipo}': 'Undo: back to {tipo}',
+  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
+    'The notebook goes back to its previous type and stops accepting new lessons of other types. The lessons it already has stay.',
+  'Editar o Caderno não conta como dia de estudo.':
+    'Editing the notebook does not count as a study day.',
+  Salvar: 'Save',
+  'Caderno editado.': 'Notebook edited.',
+  'O Caderno voltou ao tipo anterior.': 'The notebook is back to its previous type.',
+  'Caderno editado: {titulo} · tipo {tipo}': 'Notebook edited: {titulo} · type {tipo}',
 };

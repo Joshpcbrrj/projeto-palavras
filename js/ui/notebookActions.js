@@ -46,6 +46,8 @@ import {
   readNotebookOptions,
 } from './lessonDetailsForm.js';
 import { openDialog, confirmDialog } from './dialog.js';
+import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
+import { needsMixed, turnMixed } from '../study/notebook-type-change.js';
 import { toast } from './toast.js';
 
 /** Textos fixos das ações do Caderno (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -193,7 +195,21 @@ export function openCreateNotebook(
         mode: material.tipo,
       });
       bindNotebookOptions(dialog, (type) => details.setNotebookType(type));
-      dialog.querySelector('[data-create-notebook]').addEventListener('click', () => {
+      dialog.querySelector('[data-create-notebook]').addEventListener('click', async () => {
+        let lesson;
+        let chosen;
+        try {
+          lesson = details.read();
+          chosen = readNotebookOptions(dialog);
+        } catch (error) {
+          showNotebookError(dialog, error);
+          return;
+        }
+        // Tipo de lição que o tipo escolhido não aceita: o aviso e "Tornar Misto" (E12).
+        const answer = needsMixed({ tipo: chosen.tipo }, lesson.tipo)
+          ? await askTurnMixed(chosen.tipo, lesson.tipo)
+          : NO_CHANGE;
+        if (!answer) return;
         const moment = today();
         try {
           const options = {
@@ -201,8 +217,9 @@ export function openCreateNotebook(
             criador: dialog.querySelector('#notebookCreator').value,
             variante: chosenVariant(dialog, material),
             hoje: moment,
-            ...readNotebookOptions(dialog),
-            licao: details.read(),
+            ...chosen,
+            ...(answer.turnMixed ? { tipo: 'misto' } : {}),
+            licao: lesson,
           };
           created = convert
             ? convertToNotebook(material, options)
@@ -403,16 +420,33 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
         update();
       });
 
-      button.addEventListener('click', () => {
+      button.addEventListener('click', async () => {
         const upload = uploadState(state);
         if (upload.state !== UPLOAD_STATES.READY) return;
+        const notebook = upload.openEntry.caderno;
+        let lesson;
+        try {
+          lesson = details.read();
+        } catch (error) {
+          showNotebookError(dialog, error);
+          return;
+        }
+        // Tipo de lição que o Caderno não aceita: o aviso e "Tornar Misto" (E12).
+        const answer = needsMixed(notebook, lesson.tipo)
+          ? await askTurnMixed(notebookType(notebook), lesson.tipo)
+          : NO_CHANGE;
+        if (!answer) return;
         const moment = today();
         try {
-          result = appendLessonFromMaterial(upload.openEntry.caderno, material, {
-            variante: chosenVariant(dialog, material),
-            hoje: moment,
-            licao: details.read(),
-          });
+          result = appendLessonFromMaterial(
+            answer.turnMixed ? turnMixed(notebook) : notebook,
+            material,
+            {
+              variante: chosenVariant(dialog, material),
+              hoje: moment,
+              licao: lesson,
+            }
+          );
         } catch (error) {
           showNotebookError(dialog, error);
           return;

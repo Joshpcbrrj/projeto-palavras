@@ -5,13 +5,15 @@
  * Só monta e liga (Decisão 68d): as regras ficam em `js/study/written-lesson.js` (a lição
  * escrita e o Caderno criado) e em `js/study/notebook-types.js` (o que cada
  * tipo de Caderno aceita). A seção "Lição" (tipo, campos e etiquetas) é a da E03 2/2
- * (`lessonDetailsEditor`), sem o modo do corpo: todos os tipos que o Caderno aceita.
+ * (`lessonDetailsEditor`), sem o modo do corpo: todos os tipos que o Caderno aceita e, à parte,
+ * os outros, que pedem "Tornar Misto" (E12, `askTurnMixed`).
  */
 
 import {
   DEFAULT_LANGUAGE,
   DEFAULT_UI_LANGUAGE,
   LANGUAGES,
+  NOTEBOOK_TYPES,
   TYPES,
   languageVariants,
 } from '../config.js';
@@ -30,6 +32,8 @@ import {
   readNotebookOptions,
 } from './lessonDetailsForm.js';
 import { openDialog } from './dialog.js';
+import { NO_CHANGE, askTurnMixed } from './restrictedType.js';
+import { needsMixed } from '../study/notebook-type-change.js';
 import { toast } from './toast.js';
 
 /** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -148,9 +152,12 @@ function showError(dialog, error, selector = '[data-notebook-status]') {
  * Diálogo "Criar Caderno" da tela inicial (Decisão 71d): o tipo do Caderno e o modo de revisão,
  * o título, o criador, o idioma (o idioma-base em Idiomas; o padrão das lições nos outros
  * tipos) e a primeira lição, escrita ali. Sem mexer nas opções, o Caderno de Idiomas com a
- * escada, como o criado a partir de um material.
+ * escada, como o criado a partir de um material. Com uma lição de tipo que o tipo escolhido
+ * não aceita, o aviso de tipo restrito (E12): com "Tornar Misto", o Caderno nasce Misto, e o
+ * tipo escolhido volta como `previousType`, para o "Desfazer" do card.
  * @param {{hoje?: () => Date}} [options]
- * @returns {Promise<object|null>} o Caderno criado, ou null se cancelado
+ * @returns {Promise<{notebook: object, previousType?: string}|null>} o Caderno criado, ou null
+ *   se cancelado
  */
 export function openCreateWrittenNotebook({ hoje: today = () => new Date() } = {}) {
   const t = CREATE_NOTEBOOK_TEXTS;
@@ -195,19 +202,34 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date() } = {
         lesson.setNotebookType(type);
         syncLanguage(type);
       });
-      dialog.querySelector('[data-create-notebook]').addEventListener('click', () => {
+      dialog.querySelector('[data-create-notebook]').addEventListener('click', async () => {
+        let written;
+        let options;
+        try {
+          written = lesson.read();
+          options = readNotebookOptions(dialog);
+        } catch (error) {
+          showError(dialog, error);
+          return;
+        }
+        const answer = needsMixed({ tipo: options.tipo }, written.tipo)
+          ? await askTurnMixed(options.tipo, written.tipo)
+          : NO_CHANGE;
+        if (!answer) return;
         const moment = today();
         try {
-          created = createWrittenNotebook(
+          const notebook = createWrittenNotebook(
             {
               titulo: dialog.querySelector('#notebookTitle').value,
               criador: dialog.querySelector('#notebookCreator').value,
               idioma: dialog.querySelector('#writtenLanguage').value,
-              ...readNotebookOptions(dialog),
-              licao: lesson.read(),
+              ...options,
+              ...(answer.turnMixed ? { tipo: NOTEBOOK_TYPES.MIXED } : {}),
+              licao: written,
             },
             { hoje: moment }
           );
+          created = answer.turnMixed ? { notebook, previousType: options.tipo } : { notebook };
         } catch (error) {
           showError(dialog, error);
           return;
@@ -233,10 +255,12 @@ function lessonLanguages(notebook) {
 }
 
 /**
- * Diálogo "Nova lição" do card (E11): a lição escrita no app, com os tipos que o Caderno aceita.
+ * Diálogo "Nova lição" do card (E11): a lição escrita no app, de qualquer tipo. Com um tipo que
+ * o Caderno não aceita, o aviso de tipo restrito (E12): sem "Tornar Misto", nada muda.
  * @param {object} notebook o Caderno aberto
- * @param {{add: (lesson: object) => void}} options `add` aplica a lição e lança o erro da
- *   operação (`NotebookError`) para o diálogo mostrar
+ * @param {{add: (lesson: object, options: {turnMixed: boolean}) => void}} options `add` aplica
+ *   a lição (com "Tornar Misto", o Caderno vira Misto antes) e lança o erro da operação
+ *   (`NotebookError`) para o diálogo mostrar
  * @returns {Promise<boolean>} a lição foi acrescentada
  */
 export function openNewLesson(notebook, { add }) {
@@ -258,9 +282,20 @@ export function openNewLesson(notebook, { add }) {
       </div>`,
     bind(dialog, close) {
       const lesson = bindWrittenLesson(dialog, { notebookType: notebookType(notebook), notebook });
-      dialog.querySelector('[data-add-written-lesson]').addEventListener('click', () => {
+      dialog.querySelector('[data-add-written-lesson]').addEventListener('click', async () => {
+        let written;
         try {
-          add({ ...lesson.read(), idioma: dialog.querySelector('#writtenLanguage').value });
+          written = { ...lesson.read(), idioma: dialog.querySelector('#writtenLanguage').value };
+        } catch (error) {
+          showError(dialog, error);
+          return;
+        }
+        const answer = needsMixed(notebook, written.tipo)
+          ? await askTurnMixed(notebookType(notebook), written.tipo)
+          : NO_CHANGE;
+        if (!answer) return;
+        try {
+          add(written, answer);
         } catch (error) {
           showError(dialog, error);
           return;

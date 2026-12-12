@@ -3,11 +3,10 @@ import { UI_LANGUAGES, TYPES } from '../js/config.js';
 import { translate } from '../js/services/i18n.js';
 import { notebookBaseName } from '../js/study/notebook-content.js';
 import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
-import { downloadVersion } from '../js/study/open-notebooks.js';
+import { applyOpenNotebookEdit, downloadVersion } from '../js/study/open-notebooks.js';
 import { NotebookError } from '../js/study/notebook.js';
 import {
   RENAME_TEXTS,
-  applyOpenRename,
   downloadBaseName,
   isRenamed,
   openedBaseName,
@@ -119,7 +118,7 @@ describe('"Renomear" no Caderno aberto (Decisão 70c)', () => {
 
   test('troca o título, marca o Caderno como renomeado e com download pendente', () => {
     const entry = openEntry();
-    const renamed = applyOpenRename(entry, '  Inglês — Trabalho  ');
+    const renamed = applyOpenNotebookEdit(entry, { titulo: '  Inglês — Trabalho  ' });
     expect(renamed.caderno.titulo).toBe('Inglês — Trabalho');
     expect(renamed.renamed).toBe(true);
     expect(renamed.pendingDownload).toBe(true);
@@ -134,21 +133,25 @@ describe('"Renomear" no Caderno aberto (Decisão 70c)', () => {
 
   test('o mesmo título devolve a mesma entrada', () => {
     const entry = openEntry();
-    expect(applyOpenRename(entry, ' Inglês para viagem ')).toBe(entry);
+    expect(applyOpenNotebookEdit(entry, { titulo: ' Inglês para viagem ' })).toBe(entry);
   });
 
   test('título vazio ou longo é recusado com a mensagem do validador', () => {
     const entry = openEntry();
-    expect(() => applyOpenRename(entry, '   ')).toThrow(NotebookError);
-    expect(() => applyOpenRename(entry, '   ')).toThrow('O Caderno precisa de um título.');
-    expect(() => applyOpenRename(entry, 'a'.repeat(201))).toThrow(
+    expect(() => applyOpenNotebookEdit(entry, { titulo: '   ' })).toThrow(NotebookError);
+    expect(() => applyOpenNotebookEdit(entry, { titulo: '   ' })).toThrow(
+      'O Caderno precisa de um título.'
+    );
+    expect(() => applyOpenNotebookEdit(entry, { titulo: 'a'.repeat(201) })).toThrow(
       'O título do Caderno pode ter até 200 caracteres.'
     );
-    expect(applyOpenRename(entry, 'a'.repeat(200)).caderno.titulo).toHaveLength(200);
+    expect(applyOpenNotebookEdit(entry, { titulo: 'a'.repeat(200) }).caderno.titulo).toHaveLength(
+      200
+    );
   });
 
   test('a versão nova sai uma vez por download, mesmo renomeando de novo', () => {
-    let entry = applyOpenRename(openEntry(), 'Primeiro');
+    let entry = applyOpenNotebookEdit(openEntry(), { titulo: 'Primeiro' });
     let moments = new Map();
     let version;
     ({ moments, versao: version } = downloadVersion(moments, entry, { hoje: TODAY }));
@@ -156,7 +159,7 @@ describe('"Renomear" no Caderno aberto (Decisão 70c)', () => {
     expect(version.caderno.titulo).toBe('Primeiro');
     ({ versao: version } = downloadVersion(moments, entry, { hoje: TODAY }));
     expect(version.caderno.versaoConteudo).toBe(2);
-    entry = applyOpenRename(entry, 'Segundo');
+    entry = applyOpenNotebookEdit(entry, { titulo: 'Segundo' });
     ({ versao: version } = downloadVersion(moments, entry, { hoje: TODAY }));
     expect(version.caderno.versaoConteudo).toBe(2);
     expect(version.caderno.titulo).toBe('Segundo');

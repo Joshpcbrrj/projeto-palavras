@@ -37,7 +37,7 @@ const typeTag = (root, tag) => {
 };
 const tags = (root) => [...root.querySelectorAll('[data-tag]')].map((t) => t.textContent.trim());
 const typeOptions = (root) =>
-  [...root.querySelectorAll('[data-lesson-type-select] option')].map((o) => o.value);
+  [...root.querySelectorAll('[data-lesson-type-select] > option')].map((o) => o.value);
 const field = (root, key) => root.querySelector(`[data-lesson-field="${key}"]`);
 const jsonFile = (notebook) =>
   new File([serializeNotebook(notebook)], 'musicas.json', { type: 'application/json' });
