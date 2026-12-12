@@ -283,6 +283,32 @@ describe('recuperação pelas páginas', () => {
     expect(losses).toContain(translate(LOSSES.notebookType, 'en-US'));
   });
 
+  test('PDF: campo longo quebrado em linhas volta inteiro; a legenda "Revisar" não entra nele', async () => {
+    const long = Array.from({ length: 30 }, (_, k) => `palavra${k}`)
+      .join(' ')
+      .slice(0, 200)
+      .trim();
+    const weak = { revisadoEm: '2026-12-01', revisarEm: '2026-12-02', nivel: 'fraca' };
+    const c = validateNotebook({
+      ...music,
+      sessoes: music.sessoes.map((s, i) => {
+        if (i === 0) return { ...s, campos: { ...s.campos, album: long } };
+        if (i !== 3) return s;
+        // Palavras com item a revisar: a legenda (9 pt) vem logo depois da linha do idioma.
+        return { ...s, conteudo: { ...s.conteudo, progresso: [weak, weak] } };
+      }),
+    });
+    const withLegend = validateNotebook({
+      ...c,
+      sessoes: c.sessoes.map((s, i) => (i === 3 ? { ...s, etiquetas: ['revisão'] } : s)),
+    });
+    const { caderno: rebuilt } = await fromPdf(pdfBytes(c, { rasterize: fakeRaster }));
+    expect(rebuilt.sessoes[0].campos.album).toBe(long);
+    expect(rebuilt.sessoes.at(-1)).not.toHaveProperty('etiquetas');
+    const { caderno: tagged } = await fromPdf(pdfBytes(withLegend, { rasterize: fakeRaster }));
+    expect(tagged.sessoes.at(-1).etiquetas).toEqual(['revisão']);
+  });
+
   test('PDF: campo e etiqueta fora do alfabeto latino viram imagem e entram nas perdas', async () => {
     const c = validateNotebook({
       ...music,

@@ -419,11 +419,17 @@ function readHeader(lines, r, lesson) {
 function readExtras(lines, start, r, lesson) {
   const raws = [];
   let i = start;
-  while (lines[i] && near(lines[i].size, SIZE.detail, 0.3)) {
+  // A legenda "Revisar" (8,5 pt) e os itens ficam fora pelo tamanho; uma linha de 9 pt sem
+  // rótulo só entra como continuação de um campo ou das etiquetas.
+  const isExtra = (text) => readLessonExtra(text, lesson.tipo, r) !== null;
+  while (
+    lines[i] &&
+    near(lines[i].size, SIZE.detail, 0.3) &&
+    (raws.length || isExtra(lines[i].texto))
+  ) {
     const text = lines[i].texto;
-    if (readLessonExtra(text, lesson.tipo, r)) raws.push(text);
-    else if (raws.length && !text.startsWith(`${r.revisar}:`)) raws[raws.length - 1] += ` ${text}`;
-    else break;
+    if (isExtra(text)) raws.push(text);
+    else raws[raws.length - 1] += ` ${text}`;
     i++;
   }
   for (const raw of raws) applyLessonExtra(lesson, readLessonExtra(raw, lesson.tipo, r));
