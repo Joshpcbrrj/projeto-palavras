@@ -26,6 +26,7 @@ import {
   notebookStatus,
 } from './notebook-study.js';
 import { lessonRepeatedSummary } from './notebook-repeated.js';
+import { lessonTags, lessonType } from './notebook-types.js';
 
 /** Origem dos materiais no formato atual (a mesma de `ORIGENS.PACOTE` do importador). */
 const PACKAGE_ORIGIN = 'pacote';
@@ -175,7 +176,8 @@ export function newVersionState(
  * Lições do Caderno para a lista do app, com a variante de cada uma (Decisão 22).
  * @returns {{id: string, numero: number, titulo: string, modo: string, dataCriacao: string,
  *   dataRevisao: string, foraDoEstudo: boolean, idioma: string, languageName: string}[]}
- *   `foraDoEstudo`: a lição foi desmarcada de "Estudar esta lição" (E01)
+ *   `foraDoEstudo`: a lição foi desmarcada de "Estudar esta lição" (E01); `tipo` (o tipo
+ *   efetivo) e `etiquetas` (E03)
  */
 export function notebookLessons(notebook, uiLanguage) {
   return notebook.sessoes.map((session, i) => ({
@@ -186,6 +188,8 @@ export function notebookLessons(notebook, uiLanguage) {
     foraDoEstudo: session.estudar === false,
     titulo: session.titulo,
     modo: session.modo,
+    tipo: lessonType(session),
+    etiquetas: lessonTags(session),
     idioma: session.conteudo.idioma,
     languageName: notebookLanguageName(session.conteudo.idioma, uiLanguage),
   }));

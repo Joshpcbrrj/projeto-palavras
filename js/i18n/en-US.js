@@ -1307,4 +1307,47 @@ export default {
   Descartar: 'Discard',
   'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
     'Simple Markdown: # heading, **bold**, *italic*, - list, 1. list, - [ ] checkbox. Links only to lessons and notes in this notebook.',
+  // E03: tipos de Caderno e de lição.
+  Idiomas: 'Languages',
+  Música: 'Music',
+  Poesia: 'Poetry',
+  Roteiro: 'Script',
+  Livro: 'Book',
+  Anotações: 'Annotations',
+  Culinária: 'Cooking',
+  Misto: 'Mixed',
+  Letra: 'Lyrics',
+  Poema: 'Poem',
+  Trecho: 'Excerpt',
+  Receita: 'Recipe',
+  Anotação: 'Annotation',
+  Artista: 'Artist',
+  'Título da música': 'Song title',
+  Álbum: 'Album',
+  Autor: 'Author',
+  Obra: 'Work',
+  Ano: 'Year',
+  Páginas: 'Pages',
+  Cena: 'Scene',
+  Cozinha: 'Cuisine',
+  Rendimento: 'Servings',
+  'Tempo de preparo': 'Preparation time',
+  Tipo: 'Type',
+  Etiquetas: 'Tags',
+  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
+    "The type of the notebook or of a lesson does not exist or does not match the lesson's content.",
+  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
+    'A lesson field does not exist, is empty, or is longer than 200 characters.',
+  'Ano inválido. Use um número inteiro de 1 a 9999.':
+    'Invalid year. Use a whole number from 1 to 9999.',
+  'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
+    'Each tag must have 1 to 40 characters, with no line breaks and no " · ".',
+  'Esta lição já tem essa etiqueta.': 'This lesson already has that tag.',
+  'A lição chegou ao limite de 20 etiquetas.': 'The lesson has reached the limit of 20 tags.',
+  'O tipo do Caderno não pôde ser lido (fica Idiomas).':
+    'The notebook type could not be read (it becomes Languages).',
+  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'Lesson {n}: fields or tags in a non-Latin script, drawn as an image in the PDF, could not be read.',
+  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
+    'The fields kept from other lesson types (the page shows only those of the current type).',
 };

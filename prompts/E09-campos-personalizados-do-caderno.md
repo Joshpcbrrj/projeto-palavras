@@ -1,0 +1,60 @@
+# PROMPT E09 — Campos personalizados do Caderno
+
+- [ ] Feito
+
+```txt
+Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 43).
+
+Contexto: Projeto SkillHNotes, etapa E09 da série E (Decisão 48), depois da E08 e antes do Prompt 46 (o formato final precisa conhecer os campos próprios). Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e da E08 e o "Diário de aprendizado" do PLANO-EVOLUCAO.md.
+Origem: pedido do dono do projeto durante a E03 (1/2) (11/12/2026): avaliar se não seria melhor a pessoa criar o tipo e os campos do Caderno. A escolha foi o caminho híbrido, numa etapa própria.
+
+Tarefa: Permitir que a pessoa defina os campos do próprio Caderno, sem perder os modelos prontos e sem mudança incompatível no formato.
+
+## 1. Pré-condições
+- A E08 está mesclada na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
+
+## 2. Levantamento antes de editar
+- O catálogo (`LESSON_FIELDS`, `LESSON_TYPE_CATALOG`, `FIELD_FORMATS`) e js/study/notebook-types.js (`lessonFieldLines`, `fieldName`), o validador (`validateFields`), a montagem dos arquivos (js/study/notebook-content.js), o PDF (`drawLessonExtras`), o EPUB (`lessonExtras`) e a recuperação (`readLessonExtra`, `recoveryLabels`).
+- As telas da E03 (2/2) para os campos e as etiquetas.
+- Usar superpowers:test-driven-development. Nada de /cartographer:audit.
+
+## 3. Modelo (campos opcionais da v1)
+- Propor no plano: um campo opcional do Caderno com a definição dos campos próprios (id gerado, rótulo escrito pela pessoa, formato texto ou ano, tipos de lição em que aparece) e os valores em `campos` da lição, sem colidir com as chaves do catálogo (por exemplo, um prefixo nas chaves próprias).
+- Limites de quantidade e tamanho (rótulo, valor), com a medição do tamanho do JSON, como na E03 (1/2).
+- Apagar ou trocar a definição de um campo: o que acontece com os valores guardados (Decisão 55d como ponto de partida).
+
+## 4. App, PDF, EPUB e recuperação
+- Criar, editar e apagar os campos próprios do Caderno (no Gerenciar ou no card, propor no plano), e preenchê-los ao acrescentar e editar a lição.
+- O rótulo escrito pela pessoa aparece como está (não é traduzido), nas linhas do início da lição, no PDF e no EPUB; a recuperação lê de volta pelo rótulo, com a perda registrada quando o rótulo não está no arquivo.
+
+## 5. Textos nos 8 idiomas
+Botões, rótulos, mensagens e `LOSSES`, com o teste de paridade.
+
+## 6. Testes (os dois lados de cada condição)
+- Definição válida e inválida, limites, colisão com o catálogo, apagar a definição com valores guardados; ida e volta idêntica; PDF, EPUB e recuperação; Caderno sem campos próprios igual ao de antes.
+- Teste de ponta a ponta com o axe: criar um Caderno Misto, definir dois campos próprios, preencher numa lição, baixar. A cobertura não cai.
+
+## 7. Critérios de aceitação
+- Um Caderno Misto com campos próprios passa por JSON → PDF/EPUB → reabrir com o JSON idêntico, e o "Refazer o JSON" traz os campos de volta.
+- Um Caderno sem campos próprios abre e baixa idêntico ao de antes.
+
+## 8. Parar e perguntar
+- Qualquer mudança incompatível no Caderno; se o modelo pedir a v2, deixar para o Prompt 46 e registrar.
+- Validação própria por campo além de texto e ano.
+
+## 9. Documentação
+docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITETURA.md, PLANO-EVOLUCAO.md e o CHANGELOG.
+
+## Validação
+`npm run check`, `npm run test:e2e`, `npm run epubcheck`. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular).
+
+## Git
+- Branch: `feat/caderno-campos-proprios`.
+- Commit: `feat: let each notebook define its own lesson fields`.
+- Versão: funcionalidade, sobe o segundo número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
+
+## Relatório final
+Modelo escolhido, limites e tamanho medido, telas, PDF, EPUB e recuperação, testes (com números), cobertura e o que o Prompt 46 precisa saber.
+
+Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+```

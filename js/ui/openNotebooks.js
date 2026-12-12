@@ -23,6 +23,7 @@ import {
 import { RECOVERY_TEXTS, formatText, rebuildNotebookJson } from '../services/notebook-recovery.js';
 import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
+import { MIXED_MARK, TYPE_LABEL } from '../study/notebook-types.js';
 import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../study/notebook.js';
 import {
   NOTEBOOK_FILE_TEXTS,
@@ -365,6 +366,14 @@ function notebookHtml(openEntry, index, today) {
       </p>
       <p class="material__badges">
         <span class="badge badge--neutral">Caderno de Estudos</span>
+        <span class="badge badge--neutral" data-notebook-type
+          ><span>${TYPE_LABEL}</span>: <span>${summary.typeName}</span></span
+        >
+        ${
+          summary.mixed
+            ? html`<span class="badge badge--notice" data-mixed-badge>${MIXED_MARK}</span>`
+            : ''
+        }
         ${summary.nextReview ? reviewBadge(reviewStatus({ revisarEm: summary.nextReview })) : ''}
         ${
           notebook.recuperadoEm

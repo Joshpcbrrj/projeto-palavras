@@ -1230,4 +1230,45 @@ export default {
   Descartar: '放弃',
   'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
     '简单 Markdown:# 标题、**粗体**、*斜体*、- 列表、1. 列表、- [ ] 复选框。只能链接到本笔记本的课程和笔记。',
+  // E03: tipos de Caderno e de lição.
+  Idiomas: '语言',
+  Música: '音乐',
+  Poesia: '诗歌',
+  Roteiro: '剧本',
+  Livro: '书',
+  Anotações: '札记本',
+  Culinária: '烹饪',
+  Misto: '混合',
+  Letra: '歌词',
+  Poema: '诗',
+  Trecho: '摘录',
+  Receita: '食谱',
+  Anotação: '札记',
+  Artista: '艺人',
+  'Título da música': '歌名',
+  Álbum: '专辑',
+  Autor: '作者',
+  Obra: '作品',
+  Ano: '年份',
+  Páginas: '页码',
+  Cena: '场景',
+  Cozinha: '菜系',
+  Rendimento: '份量',
+  'Tempo de preparo': '准备时间',
+  Tipo: '类型',
+  Etiquetas: '标签',
+  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
+    '笔记本或某一课的类型不存在，或与该课的内容不符。',
+  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
+    '某一课的字段不存在、为空或超过 200 个字符。',
+  'Ano inválido. Use um número inteiro de 1 a 9999.': '年份无效。请使用 1 到 9999 之间的整数。',
+  'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
+    '每个标签需要 1 到 40 个字符，不能换行，也不能包含“ · ”。',
+  'Esta lição já tem essa etiqueta.': '这一课已经有这个标签了。',
+  'A lição chegou ao limite de 20 etiquetas.': '这一课的标签已达到 20 个的上限。',
+  'O tipo do Caderno não pôde ser lido (fica Idiomas).': '无法读取笔记本的类型（改为“语言”）。',
+  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    '第 {n} 课：在 PDF 中以图片绘制的非拉丁文字字段或标签无法读取。',
+  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
+    '从其他课型保留下来的字段（页面只显示当前课型的字段）。',
 };

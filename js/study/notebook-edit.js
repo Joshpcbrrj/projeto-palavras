@@ -10,7 +10,8 @@
  *   alinhada dos trechos antigos continuam valendo, porque apontam para a posição dos
  *   trechos; com tradução alinhada, cada trecho novo precisa da sua tradução.
  * - **Variante (Decisão 22):** a variante da lição pode ser trocada, só dentro do
- *   idioma-base do Caderno, mantendo o progresso.
+ *   idioma-base do Caderno, mantendo o progresso. Fora do tipo Idiomas (Decisão 64), a lição
+ *   pode passar para qualquer idioma.
  *
  * Salvar a edição gera uma versão nova (`versaoConteudo + 1`, `dataAtualizacao` de hoje) e
  * conta como dia de estudo (Decisão 9). Editar não é revisar: a etapa, a data de revisão e
@@ -29,6 +30,7 @@ import {
   withNewItems,
   withoutIndices,
 } from './notebook-items.js';
+import { perLessonLanguage } from './notebook-types.js';
 
 export const EDIT_MESSAGES = Object.freeze({
   palavraRepetida: 'Essa palavra já está nesta lição.',
@@ -101,10 +103,14 @@ export function newPassages(content, paragraphs) {
   return count(textWithParagraphs(content.texto, paragraphs)) - count(content.texto);
 }
 
-/** Variante final da lição: a escolhida, se for do idioma-base do Caderno. */
-function editedVariant(current, chosen, base) {
+/**
+ * Variante final da lição: a escolhida, se for do idioma-base do Caderno. Fora do tipo
+ * Idiomas, cada lição tem o próprio idioma (Decisão 64): vale qualquer idioma de `IDIOMAS`.
+ */
+function editedVariant(current, chosen, notebook) {
   if (chosen === undefined || chosen === current) return current;
-  if (!LANGUAGES[chosen] || baseLanguage(chosen) !== base) {
+  const sameBase = perLessonLanguage(notebook) || baseLanguage(chosen) === notebook.idioma;
+  if (!LANGUAGES[chosen] || !sameBase) {
     throw new NotebookError(NOTEBOOK_MESSAGES.idiomaLicao, 'idiomaLicao');
   }
   return chosen;
@@ -183,7 +189,7 @@ export function editLesson(notebook, lessonId, edit = {}, { hoje: today = new Da
   const asksForItems = ['campos', 'remover', 'acrescentar'].some((c) => edit[c]?.length);
   if ((isText && asksForItems) || (!isText && edit.paragrafos?.trim())) fail('modo');
 
-  const language = editedVariant(content.idioma, edit.variante, current.idioma);
+  const language = editedVariant(content.idioma, edit.variante, current);
   const newOne = createPackage({
     ...structuredClone(content),
     idioma: language,

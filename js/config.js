@@ -6,13 +6,105 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.35.0',
+  versao: '3.36.0',
 });
 
 export const TYPES = Object.freeze({
   WORDS: 'palavras',
   SENTENCES: 'frases',
   TEXT: 'texto',
+});
+
+/**
+ * Catálogo dos tipos de Caderno e de lição (E03, Decisões 55, 64 e 69). Uma fonte só para as
+ * telas, o validador, o PDF, o EPUB, a recuperação e os textos traduzidos (a chave da tradução
+ * é o `nome`, em português). Os valores gravados no JSON continuam em português até o
+ * Prompt 46 (regra dos formatos). As regras sobre o catálogo ficam em
+ * `js/study/notebook-types.js`.
+ */
+export const NOTEBOOK_TYPES = Object.freeze({
+  LANGUAGES: 'idiomas',
+  MUSIC: 'musica',
+  POETRY: 'poesia',
+  SCRIPT: 'roteiro',
+  BOOK: 'livro',
+  QUOTES: 'frases',
+  NOTES: 'anotacoes',
+  COOKING: 'culinaria',
+  MIXED: 'misto',
+});
+
+/** Tipos de Caderno com o nome guardado, fora da escolha e recusados pelo validador. */
+export const RESERVED_NOTEBOOK_TYPES = Object.freeze(['discografia']);
+
+export const LESSON_TYPES = Object.freeze({
+  WORDS: 'palavras',
+  SENTENCES: 'frases',
+  TEXT: 'texto',
+  LYRICS: 'letra',
+  POEM: 'poema',
+  SCRIPT: 'roteiro',
+  EXCERPT: 'trecho',
+  RECIPE: 'receita',
+  NOTE: 'anotacao',
+});
+
+/** Tipos de lição reservados (a cifra vem na etapa das cifras e tablaturas, Decisão 69). */
+export const RESERVED_LESSON_TYPES = Object.freeze(['cifra']);
+
+/** Formatos dos campos: texto curto (1 a 200 caracteres) ou ano (inteiro de 1 a 9999). */
+export const FIELD_FORMATS = Object.freeze({ TEXT: 'texto', YEAR: 'ano' });
+
+/** Campos das lições, com um rótulo só por campo (o mesmo campo vale em vários tipos). */
+export const LESSON_FIELDS = Object.freeze({
+  artista: Object.freeze({ nome: 'Artista', formato: FIELD_FORMATS.TEXT }),
+  musica: Object.freeze({ nome: 'Título da música', formato: FIELD_FORMATS.TEXT }),
+  album: Object.freeze({ nome: 'Álbum', formato: FIELD_FORMATS.TEXT }),
+  autor: Object.freeze({ nome: 'Autor', formato: FIELD_FORMATS.TEXT }),
+  obra: Object.freeze({ nome: 'Obra', formato: FIELD_FORMATS.TEXT }),
+  livro: Object.freeze({ nome: 'Livro', formato: FIELD_FORMATS.TEXT }),
+  ano: Object.freeze({ nome: 'Ano', formato: FIELD_FORMATS.YEAR }),
+  capitulo: Object.freeze({ nome: 'Capítulo', formato: FIELD_FORMATS.TEXT }),
+  paginas: Object.freeze({ nome: 'Páginas', formato: FIELD_FORMATS.TEXT }),
+  cena: Object.freeze({ nome: 'Cena', formato: FIELD_FORMATS.TEXT }),
+  cozinha: Object.freeze({ nome: 'Cozinha', formato: FIELD_FORMATS.TEXT }),
+  rendimento: Object.freeze({ nome: 'Rendimento', formato: FIELD_FORMATS.TEXT }),
+  tempo: Object.freeze({ nome: 'Tempo de preparo', formato: FIELD_FORMATS.TEXT }),
+});
+
+const lessonEntry = (nome, modo, campos = []) =>
+  Object.freeze({ nome, modo, campos: Object.freeze(campos) });
+
+/** Cada tipo de lição: o nome, o modo do corpo (`TYPES`) e os campos, na ordem de exibição. */
+export const LESSON_TYPE_CATALOG = Object.freeze({
+  palavras: lessonEntry('Palavras', 'palavras'),
+  frases: lessonEntry('Frases', 'frases', ['autor', 'obra']),
+  texto: lessonEntry('Texto', 'texto'),
+  letra: lessonEntry('Letra', 'texto', ['artista', 'musica', 'album', 'ano']),
+  poema: lessonEntry('Poema', 'texto', ['autor', 'obra', 'ano']),
+  roteiro: lessonEntry('Roteiro', 'texto', ['obra', 'cena']),
+  trecho: lessonEntry('Trecho', 'texto', ['autor', 'livro', 'ano', 'capitulo', 'paginas']),
+  receita: lessonEntry('Receita', 'texto', ['cozinha', 'rendimento', 'tempo', 'autor', 'obra']),
+  anotacao: lessonEntry('Anotação', 'texto'),
+});
+
+const notebookEntry = (nome, licoes, estudar = false) =>
+  Object.freeze({ nome, licoes: Object.freeze(licoes), estudar });
+
+/**
+ * Cada tipo de Caderno: o nome, os tipos de lição sugeridos e o valor inicial de "Estudar
+ * esta lição" nas lições novas (Decisão 53b). O Misto (Decisão 69) sugere todos os tipos.
+ */
+export const NOTEBOOK_TYPE_CATALOG = Object.freeze({
+  idiomas: notebookEntry('Idiomas', ['palavras', 'frases', 'texto'], true),
+  musica: notebookEntry('Música', ['letra']),
+  poesia: notebookEntry('Poesia', ['poema']),
+  roteiro: notebookEntry('Roteiro', ['roteiro']),
+  livro: notebookEntry('Livro', ['trecho']),
+  frases: notebookEntry('Frases', ['frases']),
+  anotacoes: notebookEntry('Anotações', ['anotacao']),
+  culinaria: notebookEntry('Culinária', ['receita']),
+  misto: notebookEntry('Misto', Object.values(LESSON_TYPES)),
 });
 
 export const LIMITS = Object.freeze({

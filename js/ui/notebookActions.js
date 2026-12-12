@@ -7,13 +7,7 @@
  * Prompt 10 (`notebookDownload.js`), com a versão montada por `notebookForDownload`.
  */
 
-import {
-  LANGUAGES,
-  BASE_LANGUAGES,
-  DEFAULT_UI_LANGUAGE,
-  baseLanguage,
-  typeName,
-} from '../config.js';
+import { LANGUAGES, BASE_LANGUAGES, DEFAULT_UI_LANGUAGE, baseLanguage } from '../config.js';
 import { html, render } from '../core/dom.js';
 import { formatShortDate } from '../core/utils.js';
 import { notebookForDownload } from '../services/notebook-files.js';
@@ -42,6 +36,7 @@ import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-not
 import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
 import { OUT_OF_STUDY_MARK } from '../study/notebook-content.js';
 import { inReview } from '../study/review-mode.js';
+import { TAGS_LABEL, lessonTypeName } from '../study/notebook-types.js';
 import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { openDialog, confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
@@ -455,7 +450,7 @@ export function lessonListHtml(
       const label = translate(`Lição ${lesson.number}`, language);
       return html`<li data-lesson="${lesson.id}" tabindex="-1">
         <strong>${label}</strong> ·
-        ${translate(typeName(lesson.modo, { plural: lesson.modo !== 'texto', uppercase: true }), language)}
+        <span class="notebook-lessons__type" data-lesson-type>${lessonTypeName(lesson.tipo, language)}</span>
         · ${lesson.titulo}
         ${
           lesson.foraDoEstudo
@@ -467,6 +462,19 @@ export function lessonListHtml(
         <span class="text-soft text-small"
           >${translate('Idioma', language)}: ${lesson.languageName}</span
         >
+        ${
+          lesson.etiquetas.length
+            ? html`<span
+                class="notebook-lessons__tags"
+                data-lesson-tags
+                role="group"
+                aria-label="${translate(TAGS_LABEL, language)}"
+                >${lesson.etiquetas.map(
+                  (tag) => html`<span class="badge badge--neutral" data-lesson-tag>#${tag}</span>`
+                )}</span
+              >`
+            : ''
+        }
         <span class="text-soft text-small" data-lesson-dates
           >${date('Criado em', lesson.dataCriacao)} · ${date('Revisar em', lesson.dataRevisao)}</span
         >

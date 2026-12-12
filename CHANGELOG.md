@@ -5,8 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.36.0] - 2026-12-12
+
 ### Adicionado
 
+- Tipos de Caderno e de lição (E03 (1/2), Decisões 55, 64 e 69): o Caderno pode ser de Idiomas, Música, Poesia, Roteiro, Livro, Frases, Anotações, Culinária ou Misto, e cada lição pode ser Palavras, Frases, Texto, Letra, Poema, Roteiro, Trecho, Receita ou Anotação, com campos próprios (artista, título da música, álbum, ano, autor, obra, livro, capítulo, páginas, cena, cozinha, rendimento e tempo de preparo) e até 20 etiquetas livres. Os campos chegam pelo JSON, todos opcionais no Caderno v1; escolher o tipo nas telas vem na E03 (2/2). Um Caderno de antes abre e baixa igual, como Caderno de Idiomas.
+- Idioma por lição (Decisão 64): fora do tipo Idiomas, cada lição tem o próprio idioma, e um Caderno de Música guarda letras em coreano e em inglês. As palavras repetidas comparam só lições do mesmo modo e do mesmo idioma-base.
+- "Estudar" inicial pelo tipo (Decisão 53b): a lição nova de um Caderno que não é de Idiomas nasce fora do estudo, como recordação.
+- No card "Cadernos abertos", o selo "Tipo", a marca "Misto" (quando um Caderno de tipo fixo tem lições de outros tipos) e, na lista de lições, o tipo e as etiquetas de cada uma.
+- No PDF e no EPUB do Caderno, a linha "Tipo" na capa e no painel, o nome do tipo da lição na etiqueta e no sumário ("Lição 2 · Letra") e, no início da lição, os campos preenchidos e as etiquetas. O "Refazer o JSON" lê tudo de volta, nos 8 idiomas, e lista o que não voltou (campos desenhados como imagem no PDF, campos guardados de outros tipos).
+- Novo EPUB de exemplo validado pelo EPUBCheck: um Caderno de Música com letras em inglês e coreano, campos e etiquetas.
+- Planejamento: Decisão 69 (Culinária e tipo Misto no catálogo; cifras em Markdown e tablaturas e partituras como blocos de música no editor, na E08, com a ferramenta escolhida pelo dono do projeto; campos criados pela pessoa na E09; tamanho medido dos campos guardados, pequeno) e Decisão 70 (o arquivo baixado com o nome do arquivo aberto, o Caderno novo ou renomeado como `caderno_<título>` e o "Renomear" nas telas, na E10, logo depois desta etapa).
 - Planejamento: Decisão 68 (dividir as telas maiores em JS, como `StudyScreen.js`, `TextScreen.js` e `ManageNotebookScreen.js`, em módulos por responsabilidade, sem mudar o comportamento, revendo o item N1 do plano de melhorias), com o prompt E07 na fila, logo depois da E06. Os Prompts 43 e 44 passam a contar com essa divisão, e os módulos de formato, exportação e recuperação continuam no 44.
 - Planejamento: ciclo 05 da E02, com a entrada no diário de aprendizado do `PLANO-EVOLUCAO.md` (validação, custo do Markdown no PDF, pendências), a tabela da arquitetura com os arquivos reais das notas, e a E03 dividida em duas partes, com os nomes atuais do código: 1/2 (catálogo, modelo, regra de idioma, card, PDF, EPUB e recuperação) e 2/2 (escolha do tipo, dos campos e das etiquetas nas telas).
 

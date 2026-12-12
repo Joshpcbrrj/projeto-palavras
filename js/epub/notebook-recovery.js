@@ -24,6 +24,9 @@ import {
   readItemDetails,
   readHiddenNotes,
   readLessonTag,
+  readLessonExtra,
+  applyLessonExtra,
+  readNotebookType,
   readNoteMeta,
   readNoteTag,
   readOutOfStudy,
@@ -168,6 +171,7 @@ function readLesson(tag, blocks, r) {
   const lesson = {
     number: tag.number,
     modo: tag.modo,
+    tipo: tag.tipo,
     titulo: '',
     dataCriacao: null,
     dataRevisao: null,
@@ -183,6 +187,7 @@ function readLesson(tag, blocks, r) {
   let section = 'cabecalho';
   let currentPair = null;
   let reviewPending = false;
+  let readingExtras = false;
   for (const block of blocks) {
     if (block.tipo === 'titulo') {
       if (section === 'cabecalho' && !lesson.titulo) {
@@ -245,8 +250,16 @@ function readLesson(tag, blocks, r) {
     if (visibleLanguage !== null && !lesson.readVisibleLanguage) {
       lesson.readVisibleLanguage = true;
       lesson.idiomaOrigem = languageByName(visibleLanguage, r) || lesson.idiomaOrigem;
+      readingExtras = true;
       continue;
     }
+    // Campos do tipo da lição e etiquetas (E03), logo depois da linha do idioma.
+    const extra = readingExtras ? readLessonExtra(text, lesson.tipo, r) : null;
+    if (extra) {
+      applyLessonExtra(lesson, extra);
+      continue;
+    }
+    readingExtras = false;
     if (!text || text === r.caption || r.translationDescriptions.includes(text)) continue;
     const source = readSource(block.lines, r);
     if (source) {
@@ -471,6 +484,7 @@ export function extractNotebookFromEpub(files) {
     calendarDays: readCalendar(all, r),
     reviewMode: null,
     outOfStudy: null,
+    tipoCaderno: null,
     imagemCapa: null,
     licoes: [],
     losses: [],
@@ -502,6 +516,8 @@ export function extractNotebookFromEpub(files) {
       extracted.totalDias = Number(field('totalDias')) || 0;
     } else if (field('modoRevisao') !== null) {
       extracted.reviewMode ||= readReviewMode(field('modoRevisao'), r);
+    } else if (field('tipo') !== null) {
+      extracted.tipoCaderno ||= readNotebookType(field('tipo'), r);
     } else if (field('notas') !== null) {
       extracted.notasDesligadas = readHiddenNotes(field('notas'), r);
     }

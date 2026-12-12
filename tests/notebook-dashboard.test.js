@@ -121,6 +121,7 @@ describe('buildDashboard', () => {
       'Versão do conteúdo: 2',
       'Criado por: Ana',
       'Idioma: Inglês',
+      'Tipo: Idiomas',
       'Lições: 2',
     ]);
     expect(lines(study)).toEqual([

@@ -1306,4 +1306,47 @@ export default {
   Descartar: '破棄',
   'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
     'シンプルな Markdown:# 見出し、**太字**、*斜体*、- リスト、1. リスト、- [ ] チェックボックス。リンクはこのノートブックのレッスンとノートだけ。',
+  // E03: tipos de Caderno e de lição.
+  Idiomas: '語学',
+  Música: '音楽',
+  Poesia: '詩歌',
+  Roteiro: '台本',
+  Livro: '本',
+  Anotações: '覚え書き帳',
+  Culinária: '料理',
+  Misto: 'ミックス',
+  Letra: '歌詞',
+  Poema: '詩',
+  Trecho: '抜粋',
+  Receita: 'レシピ',
+  Anotação: '覚え書き',
+  Artista: 'アーティスト',
+  'Título da música': '曲名',
+  Álbum: 'アルバム',
+  Autor: '作者',
+  Obra: '作品',
+  Ano: '年',
+  Páginas: 'ページ',
+  Cena: 'シーン',
+  Cozinha: '料理の種類',
+  Rendimento: '分量',
+  'Tempo de preparo': '調理時間',
+  Tipo: '種類',
+  Etiquetas: 'タグ',
+  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
+    'ノートまたはレッスンの種類が存在しないか、レッスンの内容と合っていません。',
+  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
+    'レッスンの項目が存在しないか、空か、200 文字を超えています。',
+  'Ano inválido. Use um número inteiro de 1 a 9999.':
+    '年が正しくありません。1 から 9999 までの整数を使ってください。',
+  'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
+    'タグは 1～40 文字で、改行と「 · 」を含めないでください。',
+  'Esta lição já tem essa etiqueta.': 'このレッスンにはすでにそのタグがあります。',
+  'A lição chegou ao limite de 20 etiquetas.': 'このレッスンはタグの上限（20 個）に達しました。',
+  'O tipo do Caderno não pôde ser lido (fica Idiomas).':
+    'ノートの種類を読み取れませんでした（語学になります）。',
+  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'レッスン {n}：PDF で画像として描かれたラテン文字以外の項目やタグは読み取れませんでした。',
+  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
+    'ほかの種類のレッスンから保存されている項目（ページには現在の種類の項目だけが表示されます）。',
 };

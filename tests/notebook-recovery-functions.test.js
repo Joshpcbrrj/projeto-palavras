@@ -30,7 +30,16 @@ const { id } = createNotebook(
 
 describe('rótulos e datas', () => {
   test('etiqueta da lição, rótulos e nomes de idioma', () => {
-    expect(readLessonTag('LIÇÃO 12 · FRASES', r)).toEqual({ number: 12, modo: TYPES.SENTENCES });
+    expect(readLessonTag('LIÇÃO 12 · FRASES', r)).toEqual({
+      number: 12,
+      modo: TYPES.SENTENCES,
+      tipo: 'frases',
+    });
+    expect(readLessonTag('LIÇÃO 2 · LETRA', r)).toEqual({
+      number: 2,
+      modo: TYPES.TEXT,
+      tipo: 'letra',
+    });
     expect(readLessonTag('Outra coisa', r)).toBeNull();
     expect(labeledValue('criado por: Ana', 'Criado por')).toBe('Ana');
     expect(labeledValue('Idioma: Inglês', 'Criado por')).toBeNull();

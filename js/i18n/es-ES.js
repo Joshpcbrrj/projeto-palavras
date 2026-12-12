@@ -1321,4 +1321,47 @@ export default {
   Descartar: 'Descartar',
   'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
     'Markdown simple: # título, **negrita**, *cursiva*, - lista, 1. lista, - [ ] casilla. Enlaces solo a lecciones y notas de este cuaderno.',
+  // E03: tipos de Caderno e de lição.
+  Idiomas: 'Idiomas',
+  Música: 'Música',
+  Poesia: 'Poesía',
+  Roteiro: 'Guion',
+  Livro: 'Libro',
+  Anotações: 'Anotaciones',
+  Culinária: 'Cocina',
+  Misto: 'Mixto',
+  Letra: 'Letra',
+  Poema: 'Poema',
+  Trecho: 'Fragmento',
+  Receita: 'Receta',
+  Anotação: 'Anotación',
+  Artista: 'Artista',
+  'Título da música': 'Título de la canción',
+  Álbum: 'Álbum',
+  Autor: 'Autor',
+  Obra: 'Obra',
+  Ano: 'Año',
+  Páginas: 'Páginas',
+  Cena: 'Escena',
+  Cozinha: 'Gastronomía',
+  Rendimento: 'Porciones',
+  'Tempo de preparo': 'Tiempo de preparación',
+  Tipo: 'Tipo',
+  Etiquetas: 'Etiquetas',
+  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
+    'El tipo del cuaderno o de una lección no existe o no coincide con el contenido de la lección.',
+  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
+    'Un campo de una lección no existe, está vacío o supera los 200 caracteres.',
+  'Ano inválido. Use um número inteiro de 1 a 9999.':
+    'Año no válido. Usa un número entero de 1 a 9999.',
+  'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
+    'Cada etiqueta debe tener de 1 a 40 caracteres, sin saltos de línea y sin " · ".',
+  'Esta lição já tem essa etiqueta.': 'Esta lección ya tiene esa etiqueta.',
+  'A lição chegou ao limite de 20 etiquetas.': 'La lección llegó al límite de 20 etiquetas.',
+  'O tipo do Caderno não pôde ser lido (fica Idiomas).':
+    'No se pudo leer el tipo del cuaderno (queda Idiomas).',
+  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'Lección {n}: no se pudieron leer los campos o etiquetas con escritura no latina, dibujados como imagen en el PDF.',
+  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
+    'Los campos guardados de otros tipos de lección (la página muestra solo los del tipo actual).',
 };

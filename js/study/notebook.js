@@ -27,9 +27,23 @@ import {
   REVIEW_MODES,
   REVIEW_INTERVAL_DAYS,
   BASE_LANGUAGES,
+  FIELD_FORMATS,
+  LESSON_FIELDS,
+  NOTEBOOK_TYPE_CATALOG,
   TYPES,
   baseLanguage,
 } from '../config.js';
+import {
+  MAX_FIELD_LENGTH,
+  MAX_TAGS,
+  MAX_TAG_LENGTH,
+  TAG_SEPARATOR,
+  YEAR_LIMITS,
+  initialStudy,
+  perLessonLanguage,
+  tagKey,
+  typeFitsMode,
+} from './notebook-types.js';
 import { isoDate, generateId, parseDate, addDays } from '../core/utils.js';
 import { PACKAGE_VERSION, createPackage, validatePackage } from '../pdf/format.js';
 
@@ -85,6 +99,12 @@ export const NOTEBOOK_MESSAGES = Object.freeze({
   nota: 'Uma nota do Caderno está incompleta ou corrompida.',
   notaGrande: 'A nota passou do limite de 10.000 caracteres.',
   muitasNotas: 'O Caderno chegou ao limite de 200 notas.',
+  tipo: 'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.',
+  campo: 'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.',
+  ano: 'Ano inválido. Use um número inteiro de 1 a 9999.',
+  etiqueta: 'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".',
+  etiquetaRepetida: 'Esta lição já tem essa etiqueta.',
+  muitasEtiquetas: 'A lição chegou ao limite de 20 etiquetas.',
   sessao: 'A lição do Caderno está incompleta ou corrompida.',
   conteudo: 'O conteúdo da lição está vazio ou corrompido.',
   data: 'Data inválida. Use o formato AAAA-MM-DD.',
@@ -222,12 +242,16 @@ export function computeNextReview(currentStep, gotRight, dataRevisao) {
 /**
  * Monta uma sessão nova na etapa 0, com a primeira revisão em 1 dia.
  * O conteúdo passa por `createPackage`; a revisão fica na sessão, não no pacote.
+ * O tipo do Caderno (E03) decide a regra de idioma (Decisão 64: só o tipo Idiomas recusa
+ * outro idioma-base) e o "Estudar" inicial (Decisão 53b: sem o campo em Idiomas, `false` nos
+ * outros tipos). O tipo da lição fica sem o campo (igual ao modo).
+ * @param {{idioma: string, tipo?: string}} notebook metadados do Caderno já validados
  */
-function newLesson(currentSession, today, base) {
+function newLesson(currentSession, today, notebook) {
   if (!isObject(currentSession) || !isObject(currentSession.conteudo)) fail('conteudo');
   const content = createPackage({ ...structuredClone(currentSession.conteudo), revisao: null });
   if (!content) fail('conteudo');
-  requireSameLanguage(content, base);
+  if (!perLessonLanguage(notebook)) requireSameLanguage(content, notebook.idioma);
   const title =
     typeof currentSession.titulo === 'string' && currentSession.titulo.trim()
       ? currentSession.titulo.trim().slice(0, MAX_SHORT_TEXT)
@@ -240,8 +264,74 @@ function newLesson(currentSession, today, base) {
     horaCriacao: localTime(today),
     dataRevisao: isoDate(addDays(today, REVIEW_STEPS[0])),
     etapaRevisao: 0,
+    ...(initialStudy(notebook.tipo) ? {} : { estudar: false }),
     conteudo: content,
   };
+}
+
+/** Campo opcional `tipo` do Caderno (E03): presente só quando existe, do catálogo. */
+function validateNotebookType(data) {
+  if (data.tipo === undefined) return {};
+  if (!Object.hasOwn(NOTEBOOK_TYPE_CATALOG, data.tipo)) fail('tipo');
+  return { tipo: data.tipo };
+}
+
+/** Campo opcional `tipo` da lição (E03): do catálogo e compatível com o modo do corpo. */
+function validateLessonType(session) {
+  if (session.tipo === undefined) return {};
+  if (!typeFitsMode(session.tipo, session.modo)) fail('tipo');
+  return { tipo: session.tipo };
+}
+
+/**
+ * Campo opcional `etiquetas` da lição (E03, Decisão 55e): até 20 textos de 1 a 40
+ * caracteres, sem quebra de linha nem o separador " · ", sem repetição (maiúsculas,
+ * minúsculas e a forma Unicode não contam). Cada etiqueta sai sem os espaços das pontas.
+ */
+function validateTags(session) {
+  if (session.etiquetas === undefined) return {};
+  const tags = session.etiquetas;
+  if (!Array.isArray(tags)) fail('etiqueta');
+  if (tags.length > MAX_TAGS) fail('muitasEtiquetas');
+  const seen = new Set();
+  const result = tags.map((tag) => {
+    if (typeof tag !== 'string') fail('etiqueta');
+    const clean = tag.trim();
+    if (!clean || clean.length > MAX_TAG_LENGTH || /[\r\n]/.test(clean)) fail('etiqueta');
+    if (clean.includes(TAG_SEPARATOR)) fail('etiqueta');
+    const key = tagKey(clean);
+    if (seen.has(key)) fail('etiquetaRepetida');
+    seen.add(key);
+    return clean;
+  });
+  return { etiquetas: result };
+}
+
+/**
+ * Campo opcional `campos` da lição (E03): qualquer campo do catálogo, de qualquer tipo
+ * (Decisão 55d: ao trocar o tipo, os campos ficam guardados), na ordem do catálogo. Texto
+ * curto de 1 a 200 caracteres (sem os espaços das pontas) ou ano inteiro de 1 a 9999.
+ */
+function validateFields(session) {
+  if (session.campos === undefined) return {};
+  const fields = session.campos;
+  if (!isObject(fields)) fail('campo');
+  if (Object.keys(fields).some((key) => !Object.hasOwn(LESSON_FIELDS, key))) fail('campo');
+  const result = {};
+  for (const [key, field] of Object.entries(LESSON_FIELDS)) {
+    if (!Object.hasOwn(fields, key)) continue;
+    const value = fields[key];
+    if (field.formato === FIELD_FORMATS.YEAR) {
+      const { min, max } = YEAR_LIMITS;
+      if (!Number.isInteger(value) || value < min || value > max) fail('ano');
+      result[key] = value;
+    } else {
+      const clean = typeof value === 'string' ? value.trim() : '';
+      if (!clean || clean.length > MAX_FIELD_LENGTH) fail('campo');
+      result[key] = clean;
+    }
+  }
+  return { campos: result };
 }
 
 function validateMetadata(metadata) {
@@ -279,19 +369,25 @@ export function createNotebook(metadata, currentSession, { hoje: today = new Dat
   const data = validateMetadata(
     isObject(metadata) ? { ...metadata, idioma: baseLanguage(metadata.idioma) } : metadata
   );
+  // validateMetadata já recusou o que não é objeto.
+  const type = validateNotebookType(metadata);
   const date = todayIso(today);
+  const { idioma: language, ...rest } = data;
   return {
     app: APP.id,
     formato: NOTEBOOK_FORMAT,
     versao: NOTEBOOK_VERSION,
     versaoConteudo: 1,
     id: generateId(),
-    ...data,
+    titulo: rest.titulo,
+    idioma: language,
+    ...type,
+    ...rest,
     dataCriacao: date,
     dataAtualizacao: date,
     ultimaRevisao: null,
     diasEstudo: [date],
-    sessoes: [newLesson(currentSession, today, data.idioma)],
+    sessoes: [newLesson(currentSession, today, { ...data, ...type })],
   };
 }
 
@@ -310,7 +406,7 @@ export function appendLesson(notebook, currentSession, { hoje: today = new Date(
     versaoConteudo: current.versaoConteudo + 1,
     dataAtualizacao: day,
     diasEstudo: addDay(current.diasEstudo, day),
-    sessoes: [...current.sessoes, newLesson(currentSession, today, current.idioma)],
+    sessoes: [...current.sessoes, newLesson(currentSession, today, current)],
   };
 }
 
@@ -476,7 +572,11 @@ export const notesEnabled = (notebook) => notebook.notasAtivas !== false;
 /** Notas do Caderno, na ordem de criação (sem o campo, nenhuma). */
 export const notebookNotes = (notebook) => notebook.notas ?? [];
 
-function validateSession(session, ids, base) {
+/**
+ * @param {{idioma: string, tipo?: string}} notebook metadados já validados: o idioma-base e o
+ *   tipo, que decide se a lição precisa ter a base do Caderno (Decisão 64)
+ */
+function validateSession(session, ids, notebook) {
   if (!isObject(session)) fail('sessao');
   if (typeof session.id !== 'string' || !session.id || ids.has(session.id)) fail('sessao');
   ids.add(session.id);
@@ -493,7 +593,9 @@ function validateSession(session, ids, base) {
   if (raw.versao !== PACKAGE_VERSION) fail('versao');
   const content = validatePackage(structuredClone(raw));
   if (!content) fail('conteudo');
-  if (baseLanguage(content.idioma) !== base) fail('idiomaLicao');
+  if (!perLessonLanguage(notebook) && baseLanguage(content.idioma) !== notebook.idioma) {
+    fail('idiomaLicao');
+  }
 
   return {
     id: session.id,
@@ -503,7 +605,10 @@ function validateSession(session, ids, base) {
     horaCriacao: session.horaCriacao,
     dataRevisao: session.dataRevisao,
     etapaRevisao: session.etapaRevisao,
+    ...validateLessonType(session),
     ...validateStudyFlag(session),
+    ...validateTags(session),
+    ...validateFields(session),
     conteudo: { ...content, revisao: null },
   };
 }
@@ -532,6 +637,7 @@ export function validateNotebook(input) {
   if (!Number.isInteger(data.versaoConteudo) || data.versaoConteudo < 1) fail('corrompido');
   if (typeof data.id !== 'string' || !VALID_NOTEBOOK_ID.test(data.id)) fail('corrompido');
   const metadata = validateMetadata(data);
+  const type = validateNotebookType(data);
   const reviewMode = validateReviewMode(data);
   if (!parseDateText(data.dataCriacao) || !parseDateText(data.dataAtualizacao)) {
     fail('data');
@@ -551,6 +657,9 @@ export function validateNotebook(input) {
     versao: NOTEBOOK_VERSION,
     versaoConteudo: data.versaoConteudo,
     id: data.id,
+    titulo: metadata.titulo,
+    idioma: metadata.idioma,
+    ...type,
     ...metadata,
     ...reviewMode,
     dataCriacao: data.dataCriacao,
@@ -559,7 +668,7 @@ export function validateNotebook(input) {
     diasEstudo: studyDays,
     ...brokenCopy,
     ...notes,
-    sessoes: data.sessoes.map((session) => validateSession(session, ids, metadata.idioma)),
+    sessoes: data.sessoes.map((session) => validateSession(session, ids, { ...metadata, ...type })),
   };
 }
 

@@ -30,6 +30,9 @@ import {
   readItemDetails,
   readHiddenNotes,
   readLessonTag,
+  readLessonExtra,
+  applyLessonExtra,
+  readNotebookType,
   readNoteMeta,
   readNoteTag,
   readOutOfStudy,
@@ -406,6 +409,24 @@ function readHeader(lines, r, lesson) {
     lesson.idiomaOrigem = languageByName(language, r);
     i++;
   }
+  return readExtras(lines, i, r, lesson);
+}
+
+/**
+ * Campos do tipo da lição e etiquetas (E03), nas linhas do tamanho da linha do idioma logo
+ * depois dela. Uma linha longa que o PDF quebrou continua na seguinte, sem rótulo.
+ */
+function readExtras(lines, start, r, lesson) {
+  const raws = [];
+  let i = start;
+  while (lines[i] && near(lines[i].size, SIZE.detail, 0.3)) {
+    const text = lines[i].texto;
+    if (readLessonExtra(text, lesson.tipo, r)) raws.push(text);
+    else if (raws.length && !text.startsWith(`${r.revisar}:`)) raws[raws.length - 1] += ` ${text}`;
+    else break;
+    i++;
+  }
+  for (const raw of raws) applyLessonExtra(lesson, readLessonExtra(raw, lesson.tipo, r));
   return i;
 }
 
@@ -467,6 +488,7 @@ function readLesson(tag, lines, r) {
   const lesson = {
     number: tag.number,
     modo: tag.modo,
+    tipo: tag.tipo,
     titulo: '',
     dataCriacao: null,
     dataRevisao: null,
@@ -809,6 +831,7 @@ export async function extractNotebookFromPdf(pdf) {
     calendarDays: [],
     reviewMode: null,
     outOfStudy: null,
+    tipoCaderno: null,
     imagemCapa: null,
     licoes: [],
     losses: [{ texto: LOSSES.pdfCover }, { texto: LOSSES.pdfSignals }],
@@ -876,6 +899,8 @@ export async function extractNotebookFromPdf(pdf) {
           extracted.totalDias = Number(field('totalDias')) || 0;
         } else if (field('modoRevisao') !== null) {
           extracted.reviewMode ||= readReviewMode(field('modoRevisao'), r);
+        } else if (field('tipo') !== null) {
+          extracted.tipoCaderno ||= readNotebookType(field('tipo'), r);
         } else if (field('notas') !== null) {
           extracted.notasDesligadas = readHiddenNotes(field('notas'), r);
         }

@@ -1356,6 +1356,22 @@
   display: block;
 }
 
+/* Tipo da lição na linha do título e etiquetas da lição (E03): o texto, não só a cor. */
+.notebook-lessons li .notebook-lessons__type {
+  display: inline;
+}
+
+.notebook-lessons li .notebook-lessons__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.15rem 0;
+}
+
+.notebook-lessons__tags .badge {
+  display: inline-block;
+}
+
 .notebook-lessons__panel {
   margin-top: 0.6rem;
 }

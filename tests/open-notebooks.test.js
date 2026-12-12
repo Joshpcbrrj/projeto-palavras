@@ -85,8 +85,8 @@ describe('openNotebookSummary', () => {
   const notebookWithLessons = {
     diasEstudo: ['2026-12-08', '2026-12-09', '2026-12-10'],
     sessoes: [
-      { id: 's1', dataRevisao: '2026-12-12' },
-      { id: 's2', dataRevisao: '2026-12-09' },
+      { id: 's1', modo: 'palavras', dataRevisao: '2026-12-12' },
+      { id: 's2', modo: 'texto', dataRevisao: '2026-12-09' },
     ],
   };
 
@@ -99,6 +99,9 @@ describe('openNotebookSummary', () => {
       streak: 3,
       longest: 3,
       status: notebookStatus(notebookWithLessons, { hoje: day(2026, 12, 10) }),
+      tipo: 'idiomas',
+      typeName: 'Idiomas',
+      mixed: false,
     });
   });
 

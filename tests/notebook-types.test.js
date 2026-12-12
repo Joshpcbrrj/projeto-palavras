@@ -1,0 +1,302 @@
+/**
+ * Tipos de Caderno e de lição (E03 1/2, Decisões 55, 64 e 69): o catálogo congelado em
+ * js/config.js e as regras puras de js/study/notebook-types.js.
+ */
+import { describe, expect, test } from 'vitest';
+import {
+  FIELD_FORMATS,
+  LESSON_FIELDS,
+  LESSON_TYPES,
+  LESSON_TYPE_CATALOG,
+  NOTEBOOK_TYPES,
+  NOTEBOOK_TYPE_CATALOG,
+  RESERVED_LESSON_TYPES,
+  RESERVED_NOTEBOOK_TYPES,
+  TYPES,
+  UI_LANGUAGES,
+} from '../js/config.js';
+import { translate } from '../js/services/i18n.js';
+import {
+  MIXED_MARK,
+  TAGS_LABEL,
+  TYPE_LABEL,
+  fieldName,
+  initialStudy,
+  isMixed,
+  lessonFieldLines,
+  lessonTags,
+  lessonType,
+  lessonTypeMode,
+  lessonTypeName,
+  notebookType,
+  notebookTypeLine,
+  notebookTypeName,
+  perLessonLanguage,
+  suggestedLessonTypes,
+  tagKey,
+  typeFitsMode,
+  typesForMode,
+} from '../js/study/notebook-types.js';
+
+const lesson = (modo, extra = {}) => ({ id: 'x', modo, ...extra });
+
+describe('catálogo', () => {
+  test('congelado, nos dois níveis', () => {
+    for (const value of [
+      NOTEBOOK_TYPES,
+      LESSON_TYPES,
+      LESSON_FIELDS,
+      NOTEBOOK_TYPE_CATALOG,
+      LESSON_TYPE_CATALOG,
+      RESERVED_LESSON_TYPES,
+      RESERVED_NOTEBOOK_TYPES,
+      ...Object.values(NOTEBOOK_TYPE_CATALOG),
+      ...Object.values(LESSON_TYPE_CATALOG),
+      ...Object.values(LESSON_FIELDS),
+    ]) {
+      expect(Object.isFrozen(value)).toBe(true);
+    }
+  });
+
+  test('tipos de Caderno e de lição (os valores gravados continuam em português)', () => {
+    expect(Object.values(NOTEBOOK_TYPES)).toEqual([
+      'idiomas',
+      'musica',
+      'poesia',
+      'roteiro',
+      'livro',
+      'frases',
+      'anotacoes',
+      'culinaria',
+      'misto',
+    ]);
+    expect(Object.values(LESSON_TYPES)).toEqual([
+      'palavras',
+      'frases',
+      'texto',
+      'letra',
+      'poema',
+      'roteiro',
+      'trecho',
+      'receita',
+      'anotacao',
+    ]);
+    expect(RESERVED_NOTEBOOK_TYPES).toEqual(['discografia']);
+    expect(RESERVED_LESSON_TYPES).toEqual(['cifra']);
+    expect(Object.keys(NOTEBOOK_TYPE_CATALOG)).toEqual(Object.values(NOTEBOOK_TYPES));
+    expect(Object.keys(LESSON_TYPE_CATALOG)).toEqual(Object.values(LESSON_TYPES));
+  });
+
+  test('modo do corpo de cada tipo de lição', () => {
+    const modes = Object.fromEntries(
+      Object.entries(LESSON_TYPE_CATALOG).map(([type, entry]) => [type, entry.modo])
+    );
+    expect(modes).toEqual({
+      palavras: TYPES.WORDS,
+      frases: TYPES.SENTENCES,
+      texto: TYPES.TEXT,
+      letra: TYPES.TEXT,
+      poema: TYPES.TEXT,
+      roteiro: TYPES.TEXT,
+      trecho: TYPES.TEXT,
+      receita: TYPES.TEXT,
+      anotacao: TYPES.TEXT,
+    });
+  });
+
+  test('campos de cada tipo de lição, todos no catálogo de campos', () => {
+    const fields = Object.fromEntries(
+      Object.entries(LESSON_TYPE_CATALOG).map(([type, entry]) => [type, entry.campos])
+    );
+    expect(fields).toEqual({
+      palavras: [],
+      frases: ['autor', 'obra'],
+      texto: [],
+      letra: ['artista', 'musica', 'album', 'ano'],
+      poema: ['autor', 'obra', 'ano'],
+      roteiro: ['obra', 'cena'],
+      trecho: ['autor', 'livro', 'ano', 'capitulo', 'paginas'],
+      receita: ['cozinha', 'rendimento', 'tempo', 'autor', 'obra'],
+      anotacao: [],
+    });
+    const used = new Set(Object.values(fields).flat());
+    expect(new Set(Object.keys(LESSON_FIELDS))).toEqual(used);
+    expect(LESSON_FIELDS.ano.formato).toBe(FIELD_FORMATS.YEAR);
+    for (const [key, field] of Object.entries(LESSON_FIELDS)) {
+      if (key !== 'ano') expect(field.formato, key).toBe(FIELD_FORMATS.TEXT);
+    }
+  });
+
+  test('tipos de lição sugeridos e "Estudar" inicial de cada tipo de Caderno', () => {
+    const entries = Object.fromEntries(
+      Object.entries(NOTEBOOK_TYPE_CATALOG).map(([type, entry]) => [
+        type,
+        [entry.licoes, entry.estudar],
+      ])
+    );
+    const all = Object.values(LESSON_TYPES);
+    expect(entries).toEqual({
+      idiomas: [['palavras', 'frases', 'texto'], true],
+      musica: [['letra'], false],
+      poesia: [['poema'], false],
+      roteiro: [['roteiro'], false],
+      livro: [['trecho'], false],
+      frases: [['frases'], false],
+      anotacoes: [['anotacao'], false],
+      culinaria: [['receita'], false],
+      misto: [all, false],
+    });
+  });
+
+  test.each(Object.keys(UI_LANGUAGES))(
+    'nomes, rótulos e marcas em %s, sem nomes repetidos',
+    async (language) => {
+      const notebookNames = Object.values(NOTEBOOK_TYPE_CATALOG).map((e) => e.nome);
+      const lessonNames = Object.values(LESSON_TYPE_CATALOG).map((e) => e.nome);
+      const fieldNames = Object.values(LESSON_FIELDS).map((e) => e.nome);
+      for (const list of [notebookNames, lessonNames, fieldNames]) {
+        const translated = list.map((name) => translate(name, language));
+        expect(new Set(translated).size, `${language}: ${translated}`).toBe(translated.length);
+      }
+      if (language === 'pt-BR') return;
+      // A chave existe no catálogo (o espanhol escreve "Idiomas" e o italiano "Misto" igual).
+      const { default: catalog } = await import(`../js/i18n/${language}.js`);
+      for (const text of [
+        ...notebookNames,
+        ...lessonNames,
+        ...fieldNames,
+        TYPE_LABEL,
+        MIXED_MARK,
+        TAGS_LABEL,
+      ]) {
+        expect(Object.hasOwn(catalog, text), `${language}: ${text}`).toBe(true);
+      }
+    }
+  );
+
+  test('os nomes dos três tipos de hoje são os nomes dos modos (Caderno de hoje igual)', () => {
+    expect(lessonTypeName('palavras', 'pt-BR')).toBe('Palavras');
+    expect(lessonTypeName('frases', 'pt-BR')).toBe('Frases');
+    expect(lessonTypeName('texto', 'pt-BR')).toBe('Texto');
+    expect(lessonTypeName('letra', 'en-US')).toBe('Lyrics');
+    expect(notebookTypeName('musica', 'pt-BR')).toBe('Música');
+    expect(fieldName('musica', 'pt-BR')).toBe('Título da música');
+  });
+});
+
+describe('tipo efetivo, com os padrões', () => {
+  test('Caderno sem o campo é do tipo Idiomas', () => {
+    expect(notebookType({})).toBe('idiomas');
+    expect(notebookType({ tipo: 'musica' })).toBe('musica');
+  });
+
+  test('lição sem o campo tem o tipo igual ao modo', () => {
+    expect(lessonType(lesson('palavras'))).toBe('palavras');
+    expect(lessonType(lesson('texto'))).toBe('texto');
+    expect(lessonType(lesson('texto', { tipo: 'letra' }))).toBe('letra');
+  });
+
+  test('modo de cada tipo e tipos permitidos para cada corpo', () => {
+    expect(lessonTypeMode('poema')).toBe('texto');
+    expect(lessonTypeMode('frases')).toBe('frases');
+    expect(lessonTypeMode('cifra')).toBeNull();
+    expect(typesForMode('palavras')).toEqual(['palavras']);
+    expect(typesForMode('frases')).toEqual(['frases']);
+    expect(typesForMode('texto')).toEqual([
+      'texto',
+      'letra',
+      'poema',
+      'roteiro',
+      'trecho',
+      'receita',
+      'anotacao',
+    ]);
+    expect(typeFitsMode('letra', 'texto')).toBe(true);
+    expect(typeFitsMode('letra', 'frases')).toBe(false);
+    expect(typeFitsMode('cifra', 'texto')).toBe(false);
+    expect(typeFitsMode('outro', 'texto')).toBe(false);
+  });
+
+  test('sugeridos e "Estudar" inicial; tipo desconhecido usa o de Idiomas', () => {
+    expect(suggestedLessonTypes('musica')).toEqual(['letra']);
+    expect(suggestedLessonTypes(undefined)).toEqual(['palavras', 'frases', 'texto']);
+    expect(initialStudy('idiomas')).toBe(true);
+    expect(initialStudy(undefined)).toBe(true);
+    expect(initialStudy('musica')).toBe(false);
+    expect(initialStudy('misto')).toBe(false);
+  });
+
+  test('idioma por lição fora do tipo Idiomas (Decisão 64)', () => {
+    expect(perLessonLanguage({})).toBe(false);
+    expect(perLessonLanguage({ tipo: 'idiomas' })).toBe(false);
+    expect(perLessonLanguage({ tipo: 'musica' })).toBe(true);
+    expect(perLessonLanguage({ tipo: 'misto' })).toBe(true);
+  });
+});
+
+describe('Caderno misto calculado', () => {
+  const nb = (tipo, sessoes) => ({ ...(tipo ? { tipo } : {}), sessoes });
+
+  test('Idiomas com palavras, frases e texto não é misto', () => {
+    expect(isMixed(nb(undefined, [lesson('palavras'), lesson('frases'), lesson('texto')]))).toBe(
+      false
+    );
+  });
+
+  test('uma lição de tipo fora dos sugeridos torna o Caderno misto', () => {
+    expect(isMixed(nb('musica', [lesson('texto', { tipo: 'letra' })]))).toBe(false);
+    expect(
+      isMixed(
+        nb('musica', [lesson('texto', { tipo: 'letra' }), lesson('texto', { tipo: 'poema' })])
+      )
+    ).toBe(true);
+    expect(isMixed(nb(undefined, [lesson('texto', { tipo: 'poema' })]))).toBe(true);
+    // Uma lição sem o campo, num Caderno de Música, é do tipo "texto": fora dos sugeridos.
+    expect(isMixed(nb('musica', [lesson('texto')]))).toBe(true);
+  });
+
+  test('o tipo Misto nunca leva a marca: o próprio tipo já diz', () => {
+    expect(isMixed(nb('misto', [lesson('palavras'), lesson('texto', { tipo: 'receita' })]))).toBe(
+      false
+    );
+  });
+
+  test('linha "Tipo": o nome, com a marca quando misto', () => {
+    expect(notebookTypeLine(nb(undefined, [lesson('palavras')]), 'pt-BR')).toBe('Idiomas');
+    expect(notebookTypeLine(nb('musica', [lesson('texto', { tipo: 'poema' })]), 'pt-BR')).toBe(
+      'Música · Misto'
+    );
+    expect(notebookTypeLine(nb('misto', [lesson('palavras')]), 'en-US')).toBe(
+      translate('Misto', 'en-US')
+    );
+  });
+});
+
+describe('campos e etiquetas da lição', () => {
+  test('só os campos preenchidos do tipo atual, na ordem do catálogo', () => {
+    const l = lesson('texto', {
+      tipo: 'letra',
+      campos: { ano: 1965, autor: 'guardado de outro tipo', artista: 'The Beatles' },
+    });
+    expect(lessonFieldLines(l, 'pt-BR')).toEqual([
+      ['Artista', 'The Beatles'],
+      ['Ano', '1965'],
+    ]);
+    expect(lessonFieldLines(lesson('texto'), 'pt-BR')).toEqual([]);
+    // Tipo desconhecido (reservado): nenhum campo aparece.
+    const reserved = lesson('texto', { tipo: 'cifra', campos: { artista: 'X' } });
+    expect(lessonFieldLines(reserved, 'pt-BR')).toEqual([]);
+  });
+
+  test('nome de tipo desconhecido: o próprio identificador', () => {
+    expect(lessonTypeName('cifra', 'pt-BR')).toBe('cifra');
+  });
+
+  test('etiquetas: a lista ou vazia; a chave ignora maiúsculas, espaços e a forma Unicode', () => {
+    expect(lessonTags(lesson('palavras'))).toEqual([]);
+    expect(lessonTags(lesson('palavras', { etiquetas: ['a'] }))).toEqual(['a']);
+    expect(tagKey(' Violão ')).toBe(tagKey('violão'));
+    expect(tagKey('é')).toBe(tagKey('é'));
+    expect(tagKey('Ä')).toBe('ä');
+  });
+});

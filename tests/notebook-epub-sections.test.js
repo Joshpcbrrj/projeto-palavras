@@ -10,6 +10,7 @@ import { buildNotebookEpubFiles } from '../js/epub/notebook.js';
 import { notebookPageMap } from '../js/pdf/notebook.js';
 import { textParagraphs } from '../js/text/extract.js';
 import { sectionStarts } from '../js/study/manage-session.js';
+import { validateNotebook } from '../js/study/notebook.js';
 import {
   appendLessonFromMaterial,
   createNotebookFromMaterial,
@@ -50,6 +51,29 @@ function makeNotebook() {
   return notebook;
 }
 
+/**
+ * O mesmo Caderno com tipos (E03): linhas de campos e etiquetas no início das lições, que
+ * empurram os itens no PDF; o visualizador do Gerenciar continua nos itens certos.
+ */
+function typedNotebook() {
+  const base = makeNotebook();
+  const tags = Array.from({ length: 20 }, (_, i) => `etiqueta ${i}`.padEnd(40, '.'));
+  return validateNotebook({
+    ...base,
+    tipo: 'livro',
+    sessoes: base.sessoes.map((lesson) =>
+      lesson.modo === TYPES.TEXT
+        ? {
+            ...lesson,
+            tipo: 'trecho',
+            etiquetas: tags,
+            campos: { autor: 'Autora', livro: 'Livro', ano: 1999, capitulo: '3', paginas: '10-12' },
+          }
+        : { ...lesson, etiquetas: tags }
+    ),
+  });
+}
+
 const parse = (xhtml) => new DOMParser().parseFromString(xhtml, 'application/xhtml+xml');
 const marks = (doc, name) =>
   [...doc.querySelectorAll(`[data-${name}]`)].map((el) => Number(el.getAttribute(`data-${name}`)));
@@ -87,8 +111,11 @@ describe('marcas dos itens no EPUB do Caderno', () => {
     expect(aligned.querySelectorAll('.par')).toHaveLength(3);
   });
 
-  test('as seções do visualizador são as páginas do PDF, com os mesmos itens', () => {
-    const notebook = makeNotebook();
+  test.each([
+    ['sem tipos', makeNotebook],
+    ['com tipos, campos e etiquetas (E03)', typedNotebook],
+  ])('as seções do visualizador são as páginas do PDF, com os mesmos itens: %s', (_, make) => {
+    const notebook = make();
     const map = notebookPageMap(notebook, { jsPDF, rasterize: null, idiomaInterface: 'pt-BR' });
     const { arquivos: files } = buildNotebookEpubFiles(notebook, {
       hoje: DAY,

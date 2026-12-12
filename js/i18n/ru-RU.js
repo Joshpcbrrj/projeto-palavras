@@ -1301,4 +1301,47 @@ export default {
   Descartar: 'Отменить',
   'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
     'Простой Markdown: # заголовок, **жирный**, *курсив*, - список, 1. список, - [ ] флажок. Ссылки только на уроки и заметки этой тетради.',
+  // E03: tipos de Caderno e de lição.
+  Idiomas: 'Языки',
+  Música: 'Музыка',
+  Poesia: 'Поэзия',
+  Roteiro: 'Сценарий',
+  Livro: 'Книга',
+  Anotações: 'Записи',
+  Culinária: 'Кулинария',
+  Misto: 'Смешанный',
+  Letra: 'Текст песни',
+  Poema: 'Стихотворение',
+  Trecho: 'Отрывок',
+  Receita: 'Рецепт',
+  Anotação: 'Запись',
+  Artista: 'Исполнитель',
+  'Título da música': 'Название песни',
+  Álbum: 'Альбом',
+  Autor: 'Автор',
+  Obra: 'Произведение',
+  Ano: 'Год',
+  Páginas: 'Страницы',
+  Cena: 'Сцена',
+  Cozinha: 'Кухня',
+  Rendimento: 'Порции',
+  'Tempo de preparo': 'Время приготовления',
+  Tipo: 'Тип',
+  Etiquetas: 'Метки',
+  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
+    'Тип тетради или урока не существует или не подходит к содержанию урока.',
+  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
+    'Поле урока не существует, пустое или длиннее 200 символов.',
+  'Ano inválido. Use um número inteiro de 1 a 9999.':
+    'Неверный год. Укажите целое число от 1 до 9999.',
+  'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
+    'Каждая метка должна содержать от 1 до 40 символов, без переноса строки и без « · ».',
+  'Esta lição já tem essa etiqueta.': 'У этого урока уже есть такая метка.',
+  'A lição chegou ao limite de 20 etiquetas.': 'У урока уже максимальное число меток: 20.',
+  'O tipo do Caderno não pôde ser lido (fica Idiomas).':
+    'Не удалось прочитать тип тетради (будет «Языки»).',
+  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'Урок {n}: поля или метки не латиницей, нарисованные в PDF как изображение, не удалось прочитать.',
+  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
+    'Поля, сохранённые от других типов урока (на странице видны только поля текущего типа).',
 };
