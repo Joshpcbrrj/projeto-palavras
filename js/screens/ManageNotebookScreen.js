@@ -44,6 +44,7 @@ import {
   moveLesson,
   removeLesson,
   removePage,
+  renameNotebook,
   reviewDateNotice,
   setItemLevel,
   setLessonStudy,
@@ -51,6 +52,12 @@ import {
   setReviewMode,
 } from '../study/notebook-manage.js';
 import { notebookErrorMessage, notebookLessons } from '../study/notebook-material.js';
+import {
+  RENAME_TEXTS,
+  downloadBaseName,
+  isRenamed,
+  openedFileName,
+} from '../study/notebook-name.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 import { reviewMode } from '../study/review-mode.js';
 import {
@@ -74,6 +81,7 @@ import {
   uploadStateHtml,
 } from '../ui/notebookActions.js';
 import { downloadFromPanel, notebookDownloadHtml } from '../ui/notebookDownload.js';
+import { openRenameNotebook } from '../ui/notebookRename.js';
 import { toast } from '../ui/toast.js';
 
 /** Pausa nas alterações antes de gerar a prévia sozinha (ms). */
@@ -364,6 +372,8 @@ export class ManageNotebookScreen {
       if (!ok) return false;
     }
     this.session = startManage(openEntry.caderno);
+    // O nome do arquivo enviado fica só nesta sessão da tela (E10), nunca no JSON.
+    this.openedName = openedFileName(openEntry);
     this.fullWithoutJson = fullWithoutJson;
     this.preview = null;
     this.previewSeconds = 0;
@@ -452,6 +462,14 @@ export class ManageNotebookScreen {
         <strong data-i18n-ignore>${notebook.titulo}</strong> ·
         <span>${CREATE_NOTEBOOK_TEXTS.licoes}</span>: ${notebook.sessoes.length} ·
         <span>${CREATE_NOTEBOOK_TEXTS.versao}</span>: ${this.session.origin.versaoConteudo}
+        <button
+          type="button"
+          class="btn btn--ghost btn--small"
+          data-action="rename"
+          aria-label="${RENAME_TEXTS.rotulo.replace('{titulo}', () => notebook.titulo)}"
+        >
+          ✏️ ${RENAME_TEXTS.botao}
+        </button>
       </p>
       ${
         this.fullWithoutJson
@@ -779,6 +797,7 @@ export class ManageNotebookScreen {
       'remove-lesson': () => this.removeLesson(id),
       'remove-page': () => this.removePage(),
       'select-all': () => this.selectAll(),
+      rename: () => this.rename(),
       level: () => this.setLevel(button.dataset.level),
       undo: () => this.undo(),
       ...this.viewerActions(button),
@@ -916,6 +935,26 @@ export class ManageNotebookScreen {
     );
   }
 
+  /**
+   * "Renomear" (E10): o título novo entra como alteração, com o "Desfazer". O erro do validador
+   * fica no diálogo. A alteração é aplicada depois que o diálogo fecha, como no card: redesenhar
+   * com o modal aberto cria o botão na parte inerte da página, e o WebKit recusa o foco nele.
+   * O foco volta para o botão redesenhado.
+   */
+  async rename() {
+    let renamed = null;
+    await openRenameNotebook(this.notebook, {
+      rename: (title) => {
+        renamed = renameNotebook(this.notebook, title);
+      },
+    });
+    if (renamed && renamed.titulo !== this.notebook.titulo) {
+      const notebook = renamed;
+      this.apply(() => notebook, describeChange('renomear', { titulo: notebook.titulo }));
+    }
+    this.root.querySelector('[data-action="rename"]')?.focus();
+  }
+
   undo() {
     this.session = undoChange(this.session);
     this.selected.clear();
@@ -945,6 +984,11 @@ export class ManageNotebookScreen {
     const result = await downloadFromPanel(panel, button, version, {
       hoje: this.moment,
       idiomaInterface: uiLanguage(),
+      // O nome do arquivo enviado; depois de renomear, `caderno_<título>` (E10).
+      nomeBase: downloadBaseName(version, {
+        openedName: this.openedName,
+        renamed: isRenamed(version, this.session.origin),
+      }),
       ...this.deps.downloadOptions,
     });
     if (!result || !['json', 'zip'].includes(file) || this.notebook !== notebook) return;

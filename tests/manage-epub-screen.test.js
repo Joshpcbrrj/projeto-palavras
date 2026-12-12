@@ -672,3 +672,41 @@ describe('paridade com o Gerenciar Caderno (PDF)', () => {
     expect(notebookEntry).toBeTypeOf('function');
   });
 });
+
+describe('nome do arquivo e "Renomear" (E10)', () => {
+  test('o EPUB completo aberto junto com o JSON: vale o nome do JSON', async () => {
+    mount({ previewDelay: 60_000 });
+    const notebook = makeNotebook();
+    await upload(
+      await epubFile(notebook, 'completo', 'leitura.epub'),
+      jsonFile(notebook, 'meu-ingles.json')
+    );
+    await previewReady();
+    $('[data-download="epub"]').click();
+    await vi.waitFor(() => expect(downloads).toHaveLength(1));
+    expect(downloads[0].name).toBe('meu-ingles.epub');
+  });
+
+  test('o EPUB completo sozinho dá o nome dele; renomeado, caderno_<título> com o título novo', async () => {
+    mount({ previewDelay: 60_000 });
+    const notebook = makeNotebook();
+    await upload(await epubFile(notebook, 'completo', 'leitura.epub'));
+    await previewReady();
+    $('[data-download="json"]').click();
+    await vi.waitFor(() => expect(downloads).toHaveLength(1));
+    expect(downloads[0].name).toBe('leitura.json');
+
+    action('rename').click();
+    const dialog = document.querySelector('dialog');
+    dialog.querySelector('#notebookRenameTitle').value = 'Japonês — Animes';
+    dialog.querySelector('[data-rename-confirm]').click();
+    await vi.waitFor(() => expect(changes()).toEqual(['Caderno renomeado: Japonês — Animes']));
+    $('[data-download="epub"][data-option="so-caderno"]').click();
+    await vi.waitFor(() => expect(downloads).toHaveLength(2));
+    expect(downloads[1].name).toBe('caderno_japones-animes.epub');
+    const [reopened] = await readEpub(
+      new File([await downloads[1].blob.arrayBuffer()], downloads[1].name)
+    );
+    expect(reopened.caderno.titulo).toBe('Japonês — Animes');
+  });
+});

@@ -36,6 +36,7 @@ import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-not
 import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
 import { OUT_OF_STUDY_MARK } from '../study/notebook-content.js';
 import { inReview } from '../study/review-mode.js';
+import { downloadBaseName, openedFileName } from '../study/notebook-name.js';
 import { TAGS_LABEL, lessonTypeName } from '../study/notebook-types.js';
 import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
 import { openDialog, confirmDialog } from './dialog.js';
@@ -385,7 +386,12 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
         }
         close();
         toast.sucesso(t.lessonAdded);
-        showNewVersion(result, { hoje: moment });
+        // A versão nova sai com o nome do arquivo enviado (E10).
+        const openedName = openedFileName(upload.openEntry);
+        showNewVersion(result, {
+          hoje: moment,
+          downloadOptions: { nomeBase: downloadBaseName(result, { openedName }) },
+        });
       });
     },
   });

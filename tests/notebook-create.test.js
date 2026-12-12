@@ -702,7 +702,7 @@ describe('interface: criar, incrementar e baixar', () => {
     dialog.querySelector('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
     for (const { blob, nome: name } of downloadedFiles) {
-      expect(name).toBe('caderno_ingles_2026-12-05_18h56.json');
+      expect(name).toBe('caderno_ingles.json');
       expect(JSON.parse(await blob.text()).avisosCopiaQuebrada).toBe(2);
     }
   });

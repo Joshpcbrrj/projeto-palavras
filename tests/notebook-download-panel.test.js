@@ -28,7 +28,7 @@ import {
 import { toast } from '../js/ui/toast.js';
 
 const TODAY = new Date(2026, 11, 5, 18, 56);
-const BASE = 'caderno_ingles_2026-12-05_18h56';
+const BASE = 'caderno_ingles';
 const libs = { loadJsPdf: async () => jsPDF, loadZip: async () => fflate };
 const notebook = createNotebookFromMaterial(
   { tipo: TYPES.WORDS, titulo: 'Viagem', idioma: 'en-US', itens: ['ticket', 'station'] },

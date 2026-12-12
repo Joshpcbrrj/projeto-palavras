@@ -328,7 +328,7 @@ describe('renameNotebook', () => {
     const after = renameNotebook(c, '  Inglês para viagem  ');
     expectPure(c, snapshot, after);
     expect(after.titulo).toBe('Inglês para viagem');
-    expect(notebookBaseName(after, TODAY)).toContain('ingles-para-viagem');
+    expect(notebookBaseName(after)).toContain('ingles-para-viagem');
     expect(renameNotebook(c, 'x'.repeat(200)).titulo).toHaveLength(200);
   });
 

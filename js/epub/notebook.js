@@ -504,7 +504,7 @@ export async function exportNotebookEpub(
     evento: event,
     loadZip,
   });
-  const name = fileName || `${notebookBaseName(notebook, today)}.epub`;
+  const name = fileName || `${notebookBaseName(notebook)}.epub`;
   try {
     download(new Blob([bytes], { type: EPUB_MIME_TYPE }), name);
   } catch (error) {

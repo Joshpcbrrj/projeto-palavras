@@ -57,7 +57,7 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 - [x] [26 — Gerenciar Caderno em EPUB](feitos/26-gerenciar-caderno-em-epub.md)
 - [x] [E02 — Notas pessoais, Markdown simples e links internos](feitos/E02-notas-pessoais-markdown-e-links-internos.md)
 - [x] [E03 — Tipos de Caderno e de lição (1/2): catálogo, modelo, PDF, EPUB e recuperação](feitos/E03-tipos-de-caderno-e-de-licao-1-2-modelo-e-arquivos.md)
-- [ ] [E10 — Nome do Caderno e dos arquivos: o nome do arquivo aberto e o "Renomear"](E10-nome-do-caderno-e-dos-arquivos.md) (Decisão 70)
+- [x] [E10 — Nome do Caderno e dos arquivos: o nome do arquivo aberto e o "Renomear"](feitos/E10-nome-do-caderno-e-dos-arquivos.md) (Decisão 70)
 - [ ] [E03 — Tipos de Caderno e de lição (2/2): escolher o tipo, os campos e as etiquetas nas telas](E03-tipos-de-caderno-e-de-licao-2-2-telas.md)
 - [ ] [E04 — Notas como páginas do Caderno](E04-notas-como-paginas-do-caderno.md) (Decisão 65)
 - [ ] [E05 — Editor Markdown completo, no estilo do Joplin](E05-editor-markdown-completo.md) (Decisão 66)

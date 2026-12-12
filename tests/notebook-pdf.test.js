@@ -128,10 +128,8 @@ describe('montagem do conteúdo', () => {
     expect(APP_SITE).toBe(pkg.homepage);
   });
 
-  test('nome-base dos arquivos', () => {
-    expect(notebookBaseName({ titulo: 'Inglês básico!' }, new Date(2026, 11, 3, 18, 56))).toBe(
-      'caderno_ingles-basico_2026-12-03_18h56'
-    );
+  test('nome-base dos arquivos: caderno_<título>, sem data nem hora (E10)', () => {
+    expect(notebookBaseName({ titulo: 'Inglês básico!' })).toBe('caderno_ingles-basico');
   });
 
   test('imagem de capa: tipo e assinatura conferidos', () => {
@@ -414,7 +412,7 @@ describe('PDF do Caderno', () => {
       loadJsPdf: async () => jsPDF,
       baixar: download,
     });
-    expect(result.nome).toBe('caderno_ingles-basico-viagem_2026-12-03_18h56.pdf');
+    expect(result.nome).toBe('caderno_ingles-basico-viagem.pdf');
     expect(download).toHaveBeenCalledWith(expect.any(Blob), result.nome);
     expect(download.mock.calls[0][0].type).toBe('application/pdf');
   });

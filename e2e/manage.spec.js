@@ -201,3 +201,37 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   expect(json.sessoes[1].conteudo.progresso[1].nivel).toBe('fraca');
   await expect(page.locator('[data-pending]')).toHaveAttribute('data-pending', 'nao');
 });
+
+test('Gerenciar Caderno (PDF): renomear entra nas alterações e muda o nome do arquivo (E10)', async ({
+  page,
+}) => {
+  const { notebook, file } = notebookFile();
+  await open(page, 'gerenciar-pdf');
+  await uploadFile(page, '#manageFiles', { ...file, nome: 'meu-ingles.json' });
+  await expect(page.locator('#managePreviewStatus')).toHaveText(/Prévia atualizada em [\d.]+ s\./, {
+    timeout: 30_000,
+  });
+  const rename = page.getByRole('button', { name: `Renomear · ${TITLE}` });
+  await rename.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Título do Caderno').fill('Inglês — Músicas');
+  await checkAccessibility(page, 'Gerenciar Caderno, Renomear');
+  await dialog.getByRole('button', { name: 'Renomear', exact: true }).click();
+  await expect(page.locator('[data-changes] li')).toHaveText([
+    'Caderno renomeado: Inglês — Músicas',
+  ]);
+  await expect(page.getByRole('button', { name: 'Renomear · Inglês — Músicas' })).toBeFocused();
+
+  const renamed = await download(page, () =>
+    page.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  expect(renamed.nome).toBe('caderno_ingles-musicas.json');
+  expect(JSON.parse(renamed.bytes.toString()).versaoConteudo).toBe(notebook.versaoConteudo + 1);
+
+  await page.getByRole('button', { name: '↶ Desfazer a última alteração' }).click();
+  const undone = await download(page, () =>
+    page.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  expect(undone.nome).toBe('meu-ingles.json');
+  expect(JSON.parse(undone.bytes.toString()).titulo).toBe(TITLE);
+});

@@ -85,6 +85,7 @@ describe('descrições das alterações', () => {
       revisarUm: { n: 1 },
       revisarVarios: { n: 1, total: 3 },
       modoRevisao: { t: 'A cada 5 dias' },
+      renomear: { titulo: 'Inglês — Trabalho' },
     };
     expect(Object.keys(samples).sort()).toEqual(Object.keys(CHANGE_TEXTS).sort());
     for (const [key, values] of Object.entries(samples)) {
@@ -97,6 +98,10 @@ describe('descrições das alterações', () => {
     }
     expect(translate(describeChange('modoRevisao', { t: 'A cada 5 dias' }), 'en-US')).toBe(
       'Review mode: Every 5 days'
+    );
+    // O título é da pessoa: fica como está, mesmo que coincida com um texto do catálogo.
+    expect(translate(describeChange('renomear', { titulo: 'Inglês' }), 'en-US')).toBe(
+      'Notebook renamed: Inglês'
     );
   });
 });

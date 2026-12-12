@@ -9,7 +9,8 @@
  *
  * O painel (Prompt 21, Decisão 34) tem "Salvar meu Caderno" (o JSON) como ação principal, a
  * versão para ler (PDF e EPUB leves), o Caderno completo e "Baixar tudo (ZIP)", com o JSON e os
- * dois leves num só. Todos usam o mesmo nome-base (`notebookBaseName`). As funções
+ * dois leves num só. Todos usam o mesmo nome-base: o `nomeBase` recebido (o nome do arquivo
+ * aberto, `downloadBaseName`, E10) ou `caderno_<título>` (`notebookBaseName`). As funções
  * recebem o Caderno e o `evento` (lição nova ou editada), para os fluxos de criar, incrementar,
  * revisar e gerenciar (Prompts 12, 13, 15, 18 e 19) as reaproveitarem.
  */
@@ -67,7 +68,9 @@ export const notebookForDownload = (notebook) => consumeBrokenCopyNotice(noteboo
  * @param {string} file `json`, `pdf` ou `epub`
  * @param {object} [options]
  * @param {string} [options.jeito] jeito de guardar (define o modo do PDF e do EPUB)
- * @param {Date} [options.hoje] data do nome-base e da identificação
+ * @param {string} [options.nomeBase] nome dos arquivos, sem a extensão (padrão:
+ *   `caderno_<título>`, `notebookBaseName`)
+ * @param {Date} [options.hoje] data da identificação
  * @param {string} [options.idiomaInterface]
  * @param {string} [options.evento] lição nova ou editada, para o aviso de pendentes
  * @param {Function} [options.carregarJsPDF] injetável para testes
@@ -79,6 +82,7 @@ export async function generateNotebookFile(
   file,
   {
     option = SAVE_OPTIONS.SEPARATE,
+    nomeBase: baseName = notebookBaseName(notebook),
     hoje: today = new Date(),
     idiomaInterface: uiLanguage,
     evento: event,
@@ -86,7 +90,7 @@ export async function generateNotebookFile(
     loadZip = getFflate,
   } = {}
 ) {
-  const name = `${notebookBaseName(notebook, today)}.${file}`;
+  const name = `${baseName}.${file}`;
   const type = MIME_TYPES[file];
   if (file === JSON_FILE) {
     return {
@@ -166,7 +170,7 @@ export async function generateNotebookZip(notebook, choice, options = {}) {
     ])
   );
   return {
-    nome: `${notebookBaseName(notebook, today)}.zip`,
+    nome: `${options.nomeBase || notebookBaseName(notebook)}.zip`,
     tipo: 'application/zip',
     bytes: zipSync(inputs),
     notices: [...new Set(generated.flatMap((g) => g.notices))],

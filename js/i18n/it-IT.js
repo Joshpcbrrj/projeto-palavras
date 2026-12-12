@@ -1222,6 +1222,13 @@ export default {
   'Lição {n}: {total} itens marcados como "Revisar"':
     'Lezione {n}: {total} elementi segnati come "Ripassa"',
   'Modo de revisão: {t}': 'Modalità di ripasso: {t}',
+  Renomear: 'Rinomina',
+  'Renomear · {titulo}': 'Rinomina · {titulo}',
+  'Renomear Caderno': 'Rinomina quaderno',
+  'Depois de renomear, os arquivos baixados passam a se chamar caderno_<título>.':
+    'Dopo la rinomina, i file scaricati si chiamano caderno_<titolo>.',
+  'Caderno renomeado.': 'Quaderno rinominato.',
+  'Caderno renomeado: {titulo}': 'Quaderno rinominato: {titulo}',
   'Abrir EPUB para estudar/revisar': 'Apri un EPUB da studiare/ripassare',
   'Revisar Caderno (PDF)': 'Ripassa il quaderno (PDF)',
   'Revisar Caderno (EPUB)': 'Ripassa il quaderno (EPUB)',

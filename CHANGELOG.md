@@ -5,6 +5,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.37.0] - 2026-12-12
+
+### Adicionado
+
+- "Renomear" o Caderno nas telas (E10, Decisão 70): botão no card de cada Caderno aberto na tela Revisar e no Gerenciar Caderno (PDF e EPUB), com o diálogo "Renomear Caderno", o título atual e a mesma validação de antes (vazio ou com mais de 200 caracteres é recusado, com a mensagem no diálogo). Renomear não conta como dia de estudo, e a versão nova sai uma vez por download. No card, o Caderno ganha o selo "Editado" até o JSON ser baixado; no Gerenciar, "Caderno renomeado: <título>" entra na lista de alterações e no "Desfazer". Textos nos 8 idiomas.
+
+### Alterado
+
+- O arquivo baixado depois de revisar, gerenciar ou incrementar um Caderno aberto sai com o nome do arquivo aberto (`meu-ingles.json` → `meu-ingles.json`, `.pdf`, `.epub` e `.zip`), sem o sufixo que o navegador acrescenta às cópias (" (1)"), para substituir o arquivo que a pessoa já tem. Com o PDF ou o EPUB completo aberto junto com o JSON, vale o nome do JSON.
+- O Caderno novo, ou renomeado no app, sai como `caderno_<título>`, sem data nem hora no nome; o `versaoConteudo` e as datas continuam dentro do arquivo. Um nome aberto que o sistema recusaria também cai nesse padrão. O JSON do Caderno não ganhou campo. Os materiais avulsos continuam com a data e a hora no nome.
+
+### Corrigido
+
+- No card "Cadernos abertos", o selo "Editado" de um Caderno com as notas mudadas sai logo depois de baixar o JSON, sem esperar o card ser redesenhado.
+
 ## [3.36.0] - 2026-12-12
 
 ### Adicionado

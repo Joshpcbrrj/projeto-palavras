@@ -648,7 +648,7 @@ export async function exportNotebookPdf(
     loadJsPdf,
     loadZip,
   });
-  const name = fileName || `${notebookBaseName(notebook, today)}.pdf`;
+  const name = fileName || `${notebookBaseName(notebook)}.pdf`;
   download(new Blob([bytes], { type: 'application/pdf' }), name);
   return { nome: name, notices, pages };
 }
