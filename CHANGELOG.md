@@ -5,6 +5,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05 da E03: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md` (validação com números, aprendizado e pendências), tabela "Arquitetura-alvo" com os módulos das telas dos tipos e a E03 (2/2) marcada como feita. A ordem da fila não muda: a E11 vem em seguida.
+- Decisão 72: a revisão dos Prompts 34 a 36 (materiais com origem) sobre os tipos da E03 fica registrada em `prompts/planejamento/saidas/05-ciclo-e03-materiais-com-origem.md`, e a reorganização deles passa para o ciclo 05 antes do Bloco C. Filme, série, vídeo e discurso ficam para os campos próprios da E09; estrofes, tempo da cena e anotação por linha entram como campos opcionais do Caderno v1.
+
 ## [3.38.0] - 2026-12-12
 
 ### Adicionado
