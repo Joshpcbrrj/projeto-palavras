@@ -20,7 +20,10 @@ import {
   MIXED_MARK,
   TAGS_LABEL,
   TYPE_LABEL,
+  acceptedLessonTypes,
+  acceptsLessonType,
   fieldName,
+  refusedLessons,
   initialStudy,
   isMixed,
   lessonFieldLines,
@@ -234,6 +237,68 @@ describe('tipo efetivo, com os padrões', () => {
   });
 });
 
+describe('o que cada tipo de Caderno aceita (E11, Decisão 71, regra B)', () => {
+  const study = ['palavras', 'frases', 'texto'];
+  const table = {
+    idiomas: study,
+    musica: ['letra', 'anotacao', ...study],
+    poesia: ['poema', 'anotacao', ...study],
+    roteiro: ['roteiro', 'anotacao', ...study],
+    livro: ['trecho', 'anotacao', ...study],
+    frases: ['frases', 'anotacao', 'palavras', 'texto'],
+    anotacoes: ['anotacao', ...study],
+    culinaria: ['receita', 'anotacao', ...study],
+    misto: Object.values(LESSON_TYPES),
+  };
+
+  test('a tabela inteira: os sugeridos primeiro, sem repetição', () => {
+    const result = Object.fromEntries(
+      Object.values(NOTEBOOK_TYPES).map((type) => [type, acceptedLessonTypes(type)])
+    );
+    expect(result).toEqual(table);
+    for (const [type, list] of Object.entries(result)) {
+      expect(new Set(list).size, type).toBe(list.length);
+      expect(list.slice(0, suggestedLessonTypes(type).length)).toEqual(suggestedLessonTypes(type));
+    }
+  });
+
+  test.each(Object.values(NOTEBOOK_TYPES))('%s: aceita a tabela e recusa o resto', (type) => {
+    for (const lessonTypeKey of Object.values(LESSON_TYPES)) {
+      expect(acceptsLessonType(type, lessonTypeKey), `${type} × ${lessonTypeKey}`).toBe(
+        table[type].includes(lessonTypeKey)
+      );
+    }
+  });
+
+  test('Idiomas recusa Letra, Poema, Receita e Anotação; o Misto aceita tudo', () => {
+    for (const type of ['letra', 'poema', 'receita', 'anotacao']) {
+      expect(acceptsLessonType('idiomas', type)).toBe(false);
+      expect(acceptsLessonType(undefined, type)).toBe(false);
+      expect(acceptsLessonType('misto', type)).toBe(true);
+    }
+    expect(acceptsLessonType('musica', 'receita')).toBe(false);
+    expect(acceptsLessonType('musica', 'palavras')).toBe(true);
+  });
+
+  test('tipo de lição fora do catálogo (reservado) não é aceito em nenhum tipo', () => {
+    expect(acceptsLessonType('misto', 'cifra')).toBe(false);
+    expect(acceptsLessonType('musica', 'outro')).toBe(false);
+  });
+
+  test('lições que um tipo não aceita (a marca " · Misto")', () => {
+    const notebook = {
+      sessoes: [
+        { id: 'a', modo: 'palavras' },
+        { id: 'b', modo: 'texto', tipo: 'receita' },
+        { id: 'c', modo: 'texto', tipo: 'letra' },
+      ],
+    };
+    expect(refusedLessons(notebook, 'musica').map((l) => l.id)).toEqual(['b']);
+    expect(refusedLessons(notebook, 'idiomas').map((l) => l.id)).toEqual(['b', 'c']);
+    expect(refusedLessons(notebook, 'misto')).toEqual([]);
+  });
+});
+
 describe('Caderno misto calculado', () => {
   const nb = (tipo, sessoes) => ({ ...(tipo ? { tipo } : {}), sessoes });
 
@@ -243,7 +308,7 @@ describe('Caderno misto calculado', () => {
     );
   });
 
-  test('uma lição de tipo fora dos sugeridos torna o Caderno misto', () => {
+  test('uma lição de tipo que o Caderno não aceita torna o Caderno misto (E11)', () => {
     expect(isMixed(nb('musica', [lesson('texto', { tipo: 'letra' })]))).toBe(false);
     expect(
       isMixed(
@@ -251,8 +316,22 @@ describe('Caderno misto calculado', () => {
       )
     ).toBe(true);
     expect(isMixed(nb(undefined, [lesson('texto', { tipo: 'poema' })]))).toBe(true);
-    // Uma lição sem o campo, num Caderno de Música, é do tipo "texto": fora dos sugeridos.
-    expect(isMixed(nb('musica', [lesson('texto')]))).toBe(true);
+    expect(isMixed(nb(undefined, [lesson('texto', { tipo: 'anotacao' })]))).toBe(true);
+  });
+
+  test('as lições de estudo da língua e a Anotação não tornam misto um tipo fixo (E11)', () => {
+    // Uma lição sem o campo, num Caderno de Música, é do tipo "texto": aceito pela regra B.
+    expect(isMixed(nb('musica', [lesson('texto')]))).toBe(false);
+    expect(
+      isMixed(
+        nb('musica', [
+          lesson('palavras'),
+          lesson('frases'),
+          lesson('texto', { tipo: 'anotacao' }),
+          lesson('texto', { tipo: 'letra' }),
+        ])
+      )
+    ).toBe(false);
   });
 
   test('o tipo Misto nunca leva a marca: o próprio tipo já diz', () => {

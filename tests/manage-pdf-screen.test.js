@@ -412,6 +412,39 @@ describe('visualizador', () => {
     expect(generate).toHaveBeenCalledTimes(3);
   });
 
+  test('desfazer até o Caderno da prévia não gera outra prévia nem apaga a seleção', async () => {
+    mount();
+    const notebook = await openNotebook();
+    action('goto', notebook.sessoes[1].id).click();
+    await vi.waitFor(() => expect($$('[data-item]')).toHaveLength(2));
+    action('down', notebook.sessoes[0].id).click();
+    click('[data-action="undo"]');
+    expect($('[data-stale-preview]')).toBeNull();
+    $('[data-item]').click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect($('[data-item]').checked).toBe(true);
+    expect(status()).toMatch(/^Prévia atualizada em [\d.]+ s\.$/);
+  });
+
+  test('desfazer no meio da prévia de uma alteração descarta essa prévia', async () => {
+    const pending = [];
+    mount();
+    const notebook = await openNotebook();
+    const slow = vi.fn(() => new Promise((resolve) => pending.push(resolve)));
+    screen.deps.generatePdf = slow;
+    action('down', notebook.sessoes[0].id).click();
+    await vi.waitFor(() => expect(slow).toHaveBeenCalledOnce());
+    expect(status()).toBe(T.gerando);
+    click('[data-action="undo"]');
+    expect(status()).toMatch(/^Prévia atualizada em [\d.]+ s\.$/);
+    expect(action('preview').disabled).toBe(false);
+    pending[0](new Blob());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.preview.notebook).toBe(screen.notebook);
+    expect($('[data-stale-preview]')).toBeNull();
+  });
+
   test('Caderno grande (prévia lenta): a prévia sai só sob demanda, com o aviso', async () => {
     mount({ autoPreviewLimit: -1, previewDelay: 1 });
     const notebook = await openNotebook();

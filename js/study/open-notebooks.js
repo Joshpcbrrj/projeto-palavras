@@ -19,6 +19,8 @@ import { refreshLinks } from './internal-links.js';
 import { isMixed, notebookType } from './notebook-types.js';
 import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
+import { notebookBaseName } from './notebook-content.js';
+import { appendWrittenLesson } from './written-lesson.js';
 import {
   todayReviewsMessage,
   longestStreak,
@@ -30,6 +32,7 @@ import {
 /** Valores de `arquivo` usados aqui (os mesmos de `NOTEBOOK_FILES` do importador). */
 const BROKEN = 'quebrado';
 const FULL = 'completo';
+const JSON_FILE = 'json';
 
 /** Estado inicial: Cadernos com dados e Cadernos leves (ou quebrados) aguardando o JSON. */
 export const emptyOpenNotebooksState = () => ({ notebooks: [], lightOnes: [] });
@@ -187,8 +190,99 @@ export function downloadVersion(
   return { moments: new Map(moments).set(openEntry.id, version), versao: version, fresh: true };
 }
 
-/** A versão revisada foi baixada (JSON ou ZIP): sem o selo e sem o aviso ao sair. */
-export const markDownloaded = (openEntry) => ({ ...openEntry, pendingDownload: false });
+/**
+ * A versão revisada foi baixada (JSON ou ZIP): sem o selo e sem o aviso ao sair. O Caderno
+ * criado no app deixa de ser novo: a próxima mudança gera a versão 2 (E11).
+ */
+export function markDownloaded(openEntry) {
+  const { created: _created, ...entry } = openEntry;
+  return { ...entry, pendingDownload: false };
+}
+
+/**
+ * Registra o Caderno criado na tela inicial (E11, Decisão 71d) como um Caderno aberto: o JSON
+ * ainda não baixado, com o nome `caderno_<título>.json`, a marca de criado (a versão 1 sai no
+ * primeiro download, mesmo com lições novas e edições antes dele) e o download pendente (o
+ * aviso ao sair). Nada é guardado no navegador.
+ */
+export function registerCreatedNotebook(state, notebook) {
+  const next = registerOpenNotebook(state, {
+    formato: notebook.formato,
+    id: notebook.id,
+    caderno: notebook,
+    fileName: `${notebookBaseName(notebook)}.json`,
+    arquivo: JSON_FILE,
+    identificacao: null,
+  });
+  return {
+    ...next,
+    notebooks: next.notebooks.map((entry) =>
+      entry.id === notebook.id ? { ...entry, created: true, pendingDownload: true } : entry
+    ),
+  };
+}
+
+/**
+ * Origem da versão nova de uma mudança em memória (como a revisão, as notas e o "Renomear"):
+ * a que já existe, ou o Caderno de agora. O Caderno criado e ainda não baixado não tem origem
+ * (sai como versão 1), e o editado também não, porque a edição já somou a versão (Prompt 13).
+ */
+const inMemoryOrigin = (openEntry) =>
+  openEntry.origin ?? (openEntry.created || openEntry.edited ? undefined : openEntry.caderno);
+
+/**
+ * "Nova lição" no card (E11): a lição escrita no app entra no fim do Caderno aberto, com o dia
+ * de estudo (Decisão 9), e a versão nova sai uma vez por download (`downloadVersion`).
+ * @param {object} openEntry
+ * @param {object} lesson tipo, título, idioma, texto, campos e etiquetas (`writtenLesson`)
+ * @param {{hoje?: Date}} [options]
+ * @throws {NotebookError} tipo recusado, outro idioma-base, lição vazia
+ */
+export function appendOpenLesson(openEntry, lesson, { hoje: today = new Date() } = {}) {
+  const current = openEntry.caderno;
+  const appended = appendWrittenLesson(current, lesson, { hoje: today });
+  return {
+    ...openEntry,
+    caderno: {
+      ...appended,
+      versaoConteudo: current.versaoConteudo,
+      dataAtualizacao: current.dataAtualizacao,
+    },
+    origin: inMemoryOrigin(openEntry),
+    lessonAdded: true,
+    pendingDownload: true,
+  };
+}
+
+/**
+ * A lição editada no card (Prompt 13): o Caderno da lista passa a ser ela. No Caderno criado e
+ * ainda não baixado, a versão continua 1 (E11).
+ */
+export function applyOpenEdit(openEntry, notebook) {
+  const current = openEntry.caderno;
+  return {
+    ...openEntry,
+    caderno: openEntry.created
+      ? {
+          ...notebook,
+          versaoConteudo: current.versaoConteudo,
+          dataAtualizacao: current.dataAtualizacao,
+        }
+      : notebook,
+    edited: true,
+  };
+}
+
+/**
+ * Selo "Editado" do card: a lição editada (fica até sair da tela, como antes) e, até o
+ * download, o Caderno criado, renomeado, com as notas mudadas ou com lição nova.
+ */
+export const showsEditedBadge = (openEntry) =>
+  Boolean(openEntry.edited) ||
+  (Boolean(openEntry.pendingDownload) &&
+    Boolean(
+      openEntry.created || openEntry.notesChanged || openEntry.renamed || openEntry.lessonAdded
+    ));
 
 /** Nome do JSON refeito a partir das lições: o nome do arquivo aberto, com `.json`. */
 export const rebuiltJsonName = (fileName) => `${fileName.replace(/\.[^.]+$/, '')}.json`;

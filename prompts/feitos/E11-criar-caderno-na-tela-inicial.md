@@ -1,6 +1,6 @@
 # PROMPT E11 — Criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: o botão "Criar Caderno" na tela inicial, que abre a escolha do tipo do Caderno e deixa a pessoa escrever ali a primeira lição, sem precisar abrir um material antes; o Caderno criado já aberto para continuar (escrever lições novas no app, editar, notas, renomear e baixar); as regras de quais tipos de lição cada tipo de Caderno aceita, aplicadas nas telas e nas operações; trocar o tipo do Caderno, se o plano mostrar que é preciso. Fica para depois: o Caderno sem nenhuma lição (v2 do formato, Prompt 46, Decisão 65b), notas como páginas entre as lições (E04), o editor completo (E05), a tela inicial organizada pelos Cadernos e o visual definitivo (Prompt 43), campos criados pela pessoa (E09), a biblioteca de Cadernos (Decisão 58).

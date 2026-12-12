@@ -408,7 +408,8 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   expect(second.sessoes[1].conteudo.idioma).toBe('es-ES');
   await dialog.getByRole('button', { name: 'Fechar' }).click();
 
-  // Trocar o tipo: o Poema não usa "Artista", que fica guardado; não conta como dia de estudo.
+  // Trocar o tipo: a Anotação não usa "Artista", que fica guardado; não conta como dia de estudo.
+  // O Caderno de Música não aceita Poema (regra B da E11).
   await open(page, 'revisar');
   await uploadFile(page, '#filesInput', appended);
   const openEntry = page.locator('li.material--notebook').first();
@@ -418,16 +419,16 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
     .last()
     .click();
   dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Tipo da lição').selectOption('poema');
+  await expect(dialog.getByLabel('Tipo da lição').locator('option[value="poema"]')).toHaveCount(0);
+  await dialog.getByLabel('Tipo da lição').selectOption('anotacao');
   await expect(dialog.getByLabel('Artista', { exact: true })).toHaveCount(0);
-  await expect(dialog.getByLabel('Autor', { exact: true })).toBeVisible();
   await checkAccessibility(page, 'Editar lição: tipo, campos e etiquetas');
   await dialog.getByRole('button', { name: 'Salvar edição' }).click();
   const edited = await download(page, () =>
     page.getByRole('dialog').getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
   const third = JSON.parse(edited.bytes.toString());
-  expect(third.sessoes[1].tipo).toBe('poema');
+  expect(third.sessoes[1].tipo).toBe('anotacao');
   expect(third.sessoes[1].campos).toEqual({ artista: 'Manu Chao', ano: 1998 });
   expect(third.versaoConteudo).toBe(second.versaoConteudo + 1);
   expect(third.diasEstudo).toEqual(second.diasEstudo);

@@ -1,13 +1,15 @@
 /**
- * Tela inicial: escolha entre estudar textos, frases ou palavras, as áreas PDF e EPUB (abrir,
- * revisar e gerenciar o Caderno) ou continuar um progresso salvo em JSON.
+ * Tela inicial: escolha entre estudar textos, frases ou palavras, criar um Caderno (E11), as
+ * áreas PDF e EPUB (abrir, revisar e gerenciar o Caderno) ou continuar um progresso salvo em JSON.
  */
 
 import { TYPES } from '../config.js';
 import { html, render } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
 import { readProgressFile } from '../study/progress.js';
+import { openCreatedNotebook } from '../ui/openNotebooks.js';
 import { toast } from '../ui/toast.js';
+import { WRITTEN_LESSON_TEXTS, openCreateWrittenNotebook } from '../ui/writtenLesson.js';
 
 /**
  * Áreas por formato da tela inicial (Decisão 8, Prompt 25): cada uma reúne abrir o arquivo
@@ -75,6 +77,30 @@ export function openProgress({ material, sessao: session }) {
 }
 
 export class MenuScreen {
+  /**
+   * @param {object} [deps] injetáveis para testes: create (o diálogo "Criar Caderno" da E11),
+   *   open (abre o Caderno criado no card) e 
+avigate
+   */
+  constructor({
+    create = openCreateWrittenNotebook,
+    open = openCreatedNotebook,
+    navigate: go = navigate,
+  } = {}) {
+    this.deps = { create, open, go };
+  }
+
+  /**
+   * "Criar Caderno" (E11, Decisão 71d): o Caderno criado abre no card "Cadernos abertos" da
+   * tela Revisar, com o painel de download.
+   */
+  async createNotebook() {
+    const notebook = await this.deps.create();
+    if (!notebook) return;
+    this.deps.open(notebook);
+    this.deps.go(`${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`);
+  }
+
   build(root) {
     render(
       root,
@@ -105,6 +131,17 @@ export class MenuScreen {
               <span class="mode__description">Cole palavras soltas, uma por linha</span>
             </a>
           </div>
+          <div class="menu__notebook">
+            <button
+              type="button"
+              class="menu__review menu__create"
+              id="btnCreateNotebookHome"
+              aria-describedby="createNotebookHelp"
+            >
+              ${WRITTEN_LESSON_TEXTS.homeButton} <span aria-hidden="true">→</span>
+            </button>
+            <p class="text-soft text-small" id="createNotebookHelp">${WRITTEN_LESSON_TEXTS.homeHelp}</p>
+          </div>
           <div class="menu__formats">
             ${FORMAT_AREAS.map(
               (area) => html`<nav class="menu__format" aria-labelledby="${area.id}">
@@ -134,6 +171,9 @@ export class MenuScreen {
         </section>
       `
     );
+    root
+      .querySelector('#btnCreateNotebookHome')
+      .addEventListener('click', () => this.createNotebook());
     const input = root.querySelector('#progressFile');
     root.querySelector('#btnOpenProgress').addEventListener('click', () => input.click());
     input.addEventListener('change', async () => {

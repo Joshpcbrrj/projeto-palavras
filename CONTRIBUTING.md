@@ -105,6 +105,17 @@ npx playwright test --ui                         # modo interativo
 - **Regra:** fluxo novo de tela ganha um teste de ponta a ponta no mesmo PR.
 - Os testes automáticos não substituem a validação em aparelhos reais (Prompt 45).
 
+#### Quando o "Ponta a ponta" falha só na CI (em geral, no WebKit)
+
+O WebKit da CI é bem mais lento que o computador de quem desenvolve, e um teste que passa em casa pode falhar lá. Uma falha que se repete na nova tentativa (`retry #1`) **não é instabilidade**: quase sempre é uma corrida real no app (um temporizador ou uma geração assíncrona que termina depois do que o teste supõe), e o lento só a revela.
+
+1. Baixe o relatório do job (`gh run download <run> -n relatorio-ponta-a-ponta-webkit`) e olhe a captura `test-failed-1.png` e o `error-context.md`: a tela mostra o estado em que o app estava.
+2. Procure o que mudou de estado sozinho. Exemplo (3.39.0): o "Desfazer" do Gerenciar voltava ao Caderno da prévia, mas agendava outra prévia; ela terminava depois de a pessoa marcar um item e apagava a seleção. A correção foi no app (`schedulePreview` não gera prévia quando a atual já vale), com teste unitário.
+3. Reproduza com um teste unitário que deixa a geração lenta (uma promessa que só resolve quando o teste quer), corrija no app e só depois ajuste o teste de ponta a ponta.
+4. No teste de ponta a ponta, espere pelo estado visível que comprova cada passo (a lista de alterações, o texto do status), nunca por tempo (`waitForTimeout`). Não aumente o tempo limite nem o número de tentativas para esconder a falha.
+
+Para conferir em casa antes do PR, rode o arquivo alterado no WebKit várias vezes: `npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5`.
+
 ### EPUBCheck
 
 ```bash

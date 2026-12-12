@@ -50,15 +50,31 @@ const expectError = (fn, key, messages = NOTEBOOK_MESSAGES) => {
 };
 
 describe('tipos de lição oferecidos', () => {
-  test('Música e Texto: a letra primeiro, depois os outros compatíveis', () => {
-    expect(lessonTypeOptions('musica', TYPES.TEXT)).toEqual([
-      'letra',
+  test('Música e Texto: só os aceitos (regra B, E11), a letra primeiro', () => {
+    expect(lessonTypeOptions('musica', TYPES.TEXT)).toEqual(['letra', 'anotacao', 'texto']);
+    expect(lessonTypeOptions('culinaria', TYPES.TEXT)).toEqual(['receita', 'anotacao', 'texto']);
+  });
+
+  test('Misto: todos os compatíveis com o corpo', () => {
+    expect(lessonTypeOptions('misto', TYPES.TEXT)).toEqual([
       'texto',
+      'letra',
       'poema',
       'roteiro',
       'trecho',
       'receita',
       'anotacao',
+    ]);
+  });
+
+  test('sem o modo do corpo (lição escrita no app): todos os aceitos pelo tipo', () => {
+    expect(lessonTypeOptions('idiomas')).toEqual(['palavras', 'frases', 'texto']);
+    expect(lessonTypeOptions('musica')).toEqual([
+      'letra',
+      'anotacao',
+      'palavras',
+      'frases',
+      'texto',
     ]);
   });
 
@@ -190,8 +206,8 @@ describe('aplicar tipo, campos e etiquetas', () => {
   test('trocar o tipo guarda os campos que o tipo novo não usa', () => {
     const notebook = musicNotebook();
     const id = notebook.sessoes[0].id;
-    const result = applyLessonDetails(notebook, id, { tipo: 'poema' });
-    expect(result.sessoes[0].tipo).toBe('poema');
+    const result = applyLessonDetails(notebook, id, { tipo: 'anotacao' });
+    expect(result.sessoes[0].tipo).toBe('anotacao');
     expect(result.sessoes[0].campos).toEqual(notebook.sessoes[0].campos);
     expect(result.sessoes[0].etiquetas).toEqual(notebook.sessoes[0].etiquetas);
   });
@@ -220,6 +236,21 @@ describe('aplicar tipo, campos e etiquetas', () => {
     );
   });
 
+  test('trocar para um tipo que o Caderno não aceita: recusado (E11)', () => {
+    const notebook = musicNotebook();
+    expectError(
+      () => applyLessonDetails(notebook, notebook.sessoes[0].id, { tipo: 'receita' }),
+      'tipoRecusado'
+    );
+  });
+
+  test('lição de arquivo antigo fora da regra: as etiquetas mudam sem trocar o tipo', () => {
+    const notebook = musicNotebook();
+    // O poema do Caderno de Música de teste vem de fora da regra (a marca " · Misto").
+    const result = applyLessonDetails(notebook, notebook.sessoes[2].id, { etiquetas: ['x'] });
+    expect(result.sessoes[2]).toMatchObject({ tipo: 'poema', etiquetas: ['x'] });
+  });
+
   test('etiquetas repetidas recusadas', () => {
     const notebook = musicNotebook();
     expectError(
@@ -235,7 +266,7 @@ describe('aplicar tipo, campos e etiquetas', () => {
   test('o Caderno recebido não muda', () => {
     const notebook = musicNotebook();
     const copy = structuredClone(notebook);
-    applyLessonDetails(notebook, notebook.sessoes[0].id, { tipo: 'poema', etiquetas: [] });
+    applyLessonDetails(notebook, notebook.sessoes[0].id, { tipo: 'anotacao', etiquetas: [] });
     expect(notebook).toEqual(copy);
   });
 });
@@ -244,11 +275,16 @@ describe('salvar a edição', () => {
   test('só tipo, campos ou etiquetas: versão nova uma vez, sem dia de estudo', () => {
     const notebook = musicNotebook();
     const id = notebook.sessoes[0].id;
-    const result = saveLessonEdit(notebook, id, { detalhes: { tipo: 'poema' } }, { hoje: LATER });
+    const result = saveLessonEdit(
+      notebook,
+      id,
+      { detalhes: { tipo: 'anotacao' } },
+      { hoje: LATER }
+    );
     expect(result.versaoConteudo).toBe(notebook.versaoConteudo + 1);
     expect(result.dataAtualizacao).toBe('2026-12-09');
     expect(result.diasEstudo).toEqual(notebook.diasEstudo);
-    expect(result.sessoes[0].tipo).toBe('poema');
+    expect(result.sessoes[0].tipo).toBe('anotacao');
   });
 
   test('com o conteúdo também: dia de estudo e versão + 1, uma vez só', () => {
@@ -318,6 +354,36 @@ describe('lição nova com tipo, campos e etiquetas', () => {
           { conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', itens: ['a'] }, tipo: 'letra' }
         ),
       'tipo'
+    );
+  });
+
+  test('tipo que o Caderno não aceita recusado ao criar e ao acrescentar (E11)', () => {
+    const note = { tipo: TYPES.TEXT, idioma: 'en-US', texto: 'Uma nota.' };
+    expectError(
+      () => createNotebook({ titulo: 'I', idioma: 'en' }, { conteudo: note, tipo: 'anotacao' }),
+      'tipoRecusado'
+    );
+    expectError(
+      () =>
+        createNotebook(
+          { titulo: 'M', idioma: 'en', tipo: 'musica' },
+          { conteudo: note, tipo: 'receita' }
+        ),
+      'tipoRecusado'
+    );
+    const mixed = createNotebook(
+      { titulo: 'X', idioma: 'en', tipo: 'misto' },
+      { conteudo: note, tipo: 'receita' }
+    );
+    expect(mixed.sessoes[0].tipo).toBe('receita');
+    expectError(
+      () => appendLessonFromMaterial(musicNotebook(), note, { licao: { tipo: 'receita' } }),
+      'tipoRecusado'
+    );
+    const languages = createNotebookFromMaterial({ ...note, titulo: 'T' });
+    expectError(
+      () => appendLessonFromMaterial(languages, note, { licao: { tipo: 'letra' } }),
+      'tipoRecusado'
     );
   });
 

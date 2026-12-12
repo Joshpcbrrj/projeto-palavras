@@ -43,6 +43,7 @@ import {
   createNotebookFromMaterial,
 } from '../js/study/notebook-material.js';
 import { saveLessonEdit } from '../js/study/lesson-details.js';
+import { appendWrittenLesson, createWrittenNotebook } from '../js/study/written-lesson.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
 const nativeStructuredClone = globalThis.structuredClone;
@@ -92,11 +93,41 @@ function appMusic() {
   return saveLessonEdit(
     appended,
     appended.sessoes[1].id,
-    { detalhes: { tipo: 'poema' } },
+    { detalhes: { tipo: 'anotacao' } },
     { hoje: TODAY }
   );
 }
 const appNotebook = appMusic();
+
+/** Caderno Misto criado na tela inicial, com lições escritas no app (E11). */
+function homeMixed() {
+  let notebook = createWrittenNotebook(
+    {
+      titulo: 'Meu misto',
+      idioma: 'pt-BR',
+      tipo: 'misto',
+      revisao: { modo: 'nenhum' },
+      licao: { tipo: 'anotacao', texto: 'Ideias do dia\n\nSegunda linha', etiquetas: ['diário'] },
+    },
+    { hoje: TODAY }
+  );
+  notebook = appendWrittenLesson(
+    notebook,
+    { tipo: 'palavras', idioma: 'en-US', texto: 'apple\nbanana' },
+    { hoje: TODAY }
+  );
+  return appendWrittenLesson(
+    notebook,
+    {
+      tipo: 'receita',
+      idioma: 'it-IT',
+      texto: 'Pasta al pomodoro',
+      campos: { cozinha: 'Italiana' },
+    },
+    { hoje: TODAY }
+  );
+}
+const homeNotebook = homeMixed();
 
 const epubFiles = (c, options = {}) =>
   buildNotebookEpubFiles(c, { hoje: TODAY, ...options }).arquivos;
@@ -239,6 +270,7 @@ describe('ida e volta pela cópia embutida (Caderno completo)', () => {
     ['Música', music],
     ['de hoje', english],
     ['de Música criado no app (E03 2/2)', appNotebook],
+    ['Misto criado na tela inicial (E11)', homeNotebook],
   ])('Caderno %s: JSON → PDF/EPUB → JSON idêntico', async (_, c) => {
     const json = serializeNotebook(c);
     const pdf = await generateNotebookPdf(c, {
@@ -263,13 +295,13 @@ describe('ida e volta pela cópia embutida (Caderno completo)', () => {
 });
 
 describe('Caderno de Música criado no app (E03 2/2)', () => {
-  test('letras em dois idiomas, campos guardados na troca e lições sem "Estudar"', () => {
+  test('uma letra e uma anotação, campos guardados na troca e lições sem "Estudar"', () => {
     expect(appNotebook.tipo).toBe('musica');
     expect(appNotebook.sessoes.map((s) => [s.tipo, s.estudar, s.conteudo.idioma])).toEqual([
       ['letra', false, 'en-GB'],
-      ['poema', false, 'es-ES'],
+      ['anotacao', false, 'es-ES'],
     ]);
-    // A troca para Poema guarda o artista, que o Poema não usa (Decisão 55d).
+    // A troca para Anotação guarda o artista, que a Anotação não usa (Decisão 55d).
     expect(appNotebook.sessoes[1].campos).toEqual({ artista: 'Manu Chao' });
     expect(appNotebook.versaoConteudo).toBe(3);
   });

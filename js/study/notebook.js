@@ -39,6 +39,7 @@ import {
   MAX_TAG_LENGTH,
   TAG_SEPARATOR,
   YEAR_LIMITS,
+  acceptsLessonType,
   initialStudy,
   perLessonLanguage,
   tagKey,
@@ -100,6 +101,8 @@ export const NOTEBOOK_MESSAGES = Object.freeze({
   notaGrande: 'A nota passou do limite de 10.000 caracteres.',
   muitasNotas: 'O Caderno chegou ao limite de 200 notas.',
   tipo: 'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.',
+  tipoRecusado:
+    'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.',
   campo: 'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.',
   ano: 'Ano inválido. Use um número inteiro de 1 a 9999.',
   etiqueta: 'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".',
@@ -253,6 +256,9 @@ function newLesson(currentSession, today, notebook) {
   const content = createPackage({ ...structuredClone(currentSession.conteudo), revisao: null });
   if (!content) fail('conteudo');
   if (!perLessonLanguage(notebook)) requireSameLanguage(content, notebook.idioma);
+  const details = validateLessonType({ tipo: currentSession.tipo, modo: content.tipo });
+  // O que cada tipo de Caderno aceita (E11, Decisão 71): só nas operações, não no validador.
+  if (!acceptsLessonType(notebook.tipo, details.tipo ?? content.tipo)) fail('tipoRecusado');
   const title =
     typeof currentSession.titulo === 'string' && currentSession.titulo.trim()
       ? currentSession.titulo.trim().slice(0, MAX_SHORT_TEXT)
@@ -265,7 +271,7 @@ function newLesson(currentSession, today, notebook) {
     horaCriacao: localTime(today),
     dataRevisao: isoDate(addDays(today, REVIEW_STEPS[0])),
     etapaRevisao: 0,
-    ...validateLessonType({ tipo: currentSession.tipo, modo: content.tipo }),
+    ...details,
     ...(initialStudy(notebook.tipo) ? {} : { estudar: false }),
     ...validateTags(currentSession),
     ...validateFields(currentSession),

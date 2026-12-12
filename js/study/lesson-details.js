@@ -20,13 +20,15 @@ import {
   NOTEBOOK_TYPES,
   REVIEW_MODES,
 } from '../config.js';
-import { NotebookError, checkTags, validateNotebook } from './notebook.js';
+import { NOTEBOOK_MESSAGES, NotebookError, checkTags, validateNotebook } from './notebook.js';
 import { EDIT_MESSAGES, editLesson } from './notebook-edit.js';
 import { newNotebookVersion } from './lesson-review.js';
 import {
+  acceptedLessonTypes,
+  acceptsLessonType,
   lessonTags,
   lessonType,
-  suggestedLessonTypes,
+  notebookType as typeOfNotebook,
   tagKey,
   typesForMode,
 } from './notebook-types.js';
@@ -36,16 +38,15 @@ const fail = (key) => {
 };
 
 /**
- * Tipos de lição oferecidos para um corpo de cada modo: só os compatíveis, com os sugeridos
- * pelo tipo do Caderno primeiro e os outros depois, na ordem do catálogo.
+ * Tipos de lição oferecidos: os que o tipo do Caderno aceita (`acceptedLessonTypes`, E11), com
+ * os sugeridos primeiro. Com o modo do corpo (um material), só os compatíveis com ele; sem o
+ * modo (a lição escrita no app), todos os aceitos.
  */
 export function lessonTypeOptions(notebookType, mode) {
+  const accepted = acceptedLessonTypes(notebookType);
+  if (!mode) return accepted;
   const fits = typesForMode(mode);
-  const suggested = suggestedLessonTypes(notebookType).filter((type) => fits.includes(type));
-  // O Caderno de Idiomas aceita só as lições de estudo da língua (Palavras, Frases e Texto),
-  // por decisão do dono do projeto (12/12/2026). As regras dos outros tipos ficam na E11.
-  if ((notebookType ?? NOTEBOOK_TYPES.LANGUAGES) === NOTEBOOK_TYPES.LANGUAGES) return suggested;
-  return [...suggested, ...fits.filter((type) => !suggested.includes(type))];
+  return accepted.filter((type) => fits.includes(type));
 }
 
 /** Tipo inicial: o primeiro sugerido que combina com o corpo; sem nenhum, o tipo do modo. */
@@ -145,6 +146,14 @@ export function applyLessonDetails(notebook, lessonId, details = {}) {
   const merged = { ...lessonDetails(session) };
   for (const key of ['tipo', 'campos', 'etiquetas']) {
     if (Object.hasOwn(details, key)) merged[key] = details[key];
+  }
+  // A regra do tipo do Caderno (E11) vale na troca: a lição de um arquivo antigo, fora da
+  // regra, continua com o tipo dela enquanto a pessoa não o troca.
+  if (
+    merged.tipo !== lessonType(session) &&
+    !acceptsLessonType(typeOfNotebook(current), merged.tipo)
+  ) {
+    throw new NotebookError(NOTEBOOK_MESSAGES.tipoRecusado, 'tipoRecusado');
   }
   const { tipo: _type, campos: _fields, etiquetas: _tags, conteudo: content, ...rest } = session;
   const lesson = { ...rest, ...lessonDetailsPatch(merged, session.modo), conteudo: content };

@@ -1394,4 +1394,24 @@ export default {
     'Changer le type garde dans le fichier les champs que le nouveau type n’utilise pas.',
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Changer le type, les champs ou les étiquettes ne compte pas comme jour d’étude.',
+  // Criar Caderno na tela inicial e lição escrita no app (E11).
+  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
+    'Créez un cahier de n’importe quel type et écrivez ici la première leçon, sans ouvrir de support.',
+  'Idioma padrão das lições': 'Langue par défaut des leçons',
+  'Idioma da lição': 'Langue de la leçon',
+  'Título da lição (opcional)': 'Titre de la leçon (facultatif)',
+  'Sem título, a lição usa a primeira linha.': 'Sans titre, la leçon utilise sa première ligne.',
+  'Conteúdo da lição': 'Contenu de la leçon',
+  'Um item por linha.': 'Un élément par ligne.',
+  'Escreva como quiser: as quebras de linha ficam.':
+    'Écrivez comme vous voulez : les retours à la ligne sont conservés.',
+  'Nova lição': 'Nouvelle leçon',
+  'Nova lição · {titulo}': 'Nouvelle leçon · {titulo}',
+  'Lição acrescentada. Baixe o JSON para guardar.':
+    'Leçon ajoutée. Téléchargez le JSON pour la garder.',
+  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
+    'Ce cahier n’est conservé que lorsque vous téléchargez le JSON. Rien n’est enregistré sur le site.',
+  'Escreva o conteúdo da lição.': 'Écrivez le contenu de la leçon.',
+  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
+    'Ce type de cahier n’accepte pas les leçons de ce type. Pour réunir des leçons d’autres thèmes, utilisez un cahier Mixte.',
 };

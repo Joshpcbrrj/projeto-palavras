@@ -19,6 +19,8 @@ export const REVIEW_AREAS = Object.freeze({
   EPUB: 'epub',
   NOTEBOOKS_PDF: 'cadernos-pdf',
   NOTEBOOKS_EPUB: 'cadernos-epub',
+  /** O card "Cadernos abertos", sem formato: o Caderno criado na tela inicial (E11). */
+  NOTEBOOKS: 'cadernos',
 });
 
 /**

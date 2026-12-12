@@ -1296,4 +1296,22 @@ export default {
     '更换类型后，新类型不使用的字段仍保存在文件中。',
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     '更改类型、字段或标签不计为学习日。',
+  // Criar Caderno na tela inicial e lição escrita no app (E11).
+  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
+    '无需打开材料，创建任意类型的笔记本，并在这里写下第一课。',
+  'Idioma padrão das lições': '课程的默认语言',
+  'Idioma da lição': '课程语言',
+  'Título da lição (opcional)': '课程标题（可选）',
+  'Sem título, a lição usa a primeira linha.': '没有标题时，课程使用第一行。',
+  'Conteúdo da lição': '课程内容',
+  'Um item por linha.': '每行一项。',
+  'Escreva como quiser: as quebras de linha ficam.': '随意书写：换行会保留。',
+  'Nova lição': '新课程',
+  'Nova lição · {titulo}': '新课程 · {titulo}',
+  'Lição acrescentada. Baixe o JSON para guardar.': '已添加课程。下载 JSON 以保存。',
+  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
+    '只有下载 JSON 后，这个笔记本才会被保存。网站上不会保存任何内容。',
+  'Escreva o conteúdo da lição.': '请填写课程内容。',
+  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
+    '这种类型的笔记本不接受这种类型的课程。要汇集其他主题的课程，请使用混合笔记本。',
 };
