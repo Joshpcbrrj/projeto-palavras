@@ -1376,4 +1376,22 @@ export default {
     "Leçon {n} : les champs ou étiquettes en écriture non latine, dessinés comme image dans le PDF, n'ont pas pu être lus.",
   'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
     "Les champs conservés d'autres types de leçon (la page n'affiche que ceux du type actuel).",
+  // E03 (2/2): tipo, campos e etiquetas nas telas.
+  'Tipo do Caderno': 'Type de cahier',
+  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
+    'Dans ce type, chaque leçon a sa propre langue : la langue du cahier est seulement celle par défaut des nouvelles leçons.',
+  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
+    'Dans ce type, les leçons commencent hors de l’étude. Pour réviser une leçon, cochez « Étudier cette leçon » dans Gérer le cahier.',
+  Lição: 'Leçon',
+  'Tipo da lição': 'Type de leçon',
+  'Campos da lição': 'Champs de la leçon',
+  'Nova etiqueta': 'Nouvelle étiquette',
+  'Acrescentar etiqueta': 'Ajouter l’étiquette',
+  'Tirar a etiqueta': 'Retirer l’étiquette',
+  'Nenhuma etiqueta.': 'Aucune étiquette.',
+  'Etiquetas já usadas neste Caderno': 'Étiquettes déjà utilisées dans ce cahier',
+  'Trocar o tipo guarda no arquivo os campos que o tipo novo não usa.':
+    'Changer le type garde dans le fichier les champs que le nouveau type n’utilise pas.',
+  'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
+    'Changer le type, les champs ou les étiquettes ne compte pas comme jour d’étude.',
 };

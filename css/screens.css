@@ -1478,6 +1478,54 @@
   cursor: pointer;
 }
 
+/* Tipo, campos e etiquetas da lição (E03 2/2); o visual definitivo é do Prompt 43. */
+.lesson-details {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.lesson-details legend {
+  padding: 0 0.3rem;
+}
+
+.lesson-details__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0 0.75rem;
+}
+
+.lesson-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0.3rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-tags__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  overflow-wrap: anywhere;
+}
+
+.lesson-details__new-tag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.lesson-details__new-tag .field {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
 .notebook-download {
   margin-top: 0.75rem;
   padding: 0.6rem 0.8rem;

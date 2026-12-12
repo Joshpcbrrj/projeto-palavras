@@ -244,7 +244,8 @@ export function computeNextReview(currentStep, gotRight, dataRevisao) {
  * O conteúdo passa por `createPackage`; a revisão fica na sessão, não no pacote.
  * O tipo do Caderno (E03) decide a regra de idioma (Decisão 64: só o tipo Idiomas recusa
  * outro idioma-base) e o "Estudar" inicial (Decisão 53b: sem o campo em Idiomas, `false` nos
- * outros tipos). O tipo da lição fica sem o campo (igual ao modo).
+ * outros tipos). O tipo, os campos e as etiquetas da lição (E03 2/2) vêm da tela, validados;
+ * sem eles, a lição fica sem os campos (o tipo igual ao modo).
  * @param {{idioma: string, tipo?: string}} notebook metadados do Caderno já validados
  */
 function newLesson(currentSession, today, notebook) {
@@ -264,7 +265,10 @@ function newLesson(currentSession, today, notebook) {
     horaCriacao: localTime(today),
     dataRevisao: isoDate(addDays(today, REVIEW_STEPS[0])),
     etapaRevisao: 0,
+    ...validateLessonType({ tipo: currentSession.tipo, modo: content.tipo }),
     ...(initialStudy(notebook.tipo) ? {} : { estudar: false }),
+    ...validateTags(currentSession),
+    ...validateFields(currentSession),
     conteudo: content,
   };
 }
@@ -306,6 +310,9 @@ function validateTags(session) {
   });
   return { etiquetas: result };
 }
+
+/** Etiquetas de uma lição, validadas e sem os espaços das pontas (para as telas, E03 2/2). */
+export const checkTags = (tags) => validateTags({ etiquetas: tags }).etiquetas;
 
 /**
  * Campo opcional `campos` da lição (E03): qualquer campo do catálogo, de qualquer tipo
@@ -360,8 +367,11 @@ function validateMetadata(metadata) {
  * O `idioma` do Caderno é o idioma-base (`en`, `pt`), que não muda depois (Decisão 22); uma
  * variante (`en-GB`) também é aceita aqui e vira a base. A variante fica em cada lição
  * (`conteudo.idioma`), que precisa ter a mesma base.
- * @param {{titulo: string, idioma: string, criador?: string, imagemCapa?: string}} metadata
- * @param {{titulo?: string, conteudo: object}} currentSession `conteudo` com os campos de `createPackage`
+ * O `tipo` e a `revisao` (E03 2/2) são os campos opcionais, gravados como vierem.
+ * @param {{titulo: string, idioma: string, criador?: string, imagemCapa?: string,
+ *   tipo?: string, revisao?: object}} metadata
+ * @param {{titulo?: string, conteudo: object, tipo?: string, campos?: object,
+ *   etiquetas?: string[]}} currentSession `conteudo` com os campos de `createPackage`
  * @param {{hoje?: Date}} [options]
  * @throws {NotebookError}
  */
@@ -371,6 +381,7 @@ export function createNotebook(metadata, currentSession, { hoje: today = new Dat
   );
   // validateMetadata já recusou o que não é objeto.
   const type = validateNotebookType(metadata);
+  const reviewMode = validateReviewMode(metadata);
   const date = todayIso(today);
   const { idioma: language, ...rest } = data;
   return {
@@ -383,6 +394,7 @@ export function createNotebook(metadata, currentSession, { hoje: today = new Dat
     idioma: language,
     ...type,
     ...rest,
+    ...reviewMode,
     dataCriacao: date,
     dataAtualizacao: date,
     ultimaRevisao: null,

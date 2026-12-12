@@ -342,3 +342,93 @@ test('nome do arquivo: revisa e baixa com o nome aberto; renomeia e baixa cadern
   );
   expect(pdf.nome).toBe('caderno_ingles-trabalho.pdf');
 });
+
+/** Preenche a tela Texto com um material novo. */
+async function writeText(page, title, language, text) {
+  await page.fill('#textTitle', title);
+  await page.selectOption('#textLanguage', language);
+  await page.fill('#textContent', text);
+}
+
+test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, troca de tipo (E03)', async ({
+  page,
+}) => {
+  await open(page, 'texto');
+  await writeText(page, 'Yesterday', 'en-GB', 'Yesterday, all my troubles seemed so far away.');
+  await page.click('#btnCreateNotebook');
+  let dialog = page.getByRole('dialog');
+  await dialog.locator('#notebookTitle').fill('Minhas músicas');
+  await dialog.getByLabel('Tipo do Caderno').selectOption('musica');
+  await expect(dialog.getByLabel('Tipo da lição')).toHaveValue('letra');
+  await expect(dialog.getByText('as lições nascem fora do estudo')).toBeVisible();
+  await dialog.getByLabel('Artista', { exact: true }).fill('The Beatles');
+  await dialog.getByLabel('Nova etiqueta').fill('rock');
+  await dialog.getByRole('button', { name: 'Acrescentar etiqueta' }).click();
+  await expect(dialog.getByRole('button', { name: 'Tirar a etiqueta · rock' })).toBeVisible();
+  await expect(dialog.getByLabel('Nova etiqueta')).toBeFocused();
+  await checkAccessibility(page, 'Criar Caderno de Música');
+  await dialog.getByRole('button', { name: 'Criar Caderno' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
+  const created = await download(page, () =>
+    dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  const first = JSON.parse(created.bytes.toString());
+  expect(first.tipo).toBe('musica');
+  expect(first).not.toHaveProperty('revisao');
+  expect(first.sessoes[0]).toMatchObject({
+    tipo: 'letra',
+    estudar: false,
+    etiquetas: ['rock'],
+    campos: { artista: 'The Beatles' },
+  });
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+
+  // Letra em espanhol num Caderno de inglês: fora de Idiomas, cada lição tem o seu idioma.
+  await writeText(page, 'Clandestino', 'es-ES', 'Solo voy con mi pena, sola va mi condena.');
+  await page.click('#btnAppendNotebook');
+  dialog = page.getByRole('dialog');
+  await uploadFile(page, '#uploadedNotebook', created);
+  await expect(dialog.getByLabel('Tipo da lição')).toHaveValue('letra');
+  await dialog.getByRole('button', { name: '+ #rock' }).click();
+  await dialog.getByLabel('Artista', { exact: true }).fill('Manu Chao');
+  await dialog.getByLabel('Ano', { exact: true }).fill('1998');
+  await checkAccessibility(page, 'Incrementar ao Caderno de Música');
+  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
+  const appended = await download(page, () =>
+    dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  const second = JSON.parse(appended.bytes.toString());
+  expect(second.sessoes[1]).toMatchObject({
+    tipo: 'letra',
+    estudar: false,
+    etiquetas: ['rock'],
+    campos: { artista: 'Manu Chao', ano: 1998 },
+  });
+  expect(second.sessoes[1].conteudo.idioma).toBe('es-ES');
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+
+  // Trocar o tipo: o Poema não usa "Artista", que fica guardado; não conta como dia de estudo.
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', appended);
+  const openEntry = page.locator('li.material--notebook').first();
+  await openEntry.getByText('Lições (2)').click();
+  await openEntry
+    .getByRole('button', { name: /Editar/ })
+    .last()
+    .click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Tipo da lição').selectOption('poema');
+  await expect(dialog.getByLabel('Artista', { exact: true })).toHaveCount(0);
+  await expect(dialog.getByLabel('Autor', { exact: true })).toBeVisible();
+  await checkAccessibility(page, 'Editar lição: tipo, campos e etiquetas');
+  await dialog.getByRole('button', { name: 'Salvar edição' }).click();
+  const edited = await download(page, () =>
+    page.getByRole('dialog').getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  const third = JSON.parse(edited.bytes.toString());
+  expect(third.sessoes[1].tipo).toBe('poema');
+  expect(third.sessoes[1].campos).toEqual({ artista: 'Manu Chao', ano: 1998 });
+  expect(third.versaoConteudo).toBe(second.versaoConteudo + 1);
+  expect(third.diasEstudo).toEqual(second.diasEstudo);
+});

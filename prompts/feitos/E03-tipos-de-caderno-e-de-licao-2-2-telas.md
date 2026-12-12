@@ -1,6 +1,6 @@
 # PROMPT E03 (2/2) — Tipos de Caderno e de lição: escolher o tipo, os campos e as etiquetas nas telas
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: escolher o tipo e o modo de revisão ao criar o Caderno, e o tipo, os campos e as etiquetas ao acrescentar e editar uma lição, com a troca de tipo que guarda os campos. O catálogo, o modelo, o validador, a regra de idioma, o card, o PDF, o EPUB e a recuperação já vieram na E03 (1/2). Fica para depois: tablaturas e partituras (blocos de música no editor, E08; as cifras já são escritas em Markdown e o tipo `cifra` fica reservado, Decisão 69c), a discografia (Decisão 56, horizonte), Matemática (Decisão 60), campos criados pela pessoa (E09, Decisão 69d), o nome do arquivo e o "Renomear" (E10, Decisão 70, já feita antes desta parte), ícones de cada tipo (43), revisão dos materiais com origem (34 a 36, no ciclo 05 depois desta parte).

@@ -27,6 +27,8 @@ import {
 } from './notebook-study.js';
 import { lessonRepeatedSummary } from './notebook-repeated.js';
 import { lessonTags, lessonType } from './notebook-types.js';
+import { lessonDetailsPatch, notebookChoices } from './lesson-details.js';
+import { setReviewMode } from './notebook-manage.js';
 
 /** Origem dos materiais no formato atual (a mesma de `ORIGENS.PACOTE` do importador). */
 const PACKAGE_ORIGIN = 'pacote';
@@ -59,10 +61,12 @@ export function lessonVariant(material, chosen) {
  * variante final em `idioma` e `idiomaOrigem`. O progresso por item vai junto; a revisão do
  * material avulso não, porque a revisão do Caderno fica na lição.
  */
-export function lessonFromMaterial(material, { variante: variant } = {}) {
+export function lessonFromMaterial(material, { variante: variant, licao: details } = {}) {
   const language = lessonVariant(material, variant);
   return {
     titulo: material.titulo,
+    // Tipo, campos e etiquetas escolhidos na tela (E03 2/2), só quando não são os padrões.
+    ...lessonDetailsPatch(details, material.tipo),
     conteudo: { ...material, idioma: language, idiomaOrigem: language, revisao: null },
   };
 }
@@ -73,25 +77,40 @@ export const isConvertibleMaterial = (material) =>
 
 /**
  * Cria um Caderno com o material como primeira lição (P5a e P5b). O idioma-base do Caderno
- * vem da variante da lição; o dia da criação já conta como dia de estudo.
+ * vem da variante da lição; o dia da criação já conta como dia de estudo. O tipo do Caderno,
+ * o modo de revisão e os detalhes da primeira lição (`licao`: tipo, campos e etiquetas) vêm
+ * da tela (E03 2/2); nos padrões (Idiomas, escada), o Caderno sai igual ao de antes.
  * @param {object} material campos de `createPackage`
- * @param {{titulo?: string, criador?: string, variante?: string, hoje?: Date}} [options]
+ * @param {{titulo?: string, criador?: string, variante?: string, hoje?: Date, tipo?: string,
+ *   revisao?: object, licao?: object}} [options]
  * @throws {NotebookError}
  */
 export function createNotebookFromMaterial(
   material,
-  { titulo: title, criador: creator, variante: variant, hoje: today } = {}
+  {
+    titulo: title,
+    criador: creator,
+    variante: variant,
+    hoje: today,
+    tipo: type,
+    revisao: mode,
+    licao: details,
+  } = {}
 ) {
-  const lesson = lessonFromMaterial(material, { variante: variant });
-  return createNotebook(
+  const lesson = lessonFromMaterial(material, { variante: variant, licao: details });
+  const created = createNotebook(
     {
       titulo: title?.trim() || material.titulo,
       idioma: baseLanguage(lesson.conteudo.idioma),
       ...(creator?.trim() ? { criador: creator } : {}),
+      ...notebookChoices({ tipo: type }),
     },
     lesson,
     today ? { hoje: today } : {}
   );
+  // O modo passa pela regra do Gerenciar (E01): a escada sai do arquivo, e um intervalo fora
+  // de 1 a 360 dias tem a mensagem própria.
+  return mode ? setReviewMode(created, mode) : created;
 }
 
 /**
@@ -109,17 +128,18 @@ export function convertToNotebook(material, options = {}) {
 /**
  * Acrescenta o material como lição nova no fim do Caderno (P5c). Soma 1 em
  * `versaoConteudo`, atualiza `dataAtualizacao` e registra o dia de estudo
- * (`appendLesson`). Material de outro idioma-base: `NotebookError` `outroIdioma`.
+ * (`appendLesson`). Material de outro idioma-base: `NotebookError` `outroIdioma` (só no tipo
+ * Idiomas, Decisão 64). `licao`: tipo, campos e etiquetas da lição nova (E03 2/2).
  * @throws {NotebookError}
  */
 export function appendLessonFromMaterial(
   notebook,
   material,
-  { variante: variant, hoje: today } = {}
+  { variante: variant, hoje: today, licao: details } = {}
 ) {
   return appendLesson(
     notebook,
-    lessonFromMaterial(material, { variante: variant }),
+    lessonFromMaterial(material, { variante: variant, licao: details }),
     today ? { hoje: today } : {}
   );
 }

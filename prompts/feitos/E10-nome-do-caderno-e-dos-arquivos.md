@@ -66,5 +66,5 @@ docs/FORMATO-CADERNO.md ("O nome dos arquivos"), docs/ARQUITETURA.md (função d
 ## Relatório final
 Regra do nome, caminhos em que o navegador não informa o nome, "Renomear" nas telas, testes (com números), cobertura e o que a E03 (2/2) precisa saber.
 
-Depois do merge, executar prompts/E03-tipos-de-caderno-e-de-licao-2-2-telas.md.
+Depois do merge, executar prompts/feitos/E03-tipos-de-caderno-e-de-licao-2-2-telas.md.
 ```

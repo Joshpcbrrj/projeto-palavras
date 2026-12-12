@@ -37,8 +37,14 @@ import { repeatedNotice, repeatedWords } from '../study/notebook-repeated.js';
 import { OUT_OF_STUDY_MARK } from '../study/notebook-content.js';
 import { inReview } from '../study/review-mode.js';
 import { downloadBaseName, openedFileName } from '../study/notebook-name.js';
-import { TAGS_LABEL, lessonTypeName } from '../study/notebook-types.js';
+import { TAGS_LABEL, lessonTypeName, notebookType } from '../study/notebook-types.js';
 import { downloadFromPanel, notebookDownloadHtml } from './notebookDownload.js';
+import {
+  bindNotebookOptions,
+  lessonDetailsEditor,
+  notebookOptionsHtml,
+  readNotebookOptions,
+} from './lessonDetailsForm.js';
 import { openDialog, confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
 
@@ -172,7 +178,8 @@ export function openCreateNotebook(
         <span data-notebook-language>${baseName(baseLanguage(material.idioma))}</span>.
         <span>${t.fixedLanguage}</span>
       </p>
-      ${variantSelectHtml(material)}
+      ${variantSelectHtml(material)} ${notebookOptionsHtml()}
+      <div data-lesson-details-host></div>
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">
         <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
@@ -181,6 +188,11 @@ export function openCreateNotebook(
         </button>
       </div>`,
     bind(dialog, close) {
+      // Tipo, campos e etiquetas da primeira lição (E03 2/2), pelo tipo escolhido do Caderno.
+      const details = lessonDetailsEditor(dialog.querySelector('[data-lesson-details-host]'), {
+        mode: material.tipo,
+      });
+      bindNotebookOptions(dialog, (type) => details.setNotebookType(type));
       dialog.querySelector('[data-create-notebook]').addEventListener('click', () => {
         const moment = today();
         try {
@@ -189,6 +201,8 @@ export function openCreateNotebook(
             criador: dialog.querySelector('#notebookCreator').value,
             variante: chosenVariant(dialog, material),
             hoje: moment,
+            ...readNotebookOptions(dialog),
+            licao: details.read(),
           };
           created = convert
             ? convertToNotebook(material, options)
@@ -326,6 +340,7 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
         ${uploadStateHtml(uploadState(state), errors)}
       </div>
       ${variantSelectHtml(material)}
+      <div data-lesson-details-host></div>
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
       <div class="dialog__actions">
         <button type="button" class="btn btn--ghost" data-close>${t.cancel}</button>
@@ -337,10 +352,27 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
       const input = dialog.querySelector('#uploadedNotebook');
       const area = dialog.querySelector('[data-upload-state]');
       const button = dialog.querySelector('[data-append-lesson]');
+      const host = dialog.querySelector('[data-lesson-details-host]');
+      // Tipo, campos e etiquetas da lição nova (E03 2/2): dependem do tipo do Caderno enviado.
+      let details = null;
+      let detailsFor = null;
       const update = () => {
         const upload = uploadState(state);
         render(area, uploadStateHtml(upload, errors));
-        button.disabled = upload.state !== UPLOAD_STATES.READY;
+        const ready = upload.state === UPLOAD_STATES.READY;
+        button.disabled = !ready;
+        const notebook = ready ? upload.openEntry.caderno : null;
+        if (notebook !== detailsFor) {
+          detailsFor = notebook;
+          render(host, '');
+          details = notebook
+            ? lessonDetailsEditor(host, {
+                notebookType: notebookType(notebook),
+                mode: material.tipo,
+                notebook,
+              })
+            : null;
+        }
         return upload;
       };
 
@@ -379,6 +411,7 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
           result = appendLessonFromMaterial(upload.openEntry.caderno, material, {
             variante: chosenVariant(dialog, material),
             hoje: moment,
+            licao: details.read(),
           });
         } catch (error) {
           showNotebookError(dialog, error);

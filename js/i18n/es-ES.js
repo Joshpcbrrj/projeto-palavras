@@ -1371,4 +1371,22 @@ export default {
     'Lección {n}: no se pudieron leer los campos o etiquetas con escritura no latina, dibujados como imagen en el PDF.',
   'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
     'Los campos guardados de otros tipos de lección (la página muestra solo los del tipo actual).',
+  // E03 (2/2): tipo, campos e etiquetas nas telas.
+  'Tipo do Caderno': 'Tipo de cuaderno',
+  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
+    'En este tipo, cada lección tiene su propio idioma: el idioma del cuaderno es solo el predeterminado de las lecciones nuevas.',
+  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
+    'En este tipo, las lecciones nacen fuera del estudio. Para repasar una lección, marca "Estudiar esta lección" en Gestionar cuaderno.',
+  Lição: 'Lección',
+  'Tipo da lição': 'Tipo de lección',
+  'Campos da lição': 'Campos de la lección',
+  'Nova etiqueta': 'Nueva etiqueta',
+  'Acrescentar etiqueta': 'Añadir etiqueta',
+  'Tirar a etiqueta': 'Quitar la etiqueta',
+  'Nenhuma etiqueta.': 'Ninguna etiqueta.',
+  'Etiquetas já usadas neste Caderno': 'Etiquetas ya usadas en este cuaderno',
+  'Trocar o tipo guarda no arquivo os campos que o tipo novo não usa.':
+    'Cambiar el tipo guarda en el archivo los campos que el tipo nuevo no usa.',
+  'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
+    'Cambiar el tipo, los campos o las etiquetas no cuenta como día de estudio.',
 };

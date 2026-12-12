@@ -1351,4 +1351,22 @@ export default {
     'Урок {n}: поля или метки не латиницей, нарисованные в PDF как изображение, не удалось прочитать.',
   'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
     'Поля, сохранённые от других типов урока (на странице видны только поля текущего типа).',
+  // E03 (2/2): tipo, campos e etiquetas nas telas.
+  'Tipo do Caderno': 'Тип тетради',
+  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
+    'В этом типе у каждого урока свой язык: язык тетради — только язык по умолчанию для новых уроков.',
+  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
+    'В этом типе уроки создаются вне изучения. Чтобы повторять урок, отметьте «Изучать этот урок» в разделе «Управление тетрадью».',
+  Lição: 'Урок',
+  'Tipo da lição': 'Тип урока',
+  'Campos da lição': 'Поля урока',
+  'Nova etiqueta': 'Новая метка',
+  'Acrescentar etiqueta': 'Добавить метку',
+  'Tirar a etiqueta': 'Убрать метку',
+  'Nenhuma etiqueta.': 'Меток нет.',
+  'Etiquetas já usadas neste Caderno': 'Метки, уже использованные в этой тетради',
+  'Trocar o tipo guarda no arquivo os campos que o tipo novo não usa.':
+    'При смене типа поля, которые новый тип не использует, остаются в файле.',
+  'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
+    'Изменение типа, полей или меток не считается днём занятий.',
 };
