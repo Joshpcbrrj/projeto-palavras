@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.40.0',
+  versao: '3.41.0',
 });
 
 export const TYPES = Object.freeze({
@@ -106,6 +106,13 @@ export const NOTEBOOK_TYPE_CATALOG = Object.freeze({
   culinaria: notebookEntry('Culinária', ['receita']),
   misto: notebookEntry('Misto', Object.values(LESSON_TYPES)),
 });
+
+/**
+ * Guia de uso de cada idioma da interface (Decisão 74e): `{ tela, pdf, epub }`, os endereços
+ * de "Ver na tela" e dos dois downloads. Vazia até o Prompt 52, que a preenche: sem o guia do
+ * idioma, a faixa "Manual do app" da tela inicial não aparece.
+ */
+export const MANUAL_GUIDES = Object.freeze({});
 
 export const LIMITS = Object.freeze({
   [TYPES.WORDS]: 100,

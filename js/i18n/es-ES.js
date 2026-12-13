@@ -15,19 +15,12 @@ export default {
   Texto: 'Texto',
   Revisar: 'Repasar',
   'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · código abierto (MIT)',
-  'O que você quer estudar?': '¿Qué quieres estudiar?',
-  'Seu conteúdo. Seu ritmo. Seu material de estudo.':
-    'Tu contenido. Tu ritmo. Tu material de estudio.',
-  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
-    'Convierte textos, frases y palabras en práctica auditiva y archivos para repasar cuando quieras.',
   Textos: 'Textos',
   'Cole um texto para ouvir frase a frase': 'Pega un texto y escúchalo frase por frase',
   Frases: 'Frases',
   'Cole um texto com frases para praticar': 'Pega frases para practicar',
   Palavras: 'Palabras',
   'Cole palavras soltas, uma por linha': 'Pega palabras sueltas, una por línea',
-  '📂 Abrir PDF ou arquivo para estudar/revisar →':
-    '📂 Abrir PDF o archivo para estudiar/repasar →',
   'Estudar palavras': 'Estudiar palabras',
   'Estudar frases': 'Estudiar frases',
   'Ler e ouvir': 'Leer y escuchar',
@@ -644,8 +637,6 @@ export default {
     'Esto puede ocurrir justo después de una actualización. Pulsa abajo para cargar la versión más reciente. Los PDF descargados no se ven afectados.',
   'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
     '¿Tienes un PDF exportado por la app? Usa Revisar archivo para retomar el estudio.',
-  'Abrir PDF ou arquivo para estudar/revisar': 'Abrir PDF o archivo para estudiar/repasar',
-  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Abrir PDF o archivo para estudiar/repasar',
   'PDF gerado: {x}': 'PDF generado: {x}',
   'Gerando PDF…': 'Generando PDF…',
   'Traduzindo…': 'Traduciendo…',
@@ -1232,9 +1223,6 @@ export default {
     'Después de renombrar, los archivos descargados pasan a llamarse caderno_<título>.',
   'Caderno renomeado.': 'Cuaderno renombrado.',
   'Caderno renomeado: {titulo}': 'Cuaderno renombrado: {titulo}',
-  'Abrir EPUB para estudar/revisar': 'Abrir EPUB para estudiar/repasar',
-  'Revisar Caderno (PDF)': 'Repasar cuaderno (PDF)',
-  'Revisar Caderno (EPUB)': 'Repasar cuaderno (EPUB)',
   'Abra o JSON ou o PDF do Caderno para revisar as lições.':
     'Abre el JSON o el PDF del cuaderno para repasar las lecciones.',
   'Abra o EPUB do Caderno para revisar as lições.':
@@ -1390,8 +1378,6 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Cambiar el tipo, los campos o las etiquetas no cuenta como día de estudio.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
-    'Crea un cuaderno de cualquier tipo y escribe aquí la primera lección, sin abrir un material.',
   'Idioma padrão das lições': 'Idioma predeterminado de las lecciones',
   'Idioma da lição': 'Idioma de la lección',
   'Título da lição (opcional)': 'Título de la lección (opcional)',
@@ -1430,4 +1416,38 @@ export default {
   'Caderno editado.': 'Cuaderno editado.',
   'O Caderno voltou ao tipo anterior.': 'El cuaderno volvió al tipo anterior.',
   'Caderno editado: {titulo} · tipo {tipo}': 'Cuaderno editado: {titulo} · tipo {tipo}',
+  // Tela inicial organizada pelo Caderno, subpágina Idiomas e página Apoie (E13).
+  'Seu conteúdo. Seu ritmo. Seus Cadernos.': 'Tu contenido. Tu ritmo. Tus cuadernos.',
+  'O que você quer fazer hoje?': '¿Qué quieres hacer hoy?',
+  'Guarde, organize e revise o que você aprende, em Cadernos que são seus.':
+    'Guarda, organiza y repasa lo que aprendes, en cuadernos que son tuyos.',
+  Cadernos: 'Cuadernos',
+  'Lições e arquivos': 'Lecciones y archivos',
+  'Lições e progresso': 'Lecciones y progreso',
+  'Abrir arquivo': 'Abrir archivo',
+  'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.':
+    'Un cuaderno se abre en "Cuadernos abiertos"; los demás archivos se abren para estudiar.',
+  'Atalhos rápidos': 'Atajos rápidos',
+  '+ mais tipos…': '+ más tipos…',
+  'Manual do app': 'Manual de la app',
+  'Tutorial com imagens, passo a passo': 'Tutorial con imágenes, paso a paso',
+  'Ver na tela': 'Ver en pantalla',
+  'Abrir Caderno': 'Abrir cuaderno',
+  'Comece um Caderno novo: idiomas, música, culinária, misto…':
+    'Empieza un cuaderno nuevo: idiomas, música, cocina, mixto…',
+  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Abre un cuaderno (JSON, PDF o EPUB) para estudiar o repasar.',
+  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
+    'Cambia el título y el tipo, y gestiona las lecciones y el modo de repaso.',
+  'Criar lição': 'Crear lección',
+  'Caderno ou texto': 'Cuaderno o texto',
+  'Caderno ou livro': 'Cuaderno o libro',
+  'Legendas (também VTT)': 'Subtítulos (también VTT)',
+  'Texto puro (também MD)': 'Texto plano (también MD)',
+  'Letra e cifra': 'Letra y acordes',
+  'Todos os tipos de lição': 'Todos los tipos de lección',
+  'Arquivo para abrir': 'Archivo para abrir',
+  'Estude textos, frases e palavras com áudio.': 'Estudia textos, frases y palabras con audio.',
+  'Criar Caderno de Idiomas': 'Crear cuaderno de idiomas',
+  'Apoie o projeto (Pix · Bitcoin · outras)': 'Apoya el proyecto (Pix · Bitcoin · otras)',
 };

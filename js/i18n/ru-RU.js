@@ -15,10 +15,6 @@ export default {
   Texto: 'Текст',
   Revisar: 'Повторение',
   'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · открытый код (MIT)',
-  'O que você quer estudar?': 'Что вы хотите изучать?',
-  'Seu conteúdo. Seu ritmo. Seu material de estudo.': 'Ваш материал. Ваш темп. Ваши занятия.',
-  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
-    'Превращайте тексты, фразы и слова в аудирование и файлы для повторения в удобное время.',
   Textos: 'Тексты',
   'Cole um texto para ouvir frase a frase': 'Вставьте текст и слушайте его по предложениям',
   Frases: 'Фразы',
@@ -637,9 +633,6 @@ export default {
     'Так бывает сразу после обновления. Нажмите ниже, чтобы загрузить новую версию. Скачанные PDF не пострадают.',
   'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
     'Есть PDF из приложения? Используйте «Повторить файл», чтобы продолжить.',
-  'Abrir PDF ou arquivo para estudar/revisar': 'Открыть PDF или файл для занятий',
-  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Открыть PDF или файл для занятий',
-  '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 Открыть PDF или файл для занятий →',
   'PDF gerado: {x}': 'PDF создан: {x}',
   'Gerando PDF…': 'Создание PDF…',
   'Traduzindo…': 'Перевод…',
@@ -1214,9 +1207,6 @@ export default {
     'После переименования скачанные файлы будут называться caderno_<название>.',
   'Caderno renomeado.': 'Тетрадь переименована.',
   'Caderno renomeado: {titulo}': 'Тетрадь переименована: {titulo}',
-  'Abrir EPUB para estudar/revisar': 'Открыть EPUB для занятий',
-  'Revisar Caderno (PDF)': 'Повторить тетрадь (PDF)',
-  'Revisar Caderno (EPUB)': 'Повторить тетрадь (EPUB)',
   'Abra o JSON ou o PDF do Caderno para revisar as lições.':
     'Откройте JSON или PDF тетради, чтобы повторить уроки.',
   'Abra o EPUB do Caderno para revisar as lições.': 'Откройте EPUB тетради, чтобы повторить уроки.',
@@ -1370,8 +1360,6 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Изменение типа, полей или меток не считается днём занятий.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
-    'Создайте тетрадь любого типа и напишите здесь первый урок, не открывая материала.',
   'Idioma padrão das lições': 'Язык уроков по умолчанию',
   'Idioma da lição': 'Язык урока',
   'Título da lição (opcional)': 'Название урока (необязательно)',
@@ -1409,4 +1397,38 @@ export default {
   'Caderno editado.': 'Тетрадь изменена.',
   'O Caderno voltou ao tipo anterior.': 'Тетрадь вернулась к прежнему типу.',
   'Caderno editado: {titulo} · tipo {tipo}': 'Тетрадь изменена: {titulo} · тип {tipo}',
+  // Tela inicial organizada pelo Caderno, subpágina Idiomas e página Apoie (E13).
+  'Seu conteúdo. Seu ritmo. Seus Cadernos.': 'Ваш материал. Ваш темп. Ваши тетради.',
+  'O que você quer fazer hoje?': 'Что вы хотите сделать сегодня?',
+  'Guarde, organize e revise o que você aprende, em Cadernos que são seus.':
+    'Сохраняйте, упорядочивайте и повторяйте то, что изучаете, в собственных тетрадях.',
+  Cadernos: 'Тетради',
+  'Lições e arquivos': 'Уроки и файлы',
+  'Lições e progresso': 'Уроки и прогресс',
+  'Abrir arquivo': 'Открыть файл',
+  'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.':
+    'Тетрадь открывается в «Открытые тетради»; остальные файлы открываются для занятий.',
+  'Atalhos rápidos': 'Быстрые ярлыки',
+  '+ mais tipos…': '+ другие типы…',
+  'Manual do app': 'Руководство по приложению',
+  'Tutorial com imagens, passo a passo': 'Пошаговое руководство с картинками',
+  'Ver na tela': 'Смотреть на экране',
+  'Abrir Caderno': 'Открыть тетрадь',
+  'Comece um Caderno novo: idiomas, música, culinária, misto…':
+    'Начните новую тетрадь: языки, музыка, кулинария, смешанная…',
+  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Откройте тетрадь (JSON, PDF или EPUB), чтобы заниматься или повторять.',
+  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
+    'Измените название и тип, управляйте уроками и режимом повторения.',
+  'Criar lição': 'Создать урок',
+  'Caderno ou texto': 'Тетрадь или текст',
+  'Caderno ou livro': 'Тетрадь или книга',
+  'Legendas (também VTT)': 'Субтитры (также VTT)',
+  'Texto puro (também MD)': 'Простой текст (также MD)',
+  'Letra e cifra': 'Текст и аккорды',
+  'Todos os tipos de lição': 'Все типы уроков',
+  'Arquivo para abrir': 'Файл для открытия',
+  'Estude textos, frases e palavras com áudio.': 'Изучайте тексты, фразы и слова со звуком.',
+  'Criar Caderno de Idiomas': 'Создать языковую тетрадь',
+  'Apoie o projeto (Pix · Bitcoin · outras)': 'Поддержать проект (Pix · Bitcoin · другие)',
 };

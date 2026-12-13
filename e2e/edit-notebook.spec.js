@@ -13,7 +13,7 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   page,
 }) => {
   await open(page);
-  await page.click('#btnCreateNotebookHome');
+  await page.click('[data-home-action="create"]');
   let dialog = page.getByRole('dialog');
   await dialog.locator('#notebookType').selectOption('musica');
   await dialog.locator('#notebookTitle').fill('Minhas músicas');

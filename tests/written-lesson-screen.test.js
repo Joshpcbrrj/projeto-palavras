@@ -49,6 +49,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('"Criar Caderno" com o tipo do atalho (E13)', () => {
+  test('o atalho de música abre com o tipo Música e a lição Letra', async () => {
+    const created = openCreateWrittenNotebook({ hoje: () => TODAY, tipo: 'musica' });
+    const d = last();
+    expect(d.querySelector('#notebookType').value).toBe('musica');
+    expect(d.querySelector('[data-lesson-type-select]').value).toBe('letra');
+    // Fora de Idiomas, o idioma é o padrão das lições, e não o idioma-base fixo.
+    expect(d.querySelector('[data-language-base]').hidden).toBe(true);
+    expect(d.querySelector('[data-language-default]').hidden).toBe(false);
+    expect(d.querySelector('[data-fixed-language]').hidden).toBe(true);
+    d.querySelector('#notebookTitle').value = 'Minhas músicas';
+    write(d, 'zzqletra');
+    d.querySelector('[data-create-notebook]').click();
+    const { notebook } = await created;
+    expect(notebook.tipo).toBe('musica');
+    expect(notebook.sessoes[0].tipo).toBe('letra');
+  });
+
+  test('sem tipo, Idiomas, com o idioma-base fixo, como antes', () => {
+    openCreateWrittenNotebook({ tipo: undefined });
+    const d = last();
+    expect(d.querySelector('#notebookType').value).toBe('idiomas');
+    expect(d.querySelector('[data-language-base]').hidden).toBe(false);
+    expect(d.querySelector('[data-fixed-language]').hidden).toBe(false);
+  });
+});
+
 describe('"Criar Caderno" na tela inicial', () => {
   test('primeiro o tipo do Caderno; Idiomas oferece só Palavras, Frases e Texto', () => {
     openCreateWrittenNotebook();

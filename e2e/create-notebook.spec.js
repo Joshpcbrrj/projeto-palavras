@@ -11,7 +11,7 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   page,
 }) => {
   await open(page);
-  await page.click('#btnCreateNotebookHome');
+  await page.click('[data-home-action="create"]');
   let dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Criar Caderno' })).toBeVisible();
   await dialog.locator('#notebookType').selectOption('misto');
@@ -70,7 +70,7 @@ test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e
   page,
 }) => {
   await open(page);
-  await page.click('#btnCreateNotebookHome');
+  await page.click('[data-home-action="create"]');
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('#notebookType')).toHaveValue('idiomas');
   const types = await dialog

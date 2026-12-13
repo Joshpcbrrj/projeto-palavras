@@ -69,8 +69,12 @@ const uiLanguage = () => settings.get('idiomaInterface');
 /** Tipos de Caderno da escolha: os do catálogo (a discografia é reservada e fica fora). */
 const NOTEBOOK_TYPE_CHOICES = Object.freeze(Object.keys(NOTEBOOK_TYPE_CATALOG));
 
-/** Tipo do Caderno e modo de revisão, no diálogo "Criar Caderno". */
-export function notebookOptionsHtml() {
+/**
+ * Tipo do Caderno e modo de revisão, no diálogo "Criar Caderno". Sem `tipo`, Idiomas; os
+ * atalhos da tela inicial (E13) abrem com o tipo do atalho já escolhido.
+ * @param {{tipo?: string}} [options]
+ */
+export function notebookOptionsHtml({ tipo: chosen = NOTEBOOK_TYPES.LANGUAGES } = {}) {
   const t = LESSON_DETAILS_TEXTS;
   const { min, max } = REVIEW_INTERVAL_DAYS;
   return html`<div class="manage__mode" data-notebook-options>
@@ -79,7 +83,7 @@ export function notebookOptionsHtml() {
         <select class="input" id="notebookType">
           ${NOTEBOOK_TYPE_CHOICES.map(
             (type) =>
-              html`<option value="${type}" ${type === NOTEBOOK_TYPES.LANGUAGES ? html`selected` : ''}>
+              html`<option value="${type}" ${type === chosen ? html`selected` : ''}>
                 ${NOTEBOOK_TYPE_CATALOG[type].nome}
               </option>`
           )}

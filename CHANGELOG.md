@@ -5,8 +5,29 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.41.0] - 2026-12-12
+
+### Adicionado
+
+- Tela inicial organizada pelo Caderno (E13 1/2, Decisão 74), como na demo aprovada: a abertura "O que você quer fazer hoje?", três cartões (Criar Caderno, Abrir Caderno e Editar Caderno), o painel "Lições e progresso" (Criar lição, Editar lição, Gerenciar Caderno em PDF e em EPUB e Abrir progresso salvo), o painel "Abrir arquivo" com PDF, EPUB, SRT e TXT visíveis (o SRT aceita também VTT, e o TXT, MD) e os atalhos rápidos por tipo de Caderno, gerados do catálogo: Idiomas, Música, Culinária e Anotações visíveis, e os outros tipos em "+ mais tipos…". Cada atalho abre o "Criar Caderno" com o tipo já escolhido (Música já com a lição Letra).
+- "Abrir Caderno" reconhece o formato pelo arquivo (JSON, PDF ou EPUB) e leva ao card "Cadernos abertos", no lugar de "Revisar Caderno (PDF)" e "Revisar Caderno (EPUB)".
+- Subpágina "Idiomas" (`#/idiomas`) com os três modos de estudo (Textos, Frases e Palavras), "Criar Caderno de Idiomas" e "Abrir progresso salvo (JSON)". As telas dos três modos ganham o link "← Idiomas".
+- Página "Apoie o projeto" (`#/apoie`), com os mesmos QR codes, links e a cópia do endereço de Bitcoin.
+- Lugar da faixa "Manual do app" no topo da tela inicial, com "Ver na tela", PDF e EPUB: ela só aparece quando o guia do idioma da interface existir (Prompt 52).
+- Textos novos nos 8 idiomas e teste de ponta a ponta da tela inicial (com o axe, no computador, no celular e em 320 px).
+
+### Alterado
+
+- Os modos Textos, Frases e Palavras saíram da tela inicial para a subpágina Idiomas, sem mudar o que fazem; os endereços `#/texto`, `#/frases` e `#/palavras` continuam valendo.
+- O bloco "Apoie o projeto" saiu do fim de todas as telas: no lugar, uma linha no rodapé, visível também no celular, leva à página própria.
+- "Editar Caderno", "Criar lição" e "Editar lição" levam, por enquanto, ao card "Cadernos abertos", onde os botões já existem; a escolha do Caderno na tela inicial chega na E13 (2/2).
+- Os endereços antigos (`#/revisar?area=…`, `#/gerenciar-pdf` e `#/gerenciar-epub`) continuam abrindo as mesmas telas.
+
 ### Documentação
 
+- Decisão 74 (g) com as escolhas da E13 e a divisão em duas partes; o prompt da E13 ganha a nota da 2/2.
+- Decisão 76 e prompts E18 (ler um livro no app, capítulo a capítulo, com narração, shadowing e velocidade ligáveis, destaques com anotação e a lição nova "Leitura", com a etiqueta "Destaque") e E19 (quadrinhos e mangás em CBZ, com menu de páginas, a ordem do mangá e destaques de imagem levados ao Caderno com a etiqueta "Destaque"; o CBR só com a biblioteca aprovada). Decisão 77 e prompt E20: a interface passa a chamar o progresso salvo de "Marcador", sem mudar o arquivo. Os três entram na fila depois da E17 e antes da E04.
+- README, `docs/ARQUITETURA.md` (rotas novas, módulo da tela inicial e página Apoie) e o "Ajuste" no Prompt 43.
 - Ciclo 05 da E12: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md` (validação com números, aprendizado e pendências) e a tabela "Arquitetura-alvo" com os módulos do "Editar Caderno" e os tamanhos atuais das telas. A ordem da fila não muda: a E13 vem em seguida, conferida com o código, e passa a citar o "Editar Caderno" no Gerenciar, o tamanho do `ManageNotebookScreen.js` e a repetição do ponta a ponta no WebKit um arquivo por vez.
 
 ## [3.40.0] - 2026-12-12

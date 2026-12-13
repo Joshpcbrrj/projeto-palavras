@@ -2,7 +2,7 @@
  * Entradas do menu dividido (Prompt 25): `#/revisar?area=…` leva à área de arquivos PDF ou
  * EPUB ou ao card "Cadernos abertos" da tela Revisar.
  */
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountScreen } from './helpers/screens.js';
 import { REVIEW_AREAS, routeQuery } from '../js/core/nav.js';
 import {
@@ -76,5 +76,64 @@ describe('áreas da tela Revisar', () => {
     const card = root.querySelector('#openNotebooksCard');
     expect(document.activeElement).toBe(card);
     expect(card.getAttribute('aria-labelledby')).toBe('openNotebooksTitle');
+  });
+});
+
+describe('arquivos escolhidos na tela inicial (E13)', () => {
+  function showWith(area, groups) {
+    location.hash = `#/revisar?area=${area}`;
+    document.body.innerHTML = '<main id="app"></main>';
+    root = document.getElementById('app');
+    const screen = new ReviewScreen({ groups });
+    mountScreen(screen, root);
+    return screen;
+  }
+
+  test('"Abrir Caderno": o JSON do Caderno abre no card "Cadernos abertos"', async () => {
+    const notebook = createNotebookFromMaterial(
+      { tipo: 'palavras', titulo: 'Lição', idioma: 'en-US', itens: ['cat'] },
+      { titulo: 'Caderno da tela inicial', hoje: new Date(2026, 11, 1) }
+    );
+    const file = new File([JSON.stringify(notebook)], 'caderno.json', {
+      type: 'application/json',
+    });
+    const screen = showWith(REVIEW_AREAS.NOTEBOOKS, [{ format: 'PDF', files: [file] }]);
+    await screen.opening;
+    const card = root.querySelector('#openNotebooksCard');
+    expect(card.textContent).toContain('Caderno da tela inicial');
+    expect(document.activeElement).toBe(card);
+  });
+
+  test('"Abrir arquivo" TXT: o material avulso vai para a lista, como hoje', async () => {
+    const file = new File(['zzqalpha zzqbeta.'], 'nota.txt', { type: 'text/plain' });
+    const screen = showWith(REVIEW_AREAS.PDF, [{ format: 'PDF', files: [file] }]);
+    await screen.opening;
+    expect(root.querySelector('#materialsArea').textContent).toContain('nota');
+    expect(root.querySelector('#openNotebooksCard')).toBeNull();
+    expect(document.activeElement).toBe(root.querySelector('#fileArea'));
+  });
+
+  test('cada grupo vai para o leitor do seu formato, na ordem', async () => {
+    const open = vi.spyOn(ReviewScreen.prototype, 'open').mockResolvedValue();
+    const json = new File(['{}'], 'c.json');
+    const epub = new File(['x'], 'c.epub');
+    const screen = showWith(REVIEW_AREAS.NOTEBOOKS, [
+      { format: 'PDF', files: [json] },
+      { format: 'EPUB', files: [epub] },
+    ]);
+    await screen.opening;
+    expect(open.mock.calls).toEqual([
+      [[json], 'PDF'],
+      [[epub], 'EPUB'],
+    ]);
+    open.mockRestore();
+  });
+
+  test('sem arquivos (endereço direto), a tela não abre nada', () => {
+    const open = vi.spyOn(ReviewScreen.prototype, 'open');
+    const screen = showWith(REVIEW_AREAS.PDF);
+    expect(screen.opening).toBeUndefined();
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
   });
 });

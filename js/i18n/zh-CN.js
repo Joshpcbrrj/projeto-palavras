@@ -15,10 +15,6 @@ export default {
   Texto: '文本',
   Revisar: '复习',
   'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · 开源 (MIT)',
-  'O que você quer estudar?': '你想学习什么？',
-  'Seu conteúdo. Seu ritmo. Seu material de estudo.': '你的内容，你的节奏，你的学习材料。',
-  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
-    '将文本、句子和单词转化为听力练习，并生成可随时复习的文件。',
   Textos: '文本',
   'Cole um texto para ouvir frase a frase': '粘贴文本，逐句聆听',
   Frases: '句子',
@@ -608,9 +604,6 @@ export default {
     '更新后可能会出现此情况。点击下方加载最新版本。已下载的 PDF 不受影响。',
   'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
     '有本应用导出的 PDF？使用“复习文件”继续学习。',
-  'Abrir PDF ou arquivo para estudar/revisar': '打开 PDF 或文件进行学习/复习',
-  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 打开 PDF 或文件进行学习/复习',
-  '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 打开 PDF 或文件进行学习/复习 →',
   'PDF gerado: {x}': '已生成 PDF：{x}',
   'Gerando PDF…': '正在生成 PDF…',
   'Traduzindo…': '翻译中…',
@@ -1146,9 +1139,6 @@ export default {
     '重命名后，下载的文件名为 caderno_<标题>。',
   'Caderno renomeado.': '笔记本已重命名。',
   'Caderno renomeado: {titulo}': '笔记本已重命名：{titulo}',
-  'Abrir EPUB para estudar/revisar': '打开 EPUB 进行学习/复习',
-  'Revisar Caderno (PDF)': '复习笔记本（PDF）',
-  'Revisar Caderno (EPUB)': '复习笔记本（EPUB）',
   'Abra o JSON ou o PDF do Caderno para revisar as lições.':
     '请打开笔记本的 JSON 或 PDF 来复习课程。',
   'Abra o EPUB do Caderno para revisar as lições.': '请打开笔记本的 EPUB 来复习课程。',
@@ -1297,8 +1287,6 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     '更改类型、字段或标签不计为学习日。',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
-    '无需打开材料，创建任意类型的笔记本，并在这里写下第一课。',
   'Idioma padrão das lições': '课程的默认语言',
   'Idioma da lição': '课程语言',
   'Título da lição (opcional)': '课程标题（可选）',
@@ -1334,4 +1322,38 @@ export default {
   'Caderno editado.': '笔记本已编辑。',
   'O Caderno voltou ao tipo anterior.': '笔记本已恢复为之前的类型。',
   'Caderno editado: {titulo} · tipo {tipo}': '笔记本已编辑：{titulo} · 类型 {tipo}',
+  // Tela inicial organizada pelo Caderno, subpágina Idiomas e página Apoie (E13).
+  'Seu conteúdo. Seu ritmo. Seus Cadernos.': '你的内容，你的节奏，你的笔记本。',
+  'O que você quer fazer hoje?': '今天想做什么？',
+  'Guarde, organize e revise o que você aprende, em Cadernos que são seus.':
+    '在属于你自己的笔记本里保存、整理和复习所学的内容。',
+  Cadernos: '笔记本',
+  'Lições e arquivos': '课程与文件',
+  'Lições e progresso': '课程与进度',
+  'Abrir arquivo': '打开文件',
+  'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.':
+    '笔记本会在“已打开的笔记本”中打开；其他文件会打开用于学习。',
+  'Atalhos rápidos': '快捷方式',
+  '+ mais tipos…': '+ 更多类型…',
+  'Manual do app': '应用手册',
+  'Tutorial com imagens, passo a passo': '图文分步教程',
+  'Ver na tela': '在屏幕上查看',
+  'Abrir Caderno': '打开笔记本',
+  'Comece um Caderno novo: idiomas, música, culinária, misto…':
+    '开始一个新笔记本：语言、音乐、烹饪、混合……',
+  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
+    '打开笔记本（JSON、PDF 或 EPUB）来学习或复习。',
+  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
+    '修改标题和类型，管理课程和复习方式。',
+  'Criar lição': '创建课程',
+  'Caderno ou texto': '笔记本或文本',
+  'Caderno ou livro': '笔记本或书籍',
+  'Legendas (também VTT)': '字幕（也支持 VTT）',
+  'Texto puro (também MD)': '纯文本（也支持 MD）',
+  'Letra e cifra': '歌词与和弦',
+  'Todos os tipos de lição': '所有课程类型',
+  'Arquivo para abrir': '要打开的文件',
+  'Estude textos, frases e palavras com áudio.': '用音频学习文本、句子和单词。',
+  'Criar Caderno de Idiomas': '创建语言笔记本',
+  'Apoie o projeto (Pix · Bitcoin · outras)': '支持本项目（Pix · Bitcoin · 其他）',
 };

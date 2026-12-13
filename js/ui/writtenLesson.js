@@ -38,9 +38,6 @@ import { toast } from './toast.js';
 
 /** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
 export const WRITTEN_LESSON_TEXTS = Object.freeze({
-  homeButton: '📓 Criar Caderno',
-  homeHelp:
-    'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.',
   idiomaPadrao: 'Idioma padrão das lições',
   idiomaLicao: 'Idioma da lição',
   tituloLicao: 'Título da lição (opcional)',
@@ -154,19 +151,20 @@ function showError(dialog, error, selector = '[data-notebook-status]') {
  * tipos) e a primeira lição, escrita ali. Sem mexer nas opções, o Caderno de Idiomas com a
  * escada, como o criado a partir de um material. Com uma lição de tipo que o tipo escolhido
  * não aceita, o aviso de tipo restrito (E12): com "Tornar Misto", o Caderno nasce Misto, e o
- * tipo escolhido volta como `previousType`, para o "Desfazer" do card.
- * @param {{hoje?: () => Date}} [options]
+ * tipo escolhido volta como `previousType`, para o "Desfazer" do card. Os atalhos da tela
+ * inicial (E13) abrem o diálogo com o tipo já escolhido (`tipo`).
+ * @param {{hoje?: () => Date, tipo?: string}} [options]
  * @returns {Promise<{notebook: object, previousType?: string}|null>} o Caderno criado, ou null
  *   se cancelado
  */
-export function openCreateWrittenNotebook({ hoje: today = () => new Date() } = {}) {
+export function openCreateWrittenNotebook({ hoje: today = () => new Date(), tipo } = {}) {
   const t = CREATE_NOTEBOOK_TEXTS;
   const w = WRITTEN_LESSON_TEXTS;
   let created = null;
   const { closed } = openDialog({
     wide: true,
     titulo: t.createTitle,
-    body: html`${notebookOptionsHtml()}
+    body: html`${notebookOptionsHtml({ tipo })}
       <label class="field">
         <span class="field__label">${t.notebookTitle}</span>
         <input class="input" id="notebookTitle" maxlength="${MAX_TITLE}" data-i18n-ignore />
@@ -191,13 +189,14 @@ export function openCreateWrittenNotebook({ hoje: today = () => new Date() } = {
         </button>
       </div>`,
     bind(dialog, close) {
-      const lesson = bindWrittenLesson(dialog, {});
+      const lesson = bindWrittenLesson(dialog, { notebookType: tipo });
       const syncLanguage = (type) => {
         const perLesson = perLessonLanguage({ tipo: type });
         dialog.querySelector('[data-language-base]').hidden = perLesson;
         dialog.querySelector('[data-language-default]').hidden = !perLesson;
         dialog.querySelector('[data-fixed-language]').hidden = perLesson;
       };
+      syncLanguage(dialog.querySelector('#notebookType').value);
       bindNotebookOptions(dialog, (type) => {
         lesson.setNotebookType(type);
         syncLanguage(type);

@@ -21,37 +21,15 @@ function notebookFile() {
   return { notebook, file: { nome: 'caderno.json', bytes: Buffer.from(JSON.stringify(notebook)) } };
 }
 
-test('menu dividido por formato: PDF e EPUB, com o Gerenciar Caderno de cada um', async ({
+test('o painel "Lições" da tela inicial leva ao Gerenciar Caderno de cada formato (E13)', async ({
   page,
 }) => {
   await open(page);
-  const pdf = page.getByRole('navigation', { name: 'PDF' });
-  const epub = page.getByRole('navigation', { name: 'EPUB' });
-  await expect(pdf.getByRole('link')).toHaveText([
-    /Abrir PDF ou arquivo para estudar\/revisar/,
-    /Revisar Caderno \(PDF\)/,
-    /Gerenciar Caderno \(PDF\)/,
-  ]);
-  await expect(epub.getByRole('link')).toHaveText([
-    /Abrir EPUB para estudar\/revisar/,
-    /Revisar Caderno \(EPUB\)/,
-    /Gerenciar Caderno \(EPUB\)/,
-  ]);
-  await checkAccessibility(page, 'Menu dividido por formato');
-
-  await epub.getByRole('link', { name: /Abrir EPUB/ }).click();
-  await expect(page.locator('#epubArea')).toBeFocused();
-  await open(page);
-  await pdf.getByRole('link', { name: /Revisar Caderno/ }).click();
-  await expect(page.locator('#fileArea')).toBeFocused();
-  await expect(page.locator('#filesStatus')).toHaveText(
-    'Abra o JSON ou o PDF do Caderno para revisar as lições.'
-  );
-  await open(page);
-  await pdf.getByRole('link', { name: /Gerenciar Caderno/ }).click();
+  const lessons = page.getByRole('navigation', { name: 'Lições e progresso' });
+  await lessons.getByRole('link', { name: /Gerenciar Caderno \(PDF\)/ }).click();
   await expect(page.getByRole('heading', { name: 'Gerenciar Caderno (PDF)' })).toBeVisible();
   await open(page);
-  await epub.getByRole('link', { name: /Gerenciar Caderno/ }).click();
+  await lessons.getByRole('link', { name: /Gerenciar Caderno \(EPUB\)/ }).click();
   await expect(page.getByRole('heading', { name: 'Gerenciar Caderno (EPUB)' })).toBeVisible();
 });
 

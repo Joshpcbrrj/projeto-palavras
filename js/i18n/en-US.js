@@ -15,18 +15,12 @@ export default {
   Texto: 'Text',
   Revisar: 'Review',
   'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · open source (MIT)',
-  'O que você quer estudar?': 'What would you like to study?',
-  'Seu conteúdo. Seu ritmo. Seu material de estudo.':
-    'Your content. Your pace. Your study material.',
-  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
-    'Turn texts, sentences, and words into listening practice and files you can review anytime.',
   Textos: 'Texts',
   'Cole um texto para ouvir frase a frase': 'Paste a text and listen sentence by sentence',
   Frases: 'Sentences',
   'Cole um texto com frases para praticar': 'Paste sentences to practise',
   Palavras: 'Words',
   'Cole palavras soltas, uma por linha': 'Paste individual words, one per line',
-  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Open a PDF or file to study/review',
   'Estudar palavras': 'Study words',
   'Estudar frases': 'Study sentences',
   'Ler e ouvir': 'Read and listen',
@@ -638,8 +632,6 @@ export default {
   'Versão do app': 'App version',
   'Nova versão disponível. Recarregue a página para atualizar.':
     'New version available. Reload the page to update.',
-  'Abrir PDF ou arquivo para estudar/revisar': 'Open a PDF or file to study/review',
-  '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 Open a PDF or file to study/review →',
   'PDF gerado: {x}': 'PDF created: {x}',
   'Gerando PDF…': 'Creating PDF…',
   'Traduzindo…': 'Translating…',
@@ -1218,9 +1210,6 @@ export default {
     'After renaming, downloaded files are named caderno_<title>.',
   'Caderno renomeado.': 'Notebook renamed.',
   'Caderno renomeado: {titulo}': 'Notebook renamed: {titulo}',
-  'Abrir EPUB para estudar/revisar': 'Open an EPUB to study/review',
-  'Revisar Caderno (PDF)': 'Review notebook (PDF)',
-  'Revisar Caderno (EPUB)': 'Review notebook (EPUB)',
   'Abra o JSON ou o PDF do Caderno para revisar as lições.':
     'Open the JSON or the PDF of the notebook to review the lessons.',
   'Abra o EPUB do Caderno para revisar as lições.':
@@ -1376,8 +1365,6 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Changing the type, the fields or the tags does not count as a study day.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
-    'Create a notebook of any type and write the first lesson here, without opening any material.',
   'Idioma padrão das lições': 'Default language of the lessons',
   'Idioma da lição': 'Lesson language',
   'Título da lição (opcional)': 'Lesson title (optional)',
@@ -1414,4 +1401,38 @@ export default {
   'Caderno editado.': 'Notebook edited.',
   'O Caderno voltou ao tipo anterior.': 'The notebook is back to its previous type.',
   'Caderno editado: {titulo} · tipo {tipo}': 'Notebook edited: {titulo} · type {tipo}',
+  // Tela inicial organizada pelo Caderno, subpágina Idiomas e página Apoie (E13).
+  'Seu conteúdo. Seu ritmo. Seus Cadernos.': 'Your content. Your pace. Your notebooks.',
+  'O que você quer fazer hoje?': 'What would you like to do today?',
+  'Guarde, organize e revise o que você aprende, em Cadernos que são seus.':
+    'Keep, organize and review what you learn, in notebooks that are yours.',
+  Cadernos: 'Notebooks',
+  'Lições e arquivos': 'Lessons and files',
+  'Lições e progresso': 'Lessons and progress',
+  'Abrir arquivo': 'Open file',
+  'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.':
+    'A notebook opens in "Open notebooks"; other files open for study.',
+  'Atalhos rápidos': 'Quick shortcuts',
+  '+ mais tipos…': '+ more types…',
+  'Manual do app': 'App manual',
+  'Tutorial com imagens, passo a passo': 'Step-by-step tutorial with pictures',
+  'Ver na tela': 'View on screen',
+  'Abrir Caderno': 'Open notebook',
+  'Comece um Caderno novo: idiomas, música, culinária, misto…':
+    'Start a new notebook: languages, music, cooking, mixed…',
+  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Open a notebook (JSON, PDF or EPUB) to study or review.',
+  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
+    'Change the title and type, and manage the lessons and review mode.',
+  'Criar lição': 'Create lesson',
+  'Caderno ou texto': 'Notebook or text',
+  'Caderno ou livro': 'Notebook or book',
+  'Legendas (também VTT)': 'Subtitles (also VTT)',
+  'Texto puro (também MD)': 'Plain text (also MD)',
+  'Letra e cifra': 'Lyrics and chords',
+  'Todos os tipos de lição': 'All lesson types',
+  'Arquivo para abrir': 'File to open',
+  'Estude textos, frases e palavras com áudio.': 'Study texts, sentences and words with audio.',
+  'Criar Caderno de Idiomas': 'Create languages notebook',
+  'Apoie o projeto (Pix · Bitcoin · outras)': 'Support the project (Pix · Bitcoin · others)',
 };

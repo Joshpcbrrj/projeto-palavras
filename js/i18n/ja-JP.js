@@ -15,10 +15,6 @@ export default {
   Texto: 'テキスト',
   Revisar: '復習',
   'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · オープンソース (MIT)',
-  'O que você quer estudar?': '何を学習しますか？',
-  'Seu conteúdo. Seu ritmo. Seu material de estudo.': '自分の教材を、自分のペースで。',
-  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
-    '文章、フレーズ、単語をリスニング練習に変えて、いつでも復習できるファイルを作成します。',
   Textos: '文章',
   'Cole um texto para ouvir frase a frase': '文章を貼り付けて、文ごとに聞く',
   Frases: 'フレーズ',
@@ -636,9 +632,6 @@ export default {
     '更新直後に起こることがあります。下をクリックして最新版を読み込んでください。ダウンロードした PDF には影響しません。',
   'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
     'このアプリで書き出した PDF は「ファイルを復習」から学習を再開できます。',
-  'Abrir PDF ou arquivo para estudar/revisar': 'PDF やファイルを開いて学習・復習',
-  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 PDF やファイルを開いて学習・復習',
-  '📂 Abrir PDF ou arquivo para estudar/revisar →': '📂 PDF やファイルを開いて学習・復習 →',
   'PDF gerado: {x}': 'PDF を作成しました：{x}',
   'Gerando PDF…': 'PDF を作成中…',
   'Traduzindo…': '翻訳中…',
@@ -1218,9 +1211,6 @@ export default {
     '名前を変更すると、ダウンロードするファイルの名前は caderno_<タイトル> になります。',
   'Caderno renomeado.': 'ノートの名前を変更しました。',
   'Caderno renomeado: {titulo}': 'ノートの名前を変更：{titulo}',
-  'Abrir EPUB para estudar/revisar': 'EPUB を開いて学習・復習',
-  'Revisar Caderno (PDF)': 'ノートを復習（PDF）',
-  'Revisar Caderno (EPUB)': 'ノートを復習（EPUB）',
   'Abra o JSON ou o PDF do Caderno para revisar as lições.':
     'レッスンを復習するには、ノートの JSON か PDF を開いてください。',
   'Abra o EPUB do Caderno para revisar as lições.':
@@ -1375,8 +1365,6 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     '種類、項目、タグの変更は学習日に数えません。',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
-    '教材を開かずに、どの種類のノートでも作成し、ここで最初のレッスンを書きます。',
   'Idioma padrão das lições': 'レッスンの既定の言語',
   'Idioma da lição': 'レッスンの言語',
   'Título da lição (opcional)': 'レッスンのタイトル（任意）',
@@ -1413,4 +1401,38 @@ export default {
   'Caderno editado.': 'ノートを編集しました。',
   'O Caderno voltou ao tipo anterior.': 'ノートは前の種類に戻りました。',
   'Caderno editado: {titulo} · tipo {tipo}': 'ノートを編集しました: {titulo} · 種類 {tipo}',
+  // Tela inicial organizada pelo Caderno, subpágina Idiomas e página Apoie (E13).
+  'Seu conteúdo. Seu ritmo. Seus Cadernos.': '自分の教材、自分のペース、自分のノート。',
+  'O que você quer fazer hoje?': '今日は何をしますか？',
+  'Guarde, organize e revise o que você aprende, em Cadernos que são seus.':
+    '学んだことを、自分だけのノートに保存し、整理し、復習しましょう。',
+  Cadernos: 'ノート',
+  'Lições e arquivos': 'レッスンとファイル',
+  'Lições e progresso': 'レッスンと進捗',
+  'Abrir arquivo': 'ファイルを開く',
+  'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.':
+    'ノートは「開いているノート」に、ほかのファイルは学習用に開きます。',
+  'Atalhos rápidos': 'クイックショートカット',
+  '+ mais tipos…': '+ その他の種類…',
+  'Manual do app': 'アプリのマニュアル',
+  'Tutorial com imagens, passo a passo': '画像付きのステップごとのチュートリアル',
+  'Ver na tela': '画面で見る',
+  'Abrir Caderno': 'ノートを開く',
+  'Comece um Caderno novo: idiomas, música, culinária, misto…':
+    '新しいノートを始めましょう：語学、音楽、料理、ミックス…',
+  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
+    'ノート（JSON、PDF、EPUB）を開いて学習・復習します。',
+  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
+    'タイトルと種類を変更し、レッスンと復習モードを管理します。',
+  'Criar lição': 'レッスンを作成',
+  'Caderno ou texto': 'ノートまたは文章',
+  'Caderno ou livro': 'ノートまたは本',
+  'Legendas (também VTT)': '字幕（VTT も可）',
+  'Texto puro (também MD)': 'プレーンテキスト（MD も可）',
+  'Letra e cifra': '歌詞とコード',
+  'Todos os tipos de lição': 'すべてのレッスンの種類',
+  'Arquivo para abrir': '開くファイル',
+  'Estude textos, frases e palavras com áudio.': '文章、フレーズ、単語を音声で学習します。',
+  'Criar Caderno de Idiomas': '語学ノートを作成',
+  'Apoie o projeto (Pix · Bitcoin · outras)': 'プロジェクトを支援する（Pix · Bitcoin · その他）',
 };

@@ -27,6 +27,7 @@ import {
   voiceStatusBox,
   reviewBadge,
   segmentedValue,
+  languagesBackLink,
 } from '../ui/components.js';
 import {
   openKit,
@@ -166,6 +167,7 @@ export class TextScreen {
       this.root,
       html`
         <section class="screen">
+          ${languagesBackLink()}
           <header class="create__header">
             <p class="create__tag">Seu material</p>
             <h1 class="create__title">Cole seu texto aqui</h1>

@@ -4,6 +4,7 @@
 
 import { REVIEW_STEPS, LANGUAGES, SPEECH_RATE } from '../config.js';
 import { $, html, render } from '../core/dom.js';
+import { ROUTES } from '../core/nav.js';
 import { speaker, voices } from '../audio/index.js';
 import { VOICE_STATUS, baseLanguage, isHighQualityVoice } from '../audio/voices.js';
 import { detectSystem, installHelp } from '../audio/voice-help.js';
@@ -20,6 +21,18 @@ export function screenHeader({ icon, titulo: title, subtitle, extra = '' }) {
       ${extra}
     </header>
   `;
+}
+
+/**
+ * Caminho de volta das telas de Textos, Frases e Palavras para a subpágina Idiomas (E13), que
+ * tem o "Voltar ao início". Sempre o mesmo destino: nada guarda de onde a pessoa veio.
+ */
+export function languagesBackLink() {
+  return html`<p class="back-link">
+    <a href="#/${ROUTES.LANGUAGES}" data-back-languages
+      ><span aria-hidden="true">←</span> Idiomas</a
+    >
+  </p>`;
 }
 
 /** Indicador de etapas (1 Texto → 2 Configurar → 3 Estudar → 4 Resultado). */

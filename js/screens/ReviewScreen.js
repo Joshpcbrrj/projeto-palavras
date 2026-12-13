@@ -84,6 +84,15 @@ const hasStandaloneFromApp = () =>
   openMaterials.some((m) => m.origin === ORIGINS.PACKAGE || m.origin === ORIGINS.LEGACY);
 
 export class ReviewScreen {
+  /**
+   * @param {{groups?: {format: 'PDF'|'EPUB', files: File[]}[]}} [params] arquivos escolhidos na
+   *   tela inicial (E13): "Abrir Caderno" e "Abrir arquivo" abrem cada grupo no leitor do
+   *   formato, como as áreas desta tela, e depois levam à área do endereço
+   */
+  constructor({ groups } = {}) {
+    this.groups = groups;
+  }
+
   build(root) {
     this.root = root;
     this.onLanguageChange = () => updateNotebooksLanguage(this.root);
@@ -95,7 +104,15 @@ export class ReviewScreen {
     document.addEventListener('idioma-interface-alterado', this.onLanguageChange);
     window.addEventListener('beforeunload', this.beforeLeave);
     this.draw();
-    this.showArea(routeQuery().get('area'));
+    const area = routeQuery().get('area');
+    if (!this.groups) {
+      this.showArea(area);
+      return;
+    }
+    this.opening = (async () => {
+      for (const { files, format } of this.groups) await this.open(files, format);
+      this.showArea(area);
+    })();
   }
 
   /**
