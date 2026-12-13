@@ -66,14 +66,11 @@ afterEach(() => {
 const click = (selector) => root.querySelector(selector).click();
 
 describe('Menu', () => {
-  test('oferece os três tipos de estudo e revisão sem criação por IA ou painel de progresso', () => {
+  test('organizado pelo Caderno, sem criação por IA nem painel de progresso', () => {
     screen = new MenuScreen();
     mountScreen(screen, root);
-    expect(root.querySelectorAll('.mode')).toHaveLength(3);
-    expect(root.querySelector('a[href="#/texto"]')).not.toBeNull();
-    expect(root.querySelector('a[href="#/frases"]')).not.toBeNull();
-    expect(root.querySelector('a[href="#/palavras"]')).not.toBeNull();
-    expect(root.textContent).toContain('Abrir PDF ou arquivo para estudar/revisar');
+    expect(root.querySelector('[data-shortcut="idiomas"]').getAttribute('href')).toBe('#/idiomas');
+    expect(root.textContent).toContain('Abrir Caderno');
     // O único "progresso" do menu é abrir um arquivo salvo pela pessoa; não há painel.
     expect(root.querySelector('#btnOpenProgress').textContent).toContain(
       'Abrir progresso salvo (JSON)'

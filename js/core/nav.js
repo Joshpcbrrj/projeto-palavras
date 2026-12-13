@@ -11,6 +11,10 @@ export const ROUTES = Object.freeze({
   REVISAR: 'revisar',
   MANAGE_PDF: 'gerenciar-pdf',
   MANAGE_EPUB: 'gerenciar-epub',
+  /** Subpágina com os três modos de estudo de idiomas (E13, Decisão 74). */
+  LANGUAGES: 'idiomas',
+  /** Página "Apoie o projeto", aberta pela linha do rodapé (E13). */
+  SUPPORT: 'apoie',
 });
 
 /** Áreas da tela Revisar que as entradas do menu abrem (`#/revisar?area=…`). */

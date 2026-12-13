@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => {
     ReviewScreen: vi.fn(function () {}),
     ManagePdfScreen: vi.fn(function () {}),
     ManageEpubScreen: vi.fn(function () {}),
+    LanguagesScreen: vi.fn(function () {}),
+    SupportScreen: vi.fn(function () {}),
   };
   state.createRouter.mockImplementation((options) => {
     state.routerOptions = options;
@@ -40,6 +42,8 @@ vi.mock('../js/core/nav.js', () => ({
     REVISAR: 'revisar',
     MANAGE_PDF: 'gerenciar-pdf',
     MANAGE_EPUB: 'gerenciar-epub',
+    LANGUAGES: 'idiomas',
+    SUPPORT: 'apoie',
   },
   setNavigator: mocks.setNavigator,
 }));
@@ -54,6 +58,8 @@ vi.mock('../js/screens/TextScreen.js', () => ({ TextScreen: mocks.TextScreen }))
 vi.mock('../js/screens/ReviewScreen.js', () => ({ ReviewScreen: mocks.ReviewScreen }));
 vi.mock('../js/screens/ManagePdfScreen.js', () => ({ ManagePdfScreen: mocks.ManagePdfScreen }));
 vi.mock('../js/screens/ManageEpubScreen.js', () => ({ ManageEpubScreen: mocks.ManageEpubScreen }));
+vi.mock('../js/screens/LanguagesScreen.js', () => ({ LanguagesScreen: mocks.LanguagesScreen }));
+vi.mock('../js/screens/SupportScreen.js', () => ({ SupportScreen: mocks.SupportScreen }));
 vi.mock('../js/ui/theme.js', () => ({ initTheme: mocks.initTheme }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 vi.mock('../js/services/storage.js', () => ({
@@ -92,6 +98,8 @@ beforeEach(() => {
     mocks.ReviewScreen,
     mocks.ManagePdfScreen,
     mocks.ManageEpubScreen,
+    mocks.LanguagesScreen,
+    mocks.SupportScreen,
   ]) {
     fn.mockClear();
   }
@@ -145,7 +153,10 @@ describe('inicialização do aplicativo', () => {
     expect(mocks.StudyScreen).toHaveBeenLastCalledWith('frases', params);
     routes.texto(params);
     expect(mocks.TextScreen).toHaveBeenCalledWith(params);
-    expect(routes.revisar()).toBeInstanceOf(mocks.ReviewScreen);
+    expect(routes.revisar(params)).toBeInstanceOf(mocks.ReviewScreen);
+    expect(mocks.ReviewScreen).toHaveBeenCalledWith(params);
+    expect(routes.idiomas()).toBeInstanceOf(mocks.LanguagesScreen);
+    expect(routes.apoie()).toBeInstanceOf(mocks.SupportScreen);
     routes['gerenciar-pdf'](params);
     expect(mocks.ManagePdfScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-epub'](params);
@@ -162,6 +173,10 @@ describe('inicialização do aplicativo', () => {
     expect(document.title).toBe('Gerenciar Caderno (PDF) · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('gerenciar-epub');
     expect(document.title).toBe('Gerenciar Caderno (EPUB) · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('idiomas');
+    expect(document.title).toBe('Idiomas · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('apoie');
+    expect(document.title).toBe('Apoie o projeto · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('');
     expect(document.title).toBe('Aprendendo Palavras');
     expect(document.querySelector('[aria-current="page"]')).toBeNull();
@@ -230,45 +245,5 @@ describe('inicialização do aplicativo', () => {
     await vi.waitFor(() =>
       expect(notice).toHaveBeenCalledWith('Service worker não registrado:', error)
     );
-  });
-});
-
-describe('apoio ao projeto', () => {
-  function prepareButton() {
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<button id="btnCopyBitcoin" data-address="bc1qendereco-de-teste">Copiar endereço</button>'
-    );
-  }
-
-  function setClipboard(value) {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: value });
-  }
-
-  afterEach(() => {
-    delete navigator.clipboard;
-  });
-
-  test('copia o endereço de Bitcoin e confirma para quem doa', async () => {
-    prepareButton();
-    const writeText = vi.fn().mockResolvedValue();
-    setClipboard({ writeText });
-
-    await startApp();
-    document.getElementById('btnCopyBitcoin').click();
-
-    await vi.waitFor(() => expect(mocks.toast.sucesso).toHaveBeenCalledWith('Endereço copiado.'));
-    expect(writeText).toHaveBeenCalledWith('bc1qendereco-de-teste');
-  });
-
-  test('explica como copiar à mão quando o navegador bloqueia a área de transferência', async () => {
-    prepareButton();
-    setClipboard({ writeText: vi.fn().mockRejectedValue(new Error('negado')) });
-
-    await startApp();
-    document.getElementById('btnCopyBitcoin').click();
-
-    await vi.waitFor(() => expect(mocks.toast.erro).toHaveBeenCalledOnce());
-    expect(mocks.toast.erro.mock.calls[0][0]).toContain('copie manualmente');
   });
 });

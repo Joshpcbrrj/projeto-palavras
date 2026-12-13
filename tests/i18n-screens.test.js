@@ -24,6 +24,8 @@ vi.mock('../js/audio/export/index.js', () => ({
 
 const { LANGUAGES, BASE_LANGUAGES, UI_LANGUAGES } = await import('../js/config.js');
 const { MenuScreen } = await import('../js/screens/MenuScreen.js');
+const { LanguagesScreen } = await import('../js/screens/LanguagesScreen.js');
+const { SupportScreen } = await import('../js/screens/SupportScreen.js');
 const { StudyScreen } = await import('../js/screens/StudyScreen.js');
 const { TextScreen } = await import('../js/screens/TextScreen.js');
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
@@ -42,7 +44,7 @@ const { createNotebookFromMaterial } = await import('../js/study/notebook-materi
 
 // Nomes próprios, siglas, formatos e unidades que ficam iguais em qualquer idioma.
 const UNIVERSAL =
-  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|EPUB|ZIP|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
+  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|EPUB|ZIP|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|QR|Pix|Bitcoin|BlueWallet|HiddenSwap|bc1q[a-z0-9]+|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
 
 let root;
 let screen;
@@ -159,6 +161,19 @@ describe('catálogos dos oito idiomas', () => {
 describe('telas sem texto em português depois de trocar o idioma', () => {
   test('menu', () => {
     build(new MenuScreen());
+    expect(withoutTranslation()).toEqual([]);
+    // "+ mais tipos…" e a faixa do manual (com um guia de teste) também.
+    click('#btnMoreTypes');
+    expect(withoutTranslation()).toEqual([]);
+    build(new MenuScreen({ guides: { 'pt-BR': { tela: 'g/', pdf: 'g.pdf', epub: 'g.epub' } } }));
+    expect($('[data-manual-strip]')).not.toBeNull();
+    expect(withoutTranslation()).toEqual([]);
+  });
+
+  test('subpágina Idiomas e página Apoie (E13)', () => {
+    build(new LanguagesScreen());
+    expect(withoutTranslation()).toEqual([]);
+    build(new SupportScreen());
     expect(withoutTranslation()).toEqual([]);
   });
 

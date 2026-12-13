@@ -15,11 +15,6 @@ export default {
   Texto: 'Testo',
   Revisar: 'Ripassa',
   'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · open source (MIT)',
-  'O que você quer estudar?': 'Che cosa vuoi studiare?',
-  'Seu conteúdo. Seu ritmo. Seu material de estudo.':
-    'I tuoi contenuti, il tuo ritmo, il tuo materiale.',
-  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
-    'Trasforma testi, frasi e parole in esercizi di ascolto e file da ripassare quando vuoi.',
   Textos: 'Testi',
   'Cole um texto para ouvir frase a frase': 'Incolla un testo e ascoltalo frase per frase',
   Frases: 'Frasi',
@@ -638,10 +633,6 @@ export default {
     'Può succedere subito dopo un aggiornamento. Clicca sotto per caricare l’ultima versione. I PDF scaricati non sono interessati.',
   'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
     'Hai un PDF esportato dall’app? Usa Ripassa file per riprendere lo studio.',
-  'Abrir PDF ou arquivo para estudar/revisar': 'Apri un PDF o un file da studiare/ripassare',
-  '📂 Abrir PDF ou arquivo para estudar/revisar': '📂 Apri un PDF o un file da studiare/ripassare',
-  '📂 Abrir PDF ou arquivo para estudar/revisar →':
-    '📂 Apri un PDF o un file da studiare/ripassare →',
   'PDF gerado: {x}': 'PDF generato: {x}',
   'Gerando PDF…': 'Generazione del PDF…',
   'Traduzindo…': 'Traduzione…',
@@ -1229,9 +1220,6 @@ export default {
     'Dopo la rinomina, i file scaricati si chiamano caderno_<titolo>.',
   'Caderno renomeado.': 'Quaderno rinominato.',
   'Caderno renomeado: {titulo}': 'Quaderno rinominato: {titulo}',
-  'Abrir EPUB para estudar/revisar': 'Apri un EPUB da studiare/ripassare',
-  'Revisar Caderno (PDF)': 'Ripassa il quaderno (PDF)',
-  'Revisar Caderno (EPUB)': 'Ripassa il quaderno (EPUB)',
   'Abra o JSON ou o PDF do Caderno para revisar as lições.':
     'Apri il JSON o il PDF del quaderno per ripassare le lezioni.',
   'Abra o EPUB do Caderno para revisar as lições.':
@@ -1386,8 +1374,6 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Cambiare il tipo, i campi o le etichette non conta come giorno di studio.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
-    'Crea un quaderno di qualsiasi tipo e scrivi qui la prima lezione, senza aprire un materiale.',
   'Idioma padrão das lições': 'Lingua predefinita delle lezioni',
   'Idioma da lição': 'Lingua della lezione',
   'Título da lição (opcional)': 'Titolo della lezione (facoltativo)',
@@ -1425,4 +1411,38 @@ export default {
   'Caderno editado.': 'Quaderno modificato.',
   'O Caderno voltou ao tipo anterior.': 'Il quaderno è tornato al tipo precedente.',
   'Caderno editado: {titulo} · tipo {tipo}': 'Quaderno modificato: {titulo} · tipo {tipo}',
+  // Tela inicial organizada pelo Caderno, subpágina Idiomas e página Apoie (E13).
+  'Seu conteúdo. Seu ritmo. Seus Cadernos.': 'I tuoi contenuti. Il tuo ritmo. I tuoi quaderni.',
+  'O que você quer fazer hoje?': 'Che cosa vuoi fare oggi?',
+  'Guarde, organize e revise o que você aprende, em Cadernos que são seus.':
+    'Conserva, organizza e ripassa ciò che impari, in quaderni che sono tuoi.',
+  Cadernos: 'Quaderni',
+  'Lições e arquivos': 'Lezioni e file',
+  'Lições e progresso': 'Lezioni e progressi',
+  'Abrir arquivo': 'Apri file',
+  'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.':
+    'Un quaderno si apre in "Quaderni aperti"; gli altri file si aprono per studiare.',
+  'Atalhos rápidos': 'Scorciatoie rapide',
+  '+ mais tipos…': '+ altri tipi…',
+  'Manual do app': 'Manuale dell’app',
+  'Tutorial com imagens, passo a passo': 'Tutorial con immagini, passo dopo passo',
+  'Ver na tela': 'Vedi sullo schermo',
+  'Abrir Caderno': 'Apri quaderno',
+  'Comece um Caderno novo: idiomas, música, culinária, misto…':
+    'Inizia un nuovo quaderno: lingue, musica, cucina, misto…',
+  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Apri un quaderno (JSON, PDF o EPUB) per studiare o ripassare.',
+  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
+    'Cambia il titolo e il tipo, e gestisci le lezioni e la modalità di ripasso.',
+  'Criar lição': 'Crea lezione',
+  'Caderno ou texto': 'Quaderno o testo',
+  'Caderno ou livro': 'Quaderno o libro',
+  'Legendas (também VTT)': 'Sottotitoli (anche VTT)',
+  'Texto puro (também MD)': 'Testo semplice (anche MD)',
+  'Letra e cifra': 'Testo e accordi',
+  'Todos os tipos de lição': 'Tutti i tipi di lezione',
+  'Arquivo para abrir': 'File da aprire',
+  'Estude textos, frases e palavras com áudio.': 'Studia testi, frasi e parole con l’audio.',
+  'Criar Caderno de Idiomas': 'Crea quaderno di lingue',
+  'Apoie o projeto (Pix · Bitcoin · outras)': 'Sostieni il progetto (Pix · Bitcoin · altre)',
 };

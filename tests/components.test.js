@@ -136,3 +136,16 @@ describe('componentes reutilizáveis', () => {
     expect(root.querySelector('.empty__text')).toBeNull();
   });
 });
+
+describe('caminho de volta para Idiomas (E13)', () => {
+  test('as telas dos três modos voltam para a subpágina Idiomas', async () => {
+    const { languagesBackLink } = await import('../js/ui/components.js');
+    const { render } = await import('../js/core/dom.js');
+    const host = document.createElement('div');
+    render(host, languagesBackLink());
+    const link = host.querySelector('a');
+    expect(link.getAttribute('href')).toBe('#/idiomas');
+    expect(link.textContent.replace(/\s+/g, ' ').trim()).toBe('← Idiomas');
+    expect(link.querySelector('[aria-hidden="true"]').textContent).toBe('←');
+  });
+});

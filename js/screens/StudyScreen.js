@@ -41,6 +41,7 @@ import {
   voiceStatusBox,
   reviewBadge,
   segmentedValue,
+  languagesBackLink,
 } from '../ui/components.js';
 import { knownTranslations } from '../services/export.js';
 import { generateAnkiTsv } from '../services/tsv.js';
@@ -287,6 +288,7 @@ export class StudyScreen {
       this.root,
       html`
         <section class="screen">
+          ${languagesBackLink()}
           <div class="card">
             ${screenHeader({
               icon: this.tipo === TYPES.SENTENCES ? '💬' : '📖',

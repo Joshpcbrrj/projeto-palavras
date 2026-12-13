@@ -84,7 +84,7 @@ test.describe('sem rede, com o app instalado', () => {
 
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'O que você quer estudar?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'O que você quer fazer hoje?' })).toBeVisible();
 
     await studyWords(page);
     await endStudy(page);

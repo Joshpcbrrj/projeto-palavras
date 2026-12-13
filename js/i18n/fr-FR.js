@@ -15,11 +15,6 @@ export default {
   Texto: 'Texte',
   Revisar: 'Réviser',
   'Aprendendo Palavras · código aberto (MIT)': 'Aprendendo Palavras · open source (MIT)',
-  'O que você quer estudar?': 'Que souhaitez-vous étudier ?',
-  'Seu conteúdo. Seu ritmo. Seu material de estudo.':
-    'Votre contenu. Votre rythme. Votre matériel.',
-  'Transforme textos, frases e palavras em prática de escuta e arquivos para revisar quando quiser.':
-    'Transformez textes, phrases et mots en exercices d’écoute et en fichiers à réviser quand vous le souhaitez.',
   Textos: 'Textes',
   'Cole um texto para ouvir frase a frase': 'Collez un texte et écoutez-le phrase par phrase',
   Frases: 'Phrases',
@@ -645,11 +640,6 @@ export default {
     'Cela peut arriver juste après une mise à jour. Cliquez ci-dessous pour charger la dernière version. Les PDF téléchargés ne sont pas touchés.',
   'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
     'Vous avez un PDF exporté par l’application ? Utilisez Réviser le fichier pour reprendre.',
-  'Abrir PDF ou arquivo para estudar/revisar': 'Ouvrir un PDF ou un fichier à étudier/réviser',
-  '📂 Abrir PDF ou arquivo para estudar/revisar':
-    '📂 Ouvrir un PDF ou un fichier à étudier/réviser',
-  '📂 Abrir PDF ou arquivo para estudar/revisar →':
-    '📂 Ouvrir un PDF ou un fichier à étudier/réviser →',
   'PDF gerado: {x}': 'PDF généré : {x}',
   'Gerando PDF…': 'Génération du PDF…',
   'Traduzindo…': 'Traduction…',
@@ -1236,9 +1226,6 @@ export default {
     'Après le renommage, les fichiers téléchargés s’appellent caderno_<titre>.',
   'Caderno renomeado.': 'Cahier renommé.',
   'Caderno renomeado: {titulo}': 'Cahier renommé : {titulo}',
-  'Abrir EPUB para estudar/revisar': 'Ouvrir un EPUB à étudier/réviser',
-  'Revisar Caderno (PDF)': 'Réviser le cahier (PDF)',
-  'Revisar Caderno (EPUB)': 'Réviser le cahier (EPUB)',
   'Abra o JSON ou o PDF do Caderno para revisar as lições.':
     'Ouvrez le JSON ou le PDF du cahier pour réviser les leçons.',
   'Abra o EPUB do Caderno para revisar as lições.':
@@ -1395,8 +1382,6 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Changer le type, les champs ou les étiquettes ne compte pas comme jour d’étude.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Crie um Caderno de qualquer tipo e escreva a primeira lição aqui, sem abrir um material.':
-    'Créez un cahier de n’importe quel type et écrivez ici la première leçon, sans ouvrir de support.',
   'Idioma padrão das lições': 'Langue par défaut des leçons',
   'Idioma da lição': 'Langue de la leçon',
   'Título da lição (opcional)': 'Titre de la leçon (facultatif)',
@@ -1435,4 +1420,39 @@ export default {
   'Caderno editado.': 'Cahier modifié.',
   'O Caderno voltou ao tipo anterior.': 'Le cahier est revenu à son type précédent.',
   'Caderno editado: {titulo} · tipo {tipo}': 'Cahier modifié : {titulo} · type {tipo}',
+  // Tela inicial organizada pelo Caderno, subpágina Idiomas e página Apoie (E13).
+  'Seu conteúdo. Seu ritmo. Seus Cadernos.': 'Votre contenu. Votre rythme. Vos cahiers.',
+  'O que você quer fazer hoje?': 'Que souhaitez-vous faire aujourd’hui ?',
+  'Guarde, organize e revise o que você aprende, em Cadernos que são seus.':
+    'Gardez, organisez et révisez ce que vous apprenez, dans des cahiers qui sont à vous.',
+  Cadernos: 'Cahiers',
+  'Lições e arquivos': 'Leçons et fichiers',
+  'Lições e progresso': 'Leçons et progression',
+  'Abrir arquivo': 'Ouvrir un fichier',
+  'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.':
+    'Un cahier s’ouvre dans « Cahiers ouverts » ; les autres fichiers s’ouvrent pour étudier.',
+  'Atalhos rápidos': 'Raccourcis rapides',
+  '+ mais tipos…': '+ autres types…',
+  'Manual do app': 'Manuel de l’app',
+  'Tutorial com imagens, passo a passo': 'Tutoriel illustré, pas à pas',
+  'Ver na tela': 'Voir à l’écran',
+  'Abrir Caderno': 'Ouvrir un cahier',
+  'Comece um Caderno novo: idiomas, música, culinária, misto…':
+    'Commencez un nouveau cahier : langues, musique, cuisine, mixte…',
+  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Ouvrez un cahier (JSON, PDF ou EPUB) pour étudier ou réviser.',
+  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
+    'Changez le titre et le type, et gérez les leçons et le mode de révision.',
+  'Criar lição': 'Créer une leçon',
+  'Caderno ou texto': 'Cahier ou texte',
+  'Caderno ou livro': 'Cahier ou livre',
+  'Legendas (também VTT)': 'Sous-titres (aussi VTT)',
+  'Texto puro (também MD)': 'Texte brut (aussi MD)',
+  'Letra e cifra': 'Paroles et accords',
+  'Todos os tipos de lição': 'Tous les types de leçon',
+  'Arquivo para abrir': 'Fichier à ouvrir',
+  'Estude textos, frases e palavras com áudio.':
+    'Étudiez des textes, des phrases et des mots avec l’audio.',
+  'Criar Caderno de Idiomas': 'Créer un cahier de langues',
+  'Apoie o projeto (Pix · Bitcoin · outras)': 'Soutenir le projet (Pix · Bitcoin · autres)',
 };

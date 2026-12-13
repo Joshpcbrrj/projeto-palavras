@@ -1,191 +1,290 @@
 /**
- * Tela inicial: escolha entre estudar textos, frases ou palavras, criar um Caderno (E11), as
- * áreas PDF e EPUB (abrir, revisar e gerenciar o Caderno) ou continuar um progresso salvo em JSON.
+ * Tela inicial organizada pelo Caderno (E13, Decisão 74): a faixa "Manual do app" (só com o
+ * guia do idioma), as três ações do Caderno (Criar, Abrir e Editar), o lugar do calendário
+ * (E14), os painéis "Lições" e "Abrir arquivo" e os atalhos por tipo, gerados do catálogo. Os
+ * três modos de idiomas ficam na subpágina Idiomas. A lógica fica em `study/home-actions.js`.
  */
 
-import { TYPES } from '../config.js';
+import { DEFAULT_UI_LANGUAGE, MANUAL_GUIDES } from '../config.js';
 import { html, render } from '../core/dom.js';
-import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
-import { readProgressFile } from '../study/progress.js';
-import { openCreatedNotebook } from '../ui/openNotebooks.js';
-import { toast } from '../ui/toast.js';
-import { WRITTEN_LESSON_TEXTS, openCreateWrittenNotebook } from '../ui/writtenLesson.js';
+import { navigate } from '../core/nav.js';
+import { settings } from '../services/settings.js';
+import {
+  FILE_KINDS,
+  LESSON_ACTIONS,
+  MAIN_ACTIONS,
+  homeShortcuts,
+  manualGuide,
+  notebookFilesTarget,
+  openFileTarget,
+} from '../study/home-actions.js';
+import {
+  NOTEBOOK_DEPS,
+  bindProgressButton,
+  createAndOpenNotebook,
+  progressButtonHtml,
+} from '../ui/homeActions.js';
 
-/**
- * Áreas por formato da tela inicial (Decisão 8, Prompt 25): cada uma reúne abrir o arquivo
- * para estudar ou revisar, revisar o Caderno (o card "Cadernos abertos" da tela Revisar) e
- * gerenciar o Caderno (o do EPUB desde o Prompt 26). Os modos de estudo e o progresso em JSON
- * ficam fora das áreas.
- */
-export const FORMAT_AREAS = Object.freeze([
-  {
-    id: 'menuPdf',
-    titulo: 'PDF',
-    entradas: [
-      {
-        key: 'abrir-pdf',
-        texto: '📂 Abrir PDF ou arquivo para estudar/revisar',
-        href: `#/${ROUTES.REVISAR}?area=${REVIEW_AREAS.PDF}`,
-      },
-      {
-        key: 'revisar-pdf',
-        texto: '📓 Revisar Caderno (PDF)',
-        href: `#/${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS_PDF}`,
-      },
-      {
-        key: 'gerenciar-pdf',
-        texto: '🗂️ Gerenciar Caderno (PDF)',
-        href: `#/${ROUTES.MANAGE_PDF}`,
-      },
-    ],
-  },
-  {
-    id: 'menuEpub',
-    titulo: 'EPUB',
-    entradas: [
-      {
-        key: 'abrir-epub',
-        texto: '📚 Abrir EPUB para estudar/revisar',
-        href: `#/${ROUTES.REVISAR}?area=${REVIEW_AREAS.EPUB}`,
-      },
-      {
-        key: 'revisar-epub',
-        texto: '📓 Revisar Caderno (EPUB)',
-        href: `#/${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS_EPUB}`,
-      },
-      {
-        key: 'gerenciar-epub',
-        texto: '🗂️ Gerenciar Caderno (EPUB)',
-        href: `#/${ROUTES.MANAGE_EPUB}`,
-      },
-    ],
-  },
-]);
+/** Textos fixos da tela inicial (traduzidos pelo catálogo, nos 8 idiomas). */
+export const HOME_TEXTS = Object.freeze({
+  greeting: 'Seu conteúdo. Seu ritmo. Seus Cadernos.',
+  title: 'O que você quer fazer hoje?',
+  intro: 'Guarde, organize e revise o que você aprende, em Cadernos que são seus.',
+  notebooks: 'Cadernos',
+  lessonsAndFiles: 'Lições e arquivos',
+  lessons: 'Lições e progresso',
+  openFile: 'Abrir arquivo',
+  openFileHelp: 'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.',
+  shortcuts: 'Atalhos rápidos',
+  moreTypes: '+ mais tipos…',
+  manual: 'Manual do app',
+  manualHelp: 'Tutorial com imagens, passo a passo',
+  manualScreen: 'Ver na tela',
+});
 
-/** Abre a tela do material com o estado salvo. Só é chamada depois da validação. */
-export function openProgress({ material, sessao: session }) {
-  if (material.tipo === TYPES.TEXT) {
-    navigate(ROUTES.TEXT, { material, resumeState: session });
-    return;
-  }
-  navigate(material.tipo === TYPES.SENTENCES ? ROUTES.SENTENCES : ROUTES.WORDS, {
-    itens: material.itens,
-    contextos: material.contextos || [],
-    material,
-    resumeState: session,
-  });
+const NOTEBOOK_ACCEPT = '.json,.pdf,.epub,application/json,application/pdf,application/epub+zip';
+
+const uiLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
+
+/** Faixa "Manual do app" (Decisão 74e): os três botões visíveis, sem menu. Sem guia, nada. */
+function manualStripHtml(guide) {
+  if (!guide) return '';
+  const t = HOME_TEXTS;
+  return html`<div class="manual-strip" data-manual-strip>
+    <p class="manual-strip__title">
+      <span aria-hidden="true">📘</span> <strong id="manualStripTitle">${t.manual}</strong>
+      <span class="manual-strip__help">${t.manualHelp}</span>
+    </p>
+    <nav class="manual-strip__actions" aria-labelledby="manualStripTitle">
+      <a class="btn btn--primary btn--small" href="${guide.tela}">${t.manualScreen}</a>
+      <a class="btn btn--secondary btn--small" href="${guide.pdf}" download
+        ><span aria-hidden="true">⬇</span> PDF</a
+      >
+      <a class="btn btn--secondary btn--small" href="${guide.epub}" download
+        ><span aria-hidden="true">⬇</span> EPUB</a
+      >
+    </nav>
+  </div>`;
+}
+
+/** Um cartão das ações principais: o link do "Editar Caderno" e os botões dos outros. */
+function mainCardHtml(action) {
+  const content = html`<span class="home-card__icon" aria-hidden="true">${action.icon}</span>
+    <span class="home-card__title">${action.titulo}</span>
+    <span class="home-card__description">${action.descricao}</span>`;
+  return html`<li>
+    ${
+      action.href
+        ? html`<a
+            class="home-card home-card--${action.key}"
+            href="${action.href}"
+            data-home-action="${action.key}"
+            >${content}</a
+          >`
+        : html`<button
+            type="button"
+            class="home-card home-card--${action.key}"
+            data-home-action="${action.key}"
+          >
+            ${content}
+          </button>`
+    }
+  </li>`;
+}
+
+/** A ajuda de um atalho: cada nome num elemento, para a tradução de cada um. */
+const shortcutHelpHtml = (help) =>
+  html`<span class="home-shortcut__help"
+    >${help.map((name, i) => html`${i ? ' · ' : ''}<span>${name}</span>`)}</span
+  >`;
+
+function shortcutHtml(shortcut) {
+  const content = html`<span class="home-shortcut__label">${shortcut.label}</span>
+    ${shortcutHelpHtml(shortcut.help)}`;
+  return html`<li>
+    ${
+      shortcut.href
+        ? html`<a class="home-shortcut" href="${shortcut.href}" data-shortcut="${shortcut.type}"
+            >${content}</a
+          >`
+        : html`<button type="button" class="home-shortcut" data-shortcut="${shortcut.type}">
+            ${content}
+          </button>`
+    }
+  </li>`;
 }
 
 export class MenuScreen {
   /**
    * @param {object} [deps] injetáveis para testes: create (o diálogo "Criar Caderno" da E11),
-   *   open (abre o Caderno criado no card) e 
-avigate
+   *   open (abre o Caderno criado no card), go (navega) e guides (os guias de uso por idioma)
    */
   constructor({
-    create = openCreateWrittenNotebook,
-    open = openCreatedNotebook,
-    navigate: go = navigate,
+    create = NOTEBOOK_DEPS.create,
+    open = NOTEBOOK_DEPS.open,
+    go = NOTEBOOK_DEPS.go,
+    guides = MANUAL_GUIDES,
   } = {}) {
     this.deps = { create, open, go };
+    this.guides = guides;
   }
 
-  /**
-   * "Criar Caderno" (E11, Decisão 71d): o Caderno criado abre no card "Cadernos abertos" da
-   * tela Revisar, com o painel de download.
-   */
-  async createNotebook() {
-    const created = await this.deps.create();
-    if (!created) return;
-    // Com "Tornar Misto" na criação (E12), o tipo escolhido fica para o "Desfazer" do card.
-    this.deps.open(created.notebook, { previousType: created.previousType });
-    this.deps.go(`${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`);
+  /** "Criar Caderno" (E11), com o tipo do atalho já escolhido. */
+  createNotebook(options = {}) {
+    return createAndOpenNotebook(this.deps, options);
   }
 
   build(root) {
+    this.root = root;
+    const t = HOME_TEXTS;
+    const shortcuts = homeShortcuts();
+    this.guide = manualGuide(this.guides, uiLanguage());
     render(
       root,
       html`
         <section class="screen screen--menu">
+          <div data-manual-host>${manualStripHtml(this.guide)}</div>
           <div class="menu__header">
-            <p class="menu__greeting">Seu conteúdo. Seu ritmo. Seu material de estudo.</p>
-            <h1 class="menu__title">O que você quer estudar?</h1>
-            <p class="text-soft">
-              Transforme textos, frases e palavras em prática de escuta e arquivos para revisar
-              quando quiser.
-            </p>
+            <p class="menu__greeting">${t.greeting}</p>
+            <h1 class="menu__title">${t.title}</h1>
+            <p class="text-soft">${t.intro}</p>
           </div>
-          <div class="mode-grid">
-            <a class="mode mode--blue" href="#/${ROUTES.TEXT}">
-              <span class="mode__icon" aria-hidden="true">🎧</span>
-              <span class="mode__title">Textos</span>
-              <span class="mode__description">Cole um texto para ouvir frase a frase</span>
-            </a>
-            <a class="mode mode--pink" href="#/${ROUTES.SENTENCES}">
-              <span class="mode__icon" aria-hidden="true">💬</span>
-              <span class="mode__title">Frases</span>
-              <span class="mode__description">Cole um texto com frases para praticar</span>
-            </a>
-            <a class="mode mode--violet" href="#/${ROUTES.WORDS}">
-              <span class="mode__icon" aria-hidden="true">📖</span>
-              <span class="mode__title">Palavras</span>
-              <span class="mode__description">Cole palavras soltas, uma por linha</span>
-            </a>
-          </div>
-          <div class="menu__notebook">
-            <button
-              type="button"
-              class="menu__review menu__create"
-              id="btnCreateNotebookHome"
-              aria-describedby="createNotebookHelp"
-            >
-              ${WRITTEN_LESSON_TEXTS.homeButton} <span aria-hidden="true">→</span>
-            </button>
-            <p class="text-soft text-small" id="createNotebookHelp">${WRITTEN_LESSON_TEXTS.homeHelp}</p>
-          </div>
-          <div class="menu__formats">
-            ${FORMAT_AREAS.map(
-              (area) => html`<nav class="menu__format" aria-labelledby="${area.id}">
-                <h2 class="menu__format-title" id="${area.id}">${area.titulo}</h2>
-                <ul class="menu__format-list">
-                  ${area.entradas.map(
-                    (entry) => html`<li>
-                      <a class="menu__review" href="${entry.href}" data-menu-entry="${entry.key}">
-                        ${entry.texto} <span aria-hidden="true">→</span>
-                      </a>
+          <nav class="home-actions" aria-label="${t.notebooks}">
+            <ul class="home-actions__list">
+              ${MAIN_ACTIONS.map(mainCardHtml)}
+            </ul>
+          </nav>
+          <div data-home-calendar></div>
+          <section class="home-section" aria-labelledby="homeLessonsFilesTitle">
+            <h2 class="home-section__title" id="homeLessonsFilesTitle">${t.lessonsAndFiles}</h2>
+            <div class="home-panels">
+              <nav class="home-panel" aria-labelledby="homeLessonsTitle">
+                <h3 class="home-panel__title" id="homeLessonsTitle">${t.lessons}</h3>
+                <ul class="home-panel__list">
+                  ${LESSON_ACTIONS.map(
+                    (action) => html`<li>
+                      <a class="menu__review" href="${action.href}" data-lesson-action="${action.key}"
+                        ><span aria-hidden="true">${action.icon}</span> ${action.texto}
+                        <span aria-hidden="true">→</span></a
+                      >
+                    </li>`
+                  )}
+                  <li>${progressButtonHtml()}</li>
+                </ul>
+              </nav>
+              <nav class="home-panel" aria-labelledby="homeFilesTitle">
+                <h3 class="home-panel__title" id="homeFilesTitle">${t.openFile}</h3>
+                <ul class="home-files">
+                  ${FILE_KINDS.map(
+                    (kind) => html`<li>
+                      <button type="button" class="home-file" data-open-file="${kind.key}">
+                        <span class="home-file__label">${kind.label}</span>
+                        <span class="home-file__help">${kind.help}</span>
+                      </button>
                     </li>`
                   )}
                 </ul>
-              </nav>`
-            )}
-          </div>
-          <button type="button" class="menu__review menu__progress" id="btnOpenProgress">
-            💾 Abrir progresso salvo (JSON) <span aria-hidden="true">→</span>
-          </button>
+                <p class="home-files__help text-soft text-small">${t.openFileHelp}</p>
+              </nav>
+            </div>
+          </section>
+          <section class="home-section" aria-labelledby="homeShortcutsTitle">
+            <h2 class="home-section__title" id="homeShortcutsTitle">${t.shortcuts}</h2>
+            <nav aria-labelledby="homeShortcutsTitle">
+              <ul class="home-shortcuts">
+                ${shortcuts.visible.map(shortcutHtml)}
+                <li>
+                  <button
+                    type="button"
+                    class="home-shortcut home-shortcut--more"
+                    id="btnMoreTypes"
+                    aria-expanded="false"
+                    aria-controls="homeMoreTypes"
+                  >
+                    ${t.moreTypes}
+                  </button>
+                </li>
+              </ul>
+              <ul class="home-shortcuts" id="homeMoreTypes" hidden>
+                ${shortcuts.more.map(shortcutHtml)}
+              </ul>
+            </nav>
+          </section>
           <input
             type="file"
-            id="progressFile"
-            accept=".json,application/json"
+            id="notebookFiles"
+            accept="${NOTEBOOK_ACCEPT}"
+            multiple
             hidden
-            aria-label="Arquivo de progresso salvo"
+            aria-label="Arquivos do Caderno"
           />
+          <input type="file" id="homeFile" hidden aria-label="Arquivo para abrir" />
         </section>
       `
     );
-    root
-      .querySelector('#btnCreateNotebookHome')
-      .addEventListener('click', () => this.createNotebook());
-    const input = root.querySelector('#progressFile');
-    root.querySelector('#btnOpenProgress').addEventListener('click', () => input.click());
-    input.addEventListener('change', async () => {
-      const [file] = input.files;
+    this.onLanguageChange = () => this.drawManual();
+    document.addEventListener('idioma-interface-alterado', this.onLanguageChange);
+    this.bind(root);
+  }
+
+  unmount() {
+    document.removeEventListener('idioma-interface-alterado', this.onLanguageChange);
+  }
+
+  /** Redesenha a faixa do manual só quando o guia muda com o idioma da interface. */
+  drawManual() {
+    const guide = manualGuide(this.guides, uiLanguage());
+    if (guide === this.guide) return;
+    this.guide = guide;
+    render(this.root.querySelector('[data-manual-host]'), manualStripHtml(guide));
+  }
+
+  bind(root) {
+    const notebookInput = root.querySelector('#notebookFiles');
+    const fileInput = root.querySelector('#homeFile');
+    const chosen = (input) => {
+      const files = Array.from(input.files || []);
       input.value = '';
-      if (!file) return;
-      try {
-        openProgress(await readProgressFile(file));
-      } catch (error) {
-        toast.erro(error.message || 'Não foi possível abrir o progresso.');
-      }
+      return files;
+    };
+    const go = ({ route, groups }) => navigate(route, { groups });
+
+    root.querySelector('[data-home-action="create"]').addEventListener('click', () => {
+      this.createNotebook();
     });
+    root.querySelector('[data-home-action="open"]').addEventListener('click', () => {
+      notebookInput.click();
+    });
+    notebookInput.addEventListener('change', () => {
+      const files = chosen(notebookInput);
+      if (files.length) go(notebookFilesTarget(files));
+    });
+
+    for (const button of root.querySelectorAll('[data-open-file]')) {
+      button.addEventListener('click', () => {
+        const kind = FILE_KINDS.find((k) => k.key === button.dataset.openFile);
+        this.fileKind = kind.key;
+        fileInput.accept = kind.accept;
+        fileInput.click();
+      });
+    }
+    fileInput.addEventListener('change', () => {
+      const files = chosen(fileInput);
+      if (files.length) go(openFileTarget(this.fileKind, files));
+    });
+
+    for (const shortcut of root.querySelectorAll('button[data-shortcut]')) {
+      shortcut.addEventListener('click', () => {
+        this.createNotebook({ tipo: shortcut.dataset.shortcut });
+      });
+    }
+    const more = root.querySelector('#btnMoreTypes');
+    const moreList = root.querySelector('#homeMoreTypes');
+    more.addEventListener('click', () => {
+      moreList.hidden = !moreList.hidden;
+      more.setAttribute('aria-expanded', String(!moreList.hidden));
+    });
+
+    bindProgressButton(root);
   }
 }

@@ -12,6 +12,8 @@ import { TextScreen } from './screens/TextScreen.js';
 import { ReviewScreen } from './screens/ReviewScreen.js';
 import { ManagePdfScreen } from './screens/ManagePdfScreen.js';
 import { ManageEpubScreen } from './screens/ManageEpubScreen.js';
+import { LanguagesScreen } from './screens/LanguagesScreen.js';
+import { SupportScreen } from './screens/SupportScreen.js';
 import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
 import { clearLegacyStorage } from './services/storage.js';
@@ -38,9 +40,11 @@ function start() {
       [ROUTES.WORDS]: (p) => new StudyScreen(TYPES.WORDS, p),
       [ROUTES.SENTENCES]: (p) => new StudyScreen(TYPES.SENTENCES, p),
       [ROUTES.TEXT]: (p) => new TextScreen(p),
-      [ROUTES.REVISAR]: () => new ReviewScreen(),
+      [ROUTES.REVISAR]: (p) => new ReviewScreen(p),
       [ROUTES.MANAGE_PDF]: (p) => new ManagePdfScreen(p),
       [ROUTES.MANAGE_EPUB]: (p) => new ManageEpubScreen(p),
+      [ROUTES.LANGUAGES]: () => new LanguagesScreen(),
+      [ROUTES.SUPPORT]: () => new SupportScreen(),
     },
     onNavigate: (route) => {
       currentRoute = route;
@@ -60,24 +64,10 @@ function start() {
   document.addEventListener('keydown', unlock, { once: true });
   voices.carregar();
 
-  bindSupport();
   router.iniciar();
   // Avisa o script do index.html que o app abriu (senão ele oferece "Atualizar o app").
   document.documentElement.dataset.appReady = '1';
   registerServiceWorker();
-}
-
-/** Bloco "Apoie o projeto": copia o endereço de Bitcoin para a área de transferência. */
-function bindSupport() {
-  const button = document.getElementById('btnCopyBitcoin');
-  button?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.address);
-      toast.sucesso(translate('Endereço copiado.'));
-    } catch {
-      toast.erro(translate('Não foi possível copiar. Selecione o endereço e copie manualmente.'));
-    }
-  });
 }
 
 function routeTitle(route) {
@@ -88,6 +78,8 @@ function routeTitle(route) {
     [ROUTES.REVISAR]: 'Abrir arquivos',
     [ROUTES.MANAGE_PDF]: 'Gerenciar Caderno (PDF)',
     [ROUTES.MANAGE_EPUB]: 'Gerenciar Caderno (EPUB)',
+    [ROUTES.LANGUAGES]: 'Idiomas',
+    [ROUTES.SUPPORT]: 'Apoie o projeto',
   }[route];
 }
 

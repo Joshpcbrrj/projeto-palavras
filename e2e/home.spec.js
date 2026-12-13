@@ -1,0 +1,171 @@
+import { download, open, expect, test, checkAccessibility } from './support.js';
+
+/**
+ * Tela inicial organizada pelo Caderno (E13, Decisão 74): as ações do Caderno, os painéis
+ * "Lições" e "Abrir arquivo", os atalhos, a subpágina Idiomas e a página "Apoie o projeto".
+ */
+
+/** Clica num botão que abre o seletor de arquivo e escolhe o arquivo (conteúdo, não caminho). */
+async function chooseFile(page, trigger, { name, mimeType, text }) {
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), trigger.click()]);
+  await chooser.setFiles({ name, mimeType, buffer: Buffer.from(text) });
+}
+
+/** Baixa o JSON do Caderno: sem isso, sair da tela Revisar pede confirmação (Prompt 22). */
+const saveNotebook = (page, card) =>
+  download(page, () => card.getByRole('button', { name: 'Salvar meu Caderno' }).click());
+
+/** Cria um Caderno de Música pelo atalho, com uma lição de Letra. */
+async function createMusicNotebook(page) {
+  await page.locator('[data-shortcut="musica"]').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('#notebookType')).toHaveValue('musica');
+  await expect(dialog.locator('[data-lesson-type-select]')).toHaveValue('letra');
+  await dialog.locator('#notebookTitle').fill('Minhas músicas');
+  await dialog.locator('#writtenLessonText').fill('Solo voy con mi pena');
+  await dialog.getByRole('button', { name: 'Criar Caderno' }).click();
+  return page.locator('li.material--notebook').filter({ hasText: 'Minhas músicas' });
+}
+
+test('a tela inicial segue a demo: Caderno no alto, lições e arquivos, atalhos e o rodapé', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que você quer fazer hoje?');
+  const actions = page.getByRole('navigation', { name: 'Cadernos' });
+  await expect(actions.locator('.home-card__title')).toHaveText([
+    'Criar Caderno',
+    'Abrir Caderno',
+    'Editar Caderno',
+  ]);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Lições e arquivos',
+    'Atalhos rápidos',
+  ]);
+  const files = page.getByRole('navigation', { name: 'Abrir arquivo' });
+  await expect(files.locator('.home-file__label')).toHaveText(['PDF', 'EPUB', 'SRT', 'TXT']);
+  await expect(page.locator('.mode')).toHaveCount(0);
+  // Sem o guia (Prompt 52), a faixa do manual não aparece.
+  await expect(page.locator('[data-manual-strip]')).toHaveCount(0);
+  await checkAccessibility(page, 'Tela inicial pelo Caderno');
+
+  await page.getByRole('button', { name: '+ mais tipos…' }).click();
+  await expect(page.locator('#homeMoreTypes')).toBeVisible();
+  await expect(page.locator('#homeMoreTypes [data-shortcut]')).toHaveCount(5);
+  await checkAccessibility(page, 'Tela inicial com mais tipos');
+});
+
+test('atalho de música, criar lição pelo painel "Lições" e editar o Caderno', async ({ page }) => {
+  await open(page);
+  const card = await createMusicNotebook(page);
+  await expect(card).toContainText('1 lição · Versão 1');
+  await saveNotebook(page, card);
+
+  // "Criar lição" leva ao card, com o "Nova lição" do Caderno aberto.
+  await page.goto('./#/');
+  await page.getByRole('link', { name: 'Criar lição' }).click();
+  await expect(page.locator('#openNotebooksCard')).toBeFocused();
+  await card.getByRole('button', { name: 'Nova lição · Minhas músicas' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('#writtenLessonText').fill('Me llaman calle');
+  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
+  await expect(card).toContainText('2 lições · Versão 1');
+  await saveNotebook(page, card);
+
+  // "Editar Caderno" também leva ao card, com o "Editar Caderno" da E12.
+  await page.goto('./#/');
+  await page.locator('[data-home-action="edit"]').click();
+  await expect(page.locator('#openNotebooksCard')).toBeFocused();
+  await card.getByRole('button', { name: 'Editar Caderno · Minhas músicas' }).click();
+  await expect(page.getByRole('dialog').locator('#notebookEditTitle')).toHaveValue(
+    'Minhas músicas'
+  );
+  await checkAccessibility(page, 'Editar Caderno pela tela inicial');
+});
+
+test('"Abrir Caderno" e "Abrir arquivo": o Caderno vai ao card; o SRT, para estudar', async ({
+  page,
+}) => {
+  await open(page);
+  const card = await createMusicNotebook(page);
+  const saved = await saveNotebook(page, card);
+  await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
+
+  await page.goto('./#/');
+  await chooseFile(page, page.locator('[data-home-action="open"]'), {
+    name: saved.nome,
+    mimeType: 'application/json',
+    text: saved.bytes.toString(),
+  });
+  await expect(page.locator('#openNotebooksCard')).toBeFocused();
+  await expect(page.locator('li.material--notebook')).toContainText('Minhas músicas');
+
+  await page.goto('./#/');
+  await chooseFile(page, page.locator('[data-open-file="srt"]'), {
+    name: 'filme.srt',
+    mimeType: 'text/plain',
+    text: '1\n00:00:01,000 --> 00:00:02,000\nHello there.\n\n2\n00:00:03,000 --> 00:00:04,000\nGood morning.\n',
+  });
+  await expect(page.locator('#materialsArea')).toContainText('filme');
+  await checkAccessibility(page, 'SRT aberto pela tela inicial');
+});
+
+test('Idiomas: os três modos, ir a Palavras e voltar', async ({ page }) => {
+  await open(page);
+  await page.locator('[data-shortcut="idiomas"]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Idiomas');
+  await expect(page.locator('.mode__title')).toHaveText(['Textos', 'Frases', 'Palavras']);
+  await expect(page.getByRole('button', { name: '📓 Criar Caderno de Idiomas' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Abrir progresso salvo/ })).toBeVisible();
+  await checkAccessibility(page, 'Subpágina Idiomas');
+
+  await page.locator('.mode', { hasText: 'Palavras' }).click();
+  await expect(page.getByRole('heading', { name: 'Estudar palavras' })).toBeVisible();
+  await page.getByRole('link', { name: 'Idiomas', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Idiomas');
+  await page.getByRole('link', { name: 'Voltar ao início' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que você quer fazer hoje?');
+});
+
+test('"Apoie o projeto": a linha do rodapé abre a página com os QR codes', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: /Apoie o projeto/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('💜 Apoie o projeto');
+  await expect(page.getByRole('button', { name: 'Copiar endereço' })).toBeVisible();
+  await expect(page.locator('.support__option')).toHaveCount(3);
+  await checkAccessibility(page, 'Página Apoie o projeto');
+});
+
+test('os endereços antigos continuam abrindo as mesmas telas', async ({ page }) => {
+  for (const [route, check] of [
+    ['texto', () => page.getByRole('heading', { name: 'Cole seu texto aqui' })],
+    ['frases', () => page.getByRole('heading', { name: 'Estudar frases' })],
+    ['palavras', () => page.getByRole('heading', { name: 'Estudar palavras' })],
+    ['gerenciar-pdf', () => page.getByRole('heading', { name: 'Gerenciar Caderno (PDF)' })],
+    ['gerenciar-epub', () => page.getByRole('heading', { name: 'Gerenciar Caderno (EPUB)' })],
+  ]) {
+    await open(page, route);
+    await expect(check()).toBeVisible();
+  }
+  for (const [area, focused] of [
+    ['pdf', '#fileArea'],
+    ['epub', '#epubArea'],
+    ['cadernos-pdf', '#fileArea'],
+    ['cadernos-epub', '#epubArea'],
+  ]) {
+    await open(page, `revisar?area=${area}`);
+    await expect(page.locator(focused)).toBeFocused();
+  }
+});
+
+test('em 320 px de largura, nada passa da tela (início, Idiomas e Apoie)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const route of ['', 'idiomas', 'apoie']) {
+    await open(page, route);
+    if (!route) await page.getByRole('button', { name: '+ mais tipos…' }).click();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow, `largura em #/${route}`).toBeLessThanOrEqual(0);
+  }
+});

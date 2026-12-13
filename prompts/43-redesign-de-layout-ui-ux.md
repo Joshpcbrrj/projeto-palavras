@@ -10,6 +10,8 @@
 
 > **Ajuste da Decisão 74 (12/12/2026):** A organização da tela inicial pelos Cadernos já foi decidida e chega antes: a [E13](E13-tela-inicial-organizada-pelos-cadernos.md) (tela inicial e subpágina Idiomas, com a [demo aprovada](planejamento/saidas/E13-tela-inicial-demo.png)), a [E14](E14-calendario-de-revisoes.md) (calendário de revisões) e a [E16](E16-subtelas-da-tela-inicial.md) (subtelas). Este prompt cuida do visual dessas telas, sem mudar a organização aprovada.
 
+> **Ajuste da E13 (12/12/2026):** A organização já foi feita na E13 (1/2, 3.41.0): tela inicial (`js/screens/MenuScreen.js`, com a lógica em `js/study/home-actions.js`), subpágina Idiomas (`#/idiomas`), página Apoie (`#/apoie`) e a linha do rodapé. As regras de CSS estão juntas na seção "Tela inicial organizada pelo Caderno" do `css/screens.css` (`.home-*`, `.manual-strip*`, `.back-link`), com cores provisórias nos cartões; o nome SkillHNotes, o lema e os ícones de cada tipo nos atalhos ficam para este prompt e o 46.
+
 ```txt
 Escopo: visual e layout, sem mudar regras nem formatos. Os botões do guia e da instalação (52 e 54) só ganham o lugar reservado.
 
