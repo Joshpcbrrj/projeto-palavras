@@ -5,55 +5,67 @@
 ```txt
 Escopo: abrir quadrinhos e mangás no visualizador da E15, página a página, com um menu para trocar de página, e levar ao Caderno o que a pessoa destacar (o "print" de uma página ou de um recorte, com uma anotação por cima), como lição Leitura com a etiqueta "Destaque", a mesma configuração dos destaques do livro (E18). CBZ (um ZIP de imagens) com o fflate que o app já usa; CBR (RAR) só se o dono do projeto aprovar a biblioteca escolhida. Fica para depois: texto ou OCR das páginas, CB7 e CBT, guardar o arquivo ou a página no navegador (não é permitido), o visual definitivo (Prompt 43).
 
-Contexto: Projeto SkillHNotes, etapa E19 da série E (Decisão 48). Decisão 76 (d) (pedido do dono do projeto durante a E13, 12/12/2026). O visualizador da E15 mostra PDF, EPUB, SRT, VTT, TXT e MD; o painel "Abrir arquivo" da tela inicial (E13) tem um botão por formato, e o destino de cada um fica num lugar só (js/study/home-actions.js). O fflate já é uma dependência fixa (js/config.js, `CDN`). A escrita da direita para a esquerda continua fora do projeto (Decisão 41); a ordem das páginas de um mangá é só a ordem de virar as páginas. Decisões 41, 50, 74f, 76 e as regras de bibliotecas externas e "Dados do usuário" do CLAUDE.md. Ler os relatórios dos PRs da E15 e da E18.
+Segue o padrão das etapas E (prompts/README.md). Abaixo, só o que é desta etapa.
+
+Contexto: Projeto SkillHNotes, etapa E19 da série E (Decisão 48). Decisão 76 (d) (pedido do dono do projeto durante a E13, 12/12/2026). O visualizador da E15 mostra PDF, EPUB, SRT, VTT, TXT e MD; o painel "Abrir arquivo" da tela inicial (E13) tem um botão por formato, e o destino de cada um fica num lugar só (js/study/home-actions.js). O fflate já é uma dependência fixa (js/config.js, `CDN`). A escrita da direita para a esquerda continua fora do projeto (Decisão 41); a ordem das páginas de um mangá é só a ordem de virar as páginas. Decisões 41, 50, 74f, 76 e as regras de bibliotecas externas e "Dados do usuário" do CLAUDE.md. Ler as descrições dos PRs da E15 e da E18 (as duas partes).
 Origem: pedido do dono do projeto, 12/12/2026: "Além dos suportes atuais, daria para pôr um suporte adicional para abrir CBR, CBZ para quadrinhos e mangás? Esses eu só queria suporte para visualizar mesmo, já que sei que alguns aí são formatos só de imagem." Na mesma conversa: "CBZ primeiro, CBR condicional". E depois: "Para o CBR e CBZ, leitura de mangás, eu quero um menu para trocar a página. Também quero função de print, para salvar com anotações em lições do livro com a tag de: Destaque, assim como no caso do livro. Aqui quero a mesma configuração. A ideia é ter como o usuário interagir bem com leituras de arquivos de imagem digitais também." Depende da E18 (destaques e a lição Leitura).
 
 Tarefa: Deixar a pessoa ler os próprios quadrinhos e mangás no app, sem nada sair do navegador.
 
-## 1. Pré-condições
-- A E18 e o ciclo 05 dela estão mesclados na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
-- Demo em imagem da vista de páginas aprovada pelo dono do projeto antes do código (Decisão 74).
+## 1. Pré-condições e divisão
+- Duas partes, cada uma um PR com a própria versão (Decisão 78):
+  - **1/2 Ler CBZ:** o botão "CBZ", a vista de páginas, o menu de páginas, a ordem do mangá e a decisão sobre o CBR (itens 3.1, 3.2 e 3.4). Sem formato novo.
+  - **2/2 Destaques de imagem:** o "print" da página ou do recorte, a anotação e a lição Leitura com a etiqueta "Destaque" (item 3.3), com a parada para a escolha de como o Caderno guarda a imagem.
+- Demo em imagem antes do código de cada parte: na 1/2, a vista de páginas com o menu; na 2/2, o recorte e a lista de destaques.
 
 ## 2. Levantamento antes de editar
 - O visualizador da E15 e o painel "Abrir arquivo" (E13): onde entra o botão "CBZ" e a ajuda dele.
 - js/epub/libs.js (como o fflate é carregado) e a Content-Security-Policy do index.html (`img-src` já aceita `blob:`).
-- Regra 68(d): a leitura do arquivo (lista das imagens em ordem natural, "2.jpg" antes de "10.jpg"; tipos de imagem aceitos; limites) em js/study/ ou num módulo de leitura próprio, testável sem DOM.
-- Usar superpowers:test-driven-development.
+- A leitura do arquivo (lista das imagens em ordem natural, "2.jpg" antes de "10.jpg"; tipos de imagem aceitos; limites) vai em js/study/ ou num módulo de leitura próprio, testável sem DOM.
+- 2/2: os destaques e a lição Leitura da E18 (2/2), para reaproveitar sem copiar.
 
 ## 3. O que muda (Decisão 76d)
+### 3.1 Vista de páginas (1/2)
 - **Decidido:** botão "CBZ" no painel "Abrir arquivo" ("Quadrinhos e mangás"), que abre o arquivo no visualizador: uma página por vez, "próxima" e "anterior" (teclado, toque e botões), zoom para caber na largura ou na altura, número da página.
-- **Decidido (menu de páginas):** um menu para trocar de página: ir para um número, primeira e última, e a lista das páginas em miniatura, acessível pelo teclado e no celular.
-- **Decidido (destaques de imagem):** "Destacar" faz o "print" da página inteira ou de um recorte escolhido pela pessoa, com uma anotação por cima; os destaques ficam numa lista, na ordem das páginas, só na visita (nada guardado no navegador), como os do livro (E18). "Adicionar ao Caderno" leva um ou vários destaques a uma lição Leitura, com a etiqueta "Destaque" (campo `etiquetas`, que já existe), a página e a anotação; título e autor vêm do `ComicInfo.xml`, se houver, editáveis.
-- **Parar e perguntar (a imagem no Caderno):** hoje o Caderno não guarda imagens. Mostrar ao dono do projeto as opções antes de codificar: (a) a imagem do recorte entra na lição como campo opcional novo do Caderno v1 (imagem reduzida, com limite de tamanho por destaque e por Caderno, desenhada no PDF e no EPUB, com a regra dos formatos e o que a recuperação pelas páginas lê de volta); (b) a lição guarda só a página, a posição do recorte, a anotação e o nome do arquivo, sem a imagem (o Caderno continua leve, e a pessoa reabre o CBZ para ver); (c) a imagem fica num arquivo ao lado, no ZIP do Caderno. Medir o tamanho do JSON com 50 destaques em cada opção (limite atual de 20 MB).
 - **Decidido:** opção "Ordem do mangá (da direita para a esquerda)", que só inverte a ordem de virar as páginas; a escolha não é guardada no navegador.
 - **Decidido:** as imagens ficam em memória (URLs `blob:` liberadas ao sair); nada executa e nada é buscado fora do arquivo. Arquivo sem imagens, corrompido ou acima do limite: recusa com mensagem clara.
-- **Parar e perguntar (CBR):** escolher a biblioteca do RAR (por exemplo, libarchive.js em WebAssembly), com a versão fixa, o hash em `CDN_INTEGRITY`, as origens na CSP, o tamanho e a licença (a do descompactador do RAR tem restrições), e mostrar ao dono do projeto antes de adicionar. Sem a aprovação, o CBR é recusado com a mensagem "Arquivos CBR ainda não são aceitos. Converta para CBZ."
 - **Analisar e propor no plano:** o limite de tamanho do arquivo e de cada imagem; formatos de imagem aceitos (JPEG, PNG, WebP, GIF e AVIF conforme o navegador); se a pasta `ComicInfo.xml` pode dar o título e a ordem.
 
-## 4. Textos nos 8 idiomas
-O botão e a ajuda, os controles e o menu de páginas, a ordem do mangá, "Destacar", o recorte, a anotação, "Adicionar ao Caderno" e as mensagens de recusa, com o teste de paridade.
+### 3.2 Menu de páginas (1/2)
+- **Decidido:** um menu para trocar de página: ir para um número, primeira e última, e a lista das páginas em miniatura, acessível pelo teclado e no celular.
 
-## 5. Testes (os dois lados de cada condição)
-- Leitura do CBZ: ordem natural, pastas dentro do ZIP, arquivos que não são imagem ignorados, ZIP sem imagens, corrompido e grande demais.
-- Vista: próxima e anterior nas duas ordens, primeira e última página, teclado, URLs liberadas ao sair.
-- Menu de páginas: ir para um número (válido, zero, acima do total), primeira e última, miniaturas pelo teclado.
-- Destaques: página inteira e recorte, anotação, ordem das páginas, lição Leitura com a etiqueta "Destaque" no Caderno aberto e num novo, e a opção escolhida para a imagem (ida e volta pelo JSON, pelo PDF e pelo EPUB).
-- CBR recusado com a mensagem (ou, se aprovado, aberto pela biblioteca, com o hash conferido).
-- Ponta a ponta com o axe, no computador e no celular: abrir um CBZ pela tela inicial, virar páginas nas duas ordens, ir a uma página pelo menu, destacar um recorte com anotação e levá-lo a um Caderno como lição Leitura com a etiqueta "Destaque". A cobertura não cai.
+### 3.3 Destaques de imagem (2/2)
+- **Decidido:** "Destacar" faz o "print" da página inteira ou de um recorte escolhido pela pessoa, com uma anotação por cima; os destaques ficam numa lista, na ordem das páginas, só na visita (nada guardado no navegador), como os do livro (E18). "Adicionar ao Caderno" leva um ou vários destaques a uma lição Leitura, com a etiqueta "Destaque" (campo `etiquetas`, que já existe), a página e a anotação; título e autor vêm do `ComicInfo.xml`, se houver, editáveis.
+- **Parar e perguntar (a imagem no Caderno):** hoje o Caderno não guarda imagens. Mostrar ao dono do projeto as opções antes de codificar: (a) a imagem do recorte entra na lição como campo opcional novo do Caderno v1 (imagem reduzida, com limite de tamanho por destaque e por Caderno, desenhada no PDF e no EPUB, com a regra dos formatos e o que a recuperação pelas páginas lê de volta); (b) a lição guarda só a página, a posição do recorte, a anotação e o nome do arquivo, sem a imagem (o Caderno continua leve, e a pessoa reabre o CBZ para ver); (c) a imagem fica num arquivo ao lado, no ZIP do Caderno. Medir o tamanho do JSON com 50 destaques em cada opção (limite atual de 20 MB).
 
-## 6. Documentação
-README.md, docs/ARQUITETURA.md, CHANGELOG e, se o CBR entrar, a lista de bibliotecas e a CSP.
+### 3.4 CBR (1/2)
+- **Parar e perguntar:** escolher a biblioteca do RAR (por exemplo, libarchive.js em WebAssembly), com a versão fixa, o hash em `CDN_INTEGRITY`, as origens na CSP, o tamanho e a licença (a do descompactador do RAR tem restrições), e mostrar ao dono do projeto antes de adicionar. Sem a aprovação, o CBR é recusado com a mensagem "Arquivos CBR ainda não são aceitos. Converta para CBZ."
 
-## Validação
-`npm run check`, `npm run test:e2e` e, antes do PR, os arquivos de ponta a ponta que a etapa mexe com `--project=webkit --repeat-each=5`, um arquivo por vez. No navegador (claro, escuro e celular): um CBZ real grande e um mangá na ordem da direita para a esquerda.
+## 4. Textos
+1/2: o botão e a ajuda, os controles e o menu de páginas, a ordem do mangá e as mensagens de recusa. 2/2: "Destacar", o recorte, a anotação e "Adicionar ao Caderno".
+
+## 5. Testes
+- 1/2, leitura do CBZ: ordem natural, pastas dentro do ZIP, arquivos que não são imagem ignorados, ZIP sem imagens, corrompido e grande demais.
+- 1/2, vista: próxima e anterior nas duas ordens, primeira e última página, teclado, URLs liberadas ao sair.
+- 1/2, menu de páginas: ir para um número (válido, zero, acima do total), primeira e última, miniaturas pelo teclado.
+- 1/2, CBR recusado com a mensagem (ou, se aprovado, aberto pela biblioteca, com o hash conferido).
+- 2/2, destaques: página inteira e recorte, anotação, ordem das páginas, lição Leitura com a etiqueta "Destaque" no Caderno aberto e num novo, e a opção escolhida para a imagem (ida e volta pelo JSON, pelo PDF e pelo EPUB).
+- Ponta a ponta: (1/2) abrir um CBZ pela tela inicial, virar páginas nas duas ordens e ir a uma página pelo menu; (2/2) destacar um recorte com anotação e levá-lo a um Caderno como lição Leitura com a etiqueta "Destaque".
+
+## 6. Critérios de aceitação
+- 1/2: a pessoa abre um CBZ pela tela inicial e lê página a página, nas duas ordens, trocando de página pelo menu, sem nada guardado no navegador; o CBR abre só com a biblioteca aprovada, e senão é recusado com a mensagem.
+- 2/2: um recorte com anotação vira uma lição Leitura com a etiqueta "Destaque", do jeito que o dono do projeto escolheu para a imagem, e vai e volta pelo JSON, pelo PDF e pelo EPUB.
+
+## 7. Documentação
+README.md, docs/ARQUITETURA.md e CHANGELOG em cada parte; se o CBR entrar, a lista de bibliotecas e a CSP; na 2/2, docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md e docs/FORMATO-EPUB.md, se a opção escolhida mudar o que vai no arquivo.
+
+## Validação (roteiro manual)
+A 2/2 mexe no Caderno, no PDF e no EPUB: rodar o `npm run epubcheck`. No navegador: um CBZ real grande e um mangá na ordem da direita para a esquerda (1/2); um destaque levado ao Caderno, baixado e reaberto (2/2).
 
 ## Git
-- Branch: `feat/quadrinhos-cbz`.
-- Commit: `feat: read comics and manga from CBZ files with page menu and highlights`.
-- Versão: funcionalidade, sobe o segundo número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
+- Branches: `feat/quadrinhos-cbz` (1/2) e `feat/quadrinhos-destaques` (2/2).
+- Commits: `feat: read comics and manga from CBZ files with a page menu` (1/2) e `feat: image highlights from comics as reading lessons` (2/2).
 
-## Relatório final
-A vista de páginas (capturas), os limites escolhidos, a decisão sobre o CBR, testes (com números), cobertura e o que muda para a E16 (a subtela nova no inventário) e o Prompt 43.
-
-Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+## Relatório final (além do padrão)
+A vista de páginas, os limites escolhidos, a decisão sobre o CBR e a da imagem no Caderno e o que muda para a E16 (a subtela nova no inventário) e o Prompt 43.
 ```

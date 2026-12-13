@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Decisão 78 (qualidade dos prompts): o `prompts/README.md` ganha o "Padrão das etapas E" (o que é igual em toda etapa fica num lugar só), a leitura do `DECISOES.md` em duas fases (índice e decisões citadas) e a regra de incorporar os blocos "Ajuste" ao corpo do prompt antes de executar. As E14 a E20 passam a seguir o padrão e escrevem só o que é delas; a E18 e a E19 ficam divididas em duas partes; a E19 passa a pedir o EPUBCheck; as E18, E19 e E20 ganham "Critérios de aceitação". O ciclo 05 escreve os prompts novos no mesmo padrão.
+
 ## [3.41.0] - 2026-12-12
 
 ### Adicionado
