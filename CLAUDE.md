@@ -1,4 +1,8 @@
-# CLAUDE.md — Aprendendo Palavras
+# Instruções do projeto — Aprendendo Palavras
+
+## Instruções compartilhadas entre Claude e Codex
+
+Edite as regras do projeto em `CLAUDE.md`, execute `npm run instructions:sync` e inclua `CLAUDE.md` e `AGENTS.md` no mesmo commit. Os dois arquivos devem ser idênticos. O pre-commit sincroniza a cópia quando a fonte está totalmente preparada e a cópia está intacta. Se houver edições próprias em `AGENTS.md`, incorpore-as primeiro à fonte. A sincronização manual substitui a cópia. O `npm run check` verifica a igualdade sem alterar os arquivos.
 
 "Aprendendo Palavras" é o nome atual; o app passa a se chamar SkillHNotes no rebrand (Prompt 46), no lançamento 4.0.0, que se apresenta como "SkillHNotes 1.0" (Decisão 52). Os prompts já usam SkillHNotes. PWA estático de estudo de palavras, frases e textos com áudio, que passa a servir também para guardar e organizar o que a pessoa aprende (Decisão 50). Sem backend, sem conta e sem etapa de build. O conteúdo do usuário nunca sai do navegador. Documentação completa: `README.md`, `CONTRIBUTING.md`, `PLANO-DE-MELHORIAS.md`, `DECISOES.md`, `PLANO-EVOLUCAO.md` (princípios, arquitetura, modelo de dados e direção visual da nova visão), `PLANO-EXTENSOES.md`, `PLANO-APRENDIZAGEM.md`, `prompts/README.md`, `prompts/planejamento/README.md`, `docs/ARQUITETURA.md`, `docs/FILOSOFIA-DO-APP.md` (as ideias e as referências do app) e os formatos em `docs/` (`FORMATO-PDF.md`, `FORMATO-EPUB.md`, `FORMATO-CADERNO.md` e `FORMATO-PROGRESSO.md`).
 
