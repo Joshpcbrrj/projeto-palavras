@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- O ciclo da E13 registra a validação da tela inicial e prepara a E06 para dividir o CSS por área, preservando a cascata e os testes do calendário.
+
 ## [3.42.0] - 2026-12-16
 
 ### Adicionado
