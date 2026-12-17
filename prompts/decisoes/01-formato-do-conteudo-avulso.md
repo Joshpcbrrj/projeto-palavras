@@ -1,6 +1,6 @@
 # Decisão pendente 01 — Formato do conteúdo avulso para todos os tipos
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: Decisão 80 (d) e (g). Questão aberta, listada pela própria decisão.
 
@@ -12,7 +12,7 @@ Hoje só os conteúdos de Idiomas têm formato avulso: o pacote v3 (`js/pdf/form
 
 ## Quadro
 
-- **Estado:** aberta.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta.
 - **Evidência:** Decisão 80 (d) e (g); demo `prompts/planejamento/saidas/fluxo-por-conteudo-demo.png` ("Salvar avulso · JSON · PDF · EPUB"; "Abrir conteúdo salvo · JSON, PDF ou EPUB"); `js/pdf/format.js` (`validatePackage`, `createPackage`); `docs/FORMATO-PDF.md` ("Pacote de dados (versão 3)"); `LESSON_TYPE_CATALOG` em `js/config.js`.
 - **Alternativas e consequências:**
 
@@ -33,4 +33,4 @@ Etapa da Decisão 80 (ainda sem número), E15 (o destino do trecho), E18 e E19 (
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra) e observações. -->
+Respondida em 17/12/2026. **Alternativa B:** o conteúdo avulso de todos os tipos usa o pacote v3, com campos opcionais (`tipo`, `campos`, a Nota e o corpo de texto livre), sem subir a versão do pacote. "Salvar avulso" e "Abrir conteúdo salvo" valem para todos os tipos já na etapa da Decisão 80.

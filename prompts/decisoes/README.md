@@ -14,17 +14,17 @@ As respostas e as observações do dono são preservadas. Uma questão respondid
 
 A ordem sugere a sequência de leitura: as primeiras definem o formato e a fila, e as outras dependem delas.
 
-| #   | Questão                                                                                                    | Estado | Bloqueia                                        |
-| --- | ---------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------- |
-| 01  | [Formato do conteúdo avulso para todos os tipos](01-formato-do-conteudo-avulso.md)                         | aberta | A etapa da Decisão 80, os Prompts 46, 65 e 76   |
-| 02  | [Cartões de tipos que ainda não existem por inteiro](02-cartoes-de-tipos-ainda-incompletos.md)             | aberta | A etapa da Decisão 80                           |
-| 03  | [Posição e divisão da etapa da Decisão 80 na fila (telas antes ou depois)](03-posicao-da-etapa-na-fila.md) | aberta | A renumeração e a reescrita das E14 a E20       |
-| 04  | ["Lição" → "Conteúdo" no PDF, no EPUB e na recuperação](04-licao-conteudo-nos-arquivos.md)                 | aberta | A etapa da Decisão 80 e o Prompt 46             |
-| 05  | [A Nota de cada conteúdo e as "Notas" do Destaque](05-nota-de-cada-conteudo.md)                            | aberta | A etapa da Decisão 80 e as E18 e E19            |
-| 06  | [A E04 (notas como páginas) depois da Nota de cada conteúdo](06-e04-notas-como-paginas.md)                 | aberta | A reescrita da E04 e o Prompt 46                |
-| 07  | [Tipos novos Documentação e Diário: catálogo, corpo em Markdown e data](07-tipos-documentacao-e-diario.md) | aberta | A etapa da Decisão 80 (cartões) e a E05         |
-| 08  | [O Prompt 76 ("Lição para mandar a alguém") e o conteúdo avulso](08-prompt-76-e-o-conteudo-avulso.md)      | aberta | A reescrita do Bloco G (não bloqueia o Bloco B) |
-| 09  | [Quando reescrever os Prompts 34 a 36 (Decisão 72 × Decisão 80)](09-reescrita-dos-prompts-34-a-36.md)      | aberta | A reescrita do Bloco C (não bloqueia o Bloco B) |
+| #   | Questão                                                                                                    | Estado     | Bloqueia                                        |
+| --- | ---------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------- |
+| 01  | [Formato do conteúdo avulso para todos os tipos](01-formato-do-conteudo-avulso.md)                         | respondida | A etapa da Decisão 80, os Prompts 46, 65 e 76   |
+| 02  | [Cartões de tipos que ainda não existem por inteiro](02-cartoes-de-tipos-ainda-incompletos.md)             | respondida | A etapa da Decisão 80                           |
+| 03  | [Posição e divisão da etapa da Decisão 80 na fila (telas antes ou depois)](03-posicao-da-etapa-na-fila.md) | respondida | A renumeração e a reescrita das E14 a E20       |
+| 04  | ["Lição" → "Conteúdo" no PDF, no EPUB e na recuperação](04-licao-conteudo-nos-arquivos.md)                 | respondida | A etapa da Decisão 80 e o Prompt 46             |
+| 05  | [A Nota de cada conteúdo e as "Notas" do Destaque](05-nota-de-cada-conteudo.md)                            | respondida | A etapa da Decisão 80 e as E18 e E19            |
+| 06  | [A E04 (notas como páginas) depois da Nota de cada conteúdo](06-e04-notas-como-paginas.md)                 | respondida | A reescrita da E04 e o Prompt 46                |
+| 07  | [Tipos novos Documentação e Diário: catálogo, corpo em Markdown e data](07-tipos-documentacao-e-diario.md) | respondida | A etapa da Decisão 80 (cartões) e a E05         |
+| 08  | [O Prompt 76 ("Lição para mandar a alguém") e o conteúdo avulso](08-prompt-76-e-o-conteudo-avulso.md)      | respondida | A reescrita do Bloco G (não bloqueia o Bloco B) |
+| 09  | [Quando reescrever os Prompts 34 a 36 (Decisão 72 × Decisão 80)](09-reescrita-dos-prompts-34-a-36.md)      | respondida | A reescrita do Bloco C (não bloqueia o Bloco B) |
 
 ## Adiadas (com marco de retomada)
 

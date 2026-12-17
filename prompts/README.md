@@ -53,15 +53,15 @@ Vale para os prompts da série E escritos ou revistos a partir da E14. Cada um d
 
 **Antes de tudo: as decisões pendentes da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). Depois das respostas, os prompts pendentes são reescritos e renumerados em sequência direta (1, 2, 3…), com a tabela "número antigo → número novo" aqui. Até lá, a lista abaixo continua como está.
 
-- [ ] [01 — Formato do conteúdo avulso para todos os tipos](decisoes/01-formato-do-conteudo-avulso.md)
-- [ ] [02 — Cartões de tipos que ainda não existem por inteiro](decisoes/02-cartoes-de-tipos-ainda-incompletos.md)
-- [ ] [03 — Posição e divisão da etapa da Decisão 80 na fila (telas antes ou depois)](decisoes/03-posicao-da-etapa-na-fila.md)
-- [ ] [04 — "Lição" → "Conteúdo" no PDF, no EPUB e na recuperação](decisoes/04-licao-conteudo-nos-arquivos.md)
-- [ ] [05 — A Nota de cada conteúdo e as "Notas" do Destaque](decisoes/05-nota-de-cada-conteudo.md)
-- [ ] [06 — A E04 (notas como páginas) depois da Nota de cada conteúdo](decisoes/06-e04-notas-como-paginas.md)
-- [ ] [07 — Tipos novos Documentação e Diário: catálogo, corpo em Markdown e data](decisoes/07-tipos-documentacao-e-diario.md)
-- [ ] [08 — O Prompt 76 e o conteúdo avulso](decisoes/08-prompt-76-e-o-conteudo-avulso.md)
-- [ ] [09 — Quando reescrever os Prompts 34 a 36](decisoes/09-reescrita-dos-prompts-34-a-36.md)
+- [x] [01 — Formato do conteúdo avulso para todos os tipos](decisoes/01-formato-do-conteudo-avulso.md)
+- [x] [02 — Cartões de tipos que ainda não existem por inteiro](decisoes/02-cartoes-de-tipos-ainda-incompletos.md)
+- [x] [03 — Posição e divisão da etapa da Decisão 80 na fila (telas antes ou depois)](decisoes/03-posicao-da-etapa-na-fila.md)
+- [x] [04 — "Lição" → "Conteúdo" no PDF, no EPUB e na recuperação](decisoes/04-licao-conteudo-nos-arquivos.md)
+- [x] [05 — A Nota de cada conteúdo e as "Notas" do Destaque](decisoes/05-nota-de-cada-conteudo.md)
+- [x] [06 — A E04 (notas como páginas) depois da Nota de cada conteúdo](decisoes/06-e04-notas-como-paginas.md)
+- [x] [07 — Tipos novos Documentação e Diário: catálogo, corpo em Markdown e data](decisoes/07-tipos-documentacao-e-diario.md)
+- [x] [08 — O Prompt 76 e o conteúdo avulso](decisoes/08-prompt-76-e-o-conteudo-avulso.md)
+- [x] [09 — Quando reescrever os Prompts 34 a 36](decisoes/09-reescrita-dos-prompts-34-a-36.md)
 
 **Também antes:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (01 a 04 feitos; o ciclo 05 vem depois de cada etapa E). As próximas etapas e o horizonte estão no [PLANO-EVOLUCAO.md](../PLANO-EVOLUCAO.md).
 

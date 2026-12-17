@@ -1,6 +1,6 @@
 # Decisão pendente 03 — Posição e divisão da etapa da Decisão 80 na fila (telas antes ou depois)
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: Decisão 80 (g), e a pergunta do dono do projeto em 17/12/2026: "Seria mais elegante passar as telas para a frente e criar elas primeiro para depois mexer nas funcionalidades, ou o mais coerente é deixar na ordem que está?"
 
@@ -24,7 +24,7 @@ A etapa da Decisão 80 é grande: a parte de baixo da tela inicial, o layout ger
 
 ## Quadro
 
-- **Estado:** aberta. Revê em parte a 79 (16 B) diante de evidência nova (a Decisão 80). A 79 (15 A), E14 antes da E17, continua valendo em todas as alternativas.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta. Revê em parte a 79 (16 B) diante de evidência nova (a Decisão 80). A 79 (15 A), E14 antes da E17, continua valendo em todas as alternativas.
 - **Evidência:** Decisões 79 (16 B) e 80 (c), (e) e (g); prompts E14 (3.2), E15 (3.1 e 3.3), E16 (3.2), E19 (3.1) e E20 (item 2); `js/study/home-actions.js` (`LESSON_ACTIONS`, `FILE_KINDS`, `openFileTarget`), que a etapa da Decisão 80 substitui.
 - **Alternativas e consequências:**
 
@@ -45,4 +45,4 @@ E06 e E07 (posição mantida), E14, E15, E16, E17, E18, E19, E20, E04, E05, E08,
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra), a divisão da etapa base e observações. -->
+Respondida em 17/12/2026. **Alternativa C (estrutura primeiro):** E06 e E07; depois a etapa base da Decisão 80, em duas partes (1/2 tela inicial, editor geral e avulso, com a E20; 2/2 a Nota e "Conteúdo" nos arquivos); depois E14 a E19, E04, E05, E08 e E09, reescritas para a estrutura nova, cada editor específico junto com a funcionalidade dele. A E14 continua antes da E17 (79-15).

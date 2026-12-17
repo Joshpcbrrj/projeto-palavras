@@ -1,6 +1,6 @@
 # Decisão pendente 04 — "Lição" → "Conteúdo" no PDF, no EPUB e na recuperação
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: análise da fila sob a Decisão 80 (a). Conflito entre a decisão e a regra dos formatos do `CLAUDE.md`.
 
@@ -14,7 +14,7 @@ A regra dos formatos do `CLAUDE.md` diz: "mudança incompatível exige nova vers
 
 ## Quadro
 
-- **Estado:** aberta.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta.
 - **Evidência:** Decisão 80 (a); demo `fluxo-por-conteudo-demo.png` (item 4, "O conteúdo no livro"); regra dos formatos do `CLAUDE.md`; os arquivos de recuperação citados acima; cerca de 155 textos com "Lição" ou "lições" no catálogo `js/i18n/en-US.js` (e o mesmo em cada idioma).
 - **Alternativas e consequências:**
 
@@ -35,4 +35,6 @@ Etapa da Decisão 80, E16, E17 (os nomes "modo por lição" e "limite de liçõe
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra) e observações. -->
+Respondida em 17/12/2026. **Alternativa C:** interface e arquivos trocam juntos na etapa da Decisão 80, e a recuperação lê os rótulos novos e os antigos até o Prompt 47, como exceção aprovada à regra dos formatos, limitada aos rótulos da recuperação.
+
+Observação do dono: "preciso trocar o rótulo de 'lição N' para 'conteúdo N' pra ficar compatível com a mudança que fizemos de lição para conteúdo." A etiqueta do livro passa a ser "CONTEÚDO N" (e "Conteúdo N" no sumário, nos avisos e nos rótulos dos links), nos 8 idiomas.
