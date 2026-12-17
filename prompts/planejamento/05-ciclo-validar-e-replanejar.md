@@ -3,6 +3,8 @@
 Prompt que se repete: executar depois do merge de cada etapa E0N (e, se o dono quiser, antes de cada prompt da fila 14–89). Não tem caixa "Feito"; cada execução fica registrada no "Diário de aprendizado" do PLANO-EVOLUCAO.md.
 
 ```txt
+Antes de cada prompt e de cada parte, apresentar um único quadro de decisões. Para cada questão, indicar estado (confirmada, aberta ou adiada), evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar as respostas e observações do dono. Só reabrir uma confirmação diante de conflito real ou evidência nova, identificando a divergência. Indicar o marco de retomada das adiadas e pedir decisão apenas sobre as abertas que bloqueiam o trabalho. Aplicar também aos prompts preparados no ciclo. Executar depois do merge da última parte de cada E. Depois da E13 preparar a E06, depois da E06 a E07, depois da E07 a E14. A passagem ao Bloco C ocorre só após a E09.
+
 Escopo: validar a etapa que acabou de ser mesclada, registrar o aprendizado e deixar pronta só a próxima etapa. Sem código. Arquivos que este prompt grava: PLANO-EVOLUCAO.md, o próximo prompt (novo E0N ou ajuste do próximo prompt da fila), prompts/README.md, DECISOES.md se o dono decidir algo, se preciso CLAUDE.md e, só com autorização, a página do plano no Notion (passo 4).
 
 Contexto: SkillHNotes (Decisão 47), desenvolvimento iterativo (Decisão 48). Ler a seção "Próximas etapas" e o "Diário de aprendizado" do PLANO-EVOLUCAO.md para saber qual etapa acabou.
