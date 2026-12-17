@@ -267,15 +267,24 @@ test('a prévia PDF lenta mantém Salvar meu Caderno no lugar em 320 px', async 
   await page.locator('dialog [data-manage-notebook]').click();
   const save = page.locator('#manageWorkspace [data-download="json"]');
   await save.scrollIntoViewIfNeeded();
-  const top = await save.evaluate((el) => {
+  await save.evaluate((el) => {
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
-    return el.getBoundingClientRect().top;
   });
+  const height = () => page.locator('.manage__viewer').evaluate((el) => el.offsetHeight);
+  const initialHeight = await height();
+  const box = await save.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // O próprio botão tem transform em :active. Medir o contêiner.
+  const top = await save.evaluate((el) => el.parentElement.getBoundingClientRect().top);
   gate.resolve();
   await expect(page.locator('#manageCanvas[width]')).toBeAttached();
   await expect
-    .poll(async () => Math.abs((await save.evaluate((el) => el.getBoundingClientRect().top)) - top))
+    .poll(async () =>
+      Math.abs((await save.evaluate((el) => el.parentElement.getBoundingClientRect().top)) - top)
+    )
     .toBeLessThanOrEqual(1);
-  const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
+  expect(Math.abs((await height()) - initialHeight)).toBeLessThanOrEqual(1);
+  const saved = await download(page, () => page.mouse.up());
   expect(JSON.parse(saved.bytes.toString()).id).toBe(JSON.parse(json.bytes.toString()).id);
 });

@@ -160,11 +160,18 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     }
   }
 
+  // A primeira página é a capa. Reservar também a altura da legenda e da navegação
+  // evita deslocar os controles enquanto a pessoa pressiona Salvar.
+  pagePanelHtml() {
+    return this.preview
+      ? super.pagePanelHtml()
+      : html`<p class="field__help manage__caption" inert>${this.T.semLicao}</p>`;
+  }
+
   navHtml() {
     const T = this.T;
-    if (!this.preview) return '';
-    const { total } = this.preview;
-    return html`<div class="actions manage__pages">
+    const total = this.preview?.total ?? 1;
+    return html`<div class="actions manage__pages" ${this.preview ? '' : html`inert`}>
       <button
         type="button"
         class="btn btn--ghost btn--small"
@@ -178,7 +185,7 @@ export class ManagePdfScreen extends ManageNotebookScreen {
         <input
           class="input"
           type="number"
-          id="managePageNumber"
+          ${this.preview ? html`id="managePageNumber"` : ''}
           min="1"
           max="${total}"
           value="${this.page}"

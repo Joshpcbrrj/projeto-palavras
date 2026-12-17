@@ -1938,7 +1938,13 @@ button.menu__review {
   padding: 0.5rem;
 }
 
+.manage__pages[inert],
+.manage__caption[inert] {
+  visibility: hidden;
+}
+
 .manage__canvas {
+  aspect-ratio: 210 / 297;
   display: block;
   width: 100%;
   height: auto;

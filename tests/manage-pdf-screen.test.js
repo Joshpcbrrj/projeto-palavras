@@ -371,7 +371,8 @@ describe('visualizador', () => {
     await vi.waitFor(() => expect(status()).toBe(T.falhou));
     expect(mocks.toast.erro).toHaveBeenCalledWith(T.falhou);
     expect($('#managePageNumber')).toBeNull();
-    expect(text('#managePagePanel')).toBe('');
+    expect($('#managePagePanel [inert]')).not.toBeNull();
+    expect($('#manageNav [inert]')).not.toBeNull();
 
     action('down', notebook.sessoes[0].id).click();
     expect(changes()).toEqual(['Lição 1 movida para a posição 2']);
