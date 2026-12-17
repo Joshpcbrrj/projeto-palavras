@@ -6,7 +6,7 @@
 Escopo: ampliar o Markdown (Decisão 66) e levá-lo, além das notas gerais, ao corpo dos conteúdos de Documentação, Diário e Conteúdo livre (o modo `markdown`, Decisão 81f) e à Nota de cada conteúdo (Decisão 81d), com riscado, destaque, código em linha e em bloco, citações, tabelas, listas aninhadas, linha horizontal, notas de rodapé e títulos até o nível 6; a barra de formatação completa, o menu de atalhos no topo e os comandos com "/" (como no Notion, Decisão 80e), os atalhos de teclado e a rolagem da prévia acompanhando o editor; os editores Documentação e Diário (no estilo do Joplin); o desenho de cada elemento no app, no PDF e no EPUB; a recuperação. Fica para depois: imagens e anexos (Decisão 61b), fórmulas em LaTeX (Decisão 60), links externos clicáveis e links a partir das lições (não decididos), blocos e páginas dentro de páginas (horizonte, Decisão 49d); os blocos de música (Prompt 11); a barra no estilo dos editores de texto do Conteúdo livre (Prompt 13). O HTML escrito na nota continua aparecendo como texto.
 
 Contexto: Projeto SkillHNotes, Prompt 10 (a antiga etapa E05 da série E, Decisão 48). Decisão 66 (editor completo), Decisões 57 e 65 (notas e notas como páginas), princípio 10 do PLANO-EVOLUCAO.md (renderizador próprio, sem biblioteca sem necessidade), regra do HTML seguro (`html` de js/core/dom.js), Decisões 80 (e) e 81 (d) e (f). Decisão 13 e regra do CLAUDE.md: nas notas gerais, o Markdown fica no campo `markdown` que já existe (elemento novo não muda o formato); no corpo dos conteúdos, o modo `markdown` é um modo novo (campo opcional da v1). A etapa base (Prompt 3) criou os tipos Documentação, Diário e Conteúdo livre com o corpo em texto simples e a Nota com o Markdown simples. Ler o que a E02 e o Prompt 3 registraram no "Diário de aprendizado" do PLANO-EVOLUCAO.md, principalmente o tempo de geração do PDF e o desenho do Markdown nele.
-Origem: pedido do dono do projeto durante a E02 (11/12/2026): as mesmas opções do Joplin e a visualização ao lado da edição. E na Decisão 80 (e) (17/12/2026): Documentação no estilo do Joplin, com um menu no topo para criar os elementos por atalho e comandos com "/" como no Notion; Diário no mesmo estilo.
+Origem: pedido do dono do projeto durante a E02 (11/12/2026): as mesmas opções do Joplin e a visualização ao lado da edição. E na Decisão 80 (e) (17/12/2026): Documentação no estilo do Joplin, com um menu no topo para criar os elementos por atalho e comandos com "/" como no Notion; Diário no mesmo estilo. E em 17/12/2026, ao revisar este prompt: os atalhos com "/" para facilitar a edição (item 4.2).
 
 Tarefa: Dar às notas, à Nota e aos conteúdos de texto as opções de formatação do Joplin que fazem sentido no app, iguais no app, no PDF e no EPUB.
 
@@ -25,10 +25,29 @@ Tarefa: Dar às notas, à Nota e aos conteúdos de texto as opções de formata�
 - `toMarkdown` faz a ida e volta de cada elemento.
 
 ## 4. Editor no app
-- Barra completa, com os elementos novos, sem a pessoa precisar saber a sintaxe. Atalhos de teclado (negrito, itálico, link, título), listados na ajuda do painel.
+Objetivo (pedido do dono, 17/12/2026): a pessoa formata sem saber a sintaxe do Markdown, pela barra, pelo teclado ou pelo "/", como no Notion, e quem já sabe digita a sintaxe direto. As três formas inserem o mesmo texto Markdown; a lógica (o que cada comando insere, o filtro da lista, a continuação de listas) fica em js/study/ ou js/core/, pura e testável sem DOM, e a tela só liga os eventos.
+
+### 4.1 Barra, menu do topo e atalhos de teclado
+- Barra completa, com os elementos novos, e menu no topo para criar cada elemento (Decisão 80e). Cada botão com rótulo, dica com o atalho, alcançável pelo teclado.
+- Atalhos de teclado comparados com os do Joplin no levantamento (pelo menos negrito, itálico, link, código em linha e título), listados na ajuda do painel, sem roubar atalhos do navegador ou do leitor de tela que a pessoa espera (Ctrl+F, Ctrl+P, Ctrl+T, Ctrl+W, Ctrl+L).
+- Com texto selecionado, o comando envolve a seleção (`**texto**`); repetido, desfaz. Sem seleção, insere os marcadores com o cursor no meio.
+- Toda inserção, pela barra, pelo atalho ou pelo "/", entra no Desfazer do navegador: Ctrl+Z volta um passo e não apaga a nota. Trocar o `value` do campo direto quebra o Desfazer; escolher no levantamento o meio que o preserva nos três navegadores e testar.
+
+### 4.2 Comandos com "/" (como no Notion)
+- **Quando abre:** "/" digitado no início da linha ou depois de um espaço. Não abre no meio de uma palavra nem em datas, frações e endereços (`17/12`, `1/2`, `https://`), nem dentro de um bloco de código.
+- **Lista:** os elementos da seção 3 (Título 1 a 6, lista, lista numerada, citação, código em bloco, tabela, linha horizontal, nota de rodapé, destaque, riscado, link interno da E02), cada um com o nome no idioma da interface e uma prévia curta da sintaxe. O filtro pega o que vem depois do "/", sem diferenciar maiúsculas e acentos, e aceita também o nome em português e o símbolo (`/h2`, `/tabela`, `/>`).
+- **Teclado:** ↑ e ↓ andam pela lista, Enter ou Tab escolhem, Esc fecha e deixa o "/" como texto, e espaço sem resultado fecha. Ao escolher, o "/comando" digitado é trocado pela sintaxe, com o cursor no lugar de escrever (na tabela, na primeira célula).
+- **Leitor de tela:** padrão de combobox do WAI-ARIA (`aria-expanded`, `aria-controls`, `aria-activedescendant`, lista com `role="listbox"`), com a quantidade de resultados anunciada; o foco continua no campo de texto.
+- **Digitação composta e celular:** nada abre ou troca enquanto uma composição está aberta (`isComposing`, no japonês, no chinês, no coreano e nos acentos por tecla morta), e no celular o menu funciona pelo evento de entrada, porque o teclado virtual do Android costuma não informar a tecla. A lista cabe na tela de 320 px, acima do teclado virtual.
+
+### 4.3 Ajudas na digitação (dentro do Markdown, sem modo novo)
+- Enter num item de lista continua a lista (com o número seguinte na numerada); Enter num item vazio encerra a lista.
+- Tab e Shift+Tab recuam e avançam o item de lista (listas aninhadas). Fora de lista, Tab sai do campo, como em qualquer campo, para não prender o foco; a ajuda do painel explica isso.
+- Nada muda o texto sem a pessoa pedir: digitar `# ` ou `- ` continua sendo texto Markdown comum, e a prévia mostra o resultado (o editor é de texto com prévia, como o Joplin, não um editor visual).
+
+### 4.4 Prévia, estilos e acessibilidade
 - Prévia ao lado do editor em tela larga, com a rolagem acompanhando; no celular, alternando entre editar e ver (como na E02).
 - Estilos com os tokens de css/settings/tokens.css (tema escuro), letra de largura fixa no código, acessível pelo teclado e com rótulos.
-- Menu no topo para criar cada elemento por atalho e comandos com "/" no início da linha (Decisão 80e), com a lista filtrada pelo que a pessoa digita, pelo teclado e pelo leitor de tela.
 
 ## 4b. Corpo dos conteúdos e Nota (Decisões 81d e 81f)
 - **Decidido:** o corpo dos conteúdos de Documentação, Diário e Conteúdo livre passa ao modo `markdown`, com o mesmo editor; os conteúdos escritos antes, em texto simples, continuam com o mesmo texto e ganham a formatação. A Nota de cada conteúdo usa o mesmo editor.
@@ -48,16 +67,20 @@ Barra, atalhos, ajuda e as entradas de `PERDAS`, com o teste de paridade.
 ## 8. Testes (os dois lados de cada condição)
 - Markdown: cada elemento, combinações, aninhamento, texto que parece Markdown mas não é, HTML e `<script>` como texto, ida e volta.
 - App: barra, atalhos, prévia ao lado e alternada no celular (teste de ponta a ponta com o axe).
+- Comandos com "/" (unitários na lógica pura e de ponta a ponta): abre no início da linha e depois de espaço; não abre em `17/12`, `1/2`, `https://` nem dentro de código; filtro com e sem acento e pelo símbolo; ↑, ↓, Enter, Tab e Esc; troca do "/comando" pela sintaxe com o cursor no lugar; nada durante a composição; Ctrl+Z depois de cada inserção; continuação e fim de lista; Tab dentro e fora de lista. No WebKit, `--repeat-each=5` do arquivo novo.
 - PDF e EPUB: cada elemento, escrita não latina, EPUBCheck sem erros; recuperação com e sem perda.
 - Textos nos 8 idiomas. A cobertura não cai.
 
 ## 9. Critérios de aceitação
 - Uma nota da E02 e um conteúdo de Documentação escrito no Prompt 3 aparecem com o mesmo texto antes e depois.
 - Uma nota, uma Nota e um conteúdo de Documentação com tabela, código, citação, lista aninhada e riscado aparecem iguais no app, no PDF e no EPUB.
+- Cada elemento da seção 3 pode ser criado sem digitar a sintaxe, pela barra e pelo "/", só com o teclado e com o leitor de tela; Ctrl+Z desfaz cada inserção.
 
 ## 10. Parar e perguntar
 - Biblioteca de Markdown ou de realce de código pela CDN.
 - Imagens, anexos, fórmulas ou links externos clicáveis.
+- Elemento do Joplin que não está na seção 3 (por exemplo, a lista de tarefas `- [ ]`, que o "/" do Notion também oferece): trazer ao plano com a recomendação, porque muda o que o PDF, o EPUB e a recuperação desenham.
+- Editor visual (o texto formatado no próprio campo, sem a sintaxe à vista), como o editor de texto rico do Joplin: fica fora deste prompt.
 - Ideias novas vão para o relatório.
 
 ## 11. Documentação

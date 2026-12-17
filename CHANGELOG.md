@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Prompt 10 (editor Markdown completo): os comandos com "/" como no Notion passam a ter regras próprias (quando abrem, filtro, teclado, leitor de tela, digitação composta e celular), além do Desfazer preservado, da continuação de listas e dos testes de cada caso. O Prompt 3 (1/2) leva essa revisão no PR dele.
+
 ## [3.42.4] - 2026-12-17
 
 ### Corrigido
