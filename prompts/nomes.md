@@ -1,15 +1,15 @@
 # Nomes do código: antigo → novo
 
-Tabela preenchida pelo Prompt 16 (identificadores em inglês, Decisão 34). Os prompts foram escritos com os nomes antigos: quem executa um prompt depois do 16 usa esta tabela (contrato de execução, item 3). As tabelas estão em ordem alfabética do nome antigo.
+Tabela preenchida pelo Prompt 16 (feito) (identificadores em inglês, Decisão 34). Os prompts foram escritos com os nomes antigos: quem executa um prompt depois do Prompt 16 (feito) usa esta tabela (contrato de execução, item 3). As tabelas estão em ordem alfabética do nome antigo.
 
-O que não mudou: os campos dos formatos (JSON do Caderno e do progresso, marcador do PDF e do EPUB), as chaves de tradução (o texto em português), os textos da interface, as variáveis de CSS (`--superficie`, `--texto`, `--primaria`), os nomes de evento, as classes do PDF e do EPUB e os valores guardados nos arquivos. O campo `sessoes` e os arquivos `sessao-N.xhtml` ficam até o Prompt 46.
+O que não mudou: os campos dos formatos (JSON do Caderno e do progresso, marcador do PDF e do EPUB), as chaves de tradução (o texto em português), os textos da interface, as variáveis de CSS (`--superficie`, `--texto`, `--primaria`), os nomes de evento, as classes do PDF e do EPUB e os valores guardados nos arquivos. O campo `sessoes` e os arquivos `sessao-N.xhtml` ficam até o Prompt 32.
 
 ## Glossário
 
 | Português                            | Inglês                              | Observação                                                 |
 | ------------------------------------ | ----------------------------------- | ---------------------------------------------------------- |
 | Caderno                              | notebook                            |                                                            |
-| Lição / sessão (do Caderno)          | lesson                              | o campo `sessoes` e `sessao-N.xhtml` ficam até o Prompt 46 |
+| Lição / sessão (do Caderno)          | lesson                              | o campo `sessoes` e `sessao-N.xhtml` ficam até o Prompt 32 |
 | sessão (tempo de estudo)             | session                             | `StudySession` já está em inglês                           |
 | revisão / revisar                    | review                              |                                                            |
 | Entendi / Revisar (itens)            | understood / needsReview            | texto da interface não muda                                |

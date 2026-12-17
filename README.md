@@ -164,7 +164,7 @@ A tradução para português usa a API de tradução nativa do navegador, quando
 
 ### Navegadores atendidos
 
-O app funciona no Chrome, no Edge, no Firefox e no Safari, no computador e no celular. O piso de cada parte, medido pelos recursos que cada uma usa (Prompt 23):
+O app funciona no Chrome, no Edge, no Firefox e no Safari, no computador e no celular. O piso de cada parte, medido pelos recursos que cada uma usa (Prompt 23, feito):
 
 | Parte                                                | Chrome e Edge | Firefox | Safari (macOS e iOS) |
 | ---------------------------------------------------- | ------------- | ------- | -------------------- |

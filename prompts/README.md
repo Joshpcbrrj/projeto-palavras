@@ -1,15 +1,15 @@
 # Prompts do SkillHNotes
 
-Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; vale a posição na lista "Ordem". Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48): cada um é uma etapa pequena da nova visão, escrita pelo planejamento 04 ou por um ciclo 05, e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Eles não têm número da fila: a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (numerados e da série E) ficam em [feitos/](feitos/), como foram executados: o PR de cada prompt marca a caixa "Feito" e move o arquivo para lá (contrato, item 8).
+Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; vale a posição na lista "Ordem". Os prompts que ainda vão ser executados ficam em [abertos/](abertos/), com o número da posição na fila (`abertos/01-nome.md`; no texto, "Prompt 1"), desde a renumeração da Decisão 81 (m). As antigas etapas da série E (Decisão 48) são os Prompts 1 a 13 do Bloco B: cada uma é uma etapa pequena da nova visão e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Os prompts já executados ficam em [feitos/](feitos/), com o nome e o número de quando foram executados (numerados e da série E): o PR de cada prompt marca a caixa "Feito" e move o arquivo de `abertos/` para `feitos/` (contrato, item 8). Como os números novos repetem números antigos, um prompt feito é citado com "(feito)" (por exemplo, "o Prompt 16 (feito)"); os ids E (E13) não se repetem. A tabela "número antigo → número novo" está no fim deste arquivo.
 
 ## Como executar, passo a passo
 
 Para uma revisão sem implementar a fila, use o [roteiro de auditoria de continuidade](planejamento/auditoria/README.md). O roteiro tem critérios próprios de leitura e encerramento. Os passos de implementação abaixo se aplicam à fila de entregas.
 
 1. Atualizar a `main` local (`git checkout main` e `git pull`) e conferir que `npm run check` passa.
-2. Abrir o Claude Code na raiz do repositório e pedir: `Execute o prompt prompts/NN-nome.md`.
+2. Abrir o Claude Code na raiz do repositório e pedir: `Execute o prompt prompts/abertos/NN-nome.md`.
 3. A IA lê este README (contrato abaixo), o `CLAUDE.md` e o prompt, faz o levantamento e apresenta um plano. Aprovar ou ajustar.
-4. A IA implementa, roda `npm run check`, marca `- [x] Feito` no próprio arquivo do prompt, move o arquivo para [feitos/](feitos/) (com o link da lista "Ordem" e as outras referências atualizadas) e abre o PR (com sua autorização para o push).
+4. A IA implementa, roda `npm run check`, marca `- [x] Feito` no próprio arquivo do prompt, move o arquivo de [abertos/](abertos/) para [feitos/](feitos/) (com o link da lista "Ordem" e as outras referências atualizadas) e abre o PR (com sua autorização para o push).
 5. Revisar o PR, esperar a CI e mesclar. Depois, marcar a caixa do prompt na lista de conferência do Notion.
 6. Seguir a ordem da lista, incluindo partes e ciclos. Não pular prompts.
 
@@ -25,22 +25,22 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 
 1. **Ler antes:** `CLAUDE.md`, a fase do plano citada e os arquivos do "Levantamento". O DECISOES.md é lido em duas fases: primeiro o índice "Decisões em vigor, por tema"; depois, por inteiro, só as decisões que o prompt cita e as que o índice aponta para o assunto dele (Decisão 78).
 2. **Pré-condições:** o prompt anterior está com "Feito" marcado e mesclado na `main`, e `npm run check` passa. Se algo falhar, parar e relatar.
-3. **Nomes que mudaram:** desde o Prompt 16, os identificadores estão em inglês ([nomes.md](nomes.md)); depois do Prompt 46, os campos dos formatos também. Os prompts escritos antes disso continuam com os nomes antigos até serem revisados: o prompt que for escrito ou ajustado (num ciclo 05 ou na revisão antes de executar) passa a usar os nomes atuais, sem PR só para isso. Se o prompt citar um nome que não existe mais, usar o equivalente atual e registrar no relatório; sem equivalente claro, perguntar. **Ajustes:** um prompt com blocos "Ajuste…" no topo é reescrito antes de executar, no ciclo 05 que o prepara ou no plano do próprio prompt, com aprovação: os ajustes entram no corpo e os blocos saem, para o prompt não dizer duas coisas diferentes (Decisão 78).
+3. **Nomes que mudaram:** desde o Prompt 16, os identificadores estão em inglês ([nomes.md](nomes.md)); depois do Prompt 32, os campos dos formatos também. Os prompts escritos antes disso continuam com os nomes antigos até serem revisados: o prompt que for escrito ou ajustado (num ciclo 05 ou na revisão antes de executar) passa a usar os nomes atuais, sem PR só para isso. Se o prompt citar um nome que não existe mais, usar o equivalente atual e registrar no relatório; sem equivalente claro, perguntar. **Ajustes:** um prompt com blocos "Ajuste…" no topo é reescrito antes de executar, no ciclo 05 que o prepara ou no plano do próprio prompt, com aprovação: os ajustes entram no corpo e os blocos saem, para o prompt não dizer duas coisas diferentes (Decisão 78).
 4. **Plano antes de editar:** plano curto (arquivos, riscos, testes, versão) e aguardar aprovação. "Aguardar aprovação" e "decidir com o dono do projeto" são paradas obrigatórias.
-5. **Escopo:** fazer só o que o prompt pede. Nada de uma rodada antes de a anterior fechar (extensões a partir do 56, aprendizagem a partir do 64; exceção: o Prompt 65, no Bloco D). Melhorias fora do escopo vão para o relatório.
-6. **Regras de todo PR** (`CLAUDE.md`): branch nova a partir da `main` (exceção: 46 e 47, contra `release/4.0.0`); versão nova em `package.json`, `package-lock.json`, `js/config.js` e `sw.js`, com entrada no CHANGELOG, quando o PR muda um arquivo publicado do app (PR só de documentação escreve na seção "Não lançado", Decisão 62); arquivos novos de `js/` e `css/` em `APP_FILES`; textos novos nos 8 idiomas, com teste; PDF e EPUB juntos; CSP atualizada quando mudar CDN, API ou script; documentação técnica e formato atualizados; nada de telemetria nem de dados guardados no site; a promessa de uso sem rede só a partir do Prompt 54 (Decisão 54).
-7. **Testes:** os dois lados de cada condição; a cobertura não cai; fluxo novo de tela ganha teste de ponta a ponta a partir do Prompt 18. Defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
-8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada e o arquivo foi movido para `prompts/feitos/` no mesmo PR, com os links que apontavam para ele (lista "Ordem", `DECISOES.md`, planejamento e outros prompts) atualizados; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
+5. **Escopo:** fazer só o que o prompt pede. Nada de uma rodada antes de a anterior fechar (extensões a partir do 42, aprendizagem a partir do 50; exceção: o Prompt 31, no Bloco D). Melhorias fora do escopo vão para o relatório.
+6. **Regras de todo PR** (`CLAUDE.md`): branch nova a partir da `main` (exceção: 32 e 33, contra `release/4.0.0`); versão nova em `package.json`, `package-lock.json`, `js/config.js` e `sw.js`, com entrada no CHANGELOG, quando o PR muda um arquivo publicado do app (PR só de documentação escreve na seção "Não lançado", Decisão 62); arquivos novos de `js/` e `css/` em `APP_FILES`; textos novos nos 8 idiomas, com teste; PDF e EPUB juntos; CSP atualizada quando mudar CDN, API ou script; documentação técnica e formato atualizados; nada de telemetria nem de dados guardados no site; a promessa de uso sem rede só a partir do Prompt 40 (Decisão 54).
+7. **Testes:** os dois lados de cada condição; a cobertura não cai; fluxo novo de tela ganha teste de ponta a ponta a partir do Prompt 18 (feito). Defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
+8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada e o arquivo foi movido de `prompts/abertos/` para `prompts/feitos/` no mesmo PR, com os links que apontavam para ele (lista "Ordem", `DECISOES.md`, planejamento e outros prompts) atualizados; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números), pendências, decisões, riscos e o que o próximo prompt precisa saber.
 10. **Continuidade:** siga a regra de encerramento em `CLAUDE.md` e `AGENTS.md`. Indique o próximo prompt e termine com o comando pronto para copiar, respeitando as pré-condições e a ordem da fila.
 
 ## Padrão das etapas E (Decisão 78)
 
-Vale para os prompts da série E escritos ou revistos a partir da E14. Cada um diz "Segue o padrão das etapas E" e escreve só o que for diferente ou a mais. Se o prompt e o padrão divergirem, vale o prompt, e a divergência vai para o relatório.
+Vale para os Prompts 1 a 13 do Bloco B (as antigas etapas E, escritas ou revistas a partir da E14) e para as etapas que os ciclos 05 escreverem. Cada um diz "Segue o padrão das etapas E" e escreve só o que for diferente ou a mais. Se o prompt e o padrão divergirem, vale o prompt, e a divergência vai para o relatório.
 
 1. **Pré-condições:** a etapa anterior da fila e o ciclo 05 dela estão mesclados na `main` e `npm run check` passa. Entre partes de uma mesma etapa, exigir o merge da parte anterior e reservar o ciclo 05 para depois do merge da última parte. Mudança de tela começa por uma demo em imagem aprovada pelo dono do projeto (Decisão 74). Se o plano passar do tamanho de um PR revisável, parar e propor a divisão; quando o prompt já traz a divisão, cada parte é um PR com a própria versão.
-2. **Levantamento:** ler a descrição do PR da etapa anterior (`gh pr list --state merged` para achar o número, `gh pr view <número>`) e o "Diário de aprendizado" do PLANO-EVOLUCAO.md. Regra 68(d): a lógica num módulo puro de `js/study/`, a tela em `js/screens/` e as partes em `js/ui/`, preservando os contratos dos arquivos que a E07 divide (`js/ui/openNotebooks.js`, `js/screens/ManageNotebookScreen.js`). Usar superpowers:test-driven-development. Nada de /cartographer:audit.
-3. **Estilo e acessibilidade:** tokens de `css/base.css` (claro e escuro), nada que dependa só da cor, teclado em tudo, foco visível e de volta para quem abriu, diálogos por `openDialog`. O visual definitivo é do Prompt 43.
+2. **Levantamento:** ler a descrição do PR da etapa anterior (`gh pr list --state merged` para achar o número, `gh pr view <número>`) e o "Diário de aprendizado" do PLANO-EVOLUCAO.md. Regra 68(d): a lógica num módulo puro de `js/study/`, a tela em `js/screens/` e as partes em `js/ui/`, preservando os contratos dos arquivos que o Prompt 2 (a antiga E07) divide (`js/ui/openNotebooks.js`, `js/screens/ManageNotebookScreen.js`). Usar superpowers:test-driven-development. Nada de /cartographer:audit.
+3. **Estilo e acessibilidade:** tokens de `css/base.css` (claro e escuro), nada que dependa só da cor, teclado em tudo, foco visível e de volta para quem abriu, diálogos por `openDialog`. O visual definitivo é do Prompt 28.
 4. **Textos:** nos 8 idiomas, com o teste de paridade; os que saem e não são usados em outro lugar saem também dos catálogos de `js/i18n/`.
 5. **Testes:** os dois lados de cada condição; ponta a ponta com o axe, no computador e no celular, para cada fluxo de tela novo ou mudado; a cobertura não cai.
 6. **Parar e perguntar:** os itens "Analisar e propor no plano"; qualquer campo novo no Caderno, no progresso ou nos arquivos exportados (regra dos formatos do `CLAUDE.md`); qualquer coisa guardada no navegador. Ideias novas vão para o relatório.
@@ -51,7 +51,7 @@ Vale para os prompts da série E escritos ou revistos a partir da E14. Cada um d
 
 ## Ordem
 
-**Antes de tudo: as decisões pendentes da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). As nove foram respondidas em 17/12/2026 e viraram a Decisão 81: o Bloco B foi reescrito sob o layout da Decisão 80, os Blocos C a G ganharam um ajuste curto no topo dos prompts afetados (a reescrita completa vem no ciclo 05 antes de cada bloco), e os Prompts 32, 33, 87 e a E20 foram encerrados (em [feitos/](feitos/)). A renumeração em sequência direta (1, 2, 3…), com a pasta `prompts/abertos/` e a tabela "número antigo → número novo" aqui, sai no PR seguinte. Nos prompts ainda não reescritos, "lição" na parte que a pessoa vê se lê "conteúdo" depois da etapa base (Decisão 81j).
+**Antes de tudo: as decisões pendentes da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). As nove foram respondidas em 17/12/2026 e viraram a Decisão 81: o Bloco B foi reescrito sob o layout da Decisão 80, os Blocos C a G ganharam um ajuste curto no topo dos prompts afetados (a reescrita completa vem no ciclo 05 antes de cada bloco), e os Prompts 32, 33, 87 e a E20 foram encerrados (em [feitos/](feitos/)). A renumeração em sequência direta (1, 2, 3…), com a pasta `prompts/abertos/`, foi feita no PR seguinte (Decisão 81m), com a tabela "número antigo → número novo" no fim deste arquivo. Nos prompts ainda não reescritos, "lição" na parte que a pessoa vê se lê "conteúdo" depois da etapa base (Decisão 81j).
 
 - [x] [01 — Formato do conteúdo avulso para todos os tipos](decisoes/01-formato-do-conteudo-avulso.md)
 - [x] [02 — Cartões de tipos que ainda não existem por inteiro](decisoes/02-cartoes-de-tipos-ainda-incompletos.md)
@@ -63,13 +63,13 @@ Vale para os prompts da série E escritos ou revistos a partir da E14. Cada um d
 - [x] [08 — O Prompt 76 e o conteúdo avulso](decisoes/08-prompt-76-e-o-conteudo-avulso.md)
 - [x] [09 — Quando reescrever os Prompts 34 a 36](decisoes/09-reescrita-dos-prompts-34-a-36.md)
 
-**Também antes:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (01 a 04 feitos; o ciclo 05 vem depois de cada etapa E). As próximas etapas e o horizonte estão no [PLANO-EVOLUCAO.md](../PLANO-EVOLUCAO.md).
+**Também antes:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (01 a 04 feitos; o ciclo 05 vem depois de cada etapa do Bloco B e antes de cada bloco seguinte). As próximas etapas e o horizonte estão no [PLANO-EVOLUCAO.md](../PLANO-EVOLUCAO.md).
 
-A ordem é a posição na lista, em blocos (Decisão 49); os números são mantidos para a rastreabilidade. O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md).
+A ordem é a posição na lista, em blocos (Decisão 49). O número de cada prompt aberto é a posição dele na fila; os feitos mantêm o número de quando foram executados. O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md).
 
 ### Bloco A: base técnica
 
-O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para depois do 16, se o dono do projeto decidir; até lá, fica no Bloco G.
+O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antigo 66) pode subir para depois do 16 (feito), se o dono do projeto decidir; até lá, fica no Bloco G.
 
 - [x] [15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3](feitos/15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md)
 - [x] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](feitos/15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
@@ -98,99 +98,183 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para
 - [x] [E11 — Criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita](feitos/E11-criar-caderno-na-tela-inicial.md) (Decisão 71)
 - [x] [E12 — "Editar Caderno": tipo restrito, "Tornar Misto" e "Desfazer"](feitos/E12-editar-caderno-tipo-restrito-e-misto.md) (Decisão 73)
 - [x] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](feitos/E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
-- [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67, após o merge do ciclo 05 da E13)
-- [ ] [E07 — Telas em JS divididas por responsabilidade](E07-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
-- [ ] [E21 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](E21-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; em duas partes, com a E20 dentro)
-- [ ] [E14 — Calendário de revisões: o que revisar hoje e nos próximos dias](E14-calendario-de-revisoes.md) (Decisão 74b)
-- [ ] [E15 — Visualizador de arquivos: abrir, ver e usar o trecho](E15-visualizador-de-arquivos.md) (Decisão 74f; substitui os Prompts 32 e 33)
-- [ ] [E16 — Subtelas da tela inicial: cada caminho com a mesma organização](E16-subtelas-da-tela-inicial.md) (Decisão 74c)
-- [ ] [E17 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](E17-modo-de-revisao-por-licao-e-limite-de-licoes.md) (Decisões 75 e 81g; em duas partes)
-- [ ] [E18 — Leitura de livros com narração, destaques e o conteúdo Destaque](E18-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
-- [ ] [E19 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques](E19-quadrinhos-e-mangas-cbz.md) (Decisão 76d; em duas partes, Decisão 78)
-- [ ] [E05 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](E05-editor-markdown-completo.md) (Decisões 66 e 81f)
-- [ ] [E08 — Blocos de música no editor: tablaturas e partituras](E08-blocos-de-musica-no-editor.md) (Decisão 69c)
-- [ ] [E09 — Campos personalizados do Caderno](E09-campos-personalizados-do-caderno.md) (Decisão 69d)
-- [ ] [E04 — Conteúdo livre: editor de texto e regras customizáveis](E04-notas-como-paginas-do-caderno.md) (Decisões 65 e 81e)
+- [ ] [1 — CSS dividido por área](abertos/01-css-dividido-por-area.md) (Decisão 67, após o merge do ciclo 05 da E13)
+- [ ] [2 — Telas em JS divididas por responsabilidade](abertos/02-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
+- [ ] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](abertos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; em duas partes, com a E20 dentro)
+- [ ] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias](abertos/04-calendario-de-revisoes.md) (Decisão 74b)
+- [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisão 74f; substitui os antigos Prompts 32 e 33)
+- [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c)
+- [ ] [7 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](abertos/07-etiquetas-revisao-e-limite-por-conteudo.md) (Decisões 75 e 81g; em duas partes)
+- [ ] [8 — Leitura de livros com narração, destaques e o conteúdo Destaque](abertos/08-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
+- [ ] [9 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques](abertos/09-quadrinhos-e-mangas-cbz.md) (Decisão 76d; em duas partes, Decisão 78)
+- [ ] [10 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](abertos/10-editor-markdown-completo.md) (Decisões 66 e 81f)
+- [ ] [11 — Blocos de música no editor: tablaturas e partituras](abertos/11-blocos-de-musica-no-editor.md) (Decisão 69c)
+- [ ] [12 — Campos personalizados do Caderno](abertos/12-campos-personalizados-do-caderno.md) (Decisão 69d)
+- [ ] [13 — Conteúdo livre: editor de texto e regras customizáveis](abertos/13-conteudo-livre.md) (Decisões 65 e 81e)
 
-A Decisão 79 antecipa E06 e E07 antes da E14, e a Decisão 81 (k) põe a etapa base da Decisão 80 (E21) logo depois da E07 e a E04 (Conteúdo livre) no fim. Executar o ciclo 05 após o merge de cada etapa E completa, inclusive E13, E06 e E07. Em E21, E17, E18 e E19, concluir as duas partes antes do ciclo correspondente. A E04 encerra o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada à E21 (Decisão 81l).
+A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) no fim. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 7, 8 e 9, concluir as duas partes antes do ciclo correspondente. O Prompt 13 encerra o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
 
 ### Bloco C: idiomas e materiais
 
-Os Prompts 34 a 36 foram revistos no ciclo 05 da E03 ([análise](planejamento/saidas/05-ciclo-e03-materiais-com-origem.md)) e são reorganizados no ciclo 05 antes deste bloco (Decisões 72 e 81j); até lá, valem com o ajuste da Decisão 81 no topo. Os Prompts [32](feitos/32-escolher-o-trecho-de-arquivos-externos-txt.md) e [33](feitos/33-escolher-o-trecho-de-arquivos-externos-epub.md) foram encerrados, substituídos pela E15 (Decisão 81l).
+Os Prompts 19 a 21 (os antigos 34 a 36) foram revistos no ciclo 05 da E03 ([análise](planejamento/saidas/05-ciclo-e03-materiais-com-origem.md)) e são reorganizados no ciclo 05 antes deste bloco (Decisões 72 e 81j); até lá, valem com o ajuste da Decisão 81 no topo. Os antigos Prompts [32](feitos/32-escolher-o-trecho-de-arquivos-externos-txt.md) e [33](feitos/33-escolher-o-trecho-de-arquivos-externos-epub.md) foram encerrados, substituídos pelo Prompt 5, a antiga E15 (Decisão 81l).
 
-- [ ] [27 — Dicionários de fonética (IPA) e consulta no navegador](27-dicionarios-de-fonetica-ipa-e-consulta-no.md)
-- [ ] [28 — Fonética no modo Palavras: opção, tela e formato](28-fonetica-no-modo-palavras-opcao-tela-e.md)
-- [ ] [29 — Fonética no PDF, no EPUB e no Caderno](29-fonetica-no-pdf-no-epub-e-no.md)
-- [ ] [30 — Escrita da interface em japonês: 漢字かな, ひらがな ou カタカナ](30-escrita-da-interface-em-japones-ou.md)
-- [ ] [31 — Rōmaji como entrada: ler com a voz japonesa e responder digitando](31-romaji-como-entrada-ler-e-digitar.md)
-- [ ] [34 — Materiais com origem (1/3): base comum, letras de música, poema e meu texto](34-materiais-com-origem-1-3-base-e-letras-de-musica.md)
-- [ ] [35 — Materiais com origem (2/3): livro, filme, série, vídeo e discurso](35-materiais-com-origem-2-3-livro-filme-serie-e-video.md)
-- [ ] [36 — Materiais com origem (3/3): tradução embaixo de cada linha, completar o texto, estrofes e anotações](36-materiais-com-origem-3-3-traducao-completar-e-estrofes.md)
-- [ ] [37 — Coreano: romanização na leitura, nas letras e na entrada](37-coreano-romanizacao-na-leitura-nas-letras-e-na-entrada.md)
-- [ ] [38 — Idiomas novos: grego, latim, turco, indonésio e malaio](38-idiomas-novos-grego-latim-turco-indonesio-e-malaio.md)
-- [ ] [39 — Camadas do texto: forma latina em cima, original e tradução embaixo](39-camadas-do-texto-forma-latina-original-e-traducao.md)
-- [ ] [40 — Textos sagrados com referências: Bíblia, Alcorão e outros livros](40-textos-sagrados-com-referencias.md)
-- [ ] [41 — Prova de conceito das vozes em outros idiomas (TTS)](41-prova-de-conceito-das-vozes-em-outros.md)
-- [ ] [42 — Vozes em outros idiomas: integrar o que foi aprovado ou encerrar](42-vozes-em-outros-idiomas-integrar-o-que.md)
+- [ ] [14 — Dicionários de fonética (IPA) e consulta no navegador](abertos/14-dicionarios-de-fonetica-ipa-e-consulta-no.md)
+- [ ] [15 — Fonética no modo Palavras: opção, tela e formato](abertos/15-fonetica-no-modo-palavras-opcao-tela-e.md)
+- [ ] [16 — Fonética no PDF, no EPUB e no Caderno](abertos/16-fonetica-no-pdf-no-epub-e-no.md)
+- [ ] [17 — Escrita da interface em japonês: 漢字かな, ひらがな ou カタカナ](abertos/17-escrita-da-interface-em-japones-ou.md)
+- [ ] [18 — Rōmaji como entrada: ler com a voz japonesa e responder digitando](abertos/18-romaji-como-entrada-ler-e-digitar.md)
+- [ ] [19 — Materiais com origem (1/3): base comum, letras de música, poema e meu texto](abertos/19-materiais-com-origem-1-3-base-e-letras-de-musica.md)
+- [ ] [20 — Materiais com origem (2/3): livro, filme, série, vídeo e discurso](abertos/20-materiais-com-origem-2-3-livro-filme-serie-e-video.md)
+- [ ] [21 — Materiais com origem (3/3): tradução embaixo de cada linha, completar o texto, estrofes e anotações](abertos/21-materiais-com-origem-3-3-traducao-completar-e-estrofes.md)
+- [ ] [22 — Coreano: romanização na leitura, nas letras e na entrada](abertos/22-coreano-romanizacao-na-leitura-nas-letras-e-na-entrada.md)
+- [ ] [23 — Idiomas novos: grego, latim, turco, indonésio e malaio](abertos/23-idiomas-novos-grego-latim-turco-indonesio-e-malaio.md)
+- [ ] [24 — Camadas do texto: forma latina em cima, original e tradução embaixo](abertos/24-camadas-do-texto-forma-latina-original-e-traducao.md)
+- [ ] [25 — Textos sagrados com referências: Bíblia, Alcorão e outros livros](abertos/25-textos-sagrados-com-referencias.md)
+- [ ] [26 — Prova de conceito das vozes em outros idiomas (TTS)](abertos/26-prova-de-conceito-das-vozes-em-outros.md)
+- [ ] [27 — Vozes em outros idiomas: integrar o que foi aprovado ou encerrar](abertos/27-vozes-em-outros-idiomas-integrar-o-que.md)
 
 ### Bloco D: lançamento 4.0.0 ("SkillHNotes 1.0")
 
-O Prompt 65 vem antes do 46 (Decisões 49 e 51).
+O Prompt 31 (o antigo 65) vem antes do 32 (o antigo 46) (Decisões 49 e 51).
 
-- [ ] [43 — Redesign de layout (UI/UX)](43-redesign-de-layout-ui-ux.md)
-- [ ] [44 — Revisão final de arquitetura e qualidade do código](44-revisao-final-de-arquitetura-e-qualidade-do.md)
-- [ ] [45 — Validação manual em aparelhos e leitores reais](45-validacao-manual-em-aparelhos-e-leitores-reais.md)
-- [ ] [65 — Contrato dos formatos: JSON Schema e arquivos de referência congelados](65-contrato-dos-formatos-json-schema-e-arquivos.md)
-- [ ] [46 — Rebrand para SkillHNotes e formato final (1/2 do lançamento 4.0.0)](46-rebrand-para-skillhnotes-e-formato-final.md)
-- [ ] [47 — Remover a leitura de formatos antigos (2/2 do lançamento 4.0.0)](47-remover-a-leitura-de-formatos-antigos.md)
+- [ ] [28 — Redesign de layout (UI/UX)](abertos/28-redesign-de-layout-ui-ux.md)
+- [ ] [29 — Revisão final de arquitetura e qualidade do código](abertos/29-revisao-final-de-arquitetura-e-qualidade-do.md)
+- [ ] [30 — Validação manual em aparelhos e leitores reais](abertos/30-validacao-manual-em-aparelhos-e-leitores-reais.md)
+- [ ] [31 — Contrato dos formatos: JSON Schema e arquivos de referência congelados](abertos/31-contrato-dos-formatos-json-schema-e-arquivos.md)
+- [ ] [32 — Rebrand para SkillHNotes e formato final (1/2 do lançamento 4.0.0)](abertos/32-rebrand-para-skillhnotes-e-formato-final.md)
+- [ ] [33 — Remover a leitura de formatos antigos (2/2 do lançamento 4.0.0)](abertos/33-remover-a-leitura-de-formatos-antigos.md)
 
 ### Bloco E: documentação, guia e instalação
 
-- [ ] [48 — Documentação técnica (1/2): estrutura, inglês e migração de docs/](48-documentacao-tecnica-1-2-estrutura-ingles-e.md)
-- [ ] [49 — Documentação técnica (2/2): português, espanhol e teste das três pastas](49-documentacao-tecnica-2-2-portugues-espanhol-e.md)
-- [ ] [50 — READMEs em três idiomas e histórico do projeto](50-readmes-em-tres-idiomas-e-historico-do.md)
-- [ ] [51 — Guia de uso (1/2): conteúdo-fonte e geração do PDF e do EPUB](51-guia-de-uso-1-2-conteudo-fonte.md)
-- [ ] [52 — Guia de uso (2/2): 8 idiomas e botão no topo](52-guia-de-uso-2-2-8-idiomas.md)
-- [ ] [53 — Dois vídeos demonstrativos (desktop e celular)](53-dois-videos-demonstrativos-desktop-e-celular.md)
-- [ ] [54 — App instalado pelo navegador: instalação, arquivos e aviso de versão nova](54-app-instalado-pelo-navegador-instalacao-arquivos-e.md)
-- [ ] [55 — Revisão final da documentação, arquivos do guia e fechamento do plano](55-revisao-final-da-documentacao-arquivos-do-guia.md)
+- [ ] [34 — Documentação técnica (1/2): estrutura, inglês e migração de docs/](abertos/34-documentacao-tecnica-1-2-estrutura-ingles-e.md)
+- [ ] [35 — Documentação técnica (2/2): português, espanhol e teste das três pastas](abertos/35-documentacao-tecnica-2-2-portugues-espanhol-e.md)
+- [ ] [36 — READMEs em três idiomas e histórico do projeto](abertos/36-readmes-em-tres-idiomas-e-historico-do.md)
+- [ ] [37 — Guia de uso (1/2): conteúdo-fonte e geração do PDF e do EPUB](abertos/37-guia-de-uso-1-2-conteudo-fonte.md)
+- [ ] [38 — Guia de uso (2/2): 8 idiomas e botão no topo](abertos/38-guia-de-uso-2-2-8-idiomas.md)
+- [ ] [39 — Dois vídeos demonstrativos (desktop e celular)](abertos/39-dois-videos-demonstrativos-desktop-e-celular.md)
+- [ ] [40 — App instalado pelo navegador: instalação, arquivos e aviso de versão nova](abertos/40-app-instalado-pelo-navegador-instalacao-arquivos-e.md)
+- [ ] [41 — Revisão final da documentação, arquivos do guia e fechamento do plano](abertos/41-revisao-final-da-documentacao-arquivos-do-guia.md)
 
 ### Bloco F: extensões
 
-- [ ] [56 — Abertura da rodada de extensões: conferir o plano e as regras das lojas](56-abertura-da-rodada-de-extensoes-conferir-o.md)
-- [ ] [57 — Base comum (1/2): porta de plataforma, empacotamento e script de tema fora do HTML](57-base-comum-porta-de-plataforma-e-empacotamento.md)
-- [ ] [58 — Base comum (2/2): lembretes por calendário (.ics) e página de privacidade](58-base-comum-calendario-ics-e-privacidade.md)
-- [ ] [59 — Extensão (1/4): pacote MV3 para Chrome, Edge e Firefox com o app completo e lançamento por tag](59-extensao-pacote-mv3-e-lancamento-por-tag.md)
-- [ ] [60 — Extensão (2/4): janela rápida, painel lateral e "Estudar a seleção"](60-extensao-janela-rapida-painel-lateral-e-selecao.md)
-- [ ] [61 — Extensão (3/4): agenda opcional, alarmes e notificações](61-extensao-agenda-alarmes-e-notificacoes.md)
-- [ ] [62 — Extensão (4/4): avisos, lojas e lançamento](62-extensao-avisos-lojas-e-lancamento.md)
-- [ ] [63 — Validação cruzada (site e extensões) e fechamento da rodada](63-validacao-cruzada-e-fechamento-da-rodada-de-extensoes.md)
+- [ ] [42 — Abertura da rodada de extensões: conferir o plano e as regras das lojas](abertos/42-abertura-da-rodada-de-extensoes-conferir-o.md)
+- [ ] [43 — Base comum (1/2): porta de plataforma, empacotamento e script de tema fora do HTML](abertos/43-base-comum-porta-de-plataforma-e-empacotamento.md)
+- [ ] [44 — Base comum (2/2): lembretes por calendário (.ics) e página de privacidade](abertos/44-base-comum-calendario-ics-e-privacidade.md)
+- [ ] [45 — Extensão (1/4): pacote MV3 para Chrome, Edge e Firefox com o app completo e lançamento por tag](abertos/45-extensao-pacote-mv3-e-lancamento-por-tag.md)
+- [ ] [46 — Extensão (2/4): janela rápida, painel lateral e "Estudar a seleção"](abertos/46-extensao-janela-rapida-painel-lateral-e-selecao.md)
+- [ ] [47 — Extensão (3/4): agenda opcional, alarmes e notificações](abertos/47-extensao-agenda-alarmes-e-notificacoes.md)
+- [ ] [48 — Extensão (4/4): avisos, lojas e lançamento](abertos/48-extensao-avisos-lojas-e-lancamento.md)
+- [ ] [49 — Validação cruzada (site e extensões) e fechamento da rodada](abertos/49-validacao-cruzada-e-fechamento-da-rodada-de-extensoes.md)
 
 ### Bloco G: aprendizagem
 
-O [87](feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (Decisões 49 e 81l).
+O antigo [87](feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (Decisões 49 e 81l).
 
-- [ ] [64 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões](64-abertura-da-rodada-de-aprendizagem-conferir-o.md)
-- [ ] [66 — Tipos em JSDoc conferidos pelo TypeScript, sem build](66-tipos-em-jsdoc-conferidos-pelo-typescript-sem.md)
-- [ ] [67 — Histórico de revisões por lição: campo opcional e funções puras](67-historico-de-revisoes-por-licao-campo-opcional.md)
-- [ ] [68 — Estatísticas de estudo no app, no PDF e no EPUB](68-estatisticas-de-estudo-no-app-no-pdf.md)
-- [ ] [69 — Prova de conceito do FSRS (isolada)](69-prova-de-conceito-do-fsrs-isolada.md)
-- [ ] [70 — Revisão adaptativa: integrar o FSRS como opção ou encerrar](70-revisao-adaptativa-integrar-o-fsrs-como-opcao.md)
-- [ ] [71 — Glossário do Caderno (1/2): função pura e tela](71-glossario-do-caderno-1-2-funcao-pura.md)
-- [ ] [72 — Glossário do Caderno (2/2): PDF, EPUB e TSV](72-glossario-do-caderno-2-2-pdf-epub.md)
-- [ ] [73 — Materiais com origem: coleções, índice na ordem e por tema, referência e palavras do material](73-materiais-com-origem-colecoes-indice-por-tema-e-referencia.md)
-- [ ] [74 — Jardim de lições no painel do Caderno](74-jardim-de-licoes-no-painel-do-caderno.md)
-- [ ] [75 — Estilo do Caderno e "Por que estou estudando"](75-estilo-do-caderno-e-por-que-estou-estudando.md)
-- [ ] [76 — Lição para mandar a alguém](76-licao-para-mandar-a-alguem.md)
-- [ ] [77 — Escrever com as palavras novas](77-escrever-com-as-palavras-novas.md)
-- [ ] [78 — Karaokê com letras sincronizadas e diálogo com duas vozes](78-karaoke-e-dialogo-com-duas-vozes.md)
-- [ ] [79 — Memorizar pela primeira letra](79-memorizar-pela-primeira-letra.md)
-- [ ] [80 — Cartões para imprimir e frase do dia do Caderno](80-cartoes-para-imprimir-e-frase-do-dia.md)
-- [ ] [81 — Fila do dia nos Cadernos abertos e meta escolhida pela pessoa](81-fila-do-dia-e-meta-escolhida-pela-pessoa.md)
-- [ ] [82 — Mover e copiar lições entre Cadernos](82-mover-e-copiar-licoes-entre-cadernos.md)
-- [ ] [83 — Adiar lições e modo férias](83-adiar-licoes-e-modo-ferias.md)
-- [ ] [84 — Busca nos Cadernos abertos](84-busca-nos-cadernos-abertos.md)
-- [ ] [85 — Estudo rápido de 5 minutos e continuar de onde parei](85-estudo-rapido-e-continuar-de-onde-parei.md)
-- [ ] [86 — Gravar a própria voz e comparar no shadowing](86-gravar-a-propria-voz-e-comparar-no.md)
-- [ ] [88 — Capturar expressões no leitor sem interromper a leitura](88-capturar-expressoes-no-leitor-sem-interromper-a.md)
-- [ ] [89 — Validação em aparelhos reais e fechamento da rodada](89-validacao-em-aparelhos-reais-e-fechamento-da.md)
+- [ ] [50 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões](abertos/50-abertura-da-rodada-de-aprendizagem-conferir-o.md)
+- [ ] [51 — Tipos em JSDoc conferidos pelo TypeScript, sem build](abertos/51-tipos-em-jsdoc-conferidos-pelo-typescript-sem.md)
+- [ ] [52 — Histórico de revisões por lição: campo opcional e funções puras](abertos/52-historico-de-revisoes-por-licao-campo-opcional.md)
+- [ ] [53 — Estatísticas de estudo no app, no PDF e no EPUB](abertos/53-estatisticas-de-estudo-no-app-no-pdf.md)
+- [ ] [54 — Prova de conceito do FSRS (isolada)](abertos/54-prova-de-conceito-do-fsrs-isolada.md)
+- [ ] [55 — Revisão adaptativa: integrar o FSRS como opção ou encerrar](abertos/55-revisao-adaptativa-integrar-o-fsrs-como-opcao.md)
+- [ ] [56 — Glossário do Caderno (1/2): função pura e tela](abertos/56-glossario-do-caderno-1-2-funcao-pura.md)
+- [ ] [57 — Glossário do Caderno (2/2): PDF, EPUB e TSV](abertos/57-glossario-do-caderno-2-2-pdf-epub.md)
+- [ ] [58 — Materiais com origem: coleções, índice na ordem e por tema, referência e palavras do material](abertos/58-materiais-com-origem-colecoes-indice-por-tema-e-referencia.md)
+- [ ] [59 — Jardim de lições no painel do Caderno](abertos/59-jardim-de-licoes-no-painel-do-caderno.md)
+- [ ] [60 — Estilo do Caderno e "Por que estou estudando"](abertos/60-estilo-do-caderno-e-por-que-estou-estudando.md)
+- [ ] [61 — Lição para mandar a alguém](abertos/61-licao-para-mandar-a-alguem.md)
+- [ ] [62 — Escrever com as palavras novas](abertos/62-escrever-com-as-palavras-novas.md)
+- [ ] [63 — Karaokê com letras sincronizadas e diálogo com duas vozes](abertos/63-karaoke-e-dialogo-com-duas-vozes.md)
+- [ ] [64 — Memorizar pela primeira letra](abertos/64-memorizar-pela-primeira-letra.md)
+- [ ] [65 — Cartões para imprimir e frase do dia do Caderno](abertos/65-cartoes-para-imprimir-e-frase-do-dia.md)
+- [ ] [66 — Fila do dia nos Cadernos abertos e meta escolhida pela pessoa](abertos/66-fila-do-dia-e-meta-escolhida-pela-pessoa.md)
+- [ ] [67 — Mover e copiar lições entre Cadernos](abertos/67-mover-e-copiar-licoes-entre-cadernos.md)
+- [ ] [68 — Adiar lições e modo férias](abertos/68-adiar-licoes-e-modo-ferias.md)
+- [ ] [69 — Busca nos Cadernos abertos](abertos/69-busca-nos-cadernos-abertos.md)
+- [ ] [70 — Estudo rápido de 5 minutos e continuar de onde parei](abertos/70-estudo-rapido-e-continuar-de-onde-parei.md)
+- [ ] [71 — Gravar a própria voz e comparar no shadowing](abertos/71-gravar-a-propria-voz-e-comparar-no.md)
+- [ ] [72 — Capturar expressões no leitor sem interromper a leitura](abertos/72-capturar-expressoes-no-leitor-sem-interromper-a.md)
+- [ ] [73 — Validação em aparelhos reais e fechamento da rodada](abertos/73-validacao-em-aparelhos-reais-e-fechamento-da.md)
+
+## Número antigo → número novo (Decisão 81m, 17/12/2026)
+
+A fila foi renumerada em sequência direta, na ordem da lista acima. Os prompts feitos continuam em `feitos/` com o número de quando foram executados. Textos históricos (o diário do PLANO-EVOLUCAO.md, as decisões, os prompts feitos, os relatórios em `planejamento/saidas/`) e os comentários do código continuam com os números antigos: use esta tabela para lê-los.
+
+| Número antigo | Número novo | Prompt                                                                                                   |
+| ------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| E06           | 1           | CSS dividido por área                                                                                    |
+| E07           | 2           | Telas em JS divididas por responsabilidade                                                               |
+| E21           | 3           | Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"          |
+| E14           | 4           | Calendário de revisões: o que revisar hoje e nos próximos dias                                           |
+| E15           | 5           | Visualizador de arquivos: abrir, ver e usar o trecho                                                     |
+| E16           | 6           | Subtelas da tela inicial: cada caminho com a mesma organização                                           |
+| E17           | 7           | Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis |
+| E18           | 8           | Leitura de livros com narração, destaques e o conteúdo Destaque                                          |
+| E19           | 9           | Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques                       |
+| E05           | 10          | Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário                        |
+| E08           | 11          | Blocos de música no editor: tablaturas e partituras                                                      |
+| E09           | 12          | Campos personalizados do Caderno                                                                         |
+| E04           | 13          | Conteúdo livre: editor de texto e regras customizáveis                                                   |
+| 27            | 14          | Dicionários de fonética (IPA) e consulta no navegador                                                    |
+| 28            | 15          | Fonética no modo Palavras: opção, tela e formato                                                         |
+| 29            | 16          | Fonética no PDF, no EPUB e no Caderno                                                                    |
+| 30            | 17          | Escrita da interface em japonês: 漢字かな, ひらがな ou カタカナ                                          |
+| 31            | 18          | Rōmaji como entrada: ler com a voz japonesa e responder digitando                                        |
+| 34            | 19          | Materiais com origem (1/3): base comum, letras de música, poema e meu texto                              |
+| 35            | 20          | Materiais com origem (2/3): livro, filme, série, vídeo e discurso                                        |
+| 36            | 21          | Materiais com origem (3/3): tradução embaixo de cada linha, completar o texto, estrofes e anotações      |
+| 37            | 22          | Coreano: romanização na leitura, nas letras e na entrada                                                 |
+| 38            | 23          | Idiomas novos: grego, latim, turco, indonésio e malaio                                                   |
+| 39            | 24          | Camadas do texto: forma latina em cima, original e tradução embaixo                                      |
+| 40            | 25          | Textos sagrados com referências: Bíblia, Alcorão e outros livros                                         |
+| 41            | 26          | Prova de conceito das vozes em outros idiomas (TTS)                                                      |
+| 42            | 27          | Vozes em outros idiomas: integrar o que foi aprovado ou encerrar                                         |
+| 43            | 28          | Redesign de layout (UI/UX)                                                                               |
+| 44            | 29          | Revisão final de arquitetura e qualidade do código                                                       |
+| 45            | 30          | Validação manual em aparelhos e leitores reais                                                           |
+| 65            | 31          | Contrato dos formatos: JSON Schema e arquivos de referência congelados                                   |
+| 46            | 32          | Rebrand para SkillHNotes e formato final (1/2 do lançamento 4.0.0)                                       |
+| 47            | 33          | Remover a leitura de formatos antigos (2/2 do lançamento 4.0.0)                                          |
+| 48            | 34          | Documentação técnica (1/2): estrutura, inglês e migração de docs/                                        |
+| 49            | 35          | Documentação técnica (2/2): português, espanhol e teste das três pastas                                  |
+| 50            | 36          | READMEs em três idiomas e histórico do projeto                                                           |
+| 51            | 37          | Guia de uso (1/2): conteúdo-fonte e geração do PDF e do EPUB                                             |
+| 52            | 38          | Guia de uso (2/2): 8 idiomas e botão no topo                                                             |
+| 53            | 39          | Dois vídeos demonstrativos (desktop e celular)                                                           |
+| 54            | 40          | App instalado pelo navegador: instalação, arquivos e aviso de versão nova                                |
+| 55            | 41          | Revisão final da documentação, arquivos do guia e fechamento do plano                                    |
+| 56            | 42          | Abertura da rodada de extensões: conferir o plano e as regras das lojas                                  |
+| 57            | 43          | Base comum (1/2): porta de plataforma, empacotamento e script de tema fora do HTML                       |
+| 58            | 44          | Base comum (2/2): lembretes por calendário (.ics) e página de privacidade                                |
+| 59            | 45          | Extensão (1/4): pacote MV3 para Chrome, Edge e Firefox com o app completo e lançamento por tag           |
+| 60            | 46          | Extensão (2/4): janela rápida, painel lateral e "Estudar a seleção"                                      |
+| 61            | 47          | Extensão (3/4): agenda opcional, alarmes e notificações                                                  |
+| 62            | 48          | Extensão (4/4): avisos, lojas e lançamento                                                               |
+| 63            | 49          | Validação cruzada (site e extensões) e fechamento da rodada                                              |
+| 64            | 50          | Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões                             |
+| 66            | 51          | Tipos em JSDoc conferidos pelo TypeScript, sem build                                                     |
+| 67            | 52          | Histórico de revisões por lição: campo opcional e funções puras                                          |
+| 68            | 53          | Estatísticas de estudo no app, no PDF e no EPUB                                                          |
+| 69            | 54          | Prova de conceito do FSRS (isolada)                                                                      |
+| 70            | 55          | Revisão adaptativa: integrar o FSRS como opção ou encerrar                                               |
+| 71            | 56          | Glossário do Caderno (1/2): função pura e tela                                                           |
+| 72            | 57          | Glossário do Caderno (2/2): PDF, EPUB e TSV                                                              |
+| 73            | 58          | Materiais com origem: coleções, índice na ordem e por tema, referência e palavras do material            |
+| 74            | 59          | Jardim de lições no painel do Caderno                                                                    |
+| 75            | 60          | Estilo do Caderno e "Por que estou estudando"                                                            |
+| 76            | 61          | Lição para mandar a alguém                                                                               |
+| 77            | 62          | Escrever com as palavras novas                                                                           |
+| 78            | 63          | Karaokê com letras sincronizadas e diálogo com duas vozes                                                |
+| 79            | 64          | Memorizar pela primeira letra                                                                            |
+| 80            | 65          | Cartões para imprimir e frase do dia do Caderno                                                          |
+| 81            | 66          | Fila do dia nos Cadernos abertos e meta escolhida pela pessoa                                            |
+| 82            | 67          | Mover e copiar lições entre Cadernos                                                                     |
+| 83            | 68          | Adiar lições e modo férias                                                                               |
+| 84            | 69          | Busca nos Cadernos abertos                                                                               |
+| 85            | 70          | Estudo rápido de 5 minutos e continuar de onde parei                                                     |
+| 86            | 71          | Gravar a própria voz e comparar no shadowing                                                             |
+| 88            | 72          | Capturar expressões no leitor sem interromper a leitura                                                  |
+| 89            | 73          | Validação em aparelhos reais e fechamento da rodada                                                      |
+| 32            | —           | encerrado (feitos/), substituído pelo Prompt 5                                                           |
+| 33            | —           | encerrado (feitos/), substituído pelo Prompt 5                                                           |
+| 87            | —           | encerrado (feitos/)                                                                                      |
+| E20           | —           | encerrado (feitos/), incorporado ao Prompt 3                                                             |

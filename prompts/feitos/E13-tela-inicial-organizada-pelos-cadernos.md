@@ -118,7 +118,7 @@ Todos os textos novos (abertura, cartões, painéis, ajuda de cada formato, atal
 - Ideias novas vão para o relatório.
 
 ## 9. Documentação
-README.md (como começar: o Caderno primeiro e os idiomas na subpágina), docs/ARQUITETURA.md (rotas novas, módulo da tela inicial, página "Apoie"), o "Ajuste" no prompts/43-redesign-de-layout-ui-ux.md (a organização já foi feita; o 43 cuida do visual) e o CHANGELOG.
+README.md (como começar: o Caderno primeiro e os idiomas na subpágina), docs/ARQUITETURA.md (rotas novas, módulo da tela inicial, página "Apoie"), o "Ajuste" no prompts/abertos/28-redesign-de-layout-ui-ux.md (a organização já foi feita; o 43 cuida do visual) e o CHANGELOG.
 
 ## Validação
 `npm run check`, `npm run test:e2e` e, antes do PR, os arquivos de ponta a ponta que a etapa mexe com `--project=webkit --repeat-each=5`, um arquivo por vez (na E12, quatro arquivos juntos fizeram o teste do Gerenciar estourar os 60 s só pela carga; sozinho, passou 5 vezes em 5). Uma falha que repete com um arquivo só é corrida real no app. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular, inclusive 320 px): comparar com a demo; percorrer todos os caminhos da tabela do item 4; navegar só com o teclado; abrir um Caderno de cada formato e um SRT.

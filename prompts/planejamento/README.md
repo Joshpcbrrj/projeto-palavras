@@ -1,8 +1,8 @@
 # Planejamento da nova visão (SkillHNotes)
 
-O [roteiro de auditoria](auditoria/README.md) é independente da fila. Conferir o [contrato e o quadro de decisões](../README.md) antes de cada parte. Conforme a Decisão 79, a sequência é E13 2/2 → merge → 05 → E06 → merge → 05 → E07 → merge → 05 → E14.
+O [roteiro de auditoria](auditoria/README.md) é independente da fila. Conferir o [contrato e o quadro de decisões](../README.md) antes de cada parte. Conforme a Decisão 79, a sequência é E13 2/2 → merge → 05 → Prompt 1 → merge → 05 → Prompt 2 → merge → 05 → Prompt 4.
 
-Rodada de planejamento que vem **antes do Prompt 14**. Ela leva a visão do Notion (cadernos com modalidades, editor, imagens, música, identidade visual) para dentro do projeto sem quebrar o que já funciona e sem reescrever a fila inteira de uma vez.
+Rodada de planejamento que vem **antes do Prompt 14 (feito)**. Ela leva a visão do Notion (cadernos com modalidades, editor, imagens, música, identidade visual) para dentro do projeto sem quebrar o que já funciona e sem reescrever a fila inteira de uma vez.
 
 ## Como a rodada funciona: desenvolvimento iterativo (Decisão 48)
 
@@ -17,7 +17,7 @@ E01 (implementação pequena) → 05 Ciclo: validar e replanejar → E02 → 05 
 
 - O plano detalha **só as próximas etapas**. O restante fica no `PLANO-EVOLUCAO.md` como horizonte, sem prompt pronto.
 - Depois de cada etapa implementada, o prompt [05](05-ciclo-validar-e-replanejar.md) valida o resultado, registra o que se aprendeu e ajusta as próximas etapas. É o único prompt que se repete.
-- A fila existente (14 a 89) continua válida. Cada prompt antigo é conferido contra o plano no ciclo 05 que vem logo antes dele, e não todos de uma vez.
+- A fila existente (em `prompts/abertos/`, Prompts 14 a 73 depois da renumeração da Decisão 81) continua válida. Cada prompt antigo é conferido contra o plano no ciclo 05 que vem logo antes dele, e não todos de uma vez.
 
 ## Ordem
 
@@ -61,7 +61,7 @@ Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explic
 - Manual prático — Como conduzir um projeto real com agentes de programação: https://app.notion.com/p/Manual-pr-tico-Como-conduzir-um-projeto-real-com-agentes-de-programa-o-42f345e20443805b8d50c3dc9813740e
 - Guia de Padrões para Bons Prompts e Engenharia de Contexto em Agentes de Programação: https://app.notion.com/p/Guia-de-Padr-es-para-Bons-Prompts-e-Engenharia-de-Contexto-em-Agentes-de-Programa-o-42f345e204438055b6e9fb9de9719443
 
-**Pacote de auditoria geral (Prompts 00 a 07, 12/2026).** Escrito pelo dono do projeto fora do repositório. Os critérios dele foram incorporados aos prompts 01 a 05 desta pasta, dentro da Decisão 48: a fila é conferida por faixa e por ciclo, não reescrita de uma vez. As instruções do pacote para atualizar o Notion e abrir PR ficam no ciclo 05, com autorização própria.
+**Pacote de auditoria geral (Prompts 0 a 7, 12 (feitos)/2026).** Escrito pelo dono do projeto fora do repositório. Os critérios dele foram incorporados aos prompts 01 a 05 desta pasta, dentro da Decisão 48: a fila é conferida por faixa e por ciclo, não reescrita de uma vez. As instruções do pacote para atualizar o Notion e abrir PR ficam no ciclo 05, com autorização própria.
 
 **Situação por categoria** (a mesma em todos os relatórios): Funcional (visto funcionando) / Implementada, não validada (só lida no código) / Parcial / Só interface / Só documentada / Planejada / Obsoleta / Não determinada (dizer por quê).
 
@@ -69,7 +69,7 @@ Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explic
 
 Vale o [contrato de execução](../README.md#contrato-de-execução-vale-para-todos-os-prompts) da fila, com estas diferenças:
 
-1. **Prompts 01 a 05 não mexem em código.** Só escrevem os arquivos que cada prompt lista (relatórios, `DECISOES.md`, `PLANO-EVOLUCAO.md`, prompts em `prompts/`, `CLAUDE.md` quando uma decisão mudar uma regra). Nada em `js/`, `css/`, `index.html`, `sw.js` além da versão.
+1. **Prompts 1 a 5 (feitos) não mexem em código.** Só escrevem os arquivos que cada prompt lista (relatórios, `DECISOES.md`, `PLANO-EVOLUCAO.md`, prompts em `prompts/`, `CLAUDE.md` quando uma decisão mudar uma regra). Nada em `js/`, `css/`, `index.html`, `sw.js` além da versão.
 2. **PRs:** 01 e 02 saem juntos num PR (`docs/planejamento-diagnostico-e-decisoes`); 03 e 04 juntos em outro (`docs/planejamento-arquitetura-e-etapas`); cada ciclo 05 é um PR pequeno próprio. Todo PR sobe o terceiro número da versão, como pede o `CLAUDE.md`. Não fazer push sem autorização.
 3. **Decisões são do dono do projeto.** Uma ideia dos documentos de contexto só vira requisito depois de registrada em `DECISOES.md`. Enquanto isso, valem as regras atuais do `CLAUDE.md`.
 4. **Prompts novos de implementação** se chamam `prompts/E01-nome.md`, `prompts/E02-nome.md`…, no mesmo formato dos prompts da fila (título, caixa "Feito", bloco `txt` com Escopo, Contexto, Tarefa, Levantamento, Validação, Git e Relatório final). A posição deles na lista "Ordem" do [README da fila](../README.md) é a ordem de execução.
@@ -79,7 +79,7 @@ Vale o [contrato de execução](../README.md#contrato-de-execução-vale-para-to
 | Ferramenta                                                                 | Onde             | Como                                                                                                                                                                  |
 | -------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/cartographer:map --readonly`                                             | 01               | Grafo de dependências e diagramas Mermaid, sem subagentes e sem custo extra. O `--readonly` grava em `~/.cartographer/`, fora do repositório.                         |
-| `/cartographer:audit`                                                      | Não nesta rodada | É revisão de código cara, com vários subagentes. Fica para o Prompt 44, com aprovação.                                                                                |
+| `/cartographer:audit`                                                      | Não nesta rodada | É revisão de código cara, com vários subagentes. Fica para o Prompt 29, com aprovação.                                                                                |
 | Subagentes `Explore` em paralelo                                           | 01, 05           | Ler os prompts 14–89 em três faixas (14–45, 46–63, 64–89) e devolver só uma tabela, sem lotar o contexto.                                                             |
 | Navegador do app (painel Browser)                                          | 01, 03, 05       | Abrir o site publicado (`https://joshpcbrrj.github.io/projeto-palavras/`) e o `npm run dev` para comparar com o código e tirar capturas.                              |
 | Skill `frontend-design`                                                    | 03               | Direção visual a partir de `contexto/04-identidade-visual.md`, sem criar arquivos de estilo.                                                                          |

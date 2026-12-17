@@ -2,9 +2,9 @@
 
 - [x] Feito (encerrado)
 
-> **Encerrado sem execução própria (Decisão 81 (l), 17/12/2026):** substituído pela [E15](../E15-visualizador-de-arquivos.md) (visualizador de arquivos, Decisão 74f), que cobre o que este prompt pedia. O texto abaixo é o registro do pedido.
+> **Encerrado sem execução própria (Decisão 81 (l), 17/12/2026):** substituído pela [E15](../abertos/05-visualizador-de-arquivos.md) (visualizador de arquivos, Decisão 74f), que cobre o que este prompt pedia. O texto abaixo é o registro do pedido.
 
-> **Ajuste da Decisão 74 (f) (12/12/2026):** Substituído pela [E15](../E15-visualizador-de-arquivos.md) (visualizador de arquivos), que cobre a escolha do trecho de todos os formatos e leva o trecho também para lições de qualquer tipo. Não executar como está: o PR da E15 marca "Feito" com a nota "coberto pela E15" e move este arquivo para `prompts/feitos/`.
+> **Ajuste da Decisão 74 (f) (12/12/2026):** Substituído pela [E15](../abertos/05-visualizador-de-arquivos.md) (visualizador de arquivos), que cobre a escolha do trecho de todos os formatos e leva o trecho também para lições de qualquer tipo. Não executar como está: o PR da E15 marca "Feito" com a nota "coberto pela E15" e move este arquivo para `prompts/feitos/`.
 
 ```txt
 Escopo: escolher o trecho de TXT, MD, SRT e VTT. Fica para depois: EPUB e PDF (33).
