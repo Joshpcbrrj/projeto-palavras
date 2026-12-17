@@ -50,7 +50,7 @@ Em cada pull request, a CI confere:
 ## Convenções do código
 
 - **ES modules nativos**, sem etapa de build. Use caminhos relativos com a extensão `.js` nos imports.
-- **Nomes em inglês** (`extractWords`, `StudySession`, `notebook-files.js`...): funções, variáveis, arquivos, classes de CSS, ids e atributos `data-*`, desde o Prompt 16. A tabela dos nomes antigos, em português, está em [`prompts/nomes.md`](prompts/nomes.md). Continuam em português os campos dos formatos (JSON, marcadores e classes do PDF e do EPUB), as chaves de tradução, os textos da interface e as variáveis de CSS.
+- **Nomes em inglês** (`extractWords`, `StudySession`, `notebook-files.js`...): funções, variáveis, arquivos, classes de CSS, ids e atributos `data-*`, desde o Prompt 16 (feito). A tabela dos nomes antigos, em português, está em [`prompts/nomes.md`](prompts/nomes.md). Continuam em português os campos dos formatos (JSON, marcadores e classes do PDF e do EPUB), as chaves de tradução, os textos da interface e as variáveis de CSS.
 - **HTML seguro:** monte interfaces com a template tag `html` de `js/core/dom.js`, que escapa os valores automaticamente. Para compor trechos, aninhe outros templates `html`.
 - **Textos da interface:** escreva o texto em português no código e acrescente a tradução no catálogo de cada idioma em `js/i18n/` (um arquivo por idioma de `UI_LANGUAGES`, menos o pt-BR), com o texto em português como chave. Frases com valores usam marcadores (`Frase {atual} de {total}`). Os testes de i18n acusam a chave que falta em algum catálogo.
 - **Diálogos:** use `openDialog` de `js/ui/dialog.js` (ou `escolher` e `confirmar`, que o usam). Ele cuida do foco, do Esc e dos rótulos para leitores de tela; um teste recusa outro arquivo que crie um `<dialog>`.
@@ -103,7 +103,7 @@ npx playwright test --ui                         # modo interativo
 - Os dados são fictícios. O áudio fica fora (a voz depende do sistema): os testes conferem os botões e a mensagem de falta de voz. O tradutor embutido do Chromium fica desligado.
 - O service worker e o uso sem rede rodam só no Chromium (`e2e/service-worker.spec.js`). O servidor dos testes troca o `VERSION` do `sw.js` entregue para simular uma versão nova.
 - **Regra:** fluxo novo de tela ganha um teste de ponta a ponta no mesmo PR.
-- Os testes automáticos não substituem a validação em aparelhos reais (Prompt 45).
+- Os testes automáticos não substituem a validação em aparelhos reais (Prompt 30).
 
 #### Quando o "Ponta a ponta" falha só na CI (em geral, no WebKit)
 
