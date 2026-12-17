@@ -20,8 +20,8 @@ export const hasQuizMeanings = (items, meanings) =>
   new Set(items.map((item) => meanings.get(item)?.trim()).filter(Boolean)).size >= 2;
 
 /**
- * Até quatro opções embaralhadas para a pergunta de um item: a correta e os distratores,
- * conforme a direção. Sem significado do item, nenhuma opção.
+ * Até quatro opções embaralhadas para a pergunta de um item: a correta, sempre, e até três
+ * distratores sorteados, conforme a direção. Sem significado do item, nenhuma opção.
  * @param {object} quiz
  * @param {string} quiz.item item da pergunta
  * @param {string[]} quiz.items itens disponíveis (os distratores saem deles)
@@ -58,5 +58,6 @@ export function quizOptions({ item, items, meanings, direction, shuffle = shuffl
             correta: false,
           }));
 
-  return shuffle([...correct, ...distractors]).slice(0, 4);
+  // A correta sempre entra; os distratores são sorteados antes, até três (Prompt 2a).
+  return shuffle([...correct, ...shuffle(distractors).slice(0, 3)]);
 }

@@ -1,6 +1,6 @@
 # PROMPT 2a — Correções do estudo achadas na revisão do Prompt 2
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: corrigir os quatro bugs antigos da tela de estudo que o `/code-review` achou nos PRs do Prompt 2 (#108 e #109) e que aquele PR, sem mudança de comportamento, não podia corrigir. Correção, sem tela nova, sem texto novo e sem mudança de formato. Fica para depois: qualquer outra melhoria do quiz, da escuta ou dos atalhos (vai para o relatório).

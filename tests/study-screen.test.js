@@ -210,6 +210,30 @@ describe('Estudo: configuração', () => {
     expect(notice).toHaveBeenCalledWith('Nenhuma palavra selecionada tem significado para o quiz.');
     expect($('#flashcardText')).toBeNull();
   });
+
+  test('a recusa do quiz não marca alterações nem apaga as marcações da escuta', () => {
+    vi.spyOn(toast, 'aviso').mockImplementation(() => {});
+    const material = createPackage({
+      tipo: 'palavras',
+      itens: ['car', 'apple', 'bridge'],
+      significados: ['', 'maçã', 'ponte'],
+      revisao: null,
+    });
+    screen = new StudyScreen('palavras', { itens: material.itens, material });
+    screen.config.embaralhar = false;
+    screen.config.amount = 1;
+    mountScreen(screen, root);
+    screen.marcacoesEscuta.set(0, 'entendi');
+    change('#cfgQuiz', true);
+
+    click('#btnStart');
+
+    expect(screen.pendingChanges).toBe(false);
+    expect([...screen.marcacoesEscuta]).toEqual([[0, 'entendi']]);
+    const leaving = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(false);
+  });
 });
 
 describe('Estudo: controles da sessão', () => {
@@ -606,6 +630,32 @@ describe('Estudo: casos-limite', () => {
     await third;
     expect(button.isConnected).toBe(false);
     expect(error).not.toHaveBeenCalled();
+  });
+
+  test('Espaço pausa e interrompe a escuta ativa, como o botão Pausar', async () => {
+    vi.spyOn(speaker, 'speak').mockImplementation(() => new Promise(() => {}));
+    await startStudy('frases', ['One.', 'Two.'], { screen: { activeListening: true } });
+    click('#btnListen');
+    const listening = screen.listeningControl;
+    expect(listening.signal.aborted).toBe(false);
+
+    key(' ');
+
+    expect($('#studyState').textContent).toBe('Pausado');
+    expect(listening.signal.aborted).toBe(true);
+  });
+
+  test('Enter destrava o áudio antes de pronunciar, como o botão Ouvir', async () => {
+    const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);
+    await startStudy('palavras', ['apple']);
+    // O botão Começar já destrava o áudio; o espião conta só o que o Enter faz.
+    const unlock = vi.spyOn(speaker, 'unlock').mockImplementation(() => {});
+
+    key('Enter');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(unlock).toHaveBeenCalledOnce();
+    expect(unlock.mock.invocationCallOrder[0]).toBeLessThan(speak.mock.invocationCallOrder[0]);
   });
 
   test('pausar duas vezes retoma a sessão', async () => {

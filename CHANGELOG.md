@@ -5,9 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.42.4] - 2026-12-17
+
+### Corrigido
+
+- Quiz: a resposta certa sempre aparece entre as opções. Com cinco ou mais significados, ela podia ficar de fora, e a sessão travava se a pessoa errasse. Agora entram a correta e até três distratores sorteados, embaralhados (Prompt 2a).
+- Estudo: o atalho Espaço interrompe o áudio da escuta ativa, como o botão Pausar, e o Enter destrava o áudio antes de tocar, como o botão Ouvir (no Safari e no celular, o primeiro Enter podia não tocar).
+- Estudo: quando nenhuma palavra escolhida tem significado para o quiz, a recusa não marca mais a sessão com alterações pendentes nem apaga as marcações da escuta retomada.
+
 ### Documentação
 
-- Ciclo 05 do Prompt 2: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md`; o Prompt 2a (`prompts/abertos/02a-correcoes-do-estudo.md`) corrige, antes do Prompt 3, os quatro bugs antigos do estudo achados na revisão do Prompt 2; o Prompt 3 passa a citar as pastas do Prompt 2 e a proposta de rota e módulo do editor geral. A regra de encerramento do `CLAUDE.md` e do `AGENTS.md` passa a dizer que, quando a sessão abre um PR, o comando do próximo prompt só vem depois do merge conferido.
+- Ciclo 05 do Prompt 2: entrada no "Diário de aprendizado" do `PLANO-EVOLUCAO.md`; o Prompt 2a (`prompts/feitos/02a-correcoes-do-estudo.md`) corrige, antes do Prompt 3, os quatro bugs antigos do estudo achados na revisão do Prompt 2; o Prompt 3 passa a citar as pastas do Prompt 2 e a proposta de rota e módulo do editor geral. A regra de encerramento do `CLAUDE.md` e do `AGENTS.md` passa a dizer que, quando a sessão abre um PR, o comando do próximo prompt só vem depois do merge conferido.
 
 ## [3.42.3] - 2026-12-17
 

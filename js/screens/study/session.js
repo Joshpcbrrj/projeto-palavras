@@ -16,12 +16,6 @@ import { toast } from '../../ui/toast.js';
 
 export function startSession(screen, items, resumeState) {
   const c = screen.config;
-  if (screen.lessonReview) screen.progressByItem = screen.reviewProgress();
-  screen.setPendingChanges(true);
-  screen.marcacoesEscuta.clear();
-  resumeState?.marcacoesEscuta?.forEach(({ indice: index, marcacao: mark }) =>
-    screen.marcacoesEscuta.set(index, mark)
-  );
   let list = items;
   if (!list) {
     list = c.embaralhar
@@ -29,6 +23,7 @@ export function startSession(screen, items, resumeState) {
       : screen.availableItems.slice(0, c.amount);
     if (c.embaralhar) list = shuffle(list);
   }
+  // A recusa vem antes de qualquer mudança na tela (Prompt 2a).
   if (screen.quizMode) {
     list = list.filter((item) => screen.meaningsByItem.get(item)?.trim());
     if (!list.length) {
@@ -36,6 +31,12 @@ export function startSession(screen, items, resumeState) {
       return;
     }
   }
+  if (screen.lessonReview) screen.progressByItem = screen.reviewProgress();
+  screen.setPendingChanges(true);
+  screen.marcacoesEscuta.clear();
+  resumeState?.marcacoesEscuta?.forEach(({ indice: index, marcacao: mark }) =>
+    screen.marcacoesEscuta.set(index, mark)
+  );
   screen.dictationSolved = false;
   screen.quizSolved = false;
 
@@ -225,20 +226,23 @@ export function studyHtml(screen) {
 export function bindStudy(screen) {
   const r = screen.root;
   const s = screen.sessao;
-  $('#btnPrevious', r).addEventListener('click', () => s.anterior());
-  $('#btnNext', r).addEventListener('click', () => screen.advanceStudy());
-  $('#btnPause', r).addEventListener('click', () => {
+  // Botão e atalho chamam a mesma função, para não divergirem (Prompt 2a).
+  const togglePause = () => {
     if (s.state === SESSION_STATES.RUNNING) screen.listeningControl?.abort();
     s.alternar();
-  });
-  $('#btnEnd', r).addEventListener('click', () => screen.endSession());
-  $('#btnListen', r).addEventListener('click', () => {
+  };
+  const listen = () => {
     if (screen.activeListening) screen.listenActiveSentence();
     else {
       speaker.unlock();
       screen.pronounce(s.currentItem);
     }
-  });
+  };
+  $('#btnPrevious', r).addEventListener('click', () => s.anterior());
+  $('#btnNext', r).addEventListener('click', () => screen.advanceStudy());
+  $('#btnPause', r).addEventListener('click', togglePause);
+  $('#btnEnd', r).addEventListener('click', () => screen.endSession());
+  $('#btnListen', r).addEventListener('click', listen);
   if (screen.activeListening) {
     $('#btnReveal', r).addEventListener('click', () => {
       if (!screen.listeningReadyToReveal) return;
@@ -281,11 +285,10 @@ export function bindStudy(screen) {
   screen.events.on(document, 'keydown', (e) => {
     if (e.target.closest?.('input, textarea, select') || e.altKey || e.ctrlKey || e.metaKey) return;
     const actions = {
-      ' ': () => s.alternar(),
+      ' ': togglePause,
       ArrowRight: () => screen.advanceStudy(),
       ArrowLeft: () => s.anterior(),
-      Enter: () =>
-        screen.activeListening ? screen.listenActiveSentence() : screen.pronounce(s.currentItem),
+      Enter: listen,
       Escape: () => screen.endSession(),
     };
     const action = actions[e.key];

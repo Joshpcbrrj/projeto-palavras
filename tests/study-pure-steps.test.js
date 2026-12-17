@@ -54,20 +54,45 @@ describe('quiz', () => {
     ]);
   });
 
-  // Comportamento anterior ao Prompt 2, mantido como estava: o corte em quatro vem depois do
-  // embaralhamento (a opção correta pode ficar de fora com cinco ou mais significados).
-  test('no máximo quatro opções, embaralhadas uma vez', () => {
-    const many = new Map(['a', 'b', 'c', 'd', 'e', 'f'].map((item) => [item, `m-${item}`]));
-    const shuffle = vi.fn((list) => [...list].reverse());
-    const options = quizOptions({
-      item: 'a',
-      items: [...many.keys()],
-      meanings: many,
-      direction: QUIZ_DIRECTIONS.WORD_TO_MEANING,
-      shuffle,
+  // Prompt 2a: a correta sempre entra, com até três distratores; o embaralhamento invertido
+  // põe a correta no fim, onde o corte antigo em quatro a deixava de fora.
+  describe.each([5, 6, 10])('com %i significados', (total) => {
+    const letters = 'abcdefghij'.slice(0, total).split('');
+    const many = new Map(letters.map((item) => [item, `m-${item}`]));
+    const reverse = vi.fn((list) => [...list].reverse());
+
+    test.each([
+      [QUIZ_DIRECTIONS.WORD_TO_MEANING, 'm-a'],
+      [QUIZ_DIRECTIONS.MEANING_TO_WORD, 'a'],
+    ])('%s: quatro opções, sempre com a correta, sem repetir', (direction, answer) => {
+      const options = quizOptions({
+        item: 'a',
+        items: letters,
+        meanings: many,
+        direction,
+        shuffle: reverse,
+      });
+      expect(options).toHaveLength(4);
+      expect(options.filter((option) => option.correta)).toEqual([
+        { value: answer, label: answer, correta: true },
+      ]);
+      expect(new Set(options.map((option) => option.value)).size).toBe(4);
     });
-    expect(shuffle).toHaveBeenCalledOnce();
-    expect(options).toHaveLength(4);
+  });
+
+  test('o embaralhamento padrão nunca deixa a correta de fora', () => {
+    const letters = 'abcdefghij'.split('');
+    const many = new Map(letters.map((item) => [item, `m-${item}`]));
+    for (let round = 0; round < 50; round += 1) {
+      const options = quizOptions({
+        item: 'j',
+        items: letters,
+        meanings: many,
+        direction: QUIZ_DIRECTIONS.WORD_TO_MEANING,
+      });
+      expect(options).toHaveLength(4);
+      expect(options.some((option) => option.value === 'm-j' && option.correta)).toBe(true);
+    }
   });
 
   test('o embaralhamento padrão mantém a correta entre as opções', () => {
