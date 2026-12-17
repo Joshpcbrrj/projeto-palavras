@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** Reduzido pela Decisão 81 (i): "salvar este conteúdo do Caderno como avulso, sem o progresso", com a prévia do que vai no arquivo e a nota de quem manda, sobre o formato avulso do pacote v3 (81a). Quem recebe abre em "Abrir conteúdo salvo" e usa o "Adicionar ao caderno" da [E21](E21-fluxo-por-conteudo-etapa-base.md); não há função "Acrescentar ao meu Caderno" à parte. A nota de quem manda pode usar a Nota do conteúdo (81d), trocada pela de quem manda só no arquivo. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: exportar uma lição do Caderno como arquivo para outra pessoa abrir no app, sem o progresso de quem mandou, e acrescentá-la ao próprio Caderno. Fica fora: servidor, link de compartilhamento, conta, turma on-line e mesclar Cadernos (Decisão 32, D5).
 

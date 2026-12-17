@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** A lista de fluxos inclui: criar um conteúdo de cada cartão, salvar avulso, abrir conteúdo salvo e adicionar ao caderno ([E21](E21-fluxo-por-conteudo-etapa-base.md)); a Nota no app, no PDF e no EPUB; "CONTEÚDO N" no livro e a recuperação de um PDF leve com "LIÇÃO N"; as etiquetas de cada conteúdo e a tradução ao final ([E17](E17-modo-de-revisao-por-licao-e-limite-de-licoes.md)); e o "Editar caderno" em dois níveis, nos leitores reais de PDF e de EPUB. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: validar e registrar. Defeitos viram PRs fix/... próprios, antes do rebrand.
 

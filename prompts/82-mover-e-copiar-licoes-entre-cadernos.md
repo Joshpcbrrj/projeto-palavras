@@ -6,6 +6,8 @@
 
 > **Ajustes do planejamento 04 (10/12/2026):** Mover e copiar exige o mesmo idioma só entre Cadernos do tipo Idiomas; nos outros tipos, cada lição tem o próprio idioma (Decisão 64, etapa E03). O tipo e os campos da lição vão junto. Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 81 (17/12/2026):** O "Adicionar ao caderno" da [E21](E21-fluxo-por-conteudo-etapa-base.md) é a operação de base: copiar é salvar o conteúdo e adicioná-lo a outro Caderno, e mover é copiar e apagar do Caderno de origem. Na interface, "lições" se lê "conteúdos" (Decisão 81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: mover ou copiar uma ou várias lições de um Caderno para outro do mesmo idioma, para dividir um Caderno por tema ou juntar dois Cadernos. Fica fora: juntar Cadernos de idiomas diferentes e mudar o idioma de uma lição.
 

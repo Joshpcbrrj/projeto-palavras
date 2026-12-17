@@ -6,6 +6,8 @@
 
 > **Ajustes do planejamento 04 (10/12/2026):** Os tipos de material deste prompt (livro, filme, série, vídeo e discurso) passam a ser tipos de lição e `campos` do catálogo da etapa E03 (Decisão 55f). O ciclo 05 depois da E03 revê este prompt. Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 81 (17/12/2026):** O cartão Ler, o visualizador ([E15](E15-visualizador-de-arquivos.md)), a leitura de livros com destaques ([E18](E18-leitura-de-livros-com-narracao-e-destaques.md)) e o conteúdo Destaque cobrem a parte "livro" deste prompt, e a origem do trecho vem da E15. Filme, série, vídeo e discurso ficam para os campos próprios da [E09](E09-campos-personalizados-do-caderno.md) (Decisão 72b). A reescrita no ciclo 05 antes do Bloco C confere o que sobra. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: os tipos trecho de livro, trecho de filme, trecho de série, vídeo (aula ou podcast) e discurso ou citação, sobre a base do Prompt 34, com a origem sugerida a partir do arquivo aberto, o tempo da cena nas legendas e letras sincronizadas (.lrc). Fica para depois: tradução embaixo de cada linha, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (73).
 

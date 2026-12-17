@@ -3,7 +3,7 @@
 - [ ] Feito
 
 ```txt
-Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 43).
+Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no editor geral (E21, na área dos campos), no "Editar caderno" (os dois níveis da E17), no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 43).
 
 Contexto: Projeto SkillHNotes, etapa E09 da série E (Decisão 48), depois da E08 e antes do Prompt 46 (o formato final precisa conhecer os campos próprios). Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e da E08 e o "Diário de aprendizado" do PLANO-EVOLUCAO.md.
 Origem: pedido do dono do projeto durante a E03 (1/2) (11/12/2026): avaliar se não seria melhor a pessoa criar o tipo e os campos do Caderno. A escolha foi o caminho híbrido, numa etapa própria.
@@ -54,7 +54,7 @@ docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITE
 - Versão: funcionalidade, sobe o segundo número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
 
 ## Relatório final
-Modelo escolhido, limites e tamanho medido, telas, PDF, EPUB e recuperação, testes (com números), cobertura e o que o Prompt 46 precisa saber.
+Modelo escolhido, limites e tamanho medido, telas, PDF, EPUB e recuperação, testes (com números), cobertura e o que o Prompt 46 e a E04 (as regras customizáveis do Conteúdo livre) precisam saber.
 
-Depois do merge, preparar a transição ao Bloco C e a reorganização dos Prompts 34 a 36 (Decisão 72) ao executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md. A transição ao Bloco C fica para o ciclo da E04 (Conteúdo livre), que fecha o Bloco B (Decisão 81k).
 ```

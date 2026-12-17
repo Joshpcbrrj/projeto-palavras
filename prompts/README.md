@@ -51,7 +51,7 @@ Vale para os prompts da série E escritos ou revistos a partir da E14. Cada um d
 
 ## Ordem
 
-**Antes de tudo: as decisões pendentes da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). Depois das respostas, os prompts pendentes são reescritos e renumerados em sequência direta (1, 2, 3…), com a tabela "número antigo → número novo" aqui. Até lá, a lista abaixo continua como está.
+**Antes de tudo: as decisões pendentes da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). As nove foram respondidas em 17/12/2026 e viraram a Decisão 81: o Bloco B foi reescrito sob o layout da Decisão 80, os Blocos C a G ganharam um ajuste curto no topo dos prompts afetados (a reescrita completa vem no ciclo 05 antes de cada bloco), e os Prompts 32, 33, 87 e a E20 foram encerrados (em [feitos/](feitos/)). A renumeração em sequência direta (1, 2, 3…), com a pasta `prompts/abertos/` e a tabela "número antigo → número novo" aqui, sai no PR seguinte. Nos prompts ainda não reescritos, "lição" na parte que a pessoa vê se lê "conteúdo" depois da etapa base (Decisão 81j).
 
 - [x] [01 — Formato do conteúdo avulso para todos os tipos](decisoes/01-formato-do-conteudo-avulso.md)
 - [x] [02 — Cartões de tipos que ainda não existem por inteiro](decisoes/02-cartoes-de-tipos-ainda-incompletos.md)
@@ -100,31 +100,29 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para
 - [x] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](feitos/E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
 - [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67, após o merge do ciclo 05 da E13)
 - [ ] [E07 — Telas em JS divididas por responsabilidade](E07-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
+- [ ] [E21 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](E21-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; em duas partes, com a E20 dentro)
 - [ ] [E14 — Calendário de revisões: o que revisar hoje e nos próximos dias](E14-calendario-de-revisoes.md) (Decisão 74b)
 - [ ] [E15 — Visualizador de arquivos: abrir, ver e usar o trecho](E15-visualizador-de-arquivos.md) (Decisão 74f; substitui os Prompts 32 e 33)
 - [ ] [E16 — Subtelas da tela inicial: cada caminho com a mesma organização](E16-subtelas-da-tela-inicial.md) (Decisão 74c)
-- [ ] [E17 — Modo de revisão por lição e limite de lições do Caderno](E17-modo-de-revisao-por-licao-e-limite-de-licoes.md) (Decisão 75)
-- [ ] [E18 — Leitura de livros com narração, destaques e a lição Destaque](E18-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
+- [ ] [E17 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](E17-modo-de-revisao-por-licao-e-limite-de-licoes.md) (Decisões 75 e 81g; em duas partes)
+- [ ] [E18 — Leitura de livros com narração, destaques e o conteúdo Destaque](E18-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
 - [ ] [E19 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques](E19-quadrinhos-e-mangas-cbz.md) (Decisão 76d; em duas partes, Decisão 78)
-- [ ] [E20 — "Marcador": o nome do progresso salvo na interface](E20-marcador-o-progresso-salvo.md) (Decisão 77)
-- [ ] [E04 — Notas como páginas do Caderno](E04-notas-como-paginas-do-caderno.md) (Decisão 65)
-- [ ] [E05 — Editor Markdown completo, no estilo do Joplin](E05-editor-markdown-completo.md) (Decisão 66)
+- [ ] [E05 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](E05-editor-markdown-completo.md) (Decisões 66 e 81f)
 - [ ] [E08 — Blocos de música no editor: tablaturas e partituras](E08-blocos-de-musica-no-editor.md) (Decisão 69c)
 - [ ] [E09 — Campos personalizados do Caderno](E09-campos-personalizados-do-caderno.md) (Decisão 69d)
+- [ ] [E04 — Conteúdo livre: editor de texto e regras customizáveis](E04-notas-como-paginas-do-caderno.md) (Decisões 65 e 81e)
 
-A Decisão 79 antecipa E06 e E07 antes da E14. Executar o ciclo 05 após o merge de cada etapa E completa, inclusive E13, E06 e E07. Em E18 e E19, concluir as duas partes antes do ciclo correspondente. A E09 encerra o Bloco B.
+A Decisão 79 antecipa E06 e E07 antes da E14, e a Decisão 81 (k) põe a etapa base da Decisão 80 (E21) logo depois da E07 e a E04 (Conteúdo livre) no fim. Executar o ciclo 05 após o merge de cada etapa E completa, inclusive E13, E06 e E07. Em E21, E17, E18 e E19, concluir as duas partes antes do ciclo correspondente. A E04 encerra o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada à E21 (Decisão 81l).
 
 ### Bloco C: idiomas e materiais
 
-Os Prompts 34 a 36 foram revistos no ciclo 05 da E03 ([análise](planejamento/saidas/05-ciclo-e03-materiais-com-origem.md)) e são reorganizados no ciclo 05 antes deste bloco (Decisão 72); até lá, continuam como estão.
+Os Prompts 34 a 36 foram revistos no ciclo 05 da E03 ([análise](planejamento/saidas/05-ciclo-e03-materiais-com-origem.md)) e são reorganizados no ciclo 05 antes deste bloco (Decisões 72 e 81j); até lá, valem com o ajuste da Decisão 81 no topo. Os Prompts [32](feitos/32-escolher-o-trecho-de-arquivos-externos-txt.md) e [33](feitos/33-escolher-o-trecho-de-arquivos-externos-epub.md) foram encerrados, substituídos pela E15 (Decisão 81l).
 
 - [ ] [27 — Dicionários de fonética (IPA) e consulta no navegador](27-dicionarios-de-fonetica-ipa-e-consulta-no.md)
 - [ ] [28 — Fonética no modo Palavras: opção, tela e formato](28-fonetica-no-modo-palavras-opcao-tela-e.md)
 - [ ] [29 — Fonética no PDF, no EPUB e no Caderno](29-fonetica-no-pdf-no-epub-e-no.md)
 - [ ] [30 — Escrita da interface em japonês: 漢字かな, ひらがな ou カタカナ](30-escrita-da-interface-em-japones-ou.md)
 - [ ] [31 — Rōmaji como entrada: ler com a voz japonesa e responder digitando](31-romaji-como-entrada-ler-e-digitar.md)
-- [ ] [32 — Escolher o trecho de arquivos externos: TXT, MD, SRT e VTT](32-escolher-o-trecho-de-arquivos-externos-txt.md) (substituído pela E15, Decisão 74f: encerrado no PR da E15)
-- [ ] [33 — Escolher o trecho de arquivos externos: EPUB e PDF](33-escolher-o-trecho-de-arquivos-externos-epub.md) (substituído pela E15, Decisão 74f: encerrado no PR da E15)
 - [ ] [34 — Materiais com origem (1/3): base comum, letras de música, poema e meu texto](34-materiais-com-origem-1-3-base-e-letras-de-musica.md)
 - [ ] [35 — Materiais com origem (2/3): livro, filme, série, vídeo e discurso](35-materiais-com-origem-2-3-livro-filme-serie-e-video.md)
 - [ ] [36 — Materiais com origem (3/3): tradução embaixo de cada linha, completar o texto, estrofes e anotações](36-materiais-com-origem-3-3-traducao-completar-e-estrofes.md)
@@ -170,7 +168,7 @@ O Prompt 65 vem antes do 46 (Decisões 49 e 51).
 
 ### Bloco G: aprendizagem
 
-O 87 é encerrado (Decisão 49): executar só para registrar o encerramento.
+O [87](feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (Decisões 49 e 81l).
 
 - [ ] [64 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões](64-abertura-da-rodada-de-aprendizagem-conferir-o.md)
 - [ ] [66 — Tipos em JSDoc conferidos pelo TypeScript, sem build](66-tipos-em-jsdoc-conferidos-pelo-typescript-sem.md)
@@ -194,6 +192,5 @@ O 87 é encerrado (Decisão 49): executar só para registrar o encerramento.
 - [ ] [84 — Busca nos Cadernos abertos](84-busca-nos-cadernos-abertos.md)
 - [ ] [85 — Estudo rápido de 5 minutos e continuar de onde parei](85-estudo-rapido-e-continuar-de-onde-parei.md)
 - [ ] [86 — Gravar a própria voz e comparar no shadowing](86-gravar-a-propria-voz-e-comparar-no.md)
-- [ ] [87 — "Ouvir e lembrar": revisão por áudio em Palavras e Frases](87-ouvir-e-lembrar-revisao-por-audio-em.md)
 - [ ] [88 — Capturar expressões no leitor sem interromper a leitura](88-capturar-expressoes-no-leitor-sem-interromper-a.md)
 - [ ] [89 — Validação em aparelhos reais e fechamento da rodada](89-validacao-em-aparelhos-reais-e-fechamento-da.md)

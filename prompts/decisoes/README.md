@@ -8,6 +8,8 @@ A Decisão 80 (f) pede que as questões que só o dono do projeto pode decidir f
 2. Escrever a escolha na seção "Resposta do dono", com as observações, e marcar `- [x] Respondida`. A resposta pode ser uma das alternativas, uma combinação ou outra solução.
 3. Quando todas as questões que bloqueiam estiverem respondidas, as respostas viram uma decisão em `DECISOES.md`, os prompts pendentes são reescritos sob o layout da Decisão 80 e a fila é renumerada em sequência direta (1, 2, 3…), com a tabela "número antigo → número novo" no `prompts/README.md`. Até lá, nada é renumerado e os prompts continuam como estão.
 
+**Estado (17/12/2026):** as nove questões foram respondidas e viraram a [Decisão 81](../../DECISOES.md). O Bloco B foi reescrito, os Blocos C a G ganharam um ajuste curto, e a renumeração com a pasta `prompts/abertos/` sai num PR próprio.
+
 As respostas e as observações do dono são preservadas. Uma questão respondida só é reaberta diante de conflito real ou evidência nova, com a divergência identificada.
 
 ## Questões

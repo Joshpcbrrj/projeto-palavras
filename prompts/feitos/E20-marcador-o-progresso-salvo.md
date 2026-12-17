@@ -1,6 +1,8 @@
 # PROMPT E20 — "Marcador": o nome do progresso salvo na interface
 
-- [ ] Feito
+- [x] Feito (encerrado)
+
+> **Encerrado sem execução própria (Decisão 81 (l), 17/12/2026):** incorporado à etapa base da Decisão 80 ([E21](../E21-fluxo-por-conteudo-etapa-base.md), 1/2, item 3.5), porque o "Abrir marcador" fica em "Continuar". O texto abaixo é o registro do pedido.
 
 ```txt
 Escopo: a interface passa a chamar de "Marcador" o arquivo do progresso salvo (o JSON que guarda onde a pessoa parou num estudo), em todas as telas, avisos e diálogos, nos 8 idiomas, no README e no guia de uso. Fica de fora: o formato do progresso e a extensão `.json` (não mudam); o JSON do Caderno (continua com o nome de hoje); os destaques da leitura de livros (E18, "Destaques").

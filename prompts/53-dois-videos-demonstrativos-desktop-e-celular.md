@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** Os roteiros dos vídeos seguem o fluxo por conteúdo (Decisão 80): criar um conteúdo por um cartão de tipo, salvar avulso, adicionar a um Caderno, escrever a Nota e baixar o livro. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: vídeos, legendas e GIF, sem mudar o app.
 

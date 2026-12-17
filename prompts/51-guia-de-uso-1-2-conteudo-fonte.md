@@ -4,6 +4,8 @@
 
 > **Ajuste da Decisão 74 (e) (12/12/2026):** O guia é o manual do app, um tutorial com imagens, aberto por três opções sempre visíveis no topo da tela inicial: "Ver na tela", "PDF" e "EPUB". Escrever a fonte (docs/guide/source/) para ser lida também dentro do app, com o renderizador de Markdown do app (js/core/markdown.js) e as imagens em caminhos relativos, sem nada que só funcione no PDF ou no EPUB. As capturas mostram a tela inicial da E13 e as subtelas da E16.
 
+> **Ajuste da Decisão 81 (17/12/2026):** O conteúdo-fonte do guia segue a tela inicial da Decisão 80 e o fluxo por conteúdo: "Criar conteúdo" com os cartões de tipo, "Continuar", o editor geral e os editores de cada tipo, "Salvar avulso" e "Adicionar ao caderno", a Nota, as etiquetas e o "Editar caderno" em dois níveis. O guia diz "conteúdo" e "Marcador" (Decisões 77 e 81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Preparar exemplos originais opcionais para download no Manual e testar a abertura com dados fictícios. Não exigir download para ler o guia (Decisão 79).
 

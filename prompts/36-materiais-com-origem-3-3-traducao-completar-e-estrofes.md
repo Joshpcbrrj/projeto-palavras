@@ -6,6 +6,8 @@
 
 > **Ajustes do planejamento 04 (10/12/2026):** Os complementos valem para os tipos de lição da etapa E03 com corpo em texto (letra, poema, roteiro, trecho). O ciclo 05 depois da E03 revê este prompt. Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 81 (17/12/2026):** A tradução embaixo de cada linha passa a ser uma das duas posições da etiqueta Tradução de cada conteúdo: embaixo, em sombra (o padrão), ou ao final do texto (Decisões 81g e 81h, que reveem as 41 e 42), implementadas na [E17](E17-modo-de-revisao-por-licao-e-limite-de-licoes.md) (2/2). Completar o texto, as estrofes e as anotações por linha continuam aqui, como campos opcionais (Decisão 72c), e a anotação de cada conteúdo é a Nota ao final ([E21](E21-fluxo-por-conteudo-etapa-base.md)). A reescrita no ciclo 05 antes do Bloco C confere o que sobra. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: complementos do material com origem: tradução embaixo de cada linha, em sombra, completar o texto de ouvido, montar na ordem, estrofes e refrão e anotação por linha. Fica para depois: coleções, índice por tema, linha de referência e palavras do material (73).
 

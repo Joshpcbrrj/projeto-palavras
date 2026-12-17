@@ -6,6 +6,8 @@
 
 > **Ajustes do planejamento 04 (10/12/2026):** A origem do material passa a ser o `tipo` e os `campos` da lição criados na etapa E03 (Decisão 55f), sem uma segunda lista de tipos. O ciclo 05 depois da E03 revê este prompt. Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 81 (17/12/2026):** Os tipos de conteúdo da Decisão 80 cobrem parte deste prompt: a Letra com cifra e o editor Música ([E08](E08-blocos-de-musica-no-editor.md)), o Poema, o Roteiro, o Trecho e o Conteúdo livre ("Mais tipos" e [E04](E04-notas-como-paginas-do-caderno.md)), e todo conteúdo nasce avulso, com a Nota ao final ([E21](E21-fluxo-por-conteudo-etapa-base.md)). Sobra a base comum da origem do material (os campos de origem e as letras com tempo), que a reescrita no ciclo 05 antes do Bloco C confere contra os campos do catálogo e os campos próprios da [E09](E09-campos-personalizados-do-caderno.md). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: a base comum do "material com origem" (tipo, campos da origem e link, estudo com as frases embaralhadas e depois na ordem, arquivo em duas partes) e os tipos letra de música, poema, meu texto e outra origem. Fica para depois: livro, filme, série, vídeo e discurso (35); tradução embaixo de cada linha, completar o texto, montar na ordem, estrofes e anotação (36); coleções, índice por tema, linha de referência e palavras do material (73).
 

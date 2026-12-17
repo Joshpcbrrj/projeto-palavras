@@ -8,6 +8,8 @@
 
 > **Ajuste da E02 (11/12/2026, Decisão 65):** Na v2, o Caderno pode ter só notas, sem nenhuma lição: o validador aceita zero lições quando há pelo menos uma nota (e continua recusando o Caderno sem lições e sem notas), o Caderno pode ser criado pela primeira nota, e o painel, o PDF e o EPUB de um Caderno sem lições ficam sem a parte de revisão (Decisão 53c). A posição das notas entre as lições (E04, `depoisDaLicao`) entra no formato final com o nome em inglês. Vale sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 81 (17/12/2026):** Levar ao formato final, com os nomes em inglês: os campos opcionais do conteúdo avulso no pacote (Decisão 81a); a Nota de cada conteúdo (81d); os tipos Documentação, Diário e Conteúdo livre, o campo de data e o modo `markdown` (81e e 81f); as etiquetas de funcionalidade e a posição da tradução (81g e 81h); e os campos próprios (E09). Decidir aqui o nome do campo `sessoes` (adiado pela Decisão 80a: `lessons`, `contents` ou outro) e o nome dos arquivos `sessao-N.xhtml` do EPUB. O campo `depoisDaLicao` da E04 não existe mais: a "nota entre lições" virou o Conteúdo livre (81e), e o Caderno só de notas do ajuste acima é conferido à luz dele (um Caderno só de Conteúdos livres já é aceito pela v1). A regra "Termo" do CLAUDE.md passa a valer para "Conteúdo". Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: nome do app, marcadores e campos dos formatos e Caderno v2. Os identificadores do código já estão em inglês desde o Prompt 16. Fica para depois: remover a leitura antiga (Prompt 47, no mesmo lançamento) e a documentação técnica (48 e 49).
 

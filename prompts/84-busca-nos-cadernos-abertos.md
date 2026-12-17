@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A busca inclui as notas (Decisão 57). Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 81 (17/12/2026):** A busca procura também na Nota de cada conteúdo (Decisão 81d), além das notas gerais do Caderno. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: procurar uma palavra, expressão ou frase em todos os Cadernos e materiais abertos e ir direto para a lição. Fica fora: busca na internet, índice guardado no navegador e busca por significado.
 
