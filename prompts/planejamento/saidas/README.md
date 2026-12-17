@@ -6,6 +6,7 @@ Cada prompt de [../](../README.md) grava aqui o seu relatório, e o prompt segui
 - `02-decisoes.md`: decisões do dono do projeto e o que ficou adiado (prompt 02).
 - `03-arquitetura.md`: resumo da arquitetura e o que o 04 precisa saber (prompt 03).
 - `04-etapas.md`: etapas escolhidas, posição na fila e ajustes nos prompts existentes (prompt 04).
+- `fluxo-por-conteudo-demo.png` (fonte em `fluxo-por-conteudo-demo.html`): o fluxo por conteúdo aprovado na Decisão 80 (tela inicial, editor, adicionar ao caderno e o conteúdo no livro). As demos de cada editor ficam em `telas/`, uma por tela.
 
 Os ciclos (prompt 05) registram o aprendizado no `PLANO-EVOLUCAO.md`, não aqui. Quando um ciclo revê prompts antigos e deixa a reorganização para depois, a análise fica aqui:
 

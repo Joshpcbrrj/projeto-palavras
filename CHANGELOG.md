@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - O ciclo da E13 registra a validação da tela inicial e prepara a E06 para dividir o CSS por área, preservando a cascata e os testes do calendário.
+- Decisão 80: o fluxo por conteúdo ("Lição" vira "Conteúdo", com Nota em cada um), a nova parte de baixo da tela inicial ("Criar conteúdo" por tipo e "Continuar"), "Salvar avulso" e "Adicionar ao caderno" no editor, os requisitos dos editores e a reorganização da fila (decisões em `prompts/decisoes/` primeiro, depois numeração direta). Demo em `prompts/planejamento/saidas/fluxo-por-conteudo-demo.png`.
 
 ## [3.42.0] - 2026-12-16
 

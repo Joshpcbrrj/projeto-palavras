@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demo — fluxo por conteúdo (Decisão 80)</title>
+    <style>
+      :root {
+        --fundo: #0b1120; --superficie: #131c2e; --superficie-2: #18233a;
+        --borda: #2a3a55; --texto: #e5e9f0; --texto-2: #94a3b8;
+        --primaria: #7c3aed; --primaria-texto: #c4b5fd;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--fundo); color: var(--texto);
+        font-family: "Segoe UI", system-ui, sans-serif; width: 1180px; }
+      .tela { border-bottom: 6px solid #000; }
+      .rotulo { background: #facc15; color: #111; font: 700 14px system-ui; padding: 6px 22px; }
+      header { display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 22px; border-bottom: 1px solid var(--borda); background: #111a2c; }
+      .brand { display: flex; gap: 12px; align-items: center; }
+      .logo { width: 44px; height: 44px; border-radius: 12px; background: #4f46e5; }
+      .brand b { font-size: 19px; display: block; } .brand small { color: var(--texto-2); }
+      .tools span { border: 1px solid var(--borda); border-radius: 10px; padding: 8px 14px; margin-left: 8px; }
+      .manual { display: flex; align-items: center; gap: 10px; padding: 8px 22px;
+        background: #16213a; border-bottom: 1px solid var(--borda); font-size: 14px; }
+      .manual .sub { color: var(--texto-2); flex: 1; }
+      .mbtn, .btn { border: 1px solid var(--primaria); color: var(--primaria-texto); border-radius: 8px;
+        padding: 6px 12px; font-weight: 600; font-size: 14px; }
+      .mbtn.main, .btn.main { background: var(--primaria); color: #fff; }
+      main { padding: 24px 22px 32px; }
+      .eyebrow { letter-spacing: .08em; font-size: 13px; color: var(--texto-2); font-weight: 700; }
+      h1 { font-size: 34px; margin: 8px 0 4px; }
+      .lead, .muted { color: var(--texto-2); } .lead { margin: 0 0 20px; }
+      h2 { font-size: 13px; letter-spacing: .08em; color: var(--texto-2); margin: 28px 0 6px; }
+      .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+      .card { border: 1px solid var(--borda); border-radius: 16px; padding: 20px; background: var(--superficie-2);
+        border-left: 4px solid var(--c); }
+      .card b, .tile b { font-size: 18px; display: block; margin-bottom: 4px; }
+      .card p, .tile p, .box p { margin: 0; color: var(--texto-2); font-size: 14px; }
+      .tile { border: 1px solid var(--borda); border-radius: 16px; padding: 18px; background: var(--superficie); min-height: 140px; }
+      .tile i { display: block; width: 28px; height: 28px; border: 2px solid var(--c); border-radius: 8px; margin-bottom: 10px; }
+      .chips { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+      .chip { border: 1px solid var(--borda); background: var(--superficie); border-radius: 999px; padding: 8px 15px; font-weight: 600; font-size: 14px; }
+      .chip.on { background: var(--primaria); border-color: var(--primaria); }
+      .box { border: 1px solid var(--borda); border-radius: 16px; padding: 16px 20px; background: var(--superficie); }
+      .foot { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--borda); color: var(--texto-2);
+        font-size: 14px; display: flex; justify-content: space-between; }
+      .bar { display: flex; align-items: center; gap: 12px; padding: 12px 22px; background: #111a2c; border-bottom: 1px solid var(--borda); }
+      .bar b { flex: 1; } .bar a { color: var(--primaria-texto); font-weight: 600; }
+      .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+      .field { font-size: 13px; color: var(--texto-2); font-weight: 600; margin-bottom: 14px; }
+      .input { margin-top: 6px; border: 1px solid var(--borda); background: #0f172a; border-radius: 10px; padding: 11px 12px;
+        color: var(--texto); font-weight: 400; font-size: 15px; white-space: pre-line; }
+      .g3f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .livro { background: #f8f5ee; color: #1f1d21; border-radius: 12px; padding: 22px; font-family: Georgia, serif; }
+      .livro hr { border: 0; border-top: 1px solid #d9d2c5; margin: 14px 0; }
+      .nota { margin-top: 14px; border-left: 3px solid #b49a68; padding: 6px 10px; background: #f1e9d6; font-size: 13px; }
+      .dialog { width: 520px; margin: 40px auto; background: var(--superficie); border: 1px solid var(--borda); border-radius: 18px; padding: 24px; }
+      .opt { padding: 12px 14px; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--borda); background: #0f172a; }
+      .opt.on { border: 2px solid var(--primaria); background: #2e1f5e; }
+      .ok { margin: 14px 22px 0; padding: 10px 16px; border-radius: 10px; background: #14321f; color: #86efac; font-size: 14px; }
+      .toc div { padding: 10px 12px; border-radius: 10px; margin-bottom: 6px; }
+      .toc .on { background: #2e1f5e; border: 1px solid var(--primaria); }
+    </style>
+  </head>
+  <body>
+    <section class="tela">
+      <div class="rotulo">1 · Tela inicial</div>
+      <header>
+        <div class="brand">
+          <div class="logo"></div>
+          <div><b>SkillHNotes</b><small>Seus cadernos. Seu ritmo.</small></div>
+        </div>
+        <div class="tools"><span>PT ▾</span><span>Tema</span></div>
+      </header>
+      <div class="manual">
+        <b>Manual do app</b><span class="sub">Tutorial com imagens, passo a passo</span>
+        <span class="mbtn main">Ver na tela</span><span class="mbtn">PDF</span
+        ><span class="mbtn">EPUB</span>
+      </div>
+      <main>
+        <div class="eyebrow">SEU CONTEÚDO. SEU RITMO. SEUS CADERNOS.</div>
+        <h1>O que você quer fazer hoje?</h1>
+        <p class="lead">Guarde, organize e revise o que você aprende, em cadernos que são seus.</p>
+        <div class="g3">
+          <div class="card" style="--c:#7c3aed">
+            <b>Criar caderno</b>
+            <p>Comece um caderno novo: idiomas, música, culinária, misto…</p>
+          </div>
+          <div class="card" style="--c:#0ea5e9">
+            <b>Abrir caderno</b>
+            <p>Abra um caderno (PDF ou EPUB) para estudar ou revisar.</p>
+          </div>
+          <div class="card" style="--c:#f59e0b">
+            <b>Editar caderno</b>
+            <p>Mude nome, tipo, ordem dos conteúdos e o modo de revisão.</p>
+          </div>
+        </div>
+        <h2>CRIAR CONTEÚDO</h2>
+        <p class="muted" style="margin:0 0 14px;font-size:14px">
+          Cada conteúdo nasce avulso. Depois você salva o arquivo ou adiciona a um caderno.
+        </p>
+        <div class="g5">
+          <div class="tile" style="--c:#a78bfa">
+            <i></i><b>Idiomas</b>
+            <p>Texto, frases e palavras, com áudio e flashcards</p>
+          </div>
+          <div class="tile" style="--c:#38bdf8">
+            <i></i><b>Documentação</b>
+            <p>Editor Markdown para documentação técnica ou geral</p>
+          </div>
+          <div class="tile" style="--c:#34d399">
+            <i></i><b>Ler</b>
+            <p>Mangá, PDF ou EPUB: envie o arquivo; trechos viram destaques</p>
+          </div>
+          <div class="tile" style="--c:#fbbf24">
+            <i></i><b>Diário</b>
+            <p>Uma página do diário, com a data de hoje</p>
+          </div>
+          <div class="tile" style="--c:#f472b6">
+            <i></i><b>Música</b>
+            <p>Cifra, partitura e tablatura no editor</p>
+          </div>
+        </div>
+        <div class="chips">
+          <span class="muted" style="font-size:13px;font-weight:600">Mais tipos:</span>
+          <span class="chip">Receita</span><span class="chip">Poema</span
+          ><span class="chip">Roteiro</span><span class="chip">Trecho de livro</span
+          ><span class="chip">Frases (citações)</span>
+        </div>
+        <h2>CONTINUAR</h2>
+        <div class="g3">
+          <div class="box">
+            <b>Abrir conteúdo salvo</b>
+            <p>Um conteúdo avulso (JSON, PDF ou EPUB) para editar ou adicionar a um caderno.</p>
+          </div>
+          <div class="box">
+            <b>Abrir marcador</b>
+            <p>Volte ao estudo de onde parou (progresso salvo).</p>
+          </div>
+          <div class="box">
+            <b>Calendário de revisões</b>
+            <p>Aparece quando há caderno aberto: hoje 3 conteúdos, amanhã 2.</p>
+          </div>
+        </div>
+        <div class="foot">
+          <span>Apoie o projeto (Pix · Bitcoin · outras)</span><span>Sobre · Ajuda</span>
+        </div>
+      </main>
+    </section>
+
+    <section class="tela">
+      <div class="rotulo">
+        2 · Editor do conteúdo (layout geral; cada editor é desenhado na própria etapa)
+      </div>
+      <div class="bar">
+        <a>← Início</a><span class="muted">/</span><b>Novo conteúdo · Texto de idiomas</b>
+        <span class="btn">Estudar agora</span
+        ><span class="btn">Salvar avulso <small>JSON · PDF · EPUB</small></span
+        ><span class="btn main">Adicionar ao caderno</span>
+      </div>
+      <main class="cols">
+        <div>
+          <div class="chips" style="margin:0 0 14px">
+            <span class="chip on">Texto</span><span class="chip">Frases</span
+            ><span class="chip">Palavras</span>
+          </div>
+          <div class="field">
+            Título
+            <div class="input">Texto teste</div>
+          </div>
+          <div class="field">
+            Conteúdo
+            <div class="input" style="min-height:150px">
+              I went to the market yesterday. Eu fui ao mercado ontem.
+            </div>
+          </div>
+          <div class="box">
+            <b>Nota</b> <span class="muted">(opcional, pessoal)</span>
+            <div class="input">Por que guardei isto, o que lembrar…</div>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow" style="font-size:12px;margin-bottom:8px">COMO APARECE NO LIVRO</div>
+          <div class="livro">
+            <div><b>Título:</b> Texto teste</div>
+            <div style="margin-top:4px"><b>Tipo:</b> Texto de idiomas</div>
+            <hr />
+            <div style="font-size:13px;white-space:pre-line">
+              I went to the market yesterday. Eu fui ao mercado ontem.
+            </div>
+            <div class="nota"><b>Nota</b> · Por que guardei isto…</div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <section class="tela">
+      <div class="rotulo">3 · Adicionar ao caderno</div>
+      <div class="dialog">
+        <h2 style="font-size:22px;letter-spacing:0;color:var(--texto);margin:0 0 4px">
+          Adicionar ao caderno
+        </h2>
+        <p class="muted" style="margin:0 0 16px">"Texto teste" · Texto de idiomas</p>
+        <div class="opt on">
+          <b>Inglês básico</b> <span class="muted">· Idiomas · 12 conteúdos</span>
+        </div>
+        <div class="opt">
+          <b>Meu caderno de tudo</b> <span class="muted">· Misto · 31 conteúdos</span>
+        </div>
+        <p style="color:var(--primaria-texto);font-size:14px">
+          Abrir outro caderno… · Criar caderno novo com este conteúdo
+        </p>
+        <div class="field">
+          Onde entra
+          <div class="input">No fim do caderno ▾</div>
+        </div>
+        <p class="muted" style="font-size:13px">
+          O caderno é de outro tipo? O app avisa e oferece "Tornar Misto", como hoje.
+        </p>
+        <div style="text-align:right">
+          <span class="btn">Cancelar</span> <span class="btn main">Adicionar</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tela">
+      <div class="rotulo">4 · O conteúdo no livro</div>
+      <div class="bar">
+        <a>← Início</a><span class="muted">/</span><b>Inglês básico · Idiomas</b
+        ><span class="btn">Baixar caderno</span>
+      </div>
+      <div class="ok">Adicionado como conteúdo 13. Baixe o caderno para guardar.</div>
+      <main style="display:grid;grid-template-columns:1fr 2fr;gap:20px">
+        <div class="box toc">
+          <div class="eyebrow" style="font-size:12px;margin-bottom:10px">SUMÁRIO</div>
+          <div><b>11. Viagem</b><br /><span class="muted">Texto de idiomas</span></div>
+          <div>
+            <b>12. Verbos irregulares</b><br /><span class="muted">Palavras de idiomas</span>
+          </div>
+          <div class="on">
+            <b>13. Texto teste</b><br /><span class="muted">Texto de idiomas</span>
+          </div>
+        </div>
+        <div class="livro" style="padding:32px">
+          <div style="font-size:12px;letter-spacing:.12em;color:#605a5e">CONTEÚDO 13</div>
+          <div style="font-size:22px;margin-top:10px"><b>Título:</b> Texto teste</div>
+          <div style="font-size:17px;margin-top:4px;color:#4a4549">
+            <b>Tipo:</b> Texto de idiomas
+          </div>
+          <hr />
+          <div style="white-space:pre-line;line-height:1.6">
+            I went to the market yesterday. Eu fui ao mercado ontem.
+          </div>
+          <div class="nota" style="font-size:15px;padding:10px 14px">
+            <b>Nota</b><br />Por que guardei isto, o que lembrar…
+          </div>
+        </div>
+      </main>
+    </section>
+  </body>
+</html>
