@@ -123,19 +123,21 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     expect(navigations).toEqual([]);
   });
 
-  test('"Editar Caderno" leva ao card "Cadernos abertos"', () => {
+  test('os três cartões são botões (o "Editar Caderno" escolhe o Caderno, E13 2/2)', () => {
     mount();
-    const edit = root.querySelector('[data-home-action="edit"]');
-    expect(edit.tagName).toBe('A');
-    expect(edit.getAttribute('href')).toBe('#/revisar?area=cadernos');
+    for (const card of root.querySelectorAll('[data-home-action]')) {
+      expect(card.tagName).toBe('BUTTON');
+    }
   });
 
   test('painel "Lições": criar e editar lição, o Gerenciar de cada formato e o progresso', () => {
     mount();
     const panel = root.querySelector('[aria-labelledby="homeLessonsTitle"]');
+    expect([...panel.querySelectorAll('button[data-lesson-action]')].map(text)).toEqual([
+      '➕ Criar lição →',
+      '✏️ Editar lição →',
+    ]);
     expect([...panel.querySelectorAll('a')].map((a) => [text(a), a.getAttribute('href')])).toEqual([
-      ['➕ Criar lição →', '#/revisar?area=cadernos'],
-      ['✏️ Editar lição →', '#/revisar?area=cadernos'],
       ['🗂️ Gerenciar Caderno (PDF) →', '#/gerenciar-pdf'],
       ['🗂️ Gerenciar Caderno (EPUB) →', '#/gerenciar-epub'],
     ]);

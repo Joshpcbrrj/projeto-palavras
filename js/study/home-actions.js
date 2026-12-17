@@ -6,14 +6,19 @@
 
 import { LESSON_TYPE_CATALOG, NOTEBOOK_TYPE_CATALOG, NOTEBOOK_TYPES } from '../config.js';
 import { REVIEW_AREAS, ROUTES } from '../core/nav.js';
-
-/** O card "Cadernos abertos" da tela Revisar. */
-const NOTEBOOKS_HREF = `#/${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`;
+import { lessonType, notebookType } from './notebook-types.js';
 
 /**
- * As três ações principais, na ordem da demo. O "Editar Caderno" leva ao card, onde o botão
- * "Editar Caderno" (E12) já existe; a escolha do Caderno na tela inicial chega na E13 (2/2).
+ * Ações que escolhem um Caderno aberto (E13 2/2): "Editar Caderno", "Criar lição" e "Editar
+ * lição". Sem Caderno aberto, o seletor de arquivo abre direto.
  */
+export const NOTEBOOK_ACTIONS = Object.freeze({
+  EDIT: 'edit',
+  NEW_LESSON: 'new-lesson',
+  EDIT_LESSON: 'edit-lesson',
+});
+
+/** As três ações principais, na ordem da demo, todas botões. */
 export const MAIN_ACTIONS = Object.freeze([
   Object.freeze({
     key: 'create',
@@ -32,14 +37,16 @@ export const MAIN_ACTIONS = Object.freeze([
     icon: '✏️',
     titulo: 'Editar Caderno',
     descricao: 'Mude o título e o tipo, e gerencie as lições e o modo de revisão.',
-    href: NOTEBOOKS_HREF,
   }),
 ]);
 
-/** Painel "Lições": as ações do card e o Gerenciar de cada formato (o progresso fica à parte). */
+/**
+ * Painel "Lições": criar e editar lição (botões que escolhem o Caderno) e o Gerenciar de cada
+ * formato (links). O progresso fica à parte.
+ */
 export const LESSON_ACTIONS = Object.freeze([
-  Object.freeze({ key: 'new-lesson', icon: '➕', texto: 'Criar lição', href: NOTEBOOKS_HREF }),
-  Object.freeze({ key: 'edit-lesson', icon: '✏️', texto: 'Editar lição', href: NOTEBOOKS_HREF }),
+  Object.freeze({ key: NOTEBOOK_ACTIONS.NEW_LESSON, icon: '➕', texto: 'Criar lição' }),
+  Object.freeze({ key: NOTEBOOK_ACTIONS.EDIT_LESSON, icon: '✏️', texto: 'Editar lição' }),
   Object.freeze({
     key: 'manage-pdf',
     icon: '🗂️',
@@ -162,4 +169,84 @@ export function homeShortcuts(catalog = NOTEBOOK_TYPE_CATALOG, lessons = LESSON_
  */
 export function manualGuide(guides, language) {
   return guides[language] || null;
+}
+
+/** A escolha aberta pelo atalho de um tipo que já tem Caderno aberto (a pergunta própria). */
+export const SHORTCUT_CHOICE = 'atalho';
+
+/** Textos da escolha do Caderno e da lição (traduzidos pelo catálogo, nos 8 idiomas). */
+export const NOTEBOOK_CHOICE_TEXTS = Object.freeze({
+  titulo: 'Escolha o Caderno',
+  [NOTEBOOK_ACTIONS.EDIT]: 'Qual Caderno você quer editar?',
+  [NOTEBOOK_ACTIONS.NEW_LESSON]: 'Em qual Caderno entra a lição nova?',
+  [NOTEBOOK_ACTIONS.EDIT_LESSON]: 'Em qual Caderno está a lição?',
+  [SHORTCUT_CHOICE]: 'Acrescentar a um Caderno aberto ou criar outro?',
+  abrirOutro: 'Abrir outro arquivo',
+  criarOutro: 'Criar outro Caderno',
+  novo: 'Novo, ainda não baixado',
+  licaoTitulo: 'Escolha a lição',
+  licaoMensagem: 'Qual lição você quer editar?',
+  gerenciar: 'Gerenciar páginas e lições',
+});
+
+/**
+ * Formato de um Caderno aberto, pelo arquivo aberto: JSON, PDF ou EPUB. O Caderno criado na
+ * visita e ainda não baixado não tem arquivo: "Novo, ainda não baixado".
+ * @param {{fileName: string, created?: boolean, pendingDownload?: boolean}} entry
+ */
+export function notebookFormat(entry) {
+  if (entry.created && entry.pendingDownload) return NOTEBOOK_CHOICE_TEXTS.novo;
+  if (/\.epub$/i.test(entry.fileName)) return 'EPUB';
+  return /\.pdf$/i.test(entry.fileName) ? 'PDF' : 'JSON';
+}
+
+/**
+ * Opções de "Escolha o Caderno": os Cadernos abertos com os dados (os do card, na mesma ordem),
+ * com o índice no card, o título, o tipo e o formato. Com `tipo` (o atalho de um tipo), só os
+ * Cadernos desse tipo. Lista vazia: a tela abre o seletor de arquivo direto.
+ * @param {object[]} entries os Cadernos abertos (`notebooks` do estado do card)
+ * @param {{tipo?: string}} [options]
+ * @returns {{index: number, titulo: string, tipo: string, formato: string}[]}
+ */
+export function notebookChoice(entries, { tipo } = {}) {
+  return entries
+    .map((entry, index) => ({
+      index,
+      titulo: entry.caderno.titulo,
+      tipo: notebookType(entry.caderno),
+      formato: notebookFormat(entry),
+    }))
+    .filter((option) => !tipo || option.tipo === tipo);
+}
+
+/**
+ * Opções de "Escolha a lição": o número, o título e o tipo de cada lição.
+ * @param {object} notebook
+ */
+export function lessonChoices(notebook) {
+  return notebook.sessoes.map((lesson, i) => ({
+    id: lesson.id,
+    number: i + 1,
+    titulo: lesson.titulo,
+    tipo: lessonType(lesson),
+  }));
+}
+
+/**
+ * Link "Gerenciar páginas e lições" do "Editar Caderno": o Gerenciar do formato do arquivo
+ * aberto. O JSON e o Caderno criado vão para o de PDF (os dois aceitam o JSON, e o de PDF leva
+ * ao de EPUB).
+ * @param {{fileName: string}} entry
+ */
+export function manageHref(entry) {
+  return `#/${/\.epub$/i.test(entry.fileName) ? ROUTES.MANAGE_EPUB : ROUTES.MANAGE_PDF}`;
+}
+
+/**
+ * Índices no card dos Cadernos abertos agora a partir dos arquivos escolhidos (pelo `id`).
+ * @param {object[]} entries
+ * @param {string[]} ids
+ */
+export function openedIndexes(entries, ids) {
+  return entries.flatMap((entry, index) => (ids.includes(entry.id) ? [index] : []));
 }

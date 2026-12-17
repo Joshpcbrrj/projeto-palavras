@@ -19,10 +19,13 @@ import {
   openFileTarget,
 } from '../study/home-actions.js';
 import {
+  CHOICE_DEPS,
   NOTEBOOK_DEPS,
   bindProgressButton,
+  chooseAndRun,
   createAndOpenNotebook,
   progressButtonHtml,
+  shortcutAction,
 } from '../ui/homeActions.js';
 
 /** Textos fixos da tela inicial (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -67,25 +70,28 @@ function manualStripHtml(guide) {
   </div>`;
 }
 
-/** Um cartão das ações principais: o link do "Editar Caderno" e os botões dos outros. */
+/** Um cartão das ações principais (os três são botões). */
 function mainCardHtml(action) {
-  const content = html`<span class="home-card__icon" aria-hidden="true">${action.icon}</span>
-    <span class="home-card__title">${action.titulo}</span>
-    <span class="home-card__description">${action.descricao}</span>`;
+  return html`<li>
+    <button type="button" class="home-card home-card--${action.key}" data-home-action="${action.key}">
+      <span class="home-card__icon" aria-hidden="true">${action.icon}</span>
+      <span class="home-card__title">${action.titulo}</span>
+      <span class="home-card__description">${action.descricao}</span>
+    </button>
+  </li>`;
+}
+
+/** Uma entrada do painel "Lições": botão (escolhe o Caderno) ou link (o Gerenciar). */
+function lessonActionHtml(action) {
+  const content = html`<span aria-hidden="true">${action.icon}</span> ${action.texto}
+    <span aria-hidden="true">→</span>`;
   return html`<li>
     ${
       action.href
-        ? html`<a
-            class="home-card home-card--${action.key}"
-            href="${action.href}"
-            data-home-action="${action.key}"
+        ? html`<a class="menu__review" href="${action.href}" data-lesson-action="${action.key}"
             >${content}</a
           >`
-        : html`<button
-            type="button"
-            class="home-card home-card--${action.key}"
-            data-home-action="${action.key}"
-          >
+        : html`<button type="button" class="menu__review" data-lesson-action="${action.key}">
             ${content}
           </button>`
     }
@@ -127,6 +133,20 @@ export class MenuScreen {
   } = {}) {
     this.deps = { create, open, go };
     this.guides = guides;
+    // A ação que espera o arquivo do Caderno (sem Caderno aberto, ou "Abrir outro arquivo").
+    this.pendingAction = null;
+  }
+
+  /** Dependências da escolha do Caderno: o seletor do Caderno leva a ação junto. */
+  get choiceDeps() {
+    return {
+      ...CHOICE_DEPS,
+      go: this.deps.go,
+      pick: (action) => {
+        this.pendingAction = action;
+        this.root.querySelector('#notebookFiles').click();
+      },
+    };
   }
 
   /** "Criar Caderno" (E11), com o tipo do atalho já escolhido. */
@@ -161,14 +181,7 @@ export class MenuScreen {
               <nav class="home-panel" aria-labelledby="homeLessonsTitle">
                 <h3 class="home-panel__title" id="homeLessonsTitle">${t.lessons}</h3>
                 <ul class="home-panel__list">
-                  ${LESSON_ACTIONS.map(
-                    (action) => html`<li>
-                      <a class="menu__review" href="${action.href}" data-lesson-action="${action.key}"
-                        ><span aria-hidden="true">${action.icon}</span> ${action.texto}
-                        <span aria-hidden="true">→</span></a
-                      >
-                    </li>`
-                  )}
+                  ${LESSON_ACTIONS.map(lessonActionHtml)}
                   <li>${progressButtonHtml()}</li>
                 </ul>
               </nav>
@@ -253,12 +266,25 @@ export class MenuScreen {
       this.createNotebook();
     });
     root.querySelector('[data-home-action="open"]').addEventListener('click', () => {
+      this.pendingAction = null;
       notebookInput.click();
     });
     notebookInput.addEventListener('change', () => {
       const files = chosen(notebookInput);
-      if (files.length) go(notebookFilesTarget(files));
+      if (!files.length) return;
+      const { route, groups } = notebookFilesTarget(files);
+      navigate(route, this.pendingAction ? { groups, then: this.pendingAction } : { groups });
     });
+    for (const button of root.querySelectorAll(
+      'button[data-home-action="edit"], button[data-lesson-action]'
+    )) {
+      const action = button.dataset.homeAction || button.dataset.lessonAction;
+      button.addEventListener('click', () => {
+        // No WebKit, clicar não dá foco ao botão que abriu o diálogo.
+        button.focus();
+        chooseAndRun(action, this.choiceDeps);
+      });
+    }
 
     for (const button of root.querySelectorAll('[data-open-file]')) {
       button.addEventListener('click', () => {
@@ -275,7 +301,9 @@ export class MenuScreen {
 
     for (const shortcut of root.querySelectorAll('button[data-shortcut]')) {
       shortcut.addEventListener('click', () => {
-        this.createNotebook({ tipo: shortcut.dataset.shortcut });
+        shortcut.focus();
+        const tipo = shortcut.dataset.shortcut;
+        shortcutAction(tipo, this.choiceDeps, () => this.createNotebook({ tipo }));
       });
     }
     const more = root.querySelector('#btnMoreTypes');

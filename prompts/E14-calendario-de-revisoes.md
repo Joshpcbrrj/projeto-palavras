@@ -8,7 +8,7 @@ Escopo: um calendário das revisões dos Cadernos abertos na visita, numa tela p
 Segue o padrão das etapas E (prompts/README.md). Abaixo, só o que é desta etapa.
 
 Contexto: Projeto SkillHNotes, etapa E14 da série E (Decisão 48). Decisão 74 (b) (pedido do dono do projeto durante a E12, 12/12/2026). O app já sabe a próxima revisão de cada lição (`dataRevisao`, calculada por `nextReviewByMode`, js/study/review-mode.js) e a fila de hoje de um Caderno (`lessonQueue`, js/study/lesson-review-flow.js); o card "Cadernos abertos" mostra a próxima data de cada Caderno (`openNotebookSummary`, js/study/open-notebooks.js). Falta ver tudo junto, dia a dia. Decisões 9, 44 (vários Cadernos), 50, 53 (só as lições marcadas "Estudar esta lição", de Cadernos com modo de revisão, entram na revisão, na fila e no jardim) e a regra "Dados do usuário" do CLAUDE.md: o calendário é calculado dos Cadernos abertos na visita, e nada é guardado no navegador.
-Origem: pedido do dono do projeto, 12/12/2026: "Na tela de abertura do caderno, eu quero que tenha um atalho para o calendário do app, para que o usuário tenha uma visão do que precisa revisar no dia e nos dias seguintes também." Depende da E13 (as duas partes).
+Origem: pedido do dono do projeto, 12/12/2026: "Na tela de abertura do caderno, eu quero que tenha um atalho para o calendário do app, para que o usuário tenha uma visão do que precisa revisar no dia e nos dias seguintes também." Depende da E13 completa, da E06, da E07 e dos respectivos ciclos 05.
 
 Tarefa: Dar à pessoa uma visão do que revisar hoje e nos próximos dias, em todos os Cadernos abertos, a um clique da tela inicial.
 
@@ -25,7 +25,7 @@ Tarefa: Dar à pessoa uma visão do que revisar hoje e nos próximos dias, em to
 
 ## 3. O que muda (Decisão 74b)
 ### 3.1 O cálculo (módulo puro)
-- **Decidido:** entram só as lições em revisão (`inReview`: marcadas "Estudar esta lição", de Cadernos com modo de revisão); Cadernos de recordação (`isKeepsake`) e lições fora da revisão não aparecem.
+- **Decidido (79):** usar a elegibilidade por lição em um único ponto. Até E17, aplicar inReview vigente. Evitar filtro prévio por Caderno de recordação. A E17 permitirá lição ativa mesmo com padrão nenhum.
 - **Decidido:** cada lição aparece no dia da `dataRevisao`. As atrasadas (data antes de hoje) aparecem em "Hoje", marcadas como atrasadas, com os dias de atraso.
 - **Decidido:** o resultado é por dia e, dentro do dia, por Caderno (título, tipo e formato do arquivo aberto) e por lição (número, título e tipo). Uma função dá também o resumo (hoje, atrasadas, amanhã, próximos 7 dias) para a faixa da tela inicial.
 - **Decidido:** depois de revisar uma lição na visita, o calendário mostra a data nova sem recarregar (é calculado do estado aberto, não de uma cópia).
@@ -54,7 +54,7 @@ Tarefa: Dar à pessoa uma visão do que revisar hoje e nos próximos dias, em to
 A faixa, a tela, as vistas, os estados vazios, "atrasada", "Revisar" e o filtro. Plural certo em cada idioma ("1 lição", "3 lições").
 
 ## 6. Testes
-- Módulo: lição em revisão entra, fora da revisão não; Caderno de recordação não entra; atrasada vai para hoje com os dias de atraso; dias sem lição; vários Cadernos no mesmo dia; troca de mês e de ano; o resumo de 7 dias; a data nova depois de revisar; o "hoje" passado por parâmetro (fuso e virada do dia).
+- Módulo: lição em revisão entra, fora da revisão não; padrão nenhum sem lições ativas não entra, testar também elegibilidade individual sem veto do Caderno; atrasada vai para hoje com os dias de atraso; dias sem lição; vários Cadernos no mesmo dia; troca de mês e de ano; o resumo de 7 dias; a data nova depois de revisar; o "hoje" passado por parâmetro (fuso e virada do dia).
 - Faixa: sem Caderno aberto, sem revisão nos 7 dias e com revisões; o clique num dia abre o calendário nesse dia.
 - Tela: as duas vistas, o filtro, "Revisar" só hoje e nas atrasadas, o "Voltar".
 - Card: o atalho abre o calendário filtrado pelo Caderno.

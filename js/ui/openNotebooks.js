@@ -25,13 +25,7 @@ import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
 import { MIXED_MARK, TYPE_LABEL } from '../study/notebook-types.js';
 import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../study/notebook.js';
-import {
-  NOTEBOOK_FILE_TEXTS,
-  REVIEW_MODE_LABEL,
-  buildCalendar,
-  reviewModeText,
-} from '../study/notebook-content.js';
-import { reviewSummary } from '../study/notebook-study.js';
+import { NOTEBOOK_FILE_TEXTS } from '../study/notebook-content.js';
 import { downloadBaseName, openedFileName } from '../study/notebook-name.js';
 import { lessonReviewSummary } from '../study/lesson-review.js';
 import {
@@ -40,7 +34,6 @@ import {
   lessonQueue,
   lessonStudyParams,
 } from '../study/lesson-review-flow.js';
-import { isKeepsake } from '../study/review-mode.js';
 import {
   compareVersions,
   emptyOpenNotebooksState,
@@ -63,7 +56,9 @@ import { notesButtonHtml, openNotesPanel } from './notebookNotes.js';
 import { editNotebookLabel, EDIT_NOTEBOOK_TEXTS, openEditNotebook } from './editNotebook.js';
 import { WRITTEN_LESSON_TEXTS, openNewLesson } from './writtenLesson.js';
 import { applyOpenNotes } from '../study/notebook-notes.js';
+import { NOTEBOOK_ACTIONS, manageHref } from '../study/home-actions.js';
 import { reviewBadge } from './components.js';
+import { notebookCalendarHtml } from './notebookCalendar.js';
 import { confirmDialog } from './dialog.js';
 import { toast } from './toast.js';
 
@@ -86,8 +81,18 @@ const fileFormat = (name) => (/\.epub$/i.test(name) ? NOTEBOOK_FORMATS.EPUB : NO
 /** Há um Caderno em uso na tela (JSON ou arquivo do Caderno aberto). */
 export const hasNotebookInUse = () => state.notebooks.length > 0 || state.lightOnes.length > 0;
 
+/** Os Cadernos abertos com os dados, na ordem do card (a escolha da tela inicial, E13 2/2). */
+export const openNotebookEntries = () => state.notebooks;
+
 /** Há um Caderno revisado no app e ainda não baixado (Prompt 22). */
 export const hasPendingReviewDownload = () => state.notebooks.some((c) => c.pendingDownload);
+
+// Os Cadernos pertencem à visita, inclusive depois de sair de Revisar.
+window.addEventListener('beforeunload', (event) => {
+  if (!hasPendingReviewDownload()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 
 /** Opções da lista de lições de um Caderno aberto: "Editar" e "Revisar" em cada lição. */
 const listOptions = (index) => ({ editar: { caderno: index }, revisar: { caderno: index } });
@@ -157,74 +162,6 @@ export function notifyOpenNotebooks({ openedFull, openedBroken }) {
     toast.aviso(NOTEBOOK_MESSAGES.dependsOnJson);
   }
   if (openedFull) toast.aviso(`${FULL_OPENED_NOTICE} ${NOTEBOOK_FILE_TEXTS.separados}`);
-}
-
-/**
- * Calendário de estudo de um Caderno aberto (P9c), calculado com a data de hoje: as
- * mesmas semanas do PDF e do EPUB, com o rótulo completo de cada dia para leitores de
- * tela. Os textos já saem no idioma da interface (`data-i18n-ignore`) e o bloco é
- * redesenhado quando o idioma muda.
- */
-export function notebookCalendarHtml(
-  notebook,
-  { hoje: today = new Date(), idioma: language = currentLanguage() } = {}
-) {
-  const calendar = buildCalendar(notebook, { hoje: today, idiomaInterface: language });
-  // Só aparece fora do Caderno de recordação, que sempre tem uma lição na revisão.
-  const { nextReview } = reviewSummary(notebook, { hoje: today });
-  const classes = (day) =>
-    [
-      'study-calendar__day',
-      day.estudou && 'study-calendar__day--studied',
-      day.hoje && 'study-calendar__day--today',
-      day.futuro && 'study-calendar__day--future',
-    ]
-      .filter(Boolean)
-      .join(' ');
-  return html`<p class="study-calendar__title">${calendar.titulo}</p>
-    <p class="study-calendar__note">${calendar.period}</p>
-    <table class="study-calendar__grid">
-      <thead>
-        <tr>
-          <td class="study-calendar__month"></td>
-          ${calendar.cabecalho.map((name) => html`<th scope="col">${name}</th>`)}
-        </tr>
-      </thead>
-      <tbody>
-        ${calendar.weeks.map(
-          (week) =>
-            html`<tr>
-              <td class="study-calendar__month">${week.month}</td>
-              ${week.dias.map(
-                (day) =>
-                  html`<td class="${classes(day)}" aria-current="${day.hoje ? 'date' : 'false'}">
-                    <span aria-hidden="true">${day.number}</span
-                    >${
-                      day.mark
-                        ? html`<span class="study-calendar__mark" aria-hidden="true"
-                          >${day.mark}</span
-                        >`
-                        : ''
-                    }<span class="sr-only">${day.label}</span>
-                  </td>`
-              )}
-            </tr>`
-        )}
-      </tbody>
-    </table>
-    <p class="study-calendar__note">${calendar.caption}</p>
-    ${
-      isKeepsake(notebook)
-        ? ''
-        : html`<p class="study-calendar__note">
-            <strong>${translate('Próxima revisão', language)}:</strong>
-            ${formatLongDate(nextReview, language)}
-          </p>`
-    }
-    <p class="study-calendar__note" data-review-mode>
-      <strong>${translate(REVIEW_MODE_LABEL, language)}:</strong>
-      ${reviewModeText(notebook, language)}
-    </p>`;
 }
 
 /**
@@ -671,10 +608,31 @@ async function editOpenNotebook(index, onChange) {
     save: (info) => update((c) => applyOpenNotebookEdit(c, info)),
     undoType: entry.previousType,
     undo: () => update(undoOpenMixed),
+    manageHref: manageHref(entry),
+    manage: () => {
+      let selected = state.notebooks.find((c) => c.id === id);
+      navigate(manageHref(selected).slice(2), {
+        entry: selected,
+        fullWithoutJson: !selected.arquivos.some((a) => a.arquivo === NOTEBOOK_FILES.JSON),
+        onSaved(version) {
+          // Uma geração antiga não pode sobrescrever outra edição da visita.
+          if (!state.notebooks.includes(selected)) return;
+          const saved = markDownloaded({
+            ...selected,
+            caderno: version,
+            origin: undefined,
+            renamed: selected.renamed || version.titulo !== selected.caderno.titulo,
+          });
+          state = { ...state, notebooks: state.notebooks.map((c) => (c === selected ? saved : c)) };
+          selected = saved;
+        },
+      });
+    },
   });
   if (outcome) onChange();
   const position = state.notebooks.findIndex((c) => c.id === id);
   document.querySelector(`[data-edit-notebook="${position}"]`)?.focus();
+  return Boolean(outcome);
 }
 
 /**
@@ -697,6 +655,42 @@ async function newOpenLesson(index, onChange) {
   if (added) onChange();
   const position = state.notebooks.findIndex((c) => c.id === id);
   document.querySelector(`[data-new-lesson="${position}"]`)?.focus();
+  return added;
+}
+
+/**
+ * "Editar lição" (Prompt 13, P5d e P5e): a lição editada vira uma versão nova; o Caderno da
+ * lista passa a ser ela, para as próximas edições partirem dela. O arquivo enviado não muda.
+ */
+async function editOpenLesson(index, lessonId, onChange) {
+  const openEntry = state.notebooks[index];
+  const edited = await openEditLesson(openEntry.caderno, lessonId, {
+    onSave: (notebook) => {
+      state = {
+        ...state,
+        notebooks: state.notebooks.map((c, i) =>
+          i === index ? applyOpenEdit(openEntry, notebook) : c
+        ),
+      };
+      onChange();
+    },
+  });
+  return Boolean(edited);
+}
+
+/**
+ * Faz uma ação do card num Caderno aberto, chamada pela tela inicial e pela tela Revisar
+ * depois de abrir o arquivo vindo dela (E13 2/2).
+ * @param {string} action `NOTEBOOK_ACTIONS`
+ * @param {number} index o Caderno no card
+ * @param {{lessonId?: string, onChange?: () => void}} [options] a lição do "Editar lição" e o
+ *   redesenho da tela depois da mudança
+ * @returns {Promise<boolean>} o Caderno mudou
+ */
+export function runNotebookAction(action, index, { lessonId, onChange = () => {} } = {}) {
+  if (action === NOTEBOOK_ACTIONS.EDIT) return editOpenNotebook(index, onChange);
+  if (action === NOTEBOOK_ACTIONS.NEW_LESSON) return newOpenLesson(index, onChange);
+  return editOpenLesson(index, lessonId, onChange);
 }
 
 /**
@@ -726,6 +720,7 @@ export function notebookClick(button, onChange) {
     const file = button.dataset.download;
     downloadFromPanel(downloadPanel, button, notebook, options).then((result) => {
       // O JSON (sozinho ou no ZIP) guarda a revisão: sai o selo e o aviso ao sair da tela.
+      if (!state.notebooks.includes(openEntry)) return;
       if (!result || !openEntry.pendingDownload || !['json', 'zip'].includes(file)) return;
       state = {
         ...state,
@@ -750,21 +745,7 @@ export function notebookClick(button, onChange) {
     return true;
   }
   if (button.dataset.editLesson !== undefined) {
-    // P5d e P5e: a lição editada vira uma versão nova; o Caderno da lista passa a ser ela,
-    // para as próximas edições partirem dela. O arquivo enviado não muda.
-    const index = Number(button.dataset.notebook);
-    const openEntry = state.notebooks[index];
-    openEditLesson(openEntry.caderno, button.dataset.editLesson, {
-      onSave: (notebook) => {
-        state = {
-          ...state,
-          notebooks: state.notebooks.map((c, i) =>
-            i === index ? applyOpenEdit(openEntry, notebook) : c
-          ),
-        };
-        onChange();
-      },
-    });
+    editOpenLesson(Number(button.dataset.notebook), button.dataset.editLesson, onChange);
     return true;
   }
   if (button.dataset.notebookNotes !== undefined) {

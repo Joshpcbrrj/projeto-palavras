@@ -5,6 +5,8 @@
 > **Ajuste da Decisão 74 (e) (12/12/2026):** O guia é o manual do app, um tutorial com imagens, aberto por três opções sempre visíveis no topo da tela inicial: "Ver na tela", "PDF" e "EPUB". Escrever a fonte (docs/guide/source/) para ser lida também dentro do app, com o renderizador de Markdown do app (js/core/markdown.js) e as imagens em caminhos relativos, sem nada que só funcione no PDF ou no EPUB. As capturas mostram a tela inicial da E13 e as subtelas da E16.
 
 ```txt
+Preparar exemplos originais opcionais para download no Manual e testar a abertura com dados fictícios. Não exigir download para ler o guia (Decisão 79).
+
 Escopo: fonte do guia em inglês e geração dos arquivos. Fica para depois: traduções e botão (52).
 
 Contexto: Projeto SkillHNotes. Decisão 27: o guia de uso para quem estuda é o manual do app (não há outro manual), em PDF e EPUB, nos 8 idiomas de IDIOMAS_INTERFACE, aberto por um botão no topo da tela no idioma da interface (Prompt 52). Este prompt cria o conteúdo em inglês (fonte) e a geração dos arquivos; as traduções e o botão são o Prompt 52.

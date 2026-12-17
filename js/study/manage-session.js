@@ -42,14 +42,15 @@ export function describeChange(key, values = {}) {
 /**
  * Começa a sessão com o Caderno enviado (já validado pelo importador).
  * @returns {{origin: object, history: {past: object[], current: object}, changes: string[],
- *   saved: object}}
+ *   saved: object|null, created: boolean}}
  */
-export const startManage = (notebook) =>
+export const startManage = (notebook, entry) =>
   Object.freeze({
     origin: notebook,
     history: startHistory(notebook),
     changes: Object.freeze([]),
-    saved: notebook,
+    saved: entry?.pendingDownload ? null : notebook,
+    created: Boolean(entry?.created),
   });
 
 /** O Caderno atual da sessão. */
@@ -84,14 +85,24 @@ export const hasPendingChanges = (session) => currentNotebook(session) !== sessi
 
 /** Sessão com o Caderno atual baixado. */
 export const markSaved = (session) =>
-  Object.freeze({ ...session, saved: currentNotebook(session) });
+  Object.freeze({
+    ...session,
+    saved: currentNotebook(session),
+    // Repetir a primeira gravação conserva a versão. Só uma edição posterior a incrementa.
+    firstDownload: session.created
+      ? (session.firstDownload ?? currentNotebook(session))
+      : undefined,
+  });
 
 /**
  * Versão do Caderno atual para download: a do arquivo enviado + 1 (`newNotebookVersion`),
- * calculada sempre a partir do enviado, então baixar de novo não faz a versão pular.
+ * calculada sempre a partir do enviado. Um Caderno criado nesta visita e ainda sem
+ * download conserva a versão 1 na primeira gravação.
  */
 export const versionForDownload = (session, { hoje: today = new Date() } = {}) =>
-  newNotebookVersion(currentNotebook(session), session.origin, { hoje: today });
+  session.created && (!session.firstDownload || session.firstDownload === currentNotebook(session))
+    ? currentNotebook(session)
+    : newNotebookVersion(currentNotebook(session), session.origin, { hoje: today });
 
 /**
  * Onde está uma página do PDF gerado: a lição e a página dentro dela (mapa do Prompt 24).

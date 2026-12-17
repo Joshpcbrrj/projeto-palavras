@@ -4,10 +4,17 @@ import {
   FILE_KINDS,
   LESSON_ACTIONS,
   MAIN_ACTIONS,
+  NOTEBOOK_ACTIONS,
+  NOTEBOOK_CHOICE_TEXTS,
   SHORTCUT_HELP,
   VISIBLE_SHORTCUTS,
   homeShortcuts,
+  lessonChoices,
+  manageHref,
   manualGuide,
+  notebookChoice,
+  notebookFormat,
+  openedIndexes,
   notebookFilesTarget,
   openFileTarget,
 } from '../js/study/home-actions.js';
@@ -26,18 +33,22 @@ describe('ações da tela inicial (E13)', () => {
       expect(action.descricao).toBeTruthy();
       expect(action.icon).toBeTruthy();
     }
-    // Só o "Editar Caderno" é um link (1/2: leva ao card "Cadernos abertos").
-    expect(MAIN_ACTIONS.find((a) => a.key === 'edit').href).toBe('#/revisar?area=cadernos');
-    expect(MAIN_ACTIONS.filter((a) => a.href)).toHaveLength(1);
+    // As três são botões: o "Editar Caderno" escolhe o Caderno na própria tela (2/2).
+    expect(MAIN_ACTIONS.filter((a) => a.href)).toHaveLength(0);
   });
 
-  test('o painel "Lições": criar e editar lição no card e o Gerenciar de cada formato', () => {
+  test('o painel "Lições": criar e editar lição escolhem o Caderno; o Gerenciar é um link', () => {
     expect(LESSON_ACTIONS.map((a) => [a.key, a.href])).toEqual([
-      ['new-lesson', '#/revisar?area=cadernos'],
-      ['edit-lesson', '#/revisar?area=cadernos'],
+      ['new-lesson', undefined],
+      ['edit-lesson', undefined],
       ['manage-pdf', '#/gerenciar-pdf'],
       ['manage-epub', '#/gerenciar-epub'],
     ]);
+    expect(NOTEBOOK_ACTIONS).toEqual({
+      EDIT: 'edit',
+      NEW_LESSON: 'new-lesson',
+      EDIT_LESSON: 'edit-lesson',
+    });
   });
 
   test('"Abrir arquivo": quatro formatos, cada um com a ajuda e os formatos que já aceita', () => {
@@ -146,5 +157,90 @@ describe('faixa "Manual do app"', () => {
     expect(manualGuide({ 'pt-BR': guide }, 'pt-BR')).toBe(guide);
     expect(manualGuide({ 'pt-BR': guide }, 'en-US')).toBeNull();
     expect(manualGuide({}, 'pt-BR')).toBeNull();
+  });
+});
+
+describe('escolha do Caderno (E13 2/2)', () => {
+  const notebook = (id, tipo, titulo = id) => ({
+    id,
+    titulo,
+    ...(tipo ? { tipo } : {}),
+    sessoes: [],
+  });
+  const entry = (id, fileName, { tipo, created, pendingDownload } = {}) => ({
+    id,
+    fileName,
+    caderno: notebook(id, tipo, `Caderno ${id}`),
+    ...(created ? { created } : {}),
+    ...(pendingDownload ? { pendingDownload } : {}),
+  });
+
+  test('o formato sai do arquivo aberto; o Caderno criado e não baixado é "Novo"', () => {
+    expect(notebookFormat(entry('a', 'a.json'))).toBe('JSON');
+    expect(notebookFormat(entry('a', 'a.PDF'))).toBe('PDF');
+    expect(notebookFormat(entry('a', 'a.epub'))).toBe('EPUB');
+    const created = entry('a', 'caderno_a.json', { created: true, pendingDownload: true });
+    expect(notebookFormat(created)).toBe(NOTEBOOK_CHOICE_TEXTS.novo);
+    // Depois do download, o criado passa a ser o JSON baixado.
+    expect(notebookFormat({ ...created, pendingDownload: false })).toBe('JSON');
+  });
+
+  test('sem Caderno aberto, a lista é vazia (o seletor de arquivo abre direto)', () => {
+    expect(notebookChoice([])).toEqual([]);
+  });
+
+  test('com um Caderno aberto, a lista tem ele (e a tela oferece "Abrir outro arquivo")', () => {
+    expect(notebookChoice([entry('a', 'a.pdf', { tipo: 'musica' })])).toEqual([
+      { index: 0, titulo: 'Caderno a', tipo: 'musica', formato: 'PDF' },
+    ]);
+  });
+
+  test('com vários, um por Caderno, na ordem do card; sem tipo gravado, Idiomas', () => {
+    const list = notebookChoice([
+      entry('a', 'a.json'),
+      entry('b', 'b.epub', { tipo: 'culinaria' }),
+    ]);
+    expect(list.map((o) => [o.index, o.tipo, o.formato])).toEqual([
+      [0, 'idiomas', 'JSON'],
+      [1, 'culinaria', 'EPUB'],
+    ]);
+  });
+
+  test('o atalho de um tipo lista só os Cadernos desse tipo, com o índice do card', () => {
+    const entries = [
+      entry('a', 'a.json', { tipo: 'musica' }),
+      entry('b', 'b.json', { tipo: 'culinaria' }),
+      entry('c', 'c.pdf', { tipo: 'musica' }),
+    ];
+    expect(notebookChoice(entries, { tipo: 'musica' }).map((o) => o.index)).toEqual([0, 2]);
+    expect(notebookChoice(entries, { tipo: 'poesia' })).toEqual([]);
+  });
+
+  test('a lista das lições: número, título e tipo (o modo, nas lições antigas)', () => {
+    const withLessons = {
+      ...notebook('a'),
+      sessoes: [
+        { id: 'l1', titulo: 'Verbos', modo: 'palavras' },
+        { id: 'l2', titulo: 'Yesterday', tipo: 'letra', modo: 'texto' },
+      ],
+    };
+    expect(lessonChoices(withLessons)).toEqual([
+      { id: 'l1', number: 1, titulo: 'Verbos', tipo: 'palavras' },
+      { id: 'l2', number: 2, titulo: 'Yesterday', tipo: 'letra' },
+    ]);
+  });
+
+  test('o Gerenciar do "Editar Caderno": o EPUB no de EPUB; PDF, JSON e o criado no de PDF', () => {
+    expect(manageHref(entry('a', 'a.epub'))).toBe('#/gerenciar-epub');
+    expect(manageHref(entry('a', 'a.pdf'))).toBe('#/gerenciar-pdf');
+    expect(manageHref(entry('a', 'a.json'))).toBe('#/gerenciar-pdf');
+    expect(manageHref(entry('a', 'caderno_a.json', { created: true }))).toBe('#/gerenciar-pdf');
+  });
+
+  test('os Cadernos abertos dos arquivos escolhidos agora, pelo id', () => {
+    const entries = [entry('a', 'a.json'), entry('b', 'b.json'), entry('c', 'c.json')];
+    expect(openedIndexes(entries, ['c', 'a'])).toEqual([0, 2]);
+    expect(openedIndexes(entries, [])).toEqual([]);
+    expect(openedIndexes(entries, ['z'])).toEqual([]);
   });
 });

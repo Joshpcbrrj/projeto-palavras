@@ -1431,4 +1431,16 @@ export default {
   'Estude textos, frases e palavras com áudio.': 'Изучайте тексты, фразы и слова со звуком.',
   'Criar Caderno de Idiomas': 'Создать языковую тетрадь',
   'Apoie o projeto (Pix · Bitcoin · outras)': 'Поддержать проект (Pix · Bitcoin · другие)',
+  'Escolha o Caderno': 'Выберите тетрадь',
+  'Qual Caderno você quer editar?': 'Какую тетрадь вы хотите изменить?',
+  'Em qual Caderno entra a lição nova?': 'В какую тетрадь добавить новый урок?',
+  'Em qual Caderno está a lição?': 'В какой тетради этот урок?',
+  'Acrescentar a um Caderno aberto ou criar outro?':
+    'Добавить в открытую тетрадь или создать новую?',
+  'Criar outro Caderno': 'Создать другую тетрадь',
+  'Novo, ainda não baixado': 'Новая, ещё не скачана',
+  'Escolha a lição': 'Выберите урок',
+  'Qual lição você quer editar?': 'Какой урок вы хотите изменить?',
+  'Caderno já aberto': 'Тетрадь уже открыта',
+  'Gerenciar páginas e lições': 'Управлять страницами и уроками',
 };

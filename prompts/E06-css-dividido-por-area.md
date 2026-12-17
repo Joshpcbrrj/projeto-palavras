@@ -11,7 +11,7 @@ Origem: pedido do dono do projeto depois da E02 (11/12/2026): o CSS estava quase
 Tarefa: Separar as regras do css/screens.css em arquivos por área, com a mesma cascata, para o redesign (Prompt 43) começar com os arquivos organizados.
 
 ## 1. Pré-condições
-- A E09 (a última etapa antes desta na fila, Decisão 69) está mesclada na `main` e `npm run check` passa.
+- A E13 (2/2) e seu ciclo 05 estão mesclados na main e npm run check passa. Congelar capturas antes da divisão, inclusive escolha de Caderno e Gerenciar em 320 px, claro e escuro. Comparar depois, verificar ordem da cascata, APP_FILES, cache e atualização da instalação.
 
 ## 2. Levantamento antes de editar
 - css/base.css, css/components.css, css/screens.css e os `<link>` do index.html; `APP_FILES` e `VERSION` do sw.js e o teste que confere a lista; a CSP do index.html e o teste dela.

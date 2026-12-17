@@ -69,7 +69,7 @@ const hasBroken = (files) => files.some((a) => a.arquivo === BROKEN);
  *   quebrado também grava o registro da quebra no Caderno.
  * - Caderno leve ou quebrado sem o Caderno: fica aguardando o JSON.
  * - JSON ou Caderno completo: passa a ser o Caderno mostrado (abrir o mesmo `id` de novo
- *   substitui o anterior, como antes) e recolhe os arquivos que aguardavam por ele. Se o
+ *   preserva edições pendentes) e recolhe os arquivos que aguardavam por ele. Se o
  *   Caderno já mostrado tiver versão mais nova, ele continua sendo o mostrado, e o arquivo
  *   novo só entra na lista de arquivos (o aviso de versões diz qual é o mais recente). Com
  *   um arquivo quebrado entre os do Caderno, grava o registro da quebra; sem nenhum, um
@@ -99,7 +99,10 @@ export function registerOpenNotebook(state, input, { hoje: today = new Date() } 
   const previous = notebooks.find((c) => c.id === input.id);
   const waiting = lightOnes.filter((l) => l.id === input.id);
   const newest =
-    previous && previous.caderno.versaoConteudo > input.caderno.versaoConteudo ? previous : input;
+    previous &&
+    (previous.pendingDownload || previous.caderno.versaoConteudo > input.caderno.versaoConteudo)
+      ? previous
+      : input;
   const files = joinFiles(previous?.arquivos || [], waiting.map(fileSummary), fileSummary(input));
   let { caderno: notebook } = newest;
   if (hasBroken(files)) notebook = recordBrokenCopy(notebook, { hoje: today });

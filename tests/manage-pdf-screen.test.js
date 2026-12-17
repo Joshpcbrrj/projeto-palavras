@@ -111,7 +111,7 @@ let rendered;
 let downloads;
 let generate;
 
-function mount(deps = {}) {
+function mount(deps = {}, params = {}) {
   document.body.innerHTML = '<main id="app"></main>';
   root = document.getElementById('app');
   rendered = { options: [], pages: [] };
@@ -119,22 +119,19 @@ function mount(deps = {}) {
   generate = vi.fn((notebook, options) =>
     generateNotebookPdf(notebook, { ...options, rasterize: null, loadJsPdf: async () => jsPDF })
   );
-  screen = new ManagePdfScreen(
-    {},
-    {
-      readPdf,
-      generatePdf: generate,
-      loadPdfJs: async () => viewerLib(rendered),
-      previewDelay: 5,
-      hoje: () => TODAY,
-      downloadOptions: {
-        loadJsPdf: async () => jsPDF,
-        loadZip: async () => fflate,
-        baixar: (blob, name) => downloads.push({ blob, name }),
-      },
-      ...deps,
-    }
-  );
+  screen = new ManagePdfScreen(params, {
+    readPdf,
+    generatePdf: generate,
+    loadPdfJs: async () => viewerLib(rendered),
+    previewDelay: 5,
+    hoje: () => TODAY,
+    downloadOptions: {
+      loadJsPdf: async () => jsPDF,
+      loadZip: async () => fflate,
+      baixar: (blob, name) => downloads.push({ blob, name }),
+    },
+    ...deps,
+  });
   mountScreen(screen, root);
   return screen;
 }
@@ -374,7 +371,8 @@ describe('visualizador', () => {
     await vi.waitFor(() => expect(status()).toBe(T.falhou));
     expect(mocks.toast.erro).toHaveBeenCalledWith(T.falhou);
     expect($('#managePageNumber')).toBeNull();
-    expect(text('#managePagePanel')).toBe('');
+    expect($('#managePagePanel [inert]')).not.toBeNull();
+    expect($('#manageNav [inert]')).not.toBeNull();
 
     action('down', notebook.sessoes[0].id).click();
     expect(changes()).toEqual(['Lição 1 movida para a posição 2']);
@@ -801,6 +799,31 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     return downloads[count - 1];
   }
 
+  test('Caderno da visita entra sem envio e só o JSON concluído quita a pendência', async () => {
+    const book = makeNotebook();
+    const onSaved = vi.fn();
+    const entry = {
+      id: book.id,
+      caderno: book,
+      fileName: 'livro.json',
+      arquivo: 'json',
+      pendingDownload: true,
+      renamed: true,
+    };
+    mount({}, { entry, fullWithoutJson: false, onSaved });
+    expect(screen.notebook).toBe(book);
+    expect(text('#manageInfo')).toContain('Caderno já aberto');
+    expect(text('#manageUpload')).toBe('');
+    expect($('[data-pending]').dataset.pending).toBe('sim');
+    expect(onSaved).not.toHaveBeenCalled();
+    const file = await downloadJson(1);
+    const version = JSON.parse(await file.blob.text());
+    expect(version.id).toBe(book.id);
+    expect(version.versaoConteudo).toBe(book.versaoConteudo + 1);
+    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ id: book.id }));
+    expect(screen.canLeave()).toBe(true);
+  });
+
   test('o download sai com o nome do arquivo enviado, sem o sufixo de cópia', async () => {
     mount({ previewDelay: 60_000 });
     const notebook = makeNotebook();
@@ -898,4 +921,62 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     expect(changes()).toEqual([]);
     expect(mocks.toast.sucesso).toHaveBeenCalledOnce();
   });
+});
+
+test('sair do Gerenciar durante o desenho não mostra erro de uma prévia descartada', async () => {
+  mount();
+  await openNotebook();
+  const pending = Promise.withResolvers();
+  vi.spyOn(screen.viewer, 'show').mockReturnValueOnce(pending.promise);
+  const drawing = screen.showPage(1);
+  screen.unmount();
+  const error = new Error('Transport destroyed');
+  pending.reject(error);
+  await drawing;
+  expect(console.error).not.toHaveBeenCalledWith(error);
+  expect(mocks.toast.erro).not.toHaveBeenCalledWith(T.falhou);
+});
+
+test('a prévia lenta compensa apenas o deslocamento acima da janela e deixa de observar ao sair', async () => {
+  const disconnect = vi.fn();
+  const observe = vi.fn();
+  const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+  let resize;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback) {
+        resize = callback;
+      }
+      observe = observe;
+      disconnect = disconnect;
+    }
+  );
+  try {
+    mount();
+    await openNotebook();
+    expect(observe).toHaveBeenCalledWith($('.manage__viewer'));
+    const controls = $('.manage__side');
+    const position = vi.spyOn(controls, 'getBoundingClientRect');
+    const viewer = vi.spyOn($('.manage__viewer'), 'getBoundingClientRect');
+    viewer.mockReturnValue({ top: 0 });
+    position.mockReturnValue({ top: 400 });
+    resize();
+    expect(scroll).not.toHaveBeenCalled();
+    viewer.mockReturnValue({ top: -1200 });
+    position.mockReturnValue({ top: -388 });
+    resize();
+    expect(scroll).toHaveBeenCalledWith({ top: 412, behavior: 'instant' });
+    position.mockReturnValue({ top: -388 });
+    resize();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    viewer.mockReturnValue({ top: 0 });
+    position.mockReturnValue({ top: 700 });
+    resize();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    screen.unmount();
+    expect(disconnect).toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

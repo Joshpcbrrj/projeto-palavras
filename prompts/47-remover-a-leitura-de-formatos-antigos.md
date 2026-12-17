@@ -5,14 +5,14 @@
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O Caderno v1 não é recusado: é convertido (Decisão 51). Continuam recusados, com a mensagem de versão anterior, os PDFs, EPUBs e JSONs de progresso avulsos da versão 3. A entrada do CHANGELOG fica "4.0.0 — SkillHNotes 1.0" (Decisão 52). Valem sobre o texto abaixo até a revisão deste prompt.
 
 ```txt
-Escopo: remover a leitura de formatos antigos e as mensagens de versão anterior.
+Escopo: remover a leitura avulsa antiga e manter avisos claros.
 
 Contexto: Projeto SkillHNotes (PWA estático, sem backend). Decisão 34: este prompt e o rebrand (Prompt 46) saem juntos, na mesma versão 4.0.0, pela branch `release/4.0.0`. Ele roda depois do rebrand, porque o formato final dos arquivos só fica definido depois dele, e antes da documentação técnica, dos READMEs, do guia de uso e dos vídeos (Decisão 16). Siga o CLAUDE.md da raiz.
 
-Tarefa: Fazer o app aceitar apenas os arquivos gerados pelo formato atual. Formatos antigos deixam de ser lidos e recebem uma mensagem clara.
+Tarefa: preservar a conversão do Caderno v1 pelo contrato do 65 e remover os leitores avulsos antigos.
 
 ## Decisões
-- Decisão 5 = B (registrada): sai tudo o que não é o formato atual, incluindo os PDFs e EPUBs com o marcador anterior ao rebrand (versão 3), os Cadernos da v1 (Decisão 24) e o JSON do "Verificar estudo".
+- Recusar materiais e progressos avulsos da versão 3. Manter os pacotes internos necessários à conversão, inclusive o estudo explícito (Decisão 79).
 - Decisão 6: o texto livre é mantido. Não remover a abertura de TXT, MD, SRT, VTT e PDF/EPUB externos.
 
 ## 1. Inventário antes de remover
@@ -22,7 +22,7 @@ Liste, com caminho e linha, todo código ligado a formatos antigos:
 - O importador de EPUB (js/epub/importer.js): qualquer leitura de marcador ou versão que não seja a atual.
 - O formato do pacote: `versao: Number(dados.versao) || VERSAO_PACOTE`, que aceita versão ausente, e o campo `idioma` mantido "para compatibilidade" ao lado de `idiomaOrigem` (avaliar se ainda tem uso; se não tiver, sai).
 - A tela Revisar: selo "formato antigo" e detecção de tipo de arquivo.
-- O Caderno: o marcador anterior ao rebrand (`aprendendo-palavras:caderno:v1`) e qualquer leitura que tenha sobrado dele.
+- Preservar o reconhecimento do marcador v1 pelo conversor de Cadernos.
 - A recuperação do Caderno (`idiomaBasePeloNome` em js/study/caderno-recuperar.js): aceita na capa nomes de variante ("Inglês (EUA)"), usados nos arquivos anteriores à Decisão 22. Com o formato final, a capa traz só o idioma-base: remover essa aceitação e o teste da fixture do Calibre que depende dela.
 - `CHAVES_ANTIGAS` no serviço de armazenamento: é limpeza de localStorage e não de arquivo. Manter ou tratar à parte, e registrar a decisão.
 - Testes: `tests/legacy.test.js`, `tests/importer.test.js`, `tests/pdf-roundtrip.test.js`, `tests/epub-importer.test.js`, `tests/main.test.js` e os trechos de outros testes que usam arquivos antigos.
@@ -32,7 +32,7 @@ Liste, com caminho e linha, todo código ligado a formatos antigos:
 Apresente o inventário e aguarde aprovação antes de editar.
 
 ## 2. Comportamento para arquivo não aceito
-- Arquivo de formato antigo (PDF, EPUB ou JSON, inclusive Caderno): mensagem clara de que foi gerado por uma versão anterior e não é compatível com esta versão. Para o Caderno, lembrar que o PDF e o EPUB continuam legíveis em qualquer leitor.
+- Arquivo de formato antigo (PDF, EPUB ou JSON, exceto Caderno v1): mensagem clara de que foi gerado por uma versão anterior e não é compatível com esta versão.
 - Não aceitar arquivo parcialmente. Validar antes de qualquer alteração na tela.
 - Textos nos 8 idiomas de `IDIOMAS_INTERFACE`. Reaproveitar o texto que já existe para o JSON incompatível.
 - PDF ou EPUB antigo do app (marcador de versão anterior): não cair calado no texto livre. Avisar que é um arquivo de versão anterior e oferecer abri-lo como texto, deixando claro que o progresso não vem junto.
@@ -51,8 +51,8 @@ Apresente o inventário e aguarde aprovação antes de editar.
 Marcar como concluído o item "Remover a leitura de formatos antigos", criado no Prompt 2, com a Decisão 6 registrada.
 
 ## 6. Testes
-- PDF e EPUB com marcador antigo (v1, v2, v3 e o marcador anterior ao rebrand): recusados com mensagem, sem alterar a sessão atual.
-- Caderno (JSON, PDF e EPUB) com o marcador anterior ao rebrand: recusado com a mensagem de versão anterior.
+- PDF e EPUB avulsos com marcador antigo (v1, v2, v3 e o marcador anterior ao rebrand): recusados com mensagem, sem alterar a sessão atual.
+- Caderno (JSON, PDF e EPUB) v1: validar, converter e conferir o resultado v2. Bloquear perda e orientar atualização em caso de incompatibilidade.
 - PDF, EPUB, JSON de progresso e Caderno no formato atual: importados com todos os campos.
 - JSON do "Verificar estudo": recusado.
 - Texto livre: continua abrindo TXT, MD, SRT, VTT e PDF/EPUB externos (Decisão 6), e o arquivo antigo do app recebe o aviso de versão anterior.

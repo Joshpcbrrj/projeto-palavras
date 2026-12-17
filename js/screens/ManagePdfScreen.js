@@ -13,6 +13,7 @@ import { isEpubFile } from '../epub/importer.js';
 import { generateNotebookPdf } from '../pdf/notebook.js';
 import { lessonStartPage, locatePage } from '../study/manage-session.js';
 import { createPdfViewer } from '../ui/pdfViewer.js';
+import { anchorManageControls } from '../ui/manageFocus.js';
 import { toast } from '../ui/toast.js';
 import {
   AUTO_PREVIEW_LIMIT,
@@ -51,7 +52,7 @@ export const MANAGE_PDF_TEXTS = Object.freeze({
 
 export class ManagePdfScreen extends ManageNotebookScreen {
   /**
-   * @param {object} [params] parâmetros da rota (não usados)
+   * @param {object} [params] parâmetros da rota e Caderno escolhido na visita
    * @param {object} [deps] dependências injetáveis para testes
    */
   constructor(params = {}, deps = {}) {
@@ -98,6 +99,7 @@ export class ManagePdfScreen extends ManageNotebookScreen {
   }
 
   mountViewer() {
+    this.anchor = anchorManageControls(this.root);
     this.viewer = createPdfViewer(
       $('#manageCanvas', this.root),
       this.deps.loadPdfJs ? { loadPdfJs: this.deps.loadPdfJs } : {}
@@ -105,6 +107,7 @@ export class ManagePdfScreen extends ManageNotebookScreen {
   }
 
   destroyViewer() {
+    this.anchor?.disconnect();
     this.viewer?.destroy().catch(() => {});
   }
 
@@ -131,9 +134,12 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     if (page !== this.page) this.selected.clear();
     this.page = page;
     this.renderLocation();
+    const turn = this.previewTurn;
     try {
       await this.viewer.show(page);
     } catch (error) {
+      // Desmontar a tela encerra o transporte do PDF mesmo com a página em desenho.
+      if (turn !== this.previewTurn) return;
       console.error(error);
       toast.erro(this.T.falhou);
     }
@@ -154,11 +160,18 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     }
   }
 
+  // A primeira página é a capa. Reservar também a altura da legenda e da navegação
+  // evita deslocar os controles enquanto a pessoa pressiona Salvar.
+  pagePanelHtml() {
+    return this.preview
+      ? super.pagePanelHtml()
+      : html`<p class="field__help manage__caption" inert>${this.T.semLicao}</p>`;
+  }
+
   navHtml() {
     const T = this.T;
-    if (!this.preview) return '';
-    const { total } = this.preview;
-    return html`<div class="actions manage__pages">
+    const total = this.preview?.total ?? 1;
+    return html`<div class="actions manage__pages" ${this.preview ? '' : html`inert`}>
       <button
         type="button"
         class="btn btn--ghost btn--small"
@@ -172,7 +185,7 @@ export class ManagePdfScreen extends ManageNotebookScreen {
         <input
           class="input"
           type="number"
-          id="managePageNumber"
+          ${this.preview ? html`id="managePageNumber"` : ''}
           min="1"
           max="${total}"
           value="${this.page}"

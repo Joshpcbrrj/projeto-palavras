@@ -5,7 +5,27 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.42.0] - 2026-12-16
+
+### Adicionado
+
+- Editar Caderno, Criar lição e Editar lição permitem escolher entre os Cadernos da visita ou abrir outro arquivo. Os atalhos por tipo oferecem acrescentar uma lição ou criar outro Caderno.
+- Gerenciar páginas e lições recebe diretamente o Caderno escolhido em Editar Caderno, preservando as alterações pendentes.
+
+### Corrigido
+
+- Reabrir o mesmo Caderno preserva edições pendentes. Um download anterior não retira o aviso de uma edição posterior. A proteção ao fechar a página continua fora da tela Revisar.
+- No celular, a prévia PDF do Gerenciar pode terminar de carregar sem deslocar o botão “Salvar meu Caderno” durante o toque.
+- Sair do Gerenciar enquanto a página do PDF ainda está sendo desenhada não exibe falha da prévia descartada.
+- O foco volta à ação da tela inicial ao cancelar a escolha no WebKit.
+
 ### Documentação
+
+- Decisão 79 com o quadro de decisões, a nova ordem das etapas e os contratos futuros. Skills Reshoot incluídas para demonstração, atualização e revisão.
+
+- Novo roteiro de auditoria em quatro fases retomáveis, com modelo de relatório. Claude e Codex passam a indicar o próximo prompt e o comando de continuação ao encerrar cada etapa.
+
+- Claude e Codex compartilham as mesmas instruções em `CLAUDE.md` e `AGENTS.md`, com sincronização no pre-commit e verificação no `npm run check`.
 
 - Decisão 78 (qualidade dos prompts): o `prompts/README.md` ganha o "Padrão das etapas E" (o que é igual em toda etapa fica num lugar só), a leitura do `DECISOES.md` em duas fases (índice e decisões citadas) e a regra de incorporar os blocos "Ajuste" ao corpo do prompt antes de executar. As E14 a E20 passam a seguir o padrão e escrevem só o que é delas; a E18 e a E19 ficam divididas em duas partes; a E19 passa a pedir o EPUBCheck; as E18, E19 e E20 ganham "Critérios de aceitação". O ciclo 05 escreve os prompts novos no mesmo padrão.
 

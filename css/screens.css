@@ -164,6 +164,15 @@
   text-decoration: none;
 }
 
+button.menu__review {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .menu__review:hover {
   text-decoration: underline;
 }
@@ -487,6 +496,24 @@
 .home-shortcut__help {
   color: var(--texto-2);
   font-size: 0.78rem;
+}
+
+/* "Escolha o Caderno" e "Escolha a lição" (E13 2/2): uma linha por opção, largura toda. */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice-list__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .back-link {
@@ -1870,6 +1897,11 @@
   .manage {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* O visualizador PDF compensa o crescimento da prévia em coluna única. */
+  .manage--anchored {
+    overflow-anchor: none;
+  }
 }
 
 .manage__side {
@@ -1906,7 +1938,13 @@
   padding: 0.5rem;
 }
 
+.manage__pages[inert],
+.manage__caption[inert] {
+  visibility: hidden;
+}
+
 .manage__canvas {
+  aspect-ratio: 210 / 297;
   display: block;
   width: 100%;
   height: auto;

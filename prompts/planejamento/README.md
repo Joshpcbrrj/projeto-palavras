@@ -1,5 +1,7 @@
 # Planejamento da nova visão (SkillHNotes)
 
+O [roteiro de auditoria](auditoria/README.md) é independente da fila. Conferir o [contrato e o quadro de decisões](../README.md) antes de cada parte. Conforme a Decisão 79, a sequência é E13 2/2 → merge → 05 → E06 → merge → 05 → E07 → merge → 05 → E14.
+
 Rodada de planejamento que vem **antes do Prompt 14**. Ela leva a visão do Notion (cadernos com modalidades, editor, imagens, música, identidade visual) para dentro do projeto sem quebrar o que já funciona e sem reescrever a fila inteira de uma vez.
 
 ## Como a rodada funciona: desenvolvimento iterativo (Decisão 48)

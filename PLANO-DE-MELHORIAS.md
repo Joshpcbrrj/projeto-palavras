@@ -1,5 +1,12 @@
 # Plano de melhorias — Aprendendo Palavras
 
+## Prioridades de 16/12/2026 (Decisão 79)
+
+- [ ] Depois do merge da E13 2/2 e do ciclo 05, executar E06 (cascata, capturas e cache) e E07 (medição depois da E13 e contratos de navegação), com ciclo 05 após cada merge. Retomar funcionalidades na E14. A ordem completa está em [prompts](prompts/README.md).
+- [ ] Progresso avulso acima de 5 MiB. A serialização aceita um texto de 5.242.880 caracteres ASCII e a leitura recusa o JSON resultante. Testar a fronteira em bytes UTF-8 na exportação e evitar anunciar sucesso para arquivo que não reabre. Tratar separadamente da escolha do Caderno.
+- [ ] Salvar no arquivo original somente como opção autorizada, com detecção de conflitos e download preservado. Sem etapa definida.
+
+
 > Plano reformulado em 01/12/2026. A aplicação é gratuita, estática e online-first, voltada a listening e à geração de arquivos portáteis para revisão.
 
 ## 1. Direção do produto

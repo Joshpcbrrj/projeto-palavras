@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { settings } from '../js/services/settings.js';
 import { validateNotebook } from '../js/study/notebook.js';
 import { lessonListHtml } from '../js/ui/notebookActions.js';
-import { notebookCalendarHtml } from '../js/ui/openNotebooks.js';
+import { notebookCalendarHtml } from '../js/ui/notebookCalendar.js';
 import { toast } from '../js/ui/toast.js';
 import { ReviewScreen, _clearOpenMaterials } from '../js/screens/ReviewScreen.js';
 

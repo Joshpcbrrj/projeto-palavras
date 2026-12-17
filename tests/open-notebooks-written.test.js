@@ -153,3 +153,13 @@ describe('"Nova lição" num Caderno aberto de um arquivo', () => {
     expect(showsEditedBadge(markDownloaded(renamed))).toBe(false);
   });
 });
+
+test('reabrir o arquivo não substitui o título pendente', () => {
+  const book = created();
+  const file = notebookEntry(book, 'a.json');
+  const state = registerOpenNotebook(emptyOpenNotebooksState(), file);
+  const changed = applyOpenNotebookEdit(state.notebooks[0], { titulo: 'Em edição' });
+  const next = registerOpenNotebook({ ...state, notebooks: [changed] }, file);
+  expect(next.notebooks[0].caderno).toBe(changed.caderno);
+  expect(next.notebooks[0].pendingDownload).toBe(true);
+});
