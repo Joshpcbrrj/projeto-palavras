@@ -40,7 +40,8 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 - Nomes de funções, variáveis, arquivos, classes de CSS, ids e atributos `data-*` em inglês (`extractWords`, `StudySession`, `notebook-files.js`), desde o Prompt 16 (feito) (Decisão 34). Os prompts foram escritos com os nomes antigos, em português: a tabela "antigo → novo" está em `prompts/nomes.md`. Continuam em português o que faz parte dos formatos (campos do JSON, marcadores e classes do PDF e do EPUB), as chaves de tradução (o texto em português), os textos da interface e as variáveis de CSS (`--superficie`, `--texto`, `--primaria`).
 - Montar HTML com a template tag `html` de `js/core/dom.js`. Nunca montar HTML concatenando conteúdo do usuário.
 - Lógica fora de `js/screens/`, para ser testável sem DOM.
-- Estilos usando os tokens de `css/base.css` (`--superficie`, `--texto`, `--primaria`), para o tema escuro funcionar.
+- Estilos usando os tokens de `css/settings/tokens.css` (`--superficie`, `--texto`, `--primaria`), para o tema escuro funcionar.
+- CSS em pastas por camada (Decisões 67 e 82): `settings`, `base`, `layout`, `utilities`, `components` e `screens`. Estilo novo vai para o arquivo da área dele, com um `<link>` no `index.html` na ordem da cascata, sem `@import` (ver `docs/ARQUITETURA.md`, "Estilos").
 - Bibliotecas externas: versão fixa na URL em `js/config.js` (objeto `CDN`), com a mesma versão exata nas devDependencies ou na lista sem par do teste, e o hash em `CDN_INTEGRITY` para as carregadas por `<script>`.
 
 ## Regras que todo PR precisa respeitar

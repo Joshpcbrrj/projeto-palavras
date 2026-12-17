@@ -4,7 +4,7 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Ler antes `prompts/planejamento/contexto/04-identidade-visual.md`, ajustado no planejamento 03 aos vários tipos de Caderno (Decisão 61d), e o `PLANO-EVOLUCAO.md`. O redesign cobre também as telas dos tipos de Caderno, das notas e da escolha do modo de revisão (Decisões 53, 55 e 57). Valem sobre o texto abaixo até a revisão deste prompt.
 
-> **Ajustes do planejamento 04 (10/12/2026):** Usar a seção "Direção visual" do `PLANO-EVOLUCAO.md` (paleta sobre os tokens de `css/base.css`, Spectral nos títulos, ícones SVG de traço, o marcador de livro, o que é só estilo e o que é estrutural). Decidir com o dono do projeto se a tela inicial passa a ser organizada pelos Cadernos, e não pelos três modos. Conferir a largura no celular (390 px) com as ferramentas do navegador ou o Playwright do Prompt 18 (feito), porque a captura do planejamento 03 não foi conclusiva. Desenhar os ícones de cada tipo de Caderno (E03), as marcas "Estudar" e "Fora do estudo" (E01) e o painel das notas (E02). Valem sobre o texto abaixo até a revisão deste prompt.
+> **Ajustes do planejamento 04 (10/12/2026):** Usar a seção "Direção visual" do `PLANO-EVOLUCAO.md` (paleta sobre os tokens de `css/settings/tokens.css`, Spectral nos títulos, ícones SVG de traço, o marcador de livro, o que é só estilo e o que é estrutural). Decidir com o dono do projeto se a tela inicial passa a ser organizada pelos Cadernos, e não pelos três modos. Conferir a largura no celular (390 px) com as ferramentas do navegador ou o Playwright do Prompt 18 (feito), porque a captura do planejamento 03 não foi conclusiva. Desenhar os ícones de cada tipo de Caderno (E03), as marcas "Estudar" e "Fora do estudo" (E01) e o painel das notas (E02). Valem sobre o texto abaixo até a revisão deste prompt.
 
 > **Ajuste da Decisão 71 (12/12/2026):** O botão "Criar Caderno" na tela inicial, com a escolha do tipo e a primeira lição escrita no app, chega antes, na [E11](../feitos/E11-criar-caderno-na-tela-inicial.md). Este prompt desenha o visual dele e decide com o dono do projeto o resto da organização da tela inicial pelos Cadernos.
 
@@ -23,7 +23,7 @@ Tarefa: Reformular o layout e a experiência visual, sem alterar a lógica.
 
 ## 1. Mapeamento
 - Não usar o Cartographer aqui (a revisão de arquitetura é o Prompt 29). Atualizar docs/ARQUITETURA.md com a parte de CSS e componentes.
-- Ler css/base.css, css/components.css, os arquivos por área de css/screens/ (divididos no Prompt 1, Decisão 67) e index.html. Estilo novo vai para o arquivo da área dele.
+- Ler as pastas de css/ (por camada, divididas no Prompt 1, Decisões 67 e 82: settings, base, layout, utilities, components e screens) e index.html. Estilo novo vai para o arquivo da área dele.
 - As telas em JS estão divididas por responsabilidade desde o Prompt 2 (Decisão 68): ao mudar a montagem de uma tela, mexer no módulo da área dela, conforme a docs/ARQUITETURA.md.
 
 ## 2. Proposta visual (aguardar aprovação)
@@ -32,7 +32,7 @@ Apresentar antes de editar arquivos:
 - Incluir a tela de escolha do trecho de arquivos externos, a opção de fonética e a fonética no modo Palavras (com a escolha de escrita do japonês), a escolha de escrita da interface em japonês, a área de exportação com PDF, EPUB, kits com MP3 e combinados, a área de EPUB da tela Revisar e as telas do Caderno (criar, converter, incrementar, editar e revisar, com a faixa "Revisando a Lição N" e o "Concluir revisão"), as telas Gerenciar Caderno (PDF) e (EPUB) com os visualizadores e o menu da tela inicial dividido em PDF e EPUB.
 - Incluir também o painel de estudo e o calendário do Caderno, as marcas das palavras repetidas, o lembrete do topo e os avisos dos arquivos do Caderno, a tela de recuperação do JSON e, se o Prompt 27 integrou outras vozes, o seletor de voz do MP3.
 - Prever no topo da tela o lugar dos botões que vêm depois: "Guia de uso" (Prompt 38), "Instalar o app" e o aviso "Versão X lançada. Clique para atualizar" (Prompt 40).
-- Usar os tokens existentes de css/base.css (`--superficie`, `--texto`, `--primaria`...). O tema escuro depende deles.
+- Usar os tokens existentes de css/settings/tokens.css (`--superficie`, `--texto`, `--primaria`...). O tema escuro depende deles.
 - Não adicionar biblioteca de UI sem benefício demonstrado (plano, fase G).
 
 ## 3. Responsividade

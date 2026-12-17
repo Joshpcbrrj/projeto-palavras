@@ -1,0 +1,46 @@
+/* Progresso: ranking de palavras.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Progresso */
+
+.ranking {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ranking__item {
+  display: grid;
+  grid-template-columns: minmax(80px, 180px) 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ranking__word {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking__bar {
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-3);
+  overflow: hidden;
+}
+
+.ranking__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primaria), #2563eb);
+}
+
+.ranking__times {
+  font-weight: 700;
+  color: var(--primaria-texto);
+  font-variant-numeric: tabular-nums;
+}

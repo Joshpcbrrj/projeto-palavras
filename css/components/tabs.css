@@ -1,0 +1,96 @@
+/* Componente: abas e etapas.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Abas e etapas */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-top: 1rem;
+  border-radius: 14px;
+  background: var(--superficie-3);
+}
+
+.tabs__tab {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs__tab[aria-selected='true'] {
+  background: var(--superficie);
+  color: var(--primaria-texto);
+  box-shadow: var(--sombra-1);
+}
+
+.steps {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin-top: 1.25rem;
+  counter-reset: etapa;
+}
+
+.steps__item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--texto-3);
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.steps__item:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  min-width: 8px;
+  border-radius: 2px;
+  background: var(--borda);
+}
+
+.steps__item--done:not(:last-child)::after {
+  background: var(--primaria);
+}
+
+.steps__number {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--superficie-3);
+  font-size: 0.85rem;
+}
+
+.steps__item--done .steps__number,
+.steps__item--current .steps__number {
+  background: var(--primaria);
+  color: #fff;
+}
+
+.steps__item--current {
+  color: var(--texto);
+}
+
+.steps__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .steps__name {
+    display: none;
+  }
+}

@@ -19,7 +19,7 @@ Tarefa: Desenhar o Caderno como um jardim: cada lição é uma planta cujo estad
 - Nada é guardado: o estado é calculado na hora a partir das datas e da etapa de cada lição. O jardim de um Caderno antigo aparece igual sem mudar o arquivo.
 
 ## 3. Desenho
-- Ícones SVG próprios e leves, sem biblioteca nova, com os tokens de css/base.css (tema claro e escuro). Cada planta tem texto alternativo e rótulo ("Lição 4: flor, próxima revisão em 12 dias"); a cor nunca é a única pista.
+- Ícones SVG próprios e leves, sem biblioteca nova, com os tokens de css/settings/tokens.css (tema claro e escuro). Cada planta tem texto alternativo e rótulo ("Lição 4: flor, próxima revisão em 12 dias"); a cor nunca é a única pista.
 - No app: o jardim no painel, com a planta de cada lição clicável para abrir a revisão. Movimento suave opcional, desligado com prefers-reduced-motion.
 - No PDF e no EPUB: o jardim no painel do Caderno, com os mesmos estados (no PDF, como imagem ou desenho vetorial, conforme o que o jsPDF já faz).
 - Quando todas as lições estão em flor, uma frase curta de parabéns. O tom é de cuidado, nunca de cobrança.

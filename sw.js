@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.42.0';
+const VERSION = 'v3.42.1';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -26,9 +26,37 @@ const APP_FILES = [
   './docs/img/donate-pix.png',
   './docs/img/donate-bitcoin.png',
   './docs/img/donate-hiddenswap.png',
-  './css/base.css',
-  './css/components.css',
-  './css/screens.css',
+  './css/settings/tokens.css',
+  './css/base/reset.css',
+  './css/layout/structure.css',
+  './css/utilities/utilities.css',
+  './css/utilities/animations.css',
+  './css/components/card.css',
+  './css/components/button.css',
+  './css/components/form.css',
+  './css/components/switch.css',
+  './css/components/segmented-control.css',
+  './css/components/chip.css',
+  './css/components/badge.css',
+  './css/components/tabs.css',
+  './css/components/progress-bar.css',
+  './css/components/empty-state.css',
+  './css/components/table.css',
+  './css/components/dialog.css',
+  './css/components/toast.css',
+  './css/components/shortcuts.css',
+  './css/components/more-options.css',
+  './css/components/key-guide.css',
+  './css/layout/screen.css',
+  './css/screens/home.css',
+  './css/screens/study.css',
+  './css/screens/text.css',
+  './css/screens/review.css',
+  './css/screens/progress.css',
+  './css/screens/create.css',
+  './css/screens/notebook.css',
+  './css/screens/manage.css',
+  './css/screens/notes.css',
   './js/main.js',
   './js/config.js',
   './js/audio/index.js',

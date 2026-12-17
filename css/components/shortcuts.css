@@ -1,0 +1,60 @@
+/* Componente: atalhos.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Atalhos */
+
+.shortcuts {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--texto-3);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--borda-forte);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--superficie-2);
+  font-family: inherit;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+@media (hover: none) {
+  .shortcuts {
+    display: none;
+  }
+}
+
+.dialog--wide {
+  width: min(640px, calc(100vw - 2rem));
+}
+
+.dialog .field:last-of-type {
+  margin-bottom: 1rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primaria-texto);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (min-width: 761px) {
+  /* No computador, as notificações ficam no canto superior para não cobrir botões de ação. */
+  .toasts {
+    left: auto;
+    right: 1.25rem;
+    top: 5rem;
+    bottom: auto;
+    transform: none;
+    width: min(380px, calc(100vw - 2rem));
+  }
+}

@@ -1,0 +1,35 @@
+/* Componente: selos.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Selos */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--raio-pilula);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge--success {
+  background: var(--sucesso-suave);
+  color: var(--sucesso-texto);
+}
+
+.badge--notice {
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+}
+
+.badge--danger {
+  background: var(--perigo-suave);
+  color: var(--perigo-texto);
+}
+
+.badge--neutral {
+  background: var(--superficie-3);
+  color: var(--texto-2);
+}

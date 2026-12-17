@@ -1,0 +1,177 @@
+/* Componente: campos de formulário e o aviso de voz do idioma.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Formulários */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.field__label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--texto);
+  padding: 0;
+}
+
+.field__line {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.field__line > .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.field__help {
+  font-size: 0.85rem;
+  color: var(--texto-3);
+  min-height: 1.2em;
+}
+
+.field__help--notice {
+  color: var(--aviso-texto);
+  background: var(--aviso-suave);
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+}
+
+/* Aviso de voz do idioma do material (Prompt 19): discreto para a variante e a voz online,
+   em destaque quando não há voz. */
+.voice-status {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--texto-2);
+  background: var(--superficie-2);
+}
+
+.voice-status p {
+  margin: 0.2rem 0;
+}
+
+.voice-status--none {
+  color: var(--aviso-texto);
+  background: var(--aviso-suave);
+}
+
+.voice-status__title {
+  font-weight: 600;
+}
+
+.voice-status summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+.voice-status summary:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+  border-radius: 6px;
+}
+
+.voice-status__system {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.voice-status__steps {
+  margin: 0.2rem 0 0.4rem;
+  padding-left: 1.4rem;
+}
+
+.voice-status__command {
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.4rem 0.6rem;
+  overflow-x: auto;
+  border-radius: 6px;
+  color: var(--texto);
+  background: var(--superficie);
+  white-space: pre-wrap;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 12px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  transition:
+    border-color var(--transicao),
+    box-shadow var(--transicao);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primaria);
+  box-shadow: var(--sombra-foco);
+}
+
+.input::placeholder {
+  color: var(--texto-3);
+}
+
+select.input {
+  appearance: none;
+  padding-right: 2.2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--texto-3) 50%),
+    linear-gradient(135deg, var(--texto-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 52%,
+    calc(100% - 12px) 52%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+.input--area {
+  min-height: 200px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.input--short {
+  max-width: 110px;
+  flex: 0 0 auto !important;
+}
+
+.band {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--primaria);
+  height: 28px;
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  min-width: 58px;
+  justify-content: center;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--raio-pilula);
+  background: var(--primaria-suave);
+  color: var(--primaria-texto);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

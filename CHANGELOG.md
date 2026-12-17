@@ -5,7 +5,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.42.1] - 2026-12-17
+
+### Alterado
+
+- O CSS foi dividido em pastas por camada (Decisões 67 e 82): `settings` (tokens de tema), `base`, `layout`, `utilities`, `components` (um arquivo por componente) e `screens` (um arquivo por área de tela), no lugar de `base.css`, `components.css` e `screens.css`. Nenhuma regra, seletor ou valor mudou, e a ordem da cascata é a mesma: a tela fica igual, no claro e no escuro, no computador e no celular. O app instalado guarda os arquivos novos no cache.
+
 ### Documentação
+
+- `docs/ARQUITETURA.md` ganha a seção "Estilos": o que vai em cada pasta e a regra "estilo novo vai para o arquivo da área dele".
 
 - O ciclo da E13 registra a validação da tela inicial e prepara a E06 para dividir o CSS por área, preservando a cascata e os testes do calendário.
 - Decisão 80: o fluxo por conteúdo ("Lição" vira "Conteúdo", com Nota em cada um), a nova parte de baixo da tela inicial ("Criar conteúdo" por tipo e "Continuar"), "Salvar avulso" e "Adicionar ao caderno" no editor, os requisitos dos editores e a reorganização da fila (decisões em `prompts/decisoes/` primeiro, depois numeração direta). Demo em `prompts/planejamento/saidas/fluxo-por-conteudo-demo.png`.

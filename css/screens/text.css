@@ -1,0 +1,159 @@
+/* Leitor de texto.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Leitor de texto */
+
+.reader__text {
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 1rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  font-size: 1.12rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reader__text--hidden {
+  filter: blur(0.55rem);
+  user-select: none;
+}
+
+.reader__text--hidden .reader__passage--current {
+  background: transparent;
+  color: transparent;
+}
+
+.vocabulary-capture {
+  padding-top: 1rem;
+  border-top: 1px solid var(--borda);
+}
+
+.vocabulary-capture .section__title {
+  margin-bottom: 0.35rem;
+}
+
+.vocabulary-capture .item-list {
+  padding: 0.65rem 0.9rem;
+}
+
+.vocabulary-capture .item-list li + li {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--borda);
+}
+
+.vocabulary-capture .item-list p {
+  margin: 0.2rem 0 0;
+}
+
+.reader__passage {
+  border-radius: 6px;
+  padding: 0.1em 0.05em;
+  cursor: pointer;
+  transition: background var(--transicao);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.reader__passage:hover {
+  background: var(--primaria-suave);
+}
+
+.reader__passage:focus-visible {
+  outline: 3px solid var(--primaria);
+  outline-offset: 3px;
+}
+
+.reader__translation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.9rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid var(--borda);
+  color: var(--texto-2);
+  font-size: 0.92em;
+  line-height: 1.55;
+  white-space: normal;
+}
+
+.reader__translation > span {
+  flex: 1;
+}
+
+.reader__translation--current {
+  border-left-color: var(--primaria);
+  background: var(--primaria-suave);
+  color: var(--primaria-texto);
+}
+
+.reader__loop {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.reader__passage--current,
+.reader__passage--current:hover {
+  background: var(--destaque-leitura);
+  color: var(--destaque-leitura-texto);
+}
+
+.reader__passage--review,
+.reader__passage--review:hover {
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+}
+
+.reader__passage--review.reader__passage--current,
+.reader__passage--review.reader__passage--current:hover {
+  outline: 2px solid var(--aviso-texto);
+  outline-offset: 2px;
+}
+
+.reader__passage--cloze-hidden {
+  color: transparent;
+  background: var(--primaria-suave);
+  user-select: none;
+}
+
+.reader__review {
+  margin-top: 0.75rem;
+}
+
+.reader__speeds {
+  margin: 0.75rem 0;
+}
+
+.reader__ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.reader__vocabulary {
+  border-radius: 0.2em;
+  padding: 0 0.08em;
+  background: var(--primaria-suave);
+  color: var(--primaria-texto);
+}
+
+.cloze-practice {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.cloze-practice__sentence {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.6;
+}

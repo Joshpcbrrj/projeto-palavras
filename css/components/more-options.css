@@ -1,0 +1,38 @@
+/* Componente: mais opções.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------- Mais opções */
+.more-options {
+  margin-top: 1rem;
+  border-top: 1px solid var(--borda);
+  padding-top: 0.75rem;
+}
+
+.more-options__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+  padding: 0.35rem 0;
+}
+
+.more-options__title::-webkit-details-marker {
+  display: none;
+}
+
+.more-options__title::before {
+  content: '▸';
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.more-options[open] > .more-options__title::before {
+  transform: rotate(90deg);
+}
+
+.more-options[open] > .more-options__title {
+  margin-bottom: 0.75rem;
+}

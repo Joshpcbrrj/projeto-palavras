@@ -22,7 +22,7 @@ Tarefa: Fazer cada tela aberta a partir da tela inicial falar a mesma língua de
 - O editor geral (Prompt 3) e o "Adicionar ao caderno".
 - Diálogos: js/ui/writtenLesson.js (Criar Caderno), js/ui/editNotebook.js e js/ui/restrictedType.js (Editar Caderno, Tornar Misto e Desfazer), js/ui/notebookEdit.js e js/ui/lessonDetailsForm.js (Editar lição), js/ui/notebookActions.js (Incrementar ao Caderno), js/ui/notebookDownload.js, js/ui/notebookNotes.js e o diálogo de escolher o Caderno (E13).
 - O card "Cadernos abertos" (js/ui/openNotebooks.js): as ações que ele reúne hoje e em que ordem.
-- css/screens.css nas seções dessas telas; e2e/ de cada uma.
+- css/screens/home.css (e os outros arquivos de css/screens/ que essas telas usarem); e2e/ de cada uma.
 - Inventariar módulos e estilos já separados por Prompts 1 e 2. Manter contratos de escolha e foco. Reservar o visual definitivo ao Prompt 28.
 
 ## 3. O que muda (Decisão 74c)

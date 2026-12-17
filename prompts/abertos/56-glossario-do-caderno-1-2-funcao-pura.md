@@ -21,7 +21,7 @@ Tarefa: Reunir num glossário todas as palavras e frases do Caderno, sem repeti�
 ## 3. Tela
 - "Glossário" no card do Caderno: lista com busca, filtros e o link para cada lição onde o item aparece.
 - "Estudar a seleção": abre uma sessão em memória com os itens escolhidos nos modos de estudo. Ao sair, a pessoa pode acrescentar a seleção como lição nova, pelo fluxo que já existe; sem isso, nada muda no Caderno.
-- Acessível por teclado e leitor de tela, tokens de css/base.css, cabe no celular e no painel lateral da extensão (320 px).
+- Acessível por teclado e leitor de tela, tokens de css/settings/tokens.css, cabe no celular e no painel lateral da extensão (320 px).
 
 ## 4. Textos, documentação e testes
 - Textos nos 8 idiomas. Arquitetura e guia de uso. CHANGELOG com a versão nova. Marcar no plano.

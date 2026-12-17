@@ -1,0 +1,71 @@
+// @vitest-environment node
+/**
+ * CSS por área (Prompt 1, Decisões 67 e 82): os arquivos de `css/` são os trechos do antigo
+ * `base.css`, `components.css` e `screens.css`, na mesma ordem, e cada um tem o seu `<link>`
+ * no index.html e a sua linha no `APP_FILES` do sw.js.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/stylesheets.js';
+
+/**
+ * Referência obtida antes da divisão (versão 3.42.0): os três arquivos antigos, normalizados
+ * e juntos na ordem dos links. Quando um PR mudar uma regra de propósito (o redesign do
+ * Prompt 28, a limpeza do Prompt 29, as telas novas), ele atualiza estes dois valores com o
+ * que o teste mostrar na falha e explica a mudança no PR.
+ */
+const REFERENCE = Object.freeze({
+  sha256: '396bf1d18f3a6bd22353963addd49881eaf7eddec6f9bdba1b5c14d069dd5c45',
+  rules: 592,
+});
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+function cssFiles(folder = 'css') {
+  return readdirSync(path.join(ROOT, folder)).flatMap((name) => {
+    const relative = `${folder}/${name}`;
+    if (statSync(path.join(ROOT, relative)).isDirectory()) return cssFiles(relative);
+    return relative.endsWith('.css') ? [relative] : [];
+  });
+}
+
+describe('CSS por área', () => {
+  const links = stylesheetPaths();
+
+  test('as regras, na ordem dos links, são as mesmas de antes da divisão', () => {
+    const text = links.map(normalizedCss).join('');
+    const found = {
+      sha256: createHash('sha256').update(text).digest('hex'),
+      rules: (text.match(/\{/g) ?? []).length,
+    };
+    expect(found).toEqual(REFERENCE);
+  });
+
+  test('cada arquivo de css/ tem um <link> no index.html, e cada link aponta para um arquivo', () => {
+    expect([...links].sort()).toEqual(cssFiles().sort());
+    expect(links.filter((file) => !existsSync(path.join(ROOT, file)))).toEqual([]);
+  });
+
+  test('o APP_FILES do sw.js lista os estilos na ordem dos links', () => {
+    const sw = readRepoFile('sw.js');
+    const cached = [...sw.matchAll(/'\.\/(css\/[^']+\.css)'/g)].map((m) => m[1]);
+    expect(cached).toEqual(links);
+  });
+
+  test('os estilos ficam nas pastas por camada, sem @import em cadeia', () => {
+    const folders = new Set(links.map((file) => file.split('/')[1]));
+    expect([...folders].sort()).toEqual(
+      ['base', 'components', 'layout', 'screens', 'settings', 'utilities'].sort()
+    );
+    expect(links.filter((file) => readRepoFile(file).includes('@import'))).toEqual([]);
+  });
+
+  test('os tokens de tema ficam em css/settings/tokens.css, o primeiro estilo carregado', () => {
+    expect(links[0]).toBe('css/settings/tokens.css');
+    const tokens = readRepoFile(links[0]);
+    expect(tokens).toContain('--primaria:');
+    expect(tokens).toContain(":root[data-theme='dark']");
+  });
+});

@@ -1,0 +1,213 @@
+/* Colar e criar textos: cabeçalho, abas, etapas e painel de geração.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Criar textos */
+
+.screen--create {
+  gap: 0.9rem;
+}
+
+.create__header {
+  padding: 0.35rem 0;
+}
+
+.create__tag {
+  color: var(--primaria-texto);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.create__title {
+  margin-top: 0.15rem;
+  font-size: clamp(1.55rem, 4vw, 2.15rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.create__subtitle {
+  margin-top: 0.35rem;
+  color: var(--texto-2);
+}
+
+.create__panel {
+  box-shadow: var(--sombra-1);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  padding: 0.35rem;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--superficie-2);
+}
+
+.tabs__tab {
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs__tab[aria-selected='true'] {
+  background: var(--superficie);
+  color: var(--primaria-texto);
+  box-shadow: var(--sombra-1);
+}
+
+@media (max-width: 560px) {
+  .tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tabs__tab {
+    min-height: 48px;
+    padding: 0.35rem;
+    font-size: 0.82rem;
+  }
+
+  .create__actions {
+    align-items: stretch;
+  }
+
+  .create__actions > .text-soft {
+    width: 100%;
+  }
+
+  .create__actions > .btn {
+    width: 100%;
+  }
+}
+
+.mode--green {
+  --modo-cor: #059669;
+  --modo-cor-2: #0d9488;
+}
+
+.mode--highlight {
+  grid-column: 1 / -1;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--modo-cor) 10%, var(--superficie-2)),
+    var(--superficie-2)
+  );
+}
+
+.create__description {
+  margin-top: 0.85rem;
+}
+
+.create__suggestions {
+  margin-top: 0.35rem;
+}
+
+.create__actions {
+  margin-top: 0.5rem;
+}
+
+.create__step {
+  font-weight: 700;
+  color: var(--primaria-texto);
+  margin-bottom: 0.5rem;
+}
+
+.create__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.create__progress .bar {
+  flex: 1;
+}
+
+.create__percent {
+  min-width: 3.2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--primaria-texto);
+}
+
+.create__preview:empty {
+  display: none;
+}
+
+.create__result .reader__text {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.create__result > p {
+  margin-bottom: 0.6rem;
+}
+
+.ai-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--raio);
+  border: 1px dashed var(--borda-forte);
+  background: var(--superficie-2);
+}
+
+.ai-panel > div {
+  flex: 1 1 260px;
+}
+
+.ai-panel .bar {
+  flex-basis: 100%;
+}
+
+.mp3-player {
+  width: 100%;
+  margin: 0.25rem 0 1rem;
+}
+
+.mp3-progress {
+  margin: 0.25rem 0 1rem;
+}
+
+.ai-panel > .ai-panel__top,
+.ai-panel > .ai-panel__body {
+  flex: 1 1 100%;
+}
+
+.ai-panel__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-basis: 100%;
+}
+
+.ai-panel__body {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.ai-panel__body .field__line {
+  width: 100%;
+}
+
+.ai-panel__status {
+  font-weight: 600;
+}
+
+.ai-panel__status--ok {
+  color: var(--sucesso-texto);
+}
