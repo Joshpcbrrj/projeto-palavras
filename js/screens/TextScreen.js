@@ -6,8 +6,9 @@
  * módulo de `js/screens/text/` (Prompt 2, Decisão 68), que recebe a tela como primeiro
  * parâmetro: `editor.js` (aba Editar), `reader.js` e `playback.js` (aba Ouvir e o estado da
  * leitura), `vocabulary.js` e `cloze.js` (vocabulário com contexto e lacunas) e `export.js`
- * (exportação). Os métodos de mesmo nome aqui só repassam a chamada, e toda chamada entre os
- * módulos passa pela tela. O pacote exportado é montado em `js/study/study-export.js`.
+ * (exportação). Os métodos de mesmo nome aqui só repassam a chamada, e as chamadas entre os
+ * módulos passam pela tela (só `reader.js` chama direto o `vocabularyHtml` e o
+ * `bindVocabulary` de `vocabulary.js`, que não são métodos da tela). O pacote exportado é montado em `js/study/study-export.js`.
  */
 
 import { $, createEventScope, html, render } from '../core/dom.js';

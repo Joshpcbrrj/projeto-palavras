@@ -8,7 +8,8 @@
  * módulo de `js/screens/study/` (Prompt 2, Decisão 68), que recebe a tela como primeiro
  * parâmetro: `source.js` (Material), `settings.js` (Configurar), `session.js`, `listening.js`,
  * `quiz.js` e `dictation.js` (Estudar), `result.js` e `export.js` (Resultado). Os métodos de
- * mesmo nome aqui só repassam a chamada, e toda chamada entre os módulos passa pela tela. A
+ * mesmo nome aqui só repassam a chamada, e as chamadas entre os módulos passam pela tela (só
+ * `result.js` chama direto o `bindExport` de `export.js`, que não é método da tela). A
  * lógica sem DOM fica em `js/study/` (`quiz-options.js`, `dictation-compare.js`,
  * `study-export.js`).
  */

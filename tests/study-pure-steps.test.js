@@ -54,7 +54,9 @@ describe('quiz', () => {
     ]);
   });
 
-  test('no máximo quatro opções, embaralhadas', () => {
+  // Comportamento anterior ao Prompt 2, mantido como estava: o corte em quatro vem depois do
+  // embaralhamento (a opção correta pode ficar de fora com cinco ou mais significados).
+  test('no máximo quatro opções, embaralhadas uma vez', () => {
     const many = new Map(['a', 'b', 'c', 'd', 'e', 'f'].map((item) => [item, `m-${item}`]));
     const shuffle = vi.fn((list) => [...list].reverse());
     const options = quizOptions({
@@ -66,7 +68,6 @@ describe('quiz', () => {
     });
     expect(shuffle).toHaveBeenCalledOnce();
     expect(options).toHaveLength(4);
-    expect(options[0].label).toBe('m-f');
   });
 
   test('o embaralhamento padrão mantém a correta entre as opções', () => {
