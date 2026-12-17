@@ -59,28 +59,51 @@ test('atalho de música, criar lição pelo painel "Lições" e editar o Caderno
   await open(page);
   const card = await createMusicNotebook(page);
   await expect(card).toContainText('1 lição · Versão 1');
-  await saveNotebook(page, card);
+  const original = await saveNotebook(page, card);
 
-  // "Criar lição" leva ao card, com o "Nova lição" do Caderno aberto.
   await page.goto('./#/');
-  await page.getByRole('link', { name: 'Criar lição' }).click();
-  await expect(page.locator('#openNotebooksCard')).toBeFocused();
-  await card.getByRole('button', { name: 'Nova lição · Minhas músicas' }).click();
+  const create = page.locator('[data-lesson-action="new-lesson"]');
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(create).toHaveCSS('border-top-width', '0px');
+  await create.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(
+    await page.getByRole('dialog').evaluate((el) => el.scrollWidth - el.clientWidth)
+  ).toBeLessThanOrEqual(0);
+  const option = page.locator('[data-choice="0"]');
+  await expect(option).toBeFocused();
+  await expect(option).toHaveCSS('display', 'block');
+  await page.keyboard.press('Escape');
+  await expect(create).toBeFocused();
+  await create.press('Enter');
+  await option.press('Enter');
   const dialog = page.getByRole('dialog');
   await dialog.locator('#writtenLessonText').fill('Me llaman calle');
   await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
   await expect(card).toContainText('2 lições · Versão 1');
   await saveNotebook(page, card);
 
-  // "Editar Caderno" também leva ao card, com o "Editar Caderno" da E12.
   await page.goto('./#/');
   await page.locator('[data-home-action="edit"]').click();
-  await expect(page.locator('#openNotebooksCard')).toBeFocused();
-  await card.getByRole('button', { name: 'Editar Caderno · Minhas músicas' }).click();
+  await checkAccessibility(page, 'Escolha o Caderno');
+  await option.click();
   await expect(page.getByRole('dialog').locator('#notebookEditTitle')).toHaveValue(
     'Minhas músicas'
   );
   await checkAccessibility(page, 'Editar Caderno pela tela inicial');
+  await dialog.locator('#notebookEditTitle').fill('Minhas músicas novas');
+  await dialog.locator('[data-manage-notebook]').click();
+  await expect(page.locator('#manageWorkspace')).toContainText('Minhas músicas novas');
+  await expect(page.locator('[data-pending]')).toHaveAttribute('data-pending', 'sim');
+  await expect(page.locator('#manageWorkspace')).toContainText('Caderno já aberto');
+  await expect(page.locator('#manageLessons .manage-lesson')).toHaveCount(2);
+  const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
+  const book = JSON.parse(saved.bytes.toString());
+  expect(book.id).toBe(JSON.parse(original.bytes.toString()).id);
+  expect(book.titulo).toBe('Minhas músicas novas');
+  await page.goto('./#/');
+  await page.locator('[data-home-action="edit"]').click();
+  await expect(option).toContainText(book.titulo);
 });
 
 test('"Abrir Caderno" e "Abrir arquivo": o Caderno vai ao card; o SRT, para estudar', async ({
@@ -168,4 +191,61 @@ test('em 320 px de largura, nada passa da tela (início, Idiomas e Apoie)', asyn
     );
     expect(overflow, `largura em #/${route}`).toBeLessThanOrEqual(0);
   }
+});
+
+for (const format of ['pdf', 'epub']) {
+  test('Editar Caderno abre diretamente o arquivo completo ' + format, async ({ page }) => {
+    await open(page);
+    const card = await createMusicNotebook(page);
+    const json = await saveNotebook(page, card);
+    await card.locator('[data-download-more] summary').click();
+    const file = await download(page, () =>
+      card.locator('[data-download-full] [data-download="' + format + '"]').click()
+    );
+    await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
+    await page.goto('./#/');
+    const [picker] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('[data-home-action="edit"]').click(),
+    ]);
+    await picker.setFiles({
+      name: file.nome,
+      mimeType: format === 'pdf' ? 'application/pdf' : 'application/epub+zip',
+      buffer: file.bytes,
+    });
+    await page.locator('dialog [data-manage-notebook]').click();
+    await expect(page).toHaveURL(new RegExp('gerenciar-' + format + '$'));
+    await expect(page.locator('#manageInfo')).toContainText('Caderno já aberto');
+    const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
+    expect(JSON.parse(saved.bytes.toString()).id).toBe(JSON.parse(json.bytes.toString()).id);
+  });
+}
+
+test('entre arquivos de mesmo título, só o Caderno escolhido vai ao Gerenciar', async ({
+  page,
+}) => {
+  await open(page);
+  const card = await createMusicNotebook(page);
+  const saved = await saveNotebook(page, card);
+  await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
+  await page.goto('./#/');
+  const [picker] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('[data-home-action="edit"]').click(),
+  ]);
+  const book = JSON.parse(saved.bytes.toString());
+  const files = [book, { ...book, id: crypto.randomUUID() }];
+  await picker.setFiles(
+    files.map((value, i) => ({
+      name: 'livro' + i + '.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(value)),
+    }))
+  );
+  const rows = page.locator('dialog [data-choice]');
+  await expect(rows).toHaveCount(2);
+  await rows.nth(1).click();
+  await page.locator('dialog [data-manage-notebook]').click();
+  const result = await saveNotebook(page, page.locator('#manageWorkspace'));
+  expect(JSON.parse(result.bytes.toString()).id).toBe(files[1].id);
 });

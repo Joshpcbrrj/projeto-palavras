@@ -273,3 +273,16 @@ describe('seções do EPUB (Prompt 26)', () => {
     expect(sectionStarts([])).toEqual([]);
   });
 });
+
+test('Gerenciar recebe a pendência da visita e conserva a primeira versão', () => {
+  const book = { ...notebook(), versaoConteudo: 1 };
+  const session = startManage(book, { pendingDownload: true, created: true });
+  expect(hasPendingChanges(session)).toBe(true);
+  expect(versionForDownload(session)).toBe(book);
+  const saved = markSaved(session);
+  expect(versionForDownload(saved)).toBe(book);
+  const changed = applyChange(saved, moveLesson(book, book.sessoes[1].id, 0), 'mover');
+  expect(versionForDownload(changed).versaoConteudo).toBe(book.versaoConteudo + 1);
+  expect(versionForDownload(markSaved(changed)).versaoConteudo).toBe(book.versaoConteudo + 1);
+  expect(hasPendingChanges(markSaved(session))).toBe(false);
+});

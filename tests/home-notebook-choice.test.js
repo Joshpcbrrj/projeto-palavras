@@ -319,3 +319,53 @@ describe('tela Revisar: a ação depois de abrir o arquivo vindo da tela inicial
     expect(dialogs()).toHaveLength(0);
   });
 });
+
+test('Gerenciar mantém a identidade, as pendências e a versão baixada na visita', async () => {
+  const first = music();
+  const second = recipes();
+  openCreatedNotebook(first);
+  openCreatedNotebook(second);
+  const done = runNotebookAction('edit', 1);
+  const title = dialog().querySelector('#notebookEditTitle');
+  title.value = 'Receitas da família';
+  dialog().querySelector('[data-manage-notebook]').click();
+  await expect(done).resolves.toBe(false);
+  const { rota, params } = navigations.at(-1);
+  expect(rota).toBe('gerenciar-pdf');
+  expect(params.entry).toBe(openNotebookEntries()[1]);
+  expect(params.entry).toMatchObject({
+    id: second.id,
+    pendingDownload: true,
+    created: true,
+    caderno: { titulo: title.value },
+  });
+  const version = { ...params.entry.caderno, titulo: 'Receitas novas' };
+  params.onSaved(version);
+  expect(openNotebookEntries()[0]).toMatchObject({ id: first.id, pendingDownload: true });
+  expect(openNotebookEntries()[1]).toMatchObject({
+    id: second.id,
+    pendingDownload: false,
+    caderno: version,
+  });
+  const newer = runNotebookAction('edit', 1);
+  dialog().querySelector('#notebookEditTitle').value = 'Mais novas';
+  dialog().querySelector('[data-edit-notebook-save]').click();
+  await newer;
+  params.onSaved(version);
+  expect(openNotebookEntries()[1]).toMatchObject({
+    pendingDownload: true,
+    caderno: { titulo: 'Mais novas' },
+  });
+});
+
+test('título inválido impede a passagem ao Gerenciar', async () => {
+  openCreatedNotebook(music());
+  const done = runNotebookAction('edit', 0);
+  const title = dialog().querySelector('#notebookEditTitle');
+  title.value = ' ';
+  dialog().querySelector('[data-manage-notebook]').click();
+  expect(title.getAttribute('aria-invalid')).toBe('true');
+  expect(dialog()).toBeTruthy();
+  dialog().querySelector('[data-close]').click();
+  await done;
+});

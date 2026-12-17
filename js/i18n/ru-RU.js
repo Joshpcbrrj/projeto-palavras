@@ -1441,5 +1441,6 @@ export default {
   'Novo, ainda não baixado': 'Новая, ещё не скачана',
   'Escolha a lição': 'Выберите урок',
   'Qual lição você quer editar?': 'Какой урок вы хотите изменить?',
+  'Caderno já aberto': 'Тетрадь уже открыта',
   'Gerenciar páginas e lições': 'Управлять страницами и уроками',
 };

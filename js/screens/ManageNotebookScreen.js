@@ -79,6 +79,7 @@ import {
   undoChange,
   versionForDownload,
 } from '../study/manage-session.js';
+import { focusTarget } from '../ui/manageFocus.js';
 import { screenHeader } from '../ui/components.js';
 import { confirmDialog } from '../ui/dialog.js';
 import {
@@ -102,6 +103,7 @@ export const AUTO_PREVIEW_LIMIT = 3;
 
 /** Textos comuns às duas telas (traduzidos pelo catálogo, nos 8 idiomas). */
 export const MANAGE_TEXTS = Object.freeze({
+  jaAberto: 'Caderno já aberto',
   trocarTitulo: 'Abrir outro Caderno?',
   trocarMensagem: 'As alterações deste Caderno ainda não foram baixadas e serão perdidas.',
   trocar: 'Abrir outro Caderno',
@@ -149,44 +151,13 @@ export const fill = (text, values) =>
     text
   );
 
-/** Atributos que identificam um controle da área de trabalho depois do redesenho. */
-const FOCUS_ATTRIBUTES = [
-  'data-action',
-  'data-lesson-id',
-  'data-level',
-  'data-study',
-  'data-review-date',
-  'data-section',
-];
-
-/**
- * O controle com o foco, para devolver o foco depois do redesenho: o seletor dele e a lição
- * a que pertence. Fora da área de trabalho, nada.
- * @returns {{selector: string, lesson: string|null}|null}
- */
-function focusTarget(element, root) {
-  const workspace = root.querySelector('#manageWorkspace');
-  if (!element || !workspace?.contains(element) || element === workspace) return null;
-  // Os valores são do próprio app (ids das lições, ações e níveis); o JSON.stringify põe as
-  // aspas e escapa o que precisar, como o CSS aceita.
-  const attribute = (name) => `[${name}=${JSON.stringify(element.getAttribute(name))}]`;
-  const selector = element.id
-    ? attribute('id')
-    : FOCUS_ATTRIBUTES.filter((name) => element.hasAttribute(name))
-        .map(attribute)
-        .join('');
-  return {
-    selector: selector || '[data-action="undo"]',
-    lesson: element.closest('[data-lesson]')?.dataset.lesson ?? null,
-  };
-}
-
 export class ManageNotebookScreen {
   /**
-   * @param {object} [_params] parâmetros da rota (não usados)
+   * @param {object} [params] Caderno da visita e retorno do download
    * @param {object} [deps] dependências injetáveis para testes
    */
-  constructor(_params = {}, deps = {}) {
+  constructor(params = {}, deps = {}) {
+    this.selection = params;
     this.deps = {
       readPdf: readFile,
       readEpub: readEpubFile,
@@ -235,6 +206,8 @@ export class ManageNotebookScreen {
       </section>`
     );
     this.bind();
+    if (this.selection.entry)
+      this.startSession(this.selection.entry, this.selection.fullWithoutJson);
   }
 
   unmount() {
@@ -377,7 +350,8 @@ export class ManageNotebookScreen {
       });
       if (!ok) return false;
     }
-    this.session = startManage(openEntry.caderno);
+    this.shared = openEntry === this.selection.entry ? this.selection : null;
+    this.session = startManage(openEntry.caderno, this.shared?.entry);
     // O nome do arquivo enviado fica só nesta sessão da tela (E10), nunca no JSON.
     this.openedName = openedFileName(openEntry);
     this.fullWithoutJson = fullWithoutJson;
@@ -465,7 +439,7 @@ export class ManageNotebookScreen {
     const option = (value, label) =>
       html`<option value="${value}" ${mode.modo === value ? html`selected` : ''}>${label}</option>`;
     return html`<p class="field__help" data-manage-notebook>
-        <strong data-i18n-ignore>${notebook.titulo}</strong> ·
+        ${this.shared ? html`<span>${T.jaAberto}</span> · ` : ''}<strong data-i18n-ignore>${notebook.titulo}</strong> ·
         <span>${CREATE_NOTEBOOK_TEXTS.licoes}</span>: ${notebook.sessoes.length} ·
         <span>${CREATE_NOTEBOOK_TEXTS.versao}</span>: ${this.session.origin.versaoConteudo}
         <button
@@ -608,7 +582,7 @@ export class ManageNotebookScreen {
           : html`<p class="field__help">${T.nenhuma}</p>`
       }
       ${
-        changes.length
+        changes.length || pending
           ? html`<p class="field__help" data-pending="${pending ? 'sim' : 'nao'}">
               ${pending ? T.pendentes : T.baixadas}
             </p>`
@@ -1018,11 +992,12 @@ export class ManageNotebookScreen {
       // O nome do arquivo enviado; depois de renomear, `caderno_<título>` (E10).
       nomeBase: downloadBaseName(version, {
         openedName: this.openedName,
-        renamed: isRenamed(version, this.session.origin),
+        renamed: this.shared?.entry.renamed || isRenamed(version, this.session.origin),
       }),
       ...this.deps.downloadOptions,
     });
     if (!result || !['json', 'zip'].includes(file) || this.notebook !== notebook) return;
+    this.shared?.onSaved(version);
     this.session = markSaved(this.session);
     render($('#manageChanges', this.root), this.changesHtml());
   }

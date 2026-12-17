@@ -54,12 +54,13 @@ export const editNotebookLabel = (notebook) =>
  *   e lança o erro do validador (`NotebookError`) para o diálogo mostrar
  * @param {string} [options.undoType] o tipo anterior do "Tornar Misto" (mostra "Desfazer")
  * @param {() => void} [options.undo] volta ao tipo anterior
+ * @param {() => void} [options.manage] leva a edição validada ao Gerenciar na visita
  * @param {string} [options.manageHref] o Gerenciar do formato do Caderno (E13 2/2): mostra o
  *   link "Gerenciar páginas e lições", que fecha o diálogo e leva até ele. Sem ele (aberto pelo
  *   próprio Gerenciar), nada.
  * @returns {Promise<'saved'|'undone'|null>}
  */
-export function openEditNotebook(notebook, { save, undoType, undo, manageHref }) {
+export function openEditNotebook(notebook, { save, undoType, undo, manageHref, manage }) {
   const t = EDIT_NOTEBOOK_TEXTS;
   const current = notebookType(notebook);
   let outcome = null;
@@ -125,7 +126,7 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref })
       ${
         manageHref
           ? html`<p>
-              <a class="menu__review" href="${manageHref}" data-manage-notebook data-close
+              <a class="menu__review" href="${manageHref}" data-manage-notebook
                 >${NOTEBOOK_CHOICE_TEXTS.gerenciar} <span aria-hidden="true">→</span></a
               >
             </p>`
@@ -152,7 +153,7 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref })
       };
       type.addEventListener('change', syncNotice);
       syncNotice();
-      const confirm = () => {
+      const confirm = (goToManager = false) => {
         try {
           save({ titulo: title.value, criador: creator.value, tipo: type.value });
         } catch (error) {
@@ -164,11 +165,24 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref })
           title.focus();
           return;
         }
+        if (goToManager) {
+          close();
+          manage();
+          return;
+        }
         outcome = 'saved';
         close();
         toast.sucesso(t.feito);
       };
-      dialog.querySelector('[data-edit-notebook-save]').addEventListener('click', confirm);
+      dialog.querySelector('[data-edit-notebook-save]').addEventListener('click', () => confirm());
+      dialog.querySelector('[data-manage-notebook]')?.addEventListener('click', (event) => {
+        if (!manage) {
+          close();
+          return;
+        }
+        event.preventDefault();
+        confirm(true);
+      });
       title.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
         e.preventDefault();

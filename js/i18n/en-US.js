@@ -1445,5 +1445,6 @@ export default {
   'Novo, ainda não baixado': 'New, not downloaded yet',
   'Escolha a lição': 'Choose the lesson',
   'Qual lição você quer editar?': 'Which lesson do you want to edit?',
+  'Caderno já aberto': 'Notebook already open',
   'Gerenciar páginas e lições': 'Manage pages and lessons',
 };

@@ -4,6 +4,7 @@
  * "Criar outro Caderno"), o cancelar e os textos nos 8 idiomas.
  */
 import { afterEach, describe, expect, test } from 'vitest';
+import { MANAGE_TEXTS } from '../js/screens/ManageNotebookScreen.js';
 import { UI_LANGUAGES } from '../js/config.js';
 import { NOTEBOOK_CHOICE_TEXTS } from '../js/study/home-actions.js';
 import { CHOICE_EXTRA, chooseLesson, chooseNotebook } from '../js/ui/chooseNotebook.js';
@@ -116,7 +117,7 @@ describe('"Escolha a lição"', () => {
 describe('textos nos 8 idiomas', () => {
   test.each(Object.keys(UI_LANGUAGES).filter((l) => l !== 'pt-BR'))('%s', async (language) => {
     const { default: catalog } = await import(`../js/i18n/${language}.js`);
-    for (const text of Object.values(NOTEBOOK_CHOICE_TEXTS)) {
+    for (const text of [...Object.values(NOTEBOOK_CHOICE_TEXTS), MANAGE_TEXTS.jaAberto]) {
       expect(Object.hasOwn(catalog, text), `${language}: ${text}`).toBe(true);
     }
   });

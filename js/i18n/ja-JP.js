@@ -1445,5 +1445,6 @@ export default {
   'Novo, ainda não baixado': '新規、未ダウンロード',
   'Escolha a lição': 'レッスンを選ぶ',
   'Qual lição você quer editar?': 'どのレッスンを編集しますか？',
+  'Caderno já aberto': 'ノートはすでに開いています',
   'Gerenciar páginas e lições': 'ページとレッスンを管理',
 };

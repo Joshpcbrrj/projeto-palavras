@@ -1365,5 +1365,6 @@ export default {
   'Novo, ainda não baixado': '新建，尚未下载',
   'Escolha a lição': '选择课程',
   'Qual lição você quer editar?': '要编辑哪节课程？',
+  'Caderno já aberto': '笔记本已打开',
   'Gerenciar páginas e lições': '管理页面与课程',
 };

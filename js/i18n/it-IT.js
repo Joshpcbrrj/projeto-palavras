@@ -1455,5 +1455,6 @@ export default {
   'Novo, ainda não baixado': 'Nuovo, non ancora scaricato',
   'Escolha a lição': 'Scegli la lezione',
   'Qual lição você quer editar?': 'Quale lezione vuoi modificare?',
+  'Caderno já aberto': 'Quaderno già aperto',
   'Gerenciar páginas e lições': 'Gestisci pagine e lezioni',
 };

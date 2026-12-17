@@ -609,6 +609,25 @@ async function editOpenNotebook(index, onChange) {
     undoType: entry.previousType,
     undo: () => update(undoOpenMixed),
     manageHref: manageHref(entry),
+    manage: () => {
+      let selected = state.notebooks.find((c) => c.id === id);
+      navigate(manageHref(selected).slice(2), {
+        entry: selected,
+        fullWithoutJson: !selected.arquivos.some((a) => a.arquivo === NOTEBOOK_FILES.JSON),
+        onSaved(version) {
+          // Uma geração antiga não pode sobrescrever outra edição da visita.
+          if (!state.notebooks.includes(selected)) return;
+          const saved = markDownloaded({
+            ...selected,
+            caderno: version,
+            origin: undefined,
+            renamed: selected.renamed || version.titulo !== selected.caderno.titulo,
+          });
+          state = { ...state, notebooks: state.notebooks.map((c) => (c === selected ? saved : c)) };
+          selected = saved;
+        },
+      });
+    },
   });
   if (outcome) onChange();
   const position = state.notebooks.findIndex((c) => c.id === id);

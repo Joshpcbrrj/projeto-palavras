@@ -111,7 +111,7 @@ let rendered;
 let downloads;
 let generate;
 
-function mount(deps = {}) {
+function mount(deps = {}, params = {}) {
   document.body.innerHTML = '<main id="app"></main>';
   root = document.getElementById('app');
   rendered = { options: [], pages: [] };
@@ -119,22 +119,19 @@ function mount(deps = {}) {
   generate = vi.fn((notebook, options) =>
     generateNotebookPdf(notebook, { ...options, rasterize: null, loadJsPdf: async () => jsPDF })
   );
-  screen = new ManagePdfScreen(
-    {},
-    {
-      readPdf,
-      generatePdf: generate,
-      loadPdfJs: async () => viewerLib(rendered),
-      previewDelay: 5,
-      hoje: () => TODAY,
-      downloadOptions: {
-        loadJsPdf: async () => jsPDF,
-        loadZip: async () => fflate,
-        baixar: (blob, name) => downloads.push({ blob, name }),
-      },
-      ...deps,
-    }
-  );
+  screen = new ManagePdfScreen(params, {
+    readPdf,
+    generatePdf: generate,
+    loadPdfJs: async () => viewerLib(rendered),
+    previewDelay: 5,
+    hoje: () => TODAY,
+    downloadOptions: {
+      loadJsPdf: async () => jsPDF,
+      loadZip: async () => fflate,
+      baixar: (blob, name) => downloads.push({ blob, name }),
+    },
+    ...deps,
+  });
   mountScreen(screen, root);
   return screen;
 }
@@ -800,6 +797,30 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     await vi.waitFor(() => expect(downloads).toHaveLength(count));
     return downloads[count - 1];
   }
+
+  test('Caderno da visita entra sem envio e só o JSON concluído quita a pendência', async () => {
+    const book = makeNotebook();
+    const onSaved = vi.fn();
+    const entry = {
+      id: book.id,
+      caderno: book,
+      fileName: 'livro.json',
+      arquivo: 'json',
+      pendingDownload: true,
+      renamed: true,
+    };
+    mount({}, { entry, fullWithoutJson: false, onSaved });
+    expect(screen.notebook).toBe(book);
+    expect(text('#manageInfo')).toContain('Caderno já aberto');
+    expect($('[data-pending]').dataset.pending).toBe('sim');
+    expect(onSaved).not.toHaveBeenCalled();
+    const file = await downloadJson(1);
+    const version = JSON.parse(await file.blob.text());
+    expect(version.id).toBe(book.id);
+    expect(version.versaoConteudo).toBe(book.versaoConteudo + 1);
+    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ id: book.id }));
+    expect(screen.canLeave()).toBe(true);
+  });
 
   test('o download sai com o nome do arquivo enviado, sem o sufixo de cópia', async () => {
     mount({ previewDelay: 60_000 });
