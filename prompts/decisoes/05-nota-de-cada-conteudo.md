@@ -1,6 +1,6 @@
 # Decisão pendente 05 — A Nota de cada conteúdo e as "Notas" do Destaque
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: análise da fila sob a Decisão 80 (b), que revê a resposta 79-07.
 
@@ -18,7 +18,7 @@ A Nota é um campo opcional novo da lição (Caderno v1) e, se a questão 01 esc
 
 ## Quadro
 
-- **Estado:** aberta.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta.
 - **Evidência:** Decisões 79 (07 A) e 80 (b); demo (o campo "Nota (opcional, pessoal)" no editor e "Nota · …" embaixo do conteúdo no livro); `js/study/notebook.js` (notas gerais, limites); `js/pdf/format.js` (`ITEM_FIELDS` com `nota`); prompts E18 (3.3) e E19 (3.3).
 - **Alternativas e consequências:**
 
@@ -39,4 +39,10 @@ Etapa da Decisão 80, E04 (questão 06), E05, E18, E19, 46, 65, 76 (o que não v
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra), o nome do campo e observações. -->
+Respondida em 17/12/2026. **Outra solução (perto da B e da D):** a Nota é um campo só, usado também pelo Destaque como as "Notas" da 79-07.
+
+Palavras do dono: "Nota é um campo só. Ela pode ser editada em markdown na parte de edição do livro. Ali eu consigo editar o conteúdo e as notas dele. No livro, as notas viram textos comuns ao final do conteúdo, para facilitar a visualização do usuário. Ela só deve vir com título: Nota, para indicar que é parte complementar do conteúdo."
+
+Esclarecimento no mesmo dia: no livro, a Nota mantém a formatação do Markdown (negrito, listas, links), no corpo normal do texto, sem caixa nem cor de destaque, sob o título "Nota", ao final do conteúdo.
+
+Consequências para a reescrita: a Nota é editada em Markdown no editor do conteúdo; se a etapa da Decisão 80 vier antes da E05, ela usa o Markdown simples da E02, e a E05 amplia. O nome do campo fica diferente do `nota` dos itens do pacote (confirmar no plano da etapa).

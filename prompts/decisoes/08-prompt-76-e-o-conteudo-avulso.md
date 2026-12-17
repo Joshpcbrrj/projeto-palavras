@@ -1,6 +1,6 @@
 # Decisão pendente 08 — O Prompt 76 ("Lição para mandar a alguém") e o conteúdo avulso
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: análise da fila sob a Decisão 80 (d).
 
@@ -12,7 +12,7 @@ A Decisão 80 (d) já traz a maior parte disso para todos os conteúdos: "Salvar
 
 ## Quadro
 
-- **Estado:** aberta.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta.
 - **Evidência:** Decisão 80 (d); demo (itens 2 e 3); Prompt 76 (itens 2 e 3); questão 01 (formato do avulso).
 - **Alternativas e consequências:**
 
@@ -33,4 +33,4 @@ A Decisão 80 (d) já traz a maior parte disso para todos os conteúdos: "Salvar
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra) e observações. -->
+Respondida em 17/12/2026. **Alternativa B:** o 76 é reduzido a "salvar este conteúdo do Caderno como avulso, sem o progresso", com a prévia e a nota de quem manda, sobre o formato avulso da questão 01, e continua no Bloco G.

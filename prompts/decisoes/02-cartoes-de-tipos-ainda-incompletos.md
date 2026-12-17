@@ -1,6 +1,6 @@
 # Decisão pendente 02 — Cartões de tipos que ainda não existem por inteiro
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: Decisão 80 (c) e (g). Questão aberta, listada pela própria decisão.
 
@@ -17,7 +17,7 @@ A regra das etapas é não prometer na tela o que ainda não existe (E15, item 3
 
 ## Quadro
 
-- **Estado:** aberta.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta.
 - **Evidência:** Decisão 80 (c) e (g); demo `fluxo-por-conteudo-demo.png`; `js/study/home-actions.js` (`FILE_KINDS`, `openFileTarget`, `SHORTCUT_HELP`, `VISIBLE_SHORTCUTS`); `LESSON_TYPE_CATALOG` em `js/config.js`; prompts E05, E08, E15, E18 e E19.
 - **Alternativas e consequências:**
 
@@ -38,4 +38,4 @@ Etapa da Decisão 80, E05, E08, E15, E18, E19 e 43.
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra) e observações. -->
+Respondida em 17/12/2026. **Alternativa B:** todos os cartões aparecem desde a etapa da Decisão 80, cada um levando ao que já funciona, com a ajuda dizendo só o que existe. Cada etapa seguinte troca o destino e a ajuda do próprio cartão.

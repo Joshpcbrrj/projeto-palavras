@@ -1,6 +1,6 @@
 # Decisão pendente 06 — A E04 (notas como páginas) depois da Nota de cada conteúdo
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: análise da fila sob a Decisão 80 (b) ("a E04 … é revista a partir desta").
 
@@ -17,7 +17,7 @@ Uma "nota como página entre lições" passa a ser, na prática, um conteúdo do
 
 ## Quadro
 
-- **Estado:** aberta.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta.
 - **Evidência:** Decisões 65 e 80 (b); prompt E04 (itens 3 a 7); `LESSON_TYPE_CATALOG` (`anotacao`, modo `texto`); demo ("Onde entra · No fim do caderno ▾").
 - **Alternativas e consequências:**
 
@@ -38,4 +38,14 @@ E04, E05 (as notas que o editor formata), 46 (Caderno só de notas) e 84 (a busc
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra) e observações. -->
+Respondida em 17/12/2026. **Outra solução:** a "nota entre lições" da E04 passa a ser um tipo de conteúdo próprio, o **Conteúdo livre**.
+
+Palavras do dono: "A nota que me referi aí é um conteúdo avulso normal. Eu quero que o livro aceite e informe: Conteúdo avulso, só isso. O menu principal também deve ter essa opção de criação rápida. Ali vai ser um editor normal, com menu markdown e de editores de texto como Word ou LibreOffice têm. A ideia aqui é o usuário usar esse conteúdo avulso para vários fins e que ele possa ter várias regras associadas a ele de forma customizável."
+
+Esclarecimento no mesmo dia: para não confundir com "avulso" no sentido de "fora do Caderno", o tipo se chama **"Conteúdo livre"**, e o livro mostra "Tipo: Conteúdo livre".
+
+Consequências para a reescrita:
+
+- O Conteúdo livre entra no catálogo e na tela inicial como criação rápida, com o editor Markdown e a barra no estilo dos editores de texto (Word, LibreOffice).
+- As "regras associadas de forma customizável" ligam o Conteúdo livre aos campos e às etiquetas da questão 07 e aos campos personalizados da E09.
+- A E04 deixa de criar o campo de posição das notas: a posição é a do conteúdo no Caderno ("Onde entra"). As notas gerais do Caderno (E02, Decisão 65) continuam. O Caderno só de notas da v2 (Prompt 46) passa a ser conferido à luz do Conteúdo livre.

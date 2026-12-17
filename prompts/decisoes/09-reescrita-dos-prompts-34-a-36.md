@@ -1,6 +1,6 @@
 # Decisão pendente 09 — Quando reescrever os Prompts 34 a 36 (Decisão 72 × Decisão 80)
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: análise da fila sob a Decisão 80 (f). Conflito entre duas decisões.
 
@@ -12,7 +12,7 @@ A **Decisão 80 (f)** pede que "todos os prompts pendentes" sejam revistos sob o
 
 ## Quadro
 
-- **Estado:** aberta. Conflito real entre a Decisão 72 (reescrever no ciclo antes do Bloco C) e a 80 (f) (reescrever todos os pendentes agora).
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta. Conflito real entre a Decisão 72 (reescrever no ciclo antes do Bloco C) e a 80 (f) (reescrever todos os pendentes agora).
 - **Evidência:** Decisões 72 e 80 (f); `prompts/README.md` (nota do Bloco C); `prompts/planejamento/saidas/05-ciclo-e03-materiais-com-origem.md`; prompts 34, 35, 36 e 73; E15 (item 8).
 - **Alternativas e consequências:**
 
@@ -32,4 +32,4 @@ A **Decisão 80 (f)** pede que "todos os prompts pendentes" sejam revistos sob o
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C ou outra) e observações. -->
+Respondida em 17/12/2026. **Alternativa C:** agora, só um ajuste curto no topo dos Prompts 34 a 36 (o que a Decisão 80 cobre e o que sobra); a reescrita completa fica para o ciclo 05 antes do Bloco C, como a Decisão 72 previa. A mesma regra vale para os Blocos E, F e G.

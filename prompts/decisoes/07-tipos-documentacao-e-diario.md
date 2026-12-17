@@ -1,6 +1,6 @@
 # Decisão pendente 07 — Tipos novos Documentação e Diário: catálogo, corpo em Markdown e data
 
-- [ ] Respondida
+- [x] Respondida
 
 Origem: análise da fila sob a Decisão 80 (c) e (e).
 
@@ -19,7 +19,7 @@ Criar os tipos é campo opcional no Caderno v1 (catálogo novo, como na E03). J�
 
 ## Quadro
 
-- **Estado:** aberta.
+- **Estado:** respondida em 17/12/2026 (ver "Resposta do dono"); antes, aberta.
 - **Evidência:** Decisão 80 (c) e (e); `js/config.js` (`LESSON_TYPE_CATALOG`, `NOTEBOOK_TYPE_CATALOG`, `FIELD_FORMATS`, `LESSON_FIELDS`); `js/core/markdown.js`; prompts E05 e E09.
 - **Alternativas e consequências:**
 
@@ -40,4 +40,17 @@ Etapa da Decisão 80, E05, E09 (campos próprios sobre os tipos), 43, 46 (os tip
 
 ## Resposta do dono
 
-<!-- Escolha (A, B, C, D ou outra) e observações. -->
+Respondida em 17/12/2026. **Alternativa C** (a primeira da lista, "opção 1": os tipos entram agora, e o corpo em Markdown chega com a E05), **ampliada pelo dono com campos e etiquetas por tipo.**
+
+Palavras do dono: "Quero que cada tipo de conteúdo tenha campos equivalentes. No markdown de documentação, só preciso do título e o corpo. No diário, preciso de um campo de data, que vem marcado automaticamente, mas que pode ser modificado. No de estudo de idiomas, preciso que o conteúdo já venha com as tags de repetição espaçada. Aí, para cada caso específico, tags específicas. Dando um exemplo, no modo palavras, ele deve ter uma tag de: Fonética (que mostra a fonética das palavras). No de texto, ele tem a tag do Shadowing, por exemplo, que vai fazer o recurso no texto. Nos 3 casos uma tag de tradução, que pode ser configurada para ficar abaixo do texto original com shadow, ou ao final do texto. Essa parte aqui é importante. Quero que cada conteúdo tenha campos específicos e tags associados a eles para fazer as funcionalidades. Isso tudo pode ser editado em editar caderno, mas, dependendo do conteúdo criado, ele já deve vir com os campos pré-determinados para facilitar. O livro deve refletir o que o usuário escolher. Por exemplo: se ele tem um caderno de texto e marcou a tradução para vir ao final, o livro segue isso. Começa apresentando o texto e mostra a tradução ao final. Caso o usuário escolha a tradução embaixo com shadow, o texto no caderno vai ter a mesma característica. Essa opção pode ser mudada ao editar o caderno e ao escolher essa lição para editar. A edição do caderno deve ser assim. Vamos ter uma opção para editar os dados do caderno e editar cada lição separadamente."
+
+Esclarecimento no mesmo dia: a tradução ao final **revê as Decisões 41 e 42** e a regra "Camadas do texto" do `CLAUDE.md`. Cada conteúdo escolhe entre a tradução embaixo de cada linha, em sombra (o padrão de hoje), e a tradução ao final do texto, e o livro (PDF e EPUB) segue a escolha.
+
+O que fica decidido, para a reescrita:
+
+- **Campos por tipo, já preenchidos ao criar:** Documentação, título e corpo; Diário, título, corpo e data (hoje por padrão, editável); os outros tipos com os campos do catálogo atual.
+- **Etiquetas de funcionalidade por conteúdo**, que ligam e desligam recursos, com o padrão de cada tipo: nos conteúdos de Idiomas, a repetição espaçada (o modo de revisão por conteúdo da E17); em Palavras, Fonética (Prompts 27 a 29); em Texto, Shadowing; em Palavras, Frases e Texto, Tradução, com a posição (embaixo com sombra ou ao final).
+- **O livro reflete as escolhas** de cada conteúdo (por exemplo, a tradução ao final).
+- **Edição em dois níveis:** "Editar caderno" tem os dados do Caderno e a edição de cada conteúdo separadamente; as etiquetas e os campos mudam nos dois lugares (o padrão no Caderno, sem propagar, como na 79-11; o valor em cada conteúdo).
+- Os tipos Documentação e Diário (e os tipos de Caderno) entram na etapa da Decisão 80; o corpo em Markdown chega na E05.
+- Os nomes dos campos e das etiquetas no JSON ficam para o plano de cada etapa (parada obrigatória para campos novos).
