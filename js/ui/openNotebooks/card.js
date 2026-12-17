@@ -1,0 +1,356 @@
+/**
+ * Desenho do card "Cadernos abertos" da tela Revisar: cada Caderno com o painel de estudo, o
+ * calendário, a revisão das lições, a lista de lições, os avisos e o painel de download, e os
+ * Cadernos sem os dados aguardando o JSON. Recebe a lista de Cadernos por parâmetro; o estado
+ * da visita fica em `openNotebooks.js`.
+ */
+
+import { BASE_LANGUAGES, DEFAULT_UI_LANGUAGE } from '../../config.js';
+import { html, render } from '../../core/dom.js';
+import { formatLongDate } from '../../core/utils.js';
+import { reviewStatus } from '../../pdf/format.js';
+import { NOTEBOOK_FILES } from '../../pdf/importer.js';
+import { RECOVERY_TEXTS } from '../../services/notebook-recovery.js';
+import { translate } from '../../services/i18n.js';
+import { settings } from '../../services/settings.js';
+import { MIXED_MARK, TYPE_LABEL } from '../../study/notebook-types.js';
+import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../../study/notebook.js';
+import { NOTEBOOK_FILE_TEXTS } from '../../study/notebook-content.js';
+import { lessonReviewSummary } from '../../study/lesson-review.js';
+import { LESSON_REVIEW_TEXTS, lessonQueue } from '../../study/lesson-review-flow.js';
+import {
+  compareVersions,
+  showsEditedBadge,
+  openNotebookSummary,
+} from '../../study/open-notebooks.js';
+import { CREATE_NOTEBOOK_TEXTS, lessonListHtml } from '../notebookActions.js';
+import { notebookDownloadHtml } from '../notebookDownload.js';
+import { EDIT_LESSON_TEXTS } from '../notebookEdit.js';
+import { notesButtonHtml } from '../notebookNotes.js';
+import { editNotebookLabel, EDIT_NOTEBOOK_TEXTS } from '../editNotebook.js';
+import { WRITTEN_LESSON_TEXTS } from '../writtenLesson.js';
+import { reviewBadge } from '../components.js';
+import { notebookCalendarHtml } from '../notebookCalendar.js';
+
+/** Selo do Caderno com a cópia do JSON quebrada, aguardando o JSON (Prompt 11). */
+export const BROKEN_COPY_BADGE = 'Cópia do JSON quebrada';
+export const FULL_OPENED_NOTICE = 'Você abriu um Caderno completo.';
+
+/** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
+const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
+
+/** Opções da lista de lições de um Caderno aberto: "Editar" e "Revisar" em cada lição. */
+const listOptions = (index) => ({ editar: { caderno: index }, revisar: { caderno: index } });
+
+/**
+ * Redesenha só os calendários e as listas de lições, que já trazem os textos no idioma da
+ * interface (datas e rótulos formatados ao desenhar). Os blocos são redesenhados junto com
+ * o card, então cada índice tem o seu Caderno.
+ * @param {HTMLElement} root
+ * @param {object[]} notebooks os Cadernos abertos com os dados
+ */
+export function updateCardLanguage(root, notebooks) {
+  for (const block of root.querySelectorAll('[data-notebook-calendar]')) {
+    const { caderno: notebook } = notebooks[Number(block.dataset.notebookCalendar)];
+    render(block, notebookCalendarHtml(notebook));
+  }
+  for (const block of root.querySelectorAll('[data-notebook-list]')) {
+    const index = Number(block.dataset.notebookList);
+    const { caderno: notebook } = notebooks[index];
+    render(block, lessonListHtml(notebook, undefined, listOptions(index)));
+  }
+}
+
+/**
+ * Avisos de um Caderno aberto (P10): o Caderno completo repete o aviso de baixar separados
+ * e oferece o JSON e o Caderno leve; arquivos do mesmo id com versões diferentes dizem
+ * qual é o mais recente.
+ */
+function notebookNoticesHtml(openEntry, index) {
+  const versions = compareVersions(openEntry);
+  const full = openEntry.arquivo === NOTEBOOK_FILES.FULL;
+  return html`${
+    pendingBrokenCopyNotice(openEntry.caderno)
+      ? html`<p class="notebook-notice" data-broken-copy-notice role="note">
+          ⚠️ ${NOTEBOOK_MESSAGES.avisoCopiaQuebrada}
+        </p>`
+      : ''
+  }${
+    versions
+      ? html`<p class="notebook-notice" data-versions-notice>
+          ${`Há arquivos deste Caderno com versões diferentes. O mais recente é "${versions.mostRecent.fileName}", versão ${versions.mostRecent.versaoConteudo}.`}
+          ${
+            versions.withoutData
+              ? html`<br />${`O JSON da versão ${versions.mostRecent.versaoConteudo} não está aberto: abra-o para revisar a versão mais recente.`}`
+              : ''
+          }
+        </p>`
+      : ''
+  }${
+    full
+      ? html`<div class="notebook-notice" data-separate-offer>
+          <p>${FULL_OPENED_NOTICE} ${NOTEBOOK_FILE_TEXTS.separados}</p>
+          <div class="actions">
+            <button
+              type="button"
+              class="btn btn--secondary btn--small"
+              data-download-separate="${index}"
+            >
+              📦 Baixar agora o JSON e o Caderno leve (ZIP)
+            </button>
+          </div>
+        </div>`
+      : ''
+  }`;
+}
+
+/**
+ * Revisão das lições (Prompt 22): o resumo das lições revisadas nesta visita
+ * (`lessonReviewSummary`) e o botão da fila de atrasadas e de hoje, que passa a oferecer a
+ * próxima lição depois de uma revisão. No Caderno de recordação, nada.
+ */
+function reviewActionsHtml(openEntry, index, today) {
+  const t = LESSON_REVIEW_TEXTS;
+  const { caderno: notebook } = openEntry;
+  const queue = lessonQueue(notebook, { hoje: today });
+  const summary = openEntry.reviewed
+    ? lessonReviewSummary(openEntry.reviewedBefore, notebook, openEntry.reviewed, { hoje: today })
+    : null;
+  const language = currentLanguage();
+  const days = (label, n) => (n === 1 ? `${label}: 1 dia` : `${label}: ${n} dias`);
+  const next = queue[0];
+  return html`${
+    summary
+      ? html`<div class="notebook-review-summary" data-review-summary role="status">
+          <p class="section__title">${t.resumo}</p>
+          <p class="material__meta">
+            <span>${t.revisadas}: ${summary.lessons.length}</span> ·
+            <span>${t.lembrei}: ${summary.remembered}</span> ·
+            <span>${t.precisoRever}: ${summary.needsReview}</span> ·
+            <span>${t.pendentes}: ${summary.pending}</span>
+          </p>
+          <ul class="notebook-review-summary__list" data-i18n-ignore>
+            ${summary.lessons.map(
+              (lesson) => html`<li>
+                <strong>${translate(`Lição ${notebook.sessoes.findIndex((s) => s.id === lesson.id) + 1}`, language)}</strong>
+                · ${lesson.titulo} ·
+                ${translate(lesson.remembered ? t.lembrei : t.precisoRever, language)} ·
+                ${translate('Revisar em', language)}: ${formatLongDate(lesson.dataRevisao, language)}
+              </li>`
+            )}
+          </ul>
+          <p class="material__meta">
+            <span>${days('Sequência atual', summary.streak)}</span> ·
+            <span>${days('Recorde', summary.longest)}</span>
+          </p>
+          <p class="material__meta">
+            <strong>${CREATE_NOTEBOOK_TEXTS.status}</strong>: <span>${summary.status}</span>
+          </p>
+        </div>`
+      : ''
+  }${
+    next
+      ? html`<div class="actions" data-review-queue-actions>
+          ${
+            summary
+              ? html`<button
+                  type="button"
+                  class="btn btn--primary btn--small"
+                  data-review-lesson="${next.id}"
+                  data-notebook="${index}"
+                  data-review-next
+                >
+                  <span>${t.proximaLicao}</span> · <span>Lição ${next.number}</span>
+                </button>`
+              : html`<button
+                  type="button"
+                  class="btn btn--primary btn--small"
+                  data-review-queue="${index}"
+                >
+                  ${t.fila} (${queue.length})
+                </button>`
+          }
+        </div>`
+      : ''
+  }`;
+}
+
+/** Um Caderno aberto com os dados: informações, painel de estudo, lições, avisos e download. */
+function notebookHtml(openEntry, index, today) {
+  const { caderno: notebook, fileName } = openEntry;
+  const summary = openNotebookSummary(notebook, { hoje: today });
+  const days = (label, n) => (n === 1 ? `${label}: 1 dia` : `${label}: ${n} dias`);
+  return html`<li class="material material--notebook">
+    <div class="material__icon" aria-hidden="true">📓</div>
+    <div class="material__info">
+      <p class="material__title">${notebook.titulo}</p>
+      <p class="material__meta">
+        <span>${summary.licoes === 1 ? '1 lição' : `${summary.licoes} lições`}</span> ·
+        <span>Versão ${notebook.versaoConteudo}</span> ·
+        <span>${BASE_LANGUAGES[notebook.idioma].nome}</span> ·
+        <span data-i18n-ignore>${fileName}</span>
+      </p>
+      <p class="material__badges">
+        <span class="badge badge--neutral">Caderno de Estudos</span>
+        <span class="badge badge--neutral" data-notebook-type
+          ><span>${TYPE_LABEL}</span>: <span>${summary.typeName}</span></span
+        >
+        ${
+          summary.mixed
+            ? html`<span class="badge badge--notice" data-mixed-badge>${MIXED_MARK}</span>`
+            : ''
+        }
+        ${summary.nextReview ? reviewBadge(reviewStatus({ revisarEm: summary.nextReview })) : ''}
+        ${
+          notebook.recuperadoEm
+            ? html`<span class="badge badge--notice" data-recovered-badge
+                >${RECOVERY_TEXTS.badge}</span
+              >`
+            : ''
+        }
+        ${
+          showsEditedBadge(openEntry)
+            ? html`<span class="badge badge--notice" data-edited-badge
+                >${EDIT_LESSON_TEXTS.seloEditado}</span
+              >`
+            : ''
+        }
+        ${
+          openEntry.reviewed && openEntry.pendingDownload
+            ? html`<span class="badge badge--notice" data-reviewed-badge
+                >${LESSON_REVIEW_TEXTS.selo}</span
+              >`
+            : ''
+        }
+      </p>
+      <div class="material__panel" data-notebook-panel>
+        ${
+          summary.todayReviews
+            ? html`<p class="material__reviews">
+                <strong>${summary.todayReviews}</strong>
+              </p>`
+            : ''
+        }
+        <p class="material__meta">
+          <span class="material__item">${days('Sequência atual', summary.streak)}</span>
+          ·
+          <span class="material__item">${days('Recorde', summary.longest)}</span>
+        </p>
+        <p class="material__meta">${summary.status}</p>
+        <div class="study-calendar" data-notebook-calendar="${index}" data-i18n-ignore>
+          ${notebookCalendarHtml(notebook, { hoje: today })}
+        </div>
+      </div>
+      <div class="actions" data-notebook-edit>
+        <button
+          type="button"
+          class="btn btn--ghost btn--small"
+          data-edit-notebook="${index}"
+          aria-label="${editNotebookLabel(notebook)}"
+        >
+          ${EDIT_NOTEBOOK_TEXTS.botao}
+        </button>
+        <button
+          type="button"
+          class="btn btn--secondary btn--small"
+          data-new-lesson="${index}"
+          aria-label="${WRITTEN_LESSON_TEXTS.novaLicaoRotulo.replace('{titulo}', () => notebook.titulo)}"
+        >
+          ${WRITTEN_LESSON_TEXTS.novaLicao}
+        </button>
+      </div>
+      ${
+        openEntry.created
+          ? html`<p class="notebook-notice" data-created-notice role="note">
+              ${WRITTEN_LESSON_TEXTS.guardar}
+            </p>`
+          : ''
+      }
+      ${reviewActionsHtml(openEntry, index, today)}
+      <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed || openEntry.lessonAdded ? html`open` : ''}>
+        <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${summary.licoes})</summary>
+        <div data-notebook-list="${index}">
+          ${lessonListHtml(notebook, undefined, listOptions(index))}
+        </div>
+      </details>
+      ${notesButtonHtml(notebook, index)}
+      ${notebookNoticesHtml(openEntry, index)}
+      ${notebookDownloadHtml(index, {
+        avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
+        openEntry: Boolean(openEntry.pendingDownload),
+      })}
+    </div>
+  </li>`;
+}
+
+/**
+ * Botão "Refazer o JSON a partir das lições" (Prompt 11): no Caderno quebrado e no leve
+ * sozinho, quando a pessoa não tem o JSON.
+ */
+function recoverButtonHtml(index) {
+  return html`<div class="material__actions">
+    <button type="button" class="btn btn--secondary btn--small" data-recover-notebook="${index}">
+      ${RECOVERY_TEXTS.button}
+    </button>
+  </div>`;
+}
+
+/**
+ * Caderno sem os dados, aguardando o JSON: o leve depende do JSON; o de cópia quebrada pede
+ * o JSON separado ou outro Caderno íntegro do mesmo id (Prompt 11).
+ */
+function notebookWithoutDataHtml(
+  { fileName, identificacao: identification, arquivo: file },
+  index
+) {
+  const broken = file === NOTEBOOK_FILES.BROKEN;
+  return html`<li
+    class="material material--notebook"
+    ${broken ? html`data-broken-notebook` : html`data-light-notebook`}
+  >
+    <div class="material__icon" aria-hidden="true">📓</div>
+    <div class="material__info">
+      <p class="material__title" data-i18n-ignore>${fileName}</p>
+      <p class="material__meta">
+        <span>Versão ${identification.versaoConteudo}</span> ·
+        <span data-i18n-ignore>${identification.id}</span>
+      </p>
+      <p class="material__badges">
+        <span class="badge badge--notice">${broken ? BROKEN_COPY_BADGE : 'Aguardando o JSON'}</span>
+      </p>
+      <p class="material__reviews">
+        <strong
+          >${broken ? NOTEBOOK_MESSAGES.brokenCopy : NOTEBOOK_MESSAGES.dependsOnJson}</strong
+        >
+      </p>
+      ${recoverButtonHtml(index)}
+    </div>
+  </li>`;
+}
+
+/**
+ * Card "Cadernos abertos": informações, revisões de hoje, sequência e calendário de estudo
+ * ao vivo, calculados com a data de hoje. Sem Caderno aberto, não aparece.
+ * @param {{notebooks: object[], lightOnes: object[]}} state os Cadernos abertos da visita
+ */
+export function cardHtml({ notebooks, lightOnes }) {
+  const total = notebooks.length + lightOnes.length;
+  if (!total) return '';
+  const today = new Date();
+  return html`
+    <div class="card" id="openNotebooksCard" tabindex="-1" aria-labelledby="openNotebooksTitle">
+      <div class="section__header">
+        <h3 class="section__title" id="openNotebooksTitle">📓 Cadernos abertos (${total})</h3>
+        <div class="actions">
+          <button type="button" class="btn btn--ghost btn--small" id="btnClearNotebooks">
+            ✕ Limpar cadernos
+          </button>
+        </div>
+      </div>
+      <ul class="materials">
+        ${notebooks.map((openEntry, index) => notebookHtml(openEntry, index, today))}
+        ${lightOnes.map((light, index) => notebookWithoutDataHtml(light, index))}
+      </ul>
+    </div>
+  `;
+}
