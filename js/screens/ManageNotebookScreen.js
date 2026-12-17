@@ -26,6 +26,13 @@
  * - `navHtml()`, `renderLocation()`, `viewerActions()`, `onViewerChange(field)` e
  *   `gotoLesson(id)`: a navegação no visualizador;
  * - `pageChangeKey`: a descrição de "apagar página" (`CHANGE_TEXTS`).
+ *
+ * As partes comuns ficam em `js/screens/manage/` (Prompt 2, Decisão 68), com a tela como
+ * primeiro parâmetro: `upload.js` (o envio), `workspace.js` (informações, lições e
+ * alterações), `preview.js` (a prévia e o painel da página) e `actions.js` (as operações e o
+ * download). Os métodos de mesmo nome aqui só repassam a chamada, e as chamadas entre os
+ * módulos passam pela tela, então as subclasses continuam substituindo `renderLocation` e
+ * `pagePanelHtml`. Os textos ficam em `texts.js` (reexportados aqui).
  */
 
 import { readEpubFile } from '../epub/importer.js';
