@@ -56,5 +56,5 @@ docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITE
 ## Relatório final
 Modelo escolhido, limites e tamanho medido, telas, PDF, EPUB e recuperação, testes (com números), cobertura e o que o Prompt 46 precisa saber.
 
-Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+Depois do merge, preparar a transição ao Bloco C e a reorganização dos Prompts 34 a 36 (Decisão 72) ao executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
 ```

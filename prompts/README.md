@@ -1,17 +1,25 @@
 # Prompts do SkillHNotes
 
-Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; o número é a ordem de execução. Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48): cada um é uma etapa pequena da nova visão, escrita pelo planejamento 04 ou por um ciclo 05, e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Eles não têm número da fila: a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (numerados e da série E) ficam em [feitos/](feitos/), como foram executados: o PR de cada prompt marca a caixa "Feito" e move o arquivo para lá (contrato, item 8).
+Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; vale a posição na lista "Ordem". Os prompts da série E (`E01-nome.md`…) nascem do planejamento iterativo (Decisão 48): cada um é uma etapa pequena da nova visão, escrita pelo planejamento 04 ou por um ciclo 05, e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Eles não têm número da fila: a posição deles na lista "Ordem" é a ordem de execução. Os prompts já executados (numerados e da série E) ficam em [feitos/](feitos/), como foram executados: o PR de cada prompt marca a caixa "Feito" e move o arquivo para lá (contrato, item 8).
 
 ## Como executar, passo a passo
+
+Para uma revisão sem implementar a fila, use o [roteiro de auditoria de continuidade](planejamento/auditoria/README.md). O roteiro tem critérios próprios de leitura e encerramento. Os passos de implementação abaixo se aplicam à fila de entregas.
 
 1. Atualizar a `main` local (`git checkout main` e `git pull`) e conferir que `npm run check` passa.
 2. Abrir o Claude Code na raiz do repositório e pedir: `Execute o prompt prompts/NN-nome.md`.
 3. A IA lê este README (contrato abaixo), o `CLAUDE.md` e o prompt, faz o levantamento e apresenta um plano. Aprovar ou ajustar.
 4. A IA implementa, roda `npm run check`, marca `- [x] Feito` no próprio arquivo do prompt, move o arquivo para [feitos/](feitos/) (com o link da lista "Ordem" e as outras referências atualizadas) e abre o PR (com sua autorização para o push).
 5. Revisar o PR, esperar a CI e mesclar. Depois, marcar a caixa do prompt na lista de conferência do Notion.
-6. Passar para o próximo número. Não pular prompts.
+6. Seguir a ordem da lista, incluindo partes e ciclos. Não pular prompts.
 
 ## Contrato de execução (vale para todos os prompts)
+
+Antes de cada prompt e de cada parte, apresentar um único quadro de decisões. Para cada questão, indicar estado (confirmada, aberta ou adiada), evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar as respostas e observações do dono. Só reabrir uma confirmação diante de conflito real ou evidência nova, identificando a divergência. Indicar o marco de retomada das adiadas e pedir decisão apenas sobre as abertas que bloqueiam o trabalho.
+
+| Questão e estado      | Evidência    | Alternativas e consequências | Recomendação | Bloqueio ou retomada | Aceite      |
+| --------------------- | ------------ | ---------------------------- | ------------ | -------------------- | ----------- |
+| Uma linha por decisão | Fonte e data | Incluir manter como está     | Motivo       | Condição             | Verificação |
 
 Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt divergir do código ou de uma decisão de DECISOES.md, parar e perguntar.
 
@@ -24,13 +32,14 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 7. **Testes:** os dois lados de cada condição; a cobertura não cai; fluxo novo de tela ganha teste de ponta a ponta a partir do Prompt 18. Defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
 8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada e o arquivo foi movido para `prompts/feitos/` no mesmo PR, com os links que apontavam para ele (lista "Ordem", `DECISOES.md`, planejamento e outros prompts) atualizados; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números), pendências, decisões, riscos e o que o próximo prompt precisa saber.
+10. **Continuidade:** siga a regra de encerramento em `CLAUDE.md` e `AGENTS.md`. Indique o próximo prompt e termine com o comando pronto para copiar, respeitando as pré-condições e a ordem da fila.
 
 ## Padrão das etapas E (Decisão 78)
 
 Vale para os prompts da série E escritos ou revistos a partir da E14. Cada um diz "Segue o padrão das etapas E" e escreve só o que for diferente ou a mais. Se o prompt e o padrão divergirem, vale o prompt, e a divergência vai para o relatório.
 
 1. **Pré-condições:** a etapa anterior da fila e o ciclo 05 dela estão mesclados na `main` e `npm run check` passa. Mudança de tela começa por uma demo em imagem aprovada pelo dono do projeto (Decisão 74). Se o plano passar do tamanho de um PR revisável, parar e propor a divisão; quando o prompt já traz a divisão, cada parte é um PR com a própria versão.
-2. **Levantamento:** ler a descrição do PR da etapa anterior (`gh pr list --state merged` para achar o número, `gh pr view <número>`) e o "Diário de aprendizado" do PLANO-EVOLUCAO.md. Regra 68(d): a lógica num módulo puro de `js/study/`, a tela em `js/screens/` e as partes em `js/ui/`, sem aumentar os arquivos que a E07 vai dividir (`js/ui/openNotebooks.js`, `js/screens/ManageNotebookScreen.js`). Usar superpowers:test-driven-development. Nada de /cartographer:audit.
+2. **Levantamento:** ler a descrição do PR da etapa anterior (`gh pr list --state merged` para achar o número, `gh pr view <número>`) e o "Diário de aprendizado" do PLANO-EVOLUCAO.md. Regra 68(d): a lógica num módulo puro de `js/study/`, a tela em `js/screens/` e as partes em `js/ui/`, preservando os contratos dos arquivos que a E07 divide (`js/ui/openNotebooks.js`, `js/screens/ManageNotebookScreen.js`). Usar superpowers:test-driven-development. Nada de /cartographer:audit.
 3. **Estilo e acessibilidade:** tokens de `css/base.css` (claro e escuro), nada que dependa só da cor, teclado em tudo, foco visível e de volta para quem abriu, diálogos por `openDialog`. O visual definitivo é do Prompt 43.
 4. **Textos:** nos 8 idiomas, com o teste de paridade; os que saem e não são usados em outro lugar saem também dos catálogos de `js/i18n/`.
 5. **Testes:** os dois lados de cada condição; ponta a ponta com o axe, no computador e no celular, para cada fluxo de tela novo ou mudado; a cobertura não cai.
@@ -58,7 +67,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para
 
 ### Bloco B: Caderno e nova visão
 
-O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data pelo módulo da E01 e o módulo novo `js/study/lesson-review.js`. O ciclo 05 da E02 (11/12/2026) dividiu a E03 em duas partes (modelo e arquivos; telas), com os nomes atuais, e o ciclo seguinte vem depois da 2/2. Durante a E03 (1/2), o dono do projeto pôs a E10 (nome do Caderno e dos arquivos, Decisão 70) entre as duas partes, e a E08 (blocos de música) e a E09 (campos personalizados), da Decisão 69, depois da E05. Durante a E03 (2/2), o dono do projeto pediu a E11 (criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita, Decisão 71), logo depois do ciclo 05 da E03 e antes da E04, porque o foco do app agora é o Caderno. O ciclo 05 da E03 (12/12/2026) manteve a ordem, conferiu a E11 com o código e registrou a revisão dos Prompts 34 a 36, cuja reorganização fica para o ciclo antes do Bloco C (Decisão 72). Durante a E11, o dono do projeto pediu a E12 ("Editar Caderno", com o aviso de tipo restrito, "Tornar Misto" e "Desfazer", Decisão 73), logo depois da E11 e antes da E04. O ciclo 05 da E11 (12/12/2026) manteve a ordem e conferiu a E12 com o código. Durante a E12, o dono do projeto aprovou a demo da tela inicial organizada pelo Caderno e pediu o manual no topo, o visualizador de arquivos, o calendário das revisões e o cuidado com as subtelas (Decisão 74): E13, E14, E15 e E16, logo depois da E12 e antes da E04. A E15 substitui os Prompts 32 e 33. Ainda durante a E12, o dono do projeto pediu o modo de revisão por lição e o limite de lições do Caderno (Decisão 75): E17, depois da E16 e antes da E04. O ciclo 05 da E12 (12/12/2026) manteve a ordem e conferiu a E13 com o código. Durante a E13, o dono do projeto dividiu a etapa em duas partes (a 2/2 traz a escolha do Caderno) e pediu a leitura de livros com narração, ferramentas e destaques, com a lição Leitura (E18), os quadrinhos e mangás em CBZ, com menu de páginas e destaques de imagem (E19, o CBR só com a biblioteca aprovada) e o nome "Marcador" para o progresso salvo (E20): Decisões 76 e 77, depois da E17 e antes da E04.
+**Histórico até a Decisão 78.** O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data pelo módulo da E01 e o módulo novo `js/study/lesson-review.js`. O ciclo 05 da E02 (11/12/2026) dividiu a E03 em duas partes (modelo e arquivos; telas), com os nomes atuais, e o ciclo seguinte vem depois da 2/2. Durante a E03 (1/2), o dono do projeto pôs a E10 (nome do Caderno e dos arquivos, Decisão 70) entre as duas partes, e a E08 (blocos de música) e a E09 (campos personalizados), da Decisão 69, depois da E05. Durante a E03 (2/2), o dono do projeto pediu a E11 (criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita, Decisão 71), logo depois do ciclo 05 da E03 e antes da E04, porque o foco do app agora é o Caderno. O ciclo 05 da E03 (12/12/2026) manteve a ordem, conferiu a E11 com o código e registrou a revisão dos Prompts 34 a 36, cuja reorganização fica para o ciclo antes do Bloco C (Decisão 72). Durante a E11, o dono do projeto pediu a E12 ("Editar Caderno", com o aviso de tipo restrito, "Tornar Misto" e "Desfazer", Decisão 73), logo depois da E11 e antes da E04. O ciclo 05 da E11 (12/12/2026) manteve a ordem e conferiu a E12 com o código. Durante a E12, o dono do projeto aprovou a demo da tela inicial organizada pelo Caderno e pediu o manual no topo, o visualizador de arquivos, o calendário das revisões e o cuidado com as subtelas (Decisão 74): E13, E14, E15 e E16, logo depois da E12 e antes da E04. A E15 substitui os Prompts 32 e 33. Ainda durante a E12, o dono do projeto pediu o modo de revisão por lição e o limite de lições do Caderno (Decisão 75): E17, depois da E16 e antes da E04. O ciclo 05 da E12 (12/12/2026) manteve a ordem e conferiu a E13 com o código. Durante a E13, o dono do projeto dividiu a etapa em duas partes (a 2/2 traz a escolha do Caderno) e pediu a leitura de livros com narração, ferramentas e destaques, com a lição Leitura (E18), os quadrinhos e mangás em CBZ, com menu de páginas e destaques de imagem (E19, o CBR só com a biblioteca aprovada) e o nome "Marcador" para o progresso salvo (E20): Decisões 76 e 77, depois da E17 e antes da E04.
 
 - [x] [14 — Palavras repetidas entre lições do Caderno](feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)
 - [x] [19 — Verificar se há voz instalada para o idioma do material](feitos/19-verificar-se-ha-voz-instalada.md)
@@ -77,19 +86,21 @@ O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data 
 - [x] [E11 — Criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita](feitos/E11-criar-caderno-na-tela-inicial.md) (Decisão 71)
 - [x] [E12 — "Editar Caderno": tipo restrito, "Tornar Misto" e "Desfazer"](feitos/E12-editar-caderno-tipo-restrito-e-misto.md) (Decisão 73)
 - [ ] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
+- [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67)
+- [ ] [E07 — Telas em JS divididas por responsabilidade](E07-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
 - [ ] [E14 — Calendário de revisões: o que revisar hoje e nos próximos dias](E14-calendario-de-revisoes.md) (Decisão 74b)
 - [ ] [E15 — Visualizador de arquivos: abrir, ver e usar o trecho](E15-visualizador-de-arquivos.md) (Decisão 74f; substitui os Prompts 32 e 33)
 - [ ] [E16 — Subtelas da tela inicial: cada caminho com a mesma organização](E16-subtelas-da-tela-inicial.md) (Decisão 74c)
 - [ ] [E17 — Modo de revisão por lição e limite de lições do Caderno](E17-modo-de-revisao-por-licao-e-limite-de-licoes.md) (Decisão 75)
-- [ ] [E18 — Leitura de livros com narração, destaques e a lição Leitura](E18-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
+- [ ] [E18 — Leitura de livros com narração, destaques e a lição Destaque](E18-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
 - [ ] [E19 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques](E19-quadrinhos-e-mangas-cbz.md) (Decisão 76d; em duas partes, Decisão 78)
 - [ ] [E20 — "Marcador": o nome do progresso salvo na interface](E20-marcador-o-progresso-salvo.md) (Decisão 77)
 - [ ] [E04 — Notas como páginas do Caderno](E04-notas-como-paginas-do-caderno.md) (Decisão 65)
 - [ ] [E05 — Editor Markdown completo, no estilo do Joplin](E05-editor-markdown-completo.md) (Decisão 66)
 - [ ] [E08 — Blocos de música no editor: tablaturas e partituras](E08-blocos-de-musica-no-editor.md) (Decisão 69c)
 - [ ] [E09 — Campos personalizados do Caderno](E09-campos-personalizados-do-caderno.md) (Decisão 69d)
-- [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67)
-- [ ] [E07 — Telas em JS divididas por responsabilidade](E07-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
+
+A Decisão 79 antecipa E06 e E07 antes da E14. Executar o ciclo 05 após o merge de cada etapa E completa, inclusive E13, E06 e E07. Em E18 e E19, concluir as duas partes antes do ciclo correspondente. A E09 encerra o Bloco B.
 
 ### Bloco C: idiomas e materiais
 

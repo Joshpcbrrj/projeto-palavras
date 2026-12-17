@@ -3,7 +3,7 @@
 - [ ] Feito
 
 ```txt
-Escopo: as telas e os diálogos que a tela inicial da E13 abre passam a seguir a mesma organização pelo Caderno: título que diz onde a pessoa está, o caminho de volta, a ação principal em destaque e as secundárias agrupadas, sem as divisões antigas por formato que a E13 tirou da tela inicial. Começa por um inventário e por demos (imagens, como a da E13) aprovadas pelo dono do projeto antes de codificar. Fica para depois: o visual definitivo (Prompt 43, com a "Direção visual" do PLANO-EVOLUCAO.md); a divisão dos arquivos das telas (E07) e do CSS (E06), salvo o que o plano mostrar que precisa vir antes; o nome SkillHNotes (Prompt 46); funcionalidade nova em qualquer tela.
+Escopo: as telas e os diálogos que a tela inicial da E13 abre passam a seguir a mesma organização pelo Caderno: título que diz onde a pessoa está, o caminho de volta, a ação principal em destaque e as secundárias agrupadas, sem as divisões antigas por formato que a E13 tirou da tela inicial. Começa por um inventário e por demos (imagens, como a da E13) aprovadas pelo dono do projeto antes de codificar. Fica para depois: o visual definitivo (Prompt 43, com a "Direção visual" do PLANO-EVOLUCAO.md); o nome SkillHNotes (Prompt 46); funcionalidade nova em qualquer tela.
 
 Segue o padrão das etapas E (prompts/README.md). Abaixo, só o que é desta etapa.
 
@@ -22,7 +22,7 @@ Tarefa: Fazer cada tela aberta a partir da tela inicial falar a mesma língua de
 - Diálogos: js/ui/writtenLesson.js (Criar Caderno e Nova lição), js/ui/editNotebook.js e js/ui/restrictedType.js (Editar Caderno, Tornar Misto e Desfazer), js/ui/notebookEdit.js e js/ui/lessonDetailsForm.js (Editar lição), js/ui/notebookActions.js (Incrementar ao Caderno), js/ui/notebookDownload.js, js/ui/notebookNotes.js e o diálogo de escolher o Caderno (E13).
 - O card "Cadernos abertos" (js/ui/openNotebooks.js): as ações que ele reúne hoje e em que ordem.
 - css/screens.css nas seções dessas telas; e2e/ de cada uma.
-- Prompt 43, E06 e E07: o que cada um vai fazer, para a E16 não fazer o trabalho deles; se a E07 precisar vir antes de uma parte (por exemplo, a tela Revisar grande demais para mexer sem dividir), propor a troca no plano.
+- Inventariar módulos e estilos já separados por E06 e E07. Manter contratos de escolha e foco. Reservar o visual definitivo ao Prompt 43.
 
 ## 3. O que muda (Decisão 74c)
 ### 3.1 Inventário e demos (primeira entrega, sem código do app)
@@ -66,7 +66,7 @@ Os textos novos e os que mudam.
 - Qualquer funcionalidade nova.
 
 ## 9. Documentação
-README.md, docs/ARQUITETURA.md (telas, rotas e o que mudou de lugar), o "Ajuste" no Prompt 43 (o que já foi organizado e o que fica para o visual) e na E07 (os arquivos que mudaram), e o CHANGELOG a cada parte.
+README.md, docs/ARQUITETURA.md (telas, rotas e o que mudou de lugar), o "Ajuste" no Prompt 43 (o que já foi organizado e o que fica para o visual), e o CHANGELOG a cada parte.
 
 ## Validação (roteiro manual)
 Em cada parte, no navegador: comparar com as demos aprovadas e percorrer a tabela do item 4.
@@ -76,5 +76,5 @@ Em cada parte, no navegador: comparar com as demos aprovadas e percorrer a tabel
 - Commits: `docs: inventory and demos of the screens opened from the home screen` e `feat: organize <grupo> like the home screen`.
 
 ## Relatório final (além do padrão)
-De cada entrega: a tabela do inventário ou do item 4, as demos aprovadas, capturas antes e depois e o que muda para a E06, a E07 e o Prompt 43.
+De cada entrega: a tabela do inventário ou do item 4, as demos aprovadas, capturas antes e depois e os contratos das E06 e E07 preservados e o que muda para o Prompt 43.
 ```

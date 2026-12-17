@@ -11,10 +11,10 @@ Origem: pedido do dono do projeto ao analisar a E06 (11/12/2026): ver se as clas
 Tarefa: Separar as responsabilidades das telas maiores em módulos menores, com a tela como orquestradora, para o Bloco C (fonética, rōmaji, escolha do trecho, camadas do texto) e o redesign (Prompt 43) trabalharem sobre arquivos organizados.
 
 ## 1. Pré-condições
-- A E06 está mesclada na `main` e `npm run check` passa.
+- A E06 e seu ciclo 05 estão mesclados na `main` e `npm run check` passa.
 
 ## 2. Levantamento antes de editar (sem editar arquivos)
-- Medir de novo as linhas de js/screens/ e js/ui/: a E03, a E04, a E05, a E08, a E09 e a E10 mudaram essas telas. Referência de 11/12/2026: StudyScreen.js 1.639, TextScreen.js 1.404, ManageNotebookScreen.js 907, ReviewScreen.js 671, js/ui/openNotebooks.js 651, js/ui/notebookActions.js 570, js/ui/notebookNotes.js 388.
+- Medir de novo as linhas de js/screens/ e js/ui/: usar a base após E13 e E06. Preservar rotas diretas, identidade do Caderno, pendências na visita, download assíncrono, cancelamento e retorno de foco. Revalidar os dois formatos. Referência de 11/12/2026: StudyScreen.js 1.639, TextScreen.js 1.404, ManageNotebookScreen.js 907, ReviewScreen.js 671, js/ui/openNotebooks.js 651, js/ui/notebookActions.js 570, js/ui/notebookNotes.js 388.
 - Critério para dividir: o arquivo passa de umas 600 linhas e mistura responsabilidades (montar HTML, ligar eventos, regra de negócio, áudio, download). Arquivo grande com uma responsabilidade só fica como está, com o motivo no relatório.
 - Mapear as responsabilidades de cada candidato. Exemplo: a StudyScreen segue os passos da tela (Material e texto, Configurar, Estudar com quiz e ditado, Resultado com a exportação), e cada passo tem o próprio `…Html()` e `bind…()`.
 - Separar o que é lógica pura (vai para js/study/, js/text/ ou o módulo da área, testável sem DOM) do que é DOM e efeito (fica em js/screens/ ou js/ui/).
