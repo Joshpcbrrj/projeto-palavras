@@ -127,6 +127,8 @@ const APP_FILES = [
   './js/ui/openNotebooks.js',
   './js/ui/writtenLesson.js',
   './js/ui/homeActions.js',
+  './js/ui/chooseNotebook.js',
+  './js/ui/notebookCalendar.js',
   './js/ui/notebookEdit.js',
   './js/ui/notebookNotes.js',
   './js/ui/editNotebook.js',

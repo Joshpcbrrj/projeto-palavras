@@ -489,6 +489,24 @@
   font-size: 0.78rem;
 }
 
+/* "Escolha o Caderno" e "Escolha a lição" (E13 2/2): uma linha por opção, largura toda. */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice-list__item {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .back-link {
   margin: 0;
 }

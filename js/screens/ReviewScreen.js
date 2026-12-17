@@ -41,6 +41,7 @@ import { confirmDialog } from '../ui/dialog.js';
 import { knownTranslations } from '../services/export.js';
 import { exportEpubFromButton, exportPdfFromButton } from '../ui/exportActions.js';
 import { toast } from '../ui/toast.js';
+import { CHOICE_DEPS, runAfterOpen } from '../ui/homeActions.js';
 import { CREATE_NOTEBOOK_TEXTS, openCreateNotebook } from '../ui/notebookActions.js';
 import { isConvertibleMaterial } from '../study/notebook-material.js';
 import { generateAnkiTsv } from '../services/tsv.js';
@@ -87,10 +88,15 @@ export class ReviewScreen {
   /**
    * @param {{groups?: {format: 'PDF'|'EPUB', files: File[]}[]}} [params] arquivos escolhidos na
    *   tela inicial (E13): "Abrir Caderno" e "Abrir arquivo" abrem cada grupo no leitor do
-   *   formato, como as áreas desta tela, e depois levam à área do endereço
+   *   formato, como as áreas desta tela, e depois levam à área do endereço. Com `then` (E13
+   *   2/2: "Editar Caderno", "Criar lição" ou "Editar lição" sem Caderno aberto), a ação
+   *   acontece no Caderno aberto agora.
    */
-  constructor({ groups } = {}) {
+  constructor({ groups, then } = {}) {
     this.groups = groups;
+    this.then = then;
+    // Cadernos abertos pelos arquivos escolhidos (pelo `id`), para a ação do `then`.
+    this.openedIds = [];
   }
 
   build(root) {
@@ -112,6 +118,9 @@ export class ReviewScreen {
     this.opening = (async () => {
       for (const { files, format } of this.groups) await this.open(files, format);
       this.showArea(area);
+      if (this.then) {
+        await runAfterOpen(this.then, this.openedIds, CHOICE_DEPS, () => this.updateList());
+      }
     })();
   }
 
@@ -661,6 +670,7 @@ export class ReviewScreen {
             if (material.arquivo === NOTEBOOK_FILES.FULL) openedFull = true;
             if (material.arquivo === NOTEBOOK_FILES.BROKEN) openedBroken = true;
             registerNotebookFile(material, file);
+            if (material.caderno) this.openedIds.push(material.caderno.id);
             continue;
           }
           const existing = openMaterials.findIndex((m) => m.id === material.id);

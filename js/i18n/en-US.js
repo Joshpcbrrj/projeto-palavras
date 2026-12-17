@@ -1435,4 +1435,15 @@ export default {
   'Estude textos, frases e palavras com áudio.': 'Study texts, sentences and words with audio.',
   'Criar Caderno de Idiomas': 'Create languages notebook',
   'Apoie o projeto (Pix · Bitcoin · outras)': 'Support the project (Pix · Bitcoin · others)',
+  'Escolha o Caderno': 'Choose the notebook',
+  'Qual Caderno você quer editar?': 'Which notebook do you want to edit?',
+  'Em qual Caderno entra a lição nova?': 'Which notebook gets the new lesson?',
+  'Em qual Caderno está a lição?': 'Which notebook has the lesson?',
+  'Acrescentar a um Caderno aberto ou criar outro?':
+    'Add to an open notebook or create another one?',
+  'Criar outro Caderno': 'Create another notebook',
+  'Novo, ainda não baixado': 'New, not downloaded yet',
+  'Escolha a lição': 'Choose the lesson',
+  'Qual lição você quer editar?': 'Which lesson do you want to edit?',
+  'Gerenciar páginas e lições': 'Manage pages and lessons',
 };

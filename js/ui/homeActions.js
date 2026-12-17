@@ -1,13 +1,22 @@
 /**
- * Ações da tela inicial que a subpágina Idiomas repete (E13): "Criar Caderno" (o diálogo da
- * E11, com o tipo já escolhido nos atalhos) e "Abrir progresso salvo (JSON)".
+ * Ações da tela inicial (E13): "Criar Caderno" (o diálogo da E11, com o tipo já escolhido nos
+ * atalhos) e "Abrir progresso salvo (JSON)", que a subpágina Idiomas repete, e a escolha do
+ * Caderno (2/2) para "Editar Caderno", "Criar lição", "Editar lição" e os atalhos. As regras da
+ * escolha ficam em `study/home-actions.js`; aqui, só a ordem dos diálogos.
  */
 
 import { TYPES } from '../config.js';
 import { html } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
 import { readProgressFile } from '../study/progress.js';
-import { openCreatedNotebook } from './openNotebooks.js';
+import {
+  NOTEBOOK_ACTIONS,
+  SHORTCUT_CHOICE,
+  notebookChoice,
+  openedIndexes,
+} from '../study/home-actions.js';
+import { CHOICE_EXTRA, chooseLesson, chooseNotebook } from './chooseNotebook.js';
+import { openCreatedNotebook, openNotebookEntries, runNotebookAction } from './openNotebooks.js';
 import { toast } from './toast.js';
 import { openCreateWrittenNotebook } from './writtenLesson.js';
 
@@ -74,4 +83,80 @@ export function bindProgressButton(root) {
       toast.erro(error.message || 'Não foi possível abrir o progresso.');
     }
   });
+}
+
+/** Dependências padrão da escolha do Caderno (injetáveis nos testes). */
+export const CHOICE_DEPS = Object.freeze({
+  entries: openNotebookEntries,
+  choose: chooseNotebook,
+  chooseLesson,
+  run: runNotebookAction,
+});
+
+const CARD_ROUTE = `${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`;
+
+/** Faz a ação no Caderno escolhido; o "Editar lição" escolhe antes a lição. */
+async function runOn(action, index, deps, onChange) {
+  let lessonId;
+  if (action === NOTEBOOK_ACTIONS.EDIT_LESSON) {
+    lessonId = await deps.chooseLesson(deps.entries()[index].caderno);
+    if (!lessonId) return false;
+  }
+  return deps.run(action, index, { lessonId, onChange });
+}
+
+/** Na tela inicial: a ação por cima dela e, se o Caderno mudou, o card "Cadernos abertos". */
+async function runAndGo(action, index, deps) {
+  if (await runOn(action, index, deps)) deps.go(CARD_ROUTE);
+}
+
+/**
+ * "Editar Caderno", "Criar lição" e "Editar lição" pela tela inicial (Decisão 74g): sem Caderno
+ * aberto, o seletor de arquivo (`pick`); com algum, "Escolha o Caderno", com "Abrir outro
+ * arquivo".
+ * @param {string} action `NOTEBOOK_ACTIONS`
+ * @param {{entries, choose, chooseLesson, run, go, pick: (action: string) => void}} deps
+ */
+export async function chooseAndRun(action, deps) {
+  const options = notebookChoice(deps.entries());
+  if (!options.length) return deps.pick(action);
+  const chosen = await deps.choose({ action, options, extra: CHOICE_EXTRA.OPEN });
+  if (chosen === CHOICE_EXTRA.OPEN) return deps.pick(action);
+  if (chosen !== null) await runAndGo(action, chosen, deps);
+}
+
+/**
+ * Atalho de um tipo (Decisão 74g): com Caderno desse tipo aberto, acrescentar a lição a ele
+ * ("Nova lição") ou criar outro; sem nenhum, o "Criar Caderno" com o tipo.
+ * @param {string} tipo
+ * @param {object} deps as de `chooseAndRun`
+ * @param {() => Promise<void>} create o "Criar Caderno" com o tipo
+ */
+export async function shortcutAction(tipo, deps, create) {
+  const options = notebookChoice(deps.entries(), { tipo });
+  if (!options.length) return create();
+  const chosen = await deps.choose({
+    action: SHORTCUT_CHOICE,
+    options,
+    extra: CHOICE_EXTRA.CREATE,
+  });
+  if (chosen === CHOICE_EXTRA.CREATE) return create();
+  if (chosen !== null) await runAndGo(NOTEBOOK_ACTIONS.NEW_LESSON, chosen, deps);
+}
+
+/**
+ * Na tela Revisar, depois de abrir os arquivos escolhidos pela tela inicial: a ação no Caderno
+ * aberto agora (vários: a escolha só entre eles). Sem Caderno com os dados, nada além dos avisos
+ * do card.
+ * @param {string} action
+ * @param {string[]} ids os Cadernos abertos dos arquivos escolhidos
+ * @param {object} deps `CHOICE_DEPS`
+ * @param {() => void} onChange redesenha o card
+ */
+export async function runAfterOpen(action, ids, deps, onChange) {
+  const indexes = openedIndexes(deps.entries(), ids);
+  const options = notebookChoice(deps.entries()).filter((o) => indexes.includes(o.index));
+  if (!options.length) return;
+  const index = options.length === 1 ? options[0].index : await deps.choose({ action, options });
+  if (index !== null) await runOn(action, index, deps, onChange);
 }

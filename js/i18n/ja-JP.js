@@ -1435,4 +1435,15 @@ export default {
   'Estude textos, frases e palavras com áudio.': '文章、フレーズ、単語を音声で学習します。',
   'Criar Caderno de Idiomas': '語学ノートを作成',
   'Apoie o projeto (Pix · Bitcoin · outras)': 'プロジェクトを支援する（Pix · Bitcoin · その他）',
+  'Escolha o Caderno': 'ノートを選ぶ',
+  'Qual Caderno você quer editar?': 'どのノートを編集しますか？',
+  'Em qual Caderno entra a lição nova?': '新しいレッスンをどのノートに入れますか？',
+  'Em qual Caderno está a lição?': 'レッスンはどのノートにありますか？',
+  'Acrescentar a um Caderno aberto ou criar outro?':
+    '開いているノートに追加しますか、それとも新しく作りますか？',
+  'Criar outro Caderno': '別のノートを作る',
+  'Novo, ainda não baixado': '新規、未ダウンロード',
+  'Escolha a lição': 'レッスンを選ぶ',
+  'Qual lição você quer editar?': 'どのレッスンを編集しますか？',
+  'Gerenciar páginas e lições': 'ページとレッスンを管理',
 };

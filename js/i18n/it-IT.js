@@ -1445,4 +1445,15 @@ export default {
   'Estude textos, frases e palavras com áudio.': 'Studia testi, frasi e parole con l’audio.',
   'Criar Caderno de Idiomas': 'Crea quaderno di lingue',
   'Apoie o projeto (Pix · Bitcoin · outras)': 'Sostieni il progetto (Pix · Bitcoin · altre)',
+  'Escolha o Caderno': 'Scegli il quaderno',
+  'Qual Caderno você quer editar?': 'Quale quaderno vuoi modificare?',
+  'Em qual Caderno entra a lição nova?': 'In quale quaderno va la nuova lezione?',
+  'Em qual Caderno está a lição?': 'In quale quaderno si trova la lezione?',
+  'Acrescentar a um Caderno aberto ou criar outro?':
+    'Aggiungere a un quaderno aperto o crearne un altro?',
+  'Criar outro Caderno': 'Crea un altro quaderno',
+  'Novo, ainda não baixado': 'Nuovo, non ancora scaricato',
+  'Escolha a lição': 'Scegli la lezione',
+  'Qual lição você quer editar?': 'Quale lezione vuoi modificare?',
+  'Gerenciar páginas e lições': 'Gestisci pagine e lezioni',
 };

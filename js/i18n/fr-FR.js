@@ -1455,4 +1455,15 @@ export default {
     'Étudiez des textes, des phrases et des mots avec l’audio.',
   'Criar Caderno de Idiomas': 'Créer un cahier de langues',
   'Apoie o projeto (Pix · Bitcoin · outras)': 'Soutenir le projet (Pix · Bitcoin · autres)',
+  'Escolha o Caderno': 'Choisissez le cahier',
+  'Qual Caderno você quer editar?': 'Quel cahier voulez-vous modifier ?',
+  'Em qual Caderno entra a lição nova?': 'Dans quel cahier ajouter la nouvelle leçon ?',
+  'Em qual Caderno está a lição?': 'Dans quel cahier se trouve la leçon ?',
+  'Acrescentar a um Caderno aberto ou criar outro?':
+    'Ajouter à un cahier ouvert ou en créer un autre ?',
+  'Criar outro Caderno': 'Créer un autre cahier',
+  'Novo, ainda não baixado': 'Nouveau, pas encore téléchargé',
+  'Escolha a lição': 'Choisissez la leçon',
+  'Qual lição você quer editar?': 'Quelle leçon voulez-vous modifier ?',
+  'Gerenciar páginas e lições': 'Gérer les pages et les leçons',
 };
