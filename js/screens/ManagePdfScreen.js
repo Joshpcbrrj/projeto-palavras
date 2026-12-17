@@ -131,9 +131,12 @@ export class ManagePdfScreen extends ManageNotebookScreen {
     if (page !== this.page) this.selected.clear();
     this.page = page;
     this.renderLocation();
+    const turn = this.previewTurn;
     try {
       await this.viewer.show(page);
     } catch (error) {
+      // Desmontar a tela encerra o transporte do PDF mesmo com a página em desenho.
+      if (turn !== this.previewTurn) return;
       console.error(error);
       toast.erro(this.T.falhou);
     }

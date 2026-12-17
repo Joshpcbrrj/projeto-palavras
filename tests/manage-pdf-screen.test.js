@@ -920,3 +920,17 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     expect(mocks.toast.sucesso).toHaveBeenCalledOnce();
   });
 });
+
+test('sair do Gerenciar durante o desenho não mostra erro de uma prévia descartada', async () => {
+  mount();
+  await openNotebook();
+  const pending = Promise.withResolvers();
+  vi.spyOn(screen.viewer, 'show').mockReturnValueOnce(pending.promise);
+  const drawing = screen.showPage(1);
+  screen.unmount();
+  const error = new Error('Transport destroyed');
+  pending.reject(error);
+  await drawing;
+  expect(console.error).not.toHaveBeenCalledWith(error);
+  expect(mocks.toast.erro).not.toHaveBeenCalledWith(T.falhou);
+});
