@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- O ciclo do Prompt 1 registra a validação do CSS em pastas por camada (2430 testes, 62 de 64 capturas iguais pixel a pixel) e prepara o Prompt 2 com as linhas medidas em 17/12, os módulos da tela inicial e a divisão em partes se o plano passar de um PR revisável.
+
 ## [3.42.1] - 2026-12-17
 
 ### Alterado
