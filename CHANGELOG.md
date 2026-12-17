@@ -5,8 +5,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.42.2] - 2026-12-17
+
+### Alterado
+
+- As telas de estudo e de Texto foram divididas por responsabilidade (Decisão 68, Prompt 2, parte 1/2): cada passo do estudo (Material, Configurar, Estudar com escuta, quiz e ditado, Resultado e exportação) e cada parte do Texto (editor, leitor, leitura, vocabulário, lacunas e exportação) ficam num módulo próprio em `js/screens/study/` e `js/screens/text/`. As opções do quiz, a comparação do ditado e o pacote exportado passam para `js/study/`, com testes próprios. Nada muda na tela, nos arquivos gerados nem nos atalhos; o app instalado guarda os arquivos novos no cache.
+
 ### Documentação
 
+- `docs/ARQUITETURA.md` ganha a seção "Telas": o padrão dos módulos por área, o que vai em cada um, a regra "lógica nova de uma tela vai para o módulo da área dela" e o lugar do editor geral do Prompt 3.
 - O ciclo do Prompt 1 registra a validação do CSS em pastas por camada (2430 testes, 62 de 64 capturas iguais pixel a pixel) e prepara o Prompt 2 com as linhas medidas em 17/12, os módulos da tela inicial e a divisão em partes se o plano passar de um PR revisável.
 
 ## [3.42.1] - 2026-12-17

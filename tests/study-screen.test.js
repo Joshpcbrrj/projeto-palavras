@@ -102,6 +102,21 @@ describe('Estudo: abrir arquivo de texto ou legenda', () => {
 });
 
 describe('Estudo: configuração', () => {
+  test('"Testar voz" fala no idioma e na velocidade da configuração', () => {
+    const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);
+    screen = new StudyScreen('palavras', { itens: ['apple', 'bridge'] });
+    mountScreen(screen, root);
+    screen.config.idioma = 'en-US';
+    screen.config.velocidade = 0.8;
+
+    click('#cfgVoiceTest');
+
+    expect(speak).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ idioma: 'en-US', velocidade: 0.8 })
+    );
+  });
+
   test('frases alternam entre escuta ativa, shadowing e ditado sem acumular modos', () => {
     screen = new StudyScreen('frases', { itens: ['One.', 'Two.'] });
     mountScreen(screen, root);

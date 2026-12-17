@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.42.1';
+const VERSION = 'v3.42.2';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -107,7 +107,21 @@ const APP_FILES = [
   './js/screens/ManageEpubScreen.js',
   './js/screens/ReviewScreen.js',
   './js/screens/StudyScreen.js',
+  './js/screens/study/source.js',
+  './js/screens/study/settings.js',
+  './js/screens/study/session.js',
+  './js/screens/study/listening.js',
+  './js/screens/study/quiz.js',
+  './js/screens/study/dictation.js',
+  './js/screens/study/result.js',
+  './js/screens/study/export.js',
   './js/screens/TextScreen.js',
+  './js/screens/text/editor.js',
+  './js/screens/text/reader.js',
+  './js/screens/text/playback.js',
+  './js/screens/text/vocabulary.js',
+  './js/screens/text/cloze.js',
+  './js/screens/text/export.js',
   './js/services/notebook-files.js',
   './js/services/uploaded-notebook.js',
   './js/services/notebook-recovery.js',
@@ -143,6 +157,9 @@ const APP_FILES = [
   './js/study/home-actions.js',
   './js/study/notebook-type-change.js',
   './js/study/study-result.js',
+  './js/study/quiz-options.js',
+  './js/study/dictation-compare.js',
+  './js/study/study-export.js',
   './js/study/open-materials.js',
   './js/pdf/notebook.js',
   './js/pdf/notes.js',

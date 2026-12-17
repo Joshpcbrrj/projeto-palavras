@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+**Decisões do levantamento (17/12/2026, dono do projeto):** (D1) duas partes, cada uma com o próprio PR e a própria versão, e o ciclo 05 só depois da 2/2: **1/2** StudyScreen e TextScreen (3.42.2, feita); **2/2** ManageNotebookScreen, ReviewScreen, `js/ui/openNotebooks.js` e `js/ui/notebookActions.js` (3.42.3). `js/ui/mp3Dialog.js` (440 linhas, uma função) e `js/ui/notebookNotes.js` (402, só o painel de notas) ficam como estão. (D2) Cada módulo exporta funções com a tela como primeiro parâmetro, e a classe mantém um método de mesmo nome que só repassa a chamada (a interface, os testes e as subclasses do Gerenciar ficam iguais). (D3) Saem para `js/study/` a lógica do quiz (`quiz-options.js`), a comparação do ditado (`dictation-compare.js`) e o pacote exportado (`study-export.js`), com 100% de cobertura. (D4) Constantes que os módulos novos precisam saem para um módulo próprio, que o arquivo original reexporta; `madge --circular` com zero ciclos. Para retomar a 2/2: `Execute a parte 2/2 do prompt prompts/abertos/02-telas-em-js-divididas-por-responsabilidade.md`.
+
 ```txt
 Segue o padrão das etapas E de prompts/README.md. Antes de cada parte, apresentar um único quadro de decisões (Decisão 79). Para cada questão, indicar estado, evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar respostas e observações do dono. Só reabrir confirmações diante de conflito ou evidência nova, explicando a divergência. Indicar quando retomar as adiadas e perguntar só pelas abertas que bloqueiam.
 
