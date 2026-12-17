@@ -1,76 +1,68 @@
-# PROMPT E04 — Notas como páginas do Caderno
+# PROMPT E04 — Conteúdo livre: editor de texto e regras customizáveis
 
 - [ ] Feito
 
 ```txt
-Escopo: a posição de cada nota no livro (Decisão 65a): depois de uma lição escolhida ou na seção "Notas" do fim, como na E02; a ordem mista no app, no sumário, no PDF, no EPUB e no mapa de páginas do Gerenciar; mover a nota de lugar; a recuperação pelas páginas. Prepara o Caderno só de notas (Decisão 65b), que só entra na v2 do formato final (Prompt 46): nesta etapa, o Caderno continua exigindo pelo menos uma lição. Fica para depois: páginas dentro de páginas, blocos e links entre Cadernos (horizonte, Decisão 49d), links a partir das lições, tipos de Caderno (E03, já feita).
+Escopo: o editor próprio do tipo Conteúdo livre (Decisão 81e), com o Markdown da E05 e uma barra no estilo dos editores de texto (Word, LibreOffice), e as regras associadas a ele de forma customizável: as etiquetas de funcionalidade (E17) e os campos próprios (E09) que a pessoa escolhe para cada Conteúdo livre. Fecha o Bloco B. Fica para depois: o Caderno só de notas (Decisão 65b), que o Prompt 46 confere à luz do Conteúdo livre; páginas dentro de páginas, blocos e links entre Cadernos (horizonte, Decisão 49d); o visual definitivo (Prompt 43).
 
-Contexto: Projeto SkillHNotes, etapa E04 da série E (Decisão 48). Decisão 65 (notas como páginas), Decisão 57 (notas, Markdown e links internos), Decisão 53c (Caderno sem revisão), Decisão 13 e regra do CLAUDE.md (só campos opcionais na v1). Ler o que a E02 e a E03 registraram no "Diário de aprendizado" do PLANO-EVOLUCAO.md: a seção de notas, o desenho do Markdown no PDF, os links internos e a recuperação.
-Origem: pedido do dono do projeto durante a E02 (11/12/2026): "o app reconhece uma nota como página, para o livro ter lições seguidas de notas, ou só notas".
+Segue o padrão das etapas E (prompts/README.md). Abaixo, só o que é desta etapa.
 
-Tarefa: Deixar a pessoa pôr cada nota depois de uma lição, com o livro seguindo essa ordem, sem perder a seção "Notas" do fim.
+Contexto: Projeto SkillHNotes, etapa E04 da série E (Decisão 48), reescrita pela Decisão 81 (e). O pedido de origem (Decisão 65, durante a E02) era "o app reconhece uma nota como página, para o livro ter lições seguidas de notas, ou só notas". Com a Decisão 80, cada conteúdo tem a Nota ao final, e a "nota entre lições" passou a ser um tipo de conteúdo próprio, o Conteúdo livre, que entra em qualquer posição do Caderno pelo "Adicionar ao caderno" ("Onde entra"): as notas gerais não ganham campo de posição. A etapa base (E21) já pôs o tipo no catálogo e o cartão de criação rápida na tela inicial, com o corpo em texto simples; a E05 trouxe o modo `markdown` do corpo e o editor no estilo do Joplin; a E17, as etiquetas; a E09, os campos próprios. Decisões 50, 57, 65, 66, 69d, 80 e 81, e a regra dos formatos do CLAUDE.md (só campos opcionais na v1). Ler as descrições dos PRs da E21, da E05, da E17 e da E09 e o "Diário de aprendizado" do PLANO-EVOLUCAO.md.
+Origem: resposta do dono do projeto à questão 06 (17/12/2026): "Eu quero que o livro aceite e informe: Conteúdo avulso, só isso. O menu principal também deve ter essa opção de criação rápida. Ali vai ser um editor normal, com menu markdown e de editores de texto como Word ou LibreOffice têm. A ideia aqui é o usuário usar esse conteúdo avulso para vários fins e que ele possa ter várias regras associadas a ele de forma customizável." No mesmo dia, o nome passou a ser "Conteúdo livre", para não confundir com "avulso" (fora do Caderno). Depende da E09.
+
+Tarefa: Dar ao Conteúdo livre um editor de texto completo e deixar a pessoa escolher as regras de cada um, para usá-lo para vários fins.
 
 ## 1. Pré-condições
-- A E20 e seu ciclo 05 estão mesclados na main e npm run check passa. Preservar Notas de cada Destaque separadamente das notas gerais. Nomes em inglês (prompts/nomes.md).
-- Se o plano passar do tamanho de um PR revisável, parar e propor a divisão (por exemplo, 1/2 modelo, app e Gerenciar; 2/2 PDF, EPUB e recuperação).
+- Demo em imagem do editor do Conteúdo livre (em prompts/planejamento/saidas/telas/, com o HTML ao lado), no tema escuro e no celular, aprovada antes do código.
+- Se o plano passar do tamanho de um PR revisável, propor a divisão (por exemplo, 1/2 o editor; 2/2 as regras).
 
 ## 2. Levantamento antes de editar
-- O módulo das notas da E02 (validador, operações, `js/core/markdown.js`, `js/study/internal-links.js`) e o painel de notas.
-- A montagem do Caderno (`buildNotebookContent`), o sumário do PDF e do EPUB, o mapa de páginas (`notebookPageMap`) e o Gerenciar (operações de lição e visualizadores).
-- Os leitores da recuperação e `LOSSES`.
-- Usar superpowers:test-driven-development. Nada de /cartographer:audit.
+- O editor geral (E21), o editor Markdown da E05 (a barra, os atalhos, os comandos "/" e a prévia) e o desenho do Markdown no PDF e no EPUB.
+- As etiquetas da E17 (o módulo puro e o campo) e os campos próprios da E09 (a definição no Caderno e os valores no conteúdo).
+- O cartão Conteúdo livre da tela inicial (js/study/home-actions.js) e a ajuda dele.
 
-## 3. Modelo (campo opcional da v1)
-- Na nota, o campo opcional `depoisDaLicao` (proposta; conferir o nome no plano): o id da lição depois da qual a nota aparece. Sem o campo, a nota fica na seção "Notas" do fim, como na E02. Várias notas depois da mesma lição seguem a ordem de criação.
-- Apagar ou mover a lição: a nota vai junto com ela; apagar a lição leva a nota para a seção do fim (propor e confirmar no plano). O campo inválido recusa o Caderno como corrompido.
-- Mover a nota não conta como dia de estudo nem como edição da nota (`edicoes` não muda); a versão nova sai uma vez por download, por `newNotebookVersion`.
+## 3. O que muda (Decisão 81e)
+### 3.1 O editor
+- **Decidido:** o editor do Conteúdo livre usa o Markdown da E05 e acrescenta uma barra no estilo dos editores de texto: estilos de parágrafo (título, subtítulo, texto), negrito, itálico, sublinhado se o Markdown permitir, listas, citação, tabela, link interno e desfazer e refazer, sem a pessoa precisar saber a sintaxe. O que a barra faz vira Markdown no corpo (nenhum formato novo).
+- **Analisar e propor no plano:** o que da barra de um editor de texto cabe no Markdown que o app desenha no PDF e no EPUB, e o que fica de fora (por exemplo, cor de letra e fontes), com o motivo.
 
-## 4. App e Gerenciar
-- No painel de notas, escolher "Depois da lição…" ou "Na seção Notas". Na lista de lições do card, as notas aparecem no lugar delas, marcadas como nota, sem botão "Revisar".
-- No Gerenciar (PDF e EPUB), o mapa de páginas conhece as páginas das notas no meio das lições; as operações de página das lições continuam só nas lições.
+### 3.2 As regras customizáveis
+- **Decidido:** cada Conteúdo livre pode ligar as etiquetas de funcionalidade que fazem sentido para ele (por exemplo, a repetição espaçada) e usar os campos próprios do Caderno (E09). O padrão do Conteúdo livre é sem etiquetas e só título e corpo.
+- **Analisar e propor no plano:** se a pessoa pode guardar um conjunto de regras como modelo para outros Conteúdos livres do mesmo Caderno (sem guardar nada no navegador: o modelo fica no Caderno), e o que isso pede do formato (campo opcional).
 
-## 5. PDF e EPUB (juntos, montagem única)
-- O livro segue a ordem mista: a nota começa numa página nova depois da lição dela, com a etiqueta "NOTA N". O sumário mostra a ordem do livro. A seção "Notas" do fim só aparece se tiver notas.
-- Os links internos da E02 continuam valendo; os números das notas seguem a ordem de criação (o link guarda o número e o título).
-- EPUB: um capítulo por nota posicionada (proposta) e o capítulo da seção do fim, na navegação e no spine; EPUBCheck sem erros.
+### 3.3 No livro
+- **Decidido:** o livro mostra "Tipo: Conteúdo livre", o título, o corpo com a formatação do Markdown e a Nota ao final, como os outros conteúdos.
 
-## 6. Recuperação
-- Ler a posição de cada nota pela ordem das páginas. O que não voltar entra em `PERDAS`, com teste.
+## 4. Textos
+A barra, as regras, a ajuda do cartão (que passa a citar o editor completo) e as mensagens.
 
-## 7. Caderno só de notas (Decisão 65b)
-- Não entra nesta etapa: a v1 exige uma lição. Registrar no relatório o que o Prompt 46 precisa (validador da v2 aceita zero lições quando há notas, criar o Caderno pela primeira nota, painel e PDF sem a parte de revisão) e conferir que o ajuste está no Prompt 46.
+## 5. Testes
+- O editor: cada botão da barra produz o Markdown certo, a ida e volta pelo editor, o teclado e o leitor de tela.
+- As regras: etiquetas e campos próprios num Conteúdo livre; o padrão sem etiquetas; um Conteúdo livre sem regras igual ao da E21.
+- Ida e volta JSON → PDF/EPUB → reabrir; recuperação com e sem perda.
+- Ponta a ponta: criar um Conteúdo livre pelo cartão, formatar pela barra, ligar uma etiqueta, adicionar a um Caderno e baixar.
 
-## 8. Textos nos 8 idiomas
-Escolha da posição, marca de nota na lista, avisos e as entradas de `PERDAS`, com o teste de paridade.
+## 6. Critérios de aceitação
+- O Conteúdo livre tem um editor de texto completo, com a barra no estilo dos editores de texto, e o que a pessoa formata aparece igual no app, no PDF e no EPUB.
+- Cada Conteúdo livre usa as regras que a pessoa escolher, sem mudar nada para quem não mexe nelas.
 
-## 9. Testes (os dois lados de cada condição)
-- Validador: com e sem o campo (o Caderno da E02 continua igual), lição inexistente, ida e volta idêntica (JSON, PDF e EPUB completos).
-- Operações: mover, apagar a lição da nota, reordenar lições; não contam como dia de estudo; versão nova uma vez por download.
-- PDF e EPUB: ordem do livro, sumário, links, mapa de páginas, EPUBCheck; recuperação com e sem perda.
-- Textos nos 8 idiomas. A cobertura não cai.
+## 7. Parar e perguntar (além do padrão)
+- A demo do editor, antes do código.
+- Qualquer campo novo no Caderno (o modelo de regras, por exemplo).
+- Elemento da barra que pedir biblioteca ou HTML no corpo.
 
-## 10. Critérios de aceitação
-- Um Caderno da E02 (notas só no fim) abre, revisa e baixa como antes.
-- Uma lição seguida de duas notas aparece nessa ordem no app, no sumário, no PDF e no EPUB, e a recuperação mantém a ordem.
+## 8. Documentação
+README.md, docs/ARQUITETURA.md, docs/FORMATO-CADERNO.md (se houver campo novo), PLANO-EVOLUCAO.md e o CHANGELOG.
 
-## 11. Parar e perguntar
-- Se a ordem mista exigir mudar um campo existente do Caderno ou o pacote.
-- Se o Gerenciar precisar de operações novas além de mover a nota.
-- Ideias novas vão para o relatório.
-
-## 12. Documentação
-docs/FORMATO-CADERNO.md, docs/FORMATO-PDF.md, docs/FORMATO-EPUB.md, docs/ARQUITETURA.md e o CHANGELOG.
-
-## Validação
-`npm run check`. superpowers:verification-before-completion antes de declarar pronto. No navegador (claro, escuro e celular): pôr notas depois de lições, mover, apagar a lição, baixar o PDF e o EPUB, reabrir e recuperar.
+## Validação (roteiro manual)
+Mexe no Caderno, no PDF e no EPUB: rodar o `npm run epubcheck`. No navegador (claro, escuro e celular): escrever um Conteúdo livre longo pela barra, com tabela e listas, ligar uma etiqueta, baixar o PDF e o EPUB, reabrir e recuperar.
 
 ## Git
-- Branch: `feat/notas-como-paginas`.
-- Commit: `feat: place notes between lessons as notebook pages`.
-- Versão: funcionalidade, sobe o segundo número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
+- Branch: `feat/conteudo-livre`.
+- Commit: `feat: free content editor with text editor toolbar and custom rules`.
 
-## Relatório final
-Campo e regras, ordem do livro, Gerenciar, PDF e EPUB, recuperação, perdas, testes (com números), cobertura e o que o Prompt 46 precisa para o Caderno só de notas.
+## Relatório final (além do padrão)
+O editor e a barra, o que ficou de fora, as regras e o que muda para o Prompt 43 e para o Prompt 46 (o Caderno só de notas à luz do Conteúdo livre).
 
-Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+Depois do merge, preparar a transição ao Bloco C e a reorganização dos Prompts 34 a 36 (Decisões 72 e 81j) ao executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
 ```

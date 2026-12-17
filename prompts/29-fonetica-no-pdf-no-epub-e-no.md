@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** A fonética no PDF, no EPUB e no Caderno segue a etiqueta Fonética de cada conteúdo (Decisão 81g, [E17](E17-modo-de-revisao-por-licao-e-limite-de-licoes.md)): o livro mostra a fonética só nos conteúdos com a etiqueta ligada. Na interface e no livro, "Lição" se lê "Conteúdo" (Decisão 81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: fonética no PDF, no EPUB e no Caderno, sem mudar a tela.
 

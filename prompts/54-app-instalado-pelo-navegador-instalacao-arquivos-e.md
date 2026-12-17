@@ -4,6 +4,8 @@
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** É aqui que o app instalado passa a prometer que funciona sem rede, com os limites escritos na interface e no README (Decisão 54). A regra do `CLAUDE.md` sobre "não prometer offline" é atualizada neste PR. Valem sobre o texto abaixo até a revisão deste prompt.
 
+> **Ajuste da Decisão 81 (17/12/2026):** As ações de arquivo do sistema seguem a tela inicial da Decisão 80: o "Abrir arquivo" é o cartão Ler, e o "Abrir progresso" é o "Abrir marcador" de "Continuar" (Decisões 77 e 81). Um arquivo de conteúdo avulso (pacote v3, Decisão 81a) abre no editor. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: instalação pelo navegador (computador e celular), abrir arquivos e aviso de versão nova. Não há instalador próprio para computador (Decisão 34): o app instalado pelo navegador é a versão instalável.
 

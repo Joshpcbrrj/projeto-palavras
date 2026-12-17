@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** Os schemas e os arquivos de referência incluem: o conteúdo avulso de todos os tipos no pacote v3, com os campos opcionais (o tipo, os campos, a Nota e o corpo, Decisão 81a); a Nota da lição (81d); os tipos Documentação, Diário e Conteúdo livre, o campo de data e o modo `markdown` do corpo (81e e 81f); as etiquetas de funcionalidade e a posição da tradução (81g e 81h); e os campos próprios (E09). Nas fixtures de recuperação, PDFs e EPUBs com "LIÇÃO N" e com "CONTEÚDO N" (81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: documentar e testar os formatos, sem mudar o que o app grava. Inclui a estrutura da leitura da versão anterior (N-1), aprovada na Decisão A3. Fica para depois: tipos (66) e campos novos (67).
 

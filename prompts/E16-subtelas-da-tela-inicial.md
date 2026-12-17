@@ -3,11 +3,11 @@
 - [ ] Feito
 
 ```txt
-Escopo: as telas e os diálogos que a tela inicial da E13 abre passam a seguir a mesma organização pelo Caderno: título que diz onde a pessoa está, o caminho de volta, a ação principal em destaque e as secundárias agrupadas, sem as divisões antigas por formato que a E13 tirou da tela inicial. Começa por um inventário e por demos (imagens, como a da E13) aprovadas pelo dono do projeto antes de codificar. Fica para depois: o visual definitivo (Prompt 43, com a "Direção visual" do PLANO-EVOLUCAO.md); o nome SkillHNotes (Prompt 46); funcionalidade nova em qualquer tela.
+Escopo: as telas e os diálogos que a tela inicial abre (E13 e a etapa base da Decisão 80, E21) passam a seguir a mesma organização pelo Caderno: título que diz onde a pessoa está, o caminho de volta, a ação principal em destaque e as secundárias agrupadas, sem as divisões antigas por formato que a E13 tirou da tela inicial. Começa por um inventário e por demos (imagens, como a da E13) aprovadas pelo dono do projeto antes de codificar. Fica para depois: o visual definitivo (Prompt 43, com a "Direção visual" do PLANO-EVOLUCAO.md); o nome SkillHNotes (Prompt 46); funcionalidade nova em qualquer tela.
 
 Segue o padrão das etapas E (prompts/README.md). Abaixo, só o que é desta etapa.
 
-Contexto: Projeto SkillHNotes, etapa E16 da série E (Decisão 48). Decisão 74 (c) (pedido do dono do projeto durante a E12, 12/12/2026). A E13 reorganizou a tela inicial pelo Caderno e levou cada entrada ao destino que já existia; a E14 criou o calendário; a E15, o visualizador de arquivos. As subtelas ainda têm a organização antiga: a tela Revisar com as áreas PDF, EPUB e Cadernos (Prompt 25, Decisão 8), o Gerenciar separado por formato, as telas Textos, Frases e Palavras pensadas como a entrada do app, e diálogos que cresceram etapa a etapa (E10 a E12). Decisões 8, 50, 53, 67 (CSS por área), 68 (telas por responsabilidade), 71, 73 e 74. Ler as descrições dos PRs da E13, da E14 e da E15 (não só o da etapa anterior).
+Contexto: Projeto SkillHNotes, etapa E16 da série E (Decisão 48). Decisão 74 (c) (pedido do dono do projeto durante a E12, 12/12/2026). A E13 reorganizou a tela inicial pelo Caderno e levou cada entrada ao destino que já existia; a E21 trocou a parte de baixo por "Criar conteúdo" e "Continuar", criou o editor geral, o conteúdo avulso e a Nota e trocou "Lição" por "Conteúdo"; a E14 criou o calendário; a E15, o visualizador de arquivos. As subtelas ainda têm a organização antiga: a tela Revisar com as áreas PDF, EPUB e Cadernos (Prompt 25, Decisão 8), o Gerenciar separado por formato, as telas Textos, Frases e Palavras pensadas como a entrada do app, e diálogos que cresceram etapa a etapa (E10 a E12). Decisões 8, 50, 53, 67 (CSS por área), 68 (telas por responsabilidade), 71, 73, 74, 80 e 81. Ler as descrições dos PRs da E13, da E21, da E14 e da E15 (não só o da etapa anterior).
 Origem: pedido do dono do projeto, 12/12/2026: "Quero cuidar também das subtelas que abrem a partir da tela principal." Depende da E15.
 
 Tarefa: Fazer cada tela aberta a partir da tela inicial falar a mesma língua dela, sem perder função nenhuma.
@@ -19,7 +19,8 @@ Tarefa: Fazer cada tela aberta a partir da tela inicial falar a mesma língua de
 ## 2. Levantamento antes de editar
 - A tabela "Sem perder caminhos" do relatório da E13 e a lista das subtelas que ela deixou para a E16.
 - Telas: js/screens/ReviewScreen.js (áreas PDF, EPUB e Cadernos abertos; os leitores js/ui/pdfViewer.js e js/ui/epubViewer.js), js/screens/ManageNotebookScreen.js (PDF e EPUB), js/screens/TextScreen.js e js/screens/StudyScreen.js (Textos, Frases e Palavras, com a área de exportação), a subpágina Idiomas, a página "Apoie" (E13), a tela do calendário (E14), o visualizador de arquivos (E15) e, se o Prompt 52 já estiver feito, a leitura do manual na tela.
-- Diálogos: js/ui/writtenLesson.js (Criar Caderno e Nova lição), js/ui/editNotebook.js e js/ui/restrictedType.js (Editar Caderno, Tornar Misto e Desfazer), js/ui/notebookEdit.js e js/ui/lessonDetailsForm.js (Editar lição), js/ui/notebookActions.js (Incrementar ao Caderno), js/ui/notebookDownload.js, js/ui/notebookNotes.js e o diálogo de escolher o Caderno (E13).
+- O editor geral (E21) e o "Adicionar ao caderno".
+- Diálogos: js/ui/writtenLesson.js (Criar Caderno), js/ui/editNotebook.js e js/ui/restrictedType.js (Editar Caderno, Tornar Misto e Desfazer), js/ui/notebookEdit.js e js/ui/lessonDetailsForm.js (Editar lição), js/ui/notebookActions.js (Incrementar ao Caderno), js/ui/notebookDownload.js, js/ui/notebookNotes.js e o diálogo de escolher o Caderno (E13).
 - O card "Cadernos abertos" (js/ui/openNotebooks.js): as ações que ele reúne hoje e em que ordem.
 - css/screens.css nas seções dessas telas; e2e/ de cada uma.
 - Inventariar módulos e estilos já separados por E06 e E07. Manter contratos de escolha e foco. Reservar o visual definitivo ao Prompt 43.
@@ -34,14 +35,15 @@ Tarefa: Fazer cada tela aberta a partir da tela inicial falar a mesma língua de
 - **Decidido:** cada tela tem um título que diz onde a pessoa está ("Cadernos abertos", "Gerenciar Caderno", "Idiomas · Palavras") e o caminho de volta (para a tela de onde veio, ou para o início).
 - **Decidido:** uma ação principal por tela, em destaque; as outras agrupadas por assunto (estudar, editar, baixar). Nada some: o que muda de lugar entra na tabela do item 4.
 - **Decidido:** o formato do arquivo (PDF, EPUB, JSON) deixa de ser o primeiro nível da organização: a pessoa escolhe o Caderno e o que quer fazer; o formato aparece onde importa (abrir e baixar).
-- **Decidido:** os mesmos nomes em toda parte ("Criar Caderno", "Abrir Caderno", "Editar Caderno", "Nova lição", "Editar lição", "Calendário de revisões"), iguais aos da tela inicial, e os termos da revisão do CLAUDE.md ("Entendi", "Revisar", "Lembrei", "Preciso rever").
+- **Decidido:** os mesmos nomes em toda parte ("Criar Caderno", "Abrir Caderno", "Editar caderno", "Criar conteúdo", "Editar conteúdo", "Salvar avulso", "Adicionar ao caderno", "Calendário de revisões"), iguais aos da tela inicial, e os termos da revisão do CLAUDE.md ("Entendi", "Revisar", "Lembrei", "Preciso rever").
 - **Decidido:** o atalho do calendário (E14) aparece onde a pessoa decide o que revisar (o card "Cadernos abertos" e o fim de uma revisão).
 
 ### 3.3 O que propor para cada grupo (no inventário)
 - **Tela Revisar e Cadernos abertos:** se as áreas PDF e EPUB viram uma só ("Abrir arquivo", como na tela inicial) e se o card "Cadernos abertos" vira a tela principal do Caderno aberto (título, tipo, próxima revisão, lições, notas e as ações agrupadas).
 - **Gerenciar Caderno:** se o Gerenciar PDF e o EPUB viram uma tela só, que reconhece o formato pelo arquivo (as rotas antigas continuam abrindo).
-- **Diálogos do Caderno e da lição:** ordem dos campos, o que fica em "Mais opções", e se algum diálogo grande vira tela.
-- **Idiomas e telas de estudo:** o caminho Idiomas → modo → estudo → exportação, e onde o "Criar Caderno de Idiomas" e o "Incrementar ao Caderno" aparecem no fim do estudo.
+- **Fora desta etapa:** os dois níveis do "Editar caderno" (os dados do Caderno e cada conteúdo) são da E17 (Decisão 81g); o inventário só registra onde eles vão entrar.
+- **Diálogos do Caderno e do conteúdo:** ordem dos campos, o que fica em "Mais opções", e se algum diálogo grande vira tela.
+- **Idiomas e telas de estudo:** o caminho Idiomas → modo → estudo → exportação, e onde o "Criar Caderno de Idiomas", o "Incrementar ao Caderno" e o "Adicionar ao caderno" (E21) aparecem no fim do estudo.
 
 ## 4. Sem perder caminhos
 Para cada parte, a tabela de cada ação antes e depois, no plano e no relatório. Os endereços antigos continuam abrindo a mesma tela.

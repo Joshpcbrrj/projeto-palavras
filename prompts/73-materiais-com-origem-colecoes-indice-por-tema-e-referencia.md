@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** Parte da origem dos materiais está nos tipos de conteúdo da Decisão 80 e nos campos próprios da [E09](E09-campos-personalizados-do-caderno.md). Este prompt segue a reescrita dos Prompts 34 a 36 no ciclo 05 antes do Bloco C (Decisões 72 e 81j); na interface, "lição" se lê "conteúdo". Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: organizar no Caderno os materiais com origem: campo "Parte", coleções no Gerenciar, índice na ordem e por tema no app, no PDF e no EPUB, linha de referência e "Palavras do material". Fica fora: buscar dados de obras na internet.
 

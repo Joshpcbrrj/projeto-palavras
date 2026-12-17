@@ -8,7 +8,7 @@ Escopo: dividir as telas grandes de js/screens/ e js/ui/ em módulos por respons
 Contexto: Projeto SkillHNotes, etapa E07 da série E (Decisão 48). Decisão 68 (telas por responsabilidade), que revê o item N1 do PLANO-DE-MELHORIAS.md; Decisão 67 (a mesma ideia, para o CSS, na E06); convenções do CLAUDE.md (lógica fora de js/screens/, template tag `html`, nomes em inglês, `APP_FILES` do sw.js, regra da versão da Decisão 62). Ler o que as etapas anteriores registraram no "Diário de aprendizado" do PLANO-EVOLUCAO.md e o relatório da E06.
 Origem: pedido do dono do projeto ao analisar a E06 (11/12/2026): ver se as classes e os arquivos de JavaScript também podiam ser divididos, como boa prática.
 
-Tarefa: Separar as responsabilidades das telas maiores em módulos menores, com a tela como orquestradora, para o Bloco C (fonética, rōmaji, escolha do trecho, camadas do texto) e o redesign (Prompt 43) trabalharem sobre arquivos organizados.
+Tarefa: Separar as responsabilidades das telas maiores em módulos menores, com a tela como orquestradora, para a etapa base da Decisão 80 (E21: o editor geral com rota e módulo próprios, Decisão 80e), o Bloco C (fonética, rōmaji, camadas do texto) e o redesign (Prompt 43) trabalharem sobre arquivos organizados.
 
 ## 1. Pré-condições
 - A E06 e seu ciclo 05 estão mesclados na `main` e `npm run check` passa.
@@ -19,6 +19,7 @@ Tarefa: Separar as responsabilidades das telas maiores em módulos menores, com 
 - Mapear as responsabilidades de cada candidato. Exemplo: a StudyScreen segue os passos da tela (Material e texto, Configurar, Estudar com quiz e ditado, Resultado com a exportação), e cada passo tem o próprio `…Html()` e `bind…()`.
 - Separar o que é lógica pura (vai para js/study/, js/text/ ou o módulo da área, testável sem DOM) do que é DOM e efeito (fica em js/screens/ ou js/ui/).
 - Propor no plano a lista de módulos novos (por exemplo, js/screens/study/settings.js, quiz.js, dictation.js, result.js), com as linhas de cada um, o que vai em cada um e como a tela os chama. Apontar dependências em ciclo e estado compartilhado, e dizer como serão evitados. Aguardar aprovação.
+- Registrar no plano onde o editor geral da E21 vai entrar (uma rota como `#/conteudo/<tipo>` e um módulo próprio em js/screens/, Decisão 80e), para a divisão deixar o lugar pronto, sem criar a tela.
 - Nada de /cartographer:audit; o /cartographer:map só se o grafo ajudar a ver os ciclos.
 
 ## 3. Divisão (somente após aprovação)
@@ -52,7 +53,7 @@ docs/ARQUITETURA.md: as pastas novas em js/screens/ (e js/ui/, se houver), o que
 - Versão: muda arquivos publicados sem funcionalidade nova, sobe o terceiro número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
 
 ## Relatório final
-Arquivos antes e depois, com as linhas de cada um; o que foi para cada módulo; candidatos que ficaram como estão e por quê; ciclos de dependência evitados; testes e cobertura (com números); e o que o Prompt 44 e o Prompt 43 precisam saber.
+Arquivos antes e depois, com as linhas de cada um; o que foi para cada módulo; candidatos que ficaram como estão e por quê; ciclos de dependência evitados; testes e cobertura (com números); e o que a E21, o Prompt 44 e o Prompt 43 precisam saber.
 
 Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
 ```

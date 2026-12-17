@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** O "continuar de onde parei" aparece em "Continuar", na tela inicial (Decisão 80c, [E21](E21-fluxo-por-conteudo-etapa-base.md)), junto do "Abrir marcador". Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: (1) estudo rápido: uma rodada curta com itens das lições atrasadas e de hoje, para a fila do banco ou o ônibus; (2) continuar de onde parei: a posição do último estudo vai no arquivo baixado e o app oferece retomar. Fica fora: guardar a posição no navegador e mudar a etapa das lições pela rodada rápida.
 

@@ -1,5 +1,7 @@
 # Análise da fila sob a Decisão 80 (17/12/2026)
 
+> **Incorporada na Decisão 81 (17/12/2026):** as respostas às questões 01 a 09 e a reescrita da fila estão na [Decisão 81](../../../DECISOES.md). Esta análise fica como o registro da revisão de cada prompt.
+
 A Decisão 80 (f) pede que todos os prompts pendentes sejam revistos sob o layout da decisão (fluxo por conteúdo, demo em [fluxo-por-conteudo-demo.png](fluxo-por-conteudo-demo.png)), com uma análise de adequação. Esta é a análise. As questões que só o dono do projeto decide estão em [../../decisoes/](../../decisoes/README.md), numeradas de 01 a 09. A reescrita e a renumeração vêm depois das respostas.
 
 ## Como foi feita

@@ -1,6 +1,8 @@
 # PROMPT 87 — "Ouvir e lembrar": revisão por áudio em Palavras e Frases
 
-- [ ] Feito
+- [x] Feito (encerrado)
+
+> **Encerrado sem execução (Decisões 49 e 81 (l), 17/12/2026):** a Decisão 49 já o encerrava; a Decisão 81 registra o encerramento sem executar o prompt. O texto abaixo é o registro do pedido.
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Encerrado pela Decisão 49: a escuta ativa já existe. Executar só para registrar o encerramento. Valem sobre o texto abaixo até a revisão deste prompt.
 

@@ -12,6 +12,8 @@
 
 > **Ajuste da E13 (12/12/2026):** A organização já foi feita na E13 (1/2, 3.41.0): tela inicial (`js/screens/MenuScreen.js`, com a lógica em `js/study/home-actions.js`), subpágina Idiomas (`#/idiomas`), página Apoie (`#/apoie`) e a linha do rodapé. As regras de CSS estão juntas na seção "Tela inicial organizada pelo Caderno" do `css/screens.css` (`.home-*`, `.manual-strip*`, `.back-link`), com cores provisórias nos cartões; o nome SkillHNotes, o lema e os ícones de cada tipo nos atalhos ficam para este prompt e o 46.
 
+> **Ajuste da Decisão 81 (17/12/2026):** A parte de baixo da tela inicial segue a Decisão 80 (c) com as respostas da Decisão 81: "Criar conteúdo", com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e "Mais tipos"), e "Continuar" (conteúdo salvo, Marcador e calendário), feitos na [E21](E21-fluxo-por-conteudo-etapa-base.md); os painéis "Lições" e "Abrir arquivo" saíram. O visual inclui os cartões de tipo, "Continuar", o layout geral do editor e os editores de cada tipo (Documentação e Diário na E05, Música na E08, Conteúdo livre na E04), as etiquetas de funcionalidade e o "Editar caderno" em dois níveis (E17), a Nota ao final de cada conteúdo e "Conteúdo" no lugar de "Lição". Os ajustes acima sobre a organização da tela inicial ficam trocados por este. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: visual e layout, sem mudar regras nem formatos. Os botões do guia e da instalação (52 e 54) só ganham o lugar reservado.
 

@@ -49,7 +49,7 @@ No navegador (claro, escuro e celular): percorrer as telas e os painéis (menu, 
 - Versão: muda arquivos publicados sem funcionalidade nova, sobe o terceiro número, com a entrada do CHANGELOG. Abrir PR contra a main com o template. Não fazer push sem autorização.
 
 ## Relatório final
-Arquivos criados e linhas de cada um, regras que dependiam da ordem, comparação das capturas, regras que parecem sem uso (sem apagar), testes (com números) e o que o Prompt 43 e a E07 (telas em JS, Decisão 68) precisam saber.
+Arquivos criados e linhas de cada um, regras que dependiam da ordem, comparação das capturas, regras que parecem sem uso (sem apagar), testes (com números) e o que o Prompt 43, a E07 (telas em JS, Decisão 68) e a etapa base da Decisão 80 (E21: as regras da parte de baixo da tela inicial e do editor geral) precisam saber.
 
 Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
 ```

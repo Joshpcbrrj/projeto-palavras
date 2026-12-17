@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 81 (17/12/2026):** A seleção pode abrir também um conteúdo novo no editor geral (avulso, com "Adicionar ao caderno", [E21](E21-fluxo-por-conteudo-etapa-base.md)), além do estudo de idiomas. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+
 ```txt
 Escopo: janela rápida, painel lateral e "Estudar com o SkillHNotes". Fica para depois: agenda e notificações (61) e lojas (62).
 
