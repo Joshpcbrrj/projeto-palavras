@@ -1,0 +1,67 @@
+/**
+ * Textos e constantes do Gerenciar Caderno, comuns à base (`ManageNotebookScreen.js`), às telas do
+ * PDF e do EPUB e aos módulos desta pasta. `ManageNotebookScreen.js` os reexporta.
+ */
+
+import { DEFAULT_UI_LANGUAGE } from '../../config.js';
+import { settings } from '../../services/settings.js';
+
+/** Pausa nas alterações antes de gerar a prévia sozinha (ms). */
+export const PREVIEW_DELAY = 1500;
+/**
+ * Acima deste tempo de geração (segundos), a prévia só sai sob demanda: o jsPDF ocupa a página
+ * enquanto gera (o EPUB também precisa do mapa de páginas, calculado com o jsPDF), e num
+ * Caderno grande, no celular, isso levaria dezenas de segundos a cada pausa nas alterações
+ * (medição do Prompt 25).
+ */
+export const AUTO_PREVIEW_LIMIT = 3;
+
+/** Textos comuns às duas telas (traduzidos pelo catálogo, nos 8 idiomas). */
+export const MANAGE_TEXTS = Object.freeze({
+  jaAberto: 'Caderno já aberto',
+  trocarTitulo: 'Abrir outro Caderno?',
+  trocarMensagem: 'As alterações deste Caderno ainda não foram baixadas e serão perdidas.',
+  trocar: 'Abrir outro Caderno',
+  licoes: 'Lições',
+  anterior: '← Anterior',
+  proxima: 'Próxima →',
+  deTotal: 'de {total}',
+  atualizar: '🔄 Atualizar prévia',
+  gerando: 'Gerando a prévia…',
+  atualizada: 'Prévia atualizada em {v} s.',
+  soSobDemanda: 'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".',
+  falhou: 'Não foi possível gerar a prévia. As alterações e o download continuam disponíveis.',
+  selecionarTodos: 'Selecionar todos',
+  entendi: 'Entendi',
+  revisar: 'Revisar',
+  escolhaItem: 'Escolha pelo menos um item.',
+  apagarPaginaMensagem: 'Estes itens saem da lição:',
+  apagar: 'Apagar',
+  subir: 'Mover a Lição {n} para cima',
+  descer: 'Mover a Lição {n} para baixo',
+  apagarLicao: 'Apagar lição',
+  apagarLicaoRotulo: 'Apagar lição · Lição {n}',
+  apagarLicaoTitulo: 'Apagar a Lição {n}?',
+  apagarLicaoMensagem: 'A lição sai do Caderno com todos os itens dela.',
+  revisarEm: 'Revisar em',
+  estudar: 'Estudar esta lição',
+  modoRevisao: 'Modo de revisão',
+  intervalo: 'Intervalo fixo',
+  dias: 'Dias entre as revisões',
+  alteracoes: 'Alterações ({n})',
+  nenhuma: 'Nenhuma alteração ainda.',
+  pendentes: 'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.',
+  baixadas: 'As alterações estão no último Caderno baixado.',
+  desfazer: '↶ Desfazer a última alteração',
+  desfeita: 'Alteração desfeita.',
+  sairTitulo: 'Sair sem baixar o Caderno alterado?',
+  sairMensagem:
+    'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.',
+});
+
+export const uiLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
+export const fill = (text, values) =>
+  Object.entries(values).reduce(
+    (result, [name, value]) => result.replace(`{${name}}`, value),
+    text
+  );

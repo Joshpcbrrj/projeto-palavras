@@ -9,9 +9,17 @@
  * As alterações ficam em memória, nada é salvo no site.
  */
 
-import { REVIEW_MODES, TYPES } from '../config.js';
+import { NOTEBOOK_TYPE_CATALOG, REVIEW_MODES, TYPES } from '../config.js';
 import { textParagraphs } from '../text/extract.js';
-import { MAX_HISTORY, canUndo, pushHistory, startHistory, undoHistory } from './notebook-manage.js';
+import {
+  ITEM_LEVELS,
+  MAX_HISTORY,
+  canUndo,
+  pushHistory,
+  startHistory,
+  undoHistory,
+} from './notebook-manage.js';
+import { notebookType } from './notebook-types.js';
 import { newNotebookVersion } from './lesson-review.js';
 
 /** Descrições das alterações (os marcadores recebem os valores). */
@@ -37,6 +45,36 @@ export function describeChange(key, values = {}) {
   return CHANGE_TEXTS[key].replace(/\{(\w+)\}/g, (marker, name) =>
     name in values ? String(values[name]) : marker
   );
+}
+
+/**
+ * Chave da descrição de um nível marcado em itens da página ("Entendi" ou "Revisar", um item ou
+ * vários).
+ * @param {string} level `ITEM_LEVELS`
+ * @param {number} count quantos itens
+ */
+export function levelChangeKey(level, count) {
+  const understood = level === ITEM_LEVELS.UNDERSTOOD;
+  return `${understood ? 'entendi' : 'revisar'}${count === 1 ? 'Um' : 'Varios'}`;
+}
+
+/**
+ * Descrição do "Editar Caderno" (E12): "renomeado" quando só o título mudou, senão "editado",
+ * com o título e o tipo. Sem mudança (ou sem edição), null.
+ * @param {object} current o Caderno antes do diálogo
+ * @param {object|null} edited o Caderno salvo no diálogo
+ * @returns {string|null}
+ */
+export function notebookEditChange(current, edited) {
+  if (!edited || JSON.stringify(edited) === JSON.stringify(current)) return null;
+  const onlyTitle =
+    JSON.stringify({ ...edited, titulo: current.titulo }) === JSON.stringify(current);
+  return onlyTitle
+    ? describeChange('renomear', { titulo: edited.titulo })
+    : describeChange('editarCaderno', {
+        titulo: edited.titulo,
+        tipo: NOTEBOOK_TYPE_CATALOG[notebookType(edited)].nome,
+      });
 }
 
 /**
