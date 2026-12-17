@@ -19,9 +19,14 @@ vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
 }));
 
 const downloadedFiles = vi.hoisted(() => []);
+// Erro a lançar no próximo download (para o aviso de falha), ou null.
+const downloadError = vi.hoisted(() => ({ value: null }));
 vi.mock('../js/core/dom.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  downloadFile: (blob, name) => downloadedFiles.push({ blob, nome: name }),
+  downloadFile: (blob, name) => {
+    if (downloadError.value) throw downloadError.value;
+    downloadedFiles.push({ blob, nome: name });
+  },
 }));
 
 const { ReviewScreen, NOTEBOOK_REMINDER, VERSION_3_FILES_NOTICE, _clearOpenMaterials } =
@@ -33,6 +38,7 @@ const { readNotebookMarker } = await import('../js/study/notebook-copy.js');
 const { generateNotebookEpub } = await import('../js/epub/notebook.js');
 const { createPackage } = await import('../js/pdf/format.js');
 const { toast } = await import('../js/ui/toast.js');
+const { NOTEBOOK_DOWNLOAD_ERROR } = await import('../js/services/notebook-files.js');
 const { showNewVersion } = await import('../js/ui/notebookActions.js');
 const { translate } = await import('../js/services/i18n.js');
 const { fullEpubCopy } = await import('./helpers/notebook-copy.js');
@@ -75,6 +81,7 @@ const panelButtons = () =>
 beforeEach(() => {
   _clearOpenMaterials();
   downloadedFiles.length = 0;
+  downloadError.value = null;
   for (const type of ['info', 'sucesso', 'erro', 'aviso']) {
     vi.spyOn(toast, type).mockImplementation(() => {});
   }
@@ -228,6 +235,20 @@ describe('com Caderno', () => {
     expect(readNotebookMarker(new TextDecoder().decode(epub['OEBPS/content.opf'])).modo).toBe(
       'leve'
     );
+  });
+
+  test('Caderno completo: a falha ao baixar o JSON e o Caderno leve vira aviso, e o botão volta', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    choose('#epubInput', [await epubFile(v2, 'completo.epub', true)]);
+    await openedCount();
+    const button = root.querySelector('[data-download-separate]');
+
+    // O serviço troca o erro do navegador pela mensagem do download do Caderno.
+    downloadError.value = new Error('Sem espaço no disco.');
+    button.click();
+    await vi.waitFor(() => expect(toast.erro).toHaveBeenCalledWith(NOTEBOOK_DOWNLOAD_ERROR));
+    expect(button.disabled).toBe(false);
+    expect(downloadedFiles).toHaveLength(0);
   });
 
   test('JSON e Caderno do mesmo id com versões diferentes: avisa qual é o mais recente', async () => {

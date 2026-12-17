@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.42.2';
+const VERSION = 'v3.42.3';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -104,8 +104,18 @@ const APP_FILES = [
   './js/screens/SupportScreen.js',
   './js/screens/ManagePdfScreen.js',
   './js/screens/ManageNotebookScreen.js',
+  './js/screens/manage/texts.js',
+  './js/screens/manage/upload.js',
+  './js/screens/manage/workspace.js',
+  './js/screens/manage/preview.js',
+  './js/screens/manage/actions.js',
   './js/screens/ManageEpubScreen.js',
   './js/screens/ReviewScreen.js',
+  './js/screens/review/texts.js',
+  './js/screens/review/state.js',
+  './js/screens/review/materials.js',
+  './js/screens/review/files.js',
+  './js/screens/review/actions.js',
   './js/screens/StudyScreen.js',
   './js/screens/study/source.js',
   './js/screens/study/settings.js',
@@ -169,7 +179,13 @@ const APP_FILES = [
   './js/text/language.js',
   './js/text/subtitles.js',
   './js/ui/notebookActions.js',
+  './js/ui/notebookActions/common.js',
+  './js/ui/notebookActions/append.js',
+  './js/ui/notebookActions/lessonList.js',
+  './js/ui/notebookActions/newVersion.js',
   './js/ui/openNotebooks.js',
+  './js/ui/openNotebooks/card.js',
+  './js/ui/openNotebooks/actions.js',
   './js/ui/writtenLesson.js',
   './js/ui/homeActions.js',
   './js/ui/chooseNotebook.js',

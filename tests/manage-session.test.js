@@ -3,12 +3,14 @@
  * baixado, a versão do download e as páginas do PDF gerado.
  */
 import { describe, expect, test } from 'vitest';
-import { REVIEW_MODES, TYPES } from '../js/config.js';
+import { NOTEBOOK_TYPE_CATALOG, REVIEW_MODES, TYPES } from '../js/config.js';
+import { notebookType } from '../js/study/notebook-types.js';
 import {
   createNotebookFromMaterial,
   appendLessonFromMaterial,
 } from '../js/study/notebook-material.js';
 import {
+  ITEM_LEVELS,
   MAX_HISTORY,
   moveLesson,
   removeLesson,
@@ -22,12 +24,14 @@ import {
   currentNotebook,
   describeChange,
   hasPendingChanges,
+  levelChangeKey,
   lessonItems,
   lessonStartPage,
   locatePage,
   locateSection,
   sectionStarts,
   markSaved,
+  notebookEditChange,
   startManage,
   undoChange,
   versionForDownload,
@@ -104,6 +108,31 @@ describe('descrições das alterações', () => {
     expect(translate(describeChange('renomear', { titulo: 'Inglês' }), 'en-US')).toBe(
       'Notebook renamed: Inglês'
     );
+  });
+});
+
+describe('descrições do Gerenciar (Prompt 2, Q4)', () => {
+  test('a chave do nível muda com "Entendi" ou "Revisar" e com um item ou vários', () => {
+    expect(levelChangeKey(ITEM_LEVELS.UNDERSTOOD, 1)).toBe('entendiUm');
+    expect(levelChangeKey(ITEM_LEVELS.UNDERSTOOD, 3)).toBe('entendiVarios');
+    expect(levelChangeKey(ITEM_LEVELS.REVIEW, 1)).toBe('revisarUm');
+    expect(levelChangeKey(ITEM_LEVELS.REVIEW, 2)).toBe('revisarVarios');
+  });
+
+  test('o "Editar Caderno" sem mudança não gera alteração', () => {
+    const current = notebook();
+    expect(notebookEditChange(current, null)).toBeNull();
+    expect(notebookEditChange(current, { ...current })).toBeNull();
+  });
+
+  test('só o título mudou: "renomeado"; outra mudança: "editado", com o tipo', () => {
+    const current = notebook();
+    expect(notebookEditChange(current, { ...current, titulo: 'Casa' })).toBe(
+      'Caderno renomeado: Casa'
+    );
+    const edited = { ...current, titulo: 'Casa', criador: 'Ana' };
+    const type = NOTEBOOK_TYPE_CATALOG[notebookType(edited)].nome;
+    expect(notebookEditChange(current, edited)).toBe(`Caderno editado: Casa · tipo ${type}`);
   });
 });
 
