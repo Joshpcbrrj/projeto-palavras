@@ -164,6 +164,15 @@
   text-decoration: none;
 }
 
+button.menu__review {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .menu__review:hover {
   text-decoration: underline;
 }
@@ -494,14 +503,14 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  margin: 0.75rem 0 0;
+  margin: 0.75rem 0;
   padding: 0;
   list-style: none;
 }
 
 .choice-list__item {
+  display: block;
   width: 100%;
-  justify-content: flex-start;
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;

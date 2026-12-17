@@ -279,7 +279,11 @@ export class MenuScreen {
       'button[data-home-action="edit"], button[data-lesson-action]'
     )) {
       const action = button.dataset.homeAction || button.dataset.lessonAction;
-      button.addEventListener('click', () => chooseAndRun(action, this.choiceDeps));
+      button.addEventListener('click', () => {
+        // No WebKit, clicar não dá foco ao botão que abriu o diálogo.
+        button.focus();
+        chooseAndRun(action, this.choiceDeps);
+      });
     }
 
     for (const button of root.querySelectorAll('[data-open-file]')) {
@@ -297,6 +301,7 @@ export class MenuScreen {
 
     for (const shortcut of root.querySelectorAll('button[data-shortcut]')) {
       shortcut.addEventListener('click', () => {
+        shortcut.focus();
         const tipo = shortcut.dataset.shortcut;
         shortcutAction(tipo, this.choiceDeps, () => this.createNotebook({ tipo }));
       });
