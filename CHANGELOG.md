@@ -5,6 +5,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.42.3] - 2026-12-17
+
+### Alterado
+
+- O Gerenciar Caderno, a tela Revisar, o card "Cadernos abertos" e as ações do Caderno foram divididos por responsabilidade (Decisão 68, Prompt 2, parte 2/2): o envio, a área de trabalho, a prévia e as ações do Gerenciar ficam em `js/screens/manage/`; a lista, as áreas de arquivos e as ações da tela Revisar, em `js/screens/review/`, com os arquivos abertos num módulo de estado próprio; o desenho do card e as ações dos Cadernos abertos, em `js/ui/openNotebooks/`; e o "Incrementar ao Caderno", a lista de lições e a versão nova, em `js/ui/notebookActions/`. As descrições do "Editar Caderno" e dos níveis passam para `js/study/manage-session.js`, com testes próprios. Nada muda na tela, nos arquivos gerados nem nos fluxos; o app instalado guarda os arquivos novos no cache.
+
+### Documentação
+
+- `docs/ARQUITETURA.md`, seção "Telas": as pastas da parte 2/2, o estado da visita fora das classes (`review/state.js` e o objeto `visit` de `openNotebooks.js`) e as partes de `js/ui/`.
+
 ## [3.42.2] - 2026-12-17
 
 ### Alterado

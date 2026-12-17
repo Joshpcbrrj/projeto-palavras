@@ -37,7 +37,7 @@ export const BROKEN_COPY_BADGE = 'Cópia do JSON quebrada';
 export const FULL_OPENED_NOTICE = 'Você abriu um Caderno completo.';
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
-const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
+export const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
 
 /** Opções da lista de lições de um Caderno aberto: "Editar" e "Revisar" em cada lição. */
 const listOptions = (index) => ({ editar: { caderno: index }, revisar: { caderno: index } });

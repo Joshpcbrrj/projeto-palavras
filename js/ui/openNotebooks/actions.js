@@ -6,7 +6,6 @@
  * `visit.moments`).
  */
 
-import { DEFAULT_UI_LANGUAGE } from '../../config.js';
 import { html } from '../../core/dom.js';
 import { navigate } from '../../core/nav.js';
 import { NOTEBOOK_FILES, notebookEntry } from '../../pdf/importer.js';
@@ -44,9 +43,9 @@ import { openEditNotebook } from '../editNotebook.js';
 import { openNewLesson } from '../writtenLesson.js';
 import { confirmDialog } from '../dialog.js';
 import { toast } from '../toast.js';
+import { currentLanguage } from './card.js';
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
-const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
 
 /** Formato do arquivo do Caderno pelo nome (para oferecer o leve no mesmo formato). */
 const fileFormat = (name) => (/\.epub$/i.test(name) ? NOTEBOOK_FORMATS.EPUB : NOTEBOOK_FORMATS.PDF);
