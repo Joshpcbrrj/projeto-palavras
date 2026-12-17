@@ -85,7 +85,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para
 - [x] [E03 — Tipos de Caderno e de lição (2/2): escolher o tipo, os campos e as etiquetas nas telas](feitos/E03-tipos-de-caderno-e-de-licao-2-2-telas.md)
 - [x] [E11 — Criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita](feitos/E11-criar-caderno-na-tela-inicial.md) (Decisão 71)
 - [x] [E12 — "Editar Caderno": tipo restrito, "Tornar Misto" e "Desfazer"](feitos/E12-editar-caderno-tipo-restrito-e-misto.md) (Decisão 73)
-- [ ] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
+- [x] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](feitos/E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
 - [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67)
 - [ ] [E07 — Telas em JS divididas por responsabilidade](E07-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
 - [ ] [E14 — Calendário de revisões: o que revisar hoje e nos próximos dias](E14-calendario-de-revisoes.md) (Decisão 74b)
