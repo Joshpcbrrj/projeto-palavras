@@ -86,7 +86,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O 66 pode subir para
 - [x] [E11 — Criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita](feitos/E11-criar-caderno-na-tela-inicial.md) (Decisão 71)
 - [x] [E12 — "Editar Caderno": tipo restrito, "Tornar Misto" e "Desfazer"](feitos/E12-editar-caderno-tipo-restrito-e-misto.md) (Decisão 73)
 - [x] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](feitos/E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
-- [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67)
+- [ ] [E06 — CSS dividido por área](E06-css-dividido-por-area.md) (Decisão 67, após o merge do ciclo 05 da E13)
 - [ ] [E07 — Telas em JS divididas por responsabilidade](E07-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
 - [ ] [E14 — Calendário de revisões: o que revisar hoje e nos próximos dias](E14-calendario-de-revisoes.md) (Decisão 74b)
 - [ ] [E15 — Visualizador de arquivos: abrir, ver e usar o trecho](E15-visualizador-de-arquivos.md) (Decisão 74f; substitui os Prompts 32 e 33)
