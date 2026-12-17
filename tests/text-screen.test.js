@@ -108,6 +108,19 @@ describe('Texto: editor', () => {
 });
 
 describe('Texto: controles do leitor', () => {
+  test('"Testar voz" fala no idioma e na velocidade do leitor', () => {
+    const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);
+    openReader('First one. Second one.');
+    screen.velocidade = 1.2;
+
+    click('#readerVoiceTest');
+
+    expect(speak).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ idioma: 'en-US', velocidade: 1.2 })
+    );
+  });
+
   test('marca e desmarca a frase atual para o PDF', () => {
     openReader('First one. Second one. Third one.');
     click('#btnSentenceNext');
