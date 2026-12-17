@@ -812,6 +812,7 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     mount({}, { entry, fullWithoutJson: false, onSaved });
     expect(screen.notebook).toBe(book);
     expect(text('#manageInfo')).toContain('Caderno já aberto');
+    expect(text('#manageUpload')).toBe('');
     expect($('[data-pending]').dataset.pending).toBe('sim');
     expect(onSaved).not.toHaveBeenCalled();
     const file = await downloadJson(1);

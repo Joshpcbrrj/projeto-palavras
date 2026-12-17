@@ -206,8 +206,10 @@ export class ManageNotebookScreen {
       </section>`
     );
     this.bind();
-    if (this.selection.entry)
+    if (this.selection.entry) {
       this.startSession(this.selection.entry, this.selection.fullWithoutJson);
+      this.renderUpload();
+    }
   }
 
   unmount() {
