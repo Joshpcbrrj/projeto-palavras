@@ -102,13 +102,7 @@ export class ReviewScreen {
   build(root) {
     this.root = root;
     this.onLanguageChange = () => updateNotebooksLanguage(this.root);
-    this.beforeLeave = (event) => {
-      if (!hasPendingReviewDownload()) return;
-      event.preventDefault();
-      event.returnValue = '';
-    };
     document.addEventListener('idioma-interface-alterado', this.onLanguageChange);
-    window.addEventListener('beforeunload', this.beforeLeave);
     this.draw();
     const area = routeQuery().get('area');
     if (!this.groups) {
@@ -150,7 +144,6 @@ export class ReviewScreen {
 
   unmount() {
     document.removeEventListener('idioma-interface-alterado', this.onLanguageChange);
-    window.removeEventListener('beforeunload', this.beforeLeave);
   }
 
   /**

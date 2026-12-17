@@ -629,3 +629,14 @@ test('JSON anterior não quita uma edição posterior', async () => {
   await Promise.resolve();
   expect(hasPendingReviewDownload()).toBe(true);
 });
+
+test('a pendência continua protegida ao desmontar Revisar', async () => {
+  await openNotebook();
+  studyWithMarks(mountStudy(startReview(1)), []);
+  await finish('lembrei');
+  const { unmountScreens } = await import('./helpers/screens.js');
+  unmountScreens();
+  const unload = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(unload);
+  expect(unload.defaultPrevented).toBe(true);
+});

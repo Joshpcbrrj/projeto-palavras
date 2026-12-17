@@ -87,6 +87,13 @@ export const openNotebookEntries = () => state.notebooks;
 /** Há um Caderno revisado no app e ainda não baixado (Prompt 22). */
 export const hasPendingReviewDownload = () => state.notebooks.some((c) => c.pendingDownload);
 
+// Os Cadernos pertencem à visita, inclusive depois de sair de Revisar.
+window.addEventListener('beforeunload', (event) => {
+  if (!hasPendingReviewDownload()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+
 /** Opções da lista de lições de um Caderno aberto: "Editar" e "Revisar" em cada lição. */
 const listOptions = (index) => ({ editar: { caderno: index }, revisar: { caderno: index } });
 
