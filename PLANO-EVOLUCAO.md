@@ -11,7 +11,7 @@ Valem para todas as etapas (E01 em diante) e para os prompts antigos conferidos 
 1. **O Caderno é a estrutura central.** Tudo o que a pessoa estuda ou guarda vive num Caderno, e cada Caderno é um arquivo próprio. A biblioteca é um ZIP de Cadernos, não um arquivo maior (Decisões 44 e 58).
 2. **O JSON é a fonte; o PDF e o EPUB saem dele e andam juntos.** Tudo o que entra no modelo aparece nos dois formatos no mesmo PR, a partir da mesma montagem (`caderno-conteudo.js`) (Decisões 1, 4 e 11).
 3. **Os tipos ativam recursos; não criam apps paralelos.** Toda lição tem o mesmo esqueleto e um corpo que as telas de estudo já sabem ler. O tipo do Caderno e o da lição mudam os campos, os valores iniciais e a apresentação, nunca o fluxo de estudo (Decisões 50 e 55).
-4. **Estudar é uma escolha.** O modo de revisão é do Caderno, e "Estudar esta lição" é de cada lição. Um Caderno de recordação não tem fila, jardim nem cobrança. A única escada continua sendo `ETAPAS_REVISAO` (Decisões 50 e 53).
+4. **Estudar é uma escolha.** Até a E17 vale a Decisão 53. Na E17 o Caderno define só o padrão inicial. “Estudar esta lição” controla a pausa independentemente do modo individual (Decisão 79). Só lições ativas em modo de revisão entram na fila e no jardim, inclusive em Caderno com padrão nenhum. A única escada é `REVIEW_STEPS`.
 5. **Nada fica guardado no site.** O conteúdo e o progresso só existem nos arquivos da pessoa. Depois de instalado, o app funciona sem rede, com os limites escritos, a partir do Prompt 54 (Decisões 33-A2, 54 e 61b).
 6. **A pessoa traz o conteúdo.** Imagens só do aparelho; o app não busca letras, discografias, capas nem textos na internet (Decisões 37, 38, 56 e 61b).
 7. **O formato muda com cuidado.** Até o Prompt 46, o Caderno v1 só ganha campos opcionais, e a ausência de cada um reproduz o comportamento de hoje. O 46 fecha o formato (v2) e converte a v1. Depois dele, cada mudança traz a migração da versão anterior (Decisões 13, 51 e 33-A3).
@@ -160,17 +160,17 @@ A base não muda: PWA estático, ES modules sem etapa de build, lógica pura for
 
 - **Mudanças só da v2** (proposta para o 46): `dataRevisao` e `etapaRevisao` aceitam `null` numa lição que nunca foi marcada para estudar; um Caderno pode ter zero lições quando tem notas (Decisão 65b; a v1 exige pelo menos uma lição, então as etapas E01 a E04 continuam com essa regra).
 - **Várias traduções por linha:** na v1, o pacote ganha um campo opcional com as traduções além da primeira (`traducoesAdicionais: [{ idioma, linhas }]`); na v2, as duas se juntam numa lista só (`translations`).
-- **Campos desconhecidos depois do 46** (para o Prompt 65 decidir): hoje, um app mais antigo descarta em silêncio o campo que não conhece, e o arquivo baixado de novo perde o dado. Proposta: o Caderno v2 leva um número de revisão do formato, e o app recusa, com o aviso "Atualize o app", um arquivo com revisão maior que a dele, em vez de descartar.
+- **Compatibilidade (Decisão 79).** Quando uma operação incompatível puder descartar dados, bloqueá-la e orientar a atualização do app. Definir no 65 como detectar incompatibilidade e testar com arquivos de referência.
 
 ### Compatibilidade (Decisão 51)
 
-- Até o 46: só campos opcionais, sem migração e sem leitura de outra versão (regra do `CLAUDE.md`). Um app 3.x antigo, ainda no cache de alguém, abre o arquivo novo e descarta os campos novos: é o mesmo risco de qualquer campo opcional e se resolve pela atualização do `sw.js`.
-- No 46: o Caderno v1 é convertido para a v2 por função pura do registro de migrações do Prompt 65, com arquivos de referência. A conversão preenche `tipo: idiomas`, `revisao: escada`, `estudar: true` em todas as lições (Decisões 51 e 53), `notasAtivas` e os nomes novos, e converte também os pacotes v3 **dentro** das lições, mesmo que os pacotes avulsos não sejam migrados.
+- Até o 46: só campos opcionais, sem migração e sem leitura de outra versão (regra do `CLAUDE.md`). Considerar em cada etapa o risco de perda em versões antigas ainda no cache. Testar a atualização do service worker e a recusa segura.
+- No 46: o Caderno v1 é convertido para a v2 por função pura do registro de migrações do Prompt 65, com arquivos de referência. Validar entrada e saída. A conversão preserva tipo, revisão, notas e escolhas de estudo explícitas, inclusive `estudar: false`. Aplica os padrões históricos apenas a campos ausentes, usa os nomes novos e converte também os pacotes v3 **dentro** das lições, mesmo que os pacotes avulsos não sejam migrados.
 - Os PDFs, EPUBs e JSONs de progresso avulsos da versão 3 não são convertidos (Decisão 5).
 
 ### Imagens e mídias (Decisões 61b e 49d)
 
-Só a imagem da capa, como hoje: data URL do aparelho, até 2 MB. Imagens nas lições e nas notas e mídias dentro do Caderno ficam no horizonte, sem campo reservado. Quando um ciclo 05 abrir o tema, as duas opções a comparar são data URL dentro do JSON (com limite) ou um pacote ZIP com a pasta de mídias; as duas sem URL externa. É também quando se reavalia o limite de 20 MB do JSON, mantido no ciclo 05 da E02.
+A capa continua com imagem local de até 2 MB. Na E19, incorporar a imagem reduzida ao Destaque, sem URL externa. Medir o tamanho por destaque e por Caderno (limite atual do JSON de 20 MB) e conferir posição na tela, no PDF e no EPUB, incluindo layouts fluidos, antes de implementar. O contrato não abrange outras mídias ou imagens nas notas gerais.
 
 ## Direção visual
 
