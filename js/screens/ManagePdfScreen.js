@@ -13,6 +13,7 @@ import { isEpubFile } from '../epub/importer.js';
 import { generateNotebookPdf } from '../pdf/notebook.js';
 import { lessonStartPage, locatePage } from '../study/manage-session.js';
 import { createPdfViewer } from '../ui/pdfViewer.js';
+import { anchorManageControls } from '../ui/manageFocus.js';
 import { toast } from '../ui/toast.js';
 import {
   AUTO_PREVIEW_LIMIT,
@@ -51,7 +52,7 @@ export const MANAGE_PDF_TEXTS = Object.freeze({
 
 export class ManagePdfScreen extends ManageNotebookScreen {
   /**
-   * @param {object} [params] parâmetros da rota (não usados)
+   * @param {object} [params] parâmetros da rota e Caderno escolhido na visita
    * @param {object} [deps] dependências injetáveis para testes
    */
   constructor(params = {}, deps = {}) {
@@ -98,6 +99,7 @@ export class ManagePdfScreen extends ManageNotebookScreen {
   }
 
   mountViewer() {
+    this.anchor = anchorManageControls(this.root);
     this.viewer = createPdfViewer(
       $('#manageCanvas', this.root),
       this.deps.loadPdfJs ? { loadPdfJs: this.deps.loadPdfJs } : {}
@@ -105,6 +107,7 @@ export class ManagePdfScreen extends ManageNotebookScreen {
   }
 
   destroyViewer() {
+    this.anchor?.disconnect();
     this.viewer?.destroy().catch(() => {});
   }
 

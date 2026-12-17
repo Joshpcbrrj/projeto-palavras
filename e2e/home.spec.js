@@ -1,3 +1,4 @@
+import { CDN } from '../js/config.js';
 import { download, open, expect, test, checkAccessibility } from './support.js';
 
 /**
@@ -248,4 +249,33 @@ test('entre arquivos de mesmo título, só o Caderno escolhido vai ao Gerenciar'
   await page.locator('dialog [data-manage-notebook]').click();
   const result = await saveNotebook(page, page.locator('#manageWorkspace'));
   expect(JSON.parse(result.bytes.toString()).id).toBe(files[1].id);
+});
+
+test('a prévia PDF lenta mantém Salvar meu Caderno no lugar em 320 px', async ({ page }) => {
+  await open(page);
+  const card = await createMusicNotebook(page);
+  const json = await saveNotebook(page, card);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('./#/');
+  const gate = Promise.withResolvers();
+  await page.route(CDN.jsPDF, async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  await page.locator('[data-home-action="edit"]').click();
+  await page.locator('[data-choice="0"]').click();
+  await page.locator('dialog [data-manage-notebook]').click();
+  const save = page.locator('#manageWorkspace [data-download="json"]');
+  await save.scrollIntoViewIfNeeded();
+  const top = await save.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return el.getBoundingClientRect().top;
+  });
+  gate.resolve();
+  await expect(page.locator('#manageCanvas[width]')).toBeAttached();
+  await expect
+    .poll(async () => Math.abs((await save.evaluate((el) => el.getBoundingClientRect().top)) - top))
+    .toBeLessThanOrEqual(1);
+  const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
+  expect(JSON.parse(saved.bytes.toString()).id).toBe(JSON.parse(json.bytes.toString()).id);
 });

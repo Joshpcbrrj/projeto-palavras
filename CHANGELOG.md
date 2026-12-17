@@ -15,6 +15,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Corrigido
 
 - Reabrir o mesmo Caderno preserva edições pendentes. Um download anterior não retira o aviso de uma edição posterior. A proteção ao fechar a página continua fora da tela Revisar.
+- No celular, a prévia PDF do Gerenciar pode terminar de carregar sem deslocar o botão “Salvar meu Caderno” durante o toque.
 - Sair do Gerenciar enquanto a página do PDF ainda está sendo desenhada não exibe falha da prévia descartada.
 - O foco volta à ação da tela inicial ao cancelar a escolha no WebKit.
 

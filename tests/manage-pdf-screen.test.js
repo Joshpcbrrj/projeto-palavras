@@ -934,3 +934,47 @@ test('sair do Gerenciar durante o desenho não mostra erro de uma prévia descar
   expect(console.error).not.toHaveBeenCalledWith(error);
   expect(mocks.toast.erro).not.toHaveBeenCalledWith(T.falhou);
 });
+
+test('a prévia lenta compensa apenas o deslocamento acima da janela e deixa de observar ao sair', async () => {
+  const disconnect = vi.fn();
+  const observe = vi.fn();
+  const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+  let resize;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback) {
+        resize = callback;
+      }
+      observe = observe;
+      disconnect = disconnect;
+    }
+  );
+  try {
+    mount();
+    await openNotebook();
+    expect(observe).toHaveBeenCalledWith($('.manage__viewer'));
+    const controls = $('.manage__side');
+    const position = vi.spyOn(controls, 'getBoundingClientRect');
+    const viewer = vi.spyOn($('.manage__viewer'), 'getBoundingClientRect');
+    viewer.mockReturnValue({ top: 0 });
+    position.mockReturnValue({ top: 400 });
+    resize();
+    expect(scroll).not.toHaveBeenCalled();
+    viewer.mockReturnValue({ top: -1200 });
+    position.mockReturnValue({ top: -388 });
+    resize();
+    expect(scroll).toHaveBeenCalledWith({ top: 412, behavior: 'instant' });
+    position.mockReturnValue({ top: -388 });
+    resize();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    viewer.mockReturnValue({ top: 0 });
+    position.mockReturnValue({ top: 700 });
+    resize();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    screen.unmount();
+    expect(disconnect).toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

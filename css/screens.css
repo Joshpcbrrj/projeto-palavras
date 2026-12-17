@@ -1897,6 +1897,11 @@ button.menu__review {
   .manage {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* O visualizador PDF compensa o crescimento da prévia em coluna única. */
+  .manage--anchored {
+    overflow-anchor: none;
+  }
 }
 
 .manage__side {

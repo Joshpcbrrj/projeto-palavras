@@ -29,3 +29,32 @@ export function focusTarget(element, root) {
     lesson: element.closest('[data-lesson]')?.dataset.lesson ?? null,
   };
 }
+
+/**
+ * Na coluna única, a prévia pode crescer entre pressionar e soltar "Salvar".
+ * Compensar só a altura que mudou acima da janela. A diferença entre as posições
+ * das duas colunas exclui a rolagem da pessoa e a animação de entrada da tela.
+ */
+export function anchorManageControls(root) {
+  if (!globalThis.ResizeObserver) return;
+  const viewer = root.querySelector('.manage__viewer');
+  const controls = root.querySelector('.manage__side');
+  viewer.parentElement.classList.add('manage--anchored');
+  const distance = () => controls.getBoundingClientRect().top - viewer.getBoundingClientRect().top;
+  let previous = distance();
+  const observer = new ResizeObserver(() => {
+    const next = distance();
+    const delta = next - previous;
+    if (
+      previous > 0 &&
+      next > 0 &&
+      Math.abs(delta) >= 0.5 &&
+      controls.getBoundingClientRect().top <= delta
+    ) {
+      window.scrollBy({ top: delta, behavior: 'instant' });
+    }
+    previous = next;
+  });
+  observer.observe(viewer);
+  return observer;
+}
