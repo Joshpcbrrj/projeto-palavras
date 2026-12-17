@@ -1,0 +1,181 @@
+/* Gerenciar Caderno (PDF e EPUB).
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* Gerenciar Caderno (PDF), Prompt 25: o visualizador e, ao lado, as lições, as alterações e
+   o download. No celular, uma coluna. A página fica sempre branca, como no papel. */
+.manage {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .manage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* O visualizador PDF compensa o crescimento da prévia em coluna única. */
+  .manage--anchored {
+    overflow-anchor: none;
+  }
+}
+
+.manage__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.manage__mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.manage__pages {
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.manage__page-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.manage__page-field .input {
+  width: 5rem;
+}
+
+.manage__page {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-3);
+  padding: 0.5rem;
+}
+
+.manage__pages[inert],
+.manage__caption[inert] {
+  visibility: hidden;
+}
+
+.manage__canvas {
+  aspect-ratio: 210 / 297;
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  box-shadow: var(--sombra-1);
+}
+
+.manage-items {
+  margin: 0.75rem 0 0;
+  border: 0;
+  padding: 0;
+}
+
+.manage-items__list {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.manage-items__list li {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.manage-items__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.manage-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manage-lesson {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  padding: 0.6rem 0.75rem;
+}
+
+.manage-lesson__title {
+  margin: 0 0 0.4rem;
+}
+
+.manage-lesson__actions,
+.manage-lesson__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.manage-lesson__study {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.manage-changes {
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+/* Gerenciar Caderno (EPUB), Prompt 26: o capítulo desenhado na página, branco como o papel nos
+   dois temas, com o estilo do próprio EPUB restrito a `.epub-page`. */
+.manage__page--epub {
+  max-height: 75vh;
+  overflow: auto;
+}
+
+.epub-page {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: var(--sombra-1);
+  padding: 1rem 5%;
+  font-family: serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.epub-page a[data-chapter] {
+  color: #1d4ed8;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.epub-page img {
+  max-width: 100%;
+  height: auto;
+}
+
+.epub-page .epub-page__section {
+  border-top: 2px dashed #6d28d9;
+  color: #6d28d9;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8em;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  margin: 1em 0 0.5em;
+  padding-top: 0.3em;
+  scroll-margin-top: 0.5rem;
+}
+
+.manage__chapter {
+  max-width: 16rem;
+}
+
+.manage__sections {
+  margin-bottom: 0.5rem;
+}

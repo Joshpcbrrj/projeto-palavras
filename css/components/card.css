@@ -1,0 +1,65 @@
+/* Componente: cartões.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Cartões */
+
+.card {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-2);
+  padding: 1.5rem;
+}
+
+.card--highlight {
+  border-color: var(--primaria);
+  box-shadow:
+    var(--sombra-2),
+    0 0 0 1px var(--primaria) inset;
+}
+
+.card--info {
+  background: var(--info-suave);
+  color: var(--info-texto);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.card--info .section__title {
+  color: inherit;
+}
+
+.card__note {
+  margin-top: 0.75rem;
+  color: var(--texto-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 1.1rem;
+    border-radius: var(--raio);
+  }
+}
+
+.section__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.section__header .section__title {
+  margin: 0;
+}

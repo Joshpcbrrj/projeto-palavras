@@ -10,7 +10,7 @@ Contexto: Projeto SkillHNotes. Decisões 37 (estilo: o material tem a cara de qu
 Tarefa: Personalizar o Caderno com cor, título da capa e motivo do estudo, sem perder a legibilidade.
 
 ## 1. Levantamento antes de editar
-- Ler a capa e o painel do Caderno no app, no PDF e no EPUB, os tokens de css/base.css, o tema escuro e o contrato dos formatos (Prompt 31). Propor os campos opcionais e a paleta. Apresentar o plano e aguardar aprovação.
+- Ler a capa e o painel do Caderno no app, no PDF e no EPUB, os tokens de css/settings/tokens.css, o tema escuro e o contrato dos formatos (Prompt 31). Propor os campos opcionais e a paleta. Apresentar o plano e aguardar aprovação.
 
 ## 2. Cor de destaque e título da capa
 - Uma paleta pequena (6 a 8 cores), cada uma conferida em contraste (WCAG AA) no tema claro e no escuro, no app, no PDF e no EPUB. Sem seletor de cor livre, para não gerar arquivos ilegíveis.

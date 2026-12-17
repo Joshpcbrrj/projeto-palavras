@@ -21,7 +21,7 @@ Tarefa: Mostrar estatísticas de estudo calculadas na hora a partir do Caderno, 
 - Cadernos sem histórico mostram só o que dá para calcular, com a nota "Revisões feitas antes da versão X não entram".
 
 ## 3. Onde aparece
-- App: seção "Estatísticas" no card do Caderno, recolhível, com tabela legível por leitor de tela. Gráfico, se houver, em SVG com texto equivalente e tokens de css/base.css.
+- App: seção "Estatísticas" no card do Caderno, recolhível, com tabela legível por leitor de tela. Gráfico, se houver, em SVG com texto equivalente e tokens de css/settings/tokens.css.
 - PDF e EPUB: os mesmos números no painel, com a data de cálculo ("Situação em"). Montagem única para os dois formatos.
 
 ## 4. Textos, documentação e testes

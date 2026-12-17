@@ -1,0 +1,38 @@
+/* Utilitários de texto e separador.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* --------------------------------------------------------------------------
+   Utilitários
+   -------------------------------------------------------------------------- */
+
+.text-soft {
+  color: var(--texto-2);
+}
+
+.text-small {
+  font-size: 0.875rem;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.separator {
+  height: 1px;
+  background: var(--borda);
+  margin: 1.25rem 0;
+}
+
+@media (max-width: 560px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .brand__slogan {
+    display: none;
+  }
+
+  .brand__name {
+    font-size: 1.1rem;
+  }
+}

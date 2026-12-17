@@ -1,0 +1,54 @@
+/* Estrutura comum das telas: cabeçalho e grade de duas colunas.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: surgir 220ms ease-out;
+}
+
+.screen__header {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.screen__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--primaria-suave);
+  font-size: 1.6rem;
+}
+
+.screen__title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.screen__subtitle {
+  color: var(--texto-2);
+  margin-top: 0.15rem;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.grid-2--compact {
+  gap: 0 1rem;
+}
+
+@media (max-width: 760px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

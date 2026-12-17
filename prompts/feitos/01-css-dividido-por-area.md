@@ -1,6 +1,6 @@
 # PROMPT 1 — CSS dividido por área
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Segue o padrão das etapas E de prompts/README.md. Antes de cada parte, apresentar um único quadro de decisões (Decisão 79). Para cada questão, indicar estado, evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar respostas e observações do dono. Só reabrir confirmações diante de conflito ou evidência nova, explicando a divergência. Indicar quando retomar as adiadas e perguntar só pelas abertas que bloqueiam.

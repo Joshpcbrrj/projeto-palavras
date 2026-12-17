@@ -1,0 +1,265 @@
+/* Revisar arquivo: área de envio, cartões dos arquivos e Cadernos abertos e o calendário de estudo.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Revisar arquivo */
+
+.file-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 1.25rem;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--borda-forte);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--transicao),
+    background var(--transicao);
+}
+
+.file-area:hover,
+.file-area--active {
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+}
+
+.file-area__icon {
+  font-size: 2.2rem;
+}
+
+.file-area__title {
+  font-weight: 700;
+}
+
+.file-area__help {
+  font-size: 0.88rem;
+  color: var(--texto-3);
+}
+
+.materials {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.material {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem 0.9rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.material__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--primaria-suave);
+  font-size: 1.35rem;
+}
+
+.material__title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.material__meta {
+  font-size: 0.85rem;
+  color: var(--texto-3);
+  overflow-wrap: anywhere;
+}
+
+.material__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+
+.material__badges:empty {
+  display: none;
+}
+
+.material__panel {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: calc(var(--raio) - 4px);
+  background: var(--superficie-3);
+}
+
+.material__item {
+  white-space: nowrap;
+}
+
+.material__reviews {
+  font-size: 0.9rem;
+  color: var(--texto);
+}
+
+/* Calendário de estudo do Caderno aberto (P9c): 7 colunas que cabem no celular. */
+.study-calendar {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--borda);
+}
+
+.study-calendar__title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.study-calendar__note {
+  margin: 0.15rem 0;
+  font-size: 0.78rem;
+  color: var(--texto-2);
+}
+
+.study-calendar__grid {
+  width: 100%;
+  max-width: 20rem;
+  margin: 0.35rem 0;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed;
+}
+
+.study-calendar__grid th {
+  overflow: hidden;
+  padding: 0;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--texto-3);
+  text-align: center;
+}
+
+.study-calendar__month {
+  width: 2.9rem;
+  padding: 0 0.3rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--texto-2);
+  text-align: right;
+  vertical-align: middle;
+}
+
+.study-calendar__day {
+  position: relative;
+  height: 2.1rem;
+  padding: 2px 3px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 6px;
+  background: var(--superficie);
+  font-size: 0.66rem;
+  line-height: 1;
+  color: var(--texto-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.study-calendar__day--studied {
+  border-color: var(--primaria);
+  background: var(--primaria);
+  color: var(--texto-sobre-cor);
+}
+
+.study-calendar__day--today {
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--texto);
+}
+
+.study-calendar__day--future {
+  border-style: dashed;
+  background: transparent;
+  color: var(--texto-3);
+}
+
+.study-calendar__mark {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* No celular, o ícone decorativo do Caderno sai para o calendário usar a largura toda. */
+@media (max-width: 560px) {
+  .material--notebook {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .material--notebook .material__icon {
+    display: none;
+  }
+
+  .study-calendar__day {
+    height: 1.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .study-calendar__grid {
+    border-spacing: 2px;
+  }
+
+  .study-calendar__grid th {
+    font-size: 0.58rem;
+  }
+
+  .study-calendar__month {
+    width: 2.3rem;
+  }
+}
+
+.material__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.material__preview {
+  grid-column: 1 / -1;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+}
+
+.material__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.material__items {
+  columns: 3 180px;
+  column-gap: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+@media (max-width: 760px) {
+  .material {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .material__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

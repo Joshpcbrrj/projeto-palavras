@@ -1,0 +1,163 @@
+/* Componente: botões.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Botões */
+
+.btn {
+  --btn-fundo: var(--superficie-3);
+  --btn-texto: var(--texto);
+  --btn-fundo-hover: var(--borda);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--btn-fundo);
+  color: var(--btn-texto);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background var(--transicao),
+    transform var(--transicao),
+    box-shadow var(--transicao),
+    border-color var(--transicao);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--btn-fundo-hover);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  --btn-fundo: var(--primaria);
+  --btn-fundo-hover: var(--primaria-hover);
+  --btn-texto: var(--texto-sobre-cor);
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.28);
+}
+
+.btn--success {
+  --btn-fundo: var(--sucesso);
+  --btn-fundo-hover: var(--sucesso-hover);
+  --btn-texto: var(--texto-sobre-cor);
+  box-shadow: 0 6px 16px rgba(4, 120, 87, 0.25);
+}
+
+.btn--danger {
+  --btn-fundo: var(--perigo);
+  --btn-fundo-hover: var(--perigo-hover);
+  --btn-texto: var(--texto-sobre-cor);
+}
+
+.btn--danger-soft {
+  --btn-fundo: var(--perigo-suave);
+  --btn-fundo-hover: var(--perigo-suave);
+  --btn-texto: var(--perigo-texto);
+}
+
+.btn--danger-soft:hover:not(:disabled) {
+  border-color: var(--perigo-texto);
+}
+
+.btn--secondary {
+  --btn-fundo: var(--superficie-3);
+  --btn-fundo-hover: var(--borda);
+}
+
+.btn--ghost {
+  --btn-fundo: transparent;
+  --btn-fundo-hover: var(--superficie-3);
+  border-color: var(--borda);
+}
+
+.btn--light {
+  --btn-fundo: rgba(255, 255, 255, 0.95);
+  --btn-fundo-hover: #fff;
+  --btn-texto: #4c1d95;
+}
+
+.btn--glass {
+  --btn-fundo: rgba(255, 255, 255, 0.16);
+  --btn-fundo-hover: rgba(255, 255, 255, 0.26);
+  --btn-texto: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.btn--small {
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  border-radius: 10px;
+}
+
+.btn--large {
+  min-height: 52px;
+  padding: 0.8rem 1.5rem;
+  font-size: 1.05rem;
+}
+
+.btn--icon {
+  padding: 0;
+  width: 44px;
+}
+
+.btn--icon.btn--small {
+  width: 44px;
+}
+
+.btn--round {
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  font-size: 1.15rem;
+}
+
+.btn--round.btn--large {
+  width: 68px;
+  height: 68px;
+  font-size: 1.6rem;
+}
+
+.loading {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.actions--between {
+  justify-content: space-between;
+}
+
+.actions--center {
+  justify-content: center;
+}
+
+.card.actions {
+  padding: 1rem 1.5rem;
+}

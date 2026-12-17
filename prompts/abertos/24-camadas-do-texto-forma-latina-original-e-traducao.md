@@ -22,7 +22,7 @@ Tarefa: Criar as camadas do texto e aplicá-las em todo o app e nos arquivos.
 
 ## 2. Camadas (componente único)
 - Ordem fixa: forma latina em cima (só em escrita não latina), original no meio com a cor forte do texto, tradução embaixo em sombra (mais clara e menor, contraste mínimo de 4,5:1 nos dois temas). Por linha (frases e texto) ou por palavra (modo Palavras), no estilo ruby para a forma latina.
-- Usar os tokens de css/base.css, para o tema escuro funcionar. O realce da frase ou palavra falada cobre as camadas visíveis. A voz sempre recebe o original.
+- Usar os tokens de css/settings/tokens.css, para o tema escuro funcionar. O realce da frase ou palavra falada cobre as camadas visíveis. A voz sempre recebe o original.
 - A tradução do navegador que já existe passa a seguir a mesma regra: embaixo de cada frase, nunca em outra coluna nem no fim.
 
 ## 3. Na tela: ligar e desligar

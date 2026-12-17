@@ -1,0 +1,26 @@
+/* Componente: estado vazio.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* ---------------------------------------------------------------- Estado vazio */
+
+.empty {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  color: var(--texto-2);
+}
+
+.empty__icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.empty__title {
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.empty__text {
+  max-width: 460px;
+  margin: 0.25rem auto 0;
+  font-size: 0.95rem;
+}

@@ -1,0 +1,315 @@
+/* Caderno: arquivos, lições, palavras repetidas, editar lição, download e revisão da lição.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* Arquivos do Caderno (P10): lembrete, avisos e painel de download. */
+.notebook-reminder {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background: var(--info-suave);
+  color: var(--info-texto);
+  font-weight: 600;
+}
+
+.version-3-notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+}
+
+.notebook-notice {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--raio);
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+}
+
+.notebook-notice p {
+  margin: 0;
+}
+
+.notebook-notice .actions {
+  margin-top: 0.5rem;
+}
+
+/* Lista de lições do Caderno, com a variante de cada uma (Prompt 12). */
+.notebook-lessons {
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.4rem;
+  color: var(--texto);
+}
+
+.notebook-lessons li {
+  margin-bottom: 0.3rem;
+}
+
+.notebook-lessons li span {
+  display: block;
+}
+
+/* Tipo da lição na linha do título e etiquetas da lição (E03): o texto, não só a cor. */
+.notebook-lessons li .notebook-lessons__type {
+  display: inline;
+}
+
+.notebook-lessons li .notebook-lessons__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.15rem 0;
+}
+
+.notebook-lessons__tags .badge {
+  display: inline-block;
+}
+
+.notebook-lessons__panel {
+  margin-top: 0.6rem;
+}
+
+.notebook-lessons__panel summary {
+  cursor: pointer;
+  color: var(--primaria);
+}
+
+.notebook-lessons li .btn {
+  margin-top: 0.25rem;
+}
+
+/* Palavras repetidas entre lições (P5f): outra cor, sempre com o aviso escrito. */
+.notebook-lessons > li:focus {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+  border-radius: 6px;
+}
+
+.notebook-repeated {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.3rem 0.5rem;
+  border-left: 3px solid var(--info-texto);
+  background: var(--info-suave);
+  border-radius: 6px;
+}
+
+.notebook-lessons .notebook-repeated span,
+.notebook-repeated-summary span {
+  display: inline;
+}
+
+.notebook-repeated__item,
+.lesson-item--repeated .lesson-item__text {
+  color: var(--info-texto);
+  font-weight: 600;
+}
+
+.notebook-repeated__link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--info-texto);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notebook-repeated__link:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
+
+.notebook-repeated__notice {
+  margin: 0.15rem 0 0;
+  color: var(--info-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lesson-item--repeated {
+  border-left: 3px solid var(--info-texto);
+  padding-left: 0.5rem;
+}
+
+.notebook-repeated-summary ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* Diálogo "Editar lição" (Prompt 13): itens com os campos editáveis. */
+.lesson-items {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0 0.25rem 0 1.4rem;
+}
+
+.lesson-item {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.lesson-item__text {
+  display: block;
+  font-weight: 600;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+.lesson-item .field {
+  margin: 0.3rem 0;
+}
+
+.lesson-item__remove {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+/* Tipo, campos e etiquetas da lição (E03 2/2); o visual definitivo é do Prompt 43. */
+.lesson-details {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.lesson-details legend {
+  padding: 0 0.3rem;
+}
+
+.lesson-details__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0 0.75rem;
+}
+
+.lesson-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0.3rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-tags__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  overflow-wrap: anywhere;
+}
+
+.lesson-details__new-tag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.lesson-details__new-tag .field {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.notebook-download {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.notebook-download summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primaria-texto);
+}
+
+/* Prompt 21: "Salvar meu Caderno" em destaque; o resto como secundário. */
+.notebook-download__main {
+  margin-top: 0.75rem;
+}
+
+.notebook-download__main .btn {
+  min-height: 2.75rem;
+}
+
+.notebook-download__main .field__help {
+  margin-top: 0.35rem;
+}
+
+.notebook-download__section {
+  margin-top: 0.75rem;
+}
+
+.notebook-download__label {
+  margin: 0;
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+.notebook-download .actions {
+  margin-top: 0.4rem;
+}
+
+.notebook-download .btn--small {
+  min-height: 2.75rem;
+}
+
+.notebook-download__more {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--borda);
+}
+
+.notebook-download__more summary {
+  padding: 0.6rem 0;
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+@media (max-width: 480px) {
+  .notebook-download__main .btn {
+    width: 100%;
+  }
+}
+
+/* Revisão da lição do Caderno (Prompt 22): faixa no topo das telas de estudo e resumo no card. */
+.lesson-review-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lesson-review-banner__text {
+  margin: 0;
+}
+
+.notebook-review-summary {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+
+.notebook-review-summary .section__title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.notebook-review-summary__list {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}

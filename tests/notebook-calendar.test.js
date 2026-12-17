@@ -3,7 +3,6 @@
  * Sumário com datas e calendário de estudo do Caderno (P9c): dados puros, montagem
  * traduzida e o mesmo conteúdo no PDF e no EPUB.
  */
-import { readFileSync } from 'node:fs';
 import { jsPDF } from 'jspdf';
 import { JSDOM } from 'jsdom';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -13,6 +12,7 @@ import { formatShortDate, formatLongDate } from '../js/core/utils.js';
 import { buildNotebookEpubFiles } from '../js/epub/notebook.js';
 import { generateNotebookDocument } from '../js/pdf/notebook.js';
 import { translate } from '../js/services/i18n.js';
+import { stylesheetsText } from './helpers/stylesheets.js';
 import { createNotebook, appendLesson, validateNotebook } from '../js/study/notebook.js';
 import { STUDY_MARK, buildCalendar, buildNotebookContent } from '../js/study/notebook-content.js';
 import {
@@ -502,10 +502,19 @@ describe('calendário e sumário no PDF e no EPUB', () => {
 });
 
 describe('calendário no app: estilos do tema', () => {
-  const css = readFileSync(new URL('../css/screens.css', import.meta.url), 'utf8');
-  const rules = css.slice(css.indexOf('.study-calendar {'), css.indexOf('.material__actions'));
+  // Os estilos na ordem dos links do index.html (CSS por área, Prompt 1): os dois limites
+  // podem ficar em arquivos diferentes.
+  const css = stylesheetsText();
+  const start = css.indexOf('.study-calendar {');
+  const end = css.indexOf('.material__actions');
+  const rules = css.slice(start, end);
 
-  test('usa só os tokens de css/base.css, para o tema escuro funcionar', () => {
+  test('as regras do calendário existem, na ordem esperada', () => {
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+  });
+
+  test('usa só os tokens de css/settings/tokens.css, para o tema escuro funcionar', () => {
     expect(rules).toContain('var(--primaria)');
     expect(rules).toContain('var(--superficie)');
     expect(rules).toContain('var(--texto');

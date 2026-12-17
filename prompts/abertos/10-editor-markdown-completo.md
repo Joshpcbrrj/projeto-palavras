@@ -27,7 +27,7 @@ Tarefa: Dar às notas, à Nota e aos conteúdos de texto as opções de formata�
 ## 4. Editor no app
 - Barra completa, com os elementos novos, sem a pessoa precisar saber a sintaxe. Atalhos de teclado (negrito, itálico, link, título), listados na ajuda do painel.
 - Prévia ao lado do editor em tela larga, com a rolagem acompanhando; no celular, alternando entre editar e ver (como na E02).
-- Estilos com os tokens de css/base.css (tema escuro), letra de largura fixa no código, acessível pelo teclado e com rótulos.
+- Estilos com os tokens de css/settings/tokens.css (tema escuro), letra de largura fixa no código, acessível pelo teclado e com rótulos.
 - Menu no topo para criar cada elemento por atalho e comandos com "/" no início da linha (Decisão 80e), com a lista filtrada pelo que a pessoa digita, pelo teclado e pelo leitor de tela.
 
 ## 4b. Corpo dos conteúdos e Nota (Decisões 81d e 81f)
