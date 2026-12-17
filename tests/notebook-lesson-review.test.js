@@ -610,3 +610,22 @@ describe('registro com a data dada', () => {
     expect(saved.ultimaRevisao).toBe('2026-12-12');
   });
 });
+
+test('JSON anterior não quita uma edição posterior', async () => {
+  await openNotebook();
+  studyWithMarks(mountStudy(startReview(1)), []);
+  await finish('lembrei');
+  mountReview();
+  const { openNotebookEntries, recordOpenLessonReview, hasPendingReviewDownload } =
+    await import('../js/ui/openNotebooks.js');
+  const [entry] = openNotebookEntries();
+  root.querySelector('[data-notebook-download] [data-download="json"]').click();
+  recordOpenLessonReview(entry.id, entry.caderno.sessoes[1].id, {
+    remembered: true,
+    content: entry.caderno.sessoes[1].conteudo,
+    hoje: TODAY,
+  });
+  await vi.waitFor(() => expect(downloadedFiles.length).toBe(1));
+  await Promise.resolve();
+  expect(hasPendingReviewDownload()).toBe(true);
+});

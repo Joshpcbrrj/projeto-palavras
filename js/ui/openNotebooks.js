@@ -694,6 +694,7 @@ export function notebookClick(button, onChange) {
     const file = button.dataset.download;
     downloadFromPanel(downloadPanel, button, notebook, options).then((result) => {
       // O JSON (sozinho ou no ZIP) guarda a revisão: sai o selo e o aviso ao sair da tela.
+      if (!state.notebooks.includes(openEntry)) return;
       if (!result || !openEntry.pendingDownload || !['json', 'zip'].includes(file)) return;
       state = {
         ...state,
