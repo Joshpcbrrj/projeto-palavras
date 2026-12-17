@@ -5,7 +5,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.42.0] - 2026-12-16
+
+### Adicionado
+
+- Editar Caderno, Criar lição e Editar lição permitem escolher entre os Cadernos da visita ou abrir outro arquivo. Os atalhos por tipo oferecem acrescentar uma lição ou criar outro Caderno.
+- Gerenciar páginas e lições recebe diretamente o Caderno escolhido em Editar Caderno, preservando as alterações pendentes.
+
+### Corrigido
+
+- Reabrir o mesmo Caderno preserva edições pendentes. Um download anterior não retira o aviso de uma edição posterior. A proteção ao fechar a página continua fora da tela Revisar.
+- O foco volta à ação da tela inicial ao cancelar a escolha no WebKit.
+
 ### Documentação
+
+- Decisão 79 com o quadro de decisões, a nova ordem das etapas e os contratos futuros. Skills Reshoot incluídas para demonstração, atualização e revisão.
+
+- Novo roteiro de auditoria em quatro fases retomáveis, com modelo de relatório. Claude e Codex passam a indicar o próximo prompt e o comando de continuação ao encerrar cada etapa.
 
 - Claude e Codex compartilham as mesmas instruções em `CLAUDE.md` e `AGENTS.md`, com sincronização no pre-commit e verificação no `npm run check`.
 
