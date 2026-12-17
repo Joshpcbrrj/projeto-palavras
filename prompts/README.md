@@ -99,7 +99,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [E12 — "Editar Caderno": tipo restrito, "Tornar Misto" e "Desfazer"](feitos/E12-editar-caderno-tipo-restrito-e-misto.md) (Decisão 73)
 - [x] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](feitos/E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
 - [x] [1 — CSS dividido por área](feitos/01-css-dividido-por-area.md) (Decisões 67 e 82; 3.42.1)
-- [ ] [2 — Telas em JS divididas por responsabilidade](abertos/02-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68)
+- [x] [2 — Telas em JS divididas por responsabilidade](feitos/02-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68; 3.42.2 e 3.42.3)
 - [ ] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](abertos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; em duas partes, com a E20 dentro)
 - [ ] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias](abertos/04-calendario-de-revisoes.md) (Decisão 74b)
 - [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisão 74f; substitui os antigos Prompts 32 e 33)
