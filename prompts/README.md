@@ -32,7 +32,7 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 7. **Testes:** os dois lados de cada condição; a cobertura não cai; fluxo novo de tela ganha teste de ponta a ponta a partir do Prompt 18 (feito). Defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
 8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada e o arquivo foi movido de `prompts/abertos/` para `prompts/feitos/` no mesmo PR, com os links que apontavam para ele (lista "Ordem", `DECISOES.md`, planejamento e outros prompts) atualizados; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números), pendências, decisões, riscos e o que o próximo prompt precisa saber.
-10. **Continuidade:** siga a regra de encerramento em `CLAUDE.md` e `AGENTS.md`. Indique o próximo prompt e termine com o comando pronto para copiar, respeitando as pré-condições e a ordem da fila.
+10. **Continuidade:** siga a regra de encerramento em `CLAUDE.md` e `AGENTS.md`. Indique o próximo prompt e termine com o comando pronto para copiar, respeitando as pré-condições e a ordem da fila. Quando o prompt abre um PR, o comando só vem depois de o dono do projeto mesclar e de a IA conferir o merge; antes, só o que falta.
 
 ## Padrão das etapas E (Decisão 78)
 
@@ -100,6 +100,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [E13 — Tela inicial organizada pelos Cadernos e subpágina de Idiomas](feitos/E13-tela-inicial-organizada-pelos-cadernos.md) (Decisão 74a)
 - [x] [1 — CSS dividido por área](feitos/01-css-dividido-por-area.md) (Decisões 67 e 82; 3.42.1)
 - [x] [2 — Telas em JS divididas por responsabilidade](feitos/02-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68; 3.42.2 e 3.42.3)
+- [ ] [2a — Correções do estudo achadas na revisão do Prompt 2](abertos/02a-correcoes-do-estudo.md) (ciclo 05 do Prompt 2; correção, sem ciclo 05 depois)
 - [ ] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](abertos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; em duas partes, com a E20 dentro)
 - [ ] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias](abertos/04-calendario-de-revisoes.md) (Decisão 74b)
 - [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisão 74f; substitui os antigos Prompts 32 e 33)
