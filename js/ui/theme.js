@@ -4,7 +4,7 @@
  */
 
 import { settings } from '../services/settings.js';
-import { translate } from '../services/i18n.js';
+import { translateSubtree } from '../services/i18n.js';
 
 const BAR_COLORS = { light: '#6d28d9', dark: '#0f172a' };
 
@@ -23,8 +23,9 @@ function apply(theme) {
   if (button) {
     const dark = theme === 'dark';
     button.setAttribute('aria-pressed', String(dark));
-    button.setAttribute('aria-label', translate(dark ? 'Ativar modo claro' : 'Ativar modo escuro'));
+    button.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
     button.title = dark ? 'Modo claro' : 'Modo escuro';
+    translateSubtree(button);
   }
 }
 

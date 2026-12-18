@@ -22,9 +22,11 @@ async function prepareExport(page) {
 }
 
 /** Abre o arquivo na tela Revisar e confere o material reaberto. */
-async function reopen(page, input, file) {
-  await open(page, 'revisar');
-  await uploadFile(page, input, file);
+async function reopen(page, format, file) {
+  await open(page);
+  await page.locator('[data-content-card="ler"]').press('Enter');
+  await page.locator(`[data-open-file="${format}"]`).press('Enter');
+  await uploadFile(page, '#homeFile', file);
   const material = page.locator('li.material').filter({ hasText: TITLE });
   await expect(material).toBeVisible({ timeout: 30_000 });
   await expect(material).toContainText(`${WORDS.length} palavras`);
@@ -40,7 +42,7 @@ test('exporta o PDF e reabre na tela Revisar com o mesmo material', async ({ pag
   expect(pdf.bytes.subarray(0, 5).toString()).toBe('%PDF-');
 
   // Reabrir passa pelo pdf.js, que lê o pacote embutido no PDF.
-  const material = await reopen(page, '#filesInput', pdf);
+  const material = await reopen(page, 'pdf', pdf);
   await material.getByRole('button', { name: /Estudar/ }).click();
   await startStudy(page, WORDS[0]);
 });
@@ -54,7 +56,7 @@ test('exporta o EPUB e reabre na tela Revisar com o mesmo pacote', async ({ page
   expect(pkg.titulo).toBe(TITLE);
   expect(pkg.itens.map((item) => item.toLowerCase())).toEqual(WORDS);
 
-  await reopen(page, '#epubInput', epub);
+  await reopen(page, 'epub', epub);
 });
 
 test('salva o Marcador e o abre em "Continuar" na tela inicial', async ({ page }) => {

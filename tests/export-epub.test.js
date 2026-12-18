@@ -133,7 +133,7 @@ describe('integração com o projeto', () => {
       'Não foi possível baixar o EPUB.',
       'Arraste arquivos EPUB aqui ou clique para escolher',
       'Exportar EPUB combinado',
-      'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.',
+      'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.',
     ];
     for (const language of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
       const present = new Set(catalogKeys(language));

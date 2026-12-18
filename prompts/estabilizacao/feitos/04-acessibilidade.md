@@ -1,6 +1,6 @@
 # Estabilização 04 — Acessibilidade e instruções de leitura
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 03 mesclada e conferida. Consultar [Decisões 90, 91](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (F10–F11 · P2, A06).
 

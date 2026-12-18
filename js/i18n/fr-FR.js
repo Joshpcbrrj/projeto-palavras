@@ -253,8 +253,8 @@ export default {
     'Liste de révision — cochez les étapes pendant l’étude',
   'As marcações manuais não atualizam os metadados do arquivo.':
     'Les coches manuelles ne mettent pas à jour les métadonnées du fichier.',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
-    'Ouvrez Aprendendo Palavras, choisissez « Réviser le fichier » et sélectionnez ce PDF.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "PDF" e selecione este arquivo.':
+    'Ouvrez Aprendendo Palavras, choisissez « Lire » > « PDF » et sélectionnez ce fichier.',
 
   // Bloco "Apoie o projeto", no fim de todas as telas.
   'Apoie o projeto': 'Soutenir le projet',
@@ -288,8 +288,8 @@ export default {
   'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
     'Traduction impossible ({t}). L’EPUB a été créé sans traduction.',
   Sumário: 'Sommaire',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
-    'Ouvrez Aprendendo Palavras, choisissez « Réviser un fichier » et sélectionnez cet EPUB.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.':
+    'Ouvrez Aprendendo Palavras, choisissez « Lire » > « EPUB » et sélectionnez ce fichier.',
   'Kit de estudo (EPUB + MP3)': 'Kit d’étude (EPUB + MP3)',
   'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
     'Télécharge l’EPUB tout de suite, puis le MP3 — tous deux nommés',
@@ -1489,8 +1489,8 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Titre et texte, pour une documentation technique ou générale',
   Ler: 'Lire',
-  'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar':
-    'PDF, EPUB, sous-titres ou texte : ouvrez le fichier pour lire et étudier',
+  'Escolha o formato e abra o arquivo para ler ou estudar':
+    'Choisissez le format et ouvrez le fichier pour lire ou étudier',
   'Uma página do diário, com a data de hoje': 'Une page de journal, avec la date du jour',
   'Escreva o que quiser, do seu jeito': 'Écrivez ce que vous voulez, à votre façon',
   'Frases (citações)': 'Phrases (citations)',

@@ -243,7 +243,7 @@ describe('o conteúdo avulso no PDF e no EPUB', () => {
     expect(contentTypeName(words())).toBeNull();
     expect(contentFieldLines(words())).toEqual([]);
     expect(reopenTip(words(), 'EPUB').texto).toBe(
-      'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.'
+      'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.'
     );
     expect(contentTypeName({ ...pkg, idiomaInterface: undefined })).toBe('Diário');
   });
@@ -252,6 +252,11 @@ describe('o conteúdo avulso no PDF e no EPUB', () => {
 describe('textos novos nos 8 idiomas', () => {
   test.each(Object.keys(UI_LANGUAGES).filter((l) => l !== 'pt-BR'))('%s', async (language) => {
     const { default: catalog } = await import(`../js/i18n/${language}.js`);
+    for (const format of ['PDF', 'EPUB']) {
+      const instruction = catalog[reopenTip(words(), format).texto];
+      expect(instruction).toContain(catalog.Ler);
+      expect(instruction).toContain(format);
+    }
     const tip = reopenTip({ tipoConteudo: 'diario' }, 'PDF');
     for (const text of [...Object.values(SAVED_CONTENT_MESSAGES), tip.titulo, tip.texto]) {
       expect(Object.hasOwn(catalog, text), `${language}: ${text}`).toBe(true);

@@ -23,7 +23,7 @@ export function contentFieldLines(pkg) {
 }
 
 /**
- * A dica do pé do material: no estudo, "Revisar arquivo"; no conteúdo avulso (Diário,
+ * A dica do pé do material: no estudo, "Ler" e o formato; no conteúdo avulso (Diário,
  * Receita…), "Abrir conteúdo salvo", sem checklist nem revisão (Decisões 50 e 53).
  * @param {object} pkg
  * @param {'PDF'|'EPUB'} format
@@ -37,6 +37,6 @@ export function reopenTip(pkg, format) {
       }
     : {
         titulo: 'Como revisar este arquivo',
-        texto: `Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este ${format}.`,
+        texto: `Abra o Aprendendo Palavras, escolha "Ler" > "${format}" e selecione este arquivo.`,
       };
 }

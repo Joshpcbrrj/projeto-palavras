@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.4] - 2026-12-18
+
+### Corrigido
+
+- O botão de tema mantém a dica e o nome acessível no idioma da interface. A aba distingue criar, reabrir e editar conteúdo.
+- PDF e EPUB de Idiomas orientam a escolher **Ler**, o formato e o arquivo. A ajuda explica o caminho para estudar e o de reabrir um conteúdo salvo.
+
 ### Documentação
 
 - A conferência após o merge usa o resumo dos checks do PR e do commit na `main`. As validações locais antes do PR continuam obrigatórias.

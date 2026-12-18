@@ -196,6 +196,10 @@ describe('inicialização do aplicativo', () => {
     expect(document.title).toBe('Apoie o projeto · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('conteudo/diario');
     expect(document.title).toBe('Novo conteúdo · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('conteudo/diario', { edicao: {} });
+    expect(document.title).toBe('Editar conteúdo · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('conteudo/diario', { conteudo: {} });
+    expect(document.title).toBe('Conteúdo salvo · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('');
     expect(document.title).toBe('Aprendendo Palavras');
     expect(document.querySelector('[aria-current="page"]')).toBeNull();

@@ -127,7 +127,7 @@ export const CONTENT_CARDS = Object.freeze([
     key: 'ler',
     icon: '📖',
     titulo: 'Ler',
-    ajuda: 'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar',
+    ajuda: 'Escolha o formato e abra o arquivo para ler ou estudar',
     ler: true,
   }),
   Object.freeze({

@@ -22,6 +22,25 @@ test('abre o app sem erros no console nem violação da CSP', async ({ page }) =
 
 test('troca o idioma da interface', async ({ page }) => {
   await open(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.selectOption('#uiLanguage', 'en-US');
+  const theme = page.locator('#btnTheme');
+  await theme.press('Enter');
+  await expect(theme).toBeFocused();
+  await expect(theme).toHaveAccessibleName('Switch to light mode');
+  await expect(theme).toHaveAttribute('title', 'Light mode');
+  await checkAccessibility(page, 'Tema escuro em inglês');
+  await page.selectOption('#uiLanguage', 'pt-BR');
+  await expect(theme).toHaveAccessibleName('Ativar modo claro');
+  await expect(theme).toHaveAttribute('title', 'Modo claro');
+  await theme.press('Space');
+  for (const locale of ['fr-FR', 'ru-RU', 'it-IT', 'zh-CN', 'es-ES']) {
+    await page.selectOption('#uiLanguage', locale);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320
+    );
+  }
   await page.selectOption('#uiLanguage', 'en-US');
   await expect(
     page.getByRole('heading', { name: 'What would you like to do today?' })
