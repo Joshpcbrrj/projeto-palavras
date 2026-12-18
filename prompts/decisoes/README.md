@@ -28,6 +28,7 @@ A ordem sugere a sequência de leitura: as primeiras definem o formato e a fila,
 | 08  | [O Prompt 76 ("Lição para mandar a alguém") e o conteúdo avulso](08-prompt-76-e-o-conteudo-avulso.md)      | respondida                                 | A reescrita do Bloco G (não bloqueia o Bloco B) |
 | 09  | [Quando reescrever os Prompts 34 a 36 (Decisão 72 × Decisão 80)](09-reescrita-dos-prompts-34-a-36.md)      | respondida                                 | A reescrita do Bloco C (não bloqueia o Bloco B) |
 | 10  | [Tipos de conteúdo criados pela pessoa](10-tipos-criados-pela-pessoa.md)                                   | em parte (o resto no ciclo 05 do Prompt 3) | O plano do Prompt 12 e o Prompt 13a             |
+| 11  | [Tipos Diagrama XML e Mapa mental](11-diagrama-xml-e-mapas-mentais.md)                                     | respondida (Decisão 84)                    | Os Prompts 13b e 13c e a parte 1c do Prompt 3   |
 
 ## Adiadas (com marco de retomada)
 

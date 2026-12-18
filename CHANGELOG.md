@@ -19,6 +19,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O aviso da cópia quebrada diz "a cópia do JSON do seu Caderno" (Decisão 83l), e o aviso da 4.0.0 fala dos "Marcadores avulsos".
 - "Sair sem salvar?" do editor sugere salvar avulso ou adicionar a um Caderno.
 
+### Desenvolvimento
+
+- `npm run test:patch` (`scripts/patch-coverage.js`), no fim do `npm run check`: lista as linhas novas de `js/` sem teste, a mesma conta do codecov/patch (meta de 100%), para a falha aparecer antes do PR. Regra no `CLAUDE.md` e no `CONTRIBUTING.md`.
+
+### Documentação
+
+- Tipos novos planejados (Decisão 84, pedido do dono em 18/12/2026): **Diagrama XML** (Prompt 13b; editor no estilo do draw.io, simples e acessível, sobre o maxGraph, com o XML que o draw.io abre) e **Mapa mental** (Prompt 13c; documento com texto em Markdown e mapas mentais no meio, no fluxo do AFFiNE, editados pelo teclado como no Freeplane). Cada um tem Caderno próprio ("Diagramas" e "Mapas mentais"), é aceito no Caderno de Documentação e ganha um cartão na tela inicial. A parte 1c do Prompt 3 reduz os ícones dos cartões de 44 para 32 px, com demo antes. Questão 11 de `prompts/decisoes/`.
+
 ## [3.43.0] - 2026-12-18
 
 ### Adicionado
