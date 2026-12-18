@@ -229,9 +229,9 @@ describe('EPUB', () => {
     const files = epubFiles(music);
     expect(files['OEBPS/capa.xhtml']).toContain('<li>Tipo: Música · Misto</li>');
     expect(files['OEBPS/painel.xhtml']).toContain('<li>Tipo: Música · Misto</li>');
-    expect(files['OEBPS/nav.xhtml']).toContain('Lição 3 · Poema · No meio do caminho');
+    expect(files['OEBPS/nav.xhtml']).toContain('Conteúdo 3 · Poema · No meio do caminho');
     const first = files['OEBPS/sessao-1.xhtml'];
-    expect(first).toContain('LIÇÃO 1 · LETRA');
+    expect(first).toContain('CONTEÚDO 1');
     expect(first).toContain('<p class="campo-licao">Artista: The Beatles</p>');
     expect(first).toContain('<p class="campo-licao">Ano: 1965</p>');
     expect(first).toContain('<p class="etiquetas-licao">Etiquetas: violão · anos 60</p>');
@@ -241,7 +241,7 @@ describe('EPUB', () => {
   test('Caderno de hoje: só a linha "Tipo: Idiomas" a mais; lição sem campos nem etiquetas', () => {
     const files = epubFiles(english);
     expect(files['OEBPS/painel.xhtml']).toContain('<li>Tipo: Idiomas</li>');
-    expect(files['OEBPS/sessao-1.xhtml']).toContain('LIÇÃO 1 · PALAVRAS');
+    expect(files['OEBPS/sessao-1.xhtml']).toContain('CONTEÚDO 1');
     expect(files['OEBPS/sessao-1.xhtml']).not.toContain('campo-licao');
     expect(files['OEBPS/sessao-1.xhtml']).not.toContain('etiquetas-licao');
   });
@@ -251,8 +251,8 @@ describe('PDF', () => {
   test('capa, sumário e início da lição, em texto', async () => {
     const text = await pdfText(pdfBytes(music));
     expect(text).toContain('Tipo: Música · Misto');
-    expect(text).toContain('LIÇÃO 1 · LETRA');
-    expect(text).toContain('Lição 3 · Poema · No meio do caminho');
+    expect(text).toContain('CONTEÚDO 1');
+    expect(text).toContain('Conteúdo 3 · Poema · No meio do caminho');
     expect(text).toContain('Artista: The Beatles');
     expect(text).toContain('Etiquetas: violão · anos 60');
     expect(text).not.toContain('guardado');

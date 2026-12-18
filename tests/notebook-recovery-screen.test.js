@@ -1,5 +1,5 @@
 /**
- * "Refazer o JSON a partir das lições" na tela Revisar (Prompt 11): botão no Caderno com a
+ * "Refazer o JSON a partir dos conteúdos" na tela Revisar (Prompt 11): botão no Caderno com a
  * cópia quebrada e no leve sozinho, confirmação com o resumo e a lista das perdas, registro
  * da quebra só para a cópia quebrada, recusa com a mensagem e textos nos oito idiomas.
  */

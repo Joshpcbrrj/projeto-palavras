@@ -19,7 +19,7 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
  * e criou o editor geral (content.css); a parte 1b (3.44.0) acrescentou o menu "Salvar avulso"
  * (content.css), o "Abrir conteúdo salvo" e a ajuda do Marcador (home.css); a parte 1c (3.45.0)
  * reduziu os ícones de "Criar conteúdo" de 44 para 32 px (home.css, Decisão 84d) e acrescentou a
- * tradução de cada trecho e a escolha do tipo do "Nova lição" (content.css).
+ * tradução de cada trecho e a escolha do tipo do "Novo conteúdo" (content.css).
  */
 const REFERENCE = Object.freeze({
   sha256: '96d533149808d5934607c9350a2e5e26b025a81e1cc9ffe6bccd7474951c28d4',

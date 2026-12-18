@@ -149,11 +149,11 @@ describe('repeatedWords: a regra (Decisão 19)', () => {
 
 describe('avisos', () => {
   test('o aviso de cada item, por modo e no idioma da interface', () => {
-    expect(repeatedNotice(TYPES.WORDS, 2, 'pt-BR')).toBe('Palavra já estudada na Lição 2');
-    expect(repeatedNotice(TYPES.SENTENCES, 3, 'pt-BR')).toBe('Frase já estudada na Lição 3');
-    expect(repeatedNotice(TYPES.WORDS, 2, 'en-US')).toBe('Word already studied in Lesson 2');
+    expect(repeatedNotice(TYPES.WORDS, 2, 'pt-BR')).toBe('Palavra já estudada no Conteúdo 2');
+    expect(repeatedNotice(TYPES.SENTENCES, 3, 'pt-BR')).toBe('Frase já estudada no Conteúdo 3');
+    expect(repeatedNotice(TYPES.WORDS, 2, 'en-US')).toBe('Word already studied in Entry 2');
     expect(repeatedNotice(TYPES.SENTENCES, 12, 'en-US')).toBe(
-      'Sentence already studied in Lesson 12'
+      'Sentence already studied in Entry 12'
     );
   });
 
@@ -166,14 +166,14 @@ describe('avisos', () => {
     const [first, second, third] = notebook.sessoes;
     expect(lessonRepeatedSummary(notebook, first.id)).toBeNull();
     expect(lessonRepeatedSummary(notebook, second.id)).toEqual({
-      aviso: '2 palavras desta lição já foram estudadas em outras lições.',
+      aviso: '2 palavras deste conteúdo já foram estudadas em outros conteúdos.',
       itens: [
         { item: 'water', origem: { id: first.id, numero: 1 } },
         { item: 'tea', origem: { id: first.id, numero: 1 } },
       ],
     });
     expect(lessonRepeatedSummary(notebook, third.id).aviso).toBe(
-      '1 palavra desta lição já foi estudada em outra lição.'
+      '1 palavra deste conteúdo já foi estudada em outro conteúdo.'
     );
     expect(lessonRepeatedSummary(notebook, 'nao-existe')).toBeNull();
   });
@@ -184,14 +184,14 @@ describe('avisos', () => {
       material(['Hi.', 'Bye.'], { tipo: TYPES.SENTENCES })
     );
     expect(lessonRepeatedSummary(notebook, notebook.sessoes[1].id).aviso).toBe(
-      '2 frases desta lição já foram estudadas em outras lições.'
+      '2 frases deste conteúdo já foram estudadas em outros conteúdos.'
     );
     const one = notebookOf(
       material(['Hi.'], { tipo: TYPES.SENTENCES }),
       material(['Hi.', 'Yes.'], { tipo: TYPES.SENTENCES })
     );
     expect(lessonRepeatedSummary(one, one.sessoes[1].id).aviso).toBe(
-      '1 frase desta lição já foi estudada em outra lição.'
+      '1 frase deste conteúdo já foi estudada em outro conteúdo.'
     );
   });
 
@@ -205,12 +205,12 @@ describe('avisos', () => {
       if (language === 'pt-BR') continue;
       const catalog = catalogKeys(language);
       for (const key of keys) expect(catalog, `${language}: ${key}`).toContain(key);
-      expect(translate('Palavra já estudada na Lição 7', language)).toContain('7');
-      expect(translate('Palavra já estudada na Lição 7', language)).not.toBe(
-        'Palavra já estudada na Lição 7'
+      expect(translate('Palavra já estudada no Conteúdo 7', language)).toContain('7');
+      expect(translate('Palavra já estudada no Conteúdo 7', language)).not.toBe(
+        'Palavra já estudada no Conteúdo 7'
       );
       expect(
-        translate('5 frases desta lição já foram estudadas em outras lições.', language)
+        translate('5 frases deste conteúdo já foram estudadas em outros conteúdos.', language)
       ).toContain('5');
     }
   });

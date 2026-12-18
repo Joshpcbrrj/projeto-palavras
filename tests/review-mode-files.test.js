@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Modo de revisão e "Estudar esta lição" nos arquivos (E01): a linha do modo no painel e a
+ * Modo de revisão e "Estudar este conteúdo" nos arquivos (E01): a linha do modo no painel e a
  * marca "Fora do estudo" no sumário do PDF e do EPUB, a ida e volta pela cópia embutida e a
  * recuperação pelas páginas, com e sem perda. Hipótese da etapa: um campo opcional novo
  * atravessa validador, JSON, PDF, EPUB e recuperação sem se perder.

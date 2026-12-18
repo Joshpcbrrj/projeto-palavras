@@ -39,7 +39,7 @@ test('Diário pelo cartão: a data de hoje, a prévia, o Caderno novo e o JSON b
   await checkAccessibility(page, 'Editor geral (Diário)');
 
   await page.getByLabel('Título').fill('Um dia de chuva');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Hoje choveu.\nFiquei lendo.');
+  await page.getByLabel('Texto', { exact: true }).fill('Hoje choveu.\nFiquei lendo.');
   const book = page.locator('[data-content-preview]');
   await expect(book).toContainText('Título: Um dia de chuva');
   await expect(book).toContainText(`Data: ${today}`);
@@ -53,7 +53,7 @@ test('Diário pelo cartão: a data de hoje, a prévia, o Caderno novo e o JSON b
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
 
   const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
-  await expect(card).toContainText('1 lição');
+  await expect(card).toContainText('1 conteúdo');
   const saved = await saveNotebook(page, card);
   const notebook = JSON.parse(saved.bytes.toString());
   expect(notebook.tipo).toBe('diario');
@@ -77,18 +77,18 @@ test('Conteúdo livre num Caderno aberto: "Onde entra" e "Tornar Misto"', async 
   await open(page);
   await page.locator('[data-content-card="documentacao"]').click();
   await page.getByLabel('Título').fill('Primeira página');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Como instalar.');
+  await page.getByLabel('Texto', { exact: true }).fill('Como instalar.');
   await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
   let dialog = page.getByRole('dialog');
   await dialog.locator('#notebookTitle').fill('Manual');
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   const card = page.locator('li.material--notebook').filter({ hasText: 'Manual' });
-  await expect(card).toContainText('1 lição');
+  await expect(card).toContainText('1 conteúdo');
   await saveNotebook(page, card);
 
   await page.goto('./#/');
   await page.locator('[data-content-card="livre"]').click();
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Uma ideia solta.');
+  await page.getByLabel('Texto', { exact: true }).fill('Uma ideia solta.');
   await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Manual' })).toBeChecked();
@@ -97,7 +97,7 @@ test('Conteúdo livre num Caderno aberto: "Onde entra" e "Tornar Misto"', async 
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   // A Documentação não aceita o Conteúdo livre (D4): "Tornar Misto".
   await page.getByRole('button', { name: 'Tornar Misto' }).click();
-  await expect(card).toContainText('2 lições');
+  await expect(card).toContainText('2 conteúdos');
   const saved = await saveNotebook(page, card);
   const notebook = JSON.parse(saved.bytes.toString());
   expect(notebook.tipo).toBe('misto');
@@ -109,13 +109,13 @@ test('sair com algo escrito pergunta antes; "Continuar editando" fica no editor'
 }) => {
   await open(page);
   await page.locator('[data-content-card="livre"]').click();
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Rascunho');
+  await page.getByLabel('Texto', { exact: true }).fill('Rascunho');
   await page.getByRole('link', { name: 'Início' }).first().click();
   const leave = page.getByRole('dialog');
   await expect(leave).toContainText('Sair sem salvar?');
   await leave.getByRole('button', { name: 'Continuar editando' }).click();
   await expect(page).toHaveURL(/#\/conteudo\/livre$/);
-  await expect(page.getByLabel('Conteúdo', { exact: true })).toHaveValue('Rascunho');
+  await expect(page.getByLabel('Texto', { exact: true })).toHaveValue('Rascunho');
   await page.getByRole('link', { name: 'Início' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Sair sem salvar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que você quer fazer hoje?');
@@ -125,7 +125,7 @@ test('no celular, as abas "Editar" e "Ver no livro"', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, 'conteudo/letra');
   await page.getByLabel('Artista').fill('Manu Chao');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Me llaman calle');
+  await page.getByLabel('Texto', { exact: true }).fill('Me llaman calle');
   const book = page.locator('.content-book');
   await expect(book).toBeHidden();
   await page.getByRole('button', { name: 'Ver no livro' }).click();
@@ -144,7 +144,7 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   await page.locator('[data-content-card="diario"]').click();
   const today = await browserToday(page);
   await page.getByLabel('Título').fill('Dia de praia');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Fui à praia.');
+  await page.getByLabel('Texto', { exact: true }).fill('Fui à praia.');
 
   await page.getByRole('button', { name: 'Salvar avulso' }).click();
   await checkAccessibility(page, 'Editor geral (Salvar avulso)');
@@ -179,7 +179,7 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   await dialog.locator('#notebookTitle').fill('Diário de viagem');
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   const card = page.locator('li.material--notebook').filter({ hasText: 'Diário de viagem' });
-  await expect(card).toContainText('1 lição');
+  await expect(card).toContainText('1 conteúdo');
   const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
   expect(notebook.sessoes[0]).toMatchObject({
     titulo: 'Dia de praia',
@@ -196,30 +196,30 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   await expect(page.getByText('Este arquivo é um Marcador: use Abrir marcador.')).toBeVisible();
 });
 
-test('editar um Diário do Caderno no editor geral e o "Nova lição" pela escolha do tipo', async ({
+test('editar um Diário do Caderno no editor geral e o "Novo conteúdo" pela escolha do tipo', async ({
   page,
 }) => {
   await open(page);
   await page.locator('[data-content-card="diario"]').click();
   await page.getByLabel('Título').fill('Primeiro dia');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Comecei o curso.');
+  await page.getByLabel('Texto', { exact: true }).fill('Comecei o curso.');
   await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
   let dialog = page.getByRole('dialog');
   await dialog.locator('#notebookTitle').fill('Meu diário');
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
-  await expect(card).toContainText('1 lição');
+  await expect(card).toContainText('1 conteúdo');
 
   // Fora de Idiomas, o "Editar" de cada conteúdo abre o editor geral (Decisão 83a).
   await card.locator('[data-notebook-lessons] summary').click();
-  await card.getByRole('button', { name: 'Editar · Lição 1' }).click();
+  await card.getByRole('button', { name: 'Editar · Conteúdo 1' }).click();
   await expect(page).toHaveURL(/#\/conteudo\/diario$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Editar conteúdo · Lição 1 · Meu diário'
+    'Editar conteúdo · Conteúdo 1 · Meu diário'
   );
   await expect(page.getByLabel('Título')).toHaveValue('Primeiro dia');
   await checkAccessibility(page, 'Editor geral (editar conteúdo do Caderno)');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Comecei o curso de cerâmica.');
+  await page.getByLabel('Texto', { exact: true }).fill('Comecei o curso de cerâmica.');
   await page.getByLabel('Nova etiqueta').fill('cerâmica');
   await page.getByRole('button', { name: 'Acrescentar etiqueta' }).click();
   await page.getByRole('button', { name: 'Salvar no Caderno' }).click();
@@ -230,20 +230,20 @@ test('editar um Diário do Caderno no editor geral e o "Nova lição" pela escol
   await expect(card.locator('[data-lesson]').first()).toBeFocused();
   await expect(card.locator('[data-lesson-tag]')).toHaveText('#cerâmica');
 
-  // "Nova lição": primeiro o tipo; o Diário vai ao editor, com este Caderno já escolhido.
-  await card.getByRole('button', { name: 'Nova lição · Meu diário' }).click();
+  // "Novo conteúdo": primeiro o tipo; o Diário vai ao editor, com este Caderno já escolhido.
+  await card.getByRole('button', { name: 'Novo conteúdo · Meu diário' }).click();
   dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Que tipo de conteúdo?');
   await expect(dialog.getByRole('radio', { name: /Diário/ })).toBeChecked();
-  await checkAccessibility(page, 'Nova lição (escolha do tipo)');
+  await checkAccessibility(page, 'Novo conteúdo (escolha do tipo)');
   await dialog.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Novo conteúdo · Diário');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Segundo dia.');
+  await page.getByLabel('Texto', { exact: true }).fill('Segundo dia.');
   await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Meu diário' })).toBeChecked();
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
-  await expect(card).toContainText('2 lições');
+  await expect(card).toContainText('2 conteúdos');
 
   const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
   expect(notebook.sessoes.map((s) => s.conteudo.texto)).toEqual([

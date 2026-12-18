@@ -452,7 +452,7 @@ describe('setReviewMode e setLessonStudy (E01)', () => {
     }
   });
 
-  test('desmarca e marca "Estudar esta lição" sem mexer nas datas', () => {
+  test('desmarca e marca "Estudar este conteúdo" sem mexer nas datas', () => {
     const c = notebook();
     const snapshot = structuredClone(c);
     const off = setLessonStudy(c, id(c, 0), false);

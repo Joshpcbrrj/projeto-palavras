@@ -1,5 +1,5 @@
 /**
- * Modo de revisão do Caderno e "Estudar esta lição" (etapa E01, Decisão 53): os campos
+ * Modo de revisão do Caderno e "Estudar este conteúdo" (etapa E01, Decisão 53): os campos
  * opcionais `revisao` e `estudar` no validador e as regras puras de `js/study/review-mode.js`.
  */
 import { describe, expect, test } from 'vitest';

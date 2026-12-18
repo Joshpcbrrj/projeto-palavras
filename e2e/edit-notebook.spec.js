@@ -1,21 +1,21 @@
 import { download, open, uploadFile, expect, test, checkAccessibility } from './support.js';
 
 /**
- * "Nova lição" do card: a Receita é escolhida no grupo "Outros tipos" e vai ao editor geral
+ * "Novo conteúdo" do card: a Receita é escolhida no grupo "Outros tipos" e vai ao editor geral
  * (Decisão 85c), com o Caderno já marcado em "Adicionar ao caderno".
  */
 async function writeRecipe(page, card, text, { check } = {}) {
-  await card.getByRole('button', { name: 'Nova lição · Minhas músicas' }).click();
+  await card.getByRole('button', { name: 'Novo conteúdo · Minhas músicas' }).click();
   const dialog = page.getByRole('dialog');
   const recipe = dialog
     .getByRole('group', { name: 'Outros tipos' })
     .getByRole('radio', { name: 'Receita' });
   await expect(recipe).toHaveCount(1);
-  if (check) await checkAccessibility(page, 'Nova lição (escolha do tipo, Outros tipos)');
+  if (check) await checkAccessibility(page, 'Novo conteúdo (escolha do tipo, Outros tipos)');
   await recipe.check();
   await dialog.getByRole('button', { name: 'Continuar' }).click();
   await expect(page).toHaveURL(/#\/conteudo\/receita$/);
-  await page.getByLabel('Conteúdo', { exact: true }).fill(text);
+  await page.getByLabel('Texto', { exact: true }).fill(text);
   await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
   await expect(
     page.getByRole('dialog').getByRole('radio', { name: 'Minhas músicas' })
@@ -35,7 +35,7 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await dialog.locator('#writtenLessonText').fill('Yesterday, all my troubles');
   await dialog.getByRole('button', { name: 'Criar Caderno' }).click();
   const card = page.locator('li.material--notebook').filter({ hasText: 'Minhas músicas' });
-  await expect(card).toContainText('1 lição · Versão 1');
+  await expect(card).toContainText('1 conteúdo · Versão 1');
   await expect(card.locator('[data-notebook-type]')).toContainText('Música');
 
   // A Receita fica no grupo "Outros tipos"; ao acrescentar, o aviso de tipo restrito.
@@ -46,7 +46,7 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await checkAccessibility(page, 'Aviso de tipo restrito');
   await warning.getByRole('button', { name: 'Tornar Misto' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(card).toContainText('2 lições · Versão 1');
+  await expect(card).toContainText('2 conteúdos · Versão 1');
   await expect(card.locator('[data-notebook-type]')).toContainText('Misto');
 
   // "Editar Caderno": o "Desfazer" volta a Música, e a Receita fica com a marca "Misto".
@@ -60,7 +60,7 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await expect(edit).toBeFocused();
   await expect(card.locator('[data-notebook-type]')).toContainText('Música');
   await expect(card.locator('[data-mixed-badge]')).toBeVisible();
-  await expect(card).toContainText('2 lições');
+  await expect(card).toContainText('2 conteúdos');
 
   // Uma Receita nova pede o aviso de novo; cancelar não muda nada.
   await writeRecipe(page, card, 'Pão de queijo');
@@ -72,11 +72,11 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
   // O texto continua no editor; a volta ao Caderno pergunta antes de descartar.
-  await expect(page.getByLabel('Conteúdo', { exact: true })).toHaveValue('Pão de queijo');
+  await expect(page.getByLabel('Texto', { exact: true })).toHaveValue('Pão de queijo');
   await page.getByRole('link', { name: 'Caderno' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Sair sem salvar' }).click();
   await expect(page).toHaveURL(/#\/revisar\?area=cadernos$/);
-  await expect(card).toContainText('2 lições');
+  await expect(card).toContainText('2 conteúdos');
 
   // Baixar e reabrir: Música, com as duas lições e a marca.
   const saved = await download(page, () =>
@@ -89,7 +89,7 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
   await uploadFile(page, '#filesInput', saved);
   const reopened = page.locator('li.material--notebook').filter({ hasText: 'Minhas músicas' });
-  await expect(reopened).toContainText('2 lições · Versão 1');
+  await expect(reopened).toContainText('2 conteúdos · Versão 1');
   await expect(reopened.locator('[data-mixed-badge]')).toBeVisible();
   await checkAccessibility(page, 'Caderno reaberto, com a marca Misto');
 });

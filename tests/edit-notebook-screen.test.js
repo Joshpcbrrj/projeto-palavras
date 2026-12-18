@@ -104,7 +104,7 @@ describe('"Editar Caderno"', () => {
     expect(toast.sucesso).toHaveBeenCalled();
   });
 
-  test('"Gerenciar páginas e lições": só com o endereço, e o link fecha o diálogo', async () => {
+  test('"Gerenciar páginas e conteúdos": só com o endereço, e o link fecha o diálogo', async () => {
     openEditNotebook(music(), { save: () => {} });
     expect(last().querySelector('[data-manage-notebook]')).toBeNull();
     last().querySelector('[data-close]').click();
@@ -113,7 +113,7 @@ describe('"Editar Caderno"', () => {
     const link = last().querySelector('[data-manage-notebook]');
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('#/gerenciar-epub');
-    expect(link.textContent.replace(/\s+/g, ' ').trim()).toBe('Gerenciar páginas e lições →');
+    expect(link.textContent.replace(/\s+/g, ' ').trim()).toBe('Gerenciar páginas e conteúdos →');
     link.addEventListener('click', (e) => e.preventDefault());
     link.click();
     await expect(closed).resolves.toBeNull();

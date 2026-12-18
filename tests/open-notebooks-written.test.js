@@ -58,7 +58,7 @@ describe('Caderno criado na tela inicial, no card', () => {
     expect(state.notebooks).toHaveLength(2);
   });
 
-  test('"Nova lição" e editar antes do primeiro download: a versão continua 1', () => {
+  test('"Novo conteúdo" e editar antes do primeiro download: a versão continua 1', () => {
     let [entry] = registerCreatedNotebook(emptyOpenNotebooksState(), created()).notebooks;
     entry = appendOpenLesson(entry, words, { hoje: LATER });
     entry = appendOpenLesson(entry, lyrics, { hoje: LATER });
@@ -98,7 +98,7 @@ describe('Caderno criado na tela inicial, no card', () => {
   });
 });
 
-describe('"Nova lição" num Caderno aberto de um arquivo', () => {
+describe('"Novo conteúdo" num Caderno aberto de um arquivo', () => {
   const opened = () =>
     registerOpenNotebook(emptyOpenNotebooksState(), notebookEntry(created(), 'meu.json'))
       .notebooks[0];

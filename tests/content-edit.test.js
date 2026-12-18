@@ -2,7 +2,7 @@
  * Editar um conteúdo do Caderno no editor geral (Prompt 3, parte 1c; Decisões 83a e 85): que
  * conteúdo abre no editor, o conteúdo a partir da lição, os trechos com a tradução e a marcação
  * que os acompanham pelo texto (D2), o salvar (dia de estudo só quando o corpo muda) e os tipos
- * do "Nova lição" (D3).
+ * do "Novo conteúdo" (D3).
  */
 import { describe, expect, test } from 'vitest';
 import { UI_LANGUAGES } from '../js/config.js';
@@ -191,7 +191,7 @@ describe('salvar a edição', () => {
     expect(lessonOf(saved).etiquetas).toEqual(['bolos']);
   });
 
-  test('trocar para Texto de Idiomas (D5): o tipo some, como no "Editar lição"', () => {
+  test('trocar para Texto de Idiomas (D5): o tipo some, como no "Editar conteúdo"', () => {
     const nb = recipes();
     const saved = edit(nb, { tipo: 'texto' });
     expect(lessonOf(saved).tipo).toBeUndefined();
@@ -296,7 +296,7 @@ describe('salvar a edição', () => {
   });
 });
 
-describe('os tipos do "Nova lição" (D3)', () => {
+describe('os tipos do "Novo conteúdo" (D3)', () => {
   test('Caderno de Música: a Letra e a Anotação no editor, os de Idiomas e os outros', () => {
     const types = newLessonTypes(notebook('musica', { tipo: 'letra', texto: 'Lá' }));
     expect(types.editor).toEqual(['letra', 'anotacao']);

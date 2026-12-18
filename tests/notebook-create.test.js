@@ -331,7 +331,7 @@ describe('versão nova: dia de estudo, aviso e status (P5g)', () => {
   test('lição nova com revisões em atraso: aviso e status', () => {
     const state = newVersionState(withDelay(), { hoje: TODAY });
     expect(state.pending).toBe(1);
-    expect(state.aviso).toBe('Lição nova adicionada, mas falta revisar 1 lição');
+    expect(state.aviso).toBe('Conteúdo novo adicionado, mas falta revisar 1 conteúdo');
     expect(state.status).toBe(NOTEBOOK_STATUS.estudouComAtrasadas);
     expect(state.evento).toBe('licaoNova');
   });
@@ -341,7 +341,7 @@ describe('versão nova: dia de estudo, aviso e status (P5g)', () => {
       appendLessonFromMaterial(newOne(), material({ titulo: 'Hotel' }), { hoje: TODAY }),
       { hoje: TODAY }
     );
-    expect(state.aviso).toBe('Lição nova adicionada, mas falta revisar 1 lição');
+    expect(state.aviso).toBe('Conteúdo novo adicionado, mas falta revisar 1 conteúdo');
     expect(state.status).toBe(NOTEBOOK_STATUS.estudouComHoje);
   });
 
@@ -627,7 +627,7 @@ describe('interface: criar, incrementar e baixar', () => {
     expect(result.versaoConteudo).toBe(2);
     const version = last();
     expect(version.querySelector('[data-pending-notice]').textContent).toContain(
-      'Lição nova adicionada, mas falta revisar 1 lição'
+      'Conteúdo novo adicionado, mas falta revisar 1 conteúdo'
     );
     expect(version.querySelector('[data-new-status]').textContent).toContain(
       NOTEBOOK_STATUS.estudouComHoje
@@ -722,7 +722,7 @@ describe('interface: criar, incrementar e baixar', () => {
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const files = fflate.unzipSync(new Uint8Array(await downloadedFiles[0].blob.arrayBuffer()));
     const xhtml = fflate.strFromU8(files['OEBPS/painel.xhtml']);
-    expect(xhtml).toContain('Lição nova adicionada, mas falta revisar 1 lição');
+    expect(xhtml).toContain('Conteúdo novo adicionado, mas falta revisar 1 conteúdo');
     expect(xhtml).toContain(NOTEBOOK_STATUS.estudouComAtrasadas);
   });
 

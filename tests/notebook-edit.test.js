@@ -345,7 +345,7 @@ describe('variante, versão nova e dia de estudo (Decisão 22, Decisão 9)', () 
       evento: STUDY_EVENTS.licaoEditada,
     });
     expect(state.evento).toBe('licaoEditada');
-    expect(state.aviso).toBe('Lição editada, mas falta revisar 3 lições');
+    expect(state.aviso).toBe('Conteúdo editado, mas falta revisar 3 conteúdos');
     expect(state.status).toBe(NOTEBOOK_STATUS.estudouComHoje);
   });
 });
@@ -387,7 +387,7 @@ describe('ida e volta: JSON, PDF e EPUB (P5h)', () => {
   });
 });
 
-describe('interface: lista de lições e diálogo "Editar lição"', () => {
+describe('interface: lista de lições e diálogo "Editar conteúdo"', () => {
   const dialogs = () => [...document.querySelectorAll('dialog')];
   const last = () => dialogs().at(-1);
   const answer = (value) => {
@@ -429,11 +429,11 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     expect(buttons.map((b) => b.dataset.editLesson)).toEqual(c.sessoes.map((s) => s.id));
     expect(buttons.every((b) => b.dataset.notebook === '2')).toBe(true);
     expect(buttons[0].textContent.trim()).toBe('✏️ Editar');
-    expect(buttons[0].getAttribute('aria-label')).toBe('Editar · Lição 1');
+    expect(buttons[0].getAttribute('aria-label')).toBe('Editar · Conteúdo 1');
     const english = document.createElement('div');
     english.innerHTML = String(lessonListHtml(c, 'en-US', { editar: { caderno: 0 } }));
     expect(english.querySelector('[data-edit-lesson]').getAttribute('aria-label')).toBe(
-      `${translate('✏️ Editar', 'en-US').replace(/^\S+\s+/, '')} · ${translate('Lição 1', 'en-US')}`
+      `${translate('✏️ Editar', 'en-US').replace(/^\S+\s+/, '')} · ${translate('Conteúdo 1', 'en-US')}`
     );
   });
 
@@ -442,7 +442,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     const onSave = vi.fn();
     const closed = openEditLesson(c, id(c, 0), { hoje: () => TODAY, onSave });
     const d = last();
-    expect(d.querySelector('.dialog__title').textContent).toBe('Editar lição');
+    expect(d.querySelector('.dialog__title').textContent).toBe('Editar conteúdo');
     expect(d.querySelector('#notebookVariant').value).toBe('en-US');
     const lines = [...d.querySelectorAll('[data-lesson-item]')];
     expect(lines.map((l) => l.querySelector('.lesson-item__text').textContent)).toEqual([
@@ -466,11 +466,11 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     expect(result.sessoes[0].conteudo.itens).toEqual(['ticket', 'train', 'bus', 'car']);
     expect(result.sessoes[0].conteudo.significados).toEqual(['bilhete', 'trem', '', '']);
     expect(onSave).toHaveBeenCalledWith(result);
-    expect(toast.sucesso).toHaveBeenCalledWith('Lição editada.');
+    expect(toast.sucesso).toHaveBeenCalledWith('Conteúdo editado.');
     const version = last();
     expect(version.querySelector('[data-new-version]')).not.toBeNull();
     expect(version.querySelector('[data-pending-notice]').textContent).toContain(
-      'Lição editada, mas falta revisar 3 lições'
+      'Conteúdo editado, mas falta revisar 3 conteúdos'
     );
   });
 
@@ -482,7 +482,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     d.querySelector('[data-save-edit]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(2));
     expect(last().textContent).toContain(
-      'Os 3 itens marcados serão apagados desta lição na versão nova.'
+      'Os 3 itens marcados serão apagados deste conteúdo na versão nova.'
     );
     answer('');
     await vi.waitFor(() => expect(dialogs()).toHaveLength(1));
@@ -584,7 +584,7 @@ describe('interface: lista de lições e diálogo "Editar lição"', () => {
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(1));
     const files = fflate.unzipSync(new Uint8Array(await downloadedFiles[0].blob.arrayBuffer()));
     expect(fflate.strFromU8(files['OEBPS/painel.xhtml'])).toContain(
-      'Lição editada, mas falta revisar 3 lições'
+      'Conteúdo editado, mas falta revisar 3 conteúdos'
     );
   });
 
@@ -650,7 +650,7 @@ describe('textos nos 8 idiomas', () => {
     'Criado em',
     'Revisar em',
     '✏️ Editar',
-    'Lição editada, mas falta revisar 1 lição',
+    'Conteúdo editado, mas falta revisar 1 conteúdo',
   ];
   const languages = Object.keys(UI_LANGUAGES).filter((language) => language !== 'pt-BR');
 

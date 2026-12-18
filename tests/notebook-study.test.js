@@ -160,10 +160,10 @@ describe('notebookStatus', () => {
     expect(NOTEBOOK_STATUS).toEqual({
       estudouComAtrasadas: 'Dia de estudo adicionado, mas revisões em atraso',
       estudouComHoje: 'Dia de estudo adicionado, mas revisões para hoje',
-      estudouSemPendentes: 'Dia de estudo adicionado e zero lições para revisar',
+      estudouSemPendentes: 'Dia de estudo adicionado e zero conteúdos para revisar',
       semEstudoComAtrasadas: 'Sem estudo hoje e com revisões em atraso',
       semEstudoComHoje: 'Sem estudo hoje e com revisões para hoje',
-      semEstudoSemPendentes: 'Sem estudo hoje e zero lições para revisar',
+      semEstudoSemPendentes: 'Sem estudo hoje e zero conteúdos para revisar',
       recordacao: 'Caderno de recordação: sem revisões programadas',
     });
   });
@@ -201,7 +201,7 @@ describe('fluxo com o Caderno real', () => {
     expect(pendingReviews(c, { hoje: today })).toBe(1);
     expect(notebookStatus(c, { hoje: today })).toBe(NOTEBOOK_STATUS.estudouComAtrasadas);
     expect(pendingReviewsNotice(c, STUDY_EVENTS.licaoNova, { hoje: today })).toBe(
-      'Lição nova adicionada, mas falta revisar 1 lição'
+      'Conteúdo novo adicionado, mas falta revisar 1 conteúdo'
     );
   });
 
@@ -211,10 +211,10 @@ describe('fluxo com o Caderno real', () => {
     const today = day(2026, 12, 8);
     c = recordStudyDay(c, { hoje: today });
     expect(pendingReviewsNotice(c, STUDY_EVENTS.licaoEditada, { hoje: today })).toBe(
-      'Lição editada, mas falta revisar 2 lições'
+      'Conteúdo editado, mas falta revisar 2 conteúdos'
     );
     expect(pendingReviewsNotice(c, STUDY_EVENTS.licaoNova, { hoje: today })).toBe(
-      'Lição nova adicionada, mas falta revisar 2 lições'
+      'Conteúdo novo adicionado, mas falta revisar 2 conteúdos'
     );
   });
 
@@ -263,8 +263,8 @@ describe('textos do painel nos 8 idiomas', () => {
     ...Object.values(NOTEBOOK_STATUS),
     NOTEBOOK_MESSAGES.hora,
     NOTEBOOK_MESSAGES.diasEstudo,
-    'Lição nova adicionada, mas falta revisar 1 lição',
-    'Lição editada, mas falta revisar 1 lição',
+    'Conteúdo novo adicionado, mas falta revisar 1 conteúdo',
+    'Conteúdo editado, mas falta revisar 1 conteúdo',
   ];
 
   test.each(languages)('%s traduz o status, as mensagens e os avisos', (language) => {
@@ -273,8 +273,8 @@ describe('textos do painel nos 8 idiomas', () => {
 
   test.each(languages)('%s mantém o número dos avisos com várias lições', (language) => {
     for (const text of [
-      'Lição nova adicionada, mas falta revisar 7 lições',
-      'Lição editada, mas falta revisar 7 lições',
+      'Conteúdo novo adicionado, mas falta revisar 7 conteúdos',
+      'Conteúdo editado, mas falta revisar 7 conteúdos',
     ]) {
       const translated = translate(text, language);
       expect(translated).not.toBe(text);
@@ -286,18 +286,18 @@ describe('textos do painel nos 8 idiomas', () => {
 describe('todayReviewsMessage', () => {
   const cases = [
     [['2026-12-11'], 'Hoje não tem nada para revisar'],
-    [['2026-12-10'], 'Hoje você precisa revisar 1 lição'],
-    [['2026-12-01'], 'Hoje você precisa revisar 1 lição, e ela está atrasada'],
-    [['2026-12-10', '2026-12-10', '2026-12-20'], 'Hoje você precisa revisar 2 lições'],
+    [['2026-12-10'], 'Hoje você precisa revisar 1 conteúdo'],
+    [['2026-12-01'], 'Hoje você precisa revisar 1 conteúdo, e ele está atrasado'],
+    [['2026-12-10', '2026-12-10', '2026-12-20'], 'Hoje você precisa revisar 2 conteúdos'],
     [
       ['2026-12-01', '2026-12-10', '2026-12-10'],
-      'Hoje você precisa revisar 3 lições, 1 delas atrasada',
+      'Hoje você precisa revisar 3 conteúdos, 1 deles atrasado',
     ],
     [
       ['2026-12-01', '2026-12-09', '2026-12-10'],
-      'Hoje você precisa revisar 3 lições, 2 delas atrasadas',
+      'Hoje você precisa revisar 3 conteúdos, 2 deles atrasados',
     ],
-    [['2026-12-01', '2026-12-09'], 'Hoje você precisa revisar 2 lições, 2 delas atrasadas'],
+    [['2026-12-01', '2026-12-09'], 'Hoje você precisa revisar 2 conteúdos, 2 deles atrasados'],
   ];
 
   test.each(cases)('revisões %j → %s', (reviews, message) => {

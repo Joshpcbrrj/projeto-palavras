@@ -1,8 +1,8 @@
 import { download, open, uploadFile, expect, test, checkAccessibility } from './support.js';
 
-/** "Nova lição" do card: escolhe o tipo (Decisão 85c) e continua. */
+/** "Novo conteúdo" do card: escolhe o tipo (Decisão 85c) e continua. */
 async function chooseType(page, card, name) {
-  await card.getByRole('button', { name: 'Nova lição · Meu misto' }).click();
+  await card.getByRole('button', { name: 'Novo conteúdo · Meu misto' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name }).check();
   await dialog.getByRole('button', { name: 'Continuar' }).click();
@@ -35,32 +35,32 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
 
   // O Caderno criado abre no card, com o aviso de que só fica guardado no download.
   const card = page.locator('li.material--notebook').filter({ hasText: 'Meu misto' });
-  await expect(card).toContainText('1 lição · Versão 1');
+  await expect(card).toContainText('1 conteúdo · Versão 1');
   await expect(card.locator('[data-created-notice]')).toBeVisible();
   await expect(card.locator('[data-edited-badge]')).toBeVisible();
   await checkAccessibility(page, 'Caderno criado, no card');
 
-  // "Nova lição": Palavras abre o diálogo de sempre, só com os tipos de Idiomas.
+  // "Novo conteúdo": Palavras abre o diálogo de sempre, só com os tipos de Idiomas.
   await chooseType(page, card, 'Palavras');
   dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Nova lição' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Novo conteúdo' })).toBeVisible();
   await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(3);
   await writeLesson(dialog, { type: 'palavras', language: 'en-US', text: 'apple\nbanana' });
-  await checkAccessibility(page, 'Nova lição');
-  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
-  await expect(card).toContainText('2 lições · Versão 1');
+  await checkAccessibility(page, 'Novo conteúdo');
+  await dialog.getByRole('button', { name: 'Acrescentar conteúdo' }).click();
+  await expect(card).toContainText('2 conteúdos · Versão 1');
 
   // A Letra vai ao editor geral, com este Caderno já escolhido em "Adicionar ao caderno".
   await chooseType(page, card, 'Letra');
   await expect(page).toHaveURL(/#\/conteudo\/letra$/);
   await page.locator('#contentLanguage').selectOption('es-ES');
   await page.locator('[data-content-field="artista"]').fill('Manu Chao');
-  await page.getByLabel('Conteúdo', { exact: true }).fill('Solo voy con mi pena');
+  await page.getByLabel('Texto', { exact: true }).fill('Solo voy con mi pena');
   await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Meu misto' })).toBeChecked();
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
-  await expect(card).toContainText('3 lições · Versão 1');
+  await expect(card).toContainText('3 conteúdos · Versão 1');
 
   const saved = await download(page, () =>
     card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
@@ -77,7 +77,7 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
   await uploadFile(page, '#filesInput', saved);
   const reopened = page.locator('li.material--notebook').filter({ hasText: 'Meu misto' });
-  await expect(reopened).toContainText('3 lições · Versão 1');
+  await expect(reopened).toContainText('3 conteúdos · Versão 1');
   await expect(reopened.locator('[data-created-notice]')).toHaveCount(0);
 });
 
@@ -97,8 +97,8 @@ test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e
   await dialog.getByRole('button', { name: 'Criar Caderno' }).click();
 
   const card = page.locator('li.material--notebook').filter({ hasText: 'Inglês' });
-  await expect(card).toContainText('1 lição · Versão 1');
-  await card.getByRole('button', { name: 'Nova lição · Inglês' }).click();
+  await expect(card).toContainText('1 conteúdo · Versão 1');
+  await card.getByRole('button', { name: 'Novo conteúdo · Inglês' }).click();
   const next = page.getByRole('dialog');
   const nextTypes = await next
     .locator('[data-lesson-type-select] > option')

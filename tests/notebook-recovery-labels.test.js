@@ -17,7 +17,17 @@ import { recoverNotebookFromEpub } from '../js/epub/notebook-recovery.js';
 import { generateNotebookDocument } from '../js/pdf/notebook.js';
 import { recoverNotebookFromPdf } from '../js/pdf/notebook-recovery.js';
 import { validateNotebook } from '../js/study/notebook.js';
-import { UI_LANGUAGES_WITHOUT_PDF_RECOVERY } from '../js/study/notebook-recovery.js';
+import {
+  UI_LANGUAGES_WITHOUT_PDF_RECOVERY,
+  readContentTitle,
+  readContentType,
+  readLessonTag,
+  readOutOfStudy,
+  recoveryLabels,
+  splitNoteLink,
+} from '../js/study/notebook-recovery.js';
+import { TITLE_LABEL, TYPE_LABEL, lessonTypeName } from '../js/study/notebook-types.js';
+import { translate } from '../js/services/i18n.js';
 import { RECOVERY_TODAY } from './helpers/notebook-recovery.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
@@ -105,5 +115,43 @@ describe('PDF: o rótulo antigo e o novo voltam iguais', () => {
     const current = await fromPdf(newPdf(language));
     expect(essentials(legacy)).toEqual(EXPECTED);
     expect(stable(current)).toEqual(stable(legacy));
+  });
+});
+
+describe('leitura dos rótulos, o antigo e o novo', () => {
+  test.each(LANGUAGES)('%s', (language) => {
+    const r = recoveryLabels(language);
+    const t = (text) => translate(text, language);
+    const current = t('Conteúdo {n}').replace('{n}', '4');
+    const legacy = t('Lição {n}').replace('{n}', '4');
+    const diary = lessonTypeName('diario', language);
+
+    expect(readLessonTag(current.toLocaleUpperCase(), r)).toEqual({
+      number: 4,
+      modo: null,
+      tipo: null,
+      novo: true,
+    });
+    expect(readLessonTag(`${legacy} · ${diary}`.toLocaleUpperCase(), r)).toMatchObject({
+      number: 4,
+      tipo: 'diario',
+    });
+
+    expect(readContentTitle(`${t(TITLE_LABEL)}: Na serra`, r)).toBe('Na serra');
+    expect(readContentTitle('Na serra', r)).toBe('Na serra');
+    expect(readContentType(`${t(TYPE_LABEL)}: ${diary}`, r)).toEqual({
+      tipo: 'diario',
+      modo: expect.any(String),
+    });
+    expect(readContentType(`${t(TYPE_LABEL)}: ???`, r)).toEqual({ tipo: null, modo: null });
+    expect(readContentType(diary, r)).toBeNull();
+
+    for (const label of [current, legacy]) {
+      expect(splitNoteLink(`a letra (${label} · Help!)`, r)).toEqual({
+        texto: 'a letra',
+        link: { destino: 'licao', numero: 4, titulo: 'Help!' },
+      });
+      expect(readOutOfStudy([`${label} · ${diary} · Help!`, r.outOfStudy], r)).toEqual([4]);
+    }
   });
 });

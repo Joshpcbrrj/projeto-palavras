@@ -2,7 +2,7 @@
  * "Editar Caderno", "Tornar Misto" e "Desfazer" no card "Cadernos abertos" (E12, Decisão 73):
  * num Caderno de Música, uma Receita pede o aviso; com "Tornar Misto" ela entra; o "Desfazer"
  * volta a Música, a Receita fica com a marca e uma Receita nova pede o aviso de novo. Desde a
- * parte 1c do Prompt 3, a Receita do "Nova lição" vai ao editor geral, e o aviso vem no
+ * parte 1c do Prompt 3, a Receita do "Novo conteúdo" vai ao editor geral, e o aviso vem no
  * "Adicionar ao caderno", com o Caderno do card já escolhido.
  */
 import * as fflate from 'fflate';
@@ -56,7 +56,7 @@ function chooseFiles(input, files) {
 let navigations = [];
 
 /**
- * "Nova lição" → Receita (em "Outros tipos") → o editor geral com o Caderno do card como destino
+ * "Novo conteúdo" → Receita (em "Outros tipos") → o editor geral com o Caderno do card como destino
  * → "Adicionar ao caderno". A volta ao card redesenha a tela, como a navegação.
  */
 async function writeRecipe() {

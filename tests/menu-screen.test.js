@@ -50,7 +50,7 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     expect(slot.closest('[aria-labelledby="homeContinueTitle"]')).not.toBeNull();
     expect(slot.previousElementSibling.matches('.home-continue')).toBe(true);
     expect(slot.textContent.trim()).toBe('');
-    // Os painéis antigos ("Lições" e "Abrir arquivo") e os atalhos saíram.
+    // Os painéis antigos ("Conteúdos" e "Abrir arquivo") e os atalhos saíram.
     expect(root.querySelector('[data-lesson-action], [data-shortcut]')).toBeNull();
   });
 

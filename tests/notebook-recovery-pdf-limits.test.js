@@ -9,7 +9,8 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { generateNotebookDocument } from '../js/pdf/notebook.js';
 import { extractNotebookFromPdf, recoverNotebookFromPdf } from '../js/pdf/notebook-recovery.js';
-import { RecoveryError } from '../js/study/notebook-recovery.js';
+import { LOSSES, RecoveryError, buildRecoveredNotebook } from '../js/study/notebook-recovery.js';
+import { translate } from '../js/services/i18n.js';
 import { RECOVERY_TODAY, fullNotebook } from './helpers/notebook-recovery.js';
 
 vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
@@ -101,15 +102,21 @@ describe('texto que muda de lugar ou de linha', () => {
   test('legenda, frase e parágrafo quebrados em duas linhas continuam inteiros', async () => {
     const extracted = await extractChanged((pages) => {
       wrap(
-        pageWith(pages, 'LIÇÃO 1 · PALAVRAS'),
+        pageWith(pages, 'CONTEÚDO 1'),
         'REVISAR: itens destacados precisam de atenção na próxima revisão.',
         'REVISAR: itens destacados precisam',
         'de atenção na próxima revisão.',
         10
       );
-      wrap(pageWith(pages, 'Cumprimentos'), 'See you tomorrow.', 'See you', 'tomorrow.', 12);
       wrap(
-        pageWith(pages, 'Uma viagem'),
+        pageWith(pages, 'Título: Cumprimentos'),
+        'See you tomorrow.',
+        'See you',
+        'tomorrow.',
+        12
+      );
+      wrap(
+        pageWith(pages, 'Título: Uma viagem'),
         'We took the train at noon.',
         'We took the',
         'train at noon.',
@@ -121,7 +128,7 @@ describe('texto que muda de lugar ou de linha', () => {
 
   test('texto antes do primeiro número e outro título na lista são ignorados', async () => {
     const extracted = await extractChanged((pages) => {
-      const page = pageWith(pages, 'LIÇÃO 1 · PALAVRAS');
+      const page = pageWith(pages, 'CONTEÚDO 1');
       page.itens.push(item('antes', 11.5, 85.04, 640), item('Outro título', 16, 51.02, 420));
     });
     expect(lesson(extracted, 1).itens).toEqual(lesson(original, 1).itens);
@@ -129,7 +136,7 @@ describe('texto que muda de lugar ou de linha', () => {
 
   test('número com detalhe ou com texto desconhecido na mesma linha: itens sem texto se perdem', async () => {
     const extracted = await extractChanged((pages) => {
-      pageWith(pages, 'Cumprimentos').itens.push(
+      pageWith(pages, 'Título: Cumprimentos').itens.push(
         item('3', 8.5, 58.89, 500),
         item('Nota: extra', 9, 82.2, 500),
         item('4', 8.5, 58.89, 470),
@@ -144,17 +151,44 @@ describe('texto que muda de lugar ou de linha', () => {
 describe('lições', () => {
   test('cabeçalho sem a faixa de datas: a lição volta sem as datas', async () => {
     const extracted = await extractChanged((pages) => {
-      const page = pageWith(pages, 'LIÇÃO 5 · PALAVRAS');
+      const page = pageWith(pages, 'CONTEÚDO 5');
       page.itens = page.itens.filter((i) => ![7, 10].includes(i.height));
     });
     expect(lesson(extracted, 5)).toMatchObject({ dataCriacao: null, dataRevisao: null, etapa: '' });
     expect(lesson(extracted, 5).itens).toEqual(lesson(original, 5).itens);
   });
 
+  test('etiqueta "CONTEÚDO N": o título sai sem o rótulo, e o tipo vem da linha "Tipo"', async () => {
+    expect(lesson(original, 1)).toMatchObject({
+      titulo: 'Na estação',
+      tipo: 'palavras',
+      novo: true,
+    });
+  });
+
+  test('sem a linha "Tipo", ou com ela sem o rótulo, o conteúdo não é lido', async () => {
+    const extracted = await extractChanged((pages) => {
+      withoutItems(pageWith(pages, 'CONTEÚDO 1'), 'Tipo: Palavras');
+      itemWith(pageWith(pages, 'CONTEÚDO 2'), 'Tipo: Frases').str = 'Frases';
+    });
+    for (const number of [1, 2]) {
+      expect(lesson(extracted, number)).toMatchObject({ modo: null, tipo: null });
+    }
+    // Sem a linha, a faixa de datas logo abaixo continua lida.
+    expect(lesson(extracted, 1).dataCriacao).toBe(lesson(original, 1).dataCriacao);
+    const { losses } = buildRecoveredNotebook(extracted, { hoje: RECOVERY_TODAY });
+    expect(losses).toEqual(
+      expect.arrayContaining([
+        translate(LOSSES.unreadLesson, 'pt-BR').replace('{n}', '1'),
+        translate(LOSSES.unreadLesson, 'pt-BR').replace('{n}', '2'),
+      ])
+    );
+  });
+
   test('texto sem trechos e tradução sem parágrafos ficam marcados como perdidos', async () => {
     const extracted = await extractChanged((pages) => {
       withoutItems(
-        pageWith(pages, 'Uma viagem'),
+        pageWith(pages, 'Título: Uma viagem'),
         'We took the train at noon.',
         'REVISAR',
         'The station was full.',
@@ -172,7 +206,7 @@ describe('lições', () => {
 
   test('tradução de frases volta item a item', async () => {
     const extracted = await extractChanged((pages) => {
-      const index = pages.indexOf(pageWith(pages, 'Cumprimentos'));
+      const index = pages.indexOf(pageWith(pages, 'Título: Cumprimentos'));
       pages.splice(index + 1, 0, {
         view: pages[index].view,
         itens: [
@@ -200,7 +234,7 @@ describe('lições', () => {
 
   test('sem nenhuma lição, o PDF é recusado', async () => {
     const refusal = extractChanged((pages) => {
-      pages.splice(pages.indexOf(pageWith(pages, 'LIÇÃO 1 · PALAVRAS')));
+      pages.splice(pages.indexOf(pageWith(pages, 'CONTEÚDO 1')));
     });
     await expect(refusal).rejects.toBeInstanceOf(RecoveryError);
     await expect(refusal).rejects.toMatchObject({ motivo: 'semLicoes' });

@@ -87,7 +87,7 @@ describe('Cadernos abertos', () => {
     const text = root.querySelector('#materialsArea').textContent;
     expect(text).toContain('Cadernos abertos (1)');
     expect(text).toContain('Inglês básico');
-    expect(text).toContain('2 lições');
+    expect(text).toContain('2 conteúdos');
     expect(text).toContain('Versão 2');
     expect(text).toContain('Arquivos abertos (1)');
     expect(root.querySelectorAll('.material--notebook')).toHaveLength(1);
@@ -147,7 +147,7 @@ describe('Cadernos abertos', () => {
     expect(root.querySelector('.material--notebook')).toBeNull();
   });
 
-  test('a lista mostra "lições" nos oito idiomas, sem a palavra antiga', async () => {
+  test('a lista mostra "conteúdos" nos oito idiomas, sem a palavra antiga', async () => {
     const oneLesson = createNotebook(
       { titulo: 'Outro', idioma: 'en-US' },
       { conteudo: { tipo: TYPES.SENTENCES, idioma: 'en-US', itens: ['Hi.'] } }
@@ -158,12 +158,12 @@ describe('Cadernos abertos', () => {
       for (const language of Object.keys(UI_LANGUAGES)) {
         applyUiLanguage(language);
         const text = root.querySelector('#materialsArea').textContent;
-        expect(text, language).toContain(translate('2 lições', language));
-        expect(text, language).toContain(translate('1 lição', language));
+        expect(text, language).toContain(translate('2 conteúdos', language));
+        expect(text, language).toContain(translate('1 conteúdo', language));
         expect(text, language).not.toMatch(OLD_WORD[language]);
       }
-      expect(translate('2 lições', 'en-US')).toBe('2 lessons');
-      expect(translate('1 lição', 'it-IT')).toBe('1 lezione');
+      expect(translate('2 conteúdos', 'en-US')).toBe('2 entries');
+      expect(translate('1 conteúdo', 'it-IT')).toBe('1 contenuto');
     } finally {
       applyUiLanguage('pt-BR');
     }
@@ -190,14 +190,14 @@ describe('Cadernos abertos', () => {
 
     test('com uma revisão para hoje e a sequência ao vivo', async () => {
       const text = await openIn(new Date(2026, 11, 5, 10));
-      expect(text).toContain('Hoje você precisa revisar 2 lições, 1 delas atrasada');
+      expect(text).toContain('Hoje você precisa revisar 2 conteúdos, 1 deles atrasado');
       expect(text).toContain('Sequência atual: 2 dias');
       expect(text).toContain(NOTEBOOK_STATUS.semEstudoComAtrasadas);
     });
 
     test('com atrasadas e a sequência zerada', async () => {
       const text = await openIn(new Date(2026, 11, 9, 10));
-      expect(text).toContain('Hoje você precisa revisar 2 lições, 2 delas atrasadas');
+      expect(text).toContain('Hoje você precisa revisar 2 conteúdos, 2 deles atrasados');
       expect(text).toContain('Sequência atual: 0 dias');
       expect(text).toContain('Recorde: 2 dias');
     });
@@ -209,7 +209,7 @@ describe('Cadernos abertos', () => {
           applyUiLanguage(language);
           const text = root.querySelector('[data-notebook-panel]').textContent;
           for (const original of [
-            'Hoje você precisa revisar 2 lições, 1 delas atrasada',
+            'Hoje você precisa revisar 2 conteúdos, 1 deles atrasado',
             'Sequência atual: 2 dias',
             'Recorde: 2 dias',
             NOTEBOOK_STATUS.semEstudoComAtrasadas,

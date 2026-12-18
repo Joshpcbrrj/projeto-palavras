@@ -95,7 +95,7 @@ describe('montagem: seção de notas', () => {
         destino: 'licao',
         id: l1.id,
         numero: 1,
-        rotulo: `Lesson 1 · ${l1.titulo}`,
+        rotulo: `Entry 1 · ${l1.titulo}`,
       }),
       expect.objectContaining({
         estado: 'id',
@@ -186,7 +186,7 @@ describe('PDF: seção de notas', () => {
     expect(first).toContain('[ ]');
     expect(first).toContain('[x]');
     expect(first).toContain('1.');
-    expect(first).toContain(`(Lição 2 · ${l2.titulo})`);
+    expect(first).toContain(`(Conteúdo 2 · ${l2.titulo})`);
     expect(text[notesPages[1].inicio - 1]).toContain('NOTA 2');
   });
 
@@ -200,7 +200,7 @@ describe('PDF: seção de notas', () => {
     ]);
     const text = (await pagesText(pdf))[notesPages[1].inicio - 1];
     expect(text).toContain('some.');
-    expect(text).not.toContain('(Lição 9');
+    expect(text).not.toContain('(Conteúdo 9');
   });
 
   test('o sumário ganha a seção "Notas" e cada nota, com link', async () => {
@@ -327,7 +327,7 @@ describe('EPUB: seção de notas', () => {
     const doc = xhtml(epubFiles(withNotes())['OEBPS/notas.xhtml']);
     const anchors = [...doc.querySelectorAll('#nota-2 a')];
     expect(anchors.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([
-      ['sessao-1.xhtml', `início (Lição 1 · ${l1.titulo})`],
+      ['sessao-1.xhtml', `início (Conteúdo 1 · ${l1.titulo})`],
       ['notas.xhtml#nota-1', 'a nota (Nota 1 · Acordes difíceis)'],
     ]);
     expect(doc.querySelector('#nota-2').textContent).toContain('some.');
@@ -403,10 +403,10 @@ describe('recuperação: notas', () => {
       edicoes: 3,
     });
     expect(n1.markdown).toBe(
-      `# Revisar\n\nVer **a letra** em [${l2.titulo}](#licao:${s2} "Lição 2 · ${l2.titulo}").\n\n- [ ] treinar\n- [x] ouvir\n\n1. um\n2. dois`
+      `# Revisar\n\nVer **a letra** em [${l2.titulo}](#licao:${s2} "Conteúdo 2 · ${l2.titulo}").\n\n- [ ] treinar\n- [x] ouvir\n\n1. um\n2. dois`
     );
     expect(n2.markdown).toBe(
-      `Começo em [início](#licao:${s1} "Lição 1 · ${l1.titulo}"), volta para [a nota](#nota:${n1.id} "Nota 1 · Acordes difíceis") e some.`
+      `Começo em [início](#licao:${s1} "Conteúdo 1 · ${l1.titulo}"), volta para [a nota](#nota:${n1.id} "Nota 1 · Acordes difíceis") e some.`
     );
     expect(recovered.losses.join('\n')).not.toMatch(/^Nota /m);
   });
@@ -469,7 +469,7 @@ describe('recuperação: notas', () => {
       const item =
         'um item de lista bem comprido que também passa da largura da página do PDF e por isso quebra numa segunda linha recuada';
       const markdown = (s1, s2) =>
-        `# Um título bem comprido que não cabe numa linha só da página do PDF e por isso precisa quebrar\n\n- um\n- ${item}\n\nTarefas:\n\n- [ ] \n- [x] b\n\nLinks vizinhos: [a](#licao:${s1} "Lição 1 · ${l1.titulo}") [b](#licao:${s2} "Lição 2 · ${l2.titulo}").\n\n${longText}`;
+        `# Um título bem comprido que não cabe numa linha só da página do PDF e por isso precisa quebrar\n\n- um\n- ${item}\n\nTarefas:\n\n- [ ] \n- [x] b\n\nLinks vizinhos: [a](#licao:${s1} "Conteúdo 1 · ${l1.titulo}") [b](#licao:${s2} "Conteúdo 2 · ${l2.titulo}").\n\n${longText}`;
       const recovered = await recover(
         withNotes({ notas: [{ ...NOTES[1], markdown: markdown(l1.id, l2.id) }] })
       );
@@ -533,7 +533,9 @@ describe('recuperação: notas', () => {
     expect(result.caderno.notas[1]).toMatchObject({ dataEdicao: '2026-12-03', edicoes: 0 });
     expect(result.losses).toEqual(
       expect.arrayContaining([
-        translate(LOSSES.noteLink, 'pt-BR').replace('{n}', '1').replace('{destino}', 'Lição 7 · X'),
+        translate(LOSSES.noteLink, 'pt-BR')
+          .replace('{n}', '1')
+          .replace('{destino}', 'Conteúdo 7 · X'),
         translate(LOSSES.noteUnread, 'pt-BR').replace('{n}', '2'),
         translate(LOSSES.noteEdits, 'pt-BR').replace('{n}', '3'),
       ])

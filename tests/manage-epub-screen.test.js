@@ -256,7 +256,7 @@ describe('visualizador', () => {
     change($('#manageChapter'), 'nav.xhtml');
     $('#manageEpubPage [data-chapter="sessao-2.xhtml"]').click();
     expect(chapterFile()).toBe('sessao-2.xhtml');
-    expect(text('[data-page-info]')).toBe('Lição 2 · seção 1');
+    expect(text('[data-page-info]')).toBe('Conteúdo 2 · seção 1');
     action('goto', notebook.sessoes[0].id).click();
     expect(chapterFile()).toBe('sessao-1.xhtml');
     expect($('[data-action="goto"]').textContent.trim()).toBe(T.verNoPdf);
@@ -290,7 +290,7 @@ describe('visualizador', () => {
 
     for (const page of pages[0].paginas) {
       $(`[data-action="section"][data-section="${page.pagina}"]`).click();
-      expect(text('[data-page-info]')).toBe(`Lição 1 · seção ${page.pagina}`);
+      expect(text('[data-page-info]')).toBe(`Conteúdo 1 · seção ${page.pagina}`);
       expect(boxes().map((b) => Number(b.dataset.item))).toEqual(page.itens);
     }
     expect($(`[data-section="${pages[0].paginas.length}"]`).getAttribute('aria-pressed')).toBe(
@@ -360,7 +360,7 @@ describe('visualizador', () => {
     action('goto', notebook.sessoes[0].id).click();
     expect(mocks.toast.aviso).toHaveBeenCalledWith(T.desatualizada);
     action('down', notebook.sessoes[0].id).click();
-    expect(changes()).toEqual(['Lição 1 movida para a posição 2']);
+    expect(changes()).toEqual(['Conteúdo 1 movido para a posição 2']);
   });
 
   test('a prévia depois de uma alteração volta ao mesmo capítulo e à mesma seção', async () => {
@@ -376,7 +376,7 @@ describe('visualizador', () => {
     Element.prototype.scrollIntoView = scroll;
     await screen.updatePreview();
     expect(chapterFile()).toBe('sessao-1.xhtml');
-    expect(text('[data-page-info]')).toBe('Lição 1 · seção 2');
+    expect(text('[data-page-info]')).toBe('Conteúdo 1 · seção 2');
     expect(scroll).toHaveBeenCalled();
     delete Element.prototype.scrollIntoView;
 
@@ -427,7 +427,7 @@ describe('ações', () => {
     expect(changes()).toEqual([]);
 
     click('[data-action="remove-page"]');
-    await vi.waitFor(() => expect(changes()).toEqual(['Lição 1: seção 1 apagada']));
+    await vi.waitFor(() => expect(changes()).toEqual(['Conteúdo 1: seção 1 apagada']));
     expect(screen.notebook.sessoes[0].conteudo.itens).toEqual(WORDS.slice(onSection.length));
     expect($('[data-stale-preview]')).not.toBeNull();
     await screen.removePage();
@@ -449,13 +449,13 @@ describe('ações', () => {
 
     change(boxes()[1], true);
     $('[data-level="fraca"]').click();
-    expect(changes()).toEqual(['Lição 2: 1 item marcado como "Revisar"']);
+    expect(changes()).toEqual(['Conteúdo 2: 1 item marcado como "Revisar"']);
     await screen.updatePreview();
     // O item "Revisar" aparece destacado no capítulo da prévia nova.
     expect($('#manageEpubPage [data-item="1"]').className).toBe('revisar');
     click('[data-action="select-all"]');
     $('[data-level="forte"]').click();
-    expect(changes().at(-1)).toBe('Lição 2: 2 itens marcados como "Entendi"');
+    expect(changes().at(-1)).toBe('Conteúdo 2: 2 itens marcados como "Entendi"');
     expect(screen.notebook.sessoes[1].conteudo.progresso.map((p) => p.nivel)).toEqual([
       'forte',
       'forte',
@@ -477,7 +477,7 @@ describe('ações', () => {
     expect(changes()).toHaveLength(2);
   });
 
-  test('mover, apagar lição, data, "Estudar esta lição" e modo de revisão', async () => {
+  test('mover, apagar lição, data, "Estudar este conteúdo" e modo de revisão', async () => {
     mount({ previewDelay: 60_000 });
     const notebook = await openNotebook();
     const [a, b, c] = notebook.sessoes.map((l) => l.id);
@@ -488,10 +488,10 @@ describe('ações', () => {
     change($(`[data-study="${b}"]`), false);
     change($('#manageReviewMode'), 'intervalo');
     expect(changes()).toEqual([
-      'Lição 1 movida para a posição 2',
-      'Lição 3 apagada',
-      'Lição 1: revisão em 2027-01-20',
-      'Lição 1 fora do estudo',
+      'Conteúdo 1 movido para a posição 2',
+      'Conteúdo 3 apagado',
+      'Conteúdo 1: revisão em 2027-01-20',
+      'Conteúdo 1 fora do estudo',
       'Modo de revisão: A cada 7 dias',
     ]);
     action('remove-lesson', a).click();
@@ -600,7 +600,7 @@ describe('paridade com o Gerenciar Caderno (PDF)', () => {
     const notebook = makeNotebook();
     const [first, second, third] = notebook.sessoes.map((l) => l.id);
 
-    // Pelo EPUB: apagar a seção 2 da Lição 1, "Revisar" num item da Lição 2, mover a Lição 3.
+    // Pelo EPUB: apagar a seção 2 do Conteúdo 1, "Revisar" num item do Conteúdo 2, mover o Conteúdo 3.
     mount({ previewDelay: 60_000 });
     await openNotebook(notebook);
     action('goto', first).click();
@@ -615,7 +615,7 @@ describe('paridade com o Gerenciar Caderno (PDF)', () => {
     action('up', third).click();
     const viaEpub = await savedJson(screen, notebook);
 
-    // Pelo PDF: as mesmas alterações, com a página 2 da Lição 1.
+    // Pelo PDF: as mesmas alterações, com a página 2 do Conteúdo 1.
     document.body.innerHTML = '<main id="app"></main>';
     root = document.getElementById('app');
     downloads = [];
@@ -639,14 +639,14 @@ describe('paridade com o Gerenciar Caderno (PDF)', () => {
     await upload(jsonFile(notebook));
     await previewReady();
     action('goto', first).click();
-    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Lição 1 · página 1'));
+    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Conteúdo 1 · página 1'));
     click('[data-action="next"]');
-    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Lição 1 · página 2'));
+    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Conteúdo 1 · página 2'));
     click('[data-action="remove-page"]');
     await vi.waitFor(() => expect(changes()).toHaveLength(1));
     await screen.updatePreview();
     action('goto', second).click();
-    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Lição 2 · página 1'));
+    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Conteúdo 2 · página 1'));
     change(boxes()[0], true);
     $('[data-level="fraca"]').click();
     action('up', third).click();
