@@ -423,7 +423,7 @@ export function lessonDetailsEditor(host, options) {
  * "Dados do conteúdo".
  * @param {HTMLElement} host
  * @param {{etiquetas?: string[], notebook?: object, onChange?: (tags: string[]) => void}} [options]
- * @returns {{read: () => string[]}} `read` devolve as etiquetas, com a digitada e ainda não
+ * @returns {{hasDraft: () => boolean, read: () => string[]}} `read` devolve as etiquetas, com a digitada e ainda não
  *   acrescentada (lança `NotebookError` se ela for recusada)
  */
 export function tagsEditor(host, { etiquetas: tags = [], notebook, onChange = () => {} } = {}) {
@@ -465,6 +465,7 @@ export function tagsEditor(host, { etiquetas: tags = [], notebook, onChange = ()
   });
   draw();
   return {
+    hasDraft: () => Boolean(host.querySelector('[data-new-tag]').value.trim()),
     read() {
       const draft = host.querySelector('[data-new-tag]').value.trim();
       return draft ? addTag(state.etiquetas, draft) : [...state.etiquetas];

@@ -1488,6 +1488,8 @@ export default {
   'Conteúdo salvo': 'Contenuto salvato',
   'Salvar avulso': 'Salva a sé',
   'Formato do arquivo': 'Formato del file',
+  'As novas alterações não entram neste download. Salve novamente para incluí-las.':
+    'Le nuove modifiche non saranno incluse in questo download. Salva di nuovo per includerle.',
   'Conteúdo salvo: {x}': 'Contenuto salvato: {x}',
   'Estudar agora': 'Studia ora',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':

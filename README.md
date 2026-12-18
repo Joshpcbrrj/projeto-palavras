@@ -70,6 +70,8 @@ A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** 
 
 Todo conteúdo nasce avulso: no editor, **Salvar avulso** baixa o conteúdo em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** o reabre para editar ou adicionar a um Caderno. Um conteúdo de Idiomas reaberto mostra as palavras, as frases ou o texto só para leitura, com **Estudar agora**.
 
+O editor prepara um arquivo por vez. Você pode continuar escrevendo. Se editar durante a geração, o app avisa uma vez que as mudanças ficam para o próximo download. Salve novamente para incluí-las. As etiquetas ficam só no Caderno. Mesmo depois de baixar o avulso, o editor pede confirmação antes de descartar uma etiqueta digitada ou adicionada.
+
 Cada cartão (menos **Idiomas**, que leva à subpágina de estudo) abre o editor geral: tipo, idioma, título, os campos do tipo (a data no Diário) e o campo **Texto**, com a prévia em forma de livro. **Adicionar ao caderno** põe o conteúdo num Caderno aberto (escolhendo a posição), em outro arquivo ou num Caderno novo. Em **Editar Caderno**, escolha um Caderno aberto nesta visita ou use **Abrir outro arquivo**; **Editar um conteúdo** pede o número e o título do conteúdo.
 
 Dentro de **Editar Caderno**, **Gerenciar páginas e conteúdos** aplica os campos válidos e abre o Caderno escolhido sem pedir o arquivo novamente. A tela indica **Caderno já aberto**. Para guardar as alterações, use **Salvar meu Caderno**. Reabrir o mesmo Caderno com alterações pendentes preserva a edição da visita. Baixe-a antes de trocar de versão.

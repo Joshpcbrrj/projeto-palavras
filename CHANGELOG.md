@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.1] - 2026-12-18
+
+### Correções
+
+- O editor prepara um avulso por vez, preserva a identidade do conteúdo e avisa quando uma edição fica fora do download. Ao sair, pede confirmação para descartar alterações pendentes, inclusive etiquetas digitadas ou adicionadas ao Caderno.
+
 ### Documentação
 
 - Registramos as Decisões 86–95 e a [rodada de estabilização](prompts/estabilizacao/README.md) antes da Nota do Prompt 3. A fila mantém a numeração e recebe critérios individuais, comparação de Cadernos por campo e evolução por linhas após o Editor Markdown.
