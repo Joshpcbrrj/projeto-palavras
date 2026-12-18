@@ -1480,6 +1480,8 @@ export default {
   'Conteúdo salvo': '保存した内容',
   'Salvar avulso': '単独で保存',
   'Formato do arquivo': 'ファイル形式',
+  'As novas alterações não entram neste download. Salve novamente para incluí-las.':
+    '新しい変更は今回のダウンロードには含まれません。変更を含めるにはもう一度保存してください。',
   'Conteúdo salvo: {x}': '内容を保存しました：{x}',
   'Estudar agora': '今すぐ学習',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':

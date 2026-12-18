@@ -1481,6 +1481,8 @@ export default {
   'Conteúdo salvo': 'Saved entry',
   'Salvar avulso': 'Save standalone',
   'Formato do arquivo': 'File format',
+  'As novas alterações não entram neste download. Salve novamente para incluí-las.':
+    'New changes won’t be included in this download. Save again to include them.',
   'Conteúdo salvo: {x}': 'Entry saved: {x}',
   'Estudar agora': 'Study now',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':

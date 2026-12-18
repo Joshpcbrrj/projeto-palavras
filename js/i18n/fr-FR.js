@@ -1501,6 +1501,8 @@ export default {
   'Conteúdo salvo': 'Contenu enregistré',
   'Salvar avulso': 'Enregistrer seul',
   'Formato do arquivo': 'Format du fichier',
+  'As novas alterações não entram neste download. Salve novamente para incluí-las.':
+    'Les nouvelles modifications seront absentes de ce téléchargement. Enregistrez à nouveau pour les inclure.',
   'Conteúdo salvo: {x}': 'Contenu enregistré : {x}',
   'Estudar agora': 'Étudier maintenant',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':

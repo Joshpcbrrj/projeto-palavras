@@ -467,3 +467,90 @@ describe('"Adicionar ao caderno"', () => {
     }
   );
 });
+describe.each(['pdf', 'epub'])('integridade do avulso %s', (format) => {
+  function start() {
+    const pending = Promise.withResolvers();
+    const save = vi.fn().mockReturnValueOnce(pending.promise).mockResolvedValue('novo');
+    mount('diario', { save, confirmLeave: () => false });
+    fill('[data-content-text]', 'A');
+    const done = screen.save(format);
+    return { pending, save, done };
+  }
+  test('F01 salva A e protege as duas edições posteriores', async () => {
+    const { pending, save, done } = start();
+    fill('[data-content-text]', 'B');
+    fill('[data-content-text]', 'BB');
+    pending.resolve('arquivo');
+    await done;
+    const { id, criadoEm, texto } = save.mock.calls[0][1];
+    expect(texto).toBe('A');
+    expect(screen.canLeave()).toBe(false);
+    expect(toast.info).toHaveBeenCalledTimes(1);
+    await screen.save('json');
+    expect(save.mock.calls[1][1]).toMatchObject({ id, criadoEm, texto: 'BB' });
+    expect(screen.dirty()).toBe(false);
+  });
+  test.each([true, false])('saída durante a geração com erro %s', async (fail) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { pending, done } = start();
+    select(root, '[data-content-language]', 'en-US');
+    expect(toast.info).toHaveBeenCalledTimes(1);
+    screen.unmount();
+    if (fail) pending.reject(new Error('falha'));
+    else pending.resolve('arquivo');
+    await done;
+    expect(toast.erro).not.toHaveBeenCalled();
+    expect(toast.sucesso).not.toHaveBeenCalled();
+    expect(screen.dirty()).toBe(true);
+  });
+  test('F02 impede cliques e chamadas concorrentes até a conclusão', async () => {
+    const { pending, save, done } = start();
+    for (const button of root.querySelectorAll('[data-content-save]')) {
+      button.click();
+      button.click();
+    }
+    void screen.save(format);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect($('[data-content-save]:enabled')).toBeNull();
+    expect(screen.canLeave()).toBe(false);
+    pending.resolve('arquivo');
+    await done;
+    expect($('[data-content-save]:disabled')).toBeNull();
+  });
+  test('F01 e F02 liberam nova tentativa após erro sem perder alterações', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { pending, done, save } = start();
+    fill('[data-content-text]', 'B');
+    fill('[data-content-text]', 'BB');
+    pending.reject(new Error('falha'));
+    await done;
+    expect(screen.dirty()).toBe(true);
+    expect(toast.info).toHaveBeenCalledTimes(1);
+    expect($('[data-content-save]:disabled')).toBeNull();
+    const retry = screen.save(format);
+    fill('[data-content-text]', 'C');
+    await retry;
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(toast.info).toHaveBeenCalledTimes(2);
+    expect(screen.dirty()).toBe(true);
+  });
+  test.each([true, false])('F03 protege etiqueta com confirmação %s', async (confirmed) => {
+    const save = vi.fn().mockResolvedValue('arquivo');
+    screen = new ContentEditorScreen(
+      'diario',
+      { destino: 'caderno' },
+      { save, confirmLeave: () => false }
+    );
+    mountScreen(screen, root);
+    fill('[data-new-tag]', 'viagem');
+    if (confirmed) $('[data-add-tag]').click();
+    expect(screen.canLeave()).toBe(false);
+    fill('[data-content-text]', 'A');
+    await screen.save(format);
+    expect(save.mock.calls[0][1]).not.toHaveProperty('etiquetas');
+    expect(screen.canLeave()).toBe(false);
+    if (confirmed) $('[data-remove-tag]').click();
+    else fill('[data-new-tag]', '');
+    expect(screen.dirty()).toBe(false);
+  });
+});

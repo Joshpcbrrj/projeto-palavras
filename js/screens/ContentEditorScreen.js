@@ -170,7 +170,11 @@ export class ContentEditorScreen {
 
   /** Há algo escrito que ainda não entrou num Caderno. */
   dirty() {
-    return Boolean(this.content) && !this.saved && contentChanged(this.content, this.initial);
+    return (
+      Boolean(this.content) &&
+      !this.saved &&
+      (Boolean(this.tags?.hasDraft()) || contentChanged(this.content, this.initial))
+    );
   }
 
   build(root) {
@@ -192,12 +196,14 @@ export class ContentEditorScreen {
         onChange: (etiquetas) => {
           this.content = { ...this.content, etiquetas };
           this.saved = false;
+          this.warnDuringSave();
         },
       });
     }
     this.drawTranslations();
     const form = root.querySelector('[data-content-form]');
     form.addEventListener('input', (e) => {
+      this.warnDuringSave();
       if (e.target.matches('[data-new-tag]')) return;
       this.read();
       if (e.target.matches('[data-content-text]')) this.drawTranslations();
@@ -205,6 +211,7 @@ export class ContentEditorScreen {
     form.addEventListener('change', (e) => {
       if (e.target.matches('[data-content-type]')) this.changeType(e.target.value);
       else this.read();
+      if (this.exporting && contentChanged(this.content, this.exporting)) this.warnDuringSave();
     });
     form.addEventListener('submit', (e) => e.preventDefault());
     root.querySelector('[data-content-add]')?.addEventListener('click', () => this.add());
@@ -232,6 +239,7 @@ export class ContentEditorScreen {
   }
 
   unmount() {
+    this.exporting = null;
     window.removeEventListener('beforeunload', this.onBeforeUnload);
   }
 
@@ -260,24 +268,41 @@ export class ContentEditorScreen {
     }
   }
 
-  /** "Salvar avulso" (Decisão 81a): baixa o arquivo e marca o conteúdo como salvo. */
+  warnDuringSave() {
+    if (!this.exporting || this.warned) return;
+    this.warned = true;
+    toast.info(CONTENT_EDITOR_TEXTS.editsDuringSave);
+  }
+
+  /** A geração usa o estado do início, mesmo que a pessoa continue escrevendo. */
   async save(format) {
+    if (this.exporting) return;
     const pkg = this.package();
     if (!pkg) return;
+    const snapshot = this.content;
+    this.exporting = snapshot;
+    this.warned = false;
+    const buttons = this.root.querySelectorAll('[data-content-save], [data-content-save-toggle]');
+    for (const button of buttons) button.disabled = true;
     let name;
     try {
       name = await this.deps.save(format, pkg, { hoje: this.deps.hoje() });
+      if (!this.exporting) return;
     } catch (error) {
       console.error(error);
-      toast.erro(error.message);
+      if (this.exporting) toast.erro(error.message);
       return;
+    } finally {
+      this.exporting = null;
+      for (const button of buttons) button.disabled = false;
     }
     // O próximo download mantém o `id` e a data de criação deste. Ao editar um conteúdo do
     // Caderno, o arquivo avulso é uma cópia: a edição continua pendente até "Salvar no Caderno".
     if (!this.edit) {
       this.content = { ...this.content, pacote: pkg };
-      this.initial = this.content;
-      this.saved = true;
+      // As etiquetas pertencem só ao Caderno. O avulso não quita essa pendência.
+      this.initial = { ...snapshot, pacote: pkg };
+      if (this.destino) this.initial.etiquetas = [];
     }
     toast.sucesso(CONTENT_EDITOR_TEXTS.avulsoSalvo.replace('{x}', name));
   }

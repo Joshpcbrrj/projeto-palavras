@@ -1476,6 +1476,8 @@ export default {
   'Conteúdo salvo': 'Сохранённая запись',
   'Salvar avulso': 'Сохранить отдельно',
   'Formato do arquivo': 'Формат файла',
+  'As novas alterações não entram neste download. Salve novamente para incluí-las.':
+    'Новые изменения не войдут в этот файл. Сохраните ещё раз, чтобы включить их.',
   'Conteúdo salvo: {x}': 'Запись сохранена: {x}',
   'Estudar agora': 'Учить сейчас',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':

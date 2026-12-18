@@ -1403,6 +1403,8 @@ export default {
   'Conteúdo salvo': '已保存的内容',
   'Salvar avulso': '单独保存',
   'Formato do arquivo': '文件格式',
+  'As novas alterações não entram neste download. Salve novamente para incluí-las.':
+    '此次下载不包含新的更改。请再次保存以包含这些更改。',
   'Conteúdo salvo: {x}': '内容已保存：{x}',
   'Estudar agora': '立即学习',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':

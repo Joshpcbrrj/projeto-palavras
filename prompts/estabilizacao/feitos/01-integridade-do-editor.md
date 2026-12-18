@@ -1,6 +1,6 @@
 # Estabilização 01 — Integridade do salvamento no editor
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 00 mesclada e conferida. Consultar [Decisão 87](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (F01–F03 · P0/P1).
 
