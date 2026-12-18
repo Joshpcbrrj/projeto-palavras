@@ -226,6 +226,25 @@ describe('conteúdo reaberto de um arquivo', () => {
     expect(screen.canLeave()).toBe(true);
   });
 
+  test('sem `redirect` próprio, o endereço de Idiomas navega depois da montagem', async () => {
+    const nav = await import('../js/core/nav.js');
+    const navigate = vi.fn();
+    nav.setNavigator(navigate);
+    mount('texto', {});
+    expect(navigate).not.toHaveBeenCalled();
+    await flush();
+    expect(navigate.mock.calls[0][0]).toBe('texto');
+    nav.setNavigator(() => {});
+  });
+
+  test('"Estudar agora" com o material recusado pelo validador não abre o estudo', () => {
+    const study = vi.fn();
+    mount('palavras', { conteudo: wordsPackage() }, { study });
+    screen.content.pacote = { ...screen.content.pacote, app: 'outro' };
+    $('[data-content-study]').click();
+    expect(study).not.toHaveBeenCalled();
+  });
+
   test('o "Adicionar ao caderno" de um conteúdo de Idiomas leva o material inteiro', async () => {
     const add = vi.fn(async () => true);
     const go = vi.fn();
@@ -339,6 +358,24 @@ describe('Marcador (Decisões 77 e 83k)', () => {
     }
     expect(panel.textContent).toContain('Salvar marcador');
     leave.remove();
+  });
+
+  test('"Salvar marcador" que falha diz "Marcador", com ou sem a mensagem do erro', async () => {
+    const { saveProgress } = await import('../js/ui/exportActions.js');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failing = (thrown) =>
+      new Proxy(
+        {},
+        {
+          get() {
+            throw thrown;
+          },
+        }
+      );
+    expect(saveProgress(failing(new Error('sem espaço')))).toBeNull();
+    expect(toast.erro).toHaveBeenLastCalledWith('Não foi possível salvar o Marcador. sem espaço');
+    expect(saveProgress(failing({}))).toBeNull();
+    expect(toast.erro).toHaveBeenLastCalledWith('Não foi possível salvar o Marcador. ');
   });
 
   test('a ajuda do Marcador está nos 8 idiomas', async () => {

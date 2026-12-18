@@ -23,7 +23,8 @@ Na dúvida entre duas soluções, escolher a que deixa o material mais pessoal e
 
 - `npm run dev`: servidor local (Vite) em http://localhost:5173.
 - `npm test`: testes com Vitest (`tests/`).
-- `npm run check`: lint, formatação e testes com cobertura. É a validação padrão antes de qualquer commit ou PR.
+- `npm run check`: lint, formatação, testes com cobertura e o `npm run test:patch`. É a validação padrão antes de qualquer commit ou PR.
+- `npm run test:patch` (`scripts/patch-coverage.js`): a conta do codecov/patch feita antes do PR. Lista as linhas novas de `js/` (desde a `origin/main`) sem execução ou com um ramo não percorrido. O codecov/patch exige 100% e falhou em vários PRs (por exemplo, o #113): antes do push, fazer `git fetch origin main` e deixar o `npm run test:patch` sem nenhuma linha. Cobrir com teste o valor padrão das dependências injetadas, o `if` que só retorna na falha e o `|| ''` das mensagens de erro.
 - `npm run test:coverage`: testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/pdf/format.js`.
 - Teste que importa o pacote `jsdom` direto roda fora da VM (pool `threads`): no Node 22, dentro da VM, ele falha com "SyntaxError: Unexpected token 'export'" (`@exodus/bytes`), só na CI. O `vitest.config.js` detecta esses arquivos pelo `import … from 'jsdom'`, e `tests/vitest-config.test.js` confere. Para conferir no Node 22: `npx -y -p node@22 node node_modules/vitest/vitest.mjs run tests/<arquivo>.test.js` (ver CONTRIBUTING.md, "Testes que usam o jsdom direto").
 - CI de cada PR (Prompt 17, feito): lint, formatação e testes no Node 22 e no 24; Codecov com meta de 100% das linhas novas e o total sem cair mais que 0,5 ponto (`codecov.yml`); CodeQL (workflow próprio, `codeql.yml`); revisão de dependências (falha em vulnerabilidade alta ou crítica); actionlint nos workflows.
