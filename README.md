@@ -74,6 +74,8 @@ O editor prepara um arquivo por vez. Você pode continuar escrevendo. Se editar 
 
 Cada cartão (menos **Idiomas**, que leva à subpágina de estudo) abre o editor geral: tipo, idioma, título, os campos do tipo (a data no Diário) e o campo **Texto**, com a prévia em forma de livro. **Adicionar ao caderno** põe o conteúdo num Caderno aberto (escolhendo a posição), em outro arquivo ou num Caderno novo. Em **Editar Caderno**, escolha um Caderno aberto nesta visita ou use **Abrir outro arquivo**; **Editar um conteúdo** pede o número e o título do conteúdo.
 
+Ao reabrir um Caderno em **Adicionar ao caderno**, você mantém a escolha mesmo se a lista mudar de ordem. O título, o criador e as opções do Caderno novo ficam no diálogo até você fechar. Se o destino ou a posição não existir mais, escolha de novo antes de adicionar.
+
 Dentro de **Editar Caderno**, **Gerenciar páginas e conteúdos** aplica os campos válidos e abre o Caderno escolhido sem pedir o arquivo novamente. A tela indica **Caderno já aberto**. Para guardar as alterações, use **Salvar meu Caderno**. Reabrir o mesmo Caderno com alterações pendentes preserva a edição da visita. Baixe-a antes de trocar de versão.
 
 Para estudar idiomas sem Caderno:

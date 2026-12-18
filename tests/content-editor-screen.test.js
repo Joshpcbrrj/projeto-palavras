@@ -398,6 +398,120 @@ describe('"Adicionar ao caderno"', () => {
     expect(openNotebookEntries()).toEqual([]);
   });
 
+  const positionField = () => dialog().querySelector('[data-content-position]');
+  const reopen = async (a) => {
+    const previous = dialog().querySelector('.content-add__choices');
+    chooseFiles(dialog().querySelector('[data-notebook-file]'), [jsonFile(a, 'a.json')]);
+    await vi.waitFor(() => expect(previous.isConnected).toBe(false));
+  };
+
+  test('reabrir A entre homônimos mantém o ID e a posição', async () => {
+    const a = notebook('Notas', 'misto');
+    const b = notebook('Notas', 'misto');
+    openCreatedNotebook(a);
+    openCreatedNotebook(b);
+    const original = structuredClone(b);
+    const done = open();
+    positionField().value = '0';
+    await reopen(a);
+    expect(openNotebookEntries().map((e) => e.id)).toEqual([b.id, a.id]);
+    confirm();
+    await expect(done).resolves.toBe(true);
+    const byId = (id) => openNotebookEntries().find((e) => e.id === id).caderno;
+    expect(byId(b.id)).toEqual(original);
+    expect(byId(a.id).sessoes.map((l) => l.tipo)).toEqual(['diario', 'anotacao']);
+  });
+
+  test('reabrir preserva título, criador e opções até cancelar', async () => {
+    const a = notebook('A', 'misto');
+    openCreatedNotebook(a);
+    const done = open();
+    dialog().querySelector('input[value="novo"]').click();
+    dialog().querySelector('#notebookTitle').value = 'Ideias';
+    dialog().querySelector('#notebookCreator').value = 'Ana';
+    select(dialog(), '#notebookReviewMode', 'intervalo');
+    dialog().querySelector('#notebookReviewDays').value = '23';
+    await reopen(a);
+    expect(dialog().querySelector('#notebookTitle').value).toBe('Ideias');
+    expect(dialog().querySelector('#notebookCreator').value).toBe('Ana');
+    expect(dialog().querySelector('#notebookReviewDays').value).toBe('23');
+    dialog().querySelector('[data-close]').click();
+    await expect(done).resolves.toBe(false);
+    expect(openNotebookEntries().map((e) => e.caderno)).toEqual([a]);
+  });
+
+  test('destino removido não transfere o conteúdo ao substituto', async () => {
+    openCreatedNotebook(notebook('A', 'misto'));
+    open();
+    clearNotebooks();
+    const b = notebook('B', 'misto');
+    openCreatedNotebook(b);
+    confirm();
+    await vi.waitFor(() =>
+      expect(dialog().querySelector('[data-add-status]').textContent).toBe('Escolha o Caderno')
+    );
+    expect(openNotebookEntries()[0].caderno.sessoes).toHaveLength(1);
+    expect(dialog().querySelector('input:checked')).toBeNull();
+  });
+
+  test('posição inválida exige nova escolha', async () => {
+    const a = notebook('A', 'misto');
+    openCreatedNotebook({ ...a, sessoes: [...a.sessoes, { ...a.sessoes[0], id: 'outra' }] });
+    const done = open();
+    positionField().value = '1';
+    clearNotebooks();
+    openCreatedNotebook(a);
+    confirm();
+    await vi.waitFor(() => expect(positionField().value).toBe(''));
+    expect(openNotebookEntries()[0].caderno.sessoes).toHaveLength(1);
+    positionField().value = '0';
+    confirm();
+    await expect(done).resolves.toBe(true);
+  });
+
+  test('cancelar durante a leitura de um EPUB descarta o resultado tardio', async () => {
+    const [material] = await readFile(jsonFile(notebook('A', 'misto'), 'a.json'));
+    let finish;
+    const reading = new Promise((resolve) => {
+      finish = resolve;
+    });
+    readEpubFile.mockReturnValueOnce(reading);
+    const done = open();
+    chooseFiles(dialog().querySelector('[data-notebook-file]'), [
+      new File(['epub'], 'a.epub', { type: 'application/epub+zip' }),
+    ]);
+    expect(dialog().querySelector('[data-confirm-add]').disabled).toBe(true);
+    dialog().querySelector('[data-close]').click();
+    await expect(done).resolves.toBe(false);
+    finish([material]);
+    await reading;
+    expect(openNotebookEntries()).toEqual([]);
+  });
+
+  test('abrir outro arquivo e voltar ao novo recupera o rascunho', async () => {
+    open();
+    dialog().querySelector('#notebookTitle').value = 'Ideias';
+    await reopen(notebook('A', 'misto'));
+    expect(positionField().value).toBe('fim');
+    dialog().querySelector('input[value="novo"]').click();
+    expect(dialog().querySelector('#notebookTitle').value).toBe('Ideias');
+  });
+
+  test('remover o destino durante Tornar Misto exige outra escolha', async () => {
+    openCreatedNotebook(notebook('Notas', 'anotacoes'));
+    open(content('livre'));
+    confirm();
+    await vi.waitFor(() => expect(dialogs()).toHaveLength(2));
+    clearNotebooks();
+    dialog().querySelector('[data-turn-mixed]').click();
+    await vi.waitFor(() =>
+      expect(dialog().querySelector('[data-add-status]').textContent).toBe('Escolha o Caderno')
+    );
+    expect(openNotebookEntries()).toEqual([]);
+    confirm();
+    expect(positionField()).toBeNull();
+  });
+
   test('o mesmo Caderno aberto de novo não muda a escolha', async () => {
     const same = notebook('A', 'misto');
     openCreatedNotebook(same);
