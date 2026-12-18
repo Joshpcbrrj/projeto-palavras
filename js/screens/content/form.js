@@ -194,7 +194,7 @@ function barTitleHtml(content, edit) {
  * A tela inteira do editor.
  * @param {object} content o conteúdo (`newContent`, `contentFromPackage` ou `contentFromLesson`)
  * @param {object} [view] `edit`: a lição editada (`numero` e o título do `caderno`); `fromNotebook`:
- *   o editor veio de um Caderno (o "Nova lição" ou a edição: a volta leva ao card e as etiquetas
+ *   o editor veio de um Caderno (o "Novo conteúdo" ou a edição: a volta leva ao card e as etiquetas
  *   aparecem, D4); `types`: os tipos do seletor
  */
 export function editorHtml(content, { edit, fromNotebook = Boolean(edit), types } = {}) {

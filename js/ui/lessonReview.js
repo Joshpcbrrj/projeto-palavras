@@ -54,7 +54,7 @@ function suggestionHtml(suggestion) {
 }
 
 /**
- * Pergunta "Como foi a revisão desta lição?", com a sugestão de `suggestResult` destacada
+ * Pergunta "Como foi a revisão deste conteúdo?", com a sugestão de `suggestResult` destacada
  * (o botão principal) e "Continuar estudando" para voltar.
  * @param {object} contentBefore conteúdo da lição antes do estudo
  * @param {object} contentAfter conteúdo depois do estudo

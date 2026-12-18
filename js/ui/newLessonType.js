@@ -1,5 +1,5 @@
 /**
- * "Nova lição" no card dos Cadernos abertos (Prompt 3, parte 1c; D3 da Decisão 85): antes de
+ * "Novo conteúdo" no card dos Cadernos abertos (Prompt 3, parte 1c; D3 da Decisão 85): antes de
  * escrever, a escolha do tipo, entre os que o Caderno aceita. Os tipos do editor geral abrem o
  * editor, com este Caderno já escolhido em "Adicionar ao caderno"; os de Idiomas (Palavras,
  * Frases e Texto), o diálogo de sempre; os outros tipos pedem "Tornar Misto" ao adicionar. Só
@@ -50,7 +50,7 @@ function groupHtml(legend, types, { checkedFirst = false, suggested = [] } = {})
 }
 
 /**
- * Abre a escolha do tipo do "Nova lição".
+ * Abre a escolha do tipo do "Novo conteúdo".
  * @param {object} notebook o Caderno aberto
  * @param {{editor: string[], idiomas: string[], outros: string[]}} types `newLessonTypes`
  * @param {string[]} [suggested] os tipos sugeridos pelo tipo do Caderno

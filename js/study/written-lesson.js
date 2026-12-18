@@ -18,7 +18,7 @@ import { lessonTypeMode } from './notebook-types.js';
 
 /** Textos deste módulo (traduzidos pela tela). */
 export const WRITTEN_MESSAGES = Object.freeze({
-  vazia: 'Escreva o conteúdo da lição.',
+  vazia: 'Escreva o texto do conteúdo.',
 });
 
 /** Tamanho máximo do título tirado da primeira linha. */

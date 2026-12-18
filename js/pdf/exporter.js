@@ -88,6 +88,9 @@ const EXTRA_SIZE = 9;
  * (o rasterizador de `js/pdf/raster.js`), então a recuperação acha o rótulo sem valor e
  * registra a perda.
  */
+/** Tamanho da linha "Tipo: …" no início do conteúdo do Caderno; a recuperação a reconhece por ele. */
+export const TYPE_LINE_SIZE = 12;
+
 export function drawExtraLine(esc, name, value) {
   const style = { size: EXTRA_SIZE, color: COLOR.soft };
   if (fitsLatin1(value) || !esc.rasterize) {

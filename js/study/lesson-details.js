@@ -164,7 +164,7 @@ export function applyLessonDetails(notebook, lessonId, details = {}) {
 }
 
 /**
- * Salva o diálogo "Editar lição": a edição do conteúdo (`editLesson`, que conta o dia de
+ * Salva o diálogo "Editar conteúdo": a edição do conteúdo (`editLesson`, que conta o dia de
  * estudo e soma a versão) e o tipo, os campos e as etiquetas. Sem mudança no conteúdo, a
  * versão nova sai por `newNotebookVersion`, sem dia de estudo. Sem mudança nenhuma,
  * `semMudanca`.

@@ -29,6 +29,8 @@ import {
   parseLocalDate,
   readItemDetails,
   readHiddenNotes,
+  readContentTitle,
+  readContentType,
   readLessonTag,
   readLessonExtra,
   applyLessonExtra,
@@ -44,7 +46,7 @@ import {
   labeledValue,
   splitNoteLink,
 } from '../study/notebook-recovery.js';
-import { CONTENT_WIDTH } from './exporter.js';
+import { CONTENT_WIDTH, TYPE_LINE_SIZE } from './exporter.js';
 import { getPdfJs } from './libs.js';
 import { NOTE_LIST, NOTE_MARKS, NOTE_SIZES } from './notes.js';
 
@@ -381,6 +383,18 @@ function readHeader(lines, r, lesson) {
   const title = [];
   while (i < lines.length && near(lines[i].size, 18, 0.8)) title.push(lines[i++]);
   lesson.titulo = join(title);
+  // Etiqueta nova (Decisão 81c): "Título: …" e, logo abaixo, "Tipo: …", que dá o modo do corpo.
+  if (lesson.novo) {
+    lesson.titulo = readContentTitle(lesson.titulo, r);
+    const type =
+      lines[i] && near(lines[i].size, TYPE_LINE_SIZE, 0.6)
+        ? readContentType(lines[i].texto, r)
+        : null;
+    if (type) {
+      Object.assign(lesson, type);
+      i++;
+    }
+  }
   const labels = lines[i] && near(lines[i].size, SIZE.infoLabel, 0.6) ? lines[i++] : null;
   const values = lines[i] && near(lines[i].size, SIZE.infoValue, 0.6) ? lines[i++] : null;
   if (labels && values) {
@@ -495,6 +509,7 @@ function readLesson(tag, lines, r) {
     number: tag.number,
     modo: tag.modo,
     tipo: tag.tipo,
+    novo: Boolean(tag.novo),
     titulo: '',
     dataCriacao: null,
     dataRevisao: null,

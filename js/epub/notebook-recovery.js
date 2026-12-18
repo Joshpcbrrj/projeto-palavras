@@ -23,6 +23,8 @@ import {
   parseLocalDate,
   readItemDetails,
   readHiddenNotes,
+  readContentTitle,
+  readContentType,
   readLessonTag,
   readLessonExtra,
   applyLessonExtra,
@@ -172,6 +174,7 @@ function readLesson(tag, blocks, r) {
     number: tag.number,
     modo: tag.modo,
     tipo: tag.tipo,
+    novo: Boolean(tag.novo),
     titulo: '',
     dataCriacao: null,
     dataRevisao: null,
@@ -191,7 +194,8 @@ function readLesson(tag, blocks, r) {
   for (const block of blocks) {
     if (block.tipo === 'titulo') {
       if (section === 'cabecalho' && !lesson.titulo) {
-        lesson.titulo = block.texto;
+        // Etiqueta nova (Decisão 81c): o título vem como "Título: …".
+        lesson.titulo = lesson.novo ? readContentTitle(block.texto, r) : block.texto;
         lesson.idiomaOrigem = LANGUAGES[block.langDoc] ? block.langDoc : null;
         continue;
       }
@@ -244,6 +248,12 @@ function readLesson(tag, blocks, r) {
     }
     if (block.tipo !== 'p') continue;
     const text = normalize(block.texto);
+    // Etiqueta nova: a linha "Tipo: …", logo depois do título, dá o tipo e o modo do corpo.
+    const type = lesson.novo && section === 'cabecalho' ? readContentType(text, r) : null;
+    if (type) {
+      Object.assign(lesson, type);
+      continue;
+    }
     // Variante da lição, logo depois da faixa do cabeçalho (Decisão 22). O texto visível vale
     // mais que o xml:lang, que outros programas podem trocar.
     const visibleLanguage = section === 'conteudo' ? labeledValue(text, r.campos.idioma) : null;

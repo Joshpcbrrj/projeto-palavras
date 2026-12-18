@@ -112,7 +112,7 @@ export async function settle(screen, state, errors) {
   screen.renderUpload();
 }
 
-/** "Refazer o JSON a partir das lições" (Prompt 11), com o Caderno leve ou quebrado. */
+/** "Refazer o JSON a partir dos conteúdos" (Prompt 11), com o Caderno leve ou quebrado. */
 export async function rebuild(screen, button) {
   const { leve: light } = uploadState(screen.upload.state);
   button.disabled = true;

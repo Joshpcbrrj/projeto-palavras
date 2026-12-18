@@ -24,8 +24,10 @@ import {
 } from '../config.js';
 import { translate } from '../services/i18n.js';
 
-/** Rótulo da linha do tipo do Caderno (capa, painel e card). */
+/** Rótulo da linha do tipo do Caderno (capa, painel e card) e do conteúdo no livro. */
 export const TYPE_LABEL = 'Tipo';
+/** Rótulo da linha do título do conteúdo no livro ("Título: …", Decisão 80a). */
+export const TITLE_LABEL = 'Título';
 /** Marca do Caderno misto calculado. */
 export const MIXED_MARK = 'Misto';
 /** Rótulo da linha das etiquetas no início da lição. */
@@ -62,7 +64,7 @@ export const typeFitsMode = (type, mode) => lessonTypeMode(type) === mode;
 /** Tipos de lição sugeridos para um tipo de Caderno. */
 export const suggestedLessonTypes = (type) => [...catalogEntry(type).licoes];
 
-/** Valor inicial de "Estudar esta lição" nas lições novas de um tipo de Caderno (Decisão 53b). */
+/** Valor inicial de "Estudar este conteúdo" nas lições novas de um tipo de Caderno (Decisão 53b). */
 export const initialStudy = (type) => catalogEntry(type).estudar;
 
 /**

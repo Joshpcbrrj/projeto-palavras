@@ -32,7 +32,7 @@ export const NOTES_UI_TEXTS = Object.freeze({
   botao: 'Notas',
   desligadas: 'Notas desligadas · {n} guardadas',
   vazio:
-    'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.',
+    'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.',
   ativas: 'Mostrar a seção "Notas" no PDF e no EPUB',
   ativasAjuda: 'Desligada, as notas continuam guardadas no Caderno.',
   nova: 'Nova nota',
@@ -66,7 +66,7 @@ export const NOTES_UI_TEXTS = Object.freeze({
   descartarMensagem: 'A nota tem mudanças que ainda não foram salvas.',
   descartar: 'Descartar',
   ajuda:
-    'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.',
+    'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para conteúdos e notas deste Caderno.',
 });
 
 const t = NOTES_UI_TEXTS;

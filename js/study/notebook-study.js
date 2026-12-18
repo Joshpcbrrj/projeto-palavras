@@ -19,10 +19,10 @@ import { isKeepsake, reviewLessons } from './review-mode.js';
 export const NOTEBOOK_STATUS = Object.freeze({
   estudouComAtrasadas: 'Dia de estudo adicionado, mas revisões em atraso',
   estudouComHoje: 'Dia de estudo adicionado, mas revisões para hoje',
-  estudouSemPendentes: 'Dia de estudo adicionado e zero lições para revisar',
+  estudouSemPendentes: 'Dia de estudo adicionado e zero conteúdos para revisar',
   semEstudoComAtrasadas: 'Sem estudo hoje e com revisões em atraso',
   semEstudoComHoje: 'Sem estudo hoje e com revisões para hoje',
-  semEstudoSemPendentes: 'Sem estudo hoje e zero lições para revisar',
+  semEstudoSemPendentes: 'Sem estudo hoje e zero conteúdos para revisar',
   recordacao: 'Caderno de recordação: sem revisões programadas',
 });
 
@@ -34,12 +34,12 @@ export const STUDY_EVENTS = Object.freeze({
 
 const PENDING_NOTICES = {
   [STUDY_EVENTS.licaoNova]: {
-    um: 'Lição nova adicionada, mas falta revisar 1 lição',
-    varios: 'Lição nova adicionada, mas falta revisar {n} lições',
+    um: 'Conteúdo novo adicionado, mas falta revisar 1 conteúdo',
+    varios: 'Conteúdo novo adicionado, mas falta revisar {n} conteúdos',
   },
   [STUDY_EVENTS.licaoEditada]: {
-    um: 'Lição editada, mas falta revisar 1 lição',
-    varios: 'Lição editada, mas falta revisar {n} lições',
+    um: 'Conteúdo editado, mas falta revisar 1 conteúdo',
+    varios: 'Conteúdo editado, mas falta revisar {n} conteúdos',
   },
 };
 
@@ -280,11 +280,11 @@ export function todayReviewsMessage(notebook, { hoje: today = new Date() } = {})
   if (!total) return 'Hoje não tem nada para revisar';
   if (total === 1) {
     return overdue.length
-      ? 'Hoje você precisa revisar 1 lição, e ela está atrasada'
-      : 'Hoje você precisa revisar 1 lição';
+      ? 'Hoje você precisa revisar 1 conteúdo, e ele está atrasado'
+      : 'Hoje você precisa revisar 1 conteúdo';
   }
-  if (!overdue.length) return `Hoje você precisa revisar ${total} lições`;
+  if (!overdue.length) return `Hoje você precisa revisar ${total} conteúdos`;
   return overdue.length === 1
-    ? `Hoje você precisa revisar ${total} lições, 1 delas atrasada`
-    : `Hoje você precisa revisar ${total} lições, ${overdue.length} delas atrasadas`;
+    ? `Hoje você precisa revisar ${total} conteúdos, 1 deles atrasado`
+    : `Hoje você precisa revisar ${total} conteúdos, ${overdue.length} deles atrasados`;
 }

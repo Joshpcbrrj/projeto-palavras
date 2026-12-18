@@ -1,5 +1,5 @@
 /**
- * Diálogos "Escolha o Caderno" e "Escolha a lição" (E13 2/2, Decisão 74g), abertos pela tela
+ * Diálogos "Escolha o Caderno" e "Escolha o conteúdo" (E13 2/2, Decisão 74g), abertos pela tela
  * inicial ("Editar Caderno" e o "Editar um conteúdo" dele, Prompt 3) e pela tela Revisar, quando
  * um arquivo escolhido traz mais de um Caderno.
  *
@@ -79,7 +79,7 @@ export async function chooseNotebook({ action, options, extra }) {
 }
 
 /**
- * "Escolha a lição" do "Editar lição".
+ * "Escolha o conteúdo" do "Editar conteúdo".
  * @param {object} notebook
  * @returns {Promise<string|null>} o `id` da lição, ou null
  */
@@ -89,7 +89,7 @@ export function chooseLesson(notebook) {
     message: NOTEBOOK_CHOICE_TEXTS.licaoMensagem,
     rows: lessonChoices(notebook).map((lesson) => ({
       value: lesson.id,
-      content: html`<span>Lição ${lesson.number}</span> ·
+      content: html`<span>Conteúdo ${lesson.number}</span> ·
         <span>${LESSON_TYPE_CATALOG[lesson.tipo].nome}</span> ·
         <span data-i18n-ignore>${lesson.titulo}</span>`,
     })),

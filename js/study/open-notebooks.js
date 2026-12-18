@@ -254,7 +254,7 @@ function previousTypeFor(openEntry, next) {
 }
 
 /**
- * "Nova lição" no card (E11): a lição escrita no app entra no fim do Caderno aberto, com o dia
+ * "Novo conteúdo" no card (E11): a lição escrita no app entra no fim do Caderno aberto, com o dia
  * de estudo (Decisão 9), e a versão nova sai uma vez por download (`downloadVersion`). Com
  * `turnMixed` (a escolha "Tornar Misto" do aviso de tipo restrito, E12), o Caderno vira Misto
  * antes; a troca não conta o dia, a lição conta.

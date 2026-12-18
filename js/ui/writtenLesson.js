@@ -1,10 +1,10 @@
 /**
  * Lição escrita no app (etapa E11, Decisão 71): o diálogo "Criar Caderno" da tela inicial, sem
- * material, e o diálogo "Nova lição" do card "Cadernos abertos".
+ * material, e o diálogo "Novo conteúdo" do card "Cadernos abertos".
  *
  * Só monta e liga (Decisão 68d): as regras ficam em `js/study/written-lesson.js` (a lição
  * escrita e o Caderno criado) e em `js/study/notebook-types.js` (o que cada
- * tipo de Caderno aceita). A seção "Lição" (tipo, campos e etiquetas) é a da E03 2/2
+ * tipo de Caderno aceita). A seção "Dados do conteúdo" (tipo, campos e etiquetas) é a da E03 2/2
  * (`lessonDetailsEditor`), sem o modo do corpo: todos os tipos que o Caderno aceita e, à parte,
  * os outros, que pedem "Tornar Misto" (E12, `askTurnMixed`).
  */
@@ -38,17 +38,17 @@ import { toast } from './toast.js';
 
 /** Textos fixos (traduzidos pelo catálogo, nos 8 idiomas). */
 export const WRITTEN_LESSON_TEXTS = Object.freeze({
-  idiomaPadrao: 'Idioma padrão das lições',
-  idiomaLicao: 'Idioma da lição',
-  tituloLicao: 'Título da lição (opcional)',
-  tituloAjuda: 'Sem título, a lição usa a primeira linha.',
-  conteudo: 'Conteúdo da lição',
+  idiomaPadrao: 'Idioma padrão dos conteúdos',
+  idiomaLicao: 'Idioma do conteúdo',
+  tituloLicao: 'Título do conteúdo (opcional)',
+  tituloAjuda: 'Sem título, o conteúdo usa a primeira linha.',
+  conteudo: 'Texto do conteúdo',
   umPorLinha: 'Um item por linha.',
   textoLivre: 'Escreva como quiser: as quebras de linha ficam.',
-  novaLicao: '➕ Nova lição',
-  novaLicaoTitulo: 'Nova lição',
-  novaLicaoRotulo: 'Nova lição · {titulo}',
-  licaoAcrescentada: 'Lição acrescentada. Baixe o JSON para guardar.',
+  novaLicao: '➕ Novo conteúdo',
+  novaLicaoTitulo: 'Novo conteúdo',
+  novaLicaoRotulo: 'Novo conteúdo · {titulo}',
+  licaoAcrescentada: 'Conteúdo acrescentado. Baixe o JSON para guardar.',
   guardar: 'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.',
 });
 
@@ -75,7 +75,7 @@ function languageSelectHtml(codes, value, labels) {
   </div>`;
 }
 
-/** Título, conteúdo e a seção "Lição" (tipo, campos e etiquetas) da lição escrita. */
+/** Título, conteúdo e a seção "Dados do conteúdo" (tipo, campos e etiquetas) da lição escrita. */
 function writtenLessonHtml() {
   const t = WRITTEN_LESSON_TEXTS;
   return html`<div data-lesson-details-host></div>
@@ -107,7 +107,7 @@ function writtenLessonHtml() {
 }
 
 /**
- * Liga a lição escrita: a seção "Lição" pelo tipo do Caderno e a ajuda do conteúdo pelo modo
+ * Liga a lição escrita: a seção "Dados do conteúdo" pelo tipo do Caderno e a ajuda do conteúdo pelo modo
  * do tipo escolhido (um item por linha ou texto livre).
  * @returns {{read: () => object, setNotebookType: (type: string) => void}}
  */
@@ -254,7 +254,7 @@ function lessonLanguages(notebook) {
 }
 
 /**
- * Diálogo "Nova lição" do card (E11): a lição escrita no app. Desde a parte 1c do Prompt 3
+ * Diálogo "Novo conteúdo" do card (E11): a lição escrita no app. Desde a parte 1c do Prompt 3
  * (Decisão 83a), só os tipos de Idiomas (`only`): os outros vão ao editor geral, depois da
  * escolha do tipo (`tipo`, o já escolhido). Com um tipo que o Caderno não aceita, o aviso de
  * tipo restrito (E12): sem "Tornar Misto", nada muda.

@@ -27,6 +27,7 @@ import {
   toLatin1,
   label,
   drawExtraLine,
+  TYPE_LINE_SIZE,
 } from './exporter.js';
 import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
@@ -116,7 +117,7 @@ function drawCover(esc, content, ref, notices) {
     [label('Criado em', ref), pdfDate(content.dataCriacao, ref)],
     [label('Atualizado em', ref), pdfDate(content.dataAtualizacao, ref)],
     [label('Versão do conteúdo', ref), String(content.versaoConteudo)],
-    [label('Lições', ref), String(content.sessoes.length)],
+    [label('Conteúdos', ref), String(content.sessoes.length)],
   ].filter(Boolean);
   for (const [name, value] of lines) {
     const block = esc.block(`${name}: ${value}`, { size: 11, color: COLOR.texto });
@@ -367,15 +368,21 @@ function drawToc(esc, tocPages, firstPage, startOf, ref) {
 
 function drawLessonHeader(esc, session, ref) {
   const { doc } = esc;
-  const tag = esc.block(
-    `${label(`Lição ${session.number}`, ref)} · ${session.typeName}`.toLocaleUpperCase(),
-    { size: 9, bold: true, color: COLOR.primary }
-  );
+  // "CONTEÚDO N", "Título: …" e "Tipo: …" (Decisões 80a e 81c); a recuperação lê as três e
+  // também o rótulo antigo, "LIÇÃO N · TIPO" com o título sozinho.
+  const tag = esc.block(session.label.toLocaleUpperCase(), {
+    size: 9,
+    bold: true,
+    color: COLOR.primary,
+  });
   tag.draw(MARGIN, esc.y);
   esc.y += tag.height + 1;
-  const title = esc.block(session.titulo, { size: 18, bold: true });
+  const title = esc.block(session.titleLine, { size: 18, bold: true });
   title.draw(MARGIN, esc.y);
-  esc.y += title.height + 3;
+  esc.y += title.height + 1;
+  const type = esc.block(session.typeLine, { size: TYPE_LINE_SIZE, color: COLOR.soft });
+  type.draw(MARGIN, esc.y);
+  esc.y += type.height + 3;
 
   const columns = [
     [label('Criado em', ref), pdfDate(session.dataCriacao, ref)],

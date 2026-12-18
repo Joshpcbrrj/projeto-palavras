@@ -1,8 +1,8 @@
 /**
  * Aviso de tipo restrito e "Tornar Misto" (etapa E12, Decisão 73): a pessoa pode acrescentar
  * uma lição de qualquer tipo em qualquer Caderno; quando o tipo do Caderno não aceita o da lição,
- * este diálogo avisa e oferece "Tornar Misto". Usado em "Nova lição", "Criar Caderno",
- * "Incrementar ao Caderno" e "Editar lição", com a regra única da E11 (`needsMixed`). Só monta
+ * este diálogo avisa e oferece "Tornar Misto". Usado em "Novo conteúdo", "Criar Caderno",
+ * "Incrementar ao Caderno" e "Editar conteúdo", com a regra única da E11 (`needsMixed`). Só monta
  * e liga (Decisão 68d); o foco volta para quem abriu.
  */
 
@@ -18,8 +18,8 @@ import { openDialog } from './dialog.js';
 export const RESTRICTED_TYPE_TEXTS = Object.freeze({
   titulo: 'Tipo de Caderno restrito',
   mensagem:
-    'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.',
-  desfazer: 'Dá para desfazer no "Editar Caderno": as lições continuam.',
+    'O tipo {caderno} é restrito e não aceita conteúdos do tipo {licao}. Para acrescentar este conteúdo, torne o Caderno Misto: ele passa a aceitar todos os tipos.',
+  desfazer: 'Dá para desfazer no "Editar Caderno": os conteúdos continuam.',
   tornarMisto: 'Tornar Misto',
   cancelar: 'Cancelar',
   outrosTipos: 'Outros tipos (tornam o Caderno Misto)',

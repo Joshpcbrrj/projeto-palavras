@@ -8,7 +8,7 @@
  * `newNotebookVersion` (`lesson-review.js`), para várias alterações e o "Desfazer" não
  * fazerem a versão pular números (Decisão 21). Não trocam o idioma do Caderno nem a variante
  * das lições (Decisão 22) e mantêm os campos opcionais (cópia quebrada, recuperação, modo de
- * revisão e "Estudar esta lição").
+ * revisão e "Estudar este conteúdo").
  *
  * O status, a situação das revisões, o sumário e as palavras repetidas são calculados na hora
  * a partir do Caderno (`notebook-study.js`, `notebook-repeated.js`), então já saem certos
@@ -38,11 +38,11 @@ export const MAX_TITLE = 200;
 export const MAX_HISTORY = 50;
 
 export const MANAGE_MESSAGES = Object.freeze({
-  semLicao: 'Esta lição não está no Caderno.',
+  semLicao: 'Este conteúdo não está no Caderno.',
   ultimaLicao:
-    'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.',
-  item: 'Este item não está na lição.',
-  licaoVazia: 'A lição precisa de pelo menos um item.',
+    'O Caderno precisa ter pelo menos um conteúdo. Este é o último e não pode ser apagado.',
+  item: 'Este item não está no conteúdo.',
+  licaoVazia: 'O conteúdo precisa de pelo menos um item.',
   posicao: 'Esta posição não existe no Caderno.',
   ordemTexto: 'A ordem dos parágrafos de um texto não muda.',
   titulo: 'O Caderno precisa de um título.',
@@ -51,16 +51,16 @@ export const MANAGE_MESSAGES = Object.freeze({
   nivel: 'Escolha "Entendi" ou "Revisar".',
   nivelTexto:
     '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.',
-  soTexto: 'Marcar trechos vale só para lições de Texto.',
-  trecho: 'Este trecho não está no texto da lição.',
+  soTexto: 'Marcar trechos vale só para conteúdos de Texto.',
+  trecho: 'Este trecho não está no texto do conteúdo.',
   modoRevisao: 'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.',
-  estudar: 'Informe se a lição entra no estudo (sim ou não).',
-  pagina: 'Esta página não está no mapa da lição.',
-  paginaSemItens: 'Esta página não tem itens da lição para apagar.',
+  estudar: 'Informe se o conteúdo entra no estudo (sim ou não).',
+  pagina: 'Esta página não está no mapa do conteúdo.',
+  paginaSemItens: 'Esta página não tem itens do conteúdo para apagar.',
 });
 
 /** Aviso de `setReviewDate` quando a data já passou (a operação é aceita). */
-export const PAST_DATE_NOTICE = 'A data já passou: a lição fica com a revisão atrasada.';
+export const PAST_DATE_NOTICE = 'A data já passou: o conteúdo fica com a revisão atrasada.';
 
 /** Níveis por item (Decisão 23): "Entendi" é `forte`; "Revisar" é `fraca`. */
 export const ITEM_LEVELS = Object.freeze({ UNDERSTOOD: 'forte', REVIEW: 'fraca' });
@@ -345,7 +345,7 @@ export function setReviewMode(notebook, mode) {
 }
 
 /**
- * Marca ou desmarca "Estudar esta lição" (E01, Decisão 53). Marcada é o padrão, então o campo
+ * Marca ou desmarca "Estudar este conteúdo" (E01, Decisão 53). Marcada é o padrão, então o campo
  * sai da lição. As datas e a etapa ficam como estavam: marcada de novo, a lição volta de onde
  * parou.
  * @throws {NotebookError}

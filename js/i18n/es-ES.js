@@ -778,8 +778,9 @@ export default {
   'Criado em': 'Creado el',
   'Atualizado em': 'Actualizado el',
   'Versão do conteúdo': 'Versión del contenido',
-  Lições: 'Lecciones',
+  Conteúdos: 'Contenidos',
   'Lição {n}': 'Lección {n}',
+  'Conteúdo {n}': 'Contenido {n}',
   Etapa: 'Etapa',
   Intervalo: 'Intervalo',
   dia: 'día',
@@ -787,8 +788,8 @@ export default {
   Capa: 'Portada',
   'Cadernos abertos ({n})': 'Cuadernos abiertos ({n})',
   'Limpar cadernos': 'Limpiar cuadernos',
-  '{n} lições': '{n} lecciones',
-  '1 lição': '1 lección',
+  '{n} conteúdos': '{n} contenidos',
+  '1 conteúdo': '1 contenido',
   'Versão {n}': 'Versión {n}',
   'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
     'No se pudo usar la imagen de portada. El PDF se generó con la portada predeterminada.',
@@ -805,12 +806,11 @@ export default {
   'O idioma do Caderno não é suportado.': 'El idioma del cuaderno no es compatible.',
   'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
     'La imagen de portada debe ser PNG, JPEG o WebP de hasta 2 MB.',
-  'O Caderno precisa ter pelo menos uma lição.': 'El cuaderno debe tener al menos una lección.',
-  'O Caderno chegou ao limite de 500 lições.': 'El cuaderno llegó al límite de 500 lecciones.',
-  'A lição do Caderno está incompleta ou corrompida.':
-    'La lección del cuaderno está incompleta o dañada.',
-  'O conteúdo da lição está vazio ou corrompido.':
-    'El contenido de la lección está vacío o dañado.',
+  'O Caderno precisa ter pelo menos um conteúdo.': 'El cuaderno debe tener al menos un contenido.',
+  'O Caderno chegou ao limite de 500 conteúdos.': 'El cuaderno llegó al límite de 500 contenidos.',
+  'O conteúdo do Caderno está incompleto ou corrompido.':
+    'El contenido del cuaderno está incompleto o dañado.',
+  'O texto do conteúdo está vazio ou corrompido.': 'El texto del contenido está vacío o dañado.',
   'Data inválida. Use o formato AAAA-MM-DD.': 'Fecha no válida. Usa el formato AAAA-MM-DD.',
   'Etapa de revisão inválida.': 'Etapa de repaso no válida.',
   'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -824,18 +824,19 @@ export default {
     'Día de estudio añadido, pero hay repasos atrasados',
   'Dia de estudo adicionado, mas revisões para hoje':
     'Día de estudio añadido, pero hay repasos para hoy',
-  'Dia de estudo adicionado e zero lições para revisar':
-    'Día de estudio añadido y cero lecciones para repasar',
+  'Dia de estudo adicionado e zero conteúdos para revisar':
+    'Día de estudio añadido y cero contenidos para repasar',
   'Sem estudo hoje e com revisões em atraso': 'Sin estudio hoy y con repasos atrasados',
   'Sem estudo hoje e com revisões para hoje': 'Sin estudio hoy y con repasos para hoy',
-  'Sem estudo hoje e zero lições para revisar': 'Sin estudio hoy y cero lecciones para repasar',
-  'Lição nova adicionada, mas falta revisar 1 lição':
-    'Lección nueva añadida, pero falta repasar 1 lección',
-  'Lição nova adicionada, mas falta revisar {n} lições':
-    'Lección nueva añadida, pero faltan por repasar {n} lecciones',
-  'Lição editada, mas falta revisar 1 lição': 'Lección editada, pero falta repasar 1 lección',
-  'Lição editada, mas falta revisar {n} lições':
-    'Lección editada, pero faltan por repasar {n} lecciones',
+  'Sem estudo hoje e zero conteúdos para revisar': 'Sin estudio hoy y cero contenidos para repasar',
+  'Conteúdo novo adicionado, mas falta revisar 1 conteúdo':
+    'Contenido nuevo añadido, pero falta repasar 1 contenido',
+  'Conteúdo novo adicionado, mas falta revisar {n} conteúdos':
+    'Contenido nuevo añadido, pero faltan por repasar {n} contenidos',
+  'Conteúdo editado, mas falta revisar 1 conteúdo':
+    'Contenido editado, pero falta repasar 1 contenido',
+  'Conteúdo editado, mas falta revisar {n} conteúdos':
+    'Contenido editado, pero faltan por repasar {n} contenidos',
 
   // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
   'Painel de estudo': 'Panel de estudio',
@@ -857,14 +858,14 @@ export default {
   Atrasadas: 'Atrasados',
   'Para hoje': 'Para hoy',
   'Hoje não tem nada para revisar': 'Hoy no hay nada para repasar',
-  'Hoje você precisa revisar 1 lição': 'Hoy tienes que repasar 1 lección',
-  'Hoje você precisa revisar 1 lição, e ela está atrasada':
-    'Hoy tienes que repasar 1 lección, y está atrasada',
-  'Hoje você precisa revisar {n} lições': 'Hoy tienes que repasar {n} lecciones',
-  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
-    'Hoy tienes que repasar {total} lecciones, 1 de ellas atrasada',
-  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
-    'Hoy tienes que repasar {total} lecciones, {n} de ellas atrasadas',
+  'Hoje você precisa revisar 1 conteúdo': 'Hoy tienes que repasar 1 contenido',
+  'Hoje você precisa revisar 1 conteúdo, e ele está atrasado':
+    'Hoy tienes que repasar 1 contenido, y está atrasado',
+  'Hoje você precisa revisar {n} conteúdos': 'Hoy tienes que repasar {n} contenidos',
+  'Hoje você precisa revisar {total} conteúdos, 1 deles atrasado':
+    'Hoy tienes que repasar {total} contenidos, 1 de ellos atrasado',
+  'Hoje você precisa revisar {total} conteúdos, {n} deles atrasados':
+    'Hoy tienes que repasar {total} contenidos, {n} de ellos atrasados',
   'Sequência atual: 1 dia': 'Racha actual: 1 día',
   'Sequência atual: {n} dias': 'Racha actual: {n} días',
   'Recorde: 1 dia': 'Récord: 1 día',
@@ -948,67 +949,68 @@ export default {
     'Este PDF se creó con la interfaz en japonés, chino o ruso: las etiquetas salen como imagen y no se puede rehacer el JSON a partir de él. Usa el EPUB del cuaderno o el JSON.',
   'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
     'Este PDF no tiene texto seleccionable (puede estar escaneado o ser solo imagen). No se puede rehacer el JSON a partir de él. Usa el EPUB del cuaderno o el JSON.',
-  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'No se pudo recuperar ninguna lección de este PDF: el contenido se dibujó como imagen (japonés, coreano, chino o ruso). Usa el EPUB del cuaderno o el JSON.',
-  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'No se pudieron reconocer las lecciones de este archivo. Puede haber sido muy modificado fuera de la app. Usa el EPUB del cuaderno o el JSON.',
-  'A hora de criação de cada lição (fica 00:00).':
-    'La hora de creación de cada lección (queda 00:00).',
-  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
-    'Las preferencias de estudio y de audio de cada lección (modo, velocidad, repeticiones y pausas).',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'No se pudo recuperar ningún contenido de este PDF: el texto se dibujó como imagen (japonés, coreano, chino o ruso). Usa el EPUB del cuaderno o el JSON.',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'No se pudieron reconocer los contenidos de este archivo. Puede haber sido muy modificado fuera de la app. Usa el EPUB del cuaderno o el JSON.',
+  'A hora de criação de cada conteúdo (fica 00:00).':
+    'La hora de creación de cada contenido (queda 00:00).',
+  'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
+    'Las preferencias de estudio y de audio de cada contenido (modo, velocidad, repeticiones y pausas).',
   'O nível do material (iniciante, intermediário ou fluente).':
     'El nivel del material (principiante, intermedio o fluido).',
-  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
-    'Las marcas de favorito de las lecciones que no muestran la sección "Mis palabras importantes".',
-  'O idioma da tradução das lições sem tradução.':
-    'El idioma de la traducción de las lecciones sin traducción.',
+  'As marcas de favorito dos conteúdos que não mostram a seção "Minhas palavras importantes".':
+    'Las marcas de favorito de los contenidos que no muestran la sección "Mis palabras importantes".',
+  'O idioma da tradução dos conteúdos sem tradução.':
+    'El idioma de la traducción de los contenidos sin traducción.',
   'As linhas em branco e os espaços extras dos textos.':
     'Las líneas en blanco y los espacios extra de los textos.',
-  'Os identificadores internos das lições (o app cria outros).':
-    'Los identificadores internos de las lecciones (la app crea otros).',
+  'Os identificadores internos dos conteúdos (o app cria outros).':
+    'Los identificadores internos de los contenidos (la app crea otros).',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     'La imagen de portada (el PDF no guarda la imagen en un formato que la app pueda reabrir).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     'Comillas curvas, rayas y puntos suspensivos, que el PDF cambia por signos simples.',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
     'Días de estudio anteriores al calendario: el cuaderno tenía {total}; se recuperaron {n}.',
-  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
-    'Lección {n}: el contenido se dibujó como imagen y no se pudo leer.',
-  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
-    'Lección {n}: no se pudo leer el contenido (el archivo puede haberse convertido o editado fuera de la app).',
-  'Lição {n}: {itens} itens desenhados como imagem.':
-    'Lección {n}: {itens} elementos dibujados como imagen.',
-  'Lição {n}: o título foi desenhado como imagem.': 'Lección {n}: el título se dibujó como imagen.',
+  'Conteúdo {n}: o texto foi desenhado como imagem e não pôde ser lido.':
+    'Contenido {n}: el texto se dibujó como imagen y no se pudo leer.',
+  'Conteúdo {n}: o texto não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'Contenido {n}: no se pudo leer el texto (el archivo puede haberse convertido o editado fuera de la app).',
+  'Conteúdo {n}: {itens} itens desenhados como imagem.':
+    'Contenido {n}: {itens} elementos dibujados como imagen.',
+  'Conteúdo {n}: o título foi desenhado como imagem.':
+    'Contenido {n}: el título se dibujó como imagen.',
   'O título do Caderno foi desenhado como imagem.': 'El título del cuaderno se dibujó como imagen.',
-  'Lição {n}: a tradução foi desenhada como imagem.':
-    'Lección {n}: la traducción se dibujó como imagen.',
-  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
-    'Lección {n}: la división en párrafos alrededor de los fragmentos marcados "Repasar" (ellos y sus vecinos quedan en un solo párrafo).',
-  'Refazer o JSON a partir das lições': 'Rehacer el JSON a partir de las lecciones',
-  'Refazer o JSON a partir das lições?': '¿Rehacer el JSON a partir de las lecciones?',
-  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    'Se recuperaron {licoes} de {total} lecciones, con {itens} elementos y {dias} días de estudio. La recuperación es parcial: el JSON rehecho es una nueva versión del cuaderno, marcada como recuperada.',
+  'Conteúdo {n}: a tradução foi desenhada como imagem.':
+    'Contenido {n}: la traducción se dibujó como imagen.',
+  'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'Contenido {n}: la división en párrafos alrededor de los fragmentos marcados "Repasar" (ellos y sus vecinos quedan en un solo párrafo).',
+  'Refazer o JSON a partir dos conteúdos': 'Rehacer el JSON a partir de los contenidos',
+  'Refazer o JSON a partir dos conteúdos?': '¿Rehacer el JSON a partir de los contenidos?',
+  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    'Se recuperaron {licoes} de {total} contenidos, con {itens} elementos y {dias} días de estudio. La recuperación es parcial: el JSON rehecho es una nueva versión del cuaderno, marcada como recuperada.',
   'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
     'Se puede recuperar el JSON a partir del cuaderno, pero puede haber pérdida de:',
   'Refazer o JSON': 'Rehacer el JSON',
   'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
     'JSON rehecho. Descarga el nuevo JSON y guárdalo junto con el cuaderno.',
-  'JSON refeito a partir das lições': 'JSON rehecho a partir de las lecciones',
+  'JSON refeito a partir dos conteúdos': 'JSON rehecho a partir de los contenidos',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Crear cuaderno',
   'Incrementar ao Caderno': 'Añadir al cuaderno',
   'Converter em Caderno': 'Convertir en cuaderno',
-  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'El cuaderno reúne lecciones de un mismo idioma, con repaso espaciado. Usa el material actual, con el progreso.',
+  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'El cuaderno reúne contenidos de un mismo idioma, con repaso espaciado. Usa el material actual, con el progreso.',
   'Título do Caderno': 'Título del cuaderno',
   'Criado por (opcional)': 'Creado por (opcional)',
   'Idioma do Caderno': 'Idioma del cuaderno',
   'O idioma do Caderno não muda depois.': 'El idioma del cuaderno no cambia después.',
-  'Variante desta lição': 'Variante de esta lección',
+  'Variante deste conteúdo': 'Variante de este contenido',
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     'Viene del material. Tu elección vale más que la detección automática.',
-  'Acrescentar lição': 'Añadir lección',
+  'Acrescentar conteúdo': 'Añadir contenido',
   'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Archivo del cuaderno (JSON, PDF o EPUB)',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     'El archivo enviado no se modifica: la app genera una versión nueva para descargar.',
@@ -1017,9 +1019,9 @@ export default {
   'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Envía el JSON, el PDF o el EPUB del cuaderno.',
   'Caderno pronto para baixar': 'Cuaderno listo para descargar',
   'Caderno criado.': 'Cuaderno creado.',
-  'Lição adicionada ao Caderno.': 'Lección añadida al cuaderno.',
-  'O idioma de uma lição não é o idioma do Caderno.':
-    'El idioma de una lección no es el idioma del cuaderno.',
+  'Conteúdo adicionado ao Caderno.': 'Contenido añadido al cuaderno.',
+  'O idioma de um conteúdo não é o idioma do Caderno.':
+    'El idioma de un contenido no es el idioma del cuaderno.',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
     'Este material está en {material}; este cuaderno es de {caderno}. Crea otro cuaderno para él.',
   'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
@@ -1029,12 +1031,11 @@ export default {
     'El {formato} no se pudo generar y quedó fuera del ZIP.',
 
   // Editar lições do Caderno (Prompt 13).
-  'Editar lição': 'Editar lección',
-  'Itens da lição': 'Elementos de la lección',
+  'Itens do conteúdo': 'Elementos del contenido',
   Remover: 'Quitar',
   'Acrescentar itens (um por linha)': 'Añadir elementos (uno por línea)',
-  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
-    'Los elementos nuevos entran sin progreso. Un elemento que ya está en la lección no se añade de nuevo.',
+  'Os itens novos entram sem progresso. Um item que já está no conteúdo não entra de novo.':
+    'Los elementos nuevos entran sin progreso. Un elemento que ya está en el contenido no se añade de nuevo.',
   'Acrescentar parágrafos no fim': 'Añadir párrafos al final',
   'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
     'Las marcas «Repasar» y la traducción de los fragmentos anteriores siguen valiendo.',
@@ -1043,41 +1044,41 @@ export default {
   'Trechos novos: {n}': 'Fragmentos nuevos: {n}',
   'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
     'Cambiar la variante mantiene el progreso. El idioma del cuaderno no cambia.',
-  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
-    'Editar no es repasar: la etapa y la fecha de repaso de la lección no cambian.',
   'Salvar edição': 'Guardar cambios',
   'Remover itens?': '¿Quitar elementos?',
   'Remover itens': 'Quitar elementos',
-  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
-    'El elemento marcado se borrará de esta lección en la versión nueva. El archivo que ya tienes lo conserva.',
-  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
-    'Los {n} elementos marcados se borrarán de esta lección en la versión nueva. El archivo que ya tienes los conserva.',
-  'Lição editada.': 'Lección editada.',
+  'O item marcado será apagado deste conteúdo na versão nova. O arquivo que você já tem continua com ele.':
+    'El elemento marcado se borrará de este contenido en la versión nueva. El archivo que ya tienes lo conserva.',
+  'Os {n} itens marcados serão apagados deste conteúdo na versão nova. O arquivo que você já tem continua com eles.':
+    'Los {n} elementos marcados se borrarán de este contenido en la versión nueva. El archivo que ya tienes los conserva.',
   'Editado no app, ainda não baixado': 'Editado en la app, aún sin descargar',
-  'Essa palavra já está nesta lição.': 'Esa palabra ya está en esta lección.',
-  'Essa frase já está nesta lição.': 'Esa frase ya está en esta lección.',
-  'A lição precisa de pelo menos um item.': 'La lección necesita al menos un elemento.',
-  'Esta lição não está no Caderno.': 'Esta lección no está en el cuaderno.',
-  'Esta lição não está na revisão.': 'Esta lección no está en el repaso.',
-  'O resultado do estudo não corresponde a esta lição.':
-    'El resultado del estudio no corresponde a esta lección.',
+  'Essa palavra já está neste conteúdo.': 'Esa palabra ya está en este contenido.',
+  'Essa frase já está neste conteúdo.': 'Esa frase ya está en este contenido.',
+  'O conteúdo precisa de pelo menos um item.': 'El contenido necesita al menos un elemento.',
+  'Este conteúdo não está no Caderno.': 'Este contenido no está en el cuaderno.',
+  'Este conteúdo não está na revisão.': 'Este contenido no está en el repaso.',
+  'O resultado do estudo não corresponde a este conteúdo.':
+    'El resultado del estudio no corresponde a este contenido.',
   'Este arquivo é de outro Caderno.': 'Este archivo es de otro Cuaderno.',
-  'Nada foi alterado nesta lição.': 'No se cambió nada en esta lección.',
-  'Este item não está na lição.': 'Este elemento no está en la lección.',
-  'Esta edição não vale para o modo da lição.': 'Este cambio no vale para el modo de la lección.',
+  'Nada foi alterado neste conteúdo.': 'No se cambió nada en este contenido.',
+  'Este item não está no conteúdo.': 'Este elemento no está en el contenido.',
+  'Esta edição não vale para o modo do conteúdo.':
+    'Este cambio no vale para el modo del contenido.',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     'Escribe una traducción para cada fragmento nuevo: {n} en total, una por línea.',
   // Palavras repetidas entre lições (Prompt 14).
   'Palavra já estudada na Lição {n}': 'Palabra ya estudiada en la Lección {n}',
+  'Palavra já estudada no Conteúdo {n}': 'Palabra ya estudiada en el Contenido {n}',
   'Frase já estudada na Lição {n}': 'Frase ya estudiada en la Lección {n}',
-  '1 palavra desta lição já foi estudada em outra lição.':
-    '1 palabra de esta lección ya se estudió en otra lección.',
-  '{n} palavras desta lição já foram estudadas em outras lições.':
-    '{n} palabras de esta lección ya se estudiaron en otras lecciones.',
-  '1 frase desta lição já foi estudada em outra lição.':
-    '1 frase de esta lección ya se estudió en otra lección.',
-  '{n} frases desta lição já foram estudadas em outras lições.':
-    '{n} frases de esta lección ya se estudiaron en otras lecciones.',
+  'Frase já estudada no Conteúdo {n}': 'Frase ya estudiada en el Contenido {n}',
+  '1 palavra deste conteúdo já foi estudada em outro conteúdo.':
+    '1 palabra de este contenido ya se estudió en otro contenido.',
+  '{n} palavras deste conteúdo já foram estudadas em outros conteúdos.':
+    '{n} palabras de este contenido ya se estudiaron en otros contenidos.',
+  '1 frase deste conteúdo já foi estudada em outro conteúdo.':
+    '1 frase de este contenido ya se estudió en otro contenido.',
+  '{n} frases deste conteúdo já foram estudadas em outros conteúdos.':
+    '{n} frases de este contenido ya se estudiaron en otros contenidos.',
   // Modo de revisão do Caderno e "Estudar esta lição" (E01).
   'Modo de revisão': 'Modo de repaso',
   Escada: 'Escalera',
@@ -1089,13 +1090,13 @@ export default {
     'Cuaderno de recuerdo: sin repasos programados',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     'No se pudo leer el modo de repaso del Cuaderno (queda la escalera).',
-  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
-    'No se pudieron leer las marcas "Fuera del estudio" del índice (todas las lecciones quedan en el estudio).',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
+    'No se pudieron leer las marcas "Fuera del estudio" del índice (todos los contenidos quedan en el estudio).',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
   'Revisar atrasadas e de hoje ({n})': 'Repasar atrasadas y de hoy ({n})',
-  'Revisando a Lição {n} do Caderno': 'Repasando la Lección {n} del cuaderno',
+  'Revisando o Conteúdo {n} do Caderno': 'Repasando el Contenido {n} del cuaderno',
   'Concluir revisão': 'Terminar repaso',
-  'Como foi a revisão desta lição?': '¿Cómo fue el repaso de esta lección?',
+  'Como foi a revisão deste conteúdo?': '¿Cómo fue el repaso de este contenido?',
   Lembrei: 'Lo recordé',
   'Preciso rever': 'Necesito repasar',
   'Continuar estudando': 'Seguir estudiando',
@@ -1103,28 +1104,28 @@ export default {
   'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
     'Marca los elementos como "Entendí" o "Repasar" para que la app sugiera una respuesta.',
   'Sair da revisão?': '¿Salir del repaso?',
-  'Nada será registrado nesta lição se você sair agora.':
-    'No se registrará nada en esta lección si sales ahora.',
+  'Nada será registrado neste conteúdo se você sair agora.':
+    'No se registrará nada en este contenido si sales ahora.',
   'Sair da revisão': 'Salir del repaso',
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     'Repaso registrado. Descarga la nueva versión del Cuaderno para guardarlo.',
   'Revisado no app, ainda não baixado': 'Repasado en la app, aún sin descargar',
   'JSON de jornada atualizado': 'JSON de recorrido actualizado',
   'Resumo da revisão': 'Resumen del repaso',
-  'Lições revisadas: {n}': 'Lecciones repasadas: {n}',
+  'Conteúdos revisados: {n}': 'Contenidos repasados: {n}',
   'Lembrei: {n}': 'Lo recordé: {n}',
   'Preciso rever: {n}': 'Necesito repasar: {n}',
-  'Lições pendentes: {n}': 'Lecciones pendientes: {n}',
-  'Revisar a próxima lição': 'Repasar la siguiente lección',
+  'Conteúdos pendentes: {n}': 'Contenidos pendientes: {n}',
+  'Revisar o próximo conteúdo': 'Repasar el siguiente contenido',
   'Sair sem baixar o Caderno revisado?': '¿Salir sin descargar el cuaderno repasado?',
   'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
     'El repaso solo existe en esta página. Usa "Guardar mi Cuaderno" para descargar la nueva versión, o se perderá.',
   'Sair sem baixar': 'Salir sin descargar',
-  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
-    'Usa "Terminar repaso" para registrar el resultado de esta lección en el Cuaderno.',
+  'Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.':
+    'Usa "Terminar repaso" para registrar el resultado de este contenido en el Cuaderno.',
   'O Caderno desta revisão não está mais aberto.': 'El cuaderno de este repaso ya no está abierto.',
-  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
-    'El cuaderno necesita al menos una lección. Esta es la última y no se puede borrar.',
+  'O Caderno precisa ter pelo menos um conteúdo. Este é o último e não pode ser apagado.':
+    'El cuaderno necesita al menos un contenido. Este es el último y no se puede borrar.',
   'Esta posição não existe no Caderno.': 'Esta posición no existe en el cuaderno.',
   'A ordem dos parágrafos de um texto não muda.': 'El orden de los párrafos de un texto no cambia.',
   'O título do Caderno pode ter até 200 caracteres.':
@@ -1132,22 +1133,22 @@ export default {
   'Escolha "Entendi" ou "Revisar".': 'Elige "Entendí" o "Repasar".',
   '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
     '"Entendí" y "Repasar" por elemento valen para Palabras y Frases. En el texto, marca los fragmentos.',
-  'Marcar trechos vale só para lições de Texto.':
-    'Marcar fragmentos vale solo para lecciones de Texto.',
-  'Este trecho não está no texto da lição.': 'Este fragmento no está en el texto de la lección.',
+  'Marcar trechos vale só para conteúdos de Texto.':
+    'Marcar fragmentos vale solo para contenidos de Texto.',
+  'Este trecho não está no texto do conteúdo.': 'Este fragmento no está en el texto del contenido.',
   'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
     'Elige la escalera, un intervalo fijo de 1 a 360 días o ningún repaso.',
-  'Informe se a lição entra no estudo (sim ou não).':
-    'Indica si la lección entra en el estudio (sí o no).',
-  'Esta página não está no mapa da lição.': 'Esta página no está en el mapa de la lección.',
-  'Esta página não tem itens da lição para apagar.':
-    'Esta página no tiene elementos de la lección para borrar.',
-  'A data já passou: a lição fica com a revisão atrasada.':
-    'La fecha ya pasó: el repaso de la lección queda atrasado.',
+  'Informe se o conteúdo entra no estudo (sim ou não).':
+    'Indica si el contenido entra en el estudio (sí o no).',
+  'Esta página não está no mapa do conteúdo.': 'Esta página no está en el mapa del contenido.',
+  'Esta página não tem itens do conteúdo para apagar.':
+    'Esta página no tiene elementos del contenido para borrar.',
+  'A data já passou: o conteúdo fica com a revisão atrasada.':
+    'La fecha ya pasó: el repaso del contenido queda atrasado.',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
   'Gerenciar Caderno (PDF)': 'Gestionar cuaderno (PDF)',
-  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Mira las páginas del cuaderno, borra páginas y lecciones, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app genera una versión nueva para descargar.',
+  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Mira las páginas del cuaderno, borra páginas y contenidos, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app genera una versión nueva para descargar.',
   'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
     'Arrastra aquí el PDF o el JSON del cuaderno o haz clic para elegir',
   'PDF ou JSON do Caderno': 'PDF o JSON del cuaderno',
@@ -1167,28 +1168,28 @@ export default {
     'No se pudo generar la vista previa. Los cambios y la descarga siguen disponibles.',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
     'La vista previa muestra el cuaderno antes de los últimos cambios. Actualiza la vista previa para borrar páginas o marcar elementos.',
-  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
-    'Esta página es de la portada, del panel o del índice: no tiene elementos de lección.',
-  'Esta página não tem itens da lição (tradução ou favoritos).':
-    'Esta página no tiene elementos de la lección (traducción o favoritos).',
-  'Lição {n} · página {total}': 'Lección {n} · página {total}',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'Esta página es de la portada, del panel o del índice: no tiene elementos de contenido.',
+  'Esta página não tem itens do conteúdo (tradução ou favoritos).':
+    'Esta página no tiene elementos del contenido (traducción o favoritos).',
+  'Conteúdo {n} · página {total}': 'Contenido {n} · página {total}',
   'Itens desta página': 'Elementos de esta página',
   'Selecionar todos': 'Seleccionar todos',
   'Escolha pelo menos um item.': 'Elige al menos un elemento.',
   'Apagar página': 'Borrar página',
   'Apagar esta página?': '¿Borrar esta página?',
-  'Estes itens saem da lição:': 'Estos elementos salen de la lección:',
+  'Estes itens saem do conteúdo:': 'Estos elementos salen del contenido:',
   Apagar: 'Borrar',
   'Ver no PDF': 'Ver en el PDF',
-  'Ver no PDF · Lição {n}': 'Ver en el PDF · Lección {n}',
-  'Mover a Lição {n} para cima': 'Subir la Lección {n}',
-  'Mover a Lição {n} para baixo': 'Bajar la Lección {n}',
-  'Apagar lição': 'Borrar lección',
-  'Apagar lição · Lição {n}': 'Borrar lección · Lección {n}',
-  'Apagar a Lição {n}?': '¿Borrar la Lección {n}?',
-  'A lição sai do Caderno com todos os itens dela.':
-    'La lección sale del cuaderno con todos sus elementos.',
-  'Estudar esta lição': 'Estudiar esta lección',
+  'Ver no PDF · Conteúdo {n}': 'Ver en el PDF · Contenido {n}',
+  'Mover o Conteúdo {n} para cima': 'Subir el Contenido {n}',
+  'Mover o Conteúdo {n} para baixo': 'Bajar el Contenido {n}',
+  'Apagar conteúdo': 'Borrar contenido',
+  'Apagar conteúdo · Conteúdo {n}': 'Borrar contenido · Contenido {n}',
+  'Apagar o Conteúdo {n}?': '¿Borrar el Contenido {n}?',
+  'O conteúdo sai do Caderno com todos os itens dele.':
+    'El contenido sale del cuaderno con todos sus elementos.',
+  'Estudar este conteúdo': 'Estudiar este contenido',
   'Intervalo fixo': 'Intervalo fijo',
   'Dias entre as revisões': 'Días entre repasos',
   'Alterações ({n})': 'Cambios ({n})',
@@ -1202,18 +1203,18 @@ export default {
   'Sair sem baixar o Caderno alterado?': '¿Salir sin descargar el cuaderno modificado?',
   'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
     'Los cambios existen solo en esta página. Usa "Guardar mi cuaderno" para descargar la versión nueva, o se perderán.',
-  'Lição {n} apagada': 'Lección {n} borrada',
-  'Lição {n} movida para a posição {total}': 'Lección {n} movida a la posición {total}',
-  'Lição {n}: revisão em {data}': 'Lección {n}: repaso el {data}',
-  'Lição {n} de volta ao estudo': 'Lección {n} de vuelta al estudio',
-  'Lição {n} fora do estudo': 'Lección {n} fuera del estudio',
-  'Lição {n}: página {total} apagada': 'Lección {n}: página {total} borrada',
-  'Lição {n}: 1 item marcado como "Entendi"': 'Lección {n}: 1 elemento marcado como "Entendí"',
-  'Lição {n}: {total} itens marcados como "Entendi"':
-    'Lección {n}: {total} elementos marcados como "Entendí"',
-  'Lição {n}: 1 item marcado como "Revisar"': 'Lección {n}: 1 elemento marcado como "Repasar"',
-  'Lição {n}: {total} itens marcados como "Revisar"':
-    'Lección {n}: {total} elementos marcados como "Repasar"',
+  'Conteúdo {n} apagado': 'Contenido {n} borrado',
+  'Conteúdo {n} movido para a posição {total}': 'Contenido {n} movido a la posición {total}',
+  'Conteúdo {n}: revisão em {data}': 'Contenido {n}: repaso el {data}',
+  'Conteúdo {n} de volta ao estudo': 'Contenido {n} de vuelta al estudio',
+  'Conteúdo {n} fora do estudo': 'Contenido {n} fuera del estudio',
+  'Conteúdo {n}: página {total} apagada': 'Contenido {n}: página {total} borrada',
+  'Conteúdo {n}: 1 item marcado como "Entendi"': 'Contenido {n}: 1 elemento marcado como "Entendí"',
+  'Conteúdo {n}: {total} itens marcados como "Entendi"':
+    'Contenido {n}: {total} elementos marcados como "Entendí"',
+  'Conteúdo {n}: 1 item marcado como "Revisar"': 'Contenido {n}: 1 elemento marcado como "Repasar"',
+  'Conteúdo {n}: {total} itens marcados como "Revisar"':
+    'Contenido {n}: {total} elementos marcados como "Repasar"',
   'Modo de revisão: {t}': 'Modo de repaso: {t}',
   Renomear: 'Renombrar',
   'Renomear · {titulo}': 'Renombrar · {titulo}',
@@ -1222,16 +1223,16 @@ export default {
     'Después de renombrar, los archivos descargados pasan a llamarse caderno_<título>.',
   'Caderno renomeado.': 'Cuaderno renombrado.',
   'Caderno renomeado: {titulo}': 'Cuaderno renombrado: {titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
-    'Abre el JSON o el PDF del cuaderno para repasar las lecciones.',
-  'Abra o EPUB do Caderno para revisar as lições.':
-    'Abre el EPUB del cuaderno para repasar las lecciones.',
+  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'Abre el JSON o el PDF del cuaderno para repasar los contenidos.',
+  'Abra o EPUB do Caderno para revisar os conteúdos.':
+    'Abre el EPUB del cuaderno para repasar los contenidos.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Cuaderno grande: la vista previa se genera solo cuando la pidas, en "Actualizar vista previa".',
   // Gerenciar Caderno (EPUB) (Prompt 26).
   'Gerenciar Caderno (EPUB)': 'Gestionar cuaderno (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Mira los capítulos del cuaderno, borra secciones y lecciones, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app crea una versión nueva para descargar.',
+  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Mira los capítulos del cuaderno, borra secciones y contenidos, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app crea una versión nueva para descargar.',
   'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
     'Arrastra aquí el EPUB o el JSON del cuaderno o haz clic para elegir',
   'EPUB ou JSON do Caderno': 'EPUB o JSON del cuaderno',
@@ -1243,31 +1244,31 @@ export default {
   'Capítulos do Caderno': 'Capítulos del cuaderno',
   Capítulo: 'Capítulo',
   'Capítulo {n} de {total}': 'Capítulo {n} de {total}',
-  'Seções desta lição': 'Secciones de esta lección',
+  'Seções deste conteúdo': 'Secciones de este contenido',
   'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
     'Cada sección tiene los mismos elementos que una página del PDF del cuaderno.',
   'Seção {n}': 'Sección {n}',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
     'La vista previa muestra el cuaderno antes de los últimos cambios. Actualiza la vista previa para borrar secciones o marcar elementos.',
-  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
-    'Este capítulo es de la portada, del panel o del índice: no tiene elementos de lección.',
-  'Esta seção não tem itens da lição (tradução ou favoritos).':
-    'Esta sección no tiene elementos de la lección (traducción o favoritos).',
-  'Lição {n} · seção {total}': 'Lección {n} · sección {total}',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'Este capítulo es de la portada, del panel o del índice: no tiene elementos de contenido.',
+  'Esta seção não tem itens do conteúdo (tradução ou favoritos).':
+    'Esta sección no tiene elementos del contenido (traducción o favoritos).',
+  'Conteúdo {n} · seção {total}': 'Contenido {n} · sección {total}',
   'Itens desta seção': 'Elementos de esta sección',
   'Apagar seção': 'Borrar sección',
   'Apagar esta seção?': '¿Borrar esta sección?',
   'Ver no EPUB': 'Ver en el EPUB',
-  'Ver no EPUB · Lição {n}': 'Ver en el EPUB · Lección {n}',
-  'Lição {n}: seção {total} apagada': 'Lección {n}: sección {total} borrada',
+  'Ver no EPUB · Conteúdo {n}': 'Ver en el EPUB · Contenido {n}',
+  'Conteúdo {n}: seção {total} apagada': 'Contenido {n}: sección {total} borrada',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'Nota {n}',
   'Uma nota do Caderno está incompleta ou corrompida.':
     'Una nota del cuaderno está incompleta o dañada.',
   'A nota passou do limite de 10.000 caracteres.': 'La nota supera el límite de 10.000 caracteres.',
   'O Caderno chegou ao limite de 200 notas.': 'El cuaderno llegó al límite de 200 notas.',
-  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
-    'Enlace roto: la lección o la nota ya no existe en este cuaderno.',
+  'Link quebrado: o conteúdo ou a nota não existe mais neste Caderno.':
+    'Enlace roto: el contenido o la nota ya no existe en este cuaderno.',
   'Esta nota não está no Caderno.': 'Esta nota no está en el cuaderno.',
   Notas: 'Notas',
   'Criada em': 'Creada el',
@@ -1284,8 +1285,8 @@ export default {
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'Nota {n}: el enlace a "{destino}" quedó como texto (el destino no se recuperó).',
   'Notas desligadas · {n} guardadas': 'Notas desactivadas · {n} guardadas',
-  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
-    'Todavía no hay notas. Las notas guardan lo que quieras recordar, con enlaces a las lecciones.',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
+    'Todavía no hay notas. Las notas guardan lo que quieras recordar, con enlaces a los contenidos.',
   'Mostrar a seção "Notas" no PDF e no EPUB': 'Mostrar la sección "Notas" en el PDF y el EPUB',
   'Desligada, as notas continuam guardadas no Caderno.':
     'Desactivada, las notas siguen guardadas en el cuaderno.',
@@ -1313,8 +1314,8 @@ export default {
   'A nota tem mudanças que ainda não foram salvas.':
     'La nota tiene cambios que aún no se guardaron.',
   Descartar: 'Descartar',
-  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
-    'Markdown simple: # título, **negrita**, *cursiva*, - lista, 1. lista, - [ ] casilla. Enlaces solo a lecciones y notas de este cuaderno.',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para conteúdos e notas deste Caderno.':
+    'Markdown simple: # título, **negrita**, *cursiva*, - lista, 1. lista, - [ ] casilla. Enlaces solo a contenidos y notas de este cuaderno.',
   // E03: tipos de Caderno e de lição.
   Idiomas: 'Idiomas',
   Música: 'Música',
@@ -1342,31 +1343,31 @@ export default {
   'Tempo de preparo': 'Tiempo de preparación',
   Tipo: 'Tipo',
   Etiquetas: 'Etiquetas',
-  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
-    'El tipo del cuaderno o de una lección no existe o no coincide con el contenido de la lección.',
-  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
-    'Un campo de una lección no existe, está vacío o supera los 200 caracteres.',
+  'O tipo do Caderno ou de um conteúdo não existe ou não combina com o texto do conteúdo.':
+    'El tipo del cuaderno o de un contenido no existe o no coincide con el texto del contenido.',
+  'Um campo de um conteúdo não existe, está vazio ou passou de 200 caracteres.':
+    'Un campo de un contenido no existe, está vacío o supera los 200 caracteres.',
   'Ano inválido. Use um número inteiro de 1 a 9999.':
     'Año no válido. Usa un número entero de 1 a 9999.',
   'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
     'Cada etiqueta debe tener de 1 a 40 caracteres, sin saltos de línea y sin " · ".',
-  'Esta lição já tem essa etiqueta.': 'Esta lección ya tiene esa etiqueta.',
-  'A lição chegou ao limite de 20 etiquetas.': 'La lección llegó al límite de 20 etiquetas.',
+  'Este conteúdo já tem essa etiqueta.': 'Este contenido ya tiene esa etiqueta.',
+  'O conteúdo chegou ao limite de 20 etiquetas.': 'El contenido llegó al límite de 20 etiquetas.',
   'O tipo do Caderno não pôde ser lido (fica Idiomas).':
     'No se pudo leer el tipo del cuaderno (queda Idiomas).',
-  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
-    'Lección {n}: no se pudieron leer los campos o etiquetas con escritura no latina, dibujados como imagen en el PDF.',
-  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
-    'Los campos guardados de otros tipos de lección (la página muestra solo los del tipo actual).',
+  'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'Contenido {n}: no se pudieron leer los campos o etiquetas con escritura no latina, dibujados como imagen en el PDF.',
+  'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).':
+    'Los campos guardados de otros tipos de contenido (la página muestra solo los del tipo actual).',
   // E03 (2/2): tipo, campos e etiquetas nas telas.
   'Tipo do Caderno': 'Tipo de cuaderno',
-  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
-    'En este tipo, cada lección tiene su propio idioma: el idioma del cuaderno es solo el predeterminado de las lecciones nuevas.',
-  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
-    'En este tipo, las lecciones nacen fuera del estudio. Para repasar una lección, marca "Estudiar esta lección" en Gestionar cuaderno.',
-  Lição: 'Lección',
-  'Tipo da lição': 'Tipo de lección',
-  'Campos da lição': 'Campos de la lección',
+  'Neste tipo, cada conteúdo tem o próprio idioma: o idioma do Caderno é só o padrão dos conteúdos novos.':
+    'En este tipo, cada contenido tiene su propio idioma: el idioma del cuaderno es solo el predeterminado de los contenidos nuevos.',
+  'Neste tipo, os conteúdos nascem fora do estudo. Para revisar um conteúdo, marque "Estudar este conteúdo" no Gerenciar Caderno.':
+    'En este tipo, los contenidos nacen fuera del estudio. Para repasar un contenido, marca "Estudiar este contenido" en Gestionar cuaderno.',
+  'Dados do conteúdo': 'Datos del contenido',
+  'Tipo do conteúdo': 'Tipo de contenido',
+  'Campos do conteúdo': 'Campos del contenido',
   'Nova etiqueta': 'Nueva etiqueta',
   'Acrescentar etiqueta': 'Añadir etiqueta',
   'Tirar a etiqueta': 'Quitar la etiqueta',
@@ -1377,38 +1378,36 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Cambiar el tipo, los campos o las etiquetas no cuenta como día de estudio.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Idioma padrão das lições': 'Idioma predeterminado de las lecciones',
-  'Idioma da lição': 'Idioma de la lección',
-  'Título da lição (opcional)': 'Título de la lección (opcional)',
-  'Sem título, a lição usa a primeira linha.': 'Sin título, la lección usa la primera línea.',
-  'Conteúdo da lição': 'Contenido de la lección',
+  'Idioma padrão dos conteúdos': 'Idioma predeterminado de los contenidos',
+  'Título do conteúdo (opcional)': 'Título del contenido (opcional)',
+  'Sem título, o conteúdo usa a primeira linha.': 'Sin título, el contenido usa la primera línea.',
+  'Texto do conteúdo': 'Texto del contenido',
   'Um item por linha.': 'Un elemento por línea.',
   'Escreva como quiser: as quebras de linha ficam.':
     'Escribe como quieras: los saltos de línea se mantienen.',
-  'Nova lição': 'Nueva lección',
-  'Nova lição · {titulo}': 'Nueva lección · {titulo}',
-  'Lição acrescentada. Baixe o JSON para guardar.':
-    'Lección añadida. Descarga el JSON para guardarla.',
+  'Novo conteúdo · {titulo}': 'Nuevo contenido · {titulo}',
+  'Conteúdo acrescentado. Baixe o JSON para guardar.':
+    'Contenido añadido. Descarga el JSON para guardarlo.',
   'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
     'Este cuaderno solo se guarda cuando descargas el JSON. No se guarda nada en el sitio.',
-  'Escreva o conteúdo da lição.': 'Escribe el contenido de la lección.',
-  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
-    'Este tipo de cuaderno no acepta lecciones de este tipo. Para reunir lecciones de otros temas, usa un cuaderno Mixto.',
+  'Escreva o texto do conteúdo.': 'Escribe el texto del contenido.',
+  'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
+    'Este tipo de cuaderno no acepta contenidos de este tipo. Para reunir contenidos de otros temas, usa un cuaderno Mixto.',
   // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
   'Tipo de Caderno restrito': 'Tipo de cuaderno restringido',
-  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
-    'El tipo {caderno} está restringido y no acepta lecciones del tipo {licao}. Para añadir esta lección, convierte el cuaderno en Mixto: pasará a aceptar todos los tipos.',
-  'Dá para desfazer no "Editar Caderno": as lições continuam.':
-    'Puedes deshacerlo en "Editar cuaderno": las lecciones se quedan.',
+  'O tipo {caderno} é restrito e não aceita conteúdos do tipo {licao}. Para acrescentar este conteúdo, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'El tipo {caderno} está restringido y no acepta contenidos del tipo {licao}. Para añadir este contenido, convierte el cuaderno en Mixto: pasará a aceptar todos los tipos.',
+  'Dá para desfazer no "Editar Caderno": os conteúdos continuam.':
+    'Puedes deshacerlo en "Editar cuaderno": los contenidos se quedan.',
   'Tornar Misto': 'Convertir en Mixto',
   'Outros tipos (tornam o Caderno Misto)': 'Otros tipos (convierten el cuaderno en Mixto)',
   'Editar Caderno': 'Editar cuaderno',
   'Editar Caderno · {titulo}': 'Editar cuaderno · {titulo}',
-  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
-    'Lecciones que este tipo no acepta: {n}. Se quedan en el cuaderno, con la marca "Mixto".',
+  'Conteúdos que este tipo não aceita: {n}. Eles continuam no Caderno, com a marca "Misto".':
+    'Contenidos que este tipo no acepta: {n}. Se quedan en el cuaderno, con la marca "Mixto".',
   'Desfazer: voltar a {tipo}': 'Deshacer: volver a {tipo}',
-  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
-    'El cuaderno vuelve al tipo anterior y deja de aceptar lecciones nuevas de otros tipos. Las lecciones que ya tiene se quedan.',
+  'O Caderno volta ao tipo anterior e deixa de aceitar conteúdos novos de outros tipos. Os conteúdos que já existem continuam.':
+    'El cuaderno vuelve al tipo anterior y deja de aceptar contenidos nuevos de otros tipos. Los contenidos que ya tiene se quedan.',
   'Editar o Caderno não conta como dia de estudo.':
     'Editar el cuaderno no cuenta como día de estudio.',
   Salvar: 'Guardar',
@@ -1430,8 +1429,8 @@ export default {
     'Empieza un cuaderno nuevo: idiomas, música, cocina, mixto…',
   'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
     'Abre un cuaderno (JSON, PDF o EPUB) para estudiar o repasar.',
-  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
-    'Cambia el título y el tipo, y gestiona las lecciones y el modo de repaso.',
+  'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
+    'Cambia el título y el tipo, y gestiona los contenidos y el modo de repaso.',
   'Caderno ou texto': 'Cuaderno o texto',
   'Caderno ou livro': 'Cuaderno o libro',
   'Legendas (também VTT)': 'Subtítulos (también VTT)',
@@ -1444,10 +1443,10 @@ export default {
   'Escolha o Caderno': 'Elige el cuaderno',
   'Qual Caderno você quer editar?': '¿Qué cuaderno quieres editar?',
   'Novo, ainda não baixado': 'Nuevo, aún no descargado',
-  'Escolha a lição': 'Elige la lección',
-  'Qual lição você quer editar?': '¿Qué lección quieres editar?',
+  'Escolha o conteúdo': 'Elige el contenido',
+  'Qual conteúdo você quer editar?': '¿Qué contenido quieres editar?',
   'Caderno já aberto': 'Cuaderno ya abierto',
-  'Gerenciar páginas e lições': 'Gestionar páginas y lecciones',
+  'Gerenciar páginas e conteúdos': 'Gestionar páginas y contenidos',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'Documentación',
   Diário: 'Diario',
@@ -1467,7 +1466,7 @@ export default {
   'Onde entra': 'Dónde va',
   'No fim do Caderno': 'Al final del cuaderno',
   'No início do Caderno': 'Al principio del cuaderno',
-  'Depois da lição {n}': 'Después de la lección {n}',
+  'Depois do conteúdo {n}': 'Después del contenido {n}',
   'Cadernos abertos': 'Cuadernos abiertos',
   'Nenhum Caderno aberto.': 'Ningún cuaderno abierto.',
   'Abrir outro caderno…': 'Abrir otro cuaderno…',

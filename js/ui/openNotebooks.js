@@ -1,7 +1,7 @@
 /**
  * Card "Cadernos abertos" da tela Revisar: os Cadernos de Estudos abertos (JSON, PDF ou
  * EPUB), com o painel de estudo, o calendário, a lista de lições ("Editar"), os avisos, os
- * Cadernos leves e quebrados aguardando o JSON, "Refazer o JSON a partir das lições" e o
+ * Cadernos leves e quebrados aguardando o JSON, "Refazer o JSON a partir dos conteúdos" e o
  * painel de download.
  *
  * Os Cadernos abertos continuam disponíveis ao voltar para a tela durante a visita e nunca
@@ -164,11 +164,11 @@ export function notebooksCardHtml() {
 }
 
 /**
- * Faz uma ação do card num Caderno aberto ("Editar Caderno" ou "Editar lição"), chamada pela
+ * Faz uma ação do card num Caderno aberto ("Editar Caderno" ou "Editar conteúdo"), chamada pela
  * tela inicial e pela tela Revisar depois de abrir o arquivo vindo dela (E13 2/2).
  * @param {string} action `NOTEBOOK_ACTIONS`
  * @param {number} index o Caderno no card
- * @param {{lessonId?: string, onChange?: () => void}} [options] a lição do "Editar lição" e o
+ * @param {{lessonId?: string, onChange?: () => void}} [options] a lição do "Editar conteúdo" e o
  *   redesenho da tela depois da mudança
  * @returns {Promise<boolean>} o Caderno mudou
  */
@@ -193,7 +193,7 @@ export function addContentToNotebook(index, lesson, options = {}) {
 
 /**
  * A edição feita no editor geral (Prompt 3, parte 1c): o Caderno da lista passa a ser a versão
- * editada, como no "Editar lição" (`applyOpenEdit`). O arquivo enviado não muda. O painel de
+ * editada, como no "Editar conteúdo" (`applyOpenEdit`). O arquivo enviado não muda. O painel de
  * download já volta aberto e a saída da tela pergunta antes, até baixar a versão nova (D1).
  * @param {string} notebookId
  * @param {object} notebook o Caderno editado (`saveContentEdit`)

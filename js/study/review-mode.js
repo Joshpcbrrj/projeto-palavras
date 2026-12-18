@@ -1,5 +1,5 @@
 /**
- * Modo de revisão do Caderno e "Estudar esta lição" (etapa E01, Decisão 53).
+ * Modo de revisão do Caderno e "Estudar este conteúdo" (etapa E01, Decisão 53).
  *
  * Regras puras sobre dois campos opcionais do Caderno v1:
  * - `revisao` do Caderno: `{ modo: 'escada' }`, `{ modo: 'intervalo', dias: N }` (N de 1 a

@@ -1,5 +1,5 @@
 /**
- * Diálogo "Editar lição" do Caderno (fases P5d e P5e), aberto pelo botão "Editar" de cada
+ * Diálogo "Editar conteúdo" do Caderno (fases P5d e P5e), aberto pelo botão "Editar" de cada
  * lição na lista "Cadernos abertos" da tela Revisar.
  *
  * - Palavras e Frases: editar significado, nota e contexto (só Palavras), remover itens (com
@@ -33,28 +33,29 @@ import { toast } from './toast.js';
 
 /** Textos fixos do diálogo (traduzidos pelo catálogo, nos 8 idiomas). */
 export const EDIT_LESSON_TEXTS = Object.freeze({
-  titulo: 'Editar lição',
-  itens: 'Itens da lição',
+  titulo: 'Editar conteúdo',
+  itens: 'Itens do conteúdo',
   significado: 'Significado',
   nota: 'Nota',
   contexto: 'Contexto',
   remover: 'Remover',
   acrescentar: 'Acrescentar itens (um por linha)',
-  addHelp: 'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.',
+  addHelp:
+    'Os itens novos entram sem progresso. Um item que já está no conteúdo não entra de novo.',
   paragrafos: 'Acrescentar parágrafos no fim',
   paragraphsHelp: 'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.',
   traducaoNovos: 'Tradução dos trechos novos (uma por linha)',
   passages: 'Trechos novos: {n}',
   variantHelp: 'Trocar a variante mantém o progresso. O idioma do Caderno não muda.',
-  reviewHelp: 'Editar não é revisar: a etapa e a data de revisão da lição não mudam.',
+  reviewHelp: 'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.',
   salvar: 'Salvar edição',
   removeTitle: 'Remover itens?',
   confirmRemove: 'Remover itens',
   removeOne:
-    'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.',
+    'O item marcado será apagado deste conteúdo na versão nova. O arquivo que você já tem continua com ele.',
   removeMany:
-    'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.',
-  edited: 'Lição editada.',
+    'Os {n} itens marcados serão apagados deste conteúdo na versão nova. O arquivo que você já tem continua com eles.',
+  edited: 'Conteúdo editado.',
   seloEditado: 'Editado no app, ainda não baixado',
 });
 
@@ -183,7 +184,7 @@ function confirmRemoval(total) {
 }
 
 /**
- * Abre o diálogo "Editar lição".
+ * Abre o diálogo "Editar conteúdo".
  * @param {object} notebook Caderno aberto (validado)
  * @param {string} lessonId `id` da lição
  * @param {object} [options]
@@ -210,7 +211,7 @@ export function openEditLesson(
     wide: true,
     titulo: t.titulo,
     body: html`<p class="field__help">
-        <strong>Lição ${position + 1}</strong> ·
+        <strong>Conteúdo ${position + 1}</strong> ·
         <span data-i18n-ignore>${session.titulo}</span>
       </p>
       ${variantSelectHtml(content)}

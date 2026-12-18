@@ -27,7 +27,7 @@ import { NOTEBOOK_FORMAT } from './notebook.js';
 import { mergeFieldValues } from './lesson-details.js';
 import { validateFields } from './notebook.js';
 import { moveLesson } from './notebook-manage.js';
-import { lessonFieldLines, lessonTypeName } from './notebook-types.js';
+import { TITLE_LABEL, lessonFieldLines, lessonTypeName } from './notebook-types.js';
 import { appendOpenLesson } from './open-notebooks.js';
 import { writtenLesson } from './written-lesson.js';
 
@@ -38,7 +38,7 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
   tipo: 'Tipo',
   idioma: 'Idioma do conteúdo',
   titulo: 'Título',
-  conteudo: 'Conteúdo',
+  conteudo: 'Texto',
   ajudaTexto: 'Escreva como quiser: as quebras de linha ficam.',
   ajudaData: 'Vem com a data de hoje; dá para mudar.',
   previa: 'Como aparece no livro',
@@ -58,10 +58,10 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
   estudar: 'Estudar agora',
   somenteLeitura:
     'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.',
-  // Parte 1c: editar um conteúdo do Caderno e o "Nova lição" (Decisão 85).
+  // Parte 1c: editar um conteúdo do Caderno e o "Novo conteúdo" (Decisão 85).
   caderno: 'Caderno',
   editarConteudo: 'Editar conteúdo',
-  licao: 'Lição {n}',
+  licao: 'Conteúdo {n}',
   salvarNoCaderno: 'Salvar no Caderno',
   etiquetasAjuda: 'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.',
   editarNaoRevisa: 'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.',
@@ -85,7 +85,7 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
 export const SAVE_FORMATS = Object.freeze({ JSON: 'json', PDF: 'pdf', EPUB: 'epub' });
 
 /** Rótulo da linha do título na prévia ("Título: …", Decisão 80a). */
-export const TITLE_LINE = 'Título';
+export const TITLE_LINE = TITLE_LABEL;
 
 /** Tipos que o editor geral edita: os de corpo em texto, menos o Texto de Idiomas. */
 export const editorTypes = (catalog = LESSON_TYPE_CATALOG) =>
@@ -315,7 +315,7 @@ export function contentLessonInput(content) {
     titulo: content.titulo,
     texto: content.texto,
     ...(Object.keys(fields).length ? { campos: fields } : {}),
-    // As etiquetas do "Nova lição" (D4 da parte 1c) vão para o Caderno; o avulso não as guarda.
+    // As etiquetas do "Novo conteúdo" (D4 da parte 1c) vão para o Caderno; o avulso não as guarda.
     ...(content.etiquetas?.length ? { etiquetas: [...content.etiquetas] } : {}),
   };
 }
@@ -340,7 +340,7 @@ export const POSITION_TEXTS = Object.freeze({
   rotulo: 'Onde entra',
   fim: 'No fim do Caderno',
   inicio: 'No início do Caderno',
-  depois: 'Depois da lição {n}',
+  depois: 'Depois do conteúdo {n}',
 });
 
 /**

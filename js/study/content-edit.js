@@ -1,10 +1,10 @@
 /**
  * Edição de um conteúdo do Caderno no editor geral (Prompt 3, parte 1c; Decisões 83a e 85).
  * Todo tipo de conteúdo é editado no editor geral, menos os de Idiomas (Palavras, Frases e
- * Texto), que continuam no editor próprio (o diálogo "Editar lição"). Aqui ficam: que conteúdo
+ * Texto), que continuam no editor próprio (o diálogo "Editar conteúdo"). Aqui ficam: que conteúdo
  * abre no editor, o conteúdo do editor a partir da lição, os trechos do corpo com a tradução e a
  * marcação "Revisar" que os acompanham pelo texto (D2), o salvar da edição e os tipos do
- * "Nova lição" (D3).
+ * "Novo conteúdo" (D3).
  *
  * Funções puras: nenhuma altera o que recebe. O formato do Caderno não muda.
  */
@@ -49,7 +49,7 @@ export const opensInEditor = (lesson) => isEditorType(lessonType(lesson));
 
 /**
  * Tipos do seletor ao editar um conteúdo do Caderno: os do editor geral e o Texto de Idiomas
- * (D5), para a troca que o "Editar lição" já fazia continuar possível. Todo tipo de Caderno
+ * (D5), para a troca que o "Editar conteúdo" já fazia continuar possível. Todo tipo de Caderno
  * aceita o Texto (a regra B da E11); fora da regra, o aviso de tipo restrito vale ao salvar.
  */
 export const editTypes = () => [...editorTypes(), TYPES.TEXT];
@@ -245,7 +245,7 @@ export function saveContentEdit(
 }
 
 /**
- * Tipos do "Nova lição" (D3), na ordem do catálogo, os sugeridos primeiro: os que o Caderno
+ * Tipos do "Novo conteúdo" (D3), na ordem do catálogo, os sugeridos primeiro: os que o Caderno
  * aceita no editor geral, os de Idiomas (o diálogo de hoje) e os outros tipos do editor, que
  * pedem "Tornar Misto". Num Caderno sem tipo do editor aceito (o de Idiomas), o diálogo abre
  * direto.

@@ -1,5 +1,5 @@
 /**
- * "Refazer o JSON a partir das lições" (Prompt 11, Decisão 11): escolhe o leitor pelo
+ * "Refazer o JSON a partir dos conteúdos" (Prompt 11, Decisão 11): escolhe o leitor pelo
  * formato do arquivo do Caderno e carrega a biblioteca dele só quando a pessoa pede.
  * Tudo acontece no navegador: o arquivo não sai do aparelho.
  */
@@ -13,14 +13,14 @@ import { translate } from './i18n.js';
 
 /** Textos da recuperação na tela Revisar. */
 export const RECOVERY_TEXTS = Object.freeze({
-  button: 'Refazer o JSON a partir das lições',
-  titulo: 'Refazer o JSON a partir das lições?',
+  button: 'Refazer o JSON a partir dos conteúdos',
+  titulo: 'Refazer o JSON a partir dos conteúdos?',
   summary:
-    'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.',
+    'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.',
   losses: 'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:',
   confirmDialog: 'Refazer o JSON',
   sucesso: 'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.',
-  badge: 'JSON refeito a partir das lições',
+  badge: 'JSON refeito a partir dos conteúdos',
 });
 
 /** Texto com os valores no lugar das chaves, já no idioma pedido. */
