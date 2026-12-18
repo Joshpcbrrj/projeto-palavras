@@ -18,6 +18,11 @@ export async function pronounce(screen, item, signal) {
       velocidade: c.velocidade,
       signal,
     });
+    if (spoke === null) {
+      if (signal && !signal.aborted && !screen.activeListening && !speaker.choice)
+        screen.sessao.pause();
+      return false;
+    }
     if (!spoke) {
       if (!signal?.aborted && !screen.voiceNoticeShown) {
         screen.voiceNoticeShown = true;

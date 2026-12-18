@@ -2,6 +2,7 @@
  * Instâncias compartilhadas de áudio usadas pelas telas.
  */
 
+import { askVoiceConsent } from '../ui/voiceConsent.js';
 import { settings } from '../services/settings.js';
 import { Speaker } from './speaker.js';
 import { VoiceManager } from './voices.js';
@@ -13,4 +14,4 @@ export const voices = new VoiceManager({
   },
 });
 
-export const speaker = new Speaker({ vozes: voices });
+export const speaker = new Speaker({ vozes: voices, ask: askVoiceConsent });

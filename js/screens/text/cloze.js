@@ -71,7 +71,7 @@ export async function listenCloze(screen) {
   const success = await speaker.speak(screen.clozeSession.frase, {
     idioma: screen.idioma,
   });
-  if (!success) toast.aviso('Não foi possível reproduzir a frase neste dispositivo.');
+  if (success === false) toast.aviso('Não foi possível reproduzir a frase neste dispositivo.');
 }
 
 export function checkCloze(screen) {

@@ -6,6 +6,18 @@
  * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
  */
 export default {
+  'Permitir o uso de vozes online?': 'オンライン音声の使用を許可しますか？',
+  'A voz selecionada, {voice}, é online.': '選択した音声「{voice}」はオンライン音声です。',
+  'O navegador não informou se a voz selecionada é local.':
+    '選択した音声がローカルかどうか、ブラウザから情報がありません。',
+  'Para gerar o áudio, o navegador pode enviar o texto ao fornecedor da voz. Sua escolha vale só para esta visita.':
+    '音声を生成するために、ブラウザがテキストを音声提供元に送信する場合があります。この選択は今回のアクセス中のみ有効です。',
+  'Permitir vozes online': 'オンライン音声を許可',
+  'Usar voz local ({voice})': 'ローカル音声（{voice}）を使う',
+  'Estudar sem áudio': '音声なしで学習',
+  'Antes de usar vozes online, o app pede sua autorização. Você pode escolher uma voz local disponível ou estudar sem áudio.':
+    'オンライン音声の使用前に許可を求めます。利用可能なローカル音声を選ぶか、音声なしで学習できます。',
+
   // Telas principais, menu, estudo e navegação.
   'Pular para o conteúdo': 'コンテンツへスキップ',
   'Cole, ouça e revise': '貼り付けて、聞いて、復習',

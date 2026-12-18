@@ -19,7 +19,7 @@ Não publique detalhes de uma vulnerabilidade em uma issue pública. Use o [rela
 
 ## Serviços externos
 
-A presença de uma voz local não garante seu uso. Quem quiser evitar síntese remota pode escolher uma voz local disponível ou estudar sem áudio. A [Estabilização 05](prompts/estabilizacao/abertos/05-vozes.md) prevê pedir autorização antes do primeiro uso online aplicável. Essa proteção ainda está planejada.
+A [Estabilização 05](prompts/estabilizacao/feitos/05-vozes.md) exige autorização antes de enviar texto à síntese quando o navegador indica uma voz online ou não confirma que a voz é local (`localService`). O app depende dessa indicação do navegador. Mesmo com uma voz local disponível, a seleção automática pode preferir uma online. A pessoa pode optar por vozes locais compatíveis ou por silêncio durante a visita. A decisão fica apenas em memória. Cancelar interrompe a solicitação atual.
 
 | Destino                                | Uso                                              | Dados enviados pelo aplicativo                                                     |
 | -------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |

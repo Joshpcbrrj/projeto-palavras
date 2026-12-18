@@ -21,9 +21,10 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
  * reduziu os ícones de "Criar conteúdo" de 44 para 32 px (home.css, Decisão 84d) e acrescentou a
  * tradução de cada trecho e a escolha do tipo do "Novo conteúdo" (content.css).
  */
+// A Estabilização 05 (3.46.5) empilha as ações do diálogo de voz e permite nomes longos.
 const REFERENCE = Object.freeze({
-  sha256: '96d533149808d5934607c9350a2e5e26b025a81e1cc9ffe6bccd7474951c28d4',
-  rules: 634,
+  sha256: '426c8d94afe4970ce889fe1579e956d4530fad5f04489c5f01b9f06c0d1e8a85',
+  rules: 636,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

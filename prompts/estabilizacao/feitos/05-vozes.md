@@ -1,6 +1,6 @@
 # Estabilização 05 — Qualidade das vozes e consentimento
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 04 mesclada e conferida. Consultar [Decisão 89](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (F07 · P1, D04).
 

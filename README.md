@@ -18,7 +18,7 @@ O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda
 
 - **Educação.** O app existe para ajudar a aprender. É gratuito e de código aberto, e cada funcionalidade precisa ajudar a estudar melhor.
 - **Estilo.** O material é da pessoa e tem a cara dela, a começar pelo nome de cada Caderno. O PDF, o EPUB e o Caderno são feitos com cuidado, para dar vontade de voltar a estudar: a tradução acompanha cada linha logo embaixo, e não no fim do arquivo.
-- **Liberdade.** Sem conta, sem anúncios e sem rastreio. O app abre os arquivos localmente e eles pertencem a quem estuda. Se usar uma voz online, o fornecedor pode processar o texto falado.
+- **Liberdade.** Sem conta, sem anúncios e sem rastreio. O app abre os arquivos localmente e eles pertencem a quem estuda. Se autorizar o uso de vozes online, o fornecedor pode processar o texto falado.
 - **Para todas as culturas.** Idiomas e tradições de todos os povos são bem-vindos, inclusive para quem estuda a Bíblia, o Alcorão ou outros livros enquanto aprende um idioma. Todo texto em escrita não latina mostra em cima a forma em letras latinas, para quem ainda não lê aquela escrita acompanhar e pronunciar.
 
 ## Demonstração
@@ -158,7 +158,9 @@ Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o JSON, de prefe
 
 O player usa a [Web Speech API](https://developer.mozilla.org/docs/Web/API/Web_Speech_API), a síntese de voz oferecida pelo navegador e pelo sistema operacional. Não há servidor de áudio nem custo por reprodução. A disponibilidade e a qualidade das vozes variam por dispositivo e idioma; o aplicativo não usa silenciosamente uma voz de outro idioma quando não encontra uma compatível.
 
-O navegador pode selecionar uma voz online mesmo quando há uma voz local disponível. O fornecedor pode receber o texto para gerar a fala. Se preferir, escolha uma voz local disponível ou estude sem áudio.
+A melhor voz pode ser online mesmo quando há uma voz local disponível. Antes de usar uma voz online ou de origem incerta, o app pede autorização porque o navegador pode enviar o texto ao fornecedor da voz. Isso vale tanto para a escolha automática quanto para a manual, inclusive ao testar uma voz.
+
+Você pode permitir vozes online, usar apenas vozes locais compatíveis quando disponíveis ou estudar sem áudio. A escolha vale durante a visita e se perde ao recarregar a página. Cancelar ou pressionar Esc interrompe o pedido atual sem registrar uma escolha.
 
 ### Exportação opcional de MP3
 
