@@ -139,6 +139,67 @@
   overflow-wrap: anywhere;
 }
 
+/* Editar um conteúdo do Caderno (Prompt 3, parte 1c): a tradução de cada trecho e o "Nova lição". */
+.content-passages {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.content-passage {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.content-passage--new {
+  border-color: var(--aviso-texto);
+  background: var(--aviso-suave);
+}
+
+.content-passage__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.content-passage__mark {
+  margin-left: 0.4rem;
+  color: var(--perigo-texto);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.new-lesson-type__group {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.new-lesson-type__option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.new-lesson-type__option:has(input:checked) {
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+}
+
+.new-lesson-type__option small {
+  display: block;
+}
+
 @media (max-width: 760px) {
   .content-views {
     display: flex;

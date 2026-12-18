@@ -128,9 +128,12 @@ function saveMenuHtml() {
   </div>`;
 }
 
-/** O tipo: no editor geral, a escolha entre os tipos; no Idiomas, só o tipo do arquivo (D8). */
-function typeSelectHtml(content, locked) {
-  const types = locked ? [content.tipo] : editorTypes();
+/**
+ * O tipo: no editor geral, a escolha entre os tipos; no Idiomas, só o tipo do arquivo (D8); ao
+ * editar um conteúdo do Caderno, os tipos de `editTypes` (com o Texto, D5 da parte 1c).
+ */
+function typeSelectHtml(content, locked, types = editorTypes()) {
+  if (locked) types = [content.tipo];
   return html`<select class="input" id="contentType" data-content-type ${locked ? html`disabled` : ''}>
     ${types.map(
       (type) =>
@@ -142,21 +145,71 @@ function typeSelectHtml(content, locked) {
 }
 
 /**
- * A tela inteira do editor.
- * @param {object} content o conteúdo (`newContent` ou `contentFromPackage`)
+ * Os trechos do corpo com a tradução de cada um (D2 da parte 1c), só no conteúdo do Caderno com
+ * tradução alinhada. O trecho novo ou alterado leva a marca e o campo vazio.
+ * @param {{trecho: string, chave: string, traducao: string, marcado: boolean, novo: boolean}[]} rows
  */
-export function editorHtml(content) {
+export function translationsHtml(rows) {
+  const t = CONTENT_EDITOR_TEXTS;
+  return html`<p class="field__label" id="contentTranslationsTitle">${t.traducoes}</p>
+    <p class="field__help">${t.traducoesAjuda}</p>
+    <span class="sr-only" id="contentTranslationLabel">${t.traducao}</span>
+    <ol class="content-passages" aria-labelledby="contentTranslationsTitle">
+      ${rows.map(
+        (row, index) => html`<li
+          class="content-passage${row.novo ? ' content-passage--new' : ''}"
+          data-content-passage="${index}"
+        >
+          <p class="content-passage__text">
+            <span data-i18n-ignore id="contentPassage-${index}">${row.trecho}</span>
+            ${row.marcado ? html`<span class="content-passage__mark" data-passage-marked>● <span>${t.marcado}</span></span>` : ''}
+          </p>
+          <input
+            class="input"
+            maxlength="1000"
+            data-content-translation="${row.chave}"
+            data-i18n-ignore
+            aria-labelledby="contentTranslationLabel contentPassage-${index}"
+            placeholder="${t.traducao}"
+            value="${row.traducao}"
+          />
+        </li>`
+      )}
+    </ol>`;
+}
+
+/** O título da barra: o conteúdo novo, o salvo ou, ao editar, a lição e o Caderno. */
+function barTitleHtml(content, edit) {
+  const t = CONTENT_EDITOR_TEXTS;
+  if (edit) {
+    return html`<span>${t.editarConteudo}</span> ·
+      <span>${t.licao.replace('{n}', String(edit.numero))}</span> ·
+      <span data-i18n-ignore>${edit.caderno}</span>`;
+  }
+  return html`<span>${content.pacote ? t.salvo : t.novo}</span> ·
+    <span data-content-type-title>${typeTitleHtml(content.tipo)}</span>`;
+}
+
+/**
+ * A tela inteira do editor.
+ * @param {object} content o conteúdo (`newContent`, `contentFromPackage` ou `contentFromLesson`)
+ * @param {object} [view] `edit`: a lição editada (`numero` e o título do `caderno`); `fromNotebook`:
+ *   o editor veio de um Caderno (o "Nova lição" ou a edição: a volta leva ao card e as etiquetas
+ *   aparecem, D4); `types`: os tipos do seletor
+ */
+export function editorHtml(content, { edit, fromNotebook = Boolean(edit), types } = {}) {
   const t = CONTENT_EDITOR_TEXTS;
   const locked = isLanguageContent(content);
   return html`<section class="screen screen--content" data-content-view="edit">
     <div class="content-bar">
       <p class="back-link content-bar__back">
-        <a href="#/"><span aria-hidden="true">←</span> ${t.inicio}</a>
+        ${
+          fromNotebook
+            ? html`<a href="#/revisar?area=cadernos"><span aria-hidden="true">←</span> ${t.caderno}</a>`
+            : html`<a href="#/"><span aria-hidden="true">←</span> ${t.inicio}</a>`
+        }
       </p>
-      <h1 class="content-bar__title">
-        <span>${content.pacote ? t.salvo : t.novo}</span> ·
-        <span data-content-type-title>${typeTitleHtml(content.tipo)}</span>
-      </h1>
+      <h1 class="content-bar__title">${barTitleHtml(content, edit)}</h1>
       <div class="content-bar__actions">
         ${saveMenuHtml()}
         ${
@@ -164,7 +217,13 @@ export function editorHtml(content) {
             ? html`<button type="button" class="btn btn--secondary" data-content-study>${t.estudar}</button>`
             : ''
         }
-        <button type="button" class="btn btn--primary" data-content-add>${t.adicionar}</button>
+        ${
+          edit
+            ? html`<button type="button" class="btn btn--primary" data-content-save-notebook>
+                ${t.salvarNoCaderno}
+              </button>`
+            : html`<button type="button" class="btn btn--primary" data-content-add>${t.adicionar}</button>`
+        }
       </div>
     </div>
     <div class="content-views" role="group" aria-label="${t.vistas}">
@@ -180,7 +239,7 @@ export function editorHtml(content) {
         <div class="content-editor__row">
           <div class="field">
             <label class="field__label" for="contentType">${t.tipo}</label>
-            ${typeSelectHtml(content, locked)}
+            ${typeSelectHtml(content, locked, types)}
           </div>
           <div class="field">
             <label class="field__label" for="contentLanguage">${t.idioma}</label>
@@ -221,6 +280,16 @@ ${content.texto}</textarea
           >
           <span class="field__help" id="contentTextHelp">${locked ? t.somenteLeitura : t.ajudaTexto}</span>
         </div>
+        ${edit?.traducoes ? html`<div class="content-translations" data-content-translations></div>` : ''}
+        ${
+          fromNotebook
+            ? html`<div class="field content-tags">
+                <div data-content-tags></div>
+                <span class="field__help">${t.etiquetasAjuda}</span>
+              </div>`
+            : ''
+        }
+        ${edit ? html`<p class="field__help">${t.editarNaoRevisa}</p>` : ''}
         <p class="notebook-notice" data-content-status data-i18n-ignore role="alert"></p>
       </form>
       <aside class="content-book" aria-labelledby="contentBookTitle">

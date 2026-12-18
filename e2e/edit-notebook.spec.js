@@ -1,12 +1,26 @@
 import { download, open, uploadFile, expect, test, checkAccessibility } from './support.js';
 
-/** Abre a "Nova lição" do card e escreve uma Receita. */
-async function writeRecipe(page, card, text) {
+/**
+ * "Nova lição" do card: a Receita é escolhida no grupo "Outros tipos" e vai ao editor geral
+ * (Decisão 85c), com o Caderno já marcado em "Adicionar ao caderno".
+ */
+async function writeRecipe(page, card, text, { check } = {}) {
   await card.getByRole('button', { name: 'Nova lição · Minhas músicas' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.locator('[data-lesson-type-select]').selectOption('receita');
-  await dialog.locator('#writtenLessonText').fill(text);
-  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
+  const recipe = dialog
+    .getByRole('group', { name: 'Outros tipos' })
+    .getByRole('radio', { name: 'Receita' });
+  await expect(recipe).toHaveCount(1);
+  if (check) await checkAccessibility(page, 'Nova lição (escolha do tipo, Outros tipos)');
+  await recipe.check();
+  await dialog.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page).toHaveURL(/#\/conteudo\/receita$/);
+  await page.getByLabel('Conteúdo', { exact: true }).fill(text);
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  await expect(
+    page.getByRole('dialog').getByRole('radio', { name: 'Minhas músicas' })
+  ).toBeChecked();
+  await page.getByRole('dialog').getByRole('button', { name: 'Adicionar', exact: true }).click();
 }
 
 test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volta e mantém a Receita', async ({
@@ -25,14 +39,7 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await expect(card.locator('[data-notebook-type]')).toContainText('Música');
 
   // A Receita fica no grupo "Outros tipos"; ao acrescentar, o aviso de tipo restrito.
-  await card.getByRole('button', { name: 'Nova lição · Minhas músicas' }).click();
-  dialog = page.getByRole('dialog');
-  await expect(
-    dialog.locator('[data-lesson-type-select] optgroup[data-other-types] option[value="receita"]')
-  ).toHaveCount(1);
-  await dialog.locator('[data-lesson-type-select]').selectOption('receita');
-  await dialog.locator('#writtenLessonText').fill('Bolo de fubá');
-  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
+  await writeRecipe(page, card, 'Bolo de fubá', { check: true });
   const warning = page.getByRole('dialog', { name: 'Tipo de Caderno restrito' });
   await expect(warning).toContainText('Música');
   await expect(warning.getByRole('button', { name: 'Tornar Misto' })).toBeFocused();
@@ -64,6 +71,11 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
     .click();
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  // O texto continua no editor; a volta ao Caderno pergunta antes de descartar.
+  await expect(page.getByLabel('Conteúdo', { exact: true })).toHaveValue('Pão de queijo');
+  await page.getByRole('link', { name: 'Caderno' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sair sem salvar' }).click();
+  await expect(page).toHaveURL(/#\/revisar\?area=cadernos$/);
   await expect(card).toContainText('2 lições');
 
   // Baixar e reabrir: Música, com as duas lições e a marca.

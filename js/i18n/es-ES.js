@@ -1510,4 +1510,30 @@ export default {
   'Como abrir este arquivo': 'Cómo abrir este archivo',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
     'Abre Aprendendo Palavras, elige "Abrir contenido guardado" y selecciona este archivo.',
+  // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
+  Caderno: 'Cuaderno',
+  'Editar conteúdo': 'Editar contenido',
+  'Salvar no Caderno': 'Guardar en el cuaderno',
+  'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
+    'Las etiquetas van al cuaderno; el contenido guardado suelto todavía no las guarda.',
+  'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
+    'Editar no es repasar: la etapa y la fecha de repaso del contenido no cambian.',
+  'Tradução de cada trecho': 'Traducción de cada fragmento',
+  'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
+    'El fragmento que no cambió conserva su traducción y su marca "Repasar", aunque cambie de lugar. El fragmento nuevo o modificado pide su traducción.',
+  'Falta tradução': 'Falta traducción',
+  '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '1 fragmento no tiene traducción. Complétalo, o guarda sin la traducción alineada (se quita la traducción de todos los fragmentos).',
+  '{n} trechos estão sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '{n} fragmentos no tienen traducción. Complétalos, o guarda sin la traducción alineada (se quita la traducción de todos los fragmentos).',
+  'Salvar sem a tradução alinhada': 'Guardar sin la traducción alineada',
+  Completar: 'Completar',
+  'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
+    'Este cuaderno ya no está abierto. Abre su archivo de nuevo para editar.',
+  'Conteúdo editado.': 'Contenido editado.',
+  'Falta a tradução de 1 trecho.': 'Falta la traducción de 1 fragmento.',
+  'Falta a tradução de {n} trechos.': 'Falta la traducción de {n} fragmentos.',
+  'Que tipo de conteúdo?': '¿Qué tipo de contenido?',
+  'No editor': 'En el editor',
+  'Sugerido para este Caderno': 'Sugerido para este cuaderno',
 };

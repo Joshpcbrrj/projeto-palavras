@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste de 18/12/2026 (Decisão 85h):** o mapa pode ser dimensionado como no draw.io, com as funções acessíveis como no Miro. As funções do Miro entram pelo estudo REA da Decisão 85(g), feito no início do 13b (a matriz de funções serve aos dois prompts; o Miro é serviço proprietário: só referência de funções, sem copiar código nem visual). Ao abrir um mapa mental, a visualização é como a do Miro: aumentar e diminuir a tela com facilidade (teclado, roda do mouse, pinça e "ajustar à tela") e fazer slides das partes do mapa, quando a pessoa quiser (escolher partes, ordená-las e apresentar uma por vez). Levar ao quadro de decisões se os slides cabem nesta etapa ou viram uma parte própria.
+
 ```txt
 Escopo: o tipo de conteúdo "Mapa mental" e o tipo de Caderno "Mapas mentais". O conteúdo é um documento contínuo, no fluxo do AFFiNE: texto em Markdown corrido (o editor do Prompt 10) com mapas mentais no meio, cada mapa um bloco editável como no Freeplane e no Miro (nós, ramos, dobrar e desdobrar, mover, cores), feito pelo app, pelo teclado e pelo mouse. A soma das funções é o que o AFFiNE faz com texto e mapa. O conteúdo pode ser salvo avulso (JSON, PDF e EPUB) ou adicionado a um Caderno de Mapas mentais, de Documentação ou Misto, e tem um cartão próprio na tela inicial. Fica para depois: o mapa dentro do corpo de uma Documentação ("/mapa"; ver o item 8); o quadro livre do AFFiNE (edgeless), além dos mapas; um modo de estudo próprio (esconder ramos; ver o item 8); colaboração e qualquer serviço de rede; o visual definitivo (Prompt 28).
 

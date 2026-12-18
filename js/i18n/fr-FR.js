@@ -1515,4 +1515,30 @@ export default {
   'Como abrir este arquivo': 'Comment ouvrir ce fichier',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
     'Ouvrez Aprendendo Palavras, choisissez « Ouvrir un contenu enregistré » et sélectionnez ce fichier.',
+  // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
+  Caderno: 'Cahier',
+  'Editar conteúdo': 'Modifier le contenu',
+  'Salvar no Caderno': 'Enregistrer dans le cahier',
+  'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
+    'Les étiquettes vont dans le cahier ; le contenu enregistré seul ne les garde pas encore.',
+  'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
+    "Modifier n'est pas réviser : l'étape et la date de révision du contenu ne changent pas.",
+  'Tradução de cada trecho': 'Traduction de chaque passage',
+  'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
+    "Le passage qui n'a pas changé garde sa traduction et sa marque « Réviser », même déplacé. Le passage nouveau ou modifié demande sa traduction.",
+  'Falta tradução': 'Traduction manquante',
+  '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    "1 passage n'a pas de traduction. Complétez-le, ou enregistrez sans la traduction alignée (la traduction de tous les passages est retirée).",
+  '{n} trechos estão sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    "{n} passages n'ont pas de traduction. Complétez-les, ou enregistrez sans la traduction alignée (la traduction de tous les passages est retirée).",
+  'Salvar sem a tradução alinhada': 'Enregistrer sans la traduction alignée',
+  Completar: 'Compléter',
+  'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
+    "Ce cahier n'est plus ouvert. Ouvrez à nouveau son fichier pour le modifier.",
+  'Conteúdo editado.': 'Contenu modifié.',
+  'Falta a tradução de 1 trecho.': 'Il manque la traduction de 1 passage.',
+  'Falta a tradução de {n} trechos.': 'Il manque la traduction de {n} passages.',
+  'Que tipo de conteúdo?': 'Quel type de contenu ?',
+  'No editor': "Dans l'éditeur",
+  'Sugerido para este Caderno': 'Suggéré pour ce cahier',
 };

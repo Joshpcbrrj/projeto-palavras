@@ -1,5 +1,13 @@
 import { download, open, uploadFile, expect, test, checkAccessibility } from './support.js';
 
+/** "Nova lição" do card: escolhe o tipo (Decisão 85c) e continua. */
+async function chooseType(page, card, name) {
+  await card.getByRole('button', { name: 'Nova lição · Meu misto' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name }).check();
+  await dialog.getByRole('button', { name: 'Continuar' }).click();
+}
+
 /** Escreve uma lição no diálogo aberto (o tipo, o idioma e o conteúdo). */
 async function writeLesson(dialog, { type, language, text }) {
   await dialog.locator('[data-lesson-type-select]').selectOption(type);
@@ -32,19 +40,26 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   await expect(card.locator('[data-edited-badge]')).toBeVisible();
   await checkAccessibility(page, 'Caderno criado, no card');
 
-  await card.getByRole('button', { name: 'Nova lição · Meu misto' }).click();
+  // "Nova lição": Palavras abre o diálogo de sempre, só com os tipos de Idiomas.
+  await chooseType(page, card, 'Palavras');
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Nova lição' })).toBeVisible();
+  await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(3);
   await writeLesson(dialog, { type: 'palavras', language: 'en-US', text: 'apple\nbanana' });
   await checkAccessibility(page, 'Nova lição');
   await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
   await expect(card).toContainText('2 lições · Versão 1');
 
-  await card.getByRole('button', { name: 'Nova lição · Meu misto' }).click();
+  // A Letra vai ao editor geral, com este Caderno já escolhido em "Adicionar ao caderno".
+  await chooseType(page, card, 'Letra');
+  await expect(page).toHaveURL(/#\/conteudo\/letra$/);
+  await page.locator('#contentLanguage').selectOption('es-ES');
+  await page.locator('[data-content-field="artista"]').fill('Manu Chao');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Solo voy con mi pena');
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
   dialog = page.getByRole('dialog');
-  await writeLesson(dialog, { type: 'letra', language: 'es-ES', text: 'Solo voy con mi pena' });
-  await dialog.locator('[data-lesson-field="artista"]').fill('Manu Chao');
-  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
+  await expect(dialog.getByRole('radio', { name: 'Meu misto' })).toBeChecked();
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   await expect(card).toContainText('3 lições · Versão 1');
 
   const saved = await download(page, () =>

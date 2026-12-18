@@ -16,6 +16,7 @@ import {
   updateNotebooksLanguage,
   clearNotebooks,
   hasPendingReviewDownload,
+  openNotebookEntries,
 } from '../ui/openNotebooks.js';
 import { LESSON_REVIEW_TEXTS } from '../study/lesson-review-flow.js';
 import { screenHeader } from '../ui/components.js';
@@ -53,11 +54,13 @@ export class ReviewScreen {
    *   tela inicial (E13): "Abrir Caderno" e "Abrir arquivo" abrem cada grupo no leitor do
    *   formato, como as áreas desta tela, e depois levam à área do endereço. Com `then` (E13
    *   2/2: "Editar Caderno" sem Caderno aberto), a ação
-   *   acontece no Caderno aberto agora.
+   *   acontece no Caderno aberto agora. Com `licao` (a volta do editor geral depois de "Salvar
+   *   no Caderno", parte 1c do Prompt 3), a lista do Caderno abre com o foco no conteúdo.
    */
-  constructor({ groups, then } = {}) {
+  constructor({ groups, then, licao } = {}) {
     this.groups = groups;
     this.then = then;
+    this.lesson = licao;
     // Cadernos abertos pelos arquivos escolhidos (pelo `id`), para a ação do `then`.
     this.openedIds = [];
   }
@@ -70,6 +73,7 @@ export class ReviewScreen {
     const area = routeQuery().get('area');
     if (!this.groups) {
       this.showArea(area);
+      if (this.lesson) this.focusLesson(this.lesson);
       return;
     }
     this.opening = (async () => {
@@ -103,6 +107,19 @@ export class ReviewScreen {
     }
     target.focus();
     target.scrollIntoView?.({ block: 'center' });
+  }
+
+  /** Abre a lista de lições do Caderno e põe o foco no conteúdo editado (D1 da parte 1c). */
+  focusLesson({ caderno: notebookId, licao: lessonId }) {
+    const index = openNotebookEntries().findIndex((entry) => entry.id === notebookId);
+    const list = $(`[data-notebook-list="${index}"]`, this.root);
+    if (!list) return;
+    list.closest('details').open = true;
+    const item = [...list.querySelectorAll('[data-lesson]')].find(
+      (lesson) => lesson.dataset.lesson === lessonId
+    );
+    // O foco leva o navegador até o conteúdo.
+    item.focus();
   }
 
   unmount() {

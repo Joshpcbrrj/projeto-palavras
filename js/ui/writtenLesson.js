@@ -111,9 +111,9 @@ function writtenLessonHtml() {
  * do tipo escolhido (um item por linha ou texto livre).
  * @returns {{read: () => object, setNotebookType: (type: string) => void}}
  */
-function bindWrittenLesson(dialog, { notebookType: type, notebook }) {
+function bindWrittenLesson(dialog, { notebookType: type, notebook, only, tipo }) {
   const host = dialog.querySelector('[data-lesson-details-host]');
-  const details = lessonDetailsEditor(host, { notebookType: type, notebook });
+  const details = lessonDetailsEditor(host, { notebookType: type, notebook, only, tipo });
   const syncHelp = () => {
     const chosen = host.querySelector('[data-lesson-type-select]').value;
     const isText = lessonTypeMode(chosen) === TYPES.TEXT;
@@ -254,15 +254,17 @@ function lessonLanguages(notebook) {
 }
 
 /**
- * Diálogo "Nova lição" do card (E11): a lição escrita no app, de qualquer tipo. Com um tipo que
- * o Caderno não aceita, o aviso de tipo restrito (E12): sem "Tornar Misto", nada muda.
+ * Diálogo "Nova lição" do card (E11): a lição escrita no app. Desde a parte 1c do Prompt 3
+ * (Decisão 83a), só os tipos de Idiomas (`only`): os outros vão ao editor geral, depois da
+ * escolha do tipo (`tipo`, o já escolhido). Com um tipo que o Caderno não aceita, o aviso de
+ * tipo restrito (E12): sem "Tornar Misto", nada muda.
  * @param {object} notebook o Caderno aberto
- * @param {{add: (lesson: object, options: {turnMixed: boolean}) => void}} options `add` aplica
- *   a lição (com "Tornar Misto", o Caderno vira Misto antes) e lança o erro da operação
- *   (`NotebookError`) para o diálogo mostrar
+ * @param {{add: (lesson: object, options: {turnMixed: boolean}) => void, only?: string[],
+ *   tipo?: string}} options `add` aplica a lição (com "Tornar Misto", o Caderno vira Misto
+ *   antes) e lança o erro da operação (`NotebookError`) para o diálogo mostrar
  * @returns {Promise<boolean>} a lição foi acrescentada
  */
-export function openNewLesson(notebook, { add }) {
+export function openNewLesson(notebook, { add, only, tipo }) {
   const t = CREATE_NOTEBOOK_TEXTS;
   const w = WRITTEN_LESSON_TEXTS;
   const { codes, value } = lessonLanguages(notebook);
@@ -280,7 +282,12 @@ export function openNewLesson(notebook, { add }) {
         </button>
       </div>`,
     bind(dialog, close) {
-      const lesson = bindWrittenLesson(dialog, { notebookType: notebookType(notebook), notebook });
+      const lesson = bindWrittenLesson(dialog, {
+        notebookType: notebookType(notebook),
+        notebook,
+        only,
+        tipo,
+      });
       dialog.querySelector('[data-add-written-lesson]').addEventListener('click', async () => {
         let written;
         try {

@@ -1494,4 +1494,30 @@ export default {
   'Como abrir este arquivo': 'このファイルの開き方',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
     'Aprendendo Palavras を開き、「保存した内容を開く」を選んでこのファイルを選択してください。',
+  // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
+  Caderno: 'ノート',
+  'Editar conteúdo': 'コンテンツを編集',
+  'Salvar no Caderno': 'ノートに保存',
+  'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
+    'タグはノートに入ります。単独で保存したコンテンツにはまだ残りません。',
+  'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
+    '編集は復習ではありません。コンテンツの復習段階と復習日は変わりません。',
+  'Tradução de cada trecho': '各パッセージの翻訳',
+  'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
+    '変わっていないパッセージは、場所が変わっても翻訳と「復習」の印を保ちます。新しいパッセージや変更したパッセージは翻訳が必要です。',
+  'Falta tradução': '翻訳がありません',
+  '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '1 つのパッセージに翻訳がありません。入力するか、対訳なしで保存してください（すべてのパッセージの翻訳が削除されます）。',
+  '{n} trechos estão sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '{n} 個のパッセージに翻訳がありません。入力するか、対訳なしで保存してください（すべてのパッセージの翻訳が削除されます）。',
+  'Salvar sem a tradução alinhada': '対訳なしで保存',
+  Completar: '入力する',
+  'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
+    'このノートはもう開かれていません。編集するにはファイルをもう一度開いてください。',
+  'Conteúdo editado.': 'コンテンツを編集しました。',
+  'Falta a tradução de 1 trecho.': '1 つのパッセージの翻訳がありません。',
+  'Falta a tradução de {n} trechos.': '{n} 個のパッセージの翻訳がありません。',
+  'Que tipo de conteúdo?': 'どの種類のコンテンツですか？',
+  'No editor': 'エディターで',
+  'Sugerido para este Caderno': 'このノートにおすすめ',
 };

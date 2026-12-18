@@ -42,3 +42,5 @@ E, na mesma sessão: "Para adicionar uma outra referência para os mapas mentais
 ## Resposta do dono
 
 Respondida em 18/12/2026, todas as recomendadas (D1 a D5), mais a referência do AFFiNE para o fluxo do mapa mental. Virou a Decisão 84.
+
+> **Ajuste de 18/12/2026 (Decisão 85g):** além do draw.io, o [Visual Paradigm](https://www.visual-paradigm.com/) (software proprietário: só referência de funções, sem copiar código, formas, ícones nem o visual) é referência das funções do Diagrama XML.

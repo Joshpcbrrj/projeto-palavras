@@ -1,7 +1,9 @@
 /**
  * "Editar Caderno", "Tornar Misto" e "Desfazer" no card "Cadernos abertos" (E12, Decisão 73):
  * num Caderno de Música, uma Receita pede o aviso; com "Tornar Misto" ela entra; o "Desfazer"
- * volta a Música, a Receita fica com a marca e uma Receita nova pede o aviso de novo.
+ * volta a Música, a Receita fica com a marca e uma Receita nova pede o aviso de novo. Desde a
+ * parte 1c do Prompt 3, a Receita do "Nova lição" vai ao editor geral, e o aviso vem no
+ * "Adicionar ao caderno", com o Caderno do card já escolhido.
  */
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -21,6 +23,9 @@ const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/Review
 const { clearNotebooks, openCreatedNotebook } = await import('../js/ui/openNotebooks.js');
 const { createWrittenNotebook } = await import('../js/study/written-lesson.js');
 const { turnMixed } = await import('../js/study/notebook-type-change.js');
+const { newContent } = await import('../js/study/content-editor.js');
+const { openAddContent } = await import('../js/screens/content/add.js');
+const { setNavigator } = await import('../js/core/nav.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
 
@@ -48,22 +53,35 @@ function chooseFiles(input, files) {
   input.dispatchEvent(new Event('change'));
 }
 
-/** Escreve uma Receita na "Nova lição" e clica em acrescentar. */
-function writeRecipe() {
+let navigations = [];
+
+/**
+ * "Nova lição" → Receita (em "Outros tipos") → o editor geral com o Caderno do card como destino
+ * → "Adicionar ao caderno". A volta ao card redesenha a tela, como a navegação.
+ */
+async function writeRecipe() {
   root.querySelector('[data-new-lesson]').click();
-  const d = dialog();
-  const select = d.querySelector('[data-lesson-type-select]');
-  select.value = 'receita';
-  select.dispatchEvent(new Event('change', { bubbles: true }));
-  d.querySelector('#writtenLessonText').value = 'Bolo de fubá';
-  d.querySelector('[data-add-written-lesson]').click();
+  await vi.waitFor(() => expect(dialog()?.querySelector('[data-new-lesson-types]')).toBeTruthy());
+  dialog().querySelector('input[value="receita"]').checked = true;
+  dialog().querySelector('[data-choose-type]').click();
+  await vi.waitFor(() => expect(navigations.at(-1)?.rota).toBe('conteudo/receita'));
+  const content = { ...newContent('receita', { idioma: 'en-US' }), texto: 'Bolo de fubá' };
+  const added = openAddContent(content, { destino: navigations.at(-1).params.destino });
+  dialog().querySelector('[data-confirm-add]').click();
+  added.then((done) => done && remount());
 }
+const remount = () => {
+  root.replaceChildren();
+  mountScreen(new ReviewScreen(), root);
+};
 const warning = async () => {
   await vi.waitFor(() => expect(dialog().querySelector('[data-turn-mixed]')).not.toBeNull());
   return dialog();
 };
 
 beforeEach(() => {
+  navigations = [];
+  setNavigator((rota, params) => navigations.push({ rota, params }));
   settings.set('idiomaInterface', 'pt-BR');
   downloadedFiles.length = 0;
   _clearOpenMaterials();
@@ -92,7 +110,7 @@ describe('card: "Tornar Misto" e "Desfazer"', () => {
     await vi.waitFor(() => expect(editButton()).not.toBeNull());
     expect(editButton().getAttribute('aria-label')).toBe('Editar Caderno · Minhas músicas');
 
-    writeRecipe();
+    await writeRecipe();
     (await warning()).querySelector('[data-turn-mixed]').click();
     await vi.waitFor(() => expect(typeBadge()).toContain('Misto'));
     expect(root.querySelectorAll('[data-lesson-list] [data-lesson]')).toHaveLength(2);
@@ -111,7 +129,7 @@ describe('card: "Tornar Misto" e "Desfazer"', () => {
     dialog().querySelector('[data-close]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(0));
 
-    writeRecipe();
+    await writeRecipe();
     const again = await warning();
     again.querySelector('[data-close]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(1));

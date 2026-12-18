@@ -93,9 +93,13 @@ test('"Editar Caderno", "Editar um conteúdo" e o Gerenciar pela tela inicial', 
   await dialog.locator('[data-edit-content]').click();
   await expect(page.getByRole('heading', { name: 'Escolha a lição' })).toBeVisible();
   await page.locator('dialog [data-choice]').first().click();
-  await expect(page.getByRole('heading', { name: 'Editar lição' })).toBeVisible();
-  await page.keyboard.press('Escape');
+  // A Letra não é de Idiomas: abre no editor geral (Decisão 83a).
+  await expect(page).toHaveURL(/#\/conteudo\/letra$/);
+  await expect(page.getByLabel('Conteúdo', { exact: true })).toHaveValue('Solo voy con mi pena');
   await expect(page.locator('dialog')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Caderno' }).click();
+  await expect(page).toHaveURL(/#\/revisar\?area=cadernos$/);
+  await page.goto('./#/');
 
   await page.locator('[data-home-action="edit"]').click();
   await checkAccessibility(page, 'Escolha o Caderno');

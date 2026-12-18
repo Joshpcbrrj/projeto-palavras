@@ -17,11 +17,13 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
  * que o teste mostrar na falha e explica a mudança no PR. Mudanças até aqui: o Prompt 3 (3.43.0)
  * trocou os painéis e os atalhos da tela inicial por "Criar conteúdo" e "Continuar" (home.css)
  * e criou o editor geral (content.css); a parte 1b (3.44.0) acrescentou o menu "Salvar avulso"
- * (content.css), o "Abrir conteúdo salvo" e a ajuda do Marcador (home.css).
+ * (content.css), o "Abrir conteúdo salvo" e a ajuda do Marcador (home.css); a parte 1c (3.45.0)
+ * reduziu os ícones de "Criar conteúdo" de 44 para 32 px (home.css, Decisão 84d) e acrescentou a
+ * tradução de cada trecho e a escolha do tipo do "Nova lição" (content.css).
  */
 const REFERENCE = Object.freeze({
-  sha256: '383010c346d0b773d7d13be3b2e5d11844b1a91f810e46feaabcea63e39ffab0',
-  rules: 625,
+  sha256: '96d533149808d5934607c9350a2e5e26b025a81e1cc9ffe6bccd7474951c28d4',
+  rules: 634,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

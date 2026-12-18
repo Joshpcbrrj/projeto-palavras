@@ -226,10 +226,11 @@ async function addToOpen(dialog, content, index, today) {
 /**
  * Abre o diálogo "Adicionar ao caderno".
  * @param {object} content o conteúdo do editor (já validado por `contentLesson`)
- * @param {{hoje?: () => Date}} [options]
+ * @param {{hoje?: () => Date, destino?: string}} [options] `destino`: o `id` do Caderno aberto
+ *   já escolhido (o "Nova lição" do card, parte 1c)
  * @returns {Promise<boolean>} o conteúdo entrou num Caderno
  */
-export function openAddContent(content, { hoje: today = () => new Date() } = {}) {
+export function openAddContent(content, { hoje: today = () => new Date(), destino } = {}) {
   let done = false;
   const { closed } = openDialog({
     wide: true,
@@ -237,7 +238,8 @@ export function openAddContent(content, { hoje: today = () => new Date() } = {})
     body: bodyHtml(),
     focus: 'input[name="contentNotebook"]',
     bind(dialog, close) {
-      let chosen = openNotebookEntries().length ? '0' : NEW_NOTEBOOK;
+      const target = openNotebookEntries().findIndex((entry) => entry.id === destino);
+      let chosen = openNotebookEntries().length ? String(Math.max(target, 0)) : NEW_NOTEBOOK;
       const drawTarget = () => {
         const target = dialog.querySelector('[data-content-target]');
         if (chosen === NEW_NOTEBOOK) {
