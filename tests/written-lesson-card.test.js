@@ -55,8 +55,13 @@ async function download(kind = 'json') {
 }
 const downloadedJson = async () => JSON.parse(await (await download('json')).blob.text());
 
+/** Escolhe o tipo no "Nova lição" (parte 1c do Prompt 3) e escreve a lição de Idiomas. */
 async function writeLesson(type, text, language) {
   newLessonButton().click();
+  await vi.waitFor(() => expect(dialog().querySelector('[data-new-lesson-types]')).not.toBeNull());
+  dialog().querySelector(`input[value="${type}"]`).checked = true;
+  dialog().querySelector('[data-choose-type]').click();
+  await vi.waitFor(() => expect(dialog()?.querySelector('[data-lesson-type-select]')).toBeTruthy());
   const d = dialog();
   const select = d.querySelector('[data-lesson-type-select]');
   select.value = type;
@@ -108,7 +113,7 @@ describe('Caderno criado na tela inicial, no card', () => {
     mountScreen(new ReviewScreen(), root);
     expect(newLessonButton().getAttribute('aria-label')).toBe('Nova lição · Meu misto');
     await writeLesson('palavras', 'apple\nbanana', 'en-US');
-    await writeLesson('letra', 'Solo voy con mi pena', 'es-ES');
+    await writeLesson('texto', 'Solo voy con mi pena', 'es-ES');
     expect(document.activeElement).toBe(newLessonButton());
     expect(card().querySelector('[data-notebook-lessons]').open).toBe(true);
     expect(root.querySelectorAll('[data-lesson-list] [data-lesson]')).toHaveLength(3);
@@ -116,7 +121,7 @@ describe('Caderno criado na tela inicial, no card', () => {
     expect(file.nome).toBe('caderno_meu-misto.json');
     const json = JSON.parse(await file.blob.text());
     expect(json.versaoConteudo).toBe(1);
-    expect(json.sessoes.map((s) => s.tipo ?? s.modo)).toEqual(['anotacao', 'palavras', 'letra']);
+    expect(json.sessoes.map((s) => s.tipo ?? s.modo)).toEqual(['anotacao', 'palavras', 'texto']);
     await vi.waitFor(() => expect(card().querySelector('[data-created-notice]')).toBeNull());
     expect(card().querySelector('[data-edited-badge]')).toBeNull();
   });

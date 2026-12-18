@@ -92,13 +92,24 @@ describe('ações do card pela tela inicial (openNotebooks.js)', () => {
     await expect(done).resolves.toBe(false);
   });
 
-  test('"Editar lição": abre a lição pedida; cancelar não muda nada', async () => {
-    openCreatedNotebook(music());
+  test('"Editar lição" de Idiomas: abre a lição pedida; cancelar não muda nada', async () => {
+    openCreatedNotebook(notebook('Vocabulário', 'idiomas', { tipo: 'palavras', texto: 'apple' }));
     const [lesson] = openNotebookEntries()[0].caderno.sessoes;
     const done = runNotebookAction('edit-lesson', 0, { lessonId: lesson.id });
     expect(text(dialog().querySelector('h2'))).toBe('Editar lição');
     dialog().querySelector('[data-close]').click();
     await expect(done).resolves.toBe(false);
+  });
+
+  test('"Editar lição" fora de Idiomas: o editor geral, com o Caderno e a lição (Decisão 83a)', async () => {
+    openCreatedNotebook(music());
+    const { id, caderno } = openNotebookEntries()[0];
+    const [lesson] = caderno.sessoes;
+    await expect(runNotebookAction('edit-lesson', 0, { lessonId: lesson.id })).resolves.toBe(false);
+    expect(dialogs()).toHaveLength(0);
+    expect(navigations).toEqual([
+      { rota: 'conteudo/letra', params: { edicao: { caderno: id, licao: lesson.id } } },
+    ]);
   });
 });
 
@@ -190,12 +201,21 @@ describe('tela inicial com Caderno aberto: "Escolha o Caderno"', () => {
     await waitDialog('[data-choice]');
   }
 
-  test('"Editar um conteúdo": o Caderno, depois a lição, depois o "Editar lição"', async () => {
+  test('"Editar um conteúdo": o Caderno, depois a lição, depois o editor geral', async () => {
     openCreatedNotebook(music());
     mountScreen(new MenuScreen(), root);
     await editContent();
     expect(text(dialog().querySelector('h2'))).toBe('Escolha a lição');
     expect(choices()).toEqual(['Lição 1 · Letra · Yesterday, all my troubles']);
+    dialog().querySelector('[data-choice]').click();
+    await vi.waitFor(() => expect(navigations.at(-1)?.rota).toBe('conteudo/letra'));
+    expect(dialogs()).toHaveLength(0);
+  });
+
+  test('"Editar um conteúdo" de Idiomas: o "Editar lição" de sempre', async () => {
+    openCreatedNotebook(notebook('Vocabulário', 'idiomas', { tipo: 'palavras', texto: 'apple' }));
+    mountScreen(new MenuScreen(), root);
+    await editContent();
     dialog().querySelector('[data-choice]').click();
     await waitDialog('[data-save-edit]');
     expect(text(dialog().querySelector('h2'))).toBe('Editar lição');

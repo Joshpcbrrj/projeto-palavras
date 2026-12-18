@@ -5,6 +5,25 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.45.0] - 2026-12-18
+
+### Adicionado
+
+- Editar um conteúdo do Caderno no editor geral (Prompt 3, parte 1c; Decisões 83a e 85). Fora de Idiomas, o "✏️ Editar" de cada lição e o "Editar Caderno" → "Editar um conteúdo" abrem o editor geral, com o título, o tipo, os campos, as etiquetas e o texto inteiro editáveis, e **Salvar no Caderno** volta ao card, com a lista aberta e o foco no conteúdo editado. Texto mudado: versão nova e dia de estudo, como antes. Só título, tipo, campos ou etiquetas: versão nova, sem dia de estudo. A data e a etapa da revisão não mudam. Palavras, Frases e Texto continuam no diálogo "Editar lição".
+- A tradução acompanha o texto: num conteúdo com tradução alinhada, o editor mostra cada trecho com a tradução dele. O trecho que não mudou, mesmo em outro lugar, fica com a tradução e a marcação "Revisar"; o trecho novo ou alterado pede a tradução. Se faltar alguma ao salvar, o app oferece completar ou salvar sem a tradução alinhada.
+- "Nova lição" no card pergunta o tipo antes, entre os que o Caderno aceita: os tipos do editor abrem o editor geral com este Caderno já escolhido em "Adicionar ao caderno"; Palavras, Frases e Texto abrem o diálogo de sempre, que passa a oferecer só esses três. Num Caderno de Idiomas, o diálogo abre direto.
+- As etiquetas no editor geral quando ele vem de um Caderno (editar ou "Nova lição"), com as sugestões do Caderno. O conteúdo avulso ainda não as guarda (Prompt 7).
+- Ao editar, o seletor de tipo oferece também o Texto de Idiomas, como o "Editar lição" fazia.
+
+### Alterado
+
+- Os ícones dos cartões de "Criar conteúdo" passam de 44 para 32 px (Decisão 84d), abrindo espaço para os cartões Diagrama XML e Mapa mental (Prompts 13b e 13c). Demo aprovada em `prompts/planejamento/saidas/telas/tela-inicial-icones-demo.png`.
+
+### Documentação
+
+- Decisão 85 (as respostas do quadro da parte 1c) e a demo `prompts/planejamento/saidas/telas/editor-edicao-demo.png`.
+- Referência dos Diagramas (Decisão 85g, pedido do dono em 18/12/2026): as funções do editor do Prompt 13b devem parecer com as do draw.io e com as do Visual Paradigm (só referência de funções, sem copiar código nem visual), com o ajuste no topo do prompt e na questão 11. O 13b começa por um estudo com a skill REA ("Reverse Engineer Anything"), em sala limpa e depois de conferir a licença do Visual Paradigm, para unir as funções dele às do draw.io. O Mapa mental (Prompt 13c, Decisão 85h) segue o Miro nas funções acessíveis, também com estudo REA, e ganha a visualização com zoom fácil e slides das partes do mapa. Modo de visualização de cada conteúdo, do Caderno ou avulso, escolhido pelo tipo (Decisão 85i; questão `prompts/decisoes/12-modo-de-visualizacao.md`, com o resto no ciclo 05).
+
 ## [3.44.0] - 2026-12-18
 
 ### Adicionado

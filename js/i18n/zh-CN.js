@@ -1413,4 +1413,30 @@ export default {
   'Como abrir este arquivo': '如何打开此文件',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
     '打开 Aprendendo Palavras，选择“打开已保存的内容”，然后选择此文件。',
+  // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
+  Caderno: '笔记本',
+  'Editar conteúdo': '编辑内容',
+  'Salvar no Caderno': '保存到笔记本',
+  'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
+    '标签会存入笔记本；单独保存的内容暂时不保留标签。',
+  'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
+    '编辑不是复习：内容的复习阶段和复习日期不变。',
+  'Tradução de cada trecho': '每个片段的翻译',
+  'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
+    '未改动的片段即使换了位置，也会保留翻译和“复习”标记。新的或改动的片段需要填写翻译。',
+  'Falta tradução': '缺少翻译',
+  '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '有 1 个片段没有翻译。请补全，或不带对齐翻译保存（所有片段的翻译都会移除）。',
+  '{n} trechos estão sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '有 {n} 个片段没有翻译。请补全，或不带对齐翻译保存（所有片段的翻译都会移除）。',
+  'Salvar sem a tradução alinhada': '不带对齐翻译保存',
+  Completar: '补全',
+  'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
+    '这个笔记本已不再打开。请重新打开它的文件再编辑。',
+  'Conteúdo editado.': '内容已编辑。',
+  'Falta a tradução de 1 trecho.': '缺少 1 个片段的翻译。',
+  'Falta a tradução de {n} trechos.': '缺少 {n} 个片段的翻译。',
+  'Que tipo de conteúdo?': '什么类型的内容？',
+  'No editor': '在编辑器中',
+  'Sugerido para este Caderno': '推荐用于此笔记本',
 };

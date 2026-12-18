@@ -9,6 +9,10 @@
  * página: sair sem salvar nem adicionar pergunta antes ("Sair sem salvar?"). Nada é guardado no
  * navegador.
  *
+ * Parte 1c (Decisões 83a e 85): editar um conteúdo do Caderno (`params.edicao`: o Caderno aberto
+ * e a lição), com "Salvar no Caderno", as etiquetas, a tradução de cada trecho e a volta ao card;
+ * e o conteúdo novo do "Nova lição" (`params.destino`: o Caderno já escolhido).
+ *
  * Só monta e liga: as regras ficam em `js/study/content-editor.js`.
  */
 
@@ -16,6 +20,15 @@ import { DEFAULT_LANGUAGE, LANGUAGES } from '../config.js';
 import { render } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
 import { settings } from '../services/settings.js';
+import {
+  contentFromLesson,
+  editTypes,
+  missingTranslations,
+  passageRows,
+  saveContentEdit,
+} from '../study/content-edit.js';
+import { needsMixed } from '../study/notebook-type-change.js';
+import { lessonType, notebookType } from '../study/notebook-types.js';
 import {
   CONTENT_EDITOR_TEXTS,
   changeContentType,
@@ -28,10 +41,22 @@ import {
 import { notebookErrorMessage } from '../study/notebook-material.js';
 import { confirmDialog } from '../ui/dialog.js';
 import { openProgress } from '../ui/homeActions.js';
+import { tagsEditor } from '../ui/lessonDetailsForm.js';
+import { openNotebookEntries, saveOpenContentEdit } from '../ui/openNotebooks.js';
+import { NO_CHANGE, askTurnMixed } from '../ui/restrictedType.js';
 import { toast } from '../ui/toast.js';
 import { openAddContent } from './content/add.js';
 import { saveContent } from './content/save.js';
-import { editorHtml, fieldsHtml, previewHtml, typeTitleHtml } from './content/form.js';
+import {
+  editorHtml,
+  fieldsHtml,
+  previewHtml,
+  translationsHtml,
+  typeTitleHtml,
+} from './content/form.js';
+
+/** O card dos Cadernos abertos, na tela Revisar. */
+const NOTEBOOKS_ROUTE = `${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`;
 
 /** Idioma inicial do conteúdo: o de estudo escolhido nas telas (ou o padrão do app). */
 const startLanguage = () => {
@@ -44,9 +69,12 @@ const uiLanguage = () => settings.get('idiomaInterface');
 export class ContentEditorScreen {
   /**
    * @param {string} type o tipo da rota (`contentRoutes`)
-   * @param {{conteudo?: object}} [params] `conteudo`: o pacote aberto em "Abrir conteúdo salvo"
+   * @param {{conteudo?: object, edicao?: {caderno: string, licao: string}, destino?: string}}
+   *   [params] `conteudo`: o pacote aberto em "Abrir conteúdo salvo"; `edicao`: o conteúdo do
+   *   Caderno aberto a editar; `destino`: o Caderno do "Nova lição"
    * @param {object} [deps] injetáveis para testes: `add` (o diálogo), `confirmLeave`, `go`,
-   *   `save` (o download), `study`, `redirect` e `hoje`
+   *   `save` (o download), `study`, `redirect`, `hoje`, `notebooks` (os Cadernos abertos),
+   *   `saveEdit`, `askMixed`, `confirmMissing` e `back` (a volta ao card depois de salvar)
    */
   constructor(
     type,
@@ -61,22 +89,56 @@ export class ContentEditorScreen {
           cancel: CONTENT_EDITOR_TEXTS.continuar,
           perigo: true,
         }),
-      go = () => navigate(`${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`),
+      go = () => navigate(NOTEBOOKS_ROUTE),
       save = saveContent,
       study = (material) => openProgress({ material }),
       redirect = (route) => setTimeout(() => navigate(route)),
       hoje = () => new Date(),
+      notebooks = openNotebookEntries,
+      saveEdit = saveOpenContentEdit,
+      askMixed = askTurnMixed,
+      confirmMissing = (n) =>
+        confirmDialog({
+          titulo: CONTENT_EDITOR_TEXTS.faltaTitulo,
+          message: (n === 1
+            ? CONTENT_EDITOR_TEXTS.faltaUm
+            : CONTENT_EDITOR_TEXTS.faltaVarios
+          ).replace('{n}', String(n)),
+          confirmDialog: CONTENT_EDITOR_TEXTS.salvarSemTraducao,
+          cancel: CONTENT_EDITOR_TEXTS.completar,
+        }),
+      back = (licao) => navigate(NOTEBOOKS_ROUTE, { licao }),
     } = {}
   ) {
-    this.deps = { add, confirmLeave, go, save, study, redirect, hoje };
+    this.deps = {
+      add,
+      confirmLeave,
+      go,
+      save,
+      study,
+      redirect,
+      hoje,
+      notebooks,
+      saveEdit,
+      askMixed,
+      confirmMissing,
+      back,
+    };
     const pkg = params.conteudo;
-    // Os tipos de Idiomas só abrem no editor com um arquivo; sem ele, vão à tela de estudo.
-    this.content = pkg
-      ? contentFromPackage(pkg)
-      : languageRoute(type)
-        ? null
-        : newContent(type, { idioma: startLanguage(), hoje: hoje() });
+    this.destino = params.destino;
     this.type = type;
+    if (params.edicao) {
+      this.openEdit(params.edicao);
+    } else {
+      // Os tipos de Idiomas só abrem no editor com um arquivo; sem ele, vão à tela de estudo.
+      this.content = pkg
+        ? contentFromPackage(pkg)
+        : languageRoute(type)
+          ? null
+          : newContent(type, { idioma: startLanguage(), hoje: hoje() });
+      if (this.content && this.destino) this.content = { ...this.content, etiquetas: [] };
+      this.leaveTo = languageRoute(type);
+    }
     this.initial = this.content;
     this.saved = false;
     this.onBeforeUnload = (event) => {
@@ -84,6 +146,26 @@ export class ContentEditorScreen {
       event.preventDefault();
       event.returnValue = '';
     };
+  }
+
+  /**
+   * O conteúdo do Caderno a editar. Com o Caderno fechado (a página recarregada, por exemplo),
+   * a tela leva ao card.
+   */
+  openEdit({ caderno: notebookId, licao: lessonId }) {
+    const entry = this.deps.notebooks().find((e) => e.id === notebookId);
+    const lesson = entry?.caderno.sessoes.find((session) => session.id === lessonId);
+    this.content = lesson ? contentFromLesson(entry.caderno, lessonId) : null;
+    this.leaveTo = NOTEBOOKS_ROUTE;
+    if (!this.content) return;
+    this.edit = {
+      cadernoId: notebookId,
+      caderno: entry.caderno.titulo,
+      numero: this.content.licao.numero,
+      tipoOriginal: lessonType(lesson),
+      traducoes: Boolean(lesson.conteudo.traducaoAlinhada),
+    };
+    this.types = editTypes();
   }
 
   /** Há algo escrito que ainda não entrou num Caderno. */
@@ -94,18 +176,41 @@ export class ContentEditorScreen {
   build(root) {
     this.root = root;
     if (!this.content) {
-      this.deps.redirect(languageRoute(this.type));
+      this.deps.redirect(this.leaveTo);
       return;
     }
-    render(root, editorHtml(this.content));
+    const fromNotebook = Boolean(this.edit || this.destino);
+    render(root, editorHtml(this.content, { edit: this.edit, fromNotebook, types: this.types }));
+    const tagsHost = root.querySelector('[data-content-tags]');
+    if (tagsHost) {
+      const entry = this.deps
+        .notebooks()
+        .find((e) => e.id === (this.edit?.cadernoId ?? this.destino));
+      this.tags = tagsEditor(tagsHost, {
+        etiquetas: this.content.etiquetas,
+        notebook: entry?.caderno,
+        onChange: (etiquetas) => {
+          this.content = { ...this.content, etiquetas };
+          this.saved = false;
+        },
+      });
+    }
+    this.drawTranslations();
     const form = root.querySelector('[data-content-form]');
-    form.addEventListener('input', () => this.read());
+    form.addEventListener('input', (e) => {
+      if (e.target.matches('[data-new-tag]')) return;
+      this.read();
+      if (e.target.matches('[data-content-text]')) this.drawTranslations();
+    });
     form.addEventListener('change', (e) => {
       if (e.target.matches('[data-content-type]')) this.changeType(e.target.value);
       else this.read();
     });
     form.addEventListener('submit', (e) => e.preventDefault());
-    root.querySelector('[data-content-add]').addEventListener('click', () => this.add());
+    root.querySelector('[data-content-add]')?.addEventListener('click', () => this.add());
+    root
+      .querySelector('[data-content-save-notebook]')
+      ?.addEventListener('click', () => this.saveToNotebook());
     const toggle = root.querySelector('[data-content-save-toggle]');
     const formats = root.querySelector('#contentSaveFormats');
     toggle.addEventListener('click', () => {
@@ -167,10 +272,13 @@ export class ContentEditorScreen {
       toast.erro(error.message);
       return;
     }
-    // O próximo download mantém o `id` e a data de criação deste.
-    this.content = { ...this.content, pacote: pkg };
-    this.initial = this.content;
-    this.saved = true;
+    // O próximo download mantém o `id` e a data de criação deste. Ao editar um conteúdo do
+    // Caderno, o arquivo avulso é uma cópia: a edição continua pendente até "Salvar no Caderno".
+    if (!this.edit) {
+      this.content = { ...this.content, pacote: pkg };
+      this.initial = this.content;
+      this.saved = true;
+    }
     toast.sucesso(CONTENT_EDITOR_TEXTS.avulsoSalvo.replace('{x}', name));
   }
 
@@ -187,12 +295,17 @@ export class ContentEditorScreen {
     r.querySelectorAll('[data-content-field]').forEach((input) => {
       campos[input.dataset.contentField] = input.value;
     });
+    const traducoes = { ...this.content.traducoes };
+    r.querySelectorAll('[data-content-translation]').forEach((input) => {
+      traducoes[input.dataset.contentTranslation] = input.value;
+    });
     this.content = {
       ...this.content,
       idioma: r.querySelector('[data-content-language]').value,
       titulo: r.querySelector('[data-content-title]').value,
       texto: r.querySelector('[data-content-text]').value,
       campos,
+      ...(this.content.traducoes ? { traducoes } : {}),
     };
     this.saved = false;
     this.drawPreview();
@@ -204,8 +317,18 @@ export class ContentEditorScreen {
     this.content = changeContentType(this.content, type, { hoje: this.deps.hoje() });
     const r = this.root;
     render(r.querySelector('[data-content-fields]'), fieldsHtml(this.content));
-    render(r.querySelector('[data-content-type-title]'), typeTitleHtml(type));
+    // Ao editar, o título da barra é o da lição, sem o tipo.
+    const title = r.querySelector('[data-content-type-title]');
+    if (title) render(title, typeTitleHtml(type));
     this.drawPreview();
+  }
+
+  /** Os trechos com a tradução de cada um (D2), no conteúdo do Caderno com tradução alinhada. */
+  drawTranslations() {
+    const host = this.root.querySelector('[data-content-translations]');
+    if (!host) return;
+    const { licao: lesson, texto, idioma, traducoes } = this.content;
+    render(host, translationsHtml(passageRows(lesson.conteudo, texto, idioma, traducoes)));
   }
 
   drawPreview() {
@@ -220,11 +343,73 @@ export class ContentEditorScreen {
     });
   }
 
+  /** As etiquetas do campo, com a digitada; recusada, mostra o motivo e devolve null. */
+  readTags() {
+    try {
+      return this.tags.read();
+    } catch (error) {
+      this.showError(error);
+      return null;
+    }
+  }
+
   /** Valida o conteúdo e abre "Adicionar ao caderno". */
   async add() {
     if (!this.package()) return;
-    if (!(await this.deps.add(this.content, { hoje: this.deps.hoje }))) return;
+    let content = this.content;
+    if (this.tags) {
+      const etiquetas = this.readTags();
+      if (!etiquetas) return;
+      content = { ...content, etiquetas };
+    }
+    if (!(await this.deps.add(content, { hoje: this.deps.hoje, destino: this.destino }))) return;
     this.saved = true;
     this.deps.go();
+  }
+
+  /**
+   * "Salvar no Caderno" (parte 1c): a edição vira a versão nova do Caderno aberto, com o aviso
+   * de tipo restrito (E12) e, se faltar tradução, a escolha entre completar e salvar sem a
+   * tradução alinhada (D2). Depois, a volta ao card, com o foco no conteúdo (D1).
+   */
+  async saveToNotebook() {
+    this.read();
+    this.root.querySelector('[data-content-status]').textContent = '';
+    const etiquetas = this.readTags();
+    if (!etiquetas) return;
+    const content = { ...this.content, etiquetas };
+    const { cadernoId: notebookId, tipoOriginal: originalType } = this.edit;
+    const entry = this.deps.notebooks().find((e) => e.id === notebookId);
+    if (!entry) {
+      this.showError(new Error(CONTENT_EDITOR_TEXTS.fechado));
+      return;
+    }
+    const answer =
+      content.tipo !== originalType && needsMixed(entry.caderno, content.tipo)
+        ? await this.deps.askMixed(notebookType(entry.caderno), content.tipo)
+        : NO_CHANGE;
+    if (!answer) return;
+    const missing = missingTranslations(content);
+    if (missing && !(await this.deps.confirmMissing(missing))) {
+      [...this.root.querySelectorAll('[data-content-translation]')]
+        .find((input) => !input.value.trim())
+        .focus();
+      return;
+    }
+    let notebook;
+    try {
+      notebook = saveContentEdit(entry.caderno, content.licao.id, content, {
+        hoje: this.deps.hoje(),
+        turnMixed: answer.turnMixed,
+        semTraducao: missing > 0,
+      });
+    } catch (error) {
+      this.showError(error);
+      return;
+    }
+    this.deps.saveEdit(notebookId, notebook);
+    this.saved = true;
+    toast.sucesso(CONTENT_EDITOR_TEXTS.editado);
+    this.deps.back({ caderno: notebookId, licao: content.licao.id });
   }
 }

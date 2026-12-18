@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Andamento (18/12/2026):** partes 1a (PR #112, 3.43.0) e 1b (PR #113, 3.44.0) mescladas; parte 1c (3.45.0: edição no editor geral, "Nova lição" pela escolha do tipo e ícones de 32 px) feita, com as respostas na Decisão 85. Falta a parte 2/2.
+
 > **Ajuste de 18/12/2026 (Decisão 84d):** a parte 1c (3.45.0) também reduz os ícones dos cartões de "Criar conteúdo" (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e "Mais tipos") de 44 para 32 px (`.content-card__icon`, em css/screens/home.css, com o tamanho da fonte do ícone acompanhando), abrindo espaço para os cartões Diagrama XML e Mapa mental dos Prompts 13b e 13c. Antes do código, gerar a demo da tela inicial (prompts/planejamento/saidas/telas/), no tema escuro e no celular, e parar para a aprovação (Decisão 74). Atualizar a referência de tests/stylesheets.test.js.
 
 ```txt

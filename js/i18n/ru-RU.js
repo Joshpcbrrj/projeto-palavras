@@ -1490,4 +1490,30 @@ export default {
   'Como abrir este arquivo': 'Как открыть этот файл',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
     'Откройте Aprendendo Palavras, выберите «Открыть сохранённый материал» и укажите этот файл.',
+  // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
+  Caderno: 'Тетрадь',
+  'Editar conteúdo': 'Редактировать материал',
+  'Salvar no Caderno': 'Сохранить в тетрадь',
+  'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
+    'Метки попадают в тетрадь; отдельно сохранённый материал их пока не хранит.',
+  'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
+    'Редактирование — не повторение: этап и дата повторения материала не меняются.',
+  'Tradução de cada trecho': 'Перевод каждого фрагмента',
+  'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
+    'Неизменённый фрагмент сохраняет перевод и отметку «Повторение», даже если он переместился. Для нового или изменённого фрагмента нужен перевод.',
+  'Falta tradução': 'Нет перевода',
+  '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    'У 1 фрагмента нет перевода. Заполните его или сохраните без построчного перевода (перевод всех фрагментов будет удалён).',
+  '{n} trechos estão sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    'У {n} фрагментов нет перевода. Заполните их или сохраните без построчного перевода (перевод всех фрагментов будет удалён).',
+  'Salvar sem a tradução alinhada': 'Сохранить без построчного перевода',
+  Completar: 'Заполнить',
+  'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
+    'Эта тетрадь больше не открыта. Откройте её файл снова, чтобы редактировать.',
+  'Conteúdo editado.': 'Материал изменён.',
+  'Falta a tradução de 1 trecho.': 'Нет перевода для 1 фрагмента.',
+  'Falta a tradução de {n} trechos.': 'Нет перевода для {n} фрагментов.',
+  'Que tipo de conteúdo?': 'Какой тип материала?',
+  'No editor': 'В редакторе',
+  'Sugerido para este Caderno': 'Рекомендуется для этой тетради',
 };

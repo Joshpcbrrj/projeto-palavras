@@ -20,6 +20,7 @@ import { NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { NOTEBOOK_FILE_TEXTS } from '../study/notebook-content.js';
 import { applyOpenReview, lessonQueue, lessonStudyParams } from '../study/lesson-review-flow.js';
 import {
+  applyOpenEdit,
   emptyOpenNotebooksState,
   registerCreatedNotebook,
   registerOpenNotebook,
@@ -188,6 +189,26 @@ export function addContentToNotebook(index, lesson, options = {}) {
   const updated = addContentToOpen(state.notebooks[index], lesson, options);
   state = { ...state, notebooks: state.notebooks.map((c, i) => (i === index ? updated : c)) };
   return updated;
+}
+
+/**
+ * A edição feita no editor geral (Prompt 3, parte 1c): o Caderno da lista passa a ser a versão
+ * editada, como no "Editar lição" (`applyOpenEdit`). O arquivo enviado não muda. O painel de
+ * download já volta aberto e a saída da tela pergunta antes, até baixar a versão nova (D1).
+ * @param {string} notebookId
+ * @param {object} notebook o Caderno editado (`saveContentEdit`)
+ * @returns {boolean} o Caderno ainda estava aberto
+ */
+export function saveOpenContentEdit(notebookId, notebook) {
+  const entry = state.notebooks.find((c) => c.id === notebookId);
+  if (!entry) return false;
+  state = {
+    ...state,
+    notebooks: state.notebooks.map((c) =>
+      c === entry ? { ...applyOpenEdit(c, notebook), pendingDownload: true } : c
+    ),
+  };
+  return true;
 }
 
 /**

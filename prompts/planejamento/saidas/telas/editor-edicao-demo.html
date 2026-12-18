@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demo — editar um conteúdo do Caderno no editor geral (Prompt 3, parte 1c)</title>
+    <style>
+      :root {
+        --fundo: #0b1120; --superficie: #131c2e; --superficie-2: #18233a;
+        --borda: #2a3a55; --texto: #e5e9f0; --texto-2: #94a3b8;
+        --primaria: #7c3aed; --primaria-texto: #c4b5fd; --aviso: #facc15;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--fundo); color: var(--texto);
+        font-family: "Segoe UI", system-ui, sans-serif; width: 1180px; }
+      .tela { border-bottom: 6px solid #000; }
+      .rotulo { background: #facc15; color: #111; font: 700 14px system-ui; padding: 6px 22px; }
+      .btn { border: 1px solid var(--primaria); color: var(--primaria-texto); border-radius: 8px;
+        padding: 7px 12px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+      .btn.main { background: var(--primaria); color: #fff; }
+      .bar { display: flex; align-items: center; gap: 10px; padding: 12px 22px; background: #111a2c;
+        border-bottom: 1px solid var(--borda); }
+      .bar b { flex: 1; } .bar a { color: var(--primaria-texto); font-weight: 600; }
+      main { padding: 22px; }
+      .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; }
+      .field { font-size: 13px; color: var(--texto-2); font-weight: 600; margin-bottom: 14px; }
+      .field small { font-weight: 400; display: block; margin-top: 5px; }
+      .input { margin-top: 6px; border: 1px solid var(--borda); background: #0f172a; border-radius: 10px;
+        padding: 11px 12px; color: var(--texto); font-weight: 400; font-size: 15px; white-space: pre-line; }
+      .sel::after { content: " ▾"; color: var(--texto-2); }
+      .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+      .area { min-height: 120px; }
+      .eyebrow { letter-spacing: .08em; font-size: 12px; color: var(--texto-2); font-weight: 700; margin-bottom: 8px; }
+      .livro { background: #f8f5ee; color: #1f1d21; border-radius: 12px; padding: 22px; font-family: Georgia, serif; }
+      .livro hr { border: 0; border-top: 1px solid #d9d2c5; margin: 14px 0; }
+      .livro p { margin: 4px 0; white-space: pre-line; }
+      .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+      .tag { border: 1px solid var(--borda); background: var(--superficie-2); border-radius: 999px;
+        padding: 4px 10px; color: var(--texto); font-weight: 600; font-size: 13px; }
+      .note { margin-top: 6px; color: var(--texto-2); font-size: 13px; }
+      .aviso { border: 1px solid #a16207; background: #2a2107; color: #fde68a; border-radius: 10px;
+        padding: 10px 12px; font-size: 13px; margin-bottom: 14px; font-weight: 400; }
+      .phone { width: 360px; border: 1px solid var(--borda); border-radius: 22px; overflow: hidden; background: var(--fundo); }
+      .phone .bar { padding: 10px 14px; flex-wrap: wrap; }
+      .phone main { padding: 14px; }
+      .row { display: flex; gap: 28px; padding: 26px 22px; align-items: flex-start; }
+      .explica { flex: 1; color: var(--texto-2); font-size: 14px; line-height: 1.5; }
+      .explica b { color: var(--texto); }
+      .explica li { margin-bottom: 6px; }
+      .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+      .tab { flex: 1; text-align: center; border: 1px solid var(--borda); border-radius: 8px; padding: 7px; font-size: 14px; font-weight: 600; }
+      .tab.on { background: var(--primaria); border-color: var(--primaria); }
+      .dialog { width: 470px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 18px; padding: 22px; }
+      .dialog h3 { margin: 0 0 8px; font-size: 20px; }
+      .dialog p { color: var(--texto-2); font-size: 14px; margin: 0 0 14px; }
+      .acts { display: flex; justify-content: flex-end; gap: 8px; }
+      .opcao { display: flex; gap: 10px; align-items: center; border: 1px solid var(--borda); border-radius: 12px;
+        padding: 10px 12px; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+      .opcao small { display: block; color: var(--texto-2); font-weight: 400; font-size: 12px; }
+      .opcao.on { border-color: var(--primaria); background: #1e1640; }
+      .opcao .ico { width: 32px; height: 32px; border-radius: 9px; background: #2e1f5e; display: grid; place-items: center; font-size: 15px; }
+      .grupo { font-size: 12px; letter-spacing: .06em; color: var(--texto-2); font-weight: 700; margin: 12px 0 6px; }
+      .trecho { border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 14px; }
+      .trecho .orig { color: var(--texto); }
+      .trecho .trad { margin-top: 6px; border: 1px solid var(--borda); background: #0f172a; border-radius: 8px; padding: 7px 9px; color: var(--texto-2); font-size: 13px; }
+      .trecho.novo { border-color: var(--aviso); }
+      .trecho.novo .trad { border-style: dashed; border-color: var(--aviso); color: #fde68a; }
+      .mark { color: #fda4af; font-size: 12px; font-weight: 700; margin-left: 6px; }
+      .card { background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; width: 560px; }
+      .badge { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; margin-right: 6px; }
+      .badge.n { background: #3b2f0b; color: #fde68a; }
+      .badge.g { background: var(--superficie-2); color: var(--texto-2); }
+      .licoes li { padding: 8px 10px; border-radius: 10px; margin-bottom: 4px; font-size: 14px; list-style: none; }
+      .licoes li.foco { outline: 2px solid var(--primaria-texto); background: #1e1640; }
+      .licoes { padding: 0; margin: 10px 0 0; }
+    </style>
+  </head>
+  <body>
+    <section class="tela">
+      <div class="rotulo">
+        A · Editar um conteúdo do Caderno no computador (✏️ Editar na lista ou "Editar Caderno" →
+        "Editar um conteúdo") · rota #/conteudo/receita
+      </div>
+      <div class="bar">
+        <a>← Caderno</a><span>/</span><b>Editar conteúdo · Lição 3 · Receitas da vó</b>
+        <span class="btn">Salvar avulso ▾</span>
+        <span class="btn main">Salvar no Caderno</span>
+      </div>
+      <main>
+        <div class="cols">
+          <div>
+            <div class="g2">
+              <div class="field">
+                Tipo
+                <div class="input sel">Receita</div>
+                <small
+                  >Ao editar, a lista também traz "Texto" (Idiomas), se o Caderno aceitar.</small
+                >
+              </div>
+              <div class="field">
+                Idioma do conteúdo
+                <div class="input sel">🇧🇷 Português (Brasil)</div>
+              </div>
+            </div>
+            <div class="field">
+              Título
+              <div class="input">Bolo de fubá</div>
+            </div>
+            <div class="g3">
+              <div class="field">
+                Cozinha
+                <div class="input">Mineira</div>
+              </div>
+              <div class="field">
+                Rendimento
+                <div class="input">12 fatias</div>
+              </div>
+              <div class="field">
+                Tempo
+                <div class="input">50 min</div>
+              </div>
+            </div>
+            <div class="field">
+              Conteúdo
+              <div class="input area">
+                3 ovos, 2 xícaras de fubá, 1 de açúcar, 1 de leite, ½ de óleo. Bater tudo, juntar o
+                fermento e assar a 180 °C por 40 minutos.
+              </div>
+              <small>Escreva como quiser: as quebras de linha ficam.</small>
+            </div>
+            <div class="field">
+              Etiquetas
+              <div class="tags">
+                <span class="tag">#bolos ✕</span><span class="tag">#café-da-tarde ✕</span
+                ><span class="tag" style="opacity:.6">+ etiqueta</span>
+              </div>
+              <small
+                >Só aparece quando o conteúdo vem de um Caderno (o avulso guarda as etiquetas no
+                Prompt 7).</small
+              >
+            </div>
+            <p class="note">
+              Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.
+            </p>
+          </div>
+          <div>
+            <div class="eyebrow">COMO APARECE NO LIVRO</div>
+            <div class="livro">
+              <p><b>Título:</b> Bolo de fubá</p>
+              <p><b>Tipo:</b> Receita</p>
+              <p><b>Cozinha:</b> Mineira · <b>Rendimento:</b> 12 fatias · <b>Tempo:</b> 50 min</p>
+              <hr />
+              <p>
+                3 ovos, 2 xícaras de fubá, 1 de açúcar, 1 de leite, ½ de óleo. Bater tudo, juntar o
+                fermento e assar a 180 °C por 40 minutos.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <section class="tela">
+      <div class="rotulo">
+        B · "➕ Nova lição" no card: escolher o tipo antes · C · No celular (360 px): a tradução
+        acompanha o texto
+      </div>
+      <div class="row">
+        <div class="dialog">
+          <h3>Nova lição</h3>
+          <p><b style="color: var(--texto)">Receitas da vó</b> · Que tipo de conteúdo?</p>
+          <div class="grupo">NO EDITOR</div>
+          <div class="opcao on">
+            <span class="ico">🍲</span><span>Receita<small>Sugerido para este Caderno</small></span>
+          </div>
+          <div class="opcao"><span class="ico">🗒️</span><span>Anotação</span></div>
+          <div class="grupo">IDIOMAS (O DIÁLOGO DE HOJE)</div>
+          <div class="opcao"><span class="ico">📖</span><span>Texto</span></div>
+          <div class="opcao"><span class="ico">💬</span><span>Frases</span></div>
+          <div class="opcao"><span class="ico">🔤</span><span>Palavras</span></div>
+          <div class="acts" style="margin-top: 12px">
+            <span class="btn">Cancelar</span><span class="btn main">Continuar</span>
+          </div>
+          <p style="margin: 12px 0 0; font-size: 12px">
+            Só os tipos que o Caderno aceita. Num Caderno de Idiomas, vai direto ao diálogo. No
+            editor, "Adicionar ao caderno" já vem com este Caderno e "Onde entra: no fim".
+          </p>
+        </div>
+        <div class="phone">
+          <div class="bar">
+            <a>← Caderno</a
+            ><b style="flex-basis: 100%; order: 3; margin-top: 6px"
+              >Editar conteúdo · Lição 2 · Poemas</b
+            >
+            <span style="flex: 1"></span>
+            <span class="btn">Salvar avulso ▾</span><span class="btn main">Salvar</span>
+          </div>
+          <main>
+            <div class="tabs">
+              <span class="tab on">Editar</span><span class="tab">Ver no livro</span>
+            </div>
+            <div class="field">
+              Conteúdo
+              <div class="input" style="min-height: 0">
+                Caminante, no hay camino, se hace camino al andar. Al andar se hace camino.
+              </div>
+            </div>
+            <div class="field" style="margin-bottom: 6px">Tradução de cada trecho</div>
+            <div class="aviso">
+              1 trecho novo ou alterado sem tradução. Complete, ou salve sem a tradução alinhada.
+            </div>
+            <div class="trecho">
+              <div class="orig">Caminante, no hay camino,<span class="mark">● Revisar</span></div>
+              <div class="trad">Caminhante, não há caminho,</div>
+            </div>
+            <div class="trecho">
+              <div class="orig">se hace camino al andar.</div>
+              <div class="trad">faz-se caminho ao andar.</div>
+            </div>
+            <div class="trecho novo">
+              <div class="orig">Al andar se hace camino.</div>
+              <div class="trad">Tradução (falta)</div>
+            </div>
+          </main>
+        </div>
+        <div class="explica">
+          <ul>
+            <li>
+              <b>Trecho igual</b> (mesmo que mude de lugar): fica com a tradução e com a marcação
+              "Revisar".
+            </li>
+            <li><b>Trecho novo ou alterado:</b> ganha o campo de tradução, para preencher.</li>
+            <li>
+              <b>Ao salvar com tradução faltando:</b> o app avisa e oferece "Completar" ou "Salvar
+              sem a tradução alinhada".
+            </li>
+            <li>O app não traduz sozinho: o texto não sai do navegador.</li>
+            <li>Esta seção só aparece se o conteúdo já tem tradução alinhada.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="tela">
+      <div class="rotulo">
+        D · Depois de "Salvar no Caderno": de volta ao card, com a lista aberta e o foco no conteúdo
+        editado
+      </div>
+      <div class="row">
+        <div class="card">
+          <div style="font-weight: 700; font-size: 16px">📓 Receitas da vó</div>
+          <div style="color: var(--texto-2); font-size: 13px; margin: 4px 0 8px">
+            5 lições · Versão 8 · caderno_receitas-da-vo.json
+          </div>
+          <span class="badge g">Tipo: Culinária</span
+          ><span class="badge n">Editado no app, ainda não baixado</span>
+          <ol class="licoes">
+            <li>Lição 2 · Receita · Pão de queijo</li>
+            <li class="foco">
+              Lição 3 · Receita · Bolo de fubá · #bolos #café-da-tarde &nbsp;
+              <span class="btn" style="padding: 3px 8px">✏️ Editar</span>
+            </li>
+            <li>Lição 4 · Anotação · Medidas</li>
+          </ol>
+          <div style="margin-top: 10px"><span class="btn main">💾 Salvar meu Caderno</span></div>
+        </div>
+        <div class="explica">
+          <ul>
+            <li><b>Sem diálogo novo:</b> o painel de download do card já está ali.</li>
+            <li>
+              <b>Corpo mudado:</b> versão nova e dia de estudo, como hoje.
+              <b>Só título, tipo, campos ou etiquetas:</b> versão nova, sem dia de estudo.
+            </li>
+            <li>
+              Palavras, Frases e Texto continuam no editor de Idiomas (o diálogo de hoje), pelos
+              mesmos dois caminhos.
+            </li>
+            <li>Sair sem salvar pergunta antes, como no conteúdo novo.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

@@ -23,7 +23,6 @@ import { REVIEW_MODE_TEXTS } from '../study/notebook-content.js';
 import { chosenReviewMode } from '../study/manage-session.js';
 import {
   addTag,
-  defaultLessonType,
   lessonTypeOptions,
   mergeFieldValues,
   removeTag,
@@ -224,17 +223,39 @@ function tagsHtml(tags, suggestions) {
     }`;
 }
 
+/** As etiquetas, a etiqueta nova e o aviso da recusa (a seção "Lição" e o editor geral). */
+function tagsBlockHtml({ etiquetas: tags, sugestoes: suggestions, rascunho: draft }) {
+  const t = LESSON_DETAILS_TEXTS;
+  return html`<div class="lesson-details__tags" role="group" aria-label="${TAGS_LABEL}">
+    <p class="field__label">${TAGS_LABEL}</p>
+    ${tagsHtml(tags, suggestions)}
+    <div class="lesson-details__new-tag">
+      <label class="field">
+        <span class="field__label">${t.novaEtiqueta}</span>
+        <input class="input" maxlength="${MAX_TAG_LENGTH}" data-new-tag data-i18n-ignore value="${draft}" />
+      </label>
+      <button type="button" class="btn btn--secondary btn--small" data-add-tag>
+        ${t.acrescentarEtiqueta}
+      </button>
+    </div>
+    <p class="notebook-notice" data-tags-status data-i18n-ignore role="alert"></p>
+  </div>`;
+}
+
 /**
  * Tipos do seletor: os que o tipo do Caderno aceita e, na edição de uma lição de um arquivo
  * de outra versão, fora da regra (E11), o tipo atual dela, para ele aparecer e ficar. Os outros
  * tipos (E12) vêm à parte: escolher um deles pede "Tornar Misto" ao salvar.
  */
-function typeChoices(notebookType, mode, original) {
-  const options = lessonTypeOptions(notebookType, mode);
+function typeChoices(notebookType, mode, original, only) {
+  const allowed = (type) => !only || only.includes(type);
+  const options = lessonTypeOptions(notebookType, mode).filter(allowed);
   const accepted = original && !options.includes(original) ? [...options, original] : options;
   return {
     accepted,
-    others: otherLessonTypes(notebookType, mode).filter((type) => !accepted.includes(type)),
+    others: otherLessonTypes(notebookType, mode).filter(
+      (type) => allowed(type) && !accepted.includes(type)
+    ),
   };
 }
 
@@ -248,10 +269,10 @@ const typeOptionHtml = (type, chosen) =>
  * Seção "Lição": o tipo (só os compatíveis com o corpo, os sugeridos pelo tipo do Caderno
  * primeiro), os campos do tipo e as etiquetas.
  */
-function detailsHtml(state, { notebookType, mode, help, original }) {
+function detailsHtml(state, { notebookType, mode, help, original, only }) {
   const t = LESSON_DETAILS_TEXTS;
   const keys = typeFieldKeys(state.tipo);
-  const { accepted, others } = typeChoices(notebookType, mode, original);
+  const { accepted, others } = typeChoices(notebookType, mode, original, only);
   return html`<fieldset class="lesson-details" data-lesson-details>
     <legend class="field__label">${t.licao}</legend>
     <label class="field">
@@ -275,26 +296,7 @@ function detailsHtml(state, { notebookType, mode, help, original }) {
         : ''
     }
     <p class="field__help">${t.camposGuardados}</p>
-    <div class="lesson-details__tags" role="group" aria-label="${TAGS_LABEL}">
-      <p class="field__label">${TAGS_LABEL}</p>
-      ${tagsHtml(state.etiquetas, state.sugestoes)}
-      <div class="lesson-details__new-tag">
-        <label class="field">
-          <span class="field__label">${t.novaEtiqueta}</span>
-          <input
-            class="input"
-            maxlength="${MAX_TAG_LENGTH}"
-            data-new-tag
-            data-i18n-ignore
-            value="${state.rascunho}"
-          />
-        </label>
-        <button type="button" class="btn btn--secondary btn--small" data-add-tag>
-          ${t.acrescentarEtiqueta}
-        </button>
-      </div>
-      <p class="notebook-notice" data-tags-status data-i18n-ignore role="alert"></p>
-    </div>
+    ${tagsBlockHtml(state)}
     ${help ? html`<p class="field__help">${t.detailsHelp}</p>` : ''}
   </fieldset>`;
 }
@@ -308,6 +310,9 @@ function detailsHtml(state, { notebookType, mode, help, original }) {
  * @param {object} [options.details] tipo, campos e etiquetas atuais (a lição editada)
  * @param {object} [options.notebook] Caderno, para as sugestões de etiquetas
  * @param {boolean} [options.help] mostra "não conta como dia de estudo" (edição)
+ * @param {string[]} [options.only] só estes tipos no seletor (o "Nova lição" de Idiomas, parte
+ *   1c do Prompt 3: os outros tipos vão ao editor geral)
+ * @param {string} [options.tipo] o tipo já escolhido (o "Nova lição" depois da escolha do tipo)
  * @returns {{read: () => object, setNotebookType: (type: string) => void}}
  * `read` devolve `{tipo, campos, etiquetas}`, com a etiqueta digitada e ainda não
  * acrescentada (lança `NotebookError` se ela for recusada).
@@ -316,7 +321,10 @@ export function lessonDetailsEditor(host, options) {
   const context = { ...options, original: options.details?.tipo };
   const suggestionsFor = (tags) => (context.notebook ? tagSuggestions(context.notebook, tags) : []);
   const state = {
-    tipo: options.details?.tipo ?? defaultLessonType(options.notebookType, options.mode),
+    tipo:
+      options.details?.tipo ??
+      options.tipo ??
+      typeChoices(options.notebookType, options.mode, undefined, options.only).accepted[0],
     campos: { ...(options.details?.campos ?? {}) },
     etiquetas: [...(options.details?.etiquetas ?? [])],
     rascunho: '',
@@ -403,8 +411,63 @@ export function lessonDetailsEditor(host, options) {
     setNotebookType(type) {
       keep();
       context.notebookType = type;
-      state.tipo = defaultLessonType(type, context.mode);
+      state.tipo = typeChoices(type, context.mode, undefined, context.only).accepted[0];
       draw();
+    },
+  };
+}
+
+/**
+ * O campo de etiquetas sozinho (o editor geral, quando vem de um Caderno; parte 1c do Prompt 3,
+ * D4): as etiquetas, as sugestões do Caderno e a etiqueta nova, com as mesmas regras da seção
+ * "Lição".
+ * @param {HTMLElement} host
+ * @param {{etiquetas?: string[], notebook?: object, onChange?: (tags: string[]) => void}} [options]
+ * @returns {{read: () => string[]}} `read` devolve as etiquetas, com a digitada e ainda não
+ *   acrescentada (lança `NotebookError` se ela for recusada)
+ */
+export function tagsEditor(host, { etiquetas: tags = [], notebook, onChange = () => {} } = {}) {
+  const state = { etiquetas: [...tags], rascunho: '', sugestoes: [] };
+  const draw = (focus) => {
+    state.sugestoes = notebook ? tagSuggestions(notebook, state.etiquetas) : [];
+    render(host, tagsBlockHtml(state));
+    if (focus) host.querySelector(focus).focus();
+  };
+  const change = (update) => {
+    state.rascunho = host.querySelector('[data-new-tag]').value;
+    try {
+      state.etiquetas = update(state.etiquetas);
+    } catch (error) {
+      host.querySelector('[data-tags-status]').textContent = translate(error.message, uiLanguage());
+      return false;
+    }
+    draw('[data-new-tag]');
+    onChange([...state.etiquetas]);
+    return true;
+  };
+  const addDraft = () => {
+    const input = host.querySelector('[data-new-tag]');
+    const tag = input.value;
+    input.value = '';
+    if (!change((current) => addTag(current, tag))) input.value = tag;
+  };
+  host.addEventListener('click', (e) => {
+    const remove = e.target.closest('[data-remove-tag]');
+    const suggestion = e.target.closest('[data-suggest-tag]');
+    if (remove) change((current) => removeTag(current, remove.dataset.removeTag));
+    else if (suggestion) change((current) => addTag(current, suggestion.dataset.suggestTag));
+    else if (e.target.closest('[data-add-tag]')) addDraft();
+  });
+  host.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.matches('[data-new-tag]')) return;
+    e.preventDefault();
+    addDraft();
+  });
+  draw();
+  return {
+    read() {
+      const draft = host.querySelector('[data-new-tag]').value.trim();
+      return draft ? addTag(state.etiquetas, draft) : [...state.etiquetas];
     },
   };
 }

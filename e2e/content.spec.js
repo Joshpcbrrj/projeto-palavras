@@ -195,3 +195,60 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   });
   await expect(page.getByText('Este arquivo é um Marcador: use Abrir marcador.')).toBeVisible();
 });
+
+test('editar um Diário do Caderno no editor geral e o "Nova lição" pela escolha do tipo', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('[data-content-card="diario"]').click();
+  await page.getByLabel('Título').fill('Primeiro dia');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Comecei o curso.');
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.locator('#notebookTitle').fill('Meu diário');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
+  await expect(card).toContainText('1 lição');
+
+  // Fora de Idiomas, o "Editar" de cada conteúdo abre o editor geral (Decisão 83a).
+  await card.locator('[data-notebook-lessons] summary').click();
+  await card.getByRole('button', { name: 'Editar · Lição 1' }).click();
+  await expect(page).toHaveURL(/#\/conteudo\/diario$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Editar conteúdo · Lição 1 · Meu diário'
+  );
+  await expect(page.getByLabel('Título')).toHaveValue('Primeiro dia');
+  await checkAccessibility(page, 'Editor geral (editar conteúdo do Caderno)');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Comecei o curso de cerâmica.');
+  await page.getByLabel('Nova etiqueta').fill('cerâmica');
+  await page.getByRole('button', { name: 'Acrescentar etiqueta' }).click();
+  await page.getByRole('button', { name: 'Salvar no Caderno' }).click();
+
+  // A volta ao card, com a lista aberta e o foco no conteúdo editado (D1).
+  await expect(page).toHaveURL(/#\/revisar\?area=cadernos$/);
+  await expect(card.locator('[data-edited-badge]')).toBeVisible();
+  await expect(card.locator('[data-lesson]').first()).toBeFocused();
+  await expect(card.locator('[data-lesson-tag]')).toHaveText('#cerâmica');
+
+  // "Nova lição": primeiro o tipo; o Diário vai ao editor, com este Caderno já escolhido.
+  await card.getByRole('button', { name: 'Nova lição · Meu diário' }).click();
+  dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Que tipo de conteúdo?');
+  await expect(dialog.getByRole('radio', { name: /Diário/ })).toBeChecked();
+  await checkAccessibility(page, 'Nova lição (escolha do tipo)');
+  await dialog.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Novo conteúdo · Diário');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Segundo dia.');
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('radio', { name: 'Meu diário' })).toBeChecked();
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await expect(card).toContainText('2 lições');
+
+  const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
+  expect(notebook.sessoes.map((s) => s.conteudo.texto)).toEqual([
+    'Comecei o curso de cerâmica.',
+    'Segundo dia.',
+  ]);
+  expect(notebook.sessoes[0].etiquetas).toEqual(['cerâmica']);
+});

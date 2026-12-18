@@ -418,20 +418,19 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
     .getByRole('button', { name: /^Editar · Lição/ })
     .last()
     .click();
-  dialog = page.getByRole('dialog');
-  // O Poema não é aceito pelo Caderno de Música: fica no grupo dos outros tipos (E12).
-  await expect(
-    dialog.getByLabel('Tipo da lição').locator(':scope > option[value="poema"]')
-  ).toHaveCount(0);
-  await expect(
-    dialog.getByLabel('Tipo da lição').locator('[data-other-types] option[value="poema"]')
-  ).toHaveCount(1);
-  await dialog.getByLabel('Tipo da lição').selectOption('anotacao');
-  await expect(dialog.getByLabel('Artista', { exact: true })).toHaveCount(0);
-  await checkAccessibility(page, 'Editar lição: tipo, campos e etiquetas');
-  await dialog.getByRole('button', { name: 'Salvar edição' }).click();
+  // Fora de Idiomas, a lição abre no editor geral (Decisões 83a e 85); o Poema, que o Caderno
+  // de Música não aceita, continua na lista e pediria "Tornar Misto" ao salvar.
+  await expect(page).toHaveURL(/#\/conteudo\/letra$/);
+  const type = page.locator('#contentType');
+  await expect(type.locator('option[value="poema"]')).toHaveCount(1);
+  await type.selectOption('anotacao');
+  await expect(page.getByLabel('Artista', { exact: true })).toHaveCount(0);
+  await checkAccessibility(page, 'Editar conteúdo: tipo, campos e etiquetas');
+  await page.getByRole('button', { name: 'Salvar no Caderno' }).click();
+  await expect(page).toHaveURL(/#\/revisar\?area=cadernos$/);
+  await expect(openEntry.locator('[data-edited-badge]')).toBeVisible();
   const edited = await download(page, () =>
-    page.getByRole('dialog').getByRole('button', { name: 'Salvar meu Caderno' }).click()
+    openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
   const third = JSON.parse(edited.bytes.toString());
   expect(third.sessoes[1].tipo).toBe('anotacao');

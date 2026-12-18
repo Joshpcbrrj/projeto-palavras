@@ -1492,4 +1492,30 @@ export default {
   'Como abrir este arquivo': 'How to open this file',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
     'Open Aprendendo Palavras, choose "Open saved content" and select this file.',
+  // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
+  Caderno: 'Notebook',
+  'Editar conteúdo': 'Edit content',
+  'Salvar no Caderno': 'Save to notebook',
+  'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
+    'Tags go to the notebook; standalone saved content does not keep them yet.',
+  'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
+    'Editing is not reviewing: the review step and date of the content do not change.',
+  'Tradução de cada trecho': 'Translation of each passage',
+  'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
+    'A passage that did not change keeps its translation and its "Review" mark, even if it moved. A new or changed passage asks for its translation.',
+  'Falta tradução': 'Missing translation',
+  '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '1 passage has no translation. Fill it in, or save without the aligned translation (the translation of every passage is removed).',
+  '{n} trechos estão sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).':
+    '{n} passages have no translation. Fill them in, or save without the aligned translation (the translation of every passage is removed).',
+  'Salvar sem a tradução alinhada': 'Save without the aligned translation',
+  Completar: 'Fill in',
+  'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
+    'This notebook is no longer open. Open its file again to edit.',
+  'Conteúdo editado.': 'Content edited.',
+  'Falta a tradução de 1 trecho.': '1 passage is missing its translation.',
+  'Falta a tradução de {n} trechos.': '{n} passages are missing their translation.',
+  'Que tipo de conteúdo?': 'What type of content?',
+  'No editor': 'In the editor',
+  'Sugerido para este Caderno': 'Suggested for this notebook',
 };

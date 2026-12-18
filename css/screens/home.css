@@ -384,15 +384,16 @@ button.menu__review {
   box-shadow: var(--sombra-2);
 }
 
+/* 32 px (Decisão 84d): o espaço para os cartões Diagrama XML e Mapa mental (13b e 13c). */
 .content-card__icon {
   grid-row: span 2;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: var(--primaria-suave);
-  font-size: 1.3rem;
+  font-size: 0.95rem;
 }
 
 .content-card__title {

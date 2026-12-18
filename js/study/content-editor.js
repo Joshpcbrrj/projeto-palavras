@@ -58,6 +58,27 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
   estudar: 'Estudar agora',
   somenteLeitura:
     'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.',
+  // Parte 1c: editar um conteúdo do Caderno e o "Nova lição" (Decisão 85).
+  caderno: 'Caderno',
+  editarConteudo: 'Editar conteúdo',
+  licao: 'Lição {n}',
+  salvarNoCaderno: 'Salvar no Caderno',
+  etiquetasAjuda: 'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.',
+  editarNaoRevisa: 'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.',
+  traducoes: 'Tradução de cada trecho',
+  traducoesAjuda:
+    'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.',
+  traducao: 'Tradução',
+  marcado: 'Revisar',
+  faltaTitulo: 'Falta tradução',
+  faltaUm:
+    '1 trecho está sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).',
+  faltaVarios:
+    '{n} trechos estão sem tradução. Complete, ou salve sem a tradução alinhada (a tradução de todos os trechos sai).',
+  salvarSemTraducao: 'Salvar sem a tradução alinhada',
+  completar: 'Completar',
+  fechado: 'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.',
+  editado: 'Conteúdo editado.',
 });
 
 /** Formatos do "Salvar avulso" (Decisão 81a): o pacote em JSON, o PDF e o EPUB. */
@@ -76,8 +97,12 @@ export const isEditorType = (type) => editorTypes().includes(type);
 /** Tipos de Idiomas, que abrem no editor só com um arquivo, com o corpo só para leitura (D8). */
 export const LANGUAGE_TYPES = Object.freeze([TYPES.WORDS, TYPES.SENTENCES, TYPES.TEXT]);
 
-/** Conteúdo de Idiomas aberto de um arquivo: só o título muda (D8, questão 4 da 1b). */
-export const isLanguageContent = (content) => LANGUAGE_TYPES.includes(content.tipo);
+/**
+ * Conteúdo de Idiomas aberto de um arquivo: só o título muda (D8, questão 4 da 1b). O conteúdo
+ * do Caderno que passou a Texto no editor (D5 da parte 1c) não tem o arquivo e continua editável.
+ */
+export const isLanguageContent = (content) =>
+  LANGUAGE_TYPES.includes(content.tipo) && Boolean(content.pacote);
 
 /** Tela de estudo de um tipo de Idiomas (o endereço digitado sem arquivo vai para ela). */
 const LANGUAGE_ROUTES = Object.freeze({
@@ -224,7 +249,8 @@ export function contentPackage(content) {
   return createPackage({
     ...lesson.conteudo,
     revisao: null,
-    tipoConteudo: content.tipo,
+    // O Texto de Idiomas é o próprio modo do pacote, sem `tipoConteudo`.
+    ...(LANGUAGE_TYPES.includes(content.tipo) ? {} : { tipoConteudo: content.tipo }),
     ...(Object.keys(fields).length ? { campos: fields } : {}),
     ...(content.pacote ? { id: content.pacote.id, criadoEm: content.pacote.criadoEm } : {}),
   });
@@ -289,6 +315,8 @@ export function contentLessonInput(content) {
     titulo: content.titulo,
     texto: content.texto,
     ...(Object.keys(fields).length ? { campos: fields } : {}),
+    // As etiquetas do "Nova lição" (D4 da parte 1c) vão para o Caderno; o avulso não as guarda.
+    ...(content.etiquetas?.length ? { etiquetas: [...content.etiquetas] } : {}),
   };
 }
 
