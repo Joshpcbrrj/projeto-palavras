@@ -285,6 +285,16 @@ describe('progresso nas telas de estudo', () => {
 });
 
 describe('aviso ao sair com progresso não salvo', () => {
+  let listeners;
+  beforeEach(() => {
+    listeners = vi.spyOn(window, 'addEventListener');
+  });
+  afterEach(() => {
+    for (const [type, listener] of listeners.mock.calls) {
+      if (type === 'hashchange') window.removeEventListener(type, listener);
+    }
+  });
+
   function buildRouter(screen) {
     const built = [];
     const router = createRouter({
@@ -305,6 +315,24 @@ describe('aviso ao sair com progresso não salvo', () => {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
 
+  test.each([true, false])('cancelar preserva a próxima saída (avançou: %s)', async (forward) => {
+    const answer = Promise.withResolvers();
+    const screen = { build() {}, canLeave: vi.fn(() => true).mockReturnValueOnce(answer.promise) };
+    location.hash = '#/texto';
+    const { router, built } = buildRouter(screen);
+    router.iniciar();
+    hashChange('#/');
+    if (forward) hashChange('#/texto');
+    answer.resolve(false);
+    await Promise.resolve();
+    expect(location.hash).toBe('#/texto');
+    expect(built).toEqual([]);
+    hashChange('#/');
+    await Promise.resolve();
+    expect(screen.canLeave).toHaveBeenCalledTimes(2);
+    expect(built).toEqual(['menu']);
+  });
+
   test('recusar a saída mantém a tela e volta o endereço', async () => {
     const screen = { build: vi.fn(), unmount: vi.fn(), canLeave: vi.fn(async () => false) };
     location.hash = '#/texto';
@@ -316,6 +344,22 @@ describe('aviso ao sair com progresso não salvo', () => {
     expect(screen.unmount).not.toHaveBeenCalled();
     expect(built).toEqual([]);
     expect(location.hash).toBe('#/texto');
+  });
+
+  test('uma confirmação basta e aceitar depois de Avançar mantém a tela atual', async () => {
+    const answer = Promise.withResolvers();
+    const screen = { build() {}, unmount: vi.fn(), canLeave: vi.fn(() => answer.promise) };
+    location.hash = '#/texto';
+    const { router, built } = buildRouter(screen);
+    router.iniciar();
+    hashChange('#/');
+    hashChange('#/?area=cadernos');
+    hashChange('#/texto');
+    answer.resolve(true);
+    await Promise.resolve();
+    expect(screen.canLeave).toHaveBeenCalledOnce();
+    expect(screen.unmount).not.toHaveBeenCalled();
+    expect(built).toEqual([]);
   });
 
   test('aceitar a saída troca de tela', async () => {

@@ -57,6 +57,33 @@ function canvas(width = 400) {
 }
 
 describe('visualizador de PDF', () => {
+  test('fechar durante o carregamento da biblioteca impede a abertura', async () => {
+    const { lib } = fakeLib();
+    const viewer = createPdfViewer(canvas(), { loadPdfJs: async () => lib });
+    const opening = viewer.load(new Uint8Array());
+    await viewer.destroy();
+    expect(await opening).toBe(0);
+    expect(lib.getDocument).not.toHaveBeenCalled();
+  });
+
+  test.each(['fechar', 'substituir'])('descarta A quando termina depois de %s', async (action) => {
+    const { lib, calls } = fakeLib({ pages: 7 });
+    const late = Promise.withResolvers();
+    lib.getDocument.mockReturnValueOnce(late);
+    const viewer = createPdfViewer(canvas(), { loadPdfJs: async () => lib });
+    const opening = viewer.load(new Uint8Array());
+    await Promise.resolve();
+    expect(lib.getDocument).toHaveBeenCalledOnce();
+    if (action === 'fechar') await viewer.destroy();
+    else await viewer.load(new Uint8Array());
+    const destroy = vi.fn();
+    late.resolve({ numPages: 3, destroy });
+    await opening;
+    expect(viewer.pageCount).toBe(action === 'fechar' ? 0 : 7);
+    expect(destroy).toHaveBeenCalledOnce();
+    expect(calls.destroyed).toBe(0);
+  });
+
   test('abre sem eval, sem XFA e com uma cópia dos bytes', async () => {
     const { lib, calls } = fakeLib();
     const viewer = createPdfViewer(canvas(), { loadPdfJs: async () => lib });

@@ -5,6 +5,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.3] - 2026-12-18
+
+### Correções
+
+- O Gerenciar Caderno descarta PDFs que terminam de abrir depois de fechar ou substituir a prévia (F08).
+- Cancelar a saída após usar Voltar e Avançar preserva a próxima navegação (F09).
+- Concluir uma exportação de uma sessão anterior preserva o material, o título e o aviso de alterações pendentes da sessão atual (F13).
+
 ## [3.46.2] - 2026-12-18
 
 ### Correções

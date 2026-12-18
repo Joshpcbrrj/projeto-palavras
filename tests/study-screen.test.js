@@ -510,6 +510,33 @@ describe('Estudo: resultado e exportações', () => {
     expect(mocks.openMp3Export.mock.calls[3][0].preferenciasEstudo.modo).toBe('escuta-ativa');
   });
 
+  test('novo estudo descarta o retorno do kit do resultado anterior', async () => {
+    await finishWithList();
+    click('#btnKit');
+    const { onGeneratePdf } = mocks.openKit.mock.calls[0][1];
+    click('#btnNew');
+    onGeneratePdf({ pacote: { titulo: 'A', itens: ['apple'] } });
+    expect(screen.material).toBeNull();
+    expect(screen.titulo).toBe('');
+  });
+
+  test('exportação de A não altera material, título ou pendências de B', async () => {
+    await finishWithList();
+    const late = Promise.withResolvers();
+    mocks.exportPdfFromButton.mockReturnValueOnce(late.promise);
+    click('#btnExport');
+    const previous = screen.sessao;
+    click('#btnAgain');
+    expect(screen.sessao).not.toBe(previous);
+    const { material, titulo } = screen;
+    expect(screen.pendingChanges).toBe(true);
+    late.resolve({ pacote: { titulo: 'A', itens: ['apple', 'pear'] } });
+    await vi.advanceTimersByTimeAsync(0);
+    expect.soft(screen.material).toBe(material);
+    expect.soft(screen.titulo).toBe(titulo);
+    expect(screen.pendingChanges).toBe(true);
+  });
+
   test('estudar de novo reinicia a sessão e novo estudo volta ao texto vazio', async () => {
     await finishWithList();
 
