@@ -150,7 +150,6 @@ function bodyHtml() {
 
 /** Lê os arquivos de Caderno escolhidos e os abre na visita (como na tela Revisar). */
 async function openNotebookFiles(files) {
-  let opened = 0;
   let openedFull = false;
   let openedBroken = false;
   for (const file of files) {
@@ -160,11 +159,9 @@ async function openNotebookFiles(files) {
       openedFull ||= material.arquivo === NOTEBOOK_FILES.FULL;
       openedBroken ||= material.arquivo === NOTEBOOK_FILES.BROKEN;
       registerNotebookFile(material, file);
-      if (material.caderno) opened++;
     }
   }
   notifyOpenNotebooks({ openedFull, openedBroken });
-  return opened;
 }
 
 /** Mostra a recusa no diálogo e num aviso, no idioma da interface. */
@@ -266,7 +263,7 @@ export function openAddContent(content, { hoje: today = () => new Date() } = {})
         .querySelector('[data-open-notebook]')
         .addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', async () => {
-        const files = Array.from(fileInput.files || []);
+        const files = Array.from(fileInput.files);
         fileInput.value = '';
         if (!files.length) return;
         const before = openNotebookEntries().length;

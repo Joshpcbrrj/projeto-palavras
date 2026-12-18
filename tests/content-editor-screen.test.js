@@ -6,8 +6,20 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountScreen } from './helpers/screens.js';
 
+// O EPUB do Caderno é lido pelo importador real em outros testes; aqui basta o resultado.
+vi.mock('../js/epub/importer.js', async (original) => ({
+  ...(await original()),
+  readEpubFile: vi.fn(),
+}));
+
 const { ContentEditorScreen } = await import('../js/screens/ContentEditorScreen.js');
 const { ADD_CONTENT_TEXTS, openAddContent } = await import('../js/screens/content/add.js');
+const { fieldsHtml } = await import('../js/screens/content/form.js');
+const { readEpubFile } = await import('../js/epub/importer.js');
+const { NOTEBOOK_FILES, readFile } = await import('../js/pdf/importer.js');
+const { NOTEBOOK_MESSAGES } = await import('../js/study/notebook.js');
+const { render } = await import('../js/core/dom.js');
+const { setNavigator } = await import('../js/core/nav.js');
 const { newContent } = await import('../js/study/content-editor.js');
 const { clearNotebooks, openCreatedNotebook, openNotebookEntries } =
   await import('../js/ui/openNotebooks.js');
@@ -194,6 +206,31 @@ describe('editor geral: sair e adicionar', () => {
     expect(screen.canLeave()).toBe(true);
   });
 
+  test('sem o destino injetado, vai ao card "Cadernos abertos" da tela Revisar', async () => {
+    const routes = [];
+    setNavigator((route) => routes.push(route));
+    mount('diario', { add: async () => true });
+    fill('[data-content-text]', 'Hoje');
+    $('[data-content-add]').click();
+    await vi.waitFor(() => expect(routes).toEqual(['revisar?area=cadernos']));
+    setNavigator(() => {});
+  });
+
+  test('sem a data injetada, o Diário abre com a data de hoje', () => {
+    screen = new ContentEditorScreen('diario', {}, {});
+    mountScreen(screen, root);
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    expect($('[data-content-field="data"]').value).toBe(today);
+  });
+
+  test('o campo de data sem valor fica vazio', () => {
+    const box = document.createElement('div');
+    render(box, fieldsHtml({ tipo: 'diario', campos: {} }));
+    expect(box.querySelector('input[type="date"]').value).toBe('');
+  });
+
   test('diálogo cancelado: fica no editor, com o conteúdo', async () => {
     const add = vi.fn(async () => false);
     const go = vi.fn();
@@ -370,6 +407,48 @@ describe('"Adicionar ao caderno"', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(openNotebookEntries()).toHaveLength(1);
     expect(dialog().querySelector('input[value="0"]').checked).toBe(true);
+  });
+
+  test('dois Cadernos abertos: só o escolhido recebe o conteúdo', async () => {
+    openCreatedNotebook(notebook('A', 'misto'));
+    openCreatedNotebook(notebook('B', 'misto'));
+    const done = open();
+    const second = dialog().querySelector('input[value="1"]');
+    second.checked = true;
+    second.dispatchEvent(new Event('change', { bubbles: true }));
+    confirm();
+    await expect(done).resolves.toBe(true);
+    const [a, b] = openNotebookEntries();
+    expect(a.caderno.sessoes).toHaveLength(1);
+    expect(b.caderno.sessoes).toHaveLength(2);
+  });
+
+  test('sem idioma da interface salvo, "Onde entra" sai em português; a data é a de agora', async () => {
+    openCreatedNotebook(notebook('A', 'misto'));
+    settings.set('idiomaInterface', '');
+    const done = openAddContent(content());
+    const options = [...dialog().querySelectorAll('[data-content-position] option')].map(text);
+    expect(options[0]).toBe('No fim do Caderno');
+    confirm();
+    await expect(done).resolves.toBe(true);
+    expect(openNotebookEntries()[0].caderno.sessoes).toHaveLength(2);
+  });
+
+  test('"Abrir outro caderno…" com o EPUB leve: fica aguardando o JSON, sem escolha nova', async () => {
+    const light = notebook('Leve', 'diario');
+    const [material] = await readFile(jsonFile(light, 'leve.json'));
+    readEpubFile.mockResolvedValueOnce([
+      { ...material, arquivo: NOTEBOOK_FILES.LIGHT, caderno: undefined },
+    ]);
+    open();
+    const epub = new File(['epub'], 'leve.epub', { type: 'application/epub+zip' });
+    chooseFiles(dialog().querySelector('[data-notebook-file]'), [epub]);
+    await vi.waitFor(() =>
+      expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependsOnJson)
+    );
+    expect(readEpubFile).toHaveBeenCalledWith(epub);
+    expect(openNotebookEntries()).toEqual([]);
+    expect(dialog().querySelector('input[value="novo"]').checked).toBe(true);
   });
 
   test('cancelar: nada muda', async () => {
