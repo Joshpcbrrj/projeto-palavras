@@ -1,5 +1,7 @@
 # PROMPT 16 — Fonética no PDF, no EPUB e no Caderno
 
+**Critério da revisão de qualidade (Decisão 94)** — Usar o mesmo conjunto de exemplos do 15 em PDF e EPUB. Conferir glifos e linhas longas.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 81 (17/12/2026):** A fonética no PDF, no EPUB e no Caderno segue a etiqueta Fonética de cada conteúdo (Decisão 81g, [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md)): o livro mostra a fonética só nos conteúdos com a etiqueta ligada. Na interface e no livro, "Lição" se lê "Conteúdo" (Decisão 81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).

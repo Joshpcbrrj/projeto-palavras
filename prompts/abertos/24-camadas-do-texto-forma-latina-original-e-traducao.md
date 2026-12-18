@@ -1,5 +1,7 @@
 # PROMPT 24 — Camadas do texto: forma latina em cima, original e tradução embaixo
 
+**Critério da revisão de qualidade (Decisão 94)** — Centralizar ordem das camadas e testar combinações com tradução ao final do 7.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** As camadas passam a aceitar mais de uma tradução por linha (por exemplo: romanização do tailandês em cima, o original, a tradução em laosiano e a tradução em português), cada uma ligada e desligada na tela e escolhida no download (Decisão 59). Valem sobre o texto abaixo até a revisão deste prompt.

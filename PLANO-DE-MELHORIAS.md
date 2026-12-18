@@ -1,5 +1,18 @@
 # Plano de melhorias — Aprendendo Palavras
 
+## Prioridade de 18/12/2026 — estabilização
+
+Seguir a [ordem e os critérios por achado](prompts/estabilizacao/README.md) das Decisões 86–95 antes da Nota. As entregas abaixo permanecem abertas até comprovação.
+
+- [ ] 01–02 — proteger estado exportado, etiquetas, destino e rascunhos.
+- [ ] 03–05 — descartar operações tardias, conferir navegação, acessibilidade, instruções e consentimento de voz.
+- [ ] 06–08 — testar fronteiras, contratos neutros e extração seletiva do EPUB.
+- [ ] 09–11 — resolver conflitos por campo, preparar idiomas por demanda e indicar pendências.
+- [ ] 12–14 — documentar cada funcionalidade, automatizar consistência e reconciliar regressões.
+- [ ] Após o Editor Markdown e seu ciclo — entregar seleção por linhas antes do 11 principal.
+
+Na próxima revisão dos fluxos de abertura e exportação, detalhar 12.2 e 12.4. Verificar localmente tipo, versão, integridade, contagens, recuperação, dependências e limites antes de incorporar, reutilizando leitores e validadores. Resumir o que acompanha as saídas leve, completa e separada, arquivos complementares e perdas. Sem etapa de implementação fixada. Retomar desfazer e refazer em memória em 10, 13b e 13c.
+
 ## Prioridades de 16/12/2026 (Decisão 79)
 
 - [ ] Depois do merge da E13 2/2 e do ciclo 05, executar Prompt 1 (cascata, capturas e cache) e Prompt 2 (medição depois da E13 e contratos de navegação), com ciclo 05 após cada merge. Retomar funcionalidades no Prompt 4. A ordem completa está em [prompts](prompts/README.md).

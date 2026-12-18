@@ -1,5 +1,7 @@
 # PROMPT 59 — Jardim de lições no painel do Caderno
 
+**Critério da revisão de qualidade (Decisão 94)** — Excluir material de recordação dos cálculos. Trocar termo antigo apenas nos textos ativos.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A referência a "Sowing the seeds of love" está em `docs/FILOSOFIA-DO-APP.md` (Decisão 63). O jardim mostra só as lições marcadas como "Estudar esta lição"; Caderno sem lição marcada não tem jardim (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.

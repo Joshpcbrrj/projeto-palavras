@@ -1,5 +1,7 @@
 # PROMPT 6 — Subtelas da tela inicial: cada caminho com a mesma organização
 
+**Critério da revisão de qualidade (Decisão 94)** — Cobrir links antigos, Voltar e restauração de foco em cada subtela.
+
 - [ ] Feito
 
 ```txt

@@ -1,5 +1,7 @@
 # PROMPT 19 — Materiais com origem (1/3): base comum, letras de música, poema e meu texto
 
+**Critério da revisão de qualidade (Decisão 94)** — Reconciliar os metadados de origem com o catálogo já entregue em 3, 11 e 12 antes de adicionar campos.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Revisto depois da etapa E03 (Decisão 55f), para os tipos de material não duplicarem os tipos de lição. Valem sobre o texto abaixo até a revisão deste prompt.

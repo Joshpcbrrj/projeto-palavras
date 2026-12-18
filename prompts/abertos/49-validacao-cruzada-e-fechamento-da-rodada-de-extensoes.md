@@ -1,5 +1,7 @@
 # PROMPT 49 — Validação cruzada (site e extensões) e fechamento da rodada
 
+**Critério da revisão de qualidade (Decisão 94)** — Validar o mesmo arquivo no site e nas extensões e registrar limites de cada plataforma.
+
 - [ ] Feito
 
 ```txt

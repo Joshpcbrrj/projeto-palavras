@@ -1,5 +1,7 @@
 # PROMPT 60 — Estilo do Caderno e "Por que estou estudando"
 
+**Critério da revisão de qualidade (Decisão 94)** — Permitir ausência de objetivo e testar contraste em temas e arquivos.
+
 - [ ] Feito
 
 ```txt

@@ -1,5 +1,7 @@
 # PROMPT 20 — Materiais com origem (2/3): livro, filme, série, vídeo e discurso
 
+**Critério da revisão de qualidade (Decisão 94)** — Separar metadados da obra de posição no arquivo. Conferir mídia sem capítulo ou tempo.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Revisto depois da etapa E03 (Decisão 55f), para os tipos de material não duplicarem os tipos de lição. Valem sobre o texto abaixo até a revisão deste prompt.

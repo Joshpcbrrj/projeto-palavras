@@ -1,5 +1,7 @@
 # PROMPT 4 — Calendário de revisões: o que revisar hoje e nos próximos dias
 
+**Critério da revisão de qualidade (Decisão 94)** — Conferir virada de dia local e Caderno sem revisão. Preservar a mesma função de datas para 44 e 66.
+
 - [ ] Feito
 
 ```txt

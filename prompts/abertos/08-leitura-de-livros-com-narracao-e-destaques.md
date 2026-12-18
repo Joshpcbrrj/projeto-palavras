@@ -1,5 +1,7 @@
 # PROMPT 8 — Leitura de livros com narração, destaques e o conteúdo Destaque
 
+**Critério da revisão de qualidade (Decisão 94)** — Separar a posição de leitura dos destaques. Validar reabertura sem gravar dados locais.
+
 - [ ] Feito
 
 ```txt

@@ -18,7 +18,7 @@ O Aprendendo Palavras é feito com carinho para a comunidade. Cada pessoa estuda
 
 - **Educação.** O app existe para ajudar a aprender. É gratuito e de código aberto, e cada funcionalidade precisa ajudar a estudar melhor.
 - **Estilo.** O material é da pessoa e tem a cara dela, a começar pelo nome de cada Caderno. O PDF, o EPUB e o Caderno são feitos com cuidado, para dar vontade de voltar a estudar: a tradução acompanha cada linha logo embaixo, e não no fim do arquivo.
-- **Liberdade.** Sem conta, sem anúncios e sem rastreio. O conteúdo nunca sai do navegador, e os arquivos baixados pertencem a quem estuda: abrem em qualquer leitor e continuam com a pessoa.
+- **Liberdade.** Sem conta, sem anúncios e sem rastreio. O app abre os arquivos localmente e eles pertencem a quem estuda. Se usar uma voz online, o fornecedor pode processar o texto falado.
 - **Para todas as culturas.** Idiomas e tradições de todos os povos são bem-vindos, inclusive para quem estuda a Bíblia, o Alcorão ou outros livros enquanto aprende um idioma. Todo texto em escrita não latina mostra em cima a forma em letras latinas, para quem ainda não lê aquela escrita acompanhar e pronunciar.
 
 ## Demonstração
@@ -70,9 +70,9 @@ A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** 
 
 Todo conteúdo nasce avulso: no editor, **Salvar avulso** baixa o conteúdo em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** o reabre para editar ou adicionar a um Caderno. Um conteúdo de Idiomas reaberto mostra as palavras, as frases ou o texto só para leitura, com **Estudar agora**.
 
-Cada cartão (menos **Idiomas**, que leva à subpágina de estudo) abre o editor geral: tipo, idioma, título, os campos do tipo (a data no Diário) e o texto, com a prévia em forma de livro. **Adicionar ao caderno** põe o conteúdo num Caderno aberto (escolhendo a posição), em outro arquivo ou num Caderno novo. Em **Editar Caderno**, escolha um Caderno aberto nesta visita ou use **Abrir outro arquivo**; **Editar um conteúdo** pede o número e o título da lição.
+Cada cartão (menos **Idiomas**, que leva à subpágina de estudo) abre o editor geral: tipo, idioma, título, os campos do tipo (a data no Diário) e o campo **Texto**, com a prévia em forma de livro. **Adicionar ao caderno** põe o conteúdo num Caderno aberto (escolhendo a posição), em outro arquivo ou num Caderno novo. Em **Editar Caderno**, escolha um Caderno aberto nesta visita ou use **Abrir outro arquivo**; **Editar um conteúdo** pede o número e o título do conteúdo.
 
-Dentro de **Editar Caderno**, **Gerenciar páginas e lições** aplica os campos válidos e abre o Caderno escolhido sem pedir o arquivo novamente. A tela indica **Caderno já aberto**. Para guardar as alterações, use **Salvar meu Caderno**. Reabrir o mesmo Caderno com alterações pendentes preserva a edição da visita. Baixe-a antes de trocar de versão.
+Dentro de **Editar Caderno**, **Gerenciar páginas e conteúdos** aplica os campos válidos e abre o Caderno escolhido sem pedir o arquivo novamente. A tela indica **Caderno já aberto**. Para guardar as alterações, use **Salvar meu Caderno**. Reabrir o mesmo Caderno com alterações pendentes preserva a edição da visita. Baixe-a antes de trocar de versão.
 
 Para estudar idiomas sem Caderno:
 
@@ -86,20 +86,20 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 
 ### Dois jeitos de estudar
 
-- **Por lições avulsas, sem Caderno.** Cada material vira um PDF ou EPUB próprio, com a revisão do próprio arquivo. É o jeito mais simples: nenhum dos avisos de arquivos do Caderno aparece.
-- **Por um Caderno de Estudos.** Várias lições do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por lição (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. Crie o Caderno a partir do material que você está estudando ("Criar Caderno", na área de exportação), converta um PDF ou EPUB avulso ("Converter em Caderno", na tela Revisar) e acrescente lições novas enviando o JSON, o PDF ou o EPUB do Caderno ("Incrementar ao Caderno"). Cada Caderno é de um idioma só (por exemplo, inglês), e cada lição guarda a variante (inglês dos EUA ou do Reino Unido). O app abre o Caderno na tela de revisão, revisa as lições e baixa os arquivos dele. Em **Gerenciar Caderno (PDF ou EPUB)**, no painel "Lições e progresso" da tela inicial, você vê as páginas do Caderno e apaga páginas e lições, muda a ordem e as datas de revisão e marca os itens como "Entendi" ou "Revisar", com "Desfazer". Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
-- **Um Caderno começado do zero.** Na tela inicial, **"Criar Caderno"** abre o Caderno sem precisar de um material antes: escolha o tipo (Idiomas, Música, Poesia, Roteiro, Livro, Frases, Anotações, Culinária ou Misto), o modo de revisão e escreva a primeira lição. O Caderno criado abre na tela Revisar, e o botão **"Nova lição"** do card acrescenta outras, escritas no app. Cada tipo aceita os tipos de lição que combinam com ele, mais Anotação, Palavras, Frases e Texto; o Caderno de Idiomas aceita só Palavras, Frases e Texto, e o Misto aceita todos. Quer pôr uma Receita num Caderno de Música? O app avisa que o tipo é restrito e oferece **"Tornar Misto"**. No **"Editar Caderno"** do card (e do Gerenciar) você troca o título, o criador e o tipo e, na mesma visita, desfaz o "Tornar Misto": o Caderno volta ao tipo anterior, e as lições de outros tipos continuam lá. Baixe o JSON com "Salvar meu Caderno" para guardá-lo.
+- **Por conteúdos avulsos, sem Caderno.** Cada material vira um PDF ou EPUB próprio, com a revisão do próprio arquivo. É o jeito mais simples: nenhum dos avisos de arquivos do Caderno aparece.
+- **Por um Caderno de Estudos.** Vários conteúdos do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por conteúdo (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. Crie o Caderno a partir do material que você está estudando ("Criar Caderno", na área de exportação), converta um PDF ou EPUB avulso ("Converter em Caderno", na tela Revisar) e acrescente novos conteúdos enviando o JSON, o PDF ou o EPUB do Caderno ("Incrementar ao Caderno"). Cada Caderno é de um idioma só (por exemplo, inglês), e cada conteúdo guarda a variante (inglês dos EUA ou do Reino Unido). O app abre o Caderno na tela de revisão, revisa os conteúdos e baixa os arquivos dele. Em **Gerenciar Caderno (PDF ou EPUB)**, você vê as páginas do Caderno e apaga páginas e conteúdos, muda a ordem e as datas de revisão e marca os itens como "Entendi" ou "Revisar", com "Desfazer". Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
+- **Um Caderno começado do zero.** Na tela inicial, **"Criar Caderno"** abre o Caderno sem precisar de um material antes: escolha o tipo (Idiomas, Música, Poesia, Roteiro, Livro, Frases, Anotações, Culinária ou Misto), o modo de revisão e escreva o primeiro conteúdo. O Caderno criado abre na tela Revisar, e o botão **"Novo conteúdo"** do card acrescenta outros, escritos no app. Cada tipo aceita os tipos de conteúdo que combinam com ele, mais Anotação, Palavras, Frases e Texto; o Caderno de Idiomas aceita só Palavras, Frases e Texto, e o Misto aceita todos. Quer pôr uma Receita num Caderno de Música? O app avisa que o tipo é restrito e oferece **"Tornar Misto"**. No **"Editar Caderno"** do card (e do Gerenciar) você troca o título, o criador e o tipo e, na mesma visita, desfaz o "Tornar Misto": o Caderno volta ao tipo anterior, e os conteúdos de outros tipos continuam lá. Baixe o JSON com "Salvar meu Caderno" para guardá-lo.
 - **Vários Cadernos, do jeito que você quiser.** Cada Caderno é um arquivo seu, com o nome que você escolher. Tenha um por idioma ou divida o mesmo idioma por temas: "Inglês — Músicas", "Inglês — Trabalho", "Japonês — Animes", "Grego — Novo Testamento". A tela Revisar abre vários ao mesmo tempo, e o site não guarda nenhuma lista: você organiza os arquivos nas pastas que preferir.
 
 ### Como revisar um Caderno
 
 1. Na tela **Revisar**, abra o JSON do Caderno (ou o PDF ou o EPUB completo; o leve pede o JSON).
-2. Em "Cadernos abertos", use **"Revisar atrasadas e de hoje"** para passar pelas lições pendentes, uma por vez, ou o botão **"Revisar"** de qualquer lição, mesmo antes da data.
-3. A lição abre na tela de estudo do modo dela: Palavras e Frases em flashcards, escuta ativa, ditado ou quiz; Texto em leitura e shadowing, com a voz da variante da lição. Marque "Entendi" ou "Revisar" nos itens (no Texto, as frases para revisar).
-4. Toque em **"Concluir revisão"** e responda pela lição inteira: **"Lembrei"** ou **"Preciso rever"**. O app sugere uma resposta pelo que você marcou, mas quem decide é você. A próxima data segue o modo de revisão do Caderno.
-5. De volta à tela Revisar, o Caderno aparece como "Revisado no app, ainda não baixado", com o resumo. Revise mais lições se quiser e use **"Salvar meu Caderno"** para baixar a versão nova: o JSON é atualizado primeiro, e o PDF e o EPUB saem dele. O arquivo que você enviou não muda.
+2. Em "Cadernos abertos", use a fila de revisões atrasadas e de hoje para passar pelos conteúdos pendentes, um por vez, ou o botão **"Revisar"** de qualquer conteúdo, mesmo antes da data.
+3. O conteúdo abre na tela de estudo do modo escolhido: Palavras e Frases em flashcards, escuta ativa, ditado ou quiz; Texto em leitura e shadowing, com a voz da variante do conteúdo. Marque "Entendi" ou "Revisar" nos itens (no Texto, as frases para revisar).
+4. Toque em **"Concluir revisão"** e responda pelo conteúdo inteiro: **"Lembrei"** ou **"Preciso rever"**. O app sugere uma resposta pelo que você marcou, mas quem decide é você. A próxima data segue o modo de revisão do Caderno.
+5. De volta à tela Revisar, o Caderno aparece como "Revisado no app, ainda não baixado", com o resumo. Revise mais conteúdos se quiser e use **"Salvar meu Caderno"** para baixar a versão nova: o JSON é atualizado primeiro, e o PDF e o EPUB saem dele. O arquivo que você enviou não muda.
 
-Num Caderno de recordação (sem revisão), não há o que revisar: as lições ficam guardadas para consulta.
+Num Caderno de recordação (sem revisão), não há o que revisar: os conteúdos ficam guardados para consulta.
 
 ### Quais arquivos guardar (Caderno)
 
@@ -113,28 +113,28 @@ Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o JSON, de prefe
 
 **Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados: o app avisa que a cópia do JSON foi quebrada e pede o JSON (ou outro Caderno íntegro). Com o JSON, você continua estudando normalmente, e o app repete o aviso nos três downloads seguintes, também dentro do novo Caderno.
 
-**Sem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o JSON a partir das lições"** lê as lições do próprio PDF ou EPUB e monta um JSON novo. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.
+**Sem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o JSON a partir dos conteúdos"** lê os conteúdos do próprio PDF ou EPUB e monta um JSON novo. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.
 
 > [!IMPORTANT]
 > **É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:**
 >
-> - a hora de criação de cada lição (fica 00:00);
-> - as preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas);
+> - a hora de criação de cada conteúdo (fica 00:00);
+> - as preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas);
 > - o nível do material (iniciante, intermediário ou fluente);
-> - as marcas de favorito das lições que não mostram a seção "Minhas palavras importantes";
-> - o idioma da tradução das lições sem tradução;
+> - as marcas de favorito dos conteúdos que não mostram a seção "Minhas palavras importantes";
+> - o idioma da tradução dos conteúdos sem tradução;
 > - as linhas em branco e os espaços extras dos textos;
-> - os identificadores internos das lições (o app cria outros);
+> - os identificadores internos dos conteúdos (o app cria outros);
 > - em textos com trechos marcados "Revisar", a divisão em parágrafos em volta desses trechos;
 > - os dias de estudo anteriores ao calendário do Caderno (as 12 semanas que ele mostra);
 > - **só no PDF:** a imagem de capa e as aspas curvas, travessões e reticências (o PDF os troca por sinais simples).
 >
-> **EPUB ou PDF?** Prefira o EPUB: ele recupera o conteúdo de todas as lições, em qualquer idioma. Nos testes, os dois devolveram 98% dos campos que aparecem na página (48 de 49); a única diferença foi a divisão em parágrafos em volta de um trecho marcado.
+> **EPUB ou PDF?** Prefira o EPUB: ele recupera o texto de todos os conteúdos, em qualquer idioma. Nos testes, os dois devolveram 98% dos campos que aparecem na página (48 de 49); a única diferença foi a divisão em parágrafos em volta de um trecho marcado.
 >
 > **Limites do PDF:**
 >
 > - com a interface em japonês, chinês ou russo, os rótulos do PDF saem como imagem, e a recuperação pelo PDF não é oferecida (use o EPUB);
-> - com a interface em outro idioma, as lições de material em japonês, coreano, chinês ou russo perdem o conteúdo, porque esse texto também foi desenhado como imagem;
+> - com a interface em outro idioma, os conteúdos de material em japonês, coreano, chinês ou russo perdem o texto, porque esse texto também foi desenhado como imagem;
 > - um PDF digitalizado ou só com imagens é recusado.
 >
 > **Conversões:**
@@ -154,7 +154,7 @@ Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o JSON, de prefe
 
 O player usa a [Web Speech API](https://developer.mozilla.org/docs/Web/API/Web_Speech_API), a síntese de voz oferecida pelo navegador e pelo sistema operacional. Não há servidor de áudio nem custo por reprodução. A disponibilidade e a qualidade das vozes variam por dispositivo e idioma; o aplicativo não usa silenciosamente uma voz de outro idioma quando não encontra uma compatível.
 
-As vozes marcadas pelo navegador como online podem ser processadas pelo provedor do navegador. Para uma experiência melhor, instale uma voz para o idioma estudado nas configurações de fala do seu dispositivo.
+O navegador pode selecionar uma voz online mesmo quando há uma voz local disponível. O fornecedor pode receber o texto para gerar a fala. Se preferir, escolha uma voz local disponível ou estude sem áudio.
 
 ### Exportação opcional de MP3
 

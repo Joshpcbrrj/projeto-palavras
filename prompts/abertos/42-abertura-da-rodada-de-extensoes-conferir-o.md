@@ -1,5 +1,7 @@
 # PROMPT 42 — Abertura da rodada de extensões: conferir o plano e as regras das lojas
 
+**Critério da revisão de qualidade (Decisão 94)** — Exigir evidência do merge de 41 e registrar diferenças por plataforma sem criar pacote ainda.
+
 - [ ] Feito
 
 > Ponte para a próxima rodada. Só executar depois de o Prompt 41 estar mesclado. Os Prompts 43 a 49 ficam nesta mesma pasta (prompts/).

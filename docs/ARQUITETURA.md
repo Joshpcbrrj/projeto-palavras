@@ -10,6 +10,28 @@ O Aprendendo Palavras é um PWA estático, sem backend, conta ou etapa de build.
 - **HTML seguro por padrão:** a tag `html` de `js/core/dom.js` escapa os valores interpolados. Conteúdo de texto e arquivos é tratado como dado.
 - **Dependências sob demanda:** bibliotecas de PDF, EPUB (fflate) e voz neural só são usadas quando o recurso correspondente é solicitado.
 
+## Arquitetura de destino
+
+As [Decisões 91 e 92](../DECISOES.md) orientam a migração incremental da [rodada de qualidade](../prompts/estabilizacao/README.md). O inventário de módulos abaixo descreve a implementação. Os limites a seguir são o destino aprovado, sem exigir nova árvore de pastas.
+
+| Responsabilidade | Regra de dependência                                                                                                               | Exemplo                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Domínio          | Regras estáveis de Cadernos, conteúdos, materiais, revisão, estudo e idiomas. Preferir funções puras, sem DOM, telas, PDF ou EPUB. | Comparar duas cópias e preservar identidades.                       |
+| Aplicação        | Coordena uma operação usando o domínio. Recebe integrações por funções ou contratos pequenos.                                      | Confirmar o destino por ID e preparar o estado de download.         |
+| Apresentação     | Telas e componentes coletam escolhas e apresentam o resultado da operação.                                                         | Mostrar conflitos, cancelar e restaurar foco.                       |
+| Adaptadores      | Traduzem contratos para JSON, PDF, EPUB, áudio, compactação, navegador e, futuramente, extensões.                                  | Serializar o mesmo estado para os dois livros.                      |
+| Composição       | A inicialização conecta os adaptadores à aplicação e às telas.                                                                     | Fornecer o gerador de arquivo ou um substituto controlado em teste. |
+
+Aplicar Clean Architecture pela direção das dependências e Arquitetura Hexagonal pelos contratos das integrações. Manter JavaScript nativo. Documentar contratos críticos com JSDoc pontual até a etapa formal do Prompt 51. Só extrair o que tem uso concreto. Em 06, conferir limites e ciclos com testes e mapas direcionados. Uma conclusão assíncrona só altera a operação ainda válida. Reutilizar a experiência de Gerenciar com identidade, geração, cancelamento e descarte.
+
+Em 07, retirar de js/pdf/format.js os contratos comuns usados por js/study/ e separar compactação e importação compartilhadas. Preservar cobertura integral, marcadores e formatos. Reavaliar recuperação, renderização e layout por coesão. Na Nota e no Editor Markdown comparar blocos semânticos comuns em tela, PDF e EPUB antes de ampliar o uso. Revisar CSS por camada, tema, foco, contraste, tamanhos de texto e largura disponível.
+
+### Idiomas sob demanda
+
+Em 10, separar registro, carregamento, tradução, modelos dinâmicos e observação da interface. Preparar o idioma ao entrar no fluxo, compartilhar o preparo em andamento e reutilizar o catálogo na visita. Português usa os originais. Traduzir sincronicamente após o preparo. Aplicar a troca mais recente só quando pronta, preservando a interface anterior em erro. Incluir atributos acessíveis. Na exportação preparar o idioma do arquivo independentemente da interface. Na recuperação preparar os rótulos candidatos antes de detectUiLanguage.
+
+Conservar os oito idiomas e todos os catálogos em APP_FILES. Importar um módulo sob demanda e preencher o cache de instalação são operações diferentes. Medir inicialização, recursos e primeira troca antes e depois. Não inferir economia de transferência a partir do tamanho dos fontes. A verificação sem rede continua no Prompt 40.
+
 ## Módulos
 
 ```text

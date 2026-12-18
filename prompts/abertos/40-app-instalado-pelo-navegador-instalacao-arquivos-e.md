@@ -1,5 +1,7 @@
 # PROMPT 40 — App instalado pelo navegador: instalação, arquivos e aviso de versão nova
 
+**Critério da revisão de qualidade (Decisão 94)** — Verificar instalação fria, atualização, dependências sob demanda e vozes sem rede separadamente.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** É aqui que o app instalado passa a prometer que funciona sem rede, com os limites escritos na interface e no README (Decisão 54). A regra do `CLAUDE.md` sobre "não prometer offline" é atualizada neste PR. Valem sobre o texto abaixo até a revisão deste prompt.

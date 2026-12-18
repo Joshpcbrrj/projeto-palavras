@@ -1,5 +1,7 @@
 # PROMPT 26 — Prova de conceito das vozes em outros idiomas (TTS)
 
+**Critério da revisão de qualidade (Decisão 94)** — Definir critérios mensuráveis de qualidade, privacidade, memória e tempo para aceitar ou rejeitar vozes.
+
 - [ ] Feito
 
 ```txt

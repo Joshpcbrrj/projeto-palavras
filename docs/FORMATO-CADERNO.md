@@ -1,8 +1,8 @@
 # Formato do Caderno de Estudos (JSON)
 
-O Caderno de Estudos reúne várias lições de um mesmo assunto, com revisão espaçada por lição. O JSON é a fonte dos dados e o **arquivo principal** do Caderno (Decisão 11). O PDF e o EPUB são gerados a partir dele, para ler e estudar, de um de dois jeitos (fase P10): **leve**, sem a cópia dos dados, baixado junto com o JSON (recomendado), ou **completo**, com a cópia do JSON compactada e protegida por soma de verificação, para quem guarda só o Caderno. O site não guarda o Caderno: os arquivos só existem no aparelho da pessoa.
+O Caderno de Estudos reúne conteúdos com revisão opcional por conteúdo. O JSON é a fonte dos dados e o **arquivo principal** do Caderno (Decisão 11). O PDF e o EPUB são gerados a partir dele, para ler e estudar, de um de dois jeitos (fase P10): **leve**, sem a cópia dos dados, baixado junto com o JSON (recomendado), ou **completo**, com a cópia do JSON compactada e protegida por soma de verificação, para quem guarda só o Caderno. O site não guarda o Caderno: os arquivos só existem no aparelho da pessoa.
 
-**Termo:** a interface, o PDF e o EPUB chamam cada parte do Caderno de **lição** (Decisão 10). Os nomes internos continuam com "sessão" até o rebrand (fase Q2): o campo do JSON é `sessoes`, as funções são `appendLesson` e semelhantes, e os capítulos do EPUB são `sessao-N.xhtml`. O formato não mudou com a troca do nome.
+**Termo:** a interface, o PDF e o EPUB chamam cada parte do Caderno de **Conteúdo** desde a 3.46.0 (Decisões 80 e 81). O corpo é o **Texto**. Até o Prompt 33 a recuperação aceita também o rótulo antigo “Lição”. Os nomes internos continuam com "sessão" até o rebrand (fase Q2): o campo do JSON é `sessoes`, as funções são `appendLesson` e semelhantes, e os capítulos do EPUB são `sessao-N.xhtml`. O formato não mudou com a troca do nome.
 
 Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), montagem do conteúdo em [`js/study/notebook-content.js`](../js/study/notebook-content.js), cópia embutida (leve ou completa) em [`js/study/notebook-copy.js`](../js/study/notebook-copy.js), PDF em [`js/pdf/notebook.js`](../js/pdf/notebook.js) e EPUB em [`js/epub/notebook.js`](../js/epub/notebook.js). Criar, converter e incrementar (P5, Prompt 12 (feito)) ficam em [`js/study/notebook-material.js`](../js/study/notebook-material.js), com a leitura do Caderno enviado em [`js/services/uploaded-notebook.js`](../js/services/uploaded-notebook.js) e a tela em [`js/ui/notebookActions.js`](../js/ui/notebookActions.js). A revisão pelas telas de estudo (P6, Prompt 22 (feito)) fica em [`js/study/lesson-review-flow.js`](../js/study/lesson-review-flow.js) e [`js/ui/lessonReview.js`](../js/ui/lessonReview.js); o Gerenciar Caderno (P8, Prompts 24 a 26 (feitos)), em [`js/study/notebook-manage.js`](../js/study/notebook-manage.js) e [`js/study/manage-session.js`](../js/study/manage-session.js), com as telas do PDF e do EPUB.
 
@@ -604,3 +604,7 @@ Qualquer falha recusa o Caderno inteiro, sem corrigir dados em silêncio. O cont
 ## Versão
 
 Não há compatibilidade com outras versões. Uma mudança incompatível aumenta `versao`, e os arquivos de outras versões são recusados com a mensagem "Este Caderno foi salvo por outra versão do app e não pode ser aberto.", sem migração. O mesmo vale para um `conteudo` com pacote de outra versão.
+
+## Planejamento de verificação
+
+Na [Estabilização 12](../prompts/estabilizacao/abertos/12-funcionalidades.md), ligar este contrato às funcionalidades e aos testes de preservação. Distinguir dados serializados, representação visível, recuperação e perdas aceitas. Registrar campos inaplicáveis ao formato. Este planejamento mantém a versão e os marcadores atuais.

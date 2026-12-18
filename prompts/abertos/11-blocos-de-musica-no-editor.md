@@ -1,5 +1,7 @@
 # PROMPT 11 — Blocos de música no editor: tablaturas e partituras
 
+**Critério da revisão de qualidade (Decisão 94)** — Pré-condição adicional — [comparação por linhas](../estabilizacao/abertos/comparacao-por-linhas.md) mesclada. Reutilizar o contrato de blocos do 10. Incluir exemplo estreito, quebra de página e representação textual.
+
 - [ ] Feito
 
 ````txt

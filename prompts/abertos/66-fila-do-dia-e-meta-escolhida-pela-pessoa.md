@@ -1,5 +1,7 @@
 # PROMPT 66 — Fila do dia nos Cadernos abertos e meta escolhida pela pessoa
 
+**Critério da revisão de qualidade (Decisão 94)** — Reutilizar classificação de 4 e revisar escopo da meta quando um Caderno for fechado.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A fila do dia só traz lições marcadas como "Estudar esta lição", de Cadernos com modo de revisão (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.

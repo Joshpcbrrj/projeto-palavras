@@ -1,6 +1,6 @@
 # Prompts do SkillHNotes
 
-Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; vale a posição na lista "Ordem". Os prompts que ainda vão ser executados ficam em [abertos/](abertos/), com o número da posição na fila (`abertos/01-nome.md`; no texto, "Prompt 1"), desde a renumeração da Decisão 81 (m). As antigas etapas da série E (Decisão 48) são os Prompts 1 a 13 do Bloco B: cada uma é uma etapa pequena da nova visão e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Os prompts já executados ficam em [feitos/](feitos/), com o nome e o número de quando foram executados (numerados e da série E): o PR de cada prompt marca a caixa "Feito" e move o arquivo de `abertos/` para `feitos/` (contrato, item 8). Como os números novos repetem números antigos, um prompt feito é citado com "(feito)" (por exemplo, "o Prompt 16 (feito)"); os ids E (E13) não se repetem. A tabela "número antigo → número novo" está no fim deste arquivo.
+Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; vale a posição na lista "Ordem". Os prompts que ainda vão ser executados ficam em [abertos/](abertos/), com o número da posição na fila (`abertos/01-nome.md`; no texto, "Prompt 1"), desde a renumeração da Decisão 81 (m). As antigas etapas da série E (Decisão 48) são os Prompts 1 a 13c do Bloco B: cada uma é uma etapa pequena da nova visão e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Os prompts já executados ficam em [feitos/](feitos/), com o nome e o número de quando foram executados (numerados e da série E): o PR de cada prompt marca a caixa "Feito" e move o arquivo de `abertos/` para `feitos/` (contrato, item 8). Como os números novos repetem números antigos, um prompt feito é citado com "(feito)" (por exemplo, "o Prompt 16 (feito)"); os ids E (E13) não se repetem. A tabela "número antigo → número novo" está no fim deste arquivo.
 
 ## Como executar, passo a passo
 
@@ -14,6 +14,8 @@ Para uma revisão sem implementar a fila, use o [roteiro de auditoria de continu
 6. Seguir a ordem da lista, incluindo partes e ciclos. Não pular prompts.
 
 ## Contrato de execução (vale para todos os prompts)
+
+A [matriz da auditoria](planejamento/contexto/auditoria-tecnica-2026-12-18.md) fundamenta os critérios individuais da Decisão 94. Incorporá-los ao corpo ao reescrever cada prompt. Descrever objetivo, estado, dependências, escopo e exclusões, contratos, fluxos e cancelamento, privacidade, acessibilidade, testes, documentação, questões abertas e encerramento. Referências flexíveis em palavras — até 400 para correções, 400–900 para trabalho comum e 900–1.500 para vários contratos. Acima de 1.500 avaliar divisão, acima de 2.000 revisar escopo. Priorizar entregas independentes e evitar repetir o contrato comum.
 
 Antes de cada prompt e de cada parte, apresentar um único quadro de decisões. Para cada questão, indicar estado (confirmada, aberta ou adiada), evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar as respostas e observações do dono. Só reabrir uma confirmação diante de conflito real ou evidência nova, identificando a divergência. Indicar o marco de retomada das adiadas e pedir decisão apenas sobre as abertas que bloqueiam o trabalho.
 
@@ -36,7 +38,7 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 
 ## Padrão das etapas E (Decisão 78)
 
-Vale para os Prompts 1 a 13 do Bloco B (as antigas etapas E, escritas ou revistas a partir da E14) e para as etapas que os ciclos 05 escreverem. Cada um diz "Segue o padrão das etapas E" e escreve só o que for diferente ou a mais. Se o prompt e o padrão divergirem, vale o prompt, e a divergência vai para o relatório.
+Vale para os Prompts 1 a 13c do Bloco B (as antigas etapas E, escritas ou revistas a partir da E14) e para as etapas que os ciclos 05 escreverem. Cada um diz "Segue o padrão das etapas E" e escreve só o que for diferente ou a mais. Se o prompt e o padrão divergirem, vale o prompt, e a divergência vai para o relatório.
 
 1. **Pré-condições:** a etapa anterior da fila e o ciclo 05 dela estão mesclados na `main` e `npm run check` passa. Entre partes de uma mesma etapa, exigir o merge da parte anterior e reservar o ciclo 05 para depois do merge da última parte. Mudança de tela começa por uma demo em imagem aprovada pelo dono do projeto (Decisão 74). Se o plano passar do tamanho de um PR revisável, parar e propor a divisão; quando o prompt já traz a divisão, cada parte é um PR com a própria versão.
 2. **Levantamento:** ler a descrição do PR da etapa anterior (`gh pr list --state merged` para achar o número, `gh pr view <número>`) e o "Diário de aprendizado" do PLANO-EVOLUCAO.md. Regra 68(d): a lógica num módulo puro de `js/study/`, a tela em `js/screens/` e as partes em `js/ui/`, preservando os contratos dos arquivos que o Prompt 2 (a antiga E07) divide (`js/ui/openNotebooks.js`, `js/screens/ManageNotebookScreen.js`). Usar superpowers:test-driven-development. Nada de /cartographer:audit.
@@ -51,7 +53,9 @@ Vale para os Prompts 1 a 13 do Bloco B (as antigas etapas E, escritas ou revista
 
 ## Ordem
 
-**Antes de tudo: as decisões pendentes da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). As nove foram respondidas em 17/12/2026 e viraram a Decisão 81: o Bloco B foi reescrito sob o layout da Decisão 80, os Blocos C a G ganharam um ajuste curto no topo dos prompts afetados (a reescrita completa vem no ciclo 05 antes de cada bloco), e os Prompts 32, 33, 87 e a E20 foram encerrados (em [feitos/](feitos/)). A renumeração em sequência direta (1, 2, 3…), com a pasta `prompts/abertos/`, foi feita no PR seguinte (Decisão 81m), com a tabela "número antigo → número novo" no fim deste arquivo. Nos prompts ainda não reescritos, "lição" na parte que a pessoa vê se lê "conteúdo" depois da etapa base (Decisão 81j).
+**Prioridade vigente (Decisão 86).** Concluir a [Estabilização 00–14](estabilizacao/README.md) antes da parte 2b do Prompt 3. A rodada usa identificadores e pastas próprios, sem alterar os 74 números ativos da base auditada. O complemento de comparação por linhas entra apenas depois do Editor Markdown. O ciclo 05 ocorre depois de cada etapa principal completa do Bloco B.
+
+**Histórico das questões da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). As nove foram respondidas em 17/12/2026 e viraram a Decisão 81: o Bloco B foi reescrito sob o layout da Decisão 80, os Blocos C a G ganharam um ajuste curto no topo dos prompts afetados (a reescrita completa vem no ciclo 05 antes de cada bloco), e os Prompts 32, 33, 87 e a E20 foram encerrados (em [feitos/](feitos/)). A renumeração em sequência direta (1, 2, 3…), com a pasta `prompts/abertos/`, foi feita no PR seguinte (Decisão 81m), com a tabela "número antigo → número novo" no fim deste arquivo. Nos prompts ainda não reescritos, "lição" na parte que a pessoa vê se lê "conteúdo" depois da etapa base (Decisão 81j).
 
 - [x] [01 — Formato do conteúdo avulso para todos os tipos](decisoes/01-formato-do-conteudo-avulso.md)
 - [x] [02 — Cartões de tipos que ainda não existem por inteiro](decisoes/02-cartoes-de-tipos-ainda-incompletos.md)
@@ -101,14 +105,15 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [1 — CSS dividido por área](feitos/01-css-dividido-por-area.md) (Decisões 67 e 82; 3.42.1)
 - [x] [2 — Telas em JS divididas por responsabilidade](feitos/02-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68; 3.42.2 e 3.42.3)
 - [x] [2a — Correções do estudo achadas na revisão do Prompt 2](feitos/02a-correcoes-do-estudo.md) (ciclo 05 do Prompt 2; correção, sem ciclo 05 depois; 3.42.4)
-- [ ] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](abertos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; em duas partes, com a E20 dentro)
+- [ ] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](abertos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; E20 incorporada, falta apenas 2b após a Estabilização 14)
 - [ ] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias](abertos/04-calendario-de-revisoes.md) (Decisão 74b)
-- [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisão 74f; substitui os antigos Prompts 32 e 33)
+- [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisões 74f e 94, em duas partes. Substitui os antigos Prompts 32 e 33)
 - [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c)
 - [ ] [7 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](abertos/07-etiquetas-revisao-e-limite-por-conteudo.md) (Decisões 75 e 81g; em duas partes)
 - [ ] [8 — Leitura de livros com narração, destaques e o conteúdo Destaque](abertos/08-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
 - [ ] [9 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques](abertos/09-quadrinhos-e-mangas-cbz.md) (Decisão 76d; em duas partes, Decisão 78)
-- [ ] [10 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](abertos/10-editor-markdown-completo.md) (Decisões 66 e 81f)
+- [ ] [10 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](abertos/10-editor-markdown-completo.md) (Decisões 66, 81f e 94, em três partes)
+- [ ] [Complemento obrigatório após o merge do 10 e seu ciclo 05 — comparar linhas e trechos](estabilizacao/abertos/comparacao-por-linhas.md) (Decisão 88)
 - [ ] [11 — Blocos de música no editor: tablaturas e partituras](abertos/11-blocos-de-musica-no-editor.md) (Decisão 69c)
 - [ ] [12 — Campos personalizados do Caderno](abertos/12-campos-personalizados-do-caderno.md) (Decisão 69d)
 - [ ] [13 — Conteúdo livre: editor de texto e regras customizáveis](abertos/13-conteudo-livre.md) (Decisões 65 e 81e)
@@ -116,7 +121,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [ ] [13b — Diagrama XML: editor de diagramas no estilo do draw.io, simples e acessível](abertos/13b-diagrama-xml.md) (Decisão 84; questão [11](decisoes/11-diagrama-xml-e-mapas-mentais.md))
 - [ ] [13c — Mapa mental: documento com texto em Markdown e mapas mentais, no fluxo do AFFiNE](abertos/13c-mapas-mentais.md) (Decisão 84; fecha o Bloco B, antes dos Prompts 31 e 32)
 
-A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) no fim. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 7, 8 e 9, concluir as duas partes antes do ciclo correspondente. Depois do 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026), os Prompts 13b (Diagrama XML) e 13c (Mapa mental), pedidos do dono em 18/12/2026 (Decisão 84), encerram o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
+A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) antes de 13a. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 5, 7, 8, 9, 10, 13b e 13c, concluir todas as partes antes do ciclo correspondente. Depois do 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026), os Prompts 13b (Diagrama XML) e 13c (Mapa mental), pedidos do dono em 18/12/2026 (Decisão 84), encerram o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
 
 ### Bloco C: idiomas e materiais
 

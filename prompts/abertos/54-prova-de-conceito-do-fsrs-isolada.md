@@ -1,5 +1,7 @@
 # PROMPT 54 — Prova de conceito do FSRS (isolada)
 
+**Critério da revisão de qualidade (Decisão 94)** — Definir massa de dados sintética e limiar para aprovar FSRS. Preservar caminho de rejeição.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Se aprovado, o FSRS vira um modo de revisão do Caderno, ao lado da escada e do intervalo fixo (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.

@@ -1,5 +1,7 @@
 # PROMPT 15 — Fonética no modo Palavras: opção, tela e formato
 
+**Critério da revisão de qualidade (Decisão 94)** — Diferenciar IPA indisponível, opção desativada e ausência no dicionário. Conferir teclado e leitor de tela.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 81 (17/12/2026):** A Fonética passa a ser uma etiqueta de funcionalidade dos conteúdos de Palavras (Decisão 81g), já reservada pela [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md), com o padrão do tipo marcado ao criar e o valor em cada conteúdo. Este prompt liga a etiqueta à opção de fonética do modo Palavras, em vez de criar uma opção à parte. Na interface, "lição" se lê "conteúdo" (Decisão 81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).

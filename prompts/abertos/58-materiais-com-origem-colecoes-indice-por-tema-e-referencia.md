@@ -1,5 +1,7 @@
 # PROMPT 58 — Materiais com origem: coleções, índice na ordem e por tema, referência e palavras do material
 
+**Critério da revisão de qualidade (Decisão 94)** — Compartilhar metadados de 19 a 21. Testar obra com títulos iguais e origens distintas.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 81 (17/12/2026):** Parte da origem dos materiais está nos tipos de conteúdo da Decisão 80 e nos campos próprios da [Prompt 12](12-campos-personalizados-do-caderno.md). Este prompt segue a reescrita dos Prompts 19 a 21 no ciclo 05 antes do Bloco C (Decisões 72 e 81j); na interface, "lição" se lê "conteúdo". Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).

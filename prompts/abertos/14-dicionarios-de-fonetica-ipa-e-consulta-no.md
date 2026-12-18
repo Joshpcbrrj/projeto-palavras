@@ -1,5 +1,7 @@
 # PROMPT 14 — Dicionários de fonética (IPA) e consulta no navegador
 
+**Critério da revisão de qualidade (Decisão 94)** — Fixar procedência, versão e licença dos dicionários. Testar palavra ausente sem consulta remota do texto.
+
 - [ ] Feito
 
 ```txt

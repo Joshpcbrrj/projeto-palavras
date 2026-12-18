@@ -1,5 +1,7 @@
 # PROMPT 32 — Rebrand para SkillHNotes e formato final (1/2 do lançamento 4.0.0)
 
+**Critério da revisão de qualidade (Decisão 94)** — Confirmar release/4.0.0 e preservar identidade da instalação. Exercitar conversão antes da troca pública.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O Prompt 31 vem antes deste (Decisão 49). O Caderno v1 deixa de ser recusado: é convertido para a v2 por função pura, com arquivos de referência, preservando as escolhas explícitas de estudo, inclusive falso. Aplicar o padrão histórico só quando faltar o campo (Decisões 51, 53 e 79). O lançamento se apresenta como "SkillHNotes 1.0" (Decisão 52): a entrada do CHANGELOG fica "4.0.0 — SkillHNotes 1.0". Valem sobre o texto abaixo até a revisão deste prompt.

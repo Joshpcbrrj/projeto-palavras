@@ -1,5 +1,7 @@
 # PROMPT 69 — Busca nos Cadernos abertos
 
+**Critério da revisão de qualidade (Decisão 94)** — Definir escopo de busca, acentos e atualização ao fechar um Caderno sem persistir índices.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** A busca inclui as notas (Decisão 57). Valem sobre o texto abaixo até a revisão deste prompt.

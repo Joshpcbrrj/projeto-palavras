@@ -1,5 +1,7 @@
 # PROMPT 70 — Estudo rápido de 5 minutos e continuar de onde parei
 
+**Critério da revisão de qualidade (Decisão 94)** — Conferir interrupção e retomada sem armazenamento permanente. Explicitar quando baixar o progresso.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 81 (17/12/2026):** O "continuar de onde parei" aparece em "Continuar", na tela inicial (Decisão 80c, [Prompt 3](03-fluxo-por-conteudo-etapa-base.md)), junto do "Abrir marcador". Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).

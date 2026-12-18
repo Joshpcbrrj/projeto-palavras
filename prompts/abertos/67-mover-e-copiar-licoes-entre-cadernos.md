@@ -1,5 +1,7 @@
 # PROMPT 67 — Mover e copiar lições entre Cadernos
 
+**Critério da revisão de qualidade (Decisão 94)** — Garantir que falhar no destino não retire conteúdo da origem. Testar colisões de identificadores.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Juntar com "duplicar lição" e com a biblioteca em ZIP (Decisão 58). Valem sobre o texto abaixo até a revisão deste prompt.

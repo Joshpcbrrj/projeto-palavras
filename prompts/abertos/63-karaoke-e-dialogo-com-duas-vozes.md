@@ -1,5 +1,7 @@
 # PROMPT 63 — Karaokê com letras sincronizadas e diálogo com duas vozes
 
+**Critério da revisão de qualidade (Decisão 94)** — Reutilizar tempos e camadas anteriores. Testar versos sem marcação e tempo fora de ordem.
+
 - [ ] Feito
 
 ```txt

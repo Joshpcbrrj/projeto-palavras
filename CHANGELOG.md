@@ -5,6 +5,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Registramos as Decisões 86–95 e a [rodada de estabilização](prompts/estabilizacao/README.md) antes da Nota do Prompt 3. A fila mantém a numeração e recebe critérios individuais, comparação de Cadernos por campo e evolução por linhas após o Editor Markdown.
+- Documentamos a arquitetura de destino, o carregamento por idioma, os marcos do Cartographer e o plano de documentação por funcionalidade. Corrigimos a sequência do Bloco B, a exceção de lançamento, os termos do Caderno e a orientação sobre vozes online.
+
 ## [3.46.0] - 2026-12-18
 
 ### Alterado

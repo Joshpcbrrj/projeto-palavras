@@ -1,5 +1,15 @@
 # Como contribuir
 
+## Cartographer e revisões estruturais
+
+A Decisão 94 usa a skill pessoal Cartographer quando disponível. Confirmar a versão e ler o fluxo da skill antes de mapear. Para uma mudança estrutural, delimitar a operação e comparar antes e depois os pontos de entrada, dependências, ciclos, contratos e testes afetados. Guardar mapas temporários fora do repositório, sem dados pessoais, envio externo ou alteração da skill global. Registrar no PR só o recorte, os achados confirmados, as limitações e a evidência.
+
+Partir de index.html e js/main.js. Conferir à parte sw.js, os workers de áudio, importações dinâmicas e recursos do cache. Separar Vitest em tests/ de Playwright em e2e/. Na auditoria de 18/12 o classificador omitiu entradas, confundiu testes e sugeriu pares de nomes. Confirmar pelo código e testes antes de concluir duplicação, alcance ou ausência de ciclos.
+
+Revisar nos [marcos do ciclo 05](prompts/planejamento/05-ciclo-validar-e-replanejar.md), na auditoria 29, nos contratos 31 e antes de lançar. Para auditoria ampla, apresentar escopo e custo e obter confirmação antes de iniciar. Confirmar segmentos e especialistas antes de delegar. A autorização anterior terminou com a auditoria. Se faltar a ferramenta, documentar o limite da inspeção manual.
+
+As [etapas 12 e 13](prompts/estabilizacao/README.md) introduzem o índice de funcionalidades e a conferência automática. Ao mudar comportamento, atualizar a página individual correspondente e revisar o impacto indicado pelo conjunto de arquivos do PR. Justificar ausência de impacto quando couber.
+
 Obrigado pelo interesse em melhorar o **Aprendendo Palavras**! Este guia explica como preparar o ambiente e enviar mudanças.
 
 ## Filosofia do projeto
@@ -59,7 +69,7 @@ Em cada pull request, a CI confere:
 - **Estilo visual:** use os tokens de `css/settings/tokens.css` (`--superficie`, `--texto`, `--primaria`...) para que o tema escuro funcione sem regras extras. O CSS fica em pastas por camada (`settings`, `base`, `layout`, `utilities`, `components` e `screens`): estilo novo vai para o arquivo da área dele, com o `<link>` no `index.html` na ordem da cascata (ver `docs/ARQUITETURA.md`, "Estilos").
 - **Arquivos novos em `js/` ou `css/`** precisam entrar na lista `APP_FILES` do `sw.js` (um teste verifica isso).
 - **Bibliotecas externas** têm a versão fixa na URL em `js/config.js` (`CDN`). Um teste confere que cada uma tem a mesma versão exata nas devDependencies (onde o Dependabot a acompanha) ou está na lista das que não têm par, com o motivo. As carregadas por `<script>` (jsPDF e pdf.js) e o worker do pdf.js levam o hash de integridade em `CDN_INTEGRITY`: ao trocar a versão, troque o hash (um teste confere contra o pacote npm). Antes de atualizar o pdf.js, confira o piso do build legacy da versão nova (`ENV_TARGETS` no `gulpfile.mjs` daquela tag) contra o piso do README; o `browserslist` do `package.json` e o `eslint-plugin-compat` guardam o piso do código do app. O `@napi-rs/canvas` fica fixo nas devDependencies só para o jsdom desenhar o `<canvas>` nos testes: ao atualizar o `pdfjs-dist`, rode `npm ls @napi-rs/canvas` e, se o pacote novo já trouxer uma versão aceita pelo jsdom (`^1.0.13`), tire a entrada fixa; ao subir o próprio `@napi-rs/canvas`, mantenha-o dentro dessa faixa. Sem ele, os testes passam, mas o jsdom avisa "Not implemented: HTMLCanvasElement's getContext()". Ao atualizar o Kokoro, atualize também a URL no Web Worker (`kokoro-worker.js`) — um teste compara as duas.
-- **Nova CDN, API ou mudança no script de tema do `index.html`** exige atualizar a Content-Security-Policy do `index.html` (um teste confere o hash do script e as origens do `config.js`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md#segurança-content-security-policy).
+- **Nova CDN, API ou mudança no script de tema do `index.html`** exige atualizar a Content-Security-Policy do `index.html` (um teste confere o hash do script e as origens do `config.js`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md#pwa-cache-e-segurança).
 - **Recursos que dependem de APIs do navegador ou rede** (Translator, Kokoro e bibliotecas externas) devem receber suas dependências por parâmetro quando necessário e ser testados com versões simuladas.
 - **Nova versão:** quando o PR muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou um arquivo de `APP_FILES`), atualize o número em `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSION`) — um teste confere se os três estão iguais. PR só de documentação não muda a versão (Decisão 62).
 - **Formato do PDF e do EPUB:** mudanças incompatíveis no pacote exigem nova versão do marcador, sem leitura da versão anterior nem migração. Exceção: na 4.0.0, o Caderno v1 é convertido para a v2 (Decisão 51). Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).

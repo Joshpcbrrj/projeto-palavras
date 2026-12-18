@@ -1,5 +1,7 @@
 # PROMPT 39 — Dois vídeos demonstrativos (desktop e celular)
 
+**Critério da revisão de qualidade (Decisão 94)** — Gerar vídeos só com material sintético e registrar a versão exibida. Revalidar após o 40.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 81 (17/12/2026):** Os roteiros dos vídeos seguem o fluxo por conteúdo (Decisão 80): criar um conteúdo por um cartão de tipo, salvar avulso, adicionar a um Caderno, escrever a Nota e baixar o livro. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).

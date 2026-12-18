@@ -1,5 +1,7 @@
 # PROMPT 36 — READMEs em três idiomas e histórico do projeto
 
+**Critério da revisão de qualidade (Decisão 94)** — Tratar links dos READMEs futuros como exemplos até os destinos existirem. Preservar o histórico.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** As seções "De onde vieram as ideias" e "Referências e easter eggs" estão em `docs/FILOSOFIA-DO-APP.md` desde a Decisão 63, e o README só tem o link. A lista de referências foi reaberta (a parte "Referências novas" é rascunho, que o dono do projeto reescreve à mão no fim do projeto). As versões em inglês e espanhol seguem esse arquivo, depois da revisão do dono do projeto. Valem sobre o texto abaixo até a revisão deste prompt.

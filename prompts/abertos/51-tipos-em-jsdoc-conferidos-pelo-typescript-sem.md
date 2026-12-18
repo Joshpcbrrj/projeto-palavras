@@ -1,5 +1,7 @@
 # PROMPT 51 — Tipos em JSDoc conferidos pelo TypeScript, sem build
 
+**Critério da revisão de qualidade (Decisão 94)** — Aproveitar JSDoc local já existente. Definir a checagem gradual sem alterar o carregamento do site.
+
 - [ ] Feito
 
 ```txt

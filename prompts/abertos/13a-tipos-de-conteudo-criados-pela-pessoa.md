@@ -1,5 +1,7 @@
 # PROMPT 13a — Tipos de conteúdo criados pela pessoa (modelos)
 
+**Critério da revisão de qualidade (Decisão 94)** — Definir como reabrir um modelo desconhecido sem perder valores. Preservar o modelo no arquivo.
+
 - [ ] Feito
 
 ```txt

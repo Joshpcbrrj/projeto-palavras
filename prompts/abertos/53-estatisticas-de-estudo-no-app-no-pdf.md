@@ -1,5 +1,7 @@
 # PROMPT 53 — Estatísticas de estudo no app, no PDF e no EPUB
 
+**Critério da revisão de qualidade (Decisão 94)** — Distinguir falta de histórico de uma contagem zero e conferir igualdade entre tela e arquivos.
+
 - [ ] Feito
 
 ```txt

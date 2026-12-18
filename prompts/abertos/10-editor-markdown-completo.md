@@ -1,5 +1,7 @@
 # PROMPT 10 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário
 
+**Critério da revisão de qualidade (Decisão 94)** — Entregar por capacidades completas. Começar com Markdown simples nos três destinos, depois barra e atalhos, depois comandos e ajudas. Após o ciclo 05, concluir o [complemento obrigatório](../estabilizacao/abertos/comparacao-por-linhas.md) antes do 11.
+
 - [ ] Feito
 
 ```txt
@@ -12,7 +14,7 @@ Tarefa: Dar às notas, à Nota e aos conteúdos de texto as opções de formata�
 
 ## 1. Pré-condições
 - O Prompt 9 (as duas partes) e o ciclo 05 dela estão mesclados na `main` e `npm run check` passa. Demo em imagem dos editores Documentação e Diário (prompts/planejamento/saidas/telas/), aprovada antes do código. Nomes em inglês (prompts/nomes.md).
-- Se o plano passar do tamanho de um PR revisável, parar e propor a divisão (por exemplo, 1/2 analisador, app e EPUB; 2/2 PDF e recuperação).
+- Três PRs em sequência. Primeiro, contrato e Markdown simples com apresentação, PDF, EPUB e recuperação, avaliando a prova de blocos da Estabilização 07. Segundo, barra e atalhos. Terceiro, comandos com barra, ajudas e validação completa de acessibilidade. Cada parte mantém paridade, teclado e testes de ida e volta. Retomar desfazer e refazer em memória.
 
 ## 2. Levantamento antes de editar
 - js/core/markdown.js (modelo, `parseMarkdown`, `toMarkdown`, `markdownHtml`), o desenho das notas no PDF e no EPUB, o painel de notas (barra e prévia) e os leitores da recuperação.
@@ -97,5 +99,5 @@ docs/FORMATO-CADERNO.md (subconjunto do Markdown), docs/FORMATO-PDF.md, docs/FOR
 ## Relatório final
 Elementos que entraram e os que ficaram de fora, comparação com o Joplin, como o PDF desenha cada elemento, tempo de geração medido, recuperação, perdas, testes (com números) e cobertura.
 
-Depois do merge, executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+Após o merge da última parte, pedir o ciclo 05 e encaminhar obrigatoriamente o complemento de comparação por linhas antes do Prompt 11.
 ```

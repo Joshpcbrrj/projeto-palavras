@@ -1,5 +1,7 @@
 # PROMPT 29 — Revisão final de arquitetura e qualidade do código
 
+**Critério da revisão de qualidade (Decisão 94)** — Manter a revisão abrangente. Alimentá-la com os mapas e achados dos ciclos anteriores.
+
 - [ ] Feito
 
 ```txt

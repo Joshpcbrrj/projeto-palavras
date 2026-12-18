@@ -1,5 +1,7 @@
 # PROMPT 22 — Coreano: romanização na leitura, nas letras e na entrada
 
+**Critério da revisão de qualidade (Decisão 94)** — Definir precedência entre romanização informada e gerada. Testar pontuação e versos.
+
 - [ ] Feito
 
 ```txt

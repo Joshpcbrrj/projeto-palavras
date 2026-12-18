@@ -1,5 +1,7 @@
 # PROMPT 13 — Conteúdo livre: editor de texto e regras customizáveis
 
+**Critério da revisão de qualidade (Decisão 94)** — Encerrar encaminhando para 13a e ciclo 05. Reservar a passagem ao C para depois do 13c.
+
 - [ ] Feito
 
 ```txt
@@ -64,5 +66,5 @@ Mexe no Caderno, no PDF e no EPUB: rodar o `npm run epubcheck`. No navegador (cl
 ## Relatório final (além do padrão)
 O editor e a barra, o que ficou de fora, as regras e o que muda para o Prompt 28 e para o Prompt 32 (o Caderno só de notas à luz do Conteúdo livre).
 
-Depois do merge, preparar a transição ao Bloco C e a reorganização dos Prompts 19 a 21 (Decisões 72 e 81j) ao executar prompts/planejamento/05-ciclo-validar-e-replanejar.md.
+Após o merge, pedir o ciclo 05 e preparar o 13a. A reorganização de 19 a 21 e a passagem ao Bloco C vêm no ciclo após 13c.
 ```

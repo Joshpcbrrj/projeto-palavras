@@ -1,5 +1,7 @@
 # PROMPT 52 — Histórico de revisões por lição: campo opcional e funções puras
 
+**Critério da revisão de qualidade (Decisão 94)** — Garantir que arquivos sem histórico não ganhem eventos inventados. Rever termo Lição.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O histórico registra o modo de revisão em que cada revisão foi feita (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
