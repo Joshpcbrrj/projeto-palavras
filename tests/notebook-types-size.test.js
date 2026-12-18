@@ -21,6 +21,12 @@ const base = createNotebook(
 );
 const bytes = (notebook) => new TextEncoder().encode(serializeNotebook(notebook)).length;
 
+/** Valor de um campo pelo formato: o ano e a data têm forma fixa; o texto vem de `value`. */
+function fieldValue(field, value) {
+  if (field.formato === FIELD_FORMATS.YEAR) return 1999;
+  return field.formato === FIELD_FORMATS.DATE ? '2026-12-17' : value();
+}
+
 /** Caderno de 500 lições; cada uma com todos os campos do catálogo e as etiquetas dadas. */
 function big(value, tag) {
   const lesson = base.sessoes[0];
@@ -35,7 +41,7 @@ function big(value, tag) {
             campos: Object.fromEntries(
               Object.entries(LESSON_FIELDS).map(([key, field]) => [
                 key,
-                field.formato === FIELD_FORMATS.YEAR ? 1999 : value(key),
+                fieldValue(field, () => value(key)),
               ])
             ),
             etiquetas: Array.from({ length: MAX_TAGS }, (_, j) => tag(j)),

@@ -335,7 +335,12 @@ export function readLessonExtra(line, lessonType, labels) {
   for (const key of LESSON_TYPE_CATALOG[lessonType]?.campos ?? []) {
     const value = labeledValue(line, labels.fields[key]);
     if (value === null) continue;
-    if (LESSON_FIELDS[key].formato !== FIELD_FORMATS.YEAR) {
+    const format = LESSON_FIELDS[key].formato;
+    if (format === FIELD_FORMATS.DATE) {
+      // A data aparece no livro como `AAAA-MM-DD` (Prompt 3, D5); outra coisa é perda.
+      return { campo: key, valor: isFieldDate(value) ? value : null };
+    }
+    if (format !== FIELD_FORMATS.YEAR) {
       return { campo: key, valor: value ? value.slice(0, MAX_FIELD_LENGTH) : null };
     }
     const year = /^\d{1,4}$/.test(value) ? Number(value) : 0;
@@ -351,6 +356,14 @@ export function readLessonExtra(line, lessonType, labels) {
       .filter(Boolean)
   );
   return { etiquetas: list.length ? list : null };
+}
+
+/** Data de um campo lida da página: `AAAA-MM-DD` e uma data real. */
+function isFieldDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getMonth() === month - 1 && date.getDate() === day;
 }
 
 /** Aplica uma linha lida por `readLessonExtra` à lição extraída. */

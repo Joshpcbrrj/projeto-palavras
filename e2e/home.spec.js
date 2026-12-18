@@ -2,8 +2,9 @@ import { CDN } from '../js/config.js';
 import { download, open, expect, test, checkAccessibility } from './support.js';
 
 /**
- * Tela inicial organizada pelo Caderno (E13, Decisão 74): as ações do Caderno, os painéis
- * "Lições" e "Abrir arquivo", os atalhos, a subpágina Idiomas e a página "Apoie o projeto".
+ * Tela inicial organizada pelo Caderno (E13, Decisão 74, com o layout do Prompt 3): as ações do
+ * Caderno, "Criar conteúdo" (os cartões, o menu do Ler e "Mais tipos"), "Continuar", a
+ * subpágina Idiomas e a página "Apoie o projeto".
  */
 
 /** Clica num botão que abre o seletor de arquivo e escolhe o arquivo (conteúdo, não caminho). */
@@ -16,11 +17,11 @@ async function chooseFile(page, trigger, { name, mimeType, text }) {
 const saveNotebook = (page, card) =>
   download(page, () => card.getByRole('button', { name: 'Salvar meu Caderno' }).click());
 
-/** Cria um Caderno de Música pelo atalho, com uma lição de Letra. */
+/** Cria um Caderno de Música pelo "Criar Caderno", com uma lição de Letra. */
 async function createMusicNotebook(page) {
-  await page.locator('[data-shortcut="musica"]').click();
+  await page.locator('[data-home-action="create"]').click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.locator('#notebookType')).toHaveValue('musica');
+  await dialog.locator('#notebookType').selectOption('musica');
   await expect(dialog.locator('[data-lesson-type-select]')).toHaveValue('letra');
   await dialog.locator('#notebookTitle').fill('Minhas músicas');
   await dialog.locator('#writtenLessonText').fill('Solo voy con mi pena');
@@ -28,7 +29,7 @@ async function createMusicNotebook(page) {
   return page.locator('li.material--notebook').filter({ hasText: 'Minhas músicas' });
 }
 
-test('a tela inicial segue a demo: Caderno no alto, lições e arquivos, atalhos e o rodapé', async ({
+test('a tela inicial segue a demo: Caderno no alto, "Criar conteúdo", "Continuar" e o rodapé', async ({
   page,
 }) => {
   await open(page);
@@ -39,34 +40,44 @@ test('a tela inicial segue a demo: Caderno no alto, lições e arquivos, atalhos
     'Abrir Caderno',
     'Editar Caderno',
   ]);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    'Lições e arquivos',
-    'Atalhos rápidos',
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Criar conteúdo', 'Continuar']);
+  await expect(page.locator('.content-card__title')).toHaveText([
+    'Idiomas',
+    'Documentação',
+    'Ler',
+    'Diário',
+    'Música',
+    'Conteúdo livre',
   ]);
-  const files = page.getByRole('navigation', { name: 'Abrir arquivo' });
-  await expect(files.locator('.home-file__label')).toHaveText(['PDF', 'EPUB', 'SRT', 'TXT']);
+  await expect(page.locator('[data-more-type]')).toHaveCount(6);
+  await expect(page.getByRole('button', { name: /Abrir progresso salvo/ })).toBeVisible();
   await expect(page.locator('.mode')).toHaveCount(0);
   // Sem o guia (Prompt 52), a faixa do manual não aparece.
   await expect(page.locator('[data-manual-strip]')).toHaveCount(0);
   await checkAccessibility(page, 'Tela inicial pelo Caderno');
 
-  await page.getByRole('button', { name: '+ mais tipos…' }).click();
-  await expect(page.locator('#homeMoreTypes')).toBeVisible();
-  await expect(page.locator('#homeMoreTypes [data-shortcut]')).toHaveCount(5);
-  await checkAccessibility(page, 'Tela inicial com mais tipos');
+  const read = page.locator('[data-content-card="ler"]');
+  await read.click();
+  await expect(read).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#homeReadFormats .home-file__label')).toHaveText([
+    'PDF',
+    'EPUB',
+    'SRT',
+    'TXT',
+  ]);
+  await checkAccessibility(page, 'Tela inicial com o menu do Ler');
 });
 
-test('atalho de música, criar lição pelo painel "Lições" e editar o Caderno', async ({ page }) => {
+test('"Editar Caderno", "Editar um conteúdo" e o Gerenciar pela tela inicial', async ({ page }) => {
   await open(page);
   const card = await createMusicNotebook(page);
   await expect(card).toContainText('1 lição · Versão 1');
   const original = await saveNotebook(page, card);
 
   await page.goto('./#/');
-  const create = page.locator('[data-lesson-action="new-lesson"]');
+  const edit = page.locator('[data-home-action="edit"]');
   await page.setViewportSize({ width: 320, height: 720 });
-  await expect(create).toHaveCSS('border-top-width', '0px');
-  await create.click();
+  await edit.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(
     await page.getByRole('dialog').evaluate((el) => el.scrollWidth - el.clientWidth)
@@ -75,16 +86,17 @@ test('atalho de música, criar lição pelo painel "Lições" e editar o Caderno
   await expect(option).toBeFocused();
   await expect(option).toHaveCSS('display', 'block');
   await page.keyboard.press('Escape');
-  await expect(create).toBeFocused();
-  await create.press('Enter');
+  await expect(edit).toBeFocused();
+  await edit.press('Enter');
   await option.press('Enter');
   const dialog = page.getByRole('dialog');
-  await dialog.locator('#writtenLessonText').fill('Me llaman calle');
-  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
-  await expect(card).toContainText('2 lições · Versão 1');
-  await saveNotebook(page, card);
+  await dialog.locator('[data-edit-content]').click();
+  await expect(page.getByRole('heading', { name: 'Escolha a lição' })).toBeVisible();
+  await page.locator('dialog [data-choice]').first().click();
+  await expect(page.getByRole('heading', { name: 'Editar lição' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
 
-  await page.goto('./#/');
   await page.locator('[data-home-action="edit"]').click();
   await checkAccessibility(page, 'Escolha o Caderno');
   await option.click();
@@ -97,7 +109,7 @@ test('atalho de música, criar lição pelo painel "Lições" e editar o Caderno
   await expect(page.locator('#manageWorkspace')).toContainText('Minhas músicas novas');
   await expect(page.locator('[data-pending]')).toHaveAttribute('data-pending', 'sim');
   await expect(page.locator('#manageWorkspace')).toContainText('Caderno já aberto');
-  await expect(page.locator('#manageLessons .manage-lesson')).toHaveCount(2);
+  await expect(page.locator('#manageLessons .manage-lesson')).toHaveCount(1);
   const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
   const book = JSON.parse(saved.bytes.toString());
   expect(book.id).toBe(JSON.parse(original.bytes.toString()).id);
@@ -106,10 +118,7 @@ test('atalho de música, criar lição pelo painel "Lições" e editar o Caderno
   await page.locator('[data-home-action="edit"]').click();
   await expect(option).toContainText(book.titulo);
 });
-
-test('"Abrir Caderno" e "Abrir arquivo": o Caderno vai ao card; o SRT, para estudar', async ({
-  page,
-}) => {
+test('"Abrir Caderno" e o Ler: o Caderno vai ao card; o SRT, para estudar', async ({ page }) => {
   await open(page);
   const card = await createMusicNotebook(page);
   const saved = await saveNotebook(page, card);
@@ -125,6 +134,7 @@ test('"Abrir Caderno" e "Abrir arquivo": o Caderno vai ao card; o SRT, para estu
   await expect(page.locator('li.material--notebook')).toContainText('Minhas músicas');
 
   await page.goto('./#/');
+  await page.locator('[data-content-card="ler"]').click();
   await chooseFile(page, page.locator('[data-open-file="srt"]'), {
     name: 'filme.srt',
     mimeType: 'text/plain',
@@ -136,7 +146,7 @@ test('"Abrir Caderno" e "Abrir arquivo": o Caderno vai ao card; o SRT, para estu
 
 test('Idiomas: os três modos, ir a Palavras e voltar', async ({ page }) => {
   await open(page);
-  await page.locator('[data-shortcut="idiomas"]').click();
+  await page.locator('[data-content-card="idiomas"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Idiomas');
   await expect(page.locator('.mode__title')).toHaveText(['Textos', 'Frases', 'Palavras']);
   await expect(page.getByRole('button', { name: '📓 Criar Caderno de Idiomas' })).toBeVisible();
@@ -182,11 +192,13 @@ test('os endereços antigos continuam abrindo as mesmas telas', async ({ page })
   }
 });
 
-test('em 320 px de largura, nada passa da tela (início, Idiomas e Apoie)', async ({ page }) => {
+test('em 320 px de largura, nada passa da tela (início, Idiomas, Apoie e o editor)', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const route of ['', 'idiomas', 'apoie']) {
+  for (const route of ['', 'idiomas', 'apoie', 'conteudo/diario']) {
     await open(page, route);
-    if (!route) await page.getByRole('button', { name: '+ mais tipos…' }).click();
+    if (!route) await page.locator('[data-content-card="ler"]').click();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );

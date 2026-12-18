@@ -1,7 +1,7 @@
 /**
  * Diálogos "Escolha o Caderno" e "Escolha a lição" (E13 2/2): uma linha por Caderno (título,
- * tipo e formato) ou por lição (número, tipo e título), a opção extra ("Abrir outro arquivo" ou
- * "Criar outro Caderno"), o cancelar e os textos nos 8 idiomas.
+ * tipo e formato) ou por lição (número, tipo e título), a opção extra ("Abrir outro arquivo"), o
+ * cancelar e os textos nos 8 idiomas.
  */
 import { afterEach, describe, expect, test } from 'vitest';
 import { MANAGE_TEXTS } from '../js/screens/ManageNotebookScreen.js';
@@ -36,35 +36,15 @@ describe('"Escolha o Caderno"', () => {
   });
 
   test('escolher um Caderno devolve o índice dele no card', async () => {
-    const chosen = chooseNotebook({ action: 'new-lesson', options: OPTIONS });
+    const chosen = chooseNotebook({ action: 'edit', options: OPTIONS });
     last().querySelector('[data-choice="2"]').click();
     await expect(chosen).resolves.toBe(2);
   });
 
   test('"Abrir outro arquivo" devolve a opção extra', async () => {
-    const chosen = chooseNotebook({
-      action: 'edit-lesson',
-      options: OPTIONS,
-      extra: CHOICE_EXTRA.OPEN,
-    });
-    expect(text(last().querySelector('.dialog__message'))).toBe('Em qual Caderno está a lição?');
+    const chosen = chooseNotebook({ action: 'edit', options: OPTIONS, extra: CHOICE_EXTRA.OPEN });
     last().querySelector(`[data-choice="${CHOICE_EXTRA.OPEN}"]`).click();
     await expect(chosen).resolves.toBe(CHOICE_EXTRA.OPEN);
-  });
-
-  test('o atalho: a pergunta do atalho e "Criar outro Caderno"', async () => {
-    const chosen = chooseNotebook({
-      action: 'atalho',
-      options: OPTIONS.slice(0, 1),
-      extra: CHOICE_EXTRA.CREATE,
-    });
-    const d = last();
-    expect(text(d.querySelector('.dialog__message'))).toBe(NOTEBOOK_CHOICE_TEXTS.atalho);
-    expect(text(d.querySelector(`[data-choice="${CHOICE_EXTRA.CREATE}"]`))).toBe(
-      'Criar outro Caderno'
-    );
-    d.querySelector(`[data-choice="${CHOICE_EXTRA.CREATE}"]`).click();
-    await expect(chosen).resolves.toBe(CHOICE_EXTRA.CREATE);
   });
 
   test('sem opção extra (os Cadernos de um arquivo aberto agora), só os Cadernos', () => {

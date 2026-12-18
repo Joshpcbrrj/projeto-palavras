@@ -1,9 +1,9 @@
 /**
- * Escolha do Caderno pela tela inicial (E13 2/2, Decisão 74g): "Editar Caderno", "Criar lição",
- * "Editar lição" e o atalho de um tipo que já tem Caderno aberto. Sem Caderno aberto, o seletor
- * de arquivo abre direto e a ação acontece no card depois de abrir o arquivo; com Caderno
- * aberto, "Escolha o Caderno" (mais "Abrir outro arquivo"), a ação por cima da tela inicial e,
- * ao salvar, o card "Cadernos abertos".
+ * Escolha do Caderno pela tela inicial (E13 2/2, Decisão 74g): "Editar Caderno" e, dentro dele,
+ * "Editar um conteúdo" (Prompt 3, Decisão 83). Sem Caderno aberto, o seletor de arquivo abre
+ * direto e a ação acontece no card depois de abrir o arquivo; com Caderno aberto, "Escolha o
+ * Caderno" (mais "Abrir outro arquivo"), a ação por cima da tela inicial e, ao salvar, o card
+ * "Cadernos abertos".
  */
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -92,15 +92,6 @@ describe('ações do card pela tela inicial (openNotebooks.js)', () => {
     await expect(done).resolves.toBe(false);
   });
 
-  test('"Nova lição": a lição entra no fim do Caderno', async () => {
-    openCreatedNotebook(music());
-    const done = runNotebookAction('new-lesson', 0);
-    dialog().querySelector('#writtenLessonText').value = 'Let it be';
-    dialog().querySelector('[data-add-written-lesson]').click();
-    await expect(done).resolves.toBe(true);
-    expect(openNotebookEntries()[0].caderno.sessoes).toHaveLength(2);
-  });
-
   test('"Editar lição": abre a lição pedida; cancelar não muda nada', async () => {
     openCreatedNotebook(music());
     const [lesson] = openNotebookEntries()[0].caderno.sessoes;
@@ -112,27 +103,22 @@ describe('ações do card pela tela inicial (openNotebooks.js)', () => {
 });
 
 describe('tela inicial sem Caderno aberto: o seletor de arquivo abre direto', () => {
-  test.each(['edit', 'new-lesson', 'edit-lesson'])(
-    '%s: o seletor do Caderno e a ação levada ao card',
-    (action) => {
-      mountScreen(new MenuScreen(), root);
-      const input = root.querySelector('#notebookFiles');
-      const click = vi.spyOn(input, 'click');
-      root
-        .querySelector(`[data-home-action="${action}"], [data-lesson-action="${action}"]`)
-        .click();
-      expect(click).toHaveBeenCalled();
-      expect(dialogs()).toHaveLength(0);
-      const file = new File(['{}'], 'caderno.json');
-      chooseFiles(input, [file]);
-      expect(navigations).toEqual([
-        {
-          rota: 'revisar?area=cadernos',
-          params: { groups: [{ format: 'PDF', files: [file] }], then: action },
-        },
-      ]);
-    }
-  );
+  test('"Editar Caderno": o seletor do Caderno e a ação levada ao card', () => {
+    mountScreen(new MenuScreen(), root);
+    const input = root.querySelector('#notebookFiles');
+    const click = vi.spyOn(input, 'click');
+    root.querySelector('[data-home-action="edit"]').click();
+    expect(click).toHaveBeenCalled();
+    expect(dialogs()).toHaveLength(0);
+    const file = new File(['{}'], 'caderno.json');
+    chooseFiles(input, [file]);
+    expect(navigations).toEqual([
+      {
+        rota: 'revisar?area=cadernos',
+        params: { groups: [{ format: 'PDF', files: [file] }], then: 'edit' },
+      },
+    ]);
+  });
 
   test('"Abrir Caderno" depois de uma ação: só abre, sem ação', () => {
     mountScreen(new MenuScreen(), root);
@@ -165,10 +151,8 @@ describe('tela inicial com Caderno aberto: "Escolha o Caderno"', () => {
   test('com um Caderno só, a lista aparece também (com "Abrir outro arquivo")', () => {
     openCreatedNotebook(music());
     mountScreen(new MenuScreen(), root);
-    root.querySelector('[data-lesson-action="new-lesson"]').click();
-    expect(text(dialog().querySelector('.dialog__message'))).toBe(
-      'Em qual Caderno entra a lição nova?'
-    );
+    root.querySelector('[data-home-action="edit"]').click();
+    expect(text(dialog().querySelector('.dialog__message'))).toBe('Qual Caderno você quer editar?');
     expect(choices()).toHaveLength(2);
   });
 
@@ -197,23 +181,19 @@ describe('tela inicial com Caderno aberto: "Escolha o Caderno"', () => {
     expect(navigations).toEqual([]);
   });
 
-  test('a ação cancelada: fica na tela inicial', async () => {
-    openCreatedNotebook(music());
-    mountScreen(new MenuScreen(), root);
-    root.querySelector('[data-lesson-action="new-lesson"]').click();
+  /** "Editar Caderno" do primeiro Caderno e, nele, "Editar um conteúdo". */
+  async function editContent() {
+    root.querySelector('[data-home-action="edit"]').click();
     dialog().querySelector('[data-choice="0"]').click();
-    await waitDialog('[data-add-written-lesson]');
-    dialog().querySelector('[data-close]').click();
-    await vi.waitFor(() => expect(dialogs()).toHaveLength(0));
-    expect(navigations).toEqual([]);
-  });
-
-  test('"Editar lição": o Caderno, depois a lição, depois o "Editar lição"', async () => {
-    openCreatedNotebook(music());
-    mountScreen(new MenuScreen(), root);
-    root.querySelector('[data-lesson-action="edit-lesson"]').click();
-    dialog().querySelector('[data-choice="0"]').click();
+    await waitDialog('[data-edit-content]');
+    dialog().querySelector('[data-edit-content]').click();
     await waitDialog('[data-choice]');
+  }
+
+  test('"Editar um conteúdo": o Caderno, depois a lição, depois o "Editar lição"', async () => {
+    openCreatedNotebook(music());
+    mountScreen(new MenuScreen(), root);
+    await editContent();
     expect(text(dialog().querySelector('h2'))).toBe('Escolha a lição');
     expect(choices()).toEqual(['Lição 1 · Letra · Yesterday, all my troubles']);
     dialog().querySelector('[data-choice]').click();
@@ -221,62 +201,13 @@ describe('tela inicial com Caderno aberto: "Escolha o Caderno"', () => {
     expect(text(dialog().querySelector('h2'))).toBe('Editar lição');
   });
 
-  test('"Editar lição" sem escolher a lição: nada', async () => {
+  test('"Editar um conteúdo" sem escolher a lição: nada muda, e a tela fica', async () => {
     openCreatedNotebook(music());
     mountScreen(new MenuScreen(), root);
-    root.querySelector('[data-lesson-action="edit-lesson"]').click();
-    dialog().querySelector('[data-choice="0"]').click();
-    await waitDialog('[data-choice]');
+    await editContent();
     dialog().querySelector('[data-close]').click();
     await vi.waitFor(() => expect(dialogs()).toHaveLength(0));
     expect(navigations).toEqual([]);
-  });
-});
-
-describe('atalho de um tipo que já tem Caderno aberto', () => {
-  test('só os Cadernos do tipo e "Criar outro Caderno"', async () => {
-    openCreatedNotebook(music());
-    openCreatedNotebook(recipes());
-    const create = vi.fn(async () => null);
-    mountScreen(new MenuScreen({ create }), root);
-    root.querySelector('[data-shortcut="musica"]').click();
-    expect(text(dialog().querySelector('.dialog__message'))).toBe(
-      'Acrescentar a um Caderno aberto ou criar outro?'
-    );
-    expect(choices()).toEqual([
-      'Minhas músicas · Música · Novo, ainda não baixado',
-      'Criar outro Caderno',
-    ]);
-    dialog().querySelector('[data-choice="criar-outro"]').click();
-    await vi.waitFor(() => expect(create).toHaveBeenCalledWith({ tipo: 'musica' }));
-  });
-
-  test('escolher o Caderno abre a "Nova lição" nele, já com a Letra', async () => {
-    openCreatedNotebook(music());
-    mountScreen(new MenuScreen(), root);
-    root.querySelector('[data-shortcut="musica"]').click();
-    dialog().querySelector('[data-choice="0"]').click();
-    await waitDialog('[data-add-written-lesson]');
-    expect(dialog().querySelector('[data-lesson-type-select]').value).toBe('letra');
-  });
-
-  test('sem Caderno do tipo, o "Criar Caderno" abre direto', async () => {
-    openCreatedNotebook(music());
-    const create = vi.fn(async () => null);
-    mountScreen(new MenuScreen({ create }), root);
-    root.querySelector('[data-shortcut="culinaria"]').click();
-    await vi.waitFor(() => expect(create).toHaveBeenCalledWith({ tipo: 'culinaria' }));
-    expect(dialogs()).toHaveLength(0);
-  });
-
-  test('cancelar a escolha do atalho: nada', async () => {
-    openCreatedNotebook(music());
-    const create = vi.fn(async () => null);
-    mountScreen(new MenuScreen({ create }), root);
-    root.querySelector('[data-shortcut="musica"]').click();
-    dialog().querySelector('[data-close]').click();
-    await vi.waitFor(() => expect(dialogs()).toHaveLength(0));
-    expect(create).not.toHaveBeenCalled();
   });
 });
 
@@ -298,15 +229,9 @@ describe('tela Revisar: a ação depois de abrir o arquivo vindo da tela inicial
     );
   });
 
-  test('"Editar lição": a escolha da lição no Caderno aberto', async () => {
-    open([jsonFile(music(), 'musicas.json')], 'edit-lesson');
-    await waitDialog('[data-choice]');
-    expect(text(dialog().querySelector('h2'))).toBe('Escolha a lição');
-  });
-
   test('dois Cadernos no mesmo pedido: a escolha só entre eles, sem opção extra', async () => {
     openCreatedNotebook(notebook('Outro', 'poesia', { tipo: 'poema', texto: 'Verso' }));
-    open([jsonFile(music(), 'musicas.json'), jsonFile(recipes(), 'receitas.json')], 'new-lesson');
+    open([jsonFile(music(), 'musicas.json'), jsonFile(recipes(), 'receitas.json')], 'edit');
     await waitDialog('[data-choice]');
     expect(choices()).toEqual(['Minhas músicas · Música · JSON', 'Receitas · Culinária · JSON']);
     dialog().querySelector('[data-close]').click();

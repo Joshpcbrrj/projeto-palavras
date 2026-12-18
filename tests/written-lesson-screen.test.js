@@ -50,6 +50,20 @@ afterEach(() => {
 });
 
 describe('"Criar Caderno" com o tipo do atalho (E13)', () => {
+  test('Diário: a data é um seletor de data, gravada em AAAA-MM-DD (Prompt 3)', async () => {
+    const created = openCreateWrittenNotebook({ hoje: () => TODAY, tipo: 'diario' });
+    const d = last();
+    expect(d.querySelector('[data-lesson-type-select]').value).toBe('diario');
+    const date = d.querySelector('[data-lesson-field="data"]');
+    expect(date.type).toBe('date');
+    date.value = '2026-12-12';
+    write(d, 'Hoje choveu.');
+    d.querySelector('[data-create-notebook]').click();
+    const { notebook } = await created;
+    expect(notebook.tipo).toBe('diario');
+    expect(notebook.sessoes[0].campos).toEqual({ data: '2026-12-12' });
+  });
+
   test('o atalho de música abre com o tipo Música e a lição Letra', async () => {
     const created = openCreateWrittenNotebook({ hoje: () => TODAY, tipo: 'musica' });
     const d = last();
@@ -110,7 +124,7 @@ describe('"Criar Caderno" na tela inicial', () => {
     const closed = openCreateWrittenNotebook({ hoje: () => TODAY });
     const d = last();
     select(d, '#notebookType', 'misto');
-    expect(typeOptions(d)).toHaveLength(9);
+    expect(typeOptions(d)).toHaveLength(12);
     expect(d.querySelector('[data-language-default]').hidden).toBe(false);
     select(d, '[data-lesson-type-select]', 'anotacao');
     expect(d.querySelector('[data-text-help]').hidden).toBe(false);

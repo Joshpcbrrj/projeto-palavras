@@ -92,7 +92,15 @@ describe('seletor do tipo da lição', () => {
     openNewLesson(music(), { add: () => {} });
     const d = last();
     expect(accepted(d)).toEqual(['letra', 'anotacao', 'palavras', 'frases', 'texto']);
-    expect(others(d)).toEqual(['poema', 'roteiro', 'trecho', 'receita']);
+    expect(others(d)).toEqual([
+      'poema',
+      'roteiro',
+      'trecho',
+      'receita',
+      'documentacao',
+      'diario',
+      'livre',
+    ]);
     expect(d.querySelector('[data-other-types]').getAttribute('label')).toBe(
       RESTRICTED_TYPE_TEXTS.outrosTipos
     );

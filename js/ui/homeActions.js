@@ -1,21 +1,16 @@
 /**
- * Ações da tela inicial (E13): "Criar Caderno" (o diálogo da E11, com o tipo já escolhido nos
- * atalhos) e "Abrir progresso salvo (JSON)", que a subpágina Idiomas repete, e a escolha do
- * Caderno (2/2) para "Editar Caderno", "Criar lição", "Editar lição" e os atalhos. As regras da
- * escolha ficam em `study/home-actions.js`; aqui, só a ordem dos diálogos.
+ * Ações da tela inicial (E13 e Prompt 3): "Criar Caderno" (o diálogo da E11) e "Abrir progresso
+ * salvo (JSON)", em "Continuar" e na subpágina Idiomas, e a escolha do Caderno (2/2) para
+ * "Editar Caderno" e o "Editar um conteúdo" dele. As regras da escolha ficam em
+ * `study/home-actions.js`; aqui, só a ordem dos diálogos.
  */
 
 import { TYPES } from '../config.js';
 import { html } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
 import { readProgressFile } from '../study/progress.js';
-import {
-  NOTEBOOK_ACTIONS,
-  SHORTCUT_CHOICE,
-  notebookChoice,
-  openedIndexes,
-} from '../study/home-actions.js';
-import { CHOICE_EXTRA, chooseLesson, chooseNotebook } from './chooseNotebook.js';
+import { notebookChoice, openedIndexes } from '../study/home-actions.js';
+import { CHOICE_EXTRA, chooseNotebook } from './chooseNotebook.js';
 import { openCreatedNotebook, openNotebookEntries, runNotebookAction } from './openNotebooks.js';
 import { toast } from './toast.js';
 import { openCreateWrittenNotebook } from './writtenLesson.js';
@@ -89,21 +84,13 @@ export function bindProgressButton(root) {
 export const CHOICE_DEPS = Object.freeze({
   entries: openNotebookEntries,
   choose: chooseNotebook,
-  chooseLesson,
   run: runNotebookAction,
 });
 
 const CARD_ROUTE = `${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`;
 
-/** Faz a ação no Caderno escolhido; o "Editar lição" escolhe antes a lição. */
-async function runOn(action, index, deps, onChange) {
-  let lessonId;
-  if (action === NOTEBOOK_ACTIONS.EDIT_LESSON) {
-    lessonId = await deps.chooseLesson(deps.entries()[index].caderno);
-    if (!lessonId) return false;
-  }
-  return deps.run(action, index, { lessonId, onChange });
-}
+/** Faz a ação no Caderno escolhido (o "Editar um conteúdo" fica dentro do "Editar Caderno"). */
+const runOn = (action, index, deps, onChange) => deps.run(action, index, { onChange });
 
 /** Na tela inicial: a ação por cima dela e, se o Caderno mudou, o card "Cadernos abertos". */
 async function runAndGo(action, index, deps) {
@@ -111,11 +98,11 @@ async function runAndGo(action, index, deps) {
 }
 
 /**
- * "Editar Caderno", "Criar lição" e "Editar lição" pela tela inicial (Decisão 74g): sem Caderno
+ * "Editar Caderno" pela tela inicial (Decisão 74g): sem Caderno
  * aberto, o seletor de arquivo (`pick`); com algum, "Escolha o Caderno", com "Abrir outro
  * arquivo".
  * @param {string} action `NOTEBOOK_ACTIONS`
- * @param {{entries, choose, chooseLesson, run, go, pick: (action: string) => void}} deps
+ * @param {{entries, choose, run, go, pick: (action: string) => void}} deps
  */
 export async function chooseAndRun(action, deps) {
   const options = notebookChoice(deps.entries());
@@ -123,25 +110,6 @@ export async function chooseAndRun(action, deps) {
   const chosen = await deps.choose({ action, options, extra: CHOICE_EXTRA.OPEN });
   if (chosen === CHOICE_EXTRA.OPEN) return deps.pick(action);
   if (chosen !== null) await runAndGo(action, chosen, deps);
-}
-
-/**
- * Atalho de um tipo (Decisão 74g): com Caderno desse tipo aberto, acrescentar a lição a ele
- * ("Nova lição") ou criar outro; sem nenhum, o "Criar Caderno" com o tipo.
- * @param {string} tipo
- * @param {object} deps as de `chooseAndRun`
- * @param {() => Promise<void>} create o "Criar Caderno" com o tipo
- */
-export async function shortcutAction(tipo, deps, create) {
-  const options = notebookChoice(deps.entries(), { tipo });
-  if (!options.length) return create();
-  const chosen = await deps.choose({
-    action: SHORTCUT_CHOICE,
-    options,
-    extra: CHOICE_EXTRA.CREATE,
-  });
-  if (chosen === CHOICE_EXTRA.CREATE) return create();
-  if (chosen !== null) await runAndGo(NOTEBOOK_ACTIONS.NEW_LESSON, chosen, deps);
 }
 
 /**

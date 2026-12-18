@@ -26,6 +26,10 @@ const { LANGUAGES, BASE_LANGUAGES, UI_LANGUAGES } = await import('../js/config.j
 const { MenuScreen } = await import('../js/screens/MenuScreen.js');
 const { LanguagesScreen } = await import('../js/screens/LanguagesScreen.js');
 const { SupportScreen } = await import('../js/screens/SupportScreen.js');
+const { ContentEditorScreen } = await import('../js/screens/ContentEditorScreen.js');
+const { openAddContent } = await import('../js/screens/content/add.js');
+const { clearNotebooks, openCreatedNotebook } = await import('../js/ui/openNotebooks.js');
+const { createWrittenNotebook } = await import('../js/study/written-lesson.js');
 const { StudyScreen } = await import('../js/screens/StudyScreen.js');
 const { TextScreen } = await import('../js/screens/TextScreen.js');
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
@@ -162,13 +166,41 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
   test('menu', () => {
     build(new MenuScreen());
     expect(withoutTranslation()).toEqual([]);
-    // "+ mais tipos…" e a faixa do manual (com um guia de teste) também.
-    click('#btnMoreTypes');
+    // O menu do Ler e a faixa do manual (com um guia de teste) também.
+    click('[data-content-card="ler"]');
     expect(withoutTranslation()).toEqual([]);
     build(new MenuScreen({ guides: { 'pt-BR': { tela: 'g/', pdf: 'g.pdf', epub: 'g.epub' } } }));
     expect($('[data-manual-strip]')).not.toBeNull();
     expect(withoutTranslation()).toEqual([]);
   });
+
+  test.each(['diario', 'documentacao', 'letra', 'livre'])(
+    'editor geral (%s): formulário, prévia e "Adicionar ao caderno"',
+    async (type) => {
+      build(new ContentEditorScreen(type));
+      expect(withoutTranslation()).toEqual([]);
+      fill('[data-content-title]', 'zzqtitle');
+      fill('[data-content-text]', 'zzqbody');
+      expect(withoutTranslation()).toEqual([]);
+      // Sem Caderno aberto: o Caderno novo; com um aberto, "Onde entra".
+      clearNotebooks();
+      openAddContent(screen.content);
+      expect(withoutTranslation()).toEqual([]);
+      document.querySelectorAll('dialog').forEach((d) => d.remove());
+      openCreatedNotebook(
+        createWrittenNotebook({
+          titulo: 'zzqnotebook',
+          idioma: 'en-US',
+          tipo: 'misto',
+          licao: { tipo: 'anotacao', texto: 'zzqone' },
+        })
+      );
+      openAddContent(screen.content);
+      expect(withoutTranslation()).toEqual([]);
+      document.querySelectorAll('dialog').forEach((d) => d.remove());
+      clearNotebooks();
+    }
+  );
 
   test('subpágina Idiomas e página Apoie (E13)', () => {
     build(new LanguagesScreen());

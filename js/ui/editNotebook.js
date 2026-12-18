@@ -37,6 +37,8 @@ export const EDIT_NOTEBOOK_TEXTS = Object.freeze({
   ajuda: 'Editar o Caderno não conta como dia de estudo.',
   salvar: 'Salvar',
   feito: 'Caderno editado.',
+  editarConteudo: '✏️ Editar um conteúdo',
+  editarConteudoAjuda: 'Escolha o conteúdo do Caderno e edite.',
   desfeito: 'O Caderno voltou ao tipo anterior.',
 });
 
@@ -58,9 +60,11 @@ export const editNotebookLabel = (notebook) =>
  * @param {string} [options.manageHref] o Gerenciar do formato do Caderno (E13 2/2): mostra o
  *   link "Gerenciar páginas e lições", que fecha o diálogo e leva até ele. Sem ele (aberto pelo
  *   próprio Gerenciar), nada.
- * @returns {Promise<'saved'|'undone'|null>}
+ * @param {boolean} [options.lessons] mostra "Editar um conteúdo" (Prompt 3, Decisão 83): salva o
+ *   que mudou e fecha com `'lesson'`, para quem abriu escolher o conteúdo e editá-lo
+ * @returns {Promise<'saved'|'undone'|'lesson'|null>}
  */
-export function openEditNotebook(notebook, { save, undoType, undo, manageHref, manage }) {
+export function openEditNotebook(notebook, { save, undoType, undo, manageHref, manage, lessons }) {
   const t = EDIT_NOTEBOOK_TEXTS;
   const current = notebookType(notebook);
   let outcome = null;
@@ -124,6 +128,21 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref, m
       }
       <p class="field__help">${t.ajuda}</p>
       ${
+        lessons
+          ? html`<p class="edit-notebook__lessons">
+              <button
+                type="button"
+                class="btn btn--secondary btn--small"
+                data-edit-content
+                aria-describedby="notebookEditContentHelp"
+              >
+                ${t.editarConteudo}
+              </button>
+              <span class="field__help" id="notebookEditContentHelp">${t.editarConteudoAjuda}</span>
+            </p>`
+          : ''
+      }
+      ${
         manageHref
           ? html`<p>
               <a class="menu__review" href="${manageHref}" data-manage-notebook
@@ -153,7 +172,8 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref, m
       };
       type.addEventListener('change', syncNotice);
       syncNotice();
-      const confirm = (goToManager = false) => {
+      /** Salva e fecha; `next`: 'manage' leva ao Gerenciar, 'lesson' ao "Editar um conteúdo". */
+      const confirm = (next = null) => {
         try {
           save({ titulo: title.value, criador: creator.value, tipo: type.value });
         } catch (error) {
@@ -165,23 +185,30 @@ export function openEditNotebook(notebook, { save, undoType, undo, manageHref, m
           title.focus();
           return;
         }
-        if (goToManager) {
+        if (next === 'manage') {
           close();
           manage();
           return;
         }
-        outcome = 'saved';
+        outcome = next === 'lesson' ? 'lesson' : 'saved';
+        if (next === 'lesson') {
+          close();
+          return;
+        }
         close();
         toast.sucesso(t.feito);
       };
       dialog.querySelector('[data-edit-notebook-save]').addEventListener('click', () => confirm());
+      dialog
+        .querySelector('[data-edit-content]')
+        ?.addEventListener('click', () => confirm('lesson'));
       dialog.querySelector('[data-manage-notebook]')?.addEventListener('click', (event) => {
         if (!manage) {
           close();
           return;
         }
         event.preventDefault();
-        confirm(true);
+        confirm('manage');
       });
       title.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;

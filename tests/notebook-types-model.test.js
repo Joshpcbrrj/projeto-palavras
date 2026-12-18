@@ -135,10 +135,19 @@ describe('validador: campos', () => {
     [{ ano: 10000 }, 'ano'],
     [{ ano: 1965.5 }, 'ano'],
     [{ ano: '1965' }, 'ano'],
+    [{ data: '17/12/2026' }, 'data'],
+    [{ data: '2026-02-30' }, 'data'],
+    [{ data: 20261217 }, 'data'],
     [[], 'campo'],
     ['x', 'campo'],
   ])('recusa %j', (campos, key) => {
     expectError(() => validateNotebook(withFields(campos)), key);
+  });
+
+  test('a data do Diário (Prompt 3): AAAA-MM-DD de uma data real, guardada como veio', () => {
+    expect(validateNotebook(withFields({ data: '2026-12-17' })).sessoes[0].campos).toEqual({
+      data: '2026-12-17',
+    });
   });
 
   test('limites aceitos: 200 caracteres e anos 1 e 9999', () => {

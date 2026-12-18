@@ -48,7 +48,15 @@ describe('tipo restrito', () => {
   });
 
   test('outros tipos: os que o Caderno não aceita, só os do modo do corpo quando há', () => {
-    expect(otherLessonTypes('musica')).toEqual(['poema', 'roteiro', 'trecho', 'receita']);
+    expect(otherLessonTypes('musica')).toEqual([
+      'poema',
+      'roteiro',
+      'trecho',
+      'receita',
+      'documentacao',
+      'diario',
+      'livre',
+    ]);
     expect(otherLessonTypes('musica', 'palavras')).toEqual([]);
     expect(otherLessonTypes('idiomas', 'texto')).toEqual([
       'letra',
@@ -57,6 +65,9 @@ describe('tipo restrito', () => {
       'trecho',
       'receita',
       'anotacao',
+      'documentacao',
+      'diario',
+      'livre',
     ]);
     expect(otherLessonTypes('misto')).toEqual([]);
   });

@@ -29,17 +29,14 @@ function choose(input, files) {
 }
 
 describe('tela inicial organizada pelo Caderno (E13)', () => {
-  test('abertura, ações do Caderno, lições e arquivos, atalhos e nenhum modo de idiomas', () => {
+  test('abertura, ações do Caderno, "Criar conteúdo", "Continuar" e nenhum modo de idiomas', () => {
     mount();
     expect(root.querySelectorAll('h1')).toHaveLength(1);
     expect(text(root.querySelector('h1'))).toBe('O que você quer fazer hoje?');
     expect(text(root.querySelector('.menu__greeting'))).toBe(
       'Seu conteúdo. Seu ritmo. Seus Cadernos.'
     );
-    expect([...root.querySelectorAll('h2')].map(text)).toEqual([
-      'Lições e arquivos',
-      'Atalhos rápidos',
-    ]);
+    expect([...root.querySelectorAll('h2')].map(text)).toEqual(['Criar conteúdo', 'Continuar']);
     expect([...root.querySelectorAll('[data-home-action] .home-card__title')].map(text)).toEqual([
       'Criar Caderno',
       'Abrir Caderno',
@@ -48,10 +45,13 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     // Os três modos de idiomas foram para a subpágina Idiomas.
     expect(root.querySelector('.mode')).toBeNull();
     expect(root.querySelector('a[href="#/texto"]')).toBeNull();
-    // O lugar do calendário (E14) vem logo depois dos cartões, sem mostrar nada.
+    // O lugar do calendário (E14) fica em "Continuar", depois do progresso, sem mostrar nada.
     const slot = root.querySelector('[data-home-calendar]');
-    expect(slot.previousElementSibling.matches('.home-actions')).toBe(true);
+    expect(slot.closest('[aria-labelledby="homeContinueTitle"]')).not.toBeNull();
+    expect(slot.previousElementSibling.matches('.home-continue')).toBe(true);
     expect(slot.textContent.trim()).toBe('');
+    // Os painéis antigos ("Lições" e "Abrir arquivo") e os atalhos saíram.
+    expect(root.querySelector('[data-lesson-action], [data-shortcut]')).toBeNull();
   });
 
   test('cada grupo é uma navegação com rótulo, na ordem visual', () => {
@@ -60,7 +60,7 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
       const id = nav.getAttribute('aria-labelledby');
       return id ? text(root.querySelector(`#${id}`)) : nav.getAttribute('aria-label');
     });
-    expect(labels).toEqual(['Cadernos', 'Lições e progresso', 'Abrir arquivo', 'Atalhos rápidos']);
+    expect(labels).toEqual(['Cadernos', 'Mais tipos']);
     for (const icon of root.querySelectorAll('.home-card__icon')) {
       expect(icon.getAttribute('aria-hidden')).toBe('true');
     }
@@ -130,58 +130,53 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     }
   });
 
-  test('painel "Lições": criar e editar lição, o Gerenciar de cada formato e o progresso', () => {
+  test('"Continuar": o progresso salvo abre o seletor do JSON', () => {
     mount();
-    const panel = root.querySelector('[aria-labelledby="homeLessonsTitle"]');
-    expect([...panel.querySelectorAll('button[data-lesson-action]')].map(text)).toEqual([
-      '➕ Criar lição →',
-      '✏️ Editar lição →',
-    ]);
-    expect([...panel.querySelectorAll('a')].map((a) => [text(a), a.getAttribute('href')])).toEqual([
-      ['🗂️ Gerenciar Caderno (PDF) →', '#/gerenciar-pdf'],
-      ['🗂️ Gerenciar Caderno (EPUB) →', '#/gerenciar-epub'],
-    ]);
-    expect(panel.querySelector('#btnOpenProgress')).not.toBeNull();
+    const section = root.querySelector('[aria-labelledby="homeContinueTitle"]');
+    expect(section.querySelector('#btnOpenProgress')).not.toBeNull();
     const click = vi.spyOn(root.querySelector('#progressFile'), 'click');
     root.querySelector('#btnOpenProgress').click();
     expect(click).toHaveBeenCalled();
   });
 
-  test('painel "Abrir arquivo": quatro formatos visíveis, cada um com a ajuda', () => {
+  test('o Ler abre e fecha o menu dos quatro formatos, cada um com a ajuda', () => {
     mount();
-    const panel = root.querySelector('[aria-labelledby="homeFilesTitle"]');
-    expect([...panel.querySelectorAll('[data-open-file]')].map(text)).toEqual([
+    const read = root.querySelector('[data-content-card="ler"]');
+    const menu = root.querySelector('#homeReadFormats');
+    expect(read.tagName).toBe('BUTTON');
+    expect(read.getAttribute('aria-controls')).toBe('homeReadFormats');
+    expect(read.getAttribute('aria-expanded')).toBe('false');
+    expect(menu.hidden).toBe(true);
+    expect([...menu.querySelectorAll('[data-open-file]')].map(text)).toEqual([
       'PDF Caderno ou texto',
       'EPUB Caderno ou livro',
       'SRT Legendas (também VTT)',
       'TXT Texto puro (também MD)',
     ]);
-    expect(text(panel.querySelector('.home-files__help'))).toBe(
-      'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.'
-    );
+    read.click();
+    expect(read.getAttribute('aria-expanded')).toBe('true');
+    expect(menu.hidden).toBe(false);
+    read.click();
+    expect(menu.hidden).toBe(true);
   });
-
   test.each([
     ['pdf', 'texto.pdf', '.pdf', 'revisar?area=pdf', 'PDF'],
     ['epub', 'livro.epub', '.epub', 'revisar?area=epub', 'EPUB'],
     ['srt', 'filme.srt', '.vtt', 'revisar?area=pdf', 'PDF'],
     ['txt', 'nota.txt', '.md', 'revisar?area=pdf', 'PDF'],
-  ])(
-    '"Abrir arquivo" %s: escolhe no formato e abre na tela Revisar',
-    (kind, name, ext, rota, format) => {
-      mount();
-      const input = root.querySelector('#homeFile');
-      const click = vi.spyOn(input, 'click');
-      root.querySelector(`[data-open-file="${kind}"]`).click();
-      expect(click).toHaveBeenCalled();
-      expect(input.accept).toContain(ext);
-      const file = new File(['x'], name);
-      choose(input, [file]);
-      expect(navigations).toEqual([{ rota, params: { groups: [{ format, files: [file] }] } }]);
-    }
-  );
+  ])('Ler %s: escolhe no formato e abre na tela Revisar', (kind, name, ext, rota, format) => {
+    mount();
+    const input = root.querySelector('#homeFile');
+    const click = vi.spyOn(input, 'click');
+    root.querySelector(`[data-open-file="${kind}"]`).click();
+    expect(click).toHaveBeenCalled();
+    expect(input.accept).toContain(ext);
+    const file = new File(['x'], name);
+    choose(input, [file]);
+    expect(navigations).toEqual([{ rota, params: { groups: [{ format, files: [file] }] } }]);
+  });
 
-  test('"Abrir arquivo" sem arquivo escolhido: nada acontece', () => {
+  test('Ler sem arquivo escolhido: nada acontece', () => {
     mount();
     root.querySelector('[data-open-file="srt"]').click();
     choose(root.querySelector('#homeFile'), []);
@@ -189,62 +184,37 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
   });
 });
 
-describe('atalhos rápidos (E13)', () => {
-  test('Idiomas leva à subpágina; Música, Culinária e Anotações visíveis', () => {
+describe('"Criar conteúdo" (Prompt 3, Decisões 80 e 81)', () => {
+  test('um cartão por tipo, na ordem da demo: os links levam ao que já funciona', () => {
     mount();
-    const nav = root.querySelector('[aria-labelledby="homeShortcutsTitle"]');
-    const visible = [
-      ...nav.querySelectorAll('.home-shortcuts:not(#homeMoreTypes) [data-shortcut]'),
-    ];
-    expect(visible.map((s) => s.dataset.shortcut)).toEqual([
-      'idiomas',
-      'musica',
-      'culinaria',
-      'anotacoes',
+    const cards = [...root.querySelectorAll('[data-content-card]')];
+    expect(cards.map((card) => [card.dataset.contentCard, card.getAttribute('href')])).toEqual([
+      ['idiomas', '#/idiomas'],
+      ['documentacao', '#/conteudo/documentacao'],
+      ['ler', null],
+      ['diario', '#/conteudo/diario'],
+      ['musica', '#/conteudo/letra'],
+      ['livre', '#/conteudo/livre'],
     ]);
-    expect(visible[0].tagName).toBe('A');
-    expect(visible[0].getAttribute('href')).toBe('#/idiomas');
-    expect(text(visible[0])).toBe('Idiomas Palavras · Frases · Texto');
-    expect(text(visible[1])).toBe('Música Letra e cifra');
+    expect(text(cards[0])).toBe('🌐 Idiomas Texto, frases e palavras, com áudio e flashcards');
+    for (const icon of root.querySelectorAll('.content-card__icon')) {
+      expect(icon.getAttribute('aria-hidden')).toBe('true');
+    }
   });
 
-  test('"+ mais tipos…" mostra os outros tipos na própria tela', () => {
+  test('"Mais tipos": os outros tipos, com Anotação; as Frases levam à tela de Frases', () => {
     mount();
-    const more = root.querySelector('#btnMoreTypes');
-    const list = root.querySelector('#homeMoreTypes');
-    expect(more.getAttribute('aria-controls')).toBe('homeMoreTypes');
-    expect(more.getAttribute('aria-expanded')).toBe('false');
-    expect(list.hidden).toBe(true);
-    expect([...list.querySelectorAll('[data-shortcut]')].map((s) => s.dataset.shortcut)).toEqual([
-      'poesia',
-      'roteiro',
-      'livro',
-      'frases',
-      'misto',
+    const more = [...root.querySelectorAll('[data-more-type]')];
+    expect(more.map((link) => [text(link), link.getAttribute('href')])).toEqual([
+      ['Receita', '#/conteudo/receita'],
+      ['Poema', '#/conteudo/poema'],
+      ['Roteiro', '#/conteudo/roteiro'],
+      ['Trecho', '#/conteudo/trecho'],
+      ['Anotação', '#/conteudo/anotacao'],
+      ['Frases (citações)', '#/frases'],
     ]);
-    more.click();
-    expect(more.getAttribute('aria-expanded')).toBe('true');
-    expect(list.hidden).toBe(false);
-    more.click();
-    expect(list.hidden).toBe(true);
-  });
-
-  test('o atalho de música abre o "Criar Caderno" com o tipo Música', async () => {
-    const create = vi.fn(async () => null);
-    mount({ create });
-    root.querySelector('[data-shortcut="musica"]').click();
-    await vi.waitFor(() => expect(create).toHaveBeenCalledWith({ tipo: 'musica' }));
-  });
-
-  test('um atalho de "+ mais tipos…" também abre com o tipo dele', async () => {
-    const create = vi.fn(async () => null);
-    mount({ create });
-    root.querySelector('#btnMoreTypes').click();
-    root.querySelector('[data-shortcut="misto"]').click();
-    await vi.waitFor(() => expect(create).toHaveBeenCalledWith({ tipo: 'misto' }));
   });
 });
-
 describe('faixa "Manual do app" (Decisão 74e)', () => {
   const guide = { tela: 'docs/guia/pt-BR/', pdf: 'guia.pdf', epub: 'guia.epub' };
 

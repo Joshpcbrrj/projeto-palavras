@@ -73,7 +73,7 @@ describe('criar Caderno', () => {
     }
   });
 
-  test('os 9 tipos do catálogo, sem a discografia', () => {
+  test('os 11 tipos do catálogo, sem a discografia', () => {
     openCreateNotebook(words());
     const options = [...last().querySelectorAll('#notebookType option')].map((o) => o.value);
     expect(options).toEqual([
@@ -85,6 +85,8 @@ describe('criar Caderno', () => {
       'frases',
       'anotacoes',
       'culinaria',
+      'documentacao',
+      'diario',
       'misto',
     ]);
   });

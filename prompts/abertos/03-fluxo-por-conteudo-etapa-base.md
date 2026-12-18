@@ -95,6 +95,7 @@ As duas partes mexem no Caderno, no PDF e no EPUB: rodar o `npm run epubcheck`. 
 ## Git
 - Branches: `feat/fluxo-por-conteudo-base` (1/2) e `feat/fluxo-por-conteudo-nota` (2/2).
 - Commits: `feat: create content from the home screen and save it standalone` (1/2) e `feat: content note and the content label in the book` (2/2).
+- **Junto com a 1/2 (combinado com o dono em 17/12/2026):** a revisão do prompts/abertos/10-editor-markdown-completo.md (o editor com "/", como no Notion, e as ajudas na digitação, itens 4.1 a 4.3) foi feita depois do merge do Prompt 2a e ficou sem commit na `main` local. Ao criar a branch da 1/2, conferir com `git status` que ela veio junto e incluí-la num commit próprio (`docs: detail the slash commands of the markdown editor`), com a entrada de "Não lançado" do CHANGELOG levada para a versão da 1/2. Se a revisão não estiver no `git status`, avisar o dono antes de seguir.
 
 ## Relatório final (além do padrão)
 A tabela do item 4, os campos novos do pacote e do Caderno, a tabela do Marcador, a Nota no livro, os rótulos novos e antigos da recuperação e o que muda para o Prompt 4 (o calendário em "Continuar"), o Prompt 5 (o destino do cartão Ler e o "novo conteúdo" com o trecho), o Prompt 7 (etiquetas e "Editar caderno"), o Prompt 10 (o modo `markdown` do corpo e da Nota), o Prompt 32 (os campos no formato final) e o Prompt 33 (tirar a leitura do rótulo "Lição").

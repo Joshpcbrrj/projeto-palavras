@@ -323,9 +323,10 @@ export const checkTags = (tags) => validateTags({ etiquetas: tags }).etiquetas;
 /**
  * Campo opcional `campos` da lição (E03): qualquer campo do catálogo, de qualquer tipo
  * (Decisão 55d: ao trocar o tipo, os campos ficam guardados), na ordem do catálogo. Texto
- * curto de 1 a 200 caracteres (sem os espaços das pontas) ou ano inteiro de 1 a 9999.
+ * curto de 1 a 200 caracteres (sem os espaços das pontas), ano inteiro de 1 a 9999 ou data
+ * real em `AAAA-MM-DD` (Prompt 3). Exportado para o editor geral recusar antes do Caderno.
  */
-function validateFields(session) {
+export function validateFields(session) {
   if (session.campos === undefined) return {};
   const fields = session.campos;
   if (!isObject(fields)) fail('campo');
@@ -337,6 +338,9 @@ function validateFields(session) {
     if (field.formato === FIELD_FORMATS.YEAR) {
       const { min, max } = YEAR_LIMITS;
       if (!Number.isInteger(value) || value < min || value > max) fail('ano');
+      result[key] = value;
+    } else if (field.formato === FIELD_FORMATS.DATE) {
+      if (!parseDateText(value)) fail('data');
       result[key] = value;
     } else {
       const clean = typeof value === 'string' ? value.trim() : '';

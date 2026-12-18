@@ -15,7 +15,7 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   let dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Criar Caderno' })).toBeVisible();
   await dialog.locator('#notebookType').selectOption('misto');
-  await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(9);
+  await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(12);
   await dialog.locator('#notebookTitle').fill('Meu misto');
   await writeLesson(dialog, {
     type: 'anotacao',

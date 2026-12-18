@@ -58,7 +58,7 @@ describe('"Editar Caderno"', () => {
     expect(d.querySelector('#notebookEditTitle').value).toBe('Minhas músicas');
     expect(d.querySelector('#notebookEditCreator').value).toBe('Ana');
     expect(d.querySelector('#notebookEditType').value).toBe('musica');
-    expect(d.querySelectorAll('#notebookEditType option')).toHaveLength(9);
+    expect(d.querySelectorAll('#notebookEditType option')).toHaveLength(11);
     expect(d.querySelector('[data-undo-mixed]')).toBeNull();
     d.querySelector('#notebookEditTitle').value = 'Canções';
     select(d, '#notebookEditType', 'misto');

@@ -1,0 +1,130 @@
+import { download, open, expect, test, checkAccessibility } from './support.js';
+
+/**
+ * Editor geral do conteúdo (Prompt 3, 1/2): o cartão Diário da tela inicial abre o editor com
+ * a data de hoje e a prévia do livro; "Adicionar ao caderno" cria o Caderno novo ou acrescenta
+ * a um aberto, na posição escolhida; sair com algo escrito pergunta antes. Nada fica guardado
+ * no navegador.
+ */
+
+/** Data de hoje no fuso do navegador, em AAAA-MM-DD (como o app preenche o Diário). */
+const browserToday = (page) =>
+  page.evaluate(() => {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  });
+
+/** Baixa o JSON do Caderno do card: sem isso, sair da tela Revisar pede confirmação. */
+const saveNotebook = (page, card) =>
+  download(page, () => card.getByRole('button', { name: 'Salvar meu Caderno' }).click());
+
+test('Diário pelo cartão: a data de hoje, a prévia, o Caderno novo e o JSON baixado', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('[data-content-card="diario"]').click();
+  await expect(page).toHaveURL(/#\/conteudo\/diario$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Novo conteúdo · Diário');
+  const today = await browserToday(page);
+  await expect(page.getByLabel('Data')).toHaveValue(today);
+  await checkAccessibility(page, 'Editor geral (Diário)');
+
+  await page.getByLabel('Título').fill('Um dia de chuva');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Hoje choveu.\nFiquei lendo.');
+  const book = page.locator('[data-content-preview]');
+  await expect(book).toContainText('Título: Um dia de chuva');
+  await expect(book).toContainText(`Data: ${today}`);
+
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Nenhum Caderno aberto.');
+  await expect(dialog.locator('#notebookType')).toHaveValue('diario');
+  await checkAccessibility(page, 'Adicionar ao caderno (Caderno novo)');
+  await dialog.locator('#notebookTitle').fill('Meu diário');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
+  await expect(card).toContainText('1 lição');
+  const saved = await saveNotebook(page, card);
+  const notebook = JSON.parse(saved.bytes.toString());
+  expect(notebook.tipo).toBe('diario');
+  expect(notebook.sessoes[0]).toMatchObject({
+    titulo: 'Um dia de chuva',
+    tipo: 'diario',
+    campos: { data: today },
+  });
+  expect(notebook.sessoes[0].conteudo.texto).toBe('Hoje choveu.\nFiquei lendo.');
+
+  // O conteúdo não fica guardado no navegador: só no arquivo baixado.
+  const stored = await page.evaluate(() =>
+    [localStorage, sessionStorage].flatMap((storage) =>
+      Object.keys(storage).map((key) => `${key}=${storage.getItem(key)}`)
+    )
+  );
+  expect(stored.filter((entry) => /chuva|Meu diário/.test(entry))).toEqual([]);
+});
+
+test('Conteúdo livre num Caderno aberto: "Onde entra" e "Tornar Misto"', async ({ page }) => {
+  await open(page);
+  await page.locator('[data-content-card="documentacao"]').click();
+  await page.getByLabel('Título').fill('Primeira página');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Como instalar.');
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.locator('#notebookTitle').fill('Manual');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Manual' });
+  await expect(card).toContainText('1 lição');
+  await saveNotebook(page, card);
+
+  await page.goto('./#/');
+  await page.locator('[data-content-card="livre"]').click();
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Uma ideia solta.');
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('radio', { name: 'Manual' })).toBeChecked();
+  await dialog.getByLabel('Onde entra').selectOption({ label: 'No início do Caderno' });
+  await checkAccessibility(page, 'Adicionar ao caderno (Caderno aberto)');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  // A Documentação não aceita o Conteúdo livre (D4): "Tornar Misto".
+  await page.getByRole('button', { name: 'Tornar Misto' }).click();
+  await expect(card).toContainText('2 lições');
+  const saved = await saveNotebook(page, card);
+  const notebook = JSON.parse(saved.bytes.toString());
+  expect(notebook.tipo).toBe('misto');
+  expect(notebook.sessoes.map((lesson) => lesson.tipo)).toEqual(['livre', 'documentacao']);
+});
+
+test('sair com algo escrito pergunta antes; "Continuar editando" fica no editor', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('[data-content-card="livre"]').click();
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Rascunho');
+  await page.getByRole('link', { name: 'Início' }).first().click();
+  const leave = page.getByRole('dialog');
+  await expect(leave).toContainText('Sair sem salvar?');
+  await leave.getByRole('button', { name: 'Continuar editando' }).click();
+  await expect(page).toHaveURL(/#\/conteudo\/livre$/);
+  await expect(page.getByLabel('Conteúdo', { exact: true })).toHaveValue('Rascunho');
+  await page.getByRole('link', { name: 'Início' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sair sem salvar' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que você quer fazer hoje?');
+});
+
+test('no celular, as abas "Editar" e "Ver no livro"', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, 'conteudo/letra');
+  await page.getByLabel('Artista').fill('Manu Chao');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Me llaman calle');
+  const book = page.locator('.content-book');
+  await expect(book).toBeHidden();
+  await page.getByRole('button', { name: 'Ver no livro' }).click();
+  await expect(book).toBeVisible();
+  await expect(book).toContainText('Artista: Manu Chao');
+  await expect(page.locator('[data-content-form]')).toBeHidden();
+  await checkAccessibility(page, 'Editor geral no celular (Ver no livro)');
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
+  await expect(page.locator('[data-content-form]')).toBeVisible();
+});

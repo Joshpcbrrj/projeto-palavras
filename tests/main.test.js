@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => {
     ManageEpubScreen: vi.fn(function () {}),
     LanguagesScreen: vi.fn(function () {}),
     SupportScreen: vi.fn(function () {}),
+    ContentEditorScreen: vi.fn(function () {}),
   };
   state.createRouter.mockImplementation((options) => {
     state.routerOptions = options;
@@ -44,6 +45,7 @@ vi.mock('../js/core/nav.js', () => ({
     MANAGE_EPUB: 'gerenciar-epub',
     LANGUAGES: 'idiomas',
     SUPPORT: 'apoie',
+    CONTENT: 'conteudo',
   },
   setNavigator: mocks.setNavigator,
 }));
@@ -60,6 +62,13 @@ vi.mock('../js/screens/ManagePdfScreen.js', () => ({ ManagePdfScreen: mocks.Mana
 vi.mock('../js/screens/ManageEpubScreen.js', () => ({ ManageEpubScreen: mocks.ManageEpubScreen }));
 vi.mock('../js/screens/LanguagesScreen.js', () => ({ LanguagesScreen: mocks.LanguagesScreen }));
 vi.mock('../js/screens/SupportScreen.js', () => ({ SupportScreen: mocks.SupportScreen }));
+vi.mock('../js/screens/ContentEditorScreen.js', () => ({
+  ContentEditorScreen: mocks.ContentEditorScreen,
+}));
+vi.mock('../js/study/content-editor.js', () => ({
+  editorTypes: () => ['diario', 'livre'],
+  contentRoute: (type) => `conteudo/${type}`,
+}));
 vi.mock('../js/ui/theme.js', () => ({ initTheme: mocks.initTheme }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
 vi.mock('../js/services/storage.js', () => ({
@@ -100,6 +109,7 @@ beforeEach(() => {
     mocks.ManageEpubScreen,
     mocks.LanguagesScreen,
     mocks.SupportScreen,
+    mocks.ContentEditorScreen,
   ]) {
     fn.mockClear();
   }
@@ -161,6 +171,11 @@ describe('inicialização do aplicativo', () => {
     expect(mocks.ManagePdfScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-epub'](params);
     expect(mocks.ManageEpubScreen).toHaveBeenCalledWith(params);
+    // Uma rota do editor geral por tipo do catálogo (D15).
+    expect(routes['conteudo/diario'](params)).toBeInstanceOf(mocks.ContentEditorScreen);
+    expect(mocks.ContentEditorScreen).toHaveBeenCalledWith('diario', params);
+    routes['conteudo/livre'](params);
+    expect(mocks.ContentEditorScreen).toHaveBeenLastCalledWith('livre', params);
 
     mocks.routerOptions.onNavigate('texto');
     expect(document.title).toBe('Ler e ouvir · Aprendendo Palavras');
@@ -177,6 +192,8 @@ describe('inicialização do aplicativo', () => {
     expect(document.title).toBe('Idiomas · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('apoie');
     expect(document.title).toBe('Apoie o projeto · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('conteudo/diario');
+    expect(document.title).toBe('Novo conteúdo · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('');
     expect(document.title).toBe('Aprendendo Palavras');
     expect(document.querySelector('[aria-current="page"]')).toBeNull();

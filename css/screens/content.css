@@ -1,0 +1,152 @@
+/* Editor geral do conteúdo (Prompt 3, Decisões 80e, 81f e 83) e o diálogo "Adicionar ao
+   caderno". Demo aprovada: prompts/planejamento/saidas/telas/editor-geral-demo.png.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+.screen--content {
+  gap: 1rem;
+}
+
+.content-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.content-bar__back {
+  flex-basis: 100%;
+}
+
+.content-bar__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  letter-spacing: -0.02em;
+}
+
+.content-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* As abas "Editar" e "Ver no livro" só aparecem no celular. */
+.content-views {
+  display: none;
+  gap: 0.5rem;
+}
+
+.content-views [aria-pressed='true'] {
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+}
+
+.content-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.content-editor__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.content-editor__row,
+.content-editor__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.content-editor__fields:empty {
+  display: none;
+}
+
+.content-editor__text {
+  min-height: 16rem;
+}
+
+.content-book {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.content-book__title {
+  margin: 0 0 0.6rem;
+  color: var(--texto-2);
+  font-size: 0.85rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.content-book__page {
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.content-book__line {
+  margin: 0 0 0.2rem;
+}
+
+.content-book__rule {
+  margin: 0.7rem 0;
+  border: 0;
+  border-top: 1px solid var(--borda);
+}
+
+.content-book__body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* "Adicionar ao caderno": um Caderno por linha. */
+.content-add__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.content-add__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .content-views {
+    display: flex;
+  }
+
+  .content-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content-editor__row,
+  .content-editor__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content-book {
+    position: static;
+  }
+
+  [data-content-view='edit'] .content-book,
+  [data-content-view='preview'] .content-editor__form {
+    display: none;
+  }
+}

@@ -326,8 +326,7 @@ button.menu__review {
   gap: 0.6rem;
 }
 
-.home-section__title,
-.home-panel__title {
+.home-section__title {
   margin: 0;
   color: var(--texto-2);
   font-size: 0.9rem;
@@ -335,27 +334,8 @@ button.menu__review {
   text-transform: uppercase;
 }
 
-.home-panel__title {
-  margin-bottom: 0.35rem;
-  font-size: 0.82rem;
-}
-
-.home-panels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-.home-panel {
-  min-width: 0;
-  padding: 0.85rem 1.1rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-grande);
-  background: var(--superficie);
-  box-shadow: var(--sombra-1);
-}
-
-.home-panel__list,
+/* "Criar conteúdo" (Prompt 3, Decisões 80 e 81): um cartão por tipo e "Mais tipos". */
+.content-cards,
 .home-files,
 .home-shortcuts {
   margin: 0;
@@ -363,14 +343,74 @@ button.menu__review {
   list-style: none;
 }
 
-.home-panel__list {
+.content-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.content-cards > li {
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
+}
+
+.content-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--transicao),
+    box-shadow var(--transicao),
+    border-color var(--transicao);
+}
+
+.content-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primaria);
+  box-shadow: var(--sombra-2);
+}
+
+.content-card__icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primaria-suave);
+  font-size: 1.3rem;
+}
+
+.content-card__title {
+  font-weight: 700;
+}
+
+.content-card__help {
+  color: var(--texto-2);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.content-card__read .content-card {
+  height: auto;
 }
 
 .home-files {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -406,8 +446,17 @@ button.menu__review {
   overflow-wrap: anywhere;
 }
 
-.home-files__help {
-  margin: 0.5rem 0 0;
+.home-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.home-more__title {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 0.85rem;
 }
 
 .home-shortcuts {
@@ -416,35 +465,25 @@ button.menu__review {
   gap: 0.5rem;
 }
 
-.home-shortcuts + .home-shortcuts {
-  margin-top: 0.5rem;
-}
-
 .home-shortcut {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.35rem;
-  padding: 0.45rem 0.85rem;
+  padding: 0.4rem 0.8rem;
   border: 1px solid var(--borda);
   border-radius: var(--raio-pilula);
   background: var(--superficie);
   color: var(--texto);
   font: inherit;
-  text-align: left;
+  font-weight: 600;
   text-decoration: none;
-  cursor: pointer;
 }
 
-.home-shortcut__label {
-  font-weight: 700;
+/* "Continuar": o progresso salvo e, depois, o conteúdo salvo, o Marcador e o calendário. */
+.home-continue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
 }
-
-.home-shortcut__help {
-  color: var(--texto-2);
-  font-size: 0.78rem;
-}
-
 /* "Escolha o Caderno" e "Escolha a lição" (E13 2/2): uma linha por opção, largura toda. */
 .choice-list {
   display: flex;
@@ -484,9 +523,12 @@ button.menu__review {
 }
 
 @media (max-width: 760px) {
-  .home-actions__list,
-  .home-panels {
+  .home-actions__list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -497,9 +539,9 @@ button.menu__review {
   }
 }
 
-@media (max-width: 420px) {
-  .home-files {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 480px) {
+  .content-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

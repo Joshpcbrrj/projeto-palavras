@@ -5,6 +5,25 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.43.0] - 2026-12-18
+
+### Adicionado
+
+- Tela inicial no fluxo por conteúdo (Prompt 3, parte 1a; Decisões 80, 81 e 83): a seção "Criar conteúdo" tem um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e "Mais tipos", gerado do catálogo), e a seção "Continuar" reúne o progresso salvo e o lugar do calendário. O cartão Ler abre a lista dos formatos PDF, EPUB, SRT e TXT.
+- Editor geral (`#/conteudo/<tipo>`): tipo, idioma, título, os campos do tipo e o texto, com a prévia em forma de livro (abas Editar e Ver no celular) e o aviso "Sair sem salvar?". "Adicionar ao caderno" acrescenta o conteúdo a um Caderno aberto, na posição escolhida, a outro arquivo ou a um Caderno novo; um tipo de outro tema oferece Tornar Misto.
+- Tipos novos: Documentação e Diário (de Caderno e de lição) e Conteúdo livre (só no Caderno Misto). O Diário tem o campo Data (`AAAA-MM-DD`, campo opcional do Caderno v1), validado na criação e lido na recuperação pelas páginas.
+- "Editar Caderno" ganha "Editar um conteúdo": escolher a lição e editá-la (Decisão 83a).
+
+### Removido
+
+- Os painéis "Lições e progresso" e os atalhos por tipo da tela inicial, substituídos pelos cartões de conteúdo e pela seção "Continuar" (Decisão 83n). Nenhum caminho se perde: criar lição continua no "Incrementar ao Caderno" e no editor geral, e editar, no "Editar Caderno".
+
+### Documentação
+
+- Decisão 83 (as respostas do quadro do Prompt 3 e a regra de edição: todo tipo no editor geral, menos Idiomas, que tem o editor próprio).
+- Prompt 10 (editor Markdown completo): os comandos com "/" como no Notion passam a ter regras próprias (quando abrem, filtro, teclado, leitor de tela, digitação composta e celular), além do Desfazer preservado, da continuação de listas e dos testes de cada caso. O Prompt 3 (1/2) leva essa revisão no PR dele.
+- Prompt 13a (novo, pedido do dono): tipos de conteúdo criados pela pessoa, com o nome e os campos escolhidos por ela (por exemplo, Notícia com Título, Data e Local de onde fala), sobre o modelo de campo do Prompt 12. A questão 10 de `prompts/decisoes/` guarda as respostas e os pontos abertos.
+
 ## [3.42.4] - 2026-12-17
 
 ### Corrigido
