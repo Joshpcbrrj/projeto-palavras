@@ -252,8 +252,8 @@ export default {
   'Checklist da revisão — marque durante o estudo': 'Lista de repaso — marca cada paso al estudiar',
   'As marcações manuais não atualizam os metadados do arquivo.':
     'Las marcas manuales no actualizan los metadatos del archivo.',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
-    'Abre Aprendendo Palavras, elige «Repasar archivo» y selecciona este PDF.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "PDF" e selecione este arquivo.':
+    'Abre Aprendendo Palavras, elige «Leer» > «PDF» y selecciona este archivo.',
 
   // Bloco "Apoie o projeto", no fim de todas as telas.
   'Apoie o projeto': 'Apoya el proyecto',
@@ -287,8 +287,8 @@ export default {
   'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
     'No se pudo traducir ({t}). El EPUB salió sin traducción.',
   Sumário: 'Índice',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
-    'Abre Aprendendo Palavras, elige «Repasar archivo» y selecciona este EPUB.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.':
+    'Abre Aprendendo Palavras, elige «Leer» > «EPUB» y selecciona este archivo.',
   'Kit de estudo (EPUB + MP3)': 'Paquete de estudio (EPUB + MP3)',
   'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
     'Descarga el EPUB al instante y después el MP3, ambos con el nombre',
@@ -1481,8 +1481,8 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Título y texto, para documentación técnica o general',
   Ler: 'Leer',
-  'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar':
-    'PDF, EPUB, subtítulos o texto: abre el archivo para leer y estudiar',
+  'Escolha o formato e abra o arquivo para ler ou estudar':
+    'Elige el formato y abre el archivo para leer o estudiar',
   'Uma página do diário, com a data de hoje': 'Una página del diario, con la fecha de hoy',
   'Escreva o que quiser, do seu jeito': 'Escribe lo que quieras, a tu manera',
   'Frases (citações)': 'Frases (citas)',

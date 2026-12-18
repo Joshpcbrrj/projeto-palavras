@@ -252,8 +252,8 @@ export default {
     'Lista di ripasso — spunta le fasi durante lo studio',
   'As marcações manuais não atualizam os metadados do arquivo.':
     'Le spunte manuali non aggiornano i metadati del file.',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
-    'Apri Aprendendo Palavras, scegli «Ripassa file» e seleziona questo PDF.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "PDF" e selecione este arquivo.':
+    'Apri Aprendendo Palavras, scegli «Leggi» > «PDF» e seleziona questo file.',
 
   // Bloco "Apoie o projeto", no fim de todas as telas.
   'Apoie o projeto': 'Sostieni il progetto',
@@ -287,8 +287,8 @@ export default {
   'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
     'Impossibile tradurre ({t}). L’EPUB è senza traduzione.',
   Sumário: 'Indice',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
-    'Apri Aprendendo Palavras, scegli «Ripassa file» e seleziona questo EPUB.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.':
+    'Apri Aprendendo Palavras, scegli «Leggi» > «EPUB» e seleziona questo file.',
   'Kit de estudo (EPUB + MP3)': 'Kit di studio (EPUB + MP3)',
   'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
     'Scarica subito l’EPUB e poi l’MP3, entrambi con il nome',
@@ -1476,8 +1476,8 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Titolo e testo, per documentazione tecnica o generale',
   Ler: 'Leggi',
-  'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar':
-    'PDF, EPUB, sottotitoli o testo: apri il file per leggere e studiare',
+  'Escolha o formato e abra o arquivo para ler ou estudar':
+    'Scegli il formato e apri il file per leggere o studiare',
   'Uma página do diário, com a data de hoje': 'Una pagina di diario, con la data di oggi',
   'Escreva o que quiser, do seu jeito': 'Scrivi quello che vuoi, a modo tuo',
   'Frases (citações)': 'Frasi (citazioni)',

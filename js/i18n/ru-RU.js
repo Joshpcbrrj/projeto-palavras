@@ -249,8 +249,8 @@ export default {
   'Checklist da revisão — marque durante o estudo': 'Список повторения — отмечайте по ходу занятий',
   'As marcações manuais não atualizam os metadados do arquivo.':
     'Ручные отметки не обновляют метаданные файла.',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
-    'Откройте Aprendendo Palavras, выберите «Повторить файл» и укажите этот PDF.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "PDF" e selecione este arquivo.':
+    'Откройте Aprendendo Palavras, выберите «Читать» > «PDF» и укажите этот файл.',
 
   // Bloco "Apoie o projeto", no fim de todas as telas.
   'Apoie o projeto': 'Поддержать проект',
@@ -284,8 +284,8 @@ export default {
   'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
     'Не удалось перевести ({t}). EPUB создан без перевода.',
   Sumário: 'Содержание',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
-    'Откройте Aprendendo Palavras, выберите «Повторить файл» и укажите этот EPUB.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.':
+    'Откройте Aprendendo Palavras, выберите «Читать» > «EPUB» и укажите этот файл.',
   'Kit de estudo (EPUB + MP3)': 'Учебный набор (EPUB + MP3)',
   'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
     'Сразу скачивает EPUB, а затем MP3 — оба файла с именем',
@@ -1464,8 +1464,8 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Заголовок и текст, для технической или общей документации',
   Ler: 'Читать',
-  'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar':
-    'PDF, EPUB, субтитры или текст: откройте файл, чтобы читать и учиться',
+  'Escolha o formato e abra o arquivo para ler ou estudar':
+    'Выберите формат и откройте файл для чтения или занятий',
   'Uma página do diário, com a data de hoje': 'Страница дневника с сегодняшней датой',
   'Escreva o que quiser, do seu jeito': 'Пишите что хотите, по-своему',
   'Frases (citações)': 'Фразы (цитаты)',

@@ -1,5 +1,7 @@
 # Formato dos PDFs
 
+Na orientação final dos materiais de Idiomas, **Ler** abre a escolha do formato. Selecione **PDF** e o arquivo para estudar. Para os demais tipos avulsos, **Abrir conteúdo salvo** leva ao editor. Os dois formatos usam `reopenTip` de `js/study/content-file.js`.
+
 ## Pacote de dados (versão 3)
 
 Todo PDF gerado pelo app guarda, no campo **Keywords** das propriedades do documento, o texto:

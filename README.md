@@ -66,7 +66,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 
 ### Fluxo recomendado
 
-A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** e **Editar Caderno** no alto; a seção **Criar conteúdo**, com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e **Mais tipos**); e a seção **Continuar** (**Abrir conteúdo salvo**, **Abrir marcador** e o calendário). O cartão **Ler** abre os formatos PDF, EPUB, SRT e TXT.
+A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** e **Editar Caderno** no alto; a seção **Criar conteúdo**, com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e **Mais tipos**); e a seção **Continuar** (**Abrir conteúdo salvo**, **Abrir marcador** e o calendário). Para ler ou estudar, escolha **Ler**, selecione o formato (PDF, EPUB, SRT ou TXT) e abra o arquivo. Para retomar um conteúdo no editor, use **Abrir conteúdo salvo**.
 
 Todo conteúdo nasce avulso: no editor, **Salvar avulso** baixa o conteúdo em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** o reabre para editar ou adicionar a um Caderno. Um conteúdo de Idiomas reaberto mostra as palavras, as frases ou o texto só para leitura, com **Estudar agora**.
 

@@ -1,8 +1,27 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { applyChosenTheme, initTheme, currentTheme } from '../js/ui/theme.js';
 import { settings } from '../js/services/settings.js';
+import { applyUiLanguage, translate } from '../js/services/i18n.js';
+import { UI_LANGUAGES } from '../js/config.js';
 
 let mediaQuery;
+
+test('alternar em outro idioma preserva as chaves do tema', () => {
+  initTheme();
+  const button = document.getElementById('btnTheme');
+  for (const language of [...Object.keys(UI_LANGUAGES).slice(1), 'pt-BR']) {
+    settings.set('idiomaInterface', language);
+    applyUiLanguage(language);
+    for (const dark of [true, false]) {
+      expect(button.getAttribute('aria-label')).toBe(
+        translate(dark ? 'Ativar modo claro' : 'Ativar modo escuro')
+      );
+      expect(button.title).toBe(translate(dark ? 'Modo claro' : 'Modo escuro'));
+      button.click();
+    }
+  }
+  applyUiLanguage('pt-BR');
+});
 
 beforeEach(() => {
   settings._reset();

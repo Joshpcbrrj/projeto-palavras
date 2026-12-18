@@ -249,8 +249,8 @@ export default {
     '復習チェックリスト — 学習中にチェックしてください',
   'As marcações manuais não atualizam os metadados do arquivo.':
     '手動のチェックはファイルのメタデータを更新しません。',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
-    'Aprendendo Palavrasを開き、「ファイルを復習」を選択してこのPDFを選んでください。',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "PDF" e selecione este arquivo.':
+    'Aprendendo Palavrasを開き、「読む」>「PDF」の順に選択して、このファイルを選んでください。',
 
   // Bloco "Apoie o projeto", no fim de todas as telas.
   'Apoie o projeto': 'プロジェクトを支援する',
@@ -284,8 +284,8 @@ export default {
   'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
     '翻訳できませんでした（{t}）。EPUB は翻訳なしです。',
   Sumário: '目次',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
-    'Aprendendo Palavras を開き、「ファイルを復習」を選んでこの EPUB を選択してください。',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.':
+    'Aprendendo Palavrasを開き、「読む」>「EPUB」の順に選択して、このファイルを選んでください。',
   'Kit de estudo (EPUB + MP3)': '学習キット（EPUB + MP3）',
   'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
     'EPUB をすぐにダウンロードし、続けて MP3 をダウンロードします。ファイル名はどちらも',
@@ -1468,8 +1468,8 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'タイトルと本文。技術文書や一般的なドキュメントに',
   Ler: '読む',
-  'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar':
-    'PDF、EPUB、字幕、テキスト：ファイルを開いて読み、学習',
+  'Escolha o formato e abra o arquivo para ler ou estudar':
+    '形式を選び、ファイルを開いて読んだり学習したりします',
   'Uma página do diário, com a data de hoje': '今日の日付入りの日記のページ',
   'Escreva o que quiser, do seu jeito': '好きなことを自分の書き方で',
   'Frases (citações)': 'フレーズ（引用）',

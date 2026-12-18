@@ -100,7 +100,7 @@ function ignoreText(node) {
   );
 }
 
-function translateSubtree(root, language) {
+export function translateSubtree(root, language = settings.get('idiomaInterface')) {
   if (!root) return;
   const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (text.nextNode()) {

@@ -33,6 +33,7 @@ test('Diário pelo cartão: a data de hoje, a prévia, o Caderno novo e o JSON b
   await open(page);
   await page.locator('[data-content-card="diario"]').click();
   await expect(page).toHaveURL(/#\/conteudo\/diario$/);
+  await expect(page).toHaveTitle('Novo conteúdo · Aprendendo Palavras');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Novo conteúdo · Diário');
   const today = await browserToday(page);
   await expect(page.getByLabel('Data')).toHaveValue(today);
@@ -177,6 +178,7 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   await expect(page.getByRole('button', { name: /Abrir conteúdo salvo/ })).toBeVisible();
   await uploadFile(page, '#savedContentFile', epub);
   await expect(page).toHaveURL(/#\/conteudo\/diario$/);
+  await expect(page).toHaveTitle('Conteúdo salvo · Aprendendo Palavras');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Conteúdo salvo · Diário');
   await expect(page.getByLabel('Título')).toHaveValue('Dia de praia');
   await expect(page.getByLabel('Data')).toHaveValue(today);
@@ -222,9 +224,13 @@ test('editar um Diário do Caderno no editor geral e o "Novo conteúdo" pela esc
   await card.locator('[data-notebook-lessons] summary').click();
   await card.getByRole('button', { name: 'Editar · Conteúdo 1' }).click();
   await expect(page).toHaveURL(/#\/conteudo\/diario$/);
+  await expect(page).toHaveTitle('Editar conteúdo · Aprendendo Palavras');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Editar conteúdo · Conteúdo 1 · Meu diário'
   );
+  await page.selectOption('#uiLanguage', 'en-US');
+  await expect(page).toHaveTitle('Edit entry · Aprendendo Palavras');
+  await page.selectOption('#uiLanguage', 'pt-BR');
   await expect(page.getByLabel('Título')).toHaveValue('Primeiro dia');
   await checkAccessibility(page, 'Editor geral (editar conteúdo do Caderno)');
   await page.getByLabel('Texto', { exact: true }).fill('Comecei o curso de cerâmica.');
@@ -245,6 +251,7 @@ test('editar um Diário do Caderno no editor geral e o "Novo conteúdo" pela esc
   await expect(dialog.getByRole('radio', { name: /Diário/ })).toBeChecked();
   await checkAccessibility(page, 'Novo conteúdo (escolha do tipo)');
   await dialog.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page).toHaveTitle('Novo conteúdo · Aprendendo Palavras');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Novo conteúdo · Diário');
   await page.getByLabel('Texto', { exact: true }).fill('Segundo dia.');
   await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();

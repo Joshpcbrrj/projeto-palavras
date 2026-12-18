@@ -50,12 +50,13 @@ describe('PDF do conteúdo avulso', () => {
     expect(back).toEqual(pkg);
   });
 
-  test('um material de Idiomas sai como sempre (checklist e "Revisar arquivo")', async () => {
+  test('um material de Idiomas mantém o checklist e orienta a escolher Ler e PDF', async () => {
     const pkg = createPackage({ tipo: 'palavras', idioma: 'en-US', itens: ['ticket'] });
     const pdf = await pdfjsLib.getDocument({ data: pdfBytes(pkg), verbosity: 0 }).promise;
     const text = await extractPdfText(pdf);
     expect(text).toContain('Checklist da revisão');
-    expect(text).toContain('Revisar arquivo');
+    expect(text).toContain('"Ler" > "PDF"');
+    expect(text).not.toContain('Revisar arquivo');
     expect(text).not.toContain('Abrir conteúdo salvo');
   });
 });

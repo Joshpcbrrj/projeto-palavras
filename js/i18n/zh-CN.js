@@ -238,8 +238,8 @@ export default {
   'Os números seguem a mesma ordem da lista original.': '编号顺序与原列表相同。',
   'Checklist da revisão — marque durante o estudo': '复习清单 — 学习时勾选',
   'As marcações manuais não atualizam os metadados do arquivo.': '手动勾选不会更新文件元数据。',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
-    '打开 Aprendendo Palavras，选择“复习文件”，然后选择此 PDF。',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "PDF" e selecione este arquivo.':
+    '打开 Aprendendo Palavras，选择“阅读”>“PDF”，然后选择此文件。',
 
   // Bloco "Apoie o projeto", no fim de todas as telas.
   'Apoie o projeto': '支持本项目',
@@ -272,8 +272,8 @@ export default {
   'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
     '无法翻译（{t}）。EPUB 未包含翻译。',
   Sumário: '目录',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
-    '打开 Aprendendo Palavras，选择“复习文件”，然后选择此 EPUB。',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.':
+    '打开 Aprendendo Palavras，选择“阅读”>“EPUB”，然后选择此文件。',
   'Kit de estudo (EPUB + MP3)': '学习包（EPUB + MP3）',
   'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
     '立即下载 EPUB，然后下载 MP3，两个文件的名称都是',
@@ -1391,8 +1391,7 @@ export default {
   'Texto, frases e palavras, com áudio e flashcards': '文本、句子和单词，配有音频和闪卡',
   'Título e texto, para documentação técnica ou geral': '标题和正文，用于技术或一般文档',
   Ler: '阅读',
-  'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar':
-    'PDF、EPUB、字幕或文本：打开文件阅读和学习',
+  'Escolha o formato e abra o arquivo para ler ou estudar': '选择格式并打开文件进行阅读或学习',
   'Uma página do diário, com a data de hoje': '一页日记，带今天的日期',
   'Escreva o que quiser, do seu jeito': '随心书写，按你的方式',
   'Frases (citações)': '句子（引语）',

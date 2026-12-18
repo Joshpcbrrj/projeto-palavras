@@ -280,7 +280,7 @@ describe('mesmo conteúdo visível do PDF', () => {
       '☐ Preciso revisar novamente',
     ]);
     expect(doc.querySelector('.dica p').textContent).toBe(
-      'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.'
+      'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.'
     );
   });
 

@@ -253,8 +253,8 @@ export default {
   'Checklist da revisão — marque durante o estudo': 'Review checklist — check off while studying',
   'As marcações manuais não atualizam os metadados do arquivo.':
     'Manual checkmarks do not update the file metadata.',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.':
-    'Open Aprendendo Palavras, choose "Review file", and select this PDF.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "PDF" e selecione este arquivo.':
+    'Open Aprendendo Palavras, choose "Read" > "PDF", and select this file.',
 
   // Bloco "Apoie o projeto", no fim de todas as telas.
   'Apoie o projeto': 'Support the project',
@@ -288,8 +288,8 @@ export default {
   'Não foi possível traduzir ({t}). O EPUB saiu sem a tradução.':
     'Could not translate ({t}). The EPUB was created without a translation.',
   Sumário: 'Contents',
-  'Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.':
-    'Open Aprendendo Palavras, choose "Review file", and select this EPUB.',
+  'Abra o Aprendendo Palavras, escolha "Ler" > "EPUB" e selecione este arquivo.':
+    'Open Aprendendo Palavras, choose "Read" > "EPUB", and select this file.',
   'Kit de estudo (EPUB + MP3)': 'Study kit (EPUB + MP3)',
   'Baixa o EPUB na hora e, em seguida, o MP3 — os dois com o nome':
     'Downloads the EPUB right away, then the MP3 — both named',
@@ -1469,8 +1469,8 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Title and text, for technical or general documentation',
   Ler: 'Read',
-  'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar':
-    'PDF, EPUB, subtitles or text: open the file to read and study',
+  'Escolha o formato e abra o arquivo para ler ou estudar':
+    'Choose the format and open the file to read or study',
   'Uma página do diário, com a data de hoje': "A journal page, with today's date",
   'Escreva o que quiser, do seu jeito': 'Write whatever you want, your way',
   'Frases (citações)': 'Sentences (quotes)',

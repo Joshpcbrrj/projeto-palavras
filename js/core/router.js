@@ -34,7 +34,7 @@ export function createRouter({ root, routes, onNavigate = () => {} }) {
     root.scrollIntoView?.({ block: 'start' });
     window.scrollTo?.({ top: 0 });
     currentScreen.build(root);
-    onNavigate(route);
+    onNavigate(route, params);
     routeChanging = null;
   }
 

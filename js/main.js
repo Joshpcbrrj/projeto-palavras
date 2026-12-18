@@ -29,12 +29,11 @@ function start() {
   if (version) version.textContent = `v${APP.versao}`;
 
   const root = document.getElementById('app');
-  let currentRoute = '';
-  const updateTitle = (route) => {
-    const name = route ? routeTitle(route) : APP.nome;
-    document.title = route ? `${translate(name)} · ${APP.nome}` : APP.nome;
+  let titleKey = '';
+  const updateTitle = () => {
+    document.title = titleKey ? `${translate(titleKey)} · ${APP.nome}` : APP.nome;
   };
-  document.addEventListener('idioma-interface-alterado', () => updateTitle(currentRoute));
+  document.addEventListener('idioma-interface-alterado', updateTitle);
   const router = createRouter({
     root,
     routes: {
@@ -55,9 +54,9 @@ function start() {
         ])
       ),
     },
-    onNavigate: (route) => {
-      currentRoute = route;
-      updateTitle(route);
+    onNavigate: (route, params) => {
+      titleKey = route && routeTitle(route, params);
+      updateTitle();
       document.querySelectorAll('.nav-mobile [data-route]').forEach((link) => {
         const active = link.dataset.route === route;
         if (active) link.setAttribute('aria-current', 'page');
@@ -79,8 +78,11 @@ function start() {
   registerServiceWorker();
 }
 
-function routeTitle(route) {
-  if (route.startsWith(`${ROUTES.CONTENT}/`)) return 'Novo conteúdo';
+function routeTitle(route, params = {}) {
+  if (route.startsWith(`${ROUTES.CONTENT}/`)) {
+    if (params.edicao) return 'Editar conteúdo';
+    return params.conteudo ? 'Conteúdo salvo' : 'Novo conteúdo';
+  }
   return {
     [ROUTES.WORDS]: 'Estudar palavras',
     [ROUTES.SENTENCES]: 'Estudar frases',

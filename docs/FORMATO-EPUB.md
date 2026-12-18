@@ -1,5 +1,7 @@
 # Formato do EPUB exportado
 
+Na orientação final dos materiais de Idiomas, **Ler** abre a escolha do formato. Selecione **EPUB** e o arquivo para estudar. Para os demais tipos avulsos, **Abrir conteúdo salvo** leva ao editor. Os dois formatos usam `reopenTip` de `js/study/content-file.js`.
+
 O app exporta materiais dos modos Texto, Frases e Palavras em **EPUB 3**. O EPUB tem a mesma finalidade do PDF: serve para ler e estudar fora do app e pode ser **reaberto** depois para retomar o estudo e a revisão. O arquivo é gerado e lido inteiramente no navegador: nenhum texto é enviado a serviços externos.
 
 ## Onde aparece
