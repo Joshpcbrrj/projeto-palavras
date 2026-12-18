@@ -127,8 +127,10 @@ export function bindExport(screen, { seen, understood, review }) {
       understood,
       review,
     });
+  const session = screen.sessao;
+  const button = $('#btnExport', r);
   const onGeneratePdf = (result) => {
-    if (!result) return;
+    if (!result || screen.sessao !== session || !r.contains(button)) return;
     screen.material = result.pacote;
     screen.titulo = result.pacote.titulo;
     screen.setPendingChanges(result.pacote.itens.length < screen.availableItems.length);
@@ -176,7 +178,7 @@ export function bindExport(screen, { seen, understood, review }) {
   $('#btnExportEpub', r).addEventListener('click', async (e) => {
     onGeneratePdf(await exportEpubFromButton(e.currentTarget, exportData(), { known: known() }));
   });
-  $('#btnExport', r).addEventListener('click', async (e) => {
+  button.addEventListener('click', async (e) => {
     onGeneratePdf(await exportPdfFromButton(e.currentTarget, exportData(), { known: known() }));
   });
 }

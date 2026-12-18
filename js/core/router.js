@@ -14,7 +14,6 @@ export function createRouter({ root, routes, onNavigate = () => {} }) {
   let currentRoute = null;
   let routeChanging = null;
   let pendingParams = null;
-  let ignoreNext = false;
   let internalNavigation = false;
   let confirmingLeave = false;
 
@@ -40,10 +39,6 @@ export function createRouter({ root, routes, onNavigate = () => {} }) {
   }
 
   window.addEventListener('hashchange', async () => {
-    if (ignoreNext) {
-      ignoreNext = false;
-      return;
-    }
     // Ignora eventos repetidos para a rota já exibida ou que já está sendo aberta.
     const route = readRoute();
     if (route === currentRoute || route === routeChanging) return;
@@ -59,9 +54,8 @@ export function createRouter({ root, routes, onNavigate = () => {} }) {
         confirmingLeave = false;
       }
       if (!can) {
-        // Volta o endereço para a tela atual, sem trocar de tela.
-        ignoreNext = true;
-        location.hash = `#/${currentRoute}`;
+        // A guarda de currentRoute já ignora a restauração, sem consumir outro destino.
+        if (readRoute() !== currentRoute) location.hash = `#/${currentRoute}`;
         return;
       }
     }

@@ -39,6 +39,7 @@ export function createPdfViewer(
   let pdf = null;
   let task = null;
   let turn = 0;
+  let loadTurn = 0;
 
   const stopTask = () => {
     task?.cancel();
@@ -48,13 +49,21 @@ export function createPdfViewer(
   return {
     /** Abre os bytes de um PDF (uma cópia: o pdf.js transfere o buffer para o worker). */
     async load(bytes) {
-      lib ??= await loadPdfJs();
+      const mine = ++loadTurn;
+      const library = lib ?? (await loadPdfJs());
+      if (mine !== loadTurn) return 0;
+      lib = library;
       const next = await lib.getDocument({ data: bytes.slice(), ...PDF_VIEWER_OPTIONS }).promise;
+      if (mine !== loadTurn) {
+        await next.destroy();
+        return 0;
+      }
       turn++;
       stopTask();
-      await pdf?.destroy();
+      const previous = pdf;
       pdf = next;
-      return pdf.numPages;
+      await previous?.destroy();
+      return next.numPages;
     },
 
     get pageCount() {
@@ -95,10 +104,12 @@ export function createPdfViewer(
 
     /** Fecha o documento aberto. */
     async destroy() {
+      loadTurn++;
       turn++;
       stopTask();
-      await pdf?.destroy();
+      const previous = pdf;
       pdf = null;
+      await previous?.destroy();
     },
   };
 }
