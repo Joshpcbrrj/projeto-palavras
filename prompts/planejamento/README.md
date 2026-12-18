@@ -1,5 +1,7 @@
 # Planejamento da nova visão (SkillHNotes)
 
+**Marcos da Decisão 94.** Retomar o ciclo após a parte 2b mesclada, depois da [estabilização](../estabilizacao/README.md). Após 6 revisar navegação e acessibilidade. Após 9 preparar o contrato Markdown do 10. Após 10 encaminhar obrigatoriamente a comparação por linhas antes do 11. Após 13 seguir para 13a. Após 13a revisar viabilidade, licenças e contratos antes de 13b. Após 13c preparar o Bloco C, inclusive 19–21 e 24. Usar a [matriz individual](contexto/auditoria-tecnica-2026-12-18.md) na reescrita de cada bloco. Conferir mapas e achados em 29, contratos em 31 e pendências antes do lançamento. Atualizar o diário e conferir os resumos do Notion após os merges.
+
 O [roteiro de auditoria](auditoria/README.md) é independente da fila. Conferir o [contrato e o quadro de decisões](../README.md) antes de cada parte. Conforme a Decisão 79, a sequência é E13 2/2 → merge → 05 → Prompt 1 → merge → 05 → Prompt 2 → merge → 05 → Prompt 4.
 
 Rodada de planejamento que vem **antes do Prompt 14 (feito)**. Ela leva a visão do Notion (cadernos com modalidades, editor, imagens, música, identidade visual) para dentro do projeto sem quebrar o que já funciona e sem reescrever a fila inteira de uma vez.

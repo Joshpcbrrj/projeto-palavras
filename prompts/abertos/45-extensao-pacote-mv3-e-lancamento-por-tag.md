@@ -1,5 +1,7 @@
 # PROMPT 45 — Extensão (1/4): pacote MV3 para Chrome, Edge e Firefox com o app completo e lançamento por tag
 
+**Critério da revisão de qualidade (Decisão 94)** — Validar instalações separadas por navegador e limitar permissões às ações entregues.
+
 - [ ] Feito
 
 ```txt

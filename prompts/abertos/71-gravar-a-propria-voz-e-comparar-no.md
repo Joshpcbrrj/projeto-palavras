@@ -1,5 +1,7 @@
 # PROMPT 71 — Gravar a própria voz e comparar no shadowing
 
+**Critério da revisão de qualidade (Decisão 94)** — Testar recusa de microfone, encerramento das faixas e descarte da gravação ao sair.
+
 - [ ] Feito
 
 ```txt

@@ -1,5 +1,7 @@
 # PROMPT 13c — Mapa mental: documento com texto em Markdown e mapas mentais, no fluxo do AFFiNE
 
+**Critério da revisão de qualidade (Decisão 94)** — Reutilizar estrutura de nós quando adequada. Fixar leitura por teclado, ordem textual e encerramento do Bloco B.
+
 - [ ] Feito
 
 > **Ajuste de 18/12/2026 (Decisão 85h):** o mapa pode ser dimensionado como no draw.io, com as funções acessíveis como no Miro. As funções do Miro entram pelo estudo REA da Decisão 85(g), feito no início do 13b (a matriz de funções serve aos dois prompts; o Miro é serviço proprietário: só referência de funções, sem copiar código nem visual). Ao abrir um mapa mental, a visualização é como a do Miro: aumentar e diminuir a tela com facilidade (teclado, roda do mouse, pinça e "ajustar à tela") e fazer slides das partes do mapa, quando a pessoa quiser (escolher partes, ordená-las e apresentar uma por vez). Levar ao quadro de decisões se os slides cabem nesta etapa ou viram uma parte própria.
@@ -18,7 +20,7 @@ Tarefa: deixar a pessoa escrever um documento que mistura texto e mapas mentais,
 ## 1. Pré-condições e divisão
 - Prompts 3, 7, 10, 11, 13a e 13b mesclados.
 - Demo do documento com texto e um mapa no meio (prompts/planejamento/saidas/telas/), no tema escuro e no celular, aprovada antes do código, mostrando a edição do mapa, a árvore acessível (3.3) e o cartão novo na tela inicial.
-- Propor a divisão se passar de um PR revisável (por exemplo: 1/2 o bloco de mapa e o documento; 2/2 o Caderno, o PDF, o EPUB, a recuperação, o .mm e o cartão).
+- Três partes com PRs próprios. 1. Viabilidade, licenças e contratos com exemplos de ida e volta. Respeitar as paradas antes de avançar. 2. Editor acessível com desfazer e refazer em memória, sem expor fluxo incompleto. 3. Integração completa com cartão, avulso, Caderno, formatos, recuperação e testes de ponta a ponta. Ciclo 05 só após a última parte.
 
 ## 2. Levantamento antes de editar
 - O modelo de blocos do Prompt 11 e o "/" do Prompt 10: como um bloco novo entra no documento.

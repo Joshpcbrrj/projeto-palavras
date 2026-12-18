@@ -156,3 +156,7 @@ Um EPUB é um ZIP com regras fixas. A biblioteca escolhida só precisa compactar
 - A aparência final depende do leitor; o layout se adapta à tela, enquanto o PDF tem página fixa.
 - EPUBs com DRM não podem ser abertos. EPUBs só com imagens não têm texto para estudar.
 - A edição do EPUB em outro programa pode remover o `ap:pacote`; nesse caso ele é lido como texto de outra fonte.
+
+## Planejamento de verificação
+
+Na [Estabilização 12](../prompts/estabilizacao/abertos/12-funcionalidades.md), ligar este contrato às funcionalidades e aos testes de preservação. Distinguir dados serializados, representação visível, recuperação e perdas aceitas. Registrar campos inaplicáveis ao formato. Este planejamento mantém a versão e os marcadores atuais.

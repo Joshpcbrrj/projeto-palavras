@@ -1,5 +1,7 @@
 # PROMPT 46 — Extensão (2/4): janela rápida, painel lateral e "Estudar a seleção"
 
+**Critério da revisão de qualidade (Decisão 94)** — Preservar texto ao fechar janela rápida. Especificar a expectativa de perda em memória e saída.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 81 (17/12/2026):** A seleção pode abrir também um conteúdo novo no editor geral (avulso, com "Adicionar ao caderno", [Prompt 3](03-fluxo-por-conteudo-etapa-base.md)), além do estudo de idiomas. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).

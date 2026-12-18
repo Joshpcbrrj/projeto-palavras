@@ -1,5 +1,7 @@
 # PROMPT 57 — Glossário do Caderno (2/2): PDF, EPUB e TSV
 
+**Critério da revisão de qualidade (Decisão 94)** — Validar ordenação idêntica nas saídas e tratamento de tabulações e quebras no TSV.
+
 - [ ] Feito
 
 ```txt

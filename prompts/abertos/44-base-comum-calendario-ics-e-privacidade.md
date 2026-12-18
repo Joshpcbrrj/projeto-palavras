@@ -1,5 +1,7 @@
 # PROMPT 44 — Base comum (2/2): lembretes por calendário (.ics) e página de privacidade
 
+**Critério da revisão de qualidade (Decisão 94)** — Reusar datas do 4 e testar fusos, duplicatas e cancelamento de eventos.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O `.ics` é, com a extensão (Prompt 47), o único jeito de avisar com o app fechado (Decisão 61a). Só entram as lições marcadas como "Estudar esta lição" (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.

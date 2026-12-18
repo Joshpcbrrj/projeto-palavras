@@ -1,5 +1,7 @@
 # PROMPT 31 — Contrato dos formatos: JSON Schema e arquivos de referência congelados
 
+**Critério da revisão de qualidade (Decisão 94)** — Congelar amostras v1 antes do 32 e validar o conversor com casos mínimos, completos e limites.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 81 (17/12/2026):** Os schemas e os arquivos de referência incluem: o conteúdo avulso de todos os tipos no pacote v3, com os campos opcionais (o tipo, os campos, a Nota e o corpo, Decisão 81a); a Nota da lição (81d); os tipos Documentação, Diário e Conteúdo livre, o campo de data e o modo `markdown` do corpo (81e e 81f); as etiquetas de funcionalidade e a posição da tradução (81g e 81h); e os campos próprios (Prompt 12). Nas fixtures de recuperação, PDFs e EPUBs com "LIÇÃO N" e com "CONTEÚDO N" (81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).

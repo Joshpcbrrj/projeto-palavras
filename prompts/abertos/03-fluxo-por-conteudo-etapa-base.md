@@ -1,8 +1,24 @@
 # PROMPT 3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"
 
+**Critério da revisão de qualidade (Decisão 94)** — Após a Estabilização 14, executar somente a parte 2b (item 3.6 e requisitos da Nota). As partes 1a–1c e 2a são histórico e base de regressão. Confirmar nome, limite e recuperação ou perda declarada antes do código. Testar Nota vazia, no limite, acima dele e sem marcador. Avaliar blocos comuns da Estabilização 07. Só marcar Feito após 2b e então pedir o ciclo 05.
+
 - [ ] Feito
 
 > **Andamento (18/12/2026):** partes 1a (PR #112, 3.43.0) e 1b (PR #113, 3.44.0) mescladas; parte 1c (3.45.0: edição no editor geral, "Nova lição" pela escolha do tipo e ícones de 32 px) (PR #114) mesclada, com as respostas na Decisão 85. Parte 2/2 dividida em duas (resposta do dono em 18/12/2026): 2a (3.46.0: "Lição" → "Conteúdo" na interface, no PDF, no EPUB e na recuperação, com "Entry" em inglês, "Запись" em russo e o corpo "Texto") feita; falta a 2b (a Nota de cada conteúdo).
+
+## Parte 2b — único escopo aberto
+
+Conferir o encerramento da [rodada](../estabilizacao/README.md), as Decisões 81d, 85, 87, 91 e 95 e as regras comuns. Preservar as paradas, as condições da demo do livro e os testes pertinentes do roteiro original.
+
+- **Decidido:** um campo opcional do conteúdo (Caderno v1) e do conteúdo avulso para a Nota, editado em Markdown no editor do conteúdo (o Markdown simples das notas gerais, da E02; o Prompt 10 amplia).
+- **Decidido:** no livro (app, PDF e EPUB), a Nota vem ao final do conteúdo, sob o título "Nota", no corpo normal do texto, com a formatação do Markdown, sem caixa nem cor de destaque. Sem Nota, nada aparece.
+- **Decidido:** as notas gerais do Caderno (Decisão 65) continuam, separadas da Nota. O conteúdo Destaque (Prompts 8 e 9) usa este mesmo campo.
+- **Antes do código (parada obrigatória):** o nome do campo, diferente do `nota` dos itens do pacote (por exemplo, `notaConteudo`), o limite de tamanho e a recuperação da Nota (ou a perda em `LOSSES`).
+
+Exercitar criação, edição, retirada, rascunho, exportação lenta e reabertura no Caderno v1 e no avulso v3. Verificar Markdown, oito idiomas, acessibilidade e paridade entre tela, PDF e EPUB. Manter os testes de recuperação dos dois rótulos. Atualizar contratos, documentação individual, versão, CHANGELOG e relatório. Executar as verificações do projeto, inclusive WebKit e EPUBCheck.
+
+<details>
+<summary>Roteiro original e histórico das partes já mescladas</summary>
 
 > **Ajuste de 18/12/2026 (Decisão 84d):** a parte 1c (3.45.0) também reduz os ícones dos cartões de "Criar conteúdo" (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e "Mais tipos") de 44 para 32 px (`.content-card__icon`, em css/screens/home.css, com o tamanho da fonte do ícone acompanhando), abrindo espaço para os cartões Diagrama XML e Mapa mental dos Prompts 13b e 13c. Antes do código, gerar a demo da tela inicial (prompts/planejamento/saidas/telas/), no tema escuro e no celular, e parar para a aprovação (Decisão 74). Atualizar a referência de tests/stylesheets.test.js.
 
@@ -57,11 +73,7 @@ Tarefa: Trocar o "lição dentro de um Caderno" por "conteúdo que nasce avulso 
 - **Decidido:** a interface passa a chamar de "Marcador" o arquivo do progresso salvo, em todas as telas, avisos e diálogos, nos 8 idiomas, com a palavra de "marcador de livro" de cada língua ("Bookmark", "Marcapáginas", "Marque-page", "Segnalibro", "しおり", "书签", "Закладка"). A primeira vez que o nome aparece em cada tela, a ajuda explica que o Marcador é o arquivo `.json` do progresso. O formato do progresso e a extensão não mudam; o JSON do Caderno continua com o nome de hoje.
 - **Parar e perguntar:** a tabela das trocas (antes → depois, nos 8 idiomas), se o nome do arquivo baixado muda (`marcador_…json`) e qualquer texto em que fique ambíguo se o arquivo é do Caderno ou do progresso.
 
-### 3.6 A Nota de cada conteúdo (2/2; Decisão 81d)
-- **Decidido:** um campo opcional da lição (Caderno v1) e do conteúdo avulso para a Nota, editado em Markdown no editor do conteúdo (o Markdown simples das notas gerais, da E02; o Prompt 10 amplia).
-- **Decidido:** no livro (app, PDF e EPUB), a Nota vem ao final do conteúdo, sob o título "Nota", no corpo normal do texto, com a formatação do Markdown, sem caixa nem cor de destaque. Sem Nota, nada aparece.
-- **Decidido:** as notas gerais do Caderno (Decisão 65) continuam, separadas da Nota. O conteúdo Destaque (Prompts 8 e 9) usa este mesmo campo.
-- **Antes do código (parada obrigatória):** o nome do campo, diferente do `nota` dos itens do pacote (por exemplo, `notaConteudo`), o limite de tamanho e a recuperação da Nota (ou a perda em `LOSSES`).
+### 3.6 A Nota — ver contrato vigente acima.
 
 ### 3.7 "Lição" → "Conteúdo" (2/2; Decisões 80a e 81c)
 - **Decidido:** a interface nos 8 idiomas, o PDF, o EPUB e o calendário passam a dizer "Conteúdo" e "conteúdos". No livro: "CONTEÚDO N" na etiqueta, "Conteúdo N" no sumário, nos avisos e nos rótulos dos links, e as linhas "Título: …" e "Tipo: …". Os nomes internos (`lesson`, `appendLesson`) e os termos da revisão ("Entendi", "Revisar", "Lembrei", "Preciso rever") não mudam.
@@ -99,8 +111,10 @@ As duas partes mexem no Caderno, no PDF e no EPUB: rodar o `npm run epubcheck`. 
 ## Git
 - Branches: `feat/fluxo-por-conteudo-base` (1/2) e `feat/fluxo-por-conteudo-nota` (2/2).
 - Commits: `feat: create content from the home screen and save it standalone` (1/2) e `feat: content note and the content label in the book` (2/2).
-- **Junto com a 1/2 (combinado com o dono em 17/12/2026):** a revisão do prompts/abertos/10-editor-markdown-completo.md (o editor com "/", como no Notion, e as ajudas na digitação, itens 4.1 a 4.3) foi feita depois do merge do Prompt 2a e ficou sem commit na `main` local. Ao criar a branch da 1/2, conferir com `git status` que ela veio junto e incluí-la num commit próprio (`docs: detail the slash commands of the markdown editor`), com a entrada de "Não lançado" do CHANGELOG levada para a versão da 1/2. Se a revisão não estiver no `git status`, avisar o dono antes de seguir.
+- Histórico da 1/2 — a instrução de incluir a revisão do Prompt 10 no commit daquela parte está encerrada (ver arquivo na revisão 9e70303, linha 102).
 
 ## Relatório final (além do padrão)
 A tabela do item 4, os campos novos do pacote e do Caderno, a tabela do Marcador, a Nota no livro, os rótulos novos e antigos da recuperação e o que muda para o Prompt 4 (o calendário em "Continuar"), o Prompt 5 (o destino do cartão Ler e o "novo conteúdo" com o trecho), o Prompt 7 (etiquetas e "Editar caderno"), o Prompt 10 (o modo `markdown` do corpo e da Nota), o Prompt 32 (os campos no formato final) e o Prompt 33 (tirar a leitura do rótulo "Lição").
 ```
+
+</details>

@@ -1,5 +1,7 @@
 # PROMPT 37 — Guia de uso (1/2): conteúdo-fonte e geração do PDF e do EPUB
 
+**Critério da revisão de qualidade (Decisão 94)** — Validar instruções do manual executando os passos contra a interface publicada. Incluir checagem das duas saídas.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 74 (e) (12/12/2026):** O guia é o manual do app, um tutorial com imagens, aberto por três opções sempre visíveis no topo da tela inicial: "Ver na tela", "PDF" e "EPUB". Escrever a fonte (docs/guide/source/) para ser lida também dentro do app, com o renderizador de Markdown do app (js/core/markdown.js) e as imagens em caminhos relativos, sem nada que só funcione no PDF ou no EPUB. As capturas mostram a tela inicial da E13 e as subtelas do Prompt 6.

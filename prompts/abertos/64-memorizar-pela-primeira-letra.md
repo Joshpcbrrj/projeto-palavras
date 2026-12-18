@@ -1,5 +1,7 @@
 # PROMPT 64 — Memorizar pela primeira letra
 
+**Critério da revisão de qualidade (Decisão 94)** — Respeitar grafemas e escrita sem separação por espaços. Conferir versões com pontuação.
+
 - [ ] Feito
 
 ```txt

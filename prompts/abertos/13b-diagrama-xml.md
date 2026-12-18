@@ -1,5 +1,7 @@
 # PROMPT 13b — Diagrama XML: editor de diagramas no estilo do draw.io, simples e acessível
 
+**Critério da revisão de qualidade (Decisão 94)** — Separar viabilidade, contrato e edição. Validar diagrama simples, descrição acessível e ida e volta XML.
+
 - [ ] Feito
 
 > **Ajuste de 18/12/2026 (Decisão 85g):** as funções do editor de diagramas devem parecer com as do draw.io e com as d[Visual Paradigm](https://www.visual-paradigm.com/) (software proprietário: só referência de funções, sem copiar código, formas, ícones nem o visual). No levantamento (item 2), listar as funções dos dois que cabem nesta etapa e levar ao quadro de decisões as que mudarem o escopo; continua valendo "mais simples e mais acessível" e nada sai do navegador. Para levantar as funções do Visual Paradigm, o 13b começa por um estudo com a skill REA ("Reverse Engineer Anything"; candidatas: [smartworldarafath/REA_Skill](https://github.com/smartworldarafath/REA_Skill), [morluto/rea](https://github.com/morluto/rea/tree/main/.agents/skills) e o [guia](https://www.getclaudeskills.com/blog/reverse-engineer-anything-guide)); a instalação fica para o 13b, depois de ler a skill escolhida. As funções do Visual Paradigm são unidas às do draw.io numa lista só, que é a referência do editor. Cuidados: conferir antes a licença de uso do Visual Paradigm (software proprietário costuma proibir descompilar e fazer engenharia reversa); estudar pelo uso do programa e pela documentação pública, em sala limpa: o estudo produz só a lista de funções, e o código do app parte dessa lista, nunca do código, das formas ou do visual dele (o projeto é MIT).
@@ -19,7 +21,7 @@ Tarefa: deixar a pessoa desenhar, guardar e reabrir diagramas no app, com o tecl
 - Prompts 3 (as três partes e a 2/2), 7, 10 e 13a mesclados.
 - Demo do editor de diagramas (prompts/planejamento/saidas/telas/), no tema escuro e no celular, aprovada antes do código, mostrando a barra, a lista acessível (3.3) e o cartão novo na tela inicial.
 - Prova de conceito do maxGraph antes do plano: carrega por <script type="module"> do CDN com versão fixa, sem etapa de build; tamanho medido (comprimido); funciona no Chromium, no Firefox e no WebKit; licença conferida. Se não carregar sem build ou passar de um tamanho razoável, parar e perguntar.
-- Propor a divisão se passar de um PR revisável (por exemplo: 1/2 o tipo, o modo do corpo, o editor e o avulso; 2/2 o Caderno, o PDF, o EPUB, a recuperação e o cartão).
+- Três partes com PRs próprios. 1. Viabilidade, licenças e contratos com exemplos de ida e volta. Respeitar as paradas antes de avançar. 2. Editor acessível com desfazer e refazer em memória, sem expor fluxo incompleto. 3. Integração completa com cartão, avulso, Caderno, formatos, recuperação e testes de ponta a ponta. Ciclo 05 só após a última parte.
 
 ## 2. Levantamento antes de editar
 - Estudo REA do Visual Paradigm (Decisão 85g): conferir a licença de uso, ler e instalar a skill REA escolhida, levantar as funções em sala limpa e uni-las às do draw.io numa lista de funções, apresentada no quadro de decisões antes do plano. Estratégia confirmada na Decisão 85(g): só as instruções da skill do morluto/rea, uso dos programas e documentação pública numa conta de teste, sem descompilar, e uma matriz de funções em texto que serve ao 13b e ao 13c (com o Miro, Decisão 85h).

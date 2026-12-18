@@ -1,5 +1,7 @@
 # PROMPT 68 — Adiar lições e modo férias
 
+**Critério da revisão de qualidade (Decisão 94)** — Testar retorno de férias, data local, conteúdo sem revisão e compatibilidade com modos anteriores.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Prever a regra do modo de intervalo fixo e do modo "nenhum" (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.

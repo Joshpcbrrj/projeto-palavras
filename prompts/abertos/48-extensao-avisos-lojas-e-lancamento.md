@@ -1,5 +1,7 @@
 # PROMPT 48 — Extensão (4/4): avisos, lojas e lançamento
 
+**Critério da revisão de qualidade (Decisão 94)** — Separar aceite das lojas da implementação e conferir texto de privacidade em cada uma.
+
 - [ ] Feito
 
 ```txt

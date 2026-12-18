@@ -1,5 +1,7 @@
 # PROMPT 56 — Glossário do Caderno (1/2): função pura e tela
 
+**Critério da revisão de qualidade (Decisão 94)** — Testar normalização linguística e manter forma visual original. Não depender de rede.
+
 - [ ] Feito
 
 ```txt

@@ -1,5 +1,7 @@
 # PROMPT 34 — Documentação técnica (1/2): estrutura, inglês e migração de docs/
 
+**Critério da revisão de qualidade (Decisão 94)** — Declarar fonte canônica em inglês e testar links após movimentação dos documentos. Preservar índice, páginas individuais de funcionalidades, matrizes e verificações da Estabilização 12–13.
+
 - [ ] Feito
 
 ```txt

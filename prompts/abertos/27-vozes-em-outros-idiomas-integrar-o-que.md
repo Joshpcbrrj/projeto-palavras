@@ -1,5 +1,7 @@
 # PROMPT 27 — Vozes em outros idiomas: integrar o que foi aprovado ou encerrar
 
+**Critério da revisão de qualidade (Decisão 94)** — Condicionar a integração ao resultado do 26. Garantir retorno às vozes disponíveis.
+
 - [ ] Feito
 
 ```txt

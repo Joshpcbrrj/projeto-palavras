@@ -1,5 +1,13 @@
 # Plano de evolução do SkillHNotes
 
+## Direção aprovada em 18/12/2026
+
+A [rodada de qualidade](prompts/estabilizacao/README.md) suspende a fila antes da Nota. As Decisões 86–95 prevalecem sobre propostas anteriores. 1a, 1b, 1c e 2a do Prompt 3 estão mescladas. Após 14 retomar 2b, ciclo 05 e calendário. O Bloco B segue até 13c.
+
+A [arquitetura de destino](docs/ARQUITETURA.md) separa regras de domínio, coordenação, apresentação e adaptadores. Primeiro proteger operações e destinos. Depois testar fronteiras, retirar contratos comuns do PDF e medir a recuperação do EPUB. A comparação por campo da 09 fornece a base para seleção por linhas após o Editor Markdown. O preparo por idioma da 10 preserva tradução síncrona e leitura de arquivos de outro idioma. A documentação por funcionalidade e as verificações fecham a rodada com a regressão em 14.
+
+Reavaliar a prova de blocos semânticos na Nota e no Markdown com exemplos de tela, PDF e EPUB. Nos ciclos, registrar o que efetivamente migrou e o que ainda depende da estrutura anterior.
+
 Plano vivo da nova visão (Decisão 48). Criado pelo planejamento 03 ([prompts/planejamento/03-arquitetura-e-principios.md](prompts/planejamento/03-arquitetura-e-principios.md)) em 10/12/2026. O planejamento 04 preencheu "Próximas etapas", e cada ciclo 05 atualiza este arquivo com o que se aprendeu. O raciocínio completo, o impacto do rebrand e os riscos estão em [prompts/planejamento/saidas/03-arquitetura.md](prompts/planejamento/saidas/03-arquitetura.md).
 
 Este plano não muda regra nenhuma: onde ele propõe algo que ainda não é decisão, está escrito "proposta". Valem o `CLAUDE.md` e o `DECISOES.md`.
@@ -253,6 +261,8 @@ Etapas prováveis depois das primeiras, sem prompt. Cada ciclo 05 decide o que v
 - Imagens e mídias dentro do Caderno (Decisões 49d e 61b).
 
 ## Próximas etapas
+
+Na fila vigente, [Estabilização 00–14](prompts/estabilizacao/README.md) antecede 3 (2b). O [complemento por linhas](prompts/estabilizacao/abertos/comparacao-por-linhas.md) entra entre o ciclo do 10 e o 11. A tabela abaixo registra as etapas do planejamento original.
 
 Escritas pelo planejamento 04 em 10/12/2026 (relatório em [prompts/planejamento/saidas/04-etapas.md](prompts/planejamento/saidas/04-etapas.md)). A posição na lista do [prompts/README.md](prompts/README.md) é a ordem. Cada ciclo 05 confere a próxima etapa antes de ela começar e pode ajustá-la.
 

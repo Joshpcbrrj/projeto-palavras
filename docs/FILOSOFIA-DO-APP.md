@@ -1,5 +1,7 @@
 # Filosofia do app
 
+**Escolha da voz (Decisão 89).** O app abre os arquivos localmente. A voz de melhor qualidade pode ser online, e o fornecedor pode receber o trecho falado. Quem estuda pode optar por uma voz local disponível ou continuar sem som. A [etapa de vozes](../prompts/estabilizacao/abertos/05-vozes.md) prevê explicar essa escolha antes da síntese online e respeitar a recusa durante a visita.
+
 As ideias do SkillHNotes, os personagens que inspiraram cada uma e as referências escondidas pelo app. A parte técnica fica no [README](../README.md) e nos outros arquivos de `docs/`. Este texto saiu do README pela Decisão 63, sem mudanças; as referências novas estão no fim, em rascunho.
 
 ## De onde vieram as ideias

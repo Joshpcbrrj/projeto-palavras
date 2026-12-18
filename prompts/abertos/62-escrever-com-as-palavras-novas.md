@@ -1,5 +1,7 @@
 # PROMPT 62 — Escrever com as palavras novas
 
+**Critério da revisão de qualidade (Decisão 94)** — Testar seleção vazia e preservar o texto criado pela pessoa ao mudar de exercício.
+
 - [ ] Feito
 
 ```txt

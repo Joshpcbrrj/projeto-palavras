@@ -1,5 +1,7 @@
 # PROMPT 25 — Textos sagrados com referências: Bíblia, Alcorão e outros livros
 
+**Critério da revisão de qualidade (Decisão 94)** — Tratar referências como dados do usuário. Validar tradições e sistemas de numeração diferentes.
+
 - [ ] Feito
 
 ```txt

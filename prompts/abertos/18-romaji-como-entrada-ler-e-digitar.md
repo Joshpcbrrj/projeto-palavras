@@ -1,5 +1,7 @@
 # PROMPT 18 — Rōmaji como entrada: ler com a voz japonesa e responder digitando
 
+**Critério da revisão de qualidade (Decisão 94)** — Verificar ambiguidade de entrada e troca de voz sem alterar o texto guardado.
+
 - [ ] Feito
 
 ```txt

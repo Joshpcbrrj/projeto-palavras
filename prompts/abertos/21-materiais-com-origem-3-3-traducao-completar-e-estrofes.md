@@ -1,5 +1,7 @@
 # PROMPT 21 — Materiais com origem (3/3): tradução embaixo de cada linha, completar o texto, estrofes e anotações
 
+**Critério da revisão de qualidade (Decisão 94)** — Evitar uma segunda regra para posição de tradução. Usar a escolha do 7.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Revisto depois da etapa E03 (Decisão 55f). A tradução embaixo de cada linha passa a aceitar mais de uma língua (Decisão 59). Valem sobre o texto abaixo até a revisão deste prompt.

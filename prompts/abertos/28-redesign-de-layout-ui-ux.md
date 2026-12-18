@@ -1,5 +1,7 @@
 # PROMPT 28 — Redesign de layout (UI/UX)
 
+**Critério da revisão de qualidade (Decisão 94)** — Exigir inventário dos caminhos antes e depois do redesign e verificar zoom, toque e teclado.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Ler antes `prompts/planejamento/contexto/04-identidade-visual.md`, ajustado no planejamento 03 aos vários tipos de Caderno (Decisão 61d), e o `PLANO-EVOLUCAO.md`. O redesign cobre também as telas dos tipos de Caderno, das notas e da escolha do modo de revisão (Decisões 53, 55 e 57). Valem sobre o texto abaixo até a revisão deste prompt.

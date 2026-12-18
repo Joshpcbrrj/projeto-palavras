@@ -1,5 +1,7 @@
 # PROMPT 5 — Visualizador de arquivos: abrir, ver e usar o trecho
 
+**Critério da revisão de qualidade (Decisão 94)** — Separar abertura e navegação das ações de aproveitar o arquivo. Testar cancelamento e troca rápida de arquivo.
+
 - [ ] Feito
 
 ```txt
@@ -14,7 +16,7 @@ Tarefa: Transformar "abrir um arquivo" em "ver o arquivo e escolher o que levar 
 
 ## 1. Pré-condições e divisão
 - Abrir a demo do visualizador e comparar com os visualizadores do Gerenciar. Se o plano mudar a demo, gerar uma nova e parar para a aprovação.
-- Duas partes, cada uma um PR com a própria versão: 1/2 a subtela, o módulo de partes e os formatos de texto (TXT, MD, SRT e VTT), com todos os destinos; 2/2 EPUB e PDF, com os visualizadores do Gerenciar. Se o plano mostrar outra divisão melhor, propor.
+- Parte 1 — abrir e navegar em TXT, MD, SRT, VTT, PDF e EPUB, com partes e seleção. Testar troca e saída sem integrar destinos novos. Parte 2 — usar o trecho, copiar, estudar e integrar ao editor e ao Caderno em todos os formatos. Cada parte tem PR e versão próprios.
 
 ## 2. Levantamento antes de editar
 - Prompts 32 e 33 (encerrados) (o que eles pediam, item a item) e a Fase P12 do PLANO-DE-MELHORIAS.md.
@@ -60,7 +62,7 @@ A subtela, as partes, os destinos, as sugestões, as mensagens de cópia e de re
 - Sugestão do destino: cifra, legenda, texto comum, com e sem Caderno aberto.
 - Destinos: estudo de idiomas com o título do trecho; conteúdo novo no editor, salvo avulso e adicionado a um Caderno aberto e a um novo; tipo não aceito pede o aviso e o "Tornar Misto"; campos preenchidos pelo arquivo; cópia aceita e recusada.
 - Arquivos do app abrindo direto, sem o visualizador; MD e EPUB sem executar HTML nem script; DRM e PDF sem texto recusados.
-- Ponta a ponta: abrir pelo cartão Ler um TXT com cifra, criar um conteúdo de Letra e adicioná-lo a um Caderno de Música aberto; abrir um SRT e estudar falas como Frases; (2/2) abrir um EPUB, escolher capítulos e criar um conteúdo de Trecho; abrir um PDF, selecionar livremente e copiar.
+- Ponta a ponta (2/2): abrir pelo cartão Ler um TXT com cifra, criar um conteúdo de Letra e adicioná-lo a um Caderno de Música aberto; abrir um SRT e estudar falas como Frases; (2/2) abrir um EPUB, escolher capítulos e criar um conteúdo de Trecho; abrir um PDF, selecionar livremente e copiar.
 
 ## 7. Critérios de aceitação
 - O cartão Ler da tela inicial abre o visualizador para todos os formatos que o app lê.
@@ -79,8 +81,8 @@ README.md, docs/ARQUITETURA.md (subtela, módulo de partes, o caminho único dos
 Em cada parte, no navegador: um TXT com cifra, um MD com seções, uma legenda longa, um EPUB de livro real e um PDF longo.
 
 ## Git
-- Branches: `feat/visualizador-de-arquivos-texto` (1/2) e `feat/visualizador-de-arquivos-epub-pdf` (2/2).
-- Commits: `feat: open external files in a viewer and use the chosen part in any content` e `feat: viewer for external EPUB and PDF files`.
+- Branches: `feat/visualizador-navegacao` (1/2) e `feat/visualizador-integracao` (2/2).
+- Commits: `feat: open and navigate external files` e `feat: use selected excerpts in study and content`.
 
 ## Relatório final (além do padrão)
 A subtela, os formatos e os destinos, a regra da sugestão, o que dos Prompts 32 e 33 (encerrados) foi coberto e o que muda para o Prompt 11 (destino de tablatura e partitura), o Prompt 6 (o visualizador entra no inventário das subtelas) e a reorganização dos Prompts 19 a 21.

@@ -1,5 +1,7 @@
 # PROMPT 65 — Cartões para imprimir e frase do dia do Caderno
 
+**Critério da revisão de qualidade (Decisão 94)** — Conferir margens, cortes e pilha de frente e verso com impressão real antes de marcar como concluído.
+
 - [ ] Feito
 
 ```txt

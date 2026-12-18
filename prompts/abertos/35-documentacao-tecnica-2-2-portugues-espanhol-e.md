@@ -1,5 +1,7 @@
 # PROMPT 35 — Documentação técnica (2/2): português, espanhol e teste das três pastas
 
+**Critério da revisão de qualidade (Decisão 94)** — Verificar paridade de exemplos, âncoras e campos nas três línguas. Preservar índice, páginas individuais de funcionalidades, matrizes e verificações da Estabilização 12–13.
+
 - [ ] Feito
 
 ```txt

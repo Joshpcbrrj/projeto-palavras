@@ -1,5 +1,7 @@
 # PROMPT 12 — Campos personalizados do Caderno
 
+**Critério da revisão de qualidade (Decisão 94)** — Distinguir nome externo de identificador. Testar renomear e remover campo com valores existentes.
+
 - [ ] Feito
 
 > **Ajuste de 17/12/2026 (questão [10](../decisoes/10-tipos-criados-pela-pessoa.md)):** este prompt cria o **modelo de campo** (rótulo escrito pela pessoa, formato texto curto, data ou ano, ordem e valor inicial opcional), que o [Prompt 13a](13a-tipos-de-conteudo-criados-pela-pessoa.md) reutiliza para os tipos criados pela pessoa. Desenhar os campos próprios já pensando em juntá-los num tipo com nome, levável a outro Caderno. O formato data chega no Prompt 3.

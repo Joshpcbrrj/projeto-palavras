@@ -144,3 +144,7 @@ Ao sair de uma tela de estudo ou de texto por um link ou pelo botão "voltar" co
   }
 }
 ```
+
+## Planejamento de verificação
+
+Na [Estabilização 12](../prompts/estabilizacao/abertos/12-funcionalidades.md), ligar este contrato às funcionalidades e aos testes de preservação. Distinguir dados serializados, representação visível, recuperação e perdas aceitas. Registrar campos inaplicáveis ao formato. Este planejamento mantém a versão e os marcadores atuais.

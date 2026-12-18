@@ -1,5 +1,7 @@
 # PROMPT 43 — Base comum (1/2): porta de plataforma, empacotamento e script de tema fora do HTML
 
+**Critério da revisão de qualidade (Decisão 94)** — Manter o núcleo independente de APIs das extensões. Exercitar o site sem a porta de extensão.
+
 - [ ] Feito
 
 ```txt

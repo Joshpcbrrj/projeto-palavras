@@ -1,5 +1,7 @@
 # PROMPT 23 — Idiomas novos: grego, latim, turco, indonésio e malaio
 
+**Critério da revisão de qualidade (Decisão 94)** — Usar matriz por língua com escrita, áudio, fonte, busca e exportação. Evitar inferir suporte de voz pela interface.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Inclui o tailandês, só com a romanização escrita pela pessoa (sem romanização calculada), e o laosiano como idioma de tradução (Decisão 59). A falta de voz em laosiano aparece como limite, não como erro. Valem sobre o texto abaixo até a revisão deste prompt.

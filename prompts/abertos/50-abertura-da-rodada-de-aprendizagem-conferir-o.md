@@ -1,5 +1,7 @@
 # PROMPT 50 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões
 
+**Critério da revisão de qualidade (Decisão 94)** — Revalidar dependências com 49 concluído e evitar duplicar itens já realizados nos blocos anteriores.
+
 - [ ] Feito
 
 ```txt

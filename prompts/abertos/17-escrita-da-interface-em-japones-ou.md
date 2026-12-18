@@ -1,5 +1,7 @@
 # PROMPT 17 — Escrita da interface em japonês: 漢字かな, ひらがな ou カタカナ
 
+**Critério da revisão de qualidade (Decisão 94)** — Preservar conteúdo original ao trocar escrita da interface. Conferir campos editáveis e busca.
+
 - [ ] Feito
 
 ```txt

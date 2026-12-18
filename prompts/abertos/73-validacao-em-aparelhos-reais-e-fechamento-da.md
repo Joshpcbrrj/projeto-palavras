@@ -1,5 +1,7 @@
 # PROMPT 73 — Validação em aparelhos reais e fechamento da rodada
 
+**Critério da revisão de qualidade (Decisão 94)** — Fechar com evidências por dispositivo, formato e modo de revisão. Manter pendências de hardware explícitas.
+
 - [ ] Feito
 
 ```txt

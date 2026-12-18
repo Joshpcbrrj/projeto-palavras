@@ -1,5 +1,7 @@
 # PROMPT 9 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques
 
+**Critério da revisão de qualidade (Decisão 94)** — Manter CBZ como primeiro caminho e condicionar CBR à viabilidade. Medir memória ao avançar páginas.
+
 - [ ] Feito
 
 ```txt

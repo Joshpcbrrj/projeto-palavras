@@ -1,5 +1,7 @@
 # PROMPT 38 — Guia de uso (2/2): 8 idiomas e botão no topo
 
+**Critério da revisão de qualidade (Decisão 94)** — Conferir oito idiomas e três ações do manual. Testar arquivos sem conexão depois do download.
+
 - [ ] Feito
 
 > **Ajuste da Decisão 74 (e) (12/12/2026):** O item 3 muda: em vez de um botão que abre a escolha, a faixa "Manual do app" no topo da tela inicial (o lugar foi criado pela [E13](../feitos/E13-tela-inicial-organizada-pelos-cadernos.md)) mostra três opções sempre visíveis: "Ver na tela" (uma subtela que lê o guia do idioma da interface, com as imagens, o sumário e o caminho de volta), "⬇ PDF" e "⬇ EPUB". Este prompt liga a faixa (a lista dos guias existentes que a E13 deixou) e cria a subtela "Ver na tela", com teste de ponta a ponta e o axe. A mensagem sem internet vale para as três opções; os arquivos do guia continuam fora de `APP_FILES` até o Prompt 40 decidir. Ver a demo em [planejamento/saidas/E13-tela-inicial-demo.png](../planejamento/saidas/E13-tela-inicial-demo.png).

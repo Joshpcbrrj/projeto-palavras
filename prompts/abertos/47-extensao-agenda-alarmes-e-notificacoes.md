@@ -1,5 +1,7 @@
 # PROMPT 47 — Extensão (3/4): agenda opcional, alarmes e notificações
 
+**Critério da revisão de qualidade (Decisão 94)** — Distinguir agenda optativa de armazenamento do conteúdo. Testar revogação e mudança de fuso.
+
 - [ ] Feito
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Avisos só pela extensão e pelo `.ics` (Decisão 61a). Só contam as lições marcadas como "Estudar esta lição" e os Cadernos com modo de revisão (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.

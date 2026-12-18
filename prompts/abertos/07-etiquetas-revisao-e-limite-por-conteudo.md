@@ -1,5 +1,7 @@
 # PROMPT 7 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis
 
+**Critério da revisão de qualidade (Decisão 94)** — Manter as duas partes. Fixar precedência de valores e ausência de propagação retroativa. Distinguir etiqueta de organização de opção de estudo.
+
 - [ ] Feito
 
 ```txt

@@ -1,5 +1,7 @@
 # PROMPT 72 — Capturar expressões no leitor sem interromper a leitura
 
+**Critério da revisão de qualidade (Decisão 94)** — Preservar posição no leitor e permitir cancelar a captura sem criar conteúdo parcial.
+
 - [ ] Feito
 
 ```txt
