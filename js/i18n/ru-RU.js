@@ -771,8 +771,9 @@ export default {
   'Criado em': 'Создано',
   'Atualizado em': 'Обновлено',
   'Versão do conteúdo': 'Версия содержания',
-  Lições: 'Уроки',
+  Conteúdos: 'Записи',
   'Lição {n}': 'Урок {n}',
+  'Conteúdo {n}': 'Запись {n}',
   Etapa: 'Этап',
   Intervalo: 'Интервал',
   dia: 'день',
@@ -780,8 +781,8 @@ export default {
   Capa: 'Обложка',
   'Cadernos abertos ({n})': 'Открытые тетради ({n})',
   'Limpar cadernos': 'Очистить тетради',
-  '{n} lições': 'Уроков: {n}',
-  '1 lição': '1 урок',
+  '{n} conteúdos': 'Записей: {n}',
+  '1 conteúdo': '1 запись',
   'Versão {n}': 'Версия {n}',
   'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
     'Не удалось использовать изображение обложки. PDF создан со стандартной обложкой.',
@@ -798,10 +799,10 @@ export default {
   'O idioma do Caderno não é suportado.': 'Язык тетради не поддерживается.',
   'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
     'Обложка должна быть в формате PNG, JPEG или WebP, не более 2 МБ.',
-  'O Caderno precisa ter pelo menos uma lição.': 'В тетради должен быть хотя бы один урок.',
-  'O Caderno chegou ao limite de 500 lições.': 'В тетради достигнут предел в 500 уроков.',
-  'A lição do Caderno está incompleta ou corrompida.': 'Урок тетради неполный или повреждён.',
-  'O conteúdo da lição está vazio ou corrompido.': 'Содержимое урока пустое или повреждено.',
+  'O Caderno precisa ter pelo menos um conteúdo.': 'В тетради должна быть хотя бы одна запись.',
+  'O Caderno chegou ao limite de 500 conteúdos.': 'В тетради достигнут предел в 500 записей.',
+  'O conteúdo do Caderno está incompleto ou corrompido.': 'Запись тетради неполная или повреждена.',
+  'O texto do conteúdo está vazio ou corrompido.': 'Текст записи пустой или повреждён.',
   'Data inválida. Use o formato AAAA-MM-DD.': 'Неверная дата. Используйте формат ГГГГ-ММ-ДД.',
   'Etapa de revisão inválida.': 'Неверный этап повторения.',
   'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -815,18 +816,20 @@ export default {
     'Учебный день добавлен, но есть просроченные повторения',
   'Dia de estudo adicionado, mas revisões para hoje':
     'Учебный день добавлен, но есть повторения на сегодня',
-  'Dia de estudo adicionado e zero lições para revisar':
-    'Учебный день добавлен, уроков для повторения нет',
+  'Dia de estudo adicionado e zero conteúdos para revisar':
+    'Учебный день добавлен, записей для повторения нет',
   'Sem estudo hoje e com revisões em atraso': 'Сегодня учёбы не было, есть просроченные повторения',
   'Sem estudo hoje e com revisões para hoje': 'Сегодня учёбы не было, есть повторения на сегодня',
-  'Sem estudo hoje e zero lições para revisar': 'Сегодня учёбы не было, уроков для повторения нет',
-  'Lição nova adicionada, mas falta revisar 1 lição':
-    'Новый урок добавлен, но остался 1 урок для повторения',
-  'Lição nova adicionada, mas falta revisar {n} lições':
-    'Новый урок добавлен, но остались уроки для повторения: {n}',
-  'Lição editada, mas falta revisar 1 lição': 'Урок изменён, но остался 1 урок для повторения',
-  'Lição editada, mas falta revisar {n} lições':
-    'Урок изменён, но остались уроки для повторения: {n}',
+  'Sem estudo hoje e zero conteúdos para revisar':
+    'Сегодня учёбы не было, записей для повторения нет',
+  'Conteúdo novo adicionado, mas falta revisar 1 conteúdo':
+    'Новая запись добавлена, но осталась 1 запись для повторения',
+  'Conteúdo novo adicionado, mas falta revisar {n} conteúdos':
+    'Новая запись добавлена, но остались записи для повторения: {n}',
+  'Conteúdo editado, mas falta revisar 1 conteúdo':
+    'Запись изменена, но осталась 1 запись для повторения',
+  'Conteúdo editado, mas falta revisar {n} conteúdos':
+    'Запись изменена, но остались записи для повторения: {n}',
 
   // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
   'Painel de estudo': 'Панель учёбы',
@@ -848,14 +851,14 @@ export default {
   Atrasadas: 'Просрочено',
   'Para hoje': 'На сегодня',
   'Hoje não tem nada para revisar': 'Сегодня повторять нечего',
-  'Hoje você precisa revisar 1 lição': 'Сегодня нужно повторить 1 урок',
-  'Hoje você precisa revisar 1 lição, e ela está atrasada':
-    'Сегодня нужно повторить 1 урок, и он просрочен',
-  'Hoje você precisa revisar {n} lições': 'Сегодня нужно повторить уроков: {n}',
-  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
-    'Сегодня нужно повторить уроков: {total}, из них 1 просрочен',
-  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
-    'Сегодня нужно повторить уроков: {total}, из них просрочено: {n}',
+  'Hoje você precisa revisar 1 conteúdo': 'Сегодня нужно повторить 1 запись',
+  'Hoje você precisa revisar 1 conteúdo, e ele está atrasado':
+    'Сегодня нужно повторить 1 запись, и она просрочена',
+  'Hoje você precisa revisar {n} conteúdos': 'Сегодня нужно повторить записей: {n}',
+  'Hoje você precisa revisar {total} conteúdos, 1 deles atrasado':
+    'Сегодня нужно повторить записей: {total}, из них 1 просрочена',
+  'Hoje você precisa revisar {total} conteúdos, {n} deles atrasados':
+    'Сегодня нужно повторить записей: {total}, из них просрочено: {n}',
   'Sequência atual: 1 dia': 'Текущая серия: 1 день',
   'Sequência atual: {n} dias': 'Текущая серия: {n} дн.',
   'Recorde: 1 dia': 'Рекорд: 1 день',
@@ -936,66 +939,67 @@ export default {
     'Этот PDF создан с интерфейсом на японском, китайском или русском: подписи нарисованы как изображения, поэтому восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
   'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
     'В этом PDF нет выделяемого текста (возможно, это скан или только изображения). Восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
-  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'Ни один урок из этого PDF не удалось восстановить: содержимое нарисовано как изображение (японский, корейский, китайский или русский). Используйте EPUB тетради или JSON.',
-  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'Не удалось распознать уроки в этом файле. Возможно, он сильно изменён вне приложения. Используйте EPUB тетради или JSON.',
-  'A hora de criação de cada lição (fica 00:00).': 'Время создания каждого урока (станет 00:00).',
-  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
-    'Настройки изучения и звука каждого урока (режим, скорость, повторы и паузы).',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'Ни одну запись из этого PDF не удалось восстановить: текст нарисован как изображение (японский, корейский, китайский или русский). Используйте EPUB тетради или JSON.',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'Не удалось распознать записи в этом файле. Возможно, он сильно изменён вне приложения. Используйте EPUB тетради или JSON.',
+  'A hora de criação de cada conteúdo (fica 00:00).':
+    'Время создания каждой записи (станет 00:00).',
+  'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
+    'Настройки изучения и звука каждой записи (режим, скорость, повторы и паузы).',
   'O nível do material (iniciante, intermediário ou fluente).':
     'Уровень материала (начальный, средний или свободный).',
-  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
-    'Отметки избранного в уроках без раздела «Мои важные слова».',
-  'O idioma da tradução das lições sem tradução.': 'Язык перевода уроков без перевода.',
+  'As marcas de favorito dos conteúdos que não mostram a seção "Minhas palavras importantes".':
+    'Отметки избранного в записях без раздела «Мои важные слова».',
+  'O idioma da tradução dos conteúdos sem tradução.': 'Язык перевода записей без перевода.',
   'As linhas em branco e os espaços extras dos textos.':
     'Пустые строки и лишние пробелы в текстах.',
-  'Os identificadores internos das lições (o app cria outros).':
-    'Внутренние идентификаторы уроков (приложение создаст новые).',
+  'Os identificadores internos dos conteúdos (o app cria outros).':
+    'Внутренние идентификаторы записей (приложение создаст новые).',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     'Изображение обложки (PDF не хранит изображение в формате, который приложение может открыть снова).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     'Фигурные кавычки, тире и многоточия, которые PDF заменяет простыми знаками.',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
     'Дни занятий до календаря: в тетради было {total}; восстановлено {n}.',
-  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
-    'Урок {n}: содержимое нарисовано как изображение и не может быть прочитано.',
-  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
-    'Урок {n}: содержимое не удалось прочитать (файл мог быть преобразован или изменён вне приложения).',
-  'Lição {n}: {itens} itens desenhados como imagem.':
-    'Урок {n}: элементов, нарисованных как изображения: {itens}.',
-  'Lição {n}: o título foi desenhado como imagem.':
-    'Урок {n}: название нарисовано как изображение.',
+  'Conteúdo {n}: o texto foi desenhado como imagem e não pôde ser lido.':
+    'Запись {n}: текст нарисован как изображение и не может быть прочитан.',
+  'Conteúdo {n}: o texto não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'Запись {n}: текст не удалось прочитать (файл мог быть преобразован или изменён вне приложения).',
+  'Conteúdo {n}: {itens} itens desenhados como imagem.':
+    'Запись {n}: элементов, нарисованных как изображения: {itens}.',
+  'Conteúdo {n}: o título foi desenhado como imagem.':
+    'Запись {n}: название нарисовано как изображение.',
   'O título do Caderno foi desenhado como imagem.': 'Название тетради нарисовано как изображение.',
-  'Lição {n}: a tradução foi desenhada como imagem.':
-    'Урок {n}: перевод нарисован как изображение.',
-  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
-    'Урок {n}: деление на абзацы вокруг фрагментов с отметкой «Повторение» (они и соседние фрагменты становятся одним абзацем).',
-  'Refazer o JSON a partir das lições': 'Восстановить JSON по урокам',
-  'Refazer o JSON a partir das lições?': 'Восстановить JSON по урокам?',
-  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    'Восстановлено уроков: {licoes} из {total}, элементов: {itens}, дней занятий: {dias}. Восстановление частичное: новый JSON — это новая версия тетради с отметкой о восстановлении.',
+  'Conteúdo {n}: a tradução foi desenhada como imagem.':
+    'Запись {n}: перевод нарисован как изображение.',
+  'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'Запись {n}: деление на абзацы вокруг фрагментов с отметкой «Повторение» (они и соседние фрагменты становятся одним абзацем).',
+  'Refazer o JSON a partir dos conteúdos': 'Восстановить JSON по записям',
+  'Refazer o JSON a partir dos conteúdos?': 'Восстановить JSON по записям?',
+  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    'Восстановлено записей: {licoes} из {total}, элементов: {itens}, дней занятий: {dias}. Восстановление частичное: новый JSON — это новая версия тетради с отметкой о восстановлении.',
   'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
     'JSON можно восстановить по тетради, но может быть потеряно:',
   'Refazer o JSON': 'Восстановить JSON',
   'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
     'JSON восстановлен. Скачайте новый JSON и храните его вместе с тетрадью.',
-  'JSON refeito a partir das lições': 'JSON восстановлен по урокам',
+  'JSON refeito a partir dos conteúdos': 'JSON восстановлен по записям',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Создать тетрадь',
   'Incrementar ao Caderno': 'Добавить в тетрадь',
   'Converter em Caderno': 'Преобразовать в тетрадь',
-  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'Тетрадь объединяет уроки на одном языке с интервальным повторением. Она использует текущий материал вместе с прогрессом.',
+  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'Тетрадь объединяет записи на одном языке с интервальным повторением. Она использует текущий материал вместе с прогрессом.',
   'Título do Caderno': 'Название тетради',
   'Criado por (opcional)': 'Автор (необязательно)',
   'Idioma do Caderno': 'Язык тетради',
   'O idioma do Caderno não muda depois.': 'Язык тетради потом нельзя изменить.',
-  'Variante desta lição': 'Вариант языка этого урока',
+  'Variante deste conteúdo': 'Вариант языка этой записи',
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     'Берётся из материала. Ваш выбор важнее автоматического определения.',
-  'Acrescentar lição': 'Добавить урок',
+  'Acrescentar conteúdo': 'Добавить запись',
   'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Файл тетради (JSON, PDF или EPUB)',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     'Отправленный файл не изменяется: приложение создаёт новую версию для скачивания.',
@@ -1004,8 +1008,9 @@ export default {
   'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Отправьте JSON, PDF или EPUB тетради.',
   'Caderno pronto para baixar': 'Тетрадь готова к скачиванию',
   'Caderno criado.': 'Тетрадь создана.',
-  'Lição adicionada ao Caderno.': 'Урок добавлен в тетрадь.',
-  'O idioma de uma lição não é o idioma do Caderno.': 'Язык урока не совпадает с языком тетради.',
+  'Conteúdo adicionado ao Caderno.': 'Запись добавлена в тетрадь.',
+  'O idioma de um conteúdo não é o idioma do Caderno.':
+    'Язык записи не совпадает с языком тетради.',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
     'Этот материал на языке «{material}»; эта тетрадь для языка «{caderno}». Создайте для него другую тетрадь.',
   'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
@@ -1015,12 +1020,11 @@ export default {
     'Не удалось создать {formato}, он не вошёл в ZIP.',
 
   // Editar lições do Caderno (Prompt 13).
-  'Editar lição': 'Изменить урок',
-  'Itens da lição': 'Элементы урока',
+  'Itens do conteúdo': 'Элементы записи',
   Remover: 'Удалить',
   'Acrescentar itens (um por linha)': 'Добавить элементы (по одному в строке)',
-  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
-    'Новые элементы добавляются без прогресса. Элемент, который уже есть в уроке, повторно не добавляется.',
+  'Os itens novos entram sem progresso. Um item que já está no conteúdo não entra de novo.':
+    'Новые элементы добавляются без прогресса. Элемент, который уже есть в записи, повторно не добавляется.',
   'Acrescentar parágrafos no fim': 'Добавить абзацы в конец',
   'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
     'Отметки «Повторить» и перевод прежних фрагментов остаются в силе.',
@@ -1028,41 +1032,40 @@ export default {
   'Trechos novos: {n}': 'Новых фрагментов: {n}',
   'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
     'Смена варианта языка сохраняет прогресс. Язык тетради не меняется.',
-  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
-    'Изменение — не повторение: этап и дата повторения урока не меняются.',
   'Salvar edição': 'Сохранить изменения',
   'Remover itens?': 'Удалить элементы?',
   'Remover itens': 'Удалить элементы',
-  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
-    'Отмеченный элемент будет удалён из этого урока в новой версии. В вашем текущем файле он останется.',
-  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
-    'Отмеченные элементы ({n}) будут удалены из этого урока в новой версии. В вашем текущем файле они останутся.',
-  'Lição editada.': 'Урок изменён.',
+  'O item marcado será apagado deste conteúdo na versão nova. O arquivo que você já tem continua com ele.':
+    'Отмеченный элемент будет удалён из этой записи в новой версии. В вашем текущем файле он останется.',
+  'Os {n} itens marcados serão apagados deste conteúdo na versão nova. O arquivo que você já tem continua com eles.':
+    'Отмеченные элементы ({n}) будут удалены из этой записи в новой версии. В вашем текущем файле они останутся.',
   'Editado no app, ainda não baixado': 'Изменено в приложении, ещё не скачано',
-  'Essa palavra já está nesta lição.': 'Это слово уже есть в этом уроке.',
-  'Essa frase já está nesta lição.': 'Эта фраза уже есть в этом уроке.',
-  'A lição precisa de pelo menos um item.': 'В уроке должен быть хотя бы один элемент.',
-  'Esta lição não está no Caderno.': 'Этого урока нет в тетради.',
-  'Esta lição não está na revisão.': 'Этот урок не входит в повторение.',
-  'O resultado do estudo não corresponde a esta lição.':
-    'Результат занятия не соответствует этому уроку.',
+  'Essa palavra já está neste conteúdo.': 'Это слово уже есть в этой записи.',
+  'Essa frase já está neste conteúdo.': 'Эта фраза уже есть в этой записи.',
+  'O conteúdo precisa de pelo menos um item.': 'В записи должен быть хотя бы один элемент.',
+  'Este conteúdo não está no Caderno.': 'Этой записи нет в тетради.',
+  'Este conteúdo não está na revisão.': 'Эта запись не входит в повторение.',
+  'O resultado do estudo não corresponde a este conteúdo.':
+    'Результат занятия не соответствует этой записи.',
   'Este arquivo é de outro Caderno.': 'Этот файл относится к другой тетради.',
-  'Nada foi alterado nesta lição.': 'В этом уроке ничего не изменено.',
-  'Este item não está na lição.': 'Этого элемента нет в уроке.',
-  'Esta edição não vale para o modo da lição.': 'Это изменение не подходит для режима урока.',
+  'Nada foi alterado neste conteúdo.': 'В этой записи ничего не изменено.',
+  'Este item não está no conteúdo.': 'Этого элемента нет в записи.',
+  'Esta edição não vale para o modo do conteúdo.': 'Это изменение не подходит для режима записи.',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     'Напишите перевод для каждого нового фрагмента: всего {n}, по одному в строке.',
   // Palavras repetidas entre lições (Prompt 14).
   'Palavra já estudada na Lição {n}': 'Слово уже изучено в уроке {n}',
+  'Palavra já estudada no Conteúdo {n}': 'Слово уже изучено в записи {n}',
   'Frase já estudada na Lição {n}': 'Фраза уже изучена в уроке {n}',
-  '1 palavra desta lição já foi estudada em outra lição.':
-    '1 слово из этого урока уже изучено в другом уроке.',
-  '{n} palavras desta lição já foram estudadas em outras lições.':
-    'Слов из этого урока, уже изученных в других уроках: {n}.',
-  '1 frase desta lição já foi estudada em outra lição.':
-    '1 фраза из этого урока уже изучена в другом уроке.',
-  '{n} frases desta lição já foram estudadas em outras lições.':
-    'Фраз из этого урока, уже изученных в других уроках: {n}.',
+  'Frase já estudada no Conteúdo {n}': 'Фраза уже изучена в записи {n}',
+  '1 palavra deste conteúdo já foi estudada em outro conteúdo.':
+    '1 слово из этой записи уже изучено в другой записи.',
+  '{n} palavras deste conteúdo já foram estudadas em outros conteúdos.':
+    'Слов из этой записи, уже изученных в других записях: {n}.',
+  '1 frase deste conteúdo já foi estudada em outro conteúdo.':
+    '1 фраза из этой записи уже изучена в другой записи.',
+  '{n} frases deste conteúdo já foram estudadas em outros conteúdos.':
+    'Фраз из этой записи, уже изученных в других записях: {n}.',
   // Modo de revisão do Caderno e "Estudar esta lição" (E01).
   'Modo de revisão': 'Режим повторения',
   Escada: 'Лестница',
@@ -1074,13 +1077,13 @@ export default {
     'Тетрадь на память: повторения не запланированы',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     'Не удалось прочитать режим повторения Тетради (используется лестница).',
-  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
-    'Не удалось прочитать отметки «Вне изучения» в оглавлении (все уроки остаются в изучении).',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
+    'Не удалось прочитать отметки «Вне изучения» в оглавлении (все записи остаются в изучении).',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
   'Revisar atrasadas e de hoje ({n})': 'Повторить просроченные и сегодняшние ({n})',
-  'Revisando a Lição {n} do Caderno': 'Повторение урока {n} тетради',
+  'Revisando o Conteúdo {n} do Caderno': 'Повторение записи {n} тетради',
   'Concluir revisão': 'Завершить повторение',
-  'Como foi a revisão desta lição?': 'Как прошло повторение этого урока?',
+  'Como foi a revisão deste conteúdo?': 'Как прошло повторение этой записи?',
   Lembrei: 'Я вспомнил(а)',
   'Preciso rever': 'Нужно повторить',
   'Continuar estudando': 'Продолжить занятие',
@@ -1088,28 +1091,28 @@ export default {
   'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
     'Отметьте элементы как «Понятно» или «Повторение», чтобы приложение подсказало ответ.',
   'Sair da revisão?': 'Выйти из повторения?',
-  'Nada será registrado nesta lição se você sair agora.':
-    'Если выйти сейчас, для этого урока ничего не будет записано.',
+  'Nada será registrado neste conteúdo se você sair agora.':
+    'Если выйти сейчас, для этой записи ничего не будет записано.',
   'Sair da revisão': 'Выйти из повторения',
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     'Повторение записано. Скачайте новую версию тетради, чтобы сохранить его.',
   'Revisado no app, ainda não baixado': 'Повторено в приложении, ещё не скачано',
   'JSON de jornada atualizado': 'JSON пути обновлён',
   'Resumo da revisão': 'Итоги повторения',
-  'Lições revisadas: {n}': 'Повторено уроков: {n}',
+  'Conteúdos revisados: {n}': 'Повторено записей: {n}',
   'Lembrei: {n}': 'Я вспомнил(а): {n}',
   'Preciso rever: {n}': 'Нужно повторить: {n}',
-  'Lições pendentes: {n}': 'Ожидают повторения: {n}',
-  'Revisar a próxima lição': 'Повторить следующий урок',
+  'Conteúdos pendentes: {n}': 'Ожидают повторения: {n}',
+  'Revisar o próximo conteúdo': 'Повторить следующую запись',
   'Sair sem baixar o Caderno revisado?': 'Выйти, не скачав повторённую тетрадь?',
   'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
     'Повторение есть только на этой странице. Нажмите «Сохранить мою тетрадь», чтобы скачать новую версию, иначе оно пропадёт.',
   'Sair sem baixar': 'Выйти без скачивания',
-  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
-    'Нажмите «Завершить повторение», чтобы записать результат этого урока в тетрадь.',
+  'Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.':
+    'Нажмите «Завершить повторение», чтобы записать результат этой записи в тетрадь.',
   'O Caderno desta revisão não está mais aberto.': 'Тетрадь этого повторения больше не открыта.',
-  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
-    'В тетради должен быть хотя бы один урок. Это последний урок, его нельзя удалить.',
+  'O Caderno precisa ter pelo menos um conteúdo. Este é o último e não pode ser apagado.':
+    'В тетради должна быть хотя бы одна запись. Это последняя запись, её нельзя удалить.',
   'Esta posição não existe no Caderno.': 'Такой позиции в тетради нет.',
   'A ordem dos parágrafos de um texto não muda.': 'Порядок абзацев текста не меняется.',
   'O título do Caderno pode ter até 200 caracteres.':
@@ -1117,22 +1120,22 @@ export default {
   'Escolha "Entendi" ou "Revisar".': 'Выберите «Понятно» или «Повторение».',
   '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
     '«Понятно» и «Повторение» для элементов действуют в Словах и Фразах. В тексте отмечайте фрагменты.',
-  'Marcar trechos vale só para lições de Texto.':
-    'Отмечать фрагменты можно только в уроках с Текстом.',
-  'Este trecho não está no texto da lição.': 'Этого фрагмента нет в тексте урока.',
+  'Marcar trechos vale só para conteúdos de Texto.':
+    'Отмечать фрагменты можно только в записях с Текстом.',
+  'Este trecho não está no texto do conteúdo.': 'Этого фрагмента нет в тексте записи.',
   'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
     'Выберите лестницу, фиксированный интервал от 1 до 360 дней или без повторения.',
-  'Informe se a lição entra no estudo (sim ou não).':
-    'Укажите, входит ли урок в изучение (да или нет).',
-  'Esta página não está no mapa da lição.': 'Этой страницы нет в карте урока.',
-  'Esta página não tem itens da lição para apagar.':
-    'На этой странице нет элементов урока для удаления.',
-  'A data já passou: a lição fica com a revisão atrasada.':
-    'Дата уже прошла: повторение урока будет просрочено.',
+  'Informe se o conteúdo entra no estudo (sim ou não).':
+    'Укажите, входит ли запись в изучение (да или нет).',
+  'Esta página não está no mapa do conteúdo.': 'Этой страницы нет в карте записи.',
+  'Esta página não tem itens do conteúdo para apagar.':
+    'На этой странице нет элементов записи для удаления.',
+  'A data já passou: o conteúdo fica com a revisão atrasada.':
+    'Дата уже прошла: повторение записи будет просрочено.',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
   'Gerenciar Caderno (PDF)': 'Управление тетрадью (PDF)',
-  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Смотрите страницы тетради, удаляйте страницы и уроки, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
+  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Смотрите страницы тетради, удаляйте страницы и записи, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
   'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
     'Перетащите сюда PDF или JSON тетради или нажмите, чтобы выбрать',
   'PDF ou JSON do Caderno': 'PDF или JSON тетради',
@@ -1152,28 +1155,28 @@ export default {
     'Не удалось создать предпросмотр. Изменения и скачивание по-прежнему доступны.',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
     'Предпросмотр показывает тетрадь до последних изменений. Обновите предпросмотр, чтобы удалять страницы или отмечать элементы.',
-  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
-    'Это страница обложки, панели или оглавления: на ней нет элементов урока.',
-  'Esta página não tem itens da lição (tradução ou favoritos).':
-    'На этой странице нет элементов урока (перевод или избранное).',
-  'Lição {n} · página {total}': 'Урок {n} · страница {total}',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'Это страница обложки, панели или оглавления: на ней нет элементов записи.',
+  'Esta página não tem itens do conteúdo (tradução ou favoritos).':
+    'На этой странице нет элементов записи (перевод или избранное).',
+  'Conteúdo {n} · página {total}': 'Запись {n} · страница {total}',
   'Itens desta página': 'Элементы этой страницы',
   'Selecionar todos': 'Выбрать все',
   'Escolha pelo menos um item.': 'Выберите хотя бы один элемент.',
   'Apagar página': 'Удалить страницу',
   'Apagar esta página?': 'Удалить эту страницу?',
-  'Estes itens saem da lição:': 'Эти элементы будут удалены из урока:',
+  'Estes itens saem do conteúdo:': 'Эти элементы будут удалены из записи:',
   Apagar: 'Удалить',
   'Ver no PDF': 'Показать в PDF',
-  'Ver no PDF · Lição {n}': 'Показать в PDF · Урок {n}',
-  'Mover a Lição {n} para cima': 'Переместить урок {n} вверх',
-  'Mover a Lição {n} para baixo': 'Переместить урок {n} вниз',
-  'Apagar lição': 'Удалить урок',
-  'Apagar lição · Lição {n}': 'Удалить урок · Урок {n}',
-  'Apagar a Lição {n}?': 'Удалить урок {n}?',
-  'A lição sai do Caderno com todos os itens dela.':
-    'Урок будет удалён из тетради со всеми элементами.',
-  'Estudar esta lição': 'Изучать этот урок',
+  'Ver no PDF · Conteúdo {n}': 'Показать в PDF · Запись {n}',
+  'Mover o Conteúdo {n} para cima': 'Переместить запись {n} вверх',
+  'Mover o Conteúdo {n} para baixo': 'Переместить запись {n} вниз',
+  'Apagar conteúdo': 'Удалить запись',
+  'Apagar conteúdo · Conteúdo {n}': 'Удалить запись · Запись {n}',
+  'Apagar o Conteúdo {n}?': 'Удалить запись {n}?',
+  'O conteúdo sai do Caderno com todos os itens dele.':
+    'Запись будет удалена из тетради со всеми элементами.',
+  'Estudar este conteúdo': 'Изучать эту запись',
   'Intervalo fixo': 'Фиксированный интервал',
   'Dias entre as revisões': 'Дней между повторениями',
   'Alterações ({n})': 'Изменения ({n})',
@@ -1186,18 +1189,18 @@ export default {
   'Sair sem baixar o Caderno alterado?': 'Выйти, не скачав изменённую тетрадь?',
   'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
     'Изменения есть только на этой странице. Нажмите «Сохранить мою тетрадь», чтобы скачать новую версию, иначе они будут потеряны.',
-  'Lição {n} apagada': 'Урок {n} удалён',
-  'Lição {n} movida para a posição {total}': 'Урок {n} перемещён на позицию {total}',
-  'Lição {n}: revisão em {data}': 'Урок {n}: повторение {data}',
-  'Lição {n} de volta ao estudo': 'Урок {n} снова в изучении',
-  'Lição {n} fora do estudo': 'Урок {n} вне изучения',
-  'Lição {n}: página {total} apagada': 'Урок {n}: страница {total} удалена',
-  'Lição {n}: 1 item marcado como "Entendi"': 'Урок {n}: 1 элемент отмечен как «Понятно»',
-  'Lição {n}: {total} itens marcados como "Entendi"':
-    'Урок {n}: {total} элем. отмечено как «Понятно»',
-  'Lição {n}: 1 item marcado como "Revisar"': 'Урок {n}: 1 элемент отмечен как «Повторение»',
-  'Lição {n}: {total} itens marcados como "Revisar"':
-    'Урок {n}: {total} элем. отмечено как «Повторение»',
+  'Conteúdo {n} apagado': 'Запись {n} удалена',
+  'Conteúdo {n} movido para a posição {total}': 'Запись {n} перемещена на позицию {total}',
+  'Conteúdo {n}: revisão em {data}': 'Запись {n}: повторение {data}',
+  'Conteúdo {n} de volta ao estudo': 'Запись {n} снова в изучении',
+  'Conteúdo {n} fora do estudo': 'Запись {n} вне изучения',
+  'Conteúdo {n}: página {total} apagada': 'Запись {n}: страница {total} удалена',
+  'Conteúdo {n}: 1 item marcado como "Entendi"': 'Запись {n}: 1 элемент отмечен как «Понятно»',
+  'Conteúdo {n}: {total} itens marcados como "Entendi"':
+    'Запись {n}: {total} элем. отмечено как «Понятно»',
+  'Conteúdo {n}: 1 item marcado como "Revisar"': 'Запись {n}: 1 элемент отмечен как «Повторение»',
+  'Conteúdo {n}: {total} itens marcados como "Revisar"':
+    'Запись {n}: {total} элем. отмечено как «Повторение»',
   'Modo de revisão: {t}': 'Режим повторения: {t}',
   Renomear: 'Переименовать',
   'Renomear · {titulo}': 'Переименовать · {titulo}',
@@ -1206,15 +1209,16 @@ export default {
     'После переименования скачанные файлы будут называться caderno_<название>.',
   'Caderno renomeado.': 'Тетрадь переименована.',
   'Caderno renomeado: {titulo}': 'Тетрадь переименована: {titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
-    'Откройте JSON или PDF тетради, чтобы повторить уроки.',
-  'Abra o EPUB do Caderno para revisar as lições.': 'Откройте EPUB тетради, чтобы повторить уроки.',
+  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'Откройте JSON или PDF тетради, чтобы повторить записи.',
+  'Abra o EPUB do Caderno para revisar os conteúdos.':
+    'Откройте EPUB тетради, чтобы повторить записи.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Большая тетрадь: предпросмотр создаётся только по запросу, кнопкой «Обновить предпросмотр».',
   // Gerenciar Caderno (EPUB) (Prompt 26).
   'Gerenciar Caderno (EPUB)': 'Управление тетрадью (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'Смотрите главы тетради, удаляйте разделы и уроки, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
+  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'Смотрите главы тетради, удаляйте разделы и записи, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
   'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
     'Перетащите сюда EPUB или JSON тетради или нажмите, чтобы выбрать',
   'EPUB ou JSON do Caderno': 'EPUB или JSON тетради',
@@ -1226,31 +1230,31 @@ export default {
   'Capítulos do Caderno': 'Главы тетради',
   Capítulo: 'Глава',
   'Capítulo {n} de {total}': 'Глава {n} из {total}',
-  'Seções desta lição': 'Разделы этого урока',
+  'Seções deste conteúdo': 'Разделы этой записи',
   'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
     'В каждом разделе те же элементы, что и на странице PDF тетради.',
   'Seção {n}': 'Раздел {n}',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
     'Предпросмотр показывает тетрадь до последних изменений. Обновите предпросмотр, чтобы удалять разделы или отмечать элементы.',
-  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
-    'Эта глава относится к обложке, панели или оглавлению: в ней нет элементов урока.',
-  'Esta seção não tem itens da lição (tradução ou favoritos).':
-    'В этом разделе нет элементов урока (перевод или избранное).',
-  'Lição {n} · seção {total}': 'Урок {n} · раздел {total}',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'Эта глава относится к обложке, панели или оглавлению: в ней нет элементов записи.',
+  'Esta seção não tem itens do conteúdo (tradução ou favoritos).':
+    'В этом разделе нет элементов записи (перевод или избранное).',
+  'Conteúdo {n} · seção {total}': 'Запись {n} · раздел {total}',
   'Itens desta seção': 'Элементы этого раздела',
   'Apagar seção': 'Удалить раздел',
   'Apagar esta seção?': 'Удалить этот раздел?',
   'Ver no EPUB': 'Посмотреть в EPUB',
-  'Ver no EPUB · Lição {n}': 'Посмотреть в EPUB · Урок {n}',
-  'Lição {n}: seção {total} apagada': 'Урок {n}: раздел {total} удалён',
+  'Ver no EPUB · Conteúdo {n}': 'Посмотреть в EPUB · Запись {n}',
+  'Conteúdo {n}: seção {total} apagada': 'Запись {n}: раздел {total} удалён',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'Заметка {n}',
   'Uma nota do Caderno está incompleta ou corrompida.':
     'Заметка в тетради неполная или повреждена.',
   'A nota passou do limite de 10.000 caracteres.': 'Заметка превышает лимит в 10 000 символов.',
   'O Caderno chegou ao limite de 200 notas.': 'В тетради уже 200 заметок — это предел.',
-  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
-    'Ссылка не работает: этого урока или заметки больше нет в тетради.',
+  'Link quebrado: o conteúdo ou a nota não existe mais neste Caderno.':
+    'Ссылка не работает: этой записи или заметки больше нет в тетради.',
   'Esta nota não está no Caderno.': 'Этой заметки нет в тетради.',
   Notas: 'Заметки',
   'Criada em': 'Создана',
@@ -1267,8 +1271,8 @@ export default {
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'Заметка {n}: ссылка на «{destino}» стала текстом (цель не восстановлена).',
   'Notas desligadas · {n} guardadas': 'Заметки выключены · сохранено: {n}',
-  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
-    'Заметок пока нет. В заметках можно хранить всё, что хочется запомнить, со ссылками на уроки.',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
+    'Заметок пока нет. В заметках можно хранить всё, что хочется запомнить, со ссылками на записи.',
   'Mostrar a seção "Notas" no PDF e no EPUB': 'Показывать раздел «Заметки» в PDF и EPUB',
   'Desligada, as notas continuam guardadas no Caderno.':
     'Если раздел выключен, заметки остаются в тетради.',
@@ -1295,8 +1299,8 @@ export default {
   'Descartar as mudanças?': 'Отменить изменения?',
   'A nota tem mudanças que ainda não foram salvas.': 'В заметке есть несохранённые изменения.',
   Descartar: 'Отменить',
-  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
-    'Простой Markdown: # заголовок, **жирный**, *курсив*, - список, 1. список, - [ ] флажок. Ссылки только на уроки и заметки этой тетради.',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para conteúdos e notas deste Caderno.':
+    'Простой Markdown: # заголовок, **жирный**, *курсив*, - список, 1. список, - [ ] флажок. Ссылки только на записи и заметки этой тетради.',
   // E03: tipos de Caderno e de lição.
   Idiomas: 'Языки',
   Música: 'Музыка',
@@ -1324,31 +1328,31 @@ export default {
   'Tempo de preparo': 'Время приготовления',
   Tipo: 'Тип',
   Etiquetas: 'Метки',
-  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
-    'Тип тетради или урока не существует или не подходит к содержанию урока.',
-  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
-    'Поле урока не существует, пустое или длиннее 200 символов.',
+  'O tipo do Caderno ou de um conteúdo não existe ou não combina com o texto do conteúdo.':
+    'Тип тетради или записи не существует или не подходит к тексту записи.',
+  'Um campo de um conteúdo não existe, está vazio ou passou de 200 caracteres.':
+    'Поле записи не существует, пустое или длиннее 200 символов.',
   'Ano inválido. Use um número inteiro de 1 a 9999.':
     'Неверный год. Укажите целое число от 1 до 9999.',
   'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
     'Каждая метка должна содержать от 1 до 40 символов, без переноса строки и без « · ».',
-  'Esta lição já tem essa etiqueta.': 'У этого урока уже есть такая метка.',
-  'A lição chegou ao limite de 20 etiquetas.': 'У урока уже максимальное число меток: 20.',
+  'Este conteúdo já tem essa etiqueta.': 'У этой записи уже есть такая метка.',
+  'O conteúdo chegou ao limite de 20 etiquetas.': 'У записи уже максимальное число меток: 20.',
   'O tipo do Caderno não pôde ser lido (fica Idiomas).':
     'Не удалось прочитать тип тетради (будет «Языки»).',
-  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
-    'Урок {n}: поля или метки не латиницей, нарисованные в PDF как изображение, не удалось прочитать.',
-  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
-    'Поля, сохранённые от других типов урока (на странице видны только поля текущего типа).',
+  'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'Запись {n}: поля или метки не латиницей, нарисованные в PDF как изображение, не удалось прочитать.',
+  'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).':
+    'Поля, сохранённые от других типов записи (на странице видны только поля текущего типа).',
   // E03 (2/2): tipo, campos e etiquetas nas telas.
   'Tipo do Caderno': 'Тип тетради',
-  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
-    'В этом типе у каждого урока свой язык: язык тетради — только язык по умолчанию для новых уроков.',
-  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
-    'В этом типе уроки создаются вне изучения. Чтобы повторять урок, отметьте «Изучать этот урок» в разделе «Управление тетрадью».',
-  Lição: 'Урок',
-  'Tipo da lição': 'Тип урока',
-  'Campos da lição': 'Поля урока',
+  'Neste tipo, cada conteúdo tem o próprio idioma: o idioma do Caderno é só o padrão dos conteúdos novos.':
+    'В этом типе у каждой записи свой язык: язык тетради — только язык по умолчанию для новых записей.',
+  'Neste tipo, os conteúdos nascem fora do estudo. Para revisar um conteúdo, marque "Estudar este conteúdo" no Gerenciar Caderno.':
+    'В этом типе записи создаются вне изучения. Чтобы повторять запись, отметьте «Изучать эту запись» в разделе «Управление тетрадью».',
+  'Dados do conteúdo': 'Данные записи',
+  'Tipo do conteúdo': 'Тип записи',
+  'Campos do conteúdo': 'Поля записи',
   'Nova etiqueta': 'Новая метка',
   'Acrescentar etiqueta': 'Добавить метку',
   'Tirar a etiqueta': 'Убрать метку',
@@ -1359,38 +1363,36 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Изменение типа, полей или меток не считается днём занятий.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Idioma padrão das lições': 'Язык уроков по умолчанию',
-  'Idioma da lição': 'Язык урока',
-  'Título da lição (opcional)': 'Название урока (необязательно)',
-  'Sem título, a lição usa a primeira linha.': 'Без названия урок использует первую строку.',
-  'Conteúdo da lição': 'Содержание урока',
+  'Idioma padrão dos conteúdos': 'Язык записей по умолчанию',
+  'Título do conteúdo (opcional)': 'Название записи (необязательно)',
+  'Sem título, o conteúdo usa a primeira linha.': 'Без названия запись использует первую строку.',
+  'Texto do conteúdo': 'Текст записи',
   'Um item por linha.': 'Один элемент в строке.',
   'Escreva como quiser: as quebras de linha ficam.':
     'Пишите как хотите: переносы строк сохраняются.',
-  'Nova lição': 'Новый урок',
-  'Nova lição · {titulo}': 'Новый урок · {titulo}',
-  'Lição acrescentada. Baixe o JSON para guardar.':
-    'Урок добавлен. Скачайте JSON, чтобы сохранить его.',
+  'Novo conteúdo · {titulo}': 'Новая запись · {titulo}',
+  'Conteúdo acrescentado. Baixe o JSON para guardar.':
+    'Запись добавлена. Скачайте JSON, чтобы сохранить её.',
   'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
     'Эта тетрадь сохраняется только когда вы скачиваете JSON. На сайте ничего не хранится.',
-  'Escreva o conteúdo da lição.': 'Напишите содержание урока.',
-  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
-    'Этот тип тетради не принимает уроки этого типа. Чтобы собрать уроки на другие темы, используйте смешанную тетрадь.',
+  'Escreva o texto do conteúdo.': 'Напишите текст записи.',
+  'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
+    'Этот тип тетради не принимает записи этого типа. Чтобы собрать записи на другие темы, используйте смешанную тетрадь.',
   // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
   'Tipo de Caderno restrito': 'Ограниченный тип тетради',
-  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
-    'Тип «{caderno}» ограничен и не принимает уроки типа «{licao}». Чтобы добавить этот урок, сделайте тетрадь смешанной: она будет принимать все типы.',
-  'Dá para desfazer no "Editar Caderno": as lições continuam.':
-    'Это можно отменить в «Изменить тетрадь»: уроки останутся.',
+  'O tipo {caderno} é restrito e não aceita conteúdos do tipo {licao}. Para acrescentar este conteúdo, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'Тип «{caderno}» ограничен и не принимает записи типа «{licao}». Чтобы добавить эту запись, сделайте тетрадь смешанной: она будет принимать все типы.',
+  'Dá para desfazer no "Editar Caderno": os conteúdos continuam.':
+    'Это можно отменить в «Изменить тетрадь»: записи останутся.',
   'Tornar Misto': 'Сделать смешанной',
   'Outros tipos (tornam o Caderno Misto)': 'Другие типы (делают тетрадь смешанной)',
   'Editar Caderno': 'Изменить тетрадь',
   'Editar Caderno · {titulo}': 'Изменить тетрадь · {titulo}',
-  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
-    'Уроков, которые этот тип не принимает: {n}. Они остаются в тетради с пометкой «Смешанный».',
+  'Conteúdos que este tipo não aceita: {n}. Eles continuam no Caderno, com a marca "Misto".':
+    'Записей, которые этот тип не принимает: {n}. Они остаются в тетради с пометкой «Смешанный».',
   'Desfazer: voltar a {tipo}': 'Отменить: вернуть тип «{tipo}»',
-  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
-    'Тетрадь возвращается к прежнему типу и перестаёт принимать новые уроки других типов. Уже добавленные уроки остаются.',
+  'O Caderno volta ao tipo anterior e deixa de aceitar conteúdos novos de outros tipos. Os conteúdos que já existem continuam.':
+    'Тетрадь возвращается к прежнему типу и перестаёт принимать новые записи других типов. Уже добавленные записи остаются.',
   'Editar o Caderno não conta como dia de estudo.': 'Изменение тетради не считается днём занятий.',
   Salvar: 'Сохранить',
   'Caderno editado.': 'Тетрадь изменена.',
@@ -1411,8 +1413,8 @@ export default {
     'Начните новую тетрадь: языки, музыка, кулинария, смешанная…',
   'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
     'Откройте тетрадь (JSON, PDF или EPUB), чтобы заниматься или повторять.',
-  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
-    'Измените название и тип, управляйте уроками и режимом повторения.',
+  'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
+    'Измените название и тип, управляйте записями и режимом повторения.',
   'Caderno ou texto': 'Тетрадь или текст',
   'Caderno ou livro': 'Тетрадь или книга',
   'Legendas (também VTT)': 'Субтитры (также VTT)',
@@ -1425,17 +1427,17 @@ export default {
   'Escolha o Caderno': 'Выберите тетрадь',
   'Qual Caderno você quer editar?': 'Какую тетрадь вы хотите изменить?',
   'Novo, ainda não baixado': 'Новая, ещё не скачана',
-  'Escolha a lição': 'Выберите урок',
-  'Qual lição você quer editar?': 'Какой урок вы хотите изменить?',
+  'Escolha o conteúdo': 'Выберите запись',
+  'Qual conteúdo você quer editar?': 'Какую запись вы хотите изменить?',
   'Caderno já aberto': 'Тетрадь уже открыта',
-  'Gerenciar páginas e lições': 'Управлять страницами и уроками',
+  'Gerenciar páginas e conteúdos': 'Управлять страницами и записями',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'Документация',
   Diário: 'Дневник',
   'Conteúdo livre': 'Свободное содержание',
   Data: 'Дата',
-  'Novo conteúdo': 'Новое содержание',
-  'Idioma do conteúdo': 'Язык содержания',
+  'Novo conteúdo': 'Новая запись',
+  'Idioma do conteúdo': 'Язык записи',
   'Vem com a data de hoje; dá para mudar.': 'Стоит сегодняшняя дата; её можно изменить.',
   'Como aparece no livro': 'Как это выглядит в книге',
   'Ver no livro': 'Смотреть в книге',
@@ -1443,19 +1445,19 @@ export default {
   'Adicionar ao caderno': 'Добавить в тетрадь',
   'Sair sem salvar?': 'Выйти без сохранения?',
   'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    'Этот материал есть только на этой странице. Сохраните его отдельно или добавьте в тетрадь перед уходом, иначе он будет потерян.',
+    'Эта запись есть только на этой странице. Сохраните её отдельно или добавьте в тетрадь перед уходом, иначе она будет потеряна.',
   'Continuar editando': 'Продолжить редактирование',
   'Onde entra': 'Куда добавить',
   'No fim do Caderno': 'В конец тетради',
   'No início do Caderno': 'В начало тетради',
-  'Depois da lição {n}': 'После урока {n}',
+  'Depois do conteúdo {n}': 'После записи {n}',
   'Cadernos abertos': 'Открытые тетради',
   'Nenhum Caderno aberto.': 'Нет открытых тетрадей.',
   'Abrir outro caderno…': 'Открыть другую тетрадь…',
-  'Criar caderno novo com este conteúdo': 'Создать новую тетрадь с этим содержанием',
+  'Criar caderno novo com este conteúdo': 'Создать новую тетрадь с этой записью',
   'Este arquivo não é um Caderno.': 'Этот файл не является тетрадью.',
   Adicionar: 'Добавить',
-  'Criar conteúdo': 'Создать содержание',
+  'Criar conteúdo': 'Создать запись',
   'Mais tipos': 'Другие типы',
   'Escolha o formato do arquivo': 'Выберите формат файла',
   'Texto, frases e palavras, com áudio e flashcards': 'Текст, фразы и слова, с аудио и карточками',
@@ -1467,37 +1469,37 @@ export default {
   'Uma página do diário, com a data de hoje': 'Страница дневника с сегодняшней датой',
   'Escreva o que quiser, do seu jeito': 'Пишите что хотите, по-своему',
   'Frases (citações)': 'Фразы (цитаты)',
-  'Editar um conteúdo': 'Редактировать содержание',
-  'Escolha o conteúdo do Caderno e edite.': 'Выберите содержание тетради и отредактируйте его.',
+  'Editar um conteúdo': 'Редактировать запись',
+  'Escolha o conteúdo do Caderno e edite.': 'Выберите запись тетради и отредактируйте её.',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     'Закладка — это файл .json с вашим прогрессом: откройте его, чтобы продолжить с того места, где остановились.',
-  'Conteúdo salvo': 'Сохранённый материал',
+  'Conteúdo salvo': 'Сохранённая запись',
   'Salvar avulso': 'Сохранить отдельно',
   'Formato do arquivo': 'Формат файла',
-  'Conteúdo salvo: {x}': 'Материал сохранён: {x}',
+  'Conteúdo salvo: {x}': 'Запись сохранена: {x}',
   'Estudar agora': 'Учить сейчас',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
-    'Это материал по языкам: чтобы изменить слова, фразы или текст, используйте «Учить сейчас».',
+    'Это запись по языкам: чтобы изменить слова, фразы или текст, используйте «Учить сейчас».',
   'Este arquivo é um Caderno: use Abrir Caderno.':
     'Этот файл — тетрадь: используйте «Открыть тетрадь».',
   'Este arquivo é um Marcador: use Abrir marcador.':
     'Этот файл — закладка: используйте «Открыть закладку».',
   'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
-    'Этот файл не является материалом, сохранённым приложением. Чтобы прочитать внешний файл, используйте карточку «Читать».',
-  '📂 Abrir conteúdo salvo': '📂 Открыть сохранённый материал',
-  'Arquivo do conteúdo salvo': 'Файл сохранённого материала',
-  'Não foi possível abrir o conteúdo salvo.': 'Не удалось открыть сохранённый материал.',
+    'Этот файл не является записью, сохранённой приложением. Чтобы прочитать внешний файл, используйте карточку «Читать».',
+  '📂 Abrir conteúdo salvo': '📂 Открыть сохранённую запись',
+  'Arquivo do conteúdo salvo': 'Файл сохранённой записи',
+  'Não foi possível abrir o conteúdo salvo.': 'Не удалось открыть сохранённую запись.',
   'Como abrir este arquivo': 'Как открыть этот файл',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
-    'Откройте Aprendendo Palavras, выберите «Открыть сохранённый материал» и укажите этот файл.',
+    'Откройте Aprendendo Palavras, выберите «Открыть сохранённую запись» и укажите этот файл.',
   // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
   Caderno: 'Тетрадь',
-  'Editar conteúdo': 'Редактировать материал',
+  'Editar conteúdo': 'Редактировать запись',
   'Salvar no Caderno': 'Сохранить в тетрадь',
   'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
-    'Метки попадают в тетрадь; отдельно сохранённый материал их пока не хранит.',
+    'Метки попадают в тетрадь; отдельно сохранённая запись их пока не хранит.',
   'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
-    'Редактирование — не повторение: этап и дата повторения материала не меняются.',
+    'Редактирование — не повторение: этап и дата повторения записи не меняются.',
   'Tradução de cada trecho': 'Перевод каждого фрагмента',
   'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
     'Неизменённый фрагмент сохраняет перевод и отметку «Повторение», даже если он переместился. Для нового или изменённого фрагмента нужен перевод.',
@@ -1510,10 +1512,10 @@ export default {
   Completar: 'Заполнить',
   'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
     'Эта тетрадь больше не открыта. Откройте её файл снова, чтобы редактировать.',
-  'Conteúdo editado.': 'Материал изменён.',
+  'Conteúdo editado.': 'Запись изменена.',
   'Falta a tradução de 1 trecho.': 'Нет перевода для 1 фрагмента.',
   'Falta a tradução de {n} trechos.': 'Нет перевода для {n} фрагментов.',
-  'Que tipo de conteúdo?': 'Какой тип материала?',
+  'Que tipo de conteúdo?': 'Какой тип записи?',
   'No editor': 'В редакторе',
   'Sugerido para este Caderno': 'Рекомендуется для этой тетради',
 };

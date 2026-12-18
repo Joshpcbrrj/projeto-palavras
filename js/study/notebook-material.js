@@ -200,7 +200,7 @@ export function newVersionState(
  * Lições do Caderno para a lista do app, com a variante de cada uma (Decisão 22).
  * @returns {{id: string, numero: number, titulo: string, modo: string, dataCriacao: string,
  *   dataRevisao: string, foraDoEstudo: boolean, idioma: string, languageName: string}[]}
- *   `foraDoEstudo`: a lição foi desmarcada de "Estudar esta lição" (E01); `tipo` (o tipo
+ *   `foraDoEstudo`: a lição foi desmarcada de "Estudar este conteúdo" (E01); `tipo` (o tipo
  *   efetivo) e `etiquetas` (E03)
  */
 export function notebookLessons(notebook, uiLanguage) {

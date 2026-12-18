@@ -122,7 +122,7 @@ describe('buildDashboard', () => {
       'Criado por: Ana',
       'Idioma: Inglês',
       'Tipo: Idiomas',
-      'Lições: 2',
+      'Conteúdos: 2',
     ]);
     expect(lines(study)).toEqual([
       'Última revisão no app: quinta-feira, 3 de dezembro de 2026',
@@ -133,8 +133,8 @@ describe('buildDashboard', () => {
     expect(study.notas).toEqual(['Aberturas do arquivo fora do app não são registradas.']);
     expect(lines(reviews)).toEqual([
       `Status do caderno: ${NOTEBOOK_STATUS.estudouComAtrasadas}`,
-      'Atrasadas: 1 lição',
-      'Para hoje: 1 lição',
+      'Atrasadas: 1 conteúdo',
+      'Para hoje: 1 conteúdo',
       // Prompt 20: a atrasada mais antiga, e não "Nenhuma revisão futura".
       'Próxima revisão: quarta-feira, 2 de dezembro de 2026',
       'Modo de revisão: Escada',
@@ -154,7 +154,7 @@ describe('buildDashboard', () => {
       'Estudo interrompido em: quinta-feira, 3 de dezembro de 2026',
     ]);
     expect(lines(reviews)[0]).toBe(`Status do caderno: ${NOTEBOOK_STATUS.semEstudoComAtrasadas}`);
-    expect(lines(reviews)[1]).toBe('Atrasadas: 2 lições');
+    expect(lines(reviews)[1]).toBe('Atrasadas: 2 conteúdos');
   });
 
   test('próxima revisão futura e sequência de 1 dia', () => {
@@ -163,8 +163,8 @@ describe('buildDashboard', () => {
     expect(lines(p.sections[1])[1]).toBe('Sequência atual: 1 dia');
     expect(lines(p.sections[2])).toEqual([
       `Status do caderno: ${NOTEBOOK_STATUS.estudouSemPendentes}`,
-      'Atrasadas: 0 lições',
-      'Para hoje: 0 lições',
+      'Atrasadas: 0 conteúdos',
+      'Para hoje: 0 conteúdos',
       'Próxima revisão: quarta-feira, 2 de dezembro de 2026',
       'Modo de revisão: Escada',
     ]);
@@ -173,10 +173,10 @@ describe('buildDashboard', () => {
   test('o aviso de pendentes aparece só com o evento de lição nova ou editada', () => {
     const notebook = baseNotebook();
     expect(dashboard(notebook, { evento: STUDY_EVENTS.licaoNova }).sections[2].notices).toEqual([
-      'Lição nova adicionada, mas falta revisar 2 lições',
+      'Conteúdo novo adicionado, mas falta revisar 2 conteúdos',
     ]);
     expect(dashboard(notebook, { evento: STUDY_EVENTS.licaoEditada }).sections[2].notices).toEqual([
-      'Lição editada, mas falta revisar 2 lições',
+      'Conteúdo editado, mas falta revisar 2 conteúdos',
     ]);
     const withoutPending = createNotebook({ titulo: 'X', idioma: 'en-US' }, words, {
       hoje: day(3),

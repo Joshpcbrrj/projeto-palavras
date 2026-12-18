@@ -33,13 +33,13 @@ import {
 import { perLessonLanguage } from './notebook-types.js';
 
 export const EDIT_MESSAGES = Object.freeze({
-  palavraRepetida: 'Essa palavra já está nesta lição.',
-  fraseRepetida: 'Essa frase já está nesta lição.',
-  licaoVazia: 'A lição precisa de pelo menos um item.',
-  semLicao: 'Esta lição não está no Caderno.',
-  semMudanca: 'Nada foi alterado nesta lição.',
-  item: 'Este item não está na lição.',
-  modo: 'Esta edição não vale para o modo da lição.',
+  palavraRepetida: 'Essa palavra já está neste conteúdo.',
+  fraseRepetida: 'Essa frase já está neste conteúdo.',
+  licaoVazia: 'O conteúdo precisa de pelo menos um item.',
+  semLicao: 'Este conteúdo não está no Caderno.',
+  semMudanca: 'Nada foi alterado neste conteúdo.',
+  item: 'Este item não está no conteúdo.',
+  modo: 'Esta edição não vale para o modo do conteúdo.',
   traducaoNovos: 'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.',
 });
 

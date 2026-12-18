@@ -159,7 +159,7 @@ describe('limite do arquivo', () => {
 
 describe('rótulos do Caderno nos oito idiomas', () => {
   test('nenhum rótulo fica em português', () => {
-    const keys = ['Caderno de Estudos', 'Criado por', 'Versão do conteúdo', 'Lições', 'Capa'];
+    const keys = ['Caderno de Estudos', 'Criado por', 'Versão do conteúdo', 'Conteúdos', 'Capa'];
     for (const language of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
       for (const key of keys) expect(translate(key, language), `${language}: ${key}`).not.toBe(key);
     }
@@ -169,7 +169,7 @@ describe('rótulos do Caderno nos oito idiomas', () => {
   });
 });
 
-describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
+describe('"Conteúdo" no lugar de "Lição" e "Sessão" nos arquivos do Caderno', () => {
   // Gera o PDF guardando todo texto desenhado: o que cabe em Latin-1 passa por doc.text e o
   // resto pelo rasterizador. A primeira lição tem item fraco, para a legenda de revisão aparecer.
   function drawnText(notebook, uiLanguage) {
@@ -202,7 +202,7 @@ describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
   test.each(Object.keys(UI_LANGUAGES))('%s: PDF e EPUB sem a palavra antiga', (language) => {
     const pdf = drawnText(notebook, language);
     expect(pdf).toContain(LESSON_1_HEADER[language]);
-    expect(pdf).toContain(`${translate('Lições', language)}: 2`);
+    expect(pdf).toContain(`${translate('Conteúdos', language)}: 2`);
     expect(pdf).toContain(
       translate('itens destacados precisam de atenção na próxima revisão.', language)
     );
@@ -218,14 +218,14 @@ describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
       .map(([, content]) => content.replace(/<[^>]*>/g, ' '))
       .join('\n');
     expect(visible).toContain(LESSON_1_HEADER[language]);
-    expect(visible).toContain(`${translate('Lições', language)}: 2`);
+    expect(visible).toContain(`${translate('Conteúdos', language)}: 2`);
     expect(visible).toContain(
       translate('itens destacados precisam de atenção na próxima revisão.', language)
     );
     expect(visible).not.toMatch(OLD_WORD[language]);
   });
 
-  test('mensagens de validação do Caderno usam "lição" nos oito idiomas', () => {
+  test('mensagens de validação do Caderno usam "conteúdo" nos oito idiomas', () => {
     for (const language of Object.keys(UI_LANGUAGES)) {
       for (const message of Object.values(NOTEBOOK_MESSAGES)) {
         expect(translate(message, language), `${language}: ${message}`).not.toMatch(
@@ -233,7 +233,7 @@ describe('"Lição" no lugar de "Sessão" nos arquivos do Caderno', () => {
         );
       }
     }
-    expect(NOTEBOOK_MESSAGES.semSessoes).toBe('O Caderno precisa ter pelo menos uma lição.');
+    expect(NOTEBOOK_MESSAGES.semSessoes).toBe('O Caderno precisa ter pelo menos um conteúdo.');
   });
 });
 
@@ -259,7 +259,7 @@ describe('PDF do Caderno', () => {
     expect(await pageText(pdf, 4)).toContain('Sumário');
     const session = await pageText(pdf, 5);
     for (const passage of [
-      'LIÇÃO 1',
+      'CONTEÚDO 1',
       'Viagem',
       'CRIADO EM',
       'REVISAR EM',

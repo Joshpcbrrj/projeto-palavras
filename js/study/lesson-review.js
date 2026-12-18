@@ -27,9 +27,9 @@ import { inReview, isKeepsake, nextReviewByMode } from './review-mode.js';
 import { LISTENING_MARKS, markLevel } from './study-result.js';
 
 export const REVIEW_MESSAGES = Object.freeze({
-  semLicao: 'Esta lição não está no Caderno.',
-  foraDaRevisao: 'Esta lição não está na revisão.',
-  conteudoDiferente: 'O resultado do estudo não corresponde a esta lição.',
+  semLicao: 'Este conteúdo não está no Caderno.',
+  foraDaRevisao: 'Este conteúdo não está na revisão.',
+  conteudoDiferente: 'O resultado do estudo não corresponde a este conteúdo.',
   outroCaderno: 'Este arquivo é de outro Caderno.',
 });
 

@@ -31,7 +31,7 @@ export const MANAGE_PDF_TEXTS = Object.freeze({
   ...MANAGE_TEXTS,
   titulo: 'Gerenciar Caderno (PDF)',
   subtitulo:
-    'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
+    'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
   enviar: 'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher',
   enviarHelp: 'PDF ou JSON do Caderno',
   semArquivo: 'Envie o PDF ou o JSON do Caderno.',
@@ -40,14 +40,14 @@ export const MANAGE_PDF_TEXTS = Object.freeze({
   pagina: 'Página',
   desatualizada:
     'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.',
-  semLicao: 'Esta página é da capa, do painel ou do sumário: não tem itens de lição.',
-  semItens: 'Esta página não tem itens da lição (tradução ou favoritos).',
-  paginaDaLicao: 'Lição {n} · página {total}',
+  semLicao: 'Esta página é da capa, do painel ou do sumário: não tem itens de conteúdo.',
+  semItens: 'Esta página não tem itens do conteúdo (tradução ou favoritos).',
+  paginaDaLicao: 'Conteúdo {n} · página {total}',
   itensDaPagina: 'Itens desta página',
   apagarPagina: '🗑 Apagar página',
   apagarPaginaTitulo: 'Apagar esta página?',
   verNoPdf: 'Ver no PDF',
-  verLicao: 'Ver no PDF · Lição {n}',
+  verLicao: 'Ver no PDF · Conteúdo {n}',
 });
 
 export class ManagePdfScreen extends ManageNotebookScreen {

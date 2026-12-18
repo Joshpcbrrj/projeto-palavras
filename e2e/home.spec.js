@@ -71,7 +71,7 @@ test('a tela inicial segue a demo: Caderno no alto, "Criar conteúdo", "Continua
 test('"Editar Caderno", "Editar um conteúdo" e o Gerenciar pela tela inicial', async ({ page }) => {
   await open(page);
   const card = await createMusicNotebook(page);
-  await expect(card).toContainText('1 lição · Versão 1');
+  await expect(card).toContainText('1 conteúdo · Versão 1');
   const original = await saveNotebook(page, card);
 
   await page.goto('./#/');
@@ -91,11 +91,11 @@ test('"Editar Caderno", "Editar um conteúdo" e o Gerenciar pela tela inicial', 
   await option.press('Enter');
   const dialog = page.getByRole('dialog');
   await dialog.locator('[data-edit-content]').click();
-  await expect(page.getByRole('heading', { name: 'Escolha a lição' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Escolha o conteúdo' })).toBeVisible();
   await page.locator('dialog [data-choice]').first().click();
   // A Letra não é de Idiomas: abre no editor geral (Decisão 83a).
   await expect(page).toHaveURL(/#\/conteudo\/letra$/);
-  await expect(page.getByLabel('Conteúdo', { exact: true })).toHaveValue('Solo voy con mi pena');
+  await expect(page.getByLabel('Texto', { exact: true })).toHaveValue('Solo voy con mi pena');
   await expect(page.locator('dialog')).toHaveCount(0);
   await page.getByRole('link', { name: 'Caderno' }).click();
   await expect(page).toHaveURL(/#\/revisar\?area=cadernos$/);

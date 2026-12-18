@@ -30,10 +30,10 @@ export const EDIT_NOTEBOOK_TEXTS = Object.freeze({
   rotulo: 'Editar Caderno · {titulo}',
   titulo: 'Editar Caderno',
   foraDaRegra:
-    'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".',
+    'Conteúdos que este tipo não aceita: {n}. Eles continuam no Caderno, com a marca "Misto".',
   desfazer: 'Desfazer: voltar a {tipo}',
   desfazerAjuda:
-    'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.',
+    'O Caderno volta ao tipo anterior e deixa de aceitar conteúdos novos de outros tipos. Os conteúdos que já existem continuam.',
   ajuda: 'Editar o Caderno não conta como dia de estudo.',
   salvar: 'Salvar',
   feito: 'Caderno editado.',
@@ -58,7 +58,7 @@ export const editNotebookLabel = (notebook) =>
  * @param {() => void} [options.undo] volta ao tipo anterior
  * @param {() => void} [options.manage] leva a edição validada ao Gerenciar na visita
  * @param {string} [options.manageHref] o Gerenciar do formato do Caderno (E13 2/2): mostra o
- *   link "Gerenciar páginas e lições", que fecha o diálogo e leva até ele. Sem ele (aberto pelo
+ *   link "Gerenciar páginas e conteúdos", que fecha o diálogo e leva até ele. Sem ele (aberto pelo
  *   próprio Gerenciar), nada.
  * @param {boolean} [options.lessons] mostra "Editar um conteúdo" (Prompt 3, Decisão 83): salva o
  *   que mudou e fecha com `'lesson'`, para quem abriu escolher o conteúdo e editá-lo

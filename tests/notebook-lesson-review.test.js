@@ -202,7 +202,7 @@ describe('entrada no card "Cadernos abertos"', () => {
     await openNotebook();
     expect([1, 2, 3].map((n) => Boolean(lessonButton(n)))).toEqual([true, true, true]);
     expect(lessonButton(4)).toBeNull();
-    expect(lessonButton(1).getAttribute('aria-label')).toBe('Revisar · Lição 1');
+    expect(lessonButton(1).getAttribute('aria-label')).toBe('Revisar · Conteúdo 1');
     // "Revisar" fica ao lado do "Editar".
     expect(lessonButton(1).previousElementSibling.dataset.editLesson).toBeDefined();
     const queue = root.querySelector('[data-review-queue]');
@@ -241,7 +241,7 @@ describe('estudar a lição', () => {
     await openNotebook();
     const screen = mountStudy(startReview(1));
     const banner = root.querySelector('[data-lesson-review]');
-    expect(text(banner)).toContain('Revisando a Lição 1 do Caderno Inglês de viagem');
+    expect(text(banner)).toContain('Revisando o Conteúdo 1 do Caderno Inglês de viagem');
     expect(banner.querySelector('[data-finish-review]').textContent.trim()).toBe(T.concluir);
     expect(screen.config.idioma).toBe('en-GB');
     expect(root.querySelector('select#cfgLanguage')).toBeNull();
@@ -348,16 +348,16 @@ describe('concluir a revisão', () => {
 
     expect(root.querySelector('[data-reviewed-badge]').textContent.trim()).toBe(T.selo);
     const summary = root.querySelector('[data-review-summary]');
-    expect(text(summary)).toContain('Lições revisadas: 1');
+    expect(text(summary)).toContain('Conteúdos revisados: 1');
     expect(text(summary)).toContain('Lembrei: 1');
     expect(text(summary)).toContain('Preciso rever: 0');
-    expect(text(summary)).toContain('Lições pendentes: 1');
-    expect(text(summary)).toContain('Lição 1 · Na estação · Lembrei');
+    expect(text(summary)).toContain('Conteúdos pendentes: 1');
+    expect(text(summary)).toContain('Conteúdo 1 · Na estação · Lembrei');
     expect(text(summary)).toContain('Sequência atual: 1 dia');
     expect(text(summary)).toContain('Dia de estudo adicionado, mas revisões em atraso');
     expect(root.querySelector('[data-notebook-download]').open).toBe(true);
     const next = root.querySelector('[data-review-next]');
-    expect(text(next)).toBe(`${T.proximaLicao} · Lição 2`);
+    expect(text(next)).toBe(`${T.proximaLicao} · Conteúdo 2`);
     next.click();
     expect(navigate.mock.calls.at(-1)[1].lessonReview.number).toBe(2);
 
@@ -379,7 +379,7 @@ describe('concluir a revisão', () => {
     root.querySelector('[data-review-next]').click();
     studyWithMarks(mountStudy({ route: 'frases', params: navigate.mock.calls.at(-1)[1] }), []);
     await finish('rever');
-    expect(text(root.querySelector('[data-review-summary]'))).toContain('Lições revisadas: 2');
+    expect(text(root.querySelector('[data-review-summary]'))).toContain('Conteúdos revisados: 2');
     expect(root.querySelector('[data-review-next]')).toBeNull();
     expect(root.querySelector('[data-review-queue]')).toBeNull();
 

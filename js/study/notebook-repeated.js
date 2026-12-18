@@ -25,16 +25,16 @@ import { itemKey } from './notebook-edit.js';
 
 /** Textos das marcas (traduzidos pelo catálogo, nos 8 idiomas). */
 export const REPEATED_TEXTS = Object.freeze({
-  [TYPES.WORDS]: 'Palavra já estudada na Lição {n}',
-  [TYPES.SENTENCES]: 'Frase já estudada na Lição {n}',
+  [TYPES.WORDS]: 'Palavra já estudada no Conteúdo {n}',
+  [TYPES.SENTENCES]: 'Frase já estudada no Conteúdo {n}',
   summary: Object.freeze({
     [TYPES.WORDS]: Object.freeze({
-      one: '1 palavra desta lição já foi estudada em outra lição.',
-      many: '{n} palavras desta lição já foram estudadas em outras lições.',
+      one: '1 palavra deste conteúdo já foi estudada em outro conteúdo.',
+      many: '{n} palavras deste conteúdo já foram estudadas em outros conteúdos.',
     }),
     [TYPES.SENTENCES]: Object.freeze({
-      one: '1 frase desta lição já foi estudada em outra lição.',
-      many: '{n} frases desta lição já foram estudadas em outras lições.',
+      one: '1 frase deste conteúdo já foi estudada em outro conteúdo.',
+      many: '{n} frases deste conteúdo já foram estudadas em outros conteúdos.',
     }),
   }),
 });

@@ -41,8 +41,8 @@ test('Gerenciar Caderno (PDF): visualizador, apagar página, desfazer, marcar e 
 
   const lessons = page.locator('.manage-lesson');
   await expect(lessons).toHaveCount(2);
-  await page.getByRole('button', { name: 'Ver no PDF · Lição 1' }).click();
-  await expect(page.locator('[data-page-info]')).toHaveText('Lição 1 · página 1');
+  await page.getByRole('button', { name: 'Ver no PDF · Conteúdo 1' }).click();
+  await expect(page.locator('[data-page-info]')).toHaveText('Conteúdo 1 · página 1');
   const onPage = await page.locator('.manage-items__item').count();
   expect(onPage).toBeGreaterThan(5);
   expect(onPage).toBeLessThan(WORDS.length);
@@ -53,19 +53,19 @@ test('Gerenciar Caderno (PDF): visualizador, apagar página, desfazer, marcar e 
   await expect(dialog.locator('[data-page-items] li')).toHaveCount(onPage);
   await checkAccessibility(page, 'Apagar página');
   await dialog.getByRole('button', { name: 'Apagar', exact: true }).click();
-  await expect(page.locator('[data-changes] li')).toHaveText(['Lição 1: página 1 apagada']);
+  await expect(page.locator('[data-changes] li')).toHaveText(['Conteúdo 1: página 1 apagada']);
 
   await page.getByRole('button', { name: '↶ Desfazer a última alteração' }).click();
   await expect(page.locator('[data-changes] li')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Ver no PDF · Lição 2' }).click();
-  await expect(page.locator('[data-page-info]')).toHaveText('Lição 2 · página 1');
+  await page.getByRole('button', { name: 'Ver no PDF · Conteúdo 2' }).click();
+  await expect(page.locator('[data-page-info]')).toHaveText('Conteúdo 2 · página 1');
   await page.getByRole('checkbox', { name: 'Bye now.' }).check();
   await page.getByRole('button', { name: 'Revisar', exact: true }).click();
   await expect(page.locator('[data-changes] li')).toHaveText([
-    'Lição 2: 1 item marcado como "Revisar"',
+    'Conteúdo 2: 1 item marcado como "Revisar"',
   ]);
-  await page.getByRole('button', { name: 'Mover a Lição 2 para cima' }).click();
+  await page.getByRole('button', { name: 'Mover o Conteúdo 2 para cima' }).click();
   // A prévia volta a valer sozinha depois da pausa.
   await expect(page.locator('[data-stale-preview]')).toBeHidden({ timeout: 30_000 });
 
@@ -124,21 +124,21 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   await viewer.locator('[data-chapter="sessao-2.xhtml"]').click();
   await expect(page.locator('#manageChapter')).toHaveValue('sessao-2.xhtml');
   await expect(page).toHaveURL(/#\/gerenciar-epub$/);
-  await expect(page.locator('[data-page-info]')).toHaveText('Lição 2 · seção 1');
+  await expect(page.locator('[data-page-info]')).toHaveText('Conteúdo 2 · seção 1');
 
   // A seleção de texto do capítulo chega ao app (também no WebKit).
   await viewer.locator('[data-item="1"] .item').selectText();
   expect(await page.evaluate(() => getSelection().toString())).toBe('Bye now.');
 
   // Seções: as mesmas páginas do PDF, com a marca no capítulo.
-  await page.getByRole('button', { name: 'Ver no EPUB · Lição 1' }).click();
+  await page.getByRole('button', { name: 'Ver no EPUB · Conteúdo 1' }).click();
   const sections = page.locator('[data-action="section"]');
   expect(await sections.count()).toBeGreaterThan(1);
   await expect(viewer.locator('[data-section]')).toHaveCount(await sections.count());
   // Sem diálogo aberto: o capítulo com as marcas das seções é conferido em todos os navegadores.
   await checkAccessibility(page, 'Gerenciar Caderno (EPUB), lição com seções');
   await page.getByRole('button', { name: 'Seção 2', exact: true }).click();
-  await expect(page.locator('[data-page-info]')).toHaveText('Lição 1 · seção 2');
+  await expect(page.locator('[data-page-info]')).toHaveText('Conteúdo 1 · seção 2');
   await expect(viewer.locator('[data-section="2"]')).toBeInViewport();
   const onSection = await page.locator('.manage-items__item').count();
   expect(onSection).toBeGreaterThan(5);
@@ -149,16 +149,16 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   await expect(dialog.locator('[data-page-items] li')).toHaveCount(onSection);
   await checkAccessibility(page, 'Apagar seção');
   await dialog.getByRole('button', { name: 'Apagar', exact: true }).click();
-  await expect(page.locator('[data-changes] li')).toHaveText(['Lição 1: seção 2 apagada']);
+  await expect(page.locator('[data-changes] li')).toHaveText(['Conteúdo 1: seção 2 apagada']);
   await page.getByRole('button', { name: '↶ Desfazer a última alteração' }).click();
   await expect(page.locator('[data-changes] li')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Ver no EPUB · Lição 2' }).click();
+  await page.getByRole('button', { name: 'Ver no EPUB · Conteúdo 2' }).click();
   await page.getByRole('checkbox', { name: 'Bye now.' }).check();
   await page.getByRole('button', { name: 'Revisar', exact: true }).click();
   // A marcação entra nas alterações: uma prévia atrasada não pode apagar a seleção antes dela.
   await expect(page.locator('[data-changes] li')).toHaveText([
-    'Lição 2: 1 item marcado como "Revisar"',
+    'Conteúdo 2: 1 item marcado como "Revisar"',
   ]);
   await expect(page.locator('[data-stale-preview]')).toBeHidden({ timeout: 30_000 });
   await expect(viewer.locator('[data-item="1"]')).toHaveClass('revisar');

@@ -30,7 +30,7 @@ export const MANAGE_EPUB_TEXTS = Object.freeze({
   ...MANAGE_TEXTS,
   titulo: 'Gerenciar Caderno (EPUB)',
   subtitulo:
-    'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
+    'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
   enviar: 'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher',
   enviarHelp: 'EPUB ou JSON do Caderno',
   semArquivo: 'Envie o EPUB ou o JSON do Caderno.',
@@ -38,19 +38,19 @@ export const MANAGE_EPUB_TEXTS = Object.freeze({
   visualizador: 'Capítulos do Caderno',
   capitulo: 'Capítulo',
   capituloDe: 'Capítulo {n} de {total}',
-  secoes: 'Seções desta lição',
+  secoes: 'Seções deste conteúdo',
   secoesAjuda: 'Cada seção tem os mesmos itens de uma página do PDF do Caderno.',
   secao: 'Seção {n}',
   desatualizada:
     'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.',
-  semLicao: 'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.',
-  semItens: 'Esta seção não tem itens da lição (tradução ou favoritos).',
-  paginaDaLicao: 'Lição {n} · seção {total}',
+  semLicao: 'Este capítulo é da capa, do painel ou do sumário: não tem itens de conteúdo.',
+  semItens: 'Esta seção não tem itens do conteúdo (tradução ou favoritos).',
+  paginaDaLicao: 'Conteúdo {n} · seção {total}',
   itensDaPagina: 'Itens desta seção',
   apagarPagina: '🗑 Apagar seção',
   apagarPaginaTitulo: 'Apagar esta seção?',
   verNoPdf: 'Ver no EPUB',
-  verLicao: 'Ver no EPUB · Lição {n}',
+  verLicao: 'Ver no EPUB · Conteúdo {n}',
 });
 
 /** Arquivo do PDF, pela extensão ou pelo tipo informado pelo navegador. */

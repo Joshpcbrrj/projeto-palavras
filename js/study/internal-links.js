@@ -18,9 +18,10 @@ import { notebookNotes } from './notebook.js';
 export const LINK_STATES = Object.freeze({ ID: 'id', REBUILT: 'refeito', BROKEN: 'quebrado' });
 
 /** Aviso do link que não aponta para nada do Caderno. */
-export const BROKEN_LINK_NOTICE = 'Link quebrado: a lição ou a nota não existe mais neste Caderno.';
+export const BROKEN_LINK_NOTICE =
+  'Link quebrado: o conteúdo ou a nota não existe mais neste Caderno.';
 
-const WORDS = { licao: 'Lição', nota: 'Nota' };
+const WORDS = { licao: 'Conteúdo', nota: 'Nota' };
 
 /** Lições ou notas do Caderno, conforme o destino do link. */
 const targetsOf = (notebook, destino) =>

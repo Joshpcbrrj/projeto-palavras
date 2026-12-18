@@ -1,7 +1,7 @@
 /**
- * Editar um conteúdo do Caderno no editor geral e o "Nova lição" (Prompt 3, parte 1c; Decisões
+ * Editar um conteúdo do Caderno no editor geral e o "Novo conteúdo" (Prompt 3, parte 1c; Decisões
  * 83a e 85): a barra do modo de edição, "Salvar no Caderno" e a volta ao card (D1), a tradução de
- * cada trecho (D2), a escolha do tipo do "Nova lição" (D3), as etiquetas quando o editor vem de
+ * cada trecho (D2), a escolha do tipo do "Novo conteúdo" (D3), as etiquetas quando o editor vem de
  * um Caderno (D4) e o Texto no seletor ao editar (D5). Nada é guardado no navegador.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -118,7 +118,7 @@ afterEach(() => {
 describe('editar um conteúdo do Caderno', () => {
   test('a barra, a volta ao card, "Salvar no Caderno", as etiquetas e o Texto no seletor', () => {
     editFirst(recipes());
-    expect(text($('.content-bar__title'))).toBe('Editar conteúdo · Lição 1 · Receitas da vó');
+    expect(text($('.content-bar__title'))).toBe('Editar conteúdo · Conteúdo 1 · Receitas da vó');
     expect($('.content-bar__back a').getAttribute('href')).toBe('#/revisar?area=cadernos');
     expect($('[data-content-save-notebook]')).not.toBeNull();
     expect($('[data-content-add]')).toBeNull();
@@ -160,7 +160,7 @@ describe('editar um conteúdo do Caderno', () => {
     editFirst(recipes(), { askMixed, back: vi.fn() });
     fill('[data-content-type]', 'poema', 'change');
     expect($('[data-content-field="autor"]')).not.toBeNull();
-    expect(text($('.content-bar__title'))).toContain('Lição 1');
+    expect(text($('.content-bar__title'))).toContain('Conteúdo 1');
     $('[data-content-save-notebook]').click();
     await vi.waitFor(() => expect(askMixed).toHaveBeenCalledWith('culinaria', 'poema'));
     expect(firstLesson().tipo).toBe('receita');
@@ -184,7 +184,7 @@ describe('editar um conteúdo do Caderno', () => {
     editFirst(recipes(), { back });
     $('[data-content-save-notebook]').click();
     await vi.waitFor(() =>
-      expect($('[data-content-status]').textContent).toBe('Nada foi alterado nesta lição.')
+      expect($('[data-content-status]').textContent).toBe('Nada foi alterado neste conteúdo.')
     );
     expect(back).not.toHaveBeenCalled();
   });
@@ -304,7 +304,7 @@ describe('a tradução de cada trecho (D2)', () => {
   });
 });
 
-describe('o conteúdo novo do "Nova lição" (destino)', () => {
+describe('o conteúdo novo do "Novo conteúdo" (destino)', () => {
   test('a volta ao card, as etiquetas com as sugestões e o Caderno já escolhido', async () => {
     openCreatedNotebook(recipes());
     const { id } = openNotebookEntries()[0];
@@ -352,10 +352,10 @@ describe('o conteúdo novo do "Nova lição" (destino)', () => {
   });
 });
 
-describe('o card: "Nova lição" e "Editar" (D3 e Decisão 83a)', () => {
+describe('o card: "Novo conteúdo" e "Editar" (D3 e Decisão 83a)', () => {
   const mountReview = (params) => mountScreen(new ReviewScreen(params), root);
 
-  test('"Nova lição": a escolha do tipo; um tipo do editor leva ao editor com o destino', async () => {
+  test('"Novo conteúdo": a escolha do tipo; um tipo do editor leva ao editor com o destino', async () => {
     openCreatedNotebook(notebook('Minhas músicas', 'musica', { tipo: 'letra', texto: 'Lá' }));
     const { id } = openNotebookEntries()[0];
     mountReview();
@@ -372,7 +372,7 @@ describe('o card: "Nova lição" e "Editar" (D3 e Decisão 83a)', () => {
     expect(navigations[0]).toEqual({ rota: 'conteudo/letra', params: { destino: id } });
   });
 
-  test('"Nova lição": um tipo de Idiomas abre o diálogo só com Palavras, Frases e Texto', async () => {
+  test('"Novo conteúdo": um tipo de Idiomas abre o diálogo só com Palavras, Frases e Texto', async () => {
     openCreatedNotebook(notebook('Minhas músicas', 'musica', { tipo: 'letra', texto: 'Lá' }));
     mountReview();
     $('[data-new-lesson]').click();
@@ -387,7 +387,7 @@ describe('o card: "Nova lição" e "Editar" (D3 e Decisão 83a)', () => {
     expect(select.value).toBe('frases');
   });
 
-  test('"Nova lição" cancelada na escolha: nada muda', async () => {
+  test('"Novo conteúdo" cancelada na escolha: nada muda', async () => {
     openCreatedNotebook(notebook('Minhas músicas', 'musica', { tipo: 'letra', texto: 'Lá' }));
     mountReview();
     $('[data-new-lesson]').click();

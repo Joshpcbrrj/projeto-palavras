@@ -132,7 +132,7 @@ function reviewActionsHtml(openEntry, index, today) {
           <ul class="notebook-review-summary__list" data-i18n-ignore>
             ${summary.lessons.map(
               (lesson) => html`<li>
-                <strong>${translate(`Lição ${notebook.sessoes.findIndex((s) => s.id === lesson.id) + 1}`, language)}</strong>
+                <strong>${translate(`Conteúdo ${notebook.sessoes.findIndex((s) => s.id === lesson.id) + 1}`, language)}</strong>
                 · ${lesson.titulo} ·
                 ${translate(lesson.remembered ? t.lembrei : t.precisoRever, language)} ·
                 ${translate('Revisar em', language)}: ${formatLongDate(lesson.dataRevisao, language)}
@@ -160,7 +160,7 @@ function reviewActionsHtml(openEntry, index, today) {
                   data-notebook="${index}"
                   data-review-next
                 >
-                  <span>${t.proximaLicao}</span> · <span>Lição ${next.number}</span>
+                  <span>${t.proximaLicao}</span> · <span>Conteúdo ${next.number}</span>
                 </button>`
               : html`<button
                   type="button"
@@ -185,7 +185,7 @@ function notebookHtml(openEntry, index, today) {
     <div class="material__info">
       <p class="material__title">${notebook.titulo}</p>
       <p class="material__meta">
-        <span>${summary.licoes === 1 ? '1 lição' : `${summary.licoes} lições`}</span> ·
+        <span>${summary.licoes === 1 ? '1 conteúdo' : `${summary.licoes} conteúdos`}</span> ·
         <span>Versão ${notebook.versaoConteudo}</span> ·
         <span>${BASE_LANGUAGES[notebook.idioma].nome}</span> ·
         <span data-i18n-ignore>${fileName}</span>
@@ -284,7 +284,7 @@ function notebookHtml(openEntry, index, today) {
 }
 
 /**
- * Botão "Refazer o JSON a partir das lições" (Prompt 11): no Caderno quebrado e no leve
+ * Botão "Refazer o JSON a partir dos conteúdos" (Prompt 11): no Caderno quebrado e no leve
  * sozinho, quando a pessoa não tem o JSON.
  */
 function recoverButtonHtml(index) {

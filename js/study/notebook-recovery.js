@@ -42,10 +42,12 @@ import {
   MIXED_MARK,
   TAGS_LABEL,
   TAG_SEPARATOR,
+  TITLE_LABEL,
   TYPE_LABEL,
   YEAR_LIMITS,
   tagKey,
 } from './notebook-types.js';
+import { REPEATED_TEXTS } from './notebook-repeated.js';
 import { isoDate, generateId } from '../core/utils.js';
 import {
   NOTES_TEXTS,
@@ -80,9 +82,9 @@ export const RECOVERY_MESSAGES = Object.freeze({
   semTexto:
     'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.',
   semLicoes:
-    'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.',
+    'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.',
   naoReconhecido:
-    'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.',
+    'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.',
 });
 
 /** Erro da recuperação, com a mensagem pronta e a chave em `motivo`. */
@@ -100,14 +102,14 @@ export class RecoveryError extends Error {
  * calendário, capa no PDF) são acrescentadas na montagem.
  */
 export const ALWAYS_LOST = Object.freeze([
-  'A hora de criação de cada lição (fica 00:00).',
-  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).',
+  'A hora de criação de cada conteúdo (fica 00:00).',
+  'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).',
   'O nível do material (iniciante, intermediário ou fluente).',
-  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".',
-  'O idioma da tradução das lições sem tradução.',
+  'As marcas de favorito dos conteúdos que não mostram a seção "Minhas palavras importantes".',
+  'O idioma da tradução dos conteúdos sem tradução.',
   'As linhas em branco e os espaços extras dos textos.',
-  'Os identificadores internos das lições (o app cria outros).',
-  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).',
+  'Os identificadores internos dos conteúdos (o app cria outros).',
+  'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).',
 ]);
 
 /** Perdas que dependem do arquivo, com os valores entre chaves. */
@@ -115,18 +117,18 @@ export const LOSSES = Object.freeze({
   pdfCover: 'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).',
   pdfSignals: 'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.',
   dias: 'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.',
-  imageLesson: 'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.',
+  imageLesson: 'Conteúdo {n}: o texto foi desenhado como imagem e não pôde ser lido.',
   unreadLesson:
-    'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).',
-  imageItems: 'Lição {n}: {itens} itens desenhados como imagem.',
-  lessonTitle: 'Lição {n}: o título foi desenhado como imagem.',
+    'Conteúdo {n}: o texto não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).',
+  imageItems: 'Conteúdo {n}: {itens} itens desenhados como imagem.',
+  lessonTitle: 'Conteúdo {n}: o título foi desenhado como imagem.',
   notebookTitle: 'O título do Caderno foi desenhado como imagem.',
-  lessonTranslation: 'Lição {n}: a tradução foi desenhada como imagem.',
+  lessonTranslation: 'Conteúdo {n}: a tradução foi desenhada como imagem.',
   markedParagraphs:
-    'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).',
+    'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).',
   reviewMode: 'O modo de revisão do Caderno não pôde ser lido (fica a escada).',
   outOfStudy:
-    'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).',
+    'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).',
   noteImages:
     'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.',
   notesHidden:
@@ -136,7 +138,7 @@ export const LOSSES = Object.freeze({
   noteLink: 'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).',
   notebookType: 'O tipo do Caderno não pôde ser lido (fica Idiomas).',
   lessonFieldsImage:
-    'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.',
+    'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.',
 });
 
 const t = (text, language) => translate(text, language);
@@ -152,6 +154,18 @@ const uppercase = (text) => normalize(text).toUpperCase();
 const labelsCache = new Map();
 
 /**
+ * Rótulos de antes da troca de "Lição" por "Conteúdo" (Decisão 81c): a recuperação lê os
+ * arquivos baixados antes dela até o Prompt 33, que tira esta leitura.
+ */
+export const LEGACY_LABELS = Object.freeze({
+  licao: 'Lição {n}',
+  repetidos: Object.freeze(['Palavra já estudada na Lição {n}', 'Frase já estudada na Lição {n}']),
+});
+
+/** Rótulo de cada conteúdo no livro e no sumário ("CONTEÚDO N", "Conteúdo N · …"). */
+export const CONTENT_LABEL = 'Conteúdo {n}';
+
+/**
  * Rótulos de um idioma da interface, iguais aos que o PDF e o EPUB escrevem.
  * @param {string} language código de `UI_LANGUAGES`
  */
@@ -162,23 +176,27 @@ export function recoveryLabels(language) {
     uppercase(t(entry.nome, language)),
     type,
   ]);
-  const lesson = escape(uppercase(t('Lição 999', language))).replace('999', '(\\d+)');
   const numbered = (text, transform) =>
-    escape(transform(t(`${text} 999`, language))).replace('999', '(\\d+)');
+    escape(transform(t(text.replace('{n}', '999'), language))).replace('999', '(\\d+)');
+  const legacy = numbered(LEGACY_LABELS.licao, uppercase);
+  const current = numbered(CONTENT_LABEL, uppercase);
   const interval = escape(normalize(t(REVIEW_MODE_TEXTS.varios, language))).replace(
     '\\{n\\}',
     '(\\d+)'
   );
   const labels = {
     idioma: language,
-    licao: new RegExp(`^${lesson} · (${modes.map(([name]) => escape(name)).join('|')})$`, 'u'),
-    // Entrada do sumário (E01): "Lição N · Modo · título", comparada em maiúsculas.
-    tocLesson: new RegExp(`^${lesson} · `, 'u'),
+    // Etiqueta antiga, com o tipo: "LIÇÃO N · PALAVRAS".
+    licao: new RegExp(`^${legacy} · (${modes.map(([name]) => escape(name)).join('|')})$`, 'u'),
+    // Etiqueta nova, só com o número: "CONTEÚDO N"; o tipo vem na linha "Tipo: …".
+    conteudo: new RegExp(`^${current}$`, 'u'),
+    // Entrada do sumário (E01): "Conteúdo N · Tipo · título" (ou "Lição N · …"), em maiúsculas.
+    tocLesson: new RegExp(`^(?:${legacy}|${current}) · `, 'u'),
     outOfStudy: uppercase(t(OUT_OF_STUDY_MARK, language)),
     // Notas (E02): a etiqueta "NOTA N", o rótulo dos links e os campos da linha de datas.
-    notaTag: new RegExp(`^${numbered('Nota', uppercase)}$`, 'u'),
+    notaTag: new RegExp(`^${numbered('Nota {n}', uppercase)}$`, 'u'),
     noteLink: new RegExp(
-      `^(?:${numbered('Lição', normalize)}|${numbered('Nota', normalize)}) · (.+)$`,
+      `^(?:${numbered(LEGACY_LABELS.licao, normalize)}|${numbered(CONTENT_LABEL, normalize)}|${numbered('Nota {n}', normalize)}) · (.+)$`,
       'u'
     ),
     notas: {
@@ -231,8 +249,12 @@ export function recoveryLabels(language) {
     noReview: normalize(t('Nenhuma revisão concluída no app', language)),
     // Aviso das palavras repetidas (P5f): calculado na hora, não é campo do item.
     repeated: new RegExp(
-      `^(?:${['Palavra já estudada na Lição 999', 'Frase já estudada na Lição 999']
-        .map((text) => escape(normalize(t(text, language))).replace('999', '\\d+'))
+      `^(?:${[
+        ...LEGACY_LABELS.repetidos,
+        REPEATED_TEXTS[TYPES.WORDS],
+        REPEATED_TEXTS[TYPES.SENTENCES],
+      ]
+        .map((text) => numbered(text, normalize).replace('(\\d+)', '\\d+'))
         .join('|')})$`,
       'u'
     ),
@@ -268,6 +290,7 @@ export function recoveryLabels(language) {
         ['licenca', 'Licença'],
         ['notas', NOTES_TEXTS.secao],
         ['tipo', TYPE_LABEL],
+        ['titulo', TITLE_LABEL],
       ].map(([key, text]) => [key, normalize(t(text, language))])
     ),
     languages: Object.keys(LANGUAGES).map((code) => [
@@ -297,7 +320,10 @@ export function detectUiLanguage(lines, candidates = Object.keys(UI_LANGUAGES)) 
   for (const language of candidates) {
     const r = recoveryLabels(language);
     const total = normalized.reduce(
-      (checksum, line) => checksum + (r.licao.test(line) ? 2 : 0) + (line === r.caderno ? 1 : 0),
+      (checksum, line) =>
+        checksum +
+        (r.licao.test(line) || r.conteudo.test(line) ? 2 : 0) +
+        (line === r.caderno ? 1 : 0),
       0
     );
     if (total > points) [best, points] = [language, total];
@@ -306,14 +332,38 @@ export function detectUiLanguage(lines, candidates = Object.keys(UI_LANGUAGES)) 
 }
 
 /**
- * "LIÇÃO 3 · PALAVRAS" → `{ numero: 3, modo: 'palavras', tipo: 'palavras' }`, ou null. A
- * etiqueta traz o tipo da lição (E03); o modo vem do catálogo.
+ * Etiqueta do início de um conteúdo, ou null. A antiga traz o tipo (E03): "LIÇÃO 3 · PALAVRAS" →
+ * `{ number: 3, modo: 'palavras', tipo: 'palavras' }`, com o modo do catálogo. A nova (Decisão
+ * 81c) só o número: "CONTEÚDO 3" → `{ number: 3, modo: null, tipo: null, novo: true }`, e o tipo
+ * vem da linha "Tipo: …" depois do título (`readContentType`).
  */
 export function readLessonTag(text, labels) {
-  const match = uppercase(text).match(labels.licao);
+  const line = uppercase(text);
+  const current = line.match(labels.conteudo);
+  if (current) return { number: Number(current[1]), modo: null, tipo: null, novo: true };
+  const match = line.match(labels.licao);
   if (!match) return null;
   const type = labels.modes.get(match[2]);
   return { number: Number(match[1]), modo: LESSON_TYPE_CATALOG[type].modo, tipo: type };
+}
+
+/**
+ * Título do conteúdo na etiqueta nova: "Título: Help" → "Help". Sem o rótulo (a etiqueta antiga
+ * ou o rótulo perdido), o texto como veio.
+ */
+export function readContentTitle(text, labels) {
+  return labeledValue(text, labels.campos.titulo) ?? text;
+}
+
+/**
+ * Linha "Tipo: Diário" do conteúdo na etiqueta nova → `{ tipo, modo }`; um nome que não está no
+ * catálogo dá `{ tipo: null, modo: null }` (o conteúdo não é lido). Outra linha: null.
+ */
+export function readContentType(line, labels) {
+  const value = labeledValue(line, labels.campos.tipo);
+  if (value === null) return null;
+  const type = labels.modes.get(uppercase(value));
+  return type ? { tipo: type, modo: LESSON_TYPE_CATALOG[type].modo } : { tipo: null, modo: null };
 }
 
 // --- Tipos, campos e etiquetas (E03) ---------------------------------------------------
@@ -447,7 +497,7 @@ export function readOutOfStudy(lines, labels) {
   for (const raw of lines) {
     const line = uppercase(raw);
     const entry = line.match(labels.tocLesson);
-    if (entry) current = Number(entry[1]);
+    if (entry) current = Number(entry[1] ?? entry[2]);
     if (current === null) continue;
     if (line === labels.outOfStudy || line.endsWith(` ${labels.outOfStudy}`)) {
       numbers.add(current);
@@ -472,9 +522,10 @@ export function readNoteTag(text, labels) {
 export function readNoteLink(text, labels) {
   const match = normalize(text).match(labels.noteLink);
   if (!match) return null;
-  return match[1]
-    ? { destino: 'licao', numero: Number(match[1]), titulo: match[3] }
-    : { destino: 'nota', numero: Number(match[2]), titulo: match[3] };
+  const lesson = match[1] ?? match[2];
+  return lesson
+    ? { destino: 'licao', numero: Number(lesson), titulo: match[4] }
+    : { destino: 'nota', numero: Number(match[3]), titulo: match[4] };
 }
 
 /** Texto de um link com o rótulo no fim ("a letra (Lição 2 · Help!)") → o texto e o link. */
@@ -877,7 +928,8 @@ export function buildRecoveredNotebook(
   for (const lesson of extracted.licoes) {
     // Sem a data de criação, o cabeçalho da lição não foi reconhecido: o que vier dela não
     // é confiável.
-    const lost = lesson.lost || (lesson.dataCriacao ? null : 'naoLida');
+    // Na etiqueta nova, sem a linha "Tipo: …" o modo do corpo não é conhecido.
+    const lost = lesson.lost || (lesson.dataCriacao && lesson.modo ? null : 'naoLida');
     if (lost) {
       if (lost === 'imagem') images++;
       losses.push(
@@ -895,7 +947,7 @@ export function buildRecoveredNotebook(
     }
     let title = normalize(lesson.titulo);
     if (!title) {
-      title = t(`Lição ${lesson.number}`, uiLanguage);
+      title = t(CONTENT_LABEL.replace('{n}', lesson.number), uiLanguage);
       losses.push(em(LOSSES.lessonTitle, { n: lesson.number }));
     }
     const content = lessonPackage(

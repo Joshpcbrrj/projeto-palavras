@@ -34,7 +34,7 @@ export const MAIN_ACTIONS = Object.freeze([
     key: 'edit',
     icon: '✏️',
     titulo: 'Editar Caderno',
-    descricao: 'Mude o título e o tipo, e gerencie as lições e o modo de revisão.',
+    descricao: 'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.',
   }),
 ]);
 
@@ -201,9 +201,9 @@ export const NOTEBOOK_CHOICE_TEXTS = Object.freeze({
   [NOTEBOOK_ACTIONS.EDIT]: 'Qual Caderno você quer editar?',
   abrirOutro: 'Abrir outro arquivo',
   novo: 'Novo, ainda não baixado',
-  licaoTitulo: 'Escolha a lição',
-  licaoMensagem: 'Qual lição você quer editar?',
-  gerenciar: 'Gerenciar páginas e lições',
+  licaoTitulo: 'Escolha o conteúdo',
+  licaoMensagem: 'Qual conteúdo você quer editar?',
+  gerenciar: 'Gerenciar páginas e conteúdos',
 });
 
 /**
@@ -237,7 +237,7 @@ export function notebookChoice(entries, { tipo } = {}) {
 }
 
 /**
- * Opções de "Escolha a lição": o número, o título e o tipo de cada lição.
+ * Opções de "Escolha o conteúdo": o número, o título e o tipo de cada lição.
  * @param {object} notebook
  */
 export function lessonChoices(notebook) {
@@ -250,7 +250,7 @@ export function lessonChoices(notebook) {
 }
 
 /**
- * Link "Gerenciar páginas e lições" do "Editar Caderno": o Gerenciar do formato do arquivo
+ * Link "Gerenciar páginas e conteúdos" do "Editar Caderno": o Gerenciar do formato do arquivo
  * aberto. O JSON e o Caderno criado vão para o de PDF (os dois aceitam o JSON, e o de PDF leva
  * ao de EPUB).
  * @param {{fileName: string}} entry

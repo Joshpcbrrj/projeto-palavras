@@ -771,8 +771,9 @@ export default {
   'Criado em': '作成日',
   'Atualizado em': '更新日',
   'Versão do conteúdo': '内容のバージョン',
-  Lições: 'レッスン数',
+  Conteúdos: 'コンテンツ数',
   'Lição {n}': 'レッスン {n}',
+  'Conteúdo {n}': 'コンテンツ {n}',
   Etapa: '段階',
   Intervalo: '間隔',
   dia: '日',
@@ -780,8 +781,8 @@ export default {
   Capa: '表紙',
   'Cadernos abertos ({n})': '開いているノート（{n}）',
   'Limpar cadernos': 'ノートをクリア',
-  '{n} lições': '{n} レッスン',
-  '1 lição': '1 レッスン',
+  '{n} conteúdos': '{n} 件のコンテンツ',
+  '1 conteúdo': '1 件のコンテンツ',
   'Versão {n}': 'バージョン {n}',
   'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
     '表紙の画像を使用できませんでした。PDF は標準の表紙で作成されました。',
@@ -798,11 +799,12 @@ export default {
   'O idioma do Caderno não é suportado.': 'ノートの言語はサポートされていません。',
   'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
     '表紙の画像は 2 MB までの PNG、JPEG、WebP にしてください。',
-  'O Caderno precisa ter pelo menos uma lição.': 'ノートには少なくとも 1 つのレッスンが必要です。',
-  'O Caderno chegou ao limite de 500 lições.': 'ノートのレッスン数が上限の 500 に達しました。',
-  'A lição do Caderno está incompleta ou corrompida.':
-    'ノートのレッスンが不完全か、破損しています。',
-  'O conteúdo da lição está vazio ou corrompido.': 'レッスンの内容が空か、破損しています。',
+  'O Caderno precisa ter pelo menos um conteúdo.':
+    'ノートには少なくとも 1 件のコンテンツが必要です。',
+  'O Caderno chegou ao limite de 500 conteúdos.': 'ノートのコンテンツ数が上限の 500 に達しました。',
+  'O conteúdo do Caderno está incompleto ou corrompido.':
+    'ノートのコンテンツが不完全か、破損しています。',
+  'O texto do conteúdo está vazio ou corrompido.': 'コンテンツのテキストが空か、破損しています。',
   'Data inválida. Use o formato AAAA-MM-DD.': '日付が無効です。YYYY-MM-DD の形式を使ってください。',
   'Etapa de revisão inválida.': '復習の段階が無効です。',
   'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -816,21 +818,21 @@ export default {
     '学習日を追加しました。ただし、遅れている復習があります',
   'Dia de estudo adicionado, mas revisões para hoje':
     '学習日を追加しました。ただし、今日の復習があります',
-  'Dia de estudo adicionado e zero lições para revisar':
-    '学習日を追加しました。復習するレッスンはありません',
+  'Dia de estudo adicionado e zero conteúdos para revisar':
+    '学習日を追加しました。復習するコンテンツはありません',
   'Sem estudo hoje e com revisões em atraso':
     '今日はまだ学習していません。遅れている復習があります',
   'Sem estudo hoje e com revisões para hoje': '今日はまだ学習していません。今日の復習があります',
-  'Sem estudo hoje e zero lições para revisar':
-    '今日はまだ学習していません。復習するレッスンはありません',
-  'Lição nova adicionada, mas falta revisar 1 lição':
-    '新しいレッスンを追加しました。ただし、復習が必要なレッスンがあと 1 つあります',
-  'Lição nova adicionada, mas falta revisar {n} lições':
-    '新しいレッスンを追加しました。ただし、復習が必要なレッスンがあと {n} つあります',
-  'Lição editada, mas falta revisar 1 lição':
-    'レッスンを編集しました。ただし、復習が必要なレッスンがあと 1 つあります',
-  'Lição editada, mas falta revisar {n} lições':
-    'レッスンを編集しました。ただし、復習が必要なレッスンがあと {n} つあります',
+  'Sem estudo hoje e zero conteúdos para revisar':
+    '今日はまだ学習していません。復習するコンテンツはありません',
+  'Conteúdo novo adicionado, mas falta revisar 1 conteúdo':
+    '新しいコンテンツを追加しました。ただし、復習が必要なコンテンツがあと 1 件あります',
+  'Conteúdo novo adicionado, mas falta revisar {n} conteúdos':
+    '新しいコンテンツを追加しました。ただし、復習が必要なコンテンツがあと {n} 件あります',
+  'Conteúdo editado, mas falta revisar 1 conteúdo':
+    'コンテンツを編集しました。ただし、復習が必要なコンテンツがあと 1 件あります',
+  'Conteúdo editado, mas falta revisar {n} conteúdos':
+    'コンテンツを編集しました。ただし、復習が必要なコンテンツがあと {n} 件あります',
 
   // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
   'Painel de estudo': '学習パネル',
@@ -852,14 +854,14 @@ export default {
   Atrasadas: '遅れている復習',
   'Para hoje': '今日の復習',
   'Hoje não tem nada para revisar': '今日は復習するものがありません',
-  'Hoje você precisa revisar 1 lição': '今日は 1 レッスンを復習する必要があります',
-  'Hoje você precisa revisar 1 lição, e ela está atrasada':
-    '今日は 1 レッスンを復習する必要があります（遅れています）',
-  'Hoje você precisa revisar {n} lições': '今日は {n} レッスンを復習する必要があります',
-  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
-    '今日は {total} レッスンを復習する必要があります（うち 1 レッスンが遅れています）',
-  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
-    '今日は {total} レッスンを復習する必要があります（うち {n} レッスンが遅れています）',
+  'Hoje você precisa revisar 1 conteúdo': '今日は 1 件のコンテンツを復習する必要があります',
+  'Hoje você precisa revisar 1 conteúdo, e ele está atrasado':
+    '今日は 1 件のコンテンツを復習する必要があります（遅れています）',
+  'Hoje você precisa revisar {n} conteúdos': '今日は {n} 件のコンテンツを復習する必要があります',
+  'Hoje você precisa revisar {total} conteúdos, 1 deles atrasado':
+    '今日は {total} 件のコンテンツを復習する必要があります（うち 1 件が遅れています）',
+  'Hoje você precisa revisar {total} conteúdos, {n} deles atrasados':
+    '今日は {total} 件のコンテンツを復習する必要があります（うち {n} 件が遅れています）',
   'Sequência atual: 1 dia': '現在の連続日数: 1 日',
   'Sequência atual: {n} dias': '現在の連続日数: {n} 日',
   'Recorde: 1 dia': '最長記録: 1 日',
@@ -942,65 +944,66 @@ export default {
     'この PDF は日本語・中国語・ロシア語のインターフェースで作成されました。ラベルが画像として描かれているため、ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
   'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
     'この PDF には選択できるテキストがありません（スキャンまたは画像のみの可能性があります）。ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
-  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'この PDF のレッスンを 1 つも復元できませんでした。内容が画像として描かれています（日本語・韓国語・中国語・ロシア語）。ノートの EPUB か JSON を使ってください。',
-  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'このファイルのレッスンを認識できませんでした。アプリの外で大きく変更された可能性があります。ノートの EPUB か JSON を使ってください。',
-  'A hora de criação de cada lição (fica 00:00).': '各レッスンの作成時刻（00:00 になります）。',
-  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
-    '各レッスンの学習と音声の設定（モード、速度、繰り返し、間隔）。',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'この PDF のコンテンツを 1 件も復元できませんでした。テキストが画像として描かれています（日本語・韓国語・中国語・ロシア語）。ノートの EPUB か JSON を使ってください。',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'このファイルのコンテンツを認識できませんでした。アプリの外で大きく変更された可能性があります。ノートの EPUB か JSON を使ってください。',
+  'A hora de criação de cada conteúdo (fica 00:00).':
+    '各コンテンツの作成時刻（00:00 になります）。',
+  'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
+    '各コンテンツの学習と音声の設定（モード、速度、繰り返し、間隔）。',
   'O nível do material (iniciante, intermediário ou fluente).':
     '教材のレベル（初級、中級、上級）。',
-  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
-    '「重要な単語」セクションを表示しないレッスンのお気に入りの印。',
-  'O idioma da tradução das lições sem tradução.': '翻訳のないレッスンの翻訳言語。',
+  'As marcas de favorito dos conteúdos que não mostram a seção "Minhas palavras importantes".':
+    '「重要な単語」セクションを表示しないコンテンツのお気に入りの印。',
+  'O idioma da tradução dos conteúdos sem tradução.': '翻訳のないコンテンツの翻訳言語。',
   'As linhas em branco e os espaços extras dos textos.': 'テキストの空行と余分なスペース。',
-  'Os identificadores internos das lições (o app cria outros).':
-    'レッスンの内部 ID（アプリが新しく作成します）。',
+  'Os identificadores internos dos conteúdos (o app cria outros).':
+    'コンテンツの内部 ID（アプリが新しく作成します）。',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     '表紙の画像（PDF はアプリが開き直せる形式で画像を保存しません）。',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     '曲がった引用符、ダッシュ、三点リーダー（PDF では単純な記号に置き換わります）。',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
     'カレンダーより前の学習日：ノートには {total} 日ありましたが、復元できたのは {n} 日です。',
-  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
-    'レッスン {n}：内容が画像として描かれていて読み取れませんでした。',
-  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
-    'レッスン {n}：内容を読み取れませんでした（ファイルがアプリの外で変換または編集された可能性があります）。',
-  'Lição {n}: {itens} itens desenhados como imagem.':
-    'レッスン {n}：{itens} 個の項目が画像として描かれています。',
-  'Lição {n}: o título foi desenhado como imagem.':
-    'レッスン {n}：タイトルが画像として描かれています。',
+  'Conteúdo {n}: o texto foi desenhado como imagem e não pôde ser lido.':
+    'コンテンツ {n}：テキストが画像として描かれていて読み取れませんでした。',
+  'Conteúdo {n}: o texto não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'コンテンツ {n}：テキストを読み取れませんでした（ファイルがアプリの外で変換または編集された可能性があります）。',
+  'Conteúdo {n}: {itens} itens desenhados como imagem.':
+    'コンテンツ {n}：{itens} 個の項目が画像として描かれています。',
+  'Conteúdo {n}: o título foi desenhado como imagem.':
+    'コンテンツ {n}：タイトルが画像として描かれています。',
   'O título do Caderno foi desenhado como imagem.': 'ノートのタイトルが画像として描かれています。',
-  'Lição {n}: a tradução foi desenhada como imagem.':
-    'レッスン {n}：翻訳が画像として描かれています。',
-  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
-    'レッスン {n}：「復習」の印が付いた部分の前後の段落の区切り（その部分と前後が 1 つの段落になります）。',
-  'Refazer o JSON a partir das lições': 'レッスンから JSON を作り直す',
-  'Refazer o JSON a partir das lições?': 'レッスンから JSON を作り直しますか？',
-  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    '{total} 件中 {licoes} 件のレッスン、{itens} 個の項目、{dias} 日の学習日を復元しました。復元は部分的です。作り直した JSON はノートの新しいバージョンで、復元済みとして記録されます。',
+  'Conteúdo {n}: a tradução foi desenhada como imagem.':
+    'コンテンツ {n}：翻訳が画像として描かれています。',
+  'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'コンテンツ {n}：「復習」の印が付いた部分の前後の段落の区切り（その部分と前後が 1 つの段落になります）。',
+  'Refazer o JSON a partir dos conteúdos': 'コンテンツから JSON を作り直す',
+  'Refazer o JSON a partir dos conteúdos?': 'コンテンツから JSON を作り直しますか？',
+  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    '{total} 件中 {licoes} 件のコンテンツ、{itens} 個の項目、{dias} 日の学習日を復元しました。復元は部分的です。作り直した JSON はノートの新しいバージョンで、復元済みとして記録されます。',
   'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
     'ノートから JSON を復元できますが、次のものが失われる場合があります：',
   'Refazer o JSON': 'JSON を作り直す',
   'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
     'JSON を作り直しました。新しい JSON をダウンロードして、ノートと一緒に保管してください。',
-  'JSON refeito a partir das lições': 'レッスンから作り直した JSON',
+  'JSON refeito a partir dos conteúdos': 'コンテンツから作り直した JSON',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'ノートを作成',
   'Incrementar ao Caderno': 'ノートに追加',
   'Converter em Caderno': 'ノートに変換',
-  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'ノートは同じ言語のレッスンをまとめ、間隔をあけて復習します。現在の教材を進捗ごと使います。',
+  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'ノートは同じ言語のコンテンツをまとめ、間隔をあけて復習します。現在の教材を進捗ごと使います。',
   'Título do Caderno': 'ノートのタイトル',
   'Criado por (opcional)': '作成者（任意）',
   'Idioma do Caderno': 'ノートの言語',
   'O idioma do Caderno não muda depois.': 'ノートの言語はあとから変更できません。',
-  'Variante desta lição': 'このレッスンのバリエーション',
+  'Variante deste conteúdo': 'このコンテンツのバリエーション',
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     '教材から取得します。自動検出よりもあなたの選択が優先されます。',
-  'Acrescentar lição': 'レッスンを追加',
+  'Acrescentar conteúdo': 'コンテンツを追加',
   'Arquivo do Caderno (JSON, PDF ou EPUB)': 'ノートのファイル（JSON、PDF、EPUB）',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     '送ったファイルは変更されません。アプリはダウンロード用の新しいバージョンを作成します。',
@@ -1010,9 +1013,9 @@ export default {
     'ノートの JSON、PDF、EPUB のいずれかを送ってください。',
   'Caderno pronto para baixar': 'ノートのダウンロード準備ができました',
   'Caderno criado.': 'ノートを作成しました。',
-  'Lição adicionada ao Caderno.': 'レッスンをノートに追加しました。',
-  'O idioma de uma lição não é o idioma do Caderno.':
-    'レッスンの言語がノートの言語と一致しません。',
+  'Conteúdo adicionado ao Caderno.': 'コンテンツをノートに追加しました。',
+  'O idioma de um conteúdo não é o idioma do Caderno.':
+    'コンテンツの言語がノートの言語と一致しません。',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
     'この教材は{material}で、このノートは{caderno}です。この教材用に別のノートを作成してください。',
   'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
@@ -1022,12 +1025,11 @@ export default {
     '{formato} を作成できなかったため、ZIP に含まれていません。',
 
   // Editar lições do Caderno (Prompt 13).
-  'Editar lição': 'レッスンを編集',
-  'Itens da lição': 'レッスンの項目',
+  'Itens do conteúdo': 'コンテンツの項目',
   Remover: '削除',
   'Acrescentar itens (um por linha)': '項目を追加（1 行に 1 つ）',
-  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
-    '新しい項目は進捗なしで追加されます。レッスンにすでにある項目は追加されません。',
+  'Os itens novos entram sem progresso. Um item que já está no conteúdo não entra de novo.':
+    '新しい項目は進捗なしで追加されます。コンテンツにすでにある項目は追加されません。',
   'Acrescentar parágrafos no fim': '最後に段落を追加',
   'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
     '「復習」の印と、既存の部分の翻訳はそのまま有効です。',
@@ -1035,40 +1037,40 @@ export default {
   'Trechos novos: {n}': '新しい部分：{n}',
   'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
     'バリエーションを変えても進捗はそのままです。ノートの言語は変わりません。',
-  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
-    '編集は復習ではありません。レッスンの復習段階と復習日は変わりません。',
   'Salvar edição': '変更を保存',
   'Remover itens?': '項目を削除しますか？',
   'Remover itens': '項目を削除',
-  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
-    'チェックした項目は新しい版でこのレッスンから削除されます。お手元のファイルには残ります。',
-  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
-    'チェックした {n} 個の項目は新しい版でこのレッスンから削除されます。お手元のファイルには残ります。',
-  'Lição editada.': 'レッスンを編集しました。',
+  'O item marcado será apagado deste conteúdo na versão nova. O arquivo que você já tem continua com ele.':
+    'チェックした項目は新しい版でこのコンテンツから削除されます。お手元のファイルには残ります。',
+  'Os {n} itens marcados serão apagados deste conteúdo na versão nova. O arquivo que você já tem continua com eles.':
+    'チェックした {n} 個の項目は新しい版でこのコンテンツから削除されます。お手元のファイルには残ります。',
   'Editado no app, ainda não baixado': 'アプリで編集済み、まだダウンロードしていません',
-  'Essa palavra já está nesta lição.': 'その単語はすでにこのレッスンにあります。',
-  'Essa frase já está nesta lição.': 'その文はすでにこのレッスンにあります。',
-  'A lição precisa de pelo menos um item.': 'レッスンには少なくとも 1 つの項目が必要です。',
-  'Esta lição não está no Caderno.': 'このレッスンはノートにありません。',
-  'Esta lição não está na revisão.': 'このレッスンは復習の対象ではありません。',
-  'O resultado do estudo não corresponde a esta lição.': '学習の結果がこのレッスンと一致しません。',
+  'Essa palavra já está neste conteúdo.': 'その単語はすでにこのコンテンツにあります。',
+  'Essa frase já está neste conteúdo.': 'その文はすでにこのコンテンツにあります。',
+  'O conteúdo precisa de pelo menos um item.': 'コンテンツには少なくとも 1 つの項目が必要です。',
+  'Este conteúdo não está no Caderno.': 'このコンテンツはノートにありません。',
+  'Este conteúdo não está na revisão.': 'このコンテンツは復習の対象ではありません。',
+  'O resultado do estudo não corresponde a este conteúdo.':
+    '学習の結果がこのコンテンツと一致しません。',
   'Este arquivo é de outro Caderno.': 'このファイルは別のノートのものです。',
-  'Nada foi alterado nesta lição.': 'このレッスンは何も変更されていません。',
-  'Este item não está na lição.': 'この項目はレッスンにありません。',
-  'Esta edição não vale para o modo da lição.': 'この変更はレッスンのモードには使えません。',
+  'Nada foi alterado neste conteúdo.': 'このコンテンツは何も変更されていません。',
+  'Este item não está no conteúdo.': 'この項目はコンテンツにありません。',
+  'Esta edição não vale para o modo do conteúdo.': 'この変更はコンテンツのモードには使えません。',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     '新しい部分ごとに翻訳を書いてください。全部で {n} つ、1 行に 1 つです。',
   // Palavras repetidas entre lições (Prompt 14).
   'Palavra já estudada na Lição {n}': 'レッスン {n} で学習済みの単語',
+  'Palavra já estudada no Conteúdo {n}': 'コンテンツ {n} で学習済みの単語',
   'Frase já estudada na Lição {n}': 'レッスン {n} で学習済みのフレーズ',
-  '1 palavra desta lição já foi estudada em outra lição.':
-    'このレッスンの単語 1 個は、ほかのレッスンで学習済みです。',
-  '{n} palavras desta lição já foram estudadas em outras lições.':
-    'このレッスンの単語 {n} 個は、ほかのレッスンで学習済みです。',
-  '1 frase desta lição já foi estudada em outra lição.':
-    'このレッスンのフレーズ 1 個は、ほかのレッスンで学習済みです。',
-  '{n} frases desta lição já foram estudadas em outras lições.':
-    'このレッスンのフレーズ {n} 個は、ほかのレッスンで学習済みです。',
+  'Frase já estudada no Conteúdo {n}': 'コンテンツ {n} で学習済みのフレーズ',
+  '1 palavra deste conteúdo já foi estudada em outro conteúdo.':
+    'このコンテンツの単語 1 個は、ほかのコンテンツで学習済みです。',
+  '{n} palavras deste conteúdo já foram estudadas em outros conteúdos.':
+    'このコンテンツの単語 {n} 個は、ほかのコンテンツで学習済みです。',
+  '1 frase deste conteúdo já foi estudada em outro conteúdo.':
+    'このコンテンツのフレーズ 1 個は、ほかのコンテンツで学習済みです。',
+  '{n} frases deste conteúdo já foram estudadas em outros conteúdos.':
+    'このコンテンツのフレーズ {n} 個は、ほかのコンテンツで学習済みです。',
   // Modo de revisão do Caderno e "Estudar esta lição" (E01).
   'Modo de revisão': '復習モード',
   Escada: 'ステップ',
@@ -1079,13 +1081,13 @@ export default {
   'Caderno de recordação: sem revisões programadas': '記録用ノート：予定された復習はありません',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     'ノートの復習モードを読み取れませんでした（ステップを使います）。',
-  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
-    '目次の「学習対象外」の印を読み取れませんでした（すべてのレッスンが学習対象のままです）。',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
+    '目次の「学習対象外」の印を読み取れませんでした（すべてのコンテンツが学習対象のままです）。',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
   'Revisar atrasadas e de hoje ({n})': '遅れている分と今日の分を復習（{n}）',
-  'Revisando a Lição {n} do Caderno': 'ノートのレッスン{n}を復習中',
+  'Revisando o Conteúdo {n} do Caderno': 'ノートのコンテンツ{n}を復習中',
   'Concluir revisão': '復習を終える',
-  'Como foi a revisão desta lição?': 'このレッスンの復習はどうでしたか？',
+  'Como foi a revisão deste conteúdo?': 'このコンテンツの復習はどうでしたか？',
   Lembrei: '覚えていた',
   'Preciso rever': 'もう一度復習が必要',
   'Continuar estudando': '学習を続ける',
@@ -1093,49 +1095,50 @@ export default {
   'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
     'アプリが答えを提案できるよう、項目に「理解できた」か「復習」の印を付けてください。',
   'Sair da revisão?': '復習をやめますか？',
-  'Nada será registrado nesta lição se você sair agora.':
-    '今やめると、このレッスンには何も記録されません。',
+  'Nada será registrado neste conteúdo se você sair agora.':
+    '今やめると、このコンテンツには何も記録されません。',
   'Sair da revisão': '復習をやめる',
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     '復習を記録しました。保存するには新しいバージョンのノートをダウンロードしてください。',
   'Revisado no app, ainda não baixado': 'アプリで復習済み、まだダウンロードしていません',
   'JSON de jornada atualizado': '学習記録のJSONを更新しました',
   'Resumo da revisão': '復習のまとめ',
-  'Lições revisadas: {n}': '復習したレッスン：{n}',
+  'Conteúdos revisados: {n}': '復習したコンテンツ：{n}',
   'Lembrei: {n}': '覚えていた：{n}',
   'Preciso rever: {n}': 'もう一度復習が必要：{n}',
-  'Lições pendentes: {n}': '未復習のレッスン：{n}',
-  'Revisar a próxima lição': '次のレッスンを復習',
+  'Conteúdos pendentes: {n}': '未復習のコンテンツ：{n}',
+  'Revisar o próximo conteúdo': '次のコンテンツを復習',
   'Sair sem baixar o Caderno revisado?': '復習したノートをダウンロードせずに移動しますか？',
   'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
     '復習の結果はこのページにしかありません。「ノートを保存」で新しいバージョンをダウンロードしないと失われます。',
   'Sair sem baixar': 'ダウンロードせずに移動',
-  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
-    '「復習を終える」で、このレッスンの結果をノートに記録してください。',
+  'Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.':
+    '「復習を終える」で、このコンテンツの結果をノートに記録してください。',
   'O Caderno desta revisão não está mais aberto.': 'この復習のノートはもう開かれていません。',
-  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
-    'ノートには少なくとも1つのレッスンが必要です。これは最後のレッスンなので削除できません。',
+  'O Caderno precisa ter pelo menos um conteúdo. Este é o último e não pode ser apagado.':
+    'ノートには少なくとも1件のコンテンツが必要です。これは最後のコンテンツなので削除できません。',
   'Esta posição não existe no Caderno.': 'この位置はノートにありません。',
   'A ordem dos parágrafos de um texto não muda.': 'テキストの段落の順序は変わりません。',
   'O título do Caderno pode ter até 200 caracteres.': 'ノートのタイトルは200文字までです。',
   'Escolha "Entendi" ou "Revisar".': '「理解できた」か「復習」を選んでください。',
   '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
     '項目ごとの「理解できた」と「復習」は単語とフレーズで使えます。テキストでは部分に印を付けてください。',
-  'Marcar trechos vale só para lições de Texto.': '部分への印はテキストのレッスンだけで使えます。',
-  'Este trecho não está no texto da lição.': 'この部分はレッスンのテキストにありません。',
+  'Marcar trechos vale só para conteúdos de Texto.':
+    '部分への印はテキストのコンテンツだけで使えます。',
+  'Este trecho não está no texto do conteúdo.': 'この部分はコンテンツのテキストにありません。',
   'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
     'ステップ、1〜360日の固定間隔、または復習なしを選んでください。',
-  'Informe se a lição entra no estudo (sim ou não).':
-    'このレッスンを学習に含めるか（はい／いいえ）を指定してください。',
-  'Esta página não está no mapa da lição.': 'このページはレッスンのマップにありません。',
-  'Esta página não tem itens da lição para apagar.':
-    'このページには削除できるレッスンの項目がありません。',
-  'A data já passou: a lição fica com a revisão atrasada.':
-    'この日付は過ぎています。レッスンの復習は遅れになります。',
+  'Informe se o conteúdo entra no estudo (sim ou não).':
+    'このコンテンツを学習に含めるか（はい／いいえ）を指定してください。',
+  'Esta página não está no mapa do conteúdo.': 'このページはコンテンツのマップにありません。',
+  'Esta página não tem itens do conteúdo para apagar.':
+    'このページには削除できるコンテンツの項目がありません。',
+  'A data já passou: o conteúdo fica com a revisão atrasada.':
+    'この日付は過ぎています。コンテンツの復習は遅れになります。',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
   'Gerenciar Caderno (PDF)': 'ノートを管理（PDF）',
-  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'ノートのページを見ながら、ページやレッスンの削除、順番と復習日の変更、項目の印付けができます。送ったファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
+  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'ノートのページを見ながら、ページやコンテンツの削除、順番と復習日の変更、項目の印付けができます。送ったファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
   'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
     'ノートの PDF か JSON をここにドラッグするか、クリックして選んでください',
   'PDF ou JSON do Caderno': 'ノートの PDF または JSON',
@@ -1155,28 +1158,28 @@ export default {
     'プレビューを作成できませんでした。変更とダウンロードは引き続き使えます。',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
     'プレビューは最新の変更前のノートです。ページの削除や項目の印付けをするには、プレビューを更新してください。',
-  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
-    'このページは表紙・ダッシュボード・目次のページで、レッスンの項目はありません。',
-  'Esta página não tem itens da lição (tradução ou favoritos).':
-    'このページにはレッスンの項目がありません（翻訳またはお気に入り）。',
-  'Lição {n} · página {total}': 'レッスン {n} · {total} ページ目',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'このページは表紙・ダッシュボード・目次のページで、コンテンツの項目はありません。',
+  'Esta página não tem itens do conteúdo (tradução ou favoritos).':
+    'このページにはコンテンツの項目がありません（翻訳またはお気に入り）。',
+  'Conteúdo {n} · página {total}': 'コンテンツ {n} · {total} ページ目',
   'Itens desta página': 'このページの項目',
   'Selecionar todos': 'すべて選択',
   'Escolha pelo menos um item.': '項目を一つ以上選んでください。',
   'Apagar página': 'ページを削除',
   'Apagar esta página?': 'このページを削除しますか？',
-  'Estes itens saem da lição:': '次の項目がレッスンから削除されます：',
+  'Estes itens saem do conteúdo:': '次の項目がコンテンツから削除されます：',
   Apagar: '削除',
   'Ver no PDF': 'PDF で見る',
-  'Ver no PDF · Lição {n}': 'PDF で見る · レッスン {n}',
-  'Mover a Lição {n} para cima': 'レッスン {n} を上へ移動',
-  'Mover a Lição {n} para baixo': 'レッスン {n} を下へ移動',
-  'Apagar lição': 'レッスンを削除',
-  'Apagar lição · Lição {n}': 'レッスンを削除 · レッスン {n}',
-  'Apagar a Lição {n}?': 'レッスン {n} を削除しますか？',
-  'A lição sai do Caderno com todos os itens dela.':
-    'レッスンはすべての項目とともにノートから削除されます。',
-  'Estudar esta lição': 'このレッスンを学習する',
+  'Ver no PDF · Conteúdo {n}': 'PDF で見る · コンテンツ {n}',
+  'Mover o Conteúdo {n} para cima': 'コンテンツ {n} を上へ移動',
+  'Mover o Conteúdo {n} para baixo': 'コンテンツ {n} を下へ移動',
+  'Apagar conteúdo': 'コンテンツを削除',
+  'Apagar conteúdo · Conteúdo {n}': 'コンテンツを削除 · コンテンツ {n}',
+  'Apagar o Conteúdo {n}?': 'コンテンツ {n} を削除しますか？',
+  'O conteúdo sai do Caderno com todos os itens dele.':
+    'コンテンツはすべての項目とともにノートから削除されます。',
+  'Estudar este conteúdo': 'このコンテンツを学習する',
   'Intervalo fixo': '固定間隔',
   'Dias entre as revisões': '復習の間隔（日）',
   'Alterações ({n})': '変更（{n}）',
@@ -1190,17 +1193,17 @@ export default {
   'Sair sem baixar o Caderno alterado?': '変更したノートをダウンロードせずに移動しますか？',
   'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
     '変更はこのページにしかありません。「ノートを保存」で新しいバージョンをダウンロードしないと失われます。',
-  'Lição {n} apagada': 'レッスン {n} を削除',
-  'Lição {n} movida para a posição {total}': 'レッスン {n} を {total} 番目に移動',
-  'Lição {n}: revisão em {data}': 'レッスン {n}：復習日 {data}',
-  'Lição {n} de volta ao estudo': 'レッスン {n} を学習に戻す',
-  'Lição {n} fora do estudo': 'レッスン {n} を学習対象外に',
-  'Lição {n}: página {total} apagada': 'レッスン {n}：{total} ページ目を削除',
-  'Lição {n}: 1 item marcado como "Entendi"': 'レッスン {n}：1 項目を「理解できた」に',
-  'Lição {n}: {total} itens marcados como "Entendi"':
-    'レッスン {n}：{total} 項目を「理解できた」に',
-  'Lição {n}: 1 item marcado como "Revisar"': 'レッスン {n}：1 項目を「復習」に',
-  'Lição {n}: {total} itens marcados como "Revisar"': 'レッスン {n}：{total} 項目を「復習」に',
+  'Conteúdo {n} apagado': 'コンテンツ {n} を削除',
+  'Conteúdo {n} movido para a posição {total}': 'コンテンツ {n} を {total} 番目に移動',
+  'Conteúdo {n}: revisão em {data}': 'コンテンツ {n}：復習日 {data}',
+  'Conteúdo {n} de volta ao estudo': 'コンテンツ {n} を学習に戻す',
+  'Conteúdo {n} fora do estudo': 'コンテンツ {n} を学習対象外に',
+  'Conteúdo {n}: página {total} apagada': 'コンテンツ {n}：{total} ページ目を削除',
+  'Conteúdo {n}: 1 item marcado como "Entendi"': 'コンテンツ {n}：1 項目を「理解できた」に',
+  'Conteúdo {n}: {total} itens marcados como "Entendi"':
+    'コンテンツ {n}：{total} 項目を「理解できた」に',
+  'Conteúdo {n}: 1 item marcado como "Revisar"': 'コンテンツ {n}：1 項目を「復習」に',
+  'Conteúdo {n}: {total} itens marcados como "Revisar"': 'コンテンツ {n}：{total} 項目を「復習」に',
   'Modo de revisão: {t}': '復習モード：{t}',
   Renomear: '名前を変更',
   'Renomear · {titulo}': '名前を変更 · {titulo}',
@@ -1209,16 +1212,16 @@ export default {
     '名前を変更すると、ダウンロードするファイルの名前は caderno_<タイトル> になります。',
   'Caderno renomeado.': 'ノートの名前を変更しました。',
   'Caderno renomeado: {titulo}': 'ノートの名前を変更：{titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
-    'レッスンを復習するには、ノートの JSON か PDF を開いてください。',
-  'Abra o EPUB do Caderno para revisar as lições.':
-    'レッスンを復習するには、ノートの EPUB を開いてください。',
+  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'コンテンツを復習するには、ノートの JSON か PDF を開いてください。',
+  'Abra o EPUB do Caderno para revisar os conteúdos.':
+    'コンテンツを復習するには、ノートの EPUB を開いてください。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '大きなノートです。プレビューは「プレビューを更新」を押したときだけ作成します。',
   // Gerenciar Caderno (EPUB) (Prompt 26).
   'Gerenciar Caderno (EPUB)': 'ノートを管理 (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'ノートの章を見て、セクションやレッスンを削除し、順番と復習日を変え、項目に印を付けます。アップロードしたファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
+  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'ノートの章を見て、セクションやコンテンツを削除し、順番と復習日を変え、項目に印を付けます。アップロードしたファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
   'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
     'ノートの EPUB または JSON をここにドラッグするか、クリックして選びます',
   'EPUB ou JSON do Caderno': 'ノートの EPUB または JSON',
@@ -1230,31 +1233,31 @@ export default {
   'Capítulos do Caderno': 'ノートの章',
   Capítulo: '章',
   'Capítulo {n} de {total}': '{total} 章中 {n} 章目',
-  'Seções desta lição': 'このレッスンのセクション',
+  'Seções deste conteúdo': 'このコンテンツのセクション',
   'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
     '各セクションには、ノートの PDF の 1 ページと同じ項目があります。',
   'Seção {n}': 'セクション {n}',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
     'プレビューは最新の変更より前のノートを表示しています。セクションを削除したり項目に印を付けたりするには、プレビューを更新してください。',
-  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
-    'この章は表紙、ダッシュボード、目次のいずれかです。レッスンの項目はありません。',
-  'Esta seção não tem itens da lição (tradução ou favoritos).':
-    'このセクションにはレッスンの項目がありません(翻訳またはお気に入り)。',
-  'Lição {n} · seção {total}': 'レッスン {n} · セクション {total}',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'この章は表紙、ダッシュボード、目次のいずれかです。コンテンツの項目はありません。',
+  'Esta seção não tem itens do conteúdo (tradução ou favoritos).':
+    'このセクションにはコンテンツの項目がありません(翻訳またはお気に入り)。',
+  'Conteúdo {n} · seção {total}': 'コンテンツ {n} · セクション {total}',
   'Itens desta seção': 'このセクションの項目',
   'Apagar seção': 'セクションを削除',
   'Apagar esta seção?': 'このセクションを削除しますか?',
   'Ver no EPUB': 'EPUB で見る',
-  'Ver no EPUB · Lição {n}': 'EPUB で見る · レッスン {n}',
-  'Lição {n}: seção {total} apagada': 'レッスン {n}: セクション {total} を削除しました',
+  'Ver no EPUB · Conteúdo {n}': 'EPUB で見る · コンテンツ {n}',
+  'Conteúdo {n}: seção {total} apagada': 'コンテンツ {n}: セクション {total} を削除しました',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'ノート {n}',
   'Uma nota do Caderno está incompleta ou corrompida.':
     'ノートブックのノートが不完全か、破損しています。',
   'A nota passou do limite de 10.000 caracteres.': 'ノートが 10,000 文字の上限を超えています。',
   'O Caderno chegou ao limite de 200 notas.': 'ノートブックはノート 200 件の上限に達しました。',
-  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
-    'リンク切れ: このレッスンまたはノートはこのノートブックにもうありません。',
+  'Link quebrado: o conteúdo ou a nota não existe mais neste Caderno.':
+    'リンク切れ: このコンテンツまたはノートはこのノートブックにもうありません。',
   'Esta nota não está no Caderno.': 'このノートはノートブックにありません。',
   Notas: 'ノート',
   'Criada em': '作成日',
@@ -1271,8 +1274,8 @@ export default {
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'ノート {n}:「{destino}」へのリンクはテキストになりました(リンク先は復元されませんでした)。',
   'Notas desligadas · {n} guardadas': 'ノートはオフ · {n} 件保存',
-  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
-    'まだノートはありません。ノートには覚えておきたいことを、レッスンへのリンク付きで残せます。',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
+    'まだノートはありません。ノートには覚えておきたいことを、コンテンツへのリンク付きで残せます。',
   'Mostrar a seção "Notas" no PDF e no EPUB': 'PDF と EPUB に「ノート」セクションを表示',
   'Desligada, as notas continuam guardadas no Caderno.':
     'オフにしても、ノートはノートブックに保存されたままです。',
@@ -1299,8 +1302,8 @@ export default {
   'Descartar as mudanças?': '変更を破棄しますか?',
   'A nota tem mudanças que ainda não foram salvas.': 'ノートに保存していない変更があります。',
   Descartar: '破棄',
-  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
-    'シンプルな Markdown:# 見出し、**太字**、*斜体*、- リスト、1. リスト、- [ ] チェックボックス。リンクはこのノートブックのレッスンとノートだけ。',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para conteúdos e notas deste Caderno.':
+    'シンプルな Markdown:# 見出し、**太字**、*斜体*、- リスト、1. リスト、- [ ] チェックボックス。リンクはこのノートブックのコンテンツとノートだけ。',
   // E03: tipos de Caderno e de lição.
   Idiomas: '語学',
   Música: '音楽',
@@ -1328,31 +1331,32 @@ export default {
   'Tempo de preparo': '調理時間',
   Tipo: '種類',
   Etiquetas: 'タグ',
-  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
-    'ノートまたはレッスンの種類が存在しないか、レッスンの内容と合っていません。',
-  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
-    'レッスンの項目が存在しないか、空か、200 文字を超えています。',
+  'O tipo do Caderno ou de um conteúdo não existe ou não combina com o texto do conteúdo.':
+    'ノートまたはコンテンツの種類が存在しないか、コンテンツのテキストと合っていません。',
+  'Um campo de um conteúdo não existe, está vazio ou passou de 200 caracteres.':
+    'コンテンツの項目が存在しないか、空か、200 文字を超えています。',
   'Ano inválido. Use um número inteiro de 1 a 9999.':
     '年が正しくありません。1 から 9999 までの整数を使ってください。',
   'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
     'タグは 1～40 文字で、改行と「 · 」を含めないでください。',
-  'Esta lição já tem essa etiqueta.': 'このレッスンにはすでにそのタグがあります。',
-  'A lição chegou ao limite de 20 etiquetas.': 'このレッスンはタグの上限（20 個）に達しました。',
+  'Este conteúdo já tem essa etiqueta.': 'このコンテンツにはすでにそのタグがあります。',
+  'O conteúdo chegou ao limite de 20 etiquetas.':
+    'このコンテンツはタグの上限（20 個）に達しました。',
   'O tipo do Caderno não pôde ser lido (fica Idiomas).':
     'ノートの種類を読み取れませんでした（語学になります）。',
-  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
-    'レッスン {n}：PDF で画像として描かれたラテン文字以外の項目やタグは読み取れませんでした。',
-  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
-    'ほかの種類のレッスンから保存されている項目（ページには現在の種類の項目だけが表示されます）。',
+  'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'コンテンツ {n}：PDF で画像として描かれたラテン文字以外の項目やタグは読み取れませんでした。',
+  'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).':
+    'ほかの種類のコンテンツから保存されている項目（ページには現在の種類の項目だけが表示されます）。',
   // E03 (2/2): tipo, campos e etiquetas nas telas.
   'Tipo do Caderno': 'ノートの種類',
-  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
-    'この種類では、レッスンごとに言語があります。ノートの言語は新しいレッスンの初期値にすぎません。',
-  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
-    'この種類では、レッスンは学習の対象外として作られます。レッスンを復習するには、「ノートを管理」で「このレッスンを学習する」にチェックを入れてください。',
-  Lição: 'レッスン',
-  'Tipo da lição': 'レッスンの種類',
-  'Campos da lição': 'レッスンの項目',
+  'Neste tipo, cada conteúdo tem o próprio idioma: o idioma do Caderno é só o padrão dos conteúdos novos.':
+    'この種類では、コンテンツごとに言語があります。ノートの言語は新しいコンテンツの初期値にすぎません。',
+  'Neste tipo, os conteúdos nascem fora do estudo. Para revisar um conteúdo, marque "Estudar este conteúdo" no Gerenciar Caderno.':
+    'この種類では、コンテンツは学習の対象外として作られます。コンテンツを復習するには、「ノートを管理」で「このコンテンツを学習する」にチェックを入れてください。',
+  'Dados do conteúdo': 'コンテンツの情報',
+  'Tipo do conteúdo': 'コンテンツの種類',
+  'Campos do conteúdo': 'コンテンツの項目',
   'Nova etiqueta': '新しいタグ',
   'Acrescentar etiqueta': 'タグを追加',
   'Tirar a etiqueta': 'タグを外す',
@@ -1363,37 +1367,35 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     '種類、項目、タグの変更は学習日に数えません。',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Idioma padrão das lições': 'レッスンの既定の言語',
-  'Idioma da lição': 'レッスンの言語',
-  'Título da lição (opcional)': 'レッスンのタイトル（任意）',
-  'Sem título, a lição usa a primeira linha.': 'タイトルがない場合は、最初の行を使います。',
-  'Conteúdo da lição': 'レッスンの内容',
+  'Idioma padrão dos conteúdos': 'コンテンツの既定の言語',
+  'Título do conteúdo (opcional)': 'コンテンツのタイトル（任意）',
+  'Sem título, o conteúdo usa a primeira linha.': 'タイトルがない場合は、最初の行を使います。',
+  'Texto do conteúdo': 'コンテンツのテキスト',
   'Um item por linha.': '1行に1項目。',
   'Escreva como quiser: as quebras de linha ficam.': '自由に書けます。改行はそのまま残ります。',
-  'Nova lição': '新しいレッスン',
-  'Nova lição · {titulo}': '新しいレッスン · {titulo}',
-  'Lição acrescentada. Baixe o JSON para guardar.':
-    'レッスンを追加しました。保存するには JSON をダウンロードしてください。',
+  'Novo conteúdo · {titulo}': '新しいコンテンツ · {titulo}',
+  'Conteúdo acrescentado. Baixe o JSON para guardar.':
+    'コンテンツを追加しました。保存するには JSON をダウンロードしてください。',
   'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
     'このノートは JSON をダウンロードしたときにだけ保存されます。サイトには何も保存されません。',
-  'Escreva o conteúdo da lição.': 'レッスンの内容を書いてください。',
-  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
-    'この種類のノートは、この種類のレッスンを受け付けません。ほかのテーマのレッスンをまとめるには、ミックスのノートを使ってください。',
+  'Escreva o texto do conteúdo.': 'コンテンツのテキストを書いてください。',
+  'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
+    'この種類のノートは、この種類のコンテンツを受け付けません。ほかのテーマのコンテンツをまとめるには、ミックスのノートを使ってください。',
   // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
   'Tipo de Caderno restrito': '制限のあるノートの種類',
-  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
-    '{caderno} の種類には制限があり、{licao} のレッスンを受け付けません。このレッスンを追加するには、ノートをミックスにしてください。すべての種類を受け付けるようになります。',
-  'Dá para desfazer no "Editar Caderno": as lições continuam.':
-    '「ノートを編集」で元に戻せます。レッスンはそのまま残ります。',
+  'O tipo {caderno} é restrito e não aceita conteúdos do tipo {licao}. Para acrescentar este conteúdo, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    '{caderno} の種類には制限があり、{licao} のコンテンツを受け付けません。このコンテンツを追加するには、ノートをミックスにしてください。すべての種類を受け付けるようになります。',
+  'Dá para desfazer no "Editar Caderno": os conteúdos continuam.':
+    '「ノートを編集」で元に戻せます。コンテンツはそのまま残ります。',
   'Tornar Misto': 'ミックスにする',
   'Outros tipos (tornam o Caderno Misto)': 'ほかの種類（ノートをミックスにします）',
   'Editar Caderno': 'ノートを編集',
   'Editar Caderno · {titulo}': 'ノートを編集 · {titulo}',
-  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
-    'この種類が受け付けないレッスン: {n}。レッスンは「ミックス」の印をつけてノートに残ります。',
+  'Conteúdos que este tipo não aceita: {n}. Eles continuam no Caderno, com a marca "Misto".':
+    'この種類が受け付けないコンテンツ: {n}。コンテンツは「ミックス」の印をつけてノートに残ります。',
   'Desfazer: voltar a {tipo}': '元に戻す: {tipo} に戻す',
-  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
-    'ノートは前の種類に戻り、ほかの種類の新しいレッスンを受け付けなくなります。すでにあるレッスンは残ります。',
+  'O Caderno volta ao tipo anterior e deixa de aceitar conteúdos novos de outros tipos. Os conteúdos que já existem continuam.':
+    'ノートは前の種類に戻り、ほかの種類の新しいコンテンツを受け付けなくなります。すでにあるコンテンツは残ります。',
   'Editar o Caderno não conta como dia de estudo.': 'ノートの編集は学習日として数えられません。',
   Salvar: '保存',
   'Caderno editado.': 'ノートを編集しました。',
@@ -1414,8 +1416,8 @@ export default {
     '新しいノートを始めましょう：語学、音楽、料理、ミックス…',
   'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
     'ノート（JSON、PDF、EPUB）を開いて学習・復習します。',
-  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
-    'タイトルと種類を変更し、レッスンと復習モードを管理します。',
+  'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
+    'タイトルと種類を変更し、コンテンツと復習モードを管理します。',
   'Caderno ou texto': 'ノートまたは文章',
   'Caderno ou livro': 'ノートまたは本',
   'Legendas (também VTT)': '字幕（VTT も可）',
@@ -1428,10 +1430,10 @@ export default {
   'Escolha o Caderno': 'ノートを選ぶ',
   'Qual Caderno você quer editar?': 'どのノートを編集しますか？',
   'Novo, ainda não baixado': '新規、未ダウンロード',
-  'Escolha a lição': 'レッスンを選ぶ',
-  'Qual lição você quer editar?': 'どのレッスンを編集しますか？',
+  'Escolha o conteúdo': 'コンテンツを選ぶ',
+  'Qual conteúdo você quer editar?': 'どのコンテンツを編集しますか？',
   'Caderno já aberto': 'ノートはすでに開いています',
-  'Gerenciar páginas e lições': 'ページとレッスンを管理',
+  'Gerenciar páginas e conteúdos': 'ページとコンテンツを管理',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'ドキュメント',
   Diário: '日記',
@@ -1451,7 +1453,7 @@ export default {
   'Onde entra': '追加する位置',
   'No fim do Caderno': 'ノートの最後',
   'No início do Caderno': 'ノートの最初',
-  'Depois da lição {n}': 'レッスン {n} の後',
+  'Depois do conteúdo {n}': 'コンテンツ {n} の後',
   'Cadernos abertos': '開いているノート',
   'Nenhum Caderno aberto.': '開いているノートはありません。',
   'Abrir outro caderno…': '別のノートを開く…',

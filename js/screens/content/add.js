@@ -227,7 +227,7 @@ async function addToOpen(dialog, content, index, today) {
  * Abre o diálogo "Adicionar ao caderno".
  * @param {object} content o conteúdo do editor (já validado por `contentLesson`)
  * @param {{hoje?: () => Date, destino?: string}} [options] `destino`: o `id` do Caderno aberto
- *   já escolhido (o "Nova lição" do card, parte 1c)
+ *   já escolhido (o "Novo conteúdo" do card, parte 1c)
  * @returns {Promise<boolean>} o conteúdo entrou num Caderno
  */
 export function openAddContent(content, { hoje: today = () => new Date(), destino } = {}) {

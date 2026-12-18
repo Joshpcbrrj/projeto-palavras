@@ -1,5 +1,5 @@
 /**
- * Diálogos "Escolha o Caderno" e "Escolha a lição" (E13 2/2): uma linha por Caderno (título,
+ * Diálogos "Escolha o Caderno" e "Escolha o conteúdo" (E13 2/2): uma linha por Caderno (título,
  * tipo e formato) ou por lição (número, tipo e título), a opção extra ("Abrir outro arquivo"), o
  * cancelar e os textos nos 8 idiomas.
  */
@@ -64,7 +64,7 @@ describe('"Escolha o Caderno"', () => {
   });
 });
 
-describe('"Escolha a lição"', () => {
+describe('"Escolha o conteúdo"', () => {
   const notebook = {
     titulo: 'Inglês',
     sessoes: [
@@ -76,11 +76,11 @@ describe('"Escolha a lição"', () => {
   test('uma linha por lição, com o número, o tipo e o título', () => {
     chooseLesson(notebook);
     const d = last();
-    expect(text(d.querySelector('h2'))).toBe('Escolha a lição');
-    expect(text(d.querySelector('.dialog__message'))).toBe('Qual lição você quer editar?');
+    expect(text(d.querySelector('h2'))).toBe('Escolha o conteúdo');
+    expect(text(d.querySelector('.dialog__message'))).toBe('Qual conteúdo você quer editar?');
     expect([...d.querySelectorAll('[data-choice]')].map(text)).toEqual([
-      'Lição 1 · Palavras · Verbos',
-      'Lição 2 · Letra · Yesterday',
+      'Conteúdo 1 · Palavras · Verbos',
+      'Conteúdo 2 · Letra · Yesterday',
     ]);
   });
 

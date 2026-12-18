@@ -48,12 +48,12 @@ export const LESSON_DETAILS_TEXTS = Object.freeze({
   intervalo: 'Intervalo fixo',
   dias: 'Dias entre as revisões',
   languageDefault:
-    'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.',
+    'Neste tipo, cada conteúdo tem o próprio idioma: o idioma do Caderno é só o padrão dos conteúdos novos.',
   outOfStudy:
-    'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.',
-  licao: 'Lição',
-  tipoLicao: 'Tipo da lição',
-  campos: 'Campos da lição',
+    'Neste tipo, os conteúdos nascem fora do estudo. Para revisar um conteúdo, marque "Estudar este conteúdo" no Gerenciar Caderno.',
+  licao: 'Dados do conteúdo',
+  tipoLicao: 'Tipo do conteúdo',
+  campos: 'Campos do conteúdo',
   novaEtiqueta: 'Nova etiqueta',
   acrescentarEtiqueta: 'Acrescentar etiqueta',
   tirarEtiqueta: 'Tirar a etiqueta',
@@ -223,7 +223,7 @@ function tagsHtml(tags, suggestions) {
     }`;
 }
 
-/** As etiquetas, a etiqueta nova e o aviso da recusa (a seção "Lição" e o editor geral). */
+/** As etiquetas, a etiqueta nova e o aviso da recusa (a seção "Dados do conteúdo" e o editor geral). */
 function tagsBlockHtml({ etiquetas: tags, sugestoes: suggestions, rascunho: draft }) {
   const t = LESSON_DETAILS_TEXTS;
   return html`<div class="lesson-details__tags" role="group" aria-label="${TAGS_LABEL}">
@@ -266,7 +266,7 @@ const typeOptionHtml = (type, chosen) =>
   </option>`;
 
 /**
- * Seção "Lição": o tipo (só os compatíveis com o corpo, os sugeridos pelo tipo do Caderno
+ * Seção "Dados do conteúdo": o tipo (só os compatíveis com o corpo, os sugeridos pelo tipo do Caderno
  * primeiro), os campos do tipo e as etiquetas.
  */
 function detailsHtml(state, { notebookType, mode, help, original, only }) {
@@ -302,7 +302,7 @@ function detailsHtml(state, { notebookType, mode, help, original, only }) {
 }
 
 /**
- * Liga a seção "Lição" num elemento do diálogo e devolve o controle dela.
+ * Liga a seção "Dados do conteúdo" num elemento do diálogo e devolve o controle dela.
  * @param {HTMLElement} host onde a seção é desenhada
  * @param {object} options
  * @param {string} [options.notebookType] tipo do Caderno (sem ele, Idiomas)
@@ -310,9 +310,9 @@ function detailsHtml(state, { notebookType, mode, help, original, only }) {
  * @param {object} [options.details] tipo, campos e etiquetas atuais (a lição editada)
  * @param {object} [options.notebook] Caderno, para as sugestões de etiquetas
  * @param {boolean} [options.help] mostra "não conta como dia de estudo" (edição)
- * @param {string[]} [options.only] só estes tipos no seletor (o "Nova lição" de Idiomas, parte
+ * @param {string[]} [options.only] só estes tipos no seletor (o "Novo conteúdo" de Idiomas, parte
  *   1c do Prompt 3: os outros tipos vão ao editor geral)
- * @param {string} [options.tipo] o tipo já escolhido (o "Nova lição" depois da escolha do tipo)
+ * @param {string} [options.tipo] o tipo já escolhido (o "Novo conteúdo" depois da escolha do tipo)
  * @returns {{read: () => object, setNotebookType: (type: string) => void}}
  * `read` devolve `{tipo, campos, etiquetas}`, com a etiqueta digitada e ainda não
  * acrescentada (lança `NotebookError` se ela for recusada).
@@ -420,7 +420,7 @@ export function lessonDetailsEditor(host, options) {
 /**
  * O campo de etiquetas sozinho (o editor geral, quando vem de um Caderno; parte 1c do Prompt 3,
  * D4): as etiquetas, as sugestões do Caderno e a etiqueta nova, com as mesmas regras da seção
- * "Lição".
+ * "Dados do conteúdo".
  * @param {HTMLElement} host
  * @param {{etiquetas?: string[], notebook?: object, onChange?: (tags: string[]) => void}} [options]
  * @returns {{read: () => string[]}} `read` devolve as etiquetas, com a digitada e ainda não

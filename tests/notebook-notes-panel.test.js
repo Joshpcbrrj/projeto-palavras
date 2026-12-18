@@ -158,11 +158,13 @@ describe('painel de notas', () => {
     area.value = 'a';
     area.setSelectionRange(1, 1);
     d.querySelector('[data-format="link"]').click();
-    expect(area.value).toBe(`a[Lição 1 · Viagem](#licao:${nb.sessoes[0].id} "Lição 1 · Viagem")`);
+    expect(area.value).toBe(
+      `a[Conteúdo 1 · Viagem](#licao:${nb.sessoes[0].id} "Conteúdo 1 · Viagem")`
+    );
     expect(d.querySelector('[data-note-preview] a').dataset.previewLink).toBe('licao');
     // Clique na barra fora de um botão: nada muda.
     d.querySelector('[data-notes-toolbar]').click();
-    expect(area.value).toContain('[Lição 1');
+    expect(area.value).toContain('[Conteúdo 1');
   });
 
   test('Editar e Ver alternam a visualização (tela estreita)', () => {

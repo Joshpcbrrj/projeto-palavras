@@ -1,5 +1,5 @@
 /**
- * Modo de revisão e "Estudar esta lição" no card "Cadernos abertos" (E01): a marca "Fora do
+ * Modo de revisão e "Estudar este conteúdo" no card "Cadernos abertos" (E01): a marca "Fora do
  * estudo" na lista de lições, a linha do modo e, no Caderno de recordação, nenhuma cobrança.
  * Só leitura: nesta etapa não há controle para mudar os campos (Decisão 53e).
  */

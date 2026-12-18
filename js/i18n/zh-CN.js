@@ -736,8 +736,9 @@ export default {
   'Criado em': '创建于',
   'Atualizado em': '更新于',
   'Versão do conteúdo': '内容版本',
-  Lições: '课数',
+  Conteúdos: '内容数',
   'Lição {n}': '第 {n} 课',
+  'Conteúdo {n}': '内容 {n}',
   Etapa: '阶段',
   Intervalo: '间隔',
   dia: '天',
@@ -745,8 +746,8 @@ export default {
   Capa: '封面',
   'Cadernos abertos ({n})': '已打开的笔记本（{n}）',
   'Limpar cadernos': '清空笔记本',
-  '{n} lições': '{n} 课',
-  '1 lição': '1 课',
+  '{n} conteúdos': '{n} 项内容',
+  '1 conteúdo': '1 项内容',
   'Versão {n}': '版本 {n}',
   'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
     '无法使用封面图片。PDF 已使用默认封面生成。',
@@ -762,10 +763,10 @@ export default {
   'O idioma do Caderno não é suportado.': '不支持该笔记本的语言。',
   'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
     '封面图片必须是 PNG、JPEG 或 WebP，且不超过 2 MB。',
-  'O Caderno precisa ter pelo menos uma lição.': '笔记本至少需要一课。',
-  'O Caderno chegou ao limite de 500 lições.': '笔记本已达到 500 课的上限。',
-  'A lição do Caderno está incompleta ou corrompida.': '笔记本中的课不完整或已损坏。',
-  'O conteúdo da lição está vazio ou corrompido.': '课的内容为空或已损坏。',
+  'O Caderno precisa ter pelo menos um conteúdo.': '笔记本至少需要一项内容。',
+  'O Caderno chegou ao limite de 500 conteúdos.': '笔记本已达到 500 项内容的上限。',
+  'O conteúdo do Caderno está incompleto ou corrompido.': '笔记本中的内容不完整或已损坏。',
+  'O texto do conteúdo está vazio ou corrompido.': '内容的文本为空或已损坏。',
   'Data inválida. Use o formato AAAA-MM-DD.': '日期无效。请使用 YYYY-MM-DD 格式。',
   'Etapa de revisão inválida.': '复习阶段无效。',
   'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -775,15 +776,16 @@ export default {
   'Hora inválida. Use o formato HH:MM.': '时间无效。请使用 HH:MM 格式。',
   'O histórico de dias de estudo está incompleto ou corrompido.': '学习日记录不完整或已损坏。',
   'Dia de estudo adicionado, mas revisões em atraso': '已添加学习日，但有逾期的复习',
-  'Dia de estudo adicionado, mas revisões para hoje': '已添加学习日，但今天有待复习的课',
-  'Dia de estudo adicionado e zero lições para revisar': '已添加学习日，没有需要复习的课',
+  'Dia de estudo adicionado, mas revisões para hoje': '已添加学习日，但今天有待复习的内容',
+  'Dia de estudo adicionado e zero conteúdos para revisar': '已添加学习日，没有需要复习的内容',
   'Sem estudo hoje e com revisões em atraso': '今天尚未学习，且有逾期的复习',
-  'Sem estudo hoje e com revisões para hoje': '今天尚未学习，且今天有待复习的课',
-  'Sem estudo hoje e zero lições para revisar': '今天尚未学习，没有需要复习的课',
-  'Lição nova adicionada, mas falta revisar 1 lição': '已添加新课，但还有 1 课需要复习',
-  'Lição nova adicionada, mas falta revisar {n} lições': '已添加新课，但还有 {n} 课需要复习',
-  'Lição editada, mas falta revisar 1 lição': '已编辑这一课，但还有 1 课需要复习',
-  'Lição editada, mas falta revisar {n} lições': '已编辑这一课，但还有 {n} 课需要复习',
+  'Sem estudo hoje e com revisões para hoje': '今天尚未学习，且今天有待复习的内容',
+  'Sem estudo hoje e zero conteúdos para revisar': '今天尚未学习，没有需要复习的内容',
+  'Conteúdo novo adicionado, mas falta revisar 1 conteúdo': '已添加新内容，但还有 1 项内容需要复习',
+  'Conteúdo novo adicionado, mas falta revisar {n} conteúdos':
+    '已添加新内容，但还有 {n} 项内容需要复习',
+  'Conteúdo editado, mas falta revisar 1 conteúdo': '已编辑内容，但还有 1 项内容需要复习',
+  'Conteúdo editado, mas falta revisar {n} conteúdos': '已编辑内容，但还有 {n} 项内容需要复习',
 
   // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
   'Painel de estudo': '学习面板',
@@ -804,13 +806,13 @@ export default {
   Atrasadas: '逾期',
   'Para hoje': '今天',
   'Hoje não tem nada para revisar': '今天没有需要复习的内容',
-  'Hoje você precisa revisar 1 lição': '今天需要复习 1 课',
-  'Hoje você precisa revisar 1 lição, e ela está atrasada': '今天需要复习 1 课，且已逾期',
-  'Hoje você precisa revisar {n} lições': '今天需要复习 {n} 课',
-  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
-    '今天需要复习 {total} 课，其中 1 课已逾期',
-  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
-    '今天需要复习 {total} 课，其中 {n} 课已逾期',
+  'Hoje você precisa revisar 1 conteúdo': '今天需要复习 1 项内容',
+  'Hoje você precisa revisar 1 conteúdo, e ele está atrasado': '今天需要复习 1 项内容，且已逾期',
+  'Hoje você precisa revisar {n} conteúdos': '今天需要复习 {n} 项内容',
+  'Hoje você precisa revisar {total} conteúdos, 1 deles atrasado':
+    '今天需要复习 {total} 项内容，其中 1 项已逾期',
+  'Hoje você precisa revisar {total} conteúdos, {n} deles atrasados':
+    '今天需要复习 {total} 项内容，其中 {n} 项已逾期',
   'Sequência atual: 1 dia': '当前连续天数：1 天',
   'Sequência atual: {n} dias': '当前连续天数：{n} 天',
   'Recorde: 1 dia': '最高纪录：1 天',
@@ -890,60 +892,61 @@ export default {
     '此 PDF 是在日语、中文或俄语界面下生成的：标签以图片形式绘制，无法据此重建 JSON。请使用笔记本的 EPUB 或 JSON。',
   'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
     '此 PDF 没有可选择的文字（可能是扫描件或纯图片）。无法据此重建 JSON。请使用笔记本的 EPUB 或 JSON。',
-  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    '此 PDF 中没有任何课能够恢复：内容以图片形式绘制（日语、韩语、中文或俄语）。请使用笔记本的 EPUB 或 JSON。',
-  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    '无法识别此文件中的课。它可能在应用外被大幅修改。请使用笔记本的 EPUB 或 JSON。',
-  'A hora de criação de cada lição (fica 00:00).': '每一课的创建时间（变为 00:00）。',
-  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
-    '每一课的学习和音频偏好（模式、速度、重复次数和停顿）。',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    '此 PDF 中没有任何内容能够恢复：文本以图片形式绘制（日语、韩语、中文或俄语）。请使用笔记本的 EPUB 或 JSON。',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    '无法识别此文件中的内容。它可能在应用外被大幅修改。请使用笔记本的 EPUB 或 JSON。',
+  'A hora de criação de cada conteúdo (fica 00:00).': '每项内容的创建时间（变为 00:00）。',
+  'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
+    '每项内容的学习和音频偏好（模式、速度、重复次数和停顿）。',
   'O nível do material (iniciante, intermediário ou fluente).': '材料的级别（初级、中级或流利）。',
-  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
-    '未显示“我的重点单词”部分的课中的收藏标记。',
-  'O idioma da tradução das lições sem tradução.': '没有翻译的课的翻译语言。',
+  'As marcas de favorito dos conteúdos que não mostram a seção "Minhas palavras importantes".':
+    '未显示“我的重点单词”部分的内容中的收藏标记。',
+  'O idioma da tradução dos conteúdos sem tradução.': '没有翻译的内容的翻译语言。',
   'As linhas em branco e os espaços extras dos textos.': '文本中的空行和多余空格。',
-  'Os identificadores internos das lições (o app cria outros).': '课的内部标识（应用会创建新的）。',
+  'Os identificadores internos dos conteúdos (o app cria outros).':
+    '内容的内部标识（应用会创建新的）。',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     '封面图片（PDF 不会以应用可重新打开的格式保存图片）。',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     '弯引号、破折号和省略号，PDF 会将其替换为简单符号。',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
     '日历之前的学习日：笔记本原有 {total} 天，恢复了 {n} 天。',
-  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
-    '第 {n} 课：内容以图片形式绘制，无法读取。',
-  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
-    '第 {n} 课：无法读取内容（文件可能在应用外被转换或编辑）。',
-  'Lição {n}: {itens} itens desenhados como imagem.': '第 {n} 课：{itens} 个项目以图片形式绘制。',
-  'Lição {n}: o título foi desenhado como imagem.': '第 {n} 课：标题以图片形式绘制。',
+  'Conteúdo {n}: o texto foi desenhado como imagem e não pôde ser lido.':
+    '内容 {n}：文本以图片形式绘制，无法读取。',
+  'Conteúdo {n}: o texto não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    '内容 {n}：无法读取文本（文件可能在应用外被转换或编辑）。',
+  'Conteúdo {n}: {itens} itens desenhados como imagem.': '内容 {n}：{itens} 个项目以图片形式绘制。',
+  'Conteúdo {n}: o título foi desenhado como imagem.': '内容 {n}：标题以图片形式绘制。',
   'O título do Caderno foi desenhado como imagem.': '笔记本的标题以图片形式绘制。',
-  'Lição {n}: a tradução foi desenhada como imagem.': '第 {n} 课：翻译以图片形式绘制。',
-  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
-    '第 {n} 课：标记为“复习”的片段前后的分段（这些片段及相邻内容会合并为一个段落）。',
-  'Refazer o JSON a partir das lições': '根据课重建 JSON',
-  'Refazer o JSON a partir das lições?': '要根据课重建 JSON 吗？',
-  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    '已恢复 {total} 课中的 {licoes} 课，包含 {itens} 个项目和 {dias} 个学习日。这是部分恢复：重建的 JSON 是笔记本的新版本，并标记为已恢复。',
+  'Conteúdo {n}: a tradução foi desenhada como imagem.': '内容 {n}：翻译以图片形式绘制。',
+  'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    '内容 {n}：标记为“复习”的片段前后的分段（这些片段及相邻内容会合并为一个段落）。',
+  'Refazer o JSON a partir dos conteúdos': '根据内容重建 JSON',
+  'Refazer o JSON a partir dos conteúdos?': '要根据内容重建 JSON 吗？',
+  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    '已恢复 {total} 项内容中的 {licoes} 项，包含 {itens} 个项目和 {dias} 个学习日。这是部分恢复：重建的 JSON 是笔记本的新版本，并标记为已恢复。',
   'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
     '可以根据笔记本恢复 JSON，但可能会丢失：',
   'Refazer o JSON': '重建 JSON',
   'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
     'JSON 已重建。请下载新的 JSON，并与笔记本一起保存。',
-  'JSON refeito a partir das lições': '根据课重建的 JSON',
+  'JSON refeito a partir dos conteúdos': '根据内容重建的 JSON',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': '创建笔记本',
   'Incrementar ao Caderno': '添加到笔记本',
   'Converter em Caderno': '转换为笔记本',
-  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    '笔记本汇集同一种语言的课程，并进行间隔复习。它会使用当前的学习材料及其进度。',
+  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    '笔记本汇集同一种语言的内容，并进行间隔复习。它会使用当前的学习材料及其进度。',
   'Título do Caderno': '笔记本标题',
   'Criado por (opcional)': '创建者（可选）',
   'Idioma do Caderno': '笔记本语言',
   'O idioma do Caderno não muda depois.': '笔记本的语言以后不能更改。',
-  'Variante desta lição': '本课的语言变体',
+  'Variante deste conteúdo': '此内容的语言变体',
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     '来自学习材料。你的选择优先于自动检测。',
-  'Acrescentar lição': '添加课程',
+  'Acrescentar conteúdo': '添加内容',
   'Arquivo do Caderno (JSON, PDF ou EPUB)': '笔记本文件（JSON、PDF 或 EPUB）',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     '你发送的文件不会被修改：应用会生成一个新版本供下载。',
@@ -952,8 +955,8 @@ export default {
   'Envie o JSON, o PDF ou o EPUB do Caderno.': '请发送笔记本的 JSON、PDF 或 EPUB。',
   'Caderno pronto para baixar': '笔记本已可下载',
   'Caderno criado.': '笔记本已创建。',
-  'Lição adicionada ao Caderno.': '课程已添加到笔记本。',
-  'O idioma de uma lição não é o idioma do Caderno.': '某一课的语言不是笔记本的语言。',
+  'Conteúdo adicionado ao Caderno.': '内容已添加到笔记本。',
+  'O idioma de um conteúdo não é o idioma do Caderno.': '某项内容的语言不是笔记本的语言。',
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
     '此材料是{material}，此笔记本是{caderno}。请为它创建另一个笔记本。',
   'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
@@ -962,12 +965,11 @@ export default {
   'O {formato} não pôde ser gerado e ficou fora do ZIP.': '无法生成 {formato}，它未包含在 ZIP 中。',
 
   // Editar lições do Caderno (Prompt 13).
-  'Editar lição': '编辑课程',
-  'Itens da lição': '本课条目',
+  'Itens do conteúdo': '内容条目',
   Remover: '删除',
   'Acrescentar itens (um por linha)': '添加条目（每行一个）',
-  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
-    '新条目没有学习进度。本课中已有的条目不会重复添加。',
+  'Os itens novos entram sem progresso. Um item que já está no conteúdo não entra de novo.':
+    '新条目没有学习进度。内容中已有的条目不会重复添加。',
   'Acrescentar parágrafos no fim': '在末尾添加段落',
   'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
     '“复习”标记和原有片段的翻译继续有效。',
@@ -975,38 +977,39 @@ export default {
   'Trechos novos: {n}': '新片段：{n}',
   'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
     '更换语言变体会保留学习进度。笔记本的语言不变。',
-  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
-    '编辑不等于复习：本课的复习阶段和复习日期不变。',
   'Salvar edição': '保存修改',
   'Remover itens?': '删除条目？',
   'Remover itens': '删除条目',
-  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
-    '勾选的条目将在新版本中从本课删除。你已有的文件仍保留它。',
-  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
-    '勾选的 {n} 个条目将在新版本中从本课删除。你已有的文件仍保留它们。',
-  'Lição editada.': '课程已编辑。',
+  'O item marcado será apagado deste conteúdo na versão nova. O arquivo que você já tem continua com ele.':
+    '勾选的条目将在新版本中从此内容删除。你已有的文件仍保留它。',
+  'Os {n} itens marcados serão apagados deste conteúdo na versão nova. O arquivo que você já tem continua com eles.':
+    '勾选的 {n} 个条目将在新版本中从此内容删除。你已有的文件仍保留它们。',
   'Editado no app, ainda não baixado': '已在应用中编辑，尚未下载',
-  'Essa palavra já está nesta lição.': '这个词已经在本课中。',
-  'Essa frase já está nesta lição.': '这个句子已经在本课中。',
-  'A lição precisa de pelo menos um item.': '本课至少需要一个条目。',
-  'Esta lição não está no Caderno.': '这一课不在笔记本中。',
-  'Esta lição não está na revisão.': '这一课不在复习中。',
-  'O resultado do estudo não corresponde a esta lição.': '学习结果与这一课不符。',
+  'Essa palavra já está neste conteúdo.': '这个词已经在此内容中。',
+  'Essa frase já está neste conteúdo.': '这个句子已经在此内容中。',
+  'O conteúdo precisa de pelo menos um item.': '此内容至少需要一个条目。',
+  'Este conteúdo não está no Caderno.': '此内容不在笔记本中。',
+  'Este conteúdo não está na revisão.': '此内容不在复习中。',
+  'O resultado do estudo não corresponde a este conteúdo.': '学习结果与此内容不符。',
   'Este arquivo é de outro Caderno.': '这个文件属于另一本笔记本。',
-  'Nada foi alterado nesta lição.': '本课没有任何修改。',
-  'Este item não está na lição.': '这个条目不在本课中。',
-  'Esta edição não vale para o modo da lição.': '这项修改不适用于本课的模式。',
+  'Nada foi alterado neste conteúdo.': '此内容没有任何修改。',
+  'Este item não está no conteúdo.': '这个条目不在此内容中。',
+  'Esta edição não vale para o modo do conteúdo.': '这项修改不适用于此内容的模式。',
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     '请为每个新片段写一条翻译：共 {n} 条，每行一条。',
   // Palavras repetidas entre lições (Prompt 14).
   'Palavra já estudada na Lição {n}': '已在第 {n} 课学过的单词',
+  'Palavra já estudada no Conteúdo {n}': '已在内容 {n} 中学过的单词',
   'Frase já estudada na Lição {n}': '已在第 {n} 课学过的句子',
-  '1 palavra desta lição já foi estudada em outra lição.': '本课有 1 个单词已在其他课中学过。',
-  '{n} palavras desta lição já foram estudadas em outras lições.':
-    '本课有 {n} 个单词已在其他课中学过。',
-  '1 frase desta lição já foi estudada em outra lição.': '本课有 1 个句子已在其他课中学过。',
-  '{n} frases desta lição já foram estudadas em outras lições.':
-    '本课有 {n} 个句子已在其他课中学过。',
+  'Frase já estudada no Conteúdo {n}': '已在内容 {n} 中学过的句子',
+  '1 palavra deste conteúdo já foi estudada em outro conteúdo.':
+    '此内容有 1 个单词已在其他内容中学过。',
+  '{n} palavras deste conteúdo já foram estudadas em outros conteúdos.':
+    '此内容有 {n} 个单词已在其他内容中学过。',
+  '1 frase deste conteúdo já foi estudada em outro conteúdo.':
+    '此内容有 1 个句子已在其他内容中学过。',
+  '{n} frases deste conteúdo já foram estudadas em outros conteúdos.':
+    '此内容有 {n} 个句子已在其他内容中学过。',
   // Modo de revisão do Caderno e "Estudar esta lição" (E01).
   'Modo de revisão': '复习模式',
   Escada: '阶梯',
@@ -1017,13 +1020,13 @@ export default {
   'Caderno de recordação: sem revisões programadas': '纪念笔记本：没有安排复习',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     '无法读取笔记本的复习模式（使用阶梯）。',
-  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
-    '无法读取目录中的“不在学习中”标记（所有课程都保留在学习中）。',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
+    '无法读取目录中的“不在学习中”标记（所有内容都保留在学习中）。',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
-  'Revisar atrasadas e de hoje ({n})': '复习逾期和今天的课（{n}）',
-  'Revisando a Lição {n} do Caderno': '正在复习笔记本第 {n} 课',
+  'Revisar atrasadas e de hoje ({n})': '复习逾期和今天的内容（{n}）',
+  'Revisando o Conteúdo {n} do Caderno': '正在复习笔记本的内容 {n}',
   'Concluir revisão': '完成复习',
-  'Como foi a revisão desta lição?': '这一课复习得怎么样？',
+  'Como foi a revisão deste conteúdo?': '此内容复习得怎么样？',
   Lembrei: '我记得',
   'Preciso rever': '需要再复习',
   'Continuar estudando': '继续学习',
@@ -1031,45 +1034,46 @@ export default {
   'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
     '给项目标记"听懂了"或"复习"，应用就能给出建议。',
   'Sair da revisão?': '退出复习？',
-  'Nada será registrado nesta lição se você sair agora.': '现在退出，这一课不会记录任何内容。',
+  'Nada será registrado neste conteúdo se você sair agora.': '现在退出，此内容不会记录任何信息。',
   'Sair da revisão': '退出复习',
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     '复习已记录。下载新版本的笔记本来保存它。',
   'Revisado no app, ainda não baixado': '已在应用中复习，尚未下载',
   'JSON de jornada atualizado': '学习记录 JSON 已更新',
   'Resumo da revisão': '复习小结',
-  'Lições revisadas: {n}': '已复习的课：{n}',
+  'Conteúdos revisados: {n}': '已复习的内容：{n}',
   'Lembrei: {n}': '我记得：{n}',
   'Preciso rever: {n}': '需要再复习：{n}',
-  'Lições pendentes: {n}': '待复习的课：{n}',
-  'Revisar a próxima lição': '复习下一课',
+  'Conteúdos pendentes: {n}': '待复习的内容：{n}',
+  'Revisar o próximo conteúdo': '复习下一项内容',
   'Sair sem baixar o Caderno revisado?': '不下载已复习的笔记本就离开？',
   'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
     '复习结果只存在于此页面。请使用"保存我的笔记本"下载新版本，否则将会丢失。',
   'Sair sem baixar': '不下载就离开',
-  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
-    '使用"完成复习"把这一课的结果记录到笔记本中。',
+  'Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.':
+    '使用"完成复习"把此内容的结果记录到笔记本中。',
   'O Caderno desta revisão não está mais aberto.': '这次复习的笔记本已不再打开。',
-  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
-    '笔记本至少需要一课。这是最后一课，不能删除。',
+  'O Caderno precisa ter pelo menos um conteúdo. Este é o último e não pode ser apagado.':
+    '笔记本至少需要一项内容。这是最后一项，不能删除。',
   'Esta posição não existe no Caderno.': '笔记本中没有这个位置。',
   'A ordem dos parágrafos de um texto não muda.': '文本段落的顺序不会改变。',
   'O título do Caderno pode ter até 200 caracteres.': '笔记本标题最多 200 个字符。',
   'Escolha "Entendi" ou "Revisar".': '请选择“听懂了”或“复习”。',
   '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
     '按项目的“听懂了”和“复习”适用于单词和句子。在文本中，请标记片段。',
-  'Marcar trechos vale só para lições de Texto.': '标记片段只适用于文本课。',
-  'Este trecho não está no texto da lição.': '这个片段不在本课的文本中。',
+  'Marcar trechos vale só para conteúdos de Texto.': '标记片段只适用于文本内容。',
+  'Este trecho não está no texto do conteúdo.': '这个片段不在此内容的文本中。',
   'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
     '请选择阶梯、1 到 360 天的固定间隔或不复习。',
-  'Informe se a lição entra no estudo (sim ou não).': '请说明这一课是否纳入学习（是或否）。',
-  'Esta página não está no mapa da lição.': '这一页不在本课的页面图中。',
-  'Esta página não tem itens da lição para apagar.': '这一页没有可删除的本课项目。',
-  'A data já passou: a lição fica com a revisão atrasada.': '日期已经过去：这一课的复习将会逾期。',
+  'Informe se o conteúdo entra no estudo (sim ou não).': '请说明此内容是否纳入学习（是或否）。',
+  'Esta página não está no mapa do conteúdo.': '这一页不在此内容的页面图中。',
+  'Esta página não tem itens do conteúdo para apagar.': '这一页没有可删除的内容项目。',
+  'A data já passou: o conteúdo fica com a revisão atrasada.':
+    '日期已经过去：此内容的复习将会逾期。',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
   'Gerenciar Caderno (PDF)': '管理笔记本（PDF）',
-  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    '查看笔记本的页面，删除页面和课程，调整顺序和复习日期，并标记项目。上传的文件不会改变：应用会生成新版本供下载。',
+  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    '查看笔记本的页面，删除页面和内容，调整顺序和复习日期，并标记项目。上传的文件不会改变：应用会生成新版本供下载。',
   'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
     '把笔记本的 PDF 或 JSON 拖到这里，或点击选择',
   'PDF ou JSON do Caderno': '笔记本的 PDF 或 JSON',
@@ -1089,26 +1093,27 @@ export default {
     '无法生成预览。更改和下载仍然可用。',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
     '预览显示的是最近更改之前的笔记本。请更新预览后再删除页面或标记项目。',
-  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
-    '此页属于封面、面板或目录：没有课程项目。',
-  'Esta página não tem itens da lição (tradução ou favoritos).': '此页没有课程项目（翻译或收藏）。',
-  'Lição {n} · página {total}': '第 {n} 课 · 第 {total} 页',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    '此页属于封面、面板或目录：没有内容项目。',
+  'Esta página não tem itens do conteúdo (tradução ou favoritos).':
+    '此页没有内容项目（翻译或收藏）。',
+  'Conteúdo {n} · página {total}': '内容 {n} · 第 {total} 页',
   'Itens desta página': '本页项目',
   'Selecionar todos': '全选',
   'Escolha pelo menos um item.': '请至少选择一个项目。',
   'Apagar página': '删除页面',
   'Apagar esta página?': '删除此页？',
-  'Estes itens saem da lição:': '以下项目将从课程中删除：',
+  'Estes itens saem do conteúdo:': '以下项目将从内容中删除：',
   Apagar: '删除',
   'Ver no PDF': '在 PDF 中查看',
-  'Ver no PDF · Lição {n}': '在 PDF 中查看 · 第 {n} 课',
-  'Mover a Lição {n} para cima': '将第 {n} 课上移',
-  'Mover a Lição {n} para baixo': '将第 {n} 课下移',
-  'Apagar lição': '删除课程',
-  'Apagar lição · Lição {n}': '删除课程 · 第 {n} 课',
-  'Apagar a Lição {n}?': '删除第 {n} 课？',
-  'A lição sai do Caderno com todos os itens dela.': '该课程及其所有项目将从笔记本中删除。',
-  'Estudar esta lição': '学习这一课',
+  'Ver no PDF · Conteúdo {n}': '在 PDF 中查看 · 内容 {n}',
+  'Mover o Conteúdo {n} para cima': '将内容 {n} 上移',
+  'Mover o Conteúdo {n} para baixo': '将内容 {n} 下移',
+  'Apagar conteúdo': '删除内容',
+  'Apagar conteúdo · Conteúdo {n}': '删除内容 · 内容 {n}',
+  'Apagar o Conteúdo {n}?': '删除内容 {n}？',
+  'O conteúdo sai do Caderno com todos os itens dele.': '该内容及其所有项目将从笔记本中删除。',
+  'Estudar este conteúdo': '学习此内容',
   'Intervalo fixo': '固定间隔',
   'Dias entre as revisões': '复习间隔天数',
   'Alterações ({n})': '更改（{n}）',
@@ -1121,16 +1126,16 @@ export default {
   'Sair sem baixar o Caderno alterado?': '不下载已更改的笔记本就离开？',
   'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
     '更改只存在于此页面。请用“保存我的笔记本”下载新版本，否则更改将会丢失。',
-  'Lição {n} apagada': '第 {n} 课已删除',
-  'Lição {n} movida para a posição {total}': '第 {n} 课已移到第 {total} 位',
-  'Lição {n}: revisão em {data}': '第 {n} 课：复习日期 {data}',
-  'Lição {n} de volta ao estudo': '第 {n} 课重新加入学习',
-  'Lição {n} fora do estudo': '第 {n} 课不在学习中',
-  'Lição {n}: página {total} apagada': '第 {n} 课：第 {total} 页已删除',
-  'Lição {n}: 1 item marcado como "Entendi"': '第 {n} 课：1 个项目标记为“听懂了”',
-  'Lição {n}: {total} itens marcados como "Entendi"': '第 {n} 课：{total} 个项目标记为“听懂了”',
-  'Lição {n}: 1 item marcado como "Revisar"': '第 {n} 课：1 个项目标记为“复习”',
-  'Lição {n}: {total} itens marcados como "Revisar"': '第 {n} 课：{total} 个项目标记为“复习”',
+  'Conteúdo {n} apagado': '内容 {n} 已删除',
+  'Conteúdo {n} movido para a posição {total}': '内容 {n} 已移到第 {total} 位',
+  'Conteúdo {n}: revisão em {data}': '内容 {n}：复习日期 {data}',
+  'Conteúdo {n} de volta ao estudo': '内容 {n} 重新加入学习',
+  'Conteúdo {n} fora do estudo': '内容 {n} 不在学习中',
+  'Conteúdo {n}: página {total} apagada': '内容 {n}：第 {total} 页已删除',
+  'Conteúdo {n}: 1 item marcado como "Entendi"': '内容 {n}：1 个项目标记为“听懂了”',
+  'Conteúdo {n}: {total} itens marcados como "Entendi"': '内容 {n}：{total} 个项目标记为“听懂了”',
+  'Conteúdo {n}: 1 item marcado como "Revisar"': '内容 {n}：1 个项目标记为“复习”',
+  'Conteúdo {n}: {total} itens marcados como "Revisar"': '内容 {n}：{total} 个项目标记为“复习”',
   'Modo de revisão: {t}': '复习模式：{t}',
   Renomear: '重命名',
   'Renomear · {titulo}': '重命名 · {titulo}',
@@ -1139,15 +1144,15 @@ export default {
     '重命名后，下载的文件名为 caderno_<标题>。',
   'Caderno renomeado.': '笔记本已重命名。',
   'Caderno renomeado: {titulo}': '笔记本已重命名：{titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
-    '请打开笔记本的 JSON 或 PDF 来复习课程。',
-  'Abra o EPUB do Caderno para revisar as lições.': '请打开笔记本的 EPUB 来复习课程。',
+  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    '请打开笔记本的 JSON 或 PDF 来复习内容。',
+  'Abra o EPUB do Caderno para revisar os conteúdos.': '请打开笔记本的 EPUB 来复习内容。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '笔记本较大：只有在点击“更新预览”时才会生成预览。',
   // Gerenciar Caderno (EPUB) (Prompt 26).
   'Gerenciar Caderno (EPUB)': '管理笔记本 (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    '查看笔记本的章节,删除小节和课,调整顺序和复习日期,并标记条目。上传的文件不会改变:应用会生成新版本供下载。',
+  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    '查看笔记本的章节,删除小节和内容,调整顺序和复习日期,并标记条目。上传的文件不会改变:应用会生成新版本供下载。',
   'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
     '将笔记本的 EPUB 或 JSON 拖到这里,或点击选择',
   'EPUB ou JSON do Caderno': '笔记本的 EPUB 或 JSON',
@@ -1159,29 +1164,30 @@ export default {
   'Capítulos do Caderno': '笔记本章节',
   Capítulo: '章节',
   'Capítulo {n} de {total}': '第 {n} 章,共 {total} 章',
-  'Seções desta lição': '本课的小节',
+  'Seções deste conteúdo': '此内容的小节',
   'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
     '每个小节的条目与笔记本 PDF 的一页相同。',
   'Seção {n}': '第 {n} 节',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
     '预览显示的是最近更改之前的笔记本。请更新预览后再删除小节或标记条目。',
-  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
-    '此章节属于封面、面板或目录:没有课程条目。',
-  'Esta seção não tem itens da lição (tradução ou favoritos).': '此小节没有课程条目(翻译或收藏)。',
-  'Lição {n} · seção {total}': '第 {n} 课 · 第 {total} 节',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    '此章节属于封面、面板或目录:没有内容条目。',
+  'Esta seção não tem itens do conteúdo (tradução ou favoritos).':
+    '此小节没有内容条目(翻译或收藏)。',
+  'Conteúdo {n} · seção {total}': '内容 {n} · 第 {total} 节',
   'Itens desta seção': '本小节的条目',
   'Apagar seção': '删除小节',
   'Apagar esta seção?': '删除这个小节?',
   'Ver no EPUB': '在 EPUB 中查看',
-  'Ver no EPUB · Lição {n}': '在 EPUB 中查看 · 第 {n} 课',
-  'Lição {n}: seção {total} apagada': '第 {n} 课:第 {total} 节已删除',
+  'Ver no EPUB · Conteúdo {n}': '在 EPUB 中查看 · 内容 {n}',
+  'Conteúdo {n}: seção {total} apagada': '内容 {n}:第 {total} 节已删除',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': '笔记 {n}',
   'Uma nota do Caderno está incompleta ou corrompida.': '笔记本中的一条笔记不完整或已损坏。',
   'A nota passou do limite de 10.000 caracteres.': '笔记超过了 10,000 个字符的上限。',
   'O Caderno chegou ao limite de 200 notas.': '笔记本已达到 200 条笔记的上限。',
-  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
-    '链接失效:这一课或这条笔记已不在本笔记本中。',
+  'Link quebrado: o conteúdo ou a nota não existe mais neste Caderno.':
+    '链接失效:此内容或这条笔记已不在本笔记本中。',
   'Esta nota não está no Caderno.': '这条笔记不在笔记本中。',
   Notas: '笔记',
   'Criada em': '创建于',
@@ -1198,8 +1204,8 @@ export default {
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     '笔记 {n}:指向“{destino}”的链接变成了文本(目标未恢复)。',
   'Notas desligadas · {n} guardadas': '笔记已关闭 · 已保存 {n} 条',
-  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
-    '还没有笔记。笔记可以保存你想记住的内容,并链接到课程。',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
+    '还没有笔记。笔记可以保存你想记住的内容,并链接到各项内容。',
   'Mostrar a seção "Notas" no PDF e no EPUB': '在 PDF 和 EPUB 中显示“笔记”部分',
   'Desligada, as notas continuam guardadas no Caderno.': '关闭后,笔记仍保存在笔记本中。',
   'Nova nota': '新笔记',
@@ -1225,8 +1231,8 @@ export default {
   'Descartar as mudanças?': '放弃更改?',
   'A nota tem mudanças que ainda não foram salvas.': '这条笔记有尚未保存的更改。',
   Descartar: '放弃',
-  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
-    '简单 Markdown:# 标题、**粗体**、*斜体*、- 列表、1. 列表、- [ ] 复选框。只能链接到本笔记本的课程和笔记。',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para conteúdos e notas deste Caderno.':
+    '简单 Markdown:# 标题、**粗体**、*斜体*、- 列表、1. 列表、- [ ] 复选框。只能链接到本笔记本的内容和笔记。',
   // E03: tipos de Caderno e de lição.
   Idiomas: '语言',
   Música: '音乐',
@@ -1254,29 +1260,29 @@ export default {
   'Tempo de preparo': '准备时间',
   Tipo: '类型',
   Etiquetas: '标签',
-  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
-    '笔记本或某一课的类型不存在，或与该课的内容不符。',
-  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
-    '某一课的字段不存在、为空或超过 200 个字符。',
+  'O tipo do Caderno ou de um conteúdo não existe ou não combina com o texto do conteúdo.':
+    '笔记本或某项内容的类型不存在，或与该内容的文本不符。',
+  'Um campo de um conteúdo não existe, está vazio ou passou de 200 caracteres.':
+    '某项内容的字段不存在、为空或超过 200 个字符。',
   'Ano inválido. Use um número inteiro de 1 a 9999.': '年份无效。请使用 1 到 9999 之间的整数。',
   'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
     '每个标签需要 1 到 40 个字符，不能换行，也不能包含“ · ”。',
-  'Esta lição já tem essa etiqueta.': '这一课已经有这个标签了。',
-  'A lição chegou ao limite de 20 etiquetas.': '这一课的标签已达到 20 个的上限。',
+  'Este conteúdo já tem essa etiqueta.': '此内容已经有这个标签了。',
+  'O conteúdo chegou ao limite de 20 etiquetas.': '此内容的标签已达到 20 个的上限。',
   'O tipo do Caderno não pôde ser lido (fica Idiomas).': '无法读取笔记本的类型（改为“语言”）。',
-  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
-    '第 {n} 课：在 PDF 中以图片绘制的非拉丁文字字段或标签无法读取。',
-  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
-    '从其他课型保留下来的字段（页面只显示当前课型的字段）。',
+  'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    '内容 {n}：在 PDF 中以图片绘制的非拉丁文字字段或标签无法读取。',
+  'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).':
+    '从其他内容类型保留下来的字段（页面只显示当前类型的字段）。',
   // E03 (2/2): tipo, campos e etiquetas nas telas.
   'Tipo do Caderno': '笔记本类型',
-  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
-    '在此类型中，每一课都有自己的语言：笔记本的语言只是新课程的默认语言。',
-  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
-    '在此类型中，新课程默认不在学习中。要复习某一课，请在“管理笔记本”中勾选“学习这一课”。',
-  Lição: '课',
-  'Tipo da lição': '课程类型',
-  'Campos da lição': '课程字段',
+  'Neste tipo, cada conteúdo tem o próprio idioma: o idioma do Caderno é só o padrão dos conteúdos novos.':
+    '在此类型中，每项内容都有自己的语言：笔记本的语言只是新内容的默认语言。',
+  'Neste tipo, os conteúdos nascem fora do estudo. Para revisar um conteúdo, marque "Estudar este conteúdo" no Gerenciar Caderno.':
+    '在此类型中，新内容默认不在学习中。要复习某项内容，请在“管理笔记本”中勾选“学习此内容”。',
+  'Dados do conteúdo': '内容信息',
+  'Tipo do conteúdo': '内容类型',
+  'Campos do conteúdo': '内容字段',
   'Nova etiqueta': '新标签',
   'Acrescentar etiqueta': '添加标签',
   'Tirar a etiqueta': '移除标签',
@@ -1287,36 +1293,34 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     '更改类型、字段或标签不计为学习日。',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Idioma padrão das lições': '课程的默认语言',
-  'Idioma da lição': '课程语言',
-  'Título da lição (opcional)': '课程标题（可选）',
-  'Sem título, a lição usa a primeira linha.': '没有标题时，课程使用第一行。',
-  'Conteúdo da lição': '课程内容',
+  'Idioma padrão dos conteúdos': '内容的默认语言',
+  'Título do conteúdo (opcional)': '内容标题（可选）',
+  'Sem título, o conteúdo usa a primeira linha.': '没有标题时，内容使用第一行。',
+  'Texto do conteúdo': '内容文本',
   'Um item por linha.': '每行一项。',
   'Escreva como quiser: as quebras de linha ficam.': '随意书写：换行会保留。',
-  'Nova lição': '新课程',
-  'Nova lição · {titulo}': '新课程 · {titulo}',
-  'Lição acrescentada. Baixe o JSON para guardar.': '已添加课程。下载 JSON 以保存。',
+  'Novo conteúdo · {titulo}': '新内容 · {titulo}',
+  'Conteúdo acrescentado. Baixe o JSON para guardar.': '已添加内容。下载 JSON 以保存。',
   'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
     '只有下载 JSON 后，这个笔记本才会被保存。网站上不会保存任何内容。',
-  'Escreva o conteúdo da lição.': '请填写课程内容。',
-  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
-    '这种类型的笔记本不接受这种类型的课程。要汇集其他主题的课程，请使用混合笔记本。',
+  'Escreva o texto do conteúdo.': '请填写内容文本。',
+  'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
+    '这种类型的笔记本不接受这种类型的内容。要汇集其他主题的内容，请使用混合笔记本。',
   // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
   'Tipo de Caderno restrito': '受限的笔记本类型',
-  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
-    '{caderno} 类型受限，不接受 {licao} 类型的课程。要添加这节课，请把笔记本改为混合：它将接受所有类型。',
-  'Dá para desfazer no "Editar Caderno": as lições continuam.':
-    '可以在“编辑笔记本”中撤销：课程会保留。',
+  'O tipo {caderno} é restrito e não aceita conteúdos do tipo {licao}. Para acrescentar este conteúdo, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    '{caderno} 类型受限，不接受 {licao} 类型的内容。要添加此内容，请把笔记本改为混合：它将接受所有类型。',
+  'Dá para desfazer no "Editar Caderno": os conteúdos continuam.':
+    '可以在“编辑笔记本”中撤销：内容会保留。',
   'Tornar Misto': '改为混合',
   'Outros tipos (tornam o Caderno Misto)': '其他类型（会把笔记本改为混合）',
   'Editar Caderno': '编辑笔记本',
   'Editar Caderno · {titulo}': '编辑笔记本 · {titulo}',
-  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
-    '此类型不接受的课程：{n}。它们会留在笔记本中，并带有“混合”标记。',
+  'Conteúdos que este tipo não aceita: {n}. Eles continuam no Caderno, com a marca "Misto".':
+    '此类型不接受的内容：{n}。它们会留在笔记本中，并带有“混合”标记。',
   'Desfazer: voltar a {tipo}': '撤销：恢复为 {tipo}',
-  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
-    '笔记本恢复为之前的类型，不再接受其他类型的新课程。已有的课程会保留。',
+  'O Caderno volta ao tipo anterior e deixa de aceitar conteúdos novos de outros tipos. Os conteúdos que já existem continuam.':
+    '笔记本恢复为之前的类型，不再接受其他类型的新内容。已有的内容会保留。',
   'Editar o Caderno não conta como dia de estudo.': '编辑笔记本不计为学习日。',
   Salvar: '保存',
   'Caderno editado.': '笔记本已编辑。',
@@ -1337,8 +1341,8 @@ export default {
     '开始一个新笔记本：语言、音乐、烹饪、混合……',
   'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
     '打开笔记本（JSON、PDF 或 EPUB）来学习或复习。',
-  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
-    '修改标题和类型，管理课程和复习方式。',
+  'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
+    '修改标题和类型，管理内容和复习方式。',
   'Caderno ou texto': '笔记本或文本',
   'Caderno ou livro': '笔记本或书籍',
   'Legendas (também VTT)': '字幕（也支持 VTT）',
@@ -1351,10 +1355,10 @@ export default {
   'Escolha o Caderno': '选择笔记本',
   'Qual Caderno você quer editar?': '要编辑哪个笔记本？',
   'Novo, ainda não baixado': '新建，尚未下载',
-  'Escolha a lição': '选择课程',
-  'Qual lição você quer editar?': '要编辑哪节课程？',
+  'Escolha o conteúdo': '选择内容',
+  'Qual conteúdo você quer editar?': '要编辑哪项内容？',
   'Caderno já aberto': '笔记本已打开',
-  'Gerenciar páginas e lições': '管理页面与课程',
+  'Gerenciar páginas e conteúdos': '管理页面与内容',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: '文档',
   Diário: '日记',
@@ -1374,7 +1378,7 @@ export default {
   'Onde entra': '放在哪里',
   'No fim do Caderno': '笔记本末尾',
   'No início do Caderno': '笔记本开头',
-  'Depois da lição {n}': '第 {n} 课之后',
+  'Depois do conteúdo {n}': '内容 {n} 之后',
   'Cadernos abertos': '已打开的笔记本',
   'Nenhum Caderno aberto.': '没有打开的笔记本。',
   'Abrir outro caderno…': '打开另一个笔记本…',

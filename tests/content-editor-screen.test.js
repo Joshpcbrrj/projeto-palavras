@@ -326,10 +326,10 @@ describe('"Adicionar ao caderno"', () => {
     await expect(done).resolves.toBe(true);
     const lessons = openNotebookEntries()[0].caderno.sessoes;
     expect(lessons.map((l) => l.tipo)).toEqual(['diario', 'anotacao']);
-    expect(toast.sucesso).toHaveBeenCalledWith('Lição acrescentada. Baixe o JSON para guardar.');
+    expect(toast.sucesso).toHaveBeenCalledWith('Conteúdo acrescentado. Baixe o JSON para guardar.');
   });
 
-  test('trocar a escolha redesenha o destino; "Depois da lição {n}" traduzido', () => {
+  test('trocar a escolha redesenha o destino; "Depois do conteúdo {n}" traduzido', () => {
     openCreatedNotebook(notebook('A', 'misto'));
     const two = notebook('B', 'misto');
     openCreatedNotebook({
@@ -343,7 +343,7 @@ describe('"Adicionar ao caderno"', () => {
     choice.checked = true;
     choice.dispatchEvent(new Event('change', { bubbles: true }));
     const options = [...dialog().querySelectorAll('[data-content-position] option')].map(text);
-    expect(options.at(-1)).toBe('After lesson 1');
+    expect(options.at(-1)).toBe('After entry 1');
     const fresh = dialog().querySelector('input[value="novo"]');
     fresh.checked = true;
     fresh.dispatchEvent(new Event('change', { bubbles: true }));

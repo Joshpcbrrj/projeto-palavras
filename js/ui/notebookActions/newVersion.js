@@ -26,7 +26,7 @@ function repeatedSummaryHtml(summary) {
       ${summary.itens.map(
         ({ item, origem }) => html`<li>
           <span class="notebook-repeated__item">${item}</span> ·
-          ${translate(`Lição ${origem.numero}`, language)}
+          ${translate(`Conteúdo ${origem.numero}`, language)}
         </li>`
       )}
     </ul>

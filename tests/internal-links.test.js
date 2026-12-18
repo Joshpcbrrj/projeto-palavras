@@ -48,12 +48,14 @@ function base() {
 describe('títulos dos links', () => {
   test('linkTitle no idioma da interface', () => {
     const notebook = base();
-    expect(linkTitle(notebook, 'licao', notebook.sessoes[1].id)).toBe('Lição 2 · Yesterday');
+    expect(linkTitle(notebook, 'licao', notebook.sessoes[1].id)).toBe('Conteúdo 2 · Yesterday');
     expect(linkTitle(notebook, 'nota', 'n1', 'en-US')).toBe('Note 1 · Acordes');
     expect(linkTitle(notebook, 'nota', 'nada')).toBeNull();
   });
 
   test('parseLinkTitle lê o número e o título em qualquer idioma', () => {
+    expect(parseLinkTitle('Conteúdo 3 · Yesterday')).toEqual({ numero: 3, titulo: 'Yesterday' });
+    expect(parseLinkTitle('内容 3 · Ano · B')).toEqual({ numero: 3, titulo: 'Ano · B' });
     expect(parseLinkTitle('Lição 3 · Yesterday')).toEqual({ numero: 3, titulo: 'Yesterday' });
     expect(parseLinkTitle('第 3 课 · Ano · B')).toEqual({ numero: 3, titulo: 'Ano · B' });
     expect(parseLinkTitle('Yesterday')).toBeNull();
@@ -64,8 +66,8 @@ describe('títulos dos links', () => {
     const notebook = base();
     const targets = linkTargets(notebook);
     expect(targets.map((t) => [t.destino, t.titulo])).toEqual([
-      ['licao', 'Lição 1 · Viagem'],
-      ['licao', 'Lição 2 · Yesterday'],
+      ['licao', 'Conteúdo 1 · Viagem'],
+      ['licao', 'Conteúdo 2 · Yesterday'],
       ['nota', 'Nota 1 · Acordes'],
       ['nota', 'Nota 2 · Diário'],
     ]);
@@ -167,9 +169,9 @@ describe('refreshLinks', () => {
       sessoes: [notebook.sessoes[1], { ...notebook.sessoes[0], titulo: 'Viagem 2' }],
     };
     const result = refreshLinks(renamed, 'pt-BR');
-    expect(result.notas[0].markdown).toContain('"Lição 1 · Yesterday")');
+    expect(result.notas[0].markdown).toContain('"Conteúdo 1 · Yesterday")');
     expect(result.notas[1].markdown).toContain(
-      `[início](#licao:${notebook.sessoes[0].id} "Lição 2 · Viagem 2")`
+      `[início](#licao:${notebook.sessoes[0].id} "Conteúdo 2 · Viagem 2")`
     );
   });
 
@@ -181,7 +183,7 @@ describe('refreshLinks', () => {
       notas: [{ ...notebook.notas[0], markdown: `[a](#licao:${id})` }],
     };
     expect(refreshLinks(untitled, 'en-US').notas[0].markdown).toBe(
-      `[a](#licao:${id} "Lesson 1 · Viagem")`
+      `[a](#licao:${id} "Entry 1 · Viagem")`
     );
   });
 

@@ -43,7 +43,7 @@ const text = {
 };
 
 /**
- * Estudo em 1, 2 e 3 de dezembro. Lição 1 revisa em 2/12 (atrasada em 3/12), lição 2 em
+ * Estudo em 1, 2 e 3 de dezembro. Conteúdo 1 revisa em 2/12 (atrasada em 3/12), lição 2 em
  * 3/12 (para hoje) e lição 3, criada em 3/12, em 4/12 (futura).
  */
 function baseNotebook({ ultimaRevisao: lastReview = null } = {}) {
@@ -242,14 +242,14 @@ describe('buildCalendar', () => {
 
 describe('sumário com datas', () => {
   const LESSON_1 = {
-    'pt-BR': 'Lição 1',
-    'en-US': 'Lesson 1',
-    'es-ES': 'Lección 1',
-    'fr-FR': 'Leçon 1',
-    'ja-JP': 'レッスン 1',
-    'zh-CN': '第 1 课',
-    'ru-RU': 'Урок 1',
-    'it-IT': 'Lezione 1',
+    'pt-BR': 'Conteúdo 1',
+    'en-US': 'Entry 1',
+    'es-ES': 'Contenido 1',
+    'fr-FR': 'Contenu 1',
+    'ja-JP': 'コンテンツ 1',
+    'zh-CN': '内容 1',
+    'ru-RU': 'Запись 1',
+    'it-IT': 'Contenuto 1',
   };
 
   test.each(Object.keys(UI_LANGUAGES))('rótulo, data por extenso e marcas em %s', (language) => {
@@ -258,7 +258,7 @@ describe('sumário com datas', () => {
       idiomaInterface: language,
     });
     expect(lessons[0].label).toBe(LESSON_1[language]);
-    expect(lessons[2].label).toBe(translate('Lição 3', language));
+    expect(lessons[2].label).toBe(translate('Conteúdo 3', language));
     expect(lessons[0].revisarEm).toContain(formatLongDate('2026-12-02', language));
     expect(lessons[0].revisarEm).not.toContain('{data}');
     expect(lessons[0].marks.map((m) => m.texto)).toEqual([
@@ -375,19 +375,19 @@ describe('calendário e sumário no PDF e no EPUB', () => {
     expect(items.join(' ')).toContain('2026');
   });
 
-  test('PDF: sumário com "Lição {n} · Modo · nome", a data e as marcas, e os links', async () => {
+  test('PDF: sumário com "Conteúdo {n} · Modo · nome", a data e as marcas, e os links', async () => {
     const pdf = await openPdf(notebook);
     const page = (await pageItems(pdf, 4)).join(' ');
     const expected = [
-      'Lição 1 · Palavras · Viagem',
+      'Conteúdo 1 · Palavras · Viagem',
       'Revisar em quarta-feira, 2 de dezembro de 2026',
       'ATRASADA',
       'PENDENTE',
-      'Lição 2 · Frases · No hotel',
+      'Conteúdo 2 · Frases · No hotel',
       'Revisar em quinta-feira, 3 de dezembro de 2026',
       'PARA HOJE',
       'PENDENTE',
-      'Lição 3 · Texto · Notícia',
+      'Conteúdo 3 · Texto · Notícia',
       'Revisar em sexta-feira, 4 de dezembro de 2026',
     ];
     let position = -1;
@@ -457,9 +457,9 @@ describe('calendário e sumário no PDF e no EPUB', () => {
       'sessao-3.xhtml',
     ]);
     expect(links.map((a) => a.querySelector('.titulo-sessao').textContent)).toEqual([
-      'Lição 1 · Palavras · Viagem',
-      'Lição 2 · Frases · No hotel',
-      'Lição 3 · Texto · Notícia',
+      'Conteúdo 1 · Palavras · Viagem',
+      'Conteúdo 2 · Frases · No hotel',
+      'Conteúdo 3 · Texto · Notícia',
     ]);
     expect(links[0].querySelector('.detalhe').textContent).toBe(
       'Revisar em quarta-feira, 2 de dezembro de 2026'
@@ -480,11 +480,11 @@ describe('calendário e sumário no PDF e no EPUB', () => {
     }
   });
 
-  test.each(Object.keys(UI_LANGUAGES))('EPUB: sumário com "Lição {n}" em %s', (language) => {
+  test.each(Object.keys(UI_LANGUAGES))('EPUB: sumário com "Conteúdo {n}" em %s', (language) => {
     const doc = epubDocument(notebook, 'nav.xhtml', { idiomaInterface: language });
     const first = doc.querySelectorAll('nav#toc a')[2];
     expect(first.querySelector('.titulo-sessao').textContent).toMatch(
-      new RegExp(`^${translate('Lição 1', language)} · `)
+      new RegExp(`^${translate('Conteúdo 1', language)} · `)
     );
     expect(first.querySelector('.detalhe').textContent).toContain(
       formatLongDate('2026-12-02', language)

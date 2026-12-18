@@ -1,6 +1,6 @@
 /**
  * Diálogos da lição escrita no app (E11, Decisão 71): "Criar Caderno" na tela inicial, sem
- * material, "Nova lição" e "Trocar o tipo" no card, e os textos nos 8 idiomas.
+ * material, "Novo conteúdo" e "Trocar o tipo" no card, e os textos nos 8 idiomas.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { UI_LANGUAGES } from '../js/config.js';
@@ -159,7 +159,7 @@ describe('"Criar Caderno" na tela inicial', () => {
     openCreateWrittenNotebook();
     const d = last();
     d.querySelector('[data-create-notebook]').click();
-    expect(status(d)).toBe('Escreva o conteúdo da lição.');
+    expect(status(d)).toBe('Escreva o texto do conteúdo.');
     expect(d.open).toBe(true);
     expect(toast.erro).toHaveBeenCalled();
   });
@@ -171,7 +171,7 @@ describe('"Criar Caderno" na tela inicial', () => {
   });
 });
 
-describe('"Nova lição" no card', () => {
+describe('"Novo conteúdo" no card', () => {
   test('Idiomas: só Palavras, Frases e Texto e só as variantes do idioma do Caderno', async () => {
     const notebook = createWrittenNotebook(
       { titulo: 'Inglês', idioma: 'en-US', licao: { tipo: 'palavras', texto: 'apple' } },
@@ -208,7 +208,7 @@ describe('"Nova lição" no card', () => {
     });
     const d = last();
     d.querySelector('[data-add-written-lesson]').click();
-    expect(status(d)).toBe('Escreva o conteúdo da lição.');
+    expect(status(d)).toBe('Escreva o texto do conteúdo.');
     expect(d.open).toBe(true);
   });
 });

@@ -132,7 +132,7 @@ describe('parâmetros da tela de estudo', () => {
     const notebook = base();
     expect(() => lessonStudyParams(notebook, 'nada')).toThrow(NotebookError);
     expect(() => lessonStudyParams(notebook, notebook.sessoes[3].id)).toThrow(
-      'Esta lição não está na revisão.'
+      'Este conteúdo não está na revisão.'
     );
   });
 });
@@ -267,7 +267,7 @@ describe('versão nova do download (Decisão 21)', () => {
 
 describe('textos', () => {
   test('a faixa leva o número da lição', () => {
-    expect(bannerText(3)).toBe('Revisando a Lição 3 do Caderno');
+    expect(bannerText(3)).toBe('Revisando o Conteúdo 3 do Caderno');
   });
 
   test('os textos da revisão existem nos 8 idiomas', () => {
@@ -276,13 +276,13 @@ describe('textos', () => {
         // Os que só aparecem com o número entram com ele, logo abaixo.
         .filter(([key]) => !['fila', 'faixa', 'revisadas', 'pendentes'].includes(key))
         .map(([, value]) => value),
-      'Revisando a Lição 2 do Caderno',
+      'Revisando o Conteúdo 2 do Caderno',
       'Revisar atrasadas e de hoje (2)',
-      'Lições revisadas: 2',
+      'Conteúdos revisados: 2',
       'Lembrei: 1',
       'Preciso rever: 1',
-      'Lições pendentes: 0',
-      'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.',
+      'Conteúdos pendentes: 0',
+      'Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.',
       'O Caderno desta revisão não está mais aberto.',
     ];
     for (const language of Object.keys(UI_LANGUAGES).filter((l) => l !== 'pt-BR')) {

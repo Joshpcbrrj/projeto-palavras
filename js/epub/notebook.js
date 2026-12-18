@@ -46,6 +46,7 @@ export const EPUB_NOTEBOOK_NOTICES = Object.freeze({
 });
 
 const NOTEBOOK_STYLESHEET = `.etiqueta-caderno { color: #6d28d9; font-size: 0.75em; font-weight: bold; letter-spacing: 0.05em; margin: 0 0 0.3em; }
+.tipo-conteudo { color: #555; font-size: 1.05em; margin: -0.3em 0 0.8em; }
 .capa-padrao { background: #ede9fe; color: #6d28d9; padding: 3em 1em; text-align: center; }
 .capa-padrao h1 { margin: 0; }
 .capa-imagem { text-align: center; margin: 0 0 1em; }
@@ -110,7 +111,7 @@ function coverBody(content, image, ref) {
     [label('Criado em', ref), date(content.dataCriacao, ref)],
     [label('Atualizado em', ref), date(content.dataAtualizacao, ref)],
     [label('Versão do conteúdo', ref), String(content.versaoConteudo)],
-    [label('Lições', ref), String(content.sessoes.length)],
+    [label('Conteúdos', ref), String(content.sessoes.length)],
   ].filter(Boolean);
   const top = image
     ? html`<div class="capa-imagem"><img src="${image.arquivo}" alt="${content.titulo}"/></div>
@@ -211,8 +212,9 @@ function lessonBody(session, ref) {
       }
     : session.pacote;
   return html`<section epub:type="chapter">
-<p class="etiqueta-caderno">${uppercase(`${label(`Lição ${session.number}`, ref)} · ${session.typeName}`, ref)}</p>
-<h1>${session.titulo}</h1>
+<p class="etiqueta-caderno">${uppercase(session.label, ref)}</p>
+<h1>${session.titleLine}</h1>
+<p class="tipo-conteudo">${session.typeLine}</p>
 ${infoTable(info, ref)}<p class="idioma-licao">${session.languageLine}</p>
 ${lessonExtras(session)}${reviewCaption(pkg)}<div class="material">
 ${materialBody(pkg, { marcarItens: ref.marcarItens })}</div>

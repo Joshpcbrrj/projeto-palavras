@@ -90,7 +90,7 @@ describe('lista de lições', () => {
     expect(links.map((b) => b.dataset.gotoLesson)).toEqual([c.sessoes[0].id, c.sessoes[0].id]);
     expect(links[0].tagName).toBe('BUTTON');
     expect(links[0].textContent.replace(/\s+/g, ' ').trim()).toBe(
-      '↺ Palavra já estudada na Lição 1'
+      '↺ Palavra já estudada no Conteúdo 1'
     );
     // O ícone é enfeite: o aviso está sempre escrito.
     expect(links[0].querySelector('[aria-hidden="true"]').textContent).toBe('↺');
@@ -99,7 +99,7 @@ describe('lista de lições', () => {
   test('no idioma da interface', () => {
     const div = list(notebook(), 'en-US');
     expect(div.querySelector('[data-goto-lesson]').textContent).toContain(
-      'Word already studied in Lesson 1'
+      'Word already studied in Entry 1'
     );
   });
 
@@ -137,11 +137,11 @@ describe('versão nova', () => {
     const notice = last().querySelector('[data-repeated-notice]');
     expect(notice.getAttribute('role')).toBe('note');
     expect(notice.querySelector('p').textContent).toContain(
-      '2 palavras desta lição já foram estudadas em outras lições.'
+      '2 palavras deste conteúdo já foram estudadas em outros conteúdos.'
     );
     expect(
       [...notice.querySelectorAll('li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim())
-    ).toEqual(['Water · Lição 1', 'tea · Lição 2']);
+    ).toEqual(['Water · Conteúdo 1', 'tea · Conteúdo 2']);
 
     // O link da lista da versão nova leva à lição de origem.
     const link = last().querySelector('[data-goto-lesson]');
@@ -180,7 +180,7 @@ describe('diálogo "Editar"', () => {
     ]);
     expect(lines[0].querySelector('[data-repeated-notice]')).toBeNull();
     expect(lines[1].querySelector('[data-repeated-notice]').textContent).toContain(
-      'Palavra já estudada na Lição 1'
+      'Palavra já estudada no Conteúdo 1'
     );
 
     // "Hi." está numa lição de Frases: numa lição de Palavras, não é repetida.
@@ -188,7 +188,7 @@ describe('diálogo "Editar"', () => {
     d.querySelector('[data-save-edit]').click();
     await vi.waitFor(() =>
       expect(d.querySelector('[data-notebook-status]').textContent).toBe(
-        'Essa palavra já está nesta lição.'
+        'Essa palavra já está neste conteúdo.'
       )
     );
     d.querySelector('[data-new-items]').value = 'Hi.';

@@ -772,8 +772,9 @@ export default {
   'Criado em': 'Created on',
   'Atualizado em': 'Updated on',
   'Versão do conteúdo': 'Content version',
-  Lições: 'Lessons',
+  Conteúdos: 'Entries',
   'Lição {n}': 'Lesson {n}',
+  'Conteúdo {n}': 'Entry {n}',
   Etapa: 'Stage',
   Intervalo: 'Interval',
   dia: 'day',
@@ -781,8 +782,8 @@ export default {
   Capa: 'Cover',
   'Cadernos abertos ({n})': 'Open notebooks ({n})',
   'Limpar cadernos': 'Clear notebooks',
-  '{n} lições': '{n} lessons',
-  '1 lição': '1 lesson',
+  '{n} conteúdos': '{n} entries',
+  '1 conteúdo': '1 entry',
   'Versão {n}': 'Version {n}',
   'A imagem de capa não pôde ser usada. O PDF foi gerado com a capa padrão.':
     'The cover image could not be used. The PDF was created with the default cover.',
@@ -799,11 +800,12 @@ export default {
   'O idioma do Caderno não é suportado.': 'The notebook language is not supported.',
   'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.':
     'The cover image must be PNG, JPEG or WebP, up to 2 MB.',
-  'O Caderno precisa ter pelo menos uma lição.': 'The notebook must have at least one lesson.',
-  'O Caderno chegou ao limite de 500 lições.': 'The notebook has reached the limit of 500 lessons.',
-  'A lição do Caderno está incompleta ou corrompida.':
-    'The notebook lesson is incomplete or corrupted.',
-  'O conteúdo da lição está vazio ou corrompido.': 'The lesson content is empty or corrupted.',
+  'O Caderno precisa ter pelo menos um conteúdo.': 'The notebook must have at least one entry.',
+  'O Caderno chegou ao limite de 500 conteúdos.':
+    'The notebook has reached the limit of 500 entries.',
+  'O conteúdo do Caderno está incompleto ou corrompido.':
+    'The notebook entry is incomplete or corrupted.',
+  'O texto do conteúdo está vazio ou corrompido.': 'The entry text is empty or corrupted.',
   'Data inválida. Use o formato AAAA-MM-DD.': 'Invalid date. Use the YYYY-MM-DD format.',
   'Etapa de revisão inválida.': 'Invalid review stage.',
   'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).':
@@ -815,17 +817,18 @@ export default {
     'The study day history is incomplete or corrupted.',
   'Dia de estudo adicionado, mas revisões em atraso': 'Study day added, but reviews are overdue',
   'Dia de estudo adicionado, mas revisões para hoje': 'Study day added, but reviews are due today',
-  'Dia de estudo adicionado e zero lições para revisar':
-    'Study day added and zero lessons to review',
+  'Dia de estudo adicionado e zero conteúdos para revisar':
+    'Study day added and zero entries to review',
   'Sem estudo hoje e com revisões em atraso': 'No study today and reviews are overdue',
   'Sem estudo hoje e com revisões para hoje': 'No study today and reviews are due today',
-  'Sem estudo hoje e zero lições para revisar': 'No study today and zero lessons to review',
-  'Lição nova adicionada, mas falta revisar 1 lição':
-    'New lesson added, but 1 lesson still needs review',
-  'Lição nova adicionada, mas falta revisar {n} lições':
-    'New lesson added, but {n} lessons still need review',
-  'Lição editada, mas falta revisar 1 lição': 'Lesson edited, but 1 lesson still needs review',
-  'Lição editada, mas falta revisar {n} lições': 'Lesson edited, but {n} lessons still need review',
+  'Sem estudo hoje e zero conteúdos para revisar': 'No study today and zero entries to review',
+  'Conteúdo novo adicionado, mas falta revisar 1 conteúdo':
+    'New entry added, but 1 entry still needs review',
+  'Conteúdo novo adicionado, mas falta revisar {n} conteúdos':
+    'New entry added, but {n} entries still need review',
+  'Conteúdo editado, mas falta revisar 1 conteúdo': 'Entry edited, but 1 entry still needs review',
+  'Conteúdo editado, mas falta revisar {n} conteúdos':
+    'Entry edited, but {n} entries still need review',
 
   // Painel de estudo no PDF, no EPUB e na lista "Cadernos abertos" (P9b).
   'Painel de estudo': 'Study panel',
@@ -847,14 +850,14 @@ export default {
   Atrasadas: 'Overdue',
   'Para hoje': 'Due today',
   'Hoje não tem nada para revisar': 'Nothing to review today',
-  'Hoje você precisa revisar 1 lição': 'Today you need to review 1 lesson',
-  'Hoje você precisa revisar 1 lição, e ela está atrasada':
-    'Today you need to review 1 lesson, and it is overdue',
-  'Hoje você precisa revisar {n} lições': 'Today you need to review {n} lessons',
-  'Hoje você precisa revisar {total} lições, 1 delas atrasada':
-    'Today you need to review {total} lessons, 1 of them overdue',
-  'Hoje você precisa revisar {total} lições, {n} delas atrasadas':
-    'Today you need to review {total} lessons, {n} of them overdue',
+  'Hoje você precisa revisar 1 conteúdo': 'Today you need to review 1 entry',
+  'Hoje você precisa revisar 1 conteúdo, e ele está atrasado':
+    'Today you need to review 1 entry, and it is overdue',
+  'Hoje você precisa revisar {n} conteúdos': 'Today you need to review {n} entries',
+  'Hoje você precisa revisar {total} conteúdos, 1 deles atrasado':
+    'Today you need to review {total} entries, 1 of them overdue',
+  'Hoje você precisa revisar {total} conteúdos, {n} deles atrasados':
+    'Today you need to review {total} entries, {n} of them overdue',
   'Sequência atual: 1 dia': 'Current streak: 1 day',
   'Sequência atual: {n} dias': 'Current streak: {n} days',
   'Recorde: 1 dia': 'Record: 1 day',
@@ -937,65 +940,67 @@ export default {
     'This PDF was created with the interface in Japanese, Chinese or Russian: the labels are drawn as images, so the JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
   'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
     'This PDF has no selectable text (it may be scanned or image-only). The JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
-  'Nenhuma lição deste PDF pôde ser recuperada: o conteúdo foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'No lesson in this PDF could be recovered: the content was drawn as images (Japanese, Korean, Chinese or Russian). Use the notebook EPUB or the JSON.',
-  'Não foi possível reconhecer as lições deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'The lessons in this file could not be recognized. It may have been heavily changed outside the app. Use the notebook EPUB or the JSON.',
-  'A hora de criação de cada lição (fica 00:00).':
-    'The creation time of each lesson (it becomes 00:00).',
-  'As preferências de estudo e de áudio de cada lição (modo, velocidade, repetições e pausas).':
-    'The study and audio preferences of each lesson (mode, speed, repetitions and pauses).',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
+    'No entry in this PDF could be recovered: the text was drawn as images (Japanese, Korean, Chinese or Russian). Use the notebook EPUB or the JSON.',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
+    'The entries in this file could not be recognized. It may have been heavily changed outside the app. Use the notebook EPUB or the JSON.',
+  'A hora de criação de cada conteúdo (fica 00:00).':
+    'The creation time of each entry (it becomes 00:00).',
+  'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
+    'The study and audio preferences of each entry (mode, speed, repetitions and pauses).',
   'O nível do material (iniciante, intermediário ou fluente).':
     'The material level (beginner, intermediate or fluent).',
-  'As marcas de favorito das lições que não mostram a seção "Minhas palavras importantes".':
-    'The favorite marks of lessons that do not show the "My important words" section.',
-  'O idioma da tradução das lições sem tradução.':
-    'The translation language of lessons without a translation.',
+  'As marcas de favorito dos conteúdos que não mostram a seção "Minhas palavras importantes".':
+    'The favorite marks of entries that do not show the "My important words" section.',
+  'O idioma da tradução dos conteúdos sem tradução.':
+    'The translation language of entries without a translation.',
   'As linhas em branco e os espaços extras dos textos.': 'Blank lines and extra spaces in texts.',
-  'Os identificadores internos das lições (o app cria outros).':
-    'The internal lesson identifiers (the app creates new ones).',
+  'Os identificadores internos dos conteúdos (o app cria outros).':
+    'The internal entry identifiers (the app creates new ones).',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     'The cover image (the PDF does not keep the image in a format the app can reopen).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     'Curly quotes, dashes and ellipses, which the PDF replaces with plain characters.',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
     'Study days before the calendar: the notebook had {total}; {n} were recovered.',
-  'Lição {n}: o conteúdo foi desenhado como imagem e não pôde ser lido.':
-    'Lesson {n}: the content was drawn as an image and could not be read.',
-  'Lição {n}: o conteúdo não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
-    'Lesson {n}: the content could not be read (the file may have been converted or edited outside the app).',
-  'Lição {n}: {itens} itens desenhados como imagem.': 'Lesson {n}: {itens} items drawn as images.',
-  'Lição {n}: o título foi desenhado como imagem.': 'Lesson {n}: the title was drawn as an image.',
+  'Conteúdo {n}: o texto foi desenhado como imagem e não pôde ser lido.':
+    'Entry {n}: the text was drawn as an image and could not be read.',
+  'Conteúdo {n}: o texto não pôde ser lido (o arquivo pode ter sido convertido ou editado fora do app).':
+    'Entry {n}: the text could not be read (the file may have been converted or edited outside the app).',
+  'Conteúdo {n}: {itens} itens desenhados como imagem.':
+    'Entry {n}: {itens} items drawn as images.',
+  'Conteúdo {n}: o título foi desenhado como imagem.':
+    'Entry {n}: the title was drawn as an image.',
   'O título do Caderno foi desenhado como imagem.': 'The notebook title was drawn as an image.',
-  'Lição {n}: a tradução foi desenhada como imagem.':
-    'Lesson {n}: the translation was drawn as an image.',
-  'Lição {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
-    'Lesson {n}: the paragraph breaks around passages marked "Review" (they and their neighbors become a single paragraph).',
-  'Refazer o JSON a partir das lições': 'Rebuild the JSON from the lessons',
-  'Refazer o JSON a partir das lições?': 'Rebuild the JSON from the lessons?',
-  'Foram recuperadas {licoes} de {total} lições, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    '{licoes} of {total} lessons were recovered, with {itens} items and {dias} study days. The recovery is partial: the rebuilt JSON is a new version of the notebook, marked as recovered.',
+  'Conteúdo {n}: a tradução foi desenhada como imagem.':
+    'Entry {n}: the translation was drawn as an image.',
+  'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
+    'Entry {n}: the paragraph breaks around passages marked "Review" (they and their neighbors become a single paragraph).',
+  'Refazer o JSON a partir dos conteúdos': 'Rebuild the JSON from the entries',
+  'Refazer o JSON a partir dos conteúdos?': 'Rebuild the JSON from the entries?',
+  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
+    '{licoes} of {total} entries were recovered, with {itens} items and {dias} study days. The recovery is partial: the rebuilt JSON is a new version of the notebook, marked as recovered.',
   'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
     'The JSON can be recovered from the notebook, but these may be lost:',
   'Refazer o JSON': 'Rebuild the JSON',
   'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
     'JSON rebuilt. Download the new JSON and keep it with the notebook.',
-  'JSON refeito a partir das lições': 'JSON rebuilt from the lessons',
+  'JSON refeito a partir dos conteúdos': 'JSON rebuilt from the entries',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Create notebook',
   'Incrementar ao Caderno': 'Add to notebook',
   'Converter em Caderno': 'Convert to notebook',
-  'O Caderno junta lições de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
-    'A notebook gathers lessons in one language, with spaced review. It uses the current material, with its progress.',
+  'O Caderno junta conteúdos de um mesmo idioma, com revisão espaçada. Ele usa o material atual, com o progresso.':
+    'A notebook gathers entries in one language, with spaced review. It uses the current material, with its progress.',
   'Título do Caderno': 'Notebook title',
   'Criado por (opcional)': 'Created by (optional)',
   'Idioma do Caderno': 'Notebook language',
   'O idioma do Caderno não muda depois.': 'The notebook language cannot change later.',
-  'Variante desta lição': 'Variant of this lesson',
+  'Variante deste conteúdo': 'Variant of this entry',
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     'It comes from the material. Your choice overrides automatic detection.',
-  'Acrescentar lição': 'Add lesson',
+  'Acrescentar conteúdo': 'Add entry',
   'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Notebook file (JSON, PDF or EPUB)',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     'The file you send is not changed: the app creates a new version to download.',
@@ -1005,9 +1010,9 @@ export default {
     'Send the JSON, the PDF or the EPUB of the notebook.',
   'Caderno pronto para baixar': 'Notebook ready to download',
   'Caderno criado.': 'Notebook created.',
-  'Lição adicionada ao Caderno.': 'Lesson added to the notebook.',
-  'O idioma de uma lição não é o idioma do Caderno.':
-    "A lesson's language is not the notebook language.",
+  'Conteúdo adicionado ao Caderno.': 'Entry added to the notebook.',
+  'O idioma de um conteúdo não é o idioma do Caderno.':
+    "An entry's language is not the notebook language.",
   'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.':
     'This material is in {material}; this notebook is for {caderno}. Create another notebook for it.',
   'Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.':
@@ -1017,12 +1022,11 @@ export default {
     'The {formato} could not be created and was left out of the ZIP.',
 
   // Editar lições do Caderno (Prompt 13).
-  'Editar lição': 'Edit lesson',
-  'Itens da lição': 'Lesson items',
+  'Itens do conteúdo': 'Entry items',
   Remover: 'Remove',
   'Acrescentar itens (um por linha)': 'Add items (one per line)',
-  'Os itens novos entram sem progresso. Um item que já está na lição não entra de novo.':
-    'New items start without progress. An item that is already in the lesson is not added again.',
+  'Os itens novos entram sem progresso. Um item que já está no conteúdo não entra de novo.':
+    'New items start without progress. An item that is already in the entry is not added again.',
   'Acrescentar parágrafos no fim': 'Add paragraphs at the end',
   'As marcações "Revisar" e a tradução dos trechos antigos continuam valendo.':
     'The "Review" marks and the translation of the existing passages stay valid.',
@@ -1030,41 +1034,41 @@ export default {
   'Trechos novos: {n}': 'New passages: {n}',
   'Trocar a variante mantém o progresso. O idioma do Caderno não muda.':
     'Changing the variant keeps the progress. The notebook language does not change.',
-  'Editar não é revisar: a etapa e a data de revisão da lição não mudam.':
-    "Editing is not reviewing: the lesson's review stage and review date do not change.",
   'Salvar edição': 'Save changes',
   'Remover itens?': 'Remove items?',
   'Remover itens': 'Remove items',
-  'O item marcado será apagado desta lição na versão nova. O arquivo que você já tem continua com ele.':
-    'The selected item will be deleted from this lesson in the new version. The file you already have keeps it.',
-  'Os {n} itens marcados serão apagados desta lição na versão nova. O arquivo que você já tem continua com eles.':
-    'The {n} selected items will be deleted from this lesson in the new version. The file you already have keeps them.',
-  'Lição editada.': 'Lesson edited.',
+  'O item marcado será apagado deste conteúdo na versão nova. O arquivo que você já tem continua com ele.':
+    'The selected item will be deleted from this entry in the new version. The file you already have keeps it.',
+  'Os {n} itens marcados serão apagados deste conteúdo na versão nova. O arquivo que você já tem continua com eles.':
+    'The {n} selected items will be deleted from this entry in the new version. The file you already have keeps them.',
   'Editado no app, ainda não baixado': 'Edited in the app, not downloaded yet',
-  'Essa palavra já está nesta lição.': 'That word is already in this lesson.',
-  'Essa frase já está nesta lição.': 'That sentence is already in this lesson.',
-  'A lição precisa de pelo menos um item.': 'The lesson needs at least one item.',
-  'Esta lição não está no Caderno.': 'This lesson is not in the notebook.',
-  'Esta lição não está na revisão.': 'This lesson is not in the review.',
-  'O resultado do estudo não corresponde a esta lição.':
-    'The study result does not match this lesson.',
+  'Essa palavra já está neste conteúdo.': 'That word is already in this entry.',
+  'Essa frase já está neste conteúdo.': 'That sentence is already in this entry.',
+  'O conteúdo precisa de pelo menos um item.': 'The entry needs at least one item.',
+  'Este conteúdo não está no Caderno.': 'This entry is not in the notebook.',
+  'Este conteúdo não está na revisão.': 'This entry is not in the review.',
+  'O resultado do estudo não corresponde a este conteúdo.':
+    'The study result does not match this entry.',
   'Este arquivo é de outro Caderno.': 'This file belongs to another Notebook.',
-  'Nada foi alterado nesta lição.': 'Nothing was changed in this lesson.',
-  'Este item não está na lição.': 'This item is not in the lesson.',
-  'Esta edição não vale para o modo da lição.': "This change does not apply to the lesson's mode.",
+  'Nada foi alterado neste conteúdo.': 'Nothing was changed in this entry.',
+  'Este item não está no conteúdo.': 'This item is not in the entry.',
+  'Esta edição não vale para o modo do conteúdo.':
+    "This change does not apply to the entry's mode.",
   'Escreva uma tradução para cada trecho novo: {n} no total, uma por linha.':
     'Write a translation for each new passage: {n} in total, one per line.',
   // Palavras repetidas entre lições (Prompt 14).
   'Palavra já estudada na Lição {n}': 'Word already studied in Lesson {n}',
+  'Palavra já estudada no Conteúdo {n}': 'Word already studied in Entry {n}',
   'Frase já estudada na Lição {n}': 'Sentence already studied in Lesson {n}',
-  '1 palavra desta lição já foi estudada em outra lição.':
-    '1 word in this lesson was already studied in another lesson.',
-  '{n} palavras desta lição já foram estudadas em outras lições.':
-    '{n} words in this lesson were already studied in other lessons.',
-  '1 frase desta lição já foi estudada em outra lição.':
-    '1 sentence in this lesson was already studied in another lesson.',
-  '{n} frases desta lição já foram estudadas em outras lições.':
-    '{n} sentences in this lesson were already studied in other lessons.',
+  'Frase já estudada no Conteúdo {n}': 'Sentence already studied in Entry {n}',
+  '1 palavra deste conteúdo já foi estudada em outro conteúdo.':
+    '1 word in this entry was already studied in another entry.',
+  '{n} palavras deste conteúdo já foram estudadas em outros conteúdos.':
+    '{n} words in this entry were already studied in other entries.',
+  '1 frase deste conteúdo já foi estudada em outro conteúdo.':
+    '1 sentence in this entry was already studied in another entry.',
+  '{n} frases deste conteúdo já foram estudadas em outros conteúdos.':
+    '{n} sentences in this entry were already studied in other entries.',
   // Modo de revisão do Caderno e "Estudar esta lição" (E01).
   'Modo de revisão': 'Review mode',
   Escada: 'Ladder',
@@ -1075,13 +1079,13 @@ export default {
   'Caderno de recordação: sem revisões programadas': 'Keepsake notebook: no scheduled reviews',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     "The notebook's review mode could not be read (the ladder is used).",
-  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todas as lições ficam no estudo).':
-    'The "Not studied" marks in the contents could not be read (all lessons stay in study).',
+  'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
+    'The "Not studied" marks in the contents could not be read (all entries stay in study).',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).
   'Revisar atrasadas e de hoje ({n})': 'Review overdue and today ({n})',
-  'Revisando a Lição {n} do Caderno': 'Reviewing Lesson {n} of the notebook',
+  'Revisando o Conteúdo {n} do Caderno': 'Reviewing Entry {n} of the notebook',
   'Concluir revisão': 'Finish review',
-  'Como foi a revisão desta lição?': 'How did the review of this lesson go?',
+  'Como foi a revisão deste conteúdo?': 'How did the review of this entry go?',
   Lembrei: 'I remembered',
   'Preciso rever': 'I need to review again',
   'Continuar estudando': 'Keep studying',
@@ -1089,29 +1093,29 @@ export default {
   'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.':
     'Mark items as "I got it" or "Review" so the app can suggest an answer.',
   'Sair da revisão?': 'Leave the review?',
-  'Nada será registrado nesta lição se você sair agora.':
-    'Nothing will be recorded for this lesson if you leave now.',
+  'Nada será registrado neste conteúdo se você sair agora.':
+    'Nothing will be recorded for this entry if you leave now.',
   'Sair da revisão': 'Leave the review',
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     'Review recorded. Download the new version of the notebook to keep it.',
   'Revisado no app, ainda não baixado': 'Reviewed in the app, not downloaded yet',
   'JSON de jornada atualizado': 'Journey JSON updated',
   'Resumo da revisão': 'Review summary',
-  'Lições revisadas: {n}': 'Lessons reviewed: {n}',
+  'Conteúdos revisados: {n}': 'Entries reviewed: {n}',
   'Lembrei: {n}': 'I remembered: {n}',
   'Preciso rever: {n}': 'I need to review again: {n}',
-  'Lições pendentes: {n}': 'Pending lessons: {n}',
-  'Revisar a próxima lição': 'Review the next lesson',
+  'Conteúdos pendentes: {n}': 'Pending entries: {n}',
+  'Revisar o próximo conteúdo': 'Review the next entry',
   'Sair sem baixar o Caderno revisado?': 'Leave without downloading the reviewed notebook?',
   'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.':
     'The review exists only on this page. Use "Save my notebook" to download the new version, or it will be lost.',
   'Sair sem baixar': 'Leave without downloading',
-  'Use "Concluir revisão" para registrar o resultado desta lição no Caderno.':
-    'Use "Finish review" to record the result of this lesson in the notebook.',
+  'Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.':
+    'Use "Finish review" to record the result of this entry in the notebook.',
   'O Caderno desta revisão não está mais aberto.':
     'The notebook for this review is no longer open.',
-  'O Caderno precisa ter pelo menos uma lição. Esta é a última e não pode ser apagada.':
-    'The notebook needs at least one lesson. This is the last one and cannot be deleted.',
+  'O Caderno precisa ter pelo menos um conteúdo. Este é o último e não pode ser apagado.':
+    'The notebook needs at least one entry. This is the last one and cannot be deleted.',
   'Esta posição não existe no Caderno.': 'This position does not exist in the notebook.',
   'A ordem dos parágrafos de um texto não muda.':
     'The order of the paragraphs of a text does not change.',
@@ -1120,20 +1124,21 @@ export default {
   'Escolha "Entendi" ou "Revisar".': 'Choose "I got it" or "Review".',
   '"Entendi" e "Revisar" por item valem para Palavras e Frases. No texto, marque os trechos.':
     '"I got it" and "Review" per item apply to Words and Sentences. In a text, mark the passages.',
-  'Marcar trechos vale só para lições de Texto.': 'Marking passages applies only to Text lessons.',
-  'Este trecho não está no texto da lição.': 'This passage is not in the text of the lesson.',
+  'Marcar trechos vale só para conteúdos de Texto.':
+    'Marking passages applies only to Text entries.',
+  'Este trecho não está no texto do conteúdo.': 'This passage is not in the text of the entry.',
   'Escolha a escada, um intervalo fixo de 1 a 360 dias ou nenhuma revisão.':
     'Choose the ladder, a fixed interval of 1 to 360 days or no review.',
-  'Informe se a lição entra no estudo (sim ou não).':
-    'Say whether the lesson is part of the study (yes or no).',
-  'Esta página não está no mapa da lição.': 'This page is not in the lesson map.',
-  'Esta página não tem itens da lição para apagar.': 'This page has no lesson items to delete.',
-  'A data já passou: a lição fica com a revisão atrasada.':
-    'The date has already passed: the lesson review will be overdue.',
+  'Informe se o conteúdo entra no estudo (sim ou não).':
+    'Say whether the entry is part of the study (yes or no).',
+  'Esta página não está no mapa do conteúdo.': 'This page is not in the entry map.',
+  'Esta página não tem itens do conteúdo para apagar.': 'This page has no entry items to delete.',
+  'A data já passou: o conteúdo fica com a revisão atrasada.':
+    'The date has already passed: the entry review will be overdue.',
   // Gerenciar Caderno (PDF) e menu dividido por formato (Prompt 25).
   'Gerenciar Caderno (PDF)': 'Manage notebook (PDF)',
-  'Veja as páginas do Caderno, apague páginas e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'See the pages of the notebook, delete pages and lessons, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
+  'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'See the pages of the notebook, delete pages and entries, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
   'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
     'Drag the PDF or the JSON of the notebook here or click to choose',
   'PDF ou JSON do Caderno': 'PDF or JSON of the notebook',
@@ -1153,28 +1158,28 @@ export default {
     'Could not create the preview. The changes and the download are still available.',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar páginas ou marcar itens.':
     'The preview shows the notebook before the latest changes. Update the preview to delete pages or mark items.',
-  'Esta página é da capa, do painel ou do sumário: não tem itens de lição.':
-    'This page belongs to the cover, the dashboard or the contents: it has no lesson items.',
-  'Esta página não tem itens da lição (tradução ou favoritos).':
-    'This page has no lesson items (translation or favorites).',
-  'Lição {n} · página {total}': 'Lesson {n} · page {total}',
+  'Esta página é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'This page belongs to the cover, the dashboard or the contents: it has no entry items.',
+  'Esta página não tem itens do conteúdo (tradução ou favoritos).':
+    'This page has no entry items (translation or favorites).',
+  'Conteúdo {n} · página {total}': 'Entry {n} · page {total}',
   'Itens desta página': 'Items on this page',
   'Selecionar todos': 'Select all',
   'Escolha pelo menos um item.': 'Choose at least one item.',
   'Apagar página': 'Delete page',
   'Apagar esta página?': 'Delete this page?',
-  'Estes itens saem da lição:': 'These items leave the lesson:',
+  'Estes itens saem do conteúdo:': 'These items leave the entry:',
   Apagar: 'Delete',
   'Ver no PDF': 'See in the PDF',
-  'Ver no PDF · Lição {n}': 'See in the PDF · Lesson {n}',
-  'Mover a Lição {n} para cima': 'Move Lesson {n} up',
-  'Mover a Lição {n} para baixo': 'Move Lesson {n} down',
-  'Apagar lição': 'Delete lesson',
-  'Apagar lição · Lição {n}': 'Delete lesson · Lesson {n}',
-  'Apagar a Lição {n}?': 'Delete Lesson {n}?',
-  'A lição sai do Caderno com todos os itens dela.':
-    'The lesson leaves the notebook with all its items.',
-  'Estudar esta lição': 'Study this lesson',
+  'Ver no PDF · Conteúdo {n}': 'See in the PDF · Entry {n}',
+  'Mover o Conteúdo {n} para cima': 'Move Entry {n} up',
+  'Mover o Conteúdo {n} para baixo': 'Move Entry {n} down',
+  'Apagar conteúdo': 'Delete entry',
+  'Apagar conteúdo · Conteúdo {n}': 'Delete entry · Entry {n}',
+  'Apagar o Conteúdo {n}?': 'Delete Entry {n}?',
+  'O conteúdo sai do Caderno com todos os itens dele.':
+    'The entry leaves the notebook with all its items.',
+  'Estudar este conteúdo': 'Study this entry',
   'Intervalo fixo': 'Fixed interval',
   'Dias entre as revisões': 'Days between reviews',
   'Alterações ({n})': 'Changes ({n})',
@@ -1188,18 +1193,18 @@ export default {
   'Sair sem baixar o Caderno alterado?': 'Leave without downloading the changed notebook?',
   'As alterações existem só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou elas serão perdidas.':
     'The changes exist only on this page. Use "Save my notebook" to download the new version, or they will be lost.',
-  'Lição {n} apagada': 'Lesson {n} deleted',
-  'Lição {n} movida para a posição {total}': 'Lesson {n} moved to position {total}',
-  'Lição {n}: revisão em {data}': 'Lesson {n}: review on {data}',
-  'Lição {n} de volta ao estudo': 'Lesson {n} back in study',
-  'Lição {n} fora do estudo': 'Lesson {n} out of study',
-  'Lição {n}: página {total} apagada': 'Lesson {n}: page {total} deleted',
-  'Lição {n}: 1 item marcado como "Entendi"': 'Lesson {n}: 1 item marked as "I got it"',
-  'Lição {n}: {total} itens marcados como "Entendi"':
-    'Lesson {n}: {total} items marked as "I got it"',
-  'Lição {n}: 1 item marcado como "Revisar"': 'Lesson {n}: 1 item marked as "Review"',
-  'Lição {n}: {total} itens marcados como "Revisar"':
-    'Lesson {n}: {total} items marked as "Review"',
+  'Conteúdo {n} apagado': 'Entry {n} deleted',
+  'Conteúdo {n} movido para a posição {total}': 'Entry {n} moved to position {total}',
+  'Conteúdo {n}: revisão em {data}': 'Entry {n}: review on {data}',
+  'Conteúdo {n} de volta ao estudo': 'Entry {n} back in study',
+  'Conteúdo {n} fora do estudo': 'Entry {n} out of study',
+  'Conteúdo {n}: página {total} apagada': 'Entry {n}: page {total} deleted',
+  'Conteúdo {n}: 1 item marcado como "Entendi"': 'Entry {n}: 1 item marked as "I got it"',
+  'Conteúdo {n}: {total} itens marcados como "Entendi"':
+    'Entry {n}: {total} items marked as "I got it"',
+  'Conteúdo {n}: 1 item marcado como "Revisar"': 'Entry {n}: 1 item marked as "Review"',
+  'Conteúdo {n}: {total} itens marcados como "Revisar"':
+    'Entry {n}: {total} items marked as "Review"',
   'Modo de revisão: {t}': 'Review mode: {t}',
   Renomear: 'Rename',
   'Renomear · {titulo}': 'Rename · {titulo}',
@@ -1208,16 +1213,16 @@ export default {
     'After renaming, downloaded files are named caderno_<title>.',
   'Caderno renomeado.': 'Notebook renamed.',
   'Caderno renomeado: {titulo}': 'Notebook renamed: {titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar as lições.':
-    'Open the JSON or the PDF of the notebook to review the lessons.',
-  'Abra o EPUB do Caderno para revisar as lições.':
-    'Open the EPUB of the notebook to review the lessons.',
+  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'Open the JSON or the PDF of the notebook to review the entries.',
+  'Abra o EPUB do Caderno para revisar os conteúdos.':
+    'Open the EPUB of the notebook to review the entries.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     'Large notebook: the preview is created only when you ask, in "Update preview".',
   // Gerenciar Caderno (EPUB) (Prompt 26).
   'Gerenciar Caderno (EPUB)': 'Manage notebook (EPUB)',
-  'Veja os capítulos do Caderno, apague seções e lições, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
-    'See the chapters of the notebook, delete sections and lessons, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
+  'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
+    'See the chapters of the notebook, delete sections and entries, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
   'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
     'Drag the EPUB or the JSON of the notebook here or click to choose',
   'EPUB ou JSON do Caderno': 'EPUB or JSON of the notebook',
@@ -1229,31 +1234,31 @@ export default {
   'Capítulos do Caderno': 'Notebook chapters',
   Capítulo: 'Chapter',
   'Capítulo {n} de {total}': 'Chapter {n} of {total}',
-  'Seções desta lição': 'Sections of this lesson',
+  'Seções deste conteúdo': 'Sections of this entry',
   'Cada seção tem os mesmos itens de uma página do PDF do Caderno.':
     'Each section has the same items as a page of the notebook PDF.',
   'Seção {n}': 'Section {n}',
   'A prévia mostra o Caderno antes das últimas alterações. Atualize a prévia para apagar seções ou marcar itens.':
     'The preview shows the notebook before the latest changes. Update the preview to delete sections or mark items.',
-  'Este capítulo é da capa, do painel ou do sumário: não tem itens de lição.':
-    'This chapter belongs to the cover, the dashboard or the contents: it has no lesson items.',
-  'Esta seção não tem itens da lição (tradução ou favoritos).':
-    'This section has no lesson items (translation or favorites).',
-  'Lição {n} · seção {total}': 'Lesson {n} · section {total}',
+  'Este capítulo é da capa, do painel ou do sumário: não tem itens de conteúdo.':
+    'This chapter belongs to the cover, the dashboard or the contents: it has no entry items.',
+  'Esta seção não tem itens do conteúdo (tradução ou favoritos).':
+    'This section has no entry items (translation or favorites).',
+  'Conteúdo {n} · seção {total}': 'Entry {n} · section {total}',
   'Itens desta seção': 'Items in this section',
   'Apagar seção': 'Delete section',
   'Apagar esta seção?': 'Delete this section?',
   'Ver no EPUB': 'See in the EPUB',
-  'Ver no EPUB · Lição {n}': 'See in the EPUB · Lesson {n}',
-  'Lição {n}: seção {total} apagada': 'Lesson {n}: section {total} deleted',
+  'Ver no EPUB · Conteúdo {n}': 'See in the EPUB · Entry {n}',
+  'Conteúdo {n}: seção {total} apagada': 'Entry {n}: section {total} deleted',
   // E02: notas pessoais, Markdown e links internos.
   'Nota {n}': 'Note {n}',
   'Uma nota do Caderno está incompleta ou corrompida.':
     'A note in the notebook is incomplete or corrupted.',
   'A nota passou do limite de 10.000 caracteres.': 'The note is over the 10,000-character limit.',
   'O Caderno chegou ao limite de 200 notas.': 'The notebook has reached the limit of 200 notes.',
-  'Link quebrado: a lição ou a nota não existe mais neste Caderno.':
-    'Broken link: the lesson or note no longer exists in this notebook.',
+  'Link quebrado: o conteúdo ou a nota não existe mais neste Caderno.':
+    'Broken link: the entry or note no longer exists in this notebook.',
   'Esta nota não está no Caderno.': 'This note is not in the notebook.',
   Notas: 'Notes',
   'Criada em': 'Created on',
@@ -1270,8 +1275,8 @@ export default {
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'Note {n}: the link to "{destino}" became plain text (its target was not recovered).',
   'Notas desligadas · {n} guardadas': 'Notes turned off · {n} saved',
-  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para as lições.':
-    'No notes yet. Notes keep whatever you want to remember, with links to the lessons.',
+  'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
+    'No notes yet. Notes keep whatever you want to remember, with links to the entries.',
   'Mostrar a seção "Notas" no PDF e no EPUB': 'Show the "Notes" section in the PDF and EPUB',
   'Desligada, as notas continuam guardadas no Caderno.':
     'When it is off, the notes stay saved in the notebook.',
@@ -1299,8 +1304,8 @@ export default {
   'A nota tem mudanças que ainda não foram salvas.':
     'The note has changes that have not been saved yet.',
   Descartar: 'Discard',
-  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para lições e notas deste Caderno.':
-    'Simple Markdown: # heading, **bold**, *italic*, - list, 1. list, - [ ] checkbox. Links only to lessons and notes in this notebook.',
+  'Markdown simples: # título, **negrito**, *itálico*, - lista, 1. lista, - [ ] checkbox. Links só para conteúdos e notas deste Caderno.':
+    'Simple Markdown: # heading, **bold**, *italic*, - list, 1. list, - [ ] checkbox. Links only to entries and notes in this notebook.',
   // E03: tipos de Caderno e de lição.
   Idiomas: 'Languages',
   Música: 'Music',
@@ -1328,31 +1333,31 @@ export default {
   'Tempo de preparo': 'Preparation time',
   Tipo: 'Type',
   Etiquetas: 'Tags',
-  'O tipo do Caderno ou de uma lição não existe ou não combina com o conteúdo da lição.':
-    "The type of the notebook or of a lesson does not exist or does not match the lesson's content.",
-  'Um campo de uma lição não existe, está vazio ou passou de 200 caracteres.':
-    'A lesson field does not exist, is empty, or is longer than 200 characters.',
+  'O tipo do Caderno ou de um conteúdo não existe ou não combina com o texto do conteúdo.':
+    "The type of the notebook or of an entry does not exist or does not match the entry's text.",
+  'Um campo de um conteúdo não existe, está vazio ou passou de 200 caracteres.':
+    'An entry field does not exist, is empty, or is longer than 200 characters.',
   'Ano inválido. Use um número inteiro de 1 a 9999.':
     'Invalid year. Use a whole number from 1 to 9999.',
   'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".':
     'Each tag must have 1 to 40 characters, with no line breaks and no " · ".',
-  'Esta lição já tem essa etiqueta.': 'This lesson already has that tag.',
-  'A lição chegou ao limite de 20 etiquetas.': 'The lesson has reached the limit of 20 tags.',
+  'Este conteúdo já tem essa etiqueta.': 'This entry already has that tag.',
+  'O conteúdo chegou ao limite de 20 etiquetas.': 'The entry has reached the limit of 20 tags.',
   'O tipo do Caderno não pôde ser lido (fica Idiomas).':
     'The notebook type could not be read (it becomes Languages).',
-  'Lição {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
-    'Lesson {n}: fields or tags in a non-Latin script, drawn as an image in the PDF, could not be read.',
-  'Os campos guardados de outros tipos de lição (a página mostra só os do tipo atual).':
-    'The fields kept from other lesson types (the page shows only those of the current type).',
+  'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.':
+    'Entry {n}: fields or tags in a non-Latin script, drawn as an image in the PDF, could not be read.',
+  'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).':
+    'The fields kept from other entry types (the page shows only those of the current type).',
   // E03 (2/2): tipo, campos e etiquetas nas telas.
   'Tipo do Caderno': 'Notebook type',
-  'Neste tipo, cada lição tem o próprio idioma: o idioma do Caderno é só o padrão das lições novas.':
-    "In this type, each lesson has its own language: the notebook's language is only the default for new lessons.",
-  'Neste tipo, as lições nascem fora do estudo. Para revisar uma lição, marque "Estudar esta lição" no Gerenciar Caderno.':
-    'In this type, lessons start out of study. To review a lesson, check "Study this lesson" in Manage notebook.',
-  Lição: 'Lesson',
-  'Tipo da lição': 'Lesson type',
-  'Campos da lição': 'Lesson fields',
+  'Neste tipo, cada conteúdo tem o próprio idioma: o idioma do Caderno é só o padrão dos conteúdos novos.':
+    "In this type, each entry has its own language: the notebook's language is only the default for new entries.",
+  'Neste tipo, os conteúdos nascem fora do estudo. Para revisar um conteúdo, marque "Estudar este conteúdo" no Gerenciar Caderno.':
+    'In this type, entries start out of study. To review an entry, check "Study this entry" in Manage notebook.',
+  'Dados do conteúdo': 'Entry details',
+  'Tipo do conteúdo': 'Entry type',
+  'Campos do conteúdo': 'Entry fields',
   'Nova etiqueta': 'New tag',
   'Acrescentar etiqueta': 'Add tag',
   'Tirar a etiqueta': 'Remove the tag',
@@ -1363,36 +1368,34 @@ export default {
   'Mudar o tipo, os campos ou as etiquetas não conta como dia de estudo.':
     'Changing the type, the fields or the tags does not count as a study day.',
   // Criar Caderno na tela inicial e lição escrita no app (E11).
-  'Idioma padrão das lições': 'Default language of the lessons',
-  'Idioma da lição': 'Lesson language',
-  'Título da lição (opcional)': 'Lesson title (optional)',
-  'Sem título, a lição usa a primeira linha.': 'Without a title, the lesson uses its first line.',
-  'Conteúdo da lição': 'Lesson content',
+  'Idioma padrão dos conteúdos': 'Default language of the entries',
+  'Título do conteúdo (opcional)': 'Entry title (optional)',
+  'Sem título, o conteúdo usa a primeira linha.': 'Without a title, the entry uses its first line.',
+  'Texto do conteúdo': 'Entry text',
   'Um item por linha.': 'One item per line.',
   'Escreva como quiser: as quebras de linha ficam.': 'Write as you like: line breaks are kept.',
-  'Nova lição': 'New lesson',
-  'Nova lição · {titulo}': 'New lesson · {titulo}',
-  'Lição acrescentada. Baixe o JSON para guardar.': 'Lesson added. Download the JSON to keep it.',
+  'Novo conteúdo · {titulo}': 'New entry · {titulo}',
+  'Conteúdo acrescentado. Baixe o JSON para guardar.': 'Entry added. Download the JSON to keep it.',
   'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
     'This notebook is only kept when you download the JSON. Nothing is stored on the site.',
-  'Escreva o conteúdo da lição.': 'Write the lesson content.',
-  'Este tipo de Caderno não aceita lições deste tipo. Para juntar lições de outros temas, use um Caderno Misto.':
-    'This notebook type does not accept lessons of this type. To gather lessons on other topics, use a Mixed notebook.',
+  'Escreva o texto do conteúdo.': 'Write the entry text.',
+  'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
+    'This notebook type does not accept entries of this type. To gather entries on other topics, use a Mixed notebook.',
   // Editar Caderno, tipo restrito, "Tornar Misto" e "Desfazer" (E12).
   'Tipo de Caderno restrito': 'Restricted notebook type',
-  'O tipo {caderno} é restrito e não aceita lições do tipo {licao}. Para acrescentar esta lição, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
-    'The {caderno} type is restricted and does not accept {licao} lessons. To add this lesson, make the notebook Mixed: it will accept every type.',
-  'Dá para desfazer no "Editar Caderno": as lições continuam.':
-    'You can undo this in "Edit notebook": the lessons stay.',
+  'O tipo {caderno} é restrito e não aceita conteúdos do tipo {licao}. Para acrescentar este conteúdo, torne o Caderno Misto: ele passa a aceitar todos os tipos.':
+    'The {caderno} type is restricted and does not accept {licao} entries. To add this entry, make the notebook Mixed: it will accept every type.',
+  'Dá para desfazer no "Editar Caderno": os conteúdos continuam.':
+    'You can undo this in "Edit notebook": the entries stay.',
   'Tornar Misto': 'Make Mixed',
   'Outros tipos (tornam o Caderno Misto)': 'Other types (make the notebook Mixed)',
   'Editar Caderno': 'Edit notebook',
   'Editar Caderno · {titulo}': 'Edit notebook · {titulo}',
-  'Lições que este tipo não aceita: {n}. Elas continuam no Caderno, com a marca "Misto".':
-    'Lessons this type does not accept: {n}. They stay in the notebook, with the "Mixed" mark.',
+  'Conteúdos que este tipo não aceita: {n}. Eles continuam no Caderno, com a marca "Misto".':
+    'Entries this type does not accept: {n}. They stay in the notebook, with the "Mixed" mark.',
   'Desfazer: voltar a {tipo}': 'Undo: back to {tipo}',
-  'O Caderno volta ao tipo anterior e deixa de aceitar lições novas de outros tipos. As lições que já existem continuam.':
-    'The notebook goes back to its previous type and stops accepting new lessons of other types. The lessons it already has stay.',
+  'O Caderno volta ao tipo anterior e deixa de aceitar conteúdos novos de outros tipos. Os conteúdos que já existem continuam.':
+    'The notebook goes back to its previous type and stops accepting new entries of other types. The entries it already has stay.',
   'Editar o Caderno não conta como dia de estudo.':
     'Editing the notebook does not count as a study day.',
   Salvar: 'Save',
@@ -1414,8 +1417,8 @@ export default {
     'Start a new notebook: languages, music, cooking, mixed…',
   'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
     'Open a notebook (JSON, PDF or EPUB) to study or review.',
-  'Mude o título e o tipo, e gerencie as lições e o modo de revisão.':
-    'Change the title and type, and manage the lessons and review mode.',
+  'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
+    'Change the title and type, and manage the entries and review mode.',
   'Caderno ou texto': 'Notebook or text',
   'Caderno ou livro': 'Notebook or book',
   'Legendas (também VTT)': 'Subtitles (also VTT)',
@@ -1428,17 +1431,17 @@ export default {
   'Escolha o Caderno': 'Choose the notebook',
   'Qual Caderno você quer editar?': 'Which notebook do you want to edit?',
   'Novo, ainda não baixado': 'New, not downloaded yet',
-  'Escolha a lição': 'Choose the lesson',
-  'Qual lição você quer editar?': 'Which lesson do you want to edit?',
+  'Escolha o conteúdo': 'Choose the entry',
+  'Qual conteúdo você quer editar?': 'Which entry do you want to edit?',
   'Caderno já aberto': 'Notebook already open',
-  'Gerenciar páginas e lições': 'Manage pages and lessons',
+  'Gerenciar páginas e conteúdos': 'Manage pages and entries',
   // Prompt 3 (1/2): "Criar conteúdo", editor geral e "Adicionar ao caderno".
   Documentação: 'Documentation',
   Diário: 'Journal',
   'Conteúdo livre': 'Free content',
   Data: 'Date',
-  'Novo conteúdo': 'New content',
-  'Idioma do conteúdo': 'Content language',
+  'Novo conteúdo': 'New entry',
+  'Idioma do conteúdo': 'Entry language',
   'Vem com a data de hoje; dá para mudar.': "Comes with today's date; you can change it.",
   'Como aparece no livro': 'How it looks in the book',
   'Ver no livro': 'See in the book',
@@ -1446,19 +1449,19 @@ export default {
   'Adicionar ao caderno': 'Add to notebook',
   'Sair sem salvar?': 'Leave without saving?',
   'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    'This content exists only on this page. Save it as a standalone file or add it to a notebook before leaving, or it will be lost.',
+    'This entry exists only on this page. Save it as a standalone file or add it to a notebook before leaving, or it will be lost.',
   'Continuar editando': 'Keep editing',
   'Onde entra': 'Where it goes',
   'No fim do Caderno': 'At the end of the notebook',
   'No início do Caderno': 'At the start of the notebook',
-  'Depois da lição {n}': 'After lesson {n}',
+  'Depois do conteúdo {n}': 'After entry {n}',
   'Cadernos abertos': 'Open notebooks',
   'Nenhum Caderno aberto.': 'No notebook open.',
   'Abrir outro caderno…': 'Open another notebook…',
-  'Criar caderno novo com este conteúdo': 'Create a new notebook with this content',
+  'Criar caderno novo com este conteúdo': 'Create a new notebook with this entry',
   'Este arquivo não é um Caderno.': 'This file is not a notebook.',
   Adicionar: 'Add',
-  'Criar conteúdo': 'Create content',
+  'Criar conteúdo': 'Create an entry',
   'Mais tipos': 'More types',
   'Escolha o formato do arquivo': 'Choose the file format',
   'Texto, frases e palavras, com áudio e flashcards':
@@ -1471,35 +1474,35 @@ export default {
   'Uma página do diário, com a data de hoje': "A journal page, with today's date",
   'Escreva o que quiser, do seu jeito': 'Write whatever you want, your way',
   'Frases (citações)': 'Sentences (quotes)',
-  'Editar um conteúdo': 'Edit a content item',
-  'Escolha o conteúdo do Caderno e edite.': 'Choose the notebook content and edit it.',
+  'Editar um conteúdo': 'Edit an entry',
+  'Escolha o conteúdo do Caderno e edite.': 'Choose the notebook entry and edit it.',
   'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
     'The bookmark is the .json file of your progress: open it to pick up where you left off.',
-  'Conteúdo salvo': 'Saved content',
+  'Conteúdo salvo': 'Saved entry',
   'Salvar avulso': 'Save standalone',
   'Formato do arquivo': 'File format',
-  'Conteúdo salvo: {x}': 'Content saved: {x}',
+  'Conteúdo salvo: {x}': 'Entry saved: {x}',
   'Estudar agora': 'Study now',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
-    'This is Languages content: to change the words, sentences or text, use Study now.',
+    'This is a Languages entry: to change the words, sentences or text, use Study now.',
   'Este arquivo é um Caderno: use Abrir Caderno.': 'This file is a notebook: use Open notebook.',
   'Este arquivo é um Marcador: use Abrir marcador.': 'This file is a bookmark: use Open bookmark.',
   'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
-    'This file is not content saved by the app. To read an outside file, use the Read card.',
-  '📂 Abrir conteúdo salvo': '📂 Open saved content',
-  'Arquivo do conteúdo salvo': 'Saved content file',
-  'Não foi possível abrir o conteúdo salvo.': 'Could not open the saved content.',
+    'This file is not an entry saved by the app. To read an outside file, use the Read card.',
+  '📂 Abrir conteúdo salvo': '📂 Open saved entry',
+  'Arquivo do conteúdo salvo': 'Saved entry file',
+  'Não foi possível abrir o conteúdo salvo.': 'Could not open the saved entry.',
   'Como abrir este arquivo': 'How to open this file',
   'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
-    'Open Aprendendo Palavras, choose "Open saved content" and select this file.',
+    'Open Aprendendo Palavras, choose "Open saved entry" and select this file.',
   // Prompt 3, parte 1c: editar um conteúdo do Caderno e o "Nova lição".
   Caderno: 'Notebook',
-  'Editar conteúdo': 'Edit content',
+  'Editar conteúdo': 'Edit entry',
   'Salvar no Caderno': 'Save to notebook',
   'As etiquetas vão para o Caderno; o conteúdo salvo avulso ainda não as guarda.':
-    'Tags go to the notebook; standalone saved content does not keep them yet.',
+    'Tags go to the notebook; a standalone saved entry does not keep them yet.',
   'Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.':
-    'Editing is not reviewing: the review step and date of the content do not change.',
+    'Editing is not reviewing: the review step and date of the entry do not change.',
   'Tradução de cada trecho': 'Translation of each passage',
   'O trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.':
     'A passage that did not change keeps its translation and its "Review" mark, even if it moved. A new or changed passage asks for its translation.',
@@ -1512,10 +1515,10 @@ export default {
   Completar: 'Fill in',
   'Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar.':
     'This notebook is no longer open. Open its file again to edit.',
-  'Conteúdo editado.': 'Content edited.',
+  'Conteúdo editado.': 'Entry edited.',
   'Falta a tradução de 1 trecho.': '1 passage is missing its translation.',
   'Falta a tradução de {n} trechos.': '{n} passages are missing their translation.',
-  'Que tipo de conteúdo?': 'What type of content?',
+  'Que tipo de conteúdo?': 'What type of entry?',
   'No editor': 'In the editor',
   'Sugerido para este Caderno': 'Suggested for this notebook',
 };

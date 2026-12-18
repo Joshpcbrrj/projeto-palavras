@@ -26,7 +26,7 @@ export function resultHtml(screen) {
       ${
         screen.lessonReview
           ? html`<p class="field__help field__help--notice" role="status" data-review-notice>
-              Use "Concluir revisão" para registrar o resultado desta lição no Caderno.
+              Use "Concluir revisão" para registrar o resultado deste conteúdo no Caderno.
             </p>`
           : html`<p
               class="field__help field__help--notice"

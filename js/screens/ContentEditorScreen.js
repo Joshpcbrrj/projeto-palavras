@@ -11,7 +11,7 @@
  *
  * Parte 1c (Decisões 83a e 85): editar um conteúdo do Caderno (`params.edicao`: o Caderno aberto
  * e a lição), com "Salvar no Caderno", as etiquetas, a tradução de cada trecho e a volta ao card;
- * e o conteúdo novo do "Nova lição" (`params.destino`: o Caderno já escolhido).
+ * e o conteúdo novo do "Novo conteúdo" (`params.destino`: o Caderno já escolhido).
  *
  * Só monta e liga: as regras ficam em `js/study/content-editor.js`.
  */
@@ -71,7 +71,7 @@ export class ContentEditorScreen {
    * @param {string} type o tipo da rota (`contentRoutes`)
    * @param {{conteudo?: object, edicao?: {caderno: string, licao: string}, destino?: string}}
    *   [params] `conteudo`: o pacote aberto em "Abrir conteúdo salvo"; `edicao`: o conteúdo do
-   *   Caderno aberto a editar; `destino`: o Caderno do "Nova lição"
+   *   Caderno aberto a editar; `destino`: o Caderno do "Novo conteúdo"
    * @param {object} [deps] injetáveis para testes: `add` (o diálogo), `confirmLeave`, `go`,
    *   `save` (o download), `study`, `redirect`, `hoje`, `notebooks` (os Cadernos abertos),
    *   `saveEdit`, `askMixed`, `confirmMissing` e `back` (a volta ao card depois de salvar)

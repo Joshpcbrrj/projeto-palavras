@@ -293,7 +293,7 @@ describe('editar lição', () => {
     expect(typeOptions(d)).toEqual(['palavras']);
     d.querySelector('[data-save-edit]').click();
     expect(d.querySelector('[data-notebook-status]').textContent).toBe(
-      'Nada foi alterado nesta lição.'
+      'Nada foi alterado neste conteúdo.'
     );
   });
 });

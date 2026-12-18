@@ -18,25 +18,25 @@ import { itemsProgress } from './study-result.js';
 export const LESSON_REVIEW_TEXTS = Object.freeze({
   revisar: 'Revisar',
   fila: 'Revisar atrasadas e de hoje',
-  faixa: 'Revisando a Lição {n} do Caderno',
+  faixa: 'Revisando o Conteúdo {n} do Caderno',
   concluir: 'Concluir revisão',
-  pergunta: 'Como foi a revisão desta lição?',
+  pergunta: 'Como foi a revisão deste conteúdo?',
   lembrei: 'Lembrei',
   precisoRever: 'Preciso rever',
   continuar: 'Continuar estudando',
   sugestao: 'Sugestão do app',
   semSugestao: 'Marque "Entendi" ou "Revisar" nos itens para o app sugerir uma resposta.',
   sairTitulo: 'Sair da revisão?',
-  sairMensagem: 'Nada será registrado nesta lição se você sair agora.',
+  sairMensagem: 'Nada será registrado neste conteúdo se você sair agora.',
   sair: 'Sair da revisão',
   ficar: 'Continuar estudando',
   registrada: 'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.',
   selo: 'Revisado no app, ainda não baixado',
   jsonAtualizado: 'JSON de jornada atualizado',
   resumo: 'Resumo da revisão',
-  revisadas: 'Lições revisadas',
-  pendentes: 'Lições pendentes',
-  proximaLicao: 'Revisar a próxima lição',
+  revisadas: 'Conteúdos revisados',
+  pendentes: 'Conteúdos pendentes',
+  proximaLicao: 'Revisar o próximo conteúdo',
   sairTelaTitulo: 'Sair sem baixar o Caderno revisado?',
   sairTelaMensagem:
     'A revisão existe só nesta página. Use "Salvar meu Caderno" para baixar a versão nova, ou ela será perdida.',
@@ -82,10 +82,10 @@ export function itemInterval(notebook, lesson) {
  */
 export function lessonStudyParams(notebook, lessonId) {
   const index = notebook.sessoes.findIndex((lesson) => lesson.id === lessonId);
-  if (index < 0) throw new NotebookError('Esta lição não está no Caderno.', 'semLicao');
+  if (index < 0) throw new NotebookError('Este conteúdo não está no Caderno.', 'semLicao');
   const lesson = notebook.sessoes[index];
   if (!inReview(notebook, lesson)) {
-    throw new NotebookError('Esta lição não está na revisão.', 'foraDaRevisao');
+    throw new NotebookError('Este conteúdo não está na revisão.', 'foraDaRevisao');
   }
   const content = structuredClone(lesson.conteudo);
   const lessonReview = {

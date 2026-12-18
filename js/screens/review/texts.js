@@ -13,5 +13,5 @@ export const NOTEBOOK_REMINDER =
 export const VERSION_3_FILES_NOTICE =
   'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.';
 /** Pedido de "Revisar Caderno" (menu) sem Caderno aberto, em cada área. */
-export const OPEN_NOTEBOOK_PDF = 'Abra o JSON ou o PDF do Caderno para revisar as lições.';
-export const OPEN_NOTEBOOK_EPUB = 'Abra o EPUB do Caderno para revisar as lições.';
+export const OPEN_NOTEBOOK_PDF = 'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.';
+export const OPEN_NOTEBOOK_EPUB = 'Abra o EPUB do Caderno para revisar os conteúdos.';

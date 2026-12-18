@@ -1,7 +1,7 @@
 /**
  * Aviso de tipo restrito e "Tornar Misto" nos diálogos (E12, Decisão 73): o seletor com os
- * outros tipos num grupo à parte, o aviso em "Nova lição", "Criar Caderno" (tela inicial e a
- * partir de um material), "Incrementar ao Caderno" e "Editar lição", e os textos nos 8 idiomas.
+ * outros tipos num grupo à parte, o aviso em "Novo conteúdo", "Criar Caderno" (tela inicial e a
+ * partir de um material), "Incrementar ao Caderno" e "Editar conteúdo", e os textos nos 8 idiomas.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { TYPES, UI_LANGUAGES } from '../js/config.js';
@@ -114,7 +114,7 @@ describe('seletor do tipo da lição', () => {
   });
 });
 
-describe('"Nova lição"', () => {
+describe('"Novo conteúdo"', () => {
   test('Receita num Caderno de Música: o aviso e, com "Tornar Misto", a lição entra', async () => {
     const add = vi.fn();
     const closed = openNewLesson(music(), { add });
@@ -226,7 +226,7 @@ describe('"Incrementar ao Caderno"', () => {
   });
 });
 
-describe('"Editar lição"', () => {
+describe('"Editar conteúdo"', () => {
   test('trocar a Letra por Poema num Caderno de Música: "Tornar Misto"', async () => {
     const notebook = music();
     const closed = openEditLesson(notebook, notebook.sessoes[0].id, { hoje: () => LATER });
@@ -261,7 +261,7 @@ describe('etiqueta recusada: a mensagem antes do aviso, e o diálogo continua', 
     'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".';
   const status = (d) => d.querySelector('[data-notebook-status]').textContent;
 
-  test('"Nova lição"', () => {
+  test('"Novo conteúdo"', () => {
     const add = vi.fn();
     openNewLesson(music(), { add });
     const d = last();
@@ -305,7 +305,7 @@ describe('etiqueta recusada: a mensagem antes do aviso, e o diálogo continua', 
     expect(status(d)).toBe(tagMessage);
   });
 
-  test('"Editar lição"', () => {
+  test('"Editar conteúdo"', () => {
     const notebook = music();
     openEditLesson(notebook, notebook.sessoes[0].id, { hoje: () => LATER });
     const d = last();

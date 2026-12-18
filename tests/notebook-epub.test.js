@@ -110,7 +110,7 @@ describe('EPUB do Caderno', () => {
       'CADERNO DE ESTUDOS',
       'Criado por: Ana',
       'Versão do conteúdo: 2',
-      'Lições: 2',
+      'Conteúdos: 2',
       `href="${APP_SITE}"`,
       'class="capa-padrao"',
     ]) {
@@ -122,18 +122,11 @@ describe('EPUB do Caderno', () => {
     const { arquivos: files } = build(notebookWith(words, text));
     const nav = files['OEBPS/nav.xhtml'];
     expect(nav).toContain(
-      '<a href="sessao-1.xhtml"><span class="titulo-sessao">Lição 1 · Palavras · Viagem</span> <span class="detalhe">Revisar em sexta-feira, 4 de dezembro de 2026</span>'
+      '<a href="sessao-1.xhtml"><span class="titulo-sessao">Conteúdo 1 · Palavras · Viagem</span> <span class="detalhe">Revisar em sexta-feira, 4 de dezembro de 2026</span>'
     );
-    expect(nav).toContain('Lição 2 · Texto · Notícia');
+    expect(nav).toContain('Conteúdo 2 · Texto · Notícia');
     const session = files['OEBPS/sessao-1.xhtml'];
-    for (const passage of [
-      'LIÇÃO 1 · PALAVRAS',
-      'CRIADO EM',
-      'REVISAR EM',
-      'ETAPA',
-      '1/6',
-      'station',
-    ]) {
+    for (const passage of ['CONTEÚDO 1', 'CRIADO EM', 'REVISAR EM', 'ETAPA', '1/6', 'station']) {
       expect(session).toContain(passage);
     }
     expect(session).toContain('class="revisar"');

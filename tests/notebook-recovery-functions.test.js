@@ -47,6 +47,13 @@ describe('rótulos e datas', () => {
     expect(languageByName('Klingon', r)).toBeNull();
     expect(detectUiLanguage(['nada aqui'], ['pt-BR', 'en-US'])).toBeNull();
     expect(detectUiLanguage(['LESSON 1 · WORDS'])).toBe('en-US');
+    expect(detectUiLanguage(['ENTRY 1'])).toBe('en-US');
+    expect(readLessonTag('CONTEÚDO 7', r)).toEqual({
+      number: 7,
+      modo: null,
+      tipo: null,
+      novo: true,
+    });
   });
 
   test('datas curtas e por extenso, com mês por nome ou por número', () => {
@@ -184,7 +191,7 @@ describe('montagem com casos raros', () => {
     expect(notebook.titulo).toBe('Caderno de Estudos');
     expect(notebook.idioma).toBe('en');
     expect(notebook.versaoConteudo).toBe(3);
-    expect(notebook.sessoes.map((s) => s.titulo)).toEqual(['Lição 1', 'Lado a lado']);
+    expect(notebook.sessoes.map((s) => s.titulo)).toEqual(['Conteúdo 1', 'Lado a lado']);
     expect(notebook.sessoes[0].etapaRevisao).toBe(0);
     expect(notebook.sessoes[0].dataRevisao).toBe('2026-12-05');
     expect(notebook.sessoes[0].conteudo).toMatchObject({

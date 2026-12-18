@@ -1,5 +1,5 @@
 /**
- * Caderno criado na tela inicial e "Nova lição" no card "Cadernos abertos" (E11, Decisão 71):
+ * Caderno criado na tela inicial e "Novo conteúdo" no card "Cadernos abertos" (E11, Decisão 71):
  * o card com o aviso de que o Caderno só fica guardado no download, o selo "Editado" até o
  * download, a lição escrita no app e a versão nova uma vez por download.
  */
@@ -55,7 +55,7 @@ async function download(kind = 'json') {
 }
 const downloadedJson = async () => JSON.parse(await (await download('json')).blob.text());
 
-/** Escolhe o tipo no "Nova lição" (parte 1c do Prompt 3) e escreve a lição de Idiomas. */
+/** Escolhe o tipo no "Novo conteúdo" (parte 1c do Prompt 3) e escreve a lição de Idiomas. */
 async function writeLesson(type, text, language) {
   newLessonButton().click();
   await vi.waitFor(() => expect(dialog().querySelector('[data-new-lesson-types]')).not.toBeNull());
@@ -108,10 +108,10 @@ describe('Caderno criado na tela inicial, no card', () => {
     expect(card().querySelector('[data-notebook-download]').open).toBe(true);
   });
 
-  test('"Nova lição" e download: versão 1, com o nome caderno_<título>; o aviso sai', async () => {
+  test('"Novo conteúdo" e download: versão 1, com o nome caderno_<título>; o aviso sai', async () => {
     openCreatedNotebook(created());
     mountScreen(new ReviewScreen(), root);
-    expect(newLessonButton().getAttribute('aria-label')).toBe('Nova lição · Meu misto');
+    expect(newLessonButton().getAttribute('aria-label')).toBe('Novo conteúdo · Meu misto');
     await writeLesson('palavras', 'apple\nbanana', 'en-US');
     await writeLesson('texto', 'Solo voy con mi pena', 'es-ES');
     expect(document.activeElement).toBe(newLessonButton());
@@ -126,7 +126,7 @@ describe('Caderno criado na tela inicial, no card', () => {
     expect(card().querySelector('[data-edited-badge]')).toBeNull();
   });
 
-  test('cancelar a "Nova lição": nada muda', async () => {
+  test('cancelar a "Novo conteúdo": nada muda', async () => {
     openCreatedNotebook(created());
     mountScreen(new ReviewScreen(), root);
     newLessonButton().click();
@@ -136,7 +136,7 @@ describe('Caderno criado na tela inicial, no card', () => {
   });
 });
 
-describe('"Nova lição" num Caderno aberto de um arquivo', () => {
+describe('"Novo conteúdo" num Caderno aberto de um arquivo', () => {
   test('a versão nova sai uma vez no download, com o selo até ele', async () => {
     const original = created();
     mountScreen(new ReviewScreen(), root);

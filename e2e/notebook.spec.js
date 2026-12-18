@@ -53,20 +53,20 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   await open(page, 'revisar');
   await uploadFile(page, '#filesInput', original);
   const openEntry = page.locator('li.material--notebook').filter({ hasText: TITLE });
-  await expect(openEntry).toContainText('1 lição · Versão 1');
+  await expect(openEntry).toContainText('1 conteúdo · Versão 1');
   await checkAccessibility(page, 'Caderno aberto');
   // O card usa o mesmo painel, recolhido.
   await openEntry.getByText('Baixar arquivos do Caderno').click();
   await expect(openEntry.getByRole('button', { name: 'Salvar meu Caderno' })).toBeVisible();
   await checkAccessibility(page, 'Caderno aberto, painel de download');
 
-  await openEntry.getByText('Lições (1)').click();
-  await openEntry.getByRole('button', { name: /^Editar · Lição/ }).click();
+  await openEntry.getByText('Conteúdos (1)').click();
+  await openEntry.getByRole('button', { name: /^Editar · Conteúdo/ }).click();
   dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Editar lição' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Editar conteúdo' })).toBeVisible();
   await expect(dialog.locator('li.lesson-item')).toHaveCount(WORDS.length);
   await dialog.locator('textarea').fill('bread');
-  await checkAccessibility(page, 'Editar lição');
+  await checkAccessibility(page, 'Editar conteúdo');
   await dialog.getByRole('button', { name: 'Salvar edição' }).click();
 
   dialog = page.getByRole('dialog');
@@ -106,8 +106,8 @@ test('palavras repetidas: a marca, o link para a lição de origem e o "Editar"'
     bytes: Buffer.from(JSON.stringify(notebook)),
   });
   const openEntry = page.locator('li.material--notebook').filter({ hasText: TITLE });
-  await openEntry.getByText('Lições (3)').click();
-  const link = openEntry.getByRole('button', { name: 'Palavra já estudada na Lição 1' });
+  await openEntry.getByText('Conteúdos (3)').click();
+  const link = openEntry.getByRole('button', { name: 'Palavra já estudada no Conteúdo 1' });
   await expect(link).toHaveCount(1);
   await expect(openEntry.locator('.notebook-repeated__item')).toHaveText('Water');
   await checkAccessibility(page, 'Caderno aberto com palavras repetidas');
@@ -115,19 +115,19 @@ test('palavras repetidas: a marca, o link para a lição de origem e o "Editar"'
   await expect(openEntry.locator('[data-lesson]').first()).toBeFocused();
 
   await openEntry
-    .getByRole('button', { name: /^Editar · Lição/ })
+    .getByRole('button', { name: /^Editar · Conteúdo/ })
     .last()
     .click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('li.lesson-item--repeated')).toHaveCount(1);
   await expect(dialog.locator('li.lesson-item--repeated')).toContainText(
-    'Palavra já estudada na Lição 1'
+    'Palavra já estudada no Conteúdo 1'
   );
   await checkAccessibility(page, 'Editar lição com palavras repetidas');
 });
 
 test('modo de revisão: lições fora do estudo e Caderno de recordação (E01)', async ({ page }) => {
-  // Caderno de teste: intervalo de 7 dias, lições 2 e 4 desmarcadas de "Estudar esta lição".
+  // Caderno de teste: intervalo de 7 dias, lições 2 e 4 desmarcadas de "Estudar este conteúdo".
   const fixture = JSON.parse(
     readFileSync(new URL('../tests/fixtures/notebook-review-modes.json', import.meta.url), 'utf8')
   );
@@ -141,7 +141,7 @@ test('modo de revisão: lições fora do estudo e Caderno de recordação (E01)'
   const openEntry = page.locator('li.material--notebook').first();
   await expect(openEntry.locator('[data-review-mode]')).toContainText('A cada 7 dias');
   await expect(openEntry.locator('.material__reviews')).toHaveCount(1);
-  await openEntry.getByText('Lições (4)').click();
+  await openEntry.getByText('Conteúdos (4)').click();
   await expect(openEntry.locator('[data-out-of-study]')).toHaveCount(2);
   await expect(openEntry.locator('[data-out-of-study]').first()).toHaveText('Fora do estudo');
   await checkAccessibility(page, 'Caderno com lições fora do estudo');
@@ -176,13 +176,13 @@ test('revisão do Caderno: estuda a lição atrasada, conclui e baixa a versão 
   const openEntry = page.locator('li.material--notebook').first();
   const queue = openEntry.getByRole('button', { name: 'Revisar atrasadas e de hoje (1)' });
   await expect(queue).toBeVisible();
-  await openEntry.getByText('Lições (1)').click();
-  await expect(openEntry.getByRole('button', { name: 'Revisar · Lição 1' })).toBeVisible();
+  await openEntry.getByText('Conteúdos (1)').click();
+  await expect(openEntry.getByRole('button', { name: 'Revisar · Conteúdo 1' })).toBeVisible();
   await checkAccessibility(page, 'Caderno com lição para revisar');
 
   await queue.click();
   const banner = page.locator('[data-lesson-review]');
-  await expect(banner).toContainText(`Revisando a Lição 1 do Caderno ${TITLE}`);
+  await expect(banner).toContainText(`Revisando o Conteúdo 1 do Caderno ${TITLE}`);
   await expect(page.locator('select#cfgLanguage')).toHaveCount(0);
   await checkAccessibility(page, 'Revisão da lição: configuração');
   await startStudy(page, WORDS[0]);
@@ -194,7 +194,7 @@ test('revisão do Caderno: estuda a lição atrasada, conclui e baixa a versão 
   await banner.getByRole('button', { name: 'Concluir revisão' }).click();
   const dialog = page.getByRole('dialog');
   await expect(
-    dialog.getByRole('heading', { name: 'Como foi a revisão desta lição?' })
+    dialog.getByRole('heading', { name: 'Como foi a revisão deste conteúdo?' })
   ).toBeVisible();
   await checkAccessibility(page, 'Concluir revisão');
   await dialog.getByRole('button', { name: 'Lembrei', exact: true }).click();
@@ -203,7 +203,7 @@ test('revisão do Caderno: estuda a lição atrasada, conclui e baixa a versão 
   await expect(reviewed.locator('[data-reviewed-badge]')).toHaveText(
     'Revisado no app, ainda não baixado'
   );
-  await expect(reviewed.locator('[data-review-summary]')).toContainText('Lições revisadas: 1');
+  await expect(reviewed.locator('[data-review-summary]')).toContainText('Conteúdos revisados: 1');
   await checkAccessibility(page, 'Caderno revisado');
   const saved = await download(page, () =>
     reviewed.getByRole('button', { name: 'Salvar meu Caderno' }).click()
@@ -248,7 +248,7 @@ test('notas do Caderno: cria com a barra e o link, desliga a seção e baixa a v
     await modes.getByRole('button', { name: 'Ver' }).click();
   }
   const preview = dialog.locator('[data-note-preview]');
-  await expect(preview.locator('a')).toHaveText(`Lição 1 · ${fixture.sessoes[0].titulo}`);
+  await expect(preview.locator('a')).toHaveText(`Conteúdo 1 · ${fixture.sessoes[0].titulo}`);
   await expect(preview.locator('strong').first()).toBeVisible();
   await checkAccessibility(page, 'Notas: editor');
   await dialog.getByRole('button', { name: 'Salvar nota' }).click();
@@ -269,7 +269,7 @@ test('notas do Caderno: cria com a barra e o link, desliga a seção e baixa a v
   expect(json.notas).toEqual([
     expect.objectContaining({
       titulo: 'Diário',
-      markdown: expect.stringContaining(`(#licao:${fixture.sessoes[0].id} "Lição 1 · `),
+      markdown: expect.stringContaining(`(#licao:${fixture.sessoes[0].id} "Conteúdo 1 · `),
       edicoes: 0,
     }),
   ]);
@@ -359,8 +359,8 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   let dialog = page.getByRole('dialog');
   await dialog.locator('#notebookTitle').fill('Minhas músicas');
   await dialog.getByLabel('Tipo do Caderno').selectOption('musica');
-  await expect(dialog.getByLabel('Tipo da lição')).toHaveValue('letra');
-  await expect(dialog.getByText('as lições nascem fora do estudo')).toBeVisible();
+  await expect(dialog.getByLabel('Tipo do conteúdo')).toHaveValue('letra');
+  await expect(dialog.getByText('os conteúdos nascem fora do estudo')).toBeVisible();
   await dialog.getByLabel('Artista', { exact: true }).fill('The Beatles');
   await dialog.getByLabel('Nova etiqueta').fill('rock');
   await dialog.getByRole('button', { name: 'Acrescentar etiqueta' }).click();
@@ -388,12 +388,12 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   await page.click('#btnAppendNotebook');
   dialog = page.getByRole('dialog');
   await uploadFile(page, '#uploadedNotebook', created);
-  await expect(dialog.getByLabel('Tipo da lição')).toHaveValue('letra');
+  await expect(dialog.getByLabel('Tipo do conteúdo')).toHaveValue('letra');
   await dialog.getByRole('button', { name: '+ #rock' }).click();
   await dialog.getByLabel('Artista', { exact: true }).fill('Manu Chao');
   await dialog.getByLabel('Ano', { exact: true }).fill('1998');
   await checkAccessibility(page, 'Incrementar ao Caderno de Música');
-  await dialog.getByRole('button', { name: 'Acrescentar lição' }).click();
+  await dialog.getByRole('button', { name: 'Acrescentar conteúdo' }).click();
   await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
   const appended = await download(page, () =>
     dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click()
@@ -413,9 +413,9 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   await open(page, 'revisar');
   await uploadFile(page, '#filesInput', appended);
   const openEntry = page.locator('li.material--notebook').first();
-  await openEntry.getByText('Lições (2)').click();
+  await openEntry.getByText('Conteúdos (2)').click();
   await openEntry
-    .getByRole('button', { name: /^Editar · Lição/ })
+    .getByRole('button', { name: /^Editar · Conteúdo/ })
     .last()
     .click();
   // Fora de Idiomas, a lição abre no editor geral (Decisões 83a e 85); o Poema, que o Caderno

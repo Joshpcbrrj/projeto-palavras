@@ -67,11 +67,11 @@ function notebook() {
 
 describe('descrições das alterações', () => {
   test('os valores entram nos marcadores; marcador sem valor fica como está', () => {
-    expect(describeChange('apagarLicao', { n: 2 })).toBe('Lição 2 apagada');
+    expect(describeChange('apagarLicao', { n: 2 })).toBe('Conteúdo 2 apagado');
     expect(describeChange('moverLicao', { n: 3, total: 1 })).toBe(
-      'Lição 3 movida para a posição 1'
+      'Conteúdo 3 movido para a posição 1'
     );
-    expect(describeChange('dataRevisao', { n: 1 })).toBe('Lição 1: revisão em {data}');
+    expect(describeChange('dataRevisao', { n: 1 })).toBe('Conteúdo 1: revisão em {data}');
     expect(describeChange('modoRevisao')).toBe('Modo de revisão: {t}');
   });
 

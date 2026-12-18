@@ -48,7 +48,7 @@ function errorOf(fn) {
   return null;
 }
 
-describe('"Nova lição" de outro tipo no card', () => {
+describe('"Novo conteúdo" de outro tipo no card', () => {
   test('com "Tornar Misto": o Caderno vira Misto, a lição entra e o tipo anterior fica guardado', () => {
     const entry = appendOpenLesson(opened(), recipe, { hoje: LATER, turnMixed: true });
     expect(entry.caderno.tipo).toBe('misto');
@@ -170,7 +170,7 @@ describe('tipo anterior em outras entradas', () => {
     expect(entry.caderno.tipo).toBe('musica');
   });
 
-  test('"Editar lição" com "Tornar Misto": o tipo anterior fica guardado', () => {
+  test('"Editar conteúdo" com "Tornar Misto": o tipo anterior fica guardado', () => {
     const entry = opened();
     const mixed = turnMixed(entry.caderno);
     const edited = saveLessonEdit(

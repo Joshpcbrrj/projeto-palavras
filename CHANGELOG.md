@@ -5,6 +5,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.0] - 2026-12-18
+
+### Alterado
+
+- "Lição" passa a **"Conteúdo"** no Caderno (Prompt 3, parte 2a; Decisões 80 e 81c), na interface, no PDF e no EPUB, nos 8 idiomas: "Entry" em inglês, "Contenido", "Contenu", "Contenuto", "コンテンツ", "内容" e "Запись" em russo. Botões, avisos, a revisão ("Revisando o Conteúdo 2 do Caderno"), o calendário, o painel, o Gerenciar Caderno e as palavras repetidas ("Palavra já estudada no Conteúdo 1") mudam juntos.
+- No livro, cada conteúdo começa pela etiqueta "CONTEÚDO N", o título na linha "Título: …" e, logo abaixo, a linha "Tipo: Diário". O sumário diz "Conteúdo N · Tipo · título", e os links das notas, "(Conteúdo 3 · Yesterday)".
+- O campo do corpo no editor geral se chama **"Texto"**, e "Texto do conteúdo" no diálogo de Idiomas.
+
+### Compatibilidade
+
+- Os PDFs e EPUBs gerados antes, com "LIÇÃO N · TIPO", continuam sendo refeitos em JSON até o Prompt 33: a recuperação lê os rótulos antigos e os novos, nos 8 idiomas, com arquivos de referência em `tests/fixtures/recovery/label-*`. O JSON embutido e o marcador dos arquivos não mudam. Nas notas, um link com o título antigo ("Lição 2 · …") que ainda aponta para o mesmo conteúdo fica como está.
+
+### Documentação
+
+- Questão `prompts/decisoes/13-formato-shn.md`: o formato próprio `.shn` (ZIP com manifesto, `caderno.json`, `imagens/` e a soma SHA-256 de cada arquivo) como o arquivo chave do programa, com as imagens e o progresso (respostas do dono em 18/12/2026); o resto vai para o ciclo 05 depois do Prompt 3.
+
 ## [3.45.0] - 2026-12-18
 
 ### Adicionado

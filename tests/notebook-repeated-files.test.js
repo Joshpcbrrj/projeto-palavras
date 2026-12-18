@@ -115,13 +115,13 @@ describe('montagem única (buildNotebookContent)', () => {
       expect(lesson.pacote).not.toHaveProperty('repetidos');
     }
     expect(sixth.pacote.repetidos).toEqual([
-      { aviso: 'Word already studied in Lesson 1', origem: { id: first.id, numero: 1 } },
+      { aviso: 'Word already studied in Entry 1', origem: { id: first.id, numero: 1 } },
       null,
-      { aviso: 'Word already studied in Lesson 1', origem: { id: first.id, numero: 1 } },
+      { aviso: 'Word already studied in Entry 1', origem: { id: first.id, numero: 1 } },
     ]);
     expect(seventh.pacote.repetidos).toEqual([
       null,
-      { aviso: 'Sentence already studied in Lesson 2', origem: { id: second.id, numero: 2 } },
+      { aviso: 'Sentence already studied in Entry 2', origem: { id: second.id, numero: 2 } },
     ]);
   });
 
@@ -138,9 +138,9 @@ describe('PDF', () => {
     const { bytes, pages } = notebookPdf(notebook);
     const pdf = await openPdf(bytes);
     const sixth = await pageText(pdf, pages[5].inicio);
-    expect(sixth).toContain('Palavra já estudada na Lição 1');
-    expect(sixth.match(/Palavra já estudada na Lição 1/g)).toHaveLength(2);
-    expect(await pageText(pdf, pages[6].inicio)).toContain('Frase já estudada na Lição 2');
+    expect(sixth).toContain('Palavra já estudada no Conteúdo 1');
+    expect(sixth.match(/Palavra já estudada no Conteúdo 1/g)).toHaveLength(2);
+    expect(await pageText(pdf, pages[6].inicio)).toContain('Frase já estudada no Conteúdo 2');
     expect(await linkTargets(pdf, pages[5].inicio)).toEqual([pages[0].inicio, pages[0].inicio]);
     expect(await linkTargets(pdf, pages[6].inicio)).toEqual([pages[1].inicio]);
     // A primeira ocorrência não leva marca, nem a tradução no fim da lição 1.
@@ -153,7 +153,7 @@ describe('PDF', () => {
   test('origem depois na ordem do Caderno: o link aponta para uma página seguinte', async () => {
     const { bytes, pages } = notebookPdf(reordered);
     const pdf = await openPdf(bytes);
-    expect(await pageText(pdf, pages[0].inicio)).toContain('Palavra já estudada na Lição 2');
+    expect(await pageText(pdf, pages[0].inicio)).toContain('Palavra já estudada no Conteúdo 2');
     expect(await linkTargets(pdf, pages[0].inicio)).toEqual([pages[1].inicio, pages[1].inicio]);
     expect(pages[1].inicio).toBeGreaterThan(pages[0].inicio);
   });
@@ -184,11 +184,11 @@ describe('EPUB', () => {
     const files = epubFiles(notebook);
     const sixth = files['OEBPS/sessao-6.xhtml'];
     expect(sixth).toContain(
-      '<li class="repetida"><p class="item">ticket</p><p class="detalhe">Nota: Comprar antes.</p><p class="detalhe repetida"><a href="sessao-1.xhtml">Palavra já estudada na Lição 1</a></p></li>'
+      '<li class="repetida"><p class="item">ticket</p><p class="detalhe">Nota: Comprar antes.</p><p class="detalhe repetida"><a href="sessao-1.xhtml">Palavra já estudada no Conteúdo 1</a></p></li>'
     );
     expect(sixth).toContain('<li><p class="item">bus</p></li>');
     expect(files['OEBPS/sessao-7.xhtml']).toContain(
-      '<a href="sessao-2.xhtml">Frase já estudada na Lição 2</a>'
+      '<a href="sessao-2.xhtml">Frase já estudada no Conteúdo 2</a>'
     );
     for (const n of [1, 2, 3, 4, 5]) {
       expect(files[`OEBPS/sessao-${n}.xhtml`]).not.toContain('repetida');
@@ -201,7 +201,7 @@ describe('EPUB', () => {
     expect(files['OEBPS/sessao-1.xhtml']).toContain(
       `<a href="sessao-2.xhtml">${repeatedNotice(TYPES.WORDS, 2, 'fr-FR')}</a>`
     );
-    expect(repeatedNotice(TYPES.WORDS, 2, 'fr-FR')).toBe('Mot déjà étudié dans la Leçon 2');
+    expect(repeatedNotice(TYPES.WORDS, 2, 'fr-FR')).toBe('Mot déjà étudié dans le Contenu 2');
   });
 });
 

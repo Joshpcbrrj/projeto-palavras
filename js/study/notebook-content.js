@@ -25,6 +25,7 @@ import { repeatedNotice, repeatedWords } from './notebook-repeated.js';
 import {
   TAGS_LABEL,
   TAG_SEPARATOR,
+  TITLE_LABEL,
   TYPE_LABEL,
   lessonFieldLines,
   lessonTags,
@@ -104,12 +105,12 @@ export function coverBytes(cover) {
 }
 
 const dayCount = (n, t) => `${n} ${t(n === 1 ? 'dia' : 'dias')}`;
-const lessonCount = (n, t) => (n === 1 ? t('1 lição') : t(`${n} lições`));
+const lessonCount = (n, t) => (n === 1 ? t('1 conteúdo') : t(`${n} conteúdos`));
 
 /** Marca do dia de estudo no calendário: texto Latin-1, legível impresso e sem cor. */
 export const STUDY_MARK = 'x';
 
-/** Marca da lição desmarcada de "Estudar esta lição" (E01), no sumário e no card. */
+/** Marca da lição desmarcada de "Estudar este conteúdo" (E01), no sumário e no card. */
 export const OUT_OF_STUDY_MARK = 'Fora do estudo';
 
 /** Texto de cada marca do sumário (traduzido na montagem). */
@@ -356,7 +357,7 @@ export function buildDashboard(
         [t('Idioma'), notebookLanguageName(notebook.idioma, uiLanguage)],
         // Tipo do Caderno (E03), com a marca "Misto" calculada; a recuperação lê a linha.
         [t(TYPE_LABEL), notebookTypeLine(notebook, uiLanguage)],
-        [t('Lições'), String(notebook.sessoes.length)],
+        [t('Conteúdos'), String(notebook.sessoes.length)],
         notesLine(notebook, t),
       ].filter(Boolean),
       notas: [],
@@ -495,8 +496,12 @@ export function buildNotebookContent(
     }),
     sessoes: valid.sessoes.map((session, index) => ({
       number: index + 1,
-      // Sumário (P9c): "Lição {n}" na ordem de cada idioma, a data por extenso e as marcas.
-      label: t(`Lição ${index + 1}`),
+      // Sumário (P9c): "Conteúdo {n}" na ordem de cada idioma, a data por extenso e as marcas.
+      label: t(`Conteúdo ${index + 1}`),
+      // Início do conteúdo no livro (Decisões 80a e 81c): a etiqueta "CONTEÚDO N" (o PDF e o
+      // EPUB passam para maiúsculas) e as linhas "Título: …" e "Tipo: …", que a recuperação lê.
+      titleLine: `${t(TITLE_LABEL)}: ${session.titulo}`,
+      typeLine: `${t(TYPE_LABEL)}: ${lessonTypeName(lessonType(session), uiLanguage)}`,
       revisarEm: t('Revisar em {data}').replace(
         '{data}',
         formatLongDate(session.dataRevisao, uiLanguage)

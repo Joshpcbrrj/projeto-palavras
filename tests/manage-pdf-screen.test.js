@@ -327,7 +327,7 @@ describe('visualizador', () => {
 
     // "Ver no PDF" leva à primeira página da lição.
     action('goto', notebook.sessoes[1].id).click();
-    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Lição 2 · página 1'));
+    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Conteúdo 2 · página 1'));
     expect($$('[data-item]').map((box) => box.closest('label').textContent.trim())).toEqual([
       'Hi there.',
       'Bye now.',
@@ -338,7 +338,7 @@ describe('visualizador', () => {
     mount();
     const notebook = await openNotebook();
     action('goto', notebook.sessoes[2].id).click();
-    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Lição 3 · página 1'));
+    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Conteúdo 3 · página 1'));
     expect($('[data-item]')).toBeNull();
     expect(text('.manage-items')).toContain('First line.');
     expect(text('#managePagePanel')).toContain(MANAGE_MESSAGES.nivelTexto);
@@ -375,7 +375,7 @@ describe('visualizador', () => {
     expect($('#manageNav [inert]')).not.toBeNull();
 
     action('down', notebook.sessoes[0].id).click();
-    expect(changes()).toEqual(['Lição 1 movida para a posição 2']);
+    expect(changes()).toEqual(['Conteúdo 1 movido para a posição 2']);
     // Sem prévia, "Ver no PDF" avisa.
     action('goto', notebook.sessoes[0].id).click();
     expect(mocks.toast.aviso).toHaveBeenCalledWith(T.desatualizada);
@@ -481,7 +481,7 @@ describe('ações', () => {
     mount({ previewDelay: 60_000 });
     const notebook = await openNotebook();
     action('goto', notebook.sessoes[0].id).click();
-    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Lição 1 · página 1'));
+    await vi.waitFor(() => expect(text('[data-page-info]')).toBe('Conteúdo 1 · página 1'));
     const onPage = $$('[data-item]').map((box) => box.closest('label').textContent.trim());
     expect(onPage.length).toBeGreaterThan(5);
     expect(onPage.length).toBeLessThan(WORDS.length);
@@ -497,7 +497,7 @@ describe('ações', () => {
     expect(changes()).toEqual([]);
 
     click('[data-action="remove-page"]');
-    await vi.waitFor(() => expect(changes()).toEqual(['Lição 1: página 1 apagada']));
+    await vi.waitFor(() => expect(changes()).toEqual(['Conteúdo 1: página 1 apagada']));
     const current = screen.session.history.current;
     expect(current.sessoes[0].conteudo.itens).toEqual(WORDS.slice(onPage.length));
     expect($('[data-stale-preview]')).not.toBeNull();
@@ -526,7 +526,7 @@ describe('ações', () => {
 
     change($$('[data-item]')[1], true);
     $('[data-level="fraca"]').click();
-    expect(changes()).toEqual(['Lição 2: 1 item marcado como "Revisar"']);
+    expect(changes()).toEqual(['Conteúdo 2: 1 item marcado como "Revisar"']);
     const progress = () => screen.session.history.current.sessoes[1].conteudo.progresso;
     expect(progress()[1].nivel).toBe('fraca');
 
@@ -534,7 +534,7 @@ describe('ações', () => {
     click('[data-action="select-all"]');
     expect($$('[data-item]').every((box) => box.checked)).toBe(true);
     $('[data-level="forte"]').click();
-    expect(changes().at(-1)).toBe('Lição 2: 2 itens marcados como "Entendi"');
+    expect(changes().at(-1)).toBe('Conteúdo 2: 2 itens marcados como "Entendi"');
     expect(progress().map((p) => p.nivel)).toEqual(['forte', 'forte']);
 
     await screen.updatePreview();
@@ -562,8 +562,8 @@ describe('ações', () => {
     action('up', c).click();
     expect(screen.session.history.current.sessoes.map((l) => l.id)).toEqual([b, c, a]);
     expect(changes()).toEqual([
-      'Lição 1 movida para a posição 2',
-      'Lição 3 movida para a posição 2',
+      'Conteúdo 1 movido para a posição 2',
+      'Conteúdo 3 movido para a posição 2',
     ]);
   });
 
@@ -574,13 +574,13 @@ describe('ações', () => {
     action('remove-lesson', notebook.sessoes[0].id).click();
     await vi.waitFor(() => expect(mocks.confirmDialog).toHaveBeenCalledOnce());
     expect(mocks.confirmDialog.mock.calls[0][0]).toMatchObject({
-      titulo: 'Apagar a Lição 1?',
+      titulo: 'Apagar o Conteúdo 1?',
       perigo: true,
     });
     expect(changes()).toEqual([]);
 
     action('remove-lesson', notebook.sessoes[0].id).click();
-    await vi.waitFor(() => expect(changes()).toEqual(['Lição 1 apagada']));
+    await vi.waitFor(() => expect(changes()).toEqual(['Conteúdo 1 apagado']));
     action('remove-lesson', notebook.sessoes[1].id).click();
     await vi.waitFor(() => expect(changes()).toHaveLength(2));
     action('remove-lesson', notebook.sessoes[2].id).click();
@@ -596,7 +596,7 @@ describe('ações', () => {
     const field = () => $(`[data-review-date="${notebook.sessoes[1].id}"]`);
     expect(field().value).toBe(notebook.sessoes[1].dataRevisao);
     change(field(), '2027-01-20');
-    expect(changes()).toEqual(['Lição 2: revisão em 2027-01-20']);
+    expect(changes()).toEqual(['Conteúdo 2: revisão em 2027-01-20']);
     expect(mocks.toast.aviso).not.toHaveBeenCalled();
     change(field(), '2026-11-01');
     expect(mocks.toast.aviso).toHaveBeenCalledWith(PAST_DATE_NOTICE);
@@ -605,7 +605,7 @@ describe('ações', () => {
     expect(changes()).toHaveLength(2);
   });
 
-  test('"Estudar esta lição" e o modo de revisão do Caderno', async () => {
+  test('"Estudar este conteúdo" e o modo de revisão do Caderno', async () => {
     mount({ previewDelay: 60_000 });
     const notebook = await openNotebook();
     const study = () => $(`[data-study="${notebook.sessoes[0].id}"]`);
@@ -626,8 +626,8 @@ describe('ações', () => {
     change($('#manageReviewMode'), 'nenhum');
     change($('#manageReviewMode'), 'escada');
     expect(changes()).toEqual([
-      'Lição 1 fora do estudo',
-      'Lição 1 de volta ao estudo',
+      'Conteúdo 1 fora do estudo',
+      'Conteúdo 1 de volta ao estudo',
       'Modo de revisão: A cada 7 dias',
       'Modo de revisão: A cada 12 dias',
       'Modo de revisão: Sem revisão',

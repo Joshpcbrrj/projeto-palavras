@@ -1,5 +1,5 @@
 /**
- * Fila, marcas, status e avisos com o modo de revisão e "Estudar esta lição" (E01): só as
+ * Fila, marcas, status e avisos com o modo de revisão e "Estudar este conteúdo" (E01): só as
  * lições que entram na revisão contam, e o Caderno de recordação não cobra revisão.
  */
 import { describe, expect, test } from 'vitest';
@@ -55,7 +55,7 @@ describe('Caderno sem os campos: igual a antes', () => {
     ]);
     expect(notebookStatus(c, hoje)).toBe(NOTEBOOK_STATUS.estudouComAtrasadas);
     expect(todayReviewsMessage(c, hoje)).toBe(
-      'Hoje você precisa revisar 2 lições, 1 delas atrasada'
+      'Hoje você precisa revisar 2 conteúdos, 1 deles atrasado'
     );
   });
 });
@@ -85,9 +85,9 @@ describe('lição desmarcada (estudar: false)', () => {
   test('status, aviso e mensagem contam só as lições marcadas', () => {
     expect(notebookStatus(c, hoje)).toBe(NOTEBOOK_STATUS.estudouComHoje);
     expect(pendingReviewsNotice(c, STUDY_EVENTS.licaoNova, hoje)).toBe(
-      'Lição nova adicionada, mas falta revisar 1 lição'
+      'Conteúdo novo adicionado, mas falta revisar 1 conteúdo'
     );
-    expect(todayReviewsMessage(c, hoje)).toBe('Hoje você precisa revisar 1 lição');
+    expect(todayReviewsMessage(c, hoje)).toBe('Hoje você precisa revisar 1 conteúdo');
   });
 
   test('card: a revisão mais próxima ignora as lições fora do estudo', () => {

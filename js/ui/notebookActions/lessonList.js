@@ -69,7 +69,7 @@ export function lessonListHtml(
   const repeated = repeatedWords(notebook);
   return html`<ol class="notebook-lessons" data-lesson-list data-i18n-ignore>
     ${notebookLessons(notebook, language).map((lesson) => {
-      const label = translate(`Lição ${lesson.number}`, language);
+      const label = translate(`Conteúdo ${lesson.number}`, language);
       return html`<li data-lesson="${lesson.id}" tabindex="-1">
         <strong>${label}</strong> ·
         <span class="notebook-lessons__type" data-lesson-type>${lessonTypeName(lesson.tipo, language)}</span>

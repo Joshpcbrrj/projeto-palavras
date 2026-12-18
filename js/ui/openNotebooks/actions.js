@@ -1,7 +1,7 @@
 /**
  * Ações do card "Cadernos abertos" que mudam os Cadernos da visita: a versão para download, o
  * download pelo painel e o "Baixar separados", "Refazer o JSON", as notas, o "Editar Caderno",
- * a "Nova lição" e o "Editar lição" (fora de Idiomas, os dois levam ao editor geral, parte 1c do
+ * a "Novo conteúdo" e o "Editar conteúdo" (fora de Idiomas, os dois levam ao editor geral, parte 1c do
  * Prompt 3). Cada função recebe `visit` como primeiro parâmetro (Prompt
  * 2, Q2): o objeto de `openNotebooks.js` que lê e troca o estado da visita (`visit.state` e
  * `visit.moments`).
@@ -179,7 +179,7 @@ export function openNotes(visit, index, onChange) {
  * "Editar Caderno" (E12, no lugar do "Renomear" da E10): título, criador e tipo, com a versão
  * nova no próximo download (que sai como `caderno_<título>` depois de trocar o título) e, depois
  * do "Tornar Misto", o "Desfazer". O foco volta para o botão redesenhado. "Editar um conteúdo"
- * (Prompt 3, Decisão 83) salva o que mudou, pede o conteúdo e abre o "Editar lição" dele.
+ * (Prompt 3, Decisão 83) salva o que mudou, pede o conteúdo e abre o "Editar conteúdo" dele.
  */
 export async function editOpenNotebook(visit, index, onChange) {
   const entry = visit.state.notebooks[index];
@@ -231,7 +231,7 @@ export async function editOpenNotebook(visit, index, onChange) {
 }
 
 /**
- * "Nova lição" (E11; parte 1c do Prompt 3, D3): primeiro o tipo. Os tipos do editor geral abrem o
+ * "Novo conteúdo" (E11; parte 1c do Prompt 3, D3): primeiro o tipo. Os tipos do editor geral abrem o
  * editor, com este Caderno já escolhido em "Adicionar ao caderno" (`destino`); os de Idiomas, o
  * diálogo de sempre, em que a lição entra no fim do Caderno da lista, com o dia de estudo e a
  * versão nova no próximo download. Num Caderno sem tipo do editor aceito (o de Idiomas), o
@@ -277,7 +277,7 @@ export async function newOpenLesson(
 }
 
 /**
- * "Editar lição" (Prompt 13, P5d e P5e): a lição editada vira uma versão nova; o Caderno da
+ * "Editar conteúdo" (Prompt 13, P5d e P5e): a lição editada vira uma versão nova; o Caderno da
  * lista passa a ser ela, para as próximas edições partirem dela. O arquivo enviado não muda.
  * Fora de Idiomas (Decisão 83a), a lição abre no editor geral (`edicao`), que salva no Caderno
  * e volta ao card.

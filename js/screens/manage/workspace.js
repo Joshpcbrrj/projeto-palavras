@@ -143,7 +143,7 @@ export function lessonsHtml(screen) {
       const n = { n: lesson.number };
       return html`<li class="manage-lesson" data-lesson="${lesson.id}">
         <p class="manage-lesson__title">
-          <strong>${fill('Lição {n}', n)}</strong> ·
+          <strong>${fill('Conteúdo {n}', n)}</strong> ·
           <span data-i18n-ignore>${lesson.titulo}</span>
           ${
             lesson.foraDoEstudo

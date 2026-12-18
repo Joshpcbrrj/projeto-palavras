@@ -255,7 +255,7 @@ describe('lista exata das perdas', () => {
     const { losses } = await fromPdf(notebookPdf(), { idioma: 'en-US' });
     expect(losses[0]).toBe(translate(ALWAYS_LOST[0], 'en-US'));
     expect(losses.at(-1)).toBe(translate(LOSSES.markedParagraphs, 'en-US').replace('{n}', '3'));
-    expect(losses.at(-1)).toMatch(/^Lesson 3:/);
+    expect(losses.at(-1)).toMatch(/^Entry 3:/);
   });
 
   test('dias de estudo anteriores ao calendário entram na lista', () => {
