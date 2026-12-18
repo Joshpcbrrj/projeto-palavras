@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.2] - 2026-12-18
+
+### Correções
+
+- **Adicionar ao caderno** mantém o destino por ID e preserva a posição e o rascunho ao reabrir arquivos. Se o destino ou a posição desaparecer, o diálogo pede nova escolha (Estabilização 02, F04 e F05).
+
 ## [3.46.1] - 2026-12-18
 
 ### Correções

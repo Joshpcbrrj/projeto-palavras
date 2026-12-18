@@ -84,7 +84,7 @@ test('Conteúdo livre num Caderno aberto: "Onde entra" e "Tornar Misto"', async 
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   const card = page.locator('li.material--notebook').filter({ hasText: 'Manual' });
   await expect(card).toContainText('1 conteúdo');
-  await saveNotebook(page, card);
+  const manual = await saveNotebook(page, card);
 
   await page.goto('./#/');
   await page.locator('[data-content-card="livre"]').click();
@@ -93,6 +93,14 @@ test('Conteúdo livre num Caderno aberto: "Onde entra" e "Tornar Misto"', async 
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Manual' })).toBeChecked();
   await dialog.getByLabel('Onde entra').selectOption({ label: 'No início do Caderno' });
+  const previous = await dialog.locator('.content-add__choices').elementHandle();
+  await dialog.locator('[data-notebook-file]').setInputFiles({
+    name: 'manual.json',
+    mimeType: 'application/json',
+    buffer: manual.bytes,
+  });
+  await previous.waitForElementState('hidden');
+  await expect(dialog.getByLabel('Onde entra')).toHaveValue('0');
   await checkAccessibility(page, 'Adicionar ao caderno (Caderno aberto)');
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   // A Documentação não aceita o Conteúdo livre (D4): "Tornar Misto".

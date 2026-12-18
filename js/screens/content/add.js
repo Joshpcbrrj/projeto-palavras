@@ -56,7 +56,7 @@ export const ADD_CONTENT_TEXTS = Object.freeze({
 });
 
 /** Valor da escolha "Criar caderno novo". */
-const NEW_NOTEBOOK = 'novo';
+const NEW_NOTEBOOK = Symbol('novo');
 
 const uiLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
 
@@ -73,7 +73,7 @@ function choicesHtml(entries, chosen) {
                 type="radio"
                 name="contentNotebook"
                 value="${i}"
-                ${String(i) === chosen ? html`checked` : ''}
+                ${entry.id === chosen ? html`checked` : ''}
               />
               <span data-i18n-ignore>${entry.caderno.titulo}</span>
             </label>`
@@ -84,7 +84,7 @@ function choicesHtml(entries, chosen) {
       <input
         type="radio"
         name="contentNotebook"
-        value="${NEW_NOTEBOOK}"
+        value="novo"
         ${chosen === NEW_NOTEBOOK ? html`checked` : ''}
       />
       <span>${t.criarNovo}</span>
@@ -149,11 +149,12 @@ function bodyHtml() {
 }
 
 /** Lê os arquivos de Caderno escolhidos e os abre na visita (como na tela Revisar). */
-async function openNotebookFiles(files) {
+async function openNotebookFiles(files, dialog) {
   let openedFull = false;
   let openedBroken = false;
   for (const file of files) {
     const materials = await (isEpubFile(file) ? readEpubFile(file) : readFile(file));
+    if (!dialog.isConnected) return;
     for (const material of materials) {
       if (material.formato !== NOTEBOOK_FORMAT) throw new Error(ADD_CONTENT_TEXTS.naoCaderno);
       openedFull ||= material.arquivo === NOTEBOOK_FILES.FULL;
@@ -203,19 +204,33 @@ async function createNotebook(dialog, content, today) {
  * Acrescenta o conteúdo ao Caderno aberto escolhido, na posição escolhida.
  * @returns {Promise<boolean>} acrescentado
  */
-async function addToOpen(dialog, content, index, today) {
-  const entry = openNotebookEntries()[index];
+async function addToOpen(dialog, content, id, today, refresh) {
+  const entry = openNotebookEntries().find((item) => item.id === id);
+  if (!entry) {
+    refresh();
+    return false;
+  }
   const type = notebookType(entry.caderno);
   const answer = needsMixed(entry.caderno, content.tipo)
     ? await askTurnMixed(type, content.tipo)
     : NO_CHANGE;
   if (!answer) return false;
+  const index = openNotebookEntries().findIndex((item) => item.id === id);
+  const current = openNotebookEntries()[index];
+  const position = dialog.querySelector('[data-content-position]').value;
+  if (
+    current !== entry ||
+    !positionOptions(current.caderno).some((option) => option.value === position)
+  ) {
+    refresh();
+    return false;
+  }
   addContentToNotebook(
     index,
     { ...contentLessonInput(content), idioma: content.idioma },
     {
       turnMixed: answer.turnMixed,
-      posicao: dialog.querySelector('[data-content-position]').value,
+      posicao: position,
       hoje: today,
     }
   );
@@ -238,52 +253,86 @@ export function openAddContent(content, { hoje: today = () => new Date(), destin
     body: bodyHtml(),
     focus: 'input[name="contentNotebook"]',
     bind(dialog, close) {
-      const target = openNotebookEntries().findIndex((entry) => entry.id === destino);
-      let chosen = openNotebookEntries().length ? String(Math.max(target, 0)) : NEW_NOTEBOOK;
-      const drawTarget = () => {
-        const target = dialog.querySelector('[data-content-target]');
+      const target = dialog.querySelector('[data-content-target]');
+      const choices = dialog.querySelector('[data-content-choices]');
+      const status = dialog.querySelector('[data-add-status]');
+      const confirm = dialog.querySelector('[data-confirm-add]');
+      let entries = [...openNotebookEntries()];
+      let chosen = destino ?? entries[0]?.id ?? NEW_NOTEBOOK;
+      const draft = document.createElement('div');
+      const drawTarget = (position = END_POSITION) => {
+        status.textContent = '';
         if (chosen === NEW_NOTEBOOK) {
-          render(target, newNotebookHtml(content.tipo));
-          bindNotebookOptions(dialog, () => {});
-        } else {
-          render(target, positionHtml(openNotebookEntries()[Number(chosen)].caderno));
+          target.replaceChildren(draft);
+          if (!draft.hasChildNodes()) {
+            render(draft, newNotebookHtml(content.tipo));
+            bindNotebookOptions(dialog, () => {});
+          }
+          return;
+        }
+        const entry = entries.find((item) => item.id === chosen);
+        if (!entry) {
+          chosen = null;
+          target.replaceChildren();
+          status.textContent = translate('Escolha o Caderno', uiLanguage());
+          choices.querySelector('input').focus();
+          return;
+        }
+        render(target, positionHtml(entry.caderno));
+        const select = target.querySelector('select');
+        select.value = position;
+        if (!select.value) {
+          status.textContent = translate('Esta posição não existe no Caderno.', uiLanguage());
+          select.focus();
         }
       };
-      const draw = () => {
-        render(
-          dialog.querySelector('[data-content-choices]'),
-          choicesHtml(openNotebookEntries(), chosen)
-        );
-        drawTarget();
+      const draw = (position) => {
+        entries = [...openNotebookEntries()];
+        render(choices, choicesHtml(entries, chosen));
+        drawTarget(position);
       };
-      dialog.querySelector('[data-content-choices]').addEventListener('change', (e) => {
-        chosen = e.target.value;
+      const refresh = () => draw(target.querySelector('[data-content-position]')?.value);
+      choices.addEventListener('change', (e) => {
+        chosen = e.target.value === 'novo' ? NEW_NOTEBOOK : entries[Number(e.target.value)].id;
         drawTarget();
       });
+      const openButton = dialog.querySelector('[data-open-notebook]');
       const fileInput = dialog.querySelector('[data-notebook-file]');
-      dialog
-        .querySelector('[data-open-notebook]')
-        .addEventListener('click', () => fileInput.click());
+      openButton.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', async () => {
         const files = Array.from(fileInput.files);
         fileInput.value = '';
         if (!files.length) return;
-        const before = openNotebookEntries().length;
+        const before = new Set(entries.map((item) => item.id));
+        const initialChoice = chosen;
+        openButton.disabled = confirm.disabled = true;
         try {
-          await openNotebookFiles(files);
+          await openNotebookFiles(files, dialog);
+          if (!dialog.isConnected) return;
         } catch (error) {
           showError(dialog, error);
           return;
+        } finally {
+          openButton.disabled = confirm.disabled = false;
         }
-        if (openNotebookEntries().length > before) chosen = String(before);
-        draw();
+        const added = openNotebookEntries().find((item) => !before.has(item.id));
+        if (
+          added &&
+          chosen === initialChoice &&
+          (chosen === NEW_NOTEBOOK || openNotebookEntries().some((item) => item.id === chosen))
+        ) {
+          chosen = added.id;
+          draw();
+        } else {
+          refresh();
+        }
       });
-      dialog.querySelector('[data-confirm-add]').addEventListener('click', async () => {
+      confirm.addEventListener('click', async () => {
         try {
           done =
             chosen === NEW_NOTEBOOK
               ? await createNotebook(dialog, content, today())
-              : await addToOpen(dialog, content, Number(chosen), today());
+              : await addToOpen(dialog, content, chosen, today(), refresh);
         } catch (error) {
           showError(dialog, error);
           return;

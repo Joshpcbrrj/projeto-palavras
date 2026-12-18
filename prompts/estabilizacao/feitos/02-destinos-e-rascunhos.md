@@ -1,6 +1,6 @@
 # Estabilização 02 — Destino e rascunhos ao adicionar ao Caderno
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 01 mesclada e conferida. Consultar [Decisão 87](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (F04–F05 · P0/P1).
 
