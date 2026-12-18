@@ -1,0 +1,135 @@
+{
+  "app": "aprendendo-palavras",
+  "formato": "caderno",
+  "versao": 1,
+  "versaoConteudo": 4,
+  "id": "9f633b8e-704f-4f84-a45d-730cc929a11b",
+  "titulo": "Caderno de tudo",
+  "idioma": "pt",
+  "tipo": "misto",
+  "dataCriacao": "2026-12-01",
+  "dataAtualizacao": "2026-12-04",
+  "ultimaRevisao": null,
+  "diasEstudo": ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"],
+  "notas": [
+    {
+      "id": "n1",
+      "titulo": "Para lembrar",
+      "markdown": "Ver [a letra](#licao:5e24452e-880a-438a-86d1-78826666407f \"Lição 2 · Help\") e [o começo](#licao:82508e09-abb5-4924-9ade-9a155d2f09ee \"Lição 1 · Bichos\").",
+      "dataCriacao": "2026-12-04",
+      "dataEdicao": "2026-12-04",
+      "edicoes": 0
+    }
+  ],
+  "sessoes": [
+    {
+      "id": "82508e09-abb5-4924-9ade-9a155d2f09ee",
+      "modo": "palavras",
+      "titulo": "Bichos",
+      "dataCriacao": "2026-12-01",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-02",
+      "etapaRevisao": 0,
+      "tipo": "palavras",
+      "estudar": false,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "53dbba8a-7d09-4ac5-8b7f-7788a8753a8f",
+        "tipo": "palavras",
+        "titulo": "Bichos",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-18T11:31:51.270Z",
+        "revisao": null,
+        "itens": ["cat", "dog"]
+      }
+    },
+    {
+      "id": "5e24452e-880a-438a-86d1-78826666407f",
+      "modo": "texto",
+      "titulo": "Help",
+      "dataCriacao": "2026-12-02",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-03",
+      "etapaRevisao": 0,
+      "tipo": "letra",
+      "estudar": false,
+      "etiquetas": ["rock", "anos 60"],
+      "campos": {
+        "artista": "The Beatles",
+        "ano": 1965
+      },
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "14025c20-98de-4d23-883e-435c48182edd",
+        "tipo": "texto",
+        "titulo": "Help",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-18T11:31:51.276Z",
+        "revisao": null,
+        "texto": "Help me if you can."
+      }
+    },
+    {
+      "id": "43d10787-c47b-46b4-ad45-e810057df447",
+      "modo": "texto",
+      "titulo": "Na serra",
+      "dataCriacao": "2026-12-03",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-04",
+      "etapaRevisao": 0,
+      "tipo": "diario",
+      "estudar": false,
+      "etiquetas": ["viagem"],
+      "campos": {
+        "data": "2026-12-02"
+      },
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "998bc514-d3d3-4782-ab54-53f311d9eb4c",
+        "tipo": "texto",
+        "titulo": "Na serra",
+        "idioma": "pt-BR",
+        "idiomaOrigem": "pt-BR",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-18T11:31:51.277Z",
+        "revisao": null,
+        "texto": "Dia de chuva."
+      }
+    },
+    {
+      "id": "48b501dc-b850-427c-9b49-5e177f22a8f0",
+      "modo": "texto",
+      "titulo": "Ideias",
+      "dataCriacao": "2026-12-04",
+      "horaCriacao": "00:00",
+      "dataRevisao": "2026-12-05",
+      "etapaRevisao": 0,
+      "tipo": "livre",
+      "estudar": false,
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "643c93ac-bf48-470e-b680-1c7b425040fb",
+        "tipo": "texto",
+        "titulo": "Ideias",
+        "idioma": "pt-BR",
+        "idiomaOrigem": "pt-BR",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-18T11:31:51.277Z",
+        "revisao": null,
+        "texto": "Uma linha só."
+      }
+    }
+  ]
+}

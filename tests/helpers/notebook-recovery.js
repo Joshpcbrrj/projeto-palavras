@@ -103,6 +103,59 @@ export function fullNotebook({ idioma: language = 'en-US', material } = {}) {
   return c;
 }
 
+/**
+ * Caderno Misto dos arquivos de referência da troca de "Lição" por "Conteúdo" (Prompt 3, 2a):
+ * Palavras, uma Letra com campos e etiquetas, um Diário com a data, um Conteúdo livre e uma
+ * nota com links internos (o rótulo "Lição N · título" vai no link). Os arquivos em
+ * `tests/fixtures/recovery/label-*` foram gerados deste Caderno antes da troca, e o teste
+ * confere que eles e os gerados depois voltam iguais.
+ */
+export function labelNotebook() {
+  let c = createNotebook(
+    { titulo: 'Caderno de tudo', idioma: 'pt-BR', tipo: 'misto' },
+    {
+      tipo: TYPES.WORDS,
+      conteudo: { tipo: TYPES.WORDS, idioma: 'en-US', titulo: 'Bichos', itens: ['cat', 'dog'] },
+    },
+    { hoje: new Date(2026, 11, 1) }
+  );
+  const lessons = [
+    {
+      tipo: 'letra',
+      campos: { artista: 'The Beatles', ano: 1965 },
+      etiquetas: ['rock', 'anos 60'],
+      conteudo: { tipo: TYPES.TEXT, idioma: 'en-US', titulo: 'Help', texto: 'Help me if you can.' },
+    },
+    {
+      tipo: 'diario',
+      campos: { data: '2026-12-02' },
+      etiquetas: ['viagem'],
+      conteudo: { tipo: TYPES.TEXT, idioma: 'pt-BR', titulo: 'Na serra', texto: 'Dia de chuva.' },
+    },
+    {
+      tipo: 'livre',
+      conteudo: { tipo: TYPES.TEXT, idioma: 'pt-BR', titulo: 'Ideias', texto: 'Uma linha só.' },
+    },
+  ];
+  lessons.forEach((lesson, i) => {
+    c = appendLesson(c, lesson, { hoje: new Date(2026, 11, 2 + i) });
+  });
+  const [first, second] = c.sessoes;
+  return {
+    ...c,
+    notas: [
+      {
+        id: 'n1',
+        titulo: 'Para lembrar',
+        markdown: `Ver [a letra](#licao:${second.id} "Lição 2 · ${second.titulo}") e [o começo](#licao:${first.id} "Lição 1 · ${first.titulo}").`,
+        dataCriacao: '2026-12-04',
+        dataEdicao: '2026-12-04',
+        edicoes: 0,
+      },
+    ],
+  };
+}
+
 const LESSON_FIELDS = ['titulo', 'modo', 'dataCriacao', 'dataRevisao', 'etapaRevisao'];
 const CONTENT_FIELDS = [
   'itens',
