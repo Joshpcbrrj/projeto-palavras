@@ -71,6 +71,8 @@ describe('catálogo', () => {
       'frases',
       'anotacoes',
       'culinaria',
+      'documentacao',
+      'diario',
       'misto',
     ]);
     expect(Object.values(LESSON_TYPES)).toEqual([
@@ -83,6 +85,9 @@ describe('catálogo', () => {
       'trecho',
       'receita',
       'anotacao',
+      'documentacao',
+      'diario',
+      'livre',
     ]);
     expect(RESERVED_NOTEBOOK_TYPES).toEqual(['discografia']);
     expect(RESERVED_LESSON_TYPES).toEqual(['cifra']);
@@ -104,6 +109,9 @@ describe('catálogo', () => {
       trecho: TYPES.TEXT,
       receita: TYPES.TEXT,
       anotacao: TYPES.TEXT,
+      documentacao: TYPES.TEXT,
+      diario: TYPES.TEXT,
+      livre: TYPES.TEXT,
     });
   });
 
@@ -121,12 +129,16 @@ describe('catálogo', () => {
       trecho: ['autor', 'livro', 'ano', 'capitulo', 'paginas'],
       receita: ['cozinha', 'rendimento', 'tempo', 'autor', 'obra'],
       anotacao: [],
+      documentacao: [],
+      diario: ['data'],
+      livre: [],
     });
     const used = new Set(Object.values(fields).flat());
     expect(new Set(Object.keys(LESSON_FIELDS))).toEqual(used);
     expect(LESSON_FIELDS.ano.formato).toBe(FIELD_FORMATS.YEAR);
+    expect(LESSON_FIELDS.data.formato).toBe(FIELD_FORMATS.DATE);
     for (const [key, field] of Object.entries(LESSON_FIELDS)) {
-      if (key !== 'ano') expect(field.formato, key).toBe(FIELD_FORMATS.TEXT);
+      if (key !== 'ano' && key !== 'data') expect(field.formato, key).toBe(FIELD_FORMATS.TEXT);
     }
   });
 
@@ -147,6 +159,8 @@ describe('catálogo', () => {
       frases: [['frases'], false],
       anotacoes: [['anotacao'], false],
       culinaria: [['receita'], false],
+      documentacao: [['documentacao'], false],
+      diario: [['diario'], false],
       misto: [all, false],
     });
   });
@@ -213,6 +227,9 @@ describe('tipo efetivo, com os padrões', () => {
       'trecho',
       'receita',
       'anotacao',
+      'documentacao',
+      'diario',
+      'livre',
     ]);
     expect(typeFitsMode('letra', 'texto')).toBe(true);
     expect(typeFitsMode('letra', 'frases')).toBe(false);
@@ -248,6 +265,8 @@ describe('o que cada tipo de Caderno aceita (E11, Decisão 71, regra B)', () => 
     frases: ['frases', 'anotacao', 'palavras', 'texto'],
     anotacoes: ['anotacao', ...study],
     culinaria: ['receita', 'anotacao', ...study],
+    documentacao: ['documentacao', 'anotacao', ...study],
+    diario: ['diario', 'anotacao', ...study],
     misto: Object.values(LESSON_TYPES),
   };
 

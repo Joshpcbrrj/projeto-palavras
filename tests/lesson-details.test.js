@@ -64,6 +64,9 @@ describe('tipos de lição oferecidos', () => {
       'trecho',
       'receita',
       'anotacao',
+      'documentacao',
+      'diario',
+      'livre',
     ]);
   });
 

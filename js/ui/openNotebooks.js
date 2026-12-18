@@ -25,6 +25,7 @@ import {
   registerOpenNotebook,
 } from '../study/open-notebooks.js';
 import { NOTEBOOK_ACTIONS } from '../study/home-actions.js';
+import { addContentToOpen } from '../study/content-editor.js';
 import { goToLesson } from './notebookActions.js';
 import { toast } from './toast.js';
 import { FULL_OPENED_NOTICE, cardHtml, updateCardLanguage } from './openNotebooks/card.js';
@@ -162,8 +163,8 @@ export function notebooksCardHtml() {
 }
 
 /**
- * Faz uma ação do card num Caderno aberto, chamada pela tela inicial e pela tela Revisar
- * depois de abrir o arquivo vindo dela (E13 2/2).
+ * Faz uma ação do card num Caderno aberto ("Editar Caderno" ou "Editar lição"), chamada pela
+ * tela inicial e pela tela Revisar depois de abrir o arquivo vindo dela (E13 2/2).
  * @param {string} action `NOTEBOOK_ACTIONS`
  * @param {number} index o Caderno no card
  * @param {{lessonId?: string, onChange?: () => void}} [options] a lição do "Editar lição" e o
@@ -172,8 +173,21 @@ export function notebooksCardHtml() {
  */
 export function runNotebookAction(action, index, { lessonId, onChange = () => {} } = {}) {
   if (action === NOTEBOOK_ACTIONS.EDIT) return editOpenNotebook(visit, index, onChange);
-  if (action === NOTEBOOK_ACTIONS.NEW_LESSON) return newOpenLesson(visit, index, onChange);
   return editOpenLesson(visit, index, lessonId, onChange);
+}
+
+/**
+ * "Adicionar ao caderno" do editor geral (Prompt 3): o conteúdo entra no Caderno aberto, na
+ * posição escolhida, com a versão nova no próximo download (`addContentToOpen`).
+ * @param {number} index o Caderno no card
+ * @param {object} lesson a lição do editor (`contentLessonInput`, com o idioma)
+ * @param {{turnMixed?: boolean, posicao?: string}} [options]
+ * @throws {import('../study/notebook.js').NotebookError} tipo recusado, limite, idioma
+ */
+export function addContentToNotebook(index, lesson, options = {}) {
+  const updated = addContentToOpen(state.notebooks[index], lesson, options);
+  state = { ...state, notebooks: state.notebooks.map((c, i) => (i === index ? updated : c)) };
+  return updated;
 }
 
 /**

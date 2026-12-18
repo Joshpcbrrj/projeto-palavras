@@ -14,6 +14,8 @@ import { ManagePdfScreen } from './screens/ManagePdfScreen.js';
 import { ManageEpubScreen } from './screens/ManageEpubScreen.js';
 import { LanguagesScreen } from './screens/LanguagesScreen.js';
 import { SupportScreen } from './screens/SupportScreen.js';
+import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
+import { contentRoute, editorTypes } from './study/content-editor.js';
 import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
 import { clearLegacyStorage } from './services/storage.js';
@@ -45,6 +47,10 @@ function start() {
       [ROUTES.MANAGE_EPUB]: (p) => new ManageEpubScreen(p),
       [ROUTES.LANGUAGES]: () => new LanguagesScreen(),
       [ROUTES.SUPPORT]: () => new SupportScreen(),
+      // Uma rota por tipo do editor geral (D15), gerada do catálogo.
+      ...Object.fromEntries(
+        editorTypes().map((type) => [contentRoute(type), (p) => new ContentEditorScreen(type, p)])
+      ),
     },
     onNavigate: (route) => {
       currentRoute = route;
@@ -71,6 +77,7 @@ function start() {
 }
 
 function routeTitle(route) {
+  if (route.startsWith(`${ROUTES.CONTENT}/`)) return 'Novo conteúdo';
   return {
     [ROUTES.WORDS]: 'Estudar palavras',
     [ROUTES.SENTENCES]: 'Estudar frases',

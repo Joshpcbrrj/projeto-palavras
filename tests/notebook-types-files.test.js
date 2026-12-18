@@ -469,4 +469,17 @@ describe('leitura das linhas', () => {
     const many = Array.from({ length: 25 }, (_, i) => `t${i}`).join(' · ');
     expect(readLessonExtra(`Etiquetas: ${many}`, 'palavras', r).etiquetas).toHaveLength(20);
   });
+
+  test('readLessonExtra: a data do Diário em AAAA-MM-DD (D5); outra forma ou data falsa é perda', () => {
+    expect(readLessonExtra('Data: 2026-12-17', 'diario', r)).toEqual({
+      campo: 'data',
+      valor: '2026-12-17',
+    });
+    for (const value of ['17/12/2026', '2026-02-30', '2026-13-01', '']) {
+      expect(readLessonExtra(`Data: ${value}`, 'diario', r), value).toEqual({
+        campo: 'data',
+        valor: null,
+      });
+    }
+  });
 });

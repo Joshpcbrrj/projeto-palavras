@@ -4,19 +4,17 @@
  * Funções puras: a tela (`js/screens/MenuScreen.js`) só desenha e liga os botões.
  */
 
-import { LESSON_TYPE_CATALOG, NOTEBOOK_TYPE_CATALOG, NOTEBOOK_TYPES } from '../config.js';
+import { LESSON_TYPES, LESSON_TYPE_CATALOG } from '../config.js';
 import { REVIEW_AREAS, ROUTES } from '../core/nav.js';
+import { contentRoute, isEditorType } from './content-editor.js';
 import { lessonType, notebookType } from './notebook-types.js';
 
 /**
- * Ações que escolhem um Caderno aberto (E13 2/2): "Editar Caderno", "Criar lição" e "Editar
- * lição". Sem Caderno aberto, o seletor de arquivo abre direto.
+ * Ação que escolhe um Caderno aberto (E13 2/2): "Editar Caderno", com o "Editar um conteúdo"
+ * dentro dele (Prompt 3, Decisão 83). Sem Caderno aberto, o seletor de arquivo abre direto.
+ * Criar vai para os cartões de "Criar conteúdo".
  */
-export const NOTEBOOK_ACTIONS = Object.freeze({
-  EDIT: 'edit',
-  NEW_LESSON: 'new-lesson',
-  EDIT_LESSON: 'edit-lesson',
-});
+export const NOTEBOOK_ACTIONS = Object.freeze({ EDIT: 'edit' });
 
 /** As três ações principais, na ordem da demo, todas botões. */
 export const MAIN_ACTIONS = Object.freeze([
@@ -37,27 +35,6 @@ export const MAIN_ACTIONS = Object.freeze([
     icon: '✏️',
     titulo: 'Editar Caderno',
     descricao: 'Mude o título e o tipo, e gerencie as lições e o modo de revisão.',
-  }),
-]);
-
-/**
- * Painel "Lições": criar e editar lição (botões que escolhem o Caderno) e o Gerenciar de cada
- * formato (links). O progresso fica à parte.
- */
-export const LESSON_ACTIONS = Object.freeze([
-  Object.freeze({ key: NOTEBOOK_ACTIONS.NEW_LESSON, icon: '➕', texto: 'Criar lição' }),
-  Object.freeze({ key: NOTEBOOK_ACTIONS.EDIT_LESSON, icon: '✏️', texto: 'Editar lição' }),
-  Object.freeze({
-    key: 'manage-pdf',
-    icon: '🗂️',
-    texto: 'Gerenciar Caderno (PDF)',
-    href: `#/${ROUTES.MANAGE_PDF}`,
-  }),
-  Object.freeze({
-    key: 'manage-epub',
-    icon: '🗂️',
-    texto: 'Gerenciar Caderno (EPUB)',
-    href: `#/${ROUTES.MANAGE_EPUB}`,
   }),
 ]);
 
@@ -125,42 +102,89 @@ export function notebookFilesTarget(files) {
   };
 }
 
-/** Atalhos que ficam sempre visíveis, nesta ordem; os outros tipos vão para "+ mais tipos…". */
-export const VISIBLE_SHORTCUTS = Object.freeze([
-  NOTEBOOK_TYPES.LANGUAGES,
-  NOTEBOOK_TYPES.MUSIC,
-  NOTEBOOK_TYPES.COOKING,
-  NOTEBOOK_TYPES.NOTES,
+/**
+ * "Criar conteúdo" (Prompt 3, Decisões 80c e 81b): um cartão por tipo, na ordem da demo. É o
+ * lugar único que cada etapa troca: o destino (`href`, ou `ler` para o menu dos formatos) e a
+ * ajuda, que diz só o que já existe. Idiomas leva à subpágina; Ler abre os arquivos como o antigo
+ * "Abrir arquivo" (até o Prompt 5); os outros, o editor geral com o tipo.
+ */
+export const CONTENT_CARDS = Object.freeze([
+  Object.freeze({
+    key: 'idiomas',
+    icon: '🌐',
+    titulo: 'Idiomas',
+    ajuda: 'Texto, frases e palavras, com áudio e flashcards',
+    href: `#/${ROUTES.LANGUAGES}`,
+  }),
+  Object.freeze({
+    key: 'documentacao',
+    icon: '📄',
+    titulo: 'Documentação',
+    ajuda: 'Título e texto, para documentação técnica ou geral',
+    href: `#/${contentRoute(LESSON_TYPES.DOCUMENTATION)}`,
+  }),
+  Object.freeze({
+    key: 'ler',
+    icon: '📖',
+    titulo: 'Ler',
+    ajuda: 'PDF, EPUB, legendas ou texto: abra o arquivo para ler e estudar',
+    ler: true,
+  }),
+  Object.freeze({
+    key: 'diario',
+    icon: '📔',
+    titulo: 'Diário',
+    ajuda: 'Uma página do diário, com a data de hoje',
+    href: `#/${contentRoute(LESSON_TYPES.JOURNAL)}`,
+  }),
+  Object.freeze({
+    key: 'musica',
+    icon: '🎵',
+    titulo: 'Música',
+    ajuda: 'Letra e cifra',
+    href: `#/${contentRoute(LESSON_TYPES.LYRICS)}`,
+  }),
+  Object.freeze({
+    key: 'livre',
+    icon: '✍️',
+    titulo: 'Conteúdo livre',
+    ajuda: 'Escreva o que quiser, do seu jeito',
+    href: `#/${contentRoute(LESSON_TYPES.FREE)}`,
+  }),
 ]);
 
-/**
- * Ajuda própria de um atalho, no lugar dos nomes dos tipos de lição. A de Música é o lugar
- * único que a E08 troca quando a partitura e a tablatura existirem.
- */
-export const SHORTCUT_HELP = Object.freeze({
-  [NOTEBOOK_TYPES.MUSIC]: Object.freeze(['Letra e cifra']),
-  [NOTEBOOK_TYPES.MIXED]: Object.freeze(['Todos os tipos de lição']),
-});
+/** "Mais tipos" (D11): os outros tipos do catálogo, na ordem da demo. */
+export const MORE_CONTENT_TYPES = Object.freeze([
+  LESSON_TYPES.RECIPE,
+  LESSON_TYPES.POEM,
+  LESSON_TYPES.SCRIPT,
+  LESSON_TYPES.EXCERPT,
+  LESSON_TYPES.NOTE,
+  LESSON_TYPES.SENTENCES,
+]);
+
+/** Rótulo próprio de um tipo em "Mais tipos" (as Frases, aqui, são citações). */
+const MORE_TYPE_LABELS = Object.freeze({ [LESSON_TYPES.SENTENCES]: 'Frases (citações)' });
 
 /**
- * Atalhos rápidos, um por tipo do catálogo: o rótulo é o nome do tipo, e a ajuda, os tipos de
- * lição sugeridos. Idiomas leva à subpágina Idiomas; os outros abrem o "Criar Caderno" com o
- * tipo já escolhido (`href` nulo).
- * @returns {{visible: object[], more: object[]}}
+ * Destino de um tipo de "Mais tipos": o editor geral; as Frases, que são de Idiomas, a tela de
+ * Frases (Decisão 83: os tipos de Idiomas têm o editor próprio).
  */
-export function homeShortcuts(catalog = NOTEBOOK_TYPE_CATALOG, lessons = LESSON_TYPE_CATALOG) {
-  const all = Object.entries(catalog).map(([type, entry]) => ({
-    type,
-    label: entry.nome,
-    help: SHORTCUT_HELP[type] || entry.licoes.map((lesson) => lessons[lesson].nome),
-    href: type === NOTEBOOK_TYPES.LANGUAGES ? `#/${ROUTES.LANGUAGES}` : null,
-  }));
-  return {
-    visible: VISIBLE_SHORTCUTS.flatMap((type) => all.filter((s) => s.type === type)),
-    more: all.filter((s) => !VISIBLE_SHORTCUTS.includes(s.type)),
-  };
+export function contentHref(type) {
+  return isEditorType(type) ? `#/${contentRoute(type)}` : `#/${ROUTES.SENTENCES}`;
 }
 
+/**
+ * As entradas de "Mais tipos": o tipo, o rótulo e o destino.
+ * @returns {{type: string, label: string, href: string}[]}
+ */
+export function moreContentTypes(types = MORE_CONTENT_TYPES) {
+  return types.map((type) => ({
+    type,
+    label: MORE_TYPE_LABELS[type] ?? LESSON_TYPE_CATALOG[type].nome,
+    href: contentHref(type),
+  }));
+}
 /**
  * Guia de uso do idioma da interface (Decisão 74e), ou null: sem guia, a faixa "Manual do app"
  * não aparece. A lista (`MANUAL_GUIDES`, em `js/config.js`) é preenchida pelo Prompt 52.
@@ -171,18 +195,11 @@ export function manualGuide(guides, language) {
   return guides[language] || null;
 }
 
-/** A escolha aberta pelo atalho de um tipo que já tem Caderno aberto (a pergunta própria). */
-export const SHORTCUT_CHOICE = 'atalho';
-
 /** Textos da escolha do Caderno e da lição (traduzidos pelo catálogo, nos 8 idiomas). */
 export const NOTEBOOK_CHOICE_TEXTS = Object.freeze({
   titulo: 'Escolha o Caderno',
   [NOTEBOOK_ACTIONS.EDIT]: 'Qual Caderno você quer editar?',
-  [NOTEBOOK_ACTIONS.NEW_LESSON]: 'Em qual Caderno entra a lição nova?',
-  [NOTEBOOK_ACTIONS.EDIT_LESSON]: 'Em qual Caderno está a lição?',
-  [SHORTCUT_CHOICE]: 'Acrescentar a um Caderno aberto ou criar outro?',
   abrirOutro: 'Abrir outro arquivo',
-  criarOutro: 'Criar outro Caderno',
   novo: 'Novo, ainda não baixado',
   licaoTitulo: 'Escolha a lição',
   licaoMensagem: 'Qual lição você quer editar?',

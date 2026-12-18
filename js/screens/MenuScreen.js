@@ -1,8 +1,9 @@
 /**
- * Tela inicial organizada pelo Caderno (E13, Decisão 74): a faixa "Manual do app" (só com o
- * guia do idioma), as três ações do Caderno (Criar, Abrir e Editar), o lugar do calendário
- * (E14), os painéis "Lições" e "Abrir arquivo" e os atalhos por tipo, gerados do catálogo. Os
- * três modos de idiomas ficam na subpágina Idiomas. A lógica fica em `study/home-actions.js`.
+ * Tela inicial organizada pelo Caderno (E13, Decisão 74, com o layout das Decisões 80 e 81 no
+ * Prompt 3): a faixa "Manual do app" (só com o guia do idioma), as três ações do Caderno (Criar,
+ * Abrir e Editar), "Criar conteúdo" (um cartão por tipo e "Mais tipos") e "Continuar" (o
+ * progresso salvo e o lugar do calendário). Os três modos de idiomas ficam na subpágina Idiomas.
+ * A lógica fica em `study/home-actions.js`.
  */
 
 import { DEFAULT_UI_LANGUAGE, MANUAL_GUIDES } from '../config.js';
@@ -10,11 +11,11 @@ import { html, render } from '../core/dom.js';
 import { navigate } from '../core/nav.js';
 import { settings } from '../services/settings.js';
 import {
+  CONTENT_CARDS,
   FILE_KINDS,
-  LESSON_ACTIONS,
   MAIN_ACTIONS,
-  homeShortcuts,
   manualGuide,
+  moreContentTypes,
   notebookFilesTarget,
   openFileTarget,
 } from '../study/home-actions.js';
@@ -25,7 +26,6 @@ import {
   chooseAndRun,
   createAndOpenNotebook,
   progressButtonHtml,
-  shortcutAction,
 } from '../ui/homeActions.js';
 
 /** Textos fixos da tela inicial (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -34,12 +34,10 @@ export const HOME_TEXTS = Object.freeze({
   title: 'O que você quer fazer hoje?',
   intro: 'Guarde, organize e revise o que você aprende, em Cadernos que são seus.',
   notebooks: 'Cadernos',
-  lessonsAndFiles: 'Lições e arquivos',
-  lessons: 'Lições e progresso',
-  openFile: 'Abrir arquivo',
-  openFileHelp: 'Um Caderno abre em "Cadernos abertos"; os outros arquivos abrem para estudar.',
-  shortcuts: 'Atalhos rápidos',
-  moreTypes: '+ mais tipos…',
+  createContent: 'Criar conteúdo',
+  moreTypes: 'Mais tipos',
+  readFormats: 'Escolha o formato do arquivo',
+  continue: 'Continuar',
   manual: 'Manual do app',
   manualHelp: 'Tutorial com imagens, passo a passo',
   manualScreen: 'Ver na tela',
@@ -81,42 +79,44 @@ function mainCardHtml(action) {
   </li>`;
 }
 
-/** Uma entrada do painel "Lições": botão (escolhe o Caderno) ou link (o Gerenciar). */
-function lessonActionHtml(action) {
-  const content = html`<span aria-hidden="true">${action.icon}</span> ${action.texto}
-    <span aria-hidden="true">→</span>`;
-  return html`<li>
-    ${
-      action.href
-        ? html`<a class="menu__review" href="${action.href}" data-lesson-action="${action.key}"
-            >${content}</a
-          >`
-        : html`<button type="button" class="menu__review" data-lesson-action="${action.key}">
-            ${content}
-          </button>`
-    }
-  </li>`;
-}
+/** O conteúdo de um cartão de "Criar conteúdo". */
+const contentCardBody = (card) =>
+  html`<span class="content-card__icon" aria-hidden="true">${card.icon}</span>
+    <span class="content-card__title">${card.titulo}</span>
+    <span class="content-card__help">${card.ajuda}</span>`;
 
-/** A ajuda de um atalho: cada nome num elemento, para a tradução de cada um. */
-const shortcutHelpHtml = (help) =>
-  html`<span class="home-shortcut__help"
-    >${help.map((name, i) => html`${i ? ' · ' : ''}<span>${name}</span>`)}</span
-  >`;
-
-function shortcutHtml(shortcut) {
-  const content = html`<span class="home-shortcut__label">${shortcut.label}</span>
-    ${shortcutHelpHtml(shortcut.help)}`;
-  return html`<li>
-    ${
-      shortcut.href
-        ? html`<a class="home-shortcut" href="${shortcut.href}" data-shortcut="${shortcut.type}"
-            >${content}</a
-          >`
-        : html`<button type="button" class="home-shortcut" data-shortcut="${shortcut.type}">
-            ${content}
-          </button>`
-    }
+/**
+ * Um cartão de "Criar conteúdo": um link para a tela do tipo; o Ler, um botão que abre o menu
+ * dos formatos (D10).
+ */
+function contentCardHtml(card) {
+  if (!card.ler) {
+    return html`<li>
+      <a class="content-card" href="${card.href}" data-content-card="${card.key}"
+        >${contentCardBody(card)}</a
+      >
+    </li>`;
+  }
+  return html`<li class="content-card__read">
+    <button
+      type="button"
+      class="content-card"
+      data-content-card="${card.key}"
+      aria-expanded="false"
+      aria-controls="homeReadFormats"
+    >
+      ${contentCardBody(card)}
+    </button>
+    <ul class="home-files" id="homeReadFormats" aria-label="${HOME_TEXTS.readFormats}" hidden>
+      ${FILE_KINDS.map(
+        (kind) => html`<li>
+          <button type="button" class="home-file" data-open-file="${kind.key}">
+            <span class="home-file__label">${kind.label}</span>
+            <span class="home-file__help">${kind.help}</span>
+          </button>
+        </li>`
+      )}
+    </ul>
   </li>`;
 }
 
@@ -149,7 +149,7 @@ export class MenuScreen {
     };
   }
 
-  /** "Criar Caderno" (E11), com o tipo do atalho já escolhido. */
+  /** "Criar Caderno" (E11). */
   createNotebook(options = {}) {
     return createAndOpenNotebook(this.deps, options);
   }
@@ -157,7 +157,6 @@ export class MenuScreen {
   build(root) {
     this.root = root;
     const t = HOME_TEXTS;
-    const shortcuts = homeShortcuts();
     this.guide = manualGuide(this.guides, uiLanguage());
     render(
       root,
@@ -174,54 +173,28 @@ export class MenuScreen {
               ${MAIN_ACTIONS.map(mainCardHtml)}
             </ul>
           </nav>
-          <div data-home-calendar></div>
-          <section class="home-section" aria-labelledby="homeLessonsFilesTitle">
-            <h2 class="home-section__title" id="homeLessonsFilesTitle">${t.lessonsAndFiles}</h2>
-            <div class="home-panels">
-              <nav class="home-panel" aria-labelledby="homeLessonsTitle">
-                <h3 class="home-panel__title" id="homeLessonsTitle">${t.lessons}</h3>
-                <ul class="home-panel__list">
-                  ${LESSON_ACTIONS.map(lessonActionHtml)}
-                  <li>${progressButtonHtml()}</li>
-                </ul>
-              </nav>
-              <nav class="home-panel" aria-labelledby="homeFilesTitle">
-                <h3 class="home-panel__title" id="homeFilesTitle">${t.openFile}</h3>
-                <ul class="home-files">
-                  ${FILE_KINDS.map(
-                    (kind) => html`<li>
-                      <button type="button" class="home-file" data-open-file="${kind.key}">
-                        <span class="home-file__label">${kind.label}</span>
-                        <span class="home-file__help">${kind.help}</span>
-                      </button>
-                    </li>`
-                  )}
-                </ul>
-                <p class="home-files__help text-soft text-small">${t.openFileHelp}</p>
-              </nav>
-            </div>
-          </section>
-          <section class="home-section" aria-labelledby="homeShortcutsTitle">
-            <h2 class="home-section__title" id="homeShortcutsTitle">${t.shortcuts}</h2>
-            <nav aria-labelledby="homeShortcutsTitle">
+          <section class="home-section" aria-labelledby="homeCreateTitle">
+            <h2 class="home-section__title" id="homeCreateTitle">${t.createContent}</h2>
+            <ul class="content-cards">
+              ${CONTENT_CARDS.map(contentCardHtml)}
+            </ul>
+            <nav class="home-more" aria-labelledby="homeMoreTitle">
+              <h3 class="home-more__title" id="homeMoreTitle">${t.moreTypes}</h3>
               <ul class="home-shortcuts">
-                ${shortcuts.visible.map(shortcutHtml)}
-                <li>
-                  <button
-                    type="button"
-                    class="home-shortcut home-shortcut--more"
-                    id="btnMoreTypes"
-                    aria-expanded="false"
-                    aria-controls="homeMoreTypes"
-                  >
-                    ${t.moreTypes}
-                  </button>
-                </li>
-              </ul>
-              <ul class="home-shortcuts" id="homeMoreTypes" hidden>
-                ${shortcuts.more.map(shortcutHtml)}
+                ${moreContentTypes().map(
+                  (entry) => html`<li>
+                    <a class="home-shortcut" href="${entry.href}" data-more-type="${entry.type}"
+                      >${entry.label}</a
+                    >
+                  </li>`
+                )}
               </ul>
             </nav>
+          </section>
+          <section class="home-section" aria-labelledby="homeContinueTitle">
+            <h2 class="home-section__title" id="homeContinueTitle">${t.continue}</h2>
+            <div class="home-continue">${progressButtonHtml()}</div>
+            <div data-home-calendar></div>
           </section>
           <input
             type="file"
@@ -260,7 +233,6 @@ export class MenuScreen {
       input.value = '';
       return files;
     };
-    const go = ({ route, groups }) => navigate(route, { groups });
 
     root.querySelector('[data-home-action="create"]').addEventListener('click', () => {
       this.createNotebook();
@@ -275,17 +247,19 @@ export class MenuScreen {
       const { route, groups } = notebookFilesTarget(files);
       navigate(route, this.pendingAction ? { groups, then: this.pendingAction } : { groups });
     });
-    for (const button of root.querySelectorAll(
-      'button[data-home-action="edit"], button[data-lesson-action]'
-    )) {
-      const action = button.dataset.homeAction || button.dataset.lessonAction;
-      button.addEventListener('click', () => {
-        // No WebKit, clicar não dá foco ao botão que abriu o diálogo.
-        button.focus();
-        chooseAndRun(action, this.choiceDeps);
-      });
-    }
+    const edit = root.querySelector('[data-home-action="edit"]');
+    edit.addEventListener('click', () => {
+      // No WebKit, clicar não dá foco ao botão que abriu o diálogo.
+      edit.focus();
+      chooseAndRun(edit.dataset.homeAction, this.choiceDeps);
+    });
 
+    const read = root.querySelector('button[data-content-card="ler"]');
+    const formats = root.querySelector('#homeReadFormats');
+    read.addEventListener('click', () => {
+      formats.hidden = !formats.hidden;
+      read.setAttribute('aria-expanded', String(!formats.hidden));
+    });
     for (const button of root.querySelectorAll('[data-open-file]')) {
       button.addEventListener('click', () => {
         const kind = FILE_KINDS.find((k) => k.key === button.dataset.openFile);
@@ -296,21 +270,9 @@ export class MenuScreen {
     }
     fileInput.addEventListener('change', () => {
       const files = chosen(fileInput);
-      if (files.length) go(openFileTarget(this.fileKind, files));
-    });
-
-    for (const shortcut of root.querySelectorAll('button[data-shortcut]')) {
-      shortcut.addEventListener('click', () => {
-        shortcut.focus();
-        const tipo = shortcut.dataset.shortcut;
-        shortcutAction(tipo, this.choiceDeps, () => this.createNotebook({ tipo }));
-      });
-    }
-    const more = root.querySelector('#btnMoreTypes');
-    const moreList = root.querySelector('#homeMoreTypes');
-    more.addEventListener('click', () => {
-      moreList.hidden = !moreList.hidden;
-      more.setAttribute('aria-expanded', String(!moreList.hidden));
+      if (!files.length) return;
+      const { route, groups } = openFileTarget(this.fileKind, files);
+      navigate(route, { groups });
     });
 
     bindProgressButton(root);

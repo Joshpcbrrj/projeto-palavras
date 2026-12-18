@@ -530,24 +530,29 @@ O catálogo fica em `js/config.js` (`NOTEBOOK_TYPE_CATALOG`, `LESSON_TYPE_CATALO
 | `frases`        | frases                  | não               |
 | `anotacoes`     | anotacao                | não               |
 | `culinaria`     | receita                 | não               |
+| `documentacao`  | documentacao            | não               |
+| `diario`        | diario                  | não               |
 | `misto`         | todos os tipos de lição | não               |
 
-| Tipo de lição | Modo do corpo | Campos                                  |
-| ------------- | ------------- | --------------------------------------- |
-| `palavras`    | palavras      | —                                       |
-| `frases`      | frases        | autor, obra                             |
-| `texto`       | texto         | —                                       |
-| `letra`       | texto         | artista, musica, album, ano             |
-| `poema`       | texto         | autor, obra, ano                        |
-| `roteiro`     | texto         | obra, cena                              |
-| `trecho`      | texto         | autor, livro, ano, capitulo, paginas    |
-| `receita`     | texto         | cozinha, rendimento, tempo, autor, obra |
-| `anotacao`    | texto         | —                                       |
+| Tipo de lição  | Modo do corpo | Campos                                  |
+| -------------- | ------------- | --------------------------------------- |
+| `palavras`     | palavras      | —                                       |
+| `frases`       | frases        | autor, obra                             |
+| `texto`        | texto         | —                                       |
+| `letra`        | texto         | artista, musica, album, ano             |
+| `poema`        | texto         | autor, obra, ano                        |
+| `roteiro`      | texto         | obra, cena                              |
+| `trecho`       | texto         | autor, livro, ano, capitulo, paginas    |
+| `receita`      | texto         | cozinha, rendimento, tempo, autor, obra |
+| `anotacao`     | texto         | —                                       |
+| `documentacao` | texto         | —                                       |
+| `diario`       | texto         | data                                    |
+| `livre`        | texto         | —                                       |
 
 - **Reservados:** `discografia` (tipo de Caderno) e `cifra` (tipo de lição) ficam fora do catálogo e são recusados até a etapa deles (Prompt 11 e Decisão 69).
 - **Sem o campo:** o Caderno sem `tipo` é de Idiomas, e a lição sem `tipo` tem o tipo igual ao modo. Um Caderno anterior à 3.36.0 abre igual e baixa idêntico.
 - **Tipo e modo:** o tipo da lição precisa combinar com o `modo` (uma letra é um texto). O tipo só muda o rótulo e os campos; o corpo continua o pacote de `js/pdf/format.js`.
-- **Campos (`campos`):** um objeto com chaves do catálogo, de qualquer tipo de lição: ao trocar o tipo, os campos do tipo anterior ficam guardados (Decisão 55d), mas só os do tipo atual aparecem na tela, no PDF e no EPUB. Texto de 1 a 200 caracteres, sem os espaços das pontas, ou ano inteiro de 1 a 9999 (`ano`). Saem na ordem do catálogo.
+- **Campos (`campos`):** um objeto com chaves do catálogo, de qualquer tipo de lição: ao trocar o tipo, os campos do tipo anterior ficam guardados (Decisão 55d), mas só os do tipo atual aparecem na tela, no PDF e no EPUB. Texto de 1 a 200 caracteres, sem os espaços das pontas, ano inteiro de 1 a 9999 (`ano`) ou data `AAAA-MM-DD` válida (`data`, do Diário; 3.43.0, Decisão 83e). Na recuperação pelas páginas, uma data inválida vira `null`, como um ano inválido. Saem na ordem do catálogo.
 - **Etiquetas (`etiquetas`):** até 20 textos de 1 a 40 caracteres, sem quebra de linha nem " · ", sem repetição (maiúsculas, minúsculas, espaços nas pontas e a forma Unicode não contam; `tagKey`).
 - **Idioma por lição (Decisão 64):** no Caderno de Idiomas (ou sem tipo), toda lição continua no idioma-base do Caderno. Nos outros tipos, cada lição tem o próprio idioma, de qualquer base de `LANGUAGES`: `appendLesson`, `editedVariant` e o validador deixam de exigir a base do Caderno, que continua sendo o idioma principal (capa e painel).
 - **"Estudar" inicial (Decisão 53b):** a lição nova de um Caderno que não é de Idiomas nasce com `estudar: false` (recordação); a pessoa marca o que quer revisar.
@@ -559,7 +564,8 @@ O catálogo fica em `js/config.js` (`NOTEBOOK_TYPE_CATALOG`, `LESSON_TYPE_CATALO
   | `musica`, `poesia`, `roteiro`, `livro`, `culinaria` | o sugerido, anotacao, palavras, frases, texto |
   | `frases`                                            | frases, anotacao, palavras, texto             |
   | `anotacoes`                                         | anotacao, palavras, frases, texto             |
-  | `misto`                                             | os 9 tipos                                    |
+  | `documentacao`, `diario`                            | o sugerido, anotacao, palavras, frases, texto |
+  | `misto`                                             | os 12 tipos (o `livre` só aqui, Decisão 83d)  |
 
 - **Tipo restrito, "Tornar Misto" e "Desfazer" (E12, Decisão 73):** a pessoa pode acrescentar uma lição de qualquer tipo em qualquer Caderno. Quando o tipo do Caderno não aceita o da lição (`needsMixed`, em `js/study/notebook-type-change.js`, sobre `acceptsLessonType`), a tela avisa que o tipo é restrito e oferece "Tornar Misto" (`turnMixed`): o Caderno passa a ser `misto` e a lição entra. Sem a escolha, nada muda. O "Desfazer", no "Editar Caderno", volta ao tipo anterior (`changeNotebookType`) e mantém as lições de outros tipos, que ganham a marca " · Misto"; daí em diante, uma lição nova fora da regra pede o aviso de novo. O tipo anterior só existe na visita: o Caderno **não ganhou campo**. Trocar para qualquer tipo fixo no "Editar Caderno" segue a mesma regra (as lições ficam); para Idiomas, o campo `tipo` sai e o validador continua exigindo um só idioma-base (`idiomaLicao`). A troca não mexe em `versaoConteudo`, `dataAtualizacao` nem `diasEstudo`; a versão nova sai uma vez por download (`newNotebookVersion`), e a lição que entra junto com o "Tornar Misto" conta o dia, como qualquer lição nova.
 - **Misto calculado:** um Caderno de tipo fixo com alguma lição que o tipo não aceita (vinda de um arquivo de outra versão do app ou deixada pelo "Desfazer") mostra " · Misto" depois do nome do tipo (capa, painel e card). Desde a E11, as lições de estudo da língua e a Anotação não tornam um tipo fixo misto. O tipo `misto` aceita todas e nunca leva a marca.

@@ -144,10 +144,16 @@ export function bindNotebookOptions(dialog, onType) {
   sync();
 }
 
-/** Um campo do tipo: texto curto ou ano. */
+/** Um campo do tipo: texto curto, ano ou data. */
 function fieldHtml(key, value) {
   const field = LESSON_FIELDS[key];
   const year = field.formato === FIELD_FORMATS.YEAR;
+  if (field.formato === FIELD_FORMATS.DATE) {
+    return html`<label class="field">
+      <span class="field__label">${field.nome}</span>
+      <input class="input" type="date" data-lesson-field="${key}" value="${value ?? ''}" />
+    </label>`;
+  }
   return html`<label class="field">
     <span class="field__label">${field.nome}</span>
     ${

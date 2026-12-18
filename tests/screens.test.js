@@ -69,7 +69,9 @@ describe('Menu', () => {
   test('organizado pelo Caderno, sem criação por IA nem painel de progresso', () => {
     screen = new MenuScreen();
     mountScreen(screen, root);
-    expect(root.querySelector('[data-shortcut="idiomas"]').getAttribute('href')).toBe('#/idiomas');
+    expect(root.querySelector('[data-content-card="idiomas"]').getAttribute('href')).toBe(
+      '#/idiomas'
+    );
     expect(root.textContent).toContain('Abrir Caderno');
     // O único "progresso" do menu é abrir um arquivo salvo pela pessoa; não há painel.
     expect(root.querySelector('#btnOpenProgress').textContent).toContain(

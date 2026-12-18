@@ -14,11 +14,13 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
  * Referência obtida antes da divisão (versão 3.42.0): os três arquivos antigos, normalizados
  * e juntos na ordem dos links. Quando um PR mudar uma regra de propósito (o redesign do
  * Prompt 28, a limpeza do Prompt 29, as telas novas), ele atualiza estes dois valores com o
- * que o teste mostrar na falha e explica a mudança no PR.
+ * que o teste mostrar na falha e explica a mudança no PR. Mudanças até aqui: o Prompt 3 (3.43.0)
+ * trocou os painéis e os atalhos da tela inicial por "Criar conteúdo" e "Continuar" (home.css)
+ * e criou o editor geral (content.css).
  */
 const REFERENCE = Object.freeze({
-  sha256: '396bf1d18f3a6bd22353963addd49881eaf7eddec6f9bdba1b5c14d069dd5c45',
-  rules: 592,
+  sha256: 'b0e6424f12ab6d9562c74dd637df8b60950c08fb800787c6e0bf570d81f8d019',
+  rules: 622,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

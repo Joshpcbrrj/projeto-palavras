@@ -40,6 +40,7 @@ import { downloadFromPanel } from '../notebookDownload.js';
 import { openEditLesson } from '../notebookEdit.js';
 import { openNotesPanel } from '../notebookNotes.js';
 import { openEditNotebook } from '../editNotebook.js';
+import { chooseLesson } from '../chooseNotebook.js';
 import { openNewLesson } from '../writtenLesson.js';
 import { confirmDialog } from '../dialog.js';
 import { toast } from '../toast.js';
@@ -172,7 +173,8 @@ export function openNotes(visit, index, onChange) {
 /**
  * "Editar Caderno" (E12, no lugar do "Renomear" da E10): título, criador e tipo, com a versão
  * nova no próximo download (que sai como `caderno_<título>` depois de trocar o título) e, depois
- * do "Tornar Misto", o "Desfazer". O foco volta para o botão redesenhado.
+ * do "Tornar Misto", o "Desfazer". O foco volta para o botão redesenhado. "Editar um conteúdo"
+ * (Prompt 3, Decisão 83) salva o que mudou, pede o conteúdo e abre o "Editar lição" dele.
  */
 export async function editOpenNotebook(visit, index, onChange) {
   const entry = visit.state.notebooks[index];
@@ -188,6 +190,7 @@ export async function editOpenNotebook(visit, index, onChange) {
     undoType: entry.previousType,
     undo: () => update(undoOpenMixed),
     manageHref: manageHref(entry),
+    lessons: true,
     manage: () => {
       let selected = visit.state.notebooks.find((c) => c.id === id);
       navigate(manageHref(selected).slice(2), {
@@ -213,6 +216,11 @@ export async function editOpenNotebook(visit, index, onChange) {
   });
   if (outcome) onChange();
   const position = visit.state.notebooks.findIndex((c) => c.id === id);
+  if (outcome === 'lesson') {
+    const lessonId = await chooseLesson(visit.state.notebooks[position].caderno);
+    const edited = lessonId ? await editOpenLesson(visit, position, lessonId, onChange) : false;
+    return edited || visit.state.notebooks[position] !== entry;
+  }
   document.querySelector(`[data-edit-notebook="${position}"]`)?.focus();
   return Boolean(outcome);
 }

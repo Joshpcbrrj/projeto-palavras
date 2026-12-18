@@ -6,7 +6,7 @@
 export const APP = Object.freeze({
   nome: 'Aprendendo Palavras',
   id: 'aprendendo-palavras',
-  versao: '3.42.4',
+  versao: '3.43.0',
 });
 
 export const TYPES = Object.freeze({
@@ -31,6 +31,8 @@ export const NOTEBOOK_TYPES = Object.freeze({
   QUOTES: 'frases',
   NOTES: 'anotacoes',
   COOKING: 'culinaria',
+  DOCUMENTATION: 'documentacao',
+  JOURNAL: 'diario',
   MIXED: 'misto',
 });
 
@@ -47,13 +49,19 @@ export const LESSON_TYPES = Object.freeze({
   EXCERPT: 'trecho',
   RECIPE: 'receita',
   NOTE: 'anotacao',
+  DOCUMENTATION: 'documentacao',
+  JOURNAL: 'diario',
+  FREE: 'livre',
 });
 
 /** Tipos de lição reservados (a cifra vem na etapa das cifras e tablaturas, Decisão 69). */
 export const RESERVED_LESSON_TYPES = Object.freeze(['cifra']);
 
-/** Formatos dos campos: texto curto (1 a 200 caracteres) ou ano (inteiro de 1 a 9999). */
-export const FIELD_FORMATS = Object.freeze({ TEXT: 'texto', YEAR: 'ano' });
+/**
+ * Formatos dos campos: texto curto (1 a 200 caracteres), ano (inteiro de 1 a 9999) ou data
+ * (`AAAA-MM-DD`, uma data real; Prompt 3, Decisão 81f).
+ */
+export const FIELD_FORMATS = Object.freeze({ TEXT: 'texto', YEAR: 'ano', DATE: 'data' });
 
 /** Campos das lições, com um rótulo só por campo (o mesmo campo vale em vários tipos). */
 export const LESSON_FIELDS = Object.freeze({
@@ -70,6 +78,7 @@ export const LESSON_FIELDS = Object.freeze({
   cozinha: Object.freeze({ nome: 'Cozinha', formato: FIELD_FORMATS.TEXT }),
   rendimento: Object.freeze({ nome: 'Rendimento', formato: FIELD_FORMATS.TEXT }),
   tempo: Object.freeze({ nome: 'Tempo de preparo', formato: FIELD_FORMATS.TEXT }),
+  data: Object.freeze({ nome: 'Data', formato: FIELD_FORMATS.DATE }),
 });
 
 const lessonEntry = (nome, modo, campos = []) =>
@@ -86,6 +95,10 @@ export const LESSON_TYPE_CATALOG = Object.freeze({
   trecho: lessonEntry('Trecho', 'texto', ['autor', 'livro', 'ano', 'capitulo', 'paginas']),
   receita: lessonEntry('Receita', 'texto', ['cozinha', 'rendimento', 'tempo', 'autor', 'obra']),
   anotacao: lessonEntry('Anotação', 'texto'),
+  // Prompt 3 (Decisões 81e e 81f): corpo em texto simples; o modo `markdown` vem no Prompt 10.
+  documentacao: lessonEntry('Documentação', 'texto'),
+  diario: lessonEntry('Diário', 'texto', ['data']),
+  livre: lessonEntry('Conteúdo livre', 'texto'),
 });
 
 const notebookEntry = (nome, licoes, estudar = false) =>
@@ -104,6 +117,8 @@ export const NOTEBOOK_TYPE_CATALOG = Object.freeze({
   frases: notebookEntry('Frases', ['frases']),
   anotacoes: notebookEntry('Anotações', ['anotacao']),
   culinaria: notebookEntry('Culinária', ['receita']),
+  documentacao: notebookEntry('Documentação', ['documentacao']),
+  diario: notebookEntry('Diário', ['diario']),
   misto: notebookEntry('Misto', Object.values(LESSON_TYPES)),
 });
 

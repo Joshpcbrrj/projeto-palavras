@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'vitest';
-import { LESSON_TYPE_CATALOG, NOTEBOOK_TYPE_CATALOG } from '../js/config.js';
+import { UI_LANGUAGES } from '../js/config.js';
 import {
+  CONTENT_CARDS,
   FILE_KINDS,
-  LESSON_ACTIONS,
   MAIN_ACTIONS,
+  MORE_CONTENT_TYPES,
   NOTEBOOK_ACTIONS,
   NOTEBOOK_CHOICE_TEXTS,
-  SHORTCUT_HELP,
-  VISIBLE_SHORTCUTS,
-  homeShortcuts,
+  contentHref,
   lessonChoices,
+  moreContentTypes,
   manageHref,
   manualGuide,
   notebookChoice,
@@ -37,21 +37,10 @@ describe('ações da tela inicial (E13)', () => {
     expect(MAIN_ACTIONS.filter((a) => a.href)).toHaveLength(0);
   });
 
-  test('o painel "Lições": criar e editar lição escolhem o Caderno; o Gerenciar é um link', () => {
-    expect(LESSON_ACTIONS.map((a) => [a.key, a.href])).toEqual([
-      ['new-lesson', undefined],
-      ['edit-lesson', undefined],
-      ['manage-pdf', '#/gerenciar-pdf'],
-      ['manage-epub', '#/gerenciar-epub'],
-    ]);
-    expect(NOTEBOOK_ACTIONS).toEqual({
-      EDIT: 'edit',
-      NEW_LESSON: 'new-lesson',
-      EDIT_LESSON: 'edit-lesson',
-    });
+  test('a ação que escolhe um Caderno aberto: "Editar Caderno"', () => {
+    expect(NOTEBOOK_ACTIONS).toEqual({ EDIT: 'edit' });
   });
-
-  test('"Abrir arquivo": quatro formatos, cada um com a ajuda e os formatos que já aceita', () => {
+  test('o menu do Ler: quatro formatos, cada um com a ajuda e os formatos que já aceita', () => {
     expect(FILE_KINDS.map((k) => [k.key, k.label, k.help])).toEqual([
       ['pdf', 'PDF', 'Caderno ou texto'],
       ['epub', 'EPUB', 'Caderno ou livro'],
@@ -101,56 +90,81 @@ describe('destino dos arquivos abertos na tela inicial', () => {
   });
 });
 
-describe('atalhos rápidos, gerados do catálogo dos tipos', () => {
-  test('visíveis: Idiomas, Música, Culinária e Anotações; o resto em "+ mais tipos…"', () => {
-    const { visible, more } = homeShortcuts();
-    expect(visible.map((s) => s.type)).toEqual(VISIBLE_SHORTCUTS);
-    expect(visible.map((s) => s.type)).toEqual(['idiomas', 'musica', 'culinaria', 'anotacoes']);
-    expect(more.map((s) => s.type)).toEqual(['poesia', 'roteiro', 'livro', 'frases', 'misto']);
-    expect(visible.length + more.length).toBe(Object.keys(NOTEBOOK_TYPE_CATALOG).length);
+describe('"Criar conteúdo" (Prompt 3, Decisões 80 e 81)', () => {
+  test('um cartão por tipo, na ordem da demo, cada um com o ícone e a ajuda', () => {
+    expect(CONTENT_CARDS.map((card) => card.key)).toEqual([
+      'idiomas',
+      'documentacao',
+      'ler',
+      'diario',
+      'musica',
+      'livre',
+    ]);
+    for (const card of CONTENT_CARDS) {
+      expect(card.titulo, card.key).toBeTruthy();
+      expect(card.ajuda, card.key).toBeTruthy();
+      expect(card.icon, card.key).toBeTruthy();
+      expect(Object.isFrozen(card)).toBe(true);
+    }
   });
 
-  test('rótulo pelo nome do tipo; ajuda pelos tipos de lição, ou pela ajuda própria', () => {
-    const all = Object.fromEntries(
-      Object.values(homeShortcuts())
-        .flat()
-        .map((s) => [s.type, s])
-    );
-    expect(all.idiomas.label).toBe('Idiomas');
-    expect(all.idiomas.help).toEqual(['Palavras', 'Frases', 'Texto']);
-    expect(all.musica.help).toEqual(['Letra e cifra']);
-    expect(all.musica.help).toBe(SHORTCUT_HELP.musica);
-    expect(all.misto.help).toEqual(['Todos os tipos de lição']);
-    expect(all.culinaria.help).toEqual(['Receita']);
-    expect(all.anotacoes.help).toEqual(['Anotação']);
-    // Idiomas leva à subpágina; os outros abrem o "Criar Caderno" com o tipo.
-    expect(all.idiomas.href).toBe('#/idiomas');
-    expect(all.musica.href).toBeNull();
-  });
-
-  test('um tipo a mais no catálogo ganha atalho em "+ mais tipos…", sem mudar a tela', () => {
-    const catalog = {
-      ...NOTEBOOK_TYPE_CATALOG,
-      jardim: { nome: 'Jardim', licoes: ['anotacao'], estudar: false },
-    };
-    const { visible, more } = homeShortcuts(catalog, LESSON_TYPE_CATALOG);
-    expect(visible).toHaveLength(4);
-    expect(more.at(-1)).toEqual({
-      type: 'jardim',
-      label: 'Jardim',
-      help: ['Anotação'],
-      href: null,
+  test('cada cartão leva ao que já funciona: Idiomas, o editor geral do tipo ou o menu do Ler', () => {
+    const target = Object.fromEntries(CONTENT_CARDS.map((card) => [card.key, card.href]));
+    expect(target).toEqual({
+      idiomas: '#/idiomas',
+      documentacao: '#/conteudo/documentacao',
+      ler: undefined,
+      diario: '#/conteudo/diario',
+      musica: '#/conteudo/letra',
+      livre: '#/conteudo/livre',
     });
+    expect(CONTENT_CARDS.find((card) => card.key === 'ler').ler).toBe(true);
   });
 
-  test('um tipo visível que saia do catálogo some, sem deixar atalho vazio', () => {
-    const { musica, ...rest } = NOTEBOOK_TYPE_CATALOG;
-    expect(musica).toBeDefined();
-    const { visible } = homeShortcuts(rest, LESSON_TYPE_CATALOG);
-    expect(visible.map((s) => s.type)).toEqual(['idiomas', 'culinaria', 'anotacoes']);
+  test('"Mais tipos": os outros tipos, com Anotação; as Frases são citações, na tela de Frases', () => {
+    expect(MORE_CONTENT_TYPES).toEqual([
+      'receita',
+      'poema',
+      'roteiro',
+      'trecho',
+      'anotacao',
+      'frases',
+    ]);
+    expect(moreContentTypes()).toEqual([
+      { type: 'receita', label: 'Receita', href: '#/conteudo/receita' },
+      { type: 'poema', label: 'Poema', href: '#/conteudo/poema' },
+      { type: 'roteiro', label: 'Roteiro', href: '#/conteudo/roteiro' },
+      { type: 'trecho', label: 'Trecho', href: '#/conteudo/trecho' },
+      { type: 'anotacao', label: 'Anotação', href: '#/conteudo/anotacao' },
+      { type: 'frases', label: 'Frases (citações)', href: '#/frases' },
+    ]);
+    // Um tipo novo do catálogo entra pela lista, com o nome do catálogo.
+    expect(moreContentTypes(['diario'])).toEqual([
+      { type: 'diario', label: 'Diário', href: '#/conteudo/diario' },
+    ]);
   });
+
+  test('os tipos de Idiomas têm o editor próprio (Decisão 83)', () => {
+    expect(contentHref('palavras')).toBe('#/frases');
+    expect(contentHref('texto')).toBe('#/frases');
+    expect(contentHref('letra')).toBe('#/conteudo/letra');
+  });
+
+  test.each(Object.keys(UI_LANGUAGES).filter((l) => l !== 'pt-BR'))(
+    'os textos dos cartões em %s',
+    async (language) => {
+      const { default: catalog } = await import(`../js/i18n/${language}.js`);
+      const texts = [
+        ...CONTENT_CARDS.flatMap((card) => [card.titulo, card.ajuda]),
+        ...moreContentTypes().map((entry) => entry.label),
+        ...FILE_KINDS.map((kind) => kind.help),
+      ];
+      for (const text of texts) {
+        expect(Object.hasOwn(catalog, text), `"${language}: ${text}"`).toBe(true);
+      }
+    }
+  );
 });
-
 describe('faixa "Manual do app"', () => {
   test('aparece só com o guia do idioma da interface', () => {
     const guide = { tela: 'docs/guia/pt-BR/', pdf: 'a.pdf', epub: 'a.epub' };

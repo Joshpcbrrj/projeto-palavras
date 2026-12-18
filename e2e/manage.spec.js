@@ -21,18 +21,6 @@ function notebookFile() {
   return { notebook, file: { nome: 'caderno.json', bytes: Buffer.from(JSON.stringify(notebook)) } };
 }
 
-test('o painel "Lições" da tela inicial leva ao Gerenciar Caderno de cada formato (E13)', async ({
-  page,
-}) => {
-  await open(page);
-  const lessons = page.getByRole('navigation', { name: 'Lições e progresso' });
-  await lessons.getByRole('link', { name: /Gerenciar Caderno \(PDF\)/ }).click();
-  await expect(page.getByRole('heading', { name: 'Gerenciar Caderno (PDF)' })).toBeVisible();
-  await open(page);
-  await lessons.getByRole('link', { name: /Gerenciar Caderno \(EPUB\)/ }).click();
-  await expect(page.getByRole('heading', { name: 'Gerenciar Caderno (EPUB)' })).toBeVisible();
-});
-
 test('Gerenciar Caderno (PDF): visualizador, apagar página, desfazer, marcar e baixar', async ({
   page,
 }) => {

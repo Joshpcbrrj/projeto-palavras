@@ -52,7 +52,7 @@ export class ReviewScreen {
    * @param {{groups?: {format: 'PDF'|'EPUB', files: File[]}[]}} [params] arquivos escolhidos na
    *   tela inicial (E13): "Abrir Caderno" e "Abrir arquivo" abrem cada grupo no leitor do
    *   formato, como as áreas desta tela, e depois levam à área do endereço. Com `then` (E13
-   *   2/2: "Editar Caderno", "Criar lição" ou "Editar lição" sem Caderno aberto), a ação
+   *   2/2: "Editar Caderno" sem Caderno aberto), a ação
    *   acontece no Caderno aberto agora.
    */
   constructor({ groups, then } = {}) {

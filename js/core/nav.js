@@ -15,6 +15,11 @@ export const ROUTES = Object.freeze({
   LANGUAGES: 'idiomas',
   /** Página "Apoie o projeto", aberta pela linha do rodapé (E13). */
   SUPPORT: 'apoie',
+  /**
+   * Editor geral do conteúdo (Prompt 3, Decisão 80e): `conteudo/<tipo>`, uma rota por tipo do
+   * catálogo (`contentRoute`, em `study/content-editor.js`).
+   */
+  CONTENT: 'conteudo',
 });
 
 /** Áreas da tela Revisar que as entradas do menu abrem (`#/revisar?area=…`). */
