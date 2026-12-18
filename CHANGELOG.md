@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- A conferência após o merge usa o resumo dos checks do PR e do commit na `main`. As validações locais antes do PR continuam obrigatórias.
+
 ## [3.46.3] - 2026-12-18
 
 ### Correções
