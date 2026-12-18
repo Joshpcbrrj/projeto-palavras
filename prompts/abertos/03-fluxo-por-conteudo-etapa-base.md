@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste de 18/12/2026 (Decisão 84d):** a parte 1c (3.45.0) também reduz os ícones dos cartões de "Criar conteúdo" (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e "Mais tipos") de 44 para 32 px (`.content-card__icon`, em css/screens/home.css, com o tamanho da fonte do ícone acompanhando), abrindo espaço para os cartões Diagrama XML e Mapa mental dos Prompts 13b e 13c. Antes do código, gerar a demo da tela inicial (prompts/planejamento/saidas/telas/), no tema escuro e no celular, e parar para a aprovação (Decisão 74). Atualizar a referência de tests/stylesheets.test.js.
+
 ```txt
 Escopo: a etapa base da Decisão 80, com as respostas da Decisão 81, em duas partes. 1/2: a parte de baixo da tela inicial ("Criar conteúdo" com um cartão por tipo e "Continuar"), o editor geral com rota e módulo próprios, os tipos Documentação, Diário e Conteúdo livre (com o corpo em texto simples), o conteúdo avulso ("Salvar avulso", "Abrir conteúdo salvo") e o "Adicionar ao caderno", e o nome "Marcador" para o progresso salvo (a antiga E20, Decisão 77). 2/2: a Nota de cada conteúdo e a troca de "Lição" por "Conteúdo" na interface, no PDF, no EPUB e na recuperação. Fica para depois: o calendário em "Continuar" (Prompt 4); o visualizador do cartão Ler (Prompt 5); as etiquetas de funcionalidade e o "Editar caderno" em dois níveis (Prompt 7); o corpo em Markdown e o editor no estilo do Joplin (Prompt 10); os blocos de música (Prompt 11); os campos próprios (Prompt 12); o editor do Conteúdo livre (Prompt 13); o visual definitivo (Prompt 28); o nome do campo `sessoes` no formato final (Prompt 32).
 

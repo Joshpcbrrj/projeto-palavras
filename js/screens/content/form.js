@@ -12,9 +12,11 @@ import { FIELD_FORMATS, LANGUAGES, LESSON_FIELDS, LESSON_TYPE_CATALOG } from '..
 import { html } from '../../core/dom.js';
 import {
   CONTENT_EDITOR_TEXTS,
+  SAVE_FORMATS,
   TITLE_LINE,
   contentPreview,
   editorTypes,
+  isLanguageContent,
 } from '../../study/content-editor.js';
 import { MAX_FIELD_LENGTH, TYPE_LABEL, YEAR_LIMITS } from '../../study/notebook-types.js';
 import { MAX_TITLE } from '../../study/notebook-manage.js';
@@ -95,22 +97,73 @@ export function previewHtml(content) {
 /** O nome do tipo no título da barra ("Novo conteúdo · Diário"). */
 export const typeTitleHtml = (type) => html`<span>${LESSON_TYPE_CATALOG[type].nome}</span>`;
 
+/** Rótulos dos formatos do "Salvar avulso" (siglas, iguais em todos os idiomas). */
+const FORMAT_LABELS = Object.freeze({
+  [SAVE_FORMATS.JSON]: 'JSON',
+  [SAVE_FORMATS.PDF]: 'PDF',
+  [SAVE_FORMATS.EPUB]: 'EPUB',
+});
+
+/** "Salvar avulso ▾" e os formatos (como o menu do cartão Ler). */
+function saveMenuHtml() {
+  const t = CONTENT_EDITOR_TEXTS;
+  return html`<div class="content-save">
+    <button
+      type="button"
+      class="btn btn--secondary"
+      data-content-save-toggle
+      aria-expanded="false"
+      aria-controls="contentSaveFormats"
+    >
+      ${t.salvarAvulso} <span aria-hidden="true">▾</span>
+    </button>
+    <div class="content-save__formats" id="contentSaveFormats" role="group" aria-label="${t.formatos}" hidden>
+      ${Object.values(SAVE_FORMATS).map(
+        (format) =>
+          html`<button type="button" class="btn btn--ghost btn--small" data-content-save="${format}">
+            ${FORMAT_LABELS[format]}
+          </button>`
+      )}
+    </div>
+  </div>`;
+}
+
+/** O tipo: no editor geral, a escolha entre os tipos; no Idiomas, só o tipo do arquivo (D8). */
+function typeSelectHtml(content, locked) {
+  const types = locked ? [content.tipo] : editorTypes();
+  return html`<select class="input" id="contentType" data-content-type ${locked ? html`disabled` : ''}>
+    ${types.map(
+      (type) =>
+        html`<option value="${type}" ${type === content.tipo ? html`selected` : ''}>
+          ${LESSON_TYPE_CATALOG[type].nome}
+        </option>`
+    )}
+  </select>`;
+}
+
 /**
  * A tela inteira do editor.
- * @param {object} content o conteúdo (`newContent`)
+ * @param {object} content o conteúdo (`newContent` ou `contentFromPackage`)
  */
 export function editorHtml(content) {
   const t = CONTENT_EDITOR_TEXTS;
+  const locked = isLanguageContent(content);
   return html`<section class="screen screen--content" data-content-view="edit">
     <div class="content-bar">
       <p class="back-link content-bar__back">
         <a href="#/"><span aria-hidden="true">←</span> ${t.inicio}</a>
       </p>
       <h1 class="content-bar__title">
-        <span>${t.novo}</span> ·
+        <span>${content.pacote ? t.salvo : t.novo}</span> ·
         <span data-content-type-title>${typeTitleHtml(content.tipo)}</span>
       </h1>
       <div class="content-bar__actions">
+        ${saveMenuHtml()}
+        ${
+          locked
+            ? html`<button type="button" class="btn btn--secondary" data-content-study>${t.estudar}</button>`
+            : ''
+        }
         <button type="button" class="btn btn--primary" data-content-add>${t.adicionar}</button>
       </div>
     </div>
@@ -127,18 +180,11 @@ export function editorHtml(content) {
         <div class="content-editor__row">
           <div class="field">
             <label class="field__label" for="contentType">${t.tipo}</label>
-            <select class="input" id="contentType" data-content-type>
-              ${editorTypes().map(
-                (type) =>
-                  html`<option value="${type}" ${type === content.tipo ? html`selected` : ''}>
-                    ${LESSON_TYPE_CATALOG[type].nome}
-                  </option>`
-              )}
-            </select>
+            ${typeSelectHtml(content, locked)}
           </div>
           <div class="field">
             <label class="field__label" for="contentLanguage">${t.idioma}</label>
-            <select class="input" id="contentLanguage" data-content-language>
+            <select class="input" id="contentLanguage" data-content-language ${locked ? html`disabled` : ''}>
               ${Object.keys(LANGUAGES).map(
                 (code) =>
                   html`<option value="${code}" ${code === content.idioma ? html`selected` : ''}>
@@ -169,10 +215,11 @@ export function editorHtml(content) {
             data-content-text
             data-i18n-ignore
             aria-describedby="contentTextHelp"
+            ${locked ? html`readonly` : ''}
           >
 ${content.texto}</textarea
           >
-          <span class="field__help" id="contentTextHelp">${t.ajudaTexto}</span>
+          <span class="field__help" id="contentTextHelp">${locked ? t.somenteLeitura : t.ajudaTexto}</span>
         </div>
         <p class="notebook-notice" data-content-status data-i18n-ignore role="alert"></p>
       </form>

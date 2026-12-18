@@ -50,7 +50,7 @@ test('a tela inicial segue a demo: Caderno no alto, "Criar conteúdo", "Continua
     'Conteúdo livre',
   ]);
   await expect(page.locator('[data-more-type]')).toHaveCount(6);
-  await expect(page.getByRole('button', { name: /Abrir progresso salvo/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Abrir marcador/ })).toBeVisible();
   await expect(page.locator('.mode')).toHaveCount(0);
   // Sem o guia (Prompt 52), a faixa do manual não aparece.
   await expect(page.locator('[data-manual-strip]')).toHaveCount(0);
@@ -150,7 +150,7 @@ test('Idiomas: os três modos, ir a Palavras e voltar', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Idiomas');
   await expect(page.locator('.mode__title')).toHaveText(['Textos', 'Frases', 'Palavras']);
   await expect(page.getByRole('button', { name: '📓 Criar Caderno de Idiomas' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Abrir progresso salvo/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Abrir marcador/ })).toBeVisible();
   await checkAccessibility(page, 'Subpágina Idiomas');
 
   await page.locator('.mode', { hasText: 'Palavras' }).click();

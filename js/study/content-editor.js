@@ -2,6 +2,9 @@
  * Editor geral do conteúdo (Prompt 3, 1/2; Decisões 80e, 81f e 83): os tipos que ele edita, a
  * rota de cada um, o conteúdo novo com os campos já preenchidos, a prévia de como fica no livro,
  * a lição pronta para o Caderno e o "Adicionar ao caderno" (Caderno sugerido, "Onde entra").
+ * Na parte 1b, o conteúdo avulso: o pacote v3 com `tipoConteudo` e `campos` ("Salvar avulso",
+ * Decisão 81a), o conteúdo reaberto de um arquivo ("Abrir conteúdo salvo") e o de Idiomas,
+ * com o corpo só para leitura (D8).
  *
  * Tudo sai do catálogo de `js/config.js` (`LESSON_TYPE_CATALOG`, `LESSON_FIELDS`): um tipo novo
  * do catálogo (ou, no Prompt 13a, um tipo criado pela pessoa) entra no editor sem mexer na
@@ -18,7 +21,9 @@ import {
   TYPES,
 } from '../config.js';
 import { ROUTES } from '../core/nav.js';
-import { isoDate } from '../core/utils.js';
+import { fileTimestamp, isoDate, slug } from '../core/utils.js';
+import { createPackage, validatePackage } from '../pdf/format.js';
+import { NOTEBOOK_FORMAT } from './notebook.js';
 import { mergeFieldValues } from './lesson-details.js';
 import { validateFields } from './notebook.js';
 import { moveLesson } from './notebook-manage.js';
@@ -43,10 +48,20 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
   adicionar: 'Adicionar ao caderno',
   sairTitulo: 'Sair sem salvar?',
   sairMensagem:
-    'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.',
+    'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.',
   sairConfirmar: 'Sair sem salvar',
   continuar: 'Continuar editando',
+  salvo: 'Conteúdo salvo',
+  salvarAvulso: 'Salvar avulso',
+  formatos: 'Formato do arquivo',
+  avulsoSalvo: 'Conteúdo salvo: {x}',
+  estudar: 'Estudar agora',
+  somenteLeitura:
+    'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.',
 });
+
+/** Formatos do "Salvar avulso" (Decisão 81a): o pacote em JSON, o PDF e o EPUB. */
+export const SAVE_FORMATS = Object.freeze({ JSON: 'json', PDF: 'pdf', EPUB: 'epub' });
 
 /** Rótulo da linha do título na prévia ("Título: …", Decisão 80a). */
 export const TITLE_LINE = 'Título';
@@ -58,8 +73,27 @@ export const editorTypes = (catalog = LESSON_TYPE_CATALOG) =>
 /** O tipo é editado no editor geral. */
 export const isEditorType = (type) => editorTypes().includes(type);
 
+/** Tipos de Idiomas, que abrem no editor só com um arquivo, com o corpo só para leitura (D8). */
+export const LANGUAGE_TYPES = Object.freeze([TYPES.WORDS, TYPES.SENTENCES, TYPES.TEXT]);
+
+/** Conteúdo de Idiomas aberto de um arquivo: só o título muda (D8, questão 4 da 1b). */
+export const isLanguageContent = (content) => LANGUAGE_TYPES.includes(content.tipo);
+
+/** Tela de estudo de um tipo de Idiomas (o endereço digitado sem arquivo vai para ela). */
+const LANGUAGE_ROUTES = Object.freeze({
+  [TYPES.WORDS]: ROUTES.WORDS,
+  [TYPES.SENTENCES]: ROUTES.SENTENCES,
+  [TYPES.TEXT]: ROUTES.TEXT,
+});
+
+/** A tela de estudo do tipo de Idiomas; nos outros tipos, null. */
+export const languageRoute = (type) => LANGUAGE_ROUTES[type] ?? null;
+
 /** Rota do editor de um tipo: `conteudo/<tipo>` (D15: uma rota por tipo, gerada do catálogo). */
 export const contentRoute = (type) => `${ROUTES.CONTENT}/${type}`;
+
+/** Rotas do editor: os tipos do editor geral e os de Idiomas (só com um arquivo aberto). */
+export const contentRoutes = () => [...editorTypes(), ...LANGUAGE_TYPES].map(contentRoute);
 
 /** Valor inicial de um campo ao criar: a data de hoje no formato de data (Decisão 81f). */
 function initialFieldValue(key, today) {
@@ -114,6 +148,24 @@ export function currentFields(content) {
   return mergeFieldValues({}, content.tipo, values) ?? {};
 }
 
+/**
+ * O conteúdo do editor a partir de um pacote aberto ("Abrir conteúdo salvo"). O pacote fica
+ * junto (`pacote`), para o próximo "Salvar avulso" manter o `id` e a data de criação e, no
+ * Idiomas, as traduções e o progresso. O tipo é o `tipoConteudo`; sem ele, o modo (Idiomas).
+ * @param {object} pkg pacote validado
+ */
+export function contentFromPackage(pkg) {
+  const type = pkg.tipoConteudo ?? pkg.tipo;
+  return {
+    tipo: type,
+    idioma: pkg.idiomaOrigem,
+    titulo: pkg.titulo,
+    texto: pkg.tipo === TYPES.TEXT ? pkg.texto : pkg.itens.join('\n'),
+    campos: { ...pkg.campos },
+    pacote: pkg,
+  };
+}
+
 /** Houve mudança desde o conteúdo novo (para perguntar antes de sair). */
 export const contentChanged = (content, initial) =>
   JSON.stringify({ ...content, campos: currentFields(content) }) !==
@@ -154,8 +206,83 @@ export function contentLesson(content) {
   });
 }
 
+/**
+ * O pacote do "Salvar avulso" (Decisão 81a): um pacote v3 de Texto com o tipo do conteúdo
+ * (`tipoConteudo`) e os campos do tipo atual, sem revisão agendada. Reaberto, mantém o `id` e a
+ * data de criação. No Idiomas, o pacote aberto inteiro, só com o título novo (D8).
+ * @throws {import('./notebook.js').NotebookError} conteúdo vazio ou campo inválido
+ */
+export function contentPackage(content) {
+  if (isLanguageContent(content)) {
+    return validatePackage({
+      ...content.pacote,
+      titulo: content.titulo.trim() || content.pacote.titulo,
+    });
+  }
+  const lesson = contentLesson(content);
+  const fields = currentFields(content);
+  return createPackage({
+    ...lesson.conteudo,
+    revisao: null,
+    tipoConteudo: content.tipo,
+    ...(Object.keys(fields).length ? { campos: fields } : {}),
+    ...(content.pacote ? { id: content.pacote.id, criadoEm: content.pacote.criadoEm } : {}),
+  });
+}
+
+/** Prefixo do arquivo baixado: o modo no Idiomas (como sempre), `conteudo` nos outros tipos. */
+const FILE_PREFIX = Object.freeze({
+  [TYPES.WORDS]: 'palavras',
+  [TYPES.SENTENCES]: 'frases',
+  [TYPES.TEXT]: 'texto',
+});
+
+/**
+ * Nome do arquivo do conteúdo avulso: `conteudo_<título>_<AAAA-MM-DD>_<HHhMM>.<formato>` (questão
+ * 2 da 1b); no Idiomas, o prefixo do modo, como o PDF e o EPUB de sempre.
+ * @param {object} pkg
+ * @param {string} format `SAVE_FORMATS`
+ */
+export function contentFileName(pkg, format, date = new Date()) {
+  const prefix = pkg.tipoConteudo ? 'conteudo' : FILE_PREFIX[pkg.tipo];
+  return `${prefix}_${slug(pkg.titulo, 30)}_${fileTimestamp(date)}.${format}`;
+}
+
+/** Recusas do "Abrir conteúdo salvo", com o caminho certo (questão 5 da 1b). */
+export const SAVED_CONTENT_MESSAGES = Object.freeze({
+  caderno: 'Este arquivo é um Caderno: use Abrir Caderno.',
+  marcador: 'Este arquivo é um Marcador: use Abrir marcador.',
+  fora: 'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.',
+});
+
+/** Erro do "Abrir conteúdo salvo", com a mensagem pronta para a pessoa. */
+export class SavedContentError extends Error {
+  constructor(key) {
+    super(SAVED_CONTENT_MESSAGES[key]);
+    this.name = 'SavedContentError';
+    this.motivo = key;
+  }
+}
+
+/**
+ * Escolhe o conteúdo salvo entre o que o leitor de arquivos devolveu: só um pacote do app
+ * (`origin: 'pacote'`). Caderno, Marcador e arquivo de fora são recusados com o caminho certo.
+ * @param {object[]} results o retorno de `readFile` ou `readEpubFile`
+ * @returns {object} o pacote, sem `fileName` e `origin`
+ * @throws {SavedContentError}
+ */
+export function savedContentFrom(results) {
+  const [first] = results;
+  if (first?.formato === NOTEBOOK_FORMAT) throw new SavedContentError('caderno');
+  if (results.length !== 1 || first?.origin !== 'pacote') throw new SavedContentError('fora');
+  const { fileName: _name, origin: _origin, ...pkg } = first;
+  return pkg;
+}
+
 /** Entrada da lição para `createWrittenNotebook` e `appendWrittenLesson` (sem o idioma). */
 export function contentLessonInput(content) {
+  // Idiomas: o pacote inteiro, com o título novo (`lessonFromMaterial`).
+  if (isLanguageContent(content)) return { material: contentPackage(content) };
   const fields = currentFields(content);
   return {
     tipo: content.tipo,

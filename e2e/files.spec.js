@@ -57,14 +57,16 @@ test('exporta o EPUB e reabre na tela Revisar com o mesmo pacote', async ({ page
   await reopen(page, '#epubInput', epub);
 });
 
-test('salva o progresso em JSON e abre de novo', async ({ page }) => {
+test('salva o Marcador e o abre em "Continuar" na tela inicial', async ({ page }) => {
   await prepareExport(page);
   const json = await download(page, () => page.click('#btnSaveProgress'));
-  expect(json.nome).toMatch(/^progresso_palavras-de-teste_.+\.json$/);
+  expect(json.nome).toMatch(/^marcador_palavras-de-teste_.+\.json$/);
   const progress = JSON.parse(json.bytes.toString());
   expect(JSON.stringify(progress)).toContain(TITLE);
 
   await open(page);
+  await expect(page.getByRole('button', { name: /Abrir marcador/ })).toBeVisible();
+  await expect(page.getByText('O Marcador é o arquivo .json do seu progresso')).toBeVisible();
   await uploadFile(page, '#progressFile', json);
   await expect(page.getByText(TITLE).first()).toBeVisible();
   await checkAccessibility(page, 'Progresso aberto');

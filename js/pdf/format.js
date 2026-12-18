@@ -21,12 +21,17 @@
  *   notas?: string[] (opcional, na ordem dos itens),
  *   progresso?: { revisadoEm, revisarEm, nivel }[] (opcional, na ordem dos itens),
  *   preferenciasEstudo?: object (opcional; controles validados para retomar o material),
+ *   tipoConteudo?: string (opcional; o tipo do catálogo do conteúdo avulso, Prompt 3 1b),
+ *   campos?: object (opcional; os campos do tipo, com as regras da lição do Caderno),
  *   revisao: { etapa, intervaloDias, revisarEm: 'AAAA-MM-DD', historico: string[] }
  * }
  */
 
 import {
   APP,
+  FIELD_FORMATS,
+  LESSON_FIELDS,
+  LESSON_TYPE_CATALOG,
   REVIEW_STEPS,
   LANGUAGES,
   DEFAULT_TARGET_LANGUAGE,
@@ -41,6 +46,7 @@ import {
 } from '../config.js';
 import { isoDate, daysBetween, generateId, parseDate, addDays } from '../core/utils.js';
 import { splitForReading } from '../text/extract.js';
+import { MAX_FIELD_LENGTH, YEAR_LIMITS } from '../study/notebook-types.js';
 
 export const PACKAGE_VERSION = 3;
 export const MARKER = `${APP.id}:v${PACKAGE_VERSION}:`;
@@ -181,6 +187,50 @@ export function reviewStatus(review, today = new Date()) {
   };
 }
 
+/**
+ * Tipo do conteúdo avulso (Prompt 3, 1b; Decisões 81a e 83f): um tipo do catálogo cujo modo é o
+ * `tipo` do pacote. Fora disso, o campo é descartado e vale o modo, como antes.
+ */
+function validateContentType(type, mode) {
+  return typeof type === 'string' &&
+    Object.hasOwn(LESSON_TYPE_CATALOG, type) &&
+    LESSON_TYPE_CATALOG[type].modo === mode &&
+    type !== mode
+    ? type
+    : null;
+}
+
+/**
+ * Campos do conteúdo avulso, com as regras da lição do Caderno (`validateFields`): texto de 1 a
+ * 200 caracteres, ano inteiro de 1 a 9999 e data `AAAA-MM-DD` válida. Ao contrário do Caderno,
+ * um campo inválido é descartado sozinho e o arquivo abre (Decisão 83f). Saem na ordem do
+ * catálogo.
+ */
+function validateContentFields(fields) {
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return null;
+  const result = {};
+  for (const [key, field] of Object.entries(LESSON_FIELDS)) {
+    if (!Object.hasOwn(fields, key)) continue;
+    const value = fields[key];
+    if (field.formato === FIELD_FORMATS.YEAR) {
+      if (Number.isInteger(value) && value >= YEAR_LIMITS.min && value <= YEAR_LIMITS.max) {
+        result[key] = value;
+      }
+    } else if (field.formato === FIELD_FORMATS.DATE) {
+      if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && validDate(value)) {
+        result[key] = value;
+      }
+    } else {
+      const clean = typeof value === 'string' ? value.trim() : '';
+      if (clean && clean.length <= MAX_FIELD_LENGTH) result[key] = clean;
+    }
+  }
+  return Object.keys(result).length ? result : null;
+}
+
+/** A data existe no calendário (2026-02-30 não existe). */
+const validDate = (text) => isoDate(parseDate(text) ?? new Date(NaN)) === text;
+
 /** Normaliza e valida um pacote. Retorna null se for inválido. */
 export function validatePackage(data) {
   if (!data || typeof data !== 'object') return null;
@@ -216,6 +266,10 @@ export function validatePackage(data) {
   const source = validateSource(data.fonte);
   if (source) pkg.fonte = source;
   if (LEVELS[data.nivel]) pkg.nivel = data.nivel;
+  const contentType = validateContentType(data.tipoConteudo, pkg.tipo);
+  if (contentType) pkg.tipoConteudo = contentType;
+  const contentFields = validateContentFields(data.campos);
+  if (contentFields) pkg.campos = contentFields;
 
   if (pkg.tipo === TYPES.TEXT) {
     pkg.texto = String(data.texto || '');
@@ -367,6 +421,8 @@ export function createPackage({
   incluirFavoritos: includeFavorites,
   marcacoesTexto: textMarks,
   preferenciasEstudo: studyPreferences,
+  tipoConteudo: contentType,
+  campos: fields,
 }) {
   return validatePackage({
     app: APP.id,
@@ -393,6 +449,8 @@ export function createPackage({
     incluirFavoritos: includeFavorites,
     marcacoesTexto: textMarks,
     preferenciasEstudo: studyPreferences,
+    tipoConteudo: contentType,
+    campos: fields,
     // `null` significa "não agendar"; sem o campo, agenda a primeira revisão.
     revisao: review === undefined ? createReview() : review,
   });

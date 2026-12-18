@@ -1,12 +1,14 @@
 # Formato do progresso da sessão (JSON)
 
-O botão **💾 Salvar progresso (JSON)**, nas telas de estudo (Palavras e Frases) e de Texto, baixa um arquivo `.json` com o material e o estado da sessão. Na tela inicial, **💾 Abrir progresso salvo (JSON)** lê o arquivo e abre a tela do material no ponto em que a pessoa parou. O site não guarda o arquivo: ele só existe no aparelho da pessoa.
+O botão **🔖 Salvar marcador**, nas telas de estudo (Palavras e Frases) e de Texto, baixa um arquivo `.json` com o material e o estado da sessão. Em "Continuar", na tela inicial, e na subpágina Idiomas, **🔖 Abrir marcador** lê o arquivo e abre a tela do material no ponto em que a pessoa parou. O site não guarda o arquivo: ele só existe no aparelho da pessoa.
+
+**"Marcador" na interface (3.44.0; Decisões 77 e 83k):** a interface chama este arquivo de **Marcador** (o marcador de livro de cada língua: Bookmark, Marcapáginas, Marque-page, Segnalibro, しおり, 书签, Закладка), em homenagem à habilidade do Chrollo, de Hunter x Hunter. A primeira vez que o nome aparece em cada tela, a ajuda diz: "O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou." O formato, a extensão e o campo `formato: "progresso"` não mudam, e um arquivo salvo antes da troca abre igual. O JSON do Caderno continua com o nome de hoje.
 
 Implementação: [`js/study/progress.js`](../js/study/progress.js).
 
 ## Nome do arquivo
 
-`progresso_<título>_<AAAA-MM-DD>_<HHhMM>.json`, com o mesmo título curto e o mesmo carimbo de data e hora local do PDF. Exemplo: `progresso_viagem_2026-12-03_09h05.json`.
+`marcador_<título>_<AAAA-MM-DD>_<HHhMM>.json` (desde a 3.44.0; antes, `progresso_…`), com o mesmo título curto e o mesmo carimbo de data e hora local do PDF. Exemplo: `marcador_viagem_2026-12-03_09h05.json`. O nome não faz parte do formato: um arquivo `progresso_…json` abre igual.
 
 ## Estrutura (versão 1)
 
@@ -74,11 +76,11 @@ Qualquer falha recusa o arquivo com uma mensagem clara, sem corrigir dados em si
 
 ## Versão
 
-Não há compatibilidade com outras versões. Uma mudança no formato aumenta `versao`, e os arquivos de outras versões são recusados com a mensagem "Este progresso foi salvo por outra versão do app e não pode ser aberto.", sem migração.
+Não há compatibilidade com outras versões. Uma mudança no formato aumenta `versao`, e os arquivos de outras versões são recusados com a mensagem "Este Marcador foi salvo por outra versão do app e não pode ser aberto.", sem migração.
 
 ## Sair sem salvar
 
-Ao sair de uma tela de estudo ou de texto por um link ou pelo botão "voltar" com progresso que ainda não foi salvo, o app pergunta "Sair sem salvar o progresso?". Salvar o progresso (JSON) ou exportar um PDF ou EPUB do material completo encerra o aviso. A navegação feita pelo próprio app (por exemplo, "Estudar as palavras" no leitor) não pergunta.
+Ao sair de uma tela de estudo ou de texto por um link ou pelo botão "voltar" com progresso que ainda não foi salvo, o app pergunta "Sair sem salvar o progresso?". Salvar o Marcador ou exportar um PDF ou EPUB do material completo encerra o aviso. A navegação feita pelo próprio app (por exemplo, "Estudar as palavras" no leitor) não pergunta.
 
 ## Exemplo (Frases)
 

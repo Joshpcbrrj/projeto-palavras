@@ -1,14 +1,23 @@
 /**
- * Ações da tela inicial (E13 e Prompt 3): "Criar Caderno" (o diálogo da E11) e "Abrir progresso
- * salvo (JSON)", em "Continuar" e na subpágina Idiomas, e a escolha do Caderno (2/2) para
+ * Ações da tela inicial (E13 e Prompt 3): "Criar Caderno" (o diálogo da E11), "Abrir conteúdo
+ * salvo" (1b) e "Abrir marcador" (o progresso salvo, Decisão 77), em "Continuar" e, o Marcador,
+ * também na subpágina Idiomas, e a escolha do Caderno (2/2) para
  * "Editar Caderno" e o "Editar um conteúdo" dele. As regras da escolha ficam em
  * `study/home-actions.js`; aqui, só a ordem dos diálogos.
  */
 
 import { TYPES } from '../config.js';
-import { html } from '../core/dom.js';
+import { html, readFileText } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
-import { readProgressFile } from '../study/progress.js';
+import { isEpubFile, readEpubFile } from '../epub/importer.js';
+import { parseJson, readFile } from '../pdf/importer.js';
+import {
+  SavedContentError,
+  contentFromPackage,
+  contentRoute,
+  savedContentFrom,
+} from '../study/content-editor.js';
+import { BOOKMARK_HELP, PROGRESS_FORMAT, readProgressFile } from '../study/progress.js';
 import { notebookChoice, openedIndexes } from '../study/home-actions.js';
 import { CHOICE_EXTRA, chooseNotebook } from './chooseNotebook.js';
 import { openCreatedNotebook, openNotebookEntries, runNotebookAction } from './openNotebooks.js';
@@ -50,17 +59,23 @@ export const NOTEBOOK_DEPS = Object.freeze({
   go: navigate,
 });
 
-/** Botão "Abrir progresso salvo (JSON)" e o seletor de arquivo escondido. */
+/** Botão "Abrir marcador" (o progresso salvo, Decisão 77), a ajuda e o seletor escondido. */
 export function progressButtonHtml() {
-  return html`<button type="button" class="menu__review menu__progress" id="btnOpenProgress">
-      💾 Abrir progresso salvo (JSON) <span aria-hidden="true">→</span>
+  return html`<button
+      type="button"
+      class="menu__review menu__progress"
+      id="btnOpenProgress"
+      aria-describedby="progressHelp"
+    >
+      🔖 Abrir marcador <span aria-hidden="true">→</span>
     </button>
+    <p class="field__help menu__progress-help" id="progressHelp">${BOOKMARK_HELP}</p>
     <input
       type="file"
       id="progressFile"
       accept=".json,application/json"
       hidden
-      aria-label="Arquivo de progresso salvo"
+      aria-label="Arquivo do Marcador"
     />`;
 }
 
@@ -75,7 +90,67 @@ export function bindProgressButton(root) {
     try {
       openProgress(await readProgressFile(file));
     } catch (error) {
-      toast.erro(error.message || 'Não foi possível abrir o progresso.');
+      toast.erro(error.message || 'Não foi possível abrir o Marcador.');
+    }
+  });
+}
+
+/**
+ * Lê o arquivo do "Abrir conteúdo salvo" (Prompt 3, 1b): JSON, PDF ou EPUB com o pacote do app.
+ * Um Marcador (o JSON do progresso), um Caderno ou um arquivo de fora são recusados com o
+ * caminho certo (questão 5 da 1b).
+ * @param {File} file
+ * @param {{readEpub?: Function, read?: Function}} [readers] injetáveis nos testes
+ * @returns {Promise<object>} o pacote
+ * @throws {SavedContentError|Error}
+ */
+export async function readSavedContent(file, { readEpub = readEpubFile, read = readFile } = {}) {
+  if (/\.json$/i.test(file.name)) {
+    const text = await readFileText(file);
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      // O leitor do JSON dá a mensagem própria do arquivo inválido.
+    }
+    if (data?.formato === PROGRESS_FORMAT) throw new SavedContentError('marcador');
+    return savedContentFrom(parseJson(text, file.name));
+  }
+  return savedContentFrom(await (isEpubFile(file) ? readEpub(file) : read(file)));
+}
+
+/** Botão "Abrir conteúdo salvo" e o seletor de arquivo escondido (em "Continuar"). */
+export function savedContentButtonHtml() {
+  return html`<button type="button" class="menu__review menu__saved" id="btnOpenSaved">
+      📂 Abrir conteúdo salvo <span aria-hidden="true">→</span>
+    </button>
+    <input
+      type="file"
+      id="savedContentFile"
+      accept=".json,.pdf,.epub,application/json,application/pdf,application/epub+zip"
+      hidden
+      aria-label="Arquivo do conteúdo salvo"
+    />`;
+}
+
+/**
+ * Liga o "Abrir conteúdo salvo": o arquivo válido abre no editor com tudo preenchido; o
+ * inválido avisa, com o caminho certo.
+ * @param {HTMLElement} root
+ * @param {{read?: Function, go?: Function}} [deps] injetáveis nos testes
+ */
+export function bindSavedContentButton(root, { read = readSavedContent, go = navigate } = {}) {
+  const input = root.querySelector('#savedContentFile');
+  root.querySelector('#btnOpenSaved').addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const [file] = input.files;
+    input.value = '';
+    if (!file) return;
+    try {
+      const pkg = await read(file);
+      go(contentRoute(contentFromPackage(pkg).tipo), { conteudo: pkg });
+    } catch (error) {
+      toast.erro(error.message || 'Não foi possível abrir o conteúdo salvo.');
     }
   });
 }

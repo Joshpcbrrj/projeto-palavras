@@ -1,8 +1,8 @@
 /**
  * Tela inicial organizada pelo Caderno (E13, Decisão 74, com o layout das Decisões 80 e 81 no
  * Prompt 3): a faixa "Manual do app" (só com o guia do idioma), as três ações do Caderno (Criar,
- * Abrir e Editar), "Criar conteúdo" (um cartão por tipo e "Mais tipos") e "Continuar" (o
- * progresso salvo e o lugar do calendário). Os três modos de idiomas ficam na subpágina Idiomas.
+ * Abrir e Editar), "Criar conteúdo" (um cartão por tipo e "Mais tipos") e "Continuar" ("Abrir
+ * conteúdo salvo", "Abrir marcador" e o lugar do calendário). Os três modos de idiomas ficam na subpágina Idiomas.
  * A lógica fica em `study/home-actions.js`.
  */
 
@@ -23,9 +23,11 @@ import {
   CHOICE_DEPS,
   NOTEBOOK_DEPS,
   bindProgressButton,
+  bindSavedContentButton,
   chooseAndRun,
   createAndOpenNotebook,
   progressButtonHtml,
+  savedContentButtonHtml,
 } from '../ui/homeActions.js';
 
 /** Textos fixos da tela inicial (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -193,7 +195,7 @@ export class MenuScreen {
           </section>
           <section class="home-section" aria-labelledby="homeContinueTitle">
             <h2 class="home-section__title" id="homeContinueTitle">${t.continue}</h2>
-            <div class="home-continue">${progressButtonHtml()}</div>
+            <div class="home-continue">${savedContentButtonHtml()} ${progressButtonHtml()}</div>
             <div data-home-calendar></div>
           </section>
           <input
@@ -275,6 +277,7 @@ export class MenuScreen {
       navigate(route, { groups });
     });
 
+    bindSavedContentButton(root);
     bindProgressButton(root);
   }
 }

@@ -40,6 +40,8 @@ O Base64 mantém o campo em ASCII puro, então acentos e escritas não latinas s
     "url": "https://simple.wikipedia.org/wiki/Economics",
     "licenca": "CC BY-SA 4.0"
   },
+  "tipoConteudo": "diario",       // opcional (3.44.0): o tipo do catálogo do conteúdo avulso
+  "campos": { "data": "2026-12-18" }, // opcional (3.44.0): os campos desse tipo
   "revisao": {                    // opcional
     "etapa": 1,                   // posição em [1, 3, 7, 14, 30, 60] dias
     "intervaloDias": 3,
@@ -49,7 +51,24 @@ O Base64 mantém o campo em ASCII puro, então acentos e escritas não latinas s
 }
 ```
 
-Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda importa arquivos JSON de materiais legados no formato `{ "app": "aprendendo-palavras", "materiais": [ … ] }`; a versão atual não exporta JSON. Essa leitura é temporária e será removida (ver "Mudanças de formato").
+Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda importa arquivos JSON de materiais legados no formato `{ "app": "aprendendo-palavras", "materiais": [ … ] }`. Essa leitura é temporária e será removida (ver "Mudanças de formato").
+
+### Conteúdo avulso (3.44.0; Prompt 3, parte 1b; Decisões 81a e 83f a 83h)
+
+Todo conteúdo nasce avulso: no editor geral, **Salvar avulso** baixa o pacote v3 em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** (em "Continuar", na tela inicial) o reabre no editor. É o mesmo pacote, com dois campos opcionais, sem subir a versão (exceção aprovada da Decisão 81):
+
+| Campo          | Formato                                                                                                                                                  | Inválido                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `tipoConteudo` | um tipo do catálogo (`LESSON_TYPE_CATALOG`) cujo modo é o `tipo` do pacote e diferente dele (`diario`, `receita`…)                                       | descartado; vale o modo, como antes                                |
+| `campos`       | objeto com chaves de `LESSON_FIELDS`, nas regras da lição do Caderno: texto de 1 a 200 caracteres, ano inteiro de 1 a 9999, data `AAAA-MM-DD` que existe | só o campo inválido é descartado; sem nenhum válido, o objeto some |
+
+- O arquivo abre mesmo com um campo inválido (Decisão 83f). Os campos saem na ordem do catálogo.
+- O corpo continua em `texto` (os tipos novos são todos do modo Texto), sem campo novo. O conteúdo avulso sai com `revisao: null` (os conteúdos de recordação não entram em revisão, Decisões 50 e 53).
+- Tamanho medido: um Diário com a data acrescenta 55 bytes ao JSON e 72 ao Base64 embutido; uma Receita com três campos, 97 e 132.
+- O **JSON** do avulso é o próprio pacote (Decisão 83g), lido pelo mesmo leitor do JSON de material (`parseJson`).
+- Um conteúdo de **Idiomas** (sem `tipoConteudo`) reaberto no editor mostra o corpo só para leitura (Decisão 83h); "Salvar avulso" devolve o pacote inteiro, só com o título novo, e "Adicionar ao caderno" leva o material inteiro (traduções e progresso), como o "Incrementar ao Caderno".
+- Ao virar lição de um Caderno (pelo editor ou pelo "Criar Caderno" de um material aberto), `tipoConteudo` e `campos` passam para o `tipo` e os `campos` da lição (`lessonFromMaterial`) e saem do corpo.
+- "Abrir conteúdo salvo" recusa, com o caminho certo, um Caderno ("use Abrir Caderno"), um Marcador ("use Abrir marcador") e um arquivo sem o pacote ("use o cartão Ler").
 
 ## Revisão espaçada
 
@@ -76,6 +95,7 @@ Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda
 - Nos textos, linhas curtas sem pontuação final (títulos de seção) aparecem em destaque.
 - Quando o conteúdo tem `fonte`, uma linha de atribuição (com link) aparece após o texto.
 - Logo depois do conteúdo, o quadro “Como revisar este arquivo”.
+- Conteúdo avulso com `tipoConteudo` (3.44.0, `js/study/content-file.js`, o mesmo no EPUB): o cabeçalho mostra o nome do tipo (“DIÁRIO · Português”); cada campo preenchido sai numa linha de 9 pt antes do corpo (“Data: 2026-12-18”), como no início da lição do Caderno; o checklist da revisão não aparece; o quadro do fim passa a “Como abrir este arquivo”, com “escolha "Abrir conteúdo salvo"”.
 - Com `traducao`: uma página extra no fim, “Tradução (português)”, com a mesma numeração da lista (palavras/frases) ou os mesmos parágrafos e títulos (textos). Uma tradução de lista só é aceita se tiver um item para cada item da lista.
 - PDFs das versões 3.3 a 3.5 podem ter um campo `glossario` (tradução antiga); ele é ignorado na leitura enquanto a leitura de formatos antigos existir.
 - Rodapé de cada página com o nome do app, a data de geração e “Página X de Y”.
@@ -86,7 +106,7 @@ Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda
 
 ## Nome dos arquivos
 
-O PDF segue o formato `<tipo>_<titulo>_<data>_<hora>.pdf`. O prefixo identifica o modo (`texto`, `frases` ou `palavras`), e a data/hora usa o relógio local do dispositivo. Por exemplo: `frases_viagem_2026-10-18_09h05.pdf`. O MP3 exportado sozinho usa o mesmo padrão e extensão `.mp3`; no kit, ambos compartilham exatamente o mesmo nome-base.
+O PDF segue o formato `<tipo>_<titulo>_<data>_<hora>.pdf`. O prefixo identifica o modo (`texto`, `frases` ou `palavras`), e a data/hora usa o relógio local do dispositivo. Por exemplo: `frases_viagem_2026-10-18_09h05.pdf`. O conteúdo avulso dos tipos com `tipoConteudo` usa o prefixo `conteudo` em JSON, PDF e EPUB (`conteudo_meu-dia_2026-12-18_10h05.json`); o de Idiomas, o prefixo do modo. O MP3 exportado sozinho usa o mesmo padrão e extensão `.mp3`; no kit, ambos compartilham exatamente o mesmo nome-base.
 
 O MP3 usa tags ID3v2.3 (UTF-16) com título, artista/app, tipo e ano; o comentário inclui idioma e, quando escolhida, a data `Revisar em`. A ordem aleatória do áudio de palavras/frases não muda a lista no PDF; quando a opção de numeração está ligada, ela se refere à posição original na lista.
 

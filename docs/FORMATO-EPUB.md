@@ -49,6 +49,7 @@ O pacote completo (o mesmo objeto que o PDF grava nas propriedades do documento)
 - O valor é gerado por `encodePackage` e lido por `decodePackage` (em `js/pdf/format.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador, sem leitura da versão anterior nem migração, valendo para PDF e EPUB ao mesmo tempo.
 - O pacote inclui título, idiomas, itens, contexto, significados, notas, favoritos, marcações, fonte, tradução e a agenda de revisão (`progresso`/`revisao`). Ao reabrir, o material volta igual ao exportado (o teste de ida e volta compara o pacote inteiro).
 - Leitores de EPUB ignoram propriedades com prefixo desconhecido; o EPUBCheck aceita a declaração.
+- Conteúdo avulso (3.44.0): os campos opcionais `tipoConteudo` e `campos` do pacote, descritos em `FORMATO-PDF.md` ("Conteúdo avulso"), vão no mesmo pacote e voltam iguais ao reabrir em "Abrir conteúdo salvo".
 
 ### EPUB do Caderno de Estudos
 
@@ -106,6 +107,7 @@ O capítulo do material tem as mesmas partes do PDF, na mesma ordem:
 - **Texto:** parágrafos, com títulos de seção (`looksLikeTitle`, a mesma regra do PDF) em `<h2>` e trechos marcados destacados com a etiqueta "REVISAR". Com tradução alinhada, cada trecho aparece seguido da tradução, como no PDF bilíngue.
 - **Frases e palavras:** lista numerada na ordem original, com contexto, significado, nota, última revisão e nível. Itens fracos ou vencidos ficam destacados e os favoritos aparecem numa seção própria. No EPUB do Caderno, o item já estudado numa lição mais antiga (P5f) leva `class="repetida"` e, por último, o aviso `<p class="detalhe repetida"><a href="sessao-N.xhtml">Palavra já estudada na Lição N</a></p>`, com o link para o capítulo da lição de origem (ver `FORMATO-CADERNO.md`).
 - **Fonte** com link, **checklist** de estudo, **dica** de reabertura ("…selecione este EPUB.") e **rodapé** com o app e a versão.
+- **Conteúdo avulso** com `tipoConteudo` (3.44.0, como no PDF): a linha do cabeçalho traz o nome do tipo ("DIÁRIO · Português"), e o título do capítulo também; os campos preenchidos vêm antes do corpo, em `<div class="campos">` com um `<p class="detalhe">Data: 2026-12-18</p>` por campo; o checklist não aparece; a dica passa a "Como abrir este arquivo", com "escolha "Abrir conteúdo salvo"".
 - **Tradução (opcional):** capítulo à parte, com título "Tradução (Idioma)", uma descrição e a lista ou os parágrafos traduzidos ("—" para item sem tradução).
 
 Os rótulos seguem o idioma da interface gravado no pacote (`idiomaInterface`), como no PDF.

@@ -59,7 +59,7 @@ describe('fluxo do texto próprio até o PDF revisável', () => {
       '📦 Exportar kit (EPUB + MP3)',
       '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
-      '💾 Salvar progresso (JSON)',
+      '🔖 Salvar marcador',
       '📓 Criar Caderno',
       '➕ Incrementar ao Caderno',
     ]);

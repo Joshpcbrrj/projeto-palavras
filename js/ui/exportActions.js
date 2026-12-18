@@ -7,7 +7,12 @@ import { downloadFile, html, render } from '../core/dom.js';
 import { exportMaterialPdf, kitBaseName } from '../services/export.js';
 import { exportMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
-import { createProgress, progressFileName, serializeProgress } from '../study/progress.js';
+import {
+  BOOKMARK_HELP,
+  createProgress,
+  progressFileName,
+  serializeProgress,
+} from '../study/progress.js';
 import { toggle } from './components.js';
 import { openMp3Export } from './mp3Dialog.js';
 import { toast } from './toast.js';
@@ -33,10 +38,16 @@ export function exportButtons(pdfId) {
       <button type="button" class="btn btn--secondary" id="btnExportMp3">
         🎵 Exportar apenas áudio MP3
       </button>
-      <button type="button" class="btn btn--secondary" id="btnSaveProgress">
-        💾 Salvar progresso (JSON)
+      <button
+        type="button"
+        class="btn btn--secondary"
+        id="btnSaveProgress"
+        aria-describedby="saveProgressHelp"
+      >
+        🔖 Salvar marcador
       </button>
     </div>
+    <p class="field__help" id="saveProgressHelp">${BOOKMARK_HELP}</p>
   `;
 }
 
@@ -191,11 +202,11 @@ export function saveProgress(data, session) {
       new Blob([serializeProgress(progress)], { type: 'application/json;charset=utf-8' }),
       name
     );
-    toast.sucesso(`Progresso salvo: ${name}`);
+    toast.sucesso(`Marcador salvo: ${name}`);
     return progress;
   } catch (error) {
     console.error(error);
-    toast.erro(`Não foi possível salvar o progresso. ${error.message || ''}`);
+    toast.erro(`Não foi possível salvar o Marcador. ${error.message || ''}`);
     return null;
   }
 }

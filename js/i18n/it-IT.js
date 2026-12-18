@@ -744,27 +744,25 @@ export default {
   'Não há conteúdo para gerar o áudio.': 'Non c’è contenuto per generare l’audio.',
 
   // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
-  '💾 Salvar progresso (JSON)': '💾 Salva i progressi (JSON)',
-  '💾 Abrir progresso salvo (JSON)': '💾 Apri progressi salvati (JSON)',
-  'Arquivo de progresso salvo': 'File dei progressi salvati',
+  '🔖 Salvar marcador': '🔖 Salva il segnalibro',
+  '🔖 Abrir marcador': '🔖 Apri segnalibro',
+  'Arquivo do Marcador': 'File del segnalibro',
   '▶ Continuar de onde parou ({atual} de {total})':
     '▶ Riprendi da dove avevi lasciato ({atual} di {total})',
-  'Progresso salvo: {x}': 'Progressi salvati: {x}',
-  'Não foi possível salvar o progresso. {t}': 'Impossibile salvare i progressi. {t}',
-  'Não foi possível abrir o progresso.': 'Impossibile aprire i progressi.',
+  'Marcador salvo: {x}': 'Segnalibro salvato: {x}',
+  'Não foi possível salvar o Marcador. {t}': 'Impossibile salvare il segnalibro. {t}',
+  'Não foi possível abrir o Marcador.': 'Impossibile aprire il segnalibro.',
   'Não há material para salvar.': 'Non c’è materiale da salvare.',
-  'O arquivo de progresso é grande demais (limite de 5 MB).':
-    'Il file dei progressi è troppo grande (limite di 5 MB).',
+  'O Marcador é grande demais (limite de 5 MB).': 'Il segnalibro è troppo grande (limite di 5 MB).',
   'O arquivo não é um JSON válido.': 'Il file non è un JSON valido.',
-  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
-    'Questo file non contiene progressi salvati da Aprendendo Palavras.',
-  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
-    'Questi progressi sono stati salvati da un’altra versione dell’app e non possono essere aperti.',
-  'O arquivo de progresso está incompleto ou corrompido.':
-    'Il file dei progressi è incompleto o danneggiato.',
+  'Este arquivo não é um Marcador do Aprendendo Palavras.':
+    'Questo file non è un segnalibro di Aprendendo Palavras.',
+  'Este Marcador foi salvo por outra versão do app e não pode ser aberto.':
+    'Questo segnalibro è stato salvato da un’altra versione dell’app e non può essere aperto.',
+  'O Marcador está incompleto ou corrompido.': 'Il segnalibro è incompleto o danneggiato.',
   'Sair sem salvar o progresso?': 'Uscire senza salvare i progressi?',
-  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'I progressi di questa sessione esistono solo in questa pagina. Salva i progressi (JSON) o esporta un PDF o un EPUB prima di uscire, altrimenti andranno persi.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'I progressi di questa sessione esistono solo in questa pagina. Salva il segnalibro o esporta un PDF o un EPUB prima di uscire, altrimenti andranno persi.',
   'Sair sem salvar': 'Esci senza salvare',
   'Continuar aqui': 'Resta qui',
 
@@ -903,8 +901,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Promemoria: il JSON è il file principale del quaderno, e il sito non salva nulla. Il PDF e l’EPUB servono per leggere e studiare.',
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    'Avviso: dalla versione 4.0.0, i PDF, gli EPUB e i JSON di avanzamento singoli di questa versione non si apriranno più nell’app. Il PDF e l’EPUB restano leggibili in qualsiasi lettore. Per conservare i tuoi progressi, trasforma il materiale in un quaderno: i quaderni verranno convertiti.',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Avviso: dalla versione 4.0.0, i PDF, gli EPUB e i segnalibri singoli di questa versione non si apriranno più nell’app. Il PDF e l’EPUB restano leggibili in qualsiasi lettore. Per conservare i tuoi progressi, trasforma il materiale in un quaderno: i quaderni verranno convertiti.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'Hai aperto un quaderno completo. Per maggiore sicurezza e file più piccoli, scarica il quaderno e il JSON separatamente.',
   'Baixar agora o JSON e o Caderno leve (ZIP)': 'Scarica ora il JSON e il quaderno leggero (ZIP)',
@@ -935,8 +933,8 @@ export default {
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
   'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
     'La copia del JSON di questo quaderno è danneggiata: probabilmente il file è stato convertito o modificato fuori dall’app. Apri il JSON separato o un altro quaderno integro con lo stesso id.',
-  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
-    'L’ultima volta, la copia del tuo JSON di avanzamento si è danneggiata. Evita di aprire o convertire il file fuori dall’app per impedire il problema.',
+  'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'L’ultima volta, la copia del JSON del tuo quaderno si è danneggiata. Evita di aprire o convertire il file fuori dall’app per impedire il problema.',
   'Cópia do JSON quebrada': 'Copia del JSON danneggiata',
 
   // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
@@ -1457,8 +1455,8 @@ export default {
   'Editar ou ver no livro': 'Modifica o vedi nel libro',
   'Adicionar ao caderno': 'Aggiungi al quaderno',
   'Sair sem salvar?': 'Uscire senza salvare?',
-  'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    'Questo contenuto esiste solo in questa pagina. Aggiungilo a un quaderno prima di uscire, o andrà perso.',
+  'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
+    'Questo contenuto esiste solo in questa pagina. Salvalo a sé o aggiungilo a un quaderno prima di uscire, altrimenti andrà perso.',
   'Continuar editando': 'Continua a modificare',
   'Onde entra': 'Dove va',
   'No fim do Caderno': 'Alla fine del quaderno',
@@ -1485,4 +1483,24 @@ export default {
   'Frases (citações)': 'Frasi (citazioni)',
   'Editar um conteúdo': 'Modifica un contenuto',
   'Escolha o conteúdo do Caderno e edite.': 'Scegli il contenuto del quaderno e modificalo.',
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
+    'Il segnalibro è il file .json dei tuoi progressi: aprilo per riprendere da dove avevi lasciato.',
+  'Conteúdo salvo': 'Contenuto salvato',
+  'Salvar avulso': 'Salva a sé',
+  'Formato do arquivo': 'Formato del file',
+  'Conteúdo salvo: {x}': 'Contenuto salvato: {x}',
+  'Estudar agora': 'Studia ora',
+  'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
+    'Questo contenuto è di Lingue: per cambiare le parole, le frasi o il testo, usa Studia ora.',
+  'Este arquivo é um Caderno: use Abrir Caderno.': 'Questo file è un quaderno: usa Apri quaderno.',
+  'Este arquivo é um Marcador: use Abrir marcador.':
+    'Questo file è un segnalibro: usa Apri segnalibro.',
+  'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
+    'Questo file non è un contenuto salvato dall’app. Per leggere un file esterno, usa la scheda Leggi.',
+  '📂 Abrir conteúdo salvo': '📂 Apri contenuto salvato',
+  'Arquivo do conteúdo salvo': 'File del contenuto salvato',
+  'Não foi possível abrir o conteúdo salvo.': 'Impossibile aprire il contenuto salvato.',
+  'Como abrir este arquivo': 'Come aprire questo file',
+  'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
+    'Apri Aprendendo Palavras, scegli "Apri contenuto salvato" e seleziona questo file.',
 };

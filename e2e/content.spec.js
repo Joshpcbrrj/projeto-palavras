@@ -1,4 +1,12 @@
-import { download, open, expect, test, checkAccessibility } from './support.js';
+import {
+  download,
+  epubPackage,
+  open,
+  expect,
+  test,
+  checkAccessibility,
+  uploadFile,
+} from './support.js';
 
 /**
  * Editor geral do conteúdo (Prompt 3, 1/2): o cartão Diário da tela inicial abre o editor com
@@ -127,4 +135,63 @@ test('no celular, as abas "Editar" e "Ver no livro"', async ({ page }) => {
   await checkAccessibility(page, 'Editor geral no celular (Ver no livro)');
   await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('[data-content-form]')).toBeVisible();
+});
+
+test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a um Caderno novo', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('[data-content-card="diario"]').click();
+  const today = await browserToday(page);
+  await page.getByLabel('Título').fill('Dia de praia');
+  await page.getByLabel('Conteúdo', { exact: true }).fill('Fui à praia.');
+
+  await page.getByRole('button', { name: 'Salvar avulso' }).click();
+  await checkAccessibility(page, 'Editor geral (Salvar avulso)');
+  const json = await download(page, () => page.getByRole('button', { name: 'JSON' }).click());
+  expect(json.nome).toMatch(/^conteudo_dia-de-praia_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}\.json$/);
+  const pkg = JSON.parse(json.bytes.toString());
+  expect(pkg).toMatchObject({
+    tipo: 'texto',
+    titulo: 'Dia de praia',
+    texto: 'Fui à praia.',
+    tipoConteudo: 'diario',
+    campos: { data: today },
+  });
+  const epub = await download(page, () => page.getByRole('button', { name: 'EPUB' }).click());
+  expect(epub.nome).toMatch(/^conteudo_dia-de-praia_.+\.epub$/);
+  expect(epubPackage(epub.bytes)).toEqual(pkg);
+
+  // Salvo, sair não pergunta.
+  await page.getByRole('link', { name: 'Início' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que você quer fazer hoje?');
+
+  await expect(page.getByRole('button', { name: /Abrir conteúdo salvo/ })).toBeVisible();
+  await uploadFile(page, '#savedContentFile', epub);
+  await expect(page).toHaveURL(/#\/conteudo\/diario$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Conteúdo salvo · Diário');
+  await expect(page.getByLabel('Título')).toHaveValue('Dia de praia');
+  await expect(page.getByLabel('Data')).toHaveValue(today);
+  await checkAccessibility(page, 'Editor geral (conteúdo salvo)');
+
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('#notebookTitle').fill('Diário de viagem');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Diário de viagem' });
+  await expect(card).toContainText('1 lição');
+  const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
+  expect(notebook.sessoes[0]).toMatchObject({
+    titulo: 'Dia de praia',
+    tipo: 'diario',
+    campos: { data: today },
+  });
+
+  // Um Marcador escolhido em "Abrir conteúdo salvo" é recusado com o caminho certo.
+  await page.goto('./#/');
+  await uploadFile(page, '#savedContentFile', {
+    nome: 'marcador_x.json',
+    bytes: Buffer.from(JSON.stringify({ formato: 'progresso' })),
+  });
+  await expect(page.getByText('Este arquivo é um Marcador: use Abrir marcador.')).toBeVisible();
 });

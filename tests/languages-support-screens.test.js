@@ -51,7 +51,7 @@ describe('subpágina Idiomas (E13)', () => {
     expect(open).toHaveBeenCalledWith(created, { previousType: undefined });
   });
 
-  test('"Abrir progresso salvo (JSON)" também fica na subpágina', () => {
+  test('"Abrir marcador" também fica na subpágina', () => {
     mountScreen(new LanguagesScreen(), root);
     const click = vi.spyOn(root.querySelector('#progressFile'), 'click');
     root.querySelector('#btnOpenProgress').click();

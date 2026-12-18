@@ -1,6 +1,6 @@
 /**
  * Cartão "Exportar para estudar depois" da tela Texto: PDF, EPUB, kits, MP3, Caderno,
- * "Salvar progresso" e os atalhos para estudar as palavras ou as frases do texto.
+ * "Salvar marcador" (o progresso salvo, Decisão 77) e os atalhos para estudar as palavras ou as frases do texto.
  */
 
 import { TYPES } from '../../config.js';

@@ -192,7 +192,7 @@ describe('diálogos prontos', () => {
     const answer = confirmLeaveUnsaved();
     const dialog = document.querySelector('dialog');
     expect(dialog.textContent).toContain('Sair sem salvar o progresso?');
-    expect(dialog.textContent).toContain('Salve o progresso (JSON)');
+    expect(dialog.textContent).toContain('Salve o Marcador');
     dialog.close('nao');
     await expect(answer).resolves.toBe(false);
   });

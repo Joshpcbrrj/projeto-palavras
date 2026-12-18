@@ -23,12 +23,19 @@ export const MAX_CAPTURED_WORDS = 1000;
 const MAX_CAPTURE_TEXT = 500;
 const LISTENING_MARKS = new Set(['entendi', 'revisar']);
 
+/**
+ * Ajuda do Marcador na primeira vez em cada tela (Decisão 77): a interface chama o progresso
+ * salvo de "Marcador", e a ajuda diz que ele é o arquivo `.json` do progresso.
+ */
+export const BOOKMARK_HELP =
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.';
+
 export const PROGRESS_MESSAGES = Object.freeze({
-  grande: 'O arquivo de progresso é grande demais (limite de 5 MB).',
+  grande: 'O Marcador é grande demais (limite de 5 MB).',
   json: 'O arquivo não é um JSON válido.',
-  outroArquivo: 'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.',
-  versao: 'Este progresso foi salvo por outra versão do app e não pode ser aberto.',
-  corrompido: 'O arquivo de progresso está incompleto ou corrompido.',
+  outroArquivo: 'Este arquivo não é um Marcador do Aprendendo Palavras.',
+  versao: 'Este Marcador foi salvo por outra versão do app e não pode ser aberto.',
+  corrompido: 'O Marcador está incompleto ou corrompido.',
 });
 
 /** Erro de leitura com uma mensagem pronta para a pessoa. */
@@ -46,9 +53,12 @@ const fail = (key) => {
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const isIndex = (value, total) => Number.isInteger(value) && value >= 0 && value < total;
 
-/** Nome do arquivo: `progresso_<título>_<AAAA-MM-DD>_<HHhMM>.json`, como o do PDF. */
+/**
+ * Nome do arquivo: `marcador_<título>_<AAAA-MM-DD>_<HHhMM>.json`, como o do PDF. A interface
+ * chama o progresso salvo de "Marcador" (Decisões 77 e 83k); o formato não muda.
+ */
 export function progressFileName(pkg, date = new Date()) {
-  return `progresso_${slug(pkg.titulo, 30)}_${fileTimestamp(date)}.json`;
+  return `marcador_${slug(pkg.titulo, 30)}_${fileTimestamp(date)}.json`;
 }
 
 /**

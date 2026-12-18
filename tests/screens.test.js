@@ -74,9 +74,7 @@ describe('Menu', () => {
     );
     expect(root.textContent).toContain('Abrir Caderno');
     // O único "progresso" do menu é abrir um arquivo salvo pela pessoa; não há painel.
-    expect(root.querySelector('#btnOpenProgress').textContent).toContain(
-      'Abrir progresso salvo (JSON)'
-    );
+    expect(root.querySelector('#btnOpenProgress').textContent).toContain('Abrir marcador');
     expect(root.textContent).not.toMatch(/sessões|painel|Gemini|criar textos/i);
   });
 });
@@ -404,7 +402,7 @@ describe('Estudo de palavras (fluxo completo)', () => {
       '📦 Exportar kit (EPUB + MP3)',
       '📚 Exportar EPUB',
       '🎵 Exportar apenas áudio MP3',
-      '💾 Salvar progresso (JSON)',
+      '🔖 Salvar marcador',
       '📓 Criar Caderno',
       '➕ Incrementar ao Caderno',
     ]);

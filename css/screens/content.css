@@ -30,6 +30,18 @@
   gap: 0.5rem;
 }
 
+/* "Salvar avulso ▾" (1b): os formatos abrem logo abaixo do botão, sem cobrir a tela. */
+.content-save {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.content-save__formats {
+  display: flex;
+  gap: 0.25rem;
+}
+
 /* As abas "Editar" e "Ver no livro" só aparecem no celular. */
 .content-views {
   display: none;

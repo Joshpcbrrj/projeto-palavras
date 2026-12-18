@@ -66,8 +66,7 @@ vi.mock('../js/screens/ContentEditorScreen.js', () => ({
   ContentEditorScreen: mocks.ContentEditorScreen,
 }));
 vi.mock('../js/study/content-editor.js', () => ({
-  editorTypes: () => ['diario', 'livre'],
-  contentRoute: (type) => `conteudo/${type}`,
+  contentRoutes: () => ['conteudo/diario', 'conteudo/livre', 'conteudo/palavras'],
 }));
 vi.mock('../js/ui/theme.js', () => ({ initTheme: mocks.initTheme }));
 vi.mock('../js/ui/toast.js', () => ({ toast: mocks.toast }));
@@ -176,6 +175,9 @@ describe('inicialização do aplicativo', () => {
     expect(mocks.ContentEditorScreen).toHaveBeenCalledWith('diario', params);
     routes['conteudo/livre'](params);
     expect(mocks.ContentEditorScreen).toHaveBeenLastCalledWith('livre', params);
+    // E as de Idiomas, que só abrem com um arquivo (1b, D8).
+    routes['conteudo/palavras'](params);
+    expect(mocks.ContentEditorScreen).toHaveBeenLastCalledWith('palavras', params);
 
     mocks.routerOptions.onNavigate('texto');
     expect(document.title).toBe('Ler e ouvir · Aprendendo Palavras');
