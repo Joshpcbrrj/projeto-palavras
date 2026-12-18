@@ -1,7 +1,7 @@
 /**
  * Subpágina Idiomas (E13, Decisão 74): os três modos de estudo de idiomas que ficavam na tela
  * inicial (Textos, Frases e Palavras), com os mesmos textos e as mesmas rotas, o "Criar Caderno"
- * com o tipo Idiomas e o progresso salvo em JSON.
+ * com o tipo Idiomas e o "Abrir marcador" (o progresso salvo, Decisão 77).
  */
 
 import { NOTEBOOK_TYPES } from '../config.js';

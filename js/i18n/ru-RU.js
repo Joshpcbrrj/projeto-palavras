@@ -742,26 +742,25 @@ export default {
   'Não há conteúdo para gerar o áudio.': 'Нет содержимого для аудио.',
 
   // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
-  '💾 Salvar progresso (JSON)': '💾 Сохранить прогресс (JSON)',
-  '💾 Abrir progresso salvo (JSON)': '💾 Открыть сохранённый прогресс (JSON)',
-  'Arquivo de progresso salvo': 'Файл сохранённого прогресса',
+  '🔖 Salvar marcador': '🔖 Сохранить закладку',
+  '🔖 Abrir marcador': '🔖 Открыть закладку',
+  'Arquivo do Marcador': 'Файл закладки',
   '▶ Continuar de onde parou ({atual} de {total})':
     '▶ Продолжить с места остановки ({atual} из {total})',
-  'Progresso salvo: {x}': 'Прогресс сохранён: {x}',
-  'Não foi possível salvar o progresso. {t}': 'Не удалось сохранить прогресс. {t}',
-  'Não foi possível abrir o progresso.': 'Не удалось открыть прогресс.',
+  'Marcador salvo: {x}': 'Закладка сохранена: {x}',
+  'Não foi possível salvar o Marcador. {t}': 'Не удалось сохранить закладку. {t}',
+  'Não foi possível abrir o Marcador.': 'Не удалось открыть закладку.',
   'Não há material para salvar.': 'Нет материала для сохранения.',
-  'O arquivo de progresso é grande demais (limite de 5 MB).':
-    'Файл прогресса слишком большой (предел — 5 МБ).',
+  'O Marcador é grande demais (limite de 5 MB).': 'Закладка слишком большая (предел 5 МБ).',
   'O arquivo não é um JSON válido.': 'Файл не является корректным JSON.',
-  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
-    'Этот файл не является прогрессом, сохранённым в Aprendendo Palavras.',
-  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
-    'Этот прогресс сохранён другой версией приложения и не может быть открыт.',
-  'O arquivo de progresso está incompleto ou corrompido.': 'Файл прогресса неполный или повреждён.',
+  'Este arquivo não é um Marcador do Aprendendo Palavras.':
+    'Этот файл не является закладкой Aprendendo Palavras.',
+  'Este Marcador foi salvo por outra versão do app e não pode ser aberto.':
+    'Эта закладка сохранена другой версией приложения и не может быть открыта.',
+  'O Marcador está incompleto ou corrompido.': 'Закладка неполная или повреждена.',
   'Sair sem salvar o progresso?': 'Уйти, не сохранив прогресс?',
-  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'Прогресс этого занятия есть только на этой странице. Перед уходом сохраните прогресс (JSON) или экспортируйте PDF или EPUB, иначе он будет потерян.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'Прогресс этой сессии есть только на этой странице. Сохраните закладку или экспортируйте PDF или EPUB перед уходом, иначе он будет потерян.',
   'Sair sem salvar': 'Уйти без сохранения',
   'Continuar aqui': 'Остаться здесь',
 
@@ -897,8 +896,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Напоминание: JSON — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    'Внимание: начиная с версии 4.0.0 отдельные PDF, EPUB и JSON с прогрессом из этой версии перестанут открываться в приложении. PDF и EPUB по-прежнему можно читать в любой программе. Чтобы сохранить прогресс, превратите материал в тетрадь: тетради будут преобразованы.',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Внимание: начиная с версии 4.0.0 отдельные PDF, EPUB и закладки из этой версии перестанут открываться в приложении. PDF и EPUB по-прежнему можно читать в любой программе. Чтобы сохранить прогресс, превратите материал в тетрадь: тетради будут преобразованы.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'Вы открыли полную тетрадь. Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
   'Baixar agora o JSON e o Caderno leve (ZIP)': 'Скачать сейчас JSON и облегчённую тетрадь (ZIP)',
@@ -928,8 +927,8 @@ export default {
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
   'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
     'Копия JSON в этой тетради повреждена: вероятно, файл был преобразован или изменён вне приложения. Откройте отдельный JSON или другую неповреждённую тетрадь с тем же id.',
-  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
-    'В прошлый раз копия вашего JSON с прогрессом была повреждена. Не открывайте и не преобразуйте файл вне приложения, чтобы избежать этой проблемы.',
+  'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'В прошлый раз копия JSON вашей тетради была повреждена. Не открывайте и не преобразуйте файл вне приложения, чтобы избежать этой проблемы.',
   'Cópia do JSON quebrada': 'Копия JSON повреждена',
 
   // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
@@ -1443,8 +1442,8 @@ export default {
   'Editar ou ver no livro': 'Редактировать или смотреть в книге',
   'Adicionar ao caderno': 'Добавить в тетрадь',
   'Sair sem salvar?': 'Выйти без сохранения?',
-  'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    'Это содержание есть только на этой странице. Добавьте его в тетрадь перед уходом, иначе оно будет потеряно.',
+  'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
+    'Этот материал есть только на этой странице. Сохраните его отдельно или добавьте в тетрадь перед уходом, иначе он будет потерян.',
   'Continuar editando': 'Продолжить редактирование',
   'Onde entra': 'Куда добавить',
   'No fim do Caderno': 'В конец тетради',
@@ -1470,4 +1469,25 @@ export default {
   'Frases (citações)': 'Фразы (цитаты)',
   'Editar um conteúdo': 'Редактировать содержание',
   'Escolha o conteúdo do Caderno e edite.': 'Выберите содержание тетради и отредактируйте его.',
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
+    'Закладка — это файл .json с вашим прогрессом: откройте его, чтобы продолжить с того места, где остановились.',
+  'Conteúdo salvo': 'Сохранённый материал',
+  'Salvar avulso': 'Сохранить отдельно',
+  'Formato do arquivo': 'Формат файла',
+  'Conteúdo salvo: {x}': 'Материал сохранён: {x}',
+  'Estudar agora': 'Учить сейчас',
+  'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
+    'Это материал по языкам: чтобы изменить слова, фразы или текст, используйте «Учить сейчас».',
+  'Este arquivo é um Caderno: use Abrir Caderno.':
+    'Этот файл — тетрадь: используйте «Открыть тетрадь».',
+  'Este arquivo é um Marcador: use Abrir marcador.':
+    'Этот файл — закладка: используйте «Открыть закладку».',
+  'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
+    'Этот файл не является материалом, сохранённым приложением. Чтобы прочитать внешний файл, используйте карточку «Читать».',
+  '📂 Abrir conteúdo salvo': '📂 Открыть сохранённый материал',
+  'Arquivo do conteúdo salvo': 'Файл сохранённого материала',
+  'Não foi possível abrir o conteúdo salvo.': 'Не удалось открыть сохранённый материал.',
+  'Como abrir este arquivo': 'Как открыть этот файл',
+  'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
+    'Откройте Aprendendo Palavras, выберите «Открыть сохранённый материал» и укажите этот файл.',
 };

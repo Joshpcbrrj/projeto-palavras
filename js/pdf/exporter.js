@@ -9,6 +9,7 @@ import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { fileTimestamp, formatShortDate, slug } from '../core/utils.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
 import { translate } from '../services/i18n.js';
+import { contentFieldLines, contentTypeName, reopenTip } from '../study/content-file.js';
 import { encodePackage } from './format.js';
 import { getJsPdf } from './libs.js';
 import { createRasterizer } from './raster.js';
@@ -73,6 +74,43 @@ export function label(text, pkg) {
 
 function pdfTypeName(pkg, plural = true) {
   return label(typeName(pkg.tipo, { plural }), pkg);
+}
+
+/** Nome do tipo no cabeçalho: o do conteúdo avulso ("Diário"); sem ele, o do modo, como sempre. */
+const headerTypeName = (pkg) => contentTypeName(pkg) ?? pdfTypeName(pkg, pkg.tipo !== TYPES.TEXT);
+
+/** Tamanho das linhas "Rótulo: valor" (idioma, campos e etiquetas). */
+const EXTRA_SIZE = 9;
+
+/**
+ * Uma linha "Rótulo: valor" (E03): no início da lição do Caderno e dos campos do conteúdo
+ * avulso. O rótulo sai sempre em texto; um valor fora do Latin-1 sai como imagem ao lado dele
+ * (o rasterizador de `js/pdf/raster.js`), então a recuperação acha o rótulo sem valor e
+ * registra a perda.
+ */
+export function drawExtraLine(esc, name, value) {
+  const style = { size: EXTRA_SIZE, color: COLOR.soft };
+  if (fitsLatin1(value) || !esc.rasterize) {
+    const block = esc.block(`${name}: ${value}`, style);
+    esc.ensureSpace(block.height);
+    block.draw(MARGIN, esc.y);
+    esc.y += block.height + 0.5;
+    return;
+  }
+  const head = esc.block(`${name}:`, style);
+  const body = esc.block(value, { ...style, width: CONTENT_WIDTH - head.width - 2 });
+  const height = Math.max(head.height, body.height);
+  esc.ensureSpace(height);
+  head.draw(MARGIN, esc.y);
+  body.draw(MARGIN + head.width + 2, esc.y);
+  esc.y += height + 0.5;
+}
+
+/** Os campos do conteúdo avulso, antes do corpo (sem campos, nada). */
+function drawContentFields(esc, pkg) {
+  const lines = contentFieldLines(pkg);
+  for (const [name, value] of lines) drawExtraLine(esc, name, value);
+  if (lines.length) esc.y += 3;
 }
 
 export function pdfDate(date, pkg) {
@@ -226,7 +264,7 @@ function drawHeader(esc, pkg, today) {
   });
   title.draw(MARGIN, 9);
 
-  const type = pdfTypeName(pkg, pkg.tipo !== TYPES.TEXT).toLocaleUpperCase(locale);
+  const type = headerTypeName(pkg).toLocaleUpperCase(locale);
   const subtitle = esc.block(`${type} · ${label(language?.nome || pkg.idioma, pkg)}`, {
     size: 10,
     color: [221, 214, 254],
@@ -710,16 +748,18 @@ function drawSource(esc, source, pkg) {
 
 function drawReviewTip(esc, pkg) {
   const { doc } = esc;
-  const title = esc.block(label('Como revisar este arquivo', pkg), {
+  const tip = reopenTip(pkg, 'PDF');
+  const title = esc.block(label(tip.titulo, pkg), {
     size: 9.5,
     bold: true,
     color: COLOR.primary,
     width: CONTENT_WIDTH - 10,
   });
-  const instruction = esc.block(
-    label('Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este PDF.', pkg),
-    { size: 9, color: COLOR.texto, width: CONTENT_WIDTH - 10 }
-  );
+  const instruction = esc.block(label(tip.texto, pkg), {
+    size: 9,
+    color: COLOR.texto,
+    width: CONTENT_WIDTH - 10,
+  });
   const height = Math.max(16, title.height + instruction.height + 7);
   esc.y += 4;
   esc.ensureSpace(height);
@@ -840,15 +880,17 @@ export function generatePdfDocument(
   const esc = new Writer(doc, rasterize);
 
   drawHeader(esc, pkg, today);
+  drawContentFields(esc, pkg);
   drawMaterial(esc, pkg);
-  drawStudyChecklist(esc, pkg);
+  // O checklist é do estudo: o conteúdo avulso (Diário, Receita…) não entra em revisão.
+  if (!pkg.tipoConteudo) drawStudyChecklist(esc, pkg);
   drawReviewTip(esc, pkg);
   drawTranslationIfAny(esc, pkg);
   drawFooters(esc, today, pkg);
 
   doc.setProperties({
     title: toLatin1(pkg.titulo),
-    subject: `${APP.nome} - ${pdfTypeName(pkg, pkg.tipo !== TYPES.TEXT)}`,
+    subject: `${APP.nome} - ${headerTypeName(pkg)}`,
     author: APP.nome,
     creator: `${APP.nome} ${APP.versao}`,
     keywords: encodePackage(pkg),

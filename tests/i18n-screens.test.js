@@ -48,7 +48,7 @@ const { createNotebookFromMaterial } = await import('../js/study/notebook-materi
 
 // Nomes próprios, siglas, formatos e unidades que ficam iguais em qualquer idioma.
 const UNIVERSAL =
-  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|MP3|PDF|EPUB|ZIP|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|QR|Pix|Bitcoin|BlueWallet|HiddenSwap|bc1q[a-z0-9]+|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
+  /Aprendendo Palavras|Number 3… window|\b(?:API|txt|json|MP3|PDF|EPUB|ZIP|TXT|MD|SRT|VTT|JSON|TSV|Anki|Kokoro|WebGPU|WASM|Workers?|YouGlish|MIT|QR|Pix|Bitcoin|BlueWallet|HiddenSwap|bc1q[a-z0-9]+|Chrome|Edge|Safari|Enter|Esc|Escape|Heart|Bella|Michael|Puck|Emma|George|MB|min|shadowing|Shadowing)\b/g;
 
 let root;
 let screen;

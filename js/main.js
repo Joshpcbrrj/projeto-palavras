@@ -15,7 +15,7 @@ import { ManageEpubScreen } from './screens/ManageEpubScreen.js';
 import { LanguagesScreen } from './screens/LanguagesScreen.js';
 import { SupportScreen } from './screens/SupportScreen.js';
 import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
-import { contentRoute, editorTypes } from './study/content-editor.js';
+import { contentRoutes } from './study/content-editor.js';
 import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
 import { clearLegacyStorage } from './services/storage.js';
@@ -47,9 +47,12 @@ function start() {
       [ROUTES.MANAGE_EPUB]: (p) => new ManageEpubScreen(p),
       [ROUTES.LANGUAGES]: () => new LanguagesScreen(),
       [ROUTES.SUPPORT]: () => new SupportScreen(),
-      // Uma rota por tipo do editor geral (D15), gerada do catálogo.
+      // Uma rota por tipo do editor geral (D15), gerada do catálogo, e as de Idiomas (1b).
       ...Object.fromEntries(
-        editorTypes().map((type) => [contentRoute(type), (p) => new ContentEditorScreen(type, p)])
+        contentRoutes().map((route) => [
+          route,
+          (p) => new ContentEditorScreen(route.split('/')[1], p),
+        ])
       ),
     },
     onNavigate: (route) => {

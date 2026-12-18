@@ -751,27 +751,26 @@ export default {
   'Não há conteúdo para gerar o áudio.': 'Aucun contenu pour générer l’audio.',
 
   // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
-  '💾 Salvar progresso (JSON)': '💾 Enregistrer la progression (JSON)',
-  '💾 Abrir progresso salvo (JSON)': '💾 Ouvrir une progression enregistrée (JSON)',
-  'Arquivo de progresso salvo': 'Fichier de progression enregistré',
+  '🔖 Salvar marcador': '🔖 Enregistrer le marque-page',
+  '🔖 Abrir marcador': '🔖 Ouvrir un marque-page',
+  'Arquivo do Marcador': 'Fichier du marque-page',
   '▶ Continuar de onde parou ({atual} de {total})':
     '▶ Reprendre là où vous vous êtes arrêté ({atual} sur {total})',
-  'Progresso salvo: {x}': 'Progression enregistrée : {x}',
-  'Não foi possível salvar o progresso. {t}': 'Impossible d’enregistrer la progression. {t}',
-  'Não foi possível abrir o progresso.': 'Impossible d’ouvrir la progression.',
+  'Marcador salvo: {x}': 'Marque-page enregistré : {x}',
+  'Não foi possível salvar o Marcador. {t}': 'Impossible d’enregistrer le marque-page. {t}',
+  'Não foi possível abrir o Marcador.': 'Impossible d’ouvrir le marque-page.',
   'Não há material para salvar.': 'Il n’y a aucun contenu à enregistrer.',
-  'O arquivo de progresso é grande demais (limite de 5 MB).':
-    'Le fichier de progression est trop volumineux (limite de 5 Mo).',
+  'O Marcador é grande demais (limite de 5 MB).':
+    'Le marque-page est trop volumineux (limite de 5 Mo).',
   'O arquivo não é um JSON válido.': "Le fichier n'est pas un JSON valide.",
-  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
-    'Ce fichier n’est pas une progression enregistrée par Aprendendo Palavras.',
-  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
-    'Cette progression a été enregistrée par une autre version de l’app et ne peut pas être ouverte.',
-  'O arquivo de progresso está incompleto ou corrompido.':
-    'Le fichier de progression est incomplet ou endommagé.',
+  'Este arquivo não é um Marcador do Aprendendo Palavras.':
+    'Ce fichier n’est pas un marque-page d’Aprendendo Palavras.',
+  'Este Marcador foi salvo por outra versão do app e não pode ser aberto.':
+    'Ce marque-page a été enregistré par une autre version de l’app et ne peut pas être ouvert.',
+  'O Marcador está incompleto ou corrompido.': 'Le marque-page est incomplet ou corrompu.',
   'Sair sem salvar o progresso?': 'Quitter sans enregistrer la progression ?',
-  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'La progression de cette session n’existe que sur cette page. Enregistrez la progression (JSON) ou exportez un PDF ou un EPUB avant de quitter, sinon elle sera perdue.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'La progression de cette séance n’existe que sur cette page. Enregistrez le marque-page ou exportez un PDF ou un EPUB avant de partir, sinon elle sera perdue.',
   'Sair sem salvar': 'Quitter sans enregistrer',
   'Continuar aqui': 'Rester ici',
 
@@ -909,8 +908,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Rappel : le JSON est le fichier principal du cahier, et le site n’enregistre rien. Le PDF et l’EPUB servent à lire et à étudier.',
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    'Avis : à partir de la version 4.0.0, les PDF, EPUB et JSON de progression indépendants de cette version ne s’ouvriront plus dans l’app. Le PDF et l’EPUB restent lisibles dans n’importe quel lecteur. Pour garder votre progression, transformez le support en cahier : les cahiers seront convertis.',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Avis : à partir de la version 4.0.0, les PDF, EPUB et marque-pages indépendants de cette version ne s’ouvriront plus dans l’app. Le PDF et l’EPUB restent lisibles dans n’importe quel lecteur. Pour garder votre progression, transformez le support en cahier : les cahiers seront convertis.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'Vous avez ouvert un cahier complet. Pour plus de sécurité et des fichiers plus légers, téléchargez le cahier et le JSON séparément.',
   'Baixar agora o JSON e o Caderno leve (ZIP)':
@@ -943,8 +942,8 @@ export default {
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
   'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
     'La copie du JSON de ce cahier est endommagée : le fichier a probablement été converti ou modifié hors de l’app. Ouvrez le JSON séparé ou un autre cahier intact avec le même id.',
-  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
-    'La dernière fois, la copie de votre JSON de progression a été endommagée. Évitez d’ouvrir ou de convertir le fichier hors de l’app pour empêcher le problème.',
+  'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'La dernière fois, la copie du JSON de votre cahier a été endommagée. Évitez d’ouvrir ou de convertir le fichier hors de l’app pour empêcher le problème.',
   'Cópia do JSON quebrada': 'Copie du JSON endommagée',
 
   // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
@@ -1467,8 +1466,8 @@ export default {
   'Editar ou ver no livro': 'Modifier ou voir dans le livre',
   'Adicionar ao caderno': 'Ajouter au cahier',
   'Sair sem salvar?': 'Quitter sans enregistrer ?',
-  'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    "Ce contenu n'existe que sur cette page. Ajoutez-le à un cahier avant de partir, sinon il sera perdu.",
+  'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
+    'Ce contenu n’existe que sur cette page. Enregistrez-le seul ou ajoutez-le à un cahier avant de partir, sinon il sera perdu.',
   'Continuar editando': 'Continuer à modifier',
   'Onde entra': 'Emplacement',
   'No fim do Caderno': 'À la fin du cahier',
@@ -1495,4 +1494,25 @@ export default {
   'Frases (citações)': 'Phrases (citations)',
   'Editar um conteúdo': 'Modifier un contenu',
   'Escolha o conteúdo do Caderno e edite.': 'Choisissez le contenu du cahier et modifiez-le.',
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
+    'Le marque-page est le fichier .json de votre progression : ouvrez-le pour reprendre là où vous vous êtes arrêté.',
+  'Conteúdo salvo': 'Contenu enregistré',
+  'Salvar avulso': 'Enregistrer seul',
+  'Formato do arquivo': 'Format du fichier',
+  'Conteúdo salvo: {x}': 'Contenu enregistré : {x}',
+  'Estudar agora': 'Étudier maintenant',
+  'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
+    'Ce contenu relève des Langues : pour modifier les mots, les phrases ou le texte, utilisez Étudier maintenant.',
+  'Este arquivo é um Caderno: use Abrir Caderno.':
+    'Ce fichier est un cahier : utilisez Ouvrir un cahier.',
+  'Este arquivo é um Marcador: use Abrir marcador.':
+    'Ce fichier est un marque-page : utilisez Ouvrir un marque-page.',
+  'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
+    'Ce fichier n’est pas un contenu enregistré par l’app. Pour lire un fichier externe, utilisez la carte Lire.',
+  '📂 Abrir conteúdo salvo': '📂 Ouvrir un contenu enregistré',
+  'Arquivo do conteúdo salvo': 'Fichier du contenu enregistré',
+  'Não foi possível abrir o conteúdo salvo.': 'Impossible d’ouvrir le contenu enregistré.',
+  'Como abrir este arquivo': 'Comment ouvrir ce fichier',
+  'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
+    'Ouvrez Aprendendo Palavras, choisissez « Ouvrir un contenu enregistré » et sélectionnez ce fichier.',
 };

@@ -125,6 +125,7 @@ button.menu__review {
 }
 
 .menu__progress,
+.menu__saved,
 .menu__create {
   border: 0;
   background: none;
@@ -483,6 +484,12 @@ button.menu__review {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
+}
+
+/* A ajuda do Marcador (Decisão 77) fica na linha de baixo dos botões. */
+.menu__progress-help {
+  flex-basis: 100%;
+  margin: 0;
 }
 /* "Escolha o Caderno" e "Escolha a lição" (E13 2/2): uma linha por opção, largura toda. */
 .choice-list {

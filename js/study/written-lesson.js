@@ -13,6 +13,7 @@ import { TYPES, baseLanguage } from '../config.js';
 import { NOTEBOOK_MESSAGES, NotebookError, appendLesson, createNotebook } from './notebook.js';
 import { lessonDetailsPatch, notebookChoices } from './lesson-details.js';
 import { setReviewMode } from './notebook-manage.js';
+import { appendLessonFromMaterial, createNotebookFromMaterial } from './notebook-material.js';
 import { lessonTypeMode } from './notebook-types.js';
 
 /** Textos deste módulo (traduzidos pela tela). */
@@ -98,6 +99,17 @@ export function createWrittenNotebook(
   { titulo: title, criador: creator, idioma: language, tipo: type, revisao: mode, licao: lesson },
   { hoje: today } = {}
 ) {
+  // Um conteúdo de Idiomas aberto avulso (Prompt 3, 1b; D8) entra inteiro, com as traduções e o
+  // progresso, como o "Criar Caderno" de um material.
+  if (lesson.material) {
+    return createNotebookFromMaterial(lesson.material, {
+      titulo: title,
+      criador: creator,
+      tipo: type,
+      revisao: mode,
+      hoje: today,
+    });
+  }
   const written = writtenLesson({ ...lesson, idioma: language });
   const created = createNotebook(
     {
@@ -121,5 +133,8 @@ export function createWrittenNotebook(
  * @throws {NotebookError}
  */
 export function appendWrittenLesson(notebook, lesson, { hoje: today } = {}) {
-  return appendLesson(notebook, writtenLesson(lesson), today ? { hoje: today } : {});
+  const dates = today ? { hoje: today } : {};
+  // Conteúdo de Idiomas aberto avulso: o material inteiro, como o "Incrementar ao Caderno".
+  if (lesson.material) return appendLessonFromMaterial(notebook, lesson.material, dates);
+  return appendLesson(notebook, writtenLesson(lesson), dates);
 }

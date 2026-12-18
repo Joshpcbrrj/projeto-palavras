@@ -124,7 +124,7 @@ export const NOTEBOOK_MESSAGES = Object.freeze({
   brokenCopy:
     'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.',
   avisoCopiaQuebrada:
-    'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.',
+    'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.',
 });
 
 /**

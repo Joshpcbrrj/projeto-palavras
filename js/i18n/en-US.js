@@ -743,27 +743,25 @@ export default {
   'Não há conteúdo para gerar o áudio.': 'There is no content to generate audio from.',
 
   // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
-  '💾 Salvar progresso (JSON)': '💾 Save progress (JSON)',
-  '💾 Abrir progresso salvo (JSON)': '💾 Open saved progress (JSON)',
-  'Arquivo de progresso salvo': 'Saved progress file',
+  '🔖 Salvar marcador': '🔖 Save bookmark',
+  '🔖 Abrir marcador': '🔖 Open bookmark',
+  'Arquivo do Marcador': 'Bookmark file',
   '▶ Continuar de onde parou ({atual} de {total})':
     '▶ Continue where you left off ({atual} of {total})',
-  'Progresso salvo: {x}': 'Progress saved: {x}',
-  'Não foi possível salvar o progresso. {t}': 'Could not save the progress. {t}',
-  'Não foi possível abrir o progresso.': 'Could not open the progress.',
+  'Marcador salvo: {x}': 'Bookmark saved: {x}',
+  'Não foi possível salvar o Marcador. {t}': 'Could not save the bookmark. {t}',
+  'Não foi possível abrir o Marcador.': 'Could not open the bookmark.',
   'Não há material para salvar.': 'There is no material to save.',
-  'O arquivo de progresso é grande demais (limite de 5 MB).':
-    'The progress file is too large (5 MB limit).',
+  'O Marcador é grande demais (limite de 5 MB).': 'The bookmark is too large (5 MB limit).',
   'O arquivo não é um JSON válido.': 'The file is not valid JSON.',
-  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
-    'This file is not progress saved by Aprendendo Palavras.',
-  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
-    'This progress was saved by another version of the app and cannot be opened.',
-  'O arquivo de progresso está incompleto ou corrompido.':
-    'The progress file is incomplete or corrupted.',
+  'Este arquivo não é um Marcador do Aprendendo Palavras.':
+    'This file is not an Aprendendo Palavras bookmark.',
+  'Este Marcador foi salvo por outra versão do app e não pode ser aberto.':
+    'This bookmark was saved by another version of the app and cannot be opened.',
+  'O Marcador está incompleto ou corrompido.': 'The bookmark is incomplete or corrupted.',
   'Sair sem salvar o progresso?': 'Leave without saving your progress?',
-  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'This session’s progress exists only on this page. Save the progress (JSON) or export a PDF or EPUB before leaving, or it will be lost.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'This session’s progress exists only on this page. Save the bookmark or export a PDF or EPUB before leaving, or it will be lost.',
   'Sair sem salvar': 'Leave without saving',
   'Continuar aqui': 'Stay here',
 
@@ -897,8 +895,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     "Reminder: the JSON is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    'Notice: starting with version 4.0.0, standalone PDFs, EPUBs and progress JSONs from this version will no longer open in the app. The PDF and the EPUB stay readable in any reader. To keep your progress, turn the material into a notebook: notebooks will be converted.',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Notice: starting with version 4.0.0, standalone PDFs, EPUBs and bookmarks from this version will no longer open in the app. The PDF and the EPUB stay readable in any reader. To keep your progress, turn the material into a notebook: notebooks will be converted.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'You opened a full notebook. For more safety and smaller files, download the notebook and the JSON separately.',
   'Baixar agora o JSON e o Caderno leve (ZIP)':
@@ -930,8 +928,8 @@ export default {
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
   'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
     "This notebook's JSON copy is broken: the file was probably converted or edited outside the app. Open the separate JSON or another intact notebook with the same id.",
-  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
-    'Last time, the copy of your progress JSON was broken. Avoid opening or converting the file outside the app to prevent the problem.',
+  'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'Last time, the copy of your notebook’s JSON was broken. Avoid opening or converting the file outside the app to prevent the problem.',
   'Cópia do JSON quebrada': 'Broken JSON copy',
 
   // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
@@ -1447,8 +1445,8 @@ export default {
   'Editar ou ver no livro': 'Edit or see in the book',
   'Adicionar ao caderno': 'Add to notebook',
   'Sair sem salvar?': 'Leave without saving?',
-  'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    'This content exists only on this page. Add it to a notebook before leaving, or it will be lost.',
+  'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
+    'This content exists only on this page. Save it as a standalone file or add it to a notebook before leaving, or it will be lost.',
   'Continuar editando': 'Keep editing',
   'Onde entra': 'Where it goes',
   'No fim do Caderno': 'At the end of the notebook',
@@ -1475,4 +1473,23 @@ export default {
   'Frases (citações)': 'Sentences (quotes)',
   'Editar um conteúdo': 'Edit a content item',
   'Escolha o conteúdo do Caderno e edite.': 'Choose the notebook content and edit it.',
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
+    'The bookmark is the .json file of your progress: open it to pick up where you left off.',
+  'Conteúdo salvo': 'Saved content',
+  'Salvar avulso': 'Save standalone',
+  'Formato do arquivo': 'File format',
+  'Conteúdo salvo: {x}': 'Content saved: {x}',
+  'Estudar agora': 'Study now',
+  'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
+    'This is Languages content: to change the words, sentences or text, use Study now.',
+  'Este arquivo é um Caderno: use Abrir Caderno.': 'This file is a notebook: use Open notebook.',
+  'Este arquivo é um Marcador: use Abrir marcador.': 'This file is a bookmark: use Open bookmark.',
+  'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
+    'This file is not content saved by the app. To read an outside file, use the Read card.',
+  '📂 Abrir conteúdo salvo': '📂 Open saved content',
+  'Arquivo do conteúdo salvo': 'Saved content file',
+  'Não foi possível abrir o conteúdo salvo.': 'Could not open the saved content.',
+  'Como abrir este arquivo': 'How to open this file',
+  'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
+    'Open Aprendendo Palavras, choose "Open saved content" and select this file.',
 };

@@ -61,12 +61,14 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 - **Importa material de outras fontes.** Abra PDFs com texto selecionável, TXT, MD, SRT ou VTT e escolha ouvir textos, praticar frases ou extrair palavras. Legendas são processadas localmente; PDFs digitalizados sem texto selecionável não são suportados.
 - **Inclui ferramentas opcionais de prática.** No leitor, capture vocabulário com contexto, destaque temporário, links para dicionário/YouGlish e treino cloze com áudio. Exporte listas de frases/palavras em TSV para Anki; o PDF permanece o arquivo principal de revisão.
 - **Mantém a sessão temporária.** Textos, arquivos abertos, preferências e andamento não são guardados entre visitas. Baixe o PDF para manter um material e selecione-o novamente na próxima sessão.
-- **Salva o progresso em JSON.** "💾 Salvar progresso (JSON)" baixa o material e o ponto em que você parou (item atual, itens vistos, marcações e palavras capturadas). Na tela inicial (seção "Continuar") e na subpágina Idiomas, "Abrir progresso salvo (JSON)" continua de onde parou. O app avisa antes de sair de uma sessão sem salvar. Formato em [`docs/FORMATO-PROGRESSO.md`](docs/FORMATO-PROGRESSO.md).
+- **Salva o Marcador.** "🔖 Salvar marcador" baixa o material e o ponto em que você parou (item atual, itens vistos, marcações e palavras capturadas). O Marcador é o arquivo `.json` do seu progresso. Na tela inicial (seção "Continuar") e na subpágina Idiomas, "Abrir marcador" continua de onde parou. O app avisa antes de sair de uma sessão sem salvar. Formato em [`docs/FORMATO-PROGRESSO.md`](docs/FORMATO-PROGRESSO.md).
 - **Funciona como PWA.** Instale no celular ou computador. O app usa a internet: o cache do PWA só acelera o carregamento e não garante uso offline. Os arquivos que você baixa (PDF, EPUB e MP3) continuam utilizáveis sem internet.
 
 ### Fluxo recomendado
 
-A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** e **Editar Caderno** no alto; a seção **Criar conteúdo**, com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e **Mais tipos**); e a seção **Continuar** (progresso salvo e calendário). O cartão **Ler** abre os formatos PDF, EPUB, SRT e TXT.
+A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** e **Editar Caderno** no alto; a seção **Criar conteúdo**, com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e **Mais tipos**); e a seção **Continuar** (**Abrir conteúdo salvo**, **Abrir marcador** e o calendário). O cartão **Ler** abre os formatos PDF, EPUB, SRT e TXT.
+
+Todo conteúdo nasce avulso: no editor, **Salvar avulso** baixa o conteúdo em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** o reabre para editar ou adicionar a um Caderno. Um conteúdo de Idiomas reaberto mostra as palavras, as frases ou o texto só para leitura, com **Estudar agora**.
 
 Cada cartão (menos **Idiomas**, que leva à subpágina de estudo) abre o editor geral: tipo, idioma, título, os campos do tipo (a data no Diário) e o texto, com a prévia em forma de livro. **Adicionar ao caderno** põe o conteúdo num Caderno aberto (escolhendo a posição), em outro arquivo ou num Caderno novo. Em **Editar Caderno**, escolha um Caderno aberto nesta visita ou use **Abrir outro arquivo**; **Editar um conteúdo** pede o número e o título da lição.
 

@@ -109,7 +109,7 @@ describe('abrir progresso na tela inicial', () => {
     Object.defineProperty(input, 'files', { configurable: true, value: [file] });
     input.dispatchEvent(new Event('change'));
     await vi.waitFor(() =>
-      expect(error).toHaveBeenCalledWith('Não foi possível abrir o progresso.')
+      expect(error).toHaveBeenCalledWith('Não foi possível abrir o Marcador.')
     );
   });
 
@@ -164,7 +164,7 @@ describe('progresso nas telas de estudo', () => {
     root.querySelector('#btnEnd').click();
     root.querySelector('#btnSaveProgress').click();
     const { nome: name, progresso: progress } = await downloadedFile();
-    expect(name).toMatch(/^progresso_viagem_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}\.json$/);
+    expect(name).toMatch(/^marcador_viagem_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}\.json$/);
     expect(progress.material.itens).toEqual(sentencesData.itens);
     expect(progress.sessao).toMatchObject({
       itens: ['Thank you.', 'Good morning.', 'Where is the station?'],

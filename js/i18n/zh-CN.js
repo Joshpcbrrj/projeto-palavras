@@ -708,24 +708,24 @@ export default {
   'Não há conteúdo para gerar o áudio.': '没有可生成音频的内容。',
 
   // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
-  '💾 Salvar progresso (JSON)': '💾 保存进度（JSON）',
-  '💾 Abrir progresso salvo (JSON)': '💾 打开已保存的进度（JSON）',
-  'Arquivo de progresso salvo': '已保存的进度文件',
+  '🔖 Salvar marcador': '🔖 保存书签',
+  '🔖 Abrir marcador': '🔖 打开书签',
+  'Arquivo do Marcador': '书签文件',
   '▶ Continuar de onde parou ({atual} de {total})': '▶ 从上次停下的地方继续（{atual}／{total}）',
-  'Progresso salvo: {x}': '进度已保存：{x}',
-  'Não foi possível salvar o progresso. {t}': '无法保存进度。{t}',
-  'Não foi possível abrir o progresso.': '无法打开进度。',
+  'Marcador salvo: {x}': '书签已保存：{x}',
+  'Não foi possível salvar o Marcador. {t}': '无法保存书签。{t}',
+  'Não foi possível abrir o Marcador.': '无法打开书签。',
   'Não há material para salvar.': '没有可保存的学习材料。',
-  'O arquivo de progresso é grande demais (limite de 5 MB).': '进度文件太大（上限 5 MB）。',
+  'O Marcador é grande demais (limite de 5 MB).': '书签过大（上限 5 MB）。',
   'O arquivo não é um JSON válido.': '该文件不是有效的 JSON。',
-  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
-    '该文件不是由 Aprendendo Palavras 保存的进度。',
-  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
-    '该进度由其他版本的应用保存，无法打开。',
-  'O arquivo de progresso está incompleto ou corrompido.': '进度文件不完整或已损坏。',
+  'Este arquivo não é um Marcador do Aprendendo Palavras.':
+    '此文件不是 Aprendendo Palavras 的书签。',
+  'Este Marcador foi salvo por outra versão do app e não pode ser aberto.':
+    '此书签由其他版本的应用保存，无法打开。',
+  'O Marcador está incompleto ou corrompido.': '书签不完整或已损坏。',
   'Sair sem salvar o progresso?': '不保存进度就离开吗？',
-  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    '本次学习的进度只存在于此页面。离开前请保存进度（JSON）或导出 PDF 或 EPUB，否则进度会丢失。',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    '本次学习的进度只存在于此页面。离开前请保存书签或导出 PDF 或 EPUB，否则进度将会丢失。',
   'Sair sem salvar': '不保存，直接离开',
   'Continuar aqui': '留在此页',
 
@@ -850,8 +850,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     '提醒：JSON 是笔记本的主文件，网站不保存任何内容。PDF 和 EPUB 用于阅读和学习。',
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    '注意：从 4.0.0 版起，本版本生成的单独 PDF、EPUB 和进度 JSON 将无法在应用中打开。PDF 和 EPUB 仍可在任何阅读器中阅读。若要保留进度，请把材料变成笔记本：笔记本会被转换。',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    '注意：从 4.0.0 版起，本版本生成的单独 PDF、EPUB 和书签将无法在应用中打开。PDF 和 EPUB 仍可在任何阅读器中阅读。若要保留进度，请把材料变成笔记本：笔记本会被转换。',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     '你打开的是完整版笔记本。为了更安全、文件更小，请分别下载笔记本和 JSON。',
   'Baixar agora o JSON e o Caderno leve (ZIP)': '立即下载 JSON 和轻量版笔记本（ZIP）',
@@ -881,8 +881,8 @@ export default {
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
   'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
     '此笔记本的 JSON 副本已损坏：文件可能在应用之外被转换或编辑过。请打开单独的 JSON，或另一个相同 id 的完好笔记本。',
-  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
-    '上一次，你的进度 JSON 副本已损坏。为避免这个问题，请不要在应用之外打开或转换该文件。',
+  'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    '上一次，你的笔记本 JSON 副本已损坏。为避免这个问题，请不要在应用之外打开或转换该文件。',
   'Cópia do JSON quebrada': 'JSON 副本已损坏',
 
   // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
@@ -1368,8 +1368,8 @@ export default {
   'Editar ou ver no livro': '编辑或在书中查看',
   'Adicionar ao caderno': '添加到笔记本',
   'Sair sem salvar?': '不保存就离开？',
-  'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    '此内容只存在于本页面。离开前请把它添加到笔记本，否则会丢失。',
+  'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
+    '此内容只存在于此页面。离开前请单独保存或添加到笔记本，否则将会丢失。',
   'Continuar editando': '继续编辑',
   'Onde entra': '放在哪里',
   'No fim do Caderno': '笔记本末尾',
@@ -1394,4 +1394,23 @@ export default {
   'Frases (citações)': '句子（引语）',
   'Editar um conteúdo': '编辑一项内容',
   'Escolha o conteúdo do Caderno e edite.': '选择笔记本中的内容并编辑。',
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
+    '书签是你进度的 .json 文件：打开它即可从上次停下的地方继续。',
+  'Conteúdo salvo': '已保存的内容',
+  'Salvar avulso': '单独保存',
+  'Formato do arquivo': '文件格式',
+  'Conteúdo salvo: {x}': '内容已保存：{x}',
+  'Estudar agora': '立即学习',
+  'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
+    '这是语言类内容：要修改单词、句子或文本，请使用“立即学习”。',
+  'Este arquivo é um Caderno: use Abrir Caderno.': '此文件是笔记本：请使用“打开笔记本”。',
+  'Este arquivo é um Marcador: use Abrir marcador.': '此文件是书签：请使用“打开书签”。',
+  'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
+    '此文件不是应用保存的内容。要阅读外部文件，请使用“阅读”卡片。',
+  '📂 Abrir conteúdo salvo': '📂 打开已保存的内容',
+  'Arquivo do conteúdo salvo': '已保存内容的文件',
+  'Não foi possível abrir o conteúdo salvo.': '无法打开已保存的内容。',
+  'Como abrir este arquivo': '如何打开此文件',
+  'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
+    '打开 Aprendendo Palavras，选择“打开已保存的内容”，然后选择此文件。',
 };

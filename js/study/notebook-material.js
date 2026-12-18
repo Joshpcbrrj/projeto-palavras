@@ -63,11 +63,15 @@ export function lessonVariant(material, chosen) {
  */
 export function lessonFromMaterial(material, { variante: variant, licao: details } = {}) {
   const language = lessonVariant(material, variant);
+  // O tipo e os campos do conteúdo avulso (Prompt 3, 1b) vão para a lição, onde o Caderno os
+  // guarda, e saem do corpo.
+  const { tipoConteudo: contentType, campos: fields, ...body } = material;
+  const fromFile = contentType ? { tipo: contentType, ...(fields ? { campos: fields } : {}) } : {};
   return {
     titulo: material.titulo,
     // Tipo, campos e etiquetas escolhidos na tela (E03 2/2), só quando não são os padrões.
-    ...lessonDetailsPatch(details, material.tipo),
-    conteudo: { ...material, idioma: language, idiomaOrigem: language, revisao: null },
+    ...lessonDetailsPatch(details ?? fromFile, material.tipo),
+    conteudo: { ...body, idioma: language, idiomaOrigem: language, revisao: null },
   };
 }
 

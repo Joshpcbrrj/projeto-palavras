@@ -11,6 +11,7 @@ import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
 import { formatShortDate } from '../core/utils.js';
 import { encodePackage } from '../pdf/format.js';
+import { contentFieldLines, contentTypeName, reopenTip } from '../study/content-file.js';
 import { translate } from '../services/i18n.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
 import { getFflate } from './libs.js';
@@ -79,6 +80,18 @@ const label = (text, pkg) => translate(text, localeOf(pkg));
 const date = (value, pkg) => formatShortDate(value, localeOf(pkg));
 const uppercase = (text, pkg) => text.toLocaleUpperCase(localeOf(pkg));
 const epubTypeName = (pkg, plural = true) => label(typeName(pkg.tipo, { plural }), pkg);
+
+/** Nome do tipo no cabeçalho: o do conteúdo avulso ("Diário"); sem ele, o do modo, como no PDF. */
+const headerTypeName = (pkg) => contentTypeName(pkg) ?? epubTypeName(pkg, pkg.tipo !== TYPES.TEXT);
+
+/** Os campos do conteúdo avulso, antes do corpo, como no PDF (sem campos, nada). */
+function fieldsSection(pkg) {
+  const lines = contentFieldLines(pkg);
+  if (!lines.length) return '';
+  return html`<div class="campos">
+${lines.map(([name, value]) => html`<p class="detalhe">${name}: ${value}</p>\n`)}</div>
+`;
+}
 const languageName = (code, pkg) => label(LANGUAGES[code]?.nome || code, pkg);
 const reviewTag = (pkg) =>
   html`<span class="etiqueta">${uppercase(label('Revisar', pkg), pkg)}</span>`;
@@ -101,7 +114,7 @@ ${body}
 
 /** Título, tipo e idioma, e a faixa "Gerado em · Conteúdo · Revisar em", como no PDF. */
 function header(pkg, today) {
-  const type = uppercase(epubTypeName(pkg, pkg.tipo !== TYPES.TEXT), pkg);
+  const type = uppercase(headerTypeName(pkg), pkg);
   const amount =
     pkg.tipo === TYPES.TEXT
       ? `${countWords(pkg.texto)} ${label('palavras', pkg)}`
@@ -328,9 +341,10 @@ function checklistSection(pkg) {
 }
 
 function tipSection(pkg) {
+  const tip = reopenTip(pkg, 'EPUB');
   return html`<section class="dica">
-<h2>${label('Como revisar este arquivo', pkg)}</h2>
-<p>${label('Abra o Aprendendo Palavras, escolha "Revisar arquivo" e selecione este EPUB.', pkg)}</p>
+<h2>${label(tip.titulo, pkg)}</h2>
+<p>${label(tip.texto, pkg)}</p>
 </section>
 `;
 }
@@ -359,19 +373,18 @@ ${content}</section>`;
 
 /** Capítulos do livro, na ordem de leitura. */
 function chapters(pkg, today) {
-  const title = label(
-    typeName(pkg.tipo, { plural: pkg.tipo !== TYPES.TEXT, uppercase: true }),
-    pkg
-  );
+  const title = pkg.tipoConteudo
+    ? uppercase(headerTypeName(pkg), pkg)
+    : label(typeName(pkg.tipo, { plural: pkg.tipo !== TYPES.TEXT, uppercase: true }), pkg);
   const list = [
     {
       arquivo: 'conteudo.xhtml',
       titulo: title,
       idioma: sourceLanguage(pkg),
       body: html`<section epub:type="chapter">
-${header(pkg, today)}${reviewCaption(pkg)}<div class="material">
+${header(pkg, today)}${fieldsSection(pkg)}${reviewCaption(pkg)}<div class="material">
 ${materialBody(pkg)}</div>
-${favoritesSection(pkg)}${sourceSection(pkg)}${checklistSection(pkg)}${tipSection(pkg)}<p class="rodape">${APP.nome} · ${date(today, pkg)}</p>
+${favoritesSection(pkg)}${sourceSection(pkg)}${pkg.tipoConteudo ? '' : checklistSection(pkg)}${tipSection(pkg)}<p class="rodape">${APP.nome} · ${date(today, pkg)}</p>
 </section>`,
     },
   ];
@@ -406,7 +419,7 @@ function manifestItem(chapter, i) {
 
 function opfDocument(pkg, list, today) {
   const language = sourceLanguage(pkg);
-  const subject = `${APP.nome} - ${epubTypeName(pkg, pkg.tipo !== TYPES.TEXT)}`;
+  const subject = `${APP.nome} - ${headerTypeName(pkg)}`;
   const now = epubDate(today);
   return html`<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${language}" prefix="${EPUB_PREFIX}">

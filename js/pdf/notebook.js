@@ -26,7 +26,7 @@ import {
   drawTranslationIfAny,
   toLatin1,
   label,
-  fitsLatin1,
+  drawExtraLine,
 } from './exporter.js';
 import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
@@ -404,32 +404,6 @@ function drawLessonHeader(esc, session, ref) {
   esc.y += language.height + 1;
   drawLessonExtras(esc, session);
   esc.y += 3;
-}
-
-/** Tamanho das linhas do idioma, dos campos e das etiquetas no início da lição. */
-const EXTRA_SIZE = 9;
-
-/**
- * Uma linha "Rótulo: valor" do início da lição (E03). O rótulo sai sempre em texto; um valor
- * fora do Latin-1 sai como imagem ao lado dele (o rasterizador de `js/pdf/raster.js`), então
- * a recuperação acha o rótulo sem valor e registra a perda.
- */
-function drawExtraLine(esc, name, value) {
-  const style = { size: EXTRA_SIZE, color: COLOR.soft };
-  if (fitsLatin1(value) || !esc.rasterize) {
-    const block = esc.block(`${name}: ${value}`, style);
-    esc.ensureSpace(block.height);
-    block.draw(MARGIN, esc.y);
-    esc.y += block.height + 0.5;
-    return;
-  }
-  const head = esc.block(`${name}:`, style);
-  const body = esc.block(value, { ...style, width: CONTENT_WIDTH - head.width - 2 });
-  const height = Math.max(head.height, body.height);
-  esc.ensureSpace(height);
-  head.draw(MARGIN, esc.y);
-  body.draw(MARGIN + head.width + 2, esc.y);
-  esc.y += height + 0.5;
 }
 
 /** Campos preenchidos do tipo da lição e etiquetas (E03), logo depois da linha do idioma. */

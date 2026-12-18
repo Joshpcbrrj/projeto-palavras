@@ -91,7 +91,7 @@ describe('createProgress', () => {
 
   test('o nome segue o padrão do PDF', () => {
     expect(progressFileName({ titulo: 'Minha Viagem!' }, NOW)).toBe(
-      'progresso_minha-viagem_2026-12-03_09h05.json'
+      'marcador_minha-viagem_2026-12-03_09h05.json'
     );
   });
 });

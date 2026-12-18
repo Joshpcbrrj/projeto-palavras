@@ -748,27 +748,26 @@ export default {
   'Não há conteúdo para gerar o áudio.': 'No hay contenido para generar el audio.',
 
   // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
-  '💾 Salvar progresso (JSON)': '💾 Guardar progreso (JSON)',
-  '💾 Abrir progresso salvo (JSON)': '💾 Abrir progreso guardado (JSON)',
-  'Arquivo de progresso salvo': 'Archivo de progreso guardado',
+  '🔖 Salvar marcador': '🔖 Guardar marcapáginas',
+  '🔖 Abrir marcador': '🔖 Abrir marcapáginas',
+  'Arquivo do Marcador': 'Archivo del marcapáginas',
   '▶ Continuar de onde parou ({atual} de {total})':
     '▶ Continuar donde lo dejaste ({atual} de {total})',
-  'Progresso salvo: {x}': 'Progreso guardado: {x}',
-  'Não foi possível salvar o progresso. {t}': 'No se pudo guardar el progreso. {t}',
-  'Não foi possível abrir o progresso.': 'No se pudo abrir el progreso.',
+  'Marcador salvo: {x}': 'Marcapáginas guardado: {x}',
+  'Não foi possível salvar o Marcador. {t}': 'No se pudo guardar el marcapáginas. {t}',
+  'Não foi possível abrir o Marcador.': 'No se pudo abrir el marcapáginas.',
   'Não há material para salvar.': 'No hay material para guardar.',
-  'O arquivo de progresso é grande demais (limite de 5 MB).':
-    'El archivo de progreso es demasiado grande (límite de 5 MB).',
+  'O Marcador é grande demais (limite de 5 MB).':
+    'El marcapáginas es demasiado grande (límite de 5 MB).',
   'O arquivo não é um JSON válido.': 'El archivo no es un JSON válido.',
-  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
-    'Este archivo no es un progreso guardado por Aprendendo Palavras.',
-  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
-    'Este progreso se guardó con otra versión de la app y no se puede abrir.',
-  'O arquivo de progresso está incompleto ou corrompido.':
-    'El archivo de progreso está incompleto o dañado.',
+  'Este arquivo não é um Marcador do Aprendendo Palavras.':
+    'Este archivo no es un marcapáginas de Aprendendo Palavras.',
+  'Este Marcador foi salvo por outra versão do app e não pode ser aberto.':
+    'Este marcapáginas se guardó con otra versión de la app y no se puede abrir.',
+  'O Marcador está incompleto ou corrompido.': 'El marcapáginas está incompleto o dañado.',
   'Sair sem salvar o progresso?': '¿Salir sin guardar el progreso?',
-  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'El progreso de esta sesión solo existe en esta página. Guarda el progreso (JSON) o exporta un PDF o EPUB antes de salir, o se perderá.',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'El progreso de esta sesión solo existe en esta página. Guarda el marcapáginas o exporta un PDF o EPUB antes de salir, o se perderá.',
   'Sair sem salvar': 'Salir sin guardar',
   'Continuar aqui': 'Seguir aquí',
 
@@ -906,8 +905,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Recordatorio: el JSON es el archivo principal del cuaderno, y el sitio no guarda nada. El PDF y el EPUB son para leer y estudiar.',
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    'Aviso: a partir de la versión 4.0.0, los PDF, EPUB y JSON de progreso sueltos de esta versión dejarán de abrirse en la app. El PDF y el EPUB siguen siendo legibles en cualquier lector. Para conservar tu progreso, convierte el material en un cuaderno: los cuadernos se convertirán.',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'Aviso: a partir de la versión 4.0.0, los PDF, EPUB y marcapáginas sueltos de esta versión dejarán de abrirse en la app. El PDF y el EPUB siguen siendo legibles en cualquier lector. Para conservar tu progreso, convierte el material en un cuaderno: los cuadernos se convertirán.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'Abriste un cuaderno completo. Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
   'Baixar agora o JSON e o Caderno leve (ZIP)':
@@ -940,8 +939,8 @@ export default {
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
   'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
     'La copia del JSON de este cuaderno está rota: probablemente el archivo se convirtió o editó fuera de la app. Abre el JSON por separado u otro cuaderno íntegro con el mismo id.',
-  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
-    'La última vez, la copia de tu JSON de progreso se rompió. Evita abrir o convertir el archivo fuera de la app para impedir el problema.',
+  'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    'La última vez, la copia del JSON de tu cuaderno se rompió. Evita abrir o convertir el archivo fuera de la app para impedir el problema.',
   'Cópia do JSON quebrada': 'Copia del JSON rota',
 
   // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
@@ -1462,8 +1461,8 @@ export default {
   'Editar ou ver no livro': 'Editar o ver en el libro',
   'Adicionar ao caderno': 'Añadir al cuaderno',
   'Sair sem salvar?': '¿Salir sin guardar?',
-  'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    'Este contenido existe solo en esta página. Añádelo a un cuaderno antes de salir o se perderá.',
+  'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
+    'Este contenido solo existe en esta página. Guárdalo suelto o añádelo a un cuaderno antes de salir, o se perderá.',
   'Continuar editando': 'Seguir editando',
   'Onde entra': 'Dónde va',
   'No fim do Caderno': 'Al final del cuaderno',
@@ -1490,4 +1489,25 @@ export default {
   'Frases (citações)': 'Frases (citas)',
   'Editar um conteúdo': 'Editar un contenido',
   'Escolha o conteúdo do Caderno e edite.': 'Elige el contenido del cuaderno y edítalo.',
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
+    'El marcapáginas es el archivo .json de tu progreso: ábrelo para volver a donde lo dejaste.',
+  'Conteúdo salvo': 'Contenido guardado',
+  'Salvar avulso': 'Guardar suelto',
+  'Formato do arquivo': 'Formato del archivo',
+  'Conteúdo salvo: {x}': 'Contenido guardado: {x}',
+  'Estudar agora': 'Estudiar ahora',
+  'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
+    'Este contenido es de Idiomas: para cambiar las palabras, las frases o el texto, usa Estudiar ahora.',
+  'Este arquivo é um Caderno: use Abrir Caderno.':
+    'Este archivo es un cuaderno: usa Abrir cuaderno.',
+  'Este arquivo é um Marcador: use Abrir marcador.':
+    'Este archivo es un marcapáginas: usa Abrir marcapáginas.',
+  'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
+    'Este archivo no es un contenido guardado por la app. Para leer un archivo externo, usa la tarjeta Leer.',
+  '📂 Abrir conteúdo salvo': '📂 Abrir contenido guardado',
+  'Arquivo do conteúdo salvo': 'Archivo del contenido guardado',
+  'Não foi possível abrir o conteúdo salvo.': 'No se pudo abrir el contenido guardado.',
+  'Como abrir este arquivo': 'Cómo abrir este archivo',
+  'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
+    'Abre Aprendendo Palavras, elige "Abrir contenido guardado" y selecciona este archivo.',
 };

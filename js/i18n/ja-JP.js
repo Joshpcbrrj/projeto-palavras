@@ -742,27 +742,25 @@ export default {
   'Não há conteúdo para gerar o áudio.': '音声を生成する内容がありません。',
 
   // Progresso da sessão em JSON: salvar, abrir, continuar e aviso ao sair.
-  '💾 Salvar progresso (JSON)': '💾 進捗を保存（JSON）',
-  '💾 Abrir progresso salvo (JSON)': '💾 保存した進捗を開く（JSON）',
-  'Arquivo de progresso salvo': '保存した進捗ファイル',
+  '🔖 Salvar marcador': '🔖 しおりを保存',
+  '🔖 Abrir marcador': '🔖 しおりを開く',
+  'Arquivo do Marcador': 'しおりのファイル',
   '▶ Continuar de onde parou ({atual} de {total})':
     '▶ 中断したところから続ける（{atual}／{total}）',
-  'Progresso salvo: {x}': '進捗を保存しました：{x}',
-  'Não foi possível salvar o progresso. {t}': '進捗を保存できませんでした。{t}',
-  'Não foi possível abrir o progresso.': '進捗を開けませんでした。',
+  'Marcador salvo: {x}': 'しおりを保存しました：{x}',
+  'Não foi possível salvar o Marcador. {t}': 'しおりを保存できませんでした。{t}',
+  'Não foi possível abrir o Marcador.': 'しおりを開けませんでした。',
   'Não há material para salvar.': '保存する教材がありません。',
-  'O arquivo de progresso é grande demais (limite de 5 MB).':
-    '進捗ファイルが大きすぎます（上限 5 MB）。',
+  'O Marcador é grande demais (limite de 5 MB).': 'しおりが大きすぎます（上限 5 MB）。',
   'O arquivo não é um JSON válido.': 'ファイルが有効な JSON ではありません。',
-  'Este arquivo não é um progresso salvo pelo Aprendendo Palavras.':
-    'このファイルは Aprendendo Palavras で保存した進捗ではありません。',
-  'Este progresso foi salvo por outra versão do app e não pode ser aberto.':
-    'この進捗は別のバージョンのアプリで保存されたため、開けません。',
-  'O arquivo de progresso está incompleto ou corrompido.':
-    '進捗ファイルが不完全か、破損しています。',
+  'Este arquivo não é um Marcador do Aprendendo Palavras.':
+    'このファイルは Aprendendo Palavras のしおりではありません。',
+  'Este Marcador foi salvo por outra versão do app e não pode ser aberto.':
+    'このしおりは別のバージョンのアプリで保存されたため、開けません。',
+  'O Marcador está incompleto ou corrompido.': 'しおりが不完全か、壊れています。',
   'Sair sem salvar o progresso?': '進捗を保存せずに移動しますか？',
-  'O progresso desta sessão existe só nesta página. Salve o progresso (JSON) ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
-    'このセッションの進捗はこのページにしかありません。移動する前に進捗（JSON）を保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
+  'O progresso desta sessão existe só nesta página. Salve o Marcador ou exporte um PDF ou EPUB antes de sair, ou ele será perdido.':
+    'このセッションの進捗はこのページにしかありません。離れる前にしおりを保存するか、PDF または EPUB を書き出してください。そうしないと失われます。',
   'Sair sem salvar': '保存せずに移動',
   'Continuar aqui': 'このページに残る',
 
@@ -902,8 +900,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'ご注意：JSON がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    'お知らせ：バージョン 4.0.0 から、このバージョンで作った単独の PDF、EPUB、進捗 JSON はアプリで開けなくなります。PDF と EPUB はどのリーダーでも引き続き読めます。進捗を残すには、教材をノートにしてください。ノートは変換されます。',
+  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
+    'お知らせ：バージョン 4.0.0 から、このバージョンで作った単独の PDF、EPUB、しおりはアプリで開けなくなります。PDF と EPUB はどのリーダーでも引き続き読めます。進捗を残すには、教材をノートにしてください。ノートは変換されます。',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     '完全版のノートを開きました。より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
   'Baixar agora o JSON e o Caderno leve (ZIP)': 'JSON と軽量版ノートを今すぐダウンロード（ZIP）',
@@ -935,8 +933,8 @@ export default {
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
   'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
     'このノートの JSON のコピーが壊れています。ファイルがアプリの外で変換または編集された可能性があります。別の JSON か、同じ id の壊れていないノートを開いてください。',
-  'Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
-    '前回、進捗 JSON のコピーが壊れました。問題を防ぐため、ファイルをアプリの外で開いたり変換したりしないでください。',
+  'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
+    '前回、ノートの JSON のコピーが壊れました。問題を防ぐため、ファイルをアプリの外で開いたり変換したりしないでください。',
   'Cópia do JSON quebrada': 'JSON のコピーが破損',
 
   // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
@@ -1447,8 +1445,8 @@ export default {
   'Editar ou ver no livro': '編集または本で見る',
   'Adicionar ao caderno': 'ノートに追加',
   'Sair sem salvar?': '保存せずに移動しますか？',
-  'Este conteúdo existe só nesta página. Adicione-o a um Caderno antes de sair, ou ele será perdido.':
-    'このコンテンツはこのページにしかありません。移動する前にノートに追加しないと、失われます。',
+  'Este conteúdo existe só nesta página. Salve-o avulso ou adicione-o a um Caderno antes de sair, ou ele será perdido.':
+    'この内容はこのページにしかありません。離れる前に単独で保存するか、ノートに追加してください。そうしないと失われます。',
   'Continuar editando': '編集を続ける',
   'Onde entra': '追加する位置',
   'No fim do Caderno': 'ノートの最後',
@@ -1475,4 +1473,25 @@ export default {
   'Frases (citações)': 'フレーズ（引用）',
   'Editar um conteúdo': 'コンテンツを編集',
   'Escolha o conteúdo do Caderno e edite.': 'ノートのコンテンツを選んで編集します。',
+  'O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou.':
+    'しおりは進捗の .json ファイルです。開くと、前回の続きから再開できます。',
+  'Conteúdo salvo': '保存した内容',
+  'Salvar avulso': '単独で保存',
+  'Formato do arquivo': 'ファイル形式',
+  'Conteúdo salvo: {x}': '内容を保存しました：{x}',
+  'Estudar agora': '今すぐ学習',
+  'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
+    'これは言語の内容です。単語・文・テキストを変更するには「今すぐ学習」を使ってください。',
+  'Este arquivo é um Caderno: use Abrir Caderno.':
+    'このファイルはノートです。「ノートを開く」を使ってください。',
+  'Este arquivo é um Marcador: use Abrir marcador.':
+    'このファイルはしおりです。「しおりを開く」を使ってください。',
+  'Este arquivo não é um conteúdo salvo pelo app. Para ler um arquivo de fora, use o cartão Ler.':
+    'このファイルはアプリで保存した内容ではありません。外部のファイルを読むには「読む」カードを使ってください。',
+  '📂 Abrir conteúdo salvo': '📂 保存した内容を開く',
+  'Arquivo do conteúdo salvo': '保存した内容のファイル',
+  'Não foi possível abrir o conteúdo salvo.': '保存した内容を開けませんでした。',
+  'Como abrir este arquivo': 'このファイルの開き方',
+  'Abra o Aprendendo Palavras, escolha "Abrir conteúdo salvo" e selecione este arquivo.':
+    'Aprendendo Palavras を開き、「保存した内容を開く」を選んでこのファイルを選択してください。',
 };

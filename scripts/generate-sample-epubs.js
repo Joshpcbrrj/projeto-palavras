@@ -56,6 +56,24 @@ function materials(uiLanguage) {
   }));
 }
 
+/** Conteúdo avulso (Prompt 3, 1b): um Diário com a data, sem checklist, com a dica de abrir. */
+function standaloneDiary(uiLanguage) {
+  const pkg = createPackage({
+    tipo: TYPES.TEXT,
+    titulo: 'Um dia de chuva',
+    idioma: 'pt-BR',
+    texto: 'Hoje choveu.\nFiquei lendo.',
+    revisao: null,
+    tipoConteudo: 'diario',
+    campos: { data: '2026-12-18' },
+    idiomaInterface: uiLanguage,
+  });
+  return {
+    nome: `conteudo-diario-${uiLanguage}.epub`,
+    bytes: generateEpub(pkg, { zipSync: fflate.zipSync, hoje: TODAY }),
+  };
+}
+
 /**
  * Caderno com uma lição de cada modo e duas que repetem itens das primeiras (palavras
  * repetidas, P5f: aviso e link para o capítulo da lição de origem), ou com `extras` lições
@@ -186,6 +204,8 @@ const examples = [
   ...materials('pt-BR'),
   ...materials('ja-JP'),
   ...materials('ru-RU'),
+  standaloneDiary('pt-BR'),
+  standaloneDiary('ja-JP'),
   await notebookEpub('caderno-leve-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.LIGHT }),
   await notebookEpub('caderno-completo-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.FULL }),
   await notebookEpub('caderno-completo-ja-JP.epub', notebook(), {

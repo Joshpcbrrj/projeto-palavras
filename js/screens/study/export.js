@@ -1,6 +1,6 @@
 /**
  * Cartão "Exportar para estudar depois" do resultado da tela de estudo: PDF, EPUB, kits,
- * MP3, TSV para o Anki, Caderno e "Salvar progresso".
+ * MP3, TSV para o Anki, Caderno e "Salvar marcador" (o progresso salvo, Decisão 77).
  */
 
 import { $, html, downloadFile } from '../../core/dom.js';
@@ -136,7 +136,7 @@ export function bindExport(screen, { seen, understood, review }) {
 
   $('#btnExportMp3', r).addEventListener('click', () => openMp3Export(exportData()));
   // Caderno (P5a e P5c): o material atual inteiro, com o progresso de cada item, como o
-  // "Salvar progresso"; a seleção de itens do cartão vale só para o PDF e o EPUB.
+  // "Salvar marcador"; a seleção de itens do cartão vale só para o PDF e o EPUB.
   bindNotebookButtons(r, () => exportData('todos'));
   $('#btnSaveProgress', r).addEventListener('click', () => {
     // O progresso leva todos os itens do material e o estado da sessão.
