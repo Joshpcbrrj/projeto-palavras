@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Documentação
 
 - Prompt 10 (editor Markdown completo): os comandos com "/" como no Notion passam a ter regras próprias (quando abrem, filtro, teclado, leitor de tela, digitação composta e celular), além do Desfazer preservado, da continuação de listas e dos testes de cada caso. O Prompt 3 (1/2) leva essa revisão no PR dele.
+- Prompt 13a (novo, pedido do dono): tipos de conteúdo criados pela pessoa, com o nome e os campos escolhidos por ela (por exemplo, Notícia com Título, Data e Local de onde fala), sobre o modelo de campo do Prompt 12. A questão 10 de `prompts/decisoes/` guarda as respostas e os pontos abertos.
 
 ## [3.42.4] - 2026-12-17
 

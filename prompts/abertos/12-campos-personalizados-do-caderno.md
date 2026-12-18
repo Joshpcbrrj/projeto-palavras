@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste de 17/12/2026 (questão [10](../decisoes/10-tipos-criados-pela-pessoa.md)):** este prompt cria o **modelo de campo** (rótulo escrito pela pessoa, formato texto curto, data ou ano, ordem e valor inicial opcional), que o [Prompt 13a](13a-tipos-de-conteudo-criados-pela-pessoa.md) reutiliza para os tipos criados pela pessoa. Desenhar os campos próprios já pensando em juntá-los num tipo com nome, levável a outro Caderno. O formato data chega no Prompt 3.
+
 ```txt
 Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no editor geral (Prompt 3, na área dos campos), no "Editar caderno" (os dois níveis do Prompt 7), no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 28).
 
