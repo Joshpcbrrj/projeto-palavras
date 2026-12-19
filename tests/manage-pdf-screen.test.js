@@ -799,6 +799,37 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     return downloads[count - 1];
   }
 
+  test('descarta falha tardia do adaptador depois de sair', async () => {
+    const book = makeNotebook();
+    const entry = { id: book.id, caderno: book, arquivo: 'json', pendingDownload: true };
+    mount(
+      {
+        previewDelay: 60000,
+        downloadFromPanel: async () => {
+          throw new Error('tardia');
+        },
+      },
+      { entry, onSaved: vi.fn() }
+    );
+    const pending = screen.download($('[data-notebook-download]'), $('[data-download="json"]'));
+    screen.unmount();
+    await pending;
+    expect(mocks.toast.erro).not.toHaveBeenCalled();
+  });
+
+  test('sair antes da conclusão do JSON preserva a pendência da visita', async () => {
+    const book = makeNotebook();
+    const onSaved = vi.fn();
+    const entry = { id: book.id, caderno: book, arquivo: 'json', pendingDownload: true };
+    mount({ previewDelay: 60000 }, { entry, onSaved });
+    const session = screen.session;
+    const pending = screen.download($('[data-notebook-download]'), $('[data-download="json"]'));
+    screen.unmount();
+    await pending;
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(screen.session).toBe(session);
+  });
+
   test('Caderno da visita entra sem envio e só o JSON concluído quita a pendência', async () => {
     const book = makeNotebook();
     const onSaved = vi.fn();
