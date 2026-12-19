@@ -57,3 +57,13 @@
   gap: 0.5rem;
   justify-content: flex-end;
 }
+
+.dialog--voice .dialog__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.dialog--voice .btn {
+  width: 100%;
+  overflow-wrap: anywhere;
+}

@@ -25,10 +25,15 @@ export class Speaker {
     synth = globalThis.speechSynthesis,
     Utterance = globalThis.SpeechSynthesisUtterance,
     vozes: voices = null,
+    ask,
   } = {}) {
     this.synth = synth;
     this.Utterance = Utterance;
     this.vozes = voices;
+    this.ask = ask;
+    // Decisão da visita. Cancelar mantém a escolha em aberto.
+    this.choice = null;
+    this.pendingRequest = null;
     this.active = new Set();
     this._unlocked = false;
   }
@@ -44,9 +49,13 @@ export class Speaker {
   /** Deve ser chamado dentro de um gesto do usuário (clique/toque). */
   unlock() {
     if (this._unlocked || !this.available) return;
+    // O desbloqueio não deve acionar a voz remota padrão do navegador.
+    const local = this.vozes?.vozes.find((v) => v.localService === true);
+    if (this.vozes && (!local || this.choice === 'silent')) return;
     this._unlocked = true;
     try {
       const empty = new this.Utterance(' ');
+      if (local) empty.voice = local;
       empty.volume = 0;
       this.synth.speak(empty);
     } catch {
@@ -55,6 +64,11 @@ export class Speaker {
   }
 
   cancel() {
+    this.pendingRequest?.abort();
+    this._stopSynthesis();
+  }
+
+  _stopSynthesis() {
     if (!this.synth) return;
     try {
       this.synth.cancel();
@@ -73,7 +87,7 @@ export class Speaker {
    * @param {number} [options.volume=1]
    * @param {SpeechSynthesisVoice} [options.voz] força uma voz específica
    * @param {AbortSignal} [options.signal] cancela a fala
-   * @returns {Promise<boolean>} true se a fala terminou normalmente
+   * @returns {Promise<boolean|null>} true ao concluir, false em falha, null se dispensada
    */
   async speak(
     text,
@@ -82,13 +96,17 @@ export class Speaker {
     const content = String(text ?? '').trim();
     if (!content || !this.available || signal?.aborted) return false;
 
+    this.pendingRequest?.abort();
+    const request = new AbortController();
+    this.pendingRequest = request;
+    const stopped = () => request.signal.aborted || signal?.aborted;
     if (this.vozes) await this.vozes.carregar();
-    if (signal?.aborted) return false;
+    if (stopped()) return false;
 
     if (this.synth.speaking || this.synth.pending) {
-      this.cancel();
+      this._stopSynthesis();
       await wait(60);
-      if (signal?.aborted) return false;
+      if (stopped()) return false;
     }
 
     const utterance = new this.Utterance(content);
@@ -96,8 +114,28 @@ export class Speaker {
     utterance.rate = speed;
     utterance.pitch = tone;
     utterance.volume = volume;
-    const chosenVoice = voice || (language && this.vozes ? this.vozes.choose(language) : null);
-    if (language && this.vozes && !chosenVoice) return false;
+    let chosenVoice = voice || (language && this.vozes ? this.vozes.choose(language) : null);
+    if (this.vozes && !chosenVoice) return false;
+
+    if (this.choice === 'silent') return null;
+    if (chosenVoice && chosenVoice.localService !== true) {
+      const lang = language || chosenVoice.lang;
+      const local = this.vozes?.list(lang).find((v) => v.localService === true);
+      if (!this.choice) {
+        if (!this.ask) return null;
+        const abort = () => request.abort();
+        signal?.addEventListener('abort', abort, { once: true });
+        const decision = await this.ask(chosenVoice, local, request.signal);
+        signal?.removeEventListener('abort', abort);
+        if (stopped() || !decision) return null;
+        this.choice = decision;
+      }
+      if (this.choice === 'local') chosenVoice = local;
+      else if (this.choice !== 'online') return null;
+    }
+    // A lista pode ter mudado enquanto o diálogo estava aberto.
+    if (this.vozes && !this.vozes.vozes.includes(chosenVoice)) return null;
+    this.pendingRequest = null;
     if (chosenVoice) utterance.voice = chosenVoice;
 
     return new Promise((resolve) => {
@@ -111,7 +149,7 @@ export class Speaker {
         resolve(ok);
       };
       const onAbort = () => {
-        this.cancel();
+        this._stopSynthesis();
         finish(false);
       };
 

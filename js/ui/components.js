@@ -89,6 +89,7 @@ export function voiceSelect({ id }) {
         </button>
       </div>
       <p class="field__help" id="${id}Notice"></p>
+<p class="field__help">Antes de usar vozes online, o app pede sua autorização. Você pode escolher uma voz local disponível ou estudar sem áudio.</p>
     </div>
   `;
 }

@@ -6,6 +6,17 @@
  * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
  */
 export default {
+  'Permitir o uso de vozes online?': '允许使用在线语音吗？',
+  'A voz selecionada, {voice}, é online.': '所选语音“{voice}”为在线语音。',
+  'O navegador não informou se a voz selecionada é local.': '浏览器未说明所选语音是否为本地语音。',
+  'Para gerar o áudio, o navegador pode enviar o texto ao fornecedor da voz. Sua escolha vale só para esta visita.':
+    '为了生成音频，浏览器可能会将文本发送给语音服务提供商。你的选择仅在本次访问期间有效。',
+  'Permitir vozes online': '允许在线语音',
+  'Usar voz local ({voice})': '使用本地语音（{voice}）',
+  'Estudar sem áudio': '静音学习',
+  'Antes de usar vozes online, o app pede sua autorização. Você pode escolher uma voz local disponível ou estudar sem áudio.':
+    '应用在使用在线语音前会请求授权。你可以选择可用的本地语音或静音学习。',
+
   // Telas principais, menu, estudo e navegação.
   'Pular para o conteúdo': '跳转到内容',
   'Cole, ouça e revise': '粘贴、聆听、复习',

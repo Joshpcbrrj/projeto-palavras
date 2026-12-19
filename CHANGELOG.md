@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.5] - 2026-12-18
+
+### Corrigido
+
+- Antes de usar uma voz online ou de origem incerta, o app pede autorização e explica que o fornecedor pode receber o texto falado. Você pode escolher uma voz local disponível, estudar sem áudio ou cancelar. A escolha vale só para a visita.
+
 ## [3.46.4] - 2026-12-18
 
 ### Corrigido

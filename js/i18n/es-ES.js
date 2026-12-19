@@ -6,6 +6,18 @@
  * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
  */
 export default {
+  'Permitir o uso de vozes online?': '¿Permitir voces en línea?',
+  'A voz selecionada, {voice}, é online.': 'La voz seleccionada, {voice}, funciona en línea.',
+  'O navegador não informou se a voz selecionada é local.':
+    'El navegador no indicó si la voz seleccionada es local.',
+  'Para gerar o áudio, o navegador pode enviar o texto ao fornecedor da voz. Sua escolha vale só para esta visita.':
+    'Para generar el audio, el navegador puede enviar el texto al proveedor de la voz. Tu elección solo se aplica a esta visita.',
+  'Permitir vozes online': 'Permitir voces en línea',
+  'Usar voz local ({voice})': 'Usar voz local ({voice})',
+  'Estudar sem áudio': 'Estudiar sin audio',
+  'Antes de usar vozes online, o app pede sua autorização. Você pode escolher uma voz local disponível ou estudar sem áudio.':
+    'La aplicación pide permiso antes de usar voces en línea. Puedes elegir una voz local disponible o estudiar sin audio.',
+
   // Telas principais, menu, estudo e navegação.
   'Pular para o conteúdo': 'Saltar al contenido',
   'Cole, ouça e revise': 'Pega, escucha y repasa',

@@ -104,6 +104,7 @@ export class TextReader {
         signal: control.signal,
       });
       if (control.signal.aborted) return;
+      if (ok === null) return this.pause();
       this.listenedSeconds += (Date.now() - start) / 1000;
 
       consecutiveFailures = ok ? 0 : consecutiveFailures + 1;
@@ -157,6 +158,7 @@ export class TextReader {
         signal: control.signal,
       });
       if (control.signal.aborted) return;
+      if (ok === null) return this.pause();
       if (!ok) {
         this._setState(READER_STATES.ERROR);
         return;

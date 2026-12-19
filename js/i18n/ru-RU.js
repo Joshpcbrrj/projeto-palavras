@@ -6,6 +6,18 @@
  * (um teste confere). Como acrescentar um texto: ver CONTRIBUTING.md.
  */
 export default {
+  'Permitir o uso de vozes online?': 'Разрешить онлайн-голоса?',
+  'A voz selecionada, {voice}, é online.': 'Выбранный голос «{voice}» работает онлайн.',
+  'O navegador não informou se a voz selecionada é local.':
+    'Браузер не сообщил, является ли выбранный голос локальным.',
+  'Para gerar o áudio, o navegador pode enviar o texto ao fornecedor da voz. Sua escolha vale só para esta visita.':
+    'Для озвучивания браузер может отправить текст поставщику голоса. Ваш выбор действует только до конца этого посещения.',
+  'Permitir vozes online': 'Разрешить онлайн-голоса',
+  'Usar voz local ({voice})': 'Использовать локальный голос ({voice})',
+  'Estudar sem áudio': 'Учиться без звука',
+  'Antes de usar vozes online, o app pede sua autorização. Você pode escolher uma voz local disponível ou estudar sem áudio.':
+    'Приложение запрашивает разрешение перед использованием онлайн-голосов. Можно выбрать доступный локальный голос или учиться без звука.',
+
   // Telas principais, menu, estudo e navegação.
   'Pular para o conteúdo': 'Перейти к содержимому',
   'Cole, ouça e revise': 'Вставляйте, слушайте, повторяйте',
