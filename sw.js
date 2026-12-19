@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.46.6';
+const VERSION = 'v3.46.7';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
