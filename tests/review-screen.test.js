@@ -24,7 +24,7 @@ vi.mock('../js/core/dom.js', async (importOriginal) => ({
 
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
 const { setNavigator } = await import('../js/core/nav.js');
-const { createPackage, createReview } = await import('../js/pdf/format.js');
+const { createPackage, createReview } = await import('../js/contracts/package.js');
 const { addDays, isoDate } = await import('../js/core/utils.js');
 const { toast } = await import('../js/ui/toast.js');
 const { settings } = await import('../js/services/settings.js');

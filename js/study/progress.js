@@ -3,7 +3,7 @@
  *
  * A pessoa baixa o arquivo e o abre em outra visita para continuar de onde parou.
  * O site não guarda o arquivo. O material vai no mesmo pacote do PDF e do EPUB
- * (`js/pdf/format.js`); este módulo só acrescenta o estado da sessão, que não
+ * (`js/contracts/package.js`); este módulo só acrescenta o estado da sessão, que não
  * existe no PDF. Formato descrito em `docs/FORMATO-PROGRESSO.md`.
  *
  * Sem compatibilidade com outras versões: um arquivo com `versao` diferente da
@@ -12,7 +12,7 @@
 
 import { APP, TYPES } from '../config.js';
 import { fileTimestamp, slug } from '../core/utils.js';
-import { PACKAGE_VERSION, createPackage, validatePackage } from '../pdf/format.js';
+import { PACKAGE_VERSION, createPackage, validatePackage } from '../contracts/package.js';
 import { splitForReading } from '../text/extract.js';
 
 export const PROGRESS_FORMAT = 'progresso';

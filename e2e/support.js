@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
-import { decodePackage } from '../js/pdf/format.js';
+import { decodePackage } from '../js/contracts/package.js';
 
 export { expect };
 

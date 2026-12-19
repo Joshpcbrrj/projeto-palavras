@@ -8,7 +8,7 @@ import { $, html } from '../../core/dom.js';
 import { ROUTES, navigate } from '../../core/nav.js';
 import { formatDuration, clamp } from '../../core/utils.js';
 import { speaker } from '../../audio/index.js';
-import { reviewStatus } from '../../pdf/format.js';
+import { reviewStatus } from '../../contracts/package.js';
 import { settings } from '../../services/settings.js';
 import {
   toggle,

@@ -6,7 +6,7 @@
 import { $ } from '../../core/dom.js';
 import { formatDateBR } from '../../core/utils.js';
 import { READER_STATES } from '../../audio/reader.js';
-import { nextReview } from '../../pdf/format.js';
+import { nextReview } from '../../contracts/package.js';
 import { toast } from '../../ui/toast.js';
 
 export function onReaderChange(screen, { state, indice: index, total, temporarySpeed }) {

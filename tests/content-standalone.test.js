@@ -5,7 +5,7 @@
  */
 import { describe, expect, test } from 'vitest';
 import { UI_LANGUAGES } from '../js/config.js';
-import { createPackage, decodePackage, encodePackage } from '../js/pdf/format.js';
+import { createPackage, decodePackage, encodePackage } from '../js/contracts/package.js';
 import {
   SAVED_CONTENT_MESSAGES,
   SavedContentError,

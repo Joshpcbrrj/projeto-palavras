@@ -5,8 +5,8 @@
 
 import { LANGUAGES, TYPES, typeName } from '../../config.js';
 import { $, html, render } from '../../core/dom.js';
-import { reviewStatus } from '../../pdf/format.js';
-import { ORIGINS } from '../../pdf/importer.js';
+import { reviewStatus } from '../../contracts/package.js';
+import { ORIGINS } from '../../files/importer.js';
 import { combinableGroups, dueItems, todayQueue, weakItems } from '../../study/open-materials.js';
 import { isConvertibleMaterial } from '../../study/notebook-material.js';
 import { countWords } from '../../text/extract.js';

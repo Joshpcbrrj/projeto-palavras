@@ -17,7 +17,8 @@
  */
 
 import { isEpubFile, readEpubFile } from '../epub/importer.js';
-import { NOTEBOOK_FILES, readFile } from '../pdf/importer.js';
+import { NOTEBOOK_FILES } from '../files/importer.js';
+import { readFile } from '../pdf/importer.js';
 import { NOTEBOOK_FORMAT, NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 

@@ -11,7 +11,7 @@ vi.mock('../js/pdf/exporter.js', async (original) => ({
 
 const { getTranslator, browserTranslator, translateItems, translateText } =
   await import('../js/pdf/translate.js');
-const { createPackage } = await import('../js/pdf/format.js');
+const { createPackage } = await import('../js/contracts/package.js');
 const { NO_TRANSLATOR_NOTICE, addTranslation, exportMaterialPdf, knownTranslations } =
   await import('../js/services/export.js');
 const { exportPdf } = await import('../js/pdf/exporter.js');

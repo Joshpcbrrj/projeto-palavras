@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.46.7';
+const VERSION = 'v3.46.8';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -85,9 +85,21 @@ const APP_FILES = [
   './js/epub/exporter.js',
   './js/epub/notebook-recovery.js',
   './js/epub/importer.js',
-  './js/epub/libs.js',
+  './js/files/compression.js',
   './js/pdf/exporter.js',
-  './js/pdf/format.js',
+  './js/contracts/codec.js',
+  './js/contracts/fields.js',
+  './js/contracts/review.js',
+  './js/contracts/validation.js',
+  './js/files/importer.js',
+  './js/pdf/layout.js',
+  './js/pdf/recovery-pages.js',
+  './js/study/notebook-dates.js',
+  './js/study/notebook-errors.js',
+  './js/study/recovery-dates.js',
+  './js/study/recovery-labels.js',
+  './js/study/recovery-reader.js',
+  './js/contracts/package.js',
   './js/pdf/notebook-recovery.js',
   './js/i18n/en-US.js',
   './js/i18n/es-ES.js',
@@ -97,7 +109,7 @@ const APP_FILES = [
   './js/i18n/ru-RU.js',
   './js/i18n/zh-CN.js',
   './js/pdf/importer.js',
-  './js/pdf/legacy.js',
+  './js/files/legacy.js',
   './js/pdf/libs.js',
   './js/pdf/raster.js',
   './js/pdf/translate.js',

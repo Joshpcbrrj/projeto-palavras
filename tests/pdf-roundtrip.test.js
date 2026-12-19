@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'vitest';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { createPackage, createReview } from '../js/pdf/format.js';
+import { createPackage, createReview } from '../js/contracts/package.js';
 import { fitsLatin1, generatePdfDocument, toLatin1 } from '../js/pdf/exporter.js';
 import { ORIGINS, extractPdfText, parsePdf } from '../js/pdf/importer.js';
 

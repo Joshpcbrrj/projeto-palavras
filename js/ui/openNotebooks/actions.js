@@ -12,7 +12,7 @@ import { LANGUAGE_TYPES, contentRoute } from '../../study/content-editor.js';
 import { newLessonTypes, opensInEditor } from '../../study/content-edit.js';
 import { suggestedLessonTypes, notebookType } from '../../study/notebook-types.js';
 import { navigate } from '../../core/nav.js';
-import { NOTEBOOK_FILES, notebookEntry } from '../../pdf/importer.js';
+import { NOTEBOOK_FILES, notebookEntry } from '../../files/importer.js';
 import {
   NOTEBOOK_FORMATS,
   SAVE_OPTIONS,

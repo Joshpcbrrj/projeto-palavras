@@ -53,7 +53,7 @@ O Base64 mantém o campo em ASCII puro, então acentos e escritas não latinas s
 }
 ```
 
-Implementação: [`js/pdf/format.js`](../js/pdf/format.js). A tela Revisar ainda importa arquivos JSON de materiais legados no formato `{ "app": "aprendendo-palavras", "materiais": [ … ] }`. Essa leitura é temporária e será removida (ver "Mudanças de formato").
+Implementação: [`js/contracts/package.js`](../js/contracts/package.js). A tela Revisar ainda importa arquivos JSON de materiais legados no formato `{ "app": "aprendendo-palavras", "materiais": [ … ] }`. Essa leitura é temporária e será removida (ver "Mudanças de formato").
 
 ### Conteúdo avulso (3.44.0; Prompt 3, parte 1b; Decisões 81a e 83f a 83h)
 
@@ -83,7 +83,7 @@ Todo conteúdo nasce avulso: no editor geral, **Salvar avulso** baixa o pacote v
 ## Leitura (ordem de tentativas)
 
 1. Pacote nas propriedades (`Keywords`, depois `Subject`).
-2. Formatos das versões 1 e 2, reconstruídos a partir do texto extraído ([`js/pdf/legacy.js`](../js/pdf/legacy.js)):
+2. Formatos das versões 1 e 2, reconstruídos a partir do texto extraído ([`js/files/legacy.js`](../js/files/legacy.js)):
    - listas numeradas (`1. casa 2. carro …`) com o bloco `=== METADADOS DO ESTUDO ===`;
    - textos entre `=== CONTEUDO ===` e `=== FIM CONTEUDO ===`, com `DATA_REVISAR` opcional.
 3. Texto livre, tratado como um texto para leitura.
@@ -117,7 +117,7 @@ O MP3 usa tags ID3v2.3 (UTF-16) com título, artista/app, tipo e ano; o comentá
 
 O app não mantém compatibilidade com arquivos gerados por versões anteriores. Uma mudança incompatível no pacote usa um novo marcador (`…:v4:`) e vale só para os arquivos novos: a versão anterior não é lida nem migrada, e o arquivo antigo é recusado com uma mensagem clara.
 
-A leitura antiga que ainda existe no código é temporária e será removida, como registrado em `PLANO-DE-MELHORIAS.md` ("Remover a leitura de formatos antigos"): os PDFs das versões 1 e 2 (`js/pdf/legacy.js`), o campo `glossario` e o JSON de materiais legados.
+A leitura antiga que ainda existe no código é temporária e será removida, como registrado em `PLANO-DE-MELHORIAS.md` ("Remover a leitura de formatos antigos"): os PDFs das versões 1 e 2 (`js/files/legacy.js`), o campo `glossario` e o JSON de materiais legados.
 
 ## Planejamento de verificação
 

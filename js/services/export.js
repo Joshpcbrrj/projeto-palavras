@@ -6,7 +6,7 @@
 
 import { DEFAULT_TARGET_LANGUAGE, TYPES } from '../config.js';
 import { getTranslator, translateItems, translateText } from '../pdf/translate.js';
-import { createPackage } from '../pdf/format.js';
+import { createPackage } from '../contracts/package.js';
 import { exportPdf, pdfFileName } from '../pdf/exporter.js';
 import { settings } from './settings.js';
 

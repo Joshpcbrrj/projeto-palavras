@@ -33,7 +33,7 @@ import {
   sourceSection,
   hasTranslation,
 } from './exporter.js';
-import { getFflate } from './libs.js';
+import { getFflate } from '../files/compression.js';
 
 /** Propriedade do OPF que guarda o marcador do Caderno. */
 export const NOTEBOOK_PROPERTY = 'ap:caderno';

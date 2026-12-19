@@ -5,7 +5,7 @@
  */
 
 import { TYPES } from '../config.js';
-import { createReview, defaultTitle } from '../pdf/format.js';
+import { createReview, defaultTitle } from '../contracts/package.js';
 import { itemsProgress, selectionItems, sessionProgress, studyMode } from './study-result.js';
 
 /**

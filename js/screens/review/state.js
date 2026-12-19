@@ -4,7 +4,7 @@
  * abertos ficam no card próprio (`ui/openNotebooks.js`).
  */
 
-import { ORIGINS } from '../../pdf/importer.js';
+import { ORIGINS } from '../../files/importer.js';
 
 let openMaterials = [];
 

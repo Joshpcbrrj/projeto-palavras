@@ -9,7 +9,7 @@ import {
   parseText,
   readFile,
 } from '../js/pdf/importer.js';
-import { encodePackage, createPackage } from '../js/pdf/format.js';
+import { encodePackage, createPackage } from '../js/contracts/package.js';
 
 describe('importação de arquivos de texto e JSON', () => {
   test('texto livre vira um material do tipo texto com título do arquivo', () => {

@@ -14,7 +14,7 @@ Contexto: Bloco D, após o merge do 30 e antes do 32 (Decisões 49, 51 e 79). O 
 Tarefa: Publicar o JSON Schema de cada formato, congelar arquivos de referência da versão atual na CI e preparar a leitura da versão anterior.
 
 ## 1. Levantamento antes de editar
-- Ler os validadores do Caderno, do progresso e do pacote (js/pdf/format.js e os nomes em inglês do Prompt 16 (feito)), os limites (tamanho, número de lições, dias de estudo), os formatos em docs/FORMATO-*.md e os testes de ida e volta.
+- Ler os validadores do Caderno, do progresso e do pacote (js/contracts/package.js e os nomes em inglês do Prompt 16 (feito)), os limites (tamanho, número de lições, dias de estudo), os formatos em docs/FORMATO-*.md e os testes de ida e volta.
 - Listar as regras que um JSON Schema não expressa (por exemplo, datas em ordem, soma de verificação da cópia embutida) e que continuam só no validador. Apresentar o plano e aguardar aprovação.
 
 ## 2. JSON Schema

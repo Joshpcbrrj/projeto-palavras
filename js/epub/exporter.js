@@ -10,11 +10,11 @@
 import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
 import { formatShortDate } from '../core/utils.js';
-import { encodePackage } from '../pdf/format.js';
+import { encodePackage } from '../contracts/package.js';
 import { contentFieldLines, contentTypeName, reopenTip } from '../study/content-file.js';
 import { translate } from '../services/i18n.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
-import { getFflate } from './libs.js';
+import { getFflate } from '../files/compression.js';
 
 export const EPUB_MIME_TYPE = 'application/epub+zip';
 export const EPUB_DOWNLOAD_ERROR = 'Não foi possível baixar o EPUB.';
@@ -447,7 +447,7 @@ ${list.map((_chapter, i) => html`<itemref idref="cap${i + 1}"/>\n`)}</spine>
 /**
  * Monta os arquivos do EPUB, na ordem exigida (o `mimetype` sempre primeiro).
  * Função pura: não depende do DOM nem da biblioteca de ZIP.
- * @param {object} pkg pacote validado (ver js/pdf/format.js)
+ * @param {object} pkg pacote validado (ver js/contracts/package.js)
  * @param {object} [options]
  * @param {Date} [options.hoje] data de geração
  * @returns {Record<string, string>} caminho → conteúdo

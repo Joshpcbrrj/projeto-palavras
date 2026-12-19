@@ -8,7 +8,7 @@ import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-vi.mock('../js/epub/libs.js', async (importOriginal) => ({
+vi.mock('../js/files/compression.js', async (importOriginal) => ({
   ...(await importOriginal()),
   getFflate: async () => fflate,
 }));
@@ -61,7 +61,7 @@ const {
   zipMissingNotice,
   generateNotebookZip,
 } = await import('../js/services/notebook-files.js');
-const { encodePackage, createPackage } = await import('../js/pdf/format.js');
+const { encodePackage, createPackage } = await import('../js/contracts/package.js');
 const { notebookEntry, readFile } = await import('../js/pdf/importer.js');
 const { generateEpub } = await import('../js/epub/exporter.js');
 const { readEpubFile } = await import('../js/epub/importer.js');

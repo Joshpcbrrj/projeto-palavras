@@ -3,7 +3,12 @@
  * `tipoConteudo` e `campos`. Um campo inválido é descartado e o pacote abre.
  */
 import { describe, expect, test } from 'vitest';
-import { createPackage, decodePackage, encodePackage, validatePackage } from '../js/pdf/format.js';
+import {
+  createPackage,
+  decodePackage,
+  encodePackage,
+  validatePackage,
+} from '../js/contracts/package.js';
 
 const diary = {
   tipo: 'texto',

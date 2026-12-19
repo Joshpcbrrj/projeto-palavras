@@ -4,7 +4,7 @@ O botão **🔖 Salvar marcador**, nas telas de estudo (Palavras e Frases) e de 
 
 **"Marcador" na interface (3.44.0; Decisões 77 e 83k):** a interface chama este arquivo de **Marcador** (o marcador de livro de cada língua: Bookmark, Marcapáginas, Marque-page, Segnalibro, しおり, 书签, Закладка), em homenagem à habilidade do Chrollo, de Hunter x Hunter. A primeira vez que o nome aparece em cada tela, a ajuda diz: "O Marcador é o arquivo .json do seu progresso: abra-o para voltar de onde parou." O formato, a extensão e o campo `formato: "progresso"` não mudam, e um arquivo salvo antes da troca abre igual. O JSON do Caderno continua com o nome de hoje.
 
-Implementação: [`js/study/progress.js`](../js/study/progress.js).
+[`js/study/progress.js`](../js/study/progress.js) valida o estado da sessão e usa [o contrato do pacote](../js/contracts/package.js) para o material. O JSON mantém o identificador e a versão do pacote sem codificação em base64.
 
 ## Nome do arquivo
 

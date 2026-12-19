@@ -18,7 +18,7 @@ As duas áreas de importação são separadas: um EPUB solto na área de PDF rec
 ## Módulos
 
 ```text
-js/epub/libs.js        carrega o fflate sob demanda (CDN.fflate) e guarda em cache
+js/files/compression.js        carrega o fflate sob demanda (CDN.fflate) e guarda em cache
 js/epub/exporter.js    pacote → arquivos XHTML/OPF → ZIP EPUB 3 → download
 js/epub/importer.js    EPUB → pacote do app (ou texto, para EPUBs de outras fontes)
 js/services/export-epub.js  orquestração: prepara o pacote (como o PDF) e chama o exportador
@@ -30,7 +30,7 @@ O importador de EPUB é separado do importador de PDF. Ele reaproveita apenas as
 
 `js/services/export-epub.js` usa a mesma função do PDF, `prepareExportPackage` (em `js/services/export.js`):
 
-1. `createPackage` (em `js/pdf/format.js`) valida e normaliza os dados da tela.
+1. `createPackage` (em `js/contracts/package.js`) valida e normaliza os dados da tela.
 2. A tradução opcional segue a mesma preferência "Incluir a tradução no final" e reaproveita as traduções já conhecidas.
 3. O pacote resultante é convertido em arquivos XHTML e compactado.
 
@@ -48,7 +48,7 @@ O pacote completo (o mesmo objeto que o PDF grava nas propriedades do documento)
   </metadata>
 ```
 
-- O valor é gerado por `encodePackage` e lido por `decodePackage` (em `js/pdf/format.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador, sem leitura da versão anterior nem migração, valendo para PDF e EPUB ao mesmo tempo.
+- O valor é gerado por `encodePackage` e lido por `decodePackage` (em `js/contracts/package.js`), com o **mesmo marcador e a mesma versão** do formato do PDF. Uma mudança incompatível no pacote segue a regra de `FORMATO-PDF.md`: novo marcador, sem leitura da versão anterior nem migração, valendo para PDF e EPUB ao mesmo tempo.
 - O pacote inclui título, idiomas, itens, contexto, significados, notas, favoritos, marcações, fonte, tradução e a agenda de revisão (`progresso`/`revisao`). Ao reabrir, o material volta igual ao exportado (o teste de ida e volta compara o pacote inteiro).
 - Leitores de EPUB ignoram propriedades com prefixo desconhecido; o EPUBCheck aceita a declaração.
 - Conteúdo avulso (3.44.0): os campos opcionais `tipoConteudo` e `campos` do pacote, descritos em `FORMATO-PDF.md` ("Conteúdo avulso"), vão no mesmo pacote e voltam iguais ao reabrir em "Abrir conteúdo salvo".

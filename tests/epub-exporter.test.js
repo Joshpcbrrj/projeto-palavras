@@ -7,7 +7,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { texts, validateEpub } from './helpers/epub.js';
 
 const { APP } = await import('../js/config.js');
-const { createPackage, decodePackage } = await import('../js/pdf/format.js');
+const { createPackage, decodePackage } = await import('../js/contracts/package.js');
 const { translate } = await import('../js/services/i18n.js');
 const { splitForReading } = await import('../js/text/extract.js');
 const { formatShortDate } = await import('../js/core/utils.js');

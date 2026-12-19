@@ -5,7 +5,7 @@
 import { deflateSync, inflateSync, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, test, vi } from 'vitest';
 
-const { createPackage, createReview } = await import('../js/pdf/format.js');
+const { createPackage, createReview } = await import('../js/contracts/package.js');
 const { ImportError, ORIGINS } = await import('../js/pdf/importer.js');
 const { generateEpub } = await import('../js/epub/exporter.js');
 const {
@@ -17,7 +17,7 @@ const {
   readEpubFile,
   resolvePath,
 } = await import('../js/epub/importer.js');
-const { EPUB_LIBRARY_ERROR, getFflate } = await import('../js/epub/libs.js');
+const { EPUB_LIBRARY_ERROR, getFflate } = await import('../js/files/compression.js');
 const { CDN } = await import('../js/config.js');
 
 const open = (bytes, name = 'material.epub') => parseEpub(bytes, name, { unzipSync });

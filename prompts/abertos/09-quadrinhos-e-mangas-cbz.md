@@ -22,7 +22,7 @@ Tarefa: Deixar a pessoa ler os próprios quadrinhos e mangás no app, sem nada s
 
 ## 2. Levantamento antes de editar
 - O visualizador do Prompt 5 e o cartão Ler (Prompt 3): onde entra o CBZ e como a ajuda do cartão passa a citá-lo (Decisão 81b).
-- js/epub/libs.js (como o fflate é carregado) e a Content-Security-Policy do index.html (`img-src` já aceita `blob:`).
+- js/files/compression.js (como o fflate é carregado) e a Content-Security-Policy do index.html (`img-src` já aceita `blob:`).
 - A leitura do arquivo (lista das imagens em ordem natural, "2.jpg" antes de "10.jpg"; tipos de imagem aceitos; limites) vai em js/study/ ou num módulo de leitura próprio, testável sem DOM.
 - 2/2: os destaques e o conteúdo Destaque do Prompt 8 (2/2), para reaproveitar sem copiar.
 

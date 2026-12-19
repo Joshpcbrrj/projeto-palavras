@@ -4,7 +4,7 @@ import { TextScreen } from '../js/screens/TextScreen.js';
 import { createRouter } from '../js/core/router.js';
 import { setNavigator } from '../js/core/nav.js';
 import { settings } from '../js/services/settings.js';
-import { createPackage } from '../js/pdf/format.js';
+import { createPackage } from '../js/contracts/package.js';
 import { toast } from '../js/ui/toast.js';
 import { READER_STATES } from '../js/audio/reader.js';
 import { speaker } from '../js/audio/index.js';

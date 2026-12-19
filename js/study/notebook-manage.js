@@ -21,7 +21,7 @@
 
 import { REVIEW_INTERVAL_DAYS, REVIEW_MODES, TYPES } from '../config.js';
 import { parseDate } from '../core/utils.js';
-import { createPackage, reviewStatus } from '../pdf/format.js';
+import { createPackage, reviewStatus } from '../contracts/package.js';
 import { splitForReading, textParagraphs } from '../text/extract.js';
 import { NotebookError, validateNotebook } from './notebook.js';
 import {

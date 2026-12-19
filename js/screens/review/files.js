@@ -4,7 +4,8 @@
  */
 
 import { $ } from '../../core/dom.js';
-import { NOTEBOOK_FILES, isAudioFile, readFile } from '../../pdf/importer.js';
+import { NOTEBOOK_FILES } from '../../files/importer.js';
+import { isAudioFile, readFile } from '../../pdf/importer.js';
 import { isEpubFile, readEpubFile } from '../../epub/importer.js';
 import { NOTEBOOK_FORMAT } from '../../study/notebook.js';
 import { notifyOpenNotebooks, registerNotebookFile } from '../../ui/openNotebooks.js';

@@ -3,7 +3,7 @@
  * removem, movem e acrescentam itens mantendo todas as listas alinhadas.
  */
 import { describe, expect, test } from 'vitest';
-import { ITEM_FIELDS, createPackage } from '../js/pdf/format.js';
+import { ITEM_FIELDS, createPackage } from '../js/contracts/package.js';
 import { TYPES } from '../js/config.js';
 import {
   itemLists,

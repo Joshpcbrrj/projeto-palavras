@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import * as fflate from 'fflate';
 import { jsPDF } from 'jspdf';
 import { describe, expect, test } from 'vitest';
-import { encodePackage, decodePackage, validatePackage } from '../js/pdf/format.js';
+import { encodePackage, decodePackage, validatePackage } from '../js/contracts/package.js';
 import { generatePdfDocument } from '../js/pdf/exporter.js';
 import { generateNotebookDocument } from '../js/pdf/notebook.js';
 import { buildEpubFiles } from '../js/epub/exporter.js';

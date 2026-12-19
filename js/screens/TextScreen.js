@@ -15,7 +15,7 @@ import { $, createEventScope, html, render } from '../core/dom.js';
 import { speaker, voices } from '../audio/index.js';
 import { splitSpeaker } from '../audio/export/plan.js';
 import { TextReader } from '../audio/reader.js';
-import { reviewStatus } from '../pdf/format.js';
+import { reviewStatus } from '../contracts/package.js';
 import { settings } from '../services/settings.js';
 import { splitForReading } from '../text/extract.js';
 import { bindVoiceStatus, reviewBadge, languagesBackLink } from '../ui/components.js';

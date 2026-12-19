@@ -34,7 +34,7 @@ import { StudyScreen } from '../js/screens/StudyScreen.js';
 import { TextScreen } from '../js/screens/TextScreen.js';
 import { ReviewScreen, _clearOpenMaterials } from '../js/screens/ReviewScreen.js';
 import { settings } from '../js/services/settings.js';
-import { createPackage } from '../js/pdf/format.js';
+import { createPackage } from '../js/contracts/package.js';
 import { speaker } from '../js/audio/index.js';
 import { setNavigator } from '../js/core/nav.js';
 import { toast } from '../js/ui/toast.js';

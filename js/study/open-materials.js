@@ -7,7 +7,7 @@
 
 import { TYPES } from '../config.js';
 import { unique } from '../core/utils.js';
-import { ITEM_FIELDS, reviewStatus } from '../pdf/format.js';
+import { ITEM_FIELDS, reviewStatus } from '../contracts/package.js';
 
 /** Situações de revisão que pedem estudo agora. */
 const DUE = ['hoje', 'atrasada'];

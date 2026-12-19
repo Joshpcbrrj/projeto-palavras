@@ -24,7 +24,7 @@ vi.mock('../js/core/dom.js', async (importOriginal) => ({
 
 import { StudyScreen } from '../js/screens/StudyScreen.js';
 import { settings } from '../js/services/settings.js';
-import { createPackage } from '../js/pdf/format.js';
+import { createPackage } from '../js/contracts/package.js';
 import { speaker } from '../js/audio/index.js';
 import { setNavigator } from '../js/core/nav.js';
 import { toast } from '../js/ui/toast.js';

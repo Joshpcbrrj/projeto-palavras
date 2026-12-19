@@ -20,7 +20,7 @@
 
 import { LANGUAGES, TYPES, baseLanguage } from '../config.js';
 import { isoDate } from '../core/utils.js';
-import { createPackage } from '../pdf/format.js';
+import { createPackage } from '../contracts/package.js';
 import { splitForReading } from '../text/extract.js';
 import { NotebookError, NOTEBOOK_MESSAGES, recordStudyDay, validateNotebook } from './notebook.js';
 import {

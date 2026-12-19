@@ -9,7 +9,7 @@ import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { UI_LANGUAGES, TYPES } from '../js/config.js';
 import { generatePdfDocument } from '../js/pdf/exporter.js';
-import { createPackage, createReview } from '../js/pdf/format.js';
+import { createPackage, createReview } from '../js/contracts/package.js';
 import { parsePdf } from '../js/pdf/importer.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
