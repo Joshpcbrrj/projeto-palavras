@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.7] - 2026-12-18
+
+### Corrigido
+
+- Ao escolher “Estudar sem áudio” e testar a voz de novo logo em seguida, o app respeita a recusa durante a visita sem repetir a pergunta.
+
 ## [3.46.6] - 2026-12-18
 
 ### Corrigido

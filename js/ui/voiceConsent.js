@@ -30,7 +30,12 @@ export async function askVoiceConsent(voice, local, signal) {
     message: `${description} ${warning}`,
     buttons,
     focus: 'button:last-child',
-    bind(dialog) {
+    bind(dialog, close) {
+      // O navegador pode devolver o foco antes do evento close e permitir outro teste de voz.
+      dialog.addEventListener('submit', (event) => {
+        event.preventDefault();
+        close(event.submitter?.value);
+      });
       dialog.classList.add('dialog--voice');
     },
   });

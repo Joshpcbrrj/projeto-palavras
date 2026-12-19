@@ -73,7 +73,7 @@ test('origem desconhecida, sem alternativa local, pode ser cancelada e abortada'
     [voice('Teste', 'pt-BR', { localService: undefined })],
     askVoiceConsent
   );
-  for (const action of ['cancel', 'abort', 'stop']) {
+  for (const action of ['cancel', 'submitWithoutButton', 'abort', 'stop']) {
     const control = new AbortController();
     const speech = speaker.speak('exemplo', { ...options, signal: control.signal });
     await vi.waitFor(() => expect(document.querySelector('dialog')).toBeTruthy());
@@ -81,12 +81,39 @@ test('origem desconhecida, sem alternativa local, pode ser cancelada e abortada'
     expect(dialog.textContent).toContain('não informou');
     expect(dialog.textContent).not.toContain('Usar voz local');
     if (action === 'cancel') dialog.dispatchEvent(new Event('cancel'));
-    else if (action === 'abort') control.abort();
+    else if (action === 'submitWithoutButton') {
+      const event = new SubmitEvent('submit', { bubbles: true, cancelable: true });
+      dialog.querySelector('form').dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(document.querySelector('dialog')).toBeNull();
+    } else if (action === 'abort') control.abort();
     else speaker.cancel();
     expect(await speech).toBeNull();
+    expect(speaker.choice).toBeNull();
     expect(document.querySelector('dialog')).toBeNull();
   }
   expect(synth.speechParts).toHaveLength(0);
+});
+
+test('recusa vale no próximo gesto mesmo com o evento close atrasado', async () => {
+  const ask = vi.fn(askVoiceConsent);
+  const { speaker, synth } = setup([voice('Teste', 'pt-BR', { localService: undefined })], ask);
+  const first = speaker.speak('exemplo', options);
+  await vi.waitFor(() => expect(ask).toHaveBeenCalledOnce());
+  const dialog = document.querySelector('dialog');
+  const submitter = dialog.querySelector('[value="silent"]');
+  dialog
+    .querySelector('form')
+    .dispatchEvent(new SubmitEvent('submit', { submitter, bubbles: true, cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const second = speaker.speak('outro', options);
+  dialog.dispatchEvent(new Event('close'));
+  await first;
+  speaker.cancel();
+  await second;
+  expect(ask).toHaveBeenCalledOnce();
+  expect(speaker.choice).toBe('silent');
+  expect(synth.speechParts).toEqual([]);
 });
 
 test('voz sem nome e alternativa sem nome usam idioma e texto seguro', async () => {
