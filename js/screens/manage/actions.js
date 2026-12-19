@@ -4,7 +4,7 @@
  */
 
 import { html, render, $ } from '../../core/dom.js';
-import { notebookForDownload } from '../../services/notebook-files.js';
+import { downloadManagedNotebook } from '../../application/manage-download.js';
 import {
   moveLesson,
   removeLesson as removeNotebookLesson,
@@ -16,7 +16,6 @@ import {
   setReviewMode,
 } from '../../study/notebook-manage.js';
 import { notebookErrorMessage } from '../../study/notebook-material.js';
-import { downloadBaseName, isRenamed } from '../../study/notebook-name.js';
 import {
   changeNotebookType,
   editNotebookInfo,
@@ -29,13 +28,10 @@ import {
   describeChange,
   levelChangeKey,
   lessonItems,
-  markSaved,
   notebookEditChange,
   undoChange,
-  versionForDownload,
 } from '../../study/manage-session.js';
 import { confirmDialog } from '../../ui/dialog.js';
-import { downloadFromPanel } from '../../ui/notebookDownload.js';
 import { openEditNotebook } from '../../ui/editNotebook.js';
 import { toast } from '../../ui/toast.js';
 import { fill, uiLanguage } from './texts.js';
@@ -264,26 +260,42 @@ export async function download(screen, panel, button) {
     screen.moment = screen.deps.hoje();
     screen.momentFor = notebook;
   }
-  let version;
+  const { session, visit, moment, shared, deps } = screen;
+  const isCurrent = () => screen.visit === visit && screen.session === session;
+  let saved;
   try {
-    version = notebookForDownload(versionForDownload(screen.session, { hoje: screen.moment }));
+    saved = await downloadManagedNotebook(
+      {
+        session,
+        moment,
+        file: button.dataset.download,
+        openedName: screen.openedName,
+        renamed: shared?.entry.renamed,
+      },
+      {
+        prepare: deps.prepareDownload,
+        isCurrent,
+        send: (version, nomeBase) =>
+          deps.downloadFromPanel(
+            panel,
+            button,
+            version,
+            {
+              hoje: moment,
+              idiomaInterface: uiLanguage(),
+              nomeBase,
+              ...deps.downloadOptions,
+            },
+            isCurrent
+          ),
+      }
+    );
   } catch (error) {
-    toast.erro(notebookErrorMessage(error, uiLanguage()));
+    if (isCurrent()) toast.erro(notebookErrorMessage(error, uiLanguage()));
     return;
   }
-  const file = button.dataset.download;
-  const result = await downloadFromPanel(panel, button, version, {
-    hoje: screen.moment,
-    idiomaInterface: uiLanguage(),
-    // O nome do arquivo enviado; depois de renomear, `caderno_<título>` (E10).
-    nomeBase: downloadBaseName(version, {
-      openedName: screen.openedName,
-      renamed: screen.shared?.entry.renamed || isRenamed(version, screen.session.origin),
-    }),
-    ...screen.deps.downloadOptions,
-  });
-  if (!result || !['json', 'zip'].includes(file) || screen.notebook !== notebook) return;
-  screen.shared?.onSaved(version);
-  screen.session = markSaved(screen.session);
+  if (!saved || !isCurrent()) return;
+  shared?.onSaved(saved.version);
+  screen.session = saved.session;
   render($('#manageChanges', screen.root), screen.changesHtml());
 }

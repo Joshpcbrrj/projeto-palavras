@@ -1,6 +1,6 @@
 # Estabilização 06 — Limites da arquitetura modular
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 05 mesclada e conferida. Consultar [Decisões 91, 94](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (A01 D, A05).
 

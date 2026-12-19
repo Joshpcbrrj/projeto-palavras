@@ -118,9 +118,16 @@ export function notebookDownloadHtml(
  * @param {object} notebook
  * @param {object} [options] repassadas a `downloadNotebookZip` ou `downloadNotebookFile`
  *   (`hoje`, `idiomaInterface`, `evento`, carregadores e `baixar`)
+ * @param {() => boolean} [isCurrent] indica se a tela ainda pode receber avisos
  * @returns {Promise<object|null>} resultado do download, ou null se falhar
  */
-export async function downloadFromPanel(dashboard, target, notebook, options = {}) {
+export async function downloadFromPanel(
+  dashboard,
+  target,
+  notebook,
+  options = {},
+  isCurrent = () => true
+) {
   const status = dashboard.querySelector('[data-download-status]');
   const buttons = [...dashboard.querySelectorAll('[data-download]')];
   buttons.forEach((b) => (b.disabled = true));
@@ -133,6 +140,7 @@ export async function downloadFromPanel(dashboard, target, notebook, options = {
             ...options,
             option: target.dataset.option || SAVE_OPTIONS.SEPARATE,
           });
+    if (!isCurrent()) return null;
     result.notices.forEach((notice) => toast.aviso(notice));
     toast.sucesso(`Arquivo baixado: ${result.nome}`);
     // ZIP parcial (P7): os formatos que falharam ficaram de fora, e o app diz quais.
@@ -142,6 +150,7 @@ export async function downloadFromPanel(dashboard, target, notebook, options = {
     }
     return result;
   } catch (error) {
+    if (!isCurrent()) return null;
     console.error(error);
     toast.erro(error.message || 'Não foi possível baixar os arquivos do Caderno.');
     return null;

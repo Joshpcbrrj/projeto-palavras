@@ -1060,6 +1060,20 @@ describe('valores de borda dos módulos do Caderno', () => {
       expect(ok.notices).toEqual([PDF_NOTEBOOK_NOTICES.capa]);
       expect(toast.aviso).toHaveBeenCalledWith(PDF_NOTEBOOK_NOTICES.capa);
 
+      const stale = await downloadFromPanel(
+        dashboard,
+        button,
+        notebook,
+        {
+          baixar: download,
+          loadJsPdf: async () => {
+            throw new Error('fora da tela');
+          },
+        },
+        () => false
+      );
+      expect(stale).toBeNull();
+      expect(toast.erro).not.toHaveBeenCalled();
       const failed = await downloadFromPanel(dashboard, button, notebook, {
         baixar: download,
         loadJsPdf: async () => {

@@ -35,6 +35,8 @@
  * `pagePanelHtml`. Os textos ficam em `texts.js` (reexportados aqui).
  */
 
+import { notebookForDownload } from '../services/notebook-files.js';
+import { downloadFromPanel } from '../ui/notebookDownload.js';
 import { readEpubFile } from '../epub/importer.js';
 import { readFile } from '../pdf/importer.js';
 import { html, render } from '../core/dom.js';
@@ -101,6 +103,8 @@ export class ManageNotebookScreen {
       previewDelay: PREVIEW_DELAY,
       autoPreviewLimit: AUTO_PREVIEW_LIMIT,
       hoje: () => new Date(),
+      prepareDownload: notebookForDownload,
+      downloadFromPanel,
       downloadOptions: {},
       ...deps,
     };
@@ -118,6 +122,7 @@ export class ManageNotebookScreen {
   }
 
   build(root) {
+    this.visit = {};
     const T = this.T;
     this.root = root;
     this.beforeLeave = (event) => {
@@ -150,6 +155,7 @@ export class ManageNotebookScreen {
   }
 
   unmount() {
+    this.visit = null;
     window.removeEventListener('beforeunload', this.beforeLeave);
     clearTimeout(this.previewTimer);
     this.previewTurn++;

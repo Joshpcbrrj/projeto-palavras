@@ -26,6 +26,18 @@ Aplicar Clean Architecture pela direção das dependências e Arquitetura Hexago
 
 Em 07, retirar de js/pdf/format.js os contratos comuns usados por js/study/ e separar compactação e importação compartilhadas. Preservar cobertura integral, marcadores e formatos. Reavaliar recuperação, renderização e layout por coesão. Na Nota e no Editor Markdown comparar blocos semânticos comuns em tela, PDF e EPUB antes de ampliar o uso. Revisar CSS por camada, tema, foco, contraste, tamanhos de texto e largura disponível.
 
+### Download em Gerenciar (Estabilização 06)
+
+As duas rotas de `main.js` usam a base `ManageNotebookScreen`, que liga os adaptadores padrão de PDF e EPUB ao construir a tela. A composição local também permite substituí-los nos testes.
+
+- **Domínio** — `study/manage-download.js` não importa módulos. Decide quais arquivos quitam a pendência (JSON ou ZIP) e produz uma sessão imutável. Desfazer até o Caderno salvo elimina a pendência.
+- **Aplicação** — `application/manage-download.js` coordena versão, nome e entrega. Recebe `prepare(version)`, `send(version, baseName)` e `isCurrent()`. Uma falha ou entrega obsoleta não confirma a gravação.
+- **Apresentação e adaptadores** — `screens/manage/actions.js` captura a visita e a sessão. A base injeta `notebookForDownload` de `services/notebook-files.js` e `downloadFromPanel` de `ui/notebookDownload.js`. O painel descarta avisos obsoletos. Ao sair ou trocar de sessão, um arquivo já solicitado pode terminar de baixar, mas a conclusão não altera o Caderno compartilhado nem a nova tela.
+
+O teste `tests/manage-boundaries.test.js` verifica os imports diretos do domínio e da aplicação, impede que as ações voltem a importar os dois adaptadores e busca ciclos desde as ações. Inclui reexportações e imports dinâmicos literais. Caminhos calculados fora dos dois módulos novos exigem conferência manual.
+
+A aplicação ainda usa `manage-session.js` e `notebook-name.js` para preservar a versão única e os nomes existentes. Esses módulos alcançam indiretamente o formato PDF e a tradução. A separação dos contratos de formato continua na etapa 07. A fachada da sessão mantém os exports usados pelos demais fluxos.
+
 ### Idiomas sob demanda
 
 Em 10, separar registro, carregamento, tradução, modelos dinâmicos e observação da interface. Preparar o idioma ao entrar no fluxo, compartilhar o preparo em andamento e reutilizar o catálogo na visita. Português usa os originais. Traduzir sincronicamente após o preparo. Aplicar a troca mais recente só quando pronta, preservando a interface anterior em erro. Incluir atributos acessíveis. Na exportação preparar o idioma do arquivo independentemente da interface. Na recuperação preparar os rótulos candidatos antes de detectUiLanguage.

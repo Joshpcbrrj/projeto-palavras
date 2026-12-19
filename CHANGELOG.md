@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.6] - 2026-12-18
+
+### Corrigido
+
+- Ao sair de Gerenciar ou trocar de sessão, um download que termina depois já não apaga a pendência do Caderno nem exibe avisos na nova tela. A regra vale para PDF e EPUB.
+
 ## [3.46.5] - 2026-12-18
 
 ### Corrigido

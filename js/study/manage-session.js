@@ -20,6 +20,7 @@ import {
   undoHistory,
 } from './notebook-manage.js';
 import { notebookType } from './notebook-types.js';
+import { currentNotebook } from './manage-download.js';
 import { newNotebookVersion } from './lesson-review.js';
 
 /** Descrições das alterações (os marcadores recebem os valores). */
@@ -92,7 +93,7 @@ export const startManage = (notebook, entry) =>
   });
 
 /** O Caderno atual da sessão. */
-export const currentNotebook = (session) => session.history.current;
+export { currentNotebook, hasPendingChanges, markSaved } from './manage-download.js';
 
 /** Sessão com o Caderno novo de uma operação e a descrição da alteração. */
 export const applyChange = (session, notebook, description) =>
@@ -114,23 +115,6 @@ export function undoChange(session) {
     changes: Object.freeze(session.changes.slice(0, -1)),
   });
 }
-
-/**
- * O Caderno atual ainda não foi baixado em JSON (sozinho ou no ZIP). Desfazer até o
- * Caderno baixado deixa de ter pendência.
- */
-export const hasPendingChanges = (session) => currentNotebook(session) !== session.saved;
-
-/** Sessão com o Caderno atual baixado. */
-export const markSaved = (session) =>
-  Object.freeze({
-    ...session,
-    saved: currentNotebook(session),
-    // Repetir a primeira gravação conserva a versão. Só uma edição posterior a incrementa.
-    firstDownload: session.created
-      ? (session.firstDownload ?? currentNotebook(session))
-      : undefined,
-  });
 
 /**
  * Versão do Caderno atual para download: a do arquivo enviado + 1 (`newNotebookVersion`),
