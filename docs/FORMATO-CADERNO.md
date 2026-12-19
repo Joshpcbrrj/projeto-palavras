@@ -64,7 +64,7 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
 ```
 
 - **Datas:** sempre `AAAA-MM-DD`, na data local, sem horário e sem fuso. A única hora do formato é a `horaCriacao` de cada lição (`HH:MM`, hora local, de 00:00 a 23:59).
-- **Conteúdo:** o `conteudo` é o pacote de `js/pdf/format.js` (itens ou texto, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Não existe um segundo modelo de material.
+- **Conteúdo:** o `conteudo` é o pacote de `js/contracts/package.js` (itens ou texto, contextos, significados, notas, favoritos, marcações, tradução e `progresso` por item). Não existe um segundo modelo de material.
 - **Ordem das lições:** é a ordem do array `sessoes`.
 - **Idioma (Decisão 22):** o `idioma` do Caderno guarda só o idioma-base (`"en"`, `"pt"`, `"es"`… de `BASE_LANGUAGES`, em `js/config.js`), escolhido ao criar e que não muda depois. Cada lição guarda a variante em `conteudo.idioma` (`"en-US"`, `"en-GB"`, `"pt-BR"`, `"pt-PT"`), e, no Caderno de Idiomas (ou sem `tipo`), a base dela precisa ser o `idioma` do Caderno (nos outros tipos, cada lição tem o próprio idioma, Decisão 64; ver "Tipos de Caderno e de lição"): `validateNotebook` recusa uma lição de outra base ("O idioma de uma lição não é o idioma do Caderno.") e `appendLesson` recusa o material ("Este material está em espanhol; este Caderno é de inglês. Crie outro Caderno para ele."). A mudança entrou na v1 dentro da janela da Decisão 13, com o Prompt 12 (feito); um Caderno com `idioma` de variante (`"en-US"`) é recusado como idioma não suportado.
 - **Nível por item (Decisão 23):** o nível de cada item fica em `conteudo.progresso[k].nivel`: `forte` = "Entendi", `fraca` = "Revisar", os mesmos termos do estudo avulso.
@@ -309,7 +309,7 @@ O arquivo enviado nunca é alterado. O formato também não muda: a edição só
 
 ## Campos por item
 
-Numa lição de Palavras ou Frases, o pacote guarda listas paralelas a `itens`, na mesma ordem: `traducao`, `contextos` (só Palavras), `significados`, `notas`, `progresso` e `favoritos`. A lista única desses campos é `ITEM_FIELDS`, em `js/pdf/format.js`, com o valor de um item sem dado (`''`, `null` no progresso e `false` nos favoritos). Editar, apagar, mover e combinar itens percorrem só essa lista (`js/study/notebook-items.js`): todas as listas continuam alinhadas, e um campo novo por item (a fonética dos Prompts 15 e 16) entra só nela.
+Numa lição de Palavras ou Frases, o pacote guarda listas paralelas a `itens`, na mesma ordem: `traducao`, `contextos` (só Palavras), `significados`, `notas`, `progresso` e `favoritos`. A lista única desses campos é `ITEM_FIELDS`, em `js/contracts/package.js`, com o valor de um item sem dado (`''`, `null` no progresso e `false` nos favoritos). Editar, apagar, mover e combinar itens percorrem só essa lista (`js/study/notebook-items.js`): todas as listas continuam alinhadas, e um campo novo por item (a fonética dos Prompts 15 e 16) entra só nela.
 
 ## Gerenciar Caderno (Prompt 24 (feito), fase P8a)
 
@@ -551,7 +551,7 @@ O catálogo fica em `js/config.js` (`NOTEBOOK_TYPE_CATALOG`, `LESSON_TYPE_CATALO
 
 - **Reservados:** `discografia` (tipo de Caderno) e `cifra` (tipo de lição) ficam fora do catálogo e são recusados até a etapa deles (Prompt 11 e Decisão 69).
 - **Sem o campo:** o Caderno sem `tipo` é de Idiomas, e a lição sem `tipo` tem o tipo igual ao modo. Um Caderno anterior à 3.36.0 abre igual e baixa idêntico.
-- **Tipo e modo:** o tipo da lição precisa combinar com o `modo` (uma letra é um texto). O tipo só muda o rótulo e os campos; o corpo continua o pacote de `js/pdf/format.js`.
+- **Tipo e modo:** o tipo da lição precisa combinar com o `modo` (uma letra é um texto). O tipo só muda o rótulo e os campos; o corpo continua o pacote de `js/contracts/package.js`.
 - **Campos (`campos`):** um objeto com chaves do catálogo, de qualquer tipo de lição: ao trocar o tipo, os campos do tipo anterior ficam guardados (Decisão 55d), mas só os do tipo atual aparecem na tela, no PDF e no EPUB. Texto de 1 a 200 caracteres, sem os espaços das pontas, ano inteiro de 1 a 9999 (`ano`) ou data `AAAA-MM-DD` válida (`data`, do Diário; 3.43.0, Decisão 83e). Na recuperação pelas páginas, uma data inválida vira `null`, como um ano inválido. Saem na ordem do catálogo.
 - **Etiquetas (`etiquetas`):** até 20 textos de 1 a 40 caracteres, sem quebra de linha nem " · ", sem repetição (maiúsculas, minúsculas, espaços nas pontas e a forma Unicode não contam; `tagKey`).
 - **Idioma por lição (Decisão 64):** no Caderno de Idiomas (ou sem tipo), toda lição continua no idioma-base do Caderno. Nos outros tipos, cada lição tem o próprio idioma, de qualquer base de `LANGUAGES`: `appendLesson`, `editedVariant` e o validador deixam de exigir a base do Caderno, que continua sendo o idioma principal (capa e painel).

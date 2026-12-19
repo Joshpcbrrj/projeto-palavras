@@ -11,17 +11,18 @@
 
 import { LANGUAGES } from '../config.js';
 import { readFileBytes } from '../core/dom.js';
-import { decodePackage, validatePackage } from '../pdf/format.js';
+import { decodePackage, validatePackage } from '../contracts/package.js';
 import {
+  extension,
   ImportError,
   ORIGINS,
   openNotebookEntry,
   notebookEntryWithoutMarker,
   parseText,
-} from '../pdf/importer.js';
+} from '../files/importer.js';
 import { readNotebookMarker } from '../study/notebook-copy.js';
 import { combineLanguages, detectLanguage } from '../text/language.js';
-import { getFflate } from './libs.js';
+import { getFflate } from '../files/compression.js';
 import { EPUB_MIME_TYPE } from './exporter.js';
 
 const NS_DC = 'http://purl.org/dc/elements/1.1/';
@@ -64,13 +65,6 @@ const BLOCKS = new Set([
   'tr',
   'ul',
 ]);
-
-function extension(name) {
-  return String(name || '')
-    .toLowerCase()
-    .split('.')
-    .pop();
-}
 
 /** Arquivo EPUB, pela extensão ou pelo tipo informado pelo navegador. */
 export function isEpubFile(file) {

@@ -21,7 +21,7 @@ Tarefa: preservar a conversão do Caderno v1 pelo contrato do 31 e remover os le
 
 ## 1. Inventário antes de remover
 Liste, com caminho e linha, todo código ligado a formatos antigos:
-- `js/pdf/legacy.js` (leitura de v1 e v2, inteiro).
+- `js/files/legacy.js` (leitura de v1 e v2, inteiro).
 - O importador de PDF: ramo `ORIGENS.LEGADO`, leitura do JSON do "Verificar estudo". O caminho de texto livre fica (Decisão 6).
 - O importador de EPUB (js/epub/importer.js): qualquer leitura de marcador ou versão que não seja a atual.
 - O formato do pacote: `versao: Number(dados.versao) || VERSAO_PACOTE`, que aceita versão ausente, e o campo `idioma` mantido "para compatibilidade" ao lado de `idiomaOrigem` (avaliar se ainda tem uso; se não tiver, sai).

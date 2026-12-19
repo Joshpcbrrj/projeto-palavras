@@ -8,140 +8,24 @@
  * 3. texto livre (tratado como um texto para leitura/estudo).
  */
 
-import { APP, TYPES } from '../config.js';
-import { decodePackage, defaultTitle, validatePackage } from './format.js';
-import { parseLegacy } from './legacy.js';
+import {
+  extension,
+  ImportError,
+  ORIGINS,
+  notebookEntry,
+  createMaterial,
+  openNotebookEntry,
+  notebookEntryWithoutMarker,
+  parseText,
+  fileTitle,
+} from '../files/importer.js';
+import { TYPES } from '../config.js';
+import { decodePackage, defaultTitle, validatePackage } from '../contracts/package.js';
 import { getPdfJs } from './libs.js';
-import { normalizeText } from '../text/extract.js';
-import { detectLanguage } from '../text/language.js';
 import { readFileBytes, readFileText } from '../core/dom.js';
 import { extractSubtitleText } from '../text/subtitles.js';
-import { NotebookError, NOTEBOOK_FORMAT, validateNotebook } from '../study/notebook.js';
-import {
-  NOTEBOOK_MODES,
-  BROKEN_COPY_REASONS,
-  openNotebookCopy,
-  readVisibleIdentification,
-  readNotebookMarker,
-} from '../study/notebook-copy.js';
-import { getFflate } from '../epub/libs.js';
-
-export const ORIGINS = Object.freeze({
-  PACKAGE: 'pacote',
-  LEGACY: 'legado',
-  FREE_TEXT: 'texto-livre',
-});
-
-export class ImportError extends Error {}
-
-/**
- * De onde veio um Caderno aberto: o JSON, um Caderno leve, um Caderno completo (P10) ou um
- * Caderno com a cópia do JSON quebrada (Prompt 11: convertido ou editado fora do app).
- */
-export const NOTEBOOK_FILES = Object.freeze({
-  JSON: 'json',
-  LIGHT: NOTEBOOK_MODES.LIGHT,
-  FULL: NOTEBOOK_MODES.FULL,
-  BROKEN: 'quebrado',
-});
-
-/**
- * Entrada da lista de arquivos abertos que representa um Caderno de Estudos.
- * O Caderno leve e o Caderno com a cópia quebrada chegam sem os dados (`caderno: null`), só
- * com a identificação, e esperam o JSON correspondente (ou outro Caderno íntegro).
- * @param {object|null} notebook
- * @param {string} fileName
- * @param {{arquivo?: string, identificacao?: object, motivo?: string}} [options] `motivo`
- *   (só na cópia quebrada): `copiaAlterada` ou `copiaAusente`
- */
-export function notebookEntry(
-  notebook,
-  fileName,
-  { arquivo: file = NOTEBOOK_FILES.JSON, identificacao: identification = null, motivo: reason } = {}
-) {
-  return {
-    formato: NOTEBOOK_FORMAT,
-    id: notebook ? notebook.id : identification.id,
-    caderno: notebook,
-    fileName,
-    arquivo: file,
-    identificacao: identification,
-    ...(reason ? { motivo: reason } : {}),
-  };
-}
-
-/** Entrada de um Caderno com a cópia do JSON quebrada (Prompt 11). */
-const brokenEntry = (fileName, identification, reason) =>
-  notebookEntry(null, fileName, {
-    arquivo: NOTEBOOK_FILES.BROKEN,
-    identificacao: identification,
-    motivo: reason,
-  });
-
-/**
- * Abre o Caderno a partir do marcador lido (PDF ou EPUB). O fflate só é carregado quando a
- * cópia está compactada no marcador (PDF completo). Soma diferente ou cópia ausente não
- * recusam o arquivo: viram a entrada da cópia quebrada, que pede o JSON (Prompt 11).
- */
-export async function openNotebookEntry(marker, fileName, { json, loadZip = getFflate } = {}) {
-  try {
-    const inflateSync = marker.data ? (await loadZip()).inflateSync : undefined;
-    const {
-      modo: mode,
-      identificacao: identification,
-      caderno: notebook,
-    } = await openNotebookCopy(marker, {
-      json,
-      inflateSync,
-    });
-    return notebookEntry(notebook, fileName, { arquivo: mode, identificacao: identification });
-  } catch (error) {
-    if (error instanceof NotebookError && BROKEN_COPY_REASONS.includes(error.motivo)) {
-      return brokenEntry(fileName, marker.identificacao, error.motivo);
-    }
-    throw error;
-  }
-}
-
-/**
- * Um arquivo sem marcador, mas com a identificação visível do Caderno no texto, perdeu o
- * marcador (foi impresso como PDF, convertido ou editado fora do app). Pelo modo visível:
- * o leve continua leve (não havia cópia a perder) e o completo é a cópia quebrada.
- * @returns {object|null} a entrada do Caderno, ou null se o texto não tiver a identificação
- */
-export function notebookEntryWithoutMarker(text, fileName) {
-  const visible = readVisibleIdentification(text);
-  if (!visible) return null;
-  if (visible.modo === NOTEBOOK_MODES.LIGHT) {
-    return notebookEntry(null, fileName, {
-      arquivo: NOTEBOOK_FILES.LIGHT,
-      identificacao: visible.identificacao,
-    });
-  }
-  return brokenEntry(fileName, visible.identificacao, 'copiaAusente');
-}
-
-function extension(name) {
-  return String(name || '')
-    .toLowerCase()
-    .split('.')
-    .pop();
-}
-
-function fileTitle(name) {
-  return String(name || '')
-    .replace(/\.[^.]+$/, '')
-    .replace(/[_-]+/g, ' ')
-    .replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '')
-    .trim();
-}
-
-/** Monta um material (pacote + informações da origem) a partir de dados parciais. */
-function createMaterial(data, { fileName, origin }) {
-  const pkg = validatePackage({ app: APP.id, ...data });
-  if (!pkg) return null;
-  return { ...pkg, fileName, origin };
-}
+import { NOTEBOOK_FORMAT, validateNotebook } from '../study/notebook.js';
+import { readNotebookMarker } from '../study/notebook-copy.js';
 
 /** Agrupa os fragmentos de uma página em linhas, pela posição vertical. */
 function pageLines(items) {
@@ -259,31 +143,6 @@ export async function extractPdfText(pdf) {
   return text;
 }
 
-/** Interpreta texto (de .txt ou extraído de PDF). */
-export function parseText(text, fileName) {
-  const pkg = decodePackage(text);
-  if (pkg) return { ...pkg, fileName, origin: ORIGINS.PACKAGE };
-
-  const legacy = parseLegacy(text);
-  if (legacy) {
-    const material = createMaterial(legacy, { fileName, origin: ORIGINS.LEGACY });
-    if (material) return material;
-  }
-
-  const clean = normalizeText(text);
-  if (!clean) throw new ImportError(`"${fileName}" não contém texto legível.`);
-  return createMaterial(
-    {
-      tipo: TYPES.TEXT,
-      titulo: fileTitle(fileName) || defaultTitle(TYPES.TEXT),
-      texto: clean,
-      // Texto de outra fonte: o idioma vem do próprio texto (sem certeza, o padrão).
-      idioma: detectLanguage(clean) || undefined,
-    },
-    { fileName, origin: ORIGINS.FREE_TEXT }
-  );
-}
-
 /** Interpreta JSON exportado pelo app (v3) ou pelo analisador antigo. */
 export function parseJson(content, fileName) {
   let data;
@@ -399,3 +258,13 @@ export async function readFile(file) {
   }
   throw new ImportError(`Formato não suportado: "${name}". Use PDF, TXT, MD, SRT, VTT ou JSON.`);
 }
+
+export {
+  ORIGINS,
+  ImportError,
+  NOTEBOOK_FILES,
+  notebookEntry,
+  openNotebookEntry,
+  notebookEntryWithoutMarker,
+  parseText,
+} from '../files/importer.js';

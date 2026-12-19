@@ -8,7 +8,7 @@
  */
 
 import { LANGUAGES, TYPES } from '../config.js';
-import { createReview, defaultTitle } from './format.js';
+import { createReview, defaultTitle } from '../contracts/package.js';
 import { parseDate } from '../core/utils.js';
 
 const METADATA_BLOCK = /=== METADADOS DO ESTUDO ===([\s\S]*?)=== FIM METADADOS ===/i;

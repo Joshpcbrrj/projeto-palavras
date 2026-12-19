@@ -22,7 +22,7 @@ import {
 } from '../config.js';
 import { ROUTES } from '../core/nav.js';
 import { fileTimestamp, isoDate, slug } from '../core/utils.js';
-import { createPackage, validatePackage } from '../pdf/format.js';
+import { createPackage, validatePackage } from '../contracts/package.js';
 import { NOTEBOOK_FORMAT } from './notebook.js';
 import { mergeFieldValues } from './lesson-details.js';
 import { validateFields } from './notebook.js';

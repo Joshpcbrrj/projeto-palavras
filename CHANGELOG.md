@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.8] - 2026-12-19
+
+### Alterado
+
+- As mensagens de commit, os títulos e as descrições dos PRs passam a ser escritos em inglês. O modelo de PR inclui uma seção para as evidências locais.
+- PDF, EPUB, Caderno e Marcador compartilham os contratos de estudo. A leitura de arquivos e a recuperação de Cadernos foram reorganizadas sem mudar formatos, identificadores ou regras de revisão.
+
 ## [3.46.7] - 2026-12-18
 
 ### Corrigido

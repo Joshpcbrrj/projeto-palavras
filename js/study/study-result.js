@@ -7,7 +7,7 @@
  */
 
 import { isoDate } from '../core/utils.js';
-import { createReview } from '../pdf/format.js';
+import { createReview } from '../contracts/package.js';
 
 /** Marcações da escuta ativa: "Entendi", "Revisar" e "Pular" (não marca nada). */
 export const LISTENING_MARKS = Object.freeze({

@@ -7,7 +7,7 @@ import { LANGUAGES, TYPES } from '../../config.js';
 import { $, html } from '../../core/dom.js';
 import { sample, shuffle } from '../../core/utils.js';
 import { speaker } from '../../audio/index.js';
-import { nextReview } from '../../pdf/format.js';
+import { nextReview } from '../../contracts/package.js';
 import { translate } from '../../services/i18n.js';
 import { settings } from '../../services/settings.js';
 import { SESSION_STATES, StudySession } from '../../study/session.js';

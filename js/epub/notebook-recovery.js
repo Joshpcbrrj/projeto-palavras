@@ -18,21 +18,20 @@ import { readVisibleIdentification } from '../study/notebook-copy.js';
 import {
   RecoveryError,
   detectUiLanguage,
-  baseLanguageByName,
+  recoveredLesson,
+  recoveryDraft,
+  readCoverField,
   languageByName,
   parseLocalDate,
   readItemDetails,
-  readHiddenNotes,
   readContentTitle,
   readContentType,
   readLessonTag,
   readLessonExtra,
   applyLessonExtra,
-  readNotebookType,
   readNoteMeta,
   readNoteTag,
   readOutOfStudy,
-  readReviewMode,
   readSource,
   buildRecoveredNotebook,
   normalize,
@@ -170,23 +169,7 @@ function fileCover(files, path) {
 
 /** Lição a partir dos blocos entre a etiqueta "LIÇÃO N · MODO" e a próxima. */
 function readLesson(tag, blocks, r) {
-  const lesson = {
-    number: tag.number,
-    modo: tag.modo,
-    tipo: tag.tipo,
-    novo: Boolean(tag.novo),
-    titulo: '',
-    dataCriacao: null,
-    dataRevisao: null,
-    etapa: '',
-    idiomaOrigem: null,
-    itens: null,
-    blocks: [],
-    aligned: [],
-    favoritos: null,
-    fonte: null,
-    traducao: null,
-  };
+  const lesson = recoveredLesson(tag);
   let section = 'cabecalho';
   let currentPair = null;
   let reviewPending = false;
@@ -481,24 +464,8 @@ export function extractNotebookFromEpub(files) {
   if (!visible || !uiLanguage) throw new RecoveryError('naoReconhecido');
   const r = recoveryLabels(uiLanguage);
 
-  const extracted = {
-    formato: 'epub',
-    idiomaInterface: uiLanguage,
-    identificacao: visible.identificacao,
-    titulo: '',
-    idioma: null,
-    criador: null,
-    dataCriacao: null,
-    ultimaRevisao: null,
-    totalDias: 0,
-    calendarDays: readCalendar(all, r),
-    reviewMode: null,
-    outOfStudy: null,
-    tipoCaderno: null,
-    imagemCapa: null,
-    licoes: [],
-    losses: [],
-  };
+  const extracted = recoveryDraft('epub', uiLanguage, visible.identificacao);
+  extracted.calendarDays = readCalendar(all, r);
 
   // Capa: o capítulo com a etiqueta "CADERNO DE ESTUDOS", com a imagem e o título.
   const cover = chapters.find((c) =>
@@ -513,24 +480,7 @@ export function extractNotebookFromEpub(files) {
 
   // Campos "Rótulo: valor" da capa e do painel (datas curtas na capa, por extenso no painel).
   for (const line of all.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
-    const field = (name) => labeledValue(line, r.campos[name]);
-    if (field('criadoPor') !== null) extracted.criador = field('criadoPor');
-    else if (field('idioma') !== null) extracted.idioma ||= baseLanguageByName(field('idioma'), r);
-    else if (field('criadoEm') !== null) {
-      extracted.dataCriacao ||=
-        parseLocalDate(field('criadoEm'), uiLanguage) ||
-        parseLocalDate(field('criadoEm'), uiLanguage, 'extenso');
-    } else if (field('ultimaRevisaoApp') !== null) {
-      extracted.ultimaRevisao = parseLocalDate(field('ultimaRevisaoApp'), uiLanguage, 'extenso');
-    } else if (field('totalDias') !== null) {
-      extracted.totalDias = Number(field('totalDias')) || 0;
-    } else if (field('modoRevisao') !== null) {
-      extracted.reviewMode ||= readReviewMode(field('modoRevisao'), r);
-    } else if (field('tipo') !== null) {
-      extracted.tipoCaderno ||= readNotebookType(field('tipo'), r);
-    } else if (field('notas') !== null) {
-      extracted.notasDesligadas = readHiddenNotes(field('notas'), r);
-    }
+    readCoverField(extracted, line, r);
   }
 
   // Notas (E02): o capítulo com as etiquetas "NOTA N" fica fora das lições.

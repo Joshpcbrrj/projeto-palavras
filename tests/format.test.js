@@ -8,7 +8,7 @@ import {
   nextReview,
   reviewStatus,
   validatePackage,
-} from '../js/pdf/format.js';
+} from '../js/contracts/package.js';
 import { typeName } from '../js/config.js';
 
 const today = new Date(2026, 9, 18); // 18/10/2026

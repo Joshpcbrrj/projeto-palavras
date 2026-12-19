@@ -16,7 +16,7 @@ import {
   rebuildNotebookJson,
 } from '../../services/notebook-recovery.js';
 import { translate } from '../../services/i18n.js';
-import { notebookEntry } from '../../pdf/importer.js';
+import { notebookEntry } from '../../files/importer.js';
 import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../../study/notebook.js';
 import { appendLessonFromMaterial } from '../../study/notebook-material.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../../study/open-notebooks.js';

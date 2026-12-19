@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { parse } from 'espree';
 import { expect, test } from 'vitest';
@@ -70,7 +70,7 @@ test('Gerenciar respeita as fronteiras e não introduz ciclos', () => {
 test('rejeita dependências externas ao domínio, inclusive reexportação e carga dinâmica', () => {
   for (const source of [
     "export * from '../ui/toast.js'",
-    "import('../pdf/format.js')",
+    "import('../contracts/package.js')",
     "import 'node:fs'",
   ]) {
     expect(() => verify(domain, () => source)).toThrow('Dependência proibida');
@@ -106,4 +106,20 @@ test('uma entrega lenta perde validade mesmo se o adaptador devolver sucesso', a
   );
   active = false;
   expect(await pending).toBeNull();
+});
+
+test('domínio, contratos e leitura comum independem dos adaptadores de saída', () => {
+  for (const area of ['study', 'contracts', 'files', 'pdf', 'epub']) {
+    for (const name of readdirSync('js/' + area, { recursive: true })) {
+      if (!name.endsWith('.js')) continue;
+      const file = area + '/' + name.replaceAll('\\', '/');
+      const deps = dependencies(file, readFileSync('js/' + file, 'utf8'));
+      for (const dep of deps) {
+        const target = dep.split('/')[0];
+        if (target === 'pdf' || target === 'epub') expect(area, file + ' → ' + dep).toBe(target);
+        if (area === 'contracts')
+          expect(['config.js', 'contracts', 'core', 'text']).toContain(target);
+      }
+    }
+  }
 });

@@ -3,7 +3,7 @@
  *
  * O Caderno reúne várias sessões de estudo de um mesmo assunto. O JSON é a fonte dos
  * dados: o PDF e o EPUB do Caderno (Prompts 5 e 6) vão embutir este mesmo objeto.
- * O `conteudo` de cada sessão é o pacote de `js/pdf/format.js`, sem um segundo modelo
+ * O `conteudo` de cada sessão é o pacote de `js/contracts/package.js`, sem um segundo modelo
  * de material. A revisão espaçada é feita por sessão, com a escada `REVIEW_STEPS`.
  *
  * A ordem das lições é a ordem do array `sessoes`, e o nível de cada item ("Entendi" ou
@@ -45,8 +45,17 @@ import {
   tagKey,
   typeFitsMode,
 } from './notebook-types.js';
-import { isoDate, generateId, parseDate, addDays } from '../core/utils.js';
-import { PACKAGE_VERSION, createPackage, validatePackage } from '../pdf/format.js';
+import { isoDate, generateId, addDays } from '../core/utils.js';
+import { PACKAGE_VERSION, createPackage, validatePackage } from '../contracts/package.js';
+import { NOTEBOOK_MESSAGES, NotebookError, fail } from './notebook-errors.js';
+import {
+  parseDateText,
+  localTime,
+  todayIso,
+  addDay,
+  validateStudyDays,
+  requireStep,
+} from './notebook-dates.js';
 
 export const NOTEBOOK_FORMAT = 'caderno';
 export const NOTEBOOK_VERSION = 1;
@@ -55,11 +64,6 @@ export const MAX_NOTEBOOK_SIZE = 20 * 1024 * 1024;
 /** Limite da imagem de capa (data URL): 2 MB. */
 export const MAX_COVER_SIZE = 2 * 1024 * 1024;
 export const MAX_LESSONS = 500;
-/**
- * Limite do histórico `diasEstudo` (cerca de 10 anos de estudo diário). Ao passar dele,
- * o dia mais antigo sai: o total e o recorde passam a contar só os dias guardados.
- */
-export const MAX_STUDY_DAYS = 3650;
 /**
  * Downloads que repetem o aviso de cópia quebrada (Prompt 11, P10b). O aviso some antes se
  * a pessoa reabrir um Caderno completo íntegro do mesmo id.
@@ -74,7 +78,6 @@ export const MAX_NOTE_SIZE = 10000;
 const MAX_SHORT_TEXT = 200;
 const VALID_TYPES = new Set(Object.values(TYPES));
 const VALID_COVER = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-const VALID_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 /**
  * Identificador do Caderno: só letras latinas sem acento, números, ponto, hífen e
@@ -82,64 +85,6 @@ const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
  * como texto visível no PDF e no EPUB, que precisa continuar texto em qualquer idioma.
  */
 export const VALID_NOTEBOOK_ID = /^[A-Za-z0-9._-]{1,100}$/;
-
-export const NOTEBOOK_MESSAGES = Object.freeze({
-  grande: 'O arquivo do Caderno é grande demais (limite de 20 MB).',
-  json: 'O arquivo não é um JSON válido.',
-  outroArquivo: 'Este arquivo não é um Caderno de Estudos do Aprendendo Palavras.',
-  versao: 'Este Caderno foi salvo por outra versão do app e não pode ser aberto.',
-  corrompido: 'O Caderno está incompleto ou corrompido.',
-  titulo: 'O Caderno precisa de um título.',
-  idioma: 'O idioma do Caderno não é suportado.',
-  idiomaLicao: 'O idioma de um conteúdo não é o idioma do Caderno.',
-  outroIdioma:
-    'Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.',
-  capa: 'A imagem de capa precisa ser PNG, JPEG ou WebP com até 2 MB.',
-  semSessoes: 'O Caderno precisa ter pelo menos um conteúdo.',
-  muitasSessoes: 'O Caderno chegou ao limite de 500 conteúdos.',
-  nota: 'Uma nota do Caderno está incompleta ou corrompida.',
-  notaGrande: 'A nota passou do limite de 10.000 caracteres.',
-  muitasNotas: 'O Caderno chegou ao limite de 200 notas.',
-  tipo: 'O tipo do Caderno ou de um conteúdo não existe ou não combina com o texto do conteúdo.',
-  tipoRecusado:
-    'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.',
-  campo: 'Um campo de um conteúdo não existe, está vazio ou passou de 200 caracteres.',
-  ano: 'Ano inválido. Use um número inteiro de 1 a 9999.',
-  etiqueta: 'Cada etiqueta precisa ter de 1 a 40 caracteres, sem quebra de linha e sem " · ".',
-  etiquetaRepetida: 'Este conteúdo já tem essa etiqueta.',
-  muitasEtiquetas: 'O conteúdo chegou ao limite de 20 etiquetas.',
-  sessao: 'O conteúdo do Caderno está incompleto ou corrompido.',
-  conteudo: 'O texto do conteúdo está vazio ou corrompido.',
-  data: 'Data inválida. Use o formato AAAA-MM-DD.',
-  hora: 'Hora inválida. Use o formato HH:MM.',
-  diasEstudo: 'O histórico de dias de estudo está incompleto ou corrompido.',
-  etapa: 'Etapa de revisão inválida.',
-  acertou: 'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).',
-  copiaAlterada:
-    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.',
-  copiaAusente:
-    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.',
-  dependsOnJson:
-    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.',
-  brokenCopy:
-    'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.',
-  avisoCopiaQuebrada:
-    'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.',
-});
-
-/**
- * Erro com uma mensagem pronta para a pessoa. `motivo` é a chave de `NOTEBOOK_MESSAGES`,
- * para quem chama distinguir os casos (por exemplo, a cópia quebrada) sem comparar textos.
- */
-export class NotebookError extends Error {
-  constructor(message, reason = null, values = null) {
-    super(message);
-    this.name = 'NotebookError';
-    this.motivo = reason;
-    /** Valores da mensagem (os idiomas-base de `outroIdioma`), para traduzi-la. */
-    this.values = values;
-  }
-}
 
 /** Nome do idioma-base em minúsculas, como entra na frase em português. */
 // As duas bases já foram validadas: a do Caderno e a do pacote (`createPackage`).
@@ -161,85 +106,11 @@ function requireSameLanguage(content, base) {
   );
 }
 
-const fail = (key) => {
-  throw new NotebookError(NOTEBOOK_MESSAGES[key], key);
-};
-
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-
-/** Lê uma data em texto estrito `AAAA-MM-DD`. Retorna null se inválida. */
-function parseDateText(value) {
-  if (typeof value !== 'string' || !VALID_DATE.test(value)) return null;
-  return parseDate(value);
-}
-
-function requireDate(value) {
-  const date =
-    value instanceof Date ? (Number.isNaN(value.getTime()) ? null : value) : parseDateText(value);
-  if (!date) fail('data');
-  return date;
-}
-
-/** Hora local `HH:MM` de uma data. */
-function localTime(date) {
-  const d = new Date(date);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
-/** Data de hoje (`Date` válido) em `AAAA-MM-DD`; recusa datas inválidas. */
-function todayIso(today) {
-  return isoDate(requireDate(today));
-}
-
-/**
- * Acrescenta um dia ao histórico, sem repetir e mantendo a ordem. Acima do limite,
- * descarta os dias mais antigos.
- */
-function addDay(studyDays, day) {
-  if (studyDays.includes(day)) return [...studyDays];
-  return [...studyDays, day].sort().slice(-MAX_STUDY_DAYS);
-}
-
-/** Valida `diasEstudo`: de 1 a 3650 datas válidas, em ordem crescente e sem repetição. */
-function validateStudyDays(studyDays) {
-  if (!Array.isArray(studyDays) || !studyDays.length || studyDays.length > MAX_STUDY_DAYS) {
-    fail('diasEstudo');
-  }
-  studyDays.forEach((day, i) => {
-    if (!parseDateText(day) || (i > 0 && day <= studyDays[i - 1])) fail('diasEstudo');
-  });
-  return [...studyDays];
-}
-
-function requireStep(step) {
-  if (!Number.isInteger(step) || step < 0 || step >= REVIEW_STEPS.length) fail('etapa');
-  return step;
-}
 
 function shortText(value, key) {
   if (typeof value !== 'string' || !value.trim()) fail(key);
   return value.trim().slice(0, MAX_SHORT_TEXT);
-}
-
-/**
- * Próxima revisão de uma sessão, calculada a partir da data da revisão realizada.
- * Acerto avança uma etapa (no último intervalo, permanece nele). Erro volta à etapa 0,
- * com revisão em 1 dia.
- * @param {number} currentStep índice em `REVIEW_STEPS`
- * @param {boolean} gotRight
- * @param {string|Date} dataRevisao data em que a revisão foi feita (`AAAA-MM-DD`)
- * @returns {{etapaRevisao: number, dataRevisao: string}}
- * @throws {NotebookError}
- */
-export function computeNextReview(currentStep, gotRight, dataRevisao) {
-  requireStep(currentStep);
-  if (typeof gotRight !== 'boolean') fail('acertou');
-  const base = requireDate(dataRevisao);
-  const reviewStep = gotRight ? Math.min(currentStep + 1, REVIEW_STEPS.length - 1) : 0;
-  return {
-    etapaRevisao: reviewStep,
-    dataRevisao: isoDate(addDays(base, REVIEW_STEPS[reviewStep])),
-  };
 }
 
 /**
@@ -713,3 +584,6 @@ export function serializeNotebook(notebook) {
 export function compactNotebookJson(notebook) {
   return jsonWithinLimit(notebook);
 }
+
+export { MAX_STUDY_DAYS, computeNextReview } from './notebook-dates.js';
+export { NOTEBOOK_MESSAGES, NotebookError } from './notebook-errors.js';

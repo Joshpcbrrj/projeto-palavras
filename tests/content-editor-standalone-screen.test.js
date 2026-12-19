@@ -19,7 +19,7 @@ vi.mock('../js/epub/exporter.js', async (original) => ({
 
 const { ContentEditorScreen } = await import('../js/screens/ContentEditorScreen.js');
 const { SAVE_DEPS, saveContent } = await import('../js/screens/content/save.js');
-const { createPackage } = await import('../js/pdf/format.js');
+const { createPackage } = await import('../js/contracts/package.js');
 const { contentPackage, newContent, SAVED_CONTENT_MESSAGES } =
   await import('../js/study/content-editor.js');
 const { bindSavedContentButton, readSavedContent, savedContentButtonHtml, progressButtonHtml } =

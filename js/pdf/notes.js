@@ -20,7 +20,7 @@
  * existem, como os do sumário.
  */
 
-import { COLOR, CONTENT_WIDTH, MARGIN, fitsLatin1, toLatin1 } from './exporter.js';
+import { COLOR, CONTENT_WIDTH, MARGIN, fitsLatin1, toLatin1 } from './layout.js';
 
 const MM_PER_PT = 25.4 / 72;
 

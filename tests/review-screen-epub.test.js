@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   readFile: vi.fn(),
 }));
 
-vi.mock('../js/epub/libs.js', async (importOriginal) => ({
+vi.mock('../js/files/compression.js', async (importOriginal) => ({
   ...(await importOriginal()),
   getFflate: async () => fflate,
 }));
@@ -30,7 +30,7 @@ vi.mock('../js/ui/exportActions.js', async (importOriginal) => ({
 
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
 const { setNavigator } = await import('../js/core/nav.js');
-const { createPackage, createReview } = await import('../js/pdf/format.js');
+const { createPackage, createReview } = await import('../js/contracts/package.js');
 const { generateEpub } = await import('../js/epub/exporter.js');
 const { toast } = await import('../js/ui/toast.js');
 

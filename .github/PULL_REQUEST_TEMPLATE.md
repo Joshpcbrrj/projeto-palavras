@@ -1,15 +1,21 @@
-## O que muda
+<!-- Title: type: description (Prompt NN · version). Omit parts that do not apply. -->
 
-<!-- Descreva a mudança e o motivo. Referencie a issue, se houver: "Fecha #123". -->
+## What changes
 
-## Como testar
+<!-- Describe the change and why it matters. Link related issues with "Closes #123". -->
 
-<!-- Passos para verificar a mudança no navegador. -->
+## How to test
+
+<!-- List reproducible steps and expected results. -->
+
+### Local evidence
+
+<!-- Include commands, results, coverage and any skipped or blocked checks. -->
 
 ## Checklist
 
-- [ ] `npm run check` passa (lint, formatação e testes)
-- [ ] Adicionei ou atualizei testes para o comportamento alterado
-- [ ] Testei nos temas claro e escuro e em tela de celular (se mexi na interface)
-- [ ] Se criei arquivos em `js/` ou `css/`, adicionei-os à lista do `sw.js`
-- [ ] Atualizei o `CHANGELOG.md` (seção "Não lançado")
+- [ ] `npm run check` passes, including lint, formatting, tests and patch coverage.
+- [ ] I added or updated tests for the affected behavior.
+- [ ] I checked light and dark themes and mobile layouts for UI changes.
+- [ ] I added new JavaScript and CSS files to `APP_FILES` in `sw.js`.
+- [ ] I updated `CHANGELOG.md` under the release version or “Não lançado” as applicable.

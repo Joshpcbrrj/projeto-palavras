@@ -14,13 +14,13 @@ Contexto: Projeto "Aprendendo Palavras". Fase P11 do PLANO-DE-MELHORIAS.md e Dec
 Tarefa: Mostrar a fonética (IPA) das palavras no modo Palavras, na tela, com uma opção para o app todo que liga e desliga, e guardar a fonética no material, no progresso e no Caderno. Textos e Frases ficam de fora.
 
 ## 1. Levantamento antes de editar
-- Ler js/pdf/format.js (criarPacote, validarPacote e a lista de campos por item do Prompt 24 (feito)), o modo Palavras (tela e TTS), js/study/progresso.js, js/services/settings.js, js/study/caderno-itens.js (Prompt 24, feito) e o diálogo "Editar" (js/ui/cadernoEditar.js).
+- Ler js/contracts/package.js (criarPacote, validarPacote e a lista de campos por item do Prompt 24 (feito)), o modo Palavras (tela e TTS), js/study/progresso.js, js/services/settings.js, js/study/caderno-itens.js (Prompt 24, feito) e o diálogo "Editar" (js/ui/cadernoEditar.js).
 - Formato do material: validarPacote aceita só os campos que conhece e descarta os outros sem recusar o arquivo. O campo novo `fonetica` (lista na ordem dos itens, como `significados` e `notas`) é opcional e compatível: não precisa subir o marcador do material. Confirmar com teste.
 - Caderno: as lições usam o mesmo pacote, então `fonetica` entra como campo opcional (Decisão 13: depois do Prompt 12 (feito), só campos opcionais). Confirmar que um Caderno sem o campo abre igual.
 - Onde a opção fica guardada (Decisão 20): na memória do app (js/services/settings.js, como o tema e o idioma) e nas preferências de estudo do arquivo gerado (`preferenciasEstudo`). Nada é gravado no navegador. O app começa com a fonética desligada; abrir um arquivo aplica a escolha guardada nele; a pessoa muda a qualquer momento.
 
 ## 2. Dados
-- `fonetica` e `leituraKana` (japonês, Decisão 18: `leitura` já é um modo de estudo em js/pdf/format.js) entram na lista única de campos por item do Prompt 24 (feito). Assim editar, remover, mover e combinar itens mantêm as duas listas alinhadas sem código novo em cada operação. Testar o alinhamento em cada operação.
+- `fonetica` e `leituraKana` (japonês, Decisão 18: `leitura` já é um modo de estudo em js/contracts/package.js) entram na lista única de campos por item do Prompt 24 (feito). Assim editar, remover, mover e combinar itens mantêm as duas listas alinhadas sem código novo em cada operação. Testar o alinhamento em cada operação.
 - Consulta com a função do Prompt 14, gravando o resultado no material. No Caderno, a fonética e a voz seguem a variante de cada lição (Decisão 22).
 - Progresso em JSON: o material vai no mesmo pacote; confirmar que a fonética viaja junto.
 

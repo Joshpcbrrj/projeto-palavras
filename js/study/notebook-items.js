@@ -1,14 +1,14 @@
 /**
  * Itens de uma lição com todos os campos por item juntos (Prompt 24).
  *
- * O pacote guarda listas paralelas a `itens` (`ITEM_FIELDS`, em `js/pdf/format.js`). Aqui
+ * O pacote guarda listas paralelas a `itens` (`ITEM_FIELDS`, em `js/contracts/package.js`). Aqui
  * cada item vira um registro com todos os campos, e as funções removem, movem e acrescentam
  * registros; `itemLists` devolve as listas de novo, sempre alinhadas. Usado pelo "Editar"
  * (`notebook-edit.js`) e pelo Gerenciar (`notebook-manage.js`). Não mexe na versão do Caderno
  * nem no dia de estudo: quem chama decide. Funções puras.
  */
 
-import { ITEM_FIELDS } from '../pdf/format.js';
+import { ITEM_FIELDS } from '../contracts/package.js';
 
 /** Registro de um item novo: sem progresso, sem tradução e fora dos favoritos. */
 export const newItemRecord = (item) => ({

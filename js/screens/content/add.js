@@ -9,7 +9,8 @@
 import { DEFAULT_UI_LANGUAGE, NOTEBOOK_TYPES } from '../../config.js';
 import { html, render } from '../../core/dom.js';
 import { isEpubFile, readEpubFile } from '../../epub/importer.js';
-import { NOTEBOOK_FILES, readFile } from '../../pdf/importer.js';
+import { NOTEBOOK_FILES } from '../../files/importer.js';
+import { readFile } from '../../pdf/importer.js';
 import { translate } from '../../services/i18n.js';
 import { settings } from '../../services/settings.js';
 import {

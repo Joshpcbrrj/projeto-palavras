@@ -38,8 +38,7 @@ export const TAG_SEPARATOR = ' · ';
 export const MAX_TAGS = 20;
 export const MAX_TAG_LENGTH = 40;
 /** Limites dos campos: texto curto e ano. */
-export const MAX_FIELD_LENGTH = 200;
-export const YEAR_LIMITS = Object.freeze({ min: 1, max: 9999 });
+export { MAX_FIELD_LENGTH, YEAR_LIMITS } from '../contracts/fields.js';
 
 const DEFAULT_NOTEBOOK_TYPE = NOTEBOOK_TYPES.LANGUAGES;
 const catalogEntry = (type) =>

@@ -15,7 +15,7 @@
 
 import { TYPES } from '../config.js';
 import { ROUTES, navigate } from '../core/nav.js';
-import { NOTEBOOK_FILES } from '../pdf/importer.js';
+import { NOTEBOOK_FILES } from '../files/importer.js';
 import { NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { NOTEBOOK_FILE_TEXTS } from '../study/notebook-content.js';
 import { applyOpenReview, lessonQueue, lessonStudyParams } from '../study/lesson-review-flow.js';

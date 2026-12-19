@@ -12,7 +12,7 @@ const { NO_TRANSLATOR_NOTICE_EPUB, kitBaseName } = await import('../js/services/
 const { exportMaterialEpub } = await import('../js/services/export-epub.js');
 const { catalogKeys, translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
-const { EPUB_LIBRARY_ERROR } = await import('../js/epub/libs.js');
+const { EPUB_LIBRARY_ERROR } = await import('../js/files/compression.js');
 const { EPUB_MIME_TYPE } = await import('../js/epub/exporter.js');
 const { parseEpub } = await import('../js/epub/importer.js');
 

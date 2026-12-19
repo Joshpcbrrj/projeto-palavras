@@ -12,7 +12,7 @@ import * as fflate from 'fflate';
 import { TYPES } from '../js/config.js';
 import { generateNotebookEpubFile } from '../js/epub/notebook.js';
 import { generateEpub } from '../js/epub/exporter.js';
-import { createPackage } from '../js/pdf/format.js';
+import { createPackage } from '../js/contracts/package.js';
 import { createNotebook, appendLesson, validateNotebook } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES } from '../js/study/notebook-copy.js';
 

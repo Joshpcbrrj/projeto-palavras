@@ -8,8 +8,8 @@
 import { BASE_LANGUAGES, DEFAULT_UI_LANGUAGE } from '../../config.js';
 import { html, render } from '../../core/dom.js';
 import { formatLongDate } from '../../core/utils.js';
-import { reviewStatus } from '../../pdf/format.js';
-import { NOTEBOOK_FILES } from '../../pdf/importer.js';
+import { reviewStatus } from '../../contracts/package.js';
+import { NOTEBOOK_FILES } from '../../files/importer.js';
 import { RECOVERY_TEXTS } from '../../services/notebook-recovery.js';
 import { translate } from '../../services/i18n.js';
 import { settings } from '../../services/settings.js';

@@ -1,6 +1,6 @@
 # Estabilização 07 — Contratos neutros e formatos compartilhados
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 06 mesclada e conferida. Consultar [Decisão 91](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (A02–A04).
 

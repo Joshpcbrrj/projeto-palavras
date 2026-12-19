@@ -16,7 +16,7 @@
  */
 
 import { downloadFile } from '../core/dom.js';
-import { getFflate } from '../epub/libs.js';
+import { getFflate } from '../files/compression.js';
 import { EPUB_MIME_TYPE } from '../epub/exporter.js';
 import { generateNotebookEpubFile } from '../epub/notebook.js';
 import { generateNotebookPdf } from '../pdf/notebook.js';

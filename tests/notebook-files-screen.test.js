@@ -7,7 +7,7 @@ import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-vi.mock('../js/epub/libs.js', async (importOriginal) => ({
+vi.mock('../js/files/compression.js', async (importOriginal) => ({
   ...(await importOriginal()),
   getFflate: async () => fflate,
 }));
@@ -36,7 +36,7 @@ const { createNotebook, appendLesson } = await import('../js/study/notebook.js')
 const { NOTEBOOK_FILE_TEXTS } = await import('../js/study/notebook-content.js');
 const { readNotebookMarker } = await import('../js/study/notebook-copy.js');
 const { generateNotebookEpub } = await import('../js/epub/notebook.js');
-const { createPackage } = await import('../js/pdf/format.js');
+const { createPackage } = await import('../js/contracts/package.js');
 const { toast } = await import('../js/ui/toast.js');
 const { NOTEBOOK_DOWNLOAD_ERROR } = await import('../js/services/notebook-files.js');
 const { showNewVersion } = await import('../js/ui/notebookActions.js');

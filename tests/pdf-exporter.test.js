@@ -7,7 +7,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { jsPDF } from 'jspdf';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { createPackage } from '../js/pdf/format.js';
+import { createPackage } from '../js/contracts/package.js';
 import { generatePdfDocument } from '../js/pdf/exporter.js';
 import { extractPdfText, parsePdf } from '../js/pdf/importer.js';
 

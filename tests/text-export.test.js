@@ -17,7 +17,7 @@ const { openMp3Export } = await import('../js/ui/mp3Dialog.js');
 const { exportMaterialEpub } = await import('../js/services/export-epub.js');
 const { settings } = await import('../js/services/settings.js');
 const { exportPdf } = await import('../js/pdf/exporter.js');
-const { createPackage } = await import('../js/pdf/format.js');
+const { createPackage } = await import('../js/contracts/package.js');
 
 let root;
 let screen;

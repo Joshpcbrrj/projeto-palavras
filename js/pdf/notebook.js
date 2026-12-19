@@ -12,7 +12,7 @@
 
 import { APP, BASE_LANGUAGES } from '../config.js';
 import { NOTEBOOK_MODES, lightCopy, prepareNotebookCopy } from '../study/notebook-copy.js';
-import { getFflate } from '../epub/libs.js';
+import { getFflate } from '../files/compression.js';
 import { coverBytes, buildNotebookContent, notebookBaseName } from '../study/notebook-content.js';
 import {
   A4,

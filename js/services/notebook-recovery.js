@@ -6,7 +6,7 @@
 
 import { readFileBytes } from '../core/dom.js';
 import { recoverNotebookFromEpub } from '../epub/notebook-recovery.js';
-import { getFflate } from '../epub/libs.js';
+import { getFflate } from '../files/compression.js';
 import { recoverNotebookFromPdf } from '../pdf/notebook-recovery.js';
 import { getPdfJs } from '../pdf/libs.js';
 import { translate } from './i18n.js';

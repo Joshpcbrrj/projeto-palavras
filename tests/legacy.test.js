@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { extractNumberedItems, parseLegacy, readFields, reflowText } from '../js/pdf/legacy.js';
+import { extractNumberedItems, parseLegacy, readFields, reflowText } from '../js/files/legacy.js';
 
 describe('formatos das versões anteriores', () => {
   test('lê lista de palavras com metadados (PDF v2)', () => {
