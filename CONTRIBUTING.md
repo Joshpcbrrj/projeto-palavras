@@ -40,10 +40,10 @@ Requisitos: Node.js 22 ou superior.
 
 ## Fluxo de trabalho
 
-1. Crie uma branch a partir da `main`: `git switch -c minha-melhoria`.
+1. Crie uma branch a partir da `main`, com o prefixo do tipo da mudança (`feat/`, `fix/`, `docs/`...): `git switch -c fix/minha-melhoria`. Nunca faça commit direto na `main`.
 2. Faça a mudança com testes.
 3. Rode `npm run check` (lint + formatação + testes).
-4. Abra um pull request preenchendo o modelo.
+4. Abra um pull request preenchendo o [modelo](.github/PULL_REQUEST_TEMPLATE.md), em inglês.
 
 A `main` é protegida: só recebe mudanças por pull request, e só depois de a verificação automática passar no Node 22 e no Node 24. A verificação roda em todo pull request, inclusive nos que apontam para outra branch. Depois do merge, o GitHub apaga a branch sozinho. PRs empilhados (um em cima do outro) devem ser mesclados um de cada vez: espere o GitHub trocar o destino do próximo para a `main` antes de mesclá-lo.
 
@@ -71,7 +71,7 @@ Em cada pull request, a CI confere:
 - **Bibliotecas externas** têm a versão fixa na URL em `js/config.js` (`CDN`). Um teste confere que cada uma tem a mesma versão exata nas devDependencies (onde o Dependabot a acompanha) ou está na lista das que não têm par, com o motivo. As carregadas por `<script>` (jsPDF e pdf.js) e o worker do pdf.js levam o hash de integridade em `CDN_INTEGRITY`: ao trocar a versão, troque o hash (um teste confere contra o pacote npm). Antes de atualizar o pdf.js, confira o piso do build legacy da versão nova (`ENV_TARGETS` no `gulpfile.mjs` daquela tag) contra o piso do README; o `browserslist` do `package.json` e o `eslint-plugin-compat` guardam o piso do código do app. O `@napi-rs/canvas` fica fixo nas devDependencies só para o jsdom desenhar o `<canvas>` nos testes: ao atualizar o `pdfjs-dist`, rode `npm ls @napi-rs/canvas` e, se o pacote novo já trouxer uma versão aceita pelo jsdom (`^1.0.13`), tire a entrada fixa; ao subir o próprio `@napi-rs/canvas`, mantenha-o dentro dessa faixa. Sem ele, os testes passam, mas o jsdom avisa "Not implemented: HTMLCanvasElement's getContext()". Ao atualizar o Kokoro, atualize também a URL no Web Worker (`kokoro-worker.js`) — um teste compara as duas.
 - **Nova CDN, API ou mudança no script de tema do `index.html`** exige atualizar a Content-Security-Policy do `index.html` (um teste confere o hash do script e as origens do `config.js`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md#pwa-cache-e-segurança).
 - **Recursos que dependem de APIs do navegador ou rede** (Translator, Kokoro e bibliotecas externas) devem receber suas dependências por parâmetro quando necessário e ser testados com versões simuladas.
-- **Nova versão:** quando o PR muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou um arquivo de `APP_FILES`), atualize o número em `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSION`) — um teste confere se os três estão iguais. PR só de documentação não muda a versão (Decisão 62).
+- **Nova versão:** quando o PR muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou um arquivo de `APP_FILES`), atualize o número em `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSION`), com a entrada no CHANGELOG (ver "Changelog"). Funcionalidade sobe o segundo número; correção, o terceiro; mudança incompatível, o primeiro. Um teste confere se o `package.json`, o `config.js` e o `sw.js` estão iguais; as duas linhas da versão do projeto no `package-lock.json` e a entrada do CHANGELOG ficam com a revisão. PR só de documentação ou de prompts não muda a versão (Decisão 62).
 - **Formato do PDF e do EPUB:** mudanças incompatíveis no pacote exigem nova versão do marcador, sem leitura da versão anterior nem migração. Exceção: na 4.0.0, o Caderno v1 é convertido para a v2 (Decisão 51). Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).
 
 ## Testes
@@ -138,8 +138,11 @@ npm run epubcheck   # gera os EPUBs de exemplo em dist/epubs-exemplo e valida (p
 
 ## Mensagens de commit
 
-Prefira mensagens curtas no imperativo, por exemplo: `Corrige pausa do leitor no Safari`. O padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix:`, `feat:`, `docs:`...) também é bem-vindo.
+Mensagens curtas, em inglês, no formato `type: description` do [Conventional Commits](https://www.conventionalcommits.org/pt-br/), com um destes tipos: `feat`, `fix`, `docs`, `test`, `refactor` ou `chore`. Exemplo: `fix: keep the reader paused on Safari`. O título do PR segue o mesmo formato, com o prompt e a versão quando houver: `type: description (Prompt NN · version)`.
 
 ## Changelog
 
-Registre mudanças visíveis ao usuário na seção **Não lançado** do [CHANGELOG.md](CHANGELOG.md).
+Toda mudança entra no [CHANGELOG.md](CHANGELOG.md), conforme a Decisão 62:
+
+- **O PR muda o app** (um arquivo publicado, ver "Nova versão"): a entrada vai na seção da versão nova, junto com as entradas que estavam em **Não lançado**.
+- **O PR é só de documentação ou de prompts:** a entrada vai em **Não lançado**, sem subir a versão. O próximo PR que mudar o app leva essas entradas para a versão dele.
