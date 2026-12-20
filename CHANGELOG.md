@@ -5,6 +5,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.0] - 2026-12-20
+
+### Adicionado
+
+- Uma linha de estado do salvamento no editor de conteúdo, no card "Cadernos abertos" e no Gerenciar Caderno. Ela diz, com ícone e texto, se não há alterações, se há alterações ainda não guardadas, se o arquivo está sendo preparado, qual arquivo foi gerado ou se as mudanças estão só no Caderno aberto desta visita. O leitor de tela anuncia cada troca sem mudar o foco. Nada disso fica guardado: ao abrir de novo, a linha começa sem alterações.
+
+### Alterado
+
+- O app não afirma mais que o arquivo foi salvo ou baixado. Depois de cada download, o aviso diz "Arquivo gerado: … Confira se o download terminou.", porque o navegador só recebeu o pedido de download.
+- Baixar só o PDF ou o EPUB de um Caderno com mudanças avisa que as mudanças ficam guardadas só no JSON ("Salvar meu Caderno").
+- Depois de baixar o JSON, o selo "Editado no app, ainda não baixado" passa a "Editado nesta visita", sem contradizer o download.
+- Uma alteração feita durante o download do Caderno, no card ou no Gerenciar, mostra uma vez o aviso de que as novas alterações não entram neste arquivo, como já fazia o editor. Antes, o arquivo saía em silêncio. A pendência continua até o próximo download do JSON.
+
 ## [3.48.0] - 2026-12-20
 
 ### Alterado

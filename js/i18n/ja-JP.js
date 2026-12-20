@@ -939,8 +939,6 @@ export default {
   'Baixar PDF': 'PDF をダウンロード',
   'Baixar EPUB': 'EPUB をダウンロード',
   'Escolha pelo menos um formato do Caderno.': 'ノートの形式を少なくとも 1 つ選んでください。',
-  'Gerando arquivos…': 'ファイルを作成中…',
-  'Arquivo baixado: {nome}': 'ダウンロードしました：{nome}',
   'Não foi possível baixar os arquivos do Caderno.':
     'ノートのファイルをダウンロードできませんでした。',
 
@@ -1203,10 +1201,6 @@ export default {
   'Dias entre as revisões': '復習の間隔（日）',
   'Alterações ({n})': '変更（{n}）',
   'Nenhuma alteração ainda.': 'まだ変更はありません。',
-  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
-    'まだダウンロードされていません。「ノートを保存」で新しいバージョンを保存してください。',
-  'As alterações estão no último Caderno baixado.':
-    '変更は最後にダウンロードしたノートに入っています。',
   '↶ Desfazer a última alteração': '↶ 最後の変更を元に戻す',
   'Alteração desfeita.': '変更を元に戻しました。',
   'Sair sem baixar o Caderno alterado?': '変更したノートをダウンロードせずに移動しますか？',
@@ -1501,7 +1495,6 @@ export default {
   'Formato do arquivo': 'ファイル形式',
   'As novas alterações não entram neste download. Salve novamente para incluí-las.':
     '新しい変更は今回のダウンロードには含まれません。変更を含めるにはもう一度保存してください。',
-  'Conteúdo salvo: {x}': '内容を保存しました：{x}',
   'Estudar agora': '今すぐ学習',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
     'これは言語の内容です。単語・文・テキストを変更するには「今すぐ学習」を使ってください。',
@@ -1629,4 +1622,28 @@ export default {
     'このノートには、バージョン {n} の異なるコピーが 2 つあります。復習画面の「開いているノート」でコピーを比べ、組み合わせたノートを送ってください。',
   'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
     '選択した言語を読み込めませんでした。画面は前の言語のままです。もう一度お試しください。',
+
+  // Estados do salvamento (Estabilização 11).
+  'Sem alterações para salvar.': '保存する変更はありません。',
+  'Alterações ainda não guardadas.': '変更はまだ保存されていません。',
+  'Existem só nesta página: salve avulso ou adicione a um Caderno.':
+    'このページにしかありません。単独で保存するか、ノートに追加してください。',
+  'Existem só nesta página: use "Salvar no Caderno".':
+    'このページにしかありません。「ノートに保存」を使ってください。',
+  'Use "Salvar meu Caderno" para guardar a versão nova.':
+    '「ノートを保存」で新しいバージョンを保存してください。',
+  'Preparando o arquivo…': 'ファイルを準備中…',
+  'Arquivo gerado: {nome}.': 'ファイルを作成しました：{nome}。',
+  'Caderno gerado: {nome}.': 'ノートを作成しました：{nome}。',
+  'Confira se o download terminou.': 'ダウンロードが完了したか確認してください。',
+  'Arquivo gerado: {nome}. Confira se o download terminou.':
+    'ファイルを作成しました：{nome}。ダウンロードが完了したか確認してください。',
+  'As mudanças estão só neste Caderno aberto.': '変更はこの開いているノートにしかありません。',
+  'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
+    '「ノートを保存」で新しいバージョンをファイルに保存してください。',
+  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
+    '変更は JSON にだけ保存されます。「ノートを保存」を使ってください。',
+  'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
+    '新しい変更は今回のダウンロードには含まれません。含めるにはノートをもう一度ダウンロードしてください。',
+  'Editado nesta visita': 'この訪問中に編集',
 };

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demo — indicadores de alterações pendentes (Estabilização 11)</title>
+    <style>
+      :root {
+        --fundo-app: #f7f6fb; --superficie: #fff; --superficie-2: #f8fafc; --superficie-3: #eef2f7;
+        --borda: #e2e8f0; --borda-forte: #cbd5e1; --texto: #0f172a; --texto-2: #475569; --texto-3: #64748b;
+        --primaria: #6d28d9; --primaria-suave: #ede9fe; --primaria-texto: #5b21b6;
+        --aviso-suave: #fef3c7; --aviso-texto: #92400e; --info-suave: #e0f2fe; --info-texto: #075985;
+        --sucesso-suave: #dcfce7; --sucesso-texto: #166534;
+      }
+      .escuro {
+        --fundo-app: #0b1020; --superficie: #131a2e; --superficie-2: #182036; --superficie-3: #1f2942;
+        --borda: #2a3553; --borda-forte: #3a4769; --texto: #e2e8f0; --texto-2: #b6c2d6; --texto-3: #94a3b8;
+        --primaria: #a78bfa; --primaria-suave: #2e2357; --primaria-texto: #c4b5fd;
+        --aviso-suave: #3b2a08; --aviso-texto: #fcd34d; --info-suave: #0c2a3d; --info-texto: #7dd3fc;
+        --sucesso-suave: #0f2e1d; --sucesso-texto: #86efac;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--fundo-app); color: var(--texto);
+        font-family: "Segoe UI", system-ui, sans-serif; width: 1240px; font-size: 14px; }
+      .tela { border-bottom: 6px solid #000; background: var(--fundo-app); color: var(--texto); }
+      .rotulo { background: #facc15; color: #111; font: 700 14px system-ui; padding: 6px 22px; }
+      .row { display: flex; gap: 28px; padding: 22px; align-items: flex-start; }
+      .explica { flex: 1; color: var(--texto-2); font-size: 14px; line-height: 1.5; }
+      .explica b { color: var(--texto); } .explica li { margin-bottom: 6px; } .explica ul { padding-left: 18px; margin: 0; }
+      .col { width: 660px; display: grid; gap: 12px; }
+      .card { background: var(--superficie); border: 1px solid var(--borda); border-radius: 18px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+      .card h2 { margin: 0 0 4px; font-size: 17px; } .meta { color: var(--texto-2); font-size: 13px; }
+      .barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn { border: 1px solid var(--primaria); color: var(--primaria-texto); background: var(--superficie); border-radius: 10px;
+        padding: 7px 12px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+      .btn.main { background: var(--primaria); color: #fff; }
+      .escuro .btn.main { color: #140b33; }
+      .btn.off { border-color: var(--borda-forte); color: var(--texto-3); background: var(--superficie-3); }
+      /* A linha de estado: ícone + texto, sem depender só da cor. */
+      .estado { display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 7px 10px; font-size: 13px;
+        border: 1px solid transparent; margin-top: 10px; }
+      .estado .ic { flex: none; font-weight: 800; width: 18px; text-align: center; }
+      .estado small { display: block; color: inherit; opacity: .9; }
+      .e-limpo { background: var(--superficie-3); color: var(--texto-2); }
+      .e-pendente { background: var(--aviso-suave); color: var(--aviso-texto); border-color: currentColor; }
+      .e-preparando { background: var(--info-suave); color: var(--info-texto); }
+      .e-gerado { background: var(--sucesso-suave); color: var(--sucesso-texto); }
+      .e-visita { background: var(--aviso-suave); color: var(--aviso-texto); border-color: currentColor; }
+      .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+      .b-aviso { background: var(--aviso-suave); color: var(--aviso-texto); }
+      .b-neutro { background: var(--superficie-3); color: var(--texto-2); }
+      .toast { background: var(--superficie); border: 1px solid var(--borda-forte); border-left: 5px solid var(--info-texto);
+        border-radius: 10px; padding: 8px 12px; font-size: 13px; box-shadow: 0 6px 18px rgba(15,23,42,.12); }
+      .passo { font: 700 12px system-ui; color: var(--texto-3); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 2px; }
+      code { background: var(--superficie-3); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <section class="tela">
+      <div class="rotulo">
+        1 · Editor de conteúdo — a linha de estado debaixo dos botões (claro)
+      </div>
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <p class="passo">Ao abrir (nada escrito)</p>
+            <div class="barra">
+              <h2>Novo conteúdo · Diário</h2>
+              <div class="actions">
+                <span class="btn">Salvar avulso ▾</span
+                ><span class="btn main">Adicionar ao caderno</span>
+              </div>
+            </div>
+            <div class="estado e-limpo" role="status">
+              <span class="ic" aria-hidden="true">○</span><span>Sem alterações para salvar.</span>
+            </div>
+          </div>
+          <div class="card">
+            <p class="passo">Depois de escrever</p>
+            <div class="estado e-pendente" role="status">
+              <span class="ic" aria-hidden="true">✎</span>
+              <span
+                ><b>Alterações ainda não guardadas.</b
+                ><small
+                  >Existem só nesta página: salve avulso ou adicione a um Caderno.</small
+                ></span
+              >
+            </div>
+          </div>
+          <div class="card">
+            <p class="passo">Gerando o EPUB (dá para continuar escrevendo)</p>
+            <div class="actions"><span class="btn off">Salvar avulso ▾</span></div>
+            <div class="estado e-preparando" role="status">
+              <span class="ic" aria-hidden="true">⏳</span><span>Preparando o arquivo…</span>
+            </div>
+            <div class="toast" style="margin-top:8px">
+              ⓘ As novas alterações não entram neste download. Salve novamente para incluí-las.
+              <i style="color:var(--texto-3)">(aviso único da 01, uma vez por operação)</i>
+            </div>
+          </div>
+          <div class="card">
+            <p class="passo">Arquivo gerado</p>
+            <div class="estado e-gerado" role="status">
+              <span class="ic" aria-hidden="true">✓</span>
+              <span
+                ><b>Arquivo gerado: diario-2026-12-20.epub.</b
+                ><small>Confira se o download terminou.</small></span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="explica">
+          <ul>
+            <li>
+              <b>Um componente só</b>, igual no editor, no card e no Gerenciar: ícone + texto,
+              <code>role="status"</code> (anunciado sem roubar o foco).
+            </li>
+            <li>Cada estado tem <b>ícone e frase próprios</b>; a cor só reforça (○ ✎ ⏳ ✓ 📓).</li>
+            <li>
+              <b>"Arquivo gerado … Confira se o download terminou"</b> substitui "Conteúdo salvo" e
+              "Arquivo baixado": o app não afirma que o aparelho gravou.
+            </li>
+            <li>
+              Escrever durante a geração: a linha volta a <b>"Alterações ainda não guardadas"</b> ao
+              terminar, com o aviso único da 01.
+            </li>
+            <li>
+              Falha ou cancelamento: volta ao estado anterior (pendente), com o erro no toast, como
+              hoje.
+            </li>
+            <li>Confirmação de saída e <code>beforeunload</code> continuam iguais.</li>
+            <li>Nada é guardado: recarregar a página começa em "Sem alterações".</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="tela">
+      <div class="rotulo">2 · Card "Cadernos abertos" — incorporado na visita e download</div>
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <p class="passo">Depois de "Adicionar ao caderno" ou "Salvar no Caderno"</p>
+            <h2>Meu diário de viagem</h2>
+            <p class="meta">12 conteúdos · Versão 4 · caderno_meu-diario.json</p>
+            <p>
+              <span class="badge b-neutro">Caderno de Estudos</span>
+              <span class="badge b-aviso">Editado no app, ainda não baixado</span>
+            </p>
+            <div class="estado e-visita" role="status">
+              <span class="ic" aria-hidden="true">📓</span>
+              <span
+                ><b>As mudanças estão só neste Caderno aberto.</b
+                ><small
+                  >Use "Salvar meu Caderno" para guardar a versão nova num arquivo.</small
+                ></span
+              >
+            </div>
+          </div>
+          <div class="card">
+            <p class="passo">Baixou só o PDF</p>
+            <div class="estado e-visita" role="status">
+              <span class="ic" aria-hidden="true">📓</span>
+              <span
+                ><b>PDF gerado: caderno_meu-diario.pdf.</b
+                ><small>O PDF leve não guarda as mudanças: use "Salvar meu Caderno".</small></span
+              >
+            </div>
+          </div>
+          <div class="card">
+            <p class="passo">Baixou o JSON ("Salvar meu Caderno")</p>
+            <p>
+              <span class="badge b-neutro">Caderno de Estudos</span>
+              <span class="badge b-neutro">Editado nesta visita</span>
+            </p>
+            <div class="estado e-gerado" role="status">
+              <span class="ic" aria-hidden="true">✓</span>
+              <span
+                ><b>Caderno gerado: caderno_meu-diario.json.</b
+                ><small>Confira se o download terminou.</small></span
+              >
+            </div>
+          </div>
+          <div class="card">
+            <p class="passo">Editou outro conteúdo enquanto o JSON era gerado</p>
+            <div class="toast">
+              ⓘ As novas alterações não entram neste download. Baixe o Caderno novamente para
+              incluí-las.
+            </div>
+            <div class="estado e-visita" role="status">
+              <span class="ic" aria-hidden="true">📓</span>
+              <span
+                ><b>As mudanças estão só neste Caderno aberto.</b
+                ><small
+                  >Use "Salvar meu Caderno" para guardar a versão nova num arquivo.</small
+                ></span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="explica">
+          <ul>
+            <li>
+              O selo "… ainda não baixado" continua; <b>depois do JSON</b>, o "Editado" vira
+              <b>"Editado nesta visita"</b> (neutro), sem contradizer o download (D3).
+            </li>
+            <li>
+              Os selos "Revisado" e "Cópias combinadas" continuam saindo com o JSON, como hoje.
+            </li>
+            <li>
+              <b>PDF e EPUB leves</b> não quitam a pendência: a linha explica isso; o Caderno
+              completo e o ZIP também guardam o JSON e quitam (regra atual de
+              <code>savesChanges</code>).
+            </li>
+            <li>
+              Edição durante a geração: o arquivo sai, a pendência fica e
+              <b>o aviso da 01 aparece uma vez</b> (hoje é silêncio) (D4).
+            </li>
+            <li>O "Gerando arquivos…" do painel continua no <code>aria-live</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="tela escuro">
+      <div class="rotulo">3 · Gerenciar Caderno — mesma linha (tema escuro, contraste)</div>
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <h2>Alterações (2)</h2>
+            <ol class="meta" style="margin:6px 0 0">
+              <li>Conteúdo 3 movido para a posição 1</li>
+              <li>Conteúdo 7 fora do estudo</li>
+            </ol>
+            <div class="estado e-pendente" role="status">
+              <span class="ic" aria-hidden="true">✎</span>
+              <span
+                ><b>Alterações ainda não guardadas.</b
+                ><small>Use "Salvar meu Caderno" para guardar a versão nova.</small></span
+              >
+            </div>
+          </div>
+          <div class="card">
+            <div class="estado e-preparando" role="status">
+              <span class="ic" aria-hidden="true">⏳</span><span>Preparando o arquivo…</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="estado e-gerado" role="status">
+              <span class="ic" aria-hidden="true">✓</span>
+              <span
+                ><b>Caderno gerado: caderno_frances-a2.json.</b
+                ><small>Confira se o download terminou.</small></span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="explica">
+          <ul>
+            <li>Substitui "As alterações estão no último Caderno baixado." (afirmava gravação).</li>
+            <li>
+              Edição no meio do download: hoje o resultado some sem aviso; passa a mostrar o aviso
+              da 01 e a manter "Alterações ainda não guardadas".
+            </li>
+            <li>Contraste conferido pelo axe nos dois temas; os textos entram nos 8 idiomas.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

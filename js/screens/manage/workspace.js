@@ -10,7 +10,9 @@ import { OUT_OF_STUDY_MARK, REVIEW_MODE_TEXTS } from '../../study/notebook-conte
 import { notebookLessons } from '../../study/notebook-material.js';
 import { reviewMode } from '../../study/review-mode.js';
 import { canUndoChange, hasPendingChanges } from '../../study/manage-session.js';
+import { SAVE_CONTEXTS, SAVE_STATES, saveStatus } from '../../study/save-status.js';
 import { focusTarget } from '../../ui/manageFocus.js';
+import { saveStatusHtml } from '../../ui/saveStatus.js';
 import { CREATE_NOTEBOOK_TEXTS } from '../../ui/notebookActions.js';
 import { notebookDownloadHtml } from '../../ui/notebookDownload.js';
 import { EDIT_NOTEBOOK_TEXTS, editNotebookLabel } from '../../ui/editNotebook.js';
@@ -228,10 +230,12 @@ export function changesHtml(screen) {
         : html`<p class="field__help">${T.nenhuma}</p>`
     }
     ${
+      // A linha de estado (Estabilização 11): só a pendência. O arquivo gerado aparece no
+      // painel de download, sem afirmar que o aparelho gravou.
       changes.length || pending
-        ? html`<p class="field__help" data-pending="${pending ? 'sim' : 'nao'}">
-            ${pending ? T.pendentes : T.baixadas}
-          </p>`
+        ? html`<div data-pending="${pending ? 'sim' : 'nao'}">
+            ${pending ? saveStatusHtml(saveStatus(SAVE_STATES.PENDING, { context: SAVE_CONTEXTS.NOTEBOOK })) : ''}
+          </div>`
         : ''
     }
     <div class="actions">

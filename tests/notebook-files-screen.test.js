@@ -214,7 +214,9 @@ describe('com Caderno', () => {
       ).modo;
     expect(await mode(light)).toBe('leve');
     expect(await mode(full)).toBe('completo');
-    expect(toast.sucesso).toHaveBeenCalledWith(`Arquivo baixado: ${zip.nome}`);
+    expect(toast.sucesso).toHaveBeenCalledWith(
+      `Arquivo gerado: ${zip.nome}. Confira se o download terminou.`
+    );
   });
 
   test('Caderno completo: repete o aviso e oferece o JSON e o Caderno leve', async () => {
@@ -287,8 +289,9 @@ describe('com Caderno', () => {
       'Baixar PDF',
       'Baixar EPUB',
       'Escolha pelo menos um formato do Caderno.',
-      'Gerando arquivos…',
-      'Arquivo baixado: c.zip',
+      'Preparando o arquivo…',
+      'Arquivo gerado: c.zip. Confira se o download terminou.',
+      'Caderno gerado: c.zip.',
       'Não foi possível baixar os arquivos do Caderno.',
     ];
     for (const language of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {

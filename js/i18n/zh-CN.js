@@ -887,8 +887,6 @@ export default {
   'Baixar PDF': '下载 PDF',
   'Baixar EPUB': '下载 EPUB',
   'Escolha pelo menos um formato do Caderno.': '请至少选择一种笔记本格式。',
-  'Gerando arquivos…': '正在生成文件…',
-  'Arquivo baixado: {nome}': '已下载文件：{nome}',
   'Não foi possível baixar os arquivos do Caderno.': '无法下载笔记本文件。',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1136,9 +1134,6 @@ export default {
   'Dias entre as revisões': '复习间隔天数',
   'Alterações ({n})': '更改（{n}）',
   'Nenhuma alteração ainda.': '还没有更改。',
-  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
-    '尚未下载：请用“保存我的笔记本”保存新版本。',
-  'As alterações estão no último Caderno baixado.': '更改已包含在最近下载的笔记本中。',
   '↶ Desfazer a última alteração': '↶ 撤销上一次更改',
   'Alteração desfeita.': '已撤销更改。',
   'Sair sem baixar o Caderno alterado?': '不下载已更改的笔记本就离开？',
@@ -1422,7 +1417,6 @@ export default {
   'Formato do arquivo': '文件格式',
   'As novas alterações não entram neste download. Salve novamente para incluí-las.':
     '此次下载不包含新的更改。请再次保存以包含这些更改。',
-  'Conteúdo salvo: {x}': '内容已保存：{x}',
   'Estudar agora': '立即学习',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
     '这是语言类内容：要修改单词、句子或文本，请使用“立即学习”。',
@@ -1545,4 +1539,27 @@ export default {
     '这个笔记本有两个不同的版本 {n} 副本。请在“复习”界面的“已打开的笔记本”中比较副本，然后发送合并后的笔记本。',
   'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
     '无法加载所选语言。界面仍保持之前的语言。请重试。',
+
+  // Estados do salvamento (Estabilização 11).
+  'Sem alterações para salvar.': '没有需要保存的更改。',
+  'Alterações ainda não guardadas.': '更改尚未保存。',
+  'Existem só nesta página: salve avulso ou adicione a um Caderno.':
+    '这些更改只在此页面中：请单独保存或添加到笔记本。',
+  'Existem só nesta página: use "Salvar no Caderno".':
+    '这些更改只在此页面中：请使用“保存到笔记本”。',
+  'Use "Salvar meu Caderno" para guardar a versão nova.': '请用“保存我的笔记本”保存新版本。',
+  'Preparando o arquivo…': '正在准备文件…',
+  'Arquivo gerado: {nome}.': '已生成文件：{nome}。',
+  'Caderno gerado: {nome}.': '已生成笔记本：{nome}。',
+  'Confira se o download terminou.': '请确认下载已完成。',
+  'Arquivo gerado: {nome}. Confira se o download terminou.':
+    '已生成文件：{nome}。请确认下载已完成。',
+  'As mudanças estão só neste Caderno aberto.': '更改只在这个已打开的笔记本中。',
+  'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
+    '请用“保存我的笔记本”把新版本保存为文件。',
+  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
+    '更改只保存在 JSON 中：请使用“保存我的笔记本”。',
+  'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
+    '此次下载不包含新的更改。请再次下载笔记本以包含这些更改。',
+  'Editado nesta visita': '本次访问中已编辑',
 };

@@ -50,8 +50,6 @@ export const MANAGE_TEXTS = Object.freeze({
   dias: 'Dias entre as revisões',
   alteracoes: 'Alterações ({n})',
   nenhuma: 'Nenhuma alteração ainda.',
-  pendentes: 'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.',
-  baixadas: 'As alterações estão no último Caderno baixado.',
   desfazer: '↶ Desfazer a última alteração',
   desfeita: 'Alteração desfeita.',
   sairTitulo: 'Sair sem baixar o Caderno alterado?',

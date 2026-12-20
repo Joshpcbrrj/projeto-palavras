@@ -949,8 +949,6 @@ export default {
   'Baixar PDF': 'Télécharger le PDF',
   'Baixar EPUB': 'Télécharger l’EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Choisissez au moins un format du cahier.',
-  'Gerando arquivos…': 'Création des fichiers…',
-  'Arquivo baixado: {nome}': 'Fichier téléchargé : {nome}',
   'Não foi possível baixar os arquivos do Caderno.':
     'Impossible de télécharger les fichiers du cahier.',
 
@@ -1218,10 +1216,6 @@ export default {
   'Dias entre as revisões': 'Jours entre les révisions',
   'Alterações ({n})': 'Modifications ({n})',
   'Nenhuma alteração ainda.': 'Aucune modification pour l’instant.',
-  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
-    'Pas encore téléchargées : utilisez « Enregistrer mon cahier » pour garder la nouvelle version.',
-  'As alterações estão no último Caderno baixado.':
-    'Les modifications sont dans le dernier cahier téléchargé.',
   '↶ Desfazer a última alteração': '↶ Annuler la dernière modification',
   'Alteração desfeita.': 'Modification annulée.',
   'Sair sem baixar o Caderno alterado?': 'Quitter sans télécharger le cahier modifié ?',
@@ -1523,7 +1517,6 @@ export default {
   'Formato do arquivo': 'Format du fichier',
   'As novas alterações não entram neste download. Salve novamente para incluí-las.':
     'Les nouvelles modifications seront absentes de ce téléchargement. Enregistrez à nouveau pour les inclure.',
-  'Conteúdo salvo: {x}': 'Contenu enregistré : {x}',
   'Estudar agora': 'Étudier maintenant',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
     'Ce contenu relève des Langues : pour modifier les mots, les phrases ou le texte, utilisez Étudier maintenant.',
@@ -1652,4 +1645,29 @@ export default {
     'Il y a deux copies différentes de ce cahier en version {n}. Comparez les copies dans « Cahiers ouverts », sur l’écran Réviser, puis envoyez le cahier combiné.',
   'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
     "Impossible de charger la langue choisie. L'interface reste dans la langue précédente. Réessayez.",
+
+  // Estados do salvamento (Estabilização 11).
+  'Sem alterações para salvar.': 'Aucune modification à enregistrer.',
+  'Alterações ainda não guardadas.': 'Modifications pas encore conservées.',
+  'Existem só nesta página: salve avulso ou adicione a um Caderno.':
+    'Elles n’existent que sur cette page : enregistrez seul ou ajoutez à un cahier.',
+  'Existem só nesta página: use "Salvar no Caderno".':
+    'Elles n’existent que sur cette page : utilisez « Enregistrer dans le cahier ».',
+  'Use "Salvar meu Caderno" para guardar a versão nova.':
+    'Utilisez « Enregistrer mon cahier » pour garder la nouvelle version.',
+  'Preparando o arquivo…': 'Préparation du fichier…',
+  'Arquivo gerado: {nome}.': 'Fichier créé : {nome}.',
+  'Caderno gerado: {nome}.': 'Cahier créé : {nome}.',
+  'Confira se o download terminou.': 'Vérifiez que le téléchargement est terminé.',
+  'Arquivo gerado: {nome}. Confira se o download terminou.':
+    'Fichier créé : {nome}. Vérifiez que le téléchargement est terminé.',
+  'As mudanças estão só neste Caderno aberto.':
+    'Les modifications ne sont que dans ce cahier ouvert.',
+  'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
+    'Utilisez « Enregistrer mon cahier » pour garder la nouvelle version dans un fichier.',
+  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
+    'Les modifications ne sont conservées que dans le JSON : utilisez « Enregistrer mon cahier ».',
+  'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
+    'Les nouvelles modifications seront absentes de ce téléchargement. Téléchargez à nouveau le cahier pour les inclure.',
+  'Editado nesta visita': 'Modifié pendant cette visite',
 };

@@ -935,8 +935,6 @@ export default {
   'Baixar PDF': 'Скачать PDF',
   'Baixar EPUB': 'Скачать EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Выберите хотя бы один формат тетради.',
-  'Gerando arquivos…': 'Создание файлов…',
-  'Arquivo baixado: {nome}': 'Файл скачан: {nome}',
   'Não foi possível baixar os arquivos do Caderno.': 'Не удалось скачать файлы тетради.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1201,9 +1199,6 @@ export default {
   'Dias entre as revisões': 'Дней между повторениями',
   'Alterações ({n})': 'Изменения ({n})',
   'Nenhuma alteração ainda.': 'Изменений пока нет.',
-  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
-    'Ещё не скачаны: нажмите «Сохранить мою тетрадь», чтобы сохранить новую версию.',
-  'As alterações estão no último Caderno baixado.': 'Изменения есть в последней скачанной тетради.',
   '↶ Desfazer a última alteração': '↶ Отменить последнее изменение',
   'Alteração desfeita.': 'Изменение отменено.',
   'Sair sem baixar o Caderno alterado?': 'Выйти, не скачав изменённую тетрадь?',
@@ -1498,7 +1493,6 @@ export default {
   'Formato do arquivo': 'Формат файла',
   'As novas alterações não entram neste download. Salve novamente para incluí-las.':
     'Новые изменения не войдут в этот файл. Сохраните ещё раз, чтобы включить их.',
-  'Conteúdo salvo: {x}': 'Запись сохранена: {x}',
   'Estudar agora': 'Учить сейчас',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
     'Это запись по языкам: чтобы изменить слова, фразы или текст, используйте «Учить сейчас».',
@@ -1627,4 +1621,28 @@ export default {
     'У этой тетради есть две разные копии версии {n}. Сравните копии в «Открытых тетрадях» на экране «Повторение» и отправьте объединённую тетрадь.',
   'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
     'Не удалось загрузить выбранный язык. Интерфейс остаётся на прежнем языке. Попробуйте ещё раз.',
+
+  // Estados do salvamento (Estabilização 11).
+  'Sem alterações para salvar.': 'Нет изменений для сохранения.',
+  'Alterações ainda não guardadas.': 'Изменения ещё не сохранены.',
+  'Existem só nesta página: salve avulso ou adicione a um Caderno.':
+    'Они есть только на этой странице: сохраните отдельно или добавьте в тетрадь.',
+  'Existem só nesta página: use "Salvar no Caderno".':
+    'Они есть только на этой странице: нажмите «Сохранить в тетрадь».',
+  'Use "Salvar meu Caderno" para guardar a versão nova.':
+    'Нажмите «Сохранить мою тетрадь», чтобы сохранить новую версию.',
+  'Preparando o arquivo…': 'Подготовка файла…',
+  'Arquivo gerado: {nome}.': 'Файл создан: {nome}.',
+  'Caderno gerado: {nome}.': 'Тетрадь создана: {nome}.',
+  'Confira se o download terminou.': 'Проверьте, что загрузка завершилась.',
+  'Arquivo gerado: {nome}. Confira se o download terminou.':
+    'Файл создан: {nome}. Проверьте, что загрузка завершилась.',
+  'As mudanças estão só neste Caderno aberto.': 'Изменения есть только в этой открытой тетради.',
+  'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
+    'Нажмите «Сохранить мою тетрадь», чтобы сохранить новую версию в файл.',
+  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
+    'Изменения сохраняются только в JSON: нажмите «Сохранить мою тетрадь».',
+  'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
+    'Новые изменения не войдут в этот файл. Скачайте тетрадь ещё раз, чтобы включить их.',
+  'Editado nesta visita': 'Изменено за этот визит',
 };

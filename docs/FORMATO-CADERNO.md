@@ -329,7 +329,7 @@ Salvar gera uma versão nova do Caderno:
 
 Editar não é revisar: o `id`, o título, a `dataCriacao`, a `horaCriacao`, a `etapaRevisao` e a `dataRevisao` da lição continuam iguais. Salvar sem nenhuma mudança é recusado ("Nada foi alterado nesta lição.").
 
-A versão nova abre no mesmo diálogo de download de P5g. Se houver lições atrasadas ou para hoje, aparece o aviso "Lição editada, mas falta revisar X lições", e o PDF e o EPUB saem com `evento: STUDY_EVENTS.licaoEditada`. Na lista "Cadernos abertos", o Caderno passa a ser a versão editada, com o selo "Editado no app, ainda não baixado". As próximas edições partem dela.
+A versão nova abre no mesmo diálogo de download de P5g. Se houver lições atrasadas ou para hoje, aparece o aviso "Lição editada, mas falta revisar X lições", e o PDF e o EPUB saem com `evento: STUDY_EVENTS.licaoEditada`. Na lista "Cadernos abertos", o Caderno passa a ser a versão editada, com o selo "Editado nesta visita" (o diálogo já ofereceu o download; com a edição pelo editor geral, ainda pendente, o selo é "Editado no app, ainda não baixado" até o JSON). As próximas edições partem dela.
 
 O arquivo enviado nunca é alterado. O formato também não muda: a edição só usa campos que já existem.
 

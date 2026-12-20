@@ -608,9 +608,12 @@ describe('interface: lista de lições e diálogo "Editar conteúdo"', () => {
     last().querySelector('[data-new-items]').value = 'bus';
     last().querySelector('[data-save-edit]').click();
     await vi.waitFor(() => expect(root.querySelector('[data-edited-badge]')).not.toBeNull());
+    // A edição pelo diálogo tem o próprio download (a versão nova): o selo só marca a edição,
+    // sem dizer "ainda não baixado" (Estabilização 11, D3).
     expect(root.querySelector('[data-edited-badge]').textContent).toBe(
-      EDIT_LESSON_TEXTS.seloEditado
+      EDIT_LESSON_TEXTS.seloEditadoVisita
     );
+    expect(root.querySelector('[data-edited-badge]').classList).toContain('badge--neutral');
     // A lista redesenhada continua com as lições à mostra, para seguir editando.
     expect(root.querySelector('[data-notebook-lessons]').open).toBe(true);
 

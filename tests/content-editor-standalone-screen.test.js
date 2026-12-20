@@ -31,6 +31,8 @@ const { render } = await import('../js/core/dom.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
 const { UI_LANGUAGES } = await import('../js/config.js');
+const { SAVE_STATUS_TEXTS } = await import('../js/study/save-status.js');
+const { translate } = await import('../js/services/i18n.js');
 
 const TODAY = new Date(2026, 11, 18, 10, 5);
 let root;
@@ -84,6 +86,129 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('linha de estado do salvamento (Estabilização 11)', () => {
+  const line = () => $('[data-save-status]');
+  const state = () => line().dataset.saveState;
+  /** Um download que só termina quando o teste manda. */
+  const slowSave = () => {
+    let finish;
+    let fail;
+    const save = vi.fn(
+      () =>
+        new Promise((resolve, reject) => {
+          finish = resolve;
+          fail = reject;
+        })
+    );
+    return { save, finish: (name) => finish(name), fail: (error) => fail(error) };
+  };
+
+  test('abre sem alterações, com ícone e texto, num role="status"', () => {
+    mount('diario');
+    expect(line().getAttribute('role')).toBe('status');
+    expect(state()).toBe('clean');
+    expect(text(line())).toBe(`○ ${SAVE_STATUS_TEXTS.limpo}`);
+    expect(line().querySelector('[aria-hidden="true"]').textContent).toBe('○');
+  });
+
+  test('escrever: pendente; gerando: preparando; no fim: o arquivo gerado, sem afirmar gravação', async () => {
+    const slow = slowSave();
+    mount('diario', {}, { save: slow.save });
+    fill('[data-content-text]', 'Fui à praia.');
+    expect(state()).toBe('pending');
+    expect(text(line())).toContain(SAVE_STATUS_TEXTS.pendenteEditor);
+    $('[data-content-save="epub"]').click();
+    expect(state()).toBe('preparing');
+    expect(text(line())).toContain(SAVE_STATUS_TEXTS.preparando);
+    slow.finish('conteudo_meu-dia.epub');
+    await flush();
+    expect(state()).toBe('generated');
+    expect(text(line())).toContain('Arquivo gerado: conteudo_meu-dia.epub.');
+    expect(text(line())).toContain(SAVE_STATUS_TEXTS.conferir);
+    expect(text(line())).not.toMatch(/salvo|baixado/);
+  });
+
+  test('editar durante a geração: aviso único e, no fim, de novo pendente', async () => {
+    const slow = slowSave();
+    mount('diario', {}, { save: slow.save });
+    fill('[data-content-text]', 'Fui à praia.');
+    $('[data-content-save="json"]').click();
+    fill('[data-content-text]', 'Fui à praia e ao museu.');
+    fill('[data-content-text]', 'Fui à praia, ao museu e ao cinema.');
+    expect(state()).toBe('preparing');
+    expect(toast.info).toHaveBeenCalledTimes(1);
+    slow.finish('conteudo.json');
+    await flush();
+    expect(toast.sucesso).toHaveBeenCalledTimes(1);
+    expect(state()).toBe('pending');
+    expect(screen.dirty()).toBe(true);
+  });
+
+  test('falha: volta a pendente, com o erro', async () => {
+    const slow = slowSave();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mount('diario', {}, { save: slow.save });
+    fill('[data-content-text]', 'Algo');
+    $('[data-content-save="pdf"]').click();
+    slow.fail(new Error('Sem espaço.'));
+    await flush();
+    expect(toast.erro).toHaveBeenCalledWith('Sem espaço.');
+    expect(state()).toBe('pending');
+  });
+
+  test('sair durante a geração: nada mais muda na tela antiga', async () => {
+    const slow = slowSave();
+    mount('diario', {}, { save: slow.save });
+    fill('[data-content-text]', 'Algo');
+    $('[data-content-save="pdf"]').click();
+    screen.unmount();
+    slow.finish('conteudo.pdf');
+    await flush();
+    expect(toast.sucesso).not.toHaveBeenCalled();
+    expect(state()).toBe('preparing');
+  });
+
+  test('cancelar "Adicionar ao caderno" mantém pendente; a confirmação de saída continua', async () => {
+    const confirmLeave = vi.fn(() => false);
+    mount('diario', {}, { add: vi.fn(async () => false), confirmLeave, go: vi.fn() });
+    fill('[data-content-text]', 'Algo');
+    $('[data-content-add]').click();
+    await flush();
+    expect(state()).toBe('pending');
+    expect(screen.canLeave()).toBe(false);
+    expect(confirmLeave).toHaveBeenCalled();
+  });
+
+  test('nova abertura começa sem alterações, e nada vai para o armazenamento do navegador', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    mount('diario', {}, { save: vi.fn(async () => 'conteudo.json') });
+    fill('[data-content-text]', 'Algo');
+    $('[data-content-save="json"]').click();
+    await flush();
+    expect(state()).toBe('generated');
+    screen.unmount();
+    root.replaceChildren();
+    mount('diario');
+    expect(state()).toBe('clean');
+    expect(setItem.mock.calls.filter(([key]) => !/idioma|tema/i.test(key))).toEqual([]);
+  });
+
+  test('os textos da linha estão nos oito idiomas', () => {
+    const texts = [
+      ...Object.values(SAVE_STATUS_TEXTS).filter((t) => !t.includes('{nome}')),
+      'Arquivo gerado: a.pdf.',
+      'Caderno gerado: a.json.',
+      'Arquivo gerado: a.pdf. Confira se o download terminou.',
+    ];
+    for (const language of Object.keys(UI_LANGUAGES).filter((l) => l !== 'pt-BR')) {
+      for (const t of texts) expect(translate(t, language), `${language}: ${t}`).not.toBe(t);
+    }
+    expect(translate('Arquivo gerado: a.pdf. Confira se o download terminou.', 'en-US')).toBe(
+      'File generated: a.pdf. Check that the download finished.'
+    );
+  });
+});
+
 describe('"Salvar avulso"', () => {
   test('o menu mostra os três formatos; cada um baixa o pacote e marca como salvo', async () => {
     const save = vi.fn(async (format) => `conteudo_meu-dia.${format}`);
@@ -107,7 +232,9 @@ describe('"Salvar avulso"', () => {
     expect(format).toBe('pdf');
     expect(pkg).toMatchObject({ tipoConteudo: 'diario', campos: { data: '2026-12-18' } });
     expect(options.hoje).toBe(TODAY);
-    expect(toast.sucesso).toHaveBeenCalledWith('Conteúdo salvo: conteudo_meu-dia.pdf');
+    expect(toast.sucesso).toHaveBeenCalledWith(
+      'Arquivo gerado: conteudo_meu-dia.pdf. Confira se o download terminou.'
+    );
     expect(screen.dirty()).toBe(false);
     expect(screen.canLeave()).toBe(true);
     // O próximo download mantém o id; mudar algo volta a pedir confirmação.

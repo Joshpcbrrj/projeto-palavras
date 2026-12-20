@@ -218,6 +218,17 @@ Sem o JSON, "Refazer o JSON a partir das lições" (`services/notebook-recovery.
 
 O painel "Baixar arquivos do Caderno" (`ui/notebookDownload.js`, sobre `services/notebook-files.js`, Prompt 21 (feito)) é o mesmo em todos os fluxos que baixam o Caderno: "Salvar meu Caderno" (o JSON) como ação principal, a "Versão para ler ou imprimir" (PDF e EPUB leves) e, recolhidos em "Mais opções", o Caderno completo e "Baixar tudo (ZIP)" (o JSON e os dois leves). Cada botão diz o arquivo (`data-download`) e, no completo, o jeito de guardar (`data-option`); o painel não guarda escolha. Os avisos de arquivos (lembrete no topo, aviso do Caderno completo em "Mais opções", oferta ao abrir um completo e versões diferentes do mesmo `id`) aparecem só quando há Caderno em uso. O JSON é sempre a fonte: revisões e edições atualizam o JSON primeiro, e o PDF e o EPUB são gerados a partir dele.
 
+#### Estados do salvamento (Estabilização 11)
+
+Gerar um arquivo, incorporar o conteúdo num Caderno aberto (em memória) e guardar o Caderno são operações diferentes, e a interface diz qual aconteceu. `study/save-status.js` (puro) define os cinco estados (`SAVE_STATES`: sem alterações, pendente, preparando, arquivo gerado e mudanças só na visita), cada um com ícone e frase, e o caminho certo para cada lugar (`SAVE_CONTEXTS`: o editor, a edição de um conteúdo do Caderno e o Caderno). `ui/saveStatus.js` desenha a linha (`saveStatusHtml`, um `role="status"` que existe desde o desenho da tela) e a troca só quando o estado muda (`showSaveStatus`), para o leitor de tela não repetir o anúncio a cada tecla.
+
+- **Editor** (`screens/ContentEditorScreen.js`): o estado sai de `exporting`, `dirty()` e do último arquivo gerado (`status()`). Escrever durante a geração mostra o aviso único da Estabilização 01, e a linha volta a "pendente" no fim.
+- **Painel de download** (`downloadFromPanel`): "Preparando o arquivo…" e, no fim, "Arquivo gerado" (ou "Caderno gerado", no JSON e no ZIP) com "Confira se o download terminou"; na falha, a linha volta vazia. O app nunca afirma que o aparelho gravou o arquivo.
+- **Card "Cadernos abertos"** (`openNotebookSaveStatus` e `downloadFromCard`): com `pendingDownload`, as mudanças estão só na visita; depois do JSON, `markDownloaded` guarda o nome do arquivo gerado (`generatedFile`, só na visita), e o selo "Editado" passa a "Editado nesta visita". O PDF e o EPUB não quitam a pendência, e a linha diz que só o JSON guarda. Uma entrada trocada durante a geração não é quitada, e o app avisa uma vez (`editsDuringDownload`).
+- **Gerenciar** (`screens/manage/actions.js`): a tela recebe o arquivo enquanto a visita continua (`alive`), mas só quita a pendência se a sessão não mudou (`isCurrent`), com o mesmo aviso único.
+
+Nada disso é guardado no navegador: uma nova abertura começa sem alterações.
+
 #### Criar, converter e incrementar
 
 O que cada tipo de Caderno aceita (E11, Decisão 71, regra B) é uma função só, `acceptedLessonTypes` em `study/notebook-types.js`: `newLesson` (criar e acrescentar) e `applyLessonDetails` (só quando o tipo muda) recusam com `tipoRecusado`, e as telas oferecem os tipos aceitos primeiro. O validador não recusa: um arquivo de outra versão do app continua abrindo, e `isMixed` mostra a marca " · Misto".
@@ -234,7 +245,7 @@ Idioma (Decisão 22): o campo `idioma` do Caderno guarda só o idioma-base (`en`
 
 #### Editar uma lição
 
-Editar uma lição (P5d e P5e, Prompt 13 (feito)) fica em `study/notebook-edit.js` (lógica pura: `editLesson` reconstrói o conteúdo da lição por `createPackage`, soma 1 em `versaoConteudo` e registra o dia de estudo, sem mudar a etapa nem a data de revisão) e `ui/notebookEdit.js` (o diálogo, aberto pelo botão "Editar" de cada lição na lista "Cadernos abertos"). A versão editada vai para o mesmo diálogo de download, com `evento: licaoEditada`, e substitui o Caderno da lista, com o selo "Editado no app, ainda não baixado".
+Editar uma lição (P5d e P5e, Prompt 13 (feito)) fica em `study/notebook-edit.js` (lógica pura: `editLesson` reconstrói o conteúdo da lição por `createPackage`, soma 1 em `versaoConteudo` e registra o dia de estudo, sem mudar a etapa nem a data de revisão) e `ui/notebookEdit.js` (o diálogo, aberto pelo botão "Editar" de cada lição na lista "Cadernos abertos"). A versão editada vai para o mesmo diálogo de download, com `evento: licaoEditada`, e substitui o Caderno da lista, com o selo "Editado no app, ainda não baixado" enquanto há download pendente e "Editado nesta visita" depois (Estabilização 11).
 
 #### Palavras repetidas
 

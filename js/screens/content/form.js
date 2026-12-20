@@ -20,6 +20,7 @@ import {
 } from '../../study/content-editor.js';
 import { MAX_FIELD_LENGTH, TYPE_LABEL, YEAR_LIMITS } from '../../study/notebook-types.js';
 import { MAX_TITLE } from '../../study/notebook-manage.js';
+import { saveStatusHtml } from '../../ui/saveStatus.js';
 
 /** Os nomes vão em português na página; o tradutor os troca pelo idioma da interface. */
 const SOURCE_LANGUAGE = 'pt-BR';
@@ -226,6 +227,7 @@ export function editorHtml(content, { edit, fromNotebook = Boolean(edit), types 
         }
       </div>
     </div>
+    <div class="content-bar__status">${saveStatusHtml()}</div>
     <div class="content-views" role="group" aria-label="${t.vistas}">
       <button type="button" class="btn btn--secondary btn--small" data-content-view-button="edit" aria-pressed="true">
         ${t.editar}
