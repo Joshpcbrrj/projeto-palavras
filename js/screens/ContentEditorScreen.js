@@ -39,7 +39,9 @@ import {
   newContent,
 } from '../study/content-editor.js';
 import { notebookErrorMessage } from '../study/notebook-material.js';
+import { SAVE_CONTEXTS, SAVE_STATES, SAVE_STATUS_TEXTS, saveStatus } from '../study/save-status.js';
 import { confirmDialog } from '../ui/dialog.js';
+import { showSaveStatus } from '../ui/saveStatus.js';
 import { openProgress } from '../ui/homeActions.js';
 import { tagsEditor } from '../ui/lessonDetailsForm.js';
 import { openNotebookEntries, saveOpenContentEdit } from '../ui/openNotebooks.js';
@@ -197,6 +199,7 @@ export class ContentEditorScreen {
           this.content = { ...this.content, etiquetas };
           this.saved = false;
           this.warnDuringSave();
+          this.drawStatus();
         },
       });
     }
@@ -218,6 +221,8 @@ export class ContentEditorScreen {
     root
       .querySelector('[data-content-save-notebook]')
       ?.addEventListener('click', () => this.saveToNotebook());
+    form.addEventListener('input', () => this.drawStatus());
+    form.addEventListener('change', () => this.drawStatus());
     const toggle = root.querySelector('[data-content-save-toggle]');
     const formats = root.querySelector('#contentSaveFormats');
     toggle.addEventListener('click', () => {
@@ -236,6 +241,23 @@ export class ContentEditorScreen {
         button.addEventListener('click', () => this.showView(button.dataset.contentViewButton))
       );
     window.addEventListener('beforeunload', this.onBeforeUnload);
+    this.drawStatus();
+  }
+
+  /**
+   * O estado do salvamento (Estabilização 11): gerando, com alterações pendentes, com o último
+   * arquivo gerado ou sem alterações. Só existe nesta página.
+   */
+  status() {
+    const context = this.edit ? SAVE_CONTEXTS.EDIT : SAVE_CONTEXTS.EDITOR;
+    if (this.exporting) return saveStatus(SAVE_STATES.PREPARING, { context });
+    if (this.dirty()) return saveStatus(SAVE_STATES.PENDING, { context });
+    if (this.generated) return saveStatus(SAVE_STATES.GENERATED, { nome: this.generated, context });
+    return saveStatus(SAVE_STATES.CLEAN, { context });
+  }
+
+  drawStatus() {
+    showSaveStatus(this.root.querySelector('[data-save-status]'), this.status());
   }
 
   unmount() {
@@ -284,27 +306,34 @@ export class ContentEditorScreen {
     this.warned = false;
     const buttons = this.root.querySelectorAll('[data-content-save], [data-content-save-toggle]');
     for (const button of buttons) button.disabled = true;
+    this.drawStatus();
     let name;
+    let failed = false;
     try {
       name = await this.deps.save(format, pkg, { hoje: this.deps.hoje() });
-      if (!this.exporting) return;
     } catch (error) {
+      failed = true;
       console.error(error);
       if (this.exporting) toast.erro(error.message);
-      return;
-    } finally {
-      this.exporting = null;
-      for (const button of buttons) button.disabled = false;
     }
-    // O próximo download mantém o `id` e a data de criação deste. Ao editar um conteúdo do
-    // Caderno, o arquivo avulso é uma cópia: a edição continua pendente até "Salvar no Caderno".
-    if (!this.edit) {
-      this.content = { ...this.content, pacote: pkg };
-      // As etiquetas pertencem só ao Caderno. O avulso não quita essa pendência.
-      this.initial = { ...snapshot, pacote: pkg };
-      if (this.destino) this.initial.etiquetas = [];
+    // A tela saiu durante a geração (`unmount`): nada mais a mostrar.
+    if (this.exporting !== snapshot) return;
+    this.exporting = null;
+    for (const button of buttons) button.disabled = false;
+    if (!failed) {
+      // O próximo download mantém o `id` e a data de criação deste. Ao editar um conteúdo do
+      // Caderno, o arquivo avulso é uma cópia: a edição continua pendente até "Salvar no Caderno".
+      if (!this.edit) {
+        this.content = { ...this.content, pacote: pkg };
+        // As etiquetas pertencem só ao Caderno. O avulso não quita essa pendência.
+        this.initial = { ...snapshot, pacote: pkg };
+        if (this.destino) this.initial.etiquetas = [];
+      }
+      this.generated = name;
+      // O navegador recebeu o pedido de download; o app não sabe se o aparelho gravou.
+      toast.sucesso(SAVE_STATUS_TEXTS.avisoGerado.replace('{nome}', () => name));
     }
-    toast.sucesso(CONTENT_EDITOR_TEXTS.avulsoSalvo.replace('{x}', name));
+    this.drawStatus();
   }
 
   /** "Estudar agora" (Idiomas): a tela de estudo com o material, como o Marcador abre. */

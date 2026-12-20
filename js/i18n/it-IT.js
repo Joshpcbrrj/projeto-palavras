@@ -940,8 +940,6 @@ export default {
   'Baixar PDF': 'Scarica il PDF',
   'Baixar EPUB': 'Scarica l’EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Scegli almeno un formato del quaderno.',
-  'Gerando arquivos…': 'Creazione dei file…',
-  'Arquivo baixado: {nome}': 'File scaricato: {nome}',
   'Não foi possível baixar os arquivos do Caderno.': 'Impossibile scaricare i file del quaderno.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1209,10 +1207,6 @@ export default {
   'Dias entre as revisões': 'Giorni tra i ripassi',
   'Alterações ({n})': 'Modifiche ({n})',
   'Nenhuma alteração ainda.': 'Ancora nessuna modifica.',
-  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
-    'Non ancora scaricate: usa "Salva il mio quaderno" per conservare la nuova versione.',
-  'As alterações estão no último Caderno baixado.':
-    'Le modifiche sono nell’ultimo quaderno scaricato.',
   '↶ Desfazer a última alteração': '↶ Annulla l’ultima modifica',
   'Alteração desfeita.': 'Modifica annullata.',
   'Sair sem baixar o Caderno alterado?': 'Uscire senza scaricare il quaderno modificato?',
@@ -1510,7 +1504,6 @@ export default {
   'Formato do arquivo': 'Formato del file',
   'As novas alterações não entram neste download. Salve novamente para incluí-las.':
     'Le nuove modifiche non saranno incluse in questo download. Salva di nuovo per includerle.',
-  'Conteúdo salvo: {x}': 'Contenuto salvato: {x}',
   'Estudar agora': 'Studia ora',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
     'Questo contenuto è di Lingue: per cambiare le parole, le frasi o il testo, usa Studia ora.',
@@ -1638,4 +1631,28 @@ export default {
     'Ci sono due copie diverse di questo quaderno nella versione {n}. Confronta le copie in «Quaderni aperti», nella schermata Ripassa, e invia il quaderno combinato.',
   'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
     "Non è stato possibile caricare la lingua scelta. L'interfaccia resta nella lingua precedente. Riprova.",
+
+  // Estados do salvamento (Estabilização 11).
+  'Sem alterações para salvar.': 'Nessuna modifica da salvare.',
+  'Alterações ainda não guardadas.': 'Modifiche non ancora conservate.',
+  'Existem só nesta página: salve avulso ou adicione a um Caderno.':
+    'Esistono solo in questa pagina: salva a sé o aggiungi a un quaderno.',
+  'Existem só nesta página: use "Salvar no Caderno".':
+    'Esistono solo in questa pagina: usa "Salva nel quaderno".',
+  'Use "Salvar meu Caderno" para guardar a versão nova.':
+    'Usa "Salva il mio quaderno" per conservare la nuova versione.',
+  'Preparando o arquivo…': 'Preparazione del file…',
+  'Arquivo gerado: {nome}.': 'File creato: {nome}.',
+  'Caderno gerado: {nome}.': 'Quaderno creato: {nome}.',
+  'Confira se o download terminou.': 'Controlla che il download sia terminato.',
+  'Arquivo gerado: {nome}. Confira se o download terminou.':
+    'File creato: {nome}. Controlla che il download sia terminato.',
+  'As mudanças estão só neste Caderno aberto.': 'Le modifiche sono solo in questo quaderno aperto.',
+  'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
+    'Usa "Salva il mio quaderno" per conservare la nuova versione in un file.',
+  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
+    'Le modifiche restano conservate solo nel JSON: usa "Salva il mio quaderno".',
+  'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
+    'Le nuove modifiche non saranno incluse in questo download. Scarica di nuovo il quaderno per includerle.',
+  'Editado nesta visita': 'Modificato in questa visita',
 };

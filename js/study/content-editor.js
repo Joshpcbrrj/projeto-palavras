@@ -56,7 +56,6 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
   formatos: 'Formato do arquivo',
   editsDuringSave:
     'As novas alterações não entram neste download. Salve novamente para incluí-las.',
-  avulsoSalvo: 'Conteúdo salvo: {x}',
   estudar: 'Estudar agora',
   somenteLeitura:
     'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.',

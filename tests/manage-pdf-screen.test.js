@@ -36,6 +36,7 @@ const { createNotebookFromMaterial, appendLessonFromMaterial } =
 const { serializeNotebook } = await import('../js/study/notebook.js');
 const { MANAGE_MESSAGES, PAST_DATE_NOTICE } = await import('../js/study/notebook-manage.js');
 const { LESSON_REVIEW_TEXTS } = await import('../js/study/lesson-review-flow.js');
+const { SAVE_STATUS_TEXTS } = await import('../js/study/save-status.js');
 const { settings } = await import('../js/services/settings.js');
 
 const DAY1 = new Date(2026, 11, 1, 9, 0);
@@ -712,11 +713,21 @@ describe('saída', () => {
     const notebook = await openNotebook();
     action('down', notebook.sessoes[0].id).click();
     expect($('[data-pending]').dataset.pending).toBe('sim');
+    // A linha de estado (Estabilização 11): pendente, com o caminho para guardar.
+    const pendingLine = $('[data-pending] [data-save-status]');
+    expect(pendingLine.dataset.saveState).toBe('pending');
+    expect(text('[data-pending]')).toContain(SAVE_STATUS_TEXTS.pendenteCaderno);
+    const panelLine = () => $('[data-notebook-download] [data-save-status]');
 
     $('[data-download="pdf"]').click();
+    expect(panelLine().dataset.saveState).toBe('preparing');
     await vi.waitFor(() => expect(downloads).toHaveLength(1));
     expect(downloads[0].name).toMatch(/\.pdf$/);
     expect($('[data-pending]').dataset.pending).toBe('sim');
+    // O PDF leve não guarda as alterações: o painel diz que só o JSON guarda.
+    await vi.waitFor(() => expect(panelLine().dataset.saveState).toBe('in-visit'));
+    expect(panelLine().textContent).toContain(`Arquivo gerado: ${downloads[0].name}.`);
+    expect(panelLine().textContent).toContain(SAVE_STATUS_TEXTS.soNoJson);
 
     for (const expected of [2, 3]) {
       $('[data-download="json"]').click();
@@ -730,6 +741,11 @@ describe('saída', () => {
     expect(first.dataAtualizacao).toBe('2026-12-11');
     expect(downloads[1].name).toBe(downloads[0].name.replace(/\.pdf$/, '.json'));
     expect($('[data-pending]').dataset.pending).toBe('nao');
+    expect($('[data-pending] [data-save-status]')).toBeNull();
+    // Sem afirmar gravação: "Caderno gerado" e o pedido de conferir o download.
+    expect(panelLine().dataset.saveState).toBe('generated');
+    expect(panelLine().textContent).toContain(`Caderno gerado: ${downloads[2].name}.`);
+    expect(panelLine().textContent).toContain(SAVE_STATUS_TEXTS.conferir);
     expect(screen.canLeave()).toBe(true);
     // O arquivo enviado não muda.
     expect(notebook.versaoConteudo).toBe(3);
@@ -782,6 +798,17 @@ describe('saída', () => {
     action('down', notebook.sessoes[1].id).click();
     await vi.waitFor(() => expect(downloads).toHaveLength(1));
     expect($('[data-pending]').dataset.pending).toBe('sim');
+    // O arquivo saiu (o aviso dele aparece), com o aviso único das alterações novas (D4).
+    await vi.waitFor(() =>
+      expect(mocks.toast.info).toHaveBeenCalledWith(SAVE_STATUS_TEXTS.editsDuringDownload)
+    );
+    expect(
+      mocks.toast.info.mock.calls.filter(([m]) => m === SAVE_STATUS_TEXTS.editsDuringDownload)
+    ).toHaveLength(1);
+    expect(mocks.toast.sucesso).toHaveBeenCalledWith(
+      expect.stringMatching(/^Arquivo gerado: .+\.json\. Confira se o download terminou\.$/)
+    );
+    expect($('[data-pending] [data-save-status]').dataset.saveState).toBe('pending');
   });
 });
 

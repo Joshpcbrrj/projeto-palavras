@@ -22,6 +22,7 @@ import {
   comparableFiles,
   compareVersions,
   showsEditedBadge,
+  openNotebookSaveStatus,
   openNotebookSummary,
 } from '../../study/open-notebooks.js';
 import { CONFLICT_TEXTS, compareVersionButtonsHtml, conflictPanelHtml } from './conflict.js';
@@ -37,6 +38,18 @@ import { notebookCalendarHtml } from '../notebookCalendar.js';
 /** Selo do Caderno com a cópia do JSON quebrada, aguardando o JSON (Prompt 11). */
 export const BROKEN_COPY_BADGE = 'Cópia do JSON quebrada';
 export const FULL_OPENED_NOTICE = 'Você abriu um Caderno completo.';
+
+/**
+ * Selo "Editado": com a edição ainda não baixada, o aviso; depois do JSON (ou na edição antiga,
+ * que tem o próprio download), só "Editado nesta visita", sem contradizer o download (D3 da
+ * Estabilização 11).
+ */
+export const editedBadgeHtml = (pending) =>
+  pending
+    ? html`<span class="badge badge--notice" data-edited-badge>${EDIT_LESSON_TEXTS.seloEditado}</span>`
+    : html`<span class="badge badge--neutral" data-edited-badge
+        >${EDIT_LESSON_TEXTS.seloEditadoVisita}</span
+      >`;
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
 export const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
@@ -230,13 +243,7 @@ function notebookHtml(openEntry, index, today) {
               >`
             : ''
         }
-        ${
-          showsEditedBadge(openEntry)
-            ? html`<span class="badge badge--notice" data-edited-badge
-                >${EDIT_LESSON_TEXTS.seloEditado}</span
-              >`
-            : ''
-        }
+        ${showsEditedBadge(openEntry) ? editedBadgeHtml(Boolean(openEntry.pendingDownload)) : ''}
         ${
           openEntry.reviewed && openEntry.pendingDownload
             ? html`<span class="badge badge--notice" data-reviewed-badge
@@ -305,6 +312,7 @@ function notebookHtml(openEntry, index, today) {
       ${notebookDownloadHtml(index, {
         avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
         openEntry: Boolean(openEntry.pendingDownload),
+        status: openNotebookSaveStatus(openEntry),
       })}
     </div>
   </li>`;

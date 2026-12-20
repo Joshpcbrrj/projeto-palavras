@@ -1,0 +1,53 @@
+/* Componente: linha de estado do salvamento (Estabilização 11).
+   Ícone e texto em cada estado; a cor só reforça.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+.save-status:empty {
+  display: none;
+}
+
+.save-status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.save-status__icon {
+  flex: none;
+  width: 1.2em;
+  font-weight: 800;
+  text-align: center;
+}
+
+.save-status__text small {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.save-status--clean {
+  background: var(--superficie-3);
+  color: var(--texto-2);
+}
+
+.save-status--pending,
+.save-status--in-visit {
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+  border-color: currentColor;
+}
+
+.save-status--preparing {
+  background: var(--info-suave);
+  color: var(--info-texto);
+}
+
+.save-status--generated {
+  background: var(--sucesso-suave);
+  color: var(--sucesso-texto);
+}

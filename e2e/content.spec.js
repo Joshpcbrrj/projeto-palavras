@@ -55,7 +55,12 @@ test('Diário pelo cartão: a data de hoje, a prévia, o Caderno novo e o JSON b
 
   const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
   await expect(card).toContainText('1 conteúdo');
+  // Incorporado na visita, ainda sem arquivo (Estabilização 11).
+  const status = card.locator('[data-notebook-download] [role="status"]');
+  await expect(status).toContainText('As mudanças estão só neste Caderno aberto.');
+  await checkAccessibility(page, 'Cadernos abertos (mudanças só na visita)');
   const saved = await saveNotebook(page, card);
+  await expect(status).toContainText(`Caderno gerado: ${saved.nome}.`);
   const notebook = JSON.parse(saved.bytes.toString());
   expect(notebook.tipo).toBe('diario');
   expect(notebook.sessoes[0]).toMatchObject({
@@ -152,12 +157,21 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   await open(page);
   await page.locator('[data-content-card="diario"]').click();
   const today = await browserToday(page);
+  // A linha de estado (Estabilização 11): sem alterações, depois pendente.
+  const status = page.locator('.content-bar__status [role="status"]');
+  await expect(status).toHaveText(/Sem alterações para salvar\./);
   await page.getByLabel('Título').fill('Dia de praia');
   await page.getByLabel('Texto', { exact: true }).fill('Fui à praia.');
+  await expect(status).toContainText('Alterações ainda não guardadas.');
+  await expect(status).toHaveAttribute('data-save-state', 'pending');
 
   await page.getByRole('button', { name: 'Salvar avulso' }).click();
   await checkAccessibility(page, 'Editor geral (Salvar avulso)');
   const json = await download(page, () => page.getByRole('button', { name: 'JSON' }).click());
+  // Arquivo gerado, sem afirmar que o aparelho gravou.
+  await expect(status).toContainText(`Arquivo gerado: ${json.nome}.`);
+  await expect(status).toContainText('Confira se o download terminou.');
+  await checkAccessibility(page, 'Editor geral (arquivo gerado)');
   expect(json.nome).toMatch(/^conteudo_dia-de-praia_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}\.json$/);
   const pkg = JSON.parse(json.bytes.toString());
   expect(pkg).toMatchObject({

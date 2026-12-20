@@ -20,9 +20,11 @@ import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
 import { NOTEBOOK_FILE_TEXTS } from '../js/study/notebook-content.js';
 import { readNotebookMarker } from '../js/study/notebook-copy.js';
 import { CREATE_NOTEBOOK_TEXTS, showNewVersion } from '../js/ui/notebookActions.js';
+import { SAVE_STATUS_TEXTS } from '../js/study/save-status.js';
 import {
   DOWNLOAD_PANEL_TEXTS,
   ZIP_CHOICE,
+  downloadFromPanel,
   notebookDownloadHtml,
 } from '../js/ui/notebookDownload.js';
 import { toast } from '../js/ui/toast.js';
@@ -135,9 +137,10 @@ describe('hierarquia do painel', () => {
       const label = dialog.querySelector(`#${group.getAttribute('aria-labelledby')}`);
       expect(label.textContent.trim()).not.toBe('');
     }
-    expect(panel().querySelector('[data-download-status]').getAttribute('aria-live')).toBe(
-      'polite'
-    );
+    // A linha de estado (Estabilização 11) existe desde o desenho, para anunciar cada troca.
+    const line = panel().querySelector('[data-download-status] [data-save-status]');
+    expect(line.getAttribute('role')).toBe('status');
+    expect(line.textContent).toBe('');
   });
 
   test('ids dos grupos únicos por painel', () => {
@@ -203,16 +206,37 @@ describe('downloads', () => {
     });
   });
 
-  test('os botões ficam desativados durante a geração e o status some no fim', async () => {
+  test('os botões ficam desativados durante a geração; no fim, o arquivo gerado, sem afirmar gravação', async () => {
     const button = panel().querySelector('[data-download="json"]');
+    const line = () => panel().querySelector('[data-save-status]');
     button.click();
     expect(button.disabled).toBe(true);
-    expect(panel().querySelector('[data-download-status]').textContent).toBe(
-      DOWNLOAD_PANEL_TEXTS.gerando
-    );
+    expect(line().dataset.saveState).toBe('preparing');
+    expect(line().textContent).toContain(SAVE_STATUS_TEXTS.preparando);
     await vi.waitFor(() => expect(downloaded).toHaveLength(1));
     await vi.waitFor(() => expect(button.disabled).toBe(false));
-    expect(panel().querySelector('[data-download-status]').textContent).toBe('');
+    expect(line().dataset.saveState).toBe('generated');
+    expect(line().textContent).toContain(`Caderno gerado: ${BASE}.json.`);
+    expect(line().textContent).toContain(SAVE_STATUS_TEXTS.conferir);
+    expect(line().textContent).not.toMatch(/baixado|salvo/);
+  });
+
+  test('o PDF leve diz "Arquivo gerado"; a falha esvazia a linha', async () => {
+    const line = () => panel().querySelector('[data-save-status]');
+    await click('[data-download-read] [data-download="pdf"]');
+    await vi.waitFor(() => expect(line().dataset.saveState).toBe('generated'));
+    expect(line().textContent).toContain(`Arquivo gerado: ${BASE}.pdf.`);
+    const button = panel().querySelector('[data-download-read] [data-download="pdf"]');
+    const result = await downloadFromPanel(panel(), button, notebook, {
+      hoje: TODAY,
+      loadJsPdf: async () => {
+        throw new Error('sem jsPDF');
+      },
+    });
+    expect(result).toBeNull();
+    expect(toast.erro).toHaveBeenCalledWith('sem jsPDF');
+    expect(line().textContent).toBe('');
+    expect(line().dataset.saveState).toBe('');
   });
 });
 

@@ -1,6 +1,6 @@
 # Estabilização 11 — Indicadores de alterações pendentes
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 10 mesclada e conferida. Consultar [Decisões 87, 95](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (12.3).
 

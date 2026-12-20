@@ -115,6 +115,16 @@ O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **
 
 Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o JSON, de preferência em mais de um lugar.
 
+**O que já está guardado.** O editor de conteúdo, o card "Cadernos abertos" e o Gerenciar Caderno têm uma linha de estado, com ícone e texto:
+
+- **○ Sem alterações para salvar:** nada mudou desde que a página abriu ou desde o último arquivo.
+- **✎ Alterações ainda não guardadas:** existem só nesta página. No editor, salve avulso ou adicione a um Caderno; no Gerenciar, use "Salvar meu Caderno".
+- **⏳ Preparando o arquivo…:** você pode continuar escrevendo. O que mudar agora não entra neste arquivo, e o app avisa uma vez.
+- **✓ Arquivo gerado:** o navegador recebeu o arquivo. Confira na pasta de downloads se ele terminou de baixar: o app não sabe se o aparelho gravou.
+- **📓 As mudanças estão só neste Caderno aberto:** o conteúdo entrou no Caderno desta visita, mas ainda não está em nenhum arquivo. Use "Salvar meu Caderno". O PDF e o EPUB não guardam as mudanças: só o JSON (sozinho ou no ZIP) guarda.
+
+Nada disso fica no navegador: ao recarregar a página, o que não foi baixado se perde, e o app pergunta antes de sair.
+
 **Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados: o app avisa que a cópia do JSON foi quebrada e pede o JSON (ou outro Caderno íntegro). Com o JSON, você continua estudando normalmente, e o app repete o aviso nos três downloads seguintes, também dentro do novo Caderno.
 
 **Sem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o JSON a partir dos conteúdos"** lê os conteúdos do próprio PDF ou EPUB e monta um JSON novo. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.

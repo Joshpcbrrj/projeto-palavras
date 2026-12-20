@@ -23,10 +23,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
  */
 // A Estabilização 05 (3.46.5) empilha as ações do diálogo de voz e permite nomes longos. A
 // Estabilização 09 (3.47.0) acrescenta o painel do conflito e o diálogo de comparação das
-// cópias do mesmo Caderno (conflicts.css).
+// cópias do mesmo Caderno (conflicts.css). A Estabilização 11 (3.49.0) acrescenta a linha de
+// estado do salvamento (components/save-status.css): 8 regras.
 const REFERENCE = Object.freeze({
-  sha256: '67644c66cbe4fd4d4fc22abd29b6d6354408cff718ec622957cc51708800dd9b',
-  rules: 671,
+  sha256: '6e69ab2910011cd08412375fc7859b9fbf89ccea0f1d56e7e87e5d885e4d7e19',
+  rules: 679,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

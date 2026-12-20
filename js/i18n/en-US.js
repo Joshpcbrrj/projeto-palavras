@@ -936,8 +936,6 @@ export default {
   'Baixar PDF': 'Download PDF',
   'Baixar EPUB': 'Download EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Choose at least one notebook format.',
-  'Gerando arquivos…': 'Generating files…',
-  'Arquivo baixado: {nome}': 'File downloaded: {nome}',
   'Não foi possível baixar os arquivos do Caderno.': 'Could not download the notebook files.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1204,10 +1202,6 @@ export default {
   'Dias entre as revisões': 'Days between reviews',
   'Alterações ({n})': 'Changes ({n})',
   'Nenhuma alteração ainda.': 'No changes yet.',
-  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
-    'Not downloaded yet: use "Save my notebook" to keep the new version.',
-  'As alterações estão no último Caderno baixado.':
-    'The changes are in the last notebook downloaded.',
   '↶ Desfazer a última alteração': '↶ Undo the last change',
   'Alteração desfeita.': 'Change undone.',
   'Sair sem baixar o Caderno alterado?': 'Leave without downloading the changed notebook?',
@@ -1503,7 +1497,6 @@ export default {
   'Formato do arquivo': 'File format',
   'As novas alterações não entram neste download. Salve novamente para incluí-las.':
     'New changes won’t be included in this download. Save again to include them.',
-  'Conteúdo salvo: {x}': 'Entry saved: {x}',
   'Estudar agora': 'Study now',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
     'This is a Languages entry: to change the words, sentences or text, use Study now.',
@@ -1630,4 +1623,28 @@ export default {
     'There are two different copies of this notebook in version {n}. Compare the copies in “Open notebooks”, on the Review screen, and send the combined notebook.',
   'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
     'The chosen language could not be loaded. The interface stays in the previous language. Try again.',
+
+  // Estados do salvamento (Estabilização 11).
+  'Sem alterações para salvar.': 'No changes to save.',
+  'Alterações ainda não guardadas.': 'Changes not kept yet.',
+  'Existem só nesta página: salve avulso ou adicione a um Caderno.':
+    'They exist only on this page: save standalone or add to a notebook.',
+  'Existem só nesta página: use "Salvar no Caderno".':
+    'They exist only on this page: use "Save to notebook".',
+  'Use "Salvar meu Caderno" para guardar a versão nova.':
+    'Use "Save my notebook" to keep the new version.',
+  'Preparando o arquivo…': 'Preparing the file…',
+  'Arquivo gerado: {nome}.': 'File generated: {nome}.',
+  'Caderno gerado: {nome}.': 'Notebook generated: {nome}.',
+  'Confira se o download terminou.': 'Check that the download finished.',
+  'Arquivo gerado: {nome}. Confira se o download terminou.':
+    'File generated: {nome}. Check that the download finished.',
+  'As mudanças estão só neste Caderno aberto.': 'The changes are only in this open notebook.',
+  'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
+    'Use "Save my notebook" to keep the new version in a file.',
+  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
+    'The changes are only kept in the JSON: use "Save my notebook".',
+  'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
+    'New changes won’t be included in this download. Download the notebook again to include them.',
+  'Editado nesta visita': 'Edited during this visit',
 };

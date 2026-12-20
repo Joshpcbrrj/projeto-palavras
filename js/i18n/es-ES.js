@@ -944,8 +944,6 @@ export default {
   'Baixar PDF': 'Descargar PDF',
   'Baixar EPUB': 'Descargar EPUB',
   'Escolha pelo menos um formato do Caderno.': 'Elige al menos un formato del cuaderno.',
-  'Gerando arquivos…': 'Generando archivos…',
-  'Arquivo baixado: {nome}': 'Archivo descargado: {nome}',
   'Não foi possível baixar os arquivos do Caderno.':
     'No se pudieron descargar los archivos del cuaderno.',
 
@@ -1214,10 +1212,6 @@ export default {
   'Dias entre as revisões': 'Días entre repasos',
   'Alterações ({n})': 'Cambios ({n})',
   'Nenhuma alteração ainda.': 'Ningún cambio todavía.',
-  'Ainda não baixadas: use "Salvar meu Caderno" para guardar a versão nova.':
-    'Aún sin descargar: usa "Guardar mi cuaderno" para guardar la versión nueva.',
-  'As alterações estão no último Caderno baixado.':
-    'Los cambios están en el último cuaderno descargado.',
   '↶ Desfazer a última alteração': '↶ Deshacer el último cambio',
   'Alteração desfeita.': 'Cambio deshecho.',
   'Sair sem baixar o Caderno alterado?': '¿Salir sin descargar el cuaderno modificado?',
@@ -1515,7 +1509,6 @@ export default {
   'Formato do arquivo': 'Formato del archivo',
   'As novas alterações não entram neste download. Salve novamente para incluí-las.':
     'Los cambios nuevos no se incluirán en esta descarga. Vuelve a guardar para incluirlos.',
-  'Conteúdo salvo: {x}': 'Contenido guardado: {x}',
   'Estudar agora': 'Estudiar ahora',
   'Este conteúdo é de Idiomas: para mudar as palavras, as frases ou o texto, use Estudar agora.':
     'Este contenido es de Idiomas: para cambiar las palabras, las frases o el texto, usa Estudiar ahora.',
@@ -1645,4 +1638,28 @@ export default {
     'Hay dos copias diferentes de este cuaderno en la versión {n}. Compara las copias en «Cuadernos abiertos», en la pantalla Repasar, y envía el cuaderno combinado.',
   'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
     'No se pudo cargar el idioma elegido. La interfaz sigue en el idioma anterior. Inténtalo de nuevo.',
+
+  // Estados do salvamento (Estabilização 11).
+  'Sem alterações para salvar.': 'No hay cambios que guardar.',
+  'Alterações ainda não guardadas.': 'Cambios aún sin guardar.',
+  'Existem só nesta página: salve avulso ou adicione a um Caderno.':
+    'Solo existen en esta página: guárdalo suelto o añádelo a un cuaderno.',
+  'Existem só nesta página: use "Salvar no Caderno".':
+    'Solo existen en esta página: usa "Guardar en el cuaderno".',
+  'Use "Salvar meu Caderno" para guardar a versão nova.':
+    'Usa "Guardar mi cuaderno" para guardar la versión nueva.',
+  'Preparando o arquivo…': 'Preparando el archivo…',
+  'Arquivo gerado: {nome}.': 'Archivo generado: {nome}.',
+  'Caderno gerado: {nome}.': 'Cuaderno generado: {nome}.',
+  'Confira se o download terminou.': 'Comprueba que la descarga haya terminado.',
+  'Arquivo gerado: {nome}. Confira se o download terminou.':
+    'Archivo generado: {nome}. Comprueba que la descarga haya terminado.',
+  'As mudanças estão só neste Caderno aberto.': 'Los cambios solo están en este cuaderno abierto.',
+  'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
+    'Usa "Guardar mi cuaderno" para guardar la versión nueva en un archivo.',
+  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
+    'Los cambios solo quedan guardados en el JSON: usa "Guardar mi cuaderno".',
+  'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
+    'Los cambios nuevos no se incluirán en esta descarga. Vuelve a descargar el cuaderno para incluirlos.',
+  'Editado nesta visita': 'Editado en esta visita',
 };

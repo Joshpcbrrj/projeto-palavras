@@ -22,6 +22,7 @@ import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
 import { notebookBaseName } from './notebook-content.js';
 import { appendWrittenLesson } from './written-lesson.js';
+import { SAVE_CONTEXTS, SAVE_STATES, saveStatus } from './save-status.js';
 import { editNotebookInfo, turnMixed } from './notebook-type-change.js';
 import {
   todayReviewsMessage,
@@ -388,11 +389,32 @@ export function downloadVersion(
 
 /**
  * A versão revisada foi baixada (JSON ou ZIP): sem o selo e sem o aviso ao sair. O Caderno
- * criado no app deixa de ser novo: a próxima mudança gera a versão 2 (E11).
+ * criado no app deixa de ser novo: a próxima mudança gera a versão 2 (E11). `fileName`, o
+ * arquivo gerado, fica só na visita, para a linha de estado (Estabilização 11).
  */
-export function markDownloaded(openEntry) {
+export function markDownloaded(openEntry, fileName) {
   const { created: _created, ...entry } = openEntry;
-  return { ...entry, pendingDownload: false };
+  return {
+    ...entry,
+    pendingDownload: false,
+    ...(fileName ? { generatedFile: fileName } : {}),
+  };
+}
+
+/**
+ * A linha de estado do Caderno aberto (Estabilização 11): com mudanças só na visita, o
+ * caminho para guardá-las; depois do JSON, o arquivo gerado; sem nada disso, vazia.
+ * @returns {object|null} de `saveStatus`
+ */
+export function openNotebookSaveStatus(openEntry) {
+  if (openEntry.pendingDownload) return saveStatus(SAVE_STATES.IN_VISIT);
+  if (openEntry.generatedFile) {
+    return saveStatus(SAVE_STATES.GENERATED, {
+      nome: openEntry.generatedFile,
+      context: SAVE_CONTEXTS.NOTEBOOK,
+    });
+  }
+  return null;
 }
 
 /**

@@ -26,13 +26,16 @@ import {
   applyChange,
   chosenReviewMode,
   describeChange,
+  hasPendingChanges,
   levelChangeKey,
   lessonItems,
   notebookEditChange,
   undoChange,
 } from '../../study/manage-session.js';
+import { SAVE_STATES, SAVE_STATUS_TEXTS, saveStatus } from '../../study/save-status.js';
 import { confirmDialog } from '../../ui/dialog.js';
 import { openEditNotebook } from '../../ui/editNotebook.js';
+import { showSaveStatus } from '../../ui/saveStatus.js';
 import { toast } from '../../ui/toast.js';
 import { fill, uiLanguage } from './texts.js';
 
@@ -261,7 +264,11 @@ export async function download(screen, panel, button) {
     screen.momentFor = notebook;
   }
   const { session, visit, moment, shared, deps } = screen;
-  const isCurrent = () => screen.visit === visit && screen.session === session;
+  // A tela continua (recebe os avisos do arquivo) e, além disso, sem alteração nova (quita a
+  // pendência). Uma alteração durante a geração não entra no arquivo (Estabilização 11).
+  const alive = () => screen.visit === visit;
+  const isCurrent = () => alive() && screen.session === session;
+  let sent = null;
   let saved;
   try {
     saved = await downloadManagedNotebook(
@@ -275,8 +282,8 @@ export async function download(screen, panel, button) {
       {
         prepare: deps.prepareDownload,
         isCurrent,
-        send: (version, nomeBase) =>
-          deps.downloadFromPanel(
+        send: async (version, nomeBase) => {
+          sent = await deps.downloadFromPanel(
             panel,
             button,
             version,
@@ -286,15 +293,28 @@ export async function download(screen, panel, button) {
               nomeBase,
               ...deps.downloadOptions,
             },
-            isCurrent
-          ),
+            alive
+          );
+          return sent;
+        },
       }
     );
   } catch (error) {
     if (isCurrent()) toast.erro(notebookErrorMessage(error, uiLanguage()));
     return;
   }
-  if (!saved || !isCurrent()) return;
+  if (!alive()) return;
+  if (sent && screen.session !== session) toast.info(SAVE_STATUS_TEXTS.editsDuringDownload);
+  if (!saved) {
+    // O PDF e o EPUB não guardam as alterações: a linha do painel diz isso.
+    if (sent && hasPendingChanges(screen.session)) {
+      showSaveStatus(
+        panel.querySelector('[data-save-status]'),
+        saveStatus(SAVE_STATES.IN_VISIT, { nome: sent.nome })
+      );
+    }
+    return;
+  }
   shared?.onSaved(saved.version);
   screen.session = saved.session;
   render($('#manageChanges', screen.root), screen.changesHtml());

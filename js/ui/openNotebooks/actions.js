@@ -34,13 +34,16 @@ import {
   undoOpenMixed,
   applyOpenEdit,
   markDownloaded,
+  openNotebookSaveStatus,
   rebuiltJsonName,
   registerOpenNotebook,
   downloadVersion,
 } from '../../study/open-notebooks.js';
 import { applyOpenNotes } from '../../study/notebook-notes.js';
 import { manageHref } from '../../study/home-actions.js';
-import { downloadFromPanel } from '../notebookDownload.js';
+import { SAVE_STATES, SAVE_STATUS_TEXTS, saveStatus } from '../../study/save-status.js';
+import { downloadFromPanel, keepsNotebook } from '../notebookDownload.js';
+import { showSaveStatus } from '../saveStatus.js';
 import { openEditLesson } from '../notebookEdit.js';
 import { openNotesPanel } from '../notebookNotes.js';
 import { openEditNotebook } from '../editNotebook.js';
@@ -49,7 +52,7 @@ import { openNewLesson } from '../writtenLesson.js';
 import { chooseNewLessonType } from '../newLessonType.js';
 import { confirmDialog } from '../dialog.js';
 import { toast } from '../toast.js';
-import { currentLanguage } from './card.js';
+import { currentLanguage, editedBadgeHtml } from './card.js';
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
 
@@ -95,7 +98,7 @@ export async function downloadSeparately(visit, button, openEntry) {
     const { caderno: notebook, options } = versionToDownload(visit, openEntry);
     const result = await downloadNotebookZip(notebook, choice, options);
     result.notices.forEach((notice) => toast.aviso(notice));
-    toast.sucesso(`Arquivo baixado: ${result.nome}`);
+    toast.sucesso(SAVE_STATUS_TEXTS.avisoGerado.replace('{nome}', () => result.nome));
     result.missing.forEach(({ arquivo: file }) => toast.erro(zipMissingNotice(file)));
   } catch (error) {
     console.error(error);
@@ -307,7 +310,10 @@ export async function editOpenLesson(visit, index, lessonId, onChange, { go = na
 
 /**
  * Baixa um arquivo pelo painel de download de um Caderno do card. O JSON (sozinho ou no ZIP)
- * guarda a revisão: sai o selo e o aviso ao sair da tela.
+ * guarda a revisão: sai o selo e o aviso ao sair da tela. A linha de estado (Estabilização 11)
+ * diz o que ficou: o Caderno gerado, ou as mudanças ainda só na visita depois do PDF e do EPUB.
+ * Uma mudança durante a geração não entra no arquivo: o aviso único da Estabilização 01 diz
+ * isso, e a pendência continua.
  * @param {HTMLElement} downloadPanel o painel (`data-notebook-download`)
  * @param {HTMLButtonElement} button o botão do arquivo
  */
@@ -315,20 +321,46 @@ export function downloadFromCard(visit, downloadPanel, button) {
   const index = Number(downloadPanel.dataset.notebookDownload);
   const openEntry = visit.state.notebooks[index];
   const { caderno: notebook, options } = versionToDownload(visit, openEntry);
-  const file = button.dataset.download;
   downloadFromPanel(downloadPanel, button, notebook, options).then((result) => {
+    const current = visit.state.notebooks.find((c) => c.id === openEntry.id);
+    if (current !== openEntry) {
+      if (result && current) toast.info(SAVE_STATUS_TEXTS.editsDuringDownload);
+      return;
+    }
+    const line = downloadPanel.querySelector('[data-save-status]');
+    if (!result) {
+      showSaveStatus(line, openNotebookSaveStatus(openEntry));
+      return;
+    }
+    if (!keepsNotebook(button)) {
+      // O PDF e o EPUB não guardam as mudanças: elas continuam só na visita.
+      if (openEntry.pendingDownload) {
+        showSaveStatus(line, saveStatus(SAVE_STATES.IN_VISIT, { nome: result.nome }));
+      }
+      return;
+    }
     // O JSON (sozinho ou no ZIP) guarda a revisão: sai o selo e o aviso ao sair da tela.
-    if (!visit.state.notebooks.includes(openEntry)) return;
-    if (!result || !openEntry.pendingDownload || !['json', 'zip'].includes(file)) return;
     visit.state = {
       ...visit.state,
-      notebooks: visit.state.notebooks.map((c) => (c.id === openEntry.id ? markDownloaded(c) : c)),
+      notebooks: visit.state.notebooks.map((c) =>
+        c === openEntry ? markDownloaded(c, result.nome) : c
+      ),
     };
     const entry = downloadPanel.closest('.material');
     entry?.querySelector('[data-reviewed-badge]')?.remove();
     entry?.querySelector('[data-combined-badge]')?.remove();
-    // Renomeado ou com as notas mudadas (sem lição editada): o selo sai com o download.
-    if (!openEntry.edited) entry?.querySelector('[data-edited-badge]')?.remove();
+    // A lição editada continua marcada, sem o "ainda não baixado"; renomeado ou com as notas
+    // mudadas (sem lição editada), o selo sai com o download.
+    const edited = entry?.querySelector('[data-edited-badge]');
+    if (openEntry.edited) edited?.replaceWith(htmlElement(editedBadgeHtml(false)));
+    else edited?.remove();
     entry?.querySelector('[data-created-notice]')?.remove();
   });
+}
+
+/** Um elemento a partir de um template `html`. */
+function htmlElement(content) {
+  const template = document.createElement('template');
+  template.innerHTML = String(content);
+  return template.content.firstElementChild;
 }

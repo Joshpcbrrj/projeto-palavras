@@ -57,6 +57,7 @@ export const EDIT_LESSON_TEXTS = Object.freeze({
     'Os {n} itens marcados serão apagados deste conteúdo na versão nova. O arquivo que você já tem continua com eles.',
   edited: 'Conteúdo editado.',
   seloEditado: 'Editado no app, ainda não baixado',
+  seloEditadoVisita: 'Editado nesta visita',
 });
 
 /** Campo editável → lista do pacote, na ordem dos itens. */
