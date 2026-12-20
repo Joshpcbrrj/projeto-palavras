@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Estabilização 12a: a linha de base das leituras exigidas dos agentes, com o commit de referência, dez cenários fixados e a medida em bytes e palavras. Também o inventário das 125 obrigações das instruções, dos contratos, das decisões e dos prompts, com gatilho, destino proposto e evidência, conferido nos dois sentidos. As sessões reais com o Claude e o Codex ficaram pendentes.
+
 ## [3.49.0] - 2026-12-20
 
 ### Adicionado
