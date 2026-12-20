@@ -19,10 +19,12 @@ import { NOTEBOOK_FILE_TEXTS } from '../../study/notebook-content.js';
 import { lessonReviewSummary } from '../../study/lesson-review.js';
 import { LESSON_REVIEW_TEXTS, lessonQueue } from '../../study/lesson-review-flow.js';
 import {
+  comparableFiles,
   compareVersions,
   showsEditedBadge,
   openNotebookSummary,
 } from '../../study/open-notebooks.js';
+import { CONFLICT_TEXTS, compareVersionButtonsHtml, conflictPanelHtml } from './conflict.js';
 import { CREATE_NOTEBOOK_TEXTS, lessonListHtml } from '../notebookActions.js';
 import { notebookDownloadHtml } from '../notebookDownload.js';
 import { EDIT_LESSON_TEXTS } from '../notebookEdit.js';
@@ -84,7 +86,8 @@ function notebookNoticesHtml(openEntry, index) {
               ? html`<br />${`O JSON da versão ${versions.mostRecent.versaoConteudo} não está aberto: abra-o para revisar a versão mais recente.`}`
               : ''
           }
-        </p>`
+        </p>
+        ${compareVersionButtonsHtml(comparableFiles(openEntry), index)}`
       : ''
   }${
     full
@@ -175,8 +178,27 @@ function reviewActionsHtml(openEntry, index, today) {
   }`;
 }
 
+/**
+ * Caderno com duas cópias diferentes da mesma versão (Estabilização 09): o título, os arquivos
+ * e o painel do conflito, sem as outras ações até a escolha.
+ */
+function conflictNotebookHtml(openEntry, index) {
+  return html`<li class="material material--notebook" data-conflict-notebook="${index}">
+    <div class="material__icon" aria-hidden="true">📓</div>
+    <div class="material__info">
+      <p class="material__title">${openEntry.caderno.titulo}</p>
+      <p class="material__meta">
+        <span>Versão ${openEntry.conflict.a.versaoConteudo}</span> ·
+        <span>${BASE_LANGUAGES[openEntry.caderno.idioma].nome}</span>
+      </p>
+      ${conflictPanelHtml(openEntry, index)}
+    </div>
+  </li>`;
+}
+
 /** Um Caderno aberto com os dados: informações, painel de estudo, lições, avisos e download. */
 function notebookHtml(openEntry, index, today) {
+  if (openEntry.conflict) return conflictNotebookHtml(openEntry, index);
   const { caderno: notebook, fileName } = openEntry;
   const summary = openNotebookSummary(notebook, { hoje: today });
   const days = (label, n) => (n === 1 ? `${label}: 1 dia` : `${label}: ${n} dias`);
@@ -220,6 +242,11 @@ function notebookHtml(openEntry, index, today) {
             ? html`<span class="badge badge--notice" data-reviewed-badge
                 >${LESSON_REVIEW_TEXTS.selo}</span
               >`
+            : ''
+        }
+        ${
+          openEntry.combined && openEntry.pendingDownload
+            ? html`<span class="badge badge--notice" data-combined-badge>${CONFLICT_TEXTS.selo}</span>`
             : ''
         }
       </p>

@@ -30,6 +30,7 @@ import { addContentToOpen } from '../study/content-editor.js';
 import { goToLesson } from './notebookActions.js';
 import { toast } from './toast.js';
 import { FULL_OPENED_NOTICE, cardHtml, updateCardLanguage } from './openNotebooks/card.js';
+import { CONFLICT_TEXTS, compareOpenCopies, keepOpenCopy } from './openNotebooks/conflict.js';
 import {
   downloadFromCard,
   downloadSeparately,
@@ -108,6 +109,7 @@ export function startLessonReview(index, lessonId) {
 export function recordOpenLessonReview(notebookId, lessonId, review) {
   const index = state.notebooks.findIndex((c) => c.id === notebookId);
   if (index < 0) throw new Error('O Caderno desta revisão não está mais aberto.');
+  if (state.notebooks[index].conflict) throw new Error(CONFLICT_TEXTS.bloqueado);
   const updated = applyOpenReview(state.notebooks[index], lessonId, review);
   state = {
     ...state,
@@ -140,6 +142,7 @@ export function registerNotebookFile(material, file) {
  * vindo junto), o Caderno leve sem o JSON e o Caderno completo (baixar separados).
  */
 export function notifyOpenNotebooks({ openedFull, openedBroken }) {
+  if (state.notebooks.some((c) => c.conflict)) toast.aviso(CONFLICT_TEXTS.aviso);
   if (openedBroken) toast.aviso(NOTEBOOK_MESSAGES.brokenCopy);
   if (state.lightOnes.some((l) => l.arquivo === NOTEBOOK_FILES.LIGHT)) {
     toast.aviso(NOTEBOOK_MESSAGES.dependsOnJson);
@@ -173,6 +176,10 @@ export function notebooksCardHtml() {
  * @returns {Promise<boolean>} o Caderno mudou
  */
 export function runNotebookAction(action, index, { lessonId, onChange = () => {} } = {}) {
+  if (state.notebooks[index].conflict) {
+    toast.aviso(CONFLICT_TEXTS.bloqueado);
+    return Promise.resolve(false);
+  }
   if (action === NOTEBOOK_ACTIONS.EDIT) return editOpenNotebook(visit, index, onChange);
   return editOpenLesson(visit, index, lessonId, onChange);
 }
@@ -186,6 +193,7 @@ export function runNotebookAction(action, index, { lessonId, onChange = () => {}
  * @throws {import('../study/notebook.js').NotebookError} tipo recusado, limite, idioma
  */
 export function addContentToNotebook(index, lesson, options = {}) {
+  if (state.notebooks[index].conflict) throw new Error(CONFLICT_TEXTS.bloqueado);
   const updated = addContentToOpen(state.notebooks[index], lesson, options);
   state = { ...state, notebooks: state.notebooks.map((c, i) => (i === index ? updated : c)) };
   return updated;
@@ -201,7 +209,7 @@ export function addContentToNotebook(index, lesson, options = {}) {
  */
 export function saveOpenContentEdit(notebookId, notebook) {
   const entry = state.notebooks.find((c) => c.id === notebookId);
-  if (!entry) return false;
+  if (!entry || entry.conflict) return false;
   state = {
     ...state,
     notebooks: state.notebooks.map((c) =>
@@ -267,6 +275,19 @@ export function notebookClick(button, onChange) {
   }
   if (button.dataset.recoverNotebook !== undefined) {
     rebuildJson(visit, button, state.lightOnes[Number(button.dataset.recoverNotebook)], onChange);
+    return true;
+  }
+  if (button.dataset.conflictCompare !== undefined) {
+    compareOpenCopies(visit, Number(button.dataset.conflictCompare), undefined, onChange);
+    return true;
+  }
+  if (button.dataset.compareVersion !== undefined) {
+    const index = Number(button.dataset.notebook);
+    compareOpenCopies(visit, index, button.dataset.compareVersion, onChange);
+    return true;
+  }
+  if (button.dataset.conflictKeep !== undefined) {
+    keepOpenCopy(visit, Number(button.dataset.notebook), button.dataset.conflictKeep, onChange);
     return true;
   }
   if (button.dataset.downloadSeparate !== undefined) {

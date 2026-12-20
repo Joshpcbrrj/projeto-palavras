@@ -326,6 +326,7 @@ export function downloadFromCard(visit, downloadPanel, button) {
     };
     const entry = downloadPanel.closest('.material');
     entry?.querySelector('[data-reviewed-badge]')?.remove();
+    entry?.querySelector('[data-combined-badge]')?.remove();
     // Renomeado ou com as notas mudadas (sem lição editada): o selo sai com o download.
     if (!openEntry.edited) entry?.querySelector('[data-edited-badge]')?.remove();
     entry?.querySelector('[data-created-notice]')?.remove();

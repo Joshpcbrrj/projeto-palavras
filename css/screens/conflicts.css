@@ -1,0 +1,197 @@
+/* Cópias do mesmo Caderno (Estabilização 09): o painel do conflito e o diálogo de comparação.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos".
+   A e B se distinguem pela letra e pelo contorno (cheio e tracejado), sem depender de cor. */
+
+.conflict-panel > p {
+  margin: 0 0 0.5rem;
+}
+.conflict-copies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.conflict-copy {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+}
+.conflict-copy--b {
+  border-style: dashed;
+}
+.conflict-copy__name {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+.conflict-letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--texto);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-weight: 800;
+}
+.conflict-letter--b {
+  border-style: dashed;
+}
+
+/* Diálogo "Comparar as cópias" */
+.conflict-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.conflict-header li {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+.conflict-phases {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.conflict-phases li {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pilula);
+  color: var(--texto-2);
+}
+.conflict-phases li[aria-current='step'] {
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+  color: var(--primaria-texto);
+  font-weight: 700;
+}
+.conflict-dialog__body {
+  max-height: min(60vh, 40rem);
+  overflow-y: auto;
+}
+.conflict-dialog__body:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
+.conflict-group {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.9rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+.conflict-group > legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+.conflict-field {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--borda);
+}
+.conflict-field > legend {
+  float: left;
+  padding: 0.35rem 0 0;
+  color: var(--texto-2);
+  font-weight: 600;
+}
+.conflict-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem;
+}
+.conflict-option {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+.conflict-option:has(input:checked) {
+  border: 2px solid var(--primaria);
+  background: var(--primaria-suave);
+}
+.conflict-option:has(input:disabled) {
+  cursor: default;
+}
+.conflict-option:has(input:disabled:not(:checked)) {
+  opacity: 0.6;
+}
+.conflict-option:has(input:focus-visible) {
+  box-shadow: var(--sombra-foco);
+}
+.conflict-option input {
+  margin-top: 0.2rem;
+}
+.conflict-option__text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.4rem;
+  align-items: center;
+  min-width: 0;
+}
+.conflict-option__text small {
+  flex-basis: 100%;
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.conflict-option .conflict-letter {
+  min-width: 1.3rem;
+  height: 1.3rem;
+  font-size: 0.8rem;
+}
+.conflict-field__help {
+  grid-column: 2;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--raio);
+  background: var(--info-suave);
+  color: var(--info-texto);
+  font-size: 0.875rem;
+}
+.conflict-both,
+.conflict-only {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  padding: 0.3rem 0;
+}
+.conflict-both input,
+.conflict-only input {
+  flex: none;
+  margin-top: 0.25rem;
+}
+.conflict-summary li {
+  margin-bottom: 0.3rem;
+}
+@media (max-width: 560px) {
+  .conflict-field {
+    grid-template-columns: 1fr;
+  }
+  .conflict-field__help {
+    grid-column: 1;
+  }
+}

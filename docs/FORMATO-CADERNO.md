@@ -252,7 +252,33 @@ Avisos, só quando há Caderno em uso (materiais avulsos não mostram nenhum):
 - no painel, só em "Mais opções", junto do Caderno completo: "Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.";
 - dentro do arquivo completo, na seção "Arquivos do Caderno" do painel de estudo (ver "Arquivos visíveis");
 - ao abrir um Caderno completo: o mesmo aviso e a oferta de baixar o JSON e o Caderno leve (ZIP, no formato do arquivo aberto);
-- arquivos do mesmo `id` com `versaoConteudo` diferentes: qual é o mais recente e, se ele for leve, que o JSON dessa versão não está aberto. O cartão mostra a versão mais recente que tem os dados.
+- arquivos do mesmo `id` com `versaoConteudo` diferentes: qual é o mais recente e, se ele for leve, que o JSON dessa versão não está aberto. O cartão mostra a versão mais recente que tem os dados e, desde a 3.47.0, um botão "Comparar com" para cada outro arquivo com os dados (ver "Cópias do mesmo Caderno");
+- arquivos do mesmo `id` e da mesma `versaoConteudo` com dados diferentes (desde a 3.47.0): o cartão fica bloqueado até a escolha (ver "Cópias do mesmo Caderno").
+
+## Cópias do mesmo Caderno (Estabilização 09, 3.47.0)
+
+Duas cópias do mesmo Caderno (mesmo `id`) podem divergir quando a pessoa estuda em dois lugares. O app compara e ajuda a escolher; nada é misturado em silêncio, nada vai para o navegador e o resultado fica em memória até o download. O formato do Caderno não muda.
+
+**Quando aparece.** Na tela Revisar, os arquivos abertos são guardados por nome, um a um (`registerOpenNotebook`, em [`js/study/open-notebooks.js`](../js/study/open-notebooks.js)):
+
+- **Mesma versão, dados diferentes:** a comparação é oferecida na hora. O cartão mostra as cópias A (a primeira aberta) e B, identificadas pela letra e pelo nome do arquivo (não pela cor), e fica bloqueado: revisar, editar, acrescentar e baixar ficam suspensos até a escolha. As saídas são "Comparar e escolher", "Continuar só com A" e "Continuar só com B" (com confirmação quando a cópia descartada tem mudanças pendentes). O Gerenciar, o Incrementar e o "Adicionar ao caderno" recusam o Caderno em conflito com a mesma orientação. Comparar dados iguais não abre conflito (`sameNotebookData`, que ignora a ordem das chaves).
+- **Versões diferentes:** sem bloqueio. O aviso de versões continua e ganha "Comparar com" para cada outro arquivo com dados, para a pessoa juntar o que quiser das duas.
+
+**Comparação** (`compareNotebooks`, em [`js/study/notebook-conflicts.js`](../js/study/notebook-conflicts.js)). Os conteúdos são pareados pelo `id`. A comparação mostra, lado a lado: os campos do Caderno (título, criador, tipo, idioma, capa, modo de revisão e notas ativas); por conteúdo, o título, o texto (itens ou texto), os metadados, as etiquetas, os campos personalizados, as traduções, a revisão e os outros campos (onde entram a Nota e os campos opcionais futuros); as notas pessoais; e o que só existe numa das cópias. Duas cópias idênticas dizem isso e não pedem escolha.
+
+**Regras da escolha** (`mergeNotebooks`):
+
+- **Base:** a cópia de `versaoConteudo` maior; no empate, A. Cada diferença começa marcada com a base, e o que só existe numa cópia começa incluído.
+- **Revisão acompanha o texto:** quando os itens de um conteúdo diferem, a revisão e as traduções vêm da mesma cópia do texto, sem combinação parcial de progresso.
+- **Ambos:** a caixa "Manter as duas cópias deste conteúdo" mantém o de A e acrescenta o de B logo depois, com um `id` novo; nas notas, a opção "Manter as duas" faz o mesmo.
+- **Vínculos:** os links internos (`#licao:ID` e `#nota:ID`) das notas que vêm de B passam para os ids novos (`remapLinks`, em [`js/study/internal-links.js`](../js/study/internal-links.js)). O link que vai apontar para um conteúdo ou nota que ficou de fora aparece no resumo, antes de aplicar.
+- **Histórico:** os dias de estudo são a união das duas cópias; a `ultimaRevisao` é a mais recente; a `dataCriacao`, a mais antiga.
+- **Ordem:** a da base; o que só existe na outra cópia entra depois do item anterior que ficou.
+- **Versão:** o resultado é validado (`validateNotebook`) e sai, no primeiro download, com a maior versão + 1 (`newNotebookVersion`, chamada uma vez por download, a partir da cópia base com a versão maior).
+
+**Fluxo.** O diálogo tem duas fases: as escolhas e o resumo (quantos conteúdos de cada cópia, quantos mantidos em dobro, dias de estudo, a versão que vai sair e os links que vão quebrar). "Voltar" e "Cancelar" funcionam em cada fase sem mudar nada. "Aplicar" troca o Caderno do cartão pelo resultado (`applyCombinedCopies`), com o selo "Cópias combinadas, ainda não baixado" até o download. Os controles são botões de rádio e caixas com rótulo, navegáveis pelo teclado, e cada grupo diz o que está sendo escolhido.
+
+**Comparação por linhas (reservado).** Esta seção compara campo a campo. A comparação linha a linha do texto e das notas é o [complemento previsto](../prompts/estabilizacao/abertos/comparacao-por-linhas.md), depois do Prompt 10 principal; ele entra aqui, sem mudar as regras acima.
 
 ## Criar, converter e incrementar (P5)
 

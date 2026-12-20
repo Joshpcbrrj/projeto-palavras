@@ -202,11 +202,17 @@ async function createNotebook(dialog, content, today) {
 }
 
 /**
+ * Cadernos abertos que podem receber o conteúdo: os que não estão com duas cópias diferentes
+ * esperando a escolha da pessoa (Estabilização 09).
+ */
+const availableNotebooks = () => openNotebookEntries().filter((item) => !item.conflict);
+
+/**
  * Acrescenta o conteúdo ao Caderno aberto escolhido, na posição escolhida.
  * @returns {Promise<boolean>} acrescentado
  */
 async function addToOpen(dialog, content, id, today, refresh) {
-  const entry = openNotebookEntries().find((item) => item.id === id);
+  const entry = availableNotebooks().find((item) => item.id === id);
   if (!entry) {
     refresh();
     return false;
@@ -258,7 +264,7 @@ export function openAddContent(content, { hoje: today = () => new Date(), destin
       const choices = dialog.querySelector('[data-content-choices]');
       const status = dialog.querySelector('[data-add-status]');
       const confirm = dialog.querySelector('[data-confirm-add]');
-      let entries = [...openNotebookEntries()];
+      let entries = availableNotebooks();
       let chosen = destino ?? entries[0]?.id ?? NEW_NOTEBOOK;
       const draft = document.createElement('div');
       const drawTarget = (position = END_POSITION) => {
@@ -288,7 +294,7 @@ export function openAddContent(content, { hoje: today = () => new Date(), destin
         }
       };
       const draw = (position) => {
-        entries = [...openNotebookEntries()];
+        entries = availableNotebooks();
         render(choices, choicesHtml(entries, chosen));
         drawTarget(position);
       };
@@ -316,11 +322,11 @@ export function openAddContent(content, { hoje: today = () => new Date(), destin
         } finally {
           openButton.disabled = confirm.disabled = false;
         }
-        const added = openNotebookEntries().find((item) => !before.has(item.id));
+        const added = availableNotebooks().find((item) => !before.has(item.id));
         if (
           added &&
           chosen === initialChoice &&
-          (chosen === NEW_NOTEBOOK || openNotebookEntries().some((item) => item.id === chosen))
+          (chosen === NEW_NOTEBOOK || availableNotebooks().some((item) => item.id === chosen))
         ) {
           chosen = added.id;
           draw();

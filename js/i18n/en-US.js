@@ -1543,4 +1543,89 @@ export default {
   'Que tipo de conteúdo?': 'What type of entry?',
   'No editor': 'In the editor',
   'Sugerido para este Caderno': 'Suggested for this notebook',
+  // Estabilização 09: cópias do mesmo Caderno.
+  'Há duas cópias diferentes deste Caderno na versão {n}.':
+    'There are two different copies of this notebook in version {n}.',
+  'Escolha como continuar. Os arquivos no seu aparelho não mudam.':
+    'Choose how to continue. The files on your device do not change.',
+  'Cópia já aberta': 'Copy already open',
+  'Aberta depois': 'Opened later',
+  'Com mudanças ainda não baixadas': 'With changes not downloaded yet',
+  'Comparar e escolher': 'Compare and choose',
+  'Continuar só com A': 'Continue with A only',
+  'Continuar só com B': 'Continue with B only',
+  'Revisar, editar, adicionar conteúdo, notas e baixar voltam depois da escolha.':
+    'Review, edit, add entry, notes and download come back after you choose.',
+  'Há cópias diferentes do mesmo Caderno. Escolha como continuar no card "Cadernos abertos".':
+    'There are different copies of the same notebook. Choose how to continue in “Open notebooks”.',
+  'Este Caderno tem duas cópias diferentes. Escolha como continuar no card "Cadernos abertos".':
+    'This notebook has two different copies. Choose how to continue in “Open notebooks”.',
+  'Descartar as mudanças da cópia A?': 'Discard the changes in copy A?',
+  'A cópia A tem mudanças ainda não baixadas. Ao continuar só com B, essas mudanças saem desta página.':
+    'Copy A has changes not downloaded yet. If you continue with B only, these changes leave this page.',
+  'Pronto: o Caderno continua com a cópia escolhida.':
+    'Done: the notebook continues with the chosen copy.',
+  'Comparar com "{arquivo}"': 'Compare with "{arquivo}"',
+  'Comparar as cópias de "{titulo}"': 'Compare the copies of "{titulo}"',
+  '(base)': '(base)',
+  '1. Escolher': '1. Choose',
+  '2. Resumo': '2. Summary',
+  '1 diferença': '1 difference',
+  '{n} diferenças': '{n} differences',
+  'Manter as duas cópias deste conteúdo': 'Keep both copies of this entry',
+  'A cópia de B entra como um conteúdo novo, logo depois da de A.':
+    'The copy from B comes in as a new entry, right after the one from A.',
+  'Ficar com A': 'Keep A',
+  'Ficar com B': 'Keep B',
+  'Manter as duas': 'Keep both',
+  'A nota de B entra como uma nota nova, logo depois da de A.':
+    'The note from B comes in as a new note, right after the one from A.',
+  'Os itens de A e B são diferentes, então esta parte acompanha o texto escolhido.':
+    'The items in A and B are different, so this part follows the chosen text.',
+  'Acompanha o texto (A)': 'Follows the text (A)',
+  'Acompanha o texto (B)': 'Follows the text (B)',
+  'Só numa das cópias': 'Only in one of the copies',
+  'As duas cópias têm os mesmos conteúdos, notas e campos.':
+    'Both copies have the same entries, notes and fields.',
+  'Ver resumo': 'See summary',
+  'Aplicar no Caderno aberto': 'Apply to the open notebook',
+  'Resumo da combinação': 'Summary of the combination',
+  'Conteúdos no resultado: {n}': 'Entries in the result: {n}',
+  'Iguais nas duas cópias: {n}': 'Same in both copies: {n}',
+  'Com escolhas: {n}': 'With choices: {n}',
+  'Só de A, incluídos: {n}': 'Only in A, included: {n}',
+  'Só de B, incluídos: {n}': 'Only in B, included: {n}',
+  'Escolhas de A: {n}': 'Choices from A: {n}',
+  'Escolhas de B: {n}': 'Choices from B: {n}',
+  'Mantidos os dois: {n}': 'Both kept: {n}',
+  'Notas: {n}': 'Notes: {n}',
+  'Dias de estudo das duas cópias, juntados: {n}': 'Study days from both copies, joined: {n}',
+  'A versão nova sai como versão {n} quando você baixar.':
+    'The new version comes out as version {n} when you download it.',
+  'Este link vai aparecer como link quebrado, porque o destino ficou de fora:':
+    'This link will show up as a broken link, because its target was left out:',
+  'Não dá para aplicar esta combinação.': 'This combination cannot be applied.',
+  'Cópias combinadas. Baixe o Caderno para guardar o resultado.':
+    'Copies combined. Download the notebook to keep the result.',
+  'Cópias combinadas, ainda não baixado': 'Copies combined, not downloaded yet',
+  Criador: 'Creator',
+  'Seção "Notas" no PDF e no EPUB': '"Notes" section in the PDF and the EPUB',
+  'Tipo e datas': 'Type and dates',
+  Campos: 'Fields',
+  Revisão: 'Review',
+  'Outros campos': 'Other fields',
+  'Com capa': 'With cover',
+  'Sem capa': 'Without cover',
+  Ligada: 'On',
+  Desligada: 'Off',
+  '{n} itens': '{n} items',
+  '{n} linhas': '{n} lines',
+  'Sem etiquetas': 'No tags',
+  'Sem campos': 'No fields',
+  'Sem tradução': 'No translation',
+  'Etapa {n}': 'Step {n}',
+  'Itens marcados: {n}': 'Marked items: {n}',
+  'Como está nesta cópia': 'As it is in this copy',
+  'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
+    'There are two different copies of this notebook in version {n}. Compare the copies in “Open notebooks”, on the Review screen, and send the combined notebook.',
 };

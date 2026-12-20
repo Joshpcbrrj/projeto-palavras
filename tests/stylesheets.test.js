@@ -21,10 +21,12 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
  * reduziu os ícones de "Criar conteúdo" de 44 para 32 px (home.css, Decisão 84d) e acrescentou a
  * tradução de cada trecho e a escolha do tipo do "Novo conteúdo" (content.css).
  */
-// A Estabilização 05 (3.46.5) empilha as ações do diálogo de voz e permite nomes longos.
+// A Estabilização 05 (3.46.5) empilha as ações do diálogo de voz e permite nomes longos. A
+// Estabilização 09 (3.47.0) acrescenta o painel do conflito e o diálogo de comparação das
+// cópias do mesmo Caderno (conflicts.css).
 const REFERENCE = Object.freeze({
-  sha256: '426c8d94afe4970ce889fe1579e956d4530fad5f04489c5f01b9f06c0d1e8a85',
-  rules: 636,
+  sha256: '67644c66cbe4fd4d4fc22abd29b6d6354408cff718ec622957cc51708800dd9b',
+  rules: 671,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

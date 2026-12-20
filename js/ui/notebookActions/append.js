@@ -82,6 +82,12 @@ export function uploadStateHtml(upload, errors, { withoutFile } = {}) {
     return html`${errorList}
       <p class="notebook-notice" role="alert">${UPLOAD_MESSAGES.varios}</p>`;
   }
+  if (upload.state === UPLOAD_STATES.CONFLICT) {
+    return html`${errorList}
+      <p class="notebook-notice" role="alert" data-upload-conflict>
+        ${UPLOAD_MESSAGES.conflito.replace('{n}', String(upload.versao))}
+      </p>`;
+  }
   return html`${errorList}
     <p class="field__help">${withoutFile || t.withoutFile}</p>`;
 }
