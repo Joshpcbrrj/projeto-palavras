@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- A Decisão 96 integra o planejamento do desenvolvimento com Claude e Codex às Estabilizações 12–14, com revisão dos 74 prompts nos marcos existentes.
+
 ## [3.46.8] - 2026-12-19
 
 ### Alterado

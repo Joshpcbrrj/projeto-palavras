@@ -1,5 +1,7 @@
 # Plano de evolução do SkillHNotes
 
+Na rodada de estabilização, o [plano de desenvolvimento com Claude e Codex](prompts/planejamento/otimizacao-desenvolvimento-ia.md) orienta a manutenção das fontes e a medição do contexto por tarefa. A Decisão 96 preserva a sequência de produto e reserva a revisão individual aos marcos já aprovados.
+
 ## Direção aprovada em 18/12/2026
 
 A [rodada de qualidade](prompts/estabilizacao/README.md) suspende a fila antes da Nota. As Decisões 86–95 prevalecem sobre propostas anteriores. 1a, 1b, 1c e 2a do Prompt 3 estão mescladas. Após 14 retomar 2b, ciclo 05 e calendário. O Bloco B segue até 13c.

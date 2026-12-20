@@ -10,6 +10,8 @@ Qualidade · testes, documentação e fila. Reconciliar entregas 00–13 com a t
 
 ## Entrega e limites
 
+Aplicar também os critérios por parte do [plano da Decisão 96](../../planejamento/otimizacao-desenvolvimento-ia.md). 14a executa a regressão e confere as obrigações. 14b compara Claude e Codex com a linha de base da 12a. 14c reconcilia metas, limitações e evidências no encerramento. Não declarar resultados de um ambiente indisponível.
+
 Registrar por item prioridade, PR, responsável técnico, teste, resultado e pendências. Conferir arquitetura, comparação, formatos, privacidade, documentação e marcos futuros. Não declarar hipótese corrigida ou hardware validado sem prova. Se faltar aceite obrigatório, manter a rodada aberta e encaminhar a correção.
 
 ## Aceite

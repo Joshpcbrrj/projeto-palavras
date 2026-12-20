@@ -15,6 +15,8 @@ Para uma revisão sem implementar a fila, use o [roteiro de auditoria de continu
 
 ## Contrato de execução (vale para todos os prompts)
 
+A [Decisão 96](../prompts/planejamento/otimizacao-desenvolvimento-ia.md) prevê consolidar o procedimento comum em `prompts/CONTRATO.md` na Estabilização 13. Até essa entrega, vale o contrato abaixo. A adoção do modelo será progressiva nos ciclos previstos, mantendo IDs, ordem, dependências e partes.
+
 A [matriz da auditoria](planejamento/contexto/auditoria-tecnica-2026-12-18.md) fundamenta os critérios individuais da Decisão 94. Incorporá-los ao corpo ao reescrever cada prompt. Descrever objetivo, estado, dependências, escopo e exclusões, contratos, fluxos e cancelamento, privacidade, acessibilidade, testes, documentação, questões abertas e encerramento. Referências flexíveis em palavras — até 400 para correções, 400–900 para trabalho comum e 900–1.500 para vários contratos. Acima de 1.500 avaliar divisão, acima de 2.000 revisar escopo. Priorizar entregas independentes e evitar repetir o contrato comum.
 
 Antes de cada prompt e de cada parte, apresentar um único quadro de decisões. Para cada questão, indicar estado (confirmada, aberta ou adiada), evidência, alternativas incluindo manter como está, consequências, recomendação, bloqueio e critério de aceite. Preservar as respostas e observações do dono. Só reabrir uma confirmação diante de conflito real ou evidência nova, identificando a divergência. Indicar o marco de retomada das adiadas e pedir decisão apenas sobre as abertas que bloqueiam o trabalho.
