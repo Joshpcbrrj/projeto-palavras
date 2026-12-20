@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { settings } from '../js/services/settings.js';
-import { applyUiLanguage, catalogKeys, initUiLanguage, translate } from '../js/services/i18n.js';
+import {
+  UI_LANGUAGE_TEXTS,
+  applyUiLanguage,
+  catalogKeys,
+  initUiLanguage,
+  translate,
+} from '../js/services/i18n.js';
 
 beforeEach(() => {
   settings._reset();
@@ -80,6 +86,14 @@ describe('idioma da interface', () => {
       expect(document.querySelector('main p:last-child').textContent).toBe('Your material');
     });
     expect(settings.get('idiomaInterface')).toBe('en-US');
+  });
+});
+
+describe('aviso de falha ao carregar um idioma', () => {
+  test('está traduzido em todos os idiomas da interface', () => {
+    for (const language of ['en-US', 'es-ES', 'fr-FR', 'ja-JP', 'zh-CN', 'ru-RU', 'it-IT']) {
+      expect(translate(UI_LANGUAGE_TEXTS.falha, language)).not.toBe(UI_LANGUAGE_TEXTS.falha);
+    }
   });
 });
 

@@ -31,6 +31,7 @@ import {
 } from './exporter.js';
 import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
+import { prepareLanguages } from '../services/i18n.js';
 import { createRasterizer } from './raster.js';
 import { drawNotes } from './notes.js';
 
@@ -586,6 +587,7 @@ export async function generateNotebookPdf(
   const [jsPDF, fflate] = await Promise.all([
     loadJsPdf(),
     mode === NOTEBOOK_MODES.FULL ? loadZip() : null,
+    prepareLanguages([uiLanguage]),
   ]);
   const copy = await prepareNotebookCopy(notebook, {
     modo: mode,

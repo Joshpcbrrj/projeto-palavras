@@ -8,7 +8,7 @@
 import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { fileTimestamp, formatShortDate, slug } from '../core/utils.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
-import { translate } from '../services/i18n.js';
+import { prepareLanguages, translate } from '../services/i18n.js';
 import { contentFieldLines, contentTypeName, reopenTip } from '../study/content-file.js';
 import { encodePackage } from '../contracts/package.js';
 import { getJsPdf } from './libs.js';
@@ -732,7 +732,8 @@ export function generatePdfDocument(
  * @param {string} [options.nomeArquivo] nome a usar (ex.: o mesmo do MP3 no kit de estudo)
  */
 export async function exportPdf(pkg, { fileName } = {}) {
-  const jsPDF = await getJsPdf();
+  // Os rótulos seguem o idioma da interface do pacote, que pode não ser o da tela.
+  const [jsPDF] = await Promise.all([getJsPdf(), prepareLanguages([pkg.idiomaInterface])]);
   const today = new Date();
   const doc = generatePdfDocument(pkg, { jsPDF, hoje: today });
   const name = fileName || pdfFileName(pkg, today);

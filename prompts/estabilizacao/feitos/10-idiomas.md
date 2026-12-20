@@ -1,6 +1,6 @@
 # Estabilização 10 — Internacionalização híbrida sob demanda
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 09 mesclada e conferida. Consultar [Decisão 92](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (A07 D).
 

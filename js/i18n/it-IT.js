@@ -1636,4 +1636,6 @@ export default {
   'Como está nesta cópia': 'Com’è in questa copia',
   'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
     'Ci sono due copie diverse di questo quaderno nella versione {n}. Confronta le copie in «Quaderni aperti», nella schermata Ripassa, e invia il quaderno combinato.',
+  'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
+    "Non è stato possibile caricare la lingua scelta. L'interfaccia resta nella lingua precedente. Riprova.",
 };

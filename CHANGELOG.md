@@ -5,6 +5,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.48.0] - 2026-12-20
+
+### Alterado
+
+- Os idiomas da interface carregam sob demanda. O app abre em português sem baixar nenhum catálogo e importa o de cada idioma só na primeira vez que ele é escolhido, reutilizando-o até o fim da visita. Na abertura, o JavaScript importado caiu de 170 módulos e 2,09 MB para 168 módulos e 1,31 MB, e a memória usada pelo JavaScript caiu cerca de 1 MB (medido no Chromium, sem compressão). A primeira troca para um idioma busca o catálogo dele uma vez (cerca de 10 ms a mais na medição local). Todos os catálogos continuam no cache de instalação do app.
+- Ao trocar de idioma várias vezes seguidas, vale o último escolhido, mesmo que um catálogo pedido antes chegue depois.
+- O PDF e o EPUB, avulsos ou do Caderno, preparam o idioma do arquivo antes de gerar, mesmo quando ele não é o da tela. "Refazer o JSON a partir dos conteúdos" prepara os rótulos dos oito idiomas antes de ler o arquivo.
+- Se o catálogo de um idioma não carregar, a interface continua no idioma anterior, um aviso explica o que aconteceu, e escolher o idioma de novo tenta outra vez.
+
 ## [3.47.0] - 2026-12-20
 
 ### Adicionado

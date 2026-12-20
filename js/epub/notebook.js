@@ -14,7 +14,7 @@ import { APP, BASE_LANGUAGES } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
 import { markdownHtml } from '../core/markdown.js';
 import { formatShortDate } from '../core/utils.js';
-import { translate } from '../services/i18n.js';
+import { prepareLanguages, translate } from '../services/i18n.js';
 import { NOTEBOOK_MODES, lightCopy, prepareNotebookCopy } from '../study/notebook-copy.js';
 import { coverBytes, buildNotebookContent, notebookBaseName } from '../study/notebook-content.js';
 import {
@@ -472,6 +472,7 @@ export async function generateNotebookEpubFile(
   const [{ zipSync }, copy] = await Promise.all([
     loadZip(),
     prepareNotebookCopy(notebook, { modo: mode, formato: 'epub', hoje: today }),
+    prepareLanguages([uiLanguage]),
   ]);
   const { bytes, notices } = generateNotebookEpub(notebook, {
     zipSync,
