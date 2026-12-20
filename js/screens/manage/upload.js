@@ -116,7 +116,7 @@ export async function settle(screen, state, errors) {
 export async function rebuild(screen, button) {
   const { leve: light } = uploadState(screen.upload.state);
   button.disabled = true;
-  const entry = await rebuildUploadedJson(light, screen.deps.hoje());
+  const entry = await rebuildUploadedJson(light, screen.deps.hoje(), button);
   button.disabled = false;
   if (!entry) return;
   await screen.settle(registerOpenNotebook(screen.upload.state, entry), []);

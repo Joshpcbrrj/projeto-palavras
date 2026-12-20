@@ -917,6 +917,13 @@ export default {
   'As linhas em branco e os espaços extras dos textos.': '文本中的空行和多余空格。',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     '内容的内部标识（应用会创建新的）。',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
+    '无法读取 EPUB。文件可能不完整或已损坏。请使用其他副本或 JSON 文件。',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
+    'EPUB 的文本和结构超过 120 MiB。请使用笔记本的 JSON 文件。',
+  'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
+    'EPUB 封面图片缺失、格式不受支持或超过大小限制。',
+  'Um ou mais capítulos do EPUB não puderam ser lidos.': '无法读取 EPUB 的一个或多个章节。',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     '封面图片（PDF 不会以应用可重新打开的格式保存图片）。',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':

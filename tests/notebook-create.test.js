@@ -897,6 +897,34 @@ describe('interface: criar, incrementar e baixar', () => {
       );
     });
 
+    test.each([true, false])(
+      'descarta a recuperação ao fechar a janela (erro: %s)',
+      async (fail) => {
+        const { bytes } = generateNotebookEpub(notebook(), {
+          zipSync: fflate.zipSync,
+          hoje: TODAY,
+        });
+        const file = epubFile(bytes, 'leve.epub');
+        openAppendLesson(material());
+        const d = last();
+        chooseFiles(d.querySelector('#uploadedNotebook'), [file]);
+        await vi.waitFor(() => expect(d.querySelector('[data-rebuild-json]')).not.toBeNull());
+        const button = d.querySelector('[data-rebuild-json]');
+        let finish;
+        file.arrayBuffer = () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          });
+        button.click();
+        d.querySelector('[data-close]').click();
+        await vi.waitFor(() => expect(d.isConnected).toBe(false));
+        finish(fail ? new ArrayBuffer(0) : bytes);
+        await vi.waitFor(() => expect(button.disabled).toBe(false));
+        expect(dialogs()).toHaveLength(0);
+        expect(toast.erro).not.toHaveBeenCalled();
+      }
+    );
+
     test('refazer o JSON cancelado ou com falha mantém a espera', async () => {
       const c = notebook();
       const { bytes } = generateNotebookEpub(c, { zipSync: fflate.zipSync, hoje: TODAY });

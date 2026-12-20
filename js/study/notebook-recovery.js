@@ -59,6 +59,9 @@ export const RECOVERY_MESSAGES = Object.freeze({
     'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.',
   semLicoes:
     'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.',
+  epubCorrupt:
+    'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.',
+  epubLarge: 'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.',
   naoReconhecido:
     'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.',
 });
@@ -90,6 +93,8 @@ export const ALWAYS_LOST = Object.freeze([
 
 /** Perdas que dependem do arquivo, com os valores entre chaves. */
 export const LOSSES = Object.freeze({
+  epubCover: 'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.',
+  epubChapter: 'Um ou mais capítulos do EPUB não puderam ser lidos.',
   pdfCover: 'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).',
   pdfSignals: 'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.',
   dias: 'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.',

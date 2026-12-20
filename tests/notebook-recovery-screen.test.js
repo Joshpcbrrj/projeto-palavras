@@ -124,6 +124,25 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     expect(root.querySelector('[data-broken-copy-notice]')).toBeNull();
   });
 
+  test.each([true, false])('descarta leitura após sair da tela (erro: %s)', async (fail) => {
+    const file = lightEpub();
+    choose('#epubInput', [file]);
+    await openedCount();
+    const button = root.querySelector('[data-recover-notebook]');
+    const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
+    let finish;
+    file.arrayBuffer = () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      });
+    button.click();
+    root.remove();
+    finish(fail ? new ArrayBuffer(0) : bytes);
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(document.querySelector('dialog')).toBeNull();
+    expect(toast.erro).not.toHaveBeenCalled();
+  });
+
   test('cancelar não abre nada', async () => {
     choose('#epubInput', [lightEpub()]);
     await openedCount();
@@ -146,7 +165,7 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     try {
       button.click();
       await vi.waitFor(() =>
-        expect(toast.erro).toHaveBeenCalledWith(RECOVERY_MESSAGES.naoReconhecido)
+        expect(toast.erro).toHaveBeenCalledWith(RECOVERY_MESSAGES.epubCorrupt)
       );
     } finally {
       File.prototype.arrayBuffer = original;

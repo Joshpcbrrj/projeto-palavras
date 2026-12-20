@@ -969,6 +969,14 @@ export default {
   'As linhas em branco e os espaços extras dos textos.': 'Blank lines and extra spaces in texts.',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'The internal entry identifiers (the app creates new ones).',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
+    'Could not read the EPUB. The file may be incomplete or corrupt. Use another copy or the JSON file.',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
+    'The EPUB text and structure exceed 120 MiB. Use the notebook JSON file.',
+  'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
+    'The EPUB cover image is missing, unsupported or too large.',
+  'Um ou mais capítulos do EPUB não puderam ser lidos.':
+    'One or more EPUB chapters could not be read.',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     'The cover image (the PDF does not keep the image in a format the app can reopen).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':

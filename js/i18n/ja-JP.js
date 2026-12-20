@@ -972,6 +972,13 @@ export default {
   'As linhas em branco e os espaços extras dos textos.': 'テキストの空行と余分なスペース。',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'コンテンツの内部 ID（アプリが新しく作成します）。',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
+    'EPUB を読み込めません。ファイルが不完全か破損している可能性があります。別のコピーか JSON を使用してください。',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
+    'EPUB のテキストと構造が 120 MiB を超えています。ノートの JSON を使用してください。',
+  'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
+    'EPUB の表紙画像がないか、形式が未対応か、サイズが上限を超えています。',
+  'Um ou mais capítulos do EPUB não puderam ser lidos.': 'EPUB の一部の章を読み込めませんでした。',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     '表紙の画像（PDF はアプリが開き直せる形式で画像を保存しません）。',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':

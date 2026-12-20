@@ -13,9 +13,10 @@
 import { LANGUAGES } from '../config.js';
 import { addDays, isoDate, parseDate } from '../core/utils.js';
 import { STUDY_MARK } from '../study/notebook-content.js';
-import { MAX_COVER_SIZE } from '../study/notebook.js';
+import { MAX_COVER_SIZE, MAX_NOTEBOOK_SIZE } from '../study/notebook.js';
 import { readVisibleIdentification } from '../study/notebook-copy.js';
 import {
+  LOSSES,
   RecoveryError,
   detectUiLanguage,
   recoveredLesson,
@@ -130,41 +131,50 @@ function bodyBlocks(body, path, lang) {
 }
 
 /** Capítulos do EPUB na ordem de leitura, cada um com os seus blocos. */
-function epubChapters(files) {
-  const text = (path) => (files[path] ? new TextDecoder().decode(files[path]) : '');
-  const container = parseXml(text('META-INF/container.xml'), 'application/xml');
+function epubChapters(read) {
+  const decoder = new TextDecoder();
+  const xml = (path) => parseXml(decoder.decode(read([path])[path]), 'application/xml');
+  const container = xml('META-INF/container.xml');
   const opfPath = container?.getElementsByTagName('rootfile')[0]?.getAttribute('full-path');
-  const opf = opfPath && parseXml(text(opfPath), 'application/xml');
+  const opf = opfPath && xml(opfPath);
   if (!opf) throw new RecoveryError('naoReconhecido');
   const manifest = new Map(
     [...opf.getElementsByTagName('item')].map((item) => [item.getAttribute('id'), item])
   );
-  return [...opf.getElementsByTagName('itemref')]
+  const refs = [...opf.getElementsByTagName('itemref')];
+  const paths = refs
     .map((ref) => manifest.get(ref.getAttribute('idref')))
+    .filter((item) => !item?.getAttribute('media-type')?.startsWith('image/'))
+    .map((item) => item?.getAttribute('href'))
     .filter(Boolean)
-    .map((item) => resolvePath(opfPath, item.getAttribute('href')))
-    .flatMap((path) => {
-      const content = text(path);
-      const doc = parseXml(content, 'application/xhtml+xml') || parseXml(content, 'text/html');
-      const body = doc?.getElementsByTagName('body')[0];
-      if (!body) return [];
-      const root = doc.documentElement;
-      const lang = root.getAttribute('xml:lang') || root.getAttribute('lang') || null;
-      return [{ path, body, blocks: bodyBlocks(body, path, lang) }];
-    });
+    .map((href) => resolvePath(opfPath, href));
+  const files = read(paths);
+  const chapters = paths.flatMap((path) => {
+    if (!files[path]?.length) return [];
+    const content = decoder.decode(files[path]);
+    const doc = parseXml(content, 'application/xhtml+xml') || parseXml(content, 'text/html');
+    const body = doc?.getElementsByTagName('body')[0];
+    if (!body) return [];
+    const root = doc.documentElement;
+    const lang = root.getAttribute('xml:lang') || root.getAttribute('lang') || null;
+    return [{ path, body, blocks: bodyBlocks(body, path, lang) }];
+  });
+  return { chapters, incomplete: chapters.length !== refs.length };
 }
 
 /** Imagem de capa como data URL, se for PNG, JPEG ou WebP de até 2 MB. */
-function fileCover(files, path) {
-  const bytes = files[path];
+function fileCover(read, path) {
   const mime = MIMES[path.split('.').pop().toLowerCase()];
-  if (!bytes || !mime) return null;
+  if (typeof mime !== 'string') return null;
+  const prefix = `data:${mime};base64,`;
+  const limit = 3 * Math.floor((MAX_COVER_SIZE - prefix.length) / 4);
+  const bytes = read([path], limit)[path];
+  if (!bytes?.length || bytes.length > limit) return null;
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
-  const dataUrl = `data:${mime};base64,${btoa(binary)}`;
-  return dataUrl.length <= MAX_COVER_SIZE ? dataUrl : null;
+  return prefix + btoa(binary);
 }
 
 /** Lição a partir dos blocos entre a etiqueta "LIÇÃO N · MODO" e a próxima. */
@@ -454,7 +464,11 @@ function readCalendar(blocks, r) {
  * @throws {RecoveryError}
  */
 export function extractNotebookFromEpub(files) {
-  const chapters = epubChapters(files);
+  return extractVisible(() => files);
+}
+
+function extractVisible(read) {
+  const { chapters, incomplete } = epubChapters(read);
   const all = chapters.flatMap((c) => c.blocks);
   const texts = all.flatMap((b) =>
     b.tipo === 'lista' || b.tipo === 'ul' ? b.itens.flat() : b.texto ? [b.texto] : []
@@ -465,6 +479,7 @@ export function extractNotebookFromEpub(files) {
   const r = recoveryLabels(uiLanguage);
 
   const extracted = recoveryDraft('epub', uiLanguage, visible.identificacao);
+  if (incomplete) extracted.losses.push({ texto: LOSSES.epubChapter });
   extracted.calendarDays = readCalendar(all, r);
 
   // Capa: o capítulo com a etiqueta "CADERNO DE ESTUDOS", com a imagem e o título.
@@ -475,7 +490,10 @@ export function extractNotebookFromEpub(files) {
     const title = cover.blocks.find((b) => b.tipo === 'titulo');
     extracted.titulo = title?.texto || '';
     const image = cover.blocks.find((b) => b.tipo === 'img');
-    if (image) extracted.imagemCapa = fileCover(files, image.path);
+    if (image) {
+      extracted.imagemCapa = fileCover(read, image.path);
+      if (!extracted.imagemCapa) extracted.losses.push({ texto: LOSSES.epubCover });
+    }
   }
 
   // Campos "Rótulo: valor" da capa e do painel (datas curtas na capa, por extenso no painel).
@@ -512,6 +530,45 @@ export function extractNotebookFromEpub(files) {
   return extracted;
 }
 
+// Reserva para escape de XML e marcação, além do teto do JSON. O fflate
+// usa size para entradas armazenadas e originalSize para alocar as deflacionadas.
+function recoveryReader(bytes, unzipSync) {
+  let remaining = 6 * MAX_NOTEBOOK_SIZE;
+  return (paths, coverLimit) => {
+    const wanted = new Set(paths);
+    const sizes = new Map();
+    try {
+      const files = unzipSync(bytes, {
+        filter({ name, size, originalSize, compression }) {
+          if (!wanted.has(name)) return false;
+          if (
+            sizes.has(name) ||
+            (!compression && size !== originalSize) ||
+            !Number.isSafeInteger(originalSize) ||
+            originalSize < 0
+          )
+            throw new RecoveryError('epubCorrupt');
+          if (coverLimit !== undefined) {
+            if (originalSize > coverLimit) return false;
+          } else {
+            remaining -= originalSize;
+            if (remaining < 0) throw new RecoveryError('epubLarge');
+          }
+          sizes.set(name, originalSize);
+          return true;
+        },
+      });
+      for (const [name, size] of sizes) {
+        if (files[name]?.length !== size) throw new RecoveryError('epubCorrupt');
+      }
+      return files;
+    } catch (error) {
+      if (error instanceof RecoveryError) throw error;
+      throw new RecoveryError('epubCorrupt');
+    }
+  };
+}
+
 /**
  * Refaz o JSON a partir do EPUB do Caderno.
  * @param {Uint8Array} bytes
@@ -524,13 +581,7 @@ export function recoverNotebookFromEpub(
   bytes,
   { unzipSync, hoje: today = new Date(), brokenCopy = false, idioma: language }
 ) {
-  let files;
-  try {
-    files = unzipSync(bytes);
-  } catch {
-    throw new RecoveryError('naoReconhecido');
-  }
-  return buildRecoveredNotebook(extractNotebookFromEpub(files), {
+  return buildRecoveredNotebook(extractVisible(recoveryReader(bytes, unzipSync)), {
     hoje: today,
     brokenCopy,
     idioma: language,

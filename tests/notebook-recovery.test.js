@@ -394,9 +394,7 @@ describe('recusas', () => {
   test('arquivos corrompidos', async () => {
     const garbage = new TextEncoder().encode('isto não é um arquivo');
     expect(await errorReason(fromPdf(garbage))).toBe('naoReconhecido');
-    expect(await errorReason(Promise.resolve().then(() => fromEpub(garbage)))).toBe(
-      'naoReconhecido'
-    );
+    expect(await errorReason(Promise.resolve().then(() => fromEpub(garbage)))).toBe('epubCorrupt');
   });
 
   test('EPUB sem lições do Caderno', async () => {
@@ -417,6 +415,117 @@ describe('recusas', () => {
     change(files, text);
     return fflate.zipSync(files);
   }
+
+  function measure(bytes) {
+    const entries = [];
+    const result = fromEpub(bytes, {
+      unzipSync: (...args) => {
+        const files = fflate.unzipSync(...args);
+        entries.push(...Object.entries(files).map(([path, data]) => [path, data.length]));
+        return files;
+      },
+    });
+    return { entries, result };
+  }
+
+  test('ignora imagens, XHTML fora da ordem de leitura e cópia do JSON', () => {
+    const source = notebookEpub({ ...notebook, imagemCapa: PIXEL });
+    const extra = fflate.zipSync({
+      ...fflate.unzipSync(source),
+      'foto.jpg': new Uint8Array(1024 * 1024),
+      'fora.xhtml': new Uint8Array(1000),
+      'caderno.json': new Uint8Array(1000),
+    });
+    const base = measure(source);
+    expect(base.result.caderno.imagemCapa).toBe(PIXEL);
+    const actual = measure(extra);
+    expect(actual.entries).toEqual(base.entries);
+    expect(actual.result.losses).toEqual(base.result.losses);
+    expect(actual.result.summary).toEqual(base.result.summary);
+    expect(measureFidelity(notebook, actual.result.caderno)).toEqual(
+      measureFidelity(notebook, base.result.caderno)
+    );
+  });
+
+  test.each([0, 1])('capa PNG no último tamanho permitido + %i byte', (extra) => {
+    const limit = 3 * Math.floor((2 * 1024 * 1024 - 'data:image/png;base64,'.length) / 4);
+    const files = fflate.unzipSync(notebookEpub({ ...notebook, imagemCapa: PIXEL }));
+    const path = Object.keys(files).find((p) => p.endsWith('.png'));
+    const image = new Uint8Array(limit + extra);
+    image.set(files[path]);
+    files[path] = image;
+    const { entries, result } = measure(fflate.zipSync(files));
+    expect(entries.some(([p]) => p === path)).toBe(!extra);
+    expect(Boolean(result.caderno.imagemCapa)).toBe(!extra);
+    expect(result.losses.includes(LOSSES.epubCover)).toBe(Boolean(extra));
+    expect(result.summary.licoes).toBe(5);
+  });
+
+  test('recusa ZIP truncado e tamanhos inconsistentes antes de usar os dados', () => {
+    expect(() => fromEpub(notebookEpub().slice(0, -32))).toThrow(RECOVERY_MESSAGES.epubCorrupt);
+    const entry = { name: 'META-INF/container.xml', size: 1, originalSize: 1, compression: 0 };
+    for (const entries of [
+      [entry, entry],
+      [{ ...entry, size: 2 }],
+      [{ ...entry, originalSize: -1, compression: 8 }],
+      [{ ...entry, originalSize: NaN, compression: 8 }],
+      [entry],
+    ]) {
+      expect(() =>
+        fromEpub(new Uint8Array(), {
+          unzipSync: (_, options) => {
+            entries.forEach(options.filter);
+            return {};
+          },
+        })
+      ).toThrow(RECOVERY_MESSAGES.epubCorrupt);
+    }
+  });
+
+  test('desconta o container do teto antes de extrair o OPF', () => {
+    expect(() =>
+      fromEpub(notebookEpub(), {
+        unzipSync: (bytes, { filter }) =>
+          fflate.unzipSync(bytes, {
+            filter: (f) =>
+              filter(
+                f.name.endsWith('.opf')
+                  ? { ...f, compression: 8, originalSize: 120 * 1024 * 1024 }
+                  : f
+              ),
+          }),
+      })
+    ).toThrow(RECOVERY_MESSAGES.epubLarge);
+  });
+
+  test('ignora imagem no spine e registra referências sem capítulo', () => {
+    const bytes = changedEpub((files, text) => {
+      const opf = Object.keys(files).find((p) => p.endsWith('.opf'));
+      files[opf] = fflate.strToU8(
+        text(opf)
+          .replace(
+            '</manifest>',
+            '<item id="foto" href="foto.png" media-type="image/png"/></manifest>'
+          )
+          .replace('</spine>', '<itemref idref="foto"/><itemref idref="ausente"/></spine>')
+      );
+      files['OEBPS/foto.png'] = new Uint8Array(32);
+    });
+    const { result, entries } = measure(bytes);
+    expect(entries.some(([path]) => path.endsWith('foto.png'))).toBe(false);
+    expect(result.losses).toContain(LOSSES.epubChapter);
+    expect(result.summary.licoes).toBe(5);
+  });
+
+  test('capítulo ausente é declarado entre as perdas', () => {
+    const result = fromEpub(
+      changedEpub((files) => {
+        delete files[Object.keys(files).find((p) => p.endsWith('sessao-1.xhtml'))];
+      })
+    );
+    expect(result.losses).toContain(LOSSES.epubChapter);
+    expect(result.summary.licoes).toBe(4);
+  });
 
   test('EPUB sem os capítulos das lições', async () => {
     const bytes = changedEpub((files, text) => {
