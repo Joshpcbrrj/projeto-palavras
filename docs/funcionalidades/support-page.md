@@ -2,13 +2,14 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Interface
 
-| Ficha    |                                                                                                                                    |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                                         |
-| Acesso   | Linha "Apoie" no rodapé; `#/apoie`                                                                                                 |
-| Módulos  | [`screens/SupportScreen.js`](../../js/screens/SupportScreen.js)                                                                    |
-| Testes   | [`languages-support-screens.test.js`](../../tests/languages-support-screens.test.js), [`e2e/home.spec.js`](../../e2e/home.spec.js) |
-| Decisões | 74 (o "Apoie" numa linha do rodapé)                                                                                                |
+| Ficha    |                                                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                       |
+| Acesso   | Linha "Apoie" no rodapé; `#/apoie`                                                                                                                               |
+| Módulos  | [`screens/SupportScreen.js`](../../js/screens/SupportScreen.js)                                                                                                  |
+| Testes   | [`languages-support-screens.test.js`](../../tests/languages-support-screens.test.js), [`e2e/home.spec.js`](../../e2e/home.spec.js)                               |
+| Decisões | 74 (o "Apoie" numa linha do rodapé)                                                                                                                              |
+| Origem   | [E13](https://github.com/Joshpcbrrj/projeto-palavras/blob/4c69f0c8ec84a700ec410d2f880ce792d7e42c4e/prompts/feitos/E13-tela-inicial-organizada-pelos-cadernos.md) |
 
 ## Comportamento
 

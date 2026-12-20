@@ -9,6 +9,7 @@
 | Módulos  | [`audio/voices.js`](../../js/audio/voices.js), [`audio/speaker.js`](../../js/audio/speaker.js), [`audio/reader.js`](../../js/audio/reader.js), [`audio/index.js`](../../js/audio/index.js), [`services/settings.js`](../../js/services/settings.js) |
 | Testes   | [`audio.test.js`](../../tests/audio.test.js), [`settings.test.js`](../../tests/settings.test.js), [`text-screen.test.js`](../../tests/text-screen.test.js), [`study-screen.test.js`](../../tests/study-screen.test.js)                              |
 | Decisões | 89 (qualidade e consentimento), 54 (sem promessa sem rede)                                                                                                                                                                                          |
+| Origem   | Anterior à fila de prompts ([PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md))                                                                                                                                                                      |
 
 ## Objetivo
 

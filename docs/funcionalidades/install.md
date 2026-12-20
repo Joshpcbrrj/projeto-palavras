@@ -2,13 +2,14 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Instalação e privacidade
 
-| Ficha    |                                                                                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível, com limites                                                                                                                           |
-| Acesso   | "Instalar" do navegador (PWA), no computador ou no celular                                                                                        |
-| Módulos  | [`sw.js`](../../sw.js) (`VERSION`, `APP_FILES`), [`manifest.json`](../../manifest.json), `registerServiceWorker` em [`main.js`](../../js/main.js) |
-| Testes   | [`project.test.js`](../../tests/project.test.js) (service worker, versão e CSP), [`e2e/service-worker.spec.js`](../../e2e/service-worker.spec.js) |
-| Decisões | 54 (sem promessa de uso sem rede até o Prompt 40), 62 (versão), 61(a)                                                                             |
+| Ficha    |                                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível, com limites                                                                                                                                                   |
+| Acesso   | "Instalar" do navegador (PWA), no computador ou no celular                                                                                                                |
+| Módulos  | [`sw.js`](../../sw.js) (`VERSION`, `APP_FILES`), [`manifest.json`](../../manifest.json), `registerServiceWorker` em [`main.js`](../../js/main.js)                         |
+| Testes   | [`project.test.js`](../../tests/project.test.js) (service worker, versão e CSP), [`e2e/service-worker.spec.js`](../../e2e/service-worker.spec.js)                         |
+| Decisões | 54 (sem promessa de uso sem rede até o Prompt 40), 62 (versão), 61(a)                                                                                                     |
+| Origem   | [Prompt 2 (feito, 3.13.1)](https://github.com/Joshpcbrrj/projeto-palavras/blob/a4273fd7dd9365d27b18dcd9704fa3c2c8f0f3e0/prompts/feitos/02-publicar-a-3-13-1-e-alinhar.md) |
 
 ## Objetivo
 

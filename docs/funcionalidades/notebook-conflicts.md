@@ -10,6 +10,7 @@
 | Testes   | [`notebook-conflicts.test.js`](../../tests/notebook-conflicts.test.js), [`notebook-conflicts-screen.test.js`](../../tests/notebook-conflicts-screen.test.js), [`open-notebooks-conflicts.test.js`](../../tests/open-notebooks-conflicts.test.js), [`e2e/conflicts.spec.js`](../../e2e/conflicts.spec.js) |
 | Formatos | [FORMATO-CADERNO, "Cópias do mesmo Caderno"](../FORMATO-CADERNO.md#cópias-do-mesmo-caderno-estabilização-09-3470) (o formato não muda)                                                                                                                                                                   |
 | Decisões | 88                                                                                                                                                                                                                                                                                                       |
+| Origem   | [Estabilização 09](https://github.com/Joshpcbrrj/projeto-palavras/blob/9e20b5c78e095d889a1ca5d9c26973bdaae8ff82/prompts/estabilizacao/feitos/09-conflitos-de-cadernos.md)                                                                                                                                |
 
 ## Objetivo
 

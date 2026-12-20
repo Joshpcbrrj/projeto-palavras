@@ -10,6 +10,7 @@
 | Testes   | [`open-materials.test.js`](../../tests/open-materials.test.js), [`review-screen.test.js`](../../tests/review-screen.test.js), [`review-screen-epub.test.js`](../../tests/review-screen-epub.test.js), [`review-state.test.js`](../../tests/review-state.test.js), [`e2e/files.spec.js`](../../e2e/files.spec.js) |
 | Formatos | [FORMATO-PDF, "Revisão espaçada"](../FORMATO-PDF.md#revisão-espaçada)                                                                                                                                                                                                                                            |
 | Decisões | 2 (revisão espaçada), 5                                                                                                                                                                                                                                                                                          |
+| Origem   | [Prompt 2 (feito, 3.13.1)](https://github.com/Joshpcbrrj/projeto-palavras/blob/a4273fd7dd9365d27b18dcd9704fa3c2c8f0f3e0/prompts/feitos/02-publicar-a-3-13-1-e-alinhar.md)                                                                                                                                        |
 
 ## Objetivo
 

@@ -2,13 +2,14 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Áudio
 
-| Ficha    |                                                                                                                                                       |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                                                            |
-| Acesso   | Telas de estudo, quando falta voz para o idioma do material ou não há nenhuma voz                                                                     |
-| Módulos  | [`audio/voice-help.js`](../../js/audio/voice-help.js), [`audio/voices.js`](../../js/audio/voices.js), [`ui/components.js`](../../js/ui/components.js) |
-| Testes   | [`voice-status.test.js`](../../tests/voice-status.test.js), [`e2e/study.spec.js`](../../e2e/study.spec.js)                                            |
-| Decisões | Prompt 19 (feito)                                                                                                                                     |
+| Ficha    |                                                                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                           |
+| Acesso   | Telas de estudo, quando falta voz para o idioma do material ou não há nenhuma voz                                                                                    |
+| Módulos  | [`audio/voice-help.js`](../../js/audio/voice-help.js), [`audio/voices.js`](../../js/audio/voices.js), [`ui/components.js`](../../js/ui/components.js)                |
+| Testes   | [`voice-status.test.js`](../../tests/voice-status.test.js), [`e2e/study.spec.js`](../../e2e/study.spec.js)                                                           |
+| Decisões | Prompt 19 (feito)                                                                                                                                                    |
+| Origem   | [Prompt 19 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/55b0af5d63800777bc423db27a01a125bcddb268/prompts/feitos/19-verificar-se-ha-voz-instalada.md) |
 
 ## Objetivo
 

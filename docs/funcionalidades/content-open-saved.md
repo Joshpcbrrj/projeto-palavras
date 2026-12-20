@@ -10,6 +10,7 @@
 | Testes   | [`content-editor.test.js`](../../tests/content-editor.test.js), [`content-standalone.test.js`](../../tests/content-standalone.test.js), [`content-editor-standalone-screen.test.js`](../../tests/content-editor-standalone-screen.test.js), [`e2e/content.spec.js`](../../e2e/content.spec.js) |
 | Formatos | [FORMATO-PDF, "Conteúdo avulso"](../FORMATO-PDF.md#conteúdo-avulso-3440-prompt-3-parte-1b-decisões-81a-e-83f-a-83h)                                                                                                                                                                            |
 | Decisões | 81(a), 83                                                                                                                                                                                                                                                                                      |
+| Origem   | [Estabilização 04](https://github.com/Joshpcbrrj/projeto-palavras/blob/be636210831942699f8079eca0cbf5ec4f34e4c7/prompts/estabilizacao/feitos/04-acessibilidade.md) · Prompt 3, parte 1b (aberto)                                                                                               |
 
 ## Objetivo
 

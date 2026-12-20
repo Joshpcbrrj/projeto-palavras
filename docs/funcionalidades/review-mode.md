@@ -10,6 +10,7 @@
 | Testes   | [`review-mode.test.js`](../../tests/review-mode.test.js), [`review-mode-queue.test.js`](../../tests/review-mode-queue.test.js), [`review-mode-files.test.js`](../../tests/review-mode-files.test.js), [`review-mode-screen.test.js`](../../tests/review-mode-screen.test.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js) |
 | Formatos | [FORMATO-CADERNO, "Modo de revisão e Estudar esta lição"](../FORMATO-CADERNO.md#modo-de-revisão-e-estudar-esta-lição-e01-decisão-53)                                                                                                                                                                                               |
 | Decisões | 53 (modos e recordação), 50 (guardar sem revisão), 79 (independência a partir do Prompt 7)                                                                                                                                                                                                                                         |
+| Origem   | [E01](https://github.com/Joshpcbrrj/projeto-palavras/blob/efbb1a1378f58657989ffc5f687d550cba21a016/prompts/feitos/E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md)                                                                                                                                                          |
 
 ## Objetivo
 

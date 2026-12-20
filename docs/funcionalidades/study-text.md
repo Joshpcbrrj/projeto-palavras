@@ -10,6 +10,7 @@
 | Testes   | [`text-screen.test.js`](../../tests/text-screen.test.js), [`text-router.test.js`](../../tests/text-router.test.js), [`text-export.test.js`](../../tests/text-export.test.js), [`extract.test.js`](../../tests/extract.test.js), [`study-result.test.js`](../../tests/study-result.test.js)                                                         |
 | Formatos | Pacote v3 do Texto: [FORMATO-PDF](../FORMATO-PDF.md#pacote-de-dados-versão-3); progresso: [FORMATO-PROGRESSO, "`sessao` em Texto"](../FORMATO-PROGRESSO.md#sessao-em-texto)                                                                                                                                                                        |
 | Decisões | 41 e 42 (camadas do texto), 81(h) (tradução embaixo ou ao final)                                                                                                                                                                                                                                                                                   |
+| Origem   | Anterior à fila de prompts ([PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md))                                                                                                                                                                                                                                                                     |
 
 ## Objetivo
 

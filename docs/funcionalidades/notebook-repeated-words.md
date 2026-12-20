@@ -10,6 +10,7 @@
 | Testes   | [`notebook-repeated.test.js`](../../tests/notebook-repeated.test.js), [`notebook-repeated-screen.test.js`](../../tests/notebook-repeated-screen.test.js), [`notebook-repeated-files.test.js`](../../tests/notebook-repeated-files.test.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js) |
 | Formatos | [FORMATO-CADERNO, "Palavras repetidas entre lições"](../FORMATO-CADERNO.md#palavras-repetidas-entre-lições-p5f-prompt-14-feito)                                                                                                                                                                  |
 | Decisões | 19, 22                                                                                                                                                                                                                                                                                           |
+| Origem   | [Prompt 14 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)                                                                                                                |
 
 ## Objetivo
 

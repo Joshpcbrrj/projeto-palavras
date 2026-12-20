@@ -2,14 +2,15 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Estudo e revisão
 
-| Ficha    |                                                                                                                                                                        |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                                                                             |
-| Acesso   | "🔖 Salvar marcador" no cartão de exportação das telas Textos, Frases e Palavras; "Abrir marcador" na tela inicial (seção "Continuar") e na subpágina Idiomas          |
-| Módulos  | [`study/progress.js`](../../js/study/progress.js), [`ui/exportActions.js`](../../js/ui/exportActions.js), [`ui/homeActions.js`](../../js/ui/homeActions.js)            |
-| Testes   | [`progress.test.js`](../../tests/progress.test.js), [`progress-screens.test.js`](../../tests/progress-screens.test.js), [`e2e/files.spec.js`](../../e2e/files.spec.js) |
-| Formatos | [FORMATO-PROGRESSO](../FORMATO-PROGRESSO.md)                                                                                                                           |
-| Decisões | 77 ("Marcador" é o progresso salvo)                                                                                                                                    |
+| Ficha    |                                                                                                                                                                                                                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                                                                                                                                                                                        |
+| Acesso   | "🔖 Salvar marcador" no cartão de exportação das telas Textos, Frases e Palavras; "Abrir marcador" na tela inicial (seção "Continuar") e na subpágina Idiomas                                                                                                                                                                     |
+| Módulos  | [`study/progress.js`](../../js/study/progress.js), [`ui/exportActions.js`](../../js/ui/exportActions.js), [`ui/homeActions.js`](../../js/ui/homeActions.js)                                                                                                                                                                       |
+| Testes   | [`progress.test.js`](../../tests/progress.test.js), [`progress-screens.test.js`](../../tests/progress-screens.test.js), [`e2e/files.spec.js`](../../e2e/files.spec.js)                                                                                                                                                            |
+| Formatos | [FORMATO-PROGRESSO](../FORMATO-PROGRESSO.md)                                                                                                                                                                                                                                                                                      |
+| Decisões | 77 ("Marcador" é o progresso salvo)                                                                                                                                                                                                                                                                                               |
+| Origem   | [Prompt 3 (feito, Marcador)](https://github.com/Joshpcbrrj/projeto-palavras/blob/a4273fd7dd9365d27b18dcd9704fa3c2c8f0f3e0/prompts/feitos/03-progresso-da-sessao-em-json.md), [E20](https://github.com/Joshpcbrrj/projeto-palavras/blob/4c69f0c8ec84a700ec410d2f880ce792d7e42c4e/prompts/feitos/E20-marcador-o-progresso-salvo.md) |
 
 ## Objetivo
 

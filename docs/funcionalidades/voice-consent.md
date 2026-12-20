@@ -2,13 +2,14 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Áudio
 
-| Ficha    |                                                                                                                         |
-| -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                              |
-| Acesso   | Automático, antes da primeira fala com uma voz online ou de origem incerta (escolha automática, manual ou "Testar voz") |
-| Módulos  | [`ui/voiceConsent.js`](../../js/ui/voiceConsent.js), [`audio/voices.js`](../../js/audio/voices.js)                      |
-| Testes   | [`voice-consent.test.js`](../../tests/voice-consent.test.js), [`e2e/voices.spec.js`](../../e2e/voices.spec.js)          |
-| Decisões | 89                                                                                                                      |
+| Ficha    |                                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                |
+| Acesso   | Automático, antes da primeira fala com uma voz online ou de origem incerta (escolha automática, manual ou "Testar voz")                                   |
+| Módulos  | [`ui/voiceConsent.js`](../../js/ui/voiceConsent.js), [`audio/voices.js`](../../js/audio/voices.js)                                                        |
+| Testes   | [`voice-consent.test.js`](../../tests/voice-consent.test.js), [`e2e/voices.spec.js`](../../e2e/voices.spec.js)                                            |
+| Decisões | 89                                                                                                                                                        |
+| Origem   | [Estabilização 05](https://github.com/Joshpcbrrj/projeto-palavras/blob/c145d36456b17c3799548a03769f86bcbd12b8a4/prompts/estabilizacao/feitos/05-vozes.md) |
 
 ## Objetivo
 

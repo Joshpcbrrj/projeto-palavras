@@ -1,6 +1,6 @@
 # Funcionalidades
 
-Índice das funcionalidades do app, com uma página por funcionalidade em [`docs/funcionalidades/`](funcionalidades/) (Decisão 93, Estabilização 12). Cada página diz o que a funcionalidade faz hoje, por onde se chega a ela, as regras e os limites, o que acontece quando algo falha, e onde estão o código, os testes, os formatos e as decisões. O futuro aparece só em "Evolução", com o link do prompt.
+Índice das funcionalidades do app, com uma página por funcionalidade em [`docs/funcionalidades/`](funcionalidades/) (Decisão 93, Estabilização 12). Cada página diz o que a funcionalidade faz hoje, por onde se chega a ela, as regras e os limites, o que acontece quando algo falha, e onde estão o código, os testes, os formatos e as decisões. A linha "Origem" da ficha leva aos prompts concluídos que criaram ou mudaram a funcionalidade, por links fixados no commit (Estabilização 12d), que continuam valendo mesmo se o arquivo sair da pasta. O futuro aparece só em "Evolução", com o link do prompt.
 
 Leia junto: [ARQUITETURA](ARQUITETURA.md) (módulos e camadas), os formatos ([Caderno](FORMATO-CADERNO.md), [PDF](FORMATO-PDF.md), [EPUB](FORMATO-EPUB.md) e [progresso](FORMATO-PROGRESSO.md)), cada um com a sua matriz de preservação no fim, e o [índice das decisões por tema](../DECISOES.md#decisões-em-vigor-por-tema).
 
