@@ -12,7 +12,7 @@ import { downloadFile, html } from '../core/dom.js';
 import { formatShortDate } from '../core/utils.js';
 import { encodePackage } from '../contracts/package.js';
 import { contentFieldLines, contentTypeName, reopenTip } from '../study/content-file.js';
-import { translate } from '../services/i18n.js';
+import { prepareLanguages, translate } from '../services/i18n.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
 import { getFflate } from '../files/compression.js';
 
@@ -498,7 +498,8 @@ export async function exportEpub(
   pkg,
   { fileName, hoje: today = new Date(), loadZip = getFflate, baixar: download = downloadFile }
 ) {
-  const { zipSync } = await loadZip();
+  // Os rótulos seguem o idioma da interface do pacote, que pode não ser o da tela.
+  const [{ zipSync }] = await Promise.all([loadZip(), prepareLanguages([pkg.idiomaInterface])]);
   const bytes = generateEpub(pkg, { zipSync, hoje: today });
   try {
     download(new Blob([bytes], { type: EPUB_MIME_TYPE }), fileName);

@@ -1650,4 +1650,6 @@ export default {
   'Como está nesta cópia': 'Tel quel dans cette copie',
   'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
     'Il y a deux copies différentes de ce cahier en version {n}. Comparez les copies dans « Cahiers ouverts », sur l’écran Réviser, puis envoyez le cahier combiné.',
+  'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
+    "Impossible de charger la langue choisie. L'interface reste dans la langue précédente. Réessayez.",
 };

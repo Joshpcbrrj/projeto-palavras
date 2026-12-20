@@ -1628,4 +1628,6 @@ export default {
   'Como está nesta cópia': 'As it is in this copy',
   'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
     'There are two different copies of this notebook in version {n}. Compare the copies in “Open notebooks”, on the Review screen, and send the combined notebook.',
+  'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
+    'The chosen language could not be loaded. The interface stays in the previous language. Try again.',
 };

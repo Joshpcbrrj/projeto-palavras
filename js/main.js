@@ -24,7 +24,7 @@ import { initUiLanguage, translate } from './services/i18n.js';
 function start() {
   clearLegacyStorage();
   initTheme();
-  initUiLanguage();
+  initUiLanguage({ onFailure: (message) => toast.erro(message) });
   const version = document.getElementById('appVersion');
   if (version) version.textContent = `v${APP.versao}`;
 

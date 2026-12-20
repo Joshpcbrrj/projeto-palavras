@@ -1543,4 +1543,6 @@ export default {
   'Como está nesta cópia': '与此副本相同',
   'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
     '这个笔记本有两个不同的版本 {n} 副本。请在“复习”界面的“已打开的笔记本”中比较副本，然后发送合并后的笔记本。',
+  'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
+    '无法加载所选语言。界面仍保持之前的语言。请重试。',
 };

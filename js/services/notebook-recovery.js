@@ -9,7 +9,8 @@ import { recoverNotebookFromEpub } from '../epub/notebook-recovery.js';
 import { getFflate } from '../files/compression.js';
 import { recoverNotebookFromPdf } from '../pdf/notebook-recovery.js';
 import { getPdfJs } from '../pdf/libs.js';
-import { translate } from './i18n.js';
+import { UI_LANGUAGES } from '../config.js';
+import { prepareLanguages, translate } from './i18n.js';
 
 /** Textos da recuperação na tela Revisar. */
 export const RECOVERY_TEXTS = Object.freeze({
@@ -53,7 +54,13 @@ export async function rebuildNotebookJson(
     loadZip = getFflate,
   } = {}
 ) {
-  const bytes = new Uint8Array(await readFileBytes(file));
+  // O arquivo pode ter sido gerado em qualquer idioma da interface: os rótulos de todos os
+  // candidatos de `detectUiLanguage` precisam estar prontos antes da leitura (Decisão 92).
+  const [buffer] = await Promise.all([
+    readFileBytes(file),
+    prepareLanguages(Object.keys(UI_LANGUAGES)),
+  ]);
+  const bytes = new Uint8Array(buffer);
   if (/\.epub$/i.test(file.name)) {
     const { unzipSync } = await loadZip();
     return recoverNotebookFromEpub(bytes, { unzipSync, hoje: today, brokenCopy, idioma: language });

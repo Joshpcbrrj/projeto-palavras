@@ -1627,4 +1627,6 @@ export default {
   'Como está nesta cópia': 'このコピーのとおり',
   'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
     'このノートには、バージョン {n} の異なるコピーが 2 つあります。復習画面の「開いているノート」でコピーを比べ、組み合わせたノートを送ってください。',
+  'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
+    '選択した言語を読み込めませんでした。画面は前の言語のままです。もう一度お試しください。',
 };

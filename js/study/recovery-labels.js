@@ -16,7 +16,7 @@ import {
   REVIEW_MODE_LABEL,
   REVIEW_MODE_TEXTS,
 } from './notebook-content.js';
-import { translate } from '../services/i18n.js';
+import { isLanguageReady, translate } from '../services/i18n.js';
 
 const t = translate;
 export const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -43,7 +43,8 @@ export const LEGACY_LABELS = Object.freeze({
 export const CONTENT_LABEL = 'Conteúdo {n}';
 
 /**
- * Rótulos de um idioma da interface, iguais aos que o PDF e o EPUB escrevem.
+ * Rótulos de um idioma da interface, iguais aos que o PDF e o EPUB escrevem. O idioma precisa
+ * estar preparado (prepareLanguages); a recuperação prepara todos antes de ler o arquivo.
  * @param {string} language código de `UI_LANGUAGES`
  */
 export function recoveryLabels(language) {
@@ -179,7 +180,8 @@ export function recoveryLabels(language) {
       code,
     ]),
   };
-  labelsCache.set(language, labels);
+  // Antes do preparo do catálogo, os rótulos saem em português: não ficam guardados.
+  if (isLanguageReady(language)) labelsCache.set(language, labels);
   return labels;
 }
 

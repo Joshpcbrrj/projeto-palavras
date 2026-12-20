@@ -2,152 +2,40 @@
  * Tradução da interface. O código escreve os textos em português; os catálogos de
  * js/i18n/ (um por idioma de UI_LANGUAGES, menos o pt-BR, que é a origem) trazem a
  * tradução, com o texto em português como chave.
+ *
+ * Os catálogos carregam sob demanda (Decisão 92): cada fluxo prepara os idiomas de que
+ * precisa (`prepareLanguages`), e depois a tradução é síncrona. As partes ficam em
+ * `js/services/i18n/`: registro, carregador, tradução, modelos e observação. Este módulo
+ * reúne a interface pública e a troca do idioma da interface.
  */
 
 import { DEFAULT_UI_LANGUAGE, UI_LANGUAGES } from '../config.js';
 import { settings } from './settings.js';
-import enUS from '../i18n/en-US.js';
-import esES from '../i18n/es-ES.js';
-import frFR from '../i18n/fr-FR.js';
-import jaJP from '../i18n/ja-JP.js';
-import zhCN from '../i18n/zh-CN.js';
-import ruRU from '../i18n/ru-RU.js';
-import itIT from '../i18n/it-IT.js';
+import { prepareLanguages } from './i18n/loader.js';
+import { observeInterface, translateSubtree } from './i18n/observer.js';
 
-const CATALOG = {
-  'en-US': enUS,
-  'es-ES': esES,
-  'fr-FR': frFR,
-  'ja-JP': jaJP,
-  'zh-CN': zhCN,
-  'ru-RU': ruRU,
-  'it-IT': itIT,
-};
+export { translate, catalogKeys } from './i18n/translate.js';
+export { translateSubtree } from './i18n/observer.js';
+export { prepareLanguages } from './i18n/loader.js';
+export { isLanguageReady } from './i18n/registry.js';
 
-const TRANSLATABLE_ATTRIBUTES = ['aria-label', 'placeholder', 'title', 'alt', 'label'];
-const originalTexts = new WeakMap();
-const lastTranslations = new WeakMap();
-const originalAttributes = new WeakMap();
-const lastAttributes = new WeakMap();
-let observer;
+/** Textos da troca do idioma da interface. */
+export const UI_LANGUAGE_TEXTS = Object.freeze({
+  falha:
+    'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.',
+});
 
-function normalize(text) {
-  return String(text).replace(/\s+/g, ' ').trim();
-}
+const validLocale = (language) => (UI_LANGUAGES[language] ? language : DEFAULT_UI_LANGUAGE);
 
-// Chaves com marcadores, como "Estudar palavras capturadas ({n})", reconhecem textos com
-// números ou nomes. O formato do valor depende do nome do marcador; o valor capturado é
-// mantido como está, exceto em {t}, que também é traduzido (idiomas, estados, erros).
-const MARKER = /\{(\w+)\}/g;
-const FORMATS = { n: '\\d+', atual: '\\d+', total: '\\d+', v: '[\\d.,]+' };
-const fixedText = (key) => key.replace(MARKER, '').length;
+/** Idioma em que a interface está agora. */
+export const currentUiLanguage = () => validLocale(settings.get('idiomaInterface'));
 
-function compileTemplate(key) {
-  const parts = key.split(MARKER);
-  const fallback = parts.map((part, i) =>
-    i % 2 ? `(?<${part}>${FORMATS[part] || '.+?'})` : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  );
-  return { key, regex: new RegExp(`^${fallback.join('')}$`, 'u') };
-}
-
-// Os mais específicos (com mais texto fixo) são testados primeiro.
-const MODELS = [...new Set(Object.values(CATALOG).flatMap(Object.keys))]
-  .filter((key) => key.search(MARKER) !== -1)
-  .sort((a, b) => fixedText(b) - fixedText(a))
-  .map(compileTemplate);
-
-function translateTemplate(original, language) {
-  const catalog = CATALOG[language];
-  for (const { key, regex } of MODELS) {
-    const match = catalog[key] && regex.exec(original);
-    if (!match) continue;
-    return catalog[key].replace(MARKER, (_marker, name) => {
-      // Os catálogos preservam os marcadores das chaves (teste em i18n-telas), então cada
-      // marcador da tradução tem o seu valor.
-      const value = match.groups[name];
-      return name === 't' ? buscarTraducao(value, language) || value : value;
-    });
-  }
-  return undefined;
-}
-
-function buscarTraducao(text, language) {
-  const catalog = CATALOG[language];
-  if (!catalog) return undefined;
-  const original = normalize(text);
-  if (catalog[original]) return catalog[original];
-  // Textos com números ou nomes ("Frase 2 de 5", "Página 1 de 2"): pelos modelos.
-  const model = translateTemplate(original, language);
-  if (model) return model;
-  const withIcon = original.match(/^((?:\p{Extended_Pictographic}|[←✕★])\uFE0F?\s+)(.+)$/u);
-  const withoutIcon = withIcon && buscarTraducao(withIcon[2], language);
-  if (withoutIcon) return `${withIcon[1]}${withoutIcon}`;
-  const withFlag = original.match(/^(\p{Regional_Indicator}{2}\s+)(.+)$/u);
-  const name = withFlag && catalog[withFlag[2]];
-  return name ? `${withFlag[1]}${name}` : undefined;
-}
-
-export function translate(text, language = settings.get('idiomaInterface')) {
-  return buscarTraducao(text, language) || text;
-}
-
-/** O nó de texto está num conteúdo do usuário ou num bloco que não se traduz. */
-function ignoreText(node) {
-  return Boolean(
-    node.parentElement.closest(
-      '[contenteditable="true"], [data-i18n-ignore], #readerText, #flashcardText, textarea, .material__title, .material__text, .item-list__text, .flashcard__context'
-    )
-  );
-}
-
-export function translateSubtree(root, language = settings.get('idiomaInterface')) {
-  if (!root) return;
-  const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (text.nextNode()) {
-    const node = text.currentNode;
-    if (ignoreText(node)) continue;
-    const current = node.nodeValue;
-    if (!originalTexts.has(node) || current !== lastTranslations.get(node)) {
-      originalTexts.set(node, current);
-    }
-    const original = originalTexts.get(node);
-    const translation = buscarTraducao(original, language) || original.trim();
-    const start = original.search(/\S|$/);
-    const end = original.search(/\s*$/);
-    const formatted = `${original.slice(0, start)}${translation}${original.slice(end)}`;
-    if (current !== formatted) node.nodeValue = formatted;
-    lastTranslations.set(node, formatted);
-  }
-
-  const elements = [root, ...root.querySelectorAll('*')];
-  for (const element of elements) {
-    if (element.closest?.('[contenteditable="true"], [data-i18n-ignore]')) continue;
-    for (const attribute of TRANSLATABLE_ATTRIBUTES) {
-      const value = element.getAttribute?.(attribute);
-      if (!value) continue;
-      let originals = originalAttributes.get(element);
-      if (!originals) {
-        originals = new Map();
-        originalAttributes.set(element, originals);
-      }
-      let applied = lastAttributes.get(element);
-      if (!applied) {
-        applied = new Map();
-        lastAttributes.set(element, applied);
-      }
-      if (!originals.has(attribute) || value !== applied.get(attribute)) {
-        originals.set(attribute, value);
-      }
-      const original = originals.get(attribute);
-      const translation = buscarTraducao(original, language) || original;
-      if (value !== translation) element.setAttribute(attribute, translation);
-      applied.set(attribute, translation);
-    }
-  }
-}
-
+/**
+ * Aplica um idioma já preparado: o seletor, o `lang` da página e os textos e atributos.
+ * @returns {string} o idioma aplicado (o português, se o código não for da interface)
+ */
 export function applyUiLanguage(language) {
-  const locale = UI_LANGUAGES[language] ? language : DEFAULT_UI_LANGUAGE;
+  const locale = validLocale(language);
   const selector = document.getElementById('uiLanguage');
   if (selector) selector.value = locale;
   document.documentElement.lang = locale;
@@ -158,42 +46,50 @@ export function applyUiLanguage(language) {
   return locale;
 }
 
-export function initUiLanguage() {
+let generation = 0;
+
+/**
+ * Troca o idioma da interface: prepara o catálogo e só então aplica. Vale a troca mais
+ * recente; uma anterior que termine depois é descartada. Se o catálogo não carregar, a
+ * interface continua no idioma anterior, e escolher de novo tenta outra vez.
+ * @param {string} language
+ * @param {object} [options]
+ * @param {(message: string) => void} [options.onFailure] aviso da falha, já traduzido
+ * @param {object} [options.loaders] injetável para testes
+ * @returns {Promise<string|null>} o idioma aplicado; null se a troca falhou ou foi superada
+ */
+export async function changeUiLanguage(language, { onFailure = () => {}, loaders } = {}) {
+  const locale = validLocale(language);
+  const current = ++generation;
+  const selector = document.getElementById('uiLanguage');
+  selector?.setAttribute('aria-busy', 'true');
+  let failed = false;
+  try {
+    await prepareLanguages([locale], loaders ? { loaders } : {});
+  } catch (error) {
+    console.warn('Catálogo do idioma não carregado:', error);
+    failed = true;
+  }
+  if (current !== generation) return null;
+  selector?.removeAttribute('aria-busy');
+  if (failed) {
+    if (selector) selector.value = currentUiLanguage();
+    onFailure(UI_LANGUAGE_TEXTS.falha);
+    return null;
+  }
+  settings.set('idiomaInterface', locale);
+  return applyUiLanguage(locale);
+}
+
+/**
+ * Liga o seletor de idioma e a tradução do que as telas inserem depois.
+ * @param {{onFailure?: (message: string) => void}} [options]
+ */
+export function initUiLanguage({ onFailure } = {}) {
   const selector = document.getElementById('uiLanguage');
   if (!selector) return;
   // Sem idioma válido nas preferências, `applyUiLanguage` usa o padrão no seletor.
   applyUiLanguage(settings.get('idiomaInterface'));
-  selector.addEventListener('change', () => {
-    settings.set('idiomaInterface', selector.value);
-    applyUiLanguage(selector.value);
-  });
-
-  observer?.disconnect();
-  observer = new MutationObserver((mutations) => {
-    const language = settings.get('idiomaInterface');
-    for (const mutation of mutations) {
-      if (mutation.type === 'characterData') {
-        translateSubtree(mutation.target.parentElement, language);
-      } else if (mutation.type === 'attributes') {
-        translateSubtree(mutation.target, language);
-      } else {
-        mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === Node.ELEMENT_NODE) translateSubtree(node, language);
-          else if (node.nodeType === Node.TEXT_NODE) translateSubtree(node.parentElement, language);
-        });
-      }
-    }
-  });
-  observer.observe(document.body, {
-    attributes: true,
-    attributeFilter: TRANSLATABLE_ATTRIBUTES,
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
-}
-
-/** Chaves (textos de origem em português) presentes no catálogo de um idioma. */
-export function catalogKeys(language) {
-  return Object.keys(CATALOG[language] || {});
+  selector.addEventListener('change', () => changeUiLanguage(selector.value, { onFailure }));
+  observeInterface();
 }

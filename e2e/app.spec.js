@@ -57,6 +57,77 @@ test('troca o idioma da interface', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'O que você quer fazer hoje?' })).toBeVisible();
 });
 
+test('carrega o catálogo do idioma só quando ele é escolhido', async ({ page }) => {
+  const catalogs = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/js/i18n/')) catalogs.push(new URL(request.url()).pathname);
+  });
+  await open(page);
+  // O português é a origem: a abertura não importa nenhum catálogo.
+  expect(catalogs).toEqual([]);
+  await page.selectOption('#uiLanguage', 'en-US');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  await page.selectOption('#uiLanguage', 'pt-BR');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  await page.selectOption('#uiLanguage', 'en-US');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  // Reutilizado na visita: uma importação só.
+  expect(catalogs).toEqual(['/js/i18n/en-US.js']);
+});
+
+test('trocas rápidas: vale o último idioma escolhido', async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/js/i18n/en-US.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await open(page);
+  await page.selectOption('#uiLanguage', 'en-US');
+  await expect(page.locator('#uiLanguage')).toHaveAttribute('aria-busy', 'true');
+  await page.selectOption('#uiLanguage', 'es-ES');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
+  const late = page.waitForResponse('**/js/i18n/en-US.js');
+  release();
+  // O inglês chega depois e é descartado: a interface fica em espanhol.
+  await late;
+  await expect(page.locator('#uiLanguage')).not.toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
+  await expect(page.locator('#uiLanguage')).toHaveValue('es-ES');
+  await expect(page.getByRole('heading', { name: '¿Qué quieres hacer hoy?' })).toBeVisible();
+});
+
+test.describe('sem o catálogo do japonês', () => {
+  // A importação recusada aparece no console do navegador.
+  test.use({ expectedErrors: [/ERR_FAILED|dynamically imported module|ja-JP\.js/i] });
+
+  test('falha ao carregar um idioma: mantém a interface e permite tentar de novo', async ({
+    page,
+  }) => {
+    await page.route('**/js/i18n/ja-JP.js', (route) => route.abort());
+    await open(page);
+    await page.selectOption('#uiLanguage', 'en-US');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+    await page.selectOption('#uiLanguage', 'ja-JP');
+    await expect(
+      page.getByText(
+        'The chosen language could not be loaded. The interface stays in the previous language. Try again.'
+      )
+    ).toBeVisible();
+    await expect(page.locator('#uiLanguage')).toHaveValue('en-US');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+    await expect(
+      page.getByRole('heading', { name: 'What would you like to do today?' })
+    ).toBeVisible();
+    await checkAccessibility(page, 'Aviso de falha do idioma');
+
+    await page.unroute('**/js/i18n/ja-JP.js');
+    await page.selectOption('#uiLanguage', 'ja-JP');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja-JP');
+    await expect(page.getByRole('heading', { name: '今日は何をしますか？' })).toBeVisible();
+  });
+});
+
 test('alterna o tema escuro', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await open(page);

@@ -1625,4 +1625,6 @@ export default {
   'Como está nesta cópia': 'Как в этой копии',
   'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
     'У этой тетради есть две разные копии версии {n}. Сравните копии в «Открытых тетрадях» на экране «Повторение» и отправьте объединённую тетрадь.',
+  'Não foi possível carregar o idioma escolhido. A interface continua no idioma anterior. Tente de novo.':
+    'Не удалось загрузить выбранный язык. Интерфейс остаётся на прежнем языке. Попробуйте ещё раз.',
 };
