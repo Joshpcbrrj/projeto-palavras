@@ -984,6 +984,14 @@ export default {
     'Les lignes vides et les espaces en trop des textes.',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'Les identifiants internes des contenus (l’app en crée d’autres).',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
+    'Lecture du fichier EPUB impossible. Il est peut-être incomplet ou endommagé. Utilisez une autre copie ou le fichier JSON.',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
+    'Le texte et la structure du fichier EPUB dépassent 120 Mio. Utilisez le fichier JSON du cahier.',
+  'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
+    'La couverture du fichier EPUB est absente, incompatible ou trop volumineuse.',
+  'Um ou mais capítulos do EPUB não puderam ser lidos.':
+    'Impossible de lire un ou plusieurs chapitres du fichier EPUB.',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     'L’image de couverture (le PDF ne garde pas l’image dans un format que l’app peut rouvrir).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':

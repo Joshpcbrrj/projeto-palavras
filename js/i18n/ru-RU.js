@@ -968,6 +968,14 @@ export default {
     'Пустые строки и лишние пробелы в текстах.',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'Внутренние идентификаторы записей (приложение создаст новые).',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
+    'Не удалось прочитать EPUB. Возможно, файл неполный или повреждён. Используйте другую копию или JSON.',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
+    'Текст и структура EPUB занимают более 120 МиБ. Используйте JSON-файл тетради.',
+  'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
+    'Обложка EPUB отсутствует, имеет неподдерживаемый формат или превышает допустимый размер.',
+  'Um ou mais capítulos do EPUB não puderam ser lidos.':
+    'Не удалось прочитать одну или несколько глав EPUB.',
   'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
     'Изображение обложки (PDF не хранит изображение в формате, который приложение может открыть снова).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':

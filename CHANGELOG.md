@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.46.9] - 2026-12-19
+
+### Corrigido
+
+- Ao refazer o JSON de um Caderno EPUB, o app extrai apenas a estrutura, os capítulos da ordem de leitura e a capa indicada. Avisa sobre capítulos ausentes, capas descartadas, excesso de tamanho e arquivos corrompidos. Se a pessoa sair da tela, o resultado pendente é descartado.
+
 ### Alterado
 
 - A Decisão 96 integra o planejamento do desenvolvimento com Claude e Codex às Estabilizações 12–14, com revisão dos 74 prompts nos marcos existentes.

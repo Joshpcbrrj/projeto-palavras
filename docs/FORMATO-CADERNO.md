@@ -514,6 +514,8 @@ Seção "Notas" depois de todas as lições, no sumário, com a seção ligada e
 
 ### Recuperação pelas páginas
 
+Ao refazer o JSON pelo EPUB, aplicam-se os [limites de extração e de capa](FORMATO-EPUB.md#limites-ao-refazer-o-json). O limite do JSON continua em 20 MiB.
+
 `buildRecoveredNotebook` refaz cada nota pelo título, pela linha de datas e pelo corpo (títulos, parágrafos, listas, checkbox, negrito e itálico), com ids novos, e os links pelo rótulo "(Conteúdo N · título)" ou o antigo "(Lição N · título)", mapeado para as lições e notas recuperadas. Perdas registradas (`LOSSES`): nota que não pôde ser lida (`noteUnread`), datas ou número de edições ausentes (`noteEdits`, que voltam como a data de criação e 0), link cujo destino não foi recuperado (`noteLink`, vira texto), blocos com escrita fora do alfabeto latino que viraram imagem no PDF (`noteImages`) e seção desligada (`notesHidden`: as notas não estão nas páginas e só a cópia do JSON as guarda). Datas futuras viram a data de hoje, e o texto é cortado no limite.
 
 ## Tipos de Caderno e de lição (E03, Decisões 55, 64 e 69)

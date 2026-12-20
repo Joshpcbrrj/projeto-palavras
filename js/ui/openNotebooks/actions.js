@@ -121,11 +121,12 @@ export async function rebuildJson(visit, button, light, onChange) {
     });
   } catch (error) {
     console.error(error);
-    toast.erro(error.message);
+    if (button.isConnected) toast.erro(error.message);
     return;
   } finally {
     button.disabled = false;
   }
+  if (!button.isConnected) return;
   const { caderno: notebook, losses, summary } = result;
   const ok = await confirmDialog({
     titulo: RECOVERY_TEXTS.titulo,
@@ -138,7 +139,7 @@ export async function rebuildJson(visit, button, light, onChange) {
     </div>`,
     confirmDialog: RECOVERY_TEXTS.confirmDialog,
   });
-  if (!ok) return;
+  if (!ok || !button.isConnected) return;
   visit.state = registerOpenNotebook(
     visit.state,
     notebookEntry(notebook, rebuiltJsonName(light.fileName))

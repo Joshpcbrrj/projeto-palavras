@@ -231,6 +231,8 @@ Editar uma lição (P5d e P5e, Prompt 13 (feito)) fica em `study/notebook-edit.j
 
 #### Palavras repetidas
 
+Na recuperação do Caderno EPUB, `epub/notebook-recovery.js` seleciona entradas pelo filtro do fflate antes da descompactação, confere os tamanhos e entrega os dados visíveis e as perdas ao contrato comum com o PDF. Os [limites de recuperação](FORMATO-EPUB.md#limites-ao-refazer-o-json) são próprios dessa leitura. A interface descarta o resultado quando o botão de origem sai da tela durante a leitura ou confirmação.
+
 As palavras repetidas entre lições (P5f, Prompt 14 (feito)) são calculadas na hora por `study/notebook-repeated.js` (`repeatedWords`), sem campo no JSON. A tela usa o resultado na lista de lições (`ui/notebookActions.js`, com o botão que leva à lição de origem, `goToLesson`), no aviso da versão nova (`newVersionState`) e no diálogo "Editar". Para os arquivos, `buildNotebookContent` põe no pacote de desenho de cada lição o campo `repetidos` (o aviso já traduzido e a lição de origem, na ordem dos itens), que nunca vai para o JSON: `pdf/exporter.js` desenha o aviso como linha de detalhe e guarda a posição em `Writer.links`, e `pdf/notebook.js` cria os links internos depois que todas as lições têm página; `epub/exporter.js` escreve o aviso com o link que `epub/notebook.js` monta para o capítulo da origem. A recuperação (`study/notebook-recovery.js`) ignora a linha do aviso.
 
 #### Lição e sessão

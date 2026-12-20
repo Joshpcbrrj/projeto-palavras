@@ -91,9 +91,10 @@ export function uploadStateHtml(upload, errors, { withoutFile } = {}) {
  * confirmação que mostra o resumo e as perdas, como a tela Revisar.
  * @param {object} light o Caderno enviado sem a cópia do JSON
  * @param {Date} today a data da janela, a mesma das outras operações dela
+ * @param {HTMLElement} button botão da operação ainda ativa
  * @returns {Promise<object|null>} a entrada do Caderno refeito, ou null
  */
-export async function rebuildUploadedJson(light, today) {
+export async function rebuildUploadedJson(light, today, button) {
   const language = currentLanguage();
   let result;
   try {
@@ -104,9 +105,10 @@ export async function rebuildUploadedJson(light, today) {
     });
   } catch (error) {
     console.error(error);
-    toast.erro(error.message);
+    if (button.isConnected) toast.erro(error.message);
     return null;
   }
+  if (!button.isConnected) return null;
   const { caderno: notebook, losses, summary } = result;
   const ok = await confirmDialog({
     titulo: RECOVERY_TEXTS.titulo,
@@ -119,7 +121,7 @@ export async function rebuildUploadedJson(light, today) {
     </div>`,
     confirmDialog: RECOVERY_TEXTS.confirmDialog,
   });
-  if (!ok) return null;
+  if (!ok || !button.isConnected) return null;
   toast.sucesso(RECOVERY_TEXTS.sucesso);
   return notebookEntry(notebook, `${light.fileName.replace(/\.[^.]+$/, '')}.json`);
 }
@@ -212,7 +214,7 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
         if (!rebuild) return;
         const upload = uploadState(state);
         rebuild.disabled = true;
-        const rebuilt = await rebuildUploadedJson(upload.leve, today());
+        const rebuilt = await rebuildUploadedJson(upload.leve, today(), rebuild);
         rebuild.disabled = false;
         if (!rebuilt) return;
         state = registerOpenNotebook(state, rebuilt);
