@@ -1,0 +1,47 @@
+# Editar um conteúdo e "Novo conteúdo"
+
+[← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Conteúdos
+
+| Ficha    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Estado   | Disponível                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Acesso   | Botão "Editar" de cada conteúdo no card "Cadernos abertos"; "Editar Caderno" → "Editar um conteúdo" na tela inicial; botão "Novo conteúdo" do card                                                                                                                                                                                                                                                                                                                                                                                   |
+| Módulos  | [`study/content-edit.js`](../../js/study/content-edit.js), [`study/notebook-edit.js`](../../js/study/notebook-edit.js), [`study/notebook-items.js`](../../js/study/notebook-items.js), [`ui/notebookEdit.js`](../../js/ui/notebookEdit.js), [`ui/newLessonType.js`](../../js/ui/newLessonType.js), [`ui/writtenLesson.js`](../../js/ui/writtenLesson.js), [`screens/ContentEditorScreen.js`](../../js/screens/ContentEditorScreen.js)                                                                                                |
+| Testes   | [`content-edit.test.js`](../../tests/content-edit.test.js), [`content-edit-screen.test.js`](../../tests/content-edit-screen.test.js), [`notebook-edit.test.js`](../../tests/notebook-edit.test.js), [`notebook-items.test.js`](../../tests/notebook-items.test.js), [`lesson-details-screen.test.js`](../../tests/lesson-details-screen.test.js), [`written-lesson-card.test.js`](../../tests/written-lesson-card.test.js), [`e2e/content.spec.js`](../../e2e/content.spec.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js) |
+| Formatos | [FORMATO-CADERNO, "Editar uma lição" e "Campos por item"](../FORMATO-CADERNO.md#editar-uma-lição-p5d-e-p5e)                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Decisões | 83 (editor geral e o de Idiomas), 85 (volta ao card, tradução, "Nova lição"), 55d (campos guardados na troca de tipo)                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+## Objetivo
+
+Corrigir ou ampliar um conteúdo que já está num Caderno, e acrescentar conteúdos novos escritos no app.
+
+## Fluxo normal
+
+- **Tipos do editor geral** (todos menos Palavras, Frases e Texto de Idiomas): "Editar" abre o editor geral com o conteúdo, o Caderno e "Conteúdo N". "Salvar no Caderno" aplica e volta ao card ("Conteúdo editado.").
+- **Palavras e Frases:** o diálogo "Editar conteúdo" edita significado, nota e contexto (só Palavras), remove itens (com confirmação) e acrescenta itens, um por linha (entram sem progresso).
+- **Texto de Idiomas:** o mesmo diálogo acrescenta parágrafos no fim. As marcações "Revisar" e a tradução alinhada dos trechos antigos continuam valendo. Com tradução alinhada, cada trecho novo pede a sua tradução, uma por linha.
+- **Corpo com tradução no editor geral:** o trecho que não mudou fica com a tradução e a marcação "Revisar", mesmo em outro lugar. O trecho novo ou alterado pede a tradução.
+- **Variante:** nos idiomas com mais de uma variante, dá para trocar a variante sem perder o progresso, dentro do idioma-base do Caderno. Fora do tipo Idiomas, o conteúdo pode passar para qualquer idioma.
+- **"Novo conteúdo":** primeiro a escolha do tipo, entre os que o Caderno aceita. Os tipos do editor geral abrem o editor com este Caderno já escolhido; os de Idiomas, o diálogo de sempre.
+
+## Alternativas e cancelamento
+
+- Trechos sem tradução: "Completar" ou "Salvar sem a tradução alinhada" (a tradução de todos os trechos sai).
+- Se o Caderno fechar durante a edição: "Este Caderno não está mais aberto. Abra o arquivo dele de novo para editar."
+- Sair do editor com mudanças pergunta antes.
+
+## Regras
+
+- Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.
+- Editar o corpo conta como dia de estudo (Decisão 9). Editar só tipo, campos e etiquetas não conta. Nos dois casos, a versão nova sai uma vez por download.
+- Um item que já está no conteúdo não entra de novo ("Essa palavra já está nesta lição."). Salvar sem nenhuma mudança é recusado.
+- O Caderno leve aberto sozinho ("Aguardando o JSON") não mostra a lista nem o botão "Editar".
+- Trocar o tipo guarda os campos que o tipo novo não usa.
+
+## Acessibilidade e idiomas
+
+Diálogos por `openDialog`. O foco volta ao card do conteúdo. Textos nos 8 idiomas.
+
+## Evolução
+
+Escolha da tradução embaixo ou ao final por conteúdo: [Prompt 7](../../prompts/abertos/07-etiquetas-revisao-e-limite-por-conteudo.md).

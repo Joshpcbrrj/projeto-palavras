@@ -1,6 +1,6 @@
 # PROMPT 34 — Documentação técnica (1/2): estrutura, inglês e migração de docs/
 
-**Critério da revisão de qualidade (Decisão 94)** — Declarar fonte canônica em inglês e testar links após movimentação dos documentos. Preservar índice, páginas individuais de funcionalidades, matrizes e verificações da Estabilização 12–13.
+**Critério da revisão de qualidade (Decisão 94)** — Declarar fonte canônica em inglês e testar links após movimentação dos documentos. Preservar índice, páginas individuais de funcionalidades, matrizes e verificações da Estabilização 12–13. O destino de `docs/FUNCIONALIDADES.md` e de `docs/funcionalidades/` está na seção "Migração" do [índice](../../docs/FUNCIONALIDADES.md#migração-prompts-34-e-35): as páginas já têm nomes em inglês e vão com `git mv` para `docs/en/features/`.
 
 - [ ] Feito
 

@@ -235,6 +235,7 @@ O Vite informa o endereço local, normalmente `http://localhost:5173`.
 
 O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáticos e as bibliotecas necessárias; preferências e materiais de estudo não são persistidos.
 
+- [`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md) — índice das funcionalidades, com uma página por funcionalidade: acesso, regras, limites, erros, módulos e testes.
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache do PWA.
 - [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados.
 - [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB, reabertura e escolha da biblioteca.

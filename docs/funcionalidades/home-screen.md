@@ -1,0 +1,39 @@
+# Tela inicial
+
+[← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Interface
+
+| Ficha    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Estado   | Disponível. A faixa "Manual do app" está Oculta até o Prompt 37 (lista `MANUAL_GUIDES` vazia)                                                                                                                                                                                                                                                                                                                                                                                              |
+| Acesso   | `#/` (início); subpágina Idiomas em `#/idiomas`                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Módulos  | [`screens/MenuScreen.js`](../../js/screens/MenuScreen.js), [`screens/LanguagesScreen.js`](../../js/screens/LanguagesScreen.js), [`study/home-actions.js`](../../js/study/home-actions.js), [`ui/homeActions.js`](../../js/ui/homeActions.js), [`ui/chooseNotebook.js`](../../js/ui/chooseNotebook.js)                                                                                                                                                                                      |
+| Testes   | [`menu-screen.test.js`](../../tests/menu-screen.test.js), [`main.test.js`](../../tests/main.test.js), [`components.test.js`](../../tests/components.test.js), [`home-actions.test.js`](../../tests/home-actions.test.js), [`home-notebook-choice.test.js`](../../tests/home-notebook-choice.test.js), [`languages-support-screens.test.js`](../../tests/languages-support-screens.test.js), [`screens.test.js`](../../tests/screens.test.js), [`e2e/home.spec.js`](../../e2e/home.spec.js) |
+| Decisões | 74 (tela pelo Caderno), 80 e 81(b) (Criar conteúdo e Continuar), 83(i, j, n), 84(d, e) e 85(f) (cartões e ícones)                                                                                                                                                                                                                                                                                                                                                                          |
+
+## Objetivo
+
+Começar pelo Caderno e chegar a qualquer funcionalidade em poucos passos, sem perder nenhum caminho antigo.
+
+## Organização (de cima para baixo)
+
+1. **Faixa "Manual do app"** com "Ver na tela", "PDF" e "EPUB": só aparece quando existe o guia do idioma da interface.
+2. **Caderno:** [Criar Caderno](notebook-create.md), [Abrir Caderno](notebook-open.md) e [Editar Caderno](notebook-edit.md).
+3. **Criar conteúdo:** um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre) e "Mais tipos" ([Criar conteúdo](content-create.md)).
+4. **Continuar:** [Abrir conteúdo salvo](content-open-saved.md), [Abrir marcador](bookmark.md) e o lugar do calendário.
+5. **Rodapé:** a linha [Apoie o projeto](support-page.md).
+
+**Subpágina Idiomas:** Textos, Frases e Palavras, com os mesmos textos e rotas de antes, "Criar Caderno" com o tipo Idiomas e "Abrir marcador".
+
+## Regras
+
+- Mudança nesta tela começa por uma demo em imagem aprovada pelo dono do projeto, e nenhum caminho existente se perde (os endereços antigos continuam abrindo as mesmas telas).
+- A ajuda de cada cartão diz só o que já existe.
+- Editores de cada tipo vivem numa rota e num módulo próprios do `index.html`, não em outro HTML.
+
+## Acessibilidade e idiomas
+
+Todos os itens são botões ou links com rótulo. Os ícones dos cartões têm 32 px. Em 320 px de largura, nada passa da tela. Testado com axe nos três navegadores, no computador e no celular. Textos nos 8 idiomas.
+
+## Evolução
+
+Manual do app ([Prompts 37](../../prompts/abertos/37-guia-de-uso-1-2-conteudo-fonte.md) e [38](../../prompts/abertos/38-guia-de-uso-2-2-8-idiomas.md)), calendário ([Prompt 4](../../prompts/abertos/04-calendario-de-revisoes.md)), visualizador ([Prompt 5](../../prompts/abertos/05-visualizador-de-arquivos.md)) e subtelas ([Prompt 6](../../prompts/abertos/06-subtelas-da-tela-inicial.md)). Redesenho: [Prompt 28](../../prompts/abertos/28-redesign-de-layout-ui-ux.md).

@@ -1,0 +1,46 @@
+# Exportar material (PDF, EPUB e kits)
+
+[← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Arquivos
+
+| Ficha    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Estado   | Disponível                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Acesso   | Cartão "Exportar para estudar depois" nas telas Textos, Frases e Palavras                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Módulos  | [`study/study-export.js`](../../js/study/study-export.js), [`services/export.js`](../../js/services/export.js), [`services/export-epub.js`](../../js/services/export-epub.js), [`ui/exportActions.js`](../../js/ui/exportActions.js), [`pdf/exporter.js`](../../js/pdf/exporter.js), [`epub/exporter.js`](../../js/epub/exporter.js), [`contracts/package.js`](../../js/contracts/package.js)                                                                                                                                                    |
+| Testes   | [`pdf-exporter.test.js`](../../tests/pdf-exporter.test.js), [`format.test.js`](../../tests/format.test.js), [`format-bytes.test.js`](../../tests/format-bytes.test.js), [`epub-exporter.test.js`](../../tests/epub-exporter.test.js), [`export-actions.test.js`](../../tests/export-actions.test.js), [`export-epub.test.js`](../../tests/export-epub.test.js), [`pdf-roundtrip.test.js`](../../tests/pdf-roundtrip.test.js), [`package-contract.test.js`](../../tests/package-contract.test.js), [`e2e/files.spec.js`](../../e2e/files.spec.js) |
+| Formatos | [FORMATO-PDF](../FORMATO-PDF.md) e [FORMATO-EPUB](../FORMATO-EPUB.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Decisões | 5, 13 (formatos), 81(a) (pacote v3), 41 e 42 (layout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+
+## Objetivo
+
+Levar o material estudado num arquivo bonito, que a pessoa guarda e reabre no app para continuar a revisão.
+
+## Comportamento
+
+- **Opções:** PDF, EPUB, kit PDF + MP3, kit EPUB + MP3 ou só o MP3 ([MP3](mp3-export.md)).
+- O PDF e o EPUB saem do mesmo pacote (`prepareExportPackage`), com os mesmos dados e metadados. O pacote vai embutido (PDF: propriedades; EPUB: `ap:pacote`), e o app reabre o arquivo com fidelidade total.
+- O arquivo pode levar a data de revisão escolhida (a etapa recomendada vem marcada), o progresso, o significado e a nota de cada item, o contexto das palavras e a fonte.
+- O quadro "Como revisar este arquivo" fecha o conteúdo.
+- Nome: `<modo>_<título>_<data>_<hora>.pdf` (`texto`, `frases` ou `palavras`). No kit, o PDF ou o EPUB e o MP3 têm o mesmo nome-base.
+
+## Alternativas
+
+Tradução opcional para o português ([Tradução](translation.md)). Criar ou incrementar um Caderno no mesmo cartão ([Caderno a partir de um material](notebook-from-material.md)). Salvar o [Marcador](bookmark.md).
+
+## Regras e limites
+
+- O PDF desenha só Latin-1 com as fontes padrão. Outros alfabetos viram imagem, com as fontes do aparelho; os dados exatos continuam no pacote.
+- Mudança incompatível no pacote exige marcador novo, sem leitura da versão anterior (regra dos formatos).
+- O EPUB é EPUB 3, validado pelo `npm run epubcheck`; não tem `toc.ncx`.
+
+## Erros
+
+Falha na biblioteca (jsPDF ou fflate) ou na geração: mensagem no idioma da interface, sem arquivo pela metade.
+
+## Privacidade
+
+Gerado no navegador. As bibliotecas vêm de CDN com versão fixa e SRI, e o texto não é enviado a nenhum serviço.
+
+## Evolução
+
+Fim dos avulsos da versão 3 na 4.0.0 (Decisão 51). Fonética no PDF e no EPUB: [Prompt 16](../../prompts/abertos/16-fonetica-no-pdf-no-epub-e-no.md).

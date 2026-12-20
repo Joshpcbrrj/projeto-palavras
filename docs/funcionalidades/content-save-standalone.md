@@ -1,0 +1,45 @@
+# Salvar avulso
+
+[← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Conteúdos
+
+| Ficha    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Acesso   | Editor geral, botão "Salvar avulso", com a escolha do formato                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Módulos  | [`study/content-editor.js`](../../js/study/content-editor.js) (`contentPackage`, `contentFileName`, `SAVE_FORMATS`), [`study/content-file.js`](../../js/study/content-file.js), [`screens/content/save.js`](../../js/screens/content/save.js), [`contracts/package.js`](../../js/contracts/package.js)                                                                                                                                                               |
+| Testes   | [`content-standalone.test.js`](../../tests/content-standalone.test.js), [`format-content.test.js`](../../tests/format-content.test.js), [`content-standalone-files.test.js`](../../tests/content-standalone-files.test.js), [`content-standalone-epub.test.js`](../../tests/content-standalone-epub.test.js), [`content-editor-standalone-screen.test.js`](../../tests/content-editor-standalone-screen.test.js), [`e2e/content.spec.js`](../../e2e/content.spec.js) |
+| Formatos | [FORMATO-PDF, "Conteúdo avulso"](../FORMATO-PDF.md#conteúdo-avulso-3440-prompt-3-parte-1b-decisões-81a-e-83f-a-83h) e [FORMATO-EPUB](../FORMATO-EPUB.md)                                                                                                                                                                                                                                                                                                             |
+| Decisões | 81(a) (pacote v3 com campos opcionais), 87 (integridade), 95                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+## Objetivo
+
+Guardar um conteúdo fora de qualquer Caderno, num arquivo da pessoa.
+
+## Fluxo normal
+
+1. "Salvar avulso" pede o formato: JSON, PDF ou EPUB.
+2. O app gera um arquivo por vez. O nome é `conteudo_<título>_<data>_<hora>.<formato>`.
+3. O PDF e o EPUB mostram o nome do tipo no cabeçalho, os campos antes do corpo e a dica de como reabrir o arquivo.
+4. A linha de estado passa por "Preparando o arquivo…" e "Arquivo gerado" ([Estado do salvamento](save-status.md)).
+
+## Alternativas e cancelamento
+
+- A pessoa pode continuar escrevendo durante a geração. O que mudar nesse tempo não entra no arquivo, e o app avisa uma vez ("As novas alterações não entram neste download. Salve novamente para incluí-las.").
+- Mesmo depois de baixar, o editor pede confirmação antes de descartar uma etiqueta digitada ou adicionada, porque o avulso não guarda etiquetas.
+
+## Regras e limites
+
+- O pacote é o mesmo v3 do material de Idiomas, com `tipoConteudo` e `campos` opcionais. O marcador do formato não muda (exceção da Decisão 81).
+- O app só sabe que o navegador recebeu o arquivo. A pessoa confere na pasta de downloads.
+
+## Privacidade
+
+Gerado no navegador. Nada é guardado no site.
+
+## Formatos
+
+PDF e EPUB andam juntos (`study/content-file.js`, usado pelos dois). O EPUB é validado pelo `npm run epubcheck`.
+
+## Evolução
+
+A partir da 4.0.0, os avulsos da versão 3 deixam de abrir (Decisão 51; aviso no README). Etiquetas no avulso: [Prompt 7](../../prompts/abertos/07-etiquetas-revisao-e-limite-por-conteudo.md).

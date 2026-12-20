@@ -7,6 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
+- Estabilização 12b (parte 1): o índice `docs/FUNCIONALIDADES.md` e 40 páginas em `docs/funcionalidades/`, uma por funcionalidade, nos grupos Cadernos, Conteúdos, Estudo e revisão, Arquivos, Áudio, Interface e Instalação e privacidade. Cada página tem a ficha (estado, acesso, módulos, testes, formatos e decisões) e os tópicos que se aplicam. O índice liga cada rota e cada teste de ponta a ponta às páginas, tem um glossário e prepara a migração dos Prompts 34 e 35. Os nomes dos arquivos já estão em inglês. Links no README, na ARQUITETURA, no CONTRIBUTING e nas instruções.
 - Estabilização 12a: a linha de base das leituras exigidas dos agentes, com o commit de referência, dez cenários fixados e a medida em bytes e palavras. Também o inventário das 125 obrigações das instruções, dos contratos, das decisões e dos prompts, com gatilho, destino proposto e evidência, conferido nos dois sentidos. As sessões reais com o Claude e o Codex ficaram pendentes.
 
 ## [3.49.0] - 2026-12-20
