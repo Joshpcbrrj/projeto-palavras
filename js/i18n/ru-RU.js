@@ -1540,4 +1540,89 @@ export default {
   'Que tipo de conteúdo?': 'Какой тип записи?',
   'No editor': 'В редакторе',
   'Sugerido para este Caderno': 'Рекомендуется для этой тетради',
+  // Estabilização 09: cópias do mesmo Caderno.
+  'Há duas cópias diferentes deste Caderno na versão {n}.':
+    'У этой тетради есть две разные копии версии {n}.',
+  'Escolha como continuar. Os arquivos no seu aparelho não mudam.':
+    'Выберите, как продолжить. Файлы на вашем устройстве не меняются.',
+  'Cópia já aberta': 'Копия, открытая первой',
+  'Aberta depois': 'Открыта позже',
+  'Com mudanças ainda não baixadas': 'Есть изменения, которые ещё не скачаны',
+  'Comparar e escolher': 'Сравнить и выбрать',
+  'Continuar só com A': 'Продолжить только с A',
+  'Continuar só com B': 'Продолжить только с B',
+  'Revisar, editar, adicionar conteúdo, notas e baixar voltam depois da escolha.':
+    'Повторение, правка, добавление записи, заметки и скачивание вернутся после выбора.',
+  'Há cópias diferentes do mesmo Caderno. Escolha como continuar no card "Cadernos abertos".':
+    'Есть разные копии одной тетради. Выберите, как продолжить, в «Открытых тетрадях».',
+  'Este Caderno tem duas cópias diferentes. Escolha como continuar no card "Cadernos abertos".':
+    'У этой тетради две разные копии. Выберите, как продолжить, в «Открытых тетрадях».',
+  'Descartar as mudanças da cópia A?': 'Отменить изменения копии A?',
+  'A cópia A tem mudanças ainda não baixadas. Ao continuar só com B, essas mudanças saem desta página.':
+    'В копии A есть изменения, которые ещё не скачаны. Если продолжить только с B, эти изменения уйдут с этой страницы.',
+  'Pronto: o Caderno continua com a cópia escolhida.':
+    'Готово: тетрадь продолжается с выбранной копией.',
+  'Comparar com "{arquivo}"': 'Сравнить с «{arquivo}»',
+  'Comparar as cópias de "{titulo}"': 'Сравнить копии «{titulo}»',
+  '(base)': '(основа)',
+  '1. Escolher': '1. Выбор',
+  '2. Resumo': '2. Итог',
+  '1 diferença': '1 различие',
+  '{n} diferenças': 'Различий: {n}',
+  'Manter as duas cópias deste conteúdo': 'Оставить обе копии этой записи',
+  'A cópia de B entra como um conteúdo novo, logo depois da de A.':
+    'Копия из B войдёт как новая запись, сразу после копии из A.',
+  'Ficar com A': 'Оставить A',
+  'Ficar com B': 'Оставить B',
+  'Manter as duas': 'Оставить обе',
+  'A nota de B entra como uma nota nova, logo depois da de A.':
+    'Заметка из B войдёт как новая заметка, сразу после заметки из A.',
+  'Os itens de A e B são diferentes, então esta parte acompanha o texto escolhido.':
+    'Элементы в A и B разные, поэтому эта часть следует за выбранным текстом.',
+  'Acompanha o texto (A)': 'Следует за текстом (A)',
+  'Acompanha o texto (B)': 'Следует за текстом (B)',
+  'Só numa das cópias': 'Только в одной из копий',
+  'As duas cópias têm os mesmos conteúdos, notas e campos.':
+    'В обеих копиях одинаковые записи, заметки и поля.',
+  'Ver resumo': 'Посмотреть итог',
+  'Aplicar no Caderno aberto': 'Применить к открытой тетради',
+  'Resumo da combinação': 'Итог объединения',
+  'Conteúdos no resultado: {n}': 'Записей в результате: {n}',
+  'Iguais nas duas cópias: {n}': 'Одинаковых в обеих копиях: {n}',
+  'Com escolhas: {n}': 'С выбором: {n}',
+  'Só de A, incluídos: {n}': 'Только из A, включено: {n}',
+  'Só de B, incluídos: {n}': 'Только из B, включено: {n}',
+  'Escolhas de A: {n}': 'Выбрано из A: {n}',
+  'Escolhas de B: {n}': 'Выбрано из B: {n}',
+  'Mantidos os dois: {n}': 'Оставлено обе: {n}',
+  'Notas: {n}': 'Заметок: {n}',
+  'Dias de estudo das duas cópias, juntados: {n}': 'Дней изучения из обеих копий, вместе: {n}',
+  'A versão nova sai como versão {n} quando você baixar.':
+    'Новая версия выйдет как версия {n}, когда вы её скачаете.',
+  'Este link vai aparecer como link quebrado, porque o destino ficou de fora:':
+    'Эта ссылка будет показана как битая, потому что её цель не вошла:',
+  'Não dá para aplicar esta combinação.': 'Это объединение применить нельзя.',
+  'Cópias combinadas. Baixe o Caderno para guardar o resultado.':
+    'Копии объединены. Скачайте тетрадь, чтобы сохранить результат.',
+  'Cópias combinadas, ainda não baixado': 'Копии объединены, ещё не скачано',
+  Criador: 'Автор',
+  'Seção "Notas" no PDF e no EPUB': 'Раздел «Заметки» в PDF и EPUB',
+  'Tipo e datas': 'Тип и даты',
+  Campos: 'Поля',
+  Revisão: 'Повторение',
+  'Outros campos': 'Другие поля',
+  'Com capa': 'С обложкой',
+  'Sem capa': 'Без обложки',
+  Ligada: 'Включён',
+  Desligada: 'Выключен',
+  '{n} itens': 'Элементов: {n}',
+  '{n} linhas': 'Строк: {n}',
+  'Sem etiquetas': 'Без меток',
+  'Sem campos': 'Без полей',
+  'Sem tradução': 'Без перевода',
+  'Etapa {n}': 'Этап {n}',
+  'Itens marcados: {n}': 'Отмеченных элементов: {n}',
+  'Como está nesta cópia': 'Как в этой копии',
+  'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
+    'У этой тетради есть две разные копии версии {n}. Сравните копии в «Открытых тетрадях» на экране «Повторение» и отправьте объединённую тетрадь.',
 };

@@ -16,6 +16,7 @@
 
 import { NOTEBOOK_TYPE_CATALOG, NOTEBOOK_TYPES } from '../config.js';
 import { refreshLinks } from './internal-links.js';
+import { SIDES, sameNotebookData } from './notebook-conflicts.js';
 import { isMixed, notebookType } from './notebook-types.js';
 import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
@@ -63,6 +64,60 @@ function joinFiles(...lists) {
 /** Algum dos arquivos é uma cópia quebrada. */
 const hasBroken = (files) => files.some((a) => a.arquivo === BROKEN);
 
+/** Dados de cada arquivo aberto com os dados, pelo nome (o mesmo nome substitui o anterior). */
+const withCopy = (copies, input) => ({ ...copies, [input.fileName]: input.caderno });
+
+/**
+ * Os dados do arquivo mostrado no card (o JSON ou o completo de onde veio o Caderno); no
+ * conflito, os do arquivo de A, mesmo que B tenha o mesmo nome.
+ */
+const shownData = (openEntry) =>
+  openEntry.conflict?.a.caderno ?? openEntry.copies?.[openEntry.fileName] ?? openEntry.caderno;
+
+/**
+ * O arquivo é uma cópia diferente do Caderno mostrado, na mesma versão do arquivo dele: nem
+ * igual ao arquivo de onde ele veio, nem igual ao Caderno de agora (com as edições pendentes).
+ */
+const divergentCopy = (openEntry, input) => {
+  const file = shownData(openEntry);
+  return (
+    input.caderno.versaoConteudo === file.versaoConteudo &&
+    !sameNotebookData(input.caderno, file) &&
+    !sameNotebookData(input.caderno, openEntry.caderno)
+  );
+};
+
+/** Lado do conflito: o arquivo, a versão e os dados dele. */
+const conflictSide = (input, caderno) => ({
+  fileName: input.fileName,
+  arquivo: input.arquivo,
+  versaoConteudo: caderno.versaoConteudo,
+  caderno,
+});
+
+/**
+ * Conflito entre o Caderno mostrado (A) e uma cópia diferente da mesma versão (B): o card
+ * fica bloqueado até a pessoa comparar ou continuar com uma das cópias (Decisão 88). A
+ * continua com as edições pendentes, e nada troca de lugar pela ordem de abertura.
+ */
+function conflictEntry(previous, input, waiting, today) {
+  const replaced = previous.conflict?.replaced ?? {
+    file: previous.arquivos.find((f) => f.fileName === input.fileName) ?? null,
+    copy: previous.copies?.[input.fileName] ?? null,
+  };
+  const a = previous.conflict?.a ?? conflictSide(previous, shownData(previous));
+  const files = joinFiles(previous.arquivos, waiting.map(fileSummary), fileSummary(input));
+  return {
+    ...previous,
+    caderno: hasBroken(files)
+      ? recordBrokenCopy(previous.caderno, { hoje: today })
+      : previous.caderno,
+    arquivos: files,
+    copies: withCopy(previous.copies, input),
+    conflict: { a, b: { ...conflictSide(input, input.caderno), entry: input }, replaced },
+  };
+}
+
 /**
  * Registra um Caderno aberto (entrada de `notebookEntry`) e devolve o estado novo.
  * - Caderno leve ou quebrado com o Caderno já aberto: entra na lista de arquivos dele; o
@@ -74,6 +129,11 @@ const hasBroken = (files) => files.some((a) => a.arquivo === BROKEN);
  *   novo só entra na lista de arquivos (o aviso de versões diz qual é o mais recente). Com
  *   um arquivo quebrado entre os do Caderno, grava o registro da quebra; sem nenhum, um
  *   Caderno completo íntegro encerra o aviso da quebra anterior.
+ * - Cópia diferente da mesma versão (Estabilização 09): o Caderno mostrado continua o mesmo e
+ *   fica em conflito com ela (`conflict`), nas duas ordens de abertura. Com o conflito aberto,
+ *   outra cópia diferente passa a ser a B; um arquivo igual a uma das cópias, ou de outra
+ *   versão, só entra na lista de arquivos.
+ * Os dados de cada arquivo ficam em `copies`, só nesta visita, para comparar as cópias.
  * @param {{cadernos: object[], leves: object[]}} state
  * @param {object} input
  * @param {{hoje?: Date}} [options] data do registro da quebra
@@ -98,6 +158,25 @@ export function registerOpenNotebook(state, input, { hoje: today = new Date() } 
 
   const previous = notebooks.find((c) => c.id === input.id);
   const waiting = lightOnes.filter((l) => l.id === input.id);
+  const remaining = lightOnes.filter((l) => l.id !== input.id);
+  const replace = (entry) => ({
+    notebooks: notebooks.map((c) => (c === previous ? entry : c)),
+    lightOnes: remaining,
+  });
+  if (previous?.conflict) {
+    const { b } = previous.conflict;
+    if (divergentCopy(previous, input) && !sameNotebookData(input.caderno, b.caderno)) {
+      return replace(conflictEntry(previous, input, waiting, today));
+    }
+    return replace({
+      ...previous,
+      arquivos: joinFiles(previous.arquivos, waiting.map(fileSummary), fileSummary(input)),
+      copies: withCopy(previous.copies, input),
+    });
+  }
+  if (previous && divergentCopy(previous, input)) {
+    return replace(conflictEntry(previous, input, waiting, today));
+  }
   const newest =
     previous &&
     (previous.pendingDownload || previous.caderno.versaoConteudo > input.caderno.versaoConteudo)
@@ -110,9 +189,122 @@ export function registerOpenNotebook(state, input, { hoje: today = new Date() } 
   return {
     notebooks: [
       ...notebooks.filter((c) => c.id !== input.id),
-      { ...newest, caderno: notebook, arquivos: files },
+      {
+        ...newest,
+        caderno: notebook,
+        arquivos: files,
+        copies: withCopy(previous?.copies, input),
+      },
     ],
-    lightOnes: lightOnes.filter((l) => l.id !== input.id),
+    lightOnes: remaining,
+  };
+}
+
+/**
+ * "Continuar só com A" ou "Continuar só com B" no conflito (Estabilização 09): a outra cópia
+ * sai da memória desta visita, e o arquivo dela no aparelho não muda. Com A, o Caderno continua
+ * como estava, com as edições pendentes; com B, ele passa a ser o arquivo B, sem as marcas de
+ * edição de A.
+ * @param {object} openEntry Caderno em conflito
+ * @param {'a'|'b'} side
+ * @param {{hoje?: Date}} [options] data do registro da quebra
+ */
+export function keepConflictSide(openEntry, side, { hoje: today = new Date() } = {}) {
+  const { conflict, ...rest } = openEntry;
+  const { a, b, replaced } = conflict;
+  if (side === SIDES.A) {
+    const { [b.fileName]: _dropped, ...copies } = rest.copies;
+    return {
+      ...rest,
+      arquivos: [
+        ...rest.arquivos.filter((f) => f.fileName !== b.fileName),
+        ...(replaced.file ? [replaced.file] : []),
+      ],
+      copies: replaced.copy ? { ...copies, [b.fileName]: replaced.copy } : copies,
+    };
+  }
+  const files = rest.arquivos.filter((f) => f.fileName !== a.fileName || a.fileName === b.fileName);
+  const { [a.fileName]: _dropped, ...copies } = rest.copies;
+  return {
+    ...b.entry,
+    caderno: hasBroken(files) ? recordBrokenCopy(b.caderno, { hoje: today }) : b.caderno,
+    arquivos: files,
+    copies: { ...copies, [b.fileName]: b.caderno },
+  };
+}
+
+/**
+ * As duas cópias para comparar: no conflito, A (o Caderno de agora) e B; entre versões
+ * diferentes (comparação manual), o Caderno de agora e o arquivo escolhido.
+ * @param {object} openEntry
+ * @param {string} [fileName] o arquivo de outra versão (sem conflito)
+ * @returns {{a: {fileName: string, versaoConteudo: number, caderno: object},
+ *   b: {fileName: string, versaoConteudo: number, caderno: object}}}
+ */
+export function copiesToCompare(openEntry, fileName) {
+  const a = {
+    fileName: openEntry.fileName,
+    versaoConteudo: openEntry.caderno.versaoConteudo,
+    caderno: openEntry.caderno,
+  };
+  if (openEntry.conflict) {
+    const { b } = openEntry.conflict;
+    return { a, b: { fileName: b.fileName, versaoConteudo: b.versaoConteudo, caderno: b.caderno } };
+  }
+  const caderno = openEntry.copies[fileName];
+  return { a, b: { fileName, versaoConteudo: caderno.versaoConteudo, caderno } };
+}
+
+/**
+ * Arquivos de outra versão, com os dados, que dão para comparar com o Caderno mostrado
+ * (comparação manual, Decisão 88). Os já combinados nesta visita ficam de fora.
+ */
+export function comparableFiles(openEntry) {
+  if (openEntry.conflict || !openEntry.copies) return [];
+  const shown = shownData(openEntry).versaoConteudo;
+  const combined = new Set(openEntry.combinedFiles ?? []);
+  return openEntry.arquivos.filter(
+    (f) =>
+      openEntry.copies[f.fileName] &&
+      f.versaoConteudo !== shown &&
+      f.fileName !== openEntry.fileName &&
+      !combined.has(f.fileName)
+  );
+}
+
+/**
+ * O Caderno combinado passa a ser o Caderno aberto, em memória (Estabilização 09): o selo de
+ * cópias combinadas e o aviso ao sair até o download. A versão nova sai uma vez por download,
+ * a partir da base (`downloadVersion` chama `newNotebookVersion` com `origin`): a maior versão
+ * das duas cópias + 1. Os arquivos abertos continuam na lista.
+ * @param {object} openEntry
+ * @param {object} notebook o Caderno de `mergeNotebooks`
+ * @param {{base: 'a'|'b', a: object, b: object}} copies as cópias comparadas
+ *   (`copiesToCompare`) e a base
+ */
+export function applyCombinedCopies(openEntry, notebook, { base, a, b }) {
+  const {
+    conflict: _conflict,
+    created: _created,
+    edited: _edited,
+    reviewed: _reviewed,
+    reviewedBefore: _before,
+    lessonAdded: _added,
+    notesChanged: _notes,
+    renamed: _renamed,
+    notebookEdited: _notebookEdited,
+    previousType: _previousType,
+    ...rest
+  } = openEntry;
+  const baseCopy = base === SIDES.A ? a : b;
+  return {
+    ...rest,
+    fileName: baseCopy.fileName,
+    caderno: notebook,
+    origin: baseCopy.caderno,
+    combinedFiles: [...new Set([...(rest.combinedFiles ?? []), a.fileName, b.fileName])],
+    combined: true,
+    pendingDownload: true,
   };
 }
 

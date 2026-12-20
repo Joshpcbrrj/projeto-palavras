@@ -106,6 +106,31 @@ export function resolveLink(notebook, link) {
 const RAW_LINK = /(\\?)\[([^\]\n]+)\]\(#(licao|nota):([A-Za-z0-9._-]{1,100})(?: +"([^"\n]*)")?\)/g;
 
 /**
+ * Links internos do texto cru de uma nota, na ordem (os escapados com `\` não contam).
+ * @param {string} markdown
+ * @returns {{texto: string, destino: 'licao'|'nota', id: string, titulo: string}[]}
+ */
+export function noteLinks(markdown) {
+  return [...markdown.matchAll(RAW_LINK)]
+    .filter(([, escaped]) => !escaped)
+    .map(([, , texto, destino, id, titulo = '']) => ({ texto, destino, id, titulo }));
+}
+
+/**
+ * Troca o id dos links de uma nota pelos ids novos (a combinação de cópias, Estabilização 09):
+ * só o id muda; o texto, o título do link e o resto da nota continuam iguais.
+ * @param {string} markdown
+ * @param {{licao: Map<string, string>, nota: Map<string, string>}} ids id antigo → id novo
+ */
+export function remapLinks(markdown, ids) {
+  return markdown.replace(RAW_LINK, (whole, escaped, label, destino, id, title) => {
+    const newId = ids[destino].get(id);
+    if (escaped || !newId) return whole;
+    return `[${label}](#${destino}:${newId}${title === undefined ? '' : ` "${title}"`})`;
+  });
+}
+
+/**
  * Regrava os links das notas que mudaram: o id refeito e o título com o número e o título
  * atuais (ou um título que faltava). Um título no idioma de outra interface, com o mesmo
  * número e título, fica como está. Só o link muda: o resto do texto, `dataEdicao` e

@@ -4,7 +4,7 @@
 
 ## Entrada
 
-Aplicar o [contrato da rodada](../README.md) com dependência própria. Conferir os merges da [Estabilização 09](09-conflitos-de-cadernos.md), de todas as partes do [Prompt 10 principal](../../abertos/10-editor-markdown-completo.md) e do ciclo 05 correspondente. Executar antes do Prompt 11 principal. Consultar a [Decisão 88](../../../DECISOES.md) e a comparação por campo vigente.
+Aplicar o [contrato da rodada](../README.md) com dependência própria. Conferir os merges da [Estabilização 09](../feitos/09-conflitos-de-cadernos.md), de todas as partes do [Prompt 10 principal](../../abertos/10-editor-markdown-completo.md) e do ciclo 05 correspondente. Executar antes do Prompt 11 principal. Consultar a [Decisão 88](../../../DECISOES.md) e a comparação por campo vigente.
 
 ## Entrega
 

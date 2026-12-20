@@ -1,6 +1,6 @@
 # Estabilização 09 — Comparação e resolução de conflitos entre Cadernos
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 08 mesclada e conferida. Consultar [Decisão 88](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (F06 · P1, 12.1 C).
 

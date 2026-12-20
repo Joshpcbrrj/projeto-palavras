@@ -1557,4 +1557,90 @@ export default {
   'Que tipo de conteúdo?': '¿Qué tipo de contenido?',
   'No editor': 'En el editor',
   'Sugerido para este Caderno': 'Sugerido para este cuaderno',
+  // Estabilização 09: cópias do mesmo Caderno.
+  'Há duas cópias diferentes deste Caderno na versão {n}.':
+    'Hay dos copias diferentes de este cuaderno en la versión {n}.',
+  'Escolha como continuar. Os arquivos no seu aparelho não mudam.':
+    'Elige cómo continuar. Los archivos de tu dispositivo no cambian.',
+  'Cópia já aberta': 'Copia ya abierta',
+  'Aberta depois': 'Abierta después',
+  'Com mudanças ainda não baixadas': 'Con cambios aún sin descargar',
+  'Comparar e escolher': 'Comparar y elegir',
+  'Continuar só com A': 'Continuar solo con A',
+  'Continuar só com B': 'Continuar solo con B',
+  'Revisar, editar, adicionar conteúdo, notas e baixar voltam depois da escolha.':
+    'Repasar, editar, añadir contenido, notas y descargar vuelven después de elegir.',
+  'Há cópias diferentes do mesmo Caderno. Escolha como continuar no card "Cadernos abertos".':
+    'Hay copias diferentes del mismo cuaderno. Elige cómo continuar en «Cuadernos abiertos».',
+  'Este Caderno tem duas cópias diferentes. Escolha como continuar no card "Cadernos abertos".':
+    'Este cuaderno tiene dos copias diferentes. Elige cómo continuar en «Cuadernos abiertos».',
+  'Descartar as mudanças da cópia A?': '¿Descartar los cambios de la copia A?',
+  'A cópia A tem mudanças ainda não baixadas. Ao continuar só com B, essas mudanças saem desta página.':
+    'La copia A tiene cambios aún sin descargar. Si continúas solo con B, esos cambios salen de esta página.',
+  'Pronto: o Caderno continua com a cópia escolhida.':
+    'Listo: el cuaderno continúa con la copia elegida.',
+  'Comparar com "{arquivo}"': 'Comparar con "{arquivo}"',
+  'Comparar as cópias de "{titulo}"': 'Comparar las copias de "{titulo}"',
+  '(base)': '(base)',
+  '1. Escolher': '1. Elegir',
+  '2. Resumo': '2. Resumen',
+  '1 diferença': '1 diferencia',
+  '{n} diferenças': '{n} diferencias',
+  'Manter as duas cópias deste conteúdo': 'Mantener las dos copias de este contenido',
+  'A cópia de B entra como um conteúdo novo, logo depois da de A.':
+    'La copia de B entra como un contenido nuevo, justo después de la de A.',
+  'Ficar com A': 'Quedarse con A',
+  'Ficar com B': 'Quedarse con B',
+  'Manter as duas': 'Mantener las dos',
+  'A nota de B entra como uma nota nova, logo depois da de A.':
+    'La nota de B entra como una nota nueva, justo después de la de A.',
+  'Os itens de A e B são diferentes, então esta parte acompanha o texto escolhido.':
+    'Los elementos de A y B son diferentes, así que esta parte sigue al texto elegido.',
+  'Acompanha o texto (A)': 'Sigue al texto (A)',
+  'Acompanha o texto (B)': 'Sigue al texto (B)',
+  'Só numa das cópias': 'Solo en una de las copias',
+  'As duas cópias têm os mesmos conteúdos, notas e campos.':
+    'Las dos copias tienen los mismos contenidos, notas y campos.',
+  'Ver resumo': 'Ver resumen',
+  'Aplicar no Caderno aberto': 'Aplicar en el cuaderno abierto',
+  'Resumo da combinação': 'Resumen de la combinación',
+  'Conteúdos no resultado: {n}': 'Contenidos en el resultado: {n}',
+  'Iguais nas duas cópias: {n}': 'Iguales en las dos copias: {n}',
+  'Com escolhas: {n}': 'Con elecciones: {n}',
+  'Só de A, incluídos: {n}': 'Solo de A, incluidos: {n}',
+  'Só de B, incluídos: {n}': 'Solo de B, incluidos: {n}',
+  'Escolhas de A: {n}': 'Elecciones de A: {n}',
+  'Escolhas de B: {n}': 'Elecciones de B: {n}',
+  'Mantidos os dois: {n}': 'Mantenidos los dos: {n}',
+  'Notas: {n}': 'Notas: {n}',
+  'Dias de estudo das duas cópias, juntados: {n}':
+    'Días de estudio de las dos copias, juntados: {n}',
+  'A versão nova sai como versão {n} quando você baixar.':
+    'La versión nueva sale como versión {n} cuando la descargues.',
+  'Este link vai aparecer como link quebrado, porque o destino ficou de fora:':
+    'Este enlace aparecerá como enlace roto, porque su destino quedó fuera:',
+  'Não dá para aplicar esta combinação.': 'No se puede aplicar esta combinación.',
+  'Cópias combinadas. Baixe o Caderno para guardar o resultado.':
+    'Copias combinadas. Descarga el cuaderno para guardar el resultado.',
+  'Cópias combinadas, ainda não baixado': 'Copias combinadas, aún sin descargar',
+  Criador: 'Creador',
+  'Seção "Notas" no PDF e no EPUB': 'Sección «Notas» en el PDF y en el EPUB',
+  'Tipo e datas': 'Tipo y fechas',
+  Campos: 'Campos',
+  Revisão: 'Repaso',
+  'Outros campos': 'Otros campos',
+  'Com capa': 'Con portada',
+  'Sem capa': 'Sin portada',
+  Ligada: 'Activada',
+  Desligada: 'Desactivada',
+  '{n} itens': '{n} elementos',
+  '{n} linhas': '{n} líneas',
+  'Sem etiquetas': 'Sin etiquetas',
+  'Sem campos': 'Sin campos',
+  'Sem tradução': 'Sin traducción',
+  'Etapa {n}': 'Etapa {n}',
+  'Itens marcados: {n}': 'Elementos marcados: {n}',
+  'Como está nesta cópia': 'Tal como está en esta copia',
+  'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
+    'Hay dos copias diferentes de este cuaderno en la versión {n}. Compara las copias en «Cuadernos abiertos», en la pantalla Repasar, y envía el cuaderno combinado.',
 };

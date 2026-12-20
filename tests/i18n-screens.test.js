@@ -379,6 +379,65 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     expect(withoutTranslation()).toEqual([]);
   });
 
+  test('cópias diferentes do mesmo Caderno: painel, comparação e resumo (Estabilização 09)', async () => {
+    clearNotebooks();
+    build(new ReviewScreen());
+    const a = createNotebookFromMaterial(
+      {
+        tipo: 'palavras',
+        titulo: 'zzqlesson',
+        idioma: 'en-US',
+        itens: ['zzqalpha', 'zzqbeta'],
+        traducao: ['zzqum', 'zzqdois'],
+      },
+      { titulo: 'zzqnotebook', criador: 'zzqana', hoje: new Date(2026, 11, 1) }
+    );
+    a.notas = [
+      {
+        id: 'n1',
+        titulo: 'zzqnote',
+        markdown: 'zzqtext [zzqlink](#licao:' + a.sessoes[0].id + ')',
+        dataCriacao: '2026-12-01',
+        dataEdicao: '2026-12-01',
+        edicoes: 0,
+      },
+    ];
+    const b = structuredClone(a);
+    b.titulo = 'zzqother';
+    delete b.criador;
+    b.imagemCapa = undefined;
+    b.notasAtivas = false;
+    b.revisao = { modo: 'intervalo', dias: 7 };
+    b.sessoes[0].titulo = 'zzqchanged';
+    b.sessoes[0].etiquetas = ['zzqtag'];
+    b.sessoes[0].estudar = false;
+    b.sessoes[0].conteudo.itens = ['zzqalpha', 'zzqgamma'];
+    b.sessoes[0].conteudo.traducao = ['zzqum', 'zzqtres'];
+    b.sessoes[0].conteudo.progresso = [
+      { revisadoEm: '2026-12-02', revisarEm: '2026-12-05', nivel: 'forte' },
+      null,
+    ];
+    b.notas[0].markdown = 'zzqchanged';
+    b.notas.push({ ...b.notas[0], id: 'n2', titulo: 'zzqonly' });
+    mocks.readFile
+      .mockResolvedValueOnce([notebookEntry(a, 'zzqa.json')])
+      .mockResolvedValueOnce([notebookEntry(b, 'zzqb.json')]);
+    await screen.open([new File([''], 'zzqa.json')]);
+    await screen.open([new File([''], 'zzqb.json')]);
+    expect($('[data-conflict-panel]')).not.toBeNull();
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-conflict-compare]');
+    expect($('[data-conflict-dialog]')).not.toBeNull();
+    expect(withoutTranslation()).toEqual([]);
+    mark('[data-conflict-both]');
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-conflict-next]');
+    expect($('[data-conflict-summary]')).not.toBeNull();
+    expect(withoutTranslation()).toEqual([]);
+    click('[data-close]');
+    clearNotebooks();
+  });
+
   test.each(['cadernos-pdf', 'cadernos-epub'])(
     'revisão de arquivos aberta pelo menu: %s',
     (area) => {

@@ -5,6 +5,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.47.0] - 2026-12-20
+
+### Adicionado
+
+- Duas cópias diferentes do mesmo Caderno na mesma versão já não dependem da ordem de abertura. O card "Cadernos abertos" mostra as duas cópias, A (a já aberta) e B, e oferece "Comparar e escolher", "Continuar só com A" ou "Continuar só com B". Revisar, editar e baixar esperam a escolha, e as mudanças pendentes de A pedem confirmação antes de sair.
+- O diálogo "Comparar as cópias" compara por conteúdo e por campo: título, texto, tipo e datas, etiquetas, campos, tradução e revisão, além dos campos do Caderno e das notas. Cada diferença começa com a base (a versão mais nova; no empate, A), e o que só existe numa cópia começa incluído. "Manter as duas" dá um id novo à cópia de B e refaz os links das notas. A revisão e a tradução acompanham o texto quando os itens são diferentes. O resumo mostra os dias de estudo juntados, a versão nova e os links que vão quebrar antes de aplicar.
+- Entre versões diferentes, o aviso de versões oferece "Comparar com" o arquivo da outra versão. O resultado fica em memória até o download, e a versão nova sai uma vez, com a maior versão mais 1.
+- Gerenciar Caderno e Incrementar recusam duas cópias diferentes da mesma versão e orientam a comparar em "Cadernos abertos".
+
 ## [3.46.9] - 2026-12-19
 
 ### Corrigido

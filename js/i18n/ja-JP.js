@@ -1543,4 +1543,88 @@ export default {
   'Que tipo de conteúdo?': 'どの種類のコンテンツですか？',
   'No editor': 'エディターで',
   'Sugerido para este Caderno': 'このノートにおすすめ',
+  // Estabilização 09: cópias do mesmo Caderno.
+  'Há duas cópias diferentes deste Caderno na versão {n}.':
+    'このノートには、バージョン {n} の異なるコピーが 2 つあります。',
+  'Escolha como continuar. Os arquivos no seu aparelho não mudam.':
+    '続け方を選んでください。端末のファイルは変わりません。',
+  'Cópia já aberta': '先に開いたコピー',
+  'Aberta depois': '後から開いたコピー',
+  'Com mudanças ainda não baixadas': 'まだダウンロードしていない変更あり',
+  'Comparar e escolher': '比べて選ぶ',
+  'Continuar só com A': 'A だけで続ける',
+  'Continuar só com B': 'B だけで続ける',
+  'Revisar, editar, adicionar conteúdo, notas e baixar voltam depois da escolha.':
+    '復習、編集、コンテンツの追加、メモ、ダウンロードは、選んだ後に戻ります。',
+  'Há cópias diferentes do mesmo Caderno. Escolha como continuar no card "Cadernos abertos".':
+    '同じノートの異なるコピーがあります。「開いているノート」で続け方を選んでください。',
+  'Este Caderno tem duas cópias diferentes. Escolha como continuar no card "Cadernos abertos".':
+    'このノートには異なるコピーが 2 つあります。「開いているノート」で続け方を選んでください。',
+  'Descartar as mudanças da cópia A?': 'コピー A の変更を破棄しますか？',
+  'A cópia A tem mudanças ainda não baixadas. Ao continuar só com B, essas mudanças saem desta página.':
+    'コピー A にはまだダウンロードしていない変更があります。B だけで続けると、その変更はこのページから消えます。',
+  'Pronto: o Caderno continua com a cópia escolhida.': '完了：ノートは選んだコピーで続きます。',
+  'Comparar com "{arquivo}"': '「{arquivo}」と比べる',
+  'Comparar as cópias de "{titulo}"': '「{titulo}」のコピーを比べる',
+  '(base)': '（基準）',
+  '1. Escolher': '1. 選ぶ',
+  '2. Resumo': '2. まとめ',
+  '1 diferença': '違い 1 件',
+  '{n} diferenças': '違い {n} 件',
+  'Manter as duas cópias deste conteúdo': 'このコンテンツのコピーを両方残す',
+  'A cópia de B entra como um conteúdo novo, logo depois da de A.':
+    'B のコピーは、A のすぐ後に新しいコンテンツとして入ります。',
+  'Ficar com A': 'A を残す',
+  'Ficar com B': 'B を残す',
+  'Manter as duas': '両方残す',
+  'A nota de B entra como uma nota nova, logo depois da de A.':
+    'B のメモは、A のすぐ後に新しいメモとして入ります。',
+  'Os itens de A e B são diferentes, então esta parte acompanha o texto escolhido.':
+    'A と B の項目が違うため、この部分は選んだテキストに従います。',
+  'Acompanha o texto (A)': 'テキストに従う（A）',
+  'Acompanha o texto (B)': 'テキストに従う（B）',
+  'Só numa das cópias': '片方のコピーだけにあるもの',
+  'As duas cópias têm os mesmos conteúdos, notas e campos.':
+    '2 つのコピーのコンテンツ、メモ、項目は同じです。',
+  'Ver resumo': 'まとめを見る',
+  'Aplicar no Caderno aberto': '開いているノートに適用',
+  'Resumo da combinação': '組み合わせのまとめ',
+  'Conteúdos no resultado: {n}': '結果のコンテンツ：{n}',
+  'Iguais nas duas cópias: {n}': '両方で同じ：{n}',
+  'Com escolhas: {n}': '選択あり：{n}',
+  'Só de A, incluídos: {n}': 'A だけ、含める：{n}',
+  'Só de B, incluídos: {n}': 'B だけ、含める：{n}',
+  'Escolhas de A: {n}': 'A からの選択：{n}',
+  'Escolhas de B: {n}': 'B からの選択：{n}',
+  'Mantidos os dois: {n}': '両方残す：{n}',
+  'Notas: {n}': 'メモ：{n}',
+  'Dias de estudo das duas cópias, juntados: {n}': '両方のコピーの学習日をまとめた数：{n}',
+  'A versão nova sai como versão {n} quando você baixar.':
+    'ダウンロードすると、新しいバージョンはバージョン {n} になります。',
+  'Este link vai aparecer como link quebrado, porque o destino ficou de fora:':
+    'このリンクは、リンク先が外れたため、壊れたリンクとして表示されます：',
+  'Não dá para aplicar esta combinação.': 'この組み合わせは適用できません。',
+  'Cópias combinadas. Baixe o Caderno para guardar o resultado.':
+    'コピーを組み合わせました。結果を残すにはノートをダウンロードしてください。',
+  'Cópias combinadas, ainda não baixado': 'コピーを組み合わせ済み、まだダウンロードしていません',
+  Criador: '作成者',
+  'Seção "Notas" no PDF e no EPUB': 'PDF と EPUB の「メモ」セクション',
+  'Tipo e datas': '種類と日付',
+  Campos: '項目',
+  Revisão: '復習',
+  'Outros campos': 'その他の項目',
+  'Com capa': '表紙あり',
+  'Sem capa': '表紙なし',
+  Ligada: 'オン',
+  Desligada: 'オフ',
+  '{n} itens': '{n} 個の項目',
+  '{n} linhas': '{n} 行',
+  'Sem etiquetas': 'タグなし',
+  'Sem campos': '項目なし',
+  'Sem tradução': '翻訳なし',
+  'Etapa {n}': '段階 {n}',
+  'Itens marcados: {n}': '印を付けた項目：{n}',
+  'Como está nesta cópia': 'このコピーのとおり',
+  'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.':
+    'このノートには、バージョン {n} の異なるコピーが 2 つあります。復習画面の「開いているノート」でコピーを比べ、組み合わせたノートを送ってください。',
 };

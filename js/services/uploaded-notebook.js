@@ -13,6 +13,9 @@
  * - Cópia quebrada sozinha: o tratamento do Prompt 11 (aviso, pedir o JSON ou refazer); com
  *   os dados do mesmo `id`, o Caderno ganha o registro da quebra.
  *
+ * - Duas cópias diferentes da mesma versão (Estabilização 09, Decisão 88): recusadas, com a
+ *   orientação de comparar em "Cadernos abertos"; nenhuma cópia é descartada em silêncio.
+ *
  * O arquivo enviado nunca é alterado: o incremento gera uma versão nova para download.
  */
 
@@ -28,10 +31,13 @@ export const UPLOAD_STATES = Object.freeze({
   READY: 'pronto',
   WAITING: 'aguardando',
   MANY: 'varios',
+  CONFLICT: 'conflito',
 });
 
 export const UPLOAD_MESSAGES = Object.freeze({
   varios: 'Envie os arquivos de um só Caderno.',
+  conflito:
+    'Há duas cópias diferentes deste Caderno na versão {n}. Compare as cópias em "Cadernos abertos", na tela Revisar, e envie o Caderno combinado.',
 });
 
 /**
@@ -78,16 +84,20 @@ export async function readUploadedNotebook(
 
 /**
  * Situação do envio: pronto (um Caderno com os dados), aguardando o JSON (leve ou quebrado
- * sozinho), vários Cadernos diferentes ou nada enviado.
+ * sozinho), vários Cadernos diferentes, duas cópias diferentes da mesma versão (`versao`) ou
+ * nada enviado.
  * @param {{cadernos: object[], leves: object[]}} state
  * @returns {{situacao: string, aberto?: object, leve?: object, completo?: boolean,
- *   quebrado?: boolean}}
+ *   quebrado?: boolean, versao?: number}}
  */
 export function uploadState({ notebooks, lightOnes }) {
   const ids = new Set([...notebooks, ...lightOnes].map((c) => c.id));
   if (ids.size > 1) return { state: UPLOAD_STATES.MANY };
   if (notebooks.length) {
     const [openEntry] = notebooks;
+    if (openEntry.conflict) {
+      return { state: UPLOAD_STATES.CONFLICT, versao: openEntry.conflict.a.versaoConteudo };
+    }
     return {
       state: UPLOAD_STATES.READY,
       openEntry,
