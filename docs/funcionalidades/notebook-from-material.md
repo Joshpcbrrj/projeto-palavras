@@ -1,0 +1,42 @@
+# Caderno a partir de um material
+
+[← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Cadernos
+
+| Ficha    |                                                                                                                                                                                                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                                                                                                                                        |
+| Acesso   | Cartão de exportação das telas Textos, Frases e Palavras ("Criar Caderno" e "Incrementar ao Caderno"); tela Revisar, num PDF ou EPUB avulso aberto ("Converter em Caderno")                                                                                       |
+| Módulos  | [`study/notebook-material.js`](../../js/study/notebook-material.js), [`services/uploaded-notebook.js`](../../js/services/uploaded-notebook.js), [`ui/notebookActions.js`](../../js/ui/notebookActions.js) e [`ui/notebookActions/`](../../js/ui/notebookActions/) |
+| Testes   | [`material.test.js`](../../tests/material.test.js), [`notebook-create.test.js`](../../tests/notebook-create.test.js), [`shared-import.test.js`](../../tests/shared-import.test.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js)                          |
+| Formatos | [FORMATO-CADERNO, "Criar, converter e incrementar"](../FORMATO-CADERNO.md#criar-converter-e-incrementar-p5)                                                                                                                                                       |
+| Decisões | 22 (idioma-base e variante), 11 (JSON principal), 34(b), 70 (nome do arquivo)                                                                                                                                                                                     |
+
+## Objetivo
+
+Guardar num Caderno o material que a pessoa está estudando, com o progresso.
+
+## Comportamento
+
+- **Criar:** o material aberto para estudo, com o progresso, vira o primeiro conteúdo de um Caderno novo.
+- **Converter:** um PDF ou EPUB de material avulso no formato atual (pacote v3) vira o primeiro conteúdo de um Caderno novo, com o progresso preservado.
+- **Incrementar:** a pessoa envia o JSON, o PDF ou o EPUB de um Caderno, e o material entra como conteúdo novo no fim. O app baixa a versão nova; o arquivo enviado não muda.
+
+## Regras e limites
+
+- O Caderno guarda só o idioma-base (`en`, `pt`), escolhido ao criar e fixo depois. Cada conteúdo guarda a variante (`en-GB`, `pt-PT`). Só há seletor de variante quando a base tem mais de uma (inglês e português).
+- Ao incrementar, um material de outro idioma-base é recusado ("Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.").
+- Cada arquivo enviado é validado antes de qualquer alteração: o de outra versão do app é recusado com a mensagem de versão, e o que não é um Caderno também.
+- Só um PDF ou EPUB avulso no formato atual pode virar Caderno ("Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.").
+- Limites do Caderno: 20 MB e 500 conteúdos.
+
+## Erros e recuperação
+
+As mensagens vêm de `NOTEBOOK_MESSAGES` ([`study/notebook-errors.js`](../../js/study/notebook-errors.js)), no idioma da interface. Nenhuma operação muda o material ou o Caderno recebidos: um erro não deixa nada pela metade.
+
+## Formatos
+
+O conteúdo usa o mesmo pacote do PDF e do EPUB avulsos (`js/contracts/package.js`). A versão nova sai por [`newNotebookVersion`](../../js/study/lesson-review.js), uma vez por download ([Salvar meu Caderno](notebook-save.md)).
+
+## Origem e evolução
+
+Fases P5a, P5b e P5c do [PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md). Criar um Caderno do zero: [Criar Caderno](notebook-create.md). Conteúdo novo pelo editor: [Adicionar ao caderno](content-add-to-notebook.md).

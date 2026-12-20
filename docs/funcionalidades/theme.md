@@ -1,0 +1,25 @@
+# Tema claro e escuro
+
+[← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Interface
+
+| Ficha    |                                                                                                                                                    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                         |
+| Acesso   | Botão de tema no cabeçalho                                                                                                                         |
+| Módulos  | [`ui/theme.js`](../../js/ui/theme.js), tokens em [`css/settings/tokens.css`](../../css/settings/tokens.css), script de tema do `index.html`        |
+| Testes   | [`theme.test.js`](../../tests/theme.test.js), [`stylesheets.test.js`](../../tests/stylesheets.test.js), [`e2e/app.spec.js`](../../e2e/app.spec.js) |
+| Decisões | 67 e 82 (CSS por camada e tokens)                                                                                                                  |
+
+## Comportamento
+
+- Sem escolha, segue a preferência do sistema e acompanha a mudança dela.
+- O botão alterna claro e escuro e muda a cor da barra do navegador.
+- A escolha vale durante a visita.
+
+## Regras
+
+Estilos novos usam os tokens (`--superficie`, `--texto`, `--primaria`), para o tema escuro funcionar. Mudança no script de tema do `index.html` atualiza a Content-Security-Policy.
+
+## Acessibilidade
+
+O botão tem `aria-pressed` e rótulo ("Ativar modo claro" ou "Ativar modo escuro"). Os testes de ponta a ponta passam o axe nos dois temas.

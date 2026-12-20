@@ -1,0 +1,29 @@
+# Aviso de voz ausente
+
+[← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Áudio
+
+| Ficha    |                                                                                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estado   | Disponível                                                                                                                                            |
+| Acesso   | Telas de estudo, quando falta voz para o idioma do material ou não há nenhuma voz                                                                     |
+| Módulos  | [`audio/voice-help.js`](../../js/audio/voice-help.js), [`audio/voices.js`](../../js/audio/voices.js), [`ui/components.js`](../../js/ui/components.js) |
+| Testes   | [`voice-status.test.js`](../../tests/voice-status.test.js), [`e2e/study.spec.js`](../../e2e/study.spec.js)                                            |
+| Decisões | Prompt 19 (feito)                                                                                                                                     |
+
+## Objetivo
+
+Explicar por que não há áudio e como instalar uma voz, sem sair do estudo.
+
+## Comportamento
+
+- Sem voz para o idioma: os botões de áudio continuam, e o aviso diz que falta a voz.
+- Sem nenhuma voz no navegador: a tela deixa de dizer "Carregando" e mostra como instalar uma voz.
+- Os passos são os do sistema detectado (Windows, macOS, Android, iOS, Linux…), com os outros sistemas logo abaixo.
+
+## Regras
+
+Os passos ficam no app, e não num link, para funcionar sem sair do estudo.
+
+## Evolução
+
+Conferir os passos e os nomes de menu traduzidos em aparelhos reais: [Prompt 30](../../prompts/abertos/30-validacao-manual-em-aparelhos-e-leitores-reais.md).

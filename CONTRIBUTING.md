@@ -8,7 +8,7 @@ Partir de index.html e js/main.js. Conferir à parte sw.js, os workers de áudio
 
 Revisar nos [marcos do ciclo 05](prompts/planejamento/05-ciclo-validar-e-replanejar.md), na auditoria 29, nos contratos 31 e antes de lançar. Para auditoria ampla, apresentar escopo e custo e obter confirmação antes de iniciar. Confirmar segmentos e especialistas antes de delegar. A autorização anterior terminou com a auditoria. Se faltar a ferramenta, documentar o limite da inspeção manual.
 
-As [etapas 12 e 13](prompts/estabilizacao/README.md) introduzem o índice de funcionalidades e a conferência automática. Ao mudar comportamento, atualizar a página individual correspondente e revisar o impacto indicado pelo conjunto de arquivos do PR. Justificar ausência de impacto quando couber.
+As [etapas 12 e 13](prompts/estabilizacao/README.md) introduzem o [índice de funcionalidades](docs/FUNCIONALIDADES.md) e a conferência automática. Ao mudar comportamento, atualizar a página individual correspondente em `docs/funcionalidades/` (uma funcionalidade nova ganha página e linha no índice) e revisar o impacto indicado pelo conjunto de arquivos do PR. Justificar ausência de impacto quando couber.
 
 Obrigado pelo interesse em melhorar o **Aprendendo Palavras**! Este guia explica como preparar o ambiente e enviar mudanças.
 

@@ -2,6 +2,8 @@
 
 O Aprendendo Palavras é um PWA estático, sem backend, conta ou etapa de build. O navegador carrega `js/main.js` como ES module; o Vite serve o projeto localmente e os testes usam Vitest.
 
+Este documento descreve os módulos e as camadas. O que cada funcionalidade faz, por onde se chega a ela e os testes que a cobrem estão no [índice das funcionalidades](FUNCIONALIDADES.md).
+
 ## Princípios
 
 - **Material fornecido pela pessoa:** a jornada começa ao colar, digitar ou abrir um texto. Não há geração automática por tema ou integração com IA de texto.
