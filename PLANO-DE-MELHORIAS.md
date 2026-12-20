@@ -1,5 +1,13 @@
 # Plano de melhorias — Aprendendo Palavras
 
+## Manutenção do desenvolvimento (Decisão 96)
+
+Seguir o [plano de desenvolvimento com Claude e Codex](prompts/planejamento/otimizacao-desenvolvimento-ia.md) nos marcos da rodada.
+
+- [ ] Estabilização 12 — registrar linha de base, fontes, obrigações e inventário histórico.
+- [ ] Estabilização 13 — conferir contrato, instruções, matriz dos 74 IDs, ferramentas e recuperação pelo Git.
+- [ ] Estabilização 14 — comparar os dois agentes e comprovar preservação das regras e regressão completa.
+
 ## Prioridade de 18/12/2026 — estabilização
 
 Seguir a [ordem e os critérios por achado](prompts/estabilizacao/README.md) das Decisões 86–95 antes da Nota. As entregas abaixo permanecem abertas até comprovação.

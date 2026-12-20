@@ -10,6 +10,8 @@ Documentação · docs/ e fluxos publicados. Os formatos já descrevem perdas e 
 
 ## Entrega e limites
 
+Aplicar também os critérios por parte do [plano da Decisão 96](../../planejamento/otimizacao-desenvolvimento-ia.md). 12a mede a linha de base e inventaria regras. 12b entrega o índice e as páginas abaixo. 12c confere os caminhos de leitura. 12d transfere requisitos vigentes e propõe o índice histórico, sem exclusões.
+
 Criar docs/FUNCIONALIDADES.md e um Markdown por funcionalidade em docs/funcionalidades/, agrupados por Cadernos, conteúdos, estudo, arquivos, áudio, interface e demais áreas reais. Inventariar entradas, ações e alternativas. Documentar objetivo, estado, acesso, comportamento, fluxo normal, alternativas, cancelamento, regras, limites, erros, recuperação, privacidade, acessibilidade, idiomas, formatos, módulos, testes, decisões, origem e evolução onde aplicáveis. Vincular fontes existentes. Preparar migração em 34–35.
 
 ## Aceite

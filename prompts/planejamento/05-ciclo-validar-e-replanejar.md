@@ -1,5 +1,7 @@
 # PLANEJAMENTO 05 — Ciclo: validar e replanejar
 
+Em cada marco, conferir os IDs previstos na [revisão individual da Decisão 96](otimizacao-desenvolvimento-ia.md). Registrar por arquivo a recomendação original, decisões posteriores, requisito e teste incorporados, estado e evidência ou justificativa de superação. Preservar a matriz histórica, a ordem e as divisões aprovadas. A conferência do 3 antecede a retomada de 2b. O ciclo continua após o merge da última parte.
+
 **Marcos da Decisão 94.** Retomar o ciclo após a parte 2b mesclada, depois da [estabilização](../estabilizacao/README.md). Após 6 revisar navegação e acessibilidade. Após 9 preparar o contrato Markdown do 10. Após 10 encaminhar obrigatoriamente a comparação por linhas antes do 11. Após 13 seguir para 13a. Após 13a revisar viabilidade, licenças e contratos antes de 13b. Após 13c preparar o Bloco C, inclusive 19–21 e 24. Usar a [matriz individual](contexto/auditoria-tecnica-2026-12-18.md) na reescrita de cada bloco. Conferir mapas e achados em 29, contratos em 31 e pendências antes do lançamento. Atualizar o diário e conferir os resumos do Notion após os merges.
 
 Prompt que se repete: executar depois do merge de cada etapa do Bloco B (Prompts 1 a 13c, as antigas etapas E), antes de cada bloco seguinte (C a G), para reescrever os prompts dele (Decisão 81j), e, se o dono quiser, antes de cada prompt da fila. Não tem caixa "Feito"; cada execução fica registrada no "Diário de aprendizado" do PLANO-EVOLUCAO.md.
