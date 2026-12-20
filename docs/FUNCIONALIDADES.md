@@ -2,7 +2,7 @@
 
 Índice das funcionalidades do app, com uma página por funcionalidade em [`docs/funcionalidades/`](funcionalidades/) (Decisão 93, Estabilização 12). Cada página diz o que a funcionalidade faz hoje, por onde se chega a ela, as regras e os limites, o que acontece quando algo falha, e onde estão o código, os testes, os formatos e as decisões. O futuro aparece só em "Evolução", com o link do prompt.
 
-Leia junto: [ARQUITETURA](ARQUITETURA.md) (módulos e camadas), os formatos ([Caderno](FORMATO-CADERNO.md), [PDF](FORMATO-PDF.md), [EPUB](FORMATO-EPUB.md) e [progresso](FORMATO-PROGRESSO.md)) e o [índice das decisões por tema](../DECISOES.md#decisões-em-vigor-por-tema).
+Leia junto: [ARQUITETURA](ARQUITETURA.md) (módulos e camadas), os formatos ([Caderno](FORMATO-CADERNO.md), [PDF](FORMATO-PDF.md), [EPUB](FORMATO-EPUB.md) e [progresso](FORMATO-PROGRESSO.md)), cada um com a sua matriz de preservação no fim, e o [índice das decisões por tema](../DECISOES.md#decisões-em-vigor-por-tema).
 
 ## Como usar
 
