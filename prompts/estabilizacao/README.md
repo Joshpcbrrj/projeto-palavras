@@ -24,7 +24,7 @@ A referência é a versão 3.46.0, PR #115. Consulte as [Decisões 86–95](../.
 
 ## Contrato da rodada
 
-A [Decisão 96](../../prompts/planejamento/otimizacao-desenvolvimento-ia.md) detalha partes internas de 12–14. Aplicar os critérios do plano em conjunto com os aceites originais. Os sufixos locais não criam etapas na fila principal.
+A [Decisão 96](../../prompts/planejamento/otimizacao-desenvolvimento-ia.md) detalha partes internas de 12–14. Aplicar os critérios do plano em conjunto com os aceites originais. Os sufixos locais não criam etapas na fila principal. Saídas da 12a: [linha de base](../planejamento/saidas/estabilizacao-12a-linha-de-base.md) e [inventário das obrigações](../planejamento/saidas/estabilizacao-12a-inventario.md).
 
 1. Executar somente o arquivo solicitado. A ordem é linear, sem ciclos 05 intermediários. Conferir o merge da dependência, a CI, a base e o check. Aplicar o [contrato principal](../README.md) com as pastas desta rodada. Apresentar quadro único e plano antes de editar, aguardando aprovação. Só reabrir decisões com evidência nova. Detalhar dúvidas no marco indicado.
 2. Delimitar o fluxo, alternativas, falhas, cancelamento e descarte. Preservar dados em memória e arquivos originais. Não persistir conteúdo. Usar exemplos sintéticos. Exigir demo aprovada antes de mudança visual, teclado, foco, leitor de tela, oito idiomas e paridade PDF/EPUB quando aplicáveis.

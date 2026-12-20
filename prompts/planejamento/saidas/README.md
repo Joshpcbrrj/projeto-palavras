@@ -7,6 +7,7 @@ Cada prompt de [../](../README.md) grava aqui o seu relatório, e o prompt segui
 - `03-arquitetura.md`: resumo da arquitetura e o que o 04 precisa saber (prompt 03).
 - `04-etapas.md`: etapas escolhidas, posição na fila e ajustes nos prompts existentes (prompt 04).
 - `80-analise-da-fila.md`: a análise de adequação de cada prompt pendente sob a Decisão 80 (f), com as questões do dono em [../../decisoes/](../../decisoes/README.md).
+- `estabilizacao-12a-linha-de-base.md` e `estabilizacao-12a-inventario.md`: o commit de referência, os cenários e a medida das leituras, e o inventário das obrigações com gatilho, destino e evidência (Estabilização 12a, Decisão 96).
 - `fluxo-por-conteudo-demo.png` (fonte em `fluxo-por-conteudo-demo.html`): o fluxo por conteúdo aprovado na Decisão 80 (tela inicial, editor, adicionar ao caderno e o conteúdo no livro). As demos de cada editor ficam em `telas/`, uma por tela.
 
 Os ciclos (prompt 05) registram o aprendizado no `PLANO-EVOLUCAO.md`, não aqui. Quando um ciclo revê prompts antigos e deixa a reorganização para depois, a análise fica aqui:

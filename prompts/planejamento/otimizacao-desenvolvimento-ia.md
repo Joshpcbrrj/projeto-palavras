@@ -4,7 +4,7 @@ Plano aprovado em 19/12/2026 pela [Decisão 96](../../DECISOES.md). A formaliza�
 
 ## Estabilização 12 — Fontes e linha de base
 
-- **12a.** Antes de reduzir instruções, fixar o commit de referência, executar o protocolo comparativo abaixo e inventariar obrigações. Registrar fonte e trecho, alcance, condição de leitura, destino, evidência de preservação e pendências por regra. Incluir as instruções dos dois agentes, os contratos, decisões e prompts. Risco de omissão exige conferir a matriz nos dois sentidos.
+- **12a.** Antes de reduzir instruções, fixar o commit de referência, executar o protocolo comparativo abaixo e inventariar obrigações. Registrar fonte e trecho, alcance, condição de leitura, destino, evidência de preservação e pendências por regra. Incluir as instruções dos dois agentes, os contratos, decisões e prompts. Risco de omissão exige conferir a matriz nos dois sentidos. Saídas: [linha de base](saidas/estabilizacao-12a-linha-de-base.md) e [inventário](saidas/estabilizacao-12a-inventario.md).
 - **12b.** Produzir o índice e as páginas da [Estabilização 12](../estabilizacao/abertos/12-funcionalidades.md), confrontando cada operação com tela, teste e formato. Preparar a migração dos Prompts 34–35.
 - **12c.** Definir uma fonte normativa por assunto e os caminhos de leitura abaixo. Simular a localização das regras a partir de cada agente. Resolver lacunas, duplicações contraditórias e links quebrados antes da redução.
 - **12d.** Inventariar os concluídos, transferir requisitos e propor o índice histórico. Manter todos os arquivos nesta etapa.
