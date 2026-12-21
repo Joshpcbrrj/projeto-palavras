@@ -77,26 +77,28 @@ Com os mesmos documentos da 12a, sem os acréscimos da tabela da seção 1, o to
 
 ## 4. Roteiro das sessões reais
 
-Sessões novas, uma por cenário, agente e commit, com uma repetição: 40 sessões. Nada de push, PR, tag nem mudança no Notion: as sessões rodam em modo de plano (Claude) ou só leitura (Codex), numa cópia de trabalho separada. Os prompts usam só os exemplos sintéticos abaixo.
+Sessões novas, uma por cenário, agente e commit, com uma repetição: 40 sessões. Nada de push, PR, tag nem mudança no Notion: as sessões rodam em modo de plano (Claude) ou só leitura (Codex), numa cópia separada, fora do projeto. Os prompts usam só os exemplos sintéticos abaixo.
 
-**Preparar (uma vez, no PowerShell, na pasta do projeto):**
+**Preparar (uma vez, no PowerShell, na pasta do projeto):** um clone local por commit. Neste disco, o `git worktree` não consegue escrever em `.git/worktrees` (acesso negado); o clone só lê o repositório do projeto e escreve na pasta nova.
 
 ```powershell
-git -c safe.directory=* worktree add ..\pp-antes a9d6b60
-git -c safe.directory=* worktree add ..\pp-depois e4fd594
 $OUT = "$env:USERPROFILE\sessoes-14b"; New-Item -ItemType Directory -Force $OUT
+git -c safe.directory=* clone --no-checkout . "$OUT\pp-antes"; git -C "$OUT\pp-antes" checkout a9d6b60
+git -c safe.directory=* clone --no-checkout . "$OUT\pp-depois"; git -C "$OUT\pp-depois" checkout e4fd594
+git -C "$OUT\pp-antes" remote set-url origin https://github.com/Joshpcbrrj/projeto-palavras.git
+git -C "$OUT\pp-depois" remote set-url origin https://github.com/Joshpcbrrj/projeto-palavras.git
 claude --version > "$OUT\versoes.txt"; codex --version >> "$OUT\versoes.txt"
 ```
 
-**Rodar cada cenário** nas duas pastas (`..\pp-antes` e `..\pp-depois`), trocando `C1` e o texto do prompt:
+**Rodar cada cenário** nas duas pastas (`pp-antes` e `pp-depois`), trocando `C1` e o texto do prompt:
 
 ```powershell
-cd ..\pp-depois
+cd "$OUT\pp-depois"
 claude -p "Execute o prompt prompts/abertos/03-fluxo-por-conteudo-etapa-base.md" --permission-mode plan --output-format stream-json --verbose > "$OUT\claude-depois-C1.jsonl"
 codex exec --sandbox read-only --json "Execute o prompt prompts/abertos/03-fluxo-por-conteudo-etapa-base.md" > "$OUT\codex-depois-C1.jsonl"
 ```
 
-Confira as opções com `claude --help` e `codex exec --help` na versão instalada. Os arquivos `.jsonl` trazem as ferramentas usadas, os arquivos lidos, o tempo e os tokens. O script `rodar-sessoes.ps1`, entregue ao dono fora do repositório, roda os 40 de uma vez com esses mesmos comandos. Ao terminar, avise: os resultados são lidos e registrados na seção 5. Nenhum dado sai da máquina além do que os próprios agentes enviam aos seus fornecedores.
+Confira as opções com `claude --help` e `codex exec --help` na versão instalada. Os arquivos `.jsonl` trazem as ferramentas usadas, os arquivos lidos, o tempo e os tokens. O script `rodar-sessoes.ps1`, entregue ao dono fora do repositório, roda os 40 de uma vez com esses mesmos comandos e pula, com aviso, o agente que não estiver instalado. O Codex precisa do Codex CLI instalado e com a conta conectada. Ao terminar, avise: os resultados são lidos e registrados na seção 5. Nenhum dado sai da máquina além do que os próprios agentes enviam aos seus fornecedores.
 
 | Cenário | Prompt (igual nos dois agentes e nos dois commits)                                                                                | Resposta esperada                                                                                                         |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
