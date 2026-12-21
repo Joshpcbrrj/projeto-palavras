@@ -12,9 +12,13 @@
 
 <!-- Include commands, results, coverage and any skipped or blocked checks. -->
 
+## Documentation impact
+
+<!-- Run `npm run docs:impact` after `git fetch origin main`. List the documents this PR updated (feature pages, ARQUITETURA, FORMATO-*, CONTRIBUTING, queue), or write "No impact:" with the reason. Answer each warning ("lição", offline promises, voice limits). CI fails when this section is empty. -->
+
 ## Checklist
 
-- [ ] `npm run check` passes, including lint, formatting, tests and patch coverage.
+- [ ] `npm run check` passes, including instructions, documents (`docs:check`), lint, formatting, tests and patch coverage.
 - [ ] I added or updated tests for the affected behavior.
 - [ ] I checked light and dark themes and mobile layouts for UI changes.
 - [ ] New interface texts exist in the 8 languages of `UI_LANGUAGES`, with the parity test.

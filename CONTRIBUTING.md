@@ -42,20 +42,44 @@ Requisitos: Node.js 22 ou superior.
 
 1. Crie uma branch a partir da `main`, com o prefixo do tipo da mudança (`feat/`, `fix/`, `docs/`...): `git switch -c fix/minha-melhoria`. Nunca faça commit direto na `main`.
 2. Faça a mudança com testes.
-3. Rode `npm run check` (lint + formatação + testes).
-4. Abra um pull request preenchendo o [modelo](.github/PULL_REQUEST_TEMPLATE.md), em inglês.
+3. Rode `npm run check` (instruções, documentos, lint, formatação e testes) e o `npm run docs:impact`.
+4. Abra um pull request preenchendo o [modelo](.github/PULL_REQUEST_TEMPLATE.md), em inglês, com a seção "Documentation impact".
 
 A `main` é protegida: só recebe mudanças por pull request, e só depois de a verificação automática passar no Node 22 e no Node 24. A verificação roda em todo pull request, inclusive nos que apontam para outra branch. Depois do merge, o GitHub apaga a branch sozinho. PRs empilhados (um em cima do outro) devem ser mesclados um de cada vez: espere o GitHub trocar o destino do próximo para a `main` antes de mesclá-lo.
 
 Em cada pull request, a CI confere:
 
-- **Lint, formatação e testes** com cobertura, no Node 22 e no Node 24 (`npm run check`).
+- **Lint, formatação e testes** com cobertura, no Node 22 e no Node 24 (`npm run check`), com as instruções e os documentos conferidos antes (ver "Conferência dos documentos").
+- **Impacto nos documentos:** a seção "Documentation impact" do texto do PR está preenchida (`.github/workflows/docs-impact.yml`). Roda também quando o texto do PR é editado.
 - **Cobertura das linhas novas** (Codecov): um comentário no PR mostra a cobertura do código novo. A meta é 100% das linhas novas ou alteradas, e o total não pode cair mais que 0,5 ponto (`codecov.yml`).
 - **CodeQL:** análise de segurança do JavaScript e dos workflows (também no push para a `main` e toda semana).
 - **Revisão de dependências:** falha se o PR trouxer uma dependência com vulnerabilidade alta ou crítica.
 - **Lint dos workflows** (actionlint), para os arquivos de `.github/workflows/`.
 - **Ponta a ponta** no Chromium, no Firefox e no WebKit, em largura de computador e de celular (`npm run test:e2e`), um job por navegador.
 - **EPUBCheck** nos EPUBs de exemplo (`npm run epubcheck`): erro ou aviso reprova.
+
+## Conferência dos documentos
+
+Estabilização 13d (Decisões 93, 94 e 96). Os dois comandos só leem arquivos e não usam a rede.
+
+O `npm run docs:check` (`scripts/docs-check.js`) roda dentro do `npm run check` e na CI, e reprova quando uma regra objetiva falha. Cada erro diz o arquivo, a linha, a regra e o que fazer:
+
+| Regra             | O que confere                                                                                                                                                                                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `link`            | O arquivo de um link relativo existe. Se ele foi movido entre `abertos/` e `feitos/`, o erro dá o caminho novo                                                                                                                                             |
+| `anchor`          | A âncora existe no destino, calculada como no GitHub (acentos, crases e títulos repetidos)                                                                                                                                                                 |
+| `code-path`       | Os caminhos entre crases (`js/`, `tests/`, `e2e/`, `css/`, `scripts/`, `docs/`) existem, só nos documentos do estado atual (`docs/` sem o ROADMAP, README, CONTRIBUTING, instruções, SECURITY, CONTRATO e MODELO). Os prompts citam arquivos que vão criar |
+| `orphan`          | Cada página de `docs/funcionalidades/` está no índice; cada prompt aberto, na fila e na rastreabilidade; cada etapa aberta, na tabela da rodada                                                                                                            |
+| `id`              | Na rastreabilidade, cada ID aparece uma vez e começa o nome do arquivo; os abertos da fila são os da tabela; a caixa "Feito" bate com a pasta. O mesmo número em filas diferentes (Estabilização 13 e Prompt 13) não é conflito                            |
+| `dependency`      | Cada Prompt citado na frase "Depende do(s) Prompt(s) …" de um prompt aberto existe na fila e vem antes dele                                                                                                                                                |
+| `instructions`    | `CLAUDE.md` e `AGENTS.md` são iguais                                                                                                                                                                                                                       |
+| `release`         | Só os Prompts 32 e 33 abrem PR contra `release/4.0.0`, e os dois dizem isso                                                                                                                                                                                |
+| `prompt-contract` | Cada prompt aberto tem a caixa "- [ ] Feito" e, na fila principal, o critério da Decisão 94                                                                                                                                                                |
+| `cartographer`    | A seção "Cartographer e revisões estruturais" existe, e nenhuma pasta de mapas fica no repositório                                                                                                                                                         |
+
+O registro histórico (CHANGELOG, DECISOES, PLANO-DE-MELHORIAS, ROADMAP, `prompts/nomes.md`, `prompts/feitos/`, `prompts/decisoes/`, as saídas e o contexto do planejamento) fica fora da regra `code-path`, mas os links dele continuam conferidos. Uma exceção legítima, como os exemplos futuros do Prompt 36, entra em `scripts/docs-check/exceptions.json`, com a regra, o arquivo, o trecho e o motivo; uma exceção sem motivo ou que deixou de ser usada também reprova.
+
+O `npm run docs:impact` (`scripts/docs-impact.js`), rodado depois de `git fetch origin main`, compara a branch com a `origin/main` e lista o que o PR precisa revisar. São as páginas de `docs/funcionalidades/` que citam o módulo alterado, os `FORMATO-*`, o `APP_FILES`, a versão e o CHANGELOG, o CONTRIBUTING e a fila. Ele marca `ok` o que já mudou no PR. Nas linhas novas dos documentos ativos, avisa "lição" (use "Conteúdo"), promessa de uso sem rede (Decisão 54) e os limites das vozes (Decisão 89). Ele não reprova: atualize os documentos ou justifique na seção "Documentation impact" do PR, que a CI exige preenchida.
 
 ## Convenções do código
 
