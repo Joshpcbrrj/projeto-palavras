@@ -15,7 +15,7 @@ Para uma revisão sem implementar a fila, use o [roteiro de auditoria de continu
 
 ## Contrato de execução
 
-O procedimento comum de todos os prompts (quadro de decisões, leitura, pré-condições, plano, escopo, testes, pronto, relatório e continuidade) e o padrão das etapas E ficam no [CONTRATO.md](CONTRATO.md). Este README guarda a ordem da fila.
+O procedimento comum de todos os prompts (quadro de decisões, leitura, pré-condições, plano, escopo, testes, pronto, relatório e continuidade) e o padrão das etapas E ficam no [CONTRATO.md](CONTRATO.md). O esqueleto de um prompt reescrito fica no [MODELO.md](MODELO.md), e a ligação de cada ID à matriz da auditoria e ao seu ciclo 05, na [rastreabilidade dos 74 IDs](planejamento/saidas/estabilizacao-13c-rastreabilidade.md). Este README guarda a ordem da fila.
 
 ## Ordem
 

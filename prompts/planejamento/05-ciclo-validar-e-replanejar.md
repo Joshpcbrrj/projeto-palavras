@@ -1,6 +1,6 @@
 # PLANEJAMENTO 05 — Ciclo: validar e replanejar
 
-Em cada marco, conferir os IDs previstos na [revisão individual da Decisão 96](otimizacao-desenvolvimento-ia.md). Registrar por arquivo a recomendação original, decisões posteriores, requisito e teste incorporados, estado e evidência ou justificativa de superação. Preservar a matriz histórica, a ordem e as divisões aprovadas. A conferência do 3 antecede a retomada de 2b. O ciclo continua após o merge da última parte.
+Em cada marco, conferir os IDs previstos na [revisão individual da Decisão 96](otimizacao-desenvolvimento-ia.md), a partir da [rastreabilidade dos 74 IDs](saidas/estabilizacao-13c-rastreabilidade.md), e reescrever o prompt pelo [modelo](../MODELO.md). Registrar por arquivo a recomendação original, decisões posteriores, requisito e teste incorporados, estado e evidência ou justificativa de superação, atualizando a linha do ID na rastreabilidade. Preservar a matriz histórica, a ordem e as divisões aprovadas. A conferência do 3 antecede a retomada de 2b. O ciclo continua após o merge da última parte.
 
 **Marcos da Decisão 94.** Retomar o ciclo após a parte 2b mesclada, depois da [estabilização](../estabilizacao/README.md). Após 6 revisar navegação e acessibilidade. Após 9 preparar o contrato Markdown do 10. Após 10 encaminhar obrigatoriamente a comparação por linhas antes do 11. Após 13 seguir para 13a. Após 13a revisar viabilidade, licenças e contratos antes de 13b. Após 13c preparar o Bloco C, inclusive 19–21 e 24. Usar a [matriz individual](contexto/auditoria-tecnica-2026-12-18.md) na reescrita de cada bloco. Conferir mapas e achados em 29, contratos em 31 e pendências antes do lançamento. Atualizar o diário e conferir os resumos do Notion após os merges.
 
@@ -26,7 +26,7 @@ No "Diário de aprendizado" do PLANO-EVOLUCAO.md, uma entrada com data, etapa, v
 
 ## 3. Replanejar
 - Reavaliar "Próximas etapas" e "Horizonte" com o que se aprendeu: manter, juntar, dividir, adiar ou descartar. Mudança de escopo ou de prioridade é decisão do dono: perguntar antes.
-- Manter sempre de 2 a 3 etapas detalhadas à frente: escrever o próximo prompt se faltar, em prompts/abertos/ com o número da posição dele (renumerar só em momento combinado, Decisão 80f), (no formato do prompt 04, passo 3, seguindo o "Padrão das etapas E" do prompts/README.md: o prompt diz "Segue o padrão das etapas E" e escreve só o que for diferente) ou ajustar o próximo prompt da fila existente se ele for o próximo a rodar. Se o próximo prompt tiver blocos "Ajuste…" no topo, reescrevê-lo com os ajustes no corpo e apagar os blocos (contrato, item 3; Decisão 78).
+- Manter sempre de 2 a 3 etapas detalhadas à frente: escrever o próximo prompt se faltar, em prompts/abertos/ com o número da posição dele (renumerar só em momento combinado, Decisão 80f), (pelo modelo, prompts/MODELO.md, partindo da linha do ID em prompts/planejamento/saidas/estabilizacao-13c-rastreabilidade.md; no Bloco B, seguindo o "Padrão das etapas E" do prompts/CONTRATO.md: o prompt diz "Segue o padrão das etapas E" e escreve só o que for diferente) ou ajustar o próximo prompt da fila existente se ele for o próximo a rodar. Se o próximo prompt tiver blocos "Ajuste…" no topo, reescrevê-lo com os ajustes no corpo e apagar os blocos (contrato, item 3; Decisão 78).
 - Se o próximo da fila for um prompt dos Blocos C a G (Prompts 14 a 73), conferir com um subagente Explore, partindo da classificação sugerida em saidas/01-diagnostico.md: o objetivo ainda vale; a funcionalidade já existe (situação por categoria do README do planejamento); outro prompt já cobre; respeita as decisões novas; o escopo cabe num PR; as dependências estão prontas; os critérios são verificáveis; diz quando parar. Classificar (manter, revisar, dividir, juntar, mover, substituir, descartar, aguardar decisão) e ajustar só ele. Ao ajustar, trocar os nomes antigos de funções, arquivos e constantes pelos atuais (tabela em prompts/nomes.md); os campos dos formatos só mudam depois do Prompt 32. Descartar, juntar ou mover é decisão do dono: perguntar antes.
 - Atualizar a lista "Ordem" do prompts/README.md.
 - Fim de rodada (antes do 42, do 50 ou depois de uma mudança de arquitetura): em vez de replanejar só a próxima etapa, fazer uma auditoria do que mudou desde a última (Metodologia, seção 5): etapas feitas, decisões que mudaram, prompts que perderam validade, tarefas novas. Não repetir o 01 inteiro.
@@ -38,7 +38,7 @@ Se o dono pedir, depois do merge e conforme a decisão C10 do 02, atualizar a p�
 `npm run check`. O PLANO-EVOLUCAO.md tem a entrada nova no diário, e a próxima etapa tem um prompt pronto, com caminhos reais.
 
 ## Git
-- Branch: `docs/ciclo-<etapa>` (por exemplo, `docs/ciclo-e01`). Versão: terceiro número, entrada no CHANGELOG.
+- Branch: `docs/ciclo-<etapa>` (por exemplo, `docs/ciclo-e01`). Só documentação: entrada na seção "Não lançado" do CHANGELOG, sem subir a versão (Decisão 62).
 - Commit: `docs: close <etapa> cycle and plan the next stage`.
 - Abrir PR com o template. Não fazer push sem autorização.
 
