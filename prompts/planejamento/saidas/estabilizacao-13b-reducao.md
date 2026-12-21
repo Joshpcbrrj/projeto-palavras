@@ -1,6 +1,6 @@
 # Estabilização 13b — Redução e sincronização das instruções
 
-Parte 13b da [Estabilização 13](../../estabilizacao/abertos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Reduz o núcleo (`CLAUDE.md` = `AGENTS.md`) a gatilhos curtos que apontam para as fontes normativas da [12c](estabilizacao-12c-fontes-e-leituras.md) e prova, regra por regra do [inventário da 12a](estabilizacao-12a-inventario.md), que nenhuma obrigação perdeu o gatilho.
+Parte 13b da [Estabilização 13](../../estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Reduz o núcleo (`CLAUDE.md` = `AGENTS.md`) a gatilhos curtos que apontam para as fontes normativas da [12c](estabilizacao-12c-fontes-e-leituras.md) e prova, regra por regra do [inventário da 12a](estabilizacao-12a-inventario.md), que nenhuma obrigação perdeu o gatilho.
 
 ## Referência
 

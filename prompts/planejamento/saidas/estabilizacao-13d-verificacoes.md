@@ -1,6 +1,6 @@
 # Estabilização 13d — Verificações automáticas dos documentos
 
-Parte 13d da [Estabilização 13](../../estabilizacao/abertos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Integra ao `npm run check` as verificações rápidas e determinísticas pedidas pela 13 e deixadas para cá pela [13a](estabilizacao-13a-contrato-e-divergencias.md), pela [13b](estabilizacao-13b-reducao.md) e pela [13c](estabilizacao-13c-rastreabilidade.md). As regras, os comandos e as exceções estão no [CONTRIBUTING, "Conferência dos documentos"](../../../CONTRIBUTING.md#conferência-dos-documentos).
+Parte 13d da [Estabilização 13](../../estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Integra ao `npm run check` as verificações rápidas e determinísticas pedidas pela 13 e deixadas para cá pela [13a](estabilizacao-13a-contrato-e-divergencias.md), pela [13b](estabilizacao-13b-reducao.md) e pela [13c](estabilizacao-13c-rastreabilidade.md). As regras, os comandos e as exceções estão no [CONTRIBUTING, "Conferência dos documentos"](../../../CONTRIBUTING.md#conferência-dos-documentos).
 
 ## Referência
 
