@@ -37,4 +37,4 @@ O site não guarda o arquivo. Sair de uma sessão sem salvar pergunta antes.
 
 ## Evolução
 
-Arquivo `.shn` com o progresso dentro ([questão 13](../../prompts/decisoes/13-formato-shn.md)). A partir da 4.0.0, os Marcadores de material avulso da versão 3 deixam de abrir (Decisão 51).
+Arquivo `.shn` com o progresso dentro ([questão 13](../../prompts/decisoes/13-formato-shn.md), Decisão 97; o destino do Marcador em `.json` fica para o ciclo 05 depois do Prompt 3). A partir da 4.0.0, nenhum arquivo da versão 3 abre, nem os Marcadores (Decisões 51 e 97).

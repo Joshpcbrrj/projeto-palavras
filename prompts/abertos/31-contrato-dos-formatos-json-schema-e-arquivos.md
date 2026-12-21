@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 97 (20/12/2026; prevalece sobre os ajustes abaixo):** sem conversão do Caderno v1: o suporte vale só do SkillHNotes 1.0 em diante. Os arquivos de referência e o registro de migrações cobrem as versões do formato final (Decisão 33, A3), não o v1. O contrato inclui o `.shn` (ZIP com `mimetype`, manifesto com a soma SHA-256 de cada arquivo, `caderno.json`, imagens e progresso), a recusa do JSON quando o Caderno tem imagens, o PDF e o EPUB só com o conteúdo (sem a cópia do JSON) e a recriação do `.shn` a partir deles, com a lista das perdas. O `.shn` nasce num prompt próprio antes do Prompt 5; este prompt fecha o formato.
+
 > **Ajuste da Decisão 81 (17/12/2026):** Os schemas e os arquivos de referência incluem: o conteúdo avulso de todos os tipos no pacote v3, com os campos opcionais (o tipo, os campos, a Nota e o corpo, Decisão 81a); a Nota da lição (81d); os tipos Documentação, Diário e Conteúdo livre, o campo de data e o modo `markdown` do corpo (81e e 81f); as etiquetas de funcionalidade e a posição da tradução (81g e 81h); e os campos próprios (Prompt 12). Nas fixtures de recuperação, PDFs e EPUBs com "LIÇÃO N" e com "CONTEÚDO N" (81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
 
 ```txt

@@ -51,4 +51,4 @@ PDF e EPUB saem da mesma montagem (`study/notebook-content.js`) e andam juntos. 
 
 ## Evolução
 
-Arquivo `.shn` com o progresso dentro ([questão 13](../../prompts/decisoes/13-formato-shn.md)), a detalhar no ciclo 05 antes do Prompt 5.
+Arquivo `.shn` com o progresso dentro, num prompt próprio antes do Prompt 5, escrito no ciclo 05 depois do Prompt 3; Caderno com imagens não sai em JSON, e o PDF e o EPUB passam a levar só o conteúdo ([Decisão 97](../../DECISOES.md), [questão 13](../../prompts/decisoes/13-formato-shn.md)).

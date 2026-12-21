@@ -2,7 +2,7 @@
 
 **Marcos da Decisão 94.** Retomar o ciclo após a parte 2b mesclada, depois da [estabilização](../estabilizacao/README.md). Após 6 revisar navegação e acessibilidade. Após 9 preparar o contrato Markdown do 10. Após 10 encaminhar obrigatoriamente a comparação por linhas antes do 11. Após 13 seguir para 13a. Após 13a revisar viabilidade, licenças e contratos antes de 13b. Após 13c preparar o Bloco C, inclusive 19–21 e 24. Usar a [matriz individual](contexto/auditoria-tecnica-2026-12-18.md) na reescrita de cada bloco. Conferir mapas e achados em 29, contratos em 31 e pendências antes do lançamento. Atualizar o diário e conferir os resumos do Notion após os merges.
 
-O [roteiro de auditoria](auditoria/README.md) é independente da fila. Conferir o [contrato e o quadro de decisões](../README.md) antes de cada parte. Conforme a Decisão 79, a sequência é E13 2/2 → merge → 05 → Prompt 1 → merge → 05 → Prompt 2 → merge → 05 → Prompt 4.
+O [roteiro de auditoria](auditoria/README.md) é independente da fila. Conferir o [contrato e o quadro de decisões](../CONTRATO.md) antes de cada parte. Conforme a Decisão 79, a sequência é E13 2/2 → merge → 05 → Prompt 1 → merge → 05 → Prompt 2 → merge → 05 → Prompt 4.
 
 Rodada de planejamento que vem **antes do Prompt 14 (feito)**. Ela leva a visão do Notion (cadernos com modalidades, editor, imagens, música, identidade visual) para dentro do projeto sem quebrar o que já funciona e sem reescrever a fila inteira de uma vez.
 
@@ -69,7 +69,7 @@ Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explic
 
 ## Contrato desta rodada
 
-Vale o [contrato de execução](../README.md#contrato-de-execução-vale-para-todos-os-prompts) da fila, com estas diferenças:
+Vale o [contrato de execução](../CONTRATO.md), com estas diferenças:
 
 1. **Prompts 1 a 5 (feitos) não mexem em código.** Só escrevem os arquivos que cada prompt lista (relatórios, `DECISOES.md`, `PLANO-EVOLUCAO.md`, prompts em `prompts/`, `CLAUDE.md` quando uma decisão mudar uma regra). Nada em `js/`, `css/`, `index.html`, `sw.js` além da versão.
 2. **PRs:** 01 e 02 saem juntos num PR (`docs/planejamento-diagnostico-e-decisoes`); 03 e 04 juntos em outro (`docs/planejamento-arquitetura-e-etapas`); cada ciclo 05 é um PR pequeno próprio. Todo PR sobe o terceiro número da versão, como pede o `CLAUDE.md`. Não fazer push sem autorização.

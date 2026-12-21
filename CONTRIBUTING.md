@@ -72,7 +72,7 @@ Em cada pull request, a CI confere:
 - **Nova CDN, API ou mudança no script de tema do `index.html`** exige atualizar a Content-Security-Policy do `index.html` (um teste confere o hash do script e as origens do `config.js`). Veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md#pwa-cache-e-segurança).
 - **Recursos que dependem de APIs do navegador ou rede** (Translator, Kokoro e bibliotecas externas) devem receber suas dependências por parâmetro quando necessário e ser testados com versões simuladas.
 - **Nova versão:** quando o PR muda um arquivo publicado do app (`index.html`, `manifest.json`, `sw.js` ou um arquivo de `APP_FILES`), atualize o número em `package.json`, `package-lock.json`, `js/config.js` (`APP.versao`, mostrado no rodapé) e `sw.js` (`VERSION`), com a entrada no CHANGELOG (ver "Changelog"). Funcionalidade sobe o segundo número; correção, o terceiro; mudança incompatível, o primeiro. Um teste confere se o `package.json`, o `config.js` e o `sw.js` estão iguais; as duas linhas da versão do projeto no `package-lock.json` e a entrada do CHANGELOG ficam com a revisão. PR só de documentação ou de prompts não muda a versão (Decisão 62).
-- **Formato do PDF e do EPUB:** mudanças incompatíveis no pacote exigem nova versão do marcador, sem leitura da versão anterior nem migração. Exceção: na 4.0.0, o Caderno v1 é convertido para a v2 (Decisão 51). Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).
+- **Formato do PDF e do EPUB:** mudanças incompatíveis no pacote exigem nova versão do marcador, sem leitura da versão anterior nem migração. Na 4.0.0, nada da versão 3 abre, nem o Caderno v1 (Decisão 97, que revê a 51). Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).
 
 ## Testes
 
@@ -126,7 +126,7 @@ O WebKit da CI é bem mais lento que o computador de quem desenvolve, e um teste
 3. Reproduza com um teste unitário que deixa a geração lenta (uma promessa que só resolve quando o teste quer), corrija no app e só depois ajuste o teste de ponta a ponta.
 4. No teste de ponta a ponta, espere pelo estado visível que comprova cada passo (a lista de alterações, o texto do status), nunca por tempo (`waitForTimeout`). Não aumente o tempo limite nem o número de tentativas para esconder a falha.
 
-Para conferir em casa antes do PR, rode o arquivo alterado no WebKit várias vezes: `npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5`.
+Para conferir em casa antes do PR, rode o arquivo alterado no WebKit várias vezes: `npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5`. Rode **um arquivo por vez**: na E12, quatro arquivos juntos estouraram os 60 s só pela carga, e uma falha que se repete com um arquivo só é corrida real no app.
 
 ### EPUBCheck
 

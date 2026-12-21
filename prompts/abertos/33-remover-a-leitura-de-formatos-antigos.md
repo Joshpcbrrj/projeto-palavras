@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 97 (20/12/2026; prevalece sobre os ajustes abaixo):** remover também a leitura do Caderno v1 e dos PDFs e EPUBs completos com a cópia do JSON, junto dos avulsos da versão 3 e do rótulo "Lição" (Decisão 81c). Fica só a recuperação dos arquivos do 1.0 em diante, que recria o `.shn`. O teste de rejeição cobre o Caderno v1, sem caminho de conversão.
+
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** O Caderno v1 não é recusado: é convertido (Decisão 51). Continuam recusados, com a mensagem de versão anterior, os PDFs, EPUBs e JSONs de progresso avulsos da versão 3. A entrada do CHANGELOG fica "4.0.0 — SkillHNotes 1.0" (Decisão 52). Valem sobre o texto abaixo até a revisão deste prompt.
 
 > **Ajuste da Decisão 81 (17/12/2026):** Tirar também a leitura do rótulo antigo "LIÇÃO N" (e "Lição N" no sumário, nos avisos e nos rótulos dos links) na recuperação pelas páginas, nos 8 idiomas: a exceção da Decisão 81 (c) termina aqui. Atualizar a regra "Formatos" do CLAUDE.md, que cita a exceção. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
