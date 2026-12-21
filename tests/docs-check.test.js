@@ -22,6 +22,7 @@ import {
   isHistorical,
   linksOf,
   main,
+  removeAll,
   stripCode,
   QUEUE,
   ROUND,
@@ -77,6 +78,11 @@ describe('leitura do Markdown', () => {
     expect(githubSlug('[Ordem](x.md) e `código`')).toBe('ordem-e-código');
     const anchors = anchorsOf('# Testes\n## Testes\n```\n# não é título\n```\n<a id="livre"></a>');
     expect([...anchors]).toEqual(['testes', 'testes-1', 'livre']);
+  });
+
+  test('a remoção repete até não sobrar o padrão, mesmo com pedaços que se juntam', () => {
+    expect(removeAll('a<<b>script>c', /<[^<>]*>/g)).toBe('ac');
+    expect(githubSlug('Título <<b>script> final')).toBe('título--final');
   });
 
   test('os links dentro de código são exemplos e não contam', () => {

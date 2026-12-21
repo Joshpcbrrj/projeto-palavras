@@ -65,13 +65,27 @@ export function stripCode(text) {
 }
 
 /**
+ * Aplica a troca até o texto não mudar mais: uma remoção só pode juntar pedaços que formam
+ * de novo o padrão (como `<<a>b>` ou `<!<!---->--`).
+ * @param {string} text
+ * @param {RegExp} pattern
+ */
+export function removeAll(text, pattern) {
+  let previous;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replace(pattern, '');
+  } while (current !== previous);
+  return current;
+}
+
+/**
  * A âncora que o GitHub gera para um título.
  * @param {string} heading
  */
 export function githubSlug(heading) {
-  return heading
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
+  return removeAll(heading.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1'), /<[^<>]*>/g)
     .trim()
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')

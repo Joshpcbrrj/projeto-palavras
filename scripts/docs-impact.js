@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { addedLines } from './patch-coverage.js';
-import { isHistorical } from './docs-check.js';
+import { isHistorical, removeAll } from './docs-check.js';
 
 /**
  * Os arquivos alterados de um `git diff --name-status`, com o estado (A, M, D, R…).
@@ -155,7 +155,7 @@ export function checkPrBody(body) {
     'm'
   ).exec((body ?? '').replace(/\r\n/g, '\n'));
   if (!section) return `falta a seção "## ${PR_SECTION}" no texto do PR (modelo do PR)`;
-  const content = section[1].replace(/<!--[\s\S]*?-->/g, '').trim();
+  const content = removeAll(section[1], /<!--[\s\S]*?-->/g).trim();
   if (!content) {
     return `a seção "${PR_SECTION}" está vazia: liste os documentos atualizados ou justifique a ausência de impacto`;
   }

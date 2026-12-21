@@ -114,6 +114,7 @@ describe('texto do PR', () => {
 
   test('reprova a seção ausente ou só com o comentário do modelo', () => {
     expect(checkPrBody('## What\n\nx')).toMatch(/falta a seção/);
+    expect(checkPrBody('## Documentation impact\n<!<!-- a -->-- b -->')).toMatch(/está vazia/);
     expect(checkPrBody(undefined)).toMatch(/falta a seção/);
     expect(
       checkPrBody('## Documentation impact\n\n<!-- liste -->\n\n## Checklist\n- [x] a')
