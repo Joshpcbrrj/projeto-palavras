@@ -44,3 +44,5 @@ E, na mesma sessão: "Para adicionar uma outra referência para os mapas mentais
 Respondida em 18/12/2026, todas as recomendadas (D1 a D5), mais a referência do AFFiNE para o fluxo do mapa mental. Virou a Decisão 84.
 
 > **Ajuste de 18/12/2026 (Decisão 85g):** além do draw.io, o [Visual Paradigm](https://www.visual-paradigm.com/) (software proprietário: só referência de funções, sem copiar código, formas, ícones nem o visual) é referência das funções do Diagrama XML.
+
+> **Ajuste de 20/12/2026 ([Decisão 98](../../DECISOES.md), que revê a 84(b)):** o fluxo do AFFiNE (texto corrido com mapas no meio) passa do Mapa mental para a Documentação, que ganha os blocos com "/", o Mermaid, o linktree e os slides. O Mapa mental vira uma tela de desenho como a do Diagrama XML, com as ferramentas do Freeplane. O Diagrama XML soma o Miro ao draw.io, com edição livre, modelos prontos, biblioteca de formas e slides. Das adiadas acima, o "/mapa" fica confirmado (no 13c); o "/diagrama" e o modo de estudo do mapa continuam no plano do 13b e do 13c.

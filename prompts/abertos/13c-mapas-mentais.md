@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste de 20/12/2026 (Decisão 98, que revê a 84(b)):** o Mapa mental deixa de ser o documento com texto em Markdown e mapas no meio: esse fluxo do AFFiNE passa para a Documentação (Prompt 10). O Mapa mental é uma tela de desenho parecida com a do Diagrama XML (13b: zoom, edição livre e slides, reaproveitando o que couber), com as ferramentas do [Freeplane](https://github.com/freeplane/freeplane): edição pelo teclado, ramos, dobrar e desdobrar, estilos e a ida e volta do `.mm`. O corpo deixa de ser uma lista de blocos e passa a ser o mapa (3.1 e 3.2 se reescrevem no ciclo 05). Este prompt entrega também o bloco "/mapa" no editor da Documentação, que sai de "Fica para depois". O título e o escopo abaixo mudam no ciclo 05 que prepara este prompt.
+
 > **Ajuste de 18/12/2026 (Decisão 85h):** o mapa pode ser dimensionado como no draw.io, com as funções acessíveis como no Miro. As funções do Miro entram pelo estudo REA da Decisão 85(g), feito no início do 13b (a matriz de funções serve aos dois prompts; o Miro é serviço proprietário: só referência de funções, sem copiar código nem visual). Ao abrir um mapa mental, a visualização é como a do Miro: aumentar e diminuir a tela com facilidade (teclado, roda do mouse, pinça e "ajustar à tela") e fazer slides das partes do mapa, quando a pessoa quiser (escolher partes, ordená-las e apresentar uma por vez). Levar ao quadro de decisões se os slides cabem nesta etapa ou viram uma parte própria.
 
 ```txt
