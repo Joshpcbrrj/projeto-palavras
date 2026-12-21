@@ -1,8 +1,8 @@
 # Instruções do projeto — Aprendendo Palavras
 
-Núcleo comum de Claude e Codex: identidade, princípios, proibições, aprovações, comandos essenciais e o roteiro de leitura. Cada regra aponta para a sua fonte normativa, que prevalece sobre este resumo ([fontes e leituras](prompts/planejamento/saidas/estabilizacao-12c-fontes-e-leituras.md)).
+Claude e Codex seguem este núcleo comum. Prevalecem as [fontes normativas de cada regra](prompts/planejamento/saidas/estabilizacao-12c-fontes-e-leituras.md).
 
-**Sincronização:** edite só o `CLAUDE.md`, rode `npm run instructions:sync` e inclua `CLAUDE.md` e `AGENTS.md` no mesmo commit; os dois são idênticos. O pre-commit sincroniza a cópia quando a fonte está totalmente preparada e a cópia está intacta. Edições próprias em `AGENTS.md` entram antes na fonte, porque a sincronização manual substitui a cópia. O `npm run check` confere a igualdade sem alterar nada.
+**Sincronização** — Edite só `CLAUDE.md`, rode `npm run instructions:sync` e inclua os dois arquivos no mesmo commit. Antes, incorpore à fonte edições de `AGENTS.md`, pois a sincronização manual sobrescreve a cópia. O pre-commit sincroniza se a fonte estiver toda preparada e a cópia intacta. `npm run check` confere a igualdade sem editar.
 
 ## Identidade e princípios
 
