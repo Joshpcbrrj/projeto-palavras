@@ -29,3 +29,5 @@ E, na mesma sessão: "O modo de visualização adequado também seria interessan
 ## Prompts afetados
 
 3 (o ciclo 05 depois dele), 4, 7, 10, 11, 13b, 13c e 28.
+
+> **Ajuste de 20/12/2026 ([Decisão 98](../../DECISOES.md)):** a Documentação, o Diagrama XML e o Mapa mental ganham slides com modo de apresentação, que entra no miolo da visualização de cada um (recomendação: um módulo só, feito no 13b e reaproveitado pelos três).
