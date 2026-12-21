@@ -2,13 +2,14 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Interface
 
-| Ficha    |                                                                                                                                                    |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                                                         |
-| Acesso   | Botão de tema no cabeçalho                                                                                                                         |
-| Módulos  | [`ui/theme.js`](../../js/ui/theme.js), tokens em [`css/settings/tokens.css`](../../css/settings/tokens.css), script de tema do `index.html`        |
-| Testes   | [`theme.test.js`](../../tests/theme.test.js), [`stylesheets.test.js`](../../tests/stylesheets.test.js), [`e2e/app.spec.js`](../../e2e/app.spec.js) |
-| Decisões | 67 e 82 (CSS por camada e tokens)                                                                                                                  |
+| Ficha    |                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Estado   | Disponível                                                                                                                                                         |
+| Acesso   | Botão de tema no cabeçalho                                                                                                                                         |
+| Módulos  | [`ui/theme.js`](../../js/ui/theme.js), tokens em [`css/settings/tokens.css`](../../css/settings/tokens.css), script de tema do `index.html`                        |
+| Testes   | [`theme.test.js`](../../tests/theme.test.js), [`stylesheets.test.js`](../../tests/stylesheets.test.js), [`e2e/app.spec.js`](../../e2e/app.spec.js)                 |
+| Decisões | 67 e 82 (CSS por camada e tokens)                                                                                                                                  |
+| Origem   | [Estabilização 04](https://github.com/Joshpcbrrj/projeto-palavras/blob/be636210831942699f8079eca0cbf5ec4f34e4c7/prompts/estabilizacao/feitos/04-acessibilidade.md) |
 
 ## Comportamento
 

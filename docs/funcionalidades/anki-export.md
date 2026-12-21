@@ -8,6 +8,7 @@
 | Acesso  | Cartão de exportação do resultado das telas Frases e Palavras                                                |
 | Módulos | [`services/tsv.js`](../../js/services/tsv.js), [`screens/study/export.js`](../../js/screens/study/export.js) |
 | Testes  | [`tsv.test.js`](../../tests/tsv.test.js)                                                                     |
+| Origem  | Anterior à fila de prompts ([PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md))                               |
 
 ## Objetivo
 

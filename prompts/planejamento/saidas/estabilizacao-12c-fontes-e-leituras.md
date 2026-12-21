@@ -1,6 +1,6 @@
 # Estabilização 12c — Fontes normativas e caminhos de leitura
 
-Parte 12c da [Estabilização 12](../../estabilizacao/abertos/12-funcionalidades.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Define uma fonte normativa por assunto e os caminhos de leitura, simula a localização das regras a partir de cada agente e registra as lacunas, contradições e links quebrados resolvidos antes da redução das instruções (13b). Parte do [inventário da 12a](estabilizacao-12a-inventario.md), cujos IDs (I-, C-, E-, R-, P-, K-, M-, D-, T-) são usados abaixo.
+Parte 12c da [Estabilização 12](../../estabilizacao/feitos/12-funcionalidades.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Define uma fonte normativa por assunto e os caminhos de leitura, simula a localização das regras a partir de cada agente e registra as lacunas, contradições e links quebrados resolvidos antes da redução das instruções (13b). Parte do [inventário da 12a](estabilizacao-12a-inventario.md), cujos IDs (I-, C-, E-, R-, P-, K-, M-, D-, T-) são usados abaixo.
 
 Esta parte não reduz nem move regras. O `CLAUDE.md` e o `AGENTS.md` não mudam: a troca do roteiro do núcleo por links curtos é da 13b (escolha do dono, quadro da 12c, 20/12/2026).
 

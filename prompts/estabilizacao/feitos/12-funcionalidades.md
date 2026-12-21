@@ -1,6 +1,6 @@
 # Estabilização 12 — Índice e documentação individual das funcionalidades
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 11 mesclada e conferida. Consultar [Decisão 93](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (D05–D06).
 

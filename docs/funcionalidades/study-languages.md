@@ -10,6 +10,7 @@
 | Testes   | [`language.test.js`](../../tests/language.test.js), [`extract.test.js`](../../tests/extract.test.js), [`pdf-idiomas.test.js`](../../tests/pdf-idiomas.test.js), [`raster.test.js`](../../tests/raster.test.js)                 |
 | Formatos | [FORMATO-CADERNO](../FORMATO-CADERNO.md) (idioma-base e variante), [FORMATO-PDF, "Layout visível"](../FORMATO-PDF.md#layout-visível)                                                                                           |
 | Decisões | 41 (todas as culturas; forma latina em cima), 22 (idioma-base e variante), 64 (idioma por conteúdo fora de Idiomas), 81(h), 12, 18, 35, 36, 40, 59                                                                             |
+| Origem   | [Prompt 12 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/a4273fd7dd9365d27b18dcd9704fa3c2c8f0f3e0/prompts/feitos/12-criar-converter-e-incrementar-o-caderno.md)                                                 |
 
 ## Objetivo
 

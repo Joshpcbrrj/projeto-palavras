@@ -10,6 +10,7 @@
 | Testes   | [`material.test.js`](../../tests/material.test.js), [`notebook-create.test.js`](../../tests/notebook-create.test.js), [`shared-import.test.js`](../../tests/shared-import.test.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js)                          |
 | Formatos | [FORMATO-CADERNO, "Criar, converter e incrementar"](../FORMATO-CADERNO.md#criar-converter-e-incrementar-p5)                                                                                                                                                       |
 | Decisões | 22 (idioma-base e variante), 11 (JSON principal), 34(b), 70 (nome do arquivo)                                                                                                                                                                                     |
+| Origem   | [Prompt 12 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/a4273fd7dd9365d27b18dcd9704fa3c2c8f0f3e0/prompts/feitos/12-criar-converter-e-incrementar-o-caderno.md)                                                                                    |
 
 ## Objetivo
 

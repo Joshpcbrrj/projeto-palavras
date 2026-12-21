@@ -10,6 +10,7 @@
 | Testes   | [`content-editor.test.js`](../../tests/content-editor.test.js), [`content-editor-screen.test.js`](../../tests/content-editor-screen.test.js), [`home-actions.test.js`](../../tests/home-actions.test.js), [`e2e/content.spec.js`](../../e2e/content.spec.js)                                                 |
 | Formatos | Pacote v3 com `tipoConteudo` e `campos`: [FORMATO-PDF, "Conteúdo avulso"](../FORMATO-PDF.md#conteúdo-avulso-3440-prompt-3-parte-1b-decisões-81a-e-83f-a-83h)                                                                                                                                                 |
 | Decisões | 80 (fluxo por conteúdo), 81(b, e, f) (cartões e tipos), 83 (editor geral e o de Idiomas), 87 (integridade do editor)                                                                                                                                                                                         |
+| Origem   | [Estabilização 01](https://github.com/Joshpcbrrj/projeto-palavras/blob/a6b1f84b71d605fcb245e9a3a1f67c4315630e26/prompts/estabilizacao/feitos/01-integridade-do-editor.md) · O editor geral vem do [Prompt 3](../../prompts/abertos/03-fluxo-por-conteudo-etapa-base.md), ainda aberto                        |
 
 ## Objetivo
 

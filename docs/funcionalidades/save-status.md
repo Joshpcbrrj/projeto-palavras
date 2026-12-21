@@ -9,6 +9,7 @@
 | Módulos  | [`study/save-status.js`](../../js/study/save-status.js), [`ui/saveStatus.js`](../../js/ui/saveStatus.js), `openNotebookSaveStatus` em [`study/open-notebooks.js`](../../js/study/open-notebooks.js)                  |
 | Testes   | [`save-status.test.js`](../../tests/save-status.test.js), [`save-status-line.test.js`](../../tests/save-status-line.test.js), [`open-notebooks-save-status.test.js`](../../tests/open-notebooks-save-status.test.js) |
 | Decisões | 87, 95 (achado 12.3)                                                                                                                                                                                                 |
+| Origem   | [Estabilização 11](https://github.com/Joshpcbrrj/projeto-palavras/blob/4750b0261f7967bb3f5fdeb9d405e9926f3044ab/prompts/estabilizacao/feitos/11-indicadores.md)                                                      |
 
 ## Objetivo
 

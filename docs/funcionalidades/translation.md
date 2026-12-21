@@ -10,6 +10,7 @@
 | Testes   | [`translate.test.js`](../../tests/translate.test.js), [`export-epub.test.js`](../../tests/export-epub.test.js)                                                      |
 | Formatos | [FORMATO-PDF, "Layout visível"](../FORMATO-PDF.md#layout-visível) (página "Tradução (português)")                                                                   |
 | Decisões | 42, 81(h)                                                                                                                                                           |
+| Origem   | Anterior à fila de prompts ([PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md))                                                                                      |
 
 ## Objetivo
 

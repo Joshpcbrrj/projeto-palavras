@@ -10,6 +10,7 @@
 | Testes   | [`study-screen.test.js`](../../tests/study-screen.test.js), [`session.test.js`](../../tests/session.test.js), [`study-pure-steps.test.js`](../../tests/study-pure-steps.test.js), [`extract.test.js`](../../tests/extract.test.js), [`e2e/study.spec.js`](../../e2e/study.spec.js)                                                                                                  |
 | Formatos | [FORMATO-PDF](../FORMATO-PDF.md) e [FORMATO-PROGRESSO, "`sessao` em Palavras e Frases"](../FORMATO-PROGRESSO.md#sessao-em-palavras-e-frases)                                                                                                                                                                                                                                        |
 | Decisões | 19 (comparação de itens), 41                                                                                                                                                                                                                                                                                                                                                        |
+| Origem   | [Prompt 2a (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/d6044e6ebbd34e59736b6e1ed7e5e8bf3e560983/prompts/feitos/02a-correcoes-do-estudo.md), [Prompt 87 (encerrado)](https://github.com/Joshpcbrrj/projeto-palavras/blob/3986c54938c8a83207e5d5b7b7b0f56a4ecae5cd/prompts/feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md)                                        |
 
 ## Objetivo
 
