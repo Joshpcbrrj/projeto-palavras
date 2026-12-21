@@ -88,6 +88,7 @@ export const ALWAYS_LOST = Object.freeze([
   'O idioma da tradução dos conteúdos sem tradução.',
   'As linhas em branco e os espaços extras dos textos.',
   'Os identificadores internos dos conteúdos (o app cria outros).',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).',
   'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).',
 ]);
 
@@ -108,12 +109,15 @@ export const LOSSES = Object.freeze({
   markedParagraphs:
     'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).',
   reviewMode: 'O modo de revisão do Caderno não pôde ser lido (fica a escada).',
+  reviewDate: 'Conteúdo {n}: a data da próxima revisão não pôde ser lida (fica hoje).',
+  reviewStep: 'Conteúdo {n}: a etapa de revisão não pôde ser lida (fica a primeira).',
   outOfStudy:
     'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).',
   noteImages:
     'Nota {n}: {blocos} bloco(s) com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.',
   notesHidden:
     'A seção de notas estava desligada: as {n} notas guardadas não aparecem nas páginas e não voltam.',
+  noteIds: 'Os identificadores internos das notas (o app cria outros).',
   noteUnread: 'Nota {n}: não pôde ser lida.',
   noteEdits: 'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.',
   noteLink: 'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).',
@@ -258,6 +262,8 @@ function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage
     else valid.push({ note, title, id: generateId() });
   }
   const kept = valid.slice(0, MAX_NOTES);
+  // Só cita as notas quando alguma volta: o id delas não aparece na página.
+  if (kept.length) losses.push(em(LOSSES.noteIds));
   const noteIds = new Map(kept.map(({ note, id }) => [note.number, id]));
   return kept.map(({ note, title, id }) => {
     const blocks = mapSpans(note.blocos, (span) => {
@@ -288,11 +294,11 @@ function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage
   });
 }
 
-/** Etapa (índice em `REVIEW_STEPS`) a partir de "N/6"; sem leitura, a primeira. */
+/** Etapa (índice em `REVIEW_STEPS`) a partir de "N/6"; sem leitura válida, null. */
 function lessonStep(text) {
   const match = normalize(text).match(/^(\d+)\s*\/\s*(\d+)$/);
-  const step = match ? Number(match[1]) - 1 : 0;
-  return Number.isInteger(step) && step >= 0 && step < REVIEW_STEPS.length ? step : 0;
+  const step = match ? Number(match[1]) - 1 : -1;
+  return step >= 0 && step < REVIEW_STEPS.length ? step : null;
 }
 
 /**
@@ -371,6 +377,10 @@ export function buildRecoveredNotebook(
       continue;
     }
     items += content.itens?.length || 0;
+    // Data e etapa sempre aparecem na página; ilegíveis, valem hoje e a primeira etapa.
+    const step = lessonStep(lesson.etapa);
+    if (!lesson.dataRevisao) losses.push(em(LOSSES.reviewDate, { n: lesson.number }));
+    if (step === null) losses.push(em(LOSSES.reviewStep, { n: lesson.number }));
     const id = generateId();
     lessonIds.set(lesson.number, id);
     lessons.push({
@@ -380,7 +390,7 @@ export function buildRecoveredNotebook(
       dataCriacao: lesson.dataCriacao,
       horaCriacao: '00:00',
       dataRevisao: lesson.dataRevisao || todayDate,
-      etapaRevisao: lessonStep(lesson.etapa),
+      etapaRevisao: step ?? 0,
       // Tipo, etiquetas e campos (E03): o tipo igual ao modo fica sem o campo.
       ...(lesson.tipo && lesson.tipo !== lesson.modo ? { tipo: lesson.tipo } : {}),
       // Só a marca "Fora do estudo" vira campo; sem ela, vale o padrão (estudar).

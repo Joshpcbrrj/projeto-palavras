@@ -30,7 +30,7 @@ Cancelar a confirmação não abre nada. Com a cópia quebrada, o Caderno refeit
 ## Regras e limites
 
 - Os rótulos são lidos no idioma em que o arquivo foi gerado, detectado pelos próprios rótulos. Sem OCR.
-- O que sempre se perde (`ALWAYS_LOST`) e o que se perde conforme o arquivo (`LOSSES`) estão no FORMATO-CADERNO e na [matriz de preservação](../FORMATO-CADERNO.md#matriz-de-preservação-estabilização-12b) de cada formato, que também registra as perdas que a lista ainda não mostra.
+- O que sempre se perde (`ALWAYS_LOST`) e o que se perde conforme o arquivo (`LOSSES`) estão no FORMATO-CADERNO e na [matriz de preservação](../FORMATO-CADERNO.md#matriz-de-preservação-estabilização-12b) de cada formato. Toda perda conhecida aparece na lista (Estabilização 14).
 - Fidelidade medida: 98% dos campos visíveis (48 de 49) no EPUB nos 8 idiomas e no PDF com a interface em alfabeto latino.
 - **EPUB ou PDF:** o EPUB recupera o texto de todos os conteúdos, em qualquer idioma. Prefira o EPUB.
 

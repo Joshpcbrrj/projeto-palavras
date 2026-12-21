@@ -966,6 +966,10 @@ export default {
     'Пустые строки и лишние пробелы в текстах.',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'Внутренние идентификаторы записей (приложение создаст новые).',
+  'Os identificadores internos das notas (o app cria outros).':
+    'Внутренние идентификаторы заметок (приложение создаст новые).',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
+    'Внутренние дата и время создания каждой записи (приложение подставит момент пересборки JSON).',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'Не удалось прочитать EPUB. Возможно, файл неполный или повреждён. Используйте другую копию или JSON.',
   'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
@@ -1095,6 +1099,10 @@ export default {
     'Тетрадь на память: повторения не запланированы',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     'Не удалось прочитать режим повторения Тетради (используется лестница).',
+  'Conteúdo {n}: a data da próxima revisão não pôde ser lida (fica hoje).':
+    'Запись {n}: не удалось прочитать дату следующего повторения (ставится сегодня).',
+  'Conteúdo {n}: a etapa de revisão não pôde ser lida (fica a primeira).':
+    'Запись {n}: не удалось прочитать этап повторения (ставится первый).',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
     'Не удалось прочитать отметки «Вне изучения» в оглавлении (все записи остаются в изучении).',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).

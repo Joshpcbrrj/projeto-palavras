@@ -217,6 +217,41 @@ describe('montagem com casos raros', () => {
     );
   });
 
+  test('data e etapa de revisão ilegíveis entram na lista de perdas, por conteúdo', () => {
+    const lesson = (number, extra) => ({
+      number,
+      modo: TYPES.SENTENCES,
+      titulo: `Conteúdo ${number}`,
+      dataCriacao: '2026-12-01',
+      itens: [item('Hi.')],
+      ...extra,
+    });
+    const { caderno: notebook, losses } = buildRecoveredNotebook(
+      extracted([
+        lesson(1, { dataRevisao: '2026-12-09', etapa: '3/6' }),
+        lesson(2, { dataRevisao: null, etapa: '2/6' }),
+        lesson(3, { dataRevisao: '2026-12-10', etapa: '9/6' }),
+        lesson(4, { dataRevisao: null, etapa: '' }),
+      ]),
+      { hoje: TODAY }
+    );
+    expect(notebook.sessoes.map((s) => [s.dataRevisao, s.etapaRevisao])).toEqual([
+      ['2026-12-09', 2],
+      ['2026-12-05', 1],
+      ['2026-12-10', 0],
+      ['2026-12-05', 0],
+    ]);
+    const reviewLosses = [1, 2, 3, 4].flatMap((n) =>
+      [LOSSES.reviewDate, LOSSES.reviewStep].map((p) => p.replace('{n}', String(n)))
+    );
+    expect(losses.filter((p) => reviewLosses.includes(p))).toEqual([
+      LOSSES.reviewDate.replace('{n}', '2'),
+      LOSSES.reviewStep.replace('{n}', '3'),
+      LOSSES.reviewDate.replace('{n}', '4'),
+      LOSSES.reviewStep.replace('{n}', '4'),
+    ]);
+  });
+
   test('datas futuras não viram dia de estudo; a criação fica no máximo hoje', () => {
     const { caderno: notebook } = buildRecoveredNotebook(
       extracted(

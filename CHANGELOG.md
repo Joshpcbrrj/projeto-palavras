@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.2] - 2026-12-21
+
+### Corrigido
+
+- Ao refazer o JSON do Caderno pelo PDF ou pelo EPUB, a lista de perdas agora mostra tudo o que não volta. Quando o Caderno tem notas, ela passou a dizer que as notas também ganham identificadores novos. Ela também diz que a data e a hora internas de criação de cada conteúdo viram as do momento em que o JSON é refeito. Quando a data da próxima revisão ou a etapa de revisão de um conteúdo não podem ser lidas, a lista diz qual conteúdo voltou com a revisão para hoje ou para a primeira etapa; antes, isso acontecia sem aviso. Os textos novos estão nos 8 idiomas da interface. A ida e volta da tradução corrida e da tradução alinhada pelo EPUB ganhou teste. Encerra as duas divergências que a Estabilização 12b-2 registrou nas matrizes do `FORMATO-CADERNO` e do `FORMATO-PDF`.
+
 ### Documentação
 
 - Estabilização 14b: o roteiro das sessões usa dois clones locais fora do projeto para evitar a falha de permissão em `.git/worktrees`. Cada cópia aponta para o GitHub para a conferência do PR no cenário C8.
