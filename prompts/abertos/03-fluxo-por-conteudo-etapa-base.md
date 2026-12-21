@@ -1,6 +1,6 @@
 # PROMPT 3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"
 
-**Critério da revisão de qualidade (Decisão 94)** — Após a Estabilização 14, executar somente a parte 2b (item 3.6 e requisitos da Nota). As partes 1a–1c e 2a são histórico e base de regressão. Confirmar nome, limite e recuperação ou perda declarada antes do código. Testar Nota vazia, no limite, acima dele e sem marcador. Avaliar blocos comuns da Estabilização 07. Só marcar Feito após 2b e então pedir o ciclo 05.
+**Critério da revisão de qualidade (Decisão 94)** — Após a Estabilização 14, executar somente a parte 2b (item 3.6 e requisitos da Nota). As partes 1a–1c e 2a são histórico e base de regressão. Confirmar nome, limite e recuperação ou perda declarada antes do código. Testar Nota vazia, no limite, acima dele e recuperada sem marcador. Avaliar blocos comuns da Estabilização 07. Só marcar Feito após 2b e então pedir o ciclo 05.
 
 - [ ] Feito
 
