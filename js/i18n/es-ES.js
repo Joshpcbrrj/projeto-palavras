@@ -918,8 +918,8 @@ export default {
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
     'Recordatorio: el JSON es el archivo principal del cuaderno, y el sitio no guarda nada. El PDF y el EPUB son para leer y estudiar.',
-  'Aviso: a partir da versão 4.0.0, os PDFs, EPUBs e Marcadores avulsos desta versão deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Para guardar o progresso, transforme o material num Caderno: os Cadernos serão convertidos.':
-    'Aviso: a partir de la versión 4.0.0, los PDF, EPUB y marcapáginas sueltos de esta versión dejarán de abrirse en la app. El PDF y el EPUB siguen siendo legibles en cualquier lector. Para conservar tu progreso, convierte el material en un cuaderno: los cuadernos se convertirán.',
+  'Aviso: a partir da versão 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
+    'Aviso: a partir de la versión 4.0.0, los cuadernos, PDF, EPUB y marcapáginas de esta versión dejarán de abrirse en la app y no se convertirán. El PDF y el EPUB siguen siendo legibles en cualquier lector.',
   'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
     'Abriste un cuaderno completo. Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
   'Baixar agora o JSON e o Caderno leve (ZIP)':

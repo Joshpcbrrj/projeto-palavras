@@ -35,4 +35,4 @@ Os materiais ficam só na memória. Para guardar o novo progresso, a pessoa baix
 
 ## Evolução
 
-A partir da 4.0.0, os PDFs, EPUBs e Marcadores avulsos da versão 3 deixam de abrir. O README e a tela Revisar já avisam (Decisões 24 e 51).
+A partir da 4.0.0, nada da versão 3 abre, nem os PDFs, EPUBs e Marcadores avulsos, nem os Cadernos, e nada é convertido. O README e a tela Revisar já avisam (Decisões 24 e 97).

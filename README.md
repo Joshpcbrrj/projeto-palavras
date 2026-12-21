@@ -157,10 +157,10 @@ Nada disso fica no navegador: ao recarregar a página, o que não foi baixado se
 > - um EPUB convertido para EPUB pelo Calibre também;
 > - um arquivo convertido de PDF para EPUB, ou de EPUB para PDF, muda de desenho, e a recuperação é recusada.
 
-<!-- Aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51). -->
+<!-- Aviso dos arquivos da versão 3 (Decisões 24 e 97). -->
 
 > [!WARNING]
-> **Arquivos avulsos da versão 3 e a versão 4.0.0.** A partir da 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos (os materiais estudados fora de um Caderno) deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Os Cadernos da versão 3 também deixam de abrir: o suporte vale só do SkillHNotes 1.0 (4.0.0) em diante (Decisão 97). A tela Revisar mostra um aviso quando um desses arquivos está aberto; até o app ser atualizado, o texto do aviso ainda fala da conversão dos Cadernos, que não vai acontecer.
+> **Arquivos avulsos da versão 3 e a versão 4.0.0.** A partir da 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos (os materiais estudados fora de um Caderno) deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Os Cadernos da versão 3 também deixam de abrir: o suporte vale só do SkillHNotes 1.0 (4.0.0) em diante (Decisão 97). A tela Revisar mostra um aviso quando um desses arquivos está aberto.
 
 ## Áudio e compatibilidade
 
