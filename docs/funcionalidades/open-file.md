@@ -39,7 +39,7 @@ Ler ou estudar um arquivo da pessoa: um arquivo gerado pelo app ou de outra font
 
 - PDF digitalizado ou só com imagens: sem texto para estudar.
 - EPUB que não é EPUB, ZIP corrompido, estrutura não reconhecida, com DRM ou só com imagens: mensagem no idioma da interface.
-- Um arquivo avulso da versão 3 mostra o aviso de que deixa de abrir na 4.0.0.
+- Um arquivo avulso da versão 3 mostra o aviso de que, na 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir e não são convertidos (Decisão 97).
 
 ## Privacidade
 

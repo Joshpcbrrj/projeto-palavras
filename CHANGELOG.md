@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.1] - 2026-12-20
+
+### Corrigido
+
+- O aviso da versão 3 na tela Revisar seguia a Decisão 51 e dizia que os Cadernos seriam convertidos. Agora segue a Decisão 97 e diz que, a partir da 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir no app e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor. O aviso continua aparecendo quando um arquivo avulso do app está aberto e foi traduzido de novo nos 8 idiomas da interface. O README perde a nota que explicava a diferença.
+
 ### Documentação
 
 - Estabilização 13a: o contrato comum dos prompts sai do `prompts/README.md` para o `prompts/CONTRATO.md` (com o padrão das etapas E), e as cópias fora das instruções viram apontadores. As divergências ficam classificadas em `prompts/planejamento/saidas/estabilizacao-13a-contrato-e-divergencias.md`. A Decisão 97 vale só para o SkillHNotes 1.0 em diante: os Cadernos da versão 3 não serão convertidos na 4.0.0, e nada da versão 3 abrirá. O `.shn` entra antes do Prompt 5. Caderno com imagens não sai em JSON, e o PDF e o EPUB passam a levar só o conteúdo, com a recriação do `.shn` a partir deles. "Lição" vira "conteúdo" na ARQUITETURA e nos FORMATO-CADERNO, PDF e EPUB, salvo os rótulos que a recuperação ainda lê. O modelo do PR ganha os itens que faltavam.

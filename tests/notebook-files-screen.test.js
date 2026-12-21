@@ -110,7 +110,7 @@ describe('sem Caderno', () => {
   });
 });
 
-describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
+describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 97)', () => {
   const notice = () => root.querySelector('[data-version-3-notice]');
 
   test('não aparece sem arquivo aberto', () => {
@@ -137,9 +137,11 @@ describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 51)', () => {
     expect(notice()).toBeNull();
   });
 
-  test('o aviso está nos oito idiomas e não cita os Cadernos como perdidos', () => {
+  test('o aviso está nos oito idiomas e diz que nada da versão 3 abre nem é convertido (Decisão 97)', () => {
     expect(VERSION_3_FILES_NOTICE).toContain('4.0.0');
-    expect(VERSION_3_FILES_NOTICE).toContain('os Cadernos serão convertidos');
+    expect(VERSION_3_FILES_NOTICE).toContain('os Cadernos, PDFs, EPUBs e Marcadores');
+    expect(VERSION_3_FILES_NOTICE).toContain('não serão convertidos');
+    expect(VERSION_3_FILES_NOTICE).not.toContain('transforme o material num Caderno');
     for (const language of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
       const translated = translate(VERSION_3_FILES_NOTICE, language);
       expect(translated, language).not.toBe(VERSION_3_FILES_NOTICE);
