@@ -1,6 +1,6 @@
 # Estabilização 13c — Modelo dos prompts e rastreabilidade dos 74 IDs
 
-Esta é a parte 13c da [Estabilização 13](../../estabilizacao/abertos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md#modelo-comum-e-revisão-individual). Ela publica o [modelo dos prompts](../../MODELO.md) e liga cada um dos 74 IDs ativos à [matriz da auditoria](../contexto/auditoria-tecnica-2026-12-18.md#matriz-dos-74-prompts-abertos-na-revisão-auditada) e ao marco do [ciclo 05](../05-ciclo-validar-e-replanejar.md) que vai reescrevê-lo. A matriz continua como registro histórico e não muda. A tabela da seção 5 é a referência viva: o ciclo que reescreve um prompt e o PR que o executa atualizam a linha dele.
+Esta é a parte 13c da [Estabilização 13](../../estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md#modelo-comum-e-revisão-individual). Ela publica o [modelo dos prompts](../../MODELO.md) e liga cada um dos 74 IDs ativos à [matriz da auditoria](../contexto/auditoria-tecnica-2026-12-18.md#matriz-dos-74-prompts-abertos-na-revisão-auditada) e ao marco do [ciclo 05](../05-ciclo-validar-e-replanejar.md) que vai reescrevê-lo. A matriz continua como registro histórico e não muda. A tabela da seção 5 é a referência viva: o ciclo que reescreve um prompt e o PR que o executa atualizam a linha dele.
 
 ## Referência
 

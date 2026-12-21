@@ -1,6 +1,6 @@
 # Estabilização 13a — Contrato comum e divergências
 
-Parte 13a da [Estabilização 13](../../estabilizacao/abertos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Consolida o contrato comum, classifica as divergências levantadas pelo [inventário da 12a](estabilizacao-12a-inventario.md) e pela [saída da 12c](estabilizacao-12c-fontes-e-leituras.md) e confere os temas pedidos (Decisões 62, 89, 54, 80–81, 51 e paridade PDF/EPUB). Nada aqui reduz o núcleo (`CLAUDE.md` = `AGENTS.md`): a redução é da 13b, e as verificações automáticas, da 13d.
+Parte 13a da [Estabilização 13](../../estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Consolida o contrato comum, classifica as divergências levantadas pelo [inventário da 12a](estabilizacao-12a-inventario.md) e pela [saída da 12c](estabilizacao-12c-fontes-e-leituras.md) e confere os temas pedidos (Decisões 62, 89, 54, 80–81, 51 e paridade PDF/EPUB). Nada aqui reduz o núcleo (`CLAUDE.md` = `AGENTS.md`): a redução é da 13b, e as verificações automáticas, da 13d.
 
 ## Referência
 

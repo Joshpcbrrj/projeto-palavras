@@ -41,26 +41,26 @@ A ordem é a posição na lista, em blocos (Decisão 49). O número de cada prom
 
 O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antigo 66) pode subir para depois do 16 (feito), se o dono do projeto decidir; até lá, fica no Bloco G.
 
-- [x] [15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3](feitos/15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md)
-- [x] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](feitos/15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
-- [x] [17 — CI: segurança e cobertura de cada PR](feitos/17-ci-seguranca-e-cobertura-de-cada-pr.md)
-- [x] [18 — CI: testes em navegador real e validação dos arquivos](feitos/18-ci-testes-em-navegador-real-e-validacao.md)
-- [x] [16 — Identificadores do código em inglês (sem mudar os formatos)](feitos/16-identificadores-do-codigo-em-ingles.md)
+- [x] [15 — Base de qualidade (1/2): i18n, diálogos e aviso dos arquivos da versão 3](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/feitos/15-base-de-qualidade-1-2-i18n-dialogos-e-aviso.md)
+- [x] [15 — Base de qualidade (2/2): lógica fora das telas, cobertura e Husky](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/feitos/15-base-de-qualidade-2-2-logica-cobertura-e-husky.md)
+- [x] [17 — CI: segurança e cobertura de cada PR](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/feitos/17-ci-seguranca-e-cobertura-de-cada-pr.md)
+- [x] [18 — CI: testes em navegador real e validação dos arquivos](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/feitos/18-ci-testes-em-navegador-real-e-validacao.md)
+- [x] [16 — Identificadores do código em inglês (sem mudar os formatos)](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/feitos/16-identificadores-do-codigo-em-ingles.md)
 
 ### Bloco B: Caderno e nova visão
 
 **Histórico até a Decisão 78.** O ciclo 05 da E01 (11/12/2026) reviu o Prompt 20: nomes atuais, a próxima data pelo módulo da E01 e o módulo novo `js/study/lesson-review.js`. O ciclo 05 da E02 (11/12/2026) dividiu a E03 em duas partes (modelo e arquivos; telas), com os nomes atuais, e o ciclo seguinte vem depois da 2/2. Durante a E03 (1/2), o dono do projeto pôs a E10 (nome do Caderno e dos arquivos, Decisão 70) entre as duas partes, e a E08 (blocos de música) e a E09 (campos personalizados), da Decisão 69, depois da E05. Durante a E03 (2/2), o dono do projeto pediu a E11 (criar Caderno na tela inicial, escrever as lições no app e o que cada tipo aceita, Decisão 71), logo depois do ciclo 05 da E03 e antes da E04, porque o foco do app agora é o Caderno. O ciclo 05 da E03 (12/12/2026) manteve a ordem, conferiu a E11 com o código e registrou a revisão dos Prompts 34 a 36, cuja reorganização fica para o ciclo antes do Bloco C (Decisão 72). Durante a E11, o dono do projeto pediu a E12 ("Editar Caderno", com o aviso de tipo restrito, "Tornar Misto" e "Desfazer", Decisão 73), logo depois da E11 e antes da E04. O ciclo 05 da E11 (12/12/2026) manteve a ordem e conferiu a E12 com o código. Durante a E12, o dono do projeto aprovou a demo da tela inicial organizada pelo Caderno e pediu o manual no topo, o visualizador de arquivos, o calendário das revisões e o cuidado com as subtelas (Decisão 74): E13, E14, E15 e E16, logo depois da E12 e antes da E04. A E15 substitui os Prompts 32 e 33. Ainda durante a E12, o dono do projeto pediu o modo de revisão por lição e o limite de lições do Caderno (Decisão 75): E17, depois da E16 e antes da E04. O ciclo 05 da E12 (12/12/2026) manteve a ordem e conferiu a E13 com o código. Durante a E13, o dono do projeto dividiu a etapa em duas partes (a 2/2 traz a escolha do Caderno) e pediu a leitura de livros com narração, ferramentas e destaques, com o tipo inicialmente chamado Leitura (agora Destaque, Decisão 79, E18), os quadrinhos e mangás em CBZ, com menu de páginas e destaques de imagem (E19, o CBR só com a biblioteca aprovada) e o nome "Marcador" para o progresso salvo (E20): Decisões 76 e 77, depois da E17 e antes da E04.
 
-- [x] [14 — Palavras repetidas entre lições do Caderno](feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)
-- [x] [19 — Verificar se há voz instalada para o idioma do material](feitos/19-verificar-se-ha-voz-instalada.md)
+- [x] [14 — Palavras repetidas entre lições do Caderno](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/feitos/14-palavras-repetidas-entre-licoes-do-caderno.md)
+- [x] [19 — Verificar se há voz instalada para o idioma do material](https://github.com/Joshpcbrrj/projeto-palavras/blob/55b0af5d63800777bc423db27a01a125bcddb268/prompts/feitos/19-verificar-se-ha-voz-instalada.md)
 - [x] [E01 — Modo de revisão do Caderno e "Estudar esta lição"](feitos/E01-modo-de-revisao-do-caderno-e-estudar-esta-licao.md)
-- [x] [20 — Revisão do Caderno: regras e funções puras](feitos/20-revisao-do-caderno-regras-e-funcoes-puras.md)
-- [x] [21 — "Salvar meu Caderno": download simplificado](feitos/21-salvar-meu-caderno-download-simplificado.md)
-- [x] [22 — Revisão do Caderno: estudar a lição e baixar a versão nova](feitos/22-revisao-do-caderno-estudar-a-licao-e.md)
-- [x] [23 — Bibliotecas de PDF e piso de navegadores (Fase S)](feitos/23-bibliotecas-de-pdf-e-piso-de-navegadores.md)
-- [x] [24 — Operações do Gerenciar Caderno e mapa de páginas](feitos/24-operacoes-do-gerenciar-caderno-e-mapa-de.md)
-- [x] [25 — Gerenciar Caderno em PDF e menu dividido por formato](feitos/25-gerenciar-caderno-em-pdf-e-menu-dividido.md)
-- [x] [26 — Gerenciar Caderno em EPUB](feitos/26-gerenciar-caderno-em-epub.md)
+- [x] [20 — Revisão do Caderno: regras e funções puras](https://github.com/Joshpcbrrj/projeto-palavras/blob/beaea8119085baea3a10d38c75d22380c711a1c9/prompts/feitos/20-revisao-do-caderno-regras-e-funcoes-puras.md)
+- [x] [21 — "Salvar meu Caderno": download simplificado](https://github.com/Joshpcbrrj/projeto-palavras/blob/228dbd383d81c3d8b78ec89a823c52bd27e61f43/prompts/feitos/21-salvar-meu-caderno-download-simplificado.md)
+- [x] [22 — Revisão do Caderno: estudar a lição e baixar a versão nova](https://github.com/Joshpcbrrj/projeto-palavras/blob/da47e6cad1a267218562b6950c7ce6e7f50b282b/prompts/feitos/22-revisao-do-caderno-estudar-a-licao-e.md)
+- [x] [23 — Bibliotecas de PDF e piso de navegadores (Fase S)](https://github.com/Joshpcbrrj/projeto-palavras/blob/beb7c14178a89dee081ce4e34e8225db41fadb2e/prompts/feitos/23-bibliotecas-de-pdf-e-piso-de-navegadores.md)
+- [x] [24 — Operações do Gerenciar Caderno e mapa de páginas](https://github.com/Joshpcbrrj/projeto-palavras/blob/0cdc73635275b3c8018f78c0babb3be55c80a34b/prompts/feitos/24-operacoes-do-gerenciar-caderno-e-mapa-de.md)
+- [x] [25 — Gerenciar Caderno em PDF e menu dividido por formato](https://github.com/Joshpcbrrj/projeto-palavras/blob/bd2ed3efe0d6cea944d91e12bbadbe10c5e5adb0/prompts/feitos/25-gerenciar-caderno-em-pdf-e-menu-dividido.md)
+- [x] [26 — Gerenciar Caderno em EPUB](https://github.com/Joshpcbrrj/projeto-palavras/blob/098f805f029acd2bcdb72223746df73d1d53f68a/prompts/feitos/26-gerenciar-caderno-em-epub.md)
 - [x] [E02 — Notas pessoais, Markdown simples e links internos](feitos/E02-notas-pessoais-markdown-e-links-internos.md)
 - [x] [E03 — Tipos de Caderno e de lição (1/2): catálogo, modelo, PDF, EPUB e recuperação](feitos/E03-tipos-de-caderno-e-de-licao-1-2-modelo-e-arquivos.md)
 - [x] [E10 — Nome do Caderno e dos arquivos: o nome do arquivo aberto e o "Renomear"](feitos/E10-nome-do-caderno-e-dos-arquivos.md) (Decisão 70)
@@ -143,7 +143,7 @@ O Prompt 31 (o antigo 65) vem antes do 32 (o antigo 46) (Decisões 49 e 51).
 
 ### Bloco G: aprendizagem
 
-O antigo [87](feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (Decisões 49 e 81l).
+O antigo [87](https://github.com/Joshpcbrrj/projeto-palavras/blob/3986c54938c8a83207e5d5b7b7b0f56a4ecae5cd/prompts/feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (Decisões 49 e 81l).
 
 - [ ] [50 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões](abertos/50-abertura-da-rodada-de-aprendizagem-conferir-o.md)
 - [ ] [51 — Tipos em JSDoc conferidos pelo TypeScript, sem build](abertos/51-tipos-em-jsdoc-conferidos-pelo-typescript-sem.md)
@@ -172,7 +172,7 @@ O antigo [87](feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (
 
 ## Número antigo → número novo (Decisão 81m, 17/12/2026)
 
-A fila foi renumerada em sequência direta, na ordem da lista acima. Os prompts feitos continuam em `feitos/` com o número de quando foram executados. Textos históricos (o diário do PLANO-EVOLUCAO.md, as decisões, os prompts feitos, os relatórios em `planejamento/saidas/`) e os comentários do código continuam com os números antigos: use esta tabela para lê-los.
+A fila foi renumerada em sequência direta, na ordem da lista acima. Os prompts feitos continuam em `feitos/` com o número de quando foram executados, salvo os 29 retirados na [Estabilização 13f](planejamento/saidas/estabilizacao-13f-lista-definitiva.md), lidos pelos links fixados por SHA. Textos históricos (o diário do PLANO-EVOLUCAO.md, as decisões, os prompts feitos, os relatórios em `planejamento/saidas/`) e os comentários do código continuam com os números antigos: use esta tabela para lê-los.
 
 | Número antigo | Número novo | Prompt                                                                                                   |
 | ------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
@@ -251,5 +251,5 @@ A fila foi renumerada em sequência direta, na ordem da lista acima. Os prompts 
 | 89            | 73          | Validação em aparelhos reais e fechamento da rodada                                                      |
 | 32            | —           | encerrado (feitos/), substituído pelo Prompt 5                                                           |
 | 33            | —           | encerrado (feitos/), substituído pelo Prompt 5                                                           |
-| 87            | —           | encerrado (feitos/)                                                                                      |
+| 87            | —           | encerrado (retirado na 13f, por SHA)                                                                     |
 | E20           | —           | encerrado (feitos/), incorporado ao Prompt 3                                                             |

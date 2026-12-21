@@ -1,6 +1,6 @@
 # Estabilização 13 — Consistência documental, prompts e Cartographer
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 12 mesclada e conferida. Consultar [Decisões 93, 94](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (D01–D04, D07).
 
