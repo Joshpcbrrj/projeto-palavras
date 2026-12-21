@@ -103,16 +103,20 @@ O texto que saiu não sumiu: foi para a fonte normativa (seção 3) ou já estav
 
 ## 4. Testes
 
-| Caso                                                                  | Válido | Inválido                                    |
-| --------------------------------------------------------------------- | ------ | ------------------------------------------- |
-| Igualdade dos dois arquivos                                           | Passa  | `CLAUDE.md` alterado sem sincronizar: falha |
-| `--staged` não leva trechos fora do índice nem apaga edições da cópia | Passa  | Fonte parcial ou cópia editada: código 1    |
-| Sincronização manual (`--sync`) substitui a edição própria da cópia   | Passa  | `--check` acusa a cópia editada             |
-| Pre-commit chama `--staged`; `check` começa por `instructions:check`  | Passa  | Hook ou script sem a chamada: falha         |
-| Cada link do núcleo leva a um arquivo e a uma seção que existem       | Passa  | Arquivo ou âncora inexistente: lista o link |
-| Âncoras do núcleo citadas pelo contrato e pela rodada existem         | Passa  | Título renomeado: lista a âncora            |
+| Caso                                                                                        | Válido | Inválido                                    |
+| ------------------------------------------------------------------------------------------- | ------ | ------------------------------------------- |
+| Igualdade dos dois arquivos                                                                 | Passa  | `CLAUDE.md` alterado sem sincronizar: falha |
+| `--staged` não leva trechos fora do índice nem apaga edições da cópia                       | Passa  | Fonte parcial ou cópia editada: código 1    |
+| Sincronização manual (`--sync`) substitui a edição própria da cópia                         | Passa  | `--check` acusa a cópia editada             |
+| Pre-commit chama `--staged` antes do `lint-staged`; `check` começa por `instructions:check` | Passa  | Ordem trocada ou chamada ausente: falha     |
+| Cada link do núcleo leva a um arquivo e a uma seção que existem                             | Passa  | Arquivo ou âncora inexistente: lista o link |
+| Âncoras do núcleo citadas pelo contrato e pela rodada existem                               | Passa  | Título renomeado: lista a âncora            |
 
 Conferido à mão: renomear "Regras que todo PR precisa respeitar" e apontar um link para um arquivo inexistente faz três testes falharem com o link ou a âncora na mensagem; o arquivo restaurado volta a passar. Todos rodam sem rede.
+
+## Achado no pre-commit
+
+Na primeira tentativa de commit desta parte, a cópia foi deixada para o hook, que deveria sincronizá-la. O `.husky/pre-commit` rodava o `lint-staged` antes do `instructions.js --staged`. Com `tests/instructions.test.js` no commit, o `vitest related` rodou o teste de igualdade antes da cópia, e o commit foi barrado. A restauração do `lint-staged` falhou e deixou o `prompts/CONTRATO.md` apagado na árvore de trabalho. Todos os arquivos foram recuperados pelo backup do próprio `lint-staged` e conferidos byte a byte. Por escolha do dono, nesta parte o hook passa a sincronizar antes do `lint-staged`. Os dois `.md` recebem depois o mesmo Prettier e continuam iguais. Um teste confere a ordem. O fluxo documentado (`npm run instructions:sync` antes do commit) já funcionava.
 
 ## Pendências
 

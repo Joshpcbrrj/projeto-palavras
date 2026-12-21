@@ -51,10 +51,10 @@ test('sincroniza as instruções sem incluir mudanças parciais ou apagar ediç�
   }
 }, 15000);
 
-test('o pre-commit sincroniza a cópia e o check confere a igualdade', () => {
-  expect(readFileSync('.husky/pre-commit', 'utf8')).toMatch(
-    /^node scripts\/instructions\.js --staged$/m
-  );
+test('o pre-commit sincroniza a cópia antes dos testes e o check confere a igualdade', () => {
+  // Sincronizar depois do lint-staged barrava o commit: o teste de igualdade rodava antes da cópia.
+  const hook = readFileSync('.husky/pre-commit', 'utf8').split(/\r?\n/).filter(Boolean);
+  expect(hook).toEqual(['node scripts/instructions.js --staged', 'npx lint-staged']);
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
   expect(scripts.check).toMatch(/^npm run instructions:check && /);
   expect(scripts['instructions:check']).toBe('node scripts/instructions.js --check');

@@ -1,2 +1,2 @@
-npx lint-staged
 node scripts/instructions.js --staged
+npx lint-staged
