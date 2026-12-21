@@ -26,7 +26,7 @@ Núcleo comum de Claude e Codex: identidade, princípios, proibições, aprovaç
 
 ## Comandos essenciais
 
-Node.js 22+. `npm run dev` (`http://localhost:5173`), `npm test`, `npm run check` (lint, formatação, testes com cobertura e `test:patch`; obrigatório antes de commit ou PR), `npm run test:patch` (depois de `git fetch origin main`, sem nenhuma linha antes do push), `npm run test:e2e`, `npm run epubcheck`, `npm run format` e `npm run lint:fix`. Cobertura, jsdom no Node 22 e pre-commit: [CONTRIBUTING, "Testes"](CONTRIBUTING.md#testes); checks da CI: ["Fluxo de trabalho"](CONTRIBUTING.md#fluxo-de-trabalho).
+Node.js 22+. `npm run dev` (`http://localhost:5173`), `npm test`, `npm run check` (instruções, documentos, lint, formatação, testes com cobertura e `test:patch`; obrigatório antes de commit ou PR), `npm run test:patch` e `npm run docs:impact` (depois de `git fetch origin main`; o primeiro sem nenhuma linha antes do push, o segundo com a seção "Documentation impact" do PR), `npm run test:e2e`, `npm run epubcheck`, `npm run format` e `npm run lint:fix`. Cobertura, jsdom no Node 22 e pre-commit: [CONTRIBUTING, "Testes"](CONTRIBUTING.md#testes); checks da CI: ["Fluxo de trabalho"](CONTRIBUTING.md#fluxo-de-trabalho).
 
 ## Roteiro de leitura
 

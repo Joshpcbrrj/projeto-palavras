@@ -38,6 +38,12 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # Estabilização 13d: instruções iguais e documentos conferidos (links, IDs, fila), sem rede.
+      - name: Instruções e documentos
+        run: |
+          npm run instructions:check
+          npm run docs:check
+
       - name: Lint
         run: npm run lint
 

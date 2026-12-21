@@ -1,0 +1,20 @@
+[
+  {
+    "rule": "code-path",
+    "file": "docs/FUNCIONALIDADES.md",
+    "detail": "docs/en/features.md",
+    "reason": "Exemplo futuro do Prompt 36 (READMEs em três idiomas): o destino só existe quando o 36 for feito."
+  },
+  {
+    "rule": "code-path",
+    "file": "docs/FUNCIONALIDADES.md",
+    "detail": "docs/pt-BR/features.md",
+    "reason": "Exemplo futuro do Prompt 36 (READMEs em três idiomas): o destino só existe quando o 36 for feito."
+  },
+  {
+    "rule": "code-path",
+    "file": "docs/FUNCIONALIDADES.md",
+    "detail": "docs/es/features.md",
+    "reason": "Exemplo futuro do Prompt 36 (READMEs em três idiomas): o destino só existe quando o 36 for feito."
+  }
+]
