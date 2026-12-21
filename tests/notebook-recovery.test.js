@@ -36,7 +36,12 @@ import {
 } from '../js/study/notebook-recovery.js';
 import { rebuildNotebookJson } from '../js/services/notebook-recovery.js';
 import { translate } from '../js/services/i18n.js';
-import { RECOVERY_TODAY, fullNotebook, measureFidelity } from './helpers/notebook-recovery.js';
+import {
+  RECOVERY_TODAY,
+  fullNotebook,
+  labelNotebook,
+  measureFidelity,
+} from './helpers/notebook-recovery.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
 // O pdf.js fica mais lento com a cobertura ligada (CI).
@@ -249,6 +254,34 @@ describe('lista exata das perdas', () => {
       LOSSES.pdfSignals,
       marked,
     ]);
+  });
+
+  test('a lista cita a criação interna do conteúdo e, com notas, os ids delas', async () => {
+    // O pacote de cada conteúdo e cada nota ganham id novo, e o pacote ganha um criadoEm novo.
+    expect(ALWAYS_LOST).toContain('Os identificadores internos dos conteúdos (o app cria outros).');
+    expect(ALWAYS_LOST).toContain(
+      'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).'
+    );
+    const CREATED = '2020-01-01T08:30:00.000Z';
+    const withNote = labelNotebook();
+    const original = {
+      ...withNote,
+      sessoes: withNote.sessoes.map((s) => ({
+        ...s,
+        conteudo: { ...s.conteudo, criadoEm: CREATED },
+      })),
+    };
+    const { caderno: rebuilt, losses } = fromEpub(notebookEpub(original));
+    expect(losses).toContain(LOSSES.noteIds);
+    // Sem notas, a lista não fala delas.
+    expect(fromEpub(notebookEpub()).losses).not.toContain(LOSSES.noteIds);
+    rebuilt.sessoes.forEach((s, i) => {
+      expect(s.conteudo.id).not.toBe(original.sessoes[i].conteudo.id);
+      expect(s.conteudo.criadoEm).not.toBe(CREATED);
+    });
+    const noteIds = new Set(original.notas.map((n) => n.id));
+    expect(rebuilt.notas.length).toBeGreaterThan(0);
+    expect(rebuilt.notas.some((n) => noteIds.has(n.id))).toBe(false);
   });
 
   test('a lista sai no idioma pedido', async () => {

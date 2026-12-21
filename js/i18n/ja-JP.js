@@ -970,6 +970,10 @@ export default {
   'As linhas em branco e os espaços extras dos textos.': 'テキストの空行と余分なスペース。',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'コンテンツの内部 ID（アプリが新しく作成します）。',
+  'Os identificadores internos das notas (o app cria outros).':
+    'ノートの内部 ID（アプリが新しく作成します）。',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
+    '各コンテンツの内部の作成日時（アプリが JSON を作り直した時点の日時になります）。',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'EPUB を読み込めません。ファイルが不完全か破損している可能性があります。別のコピーか JSON を使用してください。',
   'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
@@ -1098,6 +1102,10 @@ export default {
   'Caderno de recordação: sem revisões programadas': '記録用ノート：予定された復習はありません',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     'ノートの復習モードを読み取れませんでした（ステップを使います）。',
+  'Conteúdo {n}: a data da próxima revisão não pôde ser lida (fica hoje).':
+    'コンテンツ {n}：次の復習日を読み取れませんでした（今日になります）。',
+  'Conteúdo {n}: a etapa de revisão não pôde ser lida (fica a primeira).':
+    'コンテンツ {n}：復習の段階を読み取れませんでした（最初の段階になります）。',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
     '目次の「学習対象外」の印を読み取れませんでした（すべてのコンテンツが学習対象のままです）。',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).

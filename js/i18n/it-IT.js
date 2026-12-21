@@ -972,6 +972,10 @@ export default {
     'Le righe vuote e gli spazi in più dei testi.',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'Gli identificatori interni dei contenuti (l’app ne crea altri).',
+  'Os identificadores internos das notas (o app cria outros).':
+    'Gli identificatori interni delle note (l’app ne crea altri).',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
+    'La data e l’ora interne di creazione di ogni contenuto (l’app usa quelle del momento in cui rifà il JSON).',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'Impossibile leggere il file EPUB. Potrebbe essere incompleto o danneggiato. Usa un’altra copia o il file JSON.',
   'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
@@ -1102,6 +1106,10 @@ export default {
   'Caderno de recordação: sem revisões programadas': 'Quaderno ricordo: nessun ripasso programmato',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     'Non è stato possibile leggere la modalità di ripasso del Quaderno (resta la scala).',
+  'Conteúdo {n}: a data da próxima revisão não pôde ser lida (fica hoje).':
+    'Contenuto {n}: non è stato possibile leggere la data del prossimo ripasso (resta oggi).',
+  'Conteúdo {n}: a etapa de revisão não pôde ser lida (fica a primeira).':
+    'Contenuto {n}: non è stato possibile leggere la fase di ripasso (resta la prima).',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
     "Non è stato possibile leggere i segni «Fuori dallo studio» dell'indice (tutti i contenuti restano nello studio).",
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).

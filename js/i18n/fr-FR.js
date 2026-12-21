@@ -982,6 +982,10 @@ export default {
     'Les lignes vides et les espaces en trop des textes.',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'Les identifiants internes des contenus (l’app en crée d’autres).',
+  'Os identificadores internos das notas (o app cria outros).':
+    'Les identifiants internes des notes (l’app en crée d’autres).',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
+    'La date et l’heure internes de création de chaque contenu (l’app utilise celles du moment où elle refait le JSON).',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'Lecture du fichier EPUB impossible. Il est peut-être incomplet ou endommagé. Utilisez une autre copie ou le fichier JSON.',
   'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
@@ -1111,6 +1115,10 @@ export default {
   'Caderno de recordação: sem revisões programadas': 'Cahier souvenir : aucune révision prévue',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     "Le mode de révision du Cahier n'a pas pu être lu (l'échelle est utilisée).",
+  'Conteúdo {n}: a data da próxima revisão não pôde ser lida (fica hoje).':
+    "Contenu {n} : la date de la prochaine révision n'a pas pu être lue (aujourd'hui est utilisé).",
+  'Conteúdo {n}: a etapa de revisão não pôde ser lida (fica a primeira).':
+    "Contenu {n} : l'étape de révision n'a pas pu être lue (la première est utilisée).",
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
     "Les marques « Hors de l'étude » du sommaire n'ont pas pu être lues (tous les contenus restent dans l'étude).",
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).

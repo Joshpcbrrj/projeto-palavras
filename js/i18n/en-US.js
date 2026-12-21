@@ -967,6 +967,10 @@ export default {
   'As linhas em branco e os espaços extras dos textos.': 'Blank lines and extra spaces in texts.',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     'The internal entry identifiers (the app creates new ones).',
+  'Os identificadores internos das notas (o app cria outros).':
+    'The internal note identifiers (the app creates new ones).',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
+    'The internal creation date and time of each entry (the app uses the moment it rebuilds the JSON).',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'Could not read the EPUB. The file may be incomplete or corrupt. Use another copy or the JSON file.',
   'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
@@ -1097,6 +1101,10 @@ export default {
   'Caderno de recordação: sem revisões programadas': 'Keepsake notebook: no scheduled reviews',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     "The notebook's review mode could not be read (the ladder is used).",
+  'Conteúdo {n}: a data da próxima revisão não pôde ser lida (fica hoje).':
+    'Entry {n}: the next review date could not be read (today is used).',
+  'Conteúdo {n}: a etapa de revisão não pôde ser lida (fica a primeira).':
+    'Entry {n}: the review stage could not be read (the first is used).',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
     'The "Not studied" marks in the contents could not be read (all entries stay in study).',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).

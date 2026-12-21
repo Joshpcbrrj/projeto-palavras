@@ -915,6 +915,10 @@ export default {
   'As linhas em branco e os espaços extras dos textos.': '文本中的空行和多余空格。',
   'Os identificadores internos dos conteúdos (o app cria outros).':
     '内容的内部标识（应用会创建新的）。',
+  'Os identificadores internos das notas (o app cria outros).':
+    '笔记的内部标识（应用会创建新的）。',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
+    '每项内容内部的创建日期和时间（应用会使用重建 JSON 时的日期和时间）。',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     '无法读取 EPUB。文件可能不完整或已损坏。请使用其他副本或 JSON 文件。',
   'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
@@ -1036,6 +1040,10 @@ export default {
   'Caderno de recordação: sem revisões programadas': '纪念笔记本：没有安排复习',
   'O modo de revisão do Caderno não pôde ser lido (fica a escada).':
     '无法读取笔记本的复习模式（使用阶梯）。',
+  'Conteúdo {n}: a data da próxima revisão não pôde ser lida (fica hoje).':
+    '内容 {n}：无法读取下次复习日期（改为今天）。',
+  'Conteúdo {n}: a etapa de revisão não pôde ser lida (fica a primeira).':
+    '内容 {n}：无法读取复习阶段（改为第一阶段）。',
   'As marcas "Fora do estudo" do sumário não puderam ser lidas (todos os conteúdos ficam no estudo).':
     '无法读取目录中的“不在学习中”标记（所有内容都保留在学习中）。',
   // Revisão da lição do Caderno pelas telas de estudo (Prompt 22).

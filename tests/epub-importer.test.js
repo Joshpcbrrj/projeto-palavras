@@ -98,7 +98,7 @@ describe('EPUBs gerados pelo app: ida e volta com fidelidade total', () => {
     expect(material.revisao).toEqual(pkg.revisao);
   });
 
-  test('texto longo, com escrita não latina, trechos marcados e tradução alinhada', async () => {
+  test('texto longo, com escrita não latina e trechos marcados', async () => {
     const text = Array.from({ length: 800 }, (_, i) => `第${i + 1}段。日本語の文章です。`).join(
       '\n\n'
     );
@@ -114,6 +114,41 @@ describe('EPUBs gerados pelo app: ida e volta com fidelidade total', () => {
       texto: text,
       marcacoesTexto: [0, 3],
       fonte: pkg.fonte,
+      origin: ORIGINS.PACKAGE,
+    });
+  });
+
+  test('texto com tradução corrida: a tradução volta nos mesmos parágrafos', async () => {
+    const pkg = createPackage({
+      tipo: 'texto',
+      idioma: 'en-US',
+      idiomaDestino: 'pt-BR',
+      texto: 'The harvest was good.\n\nFarmers were happy.',
+      traducao: 'A colheita foi boa.\n\nOs agricultores ficaram felizes.',
+    });
+    expect(await roundTrip(pkg)).toMatchObject({
+      texto: pkg.texto,
+      traducao: pkg.traducao,
+      idiomaDestino: 'pt-BR',
+      origin: ORIGINS.PACKAGE,
+    });
+  });
+
+  test('texto bilíngue alinhado: os pares voltam na mesma ordem', async () => {
+    const pkg = createPackage({
+      tipo: 'texto',
+      idioma: 'en-US',
+      idiomaDestino: 'es-ES',
+      idiomaInterface: 'en-US',
+      texto: 'The first sentence. The second sentence.',
+      traducaoAlinhada: ['La primera frase.', 'La segunda frase.'],
+    });
+    const material = await roundTrip(pkg);
+    expect(material.traducaoAlinhada).toEqual(pkg.traducaoAlinhada);
+    expect(material).toMatchObject({
+      texto: pkg.texto,
+      idiomaDestino: 'es-ES',
+      idiomaInterface: 'en-US',
       origin: ORIGINS.PACKAGE,
     });
   });
