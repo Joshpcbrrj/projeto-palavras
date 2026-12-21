@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Conferência após o merge: quando a branch do PR estava em dia com a `main` no merge, o commit do merge tem o mesmo conteúdo que os checks do PR aprovaram, e a IA não espera o CI nem o CodeQL da `main`, só o deploy do Pages. Quando a `main` tinha avançado, continua acompanhando os workflows pendentes do commit do merge.
+
 ## [3.49.1] - 2026-12-20
 
 ### Corrigido
