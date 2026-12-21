@@ -26,7 +26,7 @@ Núcleo comum de Claude e Codex: identidade, princípios, proibições, aprovaç
 
 ## Comandos essenciais
 
-Node.js 22+. `npm run dev` (`http://localhost:5173`), `npm test`, `npm run check` (instruções, documentos, lint, formatação, testes com cobertura e `test:patch`; obrigatório antes de commit ou PR), `npm run test:patch` e `npm run docs:impact` (depois de `git fetch origin main`; o primeiro sem nenhuma linha antes do push, o segundo com a seção "Documentation impact" do PR), `npm run test:e2e`, `npm run epubcheck`, `npm run format` e `npm run lint:fix`. Cobertura, jsdom no Node 22 e pre-commit: [CONTRIBUTING, "Testes"](CONTRIBUTING.md#testes); checks da CI: ["Fluxo de trabalho"](CONTRIBUTING.md#fluxo-de-trabalho).
+Node.js 22+. `npm run dev` (`http://localhost:5173`), `npm test`, `npm run check` (instruções, documentos, versão, lint, formatação, testes com cobertura e `test:patch`; obrigatório antes de commit ou PR), `npm run test:patch` e `npm run docs:impact` (depois de `git fetch origin main`; o primeiro sem nenhuma linha antes do push, o segundo com a seção "Documentation impact" do PR), `npm run test:e2e`, `npm run epubcheck`, `npm run format` e `npm run lint:fix`. Cobertura, jsdom no Node 22 e pre-commit: [CONTRIBUTING, "Testes"](CONTRIBUTING.md#testes); checks da CI: ["Fluxo de trabalho"](CONTRIBUTING.md#fluxo-de-trabalho).
 
 ## Roteiro de leitura
 
@@ -47,7 +47,7 @@ Gatilho → fonte normativa. Convenções de código (ES modules, nomes em ingl�
 
 - **Fluxo novo de tela** → ponta a ponta com axe no mesmo PR; exceção só em `ACCESSIBILITY_EXCEPTIONS` e no G2 ([CONTRIBUTING](CONTRIBUTING.md#testes-de-ponta-a-ponta)). Tela alterada: WebKit `--repeat-each=5`, um arquivo por vez.
 - **Arquivo novo em `js/` ou `css/`** → `APP_FILES` do `sw.js`.
-- **Arquivo publicado do app muda** (`index.html`, `manifest.json`, `sw.js`, `APP_FILES`) → versão em `package.json`, nas duas linhas do `package-lock.json`, em `APP.versao` e em `VERSION`, com o CHANGELOG; só documentação ou prompts → "Não lançado", sem versão ([CONTRIBUTING](CONTRIBUTING.md#changelog), Decisão 62).
+- **Arquivo publicado do app muda** (`index.html`, `manifest.json`, `sw.js`, `APP_FILES`) → versão em `package.json`, nas duas linhas do `package-lock.json`, em `APP.versao` e em `VERSION`, com o CHANGELOG (`npm run version:plan` e `version:apply`); só documentação ou prompts → "Não lançado", sem versão ([CONTRIBUTING](CONTRIBUTING.md#changelog), Decisão 62).
 - **Nova CDN, API ou script de tema** → Content-Security-Policy do `index.html`.
 - **Textos da interface** → nos 8 idiomas de `UI_LANGUAGES`, chave em português; "Conteúdo" e "Texto", nunca "lição" em texto novo.
 - **Diálogo** → só por `openDialog` (`js/ui/dialog.js`).
