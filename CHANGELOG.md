@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- As instruções compartilhadas do Claude e do Codex ficaram 210 bytes menores por arquivo. A abertura mantém a precedência das fontes normativas e as regras de sincronização.
+
 ## [3.49.2] - 2026-12-21
 
 ### Corrigido
