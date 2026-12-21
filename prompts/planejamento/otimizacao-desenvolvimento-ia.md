@@ -1,6 +1,6 @@
 # Desenvolvimento com Claude e Codex no SkillHNotes
 
-Plano aprovado em 19/12/2026 pela [Decisão 96](../../DECISOES.md). A formalização registra trabalho futuro. Até a migração, continuam valendo os [contratos atuais](../README.md) e as [regras da rodada](../estabilizacao/README.md). Cada parte exige quadro único, plano aprovado, evidência e conferência do merge antes da próxima. Os sufixos abaixo identificam partes da Estabilização, sem novos IDs na fila principal ou ciclos 05 intermediários.
+Plano aprovado em 19/12/2026 pela [Decisão 96](../../DECISOES.md). A formalização registra trabalho futuro. Até a migração, continuam valendo os [contratos atuais](../CONTRATO.md) e as [regras da rodada](../estabilizacao/README.md). Cada parte exige quadro único, plano aprovado, evidência e conferência do merge antes da próxima. Os sufixos abaixo identificam partes da Estabilização, sem novos IDs na fila principal ou ciclos 05 intermediários.
 
 ## Estabilização 12 — Fontes e linha de base
 
@@ -14,7 +14,7 @@ Plano aprovado em 19/12/2026 pela [Decisão 96](../../DECISOES.md). A formaliza�
 | Entrada ou condição        | Fonte e obrigação                                                                                                                                                                                                    |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Toda tarefa                | Instruções sincronizadas com identidade, princípios, proibições, aprovações, comandos essenciais e roteiro de leitura obrigatório                                                                                    |
-| Execução de prompt         | Futuro `prompts/CONTRATO.md` para o procedimento comum, README da fila para ordem e dependências, contrato específico da rodada e arquivo solicitado                                                                 |
+| Execução de prompt         | [`prompts/CONTRATO.md`](../CONTRATO.md) (desde a 13a) para o procedimento comum, README da fila para ordem e dependências, contrato específico da rodada e arquivo solicitado                                        |
 | Planejamento e conflitos   | DECISOES, planos pertinentes, matriz e ciclo correspondente. Preservar a regra mais restritiva e as paradas para divergências previstas no contrato                                                                  |
 | Comportamento ou estrutura | Índice FUNCIONALIDADES, páginas individuais, ARQUITETURA e decisões aplicáveis. Cartographer antes e depois de mudanças estruturais, mapas temporários fora do projeto, sem publicação nem delegação sem autorização |
 | Arquivos, revisão ou áudio | FORMATO-* envolvidos, regras de domínio, recuperação, privacidade e consentimento                                                                                                                                    |
