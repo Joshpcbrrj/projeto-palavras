@@ -52,7 +52,7 @@ Comparar consultas por prompt, funcionalidade, decisão e tarefa com a navegaç�
 
 ## Estabilização 14 — Comparação e encerramento
 
-- **14a.** Executar a [regressão integral](../estabilizacao/abertos/14-regressao.md) e conferir cada obrigação contra o inventário e seus testes.
+- **14a.** Executar a [regressão integral](../estabilizacao/feitos/14-regressao.md) e conferir cada obrigação contra o inventário e seus testes.
 - **14b.** Repetir o protocolo da 12a em Claude e Codex e registrar resultados por agente e cenário.
 - **14c.** Reconciliar evidências, desvios, riscos, responsáveis e pendências com o relatório da rodada. Manter aberta qualquer exigência obrigatória sem prova. Após merge, conferir main, CI e Notion conforme o contrato antes de indicar o Prompt 3, parte 2b.
 

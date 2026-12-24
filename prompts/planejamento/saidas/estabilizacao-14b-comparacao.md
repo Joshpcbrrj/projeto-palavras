@@ -1,6 +1,6 @@
 # Estabilização 14b — Comparação entre Claude e Codex
 
-Parte 14b da [Estabilização 14](../../estabilizacao/abertos/14-regressao.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("14b" e "Protocolo comparativo"). Repete a medida da [linha de base da 12a](estabilizacao-12a-linha-de-base.md) depois da redução das instruções (13b) e fixa o roteiro das sessões reais dos dois agentes. A 14c reconcilia os resultados no relatório da rodada.
+Parte 14b da [Estabilização 14](../../estabilizacao/feitos/14-regressao.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("14b" e "Protocolo comparativo"). Repete a medida da [linha de base da 12a](estabilizacao-12a-linha-de-base.md) depois da redução das instruções (13b) e fixa o roteiro das sessões reais dos dois agentes. A 14c reconcilia os resultados no relatório da rodada.
 
 ## Referência
 

@@ -1,6 +1,6 @@
 # Estabilização 14a — Regressão integral e obrigações
 
-Parte 14a da [Estabilização 14](../../estabilizacao/abertos/14-regressao.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("14a"). Executa a regressão integral, confere cada achado da [auditoria](../contexto/auditoria-tecnica-2026-12-18.md) contra a entrega, o PR e os testes, e cada obrigação do [inventário da 12a](estabilizacao-12a-inventario.md) contra a sua evidência atual. A 14b compara Claude e Codex com a [linha de base](estabilizacao-12a-linha-de-base.md); a 14c reconcilia tudo no relatório da rodada. Nada aqui declara resultado de um ambiente indisponível.
+Parte 14a da [Estabilização 14](../../estabilizacao/feitos/14-regressao.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("14a"). Executa a regressão integral, confere cada achado da [auditoria](../contexto/auditoria-tecnica-2026-12-18.md) contra a entrega, o PR e os testes, e cada obrigação do [inventário da 12a](estabilizacao-12a-inventario.md) contra a sua evidência atual. A 14b compara Claude e Codex com a [linha de base](estabilizacao-12a-linha-de-base.md); a 14c reconcilia tudo no relatório da rodada. Nada aqui declara resultado de um ambiente indisponível.
 
 ## Referência
 
