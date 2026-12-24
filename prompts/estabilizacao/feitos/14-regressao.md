@@ -1,6 +1,6 @@
 # Estabilização 14 — Regressão e encerramento da rodada
 
-- [ ] Feito
+- [x] Feito
 
 Aplicar o [contrato da rodada](../README.md). Pré-condição de entrada — etapa 13 mesclada e conferida. Consultar [Decisões 86–95](../../../DECISOES.md) e [evidências da auditoria](../../planejamento/contexto/auditoria-tecnica-2026-12-18.md) (Todos os achados).
 
