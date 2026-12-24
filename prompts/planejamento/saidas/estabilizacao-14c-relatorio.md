@@ -54,6 +54,8 @@ Fora da numeração da rodada, no mesmo período: #120 e #138 (conferência apó
 
 ## 3. Metas da Decisão 96
 
+**As metas não são aceite obrigatório.** O dono decidiu assim em 24/12/2026, antes do encerramento (D1). Fundamentos: o aceite da [Estabilização 14](../../estabilizacao/feitos/14-regressao.md) lista check, Playwright com axe, EPUBCheck e as revisões da seção 1; o plano da 96 manda "investigar metas não atingidas sem enfraquecer controles", sem condicionar a ordem da fila a elas. A meta não provada continua aberta como pendência, com o marco na seção 7 e no [ciclo 05](../05-ciclo-validar-e-replanejar.md), e não é declarada cumprida.
+
 "Atingida" só com medida; "inconclusiva" quando a prova depende das sessões, que não a dão (plano da 96: "ambiente indisponível ou resultado inconclusivo fica pendente").
 
 | Indicador                                   | Meta  | Medida                                                                                                                                                                                  | Estado                                          | Encaminhamento                            |
@@ -115,4 +117,6 @@ A Decisão 99 pedia reavaliar a consulta local se as sessões mostrassem custo a
 
 ## 8. Encerramento
 
-Com o aceite obrigatório provado (seção 1) e as metas não provadas registradas com o estado e o marco (seção 3 e 7), a Estabilização 14 e a rodada ficam concluídas, por escolha do dono (D1). Depois do merge, da conferência da `main`, da CI e do Notion, a fila segue para o [Prompt 3, parte 2b](../../abertos/03-fluxo-por-conteudo-etapa-base.md); depois do merge completo do 3, o [ciclo 05](../05-ciclo-validar-e-replanejar.md) e o Prompt 4.
+Com o aceite obrigatório provado (seção 1) e as metas não provadas registradas com o estado e o marco (seção 3 e 7, e no prompt do ciclo 05), a Estabilização 14 e a rodada ficam concluídas, por escolha do dono (D1). Depois do merge, da conferência da `main`, da CI e do Notion, a fila segue para o [Prompt 3, parte 2b](../../abertos/03-fluxo-por-conteudo-etapa-base.md); depois do merge completo do 3, o [ciclo 05](../05-ciclo-validar-e-replanejar.md) e o Prompt 4.
+
+**Reabertura.** Se um item da seção 1 falhar antes do merge da parte 2b, o defeito vira PR `fix/` próprio ([contrato, item 7](../../CONTRATO.md)) e reabre só aquele item, com a evidência registrada aqui. A rodada volta a abrir só se a falha for perda de dados, violação de privacidade ou regressão de um achado P0 ou P1, e então a 2b espera a correção.

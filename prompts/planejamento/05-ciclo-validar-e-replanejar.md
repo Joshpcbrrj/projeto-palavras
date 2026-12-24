@@ -19,6 +19,8 @@ Em cada marco, conferir os IDs previstos na [revisão individual da Decisão 96]
 
 O contexto de cada ideia está no Notion ("Implementação de ideias", seção 8.3), que não é fonte: vale o que estiver aqui e no DECISOES.
 
+**Pendências da Estabilização 14c** ([relatório](saidas/estabilizacao-14c-relatorio.md#7-pendências-e-marcos)), no mesmo ciclo: pôr na fila o PR de verificação de I-23 (HTML só pela tag `html`) e de I-42/D-33 (nada guardado no navegador nem enviado), com caso válido e inválido; decidir o experimento de leitura por seção dos `FORMATO-*`, com o protocolo isolado da [14b, 6.6](saidas/estabilizacao-14b-comparacao.md#66-investigação-do-gasto-nas-sessões); e reavaliar item a item os concluídos 00, 06 e 07 da rodada e o E20, sem retirar nada sem aprovação.
+
 Prompt que se repete: executar depois do merge de cada etapa do Bloco B (Prompts 1 a 13c, as antigas etapas E), antes de cada bloco seguinte (C a G), para reescrever os prompts dele (Decisão 81j), e, se o dono quiser, antes de cada prompt da fila. Não tem caixa "Feito"; cada execução fica registrada no "Diário de aprendizado" do PLANO-EVOLUCAO.md.
 
 ```txt
