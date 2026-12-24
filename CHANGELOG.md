@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.3] - 2026-12-24
+
+### Corrigido
+
+- Ao refazer o JSON do Caderno pelo EPUB, o texto escrito pela pessoa não muda mais a estrutura do Caderno refeito. Antes, um parágrafo "NOTA 1" no texto de um conteúdo levava o conteúdo inteiro para as notas, e ele se perdia. Um parágrafo "NOTA 2" no meio de uma nota abria uma nota que não existia e cortava o fim da verdadeira. Uma lista "Criado por: …" numa nota trocava o criador do Caderno sem aviso. Uma linha "Período: …" numa nota apagava os dias do calendário. E várias linhas "ENTRY N" numa nota faziam o arquivo ser lido como se estivesse em inglês. Agora cada capítulo é reconhecido pela abertura que o app escreve: o conteúdo abre com a etiqueta, e as notas abrem com o título "Notas" e trazem, em cada nota, a etiqueta seguida do título. O idioma vem só dessas aberturas, e os campos da capa, do painel e do calendário vêm só da parte do livro antes do primeiro conteúdo. Os EPUBs antigos, os rótulos "Lição" e o EPUB convertido pelo Calibre voltam iguais. É a primeira das três correções da recuperação que a reabertura da Estabilização 14c pede antes da parte 2b do Prompt 3; as do PDF e do limite das notas vêm em PRs próprios.
+
 ### Alterado
 
 - As instruções compartilhadas do Claude e do Codex ficaram 210 bytes menores por arquivo. A abertura mantém a precedência das fontes normativas e as regras de sincronização.

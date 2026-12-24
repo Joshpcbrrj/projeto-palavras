@@ -5,7 +5,9 @@
  * gerador escreve (os rótulos de cada idioma da interface) e pela estrutura dos elementos:
  * títulos, parágrafos, listas e tabelas. Não depende das classes CSS, porque o Calibre as
  * renomeia ao converter o EPUB. O EPUB guarda todo o texto em XHTML, então recupera em
- * todos os idiomas, inclusive a imagem de capa e o idioma de cada lição.
+ * todos os idiomas, inclusive a imagem de capa e o idioma de cada lição. Os rótulos só valem
+ * no lugar em que o gerador os escreve (a abertura de cada capítulo e de cada nota, a capa e o
+ * painel): o texto da pessoa não decide o idioma, a estrutura nem os dados do Caderno.
  *
  * A montagem do Caderno e a lista do que se perdeu ficam em `js/study/notebook-recovery.js`.
  */
@@ -376,6 +378,18 @@ function noteListItem(li, r) {
 }
 
 /**
+ * Etiqueta "NOTA N" na abertura de uma nota, como o gerador a escreve: o primeiro elemento do
+ * bloco da nota, seguido do título. Um parágrafo "NOTA 2" escrito no corpo de uma nota não
+ * abre outra.
+ */
+function noteTagOf(element, r) {
+  if (nameOf(element) !== 'p' || element.previousElementSibling) return null;
+  const next = element.nextElementSibling;
+  if (!next || !TITLES.has(nameOf(next))) return null;
+  return readNoteTag(textOf(element), r);
+}
+
+/**
  * Notas do capítulo "Notas", pela estrutura: a etiqueta "NOTA N" abre uma nota; depois vêm o
  * título, a linha das datas e o corpo (títulos h3 a h5, parágrafos e listas).
  */
@@ -387,7 +401,7 @@ function readNotesChapter(body, r) {
     for (const element of node.children) {
       const name = nameOf(element);
       if (IGNORED.has(name)) continue;
-      const number = name === 'p' ? readNoteTag(textOf(element), r) : null;
+      const number = noteTagOf(element, r);
       if (number !== null) {
         note = { number, titulo: '', ...readNoteMeta('', r), blocos: [] };
         notes.push(note);
@@ -467,25 +481,57 @@ export function extractNotebookFromEpub(files) {
   return extractVisible(() => files);
 }
 
+/** Primeiro bloco com texto do capítulo: onde o gerador escreve a etiqueta ou o título. */
+const openingOf = (chapter) => chapter.blocks.find((b) => b.texto);
+
+/**
+ * Classifica os capítulos pela abertura, como o gerador os escreve (Estabilização 14c,
+ * reabertura): o conteúdo abre com a etiqueta "CONTEÚDO N" (ou "LIÇÃO N · MODO"), a capa com
+ * "CADERNO DE ESTUDOS" e as notas com o título "Notas" e ao menos uma nota. Um rótulo do app
+ * escrito pela pessoa no meio de um conteúdo ou de uma nota não muda a classificação, e o que
+ * vem antes do primeiro conteúdo (capa, painel e sumário) é a parte da frente do livro.
+ */
+function classifyChapters(chapters, r) {
+  return chapters.map((chapter) => {
+    const opening = openingOf(chapter);
+    const tag =
+      opening && (opening.tipo === 'p' || opening.tipo === 'etiqueta')
+        ? readLessonTag(opening.texto, r)
+        : null;
+    if (tag) return { ...chapter, tipo: 'licao', etiqueta: tag };
+    const isNotes =
+      opening?.tipo === 'titulo' &&
+      normalize(opening.texto) === r.campos.notas &&
+      [...chapter.body.getElementsByTagName('p')].some((p) => noteTagOf(p, r) !== null);
+    return { ...chapter, tipo: isNotes ? 'notas' : 'outro' };
+  });
+}
+
 function extractVisible(read) {
-  const { chapters, incomplete } = epubChapters(read);
-  const all = chapters.flatMap((c) => c.blocks);
+  const { chapters: raw, incomplete } = epubChapters(read);
+  const all = raw.flatMap((c) => c.blocks);
   const texts = all.flatMap((b) =>
     b.tipo === 'lista' || b.tipo === 'ul' ? b.itens.flat() : b.texto ? [b.texto] : []
   );
   const visible = readVisibleIdentification(texts.join('\n'));
-  const uiLanguage = detectUiLanguage(texts);
+  // O idioma vem só das aberturas dos capítulos (as etiquetas da capa e dos conteúdos), não
+  // do texto da pessoa: doze linhas "ENTRY N" numa nota não fazem o arquivo virar inglês.
+  const uiLanguage = detectUiLanguage(raw.map(openingOf).flatMap((b) => (b ? [b.texto] : [])));
   if (!visible || !uiLanguage) throw new RecoveryError('naoReconhecido');
   const r = recoveryLabels(uiLanguage);
+  const chapters = classifyChapters(raw, r);
+  const firstLesson = chapters.findIndex((c) => c.tipo === 'licao');
+  const front = chapters
+    .slice(0, firstLesson < 0 ? chapters.length : firstLesson)
+    .filter((c) => c.tipo === 'outro');
+  const frontBlocks = front.flatMap((c) => c.blocks);
 
   const extracted = recoveryDraft('epub', uiLanguage, visible.identificacao);
   if (incomplete) extracted.losses.push({ texto: LOSSES.epubChapter });
-  extracted.calendarDays = readCalendar(all, r);
+  extracted.calendarDays = readCalendar(frontBlocks, r);
 
-  // Capa: o capítulo com a etiqueta "CADERNO DE ESTUDOS", com a imagem e o título.
-  const cover = chapters.find((c) =>
-    c.blocks.some((b) => b.texto && normalize(b.texto).toUpperCase() === r.caderno)
-  );
+  // Capa: o capítulo que abre com a etiqueta "CADERNO DE ESTUDOS", com a imagem e o título.
+  const cover = front.find((c) => normalize(openingOf(c)?.texto ?? '').toUpperCase() === r.caderno);
   if (cover) {
     const title = cover.blocks.find((b) => b.tipo === 'titulo');
     extracted.titulo = title?.texto || '';
@@ -496,33 +542,34 @@ function extractVisible(read) {
     }
   }
 
-  // Campos "Rótulo: valor" da capa e do painel (datas curtas na capa, por extenso no painel).
-  for (const line of all.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
+  // Campos "Rótulo: valor" da capa e do painel (datas curtas na capa, por extenso no painel),
+  // só na parte da frente: uma lista "Criado por: …" numa nota não troca o criador.
+  for (const line of frontBlocks.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
     readCoverField(extracted, line, r);
   }
 
-  // Notas (E02): o capítulo com as etiquetas "NOTA N" fica fora das lições.
-  const isNotes = (chapter) =>
-    chapter.blocks.some((b) => b.tipo === 'p' && readNoteTag(b.texto, r) !== null);
-  const notes = chapters.filter(isNotes).flatMap((chapter) => readNotesChapter(chapter.body, r));
+  // Notas (E02): o capítulo "Notas" fica fora dos conteúdos.
+  const notes = chapters
+    .filter((c) => c.tipo === 'notas')
+    .flatMap((chapter) => readNotesChapter(chapter.body, r));
   if (notes.length) extracted.notas = notes;
-  const lessonBlocks = chapters.filter((chapter) => !isNotes(chapter)).flatMap((c) => c.blocks);
 
-  // Lições: cada etiqueta "LIÇÃO N · MODO" abre uma, até a próxima. As listas antes da
-  // primeira lição são o sumário (o `nav`), com as marcas "Fora do estudo" (E01).
+  // Conteúdos: cada capítulo que abre com a etiqueta é um; um capítulo sem etiqueta depois
+  // dele (um conteúdo que outro programa dividiu em dois arquivos) continua o mesmo. As listas
+  // da parte da frente são o sumário (o `nav`), com as marcas "Fora do estudo" (E01).
   let current = null;
-  const toc = [];
+  const toc = frontBlocks
+    .filter((b) => b.tipo === 'lista')
+    .flatMap((b) => b.itens.map((lines) => lines.join(' ')));
   const close = () => {
     if (current) extracted.licoes.push(readLesson(current.etiqueta, current.blocks, r));
   };
-  for (const block of lessonBlocks) {
-    const tag =
-      block.tipo === 'p' || block.tipo === 'etiqueta' ? readLessonTag(block.texto, r) : null;
-    if (tag) {
+  for (const chapter of chapters) {
+    if (chapter.tipo === 'licao') {
       close();
-      current = { etiqueta: tag, blocks: [] };
-    } else if (current) current.blocks.push(block);
-    else if (block.tipo === 'lista') toc.push(...block.itens.map((lines) => lines.join(' ')));
+      current = { etiqueta: chapter.etiqueta, blocks: [] };
+      current.blocks.push(...chapter.blocks.slice(chapter.blocks.indexOf(openingOf(chapter)) + 1));
+    } else if (current && chapter.tipo === 'outro') current.blocks.push(...chapter.blocks);
   }
   close();
   extracted.outOfStudy = readOutOfStudy(toc, r);
