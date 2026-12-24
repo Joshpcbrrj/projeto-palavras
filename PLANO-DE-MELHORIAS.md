@@ -66,7 +66,7 @@ Na próxima revisão dos fluxos de abertura e exportação, detalhar 12.2 e 12.4
 - **Web Workers:** mantêm o modelo Kokoro fora da UI e executam preparação de PCM/codificação MP3 para preservar a responsividade; medir dispositivos reais antes de novas otimizações.
 - **WebGPU:** acelera dispositivos compatíveis, mas não é universal; usar o caminho WASM quando não houver adapter e, se WebGPU falhar após a seleção, informar o erro e só tentar WASM após ação explícita do usuário.
 - **MediaRecorder:** grava uma reprodução em tempo real e não garante MP3 uniforme; não substituir o encoder por ele.
-- **File System Access / IndexedDB:** não usar para salvar estado de estudo ou criar armazenamento próprio de modelos; os arquivos gerados já são baixados pelo navegador.
+- **File System Access / IndexedDB:** não usar para guardar estado de estudo no navegador nem criar armazenamento próprio de modelos. Exceção da Decisão 100(b): no Chrome e no Edge, a File System Access pode gravar por cima do arquivo que a própria pessoa abriu, com a permissão só na memória da visita e o download sempre disponível.
 
 ## 3. Entregas desta rodada
 
@@ -186,7 +186,7 @@ Na próxima revisão dos fluxos de abertura e exportação, detalhar 12.2 e 12.4
 - [x] **I3 — Aviso de progresso não exportado.** As telas de estudo e texto avisam que alterações estão apenas na página e recomendam exportar um PDF; `beforeunload` solicita confirmação como proteção adicional. A cobertura automatizada confirma o aviso e a prevenção do evento, não garante que todo navegador exibirá diálogo nativo.
 - [x] **I4 — Atualizar apresentação do app.** Tela inicial atualizada com a mensagem “Seu conteúdo. Seu ritmo. Seu material de estudo.” e descrição da prática de escuta e dos arquivos de revisão; revisão final de todos os README continua no encerramento do plano.
 
-**Recomendação atual:** H1–H7, I1–I4, E1–E6 estão implementados e cobertos pelos testes indicados; H7 ainda requer validação de acessibilidade específica. Não adicionar geração automática de traduções/distratores, OCR de marcações em papel, login, sincronização ou serviços remotos. A escolha do conteúdo do PDF continua explícita.
+**Recomendação atual:** H1–H7, I1–I4, E1–E6 estão implementados e cobertos pelos testes indicados; H7 ainda requer validação de acessibilidade específica. Não adicionar geração automática de traduções/distratores (escolher as opções erradas entre as palavras que a pessoa já escreveu não é gerar, pela Decisão 100(i)), OCR de marcações em papel, login, sincronização ou serviços remotos. A escolha do conteúdo do PDF continua explícita.
 
 ### Revisão da qualidade dos testes
 
