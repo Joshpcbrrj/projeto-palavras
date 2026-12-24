@@ -9,6 +9,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - As instruções compartilhadas do Claude e do Codex ficaram 210 bytes menores por arquivo. A abertura mantém a precedência das fontes normativas e as regras de sincronização.
 
+### Documentação
+
+- Estabilização 14b — resultados de 20 sessões do Codex e 20 do Claude, com o acesso ao gabarito e as mudanças de ambiente registrados, o resultado do PR #149, simulações de redução das instruções e do contexto, conferência das 125 obrigações e propostas para os cinco controles em revisão na 14c.
+
 ## [3.49.2] - 2026-12-21
 
 ### Corrigido
