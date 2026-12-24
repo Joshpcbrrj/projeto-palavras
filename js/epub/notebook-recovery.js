@@ -73,10 +73,99 @@ function initialTag(p) {
   return first?.nodeType === 1 && nameOf(first) === 'span' ? textOf(first) : null;
 }
 
+// --- Posição no XHTML (reabertura da Estabilização 14c) ---------------------------------
+// Os rótulos do app só valem no lugar em que o gerador os escreve. O lugar é lido pela árvore
+// do XHTML, sem as classes (que o Calibre renomeia): quem abre o seu bloco, quem está dentro
+// do `div` do material e quem abre uma seção interna (favoritos e tradução).
+
+/** O nó mostra algo: texto ou imagem. Âncoras vazias e espaços não contam. */
+const hasContent = (node) =>
+  node.nodeType === 3
+    ? Boolean(normalize(node.nodeValue))
+    : node.nodeType === 1 &&
+      !IGNORED.has(nameOf(node)) &&
+      (Boolean(normalize(node.textContent)) ||
+        nameOf(node) === 'img' ||
+        node.getElementsByTagName('img').length > 0);
+
+/** Nada que apareça vem antes do nó no seu bloco. */
+function opensBlock(node) {
+  for (let before = node.previousSibling; before; before = before.previousSibling) {
+    if (hasContent(before)) return false;
+  }
+  return true;
+}
+
+/** Os próximos elementos com conteúdo depois do nó, no mesmo bloco. */
+function nextElements(node, count) {
+  const found = [];
+  for (let next = node.nextSibling; next && found.length < count; next = next.nextSibling) {
+    if (next.nodeType === 1 && hasContent(next)) found.push(next);
+  }
+  return found;
+}
+
+/**
+ * O nó como o bloco que o contém, quando ele é o único conteúdo de um `div` ou `span` (a
+ * etiqueta que outro programa pôs num `<div>` próprio).
+ */
+function outerOf(node) {
+  let outer = node;
+  while (
+    outer.parentNode?.nodeType === 1 &&
+    ['div', 'span'].includes(nameOf(outer.parentNode)) &&
+    [...outer.parentNode.childNodes].every((n) => n === outer || !hasContent(n))
+  ) {
+    outer = outer.parentNode;
+  }
+  return outer;
+}
+
+/**
+ * Abertura de um conteúdo, pela estrutura e sem depender do idioma: o primeiro texto do seu
+ * bloco, com a tabela do cabeçalho ("CRIADO EM", "REVISAR EM"…) logo depois, como o gerador
+ * escreve (o título e, na etiqueta nova, a linha "Tipo: …" vêm entre as duas). O texto da
+ * pessoa não tem tabela: um parágrafo "CONTEÚDO 2" no material não abre outro conteúdo.
+ */
+function opensLesson(block) {
+  if (!block.node || (block.tipo !== 'p' && block.tipo !== 'etiqueta')) return false;
+  const outer = outerOf(block.node);
+  return opensBlock(outer) && nextElements(outer, 4).some((n) => nameOf(n) === 'table');
+}
+
+/**
+ * Onde o bloco está dentro do conteúdo: `material`, dentro de um `div` abaixo da seção mais
+ * externa (o texto da pessoa); `nivel`, quantas seções o envolvem (1 no cabeçalho, 2 nos
+ * favoritos e na tradução). Sem seções, como num arquivo que outro programa achatou, nada é
+ * material e tudo está no nível 1, como antes.
+ */
+function placeOf(node) {
+  const chain = [];
+  for (let up = node.parentNode; up?.nodeType === 1 && nameOf(up) !== 'body'; up = up.parentNode) {
+    chain.push(nameOf(up));
+  }
+  const outermost = chain.lastIndexOf('section');
+  return {
+    material: outermost > 0 && chain.slice(0, outermost).includes('div'),
+    nivel: Math.max(1, chain.filter((name) => name === 'section').length),
+  };
+}
+
+/** Texto do item de lista sem as listas dentro dele (as notas dentro da entrada "Notas"). */
+function itemText(li) {
+  return normalize(
+    [...li.childNodes]
+      .filter((n) => n.nodeType !== 1 || !['ol', 'ul'].includes(nameOf(n)))
+      .map((n) => n.textContent)
+      .join('')
+  );
+}
+
 /**
  * Achata o corpo de um capítulo numa lista de blocos, na ordem do documento: títulos,
  * parágrafos (com as linhas e a etiqueta inicial), listas (cada item com os seus
- * parágrafos), tabelas, imagens e textos soltos dentro de divisões (etiquetas).
+ * parágrafos), tabelas, imagens e textos soltos dentro de divisões (etiquetas). Cada bloco
+ * guarda o seu nó (`node`), para a leitura saber onde ele está.
  */
 function bodyBlocks(body, path, lang) {
   const blocks = [];
@@ -84,17 +173,18 @@ function bodyBlocks(body, path, lang) {
     for (const child of node.childNodes) {
       if (child.nodeType === 3) {
         const text = normalize(child.nodeValue);
-        if (text) blocks.push({ tipo: 'etiqueta', texto: text });
+        if (text) blocks.push({ tipo: 'etiqueta', texto: text, node: child });
         continue;
       }
       if (child.nodeType !== 1) continue;
       const name = nameOf(child);
       if (IGNORED.has(name)) continue;
-      if (TITLES.has(name)) blocks.push({ tipo: 'titulo', texto: textOf(child) });
+      if (TITLES.has(name)) blocks.push({ tipo: 'titulo', texto: textOf(child), node: child });
       else if (name === 'p') {
         const tag = initialTag(child);
         const text = textOf(child);
         blocks.push({
+          node: child,
           tipo: 'p',
           texto: text,
           lines: paragraphLines(child),
@@ -107,14 +197,14 @@ function bodyBlocks(body, path, lang) {
           .filter((li) => nameOf(li) === 'li')
           .map((li) => {
             const ps = [...li.children].filter((c) => nameOf(c) === 'p');
-            return ps.length ? ps.map(textOf) : [textOf(li)];
+            return ps.length ? ps.map(textOf) : [itemText(li)];
           });
-        blocks.push({ tipo: name === 'ol' ? 'lista' : 'ul', itens: items });
+        blocks.push({ tipo: name === 'ol' ? 'lista' : 'ul', itens: items, node: child });
       } else if (name === 'table') {
         const lines = [...child.getElementsByTagName('tr')].map((tr) =>
           [...tr.children].filter((c) => ['td', 'th'].includes(nameOf(c))).map(textOf)
         );
-        blocks.push({ tipo: 'tabela', lines });
+        blocks.push({ tipo: 'tabela', lines, node: child });
       } else if (name === 'img') {
         blocks.push({
           tipo: 'img',
@@ -122,7 +212,7 @@ function bodyBlocks(body, path, lang) {
         });
       } else if (['span', 'strong', 'b', 'em', 'i', 'a'].includes(name)) {
         const text = textOf(child);
-        if (text) blocks.push({ tipo: 'etiqueta', texto: text });
+        if (text) blocks.push({ tipo: 'etiqueta', texto: text, node: child });
       } else {
         visit(child);
       }
@@ -195,13 +285,19 @@ function readLesson(tag, blocks, r) {
         continue;
       }
       const text = normalize(block.texto);
-      if (text === r.favoritos) {
+      // "Favoritos" e "Tradução (…)" só abrem a seção no título que abre uma seção interna,
+      // fora do material: um subtítulo igual escrito pela pessoa fica no texto.
+      const place = placeOf(block.node);
+      const opensSection = !place.material && place.nivel === 2 && opensBlock(block.node);
+      if (opensSection && text === r.favoritos) {
         section = 'favoritos';
         continue;
       }
-      const translation = text.match(
-        new RegExp(`^${r.traducao.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\((.+)\\)$`, 'u')
-      );
+      const translation =
+        opensSection &&
+        text.match(
+          new RegExp(`^${r.traducao.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\((.+)\\)$`, 'u')
+        );
       if (translation) {
         section = 'traducao';
         lesson.traducao = { idioma: languageByName(translation[1], r) };
@@ -243,15 +339,21 @@ function readLesson(tag, blocks, r) {
     }
     if (block.tipo !== 'p') continue;
     const text = normalize(block.texto);
+    // Os campos do conteúdo (tipo, idioma, campos, etiquetas e fonte) ficam no nível do
+    // cabeçalho, fora do material: "Etiquetas: …" ou "Fonte: …" escritos pela pessoa ficam no
+    // texto.
+    const place = placeOf(block.node);
+    const header = !place.material && place.nivel === 1;
     // Etiqueta nova: a linha "Tipo: …", logo depois do título, dá o tipo e o modo do corpo.
-    const type = lesson.novo && section === 'cabecalho' ? readContentType(text, r) : null;
+    const type = header && lesson.novo && section === 'cabecalho' ? readContentType(text, r) : null;
     if (type) {
       Object.assign(lesson, type);
       continue;
     }
     // Variante da lição, logo depois da faixa do cabeçalho (Decisão 22). O texto visível vale
     // mais que o xml:lang, que outros programas podem trocar.
-    const visibleLanguage = section === 'conteudo' ? labeledValue(text, r.campos.idioma) : null;
+    const visibleLanguage =
+      header && section === 'conteudo' ? labeledValue(text, r.campos.idioma) : null;
     if (visibleLanguage !== null && !lesson.readVisibleLanguage) {
       lesson.readVisibleLanguage = true;
       lesson.idiomaOrigem = languageByName(visibleLanguage, r) || lesson.idiomaOrigem;
@@ -259,14 +361,14 @@ function readLesson(tag, blocks, r) {
       continue;
     }
     // Campos do tipo da lição e etiquetas (E03), logo depois da linha do idioma.
-    const extra = readingExtras ? readLessonExtra(text, lesson.tipo, r) : null;
+    const extra = readingExtras && header ? readLessonExtra(text, lesson.tipo, r) : null;
     if (extra) {
       applyLessonExtra(lesson, extra);
       continue;
     }
     readingExtras = false;
     if (!text || text === r.caption || r.translationDescriptions.includes(text)) continue;
-    const source = readSource(block.lines, r);
+    const source = header ? readSource(block.lines, r) : null;
     if (source) {
       lesson.fonte = source;
       continue;
@@ -378,13 +480,13 @@ function noteListItem(li, r) {
 }
 
 /**
- * Etiqueta "NOTA N" na abertura de uma nota, como o gerador a escreve: o primeiro elemento do
- * bloco da nota, seguido do título. Um parágrafo "NOTA 2" escrito no corpo de uma nota não
- * abre outra.
+ * Etiqueta "NOTA N" na abertura de uma nota, como o gerador a escreve: o primeiro conteúdo do
+ * bloco da nota (uma âncora vazia antes não conta), seguido do título. Um parágrafo "NOTA 2"
+ * escrito no corpo de uma nota não abre outra.
  */
 function noteTagOf(element, r) {
-  if (nameOf(element) !== 'p' || element.previousElementSibling) return null;
-  const next = element.nextElementSibling;
+  if (nameOf(element) !== 'p' || !opensBlock(element)) return null;
+  const [next] = nextElements(element, 1);
   if (!next || !TITLES.has(nameOf(next))) return null;
   return readNoteTag(textOf(element), r);
 }
@@ -481,61 +583,72 @@ export function extractNotebookFromEpub(files) {
   return extractVisible(() => files);
 }
 
-/** Primeiro bloco com texto do capítulo: onde o gerador escreve a etiqueta ou o título. */
-const openingOf = (chapter) => chapter.blocks.find((b) => b.texto);
-
 /**
- * Classifica os capítulos pela abertura, como o gerador os escreve (Estabilização 14c,
- * reabertura): o conteúdo abre com a etiqueta "CONTEÚDO N" (ou "LIÇÃO N · MODO"), a capa com
- * "CADERNO DE ESTUDOS" e as notas com o título "Notas" e ao menos uma nota. Um rótulo do app
- * escrito pela pessoa no meio de um conteúdo ou de uma nota não muda a classificação, e o que
- * vem antes do primeiro conteúdo (capa, painel e sumário) é a parte da frente do livro.
+ * Separa o livro pela estrutura, como o gerador o escreve (reabertura da Estabilização 14c):
+ * cada abertura de conteúdo (`opensLesson`) com a etiqueta "CONTEÚDO N" (ou "LIÇÃO N · MODO")
+ * começa um conteúdo, que vai até a próxima, mesmo que outro programa tenha juntado dois num
+ * arquivo ou dividido um em dois. O capítulo das notas é o que tem ao menos uma nota e
+ * nenhuma abertura de conteúdo, com ou sem o título "Notas". O que vem antes do primeiro
+ * conteúdo é a parte da frente (capa, painel e sumário), a única de onde saem a
+ * identificação, os campos do Caderno, o calendário e as marcas do sumário.
  */
-function classifyChapters(chapters, r) {
-  return chapters.map((chapter) => {
-    const opening = openingOf(chapter);
-    const tag =
-      opening && (opening.tipo === 'p' || opening.tipo === 'etiqueta')
-        ? readLessonTag(opening.texto, r)
-        : null;
-    if (tag) return { ...chapter, tipo: 'licao', etiqueta: tag };
-    const isNotes =
-      opening?.tipo === 'titulo' &&
-      normalize(opening.texto) === r.campos.notas &&
-      [...chapter.body.getElementsByTagName('p')].some((p) => noteTagOf(p, r) !== null);
-    return { ...chapter, tipo: isNotes ? 'notas' : 'outro' };
-  });
+function splitBook(chapters, r) {
+  const isStart = (block) => block.abertura && readLessonTag(block.texto, r);
+  const notes = chapters.filter(
+    (c) =>
+      !c.blocks.some(isStart) &&
+      [...c.body.getElementsByTagName('p')].some((p) => noteTagOf(p, r) !== null)
+  );
+  const front = [];
+  const lessons = [];
+  for (const chapter of chapters) {
+    if (notes.includes(chapter)) continue;
+    for (const block of chapter.blocks) {
+      const tag = isStart(block);
+      if (tag) lessons.push({ etiqueta: tag, blocks: [] });
+      else if (lessons.length) lessons.at(-1).blocks.push(block);
+      else front.push(block);
+    }
+  }
+  return { notes, front, lessons };
 }
 
 function extractVisible(read) {
-  const { chapters: raw, incomplete } = epubChapters(read);
-  const all = raw.flatMap((c) => c.blocks);
-  const texts = all.flatMap((b) =>
-    b.tipo === 'lista' || b.tipo === 'ul' ? b.itens.flat() : b.texto ? [b.texto] : []
+  const { chapters, incomplete } = epubChapters(read);
+  const all = chapters.flatMap((c) => c.blocks);
+  for (const block of all) block.abertura = opensLesson(block);
+  // O idioma vem só das aberturas dos conteúdos e da etiqueta da capa (os textos que abrem o
+  // seu bloco antes do primeiro conteúdo), não do texto da pessoa: doze linhas "ENTRY N" numa
+  // nota não fazem o arquivo virar inglês.
+  const firstStart = all.findIndex((b) => b.abertura);
+  const openers = all.filter(
+    (b, i) =>
+      b.abertura || (b.node && b.texto && (firstStart < 0 || i < firstStart) && opensBlock(b.node))
   );
-  const visible = readVisibleIdentification(texts.join('\n'));
-  // O idioma vem só das aberturas dos capítulos (as etiquetas da capa e dos conteúdos), não
-  // do texto da pessoa: doze linhas "ENTRY N" numa nota não fazem o arquivo virar inglês.
-  const uiLanguage = detectUiLanguage(raw.map(openingOf).flatMap((b) => (b ? [b.texto] : [])));
-  if (!visible || !uiLanguage) throw new RecoveryError('naoReconhecido');
+  const uiLanguage = detectUiLanguage(openers.map((b) => b.texto));
+  if (!uiLanguage) throw new RecoveryError('naoReconhecido');
   const r = recoveryLabels(uiLanguage);
-  const chapters = classifyChapters(raw, r);
-  const firstLesson = chapters.findIndex((c) => c.tipo === 'licao');
-  const front = chapters
-    .slice(0, firstLesson < 0 ? chapters.length : firstLesson)
-    .filter((c) => c.tipo === 'outro');
-  const frontBlocks = front.flatMap((c) => c.blocks);
+  const { notes: notesChapters, front, lessons } = splitBook(chapters, r);
+  // A identificação visível só vale num parágrafo da parte da frente (o painel): um título de
+  // Caderno igual a uma identificação não troca o Caderno.
+  const visible = readVisibleIdentification(
+    front.flatMap((b) => (b.tipo === 'p' ? [b.texto] : [])).join('\n')
+  );
+  if (!visible) throw new RecoveryError('naoReconhecido');
 
   const extracted = recoveryDraft('epub', uiLanguage, visible.identificacao);
   if (incomplete) extracted.losses.push({ texto: LOSSES.epubChapter });
-  extracted.calendarDays = readCalendar(frontBlocks, r);
+  extracted.calendarDays = readCalendar(front, r);
 
-  // Capa: o capítulo que abre com a etiqueta "CADERNO DE ESTUDOS", com a imagem e o título.
-  const cover = front.find((c) => normalize(openingOf(c)?.texto ?? '').toUpperCase() === r.caderno);
-  if (cover) {
-    const title = cover.blocks.find((b) => b.tipo === 'titulo');
+  // Capa: a etiqueta "CADERNO DE ESTUDOS" que abre o seu bloco, com a imagem e o título.
+  const coverTag = front.findIndex(
+    (b) => b.texto && normalize(b.texto).toUpperCase() === r.caderno && b.node && opensBlock(b.node)
+  );
+  if (coverTag >= 0) {
+    const chapter = chapters.find((c) => c.blocks.includes(front[coverTag]));
+    const title = chapter.blocks.find((b) => b.tipo === 'titulo');
     extracted.titulo = title?.texto || '';
-    const image = cover.blocks.find((b) => b.tipo === 'img');
+    const image = chapter.blocks.find((b) => b.tipo === 'img');
     if (image) {
       extracted.imagemCapa = fileCover(read, image.path);
       if (!extracted.imagemCapa) extracted.losses.push({ texto: LOSSES.epubCover });
@@ -544,34 +657,22 @@ function extractVisible(read) {
 
   // Campos "Rótulo: valor" da capa e do painel (datas curtas na capa, por extenso no painel),
   // só na parte da frente: uma lista "Criado por: …" numa nota não troca o criador.
-  for (const line of frontBlocks.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
+  for (const line of front.filter((b) => b.tipo === 'ul').flatMap((b) => b.itens.flat())) {
     readCoverField(extracted, line, r);
   }
 
-  // Notas (E02): o capítulo "Notas" fica fora dos conteúdos.
-  const notes = chapters
-    .filter((c) => c.tipo === 'notas')
-    .flatMap((chapter) => readNotesChapter(chapter.body, r));
+  // Notas (E02): o capítulo das notas fica fora dos conteúdos.
+  const notes = notesChapters.flatMap((chapter) => readNotesChapter(chapter.body, r));
   if (notes.length) extracted.notas = notes;
 
-  // Conteúdos: cada capítulo que abre com a etiqueta é um; um capítulo sem etiqueta depois
-  // dele (um conteúdo que outro programa dividiu em dois arquivos) continua o mesmo. As listas
-  // da parte da frente são o sumário (o `nav`), com as marcas "Fora do estudo" (E01).
-  let current = null;
-  const toc = frontBlocks
+  // As listas da parte da frente são o sumário (o `nav`), com as marcas "Fora do estudo" (E01).
+  // Cada entrada é lida sem as listas dentro dela: as notas dentro da entrada "Notas" não
+  // marcam o último conteúdo.
+  const toc = front
     .filter((b) => b.tipo === 'lista')
     .flatMap((b) => b.itens.map((lines) => lines.join(' ')));
-  const close = () => {
-    if (current) extracted.licoes.push(readLesson(current.etiqueta, current.blocks, r));
-  };
-  for (const chapter of chapters) {
-    if (chapter.tipo === 'licao') {
-      close();
-      current = { etiqueta: chapter.etiqueta, blocks: [] };
-      current.blocks.push(...chapter.blocks.slice(chapter.blocks.indexOf(openingOf(chapter)) + 1));
-    } else if (current && chapter.tipo === 'outro') current.blocks.push(...chapter.blocks);
-  }
-  close();
+  for (const lesson of lessons)
+    extracted.licoes.push(readLesson(lesson.etiqueta, lesson.blocks, r));
   extracted.outOfStudy = readOutOfStudy(toc, r);
   if (!extracted.licoes.length) throw new RecoveryError('naoReconhecido');
   return extracted;
