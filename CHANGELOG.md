@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.4] - 2026-12-24
+
+### Corrigido
+
+- A recuperação do Caderno pelo EPUB fecha as perdas que a revisão do PR #155 achou. Antes, um parágrafo "Fonte: …" ou "Etiquetas: …" no texto de um conteúdo virava a fonte ou uma etiqueta e, sozinho, apagava o conteúdo. Um subtítulo igual a "Minhas palavras importantes" sumia do texto. Uma nota chamada "Fora do estudo" tirava o último conteúdo do estudo. E um título de Caderno igual a uma identificação trocava o Caderno refeito. Agora o leitor usa a posição de cada elemento no XHTML, sem depender das classes: um conteúdo começa onde a etiqueta abre o seu bloco com a tabela do cabeçalho logo depois, em qualquer arquivo; os campos do conteúdo só valem fora do material, e "Favoritos" e "Tradução" só no título que abre uma seção interna; a identificação e as marcas do sumário só são lidas antes do primeiro conteúdo. O EPUB que outro programa reorganizou também volta melhor, porque a 3.49.3 passou a perder conteúdos e notas nesses casos: dois conteúdos juntados num arquivo, um número de página antes da etiqueta, o título "Notas" trocado por um parágrafo e uma âncora vazia antes de uma nota. Os EPUBs antigos, os rótulos "Lição" e o EPUB convertido pelo Calibre voltam iguais.
+
 ## [3.49.3] - 2026-12-24
 
 ### Corrigido
