@@ -4,6 +4,21 @@ Em cada marco, conferir os IDs previstos na [revisão individual da Decisão 96]
 
 **Marcos da Decisão 94.** Retomar o ciclo após a parte 2b mesclada, depois da [estabilização](../estabilizacao/README.md). Após 6 revisar navegação e acessibilidade. Após 9 preparar o contrato Markdown do 10. Após 10 encaminhar obrigatoriamente a comparação por linhas antes do 11. Após 13 seguir para 13a. Após 13a revisar viabilidade, licenças e contratos antes de 13b. Após 13c preparar o Bloco C, inclusive 19–21 e 24. Usar a [matriz individual](contexto/auditoria-tecnica-2026-12-18.md) na reescrita de cada bloco. Conferir mapas e achados em 29, contratos em 31 e pendências antes do lançamento. Atualizar o diário e conferir os resumos do Notion após os merges.
 
+**Ciclo depois da parte 2b (Decisão 100).** Além do marco acima, este ciclo reescreve a fila e os prompts que a [Decisão 100](../../DECISOES.md#decisões-em-vigor-por-tema) cita (10, 13b, 13c, 50, 51, 52, 55, 66, 70 e os novos), com as condições de entrada e os aceites de cada um, e põe na fila o que ela decidiu e ainda não tem prompt: o `.shn`, a imagem da palavra, a fila do dia básica, digitar a resposta, os distratores em degraus, a importação de TSV, o Caderno de exemplo e o salvar no mesmo arquivo. No mesmo ciclo, levar ao dono, uma pergunta por decisão e com o lugar sugerido na fila, as ideias da proposta de 24/12/2026 que ainda não têm decisão:
+
+1. Dica de memória: campo opcional com o truque da pessoa, mostrado depois da correção; avaliar junto do contrato do Prompt 31.
+2. Atalhos de teclado nas telas de estudo, com o painel "?" e atalhos de uma letra que dá para desligar (WCAG 2.1.4); junto do redesign (28).
+3. Leitura confortável: fonte, tamanho, espaçamento, altura da linha, largura da coluna e contraste, guardados no Caderno (Decisão 100o), sem apresentar fonte como tratamento de dislexia; junto do Prompt 60.
+4. Modo foco: um item por tela, em tela cheia, em Palavras, Frases e letras; junto do redesign (28).
+5. Capa com imagem própria no PDF e no EPUB; Prompt 60, depois do `.shn`.
+6. Desenho à mão como imagem da palavra; depois do 1.0.
+7. "Salvar meu Caderno" (com progresso e preferências) × "Compartilhar uma cópia" (só o conteúdo e as imagens escolhidos); Prompt 61.
+8. Estudo voluntário para medir a memória (palavras escritas certo, sem ajuda, sete dias depois, por minuto de estudo), com os resultados só nos arquivos da pessoa; depois dos Prompts 52 e 54.
+9. Demos em lote: uma sessão faz as demos das telas dos Prompts 6 a 9, cada uma aprovada antes do código; decidir antes do Prompt 6.
+10. Modelo mais barato para traduções e conferências mecânicas, com revisão do modelo principal antes do PR; decidir junto do piloto da Decisão 100(g).
+
+O contexto de cada ideia está no Notion ("Implementação de ideias", seção 8.3), que não é fonte: vale o que estiver aqui e no DECISOES.
+
 Prompt que se repete: executar depois do merge de cada etapa do Bloco B (Prompts 1 a 13c, as antigas etapas E), antes de cada bloco seguinte (C a G), para reescrever os prompts dele (Decisão 81j), e, se o dono quiser, antes de cada prompt da fila. Não tem caixa "Feito"; cada execução fica registrada no "Diário de aprendizado" do PLANO-EVOLUCAO.md.
 
 ```txt
