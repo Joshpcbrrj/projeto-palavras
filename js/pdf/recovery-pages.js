@@ -99,18 +99,33 @@ export function pageLines(items, tolerance) {
   });
 }
 
+/** Título da lição (18 pt) sobre a etiqueta (9 pt): a razão não muda com a escala. */
+const TITLE_RATIO = 18 / SIZE.etiqueta;
+
+/**
+ * A linha com o lugar da etiqueta de uma lição no PDF do gerador: a primeira da página, com a
+ * linha seguinte (o título) do dobro do tamanho. Só pelo lugar e pela razão dos tamanhos, para
+ * valer antes da calibração; o texto da pessoa no topo de uma página continua sendo texto.
+ * @param {{size: number}[]} lines linhas de uma página, de cima para baixo
+ * @returns {object|null} a primeira linha, ou null
+ */
+export function tagShapedLine(lines) {
+  const [first, second] = lines;
+  return first && second && near(second.size / first.size, TITLE_RATIO, 0.15) ? first : null;
+}
+
 /**
  * Calibração: a etiqueta da primeira lição tem tamanho 9 e começa na margem de 18 mm. Daí
- * saem a escala (unidades do PDF por pt) e o deslocamento horizontal. Sem etiqueta, vale a
- * página A4 sem deslocamento.
+ * saem a escala (unidades do PDF por pt) e o deslocamento horizontal. Só conta a etiqueta no
+ * lugar dela (`tagShapedLine`): um título "CONTEÚDO 6" na capa não calibra. Sem etiqueta,
+ * vale a página A4 sem deslocamento.
  */
 export function calibrate(pages, labels) {
   for (const page of pages) {
-    for (const line of pageLines(page.itens, 2)) {
-      if (readLessonTag(line.texto, labels)) {
-        const scale = line.size / SIZE.etiqueta;
-        return { scale, offset: line.x - (MARGIN / MM_PER_PT) * scale };
-      }
+    const line = tagShapedLine(pageLines(page.itens, 2));
+    if (line && readLessonTag(line.texto, labels)) {
+      const scale = line.size / SIZE.etiqueta;
+      return { scale, offset: line.x - (MARGIN / MM_PER_PT) * scale };
     }
   }
   return { scale: pages[0].width / 595.28, offset: 0 };

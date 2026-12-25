@@ -56,8 +56,21 @@ import {
   pageLines,
   calibrate,
   normalizePage,
+  tagShapedLine,
   withoutFooter,
 } from './recovery-pages.js';
+
+/** Seções que o gerador põe antes da primeira lição, nesta ordem. */
+const FRONT_SECTIONS = ['capa', 'painel', 'calendario', 'sumario'];
+
+/**
+ * Etiqueta da lição que começa na página: a primeira linha, de 9 pt, com o título logo abaixo
+ * (`tagShapedLine`). O texto da pessoa no topo de uma página de continuação não abre lição.
+ */
+function lessonTagOf(lines, r) {
+  const line = tagShapedLine(lines);
+  return line && near(line.size, SIZE.etiqueta, 0.6) ? readLessonTag(line.texto, r) : null;
+}
 
 /** Junta linhas quebradas pelo PDF num só texto. */
 const join = (lines) => normalize(lines.map((l) => l.texto).join(' '));
@@ -663,12 +676,20 @@ function readCalendar(lines, r) {
 export async function extractNotebookFromPdf(pdf) {
   const raw = await pdfItems(pdf);
   if (!raw.some((p) => p.itens.length)) throw new RecoveryError('semTexto');
-  const allLines = raw.flatMap((p) => pageLines(p.itens, 2).map((l) => l.texto));
+  const rawLines = raw.map((p) => pageLines(p.itens, 2));
+  const allLines = rawLines.flat().map((l) => l.texto);
   const visible = readVisibleIdentification(allLines.join('\n'));
   const latin = Object.keys(UI_LANGUAGES).filter(
     (i) => !UI_LANGUAGES_WITHOUT_PDF_RECOVERY.includes(i)
   );
-  const uiLanguage = detectUiLanguage(allLines, latin);
+  // O idioma sai só das linhas que o gerador escreve com os rótulos: a etiqueta no lugar dela
+  // em cada página e a primeira linha da capa ("CADERNO DE ESTUDOS"). O texto das lições e
+  // das notas não conta, por mais rótulos de outra interface que tenha.
+  const labelLines = [
+    rawLines[0][0]?.texto,
+    ...rawLines.map((lines) => tagShapedLine(lines)?.texto),
+  ].filter(Boolean);
+  const uiLanguage = detectUiLanguage(labelLines, latin);
   if (!uiLanguage) {
     // Com a identificação, mas sem nenhum rótulo latino: a interface era japonês, chinês ou
     // russo, e os rótulos saíram como imagem.
@@ -695,7 +716,7 @@ export async function extractNotebookFromPdf(pdf) {
   for (const page of pages) {
     const lines = withoutFooter(page).map((l) => ({ ...l, page: page.number }));
     const first = lines[0]?.texto || '';
-    const tag = readLessonTag(first, r);
+    const tag = lessonTagOf(lines, r);
     if (tag) {
       close();
       section = 'licao';
@@ -710,9 +731,13 @@ export async function extractNotebookFromPdf(pdf) {
       current = { nota: note, lines: [...lines], figures: page.figures };
       continue;
     }
-    if (first === r.painel) section = 'painel';
-    else if (first.toUpperCase() === r.calendario.toUpperCase()) section = 'calendario';
-    else if (first === r.sumario) section = 'sumario';
+    // Painel, calendário e sumário só vêm antes da primeira lição: depois dela, o mesmo texto
+    // no topo de uma página é da pessoa e continua a lição ou a nota.
+    if (FRONT_SECTIONS.includes(section)) {
+      if (first === r.painel) section = 'painel';
+      else if (first.toUpperCase() === r.calendario.toUpperCase()) section = 'calendario';
+      else if (first === r.sumario) section = 'sumario';
+    }
     if ((section === 'licao' || section === 'nota') && current) {
       current.lines.push(...lines);
       if (current.nota) current.figures += page.figures;
