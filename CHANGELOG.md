@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05: o ciclo depois da parte 2b do Prompt 3 passa a pôr na fila também os pares que a pessoa confunde, marcados à mão (Decisão 100i), os pilotos do Context7 e do Chrome DevTools MCP (100g) e o agente de documentação (100n), e a levar ao dono a escolha da segunda trilha de lógica pura (100f). O roteiro de auditoria lembra de incorporar as três ideias da Decisão 100(h) na próxima vez que for usado.
+
 ## [3.49.7] - 2026-12-25
 
 ### Corrigido
