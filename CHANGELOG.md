@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.5] - 2026-12-25
+
+### Corrigido
+
+- A recuperação do Caderno pelo EPUB volta a ler o EPUB que outro programa reorganizou, como na 3.49.2. Na 3.49.4, o lugar de cada rótulo dependia da profundidade no XHTML. Por isso, com as seções trocadas por `div` (a conversão para EPUB 2), sem a seção do capítulo ou com o capítulo dentro de outro `div`, sumiam os favoritos, a fonte e a tradução, e a tradução de um Texto entrava no texto original. No último caso, um conteúdo inteiro deixava de ser lido. Um número de página antes da etiqueta, inclusive o marcador `pagebreak` do EPUB 3, também juntava o conteúdo ao anterior. Agora o material é o primeiro `div` depois da tabela do cabeçalho, e o leitor segue a ordem do gerador: cabeçalho, material, favoritos, fonte e tradução. Os números de página antes de uma etiqueta não contam. O texto da pessoa continua sem mudar a estrutura, inclusive nesses arquivos.
+
 ## [3.49.4] - 2026-12-24
 
 ### Corrigido

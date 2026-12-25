@@ -35,6 +35,15 @@ function change(files, name, ...pairs) {
   files[path] = fflate.strToU8(text);
   return files;
 }
+/** Troca trechos em todos os capítulos dos conteúdos, conferindo cada troca em cada um. */
+function changeLessons(files, ...pairs) {
+  const names = Object.keys(files)
+    .filter((path) => /^OEBPS\/sessao-\d+\.xhtml$/.test(path))
+    .map((path) => path.slice('OEBPS/'.length));
+  expect(names.length).toBeGreaterThan(0);
+  for (const name of names) change(files, name, ...pairs);
+  return files;
+}
 const lastText = (extracted) => extracted.licoes.at(-1).blocks.map((b) => b.texto);
 
 const note = (markdown, extra = {}) => ({
@@ -164,9 +173,96 @@ describe('EPUB reorganizado por outro programa', () => {
     expect(() => extractNotebookFromEpub(files)).toThrow(RecoveryError);
   });
 
-  test('um número de página antes da etiqueta não apaga o conteúdo', () => {
-    const files = change(filesOf(fullNotebook()), 'sessao-2.xhtml', ['<body>', '<body><p>2</p>']);
-    expect(numbers(extractNotebookFromEpub(files))).toEqual(numbers(reference));
+  test('um número de página antes da etiqueta, no bloco dela, não apaga o conteúdo', () => {
+    // O número fica dentro da seção do capítulo, ao lado da etiqueta: fora dela, a etiqueta
+    // continuaria abrindo o seu bloco e o teste não provaria nada.
+    for (const mark of ['<p>2</p>', '2', '<span id="p2" epub:type="pagebreak">2</span>']) {
+      const files = change(filesOf(fullNotebook()), 'sessao-2.xhtml', [
+        '<section epub:type="chapter">',
+        `<section epub:type="chapter">${mark}`,
+      ]);
+      const extracted = extractNotebookFromEpub(files);
+      expect(numbers(extracted), mark).toEqual(numbers(reference));
+      expect(extracted.licoes[1].itens, mark).toEqual(reference.licoes[1].itens);
+    }
+  });
+
+  test('as seções trocadas por div (EPUB 2) não perdem favoritos, fonte nem tradução', () => {
+    const files = changeLessons(
+      filesOf(fullNotebook()),
+      [/<section\b/g, '<div'],
+      [/<\/section>/g, '</div>']
+    );
+    expect(extractNotebookFromEpub(files).licoes).toEqual(reference.licoes);
+  });
+
+  test('sem a seção do capítulo, o conteúdo volta igual', () => {
+    const files = changeLessons(
+      filesOf(fullNotebook()),
+      [/<body>\s*<section epub:type="chapter">/, '<body>'],
+      [/<\/section>\s*<\/body>/, '</body>']
+    );
+    expect(extractNotebookFromEpub(files).licoes).toEqual(reference.licoes);
+  });
+
+  test('com o capítulo dentro de outro div, o conteúdo volta igual', () => {
+    const files = changeLessons(
+      filesOf(fullNotebook()),
+      ['<section epub:type="chapter">', '<section epub:type="chapter"><div class="c1">'],
+      [/<\/section>\s*<\/body>/, '</div></section></body>']
+    );
+    expect(extractNotebookFromEpub(files).licoes).toEqual(reference.licoes);
+  });
+
+  test('com as seções trocadas por div, os rótulos no texto continuam no texto', () => {
+    const text = 'Etiquetas: exemplo.\nFonte: Fulano.\nMinhas palavras importantes\nDepois.';
+    const files = changeLessons(
+      filesOf(withText(text)),
+      [/<section\b/g, '<div'],
+      [/<\/section>/g, '</div>']
+    );
+    const extracted = extractNotebookFromEpub(files);
+    const lesson = extracted.licoes.at(-1);
+    expect(lesson.fonte).toBeNull();
+    expect(lesson.etiquetas ?? null).toBeNull();
+    expect(lesson.favoritos ?? null).toBeNull();
+    expect(lastText(extracted)).toEqual(text.split('\n'));
+  });
+
+  test('um conteúdo dividido em dois arquivos continua com os rótulos do texto no texto', () => {
+    // A continuação, como o Calibre a divide: os elementos de cima copiados, sem a tabela.
+    const files = filesOf(withText('Começo.'));
+    const last = Object.keys(files)
+      .filter((path) => /^OEBPS\/sessao-\d+\.xhtml$/.test(path))
+      .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
+      .at(-1);
+    const name = last.slice('OEBPS/'.length);
+    const id = name.replace(/[-.]|xhtml/g, '');
+    files['OEBPS/continuacao.xhtml'] = fflate.strToU8(
+      new TextDecoder()
+        .decode(files[last])
+        .replace(
+          /<body>[\s\S]*<\/body>/,
+          '<body><section epub:type="chapter"><div class="material"><p>Fonte: Fulano.</p><p>Depois.</p></div></section></body>'
+        )
+    );
+    change(
+      files,
+      'content.opf',
+      [
+        '</manifest>',
+        '<item id="continuacao" href="continuacao.xhtml" media-type="application/xhtml+xml"/></manifest>',
+      ],
+      [new RegExp(`(<itemref idref="${id}"[^>]*/>)`), '$1<itemref idref="continuacao"/>']
+    );
+    const extracted = extractNotebookFromEpub(files);
+    expect(extracted.licoes.at(-1).fonte).toBeNull();
+    expect(lastText(extracted)).toEqual(['Começo.', 'Fonte: Fulano.', 'Depois.']);
+  });
+
+  test('uma nota com um número no título continua com o título', () => {
+    const extracted = extract({ ...fullNotebook(), notas: [note('Metas.', { titulo: '2024' })] });
+    expect(extracted.notas.map((n) => n.titulo)).toEqual(['2024']);
   });
 
   test('o título "Notas" trocado por um parágrafo não leva as notas para o último conteúdo', () => {
