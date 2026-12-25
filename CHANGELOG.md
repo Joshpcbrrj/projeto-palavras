@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.6] - 2026-12-25
+
+### Corrigido
+
+- A recuperação do Caderno pelo PDF não deixa mais o texto da pessoa mudar a estrutura do arquivo. Antes, um parágrafo "CONTEÚDO 9" (ou "LIÇÃO 9 · TEXTO") no topo de uma página de continuação abria um conteúdo falso e levava o resto do texto. Um parágrafo "Sumário" ou "Painel de estudo" no mesmo lugar fazia o resto do conteúdo sumir. Um Caderno chamado "CONTEÚDO 6" calibrava as posições pelo título da capa, e nenhum conteúdo voltava. E um Texto com várias linhas "ENTRY 1", "ENTRY 2" fazia o leitor tomar a interface por inglês e recusar o PDF. Agora só a etiqueta no lugar em que o gerador a põe conta: a primeira linha da página, de 9 pt, com o título de 18 pt logo abaixo. É ela que abre um conteúdo, calibra as posições e diz o idioma da interface, com a primeira linha da capa. Painel, calendário e sumário só são lidos antes do primeiro conteúdo. Os PDFs antigos, com o rótulo "Lição", voltam iguais.
+
 ## [3.49.5] - 2026-12-25
 
 ### Corrigido
