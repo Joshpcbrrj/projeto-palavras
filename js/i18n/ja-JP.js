@@ -1294,6 +1294,11 @@ export default {
     'ノート {n}:最終編集日と編集回数を読み取れませんでした。',
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'ノート {n}:「{destino}」へのリンクはテキストになりました(リンク先は復元されませんでした)。',
+  'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.':
+    'ノート {n}:作り直すと 10,000 文字を超えました。本文は直後の「(続き)」ノート {partes} 件に全部続いています。',
+  'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'ノート {n}:作り直すと 10,000 文字を超え、ノートがすでに {max} 件あるため、本文の最後が入りませんでした。',
+  continuação: '続き',
   'Notas desligadas · {n} guardadas': 'ノートはオフ · {n} 件保存',
   'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
     'まだノートはありません。ノートには覚えておきたいことを、コンテンツへのリンク付きで残せます。',

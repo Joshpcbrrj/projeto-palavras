@@ -1306,6 +1306,11 @@ export default {
     'Nota {n}: no se pudieron leer la fecha de la última edición ni el número de ediciones.',
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'Nota {n}: el enlace a "{destino}" quedó como texto (el destino no se recuperó).',
+  'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.':
+    'Nota {n}: al rehacerla, superó los 10.000 caracteres; el texto sigue completo en {partes} nota(s) "(continuación)" justo después.',
+  'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'Nota {n}: al rehacerla, superó los 10.000 caracteres y el Cuaderno ya tiene {max} notas: el final del texto no cupo.',
+  continuação: 'continuación',
   'Notas desligadas · {n} guardadas': 'Notas desactivadas · {n} guardadas',
   'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
     'Todavía no hay notas. Las notas guardan lo que quieras recordar, con enlaces a los contenidos.',

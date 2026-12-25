@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.49.7] - 2026-12-25
+
+### Corrigido
+
+- A recuperação do Caderno pelo PDF e pelo EPUB não apaga mais o texto da pessoa igual a um texto fixo do app. Antes, um parágrafo igual à legenda "REVISAR: itens destacados precisam de atenção na próxima revisão." sumia do texto do conteúdo, no PDF e no EPUB. No EPUB, sumia também da tradução um parágrafo igual à descrição dela ("Os parágrafos e títulos estão na mesma ordem do texto original."). Agora a legenda só sai no lugar e no tamanho em que o app a escreve, antes do material, e a descrição só logo depois do título da tradução.
+- Uma nota refeita pela recuperação não é mais cortada sem aviso. Ao refazer, o Markdown pode crescer, porque o texto ganha escapes (`snake_case` vira `snake\_case`) e os links ganham título. Assim, uma nota que cabia nos 10.000 caracteres passava do limite e perdia o fim. Agora o resto vai para uma nota "(continuação)" logo depois, com o texto inteiro e sem quebra de linha nova, e a lista de perdas cita a divisão. Se o Caderno já tiver 200 notas, a parte que não cabe também é citada.
+
 ## [3.49.6] - 2026-12-25
 
 ### Corrigido

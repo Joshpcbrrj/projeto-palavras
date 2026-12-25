@@ -1296,6 +1296,11 @@ export default {
     'Note {n}: the last edit date and the number of edits could not be read.',
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'Note {n}: the link to "{destino}" became plain text (its target was not recovered).',
+  'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.':
+    'Note {n}: once rebuilt, it went over 10,000 characters; the full text continues in {partes} "(continued)" note(s) right after it.',
+  'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'Note {n}: once rebuilt, it went over 10,000 characters, and the Notebook already has {max} notes: the end of the text did not fit.',
+  continuação: 'continued',
   'Notas desligadas · {n} guardadas': 'Notes turned off · {n} saved',
   'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
     'No notes yet. Notes keep whatever you want to remember, with links to the entries.',

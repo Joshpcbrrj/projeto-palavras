@@ -1293,6 +1293,11 @@ export default {
     'Заметка {n}: не удалось прочитать дату последнего изменения и число изменений.',
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'Заметка {n}: ссылка на «{destino}» стала текстом (цель не восстановлена).',
+  'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.':
+    'Заметка {n}: после восстановления в ней больше 10 000 символов; текст целиком продолжается в заметках «(продолжение)» сразу после неё: {partes}.',
+  'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'Заметка {n}: после восстановления в ней больше 10 000 символов, а в Тетради уже {max} заметок: конец текста не поместился.',
+  continuação: 'продолжение',
   'Notas desligadas · {n} guardadas': 'Заметки выключены · сохранено: {n}',
   'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
     'Заметок пока нет. В заметках можно хранить всё, что хочется запомнить, со ссылками на записи.',

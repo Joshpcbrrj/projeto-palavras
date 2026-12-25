@@ -344,7 +344,10 @@ function lessonSections(lines, r) {
       if (translation) {
         target = sections.traducao = [];
         sections.translationLanguage = languageByName(translation[1], r);
-        for (const description of r.translationDescriptions) {
+        // A descrição logo abaixo do título, no tamanho dela: o parágrafo igual escrito pela
+        // pessoa na tradução continua sendo tradução.
+        const described = lines[i + 1] && near(lines[i + 1].size, SIZE.description, 0.3);
+        for (const description of described ? r.translationDescriptions : []) {
           const end = consumeText(lines, i + 1, description);
           if (end > i + 1) {
             i = end - 1;
@@ -360,7 +363,9 @@ function lessonSections(lines, r) {
         sections.fonte.push(lines[++i]);
       continue;
     }
-    if (line.texto.startsWith(`${r.revisar}:`)) {
+    // A legenda "REVISAR: itens destacados…" tem o tamanho dela: o mesmo texto escrito pela
+    // pessoa no conteúdo continua sendo conteúdo.
+    if (near(line.size, SIZE.caption, 0.3) && line.texto.startsWith(`${r.revisar}:`)) {
       const end = consumeText(lines, i, r.caption);
       if (end > i) {
         i = end - 1;

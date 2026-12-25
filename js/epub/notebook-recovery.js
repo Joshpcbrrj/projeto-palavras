@@ -316,7 +316,11 @@ function readLesson(tag, blocks, r) {
     }
     return insideMaterialDiv(node);
   };
+  // A descrição da tradução ("Os números seguem…") é o bloco logo depois do título dela.
+  let translationTitleBefore = false;
   for (const block of blocks) {
+    const describesTranslation = translationTitleBefore;
+    translationTitleBefore = false;
     if (block.tipo === 'titulo') {
       if (section === 'cabecalho' && !lesson.titulo) {
         // Etiqueta nova (Decisão 81c): o título vem como "Título: …".
@@ -342,6 +346,7 @@ function readLesson(tag, blocks, r) {
       if (translation) {
         section = 'traducao';
         lesson.traducao = { idioma: languageByName(translation[1], r) };
+        translationTitleBefore = true;
         continue;
       }
       // Título de seção dentro de um texto.
@@ -409,7 +414,16 @@ function readLesson(tag, blocks, r) {
       continue;
     }
     readingExtras = false;
-    if (!text || text === r.caption || r.translationDescriptions.includes(text)) continue;
+    // A legenda "REVISAR: itens destacados…" fica fora do material, antes da tradução, e a
+    // descrição logo depois do título da tradução: o parágrafo igual escrito pela pessoa, no
+    // texto ou na tradução, continua sendo dela.
+    if (
+      !text ||
+      (header && text === r.caption) ||
+      (describesTranslation && r.translationDescriptions.includes(text))
+    ) {
+      continue;
+    }
     const source = header ? readSource(block.lines, r) : null;
     if (source) {
       lesson.fonte = source;

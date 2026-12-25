@@ -204,6 +204,16 @@ describe('lições', () => {
     expect(lesson(original, 3).lost).toBeUndefined();
   });
 
+  test('tradução sem a descrição abaixo do título: os parágrafos continuam todos', async () => {
+    const extracted = await extractChanged((pages) => {
+      withoutItems(
+        pageWith(pages, 'A viagem foi longa, mas boa.'),
+        'Os parágrafos e títulos estão na mesma ordem do texto original.'
+      );
+    });
+    expect(lesson(extracted, 3).traducao).toEqual(lesson(original, 3).traducao);
+  });
+
   test('tradução de frases volta item a item', async () => {
     const extracted = await extractChanged((pages) => {
       const index = pages.indexOf(pageWith(pages, 'Título: Cumprimentos'));

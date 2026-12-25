@@ -1302,6 +1302,11 @@ export default {
     "Nota {n}: non è stato possibile leggere la data dell'ultima modifica e il numero di modifiche.",
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     'Nota {n}: il link a "{destino}" è diventato testo (la destinazione non è stata recuperata).',
+  'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.':
+    'Nota {n}: rifatta, supera i 10.000 caratteri; il testo continua intero in {partes} nota/e "(continua)" subito dopo.',
+  'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'Nota {n}: rifatta, supera i 10.000 caratteri e il Quaderno ha già {max} note: la fine del testo non è entrata.',
+  continuação: 'continua',
   'Notas desligadas · {n} guardadas': 'Note disattivate · {n} salvate',
   'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
     'Ancora nessuna nota. Le note conservano ciò che vuoi ricordare, con link ai contenuti.',
