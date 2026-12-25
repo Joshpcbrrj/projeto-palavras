@@ -75,8 +75,10 @@ function initialTag(p) {
 
 // --- Posição no XHTML (reabertura da Estabilização 14c) ---------------------------------
 // Os rótulos do app só valem no lugar em que o gerador os escreve. O lugar é lido pela árvore
-// do XHTML, sem as classes (que o Calibre renomeia): quem abre o seu bloco, quem está dentro
-// do `div` do material e quem abre uma seção interna (favoritos e tradução).
+// do XHTML, sem as classes (que o Calibre renomeia) e sem contar a profundidade (que outro
+// programa muda ao trocar as seções por `div`): quem abre o seu bloco, quem está no `div` do
+// material (o primeiro depois da tabela do cabeçalho) e a ordem do gerador (cabeçalho,
+// material, favoritos, fonte e tradução).
 
 /** O nó mostra algo: texto ou imagem. Âncoras vazias e espaços não contam. */
 const hasContent = (node) =>
@@ -88,19 +90,36 @@ const hasContent = (node) =>
         nameOf(node) === 'img' ||
         node.getElementsByTagName('img').length > 0);
 
-/** Nada que apareça vem antes do nó no seu bloco. */
+const PAGE_NUMBER = /^\d{1,4}$/;
+const PAGE_BREAK = /(^|\s)(doc-)?pagebreak(\s|$)/;
+
+/**
+ * Número de página que outro programa pôs no texto: o marcador do EPUB 3
+ * (`epub:type="pagebreak"`, `role="doc-pagebreak"`) ou um número sozinho. O gerador não
+ * escreve nenhum dos dois, e a pessoa não escreve a tabela que um conteúdo precisa logo
+ * depois da etiqueta: pular o número não deixa o texto dela abrir um conteúdo. Um título
+ * nunca é número de página (uma nota chamada "2024" continua com o título).
+ */
+function isPageMark(node) {
+  if (node.nodeType === 3) return PAGE_NUMBER.test(normalize(node.nodeValue));
+  if (node.nodeType !== 1 || TITLES.has(nameOf(node))) return false;
+  const type = `${node.getAttribute('epub:type') || ''} ${node.getAttribute('role') || ''}`;
+  return PAGE_BREAK.test(type) || PAGE_NUMBER.test(textOf(node));
+}
+
+/** Nada que apareça vem antes do nó no seu bloco (os números de página não contam). */
 function opensBlock(node) {
   for (let before = node.previousSibling; before; before = before.previousSibling) {
-    if (hasContent(before)) return false;
+    if (hasContent(before) && !isPageMark(before)) return false;
   }
   return true;
 }
 
-/** Os próximos elementos com conteúdo depois do nó, no mesmo bloco. */
+/** Os próximos elementos com conteúdo depois do nó, no mesmo bloco, sem os números de página. */
 function nextElements(node, count) {
   const found = [];
   for (let next = node.nextSibling; next && found.length < count; next = next.nextSibling) {
-    if (next.nodeType === 1 && hasContent(next)) found.push(next);
+    if (next.nodeType === 1 && hasContent(next) && !isPageMark(next)) found.push(next);
   }
   return found;
 }
@@ -134,21 +153,30 @@ function opensLesson(block) {
 }
 
 /**
- * Onde o bloco está dentro do conteúdo: `material`, dentro de um `div` abaixo da seção mais
- * externa (o texto da pessoa); `nivel`, quantas seções o envolvem (1 no cabeçalho, 2 nos
- * favoritos e na tradução). Sem seções, como num arquivo que outro programa achatou, nada é
- * material e tudo está no nível 1, como antes.
+ * O `div` do material (o texto da pessoa): o primeiro `div` depois da tabela do cabeçalho, no
+ * mesmo bloco, como o gerador escreve desde a primeira versão. Vale com as seções trocadas por
+ * `div`, sem a seção do capítulo ou com tudo dentro de outro `div`. Sem ele, nada é material,
+ * como antes.
  */
-function placeOf(node) {
+function materialAfter(table) {
+  for (let next = outerOf(table).nextSibling; next; next = next.nextSibling) {
+    if (next.nodeType === 1 && nameOf(next) === 'div' && hasContent(next)) return next;
+  }
+  return null;
+}
+
+/**
+ * Na continuação de um conteúdo que outro programa dividiu em outro arquivo, sem a tabela do
+ * cabeçalho: material é o que está num `div` abaixo da seção mais externa (o programa copia
+ * os elementos de cima ao dividir).
+ */
+function insideMaterialDiv(node) {
   const chain = [];
   for (let up = node.parentNode; up?.nodeType === 1 && nameOf(up) !== 'body'; up = up.parentNode) {
     chain.push(nameOf(up));
   }
   const outermost = chain.lastIndexOf('section');
-  return {
-    material: outermost > 0 && chain.slice(0, outermost).includes('div'),
-    nivel: Math.max(1, chain.filter((name) => name === 'section').length),
-  };
+  return outermost > 0 && chain.slice(0, outermost).includes('div');
 }
 
 /** Texto do item de lista sem as listas dentro dele (as notas dentro da entrada "Notas"). */
@@ -276,6 +304,18 @@ function readLesson(tag, blocks, r) {
   let currentPair = null;
   let reviewPending = false;
   let readingExtras = false;
+  // A tabela do cabeçalho e o `div` do material depois dela (`materialAfter`).
+  let headerTable = null;
+  let material = null;
+  // O cabeçalho vem antes do material; no arquivo da tabela, material é o que está no `div`
+  // dela; noutro arquivo (o conteúdo dividido), o `div` abaixo da seção.
+  const inMaterial = (node) => {
+    if (!node || section === 'cabecalho') return false;
+    if (headerTable && node.ownerDocument === headerTable.ownerDocument) {
+      return Boolean(material?.contains(node));
+    }
+    return insideMaterialDiv(node);
+  };
   for (const block of blocks) {
     if (block.tipo === 'titulo') {
       if (section === 'cabecalho' && !lesson.titulo) {
@@ -285,10 +325,11 @@ function readLesson(tag, blocks, r) {
         continue;
       }
       const text = normalize(block.texto);
-      // "Favoritos" e "Tradução (…)" só abrem a seção no título que abre uma seção interna,
-      // fora do material: um subtítulo igual escrito pela pessoa fica no texto.
-      const place = placeOf(block.node);
-      const opensSection = !place.material && place.nivel === 2 && opensBlock(block.node);
+      // "Favoritos" e "Tradução (…)" só abrem a seção no título que abre o seu bloco, fora do
+      // material e antes da tradução (a última parte do conteúdo): um subtítulo igual escrito
+      // pela pessoa, no texto ou na tradução, fica onde está.
+      const opensSection =
+        !inMaterial(block.node) && section !== 'traducao' && opensBlock(block.node);
       if (opensSection && text === r.favoritos) {
         section = 'favoritos';
         continue;
@@ -309,6 +350,8 @@ function readLesson(tag, blocks, r) {
       continue;
     }
     if (block.tipo === 'tabela' && section === 'cabecalho') {
+      headerTable = block.node;
+      material = materialAfter(block.node);
       const [labels = [], values = []] = block.lines;
       labels.forEach((label, i) => {
         const name = normalize(label).toUpperCase();
@@ -339,11 +382,10 @@ function readLesson(tag, blocks, r) {
     }
     if (block.tipo !== 'p') continue;
     const text = normalize(block.texto);
-    // Os campos do conteúdo (tipo, idioma, campos, etiquetas e fonte) ficam no nível do
-    // cabeçalho, fora do material: "Etiquetas: …" ou "Fonte: …" escritos pela pessoa ficam no
-    // texto.
-    const place = placeOf(block.node);
-    const header = !place.material && place.nivel === 1;
+    // Os campos do conteúdo (tipo, idioma, campos, etiquetas e fonte) ficam fora do material e
+    // antes da tradução: "Etiquetas: …" ou "Fonte: …" escritos pela pessoa, no texto ou na
+    // tradução, ficam onde estão.
+    const header = !inMaterial(block.node) && section !== 'traducao';
     // Etiqueta nova: a linha "Tipo: …", logo depois do título, dá o tipo e o modo do corpo.
     const type = header && lesson.novo && section === 'cabecalho' ? readContentType(text, r) : null;
     if (type) {
