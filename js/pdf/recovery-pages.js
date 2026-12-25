@@ -14,6 +14,7 @@ export const SIZE = {
   texto: 11.5,
   textTitle: 13,
   revisar: 8,
+  caption: 8.5,
   aligned: 10.5,
   pairLabel: 8,
   fonte: 8.5,

@@ -1224,6 +1224,11 @@ export default {
     '笔记 {n}:无法读取最后编辑日期和编辑次数。',
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     '笔记 {n}:指向“{destino}”的链接变成了文本(目标未恢复)。',
+  'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.':
+    '笔记 {n}:重建后超过 10,000 个字符;全文在紧随其后的 {partes} 条“(续)”笔记中继续。',
+  'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    '笔记 {n}:重建后超过 10,000 个字符,且笔记本已有 {max} 条笔记:文本末尾放不下。',
+  continuação: '续',
   'Notas desligadas · {n} guardadas': '笔记已关闭 · 已保存 {n} 条',
   'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
     '还没有笔记。笔记可以保存你想记住的内容,并链接到各项内容。',

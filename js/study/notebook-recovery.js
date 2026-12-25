@@ -46,6 +46,7 @@ import {
 } from './notebook.js';
 import { translate as t } from '../services/i18n.js';
 import { normalize, CONTENT_LABEL } from './recovery-labels.js';
+import { splitNoteBlocks } from './recovery-note-split.js';
 
 /** Idiomas da interface em que o PDF desenha os rótulos como imagem: sem recuperação pelo PDF. */
 export const UI_LANGUAGES_WITHOUT_PDF_RECOVERY = Object.freeze(['ja-JP', 'zh-CN', 'ru-RU']);
@@ -92,6 +93,9 @@ export const ALWAYS_LOST = Object.freeze([
   'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).',
 ]);
 
+/** Complemento do título das notas que continuam uma nota refeita longa demais. */
+export const NOTE_CONTINUATION = 'continuação';
+
 /** Perdas que dependem do arquivo, com os valores entre chaves. */
 export const LOSSES = Object.freeze({
   epubCover: 'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.',
@@ -121,6 +125,10 @@ export const LOSSES = Object.freeze({
   noteUnread: 'Nota {n}: não pôde ser lida.',
   noteEdits: 'Nota {n}: a data da última edição e o número de edições não puderam ser lidos.',
   noteLink: 'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).',
+  noteSplit:
+    'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.',
+  noteCut:
+    'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.',
   notebookType: 'O tipo do Caderno não pôde ser lido (fica Idiomas).',
   lessonFieldsImage:
     'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.',
@@ -265,7 +273,8 @@ function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage
   // Só cita as notas quando alguma volta: o id delas não aparece na página.
   if (kept.length) losses.push(em(LOSSES.noteIds));
   const noteIds = new Map(kept.map(({ note, id }) => [note.number, id]));
-  return kept.map(({ note, title, id }) => {
+  let free = MAX_NOTES - kept.length;
+  return kept.flatMap(({ note, title, id }) => {
     const blocks = mapSpans(note.blocos, (span) => {
       if (!span.link) return span;
       const { link, ...text } = span;
@@ -283,15 +292,39 @@ function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage
     const editsRead = Boolean(note.dataEdicao) && Number.isInteger(note.edicoes);
     if (!editsRead) losses.push(em(LOSSES.noteEdits, { n: note.number }));
     const edited = note.dataEdicao && note.dataEdicao >= created ? note.dataEdicao : created;
-    return {
-      id,
-      titulo: title,
-      markdown: toMarkdown(blocks).slice(0, MAX_NOTE_SIZE),
+    const dates = {
       dataCriacao: created,
       dataEdicao: edited <= todayDate ? edited : todayDate,
       edicoes: Number.isInteger(note.edicoes) ? note.edicoes : 0,
     };
+    // Refeita, a nota pode passar do limite (escapes e títulos dos links): o resto do texto
+    // vai para notas "(continuação)" logo depois, sem cortar nada (escolha do dono). As
+    // continuações só ocupam os lugares livres do limite de notas; as que não cabem saem, e
+    // a perda é citada (as notas lidas sempre ficam, porque os links apontam para elas).
+    const [first, ...rest] = splitNoteBlocks(blocks, MAX_NOTE_SIZE);
+    const fit = rest.slice(0, free);
+    free -= fit.length;
+    if (fit.length) losses.push(em(LOSSES.noteSplit, { n: note.number, partes: fit.length }));
+    if (fit.length < rest.length) {
+      losses.push(em(LOSSES.noteCut, { n: note.number, max: MAX_NOTES }));
+    }
+    const continued = continuationTitle(title, uiLanguage);
+    return [
+      { id, titulo: title, markdown: toMarkdown(first), ...dates },
+      ...fit.map((part) => ({
+        id: generateId(),
+        titulo: continued,
+        markdown: toMarkdown(part),
+        ...dates,
+      })),
+    ];
   });
+}
+
+/** Título da continuação de uma nota ("Diário (continuação)"), no limite de 200 caracteres. */
+function continuationTitle(title, language) {
+  const suffix = ` (${t(NOTE_CONTINUATION, language)})`;
+  return `${title.slice(0, 200 - suffix.length).trimEnd()}${suffix}`;
 }
 
 /** Etapa (índice em `REVIEW_STEPS`) a partir de "N/6"; sem leitura válida, null. */

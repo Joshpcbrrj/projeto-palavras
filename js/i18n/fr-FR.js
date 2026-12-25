@@ -1311,6 +1311,11 @@ export default {
     "Note {n} : la date de la dernière modification et le nombre de modifications n'ont pas pu être lus.",
   'Nota {n}: o link para "{destino}" virou texto (o destino não foi recuperado).':
     "Note {n} : le lien vers « {destino} » est devenu du texte (la cible n'a pas été récupérée).",
+  'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.':
+    'Note {n} : une fois refaite, elle dépasse 10 000 caractères ; le texte continue en entier dans {partes} note(s) « (suite) » juste après.',
+  'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    "Note {n} : une fois refaite, elle dépasse 10 000 caractères, et le Cahier a déjà {max} notes : la fin du texte n'a pas tenu.",
+  continuação: 'suite',
   'Notas desligadas · {n} guardadas': 'Notes désactivées · {n} enregistrées',
   'Nenhuma nota ainda. As notas guardam o que você quiser lembrar, com links para os conteúdos.':
     'Aucune note pour le moment. Les notes gardent ce que vous voulez retenir, avec des liens vers les contenus.',
