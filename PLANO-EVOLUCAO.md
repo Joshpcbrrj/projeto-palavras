@@ -412,3 +412,7 @@ O [diagnóstico](CONTRIBUTING.md#diagnóstico-do-ambiente) distingue avisos loca
 ### OT-02 — Vitest (28/12/2026)
 
 As [medições e os comandos de reprodução](prompts/planejamento/saidas/ot-02-vitest.md) mostram a menor mediana com o padrão nos dois Nodes. As 24 execuções passaram. A recusa acima de 20 MB chegou a 3,92 s. Mantidos os workers automáticos, os dois pools e os limites.
+
+### OT-04 — Verificações locais (28/12/2026)
+
+O [guia de verificações locais](CONTRIBUTING.md#verificações-locais) separa edição, preparo de PR e medição. O check existente já cobre a validação completa em um Node. Mantidos os controles do Husky e da CI e o paralelismo de OT-02 e OT-03.

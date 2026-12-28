@@ -140,6 +140,23 @@ O `npm run docs:impact` (`scripts/docs-impact.js`), rodado depois de `git fetch 
   - Nos Prompts 32 e 33, use `--base origin/release/4.0.0`.
 - **Formato do PDF e do EPUB:** mudanças incompatíveis no pacote exigem nova versão do marcador, sem leitura da versão anterior nem migração. Na 4.0.0, nada da versão 3 abre, nem o Caderno v1 (Decisão 97, que revê a 51). Veja [docs/FORMATO-PDF.md](docs/FORMATO-PDF.md).
 
+## Verificações locais
+
+Atualize a referência com `git fetch origin main`. Os dois atalhos de verificação usam o ancestral comum com `origin/main` e incluem mudanças locais e arquivos novos fora do ignore. Se a consulta falhar, eles param. Uma referência local desatualizada pode omitir mudanças recentes da base.
+
+| Situação             | Comando               | Alcance                                                                                                                                                                                                             |
+| -------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Durante a edição     | `npm run check:quick` | Vitest relacionado ao JavaScript alterado e conferência dos documentos quando há Markdown. Exclusão de JS ou mudança no manifesto npm, lockfile, configuração ou setup do Vitest dispara todos os testes unitários. |
+| Antes de commit e PR | `npm run check`       | Validação completa no Node ativo.                                                                                                                                                                                   |
+| Preparar PR no WSL   | `npm run check:pr`    | Executa o check no Node 22 e depois no 24, seguido de `docs:impact`. Instale os dois pelo NVM. Para a versão inativa usa a instalação mais recente daquele major.                                                   |
+| Medir                | `npm run benchmark`   | Vitest sem cobertura. Acrescente `-- --e2e` para incluir cada navegador nas duas larguras em sequência.                                                                                                             |
+
+A seleção rápida depende dos imports que o Vitest consegue rastrear. CSS, recursos e imports dinâmicos podem ficar fora. Os lembretes por caminho ajudam a escolher as verificações adicionais de tela, formato e versão. Execute as aplicáveis separadamente e confira o modelo do PR. O hook continua verificando apenas o que foi preparado para commit.
+
+Para comparar tempos, repita `npm run benchmark -- --history` ou `npm run benchmark -- --e2e --history` com carga, configuração e recursos equivalentes. Cada etapa mostra o tempo de parede em ms. O benchmark lista os cinco casos mais demorados de cada suíte. O delta é o tempo atual menos o anterior. A primeira execução ou mudança de ambiente, versões das ferramentas, suítes ou conjunto de nomes dos casos inicia outra referência. Confira também a revisão e a carga ao interpretar diferenças.
+
+Só com `--history` a última medição completa fica no caminho de `git rev-parse --git-path ot04-times.json`. Pode apagar esse arquivo. Ele guarda tempos, versões, características do ambiente, contagens e resumos SHA-256 dos nomes, sem caminhos pessoais ou relatórios brutos. Os relatórios JSON temporários são removidos ao sair. Falhas interrompem a sequência e preservam a referência. Não há envio de dados nem limite de desempenho na CI.
+
 ## Testes
 
 ```bash
