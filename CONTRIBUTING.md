@@ -107,7 +107,7 @@ Em cada pull request, a CI confere:
 - **CodeQL:** análise de segurança do JavaScript e dos workflows (também no push para a `main` e toda semana).
 - **Revisão de dependências:** falha se o PR trouxer uma dependência com vulnerabilidade alta ou crítica.
 - **Lint dos workflows** (actionlint), para os arquivos de `.github/workflows/`.
-- **Ponta a ponta** no Chromium, no Firefox e no WebKit, em largura de computador e de celular (`npm run test:e2e`), um job por navegador.
+- **Ponta a ponta** no Chromium, no Firefox e no WebKit, em largura de computador e de celular (`npm run test:e2e`), um job por navegador. O WebKit, mais lento, usa dois jobs paralelos ("WebKit em partes"), e o check obrigatório "Ponta a ponta (webkit)" só passa se os dois passarem. Os jobs rodam na imagem oficial do Playwright, na versão do `package-lock.json`.
 - **EPUBCheck** nos EPUBs de exemplo (`npm run epubcheck`): erro ou aviso reprova.
 
 ## Conferência dos documentos
@@ -221,7 +221,7 @@ npx playwright test --ui                         # modo interativo
 
 O WebKit da CI é bem mais lento que o computador de quem desenvolve, e um teste que passa em casa pode falhar lá. Uma falha que se repete na nova tentativa (`retry #1`) **não é instabilidade**: quase sempre é uma corrida real no app (um temporizador ou uma geração assíncrona que termina depois do que o teste supõe), e o lento só a revela.
 
-1. Baixe o relatório do job (`gh run download <run> -n relatorio-ponta-a-ponta-webkit`) e olhe a captura `test-failed-1.png` e o `error-context.md`: a tela mostra o estado em que o app estava.
+1. Baixe o relatório do job (`gh run download <run> -n relatorio-ponta-a-ponta-webkit`, ou `-webkit-celular` para a parte do celular) e olhe a captura `test-failed-1.png` e o `error-context.md`: a tela mostra o estado em que o app estava.
 2. Procure o que mudou de estado sozinho. Exemplo (3.39.0): o "Desfazer" do Gerenciar voltava ao Caderno da prévia, mas agendava outra prévia; ela terminava depois de a pessoa marcar um item e apagava a seleção. A correção foi no app (`schedulePreview` não gera prévia quando a atual já vale), com teste unitário.
 3. Reproduza com um teste unitário que deixa a geração lenta (uma promessa que só resolve quando o teste quer), corrija no app e só depois ajuste o teste de ponta a ponta.
 4. No teste de ponta a ponta, espere pelo estado visível que comprova cada passo (a lista de alterações, o texto do status), nunca por tempo (`waitForTimeout`). Não aumente o tempo limite nem o número de tentativas para esconder a falha.

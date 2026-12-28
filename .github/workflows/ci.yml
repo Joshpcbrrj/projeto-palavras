@@ -92,17 +92,45 @@ jobs:
           use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
           fail_ci_if_error: false
 
+  versao-playwright:
+    # A imagem dos testes acompanha a versão do package.json: o Dependabot atualiza as duas juntas.
+    name: Versão do Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      versao: ${{ steps.ler.outputs.versao }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Ler a versão travada
+        id: ler
+        run: echo "versao=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
   ponta-a-ponta:
     # Prompt 18: o app num navegador real, em largura de computador e de celular.
+    # Estes nomes são exigidos pelo ruleset "Proteger a main": não mudar sem avisar o dono do projeto.
     name: Ponta a ponta (${{ matrix.navegador }})
+    needs: versao-playwright
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # A imagem oficial já traz os navegadores e as bibliotecas do sistema. Instalar pelo apt em
+    # cada job (140 MB no WebKit) às vezes caía para 100 kB/s e esgotava os 20 minutos.
+    container: &imagem-playwright
+      image: mcr.microsoft.com/playwright:v${{ needs.versao-playwright.outputs.versao }}-resolute
+      # 1001 é o usuário do runner, dono da pasta de trabalho e do HOME (o Firefox exige).
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
-        navegador: [chromium, firefox, webkit]
+        include:
+          - navegador: chromium
+            projetos: --project=chromium --project=chromium-celular
+          - navegador: firefox
+            projetos: --project=firefox --project=firefox-celular
 
-    steps:
+    steps: &passos-ponta-a-ponta
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -115,32 +143,8 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Versão do Playwright
-        id: playwright
-        run: echo "versao=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Cache do navegador
-        id: cache-navegador
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}-${{ matrix.navegador }}
-
-      # Uma segunda tentativa: às vezes o espelho do Ubuntu do runner não responde ao apt.
-      - name: Instalar o navegador
-        if: steps.cache-navegador.outputs.cache-hit != 'true'
-        run: |
-          npx playwright install --with-deps ${{ matrix.navegador }} ||
-            { sleep 20; npx playwright install --with-deps ${{ matrix.navegador }}; }
-
-      - name: Instalar as dependências do sistema do navegador
-        if: steps.cache-navegador.outputs.cache-hit == 'true'
-        run: |
-          npx playwright install-deps ${{ matrix.navegador }} ||
-            { sleep 20; npx playwright install-deps ${{ matrix.navegador }}; }
-
       - name: Testes de ponta a ponta
-        run: npx playwright test --project=${{ matrix.navegador }} --project=${{ matrix.navegador }}-celular
+        run: npx playwright test ${{ matrix.projetos }}
 
       - name: Publicar relatório do Playwright (traces e capturas)
         if: failure()
@@ -151,6 +155,41 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  ponta-a-ponta-webkit:
+    # O WebKit é o mais lento: computador e celular rodam em paralelo, com os mesmos testes.
+    name: WebKit em partes (${{ matrix.navegador }})
+    needs: versao-playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: *imagem-playwright
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - navegador: webkit
+            projetos: --project=webkit
+          - navegador: webkit-celular
+            projetos: --project=webkit-celular
+
+    steps: *passos-ponta-a-ponta
+
+  ponta-a-ponta-webkit-resultado:
+    # O check exigido pelo ruleset: só passa se as duas partes passarem. O always() é necessário,
+    # porque o GitHub conta um job pulado como aprovado.
+    name: Ponta a ponta (webkit)
+    needs: ponta-a-ponta-webkit
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Conferir as duas partes
+        env:
+          RESULTADO: ${{ needs.ponta-a-ponta-webkit.result }}
+        run: |
+          echo "WebKit no computador e no celular: $RESULTADO"
+          test "$RESULTADO" = success
 
   bibliotecas-cdn:
     # Os testes de ponta a ponta usam a cópia de node_modules: aqui se confere a CDN de verdade.
