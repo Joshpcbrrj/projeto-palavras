@@ -408,3 +408,7 @@ A [auditoria](prompts/planejamento/saidas/ot-00-auditoria.md) registrou a base d
 ### OT-01 — Diagnóstico do ambiente (28/12/2026)
 
 O [diagnóstico](CONTRIBUTING.md#diagnóstico-do-ambiente) distingue avisos locais de falhas e reserva a consulta ao GitHub para o modo explícito. O shell não interativo pode perder a variável de navegadores. O Playwright usado por `@playwright/test` pode ter uma revisão diferente da dependência instalada na raiz. Ao medir em OT-02, registrar Node e npm ativos mesmo com o padrão local da Decisão 105.
+
+### OT-02 — Vitest (28/12/2026)
+
+As [medições e os comandos de reprodução](prompts/planejamento/saidas/ot-02-vitest.md) mostram a menor mediana com o padrão nos dois Nodes. As 24 execuções passaram. A recusa acima de 20 MB chegou a 3,92 s. Mantidos os workers automáticos, os dois pools e os limites.
