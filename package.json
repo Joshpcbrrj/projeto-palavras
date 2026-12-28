@@ -29,6 +29,7 @@
   "scripts": {
     "dev": "vite",
     "doctor": "node scripts/doctor.js",
+    "status:dev": "node scripts/status-dev.js",
     "start": "vite --open",
     "test": "vitest run",
     "test:watch": "vitest",

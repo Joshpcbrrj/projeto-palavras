@@ -52,6 +52,22 @@ O diagnóstico compara as dependências diretas instaladas com o lockfile, confe
 
 O código de saída é `0` quando há apenas itens aprovados, avisos ou itens não aplicáveis (`n/a`), `1` para falhas de requisitos e `2` para argumentos inválidos ou erro interno. Avisos sobre Java, EPUBCheck ou navegadores precisam ser resolvidos antes das validações correspondentes. O diagnóstico verifica a presença do JAR e dos executáveis, sem iniciar os navegadores ou validar livros. Mantenha o `npm run check` e as suítes exigidas para cada mudança.
 
+### Retomada entre sessões
+
+`npm run status:dev` resume onde o trabalho parou, para uma pessoa ou outro agente continuar sem a conversa anterior. Acrescente `--json` com `npm run --silent status:dev -- --json`. O comando só lê: consulta o Git local e o GitHub pelo `gh`, sem fetch, sem gravar arquivos e sem executar a próxima etapa.
+
+| Estado         | Significado                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `confirmado`   | Lido agora na fonte, na revisão mostrada depois de `@`. Checks reprovados também são dados confirmados. |
+| `antigo`       | De outra revisão, como os checks de um PR que não correspondem ao HEAD local ou uma main desatualizada. |
+| `desconhecido` | Sem fonte ou sem confirmação no GitHub. Não conta como aprovação.                                       |
+
+A validação vem só da CI, ligada ao commit que ela testou. O resultado do `npm run check` local aparece sempre como desconhecido, porque o projeto não o registra. Diretório limpo não indica testes aprovados.
+
+A próxima etapa é a primeira aberta na [fila](prompts/README.md#ordem) da `origin/main` e fica bloqueada quando há alterações sem commit, PR aberto, main desatualizada, falha ou dado necessário desconhecido. Mesmo sem bloqueios, confira no [contrato](prompts/CONTRATO.md) as partes, o ciclo 05 e as pré-condições, que o comando não interpreta. O código de saída é `0` quando o resumo foi gerado, inclusive com bloqueios, e `2` para argumento inválido ou Git indisponível.
+
+O resumo mostra nome da branch e assunto do último commit, mas omite nomes de arquivos alterados, caminhos pessoais, e-mails, credenciais e erros brutos.
+
 ### Testes locais no WSL2
 
 No Windows, o ambiente padrão para testes locais é o WSL2 com Ubuntu. Abra o projeto no terminal do Ubuntu ou no VS Code conectado ao WSL. Os comandos e critérios de validação da CI continuam os mesmos.

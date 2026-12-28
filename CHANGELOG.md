@@ -7,6 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Ferramentas
 
+- Adicionado [`npm run status:dev`](CONTRIBUTING.md#retomada-entre-sessões), resumo de leitura para retomar o trabalho em outra sessão, com a revisão de cada evidência, os bloqueios e a próxima etapa.
 - Adicionados [comandos locais](CONTRIBUTING.md#verificações-locais) para selecionar testes, validar nos dois Nodes e comparar tempos de execução.
 - Registradas as [medições do Playwright](prompts/planejamento/saidas/ot-03-playwright.md) com 3, 4 e 5 workers. Mantido o padrão automático.
 - Registradas as [medições do Vitest em Node 22 e 24](prompts/planejamento/saidas/ot-02-vitest.md), com comandos de reprodução e diagnóstico da reabertura do Caderno acima de 20 MB. Mantido o paralelismo automático.
