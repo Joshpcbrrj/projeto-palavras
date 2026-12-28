@@ -90,6 +90,23 @@ npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5
 
 Rode `npm run epubcheck` quando a mudança envolver o Caderno, PDF ou EPUB. O WebKit do Playwright no WSL2 é a versão Linux do mecanismo, não o Safari de macOS ou iOS; a validação em aparelhos e leitores reais continua seguindo o Prompt 30.
 
+### Credencial do GitHub no WSL2
+
+Opcional. Sem um serviço de segredos, o `gh` guarda o token em texto simples em `~/.config/gh/hosts.yml`, e o Git usa o mesmo token quando o `gh` é o gerenciador de credenciais dele. O `gnome-keyring` guarda o token cifrado:
+
+```bash
+sudo apt install gnome-keyring
+gh auth login        # com o cofre disponível, o token vai para ele
+gh auth status       # a conta deve aparecer com "(keyring)"
+```
+
+- **Depois de reiniciar o WSL**, o cofre volta fechado. O primeiro uso do `gh` abre uma janela que pede a senha do cofre. O `gh` pode desistir antes de a senha ser digitada e dizer que o token é inválido: abra o cofre e repita o comando, sem refazer o login.
+- **Sem interface gráfica**, o cofre precisa ser aberto pelo terminal, com `gnome-keyring-daemon --unlock`, antes de outro serviço de segredos estar em execução. O comando retorna `0` até com a senha errada: confira com `gh auth status`.
+- **Para voltar ao arquivo**, use `gh auth login --insecure-storage`.
+- **Limite:** o cofre protege o arquivo em disco e os backups. Um programa em execução com o seu usuário ainda pode pedir o token enquanto o cofre estiver aberto.
+
+Nunca cole um token em issue, PR, log ou conversa com um agente.
+
 ## Fluxo de trabalho
 
 1. Crie uma branch a partir da `main`, com o prefixo do tipo da mudança (`feat/`, `fix/`, `docs/`...): `git switch -c fix/minha-melhoria`. Nunca faça commit direto na `main`.
@@ -106,7 +123,7 @@ Em cada pull request, a CI confere:
 - **Cobertura das linhas novas** (Codecov): um comentário no PR mostra a cobertura do código novo. A meta é 100% das linhas novas ou alteradas, e o total não pode cair mais que 0,5 ponto (`codecov.yml`).
 - **CodeQL:** análise de segurança do JavaScript e dos workflows (também no push para a `main` e toda semana).
 - **Revisão de dependências:** falha se o PR trouxer uma dependência com vulnerabilidade alta ou crítica.
-- **Lint dos workflows** (actionlint), para os arquivos de `.github/workflows/`.
+- **Lint dos workflows** (actionlint), para os arquivos de `.github/workflows/`. A versão e o SHA-256 ficam no `ci.yml` e mudam juntos.
 - **Ponta a ponta** no Chromium, no Firefox e no WebKit, em largura de computador e de celular (`npm run test:e2e`), um job por navegador. O WebKit, mais lento, usa dois jobs paralelos ("WebKit em partes"), e o check obrigatório "Ponta a ponta (webkit)" só passa se os dois passarem. Os jobs rodam na imagem oficial do Playwright, na versão do `package-lock.json`.
 - **EPUBCheck** nos EPUBs de exemplo (`npm run epubcheck`): erro ou aviso reprova.
 

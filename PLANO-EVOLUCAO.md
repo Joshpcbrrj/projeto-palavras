@@ -420,3 +420,7 @@ O [guia de verificações locais](CONTRIBUTING.md#verificações-locais) separa 
 ### OT-05 — Continuidade entre sessões (28/12/2026)
 
 O [resumo de retomada](CONTRIBUTING.md#retomada-entre-sessões) fica separado do doctor, que trata do ambiente e omite a branch no JSON. O dono escolheu usar só a CI como evidência de validação: o resultado do check local continua desconhecido, sem registro novo. A fila, as decisões e o contrato seguem como fontes, sem cópia.
+
+### OT-06 — Credenciais e CI (28/12/2026)
+
+O [relatório](prompts/planejamento/saidas/ot-06-credenciais-e-ci.md) separa as duas frentes. O dono escolheu guardar a credencial num cofre do próprio WSL, ciente da senha pedida a cada reinício. Na CI, o tempo total é o do job de ponta a ponta mais lento, e o cache do npm não ajudava nos contêineres. Mantidos os checks obrigatórios, as permissões, a matriz e o cancelamento. O aviso de Node 20 é do workflow do Pages, gerenciado pelo GitHub.
