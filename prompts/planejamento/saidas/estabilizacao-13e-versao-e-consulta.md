@@ -1,6 +1,6 @@
 # Estabilização 13e — Automação de versão e consulta local
 
-Parte 13e da [Estabilização 13](../../estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md), "Ferramentas e limites". Testa a automação de versão e avalia a consulta local. Fecha a lacuna I-30 do [inventário](estabilizacao-12a-inventario.md): a conferência da versão não olhava o `package-lock.json` nem o CHANGELOG. Também cumpre P-05 e P-06. Os comandos e as regras estão no [CONTRIBUTING, "Nova versão"](../../../CONTRIBUTING.md#convenções-do-código).
+Parte 13e da [Estabilização 13](https://github.com/Joshpcbrrj/projeto-palavras/blob/a81107186308226aa0e520815dce1e9ac0a28ea3/prompts/estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md), "Ferramentas e limites". Testa a automação de versão e avalia a consulta local. Fecha a lacuna I-30 do [inventário](estabilizacao-12a-inventario.md): a conferência da versão não olhava o `package-lock.json` nem o CHANGELOG. Também cumpre P-05 e P-06. Os comandos e as regras estão no [CONTRIBUTING, "Nova versão"](../../../CONTRIBUTING.md#convenções-do-código).
 
 ## Referência
 

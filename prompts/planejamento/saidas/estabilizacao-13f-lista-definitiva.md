@@ -1,6 +1,6 @@
 # Estabilização 13f — Lista definitiva e retirada aprovada
 
-Parte 13f da [Estabilização 13](../../estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("13f"). Valida o [índice histórico da 12d](estabilizacao-12d-indice-historico.md) contra a `main` atual, apresenta a lista definitiva, item a item, e registra a aprovação do dono do projeto. Só saíram da pasta os arquivos aprovados. Cada original continua recuperável pelo link fixado por SHA.
+Parte 13f da [Estabilização 13](https://github.com/Joshpcbrrj/projeto-palavras/blob/a81107186308226aa0e520815dce1e9ac0a28ea3/prompts/estabilizacao/feitos/13-consistencia.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("13f"). Valida o [índice histórico da 12d](estabilizacao-12d-indice-historico.md) contra a `main` atual, apresenta a lista definitiva, item a item, e registra a aprovação do dono do projeto. Só saíram da pasta os arquivos aprovados. Cada original continua recuperável pelo link fixado por SHA.
 
 ## Referência
 
@@ -76,7 +76,7 @@ Os links relativos da seção 1 foram trocados por estes mesmos links fixados po
 
 ## Pendências
 
-| Pendência                                                  | Marco              |
-| ---------------------------------------------------------- | ------------------ |
-| Reavaliar a E20                                            | Depois do Prompt 3 |
-| Reavaliar os concluídos da rodada e os de referência ativa | Estabilização 14   |
+| Pendência                                                  | Marco                                                             |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| Reavaliar a E20                                            | [Feito no ciclo do Prompt 3](ciclo-03-retirada-dos-concluidos.md) |
+| Reavaliar os concluídos da rodada e os de referência ativa | [Feito no ciclo do Prompt 3](ciclo-03-retirada-dos-concluidos.md) |

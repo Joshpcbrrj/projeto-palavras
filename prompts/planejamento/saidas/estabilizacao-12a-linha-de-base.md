@@ -1,6 +1,6 @@
 # Estabilização 12a — Linha de base das leituras
 
-Parte 12a da [Estabilização 12](../../estabilizacao/feitos/12-funcionalidades.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Fixa o commit de referência, os cenários do protocolo comparativo e as medidas antes da redução das instruções (13b). O inventário das obrigações está em [estabilizacao-12a-inventario.md](estabilizacao-12a-inventario.md).
+Parte 12a da [Estabilização 12](https://github.com/Joshpcbrrj/projeto-palavras/blob/dee30c12bfe51c2c6d3e2a7add0683be59c46e27/prompts/estabilizacao/feitos/12-funcionalidades.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Fixa o commit de referência, os cenários do protocolo comparativo e as medidas antes da redução das instruções (13b). O inventário das obrigações está em [estabilizacao-12a-inventario.md](estabilizacao-12a-inventario.md).
 
 ## Referência
 

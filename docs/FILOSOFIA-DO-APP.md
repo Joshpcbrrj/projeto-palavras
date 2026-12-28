@@ -1,6 +1,6 @@
 # Filosofia do app
 
-**Escolha da voz (Decisão 89).** O app abre os arquivos localmente. A voz de melhor qualidade pode ser online, e o fornecedor pode receber o trecho falado. Quem estuda pode optar por uma voz local disponível ou continuar sem som. A [etapa de vozes](../prompts/estabilizacao/feitos/05-vozes.md) pede autorização antes de usar uma voz online ou de origem incerta. A escolha vale só para a visita. Também é possível cancelar a fala atual.
+**Escolha da voz (Decisão 89).** O app abre os arquivos localmente. A voz de melhor qualidade pode ser online, e o fornecedor pode receber o trecho falado. Quem estuda pode optar por uma voz local disponível ou continuar sem som. A [etapa de vozes](https://github.com/Joshpcbrrj/projeto-palavras/blob/c145d36456b17c3799548a03769f86bcbd12b8a4/prompts/estabilizacao/feitos/05-vozes.md) pede autorização antes de usar uma voz online ou de origem incerta. A escolha vale só para a visita. Também é possível cancelar a fala atual.
 
 As ideias do SkillHNotes, os personagens que inspiraram cada uma e as referências escondidas pelo app. A parte técnica fica no [README](../README.md) e nos outros arquivos de `docs/`. Este texto saiu do README pela Decisão 63, sem mudanças; as referências novas estão no fim, em rascunho.
 

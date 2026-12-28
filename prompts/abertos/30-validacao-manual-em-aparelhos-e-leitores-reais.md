@@ -4,7 +4,7 @@
 
 - [ ] Feito
 
-> **Ajuste da Decisão 81 (17/12/2026):** A lista de fluxos inclui: criar um conteúdo de cada cartão, salvar avulso, abrir conteúdo salvo e adicionar ao caderno ([Prompt 3](../feitos/03-fluxo-por-conteudo-etapa-base.md)); a Nota no app, no PDF e no EPUB; "CONTEÚDO N" no livro e a recuperação de um PDF leve com "LIÇÃO N"; as etiquetas de cada conteúdo e a tradução ao final ([Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md)); e o "Editar caderno" em dois níveis, nos leitores reais de PDF e de EPUB. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+> **Ajuste da Decisão 81 (17/12/2026):** A lista de fluxos inclui: criar um conteúdo de cada cartão, salvar avulso, abrir conteúdo salvo e adicionar ao caderno ([Prompt 3](https://github.com/Joshpcbrrj/projeto-palavras/blob/d49d30128f4c7ec186a67bfaaf124a63e572b262/prompts/feitos/03-fluxo-por-conteudo-etapa-base.md)); a Nota no app, no PDF e no EPUB; "CONTEÚDO N" no livro e a recuperação de um PDF leve com "LIÇÃO N"; as etiquetas de cada conteúdo e a tradução ao final ([Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md)); e o "Editar caderno" em dois níveis, nos leitores reais de PDF e de EPUB. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
 
 ```txt
 Escopo: validar e registrar. Defeitos viram PRs fix/... próprios, antes do rebrand.
