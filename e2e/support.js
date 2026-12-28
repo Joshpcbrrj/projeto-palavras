@@ -8,13 +8,43 @@ import { test as base, expect } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
 import { decodePackage } from '../js/contracts/package.js';
+import { LIBRARY_FILES, readLibrary } from '../scripts/cdn-check.js';
 
 export { expect };
 
 /** Palavras fictícias usadas nos fluxos de estudo. */
 export const WORDS = ['apple', 'house', 'water'];
 
+const isCdn = (url) => /^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(url.hostname);
+
+/**
+ * Entrega as bibliotecas da CDN a partir de `node_modules` (os mesmos bytes, conferidos pelo
+ * SRI e por `npm run cdn:check`): a CDN às vezes recusa as máquinas da CI com um desafio
+ * contra robôs. Uma biblioteca nova sem cópia falha sempre, e não só quando a CDN recusa.
+ */
+async function serveLibraries(context) {
+  await context.route(isCdn, async (route) => {
+    const url = route.request().url();
+    if (!LIBRARY_FILES[url]) {
+      console.error(`Biblioteca sem cópia local em LIBRARY_FILES (scripts/cdn-check.js): ${url}`);
+      return route.abort();
+    }
+    return route.fulfill({
+      body: await readLibrary(url),
+      contentType: 'text/javascript; charset=utf-8',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    });
+  });
+}
+
+/** Para de entregar as cópias: sem rede, só vale o que o service worker guardou. */
+export const stopServingLibraries = (context) => context.unroute(isCdn);
+
 export const test = base.extend({
+  context: async ({ context }, use) => {
+    await serveLibraries(context);
+    await use(context);
+  },
   /** Simula um aparelho só com uma voz em português (o áudio depende do sistema). */
   onlyPortugueseVoice: [false, { option: true }],
   /** Simula um navegador com síntese de voz, mas sem nenhuma voz instalada (Prompt 19). */

@@ -23,7 +23,7 @@ export default defineConfig({
   // A CI roda um navegador por job (`--project=chromium*`), com dois workers por job.
   fullyParallel: true,
   forbidOnly: CI,
-  // Uma nova tentativa na CI: as bibliotecas de PDF e EPUB vêm da CDN, como no site.
+  // Uma nova tentativa na CI. As bibliotecas de PDF e EPUB vêm de node_modules (e2e/support.js).
   retries: CI ? 1 : 0,
   workers: CI ? 2 : undefined,
   timeout: 60_000,
