@@ -404,3 +404,7 @@ _Preenchido pelos ciclos 05._
 ### OT-00 — Auditoria e plano (28/12/2026)
 
 A [auditoria](prompts/planejamento/saidas/ot-00-auditoria.md) registrou a base do PR #167. O Git bloqueado pelo isolamento e a diferença entre shells na variável do Playwright orientam o diagnóstico de OT-01. A medição isolada do Node 24 não basta para escolher workers. O [plano](prompts/planejamento/otimizacao-ambiente-desenvolvimento.md) reserva as comparações para OT-02 e OT-03.
+
+### OT-01 — Diagnóstico do ambiente (28/12/2026)
+
+O [diagnóstico](CONTRIBUTING.md#diagnóstico-do-ambiente) distingue avisos locais de falhas e reserva a consulta ao GitHub para o modo explícito. O shell não interativo pode perder a variável de navegadores. O Playwright usado por `@playwright/test` pode ter uma revisão diferente da dependência instalada na raiz. Ao medir em OT-02, registrar Node e npm ativos mesmo com o padrão local da Decisão 105.

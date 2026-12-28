@@ -7,6 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Ferramentas
 
+- Adicionados `npm run doctor` para diagnóstico local, com JSON e consulta opcional ao GitHub, e `.nvmrc` com Node 24. As validações em Node 22 e 24 continuam em vigor.
 - No WSL, o EPUBCheck fica instalado por versão em `~/.local/share/epubcheck`. Os relatórios JSON acompanham os EPUBs gerados.
 
 ### Documentação

@@ -74,7 +74,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](https://github.com/Joshpcbrrj/projeto-palavras/blob/d49d30128f4c7ec186a67bfaaf124a63e572b262/prompts/feitos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; E20 incorporada; 3.43.0 a 3.46.0 e, a Nota, 3.50.0; Decisão 101)
 - [x] [3a — Corrigir a faixa vazia dos avisos no editor e nos diálogos](https://github.com/Joshpcbrrj/projeto-palavras/blob/552790efcfb02afabb1ff065a02b97e9108df71b/prompts/abertos/03a-aviso-vazio-no-editor.md) (Decisão 102b; correção, sem ciclo 05 depois; 3.50.1)
 - [x] [OT-00 (feito) — Auditoria e plano da rodada](planejamento/saidas/ot-00-auditoria.md) ([índice e critérios](planejamento/otimizacao-ambiente-desenvolvimento.md), Decisão 104)
-- [ ] [OT-01 — Diagnóstico do ambiente e versão do Node](abertos/ot-01-diagnostico-ambiente-node.md)
+- [x] [OT-01 (feito) — Diagnóstico do ambiente e versão do Node](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-01-diagnostico-ambiente-node.md)
 - [ ] [OT-02 — Medição e otimização do Vitest](abertos/ot-02-vitest.md)
 - [ ] [OT-03 — Medição e otimização do Playwright](abertos/ot-03-playwright.md)
 - [ ] [OT-04 — Verificações locais e acompanhamento dos tempos](abertos/ot-04-verificacoes-locais.md)
