@@ -1,6 +1,6 @@
 # Planejamento da nova visão (SkillHNotes)
 
-A [rodada OT](otimizacao-ambiente-desenvolvimento.md) vem após o 3a (feito) e antes do 3b (Decisão 104).
+A [rodada OT](otimizacao-ambiente-desenvolvimento.md), entre o 3a (feito) e o 3b (Decisão 104), terminou com o [relatório de encerramento](saidas/ot-07-encerramento.md).
 
 **Marcos da Decisão 94.** Retomar o ciclo após a parte 2b mesclada, depois da [estabilização](../estabilizacao/README.md). Após 6 revisar navegação e acessibilidade. Após 9 preparar o contrato Markdown do 10. Após 10 encaminhar obrigatoriamente a comparação por linhas antes do 11. Após 13 seguir para 13a. Após 13a preparar o Bloco C, inclusive 19–21 e 24. Após 41 preparar o núcleo de aprendizagem (50 a 55, 66 e 70), e após 70, o Bloco F. Após 49 revisar viabilidade, licenças e contratos antes de 13b, e após 13d preparar o resto do Bloco G. Usar a [matriz individual](contexto/auditoria-tecnica-2026-12-18.md) na reescrita de cada bloco. Conferir mapas e achados em 29, contratos em 31 e pendências antes do lançamento. Atualizar o diário e conferir os resumos do Notion após os merges.
 
