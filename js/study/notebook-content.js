@@ -182,6 +182,22 @@ export function resolvedNoteBlocks(notebook, markdown, uiLanguage) {
   });
 }
 
+/** Título da Nota de um conteúdo no livro (Prompt 3, parte 2b); a recuperação lê o mesmo. */
+export const CONTENT_NOTE_TITLE = 'Nota';
+
+/**
+ * A Nota de um conteúdo pronta para desenhar (Prompt 3, parte 2b): o título e os blocos do
+ * Markdown, com os links resolvidos no Caderno. Sem Nota, null, e nada aparece no livro.
+ * @param {object} notebook só as `sessoes` e as `notas` contam, para os links
+ */
+export function contentNoteSection(notebook, markdown, uiLanguage) {
+  if (!markdown) return null;
+  return {
+    titulo: translate(CONTENT_NOTE_TITLE, uiLanguage),
+    blocos: resolvedNoteBlocks(notebook, markdown, uiLanguage),
+  };
+}
+
 /**
  * Seção "Notas" pronta para desenhar (E02, Decisão 57e): só com a seção ligada e com notas.
  * Cada nota traz o número, o rótulo "Nota N", a linha "Criada em · Última edição · Edições"
@@ -534,6 +550,8 @@ export function buildNotebookContent(
         idiomaInterface: uiLanguage,
         ...repeatedField(session, repeated.get(session.id), uiLanguage),
       },
+      // A última parte do conteúdo no livro, depois da tradução (Prompt 3, parte 2b).
+      nota: contentNoteSection(valid, session.notaConteudo, uiLanguage),
     })),
     notas: notesSection(valid, uiLanguage, t),
   };

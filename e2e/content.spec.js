@@ -281,3 +281,58 @@ test('editar um Diário do Caderno no editor geral e o "Novo conteúdo" pela esc
   ]);
   expect(notebook.sessoes[0].etiquetas).toEqual(['cerâmica']);
 });
+
+test('Nota do conteúdo: a barra, a prévia, o arquivo avulso, o Caderno e a volta ao campo', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('[data-content-card="diario"]').click();
+  await page.getByLabel('Título', { exact: true }).fill('Primeiro dia');
+  await page.getByLabel('Texto', { exact: true }).fill('Comecei o curso.');
+  const note = page.getByLabel('Nota (opcional)');
+  const book = page.locator('.content-book');
+  await expect(book.getByRole('heading', { name: 'Nota' })).toHaveCount(0);
+  await note.fill('Levar avental');
+  await note.selectText();
+  await page.getByRole('button', { name: 'Negrito' }).click();
+  await expect(note).toHaveValue('**Levar avental**');
+  await expect(note).toBeFocused();
+  await note.press('End');
+  await note.pressSequentially('\n\n- [x] barro');
+  const markdown = '**Levar avental**\n\n- [x] barro';
+  await expect(note).toHaveValue(markdown);
+
+  // Em 320 px, a barra quebra em linhas e nada passa da tela; a prévia fica na outra aba.
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await checkAccessibility(page, 'Editor geral em 320 px (Nota)');
+  await page.getByRole('button', { name: 'Ver no livro' }).click();
+  await expect(book.getByRole('heading', { name: 'Nota' })).toBeVisible();
+  await expect(book.locator('strong', { hasText: 'Levar avental' })).toBeVisible();
+  await expect(book.getByRole('listitem')).toHaveText('[x] barro');
+  await page.click('#btnTheme');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await checkAccessibility(page, 'Prévia com a Nota no tema escuro');
+  await page.click('#btnTheme');
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
+  await page.setViewportSize(size);
+
+  // Avulso: a Nota vai no arquivo e volta ao campo.
+  await page.getByRole('button', { name: 'Salvar avulso' }).click();
+  const pdf = await download(page, () => page.getByRole('button', { name: 'PDF' }).click());
+  await page.getByRole('link', { name: 'Início' }).first().click();
+  await uploadFile(page, '#savedContentFile', pdf);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Conteúdo salvo · Diário');
+  await expect(note).toHaveValue(markdown);
+
+  await page.getByRole('button', { name: 'Adicionar ao caderno' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('#notebookTitle').fill('Meu diário');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
+  await expect(card).toContainText('1 conteúdo');
+  const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
+  expect(notebook.sessoes[0].notaConteudo).toBe(markdown);
+  expect(notebook.sessoes[0].conteudo).not.toHaveProperty('notaConteudo');
+});

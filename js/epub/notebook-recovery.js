@@ -316,11 +316,29 @@ function readLesson(tag, blocks, r) {
     }
     return insideMaterialDiv(node);
   };
+  // O título "Nota" (Prompt 3, parte 2b) abre a última parte do conteúdo. O gerador o escreve
+  // num `h1`, o nível que o texto e a tradução da pessoa nunca usam; noutro nível (outro
+  // programa), só vale onde as outras seções valem.
+  const opensNote = (block) =>
+    block.tipo === 'titulo' &&
+    section !== 'cabecalho' &&
+    normalize(block.texto) === r.campos.nota &&
+    !inMaterial(block.node) &&
+    (nameOf(block.node) === 'h1' || (section !== 'traducao' && opensBlock(block.node)));
   // A descrição da tradução ("Os números seguem…") é o bloco logo depois do título dela.
   let translationTitleBefore = false;
   for (const block of blocks) {
     const describesTranslation = translationTitleBefore;
     translationTitleBefore = false;
+    if (lesson.nota) {
+      const read = noteBlock(block, r);
+      if (read) lesson.nota.blocos.push(read);
+      continue;
+    }
+    if (opensNote(block)) {
+      lesson.nota = { blocos: [], imagens: 0 };
+      continue;
+    }
     if (block.tipo === 'titulo') {
       if (section === 'cabecalho' && !lesson.titulo) {
         // Etiqueta nova (Decisão 81c): o título vem como "Título: …".
@@ -535,6 +553,40 @@ function noteListItem(li, r) {
   return { marcado: marked, trechos: spans.filter((span) => span.texto) };
 }
 
+/** Um elemento do corpo de uma nota (título h3 a h5, parágrafo ou lista) como bloco de Markdown. */
+function noteElementBlock(element, r) {
+  const name = nameOf(element);
+  if (TITLES.has(name)) {
+    const level = Math.min(3, Math.max(1, Number(name[1]) - 2));
+    return { tipo: 'titulo', nivel: level, trechos: inlineLines(element, r).flat() };
+  }
+  if (name === 'p') return { tipo: 'paragrafo', linhas: inlineLines(element, r) };
+  const ordered = name === 'ol';
+  return {
+    tipo: 'lista',
+    ordenada: ordered,
+    ...(ordered ? { inicio: Number(element.getAttribute('start')) || 1 } : {}),
+    itens: [...element.children]
+      .filter((li) => nameOf(li) === 'li')
+      .map((li) => noteListItem(li, r)),
+  };
+}
+
+/**
+ * Um bloco do capítulo dentro da Nota do conteúdo. O texto solto (outro programa tirou o
+ * parágrafo) vira um parágrafo, menos o número de página; tabela e imagem o gerador não escreve.
+ */
+function noteBlock(block, r) {
+  if (block.tipo === 'etiqueta') {
+    return isPageMark(block.node)
+      ? null
+      : { tipo: 'paragrafo', linhas: [[{ texto: block.texto }]] };
+  }
+  return ['titulo', 'p', 'lista', 'ul'].includes(block.tipo)
+    ? noteElementBlock(block.node, r)
+    : null;
+}
+
 /**
  * Etiqueta "NOTA N" na abertura de uma nota, como o gerador a escreve: o primeiro conteúdo do
  * bloco da nota (uma âncora vazia antes não conta), seguido do título. Um parágrafo "NOTA 2"
@@ -582,22 +634,7 @@ function readNotesChapter(body, r) {
         continue;
       }
       stage = 'corpo';
-      if (TITLES.has(name)) {
-        const level = Math.min(3, Math.max(1, Number(name[1]) - 2));
-        note.blocos.push({ tipo: 'titulo', nivel: level, trechos: inlineLines(element, r).flat() });
-      } else if (name === 'p') {
-        note.blocos.push({ tipo: 'paragrafo', linhas: inlineLines(element, r) });
-      } else {
-        const ordered = name === 'ol';
-        note.blocos.push({
-          tipo: 'lista',
-          ordenada: ordered,
-          ...(ordered ? { inicio: Number(element.getAttribute('start')) || 1 } : {}),
-          itens: [...element.children]
-            .filter((li) => nameOf(li) === 'li')
-            .map((li) => noteListItem(li, r)),
-        });
-      }
+      note.blocos.push(noteElementBlock(element, r));
     }
   };
   visit(body);

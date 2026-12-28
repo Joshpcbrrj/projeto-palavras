@@ -1,6 +1,6 @@
 /**
- * Links internos das notas (E02, Decisão 57f): de uma nota para uma lição ou outra nota do
- * mesmo Caderno, no app, no PDF e no EPUB.
+ * Links internos das notas (E02, Decisão 57f) e da Nota de cada conteúdo (Prompt 3, parte 2b):
+ * de uma nota para uma lição ou outra nota do mesmo Caderno, no app, no PDF e no EPUB.
  *
  * O link é um link Markdown comum: o identificador no endereço e o número e o título no
  * título do link, `[a letra](#licao:l7 "Lição 3 · Yesterday")`. O app resolve pelo `id`; sem
@@ -12,6 +12,7 @@
  */
 
 import { DEFAULT_UI_LANGUAGE } from '../config.js';
+import { MAX_NOTE_SIZE } from '../contracts/fields.js';
 import { translate } from '../services/i18n.js';
 import { notebookNotes } from './notebook.js';
 
@@ -130,36 +131,49 @@ export function remapLinks(markdown, ids) {
   });
 }
 
+/** O texto de uma nota com os links regravados; se passaria do limite da nota, fica como está. */
+function refreshedMarkdown(notebook, markdown, language) {
+  const refreshed = markdown.replace(RAW_LINK, (whole, escaped, label, destino, id, title = '') => {
+    if (escaped) return whole;
+    const resolved = resolveLink(notebook, { destino, id, titulo: title });
+    if (resolved.estado === LINK_STATES.BROKEN) return whole;
+    const read = parseLinkTitle(title);
+    const current = read?.numero === resolved.numero && read.titulo === resolved.titulo;
+    if (resolved.estado === LINK_STATES.ID && current) return whole;
+    const newTitle = current
+      ? title
+      : titleFor(destino, resolved.numero, resolved.titulo, language).replace(/"/g, "'");
+    return `[${label}](#${destino}:${resolved.id} "${newTitle}")`;
+  });
+  return refreshed.length > MAX_NOTE_SIZE ? markdown : refreshed;
+}
+
 /**
- * Regrava os links das notas que mudaram: o id refeito e o título com o número e o título
- * atuais (ou um título que faltava). Um título no idioma de outra interface, com o mesmo
- * número e título, fica como está. Só o link muda: o resto do texto, `dataEdicao` e
- * `edicoes` continuam iguais. Sem mudança, devolve o mesmo Caderno.
+ * Regrava os links das notas e da Nota de cada conteúdo que mudaram: o id refeito e o título
+ * com o número e o título atuais (ou um título que faltava). Um título no idioma de outra
+ * interface, com o mesmo número e título, fica como está. Só o link muda: o resto do texto,
+ * `dataEdicao` e `edicoes` continuam iguais. Sem mudança, devolve o mesmo Caderno.
  * @param {object} notebook
  * @param {string} [language] idioma dos títulos regravados
  */
 export function refreshLinks(notebook, language = DEFAULT_UI_LANGUAGE) {
-  const notes = notebookNotes(notebook);
-  let changed = false;
-  const refreshed = notes.map((note) => {
-    const markdown = note.markdown.replace(
-      RAW_LINK,
-      (whole, escaped, label, destino, id, title = '') => {
-        if (escaped) return whole;
-        const resolved = resolveLink(notebook, { destino, id, titulo: title });
-        if (resolved.estado === LINK_STATES.BROKEN) return whole;
-        const read = parseLinkTitle(title);
-        const current = read?.numero === resolved.numero && read.titulo === resolved.titulo;
-        if (resolved.estado === LINK_STATES.ID && current) return whole;
-        const newTitle = current
-          ? title
-          : titleFor(destino, resolved.numero, resolved.titulo, language).replace(/"/g, "'");
-        return `[${label}](#${destino}:${resolved.id} "${newTitle}")`;
-      }
-    );
-    if (markdown === note.markdown) return note;
-    changed = true;
-    return { ...note, markdown };
-  });
-  return changed ? { ...notebook, notas: refreshed } : notebook;
+  const refresh = (list, field) => {
+    let changed = false;
+    const result = list.map((item) => {
+      if (!item[field]) return item;
+      const markdown = refreshedMarkdown(notebook, item[field], language);
+      if (markdown === item[field]) return item;
+      changed = true;
+      return { ...item, [field]: markdown };
+    });
+    return changed ? result : null;
+  };
+  const notes = refresh(notebookNotes(notebook), 'markdown');
+  const lessons = refresh(notebook.sessoes ?? [], 'notaConteudo');
+  if (!notes && !lessons) return notebook;
+  return {
+    ...notebook,
+    ...(notes ? { notas: notes } : {}),
+    ...(lessons ? { sessoes: lessons } : {}),
+  };
 }

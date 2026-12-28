@@ -65,7 +65,12 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Editar conteúdo' })).toBeVisible();
   await expect(dialog.locator('li.lesson-item')).toHaveCount(WORDS.length);
-  await dialog.locator('textarea').fill('bread');
+  await dialog.locator('[data-new-items]').fill('bread');
+  // A Nota do conteúdo (Prompt 3, parte 2b), com a mesma barra das notas gerais.
+  await dialog.getByLabel('Nota do conteúdo (opcional)').fill('aula de sexta');
+  await dialog.getByLabel('Nota do conteúdo (opcional)').selectText();
+  await dialog.getByRole('button', { name: 'Negrito' }).click();
+  await expect(dialog.getByLabel('Nota do conteúdo (opcional)')).toHaveValue('**aula de sexta**');
   await checkAccessibility(page, 'Editar conteúdo');
   await dialog.getByRole('button', { name: 'Salvar edição' }).click();
 
@@ -77,6 +82,8 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   expect(edited.id).toBe(notebook.id);
   expect(edited.versaoConteudo).toBe(2);
   expect(JSON.stringify(edited)).toContain('bread');
+  expect(edited.sessoes[0].notaConteudo).toBe('**aula de sexta**');
+  expect(edited.sessoes[0].conteudo).not.toHaveProperty('notaConteudo');
   // O arquivo enviado nunca é alterado: o original continua na versão 1.
   expect(JSON.stringify(notebook)).not.toContain('bread');
 });

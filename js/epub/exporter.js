@@ -9,9 +9,15 @@
 
 import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
+import { markdownHtml } from '../core/markdown.js';
 import { formatShortDate } from '../core/utils.js';
 import { encodePackage } from '../contracts/package.js';
-import { contentFieldLines, contentTypeName, reopenTip } from '../study/content-file.js';
+import {
+  contentFieldLines,
+  contentTypeName,
+  reopenTip,
+  standaloneNote,
+} from '../study/content-file.js';
 import { prepareLanguages, translate } from '../services/i18n.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
 import { getFflate } from '../files/compression.js';
@@ -325,6 +331,38 @@ export function sourceSection(pkg) {
 `;
 }
 
+/** Estilo do checkbox das notas (E02 e a Nota de cada conteúdo), só no EPUB que as tem. */
+export const TASKS_STYLESHEET = `ul.tarefas { list-style: none; padding-left: 0.5em; }
+.tarefa { font-family: monospace; }
+`;
+
+/** Estilo da Nota de cada conteúdo, só no EPUB que tem alguma. */
+export const CONTENT_NOTE_STYLESHEET = `h1.nota-conteudo { font-size: 1.25em; margin: 1.4em 0 0.4em; }
+`;
+
+/** O corpo de uma nota: o Markdown a partir do `h3`, com o checkbox como texto. */
+export const noteBlocksHtml = (blocks, link) =>
+  markdownHtml(blocks, {
+    tituloBase: 3,
+    link,
+    checkbox: (marked) => html`<span class="tarefa">${marked ? '[x]' : '[ ]'}</span> `,
+  });
+
+/**
+ * A Nota de um conteúdo (Prompt 3, parte 2b), a última seção dele. O título é um `h1`, como o da
+ * tradução: o texto da pessoa nunca usa esse nível, e por isso a recuperação a reconhece.
+ * @param {{titulo: string, blocos: object[]}|null} note montagem de `contentNoteSection`
+ * @param {Function} [link] desenho do link interno; no avulso, só o texto dele
+ */
+export function contentNoteHtml(note, link = (_span, inner) => inner) {
+  if (!note) return '';
+  return html`<section>
+<h1 class="nota-conteudo">${note.titulo}</h1>
+${noteBlocksHtml(note.blocos, link)}
+</section>
+`;
+}
+
 function checklistSection(pkg) {
   const items = [
     'Estudei',
@@ -373,6 +411,10 @@ ${content}</section>`;
 
 /** Capítulos do livro, na ordem de leitura. */
 function chapters(pkg, today) {
+  // A Nota é a última parte do conteúdo: logo depois dele ou, com a tradução num capítulo
+  // próprio, depois dela.
+  const translated = hasTranslation(pkg);
+  const note = contentNoteHtml(standaloneNote(pkg));
   const title = pkg.tipoConteudo
     ? uppercase(headerTypeName(pkg), pkg)
     : label(typeName(pkg.tipo, { plural: pkg.tipo !== TYPES.TEXT, uppercase: true }), pkg);
@@ -384,16 +426,16 @@ function chapters(pkg, today) {
       body: html`<section epub:type="chapter">
 ${header(pkg, today)}${fieldsSection(pkg)}${reviewCaption(pkg)}<div class="material">
 ${materialBody(pkg)}</div>
-${favoritesSection(pkg)}${sourceSection(pkg)}${pkg.tipoConteudo ? '' : checklistSection(pkg)}${tipSection(pkg)}<p class="rodape">${APP.nome} · ${date(today, pkg)}</p>
+${favoritesSection(pkg)}${sourceSection(pkg)}${translated ? '' : note}${pkg.tipoConteudo ? '' : checklistSection(pkg)}${tipSection(pkg)}<p class="rodape">${APP.nome} · ${date(today, pkg)}</p>
 </section>`,
     },
   ];
-  if (hasTranslation(pkg)) {
+  if (translated) {
     list.push({
       arquivo: 'traducao.xhtml',
       titulo: label('Tradução', pkg),
       idioma: translationLanguage(pkg),
-      body: translationBody(pkg),
+      body: html`${translationBody(pkg)}${note}`,
     });
   }
   return list;
@@ -459,7 +501,9 @@ export function buildEpubFiles(pkg, { hoje: today = new Date() } = {}) {
     'META-INF/container.xml': CONTAINER,
     'OEBPS/content.opf': String(opfDocument(pkg, list, today)),
     'OEBPS/nav.xhtml': String(navDocument(pkg, list)),
-    'OEBPS/estilo.css': STYLESHEET,
+    'OEBPS/estilo.css': pkg.notaConteudo
+      ? STYLESHEET + CONTENT_NOTE_STYLESHEET + TASKS_STYLESHEET
+      : STYLESHEET,
   };
   for (const chapter of list) {
     files[`OEBPS/${chapter.arquivo}`] = String(xhtmlDocument(chapter));

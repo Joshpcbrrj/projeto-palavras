@@ -10,7 +10,7 @@
 | Testes   | [`content-editor.test.js`](../../tests/content-editor.test.js), [`content-editor-screen.test.js`](../../tests/content-editor-screen.test.js), [`open-notebooks-written.test.js`](../../tests/open-notebooks-written.test.js), [`e2e/content.spec.js`](../../e2e/content.spec.js)                                    |
 | Formatos | [FORMATO-CADERNO](../FORMATO-CADERNO.md)                                                                                                                                                                                                                                                                            |
 | Decisões | 80 (todo conteúdo nasce avulso), 83, 87 (destino e rascunhos), 73 (Tornar Misto)                                                                                                                                                                                                                                    |
-| Origem   | [Estabilização 02](https://github.com/Joshpcbrrj/projeto-palavras/blob/0c4645b0e7aeed8f4a159395c8d3816b3a7b407f/prompts/estabilizacao/feitos/02-destinos-e-rascunhos.md) · Prompt 3, parte 1b (aberto)                                                                                                              |
+| Origem   | [Estabilização 02](https://github.com/Joshpcbrrj/projeto-palavras/blob/0c4645b0e7aeed8f4a159395c8d3816b3a7b407f/prompts/estabilizacao/feitos/02-destinos-e-rascunhos.md) · Prompt 3, parte 1b (feito)                                                                                                               |
 
 ## Objetivo
 
@@ -34,6 +34,7 @@ Levar o conteúdo escrito no editor para um Caderno.
 
 - O destino é confirmado pelo `id` do Caderno, não pela posição na lista.
 - Um Caderno em conflito de cópias é recusado ([Cópias](notebook-conflicts.md)).
+- A Nota do conteúdo vai junto e, no Caderno, fica na entrada do conteúdo, fora do pacote (Decisão 101).
 - O conteúdo novo conta como dia de estudo. A versão nova sai uma vez por download.
 - Limite de 500 conteúdos por Caderno.
 

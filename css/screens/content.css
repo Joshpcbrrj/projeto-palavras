@@ -122,6 +122,36 @@
   white-space: pre-wrap;
 }
 
+/* A Nota do conteúdo (Prompt 3, parte 2b): o campo e a última parte da prévia. */
+.content-note__text {
+  min-height: 8rem;
+}
+
+.content-book__note-title {
+  margin: 1.1rem 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.content-book__note h4,
+.content-book__note h5,
+.content-book__note h6 {
+  margin: 0.7rem 0 0.3rem;
+  font-size: 1rem;
+}
+
+.content-book__note p {
+  margin: 0 0 0.5rem;
+}
+
+.content-book__note .tarefas {
+  padding-left: 0.4rem;
+  list-style: none;
+}
+
+.content-book__link {
+  text-decoration: underline;
+}
+
 /* "Adicionar ao caderno": um Caderno por linha. */
 .content-add__choices {
   display: flex;

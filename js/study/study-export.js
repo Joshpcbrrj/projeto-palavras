@@ -8,6 +8,10 @@ import { TYPES } from '../config.js';
 import { createReview, defaultTitle } from '../contracts/package.js';
 import { itemsProgress, selectionItems, sessionProgress, studyMode } from './study-result.js';
 
+/** A Nota do conteúdo avulso aberto (Prompt 3, parte 2b) segue nos arquivos e no Marcador. */
+const materialNote = (material) =>
+  material?.notaConteudo ? { notaConteudo: material.notaConteudo } : {};
+
 /**
  * Pacote da tela de estudo (Palavras ou Frases).
  * @param {object} study estado da tela: `tipo`, `material`, `availableItems`, `config`,
@@ -77,6 +81,7 @@ export function studyExportPackage(study, choices) {
         })
       : null,
     id: study.material?.id,
+    ...materialNote(study.material),
   };
 }
 
@@ -101,6 +106,7 @@ export function textExportPackage(text, { days, alignedTranslation, interfaceLan
     idiomaInterface: interfaceLanguage,
     texto: text.texto,
     id: text.material?.id,
+    ...materialNote(text.material),
     fonte: text.fonte,
     nivel: text.nivel,
     marcacoesTexto: [...text.marcacoesTexto],

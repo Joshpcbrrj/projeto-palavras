@@ -24,7 +24,7 @@ Quando a pessoa estuda em dois lugares, as cópias divergem. O app compara e aju
 
 ## Fluxo normal
 
-1. A comparação mostra, lado a lado, os campos do Caderno, cada conteúdo (título, texto, metadados, etiquetas, campos, traduções, revisão e outros campos), as notas e o que só existe numa cópia.
+1. A comparação mostra, lado a lado, os campos do Caderno, cada conteúdo (título, texto, metadados, etiquetas, campos, traduções, Nota, revisão e outros campos), as notas e o que só existe numa cópia.
 2. A pessoa escolhe por diferença. A base é a cópia de versão maior (no empate, A). O que só existe numa cópia começa incluído.
 3. O resumo mostra quantos conteúdos vêm de cada cópia, os mantidos em dobro, os dias de estudo, a versão que vai sair e os links que vão quebrar.
 4. "Aplicar" troca o Caderno do card pelo resultado, com o selo "Cópias combinadas, ainda não baixado" até o download.
@@ -37,7 +37,7 @@ Quando a pessoa estuda em dois lugares, as cópias divergem. O app compara e aju
 
 - A revisão e as traduções acompanham a cópia do texto escolhido: não há combinação parcial de progresso.
 - Os dias de estudo são a união; a última revisão, a mais recente; a data de criação, a mais antiga.
-- Os links internos das notas de B passam para os ids novos.
+- Os links internos das notas e da Nota de cada conteúdo de B passam para os ids novos.
 - O resultado é validado e sai com a maior versão + 1 no primeiro download.
 - Gerenciar, Incrementar e "Adicionar ao caderno" recusam o Caderno em conflito, com a mesma orientação.
 

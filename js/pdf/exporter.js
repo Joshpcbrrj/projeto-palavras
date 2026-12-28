@@ -9,10 +9,16 @@ import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { fileTimestamp, formatShortDate, slug } from '../core/utils.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
 import { prepareLanguages, translate } from '../services/i18n.js';
-import { contentFieldLines, contentTypeName, reopenTip } from '../study/content-file.js';
+import {
+  contentFieldLines,
+  contentTypeName,
+  reopenTip,
+  standaloneNote,
+} from '../study/content-file.js';
 import { encodePackage } from '../contracts/package.js';
 import { getJsPdf } from './libs.js';
 import { createRasterizer } from './raster.js';
+import { drawContentNote } from './notes.js';
 import { A4, MARGIN, CONTENT_WIDTH, COLOR, toLatin1, fitsLatin1, Writer } from './layout.js';
 
 export function pdfFileName(pkg, date = new Date()) {
@@ -709,10 +715,16 @@ export function generatePdfDocument(
   drawHeader(esc, pkg, today);
   drawContentFields(esc, pkg);
   drawMaterial(esc, pkg);
+  // A Nota é a última parte do conteúdo (Prompt 3, parte 2b): logo depois dele ou, com a
+  // tradução no fim do arquivo, depois dela.
+  const translated = Boolean(pkg.traducao?.length);
+  const note = standaloneNote(pkg);
+  if (!translated) drawContentNote(esc, note);
   // O checklist é do estudo: o conteúdo avulso (Diário, Receita…) não entra em revisão.
   if (!pkg.tipoConteudo) drawStudyChecklist(esc, pkg);
   drawReviewTip(esc, pkg);
   drawTranslationIfAny(esc, pkg);
+  if (translated) drawContentNote(esc, note);
   drawFooters(esc, today, pkg);
 
   doc.setProperties({

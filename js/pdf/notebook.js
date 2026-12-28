@@ -33,7 +33,7 @@ import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
 import { prepareLanguages } from '../services/i18n.js';
 import { createRasterizer } from './raster.js';
-import { drawNotes } from './notes.js';
+import { drawContentNote, drawNotes } from './notes.js';
 
 const COVER_IMAGE_HEIGHT = 110;
 const NUMBER_WIDTH = 16;
@@ -427,13 +427,15 @@ function drawLessonExtras(esc, session) {
  * Páginas de uma lição no mapa (Prompt 24), contadas a partir do início da lição: o painel,
  * o calendário e o sumário mudam de tamanho (Caderno leve e completo) e não mudam o mapa.
  * Cada página traz os índices dos itens (ou parágrafos, no Texto) que aparecem nela, em
- * ordem; as páginas da tradução e dos favoritos ficam sem itens, com a seção.
+ * ordem; as páginas da tradução, dos favoritos e só da Nota ficam sem itens, com a seção.
  */
 function lessonPages({ itemPages, sections }, start, end) {
   const result = [];
   for (let page = start; page <= end; page++) {
-    const section = sections.filter((s) => s.page <= page).at(-1)?.secao ?? 'itens';
     const items = [...(itemPages.get(page) ?? [])].sort((a, b) => a - b);
+    // A Nota começa na mesma página dos últimos itens: a página continua sendo deles.
+    const section =
+      (!items.length && sections.filter((s) => s.page <= page).at(-1)?.secao) || 'itens';
     result.push({ pagina: page - start + 1, secao: section, itens: items });
   }
   return result;
@@ -515,6 +517,7 @@ export function generateNotebookDocument(
   tocPages.forEach(() => esc.newPage());
 
   const pages = [];
+  const contentNoteLinks = [];
   for (const session of content.sessoes) {
     esc.newPage();
     const start = doc.getNumberOfPages();
@@ -522,6 +525,7 @@ export function generateNotebookDocument(
     esc.trackItems();
     drawMaterial(esc, session.pacote);
     drawTranslationIfAny(esc, session.pacote);
+    contentNoteLinks.push(...drawContentNote(esc, session.nota));
     const end = doc.getNumberOfPages();
     pages.push({
       id: session.id,
@@ -545,10 +549,12 @@ export function generateNotebookDocument(
     doc.setPage(link.page);
     doc.link(link.x, link.y, link.width, link.height, { pageNumber: startOf.get(link.destino) });
   }
-  // Links internos das notas: à lição ou à nota de destino.
-  for (const link of notes.links) {
-    doc.setPage(link.page);
+  // Links internos das notas e da Nota de cada conteúdo: à lição ou à nota de destino. Com a
+  // seção "Notas" desligada, a nota geral não está no livro, e o link fica só como texto.
+  for (const link of [...contentNoteLinks, ...notes.links]) {
     const target = startOf.get(link.destino === 'nota' ? noteKey(link.id) : link.id);
+    if (!target) continue;
+    doc.setPage(link.page);
     doc.link(link.x, link.y, link.width, link.height, { pageNumber: target });
   }
   drawToc(esc, tocPages, firstTocPage, startOf, ref);

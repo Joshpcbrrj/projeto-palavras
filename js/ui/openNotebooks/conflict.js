@@ -115,6 +115,7 @@ const GROUP_LABELS = Object.freeze({
   [LESSON_GROUPS.TAGS]: 'Etiquetas',
   [LESSON_GROUPS.FIELDS]: 'Campos',
   [LESSON_GROUPS.TRANSLATION]: 'Tradução',
+  [LESSON_GROUPS.NOTE]: 'Nota',
   [LESSON_GROUPS.REVIEW]: 'Revisão',
   [LESSON_GROUPS.OTHER]: 'Outros campos',
 });
@@ -130,6 +131,7 @@ const VALUE_TEXTS = Object.freeze({
   semEtiquetas: 'Sem etiquetas',
   semCampos: 'Sem campos',
   semTraducao: 'Sem tradução',
+  semNota: 'Sem Nota',
   revisarEm: 'Revisar em {data}',
   etapa: 'Etapa {n}',
   foraDoEstudo: 'Fora do estudo',
@@ -256,7 +258,7 @@ function lessonValue(group, lesson) {
   const content = lesson.conteudo;
   if (group === LESSON_GROUPS.TITLE) return { user: lesson.titulo };
   if (group === LESSON_GROUPS.TEXT) {
-    const list = content.itens ?? content.texto;
+    const list = content.itens ?? content.texto.split('\n').filter((line) => line.trim());
     const count = fill(content.itens ? v.itens : v.linhas, { n: list.length });
     return { text: count, user: snippet(list.join(' · ')) };
   }
@@ -277,6 +279,9 @@ function lessonValue(group, lesson) {
     const translation = content.traducao ?? content.traducaoAlinhada;
     if (!translation) return v.semTraducao;
     return { user: snippet(Array.isArray(translation) ? translation.join(' · ') : translation) };
+  }
+  if (group === LESSON_GROUPS.NOTE) {
+    return lesson.notaConteudo ? { user: snippet(lesson.notaConteudo) } : v.semNota;
   }
   if (group === LESSON_GROUPS.REVIEW) {
     const parts = [

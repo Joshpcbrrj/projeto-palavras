@@ -197,6 +197,36 @@ describe('refreshLinks', () => {
   });
 });
 
+describe('links na Nota de um conteúdo (Prompt 3, parte 2b)', () => {
+  const withNote = (notaConteudo) => {
+    const notebook = base();
+    const [first, second] = notebook.sessoes;
+    return { ...notebook, sessoes: [{ ...first, notaConteudo }, second] };
+  };
+
+  test('são regravados como os das notas gerais, sem mexer nos outros conteúdos', () => {
+    const notebook = withNote('Ver [a letra](#licao:velho "Lição 2 · Yesterday").');
+    const result = refreshLinks(notebook);
+    expect(result.sessoes[0].notaConteudo).toBe(
+      `Ver [a letra](#licao:${notebook.sessoes[1].id} "Lição 2 · Yesterday").`
+    );
+    expect(result.sessoes[1]).toBe(notebook.sessoes[1]);
+    expect(refreshLinks(result)).toBe(result);
+  });
+
+  test('o título novo que passaria do limite não entra: a nota fica como estava', () => {
+    const start = base();
+    const link = `[x](#licao:${start.sessoes[0].id})`;
+    const full = `${'a'.repeat(10000 - link.length)}${link}`;
+    const notebook = {
+      ...withNote(full),
+      sessoes: [{ ...start.sessoes[0], notaConteudo: full }, start.sessoes[1]],
+      notas: [{ ...start.notas[0], markdown: full }],
+    };
+    expect(refreshLinks(notebook)).toBe(notebook);
+  });
+});
+
 test('parseLinkTitle: sem título, null', () => {
   expect(parseLinkTitle(undefined)).toBeNull();
 });

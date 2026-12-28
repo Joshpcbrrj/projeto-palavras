@@ -16,7 +16,7 @@
 
 import { DEFAULT_UI_LANGUAGE } from '../config.js';
 import { html, render } from '../core/dom.js';
-import { FORMATS, formatSelection, markdownHtml } from '../core/markdown.js';
+import { FORMATS, markdownHtml } from '../core/markdown.js';
 import { formatShortDate } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
@@ -25,6 +25,7 @@ import { MAX_NOTE_SIZE, notebookNotes, notesEnabled } from '../study/notebook.js
 import { NOTES_TEXTS, resolvedNoteBlocks } from '../study/notebook-content.js';
 import { createNote, deleteNote, editNote, setNotesEnabled } from '../study/notebook-notes.js';
 import { confirmDialog, openDialog } from './dialog.js';
+import { TASKS_LABEL, TOOLBAR_LABEL, applyFormat, formatButtonsHtml } from './noteToolbar.js';
 import { toast } from './toast.js';
 
 /** Textos do painel (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -41,15 +42,6 @@ export const NOTES_UI_TEXTS = Object.freeze({
   fechar: 'Fechar',
   titulo: 'Título',
   texto: 'Texto',
-  barra: 'Formatação',
-  negrito: 'Negrito',
-  italico: 'Itálico',
-  titulo1: 'Título 1',
-  titulo2: 'Título 2',
-  titulo3: 'Título 3',
-  lista: 'Lista',
-  numerada: 'Lista numerada',
-  tarefas: 'Checkbox',
   linkPara: 'Link para',
   inserirLink: 'Inserir link',
   visualizacao: 'Visualização',
@@ -71,18 +63,6 @@ export const NOTES_UI_TEXTS = Object.freeze({
 
 const t = NOTES_UI_TEXTS;
 const currentLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
-
-/** Botões da barra: formato, texto (lido pelo leitor de tela) e o rótulo visível. */
-const TOOLBAR = [
-  [FORMATS.BOLD, t.negrito, html`<strong>B</strong>`],
-  [FORMATS.ITALIC, t.italico, html`<em>I</em>`],
-  [FORMATS.H1, t.titulo1, 'H1'],
-  [FORMATS.H2, t.titulo2, 'H2'],
-  [FORMATS.H3, t.titulo3, 'H3'],
-  [FORMATS.BULLETS, t.lista, '•'],
-  [FORMATS.NUMBERED, t.numerada, '1.'],
-  [FORMATS.TASKS, t.tarefas, '☐'],
-];
 
 /**
  * Linha do botão "Notas" de um Caderno no card: o total e, com a seção desligada, o aviso
@@ -123,7 +103,7 @@ export function notePreviewHtml(notebook, markdown, language = currentLanguage()
             >${inner}<span class="sr-only"> (${translate(BROKEN_LINK_NOTICE, language)})</span></span
           >`,
     checkbox: (marked) =>
-      html`<input type="checkbox" disabled ${marked ? html`checked` : ''} aria-label="${translate(t.tarefas, language)}" /> `,
+      html`<input type="checkbox" disabled ${marked ? html`checked` : ''} aria-label="${translate(TASKS_LABEL, language)}" /> `,
   });
 }
 
@@ -178,17 +158,8 @@ function editorHtml(notebook, note) {
       <span class="field__label">${t.titulo}</span>
       <input class="input" data-note-title maxlength="200" value="${note?.titulo ?? ''}" />
     </label>
-    <div class="notes-toolbar" role="toolbar" aria-label="${t.barra}" data-notes-toolbar>
-      ${TOOLBAR.map(
-        ([format, label, face]) => html`<button
-          type="button"
-          class="btn btn--ghost btn--small"
-          data-format="${format}"
-          title="${label}"
-        >
-          <span aria-hidden="true">${face}</span><span class="sr-only">${label}</span>
-        </button>`
-      )}
+    <div class="notes-toolbar" role="toolbar" aria-label="${TOOLBAR_LABEL}" data-notes-toolbar>
+      ${formatButtonsHtml()}
       <label class="notes-toolbar__link">
         <span class="sr-only">${t.linkPara}</span>
         <select class="input" data-link-target>
@@ -334,16 +305,7 @@ export function openNotesPanel(
         format === FORMATS.LINK
           ? targets[Number(dialog.querySelector('[data-link-target]').value)]
           : undefined;
-      const result = formatSelection(
-        textarea.value,
-        textarea.selectionStart,
-        textarea.selectionEnd,
-        format,
-        target
-      );
-      textarea.value = result.texto.slice(0, MAX_NOTE_SIZE);
-      textarea.focus();
-      textarea.setSelectionRange(result.inicio, result.fim);
+      applyFormat(textarea, format, { target, max: MAX_NOTE_SIZE });
       redraw();
     });
     for (const mode of dialog.querySelectorAll('[data-editor-mode]')) {

@@ -341,6 +341,8 @@ export function recoveredLesson(tag) {
     favoritos: null,
     fonte: null,
     traducao: null,
+    // A Nota do conteúdo (Prompt 3, parte 2b): `{ blocos, imagens }`, só quando está na página.
+    nota: null,
   };
 }
 

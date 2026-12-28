@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.50.0] - 2026-12-27
+
+### Adicionado
+
+- **Nota de cada conteúdo** (Prompt 3, parte 2b; Decisão 101): um texto opcional em Markdown simples, até 10.000 caracteres, para qualquer tipo de conteúdo. No editor geral, o campo "Nota (opcional)" fica embaixo do Texto, com a barra de formatação das notas do Caderno, sem o botão de link; no diálogo "Editar conteúdo" de Idiomas, "Nota do conteúdo (opcional)". A Nota aparece no fim do conteúdo, sob o título "Nota", na prévia, no PDF e no EPUB; sem Nota, nada aparece. Ela vai no arquivo avulso, passa para o Caderno e aparece na comparação de cópias. Mudar só a Nota gera uma versão nova do Caderno e não conta como dia de estudo.
+- A recuperação do Caderno pelo PDF e pelo EPUB traz a Nota de volta e diz o que se perdeu: blocos em imagem no PDF, links sem destino e Notas que não voltaram. Se a Nota refeita passar de 10.000 caracteres, o resto vai para uma nota do Caderno, "título do conteúdo (continuação)", com o aviso.
+- Formato: o campo opcional `notaConteudo`, no pacote v3 do conteúdo avulso e na lição do Caderno v1. As versões dos formatos não mudam, e os arquivos sem Nota continuam iguais.
+
+### Corrigido
+
+- "Comparar e escolher" duas cópias do mesmo Caderno não falha mais quando a diferença está no texto de um conteúdo do modo Texto. Antes, a comparação não abria.
+
 ### Documentação
 
 - Ciclo 05: o ciclo depois da parte 2b do Prompt 3 passa a pôr na fila também os pares que a pessoa confunde, marcados à mão (Decisão 100i), os pilotos do Context7 e do Chrome DevTools MCP (100g) e o agente de documentação (100n), e a levar ao dono a escolha da segunda trilha de lógica pura (100f). O roteiro de auditoria lembra de incorporar as três ideias da Decisão 100(h) na próxima vez que for usado.

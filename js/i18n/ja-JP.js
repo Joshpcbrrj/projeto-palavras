@@ -1659,4 +1659,20 @@ export default {
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     '新しい変更は今回のダウンロードには含まれません。含めるにはノートをもう一度ダウンロードしてください。',
   'Editado nesta visita': 'この訪問中に編集',
+  'Conteúdo {n}: {blocos} bloco(s) da Nota com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    'コンテンツ {n}：PDF で画像として描かれた、メモのラテン文字以外の {blocos} 個のブロックを読み取れませんでした。',
+  'Conteúdo {n}: a Nota não pôde ser recuperada.': 'コンテンツ {n}：メモを復元できませんでした。',
+  'Conteúdo {n}: o link da Nota para "{destino}" virou texto (o destino não foi recuperado).':
+    'コンテンツ {n}：メモの「{destino}」へのリンクはテキストになりました（リンク先は復元されませんでした）。',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) geral(is) "(continuação)".':
+    'コンテンツ {n}：作り直すとメモが 10,000 文字を超えました。本文は全体のノート「(続き)」{partes} 件に全部続いています。',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'コンテンツ {n}：作り直すとメモが 10,000 文字を超え、ノートがすでに {max} 件あるため、本文の最後が入りませんでした。',
+  'Sem Nota': 'メモなし',
+  'Nota (opcional)': 'メモ（任意）',
+  'Nota do conteúdo (opcional)': 'コンテンツのメモ（任意）',
+  'Aparece no fim do conteúdo, sob o título "Nota". Aceita Markdown simples. Até 10.000 caracteres.':
+    'コンテンツの最後に「メモ」という見出しで表示されます。簡単な Markdown が使えます。10,000 文字まで。',
+  'Aparece no fim do conteúdo, sob o título "Nota".':
+    'コンテンツの最後に「メモ」という見出しで表示されます。',
 };

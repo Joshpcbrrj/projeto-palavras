@@ -36,7 +36,7 @@ A tabela é a organização proposta para executar o plano aprovado. Confirmar c
 | 13    | Verificações documentais, engenharia de prompts e política do Cartographer. Conferir D01 a D04 e implementar D07. |
 | 14    | Regressão, conferência dos contratos, revisão dos achados, documentação e sincronização após merge.               |
 
-Após a rodada, retomar [Prompt 3 — parte 2b](../../abertos/03-fluxo-por-conteudo-etapa-base.md). Partes 1a, 1b, 1c e 2a já mescladas. Resta a Nota de cada conteúdo. Só após a etapa completa e o merge vem o [ciclo 05](../05-ciclo-validar-e-replanejar.md), depois o [Prompt 4 — Calendário](../../abertos/04-calendario-de-revisoes.md). Não marcar o Prompt 3 como feito antes da 2b. Conferir sempre a ordem vigente.
+Após a rodada, retomar [Prompt 3 — parte 2b](../../feitos/03-fluxo-por-conteudo-etapa-base.md). Partes 1a, 1b, 1c e 2a já mescladas. Resta a Nota de cada conteúdo. Só após a etapa completa e o merge vem o [ciclo 05](../05-ciclo-validar-e-replanejar.md), depois o [Prompt 4 — Calendário](../../abertos/04-calendario-de-revisoes.md). Não marcar o Prompt 3 como feito antes da 2b. Conferir sempre a ordem vigente.
 
 ## Correções aprovadas e testes de aceitação
 

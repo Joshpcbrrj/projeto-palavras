@@ -5,6 +5,7 @@
  * - Palavras e Frases: editar significado, nota e contexto (só Palavras), remover itens (com
  *   confirmação) e acrescentar itens, um por linha.
  * - Texto: acrescentar parágrafos no fim; com tradução alinhada, uma tradução por trecho novo.
+ * - A Nota do conteúdo (Prompt 3, parte 2b), abaixo dos itens ou dos parágrafos.
  * - A variante da lição (Decisão 22), só nos idiomas com mais de uma variante.
  *
  * Ao salvar, a versão nova abre para download com o evento "lição editada" (aviso de
@@ -29,6 +30,7 @@ import {
   showNewVersion,
 } from './notebookActions.js';
 import { openDialog, confirmDialog } from './dialog.js';
+import { CONTENT_NOTE_TEXTS, bindContentNote, contentNoteFieldHtml } from './noteToolbar.js';
 import { toast } from './toast.js';
 
 /** Textos fixos do diálogo (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -233,6 +235,10 @@ export function openEditLesson(
               )
             )
       }
+      ${contentNoteFieldHtml(session.notaConteudo ?? '', {
+        rotulo: CONTENT_NOTE_TEXTS.rotuloConteudo,
+        ajuda: CONTENT_NOTE_TEXTS.ajudaCurta,
+      })}
       <div data-lesson-details-host></div>
       <p class="field__help">${t.reviewHelp}</p>
       <p class="notebook-notice" data-notebook-status data-i18n-ignore role="alert"></p>
@@ -243,6 +249,7 @@ export function openEditLesson(
         <button type="button" class="btn btn--primary" data-save-edit>${t.salvar}</button>
       </div>`,
     bind(dialog, close) {
+      bindContentNote(dialog);
       // Tipo, campos e etiquetas (E03 2/2): não contam como dia de estudo.
       const details = lessonDetailsEditor(dialog.querySelector('[data-lesson-details-host]'), {
         notebookType: notebookType(notebook),
@@ -261,6 +268,7 @@ export function openEditLesson(
       }
       dialog.querySelector('[data-save-edit]').addEventListener('click', async () => {
         const edit = readEdit(dialog, content);
+        const notaConteudo = dialog.querySelector('[data-content-note]').value;
         let chosen;
         try {
           chosen = details.read();
@@ -281,7 +289,7 @@ export function openEditLesson(
           edited = saveLessonEdit(
             answer.turnMixed ? turnMixed(notebook) : notebook,
             lessonId,
-            { conteudo: edit, detalhes: chosen },
+            { conteudo: edit, detalhes: { ...chosen, notaConteudo } },
             { hoje: moment }
           );
         } catch (error) {

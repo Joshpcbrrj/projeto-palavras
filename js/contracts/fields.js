@@ -2,6 +2,11 @@ import { FIELD_FORMATS, LESSON_FIELDS, LESSON_TYPE_CATALOG } from '../config.js'
 import { isoDate, parseDate } from '../core/utils.js';
 
 export const MAX_FIELD_LENGTH = 200;
+/**
+ * Limite de uma nota: as notas gerais do Caderno (E02) e a Nota de cada conteúdo (Prompt 3,
+ * parte 2b), contado como `String.length`.
+ */
+export const MAX_NOTE_SIZE = 10000;
 export const YEAR_LIMITS = Object.freeze({ min: 1, max: 9999 });
 
 /**
@@ -58,6 +63,26 @@ export function validateContentFields(fields) {
     }
   }
   return Object.keys(result).length ? result : null;
+}
+
+/**
+ * A Nota de um conteúdo como os arquivos a guardam: as quebras de linha em `\n`, sem as linhas
+ * vazias do começo nem os espaços do fim. O recuo da primeira linha fica (é Markdown).
+ */
+export const contentNoteText = (value) =>
+  String(value ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/^(?:[^\S\n]*\n)+/, '')
+    .trimEnd();
+
+/**
+ * Nota do conteúdo avulso (`notaConteudo`, Prompt 3, parte 2b). Como nos `campos`, um valor
+ * inválido (outro tipo, vazio ou acima do limite) é descartado sozinho, nunca cortado, e o
+ * arquivo abre. Ao escrever, o app recusa a Nota grande demais antes de chegar aqui.
+ */
+export function validateContentNote(value) {
+  const note = typeof value === 'string' ? contentNoteText(value) : '';
+  return note && note.length <= MAX_NOTE_SIZE ? note : null;
 }
 
 /** A data existe no calendário (2026-02-30 não existe). */

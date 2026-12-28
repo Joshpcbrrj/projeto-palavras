@@ -22,10 +22,11 @@ import {
 } from '../config.js';
 import { ROUTES } from '../core/nav.js';
 import { fileTimestamp, isoDate, slug } from '../core/utils.js';
+import { contentNoteText } from '../contracts/fields.js';
 import { createPackage, validatePackage } from '../contracts/package.js';
 import { NOTEBOOK_FORMAT } from './notebook.js';
 import { mergeFieldValues } from './lesson-details.js';
-import { validateFields } from './notebook.js';
+import { validateFields, validateLessonNote } from './notebook.js';
 import { moveLesson } from './notebook-manage.js';
 import { TITLE_LABEL, lessonFieldLines, lessonTypeName } from './notebook-types.js';
 import { appendOpenLesson } from './open-notebooks.js';
@@ -151,6 +152,7 @@ export function newContent(type, { idioma: language, hoje: today = new Date() })
     titulo: '',
     texto: '',
     campos: fieldsFor(type, {}, today),
+    notaConteudo: '',
   };
 }
 
@@ -188,6 +190,7 @@ export function contentFromPackage(pkg) {
     titulo: pkg.titulo,
     texto: pkg.tipo === TYPES.TEXT ? pkg.texto : pkg.itens.join('\n'),
     campos: { ...pkg.campos },
+    notaConteudo: pkg.notaConteudo ?? '',
     pacote: pkg,
   };
 }
@@ -199,7 +202,7 @@ export const contentChanged = (content, initial) =>
 
 /**
  * Prévia de como o conteúdo aparece no livro: "Título: …", "Tipo: …", os campos do tipo e o
- * corpo. Os rótulos saem no idioma da interface.
+ * corpo e, no fim, a Nota (vazia, não aparece). Os rótulos saem no idioma da interface.
  * @param {object} content
  * @param {string} uiLanguage
  */
@@ -212,7 +215,14 @@ export function contentPreview(content, uiLanguage) {
       uiLanguage
     ),
     texto: content.texto.replace(/\r\n?/g, '\n').trim(),
+    notaConteudo: contentNoteText(content.notaConteudo),
   };
+}
+
+/** A Nota do conteúdo, só quando escrita; acima do limite, recusada (`notaGrande`). */
+function writtenNote(content) {
+  const note = contentNoteText(content.notaConteudo);
+  return note ? validateLessonNote({ notaConteudo: note }) : {};
 }
 
 /**
@@ -229,20 +239,24 @@ export function contentLesson(content) {
     idioma: content.idioma,
     texto: content.texto,
     ...(Object.keys(fields).length ? { campos: fields } : {}),
+    ...writtenNote(content),
   });
 }
 
 /**
  * O pacote do "Salvar avulso" (Decisão 81a): um pacote v3 de Texto com o tipo do conteúdo
  * (`tipoConteudo`) e os campos do tipo atual, sem revisão agendada. Reaberto, mantém o `id` e a
- * data de criação. No Idiomas, o pacote aberto inteiro, só com o título novo (D8).
+ * data de criação. No Idiomas, o pacote aberto inteiro, só com o título e a Nota novos (D8 e a
+ * parte 2b).
  * @throws {import('./notebook.js').NotebookError} conteúdo vazio ou campo inválido
  */
 export function contentPackage(content) {
   if (isLanguageContent(content)) {
+    const { notaConteudo: _note, ...pkg } = content.pacote;
     return validatePackage({
-      ...content.pacote,
-      titulo: content.titulo.trim() || content.pacote.titulo,
+      ...pkg,
+      titulo: content.titulo.trim() || pkg.titulo,
+      ...writtenNote(content),
     });
   }
   const lesson = contentLesson(content);
@@ -253,6 +267,7 @@ export function contentPackage(content) {
     // O Texto de Idiomas é o próprio modo do pacote, sem `tipoConteudo`.
     ...(LANGUAGE_TYPES.includes(content.tipo) ? {} : { tipoConteudo: content.tipo }),
     ...(Object.keys(fields).length ? { campos: fields } : {}),
+    ...writtenNote(content),
     ...(content.pacote ? { id: content.pacote.id, criadoEm: content.pacote.criadoEm } : {}),
   });
 }
@@ -318,6 +333,7 @@ export function contentLessonInput(content) {
     ...(Object.keys(fields).length ? { campos: fields } : {}),
     // As etiquetas do "Novo conteúdo" (D4 da parte 1c) vão para o Caderno; o avulso não as guarda.
     ...(content.etiquetas?.length ? { etiquetas: [...content.etiquetas] } : {}),
+    ...writtenNote(content),
   };
 }
 

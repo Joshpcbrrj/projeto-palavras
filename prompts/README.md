@@ -19,7 +19,7 @@ O procedimento comum de todos os prompts (quadro de decisões, leitura, pré-con
 
 ## Ordem
 
-**Prioridade vigente (Decisão 86).** Concluir a [Estabilização 00–14](estabilizacao/README.md) antes da parte 2b do Prompt 3. A rodada usa identificadores e pastas próprios, sem alterar os 74 números ativos da base auditada. O complemento de comparação por linhas entra apenas depois do Editor Markdown. O ciclo 05 ocorre depois de cada etapa principal completa do Bloco B.
+**Prioridade vigente (Decisão 86).** A [Estabilização 00–14](estabilizacao/README.md) veio antes da parte 2b do Prompt 3, e as duas estão feitas. A rodada usa identificadores e pastas próprios, sem alterar os 74 números ativos da base auditada. O complemento de comparação por linhas entra apenas depois do Editor Markdown. O ciclo 05 ocorre depois de cada etapa principal completa do Bloco B.
 
 **Histórico das questões da Decisão 80**, em [decisoes/](decisoes/README.md), um arquivo por questão, com a [análise da fila](planejamento/saidas/80-analise-da-fila.md). As nove foram respondidas em 17/12/2026 e viraram a Decisão 81: o Bloco B foi reescrito sob o layout da Decisão 80, os Blocos C a G ganharam um ajuste curto no topo dos prompts afetados (a reescrita completa vem no ciclo 05 antes de cada bloco), e os Prompts 32, 33, 87 e a E20 foram encerrados (em [feitos/](feitos/)). A renumeração em sequência direta (1, 2, 3…), com a pasta `prompts/abertos/`, foi feita no PR seguinte (Decisão 81m), com a tabela "número antigo → número novo" no fim deste arquivo. Nos prompts ainda não reescritos, "lição" na parte que a pessoa vê se lê "conteúdo" depois da etapa base (Decisão 81j).
 
@@ -71,7 +71,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [1 — CSS dividido por área](feitos/01-css-dividido-por-area.md) (Decisões 67 e 82; 3.42.1)
 - [x] [2 — Telas em JS divididas por responsabilidade](feitos/02-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68; 3.42.2 e 3.42.3)
 - [x] [2a — Correções do estudo achadas na revisão do Prompt 2](feitos/02a-correcoes-do-estudo.md) (ciclo 05 do Prompt 2; correção, sem ciclo 05 depois; 3.42.4)
-- [ ] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](abertos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; E20 incorporada, falta apenas 2b após a Estabilização 14)
+- [x] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](feitos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; E20 incorporada; 3.43.0 a 3.46.0 e, a Nota, 3.50.0; Decisão 101)
 - [ ] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias](abertos/04-calendario-de-revisoes.md) (Decisão 74b)
 - [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisões 74f e 94, em duas partes. Substitui os antigos Prompts 32 e 33)
 - [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c)

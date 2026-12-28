@@ -28,6 +28,7 @@ Guardar num Caderno o material que a pessoa está estudando, com o progresso.
 - Ao incrementar, um material de outro idioma-base é recusado ("Este material está em {material}; este Caderno é de {caderno}. Crie outro Caderno para ele.").
 - Cada arquivo enviado é validado antes de qualquer alteração: o de outra versão do app é recusado com a mensagem de versão, e o que não é um Caderno também.
 - Só um PDF ou EPUB avulso no formato atual pode virar Caderno ("Só um PDF ou EPUB de material avulso no formato atual do app pode virar um Caderno.").
+- A Nota do material avulso, quando há, vira a Nota do conteúdo no Caderno.
 - Limites do Caderno: 20 MB e 500 conteúdos.
 
 ## Erros e recuperação

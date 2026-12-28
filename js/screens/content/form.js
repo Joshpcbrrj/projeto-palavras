@@ -10,6 +10,7 @@
 
 import { FIELD_FORMATS, LANGUAGES, LESSON_FIELDS, LESSON_TYPE_CATALOG } from '../../config.js';
 import { html } from '../../core/dom.js';
+import { markdownHtml } from '../../core/markdown.js';
 import {
   CONTENT_EDITOR_TEXTS,
   SAVE_FORMATS,
@@ -20,6 +21,8 @@ import {
 } from '../../study/content-editor.js';
 import { MAX_FIELD_LENGTH, TYPE_LABEL, YEAR_LIMITS } from '../../study/notebook-types.js';
 import { MAX_TITLE } from '../../study/notebook-manage.js';
+import { contentNoteSection } from '../../study/notebook-content.js';
+import { contentNoteFieldHtml } from '../../ui/noteToolbar.js';
 import { saveStatusHtml } from '../../ui/saveStatus.js';
 
 /** Os nomes vão em português na página; o tradutor os troca pelo idioma da interface. */
@@ -78,8 +81,32 @@ export function fieldsHtml(content) {
   return keys.map((key) => fieldHtml(key, content.campos[key]));
 }
 
-/** "Como aparece no livro": "Título: …", "Tipo: …", os campos e o corpo. */
-export function previewHtml(content) {
+/** Fora de um Caderno, um link da Nota não leva a nada: fica o texto, como no arquivo avulso. */
+const NO_NOTEBOOK = Object.freeze({ sessoes: Object.freeze([]) });
+
+/** A Nota na prévia: o mesmo Markdown do PDF e do EPUB, sob o título "Nota"; vazia, nada. */
+function previewNoteHtml(markdown, notebook) {
+  const note = contentNoteSection(notebook, markdown, SOURCE_LANGUAGE);
+  if (!note) return '';
+  const body = markdownHtml(note.blocos, {
+    tituloBase: 4,
+    link: (span, inner) =>
+      span.link.rotulo
+        ? html`<span class="content-book__link" title="${span.link.rotulo}">${inner}</span>`
+        : inner,
+  });
+  return html`<section class="content-book__note" data-preview-note>
+    <h3 class="content-book__note-title">${note.titulo}</h3>
+    <div data-i18n-ignore>${body}</div>
+  </section>`;
+}
+
+/**
+ * "Como aparece no livro": "Título: …", "Tipo: …", os campos, o corpo e a Nota.
+ * @param {object} content
+ * @param {object} [notebook] o Caderno do conteúdo, para os links da Nota
+ */
+export function previewHtml(content, notebook = NO_NOTEBOOK) {
   const preview = contentPreview(content, SOURCE_LANGUAGE);
   return html`<p class="content-book__line">
       <strong><span>${TITLE_LINE}</span>:</strong> <span data-i18n-ignore>${preview.titulo}</span>
@@ -92,7 +119,8 @@ export function previewHtml(content) {
         </p>`
     )}
     <hr class="content-book__rule" />
-    <p class="content-book__body" data-i18n-ignore>${preview.texto}</p>`;
+    <p class="content-book__body" data-i18n-ignore>${preview.texto}</p>
+    ${previewNoteHtml(preview.notaConteudo, notebook)}`;
 }
 
 /** O nome do tipo no título da barra ("Novo conteúdo · Diário"). */
@@ -194,7 +222,7 @@ function barTitleHtml(content, edit) {
 /**
  * A tela inteira do editor.
  * @param {object} content o conteúdo (`newContent`, `contentFromPackage` ou `contentFromLesson`)
- * @param {object} [view] `edit`: a lição editada (`numero` e o título do `caderno`); `fromNotebook`:
+ * @param {object} [view] `edit`: a lição editada (`numero`, o título do `caderno` e o próprio Caderno, `notebook`); `fromNotebook`:
  *   o editor veio de um Caderno (o "Novo conteúdo" ou a edição: a volta leva ao card e as etiquetas
  *   aparecem, D4); `types`: os tipos do seletor
  */
@@ -282,6 +310,7 @@ ${content.texto}</textarea
           >
           <span class="field__help" id="contentTextHelp">${locked ? t.somenteLeitura : t.ajudaTexto}</span>
         </div>
+        ${contentNoteFieldHtml(content.notaConteudo)}
         ${edit?.traducoes ? html`<div class="content-translations" data-content-translations></div>` : ''}
         ${
           fromNotebook
@@ -296,7 +325,7 @@ ${content.texto}</textarea
       </form>
       <aside class="content-book" aria-labelledby="contentBookTitle">
         <h2 class="content-book__title" id="contentBookTitle">${t.previa}</h2>
-        <div class="content-book__page" data-content-preview>${previewHtml(content)}</div>
+        <div class="content-book__page" data-content-preview>${previewHtml(content, edit?.notebook)}</div>
       </aside>
     </div>
   </section>`;
