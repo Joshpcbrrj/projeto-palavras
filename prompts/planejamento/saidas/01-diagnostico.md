@@ -1,6 +1,6 @@
 # 01 — Diagnóstico: auditoria geral do SkillHNotes
 
-Saída do planejamento 01 ([../01-auditoria-e-diagnostico.md](../01-auditoria-e-diagnostico.md)). É o relatório da auditoria geral feita em 10/12/2026, só leitura, a partir do pacote de auditoria (Prompts 00 a 07), na versão 3.24.12. O texto abaixo é o relatório entregue ao dono do projeto, sem mudanças. As decisões tomadas a partir dele estão em [02-decisoes.md](02-decisoes.md) e no [DECISOES.md](../../../DECISOES.md) (Decisões 49 a 63).
+Saída do planejamento 01 ([../01-auditoria-e-diagnostico.md](https://github.com/Joshpcbrrj/projeto-palavras/blob/6dd2c881285167c6b5422c569ccbdf30f3bfd561/prompts/planejamento/01-auditoria-e-diagnostico.md)). É o relatório da auditoria geral feita em 10/12/2026, só leitura, a partir do pacote de auditoria (Prompts 00 a 07), na versão 3.24.12. O texto abaixo é o relatório entregue ao dono do projeto, sem mudanças. As decisões tomadas a partir dele estão em [02-decisoes.md](02-decisoes.md) e no [DECISOES.md](../../../DECISOES.md) (Decisões 49 a 63).
 
 **Correções feitas depois da entrega**
 

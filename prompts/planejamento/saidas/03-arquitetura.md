@@ -1,6 +1,6 @@
 # 03 — Arquitetura e princípios
 
-Saída do planejamento 03 ([../03-arquitetura-e-principios.md](../03-arquitetura-e-principios.md)), em 10/12/2026, na versão 3.24.13. O resultado principal é o [PLANO-EVOLUCAO.md](../../../PLANO-EVOLUCAO.md) (princípios, arquitetura-alvo, modelo de dados, direção visual e horizonte). Aqui fica o que apoia o plano e o que o 04 precisa saber.
+Saída do planejamento 03 ([../03-arquitetura-e-principios.md](https://github.com/Joshpcbrrj/projeto-palavras/blob/f4e961e4222408fe5cece390c354368ba789cb9c/prompts/planejamento/03-arquitetura-e-principios.md)), em 10/12/2026, na versão 3.24.13. O resultado principal é o [PLANO-EVOLUCAO.md](../../../PLANO-EVOLUCAO.md) (princípios, arquitetura-alvo, modelo de dados, direção visual e horizonte). Aqui fica o que apoia o plano e o que o 04 precisa saber.
 
 **Como ler:** [F] é fato conferido no código ou no navegador, [I] é conclusão a partir dele e [R] é recomendação.
 

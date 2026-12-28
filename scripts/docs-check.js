@@ -47,8 +47,8 @@ export const TRACEABILITY = 'prompts/planejamento/saidas/estabilizacao-13c-rastr
 export const QUEUE = 'prompts/README.md';
 export const ROUND = 'prompts/estabilizacao/README.md';
 export const FEATURES = 'docs/FUNCIONALIDADES.md';
-/** Um prompt da fila ou da rodada, aberto ou na pasta antiga dos concluídos. */
-const PROMPT_FILE = /^prompts\/(?:estabilizacao\/)?(abertos|feitos)\/[^/]+\.md$/;
+/** Um prompt da fila, da rodada ou do planejamento, ou na pasta antiga dos concluídos. */
+const PROMPT_FILE = /^prompts\/(?:estabilizacao\/)?(abertos|feitos|planejamento)\/[^/]+\.md$/;
 /** O link de um prompt executado: a versão dele num commit, com o SHA completo. */
 const PINNED = /^https:\/\/github\.com\/Joshpcbrrj\/projeto-palavras\/blob\/[0-9a-f]{40}\//;
 const RELEASE_PROMPTS = new Set(['32', '33']);
@@ -392,8 +392,8 @@ export function checkIds(repo) {
 }
 
 /**
- * Todo prompt executado é apagado (Decisão 103): nenhum fica em `feitos/` nem em `abertos/`
- * com "Feito" marcado, e um item `[x]` da fila aponta para a versão do commit.
+ * Todo prompt executado é apagado (Decisão 103): nenhum fica em `feitos/`, nem em `abertos/`
+ * ou no planejamento com "Feito" marcado, e um item `[x]` da fila aponta para a versão do commit.
  */
 function checkExecutedPrompts(repo) {
   const problems = [];
@@ -401,7 +401,7 @@ function checkExecutedPrompts(repo) {
     const folder = PROMPT_FILE.exec(file)?.[1];
     if (!folder) continue;
     const box = /^- \[x\] Feito\s*$/m.exec(text);
-    if (folder === 'abertos' && !box) continue;
+    if (folder !== 'feitos' && !box) continue;
     problems.push({
       rule: 'id',
       file,

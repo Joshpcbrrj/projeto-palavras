@@ -1,6 +1,6 @@
 # Conflitos e sobreposições da nova visão
 
-Levantamento feito ao trazer os documentos do Notion para o repositório (07/12/2026). É o ponto de partida da etapa 02 do planejamento ([../02-visao-e-decisoes.md](../02-visao-e-decisoes.md)), que confirma cada item no código e leva os conflitos ao dono do projeto. Até lá, valem o `CLAUDE.md` e o `DECISOES.md`.
+Levantamento feito ao trazer os documentos do Notion para o repositório (07/12/2026). É o ponto de partida da etapa 02 do planejamento ([../02-visao-e-decisoes.md](https://github.com/Joshpcbrrj/projeto-palavras/blob/6dd2c881285167c6b5422c569ccbdf30f3bfd561/prompts/planejamento/02-visao-e-decisoes.md)), que confirma cada item no código e leva os conflitos ao dono do projeto. Até lá, valem o `CLAUDE.md` e o `DECISOES.md`.
 
 > **Situação em 10/12/2026:** todas as linhas abaixo (C1 a C10) e as ideias novas do Notion (N1 a N10, seção 4) foram decididas nas Decisões 47 e 49 a 63. O resumo está em [../saidas/02-decisoes.md](../saidas/02-decisoes.md). As tabelas ficam como registro do levantamento.
 

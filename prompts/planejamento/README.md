@@ -23,17 +23,17 @@ E01 (implementação pequena) → 05 Ciclo: validar e replanejar → E02 → 05 
 
 ## Ordem
 
-- [x] [01 — Auditoria e diagnóstico (só leitura)](01-auditoria-e-diagnostico.md)
-- [x] [02 — Visão e decisões do dono do projeto](02-visao-e-decisoes.md)
-- [x] [03 — Arquitetura e princípios](03-arquitetura-e-principios.md)
-- [x] [04 — Primeiras etapas: escrever os prompts E01 a E03](04-primeiras-etapas.md)
+- [x] [01 — Auditoria e diagnóstico (só leitura)](https://github.com/Joshpcbrrj/projeto-palavras/blob/6dd2c881285167c6b5422c569ccbdf30f3bfd561/prompts/planejamento/01-auditoria-e-diagnostico.md)
+- [x] [02 — Visão e decisões do dono do projeto](https://github.com/Joshpcbrrj/projeto-palavras/blob/6dd2c881285167c6b5422c569ccbdf30f3bfd561/prompts/planejamento/02-visao-e-decisoes.md)
+- [x] [03 — Arquitetura e princípios](https://github.com/Joshpcbrrj/projeto-palavras/blob/f4e961e4222408fe5cece390c354368ba789cb9c/prompts/planejamento/03-arquitetura-e-principios.md)
+- [x] [04 — Primeiras etapas: escrever os prompts E01 a E03](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/planejamento/04-primeiras-etapas.md)
 - [ ] [05 — Ciclo: validar e replanejar](05-ciclo-validar-e-replanejar.md) (depois de cada etapa; ciclo da E01 feito em 11/12/2026, registrado no "Diário de aprendizado" do `PLANO-EVOLUCAO.md`)
 
 Para executar: abrir uma **sessão nova** do Claude Code na raiz do repositório e pedir `Execute o prompt prompts/planejamento/NN-nome.md`. Uma sessão por prompt. Cada prompt lê os arquivos que precisa e grava o resultado em [saidas/](saidas/), para que o próximo não dependa do histórico da conversa.
 
 ## Pastas
 
-- [contexto/](contexto/): os documentos da visão vindos do Notion (02 visão, 03 ideias, 04 identidade visual) e o levantamento [CONFLITOS-E-SOBREPOSICOES.md](contexto/CONFLITOS-E-SOBREPOSICOES.md). **Não são prompts e não são requisitos aprovados.** Em [contexto/originais/](contexto/originais/) ficam os prompts 00, 01 e 05 do Notion, como foram escritos, para consulta; os prompts 01 a 04 desta pasta os substituem.
+- [contexto/](contexto/): os documentos da visão vindos do Notion (02 visão, 03 ideias, 04 identidade visual) e o levantamento [CONFLITOS-E-SOBREPOSICOES.md](contexto/CONFLITOS-E-SOBREPOSICOES.md). **Não são prompts e não são requisitos aprovados.** Em [contexto/originais/](contexto/originais/) ficam os prompts 00, 01 e 05 do Notion, como foram escritos, para consulta; os prompts 01 a 04 desta rodada, já executados e apagados (Decisão 103), os substituíram.
 - [saidas/](saidas/): o relatório de cada etapa (`01-diagnostico.md`, `02-decisoes.md`…). Cada etapa lê as anteriores.
 
 ## Fontes e confiabilidade

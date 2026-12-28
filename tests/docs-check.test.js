@@ -214,11 +214,14 @@ describe('IDs por fila', () => {
       [TRACEABILITY]: `| 3 | [03-fluxo](${pinned('abertos/03-fluxo.md')}) |
 | 13a | [13a-tipos](../../abertos/13a-tipos.md) |`,
       'prompts/feitos/02-telas.md': '# 2',
+      'prompts/planejamento/01-auditoria.md': '# 1\n\n- [x] Feito\n',
+      'prompts/planejamento/05-ciclo.md': '# 5, que se repete',
       'prompts/estabilizacao/abertos/13-consistencia.md': '# 13\n\n- [x] Feito\n',
     });
     expect(checkIds(repo).map((p) => [p.file, p.line, p.detail])).toEqual([
       ['prompts/estabilizacao/abertos/13-consistencia.md', 3, '- [x] Feito'],
       ['prompts/feitos/02-telas.md', 1, 'feitos/'],
+      ['prompts/planejamento/01-auditoria.md', 3, '- [x] Feito'],
       [QUEUE, 1, '3'],
     ]);
   });

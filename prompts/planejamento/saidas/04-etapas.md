@@ -1,6 +1,6 @@
 # 04 — Primeiras etapas
 
-Saída do planejamento 04 ([../04-primeiras-etapas.md](../04-primeiras-etapas.md)), em 10/12/2026, na versão 3.24.13. As etapas ficam em [PLANO-EVOLUCAO.md](../../../PLANO-EVOLUCAO.md) ("Próximas etapas"), e os prompts, em `prompts/E01-…` a `E03-…`.
+Saída do planejamento 04 ([../04-primeiras-etapas.md](https://github.com/Joshpcbrrj/projeto-palavras/blob/36e30490e9104bb2d85e89be4b17861d27c1ebff/prompts/planejamento/04-primeiras-etapas.md)), em 10/12/2026, na versão 3.24.13. As etapas ficam em [PLANO-EVOLUCAO.md](../../../PLANO-EVOLUCAO.md) ("Próximas etapas"), e os prompts, em `prompts/E01-…` a `E03-…`.
 
 **Como ler:** [F] é fato conferido no código ou nos arquivos, [I] é conclusão a partir dele e [R] é recomendação. As escolhas abaixo foram aprovadas pelo dono do projeto nesta sessão.
 

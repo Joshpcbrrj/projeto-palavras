@@ -1,6 +1,6 @@
 # 02 — Decisões do dono do projeto
 
-Saída do planejamento 02 ([../02-visao-e-decisoes.md](../02-visao-e-decisoes.md)), em 10/12/2026, a partir do [diagnóstico](01-diagnostico.md). O texto completo de cada decisão está no [DECISOES.md](../../../DECISOES.md); aqui fica o resumo de cada linha de [CONFLITOS-E-SOBREPOSICOES.md](../contexto/CONFLITOS-E-SOBREPOSICOES.md) e o que ficou para depois.
+Saída do planejamento 02 ([../02-visao-e-decisoes.md](https://github.com/Joshpcbrrj/projeto-palavras/blob/6dd2c881285167c6b5422c569ccbdf30f3bfd561/prompts/planejamento/02-visao-e-decisoes.md)), em 10/12/2026, a partir do [diagnóstico](01-diagnostico.md). O texto completo de cada decisão está no [DECISOES.md](../../../DECISOES.md); aqui fica o resumo de cada linha de [CONFLITOS-E-SOBREPOSICOES.md](../contexto/CONFLITOS-E-SOBREPOSICOES.md) e o que ficou para depois.
 
 ## Conflitos e ideias
 
