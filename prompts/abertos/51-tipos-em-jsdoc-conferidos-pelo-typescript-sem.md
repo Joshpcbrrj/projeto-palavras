@@ -1,42 +1,58 @@
 # PROMPT 51 — Tipos em JSDoc conferidos pelo TypeScript, sem build
 
-**Critério da revisão de qualidade (Decisão 94)** — Aproveitar JSDoc local já existente. Definir a checagem gradual sem alterar o carregamento do site.
-
 - [ ] Feito
 
-```txt
-Escopo: anotar tipos e conferir na CI, sem mudar o comportamento nem os arquivos servidos. Fica fora: converter arquivos para .ts.
+Segue o [contrato](../CONTRATO.md).
 
-Contexto: Projeto SkillHNotes. Decisões A4 e A8. O app não tem etapa de build: o GitHub Pages serve a raiz da main. Os formatos têm JSON Schema desde o Prompt 31. Os módulos puros (formatos, Caderno, revisão, progresso, porta de plataforma) são o núcleo compartilhado entre o site e a extensão.
+## Objetivo
 
-Tarefa: Descrever os tipos dos módulos puros em JSDoc e fazer o TypeScript conferir esses tipos no `npm run check` e na CI.
+Erros de tipo nos módulos puros aparecem no `npm run check` e na CI, sem mudar o que o site serve.
 
-## 1. Levantamento antes de editar
-- Ler os módulos puros, js/platform/, o tsconfig ou jsconfig, se existir, o eslint.config.js, o npm run check e o workflow da CI.
-- Medir quantos erros o TypeScript aponta com `checkJs` ligado em cada pasta. Propor a ordem (do mais usado ao menos usado) e o nível de rigor inicial. Apresentar o plano e aguardar aprovação.
+## Estado atual
 
-## 2. Configuração
-- TypeScript só como dependência de desenvolvimento. tsconfig.json com `allowJs`, `checkJs`, `noEmit`, módulos ES e a lista de arquivos conferidos, que cresce aos poucos.
-- Tipos compartilhados (Caderno, lição, item, progresso, pacote, porta de plataforma) em typedefs JSDoc num arquivo fora de js/ e css/ (por exemplo, types/), para não entrar em ARQUIVOS_APP. Cada typedef cita o schema correspondente do Prompt 31.
-- Script `typecheck` no package.json, chamado pelo `npm run check` e pela CI.
+O app não tem build, e o GitHub Pages serve a raiz da `main`. Muitos módulos de `js/study/`, `js/contracts/` e `js/core/` já têm JSDoc local, sem conferência. Os formatos têm JSON Schema desde o Prompt 31.
 
-## 3. Anotar
-- Módulos puros primeiro: formatos e validação, Caderno, revisão, progresso, porta de plataforma. As telas ficam para depois.
-- Erro de tipo que revela defeito real vira PR fix/... próprio, salvo se bloquear este prompt. Nenhuma mudança de comportamento aqui.
-- Sem `any` novo sem comentário que justifique.
+## Pré-condições e dependências
 
-## 4. Documentação e testes
-- contributing.md (três idiomas): como escrever os tipos e rodar a conferência. CHANGELOG com a versão nova. Marcar no plano.
-- Testes: os existentes continuam passando sem mudança; o typecheck falha num caso de exemplo (tipo errado proposital num arquivo de teste fora do app).
+Depende dos Prompts 31 e 50.
 
-## Validação
-`npm run check` (com o typecheck). Conferir que nenhum arquivo servido mudou além dos comentários JSDoc e que o site abre igual.
+## Decisões
 
-## Git
-- Branch: `refactor/tipos-jsdoc`.
-- Commit: `refactor: type-check pure modules with JSDoc and TypeScript`.
-- Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
+Valem 33 (A4 e A8) e 100(c). Abertas, para o quadro, com a medição de quantos erros o TypeScript aponta em cada pasta:
 
-## Relatório final
-Arquivos conferidos, erros encontrados e corrigidos, defeitos levados a PRs próprios, o que falta anotar e limitações.
-```
+- a ordem das pastas e o rigor inicial;
+- o lugar dos tipos compartilhados.
+
+## Escopo e exclusões
+
+**Entra:** a configuração, os tipos compartilhados e a anotação dos módulos puros (contratos, Caderno, revisão e progresso).
+
+**Fica para depois:** as telas e a porta de plataforma, que nasce no Prompt 43 já com tipos. **Fora:** arquivos `.ts` no app e qualquer mudança de comportamento.
+
+## Requisitos
+
+- **Decidido (A4, A8):** TypeScript só como dependência de desenvolvimento, com `allowJs`, `checkJs` e `noEmit`. A lista de arquivos conferidos cresce aos poucos.
+- **Decidido:** aproveitar o JSDoc que já existe. Os tipos compartilhados ficam fora de `js/` e `css/`, para não entrar em `APP_FILES`, e cada um cita o schema dele.
+- **Decidido:** o script `typecheck` entra no `npm run check` e na CI.
+- **Decidido:** nenhum `any` novo sem comentário com o motivo. Nenhuma regra afrouxada para a contagem baixar.
+- **Decidido:** erro que revela defeito real vira PR `fix/` próprio, salvo se bloquear este.
+- **Parar e perguntar:** mudança de código que não seja comentário; tempo do `npm run check` acima do que o plano fixar.
+
+## Testes e aceite
+
+- Os testes atuais passam sem mudança.
+- Um arquivo de exemplo, fora do app, com um tipo errado de propósito, faz o `typecheck` falhar; o corrigido passa.
+- Os arquivos servidos mudam só nos comentários, conferido pelo diff, e o site abre igual.
+- **Aceite:** a lista de arquivos conferidos e a dos que faltam ficam registradas, com zero erro nos primeiros.
+
+## Documentação
+
+O guia de contribuição nos idiomas em vigor (como escrever os tipos e rodar a conferência), o PLANO-APRENDIZAGEM e o CHANGELOG. Com arquivo publicado alterado, a versão sobe pelo `npm run version:plan`.
+
+## Rastreabilidade
+
+ID 51 da matriz. Critério da revisão de qualidade (Decisão 94): aproveitar o JSDoc existente, com checagem gradual e sem mudar o carregamento do site.
+
+## Encerramento
+
+Branch `refactor/jsdoc-types`; commit `refactor: type-check pure modules with JSDoc and TypeScript`. Depois do merge, o Prompt 52.

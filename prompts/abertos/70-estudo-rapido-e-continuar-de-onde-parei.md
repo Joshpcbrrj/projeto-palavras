@@ -1,41 +1,80 @@
 # PROMPT 70 — Estudo rápido de 5 minutos e continuar de onde parei
 
-**Critério da revisão de qualidade (Decisão 94)** — Conferir interrupção e retomada sem armazenamento permanente. Explicitar quando baixar o progresso.
-
 - [ ] Feito
 
-> **Ajuste da Decisão 81 (17/12/2026):** O "continuar de onde parei" aparece em "Continuar", na tela inicial (Decisão 80c, [Prompt 3](../feitos/03-fluxo-por-conteudo-etapa-base.md)), junto do "Abrir marcador". Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+Segue o [contrato](../CONTRATO.md).
 
-```txt
-Escopo: (1) estudo rápido: uma rodada curta com itens das lições atrasadas e de hoje, para a fila do banco ou o ônibus; (2) continuar de onde parei: a posição do último estudo vai no arquivo baixado e o app oferece retomar. Fica fora: guardar a posição no navegador e mudar a etapa das lições pela rodada rápida.
+## Objetivo
 
-Contexto: Projeto SkillHNotes. Decisões 9, 23, 37, 44 e 45. Os prompts anteriores a este na fila já estão concluídos: a fila do dia (Prompt 66) junta as revisões dos Cadernos abertos. No dia a dia, muitas vezes só há cinco minutos, e quem fecha o navegador no meio de uma lição quer voltar ao mesmo ponto.
+Com cinco minutos livres, a pessoa faz uma rodada curta. Quem parou no meio de um conteúdo volta ao mesmo ponto ao abrir o arquivo.
 
-Tarefa: Criar o estudo rápido e o continuar de onde parei.
+## Estado atual
 
-## 1. Levantamento antes de editar
-- Ler a fila do dia (Prompt 66), os níveis "Entendi" e "Revisar" por item (Decisão 23), a revisão (22, feito) e o que o arquivo baixado já guarda da sessão. Apresentar o plano e aguardar aprovação.
+- A fila do dia (4b e 66) junta os vencidos dos Cadernos abertos e tem a sessão de erros, com fim e sem mudar datas.
+- "Continuar", na tela inicial, abre o conteúdo salvo, o Marcador e o calendário.
+- O Marcador guarda o progresso de um estudo avulso. O Caderno não guarda a posição.
 
-## 2. Estudo rápido
-- Botão "5 minutos" (a pessoa pode trocar por 3 ou 10) na fila do dia e no painel do Caderno: itens das lições atrasadas e de hoje, primeiro os marcados "Revisar", com voz e as camadas do texto.
-- Os itens podem ser marcados "Entendi" ou "Revisar", e o dia conta como dia de estudo (Decisão 9). A etapa e a data das lições não mudam: a revisão da lição inteira continua com "Lembrei" e "Preciso rever".
+## Pré-condições e dependências
 
-## 3. Continuar de onde parei
-- Ao baixar o Caderno ou o material avulso, a última lição e a posição (item ou parágrafo) vão num campo opcional. Ao abrir o arquivo, "Continuar de onde parei" leva ao mesmo ponto.
-- Campo opcional no formato, atualizando o JSON Schema e os arquivos de referência (Prompt 31). Nada é guardado no navegador.
+Depende dos Prompts 4b, 7, 31 e 66. Demo aprovada do botão, da rodada e da oferta de continuar.
 
-## 4. Textos, documentação e testes
-- Textos nos 8 idiomas. Atualizar docs/ (três idiomas), o docs/FORMATO-CADERNO.md, o guia de uso (fonte) e o CHANGELOG com a versão nova (funcionalidade: sobe o número do meio).
-- Testes: rodada de 3, 5 e 10 minutos, escolha dos itens (atrasadas, "Revisar" primeiro), vários Cadernos, Caderno sem atrasadas, níveis por item, dia de estudo registrado, etapa e data mantidas, posição salva no download e retomada, posição de uma lição apagada, arquivo sem o campo, schema, textos nos 8 idiomas e teste de ponta a ponta (cinco minutos no celular).
+## Decisões
 
-## Validação
-`npm run check`. Conferir no celular: rodada de 5 minutos, baixar, reabrir e continuar.
+Valem 9, 23, 33, 37, 45, 53, 80(c), 81 e 100(k, o, p). Abertas, para o quadro:
 
-## Git
-- Branch: `feat/estudo-rapido-e-continuar`.
-- Commit: `feat: add a five-minute session and resume where you left off`.
-- Abrir PR contra a main, com a versão nova. Não fazer push sem autorização.
+- se a rodada curta é uma opção da sessão de erros ou uma sessão própria (recomendação: a mesma base, com o tempo como limite);
+- o que acontece quando o tempo acaba no meio de um item;
+- o campo da posição e o que ela guarda em cada tipo de conteúdo.
 
-## Relatório final
-Rodada rápida (escolha dos itens, regras), posição salva, campo novo, testes e limitações.
-```
+## Escopo e exclusões
+
+**Entra:** a rodada de 3, 5 ou 10 minutos e a posição salva no arquivo baixado.
+
+**Fora:** guardar a posição no navegador, mudar etapa ou data pela rodada e cronômetro de pressão.
+
+## Requisitos
+
+### Estudo rápido
+
+- **Decidido:** botão "5 minutos", com 3 e 10 como opções, na fila do dia e no painel do Caderno.
+- **Decidido:** entram itens dos conteúdos atrasados e de hoje, primeiro os marcados "Revisar", com voz e as camadas do texto. A elegibilidade é a mesma da fila (100p).
+- **Decidido (23, 9):** os itens podem ser marcados "Entendi" ou "Revisar", e o dia conta como dia de estudo. A etapa e a data não mudam: a revisão inteira continua com "Lembrei" e "Preciso rever".
+- **Decidido:** a rodada tem fim, mostra o que foi visto e oferece parar ou seguir. O tempo é um limite, e não uma cobrança.
+
+### Continuar de onde parei
+
+- **Decidido:** ao baixar, o último conteúdo e a posição (item ou parágrafo) vão num campo opcional. Ao abrir, "Continuar de onde parei" leva ao mesmo ponto, em "Continuar", junto do Marcador.
+- **Decidido:** a pessoa é avisada de quando baixar para não perder a posição. Fechar sem baixar perde o que não foi salvo, e o app diz isso (100o).
+- **Parar e perguntar:** campo além da posição; qualquer dado no navegador; mudança no Marcador.
+
+## Contratos e fluxos
+
+- Interrupção: trocar de aba mantém a rodada na visita; sair pede confirmação só se houver marcação não baixada.
+- Conteúdo apagado, movido ou editado: a posição leva ao ponto mais próximo que existe ou some, com explicação.
+- Mudar só a posição não conta como mudança do conteúdo nem gera versão nova sozinha. Confirmar no plano com a regra de versão.
+- O resumo de exportação (4c) diz que a posição vai no arquivo, e o compartilhamento (61) não a leva.
+
+## Privacidade e acessibilidade
+
+Nada guardado no navegador. Tempo restante disponível sem anúncio a cada segundo, pausa, foco no resumo ao terminar, `prefers-reduced-motion`, 320 px, 8 idiomas. Autorização antes da voz online, com a escolha valendo só durante a visita (89).
+
+## Testes e aceite
+
+- Rodada de 3, 5 e 10 minutos com o relógio do teste; "Revisar" primeiro; vários Cadernos; nada vencido; menos itens que o tempo.
+- Marcações por item, dia de estudo registrado, etapas e datas iguais antes e depois.
+- Posição em Palavras, Frases e Texto; conteúdo apagado e editado; arquivo sem o campo; ida e volta do `.shn` e do JSON; schema.
+- **Ponta a ponta com axe, no celular:** rodada de cinco minutos, baixar, reabrir e continuar.
+- **Aceite:** ao reabrir o arquivo, o mesmo item ou parágrafo está na tela.
+- **Pendência registrada no Prompt 49:** o mesmo arquivo continuado na extensão.
+
+## Documentação
+
+As páginas da fila do dia e da [tela inicial](../../docs/funcionalidades/home-screen.md), ou os destinos delas depois do 34, os formatos, a arquitetura, o guia de uso (fonte) e o CHANGELOG.
+
+## Rastreabilidade
+
+ID 70 da matriz. Critério da revisão de qualidade (Decisão 94): interrupção e retomada sem armazenamento permanente, com o momento de baixar explícito. Incorporado: o ajuste da Decisão 81.
+
+## Encerramento
+
+Branch `feat/quick-study-resume`; commit `feat: add a short study round and resume where you left off`. Depois do merge, o ciclo 05 antes do Bloco F e o Prompt 42.

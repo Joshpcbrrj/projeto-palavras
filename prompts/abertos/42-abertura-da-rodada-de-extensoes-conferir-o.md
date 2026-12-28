@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** O núcleo de aprendizagem (Prompts 50 a 55, 66 e 70) vem antes das extensões (Decisão 100c). As pré-condições passam a incluir o 40a e o núcleo mesclados, e o plano das extensões é conferido também contra o histórico, a fila, a meta e a posição salva. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 > Ponte para a próxima rodada. Só executar depois de o Prompt 41 estar mesclado. Os Prompts 43 a 49 ficam nesta mesma pasta (prompts/).
 
 ```txt

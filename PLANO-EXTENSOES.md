@@ -283,7 +283,7 @@ Levantados na revisão de 05/12/2026 (Decisão 31) e ajustados pela Decisão 34,
 
 ## 17. Rodada seguinte
 
-Depois do Prompt 49, vem a rodada de melhorias de aprendizagem, no `PLANO-APRENDIZAGEM.md` (Prompts 50 a 73, Decisão 33). Ela reutiliza os mesmos arquivos do site, e o que mudar no app precisa funcionar também na extensão (aba e painel lateral).
+O núcleo da rodada de aprendizagem, no `PLANO-APRENDIZAGEM.md` (Prompts 50 a 55, 66 e 70), vem antes das extensões, e a validação dele na extensão fica no Prompt 49 (Decisão 100c). O resto da rodada vem depois dos Prompts 13b a 13d. Ela reutiliza os mesmos arquivos do site, e o que mudar no app precisa funcionar também na extensão (aba e painel lateral).
 
 ## 18. Fontes consultadas (05/12/2026)
 

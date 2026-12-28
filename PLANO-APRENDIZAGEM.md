@@ -1,8 +1,8 @@
 # Plano de implementação: melhorias de aprendizagem
 
-> **Plano para o futuro. Não implementar nada daqui antes de o Prompt 49 estar mesclado.** Escrito em 05/12/2026, na versão 3.24.3, a partir de uma avaliação externa do projeto feita por outra IA e conferida contra o código, as Decisões 1 a 32, o `PLANO-DE-MELHORIAS.md` e o `PLANO-EXTENSOES.md`. As rodadas anteriores vêm primeiro: a atual (até o Prompt 41) e a das extensões (Prompts 42 a 49). Esta rodada vai do **Prompt 50** (abertura) ao **Prompt 73** (fechamento), na subpágina "Prompts para melhorias de aprendizagem (análise externa)" do Notion.
+> **Plano para o futuro.** O núcleo (Prompts 50 a 55, 66 e 70) começa depois dos Prompts 40a e 41 e vem antes das extensões; o resto (56 a 65, 67 a 69 e 71 a 73), depois do 13d (Decisões 100c e 102f). Exceções: o 31, no Bloco D, e o 54, que pode ser adiantado na segunda trilha com dados sintéticos (102h). Escrito em 05/12/2026, na versão 3.24.3, a partir de uma avaliação externa do projeto feita por outra IA e conferida contra o código, as Decisões 1 a 32, o `PLANO-DE-MELHORIAS.md` e o `PLANO-EXTENSOES.md`. Esta rodada vai do **Prompt 50** (abertura) ao **Prompt 73** (fechamento), na subpágina "Prompts para melhorias de aprendizagem (análise externa)" do Notion.
 
-Quando esta rodada começar, o app já terá o nome SkillHNotes, os identificadores em inglês, o formato final (4.0.0), a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso, a instalação pelo navegador e as extensões para Chrome, Edge e Firefox. Por isso, os nomes novos deste plano já estão em inglês (por exemplo, `js/study/glossary.js`). Versões de bibliotecas e de navegadores citadas aqui **precisam ser conferidas de novo no Prompt 50**.
+Quando esta rodada começar, o app já terá o nome SkillHNotes, os identificadores em inglês, o formato final (4.0.0), a documentação técnica em `docs/en/`, `docs/pt-BR/` e `docs/es/`, o guia de uso e a instalação pelo navegador; as extensões para Chrome, Edge e Firefox vêm entre o núcleo e o resto. Por isso, os nomes novos deste plano já estão em inglês (por exemplo, `js/study/glossary.js`). Versões de bibliotecas e de navegadores citadas aqui **precisam ser conferidas de novo no Prompt 50**.
 
 ## 1. Objetivo
 
@@ -40,7 +40,7 @@ Valem todos os princípios do `PLANO-DE-MELHORIAS.md`, do `PLANO-EXTENSOES.md` e
 2. **Sem modelo de dados novo.** Tudo sai do Caderno e do pacote dos materiais. Campo novo só se for opcional e justificado.
 3. **Prova antes de trocar.** Algoritmo de revisão e dependências novas passam por prova de conceito com critérios escritos antes, como o TTS (Prompts 26 e 27).
 4. **Sem etapa de build.** TypeScript e Ajv ficam só no desenvolvimento e na CI.
-5. **Site e extensão juntos.** Campo novo nos formatos é testado também na extensão publicada uma versão atrás.
+5. **Site e extensão juntos.** Campo novo nos formatos é testado também na extensão publicada uma versão atrás; o do núcleo, no Prompt 49, porque a extensão ainda não existe.
 6. **Termos da revisão:** "Entendi" e "Revisar" nos itens, "Lembrei" e "Preciso rever" na lição, sem "fácil" e "difícil".
 
 ## 4. Decisões
@@ -49,7 +49,7 @@ Valem todos os princípios do `PLANO-DE-MELHORIAS.md`, do `PLANO-EXTENSOES.md` e
 
 | #   | Decisão                                                                                                                                                                                                                                                                                                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1  | **Posição:** esta rodada vem depois das extensões, do Prompt 50 ao 73.                                                                                                                                                                                                                                          |
+| A1  | **Posição:** esta rodada vem depois das extensões, do Prompt 50 ao 73. Revista pela Decisão 100(c): o núcleo vem antes.                                                                                                                                                                                         |
 | A2  | **Sem persistência no navegador** (IndexedDB, biblioteca local). Os arquivos continuam sendo a fonte. Android e Capacitor também ficam fora (Decisão 32).                                                                                                                                                       |
 | A3  | **Formatos depois do formato final:** a partir da 4.0.0, o Caderno e o progresso abrem também a versão imediatamente anterior, por função pura de migração com arquivos de referência. O pacote dos materiais avulsos continua sem migração. A regra do `CLAUDE.md` muda no Prompt 50; até lá, vale não migrar. |
 | A4  | **Tipos em JSDoc** conferidos pelo TypeScript (`checkJs`, `noEmit`) na CI e no `npm run check`, sem build.                                                                                                                                                                                                      |
@@ -66,7 +66,7 @@ Valem todos os princípios do `PLANO-DE-MELHORIAS.md`, do `PLANO-EXTENSOES.md` e
 
 ## 5. Prompts desta rodada
 
-Numeração contínua, só com números, na ordem de execução (Decisão 16). Cada prompt é um arquivo em `prompts/`, com a caixa "Feito" e o bloco `txt` (Decisão 34).
+A ordem de execução é a da [fila](prompts/README.md#ordem), com o núcleo primeiro (Decisão 100c). A tabela abaixo usa os números e as dependências de 05/12/2026 ([tabela da renumeração](prompts/README.md#número-antigo--número-novo-decisão-81m-17122026)); as dependências em vigor estão em cada prompt. Cada prompt é um arquivo em `prompts/`, com a caixa "Feito" e o bloco `txt` (Decisão 34).
 
 | Prompt | Entrega                                                                                                    | Depende de           |
 | ------ | ---------------------------------------------------------------------------------------------------------- | -------------------- |

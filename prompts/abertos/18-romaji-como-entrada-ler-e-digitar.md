@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** A resposta digitada em rōmaji é aproveitada pelo [Prompt 18a](18a-digitar-a-resposta.md), que traz "digitar a resposta" a todos os idiomas (Decisão 100j): deixar a conversão numa função pura que ele possa chamar. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 ```txt
 Escopo: converter rōmaji para kana, ler texto em rōmaji com a voz japonesa e aceitar respostas digitadas em rōmaji no ditado e no quiz. Fica fora: gerar kanji, rōmaji automático a partir de texto com kanji (Decisão 35) e qualquer mudança nos formatos.
 

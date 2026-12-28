@@ -1,6 +1,6 @@
 # Prompts do SkillHNotes
 
-Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; vale a posição na lista "Ordem". Os prompts que ainda vão ser executados ficam em [abertos/](abertos/), com o número da posição na fila (`abertos/01-nome.md`; no texto, "Prompt 1"), desde a renumeração da Decisão 81 (m). As antigas etapas da série E (Decisão 48) são os Prompts 1 a 13c do Bloco B: cada uma é uma etapa pequena da nova visão e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Os prompts já executados ficam em [feitos/](feitos/), com o nome e o número de quando foram executados (numerados e da série E): o PR de cada prompt marca a caixa "Feito" e move o arquivo de `abertos/` para `feitos/` ([contrato](CONTRATO.md), item 8). Como os números novos repetem números antigos, um prompt feito é citado com "(feito)" (por exemplo, "o Prompt 16 (feito)"); os ids E (E13) não se repetem. A tabela "número antigo → número novo" está no fim deste arquivo.
+Fonte única dos prompts desde a Decisão 34 ([DECISOES.md](../DECISOES.md)). Um arquivo por prompt; vale a posição na lista "Ordem". Os prompts que ainda vão ser executados ficam em [abertos/](abertos/), com o número da posição na fila (`abertos/01-nome.md`; no texto, "Prompt 1"), desde a renumeração da Decisão 81 (m). As antigas etapas da série E (Decisão 48) são os Prompts 1 a 13a do Bloco B: cada uma é uma etapa pequena da nova visão e termina pedindo o ciclo 05, que valida a etapa e detalha as seguintes. Os prompts já executados ficam em [feitos/](feitos/), com o nome e o número de quando foram executados (numerados e da série E): o PR de cada prompt marca a caixa "Feito" e move o arquivo de `abertos/` para `feitos/` ([contrato](CONTRATO.md), item 8). Como os números novos repetem números antigos, um prompt feito é citado com "(feito)" (por exemplo, "o Prompt 16 (feito)"); os ids E (E13) não se repetem. A tabela "número antigo → número novo" está no fim deste arquivo.
 
 ## Como executar, passo a passo
 
@@ -84,16 +84,15 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [ ] [7 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](abertos/07-etiquetas-revisao-e-limite-por-conteudo.md) (Decisões 75 e 81g; em duas partes)
 - [ ] [8 — Leitura de livros com narração, destaques e o conteúdo Destaque](abertos/08-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
 - [ ] [9 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques](abertos/09-quadrinhos-e-mangas-cbz.md) (Decisão 76d; em duas partes, Decisão 78)
-- [ ] [10 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](abertos/10-editor-markdown-completo.md) (Decisões 66, 81f e 94, em três partes; a Documentação revista pela Decisão 98)
+- [ ] [9a — Piloto do Context7](abertos/09a-piloto-context7.md) (Decisões 100g e 102i; ferramenta, sem ciclo 05 depois)
+- [ ] [10 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](abertos/10-editor-markdown-completo.md) (Decisões 66, 81f, 94, 98 e 100e, em partes; sem slides nem linktree)
 - [ ] [Complemento obrigatório após o merge do 10 e seu ciclo 05 — comparar linhas e trechos](estabilizacao/abertos/comparacao-por-linhas.md) (Decisão 88)
 - [ ] [11 — Blocos de música no editor: tablaturas e partituras](abertos/11-blocos-de-musica-no-editor.md) (Decisão 69c)
 - [ ] [12 — Campos personalizados do Caderno](abertos/12-campos-personalizados-do-caderno.md) (Decisão 69d)
 - [ ] [13 — Conteúdo livre: editor de texto e regras customizáveis](abertos/13-conteudo-livre.md) (Decisões 65 e 81e)
-- [ ] [13a — Tipos de conteúdo criados pela pessoa (modelos)](abertos/13a-tipos-de-conteudo-criados-pela-pessoa.md) (questão [10](decisoes/10-tipos-criados-pela-pessoa.md); antes dos Prompts 31 e 32)
-- [ ] [13b — Diagrama XML: editor de diagramas no estilo do draw.io, simples e acessível](abertos/13b-diagrama-xml.md) (Decisões 84 e 98; questão [11](decisoes/11-diagrama-xml-e-mapas-mentais.md))
-- [ ] [13c — Mapa mental: documento com texto em Markdown e mapas mentais, no fluxo do AFFiNE](abertos/13c-mapas-mentais.md) (Decisão 84, revista pela 98; fecha o Bloco B, antes dos Prompts 31 e 32)
+- [ ] [13a — Tipos de conteúdo criados pela pessoa (modelos)](abertos/13a-tipos-de-conteudo-criados-pela-pessoa.md) (questão [10](decisoes/10-tipos-criados-pela-pessoa.md); fecha o Bloco B, antes dos Prompts 31 e 32)
 
-A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) antes de 13a. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 4c, 5, 7, 8, 9, 10, 13b e 13c, concluir todas as partes antes do ciclo correspondente. Depois do 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026), os Prompts 13b (Diagrama XML) e 13c (Mapa mental), pedidos do dono em 18/12/2026 (Decisão 84), encerram o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
+A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) antes de 13a. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 4c, 5, 7, 8, 9 e 10, concluir todas as partes antes do ciclo correspondente. O 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026) encerra o Bloco B: os Prompts 13b (Diagrama XML) e 13c (Mapa mental) passaram para depois das extensões (Decisões 100d e 102f). A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
 
 ### Bloco C: idiomas e materiais
 
@@ -104,8 +103,11 @@ Os Prompts 19 a 21 (os antigos 34 a 36) foram revistos no ciclo 05 da E03 ([aná
 - [ ] [14 — Dicionários de fonética (IPA) e consulta no navegador](abertos/14-dicionarios-de-fonetica-ipa-e-consulta-no.md)
 - [ ] [15 — Fonética no modo Palavras: opção, tela e formato](abertos/15-fonetica-no-modo-palavras-opcao-tela-e.md)
 - [ ] [16 — Fonética no PDF, no EPUB e no Caderno](abertos/16-fonetica-no-pdf-no-epub-e-no.md)
+- [ ] [16a — Imagem da palavra: uma foto opcional em cada palavra do estudo](abertos/16a-imagem-da-palavra.md) (Decisões 100a e 102k; em duas partes)
 - [ ] [17 — Escrita da interface em japonês: 漢字かな, ひらがな ou カタカナ](abertos/17-escrita-da-interface-em-japones-ou.md)
 - [ ] [18 — Rōmaji como entrada: ler com a voz japonesa e responder digitando](abertos/18-romaji-como-entrada-ler-e-digitar.md)
+- [ ] [18a — Digitar a resposta em Palavras e dica de memória](abertos/18a-digitar-a-resposta.md) (Decisões 100j e 102l)
+- [ ] [18b — Distratores em degraus e pares que a pessoa confunde](abertos/18b-distratores-e-pares-confundidos.md) (Decisões 100i e 102g)
 - [ ] [19 — Materiais com origem (1/3): base comum, letras de música, poema e meu texto](abertos/19-materiais-com-origem-1-3-base-e-letras-de-musica.md)
 - [ ] [20 — Materiais com origem (2/3): livro, filme, série, vídeo e discurso](abertos/20-materiais-com-origem-2-3-livro-filme-serie-e-video.md)
 - [ ] [21 — Materiais com origem (3/3): tradução embaixo de cada linha, completar o texto, estrofes e anotações](abertos/21-materiais-com-origem-3-3-traducao-completar-e-estrofes.md)
@@ -115,6 +117,8 @@ Os Prompts 19 a 21 (os antigos 34 a 36) foram revistos no ciclo 05 da E03 ([aná
 - [ ] [25 — Textos sagrados com referências: Bíblia, Alcorão e outros livros](abertos/25-textos-sagrados-com-referencias.md)
 - [ ] [26 — Prova de conceito das vozes em outros idiomas (TTS)](abertos/26-prova-de-conceito-das-vozes-em-outros.md)
 - [ ] [27 — Vozes em outros idiomas: integrar o que foi aprovado ou encerrar](abertos/27-vozes-em-outros-idiomas-integrar-o-que.md)
+- [ ] [27a — Importar uma lista de palavras em TSV](abertos/27a-importar-lista-tsv.md) (Decisão 100j)
+- [ ] [27b — Caderno de exemplo na tela inicial](abertos/27b-caderno-de-exemplo.md) (Decisão 100j; antes do redesign)
 
 ### Bloco D: lançamento 4.0.0 ("SkillHNotes 1.0")
 
@@ -136,7 +140,21 @@ O Prompt 31 (o antigo 65) vem antes do 32 (o antigo 46) (Decisões 49 e 51).
 - [ ] [38 — Guia de uso (2/2): 8 idiomas e botão no topo](abertos/38-guia-de-uso-2-2-8-idiomas.md)
 - [ ] [39 — Dois vídeos demonstrativos (desktop e celular)](abertos/39-dois-videos-demonstrativos-desktop-e-celular.md)
 - [ ] [40 — App instalado pelo navegador: instalação, arquivos e aviso de versão nova](abertos/40-app-instalado-pelo-navegador-instalacao-arquivos-e.md)
+- [ ] [40a — Salvar no mesmo arquivo, com cópia da versão anterior](abertos/40a-salvar-no-mesmo-arquivo.md) (Decisões 100b e 102e)
 - [ ] [41 — Revisão final da documentação, arquivos do guia e fechamento do plano](abertos/41-revisao-final-da-documentacao-arquivos-do-guia.md)
+
+### Bloco G, parte 1: núcleo de aprendizagem
+
+Vem antes das extensões (Decisão 100c). A validação na extensão que saiu destes prompts fica no aceite do 49. O 54 pode ser adiantado na segunda trilha, depois do 14 (Decisão 102h); se ele for recusado, o 55 se encerra e os outros seguem com a escada.
+
+- [ ] [50 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões](abertos/50-abertura-da-rodada-de-aprendizagem-conferir-o.md)
+- [ ] [51 — Tipos em JSDoc conferidos pelo TypeScript, sem build](abertos/51-tipos-em-jsdoc-conferidos-pelo-typescript-sem.md)
+- [ ] [52 — Histórico de revisões por conteúdo: campo opcional e funções puras](abertos/52-historico-de-revisoes-por-licao-campo-opcional.md)
+- [ ] [53 — Estatísticas de estudo no app, no PDF e no EPUB](abertos/53-estatisticas-de-estudo-no-app-no-pdf.md)
+- [ ] [54 — Prova de conceito do FSRS (isolada)](abertos/54-prova-de-conceito-do-fsrs-isolada.md)
+- [ ] [55 — Revisão adaptativa: integrar o FSRS como opção ou encerrar](abertos/55-revisao-adaptativa-integrar-o-fsrs-como-opcao.md)
+- [ ] [66 — Fila do dia nos Cadernos abertos e meta escolhida pela pessoa](abertos/66-fila-do-dia-e-meta-escolhida-pela-pessoa.md)
+- [ ] [70 — Estudo rápido de 5 minutos e continuar de onde parei](abertos/70-estudo-rapido-e-continuar-de-onde-parei.md)
 
 ### Bloco F: extensões
 
@@ -149,16 +167,15 @@ O Prompt 31 (o antigo 65) vem antes do 32 (o antigo 46) (Decisões 49 e 51).
 - [ ] [48 — Extensão (4/4): avisos, lojas e lançamento](abertos/48-extensao-avisos-lojas-e-lancamento.md)
 - [ ] [49 — Validação cruzada (site e extensões) e fechamento da rodada](abertos/49-validacao-cruzada-e-fechamento-da-rodada-de-extensoes.md)
 
-### Bloco G: aprendizagem
+### Bloco G, parte 2: diagramas, mapas mentais e o resto da aprendizagem
+
+Os Prompts 13b a 13d mantêm o número antigo e vêm primeiro (Decisão 102f), com o ciclo 05 depois de cada um.
 
 O antigo [87](https://github.com/Joshpcbrrj/projeto-palavras/blob/3986c54938c8a83207e5d5b7b7b0f56a4ecae5cd/prompts/feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (Decisões 49 e 81l).
 
-- [ ] [50 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões](abertos/50-abertura-da-rodada-de-aprendizagem-conferir-o.md)
-- [ ] [51 — Tipos em JSDoc conferidos pelo TypeScript, sem build](abertos/51-tipos-em-jsdoc-conferidos-pelo-typescript-sem.md)
-- [ ] [52 — Histórico de revisões por lição: campo opcional e funções puras](abertos/52-historico-de-revisoes-por-licao-campo-opcional.md)
-- [ ] [53 — Estatísticas de estudo no app, no PDF e no EPUB](abertos/53-estatisticas-de-estudo-no-app-no-pdf.md)
-- [ ] [54 — Prova de conceito do FSRS (isolada)](abertos/54-prova-de-conceito-do-fsrs-isolada.md)
-- [ ] [55 — Revisão adaptativa: integrar o FSRS como opção ou encerrar](abertos/55-revisao-adaptativa-integrar-o-fsrs-como-opcao.md)
+- [ ] [13b — Diagrama XML: editor de diagramas no estilo do draw.io, simples e acessível](abertos/13b-diagrama-xml.md) (Decisões 84, 98 e 102f; questão [11](decisoes/11-diagrama-xml-e-mapas-mentais.md); em partes)
+- [ ] [13c — Mapa mental: tela de desenho com as ferramentas do Freeplane](abertos/13c-mapas-mentais.md) (Decisões 98 e 102f; em três partes)
+- [ ] [13d — Slides e linktree da Documentação](abertos/13d-slides-e-linktree-da-documentacao.md) (Decisões 98a, 100e e 102f)
 - [ ] [56 — Glossário do Caderno (1/2): função pura e tela](abertos/56-glossario-do-caderno-1-2-funcao-pura.md)
 - [ ] [57 — Glossário do Caderno (2/2): PDF, EPUB e TSV](abertos/57-glossario-do-caderno-2-2-pdf-epub.md)
 - [ ] [58 — Materiais com origem: coleções, índice na ordem e por tema, referência e palavras do material](abertos/58-materiais-com-origem-colecoes-indice-por-tema-e-referencia.md)
@@ -169,11 +186,9 @@ O antigo [87](https://github.com/Joshpcbrrj/projeto-palavras/blob/3986c54938c8a8
 - [ ] [63 — Karaokê com letras sincronizadas e diálogo com duas vozes](abertos/63-karaoke-e-dialogo-com-duas-vozes.md)
 - [ ] [64 — Memorizar pela primeira letra](abertos/64-memorizar-pela-primeira-letra.md)
 - [ ] [65 — Cartões para imprimir e frase do dia do Caderno](abertos/65-cartoes-para-imprimir-e-frase-do-dia.md)
-- [ ] [66 — Fila do dia nos Cadernos abertos e meta escolhida pela pessoa](abertos/66-fila-do-dia-e-meta-escolhida-pela-pessoa.md)
 - [ ] [67 — Mover e copiar lições entre Cadernos](abertos/67-mover-e-copiar-licoes-entre-cadernos.md)
 - [ ] [68 — Adiar lições e modo férias](abertos/68-adiar-licoes-e-modo-ferias.md)
 - [ ] [69 — Busca nos Cadernos abertos](abertos/69-busca-nos-cadernos-abertos.md)
-- [ ] [70 — Estudo rápido de 5 minutos e continuar de onde parei](abertos/70-estudo-rapido-e-continuar-de-onde-parei.md)
 - [ ] [71 — Gravar a própria voz e comparar no shadowing](abertos/71-gravar-a-propria-voz-e-comparar-no.md)
 - [ ] [72 — Capturar expressões no leitor sem interromper a leitura](abertos/72-capturar-expressoes-no-leitor-sem-interromper-a.md)
 - [ ] [73 — Validação em aparelhos reais e fechamento da rodada](abertos/73-validacao-em-aparelhos-reais-e-fechamento-da.md)

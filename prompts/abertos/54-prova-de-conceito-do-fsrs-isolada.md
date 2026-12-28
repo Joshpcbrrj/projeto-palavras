@@ -1,39 +1,64 @@
 # PROMPT 54 — Prova de conceito do FSRS (isolada)
 
-**Critério da revisão de qualidade (Decisão 94)** — Definir massa de dados sintética e limiar para aprovar FSRS. Preservar caminho de rejeição.
-
 - [ ] Feito
 
-> **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** Se aprovado, o FSRS vira um modo de revisão do Caderno, ao lado da escada e do intervalo fixo (Decisão 53). Valem sobre o texto abaixo até a revisão deste prompt.
+Segue o [contrato](../CONTRATO.md). Prova e relatório, sem tocar no app.
 
-```txt
-Escopo: prova isolada e relatório, sem tocar no app. Fica para depois: integração ou encerramento (Prompt 55).
+## Objetivo
 
-Contexto: Projeto SkillHNotes. Decisão A5. O Caderno usa a escada 1, 3, 7, 14, 30 e 60 dias, por lição: "Lembrei" avança a etapa e "Preciso rever" volta para 1 dia. O FSRS ajusta os intervalos pelo histórico de lembrança. Desde o Prompt 52 existe o histórico de revisões por lição. A decisão (A5) é usar só duas notas, para manter os termos da revisão.
+Saber, com critérios escritos antes, se o FSRS reduz as revisões sem piorar a lembrança, comparado com a escada atual.
 
-Tarefa: Comparar a escada atual com o FSRS em simulação, com critérios escritos antes, e entregar um relatório para a decisão do dono do projeto.
+## Estado atual
 
-## 1. Levantamento e critérios (antes de rodar)
-- Conferir a versão atual do algoritmo, a biblioteca `ts-fsrs` (licença, tamanho, módulo ES, uso pela CDN com a CSP) e o tamanho de uma implementação própria das fórmulas.
-- Escrever os critérios de aprovação antes da simulação e aguardar aprovação. Proposta: com a mesma retenção-alvo (90%), pelo menos 20% menos revisões em 180 dias; nenhum intervalo maior que 365 dias; comportamento razoável com atrasos longos; explicação possível em uma frase no guia de uso.
+A escada `REVIEW_STEPS` é de 1, 3, 7, 14, 30 e 60 dias: "Lembrei" avança e "Preciso rever" volta para 1 dia. O FSRS ajusta os intervalos pela lembrança. A prova usa dados sintéticos, por isso não precisa do histórico do Prompt 52.
 
-## 2. Simulação (scripts/poc-fsrs/, fora do app)
-- Script em Node que simula pessoas com perfis de memória definidos (esquece rápido, médio, devagar) e aplica a escada e o FSRS no nível da lição, com as duas notas. Opcional: o mesmo no nível do item, com "Entendi" e "Revisar".
-- Se o dono do projeto quiser, usar o histórico de Cadernos reais dele, só no computador dele: nada de dado real entra no repositório.
-- Medir: revisões por lição em 30, 90 e 180 dias, retenção estimada, maior intervalo, efeito de atrasos e de "Preciso rever" seguidos.
+## Pré-condições e dependências
 
-## 3. Relatório
-- docs/en/research/fsrs-poc.md (só em inglês, como pesquisa): método, perfis, resultados, gráficos, limites da simulação, recomendação e a escolha entre a biblioteca e a implementação própria.
-- Parar e apresentar ao dono do projeto. A decisão dele define o caminho do Prompt 55.
+Depende do Prompt 14, quando adiantado na segunda trilha (Decisão 102h): um por vez, em cópia de trabalho própria, com plano, PR e aprovação próprios. Na posição normal da fila, vem depois do 53.
 
-## Validação
-`npm run check` (o script fica fora do app e da cobertura, com a pasta excluída de forma explícita).
+## Decisões
 
-## Git
-- Branch: `poc/fsrs`.
-- Commit: `docs: compare the review ladder with FSRS in simulation`.
-- Abrir PR contra a main, com a versão nova (só documentação: sobe o último número). Não fazer push sem autorização.
+Valem 33 (A5), 53, 100(c, f) e 102(h, m). Abertas, aprovadas pelo dono **antes** de rodar a simulação:
 
-## Relatório final
-Critérios, resultados, recomendação e a decisão do dono do projeto.
-```
+- os critérios. Proposta: com a mesma retenção-alvo de 90%, pelo menos 20% menos revisões em 180 dias; nenhum intervalo acima de 365 dias; atrasos longos com resultado razoável; explicação em uma frase;
+- os perfis de memória, os atrasos e as sementes;
+- a unidade simulada: conteúdo, item ou as duas.
+
+## Escopo e exclusões
+
+**Entra:** o script, os dados sintéticos, a comparação e o relatório.
+
+**Fica para o 55:** integrar ou encerrar. **Fora:** dados reais de qualquer pessoa, tela e formato.
+
+## Requisitos
+
+- **Decidido (A5):** só duas notas, "Lembrei" e "Preciso rever".
+- **Decidido (102h):** só dados sintéticos, gerados com sementes fixas, para o resultado se repetir.
+- **Decidido:** conferir na fonte oficial, com data, a versão do algoritmo e o `ts-fsrs` (licença, tamanho, módulo ES e uso pela CDN com a CSP), e comparar com uma implementação própria das fórmulas.
+- **Decidido:** a simulação não usa o próprio modelo do FSRS como única verdade sobre a memória. Pelo menos um perfil segue outra curva, para não favorecer o algoritmo.
+- **Decidido:** a suíte termina em cerca de um minuto, salvo se o plano justificar mais.
+- **Parar e perguntar:** resultado perto do limite ou que muda com a semente; critério que precise mudar depois de rodar.
+
+## Contratos e fluxos
+
+O script fica em `scripts/poc-fsrs/`, fora do app, de `APP_FILES` e da cobertura, com a exclusão explícita. A entrada é o perfil, a semente e a regra de atraso; a saída é a tabela das medidas.
+
+## Testes e aceite
+
+- Vetores de referência oficiais conferem com a implementação usada.
+- A escada da simulação dá as mesmas datas de `computeNextReview`.
+- Duas execuções com a mesma semente dão o mesmo resultado.
+- Medidas em 30, 90 e 180 dias: revisões, retenção estimada, maior intervalo, efeito de atrasos e de "Preciso rever" seguidos, com a variação entre sementes.
+- **Aceite:** o relatório aplica os critérios como foram escritos, e o dono escolhe entre os caminhos A e B do 55.
+
+## Documentação
+
+O relatório em `prompts/planejamento/saidas/`: método, perfis, resultados, limites da simulação, recomendação e a escolha entre a biblioteca e a implementação própria. CHANGELOG em "Não lançado". A decisão do dono vai ao DECISOES.
+
+## Rastreabilidade
+
+ID 54 da matriz. Critério da revisão de qualidade (Decisão 94): massa sintética e limiar definidos antes, com o caminho de rejeição preservado. Se aprovado, o FSRS é um modo de revisão ao lado da escada e do intervalo fixo (53).
+
+## Encerramento
+
+Branch `docs/fsrs-proof`; commit `docs: compare the review ladder with FSRS in simulation`. Depois do merge, o próximo da fila principal; no lugar normal, o Prompt 55.

@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** Entram neste prompt "Compartilhar uma cópia" do Caderno inteiro e "baixar sem as Notas" (Decisão 102l). A cópia sai com identidade nova e sem progresso, histórico, posição, respostas digitadas, dicas, meta e motivo do estudo, salvo o que a pessoa marcar na prévia. "Baixar sem as Notas" cobre a Nota de cada conteúdo e as notas do Caderno, em todos os formatos, e o arquivo não substitui o Caderno da pessoa: o app diz que ele está incompleto. Imagens só vão com escolha explícita (100a). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 > **Ajuste da Decisão 81 (17/12/2026):** Reduzido pela Decisão 81 (i): "salvar este conteúdo do Caderno como avulso, sem o progresso", com a prévia do que vai no arquivo e a nota de quem manda, sobre o formato avulso do pacote v3 (81a). Quem recebe abre em "Abrir conteúdo salvo" e usa o "Adicionar ao caderno" da [Prompt 3](../feitos/03-fluxo-por-conteudo-etapa-base.md); não há função "Acrescentar ao meu Caderno" à parte. A nota de quem manda pode usar a Nota do conteúdo (81d), trocada pela de quem manda só no arquivo. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
 
 ```txt

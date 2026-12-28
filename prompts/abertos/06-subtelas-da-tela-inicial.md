@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** As demos deste prompt e as do [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md) são preparadas numa sessão só, e cada uma é aprovada antes do código do seu prompt (Decisão 102n). O inventário inclui as telas do calendário (4), da fila do dia (4b) e do salvar e conferir arquivo (4c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 ```txt
 Escopo: as telas e os diálogos que a tela inicial abre (E13 e a etapa base da Decisão 80, Prompt 3) passam a seguir a mesma organização pelo Caderno: título que diz onde a pessoa está, o caminho de volta, a ação principal em destaque e as secundárias agrupadas, sem as divisões antigas por formato que a E13 tirou da tela inicial. Começa por um inventário e por demos (imagens, como a da E13) aprovadas pelo dono do projeto antes de codificar. Fica para depois: o visual definitivo (Prompt 28, com a "Direção visual" do PLANO-EVOLUCAO.md); o nome SkillHNotes (Prompt 32); funcionalidade nova em qualquer tela.
 

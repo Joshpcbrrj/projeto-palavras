@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** Este prompt pode ser adiantado na segunda trilha (Decisões 100f e 102h): um por vez, em cópia de trabalho própria, com o contrato de entrada e saída, o plano, o PR e a aprovação próprios. Se for adiantado, não muda tela nem formato, e o nome dos módulos segue os atuais. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 ```txt
 Escopo: dicionários e consulta, sem mudar a tela. Fica para depois: opção e tela (Prompt 15) e arquivos (Prompt 16).
 
