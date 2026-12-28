@@ -35,7 +35,7 @@ O procedimento comum de todos os prompts (quadro de decisões, leitura, pré-con
 
 **Também antes:** a rodada de planejamento da nova visão, em [planejamento/](planejamento/README.md) (01 a 04 feitos; o ciclo 05 vem depois de cada etapa do Bloco B e antes de cada bloco seguinte). As próximas etapas e o horizonte estão no [PLANO-EVOLUCAO.md](../PLANO-EVOLUCAO.md).
 
-A ordem é a posição na lista, em blocos (Decisão 49). O número de cada prompt aberto é a posição dele na fila; os feitos mantêm o número de quando foram executados. O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md).
+A ordem é a posição na lista, em blocos (Decisão 49). O número de cada prompt aberto é a posição dele na fila; os que entram depois ganham o número do anterior e uma letra (Decisão 102a); os feitos mantêm o número de quando foram executados. O lançamento 4.0.0 se apresenta como "SkillHNotes 1.0" (Decisão 52). Extensões: [PLANO-EXTENSOES.md](../PLANO-EXTENSOES.md). Aprendizagem: [PLANO-APRENDIZAGEM.md](../PLANO-APRENDIZAGEM.md).
 
 ### Bloco A: base técnica
 
@@ -72,7 +72,13 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [2 — Telas em JS divididas por responsabilidade](feitos/02-telas-em-js-divididas-por-responsabilidade.md) (Decisão 68; 3.42.2 e 3.42.3)
 - [x] [2a — Correções do estudo achadas na revisão do Prompt 2](feitos/02a-correcoes-do-estudo.md) (ciclo 05 do Prompt 2; correção, sem ciclo 05 depois; 3.42.4)
 - [x] [3 — Fluxo por conteúdo (etapa base): tela inicial, editor geral, conteúdo avulso, Nota e "Conteúdo"](feitos/03-fluxo-por-conteudo-etapa-base.md) (Decisões 80 e 81; E20 incorporada; 3.43.0 a 3.46.0 e, a Nota, 3.50.0; Decisão 101)
+- [ ] [3a — Corrigir a faixa vazia dos avisos no editor e nos diálogos](abertos/03a-aviso-vazio-no-editor.md) (Decisão 102b; correção, sem ciclo 05 depois)
+- [ ] [3b — Verificações automáticas: HTML só pela tag `html` e nada guardado nem enviado](abertos/03b-verificacoes-de-html-e-privacidade.md) (Decisão 102b; I-23, I-42 e D-33, sem ciclo 05 depois)
 - [ ] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias](abertos/04-calendario-de-revisoes.md) (Decisão 74b)
+- [ ] [4a — Piloto do agente de documentação](abertos/04a-agente-de-documentacao.md) (Decisões 100n e 102i; ferramenta, sem ciclo 05 depois)
+- [ ] [4b — Fila do dia básica: o que revisar agora, em todos os Cadernos abertos](abertos/04b-fila-do-dia-basica.md) (Decisão 100k)
+- [ ] [4c — O arquivo `.shn`: Caderno, imagens e progresso num arquivo só](abertos/04c-formato-shn.md) (Decisões 97, 100l e 102c/d; em três partes)
+- [ ] [4d — Piloto do Chrome DevTools MCP](abertos/04d-piloto-chrome-devtools.md) (Decisões 100g e 102i; ferramenta, sem ciclo 05 depois)
 - [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisões 74f e 94, em duas partes. Substitui os antigos Prompts 32 e 33)
 - [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c)
 - [ ] [7 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](abertos/07-etiquetas-revisao-e-limite-por-conteudo.md) (Decisões 75 e 81g; em duas partes)
@@ -87,9 +93,11 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [ ] [13b — Diagrama XML: editor de diagramas no estilo do draw.io, simples e acessível](abertos/13b-diagrama-xml.md) (Decisões 84 e 98; questão [11](decisoes/11-diagrama-xml-e-mapas-mentais.md))
 - [ ] [13c — Mapa mental: documento com texto em Markdown e mapas mentais, no fluxo do AFFiNE](abertos/13c-mapas-mentais.md) (Decisão 84, revista pela 98; fecha o Bloco B, antes dos Prompts 31 e 32)
 
-A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) antes de 13a. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 5, 7, 8, 9, 10, 13b e 13c, concluir todas as partes antes do ciclo correspondente. Depois do 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026), os Prompts 13b (Diagrama XML) e 13c (Mapa mental), pedidos do dono em 18/12/2026 (Decisão 84), encerram o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
+A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) antes de 13a. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 4c, 5, 7, 8, 9, 10, 13b e 13c, concluir todas as partes antes do ciclo correspondente. Depois do 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026), os Prompts 13b (Diagrama XML) e 13c (Mapa mental), pedidos do dono em 18/12/2026 (Decisão 84), encerram o Bloco B. A [E20](feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
 
 ### Bloco C: idiomas e materiais
+
+A segunda trilha de lógica pura (Decisões 100f e 102h) pode adiantar o Prompt 14 e, depois dele, o 54, um por vez.
 
 Os Prompts 19 a 21 (os antigos 34 a 36) foram revistos no ciclo 05 da E03 ([análise](planejamento/saidas/05-ciclo-e03-materiais-com-origem.md)) e são reorganizados no ciclo 05 antes deste bloco (Decisões 72 e 81j); até lá, valem com o ajuste da Decisão 81 no topo. Os antigos Prompts [32](feitos/32-escolher-o-trecho-de-arquivos-externos-txt.md) e [33](feitos/33-escolher-o-trecho-de-arquivos-externos-epub.md) foram encerrados, substituídos pelo Prompt 5, a antiga E15 (Decisão 81l).
 

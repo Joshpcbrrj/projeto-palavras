@@ -1,6 +1,6 @@
 # Decisão pendente 13 — Formato próprio `.shn` para salvar os Cadernos
 
-- [x] Respondida (S1 e S7 em 18/12/2026; S2 a S6 em 20/12/2026, na Estabilização 13a; viraram a [Decisão 97](../../DECISOES.md). Fica para o ciclo 05 depois do Prompt 3 só o destino do Marcador em `.json`)
+- [x] Respondida (S1 e S7 em 18/12/2026; S2 a S6 em 20/12/2026, na Estabilização 13a; viraram a [Decisão 97](../../DECISOES.md). O destino do Marcador em `.json` foi decidido no ciclo 05 do Prompt 3: ele continua, [Decisão 102c](../../DECISOES.md). O prompt é o [4c](../abertos/04c-formato-shn.md))
 
 Origem: pedido do dono do projeto em 18/12/2026, durante o Prompt 3 (parte 2a). A parte 2a seguiu sem mudar nada dos formatos, e esta questão foi registrada para o ciclo 05.
 
@@ -51,7 +51,7 @@ Palavras do dono: "Eu não quero o suporte a livros antigos mais. O suporte vai 
 
 ## Quadro
 
-- **Estado:** respondida (Decisão 97), salvo o destino do Marcador em `.json` (detalhe da S7), no ciclo 05 depois do Prompt 3. Não bloqueia o Prompt 3 (a parte 2b, a Nota).
+- **Estado:** respondida (Decisões 97 e 102c): o `.shn` e o JSON convivem, inclusive o Marcador em `.json`, e o app recomenda o `.shn` com imagens. Não bloqueia o Prompt 3 (a parte 2b, a Nota).
 - **Evidência:** o Caderno v1 só guarda texto e a imagem de capa em `data:` (`docs/FORMATO-CADERNO.md`); o PDF e o EPUB completos levam a cópia do JSON com a soma SHA-256 (`study/notebook-copy.js`); o EPUB já é um ZIP gerado pelo `fflate`.
 
 | #   | Questão                   | Alternativas                                                                                                                                                                                                                | Resposta do dono                            |

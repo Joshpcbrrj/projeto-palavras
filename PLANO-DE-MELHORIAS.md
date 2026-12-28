@@ -19,13 +19,13 @@ Seguir a [ordem e os critérios por achado](prompts/estabilizacao/README.md) das
 - [ ] 12–14 — documentar cada funcionalidade, automatizar consistência e reconciliar regressões.
 - [ ] Após o Editor Markdown e seu ciclo — entregar seleção por linhas antes do 11 principal.
 
-Na próxima revisão dos fluxos de abertura e exportação, detalhar 12.2 e 12.4. Verificar localmente tipo, versão, integridade, contagens, recuperação, dependências e limites antes de incorporar, reutilizando leitores e validadores. Resumir o que acompanha as saídas leve, completa e separada, arquivos complementares e perdas. Sem etapa de implementação fixada. Retomar desfazer e refazer em memória em 10, 13b e 13c.
+Os itens 12.2 e 12.4 entram no [Prompt 4c](prompts/abertos/04c-formato-shn.md) (Decisão 102d). Verificar localmente tipo, versão, integridade, contagens, recuperação, dependências e limites antes de incorporar, reutilizando leitores e validadores. Resumir o que acompanha as saídas leve, completa e separada, arquivos complementares e perdas. Retomar desfazer e refazer em memória em 10, 13b e 13c.
 
 ## Prioridades de 16/12/2026 (Decisão 79)
 
 - [ ] Depois do merge da E13 2/2 e do ciclo 05, executar Prompt 1 (cascata, capturas e cache) e Prompt 2 (medição depois da E13 e contratos de navegação), com ciclo 05 após cada merge. Retomar funcionalidades no Prompt 4. A ordem completa está em [prompts](prompts/README.md).
 - [ ] Progresso avulso acima de 5 MiB. A serialização aceita um texto de 5.242.880 caracteres ASCII e a leitura recusa o JSON resultante. Testar a fronteira em bytes UTF-8 na exportação e evitar anunciar sucesso para arquivo que não reabre. Tratar separadamente da escolha do Caderno.
-- [ ] Salvar no arquivo original somente como opção autorizada, com detecção de conflitos e download preservado. Sem etapa definida.
+- [ ] Salvar no arquivo original somente como opção autorizada, com detecção de conflitos e download preservado. Depois do Prompt 40 (Decisões 100b e 102e).
 
 
 > Plano reformulado em 01/12/2026. A aplicação é gratuita, estática e online-first, voltada a listening e à geração de arquivos portáteis para revisão.
