@@ -28,7 +28,7 @@ function locate(name) {
     }
   }
 }
-function run(command, args) {
+export function run(command, args) {
   const result = spawnSync(command, args, {
     cwd: root,
     encoding: 'utf8',

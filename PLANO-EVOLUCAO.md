@@ -416,3 +416,7 @@ As [medições e os comandos de reprodução](prompts/planejamento/saidas/ot-02-
 ### OT-04 — Verificações locais (28/12/2026)
 
 O [guia de verificações locais](CONTRIBUTING.md#verificações-locais) separa edição, preparo de PR e medição. O check existente já cobre a validação completa em um Node. Mantidos os controles do Husky e da CI e o paralelismo de OT-02 e OT-03.
+
+### OT-05 — Continuidade entre sessões (28/12/2026)
+
+O [resumo de retomada](CONTRIBUTING.md#retomada-entre-sessões) fica separado do doctor, que trata do ambiente e omite a branch no JSON. O dono escolheu usar só a CI como evidência de validação: o resultado do check local continua desconhecido, sem registro novo. A fila, as decisões e o contrato seguem como fontes, sem cópia.
