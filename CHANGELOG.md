@@ -5,6 +5,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Ferramentas
+
+- No WSL, o EPUBCheck fica instalado por versão em `~/.local/share/epubcheck`. Os relatórios JSON acompanham os EPUBs gerados.
+
+### Documentação
+
+- O guia de contribuição e as instruções do Claude e do Codex adotam o WSL2 com Ubuntu como ambiente padrão para testes locais no Windows.
+
 ## [3.50.1] - 2026-12-28
 
 ### Corrigido

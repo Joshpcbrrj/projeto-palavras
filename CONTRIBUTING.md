@@ -38,6 +38,28 @@ npm run dev          # http://localhost:5173
 
 Requisitos: Node.js 22 ou superior.
 
+### Testes locais no WSL2
+
+No Windows, o ambiente padrão para testes locais é o WSL2 com Ubuntu. Abra o projeto no terminal do Ubuntu ou no VS Code conectado ao WSL. Os comandos e critérios de validação da CI continuam os mesmos.
+
+Mantenha o clone no sistema de arquivos Linux, como `~/projetos/projeto-SkillHNotes`; o acesso a `/mnt/c` ou `/mnt/d` atravessa a montagem do Windows e pode deixar operações com muitos arquivos mais lentas ([detalhes da Microsoft](https://learn.microsoft.com/en-us/windows/dev-environment/wsl-interop)). Use Node.js Linux 22 e 24, sem misturar o `node` ou o `npm` da instalação do Windows. Confirme com `command -v node npm` que ambos apontam para caminhos Linux e com `node -p "process.platform"` que o resultado é `linux`.
+
+No WSL, salve a linha `export` abaixo no `~/.bashrc` para os próximos terminais. Execute a sequência no terminal atual para instalar os navegadores fora do cache.
+
+```bash
+export PLAYWRIGHT_BROWSERS_PATH="$HOME/.local/share/ms-playwright"
+npm ci
+npx playwright install --with-deps chromium firefox webkit
+```
+
+Rode `npm run check` sob Node 22 e Node 24, trocando a versão Linux entre as execuções. Para uma etapa que exige ponta a ponta, rode `npm run test:e2e`. Para cada arquivo `e2e/` alterado, faça também a repetição exigida no WebKit, um arquivo por vez:
+
+```bash
+npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5
+```
+
+Rode `npm run epubcheck` quando a mudança envolver o Caderno, PDF ou EPUB. O WebKit do Playwright no WSL2 é a versão Linux do mecanismo, não o Safari de macOS ou iOS; a validação em aparelhos e leitores reais continua seguindo o Prompt 30.
+
 ## Fluxo de trabalho
 
 1. Crie uma branch a partir da `main`, com o prefixo do tipo da mudança (`feat/`, `fix/`, `docs/`...): `git switch -c fix/minha-melhoria`. Nunca faça commit direto na `main`.
@@ -169,7 +191,7 @@ Para conferir em casa antes do PR, rode o arquivo alterado no WebKit várias vez
 npm run epubcheck   # gera os EPUBs de exemplo em dist/epubs-exemplo e valida (precisa de Java 11+)
 ```
 
-`scripts/generate-sample-epubs.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno leve e completo e um Caderno com 60 lições. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. Para trocar a versão, mudar `VERSION` e `SHA256` juntos no script.
+`scripts/generate-sample-epubs.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno leve e completo e um Caderno com 60 conteúdos. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. No WSL (`WSL_DISTRO_NAME` definida), a instalação fica em `~/.local/share/epubcheck/<versão>` e sobrevive a `npm ci`. Os relatórios JSON ficam junto dos EPUBs gerados. Para trocar a versão, mudar `VERSION` e `SHA256` juntos no script.
 
 ## Mensagens de commit
 
