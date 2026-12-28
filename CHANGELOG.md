@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- O CONTRIBUTING.md descreve uma opção de execução local dos testes no WSL2, mantendo os mesmos comandos e critérios de validação.
+
 ## [3.50.1] - 2026-12-28
 
 ### Corrigido

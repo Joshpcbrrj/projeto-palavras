@@ -38,6 +38,25 @@ npm run dev          # http://localhost:5173
 
 Requisitos: Node.js 22 ou superior.
 
+### Testes locais no WSL2 (opcional)
+
+O WSL2 pode executar os mesmos comandos de teste da CI. Mantenha o clone no sistema de arquivos Linux, como `~/src/projeto-palavras`; o acesso a `/mnt/c` ou `/mnt/d` atravessa a montagem do Windows e pode deixar operações com muitos arquivos mais lentas ([detalhes da Microsoft](https://learn.microsoft.com/en-us/windows/dev-environment/wsl-interop)). Use Node.js Linux 22 e 24, sem misturar o `node` ou o `npm` da instalação do Windows. Confirme com `command -v node npm` que ambos apontam para caminhos Linux e com `node -p "process.platform"` que o resultado é `linux`.
+
+Instale as dependências do projeto e os navegadores do Playwright uma vez:
+
+```bash
+npm ci
+npx playwright install --with-deps chromium firefox webkit
+```
+
+Rode `npm run check` sob Node 22 e Node 24, trocando a versão Linux entre as execuções. Para uma etapa que exige ponta a ponta, rode `npm run test:e2e`. Para cada arquivo `e2e/` alterado, faça também a repetição exigida no WebKit, um arquivo por vez:
+
+```bash
+npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5
+```
+
+Rode `npm run epubcheck` quando a mudança envolver o Caderno, PDF ou EPUB. O WebKit do Playwright no WSL2 é a versão Linux do mecanismo, não o Safari de macOS ou iOS; a validação em aparelhos e leitores reais continua seguindo o Prompt 30.
+
 ## Fluxo de trabalho
 
 1. Crie uma branch a partir da `main`, com o prefixo do tipo da mudança (`feat/`, `fix/`, `docs/`...): `git switch -c fix/minha-melhoria`. Nunca faça commit direto na `main`.
