@@ -179,7 +179,7 @@ Colunas: **Linha 3** compara o critério do prompt com a matriz. **Ajustes no to
 IDs independentes da matriz funcional, conforme o [plano](../otimizacao-ambiente-desenvolvimento.md).
 
 - [OT-00 — Auditoria](ot-00-auditoria.md) — após o 3a e o PR #167.
-- [OT-01 — Diagnóstico do ambiente e versão do Node](../../abertos/ot-01-diagnostico-ambiente-node.md) — após OT-00. Demonstração local e testes das saídas, dos códigos de retorno e da ausência de efeitos colaterais. Registrar a decisão sobre `.nvmrc` e a compatibilidade nas duas versões.
+- [OT-01 (feito) — Diagnóstico do ambiente e versão do Node](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-01-diagnostico-ambiente-node.md) — após OT-00. Demonstração local e testes das saídas, dos códigos de retorno e da ausência de efeitos colaterais. Registrar a decisão sobre `.nvmrc` e a compatibilidade nas duas versões.
 - [OT-02 — Medição e otimização do Vitest](../../abertos/ot-02-vitest.md) — após OT-01. Tabela por Node e configuração, diagnóstico do caso acima de 20 MB e decisão reproduzível sobre os workers.
 - [OT-03 — Medição e otimização do Playwright](../../abertos/ot-03-playwright.md) — após OT-02. Comparação dos finalistas nas seis combinações de navegador e largura, com contagens, falhas e justificativa da configuração mantida.
 - [OT-04 — Verificações locais e acompanhamento dos tempos](../../abertos/ot-04-verificacoes-locais.md) — após OT-03. Guia de uso e testes dos caminhos de sucesso e falha, incluindo base Git ausente e propagação de erros.

@@ -28,6 +28,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "doctor": "node scripts/doctor.js",
     "start": "vite --open",
     "test": "vitest run",
     "test:watch": "vitest",

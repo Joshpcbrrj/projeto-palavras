@@ -38,6 +38,20 @@ npm run dev          # http://localhost:5173
 
 Requisitos: Node.js 22 ou superior.
 
+### Diagnóstico do ambiente
+
+Na raiz, `nvm use` lê o padrão 24 de `.nvmrc` quando essa versão já está instalada. O Node 22 continua na matriz de validação. A troca de versão vale para o terminal atual. Confira também `npm -v` e use `npm ci` para instalar as versões travadas no lockfile quando necessário.
+
+| Comando                             | O que verifica                                                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run doctor`                    | Inspeciona o ambiente local sem instalar, alterar configurações, autenticar ou consultar a rede.                                       |
+| `npm run --silent doctor -- --json` | Produz apenas JSON com `code` e `checks`. Omite nomes de branches, caminhos pessoais, arquivos alterados, credenciais e saídas brutas. |
+| `npm run doctor -- --full`          | Acrescenta uma consulta de leitura com `gh` à main do projeto no GitHub. Aceita também `--json`.                                       |
+
+O diagnóstico compara as dependências diretas instaladas com o lockfile, confere o hook de pre-commit do Husky e verifica a igualdade das instruções. Compara as referências locais de `main` e `origin/main` sem fazer fetch. O resultado local pode estar desatualizado. No WSL, confira o caminho do clone e a origem dos executáveis. O teste do NVM procura o script de instalação, pois a função do shell pode estar ausente em processos filhos.
+
+O código de saída é `0` quando há apenas itens aprovados, avisos ou itens não aplicáveis (`n/a`), `1` para falhas de requisitos e `2` para argumentos inválidos ou erro interno. Avisos sobre Java, EPUBCheck ou navegadores precisam ser resolvidos antes das validações correspondentes. O diagnóstico verifica a presença do JAR e dos executáveis, sem iniciar os navegadores ou validar livros. Mantenha o `npm run check` e as suítes exigidas para cada mudança.
+
 ### Testes locais no WSL2
 
 No Windows, o ambiente padrão para testes locais é o WSL2 com Ubuntu. Abra o projeto no terminal do Ubuntu ou no VS Code conectado ao WSL. Os comandos e critérios de validação da CI continuam os mesmos.
