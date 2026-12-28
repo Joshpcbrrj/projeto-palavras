@@ -22,7 +22,7 @@ Resultado do [prompt OT-06](https://github.com/Joshpcbrrj/projeto-palavras/blob/
 | Cofre fechado                                                  | Abre uma janela de senha; o `gh` não espera e diz que o token é inválido |
 | Busca do token em texto simples (`gh`, cofre, Git e histórico) | Nenhuma ocorrência                                                       |
 
-**Pendência:** o push real pelo VS Code será conferido na publicação da branch deste trabalho, com o resultado no PR.
+**Push pelo VS Code:** funcionou com a credencial no cofre, na publicação do [PR #175](https://github.com/Joshpcbrrj/projeto-palavras/pull/175).
 
 O uso, os limites e a reversão estão no [CONTRIBUTING](../../../CONTRIBUTING.md#credencial-do-github-no-wsl2). Backups antigos do WSL podem conter o token, que não foi trocado.
 

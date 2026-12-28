@@ -1,6 +1,6 @@
 # Otimização do ambiente de desenvolvimento
 
-A Decisão 104 intercala esta rodada entre o 3a (feito) e o 3b na [fila](../README.md#ordem). O objetivo é diagnosticar o ambiente, medir o custo das verificações e orientar a retomada entre sessões. A sequência funcional, as partes e os ciclos 05 continuam iguais.
+Rodada concluída, com o [relatório de encerramento](saidas/ot-07-encerramento.md). A Decisão 104 intercalou esta rodada entre o 3a (feito) e o 3b na [fila](../README.md#ordem). O objetivo é diagnosticar o ambiente, medir o custo das verificações e orientar a retomada entre sessões. A sequência funcional, as partes e os ciclos 05 continuam iguais.
 
 ## Ordem e critérios de conclusão
 
@@ -13,7 +13,7 @@ A Decisão 104 intercala esta rodada entre o 3a (feito) e o 3b na [fila](../READ
 | [OT-04 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-04-verificacoes-locais.md)       | OT-02 e OT-03                                                           | Guia de uso e testes dos caminhos de sucesso e falha, incluindo base Git ausente e propagação de erros.                                                                      |
 | [OT-05 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-05-continuidade-claude-codex.md) | OT-04                                                                   | Retomada demonstrada nos cinco estados de Git e GitHub, indicando a revisão associada a cada evidência.                                                                      |
 | [OT-06 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-06-credenciais-github-ci.md)     | OT-05                                                                   | Registrar separadamente a situação da autenticação, inclusive pendências, e os resultados da revisão de jobs e permissões.                                                   |
-| [OT-07](../abertos/ot-07-validacao-encerramento.md)                                                                                                              | OT-01 a OT-06                                                           | Conferência das seis etapas, tabela comparativa, guia diário e registro das limitações. Atualizar a ordem nas instruções sincronizadas ao encerrar.                          |
+| [OT-07 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-07-validacao-encerramento.md)    | OT-01 a OT-06                                                           | Conferência das seis etapas, tabela comparativa, guia diário e registro das limitações. Atualizar a ordem nas instruções sincronizadas ao encerrar.                          |
 
 ## Execução
 

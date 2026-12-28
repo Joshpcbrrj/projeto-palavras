@@ -4,7 +4,7 @@ Na rodada de estabilização, o [plano de desenvolvimento com Claude e Codex](pr
 
 ## Direção aprovada em 18/12/2026
 
-A [rodada de qualidade](prompts/estabilizacao/README.md) terminou antes da Nota. As Decisões 86–95 prevalecem sobre propostas anteriores. O Prompt 3 está completo com a parte 2b (3.50.0). O ciclo 05 dele (Decisão 102) pôs na frente os Prompts 3a, 3b e 4 a 4d. A [rodada OT](prompts/planejamento/otimizacao-ambiente-desenvolvimento.md) vem entre o 3a (feito) e o 3b (Decisão 104). O Bloco B termina no 13a. Depois vêm os Blocos C, D e E, o núcleo de aprendizagem, as extensões (F), os Prompts 13b a 13d e o resto do G (Decisões 100c/d e 102f).
+A [rodada de qualidade](prompts/estabilizacao/README.md) terminou antes da Nota. As Decisões 86–95 prevalecem sobre propostas anteriores. O Prompt 3 está completo com a parte 2b (3.50.0). O ciclo 05 dele (Decisão 102) pôs na frente os Prompts 3a, 3b e 4 a 4d. A [rodada OT](prompts/planejamento/otimizacao-ambiente-desenvolvimento.md), entre o 3a (feito) e o 3b (Decisão 104), está concluída. O Bloco B termina no 13a. Depois vêm os Blocos C, D e E, o núcleo de aprendizagem, as extensões (F), os Prompts 13b a 13d e o resto do G (Decisões 100c/d e 102f).
 
 A [arquitetura de destino](docs/ARQUITETURA.md) separa regras de domínio, coordenação, apresentação e adaptadores. Primeiro proteger operações e destinos. Depois testar fronteiras, retirar contratos comuns do PDF e medir a recuperação do EPUB. A comparação por campo da 09 fornece a base para seleção por linhas após o Editor Markdown. O preparo por idioma da 10 preserva tradução síncrona e leitura de arquivos de outro idioma. A documentação por funcionalidade e as verificações fecham a rodada com a regressão em 14.
 
@@ -424,3 +424,7 @@ O [resumo de retomada](CONTRIBUTING.md#retomada-entre-sessões) fica separado do
 ### OT-06 — Credenciais e CI (28/12/2026)
 
 O [relatório](prompts/planejamento/saidas/ot-06-credenciais-e-ci.md) separa as duas frentes. O dono escolheu guardar a credencial num cofre do próprio WSL, ciente da senha pedida a cada reinício. Na CI, o tempo total é o do job de ponta a ponta mais lento, e o cache do npm não ajudava nos contêineres. Mantidos os checks obrigatórios, as permissões, a matriz e o cancelamento. O aviso de Node 20 é do workflow do Pages, gerenciado pelo GitHub.
+
+### OT-07 — Encerramento da rodada (28/12/2026)
+
+O [relatório](prompts/planejamento/saidas/ot-07-encerramento.md) confere as seis etapas e separa as comparações de tempo válidas das inválidas. O ganho comprovado está no diagnóstico e na retomada, não na velocidade local. No Firefox, um clique perdido no ponta a ponta revelou que o aviso de voz empurra o botão "Iniciar estudo" quando chega tarde. Um clique sem efeito pode ser o app mudando de altura: comparar no trace a posição mirada com a da captura final.
