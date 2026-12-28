@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05 do Prompt 3 (Decisão 102): 25 respostas do dono sobre a fila da Decisão 100, as ideias de 24/12 e as pendências da Estabilização. Entram na fila os Prompts 3a (faixa vazia dos avisos), 3b (verificações de HTML e privacidade), 4a (piloto do agente de documentação), 4b (fila do dia básica), 4c (o arquivo `.shn`) e 4d (piloto do Chrome DevTools MCP), e o Prompt 4 foi reescrito no modelo. O `.shn` e o JSON convivem, e a imagem da palavra é uma foto opcional anexada a cada palavra, sem desenho à mão.
+
 ## [3.50.0] - 2026-12-27
 
 ### Adicionado
