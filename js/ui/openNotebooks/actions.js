@@ -7,7 +7,7 @@
  * `visit.moments`).
  */
 
-import { html } from '../../core/dom.js';
+import { html, htmlElement } from '../../core/dom.js';
 import { LANGUAGE_TYPES, contentRoute } from '../../study/content-editor.js';
 import { newLessonTypes, opensInEditor } from '../../study/content-edit.js';
 import { suggestedLessonTypes, notebookType } from '../../study/notebook-types.js';
@@ -356,11 +356,4 @@ export function downloadFromCard(visit, downloadPanel, button) {
     else edited?.remove();
     entry?.querySelector('[data-created-notice]')?.remove();
   });
-}
-
-/** Um elemento a partir de um template `html`. */
-function htmlElement(content) {
-  const template = document.createElement('template');
-  template.innerHTML = String(content);
-  return template.content.firstElementChild;
 }
