@@ -51,7 +51,10 @@
     "epubs:exemplo": "node scripts/generate-sample-epubs.js",
     "epubcheck": "npm run epubs:exemplo && node scripts/epubcheck.js",
     "icons": "node scripts/generate-icons.js",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:quick": "node scripts/local-checks.js quick",
+    "check:pr": "node scripts/local-checks.js pr",
+    "benchmark": "node scripts/local-checks.js benchmark"
   },
   "lint-staged": {
     "*.js": [
