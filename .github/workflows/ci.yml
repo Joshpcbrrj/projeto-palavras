@@ -84,7 +84,8 @@ jobs:
           path: coverage
 
       - name: Enviar cobertura ao Codecov
-        uses: codecov/codecov-action@v7
+        # De terceiros e com id-token: fixada pelo commit. O Dependabot atualiza o SHA e a versão.
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: coverage/lcov.info
           # PRs vindos de fork não recebem o token OIDC: o Codecov aceita o envio sem token
@@ -134,11 +135,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # Sem cache do npm: no contêiner ele guardava uma segunda cópia de 90 MB sem ganho de tempo
+      # (OT-06). Os outros jobs continuam com o cache.
       - name: Configurar Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
-          cache: npm
 
       - name: Instalar dependências
         run: npm ci
@@ -272,8 +274,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # Versão e SHA-256 fixos, da lista de somas da release: ao atualizar, trocar os dois.
       - name: Conferir .github/workflows com o actionlint
         shell: bash
+        env:
+          VERSAO: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
         run: |
-          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color
+          arquivo="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL -o "$arquivo" "https://github.com/rhysd/actionlint/releases/download/v${VERSAO}/actionlint_${VERSAO}_linux_amd64.tar.gz"
+          echo "$SHA256  $arquivo" | sha256sum --check --strict
+          tar -xzf "$arquivo" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color

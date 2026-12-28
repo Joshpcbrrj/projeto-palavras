@@ -7,6 +7,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Ferramentas
 
+- Revisada a CI ([medições e decisões](prompts/planejamento/saidas/ot-06-credenciais-e-ci.md)). Os jobs de ponta a ponta não guardam mais o cache do npm, que não reduzia o tempo no contêiner. O actionlint tem o SHA-256 conferido, e a ação do Codecov fica fixada pelo commit.
+- O guia de contribuição explica como guardar a [credencial do GitHub no WSL2](CONTRIBUTING.md#credencial-do-github-no-wsl2) num cofre cifrado.
 - Os testes de ponta a ponta da CI usam a imagem oficial do Playwright, sem instalar pacotes do Ubuntu em cada execução, o que às vezes esgotava os 20 minutos do job. O WebKit roda em dois jobs paralelos, computador e celular, com os mesmos testes.
 - Adicionado [`npm run status:dev`](CONTRIBUTING.md#retomada-entre-sessões), resumo de leitura para retomar o trabalho em outra sessão, com a revisão de cada evidência, os bloqueios e a próxima etapa.
 - Adicionados [comandos locais](CONTRIBUTING.md#verificações-locais) para selecionar testes, validar nos dois Nodes e comparar tempos de execução.

@@ -79,7 +79,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [OT-03 (feito) — Medição e otimização do Playwright](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-03-playwright.md)
 - [x] [OT-04 (feito) — Verificações locais e acompanhamento dos tempos](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-04-verificacoes-locais.md)
 - [x] [OT-05 (feito) — Continuidade entre Claude e Codex](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-05-continuidade-claude-codex.md)
-- [ ] [OT-06 — Credenciais do GitHub e revisão da CI](abertos/ot-06-credenciais-github-ci.md)
+- [x] [OT-06 (feito) — Credenciais do GitHub e revisão da CI](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-06-credenciais-github-ci.md)
 - [ ] [OT-07 — Validação integrada e encerramento](abertos/ot-07-validacao-encerramento.md)
 - [ ] [3b — Verificações automáticas: HTML só pela tag `html` e nada guardado nem enviado](abertos/03b-verificacoes-de-html-e-privacidade.md) (Decisão 102b; I-23, I-42 e D-33, sem ciclo 05 depois)
 - [ ] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias](abertos/04-calendario-de-revisoes.md) (Decisão 74b)
