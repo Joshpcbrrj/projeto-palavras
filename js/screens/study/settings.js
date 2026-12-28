@@ -55,7 +55,6 @@ export function settingsHtml(screen) {
           />
         </div>
       </div>
-      ${voiceStatusBox()}
       <div class="session-summary" id="sessionSummary"></div>
       ${
         screen.tipo === TYPES.SENTENCES
@@ -203,6 +202,8 @@ export function settingsHtml(screen) {
         ▶ Iniciar estudo
       </button>
     </div>
+    ${/* Depois do botão: o aviso chega com as vozes e não pode empurrá-lo sob o clique. */ ''}
+    ${voiceStatusBox()}
   `;
 }
 

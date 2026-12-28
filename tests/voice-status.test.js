@@ -383,6 +383,9 @@ describe('aviso de voz nas telas de estudo e de texto', () => {
     const [box] = boxes();
     expect(box.hidden).toBe(false);
     expect(box.textContent).toContain('Nenhuma voz de Inglês (EUA)');
+    // Depois do botão, para crescer sem o empurrar enquanto as vozes chegam.
+    const start = document.getElementById('btnStart');
+    expect(start.compareDocumentPosition(box)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
     voices.vozes = [voice('Daniel', 'en-GB')];
     const select = document.getElementById('cfgLanguage');

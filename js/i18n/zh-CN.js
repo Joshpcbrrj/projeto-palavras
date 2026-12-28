@@ -593,8 +593,6 @@ export default {
   'Instale o speech-dispatcher e o espeak-ng pelo gerenciador de pacotes do sistema.':
     '使用系统的软件包管理器安装 speech-dispatcher 和 espeak-ng。',
   'Carregando vozes do dispositivo…': '正在加载设备语音…',
-  'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
-    '此设备未安装{t}语音。发音可能带有其他语言口音。请在系统语音设置中安装。',
   '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
     '可用语音：{n}。★ 表示更自然的语音。',
   'outro idioma': '其他语言',

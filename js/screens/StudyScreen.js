@@ -242,7 +242,7 @@ export class StudyScreen {
     render(
       this.root,
       html`
-        <section class="screen">
+        <section class="screen ${this.etapa === 1 ? 'screen--steady' : ''}">
           ${languagesBackLink()}
           <div class="card">
             ${screenHeader({

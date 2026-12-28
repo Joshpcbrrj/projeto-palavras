@@ -1,5 +1,12 @@
-/* Estudo (cartão, prática e ditado) e resultado da sessão.
+/* Configuração do estudo, estudo (cartão, prática e ditado) e resultado da sessão.
    CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+/* Configuração: no fim da página, o Chromium rola para compensar o aviso de voz que chega
+   embaixo e tira "Iniciar estudo" do lugar. Vale para a página inteira: excluir só um trecho
+   faz o navegador escolher outra âncora. Sem `:has()` (Chrome antes do 105), nada muda. */
+html:has(.screen--steady) {
+  overflow-anchor: none;
+}
 
 /* ---------------------------------------------------------------- Estudo (flashcard) */
 

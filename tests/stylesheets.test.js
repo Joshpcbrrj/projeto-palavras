@@ -26,10 +26,12 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // cópias do mesmo Caderno (conflicts.css). A Estabilização 11 (3.49.0) acrescenta a linha de
 // estado do salvamento (components/save-status.css): 8 regras. A parte 2b do Prompt 3 (3.50.0)
 // acrescenta o campo e a prévia da Nota de cada conteúdo (content.css): 6 regras. O Prompt 3a
-// (3.50.1) tira do fluxo o aviso de erro sem texto (notebook.css): 1 regra.
+// (3.50.1) tira do fluxo o aviso de erro sem texto (notebook.css): 1 regra. A 3.50.2 reserva duas
+// linhas para a situação das vozes no seletor (components/form.css) e desliga a âncora da rolagem
+// na configuração do estudo (study.css): 2 regras.
 const REFERENCE = Object.freeze({
-  sha256: 'cf5d09ea3cba312e5ae519afd2c0d2b5c823e513d2e41171cdfa152aa0ebf5f8',
-  rules: 686,
+  sha256: '0d05b3e3f6d16442ba227a415029b5704f2287ab903577fae5d5081867c8c517',
+  rules: 688,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');
