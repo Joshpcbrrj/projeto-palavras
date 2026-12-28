@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.50.2] - 2026-12-28
+
+### Corrigido
+
+- "Iniciar estudo" não sai mais do lugar quando a busca por vozes termina, o que podia fazer o clique cair fora do botão. O aviso de falta de voz agora aparece abaixo dele.
+- O seletor de voz não diz mais que a pronúncia pode sair com sotaque de outro idioma: o app nunca usa a voz de outro idioma.
+
 ### Ferramentas
 
 - Concluída a rodada de otimização do ambiente, com [tempos, limitações e guia diário](prompts/planejamento/saidas/ot-07-encerramento.md).

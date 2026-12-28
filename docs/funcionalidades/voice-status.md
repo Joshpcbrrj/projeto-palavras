@@ -23,6 +23,10 @@ Explicar por que não há áudio e como instalar uma voz, sem sair do estudo.
 
 ## Regras
 
+- **Na configuração do estudo, o aviso fica abaixo de "Iniciar estudo".** Ele só aparece quando a busca por vozes termina, e acima do botão o empurrava sob o clique.
+- O seletor de voz, em "Mais opções", mostra só uma frase curta, com duas linhas reservadas. Em telas estreitas, um texto de três linhas ainda pode descer o botão em uma linha.
+- Nessa etapa a rolagem automática do navegador (`overflow-anchor`) fica desligada, porque o Chromium movia a página quando o aviso aparecia.
+
 Os passos ficam no app, e não num link, para funcionar sem sair do estudo.
 
 ## Evolução

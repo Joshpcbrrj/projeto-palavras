@@ -140,16 +140,17 @@ export function bindVoiceSelect(
       notice.className = 'field__help field__help--notice';
     } else if (!voices.vozes.length && !voices.settled) {
       notice.textContent = 'Carregando vozes do dispositivo…';
-      notice.className = 'field__help';
+      notice.className = 'field__help field__help--voice';
     } else if (!list.length) {
-      notice.textContent = `Nenhuma voz de ${LANGUAGES[language]?.nome || language} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.`;
-      notice.className = 'field__help field__help--notice';
+      // Curto, como os outros estados: o aviso completo fica em `voiceStatusBox`.
+      notice.textContent = `Nenhuma voz de ${languageName(language)} neste dispositivo.`;
+      notice.className = 'field__help field__help--voice';
     } else {
       const good = list.filter(isHighQualityVoice).length;
       notice.textContent = good
         ? `${list.length} voz(es) disponível(is). ★ indica vozes mais naturais.`
         : `${list.length} voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.`;
-      notice.className = 'field__help';
+      notice.className = 'field__help field__help--voice';
     }
   };
 

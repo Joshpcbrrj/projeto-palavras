@@ -69,10 +69,12 @@ Os 12 ignorados são os testes de service worker, que só rodam no Chromium.
 `e2e/files.spec.js:38` parou na configuração do estudo. O trace mostra a sequência:
 
 1. O Playwright mirou o centro de "Iniciar estudo", com o botão entre 558 e 610 px.
-2. Antes do clique, a lista de vozes terminou de carregar, e o aviso "Nenhuma voz de Inglês (EUA) neste dispositivo" entrou acima do botão.
+2. Antes do clique, a busca por vozes terminou, e o aviso do seletor de voz, em "Mais opções", passou de uma para três linhas.
 3. O botão desceu cerca de 59 px. O clique caiu fora dele, e o estudo não começou.
 
 O mesmo teste passou em 10 de 10 repetições no Firefox. A corrida é rara, mas está no app: uma pessoa que toque no botão nesse instante também erra o alvo. A correção muda a tela e fica para um PR próprio, sem aumentar prazo nem tentativas.
+
+**Correção posterior:** este relatório atribuía o movimento ao aviso do alto da tela. A medição da 3.50.2 mostrou que, com "Mais opções" aberto, o navegador compensava esse aviso pela rolagem, e os 58 px vinham do seletor. Com "Mais opções" fechado, o do alto também movia o botão. Os dois foram corrigidos na 3.50.2.
 
 ## Pendências
 

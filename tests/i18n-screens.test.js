@@ -595,7 +595,7 @@ describe('telas sem texto em português depois de trocar o idioma', () => {
     'Início A marcado na frase 2.',
     'Nenhuma frase encontrada no texto.',
     'Nenhuma palavra encontrada no texto.',
-    'Nenhuma voz de zzq instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.',
+    'Nenhuma voz de zzq neste dispositivo.',
     '4 voz(es) disponível(is). ★ indica vozes mais naturais.',
     '4 voz(es) disponível(is). Dica: no Edge e no Chrome há vozes online mais naturais.',
     'Em 7 dias',

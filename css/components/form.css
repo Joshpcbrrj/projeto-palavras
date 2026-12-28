@@ -45,6 +45,12 @@
   border-radius: 10px;
 }
 
+/* Situação das vozes no seletor: duas linhas reservadas, para o texto trocar quando as vozes
+   chegam sem mover o que está embaixo. */
+.field__help--voice {
+  min-height: 3.2em;
+}
+
 /* Aviso de voz do idioma do material (Prompt 19): discreto para a variante e a voz online,
    em destaque quando não há voz. */
 .voice-status {

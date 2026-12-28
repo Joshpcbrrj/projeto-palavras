@@ -621,8 +621,6 @@ export default {
   'Instale o speech-dispatcher e o espeak-ng pelo gerenciador de pacotes do sistema.':
     'システムのパッケージマネージャーで speech-dispatcher と espeak-ng をインストールします。',
   'Carregando vozes do dispositivo…': '端末の音声を読み込み中…',
-  'Nenhuma voz de {t} instalada neste dispositivo. A pronúncia pode sair com sotaque de outro idioma. Instale a voz nas configurações de fala do sistema.':
-    'この端末には{t}の音声がありません。別の言語のなまりになる場合があります。システムの音声設定でインストールしてください。',
   '{n} voz(es) disponível(is). ★ indica vozes mais naturais.':
     '利用可能な音声：{n}。★ はより自然な音声です。',
   'outro idioma': '別の言語',

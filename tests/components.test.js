@@ -88,7 +88,10 @@ describe('componentes reutilizáveis', () => {
     // Achado do Prompt 18: terminada a espera sem nenhuma voz, deixa de dizer "Carregando".
     settled.mockReturnValue(true);
     selector.update();
-    expect(root.querySelector('#voiceNotice').textContent).toContain('Nenhuma voz de Francês');
+    const notice = root.querySelector('#voiceNotice');
+    // Curto e sem destaque: o aviso completo fica em `voiceStatusBox`.
+    expect(notice.textContent).toBe('Nenhuma voz de Francês neste dispositivo.');
+    expect(notice.classList.contains('field__help--notice')).toBe(false);
     const plain = { name: 'Plain voice', lang: 'fr-FR', voiceURI: 'plain' };
     voices.vozes = [plain];
     list.mockReturnValue([plain]);
