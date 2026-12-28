@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** A imagem da palavra entra logo depois do 16, no [Prompt 16a](16a-imagem-da-palavra.md) (Decisões 100a e 102k): o cartão desenhado aqui reserva o lugar dela. Os campos por item passam também pelo `.shn` (4c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 > **Ajuste da Decisão 81 (17/12/2026):** A Fonética passa a ser uma etiqueta de funcionalidade dos conteúdos de Palavras (Decisão 81g), já reservada pela [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md), com o padrão do tipo marcado ao criar e o valor em cada conteúdo. Este prompt liga a etiqueta à opção de fonética do modo Palavras, em vez de criar uma opção à parte. Na interface, "lição" se lê "conteúdo" (Decisão 81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
 
 ```txt

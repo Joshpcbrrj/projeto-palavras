@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** Entram neste prompt a leitura confortável e a capa com imagem própria (Decisão 102l). A leitura confortável (tamanho, espaço entre linhas e largura do texto) é preferência do Caderno, em campo opcional, e nunca passa de um Caderno a outro sozinha (100o). A capa usa imagem do aparelho, recodificada e conferida como a do [Prompt 16a](16a-imagem-da-palavra.md); com ela, o Caderno é salvo em `.shn`. Avaliar no plano a divisão em duas partes. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 ```txt
 Escopo: deixar a pessoa escolher a cor de destaque e o título da capa do Caderno e escrever uma nota "Por que estou estudando", no app, no PDF e no EPUB. Fica fora: fontes e imagens baixadas da internet, temas completos e editor de layout.
 

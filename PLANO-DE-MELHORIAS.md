@@ -428,7 +428,7 @@ flowchart LR
 - OCR de PDFs digitalizados e modelos de IA adicionais pesados.
 - Promessa de funcionamento offline da aplicação ou do TTS (princípio 6).
 - Extensões de navegador nesta rodada. Ficam para a próxima, no `PLANO-EXTENSOES.md`, que começa no Prompt 42, depois do Prompt 41.
-- Glossário, estatísticas novas, gravação da própria voz, revisão adaptativa (FSRS) e contrato dos formatos. Ficam para a rodada seguinte às extensões, no `PLANO-APRENDIZAGEM.md` (Prompts 50 a 73, Decisão 33). Persistência no navegador (IndexedDB) continua fora em qualquer rodada.
+- Glossário, estatísticas novas, gravação da própria voz, revisão adaptativa (FSRS) e contrato dos formatos. Ficam para a rodada de aprendizagem, no `PLANO-APRENDIZAGEM.md`: o núcleo (Prompts 50 a 55, 66 e 70) antes das extensões, e o resto depois (Decisões 33 e 100c). Persistência no navegador (IndexedDB) continua fora em qualquer rodada.
 - App para celular. O SkillHNotes é para estudar no navegador; no celular, vale o site instalado pelo navegador (Prompt 40).
 
 ## 6. Ordem de execução

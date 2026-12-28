@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** O `.shn` já existe ([Prompt 4c](04c-formato-shn.md)): levar ao plano o que o cartão Ler faz quando a pessoa escolhe um `.shn`, que é um Caderno ou conteúdo salvo, e não um arquivo de leitura. A abertura e a rolagem de arquivos grandes são medidas; o DevTools só entra se o [piloto 4d](04d-piloto-chrome-devtools.md) foi adotado. As demos dos Prompts 8 e 9 esperam este (Decisão 102n). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 ```txt
 Escopo: o cartão Ler da tela inicial (Decisão 80c; até aqui, ele abria o arquivo como o antigo "Abrir arquivo", Prompt 3) abre o arquivo numa subtela própria, o visualizador, onde a pessoa vê o arquivo, escolhe o trecho (por partes ou por seleção livre) e decide o que fazer com ele: estudar como idioma (Texto, Frases ou Palavras), criar um conteúdo de qualquer tipo com o trecho (Letra com cifra, Receita, Poema, Trecho, Roteiro, Documentação, Conteúdo livre…) no editor geral (Prompt 3), que nasce avulso e pode ir para um Caderno, ou copiar. Vale para todos os formatos que o app já lê: PDF, EPUB, SRT, VTT, TXT e MD. Substitui os Prompts 32 e 33 (encerrados) (escolher o trecho de arquivos externos), encerrados pela Decisão 81 (l) e guardados em prompts/feitos/. Fica para depois: partitura e tablatura como blocos (Prompt 11: o visualizador oferece o destino quando o Prompt 11 existir); OCR de PDF escaneado (não entra); formatos novos de arquivo; a origem do material com metadados e LRC (reorganização dos Prompts 19 a 21, Decisão 72); o visual definitivo (Prompt 28).
 

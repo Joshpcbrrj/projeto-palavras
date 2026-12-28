@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** Este prompt recebe a validação na extensão que saiu do núcleo de aprendizagem (Decisão 100c), registrada como pendência no aceite de cada um: o histórico de revisões com e sem o campo (52), o modo adaptativo, a agenda e o `.ics` com a data dele (55, se aprovado), a fila e a meta (66) e a posição salva (70). Conferir também o `.shn` nos dois sentidos e, no site, o salvar no mesmo arquivo (40a). Depois do merge vem o [Prompt 13b](13b-diagrama-xml.md). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 ```txt
 Escopo: validar, registrar e fechar a rodada, sem funcionalidade nova. Defeito encontrado vira PR fix/... próprio.
 

@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** As demos saem na mesma sessão das do [Prompt 6](06-subtelas-da-tela-inicial.md) (Decisão 102n). A revisão por conteúdo muda a elegibilidade num lugar só, usado pelo calendário (4), pela fila do dia e pela sessão de erros (4b); testar que os três concordam (Decisão 100p). A unidade da revisão e o estado de agendamento seguem os campos previstos no contrato do 4c (Decisão 100l). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 ```txt
 Escopo: em duas partes. 1/2: as etiquetas de funcionalidade de cada conteúdo (Decisão 81g), começando pela repetição espaçada (o modo de revisão por conteúdo, independente, iniciado pelo padrão do Caderno, Decisão 75); o limite de conteúdos escolhido pela pessoa (o padrão continua o máximo, 500); e o "Editar caderno" em dois níveis (os dados do Caderno e a edição de cada conteúdo). 2/2: as etiquetas Tradução (embaixo de cada linha, em sombra, ou ao final do texto, Decisão 81h) e Shadowing, no app, no PDF, no EPUB e na recuperação. Fica para depois: a etiqueta Fonética, reservada aqui e ligada pelos Prompts 14 a 16; o visual definitivo das etiquetas (Prompt 28); a fila com tempo estimado e meta (Prompt 66); os campos criados pela pessoa (Prompt 12); o Caderno v2 (Prompt 32).
 

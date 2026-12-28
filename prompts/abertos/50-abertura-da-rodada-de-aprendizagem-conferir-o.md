@@ -1,50 +1,53 @@
 # PROMPT 50 — Abertura da rodada de aprendizagem: conferir o plano e confirmar as decisões
 
-**Critério da revisão de qualidade (Decisão 94)** — Revalidar dependências com 49 concluído e evitar duplicar itens já realizados nos blocos anteriores.
-
 - [ ] Feito
 
-```txt
-Escopo: só documentação. Fica para depois: tudo o que é código (Prompts 51 a 72).
+Segue o [contrato](../CONTRATO.md). Só documentação.
 
-Contexto: Projeto SkillHNotes (PWA estático para estudar no navegador, sem backend, sem conta). As rodadas anteriores terminaram: os prompts até o 41 (nomes em inglês, rebrand, formato final, documentação técnica em três idiomas, guia de uso, instalação) e 56 a 63 (extensões para Chrome, Edge e Firefox) estão mesclados. Esta rodada nasceu de uma avaliação externa feita por outra IA em 05/12/2026, conferida contra o código e as Decisões no PLANO-APRENDIZAGEM.md, que tem a tabela de avaliação, os princípios, as decisões A1 a A8 e os Prompts 51 a 73.
+## Objetivo
 
-Tarefa: Conferir as pré-condições, confrontar o PLANO-APRENDIZAGEM.md (na raiz desde a 3.24.3) com o app como está agora, conferir as decisões com o dono do projeto e deixar o plano e os Prompts 51 a 73 prontos para executar.
+Deixar o núcleo de aprendizagem (Prompts 51 a 55, 66 e 70) pronto para executar, conferido com o app como ele está.
 
-## 1. Pré-condições (parar se alguma falhar)
-- Os prompts até o 49 estão com "Feito" marcado e mesclados na main; `npm run check` passa.
-- Ler PLANO-APRENDIZAGEM.md inteiro, CLAUDE.md, PLANO-DE-MELHORIAS.md, PLANO-EXTENSOES.md, docs/en/README.md (índice), docs/en/architecture.md, os formatos em docs/en/file-formats/ e DECISOES.md.
-- Os nomes do código estão em inglês desde o Prompt 16 (feito) (tabela em prompts/nomes.md): trocar nos Prompts 51 a 73 os nomes antigos citados (por exemplo, `chaveItem`, `novaVersaoCaderno`, `situacaoRevisoes`, `ETAPAS_REVISAO`, `palavrasCapturadas`) pelos nomes reais.
+## Estado atual
 
-## 2. Conferir o que já existe
-Para cada linha da tabela "Avaliação da análise externa", confirmar no código se o estado continua o mesmo. Em especial:
-- Ditado, cloze, escuta ativa (o que ela revela: só o texto ou também o significado?), captura de vocabulário (uma palavra ou uma seleção?), favoritos, painel e calendário do Caderno.
-- Se os validadores do Caderno, do progresso e do pacote aceitam campos opcionais desconhecidos (importa para a extensão publicada uma versão atrás).
-- Se o progresso por item guarda histórico, e com que limite.
-Registrar as diferenças e ajustar os prompts afetados.
+O [PLANO-APRENDIZAGEM](../../PLANO-APRENDIZAGEM.md) é de 05/12/2026. Desde então, a Decisão 100(c) pôs o núcleo antes das extensões, a 97 mudou os formatos, e as etapas 4b, 18a e 18b já entregaram parte do estudo ativo. O resto da rodada (56 a 73, sem o 66 e o 70) fica depois do 13d.
 
-## 3. Verificar de novo (registrar fonte oficial e data)
-- FSRS: versão atual do algoritmo, licença e tamanho do `ts-fsrs`, uso com duas notas.
-- TypeScript: `checkJs` e `noEmit` com módulos ES nativos e imports com extensão `.js`.
-- JSON Schema (versão 2020-12) e Ajv.
-- MediaRecorder e getUserMedia: formatos por navegador (Safari grava `audio/mp4`), permissão de microfone nas páginas e no painel lateral das extensões.
+## Pré-condições e dependências
 
-## 4. Confirmar com o dono do projeto
-- Se as decisões A1 a A8 (aprovadas em 05/12/2026, Decisão 33) continuam valendo depois das rodadas anteriores. Conferir também os Prompts 58 a 62 (Decisões 38 e 39) contra o app como está, e se seguem a filosofia do projeto (Decisão 37). Aguardar a resposta. Uma decisão revista tira ou muda os prompts ligados a ela e é registrada como decisão nova.
+Depende dos Prompts 40a e 41 mesclados. Se um deles faltar, parar. As extensões não são pré-condição (100c).
 
-## 5. Registro
-- PLANO-APRENDIZAGEM.md: fontes conferidas (com data), nomes atualizados, respostas da seção 4.2; remover o aviso "plano para o futuro" e marcar a rodada como em execução.
-- CLAUDE.md: a linha do plano em vigor e a nova regra de formatos da A3 (leitura da versão anterior do Caderno e do progresso, só por função pura de migração, com arquivos de referência; o pacote dos materiais avulsos continua sem migração).
-- Registrar em DECISOES.md (Decisão 33 ou decisão nova) o que mudar e ajustar os prompts/ desta rodada. No Notion, só a lista de conferência (Decisão 34).
+## Decisões
 
-## Validação
-`npm run check`.
+Valem 33 (A2 a A8), 37, 53, 75, 97, 100 e 102. A A1 foi revista pela 100(c), e a A3 vale só do formato final em diante (97). Para confirmar com o dono, uma por vez:
 
-## Git
-- Branch: `docs/abertura-aprendizagem`.
-- Commit: `docs: open the learning improvements round`.
-- Abrir PR contra a main, com a versão nova (só documentação: sobe o último número) e o CHANGELOG. Não fazer push sem autorização.
+- se a A2 e as A4 a A8 continuam valendo;
+- a unidade da revisão (conteúdo ou item), que o 52, o 54 e o 55 usam (100l);
+- qualquer item do núcleo que já exista e possa ser encerrado.
 
-## Relatório final
-Pré-condições, diferenças entre o plano e o código, fontes conferidas, respostas do dono do projeto, ajustes nos Prompts 51 a 73 e pendências.
-```
+## Requisitos
+
+- **Conferir no código** cada linha da tabela "Avaliação da análise externa": ditado, cloze, escuta ativa, captura, favoritos, painel e calendário; se os validadores aceitam campo opcional desconhecido; e o que o progresso por item já guarda.
+- **Conferir o que as etapas novas entregaram:** a fila (4b), a sessão de erros, a comparação da resposta (18a), os degraus e os pares (18b) e os campos do contrato (31). Tirar dos prompts do núcleo o que já existe.
+- **Conferir de novo, com fonte oficial e data:** FSRS e `ts-fsrs` (versão, licença, tamanho e uso com duas notas); `checkJs` e `noEmit` com módulos ES. Se o 54 já rodou na segunda trilha, usar o relatório dele.
+- **Trocar** os nomes antigos pelos atuais ([nomes.md](../nomes.md)) e "lição" por "conteúdo" na parte que a pessoa vê.
+- **Passar ao Prompt 49** a validação na extensão do que o núcleo muda, com a lista no aceite dele.
+- **Deixar para o ciclo antes do resto do Bloco G** a conferência dos outros prompts, do microfone e do Safari.
+
+## Testes e aceite
+
+- `npm run check` passa, e as dependências do núcleo estão na ordem da fila.
+- Cada prompt do núcleo diz o que já existe, com o módulo.
+- Nenhum prompt do núcleo exige extensão mesclada.
+
+## Documentação
+
+- PLANO-APRENDIZAGEM: fontes com data, nomes, respostas da seção 4.2 e a rodada marcada como em execução.
+- As instruções, só se uma decisão mudar uma regra; o DECISOES, se o dono decidir algo; o CHANGELOG em "Não lançado", sem versão (Decisão 62).
+
+## Rastreabilidade
+
+ID 50 da matriz. Critério da revisão de qualidade (Decisão 94): revalidar as dependências e evitar duplicar o que os blocos anteriores já fizeram. A parte do foco sobre o 49 concluído está superada pela Decisão 100(c).
+
+## Encerramento
+
+Branch `docs/open-learning-round`; commit `docs: open the learning improvements round`. No relatório, as diferenças entre o plano e o código, as fontes e as respostas. Depois do merge, o Prompt 51.

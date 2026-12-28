@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** O PDF e o EPUB levam só o conteúdo, sem a cópia do JSON (Decisão 97e): o teste "JSON → PDF/EPUB → reabrir com o Caderno idêntico" passa a ser a ida e volta do `.shn` e do JSON, mais a recriação pelo PDF e pelo EPUB com a lista das perdas. Depois deste vem o [16a](16a-imagem-da-palavra.md), que põe a imagem nos mesmos cartões e livros. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+
 > **Ajuste da Decisão 81 (17/12/2026):** A fonética no PDF, no EPUB e no Caderno segue a etiqueta Fonética de cada conteúdo (Decisão 81g, [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md)): o livro mostra a fonética só nos conteúdos com a etiqueta ligada. Na interface e no livro, "Lição" se lê "Conteúdo" (Decisão 81c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
 
 ```txt
