@@ -5,7 +5,7 @@ Plano aprovado em 19/12/2026 pela [Decisão 96](../../DECISOES.md). A formaliza�
 ## Estabilização 12 — Fontes e linha de base
 
 - **12a.** Antes de reduzir instruções, fixar o commit de referência, executar o protocolo comparativo abaixo e inventariar obrigações. Registrar fonte e trecho, alcance, condição de leitura, destino, evidência de preservação e pendências por regra. Incluir as instruções dos dois agentes, os contratos, decisões e prompts. Risco de omissão exige conferir a matriz nos dois sentidos. Saídas: [linha de base](saidas/estabilizacao-12a-linha-de-base.md) e [inventário](saidas/estabilizacao-12a-inventario.md).
-- **12b.** Produzir o índice e as páginas da [Estabilização 12](../estabilizacao/feitos/12-funcionalidades.md), confrontando cada operação com tela, teste e formato. Preparar a migração dos Prompts 34–35.
+- **12b.** Produzir o índice e as páginas da [Estabilização 12](https://github.com/Joshpcbrrj/projeto-palavras/blob/dee30c12bfe51c2c6d3e2a7add0683be59c46e27/prompts/estabilizacao/feitos/12-funcionalidades.md), confrontando cada operação com tela, teste e formato. Preparar a migração dos Prompts 34–35.
 - **12c.** Definir uma fonte normativa por assunto e os caminhos de leitura abaixo. Simular a localização das regras a partir de cada agente. Resolver lacunas, duplicações contraditórias e links quebrados antes da redução.
 - **12d.** Inventariar os concluídos, transferir requisitos e propor o índice histórico. Manter todos os arquivos nesta etapa.
 
@@ -34,7 +34,7 @@ Preservar decisões históricas relevantes, referências necessárias e casos in
 - **13a.** Consolidar o contrato comum e reconciliar divergências. Classificar cada caso como regra ativa incorreta, registro histórico, instrução superada ou conflito a decidir. Corrigir textos ativos e contextualizar o histórico sem substituição global. Conferir versão e publicação (62), processamento local e vozes (89), uso sem rede (54), Conteúdo, Texto, Nota e nomes serializados (80–81), rebrand, versões e migração dos formatos (51), paridade PDF/EPUB e referências antigas. Manter commits curtos no padrão `type: description`, títulos e descrições de PR em inglês, modelo e evidências locais.
 - **13b.** Reduzir a fonte CLAUDE.md após conferir o inventário. Incorporar antes eventuais edições próprias de AGENTS.md. Usar `npm run instructions:sync`, incluir ambos no mesmo commit e testar igualdade, sincronização manual, proteção de edições e pre-commit. Nenhuma obrigação pode perder seu gatilho.
 - **13c.** Publicar o modelo e associar os 74 IDs à [matriz original](contexto/auditoria-tecnica-2026-12-18.md) e ao [ciclo 05](05-ciclo-validar-e-replanejar.md). Conferir identidade, ordem, partes, dependências e marcos. Reescrever progressivamente nos ciclos previstos.
-- **13d.** Integrar as verificações da [Estabilização 13](../estabilizacao/feitos/13-consistencia.md) ao check. Testar links, âncoras, órfãos, referências a código e testes, instruções, versões, contratos, cobertura da matriz, IDs por fila, dependências ausentes, ciclos indevidos e exceções de release. Para cada regra objetiva exigir caso válido e inválido, diagnóstico acionável e execução local sem rede. Sinalizar impacto semântico para revisão humana no PR e exigir justificativa quando descartado.
+- **13d.** Integrar as verificações da [Estabilização 13](https://github.com/Joshpcbrrj/projeto-palavras/blob/a81107186308226aa0e520815dce1e9ac0a28ea3/prompts/estabilizacao/feitos/13-consistencia.md) ao check. Testar links, âncoras, órfãos, referências a código e testes, instruções, versões, contratos, cobertura da matriz, IDs por fila, dependências ausentes, ciclos indevidos e exceções de release. Para cada regra objetiva exigir caso válido e inválido, diagnóstico acionável e execução local sem rede. Sinalizar impacto semântico para revisão humana no PR e exigir justificativa quando descartado.
 - **13e.** Testar a automação de versão e avaliar a consulta local conforme abaixo.
 - **13f.** Validar o índice histórico e apresentar a lista definitiva individualizada. Excluir somente itens expressamente aprovados pelo dono em decisão posterior, conferindo recuperação e links antes e depois. Sem autorização, manter os arquivos e registrar a pendência.
 
@@ -52,7 +52,7 @@ Comparar consultas por prompt, funcionalidade, decisão e tarefa com a navegaç�
 
 ## Estabilização 14 — Comparação e encerramento
 
-- **14a.** Executar a [regressão integral](../estabilizacao/feitos/14-regressao.md) e conferir cada obrigação contra o inventário e seus testes.
+- **14a.** Executar a [regressão integral](https://github.com/Joshpcbrrj/projeto-palavras/blob/04ca2f30ee7e1242e2526de9e7e4632a9cd387af/prompts/estabilizacao/feitos/14-regressao.md) e conferir cada obrigação contra o inventário e seus testes.
 - **14b.** Repetir o protocolo da 12a em Claude e Codex e registrar resultados por agente e cenário.
 - **14c.** Reconciliar evidências, desvios, riscos, responsáveis e pendências com o relatório da rodada. Manter aberta qualquer exigência obrigatória sem prova. Após merge, conferir main, CI e Notion conforme o contrato antes de indicar o Prompt 3, parte 2b.
 

@@ -39,12 +39,16 @@ function repoOf(files, others = [], dirs = []) {
 const prompt = (title, done = false, extra = '') =>
   `# ${title}\n\n**Critério da revisão de qualidade (Decisão 94)** — foco.\n\n- [${done ? 'x' : ' '}] Feito\n\n${extra}\n`;
 
+/** O link de um prompt executado e apagado: a versão dele num commit. */
+const pinned = (file) =>
+  `https://github.com/Joshpcbrrj/projeto-palavras/blob/${'a1'.repeat(20)}/prompts/${file}`;
+
 /** Uma fila mínima válida: o 1 feito, o 3 e o 13a abertos, a etapa 13 da rodada aberta. */
 function queueRepo(overrides = {}) {
   return repoOf({
     [QUEUE]: [
       '# Prompts',
-      '- [x] [1 — CSS](feitos/01-css.md)',
+      `- [x] [1 — CSS](${pinned('feitos/01-css.md')})`,
       '- [ ] [3 — Fluxo](abertos/03-fluxo.md)',
       '- [ ] [13a — Tipos](abertos/13a-tipos.md)',
     ].join('\n'),
@@ -58,13 +62,11 @@ function queueRepo(overrides = {}) {
     [ROUND]: [
       '| Etapa | Dependência |',
       '| --- | --- |',
-      '| [12 — Funcionalidades](feitos/12-funcionalidades.md) | 11 |',
+      `| [12 — Funcionalidades](${pinned('estabilizacao/feitos/12-funcionalidades.md')}) | 11 |`,
       '| [13 — Consistência](abertos/13-consistencia.md) | 12 |',
     ].join('\n'),
-    'prompts/feitos/01-css.md': prompt('PROMPT 1', true),
     'prompts/abertos/03-fluxo.md': prompt('PROMPT 3', false, 'Depende do Prompt 1.'),
     'prompts/abertos/13a-tipos.md': prompt('PROMPT 13a', false, 'Depende dos Prompts 1 e 3.'),
-    'prompts/estabilizacao/feitos/12-funcionalidades.md': '# 12\n\n- [x] Feito\n',
     'prompts/estabilizacao/abertos/13-consistencia.md': '# 13\n\n- [ ] Feito\n',
     ...overrides,
   });
@@ -92,7 +94,7 @@ describe('leitura do Markdown', () => {
   });
 
   test('o histórico fica de fora das regras de estado atual', () => {
-    expect(isHistorical('prompts/feitos/01-css.md')).toBe(true);
+    expect(isHistorical('prompts/decisoes/01-formato.md')).toBe(true);
     expect(isHistorical('DECISOES.md')).toBe(true);
     expect(isHistorical('docs/ARQUITETURA.md')).toBe(false);
   });
@@ -118,12 +120,13 @@ describe('links e âncoras', () => {
     ]);
   });
 
-  test('um prompt movido de abertos/ para feitos/ ganha a sugestão do caminho novo', () => {
+  test('o link para um prompt apagado lembra do link do commit, que passa', () => {
     const repo = repoOf({
-      'prompts/README.md': '[3](abertos/03-fluxo.md)',
-      'prompts/feitos/03-fluxo.md': '# 3',
+      'prompts/README.md': `[3](abertos/03-fluxo.md) [1](${pinned('abertos/01-css.md')})`,
     });
-    expect(checkLinks(repo)[0].message).toBe('o arquivo foi movido: use feitos/03-fluxo.md');
+    const problems = checkLinks(repo);
+    expect(problems).toHaveLength(1);
+    expect(problems[0].message).toMatch(/executado e apagado, use o link do commit/);
   });
 });
 
@@ -167,7 +170,8 @@ describe('IDs por fila', () => {
   test('aceita a fila válida e o mesmo número em filas diferentes', () => {
     const repo = queueRepo({
       [QUEUE]: [
-        '- [x] [1 — CSS](feitos/01-css.md)',
+        `- [x] [13 — Antigo](${pinned('feitos/13-antigo.md')})`,
+        `- [x] [1 — CSS](${pinned('abertos/01-css.md')})`,
         '- [ ] [3 — Fluxo](abertos/03-fluxo.md)',
         '- [ ] [13a — Tipos](abertos/13a-tipos.md)',
         '- [ ] [13 — Livre](abertos/13-livre.md)',
@@ -193,26 +197,43 @@ describe('IDs por fila', () => {
     });
     const messages = checkIds(repo).map((p) => p.message);
     expect(messages).toEqual([
-      'o prompt está em abertos/ com "Feito" marcado: mova-o para feitos/ e atualize os links',
+      expect.stringMatching(/^o prompt foi executado: apague o arquivo/),
       'o ID 3 se repete nesta fila (linha 1): cada ID aparece uma vez',
-      'o prompt está em abertos/ com "Feito" marcado: mova-o para feitos/ e atualize os links',
       'o ID 4 aponta para 13a-tipos.md: o nome do arquivo deve começar pelo ID',
       'o Prompt 13a está aberto na fila, mas não está aberto na rastreabilidade: atualize a linha dele',
       'o ID 4 está aberto na rastreabilidade, mas não na fila: confira a ordem e a pasta',
     ]);
   });
 
-  test('na rodada, acusa etapa repetida, arquivo trocado e prompt feito sem a caixa', () => {
+  test('acusa o prompt executado que continua no repositório (Decisão 103)', () => {
+    const repo = queueRepo({
+      [QUEUE]: [
+        '- [x] [3 — Fluxo](abertos/03-fluxo.md)',
+        '- [ ] [13a — Tipos](abertos/13a-tipos.md)',
+      ].join('\n'),
+      [TRACEABILITY]: `| 3 | [03-fluxo](${pinned('abertos/03-fluxo.md')}) |
+| 13a | [13a-tipos](../../abertos/13a-tipos.md) |`,
+      'prompts/feitos/02-telas.md': '# 2',
+      'prompts/estabilizacao/abertos/13-consistencia.md': '# 13\n\n- [x] Feito\n',
+    });
+    expect(checkIds(repo).map((p) => [p.file, p.line, p.detail])).toEqual([
+      ['prompts/estabilizacao/abertos/13-consistencia.md', 3, '- [x] Feito'],
+      ['prompts/feitos/02-telas.md', 1, 'feitos/'],
+      [QUEUE, 1, '3'],
+    ]);
+  });
+
+  test('na rodada, acusa etapa repetida e arquivo trocado, também nos links do commit', () => {
     const repo = queueRepo({
       [ROUND]: [
-        '| [12 — Funcionalidades](feitos/12-funcionalidades.md) | 11 |',
+        '| [Etapa fora da pasta](README.md) | 0 |',
+        '| [11 — Outra](../README.md) | 0 |',
+        `| [12 — Funcionalidades](${pinned('estabilizacao/feitos/12-funcionalidades.md')}) | 11 |`,
         '| [12 — De novo](abertos/13-consistencia.md) | 12 |',
       ].join('\n'),
-      'prompts/estabilizacao/feitos/12-funcionalidades.md': '# 12\n\n- [ ] Feito\n',
     });
     expect(checkIds(repo).map((p) => p.message)).toEqual([
-      'o prompt está em feitos/ sem "Feito" marcado: marque a caixa ou volte-o para abertos/',
-      'a etapa 12 se repete na rodada (linha 1)',
+      'a etapa 12 se repete na rodada (linha 3)',
       'a etapa 12 aponta para 13-consistencia.md: o nome do arquivo deve começar pelo número',
     ]);
   });

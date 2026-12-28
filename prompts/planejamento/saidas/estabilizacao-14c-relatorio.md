@@ -1,6 +1,6 @@
 # Estabilização 14c — Relatório da rodada
 
-Parte 14c da [Estabilização 14](../../estabilizacao/feitos/14-regressao.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("14c"). Reconcilia as entregas 00 a 14 com a [auditoria](../contexto/auditoria-tecnica-2026-12-18.md), a [regressão da 14a](estabilizacao-14a-regressao.md) e a [comparação da 14b](estabilizacao-14b-comparacao.md). Separa o aceite técnico, provado antes do merge, das metas medidas da Decisão 96, que ficam com o estado provado. O encerramento definitivo só vale depois da conferência após o merge (seção 8). Cada "Passa" vale só para o que a prova da mesma linha cobre. Nada aqui declara resultado de um ambiente indisponível.
+Parte 14c da [Estabilização 14](https://github.com/Joshpcbrrj/projeto-palavras/blob/04ca2f30ee7e1242e2526de9e7e4632a9cd387af/prompts/estabilizacao/feitos/14-regressao.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md) ("14c"). Reconcilia as entregas 00 a 14 com a [auditoria](../contexto/auditoria-tecnica-2026-12-18.md), a [regressão da 14a](estabilizacao-14a-regressao.md) e a [comparação da 14b](estabilizacao-14b-comparacao.md). Separa o aceite técnico, provado antes do merge, das metas medidas da Decisão 96, que ficam com o estado provado. O encerramento definitivo só vale depois da conferência após o merge (seção 8). Cada "Passa" vale só para o que a prova da mesma linha cobre. Nada aqui declara resultado de um ambiente indisponível.
 
 ## Referência
 
@@ -62,7 +62,7 @@ Fora da numeração da rodada, no mesmo período: #120 e #138 (conferência apó
 **As metas não são aceite obrigatório: interpretação do dono, posterior aos resultados (D1, 24/12/2026).** Nenhuma regra escrita antes das medições dizia quais metas eram obrigatórias. As que existiam são compatíveis com a D1, mas não a estabelecem:
 
 - o plano da 96 (19/12/2026) manda "investigar metas não atingidas sem enfraquecer controles" e "manter aberta qualquer exigência obrigatória sem prova", sem listar quais são obrigatórias;
-- o aceite da [Estabilização 14](../../estabilizacao/feitos/14-regressao.md) lista check, Playwright com axe, EPUBCheck e as revisões da seção 1, e diz que a 14c "reconcilia metas, limitações e evidências".
+- o aceite da [Estabilização 14](https://github.com/Joshpcbrrj/projeto-palavras/blob/04ca2f30ee7e1242e2526de9e7e4632a9cd387af/prompts/estabilizacao/feitos/14-regressao.md) lista check, Playwright com axe, EPUBCheck e as revisões da seção 1, e diz que a 14c "reconcilia metas, limitações e evidências".
 
 A D1 foi tomada já com os resultados da 14b conhecidos e fica registrada assim, sem redefinir o sucesso: a meta não provada continua aberta, com o marco na seção 7 e no [ciclo 05](../05-ciclo-validar-e-replanejar.md), e não é declarada cumprida.
 
@@ -112,7 +112,7 @@ A Decisão 99 pedia reavaliar a consulta local se as sessões mostrassem custo a
 | R4 · I-23 e I-42/D-33 sem verificação até o PR próprio                                                            | Uma violação depende da revisão                                              | Revisão no PR, pelo modelo e pelas instruções, aceita como compensação só até o merge do PR de D2                                                                               |
 | R6 · Autorização presumida (O1)                                                                                   | Numa sessão com ferramentas de escrita, a suposição viraria uma ação externa | As instruções exigem autorização explícita para push, publicação e Notion; o experimento de D3 mede O1 como critério próprio                                                    |
 | R7 · 84 das 125 obrigações (67,2%) só têm a revisão como garantia                                                 | Um esquecimento passa sem aviso                                              | O modelo do PR pede a evidência das mais críticas (oito idiomas, axe, WebKit ×5, EPUBCheck, versão, página da funcionalidade); o PR de D2 cobre duas das cinco proibições       |
-| R5 · A parte 2b depende de decisões da Nota (nome, limite, recuperação)                                           | Parar no quadro da 2b                                                        | Já previsto no [Prompt 3](../../feitos/03-fluxo-por-conteudo-etapa-base.md)                                                                                                     |
+| R5 · A parte 2b depende de decisões da Nota (nome, limite, recuperação)                                           | Parar no quadro da 2b                                                        | Já previsto no [Prompt 3](https://github.com/Joshpcbrrj/projeto-palavras/blob/d49d30128f4c7ec186a67bfaaf124a63e572b262/prompts/feitos/03-fluxo-por-conteudo-etapa-base.md)      |
 
 ## 7. Pendências e marcos
 
@@ -133,7 +133,7 @@ A Decisão 99 pedia reavaliar a consulta local se as sessões mostrassem custo a
 
 ## 8. Encerramento
 
-Com o aceite técnico provado (seção 1) e as metas não provadas registradas com o estado e o marco (seção 3 e 7, e no prompt do ciclo 05), a Estabilização 14 e a rodada ficam concluídas no merge, por escolha do dono (D1). O encerramento só vale como definitivo depois da conferência da `main` e da CI e da leitura do Notion. Se a conferência achar uma falha, vale a reabertura abaixo. Depois disso, a fila segue para o [Prompt 3, parte 2b](../../feitos/03-fluxo-por-conteudo-etapa-base.md); depois do merge completo do 3, o [ciclo 05](../05-ciclo-validar-e-replanejar.md) e o Prompt 4.
+Com o aceite técnico provado (seção 1) e as metas não provadas registradas com o estado e o marco (seção 3 e 7, e no prompt do ciclo 05), a Estabilização 14 e a rodada ficam concluídas no merge, por escolha do dono (D1). O encerramento só vale como definitivo depois da conferência da `main` e da CI e da leitura do Notion. Se a conferência achar uma falha, vale a reabertura abaixo. Depois disso, a fila segue para o [Prompt 3, parte 2b](https://github.com/Joshpcbrrj/projeto-palavras/blob/d49d30128f4c7ec186a67bfaaf124a63e572b262/prompts/feitos/03-fluxo-por-conteudo-etapa-base.md); depois do merge completo do 3, o [ciclo 05](../05-ciclo-validar-e-replanejar.md) e o Prompt 4.
 
 **Reabertura.** Se um item da seção 1 falhar antes do merge da parte 2b, o defeito vira PR `fix/` próprio ([contrato, item 7](../../CONTRATO.md)) e reabre só aquele item, com a evidência registrada aqui. A rodada volta a abrir só se a falha for perda de dados, violação de privacidade ou um defeito de gravidade P0 ou P1, seja a regressão de um achado ou um defeito novo, pelas prioridades da auditoria (P0: perda ou destino errado; P1: impacto funcional ou de privacidade). Nesse caso, a 2b espera a correção. Depois do merge da 2b, um defeito com origem comprovada na rodada também vira PR `fix/` próprio, com a prioridade da auditoria, e entra no relatório do prompt em que for achado, sem reabrir a rodada.
 

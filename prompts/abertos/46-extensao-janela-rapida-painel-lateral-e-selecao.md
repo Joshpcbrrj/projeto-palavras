@@ -4,7 +4,7 @@
 
 - [ ] Feito
 
-> **Ajuste da Decisão 81 (17/12/2026):** A seleção pode abrir também um conteúdo novo no editor geral (avulso, com "Adicionar ao caderno", [Prompt 3](../feitos/03-fluxo-por-conteudo-etapa-base.md)), além do estudo de idiomas. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
+> **Ajuste da Decisão 81 (17/12/2026):** A seleção pode abrir também um conteúdo novo no editor geral (avulso, com "Adicionar ao caderno", [Prompt 3](https://github.com/Joshpcbrrj/projeto-palavras/blob/d49d30128f4c7ec186a67bfaaf124a63e572b262/prompts/feitos/03-fluxo-por-conteudo-etapa-base.md)), além do estudo de idiomas. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 antes do bloco (Decisão 81j).
 
 ```txt
 Escopo: janela rápida, painel lateral e "Estudar com o SkillHNotes". Fica para depois: agenda e notificações (Prompt 47) e lojas (Prompt 48).

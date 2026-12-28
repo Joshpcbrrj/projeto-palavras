@@ -19,9 +19,20 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 5. **Escopo:** fazer só o que o prompt pede. Nada de uma rodada antes de a anterior fechar (núcleo de aprendizagem a partir do 50, extensões a partir do 42, resto da aprendizagem depois do 13d; exceções: o Prompt 31, no Bloco D, e a segunda trilha da Decisão 102h). Melhorias fora do escopo vão para o relatório.
 6. **Regras de todo PR:** seguir as [instruções compartilhadas](../CLAUDE.md#regras-que-todo-pr-precisa-respeitar) (`CLAUDE.md` = `AGENTS.md`), que são a fonte, e o [CONTRIBUTING](../CONTRIBUTING.md#fluxo-de-trabalho) para versão, CHANGELOG, commit e [modelo do PR](../.github/PULL_REQUEST_TEMPLATE.md). Lembretes que não mudam a regra: branch nova a partir da `main` (exceção: 32 e 33, contra `release/4.0.0`) e PR só de documentação na seção "Não lançado", sem subir a versão (Decisão 62).
 7. **Testes:** os dois lados de cada condição; a cobertura não cai; fluxo novo de tela ganha teste de ponta a ponta a partir do Prompt 18 (feito). Defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
-8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; a caixa "Feito" do arquivo do prompt está marcada e o arquivo foi movido de `prompts/abertos/` para `prompts/feitos/` no mesmo PR, com os links que apontavam para ele (lista "Ordem", `DECISOES.md`, planejamento e outros prompts) atualizados; o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
+8. **Pronto quando:** `npm run check` passa; a validação manual foi feita ou ficou registrada como pendente; o plano marca `[x]` só o que foi comprovado; o arquivo do prompt foi apagado no mesmo PR ([regra abaixo](#prompt-executado-é-apagado-decisão-103)); o PR foi aberto com o template. Não fazer push nem criar tag sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números), pendências, decisões, riscos e o que o próximo prompt precisa saber.
 10. **Continuidade:** siga o [encerramento](#encerramento-e-conferência-após-o-merge) abaixo. Indique o próximo prompt e termine com o comando pronto para copiar, respeitando as pré-condições e a ordem da fila. Quando o prompt abre um PR, o comando só vem depois de o dono do projeto mesclar e de a IA conferir o merge; antes, só o que falta.
+
+## Prompt executado é apagado (Decisão 103)
+
+Todo prompt, depois de executado, é apagado no PR que o conclui. Não há pasta de concluídos. Num prompt em partes, o arquivo fica em `abertos/` até a última parte, com o andamento anotado nele.
+
+1. Conferir que cada regra do prompt que continua valendo está no lugar dela: página da funcionalidade, `FORMATO-*`, ARQUITETURA, CONTRIBUTING ou DECISOES. O que faltar entra no mesmo PR.
+2. Achar o último commit do arquivo que já está na `main`: `git log -1 --format=%H origin/main -- <caminho>`. Um commit só da branch pode sumir no merge.
+3. Trocar todo link para o arquivo por `https://github.com/Joshpcbrrj/projeto-palavras/blob/<SHA completo>/<caminho>`, na lista "Ordem" (com `[x]`), na rastreabilidade, em `DECISOES.md`, nos planos e nos outros prompts.
+4. Apagar o arquivo com `git rm` e rodar `npm run docs:check`, que acusa link quebrado, prompt com "Feito" marcado e arquivo em `feitos/`.
+
+O resultado da execução fica no PR, no CHANGELOG e no diário do `PLANO-EVOLUCAO.md`. O ciclo 05 se repete, então não é apagado. As questões de `prompts/decisoes/` e as saídas do planejamento são registros, não prompts, e também ficam.
 
 ## Encerramento e conferência após o merge
 

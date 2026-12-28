@@ -1,6 +1,6 @@
 # Estabilização 12a — Inventário das obrigações
 
-Parte 12a da [Estabilização 12](../../estabilizacao/feitos/12-funcionalidades.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Inventário de cada obrigação vigente no commit de referência `a9d6b60`, antes de reduzir as instruções (13b). A medida das leituras está em [estabilizacao-12a-linha-de-base.md](estabilizacao-12a-linha-de-base.md).
+Parte 12a da [Estabilização 12](https://github.com/Joshpcbrrj/projeto-palavras/blob/dee30c12bfe51c2c6d3e2a7add0683be59c46e27/prompts/estabilizacao/feitos/12-funcionalidades.md), conforme o [plano da Decisão 96](../otimizacao-desenvolvimento-ia.md). Inventário de cada obrigação vigente no commit de referência `a9d6b60`, antes de reduzir as instruções (13b). A medida das leituras está em [estabilizacao-12a-linha-de-base.md](estabilizacao-12a-linha-de-base.md).
 
 Este documento não muda nenhuma regra. O **destino** é uma proposta para a 12c e a 13a–13b. A **evidência** diz o que hoje mostra que a regra é cumprida. "Revisão" quer dizer que só a leitura humana ou do agente garante. A conferência da preservação depois da redução fica para a 13b e a 14a.
 

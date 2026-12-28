@@ -39,8 +39,7 @@ export const HISTORICAL_DOCS = [
   /^PLANO-DE-MELHORIAS\.md$/,
   /^docs\/ROADMAP\.md$/,
   /^prompts\/nomes\.md$/,
-  /^prompts\/(feitos|decisoes)\//,
-  /^prompts\/estabilizacao\/feitos\//,
+  /^prompts\/decisoes\//,
   /^prompts\/planejamento\/(contexto|saidas)\//,
 ];
 
@@ -48,6 +47,10 @@ export const TRACEABILITY = 'prompts/planejamento/saidas/estabilizacao-13c-rastr
 export const QUEUE = 'prompts/README.md';
 export const ROUND = 'prompts/estabilizacao/README.md';
 export const FEATURES = 'docs/FUNCIONALIDADES.md';
+/** Um prompt da fila ou da rodada, aberto ou na pasta antiga dos concluídos. */
+const PROMPT_FILE = /^prompts\/(?:estabilizacao\/)?(abertos|feitos)\/[^/]+\.md$/;
+/** O link de um prompt executado: a versão dele num commit, com o SHA completo. */
+const PINNED = /^https:\/\/github\.com\/Joshpcbrrj\/projeto-palavras\/blob\/[0-9a-f]{40}\//;
 const RELEASE_PROMPTS = new Set(['32', '33']);
 const CODE_PATH = /`((?:js|tests|e2e|css|scripts|docs)\/[\w./-]+\.(?:js|mjs|css|md|json|html))`/g;
 
@@ -139,6 +142,10 @@ function resolveFrom(file, target) {
   return path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
 }
 
+/** O caminho no repositório de um link relativo ou fixado num commit. */
+const promptPath = (file, target) =>
+  PINNED.test(target) ? target.replace(PINNED, '') : resolveFrom(file, target);
+
 const safeDecode = (value) => {
   try {
     return decodeURIComponent(value);
@@ -148,9 +155,8 @@ const safeDecode = (value) => {
 };
 
 /**
- * Links e âncoras: o arquivo de destino existe e a âncora existe nele. Um link para
- * `abertos/` cujo arquivo já foi movido para `feitos/` (ou o contrário) ganha a sugestão do
- * caminho certo.
+ * Links e âncoras: o arquivo de destino existe e a âncora existe nele. Um link para um
+ * prompt que saiu da pasta lembra do link do commit.
  */
 export function checkLinks(repo) {
   const problems = [];
@@ -159,17 +165,13 @@ export function checkLinks(repo) {
       const [rawPath, rawAnchor] = target.split('#');
       const targetPath = rawPath ? resolveFrom(file, safeDecode(rawPath)) : file;
       if (rawPath && !repo.exists(targetPath)) {
-        const moved = ['abertos', 'feitos']
-          .map((from, i) => [from, ['feitos', 'abertos'][i]])
-          .map(([from, to]) => targetPath.replace(`/${from}/`, `/${to}/`))
-          .find((candidate) => candidate !== targetPath && repo.exists(candidate));
         problems.push({
           rule: 'link',
           file,
           line,
           detail: target,
-          message: moved
-            ? `o arquivo foi movido: use ${path.posix.relative(path.posix.dirname(file), moved)}`
+          message: PROMPT_FILE.test(targetPath)
+            ? 'o prompt não existe aqui: corrija o nome ou, se ele foi executado e apagado, use o link do commit (prompts/CONTRATO.md)'
             : 'o arquivo de destino não existe: corrija o caminho ou o nome',
         });
         continue;
@@ -262,7 +264,7 @@ const normalizeId = (id) => id.replace(/^0+(?=\d)/, '');
 
 /**
  * A tabela da rastreabilidade (seção 5): ID, arquivo e linha de cada prompt.
- * @returns {{ id: string, file: string, line: number }[]}
+ * @returns {{ id: string, file: string, open: boolean, line: number }[]}
  */
 export function traceabilityRows(repo) {
   const text = repo.files.get(TRACEABILITY);
@@ -270,43 +272,41 @@ export function traceabilityRows(repo) {
   const rows = [];
   text.split('\n').forEach((content, index) => {
     const row = /^\|\s*(\d+[a-z]?)\s*\|\s*\[[^\]]*\]\(([^)]+)\)/.exec(content);
-    if (row) rows.push({ id: row[1], file: resolveFrom(TRACEABILITY, row[2]), line: index + 1 });
+    if (!row) return;
+    const file = promptPath(TRACEABILITY, row[2]);
+    const open = !PINNED.test(row[2]) && file.includes('/abertos/');
+    rows.push({ id: row[1], file, open, line: index + 1 });
   });
   return rows;
 }
 
 /**
- * Os prompts abertos da fila, na ordem: ID, arquivo e linha.
- * @returns {{ id: string, file: string, line: number }[]}
+ * Os prompts da fila, na ordem: estado, ID, arquivo e linha. Os feitos apontam para o
+ * commit. Os da numeração antiga repetem IDs de hoje, mas vêm antes na lista: vale o último.
+ * @returns {{ done: boolean, id: string, file: string, line: number }[]}
  */
 export function queueItems(repo) {
   const text = repo.files.get(QUEUE);
   if (!text) return [];
   const items = [];
   text.split('\n').forEach((content, index) => {
-    const item = /^- \[( |x)\] \[(\d+[a-z]?) — [^\]]*\]\(((?:abertos|feitos)\/[^)]+)\)/.exec(
-      content
-    );
-    if (item) {
-      items.push({
-        done: item[1] === 'x',
-        id: item[2],
-        file: resolveFrom(QUEUE, item[3]),
-        line: index + 1,
-      });
-    }
+    const item = /^- \[( |x)\] \[(\d+[a-z]?) — [^\]]*\]\(([^)]+)\)/.exec(content);
+    if (!item) return;
+    const file = promptPath(QUEUE, item[3]);
+    if (!PROMPT_FILE.test(file)) return;
+    items.push({ done: item[1] === 'x', id: item[2], file, line: index + 1 });
   });
   return items;
 }
 
 /**
- * IDs por fila: na rastreabilidade, cada ID é único e bate com o nome do arquivo; a caixa
- * "Feito" bate com a pasta; os abertos da fila são os mesmos da tabela. Na rodada de
+ * IDs por fila: na rastreabilidade, cada ID é único e bate com o nome do arquivo; nenhum
+ * prompt executado fica no repositório; os abertos da fila são os mesmos da tabela. Na rodada de
  * Estabilização, cada etapa é única e bate com o arquivo. O mesmo número em filas
  * diferentes (Estabilização 13 e Prompt 13) não é conflito.
  */
 export function checkIds(repo) {
-  const problems = [];
+  const problems = checkExecutedPrompts(repo);
   const rows = traceabilityRows(repo);
   const seen = new Map();
   for (const row of rows) {
@@ -330,13 +330,10 @@ export function checkIds(repo) {
         message: `o ID ${row.id} aponta para ${path.posix.basename(row.file)}: o nome do arquivo deve começar pelo ID`,
       });
     }
-    checkDoneBox(repo, row.file, problems);
   }
 
   const open = queueItems(repo).filter((item) => !item.done);
-  const openInTable = new Set(
-    rows.filter((row) => row.file.includes('/abertos/')).map((r) => r.id)
-  );
+  const openInTable = new Set(rows.filter((row) => row.open).map((r) => r.id));
   for (const item of open) {
     if (rows.length && !openInTable.has(item.id)) {
       problems.push({
@@ -350,7 +347,7 @@ export function checkIds(repo) {
   }
   const openInQueue = new Set(open.map((item) => item.id));
   for (const row of rows) {
-    if (row.file.includes('/abertos/') && open.length && !openInQueue.has(row.id)) {
+    if (row.open && open.length && !openInQueue.has(row.id)) {
       problems.push({
         rule: 'id',
         file: TRACEABILITY,
@@ -365,10 +362,11 @@ export function checkIds(repo) {
   if (round) {
     const stages = new Map();
     round.split('\n').forEach((content, index) => {
-      const stage = /^\|\s*\[(\d+) — [^\]]*\]\(((?:abertos|feitos)\/[^)]+)\)/.exec(content);
+      const stage = /^\|\s*\[(\d+) — [^\]]*\]\(([^)]+)\)/.exec(content);
       if (!stage) return;
       const [, id, link] = stage;
-      const file = resolveFrom(ROUND, link);
+      const file = promptPath(ROUND, link);
+      if (!PROMPT_FILE.test(file)) return;
       if (stages.has(id)) {
         problems.push({
           rule: 'id',
@@ -388,29 +386,42 @@ export function checkIds(repo) {
           message: `a etapa ${id} aponta para ${path.posix.basename(file)}: o nome do arquivo deve começar pelo número`,
         });
       }
-      checkDoneBox(repo, file, problems);
     });
   }
   return problems;
 }
 
-/** A caixa "Feito" do prompt bate com a pasta: aberta em `abertos/`, marcada em `feitos/`. */
-function checkDoneBox(repo, file, problems) {
-  const text = repo.files.get(file);
-  if (!text) return;
-  const box = /^- \[( |x)\] Feito\s*$/m.exec(text);
-  if (!box) return;
-  const open = file.includes('/abertos/');
-  if (open === (box[1] === ' ')) return;
-  problems.push({
-    rule: 'id',
-    file,
-    line: lineOf(text, box.index),
-    detail: box[0].trim(),
-    message: open
-      ? 'o prompt está em abertos/ com "Feito" marcado: mova-o para feitos/ e atualize os links'
-      : 'o prompt está em feitos/ sem "Feito" marcado: marque a caixa ou volte-o para abertos/',
-  });
+/**
+ * Todo prompt executado é apagado (Decisão 103): nenhum fica em `feitos/` nem em `abertos/`
+ * com "Feito" marcado, e um item `[x]` da fila aponta para a versão do commit.
+ */
+function checkExecutedPrompts(repo) {
+  const problems = [];
+  for (const [file, text] of repo.files) {
+    const folder = PROMPT_FILE.exec(file)?.[1];
+    if (!folder) continue;
+    const box = /^- \[x\] Feito\s*$/m.exec(text);
+    if (folder === 'abertos' && !box) continue;
+    problems.push({
+      rule: 'id',
+      file,
+      line: box ? lineOf(text, box.index) : 1,
+      detail: box ? box[0].trim() : 'feitos/',
+      message:
+        'o prompt foi executado: apague o arquivo e troque os links pelos do commit (prompts/CONTRATO.md, Decisão 103)',
+    });
+  }
+  for (const item of queueItems(repo)) {
+    if (!item.done || !repo.files.has(item.file)) continue;
+    problems.push({
+      rule: 'id',
+      file: QUEUE,
+      line: item.line,
+      detail: item.id,
+      message: `o Prompt ${item.id} está marcado como feito, mas o arquivo continua no repositório: apague-o ou desmarque a linha`,
+    });
+  }
+  return problems;
 }
 
 /**
