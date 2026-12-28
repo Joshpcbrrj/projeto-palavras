@@ -76,7 +76,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [OT-00 (feito) — Auditoria e plano da rodada](planejamento/saidas/ot-00-auditoria.md) ([índice e critérios](planejamento/otimizacao-ambiente-desenvolvimento.md), Decisão 104)
 - [x] [OT-01 (feito) — Diagnóstico do ambiente e versão do Node](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-01-diagnostico-ambiente-node.md)
 - [x] [OT-02 (feito) — Medição e otimização do Vitest](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-02-vitest.md)
-- [ ] [OT-03 — Medição e otimização do Playwright](abertos/ot-03-playwright.md)
+- [x] [OT-03 (feito) — Medição e otimização do Playwright](https://github.com/Joshpcbrrj/projeto-palavras/blob/b0a63eb765cc92ae914fa4a68dfb13b5b632f483/prompts/abertos/ot-03-playwright.md)
 - [ ] [OT-04 — Verificações locais e acompanhamento dos tempos](abertos/ot-04-verificacoes-locais.md)
 - [ ] [OT-05 — Continuidade entre Claude e Codex](abertos/ot-05-continuidade-claude-codex.md)
 - [ ] [OT-06 — Credenciais do GitHub e revisão da CI](abertos/ot-06-credenciais-github-ci.md)
