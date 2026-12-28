@@ -276,7 +276,7 @@ test('a prévia PDF lenta mantém Salvar meu Caderno no lugar em 320 px', async 
   const gate = Promise.withResolvers();
   await page.route(CDN.jsPDF, async (route) => {
     await gate.promise;
-    await route.continue();
+    await route.fallback();
   });
   await page.locator('[data-home-action="edit"]').click();
   await page.locator('[data-choice="0"]').click();

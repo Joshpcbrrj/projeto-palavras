@@ -54,6 +54,10 @@ const server = createServer(async (req, res) => {
   }
 });
 
+// O Node fecha a conexão parada depois de 5 s. Um teste que a reaproveita nesse instante recebe
+// ECONNRESET, e a versão falsa do sw.js fica para o teste seguinte.
+server.keepAliveTimeout = 120_000;
+
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Servidor dos testes de ponta a ponta em http://127.0.0.1:${PORT}/`);
 });

@@ -14,6 +14,7 @@ import {
   studyWords,
   expect,
   epubPackage,
+  stopServingLibraries,
   test,
 } from './support.js';
 
@@ -73,7 +74,7 @@ test.describe('sem rede, com o app instalado', () => {
 
   test('abre, estuda, revisa e gera PDF, EPUB e JSON', async ({ page, context }) => {
     await install(page);
-    // As bibliotecas de PDF e EPUB vêm da CDN na instalação; sem elas, não há arquivos.
+    // As bibliotecas de PDF e EPUB entram no cache na instalação; sem elas, não há arquivos.
     await expect
       .poll(() =>
         page.evaluate(
@@ -82,6 +83,7 @@ test.describe('sem rede, com o app instalado', () => {
       )
       .toBe(4);
 
+    await stopServingLibraries(context);
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'O que você quer fazer hoje?' })).toBeVisible();

@@ -152,6 +152,29 @@ jobs:
             test-results/
           retention-days: 14
 
+  bibliotecas-cdn:
+    # Os testes de ponta a ponta usam a cópia de node_modules: aqui se confere a CDN de verdade.
+    # Só reprova se a CDN entregar um arquivo errado; bloqueio ou queda dela é aviso.
+    name: Bibliotecas da CDN
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Conferir as bibliotecas da CDN
+        run: npm run cdn:check
+
   epubcheck:
     name: EPUBCheck
     runs-on: ubuntu-latest
