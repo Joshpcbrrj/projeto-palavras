@@ -173,3 +173,16 @@ Colunas: **Linha 3** compara o critério do prompt com a matriz. **Ajustes no to
 | Resolvido na reescrita do 13b (ciclo do 3): ele pedia "Prompts 3 (as três partes e a 2/2)", mas o 3 tem as partes 1a, 1b, 1c, 2a e 2b              | Ciclo após o 13a               |
 | Dependências declaradas dos Blocos C a G                                                                                                           | Ciclo antes de cada bloco; 13d |
 | 12.2 (verificar arquivo) e 12.4 (resumo de exportação)                                                                                             | No Prompt 4c (Decisão 102d)    |
+
+## Rodada OT antes do 3b
+
+IDs independentes da matriz funcional, conforme o [plano](../otimizacao-ambiente-desenvolvimento.md).
+
+- [OT-00 — Auditoria](ot-00-auditoria.md) — após o 3a e o PR #167.
+- [OT-01 — Diagnóstico do ambiente e versão do Node](../../abertos/ot-01-diagnostico-ambiente-node.md) — após OT-00. Demonstração local e testes das saídas, dos códigos de retorno e da ausência de efeitos colaterais. Registrar a decisão sobre `.nvmrc` e a compatibilidade nas duas versões.
+- [OT-02 — Medição e otimização do Vitest](../../abertos/ot-02-vitest.md) — após OT-01. Tabela por Node e configuração, diagnóstico do caso acima de 20 MB e decisão reproduzível sobre os workers.
+- [OT-03 — Medição e otimização do Playwright](../../abertos/ot-03-playwright.md) — após OT-02. Comparação dos finalistas nas seis combinações de navegador e largura, com contagens, falhas e justificativa da configuração mantida.
+- [OT-04 — Verificações locais e acompanhamento dos tempos](../../abertos/ot-04-verificacoes-locais.md) — após OT-03. Guia de uso e testes dos caminhos de sucesso e falha, incluindo base Git ausente e propagação de erros.
+- [OT-05 — Continuidade entre Claude e Codex](../../abertos/ot-05-continuidade-claude-codex.md) — após OT-04. Retomada demonstrada nos cinco estados de Git e GitHub, indicando a revisão associada a cada evidência.
+- [OT-06 — Credenciais do GitHub e revisão da CI](../../abertos/ot-06-credenciais-github-ci.md) — após OT-05. Registrar separadamente a situação da autenticação, inclusive pendências, e os resultados da revisão de jobs e permissões.
+- [OT-07 — Validação integrada e encerramento](../../abertos/ot-07-validacao-encerramento.md) — após OT-06. Conferência das seis etapas, tabela comparativa, guia diário e registro das limitações. Atualizar a ordem nas instruções sincronizadas ao encerrar.

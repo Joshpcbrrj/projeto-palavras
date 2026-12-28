@@ -11,6 +11,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
+- Registrada a auditoria do ambiente WSL2 e a rodada OT antes do Prompt 3b, com sete etapas de diagnóstico, medição e validação.
 - O guia de contribuição e as instruções do Claude e do Codex adotam o WSL2 com Ubuntu como ambiente padrão para testes locais no Windows.
 
 ## [3.50.1] - 2026-12-28

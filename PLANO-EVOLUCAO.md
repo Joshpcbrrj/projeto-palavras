@@ -4,7 +4,7 @@ Na rodada de estabilização, o [plano de desenvolvimento com Claude e Codex](pr
 
 ## Direção aprovada em 18/12/2026
 
-A [rodada de qualidade](prompts/estabilizacao/README.md) terminou antes da Nota. As Decisões 86–95 prevalecem sobre propostas anteriores. O Prompt 3 está completo com a parte 2b (3.50.0). O ciclo 05 dele (Decisão 102) pôs na frente os Prompts 3a, 3b e 4 a 4d. O Bloco B termina no 13a. Depois vêm os Blocos C, D e E, o núcleo de aprendizagem, as extensões (F), os Prompts 13b a 13d e o resto do G (Decisões 100c/d e 102f).
+A [rodada de qualidade](prompts/estabilizacao/README.md) terminou antes da Nota. As Decisões 86–95 prevalecem sobre propostas anteriores. O Prompt 3 está completo com a parte 2b (3.50.0). O ciclo 05 dele (Decisão 102) pôs na frente os Prompts 3a, 3b e 4 a 4d. A [rodada OT](prompts/planejamento/otimizacao-ambiente-desenvolvimento.md) vem entre o 3a (feito) e o 3b (Decisão 104). O Bloco B termina no 13a. Depois vêm os Blocos C, D e E, o núcleo de aprendizagem, as extensões (F), os Prompts 13b a 13d e o resto do G (Decisões 100c/d e 102f).
 
 A [arquitetura de destino](docs/ARQUITETURA.md) separa regras de domínio, coordenação, apresentação e adaptadores. Primeiro proteger operações e destinos. Depois testar fronteiras, retirar contratos comuns do PDF e medir a recuperação do EPUB. A comparação por campo da 09 fornece a base para seleção por linhas após o Editor Markdown. O preparo por idioma da 10 preserva tradução síncrona e leitura de arquivos de outro idioma. A documentação por funcionalidade e as verificações fecham a rodada com a regressão em 14.
 
@@ -400,3 +400,7 @@ _Preenchido pelos ciclos 05._
 - **O que a arquitetura precisa ajustar:** nada no modelo atual. O `.shn` (Prompt 4c) traz o próximo contrato: o id estável dos itens, as imagens e o progresso no mesmo arquivo. O calendário e a fila do dia usam uma função só de vencimento.
 - **Pendências:** aparelhos e leitores reais (Prompt 30). O teste do service worker exige um servidor por execução: não rodar dois projetos ao mesmo tempo contra a mesma porta. No Git Bash do Windows, o Vitest cai com falha de segmentação; rodar o check pelo PowerShell. O Notion não reflete este ciclo.
 - **Replanejamento:** 25 respostas do dono na [Decisão 102](DECISOES.md). Entram os Prompts 3a, 3b e 4a a 4d, e o Prompt 4 foi reescrito no modelo. O segundo PR deste ciclo reescreveu os Prompts 10, 13b, 13c, 50, 51, 52, 54, 55, 66 e 70, criou os 9a, 13d, 16a, 18a, 18b, 27a, 27b e 40a e mudou a ordem dos blocos. O modo "ver a imagem e digitar a palavra" ficou no 18a, e não no 16a, porque depende da comparação da resposta. O terceiro retirou os 30 concluídos e os prompts de planejamento 01 a 04, e todo prompt executado passa a ser apagado no PR que o conclui (Decisão 103). Detalhados à frente: 3a, 3b, 4, 4a, 4b, 4c e 4d.
+
+### OT-00 — Auditoria e plano (28/12/2026)
+
+A [auditoria](prompts/planejamento/saidas/ot-00-auditoria.md) registrou a base do PR #167. O Git bloqueado pelo isolamento e a diferença entre shells na variável do Playwright orientam o diagnóstico de OT-01. A medição isolada do Node 24 não basta para escolher workers. O [plano](prompts/planejamento/otimizacao-ambiente-desenvolvimento.md) reserva as comparações para OT-02 e OT-03.
