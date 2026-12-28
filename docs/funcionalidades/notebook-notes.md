@@ -6,7 +6,7 @@
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Estado   | Disponível                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Acesso   | Botão "Notas" de cada Caderno no card "Cadernos abertos"                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Módulos  | [`study/notebook-notes.js`](../../js/study/notebook-notes.js), [`study/notebook.js`](../../js/study/notebook.js) (modelo e validação), [`core/markdown.js`](../../js/core/markdown.js), [`study/internal-links.js`](../../js/study/internal-links.js), [`ui/notebookNotes.js`](../../js/ui/notebookNotes.js), [`pdf/notes.js`](../../js/pdf/notes.js)                                                                                                                |
+| Módulos  | [`study/notebook-notes.js`](../../js/study/notebook-notes.js), [`study/notebook.js`](../../js/study/notebook.js) (modelo e validação), [`core/markdown.js`](../../js/core/markdown.js), [`study/internal-links.js`](../../js/study/internal-links.js), [`ui/notebookNotes.js`](../../js/ui/notebookNotes.js), [`ui/noteToolbar.js`](../../js/ui/noteToolbar.js) (a barra), [`pdf/notes.js`](../../js/pdf/notes.js)                                                   |
 | Testes   | [`notebook-notes.test.js`](../../tests/notebook-notes.test.js), [`notebook-notes-operations.test.js`](../../tests/notebook-notes-operations.test.js), [`notebook-notes-panel.test.js`](../../tests/notebook-notes-panel.test.js), [`notes-files.test.js`](../../tests/notes-files.test.js), [`markdown.test.js`](../../tests/markdown.test.js), [`internal-links.test.js`](../../tests/internal-links.test.js), [`e2e/notebook.spec.js`](../../e2e/notebook.spec.js) |
 | Formatos | [FORMATO-CADERNO, "Notas pessoais"](../FORMATO-CADERNO.md#notas-pessoais-e02-decisão-57)                                                                                                                                                                                                                                                                                                                                                                             |
 | Decisões | 57 (notas, Markdown simples, links internos), 50 (diário como nota)                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -14,7 +14,7 @@
 
 ## Objetivo
 
-Escrever notas livres no fim do Caderno, independentes dos conteúdos.
+Escrever notas livres no fim do Caderno, independentes dos conteúdos. A Nota de cada conteúdo é outro recurso: fica no fim do próprio conteúdo ([Criar conteúdo](content-create.md) e [Editar um conteúdo](content-edit.md)).
 
 ## Fluxo normal
 
@@ -36,7 +36,7 @@ Escrever notas livres no fim do Caderno, independentes dos conteúdos.
 
 ## Formatos
 
-As notas aparecem no fim do PDF e do EPUB, com os links internos funcionando nos dois. A recuperação pelas páginas devolve as notas visíveis.
+As notas aparecem no fim do PDF e do EPUB, com os links internos funcionando nos dois. A recuperação pelas páginas devolve as notas visíveis. Se a Nota de um conteúdo, ao ser refeita, passar do limite, o resto dela entra aqui como "título do conteúdo (continuação)".
 
 ## Acessibilidade e idiomas
 
@@ -44,4 +44,4 @@ Painel e diálogos por `openDialog`. Textos nos 8 idiomas.
 
 ## Evolução
 
-A Nota de cada conteúdo (outro recurso, Decisão 81d): parte 2b do [Prompt 3](../../prompts/abertos/03-fluxo-por-conteudo-etapa-base.md). O editor Markdown completo: [Prompt 10](../../prompts/abertos/10-editor-markdown-completo.md).
+O editor Markdown completo: [Prompt 10](../../prompts/abertos/10-editor-markdown-completo.md).

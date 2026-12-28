@@ -45,6 +45,7 @@ import { showSaveStatus } from '../ui/saveStatus.js';
 import { openProgress } from '../ui/homeActions.js';
 import { tagsEditor } from '../ui/lessonDetailsForm.js';
 import { openNotebookEntries, saveOpenContentEdit } from '../ui/openNotebooks.js';
+import { bindContentNote } from '../ui/noteToolbar.js';
 import { NO_CHANGE, askTurnMixed } from '../ui/restrictedType.js';
 import { toast } from '../ui/toast.js';
 import { openAddContent } from './content/add.js';
@@ -163,6 +164,7 @@ export class ContentEditorScreen {
     this.edit = {
       cadernoId: notebookId,
       caderno: entry.caderno.titulo,
+      notebook: entry.caderno,
       numero: this.content.licao.numero,
       tipoOriginal: lessonType(lesson),
       traducoes: Boolean(lesson.conteudo.traducaoAlinhada),
@@ -204,6 +206,7 @@ export class ContentEditorScreen {
       });
     }
     this.drawTranslations();
+    bindContentNote(root);
     const form = root.querySelector('[data-content-form]');
     form.addEventListener('input', (e) => {
       this.warnDuringSave();
@@ -358,6 +361,7 @@ export class ContentEditorScreen {
       idioma: r.querySelector('[data-content-language]').value,
       titulo: r.querySelector('[data-content-title]').value,
       texto: r.querySelector('[data-content-text]').value,
+      notaConteudo: r.querySelector('[data-content-note]').value,
       campos,
       ...(this.content.traducoes ? { traducoes } : {}),
     };
@@ -386,7 +390,10 @@ export class ContentEditorScreen {
   }
 
   drawPreview() {
-    render(this.root.querySelector('[data-content-preview]'), previewHtml(this.content));
+    render(
+      this.root.querySelector('[data-content-preview]'),
+      previewHtml(this.content, this.edit?.notebook)
+    );
   }
 
   /** "Editar" ou "Ver no livro" (as abas do celular). */

@@ -1,6 +1,7 @@
 /**
- * Seção "Notas" do PDF do Caderno (E02, Decisão 57e), desenhada com o jsPDF a partir da
- * montagem comum (`notesSection` em `js/study/notebook-content.js`).
+ * Seção "Notas" do PDF do Caderno (E02, Decisão 57e) e a Nota de cada conteúdo (Prompt 3,
+ * parte 2b), desenhadas com o jsPDF a partir da montagem comum (`notesSection` e
+ * `contentNoteSection` em `js/study/notebook-content.js`).
  *
  * Cada nota começa numa página nova, depois de todas as lições: a etiqueta "NOTA N", o título,
  * a linha "Criada em · Última edição · Edições" e o corpo. O Markdown simples é desenhado
@@ -127,18 +128,14 @@ function layout(doc, words, size, width, widths) {
 }
 
 /**
- * Desenha a seção de notas. Cada nota começa numa página nova; a primeira página traz o
- * título da seção.
+ * Desenho dos blocos de Markdown, comum às notas gerais e à Nota de cada conteúdo.
  * @param {import('./exporter.js').Writer} esc
- * @param {{titulo: string, itens: object[]}} section montagem de `notesSection`
- * @returns {{pages: {id: string, number: number, inicio: number, fim: number}[],
- *   links: {page: number, x: number, y: number, width: number, height: number,
- *   destino: string, id: string}[]}}
+ * @returns {{write: Function, drawBlock: Function, links: object[]}} `links`: os links
+ *   internos desenhados, com a página e a posição
  */
-export function drawNotes(esc, section) {
+function noteDrawer(esc) {
   const { doc } = esc;
   const links = [];
-  const pages = [];
   // Larguras já medidas (fonte, tamanho e palavra): as notas repetem muitas palavras.
   const widths = new Map();
   const addLink = (x, y, width, height, link) =>
@@ -277,6 +274,45 @@ export function drawNotes(esc, section) {
     esc.y += 1.2;
   };
 
+  return { write, drawBlock, links };
+}
+
+/** Espaço (mm) que o título da Nota de um conteúdo pede abaixo dele, para não ficar sozinho. */
+const NOTE_START = 10;
+
+/**
+ * Desenha a Nota de um conteúdo (Prompt 3, parte 2b) logo abaixo do que já está na página: o
+ * título "Nota", no tamanho dos títulos de seção (que nenhum texto da pessoa usa, e por isso a
+ * recuperação o reconhece), e o corpo, sem caixa nem cor de destaque.
+ * @param {import('./exporter.js').Writer} esc
+ * @param {{titulo: string, blocos: object[]}|null} note montagem de `contentNoteSection`
+ * @returns {object[]} os links internos, como os de `drawNotes` (sem Nota, nenhum)
+ */
+export function drawContentNote(esc, note) {
+  if (!note) return [];
+  const { drawBlock, links } = noteDrawer(esc);
+  const title = esc.block(note.titulo, { size: NOTE_SIZES.secao, bold: true });
+  esc.y += 5;
+  esc.ensureSpace(title.height + NOTE_START);
+  esc.markSection('nota');
+  title.draw(MARGIN, esc.y);
+  esc.y += title.height + 2;
+  note.blocos.forEach(drawBlock);
+  return links;
+}
+
+/**
+ * Desenha a seção de notas. Cada nota começa numa página nova; a primeira página traz o
+ * título da seção.
+ * @param {import('./exporter.js').Writer} esc
+ * @param {{titulo: string, itens: object[]}} section montagem de `notesSection`
+ * @returns {{pages: {id: string, number: number, inicio: number, fim: number}[],
+ *   links: {page: number, x: number, y: number, width: number, height: number,
+ *   destino: string, id: string}[]}}
+ */
+export function drawNotes(esc, section) {
+  const { write, drawBlock, links } = noteDrawer(esc);
+  const pages = [];
   section.itens.forEach((note, index) => {
     esc.newPage();
     const start = esc.page;

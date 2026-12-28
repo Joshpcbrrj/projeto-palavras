@@ -48,9 +48,9 @@ export function writtenLessonTitle(title, text) {
 /**
  * Lição escrita no app, pronta para `createNotebook` e `appendLesson`: o pacote do modo do
  * tipo (um item por linha em Palavras e Frases; o texto inteiro nos outros) e o tipo, os
- * campos e as etiquetas, só quando não são os padrões.
+ * campos, as etiquetas e a Nota, só quando não são os padrões.
  * @param {{tipo: string, titulo?: string, idioma: string, texto: string, campos?: object,
- *   etiquetas?: string[]}} lesson
+ *   etiquetas?: string[], notaConteudo?: string}} lesson
  * @throws {NotebookError} tipo fora do catálogo (`tipo`) ou lição vazia (`vazia`)
  */
 export function writtenLesson({
@@ -60,6 +60,7 @@ export function writtenLesson({
   texto: text,
   campos: fields,
   etiquetas: tags,
+  notaConteudo: note,
 }) {
   const mode = lessonTypeMode(type);
   if (!mode) fail(NOTEBOOK_MESSAGES, 'tipo');
@@ -74,7 +75,10 @@ export function writtenLesson({
   const lessonTitle = writtenLessonTitle(title, text);
   return {
     titulo: lessonTitle,
-    ...lessonDetailsPatch({ tipo: type, campos: fields, etiquetas: tags }, mode),
+    ...lessonDetailsPatch(
+      { tipo: type, campos: fields, etiquetas: tags, notaConteudo: note },
+      mode
+    ),
     conteudo: {
       tipo: mode,
       titulo: lessonTitle,

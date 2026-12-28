@@ -23,6 +23,7 @@
  *   preferenciasEstudo?: object (opcional; controles validados para retomar o material),
  *   tipoConteudo?: string (opcional; o tipo do catálogo do conteúdo avulso, Prompt 3 1b),
  *   campos?: object (opcional; os campos do tipo, com as regras da lição do Caderno),
+ *   notaConteudo?: string (opcional; a Nota do conteúdo avulso, em Markdown simples, Prompt 3 2b),
  *   revisao: { etapa, intervaloDias, revisarEm: 'AAAA-MM-DD', historico: string[] }
  * }
  */
@@ -59,6 +60,7 @@ export function createPackage({
   preferenciasEstudo: studyPreferences,
   tipoConteudo: contentType,
   campos: fields,
+  notaConteudo: contentNote,
 }) {
   return validatePackage({
     app: APP.id,
@@ -87,6 +89,7 @@ export function createPackage({
     preferenciasEstudo: studyPreferences,
     tipoConteudo: contentType,
     campos: fields,
+    notaConteudo: contentNote,
     // `null` significa "não agendar"; sem o campo, agenda a primeira revisão.
     revisao: review === undefined ? createReview() : review,
   });

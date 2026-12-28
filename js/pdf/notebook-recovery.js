@@ -319,7 +319,12 @@ function readExtras(lines, start, r, lesson) {
   return i;
 }
 
-/** Separa as linhas da lição em seções: conteúdo, favoritos, tradução e fonte. */
+/**
+ * Separa as linhas da lição em seções: conteúdo, favoritos, tradução, fonte e a Nota do conteúdo
+ * (Prompt 3, parte 2b). O título "Nota" tem o tamanho dos títulos de seção, que nenhum texto da
+ * pessoa usa (o maior título de uma nota tem 15 pt); a Nota é a última parte, então tudo o que
+ * vem depois dele é dela.
+ */
 function lessonSections(lines, r) {
   const sections = {
     conteudo: [],
@@ -327,6 +332,7 @@ function lessonSections(lines, r) {
     traducao: null,
     translationLanguage: null,
     fonte: [],
+    nota: null,
   };
   let target = sections.conteudo;
   const translationRegex = new RegExp(
@@ -336,6 +342,10 @@ function lessonSections(lines, r) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (near(line.size, SIZE.pageTitle, 0.8)) {
+      if (line.texto === r.campos.nota) {
+        sections.nota = lines.slice(i + 1);
+        break;
+      }
       if (line.texto === r.favoritos) {
         target = sections.favoritos = [];
         continue;
@@ -378,11 +388,12 @@ function lessonSections(lines, r) {
 }
 
 /** Lê uma lição a partir das suas linhas (de uma ou mais páginas). */
-function readLesson(tag, lines, r) {
+function readLesson(tag, lines, figures, r) {
   const lesson = recoveredLesson(tag);
   lesson.lostItems = 0;
   const start = readHeader(lines, r, lesson);
   const sections = lessonSections(lines.slice(start), r);
+  if (sections.nota) lesson.nota = { blocos: readNoteBody(sections.nota, r), imagens: figures };
   // Sem nenhum texto no conteúdo, ele foi desenhado como imagem; com texto que não se
   // reconhece, o arquivo foi convertido ou alterado.
   // (Os números da lista continuam como texto: só contam as linhas do tamanho do conteúdo.)
@@ -715,7 +726,9 @@ export async function extractNotebookFromPdf(pdf) {
   const close = () => {
     if (current?.nota) {
       notes.push({ ...readNote(current.nota, current.lines, r), imagens: current.figures });
-    } else if (current) extracted.licoes.push(readLesson(current.etiqueta, current.lines, r));
+    } else if (current) {
+      extracted.licoes.push(readLesson(current.etiqueta, current.lines, current.figures, r));
+    }
     current = null;
   };
   for (const page of pages) {
@@ -725,7 +738,7 @@ export async function extractNotebookFromPdf(pdf) {
     if (tag) {
       close();
       section = 'licao';
-      current = { etiqueta: tag, lines: [...lines] };
+      current = { etiqueta: tag, lines: [...lines], figures: page.figures };
       continue;
     }
     // Notas (E02): cada uma começa numa página, depois de todas as lições.
@@ -745,7 +758,7 @@ export async function extractNotebookFromPdf(pdf) {
     }
     if ((section === 'licao' || section === 'nota') && current) {
       current.lines.push(...lines);
-      if (current.nota) current.figures += page.figures;
+      current.figures += page.figures;
       continue;
     }
     if (section === 'calendario') extracted.calendarDays.push(...readCalendar(lines, r));

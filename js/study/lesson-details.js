@@ -20,6 +20,7 @@ import {
   NOTEBOOK_TYPES,
   REVIEW_MODES,
 } from '../config.js';
+import { contentNoteText } from '../contracts/fields.js';
 import { NOTEBOOK_MESSAGES, NotebookError, checkTags, validateNotebook } from './notebook.js';
 import { EDIT_MESSAGES, editLesson } from './notebook-edit.js';
 import { newNotebookVersion } from './lesson-review.js';
@@ -117,25 +118,27 @@ export function lessonDetails(lesson) {
 }
 
 /**
- * Detalhes para gravar na lição: sem o tipo igual ao modo e sem campos ou etiquetas vazios,
- * para a lição de hoje continuar sem os campos.
+ * Detalhes para gravar na lição: sem o tipo igual ao modo e sem campos, etiquetas ou Nota
+ * vazios, para a lição de hoje continuar sem os campos.
  */
 export function lessonDetailsPatch(details, mode) {
   const { tipo: type, campos: fields, etiquetas: tags } = details ?? {};
+  const note = contentNoteText(details?.notaConteudo);
   return {
     ...(type && type !== mode ? { tipo: type } : {}),
     ...(tags?.length ? { etiquetas: [...tags] } : {}),
     ...(fields && Object.keys(fields).length ? { campos: { ...fields } } : {}),
+    ...(note ? { notaConteudo: note } : {}),
   };
 }
 
 /**
- * Troca o tipo, os campos ou as etiquetas de uma lição e devolve um Caderno novo, validado.
+ * Troca o tipo, os campos, as etiquetas ou a Nota de uma lição e devolve um Caderno novo, validado.
  * O que não vem em `details` fica como está. Não conta como dia de estudo e não muda a
  * versão (ver `saveLessonEdit`).
  * @param {object} notebook
  * @param {string} lessonId
- * @param {{tipo?: string, campos?: object, etiquetas?: string[]}} details
+ * @param {{tipo?: string, campos?: object, etiquetas?: string[], notaConteudo?: string}} details
  * @throws {NotebookError}
  */
 export function applyLessonDetails(notebook, lessonId, details = {}) {
@@ -143,8 +146,8 @@ export function applyLessonDetails(notebook, lessonId, details = {}) {
   const position = current.sessoes.findIndex((session) => session.id === lessonId);
   if (position < 0) fail('semLicao');
   const session = current.sessoes[position];
-  const merged = { ...lessonDetails(session) };
-  for (const key of ['tipo', 'campos', 'etiquetas']) {
+  const merged = { ...lessonDetails(session), notaConteudo: session.notaConteudo };
+  for (const key of ['tipo', 'campos', 'etiquetas', 'notaConteudo']) {
     if (Object.hasOwn(details, key)) merged[key] = details[key];
   }
   // A regra do tipo do Caderno (E11) vale na troca: a lição de um arquivo antigo, fora da
@@ -155,7 +158,14 @@ export function applyLessonDetails(notebook, lessonId, details = {}) {
   ) {
     throw new NotebookError(NOTEBOOK_MESSAGES.tipoRecusado, 'tipoRecusado');
   }
-  const { tipo: _type, campos: _fields, etiquetas: _tags, conteudo: content, ...rest } = session;
+  const {
+    tipo: _type,
+    campos: _fields,
+    etiquetas: _tags,
+    notaConteudo: _note,
+    conteudo: content,
+    ...rest
+  } = session;
   const lesson = { ...rest, ...lessonDetailsPatch(merged, session.modo), conteudo: content };
   return validateNotebook({
     ...current,
@@ -165,7 +175,7 @@ export function applyLessonDetails(notebook, lessonId, details = {}) {
 
 /**
  * Salva o diálogo "Editar conteúdo": a edição do conteúdo (`editLesson`, que conta o dia de
- * estudo e soma a versão) e o tipo, os campos e as etiquetas. Sem mudança no conteúdo, a
+ * estudo e soma a versão) e o tipo, os campos, as etiquetas e a Nota. Sem mudança no conteúdo, a
  * versão nova sai por `newNotebookVersion`, sem dia de estudo. Sem mudança nenhuma,
  * `semMudanca`.
  * @param {object} notebook

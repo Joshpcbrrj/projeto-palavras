@@ -30,6 +30,7 @@ export const LESSON_GROUPS = Object.freeze({
   TAGS: 'etiquetas',
   FIELDS: 'campos',
   TRANSLATION: 'traducoes',
+  NOTE: 'nota',
   REVIEW: 'revisao',
   OTHER: 'outros',
 });
@@ -59,6 +60,7 @@ const LESSON_KEYS = {
   horaCriacao: LESSON_GROUPS.METADATA,
   etiquetas: LESSON_GROUPS.TAGS,
   campos: LESSON_GROUPS.FIELDS,
+  notaConteudo: LESSON_GROUPS.NOTE,
   dataRevisao: LESSON_GROUPS.REVIEW,
   etapaRevisao: LESSON_GROUPS.REVIEW,
   estudar: LESSON_GROUPS.REVIEW,
@@ -330,52 +332,59 @@ export function mergeNotebooks(
       else counts.fromB += 1;
     }
   }
+  // De que cópia veio cada nota (e a Nota de cada conteúdo), para refazer os links e avisar os
+  // quebrados.
+  const fromSide = new Map();
+  const from = (item, side) => {
+    fromSide.set(item, side);
+    return item;
+  };
   const lessonFromBase = (item) => {
     if (!otherLessons.has(item.id)) {
-      return choices.include[onlyKey(base, 'licao', item.id)] === false ? [] : [item];
+      return choices.include[onlyKey(base, 'licao', item.id)] === false ? [] : [from(item, base)];
     }
     const pair = lessonPairs.get(item.id);
-    if (!pair) return [item];
+    if (!pair) return [from(item, base)];
     const choice = choices.lessons[item.id];
-    if (!choice.both) return [composeLesson(pair, choice)];
+    if (!choice.both) {
+      const side = pair.groups.includes(LESSON_GROUPS.NOTE)
+        ? effectiveSide(pair, choice, LESSON_GROUPS.NOTE)
+        : base;
+      return [from(composeLesson(pair, choice), side)];
+    }
     const copyId = freshId(used, newId);
     lessonIds.set(item.id, copyId);
-    return [pair.a, { ...pair.b, id: copyId }];
+    return [from(pair.a, SIDES.A), from({ ...pair.b, id: copyId }, SIDES.B)];
   };
-  const sessions = joinLists(
+  const joinedLessons = joinLists(
     sides[base].sessoes,
     sides[other].sessoes,
     lessonFromBase,
-    (item) => choices.include[onlyKey(other, 'licao', item.id)] !== false
+    (item) => {
+      const included = choices.include[onlyKey(other, 'licao', item.id)] !== false;
+      if (included) from(item, other);
+      return included;
+    }
   );
 
-  // Notas: cada uma guarda de que cópia veio, para refazer os links e avisar os quebrados.
   const notePairs = new Map(comparison.notes.map((note) => [note.id, note]));
   const noteIds = new Map();
   const otherNotes = new Map(notebookNotes(sides[other]).map((note) => [note.id, note]));
-  const fromSide = new Map();
   const noteFromBase = (item) => {
     if (!otherNotes.has(item.id)) {
-      if (choices.include[onlyKey(base, 'nota', item.id)] === false) return [];
-      fromSide.set(item, base);
-      return [item];
+      return choices.include[onlyKey(base, 'nota', item.id)] === false ? [] : [from(item, base)];
     }
     const pair = notePairs.get(item.id);
-    if (!pair) {
-      fromSide.set(item, base);
-      return [item];
-    }
+    if (!pair) return [from(item, base)];
     const side = choices.notes[item.id];
     if (side === SIDES.BOTH) {
       counts.both += 1;
       const copy = { ...pair.b, id: freshId(used, newId) };
       noteIds.set(item.id, copy.id);
-      fromSide.set(pair.a, SIDES.A).set(copy, SIDES.B);
-      return [pair.a, copy];
+      return [from(pair.a, SIDES.A), from(copy, SIDES.B)];
     }
     counts[side === SIDES.A ? 'fromA' : 'fromB'] += 1;
-    fromSide.set(pair[side], side);
-    return [pair[side]];
+    return [from(pair[side], side)];
   };
   const joinedNotes = joinLists(
     notebookNotes(sides[base]),
@@ -383,16 +392,18 @@ export function mergeNotebooks(
     noteFromBase,
     (item) => {
       const included = choices.include[onlyKey(other, 'nota', item.id)] !== false;
-      if (included) fromSide.set(item, other);
+      if (included) from(item, other);
       return included;
     }
   );
   const remap = { licao: lessonIds, nota: noteIds };
-  const notes = joinedNotes.map((note) => {
-    if (fromSide.get(note) !== SIDES.B) return note;
-    const markdown = remapLinks(note.markdown, remap);
-    return markdown === note.markdown ? note : { ...note, markdown };
-  });
+  const withNewIds = (field) => (item) => {
+    if (fromSide.get(item) !== SIDES.B || !item[field]) return item;
+    const markdown = remapLinks(item[field], remap);
+    return markdown === item[field] ? item : { ...item, [field]: markdown };
+  };
+  const notes = joinedNotes.map(withNewIds('markdown'));
+  const sessions = joinedLessons.map(withNewIds('notaConteudo'));
 
   const merged = { ...sides[base] };
   for (const { field } of comparison.notebook) {
@@ -409,16 +420,20 @@ export function mergeNotebooks(
 
   // Links que passam a não apontar para nada (o destino ficou de fora). Um link já quebrado
   // na cópia de onde a nota veio não entra; o remapeado para um id novo resolve no resultado.
-  const brokenLinks = notes.flatMap((note, i) => {
-    const source = sides[fromSide.get(joinedNotes[i])];
-    return noteLinks(note.markdown)
+  const brokenIn = (joined, field) => (item, i) => {
+    const source = sides[fromSide.get(joined[i])];
+    return noteLinks(item[field] ?? '')
       .filter(
         (link) =>
           resolveLink(merged, link).estado === LINK_STATES.BROKEN &&
           resolveLink(source, link).estado !== LINK_STATES.BROKEN
       )
-      .map((link) => ({ nota: note.titulo, texto: link.texto }));
-  });
+      .map((link) => ({ nota: item.titulo, texto: link.texto }));
+  };
+  const brokenLinks = [
+    ...sessions.flatMap(brokenIn(joinedLessons, 'notaConteudo')),
+    ...notes.flatMap(brokenIn(joinedNotes, 'markdown')),
+  ];
   let caderno = null;
   let error = null;
   try {

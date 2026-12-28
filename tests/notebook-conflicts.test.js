@@ -436,3 +436,56 @@ describe('mergeNotebooks', () => {
     expect(new Set(caderno.sessoes.map((l) => l.id)).size).toBe(6);
   });
 });
+
+describe('a Nota de cada conteúdo (Prompt 3, parte 2b)', () => {
+  const withNotes = () => {
+    const a = baseNotebook();
+    lesson(a, 'l1').notaConteudo = 'De A.';
+    const b = clone(a);
+    lesson(b, 'l1').notaConteudo = 'De B: [a viagem](#licao:l5).';
+    return { a, b };
+  };
+
+  test('é um grupo próprio, com a escolha de A ou de B', () => {
+    const { a, b } = withNotes();
+    const comparison = compareNotebooks(a, b);
+    expect(comparison.lessons[0].groups).toEqual([LESSON_GROUPS.NOTE]);
+    const choices = defaultChoices(comparison);
+    expect(lesson(merge(a, b, choices, comparison).caderno, 'l1').notaConteudo).toBe('De A.');
+    choices.lessons.l1.groups[LESSON_GROUPS.NOTE] = SIDES.B;
+    expect(lesson(merge(a, b, choices, comparison).caderno, 'l1').notaConteudo).toBe(
+      'De B: [a viagem](#licao:l5).'
+    );
+  });
+
+  test('ao manter os dois, os links da Nota que veio de B seguem para os ids novos', () => {
+    const { a, b } = withNotes();
+    lesson(b, 'l5').titulo = 'Viagem (B)';
+    b.sessoes.push({ ...clone(lesson(b, 'l1')), id: 'l9' });
+    const comparison = compareNotebooks(a, b);
+    const choices = defaultChoices(comparison);
+    choices.lessons.l5.both = true;
+    choices.lessons.l1.groups[LESSON_GROUPS.NOTE] = SIDES.B;
+    const { caderno } = mergeNotebooks(a, b, choices, { comparison, newId: () => 'copia-l5' });
+    expect(lesson(caderno, 'l1').notaConteudo).toBe('De B: [a viagem](#licao:copia-l5).');
+    expect(lesson(caderno, 'l9').notaConteudo).toBe('De B: [a viagem](#licao:copia-l5).');
+    choices.lessons.l1.both = true;
+    const ids = ['copia-l1', 'copia-l5'];
+    const both = mergeNotebooks(a, b, choices, { comparison, newId: () => ids.shift() }).caderno;
+    expect(lesson(both, 'l1').notaConteudo).toBe('De A.');
+    expect(lesson(both, 'copia-l1').notaConteudo).toBe('De B: [a viagem](#licao:copia-l5).');
+  });
+
+  test('o aviso de link quebrado inclui a Nota, com o título do conteúdo', () => {
+    const { a, b } = withNotes();
+    b.sessoes.push({ ...clone(lesson(b, 'l5')), id: 'l8' });
+    lesson(b, 'l1').notaConteudo = 'Ver [a nova](#licao:l8) e [nada](#licao:sumiu).';
+    const comparison = compareNotebooks(a, b);
+    const choices = defaultChoices(comparison);
+    choices.lessons.l1.groups[LESSON_GROUPS.NOTE] = SIDES.B;
+    choices.include[onlyKey(SIDES.B, 'licao', 'l8')] = false;
+    expect(merge(a, b, choices, comparison).summary.brokenLinks).toEqual([
+      { nota: lesson(a, 'l1').titulo, texto: 'a nova' },
+    ]);
+  });
+});

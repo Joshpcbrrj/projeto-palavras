@@ -32,6 +32,7 @@ import {
 import { isoDate, generateId } from '../core/utils.js';
 import { toMarkdown } from '../core/markdown.js';
 import { refreshLinks, resolvedTitle } from './internal-links.js';
+import { contentNoteText } from '../contracts/fields.js';
 import { createPackage } from '../contracts/package.js';
 import { splitForReading } from '../text/extract.js';
 import { detectLanguage } from '../text/language.js';
@@ -129,6 +130,15 @@ export const LOSSES = Object.freeze({
     'Nota {n}: refeita, passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) "(continuação)" logo depois dela.',
   noteCut:
     'Nota {n}: refeita, passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.',
+  contentNoteImages:
+    'Conteúdo {n}: {blocos} bloco(s) da Nota com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.',
+  contentNoteLost: 'Conteúdo {n}: a Nota não pôde ser recuperada.',
+  contentNoteLink:
+    'Conteúdo {n}: o link da Nota para "{destino}" virou texto (o destino não foi recuperado).',
+  contentNoteSplit:
+    'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) geral(is) "(continuação)".',
+  contentNoteCut:
+    'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.',
   notebookType: 'O tipo do Caderno não pôde ser lido (fica Idiomas).',
   lessonFieldsImage:
     'Conteúdo {n}: campos ou etiquetas com escrita fora do alfabeto latino, desenhados como imagem no PDF, não puderam ser lidos.',
@@ -259,8 +269,24 @@ function mapSpans(blocks, change) {
 }
 
 /**
- * Notas lidas → notas do Caderno, com ids novos e os links apontando para as lições e notas
- * recuperadas (pelo número lido no rótulo). O link cujo destino não voltou vira texto.
+ * Os blocos com os links apontando para as lições e notas recuperadas (pelo número lido no
+ * rótulo). O link cujo destino não voltou vira texto, e `onLost` recebe o título dele.
+ */
+const relinked = (blocks, { lessonIds, noteIds, uiLanguage, lossesLanguage }, onLost) =>
+  mapSpans(blocks, (span) => {
+    if (!span.link) return span;
+    const { link, ...text } = span;
+    const target = (link.destino === 'licao' ? lessonIds : noteIds).get(link.numero);
+    if (target) {
+      return { ...text, link: { ...link, id: target, titulo: resolvedTitle(link, uiLanguage) } };
+    }
+    onLost(resolvedTitle(link, lossesLanguage));
+    return text;
+  });
+
+/**
+ * Notas lidas → notas do Caderno, com ids novos (`noteIds`, pelo número) e os links refeitos.
+ * @returns {{notes: object[], noteIds: Map<number, string>}}
  */
 function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage, em, losses }) {
   const valid = [];
@@ -274,19 +300,12 @@ function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage
   if (kept.length) losses.push(em(LOSSES.noteIds));
   const noteIds = new Map(kept.map(({ note, id }) => [note.number, id]));
   let free = MAX_NOTES - kept.length;
-  return kept.flatMap(({ note, title, id }) => {
-    const blocks = mapSpans(note.blocos, (span) => {
-      if (!span.link) return span;
-      const { link, ...text } = span;
-      const target = (link.destino === 'licao' ? lessonIds : noteIds).get(link.numero);
-      if (target) {
-        return { ...text, link: { ...link, id: target, titulo: resolvedTitle(link, uiLanguage) } };
-      }
-      losses.push(
-        em(LOSSES.noteLink, { n: note.number, destino: resolvedTitle(link, lossesLanguage) })
-      );
-      return text;
-    });
+  const notes = kept.flatMap(({ note, title, id }) => {
+    const blocks = relinked(
+      note.blocos,
+      { lessonIds, noteIds, uiLanguage, lossesLanguage },
+      (destino) => losses.push(em(LOSSES.noteLink, { n: note.number, destino }))
+    );
     if (note.imagens) losses.push(em(LOSSES.noteImages, { n: note.number, blocos: note.imagens }));
     const created = note.dataCriacao <= todayDate ? note.dataCriacao : todayDate;
     const editsRead = Boolean(note.dataEdicao) && Number.isInteger(note.edicoes);
@@ -319,6 +338,48 @@ function recoveredNotes(read, { lessonIds, todayDate, uiLanguage, lossesLanguage
       })),
     ];
   });
+  return { notes, noteIds };
+}
+
+/**
+ * Põe nas lições recuperadas a Nota de cada conteúdo (Prompt 3, parte 2b), com os links
+ * refeitos. Cada Nota volta inteira, em parte (blocos em imagem, link sem destino) ou se perde,
+ * e as duas últimas entram nas perdas. O que passa do limite ao ser refeito continua em notas
+ * gerais, no fim da lista e só nos lugares livres dela (escolha do dono).
+ * @param {{lesson: object|null, number: number, nota: object}[]} read `lesson`: a lição do
+ *   Caderno, que recebe o campo; null quando o conteúdo não voltou
+ * @returns {object[]} as notas gerais, com as continuações
+ */
+function recoverContentNotes(read, notes, context) {
+  const { todayDate, uiLanguage, em, losses } = context;
+  const result = [...notes];
+  for (const { lesson, number: n, nota } of read) {
+    const blocks = relinked(nota.blocos, context, (destino) =>
+      losses.push(em(LOSSES.contentNoteLink, { n, destino }))
+    );
+    const [first, ...rest] = splitNoteBlocks(blocks, MAX_NOTE_SIZE);
+    const markdown = contentNoteText(toMarkdown(first));
+    if (!lesson || !markdown) {
+      losses.push(em(LOSSES.contentNoteLost, { n }));
+      continue;
+    }
+    lesson.notaConteudo = markdown;
+    if (nota.imagens) losses.push(em(LOSSES.contentNoteImages, { n, blocos: nota.imagens }));
+    const fit = rest.slice(0, MAX_NOTES - result.length);
+    for (const part of fit) {
+      result.push({
+        id: generateId(),
+        titulo: continuationTitle(lesson.titulo, uiLanguage),
+        markdown: toMarkdown(part),
+        dataCriacao: todayDate,
+        dataEdicao: todayDate,
+        edicoes: 0,
+      });
+    }
+    if (fit.length) losses.push(em(LOSSES.contentNoteSplit, { n, partes: fit.length }));
+    if (fit.length < rest.length) losses.push(em(LOSSES.contentNoteCut, { n, max: MAX_NOTES }));
+  }
+  return result;
 }
 
 /** Título da continuação de uma nota ("Diário (continuação)"), no limite de 200 caracteres. */
@@ -374,6 +435,8 @@ export function buildRecoveredNotebook(
 
   const lessons = [];
   const lessonIds = new Map();
+  // A Nota de cada conteúdo, montada depois que todos os destinos dos links têm id.
+  const contentNotes = [];
   let items = 0;
   let images = 0;
   for (const lesson of extracted.licoes) {
@@ -386,6 +449,7 @@ export function buildRecoveredNotebook(
       losses.push(
         em(lost === 'imagem' ? LOSSES.imageLesson : LOSSES.unreadLesson, { n: lesson.number })
       );
+      if (lesson.nota) contentNotes.push({ ...lesson, lesson: null });
       continue;
     }
     if (lesson.lostItems) {
@@ -407,6 +471,7 @@ export function buildRecoveredNotebook(
     );
     if (!content) {
       losses.push(em(LOSSES.unreadLesson, { n: lesson.number }));
+      if (lesson.nota) contentNotes.push({ ...lesson, lesson: null });
       continue;
     }
     items += content.itens?.length || 0;
@@ -432,6 +497,7 @@ export function buildRecoveredNotebook(
       ...(lesson.campos ? { campos: lesson.campos } : {}),
       conteudo: content,
     });
+    if (lesson.nota) contentNotes.push({ ...lesson, lesson: lessons.at(-1) });
   }
   if (!lessons.length) {
     // Todas desenhadas como imagem: o material era japonês, coreano, chinês ou russo.
@@ -467,13 +533,11 @@ export function buildRecoveredNotebook(
   // Notas (E02): as da seção desligada não aparecem nas páginas; só a escolha volta.
   const hidden = extracted.notasDesligadas ?? null;
   if (hidden) losses.push(em(LOSSES.notesHidden, { n: hidden }));
-  const notes = recoveredNotes(extracted.notas ?? [], {
-    lessonIds,
-    todayDate,
-    uiLanguage,
-    lossesLanguage,
-    em,
-    losses,
+  const context = { lessonIds, todayDate, uiLanguage, lossesLanguage, em, losses };
+  const general = recoveredNotes(extracted.notas ?? [], context);
+  const notes = recoverContentNotes(contentNotes, general.notes, {
+    ...context,
+    noteIds: general.noteIds,
   });
   let notebook = validateNotebook({
     app: APP.id,

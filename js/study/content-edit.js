@@ -76,6 +76,7 @@ export function contentFromLesson(notebook, lessonId) {
     texto: session.conteudo.texto,
     campos: details.campos,
     etiquetas: details.etiquetas,
+    notaConteudo: session.notaConteudo ?? '',
     traducoes: {},
     licao: { id: session.id, numero: position + 1, conteudo: session.conteudo },
   };
@@ -171,8 +172,8 @@ const withoutTitle = ({ titulo: _title, ...rest }) => JSON.stringify(rest);
 /**
  * Salva a edição de um conteúdo do Caderno feita no editor geral e devolve o Caderno novo,
  * validado. Corpo, idioma ou tradução mudados: a versão nova e o dia de estudo, como o "Editar
- * lição" (`editLesson`). Só o título, o tipo, os campos ou as etiquetas: a versão nova, sem dia
- * de estudo (`newNotebookVersion`). Editar não é revisar: a etapa e a data de revisão ficam.
+ * lição" (`editLesson`). Só o título, o tipo, os campos, as etiquetas ou a Nota: a versão nova, sem
+ * dia de estudo (`newNotebookVersion`). Editar não é revisar: a etapa e a data de revisão ficam.
  * @param {object} notebook
  * @param {string} lessonId
  * @param {object} content o conteúdo do editor (`contentFromLesson`, editado)
@@ -231,6 +232,7 @@ export function saveContentEdit(
     tipo: content.tipo,
     campos: fields,
     etiquetas: content.etiquetas ?? lessonDetails(session).etiquetas,
+    ...(content.notaConteudo === undefined ? {} : { notaConteudo: content.notaConteudo }),
   });
   if (studied) {
     return recordStudyDay(

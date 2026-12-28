@@ -46,6 +46,7 @@ import {
   typeFitsMode,
 } from './notebook-types.js';
 import { isoDate, generateId, addDays } from '../core/utils.js';
+import { MAX_NOTE_SIZE, contentNoteText } from '../contracts/fields.js';
 import { PACKAGE_VERSION, createPackage, validatePackage } from '../contracts/package.js';
 import { NOTEBOOK_MESSAGES, NotebookError, fail } from './notebook-errors.js';
 import {
@@ -70,11 +71,11 @@ export const MAX_LESSONS = 500;
  */
 export const BROKEN_COPY_NOTICES = 3;
 /**
- * Notas pessoais (E02, Decisão 57): até 200 notas de até 10.000 caracteres cada. No pior
- * caso (escrita de 3 bytes por caractere), cerca de 6 MB dos 20 MB do arquivo.
+ * Notas pessoais (E02, Decisão 57): até 200 notas de até 10.000 caracteres cada
+ * (`MAX_NOTE_SIZE`). No pior caso (escrita de 3 bytes por caractere), cerca de 6 MB dos 20 MB
+ * do arquivo.
  */
 export const MAX_NOTES = 200;
-export const MAX_NOTE_SIZE = 10000;
 const MAX_SHORT_TEXT = 200;
 const VALID_TYPES = new Set(Object.values(TYPES));
 const VALID_COVER = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -124,8 +125,11 @@ function shortText(value, key) {
  */
 function newLesson(currentSession, today, notebook) {
   if (!isObject(currentSession) || !isObject(currentSession.conteudo)) fail('conteudo');
-  const content = createPackage({ ...structuredClone(currentSession.conteudo), revisao: null });
+  // A Nota do conteúdo fica na lição, nunca no pacote dela (Prompt 3, parte 2b).
+  const { notaConteudo: packageNote, ...body } = structuredClone(currentSession.conteudo);
+  const content = createPackage({ ...body, revisao: null });
   if (!content) fail('conteudo');
+  const note = contentNoteText(currentSession.notaConteudo ?? packageNote);
   if (!perLessonLanguage(notebook)) requireSameLanguage(content, notebook.idioma);
   const details = validateLessonType({ tipo: currentSession.tipo, modo: content.tipo });
   // O que cada tipo de Caderno aceita (E11, Decisão 71): só nas operações, não no validador.
@@ -146,6 +150,7 @@ function newLesson(currentSession, today, notebook) {
     ...(initialStudy(notebook.tipo) ? {} : { estudar: false }),
     ...validateTags(currentSession),
     ...validateFields(currentSession),
+    ...(note ? validateLessonNote({ notaConteudo: note }) : {}),
     conteudo: content,
   };
 }
@@ -220,6 +225,19 @@ export function validateFields(session) {
     }
   }
   return { campos: result };
+}
+
+/**
+ * Campo opcional `notaConteudo` da lição (Prompt 3, parte 2b): a Nota do conteúdo, em Markdown
+ * simples, de 1 a 10.000 caracteres. Acima do limite, a recusa, nunca o corte. Exportado para o
+ * editor geral recusar antes do Caderno e no "Salvar avulso".
+ */
+export function validateLessonNote(session) {
+  if (session.notaConteudo === undefined) return {};
+  const note = session.notaConteudo;
+  if (typeof note !== 'string' || !note.trim()) fail('nota');
+  if (note.length > MAX_NOTE_SIZE) fail('notaGrande');
+  return { notaConteudo: note };
 }
 
 function validateMetadata(metadata) {
@@ -484,6 +502,8 @@ function validateSession(session, ids, notebook) {
   const raw = session.conteudo;
   if (!isObject(raw) || raw.app !== APP.id || raw.tipo !== session.modo) fail('conteudo');
   if (raw.versao !== PACKAGE_VERSION) fail('versao');
+  // Dentro do Caderno, a Nota só existe na lição: num pacote, ela sumiria sem aviso.
+  if (raw.notaConteudo !== undefined) fail('nota');
   const content = validatePackage(structuredClone(raw));
   if (!content) fail('conteudo');
   if (!perLessonLanguage(notebook) && baseLanguage(content.idioma) !== notebook.idioma) {
@@ -502,6 +522,7 @@ function validateSession(session, ids, notebook) {
     ...validateStudyFlag(session),
     ...validateTags(session),
     ...validateFields(session),
+    ...validateLessonNote(session),
     conteudo: { ...content, revisao: null },
   };
 }
@@ -585,5 +606,6 @@ export function compactNotebookJson(notebook) {
   return jsonWithinLimit(notebook);
 }
 
+export { MAX_NOTE_SIZE } from '../contracts/fields.js';
 export { MAX_STUDY_DAYS, computeNextReview } from './notebook-dates.js';
 export { NOTEBOOK_MESSAGES, NotebookError } from './notebook-errors.js';

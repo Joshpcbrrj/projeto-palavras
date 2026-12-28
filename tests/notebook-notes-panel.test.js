@@ -250,6 +250,9 @@ describe('visualização', () => {
     const broken = div.querySelector('[data-broken-link]');
     expect(broken.getAttribute('title')).toBe(BROKEN_LINK_NOTICE);
     const boxes = div.querySelectorAll('input[type="checkbox"]');
+    expect([...boxes].map((box) => box.getAttribute('aria-label'))).toEqual(
+      [...boxes].map(() => 'Checkbox')
+    );
     expect([...boxes].map((box) => box.checked)).toEqual([true, false]);
     expect(div.querySelector('a')).toBeNull();
   });

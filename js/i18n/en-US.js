@@ -1660,4 +1660,20 @@ export default {
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     'New changes won’t be included in this download. Download the notebook again to include them.',
   'Editado nesta visita': 'Edited during this visit',
+  'Conteúdo {n}: {blocos} bloco(s) da Nota com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    'Entry {n}: {blocos} block(s) of the Note in a non-Latin script, drawn as an image in the PDF, could not be read.',
+  'Conteúdo {n}: a Nota não pôde ser recuperada.': 'Entry {n}: the Note could not be recovered.',
+  'Conteúdo {n}: o link da Nota para "{destino}" virou texto (o destino não foi recuperado).':
+    'Entry {n}: the Note link to "{destino}" became plain text (its target was not recovered).',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) geral(is) "(continuação)".':
+    'Entry {n}: once rebuilt, the Note went over 10,000 characters; the full text continues in {partes} general "(continued)" note(s).',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'Entry {n}: once rebuilt, the Note went over 10,000 characters, and the notebook already has {max} notes: the end of the text did not fit.',
+  'Sem Nota': 'No Note',
+  'Nota (opcional)': 'Note (optional)',
+  'Nota do conteúdo (opcional)': 'Entry note (optional)',
+  'Aparece no fim do conteúdo, sob o título "Nota". Aceita Markdown simples. Até 10.000 caracteres.':
+    'Appears at the end of the entry, under the title "Note". Accepts simple Markdown. Up to 10,000 characters.',
+  'Aparece no fim do conteúdo, sob o título "Nota".':
+    'Appears at the end of the entry, under the title "Note".',
 };

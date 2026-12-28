@@ -88,6 +88,7 @@ describe('conteúdo novo e troca de tipo', () => {
       titulo: '',
       texto: '',
       campos: { data: '2026-12-17' },
+      notaConteudo: '',
     });
     expect(newContent('letra', { idioma: 'en-US', hoje: TODAY }).campos).toEqual({});
     // Sem `hoje`, a data do dia.
@@ -134,6 +135,7 @@ describe('prévia do livro e lição pronta', () => {
       tipo: 'Diário',
       campos: [['Data', '2026-12-17']],
       texto: 'Linha 1\nLinha 2',
+      notaConteudo: '',
     });
     expect(contentPreview(content, 'en-US')).toMatchObject({
       tipo: 'Journal',

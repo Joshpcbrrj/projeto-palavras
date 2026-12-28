@@ -1675,4 +1675,20 @@ export default {
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     'Los cambios nuevos no se incluirán en esta descarga. Vuelve a descargar el cuaderno para incluirlos.',
   'Editado nesta visita': 'Editado en esta visita',
+  'Conteúdo {n}: {blocos} bloco(s) da Nota com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    'Contenido {n}: {blocos} bloque(s) de la Nota con escritura fuera del alfabeto latino, dibujado(s) como imagen en el PDF, no se pudieron leer.',
+  'Conteúdo {n}: a Nota não pôde ser recuperada.': 'Contenido {n}: no se pudo recuperar la Nota.',
+  'Conteúdo {n}: o link da Nota para "{destino}" virou texto (o destino não foi recuperado).':
+    'Contenido {n}: el enlace de la Nota a "{destino}" quedó como texto (el destino no se recuperó).',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) geral(is) "(continuação)".':
+    'Contenido {n}: al rehacerla, la Nota superó los 10.000 caracteres; el texto sigue completo en {partes} nota(s) general(es) "(continuación)".',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'Contenido {n}: al rehacerla, la Nota superó los 10.000 caracteres y el cuaderno ya tiene {max} notas: el final del texto no cupo.',
+  'Sem Nota': 'Sin Nota',
+  'Nota (opcional)': 'Nota (opcional)',
+  'Nota do conteúdo (opcional)': 'Nota del contenido (opcional)',
+  'Aparece no fim do conteúdo, sob o título "Nota". Aceita Markdown simples. Até 10.000 caracteres.':
+    'Aparece al final del contenido, bajo el título "Nota". Acepta Markdown simple. Hasta 10.000 caracteres.',
+  'Aparece no fim do conteúdo, sob o título "Nota".':
+    'Aparece al final del contenido, bajo el título "Nota".',
 };

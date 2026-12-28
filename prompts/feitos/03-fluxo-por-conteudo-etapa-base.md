@@ -2,11 +2,11 @@
 
 **Critério da revisão de qualidade (Decisão 94)** — Após a Estabilização 14, executar somente a parte 2b (item 3.6 e requisitos da Nota). As partes 1a–1c e 2a são histórico e base de regressão. Confirmar nome, limite e recuperação ou perda declarada antes do código. Testar Nota vazia, no limite, acima dele e recuperada sem marcador. Avaliar blocos comuns da Estabilização 07. Só marcar Feito após 2b e então pedir o ciclo 05.
 
-- [ ] Feito
+- [x] Feito
 
-> **Andamento (18/12/2026):** partes 1a (PR #112, 3.43.0) e 1b (PR #113, 3.44.0) mescladas; parte 1c (3.45.0: edição no editor geral, "Nova lição" pela escolha do tipo e ícones de 32 px) (PR #114) mesclada, com as respostas na Decisão 85. Parte 2/2 dividida em duas (resposta do dono em 18/12/2026): 2a (3.46.0: "Lição" → "Conteúdo" na interface, no PDF, no EPUB e na recuperação, com "Entry" em inglês, "Запись" em russo e o corpo "Texto") feita; falta a 2b (a Nota de cada conteúdo).
+> **Andamento (18/12/2026):** partes 1a (PR #112, 3.43.0) e 1b (PR #113, 3.44.0) mescladas; parte 1c (3.45.0: edição no editor geral, "Nova lição" pela escolha do tipo e ícones de 32 px) (PR #114) mesclada, com as respostas na Decisão 85. Parte 2/2 dividida em duas (resposta do dono em 18/12/2026): 2a (3.46.0: "Lição" → "Conteúdo" na interface, no PDF, no EPUB e na recuperação, com "Entry" em inglês, "Запись" em russo e o corpo "Texto") feita. Parte 2b (3.50.0: a Nota de cada conteúdo, `notaConteudo`) feita em 27/12/2026, com as respostas na Decisão 101 e a demo em [nota-demo.png](../planejamento/saidas/telas/nota-demo.png).
 
-## Parte 2b — único escopo aberto
+## Parte 2b — feita na 3.50.0
 
 Conferir o encerramento da [rodada](../estabilizacao/README.md), as Decisões 81d, 85, 87, 91 e 95 e as regras comuns. Preservar as paradas, as condições da demo do livro e os testes pertinentes do roteiro original.
 

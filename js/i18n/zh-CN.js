@@ -1575,4 +1575,19 @@ export default {
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     '此次下载不包含新的更改。请再次下载笔记本以包含这些更改。',
   'Editado nesta visita': '本次访问中已编辑',
+  'Conteúdo {n}: {blocos} bloco(s) da Nota com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    '内容 {n}：备注中 {blocos} 个非拉丁文字的段落在 PDF 中以图片绘制，无法读取。',
+  'Conteúdo {n}: a Nota não pôde ser recuperada.': '内容 {n}：无法恢复备注。',
+  'Conteúdo {n}: o link da Nota para "{destino}" virou texto (o destino não foi recuperado).':
+    '内容 {n}：备注中指向“{destino}”的链接变成了文本（目标未恢复）。',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) geral(is) "(continuação)".':
+    '内容 {n}：重建后备注超过 10,000 个字符；全文在 {partes} 条“(续)”普通笔记中继续。',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    '内容 {n}：重建后备注超过 10,000 个字符，且笔记本已有 {max} 条笔记：文本末尾放不下。',
+  'Sem Nota': '无备注',
+  'Nota (opcional)': '备注（可选）',
+  'Nota do conteúdo (opcional)': '内容备注（可选）',
+  'Aparece no fim do conteúdo, sob o título "Nota". Aceita Markdown simples. Até 10.000 caracteres.':
+    '显示在内容末尾，标题为“备注”。支持简单的 Markdown。最多 10,000 个字符。',
+  'Aparece no fim do conteúdo, sob o título "Nota".': '显示在内容末尾，标题为“备注”。',
 };

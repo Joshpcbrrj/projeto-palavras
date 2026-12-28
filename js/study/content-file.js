@@ -5,6 +5,7 @@
  * formatos, que andam juntos.
  */
 
+import { contentNoteSection } from './notebook-content.js';
 import { lessonFieldLines, lessonTypeName } from './notebook-types.js';
 
 const uiLanguageOf = (pkg) => pkg.idiomaInterface || 'pt-BR';
@@ -21,6 +22,13 @@ export function contentFieldLines(pkg) {
     uiLanguageOf(pkg)
   );
 }
+
+/** Fora de um Caderno, um link para um conteúdo ou uma nota não leva a nada: fica o texto. */
+const NO_NOTEBOOK = Object.freeze({ sessoes: Object.freeze([]) });
+
+/** A Nota do conteúdo avulso pronta para desenhar (Prompt 3, parte 2b); sem Nota, null. */
+export const standaloneNote = (pkg) =>
+  contentNoteSection(NO_NOTEBOOK, pkg.notaConteudo, uiLanguageOf(pkg));
 
 /**
  * A dica do pé do material: no estudo, "Ler" e o formato; no conteúdo avulso (Diário,

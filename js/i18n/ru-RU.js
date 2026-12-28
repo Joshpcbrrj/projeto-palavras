@@ -1658,4 +1658,20 @@ export default {
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     'Новые изменения не войдут в этот файл. Скачайте тетрадь ещё раз, чтобы включить их.',
   'Editado nesta visita': 'Изменено за этот визит',
+  'Conteúdo {n}: {blocos} bloco(s) da Nota com escrita fora do alfabeto latino, desenhado(s) como imagem no PDF, não puderam ser lidos.':
+    'Запись {n}: не удалось прочитать блоки Заметки с нелатинским письмом, нарисованные в PDF как изображение ({blocos}).',
+  'Conteúdo {n}: a Nota não pôde ser recuperada.': 'Запись {n}: не удалось восстановить Заметку.',
+  'Conteúdo {n}: o link da Nota para "{destino}" virou texto (o destino não foi recuperado).':
+    'Запись {n}: ссылка Заметки на «{destino}» стала текстом (цель не восстановлена).',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres; o texto continua inteiro em {partes} nota(s) geral(is) "(continuação)".':
+    'Запись {n}: после восстановления в Заметке больше 10 000 символов; текст целиком продолжается в общих заметках «(продолжение)»: {partes}.',
+  'Conteúdo {n}: refeita, a Nota passou de 10.000 caracteres, e o Caderno já tem {max} notas: o fim do texto não coube.':
+    'Запись {n}: после восстановления в Заметке больше 10 000 символов, а в тетради уже {max} заметок: конец текста не поместился.',
+  'Sem Nota': 'Без Заметки',
+  'Nota (opcional)': 'Заметка (необязательно)',
+  'Nota do conteúdo (opcional)': 'Заметка к записи (необязательно)',
+  'Aparece no fim do conteúdo, sob o título "Nota". Aceita Markdown simples. Até 10.000 caracteres.':
+    'Появляется в конце записи под заголовком «Заметка». Поддерживает простой Markdown. До 10 000 символов.',
+  'Aparece no fim do conteúdo, sob o título "Nota".':
+    'Появляется в конце записи под заголовком «Заметка».',
 };

@@ -12,18 +12,21 @@
 
 import { APP, BASE_LANGUAGES } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
-import { markdownHtml } from '../core/markdown.js';
 import { formatShortDate } from '../core/utils.js';
 import { prepareLanguages, translate } from '../services/i18n.js';
 import { NOTEBOOK_MODES, lightCopy, prepareNotebookCopy } from '../study/notebook-copy.js';
 import { coverBytes, buildNotebookContent, notebookBaseName } from '../study/notebook-content.js';
 import {
   CONTAINER,
+  CONTENT_NOTE_STYLESHEET,
   EPUB_DOWNLOAD_ERROR,
   STYLESHEET,
   EPUB_PREFIX,
   EPUB_MIME_TYPE,
+  TASKS_STYLESHEET,
+  contentNoteHtml,
   materialBody,
+  noteBlocksHtml,
   translationBody,
   epubDate,
   xhtmlDocument,
@@ -82,9 +85,18 @@ p.repetida { font-weight: bold; }
 /** Estilo da seção de notas (E02), só no EPUB que tem a seção. */
 const NOTES_STYLESHEET = `.nota-meta { color: #6b7280; font-size: 0.85em; }
 .nota-destino { font-size: 0.85em; }
-ul.tarefas { list-style: none; padding-left: 0.5em; }
-.tarefa { font-family: monospace; }
-`;
+${TASKS_STYLESHEET}`;
+
+/** O estilo do livro: o das notas e o da Nota de cada conteúdo só entram quando há alguma. */
+function bookStylesheet(content) {
+  const contentNotes = content.sessoes.some((session) => session.nota);
+  return [
+    STYLESHEET,
+    NOTEBOOK_STYLESHEET,
+    contentNotes ? CONTENT_NOTE_STYLESHEET : '',
+    content.notas || contentNotes ? NOTES_STYLESHEET : '',
+  ].join('');
+}
 
 const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
@@ -218,7 +230,7 @@ function lessonBody(session, ref) {
 ${infoTable(info, ref)}<p class="idioma-licao">${session.languageLine}</p>
 ${lessonExtras(session)}${reviewCaption(pkg)}<div class="material">
 ${materialBody(pkg, { marcarItens: ref.marcarItens })}</div>
-${favoritesSection(pkg)}${sourceSection(pkg)}${hasTranslation(pkg) ? translationBody(pkg) : ''}
+${favoritesSection(pkg)}${sourceSection(pkg)}${hasTranslation(pkg) ? translationBody(pkg) : ''}${contentNoteHtml(session.nota, contentNoteLink(ref))}
 </section>`;
 }
 
@@ -242,6 +254,15 @@ function noteLink(span, inner) {
 /** Link quebrado fica como texto (o rótulo só existe no link resolvido). */
 const notesLinkHtml = (span, inner) => (span.link.rotulo ? noteLink(span, inner) : inner);
 
+/**
+ * Link da Nota de um conteúdo: com a seção "Notas" desligada, a nota geral não está no livro, e o
+ * link para ela fica só como texto, com o rótulo.
+ */
+const contentNoteLink = (ref) => (span, inner) =>
+  span.link.rotulo && span.link.destino === 'nota' && !ref.comNotas
+    ? html`${inner} (${span.link.rotulo})`
+    : notesLinkHtml(span, inner);
+
 /** Capítulo "Notas": cada nota com a etiqueta, o título, as datas e o corpo (Markdown). */
 function notesBody(notes, ref) {
   return html`<section epub:type="chapter" class="notas">
@@ -251,11 +272,7 @@ ${notes.itens.map(
 <p class="etiqueta-caderno">${uppercase(note.label, ref)}</p>
 <h2>${note.titulo}</h2>
 <p class="nota-meta">${note.meta}</p>
-${markdownHtml(note.blocos, {
-  tituloBase: 3,
-  link: notesLinkHtml,
-  checkbox: (marked) => html`<span class="tarefa">${marked ? '[x]' : '[ ]'}</span> `,
-})}
+${noteBlocksHtml(note.blocos, notesLinkHtml)}
 </section>
 `
 )}</section>`;
@@ -352,7 +369,11 @@ export function buildNotebookEpubFiles(
     evento: event,
     copia: copy,
   });
-  const ref = { idiomaInterface: content.idiomaInterface, marcarItens: marks };
+  const ref = {
+    idiomaInterface: content.idiomaInterface,
+    marcarItens: marks,
+    comNotas: Boolean(content.notas),
+  };
   const notices = [];
 
   let image = null;
@@ -410,7 +431,7 @@ export function buildNotebookEpubFiles(
     'META-INF/container.xml': CONTAINER,
     'OEBPS/content.opf': String(opfDocument(content, chapters, image, ref, today, copy)),
     'OEBPS/nav.xhtml': String(navDocument(content, ref)),
-    'OEBPS/estilo.css': STYLESHEET + NOTEBOOK_STYLESHEET + (content.notas ? NOTES_STYLESHEET : ''),
+    'OEBPS/estilo.css': bookStylesheet(content),
   };
   for (const chapter of chapters) {
     texts[`OEBPS/${chapter.arquivo}`] = String(xhtmlDocument(chapter));

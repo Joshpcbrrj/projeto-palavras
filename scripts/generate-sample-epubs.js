@@ -57,7 +57,7 @@ function materials(uiLanguage) {
 }
 
 /** Conteúdo avulso (Prompt 3, 1b): um Diário com a data, sem checklist, com a dica de abrir. */
-function standaloneDiary(uiLanguage) {
+function standaloneDiary(uiLanguage, { nome: name = 'conteudo-diario', ...extra } = {}) {
   const pkg = createPackage({
     tipo: TYPES.TEXT,
     titulo: 'Um dia de chuva',
@@ -67,9 +67,10 @@ function standaloneDiary(uiLanguage) {
     tipoConteudo: 'diario',
     campos: { data: '2026-12-18' },
     idiomaInterface: uiLanguage,
+    ...extra,
   });
   return {
-    nome: `conteudo-diario-${uiLanguage}.epub`,
+    nome: `${name}-${uiLanguage}.epub`,
     bytes: generateEpub(pkg, { zipSync: fflate.zipSync, hoje: TODAY }),
   };
 }
@@ -146,6 +147,23 @@ function withNotes() {
   });
 }
 
+/** A Nota de cada conteúdo (Prompt 3, parte 2b): cada elemento do Markdown. */
+const CONTENT_NOTE =
+  '# Levar\n\n**avental** e *toalha* <b>x</b> & [um site](https://example.com).\nOutra linha.\n\n- [ ] barro\n- [x] torno\n\n3. três\n4. quatro';
+
+/** Caderno com a Nota em cada conteúdo, com e sem tradução, e os links para outro e uma nota. */
+function withContentNotes() {
+  const base = withNotes();
+  const [, second] = base.sessoes;
+  return validateNotebook({
+    ...base,
+    sessoes: base.sessoes.map((s) => ({
+      ...s,
+      notaConteudo: `${CONTENT_NOTE}\n\nVer [o hotel](#licao:${second.id}), [o resumo](#nota:n1) e [sumiu](#licao:zz).`,
+    })),
+  });
+}
+
 /**
  * Caderno de Música (E03): letras em inglês e em coreano no mesmo Caderno (Decisão 64), com
  * campos e etiquetas, e um poema, que torna o Caderno misto.
@@ -206,6 +224,13 @@ const examples = [
   ...materials('ru-RU'),
   standaloneDiary('pt-BR'),
   standaloneDiary('ja-JP'),
+  // A Nota do conteúdo avulso, sem tradução e com ela (Prompt 3, parte 2b).
+  standaloneDiary('pt-BR', { nome: 'conteudo-nota', notaConteudo: CONTENT_NOTE }),
+  standaloneDiary('ja-JP', {
+    nome: 'conteudo-nota-traducao',
+    notaConteudo: CONTENT_NOTE,
+    traducao: 'It rained today.\nI stayed in reading.',
+  }),
   await notebookEpub('caderno-leve-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.LIGHT }),
   await notebookEpub('caderno-completo-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.FULL }),
   await notebookEpub('caderno-completo-ja-JP.epub', notebook(), {
@@ -235,6 +260,15 @@ const examples = [
     modo: NOTEBOOK_MODES.LIGHT,
     idiomaInterface: 'ja-JP',
   }),
+  // A Nota de cada conteúdo (Prompt 3, parte 2b), com a seção "Notas" ligada e desligada.
+  await notebookEpub('caderno-nota-conteudo.epub', withContentNotes(), {
+    modo: NOTEBOOK_MODES.FULL,
+  }),
+  await notebookEpub(
+    'caderno-nota-conteudo-sem-notas.epub',
+    { ...withContentNotes(), notasAtivas: false },
+    { modo: NOTEBOOK_MODES.LIGHT, idiomaInterface: 'ja-JP' }
+  ),
   // Tipos de Caderno e de lição (E03): linha "Tipo", tipo das lições, campos e etiquetas.
   await notebookEpub('caderno-musica.epub', music(), { modo: NOTEBOOK_MODES.FULL }),
 ];

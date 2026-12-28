@@ -13,7 +13,7 @@ import {
 } from '../config.js';
 import { generateId, parseDate } from '../core/utils.js';
 import { splitForReading } from '../text/extract.js';
-import { validateContentType, validateContentFields } from './fields.js';
+import { validateContentType, validateContentFields, validateContentNote } from './fields.js';
 import { createReview } from './review.js';
 
 export const PACKAGE_VERSION = 3;
@@ -120,6 +120,8 @@ export function validatePackage(data) {
   if (contentType) pkg.tipoConteudo = contentType;
   const contentFields = validateContentFields(data.campos);
   if (contentFields) pkg.campos = contentFields;
+  const contentNote = validateContentNote(data.notaConteudo);
+  if (contentNote) pkg.notaConteudo = contentNote;
 
   if (pkg.tipo === TYPES.TEXT) {
     pkg.texto = String(data.texto || '');

@@ -359,7 +359,7 @@ describe('diálogo "Comparar as cópias"', () => {
       conteudo: {
         ...a.sessoes[0].conteudo,
         itens: undefined,
-        texto: ['Uma linha.'],
+        texto: 'Uma linha.',
         traducaoAlinhada: ['Uma.'],
       },
     };
@@ -382,7 +382,7 @@ describe('diálogo "Comparar as cópias"', () => {
         ...textA.conteudo,
         traducaoAlinhada: undefined,
         traducao: 'Outra.',
-        texto: ['Outra linha.'],
+        texto: 'Outra linha.',
         marcacoesTexto: [],
       },
     });
@@ -572,5 +572,35 @@ describe('Gerenciar e Incrementar', () => {
     expect(box.querySelector('[data-upload-conflict]').textContent).toContain(
       `na versão ${base.versaoConteudo}`
     );
+  });
+});
+
+describe('a Nota do conteúdo e o texto de um arquivo real (Prompt 3, parte 2b)', () => {
+  const poemBase = createNotebookFromMaterial(
+    {
+      tipo: 'texto',
+      titulo: 'Mar',
+      idioma: 'pt-BR',
+      texto: 'O mar\nvai e vem.',
+      notaConteudo: 'Ler em voz alta.',
+    },
+    { titulo: 'Poemas', hoje: DAY }
+  );
+
+  test('um Texto diferente nas duas cópias abre a comparação, com o começo do texto e a Nota', () => {
+    const b = structuredClone(poemBase);
+    b.sessoes[0].conteudo.texto = 'O mar\nnão para.\nNunca.';
+    delete b.sessoes[0].notaConteudo;
+    openCompareCopies({
+      a: { fileName: 'a.json', versaoConteudo: 1, caderno: poemBase },
+      b: { fileName: 'b.json', versaoConteudo: 1, caderno: b },
+    });
+    const field = (name) =>
+      dialog().querySelector(`[data-conflict-field$="-${name}"]`).textContent.replace(/\s+/g, ' ');
+    expect(field('texto')).toContain('2 linhas · O mar · vai e vem.');
+    expect(field('texto')).toContain('3 linhas · O mar · não para. · Nunca.');
+    expect(field('nota')).toContain('Nota');
+    expect(field('nota')).toContain('Ler em voz alta.');
+    expect(field('nota')).toContain('Sem Nota');
   });
 });
