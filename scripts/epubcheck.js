@@ -1,7 +1,7 @@
 /**
  * Valida com o EPUBCheck os EPUBs de exemplo gerados por scripts/generate-sample-epubs.js
- * (Prompt 18). Baixa o EPUBCheck numa versão fixa, confere o SHA-256 e guarda em
- * node_modules/.cache. Qualquer erro ou aviso do EPUBCheck reprova. Precisa de Java 11+.
+ * (Prompt 18). Baixa o EPUBCheck numa versão fixa, confere o SHA-256 e instala por versão.
+ * Qualquer erro ou aviso do EPUBCheck reprova. Precisa de Java 11+.
  *
  * Uso: node scripts/epubcheck.js [pasta]   (padrão: dist/epubs-exemplo)
  */
@@ -9,14 +9,17 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { unzipSync } from 'fflate';
 
 const VERSION = '5.4.0';
 const SHA256 = '33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c';
 const URL_ZIP = `https://github.com/w3c/epubcheck/releases/download/v${VERSION}/epubcheck-${VERSION}.zip`;
-const CACHE = resolve('node_modules/.cache/epubcheck', VERSION);
-const JAR = join(CACHE, `epubcheck-${VERSION}`, 'epubcheck.jar');
+const INSTALL_DIR = process.env.WSL_DISTRO_NAME
+  ? join(homedir(), '.local/share/epubcheck', VERSION)
+  : resolve('node_modules/.cache/epubcheck', VERSION);
+const JAR = join(INSTALL_DIR, `epubcheck-${VERSION}`, 'epubcheck.jar');
 const FOLDER = resolve(process.argv[2] || 'dist/epubs-exemplo');
 
 async function install() {
@@ -29,7 +32,7 @@ async function install() {
   if (checksum !== SHA256) throw new Error(`SHA-256 do EPUBCheck não confere: ${checksum}`);
   for (const [path, data] of Object.entries(unzipSync(zip))) {
     if (path.endsWith('/')) continue;
-    const target = join(CACHE, path);
+    const target = join(INSTALL_DIR, path);
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, data);
   }
@@ -41,7 +44,7 @@ if (!epubs.length) throw new Error(`Nenhum EPUB em ${FOLDER}: rode antes "npm ru
 
 const rejected = [];
 for (const name of epubs) {
-  const report = join(CACHE, `${name}.json`);
+  const report = join(FOLDER, `${name}.json`);
   const { status, error } = spawnSync(
     'java',
     ['-jar', JAR, '--quiet', '--json', report, join(FOLDER, name)],
