@@ -336,3 +336,93 @@ test('Nota do conteúdo: a barra, a prévia, o arquivo avulso, o Caderno e a vol
   expect(notebook.sessoes[0].notaConteudo).toBe(markdown);
   expect(notebook.sessoes[0].conteudo).not.toHaveProperty('notaConteudo');
 });
+
+/**
+ * O aviso de erro sem texto (Prompt 3a): não ocupa espaço nem mostra fundo, mas continua na
+ * árvore de acessibilidade como `alert` (`getByRole` ignora o que está com `display: none`),
+ * para o leitor de tela anunciar a mensagem quando ela chegar.
+ */
+async function expectEmptyNotice(area, selector) {
+  const notice = area.locator(selector);
+  await expect(notice).toHaveText('');
+  await expect(area.getByRole('alert').and(notice)).toHaveCount(1);
+  const space = await notice.evaluate((element) => {
+    const height = () => element.parentElement.getBoundingClientRect().height;
+    const withNotice = height();
+    element.style.display = 'none';
+    const without = height();
+    element.style.display = '';
+    return { notice: element.getBoundingClientRect().height, extra: withNotice - without };
+  });
+  expect(space, `espaço do aviso vazio em ${selector}`).toEqual({ notice: 0, extra: 0 });
+}
+
+/** O aviso com a mensagem: visível e exposto como `alert`. */
+async function expectNotice(area, selector, message) {
+  const notice = area.getByRole('alert').and(area.locator(selector));
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveText(message);
+}
+
+test('avisos de erro: sem texto não aparecem; com erro, sim; corrigido, somem de novo', async ({
+  page,
+}) => {
+  await open(page, 'conteudo/diario');
+  const editor = page.locator('.content-editor__form');
+  const add = page.getByRole('button', { name: 'Adicionar ao caderno' });
+  const dialog = page.getByRole('dialog');
+
+  // Editor geral: o conteúdo vazio é recusado.
+  await expectEmptyNotice(editor, '[data-content-status]');
+  await add.click();
+  await expectNotice(editor, '[data-content-status]', /\S/);
+  await checkAccessibility(page, 'Editor geral (aviso de erro)');
+  await page.getByLabel('Texto', { exact: true }).fill('Primeiro dia.');
+  await add.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expectEmptyNotice(editor, '[data-content-status]');
+
+  await add.click();
+  await dialog.locator('#notebookTitle').fill('Meu diário');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
+  await expect(card).toContainText('1 conteúdo');
+  await saveNotebook(page, card);
+
+  // Etiquetas: a repetida é recusada; outra entra e o aviso some.
+  await card.locator('[data-notebook-lessons] summary').click();
+  await card.getByRole('button', { name: 'Editar · Conteúdo 1' }).click();
+  const tags = page.locator('[data-content-tags]');
+  const newTag = tags.getByLabel('Nova etiqueta');
+  await expectEmptyNotice(tags, '[data-tags-status]');
+  await newTag.fill('curso');
+  await newTag.press('Enter');
+  await expect(tags.locator('.lesson-tags__tag')).toHaveCount(1);
+  await newTag.fill('curso');
+  await newTag.press('Enter');
+  await expectNotice(tags, '[data-tags-status]', 'Este conteúdo já tem essa etiqueta.');
+  await checkAccessibility(page, 'Editor geral (etiqueta recusada)');
+  await newTag.fill('barro');
+  await newTag.press('Enter');
+  await expect(tags.locator('.lesson-tags__tag')).toHaveCount(2);
+  await expectEmptyNotice(tags, '[data-tags-status]');
+  await page.getByRole('button', { name: 'Salvar no Caderno' }).click();
+  await expect(card.locator('[data-edited-badge]')).toBeVisible();
+  await saveNotebook(page, card);
+
+  // "Adicionar ao caderno": o intervalo de revisão inválido é recusado; outra escolha limpa.
+  await page.goto('./#/conteudo/diario');
+  await page.getByLabel('Texto', { exact: true }).fill('Segundo dia.');
+  await add.click();
+  await expectEmptyNotice(dialog, '[data-add-status]');
+  await dialog.locator('input[name="contentNotebook"][value="novo"]').check();
+  await dialog.locator('#notebookReviewMode').selectOption('intervalo');
+  await dialog.locator('#notebookReviewDays').fill('0');
+  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await expectNotice(dialog, '[data-add-status]', /\S/);
+  await checkAccessibility(page, 'Adicionar ao caderno (aviso de erro)');
+  await dialog.getByRole('radio', { name: 'Meu diário' }).check();
+  await expectEmptyNotice(dialog, '[data-add-status]');
+});

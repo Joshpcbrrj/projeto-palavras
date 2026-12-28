@@ -25,10 +25,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // Estabilização 09 (3.47.0) acrescenta o painel do conflito e o diálogo de comparação das
 // cópias do mesmo Caderno (conflicts.css). A Estabilização 11 (3.49.0) acrescenta a linha de
 // estado do salvamento (components/save-status.css): 8 regras. A parte 2b do Prompt 3 (3.50.0)
-// acrescenta o campo e a prévia da Nota de cada conteúdo (content.css): 6 regras.
+// acrescenta o campo e a prévia da Nota de cada conteúdo (content.css): 6 regras. O Prompt 3a
+// (3.50.1) tira do fluxo o aviso de erro sem texto (notebook.css): 1 regra.
 const REFERENCE = Object.freeze({
-  sha256: '67e5eecba09d3f463d6d84a53a063a7c4a3f4269b23d162545febc522a4e509a',
-  rules: 685,
+  sha256: 'cf5d09ea3cba312e5ae519afd2c0d2b5c823e513d2e41171cdfa152aa0ebf5f8',
+  rules: 686,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

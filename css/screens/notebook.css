@@ -27,6 +27,14 @@
   color: var(--aviso-texto);
 }
 
+/* Aviso ainda sem mensagem (Prompt 3a): fora do fluxo, sem espaço nem fundo. Com `display: none`,
+   o `role="alert"` sairia da árvore de acessibilidade até o erro chegar. */
+.notebook-notice:empty {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+}
+
 .notebook-notice p {
   margin: 0;
 }
