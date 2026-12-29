@@ -12,13 +12,18 @@ A pessoa abre os Cadernos, vê numa lista só o que venceu e revisa um conteúdo
 
 O Prompt 4 (feito) entregou `reviewCalendar` (`js/study/review-calendar.js`), a função pura com os conteúdos de cada dia. `lessonQueue` dá a fila de um Caderno, e a revisão abre por `lessonStudyParams` (`js/study/lesson-review-flow.js`). Falta juntar os Cadernos e seguir de um conteúdo para o próximo.
 
+- `lessonQueue` repete a regra de vencimento com um filtro próprio; o card e `startOpenReview` (`js/ui/openNotebooks.js`) dependem dela.
+- `finishLessonReview` (`js/ui/lessonReview.js`) sempre volta a "Cadernos abertos", também quando a revisão começou no calendário.
+- `limitDay` já corta um dia com os mais atrasados primeiro, entre todos os Cadernos.
+- Cada Caderno aberto lembra os conteúdos revisados na visita (`reviewed`, em `applyOpenReview`), mas sem a data nem o fuso.
+
 ## Pré-condições e dependências
 
-Depende dos Prompts 4 e 4a. Demo da fila aprovada pelo dono antes do código.
+Depende dos Prompts 4 e 4a e da correção do filtro do calendário, que não deve listar o Caderno de recordação (PR `fix/` próprio, ciclo do Prompt 4). Demo da fila aprovada pelo dono antes do código.
 
 ## Decisões
 
-Valem 9, 20, 37, 44, 50, 53, 100(k, o, p) e 102. Abertas, para o quadro, com exemplos de entrada, estado antes e resultado:
+Valem 9, 20, 37, 44, 50, 53, 100(k, o, p), 102 e 106. Abertas, para o quadro, com exemplos de entrada, estado antes e resultado:
 
 - a ordem entre os vencidos (recomendação: mais atrasados primeiro e, no empate, a ordem do Caderno);
 - o limite inicial e os valores oferecidos;
@@ -33,11 +38,12 @@ Valem 9, 20, 37, 44, 50, 53, 100(k, o, p) e 102. Abertas, para o quadro, com exe
 
 ## Requisitos
 
-- **Decidido (100k):** usa o módulo do calendário, sem outra regra de vencimento. Entram os atrasados e os de hoje de todos os Cadernos abertos.
+- **Decidido (100k):** usa o módulo do calendário, sem outra regra de vencimento. Entram os atrasados e os de hoje de todos os Cadernos abertos. `lessonQueue` passa a partir de `reviewCalendar`, sem mudar a ordem nem o resultado no card.
 - **Decidido (53, 100p):** Caderno de recordação e conteúdo fora da revisão não entram. A prática livre deles continua permitida e não muda datas.
+- **Decidido (106e, f):** Cadernos em conflito ou à espera do JSON ficam fora, com o mesmo aviso e link do calendário.
 - **Decidido:** cada linha mostra o Caderno, o conteúdo e o atraso. O que passa do limite fica visível como "para depois", sem mudar data nenhuma.
-- **Decidido:** estudar pela fila abre a revisão normal no próprio Caderno, com "Lembrei" e "Preciso rever". Ao concluir, a pessoa vê o próximo e escolhe seguir ou parar.
-- **Decidido (100p):** um conteúdo revisado hoje não volta à fila hoje.
+- **Decidido:** estudar pela fila abre a revisão normal no próprio Caderno, com "Lembrei" e "Preciso rever". Ao concluir, a pessoa vê o próximo e escolhe seguir ou parar. A revisão começada na fila volta à fila; as outras voltam para onde voltam hoje.
+- **Decidido (100p):** um conteúdo revisado hoje não volta à fila hoje, nem com a troca do fuso do aparelho na mesma visita. O calendário e o card seguem a mesma regra, sem campo novo. Entre visitas, o arquivo não guarda a data da revisão de cada conteúdo, e o caso fica para o Prompt 52.
 - **Decidido (100k, p):** a sessão de erros mistura itens marcados "Revisar", vencidos e já sabidos, com o limite fixado antes de começar e um fim claro. Ela usa a mesma regra de elegibilidade e não muda a etapa nem a data do conteúdo.
 - **Parar e perguntar:** campo novo em arquivo; mudança na regra de conclusão da revisão.
 
@@ -55,9 +61,10 @@ Nada guardado no navegador. Lista com cabeçalho e quantidade anunciada; foco no
 
 ## Testes e aceite
 
-- **Módulo:** um e vários Cadernos, atrasados e de hoje, empate na ordem, limite menor, igual e maior que a fila, "para depois" sem mudar datas, recordação fora, revisado hoje fora, virada do dia.
+- **Módulo:** um e vários Cadernos, atrasados e de hoje, empate na ordem, limite menor, igual e maior que a fila, "para depois" sem mudar datas, recordação fora, revisado hoje fora, virada do dia, Caderno em conflito e à espera do JSON fora. Revisado às 22h em São Paulo e visto uma hora depois no fuso de Tóquio, na mesma visita: fora da fila de hoje, do calendário de hoje e do card. Sem troca de fuso, com a aba aberta até a data marcada: dentro.
+- **`lessonQueue`:** o mesmo resultado de antes nos testes que já existem.
 - **Sessão de erros:** com e sem itens "Revisar", limite, fim, datas e etapas iguais antes e depois.
-- **Fluxo:** concluir e seguir, parar, abandonar, Caderno fechado no meio.
+- **Fluxo:** concluir e seguir, parar, abandonar, Caderno fechado no meio; volta à fila só quando a revisão começou nela.
 - **Ponta a ponta com axe:** três Cadernos abertos, limite de dois conteúdos, revisar os dois, ver o terceiro em "para depois" e baixar.
 - **Aceite:** a contagem de hoje da fila é igual à do calendário em todos os casos de teste.
 
@@ -67,7 +74,7 @@ Página nova em `docs/funcionalidades/`, FUNCIONALIDADES, ARQUITETURA, CHANGELOG
 
 ## Rastreabilidade
 
-ID novo das Decisões 100(k) e [102](../../DECISOES.md). Critério da revisão de qualidade (Decisão 94): uma única regra de vencimento para o calendário e a fila.
+ID novo das Decisões 100(k) e [102](../../DECISOES.md). Critério da revisão de qualidade (Decisão 94): uma única regra de vencimento para o calendário e a fila. Ajustado no ciclo 05 do Prompt 4 (28/12/2026).
 
 ## Encerramento
 

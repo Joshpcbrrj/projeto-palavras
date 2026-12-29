@@ -22,7 +22,8 @@ Valem 13, 23, 29, 33, 53, 75, 97 e 100(c, l, o, p). Abertas, para o quadro:
 
 - o nome e o formato do campo, em inglês (proposta: `reviewLog`);
 - o limite por conteúdo (proposta: 100 registros, saindo os mais antigos), com o tamanho medido no maior Caderno;
-- se o registro guarda os resultados separados de significado e escrita (18a).
+- se o registro guarda os resultados separados de significado e escrita (18a);
+- como evitar, entre visitas, que um conteúdo revisado hoje volte no mesmo dia pela troca do fuso do aparelho (100p): só a data do registro não basta para distinguir esse caso. O 4b cobre a mesma visita.
 
 ## Escopo e exclusões
 
