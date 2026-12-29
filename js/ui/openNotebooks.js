@@ -25,6 +25,7 @@ import {
   registerCreatedNotebook,
   registerOpenNotebook,
 } from '../study/open-notebooks.js';
+import { dueNotebook } from '../study/review-calendar.js';
 import { NOTEBOOK_ACTIONS } from '../study/home-actions.js';
 import { addContentToOpen } from '../study/content-editor.js';
 import { goToLesson } from './notebookActions.js';
@@ -95,24 +96,29 @@ const STUDY_ROUTES = {
  * Abre uma lição do Caderno aberto na tela de estudo do modo dela, para revisar (Prompt 22).
  * @param {number} index Caderno na lista
  * @param {string} lessonId
+ * @param {{returnTo?: string}} [options] a rota da volta ao concluir (`lessonStudyParams`)
  */
-export function startLessonReview(index, lessonId) {
-  const { tipo: type, params } = lessonStudyParams(state.notebooks[index].caderno, lessonId);
+export function startLessonReview(index, lessonId, options) {
+  const { caderno: notebook } = state.notebooks[index];
+  const { tipo: type, params } = lessonStudyParams(notebook, lessonId, options);
   navigate(STUDY_ROUTES[type], params);
 }
 
 /**
- * "Revisar" do calendário (Prompt 4): abre a revisão pelos ids, conferindo o estado de agora. O
+ * "Revisar" do calendário (Prompt 4) e da fila do dia (4b): abre a revisão pelos ids, conferindo o estado de agora. O
  * Caderno pode ter sido fechado, ou o conteúdo, apagado, tirado da revisão ou já revisado.
  * @param {string} notebookId
  * @param {string} lessonId
+ * @param {{returnTo?: string}} [options] a fila do dia pede a volta para ela
  * @returns {boolean} a revisão abriu
  */
-export function startOpenReview(notebookId, lessonId) {
+export function startOpenReview(notebookId, lessonId, options) {
   const index = state.notebooks.findIndex((c) => c.id === notebookId && !c.conflict);
   if (index < 0) return false;
-  const due = lessonQueue(state.notebooks[index].caderno).some((lesson) => lesson.id === lessonId);
-  if (due) startLessonReview(index, lessonId);
+  const today = new Date();
+  const notebook = dueNotebook(state.notebooks[index], { hoje: today });
+  const due = lessonQueue(notebook, { hoje: today }).some((lesson) => lesson.id === lessonId);
+  if (due) startLessonReview(index, lessonId, options);
   return due;
 }
 
@@ -267,7 +273,9 @@ export function notebookClick(button, onChange) {
   }
   if (button.dataset.reviewQueue !== undefined) {
     const index = Number(button.dataset.reviewQueue);
-    const [first] = lessonQueue(state.notebooks[index].caderno);
+    const today = new Date();
+    const notebook = dueNotebook(state.notebooks[index], { hoje: today });
+    const [first] = lessonQueue(notebook, { hoje: today });
     startLessonReview(index, first.id);
     return true;
   }

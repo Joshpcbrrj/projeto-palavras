@@ -7,10 +7,10 @@
  */
 
 import { REVIEW_MODES, REVIEW_STEPS, TYPES } from '../config.js';
-import { isoDate } from '../core/utils.js';
 import { recordLessonReview } from './lesson-review.js';
 import { NotebookError } from './notebook.js';
-import { inReview, reviewLessons, reviewMode } from './review-mode.js';
+import { calendarDay, dayItems, reviewCalendar, reviewStamp } from './review-calendar.js';
+import { inReview, reviewMode } from './review-mode.js';
 import { studyParams } from './open-materials.js';
 import { itemsProgress } from './study-result.js';
 
@@ -49,19 +49,14 @@ export const bannerText = (number) => LESSON_REVIEW_TEXTS.faixa.replace('{n}', S
 
 /**
  * Fila "Revisar atrasadas e de hoje": as lições na revisão com a data até hoje, na ordem do
- * Caderno (a mesma classificação de `reviewSummary`).
+ * Caderno: o dia de hoje de `reviewCalendar`, sem outra regra de vencimento.
  * @returns {{id: string, number: number}[]}
  */
 export function lessonQueue(notebook, { hoje: today = new Date() } = {}) {
-  const day = isoDate(today);
-  const queued = new Set(
-    reviewLessons(notebook)
-      .filter((lesson) => lesson.dataRevisao <= day)
-      .map((lesson) => lesson.id)
-  );
-  return notebook.sessoes
-    .map((lesson, i) => ({ id: lesson.id, number: i + 1 }))
-    .filter((lesson) => queued.has(lesson.id));
+  const calendar = reviewCalendar([{ caderno: notebook }], { hoje: today });
+  return dayItems(calendarDay(calendar, calendar.hoje))
+    .map(({ id, number }) => ({ id, number }))
+    .sort((a, b) => a.number - b.number);
 }
 
 /**
@@ -77,10 +72,14 @@ export function itemInterval(notebook, lesson) {
  * Tela e parâmetros para revisar uma lição: Palavras e Frases na tela Estudo, Texto na tela
  * Texto, com o conteúdo e a variante da lição (a voz segue `conteudo.idioma`, Decisão 22).
  * `lessonReview` identifica a revisão para a faixa do topo e o registro.
+ * @param {object} notebook
+ * @param {string} lessonId
+ * @param {{returnTo?: string}} [options] a rota da volta ao concluir (a fila do dia, Prompt 4b);
+ *   sem ela, "Cadernos abertos"
  * @returns {{tipo: string, params: object}}
  * @throws {NotebookError} lição ausente ou fora da revisão
  */
-export function lessonStudyParams(notebook, lessonId) {
+export function lessonStudyParams(notebook, lessonId, { returnTo } = {}) {
   const index = notebook.sessoes.findIndex((lesson) => lesson.id === lessonId);
   if (index < 0) throw new NotebookError('Este conteúdo não está no Caderno.', 'semLicao');
   const lesson = notebook.sessoes[index];
@@ -95,6 +94,7 @@ export function lessonStudyParams(notebook, lessonId) {
     number: index + 1,
     itemDays: itemInterval(notebook, lesson),
     content: structuredClone(lesson.conteudo),
+    ...(returnTo ? { returnTo, lessonTitle: lesson.titulo } : {}),
   };
   if (lesson.modo === TYPES.TEXT) {
     return { tipo: TYPES.TEXT, params: { material: content, lessonReview } };
@@ -134,24 +134,32 @@ export function studiedTextContent(content, marks) {
  *   que já somou na própria operação), base da versão nova do download (`newNotebookVersion`);
  * - `reviewedBefore`: o Caderno antes da primeira revisão, para o resumo;
  * - `reviewed`: id da lição → "Lembrei" (true) ou "Preciso rever" (false);
+ * - `reviewedAt`: id da lição → quando e em que fuso ela foi revisada, só na visita, para
+ *   `dueNotebook` (Decisão 100p);
  * - `pendingDownload`: a versão revisada ainda não foi baixada.
  * @param {object} openEntry Caderno aberto (entrada do card "Cadernos abertos")
  * @param {string} lessonId
  * @param {{remembered: boolean, content: object, hoje?: Date}} review
  * @throws {NotebookError} como `recordLessonReview`
  */
-export function applyOpenReview(openEntry, lessonId, { remembered, content, hoje: today } = {}) {
+export function applyOpenReview(
+  openEntry,
+  lessonId,
+  { remembered, content, hoje: today = new Date() } = {}
+) {
   const notebook = recordLessonReview(openEntry.caderno, lessonId, {
     remembered,
     content,
-    ...(today ? { hoje: today } : {}),
+    hoje: today,
   });
+  const { dataRevisao } = notebook.sessoes.find((lesson) => lesson.id === lessonId);
   return {
     ...openEntry,
     caderno: notebook,
     origin: openEntry.origin ?? openEntry.caderno,
     reviewedBefore: openEntry.reviewedBefore ?? openEntry.caderno,
     reviewed: new Map(openEntry.reviewed).set(lessonId, remembered),
+    reviewedAt: new Map(openEntry.reviewedAt).set(lessonId, reviewStamp(today, dataRevisao)),
     pendingDownload: true,
   };
 }

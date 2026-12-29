@@ -79,7 +79,7 @@ export async function askReviewResult(contentBefore, contentAfter) {
 
 /**
  * "Concluir revisão": pergunta o resultado e, com a resposta, registra a revisão no Caderno
- * aberto e volta para a tela Revisar.
+ * aberto e volta para a tela Revisar ou, se a revisão começou na fila do dia, para ela.
  * @param {object} review `lessonReview` dos parâmetros da tela
  * @param {object} content conteúdo da lição depois do estudo
  * @param {{hoje?: Date}} [options]
@@ -99,6 +99,11 @@ export async function finishLessonReview(review, content, { hoje: today } = {}) 
     // O aviso é traduzido na tela, como os outros erros do Caderno.
     toast.erro(error.message);
     return false;
+  }
+  if (review.returnTo) {
+    // A fila do dia mostra e anuncia o registro na própria tela.
+    navigate(review.returnTo, { concluded: review.lessonTitle });
+    return true;
   }
   toast.sucesso(t.registrada);
   navigate(ROUTES.REVISAR);

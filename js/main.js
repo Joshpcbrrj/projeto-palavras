@@ -15,6 +15,7 @@ import { ManageEpubScreen } from './screens/ManageEpubScreen.js';
 import { LanguagesScreen } from './screens/LanguagesScreen.js';
 import { SupportScreen } from './screens/SupportScreen.js';
 import { CalendarScreen } from './screens/CalendarScreen.js';
+import { DailyQueueScreen } from './screens/DailyQueueScreen.js';
 import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
 import { contentRoutes } from './study/content-editor.js';
 import { initTheme } from './ui/theme.js';
@@ -48,6 +49,7 @@ function start() {
       [ROUTES.LANGUAGES]: () => new LanguagesScreen(),
       [ROUTES.SUPPORT]: () => new SupportScreen(),
       [ROUTES.CALENDAR]: (p) => new CalendarScreen(p),
+      [ROUTES.QUEUE]: (p) => new DailyQueueScreen(p),
       // Uma rota por tipo do editor geral (D15), gerada do catálogo, e as de Idiomas (1b).
       ...Object.fromEntries(
         contentRoutes().map((route) => [
@@ -95,6 +97,7 @@ function routeTitle(route, params = {}) {
     [ROUTES.LANGUAGES]: 'Idiomas',
     [ROUTES.SUPPORT]: 'Apoie o projeto',
     [ROUTES.CALENDAR]: 'Calendário de revisões',
+    [ROUTES.QUEUE]: 'Fila do dia',
   }[route];
 }
 

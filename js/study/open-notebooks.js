@@ -195,6 +195,8 @@ export function registerOpenNotebook(state, input, { hoje: today = new Date() } 
         caderno: notebook,
         arquivos: files,
         copies: withCopy(previous?.copies, input),
+        // Abrir o arquivo baixado não apaga o que foi revisado na visita (Decisão 100p).
+        ...(previous?.reviewedAt ? { reviewedAt: previous.reviewedAt } : {}),
       },
     ],
     lightOnes: remaining,

@@ -1700,4 +1700,27 @@ export default {
   'Ver os Cadernos abertos': '開いているノートを見る',
   'Este conteúdo não está mais na revisão de hoje.':
     'このコンテンツは今日の復習に含まれなくなりました。',
+  'Fila do dia': '今日の復習リスト',
+  'Revisar a fila do dia': '今日の復習リストを始める',
+  'Cadernos: {n}': 'ノート：{n} 冊',
+  'Quantos conteúdos revisar agora': '今復習するコンテンツの数',
+  Todos: 'すべて',
+  Agora: '今すぐ',
+  'Em seguida': 'この次',
+  'Para depois': 'あとで',
+  'Passam do limite de agora. A data deles não muda.':
+    '現在の上限を超えた分です。日付は変わりません。',
+  'A fila é calculada dos arquivos abertos. O que você não baixar não aparece como revisado na próxima vez.':
+    'リストは開いているファイルから計算されます。ダウンロードしなかった復習は、次回は復習済みとして表示されません。',
+  'Revisão registrada: {titulo}': '復習を記録しました：{titulo}',
+  'Concluídos: {n} de {total}': '完了：{total} 件中 {n} 件',
+  'Próximo: {titulo}': '次：{titulo}',
+  'Revisar o próximo': '次を復習',
+  'Parar por aqui': 'ここでやめる',
+  'Você concluiu os {n} conteúdos que escolheu.': '選んだ {n} 件のコンテンツを完了しました。',
+  'Você concluiu a fila de hoje.': '今日の復習リストを完了しました。',
+  'Baixe os Cadernos revisados para guardar as revisões: {titulos}':
+    '復習を保存するには、復習したノートをダウンロードしてください：{titulos}',
+  'Ir para os Cadernos abertos': '開いているノートへ',
+  'Revisar mais {n}': 'さらに {n} 件を復習',
 };

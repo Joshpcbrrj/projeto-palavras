@@ -20,6 +20,49 @@ export const UPCOMING_DAYS = 7;
 /** Conteúdos mostrados por dia antes de "Mostrar mais". */
 export const DAY_LIMIT = 5;
 
+/** O dia num fuso, pela diferença dele para o UTC em minutos (`getTimezoneOffset`). */
+const dayAtOffset = (instant, offset) =>
+  new Date(instant - offset * 60_000).toISOString().slice(0, 10);
+
+/**
+ * Anotação de uma revisão feita na visita: o instante, o fuso do aparelho e a data nova.
+ * @param {Date} when
+ * @param {string} dataRevisao a data que a revisão deu ao conteúdo
+ */
+export const reviewStamp = (when, dataRevisao) => ({
+  at: when.getTime(),
+  offset: when.getTimezoneOffset(),
+  dataRevisao,
+});
+
+/**
+ * O Caderno com as datas que valem agora (Decisão 100p). Um conteúdo revisado hoje não volta
+ * hoje: se o fuso do aparelho mudou na visita e a data nova "chegou" antes de o dia da revisão
+ * acabar no fuso em que ela foi feita, o conteúdo conta em amanhã. O calendário, a fila e o card
+ * leem daqui, e o Caderno guardado não muda.
+ * @param {{caderno: object, reviewedAt?: Map<string, object>}} entry
+ * @param {{hoje: Date}} options
+ */
+export function dueNotebook({ caderno: notebook, reviewedAt }, { hoje: today }) {
+  if (!reviewedAt) return notebook;
+  const held = (lesson) => {
+    const stamp = reviewedAt.get(lesson.id);
+    return (
+      stamp?.dataRevisao === lesson.dataRevisao &&
+      lesson.dataRevisao <= isoDate(today) &&
+      dayAtOffset(today.getTime(), stamp.offset) === dayAtOffset(stamp.at, stamp.offset)
+    );
+  };
+  if (!notebook.sessoes.some(held)) return notebook;
+  const tomorrow = isoDate(addDays(today, 1));
+  return {
+    ...notebook,
+    sessoes: notebook.sessoes.map((lesson) =>
+      held(lesson) ? { ...lesson, dataRevisao: tomorrow } : lesson
+    ),
+  };
+}
+
 /** Cadernos com duas cópias em conflito esperam a escolha da pessoa e ficam fora. */
 const usable = (entries) => entries.filter((entry) => !entry.conflict);
 
@@ -70,7 +113,7 @@ export function reviewCalendar(
 ) {
   const days = new Map();
   for (const entry of usable(entries)) {
-    const { caderno: notebook } = entry;
+    const notebook = dueNotebook(entry, { hoje: today });
     if (notebookId && notebook.id !== notebookId) continue;
     for (const [data, lessons] of lessonsByDay(notebook, today, eligible)) {
       if (!days.has(data)) days.set(data, []);

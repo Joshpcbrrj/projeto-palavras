@@ -1,0 +1,56 @@
+/* Fila do dia (Prompt 4b): a tela #/fila. As linhas e os blocos reaproveitam os do calendário.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+.queue {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.queue > * {
+  min-width: 0;
+}
+
+.queue__title,
+.queue__summary,
+.queue__help {
+  margin: 0;
+}
+
+.queue__summary,
+.queue__help {
+  color: var(--texto-2);
+}
+
+.queue__help {
+  font-size: 0.9rem;
+}
+
+.calendar-day > .queue__help {
+  margin: 0.25rem 0 0.6rem;
+}
+
+.queue__limit {
+  max-width: 20rem;
+}
+
+.queue-panel {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  border: 2px solid var(--primaria);
+  overflow-wrap: anywhere;
+}
+
+.queue-panel > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.queue-panel__title {
+  font-size: 1.15rem;
+}
+
+.queue-panel__title:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
