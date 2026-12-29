@@ -1,3 +1,4 @@
+import guards from './scripts/eslint-guards.js';
 import js from '@eslint/js';
 import compat from 'eslint-plugin-compat';
 import globals from 'globals';
@@ -15,6 +16,8 @@ export default [
   js.configs.recommended,
   {
     files: ['js/**/*.js'],
+    plugins: { guards },
+    rules: { 'guards/html': 'error', 'guards/privacy': 'error' },
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

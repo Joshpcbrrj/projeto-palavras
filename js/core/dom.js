@@ -42,6 +42,19 @@ export function render(element, content) {
   return element;
 }
 
+/** Um elemento a partir de um template `html`. */
+export function htmlElement(content) {
+  const template = document.createElement('template');
+  render(template, content);
+  return template.content.firstElementChild;
+}
+
+/** Preserva os nós originais enquanto o botão mostra o progresso. */
+export function saveChildren(element) {
+  const children = Array.from(element.childNodes);
+  return () => element.replaceChildren(...children);
+}
+
 export function $(selector, root = document) {
   return root.querySelector(selector);
 }

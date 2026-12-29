@@ -3,7 +3,7 @@
  * (PDF + MP3 e EPUB + MP3) e o progresso da sessão em JSON.
  */
 
-import { downloadFile, html, render } from '../core/dom.js';
+import { downloadFile, html, render, saveChildren } from '../core/dom.js';
 import { exportMaterialPdf, kitBaseName } from '../services/export.js';
 import { exportMaterialEpub } from '../services/export-epub.js';
 import { settings } from '../services/settings.js';
@@ -89,7 +89,7 @@ function notify(result, format = 'PDF') {
  * @returns {Promise<object|null>} resultado de exportMaterialPdf, ou null se falhar
  */
 export async function exportPdfFromButton(button, data, options = {}) {
-  const label = button.innerHTML;
+  const restoreLabel = saveChildren(button);
   button.disabled = true;
   const show = (step) =>
     render(button, html`<span class="loading" aria-hidden="true"></span> ${step}`);
@@ -104,7 +104,7 @@ export async function exportPdfFromButton(button, data, options = {}) {
     return null;
   } finally {
     button.disabled = false;
-    button.innerHTML = label;
+    restoreLabel();
   }
 }
 
@@ -116,7 +116,7 @@ export async function exportPdfFromButton(button, data, options = {}) {
  * @returns {Promise<object|null>} resultado de exportMaterialEpub, ou null se falhar
  */
 export async function exportEpubFromButton(button, data, options = {}) {
-  const label = button.innerHTML;
+  const restoreLabel = saveChildren(button);
   button.disabled = true;
   const show = (step) =>
     render(button, html`<span class="loading" aria-hidden="true"></span> ${step}`);
@@ -131,7 +131,7 @@ export async function exportEpubFromButton(button, data, options = {}) {
     return null;
   } finally {
     button.disabled = false;
-    button.innerHTML = label;
+    restoreLabel();
   }
 }
 

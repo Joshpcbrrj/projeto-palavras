@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.50.3] - 2026-12-28
+
+### Alterado
+
+- A criação de elementos a partir de HTML passa pelo módulo de DOM. Os botões de PDF e EPUB recuperam os nós originais depois da exportação.
+- Novas verificações automáticas protegem a montagem de HTML e a privacidade dos dados durante o estudo e a troca de arquivos.
+
 ## [3.50.2] - 2026-12-28
 
 ### Corrigido

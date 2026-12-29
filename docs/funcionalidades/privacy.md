@@ -38,3 +38,11 @@ Os arquivos são da pessoa. Sem conta, sem anúncios, sem rastreio e sem guardar
 ## Evolução
 
 Relatar vulnerabilidades: [SECURITY.md](../../SECURITY.md).
+
+## Verificação automática
+
+As [regras do ESLint](../../CONTRIBUTING.md#html-e-privacidade) protegem a montagem de HTML e restringem o acesso às APIs de armazenamento e envio. O [teste de privacidade](../../e2e/privacy.spec.js) cria um Diário com Nota, adiciona o conteúdo ao Caderno, estuda a mesma palavra em outra aba, baixa o arquivo e o reabre. Ele verifica armazenamentos local e de sessão, cookies, bancos IndexedDB enumeráveis e endereços das entradas de cache. Só admite arquivos do app e bibliotecas previstas no cache.
+
+O teste procura os marcadores fictícios no endereço, nos cabeçalhos e no corpo das requisições observadas. Só aceita a origem do site e bibliotecas previstas. Casos separados comprovam que ele detecta gravações e uma saída fictícia interceptada. O Playwright observa o tráfego do service worker apenas no Chromium. Nos demais navegadores o fluxo roda sem instalar o worker. Se o navegador não enumerar bancos IndexedDB, o relatório registra esse limite.
+
+A síntese de voz é simulada. Ao escolher estudar sem áudio, nenhuma chamada de fala pode ocorrer. Os [testes de voz](../../e2e/voices.spec.js) cobrem separadamente a fala online autorizada, que pode enviar o texto ao fornecedor. O teste não observa a rede interna do sintetizador do sistema.

@@ -203,6 +203,16 @@ O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98
 
 Os testes ficam em `tests/` e usam [Vitest](https://vitest.dev/) com jsdom. A síntese de voz é simulada em `tests/helpers/fakeSpeech.js`. O arquivo `tests/pdf-roundtrip.test.js` gera PDFs reais com jsPDF e os lê com pdf.js.
 
+### HTML e privacidade
+
+Em `js/`, o ESLint aplica as [duas regras locais](scripts/eslint-guards.js). Confira os [casos válidos e inválidos](tests/eslint-guards.test.js) com `npx vitest run tests/eslint-guards.test.js`.
+
+- `guards/html` acusa atribuições a `innerHTML` e `outerHTML`, acesso a `insertAdjacentHTML` e `document.write` e construção de `SafeHtml`. Só `js/core/dom.js` materializa os templates. Use a tag `html` com `render` ou `htmlElement`. Para restaurar nós, use `saveChildren`. O aviso fixo de falha em `index.html` fica fora de `js/` e não recebe dados.
+- `guards/privacy` acusa `localStorage`, `sessionStorage`, `indexedDB`, `document.cookie` e `navigator.sendBeacon`. Só `js/services/storage.js` pode chamar `localStorage.removeItem` para limpar chaves antigas.
+- Para pedir uma exceção, explique no PR o arquivo, a operação, o motivo e o risco. Após aprovação, restrinja a regra à operação necessária, registre o motivo junto dela e teste tanto o caso permitido quanto a violação mais próxima. Uma gravação ou envio indevido exige correção própria antes de continuar.
+
+Rode `npx playwright test e2e/privacy.spec.js` nos três navegadores. O teste complementa a análise estática, que não acompanha todos os apelidos e nomes calculados em execução. Veja os [limites da observação](docs/funcionalidades/privacy.md#verificação-automática).
+
 ### Testes que usam o jsdom direto
 
 Os testes rodam em dois pools (`vitest.config.js`): a maioria no `vmThreads`, mais rápido, e os que importam o pacote `jsdom` direto (`import { JSDOM } from 'jsdom'`, em geral os de arquivos do Caderno com `// @vitest-environment node`) no `threads`. Dentro da VM, o Node 22 não carrega uma dependência ESM do jsdom e o arquivo inteiro falha com:

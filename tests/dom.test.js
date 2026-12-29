@@ -7,6 +7,8 @@ import {
   createEventScope,
   escapeHtml,
   html,
+  htmlElement,
+  saveChildren,
   readFileBytes,
   readFileText,
   render,
@@ -140,4 +142,15 @@ describe('utilitários do DOM', () => {
     script.onload();
     await expect(loading).resolves.toBeUndefined();
   });
+});
+
+test('preserva os nós do rótulo e trata a interpolação como texto', () => {
+  const button = htmlElement(html`<button><span>${'<img>'}</span></button>`);
+  const label = button.firstElementChild;
+  const restore = saveChildren(button);
+  render(button, html`Gerando…`);
+  restore();
+  expect(button.firstElementChild).toBe(label);
+  expect(label.textContent).toBe('<img>');
+  expect(button.querySelector('img')).toBeNull();
 });
