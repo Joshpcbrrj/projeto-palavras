@@ -1747,4 +1747,38 @@ export default {
     'Téléchargez les cahiers révisés pour garder les révisions : {titulos}',
   'Ir para os Cadernos abertos': 'Aller aux cahiers ouverts',
   'Revisar mais {n}': 'En réviser {n} de plus',
+
+  // Sessão de erros (Prompt 4b, parte 2).
+  'Sessão de erros': "Séance d'erreurs",
+  '1 item marcado "Revisar" nos Cadernos abertos.':
+    '1 élément marqué « Réviser » dans les cahiers ouverts.',
+  '{n} itens marcados "Revisar" nos Cadernos abertos.':
+    '{n} éléments marqués « Réviser » dans les cahiers ouverts.',
+  'Mistura itens marcados "Revisar", de conteúdos vencidos e alguns que você já sabe. As datas de revisão não mudam.':
+    "Mélange des éléments marqués « Réviser », d'autres issus de contenus à réviser et quelques-uns que vous connaissez déjà. Les dates de révision ne changent pas.",
+  'Quantos itens praticar': "Combien d'éléments pratiquer",
+  'Começar a sessão': 'Commencer la séance',
+  'Nesta sessão: marcados "Revisar": {review} · de conteúdos vencidos: {due} · que você já sabe: {known}':
+    'Dans cette séance : marqués « Réviser » : {review} · de contenus à réviser : {due} · déjà connus : {known}',
+  'Nenhum item para praticar agora.': "Aucun élément à pratiquer pour l'instant.",
+  'Marque "Revisar" num item durante o estudo ou no Gerenciar, e ele aparece aqui.':
+    "Marquez un élément « Réviser » pendant l'étude ou dans Gérer, et il apparaîtra ici.",
+  'Item {n} de {total}': 'Élément {n} sur {total}',
+  'Marcado "Revisar"': 'Marqué « Réviser »',
+  'De um conteúdo vencido': "D'un contenu à réviser",
+  'Você já sabe': 'Vous le connaissez déjà',
+  'Mostrar resposta': 'Afficher la réponse',
+  'Sem tradução nem significado guardados.': 'Aucune traduction ni signification enregistrée.',
+  'Este item não está mais na revisão. A sessão segue sem ele.':
+    "Cet élément n'est plus en révision. La séance continue sans lui.",
+  'Sessão concluída. Itens praticados: {n}': 'Séance terminée. Éléments pratiqués : {n}',
+  'Sessão encerrada. Itens praticados: {n}': 'Séance interrompue. Éléments pratiqués : {n}',
+  '"Entendi": {understood} · "Revisar": {review}':
+    '« J’ai compris » : {understood} · « Réviser » : {review}',
+  'As datas de revisão não mudaram.': "Les dates de révision n'ont pas changé.",
+  'Baixe os Cadernos para guardar as marcas: {titulos}':
+    'Téléchargez les cahiers pour garder les marques : {titulos}',
+  'Outra sessão': 'Autre séance',
+  'Voltar à fila': 'Retour à la file',
+  'Ficaram em "Revisar"': 'Restent en « Réviser »',
 };

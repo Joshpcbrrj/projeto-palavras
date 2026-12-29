@@ -11,6 +11,7 @@ import { html, render } from '../core/dom.js';
 import { ROUTES, navigate } from '../core/nav.js';
 import { addDays, isoDate, parseDate } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
+import { sessionPool } from '../study/error-session.js';
 import {
   calendarDay,
   calendarNotebooks,
@@ -138,13 +139,17 @@ export class CalendarScreen {
       notebookId: this.notebookId,
     });
     const totals = reviewTotals(calendar);
+    // A fila e a sessão são de todos os Cadernos: com o filtro num deles, as entradas somem.
+    const everything = !this.notebookId || notebooks.length === 1;
+    const practice =
+      everything && sessionPool(openNotebookEntries(), { hoje: new Date() }).review.length > 0;
     const card = (day) =>
       dayCardHtml(day, {
         today: calendar.hoje,
         language,
         expanded: this.expanded.has(day.data),
-        // A fila é de todos os Cadernos: com o filtro num deles, a entrada some.
-        queue: !this.notebookId || notebooks.length === 1,
+        queue: everything,
+        practice,
       });
     return html`<p class="calendar__summary" data-calendar-summary>
         ${summaryText(totals, language)}

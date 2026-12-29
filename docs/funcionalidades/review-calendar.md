@@ -19,7 +19,7 @@ Mostrar o que revisar hoje e nos próximos dias, em todos os Cadernos abertos, p
 
 1. Com um Caderno aberto, a tela inicial mostra a faixa: hoje (com os atrasados), amanhã e os próximos 7 dias. Tocar num dia ou em "Abrir calendário" leva à tela. Com algo para hoje, "Revisar a fila do dia" abre a [Fila do dia](daily-queue.md).
 2. A tela tem duas vistas: "Próximos dias" (a inicial no celular) e "Mês" (a inicial no computador). Com mais de um Caderno em revisão, o filtro deixa um só. O atalho do card já abre com o Caderno dele escolhido.
-3. No dia de hoje, "Revisar" abre a [revisão do conteúdo](notebook-review.md). Ao concluir, a pessoa volta aos "Cadernos abertos". O dia de hoje também tem "Revisar a fila do dia", que some quando o filtro escolhe um entre vários Cadernos, porque a fila é de todos.
+3. No dia de hoje, "Revisar" abre a [revisão do conteúdo](notebook-review.md). Ao concluir, a pessoa volta aos "Cadernos abertos". O dia de hoje também tem "Revisar a fila do dia", que some quando o filtro escolhe um entre vários Cadernos, porque a fila é de todos. Sem nada para hoje, mas com itens marcados "Revisar", aparece no lugar "Sessão de erros", que abre a mesma tela na [sessão](error-session.md).
 
 ## Regras e limites
 

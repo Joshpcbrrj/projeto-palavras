@@ -16,6 +16,7 @@ import { LanguagesScreen } from './screens/LanguagesScreen.js';
 import { SupportScreen } from './screens/SupportScreen.js';
 import { CalendarScreen } from './screens/CalendarScreen.js';
 import { DailyQueueScreen } from './screens/DailyQueueScreen.js';
+import { ErrorSessionScreen } from './screens/ErrorSessionScreen.js';
 import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
 import { contentRoutes } from './study/content-editor.js';
 import { initTheme } from './ui/theme.js';
@@ -50,6 +51,7 @@ function start() {
       [ROUTES.SUPPORT]: () => new SupportScreen(),
       [ROUTES.CALENDAR]: (p) => new CalendarScreen(p),
       [ROUTES.QUEUE]: (p) => new DailyQueueScreen(p),
+      [ROUTES.ERRORS]: (p) => new ErrorSessionScreen(p),
       // Uma rota por tipo do editor geral (D15), gerada do catálogo, e as de Idiomas (1b).
       ...Object.fromEntries(
         contentRoutes().map((route) => [
@@ -98,6 +100,7 @@ function routeTitle(route, params = {}) {
     [ROUTES.SUPPORT]: 'Apoie o projeto',
     [ROUTES.CALENDAR]: 'Calendário de revisões',
     [ROUTES.QUEUE]: 'Fila do dia',
+    [ROUTES.ERRORS]: 'Sessão de erros',
   }[route];
 }
 

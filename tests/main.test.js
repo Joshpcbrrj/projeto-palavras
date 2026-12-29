@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => {
     LanguagesScreen: vi.fn(function () {}),
     CalendarScreen: vi.fn(function () {}),
     DailyQueueScreen: vi.fn(function () {}),
+    ErrorSessionScreen: vi.fn(function () {}),
     SupportScreen: vi.fn(function () {}),
     ContentEditorScreen: vi.fn(function () {}),
   };
@@ -49,6 +50,7 @@ vi.mock('../js/core/nav.js', () => ({
     SUPPORT: 'apoie',
     CALENDAR: 'calendario',
     QUEUE: 'fila',
+    ERRORS: 'erros',
     CONTENT: 'conteudo',
   },
   setNavigator: mocks.setNavigator,
@@ -67,6 +69,9 @@ vi.mock('../js/screens/ManageEpubScreen.js', () => ({ ManageEpubScreen: mocks.Ma
 vi.mock('../js/screens/LanguagesScreen.js', () => ({ LanguagesScreen: mocks.LanguagesScreen }));
 vi.mock('../js/screens/CalendarScreen.js', () => ({ CalendarScreen: mocks.CalendarScreen }));
 vi.mock('../js/screens/DailyQueueScreen.js', () => ({ DailyQueueScreen: mocks.DailyQueueScreen }));
+vi.mock('../js/screens/ErrorSessionScreen.js', () => ({
+  ErrorSessionScreen: mocks.ErrorSessionScreen,
+}));
 vi.mock('../js/screens/SupportScreen.js', () => ({ SupportScreen: mocks.SupportScreen }));
 vi.mock('../js/screens/ContentEditorScreen.js', () => ({
   ContentEditorScreen: mocks.ContentEditorScreen,
@@ -115,6 +120,7 @@ beforeEach(() => {
     mocks.LanguagesScreen,
     mocks.CalendarScreen,
     mocks.DailyQueueScreen,
+    mocks.ErrorSessionScreen,
     mocks.SupportScreen,
     mocks.ContentEditorScreen,
   ]) {
@@ -178,6 +184,8 @@ describe('inicialização do aplicativo', () => {
     expect(mocks.CalendarScreen).toHaveBeenCalledWith(params);
     routes.fila(params);
     expect(mocks.DailyQueueScreen).toHaveBeenCalledWith(params);
+    routes.erros(params);
+    expect(mocks.ErrorSessionScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-pdf'](params);
     expect(mocks.ManagePdfScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-epub'](params);
@@ -210,6 +218,8 @@ describe('inicialização do aplicativo', () => {
     expect(document.title).toBe('Calendário de revisões · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('fila');
     expect(document.title).toBe('Fila do dia · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('erros');
+    expect(document.title).toBe('Sessão de erros · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('conteudo/diario');
     expect(document.title).toBe('Novo conteúdo · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('conteudo/diario', { edicao: {} });

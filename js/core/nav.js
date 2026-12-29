@@ -19,6 +19,8 @@ export const ROUTES = Object.freeze({
   CALENDAR: 'calendario',
   /** Fila do dia dos Cadernos abertos (Prompt 4b, Decisão 107). */
   QUEUE: 'fila',
+  /** Sessão de erros dos Cadernos abertos (Prompt 4b, Decisão 108). */
+  ERRORS: 'erros',
   /**
    * Editor geral do conteúdo (Prompt 3, Decisão 80e): `conteudo/<tipo>`, uma rota por tipo do
    * catálogo (`contentRoute`, em `study/content-editor.js`).

@@ -1723,4 +1723,38 @@ export default {
     '復習を保存するには、復習したノートをダウンロードしてください：{titulos}',
   'Ir para os Cadernos abertos': '開いているノートへ',
   'Revisar mais {n}': 'さらに {n} 件を復習',
+
+  // Sessão de erros (Prompt 4b, parte 2).
+  'Sessão de erros': '間違い練習',
+  '1 item marcado "Revisar" nos Cadernos abertos.':
+    '開いているノートに「復習」の印が付いた項目が1件あります。',
+  '{n} itens marcados "Revisar" nos Cadernos abertos.':
+    '開いているノートに「復習」の印が付いた項目が{n}件あります。',
+  'Mistura itens marcados "Revisar", de conteúdos vencidos e alguns que você já sabe. As datas de revisão não mudam.':
+    '「復習」の印が付いた項目、期限が来た内容の項目、すでに覚えた項目を混ぜます。復習日は変わりません。',
+  'Quantos itens praticar': '練習する項目の数',
+  'Começar a sessão': '練習を始める',
+  'Nesta sessão: marcados "Revisar": {review} · de conteúdos vencidos: {due} · que você já sabe: {known}':
+    '今回の練習：「復習」の印 {review} · 期限が来た内容 {due} · すでに覚えた項目 {known}',
+  'Nenhum item para praticar agora.': '今、練習する項目はありません。',
+  'Marque "Revisar" num item durante o estudo ou no Gerenciar, e ele aparece aqui.':
+    '学習中または「管理」で項目に「復習」の印を付けると、ここに表示されます。',
+  'Item {n} de {total}': '項目 {n} / {total}',
+  'Marcado "Revisar"': '「復習」の印付き',
+  'De um conteúdo vencido': '期限が来た内容から',
+  'Você já sabe': 'すでに覚えた項目',
+  'Mostrar resposta': '答えを表示',
+  'Sem tradução nem significado guardados.': '翻訳も意味も保存されていません。',
+  'Este item não está mais na revisão. A sessão segue sem ele.':
+    'この項目はもう復習の対象ではありません。この項目を除いて続けます。',
+  'Sessão concluída. Itens praticados: {n}': '練習が完了しました。練習した項目：{n}',
+  'Sessão encerrada. Itens praticados: {n}': '練習を終了しました。練習した項目：{n}',
+  '"Entendi": {understood} · "Revisar": {review}':
+    '「理解できた」：{understood} · 「復習」：{review}',
+  'As datas de revisão não mudaram.': '復習日は変わっていません。',
+  'Baixe os Cadernos para guardar as marcas: {titulos}':
+    '印を保存するにはノートをダウンロードしてください：{titulos}',
+  'Outra sessão': 'もう一度練習',
+  'Voltar à fila': 'リストに戻る',
+  'Ficaram em "Revisar"': '「復習」のままの項目',
 };

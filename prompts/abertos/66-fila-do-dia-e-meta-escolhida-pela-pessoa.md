@@ -10,7 +10,7 @@ A pessoa sabe quanto tempo a fila de hoje deve levar, organiza a ordem do jeito 
 
 ## Estado atual
 
-O 4b entregou a [fila do dia](../../docs/funcionalidades/daily-queue.md) dos Cadernos abertos: a ordem, o limite por conteúdos e o "para depois" (`dailyQueue`, em `js/study/daily-queue.js`), sobre `reviewCalendar` (`js/study/review-calendar.js`). O limite e os concluídos ficam numa rodada da visita, que recomeça na virada do dia. A sessão de erros é a parte 2 dele. O 52 trouxe o histórico, e o 53, as estatísticas. O app não mede tempo de estudo.
+O 4b entregou a [fila do dia](../../docs/funcionalidades/daily-queue.md) dos Cadernos abertos: a ordem, o limite por conteúdos e o "para depois" (`dailyQueue`, em `js/study/daily-queue.js`), sobre `reviewCalendar` (`js/study/review-calendar.js`). O limite e os concluídos ficam numa rodada da visita, que recomeça na virada do dia. A [sessão de erros](../../docs/funcionalidades/error-session.md) (`js/study/error-session.js`, Decisão 108) fica na mesma tela. O 52 trouxe o histórico, e o 53, as estatísticas. O app não mede tempo de estudo.
 
 ## Pré-condições e dependências
 

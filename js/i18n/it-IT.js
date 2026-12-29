@@ -1733,4 +1733,38 @@ export default {
     'Scarica i quaderni ripassati per conservare i ripassi: {titulos}',
   'Ir para os Cadernos abertos': 'Vai ai quaderni aperti',
   'Revisar mais {n}': 'Ripassane altri {n}',
+
+  // Sessão de erros (Prompt 4b, parte 2).
+  'Sessão de erros': 'Sessione di errori',
+  '1 item marcado "Revisar" nos Cadernos abertos.':
+    '1 elemento segnato "Ripassa" nei quaderni aperti.',
+  '{n} itens marcados "Revisar" nos Cadernos abertos.':
+    '{n} elementi segnati "Ripassa" nei quaderni aperti.',
+  'Mistura itens marcados "Revisar", de conteúdos vencidos e alguns que você já sabe. As datas de revisão não mudam.':
+    'Mescola elementi segnati "Ripassa", di contenuti da ripassare e alcuni che sai già. Le date di ripasso non cambiano.',
+  'Quantos itens praticar': 'Quanti elementi esercitare',
+  'Começar a sessão': 'Inizia la sessione',
+  'Nesta sessão: marcados "Revisar": {review} · de conteúdos vencidos: {due} · que você já sabe: {known}':
+    'In questa sessione: segnati "Ripassa": {review} · di contenuti da ripassare: {due} · che sai già: {known}',
+  'Nenhum item para praticar agora.': 'Nessun elemento da esercitare ora.',
+  'Marque "Revisar" num item durante o estudo ou no Gerenciar, e ele aparece aqui.':
+    'Segna un elemento come "Ripassa" durante lo studio o in Gestisci, e apparirà qui.',
+  'Item {n} de {total}': 'Elemento {n} di {total}',
+  'Marcado "Revisar"': 'Segnato "Ripassa"',
+  'De um conteúdo vencido': 'Da un contenuto da ripassare',
+  'Você já sabe': 'Lo sai già',
+  'Mostrar resposta': 'Mostra la risposta',
+  'Sem tradução nem significado guardados.': 'Nessuna traduzione né significato salvati.',
+  'Este item não está mais na revisão. A sessão segue sem ele.':
+    'Questo elemento non è più in ripasso. La sessione continua senza.',
+  'Sessão concluída. Itens praticados: {n}': 'Sessione completata. Elementi esercitati: {n}',
+  'Sessão encerrada. Itens praticados: {n}': 'Sessione terminata. Elementi esercitati: {n}',
+  '"Entendi": {understood} · "Revisar": {review}':
+    '"Ho capito": {understood} · "Ripassa": {review}',
+  'As datas de revisão não mudaram.': 'Le date di ripasso non sono cambiate.',
+  'Baixe os Cadernos para guardar as marcas: {titulos}':
+    'Scarica i quaderni per conservare i segni: {titulos}',
+  'Outra sessão': "Un'altra sessione",
+  'Voltar à fila': 'Torna alla coda',
+  'Ficaram em "Revisar"': 'Rimasti in "Ripassa"',
 };

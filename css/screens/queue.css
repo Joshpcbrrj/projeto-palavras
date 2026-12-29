@@ -33,6 +33,39 @@
   max-width: 20rem;
 }
 
+/* Sessão de erros (Prompt 4b, parte 2): a escolha na fila e a resposta no cartão. */
+.session-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 0.6rem 0;
+}
+
+.session-start .field {
+  margin-bottom: 0;
+}
+
+.study > .queue__help {
+  margin-top: 0.6rem;
+}
+
+.session-answer {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.session-answer p {
+  margin: 0;
+}
+
+.session-answer p:first-child {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
 .queue-panel {
   display: grid;
   gap: 0.6rem;

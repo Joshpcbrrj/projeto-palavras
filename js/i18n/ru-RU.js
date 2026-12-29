@@ -1722,4 +1722,38 @@ export default {
     'Скачайте повторённые тетради, чтобы сохранить повторения: {titulos}',
   'Ir para os Cadernos abertos': 'К открытым тетрадям',
   'Revisar mais {n}': 'Повторить ещё {n}',
+
+  // Sessão de erros (Prompt 4b, parte 2).
+  'Sessão de erros': 'Работа над ошибками',
+  '1 item marcado "Revisar" nos Cadernos abertos.':
+    '1 элемент с отметкой «Повторение» в открытых тетрадях.',
+  '{n} itens marcados "Revisar" nos Cadernos abertos.':
+    'Элементов с отметкой «Повторение» в открытых тетрадях: {n}.',
+  'Mistura itens marcados "Revisar", de conteúdos vencidos e alguns que você já sabe. As datas de revisão não mudam.':
+    'Смешивает элементы с отметкой «Повторение», элементы из материалов, которые пора повторить, и несколько уже знакомых. Даты повторения не меняются.',
+  'Quantos itens praticar': 'Сколько элементов повторить',
+  'Começar a sessão': 'Начать занятие',
+  'Nesta sessão: marcados "Revisar": {review} · de conteúdos vencidos: {due} · que você já sabe: {known}':
+    'В этом занятии: с отметкой «Повторение»: {review} · из материалов к повторению: {due} · уже знакомых: {known}',
+  'Nenhum item para praticar agora.': 'Сейчас нечего отрабатывать.',
+  'Marque "Revisar" num item durante o estudo ou no Gerenciar, e ele aparece aqui.':
+    'Отметьте элемент как «Повторение» во время занятия или в управлении тетрадью, и он появится здесь.',
+  'Item {n} de {total}': 'Элемент {n} из {total}',
+  'Marcado "Revisar"': 'Отметка «Повторение»',
+  'De um conteúdo vencido': 'Из материала к повторению',
+  'Você já sabe': 'Вы это уже знаете',
+  'Mostrar resposta': 'Показать ответ',
+  'Sem tradução nem significado guardados.': 'Нет сохранённого перевода или значения.',
+  'Este item não está mais na revisão. A sessão segue sem ele.':
+    'Этого элемента больше нет в повторении. Занятие продолжается без него.',
+  'Sessão concluída. Itens praticados: {n}': 'Занятие завершено. Отработано элементов: {n}',
+  'Sessão encerrada. Itens praticados: {n}': 'Занятие прервано. Отработано элементов: {n}',
+  '"Entendi": {understood} · "Revisar": {review}':
+    '«Понятно»: {understood} · «Повторение»: {review}',
+  'As datas de revisão não mudaram.': 'Даты повторения не изменились.',
+  'Baixe os Cadernos para guardar as marcas: {titulos}':
+    'Скачайте тетради, чтобы сохранить отметки: {titulos}',
+  'Outra sessão': 'Ещё одно занятие',
+  'Voltar à fila': 'Назад к очереди',
+  'Ficaram em "Revisar"': 'Остались с отметкой «Повторение»',
 };

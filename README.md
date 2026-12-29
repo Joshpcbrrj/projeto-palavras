@@ -105,6 +105,8 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 
 Com vários Cadernos abertos, use **"Revisar a fila do dia"**, na tela inicial ou no dia de hoje do calendário. A fila junta os conteúdos atrasados e os de hoje, com os mais atrasados primeiro. Escolha quantos revisar agora (2, 5, 10, 20 ou todos): o resto fica em "Para depois", sem mudar de data. Ao concluir um conteúdo, você volta à fila e escolhe seguir para o próximo ou parar. No fim, baixe os Cadernos revisados para guardar as revisões.
 
+Na mesma tela, a **"Sessão de erros"** é uma prática curta de 5, 10 ou 20 itens: os marcados "Revisar", os de conteúdos vencidos e alguns que você já sabe. Suas marcas entram no Caderno, e as datas de revisão não mudam.
+
 Num Caderno de recordação (sem revisão), não há o que revisar: os conteúdos ficam guardados para consulta.
 
 ### Quais arquivos guardar (Caderno)

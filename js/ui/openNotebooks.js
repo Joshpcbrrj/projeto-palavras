@@ -20,6 +20,7 @@ import { NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { NOTEBOOK_FILE_TEXTS } from '../study/notebook-content.js';
 import { applyOpenReview, lessonQueue, lessonStudyParams } from '../study/lesson-review-flow.js';
 import {
+  applyItemMark,
   applyOpenEdit,
   emptyOpenNotebooksState,
   registerCreatedNotebook,
@@ -140,6 +141,20 @@ export function recordOpenLessonReview(notebookId, lessonId, review) {
     notebooks: state.notebooks.map((c, i) => (i === index ? updated : c)),
   };
   return updated;
+}
+
+/**
+ * Grava a marca de um item da sessão de erros no Caderno aberto (Prompt 4b, `applyItemMark`).
+ * @param {object} item de `errorSession`
+ * @param {boolean} understood "Entendi" (true) ou "Revisar" (false)
+ * @returns {boolean} o item ainda estava num Caderno aberto
+ */
+export function markOpenItem(item, understood) {
+  const entry = state.notebooks.find((c) => c.id === item.notebookId);
+  const updated = entry && applyItemMark(entry, item, understood);
+  if (!updated) return false;
+  state = { ...state, notebooks: state.notebooks.map((c) => (c === entry ? updated : c)) };
+  return true;
 }
 
 /** Fecha todos os Cadernos abertos e esquece as versões de download da visita. */

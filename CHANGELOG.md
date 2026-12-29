@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.53.0] - 2026-12-29
+
+### Adicionado
+
+- Sessão de erros, na Fila do dia: uma prática curta de 5, 10 ou 20 itens que mistura os marcados "Revisar", os de conteúdos vencidos e alguns que você já sabe, de todos os Cadernos abertos. Cada item mostra a resposta quando você pede, e "Entendi" ou "Revisar" grava a marca no Caderno, também em Palavras. As datas de revisão não mudam. Sem nada para revisar hoje, a entrada fica no dia de hoje do calendário.
+
 ## [3.52.0] - 2026-12-29
 
 ### Adicionado
