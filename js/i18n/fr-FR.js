@@ -1724,4 +1724,27 @@ export default {
     'Cahiers hors du calendrier, en attente du JSON : {n}.',
   'Ver os Cadernos abertos': 'Voir les cahiers ouverts',
   'Este conteúdo não está mais na revisão de hoje.': "Ce contenu n'est plus à réviser aujourd'hui.",
+  'Fila do dia': 'File du jour',
+  'Revisar a fila do dia': 'Réviser la file du jour',
+  'Cadernos: {n}': 'Cahiers : {n}',
+  'Quantos conteúdos revisar agora': 'Combien de contenus réviser maintenant',
+  Todos: 'Tous',
+  Agora: 'Maintenant',
+  'Em seguida': 'Ensuite',
+  'Para depois': 'Pour plus tard',
+  'Passam do limite de agora. A data deles não muda.':
+    'Au-delà de la limite actuelle. Leur date ne change pas.',
+  'A fila é calculada dos arquivos abertos. O que você não baixar não aparece como revisado na próxima vez.':
+    "La file est calculée à partir des fichiers ouverts. Ce que vous ne téléchargez pas n'apparaîtra pas comme révisé la prochaine fois.",
+  'Revisão registrada: {titulo}': 'Révision enregistrée : {titulo}',
+  'Concluídos: {n} de {total}': 'Terminés : {n} sur {total}',
+  'Próximo: {titulo}': 'Suivant : {titulo}',
+  'Revisar o próximo': 'Réviser le suivant',
+  'Parar por aqui': "S'arrêter ici",
+  'Você concluiu os {n} conteúdos que escolheu.': 'Vous avez terminé les {n} contenus choisis.',
+  'Você concluiu a fila de hoje.': 'Vous avez terminé la file du jour.',
+  'Baixe os Cadernos revisados para guardar as revisões: {titulos}':
+    'Téléchargez les cahiers révisés pour garder les révisions : {titulos}',
+  'Ir para os Cadernos abertos': 'Aller aux cahiers ouverts',
+  'Revisar mais {n}': 'En réviser {n} de plus',
 };

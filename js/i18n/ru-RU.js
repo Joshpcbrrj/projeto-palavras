@@ -1699,4 +1699,27 @@ export default {
   'Ver os Cadernos abertos': 'Показать открытые тетради',
   'Este conteúdo não está mais na revisão de hoje.':
     'Эта запись больше не входит в сегодняшнее повторение.',
+  'Fila do dia': 'Очередь на сегодня',
+  'Revisar a fila do dia': 'Повторить очередь на сегодня',
+  'Cadernos: {n}': 'Тетрадей: {n}',
+  'Quantos conteúdos revisar agora': 'Сколько записей повторить сейчас',
+  Todos: 'Все',
+  Agora: 'Сейчас',
+  'Em seguida': 'Далее',
+  'Para depois': 'На потом',
+  'Passam do limite de agora. A data deles não muda.':
+    'Сверх текущего лимита. Их дата не меняется.',
+  'A fila é calculada dos arquivos abertos. O que você não baixar não aparece como revisado na próxima vez.':
+    'Очередь рассчитывается по открытым файлам. То, что вы не скачаете, в следующий раз не будет отмечено как повторённое.',
+  'Revisão registrada: {titulo}': 'Повторение записано: {titulo}',
+  'Concluídos: {n} de {total}': 'Завершено: {n} из {total}',
+  'Próximo: {titulo}': 'Следующая: {titulo}',
+  'Revisar o próximo': 'Повторить следующую',
+  'Parar por aqui': 'Остановиться здесь',
+  'Você concluiu os {n} conteúdos que escolheu.': 'Вы повторили выбранное количество записей: {n}.',
+  'Você concluiu a fila de hoje.': 'Вы завершили очередь на сегодня.',
+  'Baixe os Cadernos revisados para guardar as revisões: {titulos}':
+    'Скачайте повторённые тетради, чтобы сохранить повторения: {titulos}',
+  'Ir para os Cadernos abertos': 'К открытым тетрадям',
+  'Revisar mais {n}': 'Повторить ещё {n}',
 };

@@ -2,7 +2,7 @@
 
 Piloto das Decisões 100(n) e 102(i), pelos critérios da 100(g). O agente é [`docs-pr`](../../../.claude/agents/docs-pr.md). Este arquivo guarda as regras da medição, os resultados e, no fim, a decisão do dono: adotar, ajustar ou retirar.
 
-**Situação:** critérios aprovados e linha de base medida. Faltam as medições do 4b e do 4c.
+**Situação:** critérios aprovados e linha de base medida. Medição do 4b feita (29/12/2026). Falta a do 4c.
 
 ## O que o dono aprovou (28/12/2026)
 
@@ -137,10 +137,27 @@ Também em 28/12/2026, numa cópia descartável. O pedido misturava três itens 
 
 ### Prompt 4b
 
-Pendente. Preencher no PR do 4b, uma linha por execução:
+Medida em 29/12/2026, na parte 1 do 4b, no Claude Code 2.1.330 e com esforço `medium`. Gasto em US$ equivalentes. Na documentação, os acertos contam 12 entregas e 10 regras; na mecânica, 140 traduções e 12 itens conferidos.
 
-| Tarefa | Execução | Gasto (uso) | Gasto (revisão e correções) | Total | Tempo | Acertos | Erros | Omissões | Reprovação na hora |
-| ------ | -------- | ----------- | --------------------------- | ----- | ----- | ------- | ----- | -------- | ------------------ |
+| Tarefa       | Execução         | Gasto (uso) | Gasto (revisão e correções) | Total | Tempo | Acertos    | Erros | Omissões | Reprovação na hora |
+| ------------ | ---------------- | ----------- | --------------------------- | ----- | ----- | ---------- | ----- | -------- | ------------------ |
+| Documentação | Opus sem agente  | 3,31        | 2,03                        | 5,33  | 541 s | 18 de 22   | 4     | 0        | Não                |
+| Documentação | Opus com agente  | 2,82        | 1,88                        | 4,70  | 453 s | 21 de 22   | 1     | 0        | Não                |
+| Mecânica     | Agente com Opus  | 1,23        | 1,01                        | 2,23  | 226 s | 151 de 152 | 1     | 0        | Não                |
+| Mecânica     | Agente com Haiku | 0,15        | 0,87                        | 1,02  | 252 s | 146 de 152 | 6     | 0        | Não                |
+
+**Pelos critérios, nenhum dos dois passa no 4b:**
+
+- **Agente na documentação:** gastou 12% menos, e o mínimo era 30%. Cumpriu os limites: menos erros, nenhuma omissão e 16% menos tempo.
+- **Haiku na parte mecânica:** gastou 54% menos, mas errou mais (6 contra 1) e levou 11% mais tempo. A revisão é 86% do gasto dele.
+
+Como ler esses números:
+
+- **O lado sem o agente teve 9 comandos negados**, e o com o agente, nenhum. Isso encarece o primeiro e favorece o agente, que mesmo assim não chegou aos 30%.
+- **Os dois lados de cada tarefa rodaram ao mesmo tempo**, e não um depois do outro, como previa o passo 4. O gasto não depende disso; o tempo pode depender.
+- **Contagens discutíveis.** Um erro de inglês de cada lado da parte mecânica vem de um teste que fixava "Today's queue", termo que o pedido não informava. No item 12 da conferência, o Haiku respondeu diferente do gabarito, e a revisão aceitou, por ambiguidade. Pelo gabarito, seriam 7 erros. Na documentação, a mesma regra (revisado hoje não volta hoje) saiu ampla demais nos dois lados; numa leitura rígida, os dois reprovariam na hora. Nada disso muda o resultado.
+- **Arquivos proibidos:** nenhum mudou.
+- **O que foi para o PR:** a documentação com o agente, já corrigida. As traduções do app foram feitas na conversa principal, antes da medição.
 
 ### Prompt 4c, parte 2
 

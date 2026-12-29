@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.51.1';
+const VERSION = 'v3.52.0';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -61,6 +61,7 @@ const APP_FILES = [
   './css/screens/conflicts.css',
   './css/screens/content.css',
   './css/screens/calendar.css',
+  './css/screens/queue.css',
   './js/main.js',
   './js/config.js',
   './js/audio/index.js',
@@ -124,6 +125,9 @@ const APP_FILES = [
   './js/ui/reviewCalendar.js',
   './js/study/review-calendar.js',
   './js/study/review-calendar-texts.js',
+  './js/screens/DailyQueueScreen.js',
+  './js/study/daily-queue.js',
+  './js/study/daily-queue-texts.js',
   './js/screens/ContentEditorScreen.js',
   './js/screens/content/form.js',
   './js/screens/content/add.js',

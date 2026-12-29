@@ -8,6 +8,7 @@
  */
 
 import { html, render } from '../core/dom.js';
+import { ROUTES, navigate } from '../core/nav.js';
 import { addDays, isoDate, parseDate } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import {
@@ -142,6 +143,8 @@ export class CalendarScreen {
         today: calendar.hoje,
         language,
         expanded: this.expanded.has(day.data),
+        // A fila é de todos os Cadernos: com o filtro num deles, a entrada some.
+        queue: !this.notebookId || notebooks.length === 1,
       });
     return html`<p class="calendar__summary" data-calendar-summary>
         ${summaryText(totals, language)}
@@ -249,8 +252,10 @@ export class CalendarScreen {
   click(event) {
     const button = event.target.closest('button');
     if (!button) return;
-    const { calendarReview, notebookId, gridDay, monthStep, showMore } = button.dataset;
-    if (calendarReview !== undefined) {
+    const { calendarReview, notebookId, gridDay, monthStep, showMore, openQueue } = button.dataset;
+    if (openQueue !== undefined) {
+      navigate(ROUTES.QUEUE);
+    } else if (calendarReview !== undefined) {
       if (startOpenReview(notebookId, calendarReview)) return;
       toast.aviso(t.gone);
       this.draw();

@@ -5,6 +5,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.52.0] - 2026-12-29
+
+### Adicionado
+
+- Fila do dia: os conteúdos atrasados e os de hoje de todos os Cadernos abertos, numa lista só, com os mais atrasados primeiro. Você escolhe quantos revisar agora (2, 5, 10, 20 ou todos), e o resto fica em "Para depois", sem mudar de data. Ao concluir um conteúdo, a fila mostra o próximo, e você segue ou para. A entrada é "Revisar a fila do dia", na faixa da tela inicial e no dia de hoje do calendário.
+
+### Corrigido
+
+- Um conteúdo revisado hoje não volta mais para hoje se o fuso do aparelho mudar durante a visita. Ele conta em amanhã na fila, no calendário e no card do Caderno.
+
 ## [3.51.1] - 2026-12-28
 
 ### Corrigido

@@ -1701,4 +1701,27 @@ export default {
   'Ver os Cadernos abertos': 'See the open notebooks',
   'Este conteúdo não está mais na revisão de hoje.':
     'This entry is no longer due for review today.',
+  'Fila do dia': "Today's queue",
+  'Revisar a fila do dia': "Review today's queue",
+  'Cadernos: {n}': 'Notebooks: {n}',
+  'Quantos conteúdos revisar agora': 'How many entries to review now',
+  Todos: 'All',
+  Agora: 'Now',
+  'Em seguida': 'Up next',
+  'Para depois': 'For later',
+  'Passam do limite de agora. A data deles não muda.':
+    'Beyond the current limit. Their dates do not change.',
+  'A fila é calculada dos arquivos abertos. O que você não baixar não aparece como revisado na próxima vez.':
+    'The queue is calculated from the open files. Anything you do not download will not show as reviewed next time.',
+  'Revisão registrada: {titulo}': 'Review recorded: {titulo}',
+  'Concluídos: {n} de {total}': 'Completed: {n} of {total}',
+  'Próximo: {titulo}': 'Next: {titulo}',
+  'Revisar o próximo': 'Review the next one',
+  'Parar por aqui': 'Stop here',
+  'Você concluiu os {n} conteúdos que escolheu.': 'You finished the {n} entries you chose.',
+  'Você concluiu a fila de hoje.': "You finished today's queue.",
+  'Baixe os Cadernos revisados para guardar as revisões: {titulos}':
+    'Download the reviewed notebooks to keep the reviews: {titulos}',
+  'Ir para os Cadernos abertos': 'Go to the open notebooks',
+  'Revisar mais {n}': 'Review {n} more',
 };

@@ -66,7 +66,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 
 ### Fluxo recomendado
 
-A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** e **Editar Caderno** no alto; a seção **Criar conteúdo**, com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e **Mais tipos**); e a seção **Continuar** (**Abrir conteúdo salvo**, **Abrir marcador** e, com um Caderno aberto, o **Calendário de revisões**, com o que revisar hoje e nos próximos dias). Para ler ou estudar, escolha **Ler**, selecione o formato (PDF, EPUB, SRT ou TXT) e abra o arquivo. Para retomar um conteúdo no editor, use **Abrir conteúdo salvo**.
+A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** e **Editar Caderno** no alto; a seção **Criar conteúdo**, com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e **Mais tipos**); e a seção **Continuar** (**Abrir conteúdo salvo**, **Abrir marcador** e, com um Caderno aberto, o **Calendário de revisões**, com o que revisar hoje e nos próximos dias, e a entrada da **Fila do dia** quando há algo para hoje). Para ler ou estudar, escolha **Ler**, selecione o formato (PDF, EPUB, SRT ou TXT) e abra o arquivo. Para retomar um conteúdo no editor, use **Abrir conteúdo salvo**.
 
 Todo conteúdo nasce avulso: no editor, **Salvar avulso** baixa o conteúdo em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** o reabre para editar ou adicionar a um Caderno. Um conteúdo de Idiomas reaberto mostra as palavras, as frases ou o texto só para leitura, com **Estudar agora**.
 
@@ -102,6 +102,8 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 3. O conteúdo abre na tela de estudo do modo escolhido: Palavras e Frases em flashcards, escuta ativa, ditado ou quiz; Texto em leitura e shadowing, com a voz da variante do conteúdo. Marque "Entendi" ou "Revisar" nos itens (no Texto, as frases para revisar).
 4. Toque em **"Concluir revisão"** e responda pelo conteúdo inteiro: **"Lembrei"** ou **"Preciso rever"**. O app sugere uma resposta pelo que você marcou, mas quem decide é você. A próxima data segue o modo de revisão do Caderno.
 5. De volta à tela Revisar, o Caderno aparece como "Revisado no app, ainda não baixado", com o resumo. Revise mais conteúdos se quiser e use **"Salvar meu Caderno"** para baixar a versão nova: o JSON é atualizado primeiro, e o PDF e o EPUB saem dele. O arquivo que você enviou não muda.
+
+Com vários Cadernos abertos, use **"Revisar a fila do dia"**, na tela inicial ou no dia de hoje do calendário. A fila junta os conteúdos atrasados e os de hoje, com os mais atrasados primeiro. Escolha quantos revisar agora (2, 5, 10, 20 ou todos): o resto fica em "Para depois", sem mudar de data. Ao concluir um conteúdo, você volta à fila e escolhe seguir para o próximo ou parar. No fim, baixe os Cadernos revisados para guardar as revisões.
 
 Num Caderno de recordação (sem revisão), não há o que revisar: os conteúdos ficam guardados para consulta.
 

@@ -1716,4 +1716,27 @@ export default {
   'Ver os Cadernos abertos': 'Ver los cuadernos abiertos',
   'Este conteúdo não está mais na revisão de hoje.':
     'Este contenido ya no está en el repaso de hoy.',
+  'Fila do dia': 'Cola del día',
+  'Revisar a fila do dia': 'Repasar la cola del día',
+  'Cadernos: {n}': 'Cuadernos: {n}',
+  'Quantos conteúdos revisar agora': 'Cuántos contenidos repasar ahora',
+  Todos: 'Todos',
+  Agora: 'Ahora',
+  'Em seguida': 'A continuación',
+  'Para depois': 'Para después',
+  'Passam do limite de agora. A data deles não muda.':
+    'Superan el límite actual. Su fecha no cambia.',
+  'A fila é calculada dos arquivos abertos. O que você não baixar não aparece como revisado na próxima vez.':
+    'La cola se calcula a partir de los archivos abiertos. Lo que no descargues no aparecerá como repasado la próxima vez.',
+  'Revisão registrada: {titulo}': 'Repaso registrado: {titulo}',
+  'Concluídos: {n} de {total}': 'Completados: {n} de {total}',
+  'Próximo: {titulo}': 'Siguiente: {titulo}',
+  'Revisar o próximo': 'Repasar el siguiente',
+  'Parar por aqui': 'Parar aquí',
+  'Você concluiu os {n} conteúdos que escolheu.': 'Has completado los {n} contenidos que elegiste.',
+  'Você concluiu a fila de hoje.': 'Has completado la cola de hoy.',
+  'Baixe os Cadernos revisados para guardar as revisões: {titulos}':
+    'Descarga los cuadernos repasados para guardar los repasos: {titulos}',
+  'Ir para os Cadernos abertos': 'Ir a los cuadernos abiertos',
+  'Revisar mais {n}': 'Repasar {n} más',
 };

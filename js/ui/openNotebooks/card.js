@@ -18,6 +18,7 @@ import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../../study/notebook
 import { NOTEBOOK_FILE_TEXTS } from '../../study/notebook-content.js';
 import { lessonReviewSummary } from '../../study/lesson-review.js';
 import { CALENDAR_TEXTS } from '../../study/review-calendar-texts.js';
+import { dueNotebook } from '../../study/review-calendar.js';
 import { isKeepsake } from '../../study/review-mode.js';
 import { LESSON_REVIEW_TEXTS, lessonQueue } from '../../study/lesson-review-flow.js';
 import {
@@ -68,12 +69,14 @@ const listOptions = (index) => ({ editar: { caderno: index }, revisar: { caderno
  */
 export function updateCardLanguage(root, notebooks) {
   for (const block of root.querySelectorAll('[data-notebook-calendar]')) {
-    const { caderno: notebook } = notebooks[Number(block.dataset.notebookCalendar)];
+    const notebook = dueNotebook(notebooks[Number(block.dataset.notebookCalendar)], {
+      hoje: new Date(),
+    });
     render(block, notebookCalendarHtml(notebook));
   }
   for (const block of root.querySelectorAll('[data-notebook-list]')) {
     const index = Number(block.dataset.notebookList);
-    const { caderno: notebook } = notebooks[index];
+    const notebook = dueNotebook(notebooks[index], { hoje: new Date() });
     render(block, lessonListHtml(notebook, undefined, listOptions(index)));
   }
 }
@@ -129,7 +132,7 @@ function notebookNoticesHtml(openEntry, index) {
  */
 function reviewActionsHtml(openEntry, index, today) {
   const t = LESSON_REVIEW_TEXTS;
-  const { caderno: notebook } = openEntry;
+  const notebook = dueNotebook(openEntry, { hoje: today });
   const queue = lessonQueue(notebook, { hoje: today });
   const summary = openEntry.reviewed
     ? lessonReviewSummary(openEntry.reviewedBefore, notebook, openEntry.reviewed, { hoje: today })
@@ -214,7 +217,8 @@ function conflictNotebookHtml(openEntry, index) {
 /** Um Caderno aberto com os dados: informações, painel de estudo, lições, avisos e download. */
 function notebookHtml(openEntry, index, today) {
   if (openEntry.conflict) return conflictNotebookHtml(openEntry, index);
-  const { caderno: notebook, fileName } = openEntry;
+  const { fileName } = openEntry;
+  const notebook = dueNotebook(openEntry, { hoje: today });
   const summary = openNotebookSummary(notebook, { hoje: today });
   const days = (label, n) => (n === 1 ? `${label}: 1 dia` : `${label}: ${n} dias`);
   return html`<li class="material material--notebook">

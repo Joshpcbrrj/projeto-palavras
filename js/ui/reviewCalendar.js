@@ -13,6 +13,7 @@ import { isoDate } from '../core/utils.js';
 import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
 import { lessonTypeName, notebookTypeName } from '../study/notebook-types.js';
+import { QUEUE_TEXTS } from '../study/daily-queue-texts.js';
 import { DAY_LIMIT, limitDay, reviewCalendar, reviewTotals } from '../study/review-calendar.js';
 import {
   CALENDAR_TEXTS,
@@ -48,6 +49,12 @@ export function calendarNoticesHtml(language) {
     >
   </div>`;
 }
+
+/** Entrada da fila do dia (Prompt 4b), só quando há o que revisar hoje. */
+const openQueueHtml = (language) =>
+  html`<button type="button" class="btn btn--primary btn--small" data-open-queue>
+    ${translate(QUEUE_TEXTS.start, language)}
+  </button>`;
 
 /** Um dos 7 dias da faixa. */
 function stripDayHtml(day, today, language) {
@@ -88,6 +95,7 @@ export function calendarStripHtml() {
         ${known ? html`<p data-calendar-summary>${stripSummaryText(totals, language)}</p>` : ''}
         ${calendarNoticesHtml(language)}
       </div>
+      ${totals.today ? openQueueHtml(language) : ''}
       <button type="button" class="btn btn--ghost btn--small" data-open-calendar>
         ${translate(t.open, language)} <span aria-hidden="true">→</span>
       </button>
@@ -102,12 +110,13 @@ export function calendarStripHtml() {
   </div>`;
 }
 
-/** Trata um clique da faixa: um dia ou "Abrir calendário". */
+/** Trata um clique da faixa: a fila do dia, um dia ou "Abrir calendário". */
 export function calendarStripClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
-  const { calendarDay } = button.dataset;
-  navigate(ROUTES.CALENDAR, calendarDay ? { data: calendarDay } : {});
+  const { calendarDay, openQueue } = button.dataset;
+  if (openQueue !== undefined) navigate(ROUTES.QUEUE);
+  else navigate(ROUTES.CALENDAR, calendarDay ? { data: calendarDay } : {});
 }
 
 function lessonHtml(lesson, notebook, canReview, language) {
@@ -145,9 +154,10 @@ function lessonHtml(lesson, notebook, canReview, language) {
  * Cartão de um dia: a data, a quantidade e os conteúdos por Caderno. "Revisar" só em hoje, que
  * traz os atrasados.
  * @param {object} day de `calendarDay`
- * @param {{today: string, language: string, expanded: boolean}} options `expanded` mostra tudo
+ * @param {{today: string, language: string, expanded: boolean, queue?: boolean}} options
+ *   `expanded` mostra tudo; `queue` põe a entrada da fila do dia em hoje
  */
-export function dayCardHtml(day, { today, language, expanded }) {
+export function dayCardHtml(day, { today, language, expanded, queue = false }) {
   const isToday = day.data === today;
   const { notebooks, hidden } = limitDay(day, expanded ? day.total : DAY_LIMIT);
   const modifier = isToday ? 'calendar-day--today' : day.total ? '' : 'calendar-day--empty';
@@ -156,6 +166,7 @@ export function dayCardHtml(day, { today, language, expanded }) {
       ${dayTitle(day.data, today, language)}
       <span class="calendar-day__count">${dayCountText(day, language)}</span>
     </h2>
+    ${queue && isToday && day.total ? html`<p>${openQueueHtml(language)}</p>` : ''}
     ${notebooks.map(
       (notebook) => html`<div class="calendar-day__notebook">
         <h3 class="calendar-day__notebook-title">

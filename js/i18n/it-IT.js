@@ -1710,4 +1710,27 @@ export default {
   'Ver os Cadernos abertos': 'Vedi i quaderni aperti',
   'Este conteúdo não está mais na revisão de hoje.':
     'Questo contenuto non è più nel ripasso di oggi.',
+  'Fila do dia': 'Coda del giorno',
+  'Revisar a fila do dia': 'Ripassa la coda del giorno',
+  'Cadernos: {n}': 'Quaderni: {n}',
+  'Quantos conteúdos revisar agora': 'Quanti contenuti ripassare ora',
+  Todos: 'Tutti',
+  Agora: 'Adesso',
+  'Em seguida': 'A seguire',
+  'Para depois': 'Per dopo',
+  'Passam do limite de agora. A data deles não muda.':
+    'Superano il limite attuale. La loro data non cambia.',
+  'A fila é calculada dos arquivos abertos. O que você não baixar não aparece como revisado na próxima vez.':
+    'La coda è calcolata dai file aperti. Ciò che non scarichi non risulterà ripassato la prossima volta.',
+  'Revisão registrada: {titulo}': 'Ripasso registrato: {titulo}',
+  'Concluídos: {n} de {total}': 'Completati: {n} di {total}',
+  'Próximo: {titulo}': 'Prossimo: {titulo}',
+  'Revisar o próximo': 'Ripassa il prossimo',
+  'Parar por aqui': 'Fermati qui',
+  'Você concluiu os {n} conteúdos que escolheu.': 'Hai completato i {n} contenuti che hai scelto.',
+  'Você concluiu a fila de hoje.': 'Hai completato la coda di oggi.',
+  'Baixe os Cadernos revisados para guardar as revisões: {titulos}':
+    'Scarica i quaderni ripassati per conservare i ripassi: {titulos}',
+  'Ir para os Cadernos abertos': 'Vai ai quaderni aperti',
+  'Revisar mais {n}': 'Ripassane altri {n}',
 };
