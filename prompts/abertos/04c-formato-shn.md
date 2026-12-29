@@ -13,7 +13,11 @@ A pessoa salva o Caderno com as imagens e o progresso num arquivo próprio, conf
 - O Caderno v1 é um JSON com teto de 20 MB (`MAX_NOTEBOOK_SIZE`), e a única imagem que guarda é a de capa, em `data:`.
 - O PDF e o EPUB "completos" levam a cópia do JSON com a soma SHA-256 (`js/study/notebook-copy.js`). O painel de download está em `js/ui/notebookDownload.js`.
 - O progresso avulso é o Marcador, em `.json` (`js/study/progress.js`).
-- O `fflate` já gera e lê o EPUB. Os leitores e validadores ficam em `js/contracts/`, `js/files/` e `js/study/`.
+- O `fflate` já gera e lê o EPUB. Os leitores e validadores ficam em `js/contracts/`, `js/files/` e `js/study/`. A recuperação do EPUB já recusa, pelo tamanho declarado, uma entrada grande demais ou repetida, antes de descompactar (`recoveryReader`, em `js/epub/notebook-recovery.js`).
+- As marcas de cada item, as etapas e as datas já estão dentro do Caderno (`conteudo.progresso` e cada conteúdo). A posição da sessão de estudo só existe no Marcador.
+- Nenhuma tela permite escolher a capa: ela só chega por um arquivo que já a tem.
+- Um PDF ou EPUB leve abre à espera do JSON do mesmo Caderno, e o calendário e a fila do dia avisam que ele está fora (`js/study/open-notebooks.js`).
+- "Este arquivo guarda o Caderno" está escrito duas vezes: `KEEPS_NOTEBOOK` (`js/ui/notebookDownload.js`) e `savesChanges` (`js/study/manage-download.js`). A lista de formatos aceitos ao abrir um Caderno se repete em `MenuScreen.js`, `homeActions.js`, `notebookActions/append.js` e `content/add.js`.
 - O [desenho do contêiner](../decisoes/13-formato-shn.md#avaliação-18122026) foi avaliado, e as questões S1 a S7 estão respondidas.
 
 ## Pré-condições e dependências
@@ -33,6 +37,9 @@ Abertas, para o quadro da parte 1:
 
 - os limites medidos: tamanho do arquivo, número e tamanho das imagens, tamanho depois de descompactar e memória;
 - os nomes dos campos e do manifesto;
+- se a capa conta como imagem e impede o JSON: conta (recomendado, por ser uma regra só e testável já na parte 2) ou não conta, e o JSON com capa continua como hoje;
+- onde fica o progresso: só no `caderno.json`, onde já está (recomendado, sem dado duplicado), ou num arquivo separado;
+- se a posição da sessão continua só no Marcador (recomendado) ou entra no `.shn`;
 - quais campos da 100(l) entram já e quais só ficam reservados até o prompt que os usa;
 - quando o PDF e o EPUB deixam de oferecer a versão completa: na parte 2 (recomendado) ou no Prompt 32.
 
@@ -51,17 +58,19 @@ Abertas, para o quadro da parte 1:
   - `manifest.json`, com formato, versão, id e `versaoConteudo` do Caderno e a lista dos arquivos com tamanho e SHA-256;
   - `caderno.json`, com o mesmo Caderno e as imagens trocadas por referência;
   - `imagens/`, com cada imagem uma vez só, com o nome pela soma;
-  - o progresso de cada item.
+  - o progresso de cada item, no lugar decidido no quadro da parte 1.
 - **Decidido:** um conteúdo avulso também pode ser `.shn`, com o pacote no lugar do Caderno.
 - **Decidido (100a):** nome interno neutro. O nome original da imagem não vai para nenhum arquivo que o app gera.
 - **Decidido (100l):** entram no plano do contrato o id estável de cada item estudável, a imagem com descrição, pista e resposta, as respostas alternativas, a dica de memória, os pares que a pessoa confunde, os resultados separados de significado e escrita, a unidade da revisão e o estado de agendamento de cada item. Ficam fora os parâmetros do FSRS, as estatísticas calculadas e os dados de diagramas e mapas.
-- **Decidido:** a validação recusa, com o motivo e sem abrir nada pela metade: `mimetype` errado, manifesto ausente, arquivo a mais ou a menos, soma diferente, caminho fora da pasta, nome repetido, tipo não permitido e tamanho descompactado acima do limite, este último antes de descompactar tudo.
+- **Decidido:** a validação recusa, com o motivo e sem abrir nada pela metade: `mimetype` errado, manifesto ausente, arquivo a mais ou a menos, soma diferente, caminho fora da pasta, nome repetido, tipo não permitido e tamanho descompactado acima do limite, este último antes de descompactar tudo. Partir da conferência que a recuperação do EPUB já faz, numa função comum, sem mudar o que ela recusa.
 
 ### Salvar e resumo de exportação
 
 - **Decidido (102):** com imagens, o `.shn` vem em destaque e o JSON diz por que não serve. Sem imagens, os dois são oferecidos.
 - **Decidido (12.4):** antes de baixar, cada formato mostra o que vai e o que fica de fora (progresso, imagens, Notas e notas) e se o arquivo pode voltar a ser Caderno. O texto sai de uma função pura, a mesma para todos os formatos.
-- **Decidido:** salvar em `.shn` conta como download do Caderno para a versão nova (`newNotebookVersion`, uma vez) e para a linha de estado.
+- **Decidido:** salvar em `.shn` conta como download do Caderno para a versão nova (`newNotebookVersion`, uma vez) e para a linha de estado, também no Gerenciar e depois da fila do dia e da sessão de erros. A regra de quais arquivos guardam o Caderno passa a ser uma só.
+- **Decidido:** o `.shn` abre em todo lugar que abre o JSON do Caderno, por uma lista única de formatos aceitos. Ele também completa um PDF ou EPUB leve à espera do JSON, e os textos desse aviso passam a citar os dois.
+- **Analisar e propor no plano:** o que "Baixar tudo (ZIP)" leva quando o Caderno tem imagens.
 
 ### Verificar arquivo e recriar
 
@@ -88,7 +97,7 @@ Tudo acontece no navegador, sem envio. O resumo diz quando o arquivo leva progre
 
 - **Contêiner:** cada recusa da lista acima com um arquivo criado de propósito; imagem repetida guardada uma vez; imagem sem uso não vai; limites no valor exato e um acima.
 - **Ida e volta:** todos os tipos de Caderno, com e sem imagem de capa, com Nota, notas, etiquetas, campos e progresso. Apagar ou alterar cada tipo de dado faz a comparação falhar.
-- **Compatibilidade:** JSON, PDF e EPUB atuais, completos e leves, continuam abrindo.
+- **Compatibilidade:** JSON, PDF e EPUB atuais, completos e leves, continuam abrindo. Um PDF leve à espera é completado pelo `.shn` do mesmo Caderno, e um `.shn` de outra versão entra na comparação de cópias, como o JSON.
 - **Ponta a ponta com axe:** salvar em `.shn`, conferir, reabrir e continuar a revisão; JSON recusado com imagem.
 - **Desempenho:** tempo e memória com o maior Caderno permitido, no computador e com o perfil de celular do navegador.
 - `npm run epubcheck` na parte 2 e na 3.
@@ -99,9 +108,9 @@ Tudo acontece no navegador, sem envio. O resumo diz quando o arquivo leva progre
 
 ## Rastreabilidade
 
-ID novo das Decisões 97, 100(l) e [102](../../DECISOES.md); fecha 12.2, 12.4 e a [questão 13](../decisoes/13-formato-shn.md). O formato final é do Prompt 31. Critério da revisão de qualidade (Decisão 94): separar contrato, telas e recuperação, com recusa provada de arquivo alterado.
+ID novo das Decisões 97, 100(l) e [102](../../DECISOES.md); fecha 12.2, 12.4 e a [questão 13](../decisoes/13-formato-shn.md). O formato final é do Prompt 31. Critério da revisão de qualidade (Decisão 94): separar contrato, telas e recuperação, com recusa provada de arquivo alterado. Ajustado no ciclo 05 do Prompt 4b (29/12/2026).
 
 ## Encerramento
 
 - Branches `feat/shn-container`, `feat/shn-save-and-open` e `feat/shn-verify-and-rebuild`; commits `feat: …` com o mesmo assunto.
-- No PR da parte 2, medir o agente de documentação pelo [protocolo do 4a](../planejamento/saidas/04a-agente-de-documentacao.md), registrar o resultado nele e pedir ao dono a decisão: adotar, ajustar ou retirar. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.
+- No PR da parte 2, medir o agente de documentação pelo [protocolo do 4a](../planejamento/saidas/04a-agente-de-documentacao.md), com um lado de cada vez e o agente primeiro, registrar o resultado nele e pedir ao dono a decisão: adotar, ajustar ou retirar. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.

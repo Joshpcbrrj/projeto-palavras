@@ -9,6 +9,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - O teste dos avisos vazios do editor aceita o arredondamento do WebKit (menos de 0,01 px), que reprovou a CI da `main` sem haver espaço na tela. Um espaço real continua reprovando.
 
+### Documentação
+
+- Fechado o ciclo da fila do dia e da sessão de erros: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com ajustes no prompt do arquivo `.shn`.
+
 ## [3.53.0] - 2026-12-29
 
 ### Adicionado
