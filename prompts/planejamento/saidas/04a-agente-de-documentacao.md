@@ -1,8 +1,8 @@
 # Prompt 4a: protocolo e resultados do agente de documentação
 
-Piloto das Decisões 100(n) e 102(i), pelos critérios da 100(g). O agente é [`docs-pr`](../../../.claude/agents/docs-pr.md). Este arquivo guarda as regras da medição, os resultados e, no fim, a decisão do dono: adotar, ajustar ou retirar.
+Piloto das Decisões 100(n) e 102(i), pelos critérios da 100(g). O agente era o [`docs-pr`](https://github.com/Joshpcbrrj/projeto-palavras/blob/04af5c6f534fc72fcb8cadf46ac95cf1cd5b848c/.claude/agents/docs-pr.md), já retirado do projeto. Este arquivo guarda as regras da medição, os resultados e, no fim, a decisão do dono.
 
-**Situação:** critérios aprovados e linha de base medida. Medições do 4b e do 4c feitas (29/12/2026). O agente não cumpriu os critérios em nenhuma. Falta a decisão do dono.
+**Situação:** critérios aprovados e linha de base medida. Medições do 4b e do 4c feitas (29/12/2026). O agente não cumpriu os critérios em nenhuma, e o dono decidiu **retirar** (Decisão 111). Piloto encerrado.
 
 ## O que o dono aprovou (28/12/2026)
 
@@ -187,7 +187,7 @@ Como ler esses números:
 
 ### Decisão do dono
 
-Pendente: adotar, ajustar ou retirar. As duas medições recomendam **retirar**: o agente ficou longe dos 30% nas duas, e o Haiku errou mais nas duas. Até lá, e se o agente for retirado, o passo continua na conversa principal.
+**Retirar** (29/12/2026, Decisão 111). O agente ficou longe dos 30% nas duas medições, e o Haiku errou mais nas duas. O arquivo do agente e a seção dele no CONTRIBUTING saíram do projeto, e o passo continua na conversa principal. Este protocolo fica como registro.
 
 ## Limitações
 

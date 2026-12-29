@@ -110,4 +110,4 @@ ID novo das Decisões 97, 100(l) e [102](../../DECISOES.md); fecha 12.2, 12.4 e 
 ## Encerramento
 
 - Branches `feat/shn-container`, `feat/shn-save-and-open`, `feat/shn-content-and-light-files` e `feat/shn-verify-and-rebuild`; commits `feat: …` com o mesmo assunto.
-- Agente de documentação: medido na parte 2a ([resultado](../planejamento/saidas/04a-agente-de-documentacao.md#prompt-4c-parte-2)). Falta a decisão do dono: adotar, ajustar ou retirar. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.
+- Agente de documentação: medido na parte 2a ([resultado](../planejamento/saidas/04a-agente-de-documentacao.md#prompt-4c-parte-2)). O dono decidiu retirar (Decisão 111), e nada falta medir. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.
