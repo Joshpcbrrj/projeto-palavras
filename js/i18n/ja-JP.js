@@ -541,7 +541,6 @@ export default {
   'Nenhuma frase encontrada no texto.': 'テキストに文が見つかりません。',
   'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
     'アプリの PDF、テキスト選択可能な PDF、TXT/MD ファイル、JSON バックアップを開けます。テキストを選択できないスキャン PDF には対応していません。',
-  'PDF, TXT, MD ou JSON · vários arquivos de uma vez': 'PDF、TXT、MD、JSON · 複数ファイルを同時に',
   'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
     '書き出した PDF を開いて復習を再開するか、テキスト選択可能な PDF を開いて学習します。',
   'Arquivos abertos ({n})': '開いているファイル ({n})',
@@ -674,8 +673,6 @@ export default {
     '「{x}」を開けませんでした。PDF が破損している可能性があります。',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     '「{x}」には選択できるテキストがありません（スキャン画像の PDF かもしれません）。',
-  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
-    '未対応の形式です：「{x}」。PDF、TXT、MD、SRT、VTT、JSON を使ってください。',
   'Kit de estudo (PDF + MP3)': '学習セット (PDF + MP3)',
   'Exportar áudio (MP3)': '音声を書き出す (MP3)',
   '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · 区間：{n} · 約{d} · MP3 約{v} MB',
@@ -890,49 +887,19 @@ export default {
   'dia que ainda não chegou': 'まだ来ていない日',
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
-  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
-    'このノートのデータのコピーはアプリの外で変更されたため使えません。ノートの JSON を開いてください。',
-  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
-    'このノートにはデータのコピーがありません。ほかのプログラムで変換または編集された可能性があります。ノートの JSON を開いてください。',
-  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
-    'これは軽量版のノートで、JSON が必要です。復習するには、このノートの JSON も開いてください。',
   'Arquivos do Caderno': 'ノートのファイル',
-  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    'より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
-  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
-    'JSON がノートのメインファイルです。このファイルにはアプリで開き直すためのコピーが入っていますが、読んで学習するためのものです。',
   'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
     'アプリで開き直すには、このファイルをほかのプログラムで変換・編集しないでください。',
-  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
-    'これはデータのコピーを含まない軽量版のノートです。JSON がメインファイルなので、読んで学習するためのこのファイルと一緒に保存してください。',
-  'Para revisar no app, abra o JSON deste Caderno.':
-    'アプリで復習するには、このノートの JSON を開いてください。',
-  'Aguardando o JSON': 'JSON 待ち',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
-  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
-    'ご注意：JSON がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
-  'Aviso: a partir da versão 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
-    'お知らせ：バージョン 4.0.0 から、このバージョンのノート、PDF、EPUB、しおりはアプリで開けなくなり、変換もされません。PDF と EPUB はどのリーダーでも引き続き読めます。',
-  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    '完全版のノートを開きました。より安全で小さいファイルにするには、ノートと JSON を別々にダウンロードしてください。',
-  'Baixar agora o JSON e o Caderno leve (ZIP)': 'JSON と軽量版ノートを今すぐダウンロード（ZIP）',
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
     'このノートのファイルにバージョンの違うものがあります。最新は「{nome}」、バージョン {n} です。',
-  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
-    'バージョン {n} の JSON が開かれていません。最新のバージョンを復習するには開いてください。',
   'Baixar arquivos do Caderno': 'ノートのファイルをダウンロード',
   'Salvar meu Caderno': 'ノートを保存',
-  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
-    'このファイルがあなたのノートです。続きをするために保管してください。',
   'Versão para ler ou imprimir': '読む・印刷する用のファイル',
   'Caderno completo': '完全版のノート',
   'PDF completo': '完全版の PDF',
   'EPUB completo': '完全版の EPUB',
-  'O JSON, o PDF e o EPUB leves num arquivo só.':
-    'JSON と軽量版の PDF・EPUB をひとつのファイルに。',
-  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
-    'JSON なしで完全版ノートが送られました。「ノートを保存」で JSON を別に保管してください。',
   'Baixar tudo (ZIP)': 'すべてダウンロード（ZIP）',
   'Baixar PDF': 'PDF をダウンロード',
   'Baixar EPUB': 'EPUB をダウンロード',
@@ -941,8 +908,6 @@ export default {
     'ノートのファイルをダウンロードできませんでした。',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
-  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
-    'このノートの JSON のコピーが壊れています。ファイルがアプリの外で変換または編集された可能性があります。別の JSON か、同じ id の壊れていないノートを開いてください。',
   'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
     '前回、ノートの JSON のコピーが壊れました。問題を防ぐため、ファイルをアプリの外で開いたり変換したりしないでください。',
   'Cópia do JSON quebrada': 'JSON のコピーが破損',
@@ -974,8 +939,6 @@ export default {
     '各コンテンツの内部の作成日時（アプリが JSON を作り直した時点の日時になります）。',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'EPUB を読み込めません。ファイルが不完全か破損している可能性があります。別のコピーか JSON を使用してください。',
-  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
-    'EPUB のテキストと構造が 120 MiB を超えています。ノートの JSON を使用してください。',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'EPUB の表紙画像がないか、形式が未対応か、サイズが上限を超えています。',
   'Um ou mais capítulos do EPUB não puderam ser lidos.': 'EPUB の一部の章を読み込めませんでした。',
@@ -1023,13 +986,9 @@ export default {
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     '教材から取得します。自動検出よりもあなたの選択が優先されます。',
   'Acrescentar conteúdo': 'コンテンツを追加',
-  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'ノートのファイル（JSON、PDF、EPUB）',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     '送ったファイルは変更されません。アプリはダウンロード用の新しいバージョンを作成します。',
-  'Escolher o JSON deste Caderno': 'このノートの JSON を選ぶ',
   'Lendo o Caderno…': 'ノートを読み込んでいます…',
-  'Envie o JSON, o PDF ou o EPUB do Caderno.':
-    'ノートの JSON、PDF、EPUB のいずれかを送ってください。',
   'Caderno pronto para baixar': 'ノートのダウンロード準備ができました',
   'Caderno criado.': 'ノートを作成しました。',
   'Conteúdo adicionado ao Caderno.': 'コンテンツをノートに追加しました。',
@@ -1124,7 +1083,6 @@ export default {
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     '復習を記録しました。保存するには新しいバージョンのノートをダウンロードしてください。',
   'Revisado no app, ainda não baixado': 'アプリで復習済み、まだダウンロードしていません',
-  'JSON de jornada atualizado': '学習記録のJSONを更新しました',
   'Resumo da revisão': '復習のまとめ',
   'Conteúdos revisados: {n}': '復習したコンテンツ：{n}',
   'Lembrei: {n}': '覚えていた：{n}',
@@ -1162,10 +1120,6 @@ export default {
   'Gerenciar Caderno (PDF)': 'ノートを管理（PDF）',
   'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'ノートのページを見ながら、ページやコンテンツの削除、順番と復習日の変更、項目の印付けができます。送ったファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
-  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
-    'ノートの PDF か JSON をここにドラッグするか、クリックして選んでください',
-  'PDF ou JSON do Caderno': 'ノートの PDF または JSON',
-  'Envie o PDF ou o JSON do Caderno.': 'ノートの PDF か JSON を送ってください。',
   'Abrir outro Caderno?': '別のノートを開きますか？',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'このノートの変更はまだダウンロードされておらず、失われます。',
@@ -1231,8 +1185,6 @@ export default {
     '名前を変更すると、ダウンロードするファイルの名前は caderno_<タイトル> になります。',
   'Caderno renomeado.': 'ノートの名前を変更しました。',
   'Caderno renomeado: {titulo}': 'ノートの名前を変更：{titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'コンテンツを復習するには、ノートの JSON か PDF を開いてください。',
   'Abra o EPUB do Caderno para revisar os conteúdos.':
     'コンテンツを復習するには、ノートの EPUB を開いてください。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
@@ -1241,14 +1193,6 @@ export default {
   'Gerenciar Caderno (EPUB)': 'ノートを管理 (EPUB)',
   'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'ノートの章を見て、セクションやコンテンツを削除し、順番と復習日を変え、項目に印を付けます。アップロードしたファイルは変わりません。アプリがダウンロード用の新しいバージョンを作ります。',
-  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
-    'ノートの EPUB または JSON をここにドラッグするか、クリックして選びます',
-  'EPUB ou JSON do Caderno': 'ノートの EPUB または JSON',
-  'Envie o EPUB ou o JSON do Caderno.': 'ノートの EPUB または JSON をアップロードしてください。',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
-    '「{arquivo}」は PDF です。PDF には「ノートを管理 (PDF)」を使ってください。ここではノートの EPUB または JSON をアップロードしてください。',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
-    '「{arquivo}」は EPUB です。EPUB には「ノートを管理 (EPUB)」を使ってください。ここではノートの PDF または JSON をアップロードしてください。',
   'Capítulos do Caderno': 'ノートの章',
   Capítulo: '章',
   'Capítulo {n} de {total}': '{total} 章中 {n} 章目',
@@ -1398,10 +1342,8 @@ export default {
   'Um item por linha.': '1行に1項目。',
   'Escreva como quiser: as quebras de linha ficam.': '自由に書けます。改行はそのまま残ります。',
   'Novo conteúdo · {titulo}': '新しいコンテンツ · {titulo}',
-  'Conteúdo acrescentado. Baixe o JSON para guardar.':
-    'コンテンツを追加しました。保存するには JSON をダウンロードしてください。',
-  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
-    'このノートは JSON をダウンロードしたときにだけ保存されます。サイトには何も保存されません。',
+  'Este Caderno só fica guardado quando você salva o .shn ou o JSON. Nada é guardado no site.':
+    'このノートは .shn または JSON を保存したときにだけ保存されます。サイトには何も保存されません。',
   'Escreva o texto do conteúdo.': 'コンテンツのテキストを書いてください。',
   'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
     'この種類のノートは、この種類のコンテンツを受け付けません。ほかのテーマのコンテンツをまとめるには、ミックスのノートを使ってください。',
@@ -1438,8 +1380,6 @@ export default {
   'Abrir Caderno': 'ノートを開く',
   'Comece um Caderno novo: idiomas, música, culinária, misto…':
     '新しいノートを始めましょう：語学、音楽、料理、ミックス…',
-  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
-    'ノート（JSON、PDF、EPUB）を開いて学習・復習します。',
   'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
     'タイトルと種類を変更し、コンテンツと復習モードを管理します。',
   'Caderno ou texto': 'ノートまたは文章',
@@ -1652,8 +1592,6 @@ export default {
   'As mudanças estão só neste Caderno aberto.': '変更はこの開いているノートにしかありません。',
   'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
     '「ノートを保存」で新しいバージョンをファイルに保存してください。',
-  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
-    '変更は JSON にだけ保存されます。「ノートを保存」を使ってください。',
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     '新しい変更は今回のダウンロードには含まれません。含めるにはノートをもう一度ダウンロードしてください。',
   'Editado nesta visita': 'この訪問中に編集',
@@ -1695,8 +1633,6 @@ export default {
   'Abra um Caderno para ver as revisões.': '復習を見るにはノートを開いてください。',
   'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
     'カレンダーに含まれないノート（異なるコピーが 2 つあるもの）：{n} 冊。',
-  'Cadernos fora do calendário, à espera do JSON: {n}.':
-    'カレンダーに含まれないノート（JSON 待ち）：{n} 冊。',
   'Ver os Cadernos abertos': '開いているノートを見る',
   'Este conteúdo não está mais na revisão de hoje.':
     'このコンテンツは今日の復習に含まれなくなりました。',
@@ -1757,4 +1693,113 @@ export default {
   'Outra sessão': 'もう一度練習',
   'Voltar à fila': 'リストに戻る',
   'Ficaram em "Revisar"': '「復習」のままの項目',
+  'O que vai em cada arquivo': '各ファイルに含まれる内容',
+  'O que vai': '含まれる内容',
+  'PDF e EPUB': 'PDF と EPUB',
+  Progresso: '進捗',
+  Imagens: '画像',
+  'Reabre como Caderno': 'ノートとして開き直せる',
+  Sim: 'はい',
+  Não: 'いいえ',
+  'Não há': 'なし',
+  'Só para ler': '読むだけ',
+  'Só a capa': '表紙のみ',
+  'Só as dos conteúdos': 'コンテンツのメモのみ',
+  'Só refazendo, com perdas': '作り直しでのみ可能（一部は失われます）',
+  'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
+    '学習を中断した位置はどのファイルにも含まれません。しおりを使ってください。',
+  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'ノートの EPUB、.shn、JSON のいずれかをここにドラッグするか、クリックして選びます',
+  'EPUB, .shn ou JSON do Caderno': 'ノートの EPUB、.shn、JSON',
+  'Envie o EPUB, o .shn ou o JSON do Caderno.':
+    'ノートの EPUB、.shn、JSON のいずれかをアップロードしてください。',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
+    '「{arquivo}」は PDF です。PDF には「ノートを管理 (PDF)」を使ってください。ここではノートの EPUB、.shn、JSON のいずれかをアップロードしてください。',
+  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'ノートの PDF、.shn、JSON のいずれかをここにドラッグするか、クリックして選びます',
+  'PDF, .shn ou JSON do Caderno': 'ノートの PDF、.shn、JSON',
+  'Envie o PDF, o .shn ou o JSON do Caderno.':
+    'ノートの PDF、.shn、JSON のいずれかをアップロードしてください。',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
+    '「{arquivo}」は EPUB です。EPUB には「ノートを管理 (EPUB)」を使ってください。ここではノートの PDF、.shn、JSON のいずれかをアップロードしてください。',
+  'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    'ご注意：.shn がノートのメインファイルで、サイトには何も保存されません。PDF と EPUB は読んで学習するためのものです。',
+  'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
+    'お知らせ：バージョン 4.0.0 から、このバージョンのノート（.shn と JSON）、PDF、EPUB、しおりはアプリで開けなくなり、変換もされません。PDF と EPUB はどのリーダーでも引き続き読めます。',
+  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'コンテンツを復習するには、ノートの .shn、JSON、PDF のいずれかを開いてください。',
+  'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
+    'ノート（.shn、JSON、PDF、EPUB）を開いて学習・復習します。',
+  'Caderno atualizado para o download': 'ノートをダウンロード用に更新しました',
+  'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    'より安全で小さいファイルにするには、ノートを .shn で保存し、PDF か EPUB を別にダウンロードしてください。',
+  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
+    '.shn がノートのメインファイルです。このファイルにはアプリで開き直すためのデータのコピーが入っていますが、読んで学習するためのものです。',
+  'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
+    'このファイルは読んで学習するためのものです。ノートは .shn か JSON にあります。どちらかをこのファイルと一緒に保管してください。',
+  'Para revisar no app, abra o .shn ou o JSON deste Caderno.':
+    'アプリで復習するには、このノートの .shn か JSON を開いてください。',
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o .shn ou o JSON do Caderno.':
+    'このノートのデータのコピーはアプリの外で変更されたため使えません。ノートの .shn か JSON を開いてください。',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o .shn ou o JSON do Caderno.':
+    'このノートにはデータのコピーがありません。ほかのプログラムで変換または編集された可能性があります。ノートの .shn か JSON を開いてください。',
+  'Este arquivo é só para ler. Para revisar, abra também o .shn ou o JSON deste Caderno.':
+    'このファイルは読むためだけのものです。復習するには、このノートの .shn か JSON も開いてください。',
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o .shn, o JSON ou outro Caderno íntegro com o mesmo id.':
+    'このノートの JSON のコピーが壊れています。ファイルがアプリの外で変換または編集された可能性があります。.shn か JSON、または同じ id の壊れていないノートを開いてください。',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o .shn ou o JSON do Caderno.':
+    'EPUB のテキストと構造が 120 MiB を超えています。ノートの .shn か JSON を使用してください。',
+  'Cadernos fora do calendário, à espera do .shn ou do JSON: {n}.':
+    'カレンダーに含まれないノート（.shn か JSON 待ち）：{n} 冊。',
+  'Um Caderno grande pode levar alguns segundos.': '大きなノートは数秒かかることがあります。',
+  'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
+    '変更は .shn か JSON にだけ保存されます。「ノートを保存」を使ってください。',
+  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'ノートのファイル（.shn、JSON、PDF、EPUB）',
+  'Escolher o .shn ou o JSON deste Caderno': 'このノートの .shn か JSON を選ぶ',
+  'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
+    'ノートの .shn、JSON、PDF、EPUB のいずれかを送ってください。',
+  'Você enviou um PDF ou EPUB completo, sem o .shn nem o JSON. Use "Salvar meu Caderno" para guardar o Caderno.':
+    '.shn も JSON もなしで、完全版の PDF か EPUB が送られました。「ノートを保存」でノートを保管してください。',
+  'Guarda os textos, as imagens e o progresso num arquivo só. Guarde-o para continuar depois.':
+    'テキスト、画像、進捗をひとつのファイルに保存します。続きをするために保管してください。',
+  'Salvar em JSON': 'JSON で保存',
+  'Arquivo de texto, sem compactação. De imagem, guarda só a capa.':
+    '圧縮しないテキストファイルです。画像は表紙だけを保存します。',
+  'O .shn, o PDF e o EPUB num arquivo só.': '.shn・PDF・EPUB をひとつのファイルに。',
+  'Conteúdo acrescentado. Salve o Caderno para guardar.':
+    'コンテンツを追加しました。残しておくにはノートを保存してください。',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    '完全版のノートを開きました。より安全で小さいファイルにするには、ノートを .shn で保存し、PDF か EPUB を別にダウンロードしてください。',
+  'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
+    'バージョン {n} のノートが開かれていません。最新のバージョンを復習するには、その .shn か JSON を開いてください。',
+  'Baixar agora o .shn e o Caderno leve (ZIP)': '.shn と軽量版ノートを今すぐダウンロード（ZIP）',
+  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
+    'PDF、TXT、MD、.shn、JSON · 複数ファイルを同時に',
+  'Aguardando o Caderno': 'ノート待ち',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
+    '未対応の形式です：「{x}」。PDF、TXT、MD、SRT、VTT、SHN、JSON を使ってください。',
+  'Este arquivo não é um .shn do Aprendendo Palavras.':
+    'このファイルは Aprendendo Palavras の .shn ではありません。',
+  'Este arquivo .shn foi salvo por uma versão mais nova do app. Atualize a página e abra de novo.':
+    'この .shn ファイルは新しいバージョンのアプリで保存されました。ページを更新して、もう一度開いてください。',
+  'O arquivo .shn está incompleto ou corrompido.': '.shn ファイルが不完全か、破損しています。',
+  'A lista de arquivos do .shn está ausente ou corrompida.':
+    '.shn 内のファイル一覧がないか、破損しています。',
+  'O .shn tem um arquivo que não deveria estar nele.':
+    '.shn に含まれるはずのないファイルがあります。',
+  'Falta um arquivo dentro do .shn.': '.shn 内のファイルが足りません。',
+  'O .shn foi alterado fora do app e não pode ser aberto.':
+    '.shn はアプリの外で変更されたため、開けません。',
+  'O .shn tem um arquivo com um caminho não permitido.':
+    '.shn に許可されていないパスのファイルがあります。',
+  'O .shn aceita só imagens PNG, JPEG e WebP.': '.shn で使える画像は PNG、JPEG、WebP だけです。',
+  'O .shn tem imagens que esta versão do app não sabe onde usar. Atualize a página e abra de novo.':
+    '.shn に、このバージョンのアプリでは使う場所がわからない画像があります。ページを更新して、もう一度開いてください。',
+  'O arquivo .shn é grande demais (limite de 120 MB).':
+    '.shn ファイルが大きすぎます（上限 120 MB）。',
+  'O texto do .shn é grande demais (limite de 20 MB).':
+    '.shn のテキストが大きすぎます（上限 20 MB）。',
+  'Uma imagem do .shn é grande demais (limite de 2 MB).':
+    '.shn に大きすぎる画像があります（上限 2 MB）。',
+  'O .shn chegou ao limite de 1.000 imagens.': '.shn の画像が上限の 1,000 枚に達しました。',
 };

@@ -21,7 +21,7 @@ Começar um Caderno sem precisar de um material antes. O Caderno nasce com o pri
 1. "Criar Caderno" abre o diálogo: tipo do Caderno e modo de revisão, título, criador, idioma (o idioma-base no tipo Idiomas, fixo depois; nos outros tipos, o idioma padrão dos conteúdos) e o primeiro conteúdo (tipo, campos, etiquetas, título e texto). Sem mexer nas opções, nasce um Caderno de Idiomas com a escada.
 2. Palavras e Frases levam um item por linha (linhas vazias, espaços das pontas e repetições saem). Os tipos de texto levam o texto inteiro.
 3. Sem título do conteúdo, vale a primeira linha do texto, até 80 caracteres (`WRITTEN_TITLE_LENGTH`).
-4. O Caderno criado abre na tela Revisar, no card "Cadernos abertos", e ainda não está em nenhum arquivo. O estado do salvamento diz isso até a pessoa usar "Salvar meu Caderno".
+4. O Caderno criado abre na tela Revisar, no card "Cadernos abertos", com o nome `caderno_<título>.shn`, e ainda não está em nenhum arquivo. O estado do salvamento diz isso até a pessoa usar "Salvar meu Caderno", que baixa o `.shn` ([Salvar meu Caderno](notebook-save.md)).
 
 ## Alternativas e cancelamento
 

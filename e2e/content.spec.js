@@ -6,6 +6,7 @@ import {
   test,
   checkAccessibility,
   uploadFile,
+  readNotebook,
 } from './support.js';
 
 /**
@@ -61,7 +62,7 @@ test('Diário pelo cartão: a data de hoje, a prévia, o Caderno novo e o JSON b
   await checkAccessibility(page, 'Cadernos abertos (mudanças só na visita)');
   const saved = await saveNotebook(page, card);
   await expect(status).toContainText(`Caderno gerado: ${saved.nome}.`);
-  const notebook = JSON.parse(saved.bytes.toString());
+  const notebook = await readNotebook(saved);
   expect(notebook.tipo).toBe('diario');
   expect(notebook.sessoes[0]).toMatchObject({
     titulo: 'Um dia de chuva',
@@ -101,8 +102,8 @@ test('Conteúdo livre num Caderno aberto: "Onde entra" e "Tornar Misto"', async 
   await dialog.getByLabel('Onde entra').selectOption({ label: 'No início do Caderno' });
   const previous = await dialog.locator('.content-add__choices').elementHandle();
   await dialog.locator('[data-notebook-file]').setInputFiles({
-    name: 'manual.json',
-    mimeType: 'application/json',
+    name: 'manual.shn',
+    mimeType: '',
     buffer: manual.bytes,
   });
   await previous.waitForElementState('hidden');
@@ -113,7 +114,7 @@ test('Conteúdo livre num Caderno aberto: "Onde entra" e "Tornar Misto"', async 
   await page.getByRole('button', { name: 'Tornar Misto' }).click();
   await expect(card).toContainText('2 conteúdos');
   const saved = await saveNotebook(page, card);
-  const notebook = JSON.parse(saved.bytes.toString());
+  const notebook = await readNotebook(saved);
   expect(notebook.tipo).toBe('misto');
   expect(notebook.sessoes.map((lesson) => lesson.tipo)).toEqual(['livre', 'documentacao']);
 });
@@ -204,7 +205,7 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   const card = page.locator('li.material--notebook').filter({ hasText: 'Diário de viagem' });
   await expect(card).toContainText('1 conteúdo');
-  const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
+  const notebook = await readNotebook(await saveNotebook(page, card));
   expect(notebook.sessoes[0]).toMatchObject({
     titulo: 'Dia de praia',
     tipo: 'diario',
@@ -274,7 +275,7 @@ test('editar um Diário do Caderno no editor geral e o "Novo conteúdo" pela esc
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   await expect(card).toContainText('2 conteúdos');
 
-  const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
+  const notebook = await readNotebook(await saveNotebook(page, card));
   expect(notebook.sessoes.map((s) => s.conteudo.texto)).toEqual([
     'Comecei o curso de cerâmica.',
     'Segundo dia.',
@@ -332,7 +333,7 @@ test('Nota do conteúdo: a barra, a prévia, o arquivo avulso, o Caderno e a vol
   await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
   const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
   await expect(card).toContainText('1 conteúdo');
-  const notebook = JSON.parse((await saveNotebook(page, card)).bytes.toString());
+  const notebook = await readNotebook(await saveNotebook(page, card));
   expect(notebook.sessoes[0].notaConteudo).toBe(markdown);
   expect(notebook.sessoes[0].conteudo).not.toHaveProperty('notaConteudo');
 });

@@ -14,7 +14,7 @@ import { SAVE_CONTEXTS, SAVE_STATES, saveStatus } from '../../study/save-status.
 import { focusTarget } from '../../ui/manageFocus.js';
 import { saveStatusHtml } from '../../ui/saveStatus.js';
 import { CREATE_NOTEBOOK_TEXTS } from '../../ui/notebookActions.js';
-import { notebookDownloadHtml } from '../../ui/notebookDownload.js';
+import { exportSummaryHtml, notebookDownloadHtml } from '../../ui/notebookDownload.js';
 import { EDIT_NOTEBOOK_TEXTS, editNotebookLabel } from '../../ui/editNotebook.js';
 import { fill, uiLanguage } from './texts.js';
 
@@ -45,7 +45,7 @@ export function renderWorkspace(screen) {
           </div>
           <div class="card" id="manageChanges"></div>
           <div class="card" id="manageDownload">
-            ${notebookDownloadHtml('gerenciar', {
+            ${notebookDownloadHtml('gerenciar', screen.notebook, {
               avisoCopiaQuebrada: pendingBrokenCopyNotice(origin),
               openEntry: true,
             })}
@@ -67,6 +67,7 @@ export function refresh(screen) {
   render($('#manageInfo', screen.root), screen.infoHtml());
   render($('#manageLessons', screen.root), screen.lessonsHtml());
   render($('#manageChanges', screen.root), screen.changesHtml());
+  render($('[data-export-summary-table]', screen.root), exportSummaryHtml(screen.notebook));
   screen.renderLocation();
   if (!focus) return;
   const usable = (element) => element && !element.disabled;

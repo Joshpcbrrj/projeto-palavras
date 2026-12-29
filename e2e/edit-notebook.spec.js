@@ -1,4 +1,12 @@
-import { download, open, uploadFile, expect, test, checkAccessibility } from './support.js';
+import {
+  download,
+  open,
+  uploadFile,
+  expect,
+  test,
+  checkAccessibility,
+  readNotebook,
+} from './support.js';
 
 /**
  * "Novo conteúdo" do card: a Receita é escolhida no grupo "Outros tipos" e vai ao editor geral
@@ -82,7 +90,7 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   const saved = await download(page, () =>
     card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const notebook = JSON.parse(saved.bytes.toString());
+  const notebook = await readNotebook(saved);
   expect(notebook.tipo).toBe('musica');
   expect(notebook.versaoConteudo).toBe(1);
   expect(notebook.sessoes.map((s) => s.tipo)).toEqual(['letra', 'receita']);

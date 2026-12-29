@@ -8,11 +8,12 @@
  *   data nem hora.
  *
  * O nome do arquivo aberto é dado da sessão da tela, nunca do JSON do Caderno. Ele só vale
- * quando termina em `.json`, `.pdf` ou `.epub`: alguns seletores de arquivo do celular dão um
+ * quando termina em `.shn`, `.json`, `.pdf` ou `.epub`: alguns seletores de arquivo do celular dão um
  * nome genérico, sem extensão, e aí o nome cai em `caderno_<título>`, como num nome com
  * caracteres que o sistema recusa.
  */
 
+import { isNotebookDataFile } from './notebook-file-types.js';
 import { notebookBaseName } from './notebook-content.js';
 
 /** Textos do título no "Editar Caderno" (E12; traduzidos pelo catálogo, nos 8 idiomas). */
@@ -24,7 +25,7 @@ export const RENAME_TEXTS = Object.freeze({
 /** Tamanho máximo do nome aberto aproveitado (sem a extensão). */
 export const MAX_OPENED_NAME = 200;
 
-const OPENED = /^(.*)\.(?:json|pdf|epub)$/i;
+const OPENED = /^(.*)\.(?:shn|json|pdf|epub)$/i;
 const COPY_SUFFIX = /\s*\(\d+\)$/;
 // eslint-disable-next-line no-control-regex
 const INVALID = /[<>:"/\\|?*\u0000-\u001f]/;
@@ -51,7 +52,7 @@ export function openedBaseName(fileName) {
 }
 
 /**
- * Nome-base dos arquivos de um download (o mesmo no JSON, no PDF, no EPUB e no ZIP): o do
+ * Nome-base dos arquivos de um download (o mesmo no `.shn`, no JSON, no PDF, no EPUB e no ZIP): o do
  * arquivo aberto, se a pessoa não renomeou o Caderno no app; senão, `caderno_<título>`.
  * @param {object} notebook a versão baixada
  * @param {{openedName?: string, renamed?: boolean}} [options]
@@ -61,19 +62,21 @@ export function downloadBaseName(notebook, { openedName, renamed = false } = {})
 }
 
 /**
- * Nome do arquivo aberto de um Caderno (entrada de `registerOpenNotebook`). O JSON é o arquivo
- * principal (Decisão 11): quando o Caderno mostrado veio de um PDF ou EPUB completo e o JSON
- * da mesma versão também foi aberto, vale o nome do JSON.
+ * Nome do arquivo aberto de um Caderno (entrada de `registerOpenNotebook`). O `.shn` e o JSON
+ * guardam o Caderno: quando o mostrado veio de um PDF ou EPUB completo e um deles, da mesma
+ * versão, também foi aberto, vale o nome dele.
  * @param {{fileName: string, arquivo: string, arquivos?: object[]}} openEntry
  */
 export function openedFileName(openEntry) {
-  if (openEntry.arquivo === 'json') return openEntry.fileName;
+  if (isNotebookDataFile(openEntry.arquivo)) return openEntry.fileName;
   const files = openEntry.arquivos || [];
   const shown = files.find((file) => file.fileName === openEntry.fileName);
-  const json = [...files]
+  const data = [...files]
     .reverse()
-    .find((file) => file.arquivo === 'json' && file.versaoConteudo === shown?.versaoConteudo);
-  return json?.fileName ?? openEntry.fileName;
+    .find(
+      (file) => isNotebookDataFile(file.arquivo) && file.versaoConteudo === shown?.versaoConteudo
+    );
+  return data?.fileName ?? openEntry.fileName;
 }
 
 /** O título do Caderno é outro que o do arquivo enviado (o Gerenciar desfaz e volta). */

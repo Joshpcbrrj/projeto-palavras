@@ -1,8 +1,8 @@
 /**
  * Cadernos abertos na tela Revisar (fase P10): junta os arquivos do mesmo Caderno.
  *
- * O JSON é o arquivo principal. Um Caderno completo também traz os dados; um Caderno leve
- * só traz a identificação e fica "aguardando o JSON" até o JSON do mesmo `id` ser aberto,
+ * O `.shn` e o JSON trazem o Caderno. Um Caderno completo também traz os dados; um Caderno leve
+ * só traz a identificação e fica aguardando até o `.shn` ou o JSON do mesmo `id` ser aberto,
  * em qualquer ordem. Os arquivos do mesmo Caderno ficam registrados em `arquivos`, para
  * comparar as versões (`versaoConteudo`) de cada um e avisar qual é o mais recente.
  *
@@ -38,7 +38,7 @@ import {
 /** Valores de `arquivo` usados aqui (os mesmos de `NOTEBOOK_FILES` do importador). */
 const BROKEN = 'quebrado';
 const FULL = 'completo';
-const JSON_FILE = 'json';
+const SHN_FILE = 'shn';
 
 /** Estado inicial: Cadernos com dados e Cadernos leves (ou quebrados) aguardando o JSON. */
 export const emptyOpenNotebooksState = () => ({ notebooks: [], lightOnes: [] });
@@ -393,7 +393,7 @@ export function downloadVersion(
 }
 
 /**
- * A versão revisada foi baixada (JSON ou ZIP): sem o selo e sem o aviso ao sair. O Caderno
+ * A versão revisada foi baixada (`.shn`, JSON ou ZIP): sem o selo e sem o aviso ao sair. O Caderno
  * criado no app deixa de ser novo: a próxima mudança gera a versão 2 (E11). `fileName`, o
  * arquivo gerado, fica só na visita, para a linha de estado (Estabilização 11).
  */
@@ -423,8 +423,8 @@ export function openNotebookSaveStatus(openEntry) {
 }
 
 /**
- * Registra o Caderno criado na tela inicial (E11, Decisão 71d) como um Caderno aberto: o JSON
- * ainda não baixado, com o nome `caderno_<título>.json`, a marca de criado (a versão 1 sai no
+ * Registra o Caderno criado na tela inicial (E11, Decisão 71d) como um Caderno aberto: o `.shn`
+ * ainda não baixado, com o nome `caderno_<título>.shn`, a marca de criado (a versão 1 sai no
  * primeiro download, mesmo com lições novas e edições antes dele) e o download pendente (o
  * aviso ao sair). Nada é guardado no navegador.
  */
@@ -433,8 +433,8 @@ export function registerCreatedNotebook(state, notebook, { previousType } = {}) 
     formato: notebook.formato,
     id: notebook.id,
     caderno: notebook,
-    fileName: `${notebookBaseName(notebook)}.json`,
-    arquivo: JSON_FILE,
+    fileName: `${notebookBaseName(notebook)}.shn`,
+    arquivo: SHN_FILE,
     identificacao: null,
   });
   return {

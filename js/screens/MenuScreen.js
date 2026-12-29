@@ -19,6 +19,7 @@ import {
   notebookFilesTarget,
   openFileTarget,
 } from '../study/home-actions.js';
+import { NOTEBOOK_ACCEPT } from '../study/notebook-file-types.js';
 import {
   CHOICE_DEPS,
   NOTEBOOK_DEPS,
@@ -45,8 +46,6 @@ export const HOME_TEXTS = Object.freeze({
   manualHelp: 'Tutorial com imagens, passo a passo',
   manualScreen: 'Ver na tela',
 });
-
-const NOTEBOOK_ACCEPT = '.json,.pdf,.epub,application/json,application/pdf,application/epub+zip';
 
 const uiLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;
 

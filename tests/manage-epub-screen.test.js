@@ -9,6 +9,7 @@
  */
 import { jsPDF } from 'jspdf';
 import * as fflate from 'fflate';
+import { acceptFor } from '../js/study/notebook-file-types.js';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountScreen } from './helpers/screens.js';
@@ -169,7 +170,7 @@ describe('envio do Caderno', () => {
     mount();
     expect($('#manageWorkspace').children).toHaveLength(0);
     expect(text('#manageUpload')).toBe(T.semArquivo);
-    expect($('#manageFiles').accept).toBe('.epub,.json,application/epub+zip,application/json');
+    expect($('#manageFiles').accept).toBe(acceptFor('epub', 'shn', 'json'));
     expect(text('h2, h1')).toContain(T.titulo);
 
     await upload(new File(['{ quebrado'], 'ruim.json', { type: 'application/json' }));
@@ -185,7 +186,7 @@ describe('envio do Caderno', () => {
     await upload(new File(['x'], 'caderno.pdf', { type: 'application/pdf' }));
     await upload(new File(['x'], 'outro.bin', { type: 'application/pdf' }));
     const message =
-      '"caderno.pdf" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.';
+      '"caderno.pdf" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.';
     expect(mocks.toast.erro).toHaveBeenCalledWith(message);
     expect(mocks.toast.erro).toHaveBeenCalledWith(message.replace('caderno.pdf', 'outro.bin'));
     expect($('#manageWorkspace').children).toHaveLength(0);

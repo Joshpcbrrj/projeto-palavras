@@ -109,14 +109,14 @@ describe('Cadernos abertos', () => {
     expect(root.querySelector('#materialsArea').textContent).toContain('Cadernos abertos (1)');
   });
 
-  test('Caderno leve sozinho pede o JSON; com o JSON, deixa de aguardar', async () => {
+  test('Caderno leve sozinho pede o .shn ou o JSON; com o JSON, deixa de aguardar', async () => {
     const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync });
     choose('#epubInput', [new File([bytes], 'leve.epub', { type: 'application/epub+zip' })]);
     await vi.waitFor(() =>
       expect(toast.aviso).toHaveBeenCalledWith(NOTEBOOK_MESSAGES.dependsOnJson)
     );
     const light = root.querySelector('[data-light-notebook]');
-    expect(light.textContent).toContain('Aguardando o JSON');
+    expect(light.textContent).toContain('Aguardando o Caderno');
     expect(light.textContent).toContain(NOTEBOOK_MESSAGES.dependsOnJson);
     expect(light.textContent).toContain('leve.epub');
     expect(light.textContent).toContain(notebook.id);

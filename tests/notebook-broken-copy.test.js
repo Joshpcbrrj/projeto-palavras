@@ -198,9 +198,9 @@ describe('aviso reforçado dentro do novo Caderno', () => {
 
   test('o painel de download repete o aviso só quando pedido', () => {
     const div = document.createElement('div');
-    div.innerHTML = String(notebookDownloadHtml(0, { avisoCopiaQuebrada: true }));
+    div.innerHTML = String(notebookDownloadHtml(0, notebook, { avisoCopiaQuebrada: true }));
     expect(div.querySelector('[data-broken-copy-notice]').textContent).toContain(NOTICE);
-    div.innerHTML = String(notebookDownloadHtml(0));
+    div.innerHTML = String(notebookDownloadHtml(0, notebook));
     expect(div.querySelector('[data-broken-copy-notice]')).toBeNull();
   });
 });

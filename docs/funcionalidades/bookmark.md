@@ -37,4 +37,4 @@ O site não guarda o arquivo. Sair de uma sessão sem salvar pergunta antes.
 
 ## Evolução
 
-Arquivo `.shn` com o progresso dentro ([questão 13](../../prompts/decisoes/13-formato-shn.md), Decisão 97; o destino do Marcador em `.json` fica para o ciclo 05 depois do Prompt 3). A partir da 4.0.0, nenhum arquivo da versão 3 abre, nem os Marcadores (Decisões 51 e 97).
+O [`.shn`](notebook-save.md) do Caderno já leva o progresso de cada item, mas não o ponto em que a pessoa parou: ele continua só no Marcador, em `.json`, e entra no `.shn` no [Prompt 70](../../prompts/abertos/70-estudo-rapido-e-continuar-de-onde-parei.md) (Decisões 102 e 109). A partir da 4.0.0, nenhum arquivo da versão 3 abre, nem os Marcadores (Decisões 51 e 97).

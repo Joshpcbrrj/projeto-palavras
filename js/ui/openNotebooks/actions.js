@@ -40,6 +40,7 @@ import {
   downloadVersion,
 } from '../../study/open-notebooks.js';
 import { applyOpenNotes } from '../../study/notebook-notes.js';
+import { hasNotebookData } from '../../study/notebook-file-types.js';
 import { manageHref } from '../../study/home-actions.js';
 import { SAVE_STATES, SAVE_STATUS_TEXTS, saveStatus } from '../../study/save-status.js';
 import { downloadFromPanel, keepsNotebook } from '../notebookDownload.js';
@@ -87,7 +88,7 @@ export function versionToDownload(visit, openEntry) {
   };
 }
 
-/** Passa para o jeito separado: o JSON e o Caderno leve no formato do arquivo aberto. */
+/** Passa para o jeito separado: o `.shn` e o Caderno leve no formato do arquivo aberto. */
 export async function downloadSeparately(visit, button, openEntry) {
   button.disabled = true;
   try {
@@ -204,7 +205,7 @@ export async function editOpenNotebook(visit, index, onChange) {
       let selected = visit.state.notebooks.find((c) => c.id === id);
       navigate(manageHref(selected).slice(2), {
         entry: selected,
-        fullWithoutJson: !selected.arquivos.some((a) => a.arquivo === NOTEBOOK_FILES.JSON),
+        fullWithoutJson: !hasNotebookData(selected.arquivos),
         onSaved(version) {
           // Uma geração antiga não pode sobrescrever outra edição da visita.
           if (!visit.state.notebooks.includes(selected)) return;
@@ -309,8 +310,8 @@ export async function editOpenLesson(visit, index, lessonId, onChange, { go = na
 }
 
 /**
- * Baixa um arquivo pelo painel de download de um Caderno do card. O JSON (sozinho ou no ZIP)
- * guarda a revisão: sai o selo e o aviso ao sair da tela. A linha de estado (Estabilização 11)
+ * Baixa um arquivo pelo painel de download de um Caderno do card. O `.shn` (sozinho ou no ZIP) e o
+ * JSON guardam a revisão: sai o selo e o aviso ao sair da tela. A linha de estado (Estabilização 11)
  * diz o que ficou: o Caderno gerado, ou as mudanças ainda só na visita depois do PDF e do EPUB.
  * Uma mudança durante a geração não entra no arquivo: o aviso único da Estabilização 01 diz
  * isso, e a pendência continua.
@@ -339,7 +340,7 @@ export function downloadFromCard(visit, downloadPanel, button) {
       }
       return;
     }
-    // O JSON (sozinho ou no ZIP) guarda a revisão: sai o selo e o aviso ao sair da tela.
+    // O .shn (sozinho ou no ZIP) e o JSON guardam a revisão: sai o selo e o aviso ao sair da tela.
     visit.state = {
       ...visit.state,
       notebooks: visit.state.notebooks.map((c) =>

@@ -20,7 +20,7 @@ Mudar os dados do Caderno inteiro: título, criador e tipo.
 
 1. Pela tela inicial, a pessoa escolhe o Caderno no diálogo "Escolha o Caderno" (os abertos nesta visita) ou usa "Abrir outro arquivo". Sem Caderno aberto, o seletor de arquivo abre direto.
 2. O diálogo "Editar Caderno" mostra título, criador e tipo, com a validação no próprio diálogo.
-3. No card, o Caderno ganha o selo "Editado nesta visita" até o JSON ser baixado. No Gerenciar, a mudança entra na lista de alterações e no "Desfazer".
+3. No card, o Caderno ganha o selo "Editado nesta visita" até o `.shn` ou o JSON ser baixado. No Gerenciar, a mudança entra na lista de alterações e no "Desfazer".
 4. Dentro do "Editar Caderno" da tela inicial ficam "Editar um conteúdo" (pede o número e o título, [Editar um conteúdo](content-edit.md)) e "Gerenciar páginas e conteúdos", que abre o Gerenciar com o Caderno escolhido, sem pedir o arquivo de novo.
 
 ## Alternativas

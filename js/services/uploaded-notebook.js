@@ -22,6 +22,7 @@
 import { isEpubFile, readEpubFile } from '../epub/importer.js';
 import { NOTEBOOK_FILES } from '../files/importer.js';
 import { readFile } from '../pdf/importer.js';
+import { hasNotebookData } from '../study/notebook-file-types.js';
 import { NOTEBOOK_FORMAT, NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../study/open-notebooks.js';
 
@@ -102,7 +103,7 @@ export function uploadState({ notebooks, lightOnes }) {
       state: UPLOAD_STATES.READY,
       openEntry,
       // Caderno completo enviado sem o JSON: o aviso da Decisão 11.
-      completo: !openEntry.arquivos.some((a) => a.arquivo === NOTEBOOK_FILES.JSON),
+      completo: !hasNotebookData(openEntry.arquivos),
     };
   }
   if (lightOnes.length) {

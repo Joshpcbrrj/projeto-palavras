@@ -544,8 +544,6 @@ export default {
   'Nenhuma frase encontrada no texto.': 'No sentences found in the text.',
   'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
     'Open PDFs from the app or other PDFs with selectable text, TXT/MD files, or JSON backups. Scanned PDFs without selectable text are not supported.',
-  'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
-    'PDF, TXT, MD, or JSON · several files at once',
   'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
     'Open an exported PDF to resume a review, or a PDF with selectable text to study its content.',
   'Arquivos abertos ({n})': 'Open files ({n})',
@@ -676,8 +674,6 @@ export default {
     'Could not open "{x}". The PDF may be damaged.',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     '"{x}" has no selectable text (it may be a scanned/image PDF).',
-  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
-    'Unsupported format: "{x}". Use PDF, TXT, MD, SRT, VTT, or JSON.',
   'Kit de estudo (PDF + MP3)': 'Study kit (PDF + MP3)',
   'Exportar áudio (MP3)': 'Export audio (MP3)',
   '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · segments: {n} · ≈ {d} · MP3 ≈ {v} MB',
@@ -886,50 +882,19 @@ export default {
   'dia que ainda não chegou': 'day not reached yet',
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
-  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
-    'The data copy in this notebook was changed outside the app and cannot be used. Open the notebook JSON.',
-  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
-    'This notebook has no data copy: the file may have been converted or edited in another program. Open the notebook JSON.',
-  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
-    "This is a light notebook: it depends on the JSON. Also open this notebook's JSON to review.",
   'Arquivos do Caderno': 'Notebook files',
-  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    'For more safety and smaller files, download the notebook and the JSON separately.',
-  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
-    "The JSON is the notebook's main file. This file carries a copy of it to reopen in the app, but it is made for reading and studying.",
   'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
     'To reopen it in the app, do not convert or edit this file in other programs.',
-  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
-    'This is a light notebook, without the data copy. The JSON is the main file: keep it with this file, which is for reading and studying.',
-  'Para revisar no app, abra o JSON deste Caderno.':
-    "To review in the app, open this notebook's JSON.",
-  'Aguardando o JSON': 'Waiting for the JSON',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
-  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
-    "Reminder: the JSON is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
-  'Aviso: a partir da versão 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
-    'Notice: starting with version 4.0.0, notebooks, PDFs, EPUBs and bookmarks from this version will no longer open in the app, and they will not be converted. The PDF and the EPUB stay readable in any reader.',
-  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    'You opened a full notebook. For more safety and smaller files, download the notebook and the JSON separately.',
-  'Baixar agora o JSON e o Caderno leve (ZIP)':
-    'Download the JSON and the light notebook now (ZIP)',
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
     'Some files of this notebook have different versions. The most recent is "{nome}", version {n}.',
-  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
-    'The JSON for version {n} is not open: open it to review the most recent version.',
   'Baixar arquivos do Caderno': 'Download notebook files',
   'Salvar meu Caderno': 'Save my notebook',
-  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
-    'This file is your notebook. Keep it to continue later.',
   'Versão para ler ou imprimir': 'Version to read or print',
   'Caderno completo': 'Full notebook',
   'PDF completo': 'Full PDF',
   'EPUB completo': 'Full EPUB',
-  'O JSON, o PDF e o EPUB leves num arquivo só.':
-    'The JSON and the light PDF and EPUB in a single file.',
-  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
-    'You sent a full notebook without the JSON. Use "Save my notebook" to keep the JSON separately.',
   'Baixar tudo (ZIP)': 'Download all (ZIP)',
   'Baixar PDF': 'Download PDF',
   'Baixar EPUB': 'Download EPUB',
@@ -937,8 +902,6 @@ export default {
   'Não foi possível baixar os arquivos do Caderno.': 'Could not download the notebook files.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
-  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
-    "This notebook's JSON copy is broken: the file was probably converted or edited outside the app. Open the separate JSON or another intact notebook with the same id.",
   'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
     'Last time, the copy of your notebook’s JSON was broken. Avoid opening or converting the file outside the app to prevent the problem.',
   'Cópia do JSON quebrada': 'Broken JSON copy',
@@ -971,8 +934,6 @@ export default {
     'The internal creation date and time of each entry (the app uses the moment it rebuilds the JSON).',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'Could not read the EPUB. The file may be incomplete or corrupt. Use another copy or the JSON file.',
-  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
-    'The EPUB text and structure exceed 120 MiB. Use the notebook JSON file.',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'The EPUB cover image is missing, unsupported or too large.',
   'Um ou mais capítulos do EPUB não puderam ser lidos.':
@@ -1021,13 +982,9 @@ export default {
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     'It comes from the material. Your choice overrides automatic detection.',
   'Acrescentar conteúdo': 'Add entry',
-  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Notebook file (JSON, PDF or EPUB)',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     'The file you send is not changed: the app creates a new version to download.',
-  'Escolher o JSON deste Caderno': 'Choose the JSON of this notebook',
   'Lendo o Caderno…': 'Reading the notebook…',
-  'Envie o JSON, o PDF ou o EPUB do Caderno.':
-    'Send the JSON, the PDF or the EPUB of the notebook.',
   'Caderno pronto para baixar': 'Notebook ready to download',
   'Caderno criado.': 'Notebook created.',
   'Conteúdo adicionado ao Caderno.': 'Entry added to the notebook.',
@@ -1123,7 +1080,6 @@ export default {
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     'Review recorded. Download the new version of the notebook to keep it.',
   'Revisado no app, ainda não baixado': 'Reviewed in the app, not downloaded yet',
-  'JSON de jornada atualizado': 'Journey JSON updated',
   'Resumo da revisão': 'Review summary',
   'Conteúdos revisados: {n}': 'Entries reviewed: {n}',
   'Lembrei: {n}': 'I remembered: {n}',
@@ -1163,10 +1119,6 @@ export default {
   'Gerenciar Caderno (PDF)': 'Manage notebook (PDF)',
   'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'See the pages of the notebook, delete pages and entries, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
-  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
-    'Drag the PDF or the JSON of the notebook here or click to choose',
-  'PDF ou JSON do Caderno': 'PDF or JSON of the notebook',
-  'Envie o PDF ou o JSON do Caderno.': 'Upload the PDF or the JSON of the notebook.',
   'Abrir outro Caderno?': 'Open another notebook?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'The changes to this notebook have not been downloaded yet and will be lost.',
@@ -1233,8 +1185,6 @@ export default {
     'After renaming, downloaded files are named caderno_<title>.',
   'Caderno renomeado.': 'Notebook renamed.',
   'Caderno renomeado: {titulo}': 'Notebook renamed: {titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'Open the JSON or the PDF of the notebook to review the entries.',
   'Abra o EPUB do Caderno para revisar os conteúdos.':
     'Open the EPUB of the notebook to review the entries.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
@@ -1243,14 +1193,6 @@ export default {
   'Gerenciar Caderno (EPUB)': 'Manage notebook (EPUB)',
   'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'See the chapters of the notebook, delete sections and entries, change the order and the review dates and mark the items. The uploaded file does not change: the app creates a new version to download.',
-  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
-    'Drag the EPUB or the JSON of the notebook here or click to choose',
-  'EPUB ou JSON do Caderno': 'EPUB or JSON of the notebook',
-  'Envie o EPUB ou o JSON do Caderno.': 'Upload the EPUB or the JSON of the notebook.',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
-    '"{arquivo}" is a PDF. For it, use Manage notebook (PDF). Here, upload the EPUB or the JSON of the notebook.',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
-    '"{arquivo}" is an EPUB. For it, use Manage notebook (EPUB). Here, upload the PDF or the JSON of the notebook.',
   'Capítulos do Caderno': 'Notebook chapters',
   Capítulo: 'Chapter',
   'Capítulo {n} de {total}': 'Chapter {n} of {total}',
@@ -1400,9 +1342,8 @@ export default {
   'Um item por linha.': 'One item per line.',
   'Escreva como quiser: as quebras de linha ficam.': 'Write as you like: line breaks are kept.',
   'Novo conteúdo · {titulo}': 'New entry · {titulo}',
-  'Conteúdo acrescentado. Baixe o JSON para guardar.': 'Entry added. Download the JSON to keep it.',
-  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
-    'This notebook is only kept when you download the JSON. Nothing is stored on the site.',
+  'Este Caderno só fica guardado quando você salva o .shn ou o JSON. Nada é guardado no site.':
+    'This notebook is only kept when you save the .shn or the JSON. Nothing is stored on the site.',
   'Escreva o texto do conteúdo.': 'Write the entry text.',
   'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
     'This notebook type does not accept entries of this type. To gather entries on other topics, use a Mixed notebook.',
@@ -1440,8 +1381,6 @@ export default {
   'Abrir Caderno': 'Open notebook',
   'Comece um Caderno novo: idiomas, música, culinária, misto…':
     'Start a new notebook: languages, music, cooking, mixed…',
-  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
-    'Open a notebook (JSON, PDF or EPUB) to study or review.',
   'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
     'Change the title and type, and manage the entries and review mode.',
   'Caderno ou texto': 'Notebook or text',
@@ -1653,8 +1592,6 @@ export default {
   'As mudanças estão só neste Caderno aberto.': 'The changes are only in this open notebook.',
   'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
     'Use "Save my notebook" to keep the new version in a file.',
-  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
-    'The changes are only kept in the JSON: use "Save my notebook".',
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     'New changes won’t be included in this download. Download the notebook again to include them.',
   'Editado nesta visita': 'Edited during this visit',
@@ -1696,8 +1633,6 @@ export default {
   'Abra um Caderno para ver as revisões.': 'Open a notebook to see its reviews.',
   'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
     'Notebooks left out of the calendar, with two different copies: {n}.',
-  'Cadernos fora do calendário, à espera do JSON: {n}.':
-    'Notebooks left out of the calendar, waiting for the JSON: {n}.',
   'Ver os Cadernos abertos': 'See the open notebooks',
   'Este conteúdo não está mais na revisão de hoje.':
     'This entry is no longer due for review today.',
@@ -1756,4 +1691,114 @@ export default {
   'Outra sessão': 'Another session',
   'Voltar à fila': 'Back to the queue',
   'Ficaram em "Revisar"': 'Still marked "Review"',
+  'O que vai em cada arquivo': 'What goes in each file',
+  'O que vai': 'What goes in',
+  'PDF e EPUB': 'PDF and EPUB',
+  Progresso: 'Progress',
+  Imagens: 'Images',
+  'Reabre como Caderno': 'Reopens as a notebook',
+  Sim: 'Yes',
+  Não: 'No',
+  'Não há': 'None',
+  'Só para ler': 'For reading only',
+  'Só a capa': 'Only the cover',
+  'Só as dos conteúdos': 'Only the ones in the entries',
+  'Só refazendo, com perdas': 'Only by rebuilding, with losses',
+  'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
+    'The point where you stopped studying does not go in any of them: use the bookmark.',
+  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'Drag the EPUB, the .shn or the JSON of the notebook here or click to choose',
+  'EPUB, .shn ou JSON do Caderno': 'EPUB, .shn or JSON of the notebook',
+  'Envie o EPUB, o .shn ou o JSON do Caderno.':
+    'Upload the EPUB, the .shn or the JSON of the notebook.',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
+    '"{arquivo}" is a PDF. For it, use Manage notebook (PDF). Here, upload the EPUB, the .shn or the JSON of the notebook.',
+  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'Drag the PDF, the .shn or the JSON of the notebook here or click to choose',
+  'PDF, .shn ou JSON do Caderno': 'PDF, .shn or JSON of the notebook',
+  'Envie o PDF, o .shn ou o JSON do Caderno.':
+    'Upload the PDF, the .shn or the JSON of the notebook.',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
+    '"{arquivo}" is an EPUB. For it, use Manage notebook (EPUB). Here, upload the PDF, the .shn or the JSON of the notebook.',
+  'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    "Reminder: the .shn is the notebook's main file, and the site saves nothing. The PDF and the EPUB are for reading and studying.",
+  'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
+    'Notice: starting with version 4.0.0, notebooks (.shn and JSON), PDFs, EPUBs and bookmarks from this version will no longer open in the app, and they will not be converted. The PDF and the EPUB stay readable in any reader.',
+  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'Open the .shn, the JSON or the PDF of the notebook to review the entries.',
+  'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Open a notebook (.shn, JSON, PDF or EPUB) to study or review.',
+  'Caderno atualizado para o download': 'Notebook updated for the download',
+  'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    'For more safety and smaller files, save the notebook as .shn and download the PDF or the EPUB separately.',
+  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
+    "The .shn is the notebook's main file. This file carries a copy of the data to reopen in the app, but it is made for reading and studying.",
+  'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
+    'This file is for reading and studying. The notebook is in the .shn or the JSON: keep one of them with this file.',
+  'Para revisar no app, abra o .shn ou o JSON deste Caderno.':
+    "To review in the app, open this notebook's .shn or JSON.",
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o .shn ou o JSON do Caderno.':
+    'The data copy in this notebook was changed outside the app and cannot be used. Open the notebook .shn or JSON.',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o .shn ou o JSON do Caderno.':
+    'This notebook has no data copy: the file may have been converted or edited in another program. Open the notebook .shn or JSON.',
+  'Este arquivo é só para ler. Para revisar, abra também o .shn ou o JSON deste Caderno.':
+    "This file is for reading only. To review, also open this notebook's .shn or JSON.",
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o .shn, o JSON ou outro Caderno íntegro com o mesmo id.':
+    "This notebook's JSON copy is broken: the file was probably converted or edited outside the app. Open the .shn, the JSON or another intact notebook with the same id.",
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o .shn ou o JSON do Caderno.':
+    'The EPUB text and structure exceed 120 MiB. Use the notebook .shn or JSON.',
+  'Cadernos fora do calendário, à espera do .shn ou do JSON: {n}.':
+    'Notebooks left out of the calendar, waiting for the .shn or the JSON: {n}.',
+  'Um Caderno grande pode levar alguns segundos.': 'A large notebook may take a few seconds.',
+  'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
+    'The changes are only kept in the .shn or the JSON: use "Save my notebook".',
+  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Notebook file (.shn, JSON, PDF or EPUB)',
+  'Escolher o .shn ou o JSON deste Caderno': 'Choose the .shn or the JSON of this notebook',
+  'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
+    'Send the .shn, the JSON, the PDF or the EPUB of the notebook.',
+  'Você enviou um PDF ou EPUB completo, sem o .shn nem o JSON. Use "Salvar meu Caderno" para guardar o Caderno.':
+    'You sent a full PDF or EPUB, without the .shn or the JSON. Use "Save my notebook" to keep the notebook.',
+  'Guarda os textos, as imagens e o progresso num arquivo só. Guarde-o para continuar depois.':
+    'Keeps the texts, the images and the progress in a single file. Keep it to continue later.',
+  'Salvar em JSON': 'Save as JSON',
+  'Arquivo de texto, sem compactação. De imagem, guarda só a capa.':
+    'A text file, not compressed. The cover is the only image it keeps.',
+  'O .shn, o PDF e o EPUB num arquivo só.': 'The .shn, the PDF and the EPUB in a single file.',
+  'Conteúdo acrescentado. Salve o Caderno para guardar.':
+    'Entry added. Save the notebook to keep it.',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    'You opened a full notebook. For more safety and smaller files, save the notebook as .shn and download the PDF or the EPUB separately.',
+  'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
+    'The notebook for version {n} is not open: open its .shn or JSON to review the most recent version.',
+  'Baixar agora o .shn e o Caderno leve (ZIP)':
+    'Download the .shn and the light notebook now (ZIP)',
+  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
+    'PDF, TXT, MD, .shn, or JSON · several files at once',
+  'Aguardando o Caderno': 'Waiting for the notebook',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
+    'Unsupported format: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN, or JSON.',
+  'Este arquivo não é um .shn do Aprendendo Palavras.':
+    'This file is not an Aprendendo Palavras .shn.',
+  'Este arquivo .shn foi salvo por uma versão mais nova do app. Atualize a página e abra de novo.':
+    'This .shn file was saved by a newer version of the app. Refresh the page and open it again.',
+  'O arquivo .shn está incompleto ou corrompido.': 'The .shn file is incomplete or corrupted.',
+  'A lista de arquivos do .shn está ausente ou corrompida.':
+    'The list of files in the .shn is missing or corrupted.',
+  'O .shn tem um arquivo que não deveria estar nele.':
+    'The .shn has a file that should not be in it.',
+  'Falta um arquivo dentro do .shn.': 'A file is missing from the .shn.',
+  'O .shn foi alterado fora do app e não pode ser aberto.':
+    'The .shn was changed outside the app and cannot be opened.',
+  'O .shn tem um arquivo com um caminho não permitido.':
+    'The .shn has a file with a path that is not allowed.',
+  'O .shn aceita só imagens PNG, JPEG e WebP.': 'The .shn accepts only PNG, JPEG and WebP images.',
+  'O .shn tem imagens que esta versão do app não sabe onde usar. Atualize a página e abra de novo.':
+    'The .shn has images that this version of the app does not know where to use. Refresh the page and open it again.',
+  'O arquivo .shn é grande demais (limite de 120 MB).':
+    'The .shn file is too large (120 MB limit).',
+  'O texto do .shn é grande demais (limite de 20 MB).':
+    'The text of the .shn is too large (20 MB limit).',
+  'Uma imagem do .shn é grande demais (limite de 2 MB).':
+    'An image in the .shn is too large (2 MB limit).',
+  'O .shn chegou ao limite de 1.000 imagens.': 'The .shn has reached the limit of 1,000 images.',
 };

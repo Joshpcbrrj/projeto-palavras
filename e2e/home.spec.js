@@ -1,5 +1,5 @@
 import { CDN } from '../js/config.js';
-import { download, open, expect, test, checkAccessibility } from './support.js';
+import { download, open, expect, test, checkAccessibility, readNotebook } from './support.js';
 
 /**
  * Tela inicial organizada pelo Caderno (E13, Decisão 74, com o layout do Prompt 3): as ações do
@@ -8,9 +8,9 @@ import { download, open, expect, test, checkAccessibility } from './support.js';
  */
 
 /** Clica num botão que abre o seletor de arquivo e escolhe o arquivo (conteúdo, não caminho). */
-async function chooseFile(page, trigger, { name, mimeType, text }) {
+async function chooseFile(page, trigger, { name, mimeType, content }) {
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), trigger.click()]);
-  await chooser.setFiles({ name, mimeType, buffer: Buffer.from(text) });
+  await chooser.setFiles({ name, mimeType, buffer: Buffer.from(content) });
 }
 
 /** Baixa o JSON do Caderno: sem isso, sair da tela Revisar pede confirmação (Prompt 22). */
@@ -115,8 +115,8 @@ test('"Editar Caderno", "Editar um conteúdo" e o Gerenciar pela tela inicial', 
   await expect(page.locator('#manageWorkspace')).toContainText('Caderno já aberto');
   await expect(page.locator('#manageLessons .manage-lesson')).toHaveCount(1);
   const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
-  const book = JSON.parse(saved.bytes.toString());
-  expect(book.id).toBe(JSON.parse(original.bytes.toString()).id);
+  const book = await readNotebook(saved);
+  expect(book.id).toBe((await readNotebook(original)).id);
   expect(book.titulo).toBe('Minhas músicas novas');
   await page.goto('./#/');
   await page.locator('[data-home-action="edit"]').click();
@@ -131,8 +131,8 @@ test('"Abrir Caderno" e o Ler: o Caderno vai ao card; o SRT, para estudar', asyn
   await page.goto('./#/');
   await chooseFile(page, page.locator('[data-home-action="open"]'), {
     name: saved.nome,
-    mimeType: 'application/json',
-    text: saved.bytes.toString(),
+    mimeType: '',
+    content: saved.bytes,
   });
   await expect(page.locator('#openNotebooksCard')).toBeFocused();
   await expect(page.locator('li.material--notebook')).toContainText('Minhas músicas');
@@ -142,7 +142,8 @@ test('"Abrir Caderno" e o Ler: o Caderno vai ao card; o SRT, para estudar', asyn
   await chooseFile(page, page.locator('[data-open-file="srt"]'), {
     name: 'filme.srt',
     mimeType: 'text/plain',
-    text: '1\n00:00:01,000 --> 00:00:02,000\nHello there.\n\n2\n00:00:03,000 --> 00:00:04,000\nGood morning.\n',
+    content:
+      '1\n00:00:01,000 --> 00:00:02,000\nHello there.\n\n2\n00:00:03,000 --> 00:00:04,000\nGood morning.\n',
   });
   await expect(page.locator('#materialsArea')).toContainText('filme');
   await checkAccessibility(page, 'SRT aberto pela tela inicial');
@@ -234,7 +235,7 @@ for (const format of ['pdf', 'epub']) {
     await expect(page).toHaveURL(new RegExp('gerenciar-' + format + '$'));
     await expect(page.locator('#manageInfo')).toContainText('Caderno já aberto');
     const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
-    expect(JSON.parse(saved.bytes.toString()).id).toBe(JSON.parse(json.bytes.toString()).id);
+    expect((await readNotebook(saved)).id).toBe((await readNotebook(json)).id);
   });
 }
 
@@ -250,7 +251,7 @@ test('entre arquivos de mesmo título, só o Caderno escolhido vai ao Gerenciar'
     page.waitForEvent('filechooser'),
     page.locator('[data-home-action="edit"]').click(),
   ]);
-  const book = JSON.parse(saved.bytes.toString());
+  const book = await readNotebook(saved);
   const files = [book, { ...book, id: crypto.randomUUID() }];
   await picker.setFiles(
     files.map((value, i) => ({
@@ -264,7 +265,7 @@ test('entre arquivos de mesmo título, só o Caderno escolhido vai ao Gerenciar'
   await rows.nth(1).click();
   await page.locator('dialog [data-manage-notebook]').click();
   const result = await saveNotebook(page, page.locator('#manageWorkspace'));
-  expect(JSON.parse(result.bytes.toString()).id).toBe(files[1].id);
+  expect((await readNotebook(result)).id).toBe(files[1].id);
 });
 
 test('a prévia PDF lenta mantém Salvar meu Caderno no lugar em 320 px', async ({ page }) => {
@@ -281,7 +282,7 @@ test('a prévia PDF lenta mantém Salvar meu Caderno no lugar em 320 px', async 
   await page.locator('[data-home-action="edit"]').click();
   await page.locator('[data-choice="0"]').click();
   await page.locator('dialog [data-manage-notebook]').click();
-  const save = page.locator('#manageWorkspace [data-download="json"]');
+  const save = page.locator('#manageWorkspace [data-download="shn"]');
   await save.scrollIntoViewIfNeeded();
   await save.evaluate((el) => {
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -302,5 +303,5 @@ test('a prévia PDF lenta mantém Salvar meu Caderno no lugar em 320 px', async 
     .toBeLessThanOrEqual(1);
   expect(Math.abs((await height()) - initialHeight)).toBeLessThanOrEqual(1);
   const saved = await download(page, () => page.mouse.up());
-  expect(JSON.parse(saved.bytes.toString()).id).toBe(JSON.parse(json.bytes.toString()).id);
+  expect((await readNotebook(saved)).id).toBe((await readNotebook(json)).id);
 });

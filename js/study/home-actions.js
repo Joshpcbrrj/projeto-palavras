@@ -28,7 +28,7 @@ export const MAIN_ACTIONS = Object.freeze([
     key: 'open',
     icon: '📂',
     titulo: 'Abrir Caderno',
-    descricao: 'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.',
+    descricao: 'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.',
   }),
   Object.freeze({
     key: 'edit',
@@ -214,7 +214,8 @@ export const NOTEBOOK_CHOICE_TEXTS = Object.freeze({
 export function notebookFormat(entry) {
   if (entry.created && entry.pendingDownload) return NOTEBOOK_CHOICE_TEXTS.novo;
   if (/\.epub$/i.test(entry.fileName)) return 'EPUB';
-  return /\.pdf$/i.test(entry.fileName) ? 'PDF' : 'JSON';
+  if (/\.pdf$/i.test(entry.fileName)) return 'PDF';
+  return entry.arquivo === 'shn' ? 'SHN' : 'JSON';
 }
 
 /**

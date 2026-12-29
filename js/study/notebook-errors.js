@@ -31,13 +31,13 @@ export const NOTEBOOK_MESSAGES = Object.freeze({
   etapa: 'Etapa de revisão inválida.',
   acertou: 'Informe se a revisão foi concluída com acerto (verdadeiro ou falso).',
   copiaAlterada:
-    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.',
+    'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o .shn ou o JSON do Caderno.',
   copiaAusente:
-    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.',
+    'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o .shn ou o JSON do Caderno.',
   dependsOnJson:
-    'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.',
+    'Este arquivo é só para ler. Para revisar, abra também o .shn ou o JSON deste Caderno.',
   brokenCopy:
-    'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.',
+    'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o .shn, o JSON ou outro Caderno íntegro com o mesmo id.',
   avisoCopiaQuebrada:
     'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.',
 });

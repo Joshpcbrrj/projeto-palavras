@@ -8,6 +8,8 @@
  */
 import { jsPDF } from 'jspdf';
 import * as fflate from 'fflate';
+import { notebookToShn } from '../js/files/shn.js';
+import { acceptFor } from '../js/study/notebook-file-types.js';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountScreen } from './helpers/screens.js';
@@ -101,7 +103,7 @@ function viewerLib(rendered) {
 }
 
 const readPdf = async (file) => {
-  if (!file.name.endsWith('.pdf')) return readFile(file);
+  if (!file.name.endsWith('.pdf')) return readFile(file, { loadZip: async () => fflate });
   const bytes = new Uint8Array(await file.arrayBuffer());
   return [await parsePdf(bytes, file.name, pdfjsLib, { loadZip: async () => fflate })];
 };
@@ -186,7 +188,7 @@ describe('envio do Caderno', () => {
     mount();
     expect($('#manageWorkspace').children).toHaveLength(0);
     expect(text('#manageUpload')).toBe(T.semArquivo);
-    expect($('#manageFiles').accept).toBe('.pdf,.json,application/pdf,application/json');
+    expect($('#manageFiles').accept).toBe(acceptFor('pdf', 'shn', 'json'));
 
     await upload(new File(['{ quebrado'], 'ruim.json', { type: 'application/json' }));
     expect($('#manageWorkspace').children).toHaveLength(0);
@@ -205,7 +207,7 @@ describe('envio do Caderno', () => {
     mount();
     await upload(new File(['x'], 'caderno.epub', { type: 'application/epub+zip' }));
     const message =
-      '"caderno.epub" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.';
+      '"caderno.epub" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.';
     expect(mocks.toast.erro).toHaveBeenCalledWith(message);
     expect(text('#manageUpload')).toContain(message);
     expect($('#manageWorkspace').children).toHaveLength(0);
@@ -249,6 +251,32 @@ describe('envio do Caderno', () => {
     await upload(await pdfFile(makeNotebook(), 'completo'));
     await previewReady();
     expect($('[data-full-notice]')).not.toBeNull();
+  });
+
+  test('o .shn abre a sessão com todos os dados, sem o aviso do completo', async () => {
+    const notebook = makeNotebook();
+    mount();
+    await upload(new File([await notebookToShn(notebook, fflate)], 'meu.shn'));
+    await previewReady();
+    expect(screen.session.history.current).toEqual(notebook);
+    expect($('[data-full-notice]')).toBeNull();
+    expect($('[data-waiting-json]')).toBeNull();
+  });
+
+  test('o resumo dos arquivos acompanha as alterações', async () => {
+    mount();
+    await openNotebook();
+    const notes = () =>
+      text('[data-export-summary-table] tbody tr:nth-child(2)').replace(/\s+/g, '');
+    expect(notes()).toBe('Notas(0)NãoháNãoháNãohá');
+    const { history } = screen.session;
+    const [first, ...others] = history.current.sessoes;
+    const changed = {
+      ...history.current,
+      sessoes: [{ ...first, notaConteudo: 'Rever antes da viagem.' }, ...others],
+    };
+    screen.apply(() => changed, 'Nota acrescentada');
+    expect(notes()).toBe('Notas(1)SimSimSim');
   });
 
   test('a área de arquivos abre por teclado e por arrastar e soltar', async () => {

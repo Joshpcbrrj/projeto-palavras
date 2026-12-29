@@ -32,7 +32,7 @@ export const LESSON_REVIEW_TEXTS = Object.freeze({
   ficar: 'Continuar estudando',
   registrada: 'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.',
   selo: 'Revisado no app, ainda não baixado',
-  jsonAtualizado: 'JSON de jornada atualizado',
+  jsonAtualizado: 'Caderno atualizado para o download',
   resumo: 'Resumo da revisão',
   revisadas: 'Conteúdos revisados',
   pendentes: 'Conteúdos pendentes',

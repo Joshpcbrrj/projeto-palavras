@@ -2,7 +2,7 @@
 
 Piloto das Decisões 100(n) e 102(i), pelos critérios da 100(g). O agente é [`docs-pr`](../../../.claude/agents/docs-pr.md). Este arquivo guarda as regras da medição, os resultados e, no fim, a decisão do dono: adotar, ajustar ou retirar.
 
-**Situação:** critérios aprovados e linha de base medida. Medição do 4b feita (29/12/2026). Falta a do 4c.
+**Situação:** critérios aprovados e linha de base medida. Medições do 4b e do 4c feitas (29/12/2026). O agente não cumpriu os critérios em nenhuma. Falta a decisão do dono.
 
 ## O que o dono aprovou (28/12/2026)
 
@@ -161,11 +161,33 @@ Como ler esses números:
 
 ### Prompt 4c, parte 2
 
-Pendente. A mesma tabela.
+Medida em 29/12/2026, na parte 2a, no Claude Code 2.1.330 e com esforço `medium`. Gasto em US$ equivalentes. Na documentação, os acertos contam 14 entregas e 10 regras; na mecânica, 476 traduções (68 chaves em 7 idiomas) e 12 itens conferidos.
+
+| Tarefa       | Execução         | Gasto (uso) | Gasto (revisão e correções) | Total | Tempo | Acertos    | Erros | Omissões | Reprovação na hora |
+| ------------ | ---------------- | ----------- | --------------------------- | ----- | ----- | ---------- | ----- | -------- | ------------------ |
+| Documentação | Opus com agente  | 4,77        | 2,72                        | 7,49  | 679 s | 20 de 24   | 3     | 1        | Não                |
+| Documentação | Opus sem agente  | 4,04        | 2,41                        | 6,45  | 596 s | 20 de 24   | 2     | 2        | Não                |
+| Mecânica     | Agente com Opus  | 3,03        | 2,05                        | 5,08  | 522 s | 486 de 488 | 2     | 0        | Não                |
+| Mecânica     | Agente com Haiku | 0,46        | 2,92                        | 3,38  | 798 s | 455 de 488 | 32    | 1        | Não                |
+
+**Pelos critérios, nenhum dos dois passa no 4c:**
+
+- **Agente na documentação:** gastou 16% mais, demorou 14% mais e teve um erro a mais, com uma omissão a menos.
+- **Haiku na parte mecânica:** gastou 33% menos, mas teve 32 erros contra 2 e demorou 53% mais. A revisão é 86% do gasto dele.
+
+Como ler esses números:
+
+- **Documentação:** um lado de cada vez, com o agente primeiro. Uma primeira tentativa rodou os dois juntos por engano e foi descartada quando o WSL reiniciou. Os números são só das execuções completas, refeitas do zero.
+- **Mecânica:** os dois lados rodaram ao mesmo tempo, contra o previsto. O gasto não depende disso; o tempo pode depender.
+- **Reinício do WSL:** apagou as cópias. As traduções foram refeitas pelos registros das sessões, com as mesmas edições. O gasto da revisão do Opus (2,05) foi calculado pelos tokens registrados; o mesmo cálculo acertou as outras quatro execuções conferidas. A revisão do Haiku foi cortada e refeita inteira.
+- **Comandos negados:** 15 no lado sem o agente e nenhum no com o agente. Mesmo assim, o lado sem o agente gastou menos.
+- **Contagem discutível:** a frase "textos nos 8 idiomas" contou como erro de um lado e como pendência do outro. Sem ela, os dois lados empatam em erros, e o resultado não muda.
+- **Arquivos proibidos:** nenhum mudou.
+- **O que foi para o PR:** a documentação sem o agente e as traduções do Opus, já corrigidas. A revisão também achou um texto falso na tela, "Mais leve", sobre o JSON.
 
 ### Decisão do dono
 
-Pendente, depois das duas medições: adotar, ajustar ou retirar. Até lá, e se o agente for retirado, o passo continua na conversa principal.
+Pendente: adotar, ajustar ou retirar. As duas medições recomendam **retirar**: o agente ficou longe dos 30% nas duas, e o Haiku errou mais nas duas. Até lá, e se o agente for retirado, o passo continua na conversa principal.
 
 ## Limitações
 

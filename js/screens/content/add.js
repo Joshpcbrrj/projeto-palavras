@@ -3,7 +3,7 @@
  * aberto, abrir outro arquivo de Caderno ali mesmo ou criar um Caderno novo com este conteúdo;
  * "Onde entra"; o aviso de tipo restrito com "Tornar Misto" (E12). Só monta e liga: as regras
  * ficam em `js/study/content-editor.js` e em `js/study/written-lesson.js`. Nada é guardado no
- * navegador: o Caderno só fica guardado quando a pessoa baixa o JSON.
+ * navegador: o Caderno só fica guardado quando a pessoa salva o `.shn` ou o JSON.
  */
 
 import { DEFAULT_UI_LANGUAGE, NOTEBOOK_TYPES } from '../../config.js';
@@ -20,6 +20,7 @@ import {
   notebookTypeFor,
   positionOptions,
 } from '../../study/content-editor.js';
+import { NOTEBOOK_ACCEPT } from '../../study/notebook-file-types.js';
 import { MAX_TITLE } from '../../study/notebook-manage.js';
 import { notebookErrorMessage } from '../../study/notebook-material.js';
 import { NOTEBOOK_FORMAT, NotebookError } from '../../study/notebook.js';
@@ -135,7 +136,7 @@ function bodyHtml() {
       <input
         type="file"
         class="sr-only"
-        accept=".json,.pdf,.epub,application/json,application/pdf,application/epub+zip"
+        accept="${NOTEBOOK_ACCEPT}"
         data-notebook-file
         tabindex="-1"
         aria-hidden="true"

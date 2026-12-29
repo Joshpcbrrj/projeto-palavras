@@ -18,6 +18,7 @@ import {
   hasPendingReviewDownload,
   openNotebookEntries,
 } from '../ui/openNotebooks.js';
+import { acceptFor } from '../study/notebook-file-types.js';
 import { LESSON_REVIEW_TEXTS } from '../study/lesson-review-flow.js';
 import { screenHeader } from '../ui/components.js';
 import { confirmDialog } from '../ui/dialog.js';
@@ -160,7 +161,7 @@ export class ReviewScreen {
               <input
                 type="file"
                 id="filesInput"
-                accept=".pdf,.txt,.md,.srt,.vtt,.json,application/pdf,text/plain,text/vtt,application/json"
+                accept="${acceptFor('pdf', 'shn', 'json')},.txt,.md,.srt,.vtt,text/plain,text/vtt"
                 multiple
                 hidden
               />
@@ -169,7 +170,7 @@ export class ReviewScreen {
                 >Arraste os arquivos aqui ou clique para escolher</span
               >
               <span class="file-area__help"
-                >PDF, TXT, MD ou JSON · vários arquivos de uma vez</span
+                >PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez</span
               >
             </label>
             <label class="file-area" id="epubArea" tabindex="0">

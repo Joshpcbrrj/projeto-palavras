@@ -101,7 +101,7 @@ function notebookNoticesHtml(openEntry, index) {
           ${`Há arquivos deste Caderno com versões diferentes. O mais recente é "${versions.mostRecent.fileName}", versão ${versions.mostRecent.versaoConteudo}.`}
           ${
             versions.withoutData
-              ? html`<br />${`O JSON da versão ${versions.mostRecent.versaoConteudo} não está aberto: abra-o para revisar a versão mais recente.`}`
+              ? html`<br />${`O Caderno da versão ${versions.mostRecent.versaoConteudo} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.`}`
               : ''
           }
         </p>
@@ -117,7 +117,7 @@ function notebookNoticesHtml(openEntry, index) {
               class="btn btn--secondary btn--small"
               data-download-separate="${index}"
             >
-              📦 Baixar agora o JSON e o Caderno leve (ZIP)
+              📦 Baixar agora o .shn e o Caderno leve (ZIP)
             </button>
           </div>
         </div>`
@@ -328,7 +328,7 @@ function notebookHtml(openEntry, index, today) {
       </details>
       ${notesButtonHtml(notebook, index)}
       ${notebookNoticesHtml(openEntry, index)}
-      ${notebookDownloadHtml(index, {
+      ${notebookDownloadHtml(index, notebook, {
         avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
         openEntry: Boolean(openEntry.pendingDownload),
         status: openNotebookSaveStatus(openEntry),
@@ -370,7 +370,7 @@ function notebookWithoutDataHtml(
         <span data-i18n-ignore>${identification.id}</span>
       </p>
       <p class="material__badges">
-        <span class="badge badge--notice">${broken ? BROKEN_COPY_BADGE : 'Aguardando o JSON'}</span>
+        <span class="badge badge--notice">${broken ? BROKEN_COPY_BADGE : 'Aguardando o Caderno'}</span>
       </p>
       <p class="material__reviews">
         <strong

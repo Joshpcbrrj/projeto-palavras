@@ -85,7 +85,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [4 — Calendário de revisões: o que revisar hoje e nos próximos dias (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/552790efcfb02afabb1ff065a02b97e9108df71b/prompts/abertos/04-calendario-de-revisoes.md) (Decisão 74b)
 - [x] [4a — Piloto do agente de documentação (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/9f4cdebddd18be00f8cc083a7a38022d3734f158/prompts/abertos/04a-agente-de-documentacao.md) (Decisões 100n e 102i; ferramenta, sem ciclo 05 depois; a medição no 4b e no 4c e a decisão do dono ficam no [protocolo](planejamento/saidas/04a-agente-de-documentacao.md))
 - [x] [4b — Fila do dia básica: o que revisar agora, em todos os Cadernos abertos (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/1c424ee953e3e63f438e4977cab1feb4d63e2429/prompts/abertos/04b-fila-do-dia-basica.md) (Decisões 100k, 107 e 108; em duas partes, 3.52.0 e 3.53.0)
-- [ ] [4c — O arquivo `.shn`: Caderno, imagens e progresso num arquivo só](abertos/04c-formato-shn.md) (Decisões 97, 100l e 102c/d; em três partes)
+- [ ] [4c — O arquivo `.shn`: Caderno, imagens e progresso num arquivo só](abertos/04c-formato-shn.md) (Decisões 97, 100l, 102c/d, 109 e 110; partes 1 e 2a feitas, faltam a 2b e a 3)
 - [ ] [4d — Piloto do Chrome DevTools MCP](abertos/04d-piloto-chrome-devtools.md) (Decisões 100g e 102i; ferramenta, sem ciclo 05 depois)
 - [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisões 74f e 94, em duas partes. Substitui os antigos Prompts 32 e 33)
 - [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c)

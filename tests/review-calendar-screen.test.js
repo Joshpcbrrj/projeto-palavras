@@ -177,7 +177,7 @@ describe('faixa em "Continuar"', () => {
     mountMenu();
     expect($('[data-calendar-summary]')).toBeNull();
     expect(text($('[data-calendar-notices]'))).toBe(
-      'Cadernos fora do calendário, à espera do JSON: 1. Ver os Cadernos abertos'
+      'Cadernos fora do calendário, à espera do .shn ou do JSON: 1. Ver os Cadernos abertos'
     );
   });
 
@@ -485,7 +485,7 @@ describe('tela do calendário', () => {
     openLight();
     mountCalendar({}, narrow);
     expect(text($('[data-calendar-notices]'))).toBe(
-      'Cadernos fora do calendário, com duas cópias diferentes: 1. Cadernos fora do calendário, à espera do JSON: 1. Ver os Cadernos abertos'
+      'Cadernos fora do calendário, com duas cópias diferentes: 1. Cadernos fora do calendário, à espera do .shn ou do JSON: 1. Ver os Cadernos abertos'
     );
     expect($('[data-calendar-notices] a').getAttribute('href')).toBe('#/revisar?area=cadernos');
     expect($$('[data-calendar-lesson]')).toHaveLength(1);

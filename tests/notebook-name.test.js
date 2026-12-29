@@ -34,6 +34,7 @@ describe('nome-base do Caderno novo (Decisão 70b)', () => {
 
 describe('nome do arquivo aberto (Decisão 70a)', () => {
   test.each([
+    ['meu-ingles.shn', 'meu-ingles'],
     ['meu-ingles.json', 'meu-ingles'],
     ['Meu Inglês.PDF', 'Meu Inglês'],
     ['caderno.epub', 'caderno'],
@@ -85,6 +86,13 @@ describe('nome do arquivo aberto (Decisão 70a)', () => {
       arquivos: [{ fileName: 'meu-ingles.json', arquivo: 'json', versaoConteudo: 1 }],
     };
     expect(openedFileName(openEntry)).toBe('meu-ingles.json');
+  });
+
+  test('openedFileName: o .shn vale como o JSON, também ao lado do PDF completo', () => {
+    const shn = { fileName: 'guardado.shn', arquivo: 'shn', versaoConteudo: 3 };
+    expect(openedFileName({ ...shn, arquivos: [shn] })).toBe('guardado.shn');
+    const pdf = { fileName: 'livro.pdf', arquivo: 'completo', versaoConteudo: 3 };
+    expect(openedFileName({ ...pdf, arquivos: [shn, pdf] })).toBe('guardado.shn');
   });
 
   test('openedFileName: com o PDF ou o EPUB completo aberto junto, vale o JSON da mesma versão', () => {

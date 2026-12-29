@@ -1,4 +1,12 @@
-import { download, open, uploadFile, expect, test, checkAccessibility } from './support.js';
+import {
+  download,
+  open,
+  uploadFile,
+  expect,
+  test,
+  checkAccessibility,
+  readNotebook,
+} from './support.js';
 
 /** "Novo conteúdo" do card: escolhe o tipo (Decisão 85c) e continua. */
 async function chooseType(page, card, name) {
@@ -65,8 +73,8 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   const saved = await download(page, () =>
     card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  expect(saved.nome).toBe('caderno_meu-misto.json');
-  const notebook = JSON.parse(saved.bytes.toString());
+  expect(saved.nome).toBe('caderno_meu-misto.shn');
+  const notebook = await readNotebook(saved);
   expect(notebook.tipo).toBe('misto');
   expect(notebook.versaoConteudo).toBe(1);
   expect(notebook.sessoes.map((s) => s.tipo ?? s.modo)).toEqual(['anotacao', 'palavras', 'letra']);

@@ -326,7 +326,9 @@ describe('"Adicionar ao caderno"', () => {
     await expect(done).resolves.toBe(true);
     const lessons = openNotebookEntries()[0].caderno.sessoes;
     expect(lessons.map((l) => l.tipo)).toEqual(['diario', 'anotacao']);
-    expect(toast.sucesso).toHaveBeenCalledWith('Conteúdo acrescentado. Baixe o JSON para guardar.');
+    expect(toast.sucesso).toHaveBeenCalledWith(
+      'Conteúdo acrescentado. Salve o Caderno para guardar.'
+    );
   });
 
   test('trocar a escolha redesenha o destino; "Depois do conteúdo {n}" traduzido', () => {

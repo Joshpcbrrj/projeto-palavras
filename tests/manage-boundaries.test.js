@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { parse } from 'espree';
 import { expect, test } from 'vitest';
-import { hasPendingChanges, markSaved, savesChanges } from '../js/study/manage-download.js';
+import { hasPendingChanges, markSaved } from '../js/study/manage-download.js';
 import { downloadManagedNotebook } from '../js/application/manage-download.js';
 
 const domain = 'study/manage-download.js';
@@ -11,7 +11,10 @@ const application = 'application/manage-download.js';
 const actions = 'screens/manage/actions.js';
 const allowed = new Map([
   [domain, []],
-  [application, [domain, 'study/manage-session.js', 'study/notebook-name.js']],
+  [
+    application,
+    [domain, 'study/manage-session.js', 'study/notebook-name.js', 'study/notebook-file-types.js'],
+  ],
 ]);
 
 function dependencies(file, source) {
@@ -88,12 +91,26 @@ test('rejeita um ciclo indireto', () => {
   expect(() => verify('a.js', (file) => sources[file])).toThrow('Ciclo: a.js → b.js → a.js');
 });
 
-test('domínio sem DOM conserva a sessão original e reconhece os arquivos editáveis', () => {
+test('domínio sem DOM conserva a sessão original', () => {
   expect(typeof document).toBe('undefined');
   const session = { history: { current: {} }, saved: null };
   expect(hasPendingChanges(markSaved(session))).toBe(false);
   expect(hasPendingChanges(session)).toBe(true);
-  expect(['pdf', 'zip', 'epub', 'json'].filter(savesChanges)).toEqual(['zip', 'json']);
+});
+
+test.each([
+  ['shn', true],
+  ['json', true],
+  ['zip', true],
+  ['pdf', false],
+  ['epub', false],
+])('baixar o %s guarda as alterações: %s', async (file, saves) => {
+  const session = { created: true, history: { current: { titulo: 'Teste' } }, origin: {} };
+  const saved = await downloadManagedNotebook(
+    { session, file, openedName: 'teste' },
+    { prepare: (value) => value, send: async () => true, isCurrent: () => true }
+  );
+  expect(Boolean(saved)).toBe(saves);
 });
 
 test('uma entrega lenta perde validade mesmo se o adaptador devolver sucesso', async () => {

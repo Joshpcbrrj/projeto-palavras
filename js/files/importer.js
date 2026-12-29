@@ -21,10 +21,11 @@ export const ORIGINS = Object.freeze({
 export class ImportError extends Error {}
 
 /**
- * De onde veio um Caderno aberto: o JSON, um Caderno leve, um Caderno completo (P10) ou um
+ * De onde veio um Caderno aberto: o `.shn`, o JSON, um Caderno leve, um Caderno completo (P10) ou um
  * Caderno com a cópia do JSON quebrada (Prompt 11: convertido ou editado fora do app).
  */
 export const NOTEBOOK_FILES = Object.freeze({
+  SHN: 'shn',
   JSON: 'json',
   LIGHT: NOTEBOOK_MODES.LIGHT,
   FULL: NOTEBOOK_MODES.FULL,

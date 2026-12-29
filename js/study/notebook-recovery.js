@@ -63,7 +63,7 @@ export const RECOVERY_MESSAGES = Object.freeze({
     'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.',
   epubCorrupt:
     'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.',
-  epubLarge: 'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.',
+  epubLarge: 'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o .shn ou o JSON do Caderno.',
   naoReconhecido:
     'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.',
 });

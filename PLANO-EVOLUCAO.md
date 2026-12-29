@@ -478,3 +478,9 @@ Aprendizado: a fila só tinha entrada com conteúdo vencido, e os itens marcados
 O app escreve, lê e confere o [`.shn`](docs/FORMATO-SHN.md), ainda sem tela, com as escolhas da Decisão 109. A capa é a única imagem do Caderno de hoje; os testes de várias imagens e de imagens repetidas são feitos direto no contêiner.
 
 Aprendizado: o fflate descompacta cada entrada logo depois do filtro, então conferir e extrair na mesma passagem deixaria arquivos já abertos antes de achar um grande demais. A leitura lista tudo primeiro. O Cartographer não ligou os imports entre os módulos (uma aresta em 411 arquivos), e as dependências foram conferidas por um script à parte.
+
+### Prompt 4c, parte 2a (feita) — Salvar e abrir o Caderno em `.shn` (29/12/2026, 3.55.0)
+
+"Salvar meu Caderno" gera o [`.shn`](docs/FORMATO-SHN.md), e ele abre em todo lugar que abre o JSON do Caderno, com as escolhas da Decisão 110. A regra de quais arquivos guardam o Caderno e a lista de formatos aceitos passaram a ser uma só (`js/study/notebook-file-types.js`).
+
+Aprendizado: a revisão às cegas da documentação achou um texto falso na própria demo: o JSON não é "mais leve", porque não é compactado. O [agente de documentação](prompts/planejamento/saidas/04a-agente-de-documentacao.md#prompt-4c-parte-2) gastou 16% mais que o trabalho sem ele, e o Haiku errou 32 traduções contra 2 do Opus; falta a decisão do dono. Resultados de medição ficam fora do `/tmp`, que se perde quando o WSL reinicia.

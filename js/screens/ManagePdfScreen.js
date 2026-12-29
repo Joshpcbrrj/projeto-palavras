@@ -11,6 +11,7 @@
 import { $, html } from '../core/dom.js';
 import { isEpubFile } from '../epub/importer.js';
 import { generateNotebookPdf } from '../pdf/notebook.js';
+import { acceptFor } from '../study/notebook-file-types.js';
 import { lessonStartPage, locatePage } from '../study/manage-session.js';
 import { createPdfViewer } from '../ui/pdfViewer.js';
 import { anchorManageControls } from '../ui/manageFocus.js';
@@ -32,10 +33,10 @@ export const MANAGE_PDF_TEXTS = Object.freeze({
   titulo: 'Gerenciar Caderno (PDF)',
   subtitulo:
     'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.',
-  enviar: 'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher',
-  enviarHelp: 'PDF ou JSON do Caderno',
-  semArquivo: 'Envie o PDF ou o JSON do Caderno.',
-  epub: '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.',
+  enviar: 'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher',
+  enviarHelp: 'PDF, .shn ou JSON do Caderno',
+  semArquivo: 'Envie o PDF, o .shn ou o JSON do Caderno.',
+  epub: '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.',
   visualizador: 'Páginas do Caderno',
   pagina: 'Página',
   desatualizada:
@@ -65,7 +66,7 @@ export class ManagePdfScreen extends ManageNotebookScreen {
   }
 
   get accept() {
-    return '.pdf,.json,application/pdf,application/json';
+    return acceptFor('pdf', 'shn', 'json');
   }
 
   /** O EPUB vai para o Gerenciar Caderno (EPUB) (Prompt 26). */

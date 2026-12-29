@@ -31,7 +31,7 @@ Mostrar o que revisar hoje e nos próximos dias, em todos os Cadernos abertos, p
 - Cada dia mostra 5 conteúdos, os mais atrasados primeiro. "Mostrar mais" abre o resto no lugar.
 - A grade do mês mostra só a quantidade. A semana começa pelo dia do idioma da interface.
 - "Revisar" só existe em hoje. Se o conteúdo saiu da revisão enquanto a tela estava aberta, um aviso explica.
-- Cadernos com duas cópias em conflito, ou à espera do JSON, ficam fora: um aviso diz quantos são e leva a eles.
+- Cadernos com duas cópias em conflito, ou à espera do `.shn` ou do JSON, ficam fora: um aviso diz quantos são e leva a eles.
 
 ## Acessibilidade e idiomas
 

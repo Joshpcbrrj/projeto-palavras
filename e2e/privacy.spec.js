@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { CDN } from '../js/config.js';
-import { test, expect, open, download, uploadFile } from './support.js';
+import { test, expect, open, download, uploadFile, readNotebook } from './support.js';
 
 const markers = ['NuvemZeta731', 'BosqueAlfa827', 'NotaDelta512', 'CadernoGama613'];
 const [title, text, note, notebook] = markers;
@@ -123,7 +123,7 @@ test('dados locais ao criar, estudar, baixar e reabrir um Caderno com Nota', asy
   const saved = await download(page, () =>
     card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  expect(JSON.parse(saved.bytes.toString()).sessoes[0].notaConteudo).toBe(note);
+  expect((await readNotebook(saved)).sessoes[0].notaConteudo).toBe(note);
   await checkStorage(page);
   await open(page, 'revisar');
   await uploadFile(page, '#filesInput', saved);

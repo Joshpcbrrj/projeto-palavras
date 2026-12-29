@@ -43,7 +43,7 @@ O plano tinha boas intenções e várias ideias certas, mas foi escrito sem olha
 Valem todos os princípios do `PLANO-DE-MELHORIAS.md` e do `CLAUDE.md`. Esta rodada acrescenta:
 
 1. **Um app só.** A extensão usa os mesmos arquivos do site. Nenhuma tela, regra ou texto é duplicado em `extension/`. O que muda por plataforma passa pela porta `js/platform/`.
-2. **Os arquivos continuam sendo a fonte.** O Caderno em JSON é o arquivo principal, e o PDF e o EPUB são gerados a partir dele.
+2. **Os arquivos continuam sendo a fonte.** O `.shn` do Caderno é o arquivo principal (Decisão 110), o JSON é a opção em texto, e o PDF e o EPUB são gerados a partir dele.
 3. **Agenda local opcional, sem conteúdo** (D1). Desligada por padrão. Guarda só o necessário para lembrar: `id` e título de cada Caderno, número e data de revisão de cada lição, versão e data da atualização. Nunca guarda itens, textos ou progresso. Fica em `storage.local` (nunca em `storage.sync`, que mandaria os dados ao servidor do navegador), com "Esquecer a agenda" e o aviso de que fica só neste navegador.
 4. **Sem promessa de offline nem de horário exato.** Os avisos dizem o que pode falhar (navegador fechado, economia de bateria).
 5. **Permissões mínimas.** Nenhuma permissão de acesso a sites (`host_permissions`), nenhum `externally_connectable`. Cada permissão entra no prompt que a usa, com a justificativa escrita para a loja.
@@ -179,14 +179,14 @@ A taxa é paga uma vez pelo dono do projeto; para quem usa, a extensão é gratu
 
 Todos nos 8 idiomas, com teste. O texto final é decidido nos prompts; aqui ficam o conteúdo e o lugar.
 
-| Aviso                                                                                                                                                           | Onde                                    | Quando aparece            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
-| **Seus arquivos são o seu estudo.** O Caderno em JSON é o arquivo principal; desinstalar ou limpar os dados não apaga os arquivos baixados, mas apaga a agenda. | Boas-vindas e configurações             | Ao instalar               |
-| **A agenda fica só aqui.** Estudos feitos em outro navegador só aparecem depois de abrir o Caderno aqui. "Agenda atualizada em …". "Esquecer a agenda".         | Configurações da agenda e janela rápida | Ao ligar a agenda         |
-| **Lembretes sem horário garantido.** O navegador fechado ou a economia de bateria podem atrasar ou impedir o aviso.                                             | Ao ligar os lembretes                   | Ao ligar                  |
-| **Precisa de internet para algumas funções** (voz online, modelo do MP3, dicionários de fonética, tradução). Os arquivos baixados funcionam sem internet.       | Boas-vindas                             | Ao instalar               |
-| **Extensão atrás do site.** Arquivo de formato mais novo: "Este arquivo foi criado por uma versão mais nova. Atualize a extensão."                              | Ao abrir o arquivo                      | Ao abrir arquivo recusado |
-| **Apoie o projeto** abre a página do site no navegador.                                                                                                         | Rodapé                                  | Sempre, como no site      |
+| Aviso                                                                                                                                                             | Onde                                    | Quando aparece            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
+| **Seus arquivos são o seu estudo.** O `.shn` do Caderno é o arquivo principal; desinstalar ou limpar os dados não apaga os arquivos baixados, mas apaga a agenda. | Boas-vindas e configurações             | Ao instalar               |
+| **A agenda fica só aqui.** Estudos feitos em outro navegador só aparecem depois de abrir o Caderno aqui. "Agenda atualizada em …". "Esquecer a agenda".           | Configurações da agenda e janela rápida | Ao ligar a agenda         |
+| **Lembretes sem horário garantido.** O navegador fechado ou a economia de bateria podem atrasar ou impedir o aviso.                                               | Ao ligar os lembretes                   | Ao ligar                  |
+| **Precisa de internet para algumas funções** (voz online, modelo do MP3, dicionários de fonética, tradução). Os arquivos baixados funcionam sem internet.         | Boas-vindas                             | Ao instalar               |
+| **Extensão atrás do site.** Arquivo de formato mais novo: "Este arquivo foi criado por uma versão mais nova. Atualize a extensão."                                | Ao abrir o arquivo                      | Ao abrir arquivo recusado |
+| **Apoie o projeto** abre a página do site no navegador.                                                                                                           | Rodapé                                  | Sempre, como no site      |
 
 ## 8. Apoio ao projeto
 

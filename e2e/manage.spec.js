@@ -1,4 +1,12 @@
-import { open, download, uploadFile, expect, test, checkAccessibility } from './support.js';
+import {
+  open,
+  download,
+  uploadFile,
+  expect,
+  test,
+  checkAccessibility,
+  readNotebook,
+} from './support.js';
 import { TYPES } from '../js/config.js';
 import {
   appendLessonFromMaterial,
@@ -72,7 +80,7 @@ test('Gerenciar Caderno (PDF): visualizador, apagar página, desfazer, marcar e 
   const saved = await download(page, () =>
     page.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const json = JSON.parse(saved.bytes.toString());
+  const json = await readNotebook(saved);
   expect(json.versaoConteudo).toBe(notebook.versaoConteudo + 1);
   expect(json.sessoes.map((l) => l.titulo)).toEqual(['Frases', 'Muitas palavras']);
   expect(json.sessoes[0].conteudo.progresso[1].nivel).toBe('fraca');
@@ -166,7 +174,7 @@ test('Gerenciar Caderno (EPUB): capítulos, sumário, seções, seleção, apaga
   const saved = await download(page, () =>
     page.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const json = JSON.parse(saved.bytes.toString());
+  const json = await readNotebook(saved);
   expect(json.versaoConteudo).toBe(notebook.versaoConteudo + 1);
   expect(json.sessoes[1].conteudo.progresso[1].nivel).toBe('fraca');
   await expect(page.locator('[data-pending]')).toHaveAttribute('data-pending', 'nao');
@@ -197,13 +205,13 @@ test('Gerenciar Caderno (PDF): renomear entra nas alterações e muda o nome do 
   const renamed = await download(page, () =>
     page.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  expect(renamed.nome).toBe('caderno_ingles-musicas.json');
-  expect(JSON.parse(renamed.bytes.toString()).versaoConteudo).toBe(notebook.versaoConteudo + 1);
+  expect(renamed.nome).toBe('caderno_ingles-musicas.shn');
+  expect((await readNotebook(renamed)).versaoConteudo).toBe(notebook.versaoConteudo + 1);
 
   await page.getByRole('button', { name: '↶ Desfazer a última alteração' }).click();
   const undone = await download(page, () =>
     page.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  expect(undone.nome).toBe('meu-ingles.json');
-  expect(JSON.parse(undone.bytes.toString()).titulo).toBe(TITLE);
+  expect(undone.nome).toBe('meu-ingles.shn');
+  expect((await readNotebook(undone)).titulo).toBe(TITLE);
 });
