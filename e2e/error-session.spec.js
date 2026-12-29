@@ -76,7 +76,8 @@ test('praticar itens de dois Cadernos, ver o resumo e baixar sem mudar as datas'
   const card = page.locator('li.material--notebook').filter({ hasText: 'Viagem.json' });
   const panel = card.locator('[data-notebook-download]');
   const button = panel.locator('[data-download="json"]');
-  if (!(await button.isVisible())) await panel.locator('summary').first().click();
+  // As marcas novas já deixam o painel aberto; clicar no título dele o fecharia
+  await expect(button).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
   const chunks = [];
   for await (const chunk of await download.createReadStream()) chunks.push(chunk);
