@@ -7,9 +7,10 @@
  * geração do arquivo; no app, a data do aparelho. Nada é salvo no site: a sequência
  * existe só dentro do arquivo que a pessoa baixa.
  *
- * `reviewSummary` é a única classificação das revisões do app (atrasadas, para hoje e
- * futuras): o sumário com datas (`reviewMarks`, P9c), a revisão e o Gerenciar a
- * reutilizam. `studyCalendar` (P9c) monta as últimas semanas a partir de `diasEstudo`.
+ * `reviewSummary` classifica as revisões de um Caderno (atrasadas, para hoje e futuras): o
+ * card, o sumário com datas (`reviewMarks`, P9c) e o Gerenciar a reutilizam. O calendário e
+ * as filas partem de `reviewCalendar` (`review-calendar.js`). `studyCalendar` (P9c) monta as
+ * últimas semanas a partir de `diasEstudo`.
  */
 
 import { isoDate, parseDate, addDays } from '../core/utils.js';

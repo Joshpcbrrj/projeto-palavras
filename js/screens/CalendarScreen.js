@@ -143,8 +143,8 @@ export class CalendarScreen {
         today: calendar.hoje,
         language,
         expanded: this.expanded.has(day.data),
-        // A fila é de todos os Cadernos: com um só no filtro, a entrada some.
-        queue: !this.notebookId,
+        // A fila é de todos os Cadernos: com o filtro num deles, a entrada some.
+        queue: !this.notebookId || notebooks.length === 1,
       });
     return html`<p class="calendar__summary" data-calendar-summary>
         ${summaryText(totals, language)}

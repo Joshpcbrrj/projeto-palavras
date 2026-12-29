@@ -106,6 +106,14 @@ describe('entradas da fila', () => {
     expect(last().route).toBe(ROUTES.CALENDAR);
   });
 
+  test('no calendário aberto pelo card, com um só Caderno em revisão', () => {
+    const a = openNotebook('A', ['2026-12-30']);
+    mountScreen(new CalendarScreen({ caderno: a.id }), root);
+    // Sem outro Caderno, não há seletor para tirar o filtro: a entrada precisa aparecer.
+    expect($('[data-calendar-filter]')).toBeNull();
+    expect($$('[data-open-queue]')).toHaveLength(1);
+  });
+
   test('no dia de hoje do calendário, sem o filtro de um Caderno', () => {
     const a = openNotebook('A', ['2026-12-30', '2026-12-31']);
     openNotebook('B', ['2026-12-30']);
