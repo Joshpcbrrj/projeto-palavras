@@ -96,7 +96,8 @@ export async function sha256Hex(bytes) {
   return Array.from(new Uint8Array(summary), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function bytesToBase64(bytes) {
+/** Bytes em base64, em blocos, para não estourar a pilha. */
+export function bytesToBase64(bytes) {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -104,7 +105,8 @@ function bytesToBase64(bytes) {
   return btoa(binary);
 }
 
-function base64ToBytes(base64) {
+/** Inverso de `bytesToBase64`. Lança erro se o base64 for inválido. */
+export function base64ToBytes(base64) {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

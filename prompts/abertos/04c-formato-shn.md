@@ -33,19 +33,16 @@ Valem 13, 33, 61(b), 70, 81(a), 97, 100(a, b, l, o) e 102:
 - o PDF e o EPUB passam a levar só o conteúdo (97e), e os completos já baixados abrem até a 4.0.0;
 - o `.shn` criado na versão 3 só abre na 4.0.0 se já estiver no formato final; senão, o app avisa antes (97c).
 
-Abertas, para o quadro da parte 1:
+Decididas no quadro da parte 1 (Decisão 109): os limites, os nomes do manifesto, o progresso junto de cada item, a posição da sessão só no Marcador e os campos da 100(l) só reservados. Ver o [formato](../../docs/FORMATO-SHN.md).
 
-- os limites medidos: tamanho do arquivo, número e tamanho das imagens, tamanho depois de descompactar e memória;
-- os nomes dos campos e do manifesto;
+Abertas, para o quadro da parte 2:
+
 - se a capa conta como imagem e impede o JSON: conta (recomendado, por ser uma regra só e testável já na parte 2) ou não conta, e o JSON com capa continua como hoje;
-- onde fica o progresso: só no `caderno.json`, onde já está (recomendado, sem dado duplicado), ou num arquivo separado;
-- se a posição da sessão continua só no Marcador (recomendado) ou entra no `.shn`;
-- quais campos da 100(l) entram já e quais só ficam reservados até o prompt que os usa;
 - quando o PDF e o EPUB deixam de oferecer a versão completa: na parte 2 (recomendado) ou no Prompt 32.
 
 ## Partes
 
-1. **Contrato e contêiner, sem tela.** Escrever, ler e validar o `.shn` em módulos puros, com os limites medidos.
+1. **Contrato e contêiner, sem tela (feita, 3.54.0).** `js/contracts/shn.js` e `js/files/shn.js`, com os limites medidos.
 2. **Salvar e abrir.** O painel de download, o resumo de exportação (12.4), a abertura nos mesmos lugares do JSON e o PDF e o EPUB só com o conteúdo.
 3. **Conferir e recriar.** "Verificar arquivo" (12.2) e a recriação de um `.shn` a partir do PDF e do EPUB, com a lista das perdas.
 
@@ -70,6 +67,7 @@ Abertas, para o quadro da parte 1:
 - **Decidido (12.4):** antes de baixar, cada formato mostra o que vai e o que fica de fora (progresso, imagens, Notas e notas) e se o arquivo pode voltar a ser Caderno. O texto sai de uma função pura, a mesma para todos os formatos.
 - **Decidido:** salvar em `.shn` conta como download do Caderno para a versão nova (`newNotebookVersion`, uma vez) e para a linha de estado, também no Gerenciar e depois da fila do dia e da sessão de erros. A regra de quais arquivos guardam o Caderno passa a ser uma só.
 - **Decidido:** o `.shn` abre em todo lugar que abre o JSON do Caderno, por uma lista única de formatos aceitos. Ele também completa um PDF ou EPUB leve à espera do JSON, e os textos desse aviso passam a citar os dois.
+- **Da parte 1:** traduzir as mensagens de `SHN_MESSAGES`, mostrar que o app está trabalhando enquanto salva (até 9 s num processador lento) e avisar que o `.shn` da versão 3 não abre na 4.0.0 (97a, c).
 - **Analisar e propor no plano:** o que "Baixar tudo (ZIP)" leva quando o Caderno tem imagens.
 
 ### Verificar arquivo e recriar

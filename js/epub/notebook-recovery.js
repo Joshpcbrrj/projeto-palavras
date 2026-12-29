@@ -42,6 +42,7 @@ import {
   labeledValue,
   splitNoteLink,
 } from '../study/notebook-recovery.js';
+import { entriesMatch, isSoundEntry } from '../files/zip-entries.js';
 import { resolvePath } from './importer.js';
 
 const IGNORED = new Set(['head', 'script', 'style', 'template', 'svg', 'math', 'rt', 'rp']);
@@ -771,8 +772,7 @@ function extractVisible(read) {
   return extracted;
 }
 
-// Reserva para escape de XML e marcação, além do teto do JSON. O fflate
-// usa size para entradas armazenadas e originalSize para alocar as deflacionadas.
+// Reserva para escape de XML e marcação, além do teto do JSON.
 function recoveryReader(bytes, unzipSync) {
   let remaining = 6 * MAX_NOTEBOOK_SIZE;
   return (paths, coverLimit) => {
@@ -780,15 +780,10 @@ function recoveryReader(bytes, unzipSync) {
     const sizes = new Map();
     try {
       const files = unzipSync(bytes, {
-        filter({ name, size, originalSize, compression }) {
+        filter(entry) {
+          const { name, originalSize } = entry;
           if (!wanted.has(name)) return false;
-          if (
-            sizes.has(name) ||
-            (!compression && size !== originalSize) ||
-            !Number.isSafeInteger(originalSize) ||
-            originalSize < 0
-          )
-            throw new RecoveryError('epubCorrupt');
+          if (!isSoundEntry(entry, sizes)) throw new RecoveryError('epubCorrupt');
           if (coverLimit !== undefined) {
             if (originalSize > coverLimit) return false;
           } else {
@@ -799,9 +794,7 @@ function recoveryReader(bytes, unzipSync) {
           return true;
         },
       });
-      for (const [name, size] of sizes) {
-        if (files[name]?.length !== size) throw new RecoveryError('epubCorrupt');
-      }
+      if (!entriesMatch(files, sizes)) throw new RecoveryError('epubCorrupt');
       return files;
     } catch (error) {
       if (error instanceof RecoveryError) throw error;
