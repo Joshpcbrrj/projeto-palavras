@@ -137,7 +137,12 @@ test('alterna o tema escuro', async ({ page }) => {
     () => getComputedStyle(document.body).backgroundColor
   );
 
+  // O sol no modo claro e a lua no escuro.
+  await expect(page.locator('.theme-icon--sun')).toBeVisible();
+  await expect(page.locator('.theme-icon--moon')).toBeHidden();
   await page.click('#btnTheme');
+  await expect(page.locator('.theme-icon--moon')).toBeVisible();
+  await expect(page.locator('.theme-icon--sun')).toBeHidden();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#btnTheme')).toHaveAttribute('aria-pressed', 'true');
   const darkBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
