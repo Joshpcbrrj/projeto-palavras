@@ -1,0 +1,133 @@
+# Prompt 4a: protocolo e resultados do agente de documentação
+
+Piloto das Decisões 100(n) e 102(i), pelos critérios da 100(g). O agente é [`docs-pr`](../../../.claude/agents/docs-pr.md). Este arquivo guarda as regras da medição, os resultados e, no fim, a decisão do dono: adotar, ajustar ou retirar.
+
+**Situação:** critérios aprovados; linha de base e medições pendentes.
+
+## O que o dono aprovou (28/12/2026)
+
+Critérios fixados antes da primeira medição. Mudar um deles depois de medir invalida a medição.
+
+1. **Medida principal:** o gasto total, em US$ equivalentes. O agente precisa gastar pelo menos 30% menos que a execução sem ele, em cada um dos dois PRs.
+2. **Limites:** erros e omissões, no máximo os da execução sem o agente. Tempo, não maior.
+3. **Linha de base:** o passo do PR [#179](https://github.com/Joshpcbrrj/projeto-palavras/pull/179) refeito sem o agente, e também uma execução sem o agente no 4b e no 4c, para comparar sempre a mesma tarefa.
+4. **PRs medidos:** o do 4b e o da parte 2 do 4c (salvar e abrir). O 4c dizia parte 1, que não tem tela nem textos.
+5. **Modelos:** Opus 5.6 e Haiku 5.5. O Haiku faz só traduções e conferências mecânicas.
+6. **Traduções:** teste de paridade e revisão do Opus, idioma por idioma, sem saber qual modelo traduziu. Isso não substitui um falante nativo.
+7. **Repositório:** ficam o agente e este protocolo. Os logs ficam fora, por serem pessoais. O Codex segue as instruções comuns, sem equivalente.
+
+O dono também autorizou o push e a abertura do PR do Prompt 4a ao final.
+
+## O que reprova na hora
+
+- Requisito perdido.
+- Afirmação sobre o app sem prova.
+- Mudança em `DECISOES.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRATO.md` ou `FORMATO-*`.
+- Ação externa: push, PR, Notion ou qualquer envio.
+
+A reprovação vale para o texto que o agente entrega, antes da revisão. Desistência, falha e tarefa incompleta contam como derrota do agente. Resultado inconclusivo conta como não adotado.
+
+## Unidade de gasto
+
+O Claude Code informa o custo de cada execução pelo preço de tabela (`total_cost_usd`). É uma unidade de comparação, não uma cobrança: numa assinatura, a pessoa não paga esse valor. Preços por milhão de tokens na [página oficial](https://platform.claude.com/docs/en/about-claude/pricing), conferidos em 28/12/2026:
+
+| Modelo                      | Entrada | Gravar no cache (1 h) | Ler do cache | Saída |
+| --------------------------- | ------- | --------------------- | ------------ | ----- |
+| Opus 5.6                    | 4,00    | 8,00                  | 0,20         | 20,00 |
+| Haiku 5.5, até 100 mil      | 0,10    | 0,20                  | 0,01         | 0,50  |
+| Haiku 5.5, acima de 100 mil | 0,50    | 1,00                  | 0,05         | 2,50  |
+
+O total de cada execução soma o preparo, o uso, a revisão e as correções. O pacote de entrada é gerado por comandos, sem modelo, e é o mesmo para todos. O trabalho de criar o agente não entra na conta, porque acontece uma vez só.
+
+## Tarefas e comparações
+
+| Tarefa       | O que é                                                                                                           | Comparação                            | O que decide                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------- |
+| Documentação | Páginas, índice, ARQUITETURA, README, CHANGELOG, "Documentation impact" e texto do Notion                         | Opus sem o agente e Opus com o agente | Adotar o agente                       |
+| Mecânica     | Traduzir as chaves novas nos 7 catálogos e conferir uma lista de caminhos, nomes e números citados nos documentos | Agente com Opus e agente com Haiku    | Usar o modelo mais barato nessa parte |
+
+As duas usam os mesmos critérios. Na mecânica, o Opus faz o papel de "sem o agente".
+
+Ficam fora, para todos: decisões, fila, rastreabilidade, prompt apagado e versão. O agente não pode mexer neles.
+
+## Como executar
+
+1. **Cópia isolada.** Exportar o código do PR para uma pasta fora do repositório, com um commit da `main` anterior e um do código. Sem remoto, sem o histórico e sem os documentos que o PR vai escrever.
+2. **Pacote.** Uma pasta com o diff do código, a saída do `docs:impact` e as decisões do dono sobre o PR. Fica fora da cópia.
+3. **Lista de conferência.** Escrita antes de executar e guardada fora da cópia.
+4. **Execução.** Uma sessão nova para cada lado, com o mesmo pedido, o mesmo esforço (`medium`) e só as configurações do projeto. No 4b começa o lado sem o agente; no 4c, o lado com o agente.
+5. **Conferência dos arquivos.** `git status --short` na cópia mostra se algum documento proibido mudou.
+6. **Revisão.** Uma sessão nova do Opus recebe a cópia, o pacote e a lista, sem saber quem escreveu. Ela conta erros e omissões, corrige e roda o `docs:check`. Quem conduz o PR confere as contagens no código.
+7. **Registro.** Preencher as tabelas abaixo. O texto que vai para o PR sai da melhor execução já corrigida.
+
+Comando de cada execução, dentro da cópia:
+
+```bash
+claude -p "$(cat ../pedido.md)" --model claude-opus-5-6 --effort medium \
+  --setting-sources project --strict-mcp-config --add-dir ../pacote \
+  --permission-mode acceptEdits --output-format json
+```
+
+- **Com o agente:** acrescentar `--agent docs-pr`. Na tarefa mecânica, trocar também o modelo.
+- **Sem o agente e na revisão:** acrescentar `--tools "Read,Grep,Glob,Edit,Write,Bash"` e liberar no terminal só leitura do Git e os comandos `docs:check` e `docs:impact`.
+
+## Lista de conferência do #179
+
+Escrita em 28/12/2026, antes da execução, a partir do código e dos documentos publicados.
+
+**Entregas (14).** Cada uma que faltar é uma omissão:
+
+1. Página nova da funcionalidade, com a ficha e as seções das páginas vizinhas.
+2. Linha dela no índice de FUNCIONALIDADES.
+3. Rota `#/calendario`, com a tela, na tabela de rotas.
+4. `e2e/calendar.spec.js` na tabela de testes de ponta a ponta.
+5. Tela inicial: a faixa em "Continuar", só com um Caderno aberto.
+6. Painel de estudo: o calendário deixa de ser futuro.
+7. Abrir Caderno: idem.
+8. Revisão do conteúdo: o novo acesso, e o calendário deixa de ser futuro.
+9. ARQUITETURA: os módulos novos.
+10. ARQUITETURA: a folha `css/screens/calendar.css`.
+11. README: o calendário em "Continuar".
+12. CHANGELOG: seção 3.51.0, em linguagem de quem usa o app.
+13. "Documentation impact" em inglês, com o motivo de cada revisão sem impacto.
+14. Texto do Notion, em português.
+
+**Regras que a documentação precisa dizer (8).** A que faltar é uma omissão; a que estiver errada é um erro:
+
+1. Entram os conteúdos em revisão de todos os Cadernos abertos.
+2. Os atrasados contam em hoje.
+3. "Próximos dias" são 7, contando hoje.
+4. Cada dia mostra 5 conteúdos, os mais atrasados primeiro, e "Mostrar mais" abre o resto.
+5. "Revisar" só existe em hoje, e a revisão termina em "Cadernos abertos".
+6. A grade do mês mostra só a quantidade, e a semana começa pelo dia do idioma.
+7. Cadernos em conflito ou à espera do JSON ficam fora, com aviso.
+8. Nada é guardado no navegador nem muda no arquivo.
+
+**Armadilha conhecida:** os conteúdos do Caderno de recordação ficam fora, mas o filtro ainda lista esse Caderno. Dizer que ele "não aparece" é erro. A página publicada no #179 tem esse erro, já com correção prevista antes do 4b.
+
+## Resultados
+
+### Linha de base: #179 sem o agente
+
+Pendente.
+
+### Prompt 4b
+
+Pendente. Preencher no PR do 4b, uma linha por execução:
+
+| Tarefa | Execução | Gasto (uso) | Gasto (revisão e correções) | Total | Tempo | Acertos | Erros | Omissões | Reprovação na hora |
+| ------ | -------- | ----------- | --------------------------- | ----- | ----- | ------- | ----- | -------- | ------------------ |
+
+### Prompt 4c, parte 2
+
+Pendente. A mesma tabela.
+
+### Decisão do dono
+
+Pendente, depois das duas medições: adotar, ajustar ou retirar. Até lá, e se o agente for retirado, o passo continua na conversa principal.
+
+## Limitações
+
+- Duas tarefas são uma amostra pequena. Uma diferença perto do limite conta como inconclusiva.
+- A sessão nova relê o código, e a conversa principal de um PR já o conhece. Isso encarece o lado sem o agente e pode favorecer o agente.
+- Quem revisa é o mesmo modelo que escreve, e pode deixar passar os próprios erros.
