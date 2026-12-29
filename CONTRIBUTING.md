@@ -127,6 +127,14 @@ Em cada pull request, a CI confere:
 - **Ponta a ponta** no Chromium, no Firefox e no WebKit, em largura de computador e de celular (`npm run test:e2e`), um job por navegador. O WebKit, mais lento, usa dois jobs paralelos ("WebKit em partes"), e o check obrigatório "Ponta a ponta (webkit)" só passa se os dois passarem. Os jobs rodam na imagem oficial do Playwright, na versão do `package-lock.json`.
 - **EPUBCheck** nos EPUBs de exemplo (`npm run epubcheck`): erro ou aviso reprova.
 
+### Agente de documentação (piloto)
+
+O agente do Claude `docs-pr` (`.claude/agents/docs-pr.md`) prepara o passo de documentação do fim do PR: as páginas de `docs/funcionalidades/`, os índices, o CHANGELOG e o texto da seção "Documentation impact". Ele está em teste, e a regra continua a mesma: o passo é feito na conversa principal.
+
+- **Quando usar:** só nas medições dos Prompts 4b e 4c, pelo [protocolo](prompts/planejamento/saidas/04a-agente-de-documentacao.md), ou quando o dono do projeto pedir.
+- **Limites:** ele não tem terminal, rede nem Notion. Não muda DECISOES, instruções, CONTRATO nem `FORMATO-*`, não marca "Feito" e não revisa sozinho. Quem abre o PR confere cada afirmação e, com `git status`, os arquivos alterados.
+- **Codex:** segue as instruções comuns, sem um agente equivalente.
+
 ## Conferência dos documentos
 
 Estabilização 13d (Decisões 93, 94 e 96). Os dois comandos só leem arquivos e não usam a rede.
