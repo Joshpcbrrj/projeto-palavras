@@ -436,3 +436,12 @@ As regras do ESLint e o [teste de privacidade](e2e/privacy.spec.js) cobrem I-23,
 ### Prompt 4 (feito) — Calendário de revisões (28/12/2026, 3.51.0)
 
 A função `reviewCalendar` (`js/study/review-calendar.js`) é o lugar único do vencimento por dia para os Prompts 4b, 44, 59, 66 e 68. As escolhas da tela estão na Decisão 106. O texto só para leitores de tela (`.sr-only`) dentro de uma área com rolagem alargou a página em 320 px, porque é posicionado fora dela: a área precisa de `position: relative`. Uma tela que se redesenha a cada toque deve montar a moldura uma vez e trocar só o miolo, senão a animação de entrada se repete.
+
+**Ciclo 05 (28/12/2026, PR [#179](https://github.com/Joshpcbrrj/projeto-palavras/pull/179)):**
+
+- **Validação:** `npm run check` na `main` (145f15c) passa: 3183 testes em 167 arquivos, cobertura de 99,64% em instruções, 98,78% em ramificações, 99,39% em funções e 99,8% em linhas, e `test:patch` em 100%. No Chromium, com um PDF e um EPUB completos gerados e reabertos, um JSON e um PDF leve: a faixa, as duas vistas, a revisão com a data nova e o aviso "à espera do JSON" funcionam, em claro e escuro; em 390 e 320 px nada passa da tela. Sem erro no console e sem nada em `localStorage`, `sessionStorage` ou IndexedDB.
+- **O que funcionou:** a função pura única, com "hoje" por parâmetro, e a demo aprovada com as seis escolhas antes do código.
+- **O que surpreendeu:** dois desvios que os testes não acusam. O filtro lista o Caderno de recordação, que a página da funcionalidade diz não aparecer. E um conteúdo revisado às 22h em São Paulo volta como "hoje" uma hora depois no fuso de Tóquio, contra a Decisão 100(p).
+- **O que a arquitetura precisa ajustar:** `lessonQueue` (`js/study/lesson-review-flow.js`) repete a regra de vencimento de `reviewCalendar`, e `finishLessonReview` (`js/ui/lessonReview.js`) sempre volta a "Cadernos abertos". O Prompt 4b trata os dois.
+- **Pendências:** tirar o Caderno de recordação do filtro, num PR `fix/` próprio antes do 4b (aprovado pelo dono). O fuso é coberto na visita pelo 4b, sem campo novo; entre visitas, fica para o Prompt 52. Aparelhos reais, no Prompt 30. O Notion não reflete este ciclo.
+- **Replanejamento:** a ordem não muda. O 4a ganhou a linha de base medida de novo, porque o PR #179 não registrou o gasto do passo de documentação, e o 4b, os ajustes acima. Detalhados à frente: 4a, 4b e 4c. O dono aprovou o plano, o push e o PR deste ciclo (28/12/2026).

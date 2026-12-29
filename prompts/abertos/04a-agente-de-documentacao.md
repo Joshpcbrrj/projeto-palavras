@@ -10,17 +10,18 @@ Saber, com medida, se um agente do Claude faz bem o passo mecânico de documenta
 
 ## Estado atual
 
-O passo é feito na conversa principal: `npm run docs:impact`, as páginas de `docs/funcionalidades/`, o CHANGELOG e o texto do Notion para o dono aprovar. O repositório não tem agente próprio.
+O passo é feito na conversa principal: `npm run docs:impact`, as páginas de `docs/funcionalidades/`, o CHANGELOG e o texto do Notion para o dono aprovar. O repositório não tem agente próprio. O PR [#179](https://github.com/Joshpcbrrj/projeto-palavras/pull/179), do Prompt 4 (feito), traz esse passo sem o agente, mas não registrou o gasto dele.
 
 ## Pré-condições e dependências
 
-Depende do Prompt 4, cujo PR é a linha de base sem o agente.
+Depende do Prompt 4 (feito) e do ciclo 05 dele. O resultado do PR #179 é a linha de base sem o agente; o gasto precisa ser medido.
 
 ## Decisões
 
 Valem 34, 96, 100(g, n) e 102. Abertas, para o quadro, todas fixadas **antes** da primeira medição:
 
 - a medida principal, o ganho mínimo e os limites das outras;
+- como medir o gasto da linha de base (recomendação aprovada no ciclo do Prompt 4: refazer o passo de documentação do #179 sem o agente, numa cópia de trabalho separada, a partir do código do PR sem os documentos dele e sem consultar o resultado publicado);
 - os modelos comparados e como as traduções nos 8 idiomas são conferidas;
 - o que o repositório guarda do agente e se o Codex precisa de equivalente (a recomendação é não: ele segue as instruções comuns).
 
@@ -32,7 +33,8 @@ Valem 34, 96, 100(g, n) e 102. Abertas, para o quadro, todas fixadas **antes** d
 - **Decidido:** a medição usa os dois prompts seguintes da fila, 4b e 4c, pelos critérios da 100(g):
   - desistência, falha e tarefa incompleta contam como derrota da ferramenta;
   - o gasto soma preparo, uso, revisão e correções, na mesma unidade;
-  - resultado inconclusivo conta como não adotado.
+  - resultado inconclusivo conta como não adotado;
+  - a linha de base e o agente usam a mesma unidade de gasto.
 - **Decidido:** reprovam na hora a perda de requisito, a afirmação sobre o app sem prova, a mudança em documento normativo e qualquer ação externa.
 
 ## Testes e aceite
