@@ -354,7 +354,9 @@ async function expectEmptyNotice(area, selector) {
     element.style.display = '';
     return { notice: element.getBoundingClientRect().height, extra: withNotice - without };
   });
-  expect(space, `espaço do aviso vazio em ${selector}`).toEqual({ notice: 0, extra: 0 });
+  expect(space.notice, `altura do aviso vazio em ${selector}`).toBe(0);
+  // O WebKit da CI às vezes devolve 0,00003 px na subtração: é arredondamento, não espaço.
+  expect(Math.abs(space.extra), `espaço do aviso vazio em ${selector}`).toBeLessThan(0.01);
 }
 
 /** O aviso com a mensagem: visível e exposto como `alert`. */
