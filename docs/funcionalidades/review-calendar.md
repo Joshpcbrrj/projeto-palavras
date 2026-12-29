@@ -18,13 +18,13 @@ Mostrar o que revisar hoje e nos próximos dias, em todos os Cadernos abertos, p
 ## Fluxo
 
 1. Com um Caderno aberto, a tela inicial mostra a faixa: hoje (com os atrasados), amanhã e os próximos 7 dias. Tocar num dia ou em "Abrir calendário" leva à tela.
-2. A tela tem duas vistas: "Próximos dias" (a inicial no celular) e "Mês" (a inicial no computador). Com mais de um Caderno, o filtro deixa um só. O atalho do card já abre com o Caderno dele escolhido.
+2. A tela tem duas vistas: "Próximos dias" (a inicial no celular) e "Mês" (a inicial no computador). Com mais de um Caderno em revisão, o filtro deixa um só. O atalho do card já abre com o Caderno dele escolhido.
 3. No dia de hoje, "Revisar" abre a [revisão do conteúdo](notebook-review.md). Ao concluir, a pessoa volta aos "Cadernos abertos".
 
 ## Regras e limites
 
 - `reviewCalendar` é a única função do vencimento por dia. A fila do dia, o `.ics`, o jardim e o adiar partem dela.
-- Só entram os conteúdos em revisão (`inReview`), um por um. Caderno de recordação não aparece nem tem o atalho no card.
+- Só entram os conteúdos em revisão (`inReview`), um por um. Caderno de recordação não aparece nos dias nem no filtro, e não tem o atalho no card. Só com Cadernos de recordação abertos, o calendário aparece sem revisões.
 - Os atrasados contam no dia de hoje, com há quantos dias. O dia é o do aparelho, e a tela se refaz quando ele muda.
 - "Próximos 7 dias" conta hoje.
 - Cada dia mostra 5 conteúdos, os mais atrasados primeiro. "Mostrar mais" abre o resto no lugar.

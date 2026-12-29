@@ -13,7 +13,7 @@ import { addDays, daysBetween, isoDate, parseDate } from '../core/utils.js';
 import { notebookFormat } from './home-actions.js';
 import { FIRST_WEEKDAY } from './notebook-study.js';
 import { lessonType, notebookType } from './notebook-types.js';
-import { inReview } from './review-mode.js';
+import { inReview, isKeepsake } from './review-mode.js';
 
 /** Dias da faixa e da vista "Próximos dias", contando hoje. */
 export const UPCOMING_DAYS = 7;
@@ -23,9 +23,11 @@ export const DAY_LIMIT = 5;
 /** Cadernos com duas cópias em conflito esperam a escolha da pessoa e ficam fora. */
 const usable = (entries) => entries.filter((entry) => !entry.conflict);
 
-/** Os Cadernos do calendário, para o filtro. */
+/** Os Cadernos do filtro. O de recordação, sem nenhum conteúdo em revisão, não entra. */
 export const calendarNotebooks = (entries) =>
-  usable(entries).map((entry) => ({ id: entry.caderno.id, titulo: entry.caderno.titulo }));
+  usable(entries)
+    .filter((entry) => !isKeepsake(entry.caderno))
+    .map((entry) => ({ id: entry.caderno.id, titulo: entry.caderno.titulo }));
 
 /** Todos os conteúdos de um dia, na ordem mostrada. */
 export const dayItems = (day) => day.notebooks.flatMap((notebook) => notebook.lessons);
