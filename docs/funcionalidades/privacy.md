@@ -19,7 +19,7 @@ Os arquivos são da pessoa. Sem conta, sem anúncios, sem rastreio e sem guardar
 
 - O app é estático: sem backend, sem conta, sem banco de dados.
 - Textos, arquivos abertos, preferências e andamento ficam só na memória da página e somem ao recarregar ou fechar. O progresso existe só nos arquivos que a pessoa baixa (Caderno, conteúdo avulso, Marcador, PDF e EPUB).
-- **Aviso antes de sair:** estudo em andamento, conteúdo no editor, Gerenciar com alterações e Caderno revisado ou editado e não baixado pedem confirmação, na navegação do app e ao fechar a página. Na [Fila do dia](daily-queue.md), só fechar ou recarregar a página pergunta: ao mudar de tela, as revisões continuam na visita.
+- **Aviso antes de sair:** estudo em andamento, conteúdo no editor, Gerenciar com alterações e Caderno revisado ou editado e não baixado pedem confirmação, na navegação do app e ao fechar a página. Na [Fila do dia](daily-queue.md) e na [Sessão de erros](error-session.md), só fechar ou recarregar a página pergunta: ao mudar de tela, as revisões e as marcas continuam na visita.
 - Ao iniciar, o app apaga as chaves que versões antigas gravaram no `localStorage` (`ap_preferencias`, `progresso_estudo` e `ap_rascunho_texto`). Chaves de outros sites não são tocadas.
 
 ## Regras

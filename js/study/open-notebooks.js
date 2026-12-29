@@ -14,10 +14,13 @@
  * Funções puras: nenhuma altera o estado recebido. Nada é salvo no navegador.
  */
 
-import { NOTEBOOK_TYPE_CATALOG, NOTEBOOK_TYPES } from '../config.js';
+import { NOTEBOOK_TYPE_CATALOG, NOTEBOOK_TYPES, TYPES } from '../config.js';
+import { splitForReading } from '../text/extract.js';
 import { refreshLinks } from './internal-links.js';
 import { SIDES, sameNotebookData } from './notebook-conflicts.js';
+import { ITEM_LEVELS, setItemLevel, setTextMarks } from './notebook-manage.js';
 import { isMixed, notebookType } from './notebook-types.js';
+import { inReview } from './review-mode.js';
 import { newNotebookVersion } from './lesson-review.js';
 import { consumeBrokenCopyNotice, dismissBrokenCopyNotice, recordBrokenCopy } from './notebook.js';
 import { notebookBaseName } from './notebook-content.js';
@@ -543,6 +546,43 @@ export function applyOpenNotebookEdit(openEntry, info) {
 }
 
 /**
+ * A marca de um item da sessão de erros (Prompt 4b, Decisão 108): "Entendi" ou "Revisar" em
+ * Palavras e Frases; no Texto, "Entendi" desmarca o trecho. Só a marca muda: a etapa, as datas e os
+ * dias de estudo ficam, e a versão nova sai uma vez por download. Sem mudança, a mesma entrada.
+ * @param {object} openEntry
+ * @param {object} item de `errorSession`
+ * @param {boolean} understood "Entendi" (true) ou "Revisar" (false)
+ * @returns {object|null} `null` quando o item não está mais na revisão deste Caderno
+ */
+export function applyItemMark(openEntry, item, understood) {
+  const { caderno: current, conflict } = openEntry;
+  const lesson = current.sessoes.find(({ id }) => id === item.lessonId);
+  if (conflict || !lesson || !inReview(current, lesson)) return null;
+  const { conteudo: content } = lesson;
+  const isText = lesson.modo === TYPES.TEXT;
+  const texts = isText
+    ? splitForReading(content.texto, { idioma: content.idioma }).map(({ texto }) => texto)
+    : content.itens;
+  if (texts[item.index] !== item.text) return null;
+  const notebook = isText
+    ? setTextMarks(current, lesson.id, [item.index], !understood)
+    : setItemLevel(
+        current,
+        lesson.id,
+        [item.index],
+        understood ? ITEM_LEVELS.UNDERSTOOD : ITEM_LEVELS.REVIEW
+      );
+  if (JSON.stringify(notebook) === JSON.stringify(current)) return openEntry;
+  return {
+    ...openEntry,
+    caderno: notebook,
+    origin: inMemoryOrigin(openEntry),
+    marksChanged: true,
+    pendingDownload: true,
+  };
+}
+
+/**
  * "Desfazer" do "Tornar Misto" (E12): o Caderno volta ao tipo anterior, com todas as lições
  * (as de outros tipos ganham a marca " · Misto"). Sem tipo anterior, a mesma entrada.
  */
@@ -553,7 +593,7 @@ export const undoOpenMixed = (openEntry) =>
 
 /**
  * Selo "Editado" do card: a lição editada (fica até sair da tela, como antes) e, até o
- * download, o Caderno criado, renomeado, com as notas mudadas ou com lição nova.
+ * download, o Caderno criado, renomeado, com as notas ou as marcas mudadas ou com lição nova.
  */
 export const showsEditedBadge = (openEntry) =>
   Boolean(openEntry.edited) ||
@@ -561,6 +601,7 @@ export const showsEditedBadge = (openEntry) =>
     Boolean(
       openEntry.created ||
       openEntry.notesChanged ||
+      openEntry.marksChanged ||
       openEntry.renamed ||
       openEntry.lessonAdded ||
       openEntry.notebookEdited

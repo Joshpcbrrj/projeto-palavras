@@ -9,7 +9,7 @@
 | Módulos  | [`study/daily-queue.js`](../../js/study/daily-queue.js), [`study/daily-queue-texts.js`](../../js/study/daily-queue-texts.js), [`screens/DailyQueueScreen.js`](../../js/screens/DailyQueueScreen.js) |
 | Testes   | [`daily-queue.test.js`](../../tests/daily-queue.test.js), [`daily-queue-screen.test.js`](../../tests/daily-queue-screen.test.js), [`e2e/daily-queue.spec.js`](../../e2e/daily-queue.spec.js)        |
 | Decisões | 107 (ordem, limite e a divisão em duas partes), 100k e 100p (mesma regra do calendário; revisado hoje não volta hoje), 106 (Cadernos fora), 53 (recordação)                                         |
-| Origem   | [Prompt 4b, parte 1](../../prompts/abertos/04b-fila-do-dia-basica.md)                                                                                                                               |
+| Origem   | [Prompt 4b, parte 1 (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/1c424ee953e3e63f438e4977cab1feb4d63e2429/prompts/abertos/04b-fila-do-dia-basica.md)                                |
 
 ## Objetivo
 
@@ -22,6 +22,8 @@ Ver numa lista só o que venceu em todos os Cadernos abertos e revisar um conte�
 3. "Revisar" abre a [revisão do conteúdo](notebook-review.md) no Caderno dele, com "Lembrei" e "Preciso rever".
 4. Ao concluir, a pessoa volta à fila, que mostra a revisão registrada, quantos conteúdos já foram e o próximo. "Revisar o próximo" segue. "Parar por aqui" leva aos "Cadernos abertos".
 5. No fim do limite ou da fila, a tela lista os Cadernos revisados e ainda não baixados, e "Ir para os Cadernos abertos" leva ao download. Se sobrou algo em "Para depois", "Revisar mais N" começa outra rodada.
+
+Abaixo da fila, a [Sessão de erros](error-session.md) oferece uma prática curta de itens, com ou sem conteúdo para hoje.
 
 ## Alternativas e cancelamento
 
@@ -54,4 +56,4 @@ Ao concluir, o foco vai para o próximo conteúdo ou para o fim da rodada, e o r
 
 ## Evolução
 
-Sessão de erros (parte 2 do [Prompt 4b](../../prompts/abertos/04b-fila-do-dia-basica.md)), tempo estimado, meta e ordem escolhida pela pessoa ([Prompt 66](../../prompts/abertos/66-fila-do-dia-e-meta-escolhida-pela-pessoa.md)).
+Tempo estimado, meta e ordem escolhida pela pessoa ([Prompt 66](../../prompts/abertos/66-fila-do-dia-e-meta-escolhida-pela-pessoa.md)).

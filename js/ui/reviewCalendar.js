@@ -14,6 +14,7 @@ import { translate } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
 import { lessonTypeName, notebookTypeName } from '../study/notebook-types.js';
 import { QUEUE_TEXTS } from '../study/daily-queue-texts.js';
+import { ERROR_SESSION_TEXTS } from '../study/error-session-texts.js';
 import { DAY_LIMIT, limitDay, reviewCalendar, reviewTotals } from '../study/review-calendar.js';
 import {
   CALENDAR_TEXTS,
@@ -54,6 +55,12 @@ export function calendarNoticesHtml(language) {
 const openQueueHtml = (language) =>
   html`<button type="button" class="btn btn--primary btn--small" data-open-queue>
     ${translate(QUEUE_TEXTS.start, language)}
+  </button>`;
+
+/** Sem nada para hoje, a tela da fila ainda oferece a sessão de erros dos itens marcados. */
+const openPracticeHtml = (language) =>
+  html`<button type="button" class="btn btn--secondary btn--small" data-open-queue>
+    ${translate(ERROR_SESSION_TEXTS.title, language)}
   </button>`;
 
 /** Um dos 7 dias da faixa. */
@@ -154,10 +161,11 @@ function lessonHtml(lesson, notebook, canReview, language) {
  * Cartão de um dia: a data, a quantidade e os conteúdos por Caderno. "Revisar" só em hoje, que
  * traz os atrasados.
  * @param {object} day de `calendarDay`
- * @param {{today: string, language: string, expanded: boolean, queue?: boolean}} options
- *   `expanded` mostra tudo; `queue` põe a entrada da fila do dia em hoje
+ * @param {{today: string, language: string, expanded: boolean, queue?: boolean,
+ *   practice?: boolean}} options `expanded` mostra tudo; `queue` põe a entrada da fila do dia em
+ *   hoje; `practice`, com hoje vazio, a da sessão de erros
  */
-export function dayCardHtml(day, { today, language, expanded, queue = false }) {
+export function dayCardHtml(day, { today, language, expanded, queue = false, practice = false }) {
   const isToday = day.data === today;
   const { notebooks, hidden } = limitDay(day, expanded ? day.total : DAY_LIMIT);
   const modifier = isToday ? 'calendar-day--today' : day.total ? '' : 'calendar-day--empty';
@@ -167,6 +175,7 @@ export function dayCardHtml(day, { today, language, expanded, queue = false }) {
       <span class="calendar-day__count">${dayCountText(day, language)}</span>
     </h2>
     ${queue && isToday && day.total ? html`<p>${openQueueHtml(language)}</p>` : ''}
+    ${practice && isToday && !day.total ? html`<p>${openPracticeHtml(language)}</p>` : ''}
     ${notebooks.map(
       (notebook) => html`<div class="calendar-day__notebook">
         <h3 class="calendar-day__notebook-title">

@@ -30,10 +30,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // linhas para a situação das vozes no seletor (components/form.css) e desliga a âncora da rolagem
 // na configuração do estudo (study.css): 2 regras. O Prompt 4 (3.51.0) acrescenta a faixa e a tela
 // do calendário de revisões (screens/calendar.css): 53 regras. O Prompt 4b (3.52.0) acrescenta a
-// tela da fila do dia (screens/queue.css): 11 regras.
+// tela da fila do dia (screens/queue.css): 11 regras. A parte 2 dele (3.53.0) acrescenta a escolha e a
+// resposta da sessão de erros (screens/queue.css): 6 regras.
 const REFERENCE = Object.freeze({
-  sha256: '8d50cc2fe0b5340deeae89ec486ad4ebf9c2c28ef85f4b907a7048f878d260b4',
-  rules: 752,
+  sha256: 'bab8bbf6ab66df71bac2f6bc16b825f774a1ea73cc0c562c90035c3e31e723b6',
+  rules: 758,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

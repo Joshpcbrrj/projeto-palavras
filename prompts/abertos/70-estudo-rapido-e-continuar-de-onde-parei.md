@@ -10,7 +10,7 @@ Com cinco minutos livres, a pessoa faz uma rodada curta. Quem parou no meio de u
 
 ## Estado atual
 
-- A fila do dia (4b e 66) junta os vencidos dos Cadernos abertos e tem a sessão de erros, com fim e sem mudar datas.
+- A fila do dia (4b e 66) junta os vencidos dos Cadernos abertos e tem a [sessão de erros](../../docs/funcionalidades/error-session.md) (`errorSession`, em `js/study/error-session.js`, Decisão 108), com 5, 10 ou 20 itens. Ela grava as marcas e não muda datas.
 - "Continuar", na tela inicial, abre o conteúdo salvo, o Marcador e o calendário.
 - O Marcador guarda o progresso de um estudo avulso. O Caderno não guarda a posição.
 

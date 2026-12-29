@@ -24,7 +24,15 @@ import {
   queueStatusText,
   queueSummaryText,
 } from '../study/daily-queue-texts.js';
+import {
+  DEFAULT_SESSION_SIZE,
+  SESSION_SIZES,
+  sessionMix,
+  sessionPool,
+} from '../study/error-session.js';
+import { ERROR_SESSION_TEXTS, markedText } from '../study/error-session-texts.js';
 import { lessonTypeName } from '../study/notebook-types.js';
+import { isKeepsake } from '../study/review-mode.js';
 import { CALENDAR_TEXTS, dayCountText, overdueDaysText } from '../study/review-calendar-texts.js';
 import { hasNotebookInUse, openNotebookEntries, startOpenReview } from '../ui/openNotebooks.js';
 import { calendarLanguage, calendarNoticesHtml, onNewDay } from '../ui/reviewCalendar.js';
@@ -34,6 +42,8 @@ const t = QUEUE_TEXTS;
 
 // A rodada da visita. Nada vai para o navegador.
 let round = emptyRound(isoDate());
+// Quantos itens a sessão de erros leva, também só na visita.
+let sessionSize = DEFAULT_SESSION_SIZE;
 
 /** Começa uma rodada nova, com o mesmo limite. */
 const restart = () => {
@@ -43,6 +53,7 @@ const restart = () => {
 /** Esquece a rodada e o limite escolhido. */
 export const resetDailyQueue = () => {
   round = emptyRound(isoDate());
+  sessionSize = DEFAULT_SESSION_SIZE;
 };
 
 const itemName = (item) => `${item.number}. ${item.titulo}`;
@@ -121,7 +132,7 @@ export class DailyQueueScreen {
         ${calendarNoticesHtml(language)}
         ${
           known
-            ? this.queueHtml(this.queue(), language)
+            ? html`${this.queueHtml(this.queue(), language)} ${this.sessionHtml(language)}`
             : hasNotebookInUse()
               ? ''
               : html`<p data-queue-empty>${translate(CALENDAR_TEXTS.noNotebook, language)}</p>`
@@ -160,6 +171,43 @@ export class DailyQueueScreen {
           : ''
       }
       <p class="queue__help">${translate(t.note, language)}</p>`;
+  }
+
+  /** A sessão de erros: quantos itens e a mistura deles. Só com recordação aberta, nada. */
+  sessionHtml(language) {
+    const entries = openNotebookEntries();
+    if (entries.every((entry) => entry.conflict || isKeepsake(entry.caderno))) return '';
+    const s = ERROR_SESSION_TEXTS;
+    const pool = sessionPool(entries, { hoje: new Date() });
+    const mix = sessionMix(pool, sessionSize);
+    const marked = markedText(pool.review.length, language);
+    const body =
+      mix.review + mix.due === 0
+        ? html`<p data-session-none>${translate(s.empty, language)}</p>
+            <p class="queue__help">${translate(s.emptyHelp, language)}</p>`
+        : html`${marked ? html`<p data-session-marked>${marked}</p>` : ''}
+            <p class="queue__help">${translate(s.help, language)}</p>
+            <div class="session-start">
+              <label class="field queue__limit">
+                <span class="field__label">${translate(s.size, language)}</span>
+                <select class="input" data-session-size>
+                  ${SESSION_SIZES.map(
+                    (size) =>
+                      html`<option value="${size}" ${size === sessionSize ? html`selected` : ''}>
+                        ${size}
+                      </option>`
+                  )}
+                </select>
+              </label>
+              <button type="button" class="btn btn--secondary btn--small" data-session-start>
+                ${translate(s.start, language)}
+              </button>
+            </div>
+            <p class="queue__help" data-session-mix>${filled(s.mix, mix, language)}</p>`;
+    return html`<section class="calendar-day" data-queue-session>
+      <h2 class="calendar-day__title">${translate(s.title, language)}</h2>
+      ${body}
+    </section>`;
   }
 
   startHtml(queue, language) {
@@ -299,7 +347,11 @@ export class DailyQueueScreen {
   click(event) {
     const button = event.target.closest('button');
     if (!button) return;
-    const { queueReview, notebookId, queueStop } = button.dataset;
+    const { queueReview, notebookId, queueStop, sessionStart } = button.dataset;
+    if (sessionStart !== undefined) {
+      navigate(ROUTES.ERRORS, { size: sessionSize });
+      return;
+    }
     if (queueReview !== undefined) {
       if (startOpenReview(notebookId, queueReview, { returnTo: ROUTES.QUEUE })) return;
       toast.aviso(CALENDAR_TEXTS.gone);
@@ -317,6 +369,13 @@ export class DailyQueueScreen {
   }
 
   change({ target }) {
+    if (target.dataset.sessionSize !== undefined) {
+      sessionSize = Number(target.value);
+      this.draw();
+      this.announce(this.root.querySelector('[data-session-mix]').textContent.trim());
+      this.focus('[data-session-size]');
+      return;
+    }
     round = { ...round, limit: target.value ? Number(target.value) : null };
     this.draw();
     this.announce(queueStatusText(this.queue(), calendarLanguage()));

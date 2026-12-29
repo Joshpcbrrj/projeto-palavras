@@ -1739,4 +1739,37 @@ export default {
     'Descarga los cuadernos repasados para guardar los repasos: {titulos}',
   'Ir para os Cadernos abertos': 'Ir a los cuadernos abiertos',
   'Revisar mais {n}': 'Repasar {n} más',
+
+  // Sessão de erros (Prompt 4b, parte 2).
+  'Sessão de erros': 'Sesión de errores',
+  '1 item marcado "Revisar" nos Cadernos abertos.':
+    '1 elemento marcado como "Repasar" en los cuadernos abiertos.',
+  '{n} itens marcados "Revisar" nos Cadernos abertos.':
+    '{n} elementos marcados como "Repasar" en los cuadernos abiertos.',
+  'Mistura itens marcados "Revisar", de conteúdos vencidos e alguns que você já sabe. As datas de revisão não mudam.':
+    'Mezcla elementos marcados como "Repasar", de contenidos vencidos y algunos que ya sabes. Las fechas de repaso no cambian.',
+  'Quantos itens praticar': 'Cuántos elementos practicar',
+  'Começar a sessão': 'Empezar la sesión',
+  'Nesta sessão: marcados "Revisar": {review} · de conteúdos vencidos: {due} · que você já sabe: {known}':
+    'En esta sesión: marcados "Repasar": {review} · de contenidos vencidos: {due} · que ya sabes: {known}',
+  'Nenhum item para praticar agora.': 'No hay elementos para practicar ahora.',
+  'Marque "Revisar" num item durante o estudo ou no Gerenciar, e ele aparece aqui.':
+    'Marca un elemento como "Repasar" durante el estudio o en Gestionar, y aparecerá aquí.',
+  'Item {n} de {total}': 'Elemento {n} de {total}',
+  'Marcado "Revisar"': 'Marcado como "Repasar"',
+  'De um conteúdo vencido': 'De un contenido vencido',
+  'Você já sabe': 'Ya lo sabes',
+  'Mostrar resposta': 'Mostrar respuesta',
+  'Sem tradução nem significado guardados.': 'Sin traducción ni significado guardados.',
+  'Este item não está mais na revisão. A sessão segue sem ele.':
+    'Este elemento ya no está en el repaso. La sesión sigue sin él.',
+  'Sessão concluída. Itens praticados: {n}': 'Sesión completada. Elementos practicados: {n}',
+  'Sessão encerrada. Itens praticados: {n}': 'Sesión terminada. Elementos practicados: {n}',
+  '"Entendi": {understood} · "Revisar": {review}': '"Entendí": {understood} · "Repasar": {review}',
+  'As datas de revisão não mudaram.': 'Las fechas de repaso no han cambiado.',
+  'Baixe os Cadernos para guardar as marcas: {titulos}':
+    'Descarga los cuadernos para guardar las marcas: {titulos}',
+  'Outra sessão': 'Otra sesión',
+  'Voltar à fila': 'Volver a la cola',
+  'Ficaram em "Revisar"': 'Siguen en "Repasar"',
 };

@@ -1636,4 +1636,35 @@ export default {
     '下载已复习的笔记本以保存复习记录：{titulos}',
   'Ir para os Cadernos abertos': '前往已打开的笔记本',
   'Revisar mais {n}': '再复习 {n} 项',
+
+  // Sessão de erros (Prompt 4b, parte 2).
+  'Sessão de erros': '错题练习',
+  '1 item marcado "Revisar" nos Cadernos abertos.': '已打开的笔记本中有 1 个标记为"复习"的项目。',
+  '{n} itens marcados "Revisar" nos Cadernos abertos.':
+    '已打开的笔记本中有 {n} 个标记为"复习"的项目。',
+  'Mistura itens marcados "Revisar", de conteúdos vencidos e alguns que você já sabe. As datas de revisão não mudam.':
+    '混合标记为"复习"的项目、到期内容中的项目和一些你已掌握的项目。复习日期不会改变。',
+  'Quantos itens praticar': '练习多少个项目',
+  'Começar a sessão': '开始练习',
+  'Nesta sessão: marcados "Revisar": {review} · de conteúdos vencidos: {due} · que você já sabe: {known}':
+    '本次练习：标记为"复习"：{review} · 来自到期内容：{due} · 已掌握：{known}',
+  'Nenhum item para praticar agora.': '现在没有可练习的项目。',
+  'Marque "Revisar" num item durante o estudo ou no Gerenciar, e ele aparece aqui.':
+    '学习时或在管理中把项目标记为"复习"，它就会出现在这里。',
+  'Item {n} de {total}': '第 {n} 项，共 {total} 项',
+  'Marcado "Revisar"': '标记为"复习"',
+  'De um conteúdo vencido': '来自到期内容',
+  'Você já sabe': '你已掌握',
+  'Mostrar resposta': '显示答案',
+  'Sem tradução nem significado guardados.': '没有保存翻译或释义。',
+  'Este item não está mais na revisão. A sessão segue sem ele.':
+    '此项目已不在复习中。练习将跳过它继续。',
+  'Sessão concluída. Itens praticados: {n}': '练习完成。已练习项目：{n}',
+  'Sessão encerrada. Itens praticados: {n}': '练习已结束。已练习项目：{n}',
+  '"Entendi": {understood} · "Revisar": {review}': '"听懂了"：{understood} · "复习"：{review}',
+  'As datas de revisão não mudaram.': '复习日期没有改变。',
+  'Baixe os Cadernos para guardar as marcas: {titulos}': '下载笔记本以保存标记：{titulos}',
+  'Outra sessão': '再练一次',
+  'Voltar à fila': '返回队列',
+  'Ficaram em "Revisar"': '仍标记为"复习"',
 };

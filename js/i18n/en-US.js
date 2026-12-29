@@ -1724,4 +1724,36 @@ export default {
     'Download the reviewed notebooks to keep the reviews: {titulos}',
   'Ir para os Cadernos abertos': 'Go to the open notebooks',
   'Revisar mais {n}': 'Review {n} more',
+
+  // Sessão de erros (Prompt 4b, parte 2).
+  'Sessão de erros': 'Mistakes session',
+  '1 item marcado "Revisar" nos Cadernos abertos.': '1 item marked "Review" in the open notebooks.',
+  '{n} itens marcados "Revisar" nos Cadernos abertos.':
+    '{n} items marked "Review" in the open notebooks.',
+  'Mistura itens marcados "Revisar", de conteúdos vencidos e alguns que você já sabe. As datas de revisão não mudam.':
+    'Mixes items marked "Review", items from due entries and some you already know. The review dates do not change.',
+  'Quantos itens praticar': 'How many items to practice',
+  'Começar a sessão': 'Start the session',
+  'Nesta sessão: marcados "Revisar": {review} · de conteúdos vencidos: {due} · que você já sabe: {known}':
+    'In this session: marked "Review": {review} · from due entries: {due} · you already know: {known}',
+  'Nenhum item para praticar agora.': 'No items to practice right now.',
+  'Marque "Revisar" num item durante o estudo ou no Gerenciar, e ele aparece aqui.':
+    'Mark an item "Review" while studying or in Manage, and it will show up here.',
+  'Item {n} de {total}': 'Item {n} of {total}',
+  'Marcado "Revisar"': 'Marked "Review"',
+  'De um conteúdo vencido': 'From a due entry',
+  'Você já sabe': 'You already know it',
+  'Mostrar resposta': 'Show answer',
+  'Sem tradução nem significado guardados.': 'No translation or meaning saved.',
+  'Este item não está mais na revisão. A sessão segue sem ele.':
+    'This item is no longer in review. The session continues without it.',
+  'Sessão concluída. Itens praticados: {n}': 'Session complete. Items practiced: {n}',
+  'Sessão encerrada. Itens praticados: {n}': 'Session ended. Items practiced: {n}',
+  '"Entendi": {understood} · "Revisar": {review}': '"I got it": {understood} · "Review": {review}',
+  'As datas de revisão não mudaram.': 'The review dates did not change.',
+  'Baixe os Cadernos para guardar as marcas: {titulos}':
+    'Download the notebooks to keep the marks: {titulos}',
+  'Outra sessão': 'Another session',
+  'Voltar à fila': 'Back to the queue',
+  'Ficaram em "Revisar"': 'Still marked "Review"',
 };
