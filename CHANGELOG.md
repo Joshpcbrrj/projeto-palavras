@@ -9,6 +9,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Fechado o ciclo do calendário de revisões: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com ajustes nos prompts do piloto do agente de documentação, da fila do dia e do histórico de revisões.
 
+### Ferramentas
+
+- Começou o piloto do [agente de documentação](CONTRIBUTING.md#agente-de-documentação-piloto), com critérios fixados antes de medir e a [linha de base](prompts/planejamento/saidas/04a-agente-de-documentacao.md#linha-de-base-179-sem-o-agente) sem o agente. A decisão de adotar vem depois das medições nos Prompts 4b e 4c.
+
 ## [3.51.0] - 2026-12-28
 
 ### Adicionado

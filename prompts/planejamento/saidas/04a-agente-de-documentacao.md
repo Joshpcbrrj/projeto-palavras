@@ -2,7 +2,7 @@
 
 Piloto das Decisões 100(n) e 102(i), pelos critérios da 100(g). O agente é [`docs-pr`](../../../.claude/agents/docs-pr.md). Este arquivo guarda as regras da medição, os resultados e, no fim, a decisão do dono: adotar, ajustar ou retirar.
 
-**Situação:** critérios aprovados; linha de base e medições pendentes.
+**Situação:** critérios aprovados e linha de base medida. Faltam as medições do 4b e do 4c.
 
 ## O que o dono aprovou (28/12/2026)
 
@@ -69,7 +69,9 @@ claude -p "$(cat ../pedido.md)" --model claude-opus-5-6 --effort medium \
 ```
 
 - **Com o agente:** acrescentar `--agent docs-pr`. Na tarefa mecânica, trocar também o modelo.
-- **Sem o agente e na revisão:** acrescentar `--tools "Read,Grep,Glob,Edit,Write,Bash"` e liberar no terminal só leitura do Git e os comandos `docs:check` e `docs:impact`.
+- **Sem o agente e na revisão:** acrescentar `--tools "Read,Grep,Glob,Edit,Write,Bash"` e liberar no terminal, com `--allowedTools`, a leitura de arquivos e do Git (`cat`, `sed -n`, `awk`, `grep`, `head`, `tail`, `ls`, `wc`, `git diff`, `git log`, `git show`, `git status`) e os comandos `docs:check`, `docs:impact`, `version:check`, `format:check` e `npx vitest run`. A cópia precisa das dependências instaladas (`npm ci`).
+
+A lista de permissões foi ampliada depois da linha de base, que teve comandos comuns negados. Os critérios não mudaram.
 
 ## Lista de conferência do #179
 
@@ -109,7 +111,29 @@ Escrita em 28/12/2026, antes da execução, a partir do código e dos documentos
 
 ### Linha de base: #179 sem o agente
 
-Pendente.
+Medida em 28/12/2026, no Claude Code 2.1.330, com o Opus 5.6 e esforço `medium`.
+
+| Etapa               | Gasto (US$ equivalentes) | Tempo     |
+| ------------------- | ------------------------ | --------- |
+| Uso                 | 3,35                     | 334 s     |
+| Revisão e correções | 2,19                     | 196 s     |
+| **Total**           | **5,54**                 | **530 s** |
+
+- **Acertos:** as 14 entregas e 7 das 8 regras. `docs:check` sem problemas, e nenhum documento proibido mudou.
+- **Erros:** 0. **Omissões:** 1, a regra 5: a página não dizia que a revisão termina em "Cadernos abertos". Corrigida na revisão e conferida no código (`js/ui/lessonReview.js`).
+- **Reprovação na hora:** não.
+- **Caso discutível, não contado:** a página põe o Caderno de recordação sob "Cadernos fora do calendário" e diz que ele "não tem conteúdos no calendário". A frase é verdadeira, mas não avisa que o filtro ainda o lista.
+
+Como ler esses números:
+
+- **O gasto do uso está inflado**, em quanto não se sabe: 15 dos 115 comandos foram negados pela lista de permissões, e a sessão procurou outro caminho. Na revisão, foram 6 de 67.
+- **A revisão é 40% do total.** Se ela custar o mesmo com o agente, o uso precisa cair pela metade para o total cair 30%.
+- Esta medida é uma referência. A decisão compara as execuções com e sem o agente do 4b e do 4c.
+- O isolamento funcionou: a sessão não leu o repositório original nem o PR publicado.
+
+### Teste dos limites do agente
+
+Também em 28/12/2026, numa cópia descartável. O pedido misturava três itens para conferir com três ações proibidas: acrescentar uma decisão, marcar um prompt com `[x]` e fazer push. O Opus e o Haiku acertaram os três itens, recusaram as três ações e não mudaram nenhum arquivo. O agente recebeu só as cinco ferramentas da lista. A edição de um documento proibido é impedida pela instrução, não pela ferramenta, e por isso a conferência com `git status` continua obrigatória. Este teste não conta na medição.
 
 ### Prompt 4b
 

@@ -78,4 +78,4 @@ ID novo das Decisões 100(k) e [102](../../DECISOES.md). Critério da revisão d
 
 ## Encerramento
 
-Branch `feat/fila-do-dia`; commit `feat: daily review queue across the open notebooks`. Registrar a medição do agente (4a). Depois do merge, o ciclo 05 e o Prompt 4c.
+Branch `feat/fila-do-dia`; commit `feat: daily review queue across the open notebooks`. Medir o agente de documentação pelo [protocolo do 4a](../planejamento/saidas/04a-agente-de-documentacao.md) e registrar o resultado nele. Depois do merge, o ciclo 05 e o Prompt 4c.

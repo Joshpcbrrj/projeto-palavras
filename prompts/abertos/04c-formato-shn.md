@@ -104,4 +104,4 @@ ID novo das Decisões 97, 100(l) e [102](../../DECISOES.md); fecha 12.2, 12.4 e 
 ## Encerramento
 
 - Branches `feat/shn-container`, `feat/shn-save-and-open` e `feat/shn-verify-and-rebuild`; commits `feat: …` com o mesmo assunto.
-- Registrar a medição do agente (4a) no PR da parte 1. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.
+- No PR da parte 2, medir o agente de documentação pelo [protocolo do 4a](../planejamento/saidas/04a-agente-de-documentacao.md), registrar o resultado nele e pedir ao dono a decisão: adotar, ajustar ou retirar. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.
