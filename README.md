@@ -243,6 +243,7 @@ O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáti
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache do PWA.
 - [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados.
 - [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB, reabertura e escolha da biblioteca.
+- [`docs/FORMATO-SHN.md`](docs/FORMATO-SHN.md) — arquivo `.shn`, com o Caderno, as imagens e o progresso (ainda sem tela).
 - [`docs/FORMATO-PROGRESSO.md`](docs/FORMATO-PROGRESSO.md) — progresso da sessão em JSON: campos, validação e versão.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — análise do produto antes do Caderno (histórico); o plano atual está em [`prompts/README.md`](prompts/README.md) e no [`DECISOES.md`](DECISOES.md).
 

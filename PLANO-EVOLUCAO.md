@@ -472,3 +472,9 @@ Aprendizado: a fila só tinha entrada com conteúdo vencido, e os itens marcados
 - **O que a arquitetura precisa ajustar:** a regra de quais arquivos guardam o Caderno e a lista de formatos aceitos ao abrir estão repetidas. O Prompt 4c junta as duas ao incluir o `.shn`.
 - **Pendências:** a correção do teste, num PR próprio antes do 4c (aprovada pelo dono). A decisão sobre o agente de documentação, depois da medição na parte 2 do 4c. Aparelhos reais, no Prompt 30. O Notion não reflete este ciclo.
 - **Replanejamento:** a ordem não muda. O 4c continua em três partes e ganhou questões para o quadro da parte 1: a capa, o lugar do progresso e a posição da sessão. Ele passou um pouco das 1.500 palavras; a divisão foi avaliada, e as três partes já aprovadas bastam. Detalhados à frente: 4c, 4d e 5. O dono aprovou o plano e autorizou o push e os PRs (29/12/2026).
+
+### Prompt 4c, parte 1 (feita) — O contêiner `.shn` (29/12/2026, 3.54.0)
+
+O app escreve, lê e confere o [`.shn`](docs/FORMATO-SHN.md), ainda sem tela, com as escolhas da Decisão 109. A capa é a única imagem do Caderno de hoje; os testes de várias imagens e de imagens repetidas são feitos direto no contêiner.
+
+Aprendizado: o fflate descompacta cada entrada logo depois do filtro, então conferir e extrair na mesma passagem deixaria arquivos já abertos antes de achar um grande demais. A leitura lista tudo primeiro. O Cartographer não ligou os imports entre os módulos (uma aresta em 411 arquivos), e as dependências foram conferidas por um script à parte.
