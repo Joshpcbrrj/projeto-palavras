@@ -4,18 +4,18 @@
 
 Segue o [contrato](../CONTRATO.md) e o [padrão das etapas E](../CONTRATO.md#padrão-das-etapas-e-decisão-78).
 
+**Andamento:** a parte 1 (a fila, a ordem e o limite) está pronta na 3.52.0, pela [Decisão 107](../../DECISOES.md) e pela página [Fila do dia](../../docs/funcionalidades/daily-queue.md). Falta a parte 2, a sessão de erros, que começa pela demo e pelo quadro dela.
+
 ## Objetivo
 
 A pessoa abre os Cadernos, vê numa lista só o que venceu e revisa um conteúdo depois do outro, até o limite que escolher.
 
 ## Estado atual
 
-O Prompt 4 (feito) entregou `reviewCalendar` (`js/study/review-calendar.js`), a função pura com os conteúdos de cada dia. `lessonQueue` dá a fila de um Caderno, e a revisão abre por `lessonStudyParams` (`js/study/lesson-review-flow.js`). Falta juntar os Cadernos e seguir de um conteúdo para o próximo.
+A parte 1 entregou a fila de todos os Cadernos abertos (`dailyQueue`, em `js/study/daily-queue.js`), sobre `reviewCalendar`, e a tela `#/fila`. Para a parte 2:
 
-- `lessonQueue` repete a regra de vencimento com um filtro próprio; o card e `startOpenReview` (`js/ui/openNotebooks.js`) dependem dela.
-- `finishLessonReview` (`js/ui/lessonReview.js`) sempre volta a "Cadernos abertos", também quando a revisão começou no calendário.
-- `limitDay` já corta um dia com os mais atrasados primeiro, entre todos os Cadernos.
-- Cada Caderno aberto lembra os conteúdos revisados na visita (`reviewed`, em `applyOpenReview`), mas sem a data nem o fuso.
+- Só a escuta ativa de Frases grava "Revisar" por item durante o estudo (`markListening`, em `js/screens/study/listening.js`). Em Palavras, a marca só entra à mão, pelo Gerenciar. No Texto, a marca é de um trecho (`marcacoesTexto`).
+- A sessão mistura itens de Cadernos, idiomas e modos diferentes, e a tela de estudo recebe um material de cada vez.
 
 ## Pré-condições e dependências
 
@@ -23,12 +23,10 @@ Depende dos Prompts 4 e 4a e da correção do filtro do calendário, que não li
 
 ## Decisões
 
-Valem 9, 20, 37, 44, 50, 53, 100(k, o, p), 102 e 106. Abertas, para o quadro, com exemplos de entrada, estado antes e resultado:
+Valem 9, 20, 37, 44, 50, 53, 100(k, o, p), 102, 106 e 107. Abertas, para o quadro, com exemplos de entrada, estado antes e resultado:
 
-- a ordem entre os vencidos (recomendação: mais atrasados primeiro e, no empate, a ordem do Caderno);
-- o limite inicial e os valores oferecidos;
 - quantos itens a sessão de erros leva e a proporção entre "Revisar", vencidos e já sabidos;
-- se a sessão de erros cabe neste PR ou vira uma segunda parte.
+- o que ela faz em Palavras, que hoje não grava "Revisar" no estudo.
 
 ## Escopo e exclusões
 

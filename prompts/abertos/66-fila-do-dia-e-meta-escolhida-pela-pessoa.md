@@ -10,7 +10,7 @@ A pessoa sabe quanto tempo a fila de hoje deve levar, organiza a ordem do jeito 
 
 ## Estado atual
 
-O 4b entregou a fila única dos Cadernos abertos, a ordem, o limite por conteúdos, o "para depois" e a sessão de erros, sobre o módulo do calendário (`reviewCalendar` (`js/study/review-calendar.js`)). O 52 trouxe o histórico, e o 53, as estatísticas. O app não mede tempo de estudo.
+O 4b entregou a [fila do dia](../../docs/funcionalidades/daily-queue.md) dos Cadernos abertos: a ordem, o limite por conteúdos e o "para depois" (`dailyQueue`, em `js/study/daily-queue.js`), sobre `reviewCalendar` (`js/study/review-calendar.js`). O limite e os concluídos ficam numa rodada da visita, que recomeça na virada do dia. A sessão de erros é a parte 2 dele. O 52 trouxe o histórico, e o 53, as estatísticas. O app não mede tempo de estudo.
 
 ## Pré-condições e dependências
 
@@ -18,7 +18,7 @@ Depende dos Prompts 4b, 7, 31, 52 e 53. Com o FSRS integrado (55), a fila contin
 
 ## Decisões
 
-Valem 9, 20, 33, 37, 44, 45, 50, 53, 75 e 100(k, o, p). Abertas, para o quadro:
+Valem 9, 20, 33, 37, 44, 45, 50, 53, 75, 100(k, o, p) e 107. Abertas, para o quadro:
 
 - como estimar o tempo sem medir a pessoa (recomendação: pela quantidade e pelo tipo dos itens, com valores fixos e escritos);
 - o que "adaptação" da 100(k) quer dizer na prática e se entra aqui;
