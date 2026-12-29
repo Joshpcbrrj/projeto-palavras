@@ -378,6 +378,30 @@ describe('tela do calendário', () => {
     expect(document.activeElement).toBe(filter());
   });
 
+  test('o Caderno de recordação não está no filtro, que some quando sobra um só', () => {
+    const keepsake = openNotebook('R', ['2026-12-30'], { revisao: { modo: 'nenhum' } });
+    openNotebook('A', ['2026-12-30']);
+    const screen = mountCalendar({ caderno: keepsake.id }, narrow);
+    expect($('[data-calendar-filter]')).toBeNull();
+    expect($$('[data-calendar-lesson]').map(text)).toEqual(['1. Música A1 Letra Revisar']);
+    screen.unmount();
+    openNotebook('B', ['2026-12-30']);
+    mountCalendar({ caderno: keepsake.id }, narrow);
+    const filter = $('[data-calendar-filter]');
+    expect([...filter.options].map(text)).toEqual(['Todos os Cadernos', 'A', 'B']);
+    expect(filter.value).toBe('');
+    expect($$('[data-calendar-lesson]')).toHaveLength(2);
+  });
+
+  test('só Caderno de recordação: o calendário aparece, sem revisões', () => {
+    openNotebook('R', ['2026-12-30'], { revisao: { modo: 'nenhum' } });
+    mountCalendar({}, narrow);
+    expect($('[data-calendar-summary]')).not.toBeNull();
+    expect($$('[data-day-card]')).toHaveLength(7);
+    expect($$('[data-calendar-lesson]')).toEqual([]);
+    expect($('[data-calendar-empty]')).toBeNull();
+  });
+
   test('o Caderno do filtro foi fechado: volta a "todos"; todos fechados: a tela vazia', () => {
     openNotebook('A', ['2026-12-30']);
     openNotebook('B', ['2026-12-30']);

@@ -19,7 +19,7 @@ O Prompt 4 (feito) entregou `reviewCalendar` (`js/study/review-calendar.js`), a 
 
 ## Pré-condições e dependências
 
-Depende dos Prompts 4 e 4a e da correção do filtro do calendário, que não deve listar o Caderno de recordação (PR `fix/` próprio, ciclo do Prompt 4). Demo da fila aprovada pelo dono antes do código.
+Depende dos Prompts 4 e 4a e da correção do filtro do calendário, que não lista mais o Caderno de recordação (feito na 3.51.1). Demo da fila aprovada pelo dono antes do código.
 
 ## Decisões
 

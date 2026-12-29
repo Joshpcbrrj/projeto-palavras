@@ -50,7 +50,11 @@ const chooseView = (page, name) =>
 test('da tela inicial ao calendário: vistas, mês, filtro, revisão e a data nova', async ({
   page,
 }) => {
-  await openNotebooks(page, [notebook('Viagem', [-2, 0, 5]), notebook('Cozinha', [1, 40])]);
+  await openNotebooks(page, [
+    notebook('Viagem', [-2, 0, 5]),
+    notebook('Cozinha', [1, 40]),
+    { ...notebook('Recordação', [0]), revisao: { modo: 'nenhum' } },
+  ]);
   await page.locator('a.brand').click();
   const strip = page.locator('[data-calendar-strip]');
   await expect(strip).toContainText(
@@ -84,6 +88,12 @@ test('da tela inicial ao calendário: vistas, mês, filtro, revisão e a data no
   await expect(page.locator('[data-day-card="2027-01-04"]')).toContainText('Viagem 3');
   await expect(page.locator('[data-calendar-review]')).toHaveCount(0);
 
+  // O Caderno de recordação, aberto junto, não entra no filtro.
+  await expect(page.locator('[data-calendar-filter] option')).toHaveText([
+    'Todos os Cadernos',
+    'Viagem',
+    'Cozinha',
+  ]);
   await page.locator('[data-calendar-filter]').selectOption({ label: 'Cozinha' });
   await expect(page.locator('[data-grid-day="2027-01-04"]')).toHaveAccessibleName(
     '4 de janeiro, Sem revisões'

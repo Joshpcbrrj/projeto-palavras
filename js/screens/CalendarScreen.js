@@ -109,7 +109,10 @@ export class CalendarScreen {
 
   draw() {
     const language = calendarLanguage();
-    const notebooks = calendarNotebooks(openNotebookEntries());
+    const entries = openNotebookEntries();
+    const notebooks = calendarNotebooks(entries);
+    // Só com Cadernos de recordação, o filtro fica vazio, mas o calendário aparece sem revisões.
+    const known = entries.some((entry) => !entry.conflict);
     if (!notebooks.some((notebook) => notebook.id === this.notebookId)) this.notebookId = null;
     render(
       this.root.querySelector('[data-calendar-body]'),
@@ -119,7 +122,7 @@ export class CalendarScreen {
         <h1 class="calendar__title" id="calendarTitle">${translate(t.title, language)}</h1>
         ${calendarNoticesHtml(language)}
         ${
-          notebooks.length
+          known
             ? this.calendarHtml(notebooks, language)
             : hasNotebookInUse()
               ? ''

@@ -443,7 +443,7 @@ A função `reviewCalendar` (`js/study/review-calendar.js`) é o lugar único do
 - **O que funcionou:** a função pura única, com "hoje" por parâmetro, e a demo aprovada com as seis escolhas antes do código.
 - **O que surpreendeu:** dois desvios que os testes não acusam. O filtro lista o Caderno de recordação, que a página da funcionalidade diz não aparecer. E um conteúdo revisado às 22h em São Paulo volta como "hoje" uma hora depois no fuso de Tóquio, contra a Decisão 100(p).
 - **O que a arquitetura precisa ajustar:** `lessonQueue` (`js/study/lesson-review-flow.js`) repete a regra de vencimento de `reviewCalendar`, e `finishLessonReview` (`js/ui/lessonReview.js`) sempre volta a "Cadernos abertos". O Prompt 4b trata os dois.
-- **Pendências:** tirar o Caderno de recordação do filtro, num PR `fix/` próprio antes do 4b (aprovado pelo dono). O fuso é coberto na visita pelo 4b, sem campo novo; entre visitas, fica para o Prompt 52. Aparelhos reais, no Prompt 30. O Notion não reflete este ciclo.
+- **Pendências:** tirar o Caderno de recordação do filtro, num PR `fix/` próprio antes do 4b (feito na 3.51.1; o dono aprovou o plano e liberou o push e o PR em 28/12/2026). O fuso é coberto na visita pelo 4b, sem campo novo; entre visitas, fica para o Prompt 52. Aparelhos reais, no Prompt 30. O Notion não reflete este ciclo.
 - **Replanejamento:** a ordem não muda. O 4a ganhou a linha de base medida de novo, porque o PR #179 não registrou o gasto do passo de documentação, e o 4b, os ajustes acima. Detalhados à frente: 4a, 4b e 4c. O dono aprovou o plano, o push e o PR deste ciclo (28/12/2026).
 
 ### Prompt 4a (feito) — Piloto do agente de documentação (28/12/2026, sem versão)

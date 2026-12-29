@@ -127,6 +127,16 @@ describe('reviewCalendar', () => {
     ]);
   });
 
+  test('o Caderno de recordação fica fora do filtro; com um conteúdo em revisão, entra', () => {
+    const off = { dataRevisao: '2026-12-30', estudar: false };
+    const entries = [
+      entry('a', ['2026-12-30'], { revisao: { modo: 'nenhum' } }),
+      entry('b', [off, off]),
+      entry('c', [off, '2026-12-30']),
+    ];
+    expect(calendarNotebooks(entries)).toEqual([{ id: 'c', titulo: 'Caderno c' }]);
+  });
+
   test('sem Caderno, nenhum dia', () => {
     expect(reviewCalendar([], { hoje: TODAY }).days).toEqual([]);
   });

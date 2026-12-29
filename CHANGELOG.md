@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.51.1] - 2026-12-28
+
+### Corrigido
+
+- O filtro do calendário de revisões não lista mais o Caderno de recordação, que não tem revisões programadas.
+
 ### Documentação
 
 - Fechado o ciclo do calendário de revisões: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com ajustes nos prompts do piloto do agente de documentação, da fila do dia e do histórico de revisões.
