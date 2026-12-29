@@ -1588,4 +1588,30 @@ export default {
   'Aparece no fim do conteúdo, sob o título "Nota". Aceita Markdown simples. Até 10.000 caracteres.':
     '显示在内容末尾，标题为“备注”。支持简单的 Markdown。最多 10,000 个字符。',
   'Aparece no fim do conteúdo, sob o título "Nota".': '显示在内容末尾，标题为“备注”。',
+
+  // Calendário de revisões (Prompt 4).
+  'Calendário de revisões': '复习日历',
+  'Abrir calendário': '打开日历',
+  'Próximos 7 dias': '未来 7 天',
+  nada: '无',
+  '1 atrasado': '1 项逾期',
+  '{n} atrasados': '{n} 项逾期',
+  'Atrasado há 1 dia': '逾期 1 天',
+  'Atrasado há {n} dias': '逾期 {n} 天',
+  'Nada para revisar nos próximos 7 dias.': '未来 7 天没有需要复习的内容。',
+  'Vista do calendário': '日历视图',
+  'Próximos dias': '未来几天',
+  Mês: '月',
+  'Mês anterior': '上个月',
+  'Próximo mês': '下个月',
+  'Todos os Cadernos': '所有笔记本',
+  'Sem revisões': '无复习',
+  'Mostrar mais {n}': '再显示 {n} 项',
+  'Abra um Caderno para ver as revisões.': '打开笔记本即可查看复习安排。',
+  'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
+    '未列入日历的笔记本（有两个不同副本）：{n} 本。',
+  'Cadernos fora do calendário, à espera do JSON: {n}.':
+    '未列入日历的笔记本（等待 JSON）：{n} 本。',
+  'Ver os Cadernos abertos': '查看已打开的笔记本',
+  'Este conteúdo não está mais na revisão de hoje.': '此内容已不在今天的复习中。',
 };

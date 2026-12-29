@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => {
     ManagePdfScreen: vi.fn(function () {}),
     ManageEpubScreen: vi.fn(function () {}),
     LanguagesScreen: vi.fn(function () {}),
+    CalendarScreen: vi.fn(function () {}),
     SupportScreen: vi.fn(function () {}),
     ContentEditorScreen: vi.fn(function () {}),
   };
@@ -45,6 +46,7 @@ vi.mock('../js/core/nav.js', () => ({
     MANAGE_EPUB: 'gerenciar-epub',
     LANGUAGES: 'idiomas',
     SUPPORT: 'apoie',
+    CALENDAR: 'calendario',
     CONTENT: 'conteudo',
   },
   setNavigator: mocks.setNavigator,
@@ -61,6 +63,7 @@ vi.mock('../js/screens/ReviewScreen.js', () => ({ ReviewScreen: mocks.ReviewScre
 vi.mock('../js/screens/ManagePdfScreen.js', () => ({ ManagePdfScreen: mocks.ManagePdfScreen }));
 vi.mock('../js/screens/ManageEpubScreen.js', () => ({ ManageEpubScreen: mocks.ManageEpubScreen }));
 vi.mock('../js/screens/LanguagesScreen.js', () => ({ LanguagesScreen: mocks.LanguagesScreen }));
+vi.mock('../js/screens/CalendarScreen.js', () => ({ CalendarScreen: mocks.CalendarScreen }));
 vi.mock('../js/screens/SupportScreen.js', () => ({ SupportScreen: mocks.SupportScreen }));
 vi.mock('../js/screens/ContentEditorScreen.js', () => ({
   ContentEditorScreen: mocks.ContentEditorScreen,
@@ -107,6 +110,7 @@ beforeEach(() => {
     mocks.ManagePdfScreen,
     mocks.ManageEpubScreen,
     mocks.LanguagesScreen,
+    mocks.CalendarScreen,
     mocks.SupportScreen,
     mocks.ContentEditorScreen,
   ]) {
@@ -166,6 +170,8 @@ describe('inicialização do aplicativo', () => {
     expect(mocks.ReviewScreen).toHaveBeenCalledWith(params);
     expect(routes.idiomas()).toBeInstanceOf(mocks.LanguagesScreen);
     expect(routes.apoie()).toBeInstanceOf(mocks.SupportScreen);
+    routes.calendario(params);
+    expect(mocks.CalendarScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-pdf'](params);
     expect(mocks.ManagePdfScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-epub'](params);
@@ -194,6 +200,8 @@ describe('inicialização do aplicativo', () => {
     expect(document.title).toBe('Idiomas · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('apoie');
     expect(document.title).toBe('Apoie o projeto · Aprendendo Palavras');
+    mocks.routerOptions.onNavigate('calendario');
+    expect(document.title).toBe('Calendário de revisões · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('conteudo/diario');
     expect(document.title).toBe('Novo conteúdo · Aprendendo Palavras');
     mocks.routerOptions.onNavigate('conteudo/diario', { edicao: {} });

@@ -1673,4 +1673,31 @@ export default {
     'コンテンツの最後に「メモ」という見出しで表示されます。簡単な Markdown が使えます。10,000 文字まで。',
   'Aparece no fim do conteúdo, sob o título "Nota".':
     'コンテンツの最後に「メモ」という見出しで表示されます。',
+
+  // Calendário de revisões (Prompt 4).
+  'Calendário de revisões': '復習カレンダー',
+  'Abrir calendário': 'カレンダーを開く',
+  'Próximos 7 dias': '今後7日間',
+  nada: 'なし',
+  '1 atrasado': '遅れ 1 件',
+  '{n} atrasados': '遅れ {n} 件',
+  'Atrasado há 1 dia': '1日遅れ',
+  'Atrasado há {n} dias': '{n}日遅れ',
+  'Nada para revisar nos próximos 7 dias.': '今後7日間に復習するものはありません。',
+  'Vista do calendário': 'カレンダーの表示',
+  'Próximos dias': '今後の予定',
+  Mês: '月',
+  'Mês anterior': '前の月',
+  'Próximo mês': '次の月',
+  'Todos os Cadernos': 'すべてのノート',
+  'Sem revisões': '復習なし',
+  'Mostrar mais {n}': 'さらに {n} 件を表示',
+  'Abra um Caderno para ver as revisões.': '復習を見るにはノートを開いてください。',
+  'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
+    'カレンダーに含まれないノート（異なるコピーが 2 つあるもの）：{n} 冊。',
+  'Cadernos fora do calendário, à espera do JSON: {n}.':
+    'カレンダーに含まれないノート（JSON 待ち）：{n} 冊。',
+  'Ver os Cadernos abertos': '開いているノートを見る',
+  'Este conteúdo não está mais na revisão de hoje.':
+    'このコンテンツは今日の復習に含まれなくなりました。',
 };

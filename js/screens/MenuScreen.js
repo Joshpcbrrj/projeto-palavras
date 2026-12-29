@@ -2,7 +2,7 @@
  * Tela inicial organizada pelo Caderno (E13, Decisão 74, com o layout das Decisões 80 e 81 no
  * Prompt 3): a faixa "Manual do app" (só com o guia do idioma), as três ações do Caderno (Criar,
  * Abrir e Editar), "Criar conteúdo" (um cartão por tipo e "Mais tipos") e "Continuar" ("Abrir
- * conteúdo salvo", "Abrir marcador" e o lugar do calendário). Os três modos de idiomas ficam na subpágina Idiomas.
+ * conteúdo salvo", "Abrir marcador" e a faixa do calendário de revisões, com Caderno aberto). Os três modos de idiomas ficam na subpágina Idiomas.
  * A lógica fica em `study/home-actions.js`.
  */
 
@@ -29,6 +29,7 @@ import {
   progressButtonHtml,
   savedContentButtonHtml,
 } from '../ui/homeActions.js';
+import { calendarStripClick, calendarStripHtml, onNewDay } from '../ui/reviewCalendar.js';
 
 /** Textos fixos da tela inicial (traduzidos pelo catálogo, nos 8 idiomas). */
 export const HOME_TEXTS = Object.freeze({
@@ -196,7 +197,7 @@ export class MenuScreen {
           <section class="home-section" aria-labelledby="homeContinueTitle">
             <h2 class="home-section__title" id="homeContinueTitle">${t.continue}</h2>
             <div class="home-continue">${savedContentButtonHtml()} ${progressButtonHtml()}</div>
-            <div data-home-calendar></div>
+            <div data-home-calendar>${calendarStripHtml()}</div>
           </section>
           <input
             type="file"
@@ -210,13 +211,23 @@ export class MenuScreen {
         </section>
       `
     );
-    this.onLanguageChange = () => this.drawManual();
+    this.onLanguageChange = () => {
+      this.drawManual();
+      this.drawCalendar();
+    };
+    this.stopNewDay = onNewDay(() => this.drawCalendar());
     document.addEventListener('idioma-interface-alterado', this.onLanguageChange);
     this.bind(root);
   }
 
   unmount() {
     document.removeEventListener('idioma-interface-alterado', this.onLanguageChange);
+    this.stopNewDay();
+  }
+
+  /** Redesenha a faixa do calendário: as datas e os textos já saem no idioma da interface. */
+  drawCalendar() {
+    render(this.root.querySelector('[data-home-calendar]'), calendarStripHtml());
   }
 
   /** Redesenha a faixa do manual só quando o guia muda com o idioma da interface. */
@@ -277,6 +288,7 @@ export class MenuScreen {
       navigate(route, { groups });
     });
 
+    root.querySelector('[data-home-calendar]').addEventListener('click', calendarStripClick);
     bindSavedContentButton(root);
     bindProgressButton(root);
   }

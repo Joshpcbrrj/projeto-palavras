@@ -1674,4 +1674,31 @@ export default {
     'Appears at the end of the entry, under the title "Note". Accepts simple Markdown. Up to 10,000 characters.',
   'Aparece no fim do conteúdo, sob o título "Nota".':
     'Appears at the end of the entry, under the title "Note".',
+
+  // Calendário de revisões (Prompt 4).
+  'Calendário de revisões': 'Review calendar',
+  'Abrir calendário': 'Open calendar',
+  'Próximos 7 dias': 'Next 7 days',
+  nada: 'nothing',
+  '1 atrasado': '1 overdue',
+  '{n} atrasados': '{n} overdue',
+  'Atrasado há 1 dia': '1 day overdue',
+  'Atrasado há {n} dias': '{n} days overdue',
+  'Nada para revisar nos próximos 7 dias.': 'Nothing to review in the next 7 days.',
+  'Vista do calendário': 'Calendar view',
+  'Próximos dias': 'Upcoming days',
+  Mês: 'Month',
+  'Mês anterior': 'Previous month',
+  'Próximo mês': 'Next month',
+  'Todos os Cadernos': 'All notebooks',
+  'Sem revisões': 'No reviews',
+  'Mostrar mais {n}': 'Show {n} more',
+  'Abra um Caderno para ver as revisões.': 'Open a notebook to see its reviews.',
+  'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
+    'Notebooks left out of the calendar, with two different copies: {n}.',
+  'Cadernos fora do calendário, à espera do JSON: {n}.':
+    'Notebooks left out of the calendar, waiting for the JSON: {n}.',
+  'Ver os Cadernos abertos': 'See the open notebooks',
+  'Este conteúdo não está mais na revisão de hoje.':
+    'This entry is no longer due for review today.',
 };

@@ -17,6 +17,8 @@ import { MIXED_MARK, TYPE_LABEL } from '../../study/notebook-types.js';
 import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../../study/notebook.js';
 import { NOTEBOOK_FILE_TEXTS } from '../../study/notebook-content.js';
 import { lessonReviewSummary } from '../../study/lesson-review.js';
+import { CALENDAR_TEXTS } from '../../study/review-calendar-texts.js';
+import { isKeepsake } from '../../study/review-mode.js';
 import { LESSON_REVIEW_TEXTS, lessonQueue } from '../../study/lesson-review-flow.js';
 import {
   comparableFiles,
@@ -301,6 +303,19 @@ function notebookHtml(openEntry, index, today) {
           : ''
       }
       ${reviewActionsHtml(openEntry, index, today)}
+      ${
+        isKeepsake(notebook)
+          ? ''
+          : html`<div class="actions">
+              <button
+                type="button"
+                class="btn btn--secondary btn--small"
+                data-notebook-calendar-open="${index}"
+              >
+                📅 ${CALENDAR_TEXTS.title}
+              </button>
+            </div>`
+      }
       <details class="notebook-lessons__panel" data-notebook-lessons ${openEntry.edited || openEntry.reviewed || openEntry.lessonAdded ? html`open` : ''}>
         <summary>${CREATE_NOTEBOOK_TEXTS.licoes} (${summary.licoes})</summary>
         <div data-notebook-list="${index}">

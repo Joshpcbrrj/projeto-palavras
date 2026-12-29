@@ -1698,4 +1698,30 @@ export default {
     'Apparaît à la fin du contenu, sous le titre « Note ». Accepte le Markdown simple. Jusqu’à 10 000 caractères.',
   'Aparece no fim do conteúdo, sob o título "Nota".':
     'Apparaît à la fin du contenu, sous le titre « Note ».',
+
+  // Calendário de revisões (Prompt 4).
+  'Calendário de revisões': 'Calendrier des révisions',
+  'Abrir calendário': 'Ouvrir le calendrier',
+  'Próximos 7 dias': '7 prochains jours',
+  nada: 'rien',
+  '1 atrasado': '1 en retard',
+  '{n} atrasados': '{n} en retard',
+  'Atrasado há 1 dia': 'En retard de 1 jour',
+  'Atrasado há {n} dias': 'En retard de {n} jours',
+  'Nada para revisar nos próximos 7 dias.': 'Rien à réviser dans les 7 prochains jours.',
+  'Vista do calendário': 'Vue du calendrier',
+  'Próximos dias': 'Prochains jours',
+  Mês: 'Mois',
+  'Mês anterior': 'Mois précédent',
+  'Próximo mês': 'Mois suivant',
+  'Todos os Cadernos': 'Tous les cahiers',
+  'Sem revisões': 'Aucune révision',
+  'Mostrar mais {n}': 'Afficher {n} de plus',
+  'Abra um Caderno para ver as revisões.': 'Ouvrez un cahier pour voir les révisions.',
+  'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
+    'Cahiers hors du calendrier, avec deux copies différentes : {n}.',
+  'Cadernos fora do calendário, à espera do JSON: {n}.':
+    'Cahiers hors du calendrier, en attente du JSON : {n}.',
+  'Ver os Cadernos abertos': 'Voir les cahiers ouverts',
+  'Este conteúdo não está mais na revisão de hoje.': "Ce contenu n'est plus à réviser aujourd'hui.",
 };

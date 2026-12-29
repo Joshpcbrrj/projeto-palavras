@@ -10,7 +10,7 @@ A pessoa sabe quanto tempo a fila de hoje deve levar, organiza a ordem do jeito 
 
 ## Estado atual
 
-O 4b entregou a fila única dos Cadernos abertos, a ordem, o limite por conteúdos, o "para depois" e a sessão de erros, sobre o módulo do calendário. O 52 trouxe o histórico, e o 53, as estatísticas. O app não mede tempo de estudo.
+O 4b entregou a fila única dos Cadernos abertos, a ordem, o limite por conteúdos, o "para depois" e a sessão de erros, sobre o módulo do calendário (`reviewCalendar` (`js/study/review-calendar.js`)). O 52 trouxe o histórico, e o 53, as estatísticas. O app não mede tempo de estudo.
 
 ## Pré-condições e dependências
 
