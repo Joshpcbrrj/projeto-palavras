@@ -14,6 +14,7 @@ import { ManagePdfScreen } from './screens/ManagePdfScreen.js';
 import { ManageEpubScreen } from './screens/ManageEpubScreen.js';
 import { LanguagesScreen } from './screens/LanguagesScreen.js';
 import { SupportScreen } from './screens/SupportScreen.js';
+import { CalendarScreen } from './screens/CalendarScreen.js';
 import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
 import { contentRoutes } from './study/content-editor.js';
 import { initTheme } from './ui/theme.js';
@@ -46,6 +47,7 @@ function start() {
       [ROUTES.MANAGE_EPUB]: (p) => new ManageEpubScreen(p),
       [ROUTES.LANGUAGES]: () => new LanguagesScreen(),
       [ROUTES.SUPPORT]: () => new SupportScreen(),
+      [ROUTES.CALENDAR]: (p) => new CalendarScreen(p),
       // Uma rota por tipo do editor geral (D15), gerada do catálogo, e as de Idiomas (1b).
       ...Object.fromEntries(
         contentRoutes().map((route) => [
@@ -92,6 +94,7 @@ function routeTitle(route, params = {}) {
     [ROUTES.MANAGE_EPUB]: 'Gerenciar Caderno (EPUB)',
     [ROUTES.LANGUAGES]: 'Idiomas',
     [ROUTES.SUPPORT]: 'Apoie o projeto',
+    [ROUTES.CALENDAR]: 'Calendário de revisões',
   }[route];
 }
 

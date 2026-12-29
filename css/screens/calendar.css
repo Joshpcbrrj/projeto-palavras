@@ -1,0 +1,327 @@
+/* Calendário de revisões (Prompt 4): a faixa da tela inicial e a tela #/calendario.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+.calendar-strip,
+.calendar-day {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.calendar-strip__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.calendar-strip__icon {
+  font-size: 1.6rem;
+}
+
+.calendar-strip__texts {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.calendar-strip__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.calendar-strip__texts p,
+.calendar-notices p {
+  margin: 0.15rem 0 0;
+  color: var(--texto-2);
+  font-size: 0.9rem;
+}
+
+/* Em telas estreitas, os 7 dias rolam dentro da faixa, sem alargar a página. O `relative` prende
+   aqui os textos do leitor de tela (`.sr-only`), que alargariam a página. */
+.calendar-strip__days {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 4px 4px 0.5rem;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.calendar-strip__days li {
+  flex: 1 0 4.75rem;
+}
+
+.calendar-strip__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie-2);
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.calendar-strip__day strong {
+  color: var(--texto);
+  font-size: 1.25rem;
+}
+
+.calendar-strip__day:hover,
+.calendar-grid__day:hover {
+  border-color: var(--primaria);
+}
+
+.calendar-strip__day--today {
+  border: 2px solid var(--primaria);
+  font-weight: 700;
+}
+
+.calendar-strip__day:focus-visible,
+.calendar-grid__day:focus-visible,
+.calendar-day__title:focus-visible,
+.calendar-lesson:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
+
+.calendar {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.calendar > * {
+  min-width: 0;
+}
+
+.calendar__title,
+.calendar__summary {
+  margin: 0;
+}
+
+.calendar__summary {
+  color: var(--texto-2);
+}
+
+.calendar__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* O nome do grupo fica só para o leitor de tela: as duas opções já dizem o que são. */
+.calendar__tools legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.calendar__filter {
+  max-width: 100%;
+}
+
+.calendar__days {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.calendar__month {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.calendar__month-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.calendar__month-title {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.calendar-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.calendar-grid th {
+  padding: 0;
+  color: var(--texto-2);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.calendar-grid td {
+  padding: 0;
+}
+
+.calendar-grid__day {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3.6rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: var(--superficie);
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  text-align: left;
+  vertical-align: top;
+  cursor: pointer;
+}
+
+.calendar-grid__day > span:first-child {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.35rem;
+}
+
+.calendar-grid__day strong {
+  position: absolute;
+  top: 1.1rem;
+  right: 0.4rem;
+  color: var(--texto);
+  font-size: 1.1rem;
+}
+
+.calendar-grid__overdue {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 0.3rem;
+  color: var(--perigo-texto);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.calendar-grid__day--past {
+  border-style: dashed;
+  background: transparent;
+}
+
+.calendar-grid__day--today {
+  border: 2px solid var(--primaria);
+  font-weight: 700;
+}
+
+.calendar-grid__day[aria-pressed='true'] {
+  outline: 2px solid var(--texto);
+  outline-offset: -1px;
+  background: var(--superficie-3);
+}
+
+.calendar-day--today {
+  border: 2px solid var(--primaria);
+}
+
+.calendar-day--empty {
+  padding-block: 0.55rem;
+  background: transparent;
+}
+
+.calendar-day__title {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.calendar-day__title::first-letter {
+  text-transform: uppercase;
+}
+
+.calendar-day__count {
+  margin-left: 0.35rem;
+  color: var(--texto-2);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.calendar-day__notebook-title {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.calendar-day__notebook-type {
+  color: var(--texto-2);
+  font-weight: 500;
+}
+
+.calendar-day__lessons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.5rem 0 0.5rem 0.75rem;
+  border-top: 1px solid var(--borda);
+}
+
+.calendar-lesson__name {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.calendar-lesson__type {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 720px) {
+  .calendar__month {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 400px) {
+  .calendar-grid {
+    border-spacing: 2px;
+  }
+
+  .calendar-grid th {
+    font-size: 0.64rem;
+  }
+
+  .calendar-grid__day {
+    height: 3rem;
+  }
+
+  .calendar-grid__day strong {
+    right: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .calendar-grid__overdue {
+    left: 0.15rem;
+    font-size: 0.62rem;
+  }
+}

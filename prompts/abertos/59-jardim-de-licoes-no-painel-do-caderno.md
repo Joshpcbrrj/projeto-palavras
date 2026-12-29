@@ -14,7 +14,7 @@ Contexto: Projeto SkillHNotes. Decisões 37 e 39. Os prompts anteriores a este n
 Tarefa: Desenhar o Caderno como um jardim: cada lição é uma planta cujo estado vem da etapa de revisão e do atraso.
 
 ## 1. Levantamento antes de editar
-- Ler o painel do Caderno no app, no PDF e no EPUB, a escada de revisão (ETAPAS_REVISAO), o histórico (Prompt 52) e as estatísticas (Prompt 53). Propor os estados, os desenhos e onde o jardim aparece. Apresentar o plano e aguardar aprovação.
+- Ler o painel do Caderno no app, no PDF e no EPUB, o atraso por conteúdo em `reviewCalendar` (`js/study/review-calendar.js`), a escada de revisão (ETAPAS_REVISAO), o histórico (Prompt 52) e as estatísticas (Prompt 53). Propor os estados, os desenhos e onde o jardim aparece. Apresentar o plano e aguardar aprovação.
 
 ## 2. Estados (função pura, testável sem DOM)
 - Semente: lição criada e ainda não revisada. Broto, muda, planta e flor: as etapas de ETAPAS_REVISAO agrupadas (por exemplo 1 e 3 dias, 7, 14 e 30, 60). Murcha: revisão atrasada. Ao revisar com "Lembrei", a planta volta a crescer; com "Preciso rever", volta a broto, sem morrer.

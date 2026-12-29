@@ -45,4 +45,4 @@ As mensagens e o card estão nos 8 idiomas. O teste `e2e/home.spec.js` passa pel
 
 ## Origem e evolução
 
-Fase P10 e Prompts 11 e 21 (feitos). O calendário de revisões de todos os Cadernos abertos: [Prompt 4](../../prompts/abertos/04-calendario-de-revisoes.md).
+Fase P10 e Prompts 11 e 21 (feitos). O que revisar em cada dia: [Calendário de revisões](review-calendar.md).

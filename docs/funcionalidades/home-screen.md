@@ -20,7 +20,7 @@ Começar pelo Caderno e chegar a qualquer funcionalidade em poucos passos, sem p
 1. **Faixa "Manual do app"** com "Ver na tela", "PDF" e "EPUB": só aparece quando existe o guia do idioma da interface.
 2. **Caderno:** [Criar Caderno](notebook-create.md), [Abrir Caderno](notebook-open.md) e [Editar Caderno](notebook-edit.md).
 3. **Criar conteúdo:** um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre) e "Mais tipos" ([Criar conteúdo](content-create.md)).
-4. **Continuar:** [Abrir conteúdo salvo](content-open-saved.md), [Abrir marcador](bookmark.md) e o lugar do calendário.
+4. **Continuar:** [Abrir conteúdo salvo](content-open-saved.md), [Abrir marcador](bookmark.md) e a faixa do [Calendário de revisões](review-calendar.md), que só aparece com um Caderno aberto.
 5. **Rodapé:** a linha [Apoie o projeto](support-page.md).
 
 **Subpágina Idiomas:** Textos, Frases e Palavras, com os mesmos textos e rotas de antes, "Criar Caderno" com o tipo Idiomas e "Abrir marcador".
@@ -37,4 +37,4 @@ Todos os itens são botões ou links com rótulo. Os ícones dos cartões têm 3
 
 ## Evolução
 
-Manual do app ([Prompts 37](../../prompts/abertos/37-guia-de-uso-1-2-conteudo-fonte.md) e [38](../../prompts/abertos/38-guia-de-uso-2-2-8-idiomas.md)), calendário ([Prompt 4](../../prompts/abertos/04-calendario-de-revisoes.md)), visualizador ([Prompt 5](../../prompts/abertos/05-visualizador-de-arquivos.md)) e subtelas ([Prompt 6](../../prompts/abertos/06-subtelas-da-tela-inicial.md)). Redesenho: [Prompt 28](../../prompts/abertos/28-redesign-de-layout-ui-ux.md).
+Manual do app ([Prompts 37](../../prompts/abertos/37-guia-de-uso-1-2-conteudo-fonte.md) e [38](../../prompts/abertos/38-guia-de-uso-2-2-8-idiomas.md)), visualizador ([Prompt 5](../../prompts/abertos/05-visualizador-de-arquivos.md)) e subtelas ([Prompt 6](../../prompts/abertos/06-subtelas-da-tela-inicial.md)). Redesenho: [Prompt 28](../../prompts/abertos/28-redesign-de-layout-ui-ux.md).

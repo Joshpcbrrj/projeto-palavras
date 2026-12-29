@@ -14,7 +14,7 @@ Contexto: Projeto SkillHNotes. Decisões 9, 21, 37, 44 e 45. Os prompts anterior
 Tarefa: Criar o adiar e o modo férias.
 
 ## 1. Levantamento antes de editar
-- Ler `definirDataRevisao` (24, feito), o cálculo da sequência (js/study/caderno-estudo.js), o calendário do painel, o histórico (Prompt 52) e a revisão adaptativa (70, se integrada). Apresentar o plano e aguardar aprovação.
+- Ler `definirDataRevisao` (24, feito), o cálculo da sequência (js/study/caderno-estudo.js), o calendário do painel, o vencimento por dia em `reviewCalendar` (`js/study/review-calendar.js`), o histórico (Prompt 52) e a revisão adaptativa (70, se integrada). Apresentar o plano e aguardar aprovação.
 
 ## 2. Adiar
 - Na lição e na fila do dia (Prompt 66): "Adiar para amanhã" e "Escolher data". Nas revisões de hoje: "Adiar todas para amanhã". A etapa não muda; só a data.

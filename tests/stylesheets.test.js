@@ -28,10 +28,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // acrescenta o campo e a prévia da Nota de cada conteúdo (content.css): 6 regras. O Prompt 3a
 // (3.50.1) tira do fluxo o aviso de erro sem texto (notebook.css): 1 regra. A 3.50.2 reserva duas
 // linhas para a situação das vozes no seletor (components/form.css) e desliga a âncora da rolagem
-// na configuração do estudo (study.css): 2 regras.
+// na configuração do estudo (study.css): 2 regras. O Prompt 4 (3.51.0) acrescenta a faixa e a tela
+// do calendário de revisões (screens/calendar.css): 53 regras.
 const REFERENCE = Object.freeze({
-  sha256: '0d05b3e3f6d16442ba227a415029b5704f2287ab903577fae5d5081867c8c517',
-  rules: 688,
+  sha256: '5f548c61bc7aafbb473f72cd18b80fbad2c9a34b1de45d161b282ee9bcc49d66',
+  rules: 741,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

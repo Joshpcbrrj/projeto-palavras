@@ -1672,4 +1672,31 @@ export default {
     'Появляется в конце записи под заголовком «Заметка». Поддерживает простой Markdown. До 10 000 символов.',
   'Aparece no fim do conteúdo, sob o título "Nota".':
     'Появляется в конце записи под заголовком «Заметка».',
+
+  // Calendário de revisões (Prompt 4).
+  'Calendário de revisões': 'Календарь повторений',
+  'Abrir calendário': 'Открыть календарь',
+  'Próximos 7 dias': 'Ближайшие 7 дней',
+  nada: 'ничего',
+  '1 atrasado': 'просрочено: 1',
+  '{n} atrasados': 'просрочено: {n}',
+  'Atrasado há 1 dia': 'Просрочено на 1 день',
+  'Atrasado há {n} dias': 'Просрочено на {n} дн.',
+  'Nada para revisar nos próximos 7 dias.': 'В ближайшие 7 дней повторять нечего.',
+  'Vista do calendário': 'Вид календаря',
+  'Próximos dias': 'Ближайшие дни',
+  Mês: 'Месяц',
+  'Mês anterior': 'Предыдущий месяц',
+  'Próximo mês': 'Следующий месяц',
+  'Todos os Cadernos': 'Все тетради',
+  'Sem revisões': 'Нет повторений',
+  'Mostrar mais {n}': 'Показать ещё {n}',
+  'Abra um Caderno para ver as revisões.': 'Откройте тетрадь, чтобы увидеть повторения.',
+  'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
+    'Тетрадей вне календаря с двумя разными копиями: {n}.',
+  'Cadernos fora do calendário, à espera do JSON: {n}.':
+    'Тетрадей вне календаря в ожидании JSON: {n}.',
+  'Ver os Cadernos abertos': 'Показать открытые тетради',
+  'Este conteúdo não está mais na revisão de hoje.':
+    'Эта запись больше не входит в сегодняшнее повторение.',
 };

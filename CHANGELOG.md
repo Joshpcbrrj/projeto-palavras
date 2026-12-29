@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.51.0] - 2026-12-28
+
+### Adicionado
+
+- Calendário de revisões: o que revisar hoje, com os atrasados, e nos próximos dias, em todos os Cadernos abertos. A faixa aparece em "Continuar", na tela inicial, e a tela tem as vistas "Próximos dias" e "Mês" e um filtro por Caderno. Em hoje, "Revisar" abre o conteúdo.
+- O card de cada Caderno aberto tem o atalho "Calendário de revisões". O Caderno de recordação, sem revisões programadas, não mostra.
+
 ## [3.50.3] - 2026-12-28
 
 ### Alterado

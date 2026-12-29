@@ -41,4 +41,4 @@ O calendário de 12 semanas é o limite do que a recuperação devolve: os dias 
 
 ## Evolução
 
-Calendário de revisões de todos os Cadernos abertos na tela inicial: [Prompt 4](../../prompts/abertos/04-calendario-de-revisoes.md). Estatísticas: [Prompt 53](../../prompts/abertos/53-estatisticas-de-estudo-no-app-no-pdf.md).
+O que revisar em cada dia, em todos os Cadernos abertos: [Calendário de revisões](review-calendar.md). Estatísticas: [Prompt 53](../../prompts/abertos/53-estatisticas-de-estudo-no-app-no-pdf.md).

@@ -15,6 +15,8 @@ export const ROUTES = Object.freeze({
   LANGUAGES: 'idiomas',
   /** Página "Apoie o projeto", aberta pela linha do rodapé (E13). */
   SUPPORT: 'apoie',
+  /** Calendário de revisões dos Cadernos abertos (Prompt 4, Decisão 74b). */
+  CALENDAR: 'calendario',
   /**
    * Editor geral do conteúdo (Prompt 3, Decisão 80e): `conteudo/<tipo>`, uma rota por tipo do
    * catálogo (`contentRoute`, em `study/content-editor.js`).

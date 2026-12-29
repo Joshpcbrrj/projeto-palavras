@@ -10,7 +10,7 @@ A pessoa abre os Cadernos, vê numa lista só o que venceu e revisa um conteúdo
 
 ## Estado atual
 
-O Prompt 4 entrega o módulo puro com os conteúdos de cada dia. `lessonQueue` dá a fila de um Caderno, e a revisão abre por `lessonStudyParams` (`js/study/lesson-review-flow.js`). Falta juntar os Cadernos e seguir de um conteúdo para o próximo.
+O Prompt 4 (feito) entregou `reviewCalendar` (`js/study/review-calendar.js`), a função pura com os conteúdos de cada dia. `lessonQueue` dá a fila de um Caderno, e a revisão abre por `lessonStudyParams` (`js/study/lesson-review-flow.js`). Falta juntar os Cadernos e seguir de um conteúdo para o próximo.
 
 ## Pré-condições e dependências
 

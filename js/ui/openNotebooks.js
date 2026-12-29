@@ -71,6 +71,9 @@ export const hasNotebookInUse = () => state.notebooks.length > 0 || state.lightO
 /** Os Cadernos abertos com os dados, na ordem do card (a escolha da tela inicial, E13 2/2). */
 export const openNotebookEntries = () => state.notebooks;
 
+/** Os Cadernos leves ou quebrados, à espera do JSON (o aviso do calendário, Prompt 4). */
+export const openLightNotebooks = () => state.lightOnes;
+
 /** Há um Caderno revisado no app e ainda não baixado (Prompt 22). */
 export const hasPendingReviewDownload = () => state.notebooks.some((c) => c.pendingDownload);
 
@@ -96,6 +99,21 @@ const STUDY_ROUTES = {
 export function startLessonReview(index, lessonId) {
   const { tipo: type, params } = lessonStudyParams(state.notebooks[index].caderno, lessonId);
   navigate(STUDY_ROUTES[type], params);
+}
+
+/**
+ * "Revisar" do calendário (Prompt 4): abre a revisão pelos ids, conferindo o estado de agora. O
+ * Caderno pode ter sido fechado, ou o conteúdo, apagado, tirado da revisão ou já revisado.
+ * @param {string} notebookId
+ * @param {string} lessonId
+ * @returns {boolean} a revisão abriu
+ */
+export function startOpenReview(notebookId, lessonId) {
+  const index = state.notebooks.findIndex((c) => c.id === notebookId && !c.conflict);
+  if (index < 0) return false;
+  const due = lessonQueue(state.notebooks[index].caderno).some((lesson) => lesson.id === lessonId);
+  if (due) startLessonReview(index, lessonId);
+  return due;
 }
 
 /**
@@ -251,6 +269,11 @@ export function notebookClick(button, onChange) {
     const index = Number(button.dataset.reviewQueue);
     const [first] = lessonQueue(state.notebooks[index].caderno);
     startLessonReview(index, first.id);
+    return true;
+  }
+  if (button.dataset.notebookCalendarOpen !== undefined) {
+    const { id } = state.notebooks[Number(button.dataset.notebookCalendarOpen)];
+    navigate(ROUTES.CALENDAR, { caderno: id });
     return true;
   }
   if (button.dataset.editLesson !== undefined) {

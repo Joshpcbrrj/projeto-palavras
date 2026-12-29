@@ -14,7 +14,7 @@ Contexto: Projeto SkillHNotes. PLANO-EXTENSOES.md, seções 5, 7 e 9. O Prompt 4
 Tarefa: Gerar um arquivo de calendário com as revisões de um Caderno e publicar a página de privacidade do app.
 
 ## 1. Levantamento antes de editar
-- Ler o modelo do Caderno, a classificação das revisões (a função única do painel), o card do Caderno na tela de revisão e o painel de download (Prompt 21, feito).
+- Ler o modelo do Caderno, a classificação das revisões (a função única: `reviewCalendar` (`js/study/review-calendar.js`)), o card do Caderno na tela de revisão e o painel de download (Prompt 21, feito).
 - Conferir o formato iCalendar (RFC 5545): eventos de dia inteiro, `UID`, `SEQUENCE`, `VALARM`, quebra de linhas e escape de texto. Apresentar o plano e aguardar aprovação.
 
 ## 2. Calendário (.ics)

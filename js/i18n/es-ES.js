@@ -1689,4 +1689,31 @@ export default {
     'Aparece al final del contenido, bajo el título "Nota". Acepta Markdown simple. Hasta 10.000 caracteres.',
   'Aparece no fim do conteúdo, sob o título "Nota".':
     'Aparece al final del contenido, bajo el título "Nota".',
+
+  // Calendário de revisões (Prompt 4).
+  'Calendário de revisões': 'Calendario de repasos',
+  'Abrir calendário': 'Abrir calendario',
+  'Próximos 7 dias': 'Próximos 7 días',
+  nada: 'nada',
+  '1 atrasado': '1 atrasado',
+  '{n} atrasados': '{n} atrasados',
+  'Atrasado há 1 dia': 'Atrasado 1 día',
+  'Atrasado há {n} dias': 'Atrasado {n} días',
+  'Nada para revisar nos próximos 7 dias.': 'Nada que repasar en los próximos 7 días.',
+  'Vista do calendário': 'Vista del calendario',
+  'Próximos dias': 'Próximos días',
+  Mês: 'Mes',
+  'Mês anterior': 'Mes anterior',
+  'Próximo mês': 'Mes siguiente',
+  'Todos os Cadernos': 'Todos los cuadernos',
+  'Sem revisões': 'Sin repasos',
+  'Mostrar mais {n}': 'Mostrar {n} más',
+  'Abra um Caderno para ver as revisões.': 'Abre un cuaderno para ver los repasos.',
+  'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
+    'Cuadernos fuera del calendario, con dos copias diferentes: {n}.',
+  'Cadernos fora do calendário, à espera do JSON: {n}.':
+    'Cuadernos fuera del calendario, a la espera del JSON: {n}.',
+  'Ver os Cadernos abertos': 'Ver los cuadernos abiertos',
+  'Este conteúdo não está mais na revisão de hoje.':
+    'Este contenido ya no está en el repaso de hoy.',
 };
