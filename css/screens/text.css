@@ -64,7 +64,7 @@
 }
 
 .reader__passage:focus-visible {
-  outline: 3px solid var(--primaria);
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
 
@@ -114,6 +114,11 @@
 .reader__passage--review.reader__passage--current:hover {
   outline: 2px solid var(--aviso-texto);
   outline-offset: 2px;
+}
+
+.reader__passage--review.reader__passage--current:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
 }
 
 .reader__passage--cloze-hidden {

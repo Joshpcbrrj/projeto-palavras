@@ -35,10 +35,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // acrescenta o resumo "O que vai em cada arquivo" dos downloads (notebook.css): 5 regras, e troca os
 // ícones do botão de tema pelo sol e pela lua em SVG (layout/structure.css): 1 regra. A parte 3 dele
 // (3.57.0) acrescenta o botão e o resultado de "Verificar arquivo" (components/file-check.css): 16
-// regras.
+// regras. A parte 1 do Prompt 4e (3.57.3) troca a sombra de foco por um anel único em `outline`, com o
+// token `--foco`, e reserva na rolagem o espaço da barra do celular e do anel nos diálogos: de 780 para 781 regras.
 const REFERENCE = Object.freeze({
-  sha256: '66021f9b3bb3f5ec4cbfc7b460a64b704fe2cb3f5ff0d8e7fca1bb69c557540b',
-  rules: 780,
+  sha256: '164cb39c6567fe64ca46d935eda5e06e6b88bcadc9c217c2b0eaa685934138e8',
+  rules: 781,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

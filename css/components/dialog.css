@@ -12,6 +12,7 @@
   background: var(--superficie);
   color: var(--texto);
   box-shadow: var(--sombra-2);
+  scroll-padding-block: 1rem; /* o anel de foco cabe inteiro ao rolar */
 }
 
 .dialog[open] {

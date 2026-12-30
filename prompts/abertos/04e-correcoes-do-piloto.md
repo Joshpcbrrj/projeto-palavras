@@ -21,7 +21,7 @@ Corrigir os defeitos reais que restam na lista ["Defeitos reais achados no app, 
 
 ## Partes
 
-### 1. Foco visível
+### 1. Foco visível (feito, 3.57.3)
 
 - **Anel some** em `.btn--primary`, `.btn--success` e no botão de tema (`.btn--top`): o `box-shadow` deles, em `css/components/button.css` e `css/layout/structure.css`, vence o `:focus-visible` de `css/base/reset.css`, que também tira o `outline`.
 - **Anel fraco** nos outros controles: `--sombra-foco`, em `css/settings/tokens.css`, parece ficar abaixo de 3:1. Conferir também os componentes que repetem essa sombra.
@@ -30,6 +30,8 @@ Corrigir os defeitos reais que restam na lista ["Defeitos reais achados no app, 
 Mostrar capturas do anel novo, no claro e no escuro, e aguardar aprovação.
 
 **Aceite:** anel visível em todos os controles, com 3:1 ou mais nos dois temas; com Tab e Shift+Tab, em 390 e 320 px, a barra não cobre o controle em foco.
+
+**Resultado:** anel único em `outline`, com o token `--foco`; também voltou na aba selecionada e no seletor de idioma. Exceção aprovada pelo dono: numa área de texto alta, a barra pode cobrir a base do campo. Testes em `e2e/focus.spec.js`.
 
 ### 2. Foco que se perde
 

@@ -15,6 +15,7 @@
   opacity: 0;
   width: 1px;
   height: 1px;
+  scroll-margin-block: 3rem; /* o WebKit rola até o campo invisível, não até o desenho */
 }
 
 .toggle__track {
@@ -50,7 +51,8 @@
 }
 
 .toggle__input:focus-visible + .toggle__track {
-  box-shadow: var(--sombra-foco);
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .toggle__text {

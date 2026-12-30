@@ -48,7 +48,7 @@
 
   --sombra-1: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
   --sombra-2: 0 12px 32px rgba(15, 23, 42, 0.14);
-  --sombra-foco: 0 0 0 3px rgba(124, 58, 237, 0.35);
+  --foco: #6d28d9; /* anel de foco: 3:1 ou mais sobre as superfícies do tema */
 
   --raio: 14px;
   --raio-grande: 20px;
@@ -78,6 +78,8 @@
   --texto: #e5e9f0;
   --texto-2: #c3cad6;
   --texto-3: #8f9bb0;
+
+  --foco: #c4b5fd;
 
   --primaria: #7c3aed;
   --primaria-hover: #6d28d9;

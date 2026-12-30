@@ -87,10 +87,6 @@
   max-height: min(60vh, 40rem);
   overflow-y: auto;
 }
-.conflict-dialog__body:focus-visible {
-  outline: none;
-  box-shadow: var(--sombra-foco);
-}
 .conflict-group {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.9rem 0.75rem;
@@ -141,7 +137,8 @@
   opacity: 0.6;
 }
 .conflict-option:has(input:focus-visible) {
-  box-shadow: var(--sombra-foco);
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
 .conflict-option input {
   margin-top: 0.2rem;

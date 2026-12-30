@@ -5,6 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.3] - 2026-12-30
+
+### Corrigido
+
+- O anel de foco do teclado aparece em todos os controles, com contraste de 3:1 ou mais no tema claro e no escuro. Antes, sumia nos botões principais, no botão de tema e na aba selecionada, e era fraco nos outros.
+- No celular, a barra de baixo não cobre mais o botão em foco ao andar com o teclado. Nos diálogos com rolagem, o anel aparece inteiro.
+
+### Documentação
+
+- Registradas as imagens do app e dos arquivos `.shn` e JSON, do Caderno e do avulso, em desenhos próprios inspirados no Chrollo, de Hunter x Hunter (Decisão 118). Elas entram nas telas nos Prompts 28, 32 e 40.
+- Decidido que o `.shn` vai se chamar "Marcador com imagens" e o JSON, "Marcador sem imagens", e que o estudo avulso também será salvo em `.shn` (Decisão 119). Os textos do app ainda não mudaram.
+
 ## [3.57.2] - 2026-12-30
 
 ### Corrigido

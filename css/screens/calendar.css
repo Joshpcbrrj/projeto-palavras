@@ -44,7 +44,7 @@
   display: flex;
   gap: 0.5rem;
   margin: 0.75rem 0 0;
-  padding: 4px 4px 0.5rem;
+  padding: 5px 5px 0.5rem;
   overflow-x: auto;
   list-style: none;
 }
@@ -82,14 +82,6 @@
 .calendar-strip__day--today {
   border: 2px solid var(--primaria);
   font-weight: 700;
-}
-
-.calendar-strip__day:focus-visible,
-.calendar-grid__day:focus-visible,
-.calendar-day__title:focus-visible,
-.calendar-lesson:focus-visible {
-  outline: none;
-  box-shadow: var(--sombra-foco);
 }
 
 .calendar {
@@ -230,6 +222,11 @@
   outline: 2px solid var(--texto);
   outline-offset: -1px;
   background: var(--superficie-3);
+}
+
+.calendar-grid__day[aria-pressed='true']:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
 
 .calendar-day--today {
