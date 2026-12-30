@@ -1,4 +1,6 @@
 import {
+  buildNotebook,
+  notebookFile,
   download,
   epubPackage,
   open,
@@ -367,9 +369,22 @@ async function expectNotice(area, selector, message) {
   await expect(notice).toHaveText(message);
 }
 
-test('avisos de erro: sem texto não aparecem; com erro, sim; corrigido, somem de novo', async ({
-  page,
-}) => {
+/** Abre um Caderno Diário com um conteúdo e devolve o card. */
+async function openDiary(page) {
+  const file = await notebookFile(
+    buildNotebook({ titulo: 'Meu diário', tipo: 'diario' }, [
+      { tipo: 'diario', idioma: 'pt-BR', texto: 'Primeiro dia.' },
+    ])
+  );
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', file);
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
+  await expect(card).toContainText('1 conteúdo');
+  return card;
+}
+
+// Os avisos: sem texto não aparecem; com erro, sim; corrigido, somem de novo.
+test('avisos de erro: o conteúdo vazio no editor geral', async ({ page }) => {
   await open(page, 'conteudo/diario');
   const editor = page.locator('.content-editor__form');
   const add = page.getByRole('button', { name: 'Adicionar ao caderno' });
@@ -386,14 +401,10 @@ test('avisos de erro: sem texto não aparecem; com erro, sim; corrigido, somem d
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await expect(dialog).toHaveCount(0);
   await expectEmptyNotice(editor, '[data-content-status]');
+});
 
-  await add.click();
-  await dialog.locator('#notebookTitle').fill('Meu diário');
-  await dialog.getByRole('button', { name: 'Adicionar', exact: true }).click();
-  const card = page.locator('li.material--notebook').filter({ hasText: 'Meu diário' });
-  await expect(card).toContainText('1 conteúdo');
-  await saveNotebook(page, card);
-
+test('avisos de erro: a etiqueta repetida', async ({ page }) => {
+  const card = await openDiary(page);
   // Etiquetas: a repetida é recusada; outra entra e o aviso some.
   await card.locator('[data-notebook-lessons] summary').click();
   await card.getByRole('button', { name: 'Editar · Conteúdo 1' }).click();
@@ -413,8 +424,12 @@ test('avisos de erro: sem texto não aparecem; com erro, sim; corrigido, somem d
   await expectEmptyNotice(tags, '[data-tags-status]');
   await page.getByRole('button', { name: 'Salvar no Caderno' }).click();
   await expect(card.locator('[data-edited-badge]')).toBeVisible();
-  await saveNotebook(page, card);
+});
 
+test('avisos de erro: o intervalo de revisão em "Adicionar ao caderno"', async ({ page }) => {
+  await openDiary(page);
+  const add = page.getByRole('button', { name: 'Adicionar ao caderno' });
+  const dialog = page.getByRole('dialog');
   // "Adicionar ao caderno": o intervalo de revisão inválido é recusado; outra escolha limpa.
   await page.goto('./#/conteudo/diario');
   await page.getByLabel('Texto', { exact: true }).fill('Segundo dia.');

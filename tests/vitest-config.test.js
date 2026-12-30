@@ -6,10 +6,16 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { DIRECT_JSDOM_TESTS, IMPORTS_JSDOM } from '../vitest.config.js';
+import { DIRECT_JSDOM_TESTS, IMPORTS_JSDOM, workerLimit } from '../vitest.config.js';
 
 /** Qualquer referência ao módulo `jsdom`: import estático, `import()` ou `require`. */
 const USES_JSDOM_MODULE = /(?:from\s+|import\(\s*|require\(\s*)['"]jsdom['"]/;
+
+test('no computador, no máximo 4 processos; na CI, o padrão do Vitest', () => {
+  expect(workerLimit({}, 6)).toBe(4);
+  expect(workerLimit({}, 2)).toBe(2);
+  expect(workerLimit({ CI: 'true' }, 6)).toBeUndefined();
+});
 
 describe('testes que usam o jsdom direto', () => {
   const files = readdirSync('tests')

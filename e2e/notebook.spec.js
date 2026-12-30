@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
 import {
   WORDS,
+  buildNotebook,
+  notebookFile,
   open,
   download,
   endStudy,
@@ -21,12 +23,12 @@ import {
 
 const TITLE = 'Caderno de teste';
 
-test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async ({ page }) => {
+test('cria um Caderno a partir do estudo, salva e reabre', async ({ page }) => {
   await studyWords(page);
   await endStudy(page);
 
   await page.click('#btnCreateNotebook');
-  let dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Criar Caderno' })).toBeVisible();
   await dialog.locator('#notebookTitle').fill(TITLE);
   await checkAccessibility(page, 'Criar Caderno');
@@ -56,6 +58,16 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   const openEntry = page.locator('li.material--notebook').filter({ hasText: TITLE });
   await expect(openEntry).toContainText('1 conteúdo · Versão 1');
   await checkAccessibility(page, 'Caderno aberto');
+});
+
+test('edita um conteúdo do Caderno aberto e baixa a versão nova', async ({ page }) => {
+  const notebook = buildNotebook({ titulo: TITLE, tipo: 'idiomas' }, [
+    { tipo: 'palavras', idioma: 'en-US', texto: WORDS.join('\n') },
+  ]);
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', await notebookFile(notebook));
+  const openEntry = page.locator('li.material--notebook').filter({ hasText: TITLE });
+  await expect(openEntry).toContainText('1 conteúdo · Versão 1');
   // O card usa o mesmo painel, recolhido.
   await openEntry.getByText('Baixar arquivos do Caderno').click();
   await expect(openEntry.getByRole('button', { name: 'Salvar meu Caderno' })).toBeVisible();
@@ -63,7 +75,7 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
 
   await openEntry.getByText('Conteúdos (1)').click();
   await openEntry.getByRole('button', { name: /^Editar · Conteúdo/ }).click();
-  dialog = page.getByRole('dialog');
+  let dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Editar conteúdo' })).toBeVisible();
   await expect(dialog.locator('li.lesson-item')).toHaveCount(WORDS.length);
   await dialog.locator('[data-new-items]').fill('bread');
@@ -358,13 +370,22 @@ async function writeText(page, title, language, text) {
   await page.fill('#textContent', text);
 }
 
-test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, troca de tipo (E03)', async ({
-  page,
-}) => {
+/** Um Caderno de Música, com a letra em inglês, o artista e a etiqueta. */
+const YESTERDAY = {
+  tipo: 'letra',
+  titulo: 'Yesterday',
+  idioma: 'en-GB',
+  texto: 'Yesterday, all my troubles seemed so far away.',
+  campos: { artista: 'The Beatles' },
+  etiquetas: ['rock'],
+};
+const MUSIC = { titulo: 'Minhas músicas', tipo: 'musica' };
+
+test('tipos: cria um Caderno de Música, com campos e etiquetas (E03)', async ({ page }) => {
   await open(page, 'texto');
   await writeText(page, 'Yesterday', 'en-GB', 'Yesterday, all my troubles seemed so far away.');
   await page.click('#btnCreateNotebook');
-  let dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog');
   await dialog.locator('#notebookTitle').fill('Minhas músicas');
   await dialog.getByLabel('Tipo do Caderno').selectOption('musica');
   await expect(dialog.getByLabel('Tipo do conteúdo')).toHaveValue('letra');
@@ -389,13 +410,21 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
     etiquetas: ['rock'],
     campos: { artista: 'The Beatles' },
   });
-  await dialog.getByRole('button', { name: 'Fechar' }).click();
+});
 
+test('tipos: incrementa o Caderno de Música com uma letra em outro idioma (E03)', async ({
+  page,
+}) => {
+  await open(page, 'texto');
   // Letra em espanhol num Caderno de inglês: fora de Idiomas, cada lição tem o seu idioma.
   await writeText(page, 'Clandestino', 'es-ES', 'Solo voy con mi pena, sola va mi condena.');
   await page.click('#btnAppendNotebook');
-  dialog = page.getByRole('dialog');
-  await uploadFile(page, '#uploadedNotebook', created);
+  const dialog = page.getByRole('dialog');
+  await uploadFile(
+    page,
+    '#uploadedNotebook',
+    await notebookFile(buildNotebook(MUSIC, [YESTERDAY]))
+  );
   await expect(dialog.getByLabel('Tipo do conteúdo')).toHaveValue('letra');
   await dialog.getByRole('button', { name: '+ #rock' }).click();
   await dialog.getByLabel('Artista', { exact: true }).fill('Manu Chao');
@@ -414,12 +443,26 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
     campos: { artista: 'Manu Chao', ano: 1998 },
   });
   expect(second.sessoes[1].conteudo.idioma).toBe('es-ES');
-  await dialog.getByRole('button', { name: 'Fechar' }).click();
+});
 
+test('tipos: troca o tipo de um conteúdo no editor geral e guarda os campos (E03)', async ({
+  page,
+}) => {
+  const second = buildNotebook(MUSIC, [
+    YESTERDAY,
+    {
+      tipo: 'letra',
+      titulo: 'Clandestino',
+      idioma: 'es-ES',
+      texto: 'Solo voy con mi pena, sola va mi condena.',
+      campos: { artista: 'Manu Chao', ano: 1998 },
+      etiquetas: ['rock'],
+    },
+  ]);
   // Trocar o tipo: a Anotação não usa "Artista", que fica guardado; não conta como dia de estudo.
   // O Caderno de Música não aceita Poema (regra B da E11).
   await open(page, 'revisar');
-  await uploadFile(page, '#filesInput', appended);
+  await uploadFile(page, '#filesInput', await notebookFile(second));
   const openEntry = page.locator('li.material--notebook').first();
   await openEntry.getByText('Conteúdos (2)').click();
   await openEntry

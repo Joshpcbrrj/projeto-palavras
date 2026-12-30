@@ -8,6 +8,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Ferramentas
 
 - A CI repete 5 vezes no WebKit cada teste de ponta a ponta alterado no PR, e o check "Repetição no WebKit" reprova com uma falha que seja. O comando `npm run test:e2e:changed` faz o mesmo no computador, com um resumo e os rastros de cada arquivo ([como usar](CONTRIBUTING.md#repetição-no-webkit)).
+- Antes do push, os testes de ponta a ponta rodam no computador só para as telas mexidas, no Chromium. A rodada nos três navegadores fica com a CI, que a exige para mesclar ([rotina](CONTRIBUTING.md#antes-do-push)).
+- No computador, o Vitest usa no máximo 4 processos, para não saturar a máquina e estourar o limite de tempo dos testes.
+
+### Testes
+
+- Os cinco testes de ponta a ponta mais longos foram divididos em doze, sem perder conferências. As partes começam de um Caderno pronto, gerado pelo código do app.
 
 ## [3.55.0] - 2026-12-29
 

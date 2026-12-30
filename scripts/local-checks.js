@@ -27,7 +27,7 @@ export function reminders(files) {
   const notes = [];
   if (matches(/^(js\/|css\/|index\.html|sw\.js|manifest\.json|e2e\/)/))
     notes.push(
-      'npm run test:e2e com axe. Tela alterada: a CI repete no WebKit os e2e/ alterados; os outros, npm run test:e2e:changed -- <nome>.'
+      'Ponta a ponta com axe das telas mexidas, no Chromium (npm run test:e2e -- e2e/<nome>.spec.js --project=chromium --project=chromium-celular). A CI roda tudo e repete no WebKit os e2e/ alterados; se só a tela mudou, npm run test:e2e:changed -- <nome>.'
     );
   if (matches(/pdf|epub|notebook|caderno|^js\/(files|contracts)\//i))
     notes.push('npm run epubcheck e conferir PDF e EPUB juntos.');

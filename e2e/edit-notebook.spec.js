@@ -1,10 +1,12 @@
 import {
+  buildNotebook,
   download,
   open,
   uploadFile,
   expect,
   test,
   checkAccessibility,
+  notebookFile,
   readNotebook,
 } from './support.js';
 
@@ -70,6 +72,32 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await expect(card.locator('[data-mixed-badge]')).toBeVisible();
   await expect(card).toContainText('2 conteúdos');
 
+  // O arquivo baixado: Música, com as duas lições.
+  const saved = await download(page, () =>
+    card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  const notebook = await readNotebook(saved);
+  expect(notebook.tipo).toBe('musica');
+  expect(notebook.versaoConteudo).toBe(1);
+  expect(notebook.sessoes.map((s) => s.tipo)).toEqual(['letra', 'receita']);
+});
+
+test('Caderno de Música reaberto com uma Receita: a marca "Misto", e cancelar outra não muda nada', async ({
+  page,
+}) => {
+  // A Receita entrou quando o Caderno era Misto, e o "Desfazer" voltou a Música.
+  const mixed = buildNotebook({ titulo: 'Minhas músicas', tipo: 'misto' }, [
+    { tipo: 'letra', idioma: 'en-US', texto: 'Yesterday, all my troubles' },
+    { tipo: 'receita', idioma: 'pt-BR', texto: 'Bolo de fubá' },
+  ]);
+  const file = await notebookFile({ ...mixed, tipo: 'musica' });
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', file);
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Minhas músicas' });
+  await expect(card).toContainText('2 conteúdos · Versão 1');
+  await expect(card.locator('[data-mixed-badge]')).toBeVisible();
+  await checkAccessibility(page, 'Caderno reaberto, com a marca Misto');
+
   // Uma Receita nova pede o aviso de novo; cancelar não muda nada.
   await writeRecipe(page, card, 'Pão de queijo');
   await expect(page.getByRole('dialog', { name: 'Tipo de Caderno restrito' })).toBeVisible();
@@ -85,19 +113,5 @@ test('num Caderno de Música, uma Receita pede "Tornar Misto"; o "Desfazer" volt
   await page.getByRole('dialog').getByRole('button', { name: 'Sair sem salvar' }).click();
   await expect(page).toHaveURL(/#\/revisar\?area=cadernos$/);
   await expect(card).toContainText('2 conteúdos');
-
-  // Baixar e reabrir: Música, com as duas lições e a marca.
-  const saved = await download(page, () =>
-    card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
-  );
-  const notebook = await readNotebook(saved);
-  expect(notebook.tipo).toBe('musica');
-  expect(notebook.versaoConteudo).toBe(1);
-  expect(notebook.sessoes.map((s) => s.tipo)).toEqual(['letra', 'receita']);
-  await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
-  await uploadFile(page, '#filesInput', saved);
-  const reopened = page.locator('li.material--notebook').filter({ hasText: 'Minhas músicas' });
-  await expect(reopened).toContainText('2 conteúdos · Versão 1');
-  await expect(reopened.locator('[data-mixed-badge]')).toBeVisible();
-  await checkAccessibility(page, 'Caderno reaberto, com a marca Misto');
+  await expect(card.locator('[data-notebook-type]')).toContainText('Música');
 });
