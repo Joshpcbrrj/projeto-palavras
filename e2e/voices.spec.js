@@ -1,6 +1,6 @@
-import { test, expect, open, checkAccessibility, WORDS } from './support.js';
+import { test, expect, open, checkAccessibility, studyWords, WORDS } from './support.js';
 
-async function prepare(page, unknown = false) {
+async function installVoices(page, unknown = false) {
   await page.addInitScript((unknown) => {
     const voices = [
       { name: 'Clara Natural', voiceURI: 'clara', lang: 'en-US', localService: false },
@@ -20,6 +20,10 @@ async function prepare(page, unknown = false) {
     });
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {} });
   }, unknown);
+}
+
+async function prepare(page, unknown = false) {
+  await installVoices(page, unknown);
   await open(page, 'palavras');
   await page.fill('#textInput', WORDS.join('\n'));
   await page.click('#btnContinue');
@@ -61,4 +65,51 @@ test('origem incerta no tema escuro permite recusar sem insistência', async ({ 
   await trigger.press('Enter');
   await expect(dialog).toHaveCount(0);
   expect(await page.evaluate(() => window.spoken)).toEqual([]);
+});
+
+test('no estudo, o teclado age no diálogo de voz, e não na sessão por trás dele', async ({
+  page,
+}) => {
+  await installVoices(page);
+  await studyWords(page);
+  const listen = page.locator('#btnListen');
+  const dialog = page.getByRole('dialog', { name: 'Permitir o uso de vozes online?' });
+  const card = page.locator('#flashcardText');
+
+  await listen.click();
+  await expect(dialog.getByText('Cancelar')).toBeFocused();
+  await checkAccessibility(page, 'Consentimento das vozes no estudo');
+  await page.keyboard.press('ArrowRight');
+  await expect(card).toContainText(WORDS[0], { ignoreCase: true });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(listen).toBeFocused();
+  await expect(card).toContainText(WORDS[0], { ignoreCase: true });
+
+  await listen.click();
+  await expect(dialog.getByText('Cancelar')).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(dialog).toHaveCount(0);
+  await expect(listen).toBeFocused();
+
+  // Fechado o diálogo, os atalhos voltam.
+  await page.keyboard.press('ArrowRight');
+  await expect(card).toContainText(WORDS[1], { ignoreCase: true });
+});
+
+test('no leitor, a seta não troca a frase por trás do diálogo de voz', async ({ page }) => {
+  await installVoices(page);
+  await open(page, 'texto');
+  await page.fill('#textContent', 'The house is big. The water is cold.');
+  await page.click('#btnGoListen');
+  await page.selectOption('#readerLanguage', 'en-US');
+  await page.click('#btnPlay');
+  const dialog = page.getByRole('dialog', { name: 'Permitir o uso de vozes online?' });
+  // Clicar no título tira o foco dos botões.
+  await dialog.getByRole('heading').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#readerPosition')).toHaveText('Frase 1 de 2');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('#readerPosition')).toHaveText('Frase 1 de 2');
 });

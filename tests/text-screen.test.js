@@ -11,6 +11,7 @@ import { settings } from '../js/services/settings.js';
 import { createPackage } from '../js/contracts/package.js';
 import { speaker, voices } from '../js/audio/index.js';
 import { setNavigator } from '../js/core/nav.js';
+import { openDialog } from '../js/ui/dialog.js';
 import { toast } from '../js/ui/toast.js';
 
 let root;
@@ -206,6 +207,23 @@ describe('Texto: controles do leitor', () => {
 
     click('#btnPlay');
     expect(toggle).toHaveBeenCalledTimes(2);
+  });
+
+  test('com um diálogo aberto, os atalhos não chegam ao leitor por trás dele', () => {
+    openReader('First one. Second one.');
+    const toggle = vi.spyOn(screen.reader, 'alternar').mockImplementation(() => {});
+    const stop = vi.spyOn(screen.reader, 'parar');
+    const dialog = openDialog({ titulo: 'Vozes', buttons: [{ value: '', label: 'Cancelar' }] });
+
+    // Clicar numa área vazia leva o foco dos botões para o próprio diálogo.
+    for (const name of ['ArrowRight', ' ', 'Escape']) key(name, dialog.dialogo);
+    expect($('#readerPosition').textContent).toBe('Frase 1 de 2');
+    expect(toggle).not.toHaveBeenCalled();
+    expect(stop).not.toHaveBeenCalled();
+
+    dialog.fechar();
+    key('ArrowRight');
+    expect($('#readerPosition').textContent).toBe('Frase 2 de 2');
   });
 
   test('cada frase toca pelo clique ou pelo teclado', () => {

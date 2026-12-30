@@ -40,7 +40,7 @@ A sessão fica só na memória. Para continuar depois: [Marcador](bookmark.md).
 
 ## Acessibilidade e idiomas
 
-Espaço e Enter usam as mesmas funções dos botões. A recusa do quiz acontece antes de mudar o estado. Textos nos 8 idiomas.
+Espaço e Enter usam as mesmas funções dos botões. Com um diálogo aberto, os atalhos não agem no estudo por trás dele. A recusa do quiz acontece antes de mudar o estado. Textos nos 8 idiomas.
 
 ## Evolução
 

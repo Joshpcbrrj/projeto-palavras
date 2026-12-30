@@ -150,6 +150,18 @@ describe('openDialog: conteúdo próprio', () => {
     expect(dialog.isConnected).toBe(false);
   });
 
+  test('cancelar o seletor de arquivos de um campo não fecha o diálogo', async () => {
+    const { dialogo: dialog, closed } = openDialog({
+      titulo: 'Enviar',
+      body: html`<input type="file" id="arquivo" />`,
+    });
+    // O `cancel` do campo de arquivo borbulha até o diálogo; o do Esc nasce no próprio diálogo.
+    dialog.querySelector('#arquivo').dispatchEvent(new Event('cancel', { bubbles: true }));
+    expect(dialog.isConnected).toBe(true);
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    await expect(closed).resolves.toBeNull();
+  });
+
   test('fechar devolve um valor, e fechar de novo não faz nada', async () => {
     const onClose = vi.fn();
     const window = openDialog({ titulo: 'X', body, onClose, titleId: 'fixedTitle' });

@@ -12,6 +12,7 @@ import { translate } from '../../services/i18n.js';
 import { settings } from '../../services/settings.js';
 import { SESSION_STATES, StudySession } from '../../study/session.js';
 import { toggle, bindSpeed, speedControl, voiceStatusBox } from '../../ui/components.js';
+import { isDialogOpen } from '../../ui/dialog.js';
 import { toast } from '../../ui/toast.js';
 
 export function startSession(screen, items, resumeState) {
@@ -283,6 +284,7 @@ export function bindStudy(screen) {
   }
 
   screen.events.on(document, 'keydown', (e) => {
+    if (isDialogOpen()) return;
     if (e.target.closest?.('input, textarea, select') || e.altKey || e.ctrlKey || e.metaKey) return;
     const actions = {
       ' ': togglePause,

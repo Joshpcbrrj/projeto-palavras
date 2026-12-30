@@ -39,4 +39,4 @@ A sessão fica só na memória. Sair no meio pergunta antes. Para continuar depo
 
 ## Acessibilidade e idiomas
 
-Espaço e Enter usam as mesmas funções dos botões. Controles com rótulo. Textos nos 8 idiomas.
+Espaço e Enter usam as mesmas funções dos botões. Com um diálogo aberto, os atalhos não agem no estudo por trás dele. Controles com rótulo. Textos nos 8 idiomas.

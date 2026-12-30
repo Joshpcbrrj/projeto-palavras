@@ -23,7 +23,7 @@ Manter a melhor voz por padrão sem enviar o texto a um fornecedor sem a pessoa 
 
 ## Alternativas e cancelamento
 
-Cancelar ou Esc interrompe o pedido atual sem registrar escolha. A próxima fala pergunta de novo.
+Cancelar ou Esc interrompe o pedido atual sem registrar escolha. A próxima fala pergunta de novo. Durante o estudo ou a leitura, o Esc fecha só o diálogo: a sessão continua onde estava.
 
 ## Regras
 
@@ -36,4 +36,4 @@ Cancelar ou Esc interrompe o pedido atual sem registrar escolha. A próxima fala
 
 ## Acessibilidade e idiomas
 
-Diálogo por `openDialog`, com o foco em "Cancelar" ao abrir e de volta em quem pediu ao fechar. Testado com axe nos temas claro e escuro. Textos nos 8 idiomas.
+Diálogo por `openDialog`, com o foco em "Cancelar" ao abrir e de volta em quem pediu ao fechar. Com ele aberto, os atalhos do estudo e do leitor (Espaço, setas, Enter e Esc) não agem na tela por trás. Testado com axe nos temas claro e escuro. Textos nos 8 idiomas.

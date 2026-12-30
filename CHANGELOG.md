@@ -5,9 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.2] - 2026-12-30
+
+### Corrigido
+
+- Com um diálogo aberto durante o estudo ou a leitura, como o da autorização de voz, o teclado age só nele: Esc não encerra mais a sessão, as setas não trocam a palavra ou a frase por trás, e o Espaço aciona o botão em foco.
+- Desistir do seletor de arquivos não fecha mais o diálogo "Incrementar ao Caderno".
+
 ### Documentação
 
-- Piloto do Chrome DevTools MCP concluído: a ferramenta não foi adotada, porque não achou mais defeitos (Decisão 116). O [relatório](prompts/planejamento/saidas/04d-piloto-chrome-devtools.md) guarda os critérios, os resultados e os defeitos reais achados no app, ainda por corrigir.
+- Entra na fila, antes do Prompt 5, o Prompt 4e, com os outros defeitos achados no piloto do Chrome DevTools: foco, fala, telas estreitas e tradução (Decisão 117).
+- Piloto do Chrome DevTools MCP concluído: a ferramenta não foi adotada, porque não achou mais defeitos (Decisão 116). O [relatório](prompts/planejamento/saidas/04d-piloto-chrome-devtools.md) guarda os critérios, os resultados e os defeitos reais achados no app: dois foram corrigidos nesta versão, e os outros esperam.
 - O planejamento aponta para a página atual do Notion, no lugar de uma que foi apagada.
 
 ## [3.57.1] - 2026-12-30

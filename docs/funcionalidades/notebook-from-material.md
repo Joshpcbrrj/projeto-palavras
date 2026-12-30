@@ -35,6 +35,8 @@ Guardar num Caderno o material que a pessoa está estudando, com o progresso.
 
 As mensagens vêm de `NOTEBOOK_MESSAGES` ([`study/notebook-errors.js`](../../js/study/notebook-errors.js)), no idioma da interface. Nenhuma operação muda o material ou o Caderno recebidos: um erro não deixa nada pela metade.
 
+Desistir do seletor de arquivos no "Incrementar ao Caderno" mantém o diálogo aberto, com o que já foi enviado.
+
 ## Formatos
 
 O conteúdo usa o mesmo pacote do PDF e do EPUB avulsos (`js/contracts/package.js`). A versão nova sai por [`newNotebookVersion`](../../js/study/lesson-review.js), uma vez por download ([Salvar meu Caderno](notebook-save.md)).

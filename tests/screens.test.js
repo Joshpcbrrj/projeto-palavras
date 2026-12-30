@@ -29,6 +29,7 @@ vi.mock('../js/ui/notebookActions.js', async (importOriginal) => {
   };
 });
 
+import { openDialog } from '../js/ui/dialog.js';
 import { MenuScreen } from '../js/screens/MenuScreen.js';
 import { StudyScreen } from '../js/screens/StudyScreen.js';
 import { TextScreen } from '../js/screens/TextScreen.js';
@@ -892,6 +893,36 @@ describe('Estudo de palavras (fluxo completo)', () => {
     expect(root.querySelector('#flashcardText').textContent).toBe('UM');
     key('Escape');
     expect(root.querySelector('.result__title').textContent).toBe('Sessão encerrada');
+  });
+
+  test('com um diálogo aberto, os atalhos não chegam ao estudo por trás dele', async () => {
+    vi.useFakeTimers();
+    screen = new StudyScreen('palavras', { itens: ['um', 'dois', 'três'] });
+    mountScreen(screen, root);
+    root.querySelector('#cfgAudio').click();
+    root.querySelector('#cfgShuffle').click();
+    click('#btnStart');
+    await vi.advanceTimersByTimeAsync(0);
+    click('#btnPause');
+
+    const dialog = openDialog({ titulo: 'Vozes', buttons: [{ value: '', label: 'Cancelar' }] });
+    const press = (key, target) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event;
+    };
+    // O foco pode estar num botão, no próprio diálogo ou fora dele.
+    for (const target of [dialog.dialogo.querySelector('button'), dialog.dialogo, document.body]) {
+      for (const key of ['ArrowRight', 'ArrowLeft', ' ', 'Enter', 'Escape']) {
+        expect(press(key, target).defaultPrevented).toBe(false);
+      }
+    }
+    expect(root.querySelector('#flashcardText').textContent).toBe('UM');
+    expect(root.querySelector('#studyState').textContent).toBe('Pausado');
+
+    dialog.fechar();
+    press('ArrowRight', document.body);
+    expect(root.querySelector('#flashcardText').textContent).toBe('DOIS');
   });
 
   test('escuta ativa exige ouvir, revelar e classificar antes de avançar e exporta as classificações', async () => {
