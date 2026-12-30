@@ -39,4 +39,4 @@ O site não guarda o arquivo. Sair de uma sessão sem salvar pergunta antes.
 
 ## Evolução
 
-O [`.shn`](notebook-save.md) do Caderno já leva o progresso de cada item, mas não o ponto em que a pessoa parou: ele continua só no Marcador, em `.json`, e entra no `.shn` no [Prompt 70](../../prompts/abertos/70-estudo-rapido-e-continuar-de-onde-parei.md) (Decisões 102 e 109). A partir da 4.0.0, nenhum arquivo da versão 3 abre, nem os Marcadores (Decisões 51 e 97).
+O [`.shn`](notebook-save.md) do Caderno já leva o progresso de cada item, mas não o ponto em que a pessoa parou: ele continua só no Marcador, em `.json`, e entra no `.shn` no [Prompt 70](../../prompts/abertos/70-estudo-rapido-e-continuar-de-onde-parei.md) (Decisões 102 e 109). Antes do Prompt 28, o estudo avulso também passa a ser salvo em `.shn`, com esse ponto; no 28, os nomes viram "Marcador com imagens" (`.shn`) e "Marcador sem imagens" (JSON) (Decisão 119). A partir da 4.0.0, nenhum arquivo da versão 3 abre, nem os Marcadores (Decisões 51 e 97).

@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 118 (30/12/2026):** No `file_handlers`, o `.shn` leva o ícone do [marcador](../planejamento/saidas/telas/identidade/identidade-proposta.png). O Caderno e o avulso usam a mesma extensão: o sistema mostra um ícone só, e as mãos do avulso aparecem apenas dentro do app. Conferir em quais sistemas o ícone aparece.
+
 > **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** Os arquivos `.shn` entram no `file_handlers` com o tipo próprio (Decisão 97g). Gravar por cima do arquivo aberto não entra aqui: é o [Prompt 40a](40a-salvar-no-mesmo-arquivo.md), depois deste (Decisão 102e), e um arquivo aberto pela `launchQueue` continua sendo salvo por download. Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
 
 > **Ajustes da auditoria geral (Decisões 49 a 63, 10/12/2026):** É aqui que o app instalado passa a prometer que funciona sem rede, com os limites escritos na interface e no README (Decisão 54). A regra do `CLAUDE.md` sobre "não prometer offline" é atualizada neste PR. Valem sobre o texto abaixo até a revisão deste prompt.
