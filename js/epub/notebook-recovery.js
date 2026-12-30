@@ -1,5 +1,5 @@
 /**
- * Refazer o JSON a partir do EPUB do Caderno (Prompt 11, P10b).
+ * Refazer o Caderno a partir do EPUB do Caderno (Prompt 11, P10b).
  *
  * Lê o XHTML dos capítulos na ordem de leitura e reconhece cada parte pelo texto que o
  * gerador escreve (os rótulos de cada idioma da interface) e pela estrutura dos elementos:
@@ -804,7 +804,7 @@ function recoveryReader(bytes, unzipSync) {
 }
 
 /**
- * Refaz o JSON a partir do EPUB do Caderno.
+ * Refaz o Caderno a partir do EPUB do Caderno.
  * @param {Uint8Array} bytes
  * @param {{unzipSync: Function, hoje?: Date, brokenCopy?: boolean, idioma?: string}} options
  *   ver `buildRecoveredNotebook`

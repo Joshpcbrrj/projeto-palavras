@@ -323,8 +323,8 @@ describe('arquivos com a interface e o arquivo em idiomas diferentes', () => {
       ({ i18n } = await freshApp());
       await i18n.changeUiLanguage('en-US');
       expect(i18n.isLanguageReady('fr-FR')).toBe(false);
-      const { rebuildNotebookJson } = await import('../js/services/notebook-recovery.js');
-      const result = await rebuildNotebookJson(
+      const { rebuildNotebook } = await import('../js/services/notebook-recovery.js');
+      const result = await rebuildNotebook(
         { name: file.nome, arrayBuffer: async () => file.bytes.buffer },
         {
           hoje: TODAY,

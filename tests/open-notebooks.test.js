@@ -7,7 +7,9 @@ import { consumeBrokenCopyNotice } from '../js/study/notebook.js';
 import { todayReviewsMessage, notebookStatus } from '../js/study/notebook-study.js';
 import {
   emptyOpenNotebooksState,
-  rebuiltJsonName,
+  markDownloaded,
+  rebuiltFileName,
+  registerRebuiltNotebook,
   registerOpenNotebook,
   openNotebookSummary,
   downloadVersion,
@@ -157,9 +159,48 @@ describe('downloadVersion', () => {
   });
 });
 
-test('rebuiltJsonName troca a extensão do arquivo aberto por .json', () => {
-  expect(rebuiltJsonName('Meu Caderno.pdf')).toBe('Meu Caderno.json');
-  expect(rebuiltJsonName('a.b.epub')).toBe('a.b.json');
+test('rebuiltFileName troca a extensão do arquivo aberto por .shn', () => {
+  expect(rebuiltFileName('Meu Caderno.pdf')).toBe('Meu Caderno.shn');
+  expect(rebuiltFileName('a.b.epub')).toBe('a.b.shn');
+});
+
+describe('registerRebuiltNotebook', () => {
+  const rebuilt = { ...notebook, formato: 'caderno', versaoConteudo: 4 };
+  const open = (version, extra = {}) => ({
+    notebooks: [
+      {
+        id: 'c1',
+        fileName: 'a.shn',
+        arquivo: 'shn',
+        caderno: { id: 'c1', versaoConteudo: version },
+        arquivos: [],
+        ...extra,
+      },
+    ],
+    lightOnes: [],
+  });
+
+  test('abre como .shn ainda não baixado; o download tira a marca', () => {
+    const [entry] = registerRebuiltNotebook(emptyOpenNotebooksState(), rebuilt, 'a.pdf').notebooks;
+    expect(entry).toMatchObject({
+      fileName: 'a.shn',
+      arquivo: 'shn',
+      rebuilt: true,
+      pendingDownload: true,
+    });
+    const saved = markDownloaded(entry, 'a.shn');
+    expect(saved.pendingDownload).toBe(false);
+    expect(saved).not.toHaveProperty('rebuilt');
+  });
+
+  test.each([
+    ['mais nova', open(9)],
+    ['com mudanças', open(3, { pendingDownload: true })],
+  ])('a cópia aberta %s continua a mostrada, sem a marca', (_name, state) => {
+    const [entry] = registerRebuiltNotebook(state, rebuilt, 'a.pdf').notebooks;
+    expect(entry.caderno).toBe(state.notebooks[0].caderno);
+    expect(entry).not.toHaveProperty('rebuilt');
+  });
 });
 
 describe('registerOpenNotebook: dois Cadernos abertos', () => {

@@ -906,15 +906,7 @@ export default {
     '前回、ノートの JSON のコピーが壊れました。問題を防ぐため、ファイルをアプリの外で開いたり変換したりしないでください。',
   'Cópia do JSON quebrada': 'JSON のコピーが破損',
 
-  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
-  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'この PDF は日本語・中国語・ロシア語のインターフェースで作成されました。ラベルが画像として描かれているため、ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
-  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'この PDF には選択できるテキストがありません（スキャンまたは画像のみの可能性があります）。ここから JSON を作り直すことはできません。ノートの EPUB か JSON を使ってください。',
-  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'この PDF のコンテンツを 1 件も復元できませんでした。テキストが画像として描かれています（日本語・韓国語・中国語・ロシア語）。ノートの EPUB か JSON を使ってください。',
-  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'このファイルのコンテンツを認識できませんでした。アプリの外で大きく変更された可能性があります。ノートの EPUB か JSON を使ってください。',
+  // Refazer o Caderno a partir dos conteúdos (Prompt 11; Prompt 4c, parte 3): recusas, perdas e textos da tela.
   'A hora de criação de cada conteúdo (fica 00:00).':
     '各コンテンツの作成時刻（00:00 になります）。',
   'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
@@ -929,15 +921,9 @@ export default {
     'コンテンツの内部 ID（アプリが新しく作成します）。',
   'Os identificadores internos das notas (o app cria outros).':
     'ノートの内部 ID（アプリが新しく作成します）。',
-  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
-    '各コンテンツの内部の作成日時（アプリが JSON を作り直した時点の日時になります）。',
-  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
-    'EPUB を読み込めません。ファイルが不完全か破損している可能性があります。別のコピーか JSON を使用してください。',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'EPUB の表紙画像がないか、形式が未対応か、サイズが上限を超えています。',
   'Um ou mais capítulos do EPUB não puderam ser lidos.': 'EPUB の一部の章を読み込めませんでした。',
-  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
-    '表紙の画像（PDF はアプリが開き直せる形式で画像を保存しません）。',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     '曲がった引用符、ダッシュ、三点リーダー（PDF では単純な記号に置き換わります）。',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
@@ -955,16 +941,6 @@ export default {
     'コンテンツ {n}：翻訳が画像として描かれています。',
   'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
     'コンテンツ {n}：「復習」の印が付いた部分の前後の段落の区切り（その部分と前後が 1 つの段落になります）。',
-  'Refazer o JSON a partir dos conteúdos': 'コンテンツから JSON を作り直す',
-  'Refazer o JSON a partir dos conteúdos?': 'コンテンツから JSON を作り直しますか？',
-  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    '{total} 件中 {licoes} 件のコンテンツ、{itens} 個の項目、{dias} 日の学習日を復元しました。復元は部分的です。作り直した JSON はノートの新しいバージョンで、復元済みとして記録されます。',
-  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
-    'ノートから JSON を復元できますが、次のものが失われる場合があります：',
-  'Refazer o JSON': 'JSON を作り直す',
-  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
-    'JSON を作り直しました。新しい JSON をダウンロードして、ノートと一緒に保管してください。',
-  'JSON refeito a partir dos conteúdos': 'コンテンツから作り直した JSON',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'ノートを作成',
@@ -1794,4 +1770,88 @@ export default {
   'Uma imagem do .shn é grande demais (limite de 2 MB).':
     '.shn に大きすぎる画像があります（上限 2 MB）。',
   'O .shn chegou ao limite de 1.000 imagens.': '.shn の画像が上限の 1,000 枚に達しました。',
+
+  // "Verificar arquivo" e "Refazer o Caderno" (Prompt 4c, parte 3).
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'この PDF は日本語・中国語・ロシア語のインターフェースで作成されました。ラベルが画像として描かれているため、ここからノートを作り直すことはできません。EPUB、.shn、JSON のいずれかを使ってください。',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'この PDF には選択できるテキストがありません（スキャンまたは画像のみの可能性があります）。ここからノートを作り直すことはできません。EPUB、.shn、JSON のいずれかを使ってください。',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB, o .shn ou o JSON.':
+    'この PDF のコンテンツを 1 件も復元できませんでした。テキストが画像として描かれています（日本語・韓国語・中国語・ロシア語）。EPUB、.shn、JSON のいずれかを使ってください。',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use outra cópia, o .shn ou o JSON.':
+    'このファイルのコンテンツを認識できませんでした。アプリの外で大きく変更された可能性があります。別のコピー、.shn、JSON のいずれかを使ってください。',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia, o .shn ou o JSON.':
+    'EPUB を読み込めません。ファイルが不完全か破損している可能性があります。別のコピー、.shn、JSON のいずれかを使ってください。',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o Caderno).':
+    '各コンテンツの内部の作成日時（アプリがノートを作り直した時点の日時になります）。',
+  'A imagem de capa do PDF não pôde ser lida.': 'PDF の表紙の画像を読み取れませんでした。',
+  'A imagem de capa, possivelmente recomprimida pelo PDF.':
+    '表紙の画像（PDF で再圧縮されている場合があります）。',
+  'Refazer o Caderno a partir dos conteúdos': 'コンテンツからノートを作り直す',
+  'Refazer o Caderno?': 'ノートを作り直しますか？',
+  'Voltam {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. O Caderno refeito é a versão {versao}, marcada como recuperada. Salve-o em .shn para guardar.':
+    '{total} 件中 {licoes} 件のコンテンツ、{itens} 個の項目、{dias} 日の学習日が戻ります。作り直したノートはバージョン {versao} で、復元済みとして記録されます。保管するには .shn で保存してください。',
+  'Volta com diferença:': '変化して戻るもの：',
+  'Não volta:': '戻らないもの：',
+  'Refazer o Caderno': 'ノートを作り直す',
+  'Caderno refeito. Salve-o em .shn para guardar.':
+    'ノートを作り直しました。保管するには .shn で保存してください。',
+  'Caderno refeito a partir das páginas': 'ページから作り直したノート',
+  'Este Caderno existe só nesta página. Salve-o para guardar.':
+    'このノートはこのページにしかありません。保管するには保存してください。',
+  'Verificar arquivo': 'ファイルを確認',
+  'Mostra o que há num .shn, JSON, PDF ou EPUB do app, sem abrir.':
+    'アプリの .shn、JSON、PDF、EPUB の中身を、開かずに表示します。',
+  'Arquivo para verificar': '確認するファイル',
+  'Conferindo o arquivo…': 'ファイルを確認しています…',
+  'Um arquivo grande pode levar alguns segundos. Nada é enviado.':
+    '大きなファイルは数秒かかることがあります。何も送信されません。',
+  'Não foi possível conferir o arquivo': 'ファイルを確認できませんでした',
+  'Arquivo íntegro': 'ファイルは正常です',
+  'A soma de todos os arquivos de dentro confere.':
+    '中のすべてのファイルのチェックサムが一致しています。',
+  'A soma da cópia do Caderno confere.': 'ノートのコピーのチェックサムが一致しています。',
+  'Arquivo válido': '有効なファイルです',
+  'O JSON não tem soma: o app não sabe dizer se ele foi editado fora daqui.':
+    'JSON にはチェックサムがないため、外部で編集されたかどうかは判断できません。',
+  'O conteúdo guardado no arquivo foi lido.': 'ファイルに保存されたコンテンツを読み取りました。',
+  'Só para ler, mas pode ser refeito': '閲覧用ですが、作り直せます',
+  'Este EPUB não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram.':
+    'この EPUB にはノートのデータがありません。ページの表示内容から作り直せます。',
+  'Este PDF não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram. O EPUB, se você tiver, recupera mais.':
+    'この PDF にはノートのデータがありません。ページの表示内容から作り直せます。EPUB があれば、より多く復元できます。',
+  'A cópia do Caderno dentro deste arquivo está quebrada. O app pode refazê-lo pelo que as páginas mostram.':
+    'このファイル内のノートのコピーは壊れています。ページの表示内容から作り直せます。',
+  'Este arquivo não abre': 'このファイルは開けません',
+  'Use outra cópia: um .shn, um JSON, ou o PDF ou EPUB do Caderno, que podem ser refeitos.':
+    '別のコピーを使ってください。.shn、JSON、または作り直しのできるノートの PDF か EPUB です。',
+  'Este arquivo não é do app': 'アプリのファイルではありません',
+  'Para ler ou estudar o texto dele, use "Ler", na tela inicial.':
+    'テキストを読んだり学習したりするには、ホーム画面の「読む」を使ってください。',
+  'Conteúdo avulso': '単独のコンテンツ',
+  'Para abrir, use "Abrir conteúdo salvo", na tela inicial.':
+    '開くには、ホーム画面の「保存した内容を開く」を使ってください。',
+  'Para abrir, use "Abrir Caderno", na tela inicial.':
+    '開くには、ホーム画面の「ノートを開く」を使ってください。',
+  Marcador: 'しおり',
+  'Para continuar o estudo, use "Abrir marcador", na tela inicial.':
+    '学習を続けるには、ホーム画面の「しおりを開く」を使ってください。',
+  'Versão do formato': '形式のバージョン',
+  'Tem dentro': '中身',
+  'Dá para refazer': '作り直せるもの',
+  'Volta ao abrir': '開くと戻るもの',
+  'Tudo: textos, notas, imagens e progresso.': 'すべて：テキスト、メモ、画像、進捗。',
+  'A capa volta igual.': '表紙はそのまま戻ります。',
+  'A capa volta, possivelmente recomprimida.': '表紙は戻りますが、再圧縮されている場合があります。',
+  'A capa não pôde ser lida.': '表紙を読み取れませんでした。',
+  'Não volta igual': '同じには戻らないもの',
+  '{n} pontos, mostrados antes de refazer.': '{n} 点。作り直す前に表示します。',
+  Limites: '制限',
+  'O ponto em que você parou no estudo fica só no Marcador.':
+    '学習を中断した位置は、しおりにだけ保存されます。',
+  'Este arquivo não abre na versão 4.0.0.': 'このファイルはバージョン 4.0.0 では開けません。',
+  'O que fazer': '対処方法',
+  Itens: '項目',
+  'Dias de estudo': '学習日数',
+  'Verificar outro': '別のファイルを確認',
 };

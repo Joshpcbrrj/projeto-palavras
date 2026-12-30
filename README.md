@@ -137,10 +137,12 @@ Nada disso fica no navegador: ao recarregar a página, o que não foi baixado se
 
 Um `.shn` alterado fora do app também é recusado, com o motivo.
 
-**Sem o `.shn` nem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o JSON a partir dos conteúdos"** lê os conteúdos do próprio PDF ou EPUB e monta um JSON novo. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.
+**Verificar arquivo:** na tela inicial, em "Continuar", diz o que há num `.shn`, JSON, PDF ou EPUB do app, se está inteiro e o que dá para refazer, sem abrir nada. Serve para conferir uma cópia guardada.
+
+**Sem o `.shn` nem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o Caderno a partir dos conteúdos"** lê os conteúdos do próprio PDF ou EPUB e monta um Caderno novo, para salvar em `.shn`. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O Caderno refeito é uma nova versão, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.
 
 > [!IMPORTANT]
-> **É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:**
+> **É possível refazer o Caderno a partir do PDF ou do EPUB, mas pode haver perda de:**
 >
 > - a hora de criação de cada conteúdo (fica 00:00);
 > - as preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas);
@@ -151,7 +153,7 @@ Um `.shn` alterado fora do app também é recusado, com o motivo.
 > - os identificadores internos dos conteúdos (o app cria outros);
 > - em textos com trechos marcados "Revisar", a divisão em parágrafos em volta desses trechos;
 > - os dias de estudo anteriores ao calendário do Caderno (as 12 semanas que ele mostra);
-> - **só no PDF:** a imagem de capa e as aspas curvas, travessões e reticências (o PDF os troca por sinais simples).
+> - **só no PDF:** as aspas curvas, travessões e reticências (o PDF os troca por sinais simples). A capa volta dos dois: igual no EPUB e possivelmente recomprimida no PDF.
 >
 > **EPUB ou PDF?** Prefira o EPUB: ele recupera o texto de todos os conteúdos, em qualquer idioma. Nos testes, os dois devolveram 98% dos campos que aparecem na página (48 de 49); a única diferença foi a divisão em parágrafos em volta de um trecho marcado.
 >
@@ -194,11 +196,11 @@ A tradução para português usa a API de tradução nativa do navegador, quando
 
 O app funciona no Chrome, no Edge, no Firefox e no Safari, no computador e no celular. O piso de cada parte, medido pelos recursos que cada uma usa (Prompt 23, feito):
 
-| Parte                                                | Chrome e Edge | Firefox | Safari (macOS e iOS) |
-| ---------------------------------------------------- | ------------- | ------- | -------------------- |
-| App, estudo, EPUB e Caderno em JSON                  | 98            | 98      | 15.4                 |
-| Exportar PDF (jsPDF) e MP3                           | 98            | 98      | 15.4                 |
-| Abrir PDF (reabrir, Caderno em PDF e refazer o JSON) | 103           | 115     | 16.4                 |
+| Parte                                                   | Chrome e Edge | Firefox | Safari (macOS e iOS) |
+| ------------------------------------------------------- | ------------- | ------- | -------------------- |
+| App, estudo, EPUB e Caderno em JSON                     | 98            | 98      | 15.4                 |
+| Exportar PDF (jsPDF) e MP3                              | 98            | 98      | 15.4                 |
+| Abrir PDF (reabrir, Caderno em PDF e refazer o Caderno) | 103           | 115     | 16.4                 |
 
 - O núcleo usa `<dialog>`, `Object.hasOwn`, `crypto.randomUUID` e `structuredClone`, que pedem Safari 15.4 e Firefox 98. A divisão de palavras em japonês e chinês usa `Intl.Segmenter` quando existe (Firefox 125 ou mais); sem ele, o app divide pelos espaços.
 - Para abrir PDFs, o app usa o pdf.js 4.10.38 (build legacy), a versão mais nova que ainda atende o Safari 16.4 e o Chrome 109 do Windows 7 e 8.1. Ele roda num worker em módulo, que o Firefox só tem a partir da versão 114 (a ESR 115 atende).

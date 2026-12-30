@@ -36,7 +36,8 @@ Abrir um ou mais Cadernos para estudar, revisar, editar e baixar. O site não gu
 - JSON acima de 20 MB ou inválido, outro arquivo, outra versão do app ou Caderno corrompido: recusado com a mensagem de `NOTEBOOK_MESSAGES`.
 - **`.shn` recusado** (alterado fora do app, incompleto, de uma versão mais nova ou acima de um [limite](../FORMATO-SHN.md)): o app diz o motivo (`SHN_MESSAGES`), não abre nada pela metade e não muda os Cadernos abertos. Acima de 120 MB, a recusa vem antes de ler o arquivo.
 - **Cópia quebrada** (o arquivo foi convertido ou editado fora do app): o app avisa e pede o `.shn`, o JSON ou outro Caderno íntegro com o mesmo `id`. Quando os dois se encontram, o Caderno registra a quebra (`copiaQuebradaEm`), e o aviso se repete nos três downloads seguintes.
-- Sem o `.shn` nem o JSON: [Refazer o JSON](notebook-recovery.md).
+- Sem o `.shn` nem o JSON: [Refazer o Caderno](notebook-recovery.md).
+- Para saber o que há num arquivo antes de abrir: [Verificar arquivo](file-check.md).
 
 ## Privacidade
 
@@ -48,4 +49,4 @@ As mensagens e o card estão nos 8 idiomas. O teste `e2e/home.spec.js` passa pel
 
 ## Origem e evolução
 
-Fase P10 e Prompts 11 e 21 (feitos). O `.shn` entrou no [Prompt 4c](../../prompts/abertos/04c-formato-shn.md), que ainda traz "Verificar arquivo" (parte 3). O que revisar em cada dia: [Calendário de revisões](review-calendar.md).
+Fase P10 e Prompts 11 e 21 (feitos). O `.shn` entrou no [Prompt 4c (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md). O que revisar em cada dia: [Calendário de revisões](review-calendar.md).

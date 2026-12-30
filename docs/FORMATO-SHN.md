@@ -1,8 +1,8 @@
 # Formato `.shn`
 
-O `.shn` guarda num arquivo só o Caderno, ou um conteúdo avulso, com as imagens e o progresso (Decisões 97, 100, 102, 109 e 110).
+O `.shn` guarda num arquivo só o Caderno, ou um conteúdo avulso, com as imagens e o progresso (Decisões 97, 100, 102, 109, 110 e 112).
 
-**Estado (3.56.0):** o Caderno é [salvo](funcionalidades/notebook-save.md) e [aberto](funcionalidades/notebook-open.md) em `.shn`, e o conteúdo avulso também ([salvar](funcionalidades/content-save-standalone.md), [abrir](funcionalidades/content-open-saved.md)). No [Prompt 4c](../prompts/abertos/04c-formato-shn.md) falta "Verificar arquivo" (parte 3). O formato fecha no Prompt 31.
+**Estado (3.57.0):** o Caderno é [salvo](funcionalidades/notebook-save.md) e [aberto](funcionalidades/notebook-open.md) em `.shn`, e o conteúdo avulso também ([salvar](funcionalidades/content-save-standalone.md), [abrir](funcionalidades/content-open-saved.md)). [Verificar arquivo](funcionalidades/file-check.md) confere um `.shn` sem abrir, e [Refazer o Caderno](funcionalidades/notebook-recovery.md) cria um novo a partir do PDF ou do EPUB, sem campo próprio no formato ([Prompt 4c, feito](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md)). O formato fecha no Prompt 31.
 
 **Um `.shn` da versão 3 não abre na 4.0.0**, porque leva dentro um Caderno v1 (Decisão 97a). A tela Revisar avisa, junto com os outros formatos da versão 3.
 

@@ -27,7 +27,7 @@ Para cada candidata, conferir na fonte oficial, com a data da consulta: abcjs (n
 - Formato do que a pessoa escreve (ABC, alphaTex, outro): é texto que cabe no JSON do Caderno, legível sem o app?
 - CDN com versão fixa e hash, origens que a CSP precisaria liberar e se funciona sem rede no app instalado (Decisão 54).
 - Saída no PDF (SVG ou canvas para imagem, como o `raster.js`; texto selecionável?) e no EPUB (SVG embutido no XHTML, validado pelo EPUBCheck).
-- Recuperação: o texto-fonte do bloco pode ir junto, para o "Refazer o JSON" trazer o bloco de volta?
+- Recuperação: o texto-fonte do bloco pode ir junto, para o "Refazer o Caderno" trazer o bloco de volta?
 - Acessibilidade: o que o leitor de tela recebe (o texto-fonte, uma descrição).
 - Escrita: tablatura e partitura no mesmo formato? Acordes e letra juntos?
 Entregar uma tabela com a recomendação e PARAR: registrar a comparação no relatório do PR (ou num PR só de documentação) e esperar o dono escolher. A escolha vira uma decisão nova em DECISOES.md.
@@ -50,7 +50,7 @@ Nome dos blocos, botões da barra, avisos e `LOSSES`, com o teste de paridade.
 
 ## 7. Critérios de aceitação
 - Fase 1: a tabela de comparação, com fontes e datas, e a decisão do dono registrada.
-- Fase 2: uma nota com uma tablatura e uma partitura passa por JSON → PDF/EPUB → reabrir com o JSON idêntico, e o "Refazer o JSON" traz os blocos de volta.
+- Fase 2: uma nota com uma tablatura e uma partitura passa por JSON → PDF/EPUB → reabrir com o JSON idêntico, e o "Refazer o Caderno" traz os blocos de volta.
 
 ## 8. Parar e perguntar
 - No fim da fase 1, sempre.

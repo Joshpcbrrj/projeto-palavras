@@ -1,9 +1,9 @@
 /**
- * Refazer o JSON do Caderno a partir das lições (Prompt 11, P10b, Decisão 11).
+ * Refazer o Caderno a partir dos conteúdos (Prompt 11, P10b, Decisão 11; Prompt 4c, parte 3).
  *
- * O JSON refaz o Caderno (geração normal). Quando a cópia embutida quebrou e a pessoa não
- * tem mais o JSON, o Caderno refaz o JSON a partir do que está visível nas lições: é uma
- * recuperação parcial, que mostra o que se perdeu e pede confirmação.
+ * O Caderno fica no `.shn` ou no JSON. Quem só tem o PDF ou o EPUB refaz o Caderno a partir do
+ * que está visível nas páginas: é uma recuperação parcial, que mostra o que se perdeu e pede
+ * confirmação.
  *
  * Este módulo é comum aos dois formatos e não depende do DOM nem do pdf.js:
  * - os rótulos de cada idioma da interface, iguais aos que o gerador escreve
@@ -56,16 +56,16 @@ export const PDF_IMAGE_MATERIALS = Object.freeze(['ja-JP', 'ko-KR', 'zh-CN', 'ru
 
 export const RECOVERY_MESSAGES = Object.freeze({
   interfaceSemTexto:
-    'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.',
+    'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.',
   semTexto:
-    'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.',
+    'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.',
   semLicoes:
-    'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.',
+    'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB, o .shn ou o JSON.',
   epubCorrupt:
-    'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.',
+    'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia, o .shn ou o JSON.',
   epubLarge: 'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o .shn ou o JSON do Caderno.',
   naoReconhecido:
-    'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.',
+    'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use outra cópia, o .shn ou o JSON.',
 });
 
 /** Erro da recuperação, com a mensagem pronta e a chave em `motivo`. */
@@ -90,9 +90,38 @@ export const ALWAYS_LOST = Object.freeze([
   'O idioma da tradução dos conteúdos sem tradução.',
   'As linhas em branco e os espaços extras dos textos.',
   'Os identificadores internos dos conteúdos (o app cria outros).',
-  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o Caderno).',
   'Os campos guardados de outros tipos de conteúdo (a página mostra só os do tipo atual).',
 ]);
+
+/**
+ * O que volta com diferença, em vez de se perder: a confirmação mostra esta parte separada.
+ */
+const COMES_BACK_CHANGED = new Set([
+  'pdfCoverChanged',
+  'pdfSignals',
+  'markedParagraphs',
+  'noteLink',
+  'noteSplit',
+  'contentNoteLink',
+  'contentNoteSplit',
+]);
+
+/** Como a imagem de capa volta do arquivo. */
+export const COVER_RESULTS = Object.freeze({
+  SAME: 'same',
+  CHANGED: 'changed',
+  LOST: 'lost',
+  NONE: 'none',
+});
+
+/** O resultado da capa, pela imagem lida e pelo que o leitor do formato registrou. */
+function coverResult({ imagemCapa: image, losses }) {
+  const noted = (text) => losses.some((loss) => loss.texto === text);
+  if (image) return noted(LOSSES.pdfCoverChanged) ? COVER_RESULTS.CHANGED : COVER_RESULTS.SAME;
+  const lost = noted(LOSSES.pdfCover) || noted(LOSSES.epubCover);
+  return lost ? COVER_RESULTS.LOST : COVER_RESULTS.NONE;
+}
 
 /** Complemento do título das notas que continuam uma nota refeita longa demais. */
 export const NOTE_CONTINUATION = 'continuação';
@@ -101,7 +130,8 @@ export const NOTE_CONTINUATION = 'continuação';
 export const LOSSES = Object.freeze({
   epubCover: 'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.',
   epubChapter: 'Um ou mais capítulos do EPUB não puderam ser lidos.',
-  pdfCover: 'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).',
+  pdfCover: 'A imagem de capa do PDF não pôde ser lida.',
+  pdfCoverChanged: 'A imagem de capa, possivelmente recomprimida pelo PDF.',
   pdfSignals: 'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.',
   dias: 'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.',
   imageLesson: 'Conteúdo {n}: o texto foi desenhado como imagem e não pôde ser lido.',
@@ -404,8 +434,9 @@ function lessonStep(text) {
  *   a recuperação veio de uma cópia quebrada, então o Caderno também ganha o registro da
  *   quebra (no Caderno leve sozinho não há cópia quebrada); `idioma`: idioma da lista de
  *   perdas (padrão: o da interface em que o arquivo foi gerado)
- * @returns {{caderno: object, perdas: string[], resumo: {licoes: number, total: number,
- *   itens: number, dias: number}}} as perdas já traduzidas
+ * @returns {{caderno: object, losses: string[], changed: string[], summary: {licoes: number,
+ *   total: number, itens: number, dias: number, versao: number}}} `losses`: a lista inteira, já
+ *   traduzida; `changed`: as que voltam com diferença; `cover`: um de `COVER_RESULTS`
  * @throws {RecoveryError|NotebookError}
  */
 export function buildRecoveredNotebook(
@@ -414,7 +445,13 @@ export function buildRecoveredNotebook(
 ) {
   const uiLanguage = extracted.idiomaInterface;
   const lossesLanguage = language || uiLanguage;
-  const em = (text, values = {}) => format(text, values, lossesLanguage);
+  const changedTexts = new Set([...COMES_BACK_CHANGED].map((key) => LOSSES[key]));
+  const changed = [];
+  const em = (text, values = {}) => {
+    const loss = format(text, values, lossesLanguage);
+    if (changedTexts.has(text)) changed.push(loss);
+    return loss;
+  };
   const losses = [...extracted.losses.map((p) => em(p.texto, p.values))];
   // Idioma-base da capa; sem ele, o da primeira lição com a variante lida; senão, inglês.
   const firstVariant = extracted.licoes.find((l) => LANGUAGES[l.idiomaOrigem])?.idiomaOrigem;
@@ -543,7 +580,7 @@ export function buildRecoveredNotebook(
     app: APP.id,
     formato: NOTEBOOK_FORMAT,
     versao: NOTEBOOK_VERSION,
-    // O JSON refeito é uma nova versão do Caderno.
+    // O Caderno refeito é uma nova versão do Caderno.
     versaoConteudo: extracted.identificacao.versaoConteudo + 1,
     id: extracted.identificacao.id,
     titulo: title,
@@ -568,11 +605,14 @@ export function buildRecoveredNotebook(
   return {
     caderno: notebook,
     losses: [...ALWAYS_LOST.map((p) => t(p, lossesLanguage)), ...losses],
+    changed,
+    cover: coverResult(extracted),
     summary: {
       licoes: lessons.length,
       total: extracted.licoes.length,
       itens: items,
       dias: notebook.diasEstudo.length,
+      versao: notebook.versaoConteudo,
     },
   };
 }

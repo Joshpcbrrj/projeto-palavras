@@ -1,5 +1,5 @@
 /**
- * Refazer o JSON a partir do PDF do Caderno (Prompt 11, P10b, Decisão 11).
+ * Refazer o Caderno a partir do PDF do Caderno (Prompt 11, P10b, Decisão 11).
  *
  * Lê o texto das páginas com o pdf.js, com a posição e o tamanho de cada trecho, e usa o
  * desenho conhecido do gerador (`js/pdf/notebook.js` e `js/pdf/exporter.js`) e os rótulos de
@@ -46,6 +46,7 @@ import {
   splitNoteLink,
 } from '../study/notebook-recovery.js';
 import { MM_PER_PT, MARGIN, CONTENT_WIDTH, TYPE_LINE_SIZE } from './layout.js';
+import { jpegStreams, readPdfCover } from './cover-recovery.js';
 import { getPdfJs } from './libs.js';
 import { NOTE_LIST, NOTE_MARKS, NOTE_SIZES } from './notes.js';
 import {
@@ -59,6 +60,9 @@ import {
   tagShapedLine,
   withoutFooter,
 } from './recovery-pages.js';
+
+/** Tamanho (pt) do título na capa padrão; abaixo da imagem de capa, ele tem 24. */
+const DEFAULT_COVER_TITLE = 26;
 
 /** Seções que o gerador põe antes da primeira lição, nesta ordem. */
 const FRONT_SECTIONS = ['capa', 'painel', 'calendario', 'sumario'];
@@ -686,10 +690,11 @@ function readCalendar(lines, r) {
 /**
  * Lê o PDF do Caderno e devolve o que é visível, para `buildRecoveredNotebook`.
  * @param {object} pdf documento aberto pelo pdf.js
+ * @param {{OPS?: object, jpegs?: object[], encode?: Function}} [cover] ver `readPdfCover`
  * @returns {Promise<object>} estrutura extraída
  * @throws {RecoveryError}
  */
-export async function extractNotebookFromPdf(pdf) {
+export async function extractNotebookFromPdf(pdf, cover = {}) {
   const raw = await pdfItems(pdf);
   if (!raw.some((p) => p.itens.length)) throw new RecoveryError('semTexto');
   const rawLines = raw.map((p) => pageLines(p.itens, 2));
@@ -717,7 +722,13 @@ export async function extractNotebookFromPdf(pdf) {
   const pages = raw.map((p) => normalizePage(p, calibration));
 
   const extracted = recoveryDraft('pdf', uiLanguage, visible.identificacao);
-  extracted.losses.push({ texto: LOSSES.pdfCover }, { texto: LOSSES.pdfSignals });
+  const { image, standard } = await readPdfCover(pdf, { ...cover, calibration });
+  const defaultCover = pages[0].lines.some((l) => near(l.size, DEFAULT_COVER_TITLE, 0.8));
+  if (image) {
+    extracted.imagemCapa = image;
+    extracted.losses.push({ texto: LOSSES.pdfCoverChanged });
+  } else if (!standard && !defaultCover) extracted.losses.push({ texto: LOSSES.pdfCover });
+  extracted.losses.push({ texto: LOSSES.pdfSignals });
 
   let current = null;
   let section = 'capa';
@@ -781,26 +792,35 @@ export async function extractNotebookFromPdf(pdf) {
 }
 
 /**
- * Refaz o JSON a partir do PDF do Caderno.
+ * Refaz o Caderno a partir do PDF do Caderno.
  * @param {Uint8Array} bytes
- * @param {{pdfjsLib?: object, hoje?: Date, brokenCopy?: boolean, idioma?: string}} [options]
- *   ver `buildRecoveredNotebook`
+ * @param {{pdfjsLib?: object, hoje?: Date, brokenCopy?: boolean, idioma?: string,
+ *   encode?: Function}} [options] ver `buildRecoveredNotebook`; `encode`: ver `readPdfCover`
  * @returns {Promise<{caderno: object, perdas: string[], resumo: object}>}
  * @throws {RecoveryError}
  */
 export async function recoverNotebookFromPdf(
   bytes,
-  { pdfjsLib, hoje: today = new Date(), brokenCopy = false, idioma: language } = {}
+  { pdfjsLib, hoje: today = new Date(), brokenCopy = false, idioma: language, encode } = {}
 ) {
   const lib = pdfjsLib || (await getPdfJs());
+  // Antes de abrir: o pdf.js leva os bytes para o worker.
+  const jpegs = jpegStreams(bytes);
   let pdf;
   try {
-    pdf = await lib.getDocument({ data: bytes, verbosity: 0, isEvalSupported: false }).promise;
+    pdf = await lib.getDocument({
+      data: bytes,
+      verbosity: 0,
+      isEvalSupported: false,
+      // A capa vem como pixels, e não como um bitmap do worker.
+      isOffscreenCanvasSupported: false,
+    }).promise;
   } catch {
     throw new RecoveryError('naoReconhecido');
   }
   try {
-    return buildRecoveredNotebook(await extractNotebookFromPdf(pdf), {
+    const visible = await extractNotebookFromPdf(pdf, { OPS: lib.OPS, jpegs, encode });
+    return buildRecoveredNotebook(visible, {
       hoje: today,
       brokenCopy,
       idioma: language,

@@ -1,5 +1,5 @@
 /**
- * Refazer o JSON a partir do EPUB (Prompt 11): casos-limite do leitor, com o EPUB do app
+ * Refazer o Caderno a partir do EPUB (Prompt 11): casos-limite do leitor, com o EPUB do app
  * alterado à mão, como fazem outros programas (texto solto, tabela incompleta, capa sem
  * título, capítulos faltando, idioma desconhecido).
  */

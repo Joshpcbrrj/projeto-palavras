@@ -19,7 +19,7 @@ Seguir a [ordem e os critérios por achado](prompts/estabilizacao/README.md) das
 - [ ] 12–14 — documentar cada funcionalidade, automatizar consistência e reconciliar regressões.
 - [ ] Após o Editor Markdown e seu ciclo — entregar seleção por linhas antes do 11 principal.
 
-Os itens 12.2 e 12.4 entram no [Prompt 4c](prompts/abertos/04c-formato-shn.md) (Decisão 102d). Verificar localmente tipo, versão, integridade, contagens, recuperação, dependências e limites antes de incorporar, reutilizando leitores e validadores. Resumir o que acompanha as saídas leve, completa e separada, arquivos complementares e perdas. Retomar desfazer e refazer em memória em 10, 13b e 13c.
+Os itens 12.2 e 12.4 entram no [Prompt 4c](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md) (Decisão 102d). Verificar localmente tipo, versão, integridade, contagens, recuperação, dependências e limites antes de incorporar, reutilizando leitores e validadores. Resumir o que acompanha as saídas leve, completa e separada, arquivos complementares e perdas. Retomar desfazer e refazer em memória em 10, 13b e 13c.
 
 ## Prioridades de 16/12/2026 (Decisão 79)
 

@@ -1,0 +1,88 @@
+/* Componente: resultado do "Verificar arquivo" (Prompt 4c, parte 3).
+   Ícone e texto em cada estado; a cor só reforça.
+   CSS por área (Decisões 67 e 82): ver docs/ARQUITETURA.md, "Estilos". */
+
+.file-check__name {
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.file-check__state {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--raio);
+  line-height: 1.4;
+}
+
+.file-check__icon {
+  flex: none;
+  width: 1.2em;
+  font-weight: 800;
+  text-align: center;
+}
+
+.file-check__state small {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.file-check__state--checking {
+  background: var(--info-suave);
+  color: var(--info-texto);
+}
+
+.file-check__state--ok {
+  background: var(--sucesso-suave);
+  color: var(--sucesso-texto);
+}
+
+.file-check__state--warning {
+  background: var(--aviso-suave);
+  color: var(--aviso-texto);
+}
+
+.file-check__state--error {
+  background: var(--perigo-suave);
+  color: var(--perigo-texto);
+}
+
+.file-check__rows {
+  margin: 0.9rem 0 0;
+  font-size: 0.92rem;
+}
+
+.file-check__rows > div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.1rem 0.7rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.file-check__rows dt {
+  font-weight: 700;
+  color: var(--texto-2);
+}
+
+.file-check__rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-check + .dialog__actions {
+  margin-top: 1.1rem;
+}
+
+@media (max-width: 480px) {
+  .file-check__rows > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* No card, o aviso do Caderno refeito vem logo antes do botão de revisar. */
+.notebook-notice[data-rebuilt-notice] {
+  margin-bottom: 0.75rem;
+}

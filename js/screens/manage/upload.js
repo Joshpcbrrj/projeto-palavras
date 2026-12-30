@@ -1,6 +1,6 @@
 /**
  * Envio do arquivo do Gerenciar Caderno: a área de arquivos, a leitura com as regras dos Prompts
- * 10 e 11, "Refazer o JSON" e o começo da sessão com o Caderno enviado.
+ * 10 e 11, "Refazer o Caderno" e o começo da sessão com o Caderno enviado.
  */
 
 import { $, html, render } from '../../core/dom.js';
@@ -112,7 +112,7 @@ export async function settle(screen, state, errors) {
   screen.renderUpload();
 }
 
-/** "Refazer o JSON a partir dos conteúdos" (Prompt 11), com o Caderno leve ou quebrado. */
+/** "Refazer o Caderno a partir dos conteúdos" (Prompt 11), com o Caderno leve ou quebrado. */
 export async function rebuild(screen, button) {
   const { leve: light } = uploadState(screen.upload.state);
   button.disabled = true;

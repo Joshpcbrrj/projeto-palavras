@@ -230,7 +230,7 @@ describe('envio do Caderno', () => {
     expect($('[data-waiting-json]')).toBeNull();
   });
 
-  test('"Refazer o JSON" abre a sessão com o Caderno refeito; cancelado, nada muda', async () => {
+  test('"Refazer o Caderno" abre a sessão com o Caderno refeito; cancelado, nada muda', async () => {
     const notebook = makeNotebook();
     mount();
     await upload(await pdfFile(notebook, 'leve'));

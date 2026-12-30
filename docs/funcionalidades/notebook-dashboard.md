@@ -37,7 +37,7 @@ Mostrar a constância do estudo e o que há para revisar.
 
 ## Formatos
 
-O calendário de 12 semanas é o limite do que a recuperação devolve: os dias anteriores se perdem ([Refazer o JSON](notebook-recovery.md)).
+O calendário de 12 semanas é o limite do que a recuperação devolve: os dias anteriores se perdem ([Refazer o Caderno](notebook-recovery.md)).
 
 ## Evolução
 

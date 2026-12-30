@@ -1,6 +1,6 @@
 # Decisão pendente 13 — Formato próprio `.shn` para salvar os Cadernos
 
-- [x] Respondida (S1 e S7 em 18/12/2026; S2 a S6 em 20/12/2026, na Estabilização 13a; viraram a [Decisão 97](../../DECISOES.md). O destino do Marcador em `.json` foi decidido no ciclo 05 do Prompt 3: ele continua, [Decisão 102c](../../DECISOES.md). O prompt é o [4c](../abertos/04c-formato-shn.md))
+- [x] Respondida (S1 e S7 em 18/12/2026; S2 a S6 em 20/12/2026, na Estabilização 13a; viraram a [Decisão 97](../../DECISOES.md). O destino do Marcador em `.json` foi decidido no ciclo 05 do Prompt 3: ele continua, [Decisão 102c](../../DECISOES.md). O prompt é o [4c](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md))
 
 Origem: pedido do dono do projeto em 18/12/2026, durante o Prompt 3 (parte 2a). A parte 2a seguiu sem mudar nada dos formatos, e esta questão foi registrada para o ciclo 05.
 

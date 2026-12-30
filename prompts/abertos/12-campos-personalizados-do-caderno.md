@@ -39,7 +39,7 @@ Botões, rótulos, mensagens e `LOSSES`, com o teste de paridade.
 - Teste de ponta a ponta com o axe: criar um Caderno Misto, definir dois campos próprios, preencher numa lição, baixar. A cobertura não cai.
 
 ## 7. Critérios de aceitação
-- Um Caderno Misto com campos próprios passa por JSON → PDF/EPUB → reabrir com o JSON idêntico, e o "Refazer o JSON" traz os campos de volta.
+- Um Caderno Misto com campos próprios passa por JSON → PDF/EPUB → reabrir com o JSON idêntico, e o "Refazer o Caderno" traz os campos de volta.
 - Um Caderno sem campos próprios abre e baixa idêntico ao de antes.
 
 ## 8. Parar e perguntar

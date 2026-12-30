@@ -1,5 +1,5 @@
 /**
- * Refazer o JSON a partir dos conteúdos: o texto da pessoa igual a um texto fixo do app não
+ * Refazer o Caderno a partir dos conteúdos: o texto da pessoa igual a um texto fixo do app não
  * some, e a nota refeita que passou do limite volta inteira.
  *
  * - A legenda "REVISAR: itens destacados…" e a descrição da tradução ("Os parágrafos e

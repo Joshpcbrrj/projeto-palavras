@@ -27,7 +27,7 @@ Estudar idiomas e tradições de todos os povos com o mesmo cuidado.
 
 - A tradução vai embaixo de cada linha, nunca em outra coluna. A escolha de "tradução ao final" vem no Prompt 7.
 - A forma latina em cima do texto em escrita não latina é regra do projeto (Decisão 41), mas ainda não existe no app: chega com o Prompt 24.
-- No PDF, a escrita não latina é desenhada como imagem com as fontes do aparelho. Por isso a recuperação pelo PDF perde esse texto ([Refazer o JSON](notebook-recovery.md)).
+- No PDF, a escrita não latina é desenhada como imagem com as fontes do aparelho. Por isso a recuperação pelo PDF perde esse texto ([Refazer o Caderno](notebook-recovery.md)).
 - Idiomas escritos da direita para a esquerda ficam fora do projeto (Decisão 41).
 
 ## Acessibilidade

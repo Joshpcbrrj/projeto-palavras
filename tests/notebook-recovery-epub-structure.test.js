@@ -1,5 +1,5 @@
 /**
- * Refazer o JSON a partir do EPUB: o texto escrito pela pessoa (no corpo de um conteúdo ou
+ * Refazer o Caderno a partir do EPUB: o texto escrito pela pessoa (no corpo de um conteúdo ou
  * numa nota) não decide o idioma, a estrutura nem os dados do Caderno. Os rótulos do app
  * ("NOTA 1", "CONTEÚDO 2", "Criado por: …", "Período: …", "ENTRY 3") só valem no lugar em que
  * o gerador os escreve: a primeira linha do capítulo, a abertura de cada nota, a capa e o

@@ -31,10 +31,10 @@ import {
 import { downloadFile } from '../core/dom.js';
 import { getJsPdf } from './libs.js';
 import { prepareLanguages } from '../services/i18n.js';
+import { COVER_IMAGE_HEIGHT } from './layout.js';
 import { createRasterizer } from './raster.js';
 import { drawContentNote, drawNotes } from './notes.js';
 
-const COVER_IMAGE_HEIGHT = 110;
 const NUMBER_WIDTH = 16;
 
 /** Avisos devolvidos pela geração; nenhum deles impede o PDF. */

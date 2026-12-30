@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Refazer o JSON a partir do PDF (Prompt 11): casos-limite do leitor. Os itens de texto vêm
+ * Refazer o Caderno a partir do PDF (Prompt 11): casos-limite do leitor. Os itens de texto vêm
  * de um PDF real do app, lido pelo pdf.js, e cada teste entrega ao leitor uma cópia alterada
  * (linhas quebradas, cabeçalho sem a faixa, calendário trocado, páginas faltando).
  */

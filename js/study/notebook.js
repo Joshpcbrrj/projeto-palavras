@@ -377,7 +377,7 @@ export function dismissBrokenCopyNotice(notebook) {
 
 /**
  * Campos opcionais da cópia quebrada e da recuperação (Prompt 11), validados e só presentes
- * quando existem. `recuperadoEm` marca um JSON refeito a partir das lições.
+ * quando existem. `recuperadoEm` marca um Caderno refeito a partir dos conteúdos.
  */
 function validateBrokenCopy(data) {
   const result = {};

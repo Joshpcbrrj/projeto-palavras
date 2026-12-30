@@ -1,6 +1,6 @@
 /**
  * "Incrementar ao Caderno" (P5c): a situação do envio do Caderno (também no Gerenciar), "Refazer
- * o JSON a partir das lições" (Prompt 11) e o diálogo que acrescenta o material como lição nova.
+ * o Caderno a partir dos conteúdos" (Prompt 11) e o diálogo que acrescenta o material como lição nova.
  */
 
 import { html, render } from '../../core/dom.js';
@@ -10,23 +10,24 @@ import {
   readUploadedNotebook,
   uploadState,
 } from '../../services/uploaded-notebook.js';
-import {
-  RECOVERY_TEXTS,
-  formatText,
-  rebuildNotebookJson,
-} from '../../services/notebook-recovery.js';
+import { RECOVERY_TEXTS, rebuildNotebook } from '../../services/notebook-recovery.js';
 import { translate } from '../../services/i18n.js';
-import { notebookEntry } from '../../files/importer.js';
+import { NOTEBOOK_FILES, notebookEntry } from '../../files/importer.js';
 import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../../study/notebook.js';
 import { appendLessonFromMaterial } from '../../study/notebook-material.js';
-import { emptyOpenNotebooksState, registerOpenNotebook } from '../../study/open-notebooks.js';
+import {
+  emptyOpenNotebooksState,
+  rebuiltFileName,
+  registerOpenNotebook,
+} from '../../study/open-notebooks.js';
 import { NOTEBOOK_ACCEPT } from '../../study/notebook-file-types.js';
 import { downloadBaseName, openedFileName } from '../../study/notebook-name.js';
 import { notebookType } from '../../study/notebook-types.js';
 import { needsMixed, turnMixed } from '../../study/notebook-type-change.js';
 import { lessonDetailsEditor } from '../lessonDetailsForm.js';
-import { openDialog, confirmDialog } from '../dialog.js';
+import { openDialog } from '../dialog.js';
 import { NO_CHANGE, askTurnMixed } from '../restrictedType.js';
+import { confirmRebuild } from '../rebuildNotebook.js';
 import { toast } from '../toast.js';
 import {
   CREATE_NOTEBOOK_TEXTS,
@@ -94,7 +95,7 @@ export function uploadStateHtml(upload, errors, { withoutFile } = {}) {
 }
 
 /**
- * Refaz o JSON a partir das lições do Caderno leve ou quebrado enviado (Prompt 11), com a
+ * Refaz o Caderno a partir dos conteúdos do Caderno leve ou quebrado enviado (Prompt 11), com a
  * confirmação que mostra o resumo e as perdas, como a tela Revisar.
  * @param {object} light o Caderno enviado sem a cópia do JSON
  * @param {Date} today a data da janela, a mesma das outras operações dela
@@ -105,7 +106,7 @@ export async function rebuildUploadedJson(light, today, button) {
   const language = currentLanguage();
   let result;
   try {
-    result = await rebuildNotebookJson(light.originalFile, {
+    result = await rebuildNotebook(light.originalFile, {
       brokenCopy: light.arquivo === 'quebrado',
       idioma: language,
       hoje: today,
@@ -116,21 +117,12 @@ export async function rebuildUploadedJson(light, today, button) {
     return null;
   }
   if (!button.isConnected) return null;
-  const { caderno: notebook, losses, summary } = result;
-  const ok = await confirmDialog({
-    titulo: RECOVERY_TEXTS.titulo,
-    message: formatText(RECOVERY_TEXTS.summary, summary, language),
-    details: html`<div data-i18n-ignore data-recovery-losses>
-      <p>${translate(RECOVERY_TEXTS.losses, language)}</p>
-      <ul>
-        ${losses.map((loss) => html`<li>${loss}</li>`)}
-      </ul>
-    </div>`,
-    confirmDialog: RECOVERY_TEXTS.confirmDialog,
-  });
+  const ok = await confirmRebuild(result, language);
   if (!ok || !button.isConnected) return null;
   toast.sucesso(RECOVERY_TEXTS.sucesso);
-  return notebookEntry(notebook, `${light.fileName.replace(/\.[^.]+$/, '')}.json`);
+  return notebookEntry(result.caderno, rebuiltFileName(light.fileName), {
+    arquivo: NOTEBOOK_FILES.SHN,
+  });
 }
 
 /**

@@ -57,4 +57,4 @@ PDF e EPUB saem da mesma montagem (`study/notebook-content.js`) e andam juntos. 
 
 ## Evolução
 
-No [Prompt 4c](../../prompts/abertos/04c-formato-shn.md), entram "Verificar arquivo" e a recriação do `.shn` a partir do PDF e do EPUB (parte 3). Ver a [Decisão 97](../../DECISOES.md) e a [questão 13](../../prompts/decisoes/13-formato-shn.md).
+O `.shn` veio no [Prompt 4c (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md). Para conferir um arquivo já salvo: [Verificar arquivo](file-check.md). Para voltar de um PDF ou EPUB ao `.shn`: [Refazer o Caderno](notebook-recovery.md). Ver a [Decisão 97](../../DECISOES.md) e a [questão 13](../../prompts/decisoes/13-formato-shn.md).
