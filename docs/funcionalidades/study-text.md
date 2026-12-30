@@ -46,7 +46,7 @@ O texto fica só na memória da página. Sair com uma sessão não salva pergunt
 
 ## Acessibilidade e idiomas
 
-Controles por teclado. Destaque da frase atual não depende só da cor. Textos nos 8 idiomas.
+Controles por teclado, que esperam enquanto há um diálogo aberto. Destaque da frase atual não depende só da cor. Textos nos 8 idiomas.
 
 ## Evolução
 

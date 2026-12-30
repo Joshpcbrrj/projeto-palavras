@@ -416,6 +416,12 @@ test('tipos: incrementa o Caderno de Música com uma letra em outro idioma (E03)
   await writeText(page, 'Clandestino', 'es-ES', 'Solo voy con mi pena, sola va mi condena.');
   await page.click('#btnAppendNotebook');
   const dialog = page.getByRole('dialog');
+  // Desistir do seletor de arquivos não fecha o diálogo. O Playwright não cancela o seletor de
+  // verdade nos três navegadores: aqui vai o mesmo evento, que borbulha.
+  await page
+    .locator('#uploadedNotebook')
+    .evaluate((input) => input.dispatchEvent(new Event('cancel', { bubbles: true })));
+  await expect(dialog).toBeVisible();
   await uploadFile(
     page,
     '#uploadedNotebook',

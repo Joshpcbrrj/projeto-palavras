@@ -9,6 +9,9 @@ import { html, render } from '../core/dom.js';
 
 let counter = 0;
 
+/** Há um diálogo aberto? Os atalhos de teclado da tela por trás dele devem esperar. */
+export const isDialogOpen = () => Boolean(document.querySelector('dialog[open]'));
+
 /** Primeiro elemento que recebe o foco quando o diálogo não diz outro. */
 function initialFocus(dialog) {
   return (
@@ -103,6 +106,8 @@ export function openDialog(options) {
 
   dialog.addEventListener('close', () => finish(dialog.returnValue));
   dialog.addEventListener('cancel', (e) => {
+    // Desistir do seletor de um campo de arquivo também dispara `cancel`, que borbulha até aqui.
+    if (e.target !== dialog) return;
     e.preventDefault();
     close('');
   });

@@ -117,8 +117,8 @@ Medidos em 30/12/2026. **O lado com a ferramenta não a usou nenhuma vez.** Nas 
 Vieram dos relatórios e foram confirmados pelo revisor na leitura do código. Nenhum foi corrigido neste PR; cada correção pede PR `fix/` próprio, depois de reproduzida na `main`.
 
 - O anel de foco some nos botões principais e no botão de tema, e é fraco nos outros controles.
-- Com o diálogo de voz aberto durante o estudo, Esc encerra a sessão e as setas trocam a palavra por trás dele.
-- Cancelar o seletor de arquivos fecha o diálogo de acrescentar a um Caderno.
+- Com o diálogo de voz aberto durante o estudo, Esc encerra a sessão e as setas trocam a palavra por trás dele. **Corrigido na 3.57.2**, também no leitor de Texto.
+- Cancelar o seletor de arquivos fecha o diálogo de acrescentar a um Caderno. **Corrigido na 3.57.2.**
 - O foco se perde ao mudar opções do MP3, ao voltar para o card redesenhado e ao responder a "Refazer o Caderno".
 - Ao passar de Ouvir para Editar, a tradução, o teste de voz e a frase da lacuna continuam falando; ao sair com a lacuna tocando, aparece um aviso falso de falha de áudio.
 - A tradução da interface regrava espaços em branco e percorre a tela várias vezes, o que atrasa Cadernos grandes.

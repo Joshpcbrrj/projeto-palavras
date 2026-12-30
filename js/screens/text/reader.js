@@ -18,6 +18,7 @@ import {
   voiceStatusBox,
   segmentedValue,
 } from '../../ui/components.js';
+import { isDialogOpen } from '../../ui/dialog.js';
 import { updateTranslationToggle } from '../../ui/exportActions.js';
 import { togglePassageMark } from '../../study/study-result.js';
 import { bindVocabulary, vocabularyHtml } from './vocabulary.js';
@@ -422,6 +423,7 @@ export function bindReader(screen) {
   });
 
   screen.events.on(document, 'keydown', (e) => {
+    if (isDialogOpen()) return;
     if (e.target.closest?.('input, textarea, select, button') || e.altKey || e.ctrlKey || e.metaKey)
       return;
     const actions = {
