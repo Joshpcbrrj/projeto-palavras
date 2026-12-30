@@ -9,13 +9,13 @@
 ```txt
 Escopo: cada Caderno pode acrescentar campos próprios às lições, sobre os modelos prontos da E03 (caminho híbrido, Decisão 69d). Um Caderno Misto com campos próprios é, na prática, um tipo criado pela pessoa. Os campos aparecem no editor geral (Prompt 3, na área dos campos), no "Editar caderno" (os dois níveis do Prompt 7), no card, no PDF e no EPUB como os do catálogo, e a recuperação os lê de volta. Fica para depois: tipos de lição criados do zero (sem modelo), regras de validação próprias por campo além das do catálogo (texto e ano), modelos compartilháveis entre Cadernos, o visual definitivo (Prompt 28).
 
-Contexto: Projeto SkillHNotes, Prompt 12 (a antiga etapa E09 da série E, Decisão 48), depois do Prompt 11 e antes do Prompt 32 (o formato final precisa conhecer os campos próprios). Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e do Prompt 11 e o "Diário de aprendizado" do PLANO-EVOLUCAO.md.
+Contexto: Projeto SkillHNotes, Prompt 12 (a antiga etapa E09 da série E, Decisão 48), depois dos Prompts 11 a 11d e antes do Prompt 32 (o formato final precisa conhecer os campos próprios). Decisões 69 (d) campos criados pela pessoa, 55 (b) modelos prontos e (d) campos guardados ao trocar o tipo, 64 (idioma por lição), 37 (o material com a cara de quem estuda), 68 (d) lógica em módulos puros. Ler os relatórios da E03 (1/2 e 2/2) e do Prompt 11 e o "Diário de aprendizado" do PLANO-EVOLUCAO.md.
 Origem: pedido do dono do projeto durante a E03 (1/2) (11/12/2026): avaliar se não seria melhor a pessoa criar o tipo e os campos do Caderno. A escolha foi o caminho híbrido, numa etapa própria.
 
 Tarefa: Permitir que a pessoa defina os campos do próprio Caderno, sem perder os modelos prontos e sem mudança incompatível no formato.
 
 ## 1. Pré-condições
-- O Prompt 11 está mesclado na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
+- Os Prompts 11 a 11d estão mesclados na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
 
 ## 2. Levantamento antes de editar
 - O catálogo (`LESSON_FIELDS`, `LESSON_TYPE_CATALOG`, `FIELD_FORMATS`) e js/study/notebook-types.js (`lessonFieldLines`, `fieldName`), o validador (`validateFields`), a montagem dos arquivos (js/study/notebook-content.js), o PDF (`drawLessonExtras`), o EPUB (`lessonExtras`) e a recuperação (`readLessonExtra`, `recoveryLabels`).

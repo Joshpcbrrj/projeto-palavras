@@ -86,7 +86,7 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [4a — Piloto do agente de documentação (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/9f4cdebddd18be00f8cc083a7a38022d3734f158/prompts/abertos/04a-agente-de-documentacao.md) (Decisões 100n e 102i; ferramenta, sem ciclo 05 depois; medido no 4b e no 4c e retirado pela Decisão 111, com o registro no [protocolo](planejamento/saidas/04a-agente-de-documentacao.md))
 - [x] [4b — Fila do dia básica: o que revisar agora, em todos os Cadernos abertos (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/1c424ee953e3e63f438e4977cab1feb4d63e2429/prompts/abertos/04b-fila-do-dia-basica.md) (Decisões 100k, 107 e 108; em duas partes, 3.52.0 e 3.53.0)
 - [x] [4c — O arquivo `.shn`: Caderno, imagens e progresso num arquivo só (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/c33aadd071f197334b0535967ac9492751bd6633/prompts/abertos/04c-formato-shn.md) (Decisões 97, 100l, 102c/d, 109, 110 e 112; em três partes, 3.54.0 a 3.57.0)
-- [ ] [4d — Piloto do Chrome DevTools MCP](abertos/04d-piloto-chrome-devtools.md) (Decisões 100g e 102i; ferramenta, sem ciclo 05 depois)
+- [ ] [4d — Piloto do Chrome DevTools MCP](abertos/04d-piloto-chrome-devtools.md) (Decisões 100g e 102i; ferramenta, sem ciclo 05 depois; antes dele, o PR `fix/` das letras no PDF e no EPUB, Decisão 113)
 - [ ] [5 — Visualizador de arquivos: abrir, ver e usar o trecho](abertos/05-visualizador-de-arquivos.md) (Decisões 74f e 94, em duas partes. Substitui os antigos Prompts 32 e 33)
 - [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c)
 - [ ] [7 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](abertos/07-etiquetas-revisao-e-limite-por-conteudo.md) (Decisões 75 e 81g; em duas partes)
@@ -95,12 +95,16 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [ ] [9a — Piloto do Context7](abertos/09a-piloto-context7.md) (Decisões 100g e 102i; ferramenta, sem ciclo 05 depois)
 - [ ] [10 — Editor Markdown completo, no estilo do Joplin: notas, Nota, Documentação e Diário](abertos/10-editor-markdown-completo.md) (Decisões 66, 81f, 94, 98 e 100e, em partes; sem slides nem linktree)
 - [ ] [Complemento obrigatório após o merge do 10 e seu ciclo 05 — comparar linhas e trechos](estabilizacao/abertos/comparacao-por-linhas.md) (Decisão 88)
-- [ ] [11 — Blocos de música no editor: tablaturas e partituras](abertos/11-blocos-de-musica-no-editor.md) (Decisão 69c)
+- [ ] [11 — Música: pesquisa, escolha das ferramentas e contrato](abertos/11-musica-pesquisa-e-contrato.md) (Decisões 69c e 114; questão [14](decisoes/14-musica.md))
+- [ ] [11a — Cifras visuais e diagramas de acordes](abertos/11a-cifras-e-diagramas-de-acordes.md) (Decisão 114; em duas partes)
+- [ ] [11b — Tablaturas e partituras no editor de Música](abertos/11b-tablaturas-e-partituras.md) (Decisões 69c e 114)
+- [ ] [11c — Som, linha do tempo e metrônomo](abertos/11c-som-linha-do-tempo-e-metronomo.md) (Decisão 114; em duas partes)
+- [ ] [11d — Tela de prática musical](abertos/11d-tela-de-pratica-musical.md) (Decisão 114)
 - [ ] [12 — Campos personalizados do Caderno](abertos/12-campos-personalizados-do-caderno.md) (Decisão 69d)
 - [ ] [13 — Conteúdo livre: editor de texto e regras customizáveis](abertos/13-conteudo-livre.md) (Decisões 65 e 81e)
 - [ ] [13a — Tipos de conteúdo criados pela pessoa (modelos)](abertos/13a-tipos-de-conteudo-criados-pela-pessoa.md) (questão [10](decisoes/10-tipos-criados-pela-pessoa.md); fecha o Bloco B, antes dos Prompts 31 e 32)
 
-A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) antes de 13a. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 4b, 4c, 5, 7, 8, 9 e 10, concluir todas as partes antes do ciclo correspondente. O 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026) encerra o Bloco B: os Prompts 13b (Diagrama XML) e 13c (Mapa mental) passaram para depois das extensões (Decisões 100d e 102f). A [E20](https://github.com/Joshpcbrrj/projeto-palavras/blob/d49d30128f4c7ec186a67bfaaf124a63e572b262/prompts/feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
+A Decisão 79 antecipa os Prompts 1 e 2 (as antigas E06 e E07) antes do calendário (Prompt 4), e a Decisão 81 (k) põe a etapa base da Decisão 80 (Prompt 3) logo depois do 2 e o Conteúdo livre (Prompt 13, a antiga E04) antes de 13a. Executar o ciclo 05 após o merge de cada etapa completa, inclusive a E13 e os Prompts 1 e 2. Nos Prompts 3, 4b, 4c, 5, 7, 8, 9, 10, 11a, 11c e 11e, concluir todas as partes antes do ciclo correspondente. O 13a (tipos criados pela pessoa, pedido do dono em 17/12/2026) encerra o Bloco B: os Prompts 13b (Diagrama XML) e 13c (Mapa mental) passaram para depois das extensões (Decisões 100d e 102f). A [E20](https://github.com/Joshpcbrrj/projeto-palavras/blob/d49d30128f4c7ec186a67bfaaf124a63e572b262/prompts/feitos/E20-marcador-o-progresso-salvo.md) foi incorporada ao Prompt 3 (Decisão 81l).
 
 ### Bloco C: idiomas e materiais
 
@@ -177,13 +181,15 @@ Vem antes das extensões (Decisão 100c). A validação na extensão que saiu de
 
 ### Bloco G, parte 2: diagramas, mapas mentais e o resto da aprendizagem
 
-Os Prompts 13b a 13d mantêm o número antigo e vêm primeiro (Decisão 102f), com o ciclo 05 depois de cada um.
+Os Prompts 13b a 13d mantêm o número antigo e vêm primeiro (Decisão 102f), com o ciclo 05 depois de cada um. O 11e e o 11f fecham a música (Decisão 114).
 
 O antigo [87](https://github.com/Joshpcbrrj/projeto-palavras/blob/3986c54938c8a83207e5d5b7b7b0f56a4ecae5cd/prompts/feitos/87-ouvir-e-lembrar-revisao-por-audio-em.md) foi encerrado (Decisões 49 e 81l).
 
 - [ ] [13b — Diagrama XML: editor de diagramas no estilo do draw.io, simples e acessível](abertos/13b-diagrama-xml.md) (Decisões 84, 98 e 102f; questão [11](decisoes/11-diagrama-xml-e-mapas-mentais.md); em partes)
 - [ ] [13c — Mapa mental: tela de desenho com as ferramentas do Freeplane](abertos/13c-mapas-mentais.md) (Decisões 98 e 102f; em três partes)
 - [ ] [13d — Slides e linktree da Documentação](abertos/13d-slides-e-linktree-da-documentacao.md) (Decisões 98a, 100e e 102f)
+- [ ] [11e — Tocar junto com a gravação da pessoa](abertos/11e-tocar-junto-com-a-gravacao.md) (Decisão 114; em duas partes; posição a confirmar na questão [14](decisoes/14-musica.md), M1)
+- [ ] [11f — Reconhecimento musical no aparelho: pesquisa](abertos/11f-reconhecimento-musical-pesquisa.md) (Decisão 114; mesma questão)
 - [ ] [56 — Glossário do Caderno (1/2): função pura e tela](abertos/56-glossario-do-caderno-1-2-funcao-pura.md)
 - [ ] [57 — Glossário do Caderno (2/2): PDF, EPUB e TSV](abertos/57-glossario-do-caderno-2-2-pdf-epub.md)
 - [ ] [58 — Materiais com origem: coleções, índice na ordem e por tema, referência e palavras do material](abertos/58-materiais-com-origem-colecoes-indice-por-tema-e-referencia.md)

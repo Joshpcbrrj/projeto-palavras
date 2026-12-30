@@ -4,6 +4,8 @@
 
 - [ ] Feito
 
+> **Ajuste da Decisão 114 (30/12/2026):** o [Prompt 11e](11e-tocar-junto-com-a-gravacao.md) já toca no app um MP3 que a pessoa escolhe, sem enviar nem guardar. No ciclo que reescrever este prompt, decidir se o karaokê reaproveita esse tocador (questão [14](../decisoes/14-musica.md), M8). Baixar ou buscar o áudio continua fora.
+
 ```txt
 Escopo: (1) modo karaokê: com uma letra em .lrc, cada verso acende no tempo da música original, que a pessoa toca no player dela; (2) diálogo com duas vozes: em legendas e roteiros com falas marcadas, cada personagem ganha uma voz diferente. Fica fora: tocar, baixar ou sincronizar o áudio original dentro do app e reconhecimento de fala.
 

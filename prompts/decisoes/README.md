@@ -31,6 +31,7 @@ A ordem sugere a sequência de leitura: as primeiras definem o formato e a fila,
 | 11  | [Tipos Diagrama XML e Mapa mental](11-diagrama-xml-e-mapas-mentais.md)                                     | respondida (Decisão 84; revista pela 98)                    | Os Prompts 13b e 13c e a parte 1c do Prompt 3                      |
 | 12  | [Modo de visualização de cada conteúdo](12-modo-de-visualizacao.md)                                        | em parte (Decisão 85i; o resto no ciclo 05 do Prompt 3)     | O plano do Prompt 7 e os miolos dos 10, 11, 13b e 13c              |
 | 13  | [Formato próprio `.shn` para salvar os Cadernos](13-formato-shn.md)                                        | respondida (Decisão 97; o Marcador no ciclo 05 do Prompt 3) | Os prompts com imagens (5, 8, 9, 10, 13b e 13c), o 31, o 32 e o 40 |
+| 14  | [Música: cifra, som, prática e gravação](14-musica.md)                                                     | em parte (Decisão 114; o resto no quadro do Prompt 11)      | Os Prompts 11 a 11f                                                |
 
 ## Adiadas (com marco de retomada)
 

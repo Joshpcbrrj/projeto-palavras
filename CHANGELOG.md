@@ -5,6 +5,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Fechado o ciclo do arquivo `.shn`: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com o prompt do visualizador de arquivos reescrito e o do piloto do Chrome DevTools ajustado.
+- Planejada a evolução da música: cifras visuais, diagramas de acordes, som, metrônomo, prática e apoio de um MP3 do aparelho, nos Prompts 11 a 11f (Decisão 114). Nada disso está no app ainda.
+
 ## [3.57.0] - 2026-12-30
 
 ### Adicionado

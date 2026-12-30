@@ -14,7 +14,7 @@ As telas são conferidas com o Playwright (`npm run test:e2e`, com axe), captura
 
 ## Pré-condições e dependências
 
-Depende do Prompt 4c. O plano precisa da aprovação do dono antes de instalar qualquer coisa.
+Depende do Prompt 4c, com o ciclo 05 dele e a correção das letras no PDF e no EPUB (Decisão 113) mesclados. O plano precisa da aprovação do dono antes de instalar qualquer coisa.
 
 ## Decisões
 
@@ -29,6 +29,8 @@ Valem 54, 89, 100(g) e 102. O plano aprovado fixa, antes de começar:
 ## Requisitos
 
 - **Decidido (100g):** perfil isolado do navegador, dados fictícios, coleta de uso e consultas externas desligadas. O piloto só começa depois de conferidos o isolamento, os dados e os destinos de rede permitidos.
+- **Conferido em 30/12/2026** no registro do npm (`chrome-devtools-mcp` 1.17.0): a coleta de uso vem ligada, as ferramentas de desempenho podem consultar o CrUX, do Google, e o servidor procura atualizações. Usar versão fixa, nunca `@latest`, com `--isolated`, `--no-usage-statistics`, `--no-performance-crux` e `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS`. Conferir de novo na versão instalada e observar a rede antes da primeira tarefa.
+- **Do piloto 4a:** fixar os critérios num commit anterior à primeira medição, guardar os resultados fora do `/tmp` e contar a revisão no gasto.
 - **Decidido (100g):** desistência, falha e tarefa incompleta contam como derrota da ferramenta e nunca ficam fora da conta.
 - **Decidido (100g):** reprovam na hora a perda de dados, um dado da pessoa fora do permitido e uma regressão grave. Um envio fora das condições interrompe o piloto e fica registrado.
 - **Decidido (100g):** resultado inconclusivo conta como não adotada.

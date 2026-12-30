@@ -36,7 +36,7 @@ Valem 13, 41, 54, 57, 65, 66, 80(e), 81(d, f), 88, 98(a, e, f), 100(e, p) e 101.
 - a barra, os atalhos, os comandos "/" e as ajudas de digitação;
 - a Documentação por blocos, no fluxo do [AFFiNE](https://github.com/toeverything/affine), com o bloco de código e o Mermaid com edição e prévia (100e).
 
-**Fica para outro prompt:** a comparação por linhas ([complemento](../estabilizacao/abertos/comparacao-por-linhas.md)), a música (11), a barra do Conteúdo livre (13), o "/mapa" (13c), os slides e o linktree (13d).
+**Fica para outro prompt:** a comparação por linhas ([complemento](../estabilizacao/abertos/comparacao-por-linhas.md)), a música (11 a 11e), a barra do Conteúdo livre (13), o "/mapa" (13c), os slides e o linktree (13d).
 
 **Fora:** imagens e anexos, LaTeX, links externos clicáveis, páginas dentro de páginas e um editor visual no Diário, nas notas e na Nota.
 
@@ -56,6 +56,7 @@ Cada parte mantém a paridade entre os formatos, o teclado e a ida e volta. O ci
 - **Decidido:** o mesmo modelo neutro para todos os destinos, com `toMarkdown` fazendo a ida e volta de cada elemento.
 - **Decidido:** HTML escrito pela pessoa continua como texto.
 - **Decidido (81f):** o corpo em texto simples continua com o mesmo texto e ganha a formatação.
+- **Decidido (114):** o contrato de blocos aceita tipos novos sem mudar os existentes. Cada bloco tem nome, fonte em texto, desenho no app, no PDF e no EPUB e volta na recuperação. Um bloco que o app não conhece continua no arquivo como texto. A música (11a e 11b) usa esse contrato; nada de música entra aqui.
 - **Analisar:** se o renderizador próprio ainda basta. Biblioteca nova é parada.
 
 ### Editores
@@ -103,6 +104,7 @@ Nada guardado no navegador nem enviado. Tudo pelo teclado, prévia com títulos 
 
 ## Testes e aceite
 
+- **Contrato de blocos:** um bloco de teste, registrado só nos testes, passa por app, PDF, EPUB e recuperação; o mesmo bloco sem registro volta como texto, sem perda.
 - **Markdown:** cada elemento, combinações, aninhamento, texto que parece Markdown e não é, `<script>` como texto, ida e volta.
 - **Comandos:** cada regra de abrir e não abrir, filtro, teclas, composição e desfazer, na lógica pura e na tela.
 - **PDF e EPUB:** cada elemento, escrita não latina com a forma latina em cima, `npm run epubcheck`, tempo de geração comparado com o anterior.
