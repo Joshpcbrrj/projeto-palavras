@@ -27,13 +27,7 @@ export function reminders(files) {
   const notes = [];
   if (matches(/^(js\/|css\/|index\.html|sw\.js|manifest\.json|e2e\/)/))
     notes.push(
-      'npm run test:e2e com axe. Para telas alteradas, repetir cada spec afetada separadamente no WebKit (--repeat-each=5).'
-    );
-  for (const file of files.filter((f) => /^e2e\/.*\.spec\.js$/.test(f) && existsSync(f)))
-    notes.push(
-      'npx playwright test ' +
-        JSON.stringify(file) +
-        ' --project=webkit --project=webkit-celular --repeat-each=5'
+      'npm run test:e2e com axe. Tela alterada: a CI repete no WebKit os e2e/ alterados; os outros, npm run test:e2e:changed -- <nome>.'
     );
   if (matches(/pdf|epub|notebook|caderno|^js\/(files|contracts)\//i))
     notes.push('npm run epubcheck e conferir PDF e EPUB juntos.');

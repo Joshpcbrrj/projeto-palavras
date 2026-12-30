@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Ferramentas
+
+- A CI repete 5 vezes no WebKit cada teste de ponta a ponta alterado no PR, e o check "Repetição no WebKit" reprova com uma falha que seja. O comando `npm run test:e2e:changed` faz o mesmo no computador, com um resumo e os rastros de cada arquivo ([como usar](CONTRIBUTING.md#repetição-no-webkit)).
+
 ## [3.55.0] - 2026-12-29
 
 ### Adicionado

@@ -82,11 +82,7 @@ npm ci
 npx playwright install --with-deps chromium firefox webkit
 ```
 
-Rode `npm run check` sob Node 22 e Node 24, trocando a versão Linux entre as execuções. Para uma etapa que exige ponta a ponta, rode `npm run test:e2e`. Para cada arquivo `e2e/` alterado, faça também a repetição exigida no WebKit, um arquivo por vez:
-
-```bash
-npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5
-```
+Rode `npm run check` sob Node 22 e Node 24, trocando a versão Linux entre as execuções. Para uma etapa que exige ponta a ponta, rode `npm run test:e2e`. A CI repete no WebKit cada arquivo `e2e/` alterado; para fazer o mesmo no computador, use `npm run test:e2e:changed` ([Repetição no WebKit](#repetição-no-webkit)).
 
 Rode `npm run epubcheck` quando a mudança envolver o Caderno, PDF ou EPUB. O WebKit do Playwright no WSL2 é a versão Linux do mecanismo, não o Safari de macOS ou iOS; a validação em aparelhos e leitores reais continua seguindo o Prompt 30.
 
@@ -125,6 +121,7 @@ Em cada pull request, a CI confere:
 - **Revisão de dependências:** falha se o PR trouxer uma dependência com vulnerabilidade alta ou crítica.
 - **Lint dos workflows** (actionlint), para os arquivos de `.github/workflows/`. A versão e o SHA-256 ficam no `ci.yml` e mudam juntos.
 - **Ponta a ponta** no Chromium, no Firefox e no WebKit, em largura de computador e de celular (`npm run test:e2e`), um job por navegador. O WebKit, mais lento, usa dois jobs paralelos ("WebKit em partes"), e o check obrigatório "Ponta a ponta (webkit)" só passa se os dois passarem. Os jobs rodam na imagem oficial do Playwright, na versão do `package-lock.json`.
+- **Repetição no WebKit:** cada `e2e/*.spec.js` novo ou alterado no PR roda 5 vezes, numa máquina própria e sem nova tentativa ([detalhes](#repetição-no-webkit)). Sem arquivo alterado, passa direto.
 - **EPUBCheck** nos EPUBs de exemplo (`npm run epubcheck`): erro ou aviso reprova.
 
 ## Conferência dos documentos
@@ -257,7 +254,21 @@ O WebKit da CI é bem mais lento que o computador de quem desenvolve, e um teste
 
 O job "Bibliotecas da CDN" reprova só quando a CDN entrega um arquivo errado, ausente ou sem CORS: aí o site também está quebrado, e a URL ou a versão em `js/config.js` precisa de correção. O aviso "não conferida" quer dizer que a CDN recusou a máquina ou está fora do ar.
 
-Para conferir em casa antes do PR, rode o arquivo alterado no WebKit várias vezes: `npx playwright test e2e/<arquivo>.spec.js --project=webkit --repeat-each=5`. Rode **um arquivo por vez**: na E12, quatro arquivos juntos estouraram os 60 s só pela carga, e uma falha que se repete com um arquivo só é corrida real no app.
+#### Repetição no WebKit
+
+A repetição acha a instabilidade que uma execução só não mostra. No PR, a CI repete 5 vezes cada `e2e/*.spec.js` novo ou alterado, no computador e no celular, e o check "Repetição no WebKit" reprova com uma falha que seja. Os traces ficam no artefato `repeticao-webkit-<número>`.
+
+No computador, o mesmo comando serve para investigar ou para conferir antes do push:
+
+```bash
+npm run test:e2e:changed            # os arquivos alterados desde a origin/main, um por vez
+npm run test:e2e:changed -- home    # um arquivo pedido
+```
+
+- **A tela mudou, e o teste dela não:** a CI não repete esse arquivo. Rode o comando com o nome dele.
+- **Só o `e2e/support.js` mudou:** a repetição não dispara, porque ele vale para todos os testes. O comando avisa, e a rodada normal da CI cobre todos.
+- **Carga:** o comando usa 2 testes simultâneos, como a CI. Em 29/12/2026, com 4, o `edit-notebook` estourou os 60 s em 4 de 10 repetições, e a `main` falhou igual; com 2, passaram 10 de 10. Antes de culpar o PR, compare com a `main` nas mesmas condições. Uma falha que se repete com 2 é corrida real no app.
+- **Resultado:** o resumo no fim mostra a contagem e o tempo de cada arquivo. Relatórios e rastros ficam em `dist/e2e-repeat/`, separados por arquivo.
 
 ### EPUBCheck
 

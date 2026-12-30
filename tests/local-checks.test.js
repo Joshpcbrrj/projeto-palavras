@@ -49,7 +49,7 @@ test('seleção parcial, documentação e fallback para exclusão ou configuraç
 test('avisa sobre telas, formatos e versão conforme arquivos', () => {
   expect(reminders([])).toEqual([]);
   expect(reminders(['js/pdf/render.js', 'e2e/app.spec.js']).join(' ')).toMatch(
-    /axe.*repeat-each=5.*epubcheck.*APP_FILES/
+    /axe.*test:e2e:changed.*epubcheck.*APP_FILES/
   );
 });
 
