@@ -27,6 +27,7 @@ Valem 41, 54, 69(c), 80(e), 81(b), 114 e 115.
 - **Decidido:** a edição visual é o caminho principal. O texto da notação é a alternativa para quem já conhece.
 - **Analisar:** até onde a edição visual vai com a ferramenta escolhida. Mínimo: pôr, mover e apagar notas e pausas, escolher a duração e, na tablatura, a corda e a casa. Se não couber num PR, propor a divisão entre tablatura e partitura.
 - **Decidido:** a tablatura usa as cordas e a afinação do instrumento da música, de 4 cordas em diante. No teclado, não há tablatura: a partitura tem duas pautas, uma por mão.
+- **Decidido (pedido do dono, 30/12/2026):** serve para estudar piano clássico: claves de sol e de fá, dedilhado, ligaduras, pedal, dinâmica (do _pp_ ao _ff_), articulações e mais de uma voz por pauta. Conferir na comparação do 11 se a ferramenta escolhida cobre tudo isso e registrar o que faltar.
 - **Decidido:** ao trocar o instrumento, a tablatura existente não muda sozinha. O app avisa que ela foi escrita para outro.
 - **Decidido:** a biblioteca carrega só quando um bloco desses aparece, com versão fixa, hash e Content-Security-Policy.
 - **Decidido:** sem a biblioteca, ou com a notação inválida, aparece o texto-fonte com o motivo. Nada se perde.
@@ -40,7 +41,7 @@ O leitor de tela recebe uma descrição por compasso. Edição completa pelo tec
 
 ## Testes e aceite
 
-- Tablatura de baixo, de violão e de ukulele; partitura de teclado com duas pautas.
+- Tablatura de baixo, de violão e de ukulele; um trecho de piano de domínio público com duas pautas, dedilhado, pedal e dinâmica.
 - Bloco válido, inválido e vazio; biblioteca carregada e indisponível.
 - Uma música com letra, cifra, tablatura e partitura passa por `.shn` e JSON e volta idêntica; o "Refazer o Caderno" traz os blocos ou lista a perda.
 - PDF e EPUB com uma linha larga e quebra de página. `npm run epubcheck`.

@@ -16,7 +16,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Fechado o ciclo do arquivo `.shn`: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com o prompt do visualizador de arquivos reescrito e o do piloto do Chrome DevTools ajustado.
 - Planejada a evolução da música: cifras visuais, diagramas de acordes, som, metrônomo, prática e apoio de um MP3 do aparelho, nos Prompts 11 a 11f (Decisão 114). Nada disso está no app ainda.
-- Planejados também a escolha do instrumento (cordas e teclado) e os textos de teoria musical com desenhos, nos Prompts 11g e 11h (Decisão 115).
+- Planejados também os instrumentos (cordas, teclado, sopro e percussão), uma trilha para cada um na mesma música, os textos de teoria musical com desenhos e o registro opcional do treino, nos Prompts 11d e 11g a 11j (Decisão 115).
 
 ## [3.57.0] - 2026-12-30
 

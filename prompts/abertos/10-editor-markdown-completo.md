@@ -36,7 +36,7 @@ Valem 13, 41, 54, 57, 65, 66, 80(e), 81(d, f), 88, 98(a, e, f), 100(e, p) e 101.
 - a barra, os atalhos, os comandos "/" e as ajudas de digitação;
 - a Documentação por blocos, no fluxo do [AFFiNE](https://github.com/toeverything/affine), com o bloco de código e o Mermaid com edição e prévia (100e).
 
-**Fica para outro prompt:** a comparação por linhas ([complemento](../estabilizacao/abertos/comparacao-por-linhas.md)), a música (11 a 11h), a barra do Conteúdo livre (13), o "/mapa" (13c), os slides e o linktree (13d).
+**Fica para outro prompt:** a comparação por linhas ([complemento](../estabilizacao/abertos/comparacao-por-linhas.md)), a música (11 a 11j), a barra do Conteúdo livre (13), o "/mapa" (13c), os slides e o linktree (13d).
 
 **Fora:** imagens e anexos, LaTeX, links externos clicáveis, páginas dentro de páginas e um editor visual no Diário, nas notas e na Nota.
 

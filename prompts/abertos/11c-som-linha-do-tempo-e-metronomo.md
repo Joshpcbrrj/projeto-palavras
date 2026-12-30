@@ -39,7 +39,8 @@ Valem 37, 54, 89, 114 e 115. O metrônomo sai do horizonte (revê 49d, 55c e 61b
 ### Linha do tempo
 
 - **Decidido:** mede em compassos e batidas e é uma só para cifra, tablatura e partitura. Guarda duração, pausas, seções, repetições, marcadores e mudanças de andamento.
-- **Decidido:** é opcional e pertence ao conteúdo, com ou sem gravação.
+- **Decidido:** é opcional e pertence à música, com ou sem gravação. Todas as trilhas usam a mesma.
+- **Decidido:** cada trilha tem volume e silenciar, para a pessoa ouvir a banda sem a parte dela.
 - **Decidido:** o jeito simples vem primeiro: quantas batidas dura cada acorde. O resto fica em "Mais opções".
 - **Decidido:** ao tocar, o trecho atual é destacado, com início, pausa e volta ao começo. Os outros controles de estudo são do 11d.
 - **Analisar:** o que acontece com os tempos quando a pessoa muda a letra ou apaga um acorde. Nada pode apontar para o acorde errado.

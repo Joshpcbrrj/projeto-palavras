@@ -27,6 +27,7 @@ Valem 37, 41, 69(c), 80(e), 81(b), 101, 113, 114 e 115. A Decisão 114 revê a 6
 ### Editor
 
 - **Decidido:** é o editor geral com o contrato de blocos do Prompt 10. Não nasce um segundo sistema de edição.
+- **Decidido (M12):** a teoria é escrita na Documentação, que o Caderno de Música passa a aceitar. Ali, o mesmo editor mostra os blocos de música além dos de Markdown. Nos outros Cadernos, a Documentação continua sem eles.
 - **Decidido:** inserir pela barra e pelo "/"; mover, duplicar e excluir também pelo teclado; desfazer e refazer.
 - **Decidido:** as seções têm nome (Introdução, Verso, Refrão, Ponte, Solo…) que a pessoa pode trocar.
 
@@ -60,6 +61,7 @@ O leitor de tela lê o acorde junto da palavra. Nada depende só de arrastar nem
 - Editar a letra antes, dentro e depois de um acorde: ele fica na sílaba certa.
 - Transpor doze vezes volta ao começo; acorde desconhecido fica intacto.
 - Salvar em `.shn` e em JSON, reabrir e editar.
+- Uma Documentação no Caderno de Música, com texto, tabela e cifra, sem a marca de Misto; num Caderno de Documentação, os blocos de música não aparecem.
 - Letra anterior igual, campo a campo. PDF, EPUB e recuperação com uma linha longa em página estreita. `npm run epubcheck`.
 - Ponta a ponta com axe, no computador e no celular.
 
