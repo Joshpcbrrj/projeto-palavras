@@ -62,3 +62,5 @@ test('origem incerta no tema escuro permite recusar sem insistência', async ({ 
   await expect(dialog).toHaveCount(0);
   expect(await page.evaluate(() => window.spoken)).toEqual([]);
 });
+
+// Temporário: prova da repetição na CI.
