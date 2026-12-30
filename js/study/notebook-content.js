@@ -535,6 +535,8 @@ export function buildNotebookContent(
       // Os rótulos do material seguem o idioma escolhido para o Caderno.
       pacote: {
         ...session.conteudo,
+        // O tipo muda o desenho do texto: versos não têm títulos de seção (Decisão 113).
+        ...(session.tipo ? { tipoConteudo: session.tipo } : {}),
         idiomaInterface: uiLanguage,
         ...repeatedField(session, repeated.get(session.id), uiLanguage),
       },

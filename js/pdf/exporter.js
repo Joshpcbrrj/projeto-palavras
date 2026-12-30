@@ -8,6 +8,7 @@
 import { APP, LANGUAGES, TYPES, typeName } from '../config.js';
 import { fileTimestamp, formatShortDate, slug } from '../core/utils.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
+import { expandTabs, isChordLine, textLayout } from '../text/verse.js';
 import { prepareLanguages, translate } from '../services/i18n.js';
 import {
   contentFieldLines,
@@ -295,7 +296,23 @@ function drawSentences(esc, items, metadata = {}, pkg) {
   });
 }
 
+/**
+ * Linha de um texto. Na cifra, em largura fixa e com os espaços; o tamanho e o passo são os
+ * mesmos, porque a recuperação reconhece o texto por eles.
+ */
+const textBlock = (esc, line, layout) =>
+  esc.block(layout.cifra ? expandTabs(line) : line, {
+    size: 11.5,
+    lineHeight: 1.55,
+    mono: layout.cifra,
+  });
+
+/** Altura a reservar: a linha de acordes leva junto o verso dela para a outra página. */
+const reservedHeight = (block, line, next, layout) =>
+  layout.cifra && isChordLine(line) && next?.trim() ? block.height * 2 + 2.5 : block.height;
+
 function drawMarkedText(esc, text, language, textMarks, pkg) {
+  const layout = textLayout(text, pkg.tipoConteudo);
   const original = String(text).replace(/\r\n?/g, '\n');
   const passages = splitForReading(original, { idioma: language });
   const marks = new Set(textMarks);
@@ -304,7 +321,8 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
   // Posição do parágrafo entre as linhas com conteúdo (`textParagraphs`), para o mapa.
   let ordinal = -1;
 
-  for (const [i, paragraph] of original.split('\n').entries()) {
+  const paragraphs = original.split('\n');
+  for (const [i, paragraph] of paragraphs.entries()) {
     const paragraphEnd = paragraphStart + paragraph.length;
     if (!paragraph.trim()) {
       esc.y += 3;
@@ -323,7 +341,7 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
     }
     const hasReview = parts.some((part) => marks.has(part.indice));
 
-    if (i > 0 && looksLikeTitle(paragraph) && !hasReview) {
+    if (layout.titulos && i > 0 && looksLikeTitle(paragraph) && !hasReview) {
       const title = esc.block(paragraph, { size: 13, bold: true, color: COLOR.primary });
       esc.y += 2;
       esc.ensureSpace(title.height + 12);
@@ -335,18 +353,15 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
     }
 
     if (!hasReview) {
-      const block = esc.block(paragraph, { size: 11.5, lineHeight: 1.55 });
+      const block = textBlock(esc, paragraph, layout);
       if (block.height <= esc.limit - MARGIN) {
-        esc.ensureSpace(block.height);
+        esc.ensureSpace(reservedHeight(block, paragraph, paragraphs[i + 1], layout));
         esc.markItem(ordinal);
         block.draw(MARGIN, esc.y);
         esc.y += block.height + 2.5;
       } else {
         for (const sentence of parts) {
-          const part = esc.block(original.slice(sentence.inicio, sentence.fim), {
-            size: 11.5,
-            lineHeight: 1.55,
-          });
+          const part = textBlock(esc, original.slice(sentence.inicio, sentence.fim), layout);
           esc.ensureSpace(part.height);
           esc.markItem(ordinal);
           part.draw(MARGIN, esc.y);
@@ -359,8 +374,10 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
     }
 
     for (const part of parts) {
-      const passageText = original.slice(part.inicio, part.fim);
-      const block = esc.block(passageText, { size: 11.5, lineHeight: 1.55 });
+      // Na cifra, o trecho que é a linha toda sai com os espaços do começo dela.
+      const wholeLine = layout.cifra && parts.length === 1;
+      const passageText = wholeLine ? paragraph : original.slice(part.inicio, part.fim);
+      const block = textBlock(esc, passageText, layout);
       if (marks.has(part.indice)) {
         const height = block.height + 9;
         esc.ensureSpace(height);
@@ -386,15 +403,12 @@ function drawMarkedText(esc, text, language, textMarks, pkg) {
   }
 }
 
-function drawText(
-  esc,
-  text,
-  { idioma: language, marcacoesTexto: textMarks = [], pacote: pkg } = {}
-) {
+function drawText(esc, text, { idioma: language, marcacoesTexto: textMarks = [], pacote: pkg }) {
   if (textMarks.length) {
     drawMarkedText(esc, text, language, textMarks, pkg);
     return;
   }
+  const layout = textLayout(text, pkg.tipoConteudo);
   const paragraphs = String(text).replace(/\r/g, '').split(/\n/);
   // Posição do parágrafo entre as linhas com conteúdo (`textParagraphs`), para o mapa.
   let ordinal = -1;
@@ -404,8 +418,8 @@ function drawText(
       continue;
     }
     ordinal++;
-    // Títulos de seção (textos longos são divididos em seções) em destaque.
-    if (i > 0 && looksLikeTitle(paragraph)) {
+    // Títulos de seção (textos longos são divididos em seções) em destaque; os versos, não.
+    if (layout.titulos && i > 0 && looksLikeTitle(paragraph)) {
       const title = esc.block(paragraph, { size: 13, bold: true, color: COLOR.primary });
       esc.y += 2;
       esc.ensureSpace(title.height + 12); // não deixa o título sozinho no fim da página
@@ -415,9 +429,9 @@ function drawText(
       continue;
     }
     // Parágrafos longos são divididos linha a linha para quebrar páginas corretamente.
-    const block = esc.block(paragraph, { size: 11.5, lineHeight: 1.55 });
+    const block = textBlock(esc, paragraph, layout);
     if (block.height <= esc.limit - MARGIN) {
-      esc.ensureSpace(block.height);
+      esc.ensureSpace(reservedHeight(block, paragraph, paragraphs[i + 1], layout));
       esc.markItem(ordinal);
       block.draw(MARGIN, esc.y);
       esc.y += block.height + 2.5;
@@ -425,7 +439,7 @@ function drawText(
     }
     const sentences = paragraph.match(/[^.!?。！？]+[.!?。！？]*\s*/gu) || [paragraph];
     for (const sentence of sentences) {
-      const part = esc.block(sentence, { size: 11.5, lineHeight: 1.55 });
+      const part = textBlock(esc, sentence, layout);
       esc.ensureSpace(part.height);
       esc.markItem(ordinal);
       part.draw(MARGIN, esc.y);

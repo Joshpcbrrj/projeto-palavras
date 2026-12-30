@@ -5,10 +5,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.1] - 2026-12-30
+
+### Corrigido
+
+- PDF e EPUB: os versos de Letra, Poema, Roteiro, Receita, Anotação e Diário não saem mais como títulos, e o EPUB separa as estrofes.
+- PDF e EPUB: numa Letra com acordes, cada acorde fica no lugar em que foi escrito, em fonte de largura fixa. Para corrigir um arquivo já baixado, abra o Caderno ou o conteúdo salvo e baixe de novo.
+
 ### Documentação
 
 - Fechado o ciclo do arquivo `.shn`: validação e aprendizado no [diário](PLANO-EVOLUCAO.md#diário-de-aprendizado), com o prompt do visualizador de arquivos reescrito e o do piloto do Chrome DevTools ajustado.
 - Planejada a evolução da música: cifras visuais, diagramas de acordes, som, metrônomo, prática e apoio de um MP3 do aparelho, nos Prompts 11 a 11f (Decisão 114). Nada disso está no app ainda.
+- Planejados também a escolha do instrumento (cordas e teclado) e os textos de teoria musical com desenhos, nos Prompts 11g e 11h (Decisão 115).
 
 ## [3.57.0] - 2026-12-30
 
