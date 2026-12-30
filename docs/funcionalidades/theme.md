@@ -24,4 +24,4 @@ Estilos novos usam os tokens (`--superficie`, `--texto`, `--primaria`), para o t
 
 ## Acessibilidade
 
-O botão tem `aria-pressed` e rótulo ("Ativar modo claro" ou "Ativar modo escuro"), que diz a ação; os ícones ficam escondidos do leitor de tela (`aria-hidden`). Os testes de ponta a ponta passam o axe nos dois temas e andam pelas telas com Tab e Shift+Tab: todo controle mostra o anel, e a barra de baixo do celular não o cobre (`scroll-padding-bottom`). Numa área de texto alta, a base do campo ainda pode ficar sob a barra.
+O botão tem `aria-pressed` e rótulo ("Ativar modo claro" ou "Ativar modo escuro"), que diz a ação; os ícones ficam escondidos do leitor de tela (`aria-hidden`). Os testes de ponta a ponta passam o axe nos dois temas e andam pelas telas com Tab e Shift+Tab: todo controle mostra o anel, e a barra de baixo do celular não o cobre (`scroll-padding-bottom`; no Firefox, que não rola até um controle em parte visível, [`ui/focusScroll.js`](../../js/ui/focusScroll.js) completa a rolagem depois do Tab). Numa área de texto alta, a base do campo ainda pode ficar sob a barra.

@@ -31,7 +31,7 @@ Mostrar capturas do anel novo, no claro e no escuro, e aguardar aprovação.
 
 **Aceite:** anel visível em todos os controles, com 3:1 ou mais nos dois temas; com Tab e Shift+Tab, em 390 e 320 px, a barra não cobre o controle em foco.
 
-**Resultado:** anel único em `outline`, com o token `--foco`; também voltou na aba selecionada e no seletor de idioma. Exceção aprovada pelo dono: numa área de texto alta, a barra pode cobrir a base do campo. Testes em `e2e/focus.spec.js`.
+**Resultado:** anel único em `outline`, com o token `--foco`; também voltou na aba selecionada e no seletor de idioma. Exceção aprovada pelo dono: numa área de texto alta, a barra pode cobrir a base do campo. Testes em `e2e/focus.spec.js`. No Firefox, só o CSS não bastou: `js/ui/focusScroll.js` completa a rolagem depois do Tab.
 
 ### 2. Foco que se perde
 
@@ -70,7 +70,7 @@ Redesenho visual (Prompt 28), outros defeitos encontrados no caminho (só relata
 
 ## Validação
 
-`npm run check` e ponta a ponta das telas mexidas no Chromium, em computador e celular, com axe. Usar também o WebKit nas partes 1, 2 e 4. Atualizar as páginas de `docs/funcionalidades/` afetadas e o CHANGELOG.
+`npm run check` e ponta a ponta das telas mexidas no Chromium, em computador e celular, com axe. Usar também o Firefox e o WebKit nas partes 1, 2 e 4, antes do push. Atualizar as páginas de `docs/funcionalidades/` afetadas e o CHANGELOG.
 
 ## Parar e perguntar
 

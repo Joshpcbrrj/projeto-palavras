@@ -16,6 +16,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Registradas as imagens do app e dos arquivos `.shn` e JSON, do Caderno e do avulso, em desenhos próprios inspirados no Chrollo, de Hunter x Hunter (Decisão 118). Elas entram nas telas nos Prompts 28, 32 e 40.
 - Decidido que o `.shn` vai se chamar "Marcador com imagens" e o JSON, "Marcador sem imagens", e que o estudo avulso também será salvo em `.shn` (Decisão 119). Os textos do app ainda não mudaram.
+- Antes do push, os testes novos e os de foco, rolagem, teclado ou posição na tela rodam nos três navegadores ([CONTRIBUTING](CONTRIBUTING.md#antes-do-push)).
 
 ## [3.57.2] - 2026-12-30
 

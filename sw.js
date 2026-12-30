@@ -266,6 +266,7 @@ const APP_FILES = [
   './js/ui/dialog.js',
   './js/ui/exportActions.js',
   './js/ui/mp3Dialog.js',
+  './js/ui/focusScroll.js',
   './js/ui/theme.js',
   './js/ui/toast.js',
 ];
