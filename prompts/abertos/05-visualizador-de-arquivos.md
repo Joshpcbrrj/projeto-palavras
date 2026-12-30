@@ -85,7 +85,7 @@ Mudança na demo aprovada, campo novo no Caderno para a origem do trecho, format
 - **Segurança:** MD e EPUB com script, imagem externa e formulário não executam nem buscam nada.
 - **Arquivos do app:** cada tipo e formato segue o caminho próprio.
 - **Destinos:** título do trecho, conteúdo avulso, num Caderno aberto e num novo, tipo não aceito, cópia aceita e recusada, cifra com os espaços iguais.
-- **Medidas:** abertura e rolagem de um PDF de 300 páginas e de um EPUB de livro inteiro, no computador e no perfil de celular, com o limite fixado no plano. O DevTools só entra se o [piloto 4d](04d-piloto-chrome-devtools.md) foi adotado.
+- **Medidas:** abertura e rolagem de um PDF de 300 páginas e de um EPUB de livro inteiro, no computador e no perfil de celular, com o limite fixado no plano. O Chrome DevTools MCP não foi adotado (Decisão 116): medir com o Playwright e as ferramentas atuais.
 - **Ponta a ponta com axe:** um TXT com cifra vira Letra num Caderno de Música; falas de um SRT viram Frases; capítulos de um EPUB viram um Trecho; uma seleção livre no PDF é copiada.
 - **Roteiro manual:** cifra em TXT, MD com seções, legenda longa, livro real em EPUB e PDF longo.
 
