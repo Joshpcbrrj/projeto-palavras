@@ -57,4 +57,4 @@ Os valores gravados no JSON continuam em português (`musica`, `letra`) até o P
 
 ## Evolução
 
-Corpo em Markdown na Documentação ([Prompt 10](../../prompts/abertos/10-editor-markdown-completo.md)), blocos de Música ([Prompt 11](../../prompts/abertos/11-blocos-de-musica-no-editor.md)), campos criados pela pessoa ([Prompt 12](../../prompts/abertos/12-campos-personalizados-do-caderno.md)), Conteúdo livre completo ([Prompt 13](../../prompts/abertos/13-conteudo-livre.md)) e tipos criados pela pessoa ([Prompt 13a](../../prompts/abertos/13a-tipos-de-conteudo-criados-pela-pessoa.md)).
+Corpo em Markdown na Documentação ([Prompt 10](../../prompts/abertos/10-editor-markdown-completo.md)), blocos de Música ([Prompts 11 a 11b](../../prompts/abertos/11-musica-pesquisa-e-contrato.md)), campos criados pela pessoa ([Prompt 12](../../prompts/abertos/12-campos-personalizados-do-caderno.md)), Conteúdo livre completo ([Prompt 13](../../prompts/abertos/13-conteudo-livre.md)) e tipos criados pela pessoa ([Prompt 13a](../../prompts/abertos/13a-tipos-de-conteudo-criados-pela-pessoa.md)).
