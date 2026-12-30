@@ -14,7 +14,7 @@
 
 ## Objetivo
 
-Recuperar o Caderno para quem não tem mais o JSON nem outro arquivo íntegro, lendo o que as páginas mostram.
+Recuperar o Caderno para quem não tem mais o `.shn`, o JSON nem outro arquivo íntegro, lendo o que as páginas mostram.
 
 ## Fluxo normal
 

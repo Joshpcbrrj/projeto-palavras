@@ -26,7 +26,7 @@ Escrever notas livres no fim do Caderno, independentes dos conteúdos. A Nota de
 ## Regras e limites
 
 - Até 200 notas e 10.000 caracteres por nota.
-- Seção desligada esconde as notas do PDF e do EPUB sem apagá-las: o JSON e a cópia embutida continuam com elas, e o card diz "Notas desligadas · N guardadas".
+- Seção desligada esconde as notas do PDF e do EPUB sem apagá-las: o `.shn`, o JSON e a cópia embutida continuam com elas, e o card diz "Notas desligadas · N guardadas".
 - As notas não contam como dia de estudo nem entram na revisão.
 - O link interno usa o `id` (`#licao:ID` ou `#nota:ID`), com o número e o título no título do link.
 

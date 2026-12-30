@@ -5,6 +5,25 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.55.0] - 2026-12-29
+
+### Adicionado
+
+- "Salvar meu Caderno" agora baixa o `.shn`, um arquivo só com os textos, as imagens e o progresso ([formato](docs/FORMATO-SHN.md)). O `.shn` abre em todo lugar que abre o JSON do Caderno e completa um PDF ou EPUB leve que esperava pelos dados. Um arquivo alterado, incompleto ou grande demais é recusado com o motivo, sem mudar o que já está aberto. Como os outros arquivos da versão 3, ele não abre na 4.0.0.
+- "O que vai em cada arquivo", no painel de download: uma tabela diz se os textos, as notas, o progresso e as imagens do Caderno vão no `.shn`, no JSON, no PDF e no EPUB, e qual deles reabre como Caderno.
+
+### Alterado
+
+- O JSON continua disponível em "Salvar em JSON", logo abaixo do botão principal, e guarda as mudanças como o `.shn`.
+- "Baixar tudo (ZIP)" saiu de "Mais opções" e leva o `.shn`, o PDF e o EPUB, sem o JSON.
+- Os avisos do app e a seção "Arquivos do Caderno" do PDF e do EPUB passam a citar o `.shn`. O PDF ou EPUB leve aberto sozinho mostra "Aguardando o Caderno".
+- Ao baixar um Caderno, a linha de estado aparece antes de a geração começar e avisa que um Caderno grande pode levar alguns segundos.
+- O botão de tema mostra o tema em uso, com o sol (+) no claro e a lua (−) no escuro, em referência ao Sun and Moon de Hunter x Hunter. Antes, mostrava o tema de destino.
+
+### Ferramentas
+
+- Encerrado o piloto do [agente de documentação](prompts/planejamento/saidas/04a-agente-de-documentacao.md#decisão-do-dono): ele não cumpriu os critérios em nenhuma das duas medições e foi retirado (Decisão 111). A documentação de cada PR continua na conversa principal.
+
 ## [3.54.0] - 2026-12-29
 
 ### Adicionado
@@ -47,7 +66,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Ferramentas
 
-- Começou o piloto do [agente de documentação](CONTRIBUTING.md#agente-de-documentação-piloto), com critérios fixados antes de medir e a [linha de base](prompts/planejamento/saidas/04a-agente-de-documentacao.md#linha-de-base-179-sem-o-agente) sem o agente. A decisão de adotar vem depois das medições nos Prompts 4b e 4c.
+- Começou o piloto do [agente de documentação](prompts/planejamento/saidas/04a-agente-de-documentacao.md), com critérios fixados antes de medir e a [linha de base](prompts/planejamento/saidas/04a-agente-de-documentacao.md#linha-de-base-179-sem-o-agente) sem o agente. A decisão de adotar vem depois das medições nos Prompts 4b e 4c.
 
 ## [3.51.0] - 2026-12-28
 

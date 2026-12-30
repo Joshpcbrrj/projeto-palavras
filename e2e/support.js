@@ -5,9 +5,10 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect } from '@playwright/test';
-import { unzipSync } from 'fflate';
+import * as fflate from 'fflate';
 
 import { decodePackage } from '../js/contracts/package.js';
+import { readShn } from '../js/files/shn.js';
 import { LIBRARY_FILES, readLibrary } from '../scripts/cdn-check.js';
 
 export { expect };
@@ -168,6 +169,7 @@ export async function download(page, action) {
 }
 
 const FILE_TYPES = {
+  shn: 'application/vnd.skillhnotes+zip',
   pdf: 'application/pdf',
   epub: 'application/epub+zip',
   json: 'application/json',
@@ -183,9 +185,17 @@ export async function uploadFile(page, selector, { nome: name, bytes }) {
   await page.setInputFiles(selector, { name: name, mimeType, buffer: bytes });
 }
 
+/** O Caderno de um arquivo baixado: o `.shn`, lido e validado como no app, ou o JSON. */
+export async function readNotebook({ nome: name, bytes }) {
+  if (!name.endsWith('.shn')) return JSON.parse(bytes.toString());
+  return (await readShn(new Uint8Array(bytes), fflate)).caderno;
+}
+
 /** Lê o pacote do app embutido num EPUB baixado (`<meta property="ap:pacote">`). */
 export function epubPackage(bytes) {
-  const opf = new TextDecoder().decode(unzipSync(new Uint8Array(bytes))['OEBPS/content.opf']);
+  const opf = new TextDecoder().decode(
+    fflate.unzipSync(new Uint8Array(bytes))['OEBPS/content.opf']
+  );
   const encoded = opf.match(/<meta property="ap:pacote">([^<]+)<\/meta>/)?.[1];
   expect(encoded, 'pacote embutido no EPUB').toBeTruthy();
   return decodePackage(encoded);

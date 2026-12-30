@@ -9,6 +9,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { TYPES } from '../js/config.js';
 import {
   JSON_FILE,
+  SHN_FILE,
   NOTEBOOK_DOWNLOAD_ERROR,
   NOTEBOOK_FORMATS,
   SAVE_OPTIONS,
@@ -19,6 +20,7 @@ import {
   generateNotebookZip,
   modeForOption,
 } from '../js/services/notebook-files.js';
+import { readShn } from '../js/files/shn.js';
 import { createNotebook, validateNotebook } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES, readNotebookMarker } from '../js/study/notebook-copy.js';
 
@@ -41,12 +43,12 @@ const epubMarker = (bytes) =>
   readNotebookMarker(new TextDecoder().decode(fflate.unzipSync(bytes)['OEBPS/content.opf']));
 
 describe('escolha dos arquivos', () => {
-  test('separados: o JSON primeiro e depois os formatos, na ordem PDF e EPUB', () => {
-    expect(filesForOption({ option: SEPARATE, formats: both })).toEqual(['json', 'pdf', 'epub']);
-    expect(filesForOption({ option: SEPARATE, formats: [] })).toEqual(['json']);
+  test('separados: o .shn primeiro e depois os formatos, na ordem PDF e EPUB', () => {
+    expect(filesForOption({ option: SEPARATE, formats: both })).toEqual(['shn', 'pdf', 'epub']);
+    expect(filesForOption({ option: SEPARATE, formats: [] })).toEqual(['shn']);
   });
 
-  test('só o Caderno: sem o JSON; sem formato, nenhum arquivo', () => {
+  test('só o Caderno: sem o .shn; sem formato, nenhum arquivo', () => {
     expect(filesForOption({ option: NOTEBOOK_ONLY, formats: both })).toEqual(['pdf', 'epub']);
     expect(filesForOption({ option: NOTEBOOK_ONLY, formats: [] })).toEqual([]);
   });
@@ -62,6 +64,19 @@ describe('generateNotebookFile', () => {
     const json = await generateNotebookFile(notebook, JSON_FILE, { hoje: TODAY });
     expect(json).toMatchObject({ nome: `${BASE}.json`, tipo: 'application/json', notices: [] });
     expect(validateNotebook(new TextDecoder().decode(json.bytes))).toEqual(notebook);
+  });
+
+  test('.shn com o nome-base e o mesmo Caderno, inclusive a capa', async () => {
+    const cover =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const withCover = validateNotebook({ ...notebook, imagemCapa: cover });
+    const shn = await generateNotebookFile(withCover, SHN_FILE, { hoje: TODAY, ...libs });
+    expect(shn).toMatchObject({
+      nome: `${BASE}.shn`,
+      tipo: 'application/vnd.skillhnotes+zip',
+      notices: [],
+    });
+    expect((await readShn(shn.bytes, fflate)).caderno).toEqual(withCover);
   });
 
   test('PDF e EPUB leves no jeito separado e completos no só o Caderno', async () => {
@@ -91,7 +106,7 @@ describe('generateNotebookFile', () => {
 });
 
 describe('ZIP com todos os arquivos', () => {
-  test('separados: JSON, PDF e EPUB leves com o mesmo nome-base', async () => {
+  test('separados: .shn, PDF e EPUB leves com o mesmo nome-base', async () => {
     const zip = await generateNotebookZip(
       notebook,
       { option: SEPARATE, formats: both },
@@ -101,10 +116,10 @@ describe('ZIP com todos os arquivos', () => {
       }
     );
     expect(zip.nome).toBe(`${BASE}.zip`);
-    expect(zip.arquivos).toEqual([`${BASE}.json`, `${BASE}.pdf`, `${BASE}.epub`]);
+    expect(zip.arquivos).toEqual([`${BASE}.shn`, `${BASE}.pdf`, `${BASE}.epub`]);
     const content = fflate.unzipSync(zip.bytes);
     expect(Object.keys(content)).toEqual(zip.arquivos);
-    expect(validateNotebook(new TextDecoder().decode(content[`${BASE}.json`]))).toEqual(notebook);
+    expect((await readShn(content[`${BASE}.shn`], fflate)).caderno).toEqual(notebook);
     expect(pdfMarker(content[`${BASE}.pdf`]).modo).toBe('leve');
     expect(epubMarker(content[`${BASE}.epub`]).modo).toBe('leve');
   });
@@ -118,6 +133,17 @@ describe('ZIP com todos os arquivos', () => {
     const content = fflate.unzipSync(zip.bytes);
     expect(Object.keys(content)).toEqual([`${BASE}.epub`]);
     expect(epubMarker(content[`${BASE}.epub`]).modo).toBe('completo');
+  });
+
+  test('sem o .shn, o ZIP não sai: ele é o arquivo que guarda o Caderno', async () => {
+    const invalid = { ...notebook, sessoes: [] };
+    await expect(
+      generateNotebookZip(
+        invalid,
+        { option: SEPARATE, formats: both },
+        { hoje: TODAY, nomeBase: BASE, ...libs }
+      )
+    ).rejects.toThrow();
   });
 
   test('sem nenhum arquivo, o ZIP não é gerado', async () => {
@@ -151,7 +177,7 @@ describe('baixar', () => {
     expect(zip).toEqual({
       nome: `${BASE}.zip`,
       notices: [],
-      arquivos: [`${BASE}.json`],
+      arquivos: [`${BASE}.shn`],
       missing: [],
     });
     expect(download.mock.calls[1][0].type).toBe('application/zip');

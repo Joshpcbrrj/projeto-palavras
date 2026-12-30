@@ -292,13 +292,14 @@ export function buildCalendar(notebook, { hoje: today, idiomaInterface: uiLangua
 /** Textos da seção "Arquivos do Caderno" em cada modo (traduzidos na montagem). */
 export const NOTEBOOK_FILE_TEXTS = Object.freeze({
   titulo: 'Arquivos do Caderno',
-  separados: 'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.',
+  separados:
+    'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.',
   fullMain:
-    'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.',
+    'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.',
   doNotConvert: 'Para reabrir no app, não converta nem edite este arquivo em outros programas.',
   lightMain:
-    'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.',
-  reopenLight: 'Para revisar no app, abra o JSON deste Caderno.',
+    'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.',
+  reopenLight: 'Para revisar no app, abra o .shn ou o JSON deste Caderno.',
   brokenCopy: NOTEBOOK_MESSAGES.avisoCopiaQuebrada,
 });
 

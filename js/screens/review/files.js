@@ -3,6 +3,7 @@
  * leitura dos arquivos no leitor de cada área (PDF e outros formatos, e EPUB).
  */
 
+import { ShnError } from '../../contracts/shn.js';
 import { $ } from '../../core/dom.js';
 import { NOTEBOOK_FILES } from '../../files/importer.js';
 import { isAudioFile, readFile } from '../../pdf/importer.js';
@@ -100,7 +101,8 @@ export async function open(screen, selected, format = 'PDF') {
         addMaterial(material);
       }
     } catch (error) {
-      console.error(error);
+      // Um `.shn` recusado é resposta ao arquivo, e não defeito do app.
+      if (!(error instanceof ShnError)) console.error(error);
       errors.push(error.message || `Falha ao ler ${file.name}.`);
     }
   }

@@ -2,14 +2,14 @@
  * Download dos arquivos do Caderno (fase P10, Decisão 11).
  *
  * Dois jeitos de guardar:
- * - **separados** (recomendado): o JSON, que é o arquivo principal, e o Caderno leve (PDF
- *   e/ou EPUB, sem a cópia dos dados);
+ * - **separados** (recomendado): o `.shn`, que é o arquivo principal (Prompt 4c), e o Caderno
+ *   leve (PDF e/ou EPUB, sem a cópia dos dados);
  * - **só o Caderno**: o PDF e/ou o EPUB completos, com a cópia do JSON compactada e a soma
  *   de verificação.
  *
- * O painel (Prompt 21, Decisão 34) tem "Salvar meu Caderno" (o JSON) como ação principal, a
- * versão para ler (PDF e EPUB leves), o Caderno completo e "Baixar tudo (ZIP)", com o JSON e os
- * dois leves num só. Todos usam o mesmo nome-base: o `nomeBase` recebido (o nome do arquivo
+ * O painel (Prompt 21, Decisões 34 e 110) tem "Salvar meu Caderno" (o `.shn`) como ação
+ * principal, o JSON logo abaixo, a versão para ler (PDF e EPUB leves), o Caderno completo e
+ * "Baixar tudo (ZIP)", com o `.shn` e os dois leves num só. Todos usam o mesmo nome-base: o `nomeBase` recebido (o nome do arquivo
  * aberto, `downloadBaseName`, E10) ou `caderno_<título>` (`notebookBaseName`). As funções
  * recebem o Caderno e o `evento` (lição nova ou editada), para os fluxos de criar, incrementar,
  * revisar e gerenciar (Prompts 12, 13, 15, 18 e 19) as reaproveitarem.
@@ -17,6 +17,8 @@
 
 import { downloadFile } from '../core/dom.js';
 import { getFflate } from '../files/compression.js';
+import { notebookToShn } from '../files/shn.js';
+import { SHN_MIMETYPE } from '../contracts/shn.js';
 import { EPUB_MIME_TYPE } from '../epub/exporter.js';
 import { generateNotebookEpubFile } from '../epub/notebook.js';
 import { generateNotebookPdf } from '../pdf/notebook.js';
@@ -28,11 +30,13 @@ import { NOTEBOOK_MODES } from '../study/notebook-copy.js';
 /** Jeitos de guardar o Caderno. */
 export const SAVE_OPTIONS = Object.freeze({ SEPARATE: 'separados', NOTEBOOK_ONLY: 'so-caderno' });
 
-/** Formatos do Caderno que podem ser baixados, além do JSON. */
+/** Formatos do Caderno que podem ser baixados, além do `.shn` e do JSON. */
 export const NOTEBOOK_FORMATS = Object.freeze({ PDF: 'pdf', EPUB: 'epub' });
+export const SHN_FILE = 'shn';
 export const JSON_FILE = 'json';
 
 const MIME_TYPES = {
+  [SHN_FILE]: SHN_MIMETYPE,
   [JSON_FILE]: 'application/json',
   [NOTEBOOK_FORMATS.PDF]: 'application/pdf',
   [NOTEBOOK_FORMATS.EPUB]: EPUB_MIME_TYPE,
@@ -45,14 +49,14 @@ export const modeForOption = (option) =>
   option === SAVE_OPTIONS.NOTEBOOK_ONLY ? NOTEBOOK_MODES.FULL : NOTEBOOK_MODES.LIGHT;
 
 /**
- * Arquivos de um jeito de guardar, na ordem dos botões: o JSON primeiro (só no jeito
+ * Arquivos de um jeito de guardar, na ordem dos botões: o `.shn` primeiro (só no jeito
  * separado) e depois os formatos escolhidos. Sem formato no "só o Caderno", a lista é vazia.
  * @param {{jeito: string, formatos: string[]}} choice
- * @returns {string[]} `json`, `pdf` e/ou `epub`
+ * @returns {string[]} `shn`, `pdf` e/ou `epub`
  */
 export function filesForOption({ option, formats }) {
   const chosen = Object.values(NOTEBOOK_FORMATS).filter((f) => formats.includes(f));
-  return option === SAVE_OPTIONS.NOTEBOOK_ONLY ? chosen : [JSON_FILE, ...chosen];
+  return option === SAVE_OPTIONS.NOTEBOOK_ONLY ? chosen : [SHN_FILE, ...chosen];
 }
 
 /**
@@ -65,7 +69,7 @@ export const notebookForDownload = (notebook) => consumeBrokenCopyNotice(noteboo
 /**
  * Gera um arquivo do Caderno.
  * @param {object} notebook
- * @param {string} file `json`, `pdf` ou `epub`
+ * @param {string} file `shn`, `json`, `pdf` ou `epub`
  * @param {object} [options]
  * @param {string} [options.jeito] jeito de guardar (define o modo do PDF e do EPUB)
  * @param {string} [options.nomeBase] nome dos arquivos, sem a extensão (padrão:
@@ -92,6 +96,14 @@ export async function generateNotebookFile(
 ) {
   const name = `${baseName}.${file}`;
   const type = MIME_TYPES[file];
+  if (file === SHN_FILE) {
+    return {
+      nome: name,
+      tipo: type,
+      bytes: await notebookToShn(notebook, await loadZip()),
+      notices: [],
+    };
+  }
   if (file === JSON_FILE) {
     return {
       nome: name,
@@ -126,12 +138,12 @@ export const zipMissingNotice = (file) =>
   ZIP_MISSING_NOTICE.replace('{formato}', file.toUpperCase());
 
 /**
- * Gera o ZIP com todos os arquivos do jeito escolhido, com o mesmo nome-base. O PDF e o EPUB
- * já são compactados e entram sem nova compressão; o JSON é compactado.
+ * Gera o ZIP com todos os arquivos do jeito escolhido, com o mesmo nome-base. Todos já são
+ * compactados e entram sem nova compressão.
  *
  * Falhas (P7): se o PDF ou o EPUB falhar, o ZIP sai com os arquivos que deram certo e
- * `faltaram` diz quais ficaram de fora. No jeito separado, o JSON sempre vai: uma falha
- * nele (Caderno acima do limite) recusa o ZIP inteiro, como recusaria o JSON sozinho. Se
+ * `faltaram` diz quais ficaram de fora. No jeito separado, o `.shn` sempre vai: uma falha
+ * nele (Caderno acima do limite) recusa o ZIP inteiro, como recusaria o `.shn` sozinho. Se
  * nenhum arquivo der certo, o erro do primeiro é repassado.
  * @param {object} notebook
  * @param {{jeito: string, formatos: string[]}} choice
@@ -158,16 +170,13 @@ export async function generateNotebookZip(notebook, choice, options = {}) {
         })
       );
     } catch (error) {
-      if (file === JSON_FILE) throw error;
+      if (file === SHN_FILE) throw error;
       missing.push({ arquivo: file, erro: error });
     }
   }
   if (!generated.length) throw missing[0].erro;
   const inputs = Object.fromEntries(
-    generated.map((g) => [
-      g.nome,
-      [g.bytes, { level: g.tipo === MIME_TYPES.json ? 6 : 0, mtime: today }],
-    ])
+    generated.map((g) => [g.nome, [g.bytes, { level: 0, mtime: today }]])
   );
   return {
     nome: `${options.nomeBase || notebookBaseName(notebook)}.zip`,

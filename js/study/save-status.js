@@ -30,6 +30,7 @@ export const SAVE_STATUS_TEXTS = Object.freeze({
   pendenteEdicao: 'Existem só nesta página: use "Salvar no Caderno".',
   pendenteCaderno: 'Use "Salvar meu Caderno" para guardar a versão nova.',
   preparando: 'Preparando o arquivo…',
+  preparandoCaderno: 'Um Caderno grande pode levar alguns segundos.',
   gerado: 'Arquivo gerado: {nome}.',
   cadernoGerado: 'Caderno gerado: {nome}.',
   conferir: 'Confira se o download terminou.',
@@ -37,7 +38,7 @@ export const SAVE_STATUS_TEXTS = Object.freeze({
   avisoGerado: 'Arquivo gerado: {nome}. Confira se o download terminou.',
   visita: 'As mudanças estão só neste Caderno aberto.',
   visitaAjuda: 'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.',
-  soNoJson: 'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".',
+  soNoJson: 'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".',
   // O aviso único da Estabilização 01, no download do Caderno (card e Gerenciar).
   editsDuringDownload:
     'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.',
@@ -67,7 +68,10 @@ function texts(state, { nome, context }) {
     case SAVE_STATES.PENDING:
       return { title: t.pendente, detail: PENDING_DETAIL[context] };
     case SAVE_STATES.PREPARING:
-      return { title: t.preparando, detail: '' };
+      return {
+        title: t.preparando,
+        detail: context === SAVE_CONTEXTS.NOTEBOOK ? t.preparandoCaderno : '',
+      };
     case SAVE_STATES.GENERATED: {
       const title = context === SAVE_CONTEXTS.NOTEBOOK ? t.cadernoGerado : t.gerado;
       return { title: fillName(title, nome), detail: t.conferir };

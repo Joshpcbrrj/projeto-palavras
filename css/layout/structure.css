@@ -107,12 +107,17 @@
   cursor: pointer;
 }
 
-.theme-icon--sun,
-:root[data-theme='dark'] .theme-icon--moon {
+.theme-icon {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.theme-icon--moon,
+:root[data-theme='dark'] .theme-icon--sun {
   display: none;
 }
 
-:root[data-theme='dark'] .theme-icon--sun {
+:root[data-theme='dark'] .theme-icon--moon {
   display: inline;
 }
 

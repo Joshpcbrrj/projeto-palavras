@@ -43,8 +43,8 @@ describe('Caderno criado na tela inicial, no card', () => {
     expect(entry).toMatchObject({
       id: notebook.id,
       caderno: notebook,
-      fileName: 'caderno_meu-misto.json',
-      arquivo: 'json',
+      fileName: 'caderno_meu-misto.shn',
+      arquivo: 'shn',
       created: true,
       pendingDownload: true,
     });

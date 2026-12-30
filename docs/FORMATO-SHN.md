@@ -1,12 +1,12 @@
 # Formato `.shn`
 
-O `.shn` guarda num arquivo só o Caderno, ou um conteúdo avulso, com as imagens e o progresso (Decisões 97, 100, 102 e 109).
+O `.shn` guarda num arquivo só o Caderno, ou um conteúdo avulso, com as imagens e o progresso (Decisões 97, 100, 102, 109 e 110).
 
-**Estado (3.54.0):** o app já sabe escrever, ler e conferir o arquivo, mas nenhuma tela o usa. Salvar e abrir entram na parte 2 do [Prompt 4c](../prompts/abertos/04c-formato-shn.md), e "Verificar arquivo", na parte 3. O formato fecha no Prompt 31.
+**Estado (3.55.0):** o Caderno é [salvo](funcionalidades/notebook-save.md) e [aberto](funcionalidades/notebook-open.md) em `.shn`. No [Prompt 4c](../prompts/abertos/04c-formato-shn.md) faltam o conteúdo avulso em `.shn` (parte 2b) e "Verificar arquivo" (parte 3). O formato fecha no Prompt 31.
 
-**Um `.shn` da versão 3 não abre na 4.0.0**, porque leva dentro um Caderno v1 (Decisão 97a). O app precisa avisar isso antes de a parte 2 oferecer o download.
+**Um `.shn` da versão 3 não abre na 4.0.0**, porque leva dentro um Caderno v1 (Decisão 97a). A tela Revisar avisa, junto com os outros formatos da versão 3.
 
-Implementação: contrato em [`js/contracts/shn.js`](../js/contracts/shn.js), escrita e leitura em [`js/files/shn.js`](../js/files/shn.js) e conferência das entradas do ZIP, comum à recuperação do EPUB, em [`js/files/zip-entries.js`](../js/files/zip-entries.js).
+Implementação: contrato em [`js/contracts/shn.js`](../js/contracts/shn.js), escrita e leitura em [`js/files/shn.js`](../js/files/shn.js), reconhecimento do arquivo escolhido (extensão, tipo ou primeiros bytes) em [`js/files/shn-importer.js`](../js/files/shn-importer.js) e conferência das entradas do ZIP, comum à recuperação do EPUB, em [`js/files/zip-entries.js`](../js/files/zip-entries.js).
 
 ## Estrutura
 
@@ -66,7 +66,7 @@ Medição do código no Chromium (29/12/2026), com dados aleatórios. "CPU/4" re
 | 19 MB de texto e 50 de 2 MB    | 108 MB  | 2,1 s  | 1,0 s | 8,5 s         | 3,8 s        | 624 MB          |
 | 20 MB de texto e 995 de 100 KB | 106 MB  | 2,0 s  | 0,9 s | 8,6 s         | 3,8 s        | 641 MB          |
 
-A compactação do texto trava a página enquanto roda. A parte 2 precisa mostrar que o app está trabalhando.
+A compactação do texto trava a página enquanto roda. Por isso o painel de download desenha "Preparando o arquivo…" antes de começar.
 
 ## Leitura e recusas
 
@@ -92,7 +92,7 @@ A ordem da leitura, sem devolver nada pela metade:
 | `imagemSemUso`  | Imagem que nada no Caderno usa: abrir a perderia no próximo salvamento             |
 | `corrompido`    | ZIP cortado, nome repetido, tamanho falso, JSON inválido ou capa sem a imagem dela |
 
-Um Caderno inválido usa as recusas do próprio Caderno (`NotebookError`). As mensagens ainda não têm tradução, porque nenhuma tela as mostra: entram nos 8 idiomas na parte 2.
+Um Caderno inválido usa as recusas do próprio Caderno (`NotebookError`). Toda recusa mostra a mensagem do motivo, nos 8 idiomas, e não muda o Caderno aberto.
 
 ## Campos reservados
 

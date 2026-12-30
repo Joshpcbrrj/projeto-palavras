@@ -31,10 +31,12 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // na configuração do estudo (study.css): 2 regras. O Prompt 4 (3.51.0) acrescenta a faixa e a tela
 // do calendário de revisões (screens/calendar.css): 53 regras. O Prompt 4b (3.52.0) acrescenta a
 // tela da fila do dia (screens/queue.css): 11 regras. A parte 2 dele (3.53.0) acrescenta a escolha e a
-// resposta da sessão de erros (screens/queue.css): 6 regras.
+// resposta da sessão de erros (screens/queue.css): 6 regras. O Prompt 4c (3.55.0)
+// acrescenta o resumo "O que vai em cada arquivo" dos downloads (notebook.css): 5 regras, e troca os
+// ícones do botão de tema pelo sol e pela lua em SVG (layout/structure.css): 1 regra.
 const REFERENCE = Object.freeze({
-  sha256: 'bab8bbf6ab66df71bac2f6bc16b825f774a1ea73cc0c562c90035c3e31e723b6',
-  rules: 758,
+  sha256: '138410049e6c2857748c819083fe34e992ad255c7e05f339fbf5dbc772bd78f6',
+  rules: 764,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

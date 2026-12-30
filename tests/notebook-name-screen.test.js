@@ -83,16 +83,17 @@ afterEach(() => {
 });
 
 describe('card "Cadernos abertos"', () => {
-  test('o download sai com o nome do arquivo aberto, nos quatro formatos', async () => {
+  test('o download sai com o nome do arquivo aberto, nos cinco downloads', async () => {
     const original = notebook();
     await openCard(jsonFile(original, 'meu-ingles (2).json'));
+    expect((await download('shn')).nome).toBe('meu-ingles.shn');
     expect((await download('json')).nome).toBe('meu-ingles.json');
     expect((await download('pdf')).nome).toBe('meu-ingles.pdf');
     expect((await download('epub')).nome).toBe('meu-ingles.epub');
     const zip = await download('zip');
     expect(zip.nome).toBe('meu-ingles.zip');
     const inside = Object.keys(fflate.unzipSync(new Uint8Array(await zip.blob.arrayBuffer())));
-    expect(inside.sort()).toEqual(['meu-ingles.epub', 'meu-ingles.json', 'meu-ingles.pdf']);
+    expect(inside.sort()).toEqual(['meu-ingles.epub', 'meu-ingles.pdf', 'meu-ingles.shn']);
   });
 
   test('nome com caractere que o sistema recusa: caderno_<título>', async () => {

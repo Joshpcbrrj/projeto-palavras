@@ -285,7 +285,35 @@
   color: var(--texto-2);
 }
 
+/* Resumo de exportação (Prompt 4c): cabe em 320 px, sem rolagem lateral. */
+.notebook-download__summary table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.notebook-download__summary th,
+.notebook-download__summary td {
+  padding: 0.45rem 0.4rem;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  vertical-align: top;
+}
+
+.notebook-download__summary .field__help {
+  margin-top: 0.5rem;
+}
+
 @media (max-width: 480px) {
+  .notebook-download__summary table {
+    font-size: 0.78rem;
+  }
+
+  .notebook-download__summary th,
+  .notebook-download__summary td {
+    padding: 0.4rem 0.2rem;
+  }
+
   .notebook-download__main .btn {
     width: 100%;
   }

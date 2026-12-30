@@ -4,7 +4,15 @@
  * cancelamento e o download da versão nova; e a ordem inversa, sem trocar a cópia mostrada.
  */
 import { readFileSync } from 'node:fs';
-import { open, download, uploadFile, expect, test, checkAccessibility } from './support.js';
+import {
+  open,
+  download,
+  uploadFile,
+  expect,
+  test,
+  checkAccessibility,
+  readNotebook,
+} from './support.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('../tests/fixtures/notebook-review-modes.json', import.meta.url), 'utf8')
@@ -92,7 +100,7 @@ test('compara as cópias pelo teclado, aplica e baixa a versão nova', async ({ 
   const saved = await download(page, () =>
     entry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const json = JSON.parse(saved.bytes.toString());
+  const json = await readNotebook(saved);
   expect(json.versaoConteudo).toBe(5);
   expect(json.sessoes).toHaveLength(5);
   expect(json.sessoes[0].titulo).toBe('Na estação de trem');

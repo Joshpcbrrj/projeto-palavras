@@ -29,21 +29,20 @@ Depende dos Prompts 4 e 4b. Demo aprovada do painel de salvar, do resumo e da co
 Valem 13, 33, 61(b), 70, 81(a), 97, 100(a, b, l, o) e 102:
 
 - o `.shn` e o JSON convivem, inclusive o Marcador em `.json`; o app recomenda o `.shn` quando há imagens (102);
-- o JSON é recusado para um Caderno com imagens, com a oferta do `.shn`, do PDF e do EPUB (97d);
+- o JSON é recusado para um Caderno com imagens além da capa, com a oferta do `.shn`, do PDF e do EPUB (97d e 110a). Hoje não há outras imagens: a recusa, o aviso e o ponta a ponta dela entram no primeiro prompt que as guardar;
 - o PDF e o EPUB passam a levar só o conteúdo (97e), e os completos já baixados abrem até a 4.0.0;
 - o `.shn` criado na versão 3 só abre na 4.0.0 se já estiver no formato final; senão, o app avisa antes (97c).
 
 Decididas no quadro da parte 1 (Decisão 109): os limites, os nomes do manifesto, o progresso junto de cada item, a posição da sessão só no Marcador e os campos da 100(l) só reservados. Ver o [formato](../../docs/FORMATO-SHN.md).
 
-Abertas, para o quadro da parte 2:
-
-- se a capa conta como imagem e impede o JSON: conta (recomendado, por ser uma regra só e testável já na parte 2) ou não conta, e o JSON com capa continua como hoje;
-- quando o PDF e o EPUB deixam de oferecer a versão completa: na parte 2 (recomendado) ou no Prompt 32.
+Decididas no quadro da parte 2 (Decisão 110), com a [demo](../planejamento/saidas/telas/shn-salvar-e-abrir-demo.png) aprovada: o JSON guarda só a imagem da capa; os completos deixam de ser gerados; o `.shn` em destaque, com o JSON logo abaixo; o ZIP com o `.shn`, o PDF e o EPUB; o avulso também em `.shn`.
 
 ## Partes
 
 1. **Contrato e contêiner, sem tela (feita, 3.54.0).** `js/contracts/shn.js` e `js/files/shn.js`, com os limites medidos.
-2. **Salvar e abrir.** O painel de download, o resumo de exportação (12.4), a abertura nos mesmos lugares do JSON e o PDF e o EPUB só com o conteúdo.
+2. **Salvar e abrir**, em dois PRs:
+   - **2a. O Caderno (feita, 3.55.0).** O painel de download, o resumo de exportação (12.4), o ZIP e a abertura nos mesmos lugares do JSON.
+   - **2b. O avulso e o fim dos completos.** O `.shn` em "Salvar avulso" e em "Abrir conteúdo salvo". Saem os botões "PDF completo" e "EPUB completo" e o modo completo dos geradores; a leitura dos completos já baixados fica, com um auxiliar de teste que os cria.
 3. **Conferir e recriar.** "Verificar arquivo" (12.2) e a recriação de um `.shn` a partir do PDF e do EPUB, com a lista das perdas.
 
 ## Requisitos
@@ -96,7 +95,7 @@ Tudo acontece no navegador, sem envio. O resumo diz quando o arquivo leva progre
 - **Contêiner:** cada recusa da lista acima com um arquivo criado de propósito; imagem repetida guardada uma vez; imagem sem uso não vai; limites no valor exato e um acima.
 - **Ida e volta:** todos os tipos de Caderno, com e sem imagem de capa, com Nota, notas, etiquetas, campos e progresso. Apagar ou alterar cada tipo de dado faz a comparação falhar.
 - **Compatibilidade:** JSON, PDF e EPUB atuais, completos e leves, continuam abrindo. Um PDF leve à espera é completado pelo `.shn` do mesmo Caderno, e um `.shn` de outra versão entra na comparação de cópias, como o JSON.
-- **Ponta a ponta com axe:** salvar em `.shn`, conferir, reabrir e continuar a revisão; JSON recusado com imagem.
+- **Ponta a ponta com axe:** salvar em `.shn`, conferir, reabrir e continuar a revisão.
 - **Desempenho:** tempo e memória com o maior Caderno permitido, no computador e com o perfil de celular do navegador.
 - `npm run epubcheck` na parte 2 e na 3.
 
@@ -110,5 +109,5 @@ ID novo das Decisões 97, 100(l) e [102](../../DECISOES.md); fecha 12.2, 12.4 e 
 
 ## Encerramento
 
-- Branches `feat/shn-container`, `feat/shn-save-and-open` e `feat/shn-verify-and-rebuild`; commits `feat: …` com o mesmo assunto.
-- No PR da parte 2, medir o agente de documentação pelo [protocolo do 4a](../planejamento/saidas/04a-agente-de-documentacao.md), com um lado de cada vez e o agente primeiro, registrar o resultado nele e pedir ao dono a decisão: adotar, ajustar ou retirar. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.
+- Branches `feat/shn-container`, `feat/shn-save-and-open`, `feat/shn-content-and-light-files` e `feat/shn-verify-and-rebuild`; commits `feat: …` com o mesmo assunto.
+- Agente de documentação: medido na parte 2a ([resultado](../planejamento/saidas/04a-agente-de-documentacao.md#prompt-4c-parte-2)). O dono decidiu retirar (Decisão 111), e nada falta medir. Depois do merge da parte 3, o ciclo 05 e o Prompt 4d.

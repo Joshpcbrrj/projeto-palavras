@@ -1,7 +1,7 @@
 /**
- * Painel "Salvar meu Caderno" (Prompt 21, Decisões 11 e 34): a ação principal baixa o JSON,
- * a versão para ler baixa o PDF e o EPUB leves e "Mais opções" guarda o Caderno completo e o
- * ZIP. Os arquivos são os mesmos de antes (mesmos nomes, mesmo conteúdo), e todos os fluxos
+ * Painel "Salvar meu Caderno" (Prompt 21, Decisões 11 e 34): a ação principal baixa o
+ * `.shn` (Prompt 4c), com o JSON logo abaixo, a versão para ler baixa o PDF e o EPUB leves, e
+ * "Mais opções" guarda o Caderno completo. Os arquivos são os mesmos de antes (mesmos nomes, mesmo conteúdo), e todos os fluxos
  * usam o mesmo painel.
  */
 import * as fflate from 'fflate';
@@ -17,6 +17,7 @@ import {
   generateNotebookZip,
 } from '../js/services/notebook-files.js';
 import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
+import { EXPORT_SUMMARY_TEXTS } from '../js/study/export-summary.js';
 import { NOTEBOOK_FILE_TEXTS } from '../js/study/notebook-content.js';
 import { readNotebookMarker } from '../js/study/notebook-copy.js';
 import { CREATE_NOTEBOOK_TEXTS, showNewVersion } from '../js/ui/notebookActions.js';
@@ -27,6 +28,8 @@ import {
   downloadFromPanel,
   notebookDownloadHtml,
 } from '../js/ui/notebookDownload.js';
+import { SHN_MESSAGES } from '../js/contracts/shn.js';
+import { readShn } from '../js/files/shn.js';
 import { toast } from '../js/ui/toast.js';
 
 const TODAY = new Date(2026, 11, 5, 18, 56);
@@ -93,16 +96,16 @@ afterEach(() => {
 });
 
 describe('hierarquia do painel', () => {
-  test('"Salvar meu Caderno" vem primeiro, em destaque, com a frase do JSON', () => {
+  test('"Salvar meu Caderno" vem primeiro, em destaque, com o .shn; o JSON vem logo abaixo', () => {
     const main = panel().querySelector('[data-download-main]');
     const button = main.querySelector('button');
-    expect(button.dataset.download).toBe('json');
+    expect(button.dataset.download).toBe('shn');
     expect(button.classList.contains('btn--primary')).toBe(true);
     expect(button.textContent).toContain(DOWNLOAD_PANEL_TEXTS.salvar);
-    expect(main.textContent).toContain(
-      'Este arquivo é o seu Caderno. Guarde-o para continuar depois.'
-    );
-    expect(buttonsOf(panel())[0]).toBe('json');
+    expect(button.textContent).toContain('(.shn)');
+    expect(main.textContent).toContain(DOWNLOAD_PANEL_TEXTS.salvarHelp);
+    expect(main.textContent).toContain(DOWNLOAD_PANEL_TEXTS.jsonHelp);
+    expect(buttonsOf(main)).toEqual(['shn', 'json']);
     // Nenhum outro botão disputa o destaque.
     expect(panel().querySelectorAll('.btn--primary')).toHaveLength(1);
   });
@@ -113,11 +116,12 @@ describe('hierarquia do painel', () => {
     expect(read.closest('[data-download-more]')).toBeNull();
   });
 
-  test('"Mais opções" começa recolhido, com o Caderno completo, o aviso e o ZIP', () => {
+  test('"Mais opções" começa recolhido, com o Caderno completo e o aviso; o ZIP fica fora', () => {
     const more = panel().querySelector('[data-download-more]');
     expect(more.tagName).toBe('DETAILS');
     expect(more.open).toBe(false);
-    expect(buttonsOf(more)).toEqual(['pdf:so-caderno', 'epub:so-caderno', 'zip']);
+    expect(buttonsOf(more)).toEqual(['pdf:so-caderno', 'epub:so-caderno']);
+    expect(panel().querySelector('[data-download="zip"]')).not.toBeNull();
     expect(more.querySelector('[data-separate-notice]').textContent).toContain(
       NOTEBOOK_FILE_TEXTS.separados
     );
@@ -125,6 +129,25 @@ describe('hierarquia do painel', () => {
     const notices = panel().querySelectorAll('[data-separate-notice]');
     expect(notices).toHaveLength(1);
     expect(more.contains(notices[0])).toBe(true);
+  });
+
+  test('o resumo começa recolhido, com uma tabela legível pelo leitor de tela', () => {
+    const summary = panel().querySelector('[data-export-summary]');
+    expect(summary.tagName).toBe('DETAILS');
+    expect(summary.open).toBe(false);
+    const columns = [...summary.querySelectorAll('thead th')];
+    expect(columns.map((th) => th.textContent.trim())).toEqual([
+      EXPORT_SUMMARY_TEXTS.coluna,
+      '.shn',
+      'JSON',
+      EXPORT_SUMMARY_TEXTS.ler,
+    ]);
+    expect(columns.every((th) => th.scope === 'col')).toBe(true);
+    const rows = [...summary.querySelectorAll('tbody tr')];
+    expect(rows).toHaveLength(5);
+    expect(rows.every((tr) => tr.querySelector('th').scope === 'row')).toBe(true);
+    expect(rows[1].textContent.replace(/\s+/g, ' ')).toContain('Notas (0)');
+    expect(summary.textContent).toContain(EXPORT_SUMMARY_TEXTS.marcador);
   });
 
   test('teclado e leitor de tela: botões de verdade, grupos com nome e status ao vivo', () => {
@@ -145,14 +168,20 @@ describe('hierarquia do painel', () => {
 
   test('ids dos grupos únicos por painel', () => {
     const div = document.createElement('div');
-    div.innerHTML = `${notebookDownloadHtml(1)}${notebookDownloadHtml(2)}`;
+    div.innerHTML = `${notebookDownloadHtml(1, notebook)}${notebookDownloadHtml(2, notebook)}`;
     const ids = [...div.querySelectorAll('[id]')].map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
 
 describe('downloads', () => {
-  test('a ação principal baixa o JSON, igual ao de antes', async () => {
+  test('a ação principal baixa o .shn, com o mesmo Caderno', async () => {
+    const shn = await click('[data-download-main] [data-download="shn"]');
+    expect(shn.nome).toBe(`${BASE}.shn`);
+    expect((await readShn(shn.bytes, fflate)).caderno).toEqual(notebook);
+  });
+
+  test('o JSON continua igual ao de antes', async () => {
     const json = await click('[data-download-main] [data-download="json"]');
     const before = await previous('json');
     expect(json.nome).toBe(`${BASE}.json`);
@@ -185,12 +214,12 @@ describe('downloads', () => {
     expect(files['OEBPS/content.opf']).toEqual(before['OEBPS/content.opf']);
   });
 
-  test('"Baixar tudo (ZIP)" leva o JSON e os dois leves, com o mesmo nome-base', async () => {
+  test('"Baixar tudo (ZIP)" leva o .shn e os dois leves, com o mesmo nome-base', async () => {
     const zip = await click('[data-download="zip"]');
     expect(zip.nome).toBe(`${BASE}.zip`);
     const content = fflate.unzipSync(zip.bytes);
-    expect(Object.keys(content)).toEqual([`${BASE}.json`, `${BASE}.pdf`, `${BASE}.epub`]);
-    expect(content[`${BASE}.json`]).toEqual((await previous('json')).bytes);
+    expect(Object.keys(content)).toEqual([`${BASE}.shn`, `${BASE}.pdf`, `${BASE}.epub`]);
+    expect(content[`${BASE}.shn`]).toEqual((await previous('shn')).bytes);
     expect(pdfMarker(content[`${BASE}.pdf`]).modo).toBe('leve');
     expect(epubMarker(content[`${BASE}.epub`]).modo).toBe('leve');
     // É o mesmo ZIP do jeito "separados" com os dois formatos do painel antigo.
@@ -207,18 +236,50 @@ describe('downloads', () => {
   });
 
   test('os botões ficam desativados durante a geração; no fim, o arquivo gerado, sem afirmar gravação', async () => {
-    const button = panel().querySelector('[data-download="json"]');
+    const button = panel().querySelector('[data-download="shn"]');
     const line = () => panel().querySelector('[data-save-status]');
     button.click();
     expect(button.disabled).toBe(true);
     expect(line().dataset.saveState).toBe('preparing');
     expect(line().textContent).toContain(SAVE_STATUS_TEXTS.preparando);
+    expect(line().textContent).toContain(SAVE_STATUS_TEXTS.preparandoCaderno);
     await vi.waitFor(() => expect(downloaded).toHaveLength(1));
     await vi.waitFor(() => expect(button.disabled).toBe(false));
     expect(line().dataset.saveState).toBe('generated');
-    expect(line().textContent).toContain(`Caderno gerado: ${BASE}.json.`);
+    expect(line().textContent).toContain(`Caderno gerado: ${BASE}.shn.`);
     expect(line().textContent).toContain(SAVE_STATUS_TEXTS.conferir);
     expect(line().textContent).not.toMatch(/baixado|salvo/);
+  });
+
+  test('a tela mostra que está preparando antes de a compactação travar a página', async () => {
+    const order = [];
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((paint) => {
+      order.push(panel().querySelector('[data-save-status]').dataset.saveState);
+      return setTimeout(paint, 0);
+    });
+    const button = panel().querySelector('[data-download="shn"]');
+    await downloadFromPanel(panel(), button, notebook, {
+      hoje: TODAY,
+      baixar: vi.fn(),
+      loadZip: async () => {
+        order.push('compactar');
+        return fflate;
+      },
+    });
+    expect(order.slice(0, 2)).toEqual(['preparing', 'compactar']);
+  });
+
+  test('acima de um limite, diz o motivo e não baixa nada', async () => {
+    const button = panel().querySelector('[data-download="shn"]');
+    const result = await downloadFromPanel(panel(), button, notebook, {
+      hoje: TODAY,
+      baixar: (blob, nome) => downloaded.push({ blob, nome }),
+      loadZip: async () => ({ zipSync: () => ({ length: 200 * 1024 * 1024 }) }),
+    });
+    expect(result).toBeNull();
+    expect(downloaded).toHaveLength(0);
+    expect(toast.erro).toHaveBeenCalledWith(SHN_MESSAGES.grande);
+    expect(button.disabled).toBe(false);
   });
 
   test('o PDF leve diz "Arquivo gerado"; a falha esvazia a linha', async () => {
@@ -242,7 +303,13 @@ describe('downloads', () => {
 
 describe('textos', () => {
   test('os textos do painel e o aviso do Caderno completo enviado estão nos oito idiomas', () => {
-    const texts = [...Object.values(DOWNLOAD_PANEL_TEXTS), CREATE_NOTEBOOK_TEXTS.fullWithoutJson];
+    const texts = [
+      ...Object.values(DOWNLOAD_PANEL_TEXTS),
+      ...Object.values(EXPORT_SUMMARY_TEXTS),
+      ...Object.values(SHN_MESSAGES),
+      ...Object.values(SAVE_STATUS_TEXTS),
+      CREATE_NOTEBOOK_TEXTS.fullWithoutJson,
+    ];
     for (const language of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
       // "PDF completo" é igual em espanhol e em italiano: a chave existe no catálogo.
       for (const t of texts) expect(catalogKeys(language), `${language}: ${t}`).toContain(t);

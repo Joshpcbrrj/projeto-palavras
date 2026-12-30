@@ -148,8 +148,51 @@
           aria-pressed="false"
           aria-label="Alternar tema"
         >
-          <span class="theme-icon theme-icon--moon" aria-hidden="true">◐</span>
-          <span class="theme-icon theme-icon--sun" aria-hidden="true">☀</span>
+          <!-- Sol (+) no modo claro e Lua (−) no escuro: referência ao Sun and Moon de Hunter x Hunter. -->
+          <svg class="theme-icon theme-icon--sun" viewBox="-150 -150 300 300" aria-hidden="true">
+            <g fill="currentColor">
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+              />
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+                transform="rotate(45)"
+              />
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+                transform="rotate(90)"
+              />
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+                transform="rotate(135)"
+              />
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+                transform="rotate(180)"
+              />
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+                transform="rotate(225)"
+              />
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+                transform="rotate(270)"
+              />
+              <path
+                d="M3-76C-8-95-19-105-12-125C-7-137 0-144 9-147C1-134 3-125 8-112C13-98 9-86 3-76Z"
+                transform="rotate(315)"
+              />
+              <path d="M-11-34h22v23h23v22h-23v23h-22v-23h-23v-22h23Z" />
+            </g>
+            <circle r="60" fill="none" stroke="currentColor" stroke-width="15" />
+          </svg>
+          <svg class="theme-icon theme-icon--moon" viewBox="-150 -150 300 300" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="16">
+              <circle r="122" />
+              <circle cx="40" r="82" />
+            </g>
+            <path fill="currentColor" d="M-8-15h96v30h-96Z" />
+          </svg>
         </button>
       </nav>
     </header>

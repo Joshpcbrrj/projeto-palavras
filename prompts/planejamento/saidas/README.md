@@ -13,7 +13,7 @@ Cada prompt de [../](../README.md) grava aqui o seu relatório, e o prompt segui
 - `estabilizacao-13a-contrato-e-divergencias.md` a `estabilizacao-13e-versao-e-consulta.md`: o contrato comum e as divergências (13a), a redução das instruções (13b), a rastreabilidade dos 74 IDs (13c), as verificações dos documentos (13d) e a automação de versão com a consulta local (13e).
 - `estabilizacao-13f-lista-definitiva.md`: a validação do índice da 12d, a lista definitiva item a item e os 29 concluídos retirados por aprovação do dono, com o original fixado por SHA (Estabilização 13f).
 - `estabilizacao-14a-regressao.md` a `estabilizacao-14c-relatorio.md`: a regressão integral e as obrigações (14a), a comparação entre Claude e Codex com as sessões reais (14b) e o relatório que encerra a rodada (14c).
-- `04a-agente-de-documentacao.md`: o protocolo do piloto do agente de documentação, a linha de base e as medições do 4b e do 4c (Prompt 4a, feito).
+- `04a-agente-de-documentacao.md`: o protocolo do piloto do agente de documentação, a linha de base e as medições do 4b e do 4c (Prompt 4a, feito; agente retirado, Decisão 111).
 - `fluxo-por-conteudo-demo.png` (fonte em `fluxo-por-conteudo-demo.html`): o fluxo por conteúdo aprovado na Decisão 80 (tela inicial, editor, adicionar ao caderno e o conteúdo no livro). As demos de cada editor ficam em `telas/`, uma por tela.
 
 Os ciclos (prompt 05) registram o aprendizado no `PLANO-EVOLUCAO.md`, não aqui. Quando um ciclo revê prompts antigos e deixa a reorganização para depois, a análise fica aqui:

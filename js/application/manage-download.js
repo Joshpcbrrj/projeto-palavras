@@ -1,4 +1,5 @@
-import { markSaved, savesChanges } from '../study/manage-download.js';
+import { markSaved } from '../study/manage-download.js';
+import { keepsNotebookFile } from '../study/notebook-file-types.js';
 import { versionForDownload } from '../study/manage-session.js';
 import { downloadBaseName, isRenamed } from '../study/notebook-name.js';
 
@@ -16,6 +17,6 @@ export async function downloadManagedNotebook(
     renamed: renamed || isRenamed(version, session.origin),
   });
   const result = await send(version, name);
-  if (!result || !savesChanges(file) || !isCurrent()) return null;
+  if (!result || !keepsNotebookFile(file) || !isCurrent()) return null;
   return { version, session: markSaved(session) };
 }

@@ -37,7 +37,7 @@ Abaixo da fila, a [Sessão de erros](error-session.md) oferece uma prática curt
 - Ordem: os mais atrasados primeiro, misturando os Cadernos. No empate, vale a ordem dos Cadernos abertos e, em cada um, a dos conteúdos.
 - Os concluídos na rodada contam no limite. "Para depois" não muda data nenhuma.
 - Um conteúdo revisado hoje não volta à fila hoje, nem se o fuso do aparelho mudar durante a visita ([regra completa](notebook-review.md#regras)).
-- Caderno de recordação e conteúdo fora do estudo não entram. Cadernos com duas cópias em conflito, ou à espera do JSON, ficam fora, com o mesmo aviso do calendário.
+- Caderno de recordação e conteúdo fora do estudo não entram. Cadernos com duas cópias em conflito, ou à espera do `.shn` ou do JSON, ficam fora, com o mesmo aviso do calendário.
 - Noutro dia, a rodada recomeça com o mesmo limite.
 
 ## Erros e recuperação

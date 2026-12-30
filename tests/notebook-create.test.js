@@ -6,6 +6,8 @@
  */
 import { mountScreen } from './helpers/screens.js';
 import * as fflate from 'fflate';
+import { notebookToShn } from '../js/files/shn.js';
+import { NOTEBOOK_ACCEPT } from '../js/study/notebook-file-types.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('../js/files/compression.js', async (importOriginal) => ({
@@ -458,16 +460,16 @@ describe('ZIP com falha de um formato (P7)', () => {
     );
   const names = (zip) => Object.keys(fflate.unzipSync(zip.bytes)).map((n) => n.split('.').pop());
 
-  test('falha do PDF: o ZIP sai com o JSON e o EPUB e diz o que faltou', async () => {
+  test('falha do PDF: o ZIP sai com o .shn e o EPUB e diz o que faltou', async () => {
     const zip = await failingZip('pdf');
-    expect(names(zip).sort()).toEqual(['epub', 'json']);
+    expect(names(zip).sort()).toEqual(['epub', 'shn']);
     expect(zip.missing.map((f) => f.arquivo)).toEqual(['pdf']);
     expect(zipMissingNotice('pdf')).toBe('O PDF não pôde ser gerado e ficou fora do ZIP.');
   });
 
-  test('falha do EPUB: o ZIP sai com o JSON e o PDF', async () => {
+  test('falha do EPUB: o ZIP sai com o .shn e o PDF', async () => {
     const zip = await failingZip('epub');
-    expect(names(zip).sort()).toEqual(['json', 'pdf']);
+    expect(names(zip).sort()).toEqual(['pdf', 'shn']);
     expect(zip.missing.map((f) => f.arquivo)).toEqual(['epub']);
   });
 
@@ -632,6 +634,20 @@ describe('interface: criar, incrementar e baixar', () => {
     expect(version.querySelector('[data-new-status]').textContent).toContain(
       NOTEBOOK_STATUS.estudouComHoje
     );
+  });
+
+  test('incrementar enviando o .shn: abre como o JSON, sem o aviso do completo', async () => {
+    const notebook = createNotebookFromMaterial(material(), { titulo: 'Inglês', hoje: YESTERDAY });
+    const closed = openAppendLesson(material({ titulo: 'Hotel' }), { hoje: () => TODAY });
+    const d = last();
+    const input = d.querySelector('#uploadedNotebook');
+    expect(input.accept).toBe(NOTEBOOK_ACCEPT);
+    chooseFiles(input, [new File([await notebookToShn(notebook, fflate)], 'ingles.shn')]);
+    const button = d.querySelector('[data-append-lesson]');
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(d.querySelector('[data-full-notice]')).toBeNull();
+    button.click();
+    expect((await closed).sessoes.map((s) => s.titulo)).toEqual(['Viagem', 'Hotel']);
   });
 
   test('incrementar enviando o PDF completo: aviso de passar para o JSON separado', async () => {
@@ -1066,7 +1082,7 @@ describe('valores de borda dos módulos do Caderno', () => {
   describe('painel de download', () => {
     const dashboardWith = () => {
       const div = document.createElement('div');
-      render(div, notebookDownloadHtml('borda'));
+      render(div, notebookDownloadHtml('borda', newOne()));
       document.body.append(div);
       return div.querySelector('[data-notebook-download]');
     };

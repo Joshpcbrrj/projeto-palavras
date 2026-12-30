@@ -514,7 +514,6 @@ export default {
   'Nenhuma frase encontrada no texto.': '文本中未找到句子。',
   'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
     '可打开本应用的 PDF、其他可选取文字的 PDF、TXT/MD 文件或 JSON 备份。不支持无法选取文字的扫描版 PDF。',
-  'PDF, TXT, MD ou JSON · vários arquivos de uma vez': 'PDF、TXT、MD 或 JSON · 可一次选择多个文件',
   'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
     '打开导出的 PDF 以继续复习，或打开可选取文字的 PDF 学习其内容。',
   'Arquivos abertos ({n})': '已打开的文件 ({n})',
@@ -643,8 +642,6 @@ export default {
   'Não foi possível abrir "{x}". O PDF pode estar corrompido.': '无法打开“{x}”。PDF 可能已损坏。',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     '“{x}”没有可选取的文字（可能是扫描或图片版 PDF）。',
-  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
-    '不支持的格式：“{x}”。请使用 PDF、TXT、MD、SRT、VTT 或 JSON。',
   'Kit de estudo (PDF + MP3)': '学习套件 (PDF + MP3)',
   'Exportar áudio (MP3)': '导出音频 (MP3)',
   '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · 片段：{n} · 约 {d} · MP3 约 {v} MB',
@@ -840,47 +837,19 @@ export default {
   'dia que ainda não chegou': '尚未到来的日子',
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
-  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
-    '此笔记本的数据副本在应用外被修改，无法使用。请打开笔记本的 JSON。',
-  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
-    '此笔记本没有数据副本：文件可能已在其他程序中转换或编辑。请打开笔记本的 JSON。',
-  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
-    '这是轻量版笔记本，需要 JSON。要复习，请同时打开此笔记本的 JSON。',
   'Arquivos do Caderno': '笔记本文件',
-  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    '为了更安全、文件更小，请分别下载笔记本和 JSON。',
-  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
-    'JSON 是笔记本的主文件。此文件带有一份副本，可在应用中重新打开，但它是用来阅读和学习的。',
   'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
     '如需在应用中重新打开，请不要在其他程序中转换或编辑此文件。',
-  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
-    '这是不含数据副本的轻量版笔记本。JSON 是主文件：请将它与此文件一起保存，此文件用于阅读和学习。',
-  'Para revisar no app, abra o JSON deste Caderno.': '要在应用中复习，请打开此笔记本的 JSON。',
-  'Aguardando o JSON': '等待 JSON',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
-  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
-    '提醒：JSON 是笔记本的主文件，网站不保存任何内容。PDF 和 EPUB 用于阅读和学习。',
-  'Aviso: a partir da versão 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
-    '注意：从 4.0.0 版起，本版本的笔记本、PDF、EPUB 和书签将无法在应用中打开，也不会被转换。PDF 和 EPUB 仍可在任何阅读器中阅读。',
-  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    '你打开的是完整版笔记本。为了更安全、文件更小，请分别下载笔记本和 JSON。',
-  'Baixar agora o JSON e o Caderno leve (ZIP)': '立即下载 JSON 和轻量版笔记本（ZIP）',
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
     '此笔记本的文件版本不同。最新的是“{nome}”，版本 {n}。',
-  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
-    '版本 {n} 的 JSON 未打开：请打开它以复习最新版本。',
   'Baixar arquivos do Caderno': '下载笔记本文件',
   'Salvar meu Caderno': '保存我的笔记本',
-  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
-    '这个文件就是你的笔记本。请保存好，以便以后继续。',
   'Versão para ler ou imprimir': '用于阅读或打印的版本',
   'Caderno completo': '完整版笔记本',
   'PDF completo': '完整版 PDF',
   'EPUB completo': '完整版 EPUB',
-  'O JSON, o PDF e o EPUB leves num arquivo só.': 'JSON 以及轻量版 PDF 和 EPUB，打包在一个文件里。',
-  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
-    '你发送了完整笔记本，但没有 JSON。请用「保存我的笔记本」单独保存 JSON。',
   'Baixar tudo (ZIP)': '全部下载（ZIP）',
   'Baixar PDF': '下载 PDF',
   'Baixar EPUB': '下载 EPUB',
@@ -888,8 +857,6 @@ export default {
   'Não foi possível baixar os arquivos do Caderno.': '无法下载笔记本文件。',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
-  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
-    '此笔记本的 JSON 副本已损坏：文件可能在应用之外被转换或编辑过。请打开单独的 JSON，或另一个相同 id 的完好笔记本。',
   'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
     '上一次，你的笔记本 JSON 副本已损坏。为避免这个问题，请不要在应用之外打开或转换该文件。',
   'Cópia do JSON quebrada': 'JSON 副本已损坏',
@@ -919,8 +886,6 @@ export default {
     '每项内容内部的创建日期和时间（应用会使用重建 JSON 时的日期和时间）。',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     '无法读取 EPUB。文件可能不完整或已损坏。请使用其他副本或 JSON 文件。',
-  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
-    'EPUB 的文本和结构超过 120 MiB。请使用笔记本的 JSON 文件。',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'EPUB 封面图片缺失、格式不受支持或超过大小限制。',
   'Um ou mais capítulos do EPUB não puderam ser lidos.': '无法读取 EPUB 的一个或多个章节。',
@@ -965,12 +930,9 @@ export default {
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     '来自学习材料。你的选择优先于自动检测。',
   'Acrescentar conteúdo': '添加内容',
-  'Arquivo do Caderno (JSON, PDF ou EPUB)': '笔记本文件（JSON、PDF 或 EPUB）',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     '你发送的文件不会被修改：应用会生成一个新版本供下载。',
-  'Escolher o JSON deste Caderno': '选择此笔记本的 JSON',
   'Lendo o Caderno…': '正在读取笔记本…',
-  'Envie o JSON, o PDF ou o EPUB do Caderno.': '请发送笔记本的 JSON、PDF 或 EPUB。',
   'Caderno pronto para baixar': '笔记本已可下载',
   'Caderno criado.': '笔记本已创建。',
   'Conteúdo adicionado ao Caderno.': '内容已添加到笔记本。',
@@ -1061,7 +1023,6 @@ export default {
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     '复习已记录。下载新版本的笔记本来保存它。',
   'Revisado no app, ainda não baixado': '已在应用中复习，尚未下载',
-  'JSON de jornada atualizado': '学习记录 JSON 已更新',
   'Resumo da revisão': '复习小结',
   'Conteúdos revisados: {n}': '已复习的内容：{n}',
   'Lembrei: {n}': '我记得：{n}',
@@ -1096,10 +1057,6 @@ export default {
   'Gerenciar Caderno (PDF)': '管理笔记本（PDF）',
   'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     '查看笔记本的页面，删除页面和内容，调整顺序和复习日期，并标记项目。上传的文件不会改变：应用会生成新版本供下载。',
-  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
-    '把笔记本的 PDF 或 JSON 拖到这里，或点击选择',
-  'PDF ou JSON do Caderno': '笔记本的 PDF 或 JSON',
-  'Envie o PDF ou o JSON do Caderno.': '请上传笔记本的 PDF 或 JSON。',
   'Abrir outro Caderno?': '打开另一个笔记本？',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     '此笔记本的更改尚未下载，将会丢失。',
@@ -1163,8 +1120,6 @@ export default {
     '重命名后，下载的文件名为 caderno_<标题>。',
   'Caderno renomeado.': '笔记本已重命名。',
   'Caderno renomeado: {titulo}': '笔记本已重命名：{titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    '请打开笔记本的 JSON 或 PDF 来复习内容。',
   'Abra o EPUB do Caderno para revisar os conteúdos.': '请打开笔记本的 EPUB 来复习内容。',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
     '笔记本较大：只有在点击“更新预览”时才会生成预览。',
@@ -1172,14 +1127,6 @@ export default {
   'Gerenciar Caderno (EPUB)': '管理笔记本 (EPUB)',
   'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     '查看笔记本的章节,删除小节和内容,调整顺序和复习日期,并标记条目。上传的文件不会改变:应用会生成新版本供下载。',
-  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
-    '将笔记本的 EPUB 或 JSON 拖到这里,或点击选择',
-  'EPUB ou JSON do Caderno': '笔记本的 EPUB 或 JSON',
-  'Envie o EPUB ou o JSON do Caderno.': '请上传笔记本的 EPUB 或 JSON。',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
-    '“{arquivo}”是 PDF。PDF 请使用“管理笔记本 (PDF)”。这里请上传笔记本的 EPUB 或 JSON。',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
-    '“{arquivo}”是 EPUB。EPUB 请使用“管理笔记本 (EPUB)”。这里请上传笔记本的 PDF 或 JSON。',
   'Capítulos do Caderno': '笔记本章节',
   Capítulo: '章节',
   'Capítulo {n} de {total}': '第 {n} 章,共 {total} 章',
@@ -1324,9 +1271,8 @@ export default {
   'Um item por linha.': '每行一项。',
   'Escreva como quiser: as quebras de linha ficam.': '随意书写：换行会保留。',
   'Novo conteúdo · {titulo}': '新内容 · {titulo}',
-  'Conteúdo acrescentado. Baixe o JSON para guardar.': '已添加内容。下载 JSON 以保存。',
-  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
-    '只有下载 JSON 后，这个笔记本才会被保存。网站上不会保存任何内容。',
+  'Este Caderno só fica guardado quando você salva o .shn ou o JSON. Nada é guardado no site.':
+    '只有保存 .shn 或 JSON 后，这个笔记本才会被保存。网站上不会保存任何内容。',
   'Escreva o texto do conteúdo.': '请填写内容文本。',
   'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
     '这种类型的笔记本不接受这种类型的内容。要汇集其他主题的内容，请使用混合笔记本。',
@@ -1363,8 +1309,6 @@ export default {
   'Abrir Caderno': '打开笔记本',
   'Comece um Caderno novo: idiomas, música, culinária, misto…':
     '开始一个新笔记本：语言、音乐、烹饪、混合……',
-  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
-    '打开笔记本（JSON、PDF 或 EPUB）来学习或复习。',
   'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
     '修改标题和类型，管理内容和复习方式。',
   'Caderno ou texto': '笔记本或文本',
@@ -1568,8 +1512,6 @@ export default {
   'As mudanças estão só neste Caderno aberto.': '更改只在这个已打开的笔记本中。',
   'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
     '请用“保存我的笔记本”把新版本保存为文件。',
-  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
-    '更改只保存在 JSON 中：请使用“保存我的笔记本”。',
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     '此次下载不包含新的更改。请再次下载笔记本以包含这些更改。',
   'Editado nesta visita': '本次访问中已编辑',
@@ -1610,8 +1552,6 @@ export default {
   'Abra um Caderno para ver as revisões.': '打开笔记本即可查看复习安排。',
   'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
     '未列入日历的笔记本（有两个不同副本）：{n} 本。',
-  'Cadernos fora do calendário, à espera do JSON: {n}.':
-    '未列入日历的笔记本（等待 JSON）：{n} 本。',
   'Ver os Cadernos abertos': '查看已打开的笔记本',
   'Este conteúdo não está mais na revisão de hoje.': '此内容已不在今天的复习中。',
   'Fila do dia': '今日队列',
@@ -1667,4 +1607,101 @@ export default {
   'Outra sessão': '再练一次',
   'Voltar à fila': '返回队列',
   'Ficaram em "Revisar"': '仍标记为"复习"',
+  'O que vai em cada arquivo': '每个文件包含的内容',
+  'O que vai': '包含内容',
+  'PDF e EPUB': 'PDF 和 EPUB',
+  Progresso: '进度',
+  Imagens: '图片',
+  'Reabre como Caderno': '可重新作为笔记本打开',
+  Sim: '是',
+  Não: '否',
+  'Não há': '无',
+  'Só para ler': '仅供阅读',
+  'Só a capa': '仅封面',
+  'Só as dos conteúdos': '仅内容备注',
+  'Só refazendo, com perdas': '只能通过重建，且会有丢失',
+  'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
+    '你学习时停下的位置不会包含在任何文件中：请使用书签。',
+  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    '将笔记本的 EPUB、.shn 或 JSON 拖到这里，或点击选择',
+  'EPUB, .shn ou JSON do Caderno': '笔记本的 EPUB、.shn 或 JSON',
+  'Envie o EPUB, o .shn ou o JSON do Caderno.': '请上传笔记本的 EPUB、.shn 或 JSON。',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
+    '“{arquivo}”是 PDF。PDF 请使用“管理笔记本 (PDF)”。这里请上传笔记本的 EPUB、.shn 或 JSON。',
+  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    '将笔记本的 PDF、.shn 或 JSON 拖到这里，或点击选择',
+  'PDF, .shn ou JSON do Caderno': '笔记本的 PDF、.shn 或 JSON',
+  'Envie o PDF, o .shn ou o JSON do Caderno.': '请上传笔记本的 PDF、.shn 或 JSON。',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
+    '“{arquivo}”是 EPUB。EPUB 请使用“管理笔记本 (EPUB)”。这里请上传笔记本的 PDF、.shn 或 JSON。',
+  'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    '提醒：.shn 是笔记本的主文件，网站不保存任何内容。PDF 和 EPUB 用于阅读和学习。',
+  'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
+    '注意：从 4.0.0 版起，本版本的笔记本（.shn 和 JSON）、PDF、EPUB 和书签将无法在应用中打开，也不会被转换。PDF 和 EPUB 仍可在任何阅读器中阅读。',
+  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    '请打开笔记本的 .shn、JSON 或 PDF 来复习内容。',
+  'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
+    '打开笔记本（.shn、JSON、PDF 或 EPUB）来学习或复习。',
+  'Caderno atualizado para o download': '笔记本已更新，可供下载',
+  'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    '为了更安全、文件更小，请将笔记本保存为 .shn，并单独下载 PDF 或 EPUB。',
+  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
+    '.shn 是笔记本的主文件。此文件带有一份数据副本，可在应用中重新打开，但它是用来阅读和学习的。',
+  'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
+    '此文件用于阅读和学习。笔记本保存在 .shn 或 JSON 中：请将其中一个与此文件一起保存。',
+  'Para revisar no app, abra o .shn ou o JSON deste Caderno.':
+    '要在应用中复习，请打开此笔记本的 .shn 或 JSON。',
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o .shn ou o JSON do Caderno.':
+    '此笔记本的数据副本在应用外被修改，无法使用。请打开笔记本的 .shn 或 JSON。',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o .shn ou o JSON do Caderno.':
+    '此笔记本没有数据副本：文件可能已在其他程序中转换或编辑。请打开笔记本的 .shn 或 JSON。',
+  'Este arquivo é só para ler. Para revisar, abra também o .shn ou o JSON deste Caderno.':
+    '此文件仅供阅读。要复习，请同时打开此笔记本的 .shn 或 JSON。',
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o .shn, o JSON ou outro Caderno íntegro com o mesmo id.':
+    '此笔记本的 JSON 副本已损坏：文件可能在应用之外被转换或编辑过。请打开 .shn、JSON，或另一个相同 id 的完好笔记本。',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o .shn ou o JSON do Caderno.':
+    'EPUB 的文本和结构超过 120 MiB。请使用笔记本的 .shn 或 JSON。',
+  'Cadernos fora do calendário, à espera do .shn ou do JSON: {n}.':
+    '未列入日历的笔记本（等待 .shn 或 JSON）：{n} 本。',
+  'Um Caderno grande pode levar alguns segundos.': '较大的笔记本可能需要几秒钟。',
+  'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
+    '更改只保存在 .shn 或 JSON 中：请使用“保存我的笔记本”。',
+  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': '笔记本文件（.shn、JSON、PDF 或 EPUB）',
+  'Escolher o .shn ou o JSON deste Caderno': '选择此笔记本的 .shn 或 JSON',
+  'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.': '请发送笔记本的 .shn、JSON、PDF 或 EPUB。',
+  'Você enviou um PDF ou EPUB completo, sem o .shn nem o JSON. Use "Salvar meu Caderno" para guardar o Caderno.':
+    '你发送了完整版 PDF 或 EPUB，但没有 .shn 或 JSON。请用“保存我的笔记本”保存笔记本。',
+  'Guarda os textos, as imagens e o progresso num arquivo só. Guarde-o para continuar depois.':
+    '将文本、图片和进度保存在一个文件里。请保存好，以便以后继续。',
+  'Salvar em JSON': '保存为 JSON',
+  'Arquivo de texto, sem compactação. De imagem, guarda só a capa.':
+    '未压缩的文本文件。图片只保存封面。',
+  'O .shn, o PDF e o EPUB num arquivo só.': '.shn、PDF 和 EPUB，打包在一个文件里。',
+  'Conteúdo acrescentado. Salve o Caderno para guardar.': '已添加内容。请保存笔记本以保留它。',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    '你打开的是完整版笔记本。为了更安全、文件更小，请将笔记本保存为 .shn，并单独下载 PDF 或 EPUB。',
+  'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
+    '版本 {n} 的笔记本未打开：请打开它的 .shn 或 JSON 以复习最新版本。',
+  'Baixar agora o .shn e o Caderno leve (ZIP)': '立即下载 .shn 和轻量版笔记本（ZIP）',
+  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
+    'PDF、TXT、MD、.shn 或 JSON · 可一次选择多个文件',
+  'Aguardando o Caderno': '等待笔记本',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
+    '不支持的格式：“{x}”。请使用 PDF、TXT、MD、SRT、VTT、SHN 或 JSON。',
+  'Este arquivo não é um .shn do Aprendendo Palavras.': '此文件不是 Aprendendo Palavras 的 .shn。',
+  'Este arquivo .shn foi salvo por uma versão mais nova do app. Atualize a página e abra de novo.':
+    '此 .shn 文件由更新版本的应用保存。请刷新页面后重新打开。',
+  'O arquivo .shn está incompleto ou corrompido.': '.shn 文件不完整或已损坏。',
+  'A lista de arquivos do .shn está ausente ou corrompida.': '.shn 中的文件列表缺失或已损坏。',
+  'O .shn tem um arquivo que não deveria estar nele.': '.shn 中有一个不应存在的文件。',
+  'Falta um arquivo dentro do .shn.': '.shn 中缺少一个文件。',
+  'O .shn foi alterado fora do app e não pode ser aberto.': '.shn 在应用外被修改，无法打开。',
+  'O .shn tem um arquivo com um caminho não permitido.': '.shn 中有一个路径不被允许的文件。',
+  'O .shn aceita só imagens PNG, JPEG e WebP.': '.shn 只接受 PNG、JPEG 和 WebP 图片。',
+  'O .shn tem imagens que esta versão do app não sabe onde usar. Atualize a página e abra de novo.':
+    '.shn 中有此版本的应用不知道用在何处的图片。请刷新页面后重新打开。',
+  'O arquivo .shn é grande demais (limite de 120 MB).': '.shn 文件太大（上限 120 MB）。',
+  'O texto do .shn é grande demais (limite de 20 MB).': '.shn 的文本太大（上限 20 MB）。',
+  'Uma imagem do .shn é grande demais (limite de 2 MB).': '.shn 中有图片太大（上限 2 MB）。',
+  'O .shn chegou ao limite de 1.000 imagens.': '.shn 已达到 1,000 张图片的上限。',
 };

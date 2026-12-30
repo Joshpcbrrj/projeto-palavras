@@ -20,6 +20,7 @@ import { notebookEntry } from '../../files/importer.js';
 import { NOTEBOOK_MESSAGES, pendingBrokenCopyNotice } from '../../study/notebook.js';
 import { appendLessonFromMaterial } from '../../study/notebook-material.js';
 import { emptyOpenNotebooksState, registerOpenNotebook } from '../../study/open-notebooks.js';
+import { NOTEBOOK_ACCEPT } from '../../study/notebook-file-types.js';
 import { downloadBaseName, openedFileName } from '../../study/notebook-name.js';
 import { notebookType } from '../../study/notebook-types.js';
 import { needsMixed, turnMixed } from '../../study/notebook-type-change.js';
@@ -156,7 +157,7 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
           class="input"
           type="file"
           id="uploadedNotebook"
-          accept=".json,.pdf,.epub,application/json,application/pdf,application/epub+zip"
+          accept="${NOTEBOOK_ACCEPT}"
           multiple
         />
         <span class="field__help">${t.uploadHelp}</span>

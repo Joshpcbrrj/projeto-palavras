@@ -28,8 +28,9 @@ Dizer com clareza o que já está num arquivo e o que existe só nesta página. 
 ## Regras
 
 - O app nunca afirma que o aparelho gravou o arquivo: o navegador só recebeu o pedido de download.
-- O PDF e o EPUB não quitam a pendência do Caderno: só o JSON, sozinho ou no ZIP.
-- No card, o selo "Editado nesta visita" acompanha a pendência até o JSON ser baixado.
+- O PDF e o EPUB não quitam a pendência do Caderno: só o `.shn` (sozinho ou no ZIP) e o JSON. Com mudanças pendentes, a linha diz, depois de baixar o PDF ou o EPUB, que elas só ficam guardadas no `.shn` ou no JSON e pede "Salvar meu Caderno".
+- No card, o selo "Editado nesta visita" acompanha a pendência até o `.shn` ou o JSON ser baixado.
+- No painel do Caderno, "Preparando o arquivo…" avisa que um Caderno grande pode levar alguns segundos. A linha aparece antes de a geração começar.
 
 ## Acessibilidade e idiomas
 

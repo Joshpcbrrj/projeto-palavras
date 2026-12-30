@@ -36,7 +36,7 @@ Praticar em poucos minutos o que mais precisa de atenção, de todos os Cadernos
 - **Texto:** entram só os trechos marcados "Revisar", com a tradução alinhada, se houver. "Entendi" desmarca o trecho.
 - Cada item aparece uma vez, em ordem sorteada. A mesma palavra em dois conteúdos conta como dois itens.
 - Só a marca muda: a etapa, as datas (do conteúdo e do item) e os dias de estudo ficam como estavam. A versão do Caderno sobe uma vez no download.
-- Só com itens já sabidos, não há sessão. Caderno de recordação, conteúdo fora do estudo, Caderno em conflito ou à espera do JSON não entram.
+- Só com itens já sabidos, não há sessão. Caderno de recordação, conteúdo fora do estudo, Caderno em conflito ou à espera do `.shn` ou do JSON não entram.
 
 ## Erros e recuperação
 

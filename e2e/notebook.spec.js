@@ -11,6 +11,7 @@ import {
   expect,
   test,
   checkAccessibility,
+  readNotebook,
 } from './support.js';
 import { TYPES } from '../js/config.js';
 import {
@@ -33,7 +34,7 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
 
   await expect(dialog.getByRole('heading', { name: 'Caderno pronto para baixar' })).toBeVisible();
   await checkAccessibility(page, 'Caderno pronto para baixar');
-  // Prompt 21: "Salvar meu Caderno" (o JSON) é a ação principal; o resto fica abaixo.
+  // Prompt 21: "Salvar meu Caderno" (o `.shn`) é a ação principal; o resto fica abaixo.
   const save = dialog.getByRole('button', { name: 'Salvar meu Caderno' });
   await expect(save).toBeVisible();
   await expect(dialog.getByRole('group', { name: 'Versão para ler ou imprimir' })).toBeVisible();
@@ -44,8 +45,8 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   await checkAccessibility(page, 'Caderno pronto para baixar, com Mais opções');
   await save.focus();
   const original = await download(page, () => page.keyboard.press('Enter'));
-  expect(original.nome).toBe('caderno_caderno-de-teste.json');
-  const notebook = JSON.parse(original.bytes.toString());
+  expect(original.nome).toBe('caderno_caderno-de-teste.shn');
+  const notebook = await readNotebook(original);
   expect(notebook.titulo).toBe(TITLE);
   expect(notebook.versaoConteudo).toBe(1);
   await dialog.getByRole('button', { name: 'Fechar' }).click();
@@ -78,7 +79,7 @@ test('cria um Caderno, salva, edita uma lição e baixa a versão nova', async (
   const newOne = await download(page, () =>
     dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const edited = JSON.parse(newOne.bytes.toString());
+  const edited = await readNotebook(newOne);
   expect(edited.id).toBe(notebook.id);
   expect(edited.versaoConteudo).toBe(2);
   expect(JSON.stringify(edited)).toContain('bread');
@@ -215,7 +216,7 @@ test('revisão do Caderno: estuda a lição atrasada, conclui e baixa a versão 
   const saved = await download(page, () =>
     reviewed.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const json = JSON.parse(saved.bytes.toString());
+  const json = await readNotebook(saved);
   expect(json.versaoConteudo).toBe(2);
   expect(json.sessoes[0].etapaRevisao).toBe(1);
   expect(json.sessoes[0].dataRevisao > notebook.sessoes[0].dataRevisao).toBe(true);
@@ -270,7 +271,7 @@ test('notas do Caderno: cria com a barra e o link, desliga a seção e baixa a v
   const saved = await download(page, () =>
     openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const json = JSON.parse(saved.bytes.toString());
+  const json = await readNotebook(saved);
   expect(json.versaoConteudo).toBe(fixture.versaoConteudo + 1);
   expect(json.notasAtivas).toBe(false);
   expect(json.notas).toEqual([
@@ -309,8 +310,8 @@ test('nome do arquivo: revisa e baixa com o nome aberto; renomeia e baixa cadern
   const reviewed = await download(page, () =>
     openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  expect(reviewed.nome).toBe('meu-ingles.json');
-  expect(JSON.parse(reviewed.bytes.toString()).versaoConteudo).toBe(notebook.versaoConteudo + 1);
+  expect(reviewed.nome).toBe('meu-ingles.shn');
+  expect((await readNotebook(reviewed)).versaoConteudo).toBe(notebook.versaoConteudo + 1);
 
   const rename = openEntry.getByRole('button', { name: `Editar Caderno · ${TITLE}` });
   await rename.click();
@@ -334,8 +335,8 @@ test('nome do arquivo: revisa e baixa com o nome aberto; renomeia e baixa cadern
   const renamed = await download(page, () =>
     openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  expect(renamed.nome).toBe('caderno_ingles-trabalho.json');
-  const json = JSON.parse(renamed.bytes.toString());
+  expect(renamed.nome).toBe('caderno_ingles-trabalho.shn');
+  const json = await readNotebook(renamed);
   expect(json.titulo).toBe('Inglês — Trabalho');
   expect(Object.keys(json).sort()).toEqual(Object.keys(notebook).sort());
   const epub = await download(page, () =>
@@ -379,7 +380,7 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   const created = await download(page, () =>
     dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const first = JSON.parse(created.bytes.toString());
+  const first = await readNotebook(created);
   expect(first.tipo).toBe('musica');
   expect(first).not.toHaveProperty('revisao');
   expect(first.sessoes[0]).toMatchObject({
@@ -405,7 +406,7 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   const appended = await download(page, () =>
     dialog.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const second = JSON.parse(appended.bytes.toString());
+  const second = await readNotebook(appended);
   expect(second.sessoes[1]).toMatchObject({
     tipo: 'letra',
     estudar: false,
@@ -439,7 +440,7 @@ test('tipos: Caderno de Música, letra em outro idioma com campos e etiquetas, t
   const edited = await download(page, () =>
     openEntry.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  const third = JSON.parse(edited.bytes.toString());
+  const third = await readNotebook(edited);
   expect(third.sessoes[1].tipo).toBe('anotacao');
   expect(third.sessoes[1].campos).toEqual({ artista: 'Manu Chao', ano: 1998 });
   expect(third.versaoConteudo).toBe(second.versaoConteudo + 1);

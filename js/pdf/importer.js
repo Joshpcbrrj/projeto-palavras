@@ -8,6 +8,7 @@
  * 3. texto livre (tratado como um texto para leitura/estudo).
  */
 
+import { isShnFile, readShnFile } from '../files/shn-importer.js';
 import {
   extension,
   ImportError,
@@ -231,9 +232,10 @@ export function isAudioFile(file) {
 /**
  * Lê um arquivo selecionado pelo usuário.
  * @param {File} file
+ * @param {{loadZip?: Function}} [options] carregador do fflate (injetável para testes)
  * @returns {Promise<object[]>} lista de materiais (um arquivo JSON pode conter vários)
  */
-export async function readFile(file) {
+export async function readFile(file, { loadZip } = {}) {
   const name = file.name || 'arquivo';
   const ext = extension(name);
 
@@ -256,7 +258,10 @@ export async function readFile(file) {
   if (['txt', 'md', 'text', 'markdown'].includes(ext) || file.type.startsWith('text/')) {
     return [parseText(await readFileText(file), name)];
   }
-  throw new ImportError(`Formato não suportado: "${name}". Use PDF, TXT, MD, SRT, VTT ou JSON.`);
+  if (await isShnFile(file)) return readShnFile(file, { loadZip });
+  throw new ImportError(
+    `Formato não suportado: "${name}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.`
+  );
 }
 
 export {

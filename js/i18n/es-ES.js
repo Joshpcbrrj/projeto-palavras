@@ -545,8 +545,6 @@ export default {
   'Nenhuma frase encontrada no texto.': 'No se encontraron frases en el texto.',
   'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
     'Abre PDF de la app u otros PDF con texto seleccionable, archivos TXT/MD o copias JSON. No se admiten PDF escaneados sin texto seleccionable.',
-  'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
-    'PDF, TXT, MD o JSON · varios archivos a la vez',
   'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
     'Abre un PDF exportado para retomar un repaso o un PDF con texto seleccionable para estudiar su contenido.',
   'Arquivos abertos ({n})': 'Archivos abiertos ({n})',
@@ -681,8 +679,6 @@ export default {
     'No se pudo abrir "{x}". El PDF puede estar dañado.',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     '"{x}" no tiene texto seleccionable (puede ser un PDF escaneado o de imagen).',
-  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
-    'Formato no admitido: "{x}". Usa PDF, TXT, MD, SRT, VTT o JSON.',
   'Kit de estudo (PDF + MP3)': 'Paquete de estudio (PDF + MP3)',
   'Exportar áudio (MP3)': 'Exportar audio (MP3)',
   '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · fragmentos: {n} · ≈ {d} · MP3 ≈ {v} MB',
@@ -894,50 +890,19 @@ export default {
   'dia que ainda não chegou': 'día que aún no ha llegado',
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
-  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
-    'La copia de los datos de este cuaderno se modificó fuera de la app y no se puede usar. Abre el JSON del cuaderno.',
-  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
-    'Este cuaderno no tiene la copia de los datos: el archivo puede haberse convertido o editado en otro programa. Abre el JSON del cuaderno.',
-  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
-    'Este es un cuaderno ligero: depende del JSON. Abre también el JSON de este cuaderno para repasar.',
   'Arquivos do Caderno': 'Archivos del cuaderno',
-  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    'Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
-  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
-    'El JSON es el archivo principal del cuaderno. Este archivo lleva una copia para volver a abrirlo en la app, pero está hecho para leer y estudiar.',
   'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
     'Para volver a abrirlo en la app, no conviertas ni edites este archivo en otros programas.',
-  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
-    'Este es un cuaderno ligero, sin la copia de los datos. El JSON es el archivo principal: guárdalo junto con este archivo, que es para leer y estudiar.',
-  'Para revisar no app, abra o JSON deste Caderno.':
-    'Para repasar en la app, abre el JSON de este cuaderno.',
-  'Aguardando o JSON': 'Esperando el JSON',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
-  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
-    'Recordatorio: el JSON es el archivo principal del cuaderno, y el sitio no guarda nada. El PDF y el EPUB son para leer y estudiar.',
-  'Aviso: a partir da versão 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
-    'Aviso: a partir de la versión 4.0.0, los cuadernos, PDF, EPUB y marcapáginas de esta versión dejarán de abrirse en la app y no se convertirán. El PDF y el EPUB siguen siendo legibles en cualquier lector.',
-  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    'Abriste un cuaderno completo. Para más seguridad y archivos más pequeños, descarga el cuaderno y el JSON por separado.',
-  'Baixar agora o JSON e o Caderno leve (ZIP)':
-    'Descargar ahora el JSON y el cuaderno ligero (ZIP)',
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
     'Hay archivos de este cuaderno con versiones distintas. El más reciente es "{nome}", versión {n}.',
-  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
-    'El JSON de la versión {n} no está abierto: ábrelo para repasar la versión más reciente.',
   'Baixar arquivos do Caderno': 'Descargar archivos del cuaderno',
   'Salvar meu Caderno': 'Guardar mi cuaderno',
-  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
-    'Este archivo es tu cuaderno. Guárdalo para continuar después.',
   'Versão para ler ou imprimir': 'Versión para leer o imprimir',
   'Caderno completo': 'Cuaderno completo',
   'PDF completo': 'PDF completo',
   'EPUB completo': 'EPUB completo',
-  'O JSON, o PDF e o EPUB leves num arquivo só.':
-    'El JSON y el PDF y el EPUB ligeros en un solo archivo.',
-  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
-    'Enviaste un cuaderno completo sin el JSON. Usa "Guardar mi cuaderno" para guardar el JSON por separado.',
   'Baixar tudo (ZIP)': 'Descargar todo (ZIP)',
   'Baixar PDF': 'Descargar PDF',
   'Baixar EPUB': 'Descargar EPUB',
@@ -946,8 +911,6 @@ export default {
     'No se pudieron descargar los archivos del cuaderno.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
-  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
-    'La copia del JSON de este cuaderno está rota: probablemente el archivo se convirtió o editó fuera de la app. Abre el JSON por separado u otro cuaderno íntegro con el mismo id.',
   'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
     'La última vez, la copia del JSON de tu cuaderno se rompió. Evita abrir o convertir el archivo fuera de la app para impedir el problema.',
   'Cópia do JSON quebrada': 'Copia del JSON rota',
@@ -981,8 +944,6 @@ export default {
     'La fecha y la hora internas de creación de cada contenido (la app usa las del momento en que rehace el JSON).',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'No se pudo leer el EPUB. El archivo puede estar incompleto o dañado. Usa otra copia o el JSON.',
-  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
-    'El texto y la estructura del EPUB superan los 120 MiB. Usa el JSON del cuaderno.',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'La imagen de portada del EPUB falta, tiene un formato incompatible o supera el límite.',
   'Um ou mais capítulos do EPUB não puderam ser lidos.':
@@ -1031,12 +992,9 @@ export default {
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     'Viene del material. Tu elección vale más que la detección automática.',
   'Acrescentar conteúdo': 'Añadir contenido',
-  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Archivo del cuaderno (JSON, PDF o EPUB)',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     'El archivo enviado no se modifica: la app genera una versión nueva para descargar.',
-  'Escolher o JSON deste Caderno': 'Elegir el JSON de este cuaderno',
   'Lendo o Caderno…': 'Leyendo el cuaderno…',
-  'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Envía el JSON, el PDF o el EPUB del cuaderno.',
   'Caderno pronto para baixar': 'Cuaderno listo para descargar',
   'Caderno criado.': 'Cuaderno creado.',
   'Conteúdo adicionado ao Caderno.': 'Contenido añadido al cuaderno.',
@@ -1134,7 +1092,6 @@ export default {
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     'Repaso registrado. Descarga la nueva versión del Cuaderno para guardarlo.',
   'Revisado no app, ainda não baixado': 'Repasado en la app, aún sin descargar',
-  'JSON de jornada atualizado': 'JSON de recorrido actualizado',
   'Resumo da revisão': 'Resumen del repaso',
   'Conteúdos revisados: {n}': 'Contenidos repasados: {n}',
   'Lembrei: {n}': 'Lo recordé: {n}',
@@ -1173,10 +1130,6 @@ export default {
   'Gerenciar Caderno (PDF)': 'Gestionar cuaderno (PDF)',
   'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'Mira las páginas del cuaderno, borra páginas y contenidos, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app genera una versión nueva para descargar.',
-  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
-    'Arrastra aquí el PDF o el JSON del cuaderno o haz clic para elegir',
-  'PDF ou JSON do Caderno': 'PDF o JSON del cuaderno',
-  'Envie o PDF ou o JSON do Caderno.': 'Envía el PDF o el JSON del cuaderno.',
   'Abrir outro Caderno?': '¿Abrir otro cuaderno?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'Los cambios de este cuaderno aún no se han descargado y se perderán.',
@@ -1243,8 +1196,6 @@ export default {
     'Después de renombrar, los archivos descargados pasan a llamarse caderno_<título>.',
   'Caderno renomeado.': 'Cuaderno renombrado.',
   'Caderno renomeado: {titulo}': 'Cuaderno renombrado: {titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'Abre el JSON o el PDF del cuaderno para repasar los contenidos.',
   'Abra o EPUB do Caderno para revisar os conteúdos.':
     'Abre el EPUB del cuaderno para repasar los contenidos.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
@@ -1253,14 +1204,6 @@ export default {
   'Gerenciar Caderno (EPUB)': 'Gestionar cuaderno (EPUB)',
   'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'Mira los capítulos del cuaderno, borra secciones y contenidos, cambia el orden y las fechas de repaso y marca los elementos. El archivo enviado no cambia: la app crea una versión nueva para descargar.',
-  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
-    'Arrastra aquí el EPUB o el JSON del cuaderno o haz clic para elegir',
-  'EPUB ou JSON do Caderno': 'EPUB o JSON del cuaderno',
-  'Envie o EPUB ou o JSON do Caderno.': 'Envía el EPUB o el JSON del cuaderno.',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
-    '"{arquivo}" es un PDF. Para él, usa Gestionar cuaderno (PDF). Aquí, envía el EPUB o el JSON del cuaderno.',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
-    '"{arquivo}" es un EPUB. Para él, usa Gestionar cuaderno (EPUB). Aquí, envía el PDF o el JSON del cuaderno.',
   'Capítulos do Caderno': 'Capítulos del cuaderno',
   Capítulo: 'Capítulo',
   'Capítulo {n} de {total}': 'Capítulo {n} de {total}',
@@ -1411,10 +1354,8 @@ export default {
   'Escreva como quiser: as quebras de linha ficam.':
     'Escribe como quieras: los saltos de línea se mantienen.',
   'Novo conteúdo · {titulo}': 'Nuevo contenido · {titulo}',
-  'Conteúdo acrescentado. Baixe o JSON para guardar.':
-    'Contenido añadido. Descarga el JSON para guardarlo.',
-  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
-    'Este cuaderno solo se guarda cuando descargas el JSON. No se guarda nada en el sitio.',
+  'Este Caderno só fica guardado quando você salva o .shn ou o JSON. Nada é guardado no site.':
+    'Este cuaderno solo se guarda cuando guardas el .shn o el JSON. No se guarda nada en el sitio.',
   'Escreva o texto do conteúdo.': 'Escribe el texto del contenido.',
   'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
     'Este tipo de cuaderno no acepta contenidos de este tipo. Para reunir contenidos de otros temas, usa un cuaderno Mixto.',
@@ -1452,8 +1393,6 @@ export default {
   'Abrir Caderno': 'Abrir cuaderno',
   'Comece um Caderno novo: idiomas, música, culinária, misto…':
     'Empieza un cuaderno nuevo: idiomas, música, cocina, mixto…',
-  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
-    'Abre un cuaderno (JSON, PDF o EPUB) para estudiar o repasar.',
   'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
     'Cambia el título y el tipo, y gestiona los contenidos y el modo de repaso.',
   'Caderno ou texto': 'Cuaderno o texto',
@@ -1668,8 +1607,6 @@ export default {
   'As mudanças estão só neste Caderno aberto.': 'Los cambios solo están en este cuaderno abierto.',
   'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
     'Usa "Guardar mi cuaderno" para guardar la versión nueva en un archivo.',
-  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
-    'Los cambios solo quedan guardados en el JSON: usa "Guardar mi cuaderno".',
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     'Los cambios nuevos no se incluirán en esta descarga. Vuelve a descargar el cuaderno para incluirlos.',
   'Editado nesta visita': 'Editado en esta visita',
@@ -1711,8 +1648,6 @@ export default {
   'Abra um Caderno para ver as revisões.': 'Abre un cuaderno para ver los repasos.',
   'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
     'Cuadernos fuera del calendario, con dos copias diferentes: {n}.',
-  'Cadernos fora do calendário, à espera do JSON: {n}.':
-    'Cuadernos fuera del calendario, a la espera del JSON: {n}.',
   'Ver os Cadernos abertos': 'Ver los cuadernos abiertos',
   'Este conteúdo não está mais na revisão de hoje.':
     'Este contenido ya no está en el repaso de hoy.',
@@ -1772,4 +1707,112 @@ export default {
   'Outra sessão': 'Otra sesión',
   'Voltar à fila': 'Volver a la cola',
   'Ficaram em "Revisar"': 'Siguen en "Repasar"',
+  'O que vai em cada arquivo': 'Qué va en cada archivo',
+  'O que vai': 'Qué va',
+  'PDF e EPUB': 'PDF y EPUB',
+  Progresso: 'Progreso',
+  Imagens: 'Imágenes',
+  'Reabre como Caderno': 'Se reabre como cuaderno',
+  Sim: 'Sí',
+  Não: 'No',
+  'Não há': 'No hay',
+  'Só para ler': 'Solo para leer',
+  'Só a capa': 'Solo la portada',
+  'Só as dos conteúdos': 'Solo las de los contenidos',
+  'Só refazendo, com perdas': 'Solo rehaciéndolo, con pérdidas',
+  'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
+    'El punto donde dejaste el estudio no va en ninguno de ellos: usa el marcapáginas.',
+  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'Arrastra aquí el EPUB, el .shn o el JSON del cuaderno o haz clic para elegir',
+  'EPUB, .shn ou JSON do Caderno': 'EPUB, .shn o JSON del cuaderno',
+  'Envie o EPUB, o .shn ou o JSON do Caderno.': 'Envía el EPUB, el .shn o el JSON del cuaderno.',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
+    '"{arquivo}" es un PDF. Para él, usa Gestionar cuaderno (PDF). Aquí, envía el EPUB, el .shn o el JSON del cuaderno.',
+  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'Arrastra aquí el PDF, el .shn o el JSON del cuaderno o haz clic para elegir',
+  'PDF, .shn ou JSON do Caderno': 'PDF, .shn o JSON del cuaderno',
+  'Envie o PDF, o .shn ou o JSON do Caderno.': 'Envía el PDF, el .shn o el JSON del cuaderno.',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
+    '"{arquivo}" es un EPUB. Para él, usa Gestionar cuaderno (EPUB). Aquí, envía el PDF, el .shn o el JSON del cuaderno.',
+  'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    'Recordatorio: el .shn es el archivo principal del cuaderno, y el sitio no guarda nada. El PDF y el EPUB son para leer y estudiar.',
+  'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
+    'Aviso: a partir de la versión 4.0.0, los cuadernos (.shn y JSON), PDF, EPUB y marcapáginas de esta versión dejarán de abrirse en la app y no se convertirán. El PDF y el EPUB siguen siendo legibles en cualquier lector.',
+  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'Abre el .shn, el JSON o el PDF del cuaderno para repasar los contenidos.',
+  'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Abre un cuaderno (.shn, JSON, PDF o EPUB) para estudiar o repasar.',
+  'Caderno atualizado para o download': 'Cuaderno actualizado para la descarga',
+  'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    'Para más seguridad y archivos más pequeños, guarda el cuaderno en .shn y descarga el PDF o el EPUB por separado.',
+  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
+    'El .shn es el archivo principal del cuaderno. Este archivo lleva una copia de los datos para volver a abrirlo en la app, pero está hecho para leer y estudiar.',
+  'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
+    'Este archivo es para leer y estudiar. El cuaderno está en el .shn o en el JSON: guarda uno de ellos junto con este archivo.',
+  'Para revisar no app, abra o .shn ou o JSON deste Caderno.':
+    'Para repasar en la app, abre el .shn o el JSON de este cuaderno.',
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o .shn ou o JSON do Caderno.':
+    'La copia de los datos de este cuaderno se modificó fuera de la app y no se puede usar. Abre el .shn o el JSON del cuaderno.',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o .shn ou o JSON do Caderno.':
+    'Este cuaderno no tiene la copia de los datos: el archivo puede haberse convertido o editado en otro programa. Abre el .shn o el JSON del cuaderno.',
+  'Este arquivo é só para ler. Para revisar, abra também o .shn ou o JSON deste Caderno.':
+    'Este archivo es solo para leer. Para repasar, abre también el .shn o el JSON de este cuaderno.',
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o .shn, o JSON ou outro Caderno íntegro com o mesmo id.':
+    'La copia del JSON de este cuaderno está rota: probablemente el archivo se convirtió o editó fuera de la app. Abre el .shn, el JSON u otro cuaderno íntegro con el mismo id.',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o .shn ou o JSON do Caderno.':
+    'El texto y la estructura del EPUB superan los 120 MiB. Usa el .shn o el JSON del cuaderno.',
+  'Cadernos fora do calendário, à espera do .shn ou do JSON: {n}.':
+    'Cuadernos fuera del calendario, a la espera del .shn o del JSON: {n}.',
+  'Um Caderno grande pode levar alguns segundos.': 'Un cuaderno grande puede tardar unos segundos.',
+  'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
+    'Los cambios solo quedan guardados en el .shn o en el JSON: usa "Guardar mi cuaderno".',
+  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Archivo del cuaderno (.shn, JSON, PDF o EPUB)',
+  'Escolher o .shn ou o JSON deste Caderno': 'Elegir el .shn o el JSON de este cuaderno',
+  'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
+    'Envía el .shn, el JSON, el PDF o el EPUB del cuaderno.',
+  'Você enviou um PDF ou EPUB completo, sem o .shn nem o JSON. Use "Salvar meu Caderno" para guardar o Caderno.':
+    'Enviaste un PDF o EPUB completo, sin el .shn ni el JSON. Usa "Guardar mi cuaderno" para guardar el cuaderno.',
+  'Guarda os textos, as imagens e o progresso num arquivo só. Guarde-o para continuar depois.':
+    'Guarda los textos, las imágenes y el progreso en un solo archivo. Consérvalo para continuar después.',
+  'Salvar em JSON': 'Guardar en JSON',
+  'Arquivo de texto, sem compactação. De imagem, guarda só a capa.':
+    'Archivo de texto, sin comprimir. De las imágenes, solo guarda la portada.',
+  'O .shn, o PDF e o EPUB num arquivo só.': 'El .shn, el PDF y el EPUB en un solo archivo.',
+  'Conteúdo acrescentado. Salve o Caderno para guardar.':
+    'Contenido añadido. Guarda el cuaderno para conservarlo.',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    'Abriste un cuaderno completo. Para más seguridad y archivos más pequeños, guarda el cuaderno en .shn y descarga el PDF o el EPUB por separado.',
+  'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
+    'El cuaderno de la versión {n} no está abierto: abre su .shn o su JSON para repasar la versión más reciente.',
+  'Baixar agora o .shn e o Caderno leve (ZIP)':
+    'Descargar ahora el .shn y el cuaderno ligero (ZIP)',
+  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
+    'PDF, TXT, MD, .shn o JSON · varios archivos a la vez',
+  'Aguardando o Caderno': 'Esperando el cuaderno',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
+    'Formato no admitido: "{x}". Usa PDF, TXT, MD, SRT, VTT, SHN o JSON.',
+  'Este arquivo não é um .shn do Aprendendo Palavras.':
+    'Este archivo no es un .shn de Aprendendo Palavras.',
+  'Este arquivo .shn foi salvo por uma versão mais nova do app. Atualize a página e abra de novo.':
+    'Este archivo .shn se guardó con una versión más nueva de la app. Actualiza la página y ábrelo de nuevo.',
+  'O arquivo .shn está incompleto ou corrompido.': 'El archivo .shn está incompleto o dañado.',
+  'A lista de arquivos do .shn está ausente ou corrompida.':
+    'La lista de archivos del .shn falta o está dañada.',
+  'O .shn tem um arquivo que não deveria estar nele.':
+    'El .shn tiene un archivo que no debería estar en él.',
+  'Falta um arquivo dentro do .shn.': 'Falta un archivo dentro del .shn.',
+  'O .shn foi alterado fora do app e não pode ser aberto.':
+    'El .shn se modificó fuera de la app y no se puede abrir.',
+  'O .shn tem um arquivo com um caminho não permitido.':
+    'El .shn tiene un archivo con una ruta no permitida.',
+  'O .shn aceita só imagens PNG, JPEG e WebP.': 'El .shn solo admite imágenes PNG, JPEG y WebP.',
+  'O .shn tem imagens que esta versão do app não sabe onde usar. Atualize a página e abra de novo.':
+    'El .shn tiene imágenes que esta versión de la app no sabe dónde usar. Actualiza la página y ábrelo de nuevo.',
+  'O arquivo .shn é grande demais (limite de 120 MB).':
+    'El archivo .shn es demasiado grande (límite de 120 MB).',
+  'O texto do .shn é grande demais (limite de 20 MB).':
+    'El texto del .shn es demasiado grande (límite de 20 MB).',
+  'Uma imagem do .shn é grande demais (limite de 2 MB).':
+    'Una imagen del .shn es demasiado grande (límite de 2 MB).',
+  'O .shn chegou ao limite de 1.000 imagens.': 'El .shn llegó al límite de 1.000 imágenes.',
 };

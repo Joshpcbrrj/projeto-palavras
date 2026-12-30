@@ -72,7 +72,7 @@ export function showNewVersion(
         ${repeatedSummaryHtml(state.repetidas)}
         <p class="field__label">${t.licoes}</p>
         ${lessonListHtml(notebook)}
-        ${notebookDownloadHtml('novo', {
+        ${notebookDownloadHtml('novo', notebook, {
           avisoCopiaQuebrada: pendingBrokenCopyNotice(notebook),
           openEntry: true,
         })}

@@ -1,3 +1,4 @@
+import { NOTEBOOK_ACCEPT } from '../js/study/notebook-file-types.js';
 import { mountScreen } from './helpers/screens.js';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { MenuScreen } from '../js/screens/MenuScreen.js';
@@ -90,12 +91,10 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     expect(go).not.toHaveBeenCalled();
   });
 
-  test('"Abrir Caderno": o seletor aceita JSON, PDF e EPUB e leva os arquivos ao card', () => {
+  test('"Abrir Caderno": o seletor aceita .shn, JSON, PDF e EPUB e leva os arquivos ao card', () => {
     mount();
     const input = root.querySelector('#notebookFiles');
-    expect(input.accept).toBe(
-      '.json,.pdf,.epub,application/json,application/pdf,application/epub+zip'
-    );
+    expect(input.accept).toBe(NOTEBOOK_ACCEPT);
     expect(input.multiple).toBe(true);
     const click = vi.spyOn(input, 'click');
     root.querySelector('[data-home-action="open"]').click();

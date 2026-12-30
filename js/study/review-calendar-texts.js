@@ -36,7 +36,7 @@ export const CALENDAR_TEXTS = Object.freeze({
   noNotebook: 'Abra um Caderno para ver as revisões.',
   back: 'Voltar ao início',
   conflicts: 'Cadernos fora do calendário, com duas cópias diferentes: {n}.',
-  waiting: 'Cadernos fora do calendário, à espera do JSON: {n}.',
+  waiting: 'Cadernos fora do calendário, à espera do .shn ou do JSON: {n}.',
   seeNotebooks: 'Ver os Cadernos abertos',
   gone: 'Este conteúdo não está mais na revisão de hoje.',
 });

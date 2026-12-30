@@ -193,10 +193,13 @@ describe('escolha do Caderno (E13 2/2)', () => {
     expect(notebookFormat(entry('a', 'a.json'))).toBe('JSON');
     expect(notebookFormat(entry('a', 'a.PDF'))).toBe('PDF');
     expect(notebookFormat(entry('a', 'a.epub'))).toBe('EPUB');
-    const created = entry('a', 'caderno_a.json', { created: true, pendingDownload: true });
+    const created = {
+      ...entry('a', 'caderno_a.shn', { created: true, pendingDownload: true }),
+      arquivo: 'shn',
+    };
     expect(notebookFormat(created)).toBe(NOTEBOOK_CHOICE_TEXTS.novo);
-    // Depois do download, o criado passa a ser o JSON baixado.
-    expect(notebookFormat({ ...created, pendingDownload: false })).toBe('JSON');
+    // Depois do download, o criado passa a ser o arquivo baixado.
+    expect(notebookFormat({ ...created, pendingDownload: false })).toBe('SHN');
   });
 
   test('sem Caderno aberto, a lista é vazia (o seletor de arquivo abre direto)', () => {

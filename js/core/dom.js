@@ -93,6 +93,22 @@ export function downloadFile(blob, fileName) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Espera a tela mostrar o que acabou de mudar, antes de um trabalho que trava a página. Numa aba
+ * escondida o navegador não desenha, e o prazo segue sem esperar.
+ */
+export function nextPaint() {
+  return new Promise((resolve) => {
+    const deadline = setTimeout(resolve, 100);
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        clearTimeout(deadline);
+        resolve();
+      }, 0)
+    );
+  });
+}
+
 function readWithFileReader(file, method) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

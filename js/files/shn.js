@@ -90,10 +90,12 @@ export async function packShn(
   return result;
 }
 
+/** Bytes do começo que bastam para reconhecer o arquivo. */
+export const SHN_HEADER_SIZE = 30 + MIMETYPE_PATH.length + SHN_MIMETYPE.length;
+
 /** A primeira entrada é o `mimetype`, sem compressão, com o texto exato. */
-function hasShnMimetype(bytes) {
-  const start = 30 + MIMETYPE_PATH.length;
-  const end = start + SHN_MIMETYPE.length;
+export function hasShnMimetype(bytes) {
+  const end = SHN_HEADER_SIZE;
   if (bytes.length < end) return false;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   return (

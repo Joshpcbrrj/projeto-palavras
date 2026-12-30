@@ -37,7 +37,7 @@ Corrigir ou ampliar um conteúdo que já está num Caderno, e acrescentar conte�
 - Editar não é revisar: a etapa e a data de revisão do conteúdo não mudam.
 - Editar o corpo conta como dia de estudo (Decisão 9). Editar só tipo, campos, etiquetas e a Nota não conta. Nos dois casos, a versão nova sai uma vez por download.
 - Um item que já está no conteúdo não entra de novo ("Essa palavra já está neste conteúdo."). Salvar sem nenhuma mudança é recusado.
-- O Caderno leve aberto sozinho ("Aguardando o JSON") não mostra a lista nem o botão "Editar".
+- O Caderno leve aberto sozinho ("Aguardando o Caderno") não mostra a lista nem o botão "Editar".
 - Trocar o tipo guarda os campos que o tipo novo não usa.
 
 ## Acessibilidade e idiomas

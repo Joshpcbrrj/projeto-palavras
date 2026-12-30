@@ -91,17 +91,17 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 ### Dois jeitos de estudar
 
 - **Por conteúdos avulsos, sem Caderno.** Cada material vira um PDF ou EPUB próprio, com a revisão do próprio arquivo. É o jeito mais simples: nenhum dos avisos de arquivos do Caderno aparece.
-- **Por um Caderno de Estudos.** Vários conteúdos do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por conteúdo (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. Crie o Caderno a partir do material que você está estudando ("Criar Caderno", na área de exportação), converta um PDF ou EPUB avulso ("Converter em Caderno", na tela Revisar) e acrescente novos conteúdos enviando o JSON, o PDF ou o EPUB do Caderno ("Incrementar ao Caderno"). Cada Caderno é de um idioma só (por exemplo, inglês), e cada conteúdo guarda a variante (inglês dos EUA ou do Reino Unido). O app abre o Caderno na tela de revisão, revisa os conteúdos e baixa os arquivos dele. Em **Gerenciar Caderno (PDF ou EPUB)**, você vê as páginas do Caderno e apaga páginas e conteúdos, muda a ordem e as datas de revisão e marca os itens como "Entendi" ou "Revisar", com "Desfazer". Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
-- **Um Caderno começado do zero.** Na tela inicial, **"Criar Caderno"** abre o Caderno sem precisar de um material antes: escolha o tipo (Idiomas, Música, Poesia, Roteiro, Livro, Frases, Anotações, Culinária ou Misto), o modo de revisão e escreva o primeiro conteúdo. O Caderno criado abre na tela Revisar, e o botão **"Novo conteúdo"** do card acrescenta outros, escritos no app. Cada tipo aceita os tipos de conteúdo que combinam com ele, mais Anotação, Palavras, Frases e Texto; o Caderno de Idiomas aceita só Palavras, Frases e Texto, e o Misto aceita todos. Quer pôr uma Receita num Caderno de Música? O app avisa que o tipo é restrito e oferece **"Tornar Misto"**. No **"Editar Caderno"** do card (e do Gerenciar) você troca o título, o criador e o tipo e, na mesma visita, desfaz o "Tornar Misto": o Caderno volta ao tipo anterior, e os conteúdos de outros tipos continuam lá. Baixe o JSON com "Salvar meu Caderno" para guardá-lo.
+- **Por um Caderno de Estudos.** Vários conteúdos do mesmo assunto num só lugar, com metadados (título, idioma, criador, capa), revisão espaçada por conteúdo (1, 3, 7, 14, 30 e 60 dias) e um painel com sequência de estudo, revisões do dia e calendário. Crie o Caderno a partir do material que você está estudando ("Criar Caderno", na área de exportação), converta um PDF ou EPUB avulso ("Converter em Caderno", na tela Revisar) e acrescente novos conteúdos enviando o `.shn`, o JSON, o PDF ou o EPUB do Caderno ("Incrementar ao Caderno"). Cada Caderno é de um idioma só (por exemplo, inglês), e cada conteúdo guarda a variante (inglês dos EUA ou do Reino Unido). O app abre o Caderno na tela de revisão, revisa os conteúdos e baixa os arquivos dele. Em **Gerenciar Caderno (PDF ou EPUB)**, você vê as páginas do Caderno e apaga páginas e conteúdos, muda a ordem e as datas de revisão e marca os itens como "Entendi" ou "Revisar", com "Desfazer". Formato em [`docs/FORMATO-CADERNO.md`](docs/FORMATO-CADERNO.md).
+- **Um Caderno começado do zero.** Na tela inicial, **"Criar Caderno"** abre o Caderno sem precisar de um material antes: escolha o tipo (Idiomas, Música, Poesia, Roteiro, Livro, Frases, Anotações, Culinária ou Misto), o modo de revisão e escreva o primeiro conteúdo. O Caderno criado abre na tela Revisar, e o botão **"Novo conteúdo"** do card acrescenta outros, escritos no app. Cada tipo aceita os tipos de conteúdo que combinam com ele, mais Anotação, Palavras, Frases e Texto; o Caderno de Idiomas aceita só Palavras, Frases e Texto, e o Misto aceita todos. Quer pôr uma Receita num Caderno de Música? O app avisa que o tipo é restrito e oferece **"Tornar Misto"**. No **"Editar Caderno"** do card (e do Gerenciar) você troca o título, o criador e o tipo e, na mesma visita, desfaz o "Tornar Misto": o Caderno volta ao tipo anterior, e os conteúdos de outros tipos continuam lá. Baixe o `.shn` com "Salvar meu Caderno" para guardá-lo.
 - **Vários Cadernos, do jeito que você quiser.** Cada Caderno é um arquivo seu, com o nome que você escolher. Tenha um por idioma ou divida o mesmo idioma por temas: "Inglês — Músicas", "Inglês — Trabalho", "Japonês — Animes", "Grego — Novo Testamento". A tela Revisar abre vários ao mesmo tempo, e o site não guarda nenhuma lista: você organiza os arquivos nas pastas que preferir.
 
 ### Como revisar um Caderno
 
-1. Na tela **Revisar**, abra o JSON do Caderno (ou o PDF ou o EPUB completo; o leve pede o JSON).
+1. Na tela **Revisar**, abra o `.shn` ou o JSON do Caderno (ou o PDF ou o EPUB completo; o leve pede o `.shn` ou o JSON).
 2. Em "Cadernos abertos", use a fila de revisões atrasadas e de hoje para passar pelos conteúdos pendentes, um por vez, ou o botão **"Revisar"** de qualquer conteúdo, mesmo antes da data.
 3. O conteúdo abre na tela de estudo do modo escolhido: Palavras e Frases em flashcards, escuta ativa, ditado ou quiz; Texto em leitura e shadowing, com a voz da variante do conteúdo. Marque "Entendi" ou "Revisar" nos itens (no Texto, as frases para revisar).
 4. Toque em **"Concluir revisão"** e responda pelo conteúdo inteiro: **"Lembrei"** ou **"Preciso rever"**. O app sugere uma resposta pelo que você marcou, mas quem decide é você. A próxima data segue o modo de revisão do Caderno.
-5. De volta à tela Revisar, o Caderno aparece como "Revisado no app, ainda não baixado", com o resumo. Revise mais conteúdos se quiser e use **"Salvar meu Caderno"** para baixar a versão nova: o JSON é atualizado primeiro, e o PDF e o EPUB saem dele. O arquivo que você enviou não muda.
+5. De volta à tela Revisar, o Caderno aparece como "Revisado no app, ainda não baixado", com o resumo. Revise mais conteúdos se quiser e use **"Salvar meu Caderno"** para baixar a versão nova em `.shn`. O arquivo que você enviou não muda.
 
 Com vários Cadernos abertos, use **"Revisar a fila do dia"**, na tela inicial ou no dia de hoje do calendário. A fila junta os conteúdos atrasados e os de hoje, com os mais atrasados primeiro. Escolha quantos revisar agora (2, 5, 10, 20 ou todos): o resto fica em "Para depois", sem mudar de data. Ao concluir um conteúdo, você volta à fila e escolhe seguir para o próximo ou parar. No fim, baixe os Cadernos revisados para guardar as revisões.
 
@@ -111,13 +111,16 @@ Num Caderno de recordação (sem revisão), não há o que revisar: os conteúdo
 
 ### Quais arquivos guardar (Caderno)
 
-O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **JSON é o arquivo principal**, com todos os dados; o PDF e o EPUB são para ler e estudar. O painel de download tem:
+O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **`.shn` é o arquivo principal**, com os textos, as imagens e o progresso num arquivo só; o PDF e o EPUB são para ler e estudar. O painel de download tem:
 
-- **"Salvar meu Caderno"**, a ação principal: baixa o JSON. Este arquivo é o seu Caderno; guarde-o para continuar depois.
-- **"Versão para ler ou imprimir":** o PDF e o EPUB leves, sem a cópia dos dados, então ficam menores. Para revisar no app, abra o JSON (o app reconhece o Caderno leve e pede o JSON se ele estiver faltando).
-- **"Mais opções":** o **Caderno completo**, um PDF ou EPUB com uma cópia do JSON, compactada e protegida por soma de verificação, que reabre no app sozinho (os arquivos ficam maiores, e a cópia deixa de valer se o arquivo for alterado), e **"Baixar tudo (ZIP)"**, com o JSON e os dois leves.
+- **"Salvar meu Caderno (.shn)"**, a ação principal. Este arquivo é o seu Caderno; guarde-o para continuar depois.
+- **"Salvar em JSON"**, logo abaixo: também guarda o Caderno inteiro e reabre no app. De imagem, guarda só a capa, que hoje é a única do Caderno.
+- **"Versão para ler ou imprimir":** o PDF e o EPUB leves, sem a cópia dos dados, então ficam menores. Para revisar no app, abra o `.shn` ou o JSON (o app reconhece o Caderno leve e pede um dos dois se estiver faltando).
+- **"Baixar tudo (ZIP)":** o `.shn` e o PDF e o EPUB leves num arquivo só, sem o JSON.
+- **"O que vai em cada arquivo":** uma tabela que mostra, para o seu Caderno, se os textos, as notas, o progresso e as imagens vão em cada arquivo e qual deles reabre como Caderno.
+- **"Mais opções":** o **Caderno completo**, um PDF ou EPUB com uma cópia do JSON, compactada e protegida por soma de verificação, que reabre no app sozinho (os arquivos ficam maiores, e a cópia deixa de valer se o arquivo for alterado).
 
-Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o JSON, de preferência em mais de um lugar.
+Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o `.shn`, de preferência em mais de um lugar.
 
 **O que já está guardado.** O editor de conteúdo, o card "Cadernos abertos" e o Gerenciar Caderno têm uma linha de estado, com ícone e texto:
 
@@ -125,13 +128,15 @@ Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o JSON, de prefe
 - **✎ Alterações ainda não guardadas:** existem só nesta página. No editor, salve avulso ou adicione a um Caderno; no Gerenciar, use "Salvar meu Caderno".
 - **⏳ Preparando o arquivo…:** você pode continuar escrevendo. O que mudar agora não entra neste arquivo, e o app avisa uma vez.
 - **✓ Arquivo gerado:** o navegador recebeu o arquivo. Confira na pasta de downloads se ele terminou de baixar: o app não sabe se o aparelho gravou.
-- **📓 As mudanças estão só neste Caderno aberto:** o conteúdo entrou no Caderno desta visita, mas ainda não está em nenhum arquivo. Use "Salvar meu Caderno". O PDF e o EPUB não guardam as mudanças: só o JSON (sozinho ou no ZIP) guarda.
+- **📓 As mudanças estão só neste Caderno aberto:** o conteúdo entrou no Caderno desta visita, mas ainda não está em nenhum arquivo. Use "Salvar meu Caderno". O PDF e o EPUB não guardam as mudanças: só o `.shn` (sozinho ou no ZIP) e o JSON guardam.
 
 Nada disso fica no navegador: ao recarregar a página, o que não foi baixado se perde, e o app pergunta antes de sair.
 
-**Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados: o app avisa que a cópia do JSON foi quebrada e pede o JSON (ou outro Caderno íntegro). Com o JSON, você continua estudando normalmente, e o app repete o aviso nos três downloads seguintes, também dentro do novo Caderno.
+**Não faça com o Caderno em outros programas:** não converta o PDF ou o EPUB para outro formato, não "imprima como PDF", não edite nem salve de novo em editores de PDF ou de e-books. Ler em qualquer leitor não tem problema. Um arquivo convertido ou editado perde a cópia dos dados: o app avisa que a cópia do JSON foi quebrada e pede o `.shn`, o JSON ou outro Caderno íntegro. Com um deles, você continua estudando normalmente, e o app repete o aviso nos três downloads seguintes, também dentro do novo Caderno.
 
-**Sem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o JSON a partir dos conteúdos"** lê os conteúdos do próprio PDF ou EPUB e monta um JSON novo. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.
+Um `.shn` alterado fora do app também é recusado, com o motivo.
+
+**Sem o `.shn` nem o JSON:** no Caderno com a cópia quebrada, ou no Caderno leve aberto sozinho, o botão **"Refazer o JSON a partir dos conteúdos"** lê os conteúdos do próprio PDF ou EPUB e monta um JSON novo. A recuperação é parcial: antes de confirmar, o app mostra o que foi recuperado e a lista exata do que se perdeu. O JSON refeito é uma nova versão do Caderno, marcada como recuperada (`recuperadoEm`). Tudo acontece no navegador, sem OCR.
 
 > [!IMPORTANT]
 > **É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:**
@@ -164,7 +169,7 @@ Nada disso fica no navegador: ao recarregar a página, o que não foi baixado se
 <!-- Aviso dos arquivos da versão 3 (Decisões 24 e 97). -->
 
 > [!WARNING]
-> **Arquivos avulsos da versão 3 e a versão 4.0.0.** A partir da 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos (os materiais estudados fora de um Caderno) deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Os Cadernos da versão 3 também deixam de abrir: o suporte vale só do SkillHNotes 1.0 (4.0.0) em diante (Decisão 97). A tela Revisar mostra um aviso quando um desses arquivos está aberto.
+> **Arquivos avulsos da versão 3 e a versão 4.0.0.** A partir da 4.0.0, os PDFs, EPUBs e JSONs de progresso avulsos (os materiais estudados fora de um Caderno) deixam de abrir no app. O PDF e o EPUB continuam legíveis em qualquer leitor. Os Cadernos da versão 3 (`.shn` e JSON) também deixam de abrir: o suporte vale só do SkillHNotes 1.0 (4.0.0) em diante (Decisão 97). A tela Revisar mostra um aviso quando um arquivo avulso do app está aberto.
 
 ## Áudio e compatibilidade
 
@@ -196,7 +201,7 @@ O app funciona no Chrome, no Edge, no Firefox e no Safari, no computador e no ce
 
 - O núcleo usa `<dialog>`, `Object.hasOwn`, `crypto.randomUUID` e `structuredClone`, que pedem Safari 15.4 e Firefox 98. A divisão de palavras em japonês e chinês usa `Intl.Segmenter` quando existe (Firefox 125 ou mais); sem ele, o app divide pelos espaços.
 - Para abrir PDFs, o app usa o pdf.js 4.10.38 (build legacy), a versão mais nova que ainda atende o Safari 16.4 e o Chrome 109 do Windows 7 e 8.1. Ele roda num worker em módulo, que o Firefox só tem a partir da versão 114 (a ESR 115 atende).
-- Num iPhone ou iPad preso no iOS 15 (iPhone 6s, 7 e SE de 1ª geração), o app funciona, mas não abre PDFs: use o Caderno em JSON ("Salvar meu Caderno") e o EPUB, que abrem nesses aparelhos.
+- Num iPhone ou iPad preso no iOS 15 (iPhone 6s, 7 e SE de 1ª geração), o app funciona, mas não abre PDFs: use o Caderno em JSON ("Salvar em JSON") e o EPUB, que abrem nesses aparelhos.
 - O `browserslist` do `package.json` guarda o piso, e o ESLint (`eslint-plugin-compat`) e os testes do projeto recusam recursos acima dele.
 
 ## Privacidade
@@ -243,7 +248,7 @@ O PWA é servido pelo GitHub Pages. O service worker mantém os arquivos estáti
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) — módulos, fluxo do player, PDFs e cache do PWA.
 - [`docs/FORMATO-PDF.md`](docs/FORMATO-PDF.md) — estrutura dos materiais exportados.
 - [`docs/FORMATO-EPUB.md`](docs/FORMATO-EPUB.md) — estrutura do EPUB, reabertura e escolha da biblioteca.
-- [`docs/FORMATO-SHN.md`](docs/FORMATO-SHN.md) — arquivo `.shn`, com o Caderno, as imagens e o progresso (ainda sem tela).
+- [`docs/FORMATO-SHN.md`](docs/FORMATO-SHN.md) — arquivo `.shn`, com o Caderno, as imagens e o progresso.
 - [`docs/FORMATO-PROGRESSO.md`](docs/FORMATO-PROGRESSO.md) — progresso da sessão em JSON: campos, validação e versão.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — análise do produto antes do Caderno (histórico); o plano atual está em [`prompts/README.md`](prompts/README.md) e no [`DECISOES.md`](DECISOES.md).
 

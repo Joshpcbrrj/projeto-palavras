@@ -48,8 +48,9 @@ export const WRITTEN_LESSON_TEXTS = Object.freeze({
   novaLicao: '➕ Novo conteúdo',
   novaLicaoTitulo: 'Novo conteúdo',
   novaLicaoRotulo: 'Novo conteúdo · {titulo}',
-  licaoAcrescentada: 'Conteúdo acrescentado. Baixe o JSON para guardar.',
-  guardar: 'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.',
+  licaoAcrescentada: 'Conteúdo acrescentado. Salve o Caderno para guardar.',
+  guardar:
+    'Este Caderno só fica guardado quando você salva o .shn ou o JSON. Nada é guardado no site.',
 });
 
 const uiLanguage = () => settings.get('idiomaInterface') || DEFAULT_UI_LANGUAGE;

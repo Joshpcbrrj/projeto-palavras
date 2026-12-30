@@ -540,7 +540,7 @@ describe('identificação visível e textos dos arquivos', () => {
       NOTEBOOK_MESSAGES.copiaAlterada,
       NOTEBOOK_MESSAGES.copiaAusente,
       NOTEBOOK_MESSAGES.dependsOnJson,
-      'Aguardando o JSON',
+      'Aguardando o Caderno',
     ];
     for (const language of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
       for (const t of texts) expect(translate(t, language), `${language}: ${t}`).not.toBe(t);

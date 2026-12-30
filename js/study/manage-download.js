@@ -12,6 +12,3 @@ export const markSaved = (session) =>
       ? (session.firstDownload ?? currentNotebook(session))
       : undefined,
   });
-
-// Só esses arquivos preservam o Caderno editável completo.
-export const savesChanges = (file) => file === 'json' || file === 'zip';

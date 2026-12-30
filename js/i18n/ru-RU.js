@@ -541,8 +541,6 @@ export default {
   'Nenhuma frase encontrada no texto.': 'В тексте не найдено предложений.',
   'Abra PDFs do app ou outros PDFs com texto selecionável, arquivos TXT/MD ou backups JSON. PDFs digitalizados sem texto selecionável não são suportados.':
     'Открывайте PDF приложения или другие PDF с выделяемым текстом, файлы TXT/MD и копии JSON. Сканы без выделяемого текста не поддерживаются.',
-  'PDF, TXT, MD ou JSON · vários arquivos de uma vez':
-    'PDF, TXT, MD или JSON · можно несколько файлов',
   'Abra um PDF exportado para retomar uma revisão ou um PDF com texto selecionável para estudar o conteúdo.':
     'Откройте экспортированный PDF, чтобы продолжить повторение, или PDF с выделяемым текстом для изучения.',
   'Arquivos abertos ({n})': 'Открытые файлы ({n})',
@@ -675,8 +673,6 @@ export default {
     'Не удалось открыть «{x}». Возможно, PDF повреждён.',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     'В «{x}» нет выделяемого текста (возможно, это скан).',
-  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT ou JSON.':
-    'Формат не поддерживается: «{x}». Используйте PDF, TXT, MD, SRT, VTT или JSON.',
   'Kit de estudo (PDF + MP3)': 'Учебный комплект (PDF + MP3)',
   'Exportar áudio (MP3)': 'Экспорт аудио (MP3)',
   '{x} · {n} trechos · ≈ {d} · MP3 ≈ {v} MB': '{x} · фрагментов: {n} · ≈ {d} · MP3 ≈ {v} MB',
@@ -887,48 +883,19 @@ export default {
   'dia que ainda não chegou': 'день ещё не наступил',
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
-  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o JSON do Caderno.':
-    'Копия данных этой тетради была изменена вне приложения и не может быть использована. Откройте JSON тетради.',
-  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o JSON do Caderno.':
-    'В этой тетради нет копии данных: файл мог быть преобразован или изменён в другой программе. Откройте JSON тетради.',
-  'Este é um Caderno leve: ele depende do JSON. Abra também o JSON deste Caderno para revisar.':
-    'Это облегчённая тетрадь: ей нужен JSON. Чтобы повторять, откройте также JSON этой тетради.',
   'Arquivos do Caderno': 'Файлы тетради',
-  'Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    'Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
-  'O JSON é o arquivo principal do Caderno. Este arquivo leva uma cópia dele para reabrir no app, mas é feito para ler e estudar.':
-    'JSON — основной файл тетради. В этом файле есть его копия, чтобы снова открыть его в приложении, но он предназначен для чтения и учёбы.',
   'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
     'Чтобы снова открыть его в приложении, не преобразуйте и не редактируйте этот файл в других программах.',
-  'Este é um Caderno leve, sem a cópia dos dados. O JSON é o arquivo principal: guarde-o junto com este arquivo, que é para ler e estudar.':
-    'Это облегчённая тетрадь без копии данных. JSON — основной файл: храните его вместе с этим файлом, который предназначен для чтения и учёбы.',
-  'Para revisar no app, abra o JSON deste Caderno.':
-    'Чтобы повторять в приложении, откройте JSON этой тетради.',
-  'Aguardando o JSON': 'Ожидается JSON',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
-  'Lembrete: o JSON é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
-    'Напоминание: JSON — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
-  'Aviso: a partir da versão 4.0.0, os Cadernos, PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
-    'Внимание: начиная с версии 4.0.0 тетради, PDF, EPUB и закладки из этой версии перестанут открываться в приложении и не будут преобразованы. PDF и EPUB по-прежнему можно читать в любой программе.',
-  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, baixe o Caderno e o JSON separados.':
-    'Вы открыли полную тетрадь. Для большей надёжности и меньшего размера файлов скачайте тетрадь и JSON отдельно.',
-  'Baixar agora o JSON e o Caderno leve (ZIP)': 'Скачать сейчас JSON и облегчённую тетрадь (ZIP)',
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
     'Некоторые файлы этой тетради разных версий. Самый новый — «{nome}», версия {n}.',
-  'O JSON da versão {n} não está aberto: abra-o para revisar a versão mais recente.':
-    'JSON версии {n} не открыт: откройте его, чтобы повторять самую новую версию.',
   'Baixar arquivos do Caderno': 'Скачать файлы тетради',
   'Salvar meu Caderno': 'Сохранить мою тетрадь',
-  'Este arquivo é o seu Caderno. Guarde-o para continuar depois.':
-    'Этот файл — ваша тетрадь. Сохраните его, чтобы продолжить позже.',
   'Versão para ler ou imprimir': 'Версия для чтения или печати',
   'Caderno completo': 'Полная тетрадь',
   'PDF completo': 'Полный PDF',
   'EPUB completo': 'Полный EPUB',
-  'O JSON, o PDF e o EPUB leves num arquivo só.': 'JSON и облегчённые PDF и EPUB в одном файле.',
-  'Você enviou um Caderno completo sem o JSON. Use "Salvar meu Caderno" para guardar o JSON separado.':
-    'Вы отправили полную тетрадь без JSON. Нажмите «Сохранить мою тетрадь», чтобы сохранить JSON отдельно.',
   'Baixar tudo (ZIP)': 'Скачать всё (ZIP)',
   'Baixar PDF': 'Скачать PDF',
   'Baixar EPUB': 'Скачать EPUB',
@@ -936,8 +903,6 @@ export default {
   'Não foi possível baixar os arquivos do Caderno.': 'Не удалось скачать файлы тетради.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
-  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o JSON separado ou outro Caderno íntegro com o mesmo id.':
-    'Копия JSON в этой тетради повреждена: вероятно, файл был преобразован или изменён вне приложения. Откройте отдельный JSON или другую неповреждённую тетрадь с тем же id.',
   'Na última vez, a cópia do JSON do seu Caderno foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.':
     'В прошлый раз копия JSON вашей тетради была повреждена. Не открывайте и не преобразуйте файл вне приложения, чтобы избежать этой проблемы.',
   'Cópia do JSON quebrada': 'Копия JSON повреждена',
@@ -970,8 +935,6 @@ export default {
     'Внутренние дата и время создания каждой записи (приложение подставит момент пересборки JSON).',
   'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
     'Не удалось прочитать EPUB. Возможно, файл неполный или повреждён. Используйте другую копию или JSON.',
-  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o JSON do Caderno.':
-    'Текст и структура EPUB занимают более 120 МиБ. Используйте JSON-файл тетради.',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'Обложка EPUB отсутствует, имеет неподдерживаемый формат или превышает допустимый размер.',
   'Um ou mais capítulos do EPUB não puderam ser lidos.':
@@ -1020,12 +983,9 @@ export default {
   'Vem do material. A sua escolha vale mais que a detecção automática.':
     'Берётся из материала. Ваш выбор важнее автоматического определения.',
   'Acrescentar conteúdo': 'Добавить запись',
-  'Arquivo do Caderno (JSON, PDF ou EPUB)': 'Файл тетради (JSON, PDF или EPUB)',
   'O arquivo enviado não é alterado: o app gera uma versão nova para baixar.':
     'Отправленный файл не изменяется: приложение создаёт новую версию для скачивания.',
-  'Escolher o JSON deste Caderno': 'Выбрать JSON этой тетради',
   'Lendo o Caderno…': 'Чтение тетради…',
-  'Envie o JSON, o PDF ou o EPUB do Caderno.': 'Отправьте JSON, PDF или EPUB тетради.',
   'Caderno pronto para baixar': 'Тетрадь готова к скачиванию',
   'Caderno criado.': 'Тетрадь создана.',
   'Conteúdo adicionado ao Caderno.': 'Запись добавлена в тетрадь.',
@@ -1121,7 +1081,6 @@ export default {
   'Revisão registrada. Baixe a versão nova do Caderno para guardá-la.':
     'Повторение записано. Скачайте новую версию тетради, чтобы сохранить его.',
   'Revisado no app, ainda não baixado': 'Повторено в приложении, ещё не скачано',
-  'JSON de jornada atualizado': 'JSON пути обновлён',
   'Resumo da revisão': 'Итоги повторения',
   'Conteúdos revisados: {n}': 'Повторено записей: {n}',
   'Lembrei: {n}': 'Я вспомнил(а): {n}',
@@ -1160,10 +1119,6 @@ export default {
   'Gerenciar Caderno (PDF)': 'Управление тетрадью (PDF)',
   'Veja as páginas do Caderno, apague páginas e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'Смотрите страницы тетради, удаляйте страницы и записи, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
-  'Arraste o PDF ou o JSON do Caderno aqui ou clique para escolher':
-    'Перетащите сюда PDF или JSON тетради или нажмите, чтобы выбрать',
-  'PDF ou JSON do Caderno': 'PDF или JSON тетради',
-  'Envie o PDF ou o JSON do Caderno.': 'Загрузите PDF или JSON тетради.',
   'Abrir outro Caderno?': 'Открыть другую тетрадь?',
   'As alterações deste Caderno ainda não foram baixadas e serão perdidas.':
     'Изменения этой тетради ещё не скачаны и будут потеряны.',
@@ -1230,8 +1185,6 @@ export default {
     'После переименования скачанные файлы будут называться caderno_<название>.',
   'Caderno renomeado.': 'Тетрадь переименована.',
   'Caderno renomeado: {titulo}': 'Тетрадь переименована: {titulo}',
-  'Abra o JSON ou o PDF do Caderno para revisar os conteúdos.':
-    'Откройте JSON или PDF тетради, чтобы повторить записи.',
   'Abra o EPUB do Caderno para revisar os conteúdos.':
     'Откройте EPUB тетради, чтобы повторить записи.',
   'Caderno grande: a prévia é gerada só quando você pedir, em "Atualizar prévia".':
@@ -1240,14 +1193,6 @@ export default {
   'Gerenciar Caderno (EPUB)': 'Управление тетрадью (EPUB)',
   'Veja os capítulos do Caderno, apague seções e conteúdos, mude a ordem e as datas de revisão e marque os itens. O arquivo enviado não muda: o app gera uma versão nova para baixar.':
     'Смотрите главы тетради, удаляйте разделы и записи, меняйте порядок и даты повторения и отмечайте элементы. Загруженный файл не меняется: приложение создаёт новую версию для скачивания.',
-  'Arraste o EPUB ou o JSON do Caderno aqui ou clique para escolher':
-    'Перетащите сюда EPUB или JSON тетради или нажмите, чтобы выбрать',
-  'EPUB ou JSON do Caderno': 'EPUB или JSON тетради',
-  'Envie o EPUB ou o JSON do Caderno.': 'Загрузите EPUB или JSON тетради.',
-  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB ou o JSON do Caderno.':
-    '«{arquivo}» — это PDF. Для него используйте «Управление тетрадью (PDF)». Здесь загрузите EPUB или JSON тетради.',
-  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF ou o JSON do Caderno.':
-    '«{arquivo}» — это EPUB. Для него используйте «Управление тетрадью (EPUB)». Здесь загрузите PDF или JSON тетради.',
   'Capítulos do Caderno': 'Главы тетради',
   Capítulo: 'Глава',
   'Capítulo {n} de {total}': 'Глава {n} из {total}',
@@ -1397,10 +1342,8 @@ export default {
   'Escreva como quiser: as quebras de linha ficam.':
     'Пишите как хотите: переносы строк сохраняются.',
   'Novo conteúdo · {titulo}': 'Новая запись · {titulo}',
-  'Conteúdo acrescentado. Baixe o JSON para guardar.':
-    'Запись добавлена. Скачайте JSON, чтобы сохранить её.',
-  'Este Caderno só fica guardado quando você baixa o JSON. Nada é guardado no site.':
-    'Эта тетрадь сохраняется только когда вы скачиваете JSON. На сайте ничего не хранится.',
+  'Este Caderno só fica guardado quando você salva o .shn ou o JSON. Nada é guardado no site.':
+    'Эта тетрадь сохраняется только когда вы сохраняете .shn или JSON. На сайте ничего не хранится.',
   'Escreva o texto do conteúdo.': 'Напишите текст записи.',
   'Este tipo de Caderno não aceita conteúdos deste tipo. Para juntar conteúdos de outros temas, use um Caderno Misto.':
     'Этот тип тетради не принимает записи этого типа. Чтобы собрать записи на другие темы, используйте смешанную тетрадь.',
@@ -1437,8 +1380,6 @@ export default {
   'Abrir Caderno': 'Открыть тетрадь',
   'Comece um Caderno novo: idiomas, música, culinária, misto…':
     'Начните новую тетрадь: языки, музыка, кулинария, смешанная…',
-  'Abra um Caderno (JSON, PDF ou EPUB) para estudar ou revisar.':
-    'Откройте тетрадь (JSON, PDF или EPUB), чтобы заниматься или повторять.',
   'Mude o título e o tipo, e gerencie os conteúdos e o modo de revisão.':
     'Измените название и тип, управляйте записями и режимом повторения.',
   'Caderno ou texto': 'Тетрадь или текст',
@@ -1651,8 +1592,6 @@ export default {
   'As mudanças estão só neste Caderno aberto.': 'Изменения есть только в этой открытой тетради.',
   'Use "Salvar meu Caderno" para guardar a versão nova num arquivo.':
     'Нажмите «Сохранить мою тетрадь», чтобы сохранить новую версию в файл.',
-  'As mudanças só ficam guardadas no JSON: use "Salvar meu Caderno".':
-    'Изменения сохраняются только в JSON: нажмите «Сохранить мою тетрадь».',
   'As novas alterações não entram neste download. Baixe o Caderno novamente para incluí-las.':
     'Новые изменения не войдут в этот файл. Скачайте тетрадь ещё раз, чтобы включить их.',
   'Editado nesta visita': 'Изменено за этот визит',
@@ -1694,8 +1633,6 @@ export default {
   'Abra um Caderno para ver as revisões.': 'Откройте тетрадь, чтобы увидеть повторения.',
   'Cadernos fora do calendário, com duas cópias diferentes: {n}.':
     'Тетрадей вне календаря с двумя разными копиями: {n}.',
-  'Cadernos fora do calendário, à espera do JSON: {n}.':
-    'Тетрадей вне календаря в ожидании JSON: {n}.',
   'Ver os Cadernos abertos': 'Показать открытые тетради',
   'Este conteúdo não está mais na revisão de hoje.':
     'Эта запись больше не входит в сегодняшнее повторение.',
@@ -1756,4 +1693,112 @@ export default {
   'Outra sessão': 'Ещё одно занятие',
   'Voltar à fila': 'Назад к очереди',
   'Ficaram em "Revisar"': 'Остались с отметкой «Повторение»',
+  'O que vai em cada arquivo': 'Что входит в каждый файл',
+  'O que vai': 'Что входит',
+  'PDF e EPUB': 'PDF и EPUB',
+  Progresso: 'Прогресс',
+  Imagens: 'Изображения',
+  'Reabre como Caderno': 'Снова открывается как тетрадь',
+  Sim: 'Да',
+  Não: 'Нет',
+  'Não há': 'Отсутствуют',
+  'Só para ler': 'Только для чтения',
+  'Só a capa': 'Только обложка',
+  'Só as dos conteúdos': 'Только заметки записей',
+  'Só refazendo, com perdas': 'Только через восстановление, с потерями',
+  'O ponto em que você parou no estudo não vai em nenhum deles: use o Marcador.':
+    'Место, на котором вы остановились в учёбе, не входит ни в один из них: используйте закладку.',
+  'Arraste o EPUB, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'Перетащите сюда EPUB, .shn или JSON тетради или нажмите, чтобы выбрать',
+  'EPUB, .shn ou JSON do Caderno': 'EPUB, .shn или JSON тетради',
+  'Envie o EPUB, o .shn ou o JSON do Caderno.': 'Загрузите EPUB, .shn или JSON тетради.',
+  '"{arquivo}" é um PDF. Para ele, use o Gerenciar Caderno (PDF). Aqui, envie o EPUB, o .shn ou o JSON do Caderno.':
+    '«{arquivo}» — это PDF. Для него используйте «Управление тетрадью (PDF)». Здесь загрузите EPUB, .shn или JSON тетради.',
+  'Arraste o PDF, o .shn ou o JSON do Caderno aqui ou clique para escolher':
+    'Перетащите сюда PDF, .shn или JSON тетради или нажмите, чтобы выбрать',
+  'PDF, .shn ou JSON do Caderno': 'PDF, .shn или JSON тетради',
+  'Envie o PDF, o .shn ou o JSON do Caderno.': 'Загрузите PDF, .shn или JSON тетради.',
+  '"{arquivo}" é um EPUB. Para ele, use o Gerenciar Caderno (EPUB). Aqui, envie o PDF, o .shn ou o JSON do Caderno.':
+    '«{arquivo}» — это EPUB. Для него используйте «Управление тетрадью (EPUB)». Здесь загрузите PDF, .shn или JSON тетради.',
+  'Lembrete: o .shn é o arquivo principal do Caderno, e o site não guarda nada. O PDF e o EPUB são para ler e estudar.':
+    'Напоминание: .shn — основной файл тетради, а сайт ничего не сохраняет. PDF и EPUB предназначены для чтения и учёбы.',
+  'Aviso: a partir da versão 4.0.0, os Cadernos (.shn e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir no app, e não serão convertidos. O PDF e o EPUB continuam legíveis em qualquer leitor.':
+    'Внимание: начиная с версии 4.0.0 тетради (.shn и JSON), PDF, EPUB и закладки из этой версии перестанут открываться в приложении и не будут преобразованы. PDF и EPUB по-прежнему можно читать в любой программе.',
+  'Abra o .shn, o JSON ou o PDF do Caderno para revisar os conteúdos.':
+    'Откройте .shn, JSON или PDF тетради, чтобы повторить записи.',
+  'Abra um Caderno (.shn, JSON, PDF ou EPUB) para estudar ou revisar.':
+    'Откройте тетрадь (.shn, JSON, PDF или EPUB), чтобы заниматься или повторять.',
+  'Caderno atualizado para o download': 'Тетрадь обновлена для скачивания',
+  'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    'Для большей надёжности и меньшего размера файлов сохраните тетрадь в .shn, а PDF или EPUB скачайте отдельно.',
+  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
+    '.shn — основной файл тетради. В этом файле есть копия данных, чтобы снова открыть его в приложении, но он предназначен для чтения и учёбы.',
+  'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
+    'Этот файл предназначен для чтения и учёбы. Сама тетрадь хранится в .shn или JSON: держите один из них вместе с этим файлом.',
+  'Para revisar no app, abra o .shn ou o JSON deste Caderno.':
+    'Чтобы повторять в приложении, откройте .shn или JSON этой тетради.',
+  'A cópia dos dados deste Caderno foi alterada fora do app e não pode ser usada. Abra o .shn ou o JSON do Caderno.':
+    'Копия данных этой тетради была изменена вне приложения и не может быть использована. Откройте .shn или JSON тетради.',
+  'Este Caderno está sem a cópia dos dados: o arquivo pode ter sido convertido ou editado em outro programa. Abra o .shn ou o JSON do Caderno.':
+    'В этой тетради нет копии данных: файл мог быть преобразован или изменён в другой программе. Откройте .shn или JSON тетради.',
+  'Este arquivo é só para ler. Para revisar, abra também o .shn ou o JSON deste Caderno.':
+    'Этот файл только для чтения. Чтобы повторять, откройте также .shn или JSON этой тетради.',
+  'A cópia do JSON deste Caderno foi quebrada: provavelmente o arquivo foi convertido ou editado fora do app. Abra o .shn, o JSON ou outro Caderno íntegro com o mesmo id.':
+    'Копия JSON в этой тетради повреждена: вероятно, файл был преобразован или изменён вне приложения. Откройте .shn, JSON или другую неповреждённую тетрадь с тем же id.',
+  'O texto e a estrutura do EPUB ultrapassam 120 MiB. Use o .shn ou o JSON do Caderno.':
+    'Текст и структура EPUB занимают более 120 МиБ. Используйте .shn или JSON тетради.',
+  'Cadernos fora do calendário, à espera do .shn ou do JSON: {n}.':
+    'Тетрадей вне календаря в ожидании .shn или JSON: {n}.',
+  'Um Caderno grande pode levar alguns segundos.':
+    'Обработка большой тетради может занять несколько секунд.',
+  'As mudanças só ficam guardadas no .shn ou no JSON: use "Salvar meu Caderno".':
+    'Изменения сохраняются только в .shn или JSON: нажмите «Сохранить мою тетрадь».',
+  'Arquivo do Caderno (.shn, JSON, PDF ou EPUB)': 'Файл тетради (.shn, JSON, PDF или EPUB)',
+  'Escolher o .shn ou o JSON deste Caderno': 'Выбрать .shn или JSON этой тетради',
+  'Envie o .shn, o JSON, o PDF ou o EPUB do Caderno.':
+    'Отправьте .shn, JSON, PDF или EPUB тетради.',
+  'Você enviou um PDF ou EPUB completo, sem o .shn nem o JSON. Use "Salvar meu Caderno" para guardar o Caderno.':
+    'Вы отправили полный PDF или EPUB без .shn и JSON. Нажмите «Сохранить мою тетрадь», чтобы сохранить тетрадь.',
+  'Guarda os textos, as imagens e o progresso num arquivo só. Guarde-o para continuar depois.':
+    'Хранит тексты, изображения и прогресс в одном файле. Сохраните его, чтобы продолжить позже.',
+  'Salvar em JSON': 'Сохранить в JSON',
+  'Arquivo de texto, sem compactação. De imagem, guarda só a capa.':
+    'Текстовый файл без сжатия. Из изображений сохраняет только обложку.',
+  'O .shn, o PDF e o EPUB num arquivo só.': '.shn, PDF и EPUB в одном файле.',
+  'Conteúdo acrescentado. Salve o Caderno para guardar.':
+    'Запись добавлена. Сохраните тетрадь, чтобы не потерять её.',
+  'Você abriu um Caderno completo. Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
+    'Вы открыли полную тетрадь. Для большей надёжности и меньшего размера файлов сохраните тетрадь в .shn, а PDF или EPUB скачайте отдельно.',
+  'O Caderno da versão {n} não está aberto: abra o .shn ou o JSON dela para revisar a versão mais recente.':
+    'Тетрадь версии {n} не открыта: откройте её .shn или JSON, чтобы повторять самую новую версию.',
+  'Baixar agora o .shn e o Caderno leve (ZIP)': 'Скачать сейчас .shn и облегчённую тетрадь (ZIP)',
+  'PDF, TXT, MD, .shn ou JSON · vários arquivos de uma vez':
+    'PDF, TXT, MD, .shn или JSON · можно несколько файлов',
+  'Aguardando o Caderno': 'Ожидается тетрадь',
+  'Formato não suportado: "{x}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.':
+    'Формат не поддерживается: «{x}». Используйте PDF, TXT, MD, SRT, VTT, SHN или JSON.',
+  'Este arquivo não é um .shn do Aprendendo Palavras.':
+    'Этот файл не является файлом .shn из Aprendendo Palavras.',
+  'Este arquivo .shn foi salvo por uma versão mais nova do app. Atualize a página e abra de novo.':
+    'Этот файл .shn сохранён более новой версией приложения. Обновите страницу и откройте его снова.',
+  'O arquivo .shn está incompleto ou corrompido.': 'Файл .shn неполный или повреждён.',
+  'A lista de arquivos do .shn está ausente ou corrompida.':
+    'Список файлов в .shn отсутствует или повреждён.',
+  'O .shn tem um arquivo que não deveria estar nele.':
+    'В .shn есть файл, которого там быть не должно.',
+  'Falta um arquivo dentro do .shn.': 'В .shn не хватает файла.',
+  'O .shn foi alterado fora do app e não pode ser aberto.':
+    'Файл .shn изменён вне приложения и не может быть открыт.',
+  'O .shn tem um arquivo com um caminho não permitido.': 'В .shn есть файл с недопустимым путём.',
+  'O .shn aceita só imagens PNG, JPEG e WebP.':
+    'В .shn допускаются только изображения PNG, JPEG и WebP.',
+  'O .shn tem imagens que esta versão do app não sabe onde usar. Atualize a página e abra de novo.':
+    'В .shn есть изображения, которые эта версия приложения не знает, где использовать. Обновите страницу и откройте файл снова.',
+  'O arquivo .shn é grande demais (limite de 120 MB).':
+    'Файл .shn слишком большой (не более 120 МБ).',
+  'O texto do .shn é grande demais (limite de 20 MB).':
+    'Текст в .shn слишком большой (не более 20 МБ).',
+  'Uma imagem do .shn é grande demais (limite de 2 MB).':
+    'Изображение в .shn слишком большое (не более 2 МБ).',
+  'O .shn chegou ao limite de 1.000 imagens.': 'В .shn достигнут предел в 1 000 изображений.',
 };
