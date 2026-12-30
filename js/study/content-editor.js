@@ -83,8 +83,8 @@ export const CONTENT_EDITOR_TEXTS = Object.freeze({
   editado: 'Conteúdo editado.',
 });
 
-/** Formatos do "Salvar avulso" (Decisão 81a): o pacote em JSON, o PDF e o EPUB. */
-export const SAVE_FORMATS = Object.freeze({ JSON: 'json', PDF: 'pdf', EPUB: 'epub' });
+/** Formatos do "Salvar avulso", na ordem do menu (Decisões 81a e 110): o `.shn` primeiro. */
+export const SAVE_FORMATS = Object.freeze({ SHN: 'shn', JSON: 'json', PDF: 'pdf', EPUB: 'epub' });
 
 /** Rótulo da linha do título na prévia ("Título: …", Decisão 80a). */
 export const TITLE_LINE = TITLE_LABEL;

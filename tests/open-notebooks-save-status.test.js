@@ -69,7 +69,7 @@ const text = (element) => element.textContent.replace(/\s+/g, ' ').trim();
 const draw = () => render(root, cardHtml(visit.state));
 const line = () => root.querySelector('[data-notebook-download] [data-save-status]');
 const panel = () => root.querySelector('[data-notebook-download]');
-const button = (file) => panel().querySelector(`[data-download="${file}"]:not([data-option])`);
+const button = (file) => panel().querySelector(`[data-download="${file}"]`);
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** O Caderno aberto de um arquivo, com uma edição feita no app (o selo e a pendência). */

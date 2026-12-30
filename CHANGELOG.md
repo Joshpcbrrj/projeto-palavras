@@ -5,6 +5,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.56.0] - 2026-12-29
+
+### Adicionado
+
+- "Salvar avulso" também baixa o conteúdo em `.shn`, o primeiro da lista, e "Abrir conteúdo salvo" o reabre no editor. Um Caderno em `.shn` escolhido ali é recusado com o caminho certo.
+
+### Removido
+
+- O painel de download não gera mais o PDF e o EPUB completos, com a cópia do Caderno dentro ("Mais opções"). O PDF e o EPUB são para ler; o Caderno fica no `.shn` ou no JSON. Os completos já baixados continuam abrindo até a 4.0.0: se um deles é o seu único arquivo, abra-o e use "Salvar meu Caderno".
+
 ### Ferramentas
 
 - A CI repete 5 vezes no WebKit cada teste de ponta a ponta alterado no PR, e o check "Repetição no WebKit" reprova com uma falha que seja. O comando `npm run test:e2e:changed` faz o mesmo no computador, com um resumo e os rastros de cada arquivo ([como usar](CONTRIBUTING.md#repetição-no-webkit)).

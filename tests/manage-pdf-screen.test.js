@@ -36,6 +36,7 @@ const { parsePdf, readFile, notebookEntry } = await import('../js/pdf/importer.j
 const { createNotebookFromMaterial, appendLessonFromMaterial } =
   await import('../js/study/notebook-material.js');
 const { serializeNotebook } = await import('../js/study/notebook.js');
+const { fullPdfBytes } = await import('./helpers/notebook-copy.js');
 const { MANAGE_MESSAGES, PAST_DATE_NOTICE } = await import('../js/study/notebook-manage.js');
 const { LESSON_REVIEW_TEXTS } = await import('../js/study/lesson-review-flow.js');
 const { SAVE_STATUS_TEXTS } = await import('../js/study/save-status.js');
@@ -68,13 +69,11 @@ const jsonFile = (notebook, name = 'caderno.json') =>
   new File([serializeNotebook(notebook)], name, { type: 'application/json' });
 
 async function pdfFile(notebook, modo, name = 'caderno.pdf') {
-  const { bytes } = await generateNotebookPdf(notebook, {
-    modo,
-    hoje: DAY3,
-    rasterize: null,
-    loadJsPdf: async () => jsPDF,
-    loadZip: async () => fflate,
-  });
+  const options = { hoje: DAY3, rasterize: null };
+  const bytes =
+    modo === 'completo'
+      ? await fullPdfBytes(notebook, options)
+      : (await generateNotebookPdf(notebook, { ...options, loadJsPdf: async () => jsPDF })).bytes;
   return new File([bytes], name, { type: 'application/pdf' });
 }
 
@@ -779,18 +778,18 @@ describe('saída', () => {
     expect(notebook.versaoConteudo).toBe(3);
   });
 
-  test('ida e volta: JSON → alterações → PDF completo → reabrir dá o Caderno idêntico', async () => {
+  test('ida e volta: JSON → alterações → .shn → reabrir dá o Caderno idêntico', async () => {
     mount({ previewDelay: 60_000 });
     const notebook = await openNotebook();
     action('down', notebook.sessoes[0].id).click();
     change($(`[data-study="${notebook.sessoes[1].id}"]`), false);
-    $('[data-download="pdf"][data-option="so-caderno"]').click();
+    $('[data-download="shn"]').click();
     await vi.waitFor(() => expect(downloads).toHaveLength(1));
     $('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloads).toHaveLength(2));
-    const pdf = downloads.find((d) => d.name.endsWith('.pdf'));
+    const shn = downloads.find((d) => d.name.endsWith('.shn'));
     const json = JSON.parse(await downloads.find((d) => d.name.endsWith('.json')).blob.text());
-    const [reopened] = await readPdf(new File([await pdf.blob.arrayBuffer()], pdf.name));
+    const [reopened] = await readPdf(new File([await shn.blob.arrayBuffer()], shn.name));
     expect(reopened.caderno).toEqual(json);
     expect(reopened.caderno.sessoes.map((l) => l.id)).toEqual([
       notebook.sessoes[1].id,

@@ -19,6 +19,7 @@ import {
 } from '../study/content-editor.js';
 import { BOOKMARK_HELP, PROGRESS_FORMAT, readProgressFile } from '../study/progress.js';
 import { notebookChoice, openedIndexes } from '../study/home-actions.js';
+import { NOTEBOOK_ACCEPT } from '../study/notebook-file-types.js';
 import { CHOICE_EXTRA, chooseNotebook } from './chooseNotebook.js';
 import { openCreatedNotebook, openNotebookEntries, runNotebookAction } from './openNotebooks.js';
 import { toast } from './toast.js';
@@ -96,7 +97,8 @@ export function bindProgressButton(root) {
 }
 
 /**
- * Lê o arquivo do "Abrir conteúdo salvo" (Prompt 3, 1b): JSON, PDF ou EPUB com o pacote do app.
+ * Lê o arquivo do "Abrir conteúdo salvo" (Prompt 3, 1b): `.shn`, JSON, PDF ou EPUB com o pacote do
+ * app. O leitor comum reconhece o `.shn` pelo nome ou pelos primeiros bytes.
  * Um Marcador (o JSON do progresso), um Caderno ou um arquivo de fora são recusados com o
  * caminho certo (questão 5 da 1b).
  * @param {File} file
@@ -127,7 +129,7 @@ export function savedContentButtonHtml() {
     <input
       type="file"
       id="savedContentFile"
-      accept=".json,.pdf,.epub,application/json,application/pdf,application/epub+zip"
+      accept="${NOTEBOOK_ACCEPT}"
       hidden
       aria-label="Arquivo do conteúdo salvo"
     />`;

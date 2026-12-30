@@ -896,8 +896,6 @@ export default {
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
   'Arquivos do Caderno': 'Fichiers du cahier',
-  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
-    'Pour le rouvrir dans l’app, ne convertissez pas et ne modifiez pas ce fichier dans d’autres programmes.',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
@@ -905,13 +903,9 @@ export default {
   'Baixar arquivos do Caderno': 'Télécharger les fichiers du cahier',
   'Salvar meu Caderno': 'Enregistrer mon cahier',
   'Versão para ler ou imprimir': 'Version à lire ou à imprimer',
-  'Caderno completo': 'Cahier complet',
-  'PDF completo': 'PDF complet',
-  'EPUB completo': 'EPUB complet',
   'Baixar tudo (ZIP)': 'Tout télécharger (ZIP)',
   'Baixar PDF': 'Télécharger le PDF',
   'Baixar EPUB': 'Télécharger l’EPUB',
-  'Escolha pelo menos um formato do Caderno.': 'Choisissez au moins un format du cahier.',
   'Não foi possível baixar os arquivos do Caderno.':
     'Impossible de télécharger les fichiers du cahier.',
 
@@ -1754,8 +1748,6 @@ export default {
   'Caderno atualizado para o download': 'Cahier mis à jour pour le téléchargement',
   'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
     'Pour plus de sécurité et des fichiers plus légers, enregistrez le cahier en .shn et téléchargez le PDF ou l’EPUB séparément.',
-  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
-    'Le .shn est le fichier principal du cahier. Ce fichier contient une copie des données pour le rouvrir dans l’app, mais il est fait pour lire et étudier.',
   'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
     'Ce fichier sert à lire et à étudier. Le cahier se trouve dans le .shn ou le JSON : gardez l’un d’eux avec ce fichier.',
   'Para revisar no app, abra o .shn ou o JSON deste Caderno.':

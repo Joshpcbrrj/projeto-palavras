@@ -12,14 +12,12 @@ import {
   appendLesson,
 } from '../js/study/notebook.js';
 import { NOTEBOOK_MODES, decodeNotebook } from '../js/study/notebook-copy.js';
-import { fullEpubCopy } from './helpers/notebook-copy.js';
+import { NOTEBOOK_COPY_FILE, fullEpubBytes } from './helpers/notebook-copy.js';
 import { APP_SITE } from '../js/study/notebook-content.js';
 import {
-  NOTEBOOK_COPY_FILE,
   EPUB_NOTEBOOK_NOTICES,
   NOTEBOOK_PROPERTY,
   exportNotebookEpub,
-  generateNotebookEpub,
   buildNotebookEpubFiles,
 } from '../js/epub/notebook.js';
 import { parseEpub, readEpubFile } from '../js/epub/importer.js';
@@ -69,9 +67,7 @@ function notebookWith(...lessons) {
 const build = (notebook, options) => buildNotebookEpubFiles(notebook, { hoje: TODAY, ...options });
 /** Gera o EPUB do Caderno completo e o reabre como o app. */
 async function reopen(notebook, name = 'caderno.epub') {
-  const copy = await fullEpubCopy(notebook, TODAY);
-  const { bytes } = generateNotebookEpub(notebook, { zipSync, hoje: TODAY, copia: copy });
-  return parseEpub(bytes, name, { unzipSync });
+  return parseEpub(await fullEpubBytes(notebook, { hoje: TODAY }), name, { unzipSync });
 }
 
 describe('EPUB do Caderno', () => {
@@ -219,8 +215,7 @@ describe('EPUB do Caderno', () => {
 
   test('a área de EPUB reabre o arquivo escolhido', async () => {
     const notebook = notebookWith(words);
-    const copy = await fullEpubCopy(notebook);
-    const { bytes } = generateNotebookEpub(notebook, { zipSync, copia: copy });
+    const bytes = await fullEpubBytes(notebook);
     const file = new File([bytes], 'c.epub', { type: 'application/epub+zip' });
     const [openEntry] = await readEpubFile(file, { loadZip: async () => fflate });
     expect(openEntry.caderno).toEqual(notebook);

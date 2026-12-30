@@ -586,24 +586,14 @@ export function validateNotebook(input) {
   };
 }
 
-/** JSON do Caderno validado, recusado se passar do limite do arquivo. */
-function jsonWithinLimit(notebook, spaces) {
-  const json = JSON.stringify(validateNotebook(notebook), null, spaces);
-  if (new TextEncoder().encode(json).length > MAX_NOTEBOOK_SIZE) fail('grande');
-  return json;
-}
-
 /**
  * Serializa o Caderno para download. Recusa um Caderno acima do limite, para que todo
  * arquivo gerado pelo app possa ser reaberto.
  */
 export function serializeNotebook(notebook) {
-  return jsonWithinLimit(notebook, 2);
-}
-
-/** JSON compacto do Caderno validado (até 20 MB), para a cópia embutida no PDF e no EPUB. */
-export function compactNotebookJson(notebook) {
-  return jsonWithinLimit(notebook);
+  const json = JSON.stringify(validateNotebook(notebook), null, 2);
+  if (new TextEncoder().encode(json).length > MAX_NOTEBOOK_SIZE) fail('grande');
+  return json;
 }
 
 export { MAX_NOTE_SIZE } from '../contracts/fields.js';

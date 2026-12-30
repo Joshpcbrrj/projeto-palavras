@@ -128,6 +128,7 @@ export const typeTitleHtml = (type) => html`<span>${LESSON_TYPE_CATALOG[type].no
 
 /** Rótulos dos formatos do "Salvar avulso" (siglas, iguais em todos os idiomas). */
 const FORMAT_LABELS = Object.freeze({
+  [SAVE_FORMATS.SHN]: '.shn',
   [SAVE_FORMATS.JSON]: 'JSON',
   [SAVE_FORMATS.PDF]: 'PDF',
   [SAVE_FORMATS.EPUB]: 'EPUB',

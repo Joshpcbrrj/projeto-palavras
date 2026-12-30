@@ -884,8 +884,6 @@ export default {
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
   'Arquivos do Caderno': 'Файлы тетради',
-  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
-    'Чтобы снова открыть его в приложении, не преобразуйте и не редактируйте этот файл в других программах.',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
@@ -893,13 +891,9 @@ export default {
   'Baixar arquivos do Caderno': 'Скачать файлы тетради',
   'Salvar meu Caderno': 'Сохранить мою тетрадь',
   'Versão para ler ou imprimir': 'Версия для чтения или печати',
-  'Caderno completo': 'Полная тетрадь',
-  'PDF completo': 'Полный PDF',
-  'EPUB completo': 'Полный EPUB',
   'Baixar tudo (ZIP)': 'Скачать всё (ZIP)',
   'Baixar PDF': 'Скачать PDF',
   'Baixar EPUB': 'Скачать EPUB',
-  'Escolha pelo menos um formato do Caderno.': 'Выберите хотя бы один формат тетради.',
   'Não foi possível baixar os arquivos do Caderno.': 'Не удалось скачать файлы тетради.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1731,8 +1725,6 @@ export default {
   'Caderno atualizado para o download': 'Тетрадь обновлена для скачивания',
   'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
     'Для большей надёжности и меньшего размера файлов сохраните тетрадь в .shn, а PDF или EPUB скачайте отдельно.',
-  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
-    '.shn — основной файл тетради. В этом файле есть копия данных, чтобы снова открыть его в приложении, но он предназначен для чтения и учёбы.',
   'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
     'Этот файл предназначен для чтения и учёбы. Сама тетрадь хранится в .shn или JSON: держите один из них вместе с этим файлом.',
   'Para revisar no app, abra o .shn ou o JSON deste Caderno.':

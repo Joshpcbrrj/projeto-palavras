@@ -888,8 +888,6 @@ export default {
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
   'Arquivos do Caderno': 'ノートのファイル',
-  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
-    'アプリで開き直すには、このファイルをほかのプログラムで変換・編集しないでください。',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
@@ -897,13 +895,9 @@ export default {
   'Baixar arquivos do Caderno': 'ノートのファイルをダウンロード',
   'Salvar meu Caderno': 'ノートを保存',
   'Versão para ler ou imprimir': '読む・印刷する用のファイル',
-  'Caderno completo': '完全版のノート',
-  'PDF completo': '完全版の PDF',
-  'EPUB completo': '完全版の EPUB',
   'Baixar tudo (ZIP)': 'すべてダウンロード（ZIP）',
   'Baixar PDF': 'PDF をダウンロード',
   'Baixar EPUB': 'EPUB をダウンロード',
-  'Escolha pelo menos um formato do Caderno.': 'ノートの形式を少なくとも 1 つ選んでください。',
   'Não foi possível baixar os arquivos do Caderno.':
     'ノートのファイルをダウンロードできませんでした。',
 
@@ -1733,8 +1727,6 @@ export default {
   'Caderno atualizado para o download': 'ノートをダウンロード用に更新しました',
   'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
     'より安全で小さいファイルにするには、ノートを .shn で保存し、PDF か EPUB を別にダウンロードしてください。',
-  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
-    '.shn がノートのメインファイルです。このファイルにはアプリで開き直すためのデータのコピーが入っていますが、読んで学習するためのものです。',
   'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
     'このファイルは読んで学習するためのものです。ノートは .shn か JSON にあります。どちらかをこのファイルと一緒に保管してください。',
   'Para revisar no app, abra o .shn ou o JSON deste Caderno.':

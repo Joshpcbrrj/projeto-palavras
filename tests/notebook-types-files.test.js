@@ -12,22 +12,14 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, test, vi } from 'vitest';
 import { TYPES, UI_LANGUAGES } from '../js/config.js';
 import { translate } from '../js/services/i18n.js';
-import {
-  buildNotebookEpubFiles,
-  generateNotebookEpub,
-  generateNotebookEpubFile,
-} from '../js/epub/notebook.js';
+import { buildNotebookEpubFiles, generateNotebookEpub } from '../js/epub/notebook.js';
 import { parseEpub } from '../js/epub/importer.js';
 import { recoverNotebookFromEpub } from '../js/epub/notebook-recovery.js';
-import {
-  generateNotebookDocument,
-  generateNotebookPdf,
-  notebookPageMap,
-} from '../js/pdf/notebook.js';
+import { generateNotebookDocument, notebookPageMap } from '../js/pdf/notebook.js';
 import { parsePdf } from '../js/pdf/importer.js';
 import { recoverNotebookFromPdf } from '../js/pdf/notebook-recovery.js';
 import { createNotebook, serializeNotebook, validateNotebook } from '../js/study/notebook.js';
-import { NOTEBOOK_MODES } from '../js/study/notebook-copy.js';
+import { fullEpubBytes, fullPdfBytes } from './helpers/notebook-copy.js';
 import { buildDashboard, buildNotebookContent } from '../js/study/notebook-content.js';
 import {
   ALWAYS_LOST,
@@ -297,23 +289,13 @@ describe('ida e volta pela cópia embutida (Caderno completo)', () => {
     ['de Música que virou Misto e voltou (E12)', undoneMixed()],
   ])('Caderno %s: JSON → PDF/EPUB → JSON idêntico', async (_, c) => {
     const json = serializeNotebook(c);
-    const pdf = await generateNotebookPdf(c, {
-      modo: NOTEBOOK_MODES.FULL,
-      hoje: TODAY,
-      rasterize: null,
-      loadJsPdf: async () => jsPDF,
-      loadZip: async () => fflate,
-    });
-    const fromPdfFile = await parsePdf(pdf.bytes, 'c.pdf', pdfjsLib, {
+    const pdf = await fullPdfBytes(c, { hoje: TODAY });
+    const fromPdfFile = await parsePdf(pdf, 'c.pdf', pdfjsLib, {
       loadZip: async () => fflate,
     });
     expect(serializeNotebook(fromPdfFile.caderno)).toBe(json);
-    const epub = await generateNotebookEpubFile(c, {
-      modo: NOTEBOOK_MODES.FULL,
-      hoje: TODAY,
-      loadZip: async () => fflate,
-    });
-    const fromEpubFile = await parseEpub(epub.bytes, 'c.epub', { unzipSync: fflate.unzipSync });
+    const epub = await fullEpubBytes(c, { hoje: TODAY });
+    const fromEpubFile = await parseEpub(epub, 'c.epub', { unzipSync: fflate.unzipSync });
     expect(serializeNotebook(fromEpubFile.caderno)).toBe(json);
   });
 });

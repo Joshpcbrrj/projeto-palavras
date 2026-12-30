@@ -15,14 +15,13 @@ vi.mock('../js/files/compression.js', async (importOriginal) => ({
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
 const { UI_LANGUAGES } = await import('../js/config.js');
 const { BROKEN_COPY_NOTICES, NOTEBOOK_MESSAGES } = await import('../js/study/notebook.js');
-const { buildNotebookEpubFiles, generateNotebookEpub, NOTEBOOK_COPY_FILE } =
-  await import('../js/epub/notebook.js');
+const { generateNotebookEpub } = await import('../js/epub/notebook.js');
 const { RECOVERY_MESSAGES, LOSSES, ALWAYS_LOST } = await import('../js/study/notebook-recovery.js');
 const { RECOVERY_TEXTS, formatText } = await import('../js/services/notebook-recovery.js');
 const { toast } = await import('../js/ui/toast.js');
 const { translate } = await import('../js/services/i18n.js');
 const { choose: chooseDialog } = await import('../js/ui/dialog.js');
-const { fullEpubCopy } = await import('./helpers/notebook-copy.js');
+const { NOTEBOOK_COPY_FILE, fullEpubFiles, zipEpub } = await import('./helpers/notebook-copy.js');
 const { fullNotebook } = await import('./helpers/notebook-recovery.js');
 
 const notebook = fullNotebook();
@@ -31,15 +30,9 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
   let root;
 
   async function brokenEpub(name = 'convertido.epub') {
-    const copy = await fullEpubCopy(notebook);
-    const { arquivos: files } = buildNotebookEpubFiles(notebook, { copia: copy });
+    const files = await fullEpubFiles(notebook);
     delete files[NOTEBOOK_COPY_FILE];
-    const bytes = fflate.zipSync(
-      Object.fromEntries(
-        Object.entries(files).map(([c, v]) => [c, typeof v === 'string' ? fflate.strToU8(v) : v])
-      )
-    );
-    return new File([bytes], name, { type: 'application/epub+zip' });
+    return new File([zipEpub(files)], name, { type: 'application/epub+zip' });
   }
   const lightEpub = () =>
     new File([generateNotebookEpub(notebook, { zipSync: fflate.zipSync }).bytes], 'leve.epub', {

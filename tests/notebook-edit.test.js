@@ -38,8 +38,7 @@ const { EDIT_MESSAGES, itemKey, editLesson, repeatedItems, filledLines, sameItem
   await import('../js/study/notebook-edit.js');
 const { splitForReading } = await import('../js/text/extract.js');
 const { readUploadedNotebook, uploadState } = await import('../js/services/uploaded-notebook.js');
-const { generateNotebookEpub } = await import('../js/epub/notebook.js');
-const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
+const { fullEpubBytes, fullPdfCopy } = await import('./helpers/notebook-copy.js');
 const { applyUiLanguage, translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
@@ -377,13 +376,7 @@ describe('ida e volta: JSON, PDF e EPUB (P5h)', () => {
 
   test('EPUB completo reaberto igual ao editado', async () => {
     const c = edited();
-    const copy = await fullEpubCopy(c, TODAY);
-    const { bytes } = generateNotebookEpub(c, {
-      zipSync: fflate.zipSync,
-      copia: copy,
-      hoje: TODAY,
-    });
-    expect(await reopened(epubFile(bytes))).toEqual(c);
+    expect(await reopened(epubFile(await fullEpubBytes(c, { hoje: TODAY })))).toEqual(c);
   });
 });
 

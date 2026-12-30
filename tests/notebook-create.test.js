@@ -56,19 +56,14 @@ const {
 const { NOTEBOOK_STATUS } = await import('../js/study/notebook-study.js');
 const { UPLOAD_STATES, UPLOAD_MESSAGES, readUploadedNotebook, uploadState } =
   await import('../js/services/uploaded-notebook.js');
-const {
-  ZIP_MISSING_NOTICE,
-  NOTEBOOK_FORMATS,
-  SAVE_OPTIONS,
-  zipMissingNotice,
-  generateNotebookZip,
-} = await import('../js/services/notebook-files.js');
+const { ZIP_MISSING_NOTICE, NOTEBOOK_FORMATS, zipMissingNotice, generateNotebookZip } =
+  await import('../js/services/notebook-files.js');
 const { encodePackage, createPackage } = await import('../js/contracts/package.js');
 const { notebookEntry, readFile } = await import('../js/pdf/importer.js');
 const { generateEpub } = await import('../js/epub/exporter.js');
 const { readEpubFile } = await import('../js/epub/importer.js');
 const { generateNotebookEpub } = await import('../js/epub/notebook.js');
-const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
+const { fullEpubBytes, fullPdfCopy } = await import('./helpers/notebook-copy.js');
 const { translate } = await import('../js/services/i18n.js');
 const { settings } = await import('../js/services/settings.js');
 const { toast } = await import('../js/ui/toast.js');
@@ -379,8 +374,7 @@ describe('Caderno enviado para incrementar (JSON, PDF e EPUB)', () => {
 
   test('EPUB completo: pronto, com o aviso da Decisão 11', async () => {
     const notebook = newOne();
-    const copy = await fullEpubCopy(notebook);
-    const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync, copia: copy });
+    const bytes = await fullEpubBytes(notebook);
     const upload = uploadState((await readUploadedNotebook([epubFile(bytes)])).state);
     expect(upload.state).toBe(UPLOAD_STATES.READY);
     expect(upload.completo).toBe(true);
@@ -429,35 +423,31 @@ describe('Caderno enviado para incrementar (JSON, PDF e EPUB)', () => {
 
 describe('ZIP com falha de um formato (P7)', () => {
   const both = [NOTEBOOK_FORMATS.PDF, NOTEBOOK_FORMATS.EPUB];
-  const failingZip = (failure, option = SAVE_OPTIONS.SEPARATE) =>
-    generateNotebookZip(
-      newOne(),
-      { option, formats: both },
-      {
-        hoje: TODAY,
-        ...libs,
-        ...(failure === 'pdf'
-          ? {
-              loadJsPdf: async () => {
-                throw new Error('jsPDF indisponível');
+  const failingZip = (failure) =>
+    generateNotebookZip(newOne(), both, {
+      hoje: TODAY,
+      ...libs,
+      ...(failure === 'pdf'
+        ? {
+            loadJsPdf: async () => {
+              throw new Error('jsPDF indisponível');
+            },
+          }
+        : {}),
+      ...(failure === 'epub'
+        ? {
+            loadZip: async () => ({
+              ...fflate,
+              zipSync: (inputs) => {
+                if (Object.keys(inputs).some((n) => n.startsWith('OEBPS/'))) {
+                  throw new Error('EPUB falhou');
+                }
+                return fflate.zipSync(inputs);
               },
-            }
-          : {}),
-        ...(failure === 'epub' || failure === 'todos'
-          ? {
-              loadZip: async () => ({
-                ...fflate,
-                zipSync: (inputs) => {
-                  if (Object.keys(inputs).some((n) => n.startsWith('OEBPS/'))) {
-                    throw new Error('EPUB falhou');
-                  }
-                  return fflate.zipSync(inputs);
-                },
-              }),
-            }
-          : {}),
-      }
-    );
+            }),
+          }
+        : {}),
+    });
   const names = (zip) => Object.keys(fflate.unzipSync(zip.bytes)).map((n) => n.split('.').pop());
 
   test('falha do PDF: o ZIP sai com o .shn e o EPUB e diz o que faltou', async () => {
@@ -473,32 +463,13 @@ describe('ZIP com falha de um formato (P7)', () => {
     expect(zip.missing.map((f) => f.arquivo)).toEqual(['epub']);
   });
 
-  test('só o Caderno, com os dois formatos falhando: recusa com o erro', async () => {
-    const options = {
-      hoje: TODAY,
-      loadJsPdf: async () => {
-        throw new Error('jsPDF indisponível');
-      },
-      loadZip: async () => ({
-        ...fflate,
-        zipSync: (inputs) => {
-          if (Object.keys(inputs).some((n) => n.startsWith('OEBPS/'))) throw new Error('x');
-          return fflate.zipSync(inputs);
-        },
-      }),
-    };
-    await expect(
-      generateNotebookZip(newOne(), { option: SAVE_OPTIONS.NOTEBOOK_ONLY, formats: both }, options)
-    ).rejects.toThrow('jsPDF indisponível');
-  });
-
-  test('o JSON sempre vai: uma falha nele recusa o ZIP inteiro', async () => {
+  test('o .shn sempre vai: uma falha nele recusa o ZIP inteiro', async () => {
     const huge = { ...newOne(), titulo: 'x' };
-    // Caderno inválido: a serialização do JSON falha.
+    // Caderno inválido: o .shn não é gerado.
     huge.sessoes = [];
-    await expect(
-      generateNotebookZip(huge, { option: SAVE_OPTIONS.SEPARATE, formats: both }, libs)
-    ).rejects.toThrow(NOTEBOOK_MESSAGES.semSessoes);
+    await expect(generateNotebookZip(huge, both, libs)).rejects.toThrow(
+      NOTEBOOK_MESSAGES.semSessoes
+    );
   });
 });
 
@@ -661,8 +632,7 @@ describe('interface: criar, incrementar e baixar', () => {
 
   test('incrementar enviando o EPUB: material em outro idioma é recusado', async () => {
     const notebook = newOne();
-    const copy = await fullEpubCopy(notebook);
-    const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync, copia: copy });
+    const bytes = await fullEpubBytes(notebook);
     const closed = openAppendLesson(material({ idioma: 'es-ES', itens: ['hola'] }), {
       hoje: () => TODAY,
     });

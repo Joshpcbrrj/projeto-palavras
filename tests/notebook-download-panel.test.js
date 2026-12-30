@@ -12,19 +12,17 @@ import { STUDY_EVENTS } from '../js/study/notebook-study.js';
 import { catalogKeys, translate } from '../js/services/i18n.js';
 import {
   NOTEBOOK_FORMATS,
-  SAVE_OPTIONS,
   generateNotebookFile,
   generateNotebookZip,
 } from '../js/services/notebook-files.js';
 import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
 import { EXPORT_SUMMARY_TEXTS } from '../js/study/export-summary.js';
-import { NOTEBOOK_FILE_TEXTS } from '../js/study/notebook-content.js';
 import { readNotebookMarker } from '../js/study/notebook-copy.js';
 import { CREATE_NOTEBOOK_TEXTS, showNewVersion } from '../js/ui/notebookActions.js';
 import { SAVE_STATUS_TEXTS } from '../js/study/save-status.js';
 import {
   DOWNLOAD_PANEL_TEXTS,
-  ZIP_CHOICE,
+  ZIP_FORMATS,
   downloadFromPanel,
   notebookDownloadHtml,
 } from '../js/ui/notebookDownload.js';
@@ -45,9 +43,7 @@ let dialog;
 
 const panel = () => dialog.querySelector('[data-notebook-download]');
 const buttonsOf = (root) =>
-  [...root.querySelectorAll('[data-download]')].map(
-    (b) => `${b.dataset.download}${b.dataset.option ? `:${b.dataset.option}` : ''}`
-  );
+  [...root.querySelectorAll('[data-download]')].map((b) => b.dataset.download);
 
 async function click(selector) {
   const before = downloaded.length;
@@ -70,9 +66,8 @@ const epubMarker = (bytes) =>
   readNotebookMarker(new TextDecoder().decode(fflate.unzipSync(bytes)['OEBPS/content.opf']));
 
 /** Os arquivos que o painel antigo gerava, pelas mesmas funções e com as mesmas opções. */
-const previous = (file, option = SAVE_OPTIONS.SEPARATE) =>
+const previous = (file) =>
   generateNotebookFile(notebook, file, {
-    option,
     hoje: TODAY,
     idiomaInterface: 'pt-BR',
     evento: STUDY_EVENTS.licaoNova,
@@ -113,22 +108,12 @@ describe('hierarquia do painel', () => {
   test('a versão para ler ou imprimir tem o PDF e o EPUB leves', () => {
     const read = panel().querySelector('[data-download-read]');
     expect(buttonsOf(read)).toEqual(['pdf', 'epub']);
-    expect(read.closest('[data-download-more]')).toBeNull();
   });
 
-  test('"Mais opções" começa recolhido, com o Caderno completo e o aviso; o ZIP fica fora', () => {
-    const more = panel().querySelector('[data-download-more]');
-    expect(more.tagName).toBe('DETAILS');
-    expect(more.open).toBe(false);
-    expect(buttonsOf(more)).toEqual(['pdf:so-caderno', 'epub:so-caderno']);
-    expect(panel().querySelector('[data-download="zip"]')).not.toBeNull();
-    expect(more.querySelector('[data-separate-notice]').textContent).toContain(
-      NOTEBOOK_FILE_TEXTS.separados
-    );
-    // O aviso dos dois jeitos de guardar só aparece dentro de "Mais opções".
-    const notices = panel().querySelectorAll('[data-separate-notice]');
-    expect(notices).toHaveLength(1);
-    expect(more.contains(notices[0])).toBe(true);
+  test('sem PDF nem EPUB completo: cada arquivo tem um botão só (Decisão 110)', () => {
+    expect(buttonsOf(panel())).toEqual(['shn', 'json', 'pdf', 'epub', 'zip']);
+    expect(panel().textContent).not.toContain('completo');
+    expect(panel().querySelector('[data-separate-notice]')).toBeNull();
   });
 
   test('o resumo começa recolhido, com uma tabela legível pelo leitor de tela', () => {
@@ -199,21 +184,6 @@ describe('downloads', () => {
     expect(fflate.unzipSync(epub.bytes)).toEqual(fflate.unzipSync((await previous('epub')).bytes));
   });
 
-  test('o Caderno completo (Mais opções) baixa o PDF e o EPUB com a cópia, iguais aos de antes', async () => {
-    const full = SAVE_OPTIONS.NOTEBOOK_ONLY;
-    const pdf = await click('[data-download-full] [data-download="pdf"]');
-    const epub = await click('[data-download-full] [data-download="epub"]');
-    expect([pdf.nome, epub.nome]).toEqual([`${BASE}.pdf`, `${BASE}.epub`]);
-    expect(pdfMarker(pdf.bytes).modo).toBe('completo');
-    expect(epubMarker(epub.bytes).modo).toBe('completo');
-    expect(pdfText(pdf.bytes)).toBe(pdfText((await previous('pdf', full)).bytes));
-    // A cópia comprimida muda a cada geração só no carimbo do ZIP; o resto é igual.
-    const files = fflate.unzipSync(epub.bytes);
-    const before = fflate.unzipSync((await previous('epub', full)).bytes);
-    expect(Object.keys(files)).toEqual(Object.keys(before));
-    expect(files['OEBPS/content.opf']).toEqual(before['OEBPS/content.opf']);
-  });
-
   test('"Baixar tudo (ZIP)" leva o .shn e os dois leves, com o mesmo nome-base', async () => {
     const zip = await click('[data-download="zip"]');
     expect(zip.nome).toBe(`${BASE}.zip`);
@@ -223,16 +193,13 @@ describe('downloads', () => {
     expect(pdfMarker(content[`${BASE}.pdf`]).modo).toBe('leve');
     expect(epubMarker(content[`${BASE}.epub`]).modo).toBe('leve');
     // É o mesmo ZIP do jeito "separados" com os dois formatos do painel antigo.
-    const before = await generateNotebookZip(notebook, ZIP_CHOICE, {
+    const before = await generateNotebookZip(notebook, ZIP_FORMATS, {
       hoje: TODAY,
       evento: STUDY_EVENTS.licaoNova,
       ...libs,
     });
     expect(Object.keys(content)).toEqual(before.arquivos);
-    expect(ZIP_CHOICE).toEqual({
-      option: SAVE_OPTIONS.SEPARATE,
-      formats: [NOTEBOOK_FORMATS.PDF, NOTEBOOK_FORMATS.EPUB],
-    });
+    expect(ZIP_FORMATS).toEqual([NOTEBOOK_FORMATS.PDF, NOTEBOOK_FORMATS.EPUB]);
   });
 
   test('os botões ficam desativados durante a geração; no fim, o arquivo gerado, sem afirmar gravação', async () => {

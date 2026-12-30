@@ -9,7 +9,6 @@
  * app, que muda a cada lançamento, sai trocada por `<versão>`.
  */
 import { readFileSync } from 'node:fs';
-import * as fflate from 'fflate';
 import { jsPDF } from 'jspdf';
 import { describe, expect, test } from 'vitest';
 import { encodePackage, decodePackage, validatePackage } from '../js/contracts/package.js';
@@ -17,8 +16,9 @@ import { generatePdfDocument } from '../js/pdf/exporter.js';
 import { generateNotebookDocument } from '../js/pdf/notebook.js';
 import { buildEpubFiles } from '../js/epub/exporter.js';
 import { buildNotebookEpubFiles } from '../js/epub/notebook.js';
-import { compactNotebookJson, serializeNotebook, validateNotebook } from '../js/study/notebook.js';
-import { NOTEBOOK_MODES, prepareNotebookCopy } from '../js/study/notebook-copy.js';
+import { serializeNotebook, validateNotebook } from '../js/study/notebook.js';
+import { lightCopy } from '../js/study/notebook-copy.js';
+import { compactNotebookJson, fullEpubCopy, fullPdfCopy } from './helpers/notebook-copy.js';
 import { createProgress, parseProgress, serializeProgress } from '../js/study/progress.js';
 import { generateAnkiTsv } from '../js/services/tsv.js';
 import { APP } from '../js/config.js';
@@ -57,18 +57,11 @@ describe('formatos: bytes idênticos aos de antes da troca dos identificadores',
   });
 
   test('cópia do Caderno: leve, completa no PDF e completa no EPUB', async () => {
-    const light = await prepareNotebookCopy(NOTEBOOK, { modo: NOTEBOOK_MODES.LIGHT, hoje: TODAY });
-    const pdf = await prepareNotebookCopy(NOTEBOOK, {
-      modo: NOTEBOOK_MODES.FULL,
-      formato: 'pdf',
-      hoje: TODAY,
-      deflateSync: fflate.deflateSync,
-    });
-    const epub = await prepareNotebookCopy(NOTEBOOK, {
-      modo: NOTEBOOK_MODES.FULL,
-      formato: 'epub',
-      hoje: TODAY,
-    });
+    // O app só gera o leve; os completos vêm do auxiliar de teste, que tem de repetir os bytes
+    // da 3.55.0 para a leitura deles continuar conferida.
+    const light = { ...lightCopy(NOTEBOOK, { hoje: TODAY }), json: null };
+    const pdf = await fullPdfCopy(NOTEBOOK, TODAY);
+    const epub = await fullEpubCopy(NOTEBOOK, TODAY);
     expect({ leve: light, pdf, epub }).toMatchSnapshot();
   });
 

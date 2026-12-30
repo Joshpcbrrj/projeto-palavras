@@ -20,7 +20,7 @@ import { translate } from '../services/i18n.js';
 import { NOTEBOOK_MESSAGES, notebookNotes, notesEnabled, validateNotebook } from './notebook.js';
 import { parseMarkdown } from '../core/markdown.js';
 import { LINK_STATES, resolveLink, resolvedTitle } from './internal-links.js';
-import { NOTEBOOK_MODES, notebookIdentification, identificationText } from './notebook-copy.js';
+import { notebookIdentification, identificationText } from './notebook-copy.js';
 import { repeatedNotice, repeatedWords } from './notebook-repeated.js';
 import {
   TAGS_LABEL,
@@ -289,14 +289,14 @@ export function buildCalendar(notebook, { hoje: today, idiomaInterface: uiLangua
   };
 }
 
-/** Textos da seção "Arquivos do Caderno" em cada modo (traduzidos na montagem). */
+/**
+ * Textos da seção "Arquivos do Caderno" (traduzidos na montagem). `separados` é o aviso do app
+ * ao abrir um PDF ou EPUB completo já baixado (Decisão 110).
+ */
 export const NOTEBOOK_FILE_TEXTS = Object.freeze({
   titulo: 'Arquivos do Caderno',
   separados:
     'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.',
-  fullMain:
-    'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.',
-  doNotConvert: 'Para reabrir no app, não converta nem edite este arquivo em outros programas.',
   lightMain:
     'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.',
   reopenLight: 'Para revisar no app, abra o .shn ou o JSON deste Caderno.',
@@ -304,29 +304,22 @@ export const NOTEBOOK_FILE_TEXTS = Object.freeze({
 });
 
 /**
- * Seção "Arquivos do Caderno" (Prompt 10): no Caderno completo, o aviso de baixar os
- * arquivos separados e a nota de não converter nem editar; no leve, a dependência do JSON.
+ * Seção "Arquivos do Caderno" (Prompt 10): o arquivo é para ler, e o Caderno fica no `.shn` ou
+ * no JSON.
  * Depois de uma cópia quebrada (Prompt 11), o aviso reforçado vem primeiro, enquanto o
  * Caderno tiver o campo `avisosCopiaQuebrada` (ver `consumeBrokenCopyNotice`).
  * A identificação visível vem no fim, sem rótulo traduzido, com o modo do arquivo.
  */
-function filesSection(notebook, { hoje: today, t, copia: copy }) {
-  const mode = copy?.modo || NOTEBOOK_MODES.LIGHT;
-  const full = mode === NOTEBOOK_MODES.FULL;
+function filesSection(notebook, { hoje: today, t }) {
   const texts = NOTEBOOK_FILE_TEXTS;
   const broken = notebook.avisosCopiaQuebrada !== undefined;
   return {
     id: 'arquivos',
     titulo: t(texts.titulo),
     lines: [],
-    notices: [...(broken ? [t(texts.brokenCopy)] : []), ...(full ? [t(texts.separados)] : [])],
-    notas: full
-      ? [t(texts.fullMain), t(texts.doNotConvert)]
-      : [t(texts.lightMain), t(texts.reopenLight)],
-    identificacao: identificationText(
-      copy?.identificacao || notebookIdentification(notebook, today),
-      mode
-    ),
+    notices: broken ? [t(texts.brokenCopy)] : [],
+    notas: [t(texts.lightMain), t(texts.reopenLight)],
+    identificacao: identificationText(notebookIdentification(notebook, today)),
   };
 }
 
@@ -339,20 +332,18 @@ function filesSection(notebook, { hoje: today, t, copia: copy }) {
  * desenho: o calendário de estudo (P9c) vem por último, logo antes do sumário, com a grade
  * em `calendario` (de `buildCalendar`); no PDF ele ocupa uma página própria. Antes
  * dele, no rodapé da área de metadados, a seção "Arquivos do Caderno" (Prompt 10) traz os
- * avisos do modo (leve ou completo) e a identificação visível, só com caracteres latinos.
+ * avisos do arquivo e a identificação visível, só com caracteres latinos.
  * @param {object} notebook Caderno validado
- * @param {{hoje: Date, idiomaInterface: string, evento?: string,
- *   copia?: {modo: string, identificacao: object}}} options `evento` (lição nova ou
+ * @param {{hoje: Date, idiomaInterface: string, evento?: string}} options `evento` (lição nova ou
  *   editada, de `STUDY_EVENTS`) é passado pelo fluxo que acabou de registrar o dia; sem
- *   ele, o aviso de revisões pendentes não aparece. `copia` diz o modo do arquivo e a
- *   identificação gravada no marcador; sem ela, o arquivo é leve, gerado em `hoje`.
+ *   ele, o aviso de revisões pendentes não aparece.
  * @returns {{titulo: string, stateOn: string, nota: string,
  *   secoes: {id: string, titulo: string, linhas: [string, string][], notas: string[],
  *     avisos: string[], identificacao?: string, calendario?: object}[]}}
  */
 export function buildDashboard(
   notebook,
-  { hoje: today, idiomaInterface: uiLanguage, evento: event, copia: copy }
+  { hoje: today, idiomaInterface: uiLanguage, evento: event }
 ) {
   const t = (text) => translate(text, uiLanguage);
   const date = (value) => formatLongDate(value, uiLanguage);
@@ -418,7 +409,7 @@ export function buildDashboard(
       notas: [],
       notices: notice ? [t(notice)] : [],
     },
-    filesSection(notebook, { hoje: today, t, copia: copy }),
+    filesSection(notebook, { hoje: today, t }),
     {
       id: 'calendario',
       titulo: calendar.titulo,
@@ -462,8 +453,6 @@ function repeatedField(session, list, uiLanguage) {
  * @param {string} [options.idiomaInterface] idioma dos rótulos
  * @param {Date} [options.hoje] data de geração, base do painel de estudo
  * @param {string} [options.evento] lição nova ou editada, para o aviso de pendentes
- * @param {{modo: string, identificacao: object}} [options.copia] modo e identificação do
- *   arquivo (`prepareNotebookCopy`); sem ela, Caderno leve gerado em `hoje`
  * @returns {{
  *   caderno: object, titulo: string, idioma: string, idiomaInterface: string, site: string,
  *   criador?: string, dataCriacao: string, dataAtualizacao: string, versaoConteudo: number,
@@ -481,7 +470,6 @@ export function buildNotebookContent(
     idiomaInterface: uiLanguage = DEFAULT_UI_LANGUAGE,
     hoje: today = new Date(),
     evento: event,
-    copia: copy,
   } = {}
 ) {
   const valid = validateNotebook(notebook);
@@ -509,7 +497,6 @@ export function buildNotebookContent(
       hoje: today,
       idiomaInterface: uiLanguage,
       evento: event,
-      copia: copy,
     }),
     sessoes: valid.sessoes.map((session, index) => ({
       number: index + 1,

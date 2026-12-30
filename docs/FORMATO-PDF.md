@@ -58,7 +58,7 @@ Implementação: [`js/contracts/package.js`](../js/contracts/package.js). A tela
 
 ### Conteúdo avulso (3.44.0; Prompt 3, parte 1b; Decisões 81a e 83f a 83h)
 
-Todo conteúdo nasce avulso: no editor geral, **Salvar avulso** baixa o pacote v3 em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** (em "Continuar", na tela inicial) o reabre no editor. É o mesmo pacote, com três campos opcionais, sem subir a versão (exceção aprovada da Decisão 81):
+Todo conteúdo nasce avulso: no editor geral, **Salvar avulso** baixa o pacote v3 em [`.shn`](FORMATO-SHN.md), JSON, PDF ou EPUB, e **Abrir conteúdo salvo** (em "Continuar", na tela inicial) o reabre no editor. É o mesmo pacote, com três campos opcionais, sem subir a versão (exceção aprovada da Decisão 81):
 
 | Campo          | Formato                                                                                                                                                     | Inválido                                                           |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -112,7 +112,7 @@ Todo conteúdo nasce avulso: no editor geral, **Salvar avulso** baixa o pacote v
 
 ## Nome dos arquivos
 
-O PDF segue o formato `<tipo>_<titulo>_<data>_<hora>.pdf`. O prefixo identifica o modo (`texto`, `frases` ou `palavras`), e a data/hora usa o relógio local do dispositivo. Por exemplo: `frases_viagem_2026-10-18_09h05.pdf`. O conteúdo avulso dos tipos com `tipoConteudo` usa o prefixo `conteudo` em JSON, PDF e EPUB (`conteudo_meu-dia_2026-12-18_10h05.json`); o de Idiomas, o prefixo do modo. O MP3 exportado sozinho usa o mesmo padrão e extensão `.mp3`; no kit, ambos compartilham exatamente o mesmo nome-base.
+O PDF segue o formato `<tipo>_<titulo>_<data>_<hora>.pdf`. O prefixo identifica o modo (`texto`, `frases` ou `palavras`), e a data/hora usa o relógio local do dispositivo. Por exemplo: `frases_viagem_2026-10-18_09h05.pdf`. O conteúdo avulso dos tipos com `tipoConteudo` usa o prefixo `conteudo` em `.shn`, JSON, PDF e EPUB (`conteudo_meu-dia_2026-12-18_10h05.json`); o de Idiomas, o prefixo do modo. O MP3 exportado sozinho usa o mesmo padrão e extensão `.mp3`; no kit, ambos compartilham exatamente o mesmo nome-base.
 
 O MP3 usa tags ID3v2.3 (UTF-16) com título, artista/app, tipo e ano; o comentário inclui idioma e, quando escolhida, a data `Revisar em`. A ordem aleatória do áudio de palavras/frases não muda a lista no PDF; quando a opção de numeração está ligada, ela se refere à posição original na lista.
 

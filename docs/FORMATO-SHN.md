@@ -2,7 +2,7 @@
 
 O `.shn` guarda num arquivo só o Caderno, ou um conteúdo avulso, com as imagens e o progresso (Decisões 97, 100, 102, 109 e 110).
 
-**Estado (3.55.0):** o Caderno é [salvo](funcionalidades/notebook-save.md) e [aberto](funcionalidades/notebook-open.md) em `.shn`. No [Prompt 4c](../prompts/abertos/04c-formato-shn.md) faltam o conteúdo avulso em `.shn` (parte 2b) e "Verificar arquivo" (parte 3). O formato fecha no Prompt 31.
+**Estado (3.56.0):** o Caderno é [salvo](funcionalidades/notebook-save.md) e [aberto](funcionalidades/notebook-open.md) em `.shn`, e o conteúdo avulso também ([salvar](funcionalidades/content-save-standalone.md), [abrir](funcionalidades/content-open-saved.md)). No [Prompt 4c](../prompts/abertos/04c-formato-shn.md) falta "Verificar arquivo" (parte 3). O formato fecha no Prompt 31.
 
 **Um `.shn` da versão 3 não abre na 4.0.0**, porque leva dentro um Caderno v1 (Decisão 97a). A tela Revisar avisa, junto com os outros formatos da versão 3.
 

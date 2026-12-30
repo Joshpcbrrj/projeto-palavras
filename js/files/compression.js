@@ -1,7 +1,7 @@
 /**
  * Carrega a biblioteca de ZIP do EPUB (fflate) somente quando necessário: para gerar e
- * abrir arquivos EPUB, compactar a cópia do Caderno completo no PDF e montar o ZIP de
- * download do Caderno.
+ * abrir o `.shn` e o EPUB, abrir a cópia de um PDF completo já baixado e montar o ZIP de download
+ * do Caderno.
  */
 
 import { CDN } from '../config.js';

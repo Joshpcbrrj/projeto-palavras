@@ -43,6 +43,8 @@ const { readFile, notebookEntry } = await import('../js/pdf/importer.js');
 const { createNotebookFromMaterial, appendLessonFromMaterial } =
   await import('../js/study/notebook-material.js');
 const { serializeNotebook } = await import('../js/study/notebook.js');
+const { readShn } = await import('../js/files/shn.js');
+const { fullEpubBytes } = await import('./helpers/notebook-copy.js');
 const { MANAGE_MESSAGES } = await import('../js/study/notebook-manage.js');
 const { LESSON_REVIEW_TEXTS } = await import('../js/study/lesson-review-flow.js');
 const { settings } = await import('../js/services/settings.js');
@@ -74,11 +76,12 @@ const jsonFile = (notebook, name = 'caderno.json') =>
   new File([serializeNotebook(notebook)], name, { type: 'application/json' });
 
 async function epubFile(notebook, modo, name = 'caderno.epub') {
-  const { bytes } = await generateNotebookEpubFile(notebook, {
-    modo,
-    hoje: DAY3,
-    loadZip: async () => fflate,
-  });
+  const options = { hoje: DAY3 };
+  const bytes =
+    modo === 'completo'
+      ? await fullEpubBytes(notebook, options)
+      : (await generateNotebookEpubFile(notebook, { ...options, loadZip: async () => fflate }))
+          .bytes;
   return new File([bytes], name, { type: 'application/epub+zip' });
 }
 
@@ -86,6 +89,8 @@ const readEpub = async (file) => {
   const bytes = new Uint8Array(await file.arrayBuffer());
   return [await parseEpub(bytes, file.name, { unzipSync: fflate.unzipSync })];
 };
+
+const readShnBlob = async (blob) => readShn(new Uint8Array(await blob.arrayBuffer()), fflate);
 
 const preview = (notebook, options) =>
   buildEpubPreview(notebook, { ...options, rasterize: null, loadJsPdf: async () => jsPDF });
@@ -549,18 +554,18 @@ describe('saída', () => {
     expect($('[data-pending]').dataset.pending).toBe('nao');
   });
 
-  test('ida e volta: JSON → alterações → EPUB completo → reabrir dá o Caderno idêntico', async () => {
+  test('ida e volta: JSON → alterações → .shn → reabrir dá o Caderno idêntico', async () => {
     mount({ previewDelay: 60_000 });
     const notebook = await openNotebook();
     action('down', notebook.sessoes[0].id).click();
     change($(`[data-study="${notebook.sessoes[1].id}"]`), false);
-    $('[data-download="epub"][data-option="so-caderno"]').click();
+    $('[data-download="shn"]').click();
     await vi.waitFor(() => expect(downloads).toHaveLength(1));
     $('[data-download="json"]').click();
     await vi.waitFor(() => expect(downloads).toHaveLength(2));
-    const epub = downloads.find((d) => d.name.endsWith('.epub'));
+    const shn = downloads.find((d) => d.name.endsWith('.shn'));
     const json = JSON.parse(await downloads.find((d) => d.name.endsWith('.json')).blob.text());
-    const [reopened] = await readEpub(new File([await epub.blob.arrayBuffer()], epub.name));
+    const reopened = await readShnBlob(shn.blob);
     expect(reopened.caderno).toEqual(json);
     expect(reopened.caderno.sessoes.map((l) => l.id)).toEqual([
       notebook.sessoes[1].id,
@@ -702,12 +707,10 @@ describe('nome do arquivo e "Renomear" (E10)', () => {
     dialog.querySelector('#notebookEditTitle').value = 'Japonês — Animes';
     dialog.querySelector('[data-edit-notebook-save]').click();
     await vi.waitFor(() => expect(changes()).toEqual(['Caderno renomeado: Japonês — Animes']));
-    $('[data-download="epub"][data-option="so-caderno"]').click();
+    $('[data-download="shn"]').click();
     await vi.waitFor(() => expect(downloads).toHaveLength(2));
-    expect(downloads[1].name).toBe('caderno_japones-animes.epub');
-    const [reopened] = await readEpub(
-      new File([await downloads[1].blob.arrayBuffer()], downloads[1].name)
-    );
+    expect(downloads[1].name).toBe('caderno_japones-animes.shn');
+    const reopened = await readShnBlob(downloads[1].blob);
     expect(reopened.caderno.titulo).toBe('Japonês — Animes');
   });
 });

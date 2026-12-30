@@ -12,7 +12,6 @@ import { describe, expect, test, vi } from 'vitest';
 import { buildNotebookEpubFiles, generateNotebookEpub } from '../js/epub/notebook.js';
 import { generateNotebookDocument } from '../js/pdf/notebook.js';
 import { validateNotebook } from '../js/study/notebook.js';
-import { NOTEBOOK_MODES, prepareNotebookCopy } from '../js/study/notebook-copy.js';
 import { NOTES_TEXTS, buildDashboard, buildNotebookContent } from '../js/study/notebook-content.js';
 import * as fflate from 'fflate';
 import { recoverNotebookFromEpub } from '../js/epub/notebook-recovery.js';
@@ -24,6 +23,7 @@ import {
   splitNoteLink,
 } from '../js/study/notebook-recovery.js';
 import { translate } from '../js/services/i18n.js';
+import { fullEpubFiles } from './helpers/notebook-copy.js';
 
 vi.setConfig({ testTimeout: 30000 });
 // A recuperação pelo EPUB lê o XHTML com o DOMParser, que o ambiente node não tem.
@@ -342,12 +342,7 @@ describe('EPUB: seção de notas', () => {
 
   test('seção desligada: sem o capítulo; a cópia completa continua levando as notas', async () => {
     const notebook = withNotes({ notasAtivas: false });
-    const copy = await prepareNotebookCopy(notebook, {
-      modo: NOTEBOOK_MODES.FULL,
-      formato: 'epub',
-      hoje: TODAY,
-    });
-    const files = epubFiles(notebook, { copia: copy });
+    const files = await fullEpubFiles(notebook, { hoje: TODAY });
     expect(files['OEBPS/notas.xhtml']).toBeUndefined();
     expect(JSON.parse(files['OEBPS/caderno.json']).notas).toHaveLength(2);
   });
@@ -356,12 +351,7 @@ describe('EPUB: seção de notas', () => {
 // --- Recuperação pelas páginas ----------------------------------------------------------
 
 async function recoverPdf(notebook) {
-  const copy = await prepareNotebookCopy(notebook, {
-    modo: NOTEBOOK_MODES.LIGHT,
-    formato: 'pdf',
-    hoje: TODAY,
-  });
-  const { doc } = pdfDocument(notebook, { copia: copy });
+  const { doc } = pdfDocument(notebook);
   return recoverNotebookFromPdf(new Uint8Array(doc.output('arraybuffer')), {
     pdfjsLib,
     hoje: TODAY,
@@ -430,12 +420,7 @@ describe('recuperação: notas', () => {
           },
         ],
       });
-      const copy = await prepareNotebookCopy(notebook, {
-        modo: NOTEBOOK_MODES.LIGHT,
-        formato: 'pdf',
-        hoje: TODAY,
-      });
-      const { doc } = pdfDocument(notebook, { copia: copy, rasterize });
+      const { doc } = pdfDocument(notebook, { rasterize });
       const recovered = await recoverNotebookFromPdf(new Uint8Array(doc.output('arraybuffer')), {
         pdfjsLib,
         hoje: TODAY,

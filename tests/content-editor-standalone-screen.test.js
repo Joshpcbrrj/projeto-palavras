@@ -1,9 +1,10 @@
 /**
- * Tela do editor geral, parte 1b (Prompt 3; Decisões 81a e 83f a 83h): "Salvar avulso" em JSON,
- * PDF e EPUB, o conteúdo reaberto de um arquivo, o de Idiomas com o corpo só para leitura e
+ * Tela do editor geral, parte 1b (Prompt 3; Decisões 81a, 83f a 83h e 110): "Salvar avulso" em
+ * .shn, JSON, PDF e EPUB, o conteúdo reaberto de um arquivo, o de Idiomas com o corpo só para leitura e
  * "Estudar agora", e o "Abrir conteúdo salvo" e o "Abrir marcador" da tela inicial. Nada é
  * guardado no navegador.
  */
+import * as fflate from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountScreen } from './helpers/screens.js';
 
@@ -15,6 +16,11 @@ vi.mock('../js/pdf/exporter.js', async (original) => ({
 vi.mock('../js/epub/exporter.js', async (original) => ({
   ...(await original()),
   exportEpub: vi.fn(async (_pkg, { fileName }) => fileName),
+}));
+
+vi.mock('../js/files/compression.js', async (original) => ({
+  ...(await original()),
+  getFflate: async () => fflate,
 }));
 
 const { ContentEditorScreen } = await import('../js/screens/ContentEditorScreen.js');
@@ -33,6 +39,9 @@ const { toast } = await import('../js/ui/toast.js');
 const { UI_LANGUAGES } = await import('../js/config.js');
 const { SAVE_STATUS_TEXTS } = await import('../js/study/save-status.js');
 const { translate } = await import('../js/services/i18n.js');
+const { SHN_MIMETYPE } = await import('../js/contracts/shn.js');
+const { contentToShn, notebookToShn, readShn } = await import('../js/files/shn.js');
+const { NOTEBOOK_ACCEPT } = await import('../js/study/notebook-file-types.js');
 
 const TODAY = new Date(2026, 11, 18, 10, 5);
 let root;
@@ -210,7 +219,7 @@ describe('linha de estado do salvamento (Estabilização 11)', () => {
 });
 
 describe('"Salvar avulso"', () => {
-  test('o menu mostra os três formatos; cada um baixa o pacote e marca como salvo', async () => {
+  test('o menu mostra os quatro formatos; cada um baixa o pacote e marca como salvo', async () => {
     const save = vi.fn(async (format) => `conteudo_meu-dia.${format}`);
     mount('diario', {}, { save });
     const toggle = $('[data-content-save-toggle]');
@@ -219,6 +228,7 @@ describe('"Salvar avulso"', () => {
     expect($('#contentSaveFormats').hidden).toBe(false);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect([...root.querySelectorAll('[data-content-save]')].map(text)).toEqual([
+      '.shn',
       'JSON',
       'PDF',
       'EPUB',
@@ -277,7 +287,7 @@ describe('"Salvar avulso"', () => {
     expect(name).toBe('conteudo_meu-dia_2026-12-18_10h05.epub');
     expect(deps.epub).toHaveBeenCalledWith(pkg, name);
     await expect(saveContent('docx', pkg, { deps })).rejects.toThrow('docx');
-    expect(Object.keys(SAVE_DEPS)).toEqual(['json', 'pdf', 'epub']);
+    expect(Object.keys(SAVE_DEPS)).toEqual(['shn', 'json', 'pdf', 'epub']);
   });
 
   test('o PDF e o EPUB vão para os exportadores com o nome do conteúdo', async () => {
@@ -292,6 +302,24 @@ describe('"Salvar avulso"', () => {
     expect(exportEpub).toHaveBeenCalledWith(pkg, {
       fileName: 'conteudo_meu-dia_2026-12-18_10h05.epub',
     });
+  });
+
+  test('o .shn vem primeiro no menu e baixa o conteúdo avulso, com o tipo do arquivo', async () => {
+    mount('diario');
+    const formats = [...root.querySelectorAll('[data-content-save]')].map((b) => text(b));
+    expect(formats).toEqual(['.shn', 'JSON', 'PDF', 'EPUB']);
+
+    const urls = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const pkg = diaryPackage();
+    const name = await saveContent('shn', pkg, { hoje: TODAY });
+    expect(name).toBe('conteudo_meu-dia_2026-12-18_10h05.shn');
+    const blob = urls.mock.calls[0][0];
+    expect(blob.type).toBe(SHN_MIMETYPE);
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    expect(await readShn(bytes, fflate)).toMatchObject({ tipo: 'conteudo', conteudo: pkg });
+    expect(await readSavedContent(new File([bytes], name))).toEqual(pkg);
   });
 
   test('o JSON baixado é o próprio pacote', async () => {
@@ -409,6 +437,29 @@ describe('"Abrir conteúdo salvo" na tela inicial', () => {
     await expect(readSavedContent(new File(['{x'], 'quebrado.json'))).rejects.toThrow(
       'não é um JSON válido'
     );
+  });
+
+  test('.shn: o conteúdo abre; o Caderno e o arquivo estragado são recusados', async () => {
+    const pkg = wordsPackage();
+    const content = await contentToShn(pkg, fflate);
+    expect(await readSavedContent(new File([content], 'viagem.shn'))).toEqual(pkg);
+    // Um seletor do celular que troca o nome: valem os primeiros bytes.
+    expect(await readSavedContent(new File([content], 'documento'))).toEqual(pkg);
+    const notebook = createWrittenNotebook(
+      { titulo: 'C', idioma: 'pt-BR', tipo: 'misto', licao: { tipo: 'anotacao', texto: 'a' } },
+      { hoje: TODAY }
+    );
+    await expect(
+      readSavedContent(new File([await notebookToShn(notebook, fflate)], 'caderno.shn'))
+    ).rejects.toThrow(SAVED_CONTENT_MESSAGES.caderno);
+    await expect(readSavedContent(new File(['x'], 'estragado.shn'))).rejects.toMatchObject({
+      motivo: 'outroArquivo',
+    });
+  });
+
+  test('o seletor aceita o .shn, inclusive no iPhone, que não conhece a extensão', () => {
+    render(root, savedContentButtonHtml());
+    expect($('#savedContentFile').accept).toBe(NOTEBOOK_ACCEPT);
   });
 
   test('um PDF e um EPUB vão aos leitores de cada formato', async () => {
