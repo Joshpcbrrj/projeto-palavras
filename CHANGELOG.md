@@ -5,6 +5,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Piloto do Chrome DevTools MCP concluído: a ferramenta não foi adotada, porque não achou mais defeitos (Decisão 116). O [relatório](prompts/planejamento/saidas/04d-piloto-chrome-devtools.md) guarda os critérios, os resultados e os defeitos reais achados no app, ainda por corrigir.
+- O planejamento aponta para a página atual do Notion, no lugar de uma que foi apagada.
+
 ## [3.57.1] - 2026-12-30
 
 ### Corrigido
