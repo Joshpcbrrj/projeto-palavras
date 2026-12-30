@@ -193,6 +193,93 @@ jobs:
           echo "WebKit no computador e no celular: $RESULTADO"
           test "$RESULTADO" = success
 
+  arquivos-a-repetir:
+    # Os e2e/*.spec.js novos ou alterados no PR, pela mesma lista do npm run test:e2e:changed.
+    name: Arquivos a repetir
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      arquivos: ${{ steps.listar.outputs.arquivos }}
+
+    steps:
+      - name: Checkout com o histórico, para comparar com a main
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+
+      - name: Listar
+        id: listar
+        run: |
+          arquivos="$(node scripts/e2e-changed.js --list)"
+          echo "$arquivos"
+          echo "arquivos=$arquivos" >> "$GITHUB_OUTPUT"
+
+  repetir-webkit:
+    # Cada arquivo tem a sua máquina: juntos, a carga estouraria os 60 s sem haver defeito.
+    name: Repetir (${{ matrix.arquivo }})
+    needs: [versao-playwright, arquivos-a-repetir]
+    if: needs.arquivos-a-repetir.outputs.arquivos != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: *imagem-playwright
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        arquivo: ${{ fromJSON(needs.arquivos-a-repetir.outputs.arquivos) }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Repetir 5 vezes no WebKit
+        env:
+          ARQUIVO: ${{ matrix.arquivo }}
+        run: npm run test:e2e:changed -- "$ARQUIVO"
+
+      - name: Publicar traces e capturas
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repeticao-webkit-${{ strategy.job-index }}
+          path: dist/e2e-repeat/
+          retention-days: 14
+
+  repetir-webkit-resultado:
+    # O check que o ruleset "Proteger a main" exige: não mudar o nome sem avisar o dono do projeto.
+    # Sem arquivo alterado, a repetição é pulada e o check passa. Lista com erro reprova.
+    name: Repetição no WebKit
+    needs: [arquivos-a-repetir, repetir-webkit]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Conferir a repetição
+        env:
+          LISTA: ${{ needs.arquivos-a-repetir.result }}
+          ARQUIVOS: ${{ needs.arquivos-a-repetir.outputs.arquivos }}
+          REPETICAO: ${{ needs.repetir-webkit.result }}
+        run: |
+          echo "Lista: $LISTA. Arquivos: $ARQUIVOS. Repetição: $REPETICAO"
+          test "$LISTA" = success
+          if [ "$ARQUIVOS" = "[]" ]; then exit 0; fi
+          test "$REPETICAO" = success
+
   bibliotecas-cdn:
     # Os testes de ponta a ponta usam a cópia de node_modules: aqui se confere a CDN de verdade.
     # Só reprova se a CDN entregar um arquivo errado; bloqueio ou queda dela é aviso.
