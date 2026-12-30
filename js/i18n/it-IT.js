@@ -889,8 +889,6 @@ export default {
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
   'Arquivos do Caderno': 'File del quaderno',
-  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
-    'Per riaprirlo nell’app, non convertire né modificare questo file in altri programmi.',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
@@ -898,13 +896,9 @@ export default {
   'Baixar arquivos do Caderno': 'Scarica i file del quaderno',
   'Salvar meu Caderno': 'Salva il mio quaderno',
   'Versão para ler ou imprimir': 'Versione da leggere o stampare',
-  'Caderno completo': 'Quaderno completo',
-  'PDF completo': 'PDF completo',
-  'EPUB completo': 'EPUB completo',
   'Baixar tudo (ZIP)': 'Scarica tutto (ZIP)',
   'Baixar PDF': 'Scarica il PDF',
   'Baixar EPUB': 'Scarica l’EPUB',
-  'Escolha pelo menos um formato do Caderno.': 'Scegli almeno un formato del quaderno.',
   'Não foi possível baixar os arquivos do Caderno.': 'Impossibile scaricare i file del quaderno.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1742,8 +1736,6 @@ export default {
   'Caderno atualizado para o download': 'Quaderno aggiornato per il download',
   'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
     'Per maggiore sicurezza e file più piccoli, salva il quaderno in .shn e scarica il PDF o l’EPUB separatamente.',
-  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
-    'Il .shn è il file principale del quaderno. Questo file contiene una copia dei dati per riaprirlo nell’app, ma è fatto per leggere e studiare.',
   'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
     'Questo file serve per leggere e studiare. Il quaderno è nel .shn o nel JSON: conserva uno dei due insieme a questo file.',
   'Para revisar no app, abra o .shn ou o JSON deste Caderno.':

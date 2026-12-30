@@ -28,7 +28,7 @@ vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
 const { ReviewScreen, _clearOpenMaterials } = await import('../js/screens/ReviewScreen.js');
 const { TYPES } = await import('../js/config.js');
 const { NOTEBOOK_MESSAGES, createNotebook, appendLesson } = await import('../js/study/notebook.js');
-const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
+const { fullEpubBytes, fullPdfCopy } = await import('./helpers/notebook-copy.js');
 const { settings } = await import('../js/services/settings.js');
 const { generateNotebookEpub } = await import('../js/epub/notebook.js');
 const { createPackage } = await import('../js/contracts/package.js');
@@ -300,8 +300,7 @@ describe('Cadernos abertos', () => {
     });
 
     test('depois de abrir o EPUB', async () => {
-      const copy = await fullEpubCopy(notebook);
-      const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync, copia: copy });
+      const bytes = await fullEpubBytes(notebook);
       choose('#epubInput', [new File([bytes], 'c.epub', { type: 'application/epub+zip' })]);
       await waitForCalendar();
       check();

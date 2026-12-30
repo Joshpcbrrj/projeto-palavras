@@ -294,7 +294,7 @@ npm run test:e2e:changed -- home    # um arquivo pedido
 npm run epubcheck   # gera os EPUBs de exemplo em dist/epubs-exemplo e valida (precisa de Java 11+)
 ```
 
-`scripts/generate-sample-epubs.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno leve e completo e um Caderno com 60 conteúdos. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. No WSL (`WSL_DISTRO_NAME` definida), a instalação fica em `~/.local/share/epubcheck/<versão>` e sobrevive a `npm ci`. Os relatórios JSON ficam junto dos EPUBs gerados. Para trocar a versão, mudar `VERSION` e `SHA256` juntos no script.
+`scripts/generate-sample-epubs.js` gera, com dados fictícios e as mesmas funções do app, o material avulso nos três modos (interface em português, japonês e russo), o Caderno com notas, tipos e modos de revisão e um Caderno com 60 conteúdos. `scripts/epubcheck.js` baixa o [EPUBCheck](https://github.com/w3c/epubcheck) na versão fixa, confere o SHA-256 e valida cada arquivo. No WSL (`WSL_DISTRO_NAME` definida), a instalação fica em `~/.local/share/epubcheck/<versão>` e sobrevive a `npm ci`. Os relatórios JSON ficam junto dos EPUBs gerados. Para trocar a versão, mudar `VERSION` e `SHA256` juntos no script.
 
 ## Mensagens de commit
 

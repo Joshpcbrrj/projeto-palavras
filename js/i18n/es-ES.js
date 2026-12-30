@@ -891,8 +891,6 @@ export default {
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
   'Arquivos do Caderno': 'Archivos del cuaderno',
-  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
-    'Para volver a abrirlo en la app, no conviertas ni edites este archivo en otros programas.',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
@@ -900,13 +898,9 @@ export default {
   'Baixar arquivos do Caderno': 'Descargar archivos del cuaderno',
   'Salvar meu Caderno': 'Guardar mi cuaderno',
   'Versão para ler ou imprimir': 'Versión para leer o imprimir',
-  'Caderno completo': 'Cuaderno completo',
-  'PDF completo': 'PDF completo',
-  'EPUB completo': 'EPUB completo',
   'Baixar tudo (ZIP)': 'Descargar todo (ZIP)',
   'Baixar PDF': 'Descargar PDF',
   'Baixar EPUB': 'Descargar EPUB',
-  'Escolha pelo menos um formato do Caderno.': 'Elige al menos un formato del cuaderno.',
   'Não foi possível baixar os arquivos do Caderno.':
     'No se pudieron descargar los archivos del cuaderno.',
 
@@ -1745,8 +1739,6 @@ export default {
   'Caderno atualizado para o download': 'Cuaderno actualizado para la descarga',
   'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
     'Para más seguridad y archivos más pequeños, guarda el cuaderno en .shn y descarga el PDF o el EPUB por separado.',
-  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
-    'El .shn es el archivo principal del cuaderno. Este archivo lleva una copia de los datos para volver a abrirlo en la app, pero está hecho para leer y estudiar.',
   'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
     'Este archivo es para leer y estudiar. El cuaderno está en el .shn o en el JSON: guarda uno de ellos junto con este archivo.',
   'Para revisar no app, abra o .shn ou o JSON deste Caderno.':

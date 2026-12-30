@@ -1,6 +1,6 @@
 # Formato do Caderno de Estudos (JSON)
 
-O Caderno de Estudos reúne conteúdos com revisão opcional por conteúdo. O JSON descrito aqui é a fonte dos dados. Desde a 3.55.0, o **arquivo principal** é o [`.shn`](FORMATO-SHN.md), que leva dentro este mesmo JSON com as imagens à parte; o JSON sozinho continua disponível e, de imagem, guarda só a capa (Decisão 110). O PDF e o EPUB são gerados a partir dos dados, para ler e estudar, de um de dois jeitos (fase P10): **leve**, sem a cópia dos dados, baixado junto com o `.shn` ou o JSON (recomendado), ou **completo**, com a cópia do JSON compactada e protegida por soma de verificação, para quem guarda só o Caderno. O site não guarda o Caderno: os arquivos só existem no aparelho da pessoa.
+O Caderno de Estudos reúne conteúdos com revisão opcional por conteúdo. O JSON descrito aqui é a fonte dos dados. Desde a 3.55.0, o **arquivo principal** é o [`.shn`](FORMATO-SHN.md), que leva dentro este mesmo JSON com as imagens à parte; o JSON sozinho continua disponível e, de imagem, guarda só a capa (Decisão 110). O PDF e o EPUB são gerados a partir dos dados, para ler e estudar, e saem **leves**: sem a cópia dos dados, para baixar junto com o `.shn` ou o JSON. Até a 3.55.0 também saía o **completo**, com a cópia do JSON compactada e protegida por soma de verificação. O app não o gera mais (3.56.0, Decisão 110), mas abre os já baixados até a 4.0.0. O site não guarda o Caderno: os arquivos só existem no aparelho da pessoa.
 
 **Termo:** a interface, o PDF e o EPUB chamam cada parte do Caderno de **Conteúdo** desde a 3.46.0 (Decisões 80 e 81). O corpo é o **Texto**. Até o Prompt 33 a recuperação aceita também o rótulo antigo “Lição”. Os nomes internos continuam com "sessão" até o rebrand (fase Q2): o campo do JSON é `sessoes`, as funções são `appendLesson` e semelhantes, e os capítulos do EPUB são `sessao-N.xhtml`. O formato não mudou com a troca do nome.
 
@@ -82,14 +82,14 @@ Implementação: modelo em [`js/study/notebook.js`](../js/study/notebook.js), mo
 
 ## Relação entre JSON, PDF e EPUB
 
-| Arquivo              | Papel                                                                                                     | Fase    |
-| -------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
-| `.shn`               | Arquivo principal: os dados, as imagens e o progresso ([formato](FORMATO-SHN.md)).                        | 4c      |
-| JSON                 | Os dados num arquivo de texto. De imagem, só a capa. Sempre oferecido para download.                      | P3, P10 |
-| PDF ou EPUB leve     | Para ler e estudar. Só a identificação do Caderno; para revisar no app, abre-se o `.shn` ou o JSON junto. | P10     |
-| PDF ou EPUB completo | Para ler e estudar, com a cópia do JSON compactada e a soma SHA-256, para quem guarda só o Caderno.       | P4, P10 |
+| Arquivo              | Papel                                                                                                            | Fase    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- | ------- |
+| `.shn`               | Arquivo principal: os dados, as imagens e o progresso ([formato](FORMATO-SHN.md)).                               | 4c      |
+| JSON                 | Os dados num arquivo de texto. De imagem, só a capa. Sempre oferecido para download.                             | P3, P10 |
+| PDF ou EPUB          | Para ler e estudar. Só a identificação do Caderno (leve); para revisar no app, abre-se o `.shn` ou o JSON junto. | P10     |
+| PDF ou EPUB completo | Só leitura, até a 4.0.0: os baixados até a 3.55.0, com a cópia do JSON compactada e a soma SHA-256.              | P4, P10 |
 
-**Dois jeitos de guardar (Decisão 11):** o recomendado é baixar o `.shn` e o Caderno leve (arquivos menores e um só lugar com os dados). Quem prefere guardar só o Caderno baixa o completo, que reabre no app sozinho enquanto não for convertido nem editado em outros programas.
+**O que guardar:** o `.shn` ou o JSON. Um PDF ou EPUB sozinho não guarda o Caderno. Quem tem só um completo antigo deve abri-lo e usar "Salvar meu Caderno" antes da 4.0.0.
 
 O arquivo enviado nunca é alterado: cada incremento, revisão ou edição gera uma versão nova para download, com `versaoConteudo` somado e `dataAtualizacao` atualizada. Conteúdo nova, edição e recuperação somam dentro da própria operação (uma ação, um download). A revisão e o Gerenciar usam a regra única `newNotebookVersion` (ver "Revisar um conteúdo"): a versão nova é a do arquivo enviado + 1, uma vez por download.
 
@@ -106,7 +106,7 @@ A montagem dos dados (`buildNotebookContent`) é a mesma nos dois formatos, ent�
    - **Estudo:** última revisão no app (ou "Nenhuma revisão concluída no app"), sequência atual, recorde, total de dias de estudo e "Estudo interrompido em", quando a sequência está zerada, com a nota "Aberturas do arquivo fora do app não são registradas.".
    - **Revisões:** status do caderno, conteúdos atrasados, para hoje, próxima revisão (a data mais próxima entre os conteúdos na revisão, atrasadas e de hoje incluídas; Prompt 20 (feito)), "Modo de revisão" (E01: "Escada", "A cada N dias" ou "Sem revisão", sempre presente e por último) e, quando o fluxo que gerou o arquivo informa o evento (conteúdo novo ou editado, Prompts 12 e 13 (feitos)), o aviso de revisões pendentes. Sem o evento, o aviso não aparece: o JSON não diz se um conteúdo acabou de ser editada.
    - **Calendário de estudo** (P9c), a última seção, logo antes do sumário: as últimas 12 semanas completas (a última com a data de geração), um quadrado por dia, montadas uma vez em `buildCalendar`. Cada linha é uma semana, com o mês na primeira linha e na linha em que um mês começa (com o ano na primeira linha e em janeiro), e o cabeçalho com os dias da semana, começando no primeiro dia do idioma da interface. Os dias de estudo levam um "x" (texto Latin-1, legível impresso e sem cor, e lido pela recuperação do Prompt 11 (feito)); hoje fica em destaque (borda grossa e número em negrito); os dias que ainda não chegaram ficam sem marca. Acima, "Período: de <início> a <fim>"; abaixo, a legenda "x = dia de estudo · em destaque = hoje". As revisões agendadas não entram na grade: as datas ficam no sumário.
-   - **Arquivos do Caderno** (P10), no rodapé da área de metadados, logo antes do calendário: no Caderno completo, o aviso "Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.", a nota de que o `.shn` é o arquivo principal e "Para reabrir no app, não converta nem edite este arquivo em outros programas."; no leve, a nota de que ele é só para ler e de que o Caderno fica no `.shn` ou no JSON, e "Para revisar no app, abra o .shn ou o JSON deste Caderno.". Depois de uma cópia quebrada (Prompt 11, feito), o aviso reforçado vem primeiro: "Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.". A seção termina com a **identificação visível**, sem rótulo traduzido e só com caracteres latinos: `aprendendo-palavras · <id> · v<versaoConteudo> · <AAAA-MM-DD> · <leve|completo>` (data de geração e modo do arquivo; o modo diz se havia uma cópia a perder). No PDF ela continua texto em qualquer idioma da interface (o texto fora do Latin-1 é desenhado como imagem), e o texto de página sobrevive a "imprimir como PDF" e a conversões: o Prompt 11 (feito) usa essa linha para reconhecer o Caderno quando a cópia embutida se perdeu.
+   - **Arquivos do Caderno** (P10), no rodapé da área de metadados, logo antes do calendário: a nota de que o arquivo é só para ler e de que o Caderno fica no `.shn` ou no JSON, e "Para revisar no app, abra o .shn ou o JSON deste Caderno.". Depois de uma cópia quebrada (Prompt 11, feito), o aviso reforçado vem primeiro: "Na última vez, a cópia do seu JSON de progresso foi quebrada. Evite abrir ou converter o arquivo fora do app para impedir o problema.". A seção termina com a **identificação visível**, sem rótulo traduzido e só com caracteres latinos: `aprendendo-palavras · <id> · v<versaoConteudo> · <AAAA-MM-DD> · <leve|completo>` (data de geração e modo do arquivo; o app só grava `leve`, e `completo` está nos arquivos de até a 3.55.0, com uma cópia a perder). No PDF ela continua texto em qualquer idioma da interface (o texto fora do Latin-1 é desenhado como imagem), e o texto de página sobrevive a "imprimir como PDF" e a conversões: o Prompt 11 (feito) usa essa linha para reconhecer o Caderno quando a cópia embutida se perdeu.
    - As datas saem por extenso, com o dia da semana, no idioma da interface. As seções ficam numa lista, na ordem: Sobre o Caderno, Estudo, Revisões, Arquivos do Caderno e Calendário de estudo.
    - No PDF, o painel é uma página própria depois da capa, e o calendário ocupa a página seguinte, sozinho, então a grade nunca se divide; no EPUB, o painel e o calendário (uma tabela simples, com o rótulo completo de cada dia em `title`) ficam no capítulo `painel.xhtml`, entre a capa e o sumário na ordem de leitura e com uma entrada no `nav`.
 3. **Sumário** (P9c): cada conteúdo com "Conteúdo {n} · Tipo · nome" (o nome do tipo do conteúdo, como "Letra"; sem o campo `tipo`, o nome do modo) (a chave `Conteúdo {n}` respeita a ordem de cada idioma, como "内容 1"; até a 3.45.0, "Lição {n}", Decisão 80) e, abaixo, "Revisar em <dia da semana, data completa>". Os conteúdos atrasados e os de hoje, na data de geração, levam uma marca colorida com texto ("Atrasada" ou "Para hoje"), e as duas levam também "Pendente" quando há dia de estudo registrado hoje (`diasEstudo`) e `ultimaRevisao` não é hoje: o dia veio de um conteúdo novo ou editado, sem revisão. Como `ultimaRevisao` é do Caderno (e `recordLessonReview` a preenche), uma revisão concluída hoje tira o "Pendente" de todos os conteúdos, inclusive dos que continuam atrasados ou para hoje. O conteúdo com `estudar: false` (E01) leva só a marca "Fora do estudo", em qualquer modo, e nenhuma de atrasada ou de hoje. A classificação vem de `reviewMarks`, que usa `reviewSummary`. A data de criação fica só no cabeçalho de cada conteúdo. No PDF, cada linha é um link interno para a página inicial do conteúdo e mostra o número da página, e as marcas são etiquetas com fundo colorido e o texto em maiúsculas; no EPUB, é o `nav` do livro, com as marcas em `<span class="marca marca-…">` dentro do link, com borda e texto, legíveis sem cor.
@@ -145,19 +145,20 @@ aprendendo-palavras:caderno:v1:completo:<id>:<versaoConteudo>:<AAAA-MM-DD>:<sha2
 ```
 
 - **Leve:** só a identificação (id, `versaoConteudo` e data de geração). Ao reabrir, o app reconhece o Caderno e pede o `.shn` ou o JSON correspondente.
-- **Completo no PDF:** o JSON compacto do Caderno, compactado com o deflate do fflate (nível 9) e em base64, depois da soma SHA-256 (hexadecimal, pelo `crypto.subtle`) do JSON sem compactação.
-- **Completo no EPUB:** o marcador leva a identificação e a soma, e o JSON vai como arquivo `OEBPS/caderno.json` (declarado no manifesto como `application/json`, fora da ordem de leitura), que o ZIP do EPUB já compacta. Os EPUBs de exemplo passaram no EPUBCheck 5.4.0 sem erros nem avisos (ver "Validação do EPUB").
+- **Completo no PDF (só leitura, até a 3.55.0):** o JSON compacto do Caderno, compactado com o deflate do fflate (nível 9) e em base64, depois da soma SHA-256 (hexadecimal, pelo `crypto.subtle`) do JSON sem compactação.
+- **Completo no EPUB (só leitura, até a 3.55.0):** o marcador leva a identificação e a soma, e o JSON vai como arquivo `OEBPS/caderno.json` (declarado no manifesto como `application/json`, fora da ordem de leitura), que o ZIP do EPUB já compacta.
+
+A leitura dos completos é conferida com arquivos reais da 3.55.0 (`tests/fixtures/caderno-completo-3.55.0.*`) e com os que `tests/helpers/notebook-copy.js` monta.
 
 O marcador é diferente do dos materiais (`aprendendo-palavras:v3:`), então um Caderno nunca é confundido com um material avulso.
 
-| Função                                                               | O que faz                                                                                                              |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `prepareNotebookCopy(caderno, { modo, formato, hoje, deflateSync })` | Monta a cópia de um formato (`pdf` ou `epub`) no modo `leve` ou `completo`: `{ modo, identificacao, marcador, json }`. |
-| `lightCopy(caderno, { hoje })`                                       | Cópia do Caderno leve, síncrona (sem soma).                                                                            |
-| `readNotebookMarker(texto)`                                          | Lê o marcador, sem abrir a cópia. `null` sem marcador.                                                                 |
-| `openNotebookCopy(marcador, { json, inflateSync })`                  | Leve: devolve só a identificação. Completo: descompacta, confere a soma e a identificação e valida o Caderno.          |
-| `decodeNotebook(texto, opcoes)`                                      | `readNotebookMarker` e `openNotebookCopy` de uma vez.                                                                  |
-| `identificationText` e `readVisibleIdentification`                   | Escrevem e leem a identificação visível do painel, com o modo do arquivo.                                              |
+| Função                                              | O que faz                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `lightCopy(caderno, { hoje })`                      | O marcador do PDF e do EPUB gerados: `{ modo, identificacao, marcador }`.                                     |
+| `readNotebookMarker(texto)`                         | Lê o marcador, sem abrir a cópia. `null` sem marcador.                                                        |
+| `openNotebookCopy(marcador, { json, inflateSync })` | Leve: devolve só a identificação. Completo: descompacta, confere a soma e a identificação e valida o Caderno. |
+| `decodeNotebook(texto, opcoes)`                     | `readNotebookMarker` e `openNotebookCopy` de uma vez.                                                         |
+| `identificationText` e `readVisibleIdentification`  | Escrevem e leem a identificação visível do painel, com o modo do arquivo.                                     |
 
 **Reabertura:**
 
@@ -208,7 +209,7 @@ O campo diferente é sempre a divisão em parágrafos em volta do trecho marcado
 
 ### Teto medido
 
-**P10 (3.19.0), leve e completo.** Medição em Node (jsPDF 4.2.1, pdf.js e fflate 0.8.3 dos testes), com os mesmos tamanhos de Caderno do Prompt 5 (feito) e conteúdos de texto em inglês com vocabulário variado (gerado com semente fixa, menos repetitivo que o texto da medição anterior, por isso o número de páginas é maior). A coluna "PDF antes" é o mesmo Caderno com a cópia do formato anterior (JSON inteiro em base64, sem compactação):
+**P10 (3.19.0), leve e completo** (o app não gera mais o completo). Medição em Node (jsPDF 4.2.1, pdf.js e fflate 0.8.3 dos testes), com os mesmos tamanhos de Caderno do Prompt 5 (feito) e conteúdos de texto em inglês com vocabulário variado (gerado com semente fixa, menos repetitivo que o texto da medição anterior, por isso o número de páginas é maior). A coluna "PDF antes" é o mesmo Caderno com a cópia do formato anterior (JSON inteiro em base64, sem compactação):
 
 | Caderno                     | JSON    | PDF antes | PDF leve | PDF completo | EPUB leve | EPUB completo | Páginas | Gerar PDF (leve / completo) | Reabrir PDF completo |
 | --------------------------- | ------- | --------- | -------- | ------------ | --------- | ------------- | ------- | --------------------------- | -------------------- |
@@ -220,7 +221,7 @@ O campo diferente é sempre a divisão em parágrafos em volta do trecho marcado
 - Nos quatro casos, o PDF e o EPUB completos reabriram com o JSON idêntico, e os leves reabriram pedindo o JSON.
 - No teto (500 conteúdos), o PDF completo ficou 43% menor que antes (23,7 MB contra 41,7 MB), e o leve, 59% menor (16,9 MB). A cópia compactada ocupa cerca de 35% do JSON; antes, em base64, ocupava 133%.
 - O EPUB completo é cerca do dobro do leve, porque a cópia do JSON repete o texto dos conteúdos; o leve só tem o XHTML.
-- O teto efetivo continua sendo o limite do formato do Caderno (20 MB de JSON). `prepareNotebookCopy` e `serializeNotebook` recusam um Caderno acima disso, para que todo arquivo gerado possa ser reaberto. Nesse caso, a tela de download mostra a mensagem "O arquivo do Caderno é grande demais (limite de 20 MB)." (P7).
+- O teto efetivo continua sendo o limite do formato do Caderno (20 MB de JSON). `serializeNotebook` recusa um Caderno acima disso, para que todo arquivo gerado possa ser reaberto. Nesse caso, a tela de download mostra a mensagem "O arquivo do Caderno é grande demais (limite de 20 MB)." (P7).
 - Em celulares, a geração de um Caderno de milhares de páginas pode ser lenta ou esgotar a memória; isso ainda não foi medido em aparelhos reais.
 
 **P4 (antes da P10), para comparação:** JSON inteiro em base64 no PDF e no OPF do EPUB, com conteúdos de texto longo e repetitivo em inglês.
@@ -240,22 +241,19 @@ Na P10, oito EPUBs de exemplo (leve e completo, com a interface em português, j
 
 O painel "Baixar arquivos do Caderno" é o mesmo em todos os fluxos que baixam o Caderno: em cada Caderno aberto da tela Revisar (recolhido) e na versão nova de criar, converter, acrescentar e editar (aberto). Desde a 3.30.0 (Decisão 34), ele tem uma ação principal e o resto como secundário, sem mudar os arquivos:
 
-| Lugar no painel                             | Botão                           | Arquivo                     | Modo do PDF e do EPUB |
-| ------------------------------------------- | ------------------------------- | --------------------------- | --------------------- |
-| Ação principal                              | "Salvar meu Caderno (.shn)"     | o `.shn`                    | —                     |
-| Logo abaixo                                 | "Salvar em JSON"                | o JSON                      | —                     |
-| "Versão para ler ou imprimir"               | "Baixar PDF", "Baixar EPUB"     | o PDF ou o EPUB             | leve                  |
-| "Mais opções" (recolhido), Caderno completo | "PDF completo", "EPUB completo" | o PDF ou o EPUB com a cópia | completo              |
-| Abaixo da versão para ler                   | "Baixar tudo (ZIP)"             | o `.shn`, o PDF e o EPUB    | leve                  |
+| Lugar no painel               | Botão                       | Arquivo                  |
+| ----------------------------- | --------------------------- | ------------------------ |
+| Ação principal                | "Salvar meu Caderno (.shn)" | o `.shn`                 |
+| Logo abaixo                   | "Salvar em JSON"            | o JSON                   |
+| "Versão para ler ou imprimir" | "Baixar PDF", "Baixar EPUB" | o PDF ou o EPUB          |
+| Abaixo da versão para ler     | "Baixar tudo (ZIP)"         | o `.shn`, o PDF e o EPUB |
 
-A ação principal leva a frase "Guarda os textos, as imagens e o progresso num arquivo só. Guarde-o para continuar depois." O resumo "O que vai em cada arquivo", recolhido, diz o que o `.shn`, o JSON e o PDF ou EPUB levam deste Caderno e qual deles volta a ser Caderno (`js/study/export-summary.js`, Decisão 110). Os nomes e o conteúdo dos arquivos são os mesmos do painel anterior, que tinha os dois jeitos de guardar ("JSON e Caderno leve, separados" e "Só o Caderno completo") em botões de rádio: o leve é o jeito separado, o completo é o "só o Caderno", e o ZIP é o do jeito separado com os dois formatos. **Falhas (P7):** se o PDF ou o EPUB falhar, o `.shn`, o JSON e o outro formato continuam com os seus botões, e o erro é informado; o ZIP sai com os arquivos que deram certo (o `.shn` sempre vai) e o app diz qual faltou ("O PDF não pôde ser gerado e ficou fora do ZIP."). Uma falha no próprio `.shn` (Caderno acima do limite) recusa o ZIP, como recusaria o `.shn` sozinho. Todos usam o mesmo nome-base (`notebookBaseName`: `caderno_<titulo>_<AAAA-MM-DD>_<HH>h<MM>`), também dentro do ZIP. Os três entram no ZIP sem nova compressão, porque já são compactados. As funções ficam em `js/services/notebook-files.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
+A ação principal leva a frase "Guarda os textos, as imagens e o progresso num arquivo só. Guarde-o para continuar depois." O resumo "O que vai em cada arquivo", recolhido, diz o que o `.shn`, o JSON e o PDF ou EPUB levam deste Caderno e qual deles volta a ser Caderno (`js/study/export-summary.js`, Decisão 110). **Falhas (P7):** se o PDF ou o EPUB falhar, o `.shn`, o JSON e o outro formato continuam com os seus botões, e o erro é informado; o ZIP sai com os arquivos que deram certo (o `.shn` sempre vai) e o app diz qual faltou ("O PDF não pôde ser gerado e ficou fora do ZIP."). Uma falha no próprio `.shn` (Caderno acima do limite) recusa o ZIP, como recusaria o `.shn` sozinho. Todos usam o mesmo nome-base (ver "O nome dos arquivos"), também dentro do ZIP. Os três entram no ZIP sem nova compressão, porque já são compactados. As funções ficam em `js/services/notebook-files.js` e recebem o Caderno e o `evento`, para os fluxos de criar, incrementar, revisar e gerenciar reaproveitarem.
 
 Avisos, só quando há Caderno em uso (materiais avulsos não mostram nenhum):
 
 - lembrete fixo no topo da tela Revisar: o `.shn` é o arquivo principal;
-- no painel, só em "Mais opções", junto do Caderno completo: "Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.";
-- dentro do arquivo completo, na seção "Arquivos do Caderno" do painel de estudo (ver "Arquivos visíveis");
-- ao abrir um Caderno completo: o mesmo aviso e a oferta de baixar o `.shn` e o Caderno leve (ZIP, no formato do arquivo aberto);
+- ao abrir um Caderno completo já baixado: "Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado." e a oferta de baixar o `.shn` e o Caderno leve (ZIP, no formato do arquivo aberto);
 - arquivos do mesmo `id` com `versaoConteudo` diferentes: qual é o mais recente e, se ele for leve, que o Caderno dessa versão não está aberto. O cartão mostra a versão mais recente que tem os dados e, desde a 3.47.0, um botão "Comparar com" para cada outro arquivo com os dados (ver "Cópias do mesmo Caderno");
 - arquivos do mesmo `id` e da mesma `versaoConteudo` com dados diferentes (desde a 3.47.0): o cartão fica bloqueado até a escolha (ver "Cópias do mesmo Caderno").
 
@@ -378,7 +376,7 @@ O status do caderno, a situação das revisões, o sumário e as palavras repeti
 ] }]
 ```
 
-- As páginas são contadas a partir do início de cada conteúdo, e não pela posição no PDF: o painel, o calendário e o sumário mudam de tamanho (no Caderno completo, a seção "Arquivos do Caderno" tem mais texto) e não mudam o mapa. O mapa é o mesmo no Caderno leve e no completo.
+- As páginas são contadas a partir do início de cada conteúdo, e não pela posição no PDF: o painel, o calendário e o sumário mudam de tamanho e não mudam o mapa. O mapa é o mesmo no Caderno leve e no completo.
 - Os itens são os índices de `itens` (Palavras e Frases) ou dos parágrafos (Texto). Um parágrafo longo que passa de uma página para a outra aparece nas duas. Num texto com tradução alinhada, o parágrafo aparece nas páginas dos trechos dele.
 - As páginas dos favoritos e da tradução ficam sem itens, com a `secao`.
 - O mapa depende do desenho: do Caderno, do idioma da interface (os rótulos mudam a altura dos itens) e do rasterizador da escrita não latina, que usa as fontes do aparelho. A numeração muda quando o idioma ou as opções mudam (Decisão 21); depois dos Prompts 16 e 17, também com a fonética e a escrita do japonês. O EPUB (Prompt 26, feito) usa o mesmo mapa, calculado com os mesmos parâmetros, e mostra cada página como seção numerada.
@@ -516,7 +514,7 @@ Notas livres em Markdown simples no fim do Caderno, independentes dos conteúdos
 - **Campos:** `notasAtivas` (booleano; sem o campo, a seção está ligada) e `notas` (lista; sem o campo, vazia), entre `avisosCopiaQuebrada` e `sessoes`. Cada nota tem, nesta ordem, `id`, `titulo`, `markdown`, `dataCriacao`, `dataEdicao` e `edicoes`, sem cópia das versões anteriores. Campo ausente continua ausente, então a ida e volta é idêntica, com e sem as notas.
 - **Limites:** até 200 notas (`MAX_NOTES`) e 10.000 caracteres por nota (`MAX_NOTE_SIZE`). No pior caso, 200 notas cheias somam cerca de 2 MB em letras latinas e até 6 MB em escrita de 3 bytes por caractere (japonês, chinês, coreano), dentro dos 20 MB do arquivo, que continuam valendo para o Caderno inteiro.
 - **Validação:** id fora do padrão ou repetido, título vazio ou longo, `markdown` que não é texto, datas inválidas ou `dataEdicao` antes de `dataCriacao`, `edicoes` que não é inteiro ≥ 0 ou `notasAtivas` que não é booleano recusam o Caderno ("Uma nota do Caderno está incompleta ou corrompida."); acima dos limites, "A nota passou do limite de 10.000 caracteres." e "O Caderno chegou ao limite de 200 notas.". O Caderno continua exigindo pelo menos um conteúdo.
-- **Seção desligada (Decisão 57a):** esconde as notas do PDF e do EPUB sem apagá-las. O JSON e a cópia embutida do Caderno completo continuam levando as notas, e o painel de estudo mostra "Notas: N (seção desligada)". No app, o card diz "Notas desligadas · N guardadas".
+- **Seção desligada (Decisão 57a):** esconde as notas do PDF e do EPUB sem apagá-las. O `.shn` e o JSON continuam levando as notas, e o painel de estudo mostra "Notas: N (seção desligada)". No app, o card diz "Notas desligadas · N guardadas".
 - **Operações** (`createNote`, `editNote`, `deleteNote`, `setNotesEnabled`): criar começa com `edicoes: 0`; editar soma 1 e muda `dataEdicao`; apagar e ligar ou desligar não mexem nas outras notas. Nenhuma delas conta como dia de estudo nem entra na revisão (Decisão 57d). No card "Cadernos abertos", a primeira mudança marca o Caderno como editado, e a versão nova sai uma vez por download, por `newNotebookVersion`.
 
 ### Markdown simples (Decisão 57c)

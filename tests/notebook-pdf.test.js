@@ -17,8 +17,14 @@ import {
   appendLesson,
   serializeNotebook,
 } from '../js/study/notebook.js';
+import { buildNotebookEpubFiles } from '../js/epub/notebook.js';
 import { NOTEBOOK_MODES, decodeNotebook } from '../js/study/notebook-copy.js';
-import { fullEpubCopy, fullPdfCopy } from './helpers/notebook-copy.js';
+import {
+  NOTEBOOK_COPY_FILE,
+  fullEpubFiles,
+  fullPdfBytes,
+  fullPdfCopy,
+} from './helpers/notebook-copy.js';
 import {
   APP_SITE,
   coverBytes,
@@ -32,7 +38,6 @@ import {
   generateNotebookDocument,
 } from '../js/pdf/notebook.js';
 import { extractPdfText, parseJson, parsePdf } from '../js/pdf/importer.js';
-import { NOTEBOOK_COPY_FILE, buildNotebookEpubFiles } from '../js/epub/notebook.js';
 import { LESSON_1_HEADER, OLD_WORD } from './helpers/lesson.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
@@ -323,7 +328,7 @@ describe('PDF do Caderno', () => {
     generate(notebook, { rasterize });
     const texts = rasterize.mock.calls.map(([t]) => t);
     expect(texts).toEqual(expect.arrayContaining(['Русский', 'привет']));
-    const { bytes } = generate(notebook, { copia: await fullPdfCopy(notebook, TODAY) });
+    const bytes = await fullPdfBytes(notebook, { hoje: TODAY, rasterize });
     const { info } = await (await openPdf(bytes)).getMetadata();
     const openEntry = await decodeNotebook(info.Keywords, { inflateSync: fflate.inflateSync });
     expect(openEntry.caderno).toEqual(notebook);
@@ -363,7 +368,7 @@ describe('PDF do Caderno', () => {
 
   test('ida e volta: JSON → PDF completo → reabrir com o Caderno idêntico', async () => {
     const notebook = notebookWith(words, text(30), sentences);
-    const { bytes } = generate(notebook, { copia: await fullPdfCopy(notebook, TODAY) });
+    const bytes = await fullPdfBytes(notebook, { hoje: TODAY });
     const openEntry = await parsePdf(bytes, 'caderno.pdf', pdfjsLib, withFflate);
     expect(openEntry).toEqual({
       formato: NOTEBOOK_FORMAT,
@@ -377,15 +382,13 @@ describe('PDF do Caderno', () => {
 
   test('equivalência: o mesmo Caderno em PDF e em EPUB reabre com o mesmo JSON', async () => {
     const notebook = notebookWith(words, text(30), sentences);
-    const copy = await fullPdfCopy(notebook, TODAY);
     const fromPdf = await parsePdf(
-      generate(notebook, { copia: copy }).bytes,
+      await fullPdfBytes(notebook, { hoje: TODAY }),
       'c.pdf',
       pdfjsLib,
       withFflate
     );
-    const epubCopy = await fullEpubCopy(notebook, TODAY);
-    const { arquivos: files } = buildNotebookEpubFiles(notebook, { hoje: TODAY, copia: epubCopy });
+    const files = await fullEpubFiles(notebook, { hoje: TODAY });
     const fromEpub = await decodeNotebook(files['OEBPS/content.opf'], {
       json: files[NOTEBOOK_COPY_FILE],
     });

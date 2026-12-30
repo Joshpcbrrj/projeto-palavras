@@ -34,5 +34,5 @@ const ACCEPT = Object.freeze({
 /** Valor do `accept` de um campo de arquivo, pelos formatos. */
 export const acceptFor = (...formats) => formats.flatMap((format) => ACCEPT[format]).join(',');
 
-/** Tudo o que abre um Caderno. */
+/** Tudo o que abre um Caderno ou um conteúdo salvo. */
 export const NOTEBOOK_ACCEPT = acceptFor('shn', 'json', 'pdf', 'epub');

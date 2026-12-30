@@ -34,14 +34,13 @@ const {
 const { registerOpenNotebook, emptyOpenNotebooksState } =
   await import('../js/study/open-notebooks.js');
 const { NOTEBOOK_FILE_TEXTS, buildDashboard } = await import('../js/study/notebook-content.js');
-const { buildNotebookEpubFiles, generateNotebookEpub, NOTEBOOK_COPY_FILE } =
-  await import('../js/epub/notebook.js');
+const { buildNotebookEpubFiles, generateNotebookEpub } = await import('../js/epub/notebook.js');
 const { notebookForDownload } = await import('../js/services/notebook-files.js');
 const { notebookDownloadHtml } = await import('../js/ui/notebookDownload.js');
 const { createPackage } = await import('../js/contracts/package.js');
 const { toast } = await import('../js/ui/toast.js');
 const { translate } = await import('../js/services/i18n.js');
-const { fullEpubCopy } = await import('./helpers/notebook-copy.js');
+const { NOTEBOOK_COPY_FILE, fullEpubFiles, zipEpub } = await import('./helpers/notebook-copy.js');
 
 const TODAY = new Date(2026, 11, 5, 10, 0);
 const notebook = createNotebook(
@@ -209,15 +208,9 @@ describe('tela Revisar com a cópia quebrada', () => {
   let root;
 
   async function brokenEpub(name = 'convertido.epub') {
-    const copy = await fullEpubCopy(notebook);
-    const { arquivos: files } = buildNotebookEpubFiles(notebook, { copia: copy });
+    const files = await fullEpubFiles(notebook);
     delete files[NOTEBOOK_COPY_FILE];
-    const bytes = fflate.zipSync(
-      Object.fromEntries(
-        Object.entries(files).map(([c, v]) => [c, typeof v === 'string' ? fflate.strToU8(v) : v])
-      )
-    );
-    return new File([bytes], name, { type: 'application/epub+zip' });
+    return new File([zipEpub(files)], name, { type: 'application/epub+zip' });
   }
   const jsonFile = (data, name = 'caderno.json') =>
     new File([JSON.stringify(data)], name, { type: 'application/json' });

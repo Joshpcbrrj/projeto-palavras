@@ -10,7 +10,7 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, test, vi } from 'vitest';
 import { UI_LANGUAGES, TYPES } from '../js/config.js';
 import { formatLongDate } from '../js/core/utils.js';
-import { generateNotebookEpub, buildNotebookEpubFiles } from '../js/epub/notebook.js';
+import { buildNotebookEpubFiles } from '../js/epub/notebook.js';
 import { parseEpub } from '../js/epub/importer.js';
 import { generateNotebookDocument } from '../js/pdf/notebook.js';
 import { parsePdf } from '../js/pdf/importer.js';
@@ -23,7 +23,7 @@ import {
 import { buildNotebookContent, buildDashboard } from '../js/study/notebook-content.js';
 import { STUDY_EVENTS, NOTEBOOK_STATUS } from '../js/study/notebook-study.js';
 import { OLD_WORD } from './helpers/lesson.js';
-import { fullEpubCopy, fullPdfCopy } from './helpers/notebook-copy.js';
+import { fullEpubBytes, fullPdfBytes } from './helpers/notebook-copy.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
@@ -284,20 +284,12 @@ describe('painel no PDF e no EPUB', () => {
   });
 
   test('ida e volta: JSON → PDF e EPUB → reabrir com o Caderno idêntico', async () => {
-    const pdfCopy = await fullPdfCopy(notebook, day(3));
-    const pdf = await parsePdf(
-      generatePdf(notebook, { ...options, copia: pdfCopy }),
-      'c.pdf',
-      pdfjsLib,
-      { loadZip: async () => fflate }
-    );
-    expect(pdf.caderno).toEqual(notebook);
-    const { bytes } = generateNotebookEpub(notebook, {
-      zipSync: fflate.zipSync,
-      hoje: day(3),
-      copia: await fullEpubCopy(notebook, day(3)),
-      ...options,
+    const full = { ...options, hoje: day(3) };
+    const pdf = await parsePdf(await fullPdfBytes(notebook, full), 'c.pdf', pdfjsLib, {
+      loadZip: async () => fflate,
     });
+    expect(pdf.caderno).toEqual(notebook);
+    const bytes = await fullEpubBytes(notebook, full);
     // O importador de EPUB lê o OPF com o DOMParser, que o ambiente node não tem.
     globalThis.DOMParser ??= new JSDOM().window.DOMParser;
     const epub = await parseEpub(bytes, 'c.epub', { unzipSync: fflate.unzipSync });

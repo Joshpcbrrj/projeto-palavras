@@ -40,11 +40,7 @@ test('cria um Caderno a partir do estudo, salva e reabre', async ({ page }) => {
   const save = dialog.getByRole('button', { name: 'Salvar meu Caderno' });
   await expect(save).toBeVisible();
   await expect(dialog.getByRole('group', { name: 'Versão para ler ou imprimir' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'PDF completo' })).toBeHidden();
-  await dialog.getByText('Mais opções').click();
-  await expect(dialog.getByRole('button', { name: 'PDF completo' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Baixar tudo (ZIP)' })).toBeVisible();
-  await checkAccessibility(page, 'Caderno pronto para baixar, com Mais opções');
   await save.focus();
   const original = await download(page, () => page.keyboard.press('Enter'));
   expect(original.nome).toBe('caderno_caderno-de-teste.shn');

@@ -68,7 +68,7 @@ As imagens abaixo mostram a escolha entre os três modos de estudo, a entrada de
 
 A tela inicial é organizada pelo Caderno: **Criar Caderno**, **Abrir Caderno** e **Editar Caderno** no alto; a seção **Criar conteúdo**, com um cartão por tipo (Idiomas, Documentação, Ler, Diário, Música, Conteúdo livre e **Mais tipos**); e a seção **Continuar** (**Abrir conteúdo salvo**, **Abrir marcador** e, com um Caderno aberto, o **Calendário de revisões**, com o que revisar hoje e nos próximos dias, e a entrada da **Fila do dia** quando há algo para hoje). Para ler ou estudar, escolha **Ler**, selecione o formato (PDF, EPUB, SRT ou TXT) e abra o arquivo. Para retomar um conteúdo no editor, use **Abrir conteúdo salvo**.
 
-Todo conteúdo nasce avulso: no editor, **Salvar avulso** baixa o conteúdo em JSON, PDF ou EPUB, e **Abrir conteúdo salvo** o reabre para editar ou adicionar a um Caderno. Um conteúdo de Idiomas reaberto mostra as palavras, as frases ou o texto só para leitura, com **Estudar agora**.
+Todo conteúdo nasce avulso: no editor, **Salvar avulso** baixa o conteúdo em `.shn`, JSON, PDF ou EPUB, e **Abrir conteúdo salvo** o reabre para editar ou adicionar a um Caderno. Um conteúdo de Idiomas reaberto mostra as palavras, as frases ou o texto só para leitura, com **Estudar agora**.
 
 O editor prepara um arquivo por vez. Você pode continuar escrevendo. Se editar durante a geração, o app avisa uma vez que as mudanças ficam para o próximo download. Salve novamente para incluí-las. As etiquetas ficam só no Caderno. Mesmo depois de baixar o avulso, o editor pede confirmação antes de descartar uma etiqueta digitada ou adicionada.
 
@@ -97,7 +97,7 @@ Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão �
 
 ### Como revisar um Caderno
 
-1. Na tela **Revisar**, abra o `.shn` ou o JSON do Caderno (ou o PDF ou o EPUB completo; o leve pede o `.shn` ou o JSON).
+1. Na tela **Revisar**, abra o `.shn` ou o JSON do Caderno (um PDF ou EPUB do Caderno pede um dos dois).
 2. Em "Cadernos abertos", use a fila de revisões atrasadas e de hoje para passar pelos conteúdos pendentes, um por vez, ou o botão **"Revisar"** de qualquer conteúdo, mesmo antes da data.
 3. O conteúdo abre na tela de estudo do modo escolhido: Palavras e Frases em flashcards, escuta ativa, ditado ou quiz; Texto em leitura e shadowing, com a voz da variante do conteúdo. Marque "Entendi" ou "Revisar" nos itens (no Texto, as frases para revisar).
 4. Toque em **"Concluir revisão"** e responda pelo conteúdo inteiro: **"Lembrei"** ou **"Preciso rever"**. O app sugere uma resposta pelo que você marcou, mas quem decide é você. A próxima data segue o modo de revisão do Caderno.
@@ -115,12 +115,13 @@ O site não guarda nada: o Caderno só existe nos arquivos que você baixa. O **
 
 - **"Salvar meu Caderno (.shn)"**, a ação principal. Este arquivo é o seu Caderno; guarde-o para continuar depois.
 - **"Salvar em JSON"**, logo abaixo: também guarda o Caderno inteiro e reabre no app. De imagem, guarda só a capa, que hoje é a única do Caderno.
-- **"Versão para ler ou imprimir":** o PDF e o EPUB leves, sem a cópia dos dados, então ficam menores. Para revisar no app, abra o `.shn` ou o JSON (o app reconhece o Caderno leve e pede um dos dois se estiver faltando).
-- **"Baixar tudo (ZIP)":** o `.shn` e o PDF e o EPUB leves num arquivo só, sem o JSON.
+- **"Versão para ler ou imprimir":** o PDF e o EPUB, sem a cópia dos dados. Para revisar no app, abra o `.shn` ou o JSON (o app reconhece o Caderno e pede um dos dois se estiver faltando).
+- **"Baixar tudo (ZIP)":** o `.shn`, o PDF e o EPUB num arquivo só, sem o JSON.
 - **"O que vai em cada arquivo":** uma tabela que mostra, para o seu Caderno, se os textos, as notas, o progresso e as imagens vão em cada arquivo e qual deles reabre como Caderno.
-- **"Mais opções":** o **Caderno completo**, um PDF ou EPUB com uma cópia do JSON, compactada e protegida por soma de verificação, que reabre no app sozinho (os arquivos ficam maiores, e a cópia deixa de valer se o arquivo for alterado).
 
 Todos os arquivos de uma versão têm o mesmo nome-base. Guarde o `.shn`, de preferência em mais de um lugar.
+
+Até a 3.55.0, o painel também tinha o PDF e o EPUB **completos**, com uma cópia do Caderno dentro. Os que você já baixou abrem até a 4.0.0. Se um deles é o único arquivo do seu Caderno, abra-o e use "Salvar meu Caderno".
 
 **O que já está guardado.** O editor de conteúdo, o card "Cadernos abertos" e o Gerenciar Caderno têm uma linha de estado, com ícone e texto:
 

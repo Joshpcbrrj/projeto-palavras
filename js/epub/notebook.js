@@ -5,16 +5,15 @@
  * calendário de estudo (P9c), sumário do livro (`nav`, com datas e marcas) e um
  * capítulo por sessão, com o cabeçalho de revisão e o mesmo conteúdo dos EPUBs avulsos.
  * A montagem dos dados é a de `js/study/notebook-content.js`. O marcador do Caderno vai
- * no OPF (propriedade `ap:caderno`): no Caderno leve, só a identificação; no completo, a
- * identificação e a soma de verificação, com a cópia do JSON no arquivo
- * `OEBPS/caderno.json`, que o ZIP do EPUB compacta (P10, `js/study/notebook-copy.js`).
+ * no OPF (propriedade `ap:caderno`), só com a identificação (P10,
+ * `js/study/notebook-copy.js`).
  */
 
 import { APP, BASE_LANGUAGES } from '../config.js';
 import { downloadFile, html } from '../core/dom.js';
 import { formatShortDate } from '../core/utils.js';
 import { prepareLanguages, translate } from '../services/i18n.js';
-import { NOTEBOOK_MODES, lightCopy, prepareNotebookCopy } from '../study/notebook-copy.js';
+import { lightCopy } from '../study/notebook-copy.js';
 import { coverBytes, buildNotebookContent, notebookBaseName } from '../study/notebook-content.js';
 import {
   CONTAINER,
@@ -40,8 +39,6 @@ import { getFflate } from '../files/compression.js';
 
 /** Propriedade do OPF que guarda o marcador do Caderno. */
 export const NOTEBOOK_PROPERTY = 'ap:caderno';
-/** Arquivo do pacote com a cópia do JSON no Caderno completo (P10). */
-export const NOTEBOOK_COPY_FILE = 'OEBPS/caderno.json';
 
 /** Avisos devolvidos pela geração; nenhum deles impede o EPUB. */
 export const EPUB_NOTEBOOK_NOTICES = Object.freeze({
@@ -307,7 +304,7 @@ ${content.sessoes.map(
   });
 }
 
-function opfDocument(content, chapters, image, ref, today, copy) {
+function opfDocument(content, chapters, image, ref, today) {
   const now = epubDate(today);
   return html`<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id-livro" xml:lang="${content.idioma}" prefix="${EPUB_PREFIX}">
@@ -320,12 +317,12 @@ function opfDocument(content, chapters, image, ref, today, copy) {
 <dc:subject>${APP.nome} - ${label('Caderno de Estudos', ref)}</dc:subject>
 <dc:date>${now}</dc:date>
 <meta property="dcterms:modified">${now}</meta>
-<meta property="${NOTEBOOK_PROPERTY}">${copy.marcador}</meta>
+<meta property="${NOTEBOOK_PROPERTY}">${lightCopy(content.caderno, { hoje: today }).marcador}</meta>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 <item id="estilo" href="estilo.css" media-type="text/css"/>
-${image ? html`<item id="capa-imagem" href="${image.arquivo}" media-type="${image.mime}" properties="cover-image"/>\n` : ''}${copy.json ? html`<item id="caderno-dados" href="caderno.json" media-type="application/json"/>\n` : ''}${chapters.map(
+${image ? html`<item id="capa-imagem" href="${image.arquivo}" media-type="${image.mime}" properties="cover-image"/>\n` : ''}${chapters.map(
     (chapter) =>
       html`<item id="${chapter.id}" href="${chapter.arquivo}" media-type="application/xhtml+xml"/>\n`
   )}</manifest>
@@ -345,8 +342,6 @@ ${chapters.slice(2).map((chapter) => html`<itemref idref="${chapter.id}"/>\n`)}<
  * @param {Date} [options.hoje]
  * @param {string} [options.idiomaInterface]
  * @param {string} [options.evento] lição nova ou editada, para o aviso de pendentes
- * @param {object} [options.copia] cópia preparada por `prepareNotebookCopy` (formato
- *   `epub`); sem ela, o EPUB sai leve, com a identificação gerada em `hoje`
  * @param {boolean} [options.marcarItens] marca cada item com o índice dele (`data-item` e
  *   `data-paragrafo`), para as seções do visualizador do Gerenciar Caderno (Prompt 26); o EPUB
  *   baixado sai sem as marcas
@@ -359,7 +354,6 @@ export function buildNotebookEpubFiles(
     hoje: today = new Date(),
     idiomaInterface: uiLanguage,
     evento: event,
-    copia: copy = lightCopy(notebook, { hoje: today }),
     marcarItens: marks = false,
   } = {}
 ) {
@@ -367,7 +361,6 @@ export function buildNotebookEpubFiles(
     idiomaInterface: uiLanguage,
     hoje: today,
     evento: event,
-    copia: copy,
   });
   const ref = {
     idiomaInterface: content.idiomaInterface,
@@ -429,7 +422,7 @@ export function buildNotebookEpubFiles(
   const texts = {
     mimetype: EPUB_MIME_TYPE,
     'META-INF/container.xml': CONTAINER,
-    'OEBPS/content.opf': String(opfDocument(content, chapters, image, ref, today, copy)),
+    'OEBPS/content.opf': String(opfDocument(content, chapters, image, ref, today)),
     'OEBPS/nav.xhtml': String(navDocument(content, ref)),
     'OEBPS/estilo.css': bookStylesheet(content),
   };
@@ -439,8 +432,6 @@ export function buildNotebookEpubFiles(
   const files = {};
   for (const [path, text] of Object.entries(texts)) files[path] = cleanXml(text);
   if (image) files[`OEBPS/${image.arquivo}`] = image.bytes;
-  // O JSON vai como está: a soma do marcador confere estes mesmos bytes.
-  if (copy.json) files[NOTEBOOK_COPY_FILE] = copy.json;
   return { arquivos: files, notices };
 }
 
@@ -450,19 +441,12 @@ export function buildNotebookEpubFiles(
  */
 export function generateNotebookEpub(
   notebook,
-  {
-    zipSync,
-    hoje: today = new Date(),
-    idiomaInterface: uiLanguage,
-    evento: event,
-    copia: copy,
-  } = {}
+  { zipSync, hoje: today = new Date(), idiomaInterface: uiLanguage, evento: event } = {}
 ) {
   const { arquivos: files, notices } = buildNotebookEpubFiles(notebook, {
     hoje: today,
     idiomaInterface: uiLanguage,
     evento: event,
-    ...(copy ? { copia: copy } : {}),
   });
   const encoder = new TextEncoder();
   const inputs = {};
@@ -474,46 +458,32 @@ export function generateNotebookEpub(
 }
 
 /**
- * Gera os bytes do EPUB do Caderno no modo escolhido (leve ou completo).
+ * Gera os bytes do EPUB do Caderno.
  * @param {object} notebook
  * @param {object} [options]
- * @param {string} [options.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
- * @returns {Promise<{bytes: Uint8Array, avisos: string[], copia: object}>}
+ * @returns {Promise<{bytes: Uint8Array, avisos: string[]}>}
  */
 export async function generateNotebookEpubFile(
   notebook,
-  {
-    modo: mode = NOTEBOOK_MODES.LIGHT,
-    hoje: today = new Date(),
-    idiomaInterface: uiLanguage,
-    evento: event,
-    loadZip = getFflate,
-  } = {}
+  { hoje: today = new Date(), idiomaInterface: uiLanguage, evento: event, loadZip = getFflate } = {}
 ) {
-  const [{ zipSync }, copy] = await Promise.all([
-    loadZip(),
-    prepareNotebookCopy(notebook, { modo: mode, formato: 'epub', hoje: today }),
-    prepareLanguages([uiLanguage]),
-  ]);
-  const { bytes, notices } = generateNotebookEpub(notebook, {
+  const [{ zipSync }] = await Promise.all([loadZip(), prepareLanguages([uiLanguage])]);
+  return generateNotebookEpub(notebook, {
     zipSync,
     hoje: today,
     idiomaInterface: uiLanguage,
     evento: event,
-    copia: copy,
   });
-  return { bytes, notices, copia: copy };
 }
 
 /**
- * Gera e baixa o EPUB do Caderno no modo escolhido.
+ * Gera e baixa o EPUB do Caderno.
  * @returns {Promise<{nome: string, avisos: string[]}>}
  */
 export async function exportNotebookEpub(
   notebook,
   {
     fileName,
-    modo: mode = NOTEBOOK_MODES.LIGHT,
     hoje: today = new Date(),
     idiomaInterface: uiLanguage,
     evento: event,
@@ -522,7 +492,6 @@ export async function exportNotebookEpub(
   } = {}
 ) {
   const { bytes, notices } = await generateNotebookEpubFile(notebook, {
-    modo: mode,
     hoje: today,
     idiomaInterface: uiLanguage,
     evento: event,

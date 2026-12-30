@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { CDN } from '../js/config.js';
 import { download, open, expect, test, checkAccessibility, readNotebook } from './support.js';
 
@@ -211,31 +212,22 @@ test('em 320 px de largura, nada passa da tela (início, Idiomas, Apoie e o edit
   }
 });
 
+// Arquivos reais da 3.55.0, a última versão que gerava o completo (Decisão 110).
 for (const format of ['pdf', 'epub']) {
-  test('Editar Caderno abre diretamente o arquivo completo ' + format, async ({ page }) => {
+  test(`Editar Caderno abre um ${format} completo já baixado`, async ({ page }) => {
     await open(page);
-    const card = await createMusicNotebook(page);
-    const json = await saveNotebook(page, card);
-    await card.locator('[data-download-more] summary').click();
-    const file = await download(page, () =>
-      card.locator('[data-download-full] [data-download="' + format + '"]').click()
-    );
-    await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
-    await page.goto('./#/');
-    const [picker] = await Promise.all([
-      page.waitForEvent('filechooser'),
-      page.locator('[data-home-action="edit"]').click(),
-    ]);
-    await picker.setFiles({
-      name: file.nome,
+    await chooseFile(page, page.locator('[data-home-action="edit"]'), {
+      name: `caderno.${format}`,
       mimeType: format === 'pdf' ? 'application/pdf' : 'application/epub+zip',
-      buffer: file.bytes,
+      content: readFileSync(
+        new URL(`../tests/fixtures/caderno-completo-3.55.0.${format}`, import.meta.url)
+      ),
     });
     await page.locator('dialog [data-manage-notebook]').click();
-    await expect(page).toHaveURL(new RegExp('gerenciar-' + format + '$'));
+    await expect(page).toHaveURL(new RegExp(`gerenciar-${format}$`));
     await expect(page.locator('#manageInfo')).toContainText('Caderno já aberto');
     const saved = await saveNotebook(page, page.locator('#manageWorkspace'));
-    expect((await readNotebook(saved)).id).toBe((await readNotebook(json)).id);
+    expect((await readNotebook(saved)).id).toBe('caderno-completo-3-55-0');
   });
 }
 

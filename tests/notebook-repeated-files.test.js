@@ -21,7 +21,7 @@ import { recoverNotebookFromPdf } from '../js/pdf/notebook-recovery.js';
 import { buildNotebookEpubFiles, generateNotebookEpub } from '../js/epub/notebook.js';
 import { recoverNotebookFromEpub } from '../js/epub/notebook-recovery.js';
 import { RECOVERY_TODAY, fullNotebook, measureFidelity } from './helpers/notebook-recovery.js';
-import { fullEpubCopy, fullPdfCopy } from './helpers/notebook-copy.js';
+import { fullEpubBytes, fullPdfBytes } from './helpers/notebook-copy.js';
 
 globalThis.DOMParser ??= new JSDOM().window.DOMParser;
 vi.setConfig({ testTimeout: 30000 });
@@ -239,19 +239,14 @@ describe('recuperação do JSON: o aviso é ignorado (Prompt 11)', () => {
 
 describe('ida e volta JSON → PDF/EPUB → reabrir', () => {
   test('PDF completo: o Caderno reaberto é idêntico', async () => {
-    const copy = await fullPdfCopy(notebook, RECOVERY_TODAY);
-    const { bytes } = notebookPdf(notebook, { copia: copy });
+    const bytes = await fullPdfBytes(notebook, { hoje: RECOVERY_TODAY });
     const { info } = await (await openPdf(bytes)).getMetadata();
     const reopened = await decodeNotebook(info.Keywords, { inflateSync: fflate.inflateSync });
     expect(reopened.caderno).toEqual(notebook);
   });
 
   test('EPUB completo: o Caderno reaberto é idêntico', async () => {
-    const copy = await fullEpubCopy(notebook, RECOVERY_TODAY);
-    const files = fflate.unzipSync(
-      generateNotebookEpub(notebook, { zipSync: fflate.zipSync, hoje: RECOVERY_TODAY, copia: copy })
-        .bytes
-    );
+    const files = fflate.unzipSync(await fullEpubBytes(notebook, { hoje: RECOVERY_TODAY }));
     const opf = new TextDecoder().decode(files['OEBPS/content.opf']);
     const marker = opf.match(/<meta property="ap:caderno">([^<]+)<\/meta>/)[1];
     const reopened = await decodeNotebook(marker, { json: files['OEBPS/caderno.json'] });

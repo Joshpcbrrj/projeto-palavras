@@ -883,8 +883,6 @@ export default {
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
   'Arquivos do Caderno': 'Notebook files',
-  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
-    'To reopen it in the app, do not convert or edit this file in other programs.',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
@@ -892,13 +890,9 @@ export default {
   'Baixar arquivos do Caderno': 'Download notebook files',
   'Salvar meu Caderno': 'Save my notebook',
   'Versão para ler ou imprimir': 'Version to read or print',
-  'Caderno completo': 'Full notebook',
-  'PDF completo': 'Full PDF',
-  'EPUB completo': 'Full EPUB',
   'Baixar tudo (ZIP)': 'Download all (ZIP)',
   'Baixar PDF': 'Download PDF',
   'Baixar EPUB': 'Download EPUB',
-  'Escolha pelo menos um formato do Caderno.': 'Choose at least one notebook format.',
   'Não foi possível baixar os arquivos do Caderno.': 'Could not download the notebook files.',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1731,8 +1725,6 @@ export default {
   'Caderno atualizado para o download': 'Notebook updated for the download',
   'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
     'For more safety and smaller files, save the notebook as .shn and download the PDF or the EPUB separately.',
-  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
-    "The .shn is the notebook's main file. This file carries a copy of the data to reopen in the app, but it is made for reading and studying.",
   'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
     'This file is for reading and studying. The notebook is in the .shn or the JSON: keep one of them with this file.',
   'Para revisar no app, abra o .shn ou o JSON deste Caderno.':

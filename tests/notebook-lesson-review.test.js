@@ -51,7 +51,7 @@ const { readUploadedNotebook, uploadState } = await import('../js/services/uploa
 const { settings } = await import('../js/services/settings.js');
 const { applyUiLanguage, translate } = await import('../js/services/i18n.js');
 const { toast } = await import('../js/ui/toast.js');
-const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
+const { fullEpubBytes, fullPdfCopy } = await import('./helpers/notebook-copy.js');
 
 const T = LESSON_REVIEW_TEXTS;
 const CREATED = new Date(2026, 11, 1, 9, 0);
@@ -523,17 +523,15 @@ describe('arquivos da versão nova', () => {
     expect(new Set(downloadedFiles.map((f) => base(f.nome))).size).toBe(1);
   });
 
-  test('ida e volta: o EPUB completo reaberto traz o mesmo Caderno do JSON', async () => {
+  test('ida e volta: o .shn reaberto traz o mesmo Caderno do JSON', async () => {
     await openNotebook();
     studyWithMarks(mountStudy(startReview(2)), ['entendi', 'entendi']);
     await finish('lembrei');
     const saved = await downloadJson();
     const panel = root.querySelector('[data-notebook-download]');
-    panel.querySelector('[data-download="epub"][data-option]').click();
+    panel.querySelector('[data-download="shn"]').click();
     await vi.waitFor(() => expect(downloadedFiles).toHaveLength(2));
-    const file = new File([await downloadedFiles[1].blob.arrayBuffer()], 'c.epub', {
-      type: 'application/epub+zip',
-    });
+    const file = new File([await downloadedFiles[1].blob.arrayBuffer()], 'c.shn');
     const { state } = await readUploadedNotebook([file]);
     expect(uploadState(state).openEntry.caderno).toEqual(saved);
     const reopenedJson = await readUploadedNotebook([jsonFile(saved)]);
@@ -553,8 +551,7 @@ describe('arquivos da versão nova', () => {
 
   test('revisando a partir do EPUB completo, com a cópia quebrada descontada', async () => {
     const notebook = recordBrokenCopy(fixture(), { hoje: CREATED });
-    const copy = await fullEpubCopy(notebook, TODAY);
-    const { bytes } = generateNotebookEpub(notebook, { zipSync: fflate.zipSync, copia: copy });
+    const bytes = await fullEpubBytes(notebook, { hoje: TODAY });
     await openNotebook(
       new File([bytes], 'caderno.epub', { type: 'application/epub+zip' }),
       '#epubInput'

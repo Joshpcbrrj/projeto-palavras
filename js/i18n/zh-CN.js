@@ -838,8 +838,6 @@ export default {
 
   // Arquivos do Caderno: modos leve e completo e reabertura (P10, Prompt 10).
   'Arquivos do Caderno': '笔记本文件',
-  'Para reabrir no app, não converta nem edite este arquivo em outros programas.':
-    '如需在应用中重新打开，请不要在其他程序中转换或编辑此文件。',
 
   // Arquivos do Caderno na tela Revisar: lembrete, avisos e download (P10, Prompt 10).
   'Há arquivos deste Caderno com versões diferentes. O mais recente é "{nome}", versão {n}.':
@@ -847,13 +845,9 @@ export default {
   'Baixar arquivos do Caderno': '下载笔记本文件',
   'Salvar meu Caderno': '保存我的笔记本',
   'Versão para ler ou imprimir': '用于阅读或打印的版本',
-  'Caderno completo': '完整版笔记本',
-  'PDF completo': '完整版 PDF',
-  'EPUB completo': '完整版 EPUB',
   'Baixar tudo (ZIP)': '全部下载（ZIP）',
   'Baixar PDF': '下载 PDF',
   'Baixar EPUB': '下载 EPUB',
-  'Escolha pelo menos um formato do Caderno.': '请至少选择一种笔记本格式。',
   'Não foi possível baixar os arquivos do Caderno.': '无法下载笔记本文件。',
 
   // Cópia do JSON quebrada (Prompt 11): aviso ao abrir, selo e aviso reforçado.
@@ -1645,8 +1639,6 @@ export default {
   'Caderno atualizado para o download': '笔记本已更新，可供下载',
   'Para mais segurança e arquivos menores, salve o Caderno em .shn e baixe o PDF ou o EPUB separado.':
     '为了更安全、文件更小，请将笔记本保存为 .shn，并单独下载 PDF 或 EPUB。',
-  'O .shn é o arquivo principal do Caderno. Este arquivo leva uma cópia dos dados para reabrir no app, mas é feito para ler e estudar.':
-    '.shn 是笔记本的主文件。此文件带有一份数据副本，可在应用中重新打开，但它是用来阅读和学习的。',
   'Este arquivo é para ler e estudar. O Caderno fica no .shn ou no JSON: guarde um deles junto com este arquivo.':
     '此文件用于阅读和学习。笔记本保存在 .shn 或 JSON 中：请将其中一个与此文件一起保存。',
   'Para revisar no app, abra o .shn ou o JSON deste Caderno.':

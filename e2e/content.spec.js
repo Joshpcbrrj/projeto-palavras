@@ -223,6 +223,28 @@ test('Diário salvo avulso, reaberto em "Abrir conteúdo salvo" e adicionado a u
   await expect(page.getByText('Este arquivo é um Marcador: use Abrir marcador.')).toBeVisible();
 });
 
+test('Diário salvo avulso em .shn e reaberto em "Abrir conteúdo salvo", também em 320 px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await open(page, 'conteudo/diario');
+  await page.getByLabel('Título').fill('Dia de praia');
+  await page.getByLabel('Texto', { exact: true }).fill('Fui à praia.');
+  await page.getByRole('button', { name: 'Salvar avulso' }).click();
+  const formats = page.getByRole('group', { name: 'Formato do arquivo' });
+  await expect(formats.getByRole('button')).toHaveText(['.shn', 'JSON', 'PDF', 'EPUB']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await checkAccessibility(page, 'Salvar avulso com o .shn em 320 px');
+  const shn = await download(page, () => formats.getByRole('button', { name: '.shn' }).click());
+  expect(shn.nome).toMatch(/^conteudo_dia-de-praia_.+\.shn$/);
+
+  await page.goto('./#/');
+  await uploadFile(page, '#savedContentFile', shn);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Conteúdo salvo · Diário');
+  await expect(page.getByLabel('Título')).toHaveValue('Dia de praia');
+  await expect(page.getByLabel('Texto', { exact: true })).toHaveValue(/Fui à praia\./);
+});
+
 test('editar um Diário do Caderno no editor geral e o "Novo conteúdo" pela escolha do tipo', async ({
   page,
 }) => {

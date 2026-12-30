@@ -1,6 +1,6 @@
 /**
  * Gera, com dados fictícios, os EPUBs de exemplo que a CI valida com o EPUBCheck (Prompt 18):
- * material avulso nos três modos, Caderno leve e completo, interface em japonês e em russo,
+ * material avulso nos três modos, Caderno, interface em japonês e em russo,
  * e um Caderno com muitas lições. Usa as mesmas funções do app, sem navegador.
  *
  * Uso: node scripts/generate-sample-epubs.js [pasta]   (padrão: dist/epubs-exemplo)
@@ -14,7 +14,6 @@ import { generateNotebookEpubFile } from '../js/epub/notebook.js';
 import { generateEpub } from '../js/epub/exporter.js';
 import { createPackage } from '../js/contracts/package.js';
 import { createNotebook, appendLesson, validateNotebook } from '../js/study/notebook.js';
-import { NOTEBOOK_MODES } from '../js/study/notebook-copy.js';
 
 const TODAY = new Date(Date.UTC(2026, 11, 10, 12));
 const FOLDER = resolve(process.argv[2] || 'dist/epubs-exemplo');
@@ -231,46 +230,28 @@ const examples = [
     notaConteudo: CONTENT_NOTE,
     traducao: 'It rained today.\nI stayed in reading.',
   }),
-  await notebookEpub('caderno-leve-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.LIGHT }),
-  await notebookEpub('caderno-completo-pt-BR.epub', notebook(), { modo: NOTEBOOK_MODES.FULL }),
-  await notebookEpub('caderno-completo-ja-JP.epub', notebook(), {
-    modo: NOTEBOOK_MODES.FULL,
-    idiomaInterface: 'ja-JP',
-  }),
-  await notebookEpub('caderno-leve-ru-RU.epub', notebook(), {
-    modo: NOTEBOOK_MODES.LIGHT,
-    idiomaInterface: 'ru-RU',
-  }),
-  await notebookEpub('caderno-60-licoes.epub', notebook({ extras: 55 }), {
-    modo: NOTEBOOK_MODES.FULL,
-  }),
+  await notebookEpub('caderno-pt-BR.epub', notebook()),
+  await notebookEpub('caderno-ja-JP.epub', notebook(), { idiomaInterface: 'ja-JP' }),
+  await notebookEpub('caderno-ru-RU.epub', notebook(), { idiomaInterface: 'ru-RU' }),
+  await notebookEpub('caderno-60-licoes.epub', notebook({ extras: 55 })),
   // Modo de revisão e "Estudar esta lição" (E01): linha do modo e marca "Fora do estudo".
   await notebookEpub(
     'caderno-intervalo-fora-do-estudo.epub',
-    reviewModes({ modo: 'intervalo', dias: 7 }),
-    {
-      modo: NOTEBOOK_MODES.FULL,
-    }
+    reviewModes({ modo: 'intervalo', dias: 7 })
   ),
-  await notebookEpub('caderno-recordacao.epub', reviewModes({ modo: 'nenhum' }), {
-    modo: NOTEBOOK_MODES.FULL,
-  }), // Notas pessoais (E02): capítulo notas.xhtml, links internos e entradas no nav.
-  await notebookEpub('caderno-notas.epub', withNotes(), { modo: NOTEBOOK_MODES.FULL }),
-  await notebookEpub('caderno-notas-ja-JP.epub', withNotes(), {
-    modo: NOTEBOOK_MODES.LIGHT,
-    idiomaInterface: 'ja-JP',
-  }),
+  await notebookEpub('caderno-recordacao.epub', reviewModes({ modo: 'nenhum' })),
+  // Notas pessoais (E02): capítulo notas.xhtml, links internos e entradas no nav.
+  await notebookEpub('caderno-notas.epub', withNotes()),
+  await notebookEpub('caderno-notas-ja-JP.epub', withNotes(), { idiomaInterface: 'ja-JP' }),
   // A Nota de cada conteúdo (Prompt 3, parte 2b), com a seção "Notas" ligada e desligada.
-  await notebookEpub('caderno-nota-conteudo.epub', withContentNotes(), {
-    modo: NOTEBOOK_MODES.FULL,
-  }),
+  await notebookEpub('caderno-nota-conteudo.epub', withContentNotes()),
   await notebookEpub(
     'caderno-nota-conteudo-sem-notas.epub',
     { ...withContentNotes(), notasAtivas: false },
-    { modo: NOTEBOOK_MODES.LIGHT, idiomaInterface: 'ja-JP' }
+    { idiomaInterface: 'ja-JP' }
   ),
   // Tipos de Caderno e de lição (E03): linha "Tipo", tipo das lições, campos e etiquetas.
-  await notebookEpub('caderno-musica.epub', music(), { modo: NOTEBOOK_MODES.FULL }),
+  await notebookEpub('caderno-musica.epub', music()),
 ];
 
 await rm(FOLDER, { recursive: true, force: true });

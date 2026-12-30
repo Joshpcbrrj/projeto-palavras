@@ -15,7 +15,6 @@ import { navigate } from '../../core/nav.js';
 import { NOTEBOOK_FILES, notebookEntry } from '../../files/importer.js';
 import {
   NOTEBOOK_FORMATS,
-  SAVE_OPTIONS,
   zipMissingNotice,
   downloadNotebookZip,
 } from '../../services/notebook-files.js';
@@ -88,16 +87,12 @@ export function versionToDownload(visit, openEntry) {
   };
 }
 
-/** Passa para o jeito separado: o `.shn` e o Caderno leve no formato do arquivo aberto. */
+/** Troca um completo já baixado pelo `.shn` e o PDF ou EPUB do formato do arquivo aberto. */
 export async function downloadSeparately(visit, button, openEntry) {
   button.disabled = true;
   try {
-    const choice = {
-      option: SAVE_OPTIONS.SEPARATE,
-      formats: [fileFormat(openEntry.fileName)],
-    };
     const { caderno: notebook, options } = versionToDownload(visit, openEntry);
-    const result = await downloadNotebookZip(notebook, choice, options);
+    const result = await downloadNotebookZip(notebook, [fileFormat(openEntry.fileName)], options);
     result.notices.forEach((notice) => toast.aviso(notice));
     toast.sucesso(SAVE_STATUS_TEXTS.avisoGerado.replace('{nome}', () => result.nome));
     result.missing.forEach(({ arquivo: file }) => toast.erro(zipMissingNotice(file)));

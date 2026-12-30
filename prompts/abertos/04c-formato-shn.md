@@ -11,13 +11,13 @@ A pessoa salva o Caderno com as imagens e o progresso num arquivo próprio, conf
 ## Estado atual
 
 - O Caderno v1 é um JSON com teto de 20 MB (`MAX_NOTEBOOK_SIZE`), e a única imagem que guarda é a de capa, em `data:`.
-- O PDF e o EPUB "completos" levam a cópia do JSON com a soma SHA-256 (`js/study/notebook-copy.js`). O painel de download está em `js/ui/notebookDownload.js`.
+- O PDF e o EPUB levam só a identificação do Caderno. Os "completos", com a cópia do JSON e a soma SHA-256, não são mais gerados, e o app só lê os já baixados (`js/study/notebook-copy.js`). O painel de download está em `js/ui/notebookDownload.js`.
 - O progresso avulso é o Marcador, em `.json` (`js/study/progress.js`).
 - O `fflate` já gera e lê o EPUB. Os leitores e validadores ficam em `js/contracts/`, `js/files/` e `js/study/`. A recuperação do EPUB já recusa, pelo tamanho declarado, uma entrada grande demais ou repetida, antes de descompactar (`recoveryReader`, em `js/epub/notebook-recovery.js`).
 - As marcas de cada item, as etapas e as datas já estão dentro do Caderno (`conteudo.progresso` e cada conteúdo). A posição da sessão de estudo só existe no Marcador.
 - Nenhuma tela permite escolher a capa: ela só chega por um arquivo que já a tem.
 - Um PDF ou EPUB leve abre à espera do JSON do mesmo Caderno, e o calendário e a fila do dia avisam que ele está fora (`js/study/open-notebooks.js`).
-- "Este arquivo guarda o Caderno" está escrito duas vezes: `KEEPS_NOTEBOOK` (`js/ui/notebookDownload.js`) e `savesChanges` (`js/study/manage-download.js`). A lista de formatos aceitos ao abrir um Caderno se repete em `MenuScreen.js`, `homeActions.js`, `notebookActions/append.js` e `content/add.js`.
+- Quais arquivos guardam o Caderno e o que cada seletor aceita estão num lugar só (`js/study/notebook-file-types.js`).
 - O [desenho do contêiner](../decisoes/13-formato-shn.md#avaliação-18122026) foi avaliado, e as questões S1 a S7 estão respondidas.
 
 ## Pré-condições e dependências
@@ -42,7 +42,7 @@ Decididas no quadro da parte 2 (Decisão 110), com a [demo](../planejamento/said
 1. **Contrato e contêiner, sem tela (feita, 3.54.0).** `js/contracts/shn.js` e `js/files/shn.js`, com os limites medidos.
 2. **Salvar e abrir**, em dois PRs:
    - **2a. O Caderno (feita, 3.55.0).** O painel de download, o resumo de exportação (12.4), o ZIP e a abertura nos mesmos lugares do JSON.
-   - **2b. O avulso e o fim dos completos.** O `.shn` em "Salvar avulso" e em "Abrir conteúdo salvo". Saem os botões "PDF completo" e "EPUB completo" e o modo completo dos geradores; a leitura dos completos já baixados fica, com um auxiliar de teste que os cria.
+   - **2b. O avulso e o fim dos completos (feita, 3.56.0).** O `.shn` em "Salvar avulso" e em "Abrir conteúdo salvo". Os geradores perderam o modo completo; a leitura fica, conferida com arquivos reais da 3.55.0 e com um auxiliar de teste (`tests/helpers/notebook-copy.js`).
 3. **Conferir e recriar.** "Verificar arquivo" (12.2) e a recriação de um `.shn` a partir do PDF e do EPUB, com a lista das perdas.
 
 ## Requisitos

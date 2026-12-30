@@ -36,13 +36,11 @@ const { notebookStatus, pendingReviews, NOTEBOOK_STATUS } =
 const { repeatedWords } = await import('../js/study/notebook-repeated.js');
 const { newNotebookVersion } = await import('../js/study/lesson-review.js');
 const { notebookBaseName } = await import('../js/study/notebook-content.js');
-const { lightCopy } = await import('../js/study/notebook-copy.js');
 const { splitForReading, textParagraphs, passageParagraphs } =
   await import('../js/text/extract.js');
 const { generateNotebookDocument, notebookPageMap } = await import('../js/pdf/notebook.js');
-const { generateNotebookEpub } = await import('../js/epub/notebook.js');
 const { readUploadedNotebook, uploadState } = await import('../js/services/uploaded-notebook.js');
-const { fullEpubCopy, fullPdfCopy } = await import('./helpers/notebook-copy.js');
+const { fullEpubBytes, fullJsPdf, fullPdfCopy } = await import('./helpers/notebook-copy.js');
 const { translate } = await import('../js/services/i18n.js');
 const {
   ITEM_LEVELS,
@@ -655,8 +653,11 @@ describe('mapa de páginas', () => {
     let c = createNotebookFromMaterial(manyWords(60), { titulo: 'Inglês', hoje: DAY1 });
     c = appendLessonFromMaterial(c, text(), { hoje: DAY2 });
     const options = { jsPDF, rasterize: null, idiomaInterface: 'pt-BR', hoje: TODAY };
-    const light = generateNotebookDocument(c, { ...options, copia: lightCopy(c, { hoje: TODAY }) });
-    const full = generateNotebookDocument(c, { ...options, copia: await fullPdfCopy(c, TODAY) });
+    const light = generateNotebookDocument(c, options);
+    const full = generateNotebookDocument(c, {
+      ...options,
+      jsPDF: fullJsPdf(await fullPdfCopy(c, TODAY)),
+    });
     const map = (pages) => pages.map(({ id: lessonId, paginas }) => ({ lessonId, paginas }));
     expect(map(full.pages)).toEqual(map(light.pages));
     expect(map(light.pages)).toEqual(
@@ -710,19 +711,11 @@ describe('ida e volta pelos arquivos depois de cada operação', () => {
     const c = newNotebookVersion(operations[name](origin), origin, { hoje: TODAY });
     expect(await reopened(jsonFile(c))).toEqual(c);
 
-    const pdfCopy = await fullPdfCopy(c, TODAY);
-    // O PDF é gerado de verdade; o pdf.js de mentira devolve o marcador dele.
-    generateNotebookDocument(c, { jsPDF, rasterize: null, hoje: TODAY, copia: pdfCopy });
-    fakePdf.keywords = pdfCopy.marcador;
+    // O pdf.js de mentira devolve o marcador do PDF completo.
+    fakePdf.keywords = (await fullPdfCopy(c, TODAY)).marcador;
     expect(await reopened(pdfFile())).toEqual(c);
 
-    const epubCopy = await fullEpubCopy(c, TODAY);
-    const { bytes } = generateNotebookEpub(c, {
-      zipSync: fflate.zipSync,
-      copia: epubCopy,
-      hoje: TODAY,
-    });
-    expect(await reopened(epubFile(bytes))).toEqual(c);
+    expect(await reopened(epubFile(await fullEpubBytes(c, { hoje: TODAY })))).toEqual(c);
   });
 });
 

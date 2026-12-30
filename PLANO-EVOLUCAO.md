@@ -484,3 +484,9 @@ Aprendizado: o fflate descompacta cada entrada logo depois do filtro, então con
 "Salvar meu Caderno" gera o [`.shn`](docs/FORMATO-SHN.md), e ele abre em todo lugar que abre o JSON do Caderno, com as escolhas da Decisão 110. A regra de quais arquivos guardam o Caderno e a lista de formatos aceitos passaram a ser uma só (`js/study/notebook-file-types.js`).
 
 Aprendizado: a revisão às cegas da documentação achou um texto falso na própria demo: o JSON não é "mais leve", porque não é compactado. O [agente de documentação](prompts/planejamento/saidas/04a-agente-de-documentacao.md#prompt-4c-parte-2) gastou 16% mais que o trabalho sem ele, e o Haiku errou 32 traduções contra 2 do Opus; o dono decidiu retirar o agente (Decisão 111). Resultados de medição ficam fora do `/tmp`, que se perde quando o WSL reinicia.
+
+### Prompt 4c, parte 2b (feita) — O avulso em `.shn` e o fim dos completos (29/12/2026, 3.56.0)
+
+"Salvar avulso" e "Abrir conteúdo salvo" aceitam o [`.shn`](docs/FORMATO-SHN.md), e o app não gera mais o PDF e o EPUB com a cópia do Caderno dentro (Decisão 110). A leitura dos já baixados fica até a 4.0.0. Falta a parte 3, "Verificar arquivo" e a recriação do `.shn`.
+
+Aprendizado: sem o gerador, a leitura dos completos só continua conferida se os arquivos antigos existirem. Um PDF e um EPUB foram gerados com a 3.55.0 antes da retirada e guardados nos testes. O auxiliar que monta os outros foi comparado com o gerador antigo, arquivo por arquivo, antes de o código sair.

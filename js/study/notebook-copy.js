@@ -1,13 +1,14 @@
 /**
  * Cópia do Caderno dentro do PDF e do EPUB (fase P10, Decisão 11).
  *
- * O JSON é o arquivo principal do Caderno. O PDF e o EPUB saem de um de dois jeitos:
- * - **leve** (recomendado, baixado junto com o JSON): sem a cópia dos dados, só com a
- *   identificação (id do Caderno, `versaoConteudo` e data de geração), para o app
- *   reconhecer o arquivo e pedir o JSON correspondente;
- * - **completo** (só o Caderno): com a cópia do JSON compactada e a soma de verificação
- *   SHA-256 do JSON. No PDF, a cópia vai compactada (deflate) e em base64 nas propriedades;
- *   no EPUB, vai como arquivo `OEBPS/caderno.json`, que o próprio ZIP compacta.
+ * O Caderno fica no `.shn` ou no JSON. O PDF e o EPUB são para ler, e o app só os gera assim:
+ * - **leve**: sem a cópia dos dados, só com a identificação (id do Caderno, `versaoConteudo` e
+ *   data de geração), para o app reconhecer o arquivo e pedir o `.shn` ou o JSON.
+ *
+ * Até a 3.55.0 também saía o **completo**, com a cópia do JSON e a soma de verificação SHA-256
+ * dele. O app não o gera mais (Decisão 110), mas abre os já baixados até a 4.0.0. No PDF, a cópia
+ * está compactada (deflate) e em base64 nas propriedades; no EPUB, no arquivo
+ * `OEBPS/caderno.json`.
  *
  * O marcador fica nas propriedades do PDF (Keywords) e no OPF do EPUB (`ap:caderno`):
  *
@@ -27,7 +28,6 @@ import {
   NOTEBOOK_MESSAGES,
   MAX_NOTEBOOK_SIZE,
   NOTEBOOK_VERSION,
-  compactNotebookJson,
   validateNotebook,
 } from './notebook.js';
 
@@ -113,56 +113,18 @@ export function base64ToBytes(base64) {
   return bytes;
 }
 
-const markerStart = (mode, { id, versaoConteudo: contentVersion, data: date }) =>
-  `${NOTEBOOK_MARKER}${mode}:${id}:${contentVersion}:${date}`;
-
 /**
- * Cópia do Caderno leve: só a identificação. Síncrona, porque não precisa de soma.
- * @returns {{modo: string, identificacao: object, marcador: string, json: null}}
+ * Marcador do PDF e do EPUB gerados: só a identificação do Caderno.
+ * @returns {{modo: string, identificacao: object, marcador: string}}
  * @throws {NotebookError}
  */
 export function lightCopy(notebook, { hoje: today = new Date() } = {}) {
   const identification = notebookIdentification(validateNotebook(notebook), today);
+  const { id, versaoConteudo: contentVersion, data: date } = identification;
   return {
     modo: NOTEBOOK_MODES.LIGHT,
     identificacao: identification,
-    marcador: markerStart(NOTEBOOK_MODES.LIGHT, identification),
-    json: null,
-  };
-}
-
-/**
- * Prepara a cópia do Caderno para um formato.
- * - Leve: só a identificação, nos dois formatos.
- * - Completo no PDF: o JSON compactado com `deflateSync` (fflate) e em base64 no marcador.
- * - Completo no EPUB: o marcador leva a soma, e o JSON vai em `json`, para o arquivo
- *   `OEBPS/caderno.json` (o ZIP do EPUB já compacta).
- * @param {object} notebook
- * @param {{modo?: string, formato: 'pdf'|'epub', hoje?: Date, deflateSync?: Function}} options
- * @returns {Promise<{modo: string, identificacao: object, marcador: string, json: string|null}>}
- * @throws {NotebookError} Caderno inválido ou acima de 20 MB
- */
-export async function prepareNotebookCopy(
-  notebook,
-  { modo: mode = NOTEBOOK_MODES.LIGHT, formato: format, hoje: today = new Date(), deflateSync } = {}
-) {
-  if (mode === NOTEBOOK_MODES.LIGHT) return lightCopy(notebook, { hoje: today });
-  if (mode !== NOTEBOOK_MODES.FULL) throw new Error(`Modo de Caderno desconhecido: ${mode}`);
-  // `compactNotebookJson` valida o Caderno, então o id e a versão já estão conferidos.
-  const json = compactNotebookJson(notebook);
-  const identification = notebookIdentification(notebook, today);
-  const bytes = new TextEncoder().encode(json);
-  const marker = `${markerStart(mode, identification)}:${await sha256Hex(bytes)}`;
-  if (format === 'epub')
-    return { modo: mode, identificacao: identification, marcador: marker, json };
-  if (format !== 'pdf') throw new Error(`Formato desconhecido: ${format}`);
-  if (typeof deflateSync !== 'function') throw new Error('A compactação (fflate) é obrigatória.');
-  const compressed = bytesToBase64(deflateSync(bytes, { level: 9 }));
-  return {
-    modo: mode,
-    identificacao: identification,
-    marcador: `${marker}:${compressed}`,
-    json: null,
+    marcador: `${NOTEBOOK_MARKER}${NOTEBOOK_MODES.LIGHT}:${id}:${contentVersion}:${date}`,
   };
 }
 

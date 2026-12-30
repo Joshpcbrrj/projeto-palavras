@@ -5,14 +5,13 @@
  * sumário com datas, marcas e links internos e uma sessão por página nova, com o
  * cabeçalho de revisão e o mesmo desenho de material dos PDFs avulsos. A numeração das
  * páginas é aplicada depois da geração completa. O marcador do Caderno vai nas
- * propriedades do documento (Keywords): no Caderno leve, só a identificação; no completo,
- * a cópia do JSON compactada e com soma de verificação (P10, `js/study/notebook-copy.js`).
+ * propriedades do documento (Keywords), só com a identificação (P10,
+ * `js/study/notebook-copy.js`).
  * A montagem dos dados fica em `js/study/notebook-content.js`, compartilhada com o EPUB.
  */
 
 import { APP, BASE_LANGUAGES } from '../config.js';
-import { NOTEBOOK_MODES, lightCopy, prepareNotebookCopy } from '../study/notebook-copy.js';
-import { getFflate } from '../files/compression.js';
+import { lightCopy } from '../study/notebook-copy.js';
 import { coverBytes, buildNotebookContent, notebookBaseName } from '../study/notebook-content.js';
 import {
   A4,
@@ -444,8 +443,8 @@ function lessonPages({ itemPages, sections }, start, end) {
 /**
  * Mapa de páginas do PDF do Caderno (Prompt 24): para cada lição, que itens aparecem em cada
  * página, contadas a partir do início da lição. Depende do Caderno, do idioma da interface e
- * do desenho do texto (o rasterizador de escrita não latina); não depende do modo (leve ou
- * completo) nem da data. O PDF e o EPUB usam o mesmo mapa, calculado com os mesmos
+ * do desenho do texto (o rasterizador de escrita não latina); não depende da
+ * data. O PDF e o EPUB usam o mesmo mapa, calculado com os mesmos
  * parâmetros. "Apagar página" (`removePage`, em `js/study/notebook-manage.js`) usa este mapa.
  * @param {object} notebook
  * @param {{jsPDF: Function, rasterize?: Function|null, idiomaInterface?: string}} options
@@ -470,8 +469,6 @@ export function notebookPageMap(notebook, { jsPDF, rasterize, idiomaInterface: u
  * @param {string} [options.idiomaInterface] idioma dos rótulos
  * @param {string} [options.evento] lição nova ou editada (`STUDY_EVENTS`), para o aviso
  *   de revisões pendentes no painel
- * @param {object} [options.copia] cópia preparada por `prepareNotebookCopy` (formato
- *   `pdf`); sem ela, o PDF sai leve, com a identificação gerada em `hoje`
  * @returns {{doc: object, pages: {id: string, number: number, inicio: number, fim: number, paginas: object[]}[], notices: string[]}}
  *   `pages` traz, para cada lição, a página de início e de fim (posição absoluta) e o mapa
  *   de páginas da lição (`paginas`, ver `notebookPageMap`).
@@ -484,15 +481,12 @@ export function generateNotebookDocument(
     hoje: today = new Date(),
     idiomaInterface: uiLanguage,
     evento: event,
-    copia: copy = lightCopy(notebook, { hoje: today }),
   } = {}
 ) {
-  if (copy.json) throw new Error('A cópia do PDF vai no marcador, não em arquivo separado.');
   const content = buildNotebookContent(notebook, {
     idiomaInterface: uiLanguage,
     hoje: today,
     evento: event,
-    copia: copy,
   });
   const ref = { idiomaInterface: content.idiomaInterface };
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
@@ -565,77 +559,58 @@ export function generateNotebookDocument(
     subject: `${APP.nome} - ${label('Caderno de Estudos', ref)}`,
     author: toLatin1(content.criador || APP.nome),
     creator: `${APP.nome} ${APP.versao}`,
-    keywords: copy.marcador,
+    keywords: lightCopy(notebook, { hoje: today }).marcador,
   });
   return { doc, pages, notices, notesPages: notes.pages, notesLinks: notes.links };
 }
 
 /**
- * Gera os bytes do PDF do Caderno no modo escolhido (leve ou completo). O Caderno completo
- * carrega o fflate para compactar a cópia do JSON.
+ * Gera os bytes do PDF do Caderno.
  * @param {object} notebook
  * @param {object} [options]
- * @param {string} [options.modo] `NOTEBOOK_MODES.LEVE` (padrão) ou `NOTEBOOK_MODES.COMPLETO`
- * @returns {Promise<{bytes: Uint8Array, avisos: string[], paginas: object[], copia: object}>}
+ * @returns {Promise<{bytes: Uint8Array, avisos: string[], paginas: object[]}>}
  */
 export async function generateNotebookPdf(
   notebook,
   {
-    modo: mode = NOTEBOOK_MODES.LIGHT,
     hoje: today = new Date(),
     idiomaInterface: uiLanguage,
     evento: event,
     rasterize,
     loadJsPdf = getJsPdf,
-    loadZip = getFflate,
   } = {}
 ) {
-  const [jsPDF, fflate] = await Promise.all([
-    loadJsPdf(),
-    mode === NOTEBOOK_MODES.FULL ? loadZip() : null,
-    prepareLanguages([uiLanguage]),
-  ]);
-  const copy = await prepareNotebookCopy(notebook, {
-    modo: mode,
-    formato: 'pdf',
-    hoje: today,
-    deflateSync: fflate?.deflateSync,
-  });
+  const [jsPDF] = await Promise.all([loadJsPdf(), prepareLanguages([uiLanguage])]);
   const { doc, notices, pages } = generateNotebookDocument(notebook, {
     jsPDF,
     hoje: today,
     idiomaInterface: uiLanguage,
     evento: event,
-    copia: copy,
     ...(rasterize === undefined ? {} : { rasterize }),
   });
-  return { bytes: new Uint8Array(doc.output('arraybuffer')), notices, pages, copia: copy };
+  return { bytes: new Uint8Array(doc.output('arraybuffer')), notices, pages };
 }
 
 /**
- * Gera e baixa o PDF do Caderno no modo escolhido.
+ * Gera e baixa o PDF do Caderno.
  * @returns {Promise<{nome: string, avisos: string[], paginas: object[]}>}
  */
 export async function exportNotebookPdf(
   notebook,
   {
     fileName,
-    modo: mode = NOTEBOOK_MODES.LIGHT,
     hoje: today = new Date(),
     idiomaInterface: uiLanguage,
     evento: event,
     loadJsPdf = getJsPdf,
-    loadZip = getFflate,
     baixar: download = downloadFile,
   } = {}
 ) {
   const { bytes, notices, pages } = await generateNotebookPdf(notebook, {
-    modo: mode,
     hoje: today,
     idiomaInterface: uiLanguage,
     evento: event,
     loadJsPdf,
-    loadZip,
   });
   const name = fileName || `${notebookBaseName(notebook)}.pdf`;
   download(new Blob([bytes], { type: 'application/pdf' }), name);

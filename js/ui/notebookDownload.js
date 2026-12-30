@@ -1,9 +1,9 @@
 /**
  * Painel "Baixar arquivos do Caderno" (fase P10, Decisões 11 e 34, Prompt 21). Uma ação
  * principal, "Salvar meu Caderno", que baixa o `.shn` (Prompt 4c, Decisão 110), com o JSON logo
- * abaixo; a "Versão para ler ou imprimir", com o PDF e o EPUB leves; "Baixar tudo (ZIP)", com o
- * `.shn` e os dois leves; o resumo do que vai em cada arquivo; e, recolhido em "Mais opções", o
- * Caderno completo (PDF ou EPUB com a cópia do JSON embutida, com o aviso da Decisão 11). A lógica fica em `js/services/notebook-files.js`; este módulo só desenha e liga.
+ * abaixo; a "Versão para ler ou imprimir", com o PDF e o EPUB; "Baixar tudo (ZIP)", com o `.shn` e
+ * os dois; e o resumo do que vai em cada arquivo. A lógica fica em
+ * `js/services/notebook-files.js`; este módulo só desenha e liga.
  * Todos os fluxos que baixam o Caderno (criar, converter, acrescentar, editar e o card dos
  * Cadernos abertos; a revisão do Prompt 22) usam este mesmo painel.
  */
@@ -13,24 +13,19 @@ import {
   JSON_FILE,
   NOTEBOOK_FORMATS,
   SHN_FILE,
-  SAVE_OPTIONS,
   zipMissingNotice,
   downloadNotebookFile,
   downloadNotebookZip,
 } from '../services/notebook-files.js';
 import { EXPORT_SUMMARY_TEXTS, exportSummary } from '../study/export-summary.js';
-import { NOTEBOOK_FILE_TEXTS } from '../study/notebook-content.js';
 import { keepsNotebookFile } from '../study/notebook-file-types.js';
 import { NOTEBOOK_MESSAGES } from '../study/notebook.js';
 import { SAVE_CONTEXTS, SAVE_STATES, SAVE_STATUS_TEXTS, saveStatus } from '../study/save-status.js';
 import { saveStatusHtml, showSaveStatus } from './saveStatus.js';
 import { toast } from './toast.js';
 
-/** O ZIP de "Baixar tudo": o `.shn` e o PDF e o EPUB leves, com o mesmo nome-base. */
-export const ZIP_CHOICE = Object.freeze({
-  option: SAVE_OPTIONS.SEPARATE,
-  formats: Object.freeze([NOTEBOOK_FORMATS.PDF, NOTEBOOK_FORMATS.EPUB]),
-});
+/** O que vai com o `.shn` no ZIP de "Baixar tudo", com o mesmo nome-base. */
+export const ZIP_FORMATS = Object.freeze([NOTEBOOK_FORMATS.PDF, NOTEBOOK_FORMATS.EPUB]);
 
 export const DOWNLOAD_PANEL_TEXTS = Object.freeze({
   titulo: 'Baixar arquivos do Caderno',
@@ -42,10 +37,6 @@ export const DOWNLOAD_PANEL_TEXTS = Object.freeze({
   ler: 'Versão para ler ou imprimir',
   pdf: 'Baixar PDF',
   epub: 'Baixar EPUB',
-  mais: 'Mais opções',
-  completo: 'Caderno completo',
-  pdfCompleto: 'PDF completo',
-  epubCompleto: 'EPUB completo',
   zip: 'Baixar tudo (ZIP)',
   zipHelp: 'O .shn, o PDF e o EPUB num arquivo só.',
 });
@@ -60,12 +51,11 @@ export const generatedStatus = (button, nome) =>
     context: keepsNotebook(button) ? SAVE_CONTEXTS.NOTEBOOK : SAVE_CONTEXTS.EDITOR,
   });
 
-const button = (file, label, { option, primary = false } = {}) =>
+const button = (file, label, { primary = false } = {}) =>
   html`<button
     type="button"
     class="btn ${primary ? 'btn--primary' : 'btn--secondary btn--small'}"
     data-download="${file}"
-    ${option ? html`data-option="${option}"` : ''}
   >
     ${label}
   </button>`;
@@ -117,7 +107,6 @@ export function notebookDownloadHtml(
   { avisoCopiaQuebrada: brokenCopyNotice = false, openEntry = false, status = null } = {}
 ) {
   const t = DOWNLOAD_PANEL_TEXTS;
-  const full = SAVE_OPTIONS.NOTEBOOK_ONLY;
   return html`<details
     class="notebook-download"
     data-notebook-download="${key}"
@@ -156,25 +145,13 @@ export function notebookDownloadHtml(
         ${exportSummaryHtml(notebook)}
       </div>
     </details>
-    <details class="notebook-download__more" data-download-more>
-      <summary>${t.mais}</summary>
-      <div class="notebook-download__section" role="group" aria-labelledby="download-full-${key}">
-        <p class="notebook-download__label" id="download-full-${key}">${t.completo}</p>
-        <p class="notebook-notice" data-separate-notice>${NOTEBOOK_FILE_TEXTS.separados}</p>
-        <div class="actions" data-download-full>
-          ${button(NOTEBOOK_FORMATS.PDF, html`⬇ ${t.pdfCompleto}`, { option: full })}
-          ${button(NOTEBOOK_FORMATS.EPUB, html`⬇ ${t.epubCompleto}`, { option: full })}
-        </div>
-      </div>
-    </details>
     <div data-download-status>${saveStatusHtml(status)}</div>
   </details>`;
 }
 
 /**
  * Gera e baixa o que o botão pede, com os botões desativados durante a geração. O botão diz
- * o arquivo (`data-download`: `zip`, `shn`, `json`, `pdf` ou `epub`) e, no Caderno completo, o jeito
- * de guardar (`data-option`); sem ele, o PDF e o EPUB saem leves.
+ * o arquivo (`data-download`: `zip`, `shn`, `json`, `pdf` ou `epub`).
  * @param {HTMLElement} dashboard
  * @param {HTMLButtonElement} target botão com `data-download`
  * @param {object} notebook
@@ -202,11 +179,8 @@ export async function downloadFromPanel(
     await nextPaint();
     const result =
       target.dataset.download === 'zip'
-        ? await downloadNotebookZip(notebook, ZIP_CHOICE, options)
-        : await downloadNotebookFile(notebook, target.dataset.download, {
-            ...options,
-            option: target.dataset.option || SAVE_OPTIONS.SEPARATE,
-          });
+        ? await downloadNotebookZip(notebook, ZIP_FORMATS, options)
+        : await downloadNotebookFile(notebook, target.dataset.download, options);
     if (!isCurrent()) {
       showSaveStatus(status, null);
       return null;

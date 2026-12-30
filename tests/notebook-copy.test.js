@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
- * Cópia do Caderno no PDF e no EPUB (P10): Caderno leve (só a identificação) e completo
- * (cópia compactada com soma SHA-256), reabertura, recusas e identificação visível.
+ * Cópia do Caderno no PDF e no EPUB (P10): Caderno leve (só a identificação), que é o que o app
+ * gera, e a leitura do completo já baixado (cópia compactada com soma SHA-256, até a 4.0.0),
+ * com as recusas e a identificação visível.
  */
 import * as fflate from 'fflate';
 import { jsPDF } from 'jspdf';
@@ -11,10 +12,8 @@ import { describe, expect, test } from 'vitest';
 import { APP, UI_LANGUAGES, TYPES } from '../js/config.js';
 import { translate } from '../js/services/i18n.js';
 import {
-  NOTEBOOK_COPY_FILE,
   NOTEBOOK_PROPERTY,
   generateNotebookEpubFile,
-  generateNotebookEpub,
   buildNotebookEpubFiles,
 } from '../js/epub/notebook.js';
 import { parseEpub } from '../js/epub/importer.js';
@@ -39,12 +38,20 @@ import {
   decodeNotebook,
   readVisibleIdentification,
   readNotebookMarker,
-  prepareNotebookCopy,
   sha256Hex,
   identificationText,
 } from '../js/study/notebook-copy.js';
 import { NOTEBOOK_FILE_TEXTS, buildDashboard } from '../js/study/notebook-content.js';
-import { fullEpubCopy, fullPdfCopy } from './helpers/notebook-copy.js';
+import {
+  NOTEBOOK_COPY_FILE,
+  fullEpubBytes,
+  fullEpubCopy,
+  fullEpubFiles,
+  fullJsPdf,
+  fullPdfBytes,
+  fullPdfCopy,
+  zipEpub,
+} from './helpers/notebook-copy.js';
 
 const nativeStructuredClone = globalThis.structuredClone;
 // Avoid transfer-list incompatibility in PDF.js's loopback worker under Node's test runner.
@@ -108,12 +115,7 @@ async function pageText(bytes, number) {
   return (await page.getTextContent()).items.map((item) => item.str).join(' ');
 }
 
-const zip = (files) =>
-  fflate.zipSync(
-    Object.fromEntries(
-      Object.entries(files).map(([c, v]) => [c, typeof v === 'string' ? fflate.strToU8(v) : v])
-    )
-  );
+const zip = zipEpub;
 
 describe('Caderno leve', () => {
   test('o marcador leva só a identificação, sem a cópia', () => {
@@ -122,7 +124,6 @@ describe('Caderno leve', () => {
       modo: NOTEBOOK_MODES.LIGHT,
       identificacao: identification,
       marcador: `${APP.id}:caderno:v1:leve:${notebook.id}:2:2026-12-05`,
-      json: null,
     });
   });
 
@@ -153,27 +154,27 @@ describe('Caderno leve', () => {
     });
   });
 
-  test('o arquivo leve é bem menor que o completo', async () => {
-    const light = await generateNotebookPdf(notebook, {
-      hoje: TODAY,
+  test('os geradores do app só fazem o leve, mesmo com o modo completo pedido', async () => {
+    const options = { modo: NOTEBOOK_MODES.FULL, hoje: TODAY };
+    const pdf = await generateNotebookPdf(notebook, {
+      ...options,
       rasterize: null,
-      ...pdfLibs(),
+      loadJsPdf: async () => jsPDF,
     });
-    const full = await generateNotebookPdf(notebook, {
-      modo: NOTEBOOK_MODES.FULL,
-      hoje: TODAY,
-      rasterize: null,
-      ...pdfLibs(),
+    expect(readNotebookMarker(await keywordsOf(pdf.bytes)).modo).toBe(NOTEBOOK_MODES.LIGHT);
+    const epub = await generateNotebookEpubFile(notebook, {
+      ...options,
+      loadZip: async () => fflate,
     });
-    expect(light.bytes.length).toBeLessThan(full.bytes.length);
+    const files = fflate.unzipSync(epub.bytes);
+    expect(files[NOTEBOOK_COPY_FILE]).toBeUndefined();
+    expect(readNotebookMarker(fflate.strFromU8(files['OEBPS/content.opf'])).modo).toBe(
+      NOTEBOOK_MODES.LIGHT
+    );
   });
 });
 
-function pdfLibs() {
-  return { loadJsPdf: async () => jsPDF, loadZip: async () => fflate };
-}
-
-describe('Caderno completo', () => {
+describe('Caderno completo já baixado', () => {
   test('PDF: cópia compactada e soma SHA-256 do JSON no marcador', async () => {
     const copy = await fullPdfCopy(notebook, TODAY);
     const marker = readNotebookMarker(copy.marcador);
@@ -190,13 +191,8 @@ describe('Caderno completo', () => {
     expect(marker.data.length).toBeLessThan(btoa(String.fromCharCode(...bytes)).length / 2);
   });
 
-  test('PDF: ida e volta idêntica, com generateNotebookPdf', async () => {
-    const { bytes } = await generateNotebookPdf(notebook, {
-      modo: NOTEBOOK_MODES.FULL,
-      hoje: TODAY,
-      rasterize: null,
-      ...pdfLibs(),
-    });
+  test('PDF: o completo já baixado reabre idêntico', async () => {
+    const bytes = await fullPdfBytes(notebook, { hoje: TODAY });
     const openEntry = await parsePdf(bytes, 'c.pdf', pdfjsLib, withFflate);
     expect(openEntry).toMatchObject({
       caderno: notebook,
@@ -206,8 +202,7 @@ describe('Caderno completo', () => {
   });
 
   test('EPUB: cópia em OEBPS/caderno.json, declarada no manifesto, com a soma no OPF', async () => {
-    const copy = await fullEpubCopy(notebook, TODAY);
-    const { arquivos: files } = buildNotebookEpubFiles(notebook, { hoje: TODAY, copia: copy });
+    const files = await fullEpubFiles(notebook, { hoje: TODAY });
     const json = files[NOTEBOOK_COPY_FILE];
     expect(JSON.parse(json)).toEqual(notebook);
     const opf = files['OEBPS/content.opf'];
@@ -222,12 +217,8 @@ describe('Caderno completo', () => {
     expect(opf).not.toContain('idref="caderno-dados"');
   });
 
-  test('EPUB: ida e volta idêntica, com generateNotebookEpubFile', async () => {
-    const { bytes } = await generateNotebookEpubFile(notebook, {
-      modo: NOTEBOOK_MODES.FULL,
-      hoje: TODAY,
-      loadZip: async () => fflate,
-    });
+  test('EPUB: o completo já baixado reabre idêntico', async () => {
+    const bytes = await fullEpubBytes(notebook, { hoje: TODAY });
     const openEntry = await parseEpub(bytes, 'c.epub', { unzipSync: fflate.unzipSync });
     expect(openEntry).toMatchObject({
       caderno: notebook,
@@ -247,17 +238,10 @@ describe('Caderno completo', () => {
         },
       }
     );
-    const pdf = await generateNotebookPdf(japanese, {
-      modo: NOTEBOOK_MODES.FULL,
-      rasterize: null,
-      ...pdfLibs(),
-    });
-    expect((await parsePdf(pdf.bytes, 'j.pdf', pdfjsLib, withFflate)).caderno).toEqual(japanese);
-    const epub = await generateNotebookEpubFile(japanese, {
-      modo: NOTEBOOK_MODES.FULL,
-      loadZip: async () => fflate,
-    });
-    const fromEpub = await parseEpub(epub.bytes, 'j.epub', { unzipSync: fflate.unzipSync });
+    const pdf = await fullPdfBytes(japanese);
+    expect((await parsePdf(pdf, 'j.pdf', pdfjsLib, withFflate)).caderno).toEqual(japanese);
+    const epub = await fullEpubBytes(japanese);
+    const fromEpub = await parseEpub(epub, 'j.epub', { unzipSync: fflate.unzipSync });
     expect(fromEpub.caderno).toEqual(japanese);
   });
 });
@@ -278,15 +262,14 @@ describe('cópia quebrada na reabertura (Prompt 11)', () => {
     const other = await fullPdfCopy(notebookWith(words), TODAY);
     // Soma do Caderno original com a cópia de outro Caderno.
     const marker = `${copy.marcador.split(':').slice(0, 8).join(':')}:${other.marcador.split(':').pop()}`;
-    const bytes = pdfBytes(notebook, { copia: { ...copy, marcador: marker } });
+    const bytes = pdfBytes(notebook, { jsPDF: fullJsPdf({ marcador: marker }) });
     expect(await parsePdf(bytes, 'x.pdf', pdfjsLib, withFflate)).toEqual(
       broken('x.pdf', 'copiaAlterada')
     );
   });
 
   test('EPUB com caderno.json editado vira a cópia quebrada', async () => {
-    const copy = await fullEpubCopy(notebook, TODAY);
-    const { arquivos: files } = buildNotebookEpubFiles(notebook, { hoje: TODAY, copia: copy });
+    const files = await fullEpubFiles(notebook, { hoje: TODAY });
     files[NOTEBOOK_COPY_FILE] = files[NOTEBOOK_COPY_FILE].replace('Inglês', 'Ingles');
     expect(await parseEpub(zip(files), 'x.epub', { unzipSync: fflate.unzipSync })).toEqual(
       broken('x.epub', 'copiaAlterada')
@@ -294,15 +277,16 @@ describe('cópia quebrada na reabertura (Prompt 11)', () => {
   });
 
   test('cópia ausente: EPUB completo sem caderno.json e PDF completo sem os dados', async () => {
-    const copy = await fullEpubCopy(notebook, TODAY);
-    const { arquivos: files } = buildNotebookEpubFiles(notebook, { hoje: TODAY, copia: copy });
+    const files = await fullEpubFiles(notebook, { hoje: TODAY });
     delete files[NOTEBOOK_COPY_FILE];
     expect(await parseEpub(zip(files), 'x.epub', { unzipSync: fflate.unzipSync })).toEqual(
       broken('x.epub', 'copiaAusente')
     );
 
     // No PDF, o marcador do EPUB (soma sem os dados) também é uma cópia ausente.
-    const bytes = pdfBytes(notebook, { copia: { ...copy, json: null } });
+    const bytes = pdfBytes(notebook, {
+      jsPDF: fullJsPdf(await fullEpubCopy(notebook, TODAY)),
+    });
     expect(await parsePdf(bytes, 'x.pdf', pdfjsLib, withFflate)).toEqual(
       broken('x.pdf', 'copiaAusente')
     );
@@ -334,10 +318,9 @@ describe('cópia quebrada na reabertura (Prompt 11)', () => {
   test('cópia ausente: PDF completo sem marcador, com a identificação visível (impresso de novo)', async () => {
     const copy = await fullPdfCopy(notebook, TODAY);
     const { doc } = generateNotebookDocument(notebook, {
-      jsPDF,
+      jsPDF: fullJsPdf(copy),
       rasterize: null,
       hoje: TODAY,
-      copia: copy,
     });
     doc.setProperties({ keywords: 'impresso como PDF' });
     const bytes = Uint8Array.from(new Uint8Array(doc.output('arraybuffer')));
@@ -358,8 +341,7 @@ describe('cópia quebrada na reabertura (Prompt 11)', () => {
   });
 
   test('cópia ausente: EPUB completo convertido, sem o marcador no OPF', async () => {
-    const copy = await fullEpubCopy(notebook, TODAY);
-    const { arquivos: files } = buildNotebookEpubFiles(notebook, { hoje: TODAY, copia: copy });
+    const files = await fullEpubFiles(notebook, { hoje: TODAY });
     files['OEBPS/content.opf'] = files['OEBPS/content.opf'].replace(
       /<meta property="ap:caderno">[^<]*<\/meta>\n/,
       ''
@@ -446,19 +428,9 @@ describe('recusas na reabertura', () => {
     ).rejects.toThrow(NOTEBOOK_MESSAGES.grande);
   });
 
-  test('preparar a cópia exige modo, formato e compactação conhecidos', async () => {
-    await expect(prepareNotebookCopy(notebook, { modo: 'outro' })).rejects.toThrow('Modo');
-    await expect(
-      prepareNotebookCopy(notebook, { modo: NOTEBOOK_MODES.FULL, formato: 'docx' })
-    ).rejects.toThrow('Formato');
-    await expect(
-      prepareNotebookCopy(notebook, { modo: NOTEBOOK_MODES.FULL, formato: 'pdf' })
-    ).rejects.toThrow('fflate');
+  test('abrir a cópia do PDF exige a descompactação (fflate)', async () => {
     const copy = readNotebookMarker((await fullPdfCopy(notebook, TODAY)).marcador);
     await expect(openNotebookCopy(copy)).rejects.toThrow('fflate');
-    expect(() =>
-      generateNotebookDocument(notebook, { jsPDF, copia: { marcador: 'x', json: '{}' } })
-    ).toThrow('marcador');
   });
 
   test('o id do Caderno só aceita caracteres latinos simples', () => {
@@ -487,15 +459,7 @@ describe('identificação visível e textos dos arquivos', () => {
     expect(VISIBLE_ID.test(line)).toBe(true);
   });
 
-  test('painel: avisos do Caderno completo e do leve, com a identificação no fim', async () => {
-    const full = buildDashboard(validateNotebook(notebook), {
-      hoje: TODAY,
-      idiomaInterface: 'pt-BR',
-      copia: await fullPdfCopy(notebook, TODAY),
-    }).sections.find((s) => s.id === 'arquivos');
-    expect(full.notices).toEqual([NOTEBOOK_FILE_TEXTS.separados]);
-    expect(full.notas).toEqual([NOTEBOOK_FILE_TEXTS.fullMain, NOTEBOOK_FILE_TEXTS.doNotConvert]);
-    expect(full.identificacao).toBe(identificationText(identification, 'completo'));
+  test('painel: o que o arquivo é e como reabrir, com a identificação no fim', () => {
     const light = buildDashboard(validateNotebook(notebook), {
       hoje: TODAY,
       idiomaInterface: 'pt-BR',
@@ -545,19 +509,5 @@ describe('identificação visível e textos dos arquivos', () => {
     for (const language of Object.keys(UI_LANGUAGES).filter((i) => i !== 'pt-BR')) {
       for (const t of texts) expect(translate(t, language), `${language}: ${t}`).not.toBe(t);
     }
-  });
-});
-
-describe('EPUB do Caderno completo com generateNotebookEpub', () => {
-  test('aceita a cópia preparada e mantém o mimetype primeiro', async () => {
-    const copy = await fullEpubCopy(notebook, TODAY);
-    const { bytes } = generateNotebookEpub(notebook, {
-      zipSync: fflate.zipSync,
-      hoje: TODAY,
-      copia: copy,
-    });
-    const names = Object.keys(fflate.unzipSync(bytes));
-    expect(names[0]).toBe('mimetype');
-    expect(names).toContain(NOTEBOOK_COPY_FILE);
   });
 });

@@ -1,0 +1,70 @@
+{
+  "app": "aprendendo-palavras",
+  "formato": "caderno",
+  "versao": 1,
+  "versaoConteudo": 2,
+  "id": "caderno-completo-3-55-0",
+  "titulo": "Caderno da 3.55.0",
+  "idioma": "en",
+  "tipo": "misto",
+  "dataCriacao": "2026-12-29",
+  "dataAtualizacao": "2026-12-29",
+  "ultimaRevisao": null,
+  "diasEstudo": ["2026-12-29"],
+  "sessoes": [
+    {
+      "id": "b6c664f0-ff8b-4bee-bcf7-be6b7f2bab11",
+      "modo": "palavras",
+      "titulo": "Viagem",
+      "dataCriacao": "2026-12-29",
+      "horaCriacao": "10:00",
+      "dataRevisao": "2026-12-30",
+      "etapaRevisao": 0,
+      "estudar": false,
+      "etiquetas": ["viagem"],
+      "notaConteudo": "aula de **sexta**",
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "d49627c6-9f4a-41ff-b22d-28364666d21e",
+        "tipo": "palavras",
+        "titulo": "Viagem",
+        "idioma": "en-US",
+        "idiomaOrigem": "en-US",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-30T02:37:39.263Z",
+        "revisao": null,
+        "itens": ["ticket", "station"]
+      }
+    },
+    {
+      "id": "8e8fd6a4-2122-42f3-a74f-4ae5268bb836",
+      "modo": "texto",
+      "titulo": "Canção",
+      "dataCriacao": "2026-12-29",
+      "horaCriacao": "10:00",
+      "dataRevisao": "2026-12-30",
+      "etapaRevisao": 0,
+      "tipo": "letra",
+      "estudar": false,
+      "campos": {
+        "artista": "Artista de teste"
+      },
+      "conteudo": {
+        "app": "aprendendo-palavras",
+        "versao": 3,
+        "id": "5b82e394-e637-4799-8fb2-d2903b4c0bbe",
+        "tipo": "texto",
+        "titulo": "Canção",
+        "idioma": "es-ES",
+        "idiomaOrigem": "es-ES",
+        "idiomaDestino": "pt-BR",
+        "idiomaInterface": "pt-BR",
+        "criadoEm": "2026-12-30T02:37:39.268Z",
+        "revisao": null,
+        "texto": "Solo voy con mi pena"
+      }
+    }
+  ]
+}
