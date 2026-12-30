@@ -2,7 +2,7 @@
  * Tela inicial organizada pelo Caderno (E13, Decisão 74, com o layout das Decisões 80 e 81 no
  * Prompt 3): a faixa "Manual do app" (só com o guia do idioma), as três ações do Caderno (Criar,
  * Abrir e Editar), "Criar conteúdo" (um cartão por tipo e "Mais tipos") e "Continuar" ("Abrir
- * conteúdo salvo", "Abrir marcador" e a faixa do calendário de revisões, com Caderno aberto). Os três modos de idiomas ficam na subpágina Idiomas.
+ * conteúdo salvo", "Abrir marcador", "Verificar arquivo" e a faixa do calendário de revisões, com Caderno aberto). Os três modos de idiomas ficam na subpágina Idiomas.
  * A lógica fica em `study/home-actions.js`.
  */
 
@@ -30,6 +30,7 @@ import {
   progressButtonHtml,
   savedContentButtonHtml,
 } from '../ui/homeActions.js';
+import { bindFileCheckButton, fileCheckButtonHtml } from '../ui/fileCheck.js';
 import { calendarStripClick, calendarStripHtml, onNewDay } from '../ui/reviewCalendar.js';
 
 /** Textos fixos da tela inicial (traduzidos pelo catálogo, nos 8 idiomas). */
@@ -195,7 +196,9 @@ export class MenuScreen {
           </section>
           <section class="home-section" aria-labelledby="homeContinueTitle">
             <h2 class="home-section__title" id="homeContinueTitle">${t.continue}</h2>
-            <div class="home-continue">${savedContentButtonHtml()} ${progressButtonHtml()}</div>
+            <div class="home-continue">
+              ${savedContentButtonHtml()} ${progressButtonHtml()} ${fileCheckButtonHtml()}
+            </div>
             <div data-home-calendar>${calendarStripHtml()}</div>
           </section>
           <input
@@ -290,5 +293,6 @@ export class MenuScreen {
     root.querySelector('[data-home-calendar]').addEventListener('click', calendarStripClick);
     bindSavedContentButton(root);
     bindProgressButton(root);
+    bindFileCheckButton(root);
   }
 }

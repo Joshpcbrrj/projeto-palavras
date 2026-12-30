@@ -906,15 +906,7 @@ export default {
     'L’ultima volta, la copia del JSON del tuo quaderno si è danneggiata. Evita di aprire o convertire il file fuori dall’app per impedire il problema.',
   'Cópia do JSON quebrada': 'Copia del JSON danneggiata',
 
-  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
-  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'Questo PDF è stato creato con l’interfaccia in giapponese, cinese o russo: le etichette sono disegnate come immagini e non è possibile rifare il JSON da esso. Usa l’EPUB del quaderno o il JSON.',
-  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'Questo PDF non ha testo selezionabile (potrebbe essere scansionato o solo immagine). Non è possibile rifare il JSON da esso. Usa l’EPUB del quaderno o il JSON.',
-  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'Nessun contenuto di questo PDF è stato recuperato: il testo è stato disegnato come immagine (giapponese, coreano, cinese o russo). Usa l’EPUB del quaderno o il JSON.',
-  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'Impossibile riconoscere i contenuti di questo file. Potrebbe essere stato molto modificato fuori dall’app. Usa l’EPUB del quaderno o il JSON.',
+  // Refazer o Caderno a partir dos conteúdos (Prompt 11; Prompt 4c, parte 3): recusas, perdas e textos da tela.
   'A hora de criação de cada conteúdo (fica 00:00).':
     'L’ora di creazione di ogni contenuto (diventa 00:00).',
   'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
@@ -931,16 +923,10 @@ export default {
     'Gli identificatori interni dei contenuti (l’app ne crea altri).',
   'Os identificadores internos das notas (o app cria outros).':
     'Gli identificatori interni delle note (l’app ne crea altri).',
-  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
-    'La data e l’ora interne di creazione di ogni contenuto (l’app usa quelle del momento in cui rifà il JSON).',
-  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
-    'Impossibile leggere il file EPUB. Potrebbe essere incompleto o danneggiato. Usa un’altra copia o il file JSON.',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'L’immagine di copertina del file EPUB è assente, incompatibile o troppo grande.',
   'Um ou mais capítulos do EPUB não puderam ser lidos.':
     'Impossibile leggere uno o più capitoli del file EPUB.',
-  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
-    'L’immagine di copertina (il PDF non conserva l’immagine in un formato che l’app possa riaprire).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     'Virgolette curve, trattini e puntini di sospensione, che il PDF sostituisce con segni semplici.',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
@@ -959,16 +945,6 @@ export default {
     'Contenuto {n}: la traduzione è stata disegnata come immagine.',
   'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
     'Contenuto {n}: la divisione in paragrafi attorno ai passaggi segnati «Ripassa» (loro e i vicini diventano un solo paragrafo).',
-  'Refazer o JSON a partir dos conteúdos': 'Rifai il JSON dai contenuti',
-  'Refazer o JSON a partir dos conteúdos?': 'Rifare il JSON dai contenuti?',
-  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    'Sono stati recuperati {licoes} contenuti su {total}, con {itens} elementi e {dias} giorni di studio. Il recupero è parziale: il JSON rifatto è una nuova versione del quaderno, segnata come recuperata.',
-  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
-    'È possibile recuperare il JSON dal quaderno, ma potrebbero andare persi:',
-  'Refazer o JSON': 'Rifai il JSON',
-  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
-    'JSON rifatto. Scarica il nuovo JSON e conservalo insieme al quaderno.',
-  'JSON refeito a partir dos conteúdos': 'JSON rifatto dai contenuti',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Crea quaderno',
@@ -1804,4 +1780,90 @@ export default {
   'Uma imagem do .shn é grande demais (limite de 2 MB).':
     'Un’immagine del .shn è troppo grande (limite di 2 MB).',
   'O .shn chegou ao limite de 1.000 imagens.': 'Il .shn ha raggiunto il limite di 1.000 immagini.',
+
+  // "Verificar arquivo" e "Refazer o Caderno" (Prompt 4c, parte 3).
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'Questo PDF è stato creato con l’interfaccia in giapponese, cinese o russo: le etichette sono disegnate come immagini e non è possibile rifare il quaderno da esso. Usa l’EPUB, il .shn o il JSON.',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'Questo PDF non ha testo selezionabile (potrebbe essere scansionato o solo immagine). Non è possibile rifare il quaderno da esso. Usa l’EPUB, il .shn o il JSON.',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB, o .shn ou o JSON.':
+    'Nessun contenuto di questo PDF è stato recuperato: il testo è stato disegnato come immagine (giapponese, coreano, cinese o russo). Usa l’EPUB, il .shn o il JSON.',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use outra cópia, o .shn ou o JSON.':
+    'Impossibile riconoscere i contenuti di questo file. Potrebbe essere stato molto modificato fuori dall’app. Usa un’altra copia, il .shn o il JSON.',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia, o .shn ou o JSON.':
+    'Impossibile leggere il file EPUB. Potrebbe essere incompleto o danneggiato. Usa un’altra copia, il .shn o il JSON.',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o Caderno).':
+    'La data e l’ora interne di creazione di ogni contenuto (l’app usa quelle del momento in cui rifà il quaderno).',
+  'A imagem de capa do PDF não pôde ser lida.':
+    'Non è stato possibile leggere l’immagine di copertina del PDF.',
+  'A imagem de capa, possivelmente recomprimida pelo PDF.':
+    'L’immagine di copertina, forse ricompressa dal PDF.',
+  'Refazer o Caderno a partir dos conteúdos': 'Rifai il quaderno dai contenuti',
+  'Refazer o Caderno?': 'Rifare il quaderno?',
+  'Voltam {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. O Caderno refeito é a versão {versao}, marcada como recuperada. Salve-o em .shn para guardar.':
+    'Tornano {licoes} contenuti su {total}, con {itens} elementi e {dias} giorni di studio. Il quaderno rifatto è la versione {versao}, segnata come recuperata. Salvalo in .shn per conservarlo.',
+  'Volta com diferença:': 'Torna con differenze:',
+  'Não volta:': 'Non torna:',
+  'Refazer o Caderno': 'Rifai il quaderno',
+  'Caderno refeito. Salve-o em .shn para guardar.':
+    'Quaderno rifatto. Salvalo in .shn per conservarlo.',
+  'Caderno refeito a partir das páginas': 'Quaderno rifatto dalle pagine',
+  'Este Caderno existe só nesta página. Salve-o para guardar.':
+    'Questo quaderno esiste solo in questa pagina. Salvalo per conservarlo.',
+  'Verificar arquivo': 'Verifica file',
+  'Mostra o que há num .shn, JSON, PDF ou EPUB do app, sem abrir.':
+    'Mostra che cosa c’è in un .shn, JSON, PDF o EPUB dell’app, senza aprirlo.',
+  'Arquivo para verificar': 'File da verificare',
+  'Conferindo o arquivo…': 'Verifica del file…',
+  'Um arquivo grande pode levar alguns segundos. Nada é enviado.':
+    'Un file grande può richiedere alcuni secondi. Non viene inviato nulla.',
+  'Não foi possível conferir o arquivo': 'Impossibile verificare il file',
+  'Arquivo íntegro': 'File integro',
+  'A soma de todos os arquivos de dentro confere.':
+    'La somma di controllo di tutti i file interni corrisponde.',
+  'A soma da cópia do Caderno confere.':
+    'La somma di controllo della copia del quaderno corrisponde.',
+  'Arquivo válido': 'File valido',
+  'O JSON não tem soma: o app não sabe dizer se ele foi editado fora daqui.':
+    'Il JSON non ha una somma di controllo: l’app non può sapere se è stato modificato altrove.',
+  'O conteúdo guardado no arquivo foi lido.': 'Il contenuto salvato nel file è stato letto.',
+  'Só para ler, mas pode ser refeito': 'Solo da leggere, ma può essere rifatto',
+  'Este EPUB não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram.':
+    'Questo EPUB non contiene il quaderno. L’app può rifarlo da ciò che mostrano le pagine.',
+  'Este PDF não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram. O EPUB, se você tiver, recupera mais.':
+    'Questo PDF non contiene il quaderno. L’app può rifarlo da ciò che mostrano le pagine. L’EPUB, se lo hai, recupera di più.',
+  'A cópia do Caderno dentro deste arquivo está quebrada. O app pode refazê-lo pelo que as páginas mostram.':
+    'La copia del quaderno in questo file è danneggiata. L’app può rifarlo da ciò che mostrano le pagine.',
+  'Este arquivo não abre': 'Questo file non si apre',
+  'Use outra cópia: um .shn, um JSON, ou o PDF ou EPUB do Caderno, que podem ser refeitos.':
+    'Usa un’altra copia: un .shn, un JSON, oppure il PDF o l’EPUB del quaderno, che possono essere rifatti.',
+  'Este arquivo não é do app': 'Questo file non è dell’app',
+  'Para ler ou estudar o texto dele, use "Ler", na tela inicial.':
+    'Per leggere o studiare il testo, usa "Leggi" nella schermata iniziale.',
+  'Conteúdo avulso': 'Contenuto singolo',
+  'Para abrir, use "Abrir conteúdo salvo", na tela inicial.':
+    'Per aprirlo, usa "Apri contenuto salvato" nella schermata iniziale.',
+  'Para abrir, use "Abrir Caderno", na tela inicial.':
+    'Per aprirlo, usa "Apri quaderno" nella schermata iniziale.',
+  Marcador: 'Segnalibro',
+  'Para continuar o estudo, use "Abrir marcador", na tela inicial.':
+    'Per continuare lo studio, usa "Apri segnalibro" nella schermata iniziale.',
+  'Versão do formato': 'Versione del formato',
+  'Tem dentro': 'Contiene',
+  'Dá para refazer': 'Si può rifare',
+  'Volta ao abrir': 'Torna all’apertura',
+  'Tudo: textos, notas, imagens e progresso.': 'Tutto: testi, note, immagini e progressi.',
+  'A capa volta igual.': 'La copertina torna identica.',
+  'A capa volta, possivelmente recomprimida.': 'La copertina torna, forse ricompressa.',
+  'A capa não pôde ser lida.': 'Non è stato possibile leggere la copertina.',
+  'Não volta igual': 'Non torna uguale',
+  '{n} pontos, mostrados antes de refazer.': '{n} punti, mostrati prima di rifare.',
+  Limites: 'Limiti',
+  'O ponto em que você parou no estudo fica só no Marcador.':
+    'Il punto in cui hai interrotto lo studio resta solo nel segnalibro.',
+  'Este arquivo não abre na versão 4.0.0.': 'Questo file non si apre nella versione 4.0.0.',
+  'O que fazer': 'Che cosa fare',
+  Itens: 'Elementi',
+  'Dias de estudo': 'Giorni di studio',
+  'Verificar outro': 'Verifica un altro',
 };

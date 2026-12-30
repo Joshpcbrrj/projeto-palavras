@@ -1,5 +1,5 @@
 /**
- * "Refazer o JSON a partir dos conteúdos" na tela Revisar (Prompt 11): botão no Caderno com a
+ * "Refazer o Caderno a partir dos conteúdos" na tela Revisar (Prompt 11): botão no Caderno com a
  * cópia quebrada e no leve sozinho, confirmação com o resumo e a lista das perdas, registro
  * da quebra só para a cópia quebrada, recusa com a mensagem e textos nos oito idiomas.
  */
@@ -26,7 +26,7 @@ const { fullNotebook } = await import('./helpers/notebook-recovery.js');
 
 const notebook = fullNotebook();
 
-describe('tela Revisar: refazer o JSON a partir das lições', () => {
+describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
   let root;
 
   async function brokenEpub(name = 'convertido.epub') {
@@ -69,7 +69,7 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     vi.restoreAllMocks();
   });
 
-  test('cópia quebrada: mostra o resumo e as perdas, e o JSON refeito registra a quebra', async () => {
+  test('cópia quebrada: mostra o resumo e as perdas, e o Caderno refeito registra a quebra', async () => {
     choose('#epubInput', [await brokenEpub()]);
     await openedCount();
     const button = root.querySelector('[data-broken-notebook] [data-recover-notebook]');
@@ -81,14 +81,21 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     expect(box.querySelector('.dialog__message').textContent).toBe(
       formatText(
         RECOVERY_TEXTS.summary,
-        { licoes: 5, total: 5, itens: 10, dias: notebook.diasEstudo.length },
+        {
+          licoes: 5,
+          total: 5,
+          itens: 10,
+          dias: notebook.diasEstudo.length,
+          versao: notebook.versaoConteudo + 1,
+        },
         'pt-BR'
       )
     );
     const losses = [...box.querySelectorAll('[data-recovery-losses] li')].map((li) =>
       li.textContent.trim()
     );
-    expect(losses).toEqual([...ALWAYS_LOST, LOSSES.markedParagraphs.replace('{n}', '3')]);
+    // O que volta com diferença vem primeiro, separado do que não volta.
+    expect(losses).toEqual([LOSSES.markedParagraphs.replace('{n}', '3'), ...ALWAYS_LOST]);
     expect(box.querySelector('[data-recovery-losses]').textContent).toContain(
       RECOVERY_TEXTS.losses
     );
@@ -102,7 +109,10 @@ describe('tela Revisar: refazer o JSON a partir das lições', () => {
     // O Caderno refeito leva a quebra: o aviso reforçado aparece antes do download.
     expect(root.querySelectorAll('[data-broken-copy-notice]').length).toBeGreaterThan(0);
     expect(root.textContent).toContain(`Versão ${notebook.versaoConteudo + 1}`);
-    expect(root.textContent).toContain('convertido.json');
+    expect(root.textContent).toContain('convertido.shn');
+    expect(root.querySelector('[data-rebuilt-notice]').textContent.trim()).toBe(
+      RECOVERY_TEXTS.soNaVisita
+    );
   });
 
   test('Caderno leve sozinho: também oferece a recuperação, sem registro de quebra', async () => {

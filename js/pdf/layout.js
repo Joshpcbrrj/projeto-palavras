@@ -3,6 +3,8 @@ export const MARGIN = 18;
 export const CONTENT_WIDTH = A4.width - MARGIN * 2;
 const FOOTER = 14;
 export const MM_PER_PT = 25.4 / 72;
+/** Altura máxima da imagem de capa do Caderno, em mm. */
+export const COVER_IMAGE_HEIGHT = 110;
 
 /** Tamanho da linha "Tipo: …" no início do conteúdo do Caderno; a recuperação a reconhece por ele. */
 export const TYPE_LINE_SIZE = 12;

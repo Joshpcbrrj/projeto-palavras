@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Refazer o JSON a partir do PDF: o texto da pessoa igual à legenda "REVISAR: …" ou à
+ * Refazer o Caderno a partir do PDF: o texto da pessoa igual à legenda "REVISAR: …" ou à
  * descrição da tradução não some, e a nota refeita longa demais volta inteira. Os testes são
  * os mesmos do EPUB (`tests/helpers/recovery-text-labels.js`), com o PDF gerado pelo app.
  */

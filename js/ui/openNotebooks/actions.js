@@ -1,29 +1,24 @@
 /**
  * Ações do card "Cadernos abertos" que mudam os Cadernos da visita: a versão para download, o
- * download pelo painel e o "Baixar separados", "Refazer o JSON", as notas, o "Editar Caderno",
+ * download pelo painel e o "Baixar separados", "Refazer o Caderno", as notas, o "Editar Caderno",
  * a "Novo conteúdo" e o "Editar conteúdo" (fora de Idiomas, os dois levam ao editor geral, parte 1c do
  * Prompt 3). Cada função recebe `visit` como primeiro parâmetro (Prompt
  * 2, Q2): o objeto de `openNotebooks.js` que lê e troca o estado da visita (`visit.state` e
  * `visit.moments`).
  */
 
-import { html, htmlElement } from '../../core/dom.js';
+import { htmlElement } from '../../core/dom.js';
 import { LANGUAGE_TYPES, contentRoute } from '../../study/content-editor.js';
 import { newLessonTypes, opensInEditor } from '../../study/content-edit.js';
 import { suggestedLessonTypes, notebookType } from '../../study/notebook-types.js';
 import { navigate } from '../../core/nav.js';
-import { NOTEBOOK_FILES, notebookEntry } from '../../files/importer.js';
+import { NOTEBOOK_FILES } from '../../files/importer.js';
 import {
   NOTEBOOK_FORMATS,
   zipMissingNotice,
   downloadNotebookZip,
 } from '../../services/notebook-files.js';
-import {
-  RECOVERY_TEXTS,
-  formatText,
-  rebuildNotebookJson,
-} from '../../services/notebook-recovery.js';
-import { translate } from '../../services/i18n.js';
+import { RECOVERY_TEXTS, rebuildNotebook } from '../../services/notebook-recovery.js';
 import { settings } from '../../services/settings.js';
 import { downloadBaseName, openedFileName } from '../../study/notebook-name.js';
 import { LESSON_REVIEW_TEXTS } from '../../study/lesson-review-flow.js';
@@ -34,8 +29,7 @@ import {
   applyOpenEdit,
   markDownloaded,
   openNotebookSaveStatus,
-  rebuiltJsonName,
-  registerOpenNotebook,
+  registerRebuiltNotebook,
   downloadVersion,
 } from '../../study/open-notebooks.js';
 import { applyOpenNotes } from '../../study/notebook-notes.js';
@@ -50,7 +44,7 @@ import { openEditNotebook } from '../editNotebook.js';
 import { chooseLesson } from '../chooseNotebook.js';
 import { openNewLesson } from '../writtenLesson.js';
 import { chooseNewLessonType } from '../newLessonType.js';
-import { confirmDialog } from '../dialog.js';
+import { confirmRebuild } from '../rebuildNotebook.js';
 import { toast } from '../toast.js';
 import { currentLanguage, editedBadgeHtml } from './card.js';
 
@@ -105,7 +99,7 @@ export async function downloadSeparately(visit, button, openEntry) {
 }
 
 /**
- * Refaz o JSON a partir das lições do Caderno leve ou quebrado (Prompt 11): mostra o que
+ * Refaz o Caderno a partir dos conteúdos do Caderno leve ou quebrado (Prompt 11): mostra o que
  * foi recuperado e a lista exata das perdas e, com a confirmação, abre o Caderno refeito.
  * Só o arquivo com a cópia quebrada ganha o registro da quebra (`copiaQuebradaEm`).
  */
@@ -114,7 +108,7 @@ export async function rebuildJson(visit, button, light, onChange) {
   button.disabled = true;
   let result;
   try {
-    result = await rebuildNotebookJson(light.originalFile, {
+    result = await rebuildNotebook(light.originalFile, {
       brokenCopy: light.arquivo === NOTEBOOK_FILES.BROKEN,
       idioma: language,
     });
@@ -126,23 +120,9 @@ export async function rebuildJson(visit, button, light, onChange) {
     button.disabled = false;
   }
   if (!button.isConnected) return;
-  const { caderno: notebook, losses, summary } = result;
-  const ok = await confirmDialog({
-    titulo: RECOVERY_TEXTS.titulo,
-    message: formatText(RECOVERY_TEXTS.summary, summary, language),
-    details: html`<div data-i18n-ignore data-recovery-losses>
-      <p>${translate(RECOVERY_TEXTS.losses, language)}</p>
-      <ul>
-        ${losses.map((loss) => html`<li>${loss}</li>`)}
-      </ul>
-    </div>`,
-    confirmDialog: RECOVERY_TEXTS.confirmDialog,
-  });
+  const ok = await confirmRebuild(result, language);
   if (!ok || !button.isConnected) return;
-  visit.state = registerOpenNotebook(
-    visit.state,
-    notebookEntry(notebook, rebuiltJsonName(light.fileName))
-  );
+  visit.state = registerRebuiltNotebook(visit.state, result.caderno, light.fileName);
   onChange();
   toast.sucesso(RECOVERY_TEXTS.sucesso);
 }
@@ -345,6 +325,7 @@ export function downloadFromCard(visit, downloadPanel, button) {
     const entry = downloadPanel.closest('.material');
     entry?.querySelector('[data-reviewed-badge]')?.remove();
     entry?.querySelector('[data-combined-badge]')?.remove();
+    entry?.querySelector('[data-rebuilt-notice]')?.remove();
     // A lição editada continua marcada, sem o "ainda não baixado"; renomeado ou com as notas
     // mudadas (sem lição editada), o selo sai com o download.
     const edited = entry?.querySelector('[data-edited-badge]');

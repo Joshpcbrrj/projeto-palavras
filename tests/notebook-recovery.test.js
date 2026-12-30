@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Refazer o JSON a partir das lições (Prompt 11, P10b, Decisão 11): leitura do EPUB e do PDF
+ * Refazer o Caderno a partir das lições (Prompt 11, P10b, Decisão 11): leitura do EPUB e do PDF
  * do Caderno, fidelidade medida campo a campo, lista exata das perdas, recusas (interface
  * em japonês, chinês ou russo no PDF, PDF sem texto, arquivo não reconhecido), materiais
  * desenhados como imagem no PDF, "imprimir como PDF" e conversões reais do Calibre.
@@ -34,7 +34,7 @@ import {
   ALWAYS_LOST,
   buildRecoveredNotebook,
 } from '../js/study/notebook-recovery.js';
-import { rebuildNotebookJson } from '../js/services/notebook-recovery.js';
+import { rebuildNotebook } from '../js/services/notebook-recovery.js';
 import { translate } from '../js/services/i18n.js';
 import {
   RECOVERY_TODAY,
@@ -115,7 +115,13 @@ describe('fidelidade medida (Caderno gerado pelo app)', () => {
 
   test('o que volta: lições, detalhes, progresso, favoritos, tradução, fonte e textos', async () => {
     const { caderno: rebuilt, summary } = await fromPdf(notebookPdf());
-    expect(summary).toEqual({ licoes: 5, total: 5, itens: 10, dias: 4 });
+    expect(summary).toEqual({
+      licoes: 5,
+      total: 5,
+      itens: 10,
+      dias: 4,
+      versao: notebook.versaoConteudo + 1,
+    });
     const [words, sentences, text, aligned, grid] = rebuilt.sessoes;
     expect(words.conteudo).toMatchObject({
       itens: ['ticket', 'train', 'station'],
@@ -137,7 +143,7 @@ describe('fidelidade medida (Caderno gerado pelo app)', () => {
     expect(grid.conteudo.itens).toEqual(['cat', 'dog', 'bird', 'fish', 'horse']);
   });
 
-  test('o JSON refeito é uma nova versão, marcada com recuperadoEm e válida', async () => {
+  test('o Caderno refeito é uma nova versão, marcada com recuperadoEm e válida', async () => {
     const { caderno: rebuilt } = await fromPdf(notebookPdf());
     expect(rebuilt).toMatchObject({
       id: notebook.id,
@@ -247,10 +253,9 @@ describe('lista exata das perdas', () => {
     expect(fromEpub(notebookEpub()).losses).toEqual([...ALWAYS_LOST, marked]);
   });
 
-  test('PDF: também a capa e os sinais tipográficos (o idioma da lição volta)', async () => {
+  test('PDF sem imagem de capa: também os sinais tipográficos (o idioma da lição volta)', async () => {
     expect((await fromPdf(notebookPdf())).losses).toEqual([
       ...ALWAYS_LOST,
-      LOSSES.pdfCover,
       LOSSES.pdfSignals,
       marked,
     ]);
@@ -260,7 +265,7 @@ describe('lista exata das perdas', () => {
     // O pacote de cada conteúdo e cada nota ganham id novo, e o pacote ganha um criadoEm novo.
     expect(ALWAYS_LOST).toContain('Os identificadores internos dos conteúdos (o app cria outros).');
     expect(ALWAYS_LOST).toContain(
-      'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).'
+      'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o Caderno).'
     );
     const CREATED = '2020-01-01T08:30:00.000Z';
     const withNote = labelNotebook();
@@ -664,7 +669,7 @@ describe('serviço da tela', () => {
   const file = (bytes, name) => ({ name, arrayBuffer: async () => bytes.buffer });
 
   test('EPUB: carrega o fflate e lê o EPUB', async () => {
-    const result = await rebuildNotebookJson(file(notebookEpub(), 'c.epub'), {
+    const result = await rebuildNotebook(file(notebookEpub(), 'c.epub'), {
       hoje: RECOVERY_TODAY,
       loadZip: async () => fflate,
       loadPdfJs: async () => {
@@ -675,7 +680,7 @@ describe('serviço da tela', () => {
   });
 
   test('PDF: carrega o pdf.js e passa o idioma das perdas', async () => {
-    const result = await rebuildNotebookJson(file(notebookPdf(), 'c.pdf'), {
+    const result = await rebuildNotebook(file(notebookPdf(), 'c.pdf'), {
       hoje: RECOVERY_TODAY,
       idioma: 'es-ES',
       brokenCopy: true,

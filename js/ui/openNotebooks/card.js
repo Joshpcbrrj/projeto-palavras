@@ -306,6 +306,13 @@ function notebookHtml(openEntry, index, today) {
             </p>`
           : ''
       }
+      ${
+        openEntry.rebuilt
+          ? html`<p class="notebook-notice" data-rebuilt-notice role="note">
+              ${RECOVERY_TEXTS.soNaVisita}
+            </p>`
+          : ''
+      }
       ${reviewActionsHtml(openEntry, index, today)}
       ${
         isKeepsake(notebook)
@@ -338,7 +345,7 @@ function notebookHtml(openEntry, index, today) {
 }
 
 /**
- * Botão "Refazer o JSON a partir dos conteúdos" (Prompt 11): no Caderno quebrado e no leve
+ * Botão "Refazer o Caderno a partir dos conteúdos" (Prompt 11): no Caderno quebrado e no leve
  * sozinho, quando a pessoa não tem o JSON.
  */
 function recoverButtonHtml(index) {

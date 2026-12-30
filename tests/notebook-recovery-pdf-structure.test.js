@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Refazer o JSON a partir do PDF: o texto da pessoa não decide a estrutura. Só a etiqueta
+ * Refazer o Caderno a partir do PDF: o texto da pessoa não decide a estrutura. Só a etiqueta
  * desenhada pelo gerador (9 pt, na margem, no topo da página, com o título de 18 pt logo
  * abaixo) abre uma lição, calibra as posições e diz o idioma da interface; os títulos do
  * painel, do calendário e do sumário só valem antes da primeira lição, como o gerador os põe.

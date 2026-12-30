@@ -31,6 +31,8 @@ Continuar o estudo de onde parou em outra visita, sem conta e sem guardar nada n
 
 Arquivo inválido, grande demais, de outra versão ou que não é um Marcador: recusado com a mensagem de `PROGRESS_MESSAGES`. Um Caderno ou um conteúdo salvo aberto no lugar errado indica o botão certo.
 
+O [Verificar arquivo](file-check.md) reconhece um Marcador e diz onde abri-lo, sem mudar nada.
+
 ## Privacidade
 
 O site não guarda o arquivo. Sair de uma sessão sem salvar pergunta antes.

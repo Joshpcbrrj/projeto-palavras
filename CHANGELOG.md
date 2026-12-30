@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.0] - 2026-12-30
+
+### Adicionado
+
+- "Verificar arquivo", na tela inicial, em "Continuar": diz o que há num `.shn`, JSON, PDF ou EPUB do app, se o arquivo está inteiro e o que dá para recuperar dele, sem abrir nenhum Caderno. Um conteúdo avulso ou um Marcador são reconhecidos, com o lugar certo para abri-los.
+- A imagem de capa volta ao refazer o Caderno pelo PDF. Um JPEG volta igual; as outras imagens podem ser recomprimidas, e a lista mostrada antes de confirmar avisa.
+
+### Alterado
+
+- "Refazer o JSON" agora se chama "Refazer o Caderno". O Caderno refeito abre com o nome em `.shn`, e o card avisa que ele está só nesta página até ser salvo. A confirmação separa o que volta com diferença do que não volta.
+
 ## [3.56.0] - 2026-12-29
 
 ### Adicionado

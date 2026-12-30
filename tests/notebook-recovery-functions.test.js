@@ -202,7 +202,7 @@ describe('montagem com casos raros', () => {
     expect(notebook.sessoes[0].conteudo.traducao).toBeUndefined();
     expect(notebook.sessoes[1]).toMatchObject({ etapaRevisao: 1 });
     expect(notebook.sessoes[1].conteudo.marcacoesTexto).toEqual([1]);
-    expect(summary).toEqual({ licoes: 2, total: 6, itens: 1, dias: 2 });
+    expect(summary).toEqual({ licoes: 2, total: 6, itens: 1, dias: 2, versao: 3 });
     expect(losses).toEqual(
       expect.arrayContaining([
         LOSSES.lessonTitle.replace('{n}', '1'),

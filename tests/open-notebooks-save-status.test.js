@@ -157,6 +157,23 @@ describe('card: linha de estado e download', () => {
     );
   });
 
+  test('Caderno refeito: o aviso "só nesta página" sai com o .shn, e não com o PDF', async () => {
+    const entry = { ...editedEntry(), rebuilt: true };
+    visit = { state: { notebooks: [entry], lightOnes: [] }, moments: new Map() };
+    draw();
+    const notice = () => root.querySelector('[data-rebuilt-notice]');
+    downloadFromCard(visit, panel(), button('pdf'));
+    pending.calls[0].resolve({ nome: 'c.pdf' });
+    await flush();
+    expect(notice()).not.toBeNull();
+    downloadFromCard(visit, panel(), button('shn'));
+    pending.calls[1].resolve({ nome: 'c.shn' });
+    await flush();
+    expect(notice()).toBeNull();
+    draw();
+    expect(notice()).toBeNull();
+  });
+
   test('com dois Cadernos abertos, só o baixado sai da pendência', async () => {
     const other = { ...editedEntry(), id: 'outro' };
     visit = { state: { notebooks: [editedEntry(), other], lightOnes: [] }, moments: new Map() };

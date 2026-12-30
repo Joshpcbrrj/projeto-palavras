@@ -1,7 +1,7 @@
 /**
  * Card "Cadernos abertos" da tela Revisar: os Cadernos de Estudos abertos (JSON, PDF ou
  * EPUB), com o painel de estudo, o calendário, a lista de lições ("Editar"), os avisos, os
- * Cadernos leves e quebrados aguardando o JSON, "Refazer o JSON a partir dos conteúdos" e o
+ * Cadernos leves e quebrados aguardando o JSON, "Refazer o Caderno a partir dos conteúdos" e o
  * painel de download.
  *
  * Os Cadernos abertos continuam disponíveis ao voltar para a tela durante a visita e nunca
@@ -25,6 +25,7 @@ import {
   emptyOpenNotebooksState,
   registerCreatedNotebook,
   registerOpenNotebook,
+  registerRebuiltNotebook,
 } from '../study/open-notebooks.js';
 import { dueNotebook } from '../study/review-calendar.js';
 import { NOTEBOOK_ACTIONS } from '../study/home-actions.js';
@@ -264,6 +265,11 @@ export function saveOpenContentEdit(notebookId, notebook) {
  */
 export function openCreatedNotebook(notebook, { previousType } = {}) {
   state = registerCreatedNotebook(state, notebook, { previousType });
+}
+
+/** Abre no card o Caderno refeito pelo "Verificar arquivo" (`registerRebuiltNotebook`). */
+export function openRebuiltNotebook(notebook, sourceName) {
+  state = registerRebuiltNotebook(state, notebook, sourceName);
 }
 
 /**

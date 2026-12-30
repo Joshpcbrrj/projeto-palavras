@@ -901,15 +901,7 @@ export default {
     'В прошлый раз копия JSON вашей тетради была повреждена. Не открывайте и не преобразуйте файл вне приложения, чтобы избежать этой проблемы.',
   'Cópia do JSON quebrada': 'Копия JSON повреждена',
 
-  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
-  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'Этот PDF создан с интерфейсом на японском, китайском или русском: подписи нарисованы как изображения, поэтому восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
-  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'В этом PDF нет выделяемого текста (возможно, это скан или только изображения). Восстановить по нему JSON нельзя. Используйте EPUB тетради или JSON.',
-  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'Ни одну запись из этого PDF не удалось восстановить: текст нарисован как изображение (японский, корейский, китайский или русский). Используйте EPUB тетради или JSON.',
-  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'Не удалось распознать записи в этом файле. Возможно, он сильно изменён вне приложения. Используйте EPUB тетради или JSON.',
+  // Refazer o Caderno a partir dos conteúdos (Prompt 11; Prompt 4c, parte 3): recusas, perdas e textos da tela.
   'A hora de criação de cada conteúdo (fica 00:00).':
     'Время создания каждой записи (станет 00:00).',
   'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
@@ -925,16 +917,10 @@ export default {
     'Внутренние идентификаторы записей (приложение создаст новые).',
   'Os identificadores internos das notas (o app cria outros).':
     'Внутренние идентификаторы заметок (приложение создаст новые).',
-  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
-    'Внутренние дата и время создания каждой записи (приложение подставит момент пересборки JSON).',
-  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
-    'Не удалось прочитать EPUB. Возможно, файл неполный или повреждён. Используйте другую копию или JSON.',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'Обложка EPUB отсутствует, имеет неподдерживаемый формат или превышает допустимый размер.',
   'Um ou mais capítulos do EPUB não puderam ser lidos.':
     'Не удалось прочитать одну или несколько глав EPUB.',
-  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
-    'Изображение обложки (PDF не хранит изображение в формате, который приложение может открыть снова).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     'Фигурные кавычки, тире и многоточия, которые PDF заменяет простыми знаками.',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
@@ -952,16 +938,6 @@ export default {
     'Запись {n}: перевод нарисован как изображение.',
   'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
     'Запись {n}: деление на абзацы вокруг фрагментов с отметкой «Повторение» (они и соседние фрагменты становятся одним абзацем).',
-  'Refazer o JSON a partir dos conteúdos': 'Восстановить JSON по записям',
-  'Refazer o JSON a partir dos conteúdos?': 'Восстановить JSON по записям?',
-  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    'Восстановлено записей: {licoes} из {total}, элементов: {itens}, дней занятий: {dias}. Восстановление частичное: новый JSON — это новая версия тетради с отметкой о восстановлении.',
-  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
-    'JSON можно восстановить по тетради, но может быть потеряно:',
-  'Refazer o JSON': 'Восстановить JSON',
-  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
-    'JSON восстановлен. Скачайте новый JSON и храните его вместе с тетрадью.',
-  'JSON refeito a partir dos conteúdos': 'JSON восстановлен по записям',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Создать тетрадь',
@@ -1793,4 +1769,87 @@ export default {
   'Uma imagem do .shn é grande demais (limite de 2 MB).':
     'Изображение в .shn слишком большое (не более 2 МБ).',
   'O .shn chegou ao limite de 1.000 imagens.': 'В .shn достигнут предел в 1 000 изображений.',
+
+  // "Verificar arquivo" e "Refazer o Caderno" (Prompt 4c, parte 3).
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'Этот PDF создан с интерфейсом на японском, китайском или русском: подписи нарисованы как изображения, поэтому восстановить по нему тетрадь нельзя. Используйте EPUB, .shn или JSON.',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'В этом PDF нет выделяемого текста (возможно, это скан или только изображения). Восстановить по нему тетрадь нельзя. Используйте EPUB, .shn или JSON.',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB, o .shn ou o JSON.':
+    'Ни одну запись из этого PDF не удалось восстановить: текст нарисован как изображение (японский, корейский, китайский или русский). Используйте EPUB, .shn или JSON.',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use outra cópia, o .shn ou o JSON.':
+    'Не удалось распознать записи в этом файле. Возможно, он сильно изменён вне приложения. Используйте другую копию, .shn или JSON.',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia, o .shn ou o JSON.':
+    'Не удалось прочитать EPUB. Возможно, файл неполный или повреждён. Используйте другую копию, .shn или JSON.',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o Caderno).':
+    'Внутренние дата и время создания каждой записи (приложение подставит момент восстановления тетради).',
+  'A imagem de capa do PDF não pôde ser lida.': 'Не удалось прочитать изображение обложки из PDF.',
+  'A imagem de capa, possivelmente recomprimida pelo PDF.':
+    'Изображение обложки, возможно, повторно сжатое в PDF.',
+  'Refazer o Caderno a partir dos conteúdos': 'Восстановить тетрадь по записям',
+  'Refazer o Caderno?': 'Восстановить тетрадь?',
+  'Voltam {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. O Caderno refeito é a versão {versao}, marcada como recuperada. Salve-o em .shn para guardar.':
+    'Вернётся записей: {licoes} из {total}, элементов: {itens}, дней занятий: {dias}. Восстановленная тетрадь — версия {versao} с отметкой о восстановлении. Сохраните её в .shn.',
+  'Volta com diferença:': 'Вернётся с отличиями:',
+  'Não volta:': 'Не вернётся:',
+  'Refazer o Caderno': 'Восстановить тетрадь',
+  'Caderno refeito. Salve-o em .shn para guardar.': 'Тетрадь восстановлена. Сохраните её в .shn.',
+  'Caderno refeito a partir das páginas': 'Тетрадь восстановлена по страницам',
+  'Este Caderno existe só nesta página. Salve-o para guardar.':
+    'Эта тетрадь существует только на этой странице. Сохраните её.',
+  'Verificar arquivo': 'Проверить файл',
+  'Mostra o que há num .shn, JSON, PDF ou EPUB do app, sem abrir.':
+    'Показывает, что находится в .shn, JSON, PDF или EPUB приложения, не открывая файл.',
+  'Arquivo para verificar': 'Файл для проверки',
+  'Conferindo o arquivo…': 'Проверка файла…',
+  'Um arquivo grande pode levar alguns segundos. Nada é enviado.':
+    'Большой файл может проверяться несколько секунд. Ничего не отправляется.',
+  'Não foi possível conferir o arquivo': 'Не удалось проверить файл',
+  'Arquivo íntegro': 'Файл не повреждён',
+  'A soma de todos os arquivos de dentro confere.':
+    'Контрольные суммы всех файлов внутри совпадают.',
+  'A soma da cópia do Caderno confere.': 'Контрольная сумма копии тетради совпадает.',
+  'Arquivo válido': 'Файл действителен',
+  'O JSON não tem soma: o app não sabe dizer se ele foi editado fora daqui.':
+    'В JSON нет контрольной суммы: приложение не может определить, меняли ли его в другом месте.',
+  'O conteúdo guardado no arquivo foi lido.': 'Содержимое, сохранённое в файле, прочитано.',
+  'Só para ler, mas pode ser refeito': 'Только для чтения, но можно восстановить',
+  'Este EPUB não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram.':
+    'В этом EPUB нет самой тетради. Приложение может восстановить её по тому, что видно на страницах.',
+  'Este PDF não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram. O EPUB, se você tiver, recupera mais.':
+    'В этом PDF нет самой тетради. Приложение может восстановить её по тому, что видно на страницах. Из EPUB, если он есть, восстановится больше.',
+  'A cópia do Caderno dentro deste arquivo está quebrada. O app pode refazê-lo pelo que as páginas mostram.':
+    'Копия тетради в этом файле повреждена. Приложение может восстановить её по тому, что видно на страницах.',
+  'Este arquivo não abre': 'Этот файл не открывается',
+  'Use outra cópia: um .shn, um JSON, ou o PDF ou EPUB do Caderno, que podem ser refeitos.':
+    'Используйте другую копию: .shn, JSON либо PDF или EPUB тетради, по которым её можно восстановить.',
+  'Este arquivo não é do app': 'Этот файл не из приложения',
+  'Para ler ou estudar o texto dele, use "Ler", na tela inicial.':
+    'Чтобы читать или изучать его текст, используйте «Читать» на главном экране.',
+  'Conteúdo avulso': 'Отдельная запись',
+  'Para abrir, use "Abrir conteúdo salvo", na tela inicial.':
+    'Чтобы открыть, используйте «Открыть сохранённую запись» на главном экране.',
+  'Para abrir, use "Abrir Caderno", na tela inicial.':
+    'Чтобы открыть, используйте «Открыть тетрадь» на главном экране.',
+  Marcador: 'Закладка',
+  'Para continuar o estudo, use "Abrir marcador", na tela inicial.':
+    'Чтобы продолжить занятие, используйте «Открыть закладку» на главном экране.',
+  'Versão do formato': 'Версия формата',
+  'Tem dentro': 'Внутри',
+  'Dá para refazer': 'Можно восстановить',
+  'Volta ao abrir': 'Вернётся при открытии',
+  'Tudo: textos, notas, imagens e progresso.': 'Всё: тексты, заметки, изображения и прогресс.',
+  'A capa volta igual.': 'Обложка вернётся без изменений.',
+  'A capa volta, possivelmente recomprimida.': 'Обложка вернётся, возможно, повторно сжатой.',
+  'A capa não pôde ser lida.': 'Не удалось прочитать обложку.',
+  'Não volta igual': 'Вернётся не полностью',
+  '{n} pontos, mostrados antes de refazer.': 'Пунктов: {n}, список появится до восстановления.',
+  Limites: 'Ограничения',
+  'O ponto em que você parou no estudo fica só no Marcador.':
+    'Место, где вы остановились, хранится только в закладке.',
+  'Este arquivo não abre na versão 4.0.0.': 'Этот файл не откроется в версии 4.0.0.',
+  'O que fazer': 'Что делать',
+  Itens: 'Элементы',
+  'Dias de estudo': 'Дни занятий',
+  'Verificar outro': 'Проверить другой',
 };

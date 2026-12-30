@@ -900,15 +900,7 @@ export default {
     'Last time, the copy of your notebook’s JSON was broken. Avoid opening or converting the file outside the app to prevent the problem.',
   'Cópia do JSON quebrada': 'Broken JSON copy',
 
-  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
-  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'This PDF was created with the interface in Japanese, Chinese or Russian: the labels are drawn as images, so the JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
-  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    'This PDF has no selectable text (it may be scanned or image-only). The JSON cannot be rebuilt from it. Use the notebook EPUB or the JSON.',
-  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    'No entry in this PDF could be recovered: the text was drawn as images (Japanese, Korean, Chinese or Russian). Use the notebook EPUB or the JSON.',
-  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    'The entries in this file could not be recognized. It may have been heavily changed outside the app. Use the notebook EPUB or the JSON.',
+  // Refazer o Caderno a partir dos conteúdos (Prompt 11; Prompt 4c, parte 3): recusas, perdas e textos da tela.
   'A hora de criação de cada conteúdo (fica 00:00).':
     'The creation time of each entry (it becomes 00:00).',
   'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
@@ -924,16 +916,10 @@ export default {
     'The internal entry identifiers (the app creates new ones).',
   'Os identificadores internos das notas (o app cria outros).':
     'The internal note identifiers (the app creates new ones).',
-  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
-    'The internal creation date and time of each entry (the app uses the moment it rebuilds the JSON).',
-  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
-    'Could not read the EPUB. The file may be incomplete or corrupt. Use another copy or the JSON file.',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'The EPUB cover image is missing, unsupported or too large.',
   'Um ou mais capítulos do EPUB não puderam ser lidos.':
     'One or more EPUB chapters could not be read.',
-  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
-    'The cover image (the PDF does not keep the image in a format the app can reopen).',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     'Curly quotes, dashes and ellipses, which the PDF replaces with plain characters.',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
@@ -951,16 +937,6 @@ export default {
     'Entry {n}: the translation was drawn as an image.',
   'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
     'Entry {n}: the paragraph breaks around passages marked "Review" (they and their neighbors become a single paragraph).',
-  'Refazer o JSON a partir dos conteúdos': 'Rebuild the JSON from the entries',
-  'Refazer o JSON a partir dos conteúdos?': 'Rebuild the JSON from the entries?',
-  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    '{licoes} of {total} entries were recovered, with {itens} items and {dias} study days. The recovery is partial: the rebuilt JSON is a new version of the notebook, marked as recovered.',
-  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
-    'The JSON can be recovered from the notebook, but these may be lost:',
-  'Refazer o JSON': 'Rebuild the JSON',
-  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
-    'JSON rebuilt. Download the new JSON and keep it with the notebook.',
-  'JSON refeito a partir dos conteúdos': 'JSON rebuilt from the entries',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': 'Create notebook',
@@ -1793,4 +1769,86 @@ export default {
   'Uma imagem do .shn é grande demais (limite de 2 MB).':
     'An image in the .shn is too large (2 MB limit).',
   'O .shn chegou ao limite de 1.000 imagens.': 'The .shn has reached the limit of 1,000 images.',
+
+  // "Verificar arquivo" e "Refazer o Caderno" (Prompt 4c, parte 3).
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'This PDF was created with the interface in Japanese, Chinese or Russian: the labels are drawn as images, so the notebook cannot be rebuilt from it. Use the EPUB, the .shn or the JSON.',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    'This PDF has no selectable text (it may be scanned or image-only). The notebook cannot be rebuilt from it. Use the EPUB, the .shn or the JSON.',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB, o .shn ou o JSON.':
+    'No entry in this PDF could be recovered: the text was drawn as images (Japanese, Korean, Chinese or Russian). Use the EPUB, the .shn or the JSON.',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use outra cópia, o .shn ou o JSON.':
+    'The entries in this file could not be recognized. It may have been heavily changed outside the app. Use another copy, the .shn or the JSON.',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia, o .shn ou o JSON.':
+    'Could not read the EPUB. The file may be incomplete or corrupted. Use another copy, the .shn or the JSON.',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o Caderno).':
+    'The internal creation date and time of each entry (the app uses the moment it rebuilds the notebook).',
+  'A imagem de capa do PDF não pôde ser lida.': 'The cover image of the PDF could not be read.',
+  'A imagem de capa, possivelmente recomprimida pelo PDF.':
+    'The cover image, possibly recompressed by the PDF.',
+  'Refazer o Caderno a partir dos conteúdos': 'Rebuild the notebook from the entries',
+  'Refazer o Caderno?': 'Rebuild the notebook?',
+  'Voltam {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. O Caderno refeito é a versão {versao}, marcada como recuperada. Salve-o em .shn para guardar.':
+    '{licoes} of {total} entries come back, with {itens} items and {dias} study days. The rebuilt notebook is version {versao}, marked as recovered. Save it as .shn to keep it.',
+  'Volta com diferença:': 'Comes back with differences:',
+  'Não volta:': 'Does not come back:',
+  'Refazer o Caderno': 'Rebuild the notebook',
+  'Caderno refeito. Salve-o em .shn para guardar.': 'Notebook rebuilt. Save it as .shn to keep it.',
+  'Caderno refeito a partir das páginas': 'Notebook rebuilt from the pages',
+  'Este Caderno existe só nesta página. Salve-o para guardar.':
+    'This notebook exists only on this page. Save it to keep it.',
+  'Verificar arquivo': 'Check file',
+  'Mostra o que há num .shn, JSON, PDF ou EPUB do app, sem abrir.':
+    'Shows what is inside a .shn, JSON, PDF or EPUB from the app, without opening it.',
+  'Arquivo para verificar': 'File to check',
+  'Conferindo o arquivo…': 'Checking the file…',
+  'Um arquivo grande pode levar alguns segundos. Nada é enviado.':
+    'A large file may take a few seconds. Nothing is uploaded.',
+  'Não foi possível conferir o arquivo': 'The file could not be checked',
+  'Arquivo íntegro': 'File intact',
+  'A soma de todos os arquivos de dentro confere.': 'The checksum of every file inside matches.',
+  'A soma da cópia do Caderno confere.': 'The checksum of the notebook copy matches.',
+  'Arquivo válido': 'Valid file',
+  'O JSON não tem soma: o app não sabe dizer se ele foi editado fora daqui.':
+    'The JSON has no checksum: the app cannot tell whether it was edited elsewhere.',
+  'O conteúdo guardado no arquivo foi lido.': 'The content stored in the file was read.',
+  'Só para ler, mas pode ser refeito': 'Read-only, but it can be rebuilt',
+  'Este EPUB não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram.':
+    'This EPUB does not store the notebook. The app can rebuild it from what the pages show.',
+  'Este PDF não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram. O EPUB, se você tiver, recupera mais.':
+    'This PDF does not store the notebook. The app can rebuild it from what the pages show. The EPUB, if you have it, recovers more.',
+  'A cópia do Caderno dentro deste arquivo está quebrada. O app pode refazê-lo pelo que as páginas mostram.':
+    'The notebook copy inside this file is broken. The app can rebuild it from what the pages show.',
+  'Este arquivo não abre': 'This file does not open',
+  'Use outra cópia: um .shn, um JSON, ou o PDF ou EPUB do Caderno, que podem ser refeitos.':
+    'Use another copy: a .shn, a JSON, or the notebook PDF or EPUB, which can be rebuilt.',
+  'Este arquivo não é do app': 'This file is not from the app',
+  'Para ler ou estudar o texto dele, use "Ler", na tela inicial.':
+    'To read or study its text, use "Read" on the home screen.',
+  'Conteúdo avulso': 'Standalone entry',
+  'Para abrir, use "Abrir conteúdo salvo", na tela inicial.':
+    'To open it, use "Open saved entry" on the home screen.',
+  'Para abrir, use "Abrir Caderno", na tela inicial.':
+    'To open it, use "Open notebook" on the home screen.',
+  Marcador: 'Bookmark',
+  'Para continuar o estudo, use "Abrir marcador", na tela inicial.':
+    'To continue studying, use "Open bookmark" on the home screen.',
+  'Versão do formato': 'Format version',
+  'Tem dentro': 'Inside',
+  'Dá para refazer': 'Can be rebuilt',
+  'Volta ao abrir': 'Comes back when opened',
+  'Tudo: textos, notas, imagens e progresso.': 'Everything: texts, notes, images and progress.',
+  'A capa volta igual.': 'The cover comes back unchanged.',
+  'A capa volta, possivelmente recomprimida.': 'The cover comes back, possibly recompressed.',
+  'A capa não pôde ser lida.': 'The cover could not be read.',
+  'Não volta igual': 'Does not come back the same',
+  '{n} pontos, mostrados antes de refazer.': '{n} points, shown before rebuilding.',
+  Limites: 'Limits',
+  'O ponto em que você parou no estudo fica só no Marcador.':
+    'The point where you stopped studying is kept only in the bookmark.',
+  'Este arquivo não abre na versão 4.0.0.': 'This file does not open in version 4.0.0.',
+  'O que fazer': 'What to do',
+  Itens: 'Items',
+  'Dias de estudo': 'Study days',
+  'Verificar outro': 'Check another',
 };

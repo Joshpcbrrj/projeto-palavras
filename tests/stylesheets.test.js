@@ -33,10 +33,12 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // tela da fila do dia (screens/queue.css): 11 regras. A parte 2 dele (3.53.0) acrescenta a escolha e a
 // resposta da sessão de erros (screens/queue.css): 6 regras. O Prompt 4c (3.55.0)
 // acrescenta o resumo "O que vai em cada arquivo" dos downloads (notebook.css): 5 regras, e troca os
-// ícones do botão de tema pelo sol e pela lua em SVG (layout/structure.css): 1 regra.
+// ícones do botão de tema pelo sol e pela lua em SVG (layout/structure.css): 1 regra. A parte 3 dele
+// (3.57.0) acrescenta o botão e o resultado de "Verificar arquivo" (components/file-check.css): 16
+// regras.
 const REFERENCE = Object.freeze({
-  sha256: '138410049e6c2857748c819083fe34e992ad255c7e05f339fbf5dbc772bd78f6',
-  rules: 764,
+  sha256: '66021f9b3bb3f5ec4cbfc7b460a64b704fe2cb3f5ff0d8e7fca1bb69c557540b',
+  rules: 780,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

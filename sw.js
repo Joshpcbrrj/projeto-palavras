@@ -9,7 +9,7 @@
  * subdiretórios (ex.: GitHub Pages em /projeto-palavras/).
  */
 
-const VERSION = 'v3.56.0';
+const VERSION = 'v3.57.0';
 const APP_CACHE = `aprendendo-palavras-${VERSION}`;
 const CDN_CACHE = 'aprendendo-palavras-cdn';
 
@@ -48,6 +48,7 @@ const APP_FILES = [
   './css/components/shortcuts.css',
   './css/components/more-options.css',
   './css/components/key-guide.css',
+  './css/components/file-check.css',
   './css/layout/screen.css',
   './css/screens/home.css',
   './css/screens/study.css',
@@ -94,6 +95,7 @@ const APP_FILES = [
   './js/files/shn.js',
   './js/files/shn-importer.js',
   './js/pdf/exporter.js',
+  './js/pdf/cover-recovery.js',
   './js/contracts/codec.js',
   './js/contracts/fields.js',
   './js/contracts/review.js',
@@ -172,6 +174,7 @@ const APP_FILES = [
   './js/services/notebook-files.js',
   './js/services/uploaded-notebook.js',
   './js/services/notebook-recovery.js',
+  './js/services/file-check.js',
   './js/services/export-epub.js',
   './js/services/export.js',
   './js/services/i18n.js',
@@ -207,6 +210,7 @@ const APP_FILES = [
   './js/study/notebook-copy.js',
   './js/study/notebook-file-types.js',
   './js/study/export-summary.js',
+  './js/study/file-check.js',
   './js/study/notebook-recovery.js',
   './js/study/open-notebooks.js',
   './js/study/notebook-conflicts.js',
@@ -249,12 +253,14 @@ const APP_FILES = [
   './js/ui/editNotebook.js',
   './js/ui/manageFocus.js',
   './js/ui/restrictedType.js',
+  './js/ui/rebuildNotebook.js',
   './js/ui/lessonDetailsForm.js',
   './js/ui/lessonReview.js',
   './js/ui/notebookDownload.js',
   './js/ui/saveStatus.js',
   './js/ui/pdfViewer.js',
   './js/ui/epubViewer.js',
+  './js/ui/fileCheck.js',
   './js/ui/components.js',
   './js/ui/dialog.js',
   './js/ui/exportActions.js',

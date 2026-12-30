@@ -376,7 +376,7 @@ Funções, classes e constantes exportadas, e os nomes internos citados nos prom
 | `nomeBaseCaderno`                | `notebookBaseName`                  | função            |
 | `nomeBaseKit`                    | `kitBaseName`                       | função            |
 | `nomeIdiomaCaderno`              | `notebookLanguageName`              | função            |
-| `nomeJsonRefeito`                | `rebuiltJsonName`                   | constante         |
+| `nomeJsonRefeito`                | `rebuiltFileName`                   | constante         |
 | `nomeTipo`                       | `typeName`                          | função            |
 | `normalizar`                     | `normalize`                         | constante         |
 | `normalizarIdioma`               | `normalizeLanguage`                 | função            |
@@ -418,7 +418,7 @@ Funções, classes e constantes exportadas, e os nomes internos citados nos prom
 | `recuperadoEm`                   | `recoveredAt`                       | interno           |
 | `recuperarCadernoEpub`           | `recoverNotebookFromEpub`           | função            |
 | `recuperarCadernoPdf`            | `recoverNotebookFromPdf`            | função            |
-| `refazerJsonDoCaderno`           | `rebuildNotebookJson`               | função            |
+| `refazerJsonDoCaderno`           | `rebuildNotebook`                   | função            |
 | `refluirTexto`                   | `reflowText`                        | função            |
 | `registrarArquivoCaderno`        | `registerNotebookFile`              | função            |
 | `registrarCadernoAberto`         | `registerOpenNotebook`              | função            |

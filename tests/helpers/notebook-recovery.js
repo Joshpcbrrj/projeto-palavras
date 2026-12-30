@@ -1,5 +1,5 @@
 /**
- * Apoio dos testes de "Refazer o JSON a partir das lições" (Prompt 11). Fica fora dos testes
+ * Apoio dos testes de "Refazer o Caderno a partir das lições" (Prompt 11). Fica fora dos testes
  * para que o Prompt 16 rode a mesma medição de fidelidade com os arquivos dos aparelhos reais.
  */
 import { TYPES } from '../../js/config.js';

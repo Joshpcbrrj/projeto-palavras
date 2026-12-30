@@ -398,7 +398,7 @@ export function downloadVersion(
  * arquivo gerado, fica só na visita, para a linha de estado (Estabilização 11).
  */
 export function markDownloaded(openEntry, fileName) {
-  const { created: _created, ...entry } = openEntry;
+  const { created: _created, rebuilt: _rebuilt, ...entry } = openEntry;
   return {
     ...entry,
     pendingDownload: false,
@@ -607,5 +607,35 @@ export const showsEditedBadge = (openEntry) =>
       openEntry.notebookEdited
     ));
 
-/** Nome do JSON refeito a partir das lições: o nome do arquivo aberto, com `.json`. */
-export const rebuiltJsonName = (fileName) => `${fileName.replace(/\.[^.]+$/, '')}.json`;
+/** Nome do Caderno refeito a partir dos conteúdos: o do arquivo aberto, com `.shn`. */
+export const rebuiltFileName = (fileName) => `${fileName.replace(/\.[^.]+$/, '')}.shn`;
+
+/**
+ * Registra o Caderno refeito a partir do PDF ou do EPUB (Prompt 4c, parte 3): o `.shn` ainda não
+ * baixado, com a marca `rebuilt` e o download pendente, como o Caderno criado. Se outra cópia
+ * aberta continuar sendo a mostrada (mais nova, com mudanças ou em conflito), as marcas dela não
+ * mudam.
+ */
+export function registerRebuiltNotebook(state, notebook, sourceName) {
+  const fileName = rebuiltFileName(sourceName);
+  const next = registerOpenNotebook(state, {
+    formato: notebook.formato,
+    id: notebook.id,
+    caderno: notebook,
+    fileName,
+    arquivo: SHN_FILE,
+    identificacao: null,
+  });
+  const shown = (entry) =>
+    entry.id === notebook.id &&
+    entry.fileName === fileName &&
+    entry.caderno.versaoConteudo === notebook.versaoConteudo &&
+    !entry.conflict &&
+    !entry.pendingDownload;
+  return {
+    ...next,
+    notebooks: next.notebooks.map((entry) =>
+      shown(entry) ? { ...entry, rebuilt: true, pendingDownload: true } : entry
+    ),
+  };
+}

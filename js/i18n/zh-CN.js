@@ -855,15 +855,7 @@ export default {
     '上一次，你的笔记本 JSON 副本已损坏。为避免这个问题，请不要在应用之外打开或转换该文件。',
   'Cópia do JSON quebrada': 'JSON 副本已损坏',
 
-  // Refazer o JSON a partir das lições (Prompt 11): recusas, perdas e textos da tela.
-  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    '此 PDF 是在日语、中文或俄语界面下生成的：标签以图片形式绘制，无法据此重建 JSON。请使用笔记本的 EPUB 或 JSON。',
-  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o JSON por ele. Use o EPUB do Caderno ou o JSON.':
-    '此 PDF 没有可选择的文字（可能是扫描件或纯图片）。无法据此重建 JSON。请使用笔记本的 EPUB 或 JSON。',
-  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB do Caderno ou o JSON.':
-    '此 PDF 中没有任何内容能够恢复：文本以图片形式绘制（日语、韩语、中文或俄语）。请使用笔记本的 EPUB 或 JSON。',
-  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use o EPUB do Caderno ou o JSON.':
-    '无法识别此文件中的内容。它可能在应用外被大幅修改。请使用笔记本的 EPUB 或 JSON。',
+  // Refazer o Caderno a partir dos conteúdos (Prompt 11; Prompt 4c, parte 3): recusas, perdas e textos da tela.
   'A hora de criação de cada conteúdo (fica 00:00).': '每项内容的创建时间（变为 00:00）。',
   'As preferências de estudo e de áudio de cada conteúdo (modo, velocidade, repetições e pausas).':
     '每项内容的学习和音频偏好（模式、速度、重复次数和停顿）。',
@@ -876,15 +868,9 @@ export default {
     '内容的内部标识（应用会创建新的）。',
   'Os identificadores internos das notas (o app cria outros).':
     '笔记的内部标识（应用会创建新的）。',
-  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o JSON).':
-    '每项内容内部的创建日期和时间（应用会使用重建 JSON 时的日期和时间）。',
-  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia ou o JSON.':
-    '无法读取 EPUB。文件可能不完整或已损坏。请使用其他副本或 JSON 文件。',
   'A imagem de capa do EPUB está ausente, em formato incompatível ou acima do limite.':
     'EPUB 封面图片缺失、格式不受支持或超过大小限制。',
   'Um ou mais capítulos do EPUB não puderam ser lidos.': '无法读取 EPUB 的一个或多个章节。',
-  'A imagem de capa (o PDF não guarda a imagem num formato que o app reabra).':
-    '封面图片（PDF 不会以应用可重新打开的格式保存图片）。',
   'Aspas curvas, travessões e reticências, que o PDF troca por sinais simples.':
     '弯引号、破折号和省略号，PDF 会将其替换为简单符号。',
   'Dias de estudo anteriores ao calendário: o Caderno tinha {total}; foram recuperados {n}.':
@@ -899,16 +885,6 @@ export default {
   'Conteúdo {n}: a tradução foi desenhada como imagem.': '内容 {n}：翻译以图片形式绘制。',
   'Conteúdo {n}: a divisão em parágrafos em volta dos trechos marcados "Revisar" (eles e os vizinhos viram um só parágrafo).':
     '内容 {n}：标记为“复习”的片段前后的分段（这些片段及相邻内容会合并为一个段落）。',
-  'Refazer o JSON a partir dos conteúdos': '根据内容重建 JSON',
-  'Refazer o JSON a partir dos conteúdos?': '要根据内容重建 JSON 吗？',
-  'Foram recuperados {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. A recuperação é parcial: o JSON refeito é uma nova versão do Caderno, marcada como recuperada.':
-    '已恢复 {total} 项内容中的 {licoes} 项，包含 {itens} 个项目和 {dias} 个学习日。这是部分恢复：重建的 JSON 是笔记本的新版本，并标记为已恢复。',
-  'É possível recuperar o JSON a partir do Caderno, mas pode haver perda de:':
-    '可以根据笔记本恢复 JSON，但可能会丢失：',
-  'Refazer o JSON': '重建 JSON',
-  'JSON refeito. Baixe o JSON novo e guarde-o junto com o Caderno.':
-    'JSON 已重建。请下载新的 JSON，并与笔记本一起保存。',
-  'JSON refeito a partir dos conteúdos': '根据内容重建的 JSON',
 
   // Criar, converter e incrementar um Caderno (Prompt 12).
   'Criar Caderno': '创建笔记本',
@@ -1696,4 +1672,83 @@ export default {
   'O texto do .shn é grande demais (limite de 20 MB).': '.shn 的文本太大（上限 20 MB）。',
   'Uma imagem do .shn é grande demais (limite de 2 MB).': '.shn 中有图片太大（上限 2 MB）。',
   'O .shn chegou ao limite de 1.000 imagens.': '.shn 已达到 1,000 张图片的上限。',
+
+  // "Verificar arquivo" e "Refazer o Caderno" (Prompt 4c, parte 3).
+  'Este PDF foi gerado com a interface em japonês, chinês ou russo: os rótulos saem como imagem, e não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    '此 PDF 是在日语、中文或俄语界面下生成的：标签以图片形式绘制，无法据此重建笔记本。请使用 EPUB、.shn 或 JSON。',
+  'Este PDF não tem texto selecionável (pode ser digitalizado ou só imagem). Não dá para refazer o Caderno por ele. Use o EPUB, o .shn ou o JSON.':
+    '此 PDF 没有可选择的文字（可能是扫描件或纯图片）。无法据此重建笔记本。请使用 EPUB、.shn 或 JSON。',
+  'Nenhum conteúdo deste PDF pôde ser recuperado: o texto foi desenhado como imagem (japonês, coreano, chinês ou russo). Use o EPUB, o .shn ou o JSON.':
+    '此 PDF 中没有任何内容能够恢复：文本以图片形式绘制（日语、韩语、中文或俄语）。请使用 EPUB、.shn 或 JSON。',
+  'Não foi possível reconhecer os conteúdos deste arquivo. Ele pode ter sido muito alterado fora do app. Use outra cópia, o .shn ou o JSON.':
+    '无法识别此文件中的内容。它可能在应用外被大幅修改。请使用其他副本、.shn 或 JSON。',
+  'Não foi possível ler o EPUB. O arquivo pode estar incompleto ou corrompido. Use outra cópia, o .shn ou o JSON.':
+    '无法读取 EPUB。文件可能不完整或已损坏。请使用其他副本、.shn 或 JSON。',
+  'A data e a hora internas de criação de cada conteúdo (o app usa as do momento em que refaz o Caderno).':
+    '每项内容内部的创建日期和时间（应用会使用重建笔记本时的日期和时间）。',
+  'A imagem de capa do PDF não pôde ser lida.': '无法读取 PDF 的封面图片。',
+  'A imagem de capa, possivelmente recomprimida pelo PDF.': '封面图片（可能已被 PDF 重新压缩）。',
+  'Refazer o Caderno a partir dos conteúdos': '根据内容重建笔记本',
+  'Refazer o Caderno?': '要重建笔记本吗？',
+  'Voltam {licoes} de {total} conteúdos, com {itens} itens e {dias} dias de estudo. O Caderno refeito é a versão {versao}, marcada como recuperada. Salve-o em .shn para guardar.':
+    '将恢复 {total} 项内容中的 {licoes} 项，包含 {itens} 个项目和 {dias} 个学习日。重建的笔记本为版本 {versao}，并标记为已恢复。请保存为 .shn 以便保留。',
+  'Volta com diferença:': '恢复后有差异：',
+  'Não volta:': '无法恢复：',
+  'Refazer o Caderno': '重建笔记本',
+  'Caderno refeito. Salve-o em .shn para guardar.': '笔记本已重建。请保存为 .shn 以便保留。',
+  'Caderno refeito a partir das páginas': '根据页面重建的笔记本',
+  'Este Caderno existe só nesta página. Salve-o para guardar.':
+    '此笔记本仅存在于此页面。请保存以便保留。',
+  'Verificar arquivo': '检查文件',
+  'Mostra o que há num .shn, JSON, PDF ou EPUB do app, sem abrir.':
+    '显示应用的 .shn、JSON、PDF 或 EPUB 中的内容，而不打开文件。',
+  'Arquivo para verificar': '要检查的文件',
+  'Conferindo o arquivo…': '正在检查文件…',
+  'Um arquivo grande pode levar alguns segundos. Nada é enviado.':
+    '大文件可能需要几秒钟。不会上传任何内容。',
+  'Não foi possível conferir o arquivo': '无法检查文件',
+  'Arquivo íntegro': '文件完整',
+  'A soma de todos os arquivos de dentro confere.': '内部所有文件的校验和均匹配。',
+  'A soma da cópia do Caderno confere.': '笔记本副本的校验和匹配。',
+  'Arquivo válido': '文件有效',
+  'O JSON não tem soma: o app não sabe dizer se ele foi editado fora daqui.':
+    'JSON 没有校验和：应用无法判断它是否在别处被编辑过。',
+  'O conteúdo guardado no arquivo foi lido.': '已读取文件中保存的内容。',
+  'Só para ler, mas pode ser refeito': '仅供阅读，但可以重建',
+  'Este EPUB não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram.':
+    '此 EPUB 不包含笔记本数据。应用可以根据页面显示的内容重建。',
+  'Este PDF não guarda o Caderno. O app pode refazê-lo pelo que as páginas mostram. O EPUB, se você tiver, recupera mais.':
+    '此 PDF 不包含笔记本数据。应用可以根据页面显示的内容重建。如果有 EPUB，可以恢复更多内容。',
+  'A cópia do Caderno dentro deste arquivo está quebrada. O app pode refazê-lo pelo que as páginas mostram.':
+    '此文件中的笔记本副本已损坏。应用可以根据页面显示的内容重建。',
+  'Este arquivo não abre': '此文件无法打开',
+  'Use outra cópia: um .shn, um JSON, ou o PDF ou EPUB do Caderno, que podem ser refeitos.':
+    '请使用其他副本：.shn、JSON，或可用于重建的笔记本 PDF 或 EPUB。',
+  'Este arquivo não é do app': '此文件不是本应用的文件',
+  'Para ler ou estudar o texto dele, use "Ler", na tela inicial.':
+    '要阅读或学习其中的文本，请使用主屏幕上的“阅读”。',
+  'Conteúdo avulso': '单独内容',
+  'Para abrir, use "Abrir conteúdo salvo", na tela inicial.':
+    '要打开，请使用主屏幕上的“打开已保存的内容”。',
+  'Para abrir, use "Abrir Caderno", na tela inicial.': '要打开，请使用主屏幕上的“打开笔记本”。',
+  Marcador: '书签',
+  'Para continuar o estudo, use "Abrir marcador", na tela inicial.':
+    '要继续学习，请使用主屏幕上的“打开书签”。',
+  'Versão do formato': '格式版本',
+  'Tem dentro': '包含',
+  'Dá para refazer': '可重建',
+  'Volta ao abrir': '打开后恢复',
+  'Tudo: textos, notas, imagens e progresso.': '全部：文本、笔记、图片和进度。',
+  'A capa volta igual.': '封面将原样恢复。',
+  'A capa volta, possivelmente recomprimida.': '封面将恢复，但可能已重新压缩。',
+  'A capa não pôde ser lida.': '无法读取封面。',
+  'Não volta igual': '无法原样恢复',
+  '{n} pontos, mostrados antes de refazer.': '{n} 项，重建前会显示。',
+  Limites: '限制',
+  'O ponto em que você parou no estudo fica só no Marcador.': '学习中断的位置仅保存在书签中。',
+  'Este arquivo não abre na versão 4.0.0.': '此文件无法在 4.0.0 版本中打开。',
+  'O que fazer': '如何处理',
+  Itens: '项目',
+  'Dias de estudo': '学习天数',
+  'Verificar outro': '检查其他文件',
 };
