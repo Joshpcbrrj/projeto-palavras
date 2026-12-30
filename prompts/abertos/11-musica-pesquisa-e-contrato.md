@@ -2,7 +2,7 @@
 
 - [ ] Feito
 
-Segue o [contrato](../CONTRATO.md). Só documentação e protótipos fora do app: nenhum código entra nele. As etapas que usam este resultado são a [11a](11a-cifras-e-diagramas-de-acordes.md), a [11b](11b-tablaturas-e-partituras.md), a [11c](11c-som-linha-do-tempo-e-metronomo.md), a [11d](11d-tela-de-pratica-musical.md), a [11e](11e-tocar-junto-com-a-gravacao.md) e a [11f](11f-reconhecimento-musical-pesquisa.md).
+Segue o [contrato](../CONTRATO.md). Só documentação e protótipos fora do app: nenhum código entra nele. As etapas que usam este resultado são a [11a](11a-cifras-visuais.md), a [11g](11g-instrumentos-e-diagramas.md), a [11b](11b-tablaturas-e-partituras.md), a [11c](11c-som-linha-do-tempo-e-metronomo.md), a [11d](11d-tela-de-pratica-musical.md), a [11i](11i-instrumentos-de-sopro.md), a [11j](11j-bateria-e-percussao.md), a [11h](11h-teoria-musical-e-desenhos-de-estudo.md), a [11e](11e-tocar-junto-com-a-gravacao.md) e a [11f](11f-reconhecimento-musical-pesquisa.md).
 
 ## Objetivo
 
@@ -20,7 +20,7 @@ Depende do Prompt 10, com o ciclo 05 dele e a [comparação por linhas](../estab
 
 ## Decisões
 
-Valem 37, 41, 50, 54, 61(b), 69(c), 80(e), 81(b), 97 e 114. As abertas estão na [questão 14](../decisoes/14-musica.md) e são respondidas aqui, uma por vez, antes dos Prompts 11a a 11f.
+Valem 37, 41, 50, 54, 61(b), 69(c), 80(e), 81(b), 97, 114 e 115. As abertas estão na [questão 14](../decisoes/14-musica.md) e são respondidas aqui, uma por vez, antes dos Prompts 11a a 11j.
 
 ## Requisitos
 
@@ -38,7 +38,7 @@ Ponto de partida, conferido no registro do npm em 30/12/2026. A licença decide 
 | ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | Partitura e tablatura  | abcjs (MIT), VexFlow (MIT), alphaTab (MPL-2.0), OpenSheetMusicDisplay (BSD-3) | alphaTab é a maior; medir o que ela baixa, inclusive fontes e sons       |
 | Cifra                  | Leitor próprio de um texto no estilo ChordPro                                 | ChordSheetJS é GPL-2.0, e o projeto é MIT: fora, salvo parecer contrário |
-| Diagrama de acorde     | SVG próprio, SVGuitar (MIT)                                                   | O desenho é simples; comparar o ganho com o peso                         |
+| Diagrama de acorde     | SVG próprio, SVGuitar (MIT); teclado em SVG próprio                           | O desenho é simples; comparar o ganho com o peso                         |
 | Som, metrônomo e tempo | Web Audio API, Tone.js (MIT), o som da biblioteca de partitura                | Bancos de sons têm licença própria                                       |
 | Forma de onda          | Canvas próprio, wavesurfer.js (BSD-3)                                         | Só para o 11e                                                            |
 
@@ -50,11 +50,14 @@ Incluir sempre a opção sem biblioteca. Preferir uma combinação pequena, em q
 - **Propor:** a fonte em texto de cada bloco (cifra, acorde, tablatura, partitura), legível sem o app, no contrato de blocos do Prompt 10.
 - **Propor:** uma linha do tempo só para os três formatos, em compassos e batidas. A relação com os segundos de uma gravação é uma lista de pontos à parte, que aguenta mudança de andamento.
 - **Propor:** o que vai no Caderno, no `.shn`, no PDF, no EPUB e na recuperação, com a matriz de preservação e o tamanho medido de uma música completa.
-- **Decidido:** uma cifra simples não pede linha do tempo, tom nem andamento.
+- **Propor (115):** o instrumento como dado à parte, com famílias: cordas com trastes e teclado antes do 1.0, sopro e percussão logo depois. As notas têm um valor comum, com a oitava, para a mesma música servir a qualquer instrumento. A percussão usa peças, e não notas.
+- **Decidido (115):** uma música tem uma ou mais trilhas. A letra, a cifra e a linha do tempo são da música; o resto é da trilha. Uma trilha de família desconhecida é guardada intacta.
+- **Decidido (115):** o registro do treino é opcional e separado do progresso da revisão.
+- **Decidido:** uma cifra simples não pede linha do tempo, tom, andamento nem instrumento.
 
 ### Protótipos e demos
 
-- Um protótipo por ferramenta finalista, fora do repositório, com o mesmo exemplo original: oito compassos, letra, quatro acordes e uma tablatura.
+- Um protótipo por ferramenta finalista, fora do repositório, com o mesmo exemplo original: oito compassos, letra, quatro acordes, uma tablatura e os mesmos acordes no violão, no baixo, no ukulele e no teclado.
 - Demos em imagem da cifra, do diagrama, da linha do tempo e da prática, em tela larga e em 320 px. Cada uma é aprovada antes do código do prompt dela.
 
 ### Parar e perguntar
@@ -66,7 +69,7 @@ Sempre no fim da comparação. Também diante de licença incompatível, serviç
 - A tabela completa, com fontes, datas e medidas, e a recomendação.
 - As questões da 14 respondidas e registradas no DECISOES.
 - O contrato proposto passa pelo exemplo: a mesma música em cifra, tablatura e partitura usa a mesma linha do tempo.
-- Os Prompts 11a a 11f ajustados ao que foi escolhido. `npm run check` passa.
+- Os Prompts 11a a 11j ajustados ao que foi escolhido. `npm run check` passa.
 
 ## Documentação
 

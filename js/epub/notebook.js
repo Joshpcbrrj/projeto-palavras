@@ -23,7 +23,9 @@ import {
   EPUB_PREFIX,
   EPUB_MIME_TYPE,
   TASKS_STYLESHEET,
+  VERSE_STYLESHEET,
   contentNoteHtml,
+  isVerse,
   materialBody,
   noteBlocksHtml,
   translationBody,
@@ -84,12 +86,13 @@ const NOTES_STYLESHEET = `.nota-meta { color: #6b7280; font-size: 0.85em; }
 .nota-destino { font-size: 0.85em; }
 ${TASKS_STYLESHEET}`;
 
-/** O estilo do livro: o das notas e o da Nota de cada conteúdo só entram quando há alguma. */
+/** O estilo do livro: o dos versos, o das notas e o da Nota só entram quando há algum. */
 function bookStylesheet(content) {
   const contentNotes = content.sessoes.some((session) => session.nota);
   return [
     STYLESHEET,
     NOTEBOOK_STYLESHEET,
+    content.sessoes.some((session) => isVerse(session.pacote)) ? VERSE_STYLESHEET : '',
     contentNotes ? CONTENT_NOTE_STYLESHEET : '',
     content.notas || contentNotes ? NOTES_STYLESHEET : '',
   ].join('');

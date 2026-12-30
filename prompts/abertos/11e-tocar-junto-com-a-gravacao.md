@@ -10,7 +10,7 @@ A pessoa escolhe um MP3 do aparelho, marca as trocas de acorde enquanto ouve e p
 
 ## Pré-condições e dependências
 
-Depende dos Prompts 11c e 11d. As respostas da [questão 14](../decisoes/14-musica.md) sobre a posição e o reconhecimento da gravação estão registradas. Demo aprovada antes do código.
+Depende dos Prompts 11c e 11d. A posição, depois do 1.0, está confirmada; falta responder na [questão 14](../decisoes/14-musica.md) como reconhecer a mesma gravação (M7). Demo aprovada antes do código.
 
 ## Decisões
 
@@ -26,7 +26,7 @@ Valem 33, 37, 54, 61(b), 97 e 114. A Decisão 114 abre uma exceção à 43(a), e
 ### Arquivo
 
 - **Decidido (resposta do dono, 30/12/2026):** o MP3 é só um apoio para acertar o tempo da música. Ele fica só na memória da visita. Não é enviado, não é guardado no navegador e não vai para o Caderno.
-- **Decidido:** os tempos marcados vão no Caderno. Sem o MP3, a música continua útil com o som do app, e a tela pede o arquivo só quando a pessoa quer a gravação.
+- **Decidido:** os tempos marcados vão no Caderno e valem para todas as trilhas. Sem o MP3, a música continua útil com o som do app, e a tela pede o arquivo só quando a pessoa quer a gravação.
 - **Decidido:** se a gravação escolhida depois parecer outra, o app avisa e deixa continuar.
 - **Analisar:** o limite de duração e de memória, medido no perfil de celular. Preferir o elemento de áudio para tocar e decodificar só para a forma de onda.
 

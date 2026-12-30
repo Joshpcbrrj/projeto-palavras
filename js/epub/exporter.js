@@ -20,6 +20,7 @@ import {
 } from '../study/content-file.js';
 import { prepareLanguages, translate } from '../services/i18n.js';
 import { countWords, splitForReading, looksLikeTitle, passageParagraphs } from '../text/extract.js';
+import { expandTabs, hasSectionTitles, isChordLine, textLayout } from '../text/verse.js';
 import { getFflate } from '../files/compression.js';
 
 export const EPUB_MIME_TYPE = 'application/epub+zip';
@@ -59,6 +60,15 @@ ol.itens li { margin-bottom: 0.9em; }
 .checklist ul { list-style: none; padding-left: 0; }
 .dica { background: #f3f0ff; padding: 0.5em 0.8em; }
 `;
+
+/** Estilo das letras, poemas e outros textos em versos (Decisão 113), só no livro que tem algum. */
+export const VERSE_STYLESHEET = `p.estrofe { margin-top: 1.8em; }
+p.cifra { font-family: "Courier New", monospace; font-size: 0.9em; margin-bottom: 0; white-space: pre-wrap; }
+p.acordes { break-after: avoid; page-break-after: avoid; }
+`;
+
+/** O material é um texto sem títulos de seção, que usa `VERSE_STYLESHEET`? */
+export const isVerse = (pkg) => pkg.tipo === TYPES.TEXT && !hasSectionTitles(pkg.tipoConteudo);
 
 // Caracteres que o XML não aceita (controles e substitutos soltos) quebrariam o leitor.
 // eslint-disable-next-line no-control-regex
@@ -208,37 +218,57 @@ ${lines}</ol>
 `;
 }
 
-function paragraphOrTitle(paragraph, i, index = null) {
+/** Classes de uma linha do texto: a cifra, a linha de acordes e o começo de uma estrofe. */
+function lineClass(line, { layout, stanza = false, review = false }) {
+  const classes = [
+    review && 'revisar',
+    layout.cifra && 'cifra',
+    layout.cifra && !review && isChordLine(line) && 'acordes',
+    stanza && 'estrofe',
+  ].filter(Boolean);
+  return classes.length ? html` class="${classes.join(' ')}"` : '';
+}
+
+/** Linha como aparece: na cifra, com os espaços; nos outros textos, sem os das pontas. */
+const visibleLine = (line, layout) => (layout.cifra ? expandTabs(line).trimEnd() : line.trim());
+
+/** A linha abre uma estrofe? (depois de uma linha em branco, nos tipos sem títulos de seção) */
+const opensStanza = (lines, i, layout) =>
+  !layout.titulos && i > 0 && !lines[i - 1].trim() && lines.slice(0, i).some((l) => l.trim());
+
+function paragraphOrTitle(lines, i, layout, index = null) {
   const mark = itemMark('paragrafo', index);
-  return i > 0 && looksLikeTitle(paragraph)
-    ? html`<h2${mark}>${paragraph}</h2>
+  const line = visibleLine(lines[i], layout);
+  return layout.titulos && i > 0 && looksLikeTitle(line)
+    ? html`<h2${mark}>${line}</h2>
 `
-    : html`<p${mark}>${paragraph}</p>
+    : html`<p${lineClass(line, { layout, stanza: opensStanza(lines, i, layout) })}${mark}>${line}</p>
 `;
 }
 
-function plainText(text, { marks = false } = {}) {
+function plainText(text, type, { marks = false } = {}) {
+  const layout = textLayout(text, type);
   let paragraphIndex = 0;
   return String(text ?? '')
     .replace(/\r/g, '')
     .split('\n')
-    .flatMap((paragraph, i) =>
-      paragraph.trim()
-        ? [paragraphOrTitle(paragraph.trim(), i, marks ? paragraphIndex++ : null)]
-        : []
+    .flatMap((paragraph, i, lines) =>
+      paragraph.trim() ? [paragraphOrTitle(lines, i, layout, marks ? paragraphIndex++ : null)] : []
     );
 }
 
 /** Texto com trechos marcados para revisar (mesma divisão em trechos do PDF). */
 function markedText(pkg, { marks = false } = {}) {
   const original = String(pkg.texto).replace(/\r\n?/g, '\n');
+  const layout = textLayout(original, pkg.tipoConteudo);
   const passages = splitForReading(original, { idioma: sourceLanguage(pkg) });
   const reviewMarks = new Set(pkg.marcacoesTexto);
   const output = [];
   let passageIndex = 0;
   let paragraphStart = 0;
   let paragraphIndex = 0;
-  for (const [i, paragraph] of original.split('\n').entries()) {
+  const lines = original.split('\n');
+  for (const [i, paragraph] of lines.entries()) {
     const paragraphEnd = paragraphStart + paragraph.length;
     if (paragraph.trim()) {
       // A marca do parágrafo vai só no primeiro elemento dele.
@@ -258,22 +288,34 @@ function markedText(pkg, { marks = false } = {}) {
         passageIndex++;
       }
       if (!parts.some((part) => reviewMarks.has(part.indice))) {
-        output.push(paragraphOrTitle(paragraph.trim(), i, index));
+        output.push(paragraphOrTitle(lines, i, layout, index));
       } else {
         // Trechos seguidos sem marcação ficam juntos num parágrafo; os marcados, destacados.
         let normal = [];
+        // O espaço da estrofe também vai só no primeiro elemento do parágrafo.
+        let stanza = opensStanza(lines, i, layout);
+        const classes = (review) => {
+          const value = lineClass(paragraph, { layout, stanza, review });
+          stanza = false;
+          return value;
+        };
         const closeNormally = () => {
-          if (normal.length) output.push(html`<p${mark()}>${normal.join(' ')}</p>\n`);
+          if (normal.length)
+            output.push(html`<p${classes(false)}${mark()}>${normal.join(' ')}</p>\n`);
           normal = [];
         };
         for (const part of parts) {
-          const passage = original.slice(part.inicio, part.fim).trim();
+          // Na cifra, o trecho que é a linha toda sai com os espaços do começo dela.
+          const passage =
+            layout.cifra && parts.length === 1
+              ? visibleLine(paragraph, layout)
+              : original.slice(part.inicio, part.fim).trim();
           if (!reviewMarks.has(part.indice)) {
             normal.push(passage);
             continue;
           }
           closeNormally();
-          output.push(html`<p class="revisar"${mark()}>${reviewTag(pkg)}${passage}</p>\n`);
+          output.push(html`<p${classes(true)}${mark()}>${reviewTag(pkg)}${passage}</p>\n`);
         }
         closeNormally();
       }
@@ -307,7 +349,7 @@ export function materialBody(pkg, { marcarItens: marks = false } = {}) {
   if (pkg.tipo !== TYPES.TEXT) return itemList(pkg, pkg.itens, { marks });
   if (pkg.traducaoAlinhada?.length) return alignedText(pkg, { marks });
   if (pkg.marcacoesTexto?.length) return markedText(pkg, { marks });
-  return plainText(pkg.texto, { marks });
+  return plainText(pkg.texto, pkg.tipoConteudo, { marks });
 }
 
 export function favoritesSection(pkg) {
@@ -401,7 +443,7 @@ export function translationBody(pkg) {
       : 'Os números seguem a mesma ordem da lista original.';
   const content =
     pkg.tipo === TYPES.TEXT
-      ? plainText(pkg.traducao)
+      ? plainText(pkg.traducao, pkg.tipoConteudo)
       : itemList(pkg, pkg.traducao, { details: false });
   return html`<section epub:type="chapter">
 <h1>${label('Tradução', pkg)} (${languageName(target, pkg)})</h1>
@@ -501,9 +543,11 @@ export function buildEpubFiles(pkg, { hoje: today = new Date() } = {}) {
     'META-INF/container.xml': CONTAINER,
     'OEBPS/content.opf': String(opfDocument(pkg, list, today)),
     'OEBPS/nav.xhtml': String(navDocument(pkg, list)),
-    'OEBPS/estilo.css': pkg.notaConteudo
-      ? STYLESHEET + CONTENT_NOTE_STYLESHEET + TASKS_STYLESHEET
-      : STYLESHEET,
+    'OEBPS/estilo.css': [
+      STYLESHEET,
+      isVerse(pkg) ? VERSE_STYLESHEET : '',
+      pkg.notaConteudo ? CONTENT_NOTE_STYLESHEET + TASKS_STYLESHEET : '',
+    ].join(''),
   };
   for (const chapter of list) {
     files[`OEBPS/${chapter.arquivo}`] = String(xhtmlDocument(chapter));

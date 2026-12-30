@@ -134,19 +134,27 @@ export class Writer {
     if (this.y + height > this.limit) this.newPage();
   }
 
-  fonte({ size = 11, bold = false, color = COLOR.texto } = {}) {
-    this.doc.setFont('helvetica', bold ? 'bold' : 'normal');
+  fonte({ size = 11, bold = false, color = COLOR.texto, mono = false } = {}) {
+    this.doc.setFont(mono ? 'courier' : 'helvetica', bold ? 'bold' : 'normal');
     this.doc.setFontSize(size);
     this.doc.setTextColor(...color);
   }
 
   /**
    * Prepara um bloco de texto com quebra de linha, devolvendo a altura (mm)
-   * e uma função para desenhá-lo. Usa imagem quando o texto não cabe em Latin-1.
+   * e uma função para desenhá-lo. Usa imagem quando o texto não cabe em Latin-1. Com `mono`,
+   * a fonte tem largura fixa (a cifra, com cada acorde sobre a sílaba dele).
    */
   block(
     text,
-    { size = 11, bold = false, color = COLOR.texto, width = CONTENT_WIDTH, lineHeight = 1.4 } = {}
+    {
+      size = 11,
+      bold = false,
+      color = COLOR.texto,
+      width = CONTENT_WIDTH,
+      lineHeight = 1.4,
+      mono = false,
+    } = {}
   ) {
     const doc = this.doc;
     if (!fitsLatin1(text) && this.rasterize) {
@@ -156,6 +164,7 @@ export class Writer {
         color,
         bold,
         lineHeight,
+        mono,
       });
       return {
         height: img.heightMm,
@@ -163,14 +172,14 @@ export class Writer {
         draw: (x, y) => doc.addImage(img.imagem, 'PNG', x, y, img.widthMm, img.heightMm),
       };
     }
-    this.fonte({ size, bold, color });
+    this.fonte({ size, bold, color, mono });
     const lines = doc.splitTextToSize(toLatin1(text).replace(NON_LATIN1_GLOBAL, '?'), width);
     const stepValue = size * MM_PER_PT * lineHeight;
     return {
       height: lines.length * stepValue,
       width: Math.max(0, ...lines.map((line) => doc.getTextWidth(line))),
       draw: (x, y) => {
-        this.fonte({ size, bold, color });
+        this.fonte({ size, bold, color, mono });
         lines.forEach((line, i) => doc.text(line, x, y + i * stepValue, { baseline: 'top' }));
       },
     };

@@ -15,7 +15,7 @@ Origem: pedido do dono do projeto durante a E03 (1/2) (11/12/2026): avaliar se n
 Tarefa: Permitir que a pessoa defina os campos do próprio Caderno, sem perder os modelos prontos e sem mudança incompatível no formato.
 
 ## 1. Pré-condições
-- Os Prompts 11 a 11d estão mesclados na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
+- Os Prompts 11 a 11d e o 11g estão mesclados na `main` e `npm run check` passa. Nomes em inglês (prompts/nomes.md).
 
 ## 2. Levantamento antes de editar
 - O catálogo (`LESSON_FIELDS`, `LESSON_TYPE_CATALOG`, `FIELD_FORMATS`) e js/study/notebook-types.js (`lessonFieldLines`, `fieldName`), o validador (`validateFields`), a montagem dos arquivos (js/study/notebook-content.js), o PDF (`drawLessonExtras`), o EPUB (`lessonExtras`) e a recuperação (`readLessonExtra`, `recoveryLabels`).

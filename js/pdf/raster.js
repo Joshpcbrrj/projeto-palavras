@@ -10,6 +10,9 @@
 
 const SCALE = 4; // pixels por ponto tipográfico (nitidez na impressão)
 const PT_PER_MM = 72 / 25.4;
+const FONTS =
+  '"Noto Sans", "Segoe UI", "Hiragino Sans", "Microsoft YaHei", "Malgun Gothic", system-ui, sans-serif';
+const MONO_FONTS = '"Noto Sans Mono", "Courier New", monospace';
 
 function wrapLines(ctx, text, maxWidth) {
   const lines = [];
@@ -43,9 +46,16 @@ export function createRasterizer() {
 
   return (
     text,
-    { sizePt = 11, widthMm = 170, color = [17, 24, 39], bold = false, lineHeight = 1.35 } = {}
+    {
+      sizePt = 11,
+      widthMm = 170,
+      color = [17, 24, 39],
+      bold = false,
+      lineHeight = 1.35,
+      mono = false,
+    } = {}
   ) => {
-    const source = `${bold ? '700 ' : ''}${sizePt * SCALE}px "Noto Sans", "Segoe UI", "Hiragino Sans", "Microsoft YaHei", "Malgun Gothic", system-ui, sans-serif`;
+    const source = `${bold ? '700 ' : ''}${sizePt * SCALE}px ${mono ? MONO_FONTS : FONTS}`;
     ctx.font = source;
     const widthPx = Math.ceil(widthMm * PT_PER_MM * SCALE);
     const lines = wrapLines(ctx, text, widthPx);

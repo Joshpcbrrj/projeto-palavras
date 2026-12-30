@@ -174,7 +174,12 @@ function music() {
   });
   let data = createNotebook(
     { titulo: 'Minhas músicas & <letras>', idioma: 'en', tipo: 'musica' },
-    text('Yesterday', 'en-GB', 'Yesterday, all my troubles seemed so far away.'),
+    // Cifra com estrofes: largura fixa, linhas de acordes e espaços guardados (Decisão 113).
+    text(
+      'Sunny Day',
+      'en-GB',
+      'G              C\nThe sun is on my window\n\n   D7   G\nGood morning, day'
+    ),
     { hoje: TODAY }
   );
   data = appendLesson(
@@ -199,7 +204,7 @@ function music() {
         ...en,
         tipo: 'letra',
         etiquetas: ['violão', 'anos 60'],
-        campos: { artista: 'The Beatles', musica: 'Yesterday', album: 'Help!', ano: 1965 },
+        campos: { artista: 'Banda & amigos', musica: 'Sunny Day', album: 'Mornings', ano: 1965 },
       },
       {
         ...ko,
