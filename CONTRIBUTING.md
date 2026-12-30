@@ -82,7 +82,7 @@ npm ci
 npx playwright install --with-deps chromium firefox webkit
 ```
 
-Rode `npm run check` sob Node 22 e Node 24, trocando a versão Linux entre as execuções. Para uma etapa que exige ponta a ponta, rode `npm run test:e2e`. A CI repete no WebKit cada arquivo `e2e/` alterado; para fazer o mesmo no computador, use `npm run test:e2e:changed` ([Repetição no WebKit](#repetição-no-webkit)).
+Rode `npm run check` sob Node 22 e Node 24, trocando a versão Linux entre as execuções. Para uma etapa que exige ponta a ponta, siga a [rotina antes do push](#antes-do-push). A CI repete no WebKit cada arquivo `e2e/` alterado; para fazer o mesmo no computador, use `npm run test:e2e:changed` ([Repetição no WebKit](#repetição-no-webkit)).
 
 Rode `npm run epubcheck` quando a mudança envolver o Caderno, PDF ou EPUB. O WebKit do Playwright no WSL2 é a versão Linux do mecanismo, não o Safari de macOS ou iOS; a validação em aparelhos e leitores reais continua seguindo o Prompt 30.
 
@@ -107,7 +107,7 @@ Nunca cole um token em issue, PR, log ou conversa com um agente.
 
 1. Crie uma branch a partir da `main`, com o prefixo do tipo da mudança (`feat/`, `fix/`, `docs/`...): `git switch -c fix/minha-melhoria`. Nunca faça commit direto na `main`.
 2. Faça a mudança com testes.
-3. Rode `npm run check` (instruções, documentos, lint, formatação e testes) e o `npm run docs:impact`.
+3. Rode `npm run check` (instruções, documentos, lint, formatação e testes) e o `npm run docs:impact`. Se a mudança mexe em telas ou arquivos, siga também a [rotina antes do push](#antes-do-push).
 4. Abra um pull request preenchendo o [modelo](.github/PULL_REQUEST_TEMPLATE.md), em inglês, com a seção "Documentation impact".
 
 A `main` é protegida: só recebe mudanças por pull request, e só depois de a verificação automática passar no Node 22 e no Node 24. A verificação roda em todo pull request, inclusive nos que apontam para outra branch. Depois do merge, o GitHub apaga a branch sozinho. PRs empilhados (um em cima do outro) devem ser mesclados um de cada vez: espere o GitHub trocar o destino do próximo para a `main` antes de mesclá-lo.
@@ -198,6 +198,8 @@ npm run test:patch     # linhas novas de js/ sem teste (depois do test:coverage)
 
 O `npm run check` roda ESLint, Prettier e os testes com cobertura. A CI exige 98% em instruções e linhas, 97% em funções e ramificações, e 100% em `js/study/` e `js/contracts/`; no PR, o Codecov pede 100% das linhas novas (codecov/patch). Para não descobrir isso só na CI, o `npm run check` termina com o `npm run test:patch` (`scripts/patch-coverage.js`), que compara o `coverage/lcov.info` com as linhas de `js/` mudadas desde a `origin/main` (commits, mudanças sem commit e arquivos novos) e lista cada linha não executada ou com um ramo não percorrido, como o Codecov conta. Os casos que mais escapam: o valor padrão de uma dependência injetada (`redirect = …`), o `if` que só retorna quando algo falha e o `error.message || ''`. Rode `git fetch origin main` antes; sem a `origin/main`, a verificação é pulada com um aviso. O hook de pre-commit roda ESLint, Prettier e só os testes ligados aos arquivos alterados (`vitest related --run`, pelo lint-staged); rode o `npm run check` antes de abrir o PR. Monte as telas nos testes com `mountScreen` (`tests/helpers/screens.js`), que as desmonta depois de cada teste.
 
+No computador, o Vitest usa no máximo 4 processos (`workerLimit`, em `vitest.config.js`): com um por núcleo, a máquina satura e testes de menos de 2 s estouram o limite de 5 s. A CI usa o padrão.
+
 Os testes ficam em `tests/` e usam [Vitest](https://vitest.dev/) com jsdom. A síntese de voz é simulada em `tests/helpers/fakeSpeech.js`. O arquivo `tests/pdf-roundtrip.test.js` gera PDFs reais com jsPDF e os lê com pdf.js.
 
 ### HTML e privacidade
@@ -239,7 +241,23 @@ npx playwright test --ui                         # modo interativo
 - As bibliotecas da CDN vêm de `node_modules` nos testes (`LIBRARY_FILES`, em `scripts/cdn-check.js`), com os mesmos bytes: a CDN às vezes recusa as máquinas da CI. **Biblioteca nova carregada num teste ganha a linha dela em `LIBRARY_FILES`**; sem isso, o teste falha sempre e diz a URL. A CDN de verdade é conferida pelo `npm run cdn:check`, no job "Bibliotecas da CDN".
 - O service worker e o uso sem rede rodam só no Chromium (`e2e/service-worker.spec.js`). O servidor dos testes troca o `VERSION` do `sw.js` entregue para simular uma versão nova.
 - **Regra:** fluxo novo de tela ganha um teste de ponta a ponta no mesmo PR.
+- **Tamanho:** um teste confere um passo do fluxo. Acima de uns 25 s no WebKit da CI, divida: a parte seguinte começa de um Caderno pronto, com `buildNotebook` e `notebookFile` (`e2e/support.js`), sem repetir na tela o que outro teste já confere.
 - Os testes automáticos não substituem a validação em aparelhos reais (Prompt 30).
+
+#### Antes do push
+
+A CI roda todos os testes nos três navegadores e só deixa mesclar se eles passarem. Por isso, a rodada completa não precisa ser repetida no computador. Rode:
+
+1. `npm run check`.
+2. Os testes das telas mexidas, no Chromium:
+
+   ```bash
+   npm run test:e2e -- e2e/<arquivo>.spec.js --project=chromium --project=chromium-celular
+   ```
+
+3. `npm run epubcheck`, quando a mudança mexe no Caderno, no PDF ou no EPUB.
+
+Uma falha só do Firefox ou do WebKit aparece alguns minutos depois do push, e impede o merge. A rodada completa (`npm run test:e2e`) continua útil para investigar, ou quando a mudança vale para o app inteiro.
 
 #### Quando o "Ponta a ponta" falha só na CI (em geral, no WebKit)
 

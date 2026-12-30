@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { defineConfig } from 'vitest/config';
 
 /** Um arquivo de teste importa o pacote `jsdom` direto (`import { JSDOM } from 'jsdom'`). */
@@ -18,8 +19,16 @@ export const DIRECT_JSDOM_TESTS = readdirSync('tests')
   .map((name) => `tests/${name}`)
   .sort();
 
+/**
+ * No computador, no máximo 4 processos: com um por núcleo, a máquina satura, e testes de menos
+ * de 2 s estouram o limite de 5 s (medido em 29/12/2026, com 6 núcleos). A CI usa o padrão.
+ */
+export const workerLimit = (env = process.env, cores = availableParallelism()) =>
+  env.CI ? undefined : Math.min(4, cores);
+
 export default defineConfig({
   test: {
+    maxWorkers: workerLimit(),
     environment: 'jsdom',
     setupFiles: ['./tests/setup.js'],
     restoreMocks: true,

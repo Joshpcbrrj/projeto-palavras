@@ -1,10 +1,12 @@
 import {
+  buildNotebook,
   download,
   open,
   uploadFile,
   expect,
   test,
   checkAccessibility,
+  notebookFile,
   readNotebook,
 } from './support.js';
 
@@ -23,12 +25,10 @@ async function writeLesson(dialog, { type, language, text }) {
   await dialog.locator('#writtenLessonText').fill(text);
 }
 
-test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e reabre', async ({
-  page,
-}) => {
+test('cria um Caderno Misto pela tela inicial, baixa e reabre', async ({ page }) => {
   await open(page);
   await page.click('[data-home-action="create"]');
-  let dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Criar Caderno' })).toBeVisible();
   await dialog.locator('#notebookType').selectOption('misto');
   await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(12);
@@ -48,9 +48,39 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   await expect(card.locator('[data-edited-badge]')).toBeVisible();
   await checkAccessibility(page, 'Caderno criado, no card');
 
+  const saved = await download(page, () =>
+    card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
+  );
+  expect(saved.nome).toBe('caderno_meu-misto.shn');
+  const notebook = await readNotebook(saved);
+  expect(notebook.tipo).toBe('misto');
+  expect(notebook.versaoConteudo).toBe(1);
+  await expect(card.locator('[data-created-notice]')).toHaveCount(0);
+
+  // Reabrir o arquivo baixado: o mesmo Caderno, sem o aviso de criado agora.
+  await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
+  await uploadFile(page, '#filesInput', saved);
+  const reopened = page.locator('li.material--notebook').filter({ hasText: 'Meu misto' });
+  await expect(reopened).toContainText('1 conteúdo · Versão 1');
+  await expect(reopened.locator('[data-created-notice]')).toHaveCount(0);
+});
+
+test('acrescenta Palavras e Letra pelo card de um Caderno Misto, baixa e reabre', async ({
+  page,
+}) => {
+  const file = await notebookFile(
+    buildNotebook({ titulo: 'Meu misto', tipo: 'misto' }, [
+      { tipo: 'anotacao', idioma: 'pt-BR', texto: 'Ideias do dia\n\nSegunda linha' },
+    ])
+  );
+  await open(page, 'revisar');
+  await uploadFile(page, '#filesInput', file);
+  const card = page.locator('li.material--notebook').filter({ hasText: 'Meu misto' });
+  await expect(card).toContainText('1 conteúdo · Versão 1');
+
   // "Novo conteúdo": Palavras abre o diálogo de sempre, só com os tipos de Idiomas.
   await chooseType(page, card, 'Palavras');
-  dialog = page.getByRole('dialog');
+  let dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Novo conteúdo' })).toBeVisible();
   await expect(dialog.locator('[data-lesson-type-select] > option')).toHaveCount(3);
   await writeLesson(dialog, { type: 'palavras', language: 'en-US', text: 'apple\nbanana' });
@@ -73,20 +103,17 @@ test('cria um Caderno Misto pela tela inicial, escreve lições no card, baixa e
   const saved = await download(page, () =>
     card.getByRole('button', { name: 'Salvar meu Caderno' }).click()
   );
-  expect(saved.nome).toBe('caderno_meu-misto.shn');
   const notebook = await readNotebook(saved);
-  expect(notebook.tipo).toBe('misto');
-  expect(notebook.versaoConteudo).toBe(1);
+  // Aberto de um arquivo, o Caderno sobe uma versão no download (o criado na visita sai na 1).
+  expect(notebook.versaoConteudo).toBe(2);
   expect(notebook.sessoes.map((s) => s.tipo ?? s.modo)).toEqual(['anotacao', 'palavras', 'letra']);
   expect(notebook.sessoes[2].campos).toEqual({ artista: 'Manu Chao' });
-  await expect(card.locator('[data-created-notice]')).toHaveCount(0);
 
-  // Reabrir o JSON baixado: o mesmo Caderno, com as três lições.
+  // Reabrir o arquivo baixado: o mesmo Caderno, com as três lições.
   await page.getByRole('button', { name: '✕ Limpar cadernos' }).click();
   await uploadFile(page, '#filesInput', saved);
   const reopened = page.locator('li.material--notebook').filter({ hasText: 'Meu misto' });
-  await expect(reopened).toContainText('3 conteúdos · Versão 1');
-  await expect(reopened.locator('[data-created-notice]')).toHaveCount(0);
+  await expect(reopened).toContainText('3 conteúdos · Versão 2');
 });
 
 test('o Caderno de Idiomas criado na tela inicial oferece só Palavras, Frases e Texto', async ({

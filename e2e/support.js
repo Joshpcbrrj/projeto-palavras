@@ -8,7 +8,8 @@ import { test as base, expect } from '@playwright/test';
 import * as fflate from 'fflate';
 
 import { decodePackage } from '../js/contracts/package.js';
-import { readShn } from '../js/files/shn.js';
+import { notebookToShn, readShn } from '../js/files/shn.js';
+import { appendWrittenLesson, createWrittenNotebook } from '../js/study/written-lesson.js';
 import { LIBRARY_FILES, readLibrary } from '../scripts/cdn-check.js';
 
 export { expect };
@@ -183,6 +184,28 @@ const FILE_TYPES = {
 export async function uploadFile(page, selector, { nome: name, bytes }) {
   const mimeType = FILE_TYPES[name.split('.').pop()];
   await page.setInputFiles(selector, { name: name, mimeType, buffer: bytes });
+}
+
+/**
+ * Um Caderno ainda na versão 1, como o criado na visita: um teste começa dele, sem repetir na
+ * tela os passos que outro teste já confere.
+ * @param {{ titulo: string, tipo: string }} notebook
+ * @param {object[]} lessons `tipo`, `idioma`, `texto`, `titulo`, `campos` e `etiquetas`
+ */
+export function buildNotebook({ titulo: title, tipo: type }, [first, ...rest]) {
+  const created = createWrittenNotebook({
+    titulo: title,
+    tipo: type,
+    idioma: first.idioma,
+    licao: first,
+  });
+  const notebook = rest.reduce((current, lesson) => appendWrittenLesson(current, lesson), created);
+  return { ...notebook, versaoConteudo: 1 };
+}
+
+/** O `.shn` de um Caderno, gerado pelo código do app, para `uploadFile`. */
+export async function notebookFile(notebook) {
+  return { nome: 'caderno.shn', bytes: Buffer.from(await notebookToShn(notebook, fflate)) };
 }
 
 /** O Caderno de um arquivo baixado: o `.shn`, lido e validado como no app, ou o JSON. */
