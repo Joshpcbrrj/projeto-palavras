@@ -10,7 +10,7 @@ A pessoa escolhe um MP3 do aparelho, marca as trocas de acorde enquanto ouve e p
 
 ## Pré-condições e dependências
 
-Depende dos Prompts 11c e 11d. As respostas da [questão 14](../decisoes/14-musica.md) sobre a posição e o reconhecimento da gravação estão registradas. Demo aprovada antes do código.
+Depende dos Prompts 11c e 11d. A posição, depois do 1.0, está confirmada; falta responder na [questão 14](../decisoes/14-musica.md) como reconhecer a mesma gravação (M7). Demo aprovada antes do código.
 
 ## Decisões
 
