@@ -14,6 +14,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Documentação
 
+- Entra na fila, antes do Prompt 5, o Prompt 4e, com os outros defeitos achados no piloto do Chrome DevTools: foco, fala, telas estreitas e tradução (Decisão 117).
 - Piloto do Chrome DevTools MCP concluído: a ferramenta não foi adotada, porque não achou mais defeitos (Decisão 116). O [relatório](prompts/planejamento/saidas/04d-piloto-chrome-devtools.md) guarda os critérios, os resultados e os defeitos reais achados no app: dois foram corrigidos nesta versão, e os outros esperam.
 - O planejamento aponta para a página atual do Notion, no lugar de uma que foi apagada.
 
