@@ -10,11 +10,11 @@ A pessoa toca num acorde e o ouve, usa um metrônomo e dá tempo à própria mú
 
 ## Pré-condições e dependências
 
-Depende dos Prompts 11, 11a e 11b. O tipo de som foi escolhido na [questão 14](../decisoes/14-musica.md). Demo da linha do tempo aprovada antes da parte 2.
+Depende dos Prompts 11, 11a, 11g e 11b. O tipo de som foi escolhido na [questão 14](../decisoes/14-musica.md). Demo da linha do tempo aprovada antes da parte 2.
 
 ## Decisões
 
-Valem 37, 54, 89 e 114. O metrônomo sai do horizonte (revê 49d, 55c e 61b).
+Valem 37, 54, 89, 114 e 115. O metrônomo sai do horizonte (revê 49d, 55c e 61b).
 
 ## Partes
 
@@ -27,6 +27,8 @@ Valem 37, 54, 89 e 114. O metrônomo sai do horizonte (revê 49d, 55c e 61b).
 
 - **Decidido:** o som sai do próprio navegador. O som musical é separado das vozes de leitura e não usa o consentimento delas, porque nada é enviado.
 - **Decidido:** o diagrama toca as notas que a pessoa desenhou, com a afinação e o capotraste.
+- **Decidido:** a nota vem do instrumento do 11g. No teclado, as teclas marcadas.
+- **Analisar:** um timbre por família (corda dedilhada, baixo e teclado), pela resposta da M5.
 - **Decidido:** o som começa só depois de um toque da pessoa, com volume e silenciar.
 
 ### Metrônomo
@@ -57,7 +59,7 @@ A pulsação visual respeita `prefers-reduced-motion` e não pisca mais de três
 
 ## Testes e aceite
 
-- As frequências de um acorde desenhado, com e sem capotraste, na lógica pura.
+- As frequências de um acorde desenhado no violão, no baixo, no ukulele e no teclado, com e sem capotraste, na lógica pura.
 - Metrônomo a 40, 120 e 240 por dez minutos: atraso acumulado medido, com o limite fixado no plano.
 - Mudança de andamento, repetição, pausa e retomada no ponto certo.
 - Conteúdo sem linha do tempo igual ao de antes; editar a cifra não troca os tempos.

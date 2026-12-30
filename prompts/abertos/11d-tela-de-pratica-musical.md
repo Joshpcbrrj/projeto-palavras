@@ -10,11 +10,11 @@ Com o instrumento nas mãos, a pessoa abre uma música e pratica, com poucos toq
 
 ## Pré-condições e dependências
 
-Depende dos Prompts 11a, 11b e 11c. Demo aprovada no celular, no tablet e no computador.
+Depende dos Prompts 11a, 11g, 11b e 11c. Demo aprovada no celular, no tablet e no computador.
 
 ## Decisões
 
-Valem 50, 53, 85(i) e 114. A prática é o modo de visualização da Música ([questão 12](../decisoes/12-modo-de-visualizacao.md)).
+Valem 50, 53, 85(i), 114 e 115. A prática é o modo de visualização da Música ([questão 12](../decisoes/12-modo-de-visualizacao.md)).
 
 ## Escopo e exclusões
 
@@ -25,7 +25,7 @@ Valem 50, 53, 85(i) e 114. A prática é o modo de visualização da Música ([q
 ## Requisitos
 
 - **Decidido:** a tela abre pronta para ler. Tocar, parar, voltar e o andamento ficam à mão; o resto, num painel.
-- **Decidido:** mostra o acorde atual, o próximo e, se a pessoa quiser, o diagrama.
+- **Decidido:** mostra o acorde atual, o próximo e, se a pessoa quiser, o diagrama do instrumento dela.
 - **Decidido:** repete um trecho escolhido (A–B) ou uma seção, com a quantidade de vezes. O aumento gradual do andamento é opcional.
 - **Decidido:** a rolagem acompanha a música e pode ser desligada. Sem linha do tempo, ela segue uma velocidade escolhida.
 - **Decidido:** tamanho da letra, tela cheia, tela sempre acesa quando o navegador permitir e atalhos de teclado. A tela acesa é escolha da pessoa e termina ao sair.
