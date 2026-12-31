@@ -68,10 +68,14 @@ export function prepareCloze(screen, sentence, answer, hiddenIndex = null) {
 
 export async function listenCloze(screen) {
   if (!screen.clozeSession) return;
-  const success = await speaker.speak(screen.clozeSession.frase, {
+  const speech = speaker.speak(screen.clozeSession.frase, {
     idioma: screen.idioma,
   });
-  if (success === false) toast.aviso('Não foi possível reproduzir a frase neste dispositivo.');
+  const turn = speaker.turn;
+  const success = await speech;
+  // Sair da aba ou da tela, ou começar outra fala, interrompe a frase: não é falha.
+  if (success === false && speaker.turn === turn)
+    toast.aviso('Não foi possível reproduzir a frase neste dispositivo.');
 }
 
 export function checkCloze(screen) {
