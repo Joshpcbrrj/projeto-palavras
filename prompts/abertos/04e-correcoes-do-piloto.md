@@ -52,7 +52,7 @@ Mostrar capturas do anel novo, no claro e no escuro, e aguardar aprovação.
 
 **Resultado:** os dois defeitos se reproduziram nos três navegadores. `changeMode` cancela toda fala, e `turn`, em `js/audio/speaker.js`, distingue interrupção de falha; por isso, ouvir a lacuna de novo ou começar outra fala também não avisa mais. Testes em `e2e/text-speech.spec.js`. Dois defeitos vizinhos foram só relatados, no relatório do piloto.
 
-### 4. Telas estreitas (feito, 3.57.6)
+### 4. Telas estreitas (feito, 3.57.7)
 
 - Até 400 px, o total do dia e os atrasados se sobrepõem na grade (`css/screens/calendar.css`).
 - Em 320 px e em francês, "Aujourd'hui" sai da tela (`.calendar__month-bar`).

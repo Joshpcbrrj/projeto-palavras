@@ -37,7 +37,7 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // (3.57.0) acrescenta o botão e o resultado de "Verificar arquivo" (components/file-check.css): 16
 // regras. A parte 1 do Prompt 4e (3.57.3) troca a sombra de foco por um anel único em `outline`, com o
 // token `--foco`, e reserva na rolagem o espaço da barra do celular e do anel nos diálogos: de 780 para 781 regras.
-// A parte 4 (3.57.6) aumenta a célula do mês e compacta a barra dele até 400 px (screens/calendar.css) e
+// A parte 4 (3.57.7) aumenta a célula do mês e compacta a barra dele até 400 px (screens/calendar.css) e
 // desenha a seta do seletor de idioma (layout/structure.css): 3 regras.
 const REFERENCE = Object.freeze({
   sha256: '4e9eb517e78ac7571b7f6a0da2faa0e09eb37bbed36265193fddf897ae605a68',

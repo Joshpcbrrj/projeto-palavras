@@ -5,13 +5,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
-## [3.57.6] - 2026-12-31
+## [3.57.7] - 2026-12-31
 
 ### Corrigido
 
 - No mês do calendário, em telas de até 400 px, o total do dia e os atrasados não se sobrepõem mais.
 - Em francês, em telas de 320 px, o botão "Aujourd'hui" do calendário não sai mais da tela.
 - O código do idioma, no alto da página, aparece inteiro em telas estreitas. No Safari, ele era cortado também em telas maiores.
+
+## [3.57.6] - 2026-12-31
+
+### Corrigido
+
+- No estudo e em Textos, o aviso de que falta uma voz não empurra mais o controle em foco para baixo da barra do celular quando chega com a tela já aberta.
 
 ### Documentação
 
