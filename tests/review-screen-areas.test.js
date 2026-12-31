@@ -4,7 +4,9 @@
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountScreen } from './helpers/screens.js';
-import { REVIEW_AREAS, routeQuery } from '../js/core/nav.js';
+import { TYPES } from '../js/config.js';
+import { REVIEW_AREAS, routeQuery, setNavigator } from '../js/core/nav.js';
+import { finishReturn } from '../js/ui/fileViewerLink.js';
 import {
   OPEN_NOTEBOOK_EPUB,
   OPEN_NOTEBOOK_PDF,
@@ -80,11 +82,11 @@ describe('áreas da tela Revisar', () => {
 });
 
 describe('arquivos escolhidos na tela inicial (E13)', () => {
-  function showWith(area, groups) {
+  function showWith(area, groups, extra) {
     location.hash = `#/revisar?area=${area}`;
     document.body.innerHTML = '<main id="app"></main>';
     root = document.getElementById('app');
-    const screen = new ReviewScreen({ groups });
+    const screen = new ReviewScreen({ groups, ...extra });
     mountScreen(screen, root);
     return screen;
   }
@@ -111,6 +113,40 @@ describe('arquivos escolhidos na tela inicial (E13)', () => {
     expect(root.querySelector('#materialsArea').textContent).toContain('nota');
     expect(root.querySelector('#openNotebooksCard')).toBeNull();
     expect(document.activeElement).toBe(root.querySelector('#fileArea'));
+  });
+
+  test('um arquivo de fora escolhido sozinho vai para o visualizador; dois, para a lista', async () => {
+    const navigations = [];
+    setNavigator((route, params) => navigations.push({ route, params }));
+    const screen = new ReviewScreen();
+    mountScreen(screen, root);
+    const open = vi.spyOn(screen, 'open').mockResolvedValue();
+    const input = root.querySelector('#filesInput');
+    const pick = (files) => {
+      Object.defineProperty(input, 'files', { configurable: true, value: files });
+      input.dispatchEvent(new Event('change'));
+    };
+    const [a, b] = ['a.txt', 'b.txt'].map((name) => new File(['Oi.'], name));
+    pick([a]);
+    expect(navigations).toEqual([{ route: 'arquivo', params: { file: a, from: 'revisar' } }]);
+    expect(open).not.toHaveBeenCalled();
+    pick([a, b]);
+    pick([new File(['x'], 'c.pdf')]);
+    expect(open).toHaveBeenCalledTimes(2);
+    finishReturn('', root);
+  });
+
+  test('um Caderno que veio do visualizador leva o foco aos Cadernos abertos', async () => {
+    const notebook = createNotebookFromMaterial(
+      { tipo: TYPES.WORDS, titulo: 'A', idioma: 'en-US', itens: ['sun'] },
+      { titulo: 'Veio do Ler', hoje: new Date(2026, 11, 1) }
+    );
+    const file = new File([JSON.stringify(notebook)], 'c.json');
+    const screen = showWith(REVIEW_AREAS.PDF, [{ format: 'PDF', files: [file] }], {
+      ownFile: true,
+    });
+    await screen.opening;
+    expect(document.activeElement).toBe(root.querySelector('#openNotebooksCard'));
   });
 
   test('cada grupo vai para o leitor do seu formato, na ordem', async () => {

@@ -58,18 +58,29 @@ describe('ações da tela inicial (E13)', () => {
 });
 
 describe('destino dos arquivos abertos na tela inicial', () => {
-  test('o EPUB vai para o leitor de EPUB da tela Revisar; os outros, para a área PDF', () => {
+  test('o EPUB vai para o leitor de EPUB da tela Revisar; o PDF, para a área PDF', () => {
     const files = [file('livro.epub')];
     expect(openFileTarget('epub', files)).toEqual({
       route: 'revisar?area=epub',
       groups: [{ format: 'EPUB', files }],
     });
-    for (const kind of ['pdf', 'srt', 'txt']) {
-      const chosen = [file(`a.${kind}`)];
-      expect(openFileTarget(kind, chosen)).toEqual({
-        route: 'revisar?area=pdf',
-        groups: [{ format: 'PDF', files: chosen }],
-      });
+    const chosen = [file('a.pdf')];
+    expect(openFileTarget('pdf', chosen)).toEqual({
+      route: 'revisar?area=pdf',
+      groups: [{ format: 'PDF', files: chosen }],
+    });
+  });
+
+  test('TXT, MD, legenda e o `.shn` escolhido no Ler vão para o visualizador (Prompt 5)', () => {
+    for (const [kind, name] of [
+      ['srt', 'a.srt'],
+      ['srt', 'a.vtt'],
+      ['txt', 'a.txt'],
+      ['txt', 'a.md'],
+      ['txt', 'caderno.shn'],
+    ]) {
+      const chosen = file(name);
+      expect(openFileTarget(kind, [chosen])).toEqual({ route: 'arquivo', file: chosen });
     }
   });
 

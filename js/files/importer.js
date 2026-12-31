@@ -130,6 +130,13 @@ export function createMaterial(data, { fileName, origin }) {
   return { ...pkg, fileName, origin };
 }
 
+/** Material de uma legenda SRT ou VTT, com o texto das falas já extraído. */
+export const subtitleMaterial = (text, fileName) =>
+  createMaterial(
+    { tipo: TYPES.TEXT, titulo: fileTitle(fileName), texto: text },
+    { fileName, origin: ORIGINS.FREE_TEXT }
+  );
+
 /** Interpreta texto (de .txt ou extraído de PDF). */
 export function parseText(text, fileName) {
   const pkg = decodePackage(text);

@@ -8,6 +8,7 @@
 import { TYPES } from '../config.js';
 import { unique } from '../core/utils.js';
 import { ITEM_FIELDS, reviewStatus } from '../contracts/package.js';
+import { extractSentences, extractWords } from '../text/extract.js';
 
 /** Situações de revisão que pedem estudo agora. */
 const DUE = ['hoje', 'atrasada'];
@@ -112,6 +113,19 @@ export function combinedMetadata(materials, type, language, items) {
   return Object.fromEntries(
     fields.map((field) => [field, items.map((item) => maps[field].get(item) || empty[field])])
   );
+}
+
+/**
+ * Palavras ou frases de um material de texto, para estudar.
+ * @param {{texto: string, idioma?: string}} material
+ * @param {string} type um de `TYPES` (Palavras ou Frases)
+ * @param {{skipCommonWords?: boolean}} [options] só nas palavras
+ */
+export function textStudyItems(material, type, { skipCommonWords = false } = {}) {
+  const options = { idioma: material.idioma };
+  return type === TYPES.SENTENCES
+    ? extractSentences(material.texto, options)
+    : extractWords(material.texto, { ...options, ignorarComuns: skipCommonWords });
 }
 
 /**

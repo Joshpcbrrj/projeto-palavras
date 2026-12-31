@@ -37,6 +37,18 @@ Valem 6, 14, 22, 41, 71, 73, 74(f), 80(c, d), 81(a, b, l), 90, 97 e 102. Este pr
 1. **Abrir e navegar.** A subtela, as partes de cada formato e a seleção, nos seis formatos. Ao fim desta parte, "Estudar como idioma" com o arquivo inteiro continua funcionando como hoje: nenhum caminho se perde.
 2. **Usar o trecho.** Estudar, criar um conteúdo e copiar, com a sugestão do destino.
 
+**Andamento.** A parte 1 saiu em dois PRs, por decisão do dono (31/12/2026): 1a, a subtela, as entradas e TXT, MD, SRT e VTT (3.58.0); 1b, PDF e EPUB. Até a 1b, os dois abrem pela tela Revisar.
+
+Decisões da parte 1 (31/12/2026), com a demo refeita e aprovada:
+
+- O visualizador aparece sempre; um arquivo de até 300 palavras abre com tudo selecionado.
+- O `.shn` escolhido pelo Ler é reconhecido pelo conteúdo e abre no lugar dele, com aviso. O cartão continua sem oferecê-lo.
+- Um arquivo externo vai para o visualizador; vários, para a lista da tela Revisar.
+- 1b, PDF: ler o arquivo inteiro uma vez, com progresso e "Cancelar". Um PDF antigo do app não cai no texto livre (Decisão 6).
+- 1b, EPUB de fora: a mesma lista de elementos permitidos do Gerenciar, imagens só de dentro do arquivo e nenhum CSS do livro.
+- 1b, limites: PDF de 300 páginas abre em até 3 s no computador e 8 s no perfil de celular; EPUB, 2 s e 6 s; troca de página, 0,5 s e 1,5 s. Se não couber, parar e mostrar os números.
+- 1b: a ajuda do cartão Ler passa a citar o visualizador.
+
 ## Requisitos
 
 ### Entrada

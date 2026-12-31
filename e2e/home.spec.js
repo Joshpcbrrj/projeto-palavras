@@ -146,8 +146,9 @@ test('"Abrir Caderno" e o Ler: o Caderno vai ao card; o SRT, para estudar', asyn
     content:
       '1\n00:00:01,000 --> 00:00:02,000\nHello there.\n\n2\n00:00:03,000 --> 00:00:04,000\nGood morning.\n',
   });
-  await expect(page.locator('#materialsArea')).toContainText('filme');
-  await checkAccessibility(page, 'SRT aberto pela tela inicial');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('filme.srt');
+  await page.locator('[data-study="frases"]').click();
+  await expect(page.getByRole('heading', { name: 'Estudar frases' })).toBeVisible();
 });
 
 test('Idiomas: os três modos, ir a Palavras e voltar', async ({ page }) => {

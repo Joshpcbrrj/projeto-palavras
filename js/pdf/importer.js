@@ -18,7 +18,7 @@ import {
   openNotebookEntry,
   notebookEntryWithoutMarker,
   parseText,
-  fileTitle,
+  subtitleMaterial,
 } from '../files/importer.js';
 import { TYPES } from '../config.js';
 import { decodePackage, defaultTitle, validatePackage } from '../contracts/package.js';
@@ -246,19 +246,15 @@ export async function readFile(file, { loadZip } = {}) {
   if (ext === 'json') {
     return parseJson(await readFileText(file), name);
   }
+  // Antes dos formatos de texto: um `.shn` pode chegar com outra extensão.
+  if (await isShnFile(file)) return readShnFile(file, { loadZip });
   if (['srt', 'vtt'].includes(ext)) {
     const text = extractSubtitleText(await readFileText(file));
-    return [
-      createMaterial(
-        { tipo: TYPES.TEXT, titulo: fileTitle(name), texto: text },
-        { fileName: name, origin: ORIGINS.FREE_TEXT }
-      ),
-    ];
+    return [subtitleMaterial(text, name)];
   }
   if (['txt', 'md', 'text', 'markdown'].includes(ext) || file.type.startsWith('text/')) {
     return [parseText(await readFileText(file), name)];
   }
-  if (await isShnFile(file)) return readShnFile(file, { loadZip });
   throw new ImportError(
     `Formato não suportado: "${name}". Use PDF, TXT, MD, SRT, VTT, SHN ou JSON.`
   );

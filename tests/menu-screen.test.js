@@ -159,10 +159,21 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     expect(menu.hidden).toBe(true);
   });
   test.each([
+    ['srt', 'filme.srt', '.vtt'],
+    ['txt', 'nota.txt', '.md'],
+  ])('Ler %s: escolhe no formato e abre no visualizador', (kind, name, ext) => {
+    mount();
+    const input = root.querySelector('#homeFile');
+    root.querySelector(`[data-open-file="${kind}"]`).click();
+    expect(input.accept).toContain(ext);
+    const file = new File(['x'], name);
+    choose(input, [file]);
+    expect(navigations).toEqual([{ rota: 'arquivo', params: { file, from: '' } }]);
+  });
+
+  test.each([
     ['pdf', 'texto.pdf', '.pdf', 'revisar?area=pdf', 'PDF'],
     ['epub', 'livro.epub', '.epub', 'revisar?area=epub', 'EPUB'],
-    ['srt', 'filme.srt', '.vtt', 'revisar?area=pdf', 'PDF'],
-    ['txt', 'nota.txt', '.md', 'revisar?area=pdf', 'PDF'],
   ])('Ler %s: escolhe no formato e abre na tela Revisar', (kind, name, ext, rota, format) => {
     mount();
     const input = root.querySelector('#homeFile');

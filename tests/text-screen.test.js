@@ -12,6 +12,7 @@ import { createPackage } from '../js/contracts/package.js';
 import { speaker, voices } from '../js/audio/index.js';
 import { setNavigator } from '../js/core/nav.js';
 import { openDialog } from '../js/ui/dialog.js';
+import { finishReturn, withDraft } from '../js/ui/fileViewerLink.js';
 import { toast } from '../js/ui/toast.js';
 
 let root;
@@ -93,19 +94,73 @@ describe('Texto: editor', () => {
     expect($('#textChangesNotice').hidden).toBe(false);
   });
 
-  test('abre um texto usando o nome do arquivo como título e recusa legendas sem tempo', async () => {
-    const error = vi.spyOn(toast, 'erro').mockImplementation(() => {});
+  test('o arquivo abre no visualizador, e a volta traz o editor como estava', () => {
+    const navigations = [];
+    setNavigator((route, params) => navigations.push({ route, params }));
     screen = new TextScreen();
     mountScreen(screen, root);
+    $('#textFileName').dispatchEvent(new Event('change'));
+    expect(navigations).toEqual([]);
+    type('#textTitle', 'Meu título');
+    type('#textContent', 'Good morning.');
+    type('#alignedTranslationText', 'Bom dia.');
+    type('#textTargetLanguage', 'es-ES', 'change');
+    screen.marcacoesTexto.add(0);
+    chooseFile('Viagem.txt', 'We took the tram.');
+    expect(navigations).toEqual([
+      { route: 'arquivo', params: { file: expect.any(File), from: 'texto' } },
+    ]);
+    const { draft } = withDraft('texto', {});
+    expect(draft.pending).toBe(true);
+    screen.unmount();
 
-    chooseFile('Viagem a Lisboa.txt', 'We took the tram.');
-    await vi.waitFor(() => expect($('#textContent').value).toBe('We took the tram.'));
-    expect($('#textTitle').value).toBe('Viagem a Lisboa');
-
-    chooseFile('quebrada.srt', 'sem tempo nenhum');
-    await vi.waitFor(() => expect(error).toHaveBeenCalledOnce());
-    expect($('#textContent').value).toBe('We took the tram.');
+    screen = new TextScreen({ draft });
+    mountScreen(screen, root);
+    expect($('#textTitle').value).toBe('Meu título');
+    expect($('#textContent').value).toBe('Good morning.');
+    expect($('#alignedTranslationText').value).toBe('Bom dia.');
+    expect(screen.alignedTranslations).toEqual(['Bom dia.']);
+    expect(screen.idiomaDestino).toBe('es-ES');
+    expect([...screen.marcacoesTexto]).toEqual([0]);
+    expect(screen.pendingChanges).toBe(true);
+    finishReturn('', root);
   });
+});
+
+test('a ida e a volta do visualizador mantêm o material, a fonte, o nível e as palavras', () => {
+  setNavigator(() => {});
+  const material = {
+    id: 'm1',
+    tipo: 'texto',
+    titulo: 'Aula',
+    texto: 'Good morning.',
+    idioma: 'en-US',
+    fonte: { nome: 'Site' },
+    nivel: 'A2',
+    traducao: ['Bom dia.'],
+  };
+  screen = new TextScreen({ material });
+  screen.palavrasCapturadas = ['morning'];
+  screen.capturedContexts = ['Good morning.'];
+  screen.modo = 'editar';
+  mountScreen(screen, root);
+  const { savedTranslation } = screen;
+  chooseFile('Viagem.txt', 'We took the tram.');
+  const { draft } = withDraft('texto', {});
+  screen.unmount();
+
+  screen = new TextScreen({ draft });
+  mountScreen(screen, root);
+  expect($('#textContent').value).toBe('Good morning.');
+  expect(screen).toMatchObject({
+    material,
+    fonte: material.fonte,
+    nivel: 'A2',
+    savedTranslation,
+    palavrasCapturadas: ['morning'],
+    capturedContexts: ['Good morning.'],
+  });
+  finishReturn('', root);
 });
 
 describe('Texto: controles do leitor', () => {
@@ -521,15 +576,6 @@ describe('Texto: entradas fora do esperado', () => {
 });
 
 describe('Texto: casos-limite', () => {
-  test('o título digitado não muda ao abrir um arquivo', async () => {
-    screen = new TextScreen();
-    mountScreen(screen, root);
-    type('#textTitle', 'Meu título');
-    chooseFile('outro.txt', 'Hello there.');
-    await vi.waitFor(() => expect($('#textContent').value).toBe('Hello there.'));
-    expect($('#textTitle').value).toBe('Meu título');
-  });
-
   test('texto só de pontuação, sem frases: o botão de marcar fica desligado', () => {
     openReader('...');
     expect(screen.reader.total).toBe(0);

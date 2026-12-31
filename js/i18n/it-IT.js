@@ -1866,4 +1866,51 @@ export default {
   Itens: 'Elementi',
   'Dias de estudo': 'Giorni di studio',
   'Verificar outro': 'Verifica un altro',
+
+  // Visualizador de arquivos (Prompt 5).
+  'Ver arquivo': 'Visualizza file',
+  'Lendo o arquivo…': 'Lettura del file…',
+  'Nenhum arquivo aberto. O arquivo fica só na memória desta visita.':
+    'Nessun file aperto. Il file resta solo nella memoria di questa visita.',
+  'Escolher arquivo': 'Scegli file',
+  'Arquivo para ver': 'File da visualizzare',
+  'Este arquivo é do app e abriu no lugar próprio dele.':
+    'Questo file è dell’app e si è aperto nella sua sezione.',
+  Partes: 'Parti',
+  'Seções: {n}': 'Sezioni: {n}',
+  'Parágrafos: {n}': 'Paragrafi: {n}',
+  'Falas: {n}': 'Battute: {n}',
+  'Palavras: {n}': 'Parole: {n}',
+  'Fala {n}': 'Battuta {n}',
+  'Selecionar tudo': 'Seleziona tutto',
+  'Limpar seleção': 'Cancella selezione',
+  'Intervalo…': 'Intervallo…',
+  'Selecionar: {titulo}': 'Seleziona: {titulo}',
+  Selecionada: 'Selezionata',
+  'Partes anteriores': 'Parti precedenti',
+  'Próximas partes': 'Parti successive',
+  'Página {n} de {total}': 'Pagina {n} di {total}',
+  'Parte anterior': 'Parte precedente',
+  'Próxima parte': 'Parte successiva',
+  'Parte {n}': 'Parte {n}',
+  'Parte {n} de {total}': 'Parte {n} di {total}',
+  'Conteúdo do arquivo': 'Contenuto del file',
+  'Usar o trecho': 'Usa il brano',
+  'Nenhuma parte selecionada': 'Nessuna parte selezionata',
+  'Partes selecionadas: {n}': 'Parti selezionate: {n}',
+  'Seleção livre': 'Selezione libera',
+  'Marque as partes ou selecione direto no texto.':
+    'Spunta le parti o seleziona direttamente nel testo.',
+  'Estudar o arquivo inteiro': 'Studia l’intero file',
+  'O estudo usa o texto todo, e não só a seleção.':
+    'Lo studio usa tutto il testo, non solo la selezione.',
+  'Selecionar um intervalo': 'Seleziona un intervallo',
+  'Use o número da parte.': 'Usa il numero della parte.',
+  'Use o número da fala ou o tempo, como 1:03.':
+    'Usa il numero della battuta o il tempo, come 1:03.',
+  De: 'Da',
+  Até: 'A',
+  Selecionar: 'Seleziona',
+  'Não há partes nesse intervalo. Use números de 1 a {total}.':
+    'Non ci sono parti in questo intervallo. Usa numeri da 1 a {total}.',
 };

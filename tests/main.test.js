@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => {
     ManageEpubScreen: vi.fn(function () {}),
     LanguagesScreen: vi.fn(function () {}),
     CalendarScreen: vi.fn(function () {}),
+    FileViewerScreen: vi.fn(function () {}),
     DailyQueueScreen: vi.fn(function () {}),
     ErrorSessionScreen: vi.fn(function () {}),
     SupportScreen: vi.fn(function () {}),
@@ -49,6 +50,7 @@ vi.mock('../js/core/nav.js', () => ({
     LANGUAGES: 'idiomas',
     SUPPORT: 'apoie',
     CALENDAR: 'calendario',
+    FILE: 'arquivo',
     QUEUE: 'fila',
     ERRORS: 'erros',
     CONTENT: 'conteudo',
@@ -68,6 +70,7 @@ vi.mock('../js/screens/ManagePdfScreen.js', () => ({ ManagePdfScreen: mocks.Mana
 vi.mock('../js/screens/ManageEpubScreen.js', () => ({ ManageEpubScreen: mocks.ManageEpubScreen }));
 vi.mock('../js/screens/LanguagesScreen.js', () => ({ LanguagesScreen: mocks.LanguagesScreen }));
 vi.mock('../js/screens/CalendarScreen.js', () => ({ CalendarScreen: mocks.CalendarScreen }));
+vi.mock('../js/screens/FileViewerScreen.js', () => ({ FileViewerScreen: mocks.FileViewerScreen }));
 vi.mock('../js/screens/DailyQueueScreen.js', () => ({ DailyQueueScreen: mocks.DailyQueueScreen }));
 vi.mock('../js/screens/ErrorSessionScreen.js', () => ({
   ErrorSessionScreen: mocks.ErrorSessionScreen,
@@ -184,6 +187,8 @@ describe('inicialização do aplicativo', () => {
     expect(mocks.CalendarScreen).toHaveBeenCalledWith(params);
     routes.fila(params);
     expect(mocks.DailyQueueScreen).toHaveBeenCalledWith(params);
+    routes.arquivo(params);
+    expect(mocks.FileViewerScreen).toHaveBeenCalledWith(params);
     routes.erros(params);
     expect(mocks.ErrorSessionScreen).toHaveBeenCalledWith(params);
     routes['gerenciar-pdf'](params);

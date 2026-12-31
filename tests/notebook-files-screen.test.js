@@ -135,10 +135,9 @@ describe('aviso dos arquivos avulsos da versão 3 (Decisões 24 e 97)', () => {
   });
 
   test('não aparece com texto livre nem só com um Caderno', async () => {
-    choose('#filesInput', [new File(['Hello there.'], 'notas.txt', { type: 'text/plain' })]);
+    const text = (name) => new File(['Hello there.'], name, { type: 'text/plain' });
+    choose('#filesInput', [text('a.txt'), text('b.txt'), jsonFile(v2)]);
     await openedCount();
-    choose('#filesInput', [jsonFile(v2)]);
-    await openedCount(2);
     expect(root.querySelector('.notebook-reminder')).not.toBeNull();
     expect(notice()).toBeNull();
   });

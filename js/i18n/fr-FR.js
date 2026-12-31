@@ -1878,4 +1878,51 @@ export default {
   Itens: 'Éléments',
   'Dias de estudo': 'Jours d’étude',
   'Verificar outro': 'Vérifier un autre',
+
+  // Visualizador de arquivos (Prompt 5).
+  'Ver arquivo': 'Voir le fichier',
+  'Lendo o arquivo…': 'Lecture du fichier…',
+  'Nenhum arquivo aberto. O arquivo fica só na memória desta visita.':
+    'Aucun fichier ouvert. Le fichier reste uniquement en mémoire pendant cette visite.',
+  'Escolher arquivo': 'Choisir un fichier',
+  'Arquivo para ver': 'Fichier à voir',
+  'Este arquivo é do app e abriu no lugar próprio dele.':
+    'Ce fichier vient de l’app et s’est ouvert à sa propre place.',
+  Partes: 'Parties',
+  'Seções: {n}': 'Sections : {n}',
+  'Parágrafos: {n}': 'Paragraphes : {n}',
+  'Falas: {n}': 'Répliques : {n}',
+  'Palavras: {n}': 'Mots : {n}',
+  'Fala {n}': 'Réplique {n}',
+  'Selecionar tudo': 'Tout sélectionner',
+  'Limpar seleção': 'Effacer la sélection',
+  'Intervalo…': 'Intervalle…',
+  'Selecionar: {titulo}': 'Sélectionner : {titulo}',
+  Selecionada: 'Sélectionnée',
+  'Partes anteriores': 'Parties précédentes',
+  'Próximas partes': 'Parties suivantes',
+  'Página {n} de {total}': 'Page {n} sur {total}',
+  'Parte anterior': 'Partie précédente',
+  'Próxima parte': 'Partie suivante',
+  'Parte {n}': 'Partie {n}',
+  'Parte {n} de {total}': 'Partie {n} sur {total}',
+  'Conteúdo do arquivo': 'Contenu du fichier',
+  'Usar o trecho': 'Utiliser l’extrait',
+  'Nenhuma parte selecionada': 'Aucune partie sélectionnée',
+  'Partes selecionadas: {n}': 'Parties sélectionnées : {n}',
+  'Seleção livre': 'Sélection libre',
+  'Marque as partes ou selecione direto no texto.':
+    'Cochez les parties ou sélectionnez directement dans le texte.',
+  'Estudar o arquivo inteiro': 'Étudier le fichier entier',
+  'O estudo usa o texto todo, e não só a seleção.':
+    'L’étude utilise tout le texte, pas seulement la sélection.',
+  'Selecionar um intervalo': 'Sélectionner un intervalle',
+  'Use o número da parte.': 'Utilisez le numéro de la partie.',
+  'Use o número da fala ou o tempo, como 1:03.':
+    'Utilisez le numéro de la réplique ou le temps, comme 1:03.',
+  De: 'De',
+  Até: 'À',
+  Selecionar: 'Sélectionner',
+  'Não há partes nesse intervalo. Use números de 1 a {total}.':
+    'Aucune partie dans cet intervalle. Utilisez des numéros de 1 à {total}.',
 };

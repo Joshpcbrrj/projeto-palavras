@@ -17,8 +17,10 @@ import { SupportScreen } from './screens/SupportScreen.js';
 import { CalendarScreen } from './screens/CalendarScreen.js';
 import { DailyQueueScreen } from './screens/DailyQueueScreen.js';
 import { ErrorSessionScreen } from './screens/ErrorSessionScreen.js';
+import { FileViewerScreen } from './screens/FileViewerScreen.js';
 import { ContentEditorScreen } from './screens/ContentEditorScreen.js';
 import { contentRoutes } from './study/content-editor.js';
+import { finishReturn, withDraft } from './ui/fileViewerLink.js';
 import { initFocusScroll } from './ui/focusScroll.js';
 import { initTheme } from './ui/theme.js';
 import { toast } from './ui/toast.js';
@@ -43,10 +45,11 @@ function start() {
     root,
     routes: {
       [ROUTES.MENU]: () => new MenuScreen(),
-      [ROUTES.WORDS]: (p) => new StudyScreen(TYPES.WORDS, p),
-      [ROUTES.SENTENCES]: (p) => new StudyScreen(TYPES.SENTENCES, p),
-      [ROUTES.TEXT]: (p) => new TextScreen(p),
+      [ROUTES.WORDS]: (p) => new StudyScreen(TYPES.WORDS, withDraft(ROUTES.WORDS, p)),
+      [ROUTES.SENTENCES]: (p) => new StudyScreen(TYPES.SENTENCES, withDraft(ROUTES.SENTENCES, p)),
+      [ROUTES.TEXT]: (p) => new TextScreen(withDraft(ROUTES.TEXT, p)),
       [ROUTES.REVISAR]: (p) => new ReviewScreen(p),
+      [ROUTES.FILE]: (p) => new FileViewerScreen(p),
       [ROUTES.MANAGE_PDF]: (p) => new ManagePdfScreen(p),
       [ROUTES.MANAGE_EPUB]: (p) => new ManageEpubScreen(p),
       [ROUTES.LANGUAGES]: () => new LanguagesScreen(),
@@ -63,6 +66,7 @@ function start() {
       ),
     },
     onNavigate: (route, params) => {
+      finishReturn(route, root);
       titleKey = route && routeTitle(route, params);
       updateTitle();
       document.querySelectorAll('.nav-mobile [data-route]').forEach((link) => {
@@ -96,6 +100,7 @@ function routeTitle(route, params = {}) {
     [ROUTES.SENTENCES]: 'Estudar frases',
     [ROUTES.TEXT]: 'Ler e ouvir',
     [ROUTES.REVISAR]: 'Abrir arquivos',
+    [ROUTES.FILE]: 'Ver arquivo',
     [ROUTES.MANAGE_PDF]: 'Gerenciar Caderno (PDF)',
     [ROUTES.MANAGE_EPUB]: 'Gerenciar Caderno (EPUB)',
     [ROUTES.LANGUAGES]: 'Idiomas',

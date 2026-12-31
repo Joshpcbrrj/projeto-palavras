@@ -53,10 +53,11 @@ export class TextScreen {
    * @param {{material?: object, retomada?: object}} [params] material do tipo texto vindo
    *   da revisão e, opcionalmente, o estado de um progresso salvo (`js/study/progress.js`).
    *   Com `lessonReview` (Prompt 22), a tela revisa uma lição do Caderno: só a leitura, com as
-   *   marcações "Revisar" dos trechos, sem editar o texto nem exportar.
+   *   marcações "Revisar" dos trechos, sem editar o texto nem exportar. Com `draft`, a tela volta
+   *   do visualizador de arquivos com o editor preenchido.
    */
   constructor(params = {}) {
-    const material = params.material || null;
+    const material = params.material || params.draft?.material || null;
     this.lessonReview = (material && params.lessonReview) || null;
     const studyPreferences = material?.preferenciasEstudo || {};
     this.material = material;
@@ -89,6 +90,7 @@ export class TextScreen {
     this.initialPassage = params.resumeState?.trechoAtual ?? null;
     this.vocabularySelection = null;
     this.captureStatus = 'Selecione uma palavra ou expressão para guardar seu contexto.';
+    if (params.draft) this.restoreDraft(params.draft);
     this.velocidade = studyPreferences.velocidade ?? settings.get('velocidadeFala');
     this.ladderSpeeds = studyPreferences.ladderSpeeds || [0.7, 1, 1.3];
     this.events = createEventScope();
@@ -106,6 +108,24 @@ export class TextScreen {
     this.loopSelection = null;
     this.clozeSession = null;
     this.hiddenClozeIndex = null;
+  }
+
+  /** A volta do visualizador de arquivos: o editor como estava, ou com o texto do arquivo. */
+  restoreDraft(draft) {
+    this.titulo = draft.titulo;
+    this.texto = draft.texto;
+    this.idioma = draft.idioma;
+    this.idiomaDestino = draft.idiomaDestino ?? this.idiomaDestino;
+    this.alignedTranslationText = draft.alignedTranslationText ?? '';
+    this.alignedTranslations = this.getAlignedTranslation() || [];
+    this.marcacoesTexto = new Set(draft.marcacoesTexto);
+    this.pendingChanges = draft.pending;
+    this.modo = 'editar';
+    this.fonte = draft.fonte ?? null;
+    this.nivel = draft.nivel;
+    this.savedTranslation = draft.savedTranslation ?? null;
+    this.palavrasCapturadas = draft.palavrasCapturadas ?? [];
+    this.capturedContexts = draft.capturedContexts ?? [];
   }
 
   /** Em diálogos ("Anna: ..."), não lê o nome e usa uma voz diferente para cada pessoa. */

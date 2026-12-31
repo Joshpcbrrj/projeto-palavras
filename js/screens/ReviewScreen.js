@@ -57,9 +57,12 @@ export class ReviewScreen {
    *   2/2: "Editar Caderno" sem Caderno aberto), a ação
    *   acontece no Caderno aberto agora. Com `licao` (a volta do editor geral depois de "Salvar
    *   no Caderno", parte 1c do Prompt 3), a lista do Caderno abre com o foco no conteúdo.
+   *   Com `ownFile`, o visualizador reconheceu um arquivo do app: se for um Caderno, o foco vai
+   *   para os Cadernos abertos.
    */
-  constructor({ groups, then, licao } = {}) {
+  constructor({ groups, then, licao, ownFile } = {}) {
     this.groups = groups;
+    this.ownFile = ownFile;
     this.then = then;
     this.lesson = licao;
     // Cadernos abertos pelos arquivos escolhidos (pelo `id`), para a ação do `then`.
@@ -79,7 +82,8 @@ export class ReviewScreen {
     }
     this.opening = (async () => {
       for (const { files, format } of this.groups) await this.open(files, format);
-      this.showArea(area);
+      const opened = this.ownFile && this.openedIds.length > 0;
+      this.showArea(opened ? REVIEW_AREAS.NOTEBOOKS : area);
       if (this.then) {
         await runAfterOpen(this.then, this.openedIds, CHOICE_DEPS, () => this.updateList());
       }
