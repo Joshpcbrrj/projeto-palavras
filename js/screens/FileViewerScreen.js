@@ -1,25 +1,37 @@
 /**
  * Visualizador de arquivos (Prompt 5, Decisões 14 e 74f): abre um arquivo de fora do app, mostra
- * as partes e o conteúdo e deixa escolher um trecho. Abre PDF, EPUB, TXT, MD, SRT e VTT. Nesta
- * etapa, o estudo usa o arquivo inteiro.
+ * as partes e o conteúdo e deixa escolher um trecho, que vai para o estudo, para um conteúdo novo ou
+ * para a área de transferência. Sem nada escolhido, vale o arquivo inteiro. Abre PDF, EPUB, TXT, MD,
+ * SRT e VTT.
  *
  * O arquivo fica só na memória da tela. Cada leitura tem a sua vez (`turn`): trocar de arquivo,
  * cancelar ou sair descarta a anterior, mesmo que ela termine depois, e fecha o documento aberto. A
- * lógica das partes fica em `study/file-parts.js` e `study/page-parts.js`; o desenho, em
- * `screens/file-viewer/views.js`.
+ * lógica das partes fica em `study/file-parts.js` e `study/page-parts.js`; a do trecho, em
+ * `study/file-excerpt.js`; o desenho, em `screens/file-viewer/`.
  */
 
 import { TYPES } from '../config.js';
 import { html, render } from '../core/dom.js';
 import { REVIEW_AREAS, ROUTES, navigate } from '../core/nav.js';
+import { contentBodyText } from '../contracts/fields.js';
+import { ORIGINS, createMaterial } from '../files/importer.js';
 import { readExternalFile } from '../services/external-file.js';
 import { currentUiLanguage } from '../services/i18n.js';
 import { settings } from '../services/settings.js';
+import { contentRoute } from '../study/content-editor.js';
+import {
+  excerptFields,
+  excerptPlace,
+  excerptTitle,
+  isWholeFile,
+  suggestDestination,
+} from '../study/file-excerpt.js';
 import {
   PARTS_PER_PAGE,
   PART_KINDS,
   documentText,
   excerptText,
+  firstLine,
   initialSelection,
   pageOf,
   rangeSelection,
@@ -28,13 +40,16 @@ import {
   viewerFormat,
 } from '../study/file-parts.js';
 import { FILE_VIEWER_TEXTS, viewerText } from '../study/file-viewer-texts.js';
+import { notebookType } from '../study/notebook-types.js';
 import { textStudyItems } from '../study/open-materials.js';
-import { countWords } from '../text/extract.js';
+import { countWords, normalizeText } from '../text/extract.js';
 import { confirmLeaveUnsaved } from '../ui/dialog.js';
 import { createFilePages } from '../ui/filePages.js';
 import { pendingDraft, viewerDraft } from '../ui/fileViewerLink.js';
+import { openNotebookEntries } from '../ui/openNotebooks.js';
 import { toast } from '../ui/toast.js';
 import { chooseRange } from './file-viewer/range.js';
+import { chooseContentType, copyExcerpt, destinationsHtml } from './file-viewer/use.js';
 import {
   emptyHtml,
   frameHtml,
@@ -230,6 +245,7 @@ export class FileViewerScreen {
     if (this.reading) render(area, readingHtml(this));
     else if (!this.opened) render(area, emptyHtml(this));
     else {
+      this.suggestion = null;
       render(area, frameHtml(this));
       this.drawParts();
       this.updateSelection();
@@ -243,7 +259,6 @@ export class FileViewerScreen {
   }
 
   drawView() {
-    this.free = '';
     render(this.$('[data-view-area]'), viewHtml(this));
     this.showPage();
   }
@@ -293,8 +308,31 @@ export class FileViewerScreen {
       every ? t.clear : t.selectAll,
       this.language
     );
-    this.selectedWords = countWords(excerptText(doc, this.selected));
+    this.selectedText = excerptText(doc, this.selected);
+    this.selectedWords = countWords(this.selectedText);
+    this.updateUse();
+  }
+
+  /** O texto que os destinos recebem: a seleção livre, as partes marcadas ou o arquivo inteiro. */
+  get text() {
+    if (this.free) return this.free;
+    return isWholeFile(this.opened.doc, this) ? documentText(this.opened.doc) : this.selectedText;
+  }
+
+  /** O painel "Usar o trecho". Os botões só são redesenhados quando a sugestão muda. */
+  updateUse() {
     this.updateCount();
+    this.$('[data-free]').hidden = !this.free;
+    this.$('[data-free-text]').textContent = firstLine(this.free);
+    const suggestion = suggestDestination({
+      format: this.opened.format,
+      text: this.text,
+      notebookTypes: openNotebookEntries().map(({ caderno }) => notebookType(caderno)),
+    });
+    const { type, reason } = this.suggestion ?? {};
+    if (this.suggestion && type === suggestion.type && reason === suggestion.reason) return;
+    this.suggestion = suggestion;
+    render(this.$('[data-destinations]'), destinationsHtml(suggestion, this.language));
   }
 
   updateCount() {
@@ -320,28 +358,73 @@ export class FileViewerScreen {
     this.$(`[data-view-part="${index}"]`)?.scrollIntoView?.({ block: 'nearest' });
   }
 
+  /**
+   * A seleção livre continua valendo quando o navegador a desfaz: no celular, tocar num botão já
+   * basta. Sai com "Limpar seleção", com um toque no texto ou ao marcar partes.
+   */
   readFreeSelection() {
     const view = this.$('[data-view]');
     if (!view) return;
     const selection = document.getSelection();
-    const inside =
-      selection.rangeCount > 0 &&
-      !selection.isCollapsed &&
-      view.contains(selection.getRangeAt(0).commonAncestorContainer);
-    const free = inside ? selection.toString() : '';
-    if (free === this.free) return;
+    if (!selection.rangeCount || selection.isCollapsed) return;
+    const range = selection.getRangeAt(0);
+    if (!view.contains(range.commonAncestorContainer)) return;
+    const free = contentBodyText(this.originalText(range) ?? selection.toString());
+    if (!free || free === this.free) return;
     this.free = free;
-    this.updateCount();
+    this.freePart = this.current;
+    this.updateUse();
+  }
+
+  /**
+   * No TXT, a seleção é o pedaço do original, com os espaços e as linhas em branco que o navegador
+   * não copia. Nos outros formatos, null.
+   */
+  originalText(range) {
+    const { doc } = this.opened;
+    if (doc.kind !== PART_KINDS.PARAGRAPH || this.opened.format === 'md') return null;
+    const shown = [...this.root.querySelectorAll('[data-view-part]')].filter((part) =>
+      range.intersectsNode(part)
+    );
+    if (!shown.length) return null;
+    const position = (part, container, offset, outside) => {
+      const { start, end } = doc.parts[Number(part.dataset.viewPart)];
+      if (!part.contains(container)) return outside === 'start' ? start : end;
+      const before = document.createRange();
+      before.selectNodeContents(part);
+      before.setEnd(container, offset);
+      return start + before.toString().length;
+    };
+    return doc.source.slice(
+      position(shown[0], range.startContainer, range.startOffset, 'start'),
+      position(shown.at(-1), range.endContainer, range.endOffset, 'end')
+    );
+  }
+
+  clearFree() {
+    this.free = '';
+    this.updateUse();
   }
 
   click({ target }) {
     const button = target.closest('button');
-    if (!button) return;
+    if (!button) {
+      const cleared = target.closest('[data-view]') && document.getSelection().isCollapsed;
+      if (this.free && cleared) this.clearFree();
+      return;
+    }
     const { dataset } = button;
     if ('chooseFile' in dataset) this.$('#fileViewerInput').click();
     else if ('cancel' in dataset) this.cancel();
     else if ('selectAll' in dataset) this.toggleAll();
     else if ('range' in dataset) this.selectRange();
+    else if ('clearFree' in dataset) {
+      document.getSelection().removeAllRanges();
+      this.clearFree();
+      this.focus('#fileUseTitle');
+    } else if ('copy' in dataset) this.copy();
+    else if ('otherType' in dataset) this.chooseType();
+    else if (dataset.newContent) this.createContent(dataset.newContent);
     else if ('goUse' in dataset) this.focus('#fileUseTitle');
     else if (dataset.show) this.goToRow(Number(dataset.show));
     else if (dataset.step) this.move('step', Number(dataset.step));
@@ -360,6 +443,7 @@ export class FileViewerScreen {
       this.updateSelection();
     } else {
       const { from, to } = rowOf(this.opened.doc, Number(target.dataset.select));
+      this.free = '';
       for (const part of rangeSelection(from, to)) {
         if (target.checked) this.selected.add(part);
         else this.selected.delete(part);
@@ -377,6 +461,7 @@ export class FileViewerScreen {
 
   toggleAll() {
     const { length } = this.opened.doc.parts;
+    this.free = '';
     this.selected = this.selected.size === length ? new Set() : rangeSelection(0, length - 1);
     this.updateSelection();
   }
@@ -385,6 +470,7 @@ export class FileViewerScreen {
     const { doc } = this.opened;
     const range = await chooseRange(doc, this.language);
     if (!range || this.opened?.doc !== doc) return;
+    this.free = '';
     this.selected = range;
     this.goTo(Math.min(...range));
   }
@@ -404,17 +490,35 @@ export class FileViewerScreen {
     (used.disabled ? this.$(`[data-${name}="${-step}"]`) : used).focus();
   }
 
-  /** Estuda o arquivo inteiro. Na tela que o abriu, o texto entra no campo, para conferir antes. */
+  /**
+   * O trecho escolhido, com o título e de onde saiu.
+   * @returns {{texto: string, titulo: string, place: object}|null} null, com um aviso, sem texto
+   */
+  excerpt() {
+    const { doc, material } = this.opened;
+    const { text } = this;
+    if (!text.trim()) {
+      toast.aviso(t.nothing);
+      return null;
+    }
+    const place = excerptPlace(doc, this, this.language);
+    return { texto: text, titulo: excerptTitle(material.titulo, place), place };
+  }
+
+  /** Estuda o trecho. Na tela que abriu o arquivo, ele entra no campo, para conferir antes. */
   async study(type) {
-    const { name, doc, material } = this.opened;
+    const excerpt = this.excerpt();
+    if (!excerpt) return;
+    const { name, doc } = this.opened;
+    const { texto, titulo } = excerpt;
     const route = STUDY_ROUTES[type];
     const draft = viewerDraft();
     if (draft && route === this.from) {
       navigate(route, {
         draft: {
           ...draft,
-          texto: documentText(doc),
-          titulo: draft.titulo || name.replace(/\.[^.]+$/, ''),
+          texto,
+          titulo: draft.titulo || titulo,
           alignedTranslationText: '',
           marcacoesTexto: [],
           pending: true,
@@ -422,6 +526,14 @@ export class FileViewerScreen {
       });
       return;
     }
+    const whole = this.opened.material;
+    // O idioma é o do arquivo: um trecho curto pode não bastar para reconhecê-lo.
+    const material = isWholeFile(doc, this)
+      ? whole
+      : createMaterial(
+          { tipo: TYPES.TEXT, titulo, texto: normalizeText(texto), idioma: whole.idioma },
+          { fileName: name, origin: ORIGINS.FREE_TEXT }
+        );
     const itens =
       type !== TYPES.TEXT &&
       textStudyItems(material, type, { skipCommonWords: settings.get('ignorarComuns') });
@@ -432,5 +544,28 @@ export class FileViewerScreen {
     if (pendingDraft() && !(await this.mayLeave())) return;
     addMaterial(material);
     navigate(route, itens ? { itens, idioma: material.idioma } : { material });
+  }
+
+  /** Abre o editor com o trecho. O conteúdo nasce avulso e de lá vai para um Caderno. */
+  async createContent(type) {
+    const excerpt = this.excerpt();
+    if (!excerpt) return;
+    const { material, info } = this.opened;
+    const { texto, titulo, place } = excerpt;
+    if (pendingDraft() && !(await this.mayLeave())) return;
+    navigate(contentRoute(type), {
+      trecho: { titulo, texto, idioma: material.idioma, campos: excerptFields(info, place) },
+    });
+  }
+
+  async chooseType() {
+    const { turn } = this;
+    const type = await chooseContentType(this.suggestion.type, this.language);
+    if (type && turn === this.turn) await this.createContent(type);
+  }
+
+  copy() {
+    const excerpt = this.excerpt();
+    return excerpt && copyExcerpt(contentBodyText(excerpt.texto), this.language);
   }
 }

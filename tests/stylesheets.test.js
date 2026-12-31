@@ -41,9 +41,10 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // desenha a seta do seletor de idioma (layout/structure.css): 3 regras. A parte 1a do Prompt 5 (3.58.0)
 // acrescenta o visualizador de arquivos (screens/file-viewer.css): 33 regras. A parte
 // 1b (3.59.0) acrescenta as páginas do PDF e do EPUB, as vistas e o progresso da leitura: 22 regras.
+// A parte 2 (3.60.0) troca o subtítulo pelos destinos do trecho e pela seleção livre: 3 regras a mais.
 const REFERENCE = Object.freeze({
-  sha256: '1bdcca4c4c4cf017816c00b701b1645767d1088f7726a6724fb1b62eaa7b3b37',
-  rules: 839,
+  sha256: '1cbfebfcf21027ed8c118498f75ac49d05b344ada3b705648e19485152591328',
+  rules: 842,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

@@ -33,6 +33,7 @@ import {
   CONTENT_EDITOR_TEXTS,
   changeContentType,
   contentChanged,
+  contentFromExcerpt,
   contentFromPackage,
   contentPackage,
   languageRoute,
@@ -61,6 +62,13 @@ import {
 /** O card dos Cadernos abertos, na tela Revisar. */
 const NOTEBOOKS_ROUTE = `${ROUTES.REVISAR}?area=${REVIEW_AREAS.NOTEBOOKS}`;
 
+/**
+ * Acima deste tamanho (um livro inteiro vindo de um arquivo), a prévia espera uma pausa na
+ * digitação: redesenhá-la a cada tecla dobraria a demora.
+ */
+const LONG_TEXT = 100_000;
+const PREVIEW_WAIT = 300;
+
 /** Idioma inicial do conteúdo: o de estudo escolhido nas telas (ou o padrão do app). */
 const startLanguage = () => {
   const language = settings.get('idiomaOrigem');
@@ -72,9 +80,11 @@ const uiLanguage = () => settings.get('idiomaInterface');
 export class ContentEditorScreen {
   /**
    * @param {string} type o tipo da rota (`contentRoutes`)
-   * @param {{conteudo?: object, edicao?: {caderno: string, licao: string}, destino?: string}}
+   * @param {{conteudo?: object, edicao?: {caderno: string, licao: string}, destino?: string,
+   *   trecho?: object}}
    *   [params] `conteudo`: o pacote aberto em "Abrir conteúdo salvo"; `edicao`: o conteúdo do
-   *   Caderno aberto a editar; `destino`: o Caderno do "Novo conteúdo"
+   *   Caderno aberto a editar; `destino`: o Caderno do "Novo conteúdo";
+   *   `trecho`: o que veio do visualizador de arquivos (`contentFromExcerpt`)
    * @param {object} [deps] injetáveis para testes: `add` (o diálogo), `confirmLeave`, `go`,
    *   `save` (o download), `study`, `redirect`, `hoje`, `notebooks` (os Cadernos abertos),
    *   `saveEdit`, `askMixed`, `confirmMissing` e `back` (a volta ao card depois de salvar)
@@ -143,6 +153,8 @@ export class ContentEditorScreen {
       this.leaveTo = languageRoute(type);
     }
     this.initial = this.content;
+    // O trecho de um arquivo ainda não foi salvo: sair sem salvar pergunta.
+    if (params.trecho) this.content = contentFromExcerpt(type, params.trecho, { hoje: hoje() });
     this.saved = false;
     this.onBeforeUnload = (event) => {
       if (!this.dirty()) return;
@@ -265,6 +277,7 @@ export class ContentEditorScreen {
 
   unmount() {
     this.exporting = null;
+    clearTimeout(this.previewing);
     window.removeEventListener('beforeunload', this.onBeforeUnload);
   }
 
@@ -366,7 +379,9 @@ export class ContentEditorScreen {
       ...(this.content.traducoes ? { traducoes } : {}),
     };
     this.saved = false;
-    this.drawPreview();
+    clearTimeout(this.previewing);
+    if (this.content.texto.length <= LONG_TEXT) this.drawPreview();
+    else this.previewing = setTimeout(() => this.drawPreview(), PREVIEW_WAIT);
   }
 
   /** Troca o tipo: os campos do tipo novo, com os escritos guardados (Decisão 55d). */
@@ -390,6 +405,7 @@ export class ContentEditorScreen {
   }
 
   drawPreview() {
+    clearTimeout(this.previewing);
     render(
       this.root.querySelector('[data-content-preview]'),
       previewHtml(this.content, this.edit?.notebook)

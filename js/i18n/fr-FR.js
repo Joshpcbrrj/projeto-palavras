@@ -1906,14 +1906,10 @@ export default {
   'Parte {n} de {total}': 'Partie {n} sur {total}',
   'Conteúdo do arquivo': 'Contenu du fichier',
   'Usar o trecho': 'Utiliser l’extrait',
-  'Nenhuma parte selecionada': 'Aucune partie sélectionnée',
   'Partes selecionadas: {n}': 'Parties sélectionnées : {n}',
   'Seleção livre': 'Sélection libre',
   'Marque as partes ou selecione direto no texto.':
     'Cochez les parties ou sélectionnez directement dans le texte.',
-  'Estudar o arquivo inteiro': 'Étudier le fichier entier',
-  'O estudo usa o texto todo, e não só a seleção.':
-    'L’étude utilise tout le texte, pas seulement la sélection.',
   'Selecionar um intervalo': 'Sélectionner un intervalle',
   'Use o número da parte.': 'Utilisez le numéro de la partie.',
   'Use o número da fala ou o tempo, como 1:03.':
@@ -1923,6 +1919,37 @@ export default {
   Selecionar: 'Sélectionner',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'Aucune partie dans cet intervalle. Utilisez des numéros de 1 à {total}.',
+
+  // Usar o trecho (Prompt 5, parte 2).
+  'Nada selecionado: vale o arquivo inteiro.':
+    'Rien de sélectionné : le fichier entier est utilisé.',
+  Sugerido: 'Suggéré',
+  'Estudar como idioma': 'Étudier comme langue',
+  'Novo conteúdo de {tipo}': 'Nouveau contenu : {tipo}',
+  'Abre no editor, para conferir antes de salvar.':
+    'S’ouvre dans l’éditeur, pour vérifier avant d’enregistrer.',
+  'Há acordes sobre a letra.': 'Il y a des accords au-dessus des paroles.',
+  'Combina com o Caderno aberto.': 'Correspond au cahier ouvert.',
+  'Bom para o trecho de um livro.': 'Bien pour l’extrait d’un livre.',
+  'Outro tipo…': 'Autre type…',
+  'Escolher o tipo…': 'Choisir le type…',
+  'Abrir no editor': 'Ouvrir dans l’éditeur',
+  'Copiar o trecho': 'Copier l’extrait',
+  'Para colar onde quiser.': 'À coller où vous voulez.',
+  'Trecho copiado.': 'Extrait copié.',
+  'O navegador não deixou copiar': 'Le navigateur n’a pas permis la copie',
+  'O trecho está selecionado abaixo: copie pelo teclado ou pelo menu do aparelho.':
+    'L’extrait est sélectionné ci-dessous : copiez-le au clavier ou avec le menu de l’appareil.',
+  'Trecho para copiar': 'Extrait à copier',
+  'página {n}': 'page {n}',
+  'páginas {n}': 'pages {n}',
+  'fala {n}': 'réplique {n}',
+  'falas {n}': 'répliques {n}',
+  'parágrafo {n}': 'paragraphe {n}',
+  'parágrafos {n}': 'paragraphes {n}',
+  '{n} a {ate}': '{n} à {ate}',
+  'trechos escolhidos': 'extraits choisis',
+  trecho: 'extrait',
 
   // PDF e EPUB no visualizador (Prompt 5, parte 1b).
   'Páginas lidas': 'Pages lues',

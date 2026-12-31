@@ -1880,13 +1880,9 @@ export default {
   'Parte {n} de {total}': 'Часть {n} из {total}',
   'Conteúdo do arquivo': 'Содержимое файла',
   'Usar o trecho': 'Использовать отрывок',
-  'Nenhuma parte selecionada': 'Части не выбраны',
   'Partes selecionadas: {n}': 'Выбрано частей: {n}',
   'Seleção livre': 'Свободный выбор',
   'Marque as partes ou selecione direto no texto.': 'Отметьте части или выделите прямо в тексте.',
-  'Estudar o arquivo inteiro': 'Изучать весь файл',
-  'O estudo usa o texto todo, e não só a seleção.':
-    'Для изучения берётся весь текст, а не только выбранное.',
   'Selecionar um intervalo': 'Выбрать диапазон',
   'Use o número da parte.': 'Укажите номер части.',
   'Use o número da fala ou o tempo, como 1:03.': 'Укажите номер реплики или время, например 1:03.',
@@ -1895,6 +1891,36 @@ export default {
   Selecionar: 'Выбрать',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'В этом диапазоне нет частей. Укажите номера от 1 до {total}.',
+
+  // Usar o trecho (Prompt 5, parte 2).
+  'Nada selecionado: vale o arquivo inteiro.': 'Ничего не выбрано: используется весь файл.',
+  Sugerido: 'Рекомендуется',
+  'Estudar como idioma': 'Изучать как язык',
+  'Novo conteúdo de {tipo}': 'Новая запись: {tipo}',
+  'Abre no editor, para conferir antes de salvar.':
+    'Откроется в редакторе, чтобы проверить перед сохранением.',
+  'Há acordes sobre a letra.': 'Над текстом песни есть аккорды.',
+  'Combina com o Caderno aberto.': 'Подходит к открытой тетради.',
+  'Bom para o trecho de um livro.': 'Подходит для отрывка из книги.',
+  'Outro tipo…': 'Другой тип…',
+  'Escolher o tipo…': 'Выбрать тип…',
+  'Abrir no editor': 'Открыть в редакторе',
+  'Copiar o trecho': 'Копировать отрывок',
+  'Para colar onde quiser.': 'Чтобы вставить куда угодно.',
+  'Trecho copiado.': 'Отрывок скопирован.',
+  'O navegador não deixou copiar': 'Браузер не разрешил копирование',
+  'O trecho está selecionado abaixo: copie pelo teclado ou pelo menu do aparelho.':
+    'Отрывок выделен ниже: скопируйте его с клавиатуры или через меню устройства.',
+  'Trecho para copiar': 'Отрывок для копирования',
+  'página {n}': 'страница {n}',
+  'páginas {n}': 'страницы {n}',
+  'fala {n}': 'реплика {n}',
+  'falas {n}': 'реплики {n}',
+  'parágrafo {n}': 'абзац {n}',
+  'parágrafos {n}': 'абзацы {n}',
+  '{n} a {ate}': '{n}–{ate}',
+  'trechos escolhidos': 'выбранные отрывки',
+  trecho: 'отрывок',
 
   // PDF e EPUB no visualizador (Prompt 5, parte 1b).
   'Páginas lidas': 'Прочитано страниц',

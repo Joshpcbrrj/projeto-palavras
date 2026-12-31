@@ -135,18 +135,18 @@ describe('visualizador: partes e seleção', () => {
     expect(count()).toBe('Partes selecionadas: 1 · Palavras: 2');
     expect($$('[data-selected-text]').map((el) => el.hidden)).toEqual([true, false]);
     check(1, false);
-    expect(count()).toBe('Nenhuma parte selecionada');
+    expect(count()).toBe('Nada selecionado: vale o arquivo inteiro.');
   });
 
   test('"Selecionar tudo" vale para o arquivo todo e vira "Limpar seleção"', async () => {
     await show({ file: file(LONG, 'livro.txt') });
-    expect(count()).toBe('Nenhuma parte selecionada');
+    expect(count()).toBe('Nada selecionado: vale o arquivo inteiro.');
     const all = $('[data-select-all]');
     all.click();
     expect(count()).toContain('Partes selecionadas: 120');
     expect(all.textContent).toContain('Limpar seleção');
     all.click();
-    expect(count()).toBe('Nenhuma parte selecionada');
+    expect(count()).toBe('Nada selecionado: vale o arquivo inteiro.');
   });
 
   test('uma lista longa tem páginas, e a seleção continua entre elas', async () => {
@@ -218,7 +218,15 @@ describe('visualizador: partes e seleção', () => {
     select($('[data-view-part="0"]'));
     expect(count()).toBe('Seleção livre · Palavras: 3');
     select($('h1'));
+    // Selecionar fora do arquivo, ou perder a seleção ao tocar num botão, não a desfaz.
+    document.getSelection().removeAllRanges();
+    document.dispatchEvent(new Event('selectionchange'));
+    expect(count()).toBe('Seleção livre · Palavras: 3');
+    expect($('[data-free-text]').textContent).toBe('Um dois três.');
+    $('[data-clear-free]').click();
     expect(count()).toContain('Partes selecionadas: 2');
+    expect($('[data-free]').hidden).toBe(true);
+    expect(document.activeElement).toBe($('#fileUseTitle'));
   });
 });
 
@@ -263,12 +271,11 @@ describe('visualizador: o texto do arquivo', () => {
   });
 });
 
-describe('visualizador: estudar o arquivo inteiro', () => {
+describe('visualizador: estudar', () => {
   const study = (mode) => $(`[data-study="${mode}"]`).click();
 
   test('Texto, Frases e Palavras recebem o arquivo todo, e ele entra na lista da tela Revisar', async () => {
     await show({ file: file(SRT, 'filme.srt') });
-    check(0, false);
     study('texto');
     expect(navigations.at(-1)).toMatchObject({
       route: 'texto',

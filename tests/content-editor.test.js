@@ -14,8 +14,10 @@ import {
   addContentToOpen,
   changeContentType,
   contentChanged,
+  contentFromExcerpt,
   contentLesson,
   contentLessonInput,
+  contentPackage,
   contentPreview,
   contentRoute,
   currentFields,
@@ -173,6 +175,33 @@ describe('prévia do livro e lição pronta', () => {
     expect(contentLessonInput({ ...newContent('livre', { idioma: 'pt-BR' }), texto: 'x' })).toEqual(
       { tipo: 'livre', titulo: '', texto: 'x' }
     );
+  });
+});
+
+describe('conteúdo com o trecho de um arquivo (Prompt 5, parte 2)', () => {
+  const CHORDS = '      G          C\nO sol entrou\n\n   D7\nfim';
+
+  test('a cifra fica com os espaços iguais no editor, na prévia, no avulso e no Caderno', () => {
+    const content = contentFromExcerpt('letra', {
+      titulo: 'Canção',
+      texto: `\n${CHORDS}\n`,
+      idioma: 'pt-BR',
+    });
+    expect(content.texto).toBe(CHORDS);
+    expect(contentPreview(content, 'pt-BR').texto).toBe(CHORDS);
+    expect(contentPackage(content).texto).toBe(CHORDS);
+    expect(contentLesson(content).conteudo.texto).toBe(CHORDS);
+  });
+
+  test('os campos do arquivo entram no tipo que os tem e esperam a troca nos outros', () => {
+    const campos = { autor: 'Ana', livro: 'O mar', capitulo: 'Um' };
+    const excerpt = { titulo: 'O mar — Um', texto: 'Oi', idioma: 'pt-BR', campos };
+    expect(currentFields(contentFromExcerpt('trecho', excerpt))).toEqual(campos);
+    const note = contentFromExcerpt('anotacao', excerpt);
+    expect(currentFields(note)).toEqual({});
+    expect(currentFields(changeContentType(note, 'trecho'))).toEqual(campos);
+    const diary = contentFromExcerpt('diario', excerpt, { hoje: new Date(2026, 11, 31) });
+    expect(diary.campos.data).toBe('2026-12-31');
   });
 });
 

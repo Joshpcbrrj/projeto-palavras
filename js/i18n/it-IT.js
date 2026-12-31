@@ -1894,14 +1894,10 @@ export default {
   'Parte {n} de {total}': 'Parte {n} di {total}',
   'Conteúdo do arquivo': 'Contenuto del file',
   'Usar o trecho': 'Usa il brano',
-  'Nenhuma parte selecionada': 'Nessuna parte selezionata',
   'Partes selecionadas: {n}': 'Parti selezionate: {n}',
   'Seleção livre': 'Selezione libera',
   'Marque as partes ou selecione direto no texto.':
     'Spunta le parti o seleziona direttamente nel testo.',
-  'Estudar o arquivo inteiro': 'Studia l’intero file',
-  'O estudo usa o texto todo, e não só a seleção.':
-    'Lo studio usa tutto il testo, non solo la selezione.',
   'Selecionar um intervalo': 'Seleziona un intervallo',
   'Use o número da parte.': 'Usa il numero della parte.',
   'Use o número da fala ou o tempo, como 1:03.':
@@ -1911,6 +1907,36 @@ export default {
   Selecionar: 'Seleziona',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'Non ci sono parti in questo intervallo. Usa numeri da 1 a {total}.',
+
+  // Usar o trecho (Prompt 5, parte 2).
+  'Nada selecionado: vale o arquivo inteiro.': 'Nessuna selezione: si usa l’intero file.',
+  Sugerido: 'Suggerito',
+  'Estudar como idioma': 'Studia come lingua',
+  'Novo conteúdo de {tipo}': 'Nuovo contenuto: {tipo}',
+  'Abre no editor, para conferir antes de salvar.':
+    'Si apre nell’editor, per controllare prima di salvare.',
+  'Há acordes sobre a letra.': 'Ci sono accordi sopra il testo.',
+  'Combina com o Caderno aberto.': 'Adatto al quaderno aperto.',
+  'Bom para o trecho de um livro.': 'Adatto al brano di un libro.',
+  'Outro tipo…': 'Altro tipo…',
+  'Escolher o tipo…': 'Scegli il tipo…',
+  'Abrir no editor': 'Apri nell’editor',
+  'Copiar o trecho': 'Copia il brano',
+  'Para colar onde quiser.': 'Da incollare dove vuoi.',
+  'Trecho copiado.': 'Brano copiato.',
+  'O navegador não deixou copiar': 'Il browser non ha permesso la copia',
+  'O trecho está selecionado abaixo: copie pelo teclado ou pelo menu do aparelho.':
+    'Il brano è selezionato qui sotto: copialo con la tastiera o con il menu del dispositivo.',
+  'Trecho para copiar': 'Brano da copiare',
+  'página {n}': 'pagina {n}',
+  'páginas {n}': 'pagine {n}',
+  'fala {n}': 'battuta {n}',
+  'falas {n}': 'battute {n}',
+  'parágrafo {n}': 'paragrafo {n}',
+  'parágrafos {n}': 'paragrafi {n}',
+  '{n} a {ate}': '{n} a {ate}',
+  'trechos escolhidos': 'brani scelti',
+  trecho: 'brano',
 
   // PDF e EPUB no visualizador (Prompt 5, parte 1b).
   'Páginas lidas': 'Pagine lette',

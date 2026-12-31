@@ -1879,14 +1879,10 @@ export default {
   'Parte {n} de {total}': 'Part {n} of {total}',
   'Conteúdo do arquivo': 'File content',
   'Usar o trecho': 'Use the excerpt',
-  'Nenhuma parte selecionada': 'No part selected',
   'Partes selecionadas: {n}': 'Selected parts: {n}',
   'Seleção livre': 'Free selection',
   'Marque as partes ou selecione direto no texto.':
     'Check the parts or select directly in the text.',
-  'Estudar o arquivo inteiro': 'Study the whole file',
-  'O estudo usa o texto todo, e não só a seleção.':
-    'Studying uses the whole text, not just the selection.',
   'Selecionar um intervalo': 'Select a range',
   'Use o número da parte.': 'Use the part number.',
   'Use o número da fala ou o tempo, como 1:03.': 'Use the line number or the time, such as 1:03.',
@@ -1895,6 +1891,36 @@ export default {
   Selecionar: 'Select',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'There are no parts in that range. Use numbers from 1 to {total}.',
+
+  // Usar o trecho (Prompt 5, parte 2).
+  'Nada selecionado: vale o arquivo inteiro.': 'Nothing selected: the whole file is used.',
+  Sugerido: 'Suggested',
+  'Estudar como idioma': 'Study as a language',
+  'Novo conteúdo de {tipo}': 'New entry: {tipo}',
+  'Abre no editor, para conferir antes de salvar.':
+    'Opens in the editor, so you can check it before saving.',
+  'Há acordes sobre a letra.': 'There are chords above the lyrics.',
+  'Combina com o Caderno aberto.': 'Matches the open notebook.',
+  'Bom para o trecho de um livro.': 'Good for an excerpt from a book.',
+  'Outro tipo…': 'Other type…',
+  'Escolher o tipo…': 'Choose the type…',
+  'Abrir no editor': 'Open in the editor',
+  'Copiar o trecho': 'Copy the excerpt',
+  'Para colar onde quiser.': 'To paste wherever you want.',
+  'Trecho copiado.': 'Excerpt copied.',
+  'O navegador não deixou copiar': 'The browser did not allow copying',
+  'O trecho está selecionado abaixo: copie pelo teclado ou pelo menu do aparelho.':
+    'The excerpt is selected below: copy it with the keyboard or your device’s menu.',
+  'Trecho para copiar': 'Excerpt to copy',
+  'página {n}': 'page {n}',
+  'páginas {n}': 'pages {n}',
+  'fala {n}': 'line {n}',
+  'falas {n}': 'lines {n}',
+  'parágrafo {n}': 'paragraph {n}',
+  'parágrafos {n}': 'paragraphs {n}',
+  '{n} a {ate}': '{n} to {ate}',
+  'trechos escolhidos': 'selected excerpts',
+  trecho: 'excerpt',
 
   // PDF e EPUB no visualizador (Prompt 5, parte 1b).
   'Páginas lidas': 'Pages read',

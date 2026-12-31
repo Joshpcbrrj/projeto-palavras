@@ -331,6 +331,10 @@ export async function readEpub(bytes, fileName, { unzipSync }) {
   const material = parseText(text, fileName);
   if (material.origin !== ORIGINS.FREE_TEXT) return { material };
   const title = opfDoc.getElementsByTagNameNS(NS_DC, 'title')[0]?.textContent.trim();
+  const author = [...opfDoc.getElementsByTagNameNS(NS_DC, 'creator')]
+    .map((creator) => creator.textContent.trim())
+    .filter(Boolean)
+    .join(', ');
   // O idioma declarado pode estar errado (ex.: "en" em livro em português convertido
   // pelo Calibre): quando o texto mostra claramente outro idioma, vale o do texto.
   const language = combineLanguages(
@@ -346,6 +350,7 @@ export async function readEpub(bytes, fileName, { unzipSync }) {
   const extract = (path) => unzipSync(bytes, { filter: (file) => file.name === path })[path];
   return {
     material: { ...adjusted, fileName, origin: ORIGINS.FREE_TEXT },
+    info: { title, author },
     source: { files, opfPath, items: [...manifest.values()], chapters, extract },
   };
 }

@@ -84,7 +84,7 @@ Para estudar idiomas sem Caderno:
 2. Cole seu material: um texto para leitura, um texto com frases completas ou palavras soltas (uma por linha ou separadas por espaços).
 3. Escolha o idioma, ouça e pratique. Palavras informadas diretamente são mantidas mesmo quando são palavras comuns do idioma.
 4. Baixe o PDF do modo escolhido. O nome inclui o tipo, o título e a data; a tradução para português é opcional e depende do tradutor nativo do navegador.
-5. Em outra visita, use **Abrir arquivo** na tela inicial (PDF, EPUB, SRT ou TXT). PDFs e EPUBs exportados retomam a revisão; os de outras fontes (PDF com texto selecionável, EPUB sem DRM, TXT, MD, SRT e VTT) abrem no visualizador, que mostra as páginas, os capítulos ou as partes do arquivo antes do estudo, e podem ser ouvidos como texto ou encaminhados para frases e palavras. Um Caderno abre direto no card "Cadernos abertos".
+5. Em outra visita, use **Abrir arquivo** na tela inicial (PDF, EPUB, SRT ou TXT). PDFs e EPUBs exportados retomam a revisão; os de outras fontes (PDF com texto selecionável, EPUB sem DRM, TXT, MD, SRT e VTT) abrem no visualizador, que mostra as páginas, os capítulos ou as partes do arquivo e deixa usar o arquivo inteiro ou só um trecho: ouvir como texto, estudar as frases ou as palavras, abrir como um conteúdo novo (uma letra com cifra, um trecho de livro) ou copiar. Um Caderno abre direto no card "Cadernos abertos".
 
 Também é possível abrir TXT, MD, SRT e VTT como texto. A agenda de revisão é atualizada no próximo PDF baixado; ela não fica armazenada no aplicativo.
 

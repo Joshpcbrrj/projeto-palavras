@@ -52,4 +52,4 @@ O foco volta ao mesmo controle depois de cada redesenho ([`ui/manageFocus.js`](.
 
 ## Evolução
 
-Celular real: [Prompt 30](../../prompts/abertos/30-validacao-manual-em-aparelhos-e-leitores-reais.md). Visualizador para escolher trechos: [Prompt 5](../../prompts/abertos/05-visualizador-de-arquivos.md).
+Celular real: [Prompt 30](../../prompts/abertos/30-validacao-manual-em-aparelhos-e-leitores-reais.md). Para escolher um trecho de um arquivo de fora: [Abrir arquivo](open-file.md).

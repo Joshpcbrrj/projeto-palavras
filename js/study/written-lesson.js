@@ -10,6 +10,7 @@
  */
 
 import { TYPES, baseLanguage } from '../config.js';
+import { contentBodyText } from '../contracts/fields.js';
 import { NOTEBOOK_MESSAGES, NotebookError, appendLesson, createNotebook } from './notebook.js';
 import { lessonDetailsPatch, notebookChoices } from './lesson-details.js';
 import { setReviewMode } from './notebook-manage.js';
@@ -66,11 +67,7 @@ export function writtenLesson({
   if (!mode) fail(NOTEBOOK_MESSAGES, 'tipo');
   const isText = mode === TYPES.TEXT;
   const items = isText ? null : writtenItems(text);
-  const body = isText
-    ? String(text ?? '')
-        .replace(/\r\n?/g, '\n')
-        .trim()
-    : null;
+  const body = isText ? contentBodyText(text) : null;
   if (isText ? !body : !items.length) fail(WRITTEN_MESSAGES, 'vazia');
   const lessonTitle = writtenLessonTitle(title, text);
   return {

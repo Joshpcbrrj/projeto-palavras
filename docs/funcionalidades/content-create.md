@@ -18,7 +18,7 @@ Escrever um conteúdo de qualquer tipo, que nasce avulso e pode ir depois para u
 
 ## Fluxo normal
 
-1. O cartão abre o editor geral com o tipo: tipo, idioma do conteúdo, título, os campos do tipo e o campo **Texto** ("Escreva como quiser: as quebras de linha ficam."). Embaixo do Texto, a **Nota (opcional)**, com a barra de formatação (negrito, itálico, três títulos, lista, lista numerada e checkbox).
+1. O cartão, ou o "Novo conteúdo" do [visualizador de arquivos](open-file.md#usar-o-trecho) (já com o trecho e os campos que o arquivo informa), abre o editor geral com o tipo: tipo, idioma do conteúdo, título, os campos do tipo e o campo **Texto** ("Escreva como quiser: as quebras de linha ficam."). Embaixo do Texto, a **Nota (opcional)**, com a barra de formatação (negrito, itálico, três títulos, lista, lista numerada e checkbox).
 2. No Diário, o campo Data vem com hoje ("Vem com a data de hoje; dá para mudar.").
 3. Ao lado, a prévia "Como aparece no livro", com a Nota formatada no fim, sob o título "Nota". Sem Nota, nada aparece. No celular, as abas "Editar" e "Ver no livro".
 4. Para guardar: [Salvar avulso](content-save-standalone.md) ou [Adicionar ao caderno](content-add-to-notebook.md).
@@ -32,6 +32,8 @@ Escrever um conteúdo de qualquer tipo, que nasce avulso e pode ir depois para u
 
 ## Regras e limites
 
+- O Texto mantém os espaços e as quebras de linha, inclusive o recuo da primeira linha, que põe o acorde sobre a sílaba. Só saem as linhas vazias do começo e os espaços do fim.
+- Acima de 100 mil letras, a prévia espera uma pausa na digitação.
 - **Nota:** Markdown simples, até 10.000 caracteres. Acima disso, salvar ou adicionar é recusado com "A nota passou do limite de 10.000 caracteres.", e o texto fica inteiro no campo. A barra não tem link. A Nota também conta como algo não salvo ao sair.
 - Um conteúdo de Idiomas reaberto mantém o texto só para leitura, mas a Nota pode mudar.
 - Título e campos de texto: até 200 caracteres. Ano de 1 a 9999. Data real `AAAA-MM-DD`.

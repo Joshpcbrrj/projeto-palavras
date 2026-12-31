@@ -66,14 +66,17 @@ export function validateContentFields(fields) {
 }
 
 /**
- * A Nota de um conteúdo como os arquivos a guardam: as quebras de linha em `\n`, sem as linhas
- * vazias do começo nem os espaços do fim. O recuo da primeira linha fica (é Markdown).
+ * O corpo e a Nota de um conteúdo como os arquivos os guardam: as quebras de linha em `\n`, sem as
+ * linhas vazias do começo nem os espaços do fim. O recuo da primeira linha fica: numa cifra, ele põe
+ * o acorde sobre a sílaba; na Nota, é Markdown.
  */
-export const contentNoteText = (value) =>
+export const contentBodyText = (value) =>
   String(value ?? '')
     .replace(/\r\n?/g, '\n')
     .replace(/^(?:[^\S\n]*\n)+/, '')
     .trimEnd();
+
+export const contentNoteText = contentBodyText;
 
 /**
  * Nota do conteúdo avulso (`notaConteudo`, Prompt 3, parte 2b). Como nos `campos`, um valor

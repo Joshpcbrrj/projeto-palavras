@@ -1882,14 +1882,10 @@ export default {
   'Parte {n} de {total}': '{total}パート中{n}',
   'Conteúdo do arquivo': 'ファイルの内容',
   'Usar o trecho': '抜粋を使う',
-  'Nenhuma parte selecionada': 'パートが選択されていません',
   'Partes selecionadas: {n}': '選択したパート：{n}',
   'Seleção livre': '自由選択',
   'Marque as partes ou selecione direto no texto.':
     'パートにチェックを入れるか、本文を直接選択してください。',
-  'Estudar o arquivo inteiro': 'ファイル全体を学習',
-  'O estudo usa o texto todo, e não só a seleção.':
-    '学習には選択部分だけでなく、本文全体を使います。',
   'Selecionar um intervalo': '範囲を選択',
   'Use o número da parte.': 'パートの番号を使ってください。',
   'Use o número da fala ou o tempo, como 1:03.':
@@ -1899,6 +1895,35 @@ export default {
   Selecionar: '選択',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'この範囲にパートはありません。1 から {total} の番号を使ってください。',
+
+  // Usar o trecho (Prompt 5, parte 2).
+  'Nada selecionado: vale o arquivo inteiro.': '何も選択されていません。ファイル全体を使います。',
+  Sugerido: 'おすすめ',
+  'Estudar como idioma': '言語として学習',
+  'Novo conteúdo de {tipo}': '新しいコンテンツ：{tipo}',
+  'Abre no editor, para conferir antes de salvar.': 'エディターで開くので、保存前に確認できます。',
+  'Há acordes sobre a letra.': '歌詞の上にコードがあります。',
+  'Combina com o Caderno aberto.': '開いているノートに合います。',
+  'Bom para o trecho de um livro.': '本の抜粋に向いています。',
+  'Outro tipo…': 'ほかの種類…',
+  'Escolher o tipo…': '種類を選ぶ…',
+  'Abrir no editor': 'エディターで開く',
+  'Copiar o trecho': '抜粋をコピー',
+  'Para colar onde quiser.': '好きな場所に貼り付けられます。',
+  'Trecho copiado.': '抜粋をコピーしました。',
+  'O navegador não deixou copiar': 'ブラウザーがコピーを許可しませんでした',
+  'O trecho está selecionado abaixo: copie pelo teclado ou pelo menu do aparelho.':
+    '下の抜粋は選択済みです。キーボードか端末のメニューでコピーしてください。',
+  'Trecho para copiar': 'コピーする抜粋',
+  'página {n}': '{n}ページ',
+  'páginas {n}': '{n}ページ',
+  'fala {n}': 'セリフ{n}',
+  'falas {n}': 'セリフ{n}',
+  'parágrafo {n}': '段落{n}',
+  'parágrafos {n}': '段落{n}',
+  '{n} a {ate}': '{n}～{ate}',
+  'trechos escolhidos': '選んだ抜粋',
+  trecho: '抜粋',
 
   // PDF e EPUB no visualizador (Prompt 5, parte 1b).
   'Páginas lidas': '読み込んだページ',

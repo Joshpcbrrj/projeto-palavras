@@ -5,6 +5,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.60.0] - 2026-12-31
+
+### Adicionado
+
+- "Usar o trecho" no visualizador de arquivos (Prompt 5, parte 2): o trecho escolhido vai para o estudo (Texto, Frases ou Palavras), para um conteúdo novo de qualquer tipo, já com os campos que o arquivo informa (autor, livro, capítulo e páginas), ou para a área de transferência. O app sugere o destino: Letra quando há acordes sobre a letra, o tipo do Caderno aberto ou Trecho num EPUB.
+
+### Alterado
+
+- O estudo a partir do visualizador usa só o trecho escolhido. Sem nada selecionado, continua valendo o arquivo inteiro.
+- A seleção livre no texto continua valendo depois de tocar num botão, com "Limpar seleção" para desfazê-la.
+- No editor de conteúdo, a prévia de um texto com mais de 100 mil letras espera uma pausa na digitação.
+
+### Corrigido
+
+- O recuo da primeira linha de um conteúdo não se perde mais: numa cifra, o primeiro acorde saía do lugar.
+
 ## [3.59.1] - 2026-12-31
 
 ### Corrigido

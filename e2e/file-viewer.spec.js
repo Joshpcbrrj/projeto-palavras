@@ -39,7 +39,7 @@ test('uma legenda pelo Ler: partes, intervalo por tempo, estudo e a volta', asyn
   await expect(title(page)).toHaveText('filme.srt');
   await expect(title(page)).toBeFocused();
   await expect(page.locator('[data-file-size]')).toContainText('SRT · Falas: 60');
-  await expect(count(page)).toHaveText('Nenhuma parte selecionada');
+  await expect(count(page)).toHaveText('Nada selecionado: vale o arquivo inteiro.');
   await checkAccessibility(page, 'Visualizador com uma legenda');
 
   await page.locator('[data-range]').click();
