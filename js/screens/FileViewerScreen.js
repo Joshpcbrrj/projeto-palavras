@@ -92,7 +92,11 @@ export class FileViewerScreen {
     this.onSelection = () => this.readFreeSelection();
     this.onClick = (event) => this.click(event);
     this.onChange = (event) => this.change(event);
+    this.width = window.innerWidth;
+    // No celular, a barra de endereço muda só a altura: redesenhar apagaria a seleção livre.
     this.onResize = () => {
+      if (window.innerWidth === this.width) return;
+      this.width = window.innerWidth;
       clearTimeout(this.resizing);
       this.resizing = setTimeout(() => this.showPage(), RESIZE_WAIT);
     };

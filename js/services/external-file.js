@@ -10,7 +10,7 @@ import { isAppEpub, readEpub } from '../epub/importer.js';
 import { getFflate } from '../files/compression.js';
 import { ORIGINS, parseText, subtitleMaterial } from '../files/importer.js';
 import { isShnFile } from '../files/shn-importer.js';
-import { isAppPdf, readPdf } from '../pdf/importer.js';
+import { isAppPdf, readPdf, stopIfAborted } from '../pdf/importer.js';
 import { getPdfJs } from '../pdf/libs.js';
 import { pdfBookmarks } from '../pdf/outline.js';
 import { PART_KINDS, documentText, fileParts, viewerFormat } from '../study/file-parts.js';
@@ -20,7 +20,7 @@ const fileBytes = async (file) => new Uint8Array(await readFileBytes(file));
 
 async function openPdf(file, { loadPdfJs, onProgress, signal }) {
   const [bytes, pdfjsLib] = await Promise.all([fileBytes(file), loadPdfJs()]);
-  signal?.throwIfAborted();
+  stopIfAborted(signal);
   const { material, pdf, pages } = await readPdf(bytes, file.name, {
     pdfjsLib,
     onPage: onProgress,
@@ -33,7 +33,7 @@ async function openPdf(file, { loadPdfJs, onProgress, signal }) {
 
 async function openEpub(file, { loadZip, signal }) {
   const [bytes, { unzipSync }] = await Promise.all([fileBytes(file), loadZip()]);
-  signal?.throwIfAborted();
+  stopIfAborted(signal);
   const { material, source } = await readEpub(bytes, file.name, { unzipSync });
   if (!source) return null;
   const book = openBook(source);

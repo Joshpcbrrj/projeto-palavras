@@ -128,6 +128,11 @@ async function fixSpacedLines(page, lines) {
   });
 }
 
+/** Para uma leitura cancelada. O `throwIfAborted` só existe a partir do Chrome 100. */
+export function stopIfAborted(signal) {
+  if (signal?.aborted) throw signal.reason;
+}
+
 /**
  * Texto de cada página de um PDF, agrupando os fragmentos por linha (posição vertical).
  * @param {object} pdf documento do pdf.js
@@ -137,14 +142,14 @@ async function fixSpacedLines(page, lines) {
 async function extractPdfPages(pdf, { onPage, signal } = {}) {
   const pages = [];
   for (let number = 1; number <= pdf.numPages; number++) {
-    signal?.throwIfAborted();
+    stopIfAborted(signal);
     const page = await pdf.getPage(number);
     const content = await page.getTextContent();
     const lines = await fixSpacedLines(page, pageLines(content.items));
     pages.push(lines.map((line) => `${line.texto}\n`).join(''));
     onPage?.(number, pdf.numPages);
   }
-  signal?.throwIfAborted();
+  stopIfAborted(signal);
   return pages;
 }
 
@@ -241,7 +246,7 @@ export async function readPdf(binaryData, fileName, { pdfjsLib, loadZip, onPage,
   const pdf = await openPdf(binaryData, fileName, pdfjsLib);
   let external = false;
   try {
-    signal?.throwIfAborted();
+    stopIfAborted(signal);
     const { marker, pkg } = await embeddedData(pdf);
     if (marker) return { material: await openNotebookEntry(marker, fileName, { loadZip }) };
     if (pkg) return { material: { ...pkg, fileName, origin: ORIGINS.PACKAGE } };

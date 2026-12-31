@@ -218,15 +218,22 @@ test('mudar o tamanho da janela redesenha a página do PDF', async () => {
   try {
     await show({ file: file(book(), 'livro.epub') });
     const draw = vi.spyOn(screen.pages, 'show');
+    // No celular, a barra de endereço muda só a altura: redesenhar apagaria a seleção livre.
+    window.dispatchEvent(new Event('resize'));
+    vi.runAllTimers();
+    expect(draw).not.toHaveBeenCalled();
+    vi.stubGlobal('innerWidth', 500);
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('resize'));
     vi.runAllTimers();
     expect(draw).toHaveBeenCalledExactlyOnceWith(0);
     choose('text');
+    vi.stubGlobal('innerWidth', 600);
     window.dispatchEvent(new Event('resize'));
     vi.runAllTimers();
     expect(draw).toHaveBeenCalledOnce();
   } finally {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   }
 });

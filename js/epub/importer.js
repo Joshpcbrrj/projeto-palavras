@@ -139,20 +139,26 @@ export const anchorOf = (element, anchors) =>
  * que vem antes delas; uma âncora que não existe não tem pedaço.
  * @param {string} content
  * @param {Set<string>} [anchors]
- * @returns {{anchor: string|null, text: string}[]}
+ * @returns {{anchor: string|null, text: string, image: boolean}[]} `image`: o pedaço tem imagem
  */
 export function chapterPieces(content, anchors = new Set()) {
   const body = chapterBody(content);
   // O sumário interno (nav epub:type="toc") repete os títulos: fica de fora.
   for (const nav of [...body.getElementsByTagName('nav')]) nav.remove();
   const found = [null];
+  const images = new Set();
   const raw = nodeText(body, (element) => {
     const anchor = anchorOf(element, anchors);
-    if (anchor === undefined || found.includes(anchor)) return false;
-    found.push(anchor);
-    return true;
+    const starts = anchor !== undefined && !found.includes(anchor);
+    if (starts) found.push(anchor);
+    if (element.localName.toLowerCase() === 'img') images.add(found.at(-1));
+    return starts;
   });
-  return raw.split(PIECE_MARK).map((text, i) => ({ anchor: found[i], text: cleanLines(text) }));
+  return raw.split(PIECE_MARK).map((text, i) => ({
+    anchor: found[i],
+    text: cleanLines(text),
+    image: images.has(found[i]),
+  }));
 }
 
 /** Texto de um capítulo XHTML. */

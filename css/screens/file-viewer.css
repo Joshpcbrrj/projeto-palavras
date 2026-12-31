@@ -131,6 +131,7 @@
 
 .file-view--pages {
   max-height: 85vh;
+  overflow-y: scroll; /* a página é medida antes de a barra aparecer */
 }
 
 .file-view__note {
@@ -191,7 +192,21 @@
   line-height: 1;
   text-align: initial;
   text-size-adjust: none;
+  transform-origin: 0 0;
   forced-color-adjust: none;
+}
+
+/* O pdf.js escreve o texto na posição da página sem girar. */
+.file-page__text[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.file-page__text[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.file-page__text[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
 }
 
 .file-page__text :is(span, br) {
@@ -222,6 +237,10 @@
 
 .file-page--book :is(ul, ol) {
   padding-inline-start: 1.4rem;
+}
+
+.file-page--book a {
+  color: inherit;
 }
 
 .file-page--book img {

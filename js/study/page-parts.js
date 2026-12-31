@@ -48,13 +48,18 @@ export function pagesDoc(texts, bookmarks = []) {
     return { title, from: page, to: Math.max(page, last), level };
   });
   if (rows[0].from > 0) {
-    rows.unshift({ title: parts[0].title, from: 0, to: rows[0].from - 1, level: 0 });
+    rows.unshift({
+      title: parts[0].title,
+      from: 0,
+      to: rows[0].from - (marks[0].shared ? 0 : 1),
+      level: 0,
+    });
   }
   return { ...doc, rows, bookmarks: marks.length };
 }
 
 /**
- * @param {{file: string, anchor: string|null, text: string}[]} pieces o livro na ordem de leitura:
+ * @param {{file: string, anchor: string|null, text: string, image?: boolean}[]} pieces o livro na ordem de leitura:
  *   cada arquivo começa por um pedaço sem âncora e se divide nas âncoras do sumário
  * @param {{title: string, file: string, anchor: string|null, level: number}[]} entries o sumário
  */
@@ -68,11 +73,13 @@ export function bookDoc(pieces, entries) {
     // Uma âncora que não existe vale o começo do arquivo, se ele ainda não tiver nome.
     else if (start && !start.length) start.push(entry);
   }
+  // Um sumário que não leva a nenhum arquivo da leitura vale como sem sumário.
+  const hasNames = [...named.values()].some((names) => names.length);
   const units = [];
-  for (const { file, anchor, text } of pieces) {
+  for (const { file, anchor, text, image } of pieces) {
     const names = named.get(key(file, anchor));
-    if (!names.length && !text) continue;
-    if (names.length || !entries.length || !units.length) {
+    if (!names.length && !text && !image) continue;
+    if (names.length || !hasNames || !units.length) {
       units.push({
         names: names.length ? names : [{ title: firstLine(text), level: 0 }],
         texts: [],

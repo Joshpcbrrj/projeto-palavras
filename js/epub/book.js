@@ -96,7 +96,12 @@ export function openBook(source) {
     /** Os bytes de uma imagem do próprio arquivo; null para um endereço externo ou que falta. */
     image(base, address) {
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(address)) return null;
-      return extract(resolvePath(base, address)) ?? null;
+      try {
+        return extract(resolvePath(base, address)) ?? null;
+      } catch {
+        // Uma imagem quebrada não derruba o capítulo dela.
+        return null;
+      }
     },
   };
 }

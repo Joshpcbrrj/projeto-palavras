@@ -64,6 +64,14 @@ describe('PDF: páginas', () => {
     expect(rows(pagesDoc(Array(4).fill('x\n'), marks(false)))[0]).toEqual(['A', 0, 1, 0]);
   });
 
+  test('as páginas antes do primeiro marcador ficam também com a página dividida', () => {
+    const doc = pagesDoc(Array(4).fill('x\n'), [{ title: 'A', page: 2, level: 0, shared: true }]);
+    expect(rows(doc)).toEqual([
+      ['x', 0, 2, 0],
+      ['A', 2, 3, 0],
+    ]);
+  });
+
   test('dois marcadores na mesma página e fora de ordem', () => {
     const doc = pagesDoc(Array(3).fill('x\n'), [
       { title: 'C', page: 1, level: 0 },
@@ -150,6 +158,23 @@ describe('EPUB: capítulos', () => {
       ['Fim', 3, 3, 0],
     ]);
     expect(excerptText(doc, new Set([0, 1]))).toBe('Um');
+  });
+
+  test('um sumário que não leva a nenhum arquivo da leitura vale como sem sumário', () => {
+    const doc = bookDoc([piece('a', 'Um'), piece('b', 'Dois')], [entry('Velho', 'sumiu')]);
+    expect(rows(doc)).toEqual([
+      ['Um', 0, 0, 0],
+      ['Dois', 1, 1, 0],
+    ]);
+  });
+
+  test('uma página só com imagem fica no capítulo em que está, ou sozinha antes do primeiro', () => {
+    const image = (file) => ({ ...piece(file, ''), image: true });
+    const doc = bookDoc([image('capa'), piece('a', 'Um'), image('mapa')], [entry('1', 'a')]);
+    expect(doc.parts.map((part) => [part.title, part.pieces.map(({ file }) => file)])).toEqual([
+      ['', ['capa']],
+      ['1', ['a', 'mapa']],
+    ]);
   });
 
   test('sem sumário: um capítulo por arquivo com texto, com a primeira linha no nome', () => {

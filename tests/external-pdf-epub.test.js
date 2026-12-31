@@ -105,7 +105,11 @@ describe('marcadores do PDF', () => {
       if (num > 8) throw new Error('sem página');
       return num;
     },
-    getPage: async () => ({ view: [0, 0, 600, 800] }),
+    getPage: async () => ({
+      rotate: 0,
+      view: [0, 0, 600, 800],
+      getViewport: () => ({ height: 800, convertToViewportPoint: (x, y) => [x, 800 - y] }),
+    }),
     ...more,
   });
   const mark = (title, dest, items = []) => ({ title, dest, items });
@@ -128,6 +132,60 @@ describe('marcadores do PDF', () => {
       { title: 'Número', page: 5, level: 0, shared: false },
       { title: 'Meio', page: 6, level: 0, shared: true },
       { title: 'Meio H', page: 7, level: 0, shared: true },
+    ]);
+  });
+
+  test('um grupo sem destino começa na página do primeiro de dentro dele', async () => {
+    const to = (num) => [{ num }, { name: 'Fit' }];
+    const marks = await pdfBookmarks(
+      pdf([
+        mark('Intro', to(0)),
+        mark('Parte I', null, [mark('Cap. 1', to(2)), mark('Cap. 2', to(4))]),
+        mark('Fim', to(7)),
+      ])
+    );
+    expect(marks.map(({ title, page, level }) => [title, page, level])).toEqual([
+      ['Intro', 0, 0],
+      ['Parte I', 2, 0],
+      ['Cap. 1', 2, 1],
+      ['Cap. 2', 4, 1],
+      ['Fim', 7, 0],
+    ]);
+  });
+
+  test('numa página girada, a altura é a da tela; sem a coluna, não dá para saber', async () => {
+    const rotated = {
+      getPage: async () => ({
+        rotate: 90,
+        view: [0, 0, 600, 800],
+        getViewport: () => ({ height: 600, convertToViewportPoint: (x, y) => [y, x] }),
+      }),
+    };
+    const marks = await pdfBookmarks(
+      pdf(
+        [
+          mark('Alto', [{ num: 1 }, { name: 'XYZ' }, 0, 10]),
+          mark('Meio', [{ num: 2 }, { name: 'XYZ' }, 400, 790]),
+          mark('Sem coluna', [{ num: 3 }, { name: 'FitH' }, 10]),
+          mark('Coluna vazia', [{ num: 4 }, { name: 'XYZ' }, null, 10]),
+        ],
+        rotated
+      )
+    );
+    expect(marks.map(({ shared }) => shared)).toEqual([false, true, false, false]);
+    const upright = await pdfBookmarks(
+      pdf([
+        mark('Sem coluna', [{ num: 1 }, { name: 'XYZ' }, null, 300]),
+        mark('Grupo no fim', null, [
+          mark('Sem página', null),
+          mark('Dentro', [{ num: 2 }, { name: 'Fit' }]),
+        ]),
+      ])
+    );
+    expect(upright.map(({ title, shared }) => [title, shared])).toEqual([
+      ['Sem coluna', true],
+      ['Grupo no fim', false],
+      ['Dentro', false],
     ]);
   });
 
@@ -224,6 +282,37 @@ describe('EPUB de fora', () => {
     expect(opened.book.image('OPS/one.xhtml', 'https://example.com/a.png')).toBeNull();
     expect(opened.book.image('OPS/one.xhtml', '//example.com/a.png')).toBeNull();
     expect(opened.book.image('OPS/one.xhtml', 'falta.png')).toBeNull();
+  });
+
+  test('uma imagem quebrada fica de fora sem derrubar o capítulo', async () => {
+    const bytes = epubFile({ ...files, 'ok.png': new Uint8Array([1]) });
+    const broken = {
+      ...fflate,
+      unzipSync: (data, options) => {
+        if (options.filter({ name: 'OPS/ok.png' })) throw new Error('invalid block type');
+        return fflate.unzipSync(data, options);
+      },
+    };
+    const opened = await read(file(bytes, 'b.epub'), { loadZip: async () => broken });
+    expect(opened.book.image('OPS/one.xhtml', 'ok.png')).toBeNull();
+  });
+
+  test('uma página só com imagem entra no livro', async () => {
+    const plate = { 'one.xhtml': files['one.xhtml'], 'plate.xhtml': chapter('<img src="m.png"/>') };
+    const opened = await read(file(epubFile(plate, { nav: link('A', 'one.xhtml') }), 'b.epub'));
+    expect(opened.doc.parts[0].pieces.map((piece) => piece.file)).toEqual([
+      'OPS/one.xhtml',
+      'OPS/plate.xhtml',
+    ]);
+  });
+
+  test('abre num navegador sem AbortSignal.throwIfAborted (Chrome 98 e 99)', async () => {
+    const { signal } = new AbortController();
+    Object.defineProperty(signal, 'throwIfAborted', { value: undefined });
+    const opened = await read(file(epubFile(files), 'b.epub'), { signal });
+    expect(opened.doc.parts).toHaveLength(2);
+    const pdfOpened = await read(file(pdfFile([['One']]), 'a.pdf'), { signal });
+    pdfOpened.close();
   });
 
   test('DRM, sem texto e arquivo quebrado: as mensagens de hoje', async () => {

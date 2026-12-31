@@ -40,10 +40,10 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // A parte 4 (3.57.7) aumenta a célula do mês e compacta a barra dele até 400 px (screens/calendar.css) e
 // desenha a seta do seletor de idioma (layout/structure.css): 3 regras. A parte 1a do Prompt 5 (3.58.0)
 // acrescenta o visualizador de arquivos (screens/file-viewer.css): 33 regras. A parte
-// 1b (3.59.0) acrescenta as páginas do PDF e do EPUB, as vistas e o progresso da leitura: 18 regras.
+// 1b (3.59.0) acrescenta as páginas do PDF e do EPUB, as vistas e o progresso da leitura: 22 regras.
 const REFERENCE = Object.freeze({
-  sha256: '52ff7523af7fa8443a22e852d0822f5d2a7ef1c53af5e86e1c9480a10840c6da',
-  rules: 835,
+  sha256: '1bdcca4c4c4cf017816c00b701b1645767d1088f7726a6724fb1b62eaa7b3b37',
+  rules: 839,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');
