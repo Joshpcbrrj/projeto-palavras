@@ -104,8 +104,14 @@
   height: 100%;
   width: 3.5rem;
   border: 0;
-  padding: 0 0.35rem;
-  background: transparent;
+  /* Seta própria: a do navegador ocupa um espaço diferente em cada um e cortava o código. */
+  appearance: none;
+  padding: 0 1.45rem 0 0.25rem;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--texto-3) 50%) calc(100% - 10px) 52% / 5px 5px
+      no-repeat,
+    linear-gradient(135deg, var(--texto-3) 50%, transparent 50%) calc(100% - 5px) 52% / 5px 5px
+      no-repeat;
   color: var(--texto);
   font-weight: 800;
   cursor: pointer;
@@ -328,6 +334,7 @@
 
   .top-language select {
     width: 3rem;
+    padding-right: 0.95rem;
   }
 }
 

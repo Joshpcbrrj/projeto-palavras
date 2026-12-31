@@ -137,6 +137,7 @@
 
 .calendar__month-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.5rem;
@@ -308,11 +309,26 @@
     font-size: 0.64rem;
   }
 
+  /* "Hoje" é longo em alguns idiomas: divide a linha com o mês e as setas. */
+  .calendar__month-bar {
+    gap: 0.25rem;
+  }
+
+  .calendar__month-bar [data-month-today] {
+    padding-inline: 0.35rem;
+  }
+
+  .calendar__month-title {
+    font-size: 0.875rem;
+  }
+
+  /* Três linhas sem se tocar: o dia, o total e os atrasados. */
   .calendar-grid__day {
-    height: 3rem;
+    height: 3.75rem;
   }
 
   .calendar-grid__day strong {
+    top: 1.3rem;
     right: 0.25rem;
     font-size: 1rem;
   }
