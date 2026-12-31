@@ -203,9 +203,16 @@ for (const [screen, { prepare, control }] of Object.entries(WITH_VOICE_NOTICE)) 
   test(`o aviso de voz que chega tarde não tira do lugar o controle em foco: ${screen}`, async ({
     page,
   }) => {
+    // Antes de abrir: ao estreitar a página já aberta, o WebKit refaz as linhas um quadro depois.
+    await page.setViewportSize({ width: 390, height: 844 });
     await holdVoices(page);
     await prepare(page);
-    await page.setViewportSize({ width: 390, height: 844 });
+    // A entrada da tela a desloca alguns pixels até a animação acabar.
+    await page
+      .locator('.screen')
+      .evaluate((screen) =>
+        Promise.all(screen.getAnimations({ subtree: true }).map((entry) => entry.finished))
+      );
     const field = page.locator(control);
     await field.focus();
     // Encostado na barra de baixo, como o Tab o deixa.
@@ -230,8 +237,7 @@ for (const [screen, { prepare, control }] of Object.entries(WITH_VOICE_NOTICE)) 
       const moved = await deliver(lang);
       await expect(notice).toBeVisible({ visible });
       expect(moved.now).toBeLessThan(1);
-      // O WebKit ainda assenta a tela em até 35 px; o aviso tem mais de 200 px.
-      expect(moved.later).toBeLessThan(60);
+      expect(moved.later).toBeLessThan(1);
       expect((await page.evaluate(readFocus)).covered).toBe(0);
     }
     await expect(field).toBeFocused();
