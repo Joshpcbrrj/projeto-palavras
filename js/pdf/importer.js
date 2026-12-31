@@ -129,20 +129,29 @@ async function fixSpacedLines(page, lines) {
 }
 
 /**
- * Reconstrói o texto de um PDF agrupando os fragmentos por linha (posição vertical).
+ * Texto de cada página de um PDF, agrupando os fragmentos por linha (posição vertical).
  * @param {object} pdf documento do pdf.js
+ * @param {{onPage?: (page: number, total: number) => void, signal?: AbortSignal}} [options]
+ * @returns {Promise<string[]>} cada linha termina em `\n`
  */
-export async function extractPdfText(pdf) {
-  let text = '';
+async function extractPdfPages(pdf, { onPage, signal } = {}) {
+  const pages = [];
   for (let number = 1; number <= pdf.numPages; number++) {
+    signal?.throwIfAborted();
     const page = await pdf.getPage(number);
     const content = await page.getTextContent();
     const lines = await fixSpacedLines(page, pageLines(content.items));
-    for (const line of lines) text += line.texto + '\n';
-    text += '\n';
+    pages.push(lines.map((line) => `${line.texto}\n`).join(''));
+    onPage?.(number, pdf.numPages);
   }
-  return text;
+  signal?.throwIfAborted();
+  return pages;
 }
+
+const joinPages = (pages) => pages.map((page) => `${page}\n`).join('');
+
+/** O texto de um PDF inteiro, com uma linha em branco entre as páginas. */
+export const extractPdfText = async (pdf) => joinPages(await extractPdfPages(pdf));
 
 /** Interpreta JSON exportado pelo app (v3) ou pelo analisador antigo. */
 export function parseJson(content, fileName) {
@@ -180,6 +189,78 @@ export function parseJson(content, fileName) {
   throw new ImportError(`"${fileName}" não tem um formato reconhecido.`);
 }
 
+/** Abre os bytes de um PDF, com a biblioteca do app ou a dos testes. */
+async function openPdf(binaryData, fileName, pdfjsLib) {
+  const lib = pdfjsLib || (await getPdfJs());
+  try {
+    // `isEvalSupported: false` impede o pdf.js de gerar código a partir das fontes do
+    // arquivo (CVE-2024-4367, que afeta a 2.16), e o XFA fica desligado. A CSP já bloqueia
+    // `eval`: é uma terceira barreira, para PDFs de qualquer origem.
+    return await lib.getDocument({
+      data: binaryData,
+      verbosity: 0,
+      isEvalSupported: false,
+      enableXfa: false,
+    }).promise;
+  } catch {
+    throw new ImportError(`Não foi possível abrir "${fileName}". O PDF pode estar corrompido.`);
+  }
+}
+
+/** O que o app guarda nas propriedades: o marcador do Caderno ou o pacote do material. */
+async function embeddedData(pdf) {
+  const { info } = await pdf.getMetadata().catch(() => ({ info: {} }));
+  // Caderno de Estudos: marcador próprio, verificado antes do pacote de material.
+  const marker = readNotebookMarker(info?.Keywords);
+  return {
+    marker,
+    pkg: marker ? null : decodePackage(info?.Keywords) || decodePackage(info?.Subject),
+  };
+}
+
+/** O PDF foi gerado pelo app? Lê só as propriedades, sem o texto. */
+export async function isAppPdf(binaryData, pdfjsLib) {
+  const pdf = await openPdf(binaryData, '', pdfjsLib);
+  try {
+    const { marker, pkg } = await embeddedData(pdf);
+    return Boolean(marker || pkg);
+  } finally {
+    pdf.destroy?.();
+  }
+}
+
+/**
+ * Lê um PDF uma vez. O de fora do app volta também com o texto das páginas e o documento aberto,
+ * que quem chamou fecha (`pdf.destroy()`); nos outros casos, e num erro, ele já sai fechado.
+ * @param {Uint8Array} binaryData
+ * @param {string} fileName
+ * @param {{pdfjsLib?: object, loadZip?: Function, onPage?: Function, signal?: AbortSignal}} [options]
+ * @returns {Promise<{material: object, pdf?: object, pages?: string[]}>}
+ */
+export async function readPdf(binaryData, fileName, { pdfjsLib, loadZip, onPage, signal } = {}) {
+  const pdf = await openPdf(binaryData, fileName, pdfjsLib);
+  let external = false;
+  try {
+    signal?.throwIfAborted();
+    const { marker, pkg } = await embeddedData(pdf);
+    if (marker) return { material: await openNotebookEntry(marker, fileName, { loadZip }) };
+    if (pkg) return { material: { ...pkg, fileName, origin: ORIGINS.PACKAGE } };
+
+    const pages = await extractPdfPages(pdf, { onPage, signal });
+    const text = joinPages(pages);
+    if (!text.trim()) {
+      throw new ImportError(
+        `"${fileName}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).`
+      );
+    }
+    const material = notebookEntryWithoutMarker(text, fileName) || parseText(text, fileName);
+    external = material.origin === ORIGINS.FREE_TEXT;
+    return external ? { material, pdf, pages } : { material };
+  } finally {
+    if (!external) pdf.destroy?.();
+  }
+}
+
 /**
  * Abre um PDF e devolve o material (ou a entrada do Caderno).
  * @param {Uint8Array} binaryData
@@ -188,37 +269,9 @@ export function parseJson(content, fileName) {
  * @param {{loadZip?: Function}} [options] fflate, para a cópia do Caderno completo
  */
 export async function parsePdf(binaryData, fileName, pdfjsLib, { loadZip } = {}) {
-  const lib = pdfjsLib || (await getPdfJs());
-  let pdf;
-  try {
-    // Só precisamos do texto e das propriedades; os avisos sobre fontes não importam aqui.
-    // `isEvalSupported: false` impede o pdf.js de gerar código a partir das fontes do
-    // arquivo (CVE-2024-4367, que afeta a 2.16). O app não desenha páginas e a CSP já
-    // bloqueia `eval`: é uma terceira barreira, para PDFs de qualquer origem.
-    pdf = await lib.getDocument({ data: binaryData, verbosity: 0, isEvalSupported: false }).promise;
-  } catch {
-    throw new ImportError(`Não foi possível abrir "${fileName}". O PDF pode estar corrompido.`);
-  }
-  try {
-    const { info } = await pdf.getMetadata().catch(() => ({ info: {} }));
-    // Caderno de Estudos: marcador próprio, verificado antes do pacote de material.
-    const marker = readNotebookMarker(info?.Keywords);
-    if (marker) return await openNotebookEntry(marker, fileName, { loadZip });
-    const pkg = decodePackage(info?.Keywords) || decodePackage(info?.Subject);
-    if (pkg) return { ...pkg, fileName, origin: ORIGINS.PACKAGE };
-
-    const text = await extractPdfText(pdf);
-    if (!text.trim()) {
-      throw new ImportError(
-        `"${fileName}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).`
-      );
-    }
-    const withoutMarker = notebookEntryWithoutMarker(text, fileName);
-    if (withoutMarker) return withoutMarker;
-    return parseText(text, fileName);
-  } finally {
-    pdf.destroy?.();
-  }
+  const { material, pdf } = await readPdf(binaryData, fileName, { pdfjsLib, loadZip });
+  pdf?.destroy?.();
+  return material;
 }
 
 /** Arquivo de áudio (ex.: o MP3 do kit de estudo, que fica na mesma pasta do PDF). */

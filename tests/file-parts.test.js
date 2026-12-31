@@ -32,8 +32,9 @@ describe('formato do arquivo que o visualizador abre', () => {
     ['sem-extensao', 'text/vtt', 'vtt'],
     ['caderno.json', 'application/json', null],
     ['caderno.json', 'text/plain', null],
-    ['livro.pdf', 'application/pdf', null],
-    ['livro.epub', '', null],
+    ['livro.pdf', 'application/pdf', 'pdf'],
+    ['livro.epub', '', 'epub'],
+    ['livro', 'application/epub+zip', 'epub'],
     ['foto.png', 'image/png', null],
   ])('%s (%s) → %s', (name, type, format) => {
     expect(viewerFormat({ name, type })).toBe(format);

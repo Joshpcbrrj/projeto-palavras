@@ -4,18 +4,27 @@ import { TYPES } from '../../config.js';
 import { html } from '../../core/dom.js';
 import { markdownHtml, parseMarkdown } from '../../core/markdown.js';
 import { ROUTES } from '../../core/nav.js';
-import { formatTime, pageOf, partsPage } from '../../study/file-parts.js';
+import {
+  PART_KINDS,
+  excerptText,
+  formatTime,
+  pageOf,
+  partsPage,
+  rangeSelection,
+  rowsPage,
+} from '../../study/file-parts.js';
 import {
   FILE_VIEWER_TEXTS,
   partMeta,
+  rowLabel,
   selectionText,
   sizeText,
   viewerText,
 } from '../../study/file-viewer-texts.js';
+import { EXTERNAL_ACCEPT } from '../../study/notebook-file-types.js';
 import { countWords } from '../../text/extract.js';
 
 const t = FILE_VIEWER_TEXTS;
-const ACCEPT = '.txt,.md,.srt,.vtt,text/plain,text/markdown,text/vtt';
 /** Nome da volta, pela tela que abriu o arquivo. */
 const BACK = Object.freeze({
   [ROUTES.WORDS]: 'Palavras',
@@ -43,7 +52,7 @@ const chooseHtml = (screen, label, style) => html`<button
   <input
     type="file"
     id="fileViewerInput"
-    accept="${ACCEPT}"
+    accept="${EXTERNAL_ACCEPT}"
     aria-label="${text(screen, t.input)}"
     hidden
   />`;
@@ -54,6 +63,7 @@ const headingHtml = (content) =>
 export const readingHtml = (screen) => html`<div class="card">
   ${backHtml(screen)} ${headingHtml(text(screen, t.title))}
   <p role="status">${text(screen, t.reading)}</p>
+  <progress class="file-viewer__progress" aria-label="${text(screen, t.progress)}" hidden></progress>
   <button type="button" class="btn btn--secondary" data-cancel>${text(screen, t.cancel)}</button>
 </div>`;
 
@@ -63,6 +73,28 @@ export const emptyHtml = (screen) => html`<div class="card">
   ${chooseHtml(screen, t.choose, 'primary')}
 </div>`;
 
+/** A escolha da vista do PDF e do EPUB. */
+const viewsHtml = (screen) => html`<fieldset class="segmented file-viewer__views">
+  <legend class="sr-only">${text(screen, t.view)}</legend>
+  ${[
+    ['pages', t.pagesView],
+    ['text', t.textView],
+  ].map(
+    ([value, label]) => html`<label class="segmented__option">
+      <input
+        type="radio"
+        name="fileView"
+        value="${value}"
+        ${screen.view === value ? html`checked` : ''}
+      />
+      <span>${text(screen, label)}</span>
+    </label>`
+  )}
+</fieldset>`;
+
+export const pageErrorHtml = (screen) =>
+  html`<p class="file-view__note" role="alert">${text(screen, t.pageError)}</p>`;
+
 /** A moldura com o arquivo aberto. A lista e o texto entram depois, cada um na sua área. */
 export const frameHtml = (screen) => html`<header class="card file-viewer__header">
     <div class="file-viewer__name">
@@ -71,7 +103,9 @@ export const frameHtml = (screen) => html`<header class="card file-viewer__heade
         ${sizeText(screen.opened, screen.words, screen.language)}
       </p>
     </div>
-    ${chooseHtml(screen, t.another, 'ghost')}
+    <div class="actions">
+      ${screen.pages ? viewsHtml(screen) : ''} ${chooseHtml(screen, t.another, 'ghost')}
+    </div>
   </header>
   <div class="file-viewer__columns">
     <section class="card" aria-labelledby="filePartsTitle">
@@ -147,10 +181,10 @@ const pagerHtml = (screen, { name, position, total, previous, next, label }) => 
 </div>`;
 
 export function listHtml(screen) {
-  const page = pageOf(screen.current);
-  const { parts, first, pages } = partsPage(screen.opened.doc, page);
+  const page = pageOf(screen.row);
+  const { rows, first, pages } = rowsPage(screen.opened.doc, page);
   return html`<ul class="file-parts">
-      ${parts.map((part, i) => partHtml(screen, part, first + i))}
+      ${rows.map((row, i) => rowHtml(screen, row, first + i))}
     </ul>
     ${
       pages > 1
@@ -166,57 +200,75 @@ export function listHtml(screen) {
     }`;
 }
 
-function partHtml(screen, part, index) {
-  const words = part.from === undefined ? countWords(part.text) : 0;
-  return html`<li class="file-part">
+/** O que vem embaixo do nome: as páginas ou os capítulos da linha, ou a parte, com as palavras. */
+function rowMeta({ opened: { doc }, language }, { from, to }) {
+  const part = doc.parts[from];
+  if (doc.kind === PART_KINDS.CUE) return partMeta(part, from, 0, language);
+  const words = countWords(excerptText(doc, rangeSelection(from, to)));
+  return partMeta(part, from, words, language, rowLabel(doc, { from, to }, language));
+}
+
+function rowHtml(screen, row, index) {
+  const title = row.title || rowLabel(screen.opened.doc, row, screen.language);
+  return html`<li class="${row.level ? 'file-part file-part--inner' : 'file-part'}">
     <input
       type="checkbox"
       data-select="${index}"
-      aria-label="${text(screen, t.select, { titulo: part.title })}"
+      aria-label="${text(screen, t.select, { titulo: title })}"
     />
     <button
       type="button"
       class="file-part__show"
       data-show="${index}"
-      ${index === screen.current ? html`aria-current="true"` : ''}
+      ${index === screen.row ? html`aria-current="true"` : ''}
     >
-      <span class="file-part__title">${part.title}</span>
-      <span class="file-part__meta" data-part-meta>${partMeta(part, index, words, screen.language)}</span>
+      <span class="file-part__title">${title}</span>
+      <span class="file-part__meta" data-part-meta>${rowMeta(screen, row)}</span>
       <span class="file-part__meta" data-selected-text hidden>${text(screen, t.selected)}</span>
     </button>
   </li>`;
 }
 
-/** O texto do meio: a seção atual do MD, ou as partes da página da lista. */
+/** O conteúdo do meio: a seção, a página ou o capítulo atual, ou as partes da página da lista. */
 export function viewHtml(screen) {
   const { doc, format } = screen.opened;
-  const { parts, first } = screen.bySection
+  const paged = doc.kind === PART_KINDS.PAGE;
+  const { parts, first } = screen.oneByOne
     ? { parts: [doc.parts[screen.current]], first: screen.current }
     : partsPage(doc, pageOf(screen.current));
   return html`<div
-      class="file-view"
+      class="${screen.showsPages ? 'file-view file-view--pages' : 'file-view'}"
       data-view
       role="region"
       aria-labelledby="fileContentTitle"
       tabindex="0"
     >
-      ${parts.map((part, i) => viewPartHtml(part, first + i, format))}
+      ${
+        screen.showsPages
+          ? html`<div class="file-view__part" data-view-part="${first}" data-page-slot></div>`
+          : parts.map((part, i) => viewPartHtml(screen, part, first + i, format))
+      }
     </div>
     ${
-      screen.bySection && doc.parts.length > 1
+      screen.oneByOne && doc.parts.length > 1
         ? pagerHtml(screen, {
             name: 'step',
             position: screen.current,
             total: doc.parts.length,
-            previous: t.previousPart,
-            next: t.nextPart,
-            label: t.part,
+            previous: paged ? t.previousPdfPage : t.previousPart,
+            next: paged ? t.nextPdfPage : t.nextPart,
+            label: paged ? t.page : t.part,
           })
         : ''
     }`;
 }
 
-function viewPartHtml(part, index, format) {
+function viewPartHtml(screen, part, index, format) {
+  if (screen.pages) {
+    return html`<div class="file-view__part file-view__part--prose" data-view-part="${index}">
+      ${part.text || html`<p class="file-view__note">${text(screen, t.noText)}</p>`}
+    </div>`;
+  }
   if (format === 'md') {
     return html`<div class="file-view__part file-view__part--markdown" data-view-part="${index}">
       ${markdownHtml(parseMarkdown(part.text), { tituloBase: 3 })}
@@ -234,6 +286,7 @@ export function countText(screen) {
       free: Boolean(free),
       selected: selected.size,
       words: free ? countWords(free) : selectedWords,
+      kind: screen.opened.doc.kind,
     },
     screen.language
   );

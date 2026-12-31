@@ -178,6 +178,7 @@ describe('importação de arquivos de texto e JSON', () => {
         data: new Uint8Array([1, 2]),
         verbosity: 0,
         isEvalSupported: false,
+        enableXfa: false,
       });
       expect(pdf.destroy).toHaveBeenCalledOnce();
     });

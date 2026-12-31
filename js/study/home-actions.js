@@ -71,9 +71,9 @@ export const FILE_KINDS = Object.freeze([
 ]);
 
 /**
- * Para onde vai o arquivo do "Ler": o TXT, o MD e as legendas, para o visualizador (Prompt 5), que
- * também reconhece um arquivo do app e o manda para o lugar dele (por isso o `.shn` passa por lá).
- * O PDF e o EPUB, para a tela Revisar, com o leitor do formato.
+ * Para onde vai o arquivo do "Ler": o visualizador (Prompt 5), que também reconhece um arquivo do
+ * app e o manda para o lugar dele (por isso o `.shn` passa por lá). Um formato que ele não abre vai
+ * para a tela Revisar, que o lê ou explica a recusa.
  * @param {string} kind chave de `FILE_KINDS`
  * @param {File[]} files
  * @returns {{route: string, file?: File, groups?: {format: string, files: File[]}[]}}
@@ -108,8 +108,8 @@ export function notebookFilesTarget(files) {
 /**
  * "Criar conteúdo" (Prompt 3, Decisões 80c e 81b): um cartão por tipo, na ordem da demo. É o
  * lugar único que cada etapa troca: o destino (`href`, ou `ler` para o menu dos formatos) e a
- * ajuda, que diz só o que já existe. Idiomas leva à subpágina; Ler abre os arquivos como o antigo
- * "Abrir arquivo" (até o Prompt 5); os outros, o editor geral com o tipo.
+ * ajuda, que diz só o que já existe. Idiomas leva à subpágina; Ler abre o arquivo no visualizador
+ * (Prompt 5); os outros, o editor geral com o tipo.
  */
 export const CONTENT_CARDS = Object.freeze([
   Object.freeze({
@@ -130,7 +130,7 @@ export const CONTENT_CARDS = Object.freeze([
     key: 'ler',
     icon: '📖',
     titulo: 'Ler',
-    ajuda: 'Escolha o formato e abra o arquivo para ler ou estudar',
+    ajuda: 'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar',
     ler: true,
   }),
   Object.freeze({

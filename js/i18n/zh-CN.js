@@ -72,7 +72,6 @@ export default {
   'Uma tradução por frase, na mesma ordem do texto.': '按原文顺序，每行输入一个句子的翻译。',
   'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
     '可选。按相同顺序为每个句子输入一行翻译。',
-  '📎 Abrir texto ou legenda': '📎 打开文本或字幕',
   '🧹 Limpar': '🧹 清除',
   '🎧 Ouvir texto': '🎧 聆听文本',
   'Exportar para estudar depois': '导出以便稍后学习',
@@ -86,7 +85,6 @@ export default {
   'Nenhum arquivo aberto': '没有打开的文件',
   'Cole suas palavras soltas': '粘贴单词',
   'Cole um texto com frases': '粘贴包含句子的文本',
-  '📎 Abrir arquivo .txt': '📎 打开 .txt 文件',
   '✨ Usar exemplo': '✨ 使用示例',
   'Continuar →': '继续 →',
   'Pratique palavras em flashcards com pronúncia.': '通过单词卡和发音练习单词。',
@@ -1329,7 +1327,6 @@ export default {
   'Texto, frases e palavras, com áudio e flashcards': '文本、句子和单词，配有音频和闪卡',
   'Título e texto, para documentação técnica ou geral': '标题和正文，用于技术或一般文档',
   Ler: '阅读',
-  'Escolha o formato e abra o arquivo para ler ou estudar': '选择格式并打开文件进行阅读或学习',
   'Uma página do diário, com a data de hoje': '一页日记，带今天的日期',
   'Escreva o que quiser, do seu jeito': '随心书写，按你的方式',
   'Frases (citações)': '句子（引语）',
@@ -1794,4 +1791,25 @@ export default {
   Selecionar: '选择',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     '该范围内没有部分。请使用 1 到 {total} 的编号。',
+
+  // PDF e EPUB no visualizador (Prompt 5, parte 1b).
+  'Páginas lidas': '已读取的页面',
+  'Páginas: {n}': '页数：{n}',
+  'Marcadores: {n}': '书签：{n}',
+  'Capítulos: {n}': '章节：{n}',
+  'Selecionadas: {n} de {total}': '已选择：{n}/{total}',
+  'Página anterior': '上一页',
+  'Próxima página': '下一页',
+  'Partes {n}–{ate}': '第 {n}–{ate} 部分',
+  'Página {n}': '第 {n} 页',
+  'Páginas {n}–{ate}': '第 {n}–{ate} 页',
+  'Vista do arquivo': '文件视图',
+  'Esta parte não tem texto.': '这部分没有文字。',
+  'Não foi possível mostrar esta página. O texto dela está na vista Texto.':
+    '无法显示此页面。其文字在“文本”视图中。',
+  'Páginas selecionadas: {n}': '已选择的页面：{n}',
+  'Use o número da página.': '请使用页码。',
+  'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
+    '查看 PDF、EPUB、字幕或文本，并选择要学习的内容',
+  '📎 Abrir arquivo': '📎 打开文件',
 };

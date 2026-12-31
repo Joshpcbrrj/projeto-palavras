@@ -75,7 +75,6 @@ export default {
     'Una traduzione per frase, nello stesso ordine del testo.',
   'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
     'Facoltativo. Inserisci una riga di traduzione per ogni frase, nello stesso ordine.',
-  '📎 Abrir texto ou legenda': '📎 Apri testo o sottotitoli',
   '🧹 Limpar': '🧹 Cancella',
   '🎧 Ouvir texto': '🎧 Ascolta il testo',
   'Exportar para estudar depois': 'Esporta per studiare in seguito',
@@ -90,7 +89,6 @@ export default {
   'Nenhum arquivo aberto': 'Nessun file aperto',
   'Cole suas palavras soltas': 'Incolla parole singole',
   'Cole um texto com frases': 'Incolla un testo con frasi',
-  '📎 Abrir arquivo .txt': '📎 Apri un file .txt',
   '✨ Usar exemplo': '✨ Usa un esempio',
   'Continuar →': 'Continua →',
   'Pratique palavras em flashcards com pronúncia.': 'Esercitati con le parole usando schede audio.',
@@ -1412,8 +1410,6 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Titolo e testo, per documentazione tecnica o generale',
   Ler: 'Leggi',
-  'Escolha o formato e abra o arquivo para ler ou estudar':
-    'Scegli il formato e apri il file per leggere o studiare',
   'Uma página do diário, com a data de hoje': 'Una pagina di diario, con la data di oggi',
   'Escreva o que quiser, do seu jeito': 'Scrivi quello che vuoi, a modo tuo',
   'Frases (citações)': 'Frasi (citazioni)',
@@ -1913,4 +1909,25 @@ export default {
   Selecionar: 'Seleziona',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'Non ci sono parti in questo intervallo. Usa numeri da 1 a {total}.',
+
+  // PDF e EPUB no visualizador (Prompt 5, parte 1b).
+  'Páginas lidas': 'Pagine lette',
+  'Páginas: {n}': 'Pagine: {n}',
+  'Marcadores: {n}': 'Segnalibri: {n}',
+  'Capítulos: {n}': 'Capitoli: {n}',
+  'Selecionadas: {n} de {total}': 'Selezionate: {n} di {total}',
+  'Página anterior': 'Pagina precedente',
+  'Próxima página': 'Pagina successiva',
+  'Partes {n}–{ate}': 'Parti {n}–{ate}',
+  'Página {n}': 'Pagina {n}',
+  'Páginas {n}–{ate}': 'Pagine {n}–{ate}',
+  'Vista do arquivo': 'Vista del file',
+  'Esta parte não tem texto.': 'Questa parte non ha testo.',
+  'Não foi possível mostrar esta página. O texto dela está na vista Texto.':
+    'Impossibile mostrare questa pagina. Il suo testo è nella vista Testo.',
+  'Páginas selecionadas: {n}': 'Pagine selezionate: {n}',
+  'Use o número da página.': 'Usa il numero della pagina.',
+  'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
+    'Guarda un PDF, un EPUB, dei sottotitoli o un testo e scegli cosa studiare',
+  '📎 Abrir arquivo': '📎 Apri file',
 };

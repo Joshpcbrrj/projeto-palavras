@@ -58,21 +58,23 @@ describe('ações da tela inicial (E13)', () => {
 });
 
 describe('destino dos arquivos abertos na tela inicial', () => {
-  test('o EPUB vai para o leitor de EPUB da tela Revisar; o PDF, para a área PDF', () => {
-    const files = [file('livro.epub')];
+  test('um formato que o visualizador não abre vai para a área do formato na tela Revisar', () => {
+    const files = [file('foto.png')];
     expect(openFileTarget('epub', files)).toEqual({
       route: 'revisar?area=epub',
       groups: [{ format: 'EPUB', files }],
     });
-    const chosen = [file('a.pdf')];
+    const chosen = [file('caderno.json')];
     expect(openFileTarget('pdf', chosen)).toEqual({
       route: 'revisar?area=pdf',
       groups: [{ format: 'PDF', files: chosen }],
     });
   });
 
-  test('TXT, MD, legenda e o `.shn` escolhido no Ler vão para o visualizador (Prompt 5)', () => {
+  test('PDF, EPUB, TXT, MD, legenda e o `.shn` escolhido no Ler vão para o visualizador (Prompt 5)', () => {
     for (const [kind, name] of [
+      ['pdf', 'a.pdf'],
+      ['epub', 'a.epub'],
       ['srt', 'a.srt'],
       ['srt', 'a.vtt'],
       ['txt', 'a.txt'],

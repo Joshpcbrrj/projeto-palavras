@@ -77,7 +77,6 @@ export default {
     'One translation per sentence, in the same order as the text.',
   'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
     'Optional. Enter one translation line for each sentence, in the same order.',
-  '📎 Abrir texto ou legenda': '📎 Open text or subtitles',
   '🧹 Limpar': '🧹 Clear',
   '🎧 Ouvir texto': '🎧 Listen to text',
   'Exportar para estudar depois': 'Export for later study',
@@ -93,7 +92,6 @@ export default {
   'Nenhum arquivo aberto': 'No file open',
   'Cole suas palavras soltas': 'Paste individual words',
   'Cole um texto com frases': 'Paste sentences',
-  '📎 Abrir arquivo .txt': '📎 Open a .txt file',
   '✨ Usar exemplo': '✨ Use an example',
   'Continuar →': 'Continue →',
   'Tem um PDF exportado pelo app? Use Revisar arquivo para retomar o estudo.':
@@ -1403,8 +1401,6 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Title and text, for technical or general documentation',
   Ler: 'Read',
-  'Escolha o formato e abra o arquivo para ler ou estudar':
-    'Choose the format and open the file to read or study',
   'Uma página do diário, com a data de hoje': "A journal page, with today's date",
   'Escreva o que quiser, do seu jeito': 'Write whatever you want, your way',
   'Frases (citações)': 'Sentences (quotes)',
@@ -1897,4 +1893,25 @@ export default {
   Selecionar: 'Select',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'There are no parts in that range. Use numbers from 1 to {total}.',
+
+  // PDF e EPUB no visualizador (Prompt 5, parte 1b).
+  'Páginas lidas': 'Pages read',
+  'Páginas: {n}': 'Pages: {n}',
+  'Marcadores: {n}': 'Bookmarks: {n}',
+  'Capítulos: {n}': 'Chapters: {n}',
+  'Selecionadas: {n} de {total}': 'Selected: {n} of {total}',
+  'Página anterior': 'Previous page',
+  'Próxima página': 'Next page',
+  'Partes {n}–{ate}': 'Parts {n}–{ate}',
+  'Página {n}': 'Page {n}',
+  'Páginas {n}–{ate}': 'Pages {n}–{ate}',
+  'Vista do arquivo': 'File view',
+  'Esta parte não tem texto.': 'This part has no text.',
+  'Não foi possível mostrar esta página. O texto dela está na vista Texto.':
+    'This page could not be shown. Its text is in the Text view.',
+  'Páginas selecionadas: {n}': 'Selected pages: {n}',
+  'Use o número da página.': 'Use the page number.',
+  'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
+    'View a PDF, EPUB, subtitles or text and choose what to study',
+  '📎 Abrir arquivo': '📎 Open file',
 };

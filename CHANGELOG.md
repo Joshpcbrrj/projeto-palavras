@@ -5,6 +5,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.59.0] - 2026-12-31
+
+### Adicionado
+
+- PDF e EPUB de fora do app abrem no visualizador (Prompt 5, parte 1b), com a lista de marcadores, páginas ou capítulos, as vistas "Páginas" e "Texto", a seleção por capítulo, por intervalo de páginas ou livre sobre a página, e o progresso da leitura de um PDF, que pode ser cancelada.
+
+### Alterado
+
+- O "Abrir arquivo" das telas Textos, Frases e Palavras aceita também PDF e EPUB.
+- A ajuda do cartão "Ler" cita o que dá para ver e escolher.
+
 ### Documentação
 
 - Revisão em contexto limpo antes de abrir um PR com tela ou fluxo novo, com a contagem dos achados no PR (Decisão 122).

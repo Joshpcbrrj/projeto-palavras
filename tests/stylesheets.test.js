@@ -39,10 +39,11 @@ import { normalizedCss, readRepoFile, stylesheetPaths } from './helpers/styleshe
 // token `--foco`, e reserva na rolagem o espaço da barra do celular e do anel nos diálogos: de 780 para 781 regras.
 // A parte 4 (3.57.7) aumenta a célula do mês e compacta a barra dele até 400 px (screens/calendar.css) e
 // desenha a seta do seletor de idioma (layout/structure.css): 3 regras. A parte 1a do Prompt 5 (3.58.0)
-// acrescenta o visualizador de arquivos (screens/file-viewer.css): 33 regras.
+// acrescenta o visualizador de arquivos (screens/file-viewer.css): 33 regras. A parte
+// 1b (3.59.0) acrescenta as páginas do PDF e do EPUB, as vistas e o progresso da leitura: 18 regras.
 const REFERENCE = Object.freeze({
-  sha256: 'eaf7aaa0a686922df6b598706c71eedeafddd6d255f05a231edbba199bd133f0',
-  rules: 817,
+  sha256: '52ff7523af7fa8443a22e852d0822f5d2a7ef1c53af5e86e1c9480a10840c6da',
+  rules: 835,
 });
 
 const ROOT = path.resolve(import.meta.dirname, '..');

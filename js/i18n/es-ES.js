@@ -75,7 +75,6 @@ export default {
     'Una traducción por frase, en el mismo orden del texto.',
   'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
     'Opcional. Escribe una línea de traducción por frase, en el mismo orden.',
-  '📎 Abrir texto ou legenda': '📎 Abrir texto o subtítulos',
   '🧹 Limpar': '🧹 Limpiar',
   '🎧 Ouvir texto': '🎧 Escuchar texto',
   'Exportar para estudar depois': 'Exportar para estudiar después',
@@ -90,7 +89,6 @@ export default {
   'Nenhum arquivo aberto': 'Ningún archivo abierto',
   'Cole suas palavras soltas': 'Pega palabras sueltas',
   'Cole um texto com frases': 'Pega un texto con frases',
-  '📎 Abrir arquivo .txt': '📎 Abrir archivo .txt',
   '✨ Usar exemplo': '✨ Usar ejemplo',
   'Continuar →': 'Continuar →',
   'Pratique palavras em flashcards com pronúncia.':
@@ -1415,8 +1413,6 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Título y texto, para documentación técnica o general',
   Ler: 'Leer',
-  'Escolha o formato e abra o arquivo para ler ou estudar':
-    'Elige el formato y abre el archivo para leer o estudiar',
   'Uma página do diário, com a data de hoje': 'Una página del diario, con la fecha de hoy',
   'Escreva o que quiser, do seu jeito': 'Escribe lo que quieras, a tu manera',
   'Frases (citações)': 'Frases (citas)',
@@ -1914,4 +1910,25 @@ export default {
   Selecionar: 'Seleccionar',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'No hay partes en ese intervalo. Usa números del 1 al {total}.',
+
+  // PDF e EPUB no visualizador (Prompt 5, parte 1b).
+  'Páginas lidas': 'Páginas leídas',
+  'Páginas: {n}': 'Páginas: {n}',
+  'Marcadores: {n}': 'Marcadores: {n}',
+  'Capítulos: {n}': 'Capítulos: {n}',
+  'Selecionadas: {n} de {total}': 'Seleccionadas: {n} de {total}',
+  'Página anterior': 'Página anterior',
+  'Próxima página': 'Página siguiente',
+  'Partes {n}–{ate}': 'Partes {n}–{ate}',
+  'Página {n}': 'Página {n}',
+  'Páginas {n}–{ate}': 'Páginas {n}–{ate}',
+  'Vista do arquivo': 'Vista del archivo',
+  'Esta parte não tem texto.': 'Esta parte no tiene texto.',
+  'Não foi possível mostrar esta página. O texto dela está na vista Texto.':
+    'No se pudo mostrar esta página. Su texto está en la vista Texto.',
+  'Páginas selecionadas: {n}': 'Páginas seleccionadas: {n}',
+  'Use o número da página.': 'Usa el número de la página.',
+  'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
+    'Mira un PDF, EPUB, subtítulos o texto y elige qué estudiar',
+  '📎 Abrir arquivo': '📎 Abrir archivo',
 };

@@ -9,6 +9,7 @@ import { ROUTES } from '../../core/nav.js';
 import { NOTEBOOK_FILES } from '../../files/importer.js';
 import { isAudioFile, readFile } from '../../pdf/importer.js';
 import { isEpubFile, readEpubFile } from '../../epub/importer.js';
+import { isAppFile } from '../../services/external-file.js';
 import { viewerFormat } from '../../study/file-parts.js';
 import { NOTEBOOK_FORMAT } from '../../study/notebook.js';
 import { openInViewer } from '../../ui/fileViewerLink.js';
@@ -42,11 +43,28 @@ export function bind(screen) {
 /** Seleção por clique, teclado ou arrastar e soltar numa área de arquivos. */
 export function bindArea(screen, area, input, format) {
   // Um arquivo de fora, escolhido sozinho, abre no visualizador; vários seguem para a lista, onde
-  // se combinam (D4 do Prompt 5).
-  const choose = (files) => {
-    if (files.length === 1 && viewerFormat(files[0])) {
-      openInViewer({ file: files[0], route: ROUTES.REVISAR, focus: `#${area.id}` });
-    } else screen.open(files, format);
+  // se combinam (D4 do Prompt 5). O PDF e o EPUB do app abrem aqui mesmo, sem passar por ele.
+  const choose = async (files) => {
+    const [file] = files;
+    const turn = (screen.choosing = {});
+    const kind = files.length === 1 && viewerFormat(file);
+    if (!kind) {
+      screen.open(files, format);
+      return;
+    }
+    if (kind === 'pdf' || kind === 'epub') {
+      const status = $('#filesStatus', screen.root);
+      status.textContent = `Lendo ${file.name} (1 de 1)…`;
+      const own = await isAppFile(file);
+      // A pessoa escolheu outro arquivo ou saiu da tela enquanto este era conferido.
+      if (screen.choosing !== turn || !area.isConnected) return;
+      status.textContent = '';
+      if (own) {
+        screen.open(files, format);
+        return;
+      }
+    }
+    openInViewer({ file, route: ROUTES.REVISAR, focus: `#${area.id}` });
   };
   input.addEventListener('change', () => {
     choose(Array.from(input.files || []));

@@ -1,11 +1,12 @@
 /**
  * Visualizador de arquivos (Prompt 5, Decisões 14 e 74f): abre um arquivo de fora do app, mostra
- * as partes e o texto e deixa escolher um trecho. Nesta etapa abre TXT, MD, SRT e VTT, e o estudo
- * usa o arquivo inteiro.
+ * as partes e o conteúdo e deixa escolher um trecho. Abre PDF, EPUB, TXT, MD, SRT e VTT. Nesta
+ * etapa, o estudo usa o arquivo inteiro.
  *
  * O arquivo fica só na memória da tela. Cada leitura tem a sua vez (`turn`): trocar de arquivo,
- * cancelar ou sair descarta a anterior, mesmo que ela termine depois. A lógica das partes fica em
- * `study/file-parts.js`; o desenho, em `screens/file-viewer/views.js`.
+ * cancelar ou sair descarta a anterior, mesmo que ela termine depois, e fecha o documento aberto. A
+ * lógica das partes fica em `study/file-parts.js` e `study/page-parts.js`; o desenho, em
+ * `screens/file-viewer/views.js`.
  */
 
 import { TYPES } from '../config.js';
@@ -22,11 +23,15 @@ import {
   initialSelection,
   pageOf,
   rangeSelection,
+  rowAt,
+  rowOf,
+  viewerFormat,
 } from '../study/file-parts.js';
 import { FILE_VIEWER_TEXTS, viewerText } from '../study/file-viewer-texts.js';
 import { textStudyItems } from '../study/open-materials.js';
 import { countWords } from '../text/extract.js';
 import { confirmLeaveUnsaved } from '../ui/dialog.js';
+import { createFilePages } from '../ui/filePages.js';
 import { pendingDraft, viewerDraft } from '../ui/fileViewerLink.js';
 import { toast } from '../ui/toast.js';
 import { chooseRange } from './file-viewer/range.js';
@@ -34,6 +39,7 @@ import {
   emptyHtml,
   frameHtml,
   listHtml,
+  pageErrorHtml,
   readingHtml,
   viewHtml,
   countText,
@@ -47,6 +53,10 @@ const STUDY_ROUTES = Object.freeze({
   [TYPES.WORDS]: ROUTES.WORDS,
 });
 
+/** Formatos mostrados uma parte por vez: a seção, a página ou o capítulo. */
+const ONE_BY_ONE = new Set([PART_KINDS.SECTION, PART_KINDS.PAGE, PART_KINDS.CHAPTER]);
+const RESIZE_WAIT = 200;
+
 export class FileViewerScreen {
   /**
    * @param {{file?: File, from?: string}} [params] o arquivo escolhido e a tela que o abriu. Sem
@@ -56,14 +66,20 @@ export class FileViewerScreen {
     this.file = file;
     this.from = from;
     this.turn = 0;
+    this.view = 'pages';
     this.reset();
   }
 
-  /** Esquece o arquivo aberto. */
+  /** Esquece o arquivo aberto e para a leitura em curso. */
   reset() {
+    this.controller?.abort();
+    this.pages?.close();
+    this.opened?.close();
+    this.pages = null;
     this.opened = null;
     this.selected = new Set();
     this.current = 0;
+    this.row = 0;
     this.free = '';
   }
 
@@ -76,9 +92,14 @@ export class FileViewerScreen {
     this.onSelection = () => this.readFreeSelection();
     this.onClick = (event) => this.click(event);
     this.onChange = (event) => this.change(event);
+    this.onResize = () => {
+      clearTimeout(this.resizing);
+      this.resizing = setTimeout(() => this.showPage(), RESIZE_WAIT);
+    };
     document.addEventListener('idioma-interface-alterado', this.redraw);
     document.addEventListener('selectionchange', this.onSelection);
     window.addEventListener('beforeunload', this.beforeUnload);
+    window.addEventListener('resize', this.onResize);
     root.addEventListener('click', this.onClick);
     root.addEventListener('change', this.onChange);
     render(
@@ -100,6 +121,8 @@ export class FileViewerScreen {
     document.removeEventListener('idioma-interface-alterado', this.redraw);
     document.removeEventListener('selectionchange', this.onSelection);
     window.removeEventListener('beforeunload', this.beforeUnload);
+    window.removeEventListener('resize', this.onResize);
+    clearTimeout(this.resizing);
     this.root.removeEventListener('click', this.onClick);
     this.root.removeEventListener('change', this.onChange);
   }
@@ -120,25 +143,40 @@ export class FileViewerScreen {
     this.reset();
     this.reading = true;
     this.draw();
+    const { signal } = (this.controller = new AbortController());
     let opened = null;
     let failed = null;
     try {
-      opened = await readExternalFile(file);
+      opened = await readExternalFile(file, {
+        signal,
+        onProgress: (page, total) => mine === this.turn && this.showProgress(page, total),
+      });
     } catch (error) {
       failed = error;
     }
-    if (mine !== this.turn) return;
+    if (mine !== this.turn) {
+      opened?.close();
+      return;
+    }
     this.reading = false;
     if (failed) toast.erro(failed.message);
     else if (!opened) {
       if ((await this.openOwnFile(file)) || mine !== this.turn) return;
     } else {
       this.opened = opened;
+      if (opened.pdf || opened.book) this.pages = createFilePages(opened);
       this.words = countWords(documentText(opened.doc));
       this.selected = initialSelection(opened.doc);
     }
     this.draw();
     this.focus('h1');
+  }
+
+  showProgress(page, total) {
+    const progress = this.$('progress');
+    progress.max = total;
+    progress.value = page;
+    progress.hidden = false;
   }
 
   /** Outra tela perde o texto não salvo na de origem: pergunta antes. */
@@ -154,8 +192,9 @@ export class FileViewerScreen {
   async openOwnFile(file) {
     if (pendingDraft() && !(await this.mayLeave())) return false;
     toast.info(t.ownFile);
-    navigate(`${ROUTES.REVISAR}?area=${REVIEW_AREAS.PDF}`, {
-      groups: [{ format: 'PDF', files: [file] }],
+    const format = viewerFormat(file) === 'epub' ? 'EPUB' : 'PDF';
+    navigate(`${ROUTES.REVISAR}?area=${REVIEW_AREAS[format]}`, {
+      groups: [{ format, files: [file] }],
       ownFile: true,
     });
     return true;
@@ -173,8 +212,13 @@ export class FileViewerScreen {
     return currentUiLanguage();
   }
 
-  get bySection() {
-    return this.opened.doc.kind === PART_KINDS.SECTION;
+  get oneByOne() {
+    return ONE_BY_ONE.has(this.opened.doc.kind);
+  }
+
+  /** A vista "Páginas" está na tela? Só o PDF e o EPUB a têm. */
+  get showsPages() {
+    return Boolean(this.pages) && this.view === 'pages';
   }
 
   draw() {
@@ -197,17 +241,42 @@ export class FileViewerScreen {
   drawView() {
     this.free = '';
     render(this.$('[data-view-area]'), viewHtml(this));
+    this.showPage();
+  }
+
+  /** Desenha a página ou o capítulo atual, na largura que a tela tem agora. */
+  async showPage() {
+    if (!this.showsPages) return;
+    const { pages, current } = this;
+    const slot = this.$('[data-page-slot]');
+    slot.replaceChildren(pages.element);
+    try {
+      await pages.show(current);
+    } catch (error) {
+      if (!slot.isConnected || pages !== this.pages) return;
+      console.error(error);
+      render(slot, pageErrorHtml(this));
+    }
   }
 
   /** Atualiza as marcas e a contagem sem redesenhar a lista, para o foco não sair do lugar. */
   updateSelection() {
-    const { parts } = this.opened.doc;
+    const { doc } = this.opened;
     for (const box of this.root.querySelectorAll('[data-select]')) {
-      const on = this.selected.has(Number(box.dataset.select));
-      box.checked = on;
+      const { from, to } = rowOf(doc, Number(box.dataset.select));
+      const total = to - from + 1;
+      let n = 0;
+      for (let part = from; part <= to; part++) n += this.selected.has(part);
+      box.checked = n === total;
+      box.indeterminate = n > 0 && n < total;
       const item = box.closest('li');
-      item.classList.toggle('file-part--selected', on);
-      item.querySelector('[data-selected-text]').hidden = !on;
+      item.classList.toggle('file-part--selected', n > 0);
+      const label = item.querySelector('[data-selected-text]');
+      label.hidden = !n;
+      label.textContent = viewerText(n < total ? t.selectedSome : t.selected, this.language, {
+        n,
+        total,
+      });
     }
     for (const part of this.root.querySelectorAll('[data-view-part]')) {
       part.classList.toggle(
@@ -215,12 +284,12 @@ export class FileViewerScreen {
         this.selected.has(Number(part.dataset.viewPart))
       );
     }
-    const every = this.selected.size === parts.length;
+    const every = this.selected.size === doc.parts.length;
     this.$('[data-select-all]').textContent = viewerText(
       every ? t.clear : t.selectAll,
       this.language
     );
-    this.selectedWords = countWords(excerptText(this.opened.doc, this.selected));
+    this.selectedWords = countWords(excerptText(doc, this.selected));
     this.updateCount();
   }
 
@@ -230,17 +299,18 @@ export class FileViewerScreen {
     }
   }
 
-  /** Leva a uma parte: a página da lista, o texto e a rolagem. */
-  goTo(index) {
-    const samePage = pageOf(index) === pageOf(this.current);
+  /** Leva a uma parte: a página da lista, o conteúdo e a rolagem. */
+  goTo(index, row = rowAt(this.opened.doc, index)) {
+    const samePage = pageOf(row) === pageOf(this.row);
     this.current = index;
+    this.row = row;
     if (!samePage) this.drawParts();
     else {
       for (const button of this.root.querySelectorAll('[data-show]')) {
-        if (Number(button.dataset.show) === index) button.setAttribute('aria-current', 'true');
+        if (Number(button.dataset.show) === row) button.setAttribute('aria-current', 'true');
         else button.removeAttribute('aria-current');
       }
-      if (this.bySection) this.drawView();
+      if (this.oneByOne) this.drawView();
     }
     this.updateSelection();
     this.$(`[data-view-part="${index}"]`)?.scrollIntoView?.({ block: 'nearest' });
@@ -269,9 +339,9 @@ export class FileViewerScreen {
     else if ('selectAll' in dataset) this.toggleAll();
     else if ('range' in dataset) this.selectRange();
     else if ('goUse' in dataset) this.focus('#fileUseTitle');
-    else if (dataset.show) this.goTo(Number(dataset.show));
-    else if (dataset.step) this.move('step', Number(dataset.step), 1);
-    else if (dataset.page) this.move('page', Number(dataset.page), PARTS_PER_PAGE);
+    else if (dataset.show) this.goToRow(Number(dataset.show));
+    else if (dataset.step) this.move('step', Number(dataset.step));
+    else if (dataset.page) this.move('page', Number(dataset.page));
     else this.study(dataset.study);
   }
 
@@ -280,10 +350,16 @@ export class FileViewerScreen {
       const [file] = target.files;
       target.value = '';
       if (file) this.load(file);
+    } else if (target.name === 'fileView') {
+      this.view = target.value;
+      this.drawView();
+      this.updateSelection();
     } else {
-      const index = Number(target.dataset.select);
-      if (target.checked) this.selected.add(index);
-      else this.selected.delete(index);
+      const { from, to } = rowOf(this.opened.doc, Number(target.dataset.select));
+      for (const part of rangeSelection(from, to)) {
+        if (target.checked) this.selected.add(part);
+        else this.selected.delete(part);
+      }
       this.updateSelection();
     }
   }
@@ -291,6 +367,7 @@ export class FileViewerScreen {
   cancel() {
     this.turn++;
     this.reading = false;
+    this.controller.abort();
     navigate(this.from);
   }
 
@@ -308,13 +385,17 @@ export class FileViewerScreen {
     this.goTo(Math.min(...range));
   }
 
+  goToRow(row) {
+    this.goTo(rowOf(this.opened.doc, row).from, row);
+  }
+
   /**
    * Os botões de ir e voltar, uma parte ou uma página por vez. Na ponta, o botão usado se desliga,
    * e o foco vai para o outro.
    */
-  move(name, step, size) {
-    const page = pageOf(this.current) * PARTS_PER_PAGE;
-    this.goTo(size === 1 ? this.current + step : page + step * size);
+  move(name, step) {
+    if (name === 'step') this.goTo(this.current + step);
+    else this.goToRow((pageOf(this.row) + step) * PARTS_PER_PAGE);
     const used = this.$(`[data-${name}="${step}"]`);
     (used.disabled ? this.$(`[data-${name}="${-step}"]`) : used).focus();
   }

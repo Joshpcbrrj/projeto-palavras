@@ -6,6 +6,10 @@ import { FILE_VIEWER_TEXTS, viewerText } from '../../study/file-viewer-texts.js'
 import { openDialog } from '../../ui/dialog.js';
 
 const t = FILE_VIEWER_TEXTS;
+const HELP = Object.freeze({
+  [PART_KINDS.CUE]: t.rangeHelpCues,
+  [PART_KINDS.PAGE]: t.rangeHelpPages,
+});
 
 /**
  * Pede o intervalo.
@@ -22,7 +26,7 @@ export async function chooseRange(doc, language) {
   </label>`;
   await openDialog({
     titulo: text(t.rangeTitle),
-    message: text(doc.kind === PART_KINDS.CUE ? t.rangeHelpCues : t.rangeHelp),
+    message: text(HELP[doc.kind] ?? t.rangeHelp),
     body: html`<form data-i18n-ignore novalidate>
       <div class="grid-2 grid-2--compact">
         ${field('rangeFrom', t.from)} ${field('rangeTo', t.to)}

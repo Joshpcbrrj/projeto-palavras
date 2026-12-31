@@ -171,19 +171,14 @@ describe('tela inicial organizada pelo Caderno (E13)', () => {
     expect(navigations).toEqual([{ rota: 'arquivo', params: { file, from: '' } }]);
   });
 
-  test.each([
-    ['pdf', 'texto.pdf', '.pdf', 'revisar?area=pdf', 'PDF'],
-    ['epub', 'livro.epub', '.epub', 'revisar?area=epub', 'EPUB'],
-  ])('Ler %s: escolhe no formato e abre na tela Revisar', (kind, name, ext, rota, format) => {
+  test('Ler com um formato que o visualizador não abre: a tela Revisar o lê ou recusa', () => {
     mount();
-    const input = root.querySelector('#homeFile');
-    const click = vi.spyOn(input, 'click');
-    root.querySelector(`[data-open-file="${kind}"]`).click();
-    expect(click).toHaveBeenCalled();
-    expect(input.accept).toContain(ext);
-    const file = new File(['x'], name);
-    choose(input, [file]);
-    expect(navigations).toEqual([{ rota, params: { groups: [{ format, files: [file] }] } }]);
+    root.querySelector('[data-open-file="pdf"]').click();
+    const file = new File(['{}'], 'caderno.json');
+    choose(root.querySelector('#homeFile'), [file]);
+    expect(navigations).toEqual([
+      { rota: 'revisar?area=pdf', params: { groups: [{ format: 'PDF', files: [file] }] } },
+    ]);
   });
 
   test('Ler sem arquivo escolhido: nada acontece', () => {

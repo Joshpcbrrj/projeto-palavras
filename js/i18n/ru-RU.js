@@ -75,7 +75,6 @@ export default {
     'Один перевод на предложение в том же порядке.',
   'Opcional. Informe uma linha de tradução para cada frase, na mesma ordem.':
     'Необязательно. Укажите перевод каждого предложения отдельной строкой в том же порядке.',
-  '📎 Abrir texto ou legenda': '📎 Открыть текст или субтитры',
   '🧹 Limpar': '🧹 Очистить',
   '🎧 Ouvir texto': '🎧 Слушать текст',
   'Exportar para estudar depois': 'Экспорт для последующих занятий',
@@ -90,7 +89,6 @@ export default {
   'Nenhum arquivo aberto': 'Нет открытых файлов',
   'Cole suas palavras soltas': 'Вставьте отдельные слова',
   'Cole um texto com frases': 'Вставьте текст с фразами',
-  '📎 Abrir arquivo .txt': '📎 Открыть файл .txt',
   '✨ Usar exemplo': '✨ Использовать пример',
   'Continuar →': 'Продолжить →',
   'Pratique palavras em flashcards com pronúncia.':
@@ -1401,8 +1399,6 @@ export default {
   'Título e texto, para documentação técnica ou geral':
     'Заголовок и текст, для технической или общей документации',
   Ler: 'Читать',
-  'Escolha o formato e abra o arquivo para ler ou estudar':
-    'Выберите формат и откройте файл для чтения или занятий',
   'Uma página do diário, com a data de hoje': 'Страница дневника с сегодняшней датой',
   'Escreva o que quiser, do seu jeito': 'Пишите что хотите, по-своему',
   'Frases (citações)': 'Фразы (цитаты)',
@@ -1897,4 +1893,25 @@ export default {
   Selecionar: 'Выбрать',
   'Não há partes nesse intervalo. Use números de 1 a {total}.':
     'В этом диапазоне нет частей. Укажите номера от 1 до {total}.',
+
+  // PDF e EPUB no visualizador (Prompt 5, parte 1b).
+  'Páginas lidas': 'Прочитано страниц',
+  'Páginas: {n}': 'Страницы: {n}',
+  'Marcadores: {n}': 'Закладки: {n}',
+  'Capítulos: {n}': 'Главы: {n}',
+  'Selecionadas: {n} de {total}': 'Выбрано: {n} из {total}',
+  'Página anterior': 'Предыдущая страница',
+  'Próxima página': 'Следующая страница',
+  'Partes {n}–{ate}': 'Части {n}–{ate}',
+  'Página {n}': 'Страница {n}',
+  'Páginas {n}–{ate}': 'Страницы {n}–{ate}',
+  'Vista do arquivo': 'Вид файла',
+  'Esta parte não tem texto.': 'В этой части нет текста.',
+  'Não foi possível mostrar esta página. O texto dela está na vista Texto.':
+    'Не удалось показать эту страницу. Её текст есть в виде «Текст».',
+  'Páginas selecionadas: {n}': 'Выбрано страниц: {n}',
+  'Use o número da página.': 'Используйте номер страницы.',
+  'Veja um PDF, EPUB, legenda ou texto e escolha o que estudar':
+    'Просмотрите PDF, EPUB, субтитры или текст и выберите, что изучать',
+  '📎 Abrir arquivo': '📎 Открыть файл',
 };

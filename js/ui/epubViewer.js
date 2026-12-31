@@ -1,7 +1,7 @@
 /**
  * Visualizador do EPUB do Caderno (Prompt 26): desenha um capítulo por vez na própria página,
- * a partir do XHTML já limpo, com navegação por capítulo e pelos links do sumário. O Prompt 33
- * reutiliza este visualizador para escolher o trecho, com a seleção de texto.
+ * a partir do XHTML já limpo, com navegação por capítulo e pelos links do sumário. O EPUB de fora do
+ * app é desenhado por `externalChapter.js`, com a mesma lista de elementos.
  *
  * Técnica (decisão do Prompt 26, aprovada com o dono do projeto): o `iframe` com `srcdoc` e
  * `sandbox` sem `allow-scripts` foi testado nos três motores, e no WebKit (Safari e todos os
@@ -107,7 +107,7 @@ export function scopeStylesheet(css, scope) {
 }
 
 /** Bytes em `data:` (para as imagens do pacote, que a CSP do app aceita). */
-function dataUrl(bytes, mime) {
+export function dataUrl(bytes, mime) {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -115,7 +115,12 @@ function dataUrl(bytes, mime) {
   return `data:${mime};base64,${btoa(binary)}`;
 }
 
-const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+export const IMAGE_TYPES = Object.freeze({
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+});
 
 /**
  * Reconstrói um nó do capítulo no documento da página, só com o que é permitido.

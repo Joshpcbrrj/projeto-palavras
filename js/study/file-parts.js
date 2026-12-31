@@ -1,6 +1,7 @@
 /**
  * Partes de um arquivo de fora do app (Prompt 5, Decisões 14 e 74f): o que o visualizador lista,
- * mostra e seleciona. MD por títulos, TXT por parágrafos, SRT e VTT por falas com o tempo.
+ * mostra e seleciona. MD por títulos, TXT por parágrafos, SRT e VTT por falas com o tempo. As
+ * páginas do PDF e os capítulos do EPUB saem de `page-parts.js`.
  *
  * O texto de cada parte é um pedaço do original, sem normalizar os espaços: uma cifra ou um poema
  * continuam alinhados. Funções puras, sem DOM.
@@ -14,6 +15,8 @@ export const PART_KINDS = Object.freeze({
   SECTION: 'section',
   PARAGRAPH: 'paragraph',
   CUE: 'cue',
+  PAGE: 'page',
+  CHAPTER: 'chapter',
 });
 
 /** Partes em cada página da lista: um livro em TXT tem milhares de parágrafos. */
@@ -29,24 +32,32 @@ const EXTENSIONS = Object.freeze({
   markdown: 'md',
   srt: 'srt',
   vtt: 'vtt',
+  pdf: 'pdf',
+  epub: 'epub',
+});
+const TYPES = Object.freeze({
+  'text/markdown': 'md',
+  'text/vtt': 'vtt',
+  'application/pdf': 'pdf',
+  'application/epub+zip': 'epub',
 });
 /** Formatos que têm leitor próprio, mesmo quando o navegador os informa como texto. */
-const OTHER_READERS = new Set(['json', 'pdf', 'epub', 'shn']);
+const OTHER_READERS = new Set(['json', 'shn']);
 
 /**
  * Formato do arquivo no visualizador, pela extensão ou, sem uma conhecida, pelo tipo.
  * @param {{name?: string, type?: string}} file
- * @returns {'txt'|'md'|'srt'|'vtt'|null} null se outro leitor cuida do arquivo
+ * @returns {'txt'|'md'|'srt'|'vtt'|'pdf'|'epub'|null} null se outro leitor cuida do arquivo
  */
 export function viewerFormat({ name = '', type = '' }) {
   const extension = name.toLowerCase().split('.').pop();
   if (Object.hasOwn(EXTENSIONS, extension)) return EXTENSIONS[extension];
-  if (OTHER_READERS.has(extension) || !type.startsWith('text/')) return null;
-  return { 'text/markdown': 'md', 'text/vtt': 'vtt' }[type] ?? 'txt';
+  if (OTHER_READERS.has(extension)) return null;
+  return TYPES[type] ?? (type.startsWith('text/') ? 'txt' : null);
 }
 
 /** Primeira linha com texto, com os espaços juntos, para o nome da parte. */
-function firstLine(text) {
+export function firstLine(text) {
   const line = text.trim().split('\n', 1)[0].replace(/\s+/g, ' ').trim();
   const characters = [...line];
   return characters.length > TITLE_LIMIT ? `${characters.slice(0, TITLE_LIMIT).join('')}…` : line;
@@ -201,7 +212,10 @@ export function excerptText({ kind, source, parts }, selected) {
     if (i && indexes[i - 1] === index - 1) passages.at(-1).end = end;
     else passages.push({ start, end });
   }
-  return passages.map(({ start, end }) => source.slice(start, end)).join('\n\n');
+  return passages
+    .map(({ start, end }) => source.slice(start, end))
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 /** O arquivo inteiro como texto: o original ou, nas legendas, só as falas. */
@@ -223,3 +237,29 @@ export function partsPage({ parts }, page) {
     pages: Math.ceil(parts.length / PARTS_PER_PAGE),
   };
 }
+
+const partRow = ({ title }, index) => ({ title, from: index, to: index, level: 0 });
+
+/**
+ * Uma página da lista. Cada linha cobre as partes de `from` a `to`: uma só, menos nos marcadores do
+ * PDF e nos capítulos do EPUB (`rows`).
+ * @returns {{rows: {title: string, from: number, to: number, level: number}[], first: number,
+ *   pages: number}}
+ */
+export function rowsPage({ parts, rows }, page) {
+  const first = page * PARTS_PER_PAGE;
+  const all = rows ?? parts;
+  const slice = all.slice(first, first + PARTS_PER_PAGE);
+  return {
+    rows: rows ? slice : slice.map((part, i) => partRow(part, first + i)),
+    first,
+    pages: Math.ceil(all.length / PARTS_PER_PAGE),
+  };
+}
+
+/** Uma linha da lista, pelo índice. */
+export const rowOf = ({ parts, rows }, index) => rows?.[index] ?? partRow(parts[index], index);
+
+/** A linha da lista em que uma parte está: a mais de dentro. */
+export const rowAt = ({ rows }, part) =>
+  rows ? rows.findLastIndex(({ from, to }) => from <= part && part <= to) : part;

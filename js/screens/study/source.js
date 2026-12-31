@@ -6,6 +6,7 @@
 import { TYPES } from '../../config.js';
 import { $, html } from '../../core/dom.js';
 import { ROUTES } from '../../core/nav.js';
+import { EXTERNAL_ACCEPT } from '../../study/notebook-file-types.js';
 import { openInViewer } from '../../ui/fileViewerLink.js';
 
 const EXAMPLES = {
@@ -38,11 +39,11 @@ ${screen.texto}</textarea
       <div class="actions actions--between">
         <div class="actions">
           <label class="btn btn--ghost">
-            📎 Abrir arquivo .txt
+            📎 Abrir arquivo
             <input
               type="file"
               id="textFile"
-              accept=".txt,.md,.srt,.vtt,text/plain,text/vtt"
+              accept="${EXTERNAL_ACCEPT}"
               hidden
             />
           </label>
