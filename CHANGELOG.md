@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Método de trabalho (Decisão 121): só os 2 ou 3 próximos prompts ficam detalhados, e uma correção pequena passa a ter plano curto, com os mesmos controles.
+
 ## [3.57.8] - 2026-12-31
 
 ### Corrigido

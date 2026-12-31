@@ -11,6 +11,7 @@ Esqueleto comum dos prompts da fila, publicado na Estabilização 13c conforme o
 - Usar os nomes atuais ([nomes.md](nomes.md)), "Conteúdo" e "Texto" na parte que a pessoa vê e as decisões em vigor.
 - Escrever em Markdown comum, sem o bloco `txt` dos prompts antigos, para os links funcionarem e serem conferidos.
 - Faixas flexíveis em palavras (Decisão 94): até 400 para correções, 400–900 para trabalho comum e 900–1.500 para vários contratos. Acima de 1.500, avaliar a divisão; acima de 2.000, rever o escopo.
+- Prompt novo e distante, fora dos 2 ou 3 próximos (Decisão 121): só Objetivo, Escopo e exclusões, Pré-condições e dependências, Decisões e aceite, em até 300 palavras. O resto é escrito no ciclo 05 que o prepara.
 - No mesmo PR, atualizar o estado da linha do ID na rastreabilidade.
 
 ## Esqueleto
