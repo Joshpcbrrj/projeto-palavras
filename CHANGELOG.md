@@ -9,6 +9,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Revisão em contexto limpo antes de abrir um PR com tela ou fluxo novo, com a contagem dos achados no PR (Decisão 122).
 - Prompt 11a: título da música, artista e tom passam a ser previstos no card e no topo da música.
+- Prompt 7: cada conteúdo passa a ter previstos o número de revisões e o de aberturas, até "Mais de 10 mil vezes".
 
 ## [3.58.0] - 2026-12-31
 

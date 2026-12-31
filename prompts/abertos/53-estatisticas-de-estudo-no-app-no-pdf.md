@@ -19,6 +19,7 @@ Tarefa: Mostrar estatísticas de estudo calculadas na hora a partir do Caderno, 
 - Itens distintos no Caderno (palavras e frases, sem repetir, pela comparação do Prompt 14 (feito)).
 - Itens marcados "Entendi" e "Revisar" na última revisão de cada lição. Não usar "palavras aprendidas".
 - Taxa de "Lembrei" nas revisões registradas e revisões feitas no dia ou com atraso.
+- Revisões e aberturas de cada conteúdo: usar os números do Prompt 7 (3.4a), sem outra contagem.
 - Evolução por semana e por mês: dias de estudo e revisões concluídas.
 - Cadernos sem histórico mostram só o que dá para calcular, com a nota "Revisões feitas antes da versão X não entram".
 
