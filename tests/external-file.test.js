@@ -4,6 +4,7 @@ import { readExternalFile } from '../js/services/external-file.js';
 import { SHN_MIMETYPE } from '../js/contracts/shn.js';
 import { createPackage, encodePackage } from '../js/contracts/package.js';
 import { ORIGINS } from '../js/files/importer.js';
+import { readFile } from '../js/pdf/importer.js';
 
 const file = (content, name, type = '') => new File([content], name, { type });
 afterEach(() => vi.restoreAllMocks());
@@ -38,6 +39,17 @@ test('arquivo do app não entra no visualizador: pacote em TXT, .shn com outro n
   expect(await readExternalFile(file(shn, 'renomeado.txt'))).toBeNull();
   expect(await readExternalFile(file('{}', 'caderno.json'))).toBeNull();
 });
+
+test.each(['txt', 'md', 'srt'])(
+  'um .shn com a extensão .%s abre como .shn, e não como texto',
+  async (ext) => {
+    const shn = fflate.zipSync({ mimetype: [fflate.strToU8(SHN_MIMETYPE), { level: 0 }] });
+    const renamed = file(shn, `caderno.${ext}`);
+    expect(await readExternalFile(renamed)).toBeNull();
+    // O arquivo de teste não tem Caderno: a recusa vem do leitor do .shn, e não do texto.
+    await expect(readFile(renamed, { loadZip: async () => fflate })).rejects.toThrow(/\.shn/i);
+  }
+);
 
 test('arquivo vazio e legenda sem tempo são recusados com a mensagem de hoje', async () => {
   await expect(readExternalFile(file(' \n', 'vazio.txt'))).rejects.toThrow('texto legível');

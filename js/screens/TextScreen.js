@@ -57,7 +57,7 @@ export class TextScreen {
    *   do visualizador de arquivos com o editor preenchido.
    */
   constructor(params = {}) {
-    const material = params.material || null;
+    const material = params.material || params.draft?.material || null;
     this.lessonReview = (material && params.lessonReview) || null;
     const studyPreferences = material?.preferenciasEstudo || {};
     this.material = material;
@@ -120,6 +120,12 @@ export class TextScreen {
     this.alignedTranslations = this.getAlignedTranslation() || [];
     this.marcacoesTexto = new Set(draft.marcacoesTexto);
     this.pendingChanges = draft.pending;
+    this.modo = 'editar';
+    this.fonte = draft.fonte ?? null;
+    this.nivel = draft.nivel;
+    this.savedTranslation = draft.savedTranslation ?? null;
+    this.palavrasCapturadas = draft.palavrasCapturadas ?? [];
+    this.capturedContexts = draft.capturedContexts ?? [];
   }
 
   /** Em diálogos ("Anna: ..."), não lê o nome e usa uma voz diferente para cada pessoa. */

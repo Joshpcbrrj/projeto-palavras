@@ -1904,6 +1904,7 @@ export default {
   'Página {n} de {total}': 'Page {n} sur {total}',
   'Parte anterior': 'Partie précédente',
   'Próxima parte': 'Partie suivante',
+  'Parte {n}': 'Partie {n}',
   'Parte {n} de {total}': 'Partie {n} sur {total}',
   'Conteúdo do arquivo': 'Contenu du fichier',
   'Usar o trecho': 'Utiliser l’extrait',

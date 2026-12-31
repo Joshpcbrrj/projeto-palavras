@@ -1880,6 +1880,7 @@ export default {
   'Página {n} de {total}': '{total}ページ中{n}ページ',
   'Parte anterior': '前のパート',
   'Próxima parte': '次のパート',
+  'Parte {n}': 'パート {n}',
   'Parte {n} de {total}': '{total}パート中{n}',
   'Conteúdo do arquivo': 'ファイルの内容',
   'Usar o trecho': '抜粋を使う',

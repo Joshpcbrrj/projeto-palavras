@@ -6,6 +6,7 @@ import { settings } from '../js/services/settings.js';
 import { prepareLanguages } from '../js/services/i18n.js';
 import { finishReturn, openInViewer } from '../js/ui/fileViewerLink.js';
 import { toast } from '../js/ui/toast.js';
+import { partMeta } from '../js/study/file-viewer-texts.js';
 
 let root, screen, navigations;
 const $ = (selector) => root.querySelector(selector);
@@ -183,6 +184,15 @@ describe('visualizador: partes e seleção', () => {
     expect($('[data-select="59"]').checked).toBe(true);
   });
 
+  test('cada parte mostra o número que o intervalo pede, sem separador de milhar', async () => {
+    await show({ file: file('Um dois.\n\nTrês.', 'a.txt') });
+    expect($$('[data-part-meta]').map((m) => m.textContent)).toEqual([
+      'Parte 1 · Palavras: 2',
+      'Parte 2 · Palavras: 1',
+    ]);
+    expect(partMeta({ from: 0 }, 1233, 0, 'pt-BR')).toBe('Fala 1234 · 00:00:00');
+  });
+
   test('"Abrir outro arquivo" abre o seletor', async () => {
     await show({ file: file('Oi.', 'a.txt') });
     const open = vi.spyOn($('#fileViewerInput'), 'click').mockImplementation(() => {});
@@ -325,6 +335,44 @@ describe('visualizador: sair e idioma', () => {
     const closing = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(closing);
     expect(closing.defaultPrevented).toBe(true);
+  });
+
+  const reply = async (value) => {
+    await vi.waitFor(() => expect(document.querySelector('dialog')).not.toBeNull());
+    const dialog = document.querySelector('dialog');
+    dialog.returnValue = value;
+    dialog.dispatchEvent(new Event('close'));
+    await new Promise((resolve) => setTimeout(resolve));
+  };
+
+  test.each(['palavras', 'frases'])(
+    'estudar em %s com um texto não salvo na origem pergunta antes',
+    async (mode) => {
+      openInViewer({ route: 'texto', draft: { texto: 'meu', pending: true } });
+      await show({ file: file('Hello brave world.', 'a.txt'), from: 'texto' });
+      navigations.length = 0;
+      $(`[data-study="${mode}"]`).click();
+      await reply('nao');
+      expect(navigations).toEqual([]);
+      expect(openMaterialsList()).toHaveLength(0);
+      document.querySelector('dialog')?.remove();
+      $(`[data-study="${mode}"]`).click();
+      await reply('sim');
+      expect(navigations.map((n) => n.route)).toEqual([mode]);
+    }
+  );
+
+  test('um arquivo do app com um texto não salvo na origem: desistir fica no visualizador', async () => {
+    vi.spyOn(toast, 'info').mockImplementation(() => {});
+    openInViewer({ route: 'texto', draft: { texto: 'meu', pending: true } });
+    navigations.length = 0;
+    screen = new FileViewerScreen({ file: file('{}', 'caderno.shn'), from: 'texto' });
+    screen.build(root);
+    await reply('nao');
+    await screen.loading;
+    expect(navigations).toEqual([]);
+    expect(toast.info).not.toHaveBeenCalled();
+    expect($('#fileViewerInput')).not.toBeNull();
   });
 
   test('sem rascunho, sai e fecha sem perguntar', async () => {

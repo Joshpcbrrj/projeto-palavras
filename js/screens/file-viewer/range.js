@@ -43,7 +43,7 @@ export async function chooseRange(doc, language) {
           return;
         }
         dialog.querySelector('#rangeError').textContent = text(t.rangeError, {
-          total: doc.parts.length,
+          total: String(doc.parts.length),
         });
         from.focus();
       });

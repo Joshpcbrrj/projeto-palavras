@@ -1893,6 +1893,7 @@ export default {
   'Página {n} de {total}': 'Página {n} de {total}',
   'Parte anterior': 'Parte anterior',
   'Próxima parte': 'Parte siguiente',
+  'Parte {n}': 'Parte {n}',
   'Parte {n} de {total}': 'Parte {n} de {total}',
   'Conteúdo do arquivo': 'Contenido del archivo',
   'Usar o trecho': 'Usar el fragmento',

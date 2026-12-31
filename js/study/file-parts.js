@@ -79,10 +79,10 @@ function headings(source) {
   let fence = null;
   let start = 0;
   for (const line of source.split('\n')) {
-    const mark = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
+    const [, mark, rest] = line.match(/^ {0,3}(`{3,}|~{3,})(.*)/) ?? [];
     if (fence) {
-      if (mark?.[0] === fence[0] && mark.length >= fence.length) fence = null;
-    } else if (mark) fence = mark;
+      if (mark?.[0] === fence[0] && mark.length >= fence.length && !rest.trim()) fence = null;
+    } else if (mark && !(mark[0] === '`' && rest.includes('`'))) fence = mark;
     else if (/^#{1,3} +\S/.test(line)) {
       found.push({ start, title: firstLine(markdownText(parseMarkdown(line))) });
     }
@@ -160,9 +160,13 @@ export function parsePosition(value, { kind, parts }, { end = false } = {}) {
   if (kind !== PART_KINDS.CUE || !/^\d+(?::\d{1,2}){1,2}$/.test(text)) return null;
   const time = text.split(':').reduce((total, part) => total * 60 + Number(part), 0);
   // O tempo da tela não tem os milésimos: a fala das 00:01:03,500 é a do "1:03".
-  const index = end
-    ? parts.findLastIndex((part) => Math.floor(part.from) <= time)
-    : parts.findIndex((part) => part.to >= time);
+  if (end) {
+    const last = parts.findLastIndex((part) => Math.floor(part.from) <= time);
+    return last < 0 ? null : last;
+  }
+  // No começo, vale a fala que mostra esse tempo; sem ela, a que está em curso ou a seguinte.
+  const shown = parts.findIndex((part) => Math.floor(part.from) === time);
+  const index = shown < 0 ? parts.findIndex((part) => part.to > time) : shown;
   return index < 0 ? null : index;
 }
 

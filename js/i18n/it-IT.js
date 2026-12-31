@@ -1892,6 +1892,7 @@ export default {
   'Página {n} de {total}': 'Pagina {n} di {total}',
   'Parte anterior': 'Parte precedente',
   'Próxima parte': 'Parte successiva',
+  'Parte {n}': 'Parte {n}',
   'Parte {n} de {total}': 'Parte {n} di {total}',
   'Conteúdo do arquivo': 'Contenuto del file',
   'Usar o trecho': 'Usa il brano',

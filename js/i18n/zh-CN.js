@@ -1776,6 +1776,7 @@ export default {
   'Página {n} de {total}': '第 {n} 页，共 {total} 页',
   'Parte anterior': '上一部分',
   'Próxima parte': '下一部分',
+  'Parte {n}': '第 {n} 部分',
   'Parte {n} de {total}': '第 {n} 部分，共 {total} 部分',
   'Conteúdo do arquivo': '文件内容',
   'Usar o trecho': '使用选段',

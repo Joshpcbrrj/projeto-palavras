@@ -88,6 +88,13 @@ const editorDraft = (screen) => ({
   alignedTranslationText: screen.alignedTranslationText,
   marcacoesTexto: [...screen.marcacoesTexto],
   pending: screen.pendingChanges,
+  // De onde o texto veio: sem isto, a próxima exportação perderia a revisão e a fonte.
+  material: screen.material,
+  fonte: screen.fonte,
+  nivel: screen.nivel,
+  savedTranslation: screen.savedTranslation,
+  palavrasCapturadas: [...screen.palavrasCapturadas],
+  capturedContexts: [...screen.capturedContexts],
 });
 
 export function bindEditor(screen) {

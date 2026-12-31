@@ -16,6 +16,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O cartão "Ler", a tela Revisar e o "Abrir arquivo" das telas de estudo levam esses arquivos ao visualizador. Vários arquivos escolhidos juntos continuam indo para a lista da tela Revisar.
 - Um `.shn` escolhido pelo cartão "Ler" abre em "Cadernos abertos", com um aviso.
 
+### Corrigido
+
+- Um `.shn` que chegou com a extensão de um arquivo de texto (`.txt`, `.md`, `.srt`) abre como `.shn`, e não como texto ilegível.
+
 ### Documentação
 
 - Método de trabalho (Decisão 121): só os 2 ou 3 próximos prompts ficam detalhados, e uma correção pequena passa a ter plano curto, com os mesmos controles.

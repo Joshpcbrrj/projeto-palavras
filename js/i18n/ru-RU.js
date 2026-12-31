@@ -1878,6 +1878,7 @@ export default {
   'Página {n} de {total}': 'Страница {n} из {total}',
   'Parte anterior': 'Предыдущая часть',
   'Próxima parte': 'Следующая часть',
+  'Parte {n}': 'Часть {n}',
   'Parte {n} de {total}': 'Часть {n} из {total}',
   'Conteúdo do arquivo': 'Содержимое файла',
   'Usar o trecho': 'Использовать отрывок',

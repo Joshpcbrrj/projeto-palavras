@@ -170,11 +170,26 @@ describe('intervalo escrito pela pessoa', () => {
     expect([...parseRange('0:00', '1:03', doc)]).toEqual([0, 1]);
     expect([...parseRange('1:03', '0:00', doc)]).toEqual([0, 1]);
   });
+  test('falas coladas: o tempo mostrado é o da própria fala, e não o fim da anterior', () => {
+    const glued = fileParts(
+      'srt',
+      '1\n00:01:00,000 --> 00:01:03,000\nUm.\n\n2\n00:01:03,000 --> 00:01:05,000\nDois.\n\n3\n00:01:05,400 --> 00:01:09,000\nTrês.\n'
+    );
+    expect([...parseRange('1:03', '1:04', glued)]).toEqual([1]);
+    expect([...parseRange('1:05', '1:05', glued)]).toEqual([2]);
+    // No meio de uma fala, ela entra.
+    expect([...parseRange('1:01', '1:03', glued)]).toEqual([0, 1]);
+  });
   test('um tempo entre duas falas, sem nenhuma dentro, ou uma ponta inválida: null', () => {
     expect(parseRange('0:30', '0:40', doc)).toBeNull();
     expect(parseRange('1', '9', doc)).toBeNull();
     expect(parseRange('x', '2', doc)).toBeNull();
   });
+});
+
+test('MD: crases que abrem e fecham na mesma linha não escondem os títulos seguintes', () => {
+  const md = '# A\n```npm i```\n# B\n```js\n# comentário\n``` ainda dentro\n# outro\n```\n# C\ny';
+  expect(titles(fileParts('md', md).parts)).toEqual(['A', 'B', 'C']);
 });
 
 test('o texto inteiro: o original no TXT e no MD; só as falas na legenda', () => {

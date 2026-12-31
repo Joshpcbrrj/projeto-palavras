@@ -130,8 +130,9 @@ export class FileViewerScreen {
     if (mine !== this.turn) return;
     this.reading = false;
     if (failed) toast.erro(failed.message);
-    else if (!opened) return this.openOwnFile(file);
-    else {
+    else if (!opened) {
+      if ((await this.openOwnFile(file)) || mine !== this.turn) return;
+    } else {
       this.opened = opened;
       this.words = countWords(documentText(opened.doc));
       this.selected = initialSelection(opened.doc);
@@ -140,13 +141,24 @@ export class FileViewerScreen {
     this.focus('h1');
   }
 
-  /** Um arquivo do app abre onde sempre abriu: os Cadernos abertos ou a lista de arquivos. */
-  openOwnFile(file) {
+  /** Outra tela perde o texto não salvo na de origem: pergunta antes. */
+  async mayLeave() {
+    const { turn } = this;
+    return (await confirmLeaveUnsaved()) && turn === this.turn;
+  }
+
+  /**
+   * Um arquivo do app abre onde sempre abriu: os Cadernos abertos ou a lista de arquivos.
+   * @returns {Promise<boolean>} false se a pessoa preferiu ficar
+   */
+  async openOwnFile(file) {
+    if (pendingDraft() && !(await this.mayLeave())) return false;
     toast.info(t.ownFile);
     navigate(`${ROUTES.REVISAR}?area=${REVIEW_AREAS.PDF}`, {
       groups: [{ format: 'PDF', files: [file] }],
       ownFile: true,
     });
+    return true;
   }
 
   $(selector) {
@@ -308,7 +320,7 @@ export class FileViewerScreen {
   }
 
   /** Estuda o arquivo inteiro. Na tela que o abriu, o texto entra no campo, para conferir antes. */
-  study(type) {
+  async study(type) {
     const { name, doc, material } = this.opened;
     const route = STUDY_ROUTES[type];
     const draft = viewerDraft();
@@ -325,19 +337,15 @@ export class FileViewerScreen {
       });
       return;
     }
-    if (type === TYPES.TEXT) {
-      addMaterial(material);
-      navigate(route, { material });
-      return;
-    }
-    const itens = textStudyItems(material, type, {
-      skipCommonWords: settings.get('ignorarComuns'),
-    });
-    if (!itens.length) {
+    const itens =
+      type !== TYPES.TEXT &&
+      textStudyItems(material, type, { skipCommonWords: settings.get('ignorarComuns') });
+    if (itens && !itens.length) {
       toast.aviso(t.nothing);
       return;
     }
+    if (pendingDraft() && !(await this.mayLeave())) return;
     addMaterial(material);
-    navigate(route, { itens, idioma: material.idioma });
+    navigate(route, itens ? { itens, idioma: material.idioma } : { material });
   }
 }

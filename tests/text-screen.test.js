@@ -127,6 +127,42 @@ describe('Texto: editor', () => {
   });
 });
 
+test('a ida e a volta do visualizador mantêm o material, a fonte, o nível e as palavras', () => {
+  setNavigator(() => {});
+  const material = {
+    id: 'm1',
+    tipo: 'texto',
+    titulo: 'Aula',
+    texto: 'Good morning.',
+    idioma: 'en-US',
+    fonte: { nome: 'Site' },
+    nivel: 'A2',
+    traducao: ['Bom dia.'],
+  };
+  screen = new TextScreen({ material });
+  screen.palavrasCapturadas = ['morning'];
+  screen.capturedContexts = ['Good morning.'];
+  screen.modo = 'editar';
+  mountScreen(screen, root);
+  const { savedTranslation } = screen;
+  chooseFile('Viagem.txt', 'We took the tram.');
+  const { draft } = withDraft('texto', {});
+  screen.unmount();
+
+  screen = new TextScreen({ draft });
+  mountScreen(screen, root);
+  expect($('#textContent').value).toBe('Good morning.');
+  expect(screen).toMatchObject({
+    material,
+    fonte: material.fonte,
+    nivel: 'A2',
+    savedTranslation,
+    palavrasCapturadas: ['morning'],
+    capturedContexts: ['Good morning.'],
+  });
+  finishReturn('', root);
+});
+
 describe('Texto: controles do leitor', () => {
   test('"Testar voz" fala no idioma e na velocidade do leitor', () => {
     const speak = vi.spyOn(speaker, 'speak').mockResolvedValue(true);

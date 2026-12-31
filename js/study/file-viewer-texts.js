@@ -31,6 +31,7 @@ export const FILE_VIEWER_TEXTS = Object.freeze({
   page: 'Página {n} de {total}',
   previousPart: 'Parte anterior',
   nextPart: 'Próxima parte',
+  partNumber: 'Parte {n}',
   part: 'Parte {n} de {total}',
   content: 'Conteúdo do arquivo',
   use: 'Usar o trecho',
@@ -71,11 +72,17 @@ export const sizeText = ({ format, doc }, words, language) =>
     viewerText(t.words, language, { n: words }),
   ].join(' · ');
 
-/** O que vem embaixo do nome de uma parte: o tempo da fala ou as palavras. */
-export const partMeta = (part, index, words, language) =>
-  part.from === undefined
-    ? viewerText(t.words, language, { n: words })
-    : `${viewerText(t.cue, language, { n: index + 1 })} · ${formatTime(part.from)}`;
+/**
+ * O que vem embaixo do nome de uma parte: o número e o tempo da fala ou as palavras. O número é o
+ * que "Intervalo…" pede, então sai sem separador de milhar.
+ */
+export function partMeta(part, index, words, language) {
+  const cue = part.from !== undefined;
+  return [
+    viewerText(cue ? t.cue : t.partNumber, language, { n: String(index + 1) }),
+    cue ? formatTime(part.from) : viewerText(t.words, language, { n: words }),
+  ].join(' · ');
+}
 
 /** A contagem da seleção: a livre, no texto, vale sobre as partes marcadas. */
 export function selectionText({ selected, words, free }, language) {

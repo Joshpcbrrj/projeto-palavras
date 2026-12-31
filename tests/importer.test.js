@@ -310,7 +310,7 @@ describe('readFile: legendas e arquivos sem nome', () => {
     const [caption] = await readFile(new File([vtt], 'aula 3.vtt', { type: 'text/vtt' }));
     expect(caption).toMatchObject({ tipo: 'texto', texto: 'Hi there.', fileName: 'aula 3.vtt' });
 
-    const [withoutName] = await readFile({ type: 'text/plain', text: async () => 'Hello there.' });
+    const [withoutName] = await readFile(new File(['Hello there.'], '', { type: 'text/plain' }));
     expect(withoutName.fileName).toBe('arquivo');
     expect(withoutName.texto).toBe('Hello there.');
   });
