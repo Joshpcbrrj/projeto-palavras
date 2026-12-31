@@ -156,6 +156,41 @@ describe('textos dinâmicos e casos-limite', () => {
     await vi.waitFor(() => expect(newOne.getAttribute('title')).toBe('Toggle theme'));
   });
 
+  test('nós só com espaços não mudam, em português e nos outros idiomas', () => {
+    const main = document.querySelector('main');
+    main.innerHTML = '\n  <p>Início</p> \n\t<p>  Revisar \n</p>\n';
+    const source = main.innerHTML;
+    applyUiLanguage('pt-BR');
+    expect(main.innerHTML).toBe(source);
+    applyUiLanguage('en-US');
+    expect(main.innerHTML).toBe('\n  <p>Home</p> \n\t<p>  Review \n</p>\n');
+  });
+
+  test('várias trocas de idioma e a volta devolvem os textos originais, sem mexer no da pessoa', () => {
+    const main = document.querySelector('main');
+    main.insertAdjacentHTML('beforeend', '\n  <p data-i18n-ignore> Revisar </p>\n  ');
+    const source = main.innerHTML;
+    for (const language of ['en-US', 'ja-JP', 'fr-FR', 'pt-BR', 'ru-RU', 'es-ES']) {
+      applyUiLanguage(language);
+      expect(main.querySelector('p:last-child').textContent).toBe(' Revisar ');
+    }
+    applyUiLanguage('pt-BR');
+    expect(main.innerHTML).toBe(source);
+  });
+
+  test('uma tela inserida em português não regrava nenhum texto', async () => {
+    initUiLanguage();
+    const rewrites = [];
+    const watcher = new MutationObserver((records) => rewrites.push(...records));
+    watcher.observe(document.body, { subtree: true, characterData: true });
+    document
+      .querySelector('main')
+      .insertAdjacentHTML('beforeend', '\n <section>\n  <p> Início </p>\n </section>\n');
+    await new Promise((resolve) => setTimeout(resolve));
+    watcher.disconnect();
+    expect(rewrites).toEqual([]);
+  });
+
   test('sem idioma nas preferências, o seletor começa no português', () => {
     settings.set('idiomaInterface', '');
     initUiLanguage();

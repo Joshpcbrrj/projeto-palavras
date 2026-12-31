@@ -36,7 +36,8 @@ export function translateSubtree(root, language = settings.get('idiomaInterface'
     const original = originalTexts.get(node);
     const translation = findTranslation(original, language) || original.trim();
     const start = original.search(/\S|$/);
-    const end = original.search(/\s*$/);
+    // Num texto só com espaços, o fim não pode ficar antes do início: eles sairiam em dobro.
+    const end = Math.max(start, original.search(/\s*$/));
     const formatted = `${original.slice(0, start)}${translation}${original.slice(end)}`;
     if (current !== formatted) node.nodeValue = formatted;
     lastTranslations.set(node, formatted);

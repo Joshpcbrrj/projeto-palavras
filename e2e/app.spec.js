@@ -1,4 +1,12 @@
-import { open, expect, test, checkAccessibility } from './support.js';
+import {
+  buildNotebook,
+  checkAccessibility,
+  expect,
+  notebookFile,
+  open,
+  test,
+  uploadFile,
+} from './support.js';
 
 test('abre o app sem erros no console nem violação da CSP', async ({ page }) => {
   await open(page);
@@ -157,4 +165,45 @@ test('segue o tema escuro do sistema', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await open(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('abrir um Caderno em português não regrava textos, e a volta ao português devolve os originais', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    window.rewrites = [];
+    new MutationObserver((records) => {
+      for (const { target } of records) window.rewrites.push(target.nodeValue);
+    }).observe(document.body, { subtree: true, characterData: true });
+  });
+  // O título é igual a um texto da interface: sendo da pessoa, nunca é traduzido.
+  const lessons = ['Um', 'Dois', 'Três'].map((titulo) => ({
+    tipo: 'anotacao',
+    idioma: 'en-US',
+    titulo,
+    texto: 'The house is near the water.',
+  }));
+  const notebook = buildNotebook({ titulo: 'Revisar', tipo: 'misto' }, lessons);
+  await uploadFile(page, '#notebookFiles', await notebookFile(notebook));
+  const card = page.locator('li.material--notebook');
+  await expect(card).toHaveCount(1);
+  expect(await page.evaluate(() => window.rewrites)).toEqual([]);
+
+  const edit = card.locator('[data-edit-notebook]');
+  // O texto visível: o calendário do card é redesenhado na troca, com outra indentação no HTML.
+  const original = await card.innerText();
+  for (const [language, label] of [
+    ['en-US', 'Edit notebook'],
+    ['ja-JP', null],
+    ['fr-FR', null],
+    ['pt-BR', 'Editar Caderno'],
+  ]) {
+    await page.selectOption('#uiLanguage', language);
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    if (label) await expect(edit).toContainText(label);
+    await expect(card.locator('.material__title').first()).toContainText('Revisar');
+  }
+  expect(await card.innerText()).toBe(original);
+  await checkAccessibility(page, 'Início, com um Caderno aberto');
 });

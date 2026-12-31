@@ -23,6 +23,7 @@ Usar o app na língua da pessoa.
 - O `lang` da página acompanha o idioma.
 - No cabeçalho, o seletor mostra o código do idioma inteiro também em telas estreitas. A seta é desenhada pelo app, porque a do navegador ocupa um espaço diferente em cada um.
 - O texto e os atributos `aria-label`, `title`, `placeholder`, `alt` e `label` trocam juntos, sempre a partir do original em português guardado para cada elemento. Trocar de idioma várias vezes não deixa um nome acessível no idioma anterior (Estabilização 04).
+- Os espaços do HTML nunca mudam. Em português, abrir uma tela não regrava nenhum texto.
 
 ## Erros e recuperação
 
