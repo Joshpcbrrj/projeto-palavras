@@ -64,6 +64,7 @@ Gatilho → fonte normativa. Convenções de código (ES modules, nomes em ingl�
 ## Fluxo de trabalho
 
 - Branch por tipo (`feat/`, `fix/`, `docs/`…); commits curtos em inglês, `type: description`; PR em inglês com o [modelo](.github/PULL_REQUEST_TEMPLATE.md), título `type: description (Prompt NN · version)` e as verificações em "Local evidence" ([CONTRIBUTING](CONTRIBUTING.md#mensagens-de-commit)).
+- Antes de abrir PR com tela ou fluxo novo: revisão em contexto limpo, com a contagem dos achados no PR ([Decisão 122](prompts/CONTRATO.md)).
 - Pronto quando: `npm run check` passa, há testes para o comportamento novo e o que existia continua funcionando. Marcar `[x]` nos planos só o comprovado; não avançar fase sem as pré-condições do plano.
 - **Encerramento:** ao terminar um prompt, indicar o próximo e dar o comando para copiar; com PR aberto, o comando só vem depois do merge conferido. **Após todo merge:** conferir a `main` e os checks pelo GitHub CLI, sem repetir a suíte local. Os dois em [CONTRATO, "Encerramento e conferência após o merge"](prompts/CONTRATO.md#encerramento-e-conferência-após-o-merge).
 

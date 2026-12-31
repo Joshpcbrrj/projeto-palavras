@@ -113,4 +113,4 @@ ID 5 da matriz. Critério da revisão de qualidade (Decisão 94): abertura e nav
 
 - Branches `feat/file-viewer-navigation` e `feat/file-viewer-excerpts`; commits `feat: open and navigate external files` e `feat: use selected excerpts in study and content`.
 - No relatório: o que dos antigos 32 e 33 foi coberto e o que muda para os Prompts 6, 8, 9, 11b e 19 a 21. As demos dos Prompts 8 e 9 esperam este (Decisão 102n).
-- Depois do merge da última parte, o ciclo 05 e o Prompt 6.
+- Depois do merge da última parte, o ciclo 05 e o Prompt 6. O ciclo soma as contagens da revisão em contexto limpo (parte 1a: 7 reais, 0 falsos, 0 fora do escopo) e revê a Decisão 122.

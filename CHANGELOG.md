@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Revisão em contexto limpo antes de abrir um PR com tela ou fluxo novo, com a contagem dos achados no PR (Decisão 122).
+
 ## [3.58.0] - 2026-12-31
 
 ### Adicionado
