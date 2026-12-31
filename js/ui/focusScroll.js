@@ -14,3 +14,18 @@ export function initFocusScroll() {
     if (tabbing && !target.matches('textarea')) target.scrollIntoView({ block: 'nearest' });
   });
 }
+
+/**
+ * Faz uma mudança na página sem tirar do lugar o controle em foco: um aviso que entra acima dele
+ * o empurraria para baixo da barra do celular. A rolagem automática do navegador não basta: o
+ * Safari não tem, e os outros só às vezes compensam.
+ * @param {() => void} change
+ */
+export function keepFocusInPlace(change) {
+  const { activeElement } = document;
+  const before = activeElement?.getBoundingClientRect().top;
+  change();
+  if (!activeElement?.isConnected) return;
+  const moved = activeElement.getBoundingClientRect().top - before;
+  if (moved) window.scrollBy({ top: moved, behavior: 'instant' });
+}

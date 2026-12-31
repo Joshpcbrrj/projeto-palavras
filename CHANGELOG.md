@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.6] - 2026-12-31
+
+### Corrigido
+
+- No estudo e em Textos, o aviso de que falta uma voz não empurra mais o controle em foco para baixo da barra do celular quando chega com a tela já aberta.
+
 ### Documentação
 
 - O desenvolvimento e a CI passam a usar só o Node 24, com `>=24` no `package.json` (Decisão 120). O app, que roda no navegador, não muda.
