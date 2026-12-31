@@ -11,6 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CDN } from '../js/config.js';
+import { CHARACTER_MAP_HASHES } from '../js/pdf/character-map-hashes.js';
+import { characterMapUrl } from '../js/pdf/character-maps.js';
 
 /** URL da CDN → arquivo do pacote npm, com os mesmos bytes. */
 export const LIBRARY_FILES = Object.freeze({
@@ -20,9 +22,26 @@ export const LIBRARY_FILES = Object.freeze({
   [CDN.fflate]: 'fflate/esm/browser.js',
 });
 
-/** @param {string} url uma chave de `LIBRARY_FILES` */
-export const readLibrary = (url) =>
-  readFile(fileURLToPath(new URL(`../node_modules/${LIBRARY_FILES[url]}`, import.meta.url)));
+/** As tabelas de caracteres do pdf.js, que o app só pede quando um PDF precisa delas. */
+export const CHARACTER_MAP_FILES = Object.freeze(
+  Object.fromEntries(
+    Object.keys(CHARACTER_MAP_HASHES).map((name) => [
+      characterMapUrl(name),
+      `pdfjs-dist/cmaps/${name}.bcmap`,
+    ])
+  )
+);
+
+/** Tudo o que o app pode pedir à CDN e tem cópia local. */
+export const CDN_COPIES = Object.freeze({ ...LIBRARY_FILES, ...CHARACTER_MAP_FILES });
+
+/** Pedidos ao mesmo tempo: são mais de 160 tabelas pequenas. */
+const BATCH = 16;
+
+const MODULES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../node_modules');
+
+/** @param {string} url uma chave de `CDN_COPIES` */
+export const readLibrary = (url) => readFile(path.join(MODULES, CDN_COPIES[url]));
 
 /**
  * @param {string} url
@@ -57,9 +76,12 @@ export async function checkLibrary(url, { request = fetch, read = readLibrary } 
 
 /** Confere todas e devolve o código de saída: 1 só quando um arquivo está errado. */
 export async function checkLibraries({ log = console.log, ...deps } = {}) {
-  const results = await Promise.all(
-    Object.keys(LIBRARY_FILES).map((url) => checkLibrary(url, deps))
-  );
+  const urls = Object.keys(CDN_COPIES);
+  const results = [];
+  for (let i = 0; i < urls.length; i += BATCH) {
+    const batch = urls.slice(i, i + BATCH).map((url) => checkLibrary(url, deps));
+    results.push(...(await Promise.all(batch)));
+  }
   const labels = { ok: 'ok', unavailable: '::warning::não conferida', wrong: '::error::errada' };
   for (const { url, state, message } of results) log(`${labels[state]} ${url} — ${message}`);
   return results.some(({ state }) => state === 'wrong') ? 1 : 0;

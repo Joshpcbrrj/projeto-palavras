@@ -50,18 +50,20 @@ Abre um PDF, EPUB, TXT, MD, SRT ou VTT escolhido no cartão "Ler", na tela Revis
 - EPUB de outra fonte: o texto segue o `spine`, sem o sumário; o idioma declarado é conferido com o detectado no texto.
 - A área de PDF da tela Revisar aceita também TXT, MD, SRT, VTT, JSON e o `.shn` do Caderno, que vai para "Cadernos abertos" ([Abrir Caderno](notebook-open.md)). O cartão "Ler" não oferece o `.shn`, mas reconhece um escolhido por ele e o abre em "Cadernos abertos".
 - Na leitura, só os arquivos de texto do EPUB são descompactados; uma imagem, quando o capítulo dela aparece.
+- PDF em japonês, chinês ou coreano sem a fonte dentro dele: o app baixa da CDN só as tabelas de caracteres que o arquivo usa (em geral uma ou duas, de até 90 KB no total), na mesma versão do pdf.js e com o hash conferido ([`pdf/character-maps.js`](../../js/pdf/character-maps.js)). O desenho da página usa as fontes do aparelho: sem uma fonte do idioma, ela pode aparecer em branco, e o texto continua na vista "Texto".
 - Abrir PDF pede Chrome/Edge 103, Firefox 115 ou Safari 16.4 (pdf.js 4.10.38 legacy). No iOS 15, PDFs não abrem.
 
 ## Erros
 
-- PDF digitalizado ou só com imagens: sem texto para estudar. Um PDF em japonês, chinês ou coreano sem as fontes e as tabelas de caracteres dentro dele recebe a mesma mensagem.
+- PDF digitalizado ou só com imagens: sem texto para estudar.
+- Tabela de caracteres que não pôde ser baixada (sem rede, CDN fora do ar ou arquivo diferente do esperado): mensagem própria, que pede para conferir a conexão e abrir o arquivo de novo. O PDF inteiro é recusado, mesmo com trechos legíveis, para o material não sair com partes faltando.
 - Uma página do PDF que não pode ser desenhada: aviso no lugar dela; o texto continua na vista "Texto".
 - EPUB que não é EPUB, ZIP corrompido, estrutura não reconhecida, com DRM ou só com imagens: mensagem no idioma da interface.
 - Um arquivo avulso da versão 3 mostra o aviso de que, na 4.0.0, os Cadernos (`.shn` e JSON), PDFs, EPUBs e Marcadores desta versão deixam de abrir e não são convertidos (Decisão 97).
 
 ## Privacidade
 
-O arquivo é lido no navegador e não sai do aparelho. O app não busca conteúdo de terceiros.
+O arquivo é lido no navegador e não sai do aparelho. O app não busca conteúdo de terceiros. Quando um PDF precisa de uma tabela de caracteres, a CDN recebe só o pedido da tabela, que pode indicar o idioma do PDF.
 
 ## Evolução
 

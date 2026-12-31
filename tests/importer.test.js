@@ -179,6 +179,7 @@ describe('importação de arquivos de texto e JSON', () => {
         verbosity: 0,
         isEvalSupported: false,
         enableXfa: false,
+        CMapReaderFactory: expect.any(Function),
       });
       expect(pdf.destroy).toHaveBeenCalledOnce();
     });

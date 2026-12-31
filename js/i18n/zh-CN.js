@@ -638,6 +638,8 @@ export default {
     '“{x}”是旧版本的进度备份，与当前版本不兼容。',
   '"{x}" não tem um formato reconhecido.': '无法识别“{x}”的格式。',
   'Não foi possível abrir "{x}". O PDF pode estar corrompido.': '无法打开“{x}”。PDF 可能已损坏。',
+  'Não foi possível baixar a tabela de caracteres para ler "{x}". Verifique sua conexão e abra o arquivo de novo.':
+    '无法下载读取“{x}”所需的字符表。请检查网络连接，然后重新打开文件。',
   '"{x}" não tem texto selecionável (pode ser um PDF digitalizado/imagem).':
     '“{x}”没有可选取的文字（可能是扫描或图片版 PDF）。',
   'Kit de estudo (PDF + MP3)': '学习套件 (PDF + MP3)',
