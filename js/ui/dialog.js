@@ -34,6 +34,8 @@ function initialFocus(dialog) {
  * @param {boolean} [options.fecharNoFundo] clicar fora do diálogo fecha
  * @param {string} [options.idTitulo] id do título (padrão: um id único)
  * @param {string} [options.foco] seletor do elemento que recebe o foco ao abrir
+ * @param {() => HTMLElement|null} [options.returnFocus] quem recebe o foco ao fechar, se quem
+ *   abriu o diálogo não existe mais (a tela por trás foi redesenhada)
  * @param {(dialogo: HTMLDialogElement, fechar: Function) => void} [options.ligar] liga os
  *   eventos do conteúdo; chamada ao abrir e a cada `atualizar`
  * @param {() => void} [options.aoFechar] limpeza, chamada uma vez quando o diálogo fecha
@@ -61,7 +63,7 @@ export function openDialog(options) {
     finished = true;
     dialog.remove();
     current.onClose?.();
-    if (previous?.isConnected && typeof previous.focus === 'function') previous.focus();
+    (previous?.isConnected ? previous : current.returnFocus?.())?.focus?.();
     resolveFn(value || null);
   };
   const close = (value = '') => {
@@ -127,11 +129,17 @@ export function openDialog(options) {
     dialogo: dialog,
     closed,
     fechar: close,
-    /** Troca partes do conteúdo (título, mensagem, corpo...) e desenha de novo. */
+    /**
+     * Troca partes do conteúdo (título, mensagem, corpo...) e desenha de novo. O foco fica no
+     * controle de mesmo `id`; sem `id`, quem chama diz para onde ele vai.
+     */
     update(newOnes) {
+      const active = document.activeElement;
+      const focusedId = dialog.contains(active) ? active.id : '';
       Object.assign(current, newOnes);
       draw();
       current.bind?.(dialog, close);
+      if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
     },
   };
 }

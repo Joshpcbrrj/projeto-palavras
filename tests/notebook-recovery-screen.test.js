@@ -20,6 +20,7 @@ const { RECOVERY_MESSAGES, LOSSES, ALWAYS_LOST } = await import('../js/study/not
 const { RECOVERY_TEXTS, formatText } = await import('../js/services/notebook-recovery.js');
 const { toast } = await import('../js/ui/toast.js');
 const { translate } = await import('../js/services/i18n.js');
+const { reactivateButton } = await import('../js/ui/rebuildNotebook.js');
 const { choose: chooseDialog } = await import('../js/ui/dialog.js');
 const { NOTEBOOK_COPY_FILE, fullEpubFiles, zipEpub } = await import('./helpers/notebook-copy.js');
 const { fullNotebook } = await import('./helpers/notebook-recovery.js');
@@ -155,6 +156,39 @@ describe('tela Revisar: refazer o Caderno a partir dos conteúdos', () => {
     await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull());
     expect(root.querySelector('[data-light-notebook]')).not.toBeNull();
     expect(root.querySelector('[data-recovered-badge]')).toBeNull();
+  });
+
+  test('o foco volta ao botão ao cancelar e segue para "Editar Caderno" ao confirmar', async () => {
+    choose('#epubInput', [lightEpub()]);
+    await openedCount();
+    const button = root.querySelector('[data-recover-notebook]');
+    button.focus();
+    button.click();
+    await dialog();
+    answer('nao');
+    await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull());
+    expect(document.activeElement).toBe(button);
+    button.click();
+    await dialog();
+    answer('sim');
+    await vi.waitFor(() => expect(toast.sucesso).toHaveBeenCalledWith(RECOVERY_TEXTS.sucesso));
+    expect(document.activeElement).toBe(root.querySelector('[data-edit-notebook="0"]'));
+  });
+
+  test('reativar o botão não tira o foco de quem já foi para outro controle', () => {
+    const [button, other] = [0, 1].map(() => {
+      const element = document.createElement('button');
+      root.append(element);
+      return element;
+    });
+    button.disabled = true;
+    other.focus();
+    reactivateButton(button);
+    expect(button.disabled).toBe(false);
+    expect(document.activeElement).toBe(other);
+    other.blur();
+    reactivateButton(button);
+    expect(document.activeElement).toBe(button);
   });
 
   test('arquivo que não dá para ler: mostra o motivo e continua aguardando o JSON', async () => {

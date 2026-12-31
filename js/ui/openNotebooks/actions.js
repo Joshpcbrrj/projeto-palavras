@@ -44,9 +44,10 @@ import { openEditNotebook } from '../editNotebook.js';
 import { chooseLesson } from '../chooseNotebook.js';
 import { openNewLesson } from '../writtenLesson.js';
 import { chooseNewLessonType } from '../newLessonType.js';
-import { confirmRebuild } from '../rebuildNotebook.js';
+import { confirmRebuild, reactivateButton } from '../rebuildNotebook.js';
 import { toast } from '../toast.js';
 import { currentLanguage, editedBadgeHtml } from './card.js';
+import { notebookButton } from './conflict.js';
 
 /** Idioma da interface para os textos montados aqui (o calendário já sai traduzido). */
 
@@ -117,13 +118,14 @@ export async function rebuildJson(visit, button, light, onChange) {
     if (button.isConnected) toast.erro(error.message);
     return;
   } finally {
-    button.disabled = false;
+    reactivateButton(button);
   }
   if (!button.isConnected) return;
   const ok = await confirmRebuild(result, language);
   if (!ok || !button.isConnected) return;
   visit.state = registerRebuiltNotebook(visit.state, result.caderno, light.fileName);
   onChange();
+  notebookButton(visit, result.caderno.id)?.focus();
   toast.sucesso(RECOVERY_TEXTS.sucesso);
 }
 
@@ -152,13 +154,15 @@ export function openNotes(visit, index, onChange) {
         .find((lesson) => lesson.dataset.lesson === lessonId)
         ?.focus();
     },
+    returnFocus: () => notebookButton(visit, id, 'data-notebook-notes'),
   });
 }
 
 /**
  * "Editar Caderno" (E12, no lugar do "Renomear" da E10): título, criador e tipo, com a versão
  * nova no próximo download (que sai como `caderno_<título>` depois de trocar o título) e, depois
- * do "Tornar Misto", o "Desfazer". O foco volta para o botão redesenhado. "Editar um conteúdo"
+ * do "Tornar Misto", o "Desfazer". O foco volta para o botão redesenhado, também antes de escolher
+ * o conteúdo, para a desistência voltar a ele. "Editar um conteúdo"
  * (Prompt 3, Decisão 83) salva o que mudou, pede o conteúdo e abre o "Editar conteúdo" dele.
  */
 export async function editOpenNotebook(visit, index, onChange) {
@@ -200,13 +204,13 @@ export async function editOpenNotebook(visit, index, onChange) {
     },
   });
   if (outcome) onChange();
-  const position = visit.state.notebooks.findIndex((c) => c.id === id);
+  notebookButton(visit, id)?.focus();
   if (outcome === 'lesson') {
+    const position = visit.state.notebooks.findIndex((c) => c.id === id);
     const lessonId = await chooseLesson(visit.state.notebooks[position].caderno);
     const edited = lessonId ? await editOpenLesson(visit, position, lessonId, onChange) : false;
     return edited || visit.state.notebooks[position] !== entry;
   }
-  document.querySelector(`[data-edit-notebook="${position}"]`)?.focus();
   return Boolean(outcome);
 }
 
@@ -251,8 +255,7 @@ export async function newOpenLesson(
           },
         });
   if (added) onChange();
-  const position = visit.state.notebooks.findIndex((c) => c.id === id);
-  document.querySelector(`[data-new-lesson="${position}"]`)?.focus();
+  notebookButton(visit, id, 'data-new-lesson')?.focus();
   return added;
 }
 
@@ -279,6 +282,10 @@ export async function editOpenLesson(visit, index, lessonId, onChange, { go = na
         ),
       };
       onChange();
+      // Antes do diálogo da versão nova, que devolve o foco a quem o tinha.
+      [...document.querySelectorAll(`[data-edit-lesson][data-notebook="${index}"]`)]
+        .find((button) => button.dataset.editLesson === lessonId)
+        ?.focus();
     },
   });
   return Boolean(edited);

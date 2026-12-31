@@ -37,6 +37,10 @@ Falha no modelo ou na codificação: mensagem no idioma da interface, sem arquiv
 
 A síntese acontece no navegador. O modelo e o codificador vêm de CDN com versão fixa; o texto não sai do aparelho.
 
+## Acessibilidade
+
+Mudar uma opção redesenha o diálogo, com a estimativa nova, e o foco continua na mesma opção.
+
 ## Evolução
 
 Vozes em outros idiomas: [Prompts 26](../../prompts/abertos/26-prova-de-conceito-das-vozes-em-outros.md) e [27](../../prompts/abertos/27-vozes-em-outros-idiomas-integrar-o-que.md).

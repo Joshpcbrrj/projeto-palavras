@@ -40,7 +40,7 @@ Mudar os dados do Caderno inteiro: título, criador e tipo.
 
 ## Acessibilidade e idiomas
 
-Diálogos por `openDialog`, com o foco de volta em quem abriu. Textos nos 8 idiomas.
+Diálogos por `openDialog`, com o foco de volta em quem abriu, também depois de o card ser redesenhado: "Editar" do mesmo conteúdo ou "Editar Caderno". Textos nos 8 idiomas.
 
 ## Evolução
 

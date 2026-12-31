@@ -617,6 +617,18 @@ export function openCompareCopies(copies, { newId } = {}) {
   );
 }
 
+/**
+ * O botão de um Caderno no card, pelo id: o redesenho troca os botões, e a posição pode mudar.
+ * @param {{state: object}} visit
+ * @param {string} id
+ * @param {string} [attribute] o atributo do botão; sem ele, "Editar Caderno"
+ * @returns {HTMLElement|null} null sem o card na tela
+ */
+export function notebookButton(visit, id, attribute = 'data-edit-notebook') {
+  const position = visit.state.notebooks.findIndex((entry) => entry.id === id);
+  return document.querySelector(`[${attribute}="${position}"]`);
+}
+
 /** Troca o Caderno da visita pelo id (o índice pode ter mudado com o diálogo aberto). */
 function replaceEntry(visit, id, update) {
   visit.state = {
@@ -652,6 +664,7 @@ export async function compareOpenCopies(
     applyCombinedCopies(item, chosen.caderno, { base: chosen.base, ...copies })
   );
   onChange();
+  notebookButton(visit, entry.id)?.focus();
   toast.sucesso(CONFLICT_TEXTS.combinadas);
   return true;
 }
@@ -675,6 +688,7 @@ export async function keepOpenCopy(visit, index, side, onChange, { confirm = con
   }
   replaceEntry(visit, entry.id, (item) => keepConflictSide(item, side));
   onChange();
+  notebookButton(visit, entry.id)?.focus();
   toast.sucesso(CONFLICT_TEXTS.mantida);
   return true;
 }

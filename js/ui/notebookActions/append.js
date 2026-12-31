@@ -27,7 +27,7 @@ import { needsMixed, turnMixed } from '../../study/notebook-type-change.js';
 import { lessonDetailsEditor } from '../lessonDetailsForm.js';
 import { openDialog } from '../dialog.js';
 import { NO_CHANGE, askTurnMixed } from '../restrictedType.js';
-import { confirmRebuild } from '../rebuildNotebook.js';
+import { confirmRebuild, reactivateButton } from '../rebuildNotebook.js';
 import { toast } from '../toast.js';
 import {
   CREATE_NOTEBOOK_TEXTS,
@@ -99,11 +99,12 @@ export function uploadStateHtml(upload, errors, { withoutFile } = {}) {
  * confirmação que mostra o resumo e as perdas, como a tela Revisar.
  * @param {object} light o Caderno enviado sem a cópia do JSON
  * @param {Date} today a data da janela, a mesma das outras operações dela
- * @param {HTMLElement} button botão da operação ainda ativa
+ * @param {HTMLButtonElement} button botão da operação, desativado durante a leitura do arquivo
  * @returns {Promise<object|null>} a entrada do Caderno refeito, ou null
  */
 export async function rebuildUploadedJson(light, today, button) {
   const language = currentLanguage();
+  button.disabled = true;
   let result;
   try {
     result = await rebuildNotebook(light.originalFile, {
@@ -115,6 +116,8 @@ export async function rebuildUploadedJson(light, today, button) {
     console.error(error);
     if (button.isConnected) toast.erro(error.message);
     return null;
+  } finally {
+    reactivateButton(button);
   }
   if (!button.isConnected) return null;
   const ok = await confirmRebuild(result, language);
@@ -212,13 +215,13 @@ export function openAppendLesson(material, { hoje: today = () => new Date(), rea
         const rebuild = e.target.closest('[data-rebuild-json]');
         if (!rebuild) return;
         const upload = uploadState(state);
-        rebuild.disabled = true;
         const rebuilt = await rebuildUploadedJson(upload.leve, today(), rebuild);
-        rebuild.disabled = false;
         if (!rebuilt) return;
         state = registerOpenNotebook(state, rebuilt);
         errors = [];
         update();
+        // O botão saiu com o aviso: o foco segue para os dados do conteúdo, que acabaram de abrir.
+        host.querySelector('[data-lesson-type-select]')?.focus();
       });
 
       button.addEventListener('click', async () => {

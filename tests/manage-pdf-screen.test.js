@@ -243,6 +243,7 @@ describe('envio do Caderno', () => {
     click('[data-rebuild-json]');
     await previewReady();
     expect(mocks.rebuild.mock.calls[1][1]).toBe(TODAY);
+    expect(document.activeElement).toBe($('[data-action="edit-notebook"]'));
   });
 
   test('o Caderno completo sem o JSON abre com o aviso da Decisão 11', async () => {

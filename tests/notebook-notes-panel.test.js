@@ -274,8 +274,9 @@ describe('card "Cadernos abertos"', () => {
       await vi.waitFor(() => expect(root.querySelector('[data-notebook-notes]')).not.toBeNull());
       expect(root.querySelector('[data-notebook-notes]').textContent).toContain('(0)');
 
+      root.querySelector('[data-notebook-notes]').focus();
       root.querySelector('[data-notebook-notes]').click();
-      const d = last();
+      let d = last();
       d.querySelector('[data-new-note]').click();
       d.querySelector('[data-note-title]').value = 'Diário';
       const area = d.querySelector('[data-note-markdown]');
@@ -290,7 +291,13 @@ describe('card "Cadernos abertos"', () => {
       );
       expect(root.querySelector('[data-reviewed-badge]')).toBeNull();
 
+      // O card foi redesenhado com o painel aberto: fechar leva ao botão novo.
+      d.dispatchEvent(new Event('cancel', { cancelable: true }));
+      expect(document.activeElement).toBe(root.querySelector('[data-notebook-notes]'));
+
       // O link da visualização leva à lição na lista do Caderno.
+      root.querySelector('[data-notebook-notes]').click();
+      d = last();
       d.querySelector('[data-edit-note]').click();
       d.querySelector('[data-preview-link="licao"]').click();
       await vi.waitFor(() => expect(dialogs()).toHaveLength(0));

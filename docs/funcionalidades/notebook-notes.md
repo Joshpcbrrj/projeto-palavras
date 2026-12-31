@@ -40,7 +40,7 @@ As notas aparecem no fim do PDF e do EPUB, com os links internos funcionando nos
 
 ## Acessibilidade e idiomas
 
-Painel e diálogos por `openDialog`. Textos nos 8 idiomas.
+Painel e diálogos por `openDialog`. Ao fechar, o foco volta ao botão das notas, mesmo depois de o card ser redesenhado; o link para um conteúdo leva o foco a ele. Textos nos 8 idiomas.
 
 ## Evolução
 

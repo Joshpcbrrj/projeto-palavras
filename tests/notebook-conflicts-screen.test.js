@@ -125,6 +125,8 @@ describe('painel do conflito', () => {
     expect(openNotebookEntries()[0].caderno.sessoes[0].titulo).toBe('Na estação');
     expect($('[data-new-lesson]')).not.toBeNull();
     expect(toast.sucesso).toHaveBeenCalledWith(CONFLICT_TEXTS.mantida);
+    // O botão usado saiu: o foco segue para a primeira ação do mesmo Caderno.
+    expect(document.activeElement).toBe($('[data-edit-notebook="0"]'));
   });
 
   test('"Continuar só com B" pede confirmação quando A tem mudanças não baixadas', async () => {

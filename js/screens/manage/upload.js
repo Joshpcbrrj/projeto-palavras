@@ -115,11 +115,11 @@ export async function settle(screen, state, errors) {
 /** "Refazer o Caderno a partir dos conteúdos" (Prompt 11), com o Caderno leve ou quebrado. */
 export async function rebuild(screen, button) {
   const { leve: light } = uploadState(screen.upload.state);
-  button.disabled = true;
   const entry = await rebuildUploadedJson(light, screen.deps.hoje(), button);
-  button.disabled = false;
   if (!entry) return;
   await screen.settle(registerOpenNotebook(screen.upload.state, entry), []);
+  // O botão saiu com o aviso do envio: o foco segue para a área de trabalho.
+  $('[data-action="edit-notebook"]', screen.root)?.focus();
 }
 
 /**
