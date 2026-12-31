@@ -4,7 +4,7 @@
  */
 import { TYPES } from '../js/config.js';
 import { createNotebookFromMaterial } from '../js/study/notebook-material.js';
-import { checkAccessibility, expect, open, startStudy, test } from './support.js';
+import { checkAccessibility, expect, holdVoices, open, startStudy, test } from './support.js';
 
 const notebook = createNotebookFromMaterial(
   { tipo: TYPES.WORDS, titulo: 'Viagem', idioma: 'en-US', itens: ['water', 'house'] },
@@ -184,3 +184,57 @@ test('num diálogo com rolagem, o anel aparece inteiro', async ({ page }) => {
   expect(room).toBeGreaterThanOrEqual(6);
   await checkAccessibility(page, 'Criar Caderno, com foco');
 });
+
+/** Telas em que o aviso de voz entra acima dos controles, e um controle perto da barra. */
+const WITH_VOICE_NOTICE = {
+  'Cartão de estudo': { prepare: SCREENS['Cartão de estudo'], control: '#studySpeed' },
+  'Texto, em Ouvir': {
+    prepare: async (page) => {
+      await open(page, 'texto');
+      await page.selectOption('#textLanguage', 'en-US');
+      await page.fill('#textContent', 'The water is cold. The house is big.');
+      await page.click('#tabListen');
+    },
+    control: '#btnPlay',
+  },
+};
+
+for (const [screen, { prepare, control }] of Object.entries(WITH_VOICE_NOTICE)) {
+  test(`o aviso de voz que chega tarde não tira do lugar o controle em foco: ${screen}`, async ({
+    page,
+  }) => {
+    await holdVoices(page);
+    await prepare(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const field = page.locator(control);
+    await field.focus();
+    // Encostado na barra de baixo, como o Tab o deixa.
+    await field.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const notice = page.locator('[data-voice-status]');
+    /** Entrega as vozes e devolve quanto o controle andou: na hora e nos quadros seguintes. */
+    const deliver = (lang) =>
+      field.evaluate(async (el, lang) => {
+        const top = () => el.getBoundingClientRect().top;
+        const before = top();
+        window.deliverVoices([{ name: 'Teste', voiceURI: lang, lang, localService: true }]);
+        const now = Math.abs(top() - before);
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        return { now, later: Math.abs(top() - before) };
+      }, lang);
+
+    for (const [lang, visible] of [
+      ['pt-BR', true],
+      ['en-US', false],
+    ]) {
+      await expect(notice).toBeVisible({ visible: !visible });
+      const moved = await deliver(lang);
+      await expect(notice).toBeVisible({ visible });
+      expect(moved.now).toBeLessThan(1);
+      // O WebKit ainda assenta a tela em até 35 px; o aviso tem mais de 200 px.
+      expect(moved.later).toBeLessThan(60);
+      expect((await page.evaluate(readFocus)).covered).toBe(0);
+    }
+    await expect(field).toBeFocused();
+    await checkAccessibility(page, `${screen}, com foco, depois do aviso de voz`);
+  });
+}

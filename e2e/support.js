@@ -263,6 +263,33 @@ export async function studyWords(page, words = WORDS) {
   await startStudy(page, words[0]);
 }
 
+/** Deixa as vozes carregando até `window.deliverVoices(vozes)`, chamada antes de abrir o app. */
+export async function holdVoices(page) {
+  // Síntese simulada também no WebKit, que não tem uma no Playwright.
+  await page.addInitScript(() => {
+    // O prazo de `VoiceManager.carregar` (2,5 s) não vence: numa máquina lenta, o aviso
+    // entraria antes de o teste entregar as vozes.
+    const { setTimeout } = window;
+    window.setTimeout = (run, ms, ...args) =>
+      ms === 2500 ? 0 : setTimeout.call(window, run, ms, ...args);
+    const listeners = new Set();
+    let list = [];
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => list,
+        addEventListener: (type, listener) => listeners.add(listener),
+        cancel() {},
+        speak() {},
+      },
+    });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {} });
+    window.deliverVoices = (voices) => {
+      list = voices;
+      listeners.forEach((listener) => listener());
+    };
+  });
+}
+
 /** Encerra a sessão de estudo e marca "todos" os itens para os arquivos exportados. */
 export async function endStudy(page) {
   await page.click('#btnEnd');

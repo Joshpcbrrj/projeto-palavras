@@ -9,6 +9,7 @@ import { speaker, voices } from '../audio/index.js';
 import { VOICE_STATUS, baseLanguage, isHighQualityVoice } from '../audio/voices.js';
 import { detectSystem, installHelp } from '../audio/voice-help.js';
 import { settings } from '../services/settings.js';
+import { keepFocusInPlace } from './focusScroll.js';
 
 export function screenHeader({ icon, titulo: title, subtitle, extra = '' }) {
   return html`
@@ -266,11 +267,13 @@ export function bindVoiceStatus(root, getLanguage, nav = globalThis.navigator) {
     if (key === shown) return;
     shown = key;
     const content = voiceStatusContent(status, language, system);
-    for (const box of boxes) {
-      render(box, content);
-      box.hidden = !content;
-      box.classList.toggle('voice-status--none', status.state === VOICE_STATUS.NONE);
-    }
+    keepFocusInPlace(() => {
+      for (const box of boxes) {
+        render(box, content);
+        box.hidden = !content;
+        box.classList.toggle('voice-status--none', status.state === VOICE_STATUS.NONE);
+      }
+    });
   };
 
   const remove = voices.onChange(update);

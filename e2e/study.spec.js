@@ -1,5 +1,6 @@
 import {
   WORDS,
+  holdVoices,
   open,
   endStudy,
   studyWords,
@@ -104,31 +105,9 @@ test.describe('nenhuma voz no navegador', () => {
 });
 
 test.describe('vozes que chegam com a configuração aberta', () => {
-  /** Abre a configuração com as vozes ainda carregando; `window.deliverVoices` as entrega. */
+  /** Abre a configuração com as vozes ainda carregando (`holdVoices`). */
   async function openLoading(page) {
-    // Síntese simulada também no WebKit, que não tem uma no Playwright.
-    await page.addInitScript(() => {
-      // O prazo de `VoiceManager.carregar` (2,5 s) não vence: numa máquina lenta, o aviso
-      // entraria antes de o teste entregar as vozes.
-      const { setTimeout } = window;
-      window.setTimeout = (run, ms, ...args) =>
-        ms === 2500 ? 0 : setTimeout.call(window, run, ms, ...args);
-      const listeners = new Set();
-      let list = [];
-      Object.defineProperty(window, 'speechSynthesis', {
-        value: {
-          getVoices: () => list,
-          addEventListener: (type, listener) => listeners.add(listener),
-          cancel() {},
-          speak() {},
-        },
-      });
-      Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {} });
-      window.deliverVoices = (voices) => {
-        list = voices;
-        listeners.forEach((listener) => listener());
-      };
-    });
+    await holdVoices(page);
     await open(page, 'palavras');
     await page.fill('#textInput', WORDS.join('\n'));
     await page.click('#btnContinue');
