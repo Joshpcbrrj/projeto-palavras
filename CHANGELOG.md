@@ -5,6 +5,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Documentação
+
+- Ciclo 05 do Prompt 5: validação e aprendizado no diário, Prompt 6 reescrito no modelo e Prompt 27c (estudo avulso em `.shn`) na fila, antes do 28. A revisão em contexto limpo continua (Decisão 122).
+
 ## [3.60.1] - 2026-12-31
 
 ### Corrigido

@@ -527,3 +527,18 @@ Aprendizado: deixar uma ferramenta disponível não faz a sessão usá-la. O pr�
 Cinco correções, cada uma num PR: foco visível (3.57.3), foco que se perde (3.57.4), fala que continua na tela Texto (3.57.5), telas estreitas (3.57.7) e tradução que repete trabalho (3.57.8). Todos os defeitos se reproduziram na `main` antes da correção, e cada um tem um teste que falhava.
 
 Aprendizado: contar regravações e percursos provou a repetição melhor que o tempo, que varia entre rodadas. Na tradução, corrigir a conta do recorte bastou; traduzir só o nó alterado reduziria mais os passos, sem ganho de tempo claro, e ficou de fora. Dois defeitos vizinhos da tela Texto seguem só relatados, no [relatório do piloto](prompts/planejamento/saidas/04d-piloto-chrome-devtools.md#defeitos-reais-achados-no-app-fora-da-conta).
+
+### Prompt 5 (feito) — Visualizador de arquivos (31/12/2026, 3.58.0 a 3.60.0)
+
+Um arquivo de fora do app abre no [visualizador](docs/funcionalidades/open-file.md), e o trecho escolhido vai para o estudo, para um conteúdo novo ou para a área de transferência.
+
+**Ciclo 05 do Prompt 5, as três partes (31/12/2026, PRs [#206](https://github.com/Joshpcbrrj/projeto-palavras/pull/206), [#208](https://github.com/Joshpcbrrj/projeto-palavras/pull/208) e [#210](https://github.com/Joshpcbrrj/projeto-palavras/pull/210)):**
+
+- **Validação:** `npm run check` na `main` (80143ed) passa: 3761 testes em 197 arquivos, cobertura de 99,69% em instruções, 98,95% em ramificações, 99,48% em funções e 99,82% em linhas, e `test:patch` em 100%. Ponta a ponta no Chromium, no computador: 158 de 158, com PDF, EPUB e `.shn` gerados e reabertos. A CI da `main` foi aprovada. Numa conferência à parte, PDF, EPUB e SRT abriram em 1100 px (claro e escuro), 390 px (escuro) e 320 px (claro), sem nada passando da largura, sem erro no console e sem nada em `localStorage`, `sessionStorage` ou IndexedDB.
+- **O que funcionou:** dividir a parte 1 em duas e a revisão em contexto limpo, com 26 achados, todos reais. A Decisão 122 continua.
+- **O que surpreendeu:** dois defeitos anteriores ao visualizador só apareceram com ele. PDFs em japonês, chinês e coreano sem a fonte eram recusados (3.59.1, PR [#209](https://github.com/Joshpcbrrj/projeto-palavras/pull/209)), e toda legenda era estudada como inglês (3.60.1, PR [#211](https://github.com/Joshpcbrrj/projeto-palavras/pull/211)).
+- **Aprendizado:** `validatePackage` troca um idioma ausente pelo inglês sem avisar. Todo leitor novo de arquivo precisa informar o idioma e ter um teste em outra língua, porque um teste em inglês passa com o defeito.
+- **O que a arquitetura precisa ajustar:** nada agora. Os leitores novos dos Prompts 8 e 9 seguem o aprendizado acima.
+- **Pendências:** celular real e um livro longo real, no Prompt 30. Um livro de cerca de 1 milhão de letras ainda é lento de editar. O Notion não reflete o Prompt 5 nem este ciclo.
+- **Replanejamento:** a ordem não muda. O Prompt 6 foi reescrito no modelo, com o mesmo escopo e as mesmas partes, e o inventário inclui as telas dos Prompts 4 a 5. O estudo avulso em `.shn` (Decisão 119) virou o Prompt 27c, curto, logo antes do 28: o Marcador em JSON já guarda o ponto de parada, e o ganho só aparece com as imagens do 16a. Detalhados à frente: 6, 7 e 8.
+- **Antes do Prompt 6:** a proposta das skills de encerrar prompt, conferir merge e preparar PR, o ponto que faltava da revisão do método (os outros são as Decisões 121 e 122). O dono pediu que venha agora, e nada é criado sem a aprovação dele. O dono aprovou o plano deste ciclo, o push e os PRs (31/12/2026).

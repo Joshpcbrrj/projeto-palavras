@@ -98,16 +98,16 @@ Um Caderno inválido usa as recusas do próprio Caderno (`NotebookError`). Toda 
 
 Só o lugar está combinado. Nada disso é gravado, e o validador do Caderno v1 descarta campos que não conhece. O nome e as regras saem no prompt que usa cada um.
 
-| Informação                                              | Prompt                                                   |
-| ------------------------------------------------------- | -------------------------------------------------------- |
-| Id estável de cada item estudável                       | A definir antes do 18b e até o 31                        |
-| Imagem da palavra, com descrição, pista e resposta      | 16a                                                      |
-| Respostas alternativas                                  | 18a                                                      |
-| Dica de memória                                         | 18a                                                      |
-| Resultados separados de significado e escrita           | 18a                                                      |
-| Pares que a pessoa confunde                             | 18b                                                      |
-| Unidade da revisão e estado de agendamento de cada item | A definir até o 31                                       |
-| Posição da sessão ("Continuar de onde parei")           | Estudo avulso, antes do 28 (Decisão 119); Caderno, no 70 |
+| Informação                                              | Prompt                                              |
+| ------------------------------------------------------- | --------------------------------------------------- |
+| Id estável de cada item estudável                       | A definir antes do 18b e até o 31                   |
+| Imagem da palavra, com descrição, pista e resposta      | 16a                                                 |
+| Respostas alternativas                                  | 18a                                                 |
+| Dica de memória                                         | 18a                                                 |
+| Resultados separados de significado e escrita           | 18a                                                 |
+| Pares que a pessoa confunde                             | 18b                                                 |
+| Unidade da revisão e estado de agendamento de cada item | A definir até o 31                                  |
+| Posição da sessão ("Continuar de onde parei")           | Estudo avulso, no 27c (Decisão 119); Caderno, no 70 |
 
 O id estável vem antes dos pares que a pessoa confunde, porque eles apontam para itens. Ficam fora os parâmetros do FSRS, as estatísticas calculadas e os dados de diagramas e mapas (Decisão 100l).
 

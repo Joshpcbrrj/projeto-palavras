@@ -1,86 +1,113 @@
 # PROMPT 6 — Subtelas da tela inicial: cada caminho com a mesma organização
 
-**Critério da revisão de qualidade (Decisão 94)** — Cobrir links antigos, Voltar e restauração de foco em cada subtela.
-
 - [ ] Feito
 
-> **Ajuste do ciclo do Prompt 3 (Decisão 102, 27/12/2026):** As demos deste prompt e as do [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md) são preparadas numa sessão só, e cada uma é aprovada antes do código do seu prompt (Decisão 102n). O inventário inclui as telas do calendário (4), da fila do dia (4b) e do salvar e conferir arquivo (4c). Vale sobre o texto abaixo até a reescrita deste prompt no ciclo 05 que o prepara.
+Segue o [contrato](../CONTRATO.md) e o [padrão das etapas E](../CONTRATO.md#padrão-das-etapas-e-decisão-78). Abaixo, só o que é deste prompt.
 
-```txt
-Escopo: as telas e os diálogos que a tela inicial abre (E13 e a etapa base da Decisão 80, Prompt 3) passam a seguir a mesma organização pelo Caderno: título que diz onde a pessoa está, o caminho de volta, a ação principal em destaque e as secundárias agrupadas, sem as divisões antigas por formato que a E13 tirou da tela inicial. Começa por um inventário e por demos (imagens, como a da E13) aprovadas pelo dono do projeto antes de codificar. Fica para depois: o visual definitivo (Prompt 28, com a "Direção visual" do PLANO-EVOLUCAO.md); o nome SkillHNotes (Prompt 32); funcionalidade nova em qualquer tela.
+## Objetivo
 
-Segue o [padrão das etapas E](../CONTRATO.md#padrão-das-etapas-e-decisão-78). Abaixo, só o que é desta etapa.
+Cada tela aberta a partir da tela inicial fala a mesma língua dela: a pessoa sabe onde está, como voltar e o que fazer primeiro, sem perder nenhuma função. Pedido do dono (12/12/2026): "Quero cuidar também das subtelas que abrem a partir da tela principal."
 
-Contexto: Projeto SkillHNotes, Prompt 6 (a antiga etapa E16 da série E, Decisão 48). Decisão 74 (c) (pedido do dono do projeto durante a E12, 12/12/2026). A E13 reorganizou a tela inicial pelo Caderno e levou cada entrada ao destino que já existia; o Prompt 3 trocou a parte de baixo por "Criar conteúdo" e "Continuar", criou o editor geral, o conteúdo avulso e a Nota e trocou "Lição" por "Conteúdo"; o Prompt 4 criou o calendário; o Prompt 5, o visualizador de arquivos. As subtelas ainda têm a organização antiga: a tela Revisar com as áreas PDF, EPUB e Cadernos (Prompt 25 (feito), Decisão 8), o Gerenciar separado por formato, as telas Textos, Frases e Palavras pensadas como a entrada do app, e diálogos que cresceram etapa a etapa (E10 a E12). Decisões 8, 50, 53, 67 (CSS por área), 68 (telas por responsabilidade), 71, 73, 74, 80 e 81. Ler as descrições dos PRs da E13, do Prompt 3, do Prompt 4 e do Prompt 5 (não só o da etapa anterior).
-Origem: pedido do dono do projeto, 12/12/2026: "Quero cuidar também das subtelas que abrem a partir da tela principal." Depende do Prompt 5.
+## Estado atual
 
-Tarefa: Fazer cada tela aberta a partir da tela inicial falar a mesma língua dela, sem perder função nenhuma.
+A E13 organizou a tela inicial pelo Caderno, e o Prompt 3 (feito) trocou a parte de baixo por "Criar conteúdo" e "Continuar". As telas do calendário (4), da fila do dia e da sessão de erros (4b), do `.shn` e do "Verificar arquivo" (4c) e o visualizador (5) já nasceram depois disso. As mais antigas ainda têm a organização anterior:
 
-## 1. Pré-condições e divisão
-- O Prompt 5 (as duas partes) e o ciclo 05 dela estão mesclados na `main`.
-- A primeira entrega é o inventário e as demos (item 3.1), só documentação, com parada para a aprovação; o plano das partes de código vem depois, a partir do que foi aprovado (sugestão: 1/3 tela Revisar e Cadernos abertos; 2/3 Gerenciar e diálogos do Caderno e da lição; 3/3 subpágina Idiomas e as telas de estudo). Cada parte é um PR com a própria versão.
+- Revisar, com as áreas PDF, EPUB e Cadernos abertos.
+- Gerenciar, separado por formato.
+- Textos, Frases e Palavras, pensadas como a entrada do app.
+- Diálogos que cresceram etapa a etapa.
 
-## 2. Levantamento antes de editar
-- A tabela "Sem perder caminhos" do relatório da E13 e a lista das subtelas que ela deixou para o Prompt 6.
-- Telas: js/screens/ReviewScreen.js (áreas PDF, EPUB e Cadernos abertos; os leitores js/ui/pdfViewer.js e js/ui/epubViewer.js), js/screens/ManageNotebookScreen.js (PDF e EPUB), js/screens/TextScreen.js e js/screens/StudyScreen.js (Textos, Frases e Palavras, com a área de exportação), a subpágina Idiomas, a página "Apoie" (E13), a tela do calendário (Prompt 4), o visualizador de arquivos (Prompt 5) e, se o Prompt 38 já estiver feito, a leitura do manual na tela.
-- O editor geral (Prompt 3) e o "Adicionar ao caderno".
-- Diálogos: js/ui/writtenLesson.js (Criar Caderno), js/ui/editNotebook.js e js/ui/restrictedType.js (Editar Caderno, Tornar Misto e Desfazer), js/ui/notebookEdit.js e js/ui/lessonDetailsForm.js (Editar lição), js/ui/notebookActions.js (Incrementar ao Caderno), js/ui/notebookDownload.js, js/ui/notebookNotes.js e o diálogo de escolher o Caderno (E13).
-- O card "Cadernos abertos" (js/ui/openNotebooks.js): as ações que ele reúne hoje e em que ordem.
-- css/screens/home.css (e os outros arquivos de css/screens/ que essas telas usarem); e2e/ de cada uma.
-- Inventariar módulos e estilos já separados por Prompts 1 e 2. Manter contratos de escolha e foco. Reservar o visual definitivo ao Prompt 28.
+## Pré-condições e dependências
 
-## 3. O que muda (Decisão 74c)
-### 3.1 Inventário e demos (primeira entrega, sem código do app)
-- Uma tabela com cada subtela: como se chega nela a partir da tela inicial, o que ela faz, as ações (principal e secundárias), o que está fora do lugar e a proposta.
-- Uma demo por subtela que muda (imagem com o HTML ao lado, em prompts/planejamento/saidas/, como a da E13), no tema escuro e no celular para as telas principais.
-- Parar e pedir a aprovação de cada demo. Só o que for aprovado entra no plano das partes.
+- Prompt 5 (feito) e o ciclo 05 dele mesclados na `main`.
+- Demos aprovadas antes de qualquer código.
 
-### 3.2 Regras comuns (valem para todas as subtelas)
-- **Decidido:** cada tela tem um título que diz onde a pessoa está ("Cadernos abertos", "Gerenciar Caderno", "Idiomas · Palavras") e o caminho de volta (para a tela de onde veio, ou para o início).
-- **Decidido:** uma ação principal por tela, em destaque; as outras agrupadas por assunto (estudar, editar, baixar). Nada some: o que muda de lugar entra na tabela do item 4.
-- **Decidido:** o formato do arquivo (PDF, EPUB, JSON) deixa de ser o primeiro nível da organização: a pessoa escolhe o Caderno e o que quer fazer; o formato aparece onde importa (abrir e baixar).
-- **Decidido:** os mesmos nomes em toda parte ("Criar Caderno", "Abrir Caderno", "Editar caderno", "Criar conteúdo", "Editar conteúdo", "Salvar avulso", "Adicionar ao caderno", "Calendário de revisões"), iguais aos da tela inicial, e os termos da revisão do CLAUDE.md ("Entendi", "Revisar", "Lembrei", "Preciso rever").
-- **Decidido:** o atalho do calendário (Prompt 4) aparece onde a pessoa decide o que revisar (o card "Cadernos abertos" e o fim de uma revisão).
+## Decisões
 
-### 3.3 O que propor para cada grupo (no inventário)
-- **Tela Revisar e Cadernos abertos:** se as áreas PDF e EPUB viram uma só ("Abrir arquivo", como na tela inicial) e se o card "Cadernos abertos" vira a tela principal do Caderno aberto (título, tipo, próxima revisão, lições, notas e as ações agrupadas).
-- **Gerenciar Caderno:** se o Gerenciar PDF e o EPUB viram uma tela só, que reconhece o formato pelo arquivo (as rotas antigas continuam abrindo).
-- **Fora desta etapa:** os dois níveis do "Editar caderno" (os dados do Caderno e cada conteúdo) são do Prompt 7 (Decisão 81g); o inventário só registra onde eles vão entrar.
-- **Diálogos do Caderno e do conteúdo:** ordem dos campos, o que fica em "Mais opções", e se algum diálogo grande vira tela.
-- **Idiomas e telas de estudo:** o caminho Idiomas → modo → estudo → exportação, e onde o "Criar Caderno de Idiomas", o "Incrementar ao Caderno" e o "Adicionar ao caderno" (Prompt 3) aparecem no fim do estudo.
+- **Em vigor:** 8, 50, 53, 67, 68, 71, 73, 74c, 80, 81, 94, 102n e 119. Os nomes "Marcador com imagens" e "Marcador sem imagens" só mudam no 28 (119e).
+- **Abertas, para o quadro da primeira entrega:** as quatro propostas de "Analisar e propor no plano", respondidas com as demos.
 
-## 4. Sem perder caminhos
-Para cada parte, a tabela de cada ação antes e depois, no plano e no relatório. Os endereços antigos continuam abrindo a mesma tela.
+## Leitura específica
 
-## 5. Textos
-Os textos novos e os que mudam.
+- PRs da E13 (#97 e #99), com a tabela "Sem perder caminhos" e a lista das subtelas deixadas para este prompt, do Prompt 3, do 4 e do 5 (#206, #208 e #210).
+- Telas em `js/screens/`: `ReviewScreen.js`, `ManageNotebookScreen.js`, `ManagePdfScreen.js`, `ManageEpubScreen.js`, `TextScreen.js`, `StudyScreen.js`, `LanguagesScreen.js`, `SupportScreen.js`, `CalendarScreen.js`, `DailyQueueScreen.js`, `ErrorSessionScreen.js`, `FileViewerScreen.js` e `ContentEditorScreen.js`.
+- Diálogos e partes em `js/ui/`: `writtenLesson.js`, `editNotebook.js`, `restrictedType.js`, `notebookEdit.js`, `lessonDetailsForm.js`, `notebookActions.js`, `notebookDownload.js`, `notebookNotes.js`, `chooseNotebook.js`, `fileCheck.js`, `rebuildNotebook.js`, `exportActions.js`, `homeActions.js` e `openNotebooks.js` (as ações do card "Cadernos abertos" e a ordem delas).
+- `css/screens/`, `e2e/` e a página de cada tela em [docs/funcionalidades/](../../docs/FUNCIONALIDADES.md).
 
-## 6. Testes
-- Cada ação da tabela do item 4 leva ao mesmo resultado de antes.
-- O caminho de volta de cada tela, entrando pela tela inicial e pelo endereço direto.
-- As telas unificadas (se aprovadas) com cada formato: um Caderno em PDF, EPUB e JSON.
-- Ponta a ponta de cada subtela que mudou; atualizar os arquivos de e2e/ que dependiam da organização antiga.
+## Escopo e exclusões
 
-## 7. Critérios de aceitação
-- As subtelas seguem as regras do item 3.2 e as demos aprovadas.
-- Nenhuma função se perde, e os endereços antigos continuam valendo.
-- O formato do Caderno, do progresso e dos arquivos exportados não muda.
+Entra a organização: título, volta, ação principal, agrupamento das secundárias e nomes. Ficam fora:
 
-## 8. Parar e perguntar (além do padrão)
-- As demos (item 3.1), antes de qualquer código.
-- O plano de cada parte, depois das demos.
-- Qualquer funcionalidade nova.
+- Funcionalidade nova em qualquer tela.
+- O visual definitivo e os ícones (28) e o nome SkillHNotes (32).
+- Os dois níveis do "Editar caderno" (7). O inventário só registra onde eles vão entrar.
+- O estudo avulso em `.shn` ([27c](27c-estudo-avulso-em-shn.md)). O inventário registra onde o "Salvar marcador" fica.
 
-## 9. Documentação
-README.md, docs/ARQUITETURA.md (telas, rotas e o que mudou de lugar), o "Ajuste" no Prompt 28 (o que já foi organizado e o que fica para o visual), e o CHANGELOG a cada parte.
+## Partes
 
-## Validação (roteiro manual)
-Em cada parte, no navegador: comparar com as demos aprovadas e percorrer a tabela do item 4.
+1. **Inventário e demos**, só documentação, com parada para a aprovação. Na mesma sessão saem as demos do [Prompt 7](07-etiquetas-revisao-e-limite-por-conteudo.md), cada uma aprovada antes do código do seu prompt (102n).
+2. **Código**, com o plano feito a partir das demos aprovadas, cada parte num PR com a própria versão. Sugestão:
+   - 1/3: Revisar e Cadernos abertos.
+   - 2/3: Gerenciar e os diálogos do Caderno e do conteúdo.
+   - 3/3: Idiomas e as telas de estudo.
 
-## Git
-- Branches: `docs/subtelas-inventario` (inventário e demos, só documentação: entrada na seção "Não lançado" do CHANGELOG, sem subir a versão) e `feat/subtelas-N-de-M` para cada parte de código.
-- Commits: `docs: inventory and demos of the screens opened from the home screen` e `feat: organize <grupo> like the home screen`.
+## Requisitos
 
-## Relatório final (além do padrão)
-De cada entrega: a tabela do inventário ou do item 4, as demos aprovadas, capturas antes e depois e os contratos dos Prompts 1 e 2 preservados e o que muda para o Prompt 28.
-```
+**Decidido, em todas as subtelas:**
+
+- Um título que diz onde a pessoa está ("Cadernos abertos", "Gerenciar Caderno", "Idiomas · Palavras") e o caminho de volta, para a tela de onde veio ou para o início.
+- Uma ação principal em destaque e as outras agrupadas por assunto: estudar, editar, baixar.
+- O formato do arquivo deixa de ser o primeiro nível: a pessoa escolhe o Caderno e o que quer fazer, e o formato aparece onde importa, ao abrir e ao baixar.
+- Os mesmos nomes da tela inicial em toda parte: "Criar Caderno", "Abrir Caderno", "Editar caderno", "Criar conteúdo", "Editar conteúdo", "Salvar avulso", "Adicionar ao caderno" e "Calendário de revisões". Os termos da revisão continuam "Entendi", "Revisar", "Lembrei" e "Preciso rever".
+- O atalho do calendário aparece onde a pessoa decide o que revisar: no card "Cadernos abertos" e no fim de uma revisão.
+
+**Inventário:** uma tabela com cada subtela, como se chega nela, o que ela faz, a ação principal e as secundárias, o que está fora do lugar e a proposta. Uma demo por subtela que muda (imagem com o HTML ao lado, em `prompts/planejamento/saidas/`), com o tema escuro e o celular nas telas principais.
+
+**Analisar e propor no plano:**
+
+- **Revisar:** se as áreas PDF e EPUB viram uma só, "Abrir arquivo", e se o card "Cadernos abertos" vira a tela principal do Caderno aberto (título, tipo, próxima revisão, conteúdos, notas e ações).
+- **Gerenciar:** se PDF e EPUB viram uma tela só, que reconhece o formato pelo arquivo.
+- **Diálogos:** a ordem dos campos, o que fica em "Mais opções" e se algum diálogo grande vira tela.
+- **Idiomas e estudo:** o caminho Idiomas → modo → estudo → exportação, e onde "Criar Caderno de Idiomas", "Incrementar ao Caderno" e "Adicionar ao caderno" aparecem no fim do estudo.
+
+**Parar e perguntar:** as demos, o plano de cada parte e qualquer funcionalidade nova.
+
+## Contratos e fluxos
+
+- Em cada parte, uma tabela com cada ação antes e depois, no plano e no PR. Nada some.
+- Os endereços antigos continuam abrindo a mesma tela.
+- O Caderno, o progresso e os arquivos exportados não mudam.
+- Ficam os contratos de escolha e de foco dos módulos separados nos Prompts 1 e 2 (feitos).
+
+## Privacidade e acessibilidade
+
+- Em cada subtela, o "Voltar" do app e o do navegador levam à tela de origem, e o foco volta ao que a abriu (foco da matriz, Decisão 94).
+- Sair com algo não salvo continua perguntando antes.
+- Textos novos ou mudados nos 8 idiomas.
+
+## Testes e aceite
+
+- Cada ação da tabela leva ao mesmo resultado de antes.
+- Volta e foco de cada tela, entrando pela tela inicial e pelo endereço direto, inclusive pelos endereços antigos.
+- Telas unificadas, se aprovadas, com um Caderno em PDF, EPUB, JSON e `.shn`.
+- Ponta a ponta, com axe, de cada subtela que mudou, em 320 px, no claro e no escuro.
+- Roteiro manual: comparar com as demos aprovadas e percorrer a tabela das ações.
+
+## Documentação
+
+README, ARQUITETURA (telas e rotas), a página de cada tela mudada, a nota no Prompt 28 sobre o que já foi organizado e o CHANGELOG em cada parte.
+
+## Rastreabilidade
+
+ID 6 da matriz. Critério da revisão de qualidade (Decisão 94): cobrir links antigos, Voltar e restauração de foco em cada subtela. Incorporado: o ajuste da Decisão 102.
+
+## Pendências e retomada
+
+As questões abertas são respondidas com as demos. Entre partes, retomar com `Execute o prompt prompts/abertos/06-subtelas-da-tela-inicial.md`.
+
+## Encerramento
+
+- Inventário e demos: branch `docs/subtelas-inventario`, commit `docs: inventory and demos of the screens opened from the home screen`, sem versão.
+- Código: branches `feat/subtelas-N-de-M`, commits `feat: organize <grupo> like the home screen`.
+- O relatório traz as tabelas, as demos aprovadas, capturas antes e depois e o que muda para o 28.
+- Depois da última parte, o ciclo 05 revisa a navegação e a acessibilidade antes do Prompt 7.
