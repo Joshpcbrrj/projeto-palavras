@@ -46,6 +46,15 @@ Tarefa: Deixar cada conteúdo escolher os recursos que usa (revisão, tradução
 - **Decidido:** o "Editar caderno" tem os dados do Caderno (título, criador, tipo, limite e o padrão das etiquetas e dos campos) e a edição de cada conteúdo separadamente (o editor geral do Prompt 3, com as etiquetas e os campos do conteúdo). O padrão do Caderno não propaga para os conteúdos que já existem (79-11).
 - **Analisar e propor no plano:** como a pessoa chega a cada conteúdo a partir do "Editar caderno" (lista, busca simples), sem repetir o Gerenciar.
 
+### 3.4a Revisões e aberturas de cada conteúdo (1/2; pedido do dono, 31/12/2026)
+- **Decidido:** cada conteúdo mostra dois números separados. **Revisões:** soma 1 quando a pessoa conclui a revisão do conteúdo. **Aberturas:** soma 1 quando ela abre o conteúdo no app para estudar ou revisar.
+- **Decidido:** a contagem vai até 10.000. Acima disso, o texto passa a ser "Mais de 10 mil vezes", e o número guardado para de crescer.
+- **Decidido:** os números ficam no arquivo do Caderno, em campos opcionais, e nunca no navegador (Decisão 33): só valem depois do próximo download. O app não vê o PDF ou o EPUB aberto fora dele, e o texto da tela não promete isso. Um Caderno sem os campos começa a contar a partir da versão nova, sem inventar o passado.
+- **Decidido:** abrir não conta como dia de estudo nem muda a próxima revisão.
+- **Analisar e propor no plano:** os nomes dos campos; se o conteúdo avulso (`.shn`) também conta; onde os números aparecem (card, conteúdo, PDF e EPUB); o que é uma abertura (voltar para a mesma tela ou recarregar a página não deveria somar de novo).
+- **Analisar e propor no plano:** se só abrir marca o Caderno como não salvo. Recomendado: não avisar por isso, e gravar a contagem junto no próximo download. Conferir também que duas cópias da mesma versão, diferentes só nas aberturas, não viram um conflito (Estabilização 09).
+- O Prompt 53 (estatísticas) usa estes números, sem criar outra contagem.
+
 ### 3.5 Tradução embaixo ou ao final (2/2; Decisões 81g e 81h)
 - **Decidido:** a etiqueta Tradução de cada conteúdo (Palavras, Frases e Texto) tem a posição: embaixo de cada linha, em sombra (o padrão, como hoje), ou ao final do texto (o texto inteiro primeiro e, depois dele, a tradução). A tela, o PDF e o EPUB seguem a escolha de cada conteúdo. Nunca em outra coluna.
 - **Decidido:** a escolha muda no editor do conteúdo e no "Editar caderno" (o padrão do Caderno). Os botões que ligam e desligam cada camada na tela e a escolha das camadas no download continuam.
@@ -56,16 +65,17 @@ Tarefa: Deixar cada conteúdo escolher os recursos que usa (revisão, tradução
 - **Analisar e propor no plano:** se o Shadowing aparece no livro (por exemplo, uma marca no início do conteúdo) ou só no app.
 
 ## 4. Textos
-As etiquetas, as opções do modo de revisão, o campo do limite, a recusa com o caminho para o "Editar caderno", os dois níveis do "Editar caderno", as posições da tradução e as mensagens do validador e de `LOSSES`.
+As etiquetas, as opções do modo de revisão, o campo do limite, a recusa com o caminho para o "Editar caderno", os dois níveis do "Editar caderno", os números de revisões e aberturas (inclusive singular e "Mais de 10 mil vezes"), as posições da tradução e as mensagens do validador e de `LOSSES`.
 
 ## 5. Testes
 - 1/2: o padrão das etiquetas por tipo ao criar; primeira leitura sem campo, gravação, mudança posterior do padrão sem propagação, pausa e retomada, histórico e conteúdo ativo em Caderno de recordação; com o campo, o próprio modo (escada, intervalo e nenhum) na próxima revisão, na fila, no status, no calendário e no jardim; o limite (cabe, passa e é recusado, abaixo do número de conteúdos, sem o campo é 500, pelo "Adicionar ao caderno"); os dois níveis do "Editar caderno".
+- 1/2, contagem: revisão concluída e cancelada; abertura para estudar e para revisar; 0, 1, 10.000 e a seguinte; Caderno sem os campos; valor inválido recusado; ida e volta pelo `.shn` e pelo JSON; abrir sem mudar o dia de estudo nem a próxima revisão; duas cópias que só diferem nas aberturas.
 - 2/2: a tradução embaixo e ao final na tela, no PDF e no EPUB, em escrita latina e não latina (a forma latina em cima continua); a troca da posição no conteúdo e no padrão do Caderno; a recuperação das duas posições; o Shadowing ligado e desligado.
 - Nas duas: ida e volta JSON → PDF/EPUB → reabrir, com os campos individuais preservados; versão nova uma vez por download e nenhum dia de estudo pelas trocas.
 - Ponta a ponta: (1/2) mudar o modo de um conteúdo, limitar o Caderno a 2 conteúdos, ver a recusa e aumentar o limite pelo "Editar caderno"; (2/2) pôr a tradução de um Texto ao final, baixar o PDF e o EPUB e conferir.
 
 ## 6. Critérios de aceitação
-- 1/2: cada conteúdo mostra as etiquetas do tipo e pode trocá-las, sem mudar nada no Caderno que não usa a opção; o limite vale em toda parte; o "Editar caderno" tem os dois níveis.
+- 1/2: cada conteúdo mostra as etiquetas do tipo e pode trocá-las, sem mudar nada no Caderno que não usa a opção; o limite vale em toda parte; o "Editar caderno" tem os dois níveis; cada conteúdo mostra as revisões e as aberturas.
 - 2/2: o livro segue a posição da tradução escolhida em cada conteúdo, e a recuperação a reconhece.
 - O formato continua o Caderno v1, com os campos opcionais no docs/FORMATO-CADERNO.md.
 
