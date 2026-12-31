@@ -89,7 +89,8 @@ O Prompt 15 foi dividido em duas partes no planejamento 04. O Prompt 51 (o antig
 - [x] [4d — Piloto do Chrome DevTools MCP (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/9572ff9a1d27186decc33161ec7e759c81da3649/prompts/abertos/04d-piloto-chrome-devtools.md) (Decisões 100g e 102i; ferramenta, sem ciclo 05 depois; não adotada pela Decisão 116, com o registro no [relatório](planejamento/saidas/04d-piloto-chrome-devtools.md); a correção das letras no PDF e no EPUB, Decisão 113, foi feita antes dele na 3.57.1)
 - [x] [4e — Correções de foco, fala, telas estreitas e tradução (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/b85cceb776efe8c35571fb6d1d21c9e805ea9869/prompts/abertos/04e-correcoes-do-piloto.md) (Decisão 117; defeitos achados no 4d; em cinco partes, 3.57.3 a 3.57.5, 3.57.7 e 3.57.8, sem ciclo 05 depois)
 - [x] [5 — Visualizador de arquivos: abrir, ver e usar o trecho (feito)](https://github.com/Joshpcbrrj/projeto-palavras/blob/69a0d009f62588052ee04bb12428b488ea3ac681/prompts/abertos/05-visualizador-de-arquivos.md) (Decisões 74f e 94; em três PRs, 3.58.0 a 3.60.0. Substitui os antigos Prompts 32 e 33. Revisão em contexto limpo, para o ciclo 05 rever a Decisão 122: 7 achados reais na 1a, 11 na 1b e 8 na 2, sem nenhum falso nem fora do escopo)
-- [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c)
+- [ ] Antes do Prompt 6: proposta das skills de encerrar prompt, conferir merge e preparar PR, criadas só com a aprovação do dono (pedido de 31/12/2026, no [diário](../PLANO-EVOLUCAO.md#diário-de-aprendizado))
+- [ ] [6 — Subtelas da tela inicial: cada caminho com a mesma organização](abertos/06-subtelas-da-tela-inicial.md) (Decisão 74c; inventário e demos antes do código)
 - [ ] [7 — Etiquetas de funcionalidade por conteúdo, revisão por conteúdo, limite e "Editar caderno" em dois níveis](abertos/07-etiquetas-revisao-e-limite-por-conteudo.md) (Decisões 75 e 81g; em duas partes)
 - [ ] [8 — Leitura de livros com narração, destaques e o conteúdo Destaque](abertos/08-leitura-de-livros-com-narracao-e-destaques.md) (Decisão 76; em duas partes, Decisão 78)
 - [ ] [9 — Quadrinhos e mangás: ler CBZ (e CBR, se aprovado), com menu de páginas e destaques](abertos/09-quadrinhos-e-mangas-cbz.md) (Decisão 76d; em duas partes, Decisão 78)
@@ -133,6 +134,7 @@ Os Prompts 19 a 21 (os antigos 34 a 36) foram revistos no ciclo 05 da E03 ([aná
 - [ ] [27 — Vozes em outros idiomas: integrar o que foi aprovado ou encerrar](abertos/27-vozes-em-outros-idiomas-integrar-o-que.md)
 - [ ] [27a — Importar uma lista de palavras em TSV](abertos/27a-importar-lista-tsv.md) (Decisão 100j)
 - [ ] [27b — Caderno de exemplo na tela inicial](abertos/27b-caderno-de-exemplo.md) (Decisão 100j; antes do redesign)
+- [ ] [27c — Estudo avulso em `.shn`, com o ponto de parada](abertos/27c-estudo-avulso-em-shn.md) (Decisão 119d; antes do redesign)
 
 ### Bloco D: lançamento 4.0.0 ("SkillHNotes 1.0")
 
