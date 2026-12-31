@@ -232,6 +232,8 @@ export class TextScreen {
       return;
     }
     this.reader.parar();
+    // A tradução, o teste de voz e a lacuna falam sem passar pelo leitor.
+    speaker.cancel();
     this.modo = mode;
     this.draw();
   }

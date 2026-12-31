@@ -43,12 +43,14 @@ Mostrar capturas do anel novo, no claro e no escuro, e aguardar aprovação.
 
 **Resultado:** os casos se reproduziram nos três navegadores. `update` de `js/ui/dialog.js` mantém o foco no controle de mesmo `id`, e `returnFocus` acha o botão redesenhado. Destinos aprovados pelo dono, quando o botão usado some: "Editar Caderno" (conflito e refazer, no card e no Gerenciar) e "Tipo do conteúdo" (refazer em "Incrementar ao Caderno"). A ordem do Tab não mudou. Testes em `e2e/focus-return.spec.js`.
 
-### 3. Fala que continua na tela Texto
+### 3. Fala que continua na tela Texto (feito, 3.57.5)
 
 - Ao passar de Ouvir para Editar, a tradução, o teste de voz e a frase da lacuna continuam falando: `changeMode`, em `js/screens/TextScreen.js`, só para o leitor.
 - Ao sair com a lacuna tocando, aparece um aviso falso de falha: `listenCloze`, em `js/screens/text/cloze.js`, não confere se o exercício ainda está na tela.
 
 **Aceite:** trocar de aba ou sair silencia tudo, sem aviso. Uma falha real, com o exercício aberto, continua avisando.
+
+**Resultado:** os dois defeitos se reproduziram nos três navegadores. `changeMode` cancela toda fala, e `turn`, em `js/audio/speaker.js`, distingue interrupção de falha; por isso, ouvir a lacuna de novo ou começar outra fala também não avisa mais. Testes em `e2e/text-speech.spec.js`. Dois defeitos vizinhos foram só relatados, no relatório do piloto.
 
 ### 4. Telas estreitas
 

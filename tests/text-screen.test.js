@@ -367,6 +367,90 @@ describe('Texto: cloze', () => {
   });
 });
 
+describe('Texto: fala interrompida', () => {
+  const NOTICE = 'Não foi possível reproduzir a frase neste dispositivo.';
+  const original = { synth: speaker.synth, Utterance: speaker.Utterance, vozes: speaker.vozes };
+  let current;
+  let spoken;
+  let notice;
+
+  /** Como no navegador: a fala só termina com `cancel()`, que dispara `onerror`. */
+  beforeEach(() => {
+    current = null;
+    spoken = [];
+    notice = vi.spyOn(toast, 'aviso').mockImplementation(() => {});
+    speaker.synth = {
+      get speaking() {
+        return Boolean(current);
+      },
+      cancel() {
+        const interrupted = current;
+        current = null;
+        interrupted?.onerror();
+      },
+      speak(utterance) {
+        if (utterance.volume === 0) return;
+        spoken.push(utterance.text);
+        current = utterance;
+      },
+    };
+    speaker.Utterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    speaker.vozes = null;
+    openReader('First one. Second one.', { traducaoAlinhada: ['Primeira.', 'Segunda.'] });
+  });
+
+  afterEach(() => {
+    speaker.cancel();
+    Object.assign(speaker, original);
+  });
+
+  test.each([
+    ['a tradução', '[data-listen-translation="0"]'],
+    ['o teste de voz', '#readerVoiceTest'],
+  ])('ir para Editar silencia %s', async (_, button) => {
+    click(button);
+    await vi.waitFor(() => expect(current).not.toBeNull());
+    click('#tabEdit');
+    expect(current).toBeNull();
+  });
+
+  test.each([
+    ['ir para Editar', () => click('#tabEdit')],
+    ['sair da tela', () => screen.unmount()],
+  ])('%s silencia a lacuna sem avisar falha', async (_, leave) => {
+    click('#btnClozeSentence');
+    const listening = screen.listenCloze();
+    await vi.waitFor(() => expect(spoken).toEqual(['First one.']));
+    leave();
+    await listening;
+    expect(current).toBeNull();
+    expect(notice).not.toHaveBeenCalled();
+  });
+
+  test('outra fala no lugar da lacuna não é falha', async () => {
+    click('#btnClozeSentence');
+    const listening = screen.listenCloze();
+    await vi.waitFor(() => expect(spoken).toHaveLength(1));
+    click('#readerVoiceTest');
+    await listening;
+    expect(notice).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(spoken).toHaveLength(2));
+  });
+
+  test('uma falha real, com o exercício aberto, continua avisando', async () => {
+    click('#btnClozeSentence');
+    const listening = screen.listenCloze();
+    await vi.waitFor(() => expect(spoken).toHaveLength(1));
+    current.onerror();
+    await listening;
+    expect(notice).toHaveBeenCalledExactlyOnceWith(NOTICE);
+  });
+});
+
 describe('Texto: diálogos', () => {
   test('lê só a fala e alterna duas vozes entre os personagens', () => {
     const main = { name: 'Voz A' };

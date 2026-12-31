@@ -5,6 +5,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.5] - 2026-12-31
+
+### Corrigido
+
+- Em Textos, passar de Ouvir para Editar silencia também a tradução, o teste de voz e a frase da lacuna. Antes, elas continuavam falando.
+- O aviso "Não foi possível reproduzir a frase neste dispositivo." só aparece quando a frase da lacuna falha de verdade. Antes, aparecia também ao sair da tela, ao ouvir de novo ou ao começar outra fala.
+
 ## [3.57.4] - 2026-12-30
 
 ### Corrigido

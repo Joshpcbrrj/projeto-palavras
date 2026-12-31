@@ -35,6 +35,8 @@ export class Speaker {
     this.choice = null;
     this.pendingRequest = null;
     this.active = new Set();
+    // Muda a cada fala nova ou cancelamento: quem espera uma fala sabe se ela foi interrompida.
+    this.turn = 0;
     this._unlocked = false;
   }
 
@@ -64,6 +66,7 @@ export class Speaker {
   }
 
   cancel() {
+    this.turn += 1;
     this.pendingRequest?.abort();
     this._stopSynthesis();
   }
@@ -96,6 +99,7 @@ export class Speaker {
     const content = String(text ?? '').trim();
     if (!content || !this.available || signal?.aborted) return false;
 
+    this.turn += 1;
     this.pendingRequest?.abort();
     const request = new AbortController();
     this.pendingRequest = request;

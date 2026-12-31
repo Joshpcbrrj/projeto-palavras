@@ -2,15 +2,15 @@
 
 [← Funcionalidades](../FUNCIONALIDADES.md) · Grupo: Estudo e revisão
 
-| Ficha    |                                                                                                                                                                                                                                                                                                                                                    |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estado   | Disponível                                                                                                                                                                                                                                                                                                                                         |
-| Acesso   | Subpágina Idiomas, "Textos" (`#/texto`); arquivo aberto em "Ler"; conteúdo de Texto em revisão                                                                                                                                                                                                                                                     |
-| Módulos  | [`screens/TextScreen.js`](../../js/screens/TextScreen.js) e [`screens/text/`](../../js/screens/text/) (`editor.js`, `reader.js`, `playback.js`, `vocabulary.js`, `cloze.js`, `export.js`), [`audio/reader.js`](../../js/audio/reader.js), [`text/extract.js`](../../js/text/extract.js), [`study/study-result.js`](../../js/study/study-result.js) |
-| Testes   | [`text-screen.test.js`](../../tests/text-screen.test.js), [`text-router.test.js`](../../tests/text-router.test.js), [`text-export.test.js`](../../tests/text-export.test.js), [`extract.test.js`](../../tests/extract.test.js), [`study-result.test.js`](../../tests/study-result.test.js)                                                         |
-| Formatos | Pacote v3 do Texto: [FORMATO-PDF](../FORMATO-PDF.md#pacote-de-dados-versão-3); progresso: [FORMATO-PROGRESSO, "`sessao` em Texto"](../FORMATO-PROGRESSO.md#sessao-em-texto)                                                                                                                                                                        |
-| Decisões | 41 e 42 (camadas do texto), 81(h) (tradução embaixo ou ao final)                                                                                                                                                                                                                                                                                   |
-| Origem   | Anterior à fila de prompts ([PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md))                                                                                                                                                                                                                                                                     |
+| Ficha    |                                                                                                                                                                                                                                                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Estado   | Disponível                                                                                                                                                                                                                                                                                                                                             |
+| Acesso   | Subpágina Idiomas, "Textos" (`#/texto`); arquivo aberto em "Ler"; conteúdo de Texto em revisão                                                                                                                                                                                                                                                         |
+| Módulos  | [`screens/TextScreen.js`](../../js/screens/TextScreen.js) e [`screens/text/`](../../js/screens/text/) (`editor.js`, `reader.js`, `playback.js`, `vocabulary.js`, `cloze.js`, `export.js`), [`audio/reader.js`](../../js/audio/reader.js), [`text/extract.js`](../../js/text/extract.js), [`study/study-result.js`](../../js/study/study-result.js)     |
+| Testes   | [`text-screen.test.js`](../../tests/text-screen.test.js), [`e2e/text-speech.spec.js`](../../e2e/text-speech.spec.js), [`text-router.test.js`](../../tests/text-router.test.js), [`text-export.test.js`](../../tests/text-export.test.js), [`extract.test.js`](../../tests/extract.test.js), [`study-result.test.js`](../../tests/study-result.test.js) |
+| Formatos | Pacote v3 do Texto: [FORMATO-PDF](../FORMATO-PDF.md#pacote-de-dados-versão-3); progresso: [FORMATO-PROGRESSO, "`sessao` em Texto"](../FORMATO-PROGRESSO.md#sessao-em-texto)                                                                                                                                                                            |
+| Decisões | 41 e 42 (camadas do texto), 81(h) (tradução embaixo ou ao final)                                                                                                                                                                                                                                                                                       |
+| Origem   | Anterior à fila de prompts ([PLANO-DE-MELHORIAS](../../PLANO-DE-MELHORIAS.md))                                                                                                                                                                                                                                                                         |
 
 ## Objetivo
 
@@ -34,11 +34,12 @@ Ouvir um texto frase a frase e praticar a pronúncia, com o texto da própria pe
 
 - O texto é dividido em trechos curtos para a fala (o Chrome corta falas longas e o pausar é instável no Android).
 - A tradução alinhada vai embaixo de cada trecho. A forma latina em cima da escrita não latina chega com o Prompt 24.
+- Trocar de aba ou sair da tela silencia tudo: a leitura, a tradução, o teste de voz e a frase da lacuna.
 - O fim da leitura agenda a próxima revisão do material.
 
 ## Erros
 
-Sem voz para o idioma: [Aviso de voz ausente](voice-status.md).
+Sem voz para o idioma: [Aviso de voz ausente](voice-status.md). Se a frase da lacuna falhar, um aviso aparece; interrompê-la com outra fala, ao trocar de aba ou ao sair não é falha.
 
 ## Privacidade
 
