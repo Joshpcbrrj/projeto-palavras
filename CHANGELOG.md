@@ -5,6 +5,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+## [3.57.8] - 2026-12-31
+
+### Corrigido
+
+- Abrir um Caderno grande dá menos trabalho ao navegador: a tradução da interface não duplica mais os espaços do HTML nem percorre a tela de novo por causa deles, nem em português.
+
 ## [3.57.7] - 2026-12-31
 
 ### Corrigido
