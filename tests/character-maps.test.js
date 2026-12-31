@@ -8,6 +8,7 @@ import { CDN } from '../js/config.js';
 import { CHARACTER_MAP_HASHES } from '../js/pdf/character-map-hashes.js';
 import { characterMapUrl, createCharacterMaps } from '../js/pdf/character-maps.js';
 import { readExternalFile } from '../js/services/external-file.js';
+import { checkFile } from '../js/services/file-check.js';
 import { CHARACTER_MAP_FILES, readLibrary } from '../scripts/cdn-check.js';
 import { CJK_PDFS, cjkPdfFile, pdfFile } from './helpers/external-files.js';
 
@@ -24,6 +25,11 @@ const read = (bytes) =>
 const japanese = () => cjkPdfFile(CJK_PDFS['japonês em Unicode'].pdf);
 const NO_MAP =
   'Não foi possível baixar a tabela de caracteres para ler "livro.pdf". Verifique sua conexão e abra o arquivo de novo.';
+
+vi.mock('../js/pdf/libs.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getPdfJs: async () => pdfjsLib,
+}));
 
 beforeEach(() => vi.stubGlobal('fetch', cdn()));
 afterEach(() => vi.unstubAllGlobals());
@@ -57,6 +63,11 @@ describe('PDF que depende das tabelas de caracteres', () => {
   ])('%s: pede para conferir a conexão, e não diz que é digitalizado', async (_, request) => {
     vi.stubGlobal('fetch', request);
     await expect(read(japanese())).rejects.toThrow(NO_MAP);
+  });
+
+  test('no "Verificar arquivo", é falha da conferência, e não defeito do arquivo', async () => {
+    vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('Failed to fetch')));
+    await expect(checkFile(new File([japanese()], 'livro.pdf'))).rejects.toThrow(NO_MAP);
   });
 
   test('uma falha não fica guardada: abrir de novo funciona', async () => {

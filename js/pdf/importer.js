@@ -259,9 +259,10 @@ export async function readPdf(binaryData, fileName, { pdfjsLib, loadZip, onPage,
     if (pkg) return { material: { ...pkg, fileName, origin: ORIGINS.PACKAGE } };
 
     const pages = await extractPdfPages(pdf, { onPage, signal });
-    // Mesmo com outros trechos legíveis: o material sairia com partes faltando, sem aviso.
+    // Mesmo com outros trechos legíveis: o material sairia com partes faltando, sem aviso. Não é um
+    // `ImportError`: o defeito é da conexão, e não do arquivo (o "Verificar arquivo" os separa).
     if (maps.failed) {
-      throw new ImportError(
+      throw new Error(
         `Não foi possível baixar a tabela de caracteres para ler "${fileName}". Verifique sua conexão e abra o arquivo de novo.`
       );
     }

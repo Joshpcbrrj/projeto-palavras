@@ -47,7 +47,7 @@ Saber o que há num arquivo do app, se ele está inteiro e o que dá para recupe
 
 ## Erros
 
-Uma falha da própria conferência, como uma biblioteca que não carregou, aparece como "Não foi possível conferir o arquivo", e não como defeito do arquivo.
+Uma falha da própria conferência, como uma biblioteca ou uma tabela de caracteres que não carregou, aparece como "Não foi possível conferir o arquivo", e não como defeito do arquivo.
 
 ## Privacidade
 
