@@ -122,9 +122,9 @@ Vieram dos relatórios e foram confirmados pelo revisor na leitura do código. N
 - O foco se perde ao mudar opções do MP3, ao voltar para o card redesenhado e ao responder a "Refazer o Caderno". **Corrigido na 3.57.4.**
 - Ao passar de Ouvir para Editar, a tradução, o teste de voz e a frase da lacuna continuam falando; ao sair com a lacuna tocando, aparece um aviso falso de falha de áudio. **Corrigido na 3.57.5**, também quando outra fala interrompe a lacuna.
 - A tradução da interface regrava espaços em branco e percorre a tela várias vezes, o que atrasa Cadernos grandes.
-- Em telas de até 400 px, o total do dia e os atrasados se sobrepõem no calendário; em 320 px e em francês, "Aujourd'hui" sai da tela.
+- Em telas de até 400 px, o total do dia e os atrasados se sobrepõem no calendário; em 320 px e em francês, "Aujourd'hui" sai da tela. **Corrigido na 3.57.6.**
 - Em telas de até 760 px, a barra de baixo pode cobrir o botão em foco. **Corrigido na 3.57.3**; numa área de texto alta, a base do campo ainda pode ficar sob a barra.
-- Até 380 px, o código do idioma aparece cortado.
+- Até 380 px, o código do idioma aparece cortado. **Corrigido na 3.57.6**; no WebKit, o corte acontecia também em telas maiores.
 
 Achados na parte 3 do Prompt 4e, na tela Texto, e só relatados:
 

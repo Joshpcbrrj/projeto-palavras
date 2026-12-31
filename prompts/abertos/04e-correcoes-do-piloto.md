@@ -52,13 +52,15 @@ Mostrar capturas do anel novo, no claro e no escuro, e aguardar aprovação.
 
 **Resultado:** os dois defeitos se reproduziram nos três navegadores. `changeMode` cancela toda fala, e `turn`, em `js/audio/speaker.js`, distingue interrupção de falha; por isso, ouvir a lacuna de novo ou começar outra fala também não avisa mais. Testes em `e2e/text-speech.spec.js`. Dois defeitos vizinhos foram só relatados, no relatório do piloto.
 
-### 4. Telas estreitas
+### 4. Telas estreitas (feito, 3.57.6)
 
 - Até 400 px, o total do dia e os atrasados se sobrepõem na grade (`css/screens/calendar.css`).
 - Em 320 px e em francês, "Aujourd'hui" sai da tela (`.calendar__month-bar`).
 - Até 380 px, o código do idioma aparece cortado no topo (`.top-language select`).
 
 **Aceite:** em 320, 360 e 400 px, nos 8 idiomas e nos dois temas, nada se sobrepõe, é cortado ou cria rolagem horizontal. Testar um dia com total e atrasados de dois dígitos.
+
+**Resultado:** a sobreposição e a saída da tela se reproduziram nos três navegadores. O código do idioma era cortado no Chromium até 380 px e no WebKit também em 400 px; no Firefox, não. Correção só em CSS, com três escolhas aprovadas pelo dono: célula do mês mais alta até 400 px, barra do mês mais compacta (quebra de linha só se faltar lugar) e seta do seletor desenhada pelo app em todas as larguras. Testes em `e2e/narrow-screens.spec.js`.
 
 ### 5. Tradução que repete trabalho
 
