@@ -140,7 +140,9 @@ test('um EPUB: capítulos, só o que é do arquivo, e nada executado nem buscado
 
 test('numa página girada, o texto da seleção fica em cima do desenho', async ({ page }) => {
   await open(page);
-  await read(page, 'pdf', upload('girado.pdf', pdfFile([['Rotated heading']], { rotate: 90 })));
+  // Letra grande: no celular, a página deitada é reduzida e a letra comum quase não tem tinta.
+  const rotated = pdfFile([['Rotated heading']], { rotate: 90, fontSize: 32 });
+  await read(page, 'pdf', upload('girado.pdf', rotated));
   await expect(textLayer(page)).toContainText('Rotated heading');
   await drawn(page);
   const { ink, text } = await page.evaluate(() => {
